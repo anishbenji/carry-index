@@ -36,6 +36,10 @@ Read as of 2026-11-30 ([ADR-0051](0051-controls-after-paint.md), the owner's dec
 requests-before-LCP row counts only the LCP image (a bag page: the page, the font and the LCP sketch), and the
 controls script loads after the first paint. The numbers stand.
 
+Changed 2026-12-09 ([content blocking-time amendment](amendments/0017-content-blocking-time.md), the owner's
+decision): one row of this table. "Total blocking time at 4x CPU 0 ms on content pages" is now "under 50 ms on content
+pages", the listing's budget. When that budget warns instead of failing is unchanged. Every other row stands.
+
 ## Why
 
 Accepted the recommendation.

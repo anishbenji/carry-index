@@ -11,6 +11,7 @@ import {
   LIGHTHOUSE_PAGES,
   lhciEnv,
   liveBuildProblems,
+  liveServerResponseRuleApplies,
   loadBaseSite,
   loadedRequests,
   parseLighthouseArgs,
@@ -32,7 +33,9 @@ import { REPO_ROOT } from "./root.ts";
 /**
  * `bun run lighthouse`: Lighthouse CI (mobile profile: phone screen, simulated slow 4G and 4x CPU slowdown), three
  * runs of each page in `LIGHTHOUSE_PAGES`, every check judged on each page's representative run (`../lighthouse.ts`
- * has the budgets).
+ * has the budgets). With `--warn-speed-budgets live` and `--base-url` together, as `deploy-public.yml` passes them,
+ * server response alone is judged on all three runs instead (`liveServerResponseRuleApplies`,
+ * docs/adr/amendments/0017-live-server-response.md); `--base-url` alone keeps it on the representative run.
  *
  * - No argument: serves the built site sealed by the deploy gate (`e2e/serve.ts`, run `bun run build` first) on
  *   127.0.0.1 and measures that. Nothing leaves this machine. Port 8828 must be free: the command stops at once if
@@ -92,6 +95,7 @@ if (!parsed.ok) {
 }
 const live = parsed.live;
 const warnReason = parsed.warnReason;
+const liveServerResponseRule = liveServerResponseRuleApplies(parsed);
 const baseLoaded = parsed.baseSite ? loadBaseSite(parsed.baseSite) : undefined;
 const baseSnapshot = baseLoaded?.ok ? baseLoaded.snapshot : undefined;
 if (baseLoaded && !baseLoaded.ok) {
@@ -230,7 +234,7 @@ try {
     const pageRuns = runs.get(new URL(page.path, base).href) ?? [];
     const mode = speedBudgetMode(page, pageRuns, base, baseSnapshot, headSnapshot, warnReason);
     if (mode.note) console.log(printable(`lighthouse: ${page.name} (${page.path}): ${mode.note}`));
-    const result = evaluatePage(page, pageRuns, siteDir, { warnReason: mode.warnReason });
+    const result = evaluatePage(page, pageRuns, siteDir, { warnReason: mode.warnReason, live: liveServerResponseRule });
     for (const line of result.lines) console.log(printable(line));
     failures.push(...result.failures);
     warnings.push(...result.warnings);

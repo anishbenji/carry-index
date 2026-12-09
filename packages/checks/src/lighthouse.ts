@@ -21,20 +21,22 @@ import {
  * representative run of three (the median run, as Lighthouse CI picks it), and how a Lighthouse result (LHR) is read.
  * The runner is `cli/lighthouse.ts`.
  *
- * Budgets, as ADR-0017 (amended by ADR-0050 and read by ADR-0051) and the architecture doc's quality-gate row state
- * them:
+ * Budgets, as ADR-0017 (amended by ADR-0050 and docs/adr/amendments/0017-content-blocking-time.md, and read by
+ * ADR-0051) and the architecture doc's quality-gate row state them:
  * - Accessibility, Best Practices and SEO 100; Performance 95 or more (architecture doc, "Quality gates").
- * - Server response under 100 ms in Lighthouse (architecture doc, "Time to first byte"; kept by ADR-0017).
+ * - Server response under 100 ms in Lighthouse (architecture doc, "Time to first byte"; kept by ADR-0017). The live
+ *   check alone judges it on all three runs: at least two under 100 ms and all three under 500 ms
+ *   (`liveServerResponseProblems`, docs/adr/amendments/0017-live-server-response.md).
  * - CLS 0 in the lab on every template.
- * - Total blocking time at 4x CPU: 0 ms on content pages, under 50 ms on the listing.
+ * - Total blocking time at 4x CPU: under 50 ms on content pages and on the listing.
  * - LCP minus TTFB: under 100 ms on text-led pages, under 300 ms on image-led pages. The documents set LCP itself
  *   only as a field figure (p75 under 1.0 s), so the lab asserts this difference instead (see `readRun`).
  * - Requests before LCP: 2 or fewer on text-led pages (the page and the font) and 3 or fewer on image-led pages (the
  *   page, the font and the LCP image), and no other kind of request (ADR-0050, amended 1 Dec 2026; ADR-0051, D-4,
  *   30 Nov 2026).
  *
- * With a `WarnReason`, two of them warn instead of failing: LCP minus TTFB on text-led pages and the 0 ms of blocking
- * time on content pages (docs/adr/amendments/0017-two-speed-budgets-warn.md).
+ * With a `WarnReason`, two of them warn instead of failing: LCP minus TTFB on text-led pages and blocking time on
+ * content pages (docs/adr/amendments/0017-two-speed-budgets-warn.md); the listing's blocking time always fails.
  *
  * Three readings were made for this gate and accepted by the owner on 3 Dec 2026 (Option A,
  * docs/adr/amendments/0017-lighthouse-readings.md): which requests count as "before LCP" (those the largest paint
@@ -364,8 +366,20 @@ function receivedHeaders(value: unknown, where: string): ReceivedHeaders {
  * The runs of each requested URL (its `href`), read (`readRun`) from the LHRs Lighthouse CI wrote, each `{ name, lhr }`
  * a report's file name and parsed JSON, in collection order: by `fetchTime`, then by file name. The representative run
  * of two equally near the median is the earlier (`representativeRun`), so the order the files are listed in must not
- * decide it. A report without a requested URL or a `fetchTime` is refused.
+ * decide it. A report without a requested URL or a `fetchTime` is refused, and so is a report that is a copy of
+ * another (the same JSON): a copy would stand in for a load that never happened, so every run counted is its own load.
  */
+/** The value with every object's keys in one order, so a report written out again in another key order hashes the same. */
+function sortedKeys(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(sortedKeys);
+  if (value === null || typeof value !== "object") return value;
+  return Object.fromEntries(
+    Object.keys(value)
+      .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
+      .map((k) => [k, sortedKeys((value as Record<string, unknown>)[k])]),
+  );
+}
+
 export function runsByPage(reports: readonly { name: string; lhr: unknown }[]): Map<string, RunMetrics[]> {
   const timed = reports.map(({ name, lhr }) => {
     const root = object(lhr, name);
@@ -373,9 +387,18 @@ export function runsByPage(reports: readonly { name: string; lhr: unknown }[]): 
     if (Number.isNaN(fetchTime)) throw new Error(`lighthouse result: ${name} has no fetchTime`);
     const href = typeof root.requestedUrl === "string" ? URL.parse(root.requestedUrl)?.href : undefined;
     if (href === undefined) throw new Error(`lighthouse result: ${name} has no requested URL`);
-    return { lhr, href, fetchTime, name };
+    const identity = createHash("sha256")
+      .update(JSON.stringify(sortedKeys(lhr)))
+      .digest("hex");
+    return { lhr, href, fetchTime, name, identity };
   });
   timed.sort((a, b) => a.fetchTime - b.fetchTime || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+  const seen = new Map<string, string>();
+  for (const { identity, name } of timed) {
+    const original = seen.get(identity);
+    if (original !== undefined) throw new Error(`lighthouse result: ${name} is a copy of ${original}`);
+    seen.set(identity, name);
+  }
   const runs = new Map<string, RunMetrics[]>();
   for (const { lhr, href } of timed) runs.set(href, [...(runs.get(href) ?? []), readRun(lhr)]);
   return runs;
@@ -390,6 +413,25 @@ interface Check {
   format: (value: number) => string;
   /** True only for the two runner-sensitive speed budgets that warn in warn mode (ADR-0017 amendment). */
   warnable?: boolean;
+  /** Judges every run's value instead of the representative run's: the rules broken, none when the runs pass. */
+  judgeRuns?: (values: readonly number[]) => string[];
+}
+
+/**
+ * The live check's server-response rule (docs/adr/amendments/0017-live-server-response.md): of a page's three runs, at
+ * least two under 100 ms and all three under 500 ms. Returns the rules broken, none when the runs pass. A run count
+ * other than three, or a reading that is not a finite, non-negative time, fails before either rule is read.
+ */
+export function liveServerResponseProblems(values: readonly number[]): string[] {
+  if (values.length !== LIGHTHOUSE_RUNS) return [`expected ${LIGHTHOUSE_RUNS} runs, got ${values.length}`];
+  // Array.from turns a hole into undefined, which `every` would otherwise skip.
+  if (!Array.from(values).every((value) => Number.isFinite(value) && value >= 0))
+    return ["a reading is not a time in ms"];
+  const fast = values.filter((value) => value < 100).length;
+  const problems: string[] = [];
+  if (fast < 2) problems.push(`${fast} of ${LIGHTHOUSE_RUNS} runs under 100 ms, at least 2 needed`);
+  if (values.some((value) => value >= 500)) problems.push("a run at 500 ms or more");
+  return problems;
 }
 
 const asScore = (value: number): string => String(Math.round(value * 100));
@@ -405,8 +447,8 @@ function allowedBeforeLcp(page: LighthousePage, run: RunMetrics, request: Reques
   return page.lead === "image" && request.url === run.lcpImage;
 }
 
-/** The checks for `page`, from the budgets in this file's header. */
-export function checksFor(page: LighthousePage): Check[] {
+/** The checks for `page`, from the budgets in this file's header; `live` for the live check's server-response rule. */
+export function checksFor(page: LighthousePage, live = false): Check[] {
   const score = (metric: string, key: "accessibility" | "bestPractices" | "seo"): Check => ({
     metric,
     budget: "100",
@@ -436,9 +478,9 @@ export function checksFor(page: LighthousePage): Check[] {
     },
     {
       metric: "total blocking time",
-      budget: page.listing ? "under 50 ms" : "0 ms",
+      budget: "under 50 ms",
       value: (run) => run.tbt,
-      pass: (value) => (page.listing ? value < 50 : value === 0),
+      pass: (value) => value < 50,
       format: asMs,
       warnable: !page.listing,
     },
@@ -453,10 +495,11 @@ export function checksFor(page: LighthousePage): Check[] {
     // Apart from LCP minus TTFB, which leaves this time out, and from the Performance score, which gives it no weight.
     {
       metric: "server response",
-      budget: "under 100 ms",
+      budget: live ? "at least 2 of 3 runs under 100 ms and all 3 under 500 ms" : "under 100 ms",
       value: (run) => run.serverResponse,
       pass: (value) => value < 100,
       format: asMs,
+      ...(live ? { judgeRuns: liveServerResponseProblems } : {}),
     },
     {
       metric: "requests LCP needs",
@@ -505,6 +548,11 @@ export function representativeRun(runs: readonly RunMetrics[]): number {
 /** Options for `evaluatePage`: when `warnReason` is set, the two runner-sensitive speed budgets warn instead of failing. */
 export interface EvaluateOptions {
   warnReason?: WarnReason | undefined;
+  /**
+   * Server response judged on all three runs (`liveServerResponseProblems`) instead of the representative one; the CLI
+   * sets it only from `liveServerResponseRuleApplies`.
+   */
+  live?: boolean;
 }
 
 /**
@@ -527,15 +575,28 @@ export function evaluatePage(
   const warnLabel = options?.warnReason !== undefined ? WARN_REASON_LABELS[options.warnReason] : undefined;
   const representative = representativeRun(runs);
   const judged = `representative run ${representative + 1}`;
+  const live = options?.live === true;
   const lines = [
-    `lighthouse: ${page.name} (${page.path}), ${page.lead}-led, judged on run ${representative + 1} of ${runs.length}, the representative run (nearest the median first contentful paint and time to interactive)`,
+    `lighthouse: ${page.name} (${page.path}), ${page.lead}-led, ${live ? `server response judged on all ${runs.length} runs, every other budget` : "judged"} on run ${representative + 1} of ${runs.length}, the representative run (nearest the median first contentful paint and time to interactive)`,
   ];
   const failures: string[] = [];
   const warnings: string[] = [];
-  for (const check of checksFor(page)) {
+  for (const check of checksFor(page, live)) {
     const values = runs.map(check.value);
     const value = values[representative] as number;
     const runsText = values.map(check.format).join(", ");
+    if (check.judgeRuns !== undefined) {
+      const broken = check.judgeRuns(values);
+      if (broken.length === 0) {
+        lines.push(`  pass ${check.metric}: runs ${runsText} (budget ${check.budget})`);
+      } else {
+        lines.push(`  FAIL ${check.metric}: ${broken.join("; ")} (budget ${check.budget}; runs ${runsText})`);
+        failures.push(
+          `lighthouse: FAIL ${page.name} (${page.path}) ${check.metric}: ${broken.join("; ")}, budget ${check.budget} (runs ${runsText})`,
+        );
+      }
+      continue;
+    }
     const ok = check.pass(value);
     if (ok) {
       lines.push(`  pass ${check.metric}: ${check.format(value)} (budget ${check.budget}; runs ${runsText})`);
@@ -717,6 +778,22 @@ export type LighthouseArgs =
   | { ok: true; live: undefined; warnReason: "main" | "live" | undefined; baseSite: string | undefined }
   | { ok: true; live: string; built: string; warnReason: "main" | "live" | undefined; baseSite: undefined }
   | { ok: false; error: string };
+
+/** The live site the approved rule is about; deploy-public.yml's live check points at it. */
+const LIVE_ORIGIN = "https://carryjournal.com";
+
+/**
+ * Whether these arguments get the live server-response rule (docs/adr/amendments/0017-live-server-response.md): only
+ * `--warn-speed-budgets live` together with `--base-url` on the live site, as `deploy-public.yml`'s live check passes
+ * them. Any other call, `--base-url` alone or another site included, keeps server response on the representative run.
+ * The arguments are the boundary, not the runner: anyone who can run the check can also change it, and the workflow
+ * files are the owner's.
+ */
+export function liveServerResponseRuleApplies(args: LighthouseArgs): boolean {
+  return (
+    args.ok && args.live !== undefined && args.warnReason === "live" && URL.parse(args.live)?.origin === LIVE_ORIGIN
+  );
+}
 
 const WARN_USAGE =
   "usage: lighthouse.ts [--base-site <file> | [--warn-speed-budgets main|live] [--base-url https://<host> --built <built site folder>]]";

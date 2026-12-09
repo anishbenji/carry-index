@@ -195,8 +195,10 @@ deploys nothing (see "When nothing changed" below). Four jobs:
    `bun run lighthouse --warn-speed-budgets live --base-url https://carryjournal.com --built lighthouse-artifact/public-site` in the
    runner image's Google Chrome (`CHROME_PATH=/usr/bin/google-chrome`; nothing more is installed): the same budgets
    as the pull-request check, on the live listing, bag page and `/fabrics/ultra` (P-4), with the two runner-sensitive
-   speed budgets (text-led LCP minus TTFB under 100 ms and content-page total blocking time of 0 ms) warning instead of
-   failing ([ADR-0017 two-speed-budgets amendment](adr/amendments/0017-two-speed-budgets-warn.md)), while every other
+   speed budgets (text-led LCP minus TTFB under 100 ms and content-page total blocking time under 50 ms) warning instead of
+   failing ([ADR-0017 two-speed-budgets amendment](adr/amendments/0017-two-speed-budgets-warn.md)), and server
+   response judged on all three runs, at least two under 100 ms and all three under 500 ms
+   ([live server-response amendment](adr/amendments/0017-live-server-response.md)), while every other
    budget and build-identity check still fails. Just before and just after
    the runs, each of those three live pages and each file their built HTML names in a `src` (the bag page's
    drawings), and after the runs every same-origin request the runs made, before or after the largest paint (the
@@ -392,15 +394,19 @@ runs Lighthouse CI (`@lhci/cli`, Lighthouse 13) with its default mobile profile:
 (`/uhmwpe-backpacks`, text-led), one bag page (`/bags/aer-travel-pack-4-28l`, image-led) and one fabric note
 (`/fabrics/ultra`, text-led), and judges every measure of a page on one run of its three, the representative run
 Lighthouse CI picks: the run nearest the median first contentful paint and the median time to interactive (gate
-reading 3, below). The other runs' values are printed beside it.
+reading 3, below). The other runs' values are printed beside it. `deploy-public`'s live check (after a deploy and on
+the daily run) judges server response alone on all three runs instead: the command applies that rule only when given
+`--warn-speed-budgets live` and `--base-url https://carryjournal.com` together
+([live server-response amendment](adr/amendments/0017-live-server-response.md)). Every call, local and pull request
+included, refuses a run whose report is a copy of another, also when its keys are written in another order.
 
 | Measure | Budget | Source |
 |---|---|---|
 | Accessibility, Best Practices, SEO | 100 | architecture doc, "Quality gates" |
 | Performance | 95 or more (100 stays the target) | architecture doc, "Quality gates"; ADR-0017 |
-| Server response | under 100 ms (Lighthouse's `server-response-time`, as observed) | architecture doc, "Time to first byte": "Server response under 100 ms in Lighthouse", kept by ADR-0017 |
+| Server response | under 100 ms (Lighthouse's `server-response-time`, as observed); in the live check, at least 2 of the 3 runs under 100 ms and all 3 under 500 ms | architecture doc, "Time to first byte": "Server response under 100 ms in Lighthouse", kept by ADR-0017; the live rule by the [live server-response amendment](adr/amendments/0017-live-server-response.md) |
 | Cumulative layout shift | 0 | ADR-0017: "CLS 0 in the lab on every template" |
-| Total blocking time | 0 ms on content pages, under 50 ms on the listing | ADR-0017: "total blocking time at 4x CPU 0 ms on content pages and under 50 ms on the listing"; content-page 0 ms warns on pushes to `main`, on live deploys, and in pull requests on pages unchanged from base ([amendment](adr/amendments/0017-two-speed-budgets-warn.md), [per-page amendment](adr/amendments/0017-speed-budgets-page-by-page.md)) |
+| Total blocking time | under 50 ms on content pages and on the listing | ADR-0017: "total blocking time at 4x CPU 0 ms on content pages and under 50 ms on the listing", the content-page number changed to under 50 ms by the [content blocking-time amendment](adr/amendments/0017-content-blocking-time.md); content-page blocking time warns on pushes to `main`, on live deploys, and in pull requests on pages unchanged from base ([amendment](adr/amendments/0017-two-speed-budgets-warn.md), [per-page amendment](adr/amendments/0017-speed-budgets-page-by-page.md)) |
 | LCP minus TTFB | under 100 ms on text-led pages, under 300 ms on image-led pages | ADR-0017: "LCP minus TTFB under 100 ms on text-led and 300 ms on image-led pages"; measured unthrottled (gate reading 2, below); text-led 100 ms warns on pushes to `main`, on live deploys, and in pull requests on pages unchanged from base ([amendment](adr/amendments/0017-two-speed-budgets-warn.md), [per-page amendment](adr/amendments/0017-speed-budgets-page-by-page.md)) |
 | Requests before LCP | 2 or fewer on text-led pages (the page, the font), 3 or fewer on image-led pages (the page, the font, the LCP image), and no other kind; on an image-led page every run's largest paint must be an image requested before it | ADR-0050 (amended 1 Dec 2026); ADR-0051 (D-4, 30 Nov 2026); counted as the requests the largest paint needs (gate reading 1, below) |
 
@@ -436,7 +442,7 @@ a load delay without its load time, or neither for an image), or a missing field
 With no argument the check serves the build sealed by the deploy gate on 127.0.0.1:8828 (`e2e/serve.ts`, so run
 `bun run build` first) with Playwright's Chromium, and fails on every budget. Optional leading
 `--warn-speed-budgets main|live` or `--base-site <file>` downgrades only the two runner-sensitive budgets (LCP minus TTFB
-under 100 ms on text-led pages, and total blocking time of 0 ms on content pages) to warnings, printing the reading,
+under 100 ms on text-led pages, and total blocking time under 50 ms on content pages) to warnings, printing the reading,
 budget and reason and emitting a GitHub Actions warning annotation in CI ([two-speed-budgets amendment](adr/amendments/0017-two-speed-budgets-warn.md); [per-page amendment](adr/amendments/0017-speed-budgets-page-by-page.md)). Every other check still fails: scores, CLS, server response, requests before LCP, image-led LCP minus TTFB, image-led LCP image presence, the listing's blocking time, and any build, serve, verification or measurement error. In CI's `lighthouse` job, a pull request builds its base (`HEAD^1`) in its own folder and records its sealed served-file hashes, `_headers`, `_redirects` and `PUBLIC_SITE` config (`node packages/checks/src/cli/site-fingerprint.ts`) before any pull-request code is installed or run, then passes that list to `lighthouse --base-site <file>`. After all runs finish, the two budgets warn only for a measured page whose loaded files across all three runs, `_redirects`, serving config and `_headers` (minus CSP `'sha256-…'` hashes) match base (or on pushes to `main`), and fail as today for any changed page or when the base list is missing, empty, oversized, malformed, legacy-format or unreadable (that step stops after 10 minutes). It stops at once if port 8828 is already in use, and as soon as the server
 exits; it waits at most 60 seconds in all for the server's first answer, however long each try stalls. With
 `--base-url https://<host> --built <folder>` it measures that live origin, and fails unless each measured page and

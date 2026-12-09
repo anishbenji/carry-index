@@ -45,6 +45,7 @@ model:
     - tp435-pro-3
     - tp435-con-1
     - tp435-con-3
+    - tp435-con-4
     - tp435-note-1
   - source: created-by-today-hey-video-aer-travel-pack-4-ultra-35l
     covers: 'Travel Pack 4 Ultra 35L (same build), three weeks of travel; uploaded 2026-04-02. Discloses: affiliate links; does not say whether the bag was bought or supplied.'
@@ -58,9 +59,8 @@ model:
     used_for:
     - tp435-pro-1
     - tp435-pro-2
-    - tp435-pro-3
-    - tp435-con-1
     - tp435-con-2
+    - tp435-con-5
   sourcing: Based on Pack Hacker's review of this version, a video review from Created By Today-Hey, owner reviews on Aer's site, plus Aer's own pages.
   pitch:
     text: Aer's full-featured travel backpack in the larger size, with room for longer trips.
@@ -225,14 +225,14 @@ variants:
       quote: Luggage handle pass-through
 features:
 - id: tp435-feat-1
-  text: Load lifters, an internal framesheet and attachment points for a hip belt, sold separately.
+  text: Load lifters, an internal framesheet and hip-belt attachment points.
   scope: design
   sources:
   - aer-travel-pack-4-ultra-35l
   applies_to:
   - travel-pack-4-ultra-35l
-  status: draft
-  checked: 'Feature list of Aer''s page, read 7 Dec 2026: "Ergonomic shoulder straps with load lifters", "Internal framesheet for structure and support", "Attachment points for optional hip belt (sold separately)". Drafted 7 Dec 2026; Anish has not read this wording.'
+  status: approved
+  checked: 'Feature list of Aer''s page, read 7 Dec 2026: "Ergonomic shoulder straps with load lifters", "Internal framesheet for structure and support", "Attachment points for optional hip belt (sold separately)". Drafted 7 Dec 2026; Anish read and approved this wording on 9 Dec 2026 (his answer to proposals/aer-lines.md: ''Yes''). 9 Dec 2026: reworded from ''Load lifters, an internal framesheet and attachment points for a hip belt, sold separately.''.'
 - id: tp435-feat-2
   text: Two outside bottle pockets, quick-access front and top pockets, and a hidden pocket for a tracker.
   scope: design
@@ -240,8 +240,8 @@ features:
   - aer-travel-pack-4-ultra-35l
   applies_to:
   - travel-pack-4-ultra-35l
-  status: draft
-  checked: 'Feature list of Aer''s page, read 7 Dec 2026: "Dual exterior water bottle pockets", "Quick-access front and top pockets", "Hidden smart tracker pocket". Drafted 7 Dec 2026; Anish has not read this wording.'
+  status: approved
+  checked: 'Feature list of Aer''s page, read 7 Dec 2026: "Dual exterior water bottle pockets", "Quick-access front and top pockets", "Hidden smart tracker pocket". Drafted 7 Dec 2026; Anish read and approved this wording on 9 Dec 2026 (his answer to proposals/aer-lines.md: ''Yes'').'
 - id: tp435-feat-3
   text: Grab handles on all sides and a luggage pass-through.
   scope: design
@@ -249,8 +249,8 @@ features:
   - aer-travel-pack-4-ultra-35l
   applies_to:
   - travel-pack-4-ultra-35l
-  status: draft
-  checked: 'Feature list of Aer''s page, read 7 Dec 2026: "Grab handles on all sides", "Luggage handle pass-through". Drafted 7 Dec 2026; Anish has not read this wording.'
+  status: approved
+  checked: 'Feature list of Aer''s page, read 7 Dec 2026: "Grab handles on all sides", "Luggage handle pass-through". Drafted 7 Dec 2026; Anish read and approved this wording on 9 Dec 2026 (his answer to proposals/aer-lines.md: ''Yes'').'
 - id: tp435-feat-4
   text: Lockable YKK zips.
   scope: design
@@ -258,8 +258,8 @@ features:
   - aer-travel-pack-4-ultra-35l
   applies_to:
   - travel-pack-4-ultra-35l
-  status: draft
-  checked: 'Feature list of Aer''s page, read 7 Dec 2026: "YKK® zippers", "Lockable zippers for added security". Drafted 7 Dec 2026; Anish has not read this wording.'
+  status: approved
+  checked: 'Feature list of Aer''s page, read 7 Dec 2026: "YKK® zippers", "Lockable zippers for added security". Drafted 7 Dec 2026; Anish read and approved this wording on 9 Dec 2026 (his answer to proposals/aer-lines.md: ''Yes'').'
 claims:
 - id: tp435-pro-1
   kind: pro
@@ -274,7 +274,7 @@ claims:
   - aer-travel-pack-4-ultra-35l
   observed_on:
   - travel-pack-4-ultra-35l
-  status: draft
+  status: approved
   source_notes:
   - source: pack-hacker-travel-pack-4-35l
     about: same build; pre-production sample, two weeks of use; affiliate links
@@ -287,11 +287,11 @@ claims:
     note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). Pack Hacker: padded straps, load lifters and an airflow channel, comfortable on larger frames and oversized on shorter users; Created By Today-Hey: comfort rated top-tier, and the load lifters make the bag feel lighter; several owners: comfortable under load.'
     checked: '2026-11-17'
     method: Research subagent on 17 Nov 2026, fact-checked the same day by a separate subagent (research/first-batch/aer-travel-pack-4-ultra-35l/reviews.json).
-  wording_note: Drafted 7 Dec 2026. Anish has not read this wording.
+  wording_note: 'Drafted 7 Dec 2026. Anish read and approved this wording on 9 Dec 2026 (his answer to proposals/aer-lines.md: ''Yes'').'
   added_in: tp435-2026-12-07
 - id: tp435-pro-2
   kind: pro
-  text: Opens flat, so it's easy to pack.
+  text: The lay-flat clamshell makes packing easy.
   voice: reviewers
   support: three reviewers and owners agree
   scope: design
@@ -302,7 +302,7 @@ claims:
   - aer-travel-pack-4-ultra-35l
   observed_on:
   - travel-pack-4-ultra-35l
-  status: draft
+  status: approved
   source_notes:
   - source: pack-hacker-travel-pack-4-35l
     about: same build; pre-production sample, two weeks of use; affiliate links
@@ -315,63 +315,57 @@ claims:
     note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). Pack Hacker: opens fully, and works best with packing cubes; Created By Today-Hey: full clamshell opening, easy visual packing; owners say the same.'
     checked: '2026-11-17'
     method: Research subagent on 17 Nov 2026, fact-checked the same day by a separate subagent (research/first-batch/aer-travel-pack-4-ultra-35l/reviews.json).
-  wording_note: Drafted 7 Dec 2026. Anish has not read this wording.
+  wording_note: 'Drafted 7 Dec 2026. Anish read and approved this wording on 9 Dec 2026 (his answer to proposals/aer-lines.md: ''Yes''). 9 Dec 2026: reworded from ''Opens flat, so it''s easy to pack.''.'
   added_in: tp435-2026-12-07
 - id: tp435-pro-3
   kind: pro
-  text: The laptop sleeve sits clear of the base, so a drop is less likely to reach the laptop.
+  text: A false bottom keeps the laptop above the base.
   voice: reviewers
-  support: three reviewers and owners agree
+  support: two reviews
   scope: design
   basis: review
   sources:
   - pack-hacker-travel-pack-4-35l
   - created-by-today-hey-video-aer-travel-pack-4-ultra-35l
-  - aer-travel-pack-4-ultra-35l
   observed_on:
   - travel-pack-4-ultra-35l
-  status: draft
+  status: approved
   source_notes:
   - source: pack-hacker-travel-pack-4-35l
     about: same build; pre-production sample, two weeks of use; affiliate links
   - source: created-by-today-hey-video-aer-travel-pack-4-ultra-35l
     about: same build; three weeks of travel; affiliate links
-  - source: aer-travel-pack-4-ultra-35l
-    about: same build; owner reviews on Aer's own page, counted once
   evidence:
     status: supported
-    note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). Pack Hacker: a suspended sleeve on a false bottom for drop protection; Created By Today-Hey: the padded, raised sleeve protects against drops; two owners agree.'
-    checked: '2026-11-17'
-    method: Research subagent on 17 Nov 2026, fact-checked the same day by a separate subagent (research/first-batch/aer-travel-pack-4-ultra-35l/reviews.json).
-  wording_note: Drafted 7 Dec 2026. Anish has not read this wording.
+    note: 'Read live on 9 Dec 2026. Pack Hacker: "a false bottom that provides reasonable drop protection"; Created By Today-Hey, 06:06: "lifted from the bottom". Two owners on Aer''s page say the laptop is protected, but neither mentions the raised sleeve or a drop, so Aer''s page is not a source.'
+    checked: '2026-12-09'
+    method: 'Live check by a Claude subagent on 9 Dec 2026 (briefs/content/aer-draft-lines-check.report.md); video quotes are from YouTube''s automatic captions.'
+  wording_note: 'Drafted 7 Dec 2026. Anish read and approved this wording on 9 Dec 2026 (his answer to proposals/aer-lines.md: ''Yes''). 9 Dec 2026: reworded from ''The laptop sleeve sits clear of the base, so a drop is less likely to reach the laptop.''.'
   added_in: tp435-2026-12-07
 - id: tp435-con-1
   kind: con
   text: The hip belt costs extra.
   voice: reviewers
-  support: three reviewers and owners agree
+  support: two reviews
   scope: design
   basis: review
   sources:
   - pack-hacker-travel-pack-4-35l
   - created-by-today-hey-video-aer-travel-pack-4-ultra-35l
-  - aer-travel-pack-4-ultra-35l
   observed_on:
   - travel-pack-4-ultra-35l
-  status: draft
+  status: approved
   source_notes:
   - source: pack-hacker-travel-pack-4-35l
     about: same build; pre-production sample, two weeks of use; affiliate links
   - source: created-by-today-hey-video-aer-travel-pack-4-ultra-35l
     about: same build; three weeks of travel; affiliate links
-  - source: aer-travel-pack-4-ultra-35l
-    about: same build; owner reviews on Aer's own page, counted once
   evidence:
     status: supported
-    note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). Pack Hacker lists the missing hip belt as a fault; Created By Today-Hey: sold separately; an owner says the same.'
-    checked: '2026-11-17'
-    method: Research subagent on 17 Nov 2026, fact-checked the same day by a separate subagent (research/first-batch/aer-travel-pack-4-ultra-35l/reviews.json).
-  wording_note: Drafted 7 Dec 2026. Anish has not read this wording.
+    note: 'Read live on 9 Dec 2026. Pack Hacker lists "A hip belt is not included" as a fault; Created By Today-Hey, 08:54: "you''ll have to buy that separately". Two owners on Aer''s page mention the belt, both favourably, and neither mentions its cost, so Aer''s page is not a source.'
+    checked: '2026-12-09'
+    method: 'Live check by a Claude subagent on 9 Dec 2026 (briefs/content/aer-draft-lines-check.report.md); video quotes are from YouTube''s automatic captions.'
+  wording_note: 'Drafted 7 Dec 2026. Anish read and approved this wording on 9 Dec 2026 (his answer to proposals/aer-lines.md: ''Yes'').'
   added_in: tp435-2026-12-07
 - id: tp435-con-2
   kind: con
@@ -417,6 +411,50 @@ claims:
     method: Research subagent on 17 Nov 2026, fact-checked the same day by a separate subagent (research/first-batch/aer-travel-pack-4-ultra-35l/reviews.json).
   wording_note: Drafted 7 Dec 2026. Anish has not read this wording.
   added_in: tp435-2026-12-07
+- id: tp435-con-4
+  kind: con
+  text: Can feel oversized on a smaller frame.
+  voice: reviewers
+  support: one review
+  scope: design
+  basis: review
+  sources:
+  - pack-hacker-travel-pack-4-35l
+  observed_on:
+  - travel-pack-4-ultra-35l
+  status: approved
+  source_notes:
+  - source: pack-hacker-travel-pack-4-35l
+    about: same build; pre-production sample, two weeks of use; affiliate links
+  evidence:
+    status: supported
+    note: 'Read live on 9 Dec 2026. Pack Hacker: "slightly oversized for petite users".'
+    checked: '2026-12-09'
+    method: 'Live check by a Claude subagent on 9 Dec 2026 (briefs/content/aer-draft-lines-check.report.md); video quotes are from YouTube''s automatic captions.'
+  wording_note: 'Added 9 Dec 2026 from the live check (briefs/content/aer-draft-lines-check.report.md, open points 2 and 3). Anish read and approved this wording on 9 Dec 2026 (his answer to proposals/aer-lines.md: ''Yes'').'
+  added_in: aer-lines-2026-12-09
+- id: tp435-con-5
+  kind: con
+  text: Can be too big to use as a personal item on a plane.
+  voice: owners
+  support: one owner review
+  scope: design
+  basis: owner-reports
+  sources:
+  - aer-travel-pack-4-ultra-35l
+  observed_on:
+  - travel-pack-4-ultra-35l
+  status: approved
+  source_notes:
+  - source: aer-travel-pack-4-ultra-35l
+    about: same build; owner reviews on Aer's own page, counted once
+  evidence:
+    status: supported
+    note: 'Read live on 9 Dec 2026. Two Ultra 35L owners on Aer''s page: one calls it "too tall to be a personal item" on a plane and bought a 20L as well; one returned it for the 28L over "a issue using a 35L as a personal item". One other Ultra owner fits it under the seat on the planes they have flown.'
+    checked: '2026-12-09'
+    method: 'Live check by a Claude subagent on 9 Dec 2026 (briefs/content/aer-draft-lines-check.report.md); video quotes are from YouTube''s automatic captions.'
+  wording_note: 'Added 9 Dec 2026 from the live check (briefs/content/aer-draft-lines-check.report.md, open points 2 and 3). Anish read and approved this wording on 9 Dec 2026 (his answer to proposals/aer-lines.md: ''Yes'').'
+  added_in: aer-lines-2026-12-09
 - id: tp435-note-1
   kind: note
   text: The fabric is slightly crinkly.

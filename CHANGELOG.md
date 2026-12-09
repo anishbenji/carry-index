@@ -12,6 +12,164 @@ when that release's production deploy step finished. A release that changes noth
 Changes merged since the last release are described in [docs/changes/](docs/changes/), one file per change, until
 the release that deploys them lists them here.
 
+## [2026.12.09.11] - 2026-12-09
+
+Deployed 03:34 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48172136417/attempts/3)). A redeploy of the same commit as 2026.12.09.10; no change to the site.
+
+## [2026.12.09.10] - 2026-12-09
+
+Deployed 03:34 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48172136417/attempts/2)). A redeploy of the same commit as 2026.12.09.9; no change to the site.
+
+## [2026.12.09.9] - 2026-12-09
+
+Deployed 03:34 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48172136417/attempts/1)).
+
+### Added
+
+- The Aer City Pack 2 Ultra, with its specs, sources and line drawings.
+
+## [2026.12.09.8] - 2026-12-09
+
+Deployed 03:16 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48168761675/attempts/1)).
+
+### Added
+
+- The Aer City Pack Pro 2 Ultra 20L, with its specs, sources and line drawings.
+
+## [2026.12.09.7] - 2026-12-09
+
+Deployed 02:59 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48165581024/attempts/2)). A redeploy of the same commit as 2026.12.09.6; no change to the site.
+
+## [2026.12.09.6] - 2026-12-09
+
+Deployed 02:59 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48165581024/attempts/1)).
+
+### Changed
+
+- The ULA Dragonfly 30L is listed in ULTRA 400TX, the fabric ULA sells it in. The standard version no longer lists
+  ULTRA 400X, 800 and 800TX, and the Patchless version no longer lists 800TX.
+
+## [2026.12.09.5] - 2026-12-09
+
+Deployed 02:33 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48160685552/attempts/1)).
+
+### Added
+
+- The Aer Travel Pack 4 Ultra 35L, with its specs, sources and line drawings.
+
+## [2026.12.09.4] - 2026-12-09
+
+Deployed 01:59 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48154115228/attempts/1)).
+
+### Added
+
+- The Tortuga Superlite Daily, a 20 L pre-order, with its specs, sources and line drawings.
+
+## [2026.12.09.3] - 2026-12-09
+
+Deployed 00:31 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48136729204/attempts/3)). A redeploy of the same commit as 2026.12.09.2; no change to the site.
+
+## [2026.12.09.2] - 2026-12-09
+
+Deployed 00:31 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48136729204/attempts/2)). A redeploy of the same commit as 2026.12.09.1; no change to the site.
+
+## [2026.12.09.1] - 2026-12-09
+
+Deployed 00:31 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48136729204/attempts/1)).
+
+### Fixed
+
+- On a phone, the comparison table's Weight column stays in view in pounds as well as grams: a note such as "(520 g each)" now sits under its weight instead of beside it.
+
+## [2026.12.08.18] - 2026-12-08
+
+Deployed 23:47 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48128134063/attempts/1)).
+
+### Added
+
+- The ULA Dragonfly 36L in three versions, with specs, sources, the points for and against, and line drawings.
+
+## [2026.12.08.17] - 2026-12-08
+
+Deployed 22:47 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48116257838/attempts/2)). A redeploy of the same commit as 2026.12.08.16; no change to the site.
+
+## [2026.12.08.16] - 2026-12-08
+
+Deployed 22:47 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48116257838/attempts/1)).
+
+### Fixed
+
+- Keyboard users no longer get a needless Tab stop on the backpack comparison table when it fits a wide screen.
+
+## [2026.12.08.15] - 2026-12-08
+
+Deployed 22:02 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48107078877/attempts/2)). A redeploy of the same commit as 2026.12.08.14; no change to the site.
+
+## [2026.12.08.14] - 2026-12-08
+
+Deployed 22:02 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48107078877/attempts/1)).
+
+The standing rules now name the drawing and bag files the director may merge, and what stays the owner's choice.
+
+### Fixed
+
+- The jump links on the backpack listing land on their section and stay there.
+
+## [2026.12.08.13] - 2026-12-08
+
+Deployed 20:33 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48088718198/attempts/1)).
+
+### Changed
+
+- Cards on the UHMWPE backpacks listing show at most three For and three Against points without source links, with a link to each bag’s page for the remaining points and all sources.
+- On those cards, a point drawn only from reviews of another version ends with that version, such as “first EDX”.
+- Review, video, owner-post and launch-coverage lists sit on each bag’s page; the listing keeps the Makers list.
+- Updated the About page to note that For and Against points are linked to their sources on each bag’s page.
+- Updated the listing’s reserved section heights, including the chart, so jumping to the filters keeps them in place.
+
+## [2026.12.08.12] - 2026-12-08
+
+Deployed 19:45 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48079085331/attempts/1)).
+
+Added two proposed decision records, one on bag types and one on page addresses.
+
+Every bag record now holds the bag's type, one or two sub-styles where they apply and the ways its maker says it can be carried, and the build stops on a value outside the agreed lists.
+
+Vitest, the Workers types and Cloudflare's Vite plugin move to their newer releases. Wrangler,
+Vite and Bun's types stay where they are and are now moved by hand; `docs/deploy.md` says why and when.
+
+The deploy gate now refuses a redirect that hides a page or leads nowhere, and a test fails when a
+published page would disappear.
+
+### Changed
+
+- Reworded six For and Against points across four bags and reordered the points on bags with more than three on a side.
+
+## [2026.12.08.11] - 2026-12-08
+
+Deployed 12:19 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48005329176/attempts/1)).
+
+### Changed
+
+- New line drawings for the Matador EDX.
+
+## [2026.12.08.10] - 2026-12-08
+
+Deployed 11:30 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/47998540009/attempts/1)).
+
+Bag records, the public schema, the export pipeline and the data validator now hold structured card facts and approved maker pitch lines for all 18 listed versions.
+
+The browser test that compares each line drawing with its source now allows a larger pixel
+difference when a tiny shift of the original drawing produces one.
+
+This adds releases 2026.12.07.7 to 2026.12.08.9 to the changelog.
+
+In CI, the two runner-sensitive Lighthouse speed budgets now warn only for a measured page whose loaded files, headers (apart from shared CSP hashes), redirects and serving config match base, and still fail for any page a pull request changes.
+
+### Changed
+
+- New line drawings for the CTactical CT21 Plus.
+
 ## [2026.12.08.9] - 2026-12-08
 
 Deployed 04:43 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/47941990362/attempts/1)).
@@ -808,7 +966,27 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[Unreleased]: https://github.com/anishbenji/carry-index/compare/33bdf5e...main
+[Unreleased]: https://github.com/anishbenji/carry-index/compare/013d75d...main
+[2026.12.09.11]: https://github.com/anishbenji/carry-index/actions/runs/48172136417/attempts/3
+[2026.12.09.10]: https://github.com/anishbenji/carry-index/actions/runs/48172136417/attempts/2
+[2026.12.09.9]: https://github.com/anishbenji/carry-index/compare/226a7c7...013d75d
+[2026.12.09.8]: https://github.com/anishbenji/carry-index/compare/4e0788f...226a7c7
+[2026.12.09.7]: https://github.com/anishbenji/carry-index/actions/runs/48165581024/attempts/2
+[2026.12.09.6]: https://github.com/anishbenji/carry-index/compare/dedb005...4e0788f
+[2026.12.09.5]: https://github.com/anishbenji/carry-index/compare/1c7244c...dedb005
+[2026.12.09.4]: https://github.com/anishbenji/carry-index/compare/cfcfac0...1c7244c
+[2026.12.09.3]: https://github.com/anishbenji/carry-index/actions/runs/48136729204/attempts/3
+[2026.12.09.2]: https://github.com/anishbenji/carry-index/actions/runs/48136729204/attempts/2
+[2026.12.09.1]: https://github.com/anishbenji/carry-index/compare/415fd90...cfcfac0
+[2026.12.08.18]: https://github.com/anishbenji/carry-index/compare/7244b2b...415fd90
+[2026.12.08.17]: https://github.com/anishbenji/carry-index/actions/runs/48116257838/attempts/2
+[2026.12.08.16]: https://github.com/anishbenji/carry-index/compare/2cd11e0...7244b2b
+[2026.12.08.15]: https://github.com/anishbenji/carry-index/actions/runs/48107078877/attempts/2
+[2026.12.08.14]: https://github.com/anishbenji/carry-index/compare/bae556b...2cd11e0
+[2026.12.08.13]: https://github.com/anishbenji/carry-index/compare/1f5d5bb...bae556b
+[2026.12.08.12]: https://github.com/anishbenji/carry-index/compare/14dd396...1f5d5bb
+[2026.12.08.11]: https://github.com/anishbenji/carry-index/compare/f4c7983...14dd396
+[2026.12.08.10]: https://github.com/anishbenji/carry-index/compare/33bdf5e...f4c7983
 [2026.12.08.9]: https://github.com/anishbenji/carry-index/compare/30c17ae...33bdf5e
 [2026.12.08.8]: https://github.com/anishbenji/carry-index/compare/23e5963...30c17ae
 [2026.12.08.7]: https://github.com/anishbenji/carry-index/compare/a845997...23e5963

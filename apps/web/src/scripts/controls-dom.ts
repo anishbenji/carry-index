@@ -354,7 +354,7 @@ export function initControls(doc: Document, options: ControlsOptions = {}): void
 
   // On a default load this writes nothing; then every layout read (the fabric notes' row, the scroll boxes) comes
   // before every write, so the script forces at most one layout, not one per read after a write (#52: a long task
-  // here, at 4x CPU, is blocking time on a content page whose budget is 0 ms).
+  // here, at 4x CPU, is blocking time on a content page whose budget is under 50 ms).
   syncFromStorage();
   const startNav = sheetNavStart(doc);
   const placeBoxes = scrollBoxWrites(doc);
