@@ -1,7 +1,7 @@
 """A rejected address never reaches tools/validate.py's output: a schema error names the field and the failed rule,
 not the rejected text, which may carry a signed query or a token (75 security-sol r2, P2).
 
-Run: uv run --no-project --with pyyaml --with jsonschema python -m unittest tools/test_validate_redaction.py
+Run: uv run --no-project --python 3.12 --with-requirements tools/validate-requirements.txt python -m unittest tools/test_validate_redaction.py
 """
 
 import os

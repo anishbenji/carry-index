@@ -25,9 +25,8 @@ Sits in `~/code/the-carry-index/`, beside the existing `data/airlines/` and `too
 ## Run
 
 ```
-pip install pyyaml jsonschema
-python3 tools/validate.py --today 2026-11-13
-python3 tools/airline_fit.py > reports/airline-fit.md
+uv run --no-project --python 3.12 --with-requirements tools/validate-requirements.txt python tools/validate.py --today 2026-11-13
+uv run --no-project --python 3.12 --with-requirements tools/validate-requirements.txt python tools/airline_fit.py > reports/airline-fit.md
 ```
 
 `validate.py` exits with 1 on any error. Errors block publishing: an unknown or missing type or carry mode, a sub-style under another type, a third or repeated sub-style, a key `model` does not have, a key given twice in a bag file, a broken reference, a listed build with no link out or no `card` block, a launch-critical field (name, price, volume, weight, dimensions) with no check, a card value or pitch with an invalid schema, unknown or `own` source, or invalid or future date, a pro or con with no source, a maker statement filed as a pro or con, a line from another build that does not name the build, text that names another bag, or text that says a review was not found. Warnings cover stale checks (price after 30 days, other fields after 180). `my_note` links are checked only where

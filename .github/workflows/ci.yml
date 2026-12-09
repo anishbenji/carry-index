@@ -484,21 +484,29 @@ jobs:
           # 3.12 or later, where unittest discovery that finds no tests exits 5 and fails the step.
           python-version: "3.12"
           enable-cache: false
-      # Exact versions, as uv resolved them on 26 Nov 2026; their own dependencies still resolve at run time.
+      - name: Install the validator's locked dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          uv venv --python 3.12 "$RUNNER_TEMP/validator-venv"
+          uv pip install --python "$RUNNER_TEMP/validator-venv" --require-hashes -r tools/validate-requirements.txt
       # The validator's messages can quote a rejected value, which may be private, and this log is public (Sol
       # security re-run, C5-4). Its output and report stay in the run temp folder, which nothing uploads; the log
-      # gets only the error count and the exit status. Run tools/validate.py locally to read the messages.
+      # gets only the error count and the exit status. See docs/deploy.md for the local command.
       - name: Validate the catalogue data
         shell: bash
         run: |
           set -euo pipefail
           status=0
-          uv run --no-project --with pyyaml==6.0.4 --with jsonschema==4.26.0 python tools/validate.py --report "$RUNNER_TEMP/validation-report.md" > "$RUNNER_TEMP/validation-output.txt" 2>&1 || status=$?
+          "$RUNNER_TEMP/validator-venv/bin/python" tools/validate.py --report "$RUNNER_TEMP/validation-report.md" > "$RUNNER_TEMP/validation-output.txt" 2>&1 || status=$?
           errors=$({ grep --count '^ERROR ' "$RUNNER_TEMP/validation-output.txt" || test $? = 1; })
-          echo "data validator: $errors error(s), exit status $status; the messages stay on the runner (run tools/validate.py locally to read them)"
+          echo "data validator: $errors error(s), exit status $status; the messages stay on the runner (see docs/deploy.md for the local command)"
           exit "$status"
       - name: Validator tests
-        run: uv run --no-project --with pyyaml==6.0.4 --with jsonschema==4.26.0 python -m unittest discover -s tools -p "test_validate_*.py"
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/validator-venv/bin/python" -m unittest discover -s tools -p "test_validate_*.py"
 
   secret-scan:
     name: secret scan

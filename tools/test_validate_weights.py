@@ -1,6 +1,6 @@
 """Whole grams: tools/validate.py rejects a fractional weight_g or metric display weight.
 
-Run: uv run --no-project --with pyyaml --with jsonschema python -m unittest tools/test_validate_weights.py
+Run: uv run --no-project --python 3.12 --with-requirements tools/validate-requirements.txt python -m unittest tools/test_validate_weights.py
 """
 
 import os

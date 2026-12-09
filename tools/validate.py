@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Validate the Carry Journal data files and report what is unverified.
 
-    python3 tools/validate.py [--today YYYY-MM-DD] [--report reports/validation-report.md]
+    uv run --no-project --python 3.12 --with-requirements tools/validate-requirements.txt python tools/validate.py [--today YYYY-MM-DD] [--report reports/validation-report.md]
 
 Exit code 1 if any error is found. Errors block publishing; warnings do not.
 """

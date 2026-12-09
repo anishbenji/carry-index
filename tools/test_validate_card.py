@@ -1,7 +1,7 @@
 """Card facts and pitch validation: tools/validate.py enforces schema-first parsing, card presence,
 public sources, valid non-future calendar dates, and no-echo redaction.
 
-Run: uv run --no-project --with pyyaml --with jsonschema python -m unittest tools/test_validate_card.py
+Run: uv run --no-project --python 3.12 --with-requirements tools/validate-requirements.txt python -m unittest tools/test_validate_card.py
 """
 
 import datetime
