@@ -412,7 +412,8 @@ interface Check {
 export function liveServerResponseProblems(values: readonly number[]): string[] {
   if (values.length !== LIGHTHOUSE_RUNS) return [`expected ${LIGHTHOUSE_RUNS} runs, got ${values.length}`];
   // Array.from turns a hole into undefined, which `every` would otherwise skip.
-  if (!Array.from(values).every((value) => Number.isFinite(value) && value >= 0)) return ["a reading is not a time in ms"];
+  if (!Array.from(values).every((value) => Number.isFinite(value) && value >= 0))
+    return ["a reading is not a time in ms"];
   const fast = values.filter((value) => value < 100).length;
   const problems: string[] = [];
   if (fast < 2) problems.push(`${fast} of ${LIGHTHOUSE_RUNS} runs under 100 ms, at least 2 needed`);

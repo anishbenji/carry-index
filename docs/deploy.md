@@ -394,8 +394,10 @@ runs Lighthouse CI (`@lhci/cli`, Lighthouse 13) with its default mobile profile:
 (`/uhmwpe-backpacks`, text-led), one bag page (`/bags/aer-travel-pack-4-28l`, image-led) and one fabric note
 (`/fabrics/ultra`, text-led), and judges every measure of a page on one run of its three, the representative run
 Lighthouse CI picks: the run nearest the median first contentful paint and the median time to interactive (gate
-reading 3, below). The other runs' values are printed beside it. The live check after a deploy judges server response
-alone on all three runs instead ([live server-response amendment](adr/amendments/0017-live-server-response.md)).
+reading 3, below). The other runs' values are printed beside it. `deploy-public`'s live check (after a deploy and on
+the daily run) judges server response alone on all three runs instead, and refuses a run whose report is a copy of
+another: the command applies that rule only when given `--warn-speed-budgets live` and `--base-url` together
+([live server-response amendment](adr/amendments/0017-live-server-response.md)).
 
 | Measure | Budget | Source |
 |---|---|---|

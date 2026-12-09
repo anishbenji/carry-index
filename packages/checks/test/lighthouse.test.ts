@@ -922,7 +922,11 @@ describe("liveServerResponseRuleApplies", () => {
       .sort()
       .flatMap((file) =>
         [...readFileSync(new URL(file, dir), "utf8").matchAll(/\bbun run lighthouse\b(.*)$/gm)].map((match) => {
-          const args = (match[1] ?? "").trim().split(/\s+/).filter(Boolean).map((arg) => arg.replace(/^"(.*)"$/, "$1"));
+          const args = (match[1] ?? "")
+            .trim()
+            .split(/\s+/)
+            .filter(Boolean)
+            .map((arg) => arg.replace(/^"(.*)"$/, "$1"));
           const parsed = parseLighthouseArgs(args);
           return [file, args.join(" "), parsed.ok, liveServerResponseRuleApplies(parsed)];
         }),
