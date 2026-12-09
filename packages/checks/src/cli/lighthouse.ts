@@ -32,7 +32,8 @@ import { REPO_ROOT } from "./root.ts";
 /**
  * `bun run lighthouse`: Lighthouse CI (mobile profile: phone screen, simulated slow 4G and 4x CPU slowdown), three
  * runs of each page in `LIGHTHOUSE_PAGES`, every check judged on each page's representative run (`../lighthouse.ts`
- * has the budgets).
+ * has the budgets). The live check alone judges server response on all three runs instead
+ * (docs/adr/amendments/0017-live-server-response.md).
  *
  * - No argument: serves the built site sealed by the deploy gate (`e2e/serve.ts`, run `bun run build` first) on
  *   127.0.0.1 and measures that. Nothing leaves this machine. Port 8828 must be free: the command stops at once if
@@ -230,7 +231,7 @@ try {
     const pageRuns = runs.get(new URL(page.path, base).href) ?? [];
     const mode = speedBudgetMode(page, pageRuns, base, baseSnapshot, headSnapshot, warnReason);
     if (mode.note) console.log(printable(`lighthouse: ${page.name} (${page.path}): ${mode.note}`));
-    const result = evaluatePage(page, pageRuns, siteDir, { warnReason: mode.warnReason });
+    const result = evaluatePage(page, pageRuns, siteDir, { warnReason: mode.warnReason, live: live !== undefined });
     for (const line of result.lines) console.log(printable(line));
     failures.push(...result.failures);
     warnings.push(...result.warnings);

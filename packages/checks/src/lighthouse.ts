@@ -24,7 +24,9 @@ import {
  * Budgets, as ADR-0017 (amended by ADR-0050 and read by ADR-0051) and the architecture doc's quality-gate row state
  * them:
  * - Accessibility, Best Practices and SEO 100; Performance 95 or more (architecture doc, "Quality gates").
- * - Server response under 100 ms in Lighthouse (architecture doc, "Time to first byte"; kept by ADR-0017).
+ * - Server response under 100 ms in Lighthouse (architecture doc, "Time to first byte"; kept by ADR-0017). The live
+ *   check alone judges it on all three runs: at least two under 100 ms and all three under 500 ms
+ *   (`liveServerResponseProblems`, docs/adr/amendments/0017-live-server-response.md).
  * - CLS 0 in the lab on every template.
  * - Total blocking time at 4x CPU: 0 ms on content pages, under 50 ms on the listing.
  * - LCP minus TTFB: under 100 ms on text-led pages, under 300 ms on image-led pages. The documents set LCP itself
@@ -390,6 +392,23 @@ interface Check {
   format: (value: number) => string;
   /** True only for the two runner-sensitive speed budgets that warn in warn mode (ADR-0017 amendment). */
   warnable?: boolean;
+  /** Judges every run's value instead of the representative run's: the rules broken, none when the runs pass. */
+  judgeRuns?: (values: readonly number[]) => string[];
+}
+
+/**
+ * The live check's server-response rule (docs/adr/amendments/0017-live-server-response.md): of a page's three runs, at
+ * least two under 100 ms and all three under 500 ms. Returns the rules broken, none when the runs pass. A run count
+ * other than three, or a reading that is not a finite, non-negative time, fails before either rule is read.
+ */
+export function liveServerResponseProblems(values: readonly number[]): string[] {
+  if (values.length !== LIGHTHOUSE_RUNS) return [`expected ${LIGHTHOUSE_RUNS} runs, got ${values.length}`];
+  if (!values.every((value) => Number.isFinite(value) && value >= 0)) return ["a reading is not a time in ms"];
+  const fast = values.filter((value) => value < 100).length;
+  const problems: string[] = [];
+  if (fast < 2) problems.push(`${fast} of ${LIGHTHOUSE_RUNS} runs under 100 ms, at least 2 needed`);
+  if (values.some((value) => value >= 500)) problems.push("a run at 500 ms or more");
+  return problems;
 }
 
 const asScore = (value: number): string => String(Math.round(value * 100));
@@ -405,8 +424,8 @@ function allowedBeforeLcp(page: LighthousePage, run: RunMetrics, request: Reques
   return page.lead === "image" && request.url === run.lcpImage;
 }
 
-/** The checks for `page`, from the budgets in this file's header. */
-export function checksFor(page: LighthousePage): Check[] {
+/** The checks for `page`, from the budgets in this file's header; `live` for the live check's server-response rule. */
+export function checksFor(page: LighthousePage, live = false): Check[] {
   const score = (metric: string, key: "accessibility" | "bestPractices" | "seo"): Check => ({
     metric,
     budget: "100",
@@ -453,10 +472,11 @@ export function checksFor(page: LighthousePage): Check[] {
     // Apart from LCP minus TTFB, which leaves this time out, and from the Performance score, which gives it no weight.
     {
       metric: "server response",
-      budget: "under 100 ms",
+      budget: live ? "at least 2 of 3 runs under 100 ms and all 3 under 500 ms" : "under 100 ms",
       value: (run) => run.serverResponse,
       pass: (value) => value < 100,
       format: asMs,
+      ...(live ? { judgeRuns: liveServerResponseProblems } : {}),
     },
     {
       metric: "requests LCP needs",
@@ -505,6 +525,8 @@ export function representativeRun(runs: readonly RunMetrics[]): number {
 /** Options for `evaluatePage`: when `warnReason` is set, the two runner-sensitive speed budgets warn instead of failing. */
 export interface EvaluateOptions {
   warnReason?: WarnReason | undefined;
+  /** The live check after a deploy: server response is judged on all three runs (`liveServerResponseProblems`). */
+  live?: boolean;
 }
 
 /**
@@ -532,10 +554,22 @@ export function evaluatePage(
   ];
   const failures: string[] = [];
   const warnings: string[] = [];
-  for (const check of checksFor(page)) {
+  for (const check of checksFor(page, options?.live === true)) {
     const values = runs.map(check.value);
     const value = values[representative] as number;
     const runsText = values.map(check.format).join(", ");
+    if (check.judgeRuns !== undefined) {
+      const broken = check.judgeRuns(values);
+      if (broken.length === 0) {
+        lines.push(`  pass ${check.metric}: runs ${runsText} (budget ${check.budget})`);
+      } else {
+        lines.push(`  FAIL ${check.metric}: ${broken.join("; ")} (budget ${check.budget}; runs ${runsText})`);
+        failures.push(
+          `lighthouse: FAIL ${page.name} (${page.path}) ${check.metric}: ${broken.join("; ")}, budget ${check.budget} (runs ${runsText})`,
+        );
+      }
+      continue;
+    }
     const ok = check.pass(value);
     if (ok) {
       lines.push(`  pass ${check.metric}: ${check.format(value)} (budget ${check.budget}; runs ${runsText})`);

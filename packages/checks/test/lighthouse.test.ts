@@ -25,6 +25,7 @@ import {
   LIGHTHOUSE_PAGES,
   lhciEnv,
   liveBuildProblems,
+  liveServerResponseProblems,
   loadBaseSite,
   loadedRequests,
   logTail,
@@ -751,6 +752,100 @@ describe("evaluatePage", () => {
   it("fails when a page has other than three runs", () => {
     const result = evaluatePage(page("listing"), three("/uhmwpe-backpacks").slice(0, 2));
     expect(result.failures).toEqual(["lighthouse: FAIL listing (/uhmwpe-backpacks): expected 3 runs, got 2"]);
+  });
+});
+
+// docs/adr/amendments/0017-live-server-response.md: the live check only.
+describe("liveServerResponseProblems", () => {
+  it.each<[string, number[], string[]]>([
+    ["three loads under 100 ms", [50, 50, 50], []],
+    ["three loads just under 100 ms", [99, 99, 99], []],
+    ["one load from 100 to 499 ms", [53, 60, 138], []],
+    ["one load just under 500 ms", [53, 60, 499], []],
+    ["two loads from 100 to 499 ms", [112, 53, 135], ["1 of 3 runs under 100 ms, at least 2 needed"]],
+    ["two loads at exactly 100 ms", [100, 100, 50], ["1 of 3 runs under 100 ms, at least 2 needed"]],
+    ["three loads from 100 to 499 ms", [101, 217, 138], ["0 of 3 runs under 100 ms, at least 2 needed"]],
+    ["one load at exactly 500 ms", [53, 60, 500], ["a run at 500 ms or more"]],
+    ["one load of 2,036 ms", [53, 60, 2036], ["a run at 500 ms or more"]],
+    ["both rules broken", [600, 700, 80], ["1 of 3 runs under 100 ms, at least 2 needed", "a run at 500 ms or more"]],
+    ["no loads found", [], ["expected 3 runs, got 0"]],
+    ["two loads found", [50, 50], ["expected 3 runs, got 2"]],
+    ["four loads found", [50, 50, 50, 50], ["expected 3 runs, got 4"]],
+    ["a reading that is not a number", [50, 50, Number.NaN], ["a reading is not a time in ms"]],
+    ["an infinite reading", [50, 50, Number.POSITIVE_INFINITY], ["a reading is not a time in ms"]],
+    ["a negative reading", [50, 50, -1], ["a reading is not a time in ms"]],
+  ])("%s: %j", (_, values, expected) => {
+    expect(liveServerResponseProblems(values)).toEqual(expected);
+  });
+});
+
+describe("evaluatePage in the live check", () => {
+  /** Three runs whose first is the representative one (nearest the median paint and interactive times). */
+  const runs = (path: string, serverResponses: number[], s: Synthetic = {}): ReturnType<typeof readRun>[] =>
+    [
+      { fcp: 950, tti: 1250 },
+      { fcp: 900, tti: 1200 },
+      { fcp: 1000, tti: 1300 },
+    ].map((times, i) => readRun(lhr(path, { ...s, ...times, serverResponse: serverResponses[i] as number })));
+  const BUDGET = "at least 2 of 3 runs under 100 ms and all 3 under 500 ms";
+
+  it("passes one slow answer on the representative run, printing all three", () => {
+    const result = evaluatePage(page("listing"), runs("/uhmwpe-backpacks", [138, 50, 60]), undefined, { live: true });
+    expect(result.failures).toEqual([]);
+    expect(result.lines).toContain(`  pass server response: runs 138 ms, 50 ms, 60 ms (budget ${BUDGET})`);
+  });
+
+  it("fails two slow answers though the representative run is fast, naming the rule that failed", () => {
+    const result = evaluatePage(page("listing"), runs("/uhmwpe-backpacks", [53, 112, 135]), undefined, { live: true });
+    expect(result.failures).toEqual([
+      `lighthouse: FAIL listing (/uhmwpe-backpacks) server response: 1 of 3 runs under 100 ms, at least 2 needed, budget ${BUDGET} (runs 53 ms, 112 ms, 135 ms)`,
+    ]);
+  });
+
+  it("fails an answer of 500 ms or more on a run other than the representative one", () => {
+    const result = evaluatePage(
+      page("bag page"),
+      runs("/bags/aer-travel-pack-4-28l", [40, 2036, 60], { snippet: sketchSnippet }),
+      undefined,
+      { live: true },
+    );
+    expect(result.failures.filter((line) => line.includes("server response"))).toEqual([
+      `lighthouse: FAIL bag page (/bags/aer-travel-pack-4-28l) server response: a run at 500 ms or more, budget ${BUDGET} (runs 40 ms, 2036 ms, 60 ms)`,
+    ]);
+  });
+
+  it("still judges every other budget on the representative run", () => {
+    const slow = runs("/fabrics/ultra", [50, 50, 50]).map((run, i) => ({ ...run, tbt: i === 0 ? 5 : 0 }));
+    expect(evaluatePage(page("fabric note"), slow, undefined, { live: true }).failures).toEqual([
+      "lighthouse: FAIL fabric note (/fabrics/ultra) total blocking time: 5 ms on representative run 1, budget 0 ms (runs 5 ms, 0 ms, 0 ms)",
+    ]);
+  });
+
+  it("fails a page missing from the run", () => {
+    expect(evaluatePage(page("listing"), [], undefined, { live: true }).failures).toEqual([
+      "lighthouse: FAIL listing (/uhmwpe-backpacks): expected 3 runs, got 0",
+    ]);
+  });
+
+  it("refuses a reading that is missing or not a number before any rule judges it", () => {
+    const text = lhr("/fabrics/ultra") as { audits: Record<string, unknown> };
+    text.audits["server-response-time"] = { numericValue: "50" };
+    expect(() => readRun(text)).toThrow(/server-response-time is not a number/);
+    const absent = lhr("/fabrics/ultra") as { audits: Record<string, unknown> };
+    absent.audits["server-response-time"] = {};
+    expect(() => readRun(absent)).toThrow(/server-response-time is not a number/);
+  });
+
+  it("leaves the pull-request and local check on the representative run, under 100 ms", () => {
+    // Representative run 1 answers in 53 ms: the live rule fails these runs, the local check passes them.
+    expect(evaluatePage(page("listing"), runs("/uhmwpe-backpacks", [53, 112, 135])).ok).toBe(true);
+    expect(evaluatePage(page("listing"), runs("/uhmwpe-backpacks", [53, 112, 135]), undefined, {}).ok).toBe(true);
+    // Representative run 1 answers in 138 ms: the live rule passes these runs, the local check fails them.
+    expect(
+      evaluatePage(page("listing"), runs("/uhmwpe-backpacks", [138, 50, 60]), undefined, { live: false }).failures,
+    ).toEqual([
+      "lighthouse: FAIL listing (/uhmwpe-backpacks) server response: 138 ms on representative run 1, budget under 100 ms (runs 138 ms, 50 ms, 60 ms)",
+    ]);
   });
 });
 

@@ -12,7 +12,7 @@ The plan: prerender every page with Solid 2 at build time and serve it as static
 
 | Measure | Budget | Checked by |
 | --- | --- | --- |
-| Time to first byte | under 0.8 s in the field (web.dev's guide figure; it includes DNS, connection and TLS). Server response under 100 ms in Lighthouse | Real-user beacon |
+| Time to first byte | under 0.8 s in the field (web.dev's guide figure; it includes DNS, connection and TLS). Server response under 100 ms in Lighthouse (in the live check after a deploy, at least 2 of the 3 runs under 100 ms and all 3 under 500 ms, per [the live server-response amendment to ADR-0017](../adr/amendments/0017-live-server-response.md)) | Real-user beacon |
 | Largest Contentful Paint | under 1.0 s | Lighthouse CI and real-user beacon |
 | Interaction to Next Paint | under 100 ms | Real-user beacon |
 | Cumulative Layout Shift | under 0.02 | Lighthouse CI and real-user beacon |
