@@ -354,9 +354,9 @@ claims:
     label: Also from a review of the 1680D Cordura version
   evidence:
     status: supported
-    note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). nitpacker: up to 16 in, well suspended and padded; Nomads Nation: the padded sleeve fits a 16 in MacBook Pro well.'
-    checked: '2026-11-17'
-    method: Research subagent on 17 Nov 2026, fact-checked the same day by a separate subagent (research/first-batch/aer-city-pack-2-ultra/reviews.json).
+    note: 'Read live on 9 Dec 2026. nitpacker (Ultra), 17:27: "so well padded", "so far suspended up"; Nomads Nation (1680D Cordura): "a false bottom for shock absorption".'
+    checked: '2026-12-09'
+    method: 'Live check by a Claude subagent on 9 Dec 2026 (briefs/content/aer-draft-lines-check.report.md); the video quote is from YouTube''s automatic captions.'
   wording_note: 'Drafted 7 Dec 2026. Anish read and approved this wording on 9 Dec 2026 (his answer to proposals/aer-lines.md: ''Yes''). 9 Dec 2026: reworded from ''The laptop sleeve is well padded and takes a 16-inch laptop.''.'
   added_in: cp2-2026-12-07
 - id: cp2-con-1
