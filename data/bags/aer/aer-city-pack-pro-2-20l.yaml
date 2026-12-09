@@ -74,7 +74,6 @@ model:
     used_for:
     - cpp220-pro-1
     - cpp220-con-1
-    - cpp220-con-2
     - cpp220-con-3
   sourcing: Based on a video review of this version from Danny Packs, reviews of the same size in other fabrics from John Scott, The Mountainborn, Nomads Nation and Pack Hacker, owner reviews on Aer's site, plus Aer's own page.
   pitch:
@@ -233,14 +232,14 @@ features:
   status: draft
   checked: 'Feature list of Aer''s page, read 7 Dec 2026: "Padded, suspended laptop pocket with soft lining". Drafted 7 Dec 2026; Anish has not read this wording.'
 - id: cpp220-feat-2
-  text: One outside bottle pocket, a quick-access side pocket for keys, and a hidden pocket for a tracker.
+  text: A quick-access side pocket for keys or small items, and a hidden pocket for a tracker.
   scope: design
   sources:
   - aer-city-pack-pro-2-ultra-20l
   applies_to:
   - city-pack-pro-2-ultra-20l
-  status: draft
-  checked: 'Feature list of Aer''s page, read 7 Dec 2026: "Exterior water bottle pocket", "Quick-access side pocket for keys or small essentials", "Hidden smart tracker pocket". Drafted 7 Dec 2026; Anish has not read this wording.'
+  status: approved
+  checked: 'Feature list of Aer''s page, read 7 Dec 2026: "Exterior water bottle pocket", "Quick-access side pocket for keys or small essentials", "Hidden smart tracker pocket". Drafted 7 Dec 2026; Anish read and approved this wording on 9 Dec 2026 (his answer to proposals/aer-lines.md: ''Yes''). 9 Dec 2026: reworded from ''One outside bottle pocket, a quick-access side pocket for keys, and a hidden pocket for a tracker.''.'
 - id: cpp220-feat-3
   text: Top and side grab handles and a luggage pass-through.
   scope: design
@@ -248,8 +247,8 @@ features:
   - aer-city-pack-pro-2-ultra-20l
   applies_to:
   - city-pack-pro-2-ultra-20l
-  status: draft
-  checked: 'Feature list of Aer''s page, read 7 Dec 2026: "Quick-grab top and side handles", "Luggage handle pass-through". Drafted 7 Dec 2026; Anish has not read this wording.'
+  status: approved
+  checked: 'Feature list of Aer''s page, read 7 Dec 2026: "Quick-grab top and side handles", "Luggage handle pass-through". Drafted 7 Dec 2026; Anish read and approved this wording on 9 Dec 2026 (his answer to proposals/aer-lines.md: ''Yes'').'
 claims:
 - id: cpp220-pro-1
   kind: pro
@@ -265,7 +264,7 @@ claims:
   - aer-city-pack-pro-2-ultra-20l
   observed_on:
   - city-pack-pro-2-ultra-20l
-  status: draft
+  status: approved
   source_notes:
   - source: danny-packs-video-aer-city-pack-pro-2-ultra-20l
     about: same build; Aer supplied the bag; affiliate links
@@ -284,11 +283,11 @@ claims:
     note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). Danny Packs: cushioned straps wide enough not to dig in, and a padded, ventilated back panel; John Scott: among the most comfortable harnesses the reviewer has used; Nomads Nation: thickly padded and ventilated, comfortable for its size; many owners agree.'
     checked: '2026-11-17'
     method: Research subagent on 17 Nov 2026, fact-checked the same day by a separate subagent (research/first-batch/aer-city-pack-pro-2-ultra-20l/reviews.json).
-  wording_note: Drafted 7 Dec 2026. Anish has not read this wording.
+  wording_note: 'Drafted 7 Dec 2026. Anish read and approved this wording on 9 Dec 2026 (his answer to proposals/aer-lines.md: ''Yes'').'
   added_in: cpp220-2026-12-07
 - id: cpp220-pro-2
   kind: pro
-  text: The laptop sleeve is padded and raised off the base.
+  text: A false bottom keeps the laptop off the base.
   voice: reviewers
   support: four reviews agree
   scope: design
@@ -300,7 +299,7 @@ claims:
   - nomads-nation-aer-city-pack-pro-2-20l-review
   observed_on:
   - city-pack-pro-2-ultra-20l
-  status: draft
+  status: approved
   source_notes:
   - source: danny-packs-video-aer-city-pack-pro-2-ultra-20l
     about: same build; Aer supplied the bag; affiliate links
@@ -320,11 +319,11 @@ claims:
     note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). Danny Packs: padded and suspended, 15 to 16 in fits; John Scott: a padded sleeve with a false bottom fits a 16 in MacBook Pro; The Mountainborn: padded and suspended, up to 16 in; Nomads Nation: up to 16 in on a suspended base. One owner finds no padding at the sleeve''s sides and bottom.'
     checked: '2026-11-17'
     method: Research subagent on 17 Nov 2026, fact-checked the same day by a separate subagent (research/first-batch/aer-city-pack-pro-2-ultra-20l/reviews.json).
-  wording_note: Drafted 7 Dec 2026. Anish has not read this wording.
+  wording_note: 'Drafted 7 Dec 2026. Anish read and approved this wording on 9 Dec 2026 (his answer to proposals/aer-lines.md: ''Yes''). 9 Dec 2026: reworded from ''The laptop sleeve is padded and raised off the base.''.'
   added_in: cpp220-2026-12-07
 - id: cpp220-con-1
   kind: con
-  text: One bottle pocket, and it's snug.
+  text: Its only bottle pocket is tight for large bottles.
   voice: reviewers
   support: five reviewers and owners agree
   scope: design
@@ -337,7 +336,7 @@ claims:
   - aer-city-pack-pro-2-ultra-20l
   observed_on:
   - city-pack-pro-2-ultra-20l
-  status: draft
+  status: approved
   source_notes:
   - source: danny-packs-video-aer-city-pack-pro-2-ultra-20l
     about: same build; Aer supplied the bag; affiliate links
@@ -356,41 +355,38 @@ claims:
     label: Also from reviews of the 20L X-Pac and 1680D Cordura versions
   evidence:
     status: supported
-    note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). Danny Packs: a 26 oz bottle is tight; John Scott: a 32 oz bottle does not fit; Nomads Nation: tight; Pack Hacker: best with 18 to 24 oz; two owners agree.'
+    note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). Danny Packs: a 26 oz bottle is tight; John Scott: a 32 oz bottle does not fit; Nomads Nation: tight; Pack Hacker: best with 18 to 24 oz; one owner on Aer''s page agrees (live check of 9 Dec 2026; the 17 Nov findings said two).'
     checked: '2026-11-17'
     method: Research subagent on 17 Nov 2026, fact-checked the same day by a separate subagent (research/first-batch/aer-city-pack-pro-2-ultra-20l/reviews.json).
-  wording_note: Drafted 7 Dec 2026. Anish has not read this wording.
+  wording_note: 'Drafted 7 Dec 2026. Anish read and approved this wording on 9 Dec 2026 (his answer to proposals/aer-lines.md: ''Yes''). 9 Dec 2026: reworded from ''One bottle pocket, and it''s snug.''.'
   added_in: cpp220-2026-12-07
 - id: cpp220-con-2
   kind: con
-  text: The pockets get tight once the main compartment is full.
+  text: The front pocket gets snug once the main compartment is packed.
   voice: reviewers
-  support: three reviewers and owners agree
+  support: two reviews
   scope: design
   basis: review
   sources:
   - danny-packs-video-aer-city-pack-pro-2-ultra-20l
   - nomads-nation-aer-city-pack-pro-2-20l-review
-  - aer-city-pack-pro-2-ultra-20l
   observed_on:
   - city-pack-pro-2-ultra-20l
-  status: draft
+  status: approved
   source_notes:
   - source: danny-packs-video-aer-city-pack-pro-2-ultra-20l
     about: same build; Aer supplied the bag; affiliate links
   - source: nomads-nation-aer-city-pack-pro-2-20l-review
     version: 1680D Cordura version
     about: 20L with the 1680D Cordura figures; the author founded Fyro, a competing bag brand
-  - source: aer-city-pack-pro-2-ultra-20l
-    about: same build; owner reviews on Aer's own page, counted once
   from_build:
     label: Also from a review of the 20L 1680D Cordura version
   evidence:
     status: supported
-    note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). Danny Packs: the front zip pocket gets tighter once the bag is full; Nomads Nation: the front pocket loses space when the main compartment is full; five owners say the same.'
-    checked: '2026-11-17'
-    method: Research subagent on 17 Nov 2026, fact-checked the same day by a separate subagent (research/first-batch/aer-city-pack-pro-2-ultra-20l/reviews.json).
-  wording_note: Drafted 7 Dec 2026. Anish has not read this wording.
+    note: 'Read live on 9 Dec 2026. Danny Packs, 05:51: "when you fill the rest of the bag up, this can get a little tighter"; Nomads Nation: "Once the main compartment is packed, the front pocket tightens up quickly". Owners on Aer''s page call pockets tight or flat, but none links it to a full bag, so Aer''s page is not a source (the 17 Nov findings said five owners did).'
+    checked: '2026-12-09'
+    method: 'Live check by a Claude subagent on 9 Dec 2026 (briefs/content/aer-draft-lines-check.report.md); video quotes are from YouTube''s automatic captions.'
+  wording_note: 'Drafted 7 Dec 2026. Anish read and approved this wording on 9 Dec 2026 (his answer to proposals/aer-lines.md: ''Yes''). 9 Dec 2026: reworded from ''The pockets get tight once the main compartment is full.''.'
   added_in: cpp220-2026-12-07
 - id: cpp220-con-3
   kind: con
@@ -405,7 +401,7 @@ claims:
   - aer-city-pack-pro-2-ultra-20l
   observed_on:
   - city-pack-pro-2-ultra-20l
-  status: draft
+  status: approved
   source_notes:
   - source: the-mountainborn-video-aer-city-pack-pro-2-20l
     version: X-Pac version
@@ -422,7 +418,7 @@ claims:
     note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). The Mountainborn: the water-resistant zips add friction; Nomads Nation: the coated front zip is stiff; two owners report stiffness.'
     checked: '2026-11-17'
     method: Research subagent on 17 Nov 2026, fact-checked the same day by a separate subagent (research/first-batch/aer-city-pack-pro-2-ultra-20l/reviews.json).
-  wording_note: Drafted 7 Dec 2026. Anish has not read this wording.
+  wording_note: 'Drafted 7 Dec 2026. Anish read and approved this wording on 9 Dec 2026 (his answer to proposals/aer-lines.md: ''Yes'').'
   added_in: cpp220-2026-12-07
 - id: cpp220-con-4
   kind: con
