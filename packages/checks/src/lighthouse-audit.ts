@@ -16,6 +16,8 @@ export const RESPONSE_BODIES_AUDIT = "carry-response-bodies";
 /**
  * The only response headers the gate records, lower case: the ones the built `_headers` sets, which the gate compares
  * with the build. Lighthouse CI keeps the reports of a failed run, so it retains raw values only for these headers.
+ * Any other header (a `Set-Cookie`, an `Authorization`, whatever the measured site adds) never enters the result,
+ * except the bounded, normalized values of `DIAGNOSTIC_HEADERS`.
  * The deploy gate's security headers
  * (`REQUIRED_HEADERS` in `packages/deploy/src/headers.ts`), `X-Robots-Tag` and `Cache-Control`; a name the built
  * `_headers` sets that is not here fails the gate as one it cannot check.

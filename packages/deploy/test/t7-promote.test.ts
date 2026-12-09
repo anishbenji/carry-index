@@ -55,7 +55,9 @@ describe("T7 upload, verify, then promote", () => {
     const failed = join(temp.root, "failed-output");
     expect((await deploy({ uploadBindings: [D1] }, failed)).code).not.toBe(0);
     expect(existsSync(failed)).toBe(false);
-    expect((await deploy({ previous: { bindings: [] } }, temp.root)).code).toBe(0);
+    const unwritable = await deploy({ previous: { bindings: [] } }, temp.root);
+    expect(unwritable.code).toBe(0);
+    expect(unwritable.has("gate: deploy confirmation timestamp could not be passed to Lighthouse")).toBe(true);
   });
   test("T7 a clean deploy uploads, checks the uploaded version, promotes it and confirms it live (positive control)", async () => {
     const { code, cf, fake } = await deploy({ previous: { bindings: [] } });
