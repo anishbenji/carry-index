@@ -403,6 +403,7 @@ claims:
   other_builds:
   - source: tortuga-fastest-person-at-airport
     about: Tortuga Travel Backpack Pro 40L (different bag); same suspended 16-inch sleeve
+  replaces: slite-pro-3
   wording_note: 'Split from the original clamshell and sleeve claim on 2 Dec 2026 (F-6 copy review), so the sleeve point carries its own sources: Pack Hacker, Nomads Nation, Hafu Way There, One Bag Travels and outen the lights describe the laptop sleeve''s false bottom, as does Tortuga''s page. The other-builds source is the Tortuga Travel Backpack Pro 40L''s suspended 16-inch sleeve. 2 Dec 2026, settle-r1: each review''s used_for list and each source note now name the half it supports. 3 Dec 2026, 73 voice-sol r3: ''suspended'' dropped, as it said the false bottom twice.'
 - id: slite-pro-6
   kind: pro
@@ -729,7 +730,8 @@ legacy:
     - source: tortuga-fastest-person-at-airport
       about: Tortuga Travel Backpack Pro 40L (different bag); same clamshell and suspended 16-inch sleeve
     outcome:
-    - 'Anish approved this edit on 10 Dec 2026 (task 112, say it once, item C11).'
+    - 'slite-pro-3: reworded.'
+    - 'slite-pro-3 ("The clamshell opens flat like a suitcase.") cut on 10 Dec 2026, since the Opening row says it; Anish approved the cut (task 112, say it once, item C11).'
   - id: slite-pro-4
     kind: pro
     text: About 44% lighter than the average travel pack
