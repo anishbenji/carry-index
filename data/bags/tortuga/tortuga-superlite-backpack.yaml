@@ -80,7 +80,6 @@ model:
     covers: 'Tortuga Superlite Backpack 34L, Challenge ULTRA 200TX (same build as card); tested for a week; published 2026-06-16, updated 2026-08-17. Page does not mention Kickstarter-era testing (ctx ''covers'' says it does). Discloses: Reader-supported, may earn affiliate commission (Avantlink links to Tortuga); promotes ''up to 15% off Tortuga'' for Pro members. Sample/purchase status not stated.'
     used_for:
     - slite-pro-1
-    - slite-pro-3
     - slite-pro-3-b
     - slite-pro-5
     - slite-con-2
@@ -89,7 +88,6 @@ model:
     covers: 'Tortuga Superlite 34L, ULTRA (Ultra Black; same build); tested weight ~2.1 lb; published 2026-07-14, updated 2026-11-11; author Aaron Radcliffe. Discloses: No affiliate or sample disclosure in page text; ''Check Best Price'' redirect links. Author founded Fyro and promotes its Levo backpack in Alternatives (competing-interest).'
     used_for:
     - slite-pro-1
-    - slite-pro-3
     - slite-pro-3-b
     - slite-con-2
     - slite-con-3
@@ -113,7 +111,6 @@ model:
     covers: 'Superlite 34 L, ULTRA 200TX, 2.2 lb; production colour not shown/stated; length of use not stated (''getting to know'' the bag). Uploaded 2026-06-16 (launch day). Discloses: Says Tortuga sent the bag for testing and has no influence over what is said. Description: Tortuga link via tortuga.kckb.me referral plus awaytogether.com/go links; affiliate notice (''some of the product links are affiliate links''). Asks viewers to use the links. No payment stated.'
     used_for:
     - slite-pro-1
-    - slite-pro-3
     - slite-con-7
   - source: visionswell-video-tortuga-superlite-backpack-review
     covers: 'Superlite 34 L, ULTRA, 2.2 lb; WHITE early-prototype colourway, said not commercially available or planned; hip belt (white) tested. First-look review; reviewer is a personal-item-only traveller. Uploaded 2026-06-16. Design points count; fabric look/colour does not. Discloses: Says Tortuga sent it for test and review; opinions his own. Description: Kickstarter link via visionswell shortlink, affiliate disclosure, Amazon Associates, and free-gear disclosure. No payment stated.'
@@ -142,14 +139,12 @@ model:
   - source: outen-the-lights-video-tortuga-superlite-pack-with-me
     covers: 'Superlite 34 L, ULTRA 200TX, 2.2 lb, BLACK (the sold colour); launch-day pack-with-me for a 2-week trip (packing demo, not 2 weeks of use); little spoken opinion. Uploaded 2026-06-16. Discloses: Description: Tortuga link (alnk.to), Fyro referral, Pioneer Carry tidd.ly link, Field Notes affiliate code; no explicit affiliate statement. Sample or purchase not stated.'
     used_for:
-    - slite-pro-3
     - slite-pro-3-b
     - slite-con-2
   - source: the-perfect-bag-video-tortuga-superlite
     covers: 'Superlite 34 L (label read on camera; he also says ''35 L'', ''2 lb''), ULTRA; WHITE prototype colourway, says sold version is black; used on a 4-day trip to Iowa. Uploaded 2026-06-16. Design points count; fabric look/colour (scuffing on white) does not. Discloses: Thanks Tortuga for letting him go hands-on with a prototype. Description: no payments or sponsorship from bag makers, no affiliate links to bag makers (Amazon affiliate links used); but on camera he calls the Kickstarter link an affiliate link. Description''s ''This Bag'' link is empty.'
     used_for:
     - slite-pro-1
-    - slite-pro-3
     - slite-con-2
     - slite-con-3
     - slite-con-6
@@ -408,8 +403,7 @@ claims:
   other_builds:
   - source: tortuga-fastest-person-at-airport
     about: Tortuga Travel Backpack Pro 40L (different bag); same suspended 16-inch sleeve
-  replaces: slite-pro-3
-  wording_note: 'Split from slite-pro-3 on 2 Dec 2026 (F-6 copy review), so the sleeve point carries its own sources: Pack Hacker, Nomads Nation, Hafu Way There, One Bag Travels and outen the lights describe the laptop sleeve''s false bottom, as does Tortuga''s page. The other-builds source is the Tortuga Travel Backpack Pro 40L''s suspended 16-inch sleeve. 2 Dec 2026, settle-r1: each review''s used_for list and each source note now name the half it supports. 3 Dec 2026, 73 voice-sol r3: ''suspended'' dropped, as it said the false bottom twice.'
+  wording_note: 'Split from the original clamshell and sleeve claim on 2 Dec 2026 (F-6 copy review), so the sleeve point carries its own sources: Pack Hacker, Nomads Nation, Hafu Way There, One Bag Travels and outen the lights describe the laptop sleeve''s false bottom, as does Tortuga''s page. The other-builds source is the Tortuga Travel Backpack Pro 40L''s suspended 16-inch sleeve. 2 Dec 2026, settle-r1: each review''s used_for list and each source note now name the half it supports. 3 Dec 2026, 73 voice-sol r3: ''suspended'' dropped, as it said the false bottom twice.'
 - id: slite-pro-6
   kind: pro
   text: The uncoated YKK zips run smoothly.
@@ -438,41 +432,6 @@ claims:
     method: Research subagent found the sources; a separate checking subagent re-opened each one and confirmed the quotes.
   wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''agree to all (on the Superlite heading)''). research/reviews-2026-11-17/merged/slite2.json point 20. 2 Dec 2026, F-6 copy review: reworded from ''The uncoated YKK zippers run smoothly.''.'
   added_in: reviews-2026-11-17
-- id: slite-pro-3
-  kind: pro
-  text: The clamshell opens flat like a suitcase.
-  voice: reviewers
-  support: five reviews agree
-  scope: design
-  basis: review
-  sources:
-  - tortuga-superlite-backpack
-  - pack-hacker-superlite-backpack
-  - nomads-nation-tortuga-superlite-review
-  - outen-the-lights-video-tortuga-superlite-pack-with-me
-  - away-together-video-tortuga-superlite-review
-  - the-perfect-bag-video-tortuga-superlite
-  observed_on:
-  - superlite-backpack
-  status: approved
-  source_notes:
-  - source: tortuga-superlite-backpack
-    about: same build
-  - source: pack-hacker-superlite-backpack
-    about: same build; notes the suitcase-style clamshell opening
-  - source: nomads-nation-tortuga-superlite-review
-    about: same build; suitcase-style opening
-  - source: outen-the-lights-video-tortuga-superlite-pack-with-me
-    about: same build (black); a launch-day packing demo that shows the suitcase-style clamshell; purchase links, sample status not stated
-  - source: away-together-video-tortuga-superlite-review
-    about: same build; describes the suitcase-style clamshell; bag sent by Tortuga; affiliate links
-  - source: the-perfect-bag-video-tortuga-superlite
-    about: same build (white prototype); describes the suitcase-style clamshell; used on a four-day trip; prototype lent by Tortuga
-  other_builds:
-  - source: tortuga-fastest-person-at-airport
-    about: Tortuga Travel Backpack Pro 40L (different bag); same clamshell opening
-  replaces: slite-pro-3
-  wording_note: '''Familiar Tortuga layout'' compares with another bag, removed. Both reviews confirm the opening and suspended sleeve. Laptop size is a data field. 17 Nov 2026: support widened with Hafu Way There, One Bag Travels, outen the lights, Away Together w/ Nik and Allie, The Perfect Bag (research/reviews-2026-11-17/merged/slite.json points 2, 3; research/reviews-2026-11-17/merged/slite2.json points 2, 5); was ''reviewers agree''. Away Together, outen the lights and The Perfect Bag describe the suitcase-style clamshell; Hafu Way There, One Bag Travels and outen the lights describe the laptop sleeve''s false bottom. 2 Dec 2026, F-6 copy review: split in two so each point carries its own sources; was ''Clamshell opens flat like a suitcase, and the laptop sleeve has a suspended false bottom.''. This half: Pack Hacker, Nomads Nation, outen the lights, Away Together and The Perfect Bag describe the suitcase-style opening, as does Tortuga''s page.'
 - id: slite-pro-5
   kind: pro
   text: In Pack Hacker's 16 Jun 2026 review, the bag fitted snugly and held the weight close to the tester's back. The tester was 5 ft 6 in (168 cm) tall with a 16.5 in (42 cm) torso.
@@ -770,7 +729,7 @@ legacy:
     - source: tortuga-fastest-person-at-airport
       about: Tortuga Travel Backpack Pro 40L (different bag); same clamshell and suspended 16-inch sleeve
     outcome:
-    - 'slite-pro-3: reworded.'
+    - 'Anish approved this edit on 10 Dec 2026 (task 112, say it once, item C11).'
   - id: slite-pro-4
     kind: pro
     text: About 44% lighter than the average travel pack

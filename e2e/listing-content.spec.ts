@@ -338,7 +338,7 @@ test("short listing cards link to the bag page's #reviews with all points and so
   await expect(superlite.locator(".reviews .sup")).toHaveCount(0);
 
   const restFor = superlite.locator(".pc.for .rest a");
-  await expect(restFor).toContainText("… 3 more");
+  await expect(restFor).toContainText("… 2 more");
   const restBox = await restFor.boundingBox();
   expect(restBox?.height ?? 0).toBeGreaterThanOrEqual(24);
 
@@ -349,7 +349,7 @@ test("short listing cards link to the bag page's #reviews with all points and so
 
   await restFor.click();
   await expect(page).toHaveURL(/\/bags\/tortuga-superlite-backpack#reviews$/);
-  await expect(page.locator("#reviews .pc.for li")).toHaveCount(6);
+  await expect(page.locator("#reviews .pc.for li")).toHaveCount(5);
   await expect(page.locator("#reviews .pc.against li")).toHaveCount(4);
   expect(await page.locator("#reviews .sup a").count()).toBeGreaterThan(0);
 
@@ -372,7 +372,7 @@ test("short listing cards link to the bag page's #reviews with all points and so
     await p.goto(LISTING, { waitUntil: "load" });
     await p.locator("#bag-tortuga-superlite-backpack .more a").click();
     await expect(p).toHaveURL(/\/bags\/tortuga-superlite-backpack#reviews$/);
-    await expect(p.locator("#reviews .pc.for li")).toHaveCount(6);
+    await expect(p.locator("#reviews .pc.for li")).toHaveCount(5);
     expect(await p.locator("#reviews .sup a").count()).toBeGreaterThan(0);
   } finally {
     await noJs.close();

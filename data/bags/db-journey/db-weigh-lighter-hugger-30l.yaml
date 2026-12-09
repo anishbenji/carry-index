@@ -321,7 +321,7 @@ variants:
     seller: db-journey
 features:
 - id: wlh30-feat-2-b
-  text: ALUULA Graflyte™ shell, a monomaterial that is UV-resistant, water-resistant and ready to recycle.
+  text: A monomaterial shell that is UV-resistant, water-resistant and ready to recycle.
   scope: material
   sources:
   - db-weigh-lighter-hugger-30l-weigh-darker
@@ -330,6 +330,7 @@ features:
   replaces: wlh30-pro-2
   was_kind: pro
   status: approved
+  checked: 'Anish approved this edit on 10 Dec 2026 (task 112, say it once, item R27).'
 - id: wlh30-feat-4
   text: Rib Cage Technology™ ABS ribs hold the shape when empty, and the Hook-Up System™ clips it to Db rollers.
   scope: design
@@ -340,16 +341,6 @@ features:
   applies_to:
   - weigh-lighter-hugger-backpack-30l-weigh-darker
   replaces: wlh30-pro-4
-  was_kind: pro
-  status: approved
-- id: wlh30-feat-3
-  text: Full clamshell opening to the whole main compartment, plus a quick-access top pocket.
-  scope: design
-  sources:
-  - db-weigh-lighter-hugger-30l-weigh-darker
-  applies_to:
-  - weigh-lighter-hugger-backpack-30l-weigh-darker
-  replaces: wlh30-pro-3
   was_kind: pro
   status: approved
 claims:
@@ -539,6 +530,7 @@ legacy:
     outcome:
     - 'wlh30-pro-3: reworded; from another build, waiting on a call.'
     - 'wlh30-pro-3: moved to features on 13 Nov 2026 at Anish''s call; Db''s page for this build lists both.'
+    - 'Anish approved this edit on 10 Dec 2026 (task 112, say it once, item C10).'
   - id: wlh30-pro-4
     kind: pro
     text: Rib Cage ABS ribs hold the shape when empty; the Hook-Up System clips it to Db rollers
