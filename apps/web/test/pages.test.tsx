@@ -211,7 +211,7 @@ describe("ListingPage", () => {
     const { root, done } = listing();
     try {
       expect([...root.querySelectorAll("h2")].map(text)).toEqual([
-        "Two UHMWPE fabric families",
+        "Three UHMWPE fabric families",
         "Weight against volume",
         "Specs, drawings and reviews",
         "Full comparison table",
@@ -697,11 +697,10 @@ describe("ListingPage", () => {
       ]);
       // Each fabric family card links to the note that sources its claims.
       expect([...root.querySelectorAll(".fab-card h3 a")].map((a) => a.getAttribute("href"))).toEqual([
-        "/fabrics/ultra#numbers",
         "/fabrics/ultra#x-tx",
-        "/fabrics/ultra#claims",
-        "/fabrics/ultra#generations",
+        "/fabrics/ultra",
         "/fabrics/graflyte#numbers",
+        "/fabrics/uhmwpe#house",
       ]);
       // Lists styled without markers keep their role in Safari only with role="list" (G4).
       const lists = [...root.querySelectorAll("ol, ul")];
