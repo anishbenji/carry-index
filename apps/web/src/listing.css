@@ -735,9 +735,24 @@ th[aria-sort="descending"] .sort-ind::after {
   content-visibility: visible;
 }
 /* A jump link lays the whole page out before the browser scrolls, so its heading lands in place and stays there,
-   however far the heights above are off. They only shape the scroll bar until then. */
-:root:has(:target) :is(#packs .card, .table-scroll, #map) {
+   however far the heights above are off. They only shape the scroll bar until then. A visit that starts at a section
+   link does so from the first frame (`data-js` carries the link's fragment, see `boot.ts`): on a slow connection the
+   browser paints before the section it is to show has arrived, and laying out only then would move what it painted. */
+:root:is([data-js*="#"], :has(:target)) :is(#packs .card, .table-scroll, #map) {
   content-visibility: visible;
+}
+/* On such a visit the table shows once all of it has arrived: a row that arrives late can widen a column and move the
+   rows already painted. What follows it in its section, a status line, shows it has all arrived (`:last-child` would not
+   do: Chromium matches it only once the whole section has). A page cut off in the table never gets that far, so the rows
+   that did arrive show after five seconds. */
+:root[data-js*="#"] .table-scroll:not(:has(+ *)) {
+  visibility: hidden;
+  animation: table-shown 0s 5s forwards;
+}
+@keyframes table-shown {
+  to {
+    visibility: visible;
+  }
 }
 @media print {
   #packs .card,
