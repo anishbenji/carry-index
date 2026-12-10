@@ -496,7 +496,7 @@ claims:
   kind: con
   text: "Floppy: it doesn't stand up on its own unless it's packed full."
   voice: reviewers
-  support: three reviewers and owners say it is floppy; three reviews say it does not stand up unless packed full
+  support: three reviewers and owners say it is floppy; one review says it stands only when packed full, one that it does not stand, one that it depends on the load
   scope: design
   basis: review
   sources:
@@ -641,7 +641,7 @@ claims:
   kind: con
   text: The all-grid lining makes small things hard to spot inside.
   voice: reviewers
-  support: three reviews agree
+  support: two reviews agree; one more finds the grid visually busy
   scope: material
   basis: review
   sources:
@@ -669,7 +669,7 @@ claims:
   kind: con
   text: Small things can fall out of the open slip pockets in the top pocket.
   voice: reviewers
-  support: one review and one owner review
+  support: one review names the slide pockets; one backer says the top pocket drops its contents
   scope: design
   basis: review
   sources:
