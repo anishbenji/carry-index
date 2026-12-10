@@ -448,6 +448,34 @@ describe("BOOT_SCRIPT while the document is still loading", () => {
   });
 });
 
+// The listing lays out its deferred blocks from the first frame on a visit that starts at a section link (`listing.css`).
+describe("the fragment in data-js", () => {
+  const root = document.documentElement;
+  afterEach(() => {
+    history.replaceState(null, "", location.pathname);
+    delete root.dataset.js;
+  });
+
+  for (const [name, script] of [
+    ["BOOT_SCRIPT", BOOT_SCRIPT],
+    ["THEME_BOOT_SCRIPT", THEME_BOOT_SCRIPT],
+  ] as const) {
+    it(`${name} adds the address's fragment to data-js, where the listing's styles find it`, () => {
+      for (const [address, value] of [
+        ["", "1"],
+        ["#", "1"],
+        ["#about", "1#about"],
+        ["#bag-a-b", "1#bag-a-b"],
+      ] as const) {
+        history.replaceState(null, "", `${location.pathname}${address}`);
+        new Function(script)();
+        expect(root.dataset.js, address).toBe(value);
+        expect(root.matches('[data-js*="#"]'), address).toBe(value !== "1");
+      }
+    });
+  }
+});
+
 // ADR-0015 amendment (2026-11-30): pages with no unit label carry the theme part of the boot snippet alone.
 describe("THEME_BOOT_SCRIPT", () => {
   afterEach(() => {

@@ -16,7 +16,10 @@ import { US_TIME_ZONE } from "./prefs.ts";
  * in the site CSP by their SHA-256 hashes (the build hashes each snippet with the controls path written into it).
  *
  * Behaviour:
- * - Both set `:root[data-js="1"]`, and `:root[data-theme="light"|"dark"]` synchronously if saved; they omit the theme
+ * - Both set `:root[data-js]` to "1" and the address's fragment, so "1" on a bare address and "1#about" on a section
+ *   link, which `listing.css` lays out in full from the first frame (a section the browser meets only after it has
+ *   painted would otherwise move the page).
+ * - Both set `:root[data-theme="light"|"dark"]` synchronously if saved; they omit the theme
  *   attribute otherwise so `prefers-color-scheme` wins.
  * - The full snippet also picks the units (docs/units.md, rule 7): the saved choice, or with none, imperial when the
  *   browser's time zone is in the United States (`US_TIME_ZONE` in `prefs.ts`) and metric anywhere else. It reads the
@@ -85,7 +88,7 @@ function unitsPart(hasPath: boolean): string {
   );
 }
 
-const TAIL = "}catch{}})();";
+const TAIL = "}catch{}}";
 
 function composeBoot(units: boolean, controlsPath?: string): string {
   const hasPath = controlsPath !== undefined;
@@ -106,7 +109,8 @@ function composeBoot(units: boolean, controlsPath?: string): string {
     "l",
     "t",
   ];
-  const head = `(()=>{var ${vars.join(",")};S.js=1;`;
+  // A block, not a function: `let` keeps the names off `window` in fewer bytes.
+  const head = `{let ${vars.join(",")};S.js=1+location.hash;`;
   // With units and a path, the one ready state handler also runs the last units pass (`f`, set only when imperial).
   const load = hasPath ? `D.onreadystatechange=()=>${units ? `{f&&f();T(h,${LOAD_CAP})}` : `T(h,${LOAD_CAP})`};` : "";
   return `${head}${load}${THEME}${units ? unitsPart(hasPath) : ""}${TAIL}`;

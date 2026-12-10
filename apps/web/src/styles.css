@@ -204,7 +204,7 @@ select:focus-visible,
 .controls[hidden] {
   display: none;
 }
-:root[data-js="1"] .controls[hidden] {
+:root[data-js] .controls[hidden] {
   display: flex;
   visibility: hidden;
 }
