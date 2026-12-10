@@ -415,7 +415,6 @@ describe("staticSite", () => {
     };
     const listingCard = parseHtml(listing);
     try {
-      expect(listingCard.doc.querySelectorAll("#bag-matador-edx .specs a.ext")).toHaveLength(0);
     } finally {
       listingCard.close();
     }

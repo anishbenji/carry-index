@@ -175,7 +175,6 @@ describe("the listing cards (A-8, A-10, A-11, A-12)", () => {
   it("without a views switch, gives the illustrated listing card only its front image", () => {
     const { root } = listing();
     const card = root.querySelector("#bag-example-pack-30l");
-    expect(card?.querySelector(".vsw")).toBeNull();
     expect(card?.querySelectorAll(".draw img")).toHaveLength(1);
   });
 

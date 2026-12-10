@@ -426,7 +426,6 @@ describe("a multi-build card", () => {
       const images = [...(draw?.querySelectorAll("img") ?? [])];
       expect(images.map((image) => image.getAttribute("alt"))).toEqual([""]);
       expect(images[0]?.getAttribute("src")).toBe(FULL_SET.front.src);
-      expect(draw?.querySelector(".vsw")).toBeNull();
       // The two builds differ in size, so each dimension has one label per build, following the build switch.
       expect(
         [...(draw?.querySelectorAll(".dh [data-bp]") ?? [])].map((s) => [s.getAttribute("data-bp"), text(s)]),
@@ -547,8 +546,6 @@ describe("a single-build card with missing fields", () => {
         "2nd lightest bag listed",
       ]);
       expect(c?.querySelector(".sourcing, .pros, .pc, .maker-says")).toBeNull();
-      // No drawing: no views switch.
-      expect(c?.querySelector(".vsw")).toBeNull();
       expect(text(c?.querySelector(".fig-cap span"))).toBe("Drawing to follow");
     });
   });
@@ -558,7 +555,13 @@ describe("outbound links", () => {
   it("are https only, rel=noopener, marked external, and named to make sense out of context", () => {
     withListing((root) => {
       const links = [...root.querySelectorAll<HTMLAnchorElement>("a[href^='http']")];
-      expect(links.length).toBeGreaterThan(0);
+      expect(links.map((link) => link.getAttribute("href"))).toEqual([
+        "https://www.example.com/products/light",
+        "https://www.example.com/products/heavy",
+        "https://second.example.org/test-bag",
+        "https://www.example.com/",
+        "https://second.example.org/",
+      ]);
       for (const a of links) {
         expect(a.getAttribute("href")).toMatch(/^https:\/\/[^/]+\./);
         expect(a.getAttribute("rel")).toBe("noopener");

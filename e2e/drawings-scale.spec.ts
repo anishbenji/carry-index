@@ -181,6 +181,7 @@ async function cards(page: Page): Promise<string[]> {
 }
 
 test("each illustrated listing card shows the dimensioned front drawing", async ({ page }) => {
+  let checked = 0;
   for (const slug of await cards(page)) {
     const code = DRAWINGS[slug];
     if (!code) continue;
@@ -191,7 +192,9 @@ test("each illustrated listing card shows the dimensioned front drawing", async 
     await expect(image).toHaveAttribute("width", /^[1-9]\d*$/);
     await expect(image).toHaveAttribute("height", /^[1-9]\d*$/);
     await expect(image).toHaveAttribute("alt", "");
+    checked++;
   }
+  expect(checked).toBeGreaterThan(0);
 });
 
 test("each bag page's front, side and back views stand their bodies on one base line, at one body height", async ({

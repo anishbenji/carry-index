@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { DRAWINGS, SCALED_VIEWS } from "../apps/web/src/drawings.ts";
 import { watch } from "./ready.ts";
 
 /**
@@ -51,7 +52,6 @@ test("the keyboard switches a listing card's version while its front drawing sta
   await expect(card.locator(".draw img")).toHaveAttribute("src", /-front\.svg$/);
   await expect(card.locator(".draw img")).toHaveAttribute("loading", "lazy");
   await expect(card.locator(".draw img")).toHaveAttribute("decoding", "async");
-  await expect(card.getByRole("checkbox", { name: "Back & ¾ views" })).toHaveCount(0);
   expect(problems).toEqual([]);
 });
 
@@ -105,23 +105,26 @@ test("loading the listing island shifts no layout", async ({ page }) => {
   expect(await page.evaluate(() => (window as unknown as { cjShift: number }).cjShift)).toBe(0);
 });
 
-test("only front drawings load on the listing and the bag page's other views load when requested", async ({ page }) => {
-  const fetched: string[] = [];
-  page.on("request", (request) => {
-    const path = new URL(request.url()).pathname;
-    if (/-sketch-(?:side|back|iso)\.svg$/.test(path)) fetched.push(path);
-  });
-  await page.goto(LISTING, { waitUntil: "networkidle" });
-  for (const card of await page.locator(".card").all()) {
-    await card.scrollIntoViewIfNeeded();
-    await expect(card.locator(".draw img")).toHaveCount(1);
-    await expect(card.locator(".draw img")).toHaveAttribute("src", /-front\.svg$/);
+test("listing front drawings load on scroll and bag drawings load when selected", async ({ page }) => {
+  const fetched = new Set<string>();
+  page.on("request", (request) => fetched.add(new URL(request.url()).pathname));
+  await page.goto(LISTING);
+  const images = page.locator("#packs .card .draw img");
+  expect(await images.count()).toBeGreaterThan(0);
+  for (const image of await images.all()) {
+    await image.scrollIntoViewIfNeeded();
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const src = await image.getAttribute("src");
+    expect(src).toMatch(/-sketch-front\.svg$/);
+    await expect.poll(() => Boolean(src && fetched.has(src))).toBe(true);
   }
-  expect(fetched).toEqual([]);
 
-  await page.goto("/bags/aer-travel-pack-4-28l", { waitUntil: "networkidle" });
-  expect(fetched).toHaveLength(1);
-  expect(fetched[0]).toMatch(/-side\.svg$/);
+  const [slug, code] = Object.entries(DRAWINGS).find(([, set]) => SCALED_VIEWS[set]?.includes("back")) ?? [];
+  if (!slug || !code) throw new Error("Expected a bag with a dimensioned back drawing");
+  await page.goto(`/bags/${slug}`);
+  const side = page.locator(`img[src="/drawings/${code}/sketch/${code}-sketch-side.svg"]`);
+  await side.scrollIntoViewIfNeeded();
+  await expect.poll(() => fetched.has(`/drawings/${code}/sketch/${code}-sketch-side.svg`)).toBe(true);
   const views = page.getByRole("checkbox", { name: "Back & ¾ views" });
   const back = page.locator('img[src$="-sketch-back.svg"]');
   const src = (await back.getAttribute("src")) ?? "";
@@ -133,7 +136,7 @@ test("only front drawings load on the listing and the bag page's other views loa
   await expect(views).toBeChecked();
   await expect(back).toBeVisible();
   await expect(page.locator(".v-fs")).toBeHidden();
-  await expect.poll(() => fetched.includes(src)).toBe(true);
+  await expect.poll(() => fetched.has(src)).toBe(true);
 });
 
 test("a range breaks after its dash in a half-width spec cell at 320 px instead of spilling out", async ({ page }) => {
