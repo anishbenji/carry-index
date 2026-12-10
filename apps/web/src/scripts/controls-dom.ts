@@ -124,9 +124,10 @@ const SCROLL_BOXES = ".table-scroll, .table-wrap, .chart-wrap";
 /**
  * Whether a box scrolls. A box whose content is skipped until it is laid out (`content-visibility: auto`, listing.css)
  * has only its reserved height and reports no overflow, so its sizes say nothing. A skipped box with a height cap (the
- * phone's comparison table) counts as scrolling: its table is wider than any screen the cap applies to, and it keeps
- * its tab stop rather than gaining it only once drawn, which a keyboard already inside the table would miss. The
- * resize observer measures it for real once it is drawn.
+ * phone's comparison table) is treated as scrolling, as a conservative fallback: its table is usually wider than the
+ * screens the cap applies to, though not guaranteed (a smaller root font narrows it). Keeping the tab stop from load
+ * means a keyboard never passes it before it is drawn; the resize observer then measures it for real and drops the
+ * stop if it does not scroll.
  */
 function boxScrolls(box: HTMLElement): boolean {
   if (box.scrollWidth > box.clientWidth) return true;
