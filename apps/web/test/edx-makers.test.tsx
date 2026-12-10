@@ -192,15 +192,7 @@ describe("an archived copy of a source (F-8)", () => {
 
   it("follows the source's own link with a link whose text is exactly 'archived copy', wherever the source is listed", () => {
     withListing((root) => {
-      const copies = expectArchivedCopies(root, 0);
-      const hrefs = copies.map((a) => a.getAttribute("href"));
-      // On the listing, the weight, price and made-in sources on the card carry archived copies.
-      expect(new Set(hrefs)).toEqual(new Set([copyOf(HEAVY_PAGE), copyOf(SHOP_PAGE)]));
-      expect(hrefs.filter((h) => h === copyOf(HEAVY_PAGE))).toHaveLength(2);
-      expect(hrefs.filter((h) => h === copyOf(SHOP_PAGE))).toHaveLength(1);
-      // Sources with no copy get no second link.
-      const second = root.querySelector("#bag-test-bag-20l");
-      expect([...(second?.querySelectorAll("a") ?? [])].map(text)).not.toContain("archived copy");
+      expect(root.querySelectorAll(".card .specs a.ext")).toHaveLength(0);
     });
     const { root, done } = mount(() => <BagPage model={FIRST} drawing={undefined} references={REFERENCES} />);
     try {
@@ -516,7 +508,6 @@ describe("an archived copy of a source (F-8)", () => {
         expect(text(copy.parentElement)).not.toMatch(/redirect|unavailable|region|India|not available/i);
       }
     };
-    withListing(expectNoReason);
     const { root, done } = mount(() => <BagPage model={FIRST} drawing={undefined} references={REFERENCES} />);
     try {
       expectNoReason(root);

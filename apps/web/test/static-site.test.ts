@@ -413,7 +413,12 @@ describe("staticSite", () => {
         parsed.close();
       }
     };
-    expectEdxArchivedCopies(listing, "uhmwpe-backpacks.html");
+    const listingCard = parseHtml(listing);
+    try {
+      expect(listingCard.doc.querySelectorAll("#bag-matador-edx .specs a.ext")).toHaveLength(0);
+    } finally {
+      listingCard.close();
+    }
     expectEdxArchivedCopies(sources.get("bags/matador-edx.html") ?? "", "bags/matador-edx.html");
     // No count of the catalogue's makers or brands on a page built from the catalogue: a count could disagree with the Makers
     // lists. (The fabric notes' prose about fabric makers in general, "Two makers were less keen", is not one.)

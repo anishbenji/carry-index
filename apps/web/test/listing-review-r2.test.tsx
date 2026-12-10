@@ -5,8 +5,8 @@ import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
 import { buildSwitchCss, listingStylesheet, MAX_BUILDS, maxBuilds } from "../src/build-switch.ts";
-import { ListingPage } from "../src/pages.tsx";
-import { CATALOGUE } from "./fixtures.ts";
+import { BagPage, ListingPage } from "../src/pages.tsx";
+import { CATALOGUE, FROM_CATALOGUE } from "./fixtures.ts";
 
 /** apps/web: Vitest runs from the package folder (happy-dom gives `import.meta.url` no file path). */
 const APP = process.cwd();
@@ -110,15 +110,16 @@ describe("the opening and laptop size carry their own source (r19, P2)", () => {
         },
       ],
     };
-    withModels([sourced], (root) => {
-      const opening = specDd(root, "#bag-test-bag-20l", "Opening");
+    const bag = mount(() => <BagPage model={sourced} drawing={undefined} {...FROM_CATALOGUE} />);
+    try {
+      const opening = specDd(bag.root, ".card", "Opening");
       expect(text(opening)).toBe("Top-loading per Opening Page");
       const openingLink = opening?.querySelector("a.ext");
       expect(openingLink?.getAttribute("href")).toBe("https://second.example.org/opening");
       expect(openingLink?.getAttribute("aria-label")).toBe(
         'Opening Page: opening source for the Test Bag <20L> & "Co", checked 16 Nov 2026',
       );
-      const laptop = specDd(root, "#bag-test-bag-20l", "Laptop");
+      const laptop = specDd(bag.root, ".card", "Laptop");
       expect(text(laptop)).toBe("14\u2033 per Laptop Page");
       const laptopLink = laptop?.querySelector("a.ext");
       expect(laptopLink?.getAttribute("href")).toBe("https://second.example.org/laptop");
@@ -127,6 +128,12 @@ describe("the opening and laptop size carry their own source (r19, P2)", () => {
       );
       expect(opening?.querySelector(".unv")).toBeNull();
       expect(laptop?.querySelector(".unv")).toBeNull();
+    } finally {
+      bag.done();
+    }
+    withModels([sourced], (root) => {
+      expect(text(specDd(root, "#bag-test-bag-20l", "Opening"))).toBe("Top-loading");
+      expect(text(specDd(root, "#bag-test-bag-20l", "Laptop"))).toBe("14\u2033");
       const row = root.querySelector('#table tr[data-model="test-bag-20l"]');
       expect(text(row?.children[8])).toBe("14\u2033");
       expect(text(row?.children[9])).toBe("Top-loading");

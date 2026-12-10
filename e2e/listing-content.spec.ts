@@ -4,7 +4,7 @@ import { watch } from "./ready.ts";
 
 /**
  * The listing's full cards (listing content slice) on the built site, in every project (light and dark, desktop and
- * phone): a keyboard walk through a multi-build card's build switch and views switch, sort and filter, no console
+ * phone): a keyboard walk through a multi-build card's build switch, sort and filter, no console
  * error, and no layout shift when the listing island loads.
  */
 
@@ -19,9 +19,7 @@ const focused = (page: Page) =>
       : { kind: el?.tagName ?? "", name: "", value: "", card: el?.closest(".card")?.id ?? "" };
   });
 
-test("the keyboard operates a multi-build card's build switch and its views switch, and both announce their state", async ({
-  page,
-}) => {
+test("the keyboard switches a listing card's version while its front drawing stays in place", async ({ page }) => {
   const problems = await watch(page);
   await page.goto(LISTING);
   const card = page.locator(".card:has(.bsw)").first();
@@ -49,21 +47,11 @@ test("the keyboard operates a multi-build card's build switch and its views swit
   const name = await radios.nth(1).getAttribute("value");
   expect(name).toBe("2");
 
-  // On to the views switch: a checkbox that swaps front and side for back and three-quarter.
-  for (let i = 0; i < 6 && at.kind !== "checkbox"; i++) {
-    await page.keyboard.press("Tab");
-    at = await focused(page);
-  }
-  expect(at).toMatchObject({ kind: "checkbox", card: id });
-  const views = card.getByRole("checkbox", { name: "Back & ¾ views" });
-  await expect(views).not.toBeChecked();
-  await expect(card.locator(".v-fs")).toBeVisible();
-  await expect(card.locator(".v-bi")).toBeHidden();
-  await page.keyboard.press("Space");
-  await expect(views).toBeChecked();
-  await expect(card.locator(".v-bi")).toBeVisible();
-  await expect(card.locator(".v-fs")).toBeHidden();
-  await expect(card.getByRole("img", { name: /back view$/ })).toBeVisible();
+  await expect(card.locator(".draw img")).toHaveCount(1);
+  await expect(card.locator(".draw img")).toHaveAttribute("src", /-front\.svg$/);
+  await expect(card.locator(".draw img")).toHaveAttribute("loading", "lazy");
+  await expect(card.locator(".draw img")).toHaveAttribute("decoding", "async");
+  await expect(card.getByRole("checkbox", { name: "Back & ¾ views" })).toHaveCount(0);
   expect(problems).toEqual([]);
 });
 
@@ -117,35 +105,34 @@ test("loading the listing island shifts no layout", async ({ page }) => {
   expect(await page.evaluate(() => (window as unknown as { cjShift: number }).cjShift)).toBe(0);
 });
 
-test("the back and ¾ drawings are not fetched on load or while scrolling, only once a card's views switch is on", async ({
-  page,
-}) => {
+test("only front drawings load on the listing and the bag page's other views load when requested", async ({ page }) => {
   const fetched: string[] = [];
   page.on("request", (request) => {
     const path = new URL(request.url()).pathname;
-    if (/-sketch-(?:back|iso)\.svg$/.test(path)) fetched.push(path);
+    if (/-sketch-(?:side|back|iso)\.svg$/.test(path)) fetched.push(path);
   });
   await page.goto(LISTING, { waitUntil: "networkidle" });
-  // Bring every card into view in turn, a frame each, so a lazy image that would load in view has had its chance.
-  for (const each of await page.locator(".card").all()) {
-    await each.scrollIntoViewIfNeeded();
-    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  for (const card of await page.locator(".card").all()) {
+    await card.scrollIntoViewIfNeeded();
+    await expect(card.locator(".draw img")).toHaveCount(1);
+    await expect(card.locator(".draw img")).toHaveAttribute("src", /-front\.svg$/);
   }
   expect(fetched).toEqual([]);
 
-  const card = page
-    .locator(".card")
-    .filter({ has: page.getByRole("checkbox", { name: "Back & ¾ views" }) })
-    .first();
-  // Hidden until the switch is on, so found by its file rather than its role.
-  const back = card.locator('img[src$="-sketch-back.svg"]');
+  await page.goto("/bags/aer-travel-pack-4-28l", { waitUntil: "networkidle" });
+  expect(fetched).toHaveLength(1);
+  expect(fetched[0]).toMatch(/-side\.svg$/);
+  const views = page.getByRole("checkbox", { name: "Back & ¾ views" });
+  const back = page.locator('img[src$="-sketch-back.svg"]');
   const src = (await back.getAttribute("src")) ?? "";
   expect(src).toMatch(/-sketch-back\.svg$/);
-  const views = card.getByRole("checkbox", { name: "Back & ¾ views" });
+  await expect(page.locator(".v-fs")).toBeVisible();
+  await expect(back).toBeHidden();
   await views.focus();
   await page.keyboard.press("Space");
   await expect(views).toBeChecked();
   await expect(back).toBeVisible();
+  await expect(page.locator(".v-fs")).toBeHidden();
   await expect.poll(() => fetched.includes(src)).toBe(true);
 });
 

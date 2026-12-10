@@ -39,9 +39,9 @@ import { modelSummary, valuesOf, versionName } from "./view.ts";
 
 /**
  * One card per model, on the listing and on the bag's own page (v29's card anatomy, items 1 to 7): the header with the
- * price and maker link, the dimensioned drawing panel with its "Back & ¾ views" switch, the spec grid, "At a glance", For and Against, and
+ * price and maker link, the dimensioned drawing panel, the spec grid, "At a glance", For and Against, and
  * "Maker says". A model with more than one build keeps one card with a build switch; the price, maker
- * link, spec grid and "At a glance" follow the chosen build. Both switches are native inputs styled by CSS
+ * link, spec grid and "At a glance" follow the chosen build. The build and bag-page view switches are styled by CSS
  * (`:has()`), so they work, keyboard and screen reader included, without any script; where `:has()` is missing every
  * build and view shows at once, which is complete too.
  */
@@ -406,8 +406,9 @@ function DrawingPanel(props: {
   const first = props.builds[0] as PublicBuild;
   // On the listing, a bag's published height to one scale, so a smaller drawing really is a smaller bag.
   const heightPx = Math.round((first.dimensionsMm?.height ?? 0) * (props.pxPerMm ?? 0)) || SKETCH_PX;
+  const bag = props.pxPerMm === undefined;
   const eager = (drawing: DrawingSet, view: "front" | "side") =>
-    props.pxPerMm !== undefined ? undefined : largestView(drawing) === view ? "first" : "next";
+    bag ? (largestView(drawing) === view ? "first" : "next") : undefined;
   const dims = first.dimensionsMm !== null;
   return (
     <figure class="draw">
@@ -421,7 +422,7 @@ function DrawingPanel(props: {
                   <View
                     drawing={drawing().front}
                     heightPx={heightPx}
-                    alt={`Line-art sketch of the ${props.model.name}, front view`}
+                    alt={bag ? `Line-art sketch of the ${props.model.name}, front view` : ""}
                     eager={eager(drawing(), "front")}
                   />
                 </div>
@@ -430,20 +431,22 @@ function DrawingPanel(props: {
                   Front
                 </span>
               </div>
-              <div class="vw">
-                <View
-                  drawing={drawing().side}
-                  heightPx={heightPx}
-                  alt={`Line-art sketch of the ${props.model.name}, side view`}
-                  eager={eager(drawing(), "side")}
-                />
-                <DimRule builds={props.builds} multi={props.multi} dim="depth" kind="dw" suffix=" deep" />
-                <span class="vlab" aria-hidden="true">
-                  Side
-                </span>
-              </div>
+              <Show when={bag}>
+                <div class="vw">
+                  <View
+                    drawing={drawing().side}
+                    heightPx={heightPx}
+                    alt={`Line-art sketch of the ${props.model.name}, side view`}
+                    eager={eager(drawing(), "side")}
+                  />
+                  <DimRule builds={props.builds} multi={props.multi} dim="depth" kind="dw" suffix=" deep" />
+                  <span class="vlab" aria-hidden="true">
+                    Side
+                  </span>
+                </div>
+              </Show>
             </div>
-            <Show when={drawing().back && drawing().iso}>
+            <Show when={bag && drawing().back && drawing().iso}>
               <div class="dviews v-bi">
                 <div class="vw">
                   <View
@@ -473,7 +476,7 @@ function DrawingPanel(props: {
       <figcaption class="fig-cap">
         {/* What the drawing is, in three words; the fabric is in the Fabric tile, once. */}
         <span>{props.drawing ? (dims ? "Sketch · to scale" : "Sketch · not to scale") : "Drawing to follow"}</span>
-        <Show when={props.drawing?.back && props.drawing.iso}>
+        <Show when={bag && props.drawing?.back && props.drawing.iso}>
           <label class="pill vsw">
             <input type="checkbox" /> Back &amp; ¾ views<span class="sr-only"> of the {props.model.name}</span>
           </label>
@@ -499,11 +502,11 @@ export function Unverified(props: { when: boolean }) {
  * A figure's own source under its value: "per Aer ↗", named with what it sources and when it was checked; "unverified"
  * when no check covers the figure.
  */
-function Per(props: { source: PublicBuild["weightSource"]; what: string; build: string }) {
+function Per(props: { source: PublicBuild["weightSource"]; what: string; build: string; credit: boolean }) {
   return (
     <Show when={props.source} fallback={<Unverified when />}>
       {(src) => (
-        <>
+        <Show when={props.credit}>
           {" "}
           <span class="sub">
             per{" "}
@@ -512,7 +515,7 @@ function Per(props: { source: PublicBuild["weightSource"]; what: string; build: 
             </ExtLink>
             <ArchivedCopy href={src().archived} name={sourceCreditName(src(), props.what, props.build)} />
           </span>
-        </>
+        </Show>
       )}
     </Show>
   );
@@ -538,7 +541,7 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
         <dt>Weight</dt>
         <dd>
           <Weight g={b.weightGrams} imperial={formatCardWeight(b.imperialWeight)} />
-          <Per source={b.weightSource} what="weight" build={props.subject} />
+          <Per source={b.weightSource} what="weight" build={props.subject} credit={props.bag} />
           {/* Rule 2: a figure we worked out is marked converted in the unit system that shows it. The note follows the
               source line, so the two never read as "the maker's pounds per <source>" (copy-check, idiom-maker-inches). */}
           <Show when={b.converted.weight}>
@@ -582,7 +585,7 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
                 <Length mm={d().width} converted={b.converted.dimensions} imperial={inchesOf(b, "width")} /> ×
               </span>{" "}
               <Length mm={d().depth} converted={b.converted.dimensions} imperial={inchesOf(b, "depth")} />
-              <Per source={b.dimensionsSource} what="size" build={props.subject} />
+              <Per source={b.dimensionsSource} what="size" build={props.subject} credit={props.bag} />
               <Show when={b.converted.dimensions}>
                 {" "}
                 <span class="sub u-m">converted from the maker’s inches</span>
@@ -620,7 +623,7 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
             <dt>Opening</dt>
             <dd>
               {opening()}
-              <Per source={b.openingSource} what="opening" build={props.subject} />
+              <Per source={b.openingSource} what="opening" build={props.subject} credit={props.bag} />
             </dd>
           </div>
         )}
@@ -631,7 +634,7 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
             <dt>Laptop</dt>
             <dd>
               {formatLaptop(inches())}
-              <Per source={b.laptopSource} what="laptop size" build={props.subject} />
+              <Per source={b.laptopSource} what="laptop size" build={props.subject} credit={props.bag} />
             </dd>
           </div>
         )}
@@ -641,14 +644,17 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
           <div>
             <dt>Made in</dt>
             <dd>
-              {made().country}{" "}
-              <span class="sub">
-                per{" "}
-                <ExtLink href={made().source.url} name={madeInLinkName(made(), props.subject)}>
-                  {made().source.name}
-                </ExtLink>
-                <ArchivedCopy href={made().source.archived} name={madeInLinkName(made(), props.subject)} />
-              </span>
+              {made().country}
+              <Show when={props.bag}>
+                {" "}
+                <span class="sub">
+                  per{" "}
+                  <ExtLink href={made().source.url} name={madeInLinkName(made(), props.subject)}>
+                    {made().source.name}
+                  </ExtLink>
+                  <ArchivedCopy href={made().source.archived} name={madeInLinkName(made(), props.subject)} />
+                </span>
+              </Show>
             </dd>
           </div>
         )}
@@ -656,14 +662,24 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
       <Show when={b.priceSource}>
         {(src) => (
           <div class="wide">
-            <dt>Source</dt>
-            <dd>
-              <ExtLink href={src().url} name={priceSourceLinkName(src().url, props.subject)}>
-                {hostOf(src().url)}
-              </ExtLink>
-              <ArchivedCopy href={src().archived} name={priceSourceLinkName(src().url, props.subject)} />{" "}
-              <span class="sub-i">· price checked {formatDate(src().checked)}</span>
-            </dd>
+            <Show
+              when={props.bag}
+              fallback={
+                <>
+                  <dt>Price checked</dt>
+                  <dd>{formatDate(src().checked)}</dd>
+                </>
+              }
+            >
+              <dt>Source</dt>
+              <dd>
+                <ExtLink href={src().url} name={priceSourceLinkName(src().url, props.subject)}>
+                  {hostOf(src().url)}
+                </ExtLink>
+                <ArchivedCopy href={src().archived} name={priceSourceLinkName(src().url, props.subject)} />{" "}
+                <span class="sub-i">· price checked {formatDate(src().checked)}</span>
+              </dd>
+            </Show>
           </div>
         )}
       </Show>

@@ -233,23 +233,23 @@ describe("ListingPage", () => {
         "Volume",
         "30 L",
         "Weight",
-        "812 g per Example Maker",
+        "812 g",
         // Both unit labels are in the markup; CSS shows the one for the current units.
         "Grams / litreLitres / pound",
         "27.1 g/L",
         "H × W × D",
-        "46 cm × 28 cm × 13 cm per Example Size Guide converted from the maker’s inches",
+        "46 cm × 28 cm × 13 cm converted from the maker’s inches",
         "Fabric",
         // The build's grade; the maker's wording for it is not shown.
         "ULTRA 200X",
         "Opening",
-        "Clamshell per Example Maker",
+        "Clamshell",
         "Laptop",
-        "15.5\u2033 per Example Maker",
+        "15.5\u2033",
         "Made in",
-        "Testland per Example Shop",
-        "Source",
-        "example.com · price checked 14 Nov 2026",
+        "Testland",
+        "Price checked",
+        "14 Nov 2026",
       ]);
       expect(first.querySelectorAll(".specs")).toHaveLength(2);
       expect(text(first.querySelector(".bsw legend"))).toBe("2 versions of the Example Pack 30L");
@@ -278,7 +278,7 @@ describe("ListingPage", () => {
     }
   });
 
-  it("shows the front and side drawings where a model has them, to one height scale, and says so where it has none", () => {
+  it("shows one dimensioned front drawing per model on the listing and marks missing drawings", () => {
     const { root, done } = listing();
     try {
       const [withDrawing, without] = [...root.querySelectorAll("ol.cards > li")];
@@ -288,12 +288,8 @@ describe("ListingPage", () => {
       ).toEqual([
         // The tallest listed bag (500 mm) is drawn 200 px high; this card's first build is 457 mm high: 183 px.
         [DRAWING.front.src, "137", "183"],
-        [DRAWING.side.src, "55", "183"],
       ]);
-      expect(imgs.map((img) => img.getAttribute("alt"))).toEqual([
-        "Line-art sketch of the Example Pack 30L, front view",
-        "Line-art sketch of the Example Pack 30L, side view",
-      ]);
+      expect(imgs.map((img) => img.getAttribute("alt"))).toEqual([""]);
       expect(without?.querySelector(".draw img")).toBeNull();
       expect(text(without?.querySelector(".no-draw"))).toBe("No drawing yet.");
     } finally {
@@ -774,20 +770,29 @@ describe("BagPage", () => {
       expect(onBag?.getAttributeNames()).toEqual(["class"]);
       expect(text(onBag?.querySelector("h3"))).toBe("Ultralight Example Pack 30L");
       expect(onBag?.querySelector("h3 a")).toBeNull();
-      const same = [".buy", ".bsw label", "[data-bsw-status]", ".dim", ".fig-cap", ".ataglance", "h4"];
+      const same = [
+        ".buy",
+        ".bsw label",
+        "[data-bsw-status]",
+        ".v-fs .vw:first-child .dim",
+        ".fig-cap > span",
+        ".ataglance",
+        "h4",
+      ];
       for (const selector of same) {
         const all = (card: Element | null | undefined) => [...(card?.querySelectorAll(selector) ?? [])].map(text);
         expect(all(onBag).length, selector).toBeGreaterThan(0);
         expect(all(onBag), selector).toEqual(all(onListing));
       }
-      // Header and spec external links match; claim sources stay on the bag page only.
-      const specLinks = (card: Element | null | undefined) =>
-        [...(card?.querySelectorAll(".card-head a.ext, .bp a.ext") ?? [])].map((a) => [
+      // Product links stay on both surfaces. Spec and claim credits stay on the bag page.
+      const specLinks = (card: Element | null | undefined, selector: string) =>
+        [...(card?.querySelectorAll(selector) ?? [])].map((a) => [
           a.getAttribute("href"),
           a.getAttribute("aria-label"),
         ]);
-      expect(specLinks(onBag).length).toBeGreaterThan(0);
-      expect(specLinks(onBag)).toEqual(specLinks(onListing));
+      expect(specLinks(onBag, ".bp a.ext").length).toBeGreaterThan(0);
+      expect(specLinks(onListing, ".bp a.ext")).toEqual([]);
+      expect(specLinks(onBag, ".card-head a.ext")).toEqual(specLinks(onListing, ".card-head a.ext"));
       // For a bag with <= 3 points per side, the claim texts themselves match once inline sources are stripped.
       const claimTexts = (card: Element | null | undefined) =>
         [...(card?.querySelectorAll(".claims li") ?? [])].map((li) => li.firstChild?.textContent?.trim());
@@ -976,7 +981,7 @@ describe("body corrections on the drawings", () => {
   // The front view's body is drawn 5 % shorter than the side view's, so it carries a factor of 1.05.
   const SCALED = { ...DRAWING, front: { ...DRAWING.front, scale: 1.05 } };
 
-  it("draws a corrected card view taller by its factor, the others unchanged, and keeps the height line at the published height", () => {
+  it("draws the listing front taller by its correction factor and keeps the height line at the published height", () => {
     const { root, done } = mount(() => (
       <ListingPage
         models={CATALOGUE.models}
@@ -989,9 +994,8 @@ describe("body corrections on the drawings", () => {
       const card = root.querySelector("ol.cards > li");
       const imgs = [...(card?.querySelectorAll(".draw img") ?? [])];
       expect(imgs.map((img) => [img.getAttribute("width"), img.getAttribute("height")])).toEqual([
-        // 183 px for the published 457 mm, times 1.05: 192 px; the side view keeps 183 px.
+        // 183 px for the published 457 mm, times 1.05: 192 px.
         ["144", "192"],
-        ["55", "183"],
       ]);
       // The height line's length is set by a hidden strut of the published height, not by the scaled drawing.
       const strut = card?.querySelector(".dh svg");
@@ -1103,7 +1107,6 @@ describe("review round 5", () => {
     try {
       const imgs = [...listing.root.querySelectorAll(".draw img")];
       expect(imgs.map((img) => [img.getAttribute("loading"), img.getAttribute("fetchpriority")])).toEqual([
-        ["lazy", null],
         ["lazy", null],
       ]);
     } finally {
