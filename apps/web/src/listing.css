@@ -741,6 +741,11 @@ th[aria-sort="descending"] .sort-ind::after {
 :root:is([data-js*="#"], :has(:target)) :is(#packs .card, .table-scroll, #map) {
   content-visibility: visible;
 }
+/* On such a visit the table shows once all of it has arrived: a row that arrives late can widen a column and move the
+   rows already painted. Until then it is the last child of its section, as a status line always follows it. */
+:root[data-js*="#"] .table-scroll:last-child {
+  visibility: hidden;
+}
 @media print {
   #packs .card,
   .table-scroll {

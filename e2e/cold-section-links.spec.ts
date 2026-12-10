@@ -22,13 +22,15 @@ async function slow4g(page: Page): Promise<void> {
 
 type Shifts = { total: number; moved: string[] };
 
-/** Starts recording layout shifts before the page's first paint. */
+/**
+ * Starts recording layout shifts before the page's first paint. It counts every one, `hadRecentInput` or not: these
+ * tests make no input, but Chromium takes the phone projects' change of viewport for one and would excuse every shift.
+ */
 const watchShifts = (page: Page) =>
   page.addInitScript(() => {
     const shifts: Shifts = { total: 0, moved: [] };
     const record = (entries: PerformanceEntryList) => {
       for (const entry of entries as unknown as LayoutShift[]) {
-        if (entry.hadRecentInput) continue;
         shifts.total += entry.value;
         for (const { node } of entry.sources) {
           const el = node instanceof Element ? node : node?.parentElement;
@@ -36,7 +38,7 @@ const watchShifts = (page: Page) =>
         }
       }
     };
-    type LayoutShift = { value: number; hadRecentInput: boolean; sources: { node?: Node | null }[] };
+    type LayoutShift = { value: number; sources: { node?: Node | null }[] };
     const observer = new PerformanceObserver((list) => record(list.getEntries()));
     observer.observe({ type: "layout-shift", buffered: true });
     (window as unknown as { shiftsSoFar: () => Shifts }).shiftsSoFar = () => {
@@ -68,6 +70,7 @@ for (const width of [412, 1280, 1350]) {
       // Long enough for the controls module, fetched after the load event, to arrive and run.
       await page.waitForTimeout(1500);
       await expect(page.locator(`#${target}`)).toBeInViewport();
+      await expect(page.locator(".table-scroll table")).toBeVisible();
       const shifts = await page.evaluate(() => (window as unknown as { shiftsSoFar: () => Shifts }).shiftsSoFar());
       expect(shifts, "layout shift over the whole load").toEqual({ total: 0, moved: [] });
     });
