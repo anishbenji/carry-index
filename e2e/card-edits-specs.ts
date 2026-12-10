@@ -132,26 +132,4 @@ export default [
       listing: true,
     },
   },
-  {
-    id: "R11",
-    bag: "evergoods-civic-travel-bag-26l",
-    versions: {
-      only: [
-        {
-          row: "Zips",
-          text: "#10 and #8 YKK RCPU coated zips",
-          urls: ["https://evergoods.us/products/civic-travel-bag-ultra"],
-        },
-      ],
-    },
-    copy: {
-      section: "maker",
-      text: "Waterproof ULTRA 200X shell.",
-      urls: [
-        "https://evergoods.us/products/civic-travel-bag-ultra",
-        "https://evergoods.us/blogs/evergoods-road-to-launch/the-ultra-travel-system-coming-soon",
-      ],
-      listing: true,
-    },
-  },
 ];

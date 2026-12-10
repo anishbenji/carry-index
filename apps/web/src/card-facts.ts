@@ -96,7 +96,7 @@ export function specFacts(build: PublicBuild) {
         .filter((zip) => zip.source)
         .map((zip) => ({
           ...zip,
-          words: zip.words.replace(/\bzipper(s?)\b/gi, "zip$1"),
+          words: zip.words.replace(/\b(zip)per(s?)\b/gi, "$1$2"),
         })) ?? [],
     maxLoad: card?.maxLoad?.source ? card.maxLoad : undefined,
   };

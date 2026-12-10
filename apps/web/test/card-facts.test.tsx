@@ -106,6 +106,7 @@ it.each([
           zips: [
             { words: "YKK RC", source },
             { words: "YKK RC coated zippers", source: secondSource },
+            { words: "Zippers with cord pulls", source: secondSource },
             // The export rejects missing zip credits; also keep the render path safe if a caller bypasses it.
             { words: "Uncredited zip", source: null as unknown as typeof source },
           ],
@@ -144,7 +145,9 @@ it.each([
       expect(row(surface, "Zips")?.textContent).toContain("YKK RC coated zips");
       const zipText = row(surface, "Zips")?.querySelector("dd")?.cloneNode(true) as Element | undefined;
       for (const credit of zipText?.querySelectorAll(".sub") ?? []) credit.remove();
-      expect(zipText?.textContent?.replace(/\s+/g, " ").trim()).toBe("YKK RC · YKK RC coated zips");
+      expect(zipText?.textContent?.replace(/\s+/g, " ").trim()).toBe(
+        "YKK RC · YKK RC coated zips · Zips with cord pulls",
+      );
     }
     expect(listing.querySelectorAll(".specs a.ext")).toHaveLength(0);
     for (const label of ["Opening", "Laptop", "Zips"]) {

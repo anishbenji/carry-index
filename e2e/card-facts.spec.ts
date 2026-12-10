@@ -33,7 +33,7 @@ interface Edit {
   cut?: Pick<RetainedCopy, "section" | "text" | "urls">;
 }
 
-const edits: readonly Edit[] = [...checklistEdits.filter(({ id }) => id !== "R11"), ...specEdits];
+const edits: readonly Edit[] = [...checklistEdits, ...specEdits];
 const checklistByBag: Record<string, Record<string, Record<string, string[]>>> = checklistCredits;
 const reviewSection: Record<string, string> = {
   maker: ".maker-says li",
