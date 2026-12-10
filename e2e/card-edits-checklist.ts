@@ -93,6 +93,7 @@ export default [
       ],
     },
     copy: {
+      listing: true,
       section: "against",
       text: "The bottle pocket is tight for large bottles.",
       urls: [
@@ -240,6 +241,7 @@ export default [
       only: [],
     },
     copy: {
+      listing: true,
       section: "against",
       text: "No sternum strap or water bottle pocket.",
       urls: [
@@ -272,6 +274,7 @@ export default [
       only: [],
     },
     copy: {
+      listing: true,
       section: "for",
       text: "Useful external bottle pockets.",
       urls: [
@@ -307,6 +310,7 @@ export default [
       only: [],
     },
     copy: {
+      listing: true,
       section: "against",
       text: "Single bottle pocket and no luggage pass-through.",
       urls: [
@@ -333,6 +337,7 @@ export default [
       ],
     },
     copy: {
+      listing: true,
       section: "for",
       text: "Comfortable harness, with a channelled back panel.",
       urls: [
@@ -582,6 +587,7 @@ export default [
       ],
     },
     copy: {
+      listing: true,
       section: "for",
       text: "The clamshell makes packing easy.",
       urls: [
@@ -604,6 +610,7 @@ export default [
       ],
     },
     copy: {
+      listing: true,
       section: "for",
       text: "The top pocket is easy to reach without opening the main compartment.",
       urls: [
