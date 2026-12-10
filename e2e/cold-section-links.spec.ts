@@ -76,3 +76,24 @@ for (const width of [412, 1280, 1350]) {
     });
   }
 }
+
+test("a visit to #table whose page is cut off in the table still shows the rows that arrived", async ({ page }) => {
+  await page.route(`**${LISTING}`, async (route) => {
+    const response = await route.fetch();
+    const whole = await response.text();
+    const table = whole.indexOf('id="table"');
+    const cut = whole.indexOf("</tr>", whole.indexOf("<tbody", table));
+    expect(table, "the table's section").toBeGreaterThan(0);
+    expect(cut, "a row of the table").toBeGreaterThan(table);
+    await route.fulfill({ response, body: whole.slice(0, cut) });
+  });
+  await page.goto(`${LISTING}#table`, { waitUntil: "load" });
+  const box = page.locator(".table-scroll");
+  await expect(box).toHaveCSS("visibility", "hidden");
+  // Runs the wait out at once.
+  await box.evaluate((el) => {
+    for (const animation of el.getAnimations()) animation.finish();
+  });
+  await expect(box).toHaveCSS("visibility", "visible");
+  await expect(box.locator("tbody tr").first()).toBeVisible();
+});
