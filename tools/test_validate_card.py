@@ -20,6 +20,15 @@ SOURCES = os.path.join('data', 'sources.yaml')
 CANARY = 'CANARY-card-redaction-9a8b7c'
 
 
+def set_unsourced_bottle_pockets(doc, decided, source='evergoods-civic-travel-bag-ultra'):
+    doc['variants'][0]['card']['bottle_pockets'] = {
+        'value': {'count': 2, 'kind': 'stretch'},
+        'basis': 'ours',
+        'decided': decided,
+        'looked_at': [source],
+    }
+
+
 class ValidatorCardTest(unittest.TestCase):
     def setUp(self):
         self.root = tempfile.mkdtemp(prefix='cj-card-')
@@ -70,7 +79,7 @@ class ValidatorCardTest(unittest.TestCase):
         today = datetime.date.today().isoformat()
         cases = (
             ('page own', lambda d: d['variants'][0]['card']['opens'].update({'source': 'synthetic-own'}), 'kind "own"'),
-            ('ours own', lambda d: d['variants'][0]['card']['bottle_pockets'].update({'looked_at': ['synthetic-own']}), 'kind "own"'),
+            ('ours own', lambda d: set_unsourced_bottle_pockets(d, today, 'synthetic-own'), 'kind "own"'),
             ('failed own', lambda d: d['variants'][0]['card'].__setitem__('opens', {'failed': today, 'source': 'synthetic-own'}), 'kind "own"'),
             ('zips own', lambda d: d['variants'][0]['card']['zips'][0].update({'source': 'synthetic-own'}), 'kind "own"'),
             ('pitch own', lambda d: d['model'].__setitem__('pitch', {'failed': today, 'source': 'synthetic-own'}), 'kind "own"'),
@@ -107,7 +116,7 @@ class ValidatorCardTest(unittest.TestCase):
     def test_impossible_calendar_dates_are_rejected(self):
         cases = (
             ('card read', lambda d: d['variants'][0]['card']['opens'].update({'read': '2026-11-31'})),
-            ('card decided', lambda d: d['variants'][0]['card']['bottle_pockets'].update({'decided': '2026-02-29'})),
+            ('card decided', lambda d: set_unsourced_bottle_pockets(d, '2026-02-29')),
             ('card failed', lambda d: d['variants'][0]['card'].__setitem__('opens', {'failed': '2026-11-31', 'source': 'evergoods-civic-travel-bag-ultra'})),
             ('zips read', lambda d: d['variants'][0]['card']['zips'][0].update({'read': '2026-11-31'})),
             ('pitch decided', lambda d: d['model']['pitch'].update({'decided': '2026-11-31'})),
@@ -125,7 +134,7 @@ class ValidatorCardTest(unittest.TestCase):
         tomorrow = (datetime.date.today() + datetime.timedelta(days=1)).isoformat()
         cases = (
             ('card read', lambda d: d['variants'][0]['card']['opens'].update({'read': tomorrow})),
-            ('card decided', lambda d: d['variants'][0]['card']['bottle_pockets'].update({'decided': tomorrow})),
+            ('card decided', lambda d: set_unsourced_bottle_pockets(d, tomorrow)),
             ('pitch decided', lambda d: d['model']['pitch'].update({'decided': tomorrow})),
         )
         for label, mutate in cases:

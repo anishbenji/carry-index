@@ -206,10 +206,10 @@ variants:
     opens:
       value: clamshell_flat
       words: opens flat, up to 180 degrees
-      basis: ours
-      decided: '2026-12-03'
-      looked_at:
-      - ctactical-ct15-lite-ultra200x
+      basis: page
+      source: ctactical-ct15-lite-ultra200x
+      read: '2026-12-10'
+      quote: 'opens flat, up to 180 degrees'
     laptop_access:
       value: side_zip
       basis: page
@@ -244,10 +244,10 @@ variants:
         count: 2
         kind: external
         form: zip_expandable
-      basis: ours
-      decided: '2026-12-03'
-      looked_at:
-      - ctactical-ct15-lite-ultra200x
+      basis: page
+      source: ctactical-ct15-lite-ultra200x
+      read: '2026-12-10'
+      quote: '2 x External water bottle holders that can be expanded and collapsed with a zipper'
     hidden_pocket:
       value: true
       basis: page

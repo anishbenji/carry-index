@@ -259,10 +259,10 @@ variants:
     opens:
       value: clamshell_partial
       words: Wide rear opening
-      basis: ours
-      decided: '2026-12-08'
-      looked_at:
-      - alpaka-momentum-backpack
+      basis: page
+      source: pack-hacker-alpaka-momentum-backpack
+      read: '2026-12-10'
+      quote: 'partial clamshell-style opening'
     laptop_access:
       value: inside_main
       basis: page

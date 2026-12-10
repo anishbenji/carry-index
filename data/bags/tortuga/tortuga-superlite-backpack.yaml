@@ -264,11 +264,10 @@ variants:
       quote: 'Clamshell Opening: opens flat like a suitcase for easy packing'
     laptop_access:
       value: own_compartment
-      basis: ours
-      decided: '2026-12-03'
-      looked_at:
-      - tortuga-superlite-backpack
-      - gear-patrol-tortuga-superlite
+      basis: page
+      source: tortuga-superlite-backpack
+      read: '2026-12-10'
+      quote: 'Laptop Compartment: padded, suspended sleeve with top access'
     laptop_fits: null
     zips:
     - words: YKK® zippers
@@ -280,12 +279,11 @@ variants:
     hip_belt:
       value: attachment_points
       words: belt sold separately
-      basis: ours
-      decided: '2026-12-03'
-      looked_at:
-      - tortuga-superlite-backpack
-      - tortuga-kickstarter-superlite
-      - pack-hacker-superlite-backpack
+      basis: page
+      source: tortuga-superlite-hip-belt
+      read: '2026-12-10'
+      # The belt has its own order page. The backpack gallery names the attachment points.
+      quote: Works with the Superlite Backpack
     load_lifters:
       value: true
       basis: page
@@ -297,10 +295,10 @@ variants:
       value:
         count: 1
         kind: stretch
-      basis: ours
-      decided: '2026-12-03'
-      looked_at:
-      - tortuga-superlite-backpack
+      basis: page
+      source: tortuga-superlite-backpack
+      read: '2026-12-10'
+      quote: 'top admin pocket, and stretch water bottle pocket'
     hidden_pocket: null
     luggage_pass_through:
       value: false

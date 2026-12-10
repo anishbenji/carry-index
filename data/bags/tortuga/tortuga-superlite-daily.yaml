@@ -186,10 +186,10 @@ variants:
       quote: Panel-loading main compartment
     laptop_access:
       value: own_compartment
-      basis: ours
-      decided: '2026-12-08'
-      looked_at:
-      - tortuga-superlite-daily
+      basis: page
+      source: tortuga-superlite-daily
+      read: '2026-12-10'
+      quote: 'Laptop compartment with padded, suspended sleeve and top access'
     laptop_fits: null
     zips:
     - words: YKK® zippers

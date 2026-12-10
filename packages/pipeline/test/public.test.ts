@@ -2789,7 +2789,7 @@ describe("readPublicExport on the repository's data", () => {
     expect(ignored).toMatch(/^\/data\/my-notes\.yaml$/m);
   });
 
-  it("exports all 26 listed cards, all 18 approved pitch lines, and the verified Route B counts (task 111)", () => {
+  it("exports all 26 listed cards, all 18 approved pitch lines, and the verified card fact counts", () => {
     const approvedPitches: Record<string, string> = {
       "aer-city-pack-2":
         "The smallest in Aer's iconic City Pack line, for commuting with a laptop and essentials. Its harness is made for all-day wear, and its full-length admin panel is unique in the line.",
@@ -2864,21 +2864,24 @@ describe("readPublicExport on the repository's data", () => {
       }
     }
     expect(counts).toEqual({
-      opens: { page: 13, ours: 12, empty: 1 },
-      laptopAccess: { page: 8, ours: 15, empty: 3 },
-      laptopFits: { page: 0, ours: 3, empty: 23 },
+      opens: { page: 25, ours: 0, empty: 1 },
+      laptopAccess: { page: 23, ours: 0, empty: 3 },
+      laptopFits: { page: 1, ours: 0, empty: 25 },
       zips: { page: 25, ours: 0, empty: 1 },
       maxLoad: { page: 9, ours: 0, empty: 17 },
-      hipBelt: { page: 17, ours: 2, empty: 7 },
+      hipBelt: { page: 18, ours: 0, empty: 8 },
       loadLifters: { page: 3, ours: 0, empty: 23 },
-      frameSheet: { page: 9, ours: 3, empty: 14 },
-      bottlePockets: { page: 6, ours: 20, empty: 0 },
-      hiddenPocket: { page: 17, ours: 1, empty: 8 },
-      luggagePassThrough: { page: 21, ours: 2, empty: 3 },
+      frameSheet: { page: 9, ours: 0, empty: 17 },
+      bottlePockets: { page: 25, ours: 0, empty: 1 },
+      hiddenPocket: { page: 17, ours: 0, empty: 9 },
+      luggagePassThrough: { page: 21, ours: 0, empty: 5 },
     });
 
     const cicada = builds.find((b) => b.slug === "ultra-cicada")?.card;
-    expect(cicada?.laptopFits).toEqual({ value: { inches: 16, device: "MacBook Pro" }, source: null });
+    expect(cicada?.laptopFits).toEqual({
+      value: { inches: 16, device: "MacBook Pro" },
+      source: { name: "ULA Equipment", url: "https://www.ula-equipment.com/?p=538083", checked: "2026-12-10" },
+    });
     expect(cicada?.maxLoad?.value).toEqual({
       grams: 11000,
       pounds: 25,
@@ -2886,11 +2889,7 @@ describe("readPublicExport on the repository's data", () => {
       imperialAsPrinted: "25 lb",
       converted: null,
     });
-    expect(builds.find((b) => b.slug === "civic-travel-bag-26l-ultra")?.card?.hiddenPocket).toEqual({
-      value: true,
-      words: null,
-      source: null,
-    });
+    expect(builds.find((b) => b.slug === "civic-travel-bag-26l-ultra")?.card?.hiddenPocket).toBeNull();
     expect(builds.find((b) => b.slug === "weigh-lighter-hugger-backpack-30l-weigh-darker")?.card?.zips).toEqual([]);
     expect(builds.find((b) => b.slug === "matador-x-carryology-edx-ultra-backpack")?.card?.opens).toBeNull();
   });
