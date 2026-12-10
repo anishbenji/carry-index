@@ -955,11 +955,11 @@ describe("staticSite", () => {
       "ctactical-ct21-plus": {
         for: [
           [
-            "A side zip gives direct access to the laptop pocket. – waxed canvas version",
             "Roomy enough for several days of one-bag travel. – waxed canvas version",
             "The hidden back pocket suits a passport or slim wallet. – waxed canvas version",
+            "Well made.",
           ],
-          "… 2 more points for the CT21 Plus",
+          "… 1 more point for the CT21 Plus",
         ],
       },
       "evergoods-civic-travel-bag-26l": {
