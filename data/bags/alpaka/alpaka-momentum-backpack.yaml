@@ -50,7 +50,7 @@ model:
     covers: 'Momentum Backpack 22L in Axodyne, pre-production sample; the same reviewer and the same review as Pack Hacker''s article, so counted with it as one voice; uploaded 2026-06-02. Discloses: As the article.'
     used_for:
     - mmtm-pro-2
-    - mmtm-con-2
+    - mmtm-con-1
     - mmtm-con-3
   - source: nomads-nation-alpaka-momentum-backpack-review
     covers: 'Momentum Backpack 22L in Axodyne (same build); a day''s packout with an early Kickstarter sample, test length not stated; published 2026-08-03, updated 2026-11-13. Discloses: Early Kickstarter sample. The author founded Fyro, a competing bag brand, and promotes the Fyro Citta backpack in an Alternatives section on the same page (competing interest).'
@@ -58,13 +58,13 @@ model:
     - mmtm-pro-1
     - mmtm-pro-2
     - mmtm-pro-3
-    - mmtm-con-2
+    - mmtm-con-1
     - mmtm-con-4
     - mmtm-con-6
   - source: nomads-nation-video-alpaka-momentum-backpack
     covers: 'Momentum Backpack 22L in Axodyne; the same reviewer and review as Nomads Nation''s article, counted with it as one voice; uploaded 2026-07-30. Discloses: As the article (early Kickstarter sample; the author founded Fyro, a competing bag brand).'
     used_for:
-    - mmtm-con-2
+    - mmtm-con-1
     - mmtm-note-1
   - source: nomads-nation-alpaka-momentum-collection-review
     covers: 'The whole Momentum Collection (sling, 22L backpack, 35L duffel); only the backpack section bears on this bag. A recap by the same author as Nomads Nation''s backpack review, so not a separate voice. Published 2026-02-15, updated 2026-09-29; dates and prices on the page are stale. Discloses: As the backpack review (the author founded Fyro, a competing bag brand).'
@@ -95,7 +95,7 @@ model:
     - mmtm-pro-1
     - mmtm-pro-2
     - mmtm-pro-4
-    - mmtm-con-2
+    - mmtm-con-1
     - mmtm-con-3
     - mmtm-con-6
   - source: visionswell-video-alpaka-momentum-collection
@@ -302,14 +302,14 @@ variants:
       quote: Padded back panel with luggage pass-through
 features:
 - id: mmtm-feat-1
-  text: Axodyne shell, UHMWPE fibres with a nylon reinforcing mesh, for tear strength in every direction at a fraction of nylon's weight.
+  text: UHMWPE fibres with a nylon reinforcing mesh, for tear strength in every direction at a fraction of nylon's weight.
   scope: material
   sources:
   - alpaka-momentum-backpack
   applies_to:
   - momentum-backpack
-  status: draft
-  checked: 'From the ENGINEERED IN AXODYNE block of ALPAKA''s product page, read 17 Nov 2026 (research/first-batch/alpaka-momentum-backpack/specs.json, maker_claims). Drafted 29 Nov 2026; Anish has not read this wording.'
+  status: approved
+  checked: 'From the ENGINEERED IN AXODYNE block of ALPAKA''s product page, read 17 Nov 2026 (research/first-batch/alpaka-momentum-backpack/specs.json, maker_claims). Drafted 29 Nov 2026; Anish read and approved this wording on 10 Dec 2026 (his answer to the director''s Momentum walkthrough: ''all good''). Changed from "Axodyne shell, UHMWPE fibres …" on 10 Dec 2026, since the Fabric row names Axodyne; Anish approved the edit the same day (say it once).'
 - id: mmtm-feat-2
   text: Weather-resistant, with YKK AquaGuard and standard zips.
   scope: design
@@ -317,8 +317,8 @@ features:
   - alpaka-momentum-backpack
   applies_to:
   - momentum-backpack
-  status: draft
-  checked: 'From the WEATHER-READY block and the feature list of ALPAKA''s product page, read 17 Nov 2026. ALPAKA says weather-resistant and weatherproof composite, never waterproof. Drafted 29 Nov 2026; Anish has not read this wording.'
+  status: approved
+  checked: 'From the WEATHER-READY block and the feature list of ALPAKA''s product page, read 17 Nov 2026. ALPAKA says weather-resistant and weatherproof composite, never waterproof. Drafted 29 Nov 2026; Anish read and approved this wording on 10 Dec 2026 (his answer to the director''s Momentum walkthrough: ''all good'').'
 - id: mmtm-feat-3
   text: A sleeve inside takes bottles up to 10 cm across.
   scope: design
@@ -326,8 +326,8 @@ features:
   - alpaka-momentum-backpack
   applies_to:
   - momentum-backpack
-  status: draft
-  checked: 'Feature list of ALPAKA''s product page, read 17 Nov 2026: "Internal bottle sleeve (fits bottles up to 10cm diameter)". Drafted 29 Nov 2026; Anish has not read this wording.'
+  status: approved
+  checked: 'Feature list of ALPAKA''s product page, read 17 Nov 2026: "Internal bottle sleeve (fits bottles up to 10cm diameter)". Drafted 29 Nov 2026; Anish read and approved this wording on 10 Dec 2026 (his answer to the director''s Momentum walkthrough: ''all good'').'
 - id: mmtm-feat-4
   text: Front compartment with two pockets and a Mod Key Tether, a mesh zip pocket, and a hidden side zip pocket.
   scope: design
@@ -335,8 +335,8 @@ features:
   - alpaka-momentum-backpack
   applies_to:
   - momentum-backpack
-  status: draft
-  checked: 'Feature list of ALPAKA''s product page, read 17 Nov 2026. Drafted 29 Nov 2026; Anish has not read this wording.'
+  status: approved
+  checked: 'Feature list of ALPAKA''s product page, read 17 Nov 2026. Drafted 29 Nov 2026; Anish read and approved this wording on 10 Dec 2026 (his answer to the director''s Momentum walkthrough: ''all good'').'
 - id: mmtm-feat-5
   text: Hypalon loops for ALPAKA's HUB accessories (sold separately), webbing loops on the straps for a sternum strap or a carabiner, and a luggage pass-through.
   scope: design
@@ -344,8 +344,8 @@ features:
   - alpaka-momentum-backpack
   applies_to:
   - momentum-backpack
-  status: draft
-  checked: 'Feature list and MODULAR CARRY block of ALPAKA''s product page, read 17 Nov 2026. The page lists no sternum strap as included, only the loops for one. Drafted 29 Nov 2026; Anish has not read this wording.'
+  status: approved
+  checked: 'Feature list and MODULAR CARRY block of ALPAKA''s product page, read 17 Nov 2026. The page lists no sternum strap as included, only the loops for one. Drafted 29 Nov 2026; Anish read and approved this wording on 10 Dec 2026 (his answer to the director''s Momentum walkthrough: ''all good'').'
 claims:
 - id: mmtm-pro-1
   kind: pro
@@ -365,7 +365,7 @@ claims:
   - alpaka-momentum-backpack
   observed_on:
   - momentum-backpack
-  status: draft
+  status: approved
   source_notes:
   - source: pack-hacker-alpaka-momentum-backpack
     about: same build; pre-production sample, two weeks of use; affiliate links
@@ -388,7 +388,7 @@ claims:
     note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). The research ranks this the best-supported point on the bag. The Mountainborn: very light at 700 g for a 22 L bag; Desy Cheng: very light; TechNbags: 700 g for 22 L; three owners: ultra-light; light for how much it carries; light. Pack Hacker, Nomads Nation, GearByWomen and visionswell are on the same list.'
     checked: '2026-11-17'
     method: Research subagent found the sources on 17 Nov 2026; a separate checking subagent re-opened every source, read six video transcripts in full and corrected nine findings (research/first-batch/alpaka-momentum-backpack/reviews.json, two_or_more_voices).
-  wording_note: 'Drafted 29 Nov 2026 from the research of 17 Nov (notes.md candidate "Very light for a 22 L bag, at 700 g"); the weight is a data field, so it is left out of the line. Changed from "Very light for its size." to "Light for its size." on 7 Dec 2026 to follow docs/writing.md (avoid "very light"). Anish has not read this wording.'
+  wording_note: 'Drafted 29 Nov 2026 from the research of 17 Nov (notes.md candidate "Very light for a 22 L bag, at 700 g"); the weight is a data field, so it is left out of the line. Changed from "Very light for its size." to "Light for its size." on 7 Dec 2026 to follow docs/writing.md (avoid "very light"). Anish read and approved this wording on 10 Dec 2026 (his answer to the director''s Momentum walkthrough: ''all good'').'
   added_in: momentum-2026-11-29
 - id: mmtm-pro-2
   kind: pro
@@ -408,7 +408,7 @@ claims:
   - alpaka-momentum-backpack
   observed_on:
   - momentum-backpack
-  status: draft
+  status: approved
   source_notes:
   - source: pack-hacker-alpaka-momentum-backpack
     about: same build; pre-production sample, two weeks of use; affiliate links
@@ -431,7 +431,7 @@ claims:
     note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). Pack Hacker: the harness breathes, the straps are thin but did not feel uncomfortable; Nomads Nation: comfort 5 of 5 for a compressible daypack, straps just under 2.5 in, narrower than the reviewer likes; The Mountainborn: harness well done, breathable back panel; Desy Cheng: straps fairly comfortable and ventilated; GearByWomen: fit and comfort 9 of 10; visionswell: straps very comfortable; an owner: real padding and comfort in the back panel and harness.'
     checked: '2026-11-17'
     method: Research subagent found the sources on 17 Nov 2026; a separate checking subagent re-opened every source, read six video transcripts in full and corrected nine findings (research/first-batch/alpaka-momentum-backpack/reviews.json, two_or_more_voices).
-  wording_note: 'Drafted 29 Nov 2026. The research candidate was "Comfortable harness and back panel, though the padding is thin". The caveat was left out because the sources do not agree on it: Pack Hacker notes the limited padding in thin clothing and Nomads Nation finds the straps narrow, but Nomads Nation also calls the back panel thick and an owner says the padding is real. Anish has not read this wording.'
+  wording_note: 'Drafted 29 Nov 2026. The research candidate was "Comfortable harness and back panel, though the padding is thin". The caveat was left out because the sources do not agree on it: Pack Hacker notes the limited padding in thin clothing and Nomads Nation finds the straps narrow, but Nomads Nation also calls the back panel thick and an owner says the padding is real. Anish read and approved this wording on 10 Dec 2026 (his answer to the director''s Momentum walkthrough: ''all good'').'
   added_in: momentum-2026-11-29
 - id: mmtm-pro-3
   kind: pro
@@ -447,7 +447,7 @@ claims:
   - alpaka-momentum-backpack
   observed_on:
   - momentum-backpack
-  status: draft
+  status: approved
   source_notes:
   - source: nomads-nation-alpaka-momentum-backpack-review
     about: same build; early Kickstarter sample; the author founded Fyro, a competing bag brand, and promotes a Fyro backpack on the same page
@@ -462,7 +462,7 @@ claims:
     note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). Nomads Nation: folds flat rather than squashing into a ball, so it takes more room packed than a stuffable bag; The Mountainborn: the description says it folds flat to about 2 cm, and the verdict is a flattenable packable daypack; visionswell: good as a packable; one owner: slim, folds down easily and packs inside larger luggage as a spare bag; another owner: compresses nearly flat in a suitcase.'
     checked: '2026-11-17'
     method: Research subagent found the sources on 17 Nov 2026; a separate checking subagent re-opened every source, read six video transcripts in full and corrected nine findings (research/first-batch/alpaka-momentum-backpack/reviews.json, two_or_more_voices).
-  wording_note: Drafted 29 Nov 2026 from the research candidate "Folds nearly flat, so it doubles as a packable spare bag". Anish has not read this wording.
+  wording_note: 'Drafted 29 Nov 2026 from the research candidate "Folds nearly flat, so it doubles as a packable spare bag". Anish read and approved this wording on 10 Dec 2026 (his answer to the director''s Momentum walkthrough: ''all good'').'
   added_in: momentum-2026-11-29
 - id: mmtm-pro-4
   kind: pro
@@ -477,7 +477,7 @@ claims:
   - visionswell-video-alpaka-momentum-collection
   observed_on:
   - momentum-backpack
-  status: draft
+  status: approved
   source_notes:
   - source: the-mountainborn-video-alpaka-momentum-backpack
     about: same build (black); a few weeks around Tokyo; the video says it was bought, while the description says ALPAKA provided it
@@ -490,22 +490,26 @@ claims:
     note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). The Mountainborn: the hidden side pocket is generous and useful for a passport or phone, though its inner face is unpadded; GearByWomen: a good deep pocket; visionswell: likes the hidden back pocket. Nomads Nation finds it awkward when the bag is empty and easier when packed.'
     checked: '2026-11-17'
     method: Research subagent found the sources on 17 Nov 2026; a separate checking subagent re-opened every source, read six video transcripts in full and corrected nine findings (research/first-batch/alpaka-momentum-backpack/reviews.json, two_or_more_voices).
-  wording_note: 'Drafted 29 Nov 2026. The research candidate said "handy for a passport or phone", which only The Mountainborn says. "Hidden side zip pocket" is the feature list''s name for it. Anish has not read this wording.'
+  wording_note: 'Drafted 29 Nov 2026. The research candidate said "handy for a passport or phone", which only The Mountainborn says. "Hidden side zip pocket" is the feature list''s name for it. Anish read and approved this wording on 10 Dec 2026 (his answer to the director''s Momentum walkthrough: ''all good'').'
   added_in: momentum-2026-11-29
 - id: mmtm-con-1
   kind: con
-  text: It's floppy, with little structure of its own.
+  text: "Floppy: it doesn't stand up on its own unless it's packed full."
   voice: reviewers
-  support: three reviewers and owners agree
+  support: three reviewers and owners say it is floppy; one review says it stands only when packed full, one that it does not stand, one that it depends on the load
   scope: design
   basis: review
   sources:
   - the-mountainborn-video-alpaka-momentum-backpack
   - technbags-video-alpaka-momentum-collection
   - alpaka-momentum-backpack
+  - pack-hacker-video-alpaka-momentum-backpack
+  - nomads-nation-alpaka-momentum-backpack-review
+  - nomads-nation-video-alpaka-momentum-backpack
+  - gearbywomen-video-alpaka-momentum-backpack
   observed_on:
   - momentum-backpack
-  status: draft
+  status: approved
   source_notes:
   - source: the-mountainborn-video-alpaka-momentum-backpack
     about: same build (black); a few weeks around Tokyo; the video says it was bought, while the description says ALPAKA provided it
@@ -513,29 +517,6 @@ claims:
     about: same build (backpack chapter of a collection video); free sample; affiliate links
   - source: alpaka-momentum-backpack
     about: same build; a verified-buyer owner review on ALPAKA's own page (in French)
-  evidence:
-    status: supported
-    note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). The Mountainborn, the main complaint: very floppy and top-heavy, sagging under ordinary EDC loads; TechNbags: not a structural bag, loose and floppy; an owner: the bag has no structure, so not for heavy loads. Another owner calls the material stiff, which the research reads as the fabric''s feel rather than the bag''s shape.'
-    checked: '2026-11-17'
-    method: Research subagent found the sources on 17 Nov 2026; a separate checking subagent re-opened every source, read six video transcripts in full and corrected nine findings (research/first-batch/alpaka-momentum-backpack/reviews.json, two_or_more_voices).
-  wording_note: 'Drafted 29 Nov 2026. The research candidate ("Floppy and top-heavy: it sags under everyday loads and won''t stand unless packed full") is split in two, so that each line rests only on the sources that say all of it; standing up is mmtm-con-2. Anish has not read this wording.'
-  added_in: momentum-2026-11-29
-- id: mmtm-con-2
-  kind: con
-  text: Doesn't stand up well on its own unless it's packed full.
-  voice: reviewers
-  support: three reviews agree
-  scope: design
-  basis: review
-  sources:
-  - pack-hacker-video-alpaka-momentum-backpack
-  - nomads-nation-alpaka-momentum-backpack-review
-  - nomads-nation-video-alpaka-momentum-backpack
-  - gearbywomen-video-alpaka-momentum-backpack
-  observed_on:
-  - momentum-backpack
-  status: draft
-  source_notes:
   - source: pack-hacker-video-alpaka-momentum-backpack
     about: same build; the video of Pack Hacker's review (pre-production sample), counted with its article
   - source: nomads-nation-alpaka-momentum-backpack-review
@@ -546,10 +527,10 @@ claims:
     about: same build; launch-period review with tests; sent for review
   evidence:
     status: supported
-    note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). Pack Hacker (video): it stands only when packed to the brim, and otherwise tips over, being top-heavy; Nomads Nation: the curved base means it does not stand; GearByWomen: it may or may not sit up by itself, depending on the load.'
+    note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). The Mountainborn, the main complaint: very floppy and top-heavy, sagging under ordinary EDC loads; TechNbags: not a structural bag, loose and floppy; an owner: the bag has no structure, so not for heavy loads. Another owner calls the material stiff, which the research reads as the fabric''s feel rather than the bag''s shape. Pack Hacker (video): it stands only when packed to the brim, and otherwise tips over, being top-heavy; Nomads Nation: the curved base means it does not stand; GearByWomen: it may or may not sit up by itself, depending on the load.'
     checked: '2026-11-17'
     method: Research subagent found the sources on 17 Nov 2026; a separate checking subagent re-opened every source, read six video transcripts in full and corrected nine findings (research/first-batch/alpaka-momentum-backpack/reviews.json, two_or_more_voices and the sources' findings).
-  wording_note: Drafted 29 Nov 2026, the standing half of the research candidate split with mmtm-con-1. Anish has not read this wording.
+  wording_note: 'Drafted 29 Nov 2026. The research candidate ("Floppy and top-heavy: it sags under everyday loads and won''t stand unless packed full") was split in two on 29 Nov 2026, so each line rested only on the sources that said all of it. The two drafts were "It''s floppy, with little structure of its own." (The Mountainborn, TechNbags, an owner) and "Doesn''t stand up well on its own unless it''s packed full." (Pack Hacker, Nomads Nation, GearByWomen). On 10 Dec 2026 Anish merged them into this wording so that the card says it once; each source supports one half of the line, as the support field records, and GearByWomen says only that it may or may not sit up, depending on the load.'
   added_in: momentum-2026-11-29
 - id: mmtm-con-3
   kind: con
@@ -568,7 +549,7 @@ claims:
   - kickstarter-alpaka-momentum-collection-comments
   observed_on:
   - momentum-backpack
-  status: draft
+  status: approved
   source_notes:
   - source: pack-hacker-alpaka-momentum-backpack
     about: same build; pre-production sample, two weeks of use; affiliate links
@@ -589,13 +570,13 @@ claims:
     note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). Pack Hacker: drop protection is limited, and the bag is not heavily padded; The Mountainborn: a Velcro-only sleeve with a thin false bottom, so protection is thin; GearByWomen: the false bottom is weak and wants more padding; visionswell: the sleeve face is plain unpadded fabric; TechNbags: no padding in the laptop compartment; a backer: the base of the laptop compartment needs more padding. Nomads Nation disagrees and calls the protection strong, though its video says front-face protection is limited.'
     checked: '2026-11-17'
     method: Research subagent found the sources on 17 Nov 2026; a separate checking subagent re-opened every source, read six video transcripts in full and corrected nine findings (research/first-batch/alpaka-momentum-backpack/reviews.json, two_or_more_voices and contradictions).
-  wording_note: 'Drafted 29 Nov 2026. The research candidate ("The laptop sleeve''s face is unpadded and the base has no rigid support, so a hard set-down can let the material collapse onto the laptop") goes further than the reviewers do. This line keeps only what they say. Anish has not read this wording.'
+  wording_note: 'Drafted 29 Nov 2026. The research candidate ("The laptop sleeve''s face is unpadded and the base has no rigid support, so a hard set-down can let the material collapse onto the laptop") goes further than the reviewers do. This line keeps only what they say. Anish read and approved this wording on 10 Dec 2026 (his answer to the director''s Momentum walkthrough: ''all good'').'
   added_in: momentum-2026-11-29
 - id: mmtm-con-4
   kind: con
-  text: No outside bottle pocket. The bottle sleeve is inside the bag.
+  text: No outside bottle pocket.
   voice: reviewers
-  support: five reviews agree
+  support: three reviews say so; two more describe only the inside sleeve
   scope: design
   basis: review
   sources:
@@ -606,7 +587,7 @@ claims:
   - technbags-video-alpaka-momentum-collection
   observed_on:
   - momentum-backpack
-  status: draft
+  status: approved
   source_notes:
   - source: nomads-nation-alpaka-momentum-backpack-review
     about: same build; early Kickstarter sample; the author founded Fyro, a competing bag brand, and promotes a Fyro backpack on the same page
@@ -623,7 +604,7 @@ claims:
     note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). Nomads Nation: no external bottle pocket, the bottle goes in the internal gusset or the rear compartment; The Mountainborn: the internal sleeve means opening the main compartment each time; Desy Cheng: no external bottle pockets, the only dislike; visionswell: no external bottle pocket, a missed opportunity, and the sleeve eats volume; TechNbags: an internal bottle pocket. Pack Hacker and GearByWomen like the internal sleeve.'
     checked: '2026-11-17'
     method: Research subagent found the sources on 17 Nov 2026; a separate checking subagent re-opened every source, read six video transcripts in full and corrected nine findings (research/first-batch/alpaka-momentum-backpack/reviews.json, two_or_more_voices).
-  wording_note: 'Drafted 29 Nov 2026 from the research candidate "No external bottle pocket, so reaching water means opening the bag". The second half is The Mountainborn''s alone and GearByWomen found the bottle easy to grab, so the line states the fact. Anish has not read this wording.'
+  wording_note: 'Drafted 29 Nov 2026 from the research candidate "No external bottle pocket, so reaching water means opening the bag". The second half is The Mountainborn''s alone and GearByWomen found the bottle easy to grab, so the line states the fact. Changed from "No outside bottle pocket. The bottle sleeve is inside the bag." to this wording on 10 Dec 2026 at Anish''s instruction, since Maker says mmtm-feat-3 already gives the inside sleeve; he approved it the same day.'
   added_in: momentum-2026-11-29
 - id: mmtm-con-5
   kind: con
@@ -639,7 +620,7 @@ claims:
   - alpaka-momentum-backpack
   observed_on:
   - momentum-backpack
-  status: draft
+  status: approved
   source_notes:
   - source: pack-hacker-alpaka-momentum-backpack
     about: same build; pre-production sample, two weeks of use; affiliate links
@@ -654,13 +635,13 @@ claims:
     note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). Pack Hacker: organisation is minimal; Desy Cheng: very minimal, with one main zipped compartment; an owner: not much organisation, but enough. The Mountainborn is on the same list. Two owners are content with it. Nomads Nation was removed on 7 Dec 2026: its review calls the bag "Brilliantly organized" with "practical internal organization".'
     checked: '2026-11-17'
     method: Research subagent found the sources on 17 Nov 2026; a separate checking subagent re-opened every source, read six video transcripts in full and corrected nine findings (research/first-batch/alpaka-momentum-backpack/reviews.json, two_or_more_voices).
-  wording_note: 'Drafted 29 Nov 2026. The research candidate was "Little built-in organisation; plan on pouches". "Plan on pouches" was left out as advice no source gives in those words; the line states the fact, since two owners are happy with it. Anish has not read this wording.'
+  wording_note: 'Drafted 29 Nov 2026. The research candidate was "Little built-in organisation; plan on pouches". "Plan on pouches" was left out as advice no source gives in those words; the line states the fact, since two owners are happy with it. Anish read and approved this wording on 10 Dec 2026 (his answer to the director''s Momentum walkthrough: ''all good'').'
   added_in: momentum-2026-11-29
 - id: mmtm-con-6
   kind: con
   text: The all-grid lining makes small things hard to spot inside.
   voice: reviewers
-  support: three reviews agree
+  support: two reviews agree; one more finds the grid visually busy
   scope: material
   basis: review
   sources:
@@ -669,7 +650,7 @@ claims:
   - technbags-video-alpaka-momentum-collection
   observed_on:
   - momentum-backpack
-  status: draft
+  status: approved
   source_notes:
   - source: nomads-nation-alpaka-momentum-backpack-review
     about: same build; early Kickstarter sample; the author founded Fyro, a competing bag brand, and promotes a Fyro backpack on the same page
@@ -682,13 +663,13 @@ claims:
     note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). Nomads Nation: the matching grid lining makes small items hard to see; GearByWomen: the all-grid interior is visually busy; TechNbags: the grid-everywhere interior is not easy to see into. Pack Hacker''s Instagram poll had 82 per cent liking the look.'
     checked: '2026-11-17'
     method: Research subagent found the sources on 17 Nov 2026; a separate checking subagent re-opened every source, read six video transcripts in full and corrected nine findings (research/first-batch/alpaka-momentum-backpack/reviews.json, two_or_more_voices).
-  wording_note: 'Drafted 29 Nov 2026 from the research candidate "The matching grid lining makes small items hard to see inside" (four voices there). One owner''s wish for black mesh pockets inside is left out of the count: the review gives no reason for it. Anish has not read this wording.'
+  wording_note: 'Drafted 29 Nov 2026 from the research candidate "The matching grid lining makes small items hard to see inside" (four voices there). One owner''s wish for black mesh pockets inside is left out of the count: the review gives no reason for it. Anish read and approved this wording on 10 Dec 2026 (his answer to the director''s Momentum walkthrough: ''all good'').'
   added_in: momentum-2026-11-29
 - id: mmtm-con-7
   kind: con
   text: Small things can fall out of the open slip pockets in the top pocket.
   voice: reviewers
-  support: one review and one owner review
+  support: one review names the slide pockets; one backer says the top pocket drops its contents
   scope: design
   basis: review
   sources:
@@ -696,7 +677,7 @@ claims:
   - kickstarter-alpaka-momentum-collection-comments
   observed_on:
   - momentum-backpack
-  status: draft
+  status: approved
   source_notes:
   - source: visionswell-video-alpaka-momentum-collection
     about: same build (backpack chapter of a collection video); first impressions; affiliate links
@@ -707,7 +688,7 @@ claims:
     note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). visionswell: the top pocket''s two slide pockets are deep and not elasticated, so a flashlight and other items fell out when jostled; a backer: after daily use the external top pocket keeps dropping its contents. The Mountainborn finds the slide pockets deep and handy.'
     checked: '2026-11-17'
     method: Research subagent found the sources on 17 Nov 2026; a separate checking subagent re-opened every source, read six video transcripts in full and corrected nine findings (research/first-batch/alpaka-momentum-backpack/reviews.json, two_or_more_voices and single_voice).
-  wording_note: Drafted 29 Nov 2026 from the research candidate "Items can work their way out of the top pocket's open slide pockets". Anish has not read this wording.
+  wording_note: 'Drafted 29 Nov 2026 from the research candidate "Items can work their way out of the top pocket''s open slide pockets". Anish read and approved this wording on 10 Dec 2026 (his answer to the director''s Momentum walkthrough: ''all good'').'
   added_in: momentum-2026-11-29
 - id: mmtm-con-8
   kind: con
@@ -721,7 +702,7 @@ claims:
   - the-mountainborn-video-alpaka-momentum-backpack
   observed_on:
   - momentum-backpack
-  status: draft
+  status: approved
   source_notes:
   - source: pack-hacker-alpaka-momentum-backpack
     about: same build; pre-production sample, two weeks of use; affiliate links
@@ -732,7 +713,7 @@ claims:
     note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). Pack Hacker: a semi-translucent laminated ripstop, and contents can show through; The Mountainborn: the fabric shows silhouettes in bright light, worse in grey. visionswell''s see-through demonstration was on the sling, so it is not counted. Nomads Nation was removed on 7 Dec 2026: its review notes a single Axodyne layer is partly transparent but says the main body uses multiple layers.'
     checked: '2026-11-17'
     method: Research subagent found the sources on 17 Nov 2026; a separate checking subagent re-opened every source, read six video transcripts in full and corrected nine findings (research/first-batch/alpaka-momentum-backpack/reviews.json, two_or_more_voices).
-  wording_note: 'Drafted 29 Nov 2026 from the research candidate "The fabric crinkles, and contents show through in bright light", split in two as the research suggested; the crinkle half is the "Good to know" note mmtm-note-1. Anish has not read this wording.'
+  wording_note: 'Drafted 29 Nov 2026 from the research candidate "The fabric crinkles, and contents show through in bright light", split in two as the research suggested; the crinkle half is the "Good to know" note mmtm-note-1. Anish read and approved this wording on 10 Dec 2026 (his answer to the director''s Momentum walkthrough: ''all good'').'
   added_in: momentum-2026-11-29
 - id: mmtm-note-1
   kind: note
@@ -747,7 +728,7 @@ claims:
   - alpaka-momentum-backpack
   observed_on:
   - momentum-backpack
-  status: draft
+  status: approved
   source_notes:
   - source: nomads-nation-video-alpaka-momentum-backpack
     about: same build; the video of Nomads Nation's review (early Kickstarter sample); the author founded Fyro, a competing bag brand
@@ -761,6 +742,6 @@ claims:
     note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). Nomads Nation (video): a little crunchy, though not as loud as X-Pac; The Mountainborn: the material crinkles a lot; an owner: unusual and noisy at first, like a shopping bag, but very durable. visionswell''s noise demonstration was on the sling, and GearByWomen''s "crunchy at first" is about the straps, so neither is counted.'
     checked: '2026-11-17'
     method: Research subagent found the sources on 17 Nov 2026; a separate checking subagent re-opened every source, read six video transcripts in full and corrected nine findings (research/first-batch/alpaka-momentum-backpack/reviews.json, two_or_more_voices).
-  wording_note: 'Drafted 29 Nov 2026 as a "Good to know" note beside the fabric, since the sources do not treat the sound as a fault (one owner calls the fabric very durable in the same breath). Anish has not read this wording.'
+  wording_note: 'Drafted 29 Nov 2026 as a "Good to know" note beside the fabric, since the sources do not treat the sound as a fault (one owner calls the fabric very durable in the same breath). Anish read and approved this wording on 10 Dec 2026 (his answer to the director''s Momentum walkthrough: ''all good'').'
   added_in: momentum-2026-11-29
 computed: []
