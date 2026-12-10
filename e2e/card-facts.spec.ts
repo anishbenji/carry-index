@@ -2,6 +2,8 @@ import type { Locator } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import checklistCredits from "./card-checklist-credits.ts";
 import checklistEdits from "./card-edits-checklist.ts";
+import specEdits from "./card-edits-specs.ts";
+import sourcedSpecs from "./card-sourced-specs.ts";
 
 const staticTest = test.extend({ javaScriptEnabled: false });
 
@@ -29,10 +31,15 @@ interface Edit {
   bag: string;
   versions: Record<string, readonly Fact[]>;
   copy?: RetainedCopy;
+  exactFacts?: boolean;
   cut?: Pick<RetainedCopy, "section" | "text" | "urls">;
 }
 
-const edits: readonly Edit[] = checklistEdits;
+const edits: readonly Edit[] = [
+  ...checklistEdits,
+  ...specEdits,
+  ...sourcedSpecs.map((source) => ({ id: "#143", exactFacts: true, ...source })),
+];
 const checklistByBag: Record<string, Record<string, Record<string, string[]>>> = checklistCredits;
 const reviewSection: Record<string, string> = {
   maker: ".maker-says li",
@@ -40,7 +47,7 @@ const reviewSection: Record<string, string> = {
   against: ".pc.against li",
   pitch: ".pitch",
 };
-const comparableSpecs: readonly string[] = [];
+const comparableSpecs: readonly string[] = ["Opening", "Laptop", "Zips", "Maker’s maximum load"];
 
 function readCard(card: Locator) {
   return card.evaluate((el, sections) => {
@@ -146,14 +153,22 @@ function checkEdit(edit: Edit, bag: BuiltCard, listing: BuiltCard) {
       ] as const) {
         const context = `${edit.id} ${edit.bag} ${version} ${surface} ${fact.row}: ${fact.text}`;
         const row = rows?.find(({ label }) => label === fact.row);
-        expect(normalized(row?.metric ?? ""), context).toContain(normalized(fact.text));
-        expect(normalized(row?.imperial ?? ""), context).toContain(normalized(fact.imperial ?? fact.text));
+        if (edit.exactFacts) {
+          expect(row, context).toMatchObject({ metric: fact.text, imperial: fact.imperial ?? fact.text });
+        } else {
+          expect(normalized(row?.metric ?? ""), context).toContain(normalized(fact.text));
+          expect(normalized(row?.imperial ?? ""), context).toContain(normalized(fact.imperial ?? fact.text));
+        }
         if (surface === "listing" && fact.row !== "Fabric") continue;
         const credits =
           fact.row === "Zips"
             ? row?.entries.find(({ text }) => normalized(text) === normalized(fact.text))?.credits
             : row?.credits.filter(({ name }) => !fact.creditLabel || name.includes(`${fact.creditLabel} source for`));
-        expect(hrefs(credits ?? []), context).toEqual(expect.arrayContaining([...fact.urls]));
+        if (edit.exactFacts) {
+          expect(hrefs(credits ?? []), context).toEqual(fact.urls);
+        } else {
+          expect(hrefs(credits ?? []), context).toEqual(expect.arrayContaining([...fact.urls]));
+        }
       }
     }
   }
@@ -186,10 +201,19 @@ staticTest(
       group.push(edit);
       byBag.set(edit.bag, group);
     }
-    for (const slug of Object.keys(checklistByBag)) if (!byBag.has(slug)) byBag.set(slug, []);
+    const slugs = await page
+      .locator("#packs .card[data-model]")
+      .evaluateAll((cards) => cards.map((card) => card.getAttribute("data-model") ?? ""));
+    for (const slug of slugs) if (!byBag.has(slug)) byBag.set(slug, []);
     const listing = new Map<string, BuiltCard>();
     for (const [slug] of byBag) {
-      listing.set(slug, await readCard(page.locator(`#packs #bag-${slug}`)));
+      const card = await readCard(page.locator(`#packs #bag-${slug}`));
+      listing.set(slug, card);
+      const tableOpening = page.locator(`#table tr[data-model="${slug}"] td:last-child`);
+      for (const rows of Object.values(card.panes)) {
+        const opening = rows.find(({ label }) => label === "Opening")?.metric.replace(/ unverified$/, "");
+        if (opening) await expect(tableOpening).toContainText(opening);
+      }
     }
 
     for (const [slug, bagEdits] of byBag) {
@@ -221,8 +245,48 @@ staticTest(
           expect(row.credits, context).toEqual([]);
           const urls = expected[row.label];
           if (urls) expect(hrefs(equivalent?.credits ?? []), context).toEqual(urls);
+          if (row.label === "Zips") {
+            expect(
+              equivalent?.entries.map(({ text }) => text),
+              context,
+            ).toEqual(row.metric.split(" · "));
+            for (const entry of equivalent?.entries ?? []) {
+              expect(
+                entry.credits.some(({ name }) => name.includes("zips source for")),
+                context,
+              ).toBe(true);
+            }
+          }
+          if (row.label === "Maker’s maximum load") {
+            expect(
+              equivalent?.credits.some(({ name }) => name.includes("maximum load source for")),
+              context,
+            ).toBe(true);
+          }
         }
       }
     }
   },
 );
+
+test("C4 needs the complete zip sizes and a credit in each CT21 Lite pane", async ({ page }) => {
+  const edit = edits.find(({ id }) => id === "C4");
+  if (!edit) throw new Error("Missing zip dependency");
+  await page.goto("/uhmwpe-backpacks");
+  const listing = await readCard(page.locator(`#packs #bag-${edit.bag}`));
+  await page.goto(`/bags/${edit.bag}`);
+  const original = await readCard(page.locator(".spec-sheet > .card"));
+  for (const version of Object.keys(edit.versions)) {
+    const bag = structuredClone(original);
+    const zip = bag.panes[version]?.find(({ label }) => label === "Zips")?.entries[0];
+    if (!zip) throw new Error(`Missing Zips in ${version}`);
+    zip.credits = [];
+    expect(() => checkEdit(edit, bag, listing)).toThrow(`C4 ${edit.bag} ${version} bag Zips`);
+
+    const card = structuredClone(listing);
+    const row = card.panes[version]?.find(({ label }) => label === "Zips");
+    if (!row) throw new Error(`Missing Zips in ${version}`);
+    row.metric = row.metric.replace(", #8RC and #5RC", "");
+    expect(() => checkEdit(edit, original, card)).toThrow(`C4 ${edit.bag} ${version} listing Zips`);
+  }
+});

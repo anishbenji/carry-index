@@ -2,6 +2,7 @@ import type { PublicModel } from "@cj/schema";
 import { render } from "@solidjs/web";
 import { expect, it } from "vitest";
 import { BagCard, Card, cardHrefs } from "../src/Card.tsx";
+import { openingFact } from "../src/card-facts.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
 const source = {
@@ -71,4 +72,126 @@ it("renders sourced checklist values in both cards and credits in the bag's vers
     disposeBag();
     disposeListing();
   }
+});
+
+it.each([
+  {
+    value: { grams: 11340, pounds: 25, metricAsPrinted: null, imperialAsPrinted: "25.0 lb", converted: "grams" },
+    figures: ["11\u202f340\u202fg", "25.0 lb"],
+    note: [".u-m", "converted from the maker’s pounds"],
+  },
+  {
+    value: { grams: 11000, pounds: 24.25, metricAsPrinted: "11.0 kg", imperialAsPrinted: null, converted: "pounds" },
+    figures: ["11.0 kg", "24.25\u202flb"],
+    note: [".u-i", "converted from the maker’s grams"],
+  },
+] as const)("keeps the printed maximum load and credits the sourced specs ($note)", ({ value, figures, note }) => {
+  const base = CATALOGUE.models[1];
+  const b = base?.builds[0];
+  if (!base || !b) throw new Error("No single-build fixture");
+  const secondSource = { ...source, url: "https://example.org/laptop", archived: undefined };
+  const model: PublicModel = {
+    ...base,
+    builds: [
+      {
+        ...b,
+        opening: "Full clamshell",
+        openingSource: secondSource,
+        laptopInches: 14,
+        laptopSource: secondSource,
+        card: {
+          opens: { value: "clamshell", words: "full clamshell opening", source },
+          laptopAccess: { value: "side_zip", source },
+          laptopFits: { value: { inches: 16, device: "Test laptop" }, source: null },
+          zips: [
+            { words: "YKK RC", source },
+            { words: "YKK RC coated zippers", source: secondSource },
+            { words: "Zippers with cord pulls", source: secondSource },
+            // The export rejects missing zip credits; also keep the render path safe if a caller bypasses it.
+            { words: "Uncredited zip", source: null as unknown as typeof source },
+          ],
+          maxLoad: { value, source },
+          hipBelt: null,
+          loadLifters: null,
+          frameSheet: null,
+          bottlePockets: null,
+          hiddenPocket: null,
+          luggagePassThrough: null,
+        },
+      },
+    ],
+  };
+  const listing = document.createElement("div");
+  const bag = document.createElement("div");
+  const disposeListing = render(() => <Card model={model} drawing={undefined} pxPerMm={0.4} />, listing);
+  const disposeBag = render(() => <BagCard model={model} drawing={undefined} />, bag);
+  try {
+    const row = (root: HTMLElement, label: string) =>
+      [...root.querySelectorAll(".specs > div")].find(
+        (candidate) => candidate.querySelector("dt")?.textContent === label,
+      );
+    for (const surface of [listing, bag]) {
+      const load = row(surface, "Maker’s maximum load");
+      expect(
+        [...(load?.querySelectorAll("dd > .u-m:not(.sub), dd > .u-i:not(.sub)") ?? [])].map((node) => node.textContent),
+      ).toEqual(figures);
+      const notes = [...(load?.querySelectorAll(".sub.u-m, .sub.u-i") ?? [])];
+      expect(notes).toHaveLength(1);
+      expect(notes[0]?.matches(note[0])).toBe(true);
+      expect(notes[0]?.textContent).toBe(note[1]);
+      expect(row(surface, "Opening")?.querySelector("dd")?.firstChild?.textContent).toBe("Full clamshell");
+      expect(row(surface, "Laptop")?.textContent).toContain("Side zip");
+      expect(row(surface, "Laptop")?.textContent).not.toContain("Test laptop");
+      expect(row(surface, "Zips")?.textContent).toContain("YKK RC coated zips");
+      const zipText = row(surface, "Zips")?.querySelector("dd")?.cloneNode(true) as Element | undefined;
+      for (const credit of zipText?.querySelectorAll(".sub") ?? []) credit.remove();
+      expect(zipText?.textContent?.replace(/\s+/g, " ").trim()).toBe(
+        "YKK RC · YKK RC coated zips · Zips with cord pulls",
+      );
+    }
+    expect(listing.querySelectorAll(".specs a.ext")).toHaveLength(0);
+    for (const label of ["Opening", "Laptop", "Zips"]) {
+      expect([...(row(bag, label)?.querySelectorAll("dd a") ?? [])].map((link) => link.getAttribute("href"))).toEqual(
+        expect.arrayContaining([source.url, secondSource.url]),
+      );
+    }
+    expect(cardHrefs(model)).toEqual(expect.arrayContaining([source.url, secondSource.url, source.archived]));
+  } finally {
+    disposeBag();
+    disposeListing();
+  }
+});
+
+it.each([
+  ["Clamshell", "Full clamshell opening", "Full clamshell opening"],
+  ["Full clamshell opening", "Clamshell", "Full clamshell opening"],
+  ["Clamshell", "Clamshell that opens flat like a suitcase", "Clamshell that opens flat like a suitcase"],
+  [
+    "Main compartment opens flat, up to 180°; separate Plus compartment",
+    "opens flat, up to 180 degrees",
+    "Main compartment opens flat, up to 180°; separate Plus compartment",
+  ],
+] as const)("keeps the more specific Opening wording (%s, %s)", (opening, words, expected) => {
+  const base = CATALOGUE.models[1]?.builds[0];
+  if (!base) throw new Error("No single-build fixture");
+  const oldSource = { ...source, url: "https://example.org/old" };
+  const result = openingFact({
+    ...base,
+    opening,
+    openingSource: oldSource,
+    card: {
+      opens: { value: "clamshell", words, source },
+      laptopAccess: null,
+      laptopFits: null,
+      zips: [],
+      maxLoad: null,
+      hipBelt: null,
+      loadLifters: null,
+      frameSheet: null,
+      bottlePockets: null,
+      hiddenPocket: null,
+      luggagePassThrough: null,
+    },
+  });
+  expect(result).toEqual({ text: expected, sources: [oldSource, source] });
 });

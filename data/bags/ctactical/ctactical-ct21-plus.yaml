@@ -80,7 +80,6 @@ model:
     covers: 'CT21 Plus (title, description, tags ''ct21 plus 33l''; he says ''the CT21'' aloud, and gives 18.7 in height, matching the Plus) in navy Halley Stevensons P400 waxed canvas, light blue Robic nylon interior, $189. Fully loaded demo with a week of gear; he says he has used it ''a bunch''. Not an Ultra build. Discloses: Says twice in the video he bought this bag with his own money. Description: affiliate shortlinks, Amazon Associates, and ''Brands often provide me with free gear''.'
     used_for:
     - ct21p-pro-4
-    - ct21p-pro-5
     - ct21p-pro-6
     - ct21p-pro-7
     - ct21p-pro-8
@@ -88,7 +87,6 @@ model:
   - source: pk-shiu-video-ctactical-ct21-plus-quick-look
     covers: '2026 CT21 Plus in blue waxed canvas; 5-minute walkthrough, he says he is not doing a full review. Not an Ultra build. Discloses: Nothing said in the video about how he got it or about samples. Description: some bags shown are personally owned and may be sold; links to geareg.com. First check saw an AvantLink affiliate ID in the channel blurb.'
     used_for:
-    - ct21p-pro-5
     - ct21p-pro-6
     - ct21p-pro-7
     - ct21p-pro-8
@@ -432,39 +430,6 @@ features:
   was_kind: pro
   status: approved
 claims:
-- id: ct21p-pro-5
-  kind: pro
-  text: A side zip gives direct access to the laptop pocket.
-  voice: reviewers
-  support: two reviews
-  scope: design
-  basis: sibling
-  sources:
-  - visionswell-video-ctactical-ct21-plus-review
-  - pk-shiu-video-ctactical-ct21-plus-quick-look
-  observed_on: []
-  from_build:
-    label: From reviews of the waxed canvas version
-    generation: Same generation (2026 CT21 Plus)
-    size: Same model and size
-    fabric: Waxed canvas
-    found: Ctactical's ULTRA200X page lists the same side laptop access.
-    decided: '2026-11-17'
-  status: approved
-  source_notes:
-  - source: visionswell-video-ctactical-ct21-plus-review
-    version: waxed canvas version
-    about: CT21 Plus in waxed canvas, not an Ultra build; he bought it himself; affiliate links
-  - source: pk-shiu-video-ctactical-ct21-plus-quick-look
-    version: waxed canvas version
-    about: 2026 CT21 Plus in waxed canvas, not an Ultra build; a five-minute walkthrough; no sample statement
-  evidence:
-    status: supported
-    note: 'Confirmed quotes. visionswell: "there''s also side access to this pocket."; PK Shiu: "this side zipper gets me into the laptop pocket in the main compartment"'
-    checked: '2026-11-17'
-    method: Research subagent found the sources; a separate checking subagent re-opened each one and confirmed the quotes.
-  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''ok (on the CT21 Plus heading)''). research/reviews-2026-11-17/merged/ct21p.json point 7. 2 Dec 2026, F-6 copy review: reworded from ''A side zipper gives direct access to the laptop pocket.''.'
-  added_in: reviews-2026-11-17
 - id: ct21p-pro-6
   kind: pro
   text: Roomy enough for several days of one-bag travel.

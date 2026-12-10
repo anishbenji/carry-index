@@ -2,7 +2,7 @@ import type { ClaimSourceRef, PublicBuild, PublicClaim, PublicModel, SourceRef }
 import type { JSX } from "@solidjs/web";
 import { For, Show } from "solid-js";
 import type { ChecklistRow } from "./card-facts.ts";
-import { checklistRows } from "./card-facts.ts";
+import { checklistRows, specFacts } from "./card-facts.ts";
 import type { Drawing, DrawingSet } from "./drawings.ts";
 import { fabricGrades, formatFabric, formatGrams } from "./format.ts";
 import {
@@ -128,8 +128,15 @@ export function cardHrefs(model: PublicModel): string[] {
   const hrefs = lines.flatMap((l) => l.sources.flatMap((s) => [s.url, archivedCopyOf(l.sources, s.url)]));
   for (const b of modelSummary(model).versions) {
     hrefs.push(b.productUrl ?? undefined);
-    const shown = [b.weightSource, b.dimensionsMm && b.dimensionsSource, b.opening && b.openingSource];
-    for (const src of [...shown, b.laptopInches && b.laptopSource, b.madeIn?.source, b.priceSource]) {
+    const facts = specFacts(b);
+    const shown = [b.weightSource, b.dimensionsMm && b.dimensionsSource, ...facts.opening.sources];
+    const extras = [
+      facts.laptopAccess?.source,
+      facts.laptopFits?.source,
+      ...facts.zips.map(({ source }) => source),
+      facts.maxLoad?.source,
+    ];
+    for (const src of [...shown, b.laptopInches && b.laptopSource, b.madeIn?.source, b.priceSource, ...extras]) {
       if (src) hrefs.push(src.url, src.archived);
     }
     for (const { source } of checklistRows(b)) hrefs.push(source.url, source.archived);
@@ -548,6 +555,7 @@ function Checklist(props: { rows: readonly ChecklistRow[]; subject: string; bag:
  */
 function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLitre: Range | undefined }) {
   const b = props.build;
+  const facts = specFacts(b);
   const styles = fabricGrades(b);
   const grades = props.bag && styles.length === 0 ? [formatFabric(b.fabric)] : styles;
   return (
@@ -638,24 +646,91 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
           </dd>
         </div>
       </Show>
-      <Show when={b.opening}>
+      <Show when={facts.opening.text}>
         {(opening) => (
           <div class="w2">
             <dt>Opening</dt>
             <dd>
               {opening()}
-              <Per source={b.openingSource} what="opening" build={props.subject} credit={props.bag} />
+              <Show when={facts.opening.sources.length > 0} fallback={<Unverified when />}>
+                <For each={facts.opening.sources}>
+                  {(source) => <Per source={source} what="opening" build={props.subject} credit={props.bag} />}
+                </For>
+              </Show>
             </dd>
           </div>
         )}
       </Show>
-      <Show when={b.laptopInches}>
-        {(inches) => (
+      <Show when={b.laptopInches || facts.laptopFits || facts.laptopAccess}>
+        <div>
+          <dt>Laptop</dt>
+          <dd>
+            <Show when={b.laptopInches}>
+              {(inches) => (
+                <>
+                  {formatLaptop(inches())}
+                  <Per source={b.laptopSource} what="laptop size" build={props.subject} credit={props.bag} />
+                </>
+              )}
+            </Show>
+            <Show when={facts.laptopFits}>
+              {(laptop) => (
+                <>
+                  {b.laptopInches ? " · " : ""}
+                  {formatLaptop(laptop().value.inches)} {laptop().value.device}
+                  <Per source={laptop().source} what="laptop fit" build={props.subject} credit={props.bag} />
+                </>
+              )}
+            </Show>
+            <Show when={facts.laptopAccess}>
+              {(access) => (
+                <>
+                  {b.laptopInches || facts.laptopFits ? " · " : ""}
+                  {access().text}
+                  <Per source={access().source} what="laptop access" build={props.subject} credit={props.bag} />
+                </>
+              )}
+            </Show>
+          </dd>
+        </div>
+      </Show>
+      <Show when={facts.zips.length > 0}>
+        <div class="wide">
+          <dt>Zips</dt>
+          <dd>
+            <For each={facts.zips}>
+              {(zip, index) => (
+                <>
+                  {index() > 0 ? " · " : ""}
+                  {zip.words}
+                  <Per source={zip.source} what="zips" build={props.subject} credit={props.bag} />
+                </>
+              )}
+            </For>
+          </dd>
+        </div>
+      </Show>
+      <Show when={facts.maxLoad}>
+        {(limit) => (
           <div>
-            <dt>Laptop</dt>
+            <dt>Maker’s maximum load</dt>
             <dd>
-              {formatLaptop(inches())}
-              <Per source={b.laptopSource} what="laptop size" build={props.subject} credit={props.bag} />
+              <ByUnits
+                metric={limit().value.metricAsPrinted ?? formatGrams(limit().value.grams)}
+                imperial={
+                  limit().value.imperialAsPrinted ??
+                  formatPounds({ pounds: limit().value.pounds, asPrinted: null, converted: true })
+                }
+              />
+              <Per source={limit().source} what="maximum load" build={props.subject} credit={props.bag} />
+              <Show when={limit().value.converted === "grams"}>
+                {" "}
+                <span class="sub u-m">converted from the maker’s pounds</span>
+              </Show>
+              <Show when={limit().value.converted === "pounds"}>
+                {" "}
+                <span class="sub u-i">converted from the maker’s grams</span>
+              </Show>
             </dd>
           </div>
         )}
