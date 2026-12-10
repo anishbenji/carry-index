@@ -177,6 +177,26 @@ async function cards(page: Page): Promise<string[]> {
   return page.locator("li.card").evaluateAll((els) => els.map((e) => e.getAttribute("data-model") ?? ""));
 }
 
+/**
+ * Checks that a listing card's front and side views share a row and are drawn at one factor of their `width` (so to
+ * one scale; each height follows its drawing's own aspect ratio), and returns that factor.
+ */
+async function beside(draw: Locator, where: string): Promise<number> {
+  const views = await draw.locator(".v-fs .vw").evaluateAll((els) =>
+    els.map((view) => {
+      const { top, bottom } = view.getBoundingClientRect();
+      const img = view.querySelector("img");
+      return { top, bottom, factor: (img?.getBoundingClientRect().width ?? 0) / Number(img?.getAttribute("width")) };
+    }),
+  );
+  const [front, side] = views;
+  expect(views, `${where}: front and side`).toHaveLength(2);
+  if (!front || !side) return 0;
+  expect(front.top < side.bottom && side.top < front.bottom, `${where}: side beside front`).toBe(true);
+  expect(front.factor, `${where}: front and side at one factor`).toBeCloseTo(side.factor, 2);
+  return Math.round(side.factor * 100) / 100;
+}
+
 test("each illustrated listing card draws its side view beside the front, to the listing's one scale", async ({
   page,
 }) => {
@@ -203,16 +223,7 @@ test("each illustrated listing card draws its side view beside the front, to the
       boxedViews(slug, ["front", "side"]),
     );
     placed += check(frontSide, [], code, "card");
-    // Beside: the two views' columns share a row.
-    const [front, side] = await draw.locator(".v-fs .vw").evaluateAll((views) =>
-      views.map((view) => {
-        const { top, bottom } = view.getBoundingClientRect();
-        return { top, bottom };
-      }),
-    );
-    expect(front && side && front.top < side.bottom && side.top < front.bottom, `card ${code}: side beside front`).toBe(
-      true,
-    );
+    expect(await beside(draw, `card ${code}`)).toBe(1);
     if ((await draw.locator(".fig-cap > span").first().textContent()) === "Sketch · to scale") {
       const mm = Number(await draw.locator('.dh [data-unit="mm"]').first().getAttribute("data-v"));
       scaled.push([Number(await pair.nth(1).getAttribute("height")), mm, slug]);
@@ -226,12 +237,44 @@ test("each illustrated listing card draws its side view beside the front, to the
     expect(Math.abs(px - mm * pxPerMm), `${slug}: side to scale`).toBeLessThanOrEqual(1);
 });
 
+// A phone narrower than the projects' draws every listing drawing smaller by one factor where the pair would not fit.
+for (const width of [320, 375, 393]) {
+  test(`at ${width} px each listing card's side view stays beside its front, every card at one factor`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    const factors = new Map<string, number>();
+    for (const slug of await cards(page)) {
+      const code = DRAWINGS[slug];
+      if (!code || !SETS[slug]) continue;
+      const draw = page.locator(`#bag-${slug} .draw`);
+      check(await measure(draw.locator(".v-fs"), code), [], code, `${width} px card`);
+      factors.set(slug, await beside(draw, `${width} px card ${code}`));
+    }
+    expect(factors.size).toBeGreaterThan(1);
+    expect(new Set(factors.values()).size, JSON.stringify([...factors])).toBe(1);
+  });
+}
+
 test("each bag page's front, side and back views stand their bodies on one base line, at one body height", async ({
   page,
 }) => {
   let placed = 0;
   for (const [slug, code] of Object.entries(DRAWINGS)) {
     await page.goto(`/bags/${slug}`);
+    // The geometry finds each view by its file; a bag page's drawings are also named, each by its own view.
+    const named = await page
+      .locator(".spec-sheet .draw img")
+      .evaluateAll((els) =>
+        els.map((el) => [/-sketch-(\w+)\.svg$/.exec(el.getAttribute("src") ?? "")?.[1], el.getAttribute("alt")]),
+      );
+    expect(named.length, `bag page ${code}: drawings`).toBeGreaterThanOrEqual(2);
+    for (const [view, alt] of named) {
+      const words = view === "iso" ? "three-quarter" : view;
+      const match = new RegExp(`^Line-art sketch of the (.+), ${words} view$`).exec(alt ?? "");
+      expect(match, `bag page ${code} ${view}: alt ${alt}`).not.toBeNull();
+      await expect(page.locator(".spec-sheet h3").first()).toContainText(match?.[1] ?? "∅");
+    }
     placed += await checkDrawing(page.locator(".spec-sheet .draw"), slug, code, "bag page");
   }
   expect(placed).toBeGreaterThan(0);
