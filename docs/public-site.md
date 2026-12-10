@@ -619,11 +619,12 @@ sheet as pages get it to `dist/client.sheets/` (`listing.css`, `bag.css`, `notes
 about, sources and 404 pages' sheet), beside the site and never served, where `bun run size` measures each against the
 10 kB whole-site CSS budget, gzip and Brotli, and again at Cloudflare's edge levels.
 
-On the listing, the cards, the comparison table's scroll box, the `#map` chart and the `#about` section (2,608 of the
-page's 2,785 elements) take `content-visibility: auto`, so the browser lays them out and paints them only as they near
-the viewport (site audit P-7, 30 Nov 2026), each sized meanwhile by `contain-intrinsic-block-size: auto <height>` as
-measured in Chromium at 320, 390, 800, 1,024 and 1,280 px in both unit systems (`auto` keeps a box's real height once
-drawn). Because `#map` and
+On the listing, the cards, the comparison table's scroll box on screens narrower than 700 px, the `#map` chart,
+and the `#about` section take `content-visibility: auto`, so the browser lays them out and paints them as they near the
+viewport (site audit P-7, 30 Nov 2026). Until then, `contain-intrinsic-block-size: auto <height>` reserves their height
+(`auto` keeps a box's real height once drawn). The narrow table has a viewport-relative height cap. At wider widths
+the table lays out with its natural height from the start, since platform font metrics can move row-wrap thresholds and
+change the total height by several lines at the same viewport width. Because `#map` and
 `#about` have links and scroll boxes on their edges, they take a 6 px gutter (`margin-inline: -0.375rem; padding-inline:
 0.375rem`) so paint containment never clips their focus rings. It is an extra (ADR-0027): a browser without it draws
 everything at once. A card also takes `overflow: hidden`, the clip paint containment already applies, in a form axe

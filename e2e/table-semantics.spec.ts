@@ -60,7 +60,7 @@ test("a sort button clicked before the island loads is sorted once it mounts", a
   });
   await gotoReady(page, LISTING);
   const model = page.locator("#table").getByRole("button", { name: "Model", exact: true });
-  // `#packs .card` and `.table-scroll` use `content-visibility: auto`: scroll the sort button into view and wait for
+  // Cards above the table can still be skipped. Scroll the sort button into view and wait for
   // layout around `#table` to settle before clicking, so an un-skipping card above cannot shift the button out from
   // under the pointer between `pointerdown` and `mouseup`.
   await expect
@@ -171,7 +171,7 @@ test("each fabric comparison table is named by its caption, with row headers and
 test("a scroll box is a tab stop only while it scrolls", async ({ page }) => {
   for (const path of [LISTING, COMPARE]) {
     await gotoReady(page, path);
-    // `.table-scroll` uses `content-visibility: auto`: bring it into view so its laid-out size is checked.
+    // The narrow table can be skipped. Bring it into view before checking its laid-out size.
     if (path === LISTING) await page.locator(".table-scroll").scrollIntoViewIfNeeded();
     // The controls script checks each box once it runs, and again on a resize.
     await expect
