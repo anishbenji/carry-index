@@ -122,7 +122,13 @@ variants:
       https://cld.accentuate.io/42596332240992/1774549730034/AER28063_8_citypackpro2ultra20l_frontpocket.jpg
       and https://cld.accentuate.io/42653036806240/1774630337852/AER28064_8_citypackpro2ultra24l_frontpocket.jpg.
     release: Not recorded. Aer's page prints no release, limited or pre-order wording.
-    opening: Aer names no main-compartment opening style. Reviewers describe a zip that runs about two-thirds to three-quarters of the way down the main compartment (cp2-note-1).
+    opening: >-
+      Aer names no main-compartment opening style in the product text. Gallery images 3 and 5 show the main zip
+      ending above the base. Image 7 shows the partly open main panel, which supports the partial clamshell card
+      value. The card's quote identifies the image by its alt text.
+      https://cld.accentuate.io/41627454996576/1740168703966/AER91052_citypack2_ultra_maincompartment.jpg.
+      Reviewers describe a zip that runs about two-thirds to three-quarters of the way down the main compartment
+      (cp2-note-1).
   checks:
   - date: '2026-12-08'
     source: rococo-aer-city-pack-2-ultra

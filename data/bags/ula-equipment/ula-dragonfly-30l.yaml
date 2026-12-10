@@ -619,7 +619,10 @@ variants:
       basis: page
       source: ula-30l-dragonfly-pass-thru
       read: '2026-12-10'
-      quote: 'UltraStretch™ Front + Side Pockets'
+      # The volume breakdown lists one pocket per side. The features list names UltraStretch.
+      quote: >-
+        LEFT SIDE MESH POCKET: 160 CI | 2.6 L
+        RIGHT SIDE MESH POCKET: 160 Ci | 2.6 L
     hidden_pocket:
       value: true
       words: passport

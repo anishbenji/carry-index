@@ -1975,16 +1975,6 @@ active-traveller-douchebag-the-hugger-30l-backpack:
   archived: null
   last_ok: '2026-11-17'
   opened_by: Research subagent, page opened through WebFetch on 17 Nov 2026; re-opened by a separate checking subagent through Firecrawl
-ula-dragonfly-pass-thru-comparison:
-  url: https://www.ula-equipment.com/2025/04/02/ultra-dragonfly-passthru-30-liter-vs-36-liter/
-  kind: maker-other
-  publisher: ULA Equipment
-  title: 'Ultra Dragonfly Passthru: 30 Liter vs 36 Liter'
-  published: '2025-04-02'
-  relays_maker_info: true
-  archived: null
-  last_ok: '2026-12-10'
-  opened_by: Public maker comparison read on 10 Dec 2026
 tortuga-superlite-hip-belt:
   url: https://www.tortugabackpacks.com/products/superlite-hip-belt
   kind: maker-other

@@ -2874,7 +2874,7 @@ describe("readPublicExport on the repository's data", () => {
       frameSheet: { page: 9, ours: 0, empty: 17 },
       bottlePockets: { page: 25, ours: 0, empty: 1 },
       hiddenPocket: { page: 17, ours: 0, empty: 9 },
-      luggagePassThrough: { page: 22, ours: 0, empty: 4 },
+      luggagePassThrough: { page: 21, ours: 0, empty: 5 },
     });
 
     const cicada = builds.find((b) => b.slug === "ultra-cicada")?.card;

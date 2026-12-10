@@ -276,11 +276,8 @@ variants:
       quote: Two large UltraStretch™ mesh side pockets can fit 64 oz. bottles with ease.
     hidden_pocket: null
     luggage_pass_through:
-      value: false
-      basis: page
-      source: ula-dragonfly-pass-thru-comparison
-      read: '2026-12-10'
-      quote: 'If you don’t need the rollerbag sleeve or passport pocket, our standard Dragonfly model will more than suit your needs.'
+      failed: '2026-12-10'
+      source: ula-36l-ultra-dragonfly
 - id: 36l-patchless-ultra-dragonfly
   name: 36L Patchless Ultra Dragonfly
   short_name: Patchless
@@ -591,7 +588,10 @@ variants:
       basis: page
       source: ula-36l-dragonfly-pass-thru
       read: '2026-12-10'
-      quote: 'UltraStretch™ Front + Side Pockets'
+      # The volume breakdown lists one pocket per side. The features list names UltraStretch.
+      quote: >-
+        LEFT SIDE MESH POCKET: 183 CI | 3L
+        RIGHT SIDE MESH POCKET: 183 CI | 3L
     hidden_pocket:
       value: true
       words: passport

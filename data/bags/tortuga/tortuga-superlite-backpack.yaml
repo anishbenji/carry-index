@@ -280,9 +280,10 @@ variants:
       value: attachment_points
       words: belt sold separately
       basis: page
-      source: tortuga-superlite-backpack
+      source: tortuga-superlite-hip-belt
       read: '2026-12-10'
-      quote: 'sternum strap and hip belt attachment points.'
+      # The belt has its own order page. The backpack gallery names the attachment points.
+      quote: Works with the Superlite Backpack
     load_lifters:
       value: true
       basis: page
