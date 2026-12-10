@@ -19,7 +19,8 @@ interface RetainedCopy {
   section: string;
   text: string;
   urls: readonly string[];
-  listing?: boolean;
+  listing?: boolean | readonly string[];
+  exactCopy?: boolean;
   sourceNote?: string;
 }
 
@@ -111,17 +112,23 @@ const normalized = (text: string) => text.replace(/[‘’]/g, "'").toLowerCase(
 function checkCopy(edit: Edit, bag: BuiltCard, listing: BuiltCard) {
   const copy = edit.copy;
   if (!copy) return;
-  const hasCopy = (line: { text: string }) => normalized(line.text).includes(normalized(copy.text));
+  const hasCopy = (line: { text: string }) =>
+    copy.exactCopy ? line.text === copy.text : normalized(line.text).includes(normalized(copy.text));
   const context = `${edit.id} ${edit.bag} ${copy.section}`;
   const line = bag.copy[copy.section]?.find(hasCopy);
   expect(line, context).toBeDefined();
   expect(hrefs(line?.credits ?? []), context).toEqual(expect.arrayContaining([...copy.urls]));
   if (copy.sourceNote) expect(line?.note, context).toContain(copy.sourceNote);
-  if (copy.listing) {
+  if (copy.listing === true) {
     const shown = listing.copy[copy.section]?.find(hasCopy);
     expect(shown, context).toBeDefined();
     if (copy.section === "pitch")
       expect(hrefs(shown?.credits ?? []), context).toEqual(expect.arrayContaining([...copy.urls]));
+  } else if (copy.listing) {
+    expect(
+      listing.copy[copy.section]?.map(({ text }) => text),
+      context,
+    ).toEqual(copy.listing);
   }
 }
 

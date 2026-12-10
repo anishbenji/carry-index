@@ -258,6 +258,7 @@ export default [
       only: [],
     },
     copy: {
+      exactCopy: true,
       section: "maker",
       text: "Waterproof ULTRA 200X shell with #10 and #8 YKK RCPU coated zippers.",
       urls: [
@@ -274,6 +275,7 @@ export default [
       only: [],
     },
     copy: {
+      exactCopy: true,
       listing: true,
       section: "for",
       text: "Useful external bottle pockets.",
@@ -490,6 +492,13 @@ export default [
       "Pass Thru": [],
     },
     copy: {
+      exactCopy: true,
+      // R20 comes after these three points in the listing's capped Against list.
+      listing: [
+        "The zipped front mesh pocket has a narrow opening and is hard to use on a full pack. In Jun 2025, an owner called it nearly unusable in that condition.",
+        "Zips can feel stiff or sticky.",
+        "Not suited to heavy packers or those who want maximum organisation.",
+      ],
       section: "against",
       text: "No frame sheet or stays.",
       urls: ["https://www.carryology.com/reviews-2/ula-ultra-dragonfly-review/"],
