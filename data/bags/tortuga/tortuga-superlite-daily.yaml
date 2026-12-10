@@ -236,14 +236,14 @@ features:
   status: approved
   checked: 'Personal-Item-Sized list of Tortuga''s page, read 3 Dec 2026: "20L, fits under the seat on most flights". Drafted 3 Dec 2026 (pass slited-2026-12-03); Approved by Anish on 3 Dec 2026.'
 - id: slited-feat-3
-  text: A laptop compartment with a padded, suspended sleeve, reached from the top.
+  text: 'A padded, suspended laptop sleeve, reached from the top.'
   scope: design
   sources:
   - tortuga-superlite-daily
   applies_to:
   - superlite-daily
   status: approved
-  checked: 'Just Right Organization list of Tortuga''s page, read 3 Dec 2026: "Laptop compartment with padded, suspended sleeve and top access". The laptop size is a data field, so it is left out. Drafted 3 Dec 2026 (pass slited-2026-12-03); Approved by Anish on 3 Dec 2026.'
+  checked: 'Just Right Organization list of Tortuga''s page, read 3 Dec 2026: "Laptop compartment with padded, suspended sleeve and top access". The laptop size is a data field, so it is left out. Drafted 3 Dec 2026 (pass slited-2026-12-03); Approved by Anish on 3 Dec 2026. Anish approved this edit on 10 Dec 2026 (task 112, say it once, item R17).'
 - id: slited-feat-4
   text: 'A quick-access pocket with a key clip, a mesh pocket inside, and mesh bottle pockets.'
   scope: design

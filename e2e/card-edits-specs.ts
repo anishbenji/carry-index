@@ -114,6 +114,27 @@ export default [
     },
   },
   {
+    id: "R17",
+    bag: "tortuga-superlite-daily",
+    versions: {
+      only: [
+        {
+          row: "Laptop",
+          text: "Own compartment",
+          urls: ["https://www.tortugabackpacks.com/products/superlite-daily"],
+          creditLabel: "laptop access",
+        },
+      ],
+    },
+    copy: {
+      exactCopy: true,
+      section: "maker",
+      text: "A padded, suspended laptop sleeve, reached from the top.",
+      urls: ["https://www.tortugabackpacks.com/products/superlite-daily"],
+      listing: true,
+    },
+  },
+  {
     id: "R28",
     bag: "tortuga-superlite-daily",
     versions: {
