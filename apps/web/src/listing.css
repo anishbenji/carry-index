@@ -781,7 +781,7 @@ th[aria-sort="descending"] .sort-ind::after {
     contain-intrinsic-block-size: auto 1418px;
   }
   .table-scroll {
-    contain-intrinsic-block-size: auto 1542px;
+    contain-intrinsic-block-size: auto 1531px;
   }
 }
 @media (min-width: 900px) {
@@ -799,11 +799,43 @@ th[aria-sort="descending"] .sort-ind::after {
   :root[data-units="imperial"] #packs .card {
     contain-intrinsic-block-size: auto 943px;
   }
-  .table-scroll {
-    contain-intrinsic-block-size: auto 1270px;
-  }
   #map {
     contain-intrinsic-block-size: auto 830px;
+  }
+}
+/* Comparison table reserves from 700 px up are measured in Archivo (docs/public-site.md). Between the narrow plateau
+   (table pinned at its min-content width) and the wide plateau (.sheet capped at 1,180 px), the Opening column widens
+   and rows unwrap in steps — ~11 px earlier in metric than imperial because metric weight cells are narrower. The two
+   plateau reserves (1,531 px and 1,291 px) sit at the Archivo/macOS-fallback midpoints so both fonts stay within 24 px
+   there; 1,291 px also covers the 1,312 px step just before the wide plateau. */
+@media (min-width: 1071px) {
+  :root:not([data-units="imperial"]) .table-scroll {
+    contain-intrinsic-block-size: auto 1468px;
+  }
+}
+@media (min-width: 1121px) {
+  :root:not([data-units="imperial"]) .table-scroll {
+    contain-intrinsic-block-size: auto 1416px;
+  }
+}
+@media (min-width: 1126px) {
+  :root:not([data-units="imperial"]) .table-scroll {
+    contain-intrinsic-block-size: auto 1291px;
+  }
+}
+@media (min-width: 1082px) {
+  :root[data-units="imperial"] .table-scroll {
+    contain-intrinsic-block-size: auto 1468px;
+  }
+}
+@media (min-width: 1131px) {
+  :root[data-units="imperial"] .table-scroll {
+    contain-intrinsic-block-size: auto 1416px;
+  }
+}
+@media (min-width: 1137px) {
+  :root[data-units="imperial"] .table-scroll {
+    contain-intrinsic-block-size: auto 1291px;
   }
 }
 /* The last card shown is always laid out: scrolling straight to the table, as by dragging the scroll bar, would otherwise

@@ -272,3 +272,70 @@ for (const width of [320, 390, 800, 1024]) {
     }
   });
 }
+
+// Every range edge across the comparison table's narrow plateau (700–1070/1081 px), fluid unwrap band, and wide
+// plateau (1126/1137+ px, settling by 1178 px when .sheet hits max-width: 1180px).
+const TABLE_RANGE_EDGES = [
+  700, 899, 900, 1070, 1071, 1081, 1082, 1099, 1100, 1120, 1121, 1125, 1126, 1130, 1131, 1136, 1137, 1149, 1160, 1178,
+  1279, 1280, 1440, 1920,
+] as const;
+
+for (const units of ["metric", "imperial"] as const) {
+  test(`what follows .table-scroll stays within 24 px across every range edge in Archivo (${units})`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: TABLE_RANGE_EDGES[0], height: 900 });
+    await page.addInitScript((value) => localStorage.setItem("cj-units", value), units);
+    await page.goto(LISTING, { waitUntil: "load" });
+    await inArchivo(page);
+
+    const over: string[] = [];
+    for (const width of TABLE_RANGE_EDGES) {
+      await page.setViewportSize({ width, height: 900 });
+      const { reserved, shown } = await page.evaluate(() => {
+        const original = document.querySelector<HTMLElement>(".table-scroll");
+        const following = document.querySelector<HTMLElement>("#about");
+        if (!original || !following) throw new Error("Missing .table-scroll or #about");
+
+        const measure = (box: HTMLElement) => {
+          const { top } = box.getBoundingClientRect();
+          return {
+            below: following.getBoundingClientRect().top - top,
+            laidOut: box.firstElementChild?.checkVisibility({ contentVisibilityAuto: true }),
+          };
+        };
+
+        // Clone fresh so `auto` cannot carry a remembered layout height from the previous width.
+        const fresh = original.cloneNode(true) as HTMLElement;
+        fresh.style.removeProperty("content-visibility");
+        original.replaceWith(fresh);
+
+        const reserved = measure(fresh);
+        fresh.style.contentVisibility = "visible";
+        const shown = measure(fresh);
+        return { reserved, shown };
+      });
+
+      expect(reserved.laidOut, `.table-scroll starts skipped at ${width} px (${units})`).toBe(false);
+      expect(shown.laidOut, `.table-scroll lays out at ${width} px (${units})`).toBe(true);
+      const shift = shown.below - reserved.below;
+      if (Math.abs(shift) > 24) {
+        over.push(`${width} px (${units}): ${shift.toFixed(1)} px`);
+      }
+    }
+    expect(over, "shifts beyond 24 px").toEqual([]);
+  });
+}
+
+for (const width of [700, 1100, 1280]) {
+  test(`a first jump to #about at ${width} px settles when the page keeps the system font`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.route("**/*.woff2", (route) => route.abort());
+    await page.goto(LISTING, { waitUntil: "load" });
+    expect(await laidOut(page, ".table-scroll"), ".table-scroll is skipped at first").toBe(false);
+    await page.locator('.jump a[href="#about"]').click();
+    await expect(page).toHaveURL(/#about$/);
+    expect(await headingSettles(page, "#about")).toBe("settled");
+    expect(await laidOut(page, ".table-scroll"), ".table-scroll is laid out by the jump").toBe(true);
+  });
+}
