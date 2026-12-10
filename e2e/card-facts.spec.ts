@@ -175,9 +175,10 @@ test("the built cards preserve each task 112 edit's facts and sources in its ver
       const expected = checklistByBag[slug]?.[version] ?? {};
       const checklist = listingRows.filter(({ checklist }) => checklist);
       // This is a tripwire. Add each newly sourced row and its version's approved credits with the source-data change.
-      expect(checklist.map(({ label }) => label).sort(), `${slug} ${version} checklist`).toEqual(
-        Object.keys(expected).sort(),
-      );
+      expect(
+        checklist.map(({ label }) => label).sort((a, b) => a.localeCompare(b)),
+        `${slug} ${version} checklist`,
+      ).toEqual(Object.keys(expected).sort((a, b) => a.localeCompare(b)));
       for (const row of listingRows.filter(({ checklist, label }) => checklist || comparableSpecs.includes(label))) {
         const context = `${slug} ${version} ${row.label}`;
         const equivalent = bagRows?.find(({ label }) => label === row.label);
