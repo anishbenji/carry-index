@@ -327,7 +327,7 @@ describe("ListingPage", () => {
           "●812 (best)–○1 234 g (weakest)●1.79 (best)–○2.7 lb (weakest)",
           "●27.1 (best)–41.1 g/L11.0–●16.7 L/lb (best)",
           "$199 – ○$249 (weakest)",
-          "Example Maker · made in Testland (Example Shop, 17 Nov 2026)",
+          "Example Maker",
           "Ultralight",
           "15.5″ / 16″",
           "Clamshell",

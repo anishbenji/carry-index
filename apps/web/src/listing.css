@@ -640,9 +640,6 @@ th[aria-sort="descending"] .sort-ind::after {
   .table-scroll tbody .sticky {
     overflow-wrap: anywhere;
   }
-  .sub-more {
-    display: none;
-  }
 }
 @media screen and (max-width: 399.98px) {
   .table-scroll table {
@@ -784,10 +781,7 @@ th[aria-sort="descending"] .sort-ind::after {
     contain-intrinsic-block-size: auto 1418px;
   }
   .table-scroll {
-    contain-intrinsic-block-size: auto 3487px;
-  }
-  :root[data-units="imperial"] .table-scroll {
-    contain-intrinsic-block-size: auto 3718px;
+    contain-intrinsic-block-size: auto 1542px;
   }
 }
 @media (min-width: 900px) {
@@ -806,10 +800,7 @@ th[aria-sort="descending"] .sort-ind::after {
     contain-intrinsic-block-size: auto 943px;
   }
   .table-scroll {
-    contain-intrinsic-block-size: auto 2148px;
-  }
-  :root[data-units="imperial"] .table-scroll {
-    contain-intrinsic-block-size: auto 2713px;
+    contain-intrinsic-block-size: auto 1270px;
   }
   #map {
     contain-intrinsic-block-size: auto 830px;

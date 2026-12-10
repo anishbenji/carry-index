@@ -109,7 +109,7 @@ describe("a model made with a second maker (F-8)", () => {
       );
       expect(makerCol).toBeGreaterThan(0);
       const row = root.querySelector('tr[data-model="test-bag-20l"]');
-      expect(text(row?.children[makerCol])).toMatch(/^Second Maker × Partner Maker\b/);
+      expect(text(row?.children[makerCol])).toBe("Second Maker × Partner Maker");
     });
   });
 
@@ -194,12 +194,11 @@ describe("an archived copy of a source (F-8)", () => {
     withListing((root) => {
       const copies = expectArchivedCopies(root, 0);
       const hrefs = copies.map((a) => a.getAttribute("href"));
-      // On the listing, the weight and price sources and the made-in source on the card, and the made-in source in the table.
+      // On the listing, the weight, price and made-in sources on the card carry archived copies.
       expect(new Set(hrefs)).toEqual(new Set([copyOf(HEAVY_PAGE), copyOf(SHOP_PAGE)]));
       expect(hrefs.filter((h) => h === copyOf(HEAVY_PAGE))).toHaveLength(2);
-      expect(hrefs.filter((h) => h === copyOf(SHOP_PAGE))).toHaveLength(2);
-      // The comparison table's archived copy exists only on the listing; confirm it was checked too.
-      expect(copies.filter((copy) => copy.closest(".table-scroll") !== null)).toHaveLength(1);
+      expect(hrefs.filter((h) => h === copyOf(SHOP_PAGE))).toHaveLength(1);
+      expect(copies.filter((copy) => copy.closest(".table-scroll") !== null)).toHaveLength(0);
       // Sources with no copy get no second link.
       const second = root.querySelector("#bag-test-bag-20l");
       expect([...(second?.querySelectorAll("a") ?? [])].map(text)).not.toContain("archived copy");

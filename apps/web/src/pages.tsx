@@ -22,7 +22,6 @@ import {
   CLASS_NAMES,
   cardKeys,
   classRanges,
-  formatDate,
   formatLaptop,
   formatPrice,
   formatPriceRange,
@@ -393,7 +392,6 @@ function ComparisonTable(props: {
         <For each={props.models}>
           {(model) => {
             const s = modelSummary(model);
-            const b = s.versions[0];
             const keys = cardKeys(model);
             const openings = s.openings
               .flatMap(({ value }) => value ?? [])
@@ -425,28 +423,7 @@ function ComparisonTable(props: {
                 <td class="num price-cell" {...sortRange(keys.price)}>
                   <PriceFigures summary={s} global={priceRange} />
                 </td>
-                <td data-sort-value={keys.maker}>
-                  {makerLine(model)}
-                  <span class="sub-more">
-                    <Show when={b.madeIn}>
-                      {(made) => {
-                        const name = () =>
-                          `${made().source.name}: where the ${model.name} is made, checked ${formatDate(made().checked)}`;
-                        return (
-                          <>
-                            {" "}
-                            · made in {made().country} (
-                            <ExtLink href={made().source.url} name={name()}>
-                              {made().source.name}
-                            </ExtLink>
-                            <ArchivedCopy href={made().source.archived} name={name()} />
-                            <span aria-hidden="true">, {formatDate(made().checked)}</span>)
-                          </>
-                        );
-                      }}
-                    </Show>
-                  </span>
-                </td>
+                <td data-sort-value={keys.maker}>{makerLine(model)}</td>
                 <td data-sort-value={CLASS_NAMES[model.buildClass]}>{CLASS_NAMES[model.buildClass]}</td>
                 <td class="num" {...sortRange(laptopRange(s.laptops))}>
                   <For each={s.laptops}>

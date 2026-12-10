@@ -137,7 +137,7 @@ test("the comparison table is a region named by its caption, with one short row 
   const rows = page.locator("#table tbody tr");
   const count = await rows.count();
   expect(count).toBeGreaterThan(0);
-  // The row header holds the model link alone; maker, origin and source are in the Maker cell.
+  // The row header holds the model link alone; the maker name is in the Maker cell.
   await expect(page.locator("#table tbody th[scope='row'] a")).toHaveCount(count);
   await expect(page.locator("#table tbody th[scope='row'] .sub")).toHaveCount(0);
   const heads = await page
