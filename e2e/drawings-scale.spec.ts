@@ -18,6 +18,8 @@ import { BODY_BOXES, DRAWINGS, SCALED_VIEWS } from "../apps/web/src/drawings.ts"
  * side view's height within 1.5 %. The ¾ views carry no box and are not checked. Before any comparison, each card and
  * bag page must draw exactly the boxed views the build gives that model, so a page that stops drawing one fails here
  * rather than being skipped.
+ * On the listing, each card's side view also stands beside its front, at the first build's published height to the
+ * listing's one scale.
  */
 
 const LISTING = "/uhmwpe-backpacks";
@@ -89,14 +91,9 @@ async function measure(scope: Locator, code: string): Promise<Measured[]> {
     const out = [];
     for (const el of els as HTMLImageElement[]) {
       if (!el.checkVisibility()) continue;
-      const alt = el.alt;
-      const view = /front view$/.test(alt)
-        ? "front"
-        : /side view$/.test(alt)
-          ? "side"
-          : /back view$/.test(alt)
-            ? "back"
-            : "iso";
+      // By file, not alt text: a listing card's drawings are illustrations with an empty alt.
+      const view = /-sketch-(front|side|back|iso)\.svg$/.exec(el.getAttribute("src") ?? "")?.[1];
+      if (view !== "front" && view !== "side" && view !== "back" && view !== "iso") continue;
       const box = boxes[view];
       if (!box) continue;
       const [top, bottom, [, , , height]] = box;
@@ -180,21 +177,53 @@ async function cards(page: Page): Promise<string[]> {
   return page.locator("li.card").evaluateAll((els) => els.map((e) => e.getAttribute("data-model") ?? ""));
 }
 
-test("each illustrated listing card shows the dimensioned front drawing", async ({ page }) => {
-  let checked = 0;
+test("each illustrated listing card draws its side view beside the front, to the listing's one scale", async ({
+  page,
+}) => {
+  let placed = 0;
+  // Each to-scale card's side view: its drawn height and its first build's published height. The side view carries no
+  // body correction, so its height is that published height at the listing's one scale.
+  const scaled: [px: number, mm: number, slug: string][] = [];
   for (const slug of await cards(page)) {
     const code = DRAWINGS[slug];
-    if (!code) continue;
+    if (!code || !SETS[slug]) continue;
     const draw = page.locator(`#bag-${slug} .draw`);
-    const image = draw.locator("img");
-    await expect(image).toHaveCount(1);
-    await expect(image).toHaveAttribute("src", `/drawings/${code}/sketch/${code}-sketch-front.svg`);
-    await expect(image).toHaveAttribute("width", /^[1-9]\d*$/);
-    await expect(image).toHaveAttribute("height", /^[1-9]\d*$/);
-    await expect(image).toHaveAttribute("alt", "");
-    checked++;
+    const images = draw.locator("img");
+    await expect(images).toHaveCount(2);
+    const pair = draw.locator(".v-fs img");
+    await expect(pair.first()).toHaveAttribute("src", `/drawings/${code}/sketch/${code}-sketch-front.svg`);
+    await expect(pair.nth(1)).toHaveAttribute("src", `/drawings/${code}/sketch/${code}-sketch-side.svg`);
+    for (const image of await images.all()) {
+      await expect(image).toHaveAttribute("alt", "");
+      await expect(image).toHaveAttribute("width", /^[1-9]\d*$/);
+      await expect(image).toHaveAttribute("height", /^[1-9]\d*$/);
+    }
+    const frontSide = await measure(draw.locator(".v-fs"), code);
+    expect(drawn(frontSide), `card ${code}: the boxed front and side views drawn`).toEqual(
+      boxedViews(slug, ["front", "side"]),
+    );
+    placed += check(frontSide, [], code, "card");
+    // Beside: the two views' columns share a row.
+    const [front, side] = await draw.locator(".v-fs .vw").evaluateAll((views) =>
+      views.map((view) => {
+        const { top, bottom } = view.getBoundingClientRect();
+        return { top, bottom };
+      }),
+    );
+    expect(front && side && front.top < side.bottom && side.top < front.bottom, `card ${code}: side beside front`).toBe(
+      true,
+    );
+    if ((await draw.locator(".fig-cap > span").first().textContent()) === "Sketch · to scale") {
+      const mm = Number(await draw.locator('.dh [data-unit="mm"]').first().getAttribute("data-v"));
+      scaled.push([Number(await pair.nth(1).getAttribute("height")), mm, slug]);
+    }
   }
-  expect(checked).toBeGreaterThan(0);
+  // At least one front view was compared with its side view where both are drawn, so the check is never vacuous.
+  expect(placed).toBeGreaterThan(0);
+  expect(scaled.length).toBeGreaterThan(1);
+  const pxPerMm = scaled.reduce((sum, [px]) => sum + px, 0) / scaled.reduce((sum, [, mm]) => sum + mm, 0);
+  for (const [px, mm, slug] of scaled)
+    expect(Math.abs(px - mm * pxPerMm), `${slug}: side to scale`).toBeLessThanOrEqual(1);
 });
 
 test("each bag page's front, side and back views stand their bodies on one base line, at one body height", async ({

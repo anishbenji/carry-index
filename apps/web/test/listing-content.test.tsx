@@ -420,12 +420,14 @@ describe("a multi-build card", () => {
     }
   });
 
-  it("draws one front view with dimension lines and keeps the fabric links", () => {
+  it("draws the front and side views side by side with their dimension lines and keeps the fabric links", () => {
     withListing((root) => {
       const draw = card(root, "example-pack-30l")?.querySelector(".draw");
-      const images = [...(draw?.querySelectorAll("img") ?? [])];
-      expect(images.map((image) => image.getAttribute("alt"))).toEqual([""]);
-      expect(images[0]?.getAttribute("src")).toBe(FULL_SET.front.src);
+      const images = [...(draw?.querySelectorAll(".v-fs img") ?? [])];
+      expect(images.map((image) => [image.getAttribute("src"), image.getAttribute("alt")])).toEqual([
+        [FULL_SET.front.src, ""],
+        [FULL_SET.side.src, ""],
+      ]);
       // The two builds differ in size, so each dimension has one label per build, following the build switch.
       expect(
         [...(draw?.querySelectorAll(".dh [data-bp]") ?? [])].map((s) => [s.getAttribute("data-bp"), text(s)]),
@@ -433,7 +435,7 @@ describe("a multi-build card", () => {
         ["1", "46 cm"],
         ["2", "50 cm"],
       ]);
-      expect(texts(draw?.querySelectorAll(".dw") ?? [])).toEqual(["28 cm30 cm"]);
+      expect(texts(draw?.querySelectorAll(".dw") ?? [])).toEqual(["28 cm30 cm", "13 cm20 cm deep"]);
       expect(draw?.querySelector('.dh [data-unit="mm"]')?.getAttribute("data-v")).toBe("457");
       // The caption says what the drawing is; the fabric is named once, in each build's Fabric tile.
       expect(texts(draw?.querySelectorAll(".fig-cap > span") ?? [])).toEqual(["Sketch · to scale"]);
@@ -485,6 +487,7 @@ describe("the drawing's dimension rules follow the chosen build (r19, P3)", () =
     expect(rules(withSizes(false, true))).toEqual([
       ["height", "2", "50 cm"],
       ["below", "2", "30 cm"],
+      ["below", "2", "20 cm deep"],
     ]);
   });
 
@@ -492,13 +495,15 @@ describe("the drawing's dimension rules follow the chosen build (r19, P3)", () =
     expect(rules(withSizes(true, false))).toEqual([
       ["height", "1", "46 cm"],
       ["below", "1", "28 cm"],
+      ["below", "1", "13 cm deep"],
     ]);
   });
 
-  it("keeps one height and width rule, the value of each following the switch, when every build has a size", () => {
+  it("keeps one rule per dimension, its value following the switch, when every build has a size", () => {
     expect(rules(withSizes(true, true))).toEqual([
       ["height", null, "46 cm50 cm"],
       ["below", null, "28 cm30 cm"],
+      ["below", null, "13 cm20 cm deep"],
     ]);
     expect(rules(withSizes(false, false))).toEqual([]);
   });
