@@ -45,3 +45,50 @@ export function checklistRows(build: PublicBuild): ChecklistRow[] {
   add("Luggage pass-through", card.luggagePassThrough, yesNo);
   return rows;
 }
+
+const LAPTOP_ACCESS = {
+  own_compartment: "Own compartment",
+  side_zip: "Side zip",
+  inside_main: "Inside main compartment",
+} as const;
+
+const OPENING_KIND = {
+  clamshell_flat: ["Flat clamshell", /clamshell|opens flat|lay.flat/i],
+  clamshell: ["Clamshell", /clamshell/i],
+  clamshell_partial: ["Partial clamshell", /clamshell/i],
+  front_panel: ["Front panel", /front|panel/i],
+  top: ["Top-loading", /top/i],
+  roll_top: ["Roll top", /roll/i],
+} as const;
+
+function openingFact(build: PublicBuild) {
+  const old = build.opening;
+  const incoming = build.card?.opens;
+  if (!incoming?.source) return { text: old, sources: old && build.openingSource ? [build.openingSource] : [] };
+  const [kind, named] = OPENING_KIND[incoming.value];
+  if (!old || !build.openingSource) {
+    return {
+      text: named.test(incoming.words) ? incoming.words : `${kind} · ${incoming.words}`,
+      sources: [incoming.source],
+    };
+  }
+  const before = old.toLowerCase();
+  const after = incoming.words.toLowerCase().replace(/ (?:opening|backpack|panel bags)$/, "");
+  const text = before.includes(after) || after.includes(before) ? old : `${old} · ${incoming.words}`;
+  const sameCredit =
+    build.openingSource.url === incoming.source.url && build.openingSource.archived === incoming.source.archived;
+  return { text, sources: sameCredit ? [build.openingSource] : [build.openingSource, incoming.source] };
+}
+
+export function specFacts(build: PublicBuild) {
+  const card = build.card;
+  return {
+    opening: openingFact(build),
+    laptopAccess: card?.laptopAccess?.source
+      ? { text: LAPTOP_ACCESS[card.laptopAccess.value], source: card.laptopAccess.source }
+      : undefined,
+    laptopFits: card?.laptopFits?.source ? card.laptopFits : undefined,
+    zips: card?.zips ?? [],
+    maxLoad: card?.maxLoad?.source ? card.maxLoad : undefined,
+  };
+}

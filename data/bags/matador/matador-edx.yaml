@@ -238,7 +238,7 @@ features:
   was_kind: pro
   status: approved
 - id: edx-feat-3
-  text: HydraGuard™ weatherproof seam binding, with YKK® sealing zippers on all external pockets.
+  text: 'HydraGuard™ weatherproof seam binding, with sealing zips on all external pockets.'
   scope: design
   sources:
   - matador-x-carryology-edx-ultra-backpack

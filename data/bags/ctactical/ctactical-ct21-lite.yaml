@@ -441,19 +441,6 @@ features:
   was_kind: pro
   status: approved
   checked: 'Re-read on both CT21 Lite pages on 13 Nov 2026, at Anish''s request: the specification lists say the same. Photos were not looked at; two captions mention the zipped passport pocket, pass-through strap and collapsible bottle pocket. Anish approved this edit on 10 Dec 2026 (task 112, say it once, item R9).'
-- id: ct21l-feat-4
-  text: 'YKK RCF zippers in #10RC, #8RC and #5RC sizes.'
-  scope: design
-  sources:
-  - ctactical-ct21-lite-ultra200x
-  - ctactical-ct21-lite-ultra400x
-  applies_to:
-  - ct21-lite-ultra200x
-  - ct21-lite-ultra400x
-  replaces: ct21l-pro-4
-  was_kind: pro
-  status: approved
-  checked: 'Re-read on both CT21 Lite pages on 13 Nov 2026, at Anish''s request: the specification lists say the same. Photos were not looked at; two captions mention the zipped passport pocket, pass-through strap and collapsible bottle pocket.'
 - id: ct21l-feat-c1
   text: Front has a 9.8 x 4.8 cm ID loop panel with an embroidered CTactical logo.
   scope: design

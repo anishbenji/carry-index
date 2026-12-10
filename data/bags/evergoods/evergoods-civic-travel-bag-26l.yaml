@@ -352,7 +352,7 @@ variants:
     seller: evergoods
 features:
 - id: ctb26-feat-4
-  text: 'Waterproof ULTRA 200X shell with #10 and #8 YKK RCPU coated zippers.'
+  text: 'Waterproof ULTRA 200X shell.'
   scope: material
   sources:
   - evergoods-civic-travel-bag-ultra

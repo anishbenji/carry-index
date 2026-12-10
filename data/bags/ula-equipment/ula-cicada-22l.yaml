@@ -674,20 +674,6 @@ features:
   was_kind: pro
   status: approved
   checked: 'Anish approved this edit on 10 Dec 2026 (task 112, say it once, item R19).'
-- id: cicada-feat-5-b
-  text: ULA gives a maximum load of 25 lb (11 kg).
-  scope: design
-  sources:
-  - ula-ultra-cicada
-  - ula-ultra-cicada-ewp
-  - ula-ultra-muse-cicada
-  applies_to:
-  - ultra-cicada
-  - ultra-cicada-ewp
-  - ultra-muse-cicada-ewp
-  replaces: cicada-pro-5
-  was_kind: pro
-  status: approved
 - id: cicada-feat-6
   text: Stands up on its own.
   scope: design
