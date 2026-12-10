@@ -420,17 +420,12 @@ describe("a multi-build card", () => {
     }
   });
 
-  it("draws the front and side views with their dimension lines, and the back and ¾ views behind a checkbox switch", () => {
+  it("draws one front view with dimension lines and keeps the fabric links", () => {
     withListing((root) => {
       const draw = card(root, "example-pack-30l")?.querySelector(".draw");
-      expect([...(draw?.querySelectorAll(".v-fs img") ?? [])].map((i) => i.getAttribute("alt"))).toEqual([
-        "Line-art sketch of the Example Pack 30L, front view",
-        "Line-art sketch of the Example Pack 30L, side view",
-      ]);
-      expect([...(draw?.querySelectorAll(".v-bi img") ?? [])].map((i) => i.getAttribute("alt"))).toEqual([
-        "Line-art sketch of the Example Pack 30L, back view",
-        "Line-art sketch of the Example Pack 30L, three-quarter view",
-      ]);
+      const images = [...(draw?.querySelectorAll("img") ?? [])];
+      expect(images.map((image) => image.getAttribute("alt"))).toEqual([""]);
+      expect(images[0]?.getAttribute("src")).toBe(FULL_SET.front.src);
       // The two builds differ in size, so each dimension has one label per build, following the build switch.
       expect(
         [...(draw?.querySelectorAll(".dh [data-bp]") ?? [])].map((s) => [s.getAttribute("data-bp"), text(s)]),
@@ -438,11 +433,8 @@ describe("a multi-build card", () => {
         ["1", "46 cm"],
         ["2", "50 cm"],
       ]);
-      expect(texts(draw?.querySelectorAll(".dw") ?? [])).toEqual(["28 cm30 cm", "13 cm20 cm deep"]);
+      expect(texts(draw?.querySelectorAll(".dw") ?? [])).toEqual(["28 cm30 cm"]);
       expect(draw?.querySelector('.dh [data-unit="mm"]')?.getAttribute("data-v")).toBe("457");
-      const toggle = draw?.querySelector<HTMLInputElement>(".vsw input");
-      expect(toggle?.type).toBe("checkbox");
-      expect(text(draw?.querySelector(".vsw"))).toBe("Back & ¾ views of the Example Pack 30L");
       // The caption says what the drawing is; the fabric is named once, in each build's Fabric tile.
       expect(texts(draw?.querySelectorAll(".fig-cap > span") ?? [])).toEqual(["Sketch · to scale"]);
       const fabricTiles = [...(card(root, "example-pack-30l")?.querySelectorAll(".bp") ?? [])].map((pane) =>
@@ -493,7 +485,6 @@ describe("the drawing's dimension rules follow the chosen build (r19, P3)", () =
     expect(rules(withSizes(false, true))).toEqual([
       ["height", "2", "50 cm"],
       ["below", "2", "30 cm"],
-      ["below", "2", "20 cm deep"],
     ]);
   });
 
@@ -501,15 +492,13 @@ describe("the drawing's dimension rules follow the chosen build (r19, P3)", () =
     expect(rules(withSizes(true, false))).toEqual([
       ["height", "1", "46 cm"],
       ["below", "1", "28 cm"],
-      ["below", "1", "13 cm deep"],
     ]);
   });
 
-  it("keeps one rule per dimension, its value following the switch, when every build has a size", () => {
+  it("keeps one height and width rule, the value of each following the switch, when every build has a size", () => {
     expect(rules(withSizes(true, true))).toEqual([
       ["height", null, "46 cm50 cm"],
       ["below", null, "28 cm30 cm"],
-      ["below", null, "13 cm20 cm deep"],
     ]);
     expect(rules(withSizes(false, false))).toEqual([]);
   });
@@ -535,7 +524,7 @@ describe("a single-build card with missing fields", () => {
         "H × W × D",
         // The grade from the listed shell fabric.
         "Fabric",
-        "Source",
+        "Price checked",
       ]);
       for (const dd of c?.querySelectorAll(".specs dd") ?? []) expect(text(dd)).not.toBe("");
       const fabric = [...(c?.querySelectorAll(".specs > div") ?? [])].find(
@@ -557,8 +546,6 @@ describe("a single-build card with missing fields", () => {
         "2nd lightest bag listed",
       ]);
       expect(c?.querySelector(".sourcing, .pros, .pc, .maker-says")).toBeNull();
-      // No drawing: no views switch.
-      expect(c?.querySelector(".vsw")).toBeNull();
       expect(text(c?.querySelector(".fig-cap span"))).toBe("Drawing to follow");
     });
   });
@@ -568,7 +555,13 @@ describe("outbound links", () => {
   it("are https only, rel=noopener, marked external, and named to make sense out of context", () => {
     withListing((root) => {
       const links = [...root.querySelectorAll<HTMLAnchorElement>("a[href^='http']")];
-      expect(links.length).toBeGreaterThan(10);
+      expect(links.map((link) => link.getAttribute("href"))).toEqual([
+        "https://www.example.com/products/light",
+        "https://www.example.com/products/heavy",
+        "https://second.example.org/test-bag",
+        "https://www.example.com/",
+        "https://second.example.org/",
+      ]);
       for (const a of links) {
         expect(a.getAttribute("href")).toMatch(/^https:\/\/[^/]+\./);
         expect(a.getAttribute("rel")).toBe("noopener");
@@ -578,16 +571,7 @@ describe("outbound links", () => {
         expect(name.startsWith(text(a) ?? "∅"), a.outerHTML).toBe(true);
         expect(name.length).toBeGreaterThan(3);
       }
-      const spec = card(root, "test-bag-20l")?.querySelector(".specs .wide a");
-      expect([spec?.getAttribute("aria-label"), text(spec)]).toEqual([
-        'second.example.org: price source for the Test Bag <20L> & "Co"',
-        "second.example.org",
-      ]);
-      const madeCard = card(root, "example-pack-30l")?.querySelector('.specs a[href="https://shop.example.com/heavy"]');
-      expect([madeCard?.getAttribute("aria-label"), text(madeCard)]).toEqual([
-        "Example Shop: where the Example Pack 30L (Light) is made, checked 17 Nov 2026",
-        "Example Shop",
-      ]);
+      expect(root.querySelectorAll(".card .specs a.ext")).toHaveLength(0);
     });
   });
 });
@@ -657,7 +641,7 @@ describe("the listing controls", () => {
 });
 
 describe("converted figures", () => {
-  it("mark a converted weight or size in the unit system that shows it, and keep its source in both (ADR-0052)", () => {
+  it("mark a converted weight or size in the unit system that shows it (ADR-0052)", () => {
     const [first, ...rest] = CATALOGUE.models;
     if (!first) throw new Error("fixture has a model");
     const converted = {
@@ -683,19 +667,17 @@ describe("converted figures", () => {
         );
       const weight = spec("Weight")?.querySelector("dd");
       const size = spec("H × W × D")?.querySelector("dd");
-      expect(text(weight)).toBe("812 g per Example Maker converted from the maker’s pounds");
-      expect(text(size)).toBe("46 cm × 28 cm × 13 cm per Example Size Guide converted from the maker’s inches");
+      expect(text(weight)).toBe("812 g converted from the maker’s pounds");
+      expect(text(size)).toBe("46 cm × 28 cm × 13 cm converted from the maker’s inches");
       // The metric figures are ours, so metric marks them converted; imperial shows the maker's own pounds and
-      // inches, so it marks nothing. The source is in neither unit system's copy: it shows in both.
+      // inches, so it marks nothing.
       for (const [dd, unit] of [
         [weight, "pounds"],
         [size, "inches"],
       ] as const) {
         expect(texts(dd?.querySelectorAll(".sub.u-m") ?? [])).toEqual([`converted from the maker’s ${unit}`]);
         expect(dd?.querySelector(".u-i")).toBeNull();
-        const source = dd?.querySelector(".sub a");
-        expect(text(source)).not.toBe("");
-        expect(source?.closest(".u-m, .u-i")).toBeNull();
+        expect(dd?.querySelector("a.ext")).toBeNull();
       }
       // At a glance, every comparison line against a converted build says so in metric, and reads "About" there; in
       // imperial, which shows the maker's own pounds, no line carries a conversion note.

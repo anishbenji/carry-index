@@ -180,17 +180,21 @@ async function cards(page: Page): Promise<string[]> {
   return page.locator("li.card").evaluateAll((els) => els.map((e) => e.getAttribute("data-model") ?? ""));
 }
 
-test("each card's front, side and back views stand their bodies on one base line, at one body height", async ({
-  page,
-}) => {
-  let placed = 0;
+test("each illustrated listing card shows the dimensioned front drawing", async ({ page }) => {
+  let checked = 0;
   for (const slug of await cards(page)) {
     const code = DRAWINGS[slug];
     if (!code) continue;
-    placed += await checkDrawing(page.locator(`#bag-${slug} .draw`), slug, code, "card");
+    const draw = page.locator(`#bag-${slug} .draw`);
+    const image = draw.locator("img");
+    await expect(image).toHaveCount(1);
+    await expect(image).toHaveAttribute("src", `/drawings/${code}/sketch/${code}-sketch-front.svg`);
+    await expect(image).toHaveAttribute("width", /^[1-9]\d*$/);
+    await expect(image).toHaveAttribute("height", /^[1-9]\d*$/);
+    await expect(image).toHaveAttribute("alt", "");
+    checked++;
   }
-  // At least one front view was compared with its side view where both are drawn, so the check is never vacuous.
-  expect(placed).toBeGreaterThan(0);
+  expect(checked).toBeGreaterThan(0);
 });
 
 test("each bag page's front, side and back views stand their bodies on one base line, at one body height", async ({

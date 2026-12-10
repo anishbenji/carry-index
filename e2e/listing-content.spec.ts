@@ -1,10 +1,11 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { DRAWINGS, SCALED_VIEWS } from "../apps/web/src/drawings.ts";
 import { watch } from "./ready.ts";
 
 /**
  * The listing's full cards (listing content slice) on the built site, in every project (light and dark, desktop and
- * phone): a keyboard walk through a multi-build card's build switch and views switch, sort and filter, no console
+ * phone): a keyboard walk through a multi-build card's build switch, sort and filter, no console
  * error, and no layout shift when the listing island loads.
  */
 
@@ -19,9 +20,7 @@ const focused = (page: Page) =>
       : { kind: el?.tagName ?? "", name: "", value: "", card: el?.closest(".card")?.id ?? "" };
   });
 
-test("the keyboard operates a multi-build card's build switch and its views switch, and both announce their state", async ({
-  page,
-}) => {
+test("the keyboard switches a listing card's version while its front drawing stays in place", async ({ page }) => {
   const problems = await watch(page);
   await page.goto(LISTING);
   const card = page.locator(".card:has(.bsw)").first();
@@ -49,21 +48,10 @@ test("the keyboard operates a multi-build card's build switch and its views swit
   const name = await radios.nth(1).getAttribute("value");
   expect(name).toBe("2");
 
-  // On to the views switch: a checkbox that swaps front and side for back and three-quarter.
-  for (let i = 0; i < 6 && at.kind !== "checkbox"; i++) {
-    await page.keyboard.press("Tab");
-    at = await focused(page);
-  }
-  expect(at).toMatchObject({ kind: "checkbox", card: id });
-  const views = card.getByRole("checkbox", { name: "Back & ¾ views" });
-  await expect(views).not.toBeChecked();
-  await expect(card.locator(".v-fs")).toBeVisible();
-  await expect(card.locator(".v-bi")).toBeHidden();
-  await page.keyboard.press("Space");
-  await expect(views).toBeChecked();
-  await expect(card.locator(".v-bi")).toBeVisible();
-  await expect(card.locator(".v-fs")).toBeHidden();
-  await expect(card.getByRole("img", { name: /back view$/ })).toBeVisible();
+  await expect(card.locator(".draw img")).toHaveCount(1);
+  await expect(card.locator(".draw img")).toHaveAttribute("src", /-front\.svg$/);
+  await expect(card.locator(".draw img")).toHaveAttribute("loading", "lazy");
+  await expect(card.locator(".draw img")).toHaveAttribute("decoding", "async");
   expect(problems).toEqual([]);
 });
 
@@ -117,36 +105,38 @@ test("loading the listing island shifts no layout", async ({ page }) => {
   expect(await page.evaluate(() => (window as unknown as { cjShift: number }).cjShift)).toBe(0);
 });
 
-test("the back and ¾ drawings are not fetched on load or while scrolling, only once a card's views switch is on", async ({
-  page,
-}) => {
-  const fetched: string[] = [];
-  page.on("request", (request) => {
-    const path = new URL(request.url()).pathname;
-    if (/-sketch-(?:back|iso)\.svg$/.test(path)) fetched.push(path);
-  });
-  await page.goto(LISTING, { waitUntil: "networkidle" });
-  // Bring every card into view in turn, a frame each, so a lazy image that would load in view has had its chance.
-  for (const each of await page.locator(".card").all()) {
-    await each.scrollIntoViewIfNeeded();
+test("listing front drawings load on scroll and bag drawings load when selected", async ({ page }) => {
+  const fetched = new Set<string>();
+  page.on("request", (request) => fetched.add(new URL(request.url()).pathname));
+  await page.goto(LISTING);
+  const images = page.locator("#packs .card .draw img");
+  expect(await images.count()).toBeGreaterThan(0);
+  for (const image of await images.all()) {
+    await image.scrollIntoViewIfNeeded();
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const src = await image.getAttribute("src");
+    expect(src).toMatch(/-sketch-front\.svg$/);
+    await expect.poll(() => Boolean(src && fetched.has(src))).toBe(true);
   }
-  expect(fetched).toEqual([]);
 
-  const card = page
-    .locator(".card")
-    .filter({ has: page.getByRole("checkbox", { name: "Back & ¾ views" }) })
-    .first();
-  // Hidden until the switch is on, so found by its file rather than its role.
-  const back = card.locator('img[src$="-sketch-back.svg"]');
+  const [slug, code] = Object.entries(DRAWINGS).find(([, set]) => SCALED_VIEWS[set]?.includes("back")) ?? [];
+  if (!slug || !code) throw new Error("Expected a bag with a dimensioned back drawing");
+  await page.goto(`/bags/${slug}`);
+  const side = page.locator(`img[src="/drawings/${code}/sketch/${code}-sketch-side.svg"]`);
+  await side.scrollIntoViewIfNeeded();
+  await expect.poll(() => fetched.has(`/drawings/${code}/sketch/${code}-sketch-side.svg`)).toBe(true);
+  const views = page.getByRole("checkbox", { name: "Back & ¾ views" });
+  const back = page.locator('img[src$="-sketch-back.svg"]');
   const src = (await back.getAttribute("src")) ?? "";
   expect(src).toMatch(/-sketch-back\.svg$/);
-  const views = card.getByRole("checkbox", { name: "Back & ¾ views" });
+  await expect(page.locator(".v-fs")).toBeVisible();
+  await expect(back).toBeHidden();
   await views.focus();
   await page.keyboard.press("Space");
   await expect(views).toBeChecked();
   await expect(back).toBeVisible();
-  await expect.poll(() => fetched.includes(src)).toBe(true);
+  await expect(page.locator(".v-fs")).toBeHidden();
+  await expect.poll(() => fetched.has(src)).toBe(true);
 });
 
 test("a range breaks after its dash in a half-width spec cell at 320 px instead of spilling out", async ({ page }) => {

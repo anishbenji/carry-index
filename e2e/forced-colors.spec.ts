@@ -58,14 +58,14 @@ function over(fill: string, page: string): string {
 }
 
 /** The state shows: the chosen option's fill differs from another's, and its label reads on that fill. */
-async function expectStateShown(on: Locator, off: Locator, what: string): Promise<void> {
+async function expectStateShown(on: Locator, off: Locator | string, what: string): Promise<void> {
   // The pointer rests nowhere near either, so neither carries a hover style.
   await on.page().mouse.move(0, 0);
   const canvas = await style(on.page().locator("body"), "background-color");
   const fill = await style(on, "background-color");
   const painted = over(fill, canvas);
   expect(
-    contrast(painted, over(await style(off, "background-color"), canvas)),
+    contrast(painted, over(typeof off === "string" ? off : await style(off, "background-color"), canvas)),
     `${what}: fill differs`,
   ).toBeGreaterThanOrEqual(3);
   expect(contrast(await style(on, "color"), painted), `${what}: label on fill`).toBeGreaterThanOrEqual(4.5);
@@ -104,9 +104,13 @@ test("forced colours keep pressed toggles and checked pills distinct from the ot
     const builds = page.locator(".card .bsw").first().locator(".pill");
     await expectStateShown(builds.first(), builds.nth(1), `${theme}: build pill`);
 
+    await open(page, BAG, theme);
     const views = page.locator(".vsw");
-    await views.first().locator("input").check();
-    await expectStateShown(views.first(), views.nth(1), `${theme}: views pill`);
+    await views.locator("input").uncheck();
+    await page.mouse.move(0, 0);
+    const unchecked = await style(views, "background-color");
+    await views.locator("input").check();
+    await expectStateShown(views, unchecked, `${theme}: views pill`);
   }
 });
 
@@ -242,10 +246,8 @@ test("forced colours mark pressed toggles and checked pills by shape when Highli
     // The chip hides and reorders cards once the listing script has loaded; the pills are then taken from cards it
     // leaves shown, held by id.
     await expect(page.locator(".card").filter({ visible: false }).first()).toBeAttached();
-    const shown = await page.locator(".card:visible:has(.vsw):has(.bsw)").evaluateAll((els) => els.map((el) => el.id));
+    const shown = await page.locator(".card:visible:has(.bsw)").evaluateAll((els) => els.map((el) => el.id));
     const builds = page.locator(`#${shown[0]} .bsw .pill`);
-    const views = page.locator(`#${shown[0]} .vsw, #${shown[1]} .vsw`);
-    await views.first().locator("input").check();
     await page.mouse.move(0, 0);
     const pairs: [Locator, Locator, "ButtonText" | "CanvasText", string][] = [
       [
@@ -256,7 +258,6 @@ test("forced colours mark pressed toggles and checked pills by shape when Highli
       ],
       [chips.first(), chips.nth(1), "ButtonText", "class chip"],
       [builds.first(), builds.nth(1), "CanvasText", "build pill"],
-      [views.first(), views.nth(1), "CanvasText", "views pill"],
     ];
     for (const [on, off, keyword, what] of pairs) {
       const ring = await insetRing(on);
@@ -288,8 +289,32 @@ test("forced colours mark pressed toggles and checked pills by shape when Highli
         ).toBeGreaterThanOrEqual(3);
       }
     }
-    // Released again: the filter is remembered, and the next theme starts with every card shown.
+    // The filter is remembered, so release it before leaving the listing.
     await chips.first().click();
+    await open(page, BAG, theme);
+    const views = page.locator(".vsw");
+    const toggle = views.locator("input");
+    await toggle.uncheck();
+    expect(await insetRing(views)).toBeNull();
+    await toggle.check();
+    await page.mouse.move(0, 0);
+    expect(await insetRing(views)).toBe(await systemColour(page, "CanvasText"));
+    const highlightText = await systemColour(page, "HighlightText");
+    expect((await insetBands(views))?.edge).toBe(highlightText);
+    expect(contrast(highlightText, await systemColour(page, "Highlight"))).toBeGreaterThanOrEqual(3);
+    for (const match of ["Canvas", "ButtonFace"]) {
+      await views.evaluate((el: HTMLElement, value) => {
+        el.style.setProperty("background-color", value, "important");
+        el.style.setProperty("border-color", value, "important");
+      }, match);
+      const fill = await style(views, "background-color");
+      expect(fill).toBe(await systemColour(page, match));
+      const ring = await insetRing(views);
+      expect(ring).not.toBeNull();
+      expect(
+        contrast(ring as string, over(fill, await style(page.locator("body"), "background-color"))),
+      ).toBeGreaterThanOrEqual(3);
+    }
   }
 });
 
