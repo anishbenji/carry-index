@@ -206,7 +206,8 @@ test("each illustrated listing card draws its side view beside the front, to the
   const scaled: [px: number, mm: number, slug: string][] = [];
   for (const slug of await cards(page)) {
     const code = DRAWINGS[slug];
-    if (!code || !SETS[slug]) continue;
+    if (!code) continue;
+    expect(SETS[slug], `${slug}: a drawing code with no drawing set`).toBeTruthy();
     const draw = page.locator(`#bag-${slug} .draw`);
     const images = draw.locator("img");
     await expect(images).toHaveCount(2);
@@ -237,8 +238,9 @@ test("each illustrated listing card draws its side view beside the front, to the
     expect(Math.abs(px - mm * pxPerMm), `${slug}: side to scale`).toBeLessThanOrEqual(1);
 });
 
-// A phone narrower than the projects' draws every listing drawing smaller by one factor where the pair would not fit.
-for (const width of [320, 375, 393]) {
+// On a phone too narrow for the pair at full size, every listing drawing is drawn smaller by one factor. The widths
+// include the lower edge of each zoom step (320, 359 and 393 px), where the pair has the least room.
+for (const width of [320, 359, 375, 393]) {
   test(`at ${width} px each listing card's side view stays beside its front, every card at one factor`, async ({
     page,
   }) => {
@@ -246,7 +248,8 @@ for (const width of [320, 375, 393]) {
     const factors = new Map<string, number>();
     for (const slug of await cards(page)) {
       const code = DRAWINGS[slug];
-      if (!code || !SETS[slug]) continue;
+      if (!code) continue;
+      expect(SETS[slug], `${slug}: a drawing code with no drawing set`).toBeTruthy();
       const draw = page.locator(`#bag-${slug} .draw`);
       check(await measure(draw.locator(".v-fs"), code), [], code, `${width} px card`);
       factors.set(slug, await beside(draw, `${width} px card ${code}`));
