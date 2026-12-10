@@ -121,13 +121,34 @@ export function sayBuild(input: HTMLInputElement): void {
 /** The scroll boxes `syncScrollBoxes` keeps in or out of the tab order. */
 const SCROLL_BOXES = ".table-scroll, .table-wrap, .chart-wrap";
 
+/** Whether a box's content is skipped until it is laid out (`content-visibility: auto`, listing.css). */
+const skipped = (box: HTMLElement): boolean =>
+  box.firstElementChild?.checkVisibility?.({ contentVisibilityAuto: true }) === false;
+
+/** Whether a box has a height cap (the phone's comparison table), which it keeps whether or not it is laid out. */
+const capped = (box: HTMLElement): boolean => Number.parseFloat(getComputedStyle(box).maxHeight) > 0;
+
 /**
- * Whether a box's height is only the one reserved for it until it is laid out (`content-visibility: auto`,
- * listing.css), so content taller than it is no scroll. A box with a height cap keeps that height and does scroll.
+ * Whether a skipped box's height is only the one reserved for it, so content taller than it is no scroll. A box with a
+ * height cap keeps that height and does scroll.
  */
 function onlyReserved(box: HTMLElement): boolean {
-  const skipped = box.firstElementChild?.checkVisibility?.({ contentVisibilityAuto: true }) === false;
-  return skipped && !(Number.parseFloat(getComputedStyle(box).maxHeight) > 0);
+  return skipped(box) && !capped(box);
+}
+
+/**
+ * Whether a box scrolls. A skipped box may report no overflow at all, as its content may not have been sized yet, so a
+ * skipped box with a height cap is treated as scrolling, as a conservative fallback: its table is usually wider than
+ * the screens the cap applies to, though not guaranteed (a smaller root font narrows it). Keeping the tab stop from
+ * load means a keyboard never passes it before it is drawn; the resize observer then measures it for real and drops
+ * the stop if it does not scroll.
+ */
+function boxScrolls(box: HTMLElement): boolean {
+  return (
+    box.scrollWidth > box.clientWidth ||
+    (box.scrollHeight > box.clientHeight && !onlyReserved(box)) ||
+    (skipped(box) && capped(box))
+  );
 }
 
 /**
@@ -137,9 +158,7 @@ function onlyReserved(box: HTMLElement): boolean {
  */
 function scrollBoxWrites(doc: Document): () => void {
   const boxes = [...doc.querySelectorAll<HTMLElement>(SCROLL_BOXES)];
-  const scrolls = boxes.map(
-    (box) => box.scrollWidth > box.clientWidth || (box.scrollHeight > box.clientHeight && !onlyReserved(box)),
-  );
+  const scrolls = boxes.map(boxScrolls);
   return () => {
     boxes.forEach((box, i) => {
       if (scrolls[i]) {
