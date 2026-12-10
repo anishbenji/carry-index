@@ -2,6 +2,7 @@ import type { PublicModel } from "@cj/schema";
 import { render } from "@solidjs/web";
 import { expect, it } from "vitest";
 import { BagCard, Card, cardHrefs } from "../src/Card.tsx";
+import { openingFact } from "../src/card-facts.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
 const source = {
@@ -104,7 +105,9 @@ it.each([
           laptopFits: { value: { inches: 16, device: "Test laptop" }, source: null },
           zips: [
             { words: "YKK RC", source },
-            { words: "YKK RC coated", source: secondSource },
+            { words: "YKK RC coated zippers", source: secondSource },
+            // The export rejects missing zip credits; also keep the render path safe if a caller bypasses it.
+            { words: "Uncredited zip", source: null as unknown as typeof source },
           ],
           maxLoad: { value, source },
           hipBelt: null,
@@ -127,7 +130,7 @@ it.each([
         (candidate) => candidate.querySelector("dt")?.textContent === label,
       );
     for (const surface of [listing, bag]) {
-      const load = row(surface, "Max load");
+      const load = row(surface, "Maker’s maximum load");
       expect(
         [...(load?.querySelectorAll("dd > .u-m:not(.sub), dd > .u-i:not(.sub)") ?? [])].map((node) => node.textContent),
       ).toEqual(figures);
@@ -138,7 +141,10 @@ it.each([
       expect(row(surface, "Opening")?.querySelector("dd")?.firstChild?.textContent).toBe("Full clamshell");
       expect(row(surface, "Laptop")?.textContent).toContain("Side zip");
       expect(row(surface, "Laptop")?.textContent).not.toContain("Test laptop");
-      expect(row(surface, "Zips")?.textContent).toContain("YKK RC coated");
+      expect(row(surface, "Zips")?.textContent).toContain("YKK RC coated zips");
+      const zipText = row(surface, "Zips")?.querySelector("dd")?.cloneNode(true) as Element | undefined;
+      for (const credit of zipText?.querySelectorAll(".sub") ?? []) credit.remove();
+      expect(zipText?.textContent?.replace(/\s+/g, " ").trim()).toBe("YKK RC · YKK RC coated zips");
     }
     expect(listing.querySelectorAll(".specs a.ext")).toHaveLength(0);
     for (const label of ["Opening", "Laptop", "Zips"]) {
@@ -151,4 +157,33 @@ it.each([
     disposeBag();
     disposeListing();
   }
+});
+
+it.each([
+  ["Clamshell", "Full clamshell opening", "Full clamshell opening"],
+  ["Full clamshell opening", "Clamshell", "Full clamshell opening"],
+  ["Clamshell", "Clamshell that opens flat like a suitcase", "Clamshell that opens flat like a suitcase"],
+] as const)("keeps the more specific Opening wording (%s, %s)", (opening, words, expected) => {
+  const base = CATALOGUE.models[1]?.builds[0];
+  if (!base) throw new Error("No single-build fixture");
+  const oldSource = { ...source, url: "https://example.org/old" };
+  const result = openingFact({
+    ...base,
+    opening,
+    openingSource: oldSource,
+    card: {
+      opens: { value: "clamshell", words, source },
+      laptopAccess: null,
+      laptopFits: null,
+      zips: [],
+      maxLoad: null,
+      hipBelt: null,
+      loadLifters: null,
+      frameSheet: null,
+      bottlePockets: null,
+      hiddenPocket: null,
+      luggagePassThrough: null,
+    },
+  });
+  expect(result).toEqual({ text: expected, sources: [oldSource, source] });
 });

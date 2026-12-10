@@ -362,6 +362,7 @@ features:
   replaces: ctb26-pro-4
   was_kind: pro
   status: approved
+  checked: 'Anish approved this edit on 10 Dec 2026 (task 112, say it once, item R11).'
 claims:
 - id: ctb26-pro-1
   kind: pro

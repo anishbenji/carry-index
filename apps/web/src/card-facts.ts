@@ -57,11 +57,11 @@ const OPENING_KIND = {
   clamshell: ["Clamshell", /clamshell/i],
   clamshell_partial: ["Partial clamshell", /clamshell/i],
   front_panel: ["Front panel", /front|panel/i],
-  top: ["Top-loading", /top/i],
+  top: ["Top-loading", /\btop\b/i],
   roll_top: ["Roll top", /roll/i],
 } as const;
 
-function openingFact(build: PublicBuild) {
+export function openingFact(build: PublicBuild) {
   const old = build.opening;
   const incoming = build.card?.opens;
   if (!incoming?.source) return { text: old, sources: old && build.openingSource ? [build.openingSource] : [] };
@@ -74,7 +74,10 @@ function openingFact(build: PublicBuild) {
   }
   const before = old.toLowerCase();
   const after = incoming.words.toLowerCase().replace(/ (?:opening|backpack|panel bags)$/, "");
-  const text = before.includes(after) || after.includes(before) ? old : `${old} · ${incoming.words}`;
+  let text = old;
+  if (!before.includes(after)) {
+    text = after.includes(before) ? incoming.words : `${old} · ${incoming.words}`;
+  }
   const sameCredit =
     build.openingSource.url === incoming.source.url && build.openingSource.archived === incoming.source.archived;
   return { text, sources: sameCredit ? [build.openingSource] : [build.openingSource, incoming.source] };
@@ -88,7 +91,13 @@ export function specFacts(build: PublicBuild) {
       ? { text: LAPTOP_ACCESS[card.laptopAccess.value], source: card.laptopAccess.source }
       : undefined,
     laptopFits: card?.laptopFits?.source ? card.laptopFits : undefined,
-    zips: card?.zips ?? [],
+    zips:
+      card?.zips
+        .filter((zip) => zip.source)
+        .map((zip) => ({
+          ...zip,
+          words: zip.words.replace(/\bzipper(s?)\b/gi, "zip$1"),
+        })) ?? [],
     maxLoad: card?.maxLoad?.source ? card.maxLoad : undefined,
   };
 }

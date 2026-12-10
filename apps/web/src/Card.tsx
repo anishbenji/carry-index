@@ -713,7 +713,7 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
       <Show when={facts.maxLoad}>
         {(limit) => (
           <div>
-            <dt>Max load</dt>
+            <dt>Maker’s maximum load</dt>
             <dd>
               <ByUnits
                 metric={limit().value.metricAsPrinted ?? formatGrams(limit().value.grams)}

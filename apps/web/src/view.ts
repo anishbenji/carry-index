@@ -1,4 +1,5 @@
 import type { BagEndpoint, BagRange, BagSummary, PublicBuild, PublicModel } from "@cj/schema";
+import { openingFact } from "./card-facts.ts";
 import { fabricGrade, formatFabric, NNBSP } from "./format.ts";
 import { formatPounds } from "./scripts/units.ts";
 
@@ -80,7 +81,7 @@ export function modelSummary(model: PublicModel): BagSummary {
     laptops: groupFigures(versions, (b) => b.laptopInches).sort(
       (a, b) => (a.value ?? Number.POSITIVE_INFINITY) - (b.value ?? Number.POSITIVE_INFINITY),
     ),
-    openings: groupFigures(versions, (b) => b.opening),
+    openings: groupFigures(versions, (b) => openingFact(b).text),
   };
   summaries.set(model, summary);
   return summary;

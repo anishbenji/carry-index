@@ -4,6 +4,7 @@ import { createMemo, For, Show } from "solid-js";
 import { ArchivedCopy, BagCard, Card, cardHrefs, ExtLink, Unverified } from "./Card.tsx";
 import { PriceFigures, RateFigures, WeightFigures } from "./ComparisonFigures.tsx";
 import { ListingControls, PrefsControls } from "./Controls.tsx";
+import { openingFact } from "./card-facts.ts";
 import { CHART_SIZE, chartGeometry, chartPoints, fitLabels, leaderLine, modelDots, rangeBars } from "./chart.ts";
 import {
   ABOUT_PATH,
@@ -442,7 +443,9 @@ function ComparisonTable(props: {
                       <>
                         {i() === 0 ? "" : " / "}
                         {value ?? "–"}
-                        <Unverified when={value !== null && versions.some((v) => v.openingSource === null)} />
+                        <Unverified
+                          when={value !== null && versions.some((v) => openingFact(v).sources.length === 0)}
+                        />
                       </>
                     )}
                   </For>
