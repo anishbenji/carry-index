@@ -309,9 +309,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         }
         const chartModels = catalogue.listing;
         const chartCss = chartModels.length === 0 ? "" : chartSlotCss(chartGeometry(chartPoints(chartModels)));
-        listingCss =
-          listingStylesheet(text(listingSheet.source), drawingRules, chartCss, maxBuilds(chartModels)) +
-          `#about{--maker-count:${makers.length}}\n`;
+        listingCss = listingStylesheet(text(listingSheet.source), drawingRules, chartCss, maxBuilds(chartModels));
       }
       if (notes)
         checkLinks(

@@ -105,6 +105,7 @@ const laidOut = (page: Page, selector: string) =>
 for (const { width, units, target, above } of [
   { width: 320, units: "metric", target: "#table", above: "#packs .card:not(:last-child)" },
   { width: 1024, units: "metric", target: "#table", above: "#packs .card:not(:last-child)" },
+  { width: 320, units: "metric", target: "#about", above: ".table-scroll" },
   { width: 390, units: "metric", target: "#about", above: ".table-scroll" },
   { width: 1024, units: "metric", target: "#about", above: "#packs .card:not(:last-child)" },
   { width: 1280, units: "imperial", target: "#about", above: "#packs .card:not(:last-child)" },
@@ -130,14 +131,29 @@ for (const { width, units, target, above } of [
   });
 }
 
-test("a first jump to #table at 320 px shows its heading when the page keeps the system font", async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 900 });
-  await page.route("**/*.woff2", (route) => route.abort());
-  await page.goto(LISTING, { waitUntil: "load" });
-  expect(await laidOut(page, "#packs .card:not(:last-child)"), "the cards above are skipped at first").toBe(false);
-  await page.locator('.jump a[href="#table"]').click();
-  expect(await headingSettles(page, "#table")).toBe("settled");
-});
+for (const { width, target, above } of [
+  { width: 320, target: "#table", above: "#packs .card:not(:last-child)" },
+  { width: 320, target: "#about", above: ".table-scroll" },
+  { width: 1024, target: "#about", above: "#packs .card:not(:last-child)" },
+]) {
+  test(`a first jump to ${target} at ${width} px shows its heading when the page keeps the system font`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.route("**/*.woff2", (route) => route.abort());
+    await page.goto(LISTING, { waitUntil: "load" });
+    expect(await laidOut(page, above), `${above} is skipped at first`).toBe(false);
+    const landed = await page.locator(target).evaluate((el) => {
+      document.querySelector<HTMLElement>(`.jump a[href="#${el.id}"]`)?.click();
+      return el.getBoundingClientRect().top;
+    });
+    await expect(page).toHaveURL(new RegExp(`${target}$`));
+    expect(await headingSettles(page, target)).toBe("settled");
+    expect(await laidOut(page, above), `${above} is laid out by the jump`).toBe(true);
+    const settled = await page.locator(target).evaluate((el) => el.getBoundingClientRect().top);
+    expect(Math.abs(settled - landed)).toBeLessThanOrEqual(1);
+  });
+}
 
 test("the last card shown is laid out at 320 px, also after a filter moves hidden cards to the end", async ({
   page,
@@ -189,89 +205,47 @@ test("the comparison table is no tab stop on a wide screen when it is taller tha
   await expect(page.locator(".table-scroll")).not.toHaveAttribute("tabindex");
 });
 
-test("what follows #about stays within 24 px once #about is laid out at 1,024 px", async ({ page }) => {
-  await page.setViewportSize({ width: 1024, height: 900 });
-  await page.goto(LISTING, { waitUntil: "load" });
-  await inArchivo(page);
-  const below = () =>
-    page.evaluate(() => {
-      const top = (selector: string) => document.querySelector(selector)?.getBoundingClientRect().top ?? Number.NaN;
-      return top(".titleblock") - top("#about");
+const layoutAboveAbout = (page: Page, jump = false) =>
+  page.evaluate((jump) => {
+    if (jump) document.querySelector<HTMLAnchorElement>('.jump a[href="#about"]')?.click();
+    return [...document.querySelectorAll("#map, #packs .card, .table-scroll")].map((el) => {
+      const { top, height } = el.getBoundingClientRect();
+      return { top: top + window.scrollY, height };
     });
-  expect(await laidOut(page, "#about"), "#about is skipped at first").toBe(false);
-  const reserved = await below();
-  await page.locator("#about").evaluate((el) => {
-    el.style.contentVisibility = "visible";
-  });
-  expect(await laidOut(page, "#about")).toBe(true);
-  expect(Math.abs((await below()) - reserved)).toBeLessThanOrEqual(24);
-});
+  }, jump);
 
-for (const width of [320, 390, 800, 1024]) {
-  test(`#about reserves space as makers are added at ${width} px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 });
+for (const font of ["Archivo", "system"]) {
+  test(`jumping to #about with the ${font} font keeps the layout above it stable`, async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 900 });
+    if (font === "system") await page.route("**/*.woff2", (route) => route.abort());
     await page.goto(LISTING, { waitUntil: "load" });
-    await inArchivo(page);
+    if (font === "Archivo") await inArchivo(page);
+    const above = "#packs .card:not(:last-child)";
+    expect(await laidOut(page, above)).toBe(false);
 
-    const about = page.locator("#about");
-    const realCount = await about.locator(".refs > li").count();
-    expect(realCount, `Makers list at ${width} px`).toBeGreaterThan(0);
-    const measurements = await about.evaluate((original, maxCount) => {
-      const following = document.querySelector(".titleblock");
-      if (!following) throw new Error("No title block after #about");
+    // Capture document coordinates in the same frame as the jump, before deferred layout can correct them.
+    const landed = await layoutAboveAbout(page, true);
+    await expect(page).toHaveURL(/#about$/);
+    expect(await headingSettles(page, "#about")).toBe("settled");
 
-      const measure = (section: HTMLElement) => {
-        const { top, height } = section.getBoundingClientRect();
-        return {
-          height,
-          below: following.getBoundingClientRect().top - top,
-          laidOut: section.firstElementChild?.checkVisibility({ contentVisibilityAuto: true }),
-        };
-      };
-
-      let section = original;
-      return Array.from({ length: maxCount }, (_, index) => {
-        const count = index + 1;
-        // The intrinsic size can remember a previous layout. A fresh section has no remembered height.
-        const fresh = original.cloneNode(true) as HTMLElement;
-        const list = fresh.querySelector(".refs");
-        if (!list) throw new Error("No Makers list");
-        fresh.style.setProperty("--maker-count", String(count));
-        const items = Array.from({ length: count }, (_, index) => {
-          const item = document.createElement("li");
-          const link = document.createElement("a");
-          link.href = "https://example.com/";
-          link.textContent = `Example Maker ${index + 1}`;
-          item.append(link);
-          return item;
-        });
-        list.replaceChildren(...items);
-        section.replaceWith(fresh);
-        section = fresh;
-
-        const reserved = measure(section);
-        section.style.contentVisibility = "visible";
-        const shown = measure(section);
-        return { count, reserved, shown };
-      });
-    }, realCount + 8);
-
-    for (const [index, { count, reserved, shown }] of measurements.entries()) {
-      const caseName = `${count} makers at ${width} px`;
-      expect(reserved.laidOut, `#about starts skipped with ${caseName}`).toBe(false);
-      expect(shown.laidOut, `#about lays out with ${caseName}`).toBe(true);
-      expect(Math.abs(shown.below - reserved.below), `shift with ${caseName}`).toBeLessThanOrEqual(24);
-
-      const previous = measurements[index - 1];
-      if (previous) {
-        const reservedGrowth = reserved.height - previous.reserved.height;
-        const shownGrowth = shown.height - previous.shown.height;
-        expect(
-          Math.abs(shownGrowth - reservedGrowth),
-          `reserved height growth from ${previous.count} to ${caseName}`,
-        ).toBeLessThanOrEqual(1);
-      }
+    await page.locator(above).last().scrollIntoViewIfNeeded();
+    await expect.poll(() => laidOut(page, above)).toBe(true);
+    const settled = await layoutAboveAbout(page);
+    expect(settled).toHaveLength(landed.length);
+    for (const [index, box] of landed.entries()) {
+      const actual = settled[index];
+      if (!actual) throw new Error(`block ${index + 1} is missing after the jump`);
+      expect(Math.abs(actual.top - box.top), `block ${index + 1} top`).toBeLessThanOrEqual(1);
+      expect(Math.abs(actual.height - box.height), `block ${index + 1} height`).toBeLessThanOrEqual(1);
     }
+  });
+}
+
+for (const width of [1024, 1280]) {
+  test(`Makers uses two columns at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(LISTING);
+    await expect(page.locator("#about ul.refs")).toHaveCSS("column-count", "2");
   });
 }
 

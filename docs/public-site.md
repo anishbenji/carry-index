@@ -619,21 +619,21 @@ sheet as pages get it to `dist/client.sheets/` (`listing.css`, `bag.css`, `notes
 about, sources and 404 pages' sheet), beside the site and never served, where `bun run size` measures each against the
 10 kB whole-site CSS budget, gzip and Brotli, and again at Cloudflare's edge levels.
 
-On the listing, the cards, the comparison table's scroll box on screens narrower than 700 px, the `#map` chart,
-and the `#about` section take `content-visibility: auto`, so the browser lays them out and paints them as they near the
-viewport (site audit P-7, 30 Nov 2026). Until then, `contain-intrinsic-block-size: auto <height>` reserves their height
+On the listing, the cards, the comparison table's scroll box on screens narrower than 700 px, and the `#map` chart
+take `content-visibility: auto`, so the browser lays them out and paints them as they near the viewport
+(site audit P-7, 30 Nov 2026). Until then, `contain-intrinsic-block-size: auto <height>` reserves their height
 (`auto` keeps a box's real height once drawn). The narrow table has a viewport-relative height cap. At wider widths
 the table lays out with its natural height from the start, since platform font metrics can move row-wrap thresholds and
-change the total height by several lines at the same viewport width. Because `#map` and
-`#about` have links and scroll boxes on their edges, they take a 6 px gutter (`margin-inline: -0.375rem; padding-inline:
-0.375rem`) so paint containment never clips their focus rings. It is an extra (ADR-0027): a browser without it draws
-everything at once. A card also takes `overflow: hidden`, the clip paint containment already applies, in a form axe
+change the total height by several lines at the same viewport width. Because `#map` has a scroll box on its edge, it
+takes a 6 px gutter (`margin-inline: -0.375rem; padding-inline: 0.375rem`) so paint containment never clips its focus
+ring. A browser without `content-visibility` draws everything at once (ADR-0027). `#about` is laid out in normal flow.
+A card also takes `overflow: hidden`, the clip paint containment already applies, in a form axe
 reads: a skipped card taller than its reserved height keeps that height while its contents are measured as if laid out, so its
 last links landed on the next card's switches and Lighthouse's axe failed both as overlapping targets (#52). The
 reserved card height is the mean card's, so the comparison table below the cards stays close to its place as they are
 drawn; the tallest card's would push it thousands of pixels down. The heights are measured in Archivo: in
 the system font text wraps differently, so a measurement must wait for the font. The last card is always laid out, so a
-jump to the table lands on its heading whatever that card's height. In `@media print`, all four revert to `content-visibility:
+jump to the table lands on its heading whatever that card's height. In `@media print`, all three revert to `content-visibility:
 visible` and `overflow: visible` so every card prints in full.
 
 The fabric notes, the hub and the glossary do the same with their sections (#85, 4 Dec 2026): each level-2 heading
