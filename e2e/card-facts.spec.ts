@@ -3,6 +3,8 @@ import { expect, test } from "@playwright/test";
 import checklistCredits from "./card-checklist-credits.ts";
 import checklistEdits from "./card-edits-checklist.ts";
 
+const staticTest = test.extend({ javaScriptEnabled: false });
+
 type Source = { href: string; name: string };
 
 interface Fact {
@@ -150,43 +152,46 @@ function checkEdit(edit: Edit, bag: BuiltCard, listing: BuiltCard) {
   checkCopy(edit, bag, listing);
 }
 
-test("the built cards preserve each task 112 edit's facts and sources in its version and surface", async ({ page }) => {
-  await page.goto("/uhmwpe-backpacks");
-  const byBag = new Map<string, Edit[]>();
-  for (const edit of edits) {
-    const group = byBag.get(edit.bag) ?? [];
-    group.push(edit);
-    byBag.set(edit.bag, group);
-  }
-  for (const slug of Object.keys(checklistByBag)) if (!byBag.has(slug)) byBag.set(slug, []);
-  const listing = new Map<string, BuiltCard>();
-  for (const [slug] of byBag) {
-    listing.set(slug, await readCard(page.locator(`#packs #bag-${slug}`)));
-  }
+staticTest(
+  "the built cards preserve each task 112 edit's facts and sources in its version and surface",
+  async ({ page }) => {
+    await page.goto("/uhmwpe-backpacks");
+    const byBag = new Map<string, Edit[]>();
+    for (const edit of edits) {
+      const group = byBag.get(edit.bag) ?? [];
+      group.push(edit);
+      byBag.set(edit.bag, group);
+    }
+    for (const slug of Object.keys(checklistByBag)) if (!byBag.has(slug)) byBag.set(slug, []);
+    const listing = new Map<string, BuiltCard>();
+    for (const [slug] of byBag) {
+      listing.set(slug, await readCard(page.locator(`#packs #bag-${slug}`)));
+    }
 
-  for (const [slug, bagEdits] of byBag) {
-    const card = listing.get(slug);
-    if (!card) throw new Error(`Missing listing card for ${slug}`);
-    await page.goto(`/bags/${slug}`);
-    const bag = await readCard(page.locator(".spec-sheet > .card"));
-    for (const edit of bagEdits) checkEdit(edit, bag, card);
-    for (const [version, listingRows] of Object.entries(card.panes)) {
-      const bagRows = bag.panes[version];
-      const expected = checklistByBag[slug]?.[version] ?? {};
-      const checklist = listingRows.filter(({ checklist }) => checklist);
-      // This is a tripwire. Add each newly sourced row and its version's approved credits with the source-data change.
-      expect(
-        checklist.map(({ label }) => label).sort((a, b) => a.localeCompare(b)),
-        `${slug} ${version} checklist`,
-      ).toEqual(Object.keys(expected).sort((a, b) => a.localeCompare(b)));
-      for (const row of listingRows.filter(({ checklist, label }) => checklist || comparableSpecs.includes(label))) {
-        const context = `${slug} ${version} ${row.label}`;
-        const equivalent = bagRows?.find(({ label }) => label === row.label);
-        expect(equivalent, context).toMatchObject({ metric: row.metric, imperial: row.imperial });
-        expect(row.credits, context).toEqual([]);
-        const urls = expected[row.label];
-        if (urls) expect(hrefs(equivalent?.credits ?? []), context).toEqual(urls);
+    for (const [slug, bagEdits] of byBag) {
+      const card = listing.get(slug);
+      if (!card) throw new Error(`Missing listing card for ${slug}`);
+      await page.goto(`/bags/${slug}`);
+      const bag = await readCard(page.locator(".spec-sheet > .card"));
+      for (const edit of bagEdits) checkEdit(edit, bag, card);
+      for (const [version, listingRows] of Object.entries(card.panes)) {
+        const bagRows = bag.panes[version];
+        const expected = checklistByBag[slug]?.[version] ?? {};
+        const checklist = listingRows.filter(({ checklist }) => checklist);
+        // This is a tripwire. Add each newly sourced row and its version's approved credits with the source-data change.
+        expect(
+          checklist.map(({ label }) => label).sort((a, b) => a.localeCompare(b)),
+          `${slug} ${version} checklist`,
+        ).toEqual(Object.keys(expected).sort((a, b) => a.localeCompare(b)));
+        for (const row of listingRows.filter(({ checklist, label }) => checklist || comparableSpecs.includes(label))) {
+          const context = `${slug} ${version} ${row.label}`;
+          const equivalent = bagRows?.find(({ label }) => label === row.label);
+          expect(equivalent, context).toMatchObject({ metric: row.metric, imperial: row.imperial });
+          expect(row.credits, context).toEqual([]);
+          const urls = expected[row.label];
+          if (urls) expect(hrefs(equivalent?.credits ?? []), context).toEqual(urls);
+        }
       }
     }
-  }
-});
+  },
+);
