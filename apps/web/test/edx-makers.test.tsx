@@ -191,7 +191,6 @@ describe("an archived copy of a source (F-8)", () => {
   }
 
   it("follows the source's own link with a link whose text is exactly 'archived copy', wherever the source is listed", () => {
-    withListing((root) => {});
     const { root, done } = mount(() => <BagPage model={FIRST} drawing={undefined} references={REFERENCES} />);
     try {
       const copies = expectArchivedCopies(root, 1);
