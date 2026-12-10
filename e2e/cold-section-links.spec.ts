@@ -1,0 +1,75 @@
+import type { Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+
+/**
+ * A first visit straight to a section of the listing, on a slow connection: nothing may move while the page arrives.
+ * Only a slow one shows the fault this guards against, where the browser draws the top of the page before the section
+ * has arrived. `listing-heights.spec.ts` covers jumps within a page already loaded.
+ */
+const LISTING = "/uhmwpe-backpacks";
+
+/** Lighthouse's slow 4G: 150 ms latency, 1.6 Mbps down and 750 kbps up, in bytes a second. */
+async function slow4g(page: Page): Promise<void> {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Network.enable");
+  await cdp.send("Network.emulateNetworkConditions", {
+    offline: false,
+    latency: 150,
+    downloadThroughput: (1.6 * 1024 * 1024) / 8,
+    uploadThroughput: (750 * 1024) / 8,
+  });
+}
+
+type Shifts = { total: number; moved: string[] };
+
+/** Starts recording layout shifts before the page's first paint. */
+const watchShifts = (page: Page) =>
+  page.addInitScript(() => {
+    const shifts: Shifts = { total: 0, moved: [] };
+    const record = (entries: PerformanceEntryList) => {
+      for (const entry of entries as unknown as LayoutShift[]) {
+        if (entry.hadRecentInput) continue;
+        shifts.total += entry.value;
+        for (const { node } of entry.sources) {
+          const el = node instanceof Element ? node : node?.parentElement;
+          shifts.moved.push(`${el?.tagName.toLowerCase()}#${el?.id}.${el?.className}`);
+        }
+      }
+    };
+    type LayoutShift = { value: number; hadRecentInput: boolean; sources: { node?: Node | null }[] };
+    const observer = new PerformanceObserver((list) => record(list.getEntries()));
+    observer.observe({ type: "layout-shift", buffered: true });
+    (window as unknown as { shiftsSoFar: () => Shifts }).shiftsSoFar = () => {
+      record(observer.takeRecords());
+      return shifts;
+    };
+  });
+
+for (const width of [412, 1280, 1350]) {
+  for (const section of ["map", "bag", "table", "about"]) {
+    test(`a first visit on slow 4G to the listing's #${section} at ${width} px moves nothing`, async ({
+      page,
+      request,
+      colorScheme,
+    }) => {
+      test.skip(colorScheme === "dark", "the colour scheme changes no layout");
+      let target = section;
+      if (section === "bag") {
+        // The last bag's card, below every other.
+        const ids = [...(await (await request.get(LISTING)).text()).matchAll(/ id="(bag-[a-z0-9-]+)"/g)];
+        target = ids.at(-1)?.[1] ?? "";
+        expect(target, "a bag's card on the listing").not.toBe("");
+      }
+      await page.setViewportSize({ width, height: 900 });
+      await watchShifts(page);
+      await slow4g(page);
+      await page.goto(`${LISTING}#${target}`, { waitUntil: "load" });
+      await page.evaluate(() => document.fonts.ready);
+      // Long enough for the controls module, fetched after the load event, to arrive and run.
+      await page.waitForTimeout(1500);
+      await expect(page.locator(`#${target}`)).toBeInViewport();
+      const shifts = await page.evaluate(() => (window as unknown as { shiftsSoFar: () => Shifts }).shiftsSoFar());
+      expect(shifts, "layout shift over the whole load").toEqual({ total: 0, moved: [] });
+    });
+  }
+}
