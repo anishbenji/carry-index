@@ -176,11 +176,15 @@ export default [
     id: "R7",
     bag: "aer-travel-pack-4-35l",
     versions: {
-      only: [],
+      only: [
+        { row: "Bottle pockets", text: "2 · stretch", urls: ["https://aersf.com/products/travel-pack-4-ultra-35l"] },
+        { row: "Hidden pocket", text: "Yes · tracker", urls: ["https://aersf.com/products/travel-pack-4-ultra-35l"] },
+      ],
     },
     copy: {
+      exactCopy: true,
       section: "maker",
-      text: "Two outside bottle pockets, quick-access front and top pockets, and a hidden pocket for a tracker.",
+      text: "Quick-access front and top pockets.",
       urls: ["https://aersf.com/products/travel-pack-4-ultra-35l"],
       listing: true,
     },
@@ -221,12 +225,27 @@ export default [
     id: "R9",
     bag: "ctactical-ct21-lite",
     versions: {
-      "ULTRA 200X": [],
-      "ULTRA 400X": [],
+      "ULTRA 200X": [
+        {
+          row: "Bottle pockets",
+          text: "2 · external · zip-expandable",
+          urls: ["https://ctactical.com/products/ct21-lite-ultra200x"],
+        },
+        { row: "Luggage pass-through", text: "Yes", urls: ["https://ctactical.com/products/ct21-lite-ultra200x"] },
+      ],
+      "ULTRA 400X": [
+        {
+          row: "Bottle pockets",
+          text: "2 · external · zip-expandable",
+          urls: ["https://ctactical.com/products/ct21-lite-ultra400x"],
+        },
+        { row: "Luggage pass-through", text: "Yes", urls: ["https://ctactical.com/products/ct21-lite-ultra400x"] },
+      ],
     },
     copy: {
+      exactCopy: true,
       section: "maker",
-      text: "Two zip-expandable bottle pockets, a zipped passport pocket and a luggage pass-through.",
+      text: "A zipped passport pocket.",
       urls: [
         "https://ctactical.com/products/ct21-lite-ultra200x",
         "https://ctactical.com/products/ct21-lite-ultra400x",
@@ -291,11 +310,23 @@ export default [
     id: "R14",
     bag: "matador-edx",
     versions: {
-      only: [],
+      only: [
+        {
+          row: "Bottle pockets",
+          text: "2 · external · fold-away",
+          urls: ["https://www.carryology.com/projects/matador-x-carryology-edx-ultra-collection-exclusive-release/"],
+        },
+        {
+          row: "Luggage pass-through",
+          text: "Yes",
+          urls: ["https://www.carryology.com/projects/matador-x-carryology-edx-ultra-collection-exclusive-release/"],
+        },
+      ],
     },
     copy: {
+      exactCopy: true,
       section: "maker",
-      text: "Magnetic fold-away bottle pockets and luggage pass-through",
+      text: "Magnetic bottle pockets.",
       urls: [
         "https://www.matadorequipment.com/products/matador-x-carryology-edx-ultra-backpack",
         "https://web.archive.org/web/20251005131052/https://www.matadorequipment.com/products/matador-x-carryology-edx-ultra-backpack",
@@ -309,10 +340,16 @@ export default [
     id: "C6",
     bag: "tortuga-superlite-backpack",
     versions: {
-      only: [],
+      only: [
+        {
+          row: "Bottle pockets",
+          text: "1 · stretch",
+          urls: ["https://www.tortugabackpacks.com/products/superlite-backpack"],
+        },
+        { row: "Luggage pass-through", text: "No", urls: ["https://nomadsnation.com/tortuga-superlite-review/"] },
+      ],
     },
-    copy: {
-      listing: true,
+    cut: {
       section: "against",
       text: "Single bottle pocket and no luggage pass-through.",
       urls: [
@@ -358,11 +395,18 @@ export default [
     id: "R16",
     bag: "tortuga-superlite-backpack",
     versions: {
-      only: [],
+      only: [
+        {
+          row: "Hip belt",
+          text: "Attachment points · belt sold separately",
+          urls: ["https://www.tortugabackpacks.com/products/superlite-hip-belt"],
+        },
+      ],
     },
     copy: {
+      exactCopy: true,
       section: "maker",
-      text: "Optional hip belt transfers up to 80% of the weight from shoulders to hips.",
+      text: "The hip belt transfers up to 80% of the weight from shoulders to hips.",
       urls: [
         "https://www.kickstarter.com/projects/tortugabackpacks/the-superlite-backpack-by-tortuga",
         "https://mensgear.net/tortuga-superlite-backpack/",
@@ -509,13 +553,32 @@ export default [
     id: "R21",
     bag: "ula-dragonfly-36l",
     versions: {
-      Standard: [],
-      Patchless: [],
-      "Pass Thru": [],
+      Standard: [
+        {
+          row: "Bottle pockets",
+          text: "2 · stretch",
+          urls: ["https://www.ula-equipment.com/product/ultra-36-dragonfly/"],
+        },
+      ],
+      Patchless: [
+        {
+          row: "Bottle pockets",
+          text: "2 · stretch",
+          urls: ["https://www.ula-equipment.com/product/ultra-36l-patchless-dragonfly/"],
+        },
+      ],
+      "Pass Thru": [
+        {
+          row: "Bottle pockets",
+          text: "2 · stretch",
+          urls: ["https://www.ula-equipment.com/product/36l-dragonfly-pass-thru/"],
+        },
+      ],
     },
     copy: {
+      exactCopy: true,
       section: "maker",
-      text: "Two stretch mesh side pockets that take 64 oz bottles.",
+      text: "The mesh side pockets take 64 oz bottles.",
       urls: [
         "https://www.ula-equipment.com/product/ultra-36-dragonfly/",
         "https://www.ula-equipment.com/product/ultra-36l-patchless-dragonfly/",

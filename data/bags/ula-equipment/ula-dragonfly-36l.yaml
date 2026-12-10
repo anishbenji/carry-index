@@ -607,7 +607,7 @@ variants:
       quote: Pass-Through Sleeve
 features:
 - id: dfly36-feat-1
-  text: Two stretch mesh side pockets that take 64 oz bottles.
+  text: 'The mesh side pockets take 64 oz bottles.'
   scope: design
   sources:
   - ula-36l-ultra-dragonfly
@@ -618,7 +618,7 @@ features:
   - 36l-patchless-ultra-dragonfly
   - 36l-dragonfly-pass-thru
   status: approved
-  checked: 'Description on both pages, read 3 Dec 2026: "Two large UltraStretch™ mesh side pockets can fit 64 oz. bottles with ease." The Pass Thru page lists "UltraStretch™ Front + Side Pockets" but gives no bottle size; it says the bag is identical to the standard 36L, so the line covers it too (Anish, 3 Dec 2026). Drafted 3 Dec 2026; Approved by Anish on 3 Dec 2026.'
+  checked: 'Description on both pages, read 3 Dec 2026: "Two large UltraStretch™ mesh side pockets can fit 64 oz. bottles with ease." The Pass Thru page lists "UltraStretch™ Front + Side Pockets" but gives no bottle size; it says the bag is identical to the standard 36L, so the line covers it too (Anish, 3 Dec 2026). Drafted 3 Dec 2026; Approved by Anish on 3 Dec 2026. Anish approved this edit on 10 Dec 2026 (task 112, say it once, item R21).'
 - id: dfly36-feat-2
   text: The laptop sleeve doubles as a sleeve for a hydration bladder.
   scope: design

@@ -29,6 +29,7 @@ interface Edit {
   bag: string;
   versions: Record<string, readonly Fact[]>;
   copy?: RetainedCopy;
+  cut?: Pick<RetainedCopy, "section" | "text" | "urls">;
 }
 
 const edits: readonly Edit[] = checklistEdits;
@@ -157,6 +158,22 @@ function checkEdit(edit: Edit, bag: BuiltCard, listing: BuiltCard) {
     }
   }
   checkCopy(edit, bag, listing);
+  if (edit.cut) {
+    const { section, text, urls } = edit.cut;
+    for (const [surface, card] of [
+      ["listing", listing],
+      ["bag", bag],
+    ] as const) {
+      expect(
+        card.copy[section]?.map((line) => line.text),
+        `${edit.id} ${surface}`,
+      ).not.toContain(text);
+    }
+    const credits = [...Object.values(bag.copy).flat(), ...Object.values(bag.panes).flat()].flatMap(({ credits }) =>
+      hrefs(credits),
+    );
+    expect(credits, `${edit.id} original bag-page sources`).toEqual(expect.arrayContaining([...urls]));
+  }
 }
 
 staticTest(
@@ -184,12 +201,19 @@ staticTest(
       for (const [version, listingRows] of Object.entries(card.panes)) {
         const bagRows = bag.panes[version];
         const expected = checklistByBag[slug]?.[version] ?? {};
-        const checklist = listingRows.filter(({ checklist }) => checklist);
-        // This is a tripwire. Add each newly sourced row and its version's approved credits with the source-data change.
-        expect(
-          checklist.map(({ label }) => label).sort((a, b) => a.localeCompare(b)),
-          `${slug} ${version} checklist`,
-        ).toEqual(Object.keys(expected).sort((a, b) => a.localeCompare(b)));
+        // The exact labels and scoped credits are a tripwire for source-data changes.
+        for (const [surface, rows] of [
+          ["listing", listingRows],
+          ["bag", bagRows],
+        ] as const) {
+          expect(
+            rows
+              ?.filter(({ checklist }) => checklist)
+              .map(({ label }) => label)
+              .sort((a, b) => a.localeCompare(b)),
+            `${slug} ${version} ${surface} checklist`,
+          ).toEqual(Object.keys(expected).sort((a, b) => a.localeCompare(b)));
+        }
         for (const row of listingRows.filter(({ checklist, label }) => checklist || comparableSpecs.includes(label))) {
           const context = `${slug} ${version} ${row.label}`;
           const equivalent = bagRows?.find(({ label }) => label === row.label);

@@ -318,7 +318,7 @@ features:
   was_kind: pro
   status: approved
 - id: slite-feat-2
-  text: Optional hip belt transfers up to 80% of the weight from shoulders to hips.
+  text: 'The hip belt transfers up to 80% of the weight from shoulders to hips.'
   scope: design
   sources:
   - tortuga-kickstarter-superlite
@@ -329,6 +329,7 @@ features:
   replaces: slite-pro-2
   was_kind: pro
   status: approved
+  checked: 'Anish approved this edit on 10 Dec 2026 (task 112, say it once, item R16).'
 claims:
 - id: slite-pro-1
   kind: pro
@@ -473,41 +474,6 @@ claims:
     method: Research subagent found the sources; a separate checking subagent re-opened each one and confirmed the quotes.
   wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''agree to all (on the Superlite heading)''). research/reviews-2026-11-17/merged/slite.json point 4; research/reviews-2026-11-17/merged/slite2.json point 7.'
   added_in: reviews-2026-11-17
-- id: slite-con-2
-  kind: con
-  text: Single bottle pocket and no luggage pass-through.
-  voice: reviewers
-  support: six reviewers and owners agree
-  scope: design
-  basis: review
-  sources:
-  - nomads-nation-tortuga-superlite-review
-  - pack-hacker-superlite-backpack
-  - tortuga-superlite-backpack
-  - hafu-way-there-video-tortuga-superlite
-  - the-perfect-bag-video-tortuga-superlite
-  - kickstarter-superlite-backpack-comments
-  - outen-the-lights-video-tortuga-superlite-pack-with-me
-  observed_on:
-  - superlite-backpack
-  status: approved
-  source_notes:
-  - source: nomads-nation-tortuga-superlite-review
-    about: same build
-  - source: pack-hacker-superlite-backpack
-    about: same build
-  - source: tortuga-superlite-backpack
-    about: same build; lists one stretch bottle pocket, no pass-through mentioned
-  - source: hafu-way-there-video-tortuga-superlite
-    about: same build; first impressions after a couple of days; bag sent by Tortuga, not paid
-  - source: the-perfect-bag-video-tortuga-superlite
-    about: same build (white prototype); used on a four-day trip; prototype lent by Tortuga
-  - source: kickstarter-superlite-backpack-comments
-    about: same build; a backer's comments after his bag arrived, on Tortuga's campaign page
-  - source: outen-the-lights-video-tortuga-superlite-pack-with-me
-    about: same build (black); a launch-day packing demo; purchase links, sample status not stated
-  replaces: slite-con-2
-  wording_note: 'Both hands-on reviews note one bottle pocket and no pass-through; Tortuga''s page agrees. 17 Nov 2026: support widened with Hafu Way There, The Perfect Bag, Kickstarter backer comments, outen the lights (research/reviews-2026-11-17/merged/slite.json points 5, 6; research/reviews-2026-11-17/merged/slite2.json points 8, 9); was ''reviewers agree''. Hafu Way There, The Perfect Bag and a Kickstarter backer note the single bottle pocket (two of them say they can live with it); outen the lights and Pack Hacker''s video confirm there is no luggage pass-through. 2 Dec 2026, F-6 copy review: full stop added.'
 - id: slite-con-3
   kind: con
   text: Does not stand fully upright on its own.
@@ -782,6 +748,7 @@ legacy:
       about: same build; lists one stretch bottle pocket, no pass-through mentioned
     outcome:
     - 'slite-con-2: kept.'
+    - 'slite-con-2 ("Single bottle pocket and no luggage pass-through.") cut on 10 Dec 2026, since Bottle pockets and Luggage pass-through now carry both facts. Anish approved this edit on 10 Dec 2026 (task 112, say it once, item C6).'
   - id: slite-con-3
     kind: con
     text: Won’t stand upright on its own

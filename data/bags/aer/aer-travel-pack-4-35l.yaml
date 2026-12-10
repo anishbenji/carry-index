@@ -223,14 +223,14 @@ variants:
       quote: Luggage handle pass-through
 features:
 - id: tp435-feat-2
-  text: Two outside bottle pockets, quick-access front and top pockets, and a hidden pocket for a tracker.
+  text: 'Quick-access front and top pockets.'
   scope: design
   sources:
   - aer-travel-pack-4-ultra-35l
   applies_to:
   - travel-pack-4-ultra-35l
   status: approved
-  checked: 'Feature list of Aer''s page, read 7 Dec 2026: "Dual exterior water bottle pockets", "Quick-access front and top pockets", "Hidden smart tracker pocket". Drafted 7 Dec 2026; Anish read and approved this wording on 9 Dec 2026 (his answer to proposals/aer-lines.md: ''Yes'').'
+  checked: 'Feature list of Aer''s page, read 7 Dec 2026: "Dual exterior water bottle pockets", "Quick-access front and top pockets", "Hidden smart tracker pocket". Drafted 7 Dec 2026; Anish read and approved this wording on 9 Dec 2026 (his answer to proposals/aer-lines.md: ''Yes''). Anish approved this edit on 10 Dec 2026 (task 112, say it once, item R7).'
 - id: tp435-feat-3
   text: 'Grab handles on all sides.'
   scope: design
