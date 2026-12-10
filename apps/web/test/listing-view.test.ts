@@ -111,8 +111,8 @@ describe("links", () => {
     expect(sourceCreditName({ name: "Example Maker", checked: "2026-11-13" }, "weight", "Test Bag 20L")).toBe(
       "Example Maker: weight source for the Test Bag 20L, checked 13 Nov 2026",
     );
-    expect(madeInLinkName({ name: "Example Shop" }, "Test Bag 20L")).toBe(
-      "Example Shop: where the Test Bag 20L is made",
+    expect(madeInLinkName({ source: { name: "Example Shop" }, checked: "2026-11-17" }, "Test Bag 20L")).toBe(
+      "Example Shop: where the Test Bag 20L is made, checked 17 Nov 2026",
     );
     expect(referenceName({ name: "Example Reviews", title: "A long test" })).toBe("Example Reviews: A long test");
     expect(referenceName({ name: "Example Maker", title: null })).toBe("Example Maker");

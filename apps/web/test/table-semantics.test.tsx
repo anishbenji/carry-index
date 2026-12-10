@@ -81,7 +81,7 @@ describe("the comparison table's markup (A-4, A-5, A-6, A-9, A-15, A-16)", () =>
     ]);
   });
 
-  it("keeps the model name and version count in the row header and moves maker, origin and source to a Maker column", () => {
+  it("keeps the model name and version count in the row header and puts the maker name in a Maker column", () => {
     const { root } = listing();
     const heads = [...root.querySelectorAll("#table thead th")].map(headText);
     expect(heads).toContain("Maker");
@@ -93,14 +93,7 @@ describe("the comparison table's markup (A-4, A-5, A-6, A-9, A-15, A-16)", () =>
       'Test Bag <20L> & "Co"',
     ]);
     for (const tr of rows) expect(tr.querySelectorAll('th[scope="row"] a')).toHaveLength(1);
-    expect(rows.map((tr) => text(tr.children[makerCol]))).toEqual([
-      "Example Maker · made in Testland (Example Shop, 17 Nov 2026)",
-      "Second Maker",
-    ]);
-    expect(rows[0]?.children[makerCol]?.querySelector("a")?.getAttribute("aria-label")).toBe(
-      "Example Shop: where the Example Pack 30L is made, checked 17 Nov 2026",
-    );
-    expect(text(rows[0]?.children[makerCol]?.querySelector('span[aria-hidden="true"]'))).toBe(", 17 Nov 2026");
+    expect(rows.map((tr) => text(tr.children[makerCol]))).toEqual(["Example Maker", "Second Maker"]);
   });
 
   it("adds a sortable Class column, so the table carries the chart's build class too", () => {

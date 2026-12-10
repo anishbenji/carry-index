@@ -327,7 +327,7 @@ describe("ListingPage", () => {
           "●812 (best)–○1 234 g (weakest)●1.79 (best)–○2.7 lb (weakest)",
           "●27.1 (best)–41.1 g/L11.0–●16.7 L/lb (best)",
           "$199 – ○$249 (weakest)",
-          "Example Maker · made in Testland (Example Shop, 17 Nov 2026)",
+          "Example Maker",
           "Ultralight",
           "15.5″ / 16″",
           "Clamshell",
@@ -701,6 +701,24 @@ describe("BagPage", () => {
       // on the listing card.
       expect(specValues(root, "Fabric")).toEqual(["ULTRA 200X", "ULTRA 400X"]);
       expect(specValues(root, "Weight")).toEqual(["812 g per Example Maker", "1 234 g per Example Maker"]);
+      expect(specValues(root, "Made in")).toEqual(["Testland per Example Shop", "Testland per Example Shop"]);
+      expect(
+        specCells(root, "Made in").map((dd) => {
+          const link = dd.querySelector("a");
+          return [link?.getAttribute("href"), text(link), link?.getAttribute("aria-label")];
+        }),
+      ).toEqual([
+        [
+          "https://shop.example.com/heavy",
+          "Example Shop",
+          "Example Shop: where the Example Pack 30L (Light) is made, checked 17 Nov 2026",
+        ],
+        [
+          "https://shop.example.com/heavy",
+          "Example Shop",
+          "Example Shop: where the Example Pack 30L (Heavy) is made, checked 17 Nov 2026",
+        ],
+      ]);
       // Beside each build's own figure, the range across the builds, low to high in each unit system.
       expect(specValues(root, "Grams / litreLitres / pound")).toEqual([
         "27.1 g/L 27.1–41.1 g/L11.0–16.7 L/lb across its versions",

@@ -593,6 +593,8 @@ th[aria-sort="descending"] .sort-ind::after {
   .table-scroll {
     max-height: max(75svh, 14rem);
     overflow: auto;
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 673px;
   }
   /* A link focused by keyboard scrolls clear of the held header row (WCAG 2.4.11). The margin sits on the link, not as
      scroll padding on the box, which WebKit before Safari 27 ignores when it scrolls focus into view. */
@@ -640,9 +642,6 @@ th[aria-sort="descending"] .sort-ind::after {
   .table-scroll tbody .sticky {
     overflow-wrap: anywhere;
   }
-  .sub-more {
-    display: none;
-  }
 }
 @media screen and (max-width: 399.98px) {
   .table-scroll table {
@@ -675,10 +674,11 @@ th[aria-sort="descending"] .sort-ind::after {
   }
 }
 
-/* Below the fold the cards and the comparison table (2,439 of the page's 2,785 elements; 2,608 with the chart and
-   about sections) are laid out and painted only as they near the viewport (site audit P-7). Until then each takes the
-   height given here: the mean card and the section heights as measured in Chromium, in Archivo (a page that kept the
-   system font wraps differently), at 320, 390, 800, 1,024 and 1,280 px (in both unit systems); `auto` keeps a box's real height once it has been drawn.
+/* Below the fold, cards and sections with reserved heights are laid out and painted as they near the viewport
+   (site audit P-7). The comparison table is skipped only when its scroll box is capped on narrow screens. At wider
+   widths, the natural height accounts for rows wrapping at different widths across fonts and platforms.
+   Reserves use the mean card and section heights measured in Chromium in Archivo, in both unit systems.
+   `auto` keeps a box's real height once it has been drawn.
    A typical height, not the tallest: when cards are drawn, what lies below stays put rather than jumping by thousands
    of pixels. Find in page, the jump links to `#bag-…` and the sort and filter island reach skipped content as usual.
    Paint containment clips what a box contains to its edge, so only boxes whose focus rings stay inside take it: a
@@ -693,7 +693,6 @@ th[aria-sort="descending"] .sort-ind::after {
    rule is drawn inside the gutter so it stays the width of the other sections' rules. Their heights here are content
    heights, without the section's padding and rule. */
 #packs .card,
-.table-scroll,
 #map {
   content-visibility: auto;
 }
@@ -765,9 +764,6 @@ th[aria-sort="descending"] .sort-ind::after {
   contain-intrinsic-block-size: auto 2154px;
   overflow: hidden;
 }
-.table-scroll {
-  contain-intrinsic-block-size: auto 673px;
-}
 @media (min-width: 360px) {
   #map {
     contain-intrinsic-block-size: auto 751px;
@@ -782,12 +778,6 @@ th[aria-sort="descending"] .sort-ind::after {
   }
   #packs .card {
     contain-intrinsic-block-size: auto 1418px;
-  }
-  .table-scroll {
-    contain-intrinsic-block-size: auto 3487px;
-  }
-  :root[data-units="imperial"] .table-scroll {
-    contain-intrinsic-block-size: auto 3718px;
   }
 }
 @media (min-width: 900px) {
@@ -804,12 +794,6 @@ th[aria-sort="descending"] .sort-ind::after {
   }
   :root[data-units="imperial"] #packs .card {
     contain-intrinsic-block-size: auto 943px;
-  }
-  .table-scroll {
-    contain-intrinsic-block-size: auto 2148px;
-  }
-  :root[data-units="imperial"] .table-scroll {
-    contain-intrinsic-block-size: auto 2713px;
   }
   #map {
     contain-intrinsic-block-size: auto 830px;

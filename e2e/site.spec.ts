@@ -1150,21 +1150,13 @@ test("on a narrow phone a weight's note leaves the weight column in view, in bot
   }
 });
 
-test("on a phone the maker column keeps the maker alone, and a wider screen shows the rest of that line", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 375, height: 740 });
+test("the maker column shows the maker name", async ({ page }) => {
   await page.goto(LISTING);
-  // A row with something to leave out: a country of origin or a build count.
   const maker = page
     .locator('.table-scroll tbody tr[data-maker="Db Journey"] td[data-sort-value="Db Journey"]')
     .first();
-  const more = maker.locator(".sub-more");
-  await expect(more).toHaveText(/\S/);
   await expect(maker).toBeVisible();
-  await expect(more).toBeHidden();
-  await page.setViewportSize({ width: 700, height: 740 });
-  await expect(more).toBeVisible();
+  await expect(maker).toHaveText("Db Journey");
 });
 
 test("on a phone, tabbing to a model link under the held header scrolls it clear (WCAG 2.4.11)", async ({ page }) => {

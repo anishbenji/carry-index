@@ -105,8 +105,9 @@ const laidOut = (page: Page, selector: string) =>
 for (const { width, units, target, above } of [
   { width: 320, units: "metric", target: "#table", above: "#packs .card:not(:last-child)" },
   { width: 1024, units: "metric", target: "#table", above: "#packs .card:not(:last-child)" },
-  { width: 1024, units: "metric", target: "#about", above: ".table-scroll" },
-  { width: 1280, units: "imperial", target: "#about", above: ".table-scroll" },
+  { width: 390, units: "metric", target: "#about", above: ".table-scroll" },
+  { width: 1024, units: "metric", target: "#about", above: "#packs .card:not(:last-child)" },
+  { width: 1280, units: "imperial", target: "#about", above: "#packs .card:not(:last-child)" },
 ]) {
   test(`a first jump to ${target} at ${width} px (${units}) lands on its heading and stays there`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
@@ -174,6 +175,7 @@ test("the comparison table is no tab stop on a wide screen when it is taller tha
         return value;
       },
     });
+    el.style.contentVisibility = "auto";
     el.style.containIntrinsicBlockSize = "200px";
     for (let frame = 0; frame < 120 && readings.length === 0; frame++) {
       await new Promise((r) => requestAnimationFrame(r));
@@ -270,5 +272,77 @@ for (const width of [320, 390, 800, 1024]) {
         ).toBeLessThanOrEqual(1);
       }
     }
+  });
+}
+
+// Include both sides of the mobile cap and every previously measured desktop wrapping edge.
+const TABLE_RANGE_EDGES = [
+  320, 390, 699, 700, 899, 900, 1070, 1071, 1081, 1082, 1099, 1100, 1120, 1121, 1125, 1126, 1130, 1131, 1136, 1137,
+  1149, 1160, 1178, 1279, 1280, 1440, 1920,
+] as const;
+
+for (const [units, font] of [
+  ["metric", "Archivo"],
+  ["imperial", "Archivo"],
+  ["metric", "system font"],
+  ["imperial", "system font"],
+] as const) {
+  test(`what follows .table-scroll stays in place at every range edge in ${font} (${units})`, async ({ page }) => {
+    await page.setViewportSize({ width: TABLE_RANGE_EDGES[0], height: 900 });
+    await page.addInitScript((value) => localStorage.setItem("cj-units", value), units);
+    if (font === "system font") await page.route("**/*.woff2", (route) => route.abort());
+    await page.goto(LISTING, { waitUntil: "load" });
+    if (font === "Archivo") await inArchivo(page);
+    expect(await page.locator("html").getAttribute("data-units")).toBe(units === "imperial" ? units : null);
+
+    const over: string[] = [];
+    for (const width of TABLE_RANGE_EDGES) {
+      await page.setViewportSize({ width, height: 900 });
+      const { reserved, shown } = await page.evaluate(() => {
+        const original = document.querySelector<HTMLElement>(".table-scroll");
+        const following = document.querySelector<HTMLElement>("#about");
+        if (!original || !following) throw new Error("Missing .table-scroll or #about");
+
+        const measure = (box: HTMLElement) => {
+          const { top } = box.getBoundingClientRect();
+          return {
+            below: following.getBoundingClientRect().top - top,
+            laidOut: box.firstElementChild?.checkVisibility({ contentVisibilityAuto: true }),
+          };
+        };
+
+        // Clone fresh so `auto` cannot carry a remembered layout height from the previous width.
+        const fresh = original.cloneNode(true) as HTMLElement;
+        fresh.style.removeProperty("content-visibility");
+        original.replaceWith(fresh);
+
+        const reserved = measure(fresh);
+        fresh.style.contentVisibility = "visible";
+        const shown = measure(fresh);
+        return { reserved, shown };
+      });
+
+      const capped = width < 700;
+      expect(reserved.laidOut, `.table-scroll initially laid out at ${width} px (${units})`).toBe(!capped);
+      expect(shown.laidOut, `.table-scroll lays out at ${width} px (${units})`).toBe(true);
+      const shift = shown.below - reserved.below;
+      if (Math.abs(shift) > (capped ? 24 : 0)) {
+        over.push(`${width} px (${units}): ${shift.toFixed(1)} px`);
+      }
+    }
+    expect(over, "shifts beyond 24 px on narrow screens or any shift on wider screens").toEqual([]);
+  });
+}
+
+for (const width of [390, 700, 1100, 1280]) {
+  test(`a first jump to #about at ${width} px settles when the page keeps the system font`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.route("**/*.woff2", (route) => route.abort());
+    await page.goto(LISTING, { waitUntil: "load" });
+    expect(await laidOut(page, ".table-scroll"), "only the capped table is skipped at first").toBe(width >= 700);
+    await page.locator('.jump a[href="#about"]').click();
+    await expect(page).toHaveURL(/#about$/);
+    expect(await headingSettles(page, "#about")).toBe("settled");
+    expect(await laidOut(page, ".table-scroll"), ".table-scroll is laid out by the jump").toBe(true);
   });
 }

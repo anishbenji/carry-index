@@ -644,10 +644,10 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
               {made().country}{" "}
               <span class="sub">
                 per{" "}
-                <ExtLink href={made().source.url} name={madeInLinkName(made().source, props.subject)}>
+                <ExtLink href={made().source.url} name={madeInLinkName(made(), props.subject)}>
                   {made().source.name}
                 </ExtLink>
-                <ArchivedCopy href={made().source.archived} name={madeInLinkName(made().source, props.subject)} />
+                <ArchivedCopy href={made().source.archived} name={madeInLinkName(made(), props.subject)} />
               </span>
             </dd>
           </div>
