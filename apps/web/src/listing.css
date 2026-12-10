@@ -742,8 +742,9 @@ th[aria-sort="descending"] .sort-ind::after {
   content-visibility: visible;
 }
 /* On such a visit the table shows once all of it has arrived: a row that arrives late can widen a column and move the
-   rows already painted. Until then it is the last child of its section, as a status line always follows it. */
-:root[data-js*="#"] .table-scroll:last-child {
+   rows already painted. What follows it in its section, a status line, shows it has all arrived (`:last-child` would not
+   do: Chromium matches it only once the whole section has). */
+:root[data-js*="#"] .table-scroll:not(:has(+ *)) {
   visibility: hidden;
 }
 @media print {
