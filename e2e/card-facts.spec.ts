@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import checklistCredits from "./card-checklist-credits.ts";
 import checklistEdits from "./card-edits-checklist.ts";
 import specEdits from "./card-edits-specs.ts";
+import sourcedSpecs from "./card-sourced-specs.ts";
 
 const staticTest = test.extend({ javaScriptEnabled: false });
 
@@ -30,10 +31,15 @@ interface Edit {
   bag: string;
   versions: Record<string, readonly Fact[]>;
   copy?: RetainedCopy;
+  exactFacts?: boolean;
   cut?: Pick<RetainedCopy, "section" | "text" | "urls">;
 }
 
-const edits: readonly Edit[] = [...checklistEdits, ...specEdits];
+const edits: readonly Edit[] = [
+  ...checklistEdits,
+  ...specEdits,
+  ...sourcedSpecs.map((source) => ({ id: "#143", exactFacts: true, ...source })),
+];
 const checklistByBag: Record<string, Record<string, Record<string, string[]>>> = checklistCredits;
 const reviewSection: Record<string, string> = {
   maker: ".maker-says li",
@@ -147,14 +153,22 @@ function checkEdit(edit: Edit, bag: BuiltCard, listing: BuiltCard) {
       ] as const) {
         const context = `${edit.id} ${edit.bag} ${version} ${surface} ${fact.row}: ${fact.text}`;
         const row = rows?.find(({ label }) => label === fact.row);
-        expect(normalized(row?.metric ?? ""), context).toContain(normalized(fact.text));
-        expect(normalized(row?.imperial ?? ""), context).toContain(normalized(fact.imperial ?? fact.text));
+        if (edit.exactFacts) {
+          expect(row, context).toMatchObject({ metric: fact.text, imperial: fact.imperial ?? fact.text });
+        } else {
+          expect(normalized(row?.metric ?? ""), context).toContain(normalized(fact.text));
+          expect(normalized(row?.imperial ?? ""), context).toContain(normalized(fact.imperial ?? fact.text));
+        }
         if (surface === "listing" && fact.row !== "Fabric") continue;
         const credits =
           fact.row === "Zips"
             ? row?.entries.find(({ text }) => normalized(text) === normalized(fact.text))?.credits
             : row?.credits.filter(({ name }) => !fact.creditLabel || name.includes(`${fact.creditLabel} source for`));
-        expect(hrefs(credits ?? []), context).toEqual(expect.arrayContaining([...fact.urls]));
+        if (edit.exactFacts) {
+          expect(hrefs(credits ?? []), context).toEqual(fact.urls);
+        } else {
+          expect(hrefs(credits ?? []), context).toEqual(expect.arrayContaining([...fact.urls]));
+        }
       }
     }
   }

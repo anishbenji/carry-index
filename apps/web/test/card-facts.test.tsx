@@ -166,6 +166,11 @@ it.each([
   ["Clamshell", "Full clamshell opening", "Full clamshell opening"],
   ["Full clamshell opening", "Clamshell", "Full clamshell opening"],
   ["Clamshell", "Clamshell that opens flat like a suitcase", "Clamshell that opens flat like a suitcase"],
+  [
+    "Main compartment opens flat, up to 180°; separate Plus compartment",
+    "opens flat, up to 180 degrees",
+    "Main compartment opens flat, up to 180°; separate Plus compartment",
+  ],
 ] as const)("keeps the more specific Opening wording (%s, %s)", (opening, words, expected) => {
   const base = CATALOGUE.models[1]?.builds[0];
   if (!base) throw new Error("No single-build fixture");

@@ -72,8 +72,9 @@ export function openingFact(build: PublicBuild) {
       sources: [incoming.source],
     };
   }
-  const before = old.toLowerCase();
-  const after = incoming.words.toLowerCase().replace(/ (?:opening|backpack|panel bags)$/, "");
+  const comparable = (text: string) => text.toLowerCase().replace(/(\d+)\s*degrees?\b/g, "$1°");
+  const before = comparable(old);
+  const after = comparable(incoming.words).replace(/ (?:opening|backpack|panel bags)$/, "");
   let text = old;
   if (!before.includes(after)) {
     text = after.includes(before) ? incoming.words : `${old} · ${incoming.words}`;
