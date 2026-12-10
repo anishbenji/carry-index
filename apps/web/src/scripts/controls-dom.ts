@@ -122,12 +122,17 @@ export function sayBuild(input: HTMLInputElement): void {
 const SCROLL_BOXES = ".table-scroll, .table-wrap, .chart-wrap";
 
 /**
- * Whether a box's height is only the one reserved for it until it is laid out (`content-visibility: auto`,
- * listing.css), so content taller than it is no scroll. A box with a height cap keeps that height and does scroll.
+ * Whether a box scrolls. A box whose content is skipped until it is laid out (`content-visibility: auto`, listing.css)
+ * has only its reserved height and reports no overflow, so its sizes say nothing. A skipped box with a height cap (the
+ * phone's comparison table) counts as scrolling: its table is wider than any screen the cap applies to, and it keeps
+ * its tab stop rather than gaining it only once drawn, which a keyboard already inside the table would miss. The
+ * resize observer measures it for real once it is drawn.
  */
-function onlyReserved(box: HTMLElement): boolean {
+function boxScrolls(box: HTMLElement): boolean {
+  if (box.scrollWidth > box.clientWidth) return true;
   const skipped = box.firstElementChild?.checkVisibility?.({ contentVisibilityAuto: true }) === false;
-  return skipped && !(Number.parseFloat(getComputedStyle(box).maxHeight) > 0);
+  if (!skipped) return box.scrollHeight > box.clientHeight;
+  return Number.parseFloat(getComputedStyle(box).maxHeight) > 0;
 }
 
 /**
@@ -137,9 +142,7 @@ function onlyReserved(box: HTMLElement): boolean {
  */
 function scrollBoxWrites(doc: Document): () => void {
   const boxes = [...doc.querySelectorAll<HTMLElement>(SCROLL_BOXES)];
-  const scrolls = boxes.map(
-    (box) => box.scrollWidth > box.clientWidth || (box.scrollHeight > box.clientHeight && !onlyReserved(box)),
-  );
+  const scrolls = boxes.map(boxScrolls);
   return () => {
     boxes.forEach((box, i) => {
       if (scrolls[i]) {

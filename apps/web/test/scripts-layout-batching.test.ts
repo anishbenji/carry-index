@@ -216,6 +216,30 @@ describe("the scroll boxes", () => {
       for (const box of boxes) box.remove();
     }
   });
+
+  it("keep a tab stop on a box with a height cap while its content is skipped, which reports no overflow", () => {
+    // Chromium gives skipped content no layout, so the box's scroll sizes equal its client sizes until it is drawn.
+    const skipped = (maxHeight: string) => {
+      const box = document.createElement("section");
+      box.className = "table-scroll";
+      box.style.maxHeight = maxHeight;
+      box.setAttribute("tabindex", "0");
+      const sizes = { scrollWidth: 300, clientWidth: 300, scrollHeight: 600, clientHeight: 600 };
+      for (const [prop, value] of Object.entries(sizes)) Object.defineProperty(box, prop, { value });
+      const table = document.createElement("table");
+      table.checkVisibility = (options) => !options?.contentVisibilityAuto;
+      box.append(table);
+      document.body.append(box);
+      return box;
+    };
+    const boxes = [skipped("600px"), skipped("none")];
+    try {
+      syncScrollBoxes(document);
+      expect(boxes.map((box) => box.getAttribute("tabindex"))).toEqual(["0", null]);
+    } finally {
+      for (const box of boxes) box.remove();
+    }
+  });
 });
 
 describe("initControls on a fabric note", () => {
