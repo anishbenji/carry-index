@@ -1,3 +1,3 @@
 ### Removed
 
-- The per-bag review links from the UHMWPE backpack listing's About and references section. Reviews and sources stay on each bag's page, and the Makers list stays.
+- The per-bag review links from the UHMWPE backpack listing's About and references section. Each bag's page links to its reviews and sources.

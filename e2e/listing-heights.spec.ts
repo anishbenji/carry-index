@@ -205,23 +205,49 @@ test("the comparison table is no tab stop on a wide screen when it is taller tha
   await expect(page.locator(".table-scroll")).not.toHaveAttribute("tabindex");
 });
 
-test("what follows #about stays in place after jumping to #about at 1,024 px", async ({ page }) => {
-  await page.setViewportSize({ width: 1024, height: 900 });
-  await page.goto(LISTING, { waitUntil: "load" });
-  await inArchivo(page);
-  const below = () =>
-    page.evaluate(() => {
-      const top = (selector: string) => document.querySelector(selector)?.getBoundingClientRect().top ?? Number.NaN;
-      return top(".titleblock") - top("#about");
+const layoutAboveAbout = (page: Page, jump = false) =>
+  page.evaluate((jump) => {
+    if (jump) document.querySelector<HTMLAnchorElement>('.jump a[href="#about"]')?.click();
+    return [...document.querySelectorAll("#map, #packs .card, .table-scroll")].map((el) => {
+      const { top, height } = el.getBoundingClientRect();
+      return { top: top + window.scrollY, height };
     });
-  const before = await below();
-  await page.locator('.jump a[href="#about"]').click();
-  expect(await headingSettles(page, "#about")).toBe("settled");
-  expect(Math.abs((await below()) - before)).toBeLessThanOrEqual(1);
-  await page.locator(".titleblock").scrollIntoViewIfNeeded();
-  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-  expect(Math.abs((await below()) - before)).toBeLessThanOrEqual(1);
-});
+  }, jump);
+
+for (const font of ["Archivo", "system"]) {
+  test(`jumping to #about with the ${font} font keeps the layout above it stable`, async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 900 });
+    if (font === "system") await page.route("**/*.woff2", (route) => route.abort());
+    await page.goto(LISTING, { waitUntil: "load" });
+    if (font === "Archivo") await inArchivo(page);
+    const above = "#packs .card:not(:last-child)";
+    expect(await laidOut(page, above)).toBe(false);
+
+    // Capture document coordinates in the same frame as the jump, before deferred layout can correct them.
+    const landed = await layoutAboveAbout(page, true);
+    await expect(page).toHaveURL(/#about$/);
+    expect(await headingSettles(page, "#about")).toBe("settled");
+
+    await page.locator(above).last().scrollIntoViewIfNeeded();
+    await expect.poll(() => laidOut(page, above)).toBe(true);
+    const settled = await layoutAboveAbout(page);
+    expect(settled).toHaveLength(landed.length);
+    for (const [index, box] of landed.entries()) {
+      const actual = settled[index];
+      if (!actual) throw new Error(`block ${index + 1} is missing after the jump`);
+      expect(Math.abs(actual.top - box.top), `block ${index + 1} top`).toBeLessThanOrEqual(1);
+      expect(Math.abs(actual.height - box.height), `block ${index + 1} height`).toBeLessThanOrEqual(1);
+    }
+  });
+}
+
+for (const width of [1024, 1280]) {
+  test(`Makers uses two columns at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(LISTING);
+    await expect(page.locator("#about ul.refs")).toHaveCSS("column-count", "2");
+  });
+}
 
 // Include both sides of the mobile cap and every previously measured desktop wrapping edge.
 const TABLE_RANGE_EDGES = [

@@ -512,6 +512,12 @@ th[aria-sort="descending"] .sort-ind::after {
 .about-p {
   max-width: 44rem;
 }
+/* Two 24rem columns fit after the column gap, the sheet's padding and its border. */
+@media (min-width: calc(56.5rem + 2px)) {
+  #about ul.refs {
+    columns: 2;
+  }
+}
 .about-p + .about-p {
   margin-top: 0.625rem;
 }
@@ -735,12 +741,13 @@ th[aria-sort="descending"] .sort-ind::after {
 }
 @media print {
   #packs .card,
-  .table-scroll,
-  #map {
+  .table-scroll {
     content-visibility: visible;
     overflow: visible;
   }
   #map {
+    content-visibility: visible;
+    overflow: visible;
     margin-inline: 0;
     padding-inline: 0;
     border-top-color: var(--line);

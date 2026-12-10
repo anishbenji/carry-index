@@ -626,8 +626,8 @@ take `content-visibility: auto`, so the browser lays them out and paints them as
 the table lays out with its natural height from the start, since platform font metrics can move row-wrap thresholds and
 change the total height by several lines at the same viewport width. Because `#map` has a scroll box on its edge, it
 takes a 6 px gutter (`margin-inline: -0.375rem; padding-inline: 0.375rem`) so paint containment never clips its focus
-ring. `#about` stays in normal flow. It is an extra (ADR-0027): a browser without it draws
-everything at once. A card also takes `overflow: hidden`, the clip paint containment already applies, in a form axe
+ring. A browser without `content-visibility` draws everything at once (ADR-0027). `#about` is laid out in normal flow.
+A card also takes `overflow: hidden`, the clip paint containment already applies, in a form axe
 reads: a skipped card taller than its reserved height keeps that height while its contents are measured as if laid out, so its
 last links landed on the next card's switches and Lighthouse's axe failed both as overlapping targets (#52). The
 reserved card height is the mean card's, so the comparison table below the cards stays close to its place as they are
