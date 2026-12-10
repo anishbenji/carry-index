@@ -515,26 +515,6 @@ th[aria-sort="descending"] .sort-ind::after {
 .about-p + .about-p {
   margin-top: 0.625rem;
 }
-.about-bags {
-  list-style: none;
-  padding: 0;
-  margin-top: 0.375rem;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.125rem 0.875rem;
-}
-/* Each link at least 24 px high (WCAG 2.2 target size). */
-.about-bags a {
-  display: inline-block;
-  padding: 0.25rem 0;
-  color: var(--ink);
-  text-decoration: underline;
-  text-decoration-color: var(--line);
-  text-underline-offset: 2px;
-}
-.about-bags a:hover {
-  text-decoration-color: currentColor;
-}
 .titleblock {
   border: 1.5px solid var(--edge);
   display: grid;
@@ -687,78 +667,21 @@ th[aria-sort="descending"] .sort-ind::after {
    has its contents measured as if laid out, so its last links would land on the next card's switches, and
    Lighthouse's axe fails both as overlapping targets (#52); axe counts what lies wholly outside a box with
    `overflow: hidden` as off screen. A browser without the property draws everything at once.
-   The chart and the references (from about 1,900 px down on a phone) are skipped the same way, so the first paint
-   lays out neither the chart's SVG nor the references' columns (#52, LCP). Their links and the chart's scroll box
-   sit on the section's edge, so each takes a gutter wider than a focus ring reaches (2 px, offset 2 px), and its top
-   rule is drawn inside the gutter so it stays the width of the other sections' rules. Their heights here are content
-   heights, without the section's padding and rule. */
+   The chart (from about 1,900 px down on a phone) is skipped the same way, so the first paint does not lay out its SVG
+   (#52, LCP). Its scroll box sits on the section's edge, so it takes a gutter wider than a focus ring reaches (2 px,
+   offset 2 px), and its top rule is drawn inside the gutter so it stays the width of the other sections' rules. Its
+   height here is the content height, without the section's padding and rule. */
 #packs .card,
 #map {
   content-visibility: auto;
 }
-#map,
-#about {
+#map {
   margin-inline: -0.375rem;
   padding-inline: 0.375rem;
   overflow: hidden;
   border-top-color: transparent;
   background: linear-gradient(var(--line), var(--line)) 0.375rem 0 / calc(100% - 0.75rem) 1px no-repeat border-box;
-}
-#map {
   contain-intrinsic-block-size: auto 823px;
-}
-#about {
-  --about-copy-height: 435px;
-  --maker-columns: 1;
-}
-@supports (contain-intrinsic-block-size: auto calc(round(up, 1, 1) * 1lh)) {
-  #about {
-    /* Reserve the copy and review links, then add the Makers heading and one line box plus padding per row. */
-    content-visibility: auto;
-    contain-intrinsic-block-size: auto
-      calc(
-        var(--about-copy-height) +
-        min(1, var(--maker-count, 0)) *
-        3.5rem +
-        round(up, var(--maker-count, 0) / var(--maker-columns), 1) *
-        (1lh + 0.5rem)
-      );
-  }
-}
-#about ul.refs {
-  columns: var(--maker-columns) auto;
-}
-/* Two 24rem columns fit after the column gap, the sheet's padding and its border. */
-@media (min-width: calc(56.5rem + 2px)) {
-  #about {
-    --maker-columns: 2;
-  }
-}
-/* The copy and review links wrap independently of the Makers columns. */
-@media (min-width: 355px) {
-  #about {
-    --about-copy-height: 389px;
-  }
-}
-@media (min-width: 395px) {
-  #about {
-    --about-copy-height: 334px;
-  }
-}
-@media (min-width: 495px) {
-  #about {
-    --about-copy-height: 284px;
-  }
-}
-@media (min-width: 610px) {
-  #about {
-    --about-copy-height: 234px;
-  }
-}
-@media (min-width: 985px) {
-  #about {
-    --about-copy-height: 193px;
-  }
 }
 #packs .card {
   contain-intrinsic-block-size: auto 2154px;
@@ -807,19 +730,17 @@ th[aria-sort="descending"] .sort-ind::after {
 }
 /* A jump link lays the whole page out before the browser scrolls, so its heading lands in place and stays there,
    however far the heights above are off. They only shape the scroll bar until then. */
-:root:has(:target) :is(#packs .card, .table-scroll, #map, #about) {
+:root:has(:target) :is(#packs .card, .table-scroll, #map) {
   content-visibility: visible;
 }
 @media print {
   #packs .card,
   .table-scroll,
-  #map,
-  #about {
+  #map {
     content-visibility: visible;
     overflow: visible;
   }
-  #map,
-  #about {
+  #map {
     margin-inline: 0;
     padding-inline: 0;
     border-top-color: var(--line);
