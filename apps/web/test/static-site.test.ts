@@ -905,7 +905,7 @@ describe("staticSite", () => {
       const rest = /<p class="rest"><a[^>]*>(.*?)<\/a><\/p>/s.exec(block)?.[1];
       return { items, rest: rest ? decode(rest) : null };
     };
-    const expected: Record<string, { for?: [string[], string]; against?: [string[], string] }> = {
+    const expected: Record<string, { for?: [string[], string]; against?: [string[], string | null] }> = {
       "aer-city-pack-pro-2-24l": {
         for: [
           [
@@ -983,7 +983,7 @@ describe("staticSite", () => {
       "tortuga-superlite-backpack": {
         for: [
           [
-            "Comfortable harness, with load lifters and a channelled back panel.",
+            "Comfortable harness, with a channelled back panel.",
             "The laptop sleeve has a false bottom.",
             "The uncoated YKK zips run smoothly.",
           ],
@@ -991,11 +991,11 @@ describe("staticSite", () => {
         ],
         against: [
           [
-            "Single bottle pocket and no luggage pass-through.",
             "Does not stand fully upright on its own.",
             "Not much organisation beyond the two main compartments.",
+            "Admin and main zip tracks sit together, so the wrong one often gets opened.",
           ],
-          "… 1 more point against the Superlite Backpack",
+          null,
         ],
       },
       "ula-cicada-22l": {

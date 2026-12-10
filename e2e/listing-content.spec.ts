@@ -340,7 +340,7 @@ test("short listing cards link to the bag page's #reviews with all points and so
   await restFor.click();
   await expect(page).toHaveURL(/\/bags\/tortuga-superlite-backpack#reviews$/);
   await expect(page.locator("#reviews .pc.for li")).toHaveCount(5);
-  await expect(page.locator("#reviews .pc.against li")).toHaveCount(4);
+  await expect(page.locator("#reviews .pc.against li")).toHaveCount(3);
   expect(await page.locator("#reviews .sup a").count()).toBeGreaterThan(0);
 
   // Print media expands skipped cards and clears overflow: hidden so every card's points print.

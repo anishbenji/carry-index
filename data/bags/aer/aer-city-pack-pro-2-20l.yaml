@@ -232,23 +232,23 @@ features:
   status: draft
   checked: 'Feature list of Aer''s page, read 7 Dec 2026: "Padded, suspended laptop pocket with soft lining". Drafted 7 Dec 2026; Anish has not read this wording.'
 - id: cpp220-feat-2
-  text: A quick-access side pocket for keys or small items, and a hidden pocket for a tracker.
+  text: 'A quick-access side pocket for keys or small items.'
   scope: design
   sources:
   - aer-city-pack-pro-2-ultra-20l
   applies_to:
   - city-pack-pro-2-ultra-20l
   status: approved
-  checked: 'Feature list of Aer''s page, read 7 Dec 2026: "Exterior water bottle pocket", "Quick-access side pocket for keys or small essentials", "Hidden smart tracker pocket". Drafted 7 Dec 2026; Anish read and approved this wording on 9 Dec 2026 (his answer to proposals/aer-lines.md: ''Yes''). 9 Dec 2026: reworded from ''One outside bottle pocket, a quick-access side pocket for keys, and a hidden pocket for a tracker.''.'
+  checked: 'Feature list of Aer''s page, read 7 Dec 2026: "Exterior water bottle pocket", "Quick-access side pocket for keys or small essentials", "Hidden smart tracker pocket". Drafted 7 Dec 2026; Anish read and approved this wording on 9 Dec 2026 (his answer to proposals/aer-lines.md: ''Yes''). 9 Dec 2026: reworded from ''One outside bottle pocket, a quick-access side pocket for keys, and a hidden pocket for a tracker.''. Anish approved this edit on 10 Dec 2026 (task 112, say it once, item R3).'
 - id: cpp220-feat-3
-  text: Top and side grab handles and a luggage pass-through.
+  text: 'Top and side grab handles.'
   scope: design
   sources:
   - aer-city-pack-pro-2-ultra-20l
   applies_to:
   - city-pack-pro-2-ultra-20l
   status: approved
-  checked: 'Feature list of Aer''s page, read 7 Dec 2026: "Quick-grab top and side handles", "Luggage handle pass-through". Drafted 7 Dec 2026; Anish read and approved this wording on 9 Dec 2026 (his answer to proposals/aer-lines.md: ''Yes'').'
+  checked: 'Feature list of Aer''s page, read 7 Dec 2026: "Quick-grab top and side handles", "Luggage handle pass-through". Drafted 7 Dec 2026; Anish read and approved this wording on 9 Dec 2026 (his answer to proposals/aer-lines.md: ''Yes''). Anish approved this edit on 10 Dec 2026 (task 112, say it once, item R4).'
 claims:
 - id: cpp220-pro-1
   kind: pro
@@ -323,7 +323,7 @@ claims:
   added_in: cpp220-2026-12-07
 - id: cpp220-con-1
   kind: con
-  text: Its only bottle pocket is tight for large bottles.
+  text: 'The bottle pocket is tight for large bottles.'
   voice: reviewers
   support: five reviewers and owners agree
   scope: design
@@ -358,7 +358,7 @@ claims:
     note: 'From the fact-checked findings (paraphrased there; no verbatim quotes on file). Danny Packs: a 26 oz bottle is tight; John Scott: a 32 oz bottle does not fit; Nomads Nation: tight; Pack Hacker: best with 18 to 24 oz; one owner on Aer''s page agrees (live check of 9 Dec 2026; the 17 Nov findings said two).'
     checked: '2026-11-17'
     method: Research subagent on 17 Nov 2026, fact-checked the same day by a separate subagent (research/first-batch/aer-city-pack-pro-2-ultra-20l/reviews.json).
-  wording_note: 'Drafted 7 Dec 2026. Anish read and approved this wording on 9 Dec 2026 (his answer to proposals/aer-lines.md: ''Yes''). 9 Dec 2026: reworded from ''One bottle pocket, and it''s snug.''.'
+  wording_note: 'Drafted 7 Dec 2026. Anish read and approved this wording on 9 Dec 2026 (his answer to proposals/aer-lines.md: ''Yes''). 9 Dec 2026: reworded from ''One bottle pocket, and it''s snug.''. Anish approved this edit on 10 Dec 2026 (task 112, say it once, item R5).'
   added_in: cpp220-2026-12-07
 - id: cpp220-con-2
   kind: con
