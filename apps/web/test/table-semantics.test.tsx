@@ -172,10 +172,10 @@ describe("the listing cards (A-8, A-10, A-11, A-12)", () => {
     ]);
   });
 
-  it("without a views switch, gives the illustrated listing card only its front image", () => {
+  it("gives the illustrated listing card its front and side images as illustrations, the spec grid naming the bag", () => {
     const { root } = listing();
     const card = root.querySelector("#bag-example-pack-30l");
-    expect(card?.querySelectorAll(".draw img")).toHaveLength(1);
+    expect([...(card?.querySelectorAll(".draw img") ?? [])].map((img) => img.getAttribute("alt"))).toEqual(["", ""]);
   });
 
   it("keeps the drawing's dimension and view labels out of the accessibility tree (the spec grid says them)", () => {
@@ -184,7 +184,7 @@ describe("the listing cards (A-8, A-10, A-11, A-12)", () => {
     const dims = [...(card?.querySelectorAll(".dim") ?? [])];
     const labels = [...(card?.querySelectorAll(".vlab") ?? [])];
     expect(dims.length).toBeGreaterThan(0);
-    expect(labels.map(text)).toEqual(["Front"]);
+    expect(labels.map(text)).toEqual(["Front", "Side"]);
     for (const el of [...dims, ...labels]) expect(el.getAttribute("aria-hidden")).toBe("true");
   });
 

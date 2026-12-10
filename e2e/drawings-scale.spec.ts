@@ -18,6 +18,8 @@ import { BODY_BOXES, DRAWINGS, SCALED_VIEWS } from "../apps/web/src/drawings.ts"
  * side view's height within 1.5 %. The ¾ views carry no box and are not checked. Before any comparison, each card and
  * bag page must draw exactly the boxed views the build gives that model, so a page that stops drawing one fails here
  * rather than being skipped.
+ * On the listing, each card's side view also stands beside its front, at the first build's published height to the
+ * listing's one scale.
  */
 
 const LISTING = "/uhmwpe-backpacks";
@@ -89,14 +91,9 @@ async function measure(scope: Locator, code: string): Promise<Measured[]> {
     const out = [];
     for (const el of els as HTMLImageElement[]) {
       if (!el.checkVisibility()) continue;
-      const alt = el.alt;
-      const view = /front view$/.test(alt)
-        ? "front"
-        : /side view$/.test(alt)
-          ? "side"
-          : /back view$/.test(alt)
-            ? "back"
-            : "iso";
+      // By file, not alt text: a listing card's drawings are illustrations with an empty alt.
+      const view = /-sketch-(front|side|back|iso)\.svg$/.exec(el.getAttribute("src") ?? "")?.[1];
+      if (view !== "front" && view !== "side" && view !== "back" && view !== "iso") continue;
       const box = boxes[view];
       if (!box) continue;
       const [top, bottom, [, , , height]] = box;
@@ -180,22 +177,87 @@ async function cards(page: Page): Promise<string[]> {
   return page.locator("li.card").evaluateAll((els) => els.map((e) => e.getAttribute("data-model") ?? ""));
 }
 
-test("each illustrated listing card shows the dimensioned front drawing", async ({ page }) => {
-  let checked = 0;
+/**
+ * Checks that a listing card's front and side views share a row and are drawn at one factor of their `width` (so to
+ * one scale; each height follows its drawing's own aspect ratio), and returns that factor.
+ */
+async function beside(draw: Locator, where: string): Promise<number> {
+  const views = await draw.locator(".v-fs .vw").evaluateAll((els) =>
+    els.map((view) => {
+      const { top, bottom } = view.getBoundingClientRect();
+      const img = view.querySelector("img");
+      return { top, bottom, factor: (img?.getBoundingClientRect().width ?? 0) / Number(img?.getAttribute("width")) };
+    }),
+  );
+  const [front, side] = views;
+  expect(views, `${where}: front and side`).toHaveLength(2);
+  if (!front || !side) return 0;
+  expect(front.top < side.bottom && side.top < front.bottom, `${where}: side beside front`).toBe(true);
+  expect(front.factor, `${where}: front and side at one factor`).toBeCloseTo(side.factor, 2);
+  return Math.round(side.factor * 100) / 100;
+}
+
+test("each illustrated listing card draws its side view beside the front, to the listing's one scale", async ({
+  page,
+}) => {
+  let placed = 0;
+  // Each to-scale card's side view: its drawn height and its first build's published height. The side view carries no
+  // body correction, so its height is that published height at the listing's one scale.
+  const scaled: [px: number, mm: number, slug: string][] = [];
   for (const slug of await cards(page)) {
     const code = DRAWINGS[slug];
     if (!code) continue;
+    expect(SETS[slug], `${slug}: a drawing code with no drawing set`).toBeTruthy();
     const draw = page.locator(`#bag-${slug} .draw`);
-    const image = draw.locator("img");
-    await expect(image).toHaveCount(1);
-    await expect(image).toHaveAttribute("src", `/drawings/${code}/sketch/${code}-sketch-front.svg`);
-    await expect(image).toHaveAttribute("width", /^[1-9]\d*$/);
-    await expect(image).toHaveAttribute("height", /^[1-9]\d*$/);
-    await expect(image).toHaveAttribute("alt", "");
-    checked++;
+    const images = draw.locator("img");
+    await expect(images).toHaveCount(2);
+    const pair = draw.locator(".v-fs img");
+    await expect(pair.first()).toHaveAttribute("src", `/drawings/${code}/sketch/${code}-sketch-front.svg`);
+    await expect(pair.nth(1)).toHaveAttribute("src", `/drawings/${code}/sketch/${code}-sketch-side.svg`);
+    for (const image of await images.all()) {
+      await expect(image).toHaveAttribute("alt", "");
+      await expect(image).toHaveAttribute("width", /^[1-9]\d*$/);
+      await expect(image).toHaveAttribute("height", /^[1-9]\d*$/);
+    }
+    const frontSide = await measure(draw.locator(".v-fs"), code);
+    expect(drawn(frontSide), `card ${code}: the boxed front and side views drawn`).toEqual(
+      boxedViews(slug, ["front", "side"]),
+    );
+    placed += check(frontSide, [], code, "card");
+    expect(await beside(draw, `card ${code}`)).toBe(1);
+    if ((await draw.locator(".fig-cap > span").first().textContent()) === "Sketch · to scale") {
+      const mm = Number(await draw.locator('.dh [data-unit="mm"]').first().getAttribute("data-v"));
+      scaled.push([Number(await pair.nth(1).getAttribute("height")), mm, slug]);
+    }
   }
-  expect(checked).toBeGreaterThan(0);
+  // At least one front view was compared with its side view where both are drawn, so the check is never vacuous.
+  expect(placed).toBeGreaterThan(0);
+  expect(scaled.length).toBeGreaterThan(1);
+  const pxPerMm = scaled.reduce((sum, [px]) => sum + px, 0) / scaled.reduce((sum, [, mm]) => sum + mm, 0);
+  for (const [px, mm, slug] of scaled)
+    expect(Math.abs(px - mm * pxPerMm), `${slug}: side to scale`).toBeLessThanOrEqual(1);
 });
+
+// On a phone too narrow for the pair at full size, every listing drawing is drawn smaller by one factor. The widths
+// include the lower edge of each zoom step (320, 359 and 393 px), where the pair has the least room.
+for (const width of [320, 359, 375, 393]) {
+  test(`at ${width} px each listing card's side view stays beside its front, every card at one factor`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    const factors = new Map<string, number>();
+    for (const slug of await cards(page)) {
+      const code = DRAWINGS[slug];
+      if (!code) continue;
+      expect(SETS[slug], `${slug}: a drawing code with no drawing set`).toBeTruthy();
+      const draw = page.locator(`#bag-${slug} .draw`);
+      check(await measure(draw.locator(".v-fs"), code), [], code, `${width} px card`);
+      factors.set(slug, await beside(draw, `${width} px card ${code}`));
+    }
+    expect(factors.size).toBeGreaterThan(1);
+    expect(new Set(factors.values()).size, JSON.stringify([...factors])).toBe(1);
+  });
+}
 
 test("each bag page's front, side and back views stand their bodies on one base line, at one body height", async ({
   page,
@@ -203,6 +265,19 @@ test("each bag page's front, side and back views stand their bodies on one base 
   let placed = 0;
   for (const [slug, code] of Object.entries(DRAWINGS)) {
     await page.goto(`/bags/${slug}`);
+    // The geometry finds each view by its file; a bag page's drawings are also named, each by its own view.
+    const named = await page
+      .locator(".spec-sheet .draw img")
+      .evaluateAll((els) =>
+        els.map((el) => [/-sketch-(\w+)\.svg$/.exec(el.getAttribute("src") ?? "")?.[1], el.getAttribute("alt")]),
+      );
+    expect(named.length, `bag page ${code}: drawings`).toBeGreaterThanOrEqual(2);
+    for (const [view, alt] of named) {
+      const words = view === "iso" ? "three-quarter" : view;
+      const match = new RegExp(`^Line-art sketch of the (.+), ${words} view$`).exec(alt ?? "");
+      expect(match, `bag page ${code} ${view}: alt ${alt}`).not.toBeNull();
+      await expect(page.locator(".spec-sheet h3").first()).toContainText(match?.[1] ?? "∅");
+    }
     placed += await checkDrawing(page.locator(".spec-sheet .draw"), slug, code, "bag page");
   }
   expect(placed).toBeGreaterThan(0);

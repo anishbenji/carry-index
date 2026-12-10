@@ -441,20 +441,18 @@ function DrawingPanel(props: {
                   Front
                 </span>
               </div>
-              <Show when={bag}>
-                <div class="vw">
-                  <View
-                    drawing={drawing().side}
-                    heightPx={heightPx}
-                    alt={`Line-art sketch of the ${props.model.name}, side view`}
-                    eager={eager(drawing(), "side")}
-                  />
-                  <DimRule builds={props.builds} multi={props.multi} dim="depth" kind="dw" suffix=" deep" />
-                  <span class="vlab" aria-hidden="true">
-                    Side
-                  </span>
-                </div>
-              </Show>
+              <div class="vw">
+                <View
+                  drawing={drawing().side}
+                  heightPx={heightPx}
+                  alt={bag ? `Line-art sketch of the ${props.model.name}, side view` : ""}
+                  eager={eager(drawing(), "side")}
+                />
+                <DimRule builds={props.builds} multi={props.multi} dim="depth" kind="dw" suffix=" deep" />
+                <span class="vlab" aria-hidden="true">
+                  Side
+                </span>
+              </div>
             </div>
             <Show when={bag && drawing().back && drawing().iso}>
               <div class="dviews v-bi">

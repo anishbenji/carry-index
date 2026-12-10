@@ -20,7 +20,9 @@ const focused = (page: Page) =>
       : { kind: el?.tagName ?? "", name: "", value: "", card: el?.closest(".card")?.id ?? "" };
   });
 
-test("the keyboard switches a listing card's version while its front drawing stays in place", async ({ page }) => {
+test("the keyboard switches a listing card's version while its front and side drawings stay in place", async ({
+  page,
+}) => {
   const problems = await watch(page);
   await page.goto(LISTING);
   const card = page.locator(".card:has(.bsw)").first();
@@ -48,10 +50,14 @@ test("the keyboard switches a listing card's version while its front drawing sta
   const name = await radios.nth(1).getAttribute("value");
   expect(name).toBe("2");
 
-  await expect(card.locator(".draw img")).toHaveCount(1);
-  await expect(card.locator(".draw img")).toHaveAttribute("src", /-front\.svg$/);
-  await expect(card.locator(".draw img")).toHaveAttribute("loading", "lazy");
-  await expect(card.locator(".draw img")).toHaveAttribute("decoding", "async");
+  const drawings = card.locator(".draw .v-fs img");
+  await expect(drawings).toHaveCount(2);
+  await expect(drawings.first()).toHaveAttribute("src", /-sketch-front\.svg$/);
+  await expect(drawings.nth(1)).toHaveAttribute("src", /-sketch-side\.svg$/);
+  for (const drawing of await drawings.all()) {
+    await expect(drawing).toHaveAttribute("loading", "lazy");
+    await expect(drawing).toHaveAttribute("decoding", "async");
+  }
   expect(problems).toEqual([]);
 });
 
@@ -105,7 +111,7 @@ test("loading the listing island shifts no layout", async ({ page }) => {
   expect(await page.evaluate(() => (window as unknown as { cjShift: number }).cjShift)).toBe(0);
 });
 
-test("listing front drawings load on scroll and bag drawings load when selected", async ({ page }) => {
+test("listing front and side drawings load on scroll and bag drawings load when selected", async ({ page }) => {
   const fetched = new Set<string>();
   page.on("request", (request) => fetched.add(new URL(request.url()).pathname));
   await page.goto(LISTING);
@@ -115,7 +121,7 @@ test("listing front drawings load on scroll and bag drawings load when selected"
     await image.scrollIntoViewIfNeeded();
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     const src = await image.getAttribute("src");
-    expect(src).toMatch(/-sketch-front\.svg$/);
+    expect(src).toMatch(/-sketch-(?:front|side)\.svg$/);
     await expect.poll(() => Boolean(src && fetched.has(src))).toBe(true);
   }
 

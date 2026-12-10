@@ -278,7 +278,7 @@ describe("ListingPage", () => {
     }
   });
 
-  it("shows one dimensioned front drawing per model on the listing and marks missing drawings", () => {
+  it("shows the front and side drawings where a model has them, to one height scale, and marks missing drawings", () => {
     const { root, done } = listing();
     try {
       const [withDrawing, without] = [...root.querySelectorAll("ol.cards > li")];
@@ -288,8 +288,9 @@ describe("ListingPage", () => {
       ).toEqual([
         // The tallest listed bag (500 mm) is drawn 200 px high; this card's first build is 457 mm high: 183 px.
         [DRAWING.front.src, "137", "183"],
+        [DRAWING.side.src, "55", "183"],
       ]);
-      expect(imgs.map((img) => img.getAttribute("alt"))).toEqual([""]);
+      expect(imgs.map((img) => img.getAttribute("alt"))).toEqual(["", ""]);
       expect(without?.querySelector(".draw img")).toBeNull();
       expect(text(without?.querySelector(".no-draw"))).toBe("No drawing yet.");
     } finally {
@@ -981,7 +982,7 @@ describe("body corrections on the drawings", () => {
   // The front view's body is drawn 5 % shorter than the side view's, so it carries a factor of 1.05.
   const SCALED = { ...DRAWING, front: { ...DRAWING.front, scale: 1.05 } };
 
-  it("draws the listing front taller by its correction factor and keeps the height line at the published height", () => {
+  it("draws a corrected listing view taller by its factor, the side unchanged, and keeps the height line at the published height", () => {
     const { root, done } = mount(() => (
       <ListingPage
         models={CATALOGUE.models}
@@ -994,8 +995,9 @@ describe("body corrections on the drawings", () => {
       const card = root.querySelector("ol.cards > li");
       const imgs = [...(card?.querySelectorAll(".draw img") ?? [])];
       expect(imgs.map((img) => [img.getAttribute("width"), img.getAttribute("height")])).toEqual([
-        // 183 px for the published 457 mm, times 1.05: 192 px.
+        // 183 px for the published 457 mm, times 1.05: 192 px; the side view keeps 183 px.
         ["144", "192"],
+        ["55", "183"],
       ]);
       // The height line's length is set by a hidden strut of the published height, not by the scaled drawing.
       const strut = card?.querySelector(".dh svg");
@@ -1106,8 +1108,15 @@ describe("review round 5", () => {
     ));
     try {
       const imgs = [...listing.root.querySelectorAll(".draw img")];
-      expect(imgs.map((img) => [img.getAttribute("loading"), img.getAttribute("fetchpriority")])).toEqual([
-        ["lazy", null],
+      expect(
+        imgs.map((img) => [
+          img.getAttribute("loading"),
+          img.getAttribute("fetchpriority"),
+          img.getAttribute("decoding"),
+        ]),
+      ).toEqual([
+        ["lazy", null, "async"],
+        ["lazy", null, "async"],
       ]);
     } finally {
       listing.done();
