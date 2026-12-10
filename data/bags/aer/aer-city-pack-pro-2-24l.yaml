@@ -242,10 +242,10 @@ variants:
     opens:
       value: clamshell_flat
       words: Lay-flat main compartment
-      basis: ours
-      decided: '2026-12-07'
-      looked_at:
-      - aer-city-pack-pro-2-ultra-24l
+      basis: page
+      source: aer-city-pack-pro-2-ultra-24l
+      read: '2026-12-10'
+      quote: 'Lay-flat main compartment for easy packing'
     laptop_access: null
     laptop_fits: null
     zips:
@@ -262,10 +262,10 @@ variants:
       value:
         count: 2
         kind: external
-      basis: ours
-      decided: '2026-12-03'
-      looked_at:
-      - aer-city-pack-pro-2-ultra-24l
+      basis: page
+      source: aer-city-pack-pro-2-ultra-24l
+      read: '2026-12-10'
+      quote: 'Exterior water bottle pockets'
     hidden_pocket:
       value: true
       words: tracker

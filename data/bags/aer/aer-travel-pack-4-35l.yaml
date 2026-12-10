@@ -165,16 +165,16 @@ variants:
     opens:
       value: clamshell_flat
       words: Lay-flat main compartment
-      basis: ours
-      decided: '2026-12-08'
-      looked_at:
-      - aer-travel-pack-4-ultra-35l
+      basis: page
+      source: aer-travel-pack-4-ultra-35l
+      read: '2026-12-10'
+      quote: 'Lay-flat main compartment for easy packing'
     laptop_access:
       value: own_compartment
-      basis: ours
-      decided: '2026-12-08'
-      looked_at:
-      - aer-travel-pack-4-ultra-35l
+      basis: page
+      source: aer-travel-pack-4-ultra-35l
+      read: '2026-12-10'
+      quote: 'Padded, suspended laptop pocket with soft lining'
     laptop_fits: null
     zips:
     - words: YKK® zippers
@@ -206,10 +206,10 @@ variants:
       value:
         count: 2
         kind: stretch
-      basis: ours
-      decided: '2026-12-08'
-      looked_at:
-      - aer-travel-pack-4-ultra-35l
+      basis: page
+      source: aer-travel-pack-4-ultra-35l
+      read: '2026-12-10'
+      quote: 'Dual exterior water bottle pockets'
     hidden_pocket:
       value: true
       words: tracker

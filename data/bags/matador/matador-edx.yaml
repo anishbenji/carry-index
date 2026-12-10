@@ -215,10 +215,10 @@ variants:
         count: 2
         kind: external
         form: fold_away
-      basis: ours
-      decided: '2026-12-03'
-      looked_at:
-      - carryology-collaboration-par-matador-x-carryology-edx-ultra-collection-ex
+      basis: page
+      source: carryology-collaboration-par-matador-x-carryology-edx-ultra-collection-ex
+      read: '2026-12-10'
+      quote: 'two, one on each side) have magnetic closure from Systemmag, so they fold away'
     hidden_pocket: null
     luggage_pass_through:
       value: true

@@ -254,10 +254,10 @@ variants:
     opens:
       value: clamshell_flat
       words: Lay-flat main compartment
-      basis: ours
-      decided: '2026-12-07'
-      looked_at:
-      - aer-travel-pack-4-ultra-28l
+      basis: page
+      source: aer-travel-pack-4-ultra-28l
+      read: '2026-12-10'
+      quote: 'Lay-flat main compartment for easy packing'
     laptop_access: null
     laptop_fits: null
     zips:
@@ -290,10 +290,10 @@ variants:
       value:
         count: 2
         kind: stretch
-      basis: ours
-      decided: '2026-12-03'
-      looked_at:
-      - aer-travel-pack-4-ultra-28l
+      basis: page
+      source: aer-travel-pack-4-ultra-28l
+      read: '2026-12-10'
+      quote: 'Dual exterior water bottle pockets'
     hidden_pocket:
       value: true
       words: tracker

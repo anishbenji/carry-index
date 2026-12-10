@@ -233,10 +233,10 @@ variants:
       quote: Front-loading, the Ultra 36L Dragonfly is quick to pack
     laptop_access:
       value: own_compartment
-      basis: ours
-      decided: '2026-12-08'
-      looked_at:
-      - ula-36l-ultra-dragonfly
+      basis: page
+      source: ula-36l-ultra-dragonfly
+      read: '2026-12-10'
+      quote: 'Zippers on Laptop Slot and Top Pocket Access Pocket'
     laptop_fits: null
     zips:
     - words: '#8 YKK AquaGuard Water-resistant Main Zipper'
@@ -277,11 +277,10 @@ variants:
     hidden_pocket: null
     luggage_pass_through:
       value: false
-      basis: ours
-      decided: '2026-12-08'
-      looked_at:
-      - ula-36l-ultra-dragonfly
-      - ula-36l-dragonfly-pass-thru
+      basis: page
+      source: ula-dragonfly-pass-thru-comparison
+      read: '2026-12-10'
+      quote: 'If you don’t need the rollerbag sleeve or passport pocket, our standard Dragonfly model will more than suit your needs.'
 - id: 36l-patchless-ultra-dragonfly
   name: 36L Patchless Ultra Dragonfly
   short_name: Patchless
@@ -395,10 +394,10 @@ variants:
       quote: Front-loading, the Ultra 36L Dragonfly is quick to pack
     laptop_access:
       value: own_compartment
-      basis: ours
-      decided: '2026-12-08'
-      looked_at:
-      - ula-36l-patchless-ultra-dragonfly
+      basis: page
+      source: ula-36l-patchless-ultra-dragonfly
+      read: '2026-12-10'
+      quote: 'Zippers on Laptop Slot and Top Pocket Access Pocket'
     laptop_fits: null
     zips:
     - words: '#8 YKK AquaGuard Water-resistant Main Zipper'
@@ -438,12 +437,8 @@ variants:
       quote: Two large UltraStretch™ mesh side pockets can fit 64 oz. bottles with ease.
     hidden_pocket: null
     luggage_pass_through:
-      value: false
-      basis: ours
-      decided: '2026-12-08'
-      looked_at:
-      - ula-36l-patchless-ultra-dragonfly
-      - ula-36l-dragonfly-pass-thru
+      failed: '2026-12-10'
+      source: ula-36l-patchless-ultra-dragonfly
 - id: 36l-dragonfly-pass-thru
   name: 36L Dragonfly Pass Thru
   short_name: Pass Thru
@@ -556,10 +551,10 @@ variants:
       quote: As one of the lightest front-loading panel bags in its category
     laptop_access:
       value: own_compartment
-      basis: ours
-      decided: '2026-12-08'
-      looked_at:
-      - ula-36l-dragonfly-pass-thru
+      basis: page
+      source: ula-36l-dragonfly-pass-thru
+      read: '2026-12-10'
+      quote: 'Zippers on Laptop Slot and Top Pocket Access Pocket'
     laptop_fits: null
     zips:
     - words: '#8 YKK AquaGuard Water-resistant Main Zipper'
@@ -593,10 +588,10 @@ variants:
       value:
         count: 2
         kind: stretch
-      basis: ours
-      decided: '2026-12-08'
-      looked_at:
-      - ula-36l-dragonfly-pass-thru
+      basis: page
+      source: ula-36l-dragonfly-pass-thru
+      read: '2026-12-10'
+      quote: 'UltraStretch™ Front + Side Pockets'
     hidden_pocket:
       value: true
       words: passport

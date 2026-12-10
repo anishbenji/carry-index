@@ -179,16 +179,16 @@ variants:
     opens:
       value: clamshell_flat
       words: Lay-flat main compartment
-      basis: ours
-      decided: '2026-12-08'
-      looked_at:
-      - aer-city-pack-pro-2-ultra-20l
+      basis: page
+      source: aer-city-pack-pro-2-ultra-20l
+      read: '2026-12-10'
+      quote: 'Lay-flat main compartment for easy packing'
     laptop_access:
       value: own_compartment
-      basis: ours
-      decided: '2026-12-08'
-      looked_at:
-      - aer-city-pack-pro-2-ultra-20l
+      basis: page
+      source: aer-city-pack-pro-2-ultra-20l
+      read: '2026-12-10'
+      quote: 'Padded, suspended laptop pocket with soft lining'
     laptop_fits: null
     zips:
     - words: YKK® waterproof zippers

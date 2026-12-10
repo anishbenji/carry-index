@@ -236,10 +236,10 @@ variants:
       quote: Full clamshell opening allows for easy packing when loading CTB.
     laptop_access:
       value: own_compartment
-      basis: ours
-      decided: '2026-12-07'
-      looked_at:
-      - evergoods-civic-travel-bag-ultra
+      basis: page
+      source: evergoods-civic-travel-bag-ultra
+      read: '2026-12-10'
+      quote: 'Padded and suspended laptop compartment'
     laptop_fits: null
     zips:
     - words: '#10 and #8 YKK RCPU coated zippers'
@@ -249,11 +249,8 @@ variants:
       quote: 'Exterior Zippers: #10 and #8 YKK RCPU coated zippers'
     max_load: null
     hip_belt:
-      value: none
-      basis: ours
-      decided: '2026-12-03'
-      looked_at:
-      - evergoods-civic-travel-bag-26l
+      failed: '2026-12-10'
+      source: evergoods-civic-travel-bag-ultra
     load_lifters: null
     frame_sheet:
       value: true
@@ -267,16 +264,13 @@ variants:
         count: 2
         kind: stretch
       words: stretch woven
-      basis: ours
-      decided: '2026-12-03'
-      looked_at:
-      - evergoods-civic-travel-bag-ultra
+      basis: page
+      source: evergoods-civic-travel-bag-ultra
+      read: '2026-12-10'
+      quote: 'Built from durable 4-way stretch woven, the two side pockets securely hold water bottles'
     hidden_pocket:
-      value: true
-      basis: ours
-      decided: '2026-12-03'
-      looked_at:
-      - evergoods-civic-travel-bag-ultra
+      failed: '2026-12-10'
+      source: evergoods-civic-travel-bag-ultra
     luggage_pass_through:
       value: true
       basis: page

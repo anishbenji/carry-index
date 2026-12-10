@@ -264,11 +264,10 @@ variants:
       quote: Front-loading, the Ultra 30L Dragonfly is quick to pack
     laptop_access:
       value: own_compartment
-      basis: ours
-      decided: '2026-12-07'
-      looked_at:
-      - ula-ultra-30l-patchless-dragonfly
-      - ula-ultra-dragonfly
+      basis: page
+      source: ula-ultra-30l-patchless-dragonfly
+      read: '2026-12-10'
+      quote: 'Zippered Laptop Sleeve located on the top of the backpack and accessed va the exterior zipper.'
     laptop_fits: null
     zips:
     - words: '#8 YKK AquaGuard Water-resistant Main Zipper'
@@ -298,20 +297,17 @@ variants:
       quote: 1″ Fixed Hipbelt Attachment Loops (Hipbelt Sold Separately.)
     load_lifters: null
     frame_sheet:
-      value: false
-      basis: ours
-      decided: '2026-12-03'
-      looked_at:
-      - carryology-ula-ultra-dragonfly-review
+      failed: '2026-12-10'
+      source: ula-ultra-30l-patchless-dragonfly
     bottle_pockets:
       value:
         count: 2
         kind: stretch
       words: stretch mesh
-      basis: ours
-      decided: '2026-12-03'
-      looked_at:
-      - ula-ultra-30l-patchless-dragonfly
+      basis: page
+      source: ula-ultra-30l-patchless-dragonfly
+      read: '2026-12-10'
+      quote: 'Two large UltraStretch™ mesh side pockets can fit 64 oz. bottles'
     hidden_pocket: null
     luggage_pass_through: null
 - id: 30l-ultra-dragonfly
@@ -425,10 +421,10 @@ variants:
       quote: Front-loading, the Ultra 30L Dragonfly is quick to pack
     laptop_access:
       value: own_compartment
-      basis: ours
-      decided: '2026-12-07'
-      looked_at:
-      - ula-ultra-dragonfly
+      basis: page
+      source: ula-ultra-dragonfly
+      read: '2026-12-10'
+      quote: 'Zippered Laptop Sleeve located on the top of the backpack and accessed va the exterior zipper.'
     laptop_fits: null
     zips:
     - words: '#8 YKK AquaGuard Water-resistant Main Zipper'
@@ -458,20 +454,17 @@ variants:
       quote: 1″ Fixed Hipbelt Attachment Loops (Hipbelt Sold Separately.)
     load_lifters: null
     frame_sheet:
-      value: false
-      basis: ours
-      decided: '2026-12-03'
-      looked_at:
-      - carryology-ula-ultra-dragonfly-review
+      failed: '2026-12-10'
+      source: ula-ultra-dragonfly
     bottle_pockets:
       value:
         count: 2
         kind: stretch
       words: stretch mesh
-      basis: ours
-      decided: '2026-12-03'
-      looked_at:
-      - ula-ultra-dragonfly
+      basis: page
+      source: ula-ultra-dragonfly
+      read: '2026-12-10'
+      quote: 'Two large UltraStretch™ mesh side pockets can fit 64 oz. bottles'
     hidden_pocket: null
     luggage_pass_through: null
 - id: 30l-dragonfly-pass-thru
@@ -583,11 +576,10 @@ variants:
       quote: As one of the lightest front-loading panel bags in its category
     laptop_access:
       value: own_compartment
-      basis: ours
-      decided: '2026-12-07'
-      looked_at:
-      - ula-30l-dragonfly-pass-thru
-      - ula-ultra-dragonfly
+      basis: page
+      source: ula-30l-dragonfly-pass-thru
+      read: '2026-12-10'
+      quote: 'Zippers on Laptop Slot and Top Pocket Access Pocket'
     laptop_fits: null
     zips:
     - words: '#8 YKK AquaGuard Water-resistant Main Zipper'
@@ -617,21 +609,17 @@ variants:
       quote: 1″ Fixed Hipbelt Attachment Loops (Hipbelt Sold Separately.)
     load_lifters: null
     frame_sheet:
-      value: false
-      basis: ours
-      decided: '2026-12-03'
-      looked_at:
-      - carryology-ula-ultra-dragonfly-review
+      failed: '2026-12-10'
+      source: ula-30l-dragonfly-pass-thru
     bottle_pockets:
       value:
         count: 2
         kind: stretch
       words: stretch mesh
-      basis: ours
-      decided: '2026-12-03'
-      looked_at:
-      - ula-30l-dragonfly-pass-thru
-      - ula-ultra-dragonfly
+      basis: page
+      source: ula-30l-dragonfly-pass-thru
+      read: '2026-12-10'
+      quote: 'UltraStretch™ Front + Side Pockets'
     hidden_pocket:
       value: true
       words: passport

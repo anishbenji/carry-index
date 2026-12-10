@@ -182,16 +182,16 @@ variants:
     opens:
       value: clamshell_partial
       words: Partial clamshell zip
-      basis: ours
-      decided: '2026-12-08'
-      looked_at:
-      - aer-city-pack-2-ultra
+      basis: page
+      source: aer-city-pack-2-ultra
+      read: '2026-12-10'
+      quote: 'City Pack 2 Ultra, 7 image'
     laptop_access:
       value: inside_main
-      basis: ours
-      decided: '2026-12-08'
-      looked_at:
-      - aer-city-pack-2-ultra
+      basis: page
+      source: aer-city-pack-2-ultra
+      read: '2026-12-10'
+      quote: 'Padded and suspended laptop pocket with soft lining'
     laptop_fits: null
     zips:
     - words: YKK® waterproof zippers

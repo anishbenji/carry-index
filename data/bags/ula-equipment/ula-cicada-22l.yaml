@@ -223,19 +223,18 @@ variants:
       quote: The ULTRA Cicada is a sleek, front-loading backpack designed for seamless organization.
     laptop_access:
       value: own_compartment
-      basis: ours
-      decided: '2026-12-07'
-      looked_at:
-      - ula-ultra-cicada
+      basis: page
+      source: ula-ultra-cicada
+      read: '2026-12-10'
+      quote: 'Exterior Accessible Padded Laptop Sleeve w/ False Bottom'
     laptop_fits:
       value:
         inches: 16
         device: MacBook Pro
-      basis: ours
-      decided: '2026-12-03'
-      looked_at:
-      - ula-equipment-p-538083
-      - ula-ultra-cicada-ewp
+      basis: page
+      source: ula-equipment-p-538083
+      read: '2026-12-10'
+      quote: 'fit a 16” MacBook Pro through the top access pocket'
     zips:
     - words: Rugged YKK Aquaguard Zippers
       basis: page
@@ -264,10 +263,10 @@ variants:
         count: 2
         kind: internal_stretch
       words: stretch mesh
-      basis: ours
-      decided: '2026-12-03'
-      looked_at:
-      - ula-ultra-cicada
+      basis: page
+      source: ula-ultra-cicada
+      read: '2026-12-10'
+      quote: 'dual internal UltraStretch mesh bottle/accessory pockets'
     hidden_pocket:
       value: true
       words: passport
@@ -388,19 +387,13 @@ variants:
       quote: The ULTRA Cicada is a sleek, front-loading backpack designed for seamless organization.
     laptop_access:
       value: own_compartment
-      basis: ours
-      decided: '2026-12-07'
-      looked_at:
-      - ula-ultra-cicada-ewp
+      basis: page
+      source: ula-ultra-cicada-ewp
+      read: '2026-12-10'
+      quote: 'Exterior Accessible Padded Laptop Sleeve w/ False Bottom'
     laptop_fits:
-      value:
-        inches: 16
-        device: MacBook Pro
-      basis: ours
-      decided: '2026-12-03'
-      looked_at:
-      - ula-equipment-p-538083
-      - ula-ultra-cicada-ewp
+      failed: '2026-12-10'
+      source: ula-ultra-cicada-ewp
     zips:
     - words: Rugged YKK Aquaguard Zippers
       basis: page
@@ -429,10 +422,10 @@ variants:
         count: 2
         kind: stretch
       words: stretch mesh
-      basis: ours
-      decided: '2026-12-03'
-      looked_at:
-      - ula-ultra-cicada-ewp
+      basis: page
+      source: ula-ultra-cicada-ewp
+      read: '2026-12-10'
+      quote: 'two external, angled UltraStretch mesh hydration pockets'
     hidden_pocket:
       value: true
       words: passport
@@ -553,19 +546,13 @@ variants:
       quote: The ULTRA Muse Cicada EWP is a sleek, front-loading backpack designed for seamless organization.
     laptop_access:
       value: own_compartment
-      basis: ours
-      decided: '2026-12-07'
-      looked_at:
-      - ula-ultra-muse-cicada
+      basis: page
+      source: ula-ultra-muse-cicada
+      read: '2026-12-10'
+      quote: 'Exterior Accessible Padded Laptop Sleeve w/ False Bottom'
     laptop_fits:
-      value:
-        inches: 16
-        device: MacBook Pro
-      basis: ours
-      decided: '2026-12-03'
-      looked_at:
-      - ula-equipment-p-538083
-      - ula-ultra-cicada-ewp
+      failed: '2026-12-10'
+      source: ula-ultra-muse-cicada
     zips:
     - words: YKK Reverse Coil zippers
       basis: page
@@ -594,10 +581,10 @@ variants:
         count: 2
         kind: stretch
       words: stretch mesh
-      basis: ours
-      decided: '2026-12-03'
-      looked_at:
-      - ula-ultra-muse-cicada
+      basis: page
+      source: ula-ultra-muse-cicada
+      read: '2026-12-10'
+      quote: 'two exterior water bottle pockets'
     hidden_pocket:
       value: true
       words: passport
