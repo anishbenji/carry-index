@@ -983,7 +983,7 @@ describe("staticSite", () => {
       "tortuga-superlite-backpack": {
         for: [
           [
-            "Comfortable harness, with load lifters and a channelled back panel.",
+            "Comfortable harness, with a channelled back panel.",
             "The laptop sleeve has a false bottom.",
             "The uncoated YKK zips run smoothly.",
           ],
