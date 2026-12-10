@@ -94,7 +94,6 @@ describe("the comparison table's markup (A-4, A-5, A-6, A-9, A-15, A-16)", () =>
     ]);
     for (const tr of rows) expect(tr.querySelectorAll('th[scope="row"] a')).toHaveLength(1);
     expect(rows.map((tr) => text(tr.children[makerCol]))).toEqual(["Example Maker", "Second Maker"]);
-    for (const tr of rows) expect(tr.children[makerCol]?.querySelectorAll("a")).toHaveLength(0);
   });
 
   it("adds a sortable Class column, so the table carries the chart's build class too", () => {

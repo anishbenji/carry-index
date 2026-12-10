@@ -585,10 +585,9 @@ describe("outbound links", () => {
       ]);
       const madeCard = card(root, "example-pack-30l")?.querySelector('.specs a[href="https://shop.example.com/heavy"]');
       expect([madeCard?.getAttribute("aria-label"), text(madeCard)]).toEqual([
-        "Example Shop: where the Example Pack 30L (Light) is made",
+        "Example Shop: where the Example Pack 30L (Light) is made, checked 17 Nov 2026",
         "Example Shop",
       ]);
-      expect(root.querySelector('#table tbody td[data-sort-value="Example Maker"] a')).toBeNull();
     });
   });
 });

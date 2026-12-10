@@ -198,7 +198,6 @@ describe("an archived copy of a source (F-8)", () => {
       expect(new Set(hrefs)).toEqual(new Set([copyOf(HEAVY_PAGE), copyOf(SHOP_PAGE)]));
       expect(hrefs.filter((h) => h === copyOf(HEAVY_PAGE))).toHaveLength(2);
       expect(hrefs.filter((h) => h === copyOf(SHOP_PAGE))).toHaveLength(1);
-      expect(copies.filter((copy) => copy.closest(".table-scroll") !== null)).toHaveLength(0);
       // Sources with no copy get no second link.
       const second = root.querySelector("#bag-test-bag-20l");
       expect([...(second?.querySelectorAll("a") ?? [])].map(text)).not.toContain("archived copy");

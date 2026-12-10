@@ -206,9 +206,9 @@ export function bagReferences(
   };
 }
 
-/** The made-in source link's name: its visible text (the publisher) first, then what it states. */
-export function madeInLinkName(source: Pick<SourceRef, "name">, build: string): string {
-  return `${source.name}: where the ${build} is made`;
+/** The made-in source link's name: its visible text (the publisher) first, then what it states and when it was checked. */
+export function madeInLinkName(made: { source: Pick<SourceRef, "name">; checked: string }, build: string): string {
+  return `${made.source.name}: where the ${build} is made, checked ${formatDate(made.checked)}`;
 }
 
 /** A reference list entry's link name: the publisher and the page title when on file. */
