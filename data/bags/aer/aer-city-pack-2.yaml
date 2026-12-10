@@ -241,7 +241,7 @@ features:
   status: draft
   checked: 'Feature list of Aer''s page, read 7 Dec 2026: "Padded and suspended laptop pocket with soft lining". Drafted 7 Dec 2026; Anish has not read this wording.'
 - id: cp2-feat-2
-  text: A quick-access top pocket, an outside bottle pocket and a hidden pocket for a tracker.
+  text: 'A quick-access top pocket.'
   scope: design
   sources:
   - aer-city-pack-2-ultra
@@ -250,7 +250,7 @@ features:
   status: approved
   checked: 'Feature list of Aer''s page, read 7 Dec 2026: "Quick-access top pocket", "Exterior water bottle pocket", "Hidden smart tracker pocket". Drafted 7 Dec 2026; Anish read and approved this wording on 9 Dec 2026 (his answer to proposals/aer-lines.md: ''Yes'').'
 - id: cp2-feat-3
-  text: Top and side grab handles and a luggage pass-through.
+  text: 'Top and side grab handles.'
   scope: design
   sources:
   - aer-city-pack-2-ultra

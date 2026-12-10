@@ -660,7 +660,7 @@ variants:
         from: maker
 features:
 - id: cicada-feat-5
-  text: Stealth passport pocket in the false back panel, a luggage pass-through and hip belt attachment loops.
+  text: 'The stealth passport pocket sits in the false back panel.'
   scope: design
   sources:
   - ula-ultra-cicada

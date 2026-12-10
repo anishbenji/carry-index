@@ -1,6 +1,8 @@
 import type { ClaimSourceRef, PublicBuild, PublicClaim, PublicModel, SourceRef } from "@cj/schema";
 import type { JSX } from "@solidjs/web";
 import { For, Show } from "solid-js";
+import type { ChecklistRow } from "./card-facts.ts";
+import { checklistRows } from "./card-facts.ts";
 import type { Drawing, DrawingSet } from "./drawings.ts";
 import { fabricGrades, formatFabric, formatGrams } from "./format.ts";
 import {
@@ -130,6 +132,7 @@ export function cardHrefs(model: PublicModel): string[] {
     for (const src of [...shown, b.laptopInches && b.laptopSource, b.madeIn?.source, b.priceSource]) {
       if (src) hrefs.push(src.url, src.archived);
     }
+    for (const { source } of checklistRows(b)) hrefs.push(source.url, source.archived);
   }
   return hrefs.filter((h): h is string => Boolean(h)).map(externalHref);
 }
@@ -521,6 +524,24 @@ function Per(props: { source: PublicBuild["weightSource"]; what: string; build: 
   );
 }
 
+function Checklist(props: { rows: readonly ChecklistRow[]; subject: string; bag: boolean }) {
+  return (
+    <dl class="specs card-checklist" aria-label="Features">
+      <For each={props.rows}>
+        {(row) => (
+          <div>
+            <dt>{row.label}</dt>
+            <dd>
+              {row.text}
+              <Per source={row.source} what={row.label.toLowerCase()} build={props.subject} credit={props.bag} />
+            </dd>
+          </div>
+        )}
+      </For>
+    </dl>
+  );
+}
+
 /**
  * One build's spec grid. On a bag page (`bag`), a build that lists no style names its fabric class instead, and
  * `perLitre`, the range across the model's builds, follows the build's own grams per litre.
@@ -905,17 +926,25 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
         <DrawingPanel model={model} builds={builds} multi={multi} drawing={props.drawing} pxPerMm={props.pxPerMm} />
         <div class="card-info">
           <For each={builds}>
-            {(build, i) => (
-              <div class="bp" data-bp={pane(multi, i())}>
-                <Specs
-                  build={build}
-                  subject={subjectOf(build)}
-                  bag={bag}
-                  perLitre={bag && perLitre[0] !== perLitre[1] ? perLitre : undefined}
-                />
-                <Glance build={build} rank={build.weightGrams === props.rank?.weightGrams ? props.rank : undefined} />
-              </div>
-            )}
+            {(build, i) => {
+              const rows = checklistRows(build);
+              return (
+                <div class="bp" data-bp={pane(multi, i())}>
+                  <div class="card-specs">
+                    <Specs
+                      build={build}
+                      subject={subjectOf(build)}
+                      bag={bag}
+                      perLitre={bag && perLitre[0] !== perLitre[1] ? perLitre : undefined}
+                    />
+                    <Show when={rows.length > 0}>
+                      <Checklist rows={rows} subject={subjectOf(build)} bag={bag} />
+                    </Show>
+                  </div>
+                  <Glance build={build} rank={build.weightGrams === props.rank?.weightGrams ? props.rank : undefined} />
+                </div>
+              );
+            }}
           </For>
           <Show when={lines.length > 0}>
             {/* A bag page's `#reviews`: the points and their sources. */}

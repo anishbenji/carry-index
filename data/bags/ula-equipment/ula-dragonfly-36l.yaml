@@ -659,7 +659,7 @@ features:
   status: approved
   checked: 'Description on both pages, read 3 Dec 2026: "Two internal compression straps cinch your load" and "Put it under the front bungee on the outside." The Pass Thru page lists "2 Internal Compression Straps" but no bungee; it says the bag is identical to the standard 36L, so the line covers it too (Anish, 3 Dec 2026). Drafted 3 Dec 2026; Approved by Anish on 3 Dec 2026.'
 - id: dfly36-feat-5
-  text: Loops behind the shoulder-strap anchors take ULA's 1-inch hip belt, sold separately, and the sternum strap comes off.
+  text: 'Loops behind the shoulder-strap anchors take ULA''s 1-inch hip belt, and the sternum strap comes off.'
   scope: design
   sources:
   - ula-36l-ultra-dragonfly

@@ -332,7 +332,7 @@ features:
 claims:
 - id: slite-pro-1
   kind: pro
-  text: Comfortable harness, with load lifters and a channelled back panel.
+  text: 'Comfortable harness, with a channelled back panel.'
   voice: reviewers
   support: eight reviewers and owners agree
   scope: design

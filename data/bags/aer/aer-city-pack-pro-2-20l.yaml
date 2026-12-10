@@ -232,7 +232,7 @@ features:
   status: draft
   checked: 'Feature list of Aer''s page, read 7 Dec 2026: "Padded, suspended laptop pocket with soft lining". Drafted 7 Dec 2026; Anish has not read this wording.'
 - id: cpp220-feat-2
-  text: A quick-access side pocket for keys or small items, and a hidden pocket for a tracker.
+  text: 'A quick-access side pocket for keys or small items.'
   scope: design
   sources:
   - aer-city-pack-pro-2-ultra-20l
@@ -241,7 +241,7 @@ features:
   status: approved
   checked: 'Feature list of Aer''s page, read 7 Dec 2026: "Exterior water bottle pocket", "Quick-access side pocket for keys or small essentials", "Hidden smart tracker pocket". Drafted 7 Dec 2026; Anish read and approved this wording on 9 Dec 2026 (his answer to proposals/aer-lines.md: ''Yes''). 9 Dec 2026: reworded from ''One outside bottle pocket, a quick-access side pocket for keys, and a hidden pocket for a tracker.''.'
 - id: cpp220-feat-3
-  text: Top and side grab handles and a luggage pass-through.
+  text: 'Top and side grab handles.'
   scope: design
   sources:
   - aer-city-pack-pro-2-ultra-20l
@@ -323,7 +323,7 @@ claims:
   added_in: cpp220-2026-12-07
 - id: cpp220-con-1
   kind: con
-  text: Its only bottle pocket is tight for large bottles.
+  text: 'The bottle pocket is tight for large bottles.'
   voice: reviewers
   support: five reviewers and owners agree
   scope: design

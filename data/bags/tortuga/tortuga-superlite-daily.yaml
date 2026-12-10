@@ -245,7 +245,7 @@ features:
   status: approved
   checked: 'Just Right Organization list of Tortuga''s page, read 3 Dec 2026: "Laptop compartment with padded, suspended sleeve and top access". The laptop size is a data field, so it is left out. Drafted 3 Dec 2026 (pass slited-2026-12-03); Approved by Anish on 3 Dec 2026.'
 - id: slited-feat-4
-  text: A quick-access pocket with a key clip, a mesh pocket inside, and two stretch mesh bottle pockets.
+  text: 'A quick-access pocket with a key clip, a mesh pocket inside, and mesh bottle pockets.'
   scope: design
   sources:
   - tortuga-superlite-daily
@@ -253,15 +253,6 @@ features:
   - superlite-daily
   status: approved
   checked: 'Just Right Organization list of Tortuga''s page, read 3 Dec 2026: "Quick-access pocket with key clip", "Internal mesh pocket", "Two stretch mesh water bottle pockets". The page does not say whether the bottle pockets are outside. Drafted 3 Dec 2026 (pass slited-2026-12-03); Approved by Anish on 3 Dec 2026.'
-- id: slited-feat-5
-  text: A luggage pass-through sleeve, so it rides on a suitcase handle.
-  scope: design
-  sources:
-  - tortuga-superlite-daily
-  applies_to:
-  - superlite-daily
-  status: approved
-  checked: 'Personal-Item-Sized list and specs of Tortuga''s page, read 3 Dec 2026: "Luggage handle pass-through sleeve for hands-free carry with a suitcase"; "Trolley Sleeve: Yes". The Kickstarter FAQ of 7 Jul 2026 planned to shorten it so it lies flatter. Drafted 3 Dec 2026 (pass slited-2026-12-03); Approved by Anish on 3 Dec 2026.'
 - id: slited-feat-6
   text: Dual-density foam shoulder straps, a breathable mesh back panel and a sternum strap.
   scope: design

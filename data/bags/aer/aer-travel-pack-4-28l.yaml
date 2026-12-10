@@ -354,17 +354,7 @@ variants:
       imperial:
         lb: 3.52
         from: maker
-features:
-- id: tp4-feat-3
-  text: Load lifters, an internal framesheet and hip-belt attachment points.
-  scope: design
-  sources:
-  - aer-travel-pack-4-ultra-28l
-  applies_to:
-  - travel-pack-4-ultra-28l
-  replaces: tp4-pro-3
-  was_kind: pro
-  status: approved
+features: []
 claims:
 - id: tp4-pro-2
   kind: pro
@@ -471,7 +461,7 @@ claims:
   added_in: reviews-2026-11-17
 - id: tp4-pro-3-b
   kind: pro
-  text: Load lifters and comfortable straps help with heavy loads.
+  text: 'Comfortable straps help with heavy loads.'
   voice: reviewers
   support: two reviews
   scope: design
