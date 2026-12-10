@@ -16,6 +16,13 @@ it("renders sourced checklist values in both cards and credits in the bag's vers
   const base = CATALOGUE.models[1];
   const b = base?.builds[0];
   if (!base || !b) throw new Error("No single-build fixture");
+  const credits = ["hip-belt", "load-lifters", "frame-sheet", "bottle-pockets"].map((field) => ({
+    ...source,
+    url: `https://example.org/${field}`,
+    archived: `https://archive.example.org/${field}`,
+  }));
+  const [hipBelt, loadLifters, frameSheet, bottlePockets] = credits;
+  if (!hipBelt || !loadLifters || !frameSheet || !bottlePockets) throw new Error("Expected four fact credits");
   const model: PublicModel = {
     ...base,
     builds: [
@@ -27,10 +34,10 @@ it("renders sourced checklist values in both cards and credits in the bag's vers
           laptopFits: null,
           zips: [],
           maxLoad: null,
-          hipBelt: { value: "attachment_points", words: "sold separately", source },
-          loadLifters: { value: false, source },
-          frameSheet: { value: true, words: "HDPE", source },
-          bottlePockets: { value: { count: 0, kind: "none" }, words: null, source },
+          hipBelt: { value: "attachment_points", words: "sold separately", source: hipBelt },
+          loadLifters: { value: false, source: loadLifters },
+          frameSheet: { value: true, words: "HDPE", source: frameSheet },
+          bottlePockets: { value: { count: 0, kind: "none" }, words: null, source: bottlePockets },
           hiddenPocket: { value: true, words: "passport", source: null },
           luggagePassThrough: null,
         },
@@ -58,7 +65,7 @@ it("renders sourced checklist values in both cards and credits in the bag's vers
     const citations = [...bag.querySelectorAll(".card-checklist dd")].map((dd) =>
       [...dd.querySelectorAll("a")].map((a) => a.getAttribute("href")),
     );
-    expect(citations).toEqual(Array.from({ length: 4 }, () => [source.url, source.archived]));
+    expect(citations).toEqual(credits.map(({ url, archived }) => [url, archived]));
     for (const href of citations.flat()) expect(cardHrefs(model)).toContain(href);
   } finally {
     disposeBag();

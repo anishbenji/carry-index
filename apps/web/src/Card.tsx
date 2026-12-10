@@ -526,7 +526,7 @@ function Per(props: { source: PublicBuild["weightSource"]; what: string; build: 
 
 function Checklist(props: { rows: readonly ChecklistRow[]; subject: string; bag: boolean }) {
   return (
-    <dl class="specs card-checklist" aria-label="Features">
+    <dl class="specs card-checklist">
       <For each={props.rows}>
         {(row) => (
           <div>

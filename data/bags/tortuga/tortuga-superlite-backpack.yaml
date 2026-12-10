@@ -367,7 +367,7 @@ claims:
   - source: kickstarter-superlite-backpack-comments
     about: same build; a backer's comments after his bag arrived, on Tortuga's campaign page
   replaces: slite-pro-1
-  wording_note: 'Both hands-on reviews found the harness comfortable; flourish and weight (a data field) removed. ''Dual-density'' is maker-only, split to -b. 17 Nov 2026: support widened with Hafu Way There, Away Together w/ Nik and Allie, visionswell, One Bag Travels, The Perfect Bag, Kickstarter backer comments (research/reviews-2026-11-17/merged/slite.json point 0; research/reviews-2026-11-17/merged/slite2.json point 0); was ''reviewers agree''. Hafu Way There, Away Together, visionswell, One Bag Travels, The Perfect Bag and a Kickstarter backer all call the harness or carry comfortable. Pack Hacker''s video repeats its written review and is not counted again.'
+  wording_note: 'Both hands-on reviews found the harness comfortable; flourish and weight (a data field) removed. ''Dual-density'' is maker-only, split to -b. 17 Nov 2026: support widened with Hafu Way There, Away Together w/ Nik and Allie, visionswell, One Bag Travels, The Perfect Bag, Kickstarter backer comments (research/reviews-2026-11-17/merged/slite.json point 0; research/reviews-2026-11-17/merged/slite2.json point 0); was ''reviewers agree''. Hafu Way There, Away Together, visionswell, One Bag Travels, The Perfect Bag and a Kickstarter backer all call the harness or carry comfortable. Pack Hacker''s video repeats its written review and is not counted again. Anish approved this edit on 10 Dec 2026 (task 112, say it once, item R15).'
 - id: slite-pro-3-b
   kind: pro
   text: The laptop sleeve has a false bottom.
