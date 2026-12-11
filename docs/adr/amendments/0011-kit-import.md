@@ -11,6 +11,9 @@ The real import into Kit Watch's D1 waits until the Kit minimum of ADR-0049 is i
 gate, the seed-completeness and no-export-route tests, the live check and probe, and `deploy-kit.yml`. If that is
 not ready on Saturday, the dry run still runs on Saturday and the real import moves to Release 1.1.
 
+Added by [ADR-0059](../0059-photo-storage.md): it also waits until the owner has settled how Kit Watch's data is kept
+apart from the Cloudflare account's deploy tokens.
+
 ## Consequences
 
 Release 1 may ship Kit Watch with the dry run only. The rest of ADR-0011 is unchanged. The real import should go

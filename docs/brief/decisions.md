@@ -297,3 +297,9 @@ Answers to the open questions in the unified build brief (B1 to B12, N1 to N12) 
 - Why: A new bag becomes a data-only change, and the next bag's drawings no longer fail a combined row.
 - Status: decided; ADR-0056 (`docs/adr/0056-addresses.md`, accepted 2026-12-08) amends its addresses, not its numbers
 - Date: 2026-12-04
+
+## 113: Where photos are stored
+- Decision: Photos live in a private GitHub repository and are served by a separate assets-only Worker at `/photos/*`; a merge there publishes, with a token limited to that Worker; this repository holds each photo's name, credit and hash; no real Kit Watch data enters the Cloudflare account until it is kept apart from the deploy tokens. Recorded as ADR-0059 (`docs/adr/0059-photo-storage.md`).
+- Why: Makers' photos stay out of public history, without a paid service, and each new bag's photos are ready when its page goes live.
+- Status: decided
+- Date: 2026-12-11
