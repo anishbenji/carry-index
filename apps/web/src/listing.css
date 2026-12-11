@@ -950,12 +950,6 @@ th[aria-sort="descending"] .sort-ind::after {
   gap: 1rem;
   padding: 0;
 }
-[data-facet-list] .dviews .vw {
-  display: grid;
-}
-[data-facet-list] .vw > :is(svg, img) {
-  grid-area: 1 / 1;
-}
 [data-facet-list] .dviews img {
   display: var(--backpack-drawing-display, block);
 }
@@ -975,4 +969,121 @@ th[aria-sort="descending"] .sort-ind::after {
 }
 :where([data-facet-list] .compact-versions) .sub {
   display: inline;
+}
+
+/* Every pair shares the band's scale; only phone drawings scroll inside the card. */
+.listing-info,
+:where(.compact-versions) {
+  align-self: start;
+}
+.listing-draw {
+  justify-content: flex-start;
+  container-type: inline-size;
+  align-self: stretch;
+}
+.drawing-strip {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding-block: 1rem;
+  padding-inline: 1rem;
+}
+.listing-draw .dviews {
+  display: flex;
+  flex-wrap: nowrap;
+  padding: 0;
+  gap: 0.75rem;
+}
+.listing-draw .vw img {
+  max-width: none;
+}
+.listing-draw .vw {
+  flex: none;
+  max-width: none;
+  width: min-content;
+  display: flex;
+}
+.listing-draw .im {
+  display: grid;
+}
+.listing-draw .im > :is(img, .drawing-space) {
+  grid-area: 1 / 1;
+  aspect-ratio: var(--view-aspect);
+  height: auto;
+}
+.listing-draw .v-bi .im {
+  padding-bottom: 0.875rem;
+}
+.listing-draw :where(.v-bi) .vw img {
+  margin-bottom: 0;
+}
+.listing-draw .vw img {
+  translate: 0 var(--view-shift, 0%);
+}
+.listing-draw .dh svg {
+  height: var(--ruler-height);
+}
+.view-front {
+  --view-aspect: var(--front-aspect);
+  --view-shift: var(--front-shift, 0%);
+}
+.view-side {
+  --view-aspect: var(--side-aspect);
+  --view-shift: var(--side-shift, 0%);
+}
+.view-back {
+  --view-aspect: var(--back-aspect);
+  --view-shift: var(--back-shift, 0%);
+}
+.view-iso {
+  --view-aspect: var(--iso-aspect);
+  --view-shift: var(--iso-shift, 0%);
+}
+.listing-draw .vw img,
+.listing-draw .drawing-space,
+.listing-draw .dh svg {
+  zoom: 1;
+}
+@supports (zoom: calc(1px / 1px)) {
+  .listing-draw .vw img,
+  .listing-draw .drawing-space,
+  .listing-draw .dh svg {
+    zoom: max(var(--minimum-drawing-zoom, 0.5), calc((100cqw - 2.75rem) / var(--drawing-pair-width)));
+  }
+}
+.scale-note {
+  color: var(--ink-soft);
+  font-size: 0.6875rem;
+  line-height: 1.4;
+}
+@media (max-width: 899px) {
+  .drawing-strip {
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 0.75rem;
+    padding-inline: 1.5rem;
+    overflow: auto hidden;
+    scrollbar-width: none;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1.5rem;
+    overscroll-behavior-x: contain;
+  }
+  @supports (zoom: calc(1px / 1px)) {
+    .listing-draw .vw img,
+    .listing-draw .drawing-space,
+    .listing-draw .dh svg {
+      zoom: max(var(--minimum-drawing-zoom, 0.5), calc((100cqw - 3.75rem) / var(--drawing-pair-width)));
+    }
+  }
+  .listing-draw .dviews {
+    display: contents;
+  }
+  .listing-draw .vw {
+    scroll-snap-align: start;
+  }
+}
+.drawing-strip:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: -2px;
 }

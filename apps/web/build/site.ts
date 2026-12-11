@@ -2,6 +2,7 @@ import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 import type { PublicCatalogue } from "@cj/schema";
 import { pagePath, SITE_ORIGIN } from "../src/content-routes.ts";
 import { mainListings } from "../src/directory.ts";
+import { drawingScales } from "../src/drawing-scale.ts";
 import type { DrawingSet } from "../src/drawings.ts";
 import { makerLine } from "../src/listing-view.ts";
 import type { StaticPage } from "../src/render.tsx";
@@ -94,6 +95,7 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
   });
   // The UHMWPE page comes first wherever listings match (ADR-0056, point 5).
   const backpacks = catalogue.models.filter((model) => model.category === "backpack" && model.builds.length > 0);
+  const scales = drawingScales(catalogue.models, drawings);
   const main = mainListings([
     { file: LISTING_FILE, models: catalogue.listing ?? [] },
     { file: BAGS_FILE, models: catalogue.models },
@@ -115,6 +117,7 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
         section: catalogue.section,
         references: catalogue.references,
         drawings,
+        drawingScales: scales,
       },
     },
     ...bags,
@@ -129,7 +132,7 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
       file: BACKPACKS_FILE,
       title: `Backpacks · ${SITE}`,
       description: "Backpack weights, volumes, fabrics and drawings.",
-      page: { kind: "backpacks", models: backpacks, drawings },
+      page: { kind: "backpacks", models: backpacks, drawings, drawingScales: scales },
       ...canonicalFor(BACKPACKS_FILE),
     },
     {

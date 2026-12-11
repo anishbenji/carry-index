@@ -11,14 +11,15 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { chartReferenceLabelFindings } from "../../../packages/checks/src/chart-labels.ts";
 import { hasCopyProblem, hasProcessVoice, readerText } from "../../../packages/deploy/src/copy-voice.ts";
 import { checkHeaders } from "../../../packages/deploy/src/headers.ts";
-import { baseAlignCss, loadDrawings } from "../build/drawings.ts";
+import { baseAlignCss, listingGeometryCss, loadDrawings } from "../build/drawings.ts";
 import { SECURITY_TXT_EXPIRES } from "../build/notes.ts";
-import { usesUnits } from "../build/site.ts";
+import { cataloguePath, usesUnits } from "../build/site.ts";
 import { bootSnippetsOverBudget, staticSite } from "../build/static-site.ts";
 import { bagStylesheet, buildSwitchCss, listingStylesheet } from "../src/build-switch.ts";
 import { cardHrefs } from "../src/Card.tsx";
 import { GRAMS_PER_POUND, IMPERIAL_RATES } from "../src/chart.ts";
 import { pagePath } from "../src/content-routes.ts";
+import { drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
 import { DRAWINGS, drawingFile } from "../src/drawings.ts";
 import { bagReferences, externalHref, formatDate, groupReferences, referenceName } from "../src/listing-view.ts";
 import { FAMILIES } from "../src/pages.tsx";
@@ -85,6 +86,14 @@ function emittedDrawingRules(emitted: readonly string[]): string {
       .map((v) => ({ view: view[v], file: drawingFile(code, v) })),
   }));
   return baseAlignCss(loadDrawings(repo, approved).sets);
+}
+
+/** The scale table is computed from the same complete export that both listings receive. */
+function emittedDrawingScaleRules(out: string): string {
+  const catalogue = JSON.parse(readFileSync(cataloguePath(join(out, "client")), "utf8")) as PublicCatalogue;
+  const sets = loadDrawings(repo, catalogue.models).sets;
+  const scales = drawingScales(catalogue.models, sets);
+  return drawingScaleCss(scales) + listingGeometryCss(catalogue.models, sets, scales);
 }
 
 /** The text of each link in a card's Fabric row: the grades that link to a fabric note (Card.tsx). */
@@ -614,7 +623,7 @@ describe("staticSite", () => {
   }, 30_000);
 
   it("inlines the listing sheet into the listing and bag pages and the shared sheet into the others", async () => {
-    const { emitted, sources, generate } = await started();
+    const { emitted, sources, generate, out } = await started();
     const listingSheet = {
       type: "asset" as const,
       fileName: "assets/styles-listing-AbCdEfGh.css",
@@ -633,7 +642,7 @@ describe("staticSite", () => {
     // The build switch rules go as far as the listing's largest model (#52).
     const builds = switchBuilds(listingHtml);
     expect(builds).toBeGreaterThanOrEqual(2);
-    const head = listingStylesheet(listingSheet.source, drawingRules, "", builds);
+    const head = listingStylesheet(listingSheet.source, emittedDrawingScaleRules(out), "", builds);
     expect(inlined.startsWith(head)).toBe(true);
     expect(inlined).toContain(`.card:has(.bsw input[value="${builds}"]:checked) .bp[data-bp="${builds}"]`);
     expect(inlined).not.toContain(`[value="${builds + 1}"]`);
@@ -790,7 +799,7 @@ describe("staticSite", () => {
     const listingHtml = sources.get("uhmwpe-backpacks.html") ?? "";
     const styleStart = listingHtml.indexOf("<style>") + "<style>".length;
     const listingInlined = listingHtml.slice(styleStart, listingHtml.indexOf("</style>", styleStart));
-    const head = listingStylesheet(listingSheet.source, drawingRules, "", switchBuilds(listingHtml));
+    const head = listingStylesheet(listingSheet.source, emittedDrawingScaleRules(out), "", switchBuilds(listingHtml));
     expect(listingInlined.startsWith(head)).toBe(true);
     const slotRules = listingInlined.slice(head.length).trim().split("\n");
     expect(slotRules.length).toBeGreaterThanOrEqual(5);

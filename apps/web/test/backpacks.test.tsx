@@ -60,7 +60,7 @@ describe("backpack listing", () => {
       expect(
         [...document.querySelectorAll("tbody tr:not([hidden])")].map((el) => el.getAttribute("data-model")),
       ).toEqual(["mixed", "other"]);
-      expect(document.querySelector("#bag-mixed .dviews img")?.getAttribute("height")).toBe("108");
+      expect(document.querySelector("#bag-mixed .dviews img")?.getAttribute("height")).toBe("244");
       expect(document.querySelector("tbody tr[data-model=mixed]")?.textContent).toContain("2 versions");
       expect(document.querySelector("tbody tr[data-model=mixed] td:nth-child(4)")?.textContent).toMatch(/400.*700/);
       const versionLink = document.querySelector('#bag-mixed a[href$="#v-light"]');

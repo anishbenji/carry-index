@@ -310,8 +310,7 @@ main > section,
 .draw .v-fs:not(:has(+ *)) {
   display: none;
 }
-/* A listing card's front and side views share one row down to a 320 px screen: below 412 px their gap narrows (and the
-   drawings are drawn smaller, below). */
+/* Listing-specific layout and scale rules override this shared pair spacing in listing.css. */
 li.card .v-fs {
   gap: 0.75rem;
 }
@@ -320,10 +319,7 @@ li.card .v-fs {
     gap: 1.25rem;
   }
 }
-/* The views switch shows one pair of drawings: front and side by default, back and ¾ when checked. The build switch's
-   rules are written by the build (src/build-switch.ts) and appended to the bag pages' and the listing's sheets.
-   Both show their first choice by default, so nothing above a switch the parser has not reached yet shows and then
-   collapses (no layout shift while the page loads). */
+/* Bag pages switch between drawing pairs; listing.css keeps all pairs visible in its grid or strip. */
 .draw:has(.vsw input:checked) .v-fs {
   display: none;
 }
@@ -375,26 +371,6 @@ li.card .v-fs {
 /* A bag page (its card is a div, the listing's a list item) draws a small bag larger, so its views shift further. */
 div.card .v-bi .vw img {
   margin-bottom: 1rem;
-}
-/* Where the narrower gap is not enough, every listing drawing and its height line's strut are drawn smaller by one
-   factor, so the views keep one scale within a card and across cards. The steps fit the widest pair listed on 10 Dec
-   2026 (290 px at full size, its row 88 px narrower than the screen); drawings-scale.spec.ts checks the fit at 320, 375
-   and 393 px. */
-li.card .v-fs .vw img,
-li.card .v-fs .dh svg {
-  zoom: 0.75;
-}
-@media (min-width: 359px) {
-  li.card .v-fs .vw img,
-  li.card .v-fs .dh svg {
-    zoom: 0.89;
-  }
-}
-@media (min-width: 393px) {
-  li.card .v-fs .vw img,
-  li.card .v-fs .dh svg {
-    zoom: 1;
-  }
 }
 .dim {
   font-size: 0.6875rem;

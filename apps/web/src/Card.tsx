@@ -5,6 +5,7 @@ import type { BackpackTreatment } from "./BackpacksPage.tsx";
 import type { ChecklistRow } from "./card-facts.ts";
 import { checklistRows, specFacts } from "./card-facts.ts";
 import { entryTokens, versionTokens } from "./directory.ts";
+import { drawingBand, drawingViews, unscaledDrawingHeight, viewSize } from "./drawing-scale.ts";
 import type { Drawing, DrawingSet } from "./drawings.ts";
 import { fabricGrades, formatFabric, formatGrams } from "./format.ts";
 import {
@@ -273,12 +274,6 @@ function Claims(props: {
  */
 const SKETCH_PX = 180;
 
-/** A drawing's `width` and `height`: `heightPx` times the view's body correction (`bodyScale`), at its own aspect ratio. */
-const viewSize = (drawing: Drawing, heightPx: number): { width: number; height: number } => {
-  const height = Math.round(heightPx * (drawing.scale ?? 1));
-  return { width: Math.round((height * drawing.width) / drawing.height), height };
-};
-
 /**
  * Which of a bag page's front and side views is drawn largest: the page's largest element on a phone (LCP), so it is
  * the one fetched first; the front on a tie.
@@ -428,16 +423,19 @@ function DrawingPanel(props: {
   builds: readonly PublicBuild[];
   multi: boolean;
   drawing: DrawingSet | undefined;
-  /** The listing's one scale; a bag page, which shows one bag, has none. */
+  /** The listing's type-and-band scale; a bag page, which shows one bag, has none. */
   pxPerMm: number | undefined;
 }) {
   const first = props.builds[0] as PublicBuild;
-  // On the listing, a bag's published height to one scale, so a smaller drawing really is a smaller bag.
-  const heightPx = Math.round((first.dimensionsMm?.height ?? 0) * (props.pxPerMm ?? 0)) || SKETCH_PX;
+  // Within each listing band, published heights remain comparable across bags.
   const bag = props.pxPerMm === undefined;
+  const heightPx =
+    Math.round((first.dimensionsMm?.height ?? 0) * (props.pxPerMm ?? 0)) ||
+    (bag ? SKETCH_PX : unscaledDrawingHeight(props.drawing));
   const eager = (drawing: DrawingSet, view: "front" | "side") =>
     bag ? (largestView(drawing) === view ? "first" : "next") : undefined;
   const dims = first.dimensionsMm !== null;
+  if (!bag) return <ListingDrawingPanel {...props} heightPx={heightPx} />;
   return (
     <figure class="draw">
       <Show when={props.drawing} fallback={<p class="no-draw">No drawing yet.</p>}>
@@ -506,7 +504,7 @@ function DrawingPanel(props: {
       <figcaption class="fig-cap">
         {/* What the drawing is, in three words; the fabric is in the Fabric tile, once. */}
         <span>{props.drawing ? (dims ? "Sketch · to scale" : "Sketch · not to scale") : "Drawing to follow"}</span>
-        <Show when={bag && props.drawing?.back && props.drawing.iso}>
+        <Show when={props.drawing?.back && props.drawing.iso}>
           <label class="pill vsw" title="Back & ¾ views">
             <input type="checkbox" />
             <span class="sr-only">Back &amp; ¾ views of the {props.model.name}</span>
@@ -959,35 +957,86 @@ export function Card(props: CardProps & { pxPerMm: number }) {
       data-version={props.treatment ? only?.slug : undefined}
     >
       <Show when={props.treatment === "compact"} fallback={<CardContents {...props} />}>
-        <CompactCard model={model} drawing={props.drawing} />
+        <CompactCard model={model} drawing={props.drawing} pxPerMm={props.pxPerMm} />
       </Show>
     </li>
   );
 }
 
-/** The spacers hold the drawing row while the lazy images load. */
-function BackpackDrawings(props: { drawing: DrawingSet | undefined }) {
+/** Both listings keep every view and its reserved image box, even before controls or images arrive. */
+function ListingDrawingPanel(props: {
+  model: PublicModel;
+  builds: readonly PublicBuild[];
+  multi: boolean;
+  drawing: DrawingSet | undefined;
+  heightPx: number;
+}) {
+  const labels: Readonly<Record<string, string>> = { front: "Front", side: "Side", back: "Back", iso: "¾" };
+  const views = drawingViews(props.drawing);
+  const pairs = Array.from({ length: Math.ceil(views.length / 2) }, (_, i) => views.slice(i * 2, i * 2 + 2));
   return (
-    <Show when={props.drawing}>
-      {(drawing) => (
-        <figure class="draw">
-          <div class="dviews">
-            <For each={[drawing().front, drawing().side]}>
-              {(view) => (
-                <div class="vw">
-                  <svg width="0" height={viewSize(view, 120).height} aria-hidden="true" />
-                  <View drawing={view} heightPx={120} alt="" caption="" />
-                </div>
-              )}
-            </For>
-          </div>
-        </figure>
-      )}
-    </Show>
+    <figure class={`draw listing-draw drawing-h-${props.heightPx}`} data-scale={drawingBand(props.model)}>
+      <Show when={props.drawing} fallback={<p class="no-draw">No drawing yet.</p>}>
+        <section class="drawing-strip" tabindex="0" aria-label={`Drawings of the ${props.model.name}`}>
+          <For each={pairs}>
+            {(pair, i) => (
+              <div class={i() === 0 ? "dviews v-fs" : "dviews v-bi"}>
+                <For each={pair}>
+                  {([key, drawing]) => (
+                    <div class={`vw view-${key}`}>
+                      <div class="im">
+                        <Show when={key === "front"}>
+                          <DimRule
+                            builds={props.builds}
+                            multi={props.multi}
+                            dim="height"
+                            kind="dh"
+                            strutPx={props.heightPx}
+                          />
+                        </Show>
+                        <svg
+                          class="drawing-space"
+                          {...viewSize(drawing, props.heightPx)}
+                          viewBox={`0 0 ${drawing.width} ${drawing.height}`}
+                          aria-hidden="true"
+                        />
+                        <View drawing={drawing} heightPx={props.heightPx} alt="" caption={labels[key] ?? key} />
+                      </div>
+                      <Show when={key === "front" || key === "side"}>
+                        <DimRule
+                          builds={props.builds}
+                          multi={props.multi}
+                          dim={key === "front" ? "width" : "depth"}
+                          kind="dw"
+                          suffix={key === "side" ? " deep" : ""}
+                        />
+                      </Show>
+                      <span class="vlab">{labels[key] ?? key.replaceAll("-", " ")}</span>
+                      <Show when={key === "iso"}>
+                        <span class="scale-note">Not to scale</span>
+                      </Show>
+                    </div>
+                  )}
+                </For>
+              </div>
+            )}
+          </For>
+        </section>
+      </Show>
+      <figcaption class="fig-cap">
+        <span>
+          {props.drawing
+            ? props.builds[0]?.dimensionsMm
+              ? "Sketch · to scale"
+              : "Sketch · not to scale"
+            : "Drawing to follow"}
+        </span>
+      </figcaption>
+    </figure>
   );
 }
 
-function CompactCard(props: { model: PublicModel; drawing: DrawingSet | undefined }) {
+function CompactCard(props: { model: PublicModel; drawing: DrawingSet | undefined; pxPerMm: number }) {
   const model = props.model;
   const builds = modelSummary(model).versions;
   return (
@@ -1001,7 +1050,13 @@ function CompactCard(props: { model: PublicModel; drawing: DrawingSet | undefine
         </h3>
       </div>
       <div class="card-body">
-        <BackpackDrawings drawing={props.drawing} />
+        <DrawingPanel
+          model={model}
+          builds={builds}
+          multi={builds.length > 1}
+          drawing={props.drawing}
+          pxPerMm={props.pxPerMm}
+        />
         <ul class="compact-versions">
           <For each={builds}>
             {(build) => {
@@ -1154,20 +1209,7 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
         <Show
           when={bag && (model.photos?.length ?? 0) > 0}
           fallback={
-            <Show
-              when={props.treatment}
-              fallback={
-                <DrawingPanel
-                  model={model}
-                  builds={builds}
-                  multi={multi}
-                  drawing={props.drawing}
-                  pxPerMm={props.pxPerMm}
-                />
-              }
-            >
-              <BackpackDrawings drawing={props.drawing} />
-            </Show>
+            <DrawingPanel model={model} builds={builds} multi={multi} drawing={props.drawing} pxPerMm={props.pxPerMm} />
           }
         >
           <div class="media-col" data-empty={gallery.empty}>
@@ -1246,7 +1288,7 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
             </p>
           </div>
         </Show>
-        <div class="card-info">
+        <div class={bag ? "card-info" : "card-info listing-info"}>
           <For each={builds}>
             {(build, i) => {
               const rows = checklistRows(build);

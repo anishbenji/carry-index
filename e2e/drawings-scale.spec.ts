@@ -6,8 +6,10 @@ import { fileURLToPath } from "node:url";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { loadDrawings } from "../apps/web/build/drawings.ts";
+import { DRAWING_PAIR_WIDTH, drawingScales } from "../apps/web/src/drawing-scale.ts";
 import type { View } from "../apps/web/src/drawings.ts";
 import { BODY_BOXES, DRAWINGS, SCALED_VIEWS } from "../apps/web/src/drawings.ts";
+import type { PublicModel } from "../packages/schema/src/public.ts";
 
 /**
  * The drawings' body corrections as rendered (brief 36), in every project: on each listing card and each bag page, the
@@ -29,7 +31,7 @@ const REPO = fileURLToPath(new URL("../", import.meta.url));
  * The models the catalogue export gives the build, each with its approved drawings: the exporter run as the build runs
  * it, into a fresh temporary folder that is removed afterwards.
  */
-function exportedModels(): Parameters<typeof loadDrawings>[1] {
+function exportedModels(): readonly PublicModel[] {
   const dir = mkdtempSync(join(tmpdir(), "cj-e2e-export-"));
   try {
     const out = join(dir, "catalogue.json");
@@ -37,14 +39,49 @@ function exportedModels(): Parameters<typeof loadDrawings>[1] {
       stdio: ["ignore", "ignore", "inherit"],
     });
     if (run.status !== 0) throw new Error("the catalogue export failed (see above)");
-    return (JSON.parse(readFileSync(out, "utf8")) as { models: Parameters<typeof loadDrawings>[1] }).models;
+    return (JSON.parse(readFileSync(out, "utf8")) as { models: PublicModel[] }).models;
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 }
 
 /** The drawing sets the build makes: the catalogue export's approved views, read by the build's own loader. */
-const SETS = loadDrawings(REPO, exportedModels()).sets;
+const MODELS = exportedModels();
+const SETS = loadDrawings(REPO, MODELS).sets;
+const BAND_SCALE = drawingScales(MODELS, SETS)["backpack:0"];
+
+test("both listings show every exported view at the same scale", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const measurements = [];
+  for (const path of ["/backpacks", LISTING]) {
+    await page.goto(path);
+    const cards = page.locator("li.card");
+    await cards.locator(".draw img").evaluateAll(async (images) => {
+      await document.fonts.ready;
+      for (const image of images) {
+        const img = image as HTMLImageElement;
+        img.loading = "eager";
+        await img.decode();
+      }
+    });
+    const drawn = await cards.evaluateAll((cards) =>
+      Object.fromEntries(
+        cards.map((card) => [
+          card.getAttribute("data-model"),
+          [...card.querySelectorAll(".draw img")].map((img) => ({
+            src: img.getAttribute("src"),
+            width: img.getBoundingClientRect().width,
+            height: img.getBoundingClientRect().height,
+          })),
+        ]),
+      ),
+    );
+    for (const [slug, set] of Object.entries(SETS))
+      expect(drawn[slug], `${path}: ${slug}`).toHaveLength(Object.keys(set).length);
+    measurements.push(drawn);
+  }
+  expect(measurements[0]).toEqual(measurements[1]);
+});
 
 /**
  * Which of `views` the build gives `slug` that carry a body box, sorted: the views its card or bag page must draw and
@@ -200,6 +237,7 @@ async function beside(draw: Locator, where: string): Promise<number> {
 test("each illustrated listing card draws its side view beside the front, to the listing's one scale", async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
   let placed = 0;
   // Each to-scale card's side view: its drawn height and its first build's published height. The side view carries no
   // body correction, so its height is that published height at the listing's one scale.
@@ -210,7 +248,7 @@ test("each illustrated listing card draws its side view beside the front, to the
     expect(SETS[slug], `${slug}: a drawing code with no drawing set`).toBeTruthy();
     const draw = page.locator(`#bag-${slug} .draw`);
     const images = draw.locator("img");
-    await expect(images).toHaveCount(2);
+    await expect(images).toHaveCount(Object.keys(SETS[slug] ?? {}).length);
     const pair = draw.locator(".v-fs img");
     await expect(pair.first()).toHaveAttribute("src", `/drawings/${code}/sketch/${code}-sketch-front.svg`);
     await expect(pair.nth(1)).toHaveAttribute("src", `/drawings/${code}/sketch/${code}-sketch-side.svg`);
@@ -223,7 +261,15 @@ test("each illustrated listing card draws its side view beside the front, to the
     expect(drawn(frontSide), `card ${code}: the boxed front and side views drawn`).toEqual(
       boxedViews(slug, ["front", "side"]),
     );
-    placed += check(frontSide, [], code, "card");
+    const back = (await measure(draw.locator(".v-bi"), code)).filter((view) => view.view === "back");
+    expect(drawn(back), `card ${code}: the boxed back view drawn`).toEqual(boxedViews(slug, ["back"]));
+    placed += check(frontSide, back, code, "card");
+    const ruler = draw.locator(".dh svg").first();
+    if (await ruler.count()) {
+      const rulerHeight = await ruler.evaluate((el) => el.getBoundingClientRect().height);
+      const sideHeight = await pair.nth(1).evaluate((el) => el.getBoundingClientRect().height);
+      expect(Math.abs(rulerHeight - sideHeight), `${slug}: height ruler follows side scale`).toBeLessThanOrEqual(1);
+    }
     expect(await beside(draw, `card ${code}`)).toBe(1);
     if ((await draw.locator(".fig-cap > span").first().textContent()) === "Sketch · to scale") {
       const mm = Number(await draw.locator('.dh [data-unit="mm"]').first().getAttribute("data-v"));
@@ -238,9 +284,8 @@ test("each illustrated listing card draws its side view beside the front, to the
     expect(Math.abs(px - mm * pxPerMm), `${slug}: side to scale`).toBeLessThanOrEqual(1);
 });
 
-// On a phone too narrow for the pair at full size, every listing drawing is drawn smaller by one factor. The widths
-// include the lower edge of each zoom step (320, 359 and 393 px), where the pair has the least room.
-for (const width of [320, 359, 375, 393]) {
+// The fluid shared factor is checked at the former breakpoint edges and the owner's phone widths.
+for (const width of [320, 359, 375, 390, 393, 430]) {
   test(`at ${width} px each listing card's side view stays beside its front, every card at one factor`, async ({
     page,
   }) => {
@@ -252,7 +297,28 @@ for (const width of [320, 359, 375, 393]) {
       expect(SETS[slug], `${slug}: a drawing code with no drawing set`).toBeTruthy();
       const draw = page.locator(`#bag-${slug} .draw`);
       check(await measure(draw.locator(".v-fs"), code), [], code, `${width} px card`);
+      const clearance = await draw.locator(".drawing-strip").evaluate((strip) => {
+        const bounds = strip.getBoundingClientRect();
+        return {
+          height: strip.clientHeight,
+          scrollHeight: strip.scrollHeight,
+          edges: [...strip.querySelectorAll("img, .vlab, .dim")].map((el) => {
+            const box = el.getBoundingClientRect();
+            return Math.min(box.top - bounds.top, bounds.bottom - box.bottom);
+          }),
+        };
+      });
+      expect(clearance.scrollHeight, `${slug}: no vertical scroll`).toBe(clearance.height);
+      for (const edge of clearance.edges)
+        expect(edge, `${slug}: drawing and labels clear vertical clip`).toBeGreaterThanOrEqual(-0.5);
       factors.set(slug, await beside(draw, `${width} px card ${code}`));
+      if (width === 390 || width === 430) {
+        if (!BAND_SCALE) throw new Error("Missing backpack band");
+        // Sheet borders 3px, inner gutters 40px, card borders 2px, drawing padding 24px,
+        // and strip padding plus pair gap 60px leave the shared drawing width.
+        const expected = Math.max(BAND_SCALE.minimumZoom, (width - 129) / DRAWING_PAIR_WIDTH);
+        expect(factors.get(slug), `${width}px ${slug}: absolute band factor`).toBe(Math.round(expected * 100) / 100);
+      }
     }
     expect(factors.size).toBeGreaterThan(1);
     expect(new Set(factors.values()).size, JSON.stringify([...factors])).toBe(1);
