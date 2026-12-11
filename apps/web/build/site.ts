@@ -284,7 +284,7 @@ export function needsNoteExtras(body: string): boolean {
 /**
  * Whether a page's body renders a unit label: a measurement span (`data-unit`), text shown in one unit system only
  * (class `u-m` or `u-i`), or a units control (`data-units-set`, `data-units-select`). Such a page takes the full boot
- * snippet, which applies the saved units before first paint; every other page takes the theme-only one (ADR-0015
+ * snippet, which applies the saved units before first paint; every other page takes the footer one (ADR-0015
  * amendment, 2026-11-30).
  */
 export function usesUnits(body: string): boolean {
@@ -408,14 +408,14 @@ export function assembleSite(options: {
   assets?: ReadonlyMap<string, string>;
   /** The full boot snippet: theme and units (`bootScript` in `src/scripts/boot.ts`). */
   inlineScript?: string;
-  /** The theme-only boot snippet, for pages with no unit label (`themeBootScript`); needs `inlineScript`. */
+  /** The footer boot snippet, for pages with only footer units (`footerBootScript`); needs `inlineScript`. */
   themeScript?: string;
   /** The full boot snippet for the listing; needs `inlineScript`. */
   listingScript?: string;
   /**
    * The hashed same-origin module the boot snippet loads after the first paint (ADR-0051): the policy then allows
    * same-origin scripts, and the build fails unless the snippet names it. `themeScriptSrc` and `listingScriptSrc`
-   * override it for the theme-only and listing boot snippets when each page type has its own entry.
+   * override it for the footer and listing boot snippets when each page type has its own entry.
    */
   scriptSrc?: string;
   themeScriptSrc?: string;
@@ -427,7 +427,7 @@ export function assembleSite(options: {
     throw new Error(`fontHref ${JSON.stringify(options.fontHref)} must be a hashed /assets/*.woff2 path`);
   }
   if (options.themeScript !== undefined && options.inlineScript === undefined) {
-    throw new Error("a theme-only boot snippet needs the full one for pages with unit labels");
+    throw new Error("a footer boot snippet needs the full one for pages with unit labels");
   }
   if (options.listingScript !== undefined && options.inlineScript === undefined) {
     throw new Error("the listing's boot snippet needs the full one for the other pages");
@@ -446,7 +446,7 @@ export function assembleSite(options: {
     checkScript(
       options.themeScriptSrc ?? options.scriptSrc,
       options.themeScript,
-      "the theme-only boot snippet",
+      "the footer boot snippet",
       "those pages",
     );
   }
@@ -600,7 +600,15 @@ export function assembleSite(options: {
               .filter((entry) => entry.classes.length > 0)
               .map((entry) => ({ ...entry, larger })),
           )
-        : (lacks.get(sheet) ?? []);
+        : [
+            ...(lacks.get(sheet) ?? []),
+            ...(sheet === "shared"
+              ? largerOnlySelectors(css, needsNoteExtras(body) ? notes : lite)
+                  // The selector matcher tracks classes, attributes and IDs. This rule also needs a code element.
+                  .filter((entry) => entry.selector !== ".notes code" || /<code[\s>]/.test(body))
+                  .map((entry) => ({ ...entry, larger: "notes" }))
+              : []),
+          ];
     const misplaced = candidates.filter(
       (entry) =>
         entry.classes.every((name) => pageClasses.has(name)) &&

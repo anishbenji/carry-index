@@ -580,6 +580,17 @@ describe("assembleSite with two stylesheets", () => {
   });
 });
 
+it.each(["note-overview", "source-list", "note-code"])("refuses to strip a matched rule in %s", (flag) => {
+  expect(() =>
+    assembleSite({
+      pages: sitePages(CATALOGUE),
+      renderBody: () => '<main><div class="glance contributor-badge">Example</div></main>',
+      css: `@supports (--note-extras: 1) {@supports (--${flag}: 1) {.contributor-badge{color:red}}}`,
+      headers: HEADERS,
+    }),
+  ).toThrow(/contributor-badge/);
+});
+
 describe("largerOnlySelectors", () => {
   it("lists the class sets of every selector in a rule only the listing sheet has, ignoring values", () => {
     const shared =

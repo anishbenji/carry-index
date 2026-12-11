@@ -15,7 +15,7 @@ import {
   staticSite,
 } from "../build/static-site.ts";
 import type { StaticPage } from "../src/render.tsx";
-import { BOOT_SCRIPT, bootScript, THEME_BOOT_SCRIPT, themeBootScript } from "../src/scripts/boot.ts";
+import { BOOT_SCRIPT, bootScript, footerBootScript } from "../src/scripts/boot.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
 const hash = (text: string) => `'sha256-${createHash("sha256").update(text, "utf8").digest("base64")}'`;
@@ -99,7 +99,7 @@ describe("CSP and documentHtml script support", () => {
     );
     expect(() => assembleSite({ ...base, inlineScript: BOOT_SCRIPT, scriptSrc: src })).toThrow(/does not load/);
     expect(() =>
-      assembleSite({ ...base, inlineScript: bootScript(src), themeScript: THEME_BOOT_SCRIPT, scriptSrc: src }),
+      assembleSite({ ...base, inlineScript: bootScript(src), themeScript: BOOT_SCRIPT, scriptSrc: src }),
     ).toThrow(/does not load/);
   });
 });
@@ -112,7 +112,7 @@ const firstInlineScript = (html: string): string | undefined => {
   return end < 0 ? undefined : html.slice(start + "<script>".length, end);
 };
 
-// ADR-0015 amendment (2026-11-30): pages with no unit label carry the theme-only boot snippet.
+// Pages with footer units carry the light boot snippet.
 describe("the two boot snippets", () => {
   const LABEL = '<span data-unit="g" data-v="340">340 g</span>';
   /** Bag pages and the listing render a measurement; the 404 page renders none. */
@@ -131,10 +131,10 @@ describe("the two boot snippets", () => {
     expect(usesUnits('<p>data-unit="g" in prose</p>')).toBe(false);
   });
 
-  it("gives a page with unit labels the full snippet and one without the theme-only one, both hashes in script-src", () => {
+  it("gives a page with unit labels the full snippet and one without the footer one, both hashes in script-src", () => {
     const src = "/assets/controls-AbCdEf12.js";
     const full = bootScript(src);
-    const theme = themeBootScript(src);
+    const theme = footerBootScript(src);
     const site = assembleSite({
       pages: sitePages(CATALOGUE),
       renderBody: render,
@@ -167,7 +167,7 @@ describe("the two boot snippets", () => {
       css: "p{}",
       headers: HEADERS,
       inlineScript: bootScript(src),
-      themeScript: themeBootScript(themeSrc),
+      themeScript: footerBootScript(themeSrc),
       scriptSrc: src,
       themeScriptSrc: themeSrc,
       listingScriptSrc: listingSrc,
@@ -198,11 +198,11 @@ describe("the two boot snippets", () => {
       css: "p{}",
       headers: HEADERS,
       inlineScript: BOOT_SCRIPT,
-      themeScript: THEME_BOOT_SCRIPT,
+      themeScript: footerBootScript("/assets/controls-AbCdEf12.js"),
     };
-    // No page without unit labels: the theme-only hash would be unused.
+    // No page without unit labels: the footer hash would be unused.
     expect(() => assembleSite({ ...base, renderBody: () => `<main>${LABEL}</main>` })).toThrow(
-      `hashes no page uses: ${hash(THEME_BOOT_SCRIPT)}`,
+      `hashes no page uses: ${hash(footerBootScript("/assets/controls-AbCdEf12.js"))}`,
     );
     // No page with unit labels: the full snippet's hash would be unused.
     expect(() => assembleSite({ ...base, renderBody: () => "<main>Notes</main>" })).toThrow(
@@ -210,19 +210,19 @@ describe("the two boot snippets", () => {
     );
   });
 
-  it("refuses a theme-only snippet without the full one", () => {
+  it("refuses a footer snippet without the full one", () => {
     expect(() =>
       assembleSite({
         pages: sitePages(CATALOGUE),
         renderBody: render,
         css: "p{}",
         headers: HEADERS,
-        themeScript: THEME_BOOT_SCRIPT,
+        themeScript: footerBootScript("/assets/controls-AbCdEf12.js"),
       }),
     ).toThrow(/needs the full one/);
   });
 
-  it("holds the 1 KB inline snippet budget for the theme-only snippet too", () => {
+  it("holds the 1 KB inline snippet budget for the footer snippet too", () => {
     expect(() =>
       assembleSite({
         pages: sitePages(CATALOGUE),

@@ -4,6 +4,7 @@ import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
 import { cardHrefs, largestView } from "../src/Card.tsx";
 import { CHART_SIZE } from "../src/chart.ts";
+import { HomePage } from "../src/HomePage.tsx";
 import { bagReferences, externalHref } from "../src/listing-view.ts";
 import { BagPage, ListingPage, NotFoundPage, navCurrent, SiteLayout } from "../src/pages.tsx";
 import { SkipTarget } from "../src/SkipTarget.tsx";
@@ -29,6 +30,47 @@ const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g
 const specCells = (root: Element, label: string): Element[] =>
   [...root.querySelectorAll(".specs > div")].filter((d) => text(d.querySelector("dt")) === label);
 const specValues = (root: Element, label: string) => specCells(root, label).map((d) => text(d.querySelector("dd")));
+
+describe("HomePage drawing approval", () => {
+  const model = CATALOGUE.models[0] as PublicModel;
+  const fixture = model.builds[0] as PublicBuild;
+  const ct21 = (changes: Partial<PublicBuild> = {}): PublicModel => ({
+    ...model,
+    slug: "ctactical-ct21-lite",
+    category: "backpack",
+    builds: [
+      {
+        ...fixture,
+        slug: "ct21-lite-ultra200x",
+        capacityLitres: 27,
+        dimensionsMm: { height: 475, width: 300, depth: 150 },
+        ...changes,
+      },
+    ],
+  });
+
+  it.each([{ slug: "replacement" }, { dimensionsMm: { height: 476, width: 300, depth: 150 } }])(
+    "rejects an unsigned build or changed height: %j",
+    (changes) => {
+      const { root, done } = mount(() => <HomePage models={[ct21(changes)]} backpacks={false} />);
+      try {
+        expect(root.querySelector(".line .up svg")).toBeNull();
+      } finally {
+        done();
+      }
+    },
+  );
+
+  it.each([undefined, "200X"])("uses the approved build's version name, with short name %s", (shortName) => {
+    const build = ct21({ name: "Material 200X", shortName });
+    const { root, done } = mount(() => <HomePage models={[build]} backpacks={false} />);
+    try {
+      expect(text(root.querySelector(".line .cap"))).toContain(`${shortName ?? "Material 200X"}, 27 L`);
+    } finally {
+      done();
+    }
+  });
+});
 
 describe("SiteLayout", () => {
   it("marks the current section in the nav", () => {

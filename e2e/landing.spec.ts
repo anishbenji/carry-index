@@ -1,5 +1,34 @@
 import AxeBuilder from "@axe-core/playwright";
+import type { Locator } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { formatGrams } from "../apps/web/src/format.ts";
+
+async function metricWeight(tag: Locator): Promise<string> {
+  const grams = await tag.getAttribute("data-v");
+  expect(grams).toMatch(/^\d+$/);
+  return formatGrams(Number(grams));
+}
+
+test("the home headline keeps whole words at 1280 px with text at 200%", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Page.setFontSizes", { fontSizes: { standard: 32 } });
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.load("850 128px Archivo"));
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  const split = await page.locator("h1").evaluate((heading) => {
+    const node = heading.firstChild as Text;
+    const range = document.createRange();
+    return [...node.data.matchAll(/\S+/g)].flatMap((word) => {
+      range.setStart(node, word.index);
+      range.setEnd(node, word.index + word[0].length);
+      return range.getClientRects().length === 1 ? [] : [word[0]];
+    });
+  });
+  expect(split).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1280);
+});
 
 test("the home line-up stays at one scale and switches weight without changing volume or order", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 844 });
@@ -14,11 +43,13 @@ test("the home line-up stays at one scale and switches weight without changing v
   expect(new Set(heights).size).toBe(1);
   expect(heights[0]).toBeGreaterThan(100);
   const tags = page.locator(".line .tag [data-unit]");
-  await expect(tags.first()).toHaveText("520 g");
+  await expect(tags.first()).toHaveText(await metricWeight(tags.first()));
+  const imperialWeight = (await tags.first().getAttribute("data-i")) ?? "";
+  expect(imperialWeight).toMatch(/\d/);
   const volumes = await page.locator(".line .litres").allTextContents();
   const links = await page.locator(".line a").evaluateAll((items) => items.map((item) => item.getAttribute("href")));
   await page.getByRole("button", { name: "Imperial" }).click();
-  await expect(tags.first()).toHaveText("1.13 lb");
+  await expect(tags.first()).toHaveText(imperialWeight);
   expect(await page.locator(".line .litres").allTextContents()).toEqual(volumes);
   expect(await page.locator(".line a").evaluateAll((items) => items.map((item) => item.getAttribute("href")))).toEqual(
     links,
@@ -48,7 +79,8 @@ test.describe("home with scripts off", () => {
   test("keeps the drawings, links and metric weights", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator(".line .up svg")).toHaveCount(9);
-    await expect(page.locator(".line .tag").first()).toHaveText("520 g");
+    const weight = page.locator(".line .tag [data-unit]").first();
+    await expect(weight).toHaveText(await metricWeight(weight));
     await expect(page.getByRole("link", { name: "All bags", exact: true })).toHaveAttribute("href", "/bags");
     await expect(page.getByRole("link", { name: "Fabric guide" })).toHaveAttribute("href", "/fabrics");
     const version = page.locator('.line a[href^="/bags/ctactical-ct21-lite#v-"]');
@@ -70,6 +102,14 @@ test("the home units switch keeps its pressed mark and focus ring in forced colo
   await expect(metric).toHaveCSS("forced-color-adjust", "none");
   await expect(metric).toHaveCSS("box-shadow", /inset/);
   await expect(metric).toHaveCSS("outline-width", "2px");
+});
+
+test("forced colours hide the label when the home drawing ruler lines are absent", async ({ page }) => {
+  await page.goto("/");
+  const ruler = page.locator(".line .up").first();
+  expect(await ruler.evaluate((node) => getComputedStyle(node, "::before").content)).toContain("60 cm");
+  await page.emulateMedia({ forcedColors: "active" });
+  expect(await ruler.evaluate((node) => getComputedStyle(node, "::before").display)).toBe("none");
 });
 
 test.describe("the Learn footer in a US time zone", () => {

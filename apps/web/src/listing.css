@@ -1,5 +1,5 @@
 /* The listing's stylesheet: the bag pages' sheet (`bag.css`, which imports the shared one) plus the rules only the
-   listing uses (hero facts, page scope, fabric band, chart, the list of cards, comparison table, about, title block,
+   listing uses (hero facts, page scope, fabric band, chart, the list of cards, comparison table, about,
    listing controls). The build inlines this sheet into the listing, `bag.css` into the bag pages and
    the shared one into every other page, and fails if a page on a smaller sheet uses a class defined only in a larger
    one. */
@@ -584,7 +584,7 @@ th[aria-sort="descending"] .sort-ind::after {
   white-space: nowrap;
 }
 
-/* About and references, and the title block. */
+/* About and references. */
 .about {
   font-size: 0.8125rem;
   color: var(--ink-soft);

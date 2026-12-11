@@ -19,6 +19,9 @@
   list-style: none;
   padding: 0;
 }
+.home {
+  container: home / inline-size;
+}
 .home .hero {
   display: grid;
   gap: 0.875rem;
@@ -313,6 +316,9 @@
   .band svg {
     stroke: CanvasText;
   }
+  .line li:first-child > a > .up::before {
+    display: none;
+  }
 }
 @media (width >= 700px) {
   .home .hero {
@@ -335,22 +341,25 @@
   }
 }
 @media (width >= 1000px) {
-  .home .hero {
-    grid-template: auto 1fr / 1fr 20rem;
-    gap: 1.5rem 3rem;
-    align-items: start;
-  }
-  .home h1 {
-    font-size: clamp(4rem, 6.6vw, 5.25rem);
-  }
-  h1 + .thin {
-    max-width: 36rem;
-  }
-  .home .hero > div {
-    grid-row: span 2;
-  }
-  .go {
-    flex-direction: column;
+  /* Leave enough room for the headline beside the introduction at the reader's text size. */
+  @container home (width >= 53rem) {
+    .home .hero {
+      grid-template: auto 1fr / 1fr 20rem;
+      gap: 1.5rem 3rem;
+      align-items: start;
+    }
+    .home h1 {
+      font-size: clamp(4rem, 6.6vw, 5.25rem);
+    }
+    h1 + .thin {
+      max-width: 36rem;
+    }
+    .home .hero > div {
+      grid-row: span 2;
+    }
+    .go {
+      flex-direction: column;
+    }
   }
   .line {
     --mm-scale: min(0.28px, 0.0219vw);

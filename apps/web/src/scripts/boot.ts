@@ -10,7 +10,6 @@ import { US_TIME_ZONE } from "./prefs.ts";
  *   (`hasListingSurface`) loads `listing-controls`.
  * - `footerBootScript(controlsPath)` applies the saved choice on pages with only the footer label. The lightweight controls
  *   module applies the time-zone default when the reader has not chosen a unit.
- * - `themeBootScript(controlsPath?)` (`THEME_BOOT_SCRIPT` with no path) applies only the theme.
  *
  * Budget: each strictly under 1 KB (`BOOT_SCRIPT_MAX_BYTES = 1000`, ADR-0015 / ADR-0017), the controls path included.
  * Security: self-contained, no `eval`, no external origin, all `localStorage`, Temporal and `Intl` access in `try/catch`, allowed
@@ -79,14 +78,11 @@ const IMPERIAL_OR_US_ZONE = `^(imperial$|${US_TIME_ZONE.source.slice(2)}`;
 // change to "complete", or a frame still queued, never runs it again: by then the controls may have switched the page to
 // metric, and a later pass would put the imperial text back. Once the theme part is done, `l` and `t` are free, so the
 // pass reuses them for the dataset and the metric text, and `u` for the label (the budget has no bytes for more names).
-const UNIT_CHOICE =
-  'u=l["cj-units"]}catch{}try{' +
-  'try{u!="metric"&u!="imperial"&&(u=Temporal.Now.timeZoneId())}catch{u=Intl.DateTimeFormat().resolvedOptions().timeZone}' +
-  `/${IMPERIAL_OR_US_ZONE}/.test(u)&&`;
-
 function unitsPart(hasPath: boolean): string {
   return (
-    UNIT_CHOICE +
+    'u=l["cj-units"]}catch{}try{' +
+    'try{u!="metric"&u!="imperial"&&(u=Temporal.Now.timeZoneId())}catch{u=Intl.DateTimeFormat().resolvedOptions().timeZone}' +
+    `/${IMPERIAL_OR_US_ZONE}/.test(u)&&` +
     '(S.units="imperial",' +
     'f=()=>{if(f)for(u of D.querySelectorAll("[data-i]")){' +
     "for(p=u;L()&&p&&!p.nextSibling;p=p.parentNode);" +
@@ -98,7 +94,7 @@ function unitsPart(hasPath: boolean): string {
 
 const TAIL = "}catch{}}";
 
-function composeBoot(mode: "measurements" | "footer" | "theme", controlsPath?: string): string {
+function composeBoot(mode: "measurements" | "footer", controlsPath?: string): string {
   const swapsText = mode === "measurements";
   const hasPath = controlsPath !== undefined;
   if (hasPath && !SCRIPT_PATH.test(controlsPath)) {
@@ -122,11 +118,7 @@ function composeBoot(mode: "measurements" | "footer" | "theme", controlsPath?: s
   const head = `{let ${vars.join(",")};S.js=1+location.hash+[history.state];${hasPath ? "ontouchstart=e=>S.t=1;" : ""}`;
   // With units and a path, the one ready state handler also runs the last units pass (`f`, set only when imperial).
   const load = hasPath ? `D.onreadystatechange=()=>${swapsText ? `T(h,${LOAD_CAP},f&&f())` : `T(h,${LOAD_CAP})`};` : "";
-  const units = swapsText
-    ? unitsPart(hasPath)
-    : mode === "footer"
-      ? 't=l["cj-units"];if(t=="metric"|t=="imperial")S.units=t'
-      : "";
+  const units = swapsText ? unitsPart(hasPath) : 't=l["cj-units"];if(t=="metric"|t=="imperial")S.units=t';
   return `${head}${load}${THEME}${units}${TAIL}`;
 }
 
@@ -144,16 +136,5 @@ export function footerBootScript(controlsPath: string): string {
   return composeBoot("footer", controlsPath);
 }
 
-/**
- * The theme-only boot snippet, for pages with no unit label; with `controlsPath`, it also loads that module after the
- * first paint. Validates `controlsPath` with the same rule as `bootScript`.
- */
-export function themeBootScript(controlsPath?: string): string {
-  return composeBoot("theme", controlsPath);
-}
-
 /** The full snippet without the controls loader: theme and units only. */
 export const BOOT_SCRIPT = bootScript();
-
-/** The theme-only snippet without the controls loader. */
-export const THEME_BOOT_SCRIPT = themeBootScript();

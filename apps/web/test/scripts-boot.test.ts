@@ -1,12 +1,6 @@
 import { brotliCompressSync, constants } from "node:zlib";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  BOOT_SCRIPT,
-  BOOT_SCRIPT_MAX_BYTES,
-  bootScript,
-  THEME_BOOT_SCRIPT,
-  themeBootScript,
-} from "../src/scripts/boot.ts";
+import { BOOT_SCRIPT, BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
 import { applyUnits } from "../src/scripts/controls-dom.ts";
 import { browserTimeZone, readUnits, THEME_KEY, UNITS_KEY } from "../src/scripts/prefs.ts";
 import type { MeasureUnit } from "../src/scripts/units.ts";
@@ -448,17 +442,22 @@ describe("BOOT_SCRIPT while the document is still loading", () => {
   });
 });
 
+const FOOTER_SRC = "/assets/controls-AbCd_9-z.js";
+const FOOTER_BOOT = footerBootScript(FOOTER_SRC);
+
 // The listing lays out its deferred blocks from the first frame on a visit that starts at a section link (`listing.css`).
 describe("the fragment in data-js", () => {
   const root = document.documentElement;
   afterEach(() => {
     history.replaceState(null, "", location.pathname);
     delete root.dataset.js;
+    window.onload = null;
+    document.onreadystatechange = null;
   });
 
   for (const [name, script] of [
     ["BOOT_SCRIPT", BOOT_SCRIPT],
-    ["THEME_BOOT_SCRIPT", THEME_BOOT_SCRIPT],
+    ["FOOTER_BOOT", FOOTER_BOOT],
   ] as const) {
     it(`${name} adds the address's fragment to data-js, where the listing's styles find it`, () => {
       for (const [address, value] of [
@@ -476,9 +475,11 @@ describe("the fragment in data-js", () => {
   }
 });
 
-// ADR-0015 amendment (2026-11-30): pages with no unit label carry the theme part of the boot snippet alone.
-describe("THEME_BOOT_SCRIPT", () => {
+// Pages with footer units carry the light boot snippet, without measurement text swaps.
+describe("FOOTER_BOOT", () => {
   afterEach(() => {
+    window.onload = null;
+    document.onreadystatechange = null;
     const root = document.documentElement;
     delete root.dataset.theme;
     delete root.dataset.units;
@@ -487,19 +488,22 @@ describe("THEME_BOOT_SCRIPT", () => {
   });
 
   it("stays under 1 KB raw and brotli and contains no </script or eval", () => {
-    const raw = Buffer.byteLength(THEME_BOOT_SCRIPT, "utf8");
-    const brotli = brotliCompressSync(THEME_BOOT_SCRIPT, { params: { [constants.BROTLI_PARAM_QUALITY]: 4 } }).length;
+    const raw = Buffer.byteLength(FOOTER_BOOT, "utf8");
+    const brotli = brotliCompressSync(FOOTER_BOOT, { params: { [constants.BROTLI_PARAM_QUALITY]: 4 } }).length;
     expect(raw).toBeLessThan(BOOT_SCRIPT_MAX_BYTES);
     expect(brotli).toBeLessThan(BOOT_SCRIPT_MAX_BYTES);
-    expect(THEME_BOOT_SCRIPT).not.toMatch(/<\/script/i);
-    expect(THEME_BOOT_SCRIPT).not.toMatch(/\beval\b|\bFunction\b/);
-    expect(themeBootScript()).toBe(THEME_BOOT_SCRIPT);
+    expect(FOOTER_BOOT).not.toMatch(/<\/script/i);
+    expect(FOOTER_BOOT).not.toMatch(/\beval\b|\bFunction\b/);
+    expect(FOOTER_BOOT).toContain(`import("${FOOTER_SRC}")`);
   });
 
-  it("is the full snippet without its units part", () => {
-    expect(THEME_BOOT_SCRIPT).not.toContain("cj-units");
-    expect(THEME_BOOT_SCRIPT).not.toContain("data-unit");
-    expect(Buffer.byteLength(THEME_BOOT_SCRIPT, "utf8")).toBeLessThan(Buffer.byteLength(BOOT_SCRIPT, "utf8") - 400);
+  it("keeps footer preferences without measurement rewrites", () => {
+    expect(FOOTER_BOOT).toContain("cj-units");
+    expect(FOOTER_BOOT).not.toContain("data-unit");
+    expect(FOOTER_BOOT).not.toContain("data-i");
+    expect(Buffer.byteLength(FOOTER_BOOT, "utf8")).toBeLessThan(
+      Buffer.byteLength(bootScript(FOOTER_SRC), "utf8") - 400,
+    );
   });
 
   it("sets the theme exactly as the full snippet does for every saved value", () => {
@@ -514,18 +518,18 @@ describe("THEME_BOOT_SCRIPT", () => {
         return { theme: root.dataset.theme, js: root.dataset.js };
       };
       const full = outcome(BOOT_SCRIPT);
-      expect(outcome(THEME_BOOT_SCRIPT), String(saved)).toEqual(full);
+      expect(outcome(FOOTER_BOOT), String(saved)).toEqual(full);
     }
     expect(root.dataset.js).toBe("1");
   });
 
-  it("leaves units and unit labels alone", () => {
+  it("applies saved units without rewriting measurement labels", () => {
     document.body.innerHTML = '<span id="w" data-unit="g" data-v="340">340 g</span>';
     localStorage.setItem(THEME_KEY, "dark");
     localStorage.setItem(UNITS_KEY, "imperial");
-    new Function(THEME_BOOT_SCRIPT)();
+    new Function(FOOTER_BOOT)();
     expect(document.documentElement.dataset.theme).toBe("dark");
-    expect(document.documentElement.dataset.units).toBeUndefined();
+    expect(document.documentElement.dataset.units).toBe("imperial");
     expect(document.getElementById("w")?.textContent).toBe("340 g");
   });
 
@@ -536,8 +540,9 @@ describe("THEME_BOOT_SCRIPT", () => {
     });
     try {
       expect(() => localStorage).toThrow("blocked");
-      expect(() => new Function(THEME_BOOT_SCRIPT)()).not.toThrow();
+      expect(() => new Function(FOOTER_BOOT)()).not.toThrow();
       expect(document.documentElement.dataset.theme).toBeUndefined();
+      expect(document.documentElement.dataset.units).toBeUndefined();
       expect(document.documentElement.dataset.js).toBe("1");
     } finally {
       vi.restoreAllMocks();
@@ -548,7 +553,7 @@ describe("THEME_BOOT_SCRIPT", () => {
 // P-10 (D-4 option 1, 30 Nov 2026): the controls module is fetched after the first paint, by the boot snippet, so on
 // a text-led page only the page and the font are requested before the largest paint. It is loaded with `import()`,
 // which Trusted Types does not guard: a script element's `src` is a sink the site's `trusted-types 'none'` refuses.
-describe("bootScript(controlsSrc) and themeBootScript(controlsSrc): the controls module loads after the first paint", () => {
+describe("bootScript(controlsSrc) and footerBootScript(controlsSrc): the controls module loads after the first paint", () => {
   const SRC = "/assets/controls-AbCd_9-z.js";
   let frames: FrameRequestCallback[] = [];
   let timers: Array<() => void> = [];
@@ -595,8 +600,25 @@ describe("bootScript(controlsSrc) and themeBootScript(controlsSrc): the controls
     ...[...document.querySelectorAll("script")].map((s) => [s.getAttribute("type"), s.getAttribute("src")]),
   ];
 
+  it.each([
+    ["metric", "metric"],
+    ["imperial", "imperial"],
+    ["furlongs", undefined],
+    [null, undefined],
+  ])("applies only a saved valid footer unit (%s) before requesting the module", (saved, units) => {
+    const root = document.documentElement;
+    delete root.dataset.units;
+    document.body.innerHTML = '<span id="footer-weight" data-unit="g" data-i="1 lb">450 g</span>';
+    if (saved !== null) localStorage.setItem(UNITS_KEY, saved);
+    run(footerBootScript(SRC));
+    expect(root.dataset.units).toBe(units);
+    expect(document.getElementById("footer-weight")?.textContent).toBe("450 g");
+    expect(modules()).toEqual([]);
+    delete root.dataset.units;
+  });
+
   it("stays under 1 KB raw and brotli with a hashed controls path, without </script or eval", () => {
-    for (const snippet of [bootScript(SRC), themeBootScript(SRC)]) {
+    for (const snippet of [bootScript(SRC), footerBootScript(SRC)]) {
       expect(Buffer.byteLength(snippet, "utf8")).toBeLessThan(BOOT_SCRIPT_MAX_BYTES);
       expect(brotliCompressSync(snippet, { params: { [constants.BROTLI_PARAM_QUALITY]: 4 } }).length).toBeLessThan(
         BOOT_SCRIPT_MAX_BYTES,
@@ -605,9 +627,9 @@ describe("bootScript(controlsSrc) and themeBootScript(controlsSrc): the controls
       expect(snippet).not.toMatch(/\beval\b|\bFunction\b/);
     }
     expect(bootScript()).toBe(BOOT_SCRIPT);
-    expect(themeBootScript()).toBe(THEME_BOOT_SCRIPT);
-    expect(themeBootScript(SRC)).not.toContain("cj-units");
-    expect(Buffer.byteLength(themeBootScript(SRC), "utf8")).toBeLessThan(
+    expect(FOOTER_BOOT).toContain(`import("${FOOTER_SRC}")`);
+    expect(footerBootScript(SRC)).not.toContain("data-i");
+    expect(Buffer.byteLength(footerBootScript(SRC), "utf8")).toBeLessThan(
       Buffer.byteLength(bootScript(SRC), "utf8") - 400,
     );
   });
@@ -624,7 +646,7 @@ describe("bootScript(controlsSrc) and themeBootScript(controlsSrc): the controls
   });
 
   it("requests nothing until the load event, then adds the module once the next frame has painted", () => {
-    for (const snippet of [bootScript(SRC), themeBootScript(SRC)]) {
+    for (const snippet of [bootScript(SRC), footerBootScript(SRC)]) {
       frames = [];
       timers = [];
       imported = [];
@@ -648,8 +670,8 @@ describe("bootScript(controlsSrc) and themeBootScript(controlsSrc): the controls
     for (const cb of frames.splice(0)) cb(0);
   };
 
-  it("loads the module a few seconds after the page is parsed when the load event is held back, once", () => {
-    run(bootScript(SRC));
+  it.each([bootScript, footerBootScript])("loads the module once after a stalled load (%o)", (snippet) => {
+    run(snippet(SRC));
     document.onreadystatechange?.(new Event("readystatechange"));
     // The cap is only a timer: nothing is requested until it fires.
     expect(delays).toEqual([3000]);
@@ -668,9 +690,9 @@ describe("bootScript(controlsSrc) and themeBootScript(controlsSrc): the controls
     expect(modules()).toEqual([["import", SRC]]);
   });
 
-  it("loads the module at once when the page is hidden at load, where no animation frame runs", () => {
+  it.each([bootScript, footerBootScript])("loads the module at once on a hidden page (%o)", (snippet) => {
     Object.defineProperty(document, "hidden", { configurable: true, get: () => true });
-    run(bootScript(SRC));
+    run(snippet(SRC));
     expect(modules()).toEqual([]);
     window.dispatchEvent(new Event("load"));
     expect(modules()).toEqual([["import", SRC]]);
@@ -701,7 +723,7 @@ describe("bootScript(controlsSrc) and themeBootScript(controlsSrc): the controls
   });
 
   it("uses no Trusted Types sink: no script element, no src, no HTML or code from a string", () => {
-    for (const snippet of [bootScript(SRC), themeBootScript(SRC), BOOT_SCRIPT, THEME_BOOT_SCRIPT]) {
+    for (const snippet of [bootScript(SRC), footerBootScript(SRC), BOOT_SCRIPT]) {
       expect(snippet).not.toMatch(
         /createElement|\.src\b|setAttribute|innerHTML|outerHTML|insertAdjacentHTML|\.write\(/,
       );
@@ -711,7 +733,7 @@ describe("bootScript(controlsSrc) and themeBootScript(controlsSrc): the controls
   it("refuses a path that is not a hashed same-origin /assets/*.js file", () => {
     for (const bad of ["https://example.com/a.js", "/assets/controls.js", '/assets/a-12345678.js";alert(1);"']) {
       expect(() => bootScript(bad), bad).toThrow(/hashed/);
-      expect(() => themeBootScript(bad), bad).toThrow(/hashed/);
+      expect(() => footerBootScript(bad), bad).toThrow(/hashed/);
     }
   });
 });

@@ -334,7 +334,7 @@ tbody th[scope="row"] {
     padding: 3rem 0 3.5rem;
   }
 }
-/* A phone's header, tighter so the four links share one line at 320 px; visual order matches HTML and Tab order
+/* A phone's header, tighter so the links share one line at 320 px; visual order matches HTML and Tab order
    (wordmark, links, controls). */
 @media (max-width: 519.98px) {
   .topnav {

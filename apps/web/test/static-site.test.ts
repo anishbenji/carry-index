@@ -22,7 +22,7 @@ import { pagePath } from "../src/content-routes.ts";
 import { DRAWINGS, drawingFile } from "../src/drawings.ts";
 import { bagReferences, externalHref, formatDate, groupReferences, referenceName } from "../src/listing-view.ts";
 import { FAMILIES } from "../src/pages.tsx";
-import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript, themeBootScript } from "../src/scripts/boot.ts";
+import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
 
 const app = fileURLToPath(new URL("../", import.meta.url));
 const repo = fileURLToPath(new URL("../../../", import.meta.url));
@@ -99,7 +99,7 @@ function fabricLinks(html: string): string[] {
 describe("bootSnippetsOverBudget", () => {
   it("passes both snippets as the build makes them, and anything strictly under the budget", () => {
     const controls = "/assets/controls-AbCdEfGh.js";
-    expect(bootSnippetsOverBudget({ boot: bootScript(controls), "theme-only boot": themeBootScript(controls) })).toBe(
+    expect(bootSnippetsOverBudget({ boot: bootScript(controls), "footer boot": footerBootScript(controls) })).toBe(
       undefined,
     );
     expect(bootSnippetsOverBudget({ boot: "x".repeat(BOOT_SCRIPT_MAX_BYTES - 1), other: undefined })).toBe(undefined);
@@ -110,8 +110,8 @@ describe("bootSnippetsOverBudget", () => {
       "cj-static-site: the boot snippet is 1000 B, not under the 1000 B budget (ADR-0015)",
     );
     // 500 two-byte characters: 1000 bytes.
-    expect(bootSnippetsOverBudget({ boot: "ok", "theme-only boot": "\u00e9".repeat(500) })).toMatch(
-      /the theme-only boot snippet is 1000 B/,
+    expect(bootSnippetsOverBudget({ boot: "ok", "footer boot": "\u00e9".repeat(500) })).toMatch(
+      /the footer boot snippet is 1000 B/,
     );
   });
 });
@@ -467,7 +467,7 @@ describe("staticSite", () => {
       // ADR-0051: no script file is named in the markup; the inline snippet requests it once the page has painted.
       expect(html, page).toContain(`<script>${expected}</script>`);
     }
-    // The boot snippets' hashes (bag, theme-only and the listing's) and nothing else (ADR-0015 amendment, 2026-11-30).
+    // The boot snippets' hashes (bag, footer and the listing's) and nothing else (ADR-0015 amendment, 2026-11-30).
     const scriptSrc = /script-src ([^;]*);/.exec(sources.get("_headers") ?? "")?.[1]?.split(" ");
     expect(new Set(scriptSrc)).toEqual(new Set(["'self'", sha(full), sha(theme), sha(listing)]));
     expect(scriptSrc).toHaveLength(4);
