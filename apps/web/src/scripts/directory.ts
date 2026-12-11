@@ -180,7 +180,10 @@ export function initDirectory(doc: Document): void {
     for (const [value, text] of SORTS) {
       if (LINK_SORTS.has(value) && value !== linked.sort) continue;
       // The page's own order is by maker, so a link's "maker-asc" is that option.
-      select.add(new view.Option(text, value === "" && linked.sort === "maker-asc" ? "maker-asc" : value));
+      const option = doc.createElement("option");
+      option.value = value === "" && linked.sort === "maker-asc" ? "maker-asc" : value;
+      option.textContent = text;
+      select.append(option);
     }
     select.addEventListener("change", () => {
       sort = select.value;
