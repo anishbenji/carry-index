@@ -126,7 +126,6 @@ div.card .media .draw .dviews {
 }
 .media-col .credit > [data-pv] {
   --pd: inline;
-  margin-right: 0.5rem;
 }
 .media-col .credit {
   display: var(--credit, block);

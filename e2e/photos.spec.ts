@@ -436,6 +436,19 @@ test("version pills filter photos, credits and viewer, including a shared photo 
     "Photos: Synthetic source 1; Synthetic source 3; Synthetic source 4; Synthetic source 5",
     { useInnerText: true },
   );
+  const creditGap = await page.locator(".credit").evaluate((el) => {
+    const links = [...el.querySelectorAll("a")].filter((link) => link.checkVisibility());
+    const first = links[0];
+    const next = links[1];
+    const separator = first?.parentElement?.querySelector("span");
+    if (!first || !next || !separator) throw new Error("Missing credit separator");
+    const range = document.createRange();
+    range.selectNodeContents(separator);
+    return (
+      next.getBoundingClientRect().left - first.getBoundingClientRect().right - range.getBoundingClientRect().width
+    );
+  });
+  expect(creditGap).toBeLessThanOrEqual(1);
   await expect(page.locator(".photo-label:visible")).toHaveCount(0);
   await expect(page.getByRole("checkbox", { name: "All photos", exact: true })).toBeVisible();
   expect(requested.some((url) => /sample-(2|6|7|8)-/.test(url))).toBe(false);
