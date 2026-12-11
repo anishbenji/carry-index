@@ -290,7 +290,7 @@ const ConvertedWeight = (props: { build: PublicModel["builds"][number] }) => (
  * button again). A click on a revealed button before the island loads is replayed once it mounts (`controls-dom.ts`).
  * `content` is called once per copy.
  */
-export function SortHead(props: {
+function SortHead(props: {
   sortKey?: string | undefined;
   sorted?: boolean;
   label?: string;
@@ -344,6 +344,7 @@ function ComparisonTable(props: {
   models: readonly PublicModel[];
   priced: boolean;
   stats: ReturnType<typeof listingStats>;
+  caption: string;
 }) {
   const stats = props.stats;
   const priceRange = props.priced ? stats.price : undefined;
@@ -359,7 +360,7 @@ function ComparisonTable(props: {
   return (
     <table data-sortable="">
       <caption id={TABLE_CAPTION_ID} class="sr-only">
-        UHMWPE backpacks side by side
+        {props.caption}
       </caption>
       <thead>
         <tr>
@@ -456,6 +457,18 @@ function ComparisonTable(props: {
         </For>
       </tbody>
     </table>
+  );
+}
+
+/** Keeps the scroll region named and the live sort announcement outside its scroll bounds. */
+export function Comparison(props: Parameters<typeof ComparisonTable>[0]) {
+  return (
+    <>
+      <section class="table-scroll" tabindex="0" aria-labelledby={TABLE_CAPTION_ID}>
+        <ComparisonTable {...props} />
+      </section>
+      <p class="sr-only" role="status" data-table-status />
+    </>
   );
 }
 
@@ -714,10 +727,7 @@ export function ListingPage(props: {
         {/* Focusable so a keyboard can scroll the table when a narrow screen makes it wider than the page; the
             controls script takes it out of the tab order while it does not scroll. The status line sits after the box
             (not inside it, where `.sr-only` would add scrollable height to it) and says each sort. */}
-        <section class="table-scroll" tabindex="0" aria-labelledby={TABLE_CAPTION_ID}>
-          <ComparisonTable models={models} priced={currency !== null} stats={stats} />
-        </section>
-        <p class="sr-only" role="status" data-table-status />
+        <Comparison models={models} priced={currency !== null} stats={stats} caption="UHMWPE backpacks side by side" />
       </section>
 
       <section id="about" class="about" aria-labelledby="aboutH">

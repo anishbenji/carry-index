@@ -66,8 +66,10 @@ export function initDirectory(doc: Document): void {
   const backpacks = list.dataset.facetList === "backpacks";
   const sorts = backpacks ? [WEIGHT_ASC, ...SORTS.filter((option) => option !== WEIGHT_ASC)] : SORTS;
   const comparison = new Map<string, HTMLElement>();
-  for (const el of doc.querySelectorAll<HTMLElement>("[data-compare-model][data-version]")) {
-    comparison.set(`${el.dataset.compareModel} ${el.dataset.version}`, el);
+  if (backpacks) {
+    for (const el of doc.querySelectorAll<HTMLElement>(".table-scroll tbody tr[data-model]")) {
+      if (el.dataset.model) comparison.set(el.dataset.model, el);
+    }
   }
   const rows = [...list.querySelectorAll<HTMLElement>("[data-model]")].map((el) => {
     const inner = [...el.querySelectorAll<HTMLElement>("[data-vol]")];
@@ -78,7 +80,7 @@ export function initDirectory(doc: Document): void {
     }));
     const model = el.dataset.model;
     const jump = backpacks ? doc.querySelector(`.jump a[href="#${el.id}"]`)?.closest("li") : undefined;
-    const table = versions.map(({ el: part }) => comparison.get(`${model} ${part.dataset.version}`));
+    const table = model ? comparison.get(model) : undefined;
     const panes = [...el.querySelectorAll<HTMLElement>("[data-bp]")];
     return { el, versions, jump, table, panes };
   });
@@ -125,11 +127,10 @@ export function initDirectory(doc: Document): void {
     rows.forEach((row, i) => {
       row.el.hidden = p.hide[i] === true;
       if (row.jump) row.jump.hidden = row.el.hidden;
+      if (row.table) row.table.hidden = row.el.hidden;
       row.versions.forEach((version, j) => {
         const hidden = p.vhide[i]?.[j] === true;
         if (version.el !== row.el) version.el.hidden = hidden;
-        const cell = row.table[j];
-        if (cell) cell.hidden = row.el.hidden || hidden;
       });
       for (const pane of row.panes) pane.hidden = p.vhide[i]?.[Number(pane.dataset.bp) - 1] === true;
       const checked = row.el.querySelector<HTMLInputElement>(".bsw input:checked");

@@ -946,9 +946,14 @@ th[aria-sort="descending"] .sort-ind::after {
   display: none !important;
 }
 [data-facet-list] .dviews {
-  min-height: 120px;
   gap: 1rem;
   padding: 0;
+}
+[data-facet-list] .dviews .vw {
+  display: grid;
+}
+[data-facet-list] .vw > :is(svg, img) {
+  grid-area: 1 / 1;
 }
 /* Reserve the drawings' height while the first paint's text and font load. The shared controls reveal after paint. */
 :root[data-js]:has([data-controls="prefs"][hidden]) [data-facet-list] .dviews img {
@@ -957,4 +962,7 @@ th[aria-sort="descending"] .sort-ind::after {
 [data-facet-list] .compact-versions {
   margin: 0;
   padding: 1rem 1rem 1rem 2rem;
+}
+[data-facet-list] .compact-versions .sub {
+  display: inline;
 }

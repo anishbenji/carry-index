@@ -19,11 +19,11 @@ export function trimBackpackCards(sizes: Sizes, marginal: Sizes): boolean {
   return sizes.some((size, i) => size >= SUMMARY_TRIGGER || headroom(size, marginal[i] ?? 0) <= 2);
 }
 
-/** Only the card and its table rows are removed, preserving the prefix, other models and all shared CSS. */
+/** Only the card and its table row are removed, preserving the prefix, other models and all shared CSS. */
 function withoutBag(html: string, slug: string): string {
   return html
     .replace(new RegExp(`<li class="card" id="bag-${slug}"[\\s\\S]*?(?=<li class="card"|</ol>)`), "")
-    .replaceAll(new RegExp(`<tr data-compare-model="${slug}"[\\s\\S]*?</tr>`, "g"), "");
+    .replaceAll(new RegExp(`<tr data-model="${slug}"[\\s\\S]*?</tr>`, "g"), "");
 }
 
 function marginalSizes(
@@ -31,12 +31,13 @@ function marginalSizes(
   sizes: Sizes,
   models: readonly PublicModel[],
   add: (model: PublicModel) => string,
+  measure: (html: string) => Sizes,
 ): Sizes {
   let gzip = 0;
   let brotli = 0;
   if (models.length >= 3) {
     for (const model of models) {
-      const [g, b] = backpackHtmlSizes(withoutBag(html, model.slug));
+      const [g, b] = measure(withoutBag(html, model.slug));
       gzip = Math.max(gzip, sizes[0] - g);
       brotli = Math.max(brotli, sizes[1] - b);
     }
@@ -49,7 +50,7 @@ function marginalSizes(
   for (const [i, name] of ["Woodland Daypack", "Summit Hauler", "Riverside Travel Pack"].entries()) {
     let slug = `backpack-size-sample-${i}`;
     while (models.some((model) => model.slug === slug)) slug += "-sample";
-    const [g, b] = backpackHtmlSizes(add({ ...seed, name, slug }));
+    const [g, b] = measure(add({ ...seed, name, slug }));
     if (useGzip) gzip = Math.max(gzip, g - sizes[0]);
     if (useBrotli) brotli = Math.max(brotli, b - sizes[1]);
   }
@@ -59,16 +60,17 @@ function marginalSizes(
 export function chooseBackpackCards(
   models: readonly PublicModel[],
   render: (treatment: BackpackTreatment, models: readonly PublicModel[]) => string,
+  measure = backpackHtmlSizes,
 ): BackpackTreatment {
   if (models.length === 0) return "slim";
   for (const treatment of ["slim", "without-glance"] as const) {
     const html = render(treatment, models);
-    const sizes = backpackHtmlSizes(html);
+    const sizes = measure(html);
     if (sizes.some((size) => size >= SUMMARY_TRIGGER)) continue;
-    const marginal = marginalSizes(html, sizes, models, (model) => render(treatment, [...models, model]));
+    const marginal = marginalSizes(html, sizes, models, (model) => render(treatment, [...models, model]), measure);
     if (!trimBackpackCards(sizes, marginal)) return treatment;
   }
-  const sizes = backpackHtmlSizes(render("compact", models));
+  const sizes = measure(render("compact", models));
   if (sizes.some((size) => size > MAX_HTML))
     throw new Error(`backpacks.html: compact HTML is ${sizes[0]} B gzip and ${sizes[1]} B Brotli, limit ${MAX_HTML} B`);
   return "compact";

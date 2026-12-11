@@ -550,6 +550,21 @@ function Checklist(props: { rows: readonly ChecklistRow[]; subject: string; bag:
   );
 }
 
+function WeightConversion(props: { build: PublicBuild }) {
+  return (
+    <>
+      <Show when={props.build.converted.weight}>
+        {" "}
+        <span class="sub u-m">converted from the maker’s pounds</span>
+      </Show>
+      <Show when={props.build.imperialWeight.converted}>
+        {" "}
+        <span class="sub u-i">converted from the maker’s grams</span>
+      </Show>
+    </>
+  );
+}
+
 /**
  * One build's spec grid. On a bag page (`bag`), a build that lists no style names its fabric class instead, and
  * `perLitre`, the range across the model's builds, follows the build's own grams per litre.
@@ -574,14 +589,7 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
           <Per source={b.weightSource} what="weight" build={props.subject} credit={props.bag} />
           {/* Rule 2: a figure we worked out is marked converted in the unit system that shows it. The note follows the
               source line, so the two never read as "the maker's pounds per <source>" (copy-check, idiom-maker-inches). */}
-          <Show when={b.converted.weight}>
-            {" "}
-            <span class="sub u-m">converted from the maker’s pounds</span>
-          </Show>
-          <Show when={b.imperialWeight.converted}>
-            {" "}
-            <span class="sub u-i">converted from the maker’s grams</span>
-          </Show>
+          <WeightConversion build={b} />
         </dd>
       </div>
       <div>
@@ -936,7 +944,8 @@ function BackpackDrawings(props: { drawing: DrawingSet | undefined }) {
             <For each={[drawing().front, drawing().side]}>
               {(view) => (
                 <div class="vw">
-                  <View drawing={{ ...view, scale: 1 }} heightPx={120} alt="" />
+                  <svg width="0" height={viewSize(view, 120).height} aria-hidden="true" />
+                  <View drawing={view} heightPx={120} alt="" />
                 </div>
               )}
             </For>
@@ -973,6 +982,7 @@ function CompactCard(props: { model: PublicModel; drawing: DrawingSet | undefine
                   <Litres l={build.capacityLitres} />
                   {" · "}
                   <Weight g={build.weightGrams} imperial={formatCardWeight(build.imperialWeight)} />
+                  <WeightConversion build={build} />
                   {" · "}
                   {fabricGrades(build).join(" · ") || formatFabric(build.fabric)}
                 </li>

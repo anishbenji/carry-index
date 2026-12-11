@@ -160,10 +160,18 @@ test("the backpack address serves its own listing and keeps shared filters", asy
   const response = await request.get("/backpacks?style=travel-pack", { maxRedirects: 0 });
   expect(response.status()).toBe(200);
   expect(response.headers().location).toBeUndefined();
-  await page.goto("/backpacks/?style=travel-pack");
-  expect(new URL(page.url()).search).toBe("?style=travel-pack");
-  await expect(page.getByRole("heading", { name: "Backpacks", exact: true })).toBeVisible();
-  await expect(apply(page)).toBeVisible();
+  for (const alias of ["/backpacks/", "/backpacks.html"]) {
+    const incoming = `${alias}?style=travel-pack`;
+    const redirect = await request.get(incoming, { maxRedirects: 0 });
+    expect(redirect.status(), alias).toBe(307);
+    expect(redirect.headers().location, alias).toBe("/backpacks?style=travel-pack");
+    const landing = await page.goto(incoming);
+    expect(landing?.status(), alias).toBe(200);
+    const url = new URL(page.url());
+    expect(url.pathname + url.search, alias).toBe("/backpacks?style=travel-pack");
+    await expect(page.getByRole("heading", { name: "Backpacks", exact: true })).toBeVisible();
+    await expect(apply(page)).toBeVisible();
+  }
 });
 
 test("a backpack filter updates card and comparison rows together from the keyboard", async ({ page }) => {
@@ -172,23 +180,45 @@ test("a backpack filter updates card and comparison rows together from the keybo
   const cards = page.locator(".cards .card:not([hidden])");
   const comparison = page.locator("tbody tr:not([hidden])");
   const all = await cards.count();
-  const versions = await comparison.count();
+  await expect(comparison).toHaveCount(all);
   await expect(page.locator("#bag-matador-edx")).toBeInViewport();
   await apply(page).press("Enter");
   await expect(toggle(page)).toBeFocused();
   await expect(page.locator("#bag-matador-edx")).toBeInViewport();
   const shown = await cards.count();
-  const shownVersions = await comparison.count();
   expect(shown).toBeGreaterThan(0);
   expect(shown).toBeLessThan(all);
-  expect(shownVersions).toBeGreaterThanOrEqual(shown);
-  expect(shownVersions).toBeLessThan(versions);
-  const volumes = await comparison
-    .locator("td:nth-child(3)")
-    .evaluateAll((cells) => cells.map((cell) => Number(cell.getAttribute("data-sort-value"))));
+  await expect(comparison).toHaveCount(shown);
+  const modelIds = (elements: Element[]) =>
+    elements.map((el) => el.getAttribute("data-model") ?? "").sort((a, b) => a.localeCompare(b));
+  expect(await comparison.evaluateAll(modelIds)).toEqual(await cards.evaluateAll(modelIds));
+  const volumes = await cards.evaluateAll((entries) =>
+    entries.flatMap((entry) =>
+      [entry, ...entry.querySelectorAll("[data-vol]:not([hidden])")]
+        .filter((el) => el.hasAttribute("data-vol"))
+        .map((el) => Number(el.getAttribute("data-vol"))),
+    ),
+  );
+  expect(volumes.length).toBeGreaterThanOrEqual(shown);
   expect(volumes.every((volume) => volume >= 20 && volume < 25)).toBe(true);
   await expect(page.locator("[data-count]")).toHaveText(`${shown} of ${all} backpacks`);
   expect(problems).toEqual([]);
+});
+
+test("the backpack comparison shows Weight at 390 px without sideways scrolling", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/backpacks#table");
+  const table = page.locator(".table-scroll");
+  const weight = table.locator('th[data-sort-key="weight"]');
+  await table.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  await expect(weight).toBeInViewport({ ratio: 1 });
+  const box = await table.boundingBox();
+  const cell = await weight.boundingBox();
+  expect(box).not.toBeNull();
+  expect(cell).not.toBeNull();
+  if (!box || !cell) throw new Error("The table or its Weight header has no box");
+  expect(cell.x + cell.width).toBeLessThanOrEqual(Math.min(box.x + box.width, 390));
+  expect(await table.evaluate((el) => el.scrollLeft)).toBe(0);
 });
 
 test("volume fields apply on Enter, retain focus, validate and clear with a preset", async ({ page }) => {

@@ -130,11 +130,11 @@ describe("page heads", () => {
     expect(metas(headOf(file), "property", "og:type")).toEqual([type]);
   });
 
-  it.each(pages.filter((p) => p.file !== "404.html" && !p.canonical))(
-    "gives $file one self-canonical and the matching sharing tags",
+  it.each(pages.filter((p) => p.file !== "404.html"))(
+    "gives $file one canonical and the matching sharing tags",
     (spec) => {
       const head = headOf(spec.file);
-      const url = `https://carryjournal.com/${spec.file.replace(/\.html$/, "")}`;
+      const url = `https://carryjournal.com/${(spec.canonical ?? spec.file).replace(/\.html$/, "")}`;
       expect(canonicals(head)).toEqual([url]);
       expect(metas(head, "property", "og:url")).toEqual([url]);
       expect(metas(head, "property", "og:title")).toEqual([escaped(spec.title)]);
