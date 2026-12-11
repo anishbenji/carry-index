@@ -26,8 +26,13 @@ const MULTI_BUILD_BAG = "/bags/ula-dragonfly-30l";
 /** A bag page with one build, so no Versions table; pinned, so a change in the listing's order cannot swap it out. */
 const ONE_BUILD_BAG = "/bags/matador-edx";
 
-/** The controls module's path: hashed, same origin. */
-const CONTROLS = expect.stringMatching(/^\/assets\/controls-[A-Za-z0-9_-]{8}\.js$/);
+/** The controls module's path for each page family: hashed, same origin. */
+const controlsPattern = (name: "controls" | "controls-bag" | "listing-controls") =>
+  new RegExp(`/assets/${name}-[A-Za-z0-9_-]{8}\\.js$`);
+const controlsFor = (path: string) =>
+  controlsPattern(
+    path === LISTING ? "listing-controls" : path === "/bags" || path.startsWith("/bags/") ? "controls-bag" : "controls",
+  );
 
 /** Every <script> on the page, in order, by its src and type. */
 const scriptsOf = (page: Page) =>
@@ -69,7 +74,9 @@ test("the listing and every bag page load with only the boot snippet and control
     // island is a dynamic import, never a <script> element (USER 28 Nov: full v29 parity, slice C).
     // The boot snippet imports the module once the page has loaded and painted (ADR-0051), so wait for it; it uses
     // `import()`, not a <script> element, whose `src` Trusted Types refuses, so the page keeps one script element.
-    await expect.poll(() => scriptFilesOf(page), { message: path }).toEqual([CONTROLS]);
+    await expect
+      .poll(() => scriptFilesOf(page), { message: path })
+      .toEqual([expect.stringMatching(new RegExp(`^${controlsFor(path).source}`))]);
     expect(await scriptsOf(page), path).toEqual([{ src: null, type: null }]);
     expectHeadingsInOrder(await headingLevels(page));
     titles.add(await page.title());
@@ -284,22 +291,23 @@ test("nothing but the page, the font and the page's own images starts before the
     }
   };
   await recordLcp(page);
-  const timing = () =>
-    page.evaluate(() => ({
-      load: performance.getEntriesByType("navigation")[0]?.toJSON().loadEventStart as number,
-      paint: performance.getEntriesByName("first-paint")[0]?.startTime ?? 0,
-      lcp: (window as unknown as { cjLcp: number }).cjLcp,
-      controls: performance
-        .getEntriesByType("resource")
-        .find((entry) => /\/assets\/controls-[A-Za-z0-9_-]{8}\.js$/.test(entry.name))?.startTime,
-      timeOrigin: performance.timeOrigin,
-    }));
+  const timing = (path: string) =>
+    page.evaluate((source) => {
+      const re = new RegExp(source);
+      return {
+        load: performance.getEntriesByType("navigation")[0]?.toJSON().loadEventStart as number,
+        paint: performance.getEntriesByName("first-paint")[0]?.startTime ?? 0,
+        lcp: (window as unknown as { cjLcp: number }).cjLcp,
+        controls: performance.getEntriesByType("resource").find((entry) => re.test(entry.name))?.startTime,
+        timeOrigin: performance.timeOrigin,
+      };
+    }, controlsFor(path).source);
   const origin = new URL(page.url()).origin;
   for (const { path, images } of pages) {
     // Unthrottled: never before the load event, so never before a resource the first paint needs has arrived.
     await page.goto(path);
     await expect(page.locator('[data-controls="prefs"]').first()).toBeVisible();
-    const fast = await timing();
+    const fast = await timing(path);
     expect(fast.load, path).toBeGreaterThan(0);
     expect(fast.controls, path).toBeGreaterThanOrEqual(fast.load);
     // Control: an eager badge in the page's main content stays out of the list, so the check below would fail it;
@@ -353,7 +361,7 @@ test("nothing but the page, the font and the page's own images starts before the
       await page.goto(path);
       await expect(page.locator('[data-controls="prefs"]').first()).toBeVisible({ timeout: 15_000 });
       await settleLcp(page);
-      const slow = await timing();
+      const slow = await timing(path);
       const { frameTree } = await cdp.send("Page.getFrameTree");
       expect(slow.paint, path).toBeGreaterThan(0);
       expect(slow.lcp, path).toBeGreaterThan(0);
@@ -481,7 +489,7 @@ test("a stalled sketch does not hold the controls back, and their module still c
   });
   const finished: string[] = [];
   page.on("requestfinished", (request) => finished.push(request.url()));
-  const controls = page.waitForRequest(/\/assets\/controls-[A-Za-z0-9_-]{8}\.js$/);
+  const controls = page.waitForRequest(controlsPattern("controls-bag"));
   try {
     await page.goto(bag, { waitUntil: "domcontentloaded" });
     await controls;
@@ -491,7 +499,7 @@ test("a stalled sketch does not hold the controls back, and their module still c
     const seen = await page.evaluate(() => ({
       state: document.readyState,
       paint: performance.getEntriesByName("first-paint")[0]?.startTime ?? 0,
-      controls: performance.getEntriesByType("resource").find((entry) => /\/assets\/controls-/.test(entry.name))
+      controls: performance.getEntriesByType("resource").find((entry) => /\/assets\/controls-bag-/.test(entry.name))
         ?.startTime,
     }));
     expect(seen.state, "the load event has not fired").toBe("interactive");
@@ -517,7 +525,7 @@ test("a page opened hidden requests the controls module before it is shown", asy
       document.dispatchEvent(new Event("visibilitychange"));
     };
   });
-  const controls = page.waitForRequest(/\/assets\/controls-[A-Za-z0-9_-]{8}\.js$/);
+  const controls = page.waitForRequest(controlsPattern("listing-controls"));
   await page.goto(LISTING);
   await controls;
   expect(await page.evaluate(() => document.hidden)).toBe(true);
@@ -661,10 +669,10 @@ test("every page sends the security headers, with a hash-only CSP", async ({ pag
     // Trusted Types: every DOM script sink refuses a string, and no policy may be created to turn one into a type.
     expect(directives.get("require-trusted-types-for")).toEqual(["'script'"]);
     expect(directives.get("trusted-types")).toEqual(["'none'"]);
-    // script-src is exactly 'self' (the hashed /assets/*.js files) and the two boot snippets' hashes: the full one
-    // for pages with unit labels, the theme-only one for the rest (ADR-0015 amendment, 2026-11-30).
+    // script-src is exactly 'self' (the hashed /assets/*.js files) and the three boot snippets' hashes: bag pages,
+    // the listing, and theme-only pages (ADR-0015 amendment, 2026-11-30; owner-approved third hash for task 93).
     const scriptSources = directives.get("script-src") ?? [];
-    expect(scriptSources, "script-src").toHaveLength(3);
+    expect(scriptSources, "script-src").toHaveLength(4);
     expect(scriptSources[0], "script-src").toBe("'self'");
     for (const source of scriptSources.slice(1))
       expect(source, "script-src").toMatch(/^'sha256-[A-Za-z0-9+/]+={0,2}'$/);
@@ -976,7 +984,7 @@ test("the listing island loads only after interaction, and only on the listing",
   await page.locator("main").click({ position: { x: 1, y: 1 } });
   await page.goto(LISTING);
   await page.waitForTimeout(500);
-  expect(requested.filter((p) => /^\/assets\/listing-/.test(p))).toEqual([]);
+  expect(requested.filter((p) => /^\/assets\/listing-[A-Za-z0-9_-]{8}\.js$/.test(p))).toEqual([]);
   await page.locator("[data-sort-select]").focus();
   await expect(page.locator("[data-controls='listing'][data-ready]").first()).toBeAttached();
   expect(requested.filter((p) => /^\/assets\/listing-[A-Za-z0-9_-]{8}\.js$/.test(p))).toHaveLength(1);

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { bootScript } from "../src/scripts/boot.ts";
-import { initControls } from "../src/scripts/controls-dom.ts";
+import { initListingControls } from "../src/scripts/controls-dom.ts";
 
 /** The listing with its controls run, in a document and window of its own, so no history state or listener outlives a test. */
 function listing(
@@ -50,7 +50,7 @@ function listing(
     requestAnimationFrame: (cb: FrameRequestCallback) => frames.push(cb),
   });
   Object.defineProperty(doc, "defaultView", { value: view });
-  initControls(doc, { storage: null, session: null });
+  initListingControls(doc, { storage: null, session: null });
   const runFrames = () => {
     for (let i = 0; i < 2; i++) {
       const now = frames;

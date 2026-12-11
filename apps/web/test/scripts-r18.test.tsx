@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { initControls } from "../src/scripts/controls-dom.ts";
+import { initListingControls } from "../src/scripts/controls-dom.ts";
 import { initListing } from "../src/scripts/listing-dom.ts";
 import type { StorageLike } from "../src/scripts/prefs.ts";
 
@@ -55,7 +55,11 @@ describe("a build-class chip clicked as the first interaction, before the island
   it("toggles the chip and filters the listing on that first click", async () => {
     const doc = makeDoc();
     const pending = deferred<{ initListing: typeof initListing }>();
-    initControls(doc, { storage: memoryStorage(), session: memoryStorage(), loadListing: () => pending.promise });
+    initListingControls(doc, {
+      storage: memoryStorage(),
+      session: memoryStorage(),
+      loadListing: () => pending.promise,
+    });
     const chip = doc.querySelector<HTMLElement>('[data-filter-class="framed"]') as HTMLElement;
     chip.dispatchEvent(new Event("pointerdown", { bubbles: true }));
     chip.dispatchEvent(new MouseEvent("click", { bubbles: true }));
@@ -75,7 +79,11 @@ describe("every click while the island loads counts, not only the last (r19, P3)
   const start = () => {
     const doc = makeDoc();
     const pending = deferred<{ initListing: typeof initListing }>();
-    initControls(doc, { storage: memoryStorage(), session: memoryStorage(), loadListing: () => pending.promise });
+    initListingControls(doc, {
+      storage: memoryStorage(),
+      session: memoryStorage(),
+      loadListing: () => pending.promise,
+    });
     const click = (el: Element) => {
       el.dispatchEvent(new Event("pointerdown", { bubbles: true }));
       el.dispatchEvent(new MouseEvent("click", { bubbles: true }));
@@ -169,7 +177,7 @@ describe("tabbing into the comparison table's scroll area", () => {
   it("starts loading the island, so the header buttons exist before the next Tab", async () => {
     const doc = makeDoc();
     let loads = 0;
-    initControls(doc, {
+    initListingControls(doc, {
       storage: memoryStorage(),
       session: memoryStorage(),
       loadListing: async () => {

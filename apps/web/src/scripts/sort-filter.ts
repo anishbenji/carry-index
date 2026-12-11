@@ -43,17 +43,6 @@ export interface BuildFilter {
   classes?: readonly string[];
 }
 
-const VALID_SORT_KEYS: ReadonlySet<string> = new Set<BuildSortKey>([
-  "weight-asc",
-  "weight-desc",
-  "capacity-asc",
-  "capacity-desc",
-  "price-asc",
-  "gpl-asc",
-  "maker-asc",
-  "fabric-asc",
-]);
-
 const SORT_LABELS: Readonly<Record<BuildSortKey, string>> = {
   "weight-asc": "lightest first",
   "weight-desc": "heaviest first",
@@ -73,7 +62,7 @@ const byText = (a: string, b: string): number => byCodeUnit(a.toLowerCase(), b.t
 
 /** Parses a listing sort key, defaulting malformed or unknown values to `"weight-asc"`. */
 export function parseSortKey(raw: string | null | undefined): BuildSortKey {
-  return raw && VALID_SORT_KEYS.has(raw) ? (raw as BuildSortKey) : "weight-asc";
+  return raw && Object.hasOwn(SORT_LABELS, raw) ? (raw as BuildSortKey) : "weight-asc";
 }
 
 function cardSortValue(card: BuildCardData, key: BuildSortKey): number | string | null {

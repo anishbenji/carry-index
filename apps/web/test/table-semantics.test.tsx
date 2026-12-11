@@ -9,7 +9,7 @@ import { Markdown } from "../src/MarkdownView.tsx";
 import type { Block } from "../src/markdown.ts";
 import { parseMarkdown } from "../src/markdown.ts";
 import { BagPage, ListingPage } from "../src/pages.tsx";
-import { applyUnits, initControls } from "../src/scripts/controls-dom.ts";
+import { applyUnits, initListingControls } from "../src/scripts/controls-dom.ts";
 import { initListing } from "../src/scripts/listing-dom.ts";
 import { CATALOGUE, FROM_CATALOGUE } from "./fixtures.ts";
 
@@ -202,7 +202,7 @@ describe("the listing cards (A-8, A-10, A-11, A-12)", () => {
 describe("the build switch's status line (A-8)", () => {
   it("says the chosen version's weight and list price in the units shown, omitting price when unavailable", () => {
     const { root, doc } = listing();
-    initControls(doc, { storage: null, session: null });
+    initListingControls(doc, { storage: null, session: null });
     const radio = root.querySelector<HTMLInputElement>('#bag-example-pack-30l .bsw input[value="2"]');
     if (!radio) throw new Error("no second build");
     radio.checked = true;
@@ -234,7 +234,7 @@ describe("the build switch's status line (A-8)", () => {
         drawings={{}}
       />
     ));
-    initControls(doc, { storage: null, session: null });
+    initListingControls(doc, { storage: null, session: null });
     const radio = root.querySelector<HTMLInputElement>('#bag-example-pack-30l .bsw input[value="2"]');
     if (!radio) throw new Error("no second build");
     radio.checked = true;
@@ -301,7 +301,7 @@ describe("scroll boxes that do not scroll (A-16)", () => {
     if (!box) throw new Error("no scroll box");
     Object.defineProperty(box, "scrollWidth", { configurable: true, value: 960 });
     Object.defineProperty(box, "clientWidth", { configurable: true, value: 320 });
-    initControls(doc, { storage: null, session: null });
+    initListingControls(doc, { storage: null, session: null });
     expect(box.getAttribute("tabindex")).toBe("0");
     const chart = root.querySelector<HTMLElement>(".chart-wrap");
     expect(chart?.hasAttribute("tabindex")).toBe(false);
@@ -315,7 +315,7 @@ describe("scroll boxes that do not scroll (A-16)", () => {
     Object.defineProperty(box, "clientWidth", { configurable: true, value: 320 });
     Object.defineProperty(box, "scrollHeight", { configurable: true, value: 800 });
     Object.defineProperty(box, "clientHeight", { configurable: true, value: 400 });
-    initControls(doc, { storage: null, session: null });
+    initListingControls(doc, { storage: null, session: null });
     expect(box.getAttribute("tabindex")).toBe("0");
   });
 
@@ -344,7 +344,7 @@ describe("scroll boxes that do not scroll (A-16)", () => {
       ResizeObserver: StubResizeObserver,
     });
     Object.defineProperty(doc, "defaultView", { configurable: true, value: view });
-    initControls(doc, { storage: null, session: null });
+    initListingControls(doc, { storage: null, session: null });
 
     expect(observed).toContain(box);
     expect(box.hasAttribute("tabindex")).toBe(false);

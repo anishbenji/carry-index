@@ -23,10 +23,11 @@ export interface StorageLike {
  * The IANA time zones of the United States (the `US` rows of the tz database's `zone.tab`), with the older names some
  * browsers still report (`America/Indianapolis`, `America/Louisville`, `US/Eastern`). Territories with their own
  * country code, such as Puerto Rico or Guam, are not in it. The boot snippet carries the same pattern, inside its
- * 1 KB budget, so it lists only names a browser reports, and a `.` stands for each `/`.
+ * 1 KB budget, so it lists only names a browser reports, a `.` stands for each `/`, and a prefix no other zone shares
+ * stands for a long name (`Ind` for `Indianapolis` and `Indiana/…`).
  */
 export const US_TIME_ZONE =
-  /^(America.(New_York|Detroit|Chicago|Denver|Boise|Phoenix|Los_Angeles|Anchorage|Juneau|Sitka|Metlakatla|Yakutat|Nome|Adak|Menominee|Indianapolis|Louisville|(Indiana|Kentucky|North_Dakota)..+)|Pacific.Honolulu|US..+)$/;
+  /^(America.(New_York$|Det|Chic|Den|Boi|Jun|Sit|Nom|Ada|Ph|Los|Anc|Met|Yak|Meno|Ind|Lou|Ken|Nort)|Pacific.Hono|US..)/;
 
 /** The units a reader sees before choosing (rule 7): imperial in a United States time zone, metric anywhere else. */
 export function defaultUnits(timeZone: string | undefined): UnitsChoice {

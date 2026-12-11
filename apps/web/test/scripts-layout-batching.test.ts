@@ -3,13 +3,14 @@ import {
   applyTheme,
   applyUnits,
   followSheetNav,
-  initControls,
+  initBagControls,
+  initThemeControls,
   syncPrefControls,
   syncScrollBoxes,
 } from "../src/scripts/controls-dom.ts";
 import type { StorageLike } from "../src/scripts/prefs.ts";
 
-// #52: on a fabric note, `initControls` runs between first paint and interactive, so at Lighthouse's 4x CPU every
+// #52: on a fabric note, `initThemeControls` runs between first paint and interactive, so at Lighthouse's 4x CPU every
 // layout it forces is blocking time against a budget of under 50 ms. These check that a default load writes nothing
 // it need not, and that every layout read comes before every write.
 
@@ -117,11 +118,11 @@ describe("a default load rewrites nothing the page already shows", () => {
     expect(root.dataset.theme).toBeUndefined();
   });
 
-  it("a default load of initControls changes only the preference controls' hidden attribute", () => {
+  it("a default load of initBagControls changes only the preference controls' hidden attribute", () => {
     const doc = makeDoc(
       `<!DOCTYPE html><html><body>${PREFS}<main>${LABELS}<section class="table-wrap"><table></table></section></main></body></html>`,
     );
-    const records = mutations(doc, () => initControls(doc, { storage: emptyStorage(), timeZone: "Europe/London" }));
+    const records = mutations(doc, () => initBagControls(doc, { storage: emptyStorage(), timeZone: "Europe/London" }));
     expect(records.map((r) => `${(r.target as Element).tagName}[${r.attributeName}]`)).toEqual(["DIV[hidden]"]);
   });
 });
@@ -242,7 +243,7 @@ describe("the scroll boxes", () => {
   });
 });
 
-describe("initControls on a fabric note", () => {
+describe("initThemeControls on a fabric note", () => {
   it("measures the notes' row and every scroll box before it writes anything", () => {
     const doc = makeDoc(
       `<!DOCTYPE html><html><body>${PREFS}<nav class="sheet-nav" style="padding-right: 20px"><a href="/a">A</a><a href="/b" aria-current="page">B</a></nav></body></html>`,
@@ -280,7 +281,7 @@ describe("initControls on a fabric note", () => {
       return realPush(...entries);
     };
 
-    initControls(doc, { storage: emptyStorage(), timeZone: "Europe/London" });
+    initThemeControls(doc, { storage: emptyStorage(), timeZone: "Europe/London" });
     flushMutations();
     observer.disconnect();
 

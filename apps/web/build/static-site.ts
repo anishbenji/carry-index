@@ -1,12 +1,12 @@
 import { spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { isBuiltin } from "node:module";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { PublicCatalogue } from "@cj/schema";
 import solid from "@solidjs/vite-plugin";
 import type { Plugin } from "vite";
-import { createRunnableDevEnvironment, resolveConfig } from "vite";
+import { createRunnableDevEnvironment, resolveConfig, version as viteVersion } from "vite";
 import { bagStylesheet, listingStylesheet, maxBuilds } from "../src/build-switch.ts";
 import { chartGeometry, chartPoints, chartSlotCss } from "../src/chart.ts";
 import { pagePath } from "../src/content-routes.ts";
@@ -152,7 +152,66 @@ export function bootSnippetsOverBudget(snippets: Readonly<Record<string, string 
   return undefined;
 }
 
+/** A built script chunk, as far as `controlsChunkProblem` reads it. */
+interface ScriptChunk {
+  code: string;
+  imports?: readonly string[];
+  dynamicImports?: readonly string[];
+  moduleIds?: readonly string[];
+}
+
+/** The listing island's own modules and Vite's preload helper, by module id. */
+const NOT_IN_CONTROLS = /\/src\/scripts\/(?:listing|listing-dom|sort-filter)\.ts(?:\?|$)|vite\/preload-helper/;
+
+/**
+ * Why the build must stop over a non-listing controls chunk (`controls` on fabric/site pages, `controls-bag` on bag
+ * pages), or undefined: it imports another chunk (the listing's, or any shared chunk that would add a request chain),
+ * or holds the listing's code, return-to-bag state, or Vite's preload helper.
+ */
+export function controlsChunkProblem(chunk: ScriptChunk, name = "controls"): string | undefined {
+  const imports = [...(chunk.imports ?? []), ...(chunk.dynamicImports ?? [])];
+  const modules = (chunk.moduleIds ?? []).filter((id) => NOT_IN_CONTROLS.test(id));
+  const found = [
+    ...imports.map((file) => `imports ${file}`),
+    ...modules.map((id) => `holds ${id.replace(/^\0/, "")}`),
+    ...(/\bimport\s*\(/.test(chunk.code) ? ["calls import()"] : []),
+    ...(chunk.code.includes("vite:preloadError") ? ["holds Vite's preload helper"] : []),
+    ...(chunk.code.includes("cj-island-reload") ? ["holds the listing island loader"] : []),
+    ...(chunk.code.includes("#place;") ? ["holds the listing's return-to-bag code"] : []),
+    ...(name === "controls" && chunk.code.includes("cj-units") ? ["holds unit-switching code"] : []),
+    ...(name === "controls-bag" && chunk.code.includes(".sheet-nav") ? ["holds fabric-note nav code"] : []),
+  ];
+  return found.length === 0
+    ? undefined
+    : `cj-static-site: the ${name} script, which non-listing pages load, ${found.join("; ")}`;
+}
+
+const ENTRY_QUERY = /\?entry=(bag|listing)$/;
+
+/** The exact Vite version whose `\0vite/preload-helper.js` contract has been verified for our pass-through override. */
+export const PRELOAD_HELPER_VITE_VERSION = "8.3.8";
+
+/**
+ * Pass-through replacement for Vite's `\0vite/preload-helper.js` (safe while `modulePreload: false` and the lazy
+ * listing island has no CSS deps). Pinned to `PRELOAD_HELPER_VITE_VERSION` so a Vite upgrade fails closed instead of
+ * silently retaining an unreviewed override.
+ */
+export function preloadHelperOverride(currentViteVersion: string = viteVersion): string {
+  if (currentViteVersion !== PRELOAD_HELPER_VITE_VERSION) {
+    throw new Error(
+      `cj-static-site: the Vite preload-helper override was checked only against Vite ${PRELOAD_HELPER_VITE_VERSION}, not ${currentViteVersion}`,
+    );
+  }
+  return "export const __vitePreload = (base) => base();";
+}
+
 export function staticSite(options: StaticSiteOptions): Plugin {
+  const scriptsDir = resolve(options.root, "src/scripts");
+  const listingModule = resolve(scriptsDir, "listing.ts");
+  const entryTagByFile = new Map([
+    [resolve(scriptsDir, "controls-bag.ts"), "bag"],
+    [resolve(scriptsDir, "controls-listing.ts"), "listing"],
+  ]);
   let catalogue: PublicCatalogue | undefined;
   let drawings: ReturnType<typeof loadDrawings> | undefined;
   let render: typeof renderBody | undefined;
@@ -169,7 +228,43 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       exportPath = cataloguePath(resolve(config.root, config.build.outDir));
       servedSheets = sheetsDir(resolve(config.root, config.build.outDir));
     },
+    resolveId: {
+      // Tag relative imports inside `src/scripts/` per entry (`?entry=bag` / `?entry=listing`) so Rolldown keeps each
+      // page-type controls bundle self-contained with zero shared chunks and zero extra request chains.
+      order: "pre",
+      handler(source, importer) {
+        if (!importer || !source.startsWith("./")) return null;
+        const match = ENTRY_QUERY.exec(importer);
+        const importerPath = match ? importer.slice(0, match.index) : importer;
+        const tag = match?.[1] ?? entryTagByFile.get(importerPath);
+        if (!tag) return null;
+        const target = resolve(dirname(importerPath), source);
+        if (target === listingModule || !target.startsWith(`${scriptsDir}/`) || !target.endsWith(".ts")) return null;
+        return `${target}?entry=${tag}`;
+      },
+    },
+    load: {
+      order: "pre",
+      handler(id) {
+        // The build sets `modulePreload: false` and the lazy listing island has no CSS deps, so Vite's ~750 B preload
+        // helper is dead weight; replacing it with a pass-through (pinned to the verified Vite version) lets Rolldown
+        // inline raw `import("./listing-*.js")`.
+        if (id === "\0vite/preload-helper.js") return preloadHelperOverride(viteVersion);
+        const match = ENTRY_QUERY.exec(id);
+        if (!match) return null;
+        const realPath = id.slice(0, match.index);
+        if (!realPath.startsWith(`${scriptsDir}/`) || !realPath.endsWith(".ts")) return null;
+        this.addWatchFile(realPath);
+        return readFileSync(realPath, "utf8");
+      },
+    },
     async buildStart() {
+      // Dedicated self-contained entries per page family when controls are built: bag pages (`controls-bag`) and the
+      // listing (`listing-controls`, which lazily imports `listing.ts`); `controls` itself serves non-unit pages.
+      if (options.allowedScripts?.includes("controls")) {
+        this.emitFile({ type: "chunk", id: resolve(scriptsDir, "controls-bag.ts"), name: "controls-bag" });
+        this.emitFile({ type: "chunk", id: resolve(scriptsDir, "controls-listing.ts"), name: "listing-controls" });
+      }
       // A fresh export for every build, beside this build's output folder (N4), read once and removed, so a page can
       // never be made from a stale, shared or hand-edited file.
       // The exporter also writes the data files it read, so the build graph's private-path check sees them (35 r9).
@@ -254,6 +349,10 @@ export function staticSite(options: StaticSiteOptions): Plugin {
           ? bagStylesheet(text(bagSheet.source), drawingRules, maxBuilds(catalogue.models))
           : undefined;
       const allowed = new Set(options.allowedScripts ?? []);
+      if (allowed.has("controls")) {
+        allowed.add("controls-bag");
+        allowed.add("listing-controls");
+      }
       const keptScripts = new Map<string, number>();
       const scriptFiles = new Map<string, string>();
       const fonts: string[] = [];
@@ -267,6 +366,9 @@ export function staticSite(options: StaticSiteOptions): Plugin {
           const match = HASHED_SCRIPT.exec(name);
           const base = match?.[1];
           if (base !== undefined && allowed.has(base)) {
+            const problem =
+              base === "controls" || base === "controls-bag" ? controlsChunkProblem(file, base) : undefined;
+            if (problem !== undefined) this.error(problem);
             keptScripts.set(base, edgeBytes(file.code));
             scriptFiles.set(base, name);
             continue;
@@ -276,32 +378,51 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         // The stylesheet is inlined into every page, and an empty chunk is only the stylesheet entry's shell.
         delete bundle[name];
       }
-      // Every page carries an inline boot snippet (the full one on pages with unit labels, the theme-only one on the
-      // rest, ADR-0015 amendment 2026-11-30), which loads the controls module after the first paint (ADR-0051); the
-      // controls module imports the listing island itself, and only on the listing. The content JS budget below is
-      // checked with the larger, full snippet.
+      // Every page carries an inline boot snippet (the full one on bag pages and the listing, the theme-only one on
+      // non-unit pages, ADR-0015 amendment 2026-11-30), which loads that page family's controls entry after first paint
+      // (ADR-0051). Only `controls-listing` imports the lazy `listing` island.
       const controls = scriptFiles.get("controls");
       if (allowed.has("controls") && !controls) this.error("cj-static-site: the controls script was not built");
       const directory = scriptFiles.get("bags");
       if (allowed.has("bags") && !directory) this.error("cj-static-site: the directory script was not built");
-      const boot = controls ? bootScript(`/${controls}`) : undefined;
+      const listing = scriptFiles.get("listing");
+      if (allowed.has("listing") && !listing) this.error("cj-static-site: the listing script was not built");
+      const bagControls = scriptFiles.get("controls-bag");
+      if (allowed.has("controls-bag") && !bagControls) {
+        this.error("cj-static-site: the controls-bag script was not built");
+      }
+      const listingControls = scriptFiles.get("listing-controls");
+      if (allowed.has("listing-controls") && !listingControls) {
+        this.error("cj-static-site: the listing-controls script was not built");
+      }
+      const listingControlsChunk = listingControls ? bundle[listingControls] : undefined;
+      if (listingControlsChunk?.type === "chunk" && listingControlsChunk.code.includes("vite:preloadError")) {
+        this.error("cj-static-site: listing-controls holds Vite's preload helper");
+      }
+      const boot = bagControls ? bootScript(`/${bagControls}`) : undefined;
+      const listingBoot = listingControls ? bootScript(`/${listingControls}`) : undefined;
       const themeBoot = controls ? themeBootScript(`/${controls}`) : undefined;
-      const overBudget = bootSnippetsOverBudget({ boot, "theme-only boot": themeBoot });
+      const overBudget = bootSnippetsOverBudget({ boot, "theme-only boot": themeBoot, "listing boot": listingBoot });
       if (overBudget !== undefined) this.error(overBudget);
       if (keptScripts.size > 0) {
         const bootEdge = boot === undefined ? 0 : edgeBytes(boot);
-        const controlsBytes = keptScripts.get("controls") ?? 0;
-        if (controlsBytes + bootEdge > CONTENT_JS_BUDGET_BYTES) {
+        const themeBootEdge = themeBoot === undefined ? 0 : edgeBytes(themeBoot);
+        const bagBytes = keptScripts.get("controls-bag") ?? keptScripts.get("controls") ?? 0;
+        const themeBytes = keptScripts.get("controls") ?? 0;
+        const maxContentJs = Math.max(bagBytes + bootEdge, themeBytes + themeBootEdge);
+        if (maxContentJs > CONTENT_JS_BUDGET_BYTES) {
           this.error(
-            `cj-static-site: content JS is ${controlsBytes + bootEdge} B at edge compression, over the 8 KB budget (ADR-0017)`,
+            `cj-static-site: content JS is ${maxContentJs} B at edge compression, over the 8 KB budget (ADR-0017)`,
           );
         }
-        const directoryBytes = keptScripts.get("bags") ?? 0;
-        // The listing's total: the directory's script is `/bags`'s alone, whose own total the size check holds.
-        const totalJsBytes = [...keptScripts.values()].reduce((sum, n) => sum + n, bootEdge - directoryBytes);
-        if (totalJsBytes > LISTING_JS_BUDGET_BYTES) {
+        const listingBootEdge = listingBoot === undefined ? bootEdge : edgeBytes(listingBoot);
+        const listingBytes =
+          (keptScripts.get("listing-controls") ?? keptScripts.get("controls") ?? 0) +
+          (keptScripts.get("listing") ?? 0) +
+          listingBootEdge;
+        if (listingBytes > LISTING_JS_BUDGET_BYTES) {
           this.error(
-            `cj-static-site: listing JS is ${totalJsBytes} B at edge compression, over the 15 KB budget (ADR-0017)`,
+            `cj-static-site: listing JS is ${listingBytes} B at edge compression, over the 15 KB budget (ADR-0017)`,
           );
         }
       }
@@ -346,8 +467,16 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         ),
         // The bag drawings and the fabric notes' figures, each a cleaned file served from the site's own origin.
         assets: new Map([...drawings.files, ...(notes?.figures ?? [])]),
-        ...(controls && boot && themeBoot
-          ? { inlineScript: boot, themeScript: themeBoot, scriptSrc: `/${controls}` }
+        ...(controls && bagControls && boot && themeBoot
+          ? {
+              inlineScript: boot,
+              themeScript: themeBoot,
+              scriptSrc: `/${bagControls}`,
+              themeScriptSrc: `/${controls}`,
+            }
+          : {}),
+        ...(listingBoot && listingControls
+          ? { listingScript: listingBoot, listingScriptSrc: `/${listingControls}` }
           : {}),
         ...(font ? { fontHref: `/${font}` } : {}),
       });

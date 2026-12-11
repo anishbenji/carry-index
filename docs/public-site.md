@@ -472,8 +472,10 @@ The six hub figures (denier, the four weaves, the coated woven section) are comm
 `bun run build` runs `vite build` in `apps/web`, whose `staticSite` plugin first runs the export with Bun, so every
 build makes its pages from a fresh export:
 
-- The build inputs are `src/styles.css` and `src/scripts/controls.ts` (which dynamically imports `src/scripts/listing.ts`
-  as a separate hashed island chunk) and `src/scripts/bags.ts`. The `staticSite` plugin (`apps/web/build/static-site.ts`) loads
+- The build inputs are `src/styles.css`, `src/scripts/controls.ts` (for non-unit pages) and `src/scripts/bags.ts`
+  (for `/bags`), with `src/scripts/controls-bag.ts` (bag pages and `/bags`) and `src/scripts/controls-listing.ts` (the
+  listing, which lazily imports `src/scripts/listing.ts`) emitted as self-contained hashed entries by the plugin below.
+  The `staticSite` plugin (`apps/web/build/static-site.ts`) loads
   `src/render.tsx` through a Vite module runner it sets up itself (`createRunnableDevEnvironment`, with nothing
   external), compiled by the Solid plugin for the server in its non-hydratable mode, and renders each page with
   `renderToString(..., { noScripts: true })`: no hydration keys, no Solid script.
@@ -482,16 +484,18 @@ build makes its pages from a fresh export:
   runner loads outside the graph (a specifier built at run time, or a `data:` URL) fails the build unless
   `isBuiltin` from `node:module` accepts it as a Node built-in.
 - The plugin takes the processed CSS out of the bundle, inlines it into every page, keeps only the allow-listed hashed
-  script chunks (`controls` and `listing`, checking their edge-compressed sizes against ADR-0017's 8 KB content and
-  15 KB listing budgets), and emits the pages, `_redirects` and `_headers` through the bundle, so the graph report
+  script chunks (`controls`, `controls-bag`, `listing-controls` and `listing`, checking their edge-compressed sizes
+  against ADR-0017's 8 KB content and 15 KB listing budgets; `controlsChunkProblem` refuses a `controls` or
+  `controls-bag` chunk that imports another chunk or holds the listing's code, return-to-bag state or Vite's preload
+  helper), and emits the pages, `_redirects` and `_headers` through the bundle, so the graph report
   lists each with its SHA-256. Any unexpected chunk with code fails the build.
 - `build/site.ts` hashes every inline `<script>` and `<style>` of every page, fails unless all pages share one set,
-  and writes `_headers` from `public/_headers` with the CSP line replaced. It supports the two inline boot snippets
-  (each under 1 KB, `src/scripts/boot.ts`, each allowed by its SHA-256 hash; a page takes the full one only if it
-  renders a unit label) that load an optional hashed same-origin module script after the first paint
-  (`script-src 'self' 'sha256-…' 'sha256-…'`; no page names the module in its markup, ADR-0051; the build fails unless
-  each snippet loads the module it is given), and fails if the stylesheet is over the 10 KB whole-site CSS budget at
-  Cloudflare's edge compression levels.
+  and writes `_headers` from `public/_headers` with the CSP line replaced. It supports three inline boot snippets
+  (each under 1 KB, `src/scripts/boot.ts`, each allowed by its SHA-256 hash: `controls` on non-unit pages,
+  `controls-bag` on bag pages and `/bags`, and `listing-controls` on the listing) that load their hashed same-origin
+  module script after the first paint (`script-src 'self' 'sha256-…' 'sha256-…' 'sha256-…'`; no page names the module
+  in its markup, ADR-0051; the build fails unless each snippet loads the module it is given), and fails if the
+  stylesheet is over the 10 KB whole-site CSS budget at Cloudflare's edge compression levels.
 
 ## Small scripts (ADR-0015)
 
@@ -521,8 +525,8 @@ contract shared with the v29 page templates:
   and the font; a bag page 3 counted, the page, the font and its LCP sketch). It uses `import()`, not an appended
   `<script type="module">` as ADR-0051 describes, because a script element's `src` is a Trusted Types sink the policy
   refuses (see the policy under "Stylesheets" below); the timing is the same
-  ([amendment to ADR-0051](adr/amendments/0051-controls-import.md), proposed, pending the owner). With the controls
-  path in it the full snippet is 999 bytes (866 bytes without; `Buffer.byteLength`, 11 Dec 2026); its last units pass
+  ([amendment to ADR-0051](adr/amendments/0051-controls-import.md), proposed, pending the owner). The
+  listing's snippet, the longest, is 907 bytes with its script's path (`Buffer.byteLength`, 11 Dec 2026); its last units pass
   shares the controls loader's ready-state handler, and is the last: it disarms the pass, so the change to "complete"
   (or a frame still queued) never swaps a label again and cannot undo a switch to metric made by the controls in the
   meantime. The build stops if either snippet it ships, with its controls path, is not under 1000 bytes
@@ -531,25 +535,26 @@ contract shared with the v29 page templates:
   controls-loader parts alone (345 B with the controls path, 163 B without), built from the same source parts so the
   two cannot drift. `build/site.ts` gives it to every page whose rendered body has no unit label (`usesUnits`: no
   `data-unit` span, no `.u-m` or `.u-i` text, no units control): today the fabric notes, compare, glossary, about,
-  sources and 404 pages. The listing and bag pages keep the full snippet. It saves the notes pages over 400 bytes of
+  sources and 404 pages. Each page family's boot snippet loads its own controls entry (`controls` on non-unit pages,
+  `controls-bag` on bag pages, `listing-controls` on the listing via `hasListingSurface`), keeping three inline-script
+  hashes in the CSP. It saves the notes pages over 400 bytes of
   their 14 kB budget (`bun run size`, 30 Nov 2026: `/fabrics` 13,668 → 13,232 B, `/fabrics/ultra` 13,848 → 13,389 B at
   the larger edge level; ADR-0015 amendment, "Changed 2026-11-30").
-- **Controls script (`apps/web/src/scripts/controls.ts` → `assets/controls-<hash8>.js`)**: reveals `[data-controls="prefs"]`
-  (rendered with `hidden` in `apps/web/src/Controls.tsx` so pages with scripts off show no dead controls), wires the
-  theme button (`[data-theme-cycle]`: each press moves to the next of Auto, Light and Dark, rewrites the button's
-  label in `[data-theme-label]` and says the new choice in the `role="status"` line `[data-theme-status]`; a page
-  may instead carry `[data-theme-set]` buttons or a `[data-theme-select]`, which still work) and the units toggles
-  with `aria-pressed` state and `pageshow` bfcache sync (with no saved choice, the default for the browser's time
-  zone; either choice is saved), holds `:root.theme-switching` for two animation frames on every theme change (the
-  button, a restored page or, under Auto, the system) so the stylesheet runs no colour transition while the colours
-  swap (hover and press keep their fade), says a card's chosen build in the hidden `role="status"` line
-  `[data-bsw-status]` under its build switch, takes each scroll box (`.table-scroll`, `.table-wrap`, `.chart-wrap`)
-  out of the tab order while its content fits and back in once it scrolls (a `ResizeObserver`), and loads the listing
-  island only on
-  pages that contain `[data-list="builds"]` or `table[data-sortable]` (the listing; the bag pages' builds table is not
-  sortable, so the island never loads there).
+- **Controls scripts (three self-contained entries from `apps/web/src/scripts/controls-dom.ts`, zero shared chunks)**:
+  - `controls.ts` → `assets/controls-<hash8>.js` (fabric notes, glossary, about, sources, 404): runs
+    `initThemeControls` — reveals `[data-controls="prefs"]`, wires theme switching (`[data-theme-cycle]`,
+    `[data-theme-set]`, `[data-theme-select]`), holds `:root.theme-switching` for two animation frames on theme change,
+    follows the fabric notes' `.sheet-nav` strip, and keeps scroll boxes (`.table-scroll`, `.table-wrap`, `.chart-wrap`)
+    in the tab order only while they scroll (`ResizeObserver`).
+  - `controls-bag.ts` → `assets/controls-bag-<hash8>.js` (bag pages and `/bags`): runs `initBagControls` — theme
+    switching, units switching (`[data-units-set]`, `[data-units-select]`, `pageshow` bfcache sync), build-switch
+    announcements (`[data-bsw-status]`), scroll-box tab stops, and `<template>` activation for `/bags`'s directory
+    script. Carries no fabric-note nav, no return-to-bag state and no listing code.
+  - `controls-listing.ts` → `assets/listing-controls-<hash8>.js` (the listing): runs `initListingControls` — bag-page
+    controls plus return-to-your-bag scroll restoration (`keepPlace`) and the first-interaction loader that dynamically
+    imports the listing island.
 - **Listing island (`apps/web/src/scripts/listing.ts` → `assets/listing-<hash8>.js`)**: loaded lazily on first
-  interaction with the listing controls or the comparison table. Reorders real DOM elements (only when the order
+  interaction with the listing controls or the comparison table, from `listing-controls`. Reorders real DOM elements (only when the order
   changes, putting focus back on a moved card's link) in `[data-list="builds"]`, sorts by weight, volume, price
   (`data-price`, offered only when every listed price is in one currency) and grams per litre (`data-gpl`), filters by
   `data-maker` or `data-collab` (a model made with a second maker is found under either), `data-fabric` and the
@@ -686,9 +691,9 @@ the gutter keeps focus rings inside the paint containment, and `overflow: hidden
 containment can place a line of text one device pixel higher or lower than before where the section's top falls
 between pixels.
 
-The policy (the two boot snippets' hashes, the hashed same-origin scripts by `'self'`, the four stylesheets' hashes,
+The policy (the three boot snippets' hashes, the hashed same-origin scripts by `'self'`, the four stylesheets' hashes,
 same-origin fonts for the one font file, and Trusted Types with no policy). The unused-hash rule covers the scripts
-too: the build fails unless some page carries the full snippet and some page the theme-only one.
+too: the build fails unless each of the three snippets is carried by some page.
 
 ```
 default-src 'none'; script-src 'self' 'sha256-…' 'sha256-…'; style-src 'sha256-…' 'sha256-…' 'sha256-…' 'sha256-…'; img-src 'self'; font-src 'self';
@@ -736,8 +741,8 @@ renders every page and fails on the noun, allowing only the verb phrases it list
   its HTML budget (36,000 B fails, 35,999 B passes), every other page above 100%. A page's JavaScript is its inline
   scripts, the scripts it names (a `src`, a script preload, an import in an inline script, a root-relative `.js` path
   in its markup), each resolved against the page's folder, and their static imports, resolved against their own;
-  outside listings and collections every module those files can load with `import()` counts too, so the controls
-  script's listing island is counted on every content page. A script from another origin, a `data:` script or a
+  outside listings and collections every module those files can load with `import()` counts too. Only `listing-controls`
+  imports the listing island, so bag and fabric pages never count or load it. A script from another origin, a `data:` script or a
   relative path that leaves the site fails the check rather than counting as 0 B; a root-relative path is clamped at
   the site root, as a browser does. A script with no type, an empty one, `module` or a JavaScript MIME type the HTML
   spec lists counts (trimmed, any case); only `application/json`, `application/ld+json`, `importmap` and
@@ -797,7 +802,7 @@ renders every page and fails on the noun, allowing only the verb phrases it list
   `seal` and `PUBLIC_SITE` config into the system temp folder and serves it with `wrangler dev` on 127.0.0.1:8818.
   In light and dark, at desktop and phone sizes (Chromium): every page loads with exactly the boot snippet and the controls module (added by the snippet after the page has loaded and rendered a frame: after the load event, and on Slow 4G after the first and the largest paint; with a sketch held back, before it arrives; on a hidden page, before it is shown), one `h1` and headings
   in order, with no console error or CSP violation; on Slow 4G (cold cache), nothing but the page, the font and the page's own images starts before the largest paint (ADR-0051, each list read from that markup alone: none on the listing, the bag's front and side sketches in its sketch figure, which it loads at once, and the figures in the ULTRA note's text), so any script, stylesheet, other image (an eager badge included) or file of another origin fails; the 404 status and page; the `/` redirect (302) and the trailing-slash redirects; the
-  security headers and a CSP of hashes and `'self'` only (`script-src` is `'self'` and the two boot snippets' hashes,
+  security headers and a CSP of hashes and `'self'` only (`script-src` is `'self'` and the three boot snippets' hashes,
   each page's inline script is allowed by one of them, and each is used), with Trusted Types required (a positive
   control shows a string written to `innerHTML` is refused and recorded as a violation); axe (WCAG 2.2 AA and best
   practices) on each template, with `content-visibility` turned off just before axe runs (axe measures boxes, and the

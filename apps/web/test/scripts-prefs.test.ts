@@ -92,6 +92,20 @@ describe("the default units (units rule 7)", () => {
     }
   });
 
+  it("takes the United States zones and no other zone the browser knows", () => {
+    // The `US` rows of zone.tab.
+    const cities =
+      "New_York Detroit Kentucky/Louisville Kentucky/Monticello Indiana/Indianapolis Indiana/Vincennes Indiana/Winamac Indiana/Marengo Indiana/Petersburg Indiana/Vevay Chicago Indiana/Tell_City Indiana/Knox Menominee North_Dakota/Center North_Dakota/New_Salem North_Dakota/Beulah Denver Boise Phoenix Los_Angeles Anchorage Juneau Sitka Metlakatla Yakutat Nome Adak";
+    const us = new Set([
+      ...[...cities.split(" "), "Indianapolis", "Louisville"].map((city) => `America/${city}`),
+      "Pacific/Honolulu",
+    ]);
+    for (const zone of us) expect(defaultUnits(zone), zone).toBe("imperial");
+    const known = Intl.supportedValuesOf("timeZone");
+    expect(known.length).toBeGreaterThan(400);
+    for (const zone of known) expect(defaultUnits(zone), zone).toBe(us.has(zone) ? "imperial" : "metric");
+  });
+
   it("reads a saved choice first, then the time zone's default", () => {
     expect(readUnits(memoryStorage(), "America/Chicago")).toBe("imperial");
     expect(readUnits(memoryStorage({ [UNITS_KEY]: "metric" }), "America/Chicago")).toBe("metric");

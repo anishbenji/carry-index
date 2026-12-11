@@ -4,12 +4,13 @@ import { US_TIME_ZONE } from "./prefs.ts";
  * Inline boot snippets placed in `<head>` to apply saved theme and units choices before first paint (ADR-0015), and to
  * load the controls module after it (ADR-0051).
  *
- * Two snippets, both built below from the same parts so their theme and loader logic cannot drift:
- * - `bootScript(controlsPath?)` (`BOOT_SCRIPT` with no path), the full snippet, on every page that renders a unit
- *   label (`usesUnits` in `build/site.ts`).
+ * Two snippet shapes, built from the same parts so their theme and loader logic cannot drift:
+ * - `bootScript(controlsPath?)` (`BOOT_SCRIPT` with no path), the full snippet (theme and units), on every page that
+ *   renders a unit label (`usesUnits` in `build/site.ts`): bag pages and `/bags` load `controls-bag`, and the listing
+ *   (`hasListingSurface`) loads `listing-controls`.
  * - `themeBootScript(controlsPath?)` (`THEME_BOOT_SCRIPT` with no path), the theme part alone, on every other page
- *   (the fabric notes, about, sources, 404): they have nothing to convert, and the units part costs them about 600
- *   bytes of their 14 kB budget (ADR-0015 amendment, 2026-11-30).
+ *   (the fabric notes, about, sources, 404), loading `controls`: they have nothing to convert, and the units part costs
+ *   them about 600 bytes of their 14 kB budget (ADR-0015 amendment, 2026-11-30).
  *
  * Budget: each strictly under 1 KB (`BOOT_SCRIPT_MAX_BYTES = 1000`, ADR-0015 / ADR-0017), the controls path included.
  * Security: self-contained, no `eval`, no external origin, all `localStorage`, Temporal and `Intl` access in `try/catch`, allowed
@@ -54,7 +55,7 @@ import { US_TIME_ZONE } from "./prefs.ts";
 export const BOOT_SCRIPT_MAX_BYTES = 1000;
 
 /** A hashed same-origin script under `/assets/`, as the build emits it (also the CSP's `'self'` scope). */
-const CONTROLS_PATH = /^\/assets\/[a-z0-9_-]+-[A-Za-z0-9_-]{8}\.js$/;
+const SCRIPT_PATH = /^\/assets\/[a-z0-9_-]+-[A-Za-z0-9_-]{8}\.js$/;
 
 /** How long after the page is parsed the controls module is requested if the load event has still not fired. */
 const LOAD_CAP = "3e3";
@@ -64,7 +65,7 @@ const THEME = 'try{l=localStorage;t=l["cj-theme"];if(t=="light"|t=="dark")S.them
 // `u` ends as the saved choice or, with none, the zone, so one test covers both: a saved "imperial", or a US zone. A
 // saved "metric" and every other zone fail it. No IANA zone is named "imperial".
 if (!US_TIME_ZONE.source.startsWith("^(")) throw new Error("US_TIME_ZONE must open with ^( for the boot snippet");
-const IMPERIAL_OR_US_ZONE = `^(imperial|${US_TIME_ZONE.source.slice(2)}`;
+const IMPERIAL_OR_US_ZONE = `^(imperial$|${US_TIME_ZONE.source.slice(2)}`;
 
 // The saved units are read inside the theme's `try`; the rest runs in a `try` of its own, so a storage error still
 // leaves the time zone default (rule 7) and an error from both zone sources leaves metric. With no saved choice, `u`
@@ -96,7 +97,7 @@ const TAIL = "}catch{}}";
 
 function composeBoot(units: boolean, controlsPath?: string): string {
   const hasPath = controlsPath !== undefined;
-  if (hasPath && !CONTROLS_PATH.test(controlsPath)) {
+  if (hasPath && !SCRIPT_PATH.test(controlsPath)) {
     throw new Error(`the controls path ${JSON.stringify(controlsPath)} must be a hashed /assets/*.js file`);
   }
   // `g` imports the module, once. `h` waits for the next frame and a task after it, or, on a hidden page (which runs

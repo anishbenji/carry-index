@@ -68,6 +68,7 @@ in [`docs/spike/results.md`](../spike/results.md). Each amendment now applies to
 | [0048](0048-mcp-authorization.md) | MCP authorization for Kit Watch | Accepted (owner, 2026-11-28, with the device-only and Anthropic-addresses amendment) |
 | [Amends 0014](amendments/0014-spike-results.md) | R2 card question: not confirmed; the dashboard look settles it | Accepted (owner, spike gate, 2026-11-28) |
 | [Amends 0015](amendments/0015-spike-results.md) | Confirm static first, built with the fallback; page data never in an inline script | Accepted (owner, spike gate, 2026-11-28) |
+| [Amends 0015](amendments/0015-page-scripts.md) | Each kind of page loads its own small script, so the CSP allows a third inline boot snippet | Accepted (owner, 2026-12-11) |
 | [Amends 0017](amendments/0017-spike-results.md) | The size gate counts inline scripts per page; budgets unchanged | Accepted (owner, spike gate, 2026-11-28) |
 | [Amends 0018](amendments/0018-spike-results.md) | Confirm inlined CSS; one build-time CSP hash set for the whole site | Accepted (owner, spike gate, 2026-11-28) |
 | [Amends 0020](amendments/0020-spike-results.md) | No JPEG XL numbers from the spike; nothing to decide at the gate | Accepted (owner, spike gate, 2026-11-28) |

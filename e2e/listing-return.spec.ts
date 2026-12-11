@@ -91,7 +91,7 @@ async function holdControls(page: Page): Promise<() => void> {
   const held = new Promise<void>((resolve) => {
     release = resolve;
   });
-  await page.route("**/assets/controls-*.js", async (route) => {
+  await page.route(/\/assets\/(?:controls|listing-controls)-[^/]*\.js$/, async (route) => {
     await held;
     await route.continue();
   });
@@ -184,7 +184,7 @@ for (const width of [390, 1280]) {
       await readTo(page, 15);
       const left = await place(page);
       const release = await holdControls(page);
-      const asked = page.waitForRequest("**/assets/controls-*.js");
+      const asked = page.waitForRequest(/\/assets\/(?:controls|listing-controls)-[^/]*\.js$/);
       const ran = controlsRun(page);
       await page.reload();
       await asked;
@@ -222,7 +222,7 @@ test("a finger held down as the controls load keeps the page where it is", async
   const left = await place(page);
   const release = await holdControls(page);
   const ran = controlsRun(page);
-  const asked = page.waitForRequest("**/assets/controls-*.js");
+  const asked = page.waitForRequest(/\/assets\/(?:controls|listing-controls)-[^/]*\.js$/);
   await page.reload();
   await asked;
   const session = await page.context().newCDPSession(page);

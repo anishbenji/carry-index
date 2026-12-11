@@ -173,31 +173,40 @@ export function syncScrollBoxes(doc: Document): void {
   scrollBoxWrites(doc)();
 }
 
+const press = (btn: Element, on: boolean): void => {
+  if (btn.getAttribute("aria-pressed") !== String(on)) btn.setAttribute("aria-pressed", String(on));
+};
+
+function syncThemeControls(doc: Document, theme: ThemeChoice): void {
+  const label = THEME_LABELS[theme];
+  for (const el of doc.querySelectorAll<HTMLElement>("[data-theme-label]")) {
+    if (el.textContent !== label) el.textContent = label;
+  }
+  for (const btn of doc.querySelectorAll<HTMLElement>("[data-theme-set]")) {
+    press(btn, parseTheme(btn.dataset.themeSet) === theme);
+  }
+  for (const select of doc.querySelectorAll<HTMLSelectElement>("[data-theme-select]")) {
+    if (select.value !== theme) select.value = theme;
+  }
+}
+
+function syncUnitsControls(doc: Document, units: UnitsChoice): void {
+  for (const btn of doc.querySelectorAll<HTMLElement>("[data-units-set]")) {
+    press(btn, parseUnits(btn.dataset.unitsSet) === units);
+  }
+  for (const select of doc.querySelectorAll<HTMLSelectElement>("[data-units-select]")) {
+    if (select.value !== units) select.value = units;
+  }
+}
+
 /**
  * Synchronises the theme button's label (`[data-theme-label]`), button `aria-pressed` and `<select>` values with the
  * active theme and units.
  */
 export function syncPrefControls(doc: Document, theme: ThemeChoice, units: UnitsChoice): void {
   // Each is written only when it differs: the page as built already shows the defaults, so a default load writes none.
-  const label = THEME_LABELS[theme];
-  for (const el of doc.querySelectorAll<HTMLElement>("[data-theme-label]")) {
-    if (el.textContent !== label) el.textContent = label;
-  }
-  const press = (btn: Element, on: boolean): void => {
-    if (btn.getAttribute("aria-pressed") !== String(on)) btn.setAttribute("aria-pressed", String(on));
-  };
-  for (const btn of doc.querySelectorAll<HTMLElement>("[data-theme-set]")) {
-    press(btn, parseTheme(btn.dataset.themeSet) === theme);
-  }
-  for (const btn of doc.querySelectorAll<HTMLElement>("[data-units-set]")) {
-    press(btn, parseUnits(btn.dataset.unitsSet) === units);
-  }
-  for (const select of doc.querySelectorAll<HTMLSelectElement>("[data-theme-select]")) {
-    if (select.value !== theme) select.value = theme;
-  }
-  for (const select of doc.querySelectorAll<HTMLSelectElement>("[data-units-select]")) {
-    if (select.value !== units) select.value = units;
-  }
+  syncThemeControls(doc, theme);
+  syncUnitsControls(doc, units);
 }
 
 /**
@@ -247,7 +256,7 @@ export function followSheetNav(doc: Document): void {
 
 /**
  * Measures the opening move `followSheetNav` makes and returns the rest of it (the move, the marks and the listeners),
- * so `initControls` can measure everything it needs before it writes anything.
+ * so `initThemeControls` can measure everything it needs before it writes anything.
  */
 function sheetNavStart(doc: Document): () => void {
   // Keep an already-focused link in view if the visitor tabbed in before controls loaded; leave an in-progress pointer
@@ -411,17 +420,7 @@ function keepPlace(doc: Document, view: Window): void {
   );
 }
 
-/**
- * Reveals preference controls (`[data-controls="prefs"]`), wires theme switching (the one cycling button,
- * `[data-theme-cycle]`, and any `[data-theme-set]` button or `[data-theme-select]`) and units switching, and loads the lazy
- * listing island (`[data-list="builds"]` / `table[data-sortable]`) on first interaction.
- */
-export function initControls(doc: Document, options: ControlsOptions = {}): void {
-  if (mountedDocs.has(doc)) return;
-  mountedDocs.add(doc);
-
-  const storage = options.storage !== undefined ? options.storage : safeLocalStorage();
-  const timeZone = "timeZone" in options ? options.timeZone : browserTimeZone();
+function setupTheme(doc: Document, storage: StorageLike | null) {
   const root = doc.documentElement;
   const view = doc.defaultView;
 
@@ -444,41 +443,41 @@ export function initControls(doc: Document, options: ControlsOptions = {}): void
     if (parseTheme(root.dataset.theme) === "system") holdTransitions();
   });
 
-  const syncFromStorage = (): void => {
+  const syncTheme = (): void => {
     const theme = storage ? readTheme(storage) : parseTheme(root.dataset.theme);
-    const units = storage ? readUnits(storage, timeZone) : parseUnits(root.dataset.units);
     if (theme !== parseTheme(root.dataset.theme)) holdTransitions();
     applyTheme(root, theme);
-    applyUnits(doc, units);
-    syncPrefControls(doc, theme, units);
+    syncThemeControls(doc, theme);
   };
-
-  // On a default load this writes nothing; then every layout read (the fabric notes' row, the scroll boxes) comes
-  // before every write, so the script forces at most one layout, not one per read after a write (#52: a long task
-  // here, at 4x CPU, is blocking time on a content page whose budget is under 50 ms).
-  syncFromStorage();
-  const startNav = sheetNavStart(doc);
-  const placeBoxes = scrollBoxWrites(doc);
-  startNav();
-  placeBoxes();
-
-  for (const el of doc.querySelectorAll<HTMLElement>('[data-controls="prefs"]')) {
-    if (el.hidden) el.hidden = false;
-  }
 
   const setTheme = (choice: ThemeChoice): void => {
     holdTransitions();
     applyTheme(root, choice);
     saveTheme(storage, choice);
-    syncPrefControls(doc, choice, parseUnits(root.dataset.units));
+    syncThemeControls(doc, choice);
   };
 
-  const setUnits = (choice: UnitsChoice): void => {
-    applyUnits(doc, choice);
-    saveUnits(storage, choice);
-    syncPrefControls(doc, parseTheme(root.dataset.theme), choice);
-  };
+  return { root, view, syncTheme, setTheme };
+}
 
+function revealPrefs(doc: Document): void {
+  for (const el of doc.querySelectorAll<HTMLElement>('[data-controls="prefs"]')) {
+    if (el.hidden) el.hidden = false;
+  }
+}
+
+function observeScrollBoxes(doc: Document, view: (Window & typeof globalThis) | null): void {
+  // A box's size follows the window, and its content's the units and the font: check again whenever either resizes.
+  const Resize = view?.ResizeObserver;
+  if (!Resize) return;
+  const observer = new Resize(() => syncScrollBoxes(doc));
+  for (const box of doc.querySelectorAll(SCROLL_BOXES)) {
+    observer.observe(box);
+    if (box.firstElementChild) observer.observe(box.firstElementChild);
+  }
+}
+
+function wireThemeEvents(doc: Document, root: HTMLElement, setTheme: (choice: ThemeChoice) => void): void {
   doc.addEventListener("click", (event) => {
     const target = event.target instanceof Element ? event.target : null;
     // The header's one theme button moves to the next choice and says it (a status line, so it is announced).
@@ -491,46 +490,56 @@ export function initControls(doc: Document, options: ControlsOptions = {}): void
       return;
     }
     const themeBtn = target?.closest<HTMLElement>("[data-theme-set]");
-    if (themeBtn) {
-      setTheme(parseTheme(themeBtn.dataset.themeSet));
-      return;
+    if (themeBtn) setTheme(parseTheme(themeBtn.dataset.themeSet));
+  });
+
+  doc.addEventListener("change", (event) => {
+    const target = event.target;
+    if (target instanceof HTMLSelectElement && target.hasAttribute("data-theme-select")) {
+      setTheme(parseTheme(target.value));
     }
+  });
+}
+
+function wireUnitsAndBuilds(
+  doc: Document,
+  storage: StorageLike | null,
+  timeZone: string | undefined,
+  root: HTMLElement,
+): () => void {
+  const syncUnits = (): void => {
+    const units = storage ? readUnits(storage, timeZone) : parseUnits(root.dataset.units);
+    applyUnits(doc, units);
+    syncUnitsControls(doc, units);
+  };
+
+  const setUnits = (choice: UnitsChoice): void => {
+    applyUnits(doc, choice);
+    saveUnits(storage, choice);
+    syncUnitsControls(doc, choice);
+  };
+
+  doc.addEventListener("click", (event) => {
+    const target = event.target instanceof Element ? event.target : null;
     const unitsBtn = target?.closest<HTMLElement>("[data-units-set]");
-    if (unitsBtn) {
-      setUnits(parseUnits(unitsBtn.dataset.unitsSet));
-    }
+    if (unitsBtn) setUnits(parseUnits(unitsBtn.dataset.unitsSet));
   });
 
   doc.addEventListener("change", (event) => {
     const target = event.target;
     if (target instanceof HTMLInputElement && target.closest(".bsw")) sayBuild(target);
-    if (!(target instanceof HTMLSelectElement)) return;
-    if (target.hasAttribute("data-theme-select")) {
-      setTheme(parseTheme(target.value));
-    } else if (target.hasAttribute("data-units-select")) {
+    if (target instanceof HTMLSelectElement && target.hasAttribute("data-units-select")) {
       setUnits(parseUnits(target.value));
     }
   });
 
-  // A box's size follows the window, and its content's the units and the font: check again whenever either resizes.
-  const Resize = view?.ResizeObserver;
-  if (Resize) {
-    const observer = new Resize(() => syncScrollBoxes(doc));
-    for (const box of doc.querySelectorAll(SCROLL_BOXES)) {
-      observer.observe(box);
-      if (box.firstElementChild) observer.observe(box.firstElementChild);
-    }
-  }
+  return syncUnits;
+}
 
-  view?.addEventListener("pageshow", (event) => {
-    if ((event as PageTransitionEvent).persisted) syncFromStorage();
-  });
-
-  // The page's own script, if it has one (`assembleSite` in build/site.ts).
-  for (const late of doc.querySelectorAll("template")) late.after(late.content);
-
+function mountListingSurface(doc: Document, view: (Window & typeof globalThis) | null, options: ControlsOptions): void {
   // Only load the listing island on pages that actually carry listing cards or a sortable table.
-  if (!doc.querySelector('[data-list="builds"], table[data-sortable]')) return;
+  const hasListingSurface = doc.querySelector('[data-list="builds"], table[data-sortable]') !== null;
+  if (!hasListingSurface) return;
 
   const listingControls = () => doc.querySelectorAll<HTMLElement>('[data-controls="listing"]');
   for (const el of listingControls()) {
@@ -589,7 +598,7 @@ export function initControls(doc: Document, options: ControlsOptions = {}): void
   const onInteract = (event: Event): void => {
     if (mounted) return;
     const target = event.target instanceof Element ? event.target : null;
-    // The sort buttons ship in the static HTML and are revealed by controls.ts; focusing or clicking a header button
+    // The sort buttons ship in the static HTML and are revealed by controls; focusing or clicking a header button
     // or `.table-scroll` (while it scrolls) starts the listing island load.
     if (!target?.closest('[data-controls="listing"], table[data-sortable], .table-scroll')) return;
     if (event.type === "click") {
@@ -603,4 +612,74 @@ export function initControls(doc: Document, options: ControlsOptions = {}): void
   for (const type of INTERACTIONS) doc.addEventListener(type, onInteract, true);
   options.scheduleIdle?.(() => triggerLoad());
   if (view?.history) keepPlace(doc, view);
+}
+
+/**
+ * Controls for pages without unit labels (fabric notes, glossary, about, sources, 404): theme switching, the fabric
+ * notes' horizontal page strip, and scroll-box tab stops.
+ */
+export function initThemeControls(doc: Document, options: ControlsOptions = {}): void {
+  if (mountedDocs.has(doc)) return;
+  mountedDocs.add(doc);
+
+  const storage = options.storage !== undefined ? options.storage : safeLocalStorage();
+  const { root, view, syncTheme, setTheme } = setupTheme(doc, storage);
+
+  syncTheme();
+  const startNav = sheetNavStart(doc);
+  const placeBoxes = scrollBoxWrites(doc);
+  startNav();
+  placeBoxes();
+  revealPrefs(doc);
+  wireThemeEvents(doc, root, setTheme);
+  observeScrollBoxes(doc, view);
+
+  view?.addEventListener("pageshow", (event) => {
+    if ((event as PageTransitionEvent).persisted) syncTheme();
+  });
+}
+
+function mountBagControls(doc: Document, options: ControlsOptions): (Window & typeof globalThis) | null {
+  const storage = options.storage !== undefined ? options.storage : safeLocalStorage();
+  const timeZone = "timeZone" in options ? options.timeZone : browserTimeZone();
+  const { root, view, syncTheme, setTheme } = setupTheme(doc, storage);
+  const syncUnits = wireUnitsAndBuilds(doc, storage, timeZone, root);
+  const syncFromStorage = (): void => {
+    syncTheme();
+    syncUnits();
+  };
+
+  syncFromStorage();
+  const placeBoxes = scrollBoxWrites(doc);
+  placeBoxes();
+  revealPrefs(doc);
+  wireThemeEvents(doc, root, setTheme);
+  observeScrollBoxes(doc, view);
+
+  view?.addEventListener("pageshow", (event) => {
+    if ((event as PageTransitionEvent).persisted) syncFromStorage();
+  });
+  // The page's own script, if it has one (`assembleSite` in build/site.ts, e.g. `/bags`).
+  for (const late of doc.querySelectorAll("template")) late.after(late.content);
+  return view;
+}
+
+/**
+ * Controls for bag pages: theme and unit switching, build-switch announcements, and scroll-box tab stops.
+ * No fabric-note strip, no listing island loader, and no return-to-bag state.
+ */
+export function initBagControls(doc: Document, options: ControlsOptions = {}): void {
+  if (mountedDocs.has(doc)) return;
+  mountedDocs.add(doc);
+  mountBagControls(doc, options);
+}
+
+/**
+ * Controls for listing pages: bag-page controls plus the lazy listing island loader and return-to-your-bag state.
+ */
+export function initListingControls(doc: Document, options: ControlsOptions = {}): void {
+  if (mountedDocs.has(doc)) return;
+  mountedDocs.add(doc);
+  const view = mountBagControls(doc, options);
+  mountListingSurface(doc, view, options);
 }
