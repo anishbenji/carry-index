@@ -2,11 +2,24 @@ import { expect, test } from "@playwright/test";
 import { gotoReady } from "./ready.ts";
 
 for (const path of ["/uhmwpe-backpacks", "/backpacks"]) {
-  for (const width of [320, 360, 390, 430]) {
-    test(`${path} comparison keeps its phone columns readable at ${width} px`, async ({ page }) => {
+  for (const [width, fallback] of [
+    [320, false],
+    [320, true],
+    [360, false],
+    [390, false],
+    [430, false],
+  ] as const) {
+    test(`${path} comparison keeps its phone columns readable at ${width} px${fallback ? " with a wide fallback font" : ""}`, async ({
+      page,
+    }) => {
       await page.setViewportSize({ width, height: 844 });
+      if (fallback) await page.route("**/assets/*.woff2", (route) => route.abort());
       await gotoReady(page, path);
       const table = page.locator(".table-scroll");
+      if (fallback)
+        await table.evaluate((box: HTMLElement) => {
+          box.style.fontFamily = 'Verdana, "DejaVu Sans", sans-serif';
+        });
       const failures: string[] = [];
       for (const units of ["metric", "imperial"]) {
         await page.locator(`[data-units-set="${units}"]`).click();

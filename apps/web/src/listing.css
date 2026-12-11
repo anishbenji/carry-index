@@ -736,8 +736,12 @@ th[aria-sort="descending"] .sort-ind::after {
 }
 
 @media screen and (max-width: 339.98px) {
+  /* Wider fallback glyphs need room through Weight even before Archivo is available. */
+  .table-scroll table {
+    font-size: 0.75rem;
+  }
   .table-scroll :is(th, td) {
-    padding-inline: 0.125rem;
+    padding-inline: 0.0625rem;
   }
   .table-scroll .sticky {
     width: 4rem;
