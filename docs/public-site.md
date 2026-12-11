@@ -516,7 +516,8 @@ contract shared with the v29 page templates:
   image or font), the snippet waits for the next frame and then, after that frame has painted, loads it with
   `import()`, once, so the module is not requested before the first paint (on Slow 4G, after the largest paint; on a
   hidden page, which runs no frames, it is loaded at once; ADR-0051: the listing makes 2 requests before LCP, the page
-  and the font; bag pages are now text-led too, with the page and font counted). It uses `import()`, not an appended
+  and the font; the measured Evergoods bag page is text-led too, with the page and font counted). It uses `import()`,
+  not an appended
   `<script type="module">` as ADR-0051 describes, because a script element's `src` is a Trusted Types sink the policy
   refuses (see the policy under "Stylesheets" below); the timing is the same
   ([amendment to ADR-0051](adr/amendments/0051-controls-import.md), proposed, pending the owner). With the controls
@@ -758,7 +759,7 @@ renders every page and fails on the noun, allowing only the verb phrases it list
   file; it fails on a page over budget, served uncompressed or in another encoding, never the built file with a 200,
   unreachable, or with no single route type. `deploy-public.yml` runs it after every successful deploy (docs/deploy.md).
 - `bun run lighthouse` (`packages/checks/src/cli/lighthouse.ts`, budgets in `packages/checks/src/lighthouse.ts`):
-  Lighthouse CI, mobile profile, three runs each of the listing, `/bags/aer-travel-pack-4-28l` and `/fabrics/ultra` (all text-led),
+  Lighthouse CI, mobile profile, three runs each of the listing, `/bags/evergoods-civic-travel-bag-26l` and `/fabrics/ultra` (all text-led),
   every budget judged on each page's representative run (Lighthouse CI's pick), except server response when given
   both `--warn-speed-budgets live` and `--base-url` (at least 2 of the 3 runs under 100 ms and all 3 under 500 ms,
   `docs/adr/amendments/0017-live-server-response.md`): Accessibility, Best Practices and SEO 100, Performance 95 or

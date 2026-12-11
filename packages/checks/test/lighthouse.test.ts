@@ -74,7 +74,7 @@ const SIZE = 1000;
 /** An independent image-led fixture; real measured pages may all be text-led. */
 const IMAGE_PAGE: LighthousePage = {
   name: "bag page",
-  path: "/bags/aer-travel-pack-4-28l",
+  path: "/bags/evergoods-civic-travel-bag-26l",
   lead: "image",
   listing: false,
 };
@@ -748,14 +748,15 @@ describe("evaluatePage", () => {
 
   it("judges the real bag page as text-led with the stricter timing and request limits", () => {
     const bag = page("bag page");
+    expect(bag.path).toBe("/bags/evergoods-civic-travel-bag-26l");
     expect(bag.lead).toBe("text");
     expect(evaluatePage(bag, three(bag.path, { afterTtfb: [99] })).ok).toBe(true);
     expect(evaluatePage(bag, three(bag.path, { afterTtfb: [100] })).failures).toEqual([
-      "lighthouse: FAIL bag page (/bags/aer-travel-pack-4-28l) LCP minus TTFB: 100 ms on representative run 1, budget under 100 ms (runs 100 ms, 100 ms, 100 ms)",
+      "lighthouse: FAIL bag page (/bags/evergoods-civic-travel-bag-26l) LCP minus TTFB: 100 ms on representative run 1, budget under 100 ms (runs 100 ms, 100 ms, 100 ms)",
     ]);
     expect(evaluatePage(bag, three(bag.path, { renderBlocking: [SCRIPT] })).failures).toEqual([
-      "lighthouse: FAIL bag page (/bags/aer-travel-pack-4-28l) requests LCP needs: 3 on representative run 1, budget 2 or fewer (runs 3, 3, 3)",
-      "lighthouse: FAIL bag page (/bags/aer-travel-pack-4-28l) requests LCP needs other than the page, the font: 1 on representative run 1, budget 0 (runs 1, 1, 1)",
+      "lighthouse: FAIL bag page (/bags/evergoods-civic-travel-bag-26l) requests LCP needs: 3 on representative run 1, budget 2 or fewer (runs 3, 3, 3)",
+      "lighthouse: FAIL bag page (/bags/evergoods-civic-travel-bag-26l) requests LCP needs other than the page, the font: 1 on representative run 1, budget 0 (runs 1, 1, 1)",
     ]);
   });
 
@@ -765,12 +766,12 @@ describe("evaluatePage", () => {
     ]);
     expect(evaluatePage(page("listing"), three("/uhmwpe-backpacks", { afterTtfb: [99] })).ok).toBe(true);
     const bagRequests = [
-      { url: `${ORIGIN}/bags/aer-travel-pack-4-28l`, resourceType: "Document", networkRequestTime: 0 },
+      { url: `${ORIGIN}/bags/evergoods-civic-travel-bag-26l`, resourceType: "Document", networkRequestTime: 0 },
       { url: SKETCH, resourceType: "Image", networkRequestTime: 10 },
       { url: FONT, resourceType: "Font", networkRequestTime: 12 },
     ];
     const bag = (afterTtfb: number[]) =>
-      three("/bags/aer-travel-pack-4-28l", { afterTtfb, snippet: sketchSnippet, requests: bagRequests });
+      three("/bags/evergoods-civic-travel-bag-26l", { afterTtfb, snippet: sketchSnippet, requests: bagRequests });
     expect(evaluatePage(IMAGE_PAGE, bag([100, 100, 99])).ok).toBe(true);
     expect(evaluatePage(IMAGE_PAGE, bag([100, 100, 100])).failures[0]).toMatch(
       /LCP minus TTFB: 300 ms on representative run 1/,
@@ -807,7 +808,7 @@ describe("evaluatePage", () => {
 
   it("does not count a deferred script, a favicon or another image that merely started before LCP", () => {
     const requests = [
-      { url: `${ORIGIN}/bags/aer-travel-pack-4-28l`, resourceType: "Document", networkRequestTime: 0 },
+      { url: `${ORIGIN}/bags/evergoods-civic-travel-bag-26l`, resourceType: "Document", networkRequestTime: 0 },
       { url: SKETCH, resourceType: "Image", networkRequestTime: 10 },
       {
         url: `${ORIGIN}/drawings/sample/sketch/sample-sketch-front.svg`,
@@ -818,7 +819,10 @@ describe("evaluatePage", () => {
       { url: SCRIPT, resourceType: "Script", networkRequestTime: 13 },
       { url: `${ORIGIN}/favicon.svg`, resourceType: "Other", networkRequestTime: 14 },
     ];
-    const result = evaluatePage(IMAGE_PAGE, three("/bags/aer-travel-pack-4-28l", { requests, snippet: sketchSnippet }));
+    const result = evaluatePage(
+      IMAGE_PAGE,
+      three("/bags/evergoods-civic-travel-bag-26l", { requests, snippet: sketchSnippet }),
+    );
     expect(result.failures).toEqual([]);
     expect(result.lines.join("\n")).toMatch(
       /run 1 all requests started before LCP \(not a budget\): Document .*, Other /,
@@ -827,31 +831,34 @@ describe("evaluatePage", () => {
 
   it("fails an image-led page that needs a fourth request before LCP", () => {
     const requests = [
-      { url: `${ORIGIN}/bags/aer-travel-pack-4-28l`, resourceType: "Document", networkRequestTime: 0 },
+      { url: `${ORIGIN}/bags/evergoods-civic-travel-bag-26l`, resourceType: "Document", networkRequestTime: 0 },
       { url: SKETCH, resourceType: "Image", networkRequestTime: 10 },
       { url: FONT, resourceType: "Font", networkRequestTime: 12 },
       { url: SCRIPT, resourceType: "Script", networkRequestTime: 13 },
     ];
     const result = evaluatePage(
       IMAGE_PAGE,
-      three("/bags/aer-travel-pack-4-28l", { requests, snippet: sketchSnippet, renderBlocking: [SCRIPT] }),
+      three("/bags/evergoods-civic-travel-bag-26l", { requests, snippet: sketchSnippet, renderBlocking: [SCRIPT] }),
     );
     expect(result.failures).toEqual([
-      "lighthouse: FAIL bag page (/bags/aer-travel-pack-4-28l) requests LCP needs: 4 on representative run 1, budget 3 or fewer (runs 4, 4, 4)",
-      "lighthouse: FAIL bag page (/bags/aer-travel-pack-4-28l) requests LCP needs other than the page, the font and the LCP image: 1 on representative run 1, budget 0 (runs 1, 1, 1)",
+      "lighthouse: FAIL bag page (/bags/evergoods-civic-travel-bag-26l) requests LCP needs: 4 on representative run 1, budget 3 or fewer (runs 4, 4, 4)",
+      "lighthouse: FAIL bag page (/bags/evergoods-civic-travel-bag-26l) requests LCP needs other than the page, the font and the LCP image: 1 on representative run 1, budget 0 (runs 1, 1, 1)",
     ]);
   });
 
   it("fails an image-led page whose largest paint is not an image, or an image it did not request before LCP", () => {
-    const textLcp = evaluatePage(IMAGE_PAGE, three("/bags/aer-travel-pack-4-28l"));
+    const textLcp = evaluatePage(IMAGE_PAGE, three("/bags/evergoods-civic-travel-bag-26l"));
     expect(textLcp.ok).toBe(false);
     expect(textLcp.failures).toEqual([
-      "lighthouse: FAIL bag page (/bags/aer-travel-pack-4-28l) LCP image: runs 1, 2, 3 have no image as the largest paint among the requests started before it",
+      "lighthouse: FAIL bag page (/bags/evergoods-civic-travel-bag-26l) LCP image: runs 1, 2, 3 have no image as the largest paint among the requests started before it",
     ]);
     // The breakdown names the sketch, but no request for it started before LCP.
-    const notRequested = evaluatePage(IMAGE_PAGE, three("/bags/aer-travel-pack-4-28l", { snippet: sketchSnippet }));
+    const notRequested = evaluatePage(
+      IMAGE_PAGE,
+      three("/bags/evergoods-civic-travel-bag-26l", { snippet: sketchSnippet }),
+    );
     expect(notRequested.failures).toEqual([
-      "lighthouse: FAIL bag page (/bags/aer-travel-pack-4-28l) LCP image: runs 1, 2, 3 have no image as the largest paint among the requests started before it",
+      "lighthouse: FAIL bag page (/bags/evergoods-civic-travel-bag-26l) LCP image: runs 1, 2, 3 have no image as the largest paint among the requests started before it",
     ]);
   });
 
@@ -938,12 +945,12 @@ describe("evaluatePage in the live check", () => {
   it("fails an answer of 500 ms or more on a run other than the representative one", () => {
     const result = evaluatePage(
       IMAGE_PAGE,
-      runs("/bags/aer-travel-pack-4-28l", [40, 2036, 60], { snippet: sketchSnippet }),
+      runs("/bags/evergoods-civic-travel-bag-26l", [40, 2036, 60], { snippet: sketchSnippet }),
       undefined,
       { live: true },
     );
     expect(result.failures.filter((line) => line.includes("server response"))).toEqual([
-      `lighthouse: FAIL bag page (/bags/aer-travel-pack-4-28l) server response: a run at 500 ms or more, budget ${BUDGET} (runs 40 ms, 2036 ms, 60 ms)`,
+      `lighthouse: FAIL bag page (/bags/evergoods-civic-travel-bag-26l) server response: a run at 500 ms or more, budget ${BUDGET} (runs 40 ms, 2036 ms, 60 ms)`,
     ]);
   });
 
@@ -1247,7 +1254,7 @@ describe("liveBuildProblems", () => {
   });
 
   /** The bag page's sketch: drawings keep this URL from one release to the next. */
-  const DRAWING = "/drawings/tp4/sketch/tp4-sketch-side.svg";
+  const DRAWING = "/drawings/ctb26/sketch/ctb26-sketch-side.svg";
   const drawingBody = '<svg viewBox="0 0 10 10"><path d="M0 0h10"/></svg>';
   /** `builtSite` with the bag page showing the sketch in an `img`, and the sketch's file beside it. */
   function builtSiteWithDrawing(): string {
@@ -1257,7 +1264,7 @@ describe("liveBuildProblems", () => {
       join(dir, `${bag.path.slice(1)}.html`),
       `<!doctype html><title>${bag.name}</title><img src="${DRAWING}">`,
     );
-    mkdirSync(join(dir, "drawings", "tp4", "sketch"), { recursive: true });
+    mkdirSync(join(dir, "drawings", "ctb26", "sketch"), { recursive: true });
     writeFileSync(join(dir, DRAWING.slice(1)), drawingBody);
     return dir;
   }
@@ -1294,7 +1301,7 @@ describe("liveBuildProblems", () => {
     ]);
     // After the runs: the drawing Lighthouse loaded, even when no built page names it.
     const plain = builtSite();
-    mkdirSync(join(plain, "drawings", "tp4", "sketch"), { recursive: true });
+    mkdirSync(join(plain, "drawings", "ctb26", "sketch"), { recursive: true });
     writeFileSync(join(plain, DRAWING.slice(1)), drawingBody);
     const loaded = servedFrom(plain, { [DRAWING]: "<svg/>" });
     expect(await liveBuildProblems(plain, LIVE, loaded)).toEqual([]);
@@ -1319,7 +1326,7 @@ describe("liveBuildProblems", () => {
     expect(await liveBuildProblems(dir, LIVE, servedFrom(dir, {}, asked), loaded)).toEqual([]);
     expect(asked).toEqual([
       `${LIVE}/uhmwpe-backpacks`,
-      `${LIVE}/bags/aer-travel-pack-4-28l`,
+      `${LIVE}/bags/evergoods-civic-travel-bag-26l`,
       `${LIVE}${DRAWING}`,
       `${LIVE}/fabrics/ultra`,
       `${LIVE}/favicon.svg`,
@@ -1660,7 +1667,7 @@ describe("receivedBodyProblems", () => {
   });
   const hash = (text: string): string => createHash("sha256").update(text).digest("hex");
   const bag = page("bag page").path;
-  const DRAWING = "/drawings/tp4/sketch/tp4-sketch-side.svg";
+  const DRAWING = "/drawings/ctb26/sketch/ctb26-sketch-side.svg";
   const drawingBody = '<svg viewBox="0 0 10 10"><path d="M0 0h10"/></svg>';
   /** One coordinate digit off: the same length as `drawingBody`, other bytes. */
   const driftedBody = '<svg viewBox="0 0 10 10"><path d="M0 0h19"/></svg>';
@@ -1678,7 +1685,7 @@ describe("receivedBodyProblems", () => {
         p.path === bag ? `<!doctype html><img src="${DRAWING}">` : `<!doctype html><title>${p.name}</title>`,
       );
     }
-    mkdirSync(join(dir, "drawings", "tp4", "sketch"), { recursive: true });
+    mkdirSync(join(dir, "drawings", "ctb26", "sketch"), { recursive: true });
     writeFileSync(join(dir, DRAWING.slice(1)), drawingBody);
     mkdirSync(join(dir, "assets"));
     writeFileSync(join(dir, CONTROLS.slice(1)), controlsBody);
@@ -1855,7 +1862,7 @@ describe("receivedBodyProblems", () => {
     const dir = built();
     writeFileSync(
       join(dir, "_headers"),
-      `${HEADERS}/bags/*\n  X-Robots-Tag: noarchive\n/bags/aer-*\n  X-Robots-Tag: ExampleBot: nosnippet\n`,
+      `${HEADERS}/bags/*\n  X-Robots-Tag: noarchive\n/bags/evergoods-*\n  X-Robots-Tag: ExampleBot: nosnippet\n`,
     );
     const changed = `lighthouse: a run received ${ORIGIN}${bag} with an X-Robots-Tag value other than the built _headers sends, so its SEO score is not this build's`;
     const carried = (values: string[]) => {
@@ -3329,7 +3336,7 @@ describe("evaluatePage warn mode for the two runner-sensitive speed budgets", ()
     [0, 1, 2].map(() => readRun(lhr(path, s)));
 
   const bagRequests = [
-    { url: `${ORIGIN}/bags/aer-travel-pack-4-28l`, resourceType: "Document", networkRequestTime: 0 },
+    { url: `${ORIGIN}/bags/evergoods-civic-travel-bag-26l`, resourceType: "Document", networkRequestTime: 0 },
     { url: SKETCH, resourceType: "Image", networkRequestTime: 10 },
     { url: FONT, resourceType: "Font", networkRequestTime: 12 },
   ];
@@ -3362,9 +3369,14 @@ describe("evaluatePage warn mode for the two runner-sensitive speed budgets", ()
       expect(fabric.warnings[1]).toContain("LCP minus TTFB: 120 ms");
       expect(fabric.warnings[1]).toContain("budget under 100 ms");
 
-      const bag = evaluatePage(page("bag page"), three("/bags/aer-travel-pack-4-28l", { tbt: 62 }), undefined, {
-        warnReason,
-      });
+      const bag = evaluatePage(
+        page("bag page"),
+        three("/bags/evergoods-civic-travel-bag-26l", { tbt: 62 }),
+        undefined,
+        {
+          warnReason,
+        },
+      );
       expect(bag.ok).toBe(true);
       expect(bag.failures).toEqual([]);
       expect(bag.warnings).toHaveLength(1);
@@ -3374,7 +3386,7 @@ describe("evaluatePage warn mode for the two runner-sensitive speed budgets", ()
   );
 
   const contentRuns = (name: "fabric note" | "bag page", tbt: number): ReturnType<typeof readRun>[] =>
-    name === "fabric note" ? three("/fabrics/ultra", { tbt }) : three("/bags/aer-travel-pack-4-28l", { tbt });
+    name === "fabric note" ? three("/fabrics/ultra", { tbt }) : three("/bags/evergoods-civic-travel-bag-26l", { tbt });
 
   it.each(["fabric note", "bag page"] as const)(
     "passes the %s at 49 ms of blocking time and fails it at 50 ms in strict mode",
@@ -3431,14 +3443,14 @@ describe("evaluatePage warn mode for the two runner-sensitive speed budgets", ()
     // Listing TBT (under 50 ms) is NOT one of the two warn budgets.
     expect(evaluatePage(page("listing"), three("/uhmwpe-backpacks", { tbt: 50 }), undefined, warn).ok).toBe(false);
     // Image-led LCP minus TTFB (under 300 ms) is NOT one of the two warn budgets.
-    const slowBag = three("/bags/aer-travel-pack-4-28l", {
+    const slowBag = three("/bags/evergoods-civic-travel-bag-26l", {
       afterTtfb: [100, 100, 100],
       snippet: sketchSnippet,
       requests: bagRequests,
     });
     expect(evaluatePage(IMAGE_PAGE, slowBag, undefined, warn).ok).toBe(false);
     // Missing LCP image on image-led page still fails.
-    expect(evaluatePage(IMAGE_PAGE, three("/bags/aer-travel-pack-4-28l"), undefined, warn).ok).toBe(false);
+    expect(evaluatePage(IMAGE_PAGE, three("/bags/evergoods-civic-travel-bag-26l"), undefined, warn).ok).toBe(false);
     // Scores still fail.
     expect(evaluatePage(page("fabric note"), three("/fabrics/ultra", { performance: 0.94 }), undefined, warn).ok).toBe(
       false,
