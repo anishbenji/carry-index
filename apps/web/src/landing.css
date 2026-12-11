@@ -298,6 +298,22 @@
   font-weight: 700;
   margin-top: 0.5rem;
 }
+/* Follow the contrast theme for both the SVG strokes and the surface they are painted on. */
+@media (forced-colors: active) {
+  .up,
+  .band {
+    color-scheme: light dark;
+    background: Canvas;
+  }
+  .up {
+    --ink: CanvasText;
+    --sheet: Canvas;
+    --signal-text: CanvasText;
+  }
+  .band svg {
+    stroke: CanvasText;
+  }
+}
 @media (width >= 700px) {
   .home .hero {
     padding: 2.5rem 0 1.75rem;
