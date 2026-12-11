@@ -723,8 +723,9 @@ describe("assembleSite, the bag pages' sheet", () => {
         .replace(/\s+/g, " ")
         .trim();
     const realShared = `${readSheet("notes.css")} ${readSheet("styles.css")}`;
-    const realBag = `${realShared} ${readSheet("bag.css")}`;
-    const realListing = `${realBag} ${readSheet("listing.css")}`;
+    const realCard = `${realShared} ${readSheet("card.css")}`;
+    const realBag = `${realShared} ${readSheet("gallery.css")} ${readSheet("card.css")}`;
+    const realListing = `${realCard} ${readSheet("listing.css")}`;
     const renderBag = (page: Extract<StaticPage, { kind: "bag" }>): string => {
       const box = document.createElement("div");
       const dispose = mount(() => BagPage({ ...page, drawing: undefined }), box);

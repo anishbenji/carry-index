@@ -1,0 +1,378 @@
+/* Bag-only geometry leaves the listing's dimensioned drawings untouched. */
+div.card .draw {
+  padding: 0;
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  grid-template-columns: minmax(0, 1fr);
+}
+div.card .draw .dviews {
+  grid-area: 1 / 1;
+  min-width: 0;
+  min-height: 16rem;
+  padding-block: 1rem 0.75rem;
+  align-self: center;
+}
+div.card .draw .fig-cap {
+  grid-row: 2;
+  flex-wrap: nowrap;
+  align-items: center;
+  height: auto;
+  min-height: 2.0625rem;
+  margin: 0;
+  padding: 0.25rem 0.75rem;
+  line-height: 1.4;
+  background: var(--sheet);
+}
+div.card .fig-cap::after {
+  content: none;
+}
+div.card .fig-cap > span {
+  min-width: 0;
+}
+div.card .vsw {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  flex: none;
+  line-height: 1;
+}
+div.card .vsw::before {
+  inset: -1.25rem -0.625rem auto;
+  height: 2.75rem;
+}
+div.card .vsw input {
+  inset: -1.25rem -0.625rem auto;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0;
+}
+.draw a[data-viewer],
+.media a[data-viewer] {
+  display: block;
+  text-decoration: none;
+}
+/* Zoomed drawings round outline widths down to device pixels. */
+.draw a[data-viewer]:focus-visible {
+  outline: 3px solid var(--signal);
+}
+.media a[data-viewer]:focus-visible {
+  outline-offset: -3px;
+}
+.media-col {
+  container-type: inline-size;
+}
+.media {
+  --ph: min(78cqw, 22rem);
+  display: var(--md, flex);
+  overflow: auto hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  border-bottom: 1px solid var(--line);
+  align-items: stretch;
+}
+div.card .media .draw {
+  grid-template-rows: 1fr auto;
+  flex: 0 0 86%;
+  height: auto;
+  min-height: var(--mh, calc(var(--ph) + 2.0625rem));
+  scroll-snap-align: start;
+  border: 0;
+}
+div.card .media .draw .dviews {
+  /* Enlarged dimension labels need the same reserved height in either view. */
+  min-height: var(--dh, 12rem);
+}
+.media ul {
+  display: var(--photos, contents);
+  list-style: none;
+}
+.media li {
+  position: relative;
+  flex: none;
+  width: max-content;
+  min-width: calc(var(--ph) * var(--pw));
+  max-width: var(--ph);
+  --pd: grid;
+  scroll-snap-align: start;
+  border-left: 1px solid var(--line);
+  display: grid;
+  align-items: end;
+  background: #fff;
+}
+.media li img {
+  display: block;
+  height: var(--ph);
+  width: calc(var(--ph) * var(--pw));
+  min-width: 100%;
+  max-width: 100%;
+  object-fit: cover;
+  object-position: var(--px) 50%;
+}
+.photo-caption {
+  display: block;
+  padding: 0.5rem 0.75rem;
+  min-height: 2.0625rem;
+  width: max-content;
+  max-width: 100%;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: #182739;
+  overflow-wrap: anywhere;
+}
+.photo-note {
+  display: none;
+}
+.media-col .credit > [data-pv] {
+  --pd: inline;
+}
+.media-col .credit {
+  display: var(--credit, block);
+  padding: 0.5rem 1.25rem;
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+}
+.morep {
+  --pd: none;
+  display: var(--pd);
+}
+@media (max-width: 899px) {
+  div.card .draw .dviews {
+    flex-wrap: nowrap;
+    /* Reserve the drawing height plus padding in both switch states. */
+    min-height: 17.75rem;
+    padding: 1rem 0.75rem 0.75rem 2rem;
+    gap: 0.375rem;
+    zoom: 1.04;
+  }
+}
+@media (max-width: 409px) {
+  div.card .draw .dviews {
+    zoom: 1;
+  }
+}
+@media (max-width: 379px) {
+  div.card .draw .dviews {
+    zoom: 0.9;
+  }
+}
+@media (max-width: 349px) {
+  div.card .draw .dviews {
+    zoom: 0.78;
+  }
+}
+@media (min-width: 900px) {
+  .media-col {
+    border-right: 1px solid var(--line);
+  }
+  .media {
+    display: var(--md, block);
+    overflow: visible;
+  }
+  div.card .media .draw {
+    height: auto;
+    min-height: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  div.card .media .draw .dviews {
+    min-height: 16rem;
+  }
+  .media ul {
+    display: var(--photos, grid);
+    padding: 0;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--line);
+  }
+  /* Fill an odd row's vacant cell without giving the separator colour a whole tile. */
+  .media ul::after {
+    content: "";
+    background: var(--sheet);
+  }
+  .media li {
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    border: 0;
+  }
+  .media li img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+  }
+  .morep {
+    --pd: flex;
+    display: var(--pd);
+    margin: 0.75rem 1.25rem 0;
+    width: fit-content;
+  }
+}
+:root:has(.viewer[open]) {
+  overflow: hidden;
+}
+.viewer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: var(--sheet);
+  color: var(--ink);
+}
+.viewer[open] {
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+.viewer > div {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.viewer-count {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.75rem;
+}
+.viewer button {
+  font: inherit;
+  font-size: 1.5rem;
+  line-height: 1;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+}
+.viewer button:last-child {
+  margin-left: auto;
+  font-size: 1.125rem;
+}
+.viewer ul {
+  display: flex;
+  overflow: auto hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior: contain;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  min-height: 0;
+}
+.viewer ul:focus-visible {
+  outline-offset: -3px;
+}
+.viewer li {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  min-height: 0;
+  container-type: size;
+}
+.viewer figure {
+  height: 100%;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0 0 0.75rem;
+}
+.viewer picture {
+  display: block;
+  width: min(100cqw, 100cqh - 4rem);
+  min-height: 0;
+  flex-shrink: 1;
+  aspect-ratio: 1;
+  background: #fff;
+}
+.viewer figure > img {
+  width: auto;
+  height: min(70cqh, 100cqw);
+  min-height: 0;
+  max-width: 92cqw;
+  object-fit: contain;
+  filter: var(--sk-filter);
+  translate: none;
+}
+.viewer .ph img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.viewer figcaption {
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+  padding: 0 1rem;
+  text-align: center;
+  min-height: 2.6em;
+  max-height: 40%;
+  flex-shrink: 0;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .viewer ul {
+    scroll-behavior: smooth;
+  }
+}
+/* Only the photo's white background is warmed; captions retain their measured dark ink. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) :is(.media li, .viewer .ph picture) {
+    background: #f3ede2;
+  }
+  :root:not([data-theme="light"]) :is(.media li, .ph) img {
+    mix-blend-mode: multiply;
+  }
+}
+:root[data-theme="dark"] :is(.media li, .viewer .ph picture) {
+  background: #f3ede2;
+}
+:root[data-theme="dark"] :is(.media li, .ph) img {
+  mix-blend-mode: multiply;
+}
+/* Older engines show every drawing pair instead of overlaying the grid's two alternatives. */
+@supports not selector(:has(*)) {
+  div.card .draw,
+  div.card .media .draw {
+    grid-template-rows: auto;
+    align-content: start;
+  }
+  div.card .draw .dviews {
+    grid-area: auto;
+  }
+  div.card .draw .fig-cap {
+    grid-row: auto;
+  }
+  div.card .vsw,
+  .morep {
+    display: none;
+  }
+}
+
+/* Line drawings follow the contrast palette, not saved site colours. */
+@media (forced-colors: active) {
+  .viewer figure > img {
+    filter: none;
+  }
+}
+@media (forced-colors: active) and (prefers-color-scheme: dark) {
+  .viewer figure > img {
+    filter: invert(1);
+  }
+}
+@media (forced-colors: active) {
+  :is(:root[data-theme], :root:not([data-theme])) :is(.media li, .viewer .ph) img {
+    mix-blend-mode: normal;
+  }
+}

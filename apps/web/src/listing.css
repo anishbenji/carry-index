@@ -1,12 +1,13 @@
-/* The listing's stylesheet: the bag pages' sheet (`bag.css`, which imports the shared one) plus the rules only the
+/* The listing's stylesheet: the shared site and card rules plus the rules only the
    listing uses (hero facts, page scope, fabric band, chart, the list of cards, comparison table, about, title block,
    listing controls). The build inlines this sheet into the listing, `bag.css` into the bag pages and
    the shared one into every other page, and fails if a page on a smaller sheet uses a class defined only in a larger
    one. */
-@import "./bag.css";
+@import "./styles.css";
+@import "./card.css";
 /* Bold row headers in a table body: fabric-note tables render `tbody th[scope="row"]` at normal weight (while
    `th[scope="rowgroup"]` stays bold), whereas the listing's comparison table (here) and the bag pages' versions table
-   (in `bag.css`) set explicit `font-weight: 700`, scoped to their wrappers' classes so the build's guard sees them. */
+   (in `card.css`) set explicit `font-weight: 700`, scoped to their wrappers' classes so the build's guard sees them. */
 .table-scroll tbody th {
   font-weight: 700;
 }

@@ -119,7 +119,7 @@ export function sayBuild(input: HTMLInputElement): void {
 }
 
 /** The scroll boxes `syncScrollBoxes` keeps in or out of the tab order. */
-const SCROLL_BOXES = ".table-scroll, .table-wrap, .chart-wrap";
+const SCROLL_BOXES = ".table-scroll, .table-wrap, .chart-wrap, .media";
 
 /** Whether a box's content is skipped until it is laid out (`content-visibility: auto`, listing.css). */
 const skipped = (box: HTMLElement): boolean =>

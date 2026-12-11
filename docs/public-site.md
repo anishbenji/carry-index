@@ -458,8 +458,7 @@ budget has no room for them.
 
 The files are drawn in the light theme's colours. In the dark theme the stylesheet inverts them with the sketches'
 `--sk-filter` (`invert(1) hue-rotate(180deg) brightness(0.9)`), which follows both the system setting and
-`:root[data-theme]`, so the theme switch works on an `<img>` too. Under forced colours (Windows contrast themes) every drawing and figure sits on a white tile with no
-filter, so its dark lines show on any contrast theme. To meet 4.5:1 for text and 3:1 for lines on the
+`:root[data-theme]`, so the theme switch works on an `<img>` too. Under forced colours (Windows contrast themes) drawing and figure lines follow the contrast palette: dark on light and inverted on dark, independent of the saved site theme. The contrast palette takes precedence over saved site colours. To meet 4.5:1 for text and 3:1 for lines on the
 sheet in both themes, the extraction changed two things: the orange label text uses the site's text orange
 (`#c2410c`, as `--signal-text`), and the fibre texture strokes and dots are at least 0.6 opaque.
 `e2e/figures.spec.ts` checks every text and line colour through the image's computed filter, drawn by the browser.
@@ -610,21 +609,22 @@ contract fixture HTML under the same CSP.
 
 ### Stylesheets
 
-Three inline stylesheets, split by source file so a rule lives in one place, each importing the one before:
+The inline stylesheets share source files so a rule lives in one place:
 `src/styles.css` (the font face, the v29 tokens, sheet, header and nav, the header's controls, page titles and hero,
 generic tables where fabric-note tables style `tbody th[scope="row"]` at normal weight and leave `th[scope="rowgroup"]`
 bold, and the fabric notes' `notes.css`) is inlined into the fabric notes, compare, glossary, about,
-sources and 404 pages; `src/bag.css` imports it and adds the rules a bag page uses (section titles and sections, the
+sources and 404 pages; `src/card.css` holds the shared card rules (section titles and sections, the
 header's units switch, the small uppercase label, the full card with its switches and drawings, the reference lists, the
-builds table and its bold row headers scoped to `.builds-sec tbody th`, the back link, unit labels, and `:root.theme-switching`) and is inlined into the bag pages, with the build switch rules (`src/build-switch.ts`) after it;
-`src/listing.css` imports `bag.css` and adds the listing's own rules (its tokens, hero facts, page scope, fabric band,
+builds table and its bold row headers scoped to `.builds-sec tbody th`, the back link, unit labels, and `:root.theme-switching`) and is imported after `styles.css` and `gallery.css` by the bag-only `src/bag.css` entry, with the build switch rules (`src/build-switch.ts`) after it.
+The gallery and full-screen viewer rules are absent from every other page.
+`src/listing.css` imports `styles.css` and `card.css` and adds the listing's own rules (its tokens, hero facts, page scope, fabric band,
 chart, the list of cards, listing controls, comparison table and its bold row headers scoped to
 `.table-scroll tbody th`, about section, title block) and is inlined into the listing, with the build switch rules after it. The bag
 sheet carries only what bag pages use (site audit P-8, 30 Nov 2026: a bag page had the whole listing sheet, 199 of its
-283 rules matching nothing there). Because `listing.css` comes after `bag.css`, a rule both use lives in `bag.css`,
+283 rules matching nothing there). Because listing rules follow the shared card rules, a rule both use lives in `card.css`,
 and a listing rule that must override a bag rule of the same specificity stays below it. The fabric notes are close to
 their 14 kB budget (30 Nov 2026, `bun run size`, with the theme-only boot snippet: `/fabrics` 13,232 B and
-`/fabrics/ultra` 13,389 B at the larger edge level), so a rule only the listing and bag pages use belongs in `bag.css`
+`/fabrics/ultra` 13,389 B at the larger edge level), so a rule only the listing and bag pages use belongs in `card.css`
 or `listing.css`. `vite.config.ts` turns off Lightning CSS's `light-dark()` fallback (`css.lightningcss`, `exclude`),
 which otherwise wrote two unused variables beside every `color-scheme` declaration and one more media rule, about 300
 bytes on every page. The site keeps one CSP hash set, written into `_headers` for every page: `style-src` lists
@@ -811,7 +811,7 @@ renders every page and fails on the noun, allowing only the verb phrases it list
   the others by at least 3:1 and keep AA labels under the pointer; each also carries a two-band inset ring, HighlightText
   at the edge (3:1 on Highlight) and the theme's text colour inside it, which keeps 3:1 when its highlight fill is
   replaced by the page or button colour (a stand-in: Playwright cannot set a theme's palette); their focus rings reach
-  3:1 against the page, drawings and figures sit on opaque white tiles, and every chart mark (paint alpha and opacity
+  3:1 against the page, drawing and figure lines follow the contrast palette, and every chart mark (paint alpha and opacity
   included, range bars as outlines, grid, rays and label leaders in the text colour) and the legend reach 3:1, and all chart text 4.5:1.
 - `bun run test:e2e` (`playwright.config.ts`, `e2e/site.spec.ts`): `e2e/serve.ts` seals the build with the gate's own
   `seal` and `PUBLIC_SITE` config into the system temp folder and serves it with `wrangler dev` on 127.0.0.1:8818.
@@ -874,5 +874,47 @@ The hub's six figures (no room in `/fabrics`' budget), the compare page's two da
 weight), the "ULTRA in the index" and "Graflyte in the index" sections and the fabric notes' sheet headers. Sorting
 the bag pages' builds table (it would load the listing island there), the airline widget, the metrics beacon and a home page.
 
-v29 shows product photos. The data export carries permitted photo metadata; pages leave photos out until the
-gallery renderer lands (ADR-0013).
+Bag pages render the permitted photos carried by the data export in a phone strip and a desktop grid, with a
+native full-screen drawing and photo viewer (ADR-0013). Photo rows remain a separate content import. Before the
+first photo row merges, a separate Lighthouse PR must serve hash-verified photo bytes locally and choose the
+photo page's text or image lead from rendered metadata; gallery rollout does not replace that gate.
+
+### Bag-page gallery checks
+
+Bag pages enhance their drawing and photo links with a native full-screen dialog. Modified clicks and links without
+JavaScript keep normal browser navigation. Escape and Close return focus to the opening link. Android Chrome's
+system Back closes the native dialog; iPhone browser Back leaves the page. Pinch zoom remains the browser's own.
+Real Android/iPhone zoom and Back, and assistive technology hand-checks, remain pre-launch acceptance checks.
+
+`apps/web/test/photos.test.tsx`, `apps/web/test/viewer.test.ts` and `e2e/photos.spec.ts` use synthetic photo rows and
+images. They cover plain links, credit backlinks, slide order, keyboard navigation, inactive-slide inertness, focus
+return, DPR 3 image selection, maximum captions at 200% text, and axe with the viewer open. All 18 live bag pages
+keep drawing labels and measurements at least 8 px inside the drawing area at 320, 360, 390 and 430 px in both view
+states; the breakpoint checks also hold switch height constant. `photos.ts` converts validated per-mille trims to independent width and position palettes in 1% steps. Widening after position quantization guarantees neither retained edge moves inward; the shared palette is capped at 171 rules. Caption-fitting minimum widths reserve phone tiles before load without inline style attributes; enlarged text can wrap without ellipsis. Photo rows and maker images are separate
+content imports; an empty gallery adds no photo strip.
+
+Before the first photo row merges, the separate Lighthouse photo-serving PR must add an allow-listed local overlay
+of hash-verified photo bytes and select the photo page's lead from rendered metadata. Until then, the current local
+Lighthouse run measures the existing pages without photos; its live photo-page selection still assumes an image
+lead. Gallery checks alone do not satisfy that photo-publication gate.
+
+
+Bag version pills select photo panes through native radios and hashed `:has()` rules, using the same ordered versions
+as the spec panes. Shared photos belong to each named version. A version with no photos has drawings alone. Desktop
+shows the first four selected photos, with All photos only when that version has more; credits follow the photos
+actually shown. With no `:has()`, every photo keeps its version label and the inactive All photos switch is absent.
+Where filtering works, tiles show only the approved notes. No script writes display or inline styles.
+
+The bag-only controls synchronize version links and native radios, reset phone strips to their start, return focus
+from a hidden photo to its pill, and keep history's version selection on reload/Back. A pre-paint radio lookup handles
+version links even when the controls module is delayed; the boot snippet remains under 1000 bytes. The viewer rebuilds
+when the version changed and contains the four drawings plus that version's photos. Drawing captions are Front, Side,
+Back and ¾; their page alt text is unchanged. Photo captions still use `viewer_caption`: the public export lacks a
+structured photo view, so its view/version rewrite belongs to the prerequisite photo-serving PR before any photo row.
+
+Viewer Home/End jumps are instant. Quick arrows target the requested slide rather than the last settled slide; only
+settled slides announce. Native `scrollend` settles the viewer where supported; other engines use a 120 ms scroll
+debounce. Unknown photo-note suffixes stop the build rather than disappearing with the version labels. The photo strip clips vertical overflow with its 44 px switch target inside its bounds. Tests
+cover all contrast/saved-theme pairs using clipped page screenshots, checking painted backgrounds before line pixels
+(element screenshots can silently drop Chromium's forced-colour paint). A 432-photo synthetic catalogue covers all 18
+bag pages at 24 photos each, with distinct per-mille pairs, under 14,000 bytes per page at gzip 8/9 and Brotli 4/11.

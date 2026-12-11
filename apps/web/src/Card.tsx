@@ -29,7 +29,8 @@ import {
 } from "./listing-view.ts";
 import { curlyQuotes } from "./markdown.ts";
 import { ByUnits, Length, Litres, PerLitre, PerLitreRange, Weight } from "./measures.tsx";
-import { bagPath, versionPath } from "./routes.ts";
+import { photoClass, photoGroups, photoSizes } from "./photos.ts";
+import { bagPath, versionId, versionPath } from "./routes.ts";
 import {
   differenceFromGrams,
   differenceInGrams,
@@ -144,6 +145,7 @@ export function cardHrefs(model: PublicModel): string[] {
     }
     for (const { source } of checklistRows(b)) hrefs.push(source.url, source.archived);
   }
+  for (const photo of model.photos ?? []) hrefs.push(photo.credit_url);
   return hrefs.filter((h): h is string => Boolean(h)).map(externalHref);
 }
 
@@ -294,8 +296,14 @@ export function largestView(drawing: DrawingSet): "front" | "side" {
  * given: a bag page's front and side views open its card, so both load at once, the largest ("first") at high priority
  * and decoded with the page.
  */
-function View(props: { drawing: Drawing; heightPx: number; alt: string; eager?: "first" | "next" | undefined }) {
-  return (
+function View(props: {
+  drawing: Drawing;
+  heightPx: number;
+  alt: string;
+  eager?: "first" | "next" | undefined;
+  caption: string;
+}) {
+  const image = (
     <img
       src={props.drawing.src}
       {...viewSize(props.drawing, props.heightPx)}
@@ -304,6 +312,13 @@ function View(props: { drawing: Drawing; heightPx: number; alt: string; eager?: 
       fetchpriority={props.eager === "first" ? "high" : undefined}
       decoding={props.eager === "first" ? undefined : "async"}
     />
+  );
+  return props.alt ? (
+    <a href={props.drawing.src} data-viewer="" data-caption={props.caption}>
+      {image}
+    </a>
+  ) : (
+    image
   );
 }
 
@@ -434,6 +449,7 @@ function DrawingPanel(props: {
                   <DimRule builds={props.builds} multi={props.multi} dim="height" kind="dh" strutPx={heightPx} />
                   <View
                     drawing={drawing().front}
+                    caption="Front"
                     heightPx={heightPx}
                     alt={bag ? `Line-art sketch of the ${props.model.name}, front view` : ""}
                     eager={eager(drawing(), "front")}
@@ -447,6 +463,7 @@ function DrawingPanel(props: {
               <div class="vw">
                 <View
                   drawing={drawing().side}
+                  caption="Side"
                   heightPx={heightPx}
                   alt={bag ? `Line-art sketch of the ${props.model.name}, side view` : ""}
                   eager={eager(drawing(), "side")}
@@ -462,6 +479,7 @@ function DrawingPanel(props: {
                 <div class="vw">
                   <View
                     drawing={drawing().back as Drawing}
+                    caption="Back"
                     heightPx={heightPx}
                     alt={`Line-art sketch of the ${props.model.name}, back view`}
                   />
@@ -472,6 +490,7 @@ function DrawingPanel(props: {
                 <div class="vw">
                   <View
                     drawing={drawing().iso as Drawing}
+                    caption="¾"
                     heightPx={heightPx}
                     alt={`Line-art sketch of the ${props.model.name}, three-quarter view`}
                   />
@@ -488,8 +507,20 @@ function DrawingPanel(props: {
         {/* What the drawing is, in three words; the fabric is in the Fabric tile, once. */}
         <span>{props.drawing ? (dims ? "Sketch · to scale" : "Sketch · not to scale") : "Drawing to follow"}</span>
         <Show when={bag && props.drawing?.back && props.drawing.iso}>
-          <label class="pill vsw">
-            <input type="checkbox" /> Back &amp; ¾ views<span class="sr-only"> of the {props.model.name}</span>
+          <label class="pill vsw" title="Back & ¾ views">
+            <input type="checkbox" />
+            <span class="sr-only">Back &amp; ¾ views of the {props.model.name}</span>
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+            >
+              <path d="M4 8h16m-4-4 4 4-4 4M20 16H4m4-4-4 4 4 4" />
+            </svg>
           </label>
         </Show>
       </figcaption>
@@ -945,7 +976,7 @@ function BackpackDrawings(props: { drawing: DrawingSet | undefined }) {
               {(view) => (
                 <div class="vw">
                   <svg width="0" height={viewSize(view, 120).height} aria-hidden="true" />
-                  <View drawing={view} heightPx={120} alt="" />
+                  <View drawing={view} heightPx={120} alt="" caption="" />
                 </div>
               )}
             </For>
@@ -1014,6 +1045,7 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
   const summary = modelSummary(model);
   const builds = summary.versions;
   const multi = summary.count > 1;
+  const gallery = photoGroups(model, builds);
   const claims = model.claims;
   const lines = pointLines(model);
   const pages = bag ? sourcePageNumbers(lines.flatMap((line) => line.sources)) : new Map<string, number>();
@@ -1101,7 +1133,14 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
               const data = props.treatment ? versionTokens(build) : undefined;
               return (
                 <label class="pill" data-t={data?.t} data-vol={data?.vol} data-version={data ? build.slug : undefined}>
-                  <input type="radio" name={`b-${model.slug}`} value={String(i() + 1)} checked={i() === 0} />{" "}
+                  <input
+                    type="radio"
+                    name={`b-${model.slug}`}
+                    value={String(i() + 1)}
+                    data-version={bag ? versionId(build.slug) : undefined}
+                    id={bag ? `#${versionId(build.slug)}` : undefined}
+                    checked={i() === 0}
+                  />{" "}
                   {versionName(build)}
                 </label>
               );
@@ -1113,12 +1152,99 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
       </Show>
       <div class="card-body">
         <Show
-          when={props.treatment}
+          when={bag && (model.photos?.length ?? 0) > 0}
           fallback={
-            <DrawingPanel model={model} builds={builds} multi={multi} drawing={props.drawing} pxPerMm={props.pxPerMm} />
+            <Show
+              when={props.treatment}
+              fallback={
+                <DrawingPanel
+                  model={model}
+                  builds={builds}
+                  multi={multi}
+                  drawing={props.drawing}
+                  pxPerMm={props.pxPerMm}
+                />
+              }
+            >
+              <BackpackDrawings drawing={props.drawing} />
+            </Show>
           }
         >
-          <BackpackDrawings drawing={props.drawing} />
+          <div class="media-col" data-empty={gallery.empty}>
+            <section class="media" tabindex="0" aria-label="Drawings and photos">
+              <DrawingPanel
+                model={model}
+                builds={builds}
+                multi={multi}
+                drawing={props.drawing}
+                pxPerMm={props.pxPerMm}
+              />
+              {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role from a list styled with list-style: none (G4). */}
+              <ul class="photos" role="list">
+                <For each={gallery.tiles}>
+                  {({ photo, versions, first, note }) => (
+                    <li class={photoClass(photo.trim)} data-pv={versions} data-first={first}>
+                      <a href={photo.paths.webp_large} data-viewer="" data-caption={curlyQuotes(photo.viewer_caption)}>
+                        <picture>
+                          <source
+                            type="image/avif"
+                            srcset={`${photo.paths.avif} 640w, ${photo.paths.avif_large} ${photo.widths[1]}w`}
+                            sizes={photoSizes()}
+                          />
+                          <img
+                            src={photo.paths.webp}
+                            srcset={`${photo.paths.webp} 640w, ${photo.paths.webp_large} ${photo.widths[1]}w`}
+                            sizes={photoSizes()}
+                            width="640"
+                            height="640"
+                            loading="lazy"
+                            decoding="async"
+                            alt={curlyQuotes(photo.alt)}
+                          />
+                        </picture>
+                        <span class="photo-caption">
+                          <span class="photo-label">{curlyQuotes(photo.tile_label) || "\u00a0"}</span>
+                          <span class="photo-note">{curlyQuotes(note) || "\u00a0"}</span>
+                        </span>
+                      </a>
+                      <span data-photo-credit="" hidden>
+                        {photo.credit_url ? (
+                          <ExtLink href={photo.credit_url}>{curlyQuotes(photo.credit_text)}</ExtLink>
+                        ) : (
+                          curlyQuotes(photo.credit_text)
+                        )}
+                      </span>
+                    </li>
+                  )}
+                </For>
+              </ul>
+            </section>
+            <Show when={(model.photos?.length ?? 0) > 4}>
+              <label class="pill morep" data-pv={gallery.more}>
+                <input type="checkbox" />
+                All photos
+              </label>
+            </Show>
+            <p class="credit">
+              Photos:{" "}
+              <For each={gallery.credits}>
+                {({ photo, versions, first, after, afterFirst }, i) => (
+                  <span data-pv={[...versions].join(" ")} data-first={[...first].join(" ")}>
+                    {photo.credit_url ? (
+                      <ExtLink href={photo.credit_url}>{curlyQuotes(photo.credit_text)}</ExtLink>
+                    ) : (
+                      curlyQuotes(photo.credit_text)
+                    )}
+                    <Show when={i() < gallery.credits.length - 1}>
+                      <span data-pv={after.join(" ")} data-first={afterFirst.join(" ")}>
+                        {"; "}
+                      </span>
+                    </Show>
+                  </span>
+                )}
+              </For>
+            </p>
+          </div>
         </Show>
         <div class="card-info">
           <For each={builds}>

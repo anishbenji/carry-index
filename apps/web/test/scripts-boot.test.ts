@@ -715,3 +715,39 @@ describe("bootScript(controlsSrc) and themeBootScript(controlsSrc): the controls
     }
   });
 });
+
+it("polls only version fragments while parsing and stops when parsed or found", () => {
+  let state = "loading";
+  const frames: FrameRequestCallback[] = [];
+  Object.defineProperty(document, "readyState", { configurable: true, get: () => state });
+  vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => frames.push(cb));
+  localStorage.setItem(UNITS_KEY, "metric");
+  const run = () =>
+    new Function(bootScript("/assets/controls-bag-AbCd_9-z.js").replace("import(", "Promise.resolve("))();
+  try {
+    for (const hash of ["", "#about"]) {
+      location.hash = hash;
+      run();
+      expect(frames).toHaveLength(0);
+    }
+    location.hash = "#v-example";
+    run();
+    expect(frames).toHaveLength(1);
+    state = "complete";
+    for (const cb of frames.splice(0)) cb(0);
+    expect(frames).toHaveLength(0);
+    state = "loading";
+    run();
+    document.body.innerHTML = '<input id="#v-example" type="radio">';
+    for (const cb of frames.splice(0)) cb(0);
+    expect(Boolean(document.querySelector<HTMLInputElement>("input")?.checked)).toBe(true);
+    expect(frames).toHaveLength(0);
+  } finally {
+    location.hash = "";
+    document.body.replaceChildren();
+    document.onreadystatechange = null;
+    window.onload = null;
+    Reflect.deleteProperty(document, "readyState");
+    localStorage.clear();
+  }
+});

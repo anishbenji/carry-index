@@ -1,0 +1,201 @@
+import type { PublicModel } from "@cj/schema";
+import { render } from "@solidjs/web";
+import { expect, it } from "vitest";
+import { BagCard, Card, cardHrefs } from "../src/Card.tsx";
+import { photoGroups, photoRules, photoSizes } from "../src/photos.ts";
+import { modelSummary } from "../src/view.ts";
+import { CATALOGUE } from "./fixtures.ts";
+import { PHOTO } from "./photo-fixture.ts";
+
+it("renders bag-only plain photo links with separate short labels, full captions and credit backlinks", () => {
+  const model = { ...CATALOGUE.models[0], photos: [PHOTO] } as PublicModel;
+  const bag = document.createElement("div");
+  const listing = document.createElement("div");
+  const dispose = render(() => <BagCard model={model} drawing={undefined} />, bag);
+  const disposeListing = render(() => <Card model={model} drawing={undefined} pxPerMm={0.4} />, listing);
+  const link = bag.querySelector<HTMLAnchorElement>(".media a[data-viewer]");
+  expect(link?.getAttribute("href")).toBe(PHOTO.paths.webp_large);
+  expect(link?.dataset.caption).toBe(PHOTO.viewer_caption);
+  expect(link?.querySelector("img")?.alt).toBe(PHOTO.alt);
+  expect(link?.querySelector("img")?.getAttribute("width")).toBe("640");
+  expect(link?.querySelector("source")?.getAttribute("srcset")).toContain("1000w");
+  expect(bag.querySelector(".photo-label")?.textContent).toBe(PHOTO.tile_label);
+  expect(bag.querySelector("[data-photo-credit] a")?.getAttribute("href")).toBe(PHOTO.credit_url);
+  expect(listing.querySelector("picture")).toBeNull();
+  expect(cardHrefs(model)).toContain(PHOTO.credit_url);
+  expect(bag.querySelector("[style]")).toBeNull();
+  expect(photoRules([model])).toContain(".pw-71");
+  dispose();
+  disposeListing();
+});
+
+it("does not add an empty gallery or all-photos switch", () => {
+  const root = document.createElement("div");
+  const dispose = render(() => <BagCard model={CATALOGUE.models[0] as PublicModel} drawing={undefined} />, root);
+  expect(root.querySelector(".media")).toBeNull();
+  expect(root.querySelector(".morep")).toBeNull();
+  dispose();
+});
+
+it("reserves trim widths and offsets, including an untrimmed photo, through stylesheet rules", () => {
+  const base = CATALOGUE.models[0] as PublicModel;
+  const css = photoRules([{ ...base, photos: [PHOTO, PHOTO, { ...PHOTO, trim: { left: 0, right: 0 } }] }]);
+  expect(css.match(/pw-71/g)).toHaveLength(1);
+  expect(css).toContain("--pw:0.71}");
+  expect(css).toContain(".px-50{--px:50%}");
+  expect(photoSizes()).toContain("* 0.78), 22rem)");
+});
+
+it("keeps the EDX photo's validated credit backlink on its page and labels only the version", () => {
+  const base = CATALOGUE.models[0] as PublicModel;
+  const model = {
+    ...base,
+    slug: "matador-edx",
+    name: "EDX",
+    photos: [
+      {
+        ...PHOTO,
+        tile_label: "First EDX",
+        credit_text: "Carryology",
+        credit_url: "https://example.org/carryology/edx",
+      },
+    ],
+  };
+  const root = document.createElement("div");
+  const dispose = render(() => <BagCard model={model} drawing={undefined} />, root);
+  expect(root.querySelector(".credit a")?.getAttribute("href")).toBe("https://example.org/carryology/edx");
+  expect(root.querySelector(".photo-label")?.textContent).toBe("First EDX");
+  expect(root.querySelector("[data-photo-credit]")?.hasAttribute("hidden")).toBe(true);
+  dispose();
+});
+
+it("reserves an empty single-version caption without adding visible wording", () => {
+  const root = document.createElement("div");
+  const model = { ...CATALOGUE.models[1], photos: [{ ...PHOTO, tile_label: "" }] } as PublicModel;
+  const dispose = render(() => <BagCard model={model} drawing={undefined} />, root);
+  expect(root.querySelector(".photo-label")?.textContent).toBe("\u00a0");
+  expect(root.querySelector(".photos")?.getAttribute("role")).toBe("list");
+  dispose();
+});
+
+it("uses house-style quotes in photo descriptions, short labels and credits", () => {
+  const root = document.createElement("div");
+  const photo = {
+    ...PHOTO,
+    alt: "Maker's pack",
+    tile_label: "Tortuga's rounded figures",
+    viewer_caption: "Maker's pack · Tortuga's rounded figures",
+    credit_text: "Maker's photographs",
+  };
+  const model = { ...CATALOGUE.models[0], photos: [photo] } as PublicModel;
+  const dispose = render(() => <BagCard model={model} drawing={undefined} />, root);
+  expect(root.querySelector(".photo-label")?.textContent).toBe("Tortuga’s rounded figures");
+  expect(root.querySelector("picture img")?.getAttribute("alt")).toBe("Maker’s pack");
+  expect(root.querySelector(".media a[data-viewer]")?.getAttribute("data-caption")).toBe(
+    "Maker’s pack · Tortuga’s rounded figures",
+  );
+  expect(root.querySelector(".credit")?.textContent).toContain("Maker’s photographs");
+  dispose();
+});
+
+it("caps independent trim palettes and only reveals more of either photo edge", () => {
+  const photos = Array.from({ length: 432 }, (_, i) => ({
+    ...PHOTO,
+    trim: { left: i, right: (i * 97) % Math.min(451, 700 - i) },
+  }));
+  const models = Array.from({ length: 18 }, (_, i) => ({
+    ...CATALOGUE.models[0],
+    slug: `synthetic-pack-${i + 1}`,
+    photos: photos.slice(i * 24, (i + 1) * 24),
+  })) as PublicModel[];
+  expect(new Set(photos.map((p) => `${p.trim.left}-${p.trim.right}`)).size).toBe(432);
+  const css = photoRules(models);
+  expect(css.match(/--p[wx]:/g)?.length).toBeLessThanOrEqual(171);
+  for (const model of models) {
+    const root = document.createElement("div");
+    const dispose = render(() => <BagCard model={model} drawing={undefined} />, root);
+    const tiles = root.querySelectorAll(".photos li");
+    model.photos?.forEach((photo, i) => {
+      const classes = tiles[i]?.className ?? "";
+      const width = Number(/\bpw-(\d+)\b/.exec(classes)?.[1]);
+      const position = Number(/\bpx-(\d+)\b/.exec(classes)?.[1]);
+      expect(width).toBeGreaterThanOrEqual(31);
+      expect(width).toBeLessThanOrEqual(100);
+      expect(position).toBeGreaterThanOrEqual(0);
+      expect(position).toBeLessThanOrEqual(100);
+      // The retained interval contains both original retained edges.
+      expect(((100 - width) * position) / 10_000).toBeLessThanOrEqual(photo.trim.left / 1000 + 1e-12);
+      expect(((100 - width) * (100 - position)) / 10_000).toBeLessThanOrEqual(photo.trim.right / 1000 + 1e-12);
+      expect(css).toContain(`.pw-${width}{--pw:${width / 100}}`);
+      expect(css).toContain(`.px-${position}{--px:${position}%}`);
+    });
+    dispose();
+  }
+});
+
+it("marks shared photos, first-four positions, credits and an empty version for native pane filtering", () => {
+  const base = CATALOGUE.models[0] as PublicModel;
+  const [first, second] = modelSummary(base).versions;
+  if (!first || !second) throw new Error("Missing synthetic versions");
+  const model = {
+    ...base,
+    builds: [...base.builds, { ...second, slug: "example-pack-empty", shortName: "Empty", weightGrams: 1500 }],
+    photos: Array.from({ length: 8 }, (_, i) => ({
+      ...PHOTO,
+      versions: (i === 2 ? [first, second] : [[1, 5].includes(i) ? second : first]).map((b) => ({
+        slug: b.slug,
+        name: b.shortName ?? b.name,
+      })),
+      credit_text: `Synthetic source ${i + 1}`,
+      credit_url: `https://example.org/review/${i + 1}`,
+    })),
+  } as PublicModel;
+  const root = document.createElement("div");
+  const dispose = render(() => <BagCard model={model} drawing={undefined} />, root);
+  expect([...root.querySelectorAll(".photos li")].map((el) => el.getAttribute("data-pv"))).toEqual([
+    "1",
+    "2",
+    "1 2",
+    "1",
+    "1",
+    "2",
+    "1",
+    "1",
+  ]);
+  expect([...root.querySelectorAll(".photos li")].map((el) => el.getAttribute("data-first"))).toEqual([
+    "1",
+    "2",
+    "1 2",
+    "1",
+    "1",
+    "2",
+    "",
+    "",
+  ]);
+  expect(root.querySelector(".media-col")?.getAttribute("data-empty")).toBe("3");
+  expect(root.querySelector(".morep")?.getAttribute("data-pv")).toBe("1");
+  expect(root.querySelectorAll(".credit > [data-pv]")).toHaveLength(8);
+  expect(root.querySelector(".photo-note")?.textContent).toBe("36L shown");
+  expect(root.querySelector('input[value="2"]')?.getAttribute("data-version")).toBe(`v-${second.slug}`);
+  dispose();
+});
+
+it("rejects unknown note suffixes instead of hiding them with version labels", () => {
+  const base = CATALOGUE.models[0] as PublicModel;
+  for (const tile_label of ["Light, Heavy · Unrecognised note", "Light, Heavy · 36L shown · Another note"]) {
+    expect(() => photoGroups({ ...base, photos: [{ ...PHOTO, tile_label }] }, base.builds)).toThrow(/photo note/);
+  }
+});
+
+it("separates copied photo sources with real text", () => {
+  const base = CATALOGUE.models[0] as PublicModel;
+  const root = document.createElement("div");
+  const photos = [1, 3].map((n) => ({
+    ...PHOTO,
+    credit_text: `Source ${n}`,
+    credit_url: `https://example.org/source/${n}`,
+  }));
+  const dispose = render(() => <BagCard model={{ ...base, photos }} drawing={undefined} />, root);
+  expect(root.querySelector(".credit")?.textContent).toBe("Photos: Source 1; Source 3");
+  dispose();
+});
