@@ -209,7 +209,7 @@ deploys nothing (see "When nothing changed" below). Five jobs:
    (with a digest check), and runs
    `bun run lighthouse --warn-speed-budgets live --base-url https://carryjournal.com --built lighthouse-artifact/public-site` in the
    runner image's Google Chrome (`CHROME_PATH=/usr/bin/google-chrome`; nothing more is installed): the same budgets
-   as the pull-request check, on the live listing, bag page and `/fabrics/ultra` (P-4), with the two runner-sensitive
+   as the pull-request check, on the live listing, `/bags`, bag page and `/fabrics/ultra` (P-4), with the two runner-sensitive
    speed budgets (text-led LCP minus TTFB under 100 ms and content-page total blocking time under 50 ms) warning instead of
    failing ([ADR-0017 two-speed-budgets amendment](adr/amendments/0017-two-speed-budgets-warn.md)), and server
    response judged on all three runs, at least two under 100 ms and all three under 500 ms
