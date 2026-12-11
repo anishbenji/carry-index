@@ -1,10 +1,10 @@
 import type { BagEndpoint, BagRange, BagSummary, PublicBuild, PublicModel } from "@cj/schema";
 import { openingFact } from "./card-facts.ts";
-import { fabricGrade, formatFabric, NNBSP } from "./format.ts";
+import type { Range } from "./comparison-marks.ts";
+import { fabricGrade, formatFabric } from "./format.ts";
 import { formatPounds } from "./scripts/units.ts";
 
-export type Range = readonly [number, number];
-export type Mark = "best" | "worst" | "";
+export { formatGramsPerLitre, type Range, rangeMark } from "./comparison-marks.ts";
 
 const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
@@ -17,10 +17,6 @@ function byVersion(a: PublicBuild, b: PublicBuild): number {
     byCodeUnit(versionName(a).toLowerCase(), versionName(b).toLowerCase()) ||
     byCodeUnit(a.slug, b.slug)
   );
-}
-
-export function formatGramsPerLitre(value: number): string {
-  return `${value.toFixed(1)}${NNBSP}g/L`;
 }
 
 function groupFigures<T>(versions: readonly PublicBuild[], read: (build: PublicBuild) => T): BagEndpoint<T>[] {
@@ -109,11 +105,6 @@ export function listingStats(models: readonly PublicModel[]) {
     gramsPerLitre: rangeOf(summaries.flatMap((s) => valuesOf(s.gramsPerLitre))),
     price: rangeOf(summaries.flatMap((s) => s.prices.flatMap((p) => valuesOf(p.range)))),
   };
-}
-
-export function rangeMark(value: number, [low, high]: Range): Mark {
-  if (low === high) return "";
-  return value === low ? "best" : value === high ? "worst" : "";
 }
 
 export interface BagRank {

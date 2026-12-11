@@ -2,10 +2,11 @@ import type { PublicCatalogue, PublicModel } from "@cj/schema";
 import type { JSX } from "@solidjs/web";
 import { createMemo, For, Show } from "solid-js";
 import { ArchivedCopy, BagCard, Card, cardHrefs, ExtLink, Unverified } from "./Card.tsx";
-import { PriceFigures, RateFigures, WeightFigures } from "./ComparisonFigures.tsx";
+import { comparisonRow, PriceFigures, RateFigures, WeightFigures } from "./ComparisonFigures.tsx";
 import { ListingControls, PrefsControls } from "./Controls.tsx";
 import { openingFact } from "./card-facts.ts";
 import { CHART_SIZE, chartGeometry, chartPoints, fitLabels, leaderLine, modelDots, rangeBars } from "./chart.ts";
+import { comparisonExtrema } from "./comparison-marks.ts";
 import {
   ABOUT_PATH,
   COMPARE_FABRICS_PATH,
@@ -340,23 +341,9 @@ function laptopRange(figures: readonly { value: number | null }[]): [number, num
   return sizes.length ? [Math.min(...sizes), Math.max(...sizes)] : null;
 }
 
-function ComparisonTable(props: {
-  models: readonly PublicModel[];
-  priced: boolean;
-  stats: ReturnType<typeof listingStats>;
-  caption: string;
-}) {
-  const stats = props.stats;
-  const priceRange = props.priced ? stats.price : undefined;
-  const poundsAtWeight = new Map<number, Set<number>>();
-  for (const model of props.models) {
-    for (const { value, versions } of modelSummary(model).weight) {
-      const pounds = poundsAtWeight.get(value) ?? new Set<number>();
-      for (const version of versions) pounds.add(version.imperialWeight.pounds);
-      poundsAtWeight.set(value, pounds);
-    }
-  }
-  const tied = new Set([...poundsAtWeight].filter(([, pounds]) => pounds.size > 1).map(([weight]) => weight));
+function ComparisonTable(props: { models: readonly PublicModel[]; priced: boolean; caption: string }) {
+  const rows = props.models.map((model) => ({ model, figures: comparisonRow(modelSummary(model)) }));
+  const stats = comparisonExtrema(rows.map(({ figures }) => figures));
   return (
     <table data-sortable="">
       <caption id={TABLE_CAPTION_ID} class="sr-only">
@@ -391,8 +378,8 @@ function ComparisonTable(props: {
         </tr>
       </thead>
       <tbody>
-        <For each={props.models}>
-          {(model) => {
+        <For each={rows}>
+          {({ model, figures }) => {
             const s = modelSummary(model);
             const keys = cardKeys(model);
             const openings = s.openings
@@ -402,6 +389,7 @@ function ComparisonTable(props: {
             return (
               <tr
                 data-model={model.slug}
+                data-compare={JSON.stringify(figures)}
                 data-maker={keys.maker}
                 data-collab={keys.collab}
                 data-class={keys.buildClass}
@@ -416,14 +404,14 @@ function ComparisonTable(props: {
                 <td class="num" {...sortRange(keys.capacity)}>
                   <VolumeSpread range={keys.capacity} />
                 </td>
-                <td class="num" {...sortRange(keys.weight)}>
-                  <WeightFigures summary={s} global={stats.weight} tied={tied} />
+                <td class="num" data-mark-column="weight" {...sortRange(keys.weight)}>
+                  <WeightFigures weights={figures[0]} global={stats} />
                 </td>
-                <td class="num" {...sortRange(keys.gramsPerLitre)}>
-                  <RateFigures range={s.gramsPerLitre} global={stats.gramsPerLitre} />
+                <td class="num" data-mark-column="rate" {...sortRange(keys.gramsPerLitre)}>
+                  <RateFigures range={figures[1]} global={stats.rate} />
                 </td>
-                <td class="num price-cell" {...sortRange(keys.price)}>
-                  <PriceFigures summary={s} global={priceRange} />
+                <td class="num price-cell" data-mark-column="price" {...sortRange(keys.price)}>
+                  <PriceFigures prices={figures[2]} priced={s.priced} count={s.count} global={stats.price} />
                 </td>
                 <td data-sort-value={keys.maker}>{makerLine(model)}</td>
                 <td data-sort-value={CLASS_NAMES[model.buildClass]}>{CLASS_NAMES[model.buildClass]}</td>
@@ -465,7 +453,8 @@ export function ComparisonKey(props: { priced: boolean }) {
     <p class="lede">
       In the Weight, <span class="u-m">g/L</span>
       <span class="u-i">L/lb</span>
-      {props.priced ? " and Price columns" : " columns"}, ● marks the best figure and ○ the weakest.
+      <span data-mark-price-key>{props.priced ? " and Price" : ""}</span> columns, ● marks the best figure and ○ the
+      weakest.
     </p>
   );
 }
@@ -733,7 +722,7 @@ export function ListingPage(props: {
         {/* Focusable so a keyboard can scroll the table when a narrow screen makes it wider than the page; the
             controls script takes it out of the tab order while it does not scroll. The status line sits after the box
             (not inside it, where `.sr-only` would add scrollable height to it) and says each sort. */}
-        <Comparison models={models} priced={currency !== null} stats={stats} caption="UHMWPE backpacks side by side" />
+        <Comparison models={models} priced={currency !== null} caption="UHMWPE backpacks side by side" />
       </section>
 
       <section id="about" class="about" aria-labelledby="aboutH">

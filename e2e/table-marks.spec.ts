@@ -1,9 +1,79 @@
 import AxeBuilder from "@axe-core/playwright";
+import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { gotoReady } from "./ready.ts";
 
 /** The listing's route (ADR-0023). */
 const LISTING = "/uhmwpe-backpacks";
+
+async function markedRows(page: Page) {
+  return page.locator("#table tbody tr:not([hidden])").evaluateAll((rows) =>
+    [3, 4, 5].map((column) =>
+      ["best", "worst"].map((kind) =>
+        rows
+          .filter((row) => row.children[column]?.querySelector(`.figure.${kind}:not(.u-i .figure)`))
+          .map((row) => row.getAttribute("data-model"))
+          .sort(),
+      ),
+    ),
+  );
+}
+
+const wholeListing = [
+  [["db-weigh-lighter-hugger-30l", "matador-edx"], ["aer-travel-pack-4-35l"]],
+  [["db-weigh-lighter-hugger-30l"], ["aer-city-pack-2"]],
+  [["alpaka-momentum-backpack"], ["evergoods-civic-travel-bag-26l"]],
+];
+
+test("backpack comparison marks follow the volume filter and return when it is cleared", async ({ page }) => {
+  await page.goto("/backpacks?volume=16-20");
+  await expect.poll(() => markedRows(page)).toEqual(wholeListing);
+  await page.getByRole("button", { name: "Apply shared filters and sort" }).click();
+  await expect
+    .poll(() => markedRows(page))
+    .toEqual([
+      [["tortuga-superlite-daily"], ["aer-city-pack-pro-2-20l"]],
+      [["tortuga-superlite-daily"], ["aer-city-pack-2"]],
+      [["aer-city-pack-2"], ["aer-city-pack-pro-2-20l"]],
+    ]);
+  const promoted = page.locator('tr[data-model="tortuga-superlite-daily"] td:nth-child(4) .figure.best:visible');
+  await expect(promoted.locator(".mk")).toHaveText("●");
+  await expect(promoted.locator(".mk")).toHaveAttribute("aria-hidden", "true");
+  await expect(promoted.locator(".vh")).toHaveText("(best)");
+  await page.locator("#volume-from").fill("");
+  const to = page.locator("#volume-to");
+  await to.fill("");
+  await to.press("Enter");
+  await expect.poll(() => markedRows(page)).toEqual(wholeListing);
+});
+
+test("UHMWPE comparison marks follow the maker filter and return when it is cleared", async ({ page }) => {
+  await gotoReady(page, LISTING);
+  await expect.poll(() => markedRows(page)).toEqual(wholeListing);
+  const maker = page.locator("[data-filter-maker]");
+  await maker.focus();
+  await maker.selectOption("Aer");
+  await expect
+    .poll(() => markedRows(page))
+    .toEqual([
+      [["aer-city-pack-2"], ["aer-travel-pack-4-35l"]],
+      [["aer-travel-pack-4-35l"], ["aer-city-pack-2"]],
+      [["aer-city-pack-2"], ["aer-travel-pack-4-35l"]],
+    ]);
+  await page.getByRole("button", { name: "Reset filters" }).click();
+  await expect.poll(() => markedRows(page)).toEqual(wholeListing);
+});
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+  for (const path of [LISTING, "/backpacks?volume=16-20"]) {
+    test(`${path} still renders marks across the whole listing`, async ({ page }) => {
+      await page.goto(path);
+      await expect.poll(() => markedRows(page)).toEqual(wholeListing);
+      await expect(page.locator('tr[data-model="matador-edx"] td:nth-child(4) .figure.best .vh')).toHaveText("(best)");
+    });
+  }
+});
 
 test("the comparison table marks best and weakest with a visible glyph, and weakest is not the link colour", async ({
   page,
