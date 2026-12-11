@@ -1,0 +1,34 @@
+[
+  {
+    "path": "/fabrics",
+    "width": 390,
+    "height": 16013,
+    "domIdentical": true,
+    "differingPixels": 0,
+    "actualBeforeAfterPNGIdentical": true
+  },
+  {
+    "path": "/fabrics/ultra",
+    "width": 390,
+    "height": 14275,
+    "domIdentical": true,
+    "differingPixels": 0,
+    "actualBeforeAfterPNGIdentical": false
+  },
+  {
+    "path": "/fabrics",
+    "width": 1280,
+    "height": 9603,
+    "domIdentical": true,
+    "differingPixels": 0,
+    "actualBeforeAfterPNGIdentical": true
+  },
+  {
+    "path": "/fabrics/ultra",
+    "width": 1280,
+    "height": 9330,
+    "domIdentical": true,
+    "differingPixels": 0,
+    "actualBeforeAfterPNGIdentical": false
+  }
+]
