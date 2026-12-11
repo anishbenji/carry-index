@@ -4,7 +4,7 @@ import { isoFromDate } from "./listing-view.ts";
 import { InlineContent, Markdown } from "./MarkdownView.tsx";
 import type { Block, Inline } from "./markdown.ts";
 import { curlyQuotes } from "./markdown.ts";
-import { bagPath } from "./routes.ts";
+import { bagPath, LISTING_PATH } from "./routes.ts";
 import { SkipTarget } from "./SkipTarget.tsx";
 
 /**
@@ -180,8 +180,15 @@ export function ContentPageView(props: { page: ContentPage }) {
           <h2>{curlyQuotes("What's here")}</h2>
           <p>
             {curlyQuotes(
-              "Hi, I'm Anish. Carry Journal is where I write about the bags and kit I use every day and when I travel, and the fabrics they're made from.",
+              "Hi, I'm Anish, and I'm a carry nerd. Carry Journal is part journal, part reference: notes on the bags and kit I use every day and when I travel, and a growing record of bags I find interesting, whether or not I own them.",
             )}
+          </p>
+          <p>
+            {curlyQuotes(
+              "I compare the details that decide whether a bag works: what it weighs, how much it holds, what it's made of and what its owners say after living with it. If you're choosing a bag, start with ",
+            )}
+            <a href={`${LISTING_PATH}#table`}>the comparisons</a>. If you want to know what separates one fabric from
+            another, <a href={FABRICS_PATH}>the fabric guide</a> is for you.
           </p>
           <h2>{curlyQuotes("How it's checked")}</h2>
           <p>

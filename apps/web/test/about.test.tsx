@@ -7,52 +7,65 @@ import { SiteLayout } from "../src/pages.tsx";
 
 /*
  * The owner's final /about copy (`process-voice-final.md` §B, 30 Nov 2026), minus the two sentences that are not true
- * on today's site (airline limits / ≈ mark, and "Every source is listed on the Sources page."). Every kept sentence is
+ * on today's site (airline limits / ≈ mark, and "Every source is listed on the Sources page."), under the opening
+ * the owner approved on 11 Dec 2026. Every kept sentence is
  * compared word for word, sentence by sentence, after the build's curly-apostrophe transform (S-5).
  */
 
 const CONTACT = "hello@carryjournal.com";
 
-const OWNER_SECTIONS: readonly { heading: string; sentences: readonly string[] }[] = [
+const OWNER_SECTIONS: readonly { heading: string; paragraphs: readonly (readonly string[])[] }[] = [
   {
     heading: "What's here",
-    sentences: [
-      "Hi, I'm Anish.",
-      "Carry Journal is where I write about the bags and kit I use every day and when I travel, and the fabrics they're made from.",
+    paragraphs: [
+      [
+        "Hi, I'm Anish, and I'm a carry nerd.",
+        "Carry Journal is part journal, part reference: notes on the bags and kit I use every day and when I travel, and a growing record of bags I find interesting, whether or not I own them.",
+      ],
+      [
+        "I compare the details that decide whether a bag works: what it weighs, how much it holds, what it's made of and what its owners say after living with it.",
+        "If you're choosing a bag, start with the comparisons.",
+        "If you want to know what separates one fabric from another, the fabric guide is for you.",
+      ],
     ],
   },
   {
     heading: "How it's checked",
-    sentences: [
-      "Specs and prices come from each maker's own store unless the card names another source, and every card gives the date its price was checked.",
-      "For and Against points come from reviews and owner reports, each linked on the bag's page to where it was said.",
+    paragraphs: [
+      [
+        "Specs and prices come from each maker's own store unless the card names another source, and every card gives the date its price was checked.",
+        "For and Against points come from reviews and owner reports, each linked on the bag's page to where it was said.",
+      ],
     ],
   },
   {
     heading: "Independence",
-    sentences: [
-      "No ads or sponsored posts.",
-      "Nobody pays to be listed, and makers don't see a page before it goes up.",
+    paragraphs: [
+      ["No ads or sponsored posts.", "Nobody pays to be listed, and makers don't see a page before it goes up."],
     ],
   },
   {
     heading: "Privacy",
-    sentences: [
-      "No cookies, no trackers, and nothing loads from other sites.",
-      "Your theme and units choice is saved in your own browser.",
+    paragraphs: [
+      [
+        "No cookies, no trackers, and nothing loads from other sites.",
+        "Your theme and units choice is saved in your own browser.",
+      ],
     ],
   },
   {
     heading: "Contact",
-    sentences: [`To report a mistake or suggest a pack, write to ${CONTACT}.`],
+    paragraphs: [[`To report a mistake or suggest a pack, write to ${CONTACT}.`]],
   },
   {
     heading: "Licences",
-    sentences: [
-      "The site's code is MIT-licensed.",
-      "The catalogue data is CC BY 4.0; the airline size data is not licensed for reuse.",
-      "The writing and line drawings are all rights reserved.",
-      "Quoted reviews and makers' descriptions belong to their authors, and product names and trademarks to their owners.",
+    paragraphs: [
+      [
+        "The site's code is MIT-licensed.",
+        "The catalogue data is CC BY 4.0; the airline size data is not licensed for reuse.",
+        "The writing and line drawings are all rights reserved.",
+        "Quoted reviews and makers' descriptions belong to their authors, and product names and trademarks to their owners.",
+      ],
     ],
   },
 ];
@@ -95,21 +108,18 @@ describe("about page", () => {
       ]);
 
       const headings = [...root.querySelectorAll("h2")];
-      const paragraphs = [...root.querySelectorAll("p")];
       expect(headings).toHaveLength(OWNER_SECTIONS.length);
-      expect(paragraphs).toHaveLength(OWNER_SECTIONS.length);
+      expect(root.querySelectorAll("p")).toHaveLength(OWNER_SECTIONS.flatMap((section) => section.paragraphs).length);
 
       for (const [i, section] of OWNER_SECTIONS.entries()) {
         const heading = headings[i];
-        const paragraph = paragraphs[i];
         expect(clean(heading?.textContent)).toBe(curlyQuotes(section.heading));
-        expect(heading?.nextElementSibling).toBe(paragraph);
-
-        const actual = sentencesOf(paragraph?.textContent);
-        const expected = section.sentences.map(curlyQuotes);
-        expect(actual).toHaveLength(expected.length);
-        for (const [j, expectedSentence] of expected.entries()) {
-          expect(actual[j]).toBe(expectedSentence);
+        let previous: Element | null | undefined = heading;
+        for (const sentences of section.paragraphs) {
+          const paragraph: Element | null | undefined = previous?.nextElementSibling;
+          expect(paragraph?.tagName).toBe("P");
+          expect(sentencesOf(paragraph?.textContent)).toEqual(sentences.map(curlyQuotes));
+          previous = paragraph;
         }
       }
     } finally {
@@ -117,14 +127,18 @@ describe("about page", () => {
     }
   });
 
-  it("links the public contact address via mailto and omits affiliate mentions, counts, and untrue claims", () => {
+  it("links the comparison table, the fabric guide and the public contact address, and omits affiliate mentions, counts, and untrue claims", () => {
     const { root, done } = mount(() => <ContentPageView page={{ kind: "about" }} />);
     try {
       const links = [...root.querySelectorAll("a")].map((a) => ({
         href: a.getAttribute("href"),
         text: clean(a.textContent),
       }));
-      expect(links).toEqual([{ href: `mailto:${CONTACT}`, text: CONTACT }]);
+      expect(links).toEqual([
+        { href: "/uhmwpe-backpacks#table", text: "the comparisons" },
+        { href: "/fabrics", text: "the fabric guide" },
+        { href: `mailto:${CONTACT}`, text: CONTACT },
+      ]);
 
       const body = clean(root.textContent);
       expect(body).not.toMatch(/affiliate/i);
