@@ -14,14 +14,24 @@ const ABOUT = "/about";
 const frames = (page: Page) =>
   page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
-/** The card or section being read (the last to start above the middle of the screen) and how far down it starts. */
-const place = (page: Page) =>
-  page.evaluate(() => {
-    const el = [...document.querySelectorAll("main > section[id], #packs .card:not([hidden])")].findLast(
-      (found) => found.getBoundingClientRect().top <= innerHeight / 2,
-    );
-    return { id: el?.id ?? "", top: el?.getBoundingClientRect().top ?? Number.NaN, y: scrollY };
-  });
+/** Waits for the page to have kept the reader's place as it is now: the card or section, and how far down it starts. */
+async function place(page: Page): Promise<{ id: string; top: number; y: number }> {
+  let kept = { id: "", top: Number.NaN, y: Number.NaN };
+  await expect(async () => {
+    const { state, now } = await page.evaluate(() => {
+      const el = [...document.querySelectorAll("main > section[id], #packs .card:not([hidden])")].findLast(
+        (found) => found.getBoundingClientRect().top <= innerHeight / 2,
+      );
+      return {
+        state: history.state,
+        now: { id: el?.id ?? "", top: el?.getBoundingClientRect().top ?? Number.NaN, y: scrollY },
+      };
+    });
+    expect(state).toBe(`#place;${now.id};${now.top.toFixed(2)};${now.y.toFixed(2)};`);
+    kept = now;
+  }).toPass({ timeout: 5000 });
+  return kept;
+}
 
 /** Opens the listing with its font cached, and each later load reporting its shifts and when its controls have run. */
 async function open(page: Page, width: number): Promise<void> {
@@ -56,19 +66,17 @@ const controlsRun = async (page: Page): Promise<number> => {
 
 /** Scrolls down, frame by frame, until the nth card shown nears the top. */
 const readTo = (page: Page, nth: number) =>
-  page
-    .evaluate(async (nth) => {
-      const frame = () => new Promise((r) => requestAnimationFrame(r));
-      const card = [...document.querySelectorAll("#packs .card:not([hidden])")][nth];
-      for (let i = 0; card && i < 200 && card.getBoundingClientRect().top > 150; i++) {
-        scrollBy(0, 500);
-        await frame();
-        await frame();
-      }
+  page.evaluate(async (nth) => {
+    const frame = () => new Promise((r) => requestAnimationFrame(r));
+    const card = [...document.querySelectorAll("#packs .card:not([hidden])")][nth];
+    for (let i = 0; card && i < 200 && card.getBoundingClientRect().top > 150; i++) {
+      scrollBy(0, 500);
       await frame();
       await frame();
-    }, nth)
-    .then(() => page.waitForTimeout(400));
+    }
+    await frame();
+    await frame();
+  }, nth);
 
 async function leaveAndReturn(page: Page, how: "Back" | "reload"): Promise<number> {
   if (how === "Back") await page.goto(ABOUT);
@@ -76,6 +84,29 @@ async function leaveAndReturn(page: Page, how: "Back" | "reload"): Promise<numbe
   await (how === "Back" ? page.goBack() : page.reload());
   return ran;
 }
+
+/** Holds the controls back on the next load, until what it returns is called. */
+async function holdControls(page: Page): Promise<() => void> {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/assets/controls-*.js", async (route) => {
+    await held;
+    await route.continue();
+  });
+  return release;
+}
+
+/** Whether the browser has laid out what is inside the nth card. */
+const laidOut = (page: Page, nth: number) =>
+  page.evaluate(
+    (nth) =>
+      document.querySelectorAll("#packs .card")[nth]?.firstElementChild?.checkVisibility({
+        contentVisibilityAuto: true,
+      }),
+    nth,
+  );
 
 async function expectBackAt(page: Page, left: { id: string; top: number }): Promise<void> {
   await expect(page.locator("html")).not.toHaveAttribute("data-js", /place/);
@@ -85,29 +116,24 @@ async function expectBackAt(page: Page, left: { id: string; top: number }): Prom
 }
 
 /** How a reader gets down the listing; the last thing each does moves the page. */
-const ways: Record<string, (page: Page, width: number) => Promise<void>> = {
-  reading: (page) => readTo(page, 15),
-  dragging: async (page) => {
-    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight * 0.6));
-    // The place is kept again a fifth of a second after what moved the page: here, the cards being drawn.
-    await page.waitForTimeout(400);
-  },
-  "a unit switch": async (page) => {
+const ways = {
+  reading: (page: Page) => readTo(page, 15),
+  "a unit switch": async (page: Page) => {
     await readTo(page, 15);
     await page.evaluate(() => document.querySelector<HTMLElement>('[data-units-set="imperial"]')?.click());
-    await page.waitForTimeout(400);
+    await frames(page);
   },
-  "a resize": async (page, width) => {
+  "a resize": async (page: Page, width: number) => {
     await readTo(page, 15);
     await page.setViewportSize({ width: width < 700 ? 700 : 900, height: 800 });
-    await page.waitForTimeout(400);
+    await frames(page);
   },
-  "a filter": async (page) => {
+  "a filter": async (page: Page) => {
     await page.locator("[data-filter-class]").first().click();
     await expect(page.locator("#packs .card[hidden]").first()).toBeAttached();
     await readTo(page, 3);
   },
-  "a sort": async (page) => {
+  "a sort": async (page: Page) => {
     const first = await page.locator("#packs .card").first().getAttribute("id");
     await page.locator("[data-sort-select]").selectOption("weight-desc");
     await expect(page.locator("#packs .card").first()).not.toHaveAttribute("id", first ?? "");
@@ -156,14 +182,7 @@ for (const width of [390, 1280]) {
       await open(page, width);
       await readTo(page, 15);
       const left = await place(page);
-      let release = () => {};
-      const held = new Promise<void>((resolve) => {
-        release = resolve;
-      });
-      await page.route("**/assets/controls-*.js", async (route) => {
-        await held;
-        await route.continue();
-      });
+      const release = await holdControls(page);
       const asked = page.waitForRequest("**/assets/controls-*.js");
       const ran = controlsRun(page);
       await page.reload();
@@ -180,11 +199,85 @@ for (const width of [390, 1280]) {
   }
 }
 
+for (const width of [390, 1280]) {
+  test(`a drag at ${width} px over cards never drawn keeps no place`, async ({ page }) => {
+    await open(page, width);
+    await readTo(page, 2);
+    await place(page);
+    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight * 0.6));
+    await expect.poll(() => page.evaluate(() => history.state)).toBeNull();
+    await leaveAndReturn(page, "reload");
+    await expect(page.locator("html")).toHaveAttribute("data-js", "1");
+    expect(await laidOut(page, 0)).toBe(false);
+  });
+}
+
+test("a finger held down as the controls load keeps the page where it is", async ({ page, hasTouch }) => {
+  test.skip(!hasTouch, "a touch screen only");
+  await open(page, 390);
+  await readTo(page, 15);
+  // Changes the heights of the cards above, so the place is not where the browser puts the page.
+  await ways["a unit switch"](page);
+  const left = await place(page);
+  const release = await holdControls(page);
+  const ran = controlsRun(page);
+  const asked = page.waitForRequest("**/assets/controls-*.js");
+  await page.reload();
+  await asked;
+  const session = await page.context().newCDPSession(page);
+  await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 100, y: 300 }] });
+  release();
+  expect(Math.abs((await ran) - left.y)).toBeLessThanOrEqual(1);
+  await expect(page.locator("html")).toHaveAttribute("data-js", "1");
+});
+
+test("a reload in the background returns to the card left once the page is shown", async ({ page }) => {
+  await open(page, 390);
+  await readTo(page, 15);
+  const left = await place(page);
+  // A hidden page runs no frames.
+  await page.addInitScript(() => {
+    const frame = requestAnimationFrame.bind(window);
+    const waiting: FrameRequestCallback[] = [];
+    let hidden = true;
+    Object.defineProperty(document, "hidden", { get: () => hidden });
+    window.requestAnimationFrame = (cb) => (hidden ? waiting.push(cb) : frame(cb));
+    Object.assign(window, {
+      show: () => {
+        hidden = false;
+        for (const cb of waiting.splice(0)) frame(cb);
+      },
+    });
+  });
+  const ran = page.waitForEvent("requestfinished", (request) => /controls-.*\.js$/.test(request.url()));
+  await page.reload();
+  await ran;
+  const shown = controlsRun(page);
+  await page.evaluate(() => (window as unknown as { show: () => void }).show());
+  await shown;
+  await expectBackAt(page, left);
+});
+
+test("a browser that scrolls back only after the controls have run still ends at the card left", async ({ page }) => {
+  await open(page, 390);
+  await readTo(page, 15);
+  const left = await place(page);
+  await page.addInitScript((y) => {
+    history.scrollRestoration = "manual";
+    addEventListener("load", () => setTimeout(() => scrollTo(0, y), 1000));
+  }, left.y);
+  await leaveAndReturn(page, "reload");
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(left.y);
+  await expect(page.locator("html")).toHaveAttribute("data-js", "1");
+  const now = await page.evaluate((id) => document.getElementById(id)?.getBoundingClientRect().top, left.id);
+  expect(Math.abs((now ?? Number.NaN) - left.top)).toBeLessThanOrEqual(1);
+});
+
 test("a return to the top of the listing leaves the cards below skipped", async ({ page }) => {
   await open(page, 390);
   await readTo(page, 3);
   await page.evaluate(() => scrollTo(0, 0));
-  await frames(page);
+  await expect.poll(() => page.evaluate(() => history.state)).toBeNull();
   await leaveAndReturn(page, "reload");
   await expect(page.locator("html")).toHaveAttribute("data-js", "1");
   const drawn = await page.evaluate(() =>

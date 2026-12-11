@@ -342,16 +342,28 @@ const PLACE = /#place;([\w-]+);(-?\d+\.\d\d);(\d+\.\d\d);$/;
 function keepPlace(doc: Document, view: Window): void {
   const { history } = view;
   const { dataset } = doc.documentElement;
+  // The cards drawn on this visit, whose heights are real. A drag of the scroll bar passes over others, which a return
+  // would lay out at their real heights before the controls can make up the difference, so it keeps no place.
+  const drawn = new WeakSet<EventTarget>();
+  const markDrawn = (): void => {
+    for (const card of doc.querySelectorAll<HTMLElement>("#packs .card")) if (!skipped(card)) drawn.add(card);
+  };
+  doc.addEventListener("contentvisibilityautostatechange", (event) => {
+    if (event.target && !(event as ContentVisibilityAutoStateChangeEvent).skipped) drawn.add(event.target);
+  });
   const save = (): void => {
     const held: unknown = history.state;
     if (held !== null && !(typeof held === "string" && held.search(PLACE) === 0)) return;
     const y = view.scrollY;
     // The last to start above the middle of the screen is the one being read.
-    const el =
-      y > 0 &&
-      [...doc.querySelectorAll("main > section[id], #packs .card:not([hidden])")].findLast(
+    let el: Element | undefined;
+    if (y > 0) {
+      markDrawn();
+      const above = [...doc.querySelectorAll("main > section[id], #packs .card:not([hidden])")].filter(
         (found) => found.getBoundingClientRect().top <= view.innerHeight / 2,
       );
+      if (above.every((found) => !found.matches(".card") || drawn.has(found))) el = above.at(-1);
+    }
     const place = el ? `#place;${el.id};${el.getBoundingClientRect().top.toFixed(2)};${y.toFixed(2)};` : null;
     if (place !== held) history.replaceState(place, "");
   };
@@ -369,26 +381,24 @@ function keepPlace(doc: Document, view: Window): void {
 
   const js = dataset.js ?? "";
   if (!js.includes("#place;")) return;
+  markDrawn();
   const [, id = "", top, y] = PLACE.exec(js) ?? [];
   const el = doc.getElementById(id);
-  const end = doc.documentElement.scrollHeight - view.innerHeight;
-  // Only where the browser itself put the page, and only before the reader has pressed or focused anything: moving the
-  // page under a press, or away from the focus, would be worse than the wrong place.
-  const untouched =
-    Math.abs(view.scrollY - Math.min(Number(y), end)) < 2 &&
-    (doc.activeElement ?? doc.body) === doc.body &&
-    !view.navigator.userActivation?.hasBeenActive;
-  const put = (): void => {
-    if (el && untouched) view.scrollBy({ top: el.getBoundingClientRect().top - Number(top), behavior: "instant" });
-  };
-  put();
-  const at = view.scrollY;
-  // Drawn once, the cards keep their heights when they skip again. Those on screen stay as they are: Chromium counts a
-  // box that turns back to `auto` there as a layout shift.
+  // Two frames on: a page loaded in the background draws its cards, which is what keeps their heights, in the first.
   view.requestAnimationFrame(() =>
     view.requestAnimationFrame(() => {
-      // The layout can settle by a fraction of a pixel after the scroll.
-      if (view.scrollY === at) put();
+      const end = doc.documentElement.scrollHeight - view.innerHeight;
+      // Only where the browser itself put the page, and only before the reader has pressed or focused anything: moving
+      // the page under a press, or away from the focus, would be worse than the wrong place. A finger still down is not
+      // yet an activation, so the boot snippet marks a touch.
+      const untouched =
+        Math.abs(view.scrollY - Math.min(Number(y), end)) < 2 &&
+        (doc.activeElement ?? doc.body) === doc.body &&
+        !view.navigator.userActivation?.hasBeenActive &&
+        !dataset.t;
+      if (el && untouched) view.scrollBy({ top: el.getBoundingClientRect().top - Number(top), behavior: "instant" });
+      // Drawn once, the cards keep their heights when they skip again. Those on screen stay as they are: Chromium
+      // counts a box that turns back to `auto` there as a layout shift.
       for (const box of doc.querySelectorAll<HTMLElement>("#packs .card, #map, .table-scroll")) {
         const { top, bottom } = box.getBoundingClientRect();
         if (top < view.innerHeight && bottom > 0) box.style.contentVisibility = "visible";

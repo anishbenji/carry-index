@@ -11,6 +11,7 @@ function listing(
     tops?: Record<string, number>;
     focused?: string;
     pressed?: boolean;
+    touched?: boolean;
   } = {},
 ) {
   const doc = new DOMParser().parseFromString(
@@ -28,6 +29,7 @@ function listing(
     };
   }
   doc.documentElement.dataset.js = options.js ?? "1";
+  if (options.touched) doc.documentElement.dataset.t = "1";
   Object.defineProperty(doc.documentElement, "scrollHeight", { value: 20_000 });
   const focused = options.focused ? doc.querySelector(options.focused) : doc.body;
   Object.defineProperty(doc, "activeElement", { value: focused });
@@ -97,6 +99,24 @@ describe("the reader's place is kept in the history entry", () => {
     expect(history.state).toBe("#place;bag-a;-800.00;500.00;");
   });
 
+  it("is nothing while a card above was never drawn, until it is", () => {
+    const { doc, history } = listing({ scrollY: 500 });
+    const inside = doc.querySelector<HTMLElement>("#bag-a a");
+    if (inside) inside.checkVisibility = () => false;
+    doc.dispatchEvent(new Event("scrollend"));
+    expect(history.state).toBeNull();
+    const change = (skipped: boolean) =>
+      doc
+        .querySelector("#bag-a")
+        ?.dispatchEvent(Object.assign(new Event("contentvisibilityautostatechange", { bubbles: true }), { skipped }));
+    change(true);
+    doc.dispatchEvent(new Event("scrollend"));
+    expect(history.state).toBeNull();
+    change(false);
+    doc.dispatchEvent(new Event("scrollend"));
+    expect(history.state).toBe("#place;bag-b;100.00;500.00;");
+  });
+
   it.each(["click", "change", "resize", "scrollend"])("follows what a %s moves, a fifth of a second later", (type) => {
     const { view, history, tops } = listing({ scrollY: 500 });
     vi.runAllTimers();
@@ -130,9 +150,10 @@ describe("the reader's place is kept in the history entry", () => {
 describe("a return to a place", () => {
   it("scrolls the card back to where it was, then lets cards be skipped again", () => {
     const { view, js, runFrames, doc } = listing({ js: `1${HELD}`, state: HELD, scrollY: 1200 });
-    expect(view.scrollBy).toHaveBeenCalledExactlyOnceWith({ top: 60, behavior: "instant" });
+    expect(view.scrollBy).not.toHaveBeenCalled();
     expect(js()).toBe(`1${HELD}`);
     runFrames();
+    expect(view.scrollBy).toHaveBeenCalledExactlyOnceWith({ top: 60, behavior: "instant" });
     expect(js()).toBe("1");
     // On screen, so it stays drawn.
     expect(doc.querySelector<HTMLElement>("#bag-b")?.style.contentVisibility).toBe("visible");
@@ -140,12 +161,23 @@ describe("a return to a place", () => {
   });
 
   it("is found at the end of a page now shorter than the place", () => {
-    expect(listing({ js: "1#place;bag-b;40.00;30000.00;", scrollY: 19_200 }).view.scrollBy).toHaveBeenCalled();
+    const { view, runFrames } = listing({ js: "1#place;bag-b;40.00;30000.00;", scrollY: 19_200 });
+    runFrames();
+    expect(view.scrollBy).toHaveBeenCalled();
+  });
+
+  it("leaves the page where it is when the reader acts between the controls running and the scroll", () => {
+    const { view, js, runFrames } = listing({ js: `1${HELD}`, state: HELD, scrollY: 1200 });
+    view.navigator.userActivation.hasBeenActive = true;
+    runFrames();
+    expect(view.scrollBy).not.toHaveBeenCalled();
+    expect(js()).toBe("1");
   });
 
   it.each([
     ["the reader has scrolled", { js: `1${HELD}`, scrollY: 1300 }],
     ["the reader has pressed something", { js: `1${HELD}`, scrollY: 1200, pressed: true }],
+    ["the reader has touched the page", { js: `1${HELD}`, scrollY: 1200, touched: true }],
     ["the focus is in the page", { js: `1${HELD}`, scrollY: 1200, focused: "a" }],
     ["the card is gone", { js: "1#place;bag-z;40.00;1200.00;", scrollY: 1200 }],
     ["the place is not one this script wrote", { js: "1#place;bag-b;NaN;1200.00;", scrollY: 1200 }],
@@ -170,11 +202,20 @@ describe("the boot snippet", () => {
     document.onreadystatechange = null;
     window.onload = null;
     delete document.documentElement.dataset.js;
+    delete document.documentElement.dataset.t;
+    window.ontouchstart = null;
   });
 
   it("puts the place in data-js, whose # has the page laid out in full", () => {
     window.history.replaceState(HELD, "");
     new Function(bootScript())();
     expect(document.documentElement.dataset.js).toBe(`1${HELD}`);
+  });
+
+  it("marks a touch", () => {
+    new Function(bootScript("/assets/controls-AbCd_9-z.js").replace("import(", "Promise.resolve("))();
+    expect(document.documentElement.dataset.t).toBeUndefined();
+    window.ontouchstart?.(new Event("touchstart") as TouchEvent);
+    expect(document.documentElement.dataset.t).toBe("1");
   });
 });
