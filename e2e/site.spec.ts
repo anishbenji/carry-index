@@ -30,7 +30,9 @@ const ONE_BUILD_BAG = "/bags/matador-edx";
 const controlsPattern = (name: "controls" | "controls-bag" | "listing-controls") =>
   new RegExp(`/assets/${name}-[A-Za-z0-9_-]{8}\\.js$`);
 const controlsFor = (path: string) =>
-  controlsPattern(path === LISTING ? "listing-controls" : path.startsWith("/bags/") ? "controls-bag" : "controls");
+  controlsPattern(
+    path === LISTING ? "listing-controls" : path === "/bags" || path.startsWith("/bags/") ? "controls-bag" : "controls",
+  );
 
 /** Every <script> on the page, in order, by its src and type. */
 const scriptsOf = (page: Page) =>
