@@ -7,17 +7,17 @@
 
 ## Context
 
-Most bags come from published sources, not from the owner's own use. Every bag needs enough to be compared and checked
-for airline fit. Some makers will not permit their photos, and Reviewed requires permitted photos, so a bag the owner
+Reliable specs and a short description are the minimum for every bag: the specs let it be compared and checked for
+airline fit, and the description says what it is. Some makers may not permit their photos, and Reviewed requires permitted photos, so a bag the owner
 has reviewed could never reach that depth.
 
 ## Decision
 
-1. **Listed also requires a short description**, in our own words. Researched and Reviewed inherit it.
-2. **Reviewed no longer requires photos.** It may carry permitted ones
-   ([ADR-0013](../0013-photos-at-launch.md)); without them, the drawings Researched already requires stand in.
+1. **Listed also requires a short description**. Researched and Reviewed inherit it.
+2. **Where a maker does not permit photos, drawings stand in**, at every depth. Reviewed then uses the drawings that
+   Researched already requires ([ADR-0013](../0013-photos-at-launch.md) keeps photos to those with permission).
 
 ## Consequences
 
 - The depth check, when it is built, follows this amendment.
-- Drawings cover a bag at every depth, so a refused permission never holds one back.
+- A refused permission never holds a bag back.
