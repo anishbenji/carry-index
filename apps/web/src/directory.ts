@@ -1,5 +1,6 @@
 import type { PublicModel } from "@cj/schema";
 import { BAGS_PATH } from "./routes.ts";
+import { passes, range, VOLUME_BANDS } from "./scripts/listing-rules.ts";
 
 /** A bag type's section of `/bags`: its name, and its id there, which is also its short address (ADR-0056). */
 interface TypeSection {
@@ -53,6 +54,18 @@ export const versionTokens = (build: PublicModel["builds"][number]) => ({
   t: `f${build.fabric}`,
   vol: String(build.capacityLitres),
 });
+
+/** The initial counts use the same version predicate as the enhanced list. */
+export function volumePills(models: readonly PublicModel[]) {
+  return VOLUME_BANDS.map((value) => {
+    const band = range(value);
+    if (!band) throw new Error(`Invalid volume band: ${value}`);
+    const count = models.filter((model) =>
+      model.builds.some((build) => passes({ g: [], v: [band], o: "" }, "", versionTokens(build).vol)),
+    ).length;
+    return { value, count };
+  }).filter(({ count }) => count > 0);
+}
 
 /**
  * The `_redirects` rules of the types' short addresses: temporary, to the type's section while it has a bag, and to

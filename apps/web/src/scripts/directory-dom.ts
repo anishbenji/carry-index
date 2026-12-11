@@ -1,5 +1,5 @@
 /**
- * `/bags`'s filters and sort, and the button that applies a shared link's (ADR-0056). Volume pills reuse the build-time markup; the other groups are built from the rows' data.
+ * The directory and backpack listing's filters and sort, and the button that applies a shared link's (ADR-0056). Volume pills reuse the build-time markup; the other groups are built from the rows' data.
  */
 import type { State } from "./listing-rules.ts";
 import { compare, format, parse, passes, plan, read, SORT, volumeLabel } from "./listing-rules.ts";
@@ -11,9 +11,10 @@ type Chosen = Record<Key, readonly string[]>;
 const LEGENDS: Readonly<Record<Key, string>> = { fabric: "Fabric", style: "Style", carry: "Carry", volume: "Volume" };
 
 /** The sorts offered; a link can ask for any key of `SORT`, and the others are offered while one does. */
-const SORTS: readonly [string, string][] = [
+const WEIGHT_ASC = ["weight-asc", "Weight: lightest first"] as const;
+const SORTS: readonly (readonly [string, string])[] = [
   ["", "Maker: A to Z"],
-  ["weight-asc", "Weight: lightest first"],
+  WEIGHT_ASC,
   ["weight-desc", "Weight: heaviest first"],
   ["capacity-asc", "Volume: smallest first"],
   ["capacity-desc", "Volume: largest first"],
@@ -55,13 +56,21 @@ export function initDirectory(doc: Document): void {
   const bar = doc.querySelector<HTMLElement>("[data-facets]");
   const view = doc.defaultView;
   if (!bar) return;
-  const list = doc.querySelector<HTMLElement>(".dir");
+  const list = doc.querySelector<HTMLElement>(".dir, [data-facet-list]");
   const openButton = bar.querySelector<HTMLButtonElement>("[data-facets-open]");
   const applyButton = bar.querySelector<HTMLButtonElement>("[data-facets-apply]");
   const panel = bar.querySelector<HTMLElement>(".facets");
   const count = doc.querySelector<HTMLElement>("[data-count]");
   if (!view || !list || !openButton || !applyButton || !panel || !count) return;
 
+  const backpacks = list.dataset.facetList === "backpacks";
+  const sorts = backpacks ? [WEIGHT_ASC, ...SORTS.filter((option) => option !== WEIGHT_ASC)] : SORTS;
+  const comparison = new Map<string, HTMLElement>();
+  if (backpacks) {
+    for (const el of doc.querySelectorAll<HTMLElement>(".table-scroll tbody tr[data-model]")) {
+      if (el.dataset.model) comparison.set(el.dataset.model, el);
+    }
+  }
   const rows = [...list.querySelectorAll<HTMLElement>("[data-model]")].map((el) => {
     const inner = [...el.querySelectorAll<HTMLElement>("[data-vol]")];
     const versions = (inner.length > 0 ? inner : [el]).map((part) => ({
@@ -69,7 +78,11 @@ export function initDirectory(doc: Document): void {
       tokens: part === el ? (el.dataset.t ?? "") : `${el.dataset.t} ${part.dataset.t}`,
       vol: part.dataset.vol ?? "",
     }));
-    return { el, versions };
+    const model = el.dataset.model;
+    const jump = backpacks ? doc.querySelector(`.jump a[href="#${el.id}"]`)?.closest("li") : undefined;
+    const table = model ? comparison.get(model) : undefined;
+    const panes = [...el.querySelectorAll<HTMLElement>("[data-bp]")];
+    return { el, versions, jump, table, panes };
   });
   const passing = (st: State | undefined): boolean[][] =>
     rows.map((row) => row.versions.map((version) => !st || passes(st, version.tokens, version.vol)));
@@ -113,16 +126,25 @@ export function initDirectory(doc: Document): void {
     for (const [home, els] of homes) if (els.some((el, i) => home.children[i] !== el)) home.append(...els);
     rows.forEach((row, i) => {
       row.el.hidden = p.hide[i] === true;
+      if (row.jump) row.jump.hidden = row.el.hidden;
+      if (row.table) row.table.hidden = row.el.hidden;
       row.versions.forEach((version, j) => {
-        if (version.el !== row.el) version.el.hidden = p.vhide[i]?.[j] === true;
+        const hidden = p.vhide[i]?.[j] === true;
+        if (version.el !== row.el) version.el.hidden = hidden;
       });
+      for (const pane of row.panes) pane.hidden = p.vhide[i]?.[Number(pane.dataset.bp) - 1] === true;
+      const checked = row.el.querySelector<HTMLInputElement>(".bsw input:checked");
+      if (!row.el.hidden && checked?.closest("label")?.hidden) {
+        const next = row.el.querySelector<HTMLInputElement>(".bsw label:not([hidden]) input");
+        if (next) next.checked = true;
+      }
     });
     for (const group of list.querySelectorAll<HTMLElement>("[data-group]")) {
       group.hidden = !group.querySelector("[data-model]:not([hidden])");
       const jump = doc.querySelector(`.jump a[href="#${group.id}"]`)?.closest("li");
       if (jump) jump.hidden = group.hidden;
     }
-    const sorted = SORTS.find(([value]) => value !== "" && value === sort);
+    const sorted = sorts.find(([value]) => value !== "" && value === sort);
     const part = st && (st.g.length > 0 || st.v.length > 0) ? `${p.shown} of ` : "";
     count.textContent = `${part}${total}${sorted ? ` · ${sorted[1]}` : ""}`;
     showAll.hidden = ![p.hide, ...p.vhide].some((hidden) => hidden.includes(true));
@@ -245,11 +267,11 @@ export function initDirectory(doc: Document): void {
     name.textContent = "Sort";
     const select = doc.createElement("select");
     select.id = "cj-sort";
-    for (const [value, text] of SORTS) {
+    for (const [value, text] of sorts) {
       if (LINK_SORTS.has(value) && value !== linked.sort) continue;
-      // The page's own order is by maker, so a link's "maker-asc" is that option.
+      // The directory's default order and its explicit maker sort share an option.
       const option = doc.createElement("option");
-      option.value = value === "" && linked.sort === "maker-asc" ? "maker-asc" : value;
+      option.value = value === "" && (backpacks || linked.sort === "maker-asc") ? "maker-asc" : value;
       option.textContent = text;
       select.append(option);
     }
@@ -274,7 +296,7 @@ export function initDirectory(doc: Document): void {
         });
         box.hidden = key !== "volume" && pills.every(({ pill }) => pill.hidden);
       }
-      select.value = sort;
+      select.value = sort || (backpacks ? "weight-asc" : "");
       if (select.selectedIndex < 0) select.selectedIndex = 0;
     };
   };

@@ -681,15 +681,16 @@ th[aria-sort="descending"] .sort-ind::after {
   }
   .table-scroll :is(th, td) {
     padding-inline: 0.375rem;
+    overflow-wrap: normal;
   }
   .table-scroll .sticky {
-    width: 7.5rem;
-    min-width: 7rem;
-    max-width: 9.5rem;
+    width: 6rem;
+    min-width: 0;
   }
-  /* The fabric's name wraps; the room goes to the column of sentences. */
-  .table-scroll th[data-sort-key="fabric"] {
-    width: 4rem;
+  /* Auto layout respects each word and measurement's intrinsic width. Keep the first figures compact so
+     Weight fits beside Model, Fabric and Volume, and leave the remaining width for the later columns. */
+  .table-scroll th:where([data-sort-key="fabric"], [data-sort-key="capacity"], [data-sort-key="weight"]) {
+    width: 1px;
   }
   .table-scroll th[data-sort-key="opening"] {
     width: 14rem;
@@ -714,31 +715,17 @@ th[aria-sort="descending"] .sort-ind::after {
   .table-scroll thead .sticky {
     z-index: 2;
   }
-  .table-scroll tbody .sticky {
-    overflow-wrap: anywhere;
-  }
 }
 @media screen and (max-width: 399.98px) {
   .table-scroll table {
     min-width: 46rem;
-    table-layout: fixed;
     font-size: 0.78125rem;
   }
   .table-scroll :is(th, td) {
     padding-inline: 0.25rem;
   }
   .table-scroll .sticky {
-    width: 5.25rem;
-    min-width: 5rem;
-  }
-  .table-scroll th[data-sort-key="fabric"] {
-    width: 3.5rem;
-  }
-  .table-scroll th[data-sort-key="capacity"] {
-    width: 3rem;
-  }
-  .table-scroll th[data-sort-key="weight"] {
-    width: 5rem;
+    width: 4.5rem;
   }
   .table-scroll th[data-sort-key="opening"] {
     width: 10rem;
@@ -746,6 +733,19 @@ th[aria-sort="descending"] .sort-ind::after {
   .table-scroll thead th {
     font-size: 0.625rem;
     letter-spacing: 0;
+  }
+}
+
+@media screen and (max-width: 339.98px) {
+  /* Wider fallback glyphs need room through Weight even before Archivo is available. */
+  .table-scroll table {
+    font-size: 0.75rem;
+  }
+  .table-scroll :is(th, td) {
+    padding-inline: 0.0625rem;
+  }
+  .table-scroll .sticky {
+    width: 4rem;
   }
 }
 
@@ -937,4 +937,42 @@ th[aria-sort="descending"] .sort-ind::after {
   :root[data-units="imperial"] .chart .ray-l.u-i {
     transition-delay: 260ms;
   }
+}
+
+[data-facet-list] :is([data-vol], [data-version])[hidden] {
+  display: none;
+}
+[data-facet-list] [data-bp][hidden] {
+  /* biome-ignore lint/complexity/noImportantStyles: A filtered version stays hidden even if the generated build switch rules select its pane. */
+  display: none !important;
+}
+[data-facet-list] .dviews {
+  gap: 1rem;
+  padding: 0;
+}
+[data-facet-list] .dviews .vw {
+  display: grid;
+}
+[data-facet-list] .vw > :is(svg, img) {
+  grid-area: 1 / 1;
+}
+[data-facet-list] .dviews img {
+  display: var(--backpack-drawing-display, block);
+}
+/* Keep lazy drawings out of the first paint's requests. The list can reveal them even if the controls never load. */
+:root[data-js]:has([data-controls="prefs"][hidden]) [data-facet-list] {
+  --backpack-drawing-display: none;
+  animation: backpack-drawings-shown 0s 5s forwards;
+}
+@keyframes backpack-drawings-shown {
+  to {
+    --backpack-drawing-display: block;
+  }
+}
+[data-facet-list] .compact-versions {
+  margin: 0;
+  padding: 1rem 1rem 1rem 2rem;
+}
+:where([data-facet-list] .compact-versions) .sub {
+  display: inline;
 }

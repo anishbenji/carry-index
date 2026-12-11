@@ -33,6 +33,7 @@ describe("sitePages", () => {
       "bags/example-pack-30l.html",
       "bags/test-bag-20l.html",
       "bags.html",
+      "backpacks.html",
       "404.html",
     ]);
     expect(pages.map((p) => p.title)).toEqual([
@@ -40,6 +41,7 @@ describe("sitePages", () => {
       "Example Maker Example Pack 30L · Carry Journal",
       'Second Maker Test Bag <20L> & "Co" · Carry Journal',
       "Bags · Carry Journal",
+      "Backpacks · Carry Journal",
       "Page not found · Carry Journal",
     ]);
     expect(new Set(pages.map((p) => p.description)).size).toBe(pages.length);
@@ -52,6 +54,12 @@ describe("sitePages", () => {
       references: CATALOGUE.references,
       drawings: {},
     });
+  });
+
+  it("uses the directory as canonical when its full version set matches the backpack page", () => {
+    const page = sitePages(CATALOGUE).find(({ file }) => file === "backpacks.html");
+    expect(page?.canonical).toBe("bags.html");
+    expect(page?.page).toMatchObject({ kind: "backpacks", models: CATALOGUE.models });
   });
 
   it("names both makers in a collaboration's title and description (F-8)", () => {
@@ -97,6 +105,7 @@ describe("page heads", () => {
   const content = contentPages(loadContent(join(import.meta.dirname, "../../../content/materials")), CATALOGUE);
   const pages = [...sitePages(CATALOGUE), ...content];
   const { files } = assembleSite({ pages, renderBody: fakeRender, css: "p{}", headers: HEADERS });
+  const canonicalExceptions: Readonly<Record<string, string>> = { "backpacks.html": "bags.html" };
   const headOf = (file: string): string => /<head>(.*?)<\/head>/s.exec(files.get(file) ?? "")?.[1] ?? "";
   /** Every value of the metas named by `attribute="key"`. */
   const metas = (head: string, attribute: "name" | "property", key: string): string[] =>
@@ -105,6 +114,12 @@ describe("page heads", () => {
     [...head.matchAll(/<link rel="canonical" href="([^"]*)">/g)].map((m) => m[1] ?? "");
   const escaped = (text: string): string =>
     text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+
+  it("declares only the known non-self canonicals", () => {
+    expect(Object.fromEntries(pages.flatMap(({ file, canonical }) => (canonical ? [[file, canonical]] : [])))).toEqual(
+      canonicalExceptions,
+    );
+  });
 
   // og:type stated page by page, not from the rule the build uses: the listing, about and sources are sites'
   // pages; bag pages and every note (the fabric hub, compare and the glossary included) are articles.
@@ -123,10 +138,10 @@ describe("page heads", () => {
   });
 
   it.each(pages.filter((p) => p.file !== "404.html"))(
-    "gives $file one self-canonical and the matching sharing tags",
+    "gives $file one canonical and the matching sharing tags",
     (spec) => {
       const head = headOf(spec.file);
-      const url = `https://carryjournal.com/${spec.file.replace(/\.html$/, "")}`;
+      const url = `https://carryjournal.com/${(canonicalExceptions[spec.file] ?? spec.file).replace(/\.html$/, "")}`;
       expect(canonicals(head)).toEqual([url]);
       expect(metas(head, "property", "og:url")).toEqual([url]);
       expect(metas(head, "property", "og:title")).toEqual([escaped(spec.title)]);
@@ -385,6 +400,7 @@ describe("assembleSite", () => {
       "bags/example-pack-30l.html",
       "bags/test-bag-20l.html",
       "bags.html",
+      "backpacks.html",
       "404.html",
       "_headers",
       "_redirects",
@@ -737,7 +753,7 @@ describe("assembleSite, the bag pages' sheet", () => {
           if (html.includes('class="no-draw"')) renderedNoDraw = true;
           return `<main>${html}</main>`;
         }
-        if (page.kind === "listing" || page.kind === "bags") return "<main></main>";
+        if (page.kind === "listing" || page.kind === "bags" || page.kind === "backpacks") return "<main></main>";
         if (firstShared) {
           firstShared = false;
           return "<main></main>";

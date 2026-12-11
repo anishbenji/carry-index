@@ -69,6 +69,7 @@ export interface LighthousePage {
 /** The listing, the directory, a bag page with a clear text-led largest paint and one fabric note. */
 export const LIGHTHOUSE_PAGES: readonly LighthousePage[] = [
   { name: "listing", path: "/uhmwpe-backpacks", lead: "text", listing: true },
+  { name: "backpacks", path: "/backpacks", lead: "text", listing: true },
   { name: "directory", path: "/bags", lead: "text", listing: true },
   { name: "bag page", path: "/bags/evergoods-civic-travel-bag-26l", lead: "text", listing: false },
   { name: "fabric note", path: "/fabrics/ultra", lead: "text", listing: false },

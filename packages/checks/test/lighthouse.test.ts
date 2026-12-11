@@ -1327,6 +1327,7 @@ describe("liveBuildProblems", () => {
     expect(await liveBuildProblems(dir, LIVE, servedFrom(dir, {}, asked), loaded)).toEqual([]);
     expect(asked).toEqual([
       `${LIVE}/uhmwpe-backpacks`,
+      `${LIVE}/backpacks`,
       `${LIVE}/bags`,
       `${LIVE}/bags/evergoods-civic-travel-bag-26l`,
       `${LIVE}${DRAWING}`,
