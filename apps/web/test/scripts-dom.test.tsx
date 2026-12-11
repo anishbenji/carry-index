@@ -101,7 +101,7 @@ describe("controls DOM layer", () => {
     const store = memoryStorage({ [THEME_KEY]: "dark", [UNITS_KEY]: "imperial" });
     const loadListing = vi.fn(async () => ({ initListing }));
 
-    initBagControls(doc, { storage: store, loadListing, scheduleIdle: (cb) => cb() });
+    initListingControls(doc, { storage: store, loadListing, scheduleIdle: (cb) => cb() });
 
     expect(doc.querySelector<HTMLElement>('[data-controls="prefs"]')?.hidden).toBe(false);
     expect(doc.documentElement.dataset.theme).toBe("dark");
