@@ -7,9 +7,8 @@ import { SiteLayout } from "../src/pages.tsx";
 
 /*
  * The owner's final /about copy (`process-voice-final.md` §B, 30 Nov 2026), minus the two sentences that are not true
- * on today's site (airline limits / ≈ mark, and "Every source is listed on the Sources page."), under the opening
- * the owner approved on 11 Dec 2026. Every kept sentence is
- * compared word for word, sentence by sentence, after the build's curly-apostrophe transform (S-5).
+ * on today's site (airline limits / ≈ mark, and "Every source is listed on the Sources page."), with the opening and
+ * sources sentence the owner approved on 11 Dec 2026. Every sentence is compared word for word, sentence by sentence, after the build's curly-apostrophe transform (S-5).
  */
 
 const CONTACT = "hello@carryjournal.com";
