@@ -2,7 +2,7 @@
 
 Challenge's woven UHMWPE laminates: X, TX and the rest of the family
 
-ULTRA is Challenge Outdoor's family of laminated pack fabrics with UHMWPE in the face. The letters after the number mark the construction: X styles have 3 layers and TX styles add a ripstop backer. On 23 Oct 2026, Challenge described TX styles as offering "improved durability" *(maker claim)* and listed the same tear and abrasion figures for each TX style and its X equivalent [^3].
+ULTRA is Challenge Outdoor's family of UHMWPE-faced pack laminates. The suffix marks the construction: X has 3 layers and TX adds a ripstop backer. On 23 Oct 2026, Challenge claimed "improved durability" for TX *(maker claim)* and listed identical tear and abrasion figures for each X/TX pair [^3].
 
 - **Maker:** Challenge Outdoor, part of Challenge Sailcloth [^1]
 - **Made in:** China [^2]
@@ -21,7 +21,7 @@ The X styles have 3 layers:
 2. **CrossPly** Black Ultra-PE yarns at 45°. Ripstop by the Roll says it adds bias strength. [^3][^5]
 3. **Film** 0.75 mil film. Extremtextil describes it as matte, UV-stable PET from recycled bottles. [^3][^6]
 
-The face is a blend, not pure UHMWPE: "Ultra-PE blended with high-tenacity polyester" in Challenge's words [^3]. How much of each is unclear. Extremtextil says 67% UHMWPE in its descriptions but 43% in its own table for 200X [^7][^8], and a pack maker gives 60% of the whole laminate for the first-generation fabric [^9]. On 23 Oct 2026, Challenge gave no split.
+Challenge calls the face "Ultra-PE blended with high-tenacity polyester" [^3]. The ratio is unclear. Extremtextil's descriptions give 67% UHMWPE. Its 200X table gives 43% [^7][^8]. A pack maker gives 60% of the whole first-generation laminate [^9]. On 23 Oct 2026, Challenge gave no split.
 
 The fibre isn't Dyneema or Spectra. In 2022, Garage Grown Gear reported that the fibres in ULTRA are unbranded [^10]. On 23 Oct 2026, Challenge called the fibre "Ultra-PE" and described the ULTRA 400X face as "400d Ultra PE (similar to Dyneema®)" [^3][^4]. For what UHMWPE is and why it's strong, see the [UHMWPE page](/fabrics/uhmwpe).
 
@@ -40,13 +40,13 @@ TX is the X fabric with a fourth layer added inside:
 
 On 23 Oct 2026, Challenge listed the same tear and abrasion figures for each TX style and its X counterpart [^3]. Challenge described TX as the X fabric "plus a ripstop backing for improved durability and stitch-holding" *(maker claim)* [^3]. The backer adds weight and leaves a fabric surface inside the bag.
 
-In a 2023 forum post, Nunatak said the TX backer on its samples peeled off easily *(maker claim)* [^11]. Syoten had found X-Pac's similar DX40 weak after bar-tacking and doubted that a 50-denier backer would hold seams *(maker claim)* [^11]. On 23 Oct 2026, ULA Equipment (ULA) listed its ULTRA 400TX with a white taffeta backer, a weight of 244 g/m² and tear figures of 148+ / 162+ lb. Those figures differ from Challenge's [^12].
+In a 2023 forum post, Nunatak said the TX backer on its samples peeled off easily *(maker claim)* [^11]. Syoten had found X-Pac's similar DX40 weak after bar-tacking and doubted that a 50-denier backer would hold seams *(maker claim)* [^11]. On 23 Oct 2026, ULA Equipment (ULA) listed ULTRA 400TX with a white taffeta backer, 244 g/m² and 148+ / 162+ lb tear. Its figures differ from Challenge's [^12].
 
 Don't confuse the TX styles with **TX Ultra™** (TX50 and TX70). Those are polyester ripstop faces with an Ultra cross-ply and a 0.25 mil film, made for small bags and accessories [^13]. Their faces contain no UHMWPE.
 
 ## ULTRA weight, tear and abrasion {#numbers}
 
-> **How these were tested** On 23 Oct 2026, Challenge published no ULTRA data sheet, only undated product pages at challenge-outdoor.com. On 23 Oct 2026, the unhyphenated domain was listed for sale [^14]. Tear is ASTM D2261 (tongue tear) in pounds; the newtons are my conversion. Abrasion is printed "ASTM 3884", the Taber test, with no wheel, load or end point [^3][^15].
+> **How these were tested** On 23 Oct 2026, Challenge's ULTRA figures appeared on undated product pages at challenge-outdoor.com. Challenge published no data sheet. The unhyphenated domain was listed for sale that day [^14]. Tear is ASTM D2261 (tongue tear) in pounds, with my conversion to newtons. Challenge prints abrasion as "ASTM 3884" (Taber) and gives no wheel, load or end point [^3][^15].
 
 | Style (as Challenge writes it) {quoted} | Construction | Weight g/m² (Challenge) | Tear warp / fill, lb (≈ N) | Taber cycles | Source |
 | --- | --- | ---: | ---: | ---: | --- |
@@ -86,7 +86,7 @@ On 23 Oct 2026, Challenge said UHMWPE had 15 times the tensile strength of steel
 
 ### ULTRA 400X abrasion claim
 
-On 23 Oct 2026, Challenge said ULTRA 400X was about 20% lighter and had 4 times the abrasion resistance of "other 400d U-PE fabrics" *(maker claim)* [^4]. On 23 Oct 2026, Challenge's ULTRA 400X claim gave no comparison fabric, fabric weights or test [^4]. On 23 Oct 2026, ULA Equipment's fabrics page made the same ULTRA 400X claim without naming Challenge *(maker claim)* [^12].
+On 23 Oct 2026, Challenge called ULTRA 400X about 20% lighter and 4 times as abrasion-resistant as "other 400d U-PE fabrics" *(maker claim)* [^4]. It gave no comparison fabric, weights or test [^4]. That day, ULA Equipment's fabrics page made the same claim without naming Challenge *(maker claim)* [^12].
 
 ### "Double the tear strength of 500d CORDURA"
 
@@ -106,19 +106,19 @@ Backpacker and Carryology reported in 2022 that Walcoff's own tests put ULTRA at
 
 ## Where it came from {#history}
 
-Hale Walcoff was a sailor with several world championships and a Pan Am Games gold medal [^36]. His career ran through North Sails, DP and other sailcloth and composites firms [^37]. Carryology credits him with much of the work behind DP's pack fabrics: of the 20-plus X-Pac styles, it says, "it's likely Hale designed it" [^24].
+Sailor Hale Walcoff won several world championships and Pan Am Games gold [^36]. He worked at North Sails, DP and other sailcloth and composites firms [^37]. Carryology credits him with much of DP's pack-fabric work. Of the 20-plus X-Pac styles it says, "it's likely Hale designed it" [^24].
 
-After a recycled-laminate project with North Sails was shut down in early 2020, he restarted it with Challenge Sailcloth's backing and became managing director of Challenge Outdoor [^24]. Backpacker dates the start of that work to 2019 and says ECOPAK came first, then ULTRA [^23]. He died on 30 Sep 2023, aged 67 [^36][^37].
+A recycled-laminate project with North Sails shut down in early 2020. Walcoff restarted it with Challenge Sailcloth's backing and became managing director of Challenge Outdoor [^24]. Backpacker dates the work to 2019: ECOPAK came first, then ULTRA [^23]. He died on 30 Sep 2023, aged 67 [^36][^37].
 
 ### Two generations {#generations}
 
-The first ULTRA (100, 200, 400 and 800), sold around 2021–22, had the woven face on a 0.5 mil RUV™ film with no cross-ply, at 99 to 288 g/m² [^7]. The X styles followed in 2023 with the black cross-ply and a thicker 0.75 mil film [^11][^21]. Mountain Laurel Designs' Ron Bell described the change on a forum: more reinforcement against diagonal stretch, a thicker laminate and a different glue bond *(maker claim)* [^11]. Extremtextil listed the first-generation styles as discontinued on 23 Oct 2026 [^7]. Older reviews and field reports are often about the first generation. The TX styles, with a polyester ripstop backer added inside, arrived alongside the X styles [^11]. On 23 Oct 2026, Challenge's [style specs](#numbers) listed ULTRA 800TX at 415 g/m² and described it as ULTRA 800X with a 70-denier ripstop backer [^3].
+The first ULTRA (100, 200, 400 and 800), sold around 2021–22, had the woven face on a 0.5 mil RUV™ film with no cross-ply, at 99 to 288 g/m² [^7]. The X styles followed in 2023 with the black cross-ply and a thicker 0.75 mil film [^11][^21]. Mountain Laurel Designs' Ron Bell described the change on a forum: more reinforcement against diagonal stretch, a thicker laminate and a different glue bond *(maker claim)* [^11]. Extremtextil listed the first-generation styles as discontinued on 23 Oct 2026 [^7]. Older reviews and field reports are often about the first generation. The TX styles, with a polyester ripstop backer added inside, arrived alongside the X styles [^11]. On 23 Oct 2026, Challenge's [style specs](#numbers) listed ULTRA 800TX at 415 g/m²: ULTRA 800X with a 70-denier ripstop backer [^3].
 
 ## Field reports {#field}
 
 ### The Miyagi torture test
 
-On 27 Mar 2022, Miyagi on the Trail published a video of an attempt to destroy a Waymark EVLV Ultra pack. The description calls the fabric "Ecopac Ultra 200 and Ultra 400". Miyagi on the Trail froze the pack in an 8-inch block of ice for 10 days, then dropped it from 50 feet onto concrete and brick while it was still frozen. The pack was dragged 2 miles through mud and rock, washed in hot water on the maximum cycle for 155 minutes and dried on high for 98 minutes [^38]. This was first-generation ULTRA, before the X styles.
+On 27 Mar 2022, Miyagi on the Trail published a video of an attempt to destroy a Waymark EVLV Ultra pack. The description calls the fabric "Ecopac Ultra 200 and Ultra 400". Miyagi froze the pack in an 8-inch block of ice for 10 days, then dropped it 50 feet onto concrete and brick while frozen. It was dragged 2 miles through mud and rock, washed hot on the maximum cycle (155 minutes) and dried on high (98 minutes) [^38]. The fabric was first-generation ULTRA, before X.
 
 ### Reviewers
 
@@ -130,7 +130,7 @@ A Backpacking Light owner described the ULTRA 100/200/400 on a Long Haul pack as
 
 ### Delamination
 
-A Reddit account relayed on Backpacking Light describes first-generation ULTRA 200 delaminating at the seams and mid-panel after a 2,500-mile thru-hike *(owner report)* [^44]. In 2023 Mountain Laurel Designs said some regular-ULTRA packs showed delamination after a year with no structural failures, and expected the X fabric to resist it better *(maker claim)* [^11]. One pack maker ran its own test on first-generation 400: 12 hours at −12 °C then crumpled, a 40-minute wash and an hour in a hot dryer, with no delamination. That's a home test, not a lab one [^9].
+Backpacking Light relays a Reddit report of first-generation ULTRA 200 delaminating at seams and mid-panel after a 2,500-mile thru-hike *(owner report)* [^44]. In 2023, Mountain Laurel Designs reported delamination in some regular-ULTRA packs after a year, with no structural failures, and expected X to resist delamination better *(maker claim)* [^11]. A pack maker's home test of first-generation 400 found no delamination after 12 hours at −12 °C, crumpling, a 40-minute wash and an hour in a hot dryer [^9].
 
 ## Living with it {#living}
 
@@ -156,6 +156,6 @@ Challenge sells ULTRA 100 PSA for patches and seam tape, and UltraTNT™ tape fo
 
 ## Buying it by the metre {#myog}
 
-Challenge sells UltraWeave direct only in 200-yard lots per style and points smaller buyers to distributors [^3][^47]. Extremtextil's prices per metre including VAT on 23 Oct 2026: 100 X €82.90, 200 X €67.90, 400 X €61.90, 800 X €63.90, 100 X PSA €87.90, 80 X €53.90, TEN X €56.90 [^6][^8][^17][^18][^33][^34][^48]. On 23 Oct 2026, Ripstop by the Roll listed 200X at $30 and 400 at $25 per half yard. The 400 and 800X were sold out [^5][^19][^20].
+Challenge sells UltraWeave direct only in 200-yard lots per style and sends smaller buyers to distributors [^3][^47]. On 23 Oct 2026, Extremtextil listed VAT-inclusive prices per metre: 100 X €82.90, 200 X €67.90, 400 X €61.90, 800 X €63.90, 100 X PSA €87.90, 80 X €53.90, TEN X €56.90 [^6][^8][^17][^18][^33][^34][^48]. That day, Ripstop by the Roll listed 200X at $30 and 400 at $25 per half yard. The 400 and 800X were sold out [^5][^19][^20].
 
 Buyers' sewing tips: scissors struggle, so they used a snap-off knife or a rotary cutter, and one found a rotary blade dulled after a few cuts; seal edges with a hot knife; one sewer used a #16 needle with Mara 40 thread *(owner report)* [^19][^20]. Back up strap anchors and daisy chains with an extra layer [^13][^34]. ULTRA can't be welded: Challenge's FAQ counts it among the ECOPAK lines, none of which can be welded because there's no TPU film [^2].
