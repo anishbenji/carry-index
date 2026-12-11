@@ -496,7 +496,8 @@ function DrawingPanel(props: {
         <span>{props.drawing ? (dims ? "Sketch · to scale" : "Sketch · not to scale") : "Drawing to follow"}</span>
         <Show when={bag && props.drawing?.back && props.drawing.iso}>
           <label class="pill vsw" title="Back & ¾ views">
-            <input type="checkbox" aria-label={`Back & ¾ views of the ${props.model.name}`} />
+            <input type="checkbox" />
+            <span class="sr-only">Back &amp; ¾ views of the {props.model.name}</span>
             <svg
               width="16"
               height="16"
@@ -1062,7 +1063,7 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
                 <For each={model.photos}>
                   {(photo) => (
                     <li class={`pt-${photo.trim.left}-${photo.trim.right}`}>
-                      <a href={photo.paths.webp_large} data-viewer="" data-caption={photo.viewer_caption}>
+                      <a href={photo.paths.webp_large} data-viewer="" data-caption={curlyQuotes(photo.viewer_caption)}>
                         <picture>
                           <source
                             type="image/avif"
@@ -1077,16 +1078,16 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
                             height="640"
                             loading="lazy"
                             decoding="async"
-                            alt={photo.alt}
+                            alt={curlyQuotes(photo.alt)}
                           />
                         </picture>
-                        <span class="photo-caption">{photo.tile_label || "\u00a0"}</span>
+                        <span class="photo-caption">{curlyQuotes(photo.tile_label) || "\u00a0"}</span>
                       </a>
                       <span data-photo-credit="" hidden>
                         {photo.credit_url ? (
-                          <ExtLink href={photo.credit_url}>{photo.credit_text}</ExtLink>
+                          <ExtLink href={photo.credit_url}>{curlyQuotes(photo.credit_text)}</ExtLink>
                         ) : (
-                          photo.credit_text
+                          curlyQuotes(photo.credit_text)
                         )}
                       </span>
                     </li>
@@ -1109,9 +1110,9 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
                   <>
                     {i() ? "; " : ""}
                     {photo.credit_url ? (
-                      <ExtLink href={photo.credit_url}>{photo.credit_text}</ExtLink>
+                      <ExtLink href={photo.credit_url}>{curlyQuotes(photo.credit_text)}</ExtLink>
                     ) : (
-                      photo.credit_text
+                      curlyQuotes(photo.credit_text)
                     )}
                   </>
                 )}

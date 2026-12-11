@@ -55,7 +55,7 @@ test("gallery keeps its space and captions, opens ordered slides and restores ke
 });
 
 test("320–430 px drawing pairs and their dimension lines fit, with no switch height change", async ({ page }) => {
-  for (const path of ["/bags/ula-cicada-22l", "/bags/aer-travel-pack-4-35l"]) {
+  for (const path of ["/bags/ula-cicada-22l", "/bags/tortuga-superlite-backpack", "/bags/ula-dragonfly-30l"]) {
     for (const width of [320, 349, 350, 379, 380, 390, 409, 410, 430]) {
       await page.setViewportSize({ width, height: 900 });
       await gotoReady(page, path);
@@ -97,7 +97,7 @@ test("photos remain plain links without script and all photos are available", as
   await context.close();
 });
 
-for (const slug of ["ula-cicada-22l", "aer-travel-pack-4-35l"]) {
+for (const slug of ["ula-cicada-22l", "tortuga-superlite-backpack", "ula-dragonfly-30l"]) {
   test(`the narrower gallery drawing panel fits ${slug} on phones`, async ({ page }) => {
     await syntheticGallery(page, slug);
     for (const width of [320, 350, 380, 390, 410, 430]) {
@@ -128,3 +128,21 @@ for (const slug of ["ula-cicada-22l", "aer-travel-pack-4-35l"]) {
     }
   });
 }
+
+test("long gallery descriptions keep the photo and current credit inside the viewer", async ({ page }) => {
+  await syntheticGallery(page);
+  await page.setViewportSize({ width: 320, height: 640 });
+  await gotoReady(page, PHOTO_PAGE);
+  const opening = page.locator(".media li a[data-viewer]").first();
+  await opening.evaluate((el) => {
+    (el as HTMLElement).dataset.caption = "Synthetic pack and its pockets. ".repeat(14).trim();
+  });
+  await opening.click();
+  const strip = await page.locator(".viewer ul").boundingBox();
+  const current = page.locator(".viewer li:not([inert])");
+  for (const element of [current.locator("img"), current.locator("figcaption")]) {
+    const bounds = await element.boundingBox();
+    expect(bounds?.y).toBeGreaterThanOrEqual(strip?.y ?? 0);
+    expect((bounds?.y ?? 0) + (bounds?.height ?? 0)).toBeLessThanOrEqual((strip?.y ?? 0) + (strip?.height ?? 0) + 1);
+  }
+});

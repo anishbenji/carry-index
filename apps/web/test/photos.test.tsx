@@ -76,3 +76,23 @@ it("reserves an empty single-version caption without adding visible wording", ()
   expect(root.querySelector(".photos")?.getAttribute("role")).toBe("list");
   dispose();
 });
+
+it("uses house-style quotes in photo descriptions, short labels and credits", () => {
+  const root = document.createElement("div");
+  const photo = {
+    ...PHOTO,
+    alt: "Maker's pack",
+    tile_label: "Tortuga's rounded figures",
+    viewer_caption: "Maker's pack · Tortuga's rounded figures",
+    credit_text: "Maker's photographs",
+  };
+  const model = { ...CATALOGUE.models[0], photos: [photo] } as PublicModel;
+  const dispose = render(() => <BagCard model={model} drawing={undefined} />, root);
+  expect(root.querySelector(".photo-caption")?.textContent).toBe("Tortuga’s rounded figures");
+  expect(root.querySelector("picture img")?.getAttribute("alt")).toBe("Maker’s pack");
+  expect(root.querySelector(".media a[data-viewer]")?.getAttribute("data-caption")).toBe(
+    "Maker’s pack · Tortuga’s rounded figures",
+  );
+  expect(root.querySelector(".credit")?.textContent).toContain("Maker’s photographs");
+  dispose();
+});

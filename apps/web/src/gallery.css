@@ -3,9 +3,11 @@ div.card .draw {
   padding: 0;
   display: grid;
   grid-template-rows: 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
 }
 div.card .draw .dviews {
   grid-area: 1 / 1;
+  min-width: 0;
   min-height: 16rem;
   padding-block: 1rem 0.75rem;
   align-self: center;
@@ -14,7 +16,7 @@ div.card .draw .fig-cap {
   grid-row: 2;
   flex-wrap: nowrap;
   align-items: center;
-  height: 2.0625rem;
+  height: auto;
   min-height: 2.0625rem;
   margin: 0;
   padding: 0.25rem 0.75rem;
@@ -25,7 +27,7 @@ div.card .fig-cap::after {
   content: none;
 }
 div.card .fig-cap > span {
-  white-space: nowrap;
+  min-width: 0;
 }
 div.card .vsw {
   display: grid;
@@ -50,6 +52,10 @@ div.card .vsw input {
   display: block;
   text-decoration: none;
 }
+/* Zoomed drawings round outline widths down to device pixels. */
+.draw a[data-viewer]:focus-visible {
+  outline: 3px solid var(--signal);
+}
 .media a[data-viewer]:focus-visible {
   outline-offset: -3px;
 }
@@ -67,7 +73,8 @@ div.card .vsw input {
 }
 div.card .media .draw {
   flex: 0 0 86%;
-  height: calc(var(--ph) + 2.0625rem);
+  height: auto;
+  min-height: calc(var(--ph) + 2.0625rem);
   scroll-snap-align: start;
   border: 0;
 }
@@ -147,6 +154,7 @@ div.card .media .draw .dviews {
   }
   div.card .media .draw {
     height: auto;
+    min-height: 0;
     border-bottom: 1px solid var(--line);
   }
   div.card .media .draw .dviews {
