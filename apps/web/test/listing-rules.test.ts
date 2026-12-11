@@ -55,16 +55,19 @@ describe("passes", () => {
       "24": "20-24",
       "24.5": "20-24",
       "25": "25-29",
-      "49": "40-49",
-      "50": "50-",
-      "999": "50-",
+      "35": "35-45",
+      "45.9": "35-45",
+      "46": "46-",
+      "49": "46-",
+      "50": "46-",
+      "999": "46-",
     };
     for (const [vol, band] of Object.entries(expected)) expect(bandsOf(vol), vol).toEqual([band]);
   });
 
   it("matches any part of an expanding range and any one of several sizes", () => {
-    expect(bandsOf("33-42")).toEqual(["30-34", "35-39", "40-49"]);
-    expect(bandsOf("31,46.5,62")).toEqual(["30-34", "40-49", "50-"]);
+    expect(bandsOf("33-42")).toEqual(["30-34", "35-45"]);
+    expect(bandsOf("31,46.5,62")).toEqual(["30-34", "46-"]);
   });
 
   it("matches any value of a key and needs every key, whole tokens only", () => {
@@ -96,5 +99,11 @@ describe("plan", () => {
 });
 
 it("labels bands and other ranges", () => {
-  expect(["0-9", "20-24", "50-", "16-16"].map(volumeLabel)).toEqual(["Under 10 L", "20–24 L", "50 L and over", "16 L"]);
+  expect(["0-9", "20-24", "46-", "50-", "16-16"].map(volumeLabel)).toEqual([
+    "Under 10 L",
+    "20–24 L",
+    "Above 45 L",
+    "50 L and over",
+    "16 L",
+  ]);
 });

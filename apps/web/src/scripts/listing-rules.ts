@@ -29,18 +29,19 @@ export const SORT: Readonly<Record<string, readonly string[]>> = {
 };
 
 /** The volume bands offered, as link values in ascending order. */
-export const VOLUME_BANDS = ["0-9", "10-19", "20-24", "25-29", "30-34", "35-39", "40-49", "50-"] as const;
+export const VOLUME_BANDS = ["0-9", "10-19", "20-24", "25-29", "30-34", "35-45", "46-"] as const;
 
 /** A link longer than this is treated as bare: no real one comes near it. */
 const MAX_SEARCH = 1000;
 
 const TOKEN = /^[a-z0-9_-]{1,40}$/;
 
-const range = (value: string): [number, number] | undefined => {
+/** A whole-litre link range as [low, exclusive end), or undefined when malformed. */
+export function range(value: string): [number, number] | undefined {
   const [, lo, hi] = /^(\d{1,3})-(\d{0,3})$/.exec(value) ?? [];
   if (lo === undefined || (hi && +lo > +hi)) return undefined;
   return [+lo, hi ? +hi + 1 : Number.POSITIVE_INFINITY];
-};
+}
 
 /** The state a query string holds, or undefined when no key has a valid value. */
 export function parse(search: string): State | undefined {
@@ -127,9 +128,10 @@ export function plan(
   };
 }
 
-/** A volume value's label: "Under 10 L", "20–24 L", "50 L and over". */
+/** A volume value's label: "Under 10 L", "20–24 L", "Above 45 L". */
 export function volumeLabel(value: string): string {
   const [lo = 0, end = 0] = range(value) ?? [];
+  if (value === "46-") return "Above 45 L";
   if (end === Number.POSITIVE_INFINITY) return `${lo} L and over`;
   if (lo === 0) return `Under ${end} L`;
   return `${lo === end - 1 ? lo : `${lo}–${end - 1}`} L`;

@@ -4,6 +4,7 @@
  */
 
 import { For, Show } from "solid-js";
+import { volumeLabel } from "./scripts/listing-rules.ts";
 
 /**
  * The header's two controls (v29): the units switch, a two-part segmented control, unless `units` is false (pages with
@@ -34,9 +35,9 @@ export function PrefsControls(props: { units?: boolean }) {
 }
 
 /**
- * `/bags`'s sort and filters. The directory's script fills the panel from the rows' data. The button for a shared link shares its place, so showing it moves nothing.
+ * `/bags`'s sort and filters. Volume pills are rendered at build time; the script fills the other groups from the rows. The button for a shared link shares its place, so showing it moves nothing.
  */
-export function FacetControls() {
+export function FacetControls(props: { volumes: readonly { value: string; count: number }[] }) {
   return (
     <section class="controls listing-controls" data-facets aria-label="Sort and filter bags" hidden>
       <div class="facet-bar">
@@ -47,7 +48,38 @@ export function FacetControls() {
           Apply shared filters and sort
         </button>
       </div>
-      <div class="facets" id="facets" hidden />
+      <div class="facets" id="facets" hidden>
+        <fieldset class="control-group" data-volume-group>
+          <legend>Volume (L)</legend>
+          <div class="volume-fields">
+            <For each={["from", "to"]}>
+              {(bound) => (
+                <div class="control-field">
+                  <label for={`volume-${bound}`}>{bound === "from" ? "From" : "To"}</label>
+                  <input
+                    id={`volume-${bound}`}
+                    type="number"
+                    inputmode="numeric"
+                    autocomplete="off"
+                    min="0"
+                    max="999"
+                    step="1"
+                    aria-describedby="volume-error"
+                  />
+                </div>
+              )}
+            </For>
+          </div>
+          <p id="volume-error" role="status" aria-live="polite" aria-atomic="true" />
+          <For each={props.volumes}>
+            {(band) => (
+              <button type="button" data-volume={band.value} aria-pressed="false">
+                {volumeLabel(band.value)} ({band.count})
+              </button>
+            )}
+          </For>
+        </fieldset>
+      </div>
     </section>
   );
 }
