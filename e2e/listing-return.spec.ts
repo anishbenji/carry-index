@@ -34,7 +34,7 @@ async function place(page: Page): Promise<{ id: string; top: number; y: number }
 }
 
 /** Opens the listing with its font cached, and each later load reporting its shifts and when its controls have run. */
-async function open(page: Page, width: number): Promise<void> {
+async function open(page: Page, width: number, height = width < 700 ? 780 : 900): Promise<void> {
   await page.addInitScript(() => {
     const shifts: number[] = [];
     Object.assign(window, { shifts });
@@ -50,7 +50,7 @@ async function open(page: Page, width: number): Promise<void> {
       frame();
     }).observe(document, { subtree: true, attributes: true, attributeFilter: ["hidden"] });
   });
-  await page.setViewportSize({ width, height: width < 700 ? 780 : 900 });
+  await page.setViewportSize({ width, height });
   await page.goto(LISTING, { waitUntil: "load" });
   await page.goto(ABOUT);
   const ran = controlsRun(page);
@@ -234,29 +234,58 @@ test("a finger held down as the controls load keeps the page where it is", async
 test("a reload in the background returns to the card left once the page is shown", async ({ page }) => {
   await open(page, 390);
   await readTo(page, 15);
+  // Changes the heights of the cards above, so the place is not where the browser puts the page.
+  await ways["a unit switch"](page);
   const left = await place(page);
-  // A hidden page runs no frames.
+  // A hidden page runs no frames. It is shown from a timer, as an `evaluate` would count as the reader's own press.
   await page.addInitScript(() => {
     const frame = requestAnimationFrame.bind(window);
     const waiting: FrameRequestCallback[] = [];
     let hidden = true;
     Object.defineProperty(document, "hidden", { get: () => hidden });
     window.requestAnimationFrame = (cb) => (hidden ? waiting.push(cb) : frame(cb));
-    Object.assign(window, {
-      show: () => {
+    addEventListener("load", () =>
+      setTimeout(() => {
         hidden = false;
         for (const cb of waiting.splice(0)) frame(cb);
-      },
-    });
+      }, 1000),
+    );
   });
-  const ran = page.waitForEvent("requestfinished", (request) => /controls-.*\.js$/.test(request.url()));
-  await page.reload();
-  await ran;
-  const shown = controlsRun(page);
-  await page.evaluate(() => (window as unknown as { show: () => void }).show());
-  await shown;
+  await leaveAndReturn(page, "reload");
   await expectBackAt(page, left);
 });
+
+// The taller screen shows a card from the start, which no event tells controls that load late of.
+for (const [width, height] of [
+  [390, 780],
+  [1920, 1080],
+] as const) {
+  test(`Back at ${width} px after one unbroken scroll from the top returns to the card left`, async ({ page }) => {
+    await open(page, width, height);
+    const release = await holdControls(page);
+    const ran = controlsRun(page);
+    await page.goto(LISTING, { waitUntil: "load" });
+    await frames(page);
+    release();
+    await ran;
+    // Past the place the controls keep a fifth of a second after they run, which would see the cards shown.
+    await page.waitForTimeout(400);
+    const top = await page.evaluate(() => {
+      const card = document.querySelectorAll("#packs .card")[10];
+      return Math.round((card?.getBoundingClientRect().top ?? 0) + scrollY);
+    });
+    const session = await page.context().newCDPSession(page);
+    const ends = page.evaluate(
+      () => new Promise<number>((done) => addEventListener("scrollend", () => done(scrollY), { once: true })),
+    );
+    await session.send("Input.synthesizeScrollGesture", { x: 200, y: 400, yDistance: -top, speed: 8000 });
+    expect(await ends, "the first scroll to end is the whole one").toBeGreaterThan(top * 0.9);
+    const left = await place(page);
+    expect(left.id).toMatch(/^bag-/);
+    await leaveAndReturn(page, "Back");
+    await expectBackAt(page, left);
+  });
+}
 
 test("a browser that scrolls back only after the controls have run still ends at the card left", async ({ page }) => {
   await open(page, 390);

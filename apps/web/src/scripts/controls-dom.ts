@@ -342,7 +342,7 @@ const PLACE = /#place;([\w-]+);(-?\d+\.\d\d);(\d+\.\d\d);$/;
 function keepPlace(doc: Document, view: Window): void {
   const { history } = view;
   const { dataset } = doc.documentElement;
-  // The cards drawn on this visit, whose heights are real. A drag of the scroll bar passes over others, which a return
+  // The cards drawn on this visit, whose heights are real (or were, before a resize or a switch of units). A drag of the scroll bar passes over others, which a return
   // would lay out at their real heights before the controls can make up the difference, so it keeps no place.
   const drawn = new WeakSet<EventTarget>();
   const markDrawn = (): void => {
@@ -351,6 +351,9 @@ function keepPlace(doc: Document, view: Window): void {
   doc.addEventListener("contentvisibilityautostatechange", (event) => {
     if (event.target && !(event as ContentVisibilityAutoStateChangeEvent).skipped) drawn.add(event.target);
   });
+  // The cards drawn from the start, read on the first scroll as reading them now could force a layout. Any drawn and
+  // skipped again before this script ran are missed, and the browser's own return is kept.
+  view.addEventListener("scroll", markDrawn, { once: true, passive: true });
   const save = (): void => {
     const held: unknown = history.state;
     if (held !== null && !(typeof held === "string" && held.search(PLACE) === 0)) return;
