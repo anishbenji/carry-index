@@ -86,6 +86,9 @@ function page(name: string): LighthousePage {
   return found;
 }
 
+/** Fixture page filenames mirror the static asset server’s root index convention. */
+const pageFile = (path: string): string => (path === "/" ? "index.html" : `${path.slice(1)}.html`);
+
 interface Synthetic {
   performance?: number;
   accessibility?: number;
@@ -1175,7 +1178,7 @@ describe("liveBuildProblems", () => {
   function builtSite(): string {
     const dir = folder();
     for (const p of LIGHTHOUSE_PAGES) {
-      const file = join(dir, `${p.path.slice(1)}.html`);
+      const file = join(dir, pageFile(p.path));
       mkdirSync(join(file, ".."), { recursive: true });
       writeFileSync(file, `<!doctype html><title>${p.name}</title>`);
     }
@@ -1246,11 +1249,11 @@ describe("liveBuildProblems", () => {
       throw new Error("connection refused");
     };
     expect((await liveBuildProblems(builtSite(), LIVE, down))[0]).toBe(
-      `lighthouse: ${LIVE}/uhmwpe-backpacks could not be fetched: connection refused`,
+      `lighthouse: ${LIVE}/ could not be fetched: connection refused`,
     );
     const empty = folder();
     expect((await liveBuildProblems(empty, LIVE, served()))[0]).toBe(
-      `lighthouse: ${LIVE}/uhmwpe-backpacks is not a file of the built site (no uhmwpe-backpacks.html), so it cannot be this build's`,
+      `lighthouse: ${LIVE}/ is not a file of the built site (no index.html), so it cannot be this build's`,
     );
   });
 
@@ -1279,7 +1282,7 @@ describe("liveBuildProblems", () => {
       const path = new URL(url).pathname;
       let body = bodies[path];
       if (body === undefined) {
-        for (const file of [path.slice(1), `${path.slice(1)}.html`]) {
+        for (const file of [path.slice(1), pageFile(path)]) {
           try {
             body = readFileSync(join(dir, file), "utf8");
             break;
@@ -1326,6 +1329,8 @@ describe("liveBuildProblems", () => {
     ].map((url) => ({ url }));
     expect(await liveBuildProblems(dir, LIVE, servedFrom(dir, {}, asked), loaded)).toEqual([]);
     expect(asked).toEqual([
+      `${LIVE}/`,
+      `${LIVE}/learn`,
       `${LIVE}/uhmwpe-backpacks`,
       `${LIVE}/backpacks`,
       `${LIVE}/bags`,
@@ -1436,12 +1441,14 @@ describe("liveBuildProblems", () => {
     });
 
     /** Every file stale, each reply taking `replyMs`; resolves to the URLs asked for, the problems and the time spent. */
-    async function allStale(replyMs: number): Promise<{ asked: string[]; problems: string[]; spent: number }> {
+    async function allStale(
+      replyMs: number | ((probe: number) => number),
+    ): Promise<{ asked: string[]; problems: string[]; spent: number }> {
       const asked: string[] = [];
       const start = performance.now();
       const old = async (url: string, encoding: LiveEncoding): Promise<RawResponse> => {
         asked.push(url);
-        await new Promise((done) => setTimeout(done, replyMs));
+        await new Promise((done) => setTimeout(done, typeof replyMs === "number" ? replyMs : replyMs(asked.length)));
         return { status: 200, contentEncoding: encoding, bytes: 3, sha256: hash("old") };
       };
       const result = liveBuildProblems(builtSiteWithDrawing(), LIVE, old, [], undefined, liveClock);
@@ -1461,7 +1468,8 @@ describe("liveBuildProblems", () => {
 
     it("adds nothing to a first round that already took the whole window", async () => {
       const files = LIGHTHOUSE_PAGES.length + 1;
-      const { asked, problems, spent } = await allStale(LIVE_FRESH_WINDOW_MS / files);
+      const endOfProbe = (probe: number) => Math.floor((probe * LIVE_FRESH_WINDOW_MS) / files);
+      const { asked, problems, spent } = await allStale((probe) => endOfProbe(probe) - endOfProbe(probe - 1));
       expect(asked).toHaveLength(files);
       expect(problems).toHaveLength(files);
       expect(spent).toBe(LIVE_FRESH_WINDOW_MS);
@@ -1546,7 +1554,7 @@ describe("liveBuildProblems on what the runs loaded", () => {
     const dir = mkdtempSync(join(tmpdir(), "carry-lighthouse-loaded-"));
     folders.push(dir);
     for (const p of LIGHTHOUSE_PAGES) {
-      const file = join(dir, `${p.path.slice(1)}.html`);
+      const file = join(dir, pageFile(p.path));
       mkdirSync(join(file, ".."), { recursive: true });
       writeFileSync(file, `<!doctype html><title>${p.name}</title>`);
     }
@@ -1590,7 +1598,7 @@ describe("liveBuildProblems on what the runs loaded", () => {
       asked.push(url);
       const path = new URL(url).pathname;
       let body = bodies[url.slice(ORIGIN.length)];
-      for (const file of [path.slice(1), `${path.slice(1)}.html`]) {
+      for (const file of [path.slice(1), pageFile(path)]) {
         if (body !== undefined || new URL(url).search !== "") break;
         try {
           body = readFileSync(join(dir, file), "utf8");
@@ -1681,7 +1689,7 @@ describe("receivedBodyProblems", () => {
     const dir = mkdtempSync(join(tmpdir(), "carry-lighthouse-bodies-"));
     folders.push(dir);
     for (const p of LIGHTHOUSE_PAGES) {
-      const file = join(dir, `${p.path.slice(1)}.html`);
+      const file = join(dir, pageFile(p.path));
       mkdirSync(join(file, ".."), { recursive: true });
       writeFileSync(
         file,
@@ -1697,10 +1705,7 @@ describe("receivedBodyProblems", () => {
     return dir;
   }
   const fileBody = (dir: string, path: string): string =>
-    readFileSync(
-      join(dir, LIGHTHOUSE_PAGES.some((p) => p.path === path) ? `${path.slice(1)}.html` : path.slice(1)),
-      "utf8",
-    );
+    readFileSync(join(dir, LIGHTHOUSE_PAGES.some((p) => p.path === path) ? pageFile(path) : path.slice(1)), "utf8");
   /** The headers the built `_headers` at `dir` has the asset server send with `url`, as the gatherer records them. */
   function served(dir: string, url: string): Record<string, string[]> {
     const text = readFileSync(join(dir, "_headers"), "utf8");
@@ -3042,7 +3047,7 @@ describe("diagnostics name what the measured site controls with its control char
     const dir = mkdtempSync(join(tmpdir(), "carry-lighthouse-escape-"));
     folders.push(dir);
     for (const p of LIGHTHOUSE_PAGES) {
-      const file = join(dir, `${p.path.slice(1)}.html`);
+      const file = join(dir, pageFile(p.path));
       mkdirSync(join(file, ".."), { recursive: true });
       writeFileSync(file, `<!doctype html><title>${p.name}</title>`);
     }
@@ -3052,7 +3057,7 @@ describe("diagnostics name what the measured site controls with its control char
   const serves =
     (dir: string) =>
     async (url: string, encoding: LiveEncoding): Promise<RawResponse> => {
-      const body = readFileSync(join(dir, `${new URL(url).pathname.slice(1)}.html`), "utf8");
+      const body = readFileSync(join(dir, pageFile(new URL(url).pathname)), "utf8");
       return {
         status: 200,
         contentEncoding: encoding,

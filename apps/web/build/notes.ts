@@ -14,6 +14,7 @@ import {
   GLOSSARY_FILE,
   GLOSSARY_PATH,
   HUB_SOURCES_ID,
+  LEARN_FILE,
   pagePath,
   SITE_ORIGIN,
   SOURCES_FILE,
@@ -494,6 +495,12 @@ export function contentPages(content: LoadedContent, catalogue: CatalogueExport)
         page: { kind: "content", content: { kind: "article", article, sheets } },
       }),
     ),
+    {
+      file: LEARN_FILE,
+      title: "Learn · Carry Journal",
+      description: "Fabric notes, a fabric comparison and a glossary of bag terms.",
+      page: { kind: "learn" },
+    },
     {
       file: ABOUT_FILE,
       title: `About · ${SITE}`,

@@ -26,9 +26,10 @@ const HEADERS = "# source\n/*\n  Content-Security-Policy: default-src 'none'\n  
 const fakeRender = (page: StaticPage) => `<main>${page.kind}</main>`;
 
 describe("sitePages", () => {
-  it("lists the listing, one page per model and the 404 page, each with its own title and description", () => {
+  it("lists the home, listing, one page per model, directory and 404 page, each with its own title and description", () => {
     const pages = sitePages(CATALOGUE);
     expect(pages.map((p) => p.file)).toEqual([
+      "index.html",
       "uhmwpe-backpacks.html",
       "bags/example-pack-30l.html",
       "bags/test-bag-20l.html",
@@ -37,6 +38,7 @@ describe("sitePages", () => {
       "404.html",
     ]);
     expect(pages.map((p) => p.title)).toEqual([
+      "Carry Journal",
       "UHMWPE backpacks · Carry Journal",
       "Example Maker Example Pack 30L · Carry Journal",
       'Second Maker Test Bag <20L> & "Co" · Carry Journal',
@@ -45,9 +47,9 @@ describe("sitePages", () => {
       "Page not found · Carry Journal",
     ]);
     expect(new Set(pages.map((p) => p.description)).size).toBe(pages.length);
-    expect(pages[1]?.page).toEqual({ kind: "bag", model: CATALOGUE.models[0], drawing: undefined, ...FROM_CATALOGUE });
+    expect(pages[2]?.page).toEqual({ kind: "bag", model: CATALOGUE.models[0], drawing: undefined, ...FROM_CATALOGUE });
     // The listing shows the section's builds; bag pages keep every build (G2).
-    expect(pages[0]?.page).toEqual({
+    expect(pages[1]?.page).toEqual({
       kind: "listing",
       models: CATALOGUE.listing,
       section: CATALOGUE.section,
@@ -66,7 +68,7 @@ describe("sitePages", () => {
     const [model] = CATALOGUE.models;
     if (!model) throw new Error("fixture has no model");
     const collab = { ...CATALOGUE, models: [{ ...model, collab: "Partner Co" }] };
-    const page = sitePages(collab)[1];
+    const page = sitePages(collab)[2];
     expect(page?.title).toBe("Example Maker × Partner Co Example Pack 30L · Carry Journal");
     expect(page?.description).toBe(
       "Weight, volume and fabric of every version of the Example Maker × Partner Co Example Pack 30L.",
@@ -77,15 +79,15 @@ describe("sitePages", () => {
     const d = { src: "/drawings/x/sketch/x-sketch-front.svg", width: 1, height: 2 };
     const drawings = { "test-bag-20l": { front: d, side: d } };
     const pages = sitePages(CATALOGUE, drawings);
-    expect(pages[0]?.page).toEqual({
+    expect(pages[1]?.page).toEqual({
       kind: "listing",
       models: CATALOGUE.listing,
       section: CATALOGUE.section,
       references: CATALOGUE.references,
       drawings,
     });
-    expect(pages[1]?.page).toEqual({ kind: "bag", model: CATALOGUE.models[0], drawing: undefined, ...FROM_CATALOGUE });
-    expect(pages[2]?.page).toEqual({
+    expect(pages[2]?.page).toEqual({ kind: "bag", model: CATALOGUE.models[0], drawing: undefined, ...FROM_CATALOGUE });
+    expect(pages[3]?.page).toEqual({
       kind: "bag",
       model: CATALOGUE.models[1],
       drawing: drawings["test-bag-20l"],
@@ -124,6 +126,8 @@ describe("page heads", () => {
   // og:type stated page by page, not from the rule the build uses: the listing, about and sources are sites'
   // pages; bag pages and every note (the fabric hub, compare and the glossary included) are articles.
   it.each([
+    ["index.html", "website"],
+    ["learn.html", "website"],
     ["uhmwpe-backpacks.html", "website"],
     ["about.html", "website"],
     ["sources.html", "website"],
@@ -141,7 +145,8 @@ describe("page heads", () => {
     "gives $file one canonical and the matching sharing tags",
     (spec) => {
       const head = headOf(spec.file);
-      const url = `https://carryjournal.com/${(canonicalExceptions[spec.file] ?? spec.file).replace(/\.html$/, "")}`;
+      const file = canonicalExceptions[spec.file] ?? spec.file;
+      const url = `https://carryjournal.com/${file === "index.html" ? "" : file.replace(/\.html$/, "")}`;
       expect(canonicals(head)).toEqual([url]);
       expect(metas(head, "property", "og:url")).toEqual([url]);
       expect(metas(head, "property", "og:title")).toEqual([escaped(spec.title)]);
@@ -396,6 +401,7 @@ describe("assembleSite", () => {
   it("writes every page, _redirects and a _headers whose CSP holds the one stylesheet hash shared by all pages", () => {
     const site = assembleSite({ pages: sitePages(CATALOGUE), renderBody: fakeRender, css: "p{}", headers: HEADERS });
     expect([...site.files.keys()]).toEqual([
+      "index.html",
       "uhmwpe-backpacks.html",
       "bags/example-pack-30l.html",
       "bags/test-bag-20l.html",
@@ -405,11 +411,42 @@ describe("assembleSite", () => {
       "_headers",
       "_redirects",
     ]);
-    expect(site.files.get("_redirects")).toBe("/ /uhmwpe-backpacks 302\n");
+    expect(site.files.get("_redirects")).toBe("");
     expect(site.policy).toContain(`style-src ${hash("p{}")}`);
     expect(site.policy).toContain("script-src 'none'");
     expect(site.files.get("_headers")).toContain(`  Content-Security-Policy: ${site.policy}\n`);
     expect(site.files.get("bags/test-bag-20l.html")).toContain("<main>bag</main>");
+  });
+
+  it("passes the Backpacks availability to the home page only for an emitted category page", () => {
+    const pages = sitePages(CATALOGUE);
+    const renderBody = (page: StaticPage) =>
+      page.kind === "home" ? `<main>${page.backpacks}</main>` : fakeRender(page);
+    const options = { renderBody, css: "p{}", headers: HEADERS };
+    const withoutCategory = pages.filter(({ file }) => file !== "backpacks.html");
+    expect(assembleSite({ ...options, pages: withoutCategory }).files.get("index.html")).toContain(
+      "<main>false</main>",
+    );
+    expect(assembleSite({ ...options, pages }).files.get("index.html")).toContain("<main>true</main>");
+  });
+
+  it("serves the home switch rules without putting them in the shared note sheet", () => {
+    const css = ".hero{}";
+    const measured = ".control-group{display:flex}.seg{gap:0}";
+    const site = assembleSite({
+      pages: sitePages(CATALOGUE),
+      renderBody: (page) => (page.kind === "home" ? '<main class="control-group seg"></main>' : fakeRender(page)),
+      css,
+      homeCss: css + measured,
+      bagCss: css + measured,
+      listingCss: css + measured,
+      headers: HEADERS,
+    });
+    for (const file of ["index.html", "uhmwpe-backpacks.html", "bags/example-pack-30l.html"]) {
+      expect(site.files.get(file), file).toContain(`<style>${css}${measured}</style>`);
+    }
+    expect(site.files.get("404.html")).toContain(`<style>${css}</style>`);
+    expect(site.policy).toContain(hash(css + measured));
   });
 
   it("preloads the font on no page, and allows same-origin fonts only when the site has one (ADR-0050 amendment)", () => {
@@ -511,7 +548,7 @@ describe("assembleSite with two stylesheets", () => {
   // The listing and bag pages take the listing sheet; the other pages the shared one.
   const pages = sitePages(CATALOGUE);
   const render = (page: StaticPage) =>
-    `<main class="${page.kind === "notFound" ? "hero" : "card"}">${page.kind}</main>`;
+    `<main class="${page.kind === "notFound" || page.kind === "home" ? "hero" : "card"}">${page.kind}</main>`;
 
   it("lists exactly the emitted stylesheets' hashes, one policy for every page", () => {
     const site = assembleSite({
@@ -553,6 +590,17 @@ describe("assembleSite with two stylesheets", () => {
       assembleSite({ pages, renderBody: misplaced, css: ".hero{}", listingCss: ".hero{}.card{}", headers: HEADERS }),
     ).toThrow(/404\.html.*card/);
   });
+});
+
+it.each(["note-overview", "source-list", "note-code"])("refuses to strip a matched rule in %s", (flag) => {
+  expect(() =>
+    assembleSite({
+      pages: sitePages(CATALOGUE),
+      renderBody: () => '<main><div class="glance contributor-badge">Example</div></main>',
+      css: `@supports (--note-extras: 1) {@supports (--${flag}: 1) {.contributor-badge{color:red}}}`,
+      headers: HEADERS,
+    }),
+  ).toThrow(/contributor-badge/);
 });
 
 describe("largerOnlySelectors", () => {
@@ -656,7 +704,7 @@ describe("assembleSite, the bag pages' sheet", () => {
     expect(site.files.get("404.html")).toContain(`<style>${shared}</style>`);
     expect(site.policy).toContain(`style-src ${sorted([hash(shared), hash(bag), hash(listing)]).join(" ")};`);
     // The sheets as pages get them, for the size rows.
-    expect(Object.fromEntries(site.served)).toEqual({ notes: shared, shared, bag, listing });
+    expect(Object.fromEntries(site.served)).toEqual({ notes: shared, shared, bag, listing, home: shared });
   });
 
   it("fails a bag page that uses a rule only the listing sheet has", () => {
@@ -723,9 +771,10 @@ describe("assembleSite, the bag pages' sheet", () => {
         .replace(/\s+/g, " ")
         .trim();
     const realShared = `${readSheet("notes.css")} ${readSheet("styles.css")}`;
-    const realCard = `${realShared} ${readSheet("card.css")}`;
-    const realBag = `${realShared} ${readSheet("gallery.css")} ${readSheet("card.css")}`;
-    const realListing = `${realCard} ${readSheet("listing.css")}`;
+    const measured = readSheet("measured.css");
+    const card = readSheet("card.css");
+    const realBag = `${realShared} ${readSheet("gallery.css")} ${measured} ${card}`;
+    const realListing = `${realShared} ${measured} ${card} ${readSheet("listing.css")}`;
     const renderBag = (page: Extract<StaticPage, { kind: "bag" }>): string => {
       const box = document.createElement("div");
       const dispose = mount(() => BagPage({ ...page, drawing: undefined }), box);
@@ -753,7 +802,8 @@ describe("assembleSite, the bag pages' sheet", () => {
           if (html.includes('class="no-draw"')) renderedNoDraw = true;
           return `<main>${html}</main>`;
         }
-        if (page.kind === "listing" || page.kind === "bags" || page.kind === "backpacks") return "<main></main>";
+        if (page.kind === "listing" || page.kind === "bags" || page.kind === "home" || page.kind === "backpacks")
+          return "<main></main>";
         if (firstShared) {
           firstShared = false;
           return "<main></main>";

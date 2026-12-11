@@ -4,7 +4,7 @@ import type { CDPSession, Page, Request } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { gotoReady, watch } from "./ready.ts";
 
-/** The listing's route (ADR-0023); `/` redirects to it. */
+/** The listing's route (ADR-0023). */
 const LISTING = "/uhmwpe-backpacks";
 
 /** WCAG 2.2 AA (unified brief) plus axe's best practices, which include heading order and landmarks. */
@@ -627,13 +627,15 @@ test("a bag page's switches, points and sources work without scripts", async ({ 
   }
 });
 
-test("/ redirects to the listing with a temporary redirect", async ({ page }) => {
+test("/ serves the home page with its own canonical and sitemap entry", async ({ page }) => {
   const response = await page.request.get("/", { maxRedirects: 0 });
-  expect(response.status()).toBe(302);
-  expect(new URL(response.headers().location ?? "", "http://127.0.0.1").pathname).toBe(LISTING);
+  expect(response.status()).toBe(200);
   await page.goto("/");
-  expect(new URL(page.url()).pathname).toBe(LISTING);
-  await expect(page.locator("h1")).toHaveText("UHMWPE backpacks");
+  expect(new URL(page.url()).pathname).toBe("/");
+  await expect(page.locator("h1")).toHaveText("A carry nerd’s journal");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://carryjournal.com/");
+  const sitemap = await page.request.get("/sitemap.xml");
+  expect(await sitemap.text()).toContain("<loc>https://carryjournal.com/</loc>");
 });
 
 test("an unknown address gets the 404 page with status 404", async ({ page }) => {
@@ -656,7 +658,7 @@ test("every page sends the security headers, with a hash-only CSP", async ({ pag
   const bags = await bagPaths(page);
   const used = new Set<string>();
   let scriptHashes: string[] = [];
-  for (const path of [LISTING, bags[0] ?? LISTING, "/fabrics/ultra", "/no-such-page"]) {
+  for (const path of ["/", "/learn", LISTING, bags[0] ?? LISTING, "/fabrics/ultra", "/no-such-page"]) {
     const response = await page.request.get(path);
     const headers = response.headers();
     const csp = headers["content-security-policy"] ?? "";
@@ -675,7 +677,7 @@ test("every page sends the security headers, with a hash-only CSP", async ({ pag
     expect(directives.get("require-trusted-types-for")).toEqual(["'script'"]);
     expect(directives.get("trusted-types")).toEqual(["'none'"]);
     // script-src is exactly 'self' (the hashed /assets/*.js files) and the three boot snippets' hashes: bag pages,
-    // the listing, and theme-only pages (ADR-0015 amendment, 2026-11-30; owner-approved third hash for task 93).
+    // the listing, and content pages.
     const scriptSources = directives.get("script-src") ?? [];
     expect(scriptSources, "script-src").toHaveLength(4);
     expect(scriptSources[0], "script-src").toBe("'self'");
@@ -710,7 +712,7 @@ test("every page sends the security headers, with a hash-only CSP", async ({ pag
     expect(headers["cross-origin-resource-policy"]).toBe("same-origin");
     expect(headers["permissions-policy"]).toContain("camera=()");
   }
-  // Each hash is used: the listing and bag page carry the full snippet, the fabric note and 404 the theme-only one.
+  // Each hash is used: the listing and bag page carry the full snippet, the fabric note and 404 the lightweight controls one.
   expect(new Set(scriptHashes)).toEqual(used);
 });
 
@@ -1396,18 +1398,18 @@ test("a string written to a Trusted Types sink and a new Trusted Types policy ar
   await expect.poll(() => problems).toContain("CSP violation: trusted-types");
 });
 
-// The header's rows at each width: one from 1100 px (nav left, controls right); on a phone the wordmark, the four links
+// The header's rows at each width: one when there is room (nav left, controls right); on a phone the wordmark, the three links
 // and the controls stack in HTML/Tab order (3 rows); between, the controls drop under the nav only where needed.
 const HEADER_ROWS = [
   { width: 320, listing: 3, note: 3 },
   { width: 375, listing: 3, note: 3 },
-  { width: 768, listing: 2, note: 1 },
+  { width: 768, listing: 1, note: 1 },
   { width: 1100, listing: 1, note: 1 },
   { width: 1280, listing: 1, note: 1 },
   { width: 1440, listing: 1, note: 1 },
 ];
 
-test("the header fits: four links that never scroll, in as few rows as the width allows", async ({ page }) => {
+test("the header fits: three section links that never scroll, in as few rows as the width allows", async ({ page }) => {
   for (const { width, listing, note } of HEADER_ROWS) {
     await page.setViewportSize({ width, height: 800 });
     for (const [path, rows] of [
@@ -1422,7 +1424,7 @@ test("the header fits: four links that never scroll, in as few rows as the width
           .map((el) => el.getBoundingClientRect())
           .map((box) => box.top + box.height / 2)
           .sort((a, b) => a - b);
-        // The row of four links, without the wordmark: one line even where the wordmark takes its own.
+        // The row of three section links, without the wordmark: one line even where the wordmark takes its own.
         const links = [...nav.querySelectorAll("a:not(.wordmark)")].map((a) => a.getBoundingClientRect().top);
         return {
           links: links.length,
@@ -1437,7 +1439,7 @@ test("the header fits: four links that never scroll, in as few rows as the width
         };
       });
       expect(header, `${path} at ${width} px`).toEqual({
-        links: 4,
+        links: 3,
         linkRows: 1,
         rows,
         navOverflow: 0,
@@ -1463,9 +1465,9 @@ test("a phone's note header keeps the Site landmark, and the keyboard goes wordm
     await page.goto("/fabrics/dcf");
     await expect(page.locator("[data-theme-cycle]")).toBeVisible();
     const nav = page.getByRole("navigation", { name: "Site" });
-    await expect(nav.getByRole("link")).toHaveCount(5);
+    await expect(nav.getByRole("link")).toHaveCount(4);
     const stops = [
-      ...["Carry Journal", "Backpacks", "Fabrics", "About", "Sources"].map((name) => nav.getByRole("link", { name })),
+      ...["Carry Journal", "Bags", "Learn", "About"].map((name) => nav.getByRole("link", { name })),
       page.locator("[data-theme-cycle]"),
     ];
     await stops[0]?.focus();

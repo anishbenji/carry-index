@@ -1,6 +1,7 @@
 import type { StorageLike, ThemeChoice, UnitsChoice } from "./prefs.ts";
 import {
   browserTimeZone,
+  defaultUnits,
   parseTheme,
   parseUnits,
   readTheme,
@@ -615,8 +616,7 @@ function mountListingSurface(doc: Document, view: (Window & typeof globalThis) |
 }
 
 /**
- * Controls for pages without unit labels (fabric notes, glossary, about, sources, 404): theme switching, the fabric
- * notes' horizontal page strip, and scroll-box tab stops.
+ * Theme switching, the footer’s units label, the fabric notes’ horizontal page strip and scroll-box tab stops.
  */
 export function initThemeControls(doc: Document, options: ControlsOptions = {}): void {
   if (mountedDocs.has(doc)) return;
@@ -625,6 +625,10 @@ export function initThemeControls(doc: Document, options: ControlsOptions = {}):
   const storage = options.storage !== undefined ? options.storage : safeLocalStorage();
   const { root, view, syncTheme, setTheme } = setupTheme(doc, storage);
 
+  if (root.dataset.units === undefined && doc.querySelector(".site-footer .foot-i")) {
+    const timeZone = "timeZone" in options ? options.timeZone : browserTimeZone();
+    if (defaultUnits(timeZone) === "imperial") root.dataset.units = "imperial";
+  }
   syncTheme();
   const startNav = sheetNavStart(doc);
   const placeBoxes = scrollBoxWrites(doc);

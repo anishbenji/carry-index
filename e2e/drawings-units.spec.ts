@@ -165,7 +165,8 @@ test("in imperial every capacity on the listing and a bag page reads in litres",
   await settled(page);
   // The listing's hero gives the volume range as its first fact, in litres.
   await expect(page.locator(".hero-facts .chip").first()).toHaveText(/^\d+(?:\.\d+)?–\d+(?:\.\d+)?\sL$/);
-  await expect(page.locator(".titleblock .u-i")).toHaveText("litres · pounds");
+  await expect(page.locator(".site-footer .foot-i")).toHaveText("litres, pounds");
+  await expect(page.locator(".site-footer .foot-i")).toBeVisible();
   await page.evaluate((key) => localStorage.removeItem(key), UNITS_KEY);
 });
 

@@ -20,6 +20,7 @@ const CONTENT = [
   "/fabrics/polyester",
   "/fabrics/compare",
   "/glossary",
+  "/learn",
   "/about",
   "/sources",
 ];
@@ -37,7 +38,7 @@ function expectHeadingsInOrder(levels: number[]): void {
   for (let i = 1; i < levels.length; i++) expect(levels[i] ?? 0).toBeLessThanOrEqual((levels[i - 1] ?? 0) + 1);
 }
 
-test("sitemap.xml lists the listing, every public bag page and every content page, each served with 200", async ({
+test("sitemap.xml lists home, the listing, every public bag page and every content page, each served with 200", async ({
   page,
 }) => {
   const response = await page.request.get("/sitemap.xml");
@@ -52,7 +53,7 @@ test("sitemap.xml lists the listing, every public bag page and every content pag
     .evaluateAll((links) => links.map((a) => a.getAttribute("href") ?? ""));
   expect(bags.length).toBeGreaterThan(0);
   expect([...new Set(paths)].sort(byCodeUnit)).toEqual(
-    [...new Set(["/uhmwpe-backpacks", ...bags, ...CONTENT])].sort(byCodeUnit),
+    [...new Set(["/", "/uhmwpe-backpacks", ...bags, ...CONTENT])].sort(byCodeUnit),
   );
   for (const path of paths) expect((await page.request.get(path)).status(), path).toBe(200);
   const robots = await page.request.get("/robots.txt");
@@ -125,8 +126,8 @@ const bodyLuminance = async (page: Page): Promise<number> => {
   return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
 };
 
-// ADR-0015 amendment (2026-11-30): the notes pages carry the theme-only boot snippet.
-test("on a fabric note the theme-only snippet follows the system theme, keeps the theme button's choice, and the page is complete with scripts off", async ({
+// Notes initialise the footer’s saved units and use the lightweight theme controls.
+test("on a fabric note the boot snippet follows the system theme, keeps the theme button's choice, and the page is complete with scripts off", async ({
   browser,
   page,
 }, testInfo) => {
@@ -136,7 +137,8 @@ test("on a fabric note the theme-only snippet follows the system theme, keeps th
   await page.goto(NOTE);
   const inline = await page.locator("script:not([src])").textContent();
   expect(inline).toContain("cj-theme");
-  expect(inline).not.toContain("cj-units");
+  expect(inline).toContain("cj-units");
+  await expect(page.locator("[data-units-set]")).toHaveCount(0);
 
   // No saved choice: no data-theme, and the system colour scheme wins.
   expect(await theme()).toBeUndefined();
@@ -327,8 +329,50 @@ test("no content page scrolls sideways at 320 px wide with the text size at 200%
   await page.setViewportSize({ width: 320, height: 640 });
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Page.setFontSizes", { fontSizes: { standard: 32 } });
-  for (const path of CONTENT) {
+  await gotoReady(page, "/");
+  // The first paint can use the fallback font. Warm the cache so the width check also covers Archivo.
+  await page.evaluate(() => document.fonts.load("800 16px Archivo"));
+  for (const path of ["/", ...CONTENT]) {
     await gotoReady(page, path);
     expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(320);
+  }
+});
+
+test("the home line-up shows every name and weight at 320 px with the text size at 200%", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", "the browser's text size is set through the Chromium DevTools protocol");
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Page.setFontSizes", { fontSizes: { standard: 32 } });
+  await gotoReady(page, "/");
+  await page.evaluate(() => document.fonts.ready);
+
+  const bags = page.locator(".line li");
+  await expect(bags).toHaveCount(9);
+  for (const unit of ["Metric", "Imperial"]) {
+    const button = page.getByRole("button", { name: unit });
+    await button.click();
+    await expect(button).toHaveAttribute("aria-pressed", "true");
+    const clipped = await bags.evaluateAll((items) =>
+      items.flatMap((item) => {
+        const name = item.querySelector(".cap b") as HTMLElement;
+        const tag = item.querySelector(".tag") as HTMLElement;
+        const weight = tag.querySelector("[data-unit]") as HTMLElement;
+        const hanger = item.querySelector(".dn") as HTMLElement;
+        const range = document.createRange();
+        range.selectNodeContents(name);
+        const nameLines = [...range.getClientRects()];
+        const fits = (rect: DOMRect, bounds: DOMRect) =>
+          rect.width > 0 && rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1;
+        const nameFits = nameLines.length > 0 && nameLines.every((line) => fits(line, item.getBoundingClientRect()));
+        const tagBox = tag.getBoundingClientRect();
+        const tagFits = fits(tagBox, hanger.getBoundingClientRect()) && fits(weight.getBoundingClientRect(), tagBox);
+        return nameFits && tagFits ? [] : [name.textContent?.trim()];
+      }),
+    );
+    expect(clipped, unit).toEqual([]);
   }
 });

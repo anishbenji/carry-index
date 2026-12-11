@@ -1,0 +1,395 @@
+/* The home page’s sheet takes the shared and measurement rules first. */
+@import "./styles.css";
+@import "./measured.css";
+:root {
+  --grid: #84919e;
+  --band: #12161c;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --grid: #5f7182;
+    --band: #070a0e;
+  }
+}
+:root[data-theme="dark"] {
+  --grid: #5f7182;
+  --band: #070a0e;
+}
+.home ul {
+  list-style: none;
+  padding: 0;
+}
+.home {
+  container: home / inline-size;
+}
+.home .hero {
+  display: grid;
+  gap: 0.875rem;
+  padding: 1.125rem 0 1rem;
+}
+.home .thin {
+  font-size: clamp(1.1875rem, 2.6vw, 1.9rem);
+  margin-top: 0.5rem;
+  text-wrap: pretty;
+}
+.me a {
+  position: relative;
+  display: inline-block;
+  padding: 0.75rem 0;
+  margin: -0.75rem 0;
+}
+.me {
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  border-left: 3px solid var(--signal);
+  padding-left: 1rem;
+  max-width: 34rem;
+}
+.go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.go a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.875rem;
+  border: 1.5px solid var(--edge);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  text-decoration: none;
+}
+.go .primary {
+  background: var(--ink);
+  color: var(--sheet);
+  border-color: var(--ink);
+}
+.go a:not(:where(.primary)) {
+  flex: 1;
+}
+@media (width < 520px) {
+  .go {
+    gap: 0.375rem;
+  }
+  .go a,
+  .go .primary {
+    flex: auto;
+    justify-content: center;
+    padding: 0 0.4375rem;
+    font-size: 0.8125rem;
+    text-align: center;
+  }
+}
+.go a:where(:hover) {
+  text-decoration: underline;
+}
+.line {
+  --mm-scale: min(0.5px, 0.072vw);
+  --ruler-mm: 600;
+  container: bag-lineup / inline-size;
+  border-top: 1.5px solid var(--edge);
+  padding: 0.75rem 0 2.5rem;
+}
+:root[data-units="imperial"] .line {
+  --ruler-mm: 609.6;
+}
+.line > h2 {
+  text-wrap: balance;
+  font-size: clamp(1.0625rem, 1.5vw + 0.7rem, 1.1875rem);
+  font-weight: 800;
+  line-height: 1.3;
+}
+.line h3 {
+  font-size: 0.9375rem;
+  margin-top: 0.625rem;
+  font-weight: 800;
+}
+.line section {
+  display: grid;
+  grid-template-rows: auto auto auto auto;
+}
+.line section + section {
+  margin-top: 1.5rem;
+}
+.line ul {
+  display: grid;
+  grid-row: span 3;
+  grid-template: subgrid / repeat(3, 1fr);
+}
+.line li,
+.line li > a {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  min-width: 0;
+}
+.line li > a {
+  text-decoration: none;
+  text-align: center;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+}
+.cap {
+  position: relative;
+  align-self: end;
+  padding: 0.375rem 0.125rem 0.875rem;
+  color: var(--ink-soft);
+}
+.cap b {
+  display: block;
+  color: var(--ink);
+  font-size: 0.875rem;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.line a:hover b {
+  text-decoration: underline;
+}
+.up {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  height: calc(612 * var(--mm-scale) + 2px);
+  border-bottom: 2px solid var(--edge);
+  background:
+    repeating-linear-gradient(90deg, #0000 0 2px, var(--sheet) 0 6px),
+    repeating-linear-gradient(
+      0deg,
+      #0000 0 calc(var(--ruler-mm) / 6 * var(--mm-scale) - 1px),
+      var(--grid) 0 calc(var(--ruler-mm) / 6 * var(--mm-scale))
+    );
+}
+.up svg {
+  height: 100%;
+  width: auto;
+  max-width: none;
+  overflow: visible;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.05px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.up path {
+  vector-effect: non-scaling-stroke;
+}
+.up .st {
+  stroke-dasharray: 2 3;
+  stroke-width: 0.9px;
+}
+.up path:first-child {
+  fill: var(--sheet);
+  stroke-width: 1.75px;
+}
+.line a:hover path {
+  stroke: var(--signal-text);
+}
+.line li:first-child > a > .up:before {
+  position: absolute;
+  left: 0;
+  top: calc((612 - var(--ruler-mm)) * var(--mm-scale));
+  translate: 0 -50%;
+  padding-right: 0.375rem;
+  background: var(--sheet);
+  font-size: 0.8125rem;
+  line-height: 1.1;
+  color: var(--ink-soft);
+  content: "60 cm" / "";
+}
+:root[data-units="imperial"] .line li:first-child > a > .up:before {
+  content: "24 in" / "";
+}
+.dn {
+  clip-path: inset(0);
+  display: grid;
+  align-content: start;
+  justify-items: center;
+}
+.dn .hanger {
+  margin-top: -24px;
+  fill: var(--ink);
+  overflow: visible;
+}
+.tag {
+  position: relative;
+  margin-top: 2px;
+  padding: 0.3125rem 0 0.25rem;
+  width: 4.75rem;
+  background: var(--signal-text);
+  color: var(--sheet);
+  clip-path: polygon(13% 0, 87% 0, 100% 100%, 0 100%);
+  font-weight: 800;
+  font-size: 0.875rem;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+/* Stack the bags when the group is narrower than three weight tags (4.75rem each). */
+@container bag-lineup (width < 14.25rem) {
+  .line ul {
+    grid-template: none / minmax(0, 1fr);
+    row-gap: 1rem;
+  }
+  .line li,
+  .line li > a {
+    grid-row: auto;
+  }
+  .line li > a {
+    grid-template-rows: auto auto auto;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dn > * {
+    animation: drop 0.8s cubic-bezier(0.3, 1.35, 0.5, 1) backwards;
+  }
+  .line li:nth-child(2) .dn > * {
+    animation-delay: 0.08s;
+  }
+  .line li:nth-child(3) .dn > * {
+    animation-delay: 0.16s;
+  }
+  @keyframes drop {
+    from {
+      transform: translateY(-3rem);
+    }
+  }
+}
+.band {
+  background: var(--band);
+  color: #e8edf2;
+  margin: 0 -1.25rem;
+  padding: 2rem 1.25rem 1.25rem;
+  position: relative;
+}
+.band h2 {
+  font-stretch: 125%;
+  font-weight: 850;
+  letter-spacing: -0.015em;
+  line-height: 1;
+  font-size: clamp(1.5rem, 3.4vw, 2.25rem);
+}
+.band ul {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+.band li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+}
+.band svg {
+  flex: none;
+  width: 84px;
+  fill: none;
+  stroke: #aebbc9;
+  stroke-width: 1.5;
+}
+.band h3 {
+  font-size: 0.9375rem;
+  line-height: 1.3;
+}
+.band p a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-right: 1rem;
+}
+.band > p {
+  font-weight: 700;
+  margin-top: 0.5rem;
+}
+/* Follow the contrast theme for both the SVG strokes and the surface they are painted on. */
+@media (forced-colors: active) {
+  .up,
+  .band {
+    color-scheme: light dark;
+    background: Canvas;
+  }
+  .up {
+    --ink: CanvasText;
+    --sheet: Canvas;
+    --signal-text: CanvasText;
+  }
+  .band svg {
+    stroke: CanvasText;
+  }
+  .line li:first-child > a > .up::before {
+    display: none;
+  }
+}
+@media (width >= 700px) {
+  .home .hero {
+    padding: 2.5rem 0 1.75rem;
+    gap: 1.25rem;
+  }
+  .me {
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+  .line {
+    padding-top: 1rem;
+  }
+  .band {
+    margin: 0 -3rem;
+    padding: 2.75rem 3rem 1.75rem;
+  }
+  .band ul {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (width >= 1000px) {
+  /* Leave enough room for the headline beside the introduction at the reader's text size. */
+  @container home (width >= 53rem) {
+    .home .hero {
+      grid-template: auto 1fr / 1fr 20rem;
+      gap: 1.5rem 3rem;
+      align-items: start;
+    }
+    .home h1 {
+      font-size: clamp(4rem, 6.6vw, 5.25rem);
+    }
+    h1 + .thin {
+      max-width: 36rem;
+    }
+    .home .hero > div {
+      grid-row: span 2;
+    }
+    .go {
+      flex-direction: column;
+    }
+  }
+  .line {
+    --mm-scale: min(0.28px, 0.0219vw);
+  }
+  .line h3 {
+    margin-top: 1rem;
+  }
+  /* All nine tags and the gaps between size groups must fit before their drawings can share a row. */
+  @container bag-lineup (width >= 47.75rem) {
+    .groups {
+      display: grid;
+      grid-template: repeat(4, auto) / repeat(3, 1fr);
+      column-gap: 2.5rem;
+    }
+    .line section {
+      grid-row: span 4;
+      grid-template-rows: subgrid;
+    }
+    .line section + section {
+      margin-top: 0;
+    }
+  }
+  .band ul {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .band li {
+    display: block;
+  }
+  .band svg {
+    width: 120px;
+    margin-bottom: 0.5rem;
+  }
+}
