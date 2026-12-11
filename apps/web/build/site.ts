@@ -604,7 +604,7 @@ export function assembleSite(options: {
             ...(lacks.get(sheet) ?? []),
             ...(sheet === "shared"
               ? largerOnlySelectors(css, needsNoteExtras(body) ? notes : lite)
-                  // The selector matcher tracks classes, attributes and IDs. This rule also needs a code element.
+                  // The selector matcher ignores element types, so check for a code element before flagging this rule.
                   .filter((entry) => entry.selector !== ".notes code" || /<code[\s>]/.test(body))
                   .map((entry) => ({ ...entry, larger: "notes" }))
               : []),
