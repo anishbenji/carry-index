@@ -71,6 +71,14 @@ const NETWORK_START_TS = 5_000_000_000;
 /** The decoded body size every synthetic request reports unless it sets its own. */
 const SIZE = 1000;
 
+/** An independent image-led fixture; real measured pages may all be text-led. */
+const IMAGE_PAGE: LighthousePage = {
+  name: "bag page",
+  path: "/bags/aer-travel-pack-4-28l",
+  lead: "image",
+  listing: false,
+};
+
 function page(name: string): LighthousePage {
   const found = LIGHTHOUSE_PAGES.find((p) => p.name === name);
   if (found === undefined) throw new Error(`no page ${name}`);
@@ -738,6 +746,19 @@ describe("evaluatePage", () => {
     );
   });
 
+  it("judges the real bag page as text-led with the stricter timing and request limits", () => {
+    const bag = page("bag page");
+    expect(bag.lead).toBe("text");
+    expect(evaluatePage(bag, three(bag.path, { afterTtfb: [99] })).ok).toBe(true);
+    expect(evaluatePage(bag, three(bag.path, { afterTtfb: [100] })).failures).toEqual([
+      "lighthouse: FAIL bag page (/bags/aer-travel-pack-4-28l) LCP minus TTFB: 100 ms on representative run 1, budget under 100 ms (runs 100 ms, 100 ms, 100 ms)",
+    ]);
+    expect(evaluatePage(bag, three(bag.path, { renderBlocking: [SCRIPT] })).failures).toEqual([
+      "lighthouse: FAIL bag page (/bags/aer-travel-pack-4-28l) requests LCP needs: 3 on representative run 1, budget 2 or fewer (runs 3, 3, 3)",
+      "lighthouse: FAIL bag page (/bags/aer-travel-pack-4-28l) requests LCP needs other than the page, the font: 1 on representative run 1, budget 0 (runs 1, 1, 1)",
+    ]);
+  });
+
   it("allows LCP minus TTFB under 100 ms on text-led pages and under 300 ms on image-led ones", () => {
     expect(evaluatePage(page("listing"), three("/uhmwpe-backpacks", { afterTtfb: [100] })).failures).toEqual([
       "lighthouse: FAIL listing (/uhmwpe-backpacks) LCP minus TTFB: 100 ms on representative run 1, budget under 100 ms (runs 100 ms, 100 ms, 100 ms)",
@@ -750,8 +771,8 @@ describe("evaluatePage", () => {
     ];
     const bag = (afterTtfb: number[]) =>
       three("/bags/aer-travel-pack-4-28l", { afterTtfb, snippet: sketchSnippet, requests: bagRequests });
-    expect(evaluatePage(page("bag page"), bag([100, 100, 99])).ok).toBe(true);
-    expect(evaluatePage(page("bag page"), bag([100, 100, 100])).failures[0]).toMatch(
+    expect(evaluatePage(IMAGE_PAGE, bag([100, 100, 99])).ok).toBe(true);
+    expect(evaluatePage(IMAGE_PAGE, bag([100, 100, 100])).failures[0]).toMatch(
       /LCP minus TTFB: 300 ms on representative run 1/,
     );
   });
@@ -797,10 +818,7 @@ describe("evaluatePage", () => {
       { url: SCRIPT, resourceType: "Script", networkRequestTime: 13 },
       { url: `${ORIGIN}/favicon.svg`, resourceType: "Other", networkRequestTime: 14 },
     ];
-    const result = evaluatePage(
-      page("bag page"),
-      three("/bags/aer-travel-pack-4-28l", { requests, snippet: sketchSnippet }),
-    );
+    const result = evaluatePage(IMAGE_PAGE, three("/bags/aer-travel-pack-4-28l", { requests, snippet: sketchSnippet }));
     expect(result.failures).toEqual([]);
     expect(result.lines.join("\n")).toMatch(
       /run 1 all requests started before LCP \(not a budget\): Document .*, Other /,
@@ -815,7 +833,7 @@ describe("evaluatePage", () => {
       { url: SCRIPT, resourceType: "Script", networkRequestTime: 13 },
     ];
     const result = evaluatePage(
-      page("bag page"),
+      IMAGE_PAGE,
       three("/bags/aer-travel-pack-4-28l", { requests, snippet: sketchSnippet, renderBlocking: [SCRIPT] }),
     );
     expect(result.failures).toEqual([
@@ -825,16 +843,13 @@ describe("evaluatePage", () => {
   });
 
   it("fails an image-led page whose largest paint is not an image, or an image it did not request before LCP", () => {
-    const textLcp = evaluatePage(page("bag page"), three("/bags/aer-travel-pack-4-28l"));
+    const textLcp = evaluatePage(IMAGE_PAGE, three("/bags/aer-travel-pack-4-28l"));
     expect(textLcp.ok).toBe(false);
     expect(textLcp.failures).toEqual([
       "lighthouse: FAIL bag page (/bags/aer-travel-pack-4-28l) LCP image: runs 1, 2, 3 have no image as the largest paint among the requests started before it",
     ]);
     // The breakdown names the sketch, but no request for it started before LCP.
-    const notRequested = evaluatePage(
-      page("bag page"),
-      three("/bags/aer-travel-pack-4-28l", { snippet: sketchSnippet }),
-    );
+    const notRequested = evaluatePage(IMAGE_PAGE, three("/bags/aer-travel-pack-4-28l", { snippet: sketchSnippet }));
     expect(notRequested.failures).toEqual([
       "lighthouse: FAIL bag page (/bags/aer-travel-pack-4-28l) LCP image: runs 1, 2, 3 have no image as the largest paint among the requests started before it",
     ]);
@@ -922,7 +937,7 @@ describe("evaluatePage in the live check", () => {
 
   it("fails an answer of 500 ms or more on a run other than the representative one", () => {
     const result = evaluatePage(
-      page("bag page"),
+      IMAGE_PAGE,
       runs("/bags/aer-travel-pack-4-28l", [40, 2036, 60], { snippet: sketchSnippet }),
       undefined,
       { live: true },
@@ -1237,7 +1252,7 @@ describe("liveBuildProblems", () => {
   /** `builtSite` with the bag page showing the sketch in an `img`, and the sketch's file beside it. */
   function builtSiteWithDrawing(): string {
     const dir = builtSite();
-    const bag = LIGHTHOUSE_PAGES.find((p) => p.lead === "image") as LighthousePage;
+    const bag = page("bag page");
     writeFileSync(
       join(dir, `${bag.path.slice(1)}.html`),
       `<!doctype html><title>${bag.name}</title><img src="${DRAWING}">`,
@@ -1749,7 +1764,7 @@ describe("receivedBodyProblems", () => {
         return {
           liveBuild: await liveBuildProblems(dir, ORIGIN, probes(dir), loadedRequests(runs)),
           body: receivedBodyProblems(dir, ORIGIN, runs),
-          verdict: evaluatePage(page("bag page"), runs, dir, { live: true }),
+          verdict: evaluatePage(IMAGE_PAGE, runs, dir, { live: true }),
         };
       };
       const baseline = await verify();
@@ -3347,12 +3362,9 @@ describe("evaluatePage warn mode for the two runner-sensitive speed budgets", ()
       expect(fabric.warnings[1]).toContain("LCP minus TTFB: 120 ms");
       expect(fabric.warnings[1]).toContain("budget under 100 ms");
 
-      const bag = evaluatePage(
-        page("bag page"),
-        three("/bags/aer-travel-pack-4-28l", { tbt: 62, snippet: sketchSnippet, requests: bagRequests }),
-        undefined,
-        { warnReason },
-      );
+      const bag = evaluatePage(page("bag page"), three("/bags/aer-travel-pack-4-28l", { tbt: 62 }), undefined, {
+        warnReason,
+      });
       expect(bag.ok).toBe(true);
       expect(bag.failures).toEqual([]);
       expect(bag.warnings).toHaveLength(1);
@@ -3362,9 +3374,7 @@ describe("evaluatePage warn mode for the two runner-sensitive speed budgets", ()
   );
 
   const contentRuns = (name: "fabric note" | "bag page", tbt: number): ReturnType<typeof readRun>[] =>
-    name === "fabric note"
-      ? three("/fabrics/ultra", { tbt })
-      : three("/bags/aer-travel-pack-4-28l", { tbt, snippet: sketchSnippet, requests: bagRequests });
+    name === "fabric note" ? three("/fabrics/ultra", { tbt }) : three("/bags/aer-travel-pack-4-28l", { tbt });
 
   it.each(["fabric note", "bag page"] as const)(
     "passes the %s at 49 ms of blocking time and fails it at 50 ms in strict mode",
@@ -3426,9 +3436,9 @@ describe("evaluatePage warn mode for the two runner-sensitive speed budgets", ()
       snippet: sketchSnippet,
       requests: bagRequests,
     });
-    expect(evaluatePage(page("bag page"), slowBag, undefined, warn).ok).toBe(false);
+    expect(evaluatePage(IMAGE_PAGE, slowBag, undefined, warn).ok).toBe(false);
     // Missing LCP image on image-led page still fails.
-    expect(evaluatePage(page("bag page"), three("/bags/aer-travel-pack-4-28l"), undefined, warn).ok).toBe(false);
+    expect(evaluatePage(IMAGE_PAGE, three("/bags/aer-travel-pack-4-28l"), undefined, warn).ok).toBe(false);
     // Scores still fail.
     expect(evaluatePage(page("fabric note"), three("/fabrics/ultra", { performance: 0.94 }), undefined, warn).ok).toBe(
       false,

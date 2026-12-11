@@ -68,7 +68,7 @@ export interface LighthousePage {
 /** The listing, one bag page (the one ADR-0050 measured) and one fabric note. */
 export const LIGHTHOUSE_PAGES: readonly LighthousePage[] = [
   { name: "listing", path: "/uhmwpe-backpacks", lead: "text", listing: true },
-  { name: "bag page", path: "/bags/aer-travel-pack-4-28l", lead: "image", listing: false },
+  { name: "bag page", path: "/bags/aer-travel-pack-4-28l", lead: "text", listing: false },
   { name: "fabric note", path: "/fabrics/ultra", lead: "text", listing: false },
 ];
 
