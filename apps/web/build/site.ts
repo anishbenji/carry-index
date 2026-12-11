@@ -155,6 +155,22 @@ const isArticle = (page: StaticPage): boolean =>
   page.kind === "bag" || (page.kind === "content" && page.content.kind === "article");
 
 /**
+ * These tags are optional at the listed boundaries in the escaped, server-rendered note markup.
+ * The copy check needs explicit table cell ends to recognise placeholder values.
+ */
+function compactNoteBody(body: string): string {
+  return body
+    .replace(/<\/li>(?=<li[ >]|<\/ol>|<\/ul>)/g, "")
+    .replace(/<\/dt>(?=<(?:dt|dd)[ >])/g, "")
+    .replace(/<\/dd>(?=<(?:dt|dd)[ >]|<\/(?:dl|div)>)/g, "")
+    .replace(/<\/tr>(?=<tr[ >]|<\/thead>|<\/tbody>)/g, "")
+    .replace(
+      /<\/p>(?=<(?:h[1-6]|div|p|ul|ol|dl|nav|table|figure|section|blockquote)[ >]|<\/(?:section|header|div|footer)>)/g,
+      "",
+    );
+}
+
+/**
  * A complete page: metadata, the site stylesheet inlined (ADR-0018), optional inline boot snippet (under 1 KB,
  * ADR-0015; it loads the controls module after the first paint, ADR-0051, so the head names no script file), and the
  * rendered body. Throws if the stylesheet holds `</style`, or if `inlineScript` holds `</script` or reaches 1 KB. The
@@ -486,7 +502,8 @@ export function assembleSite(options: {
   if (options.listingCss !== undefined) whole.listing = options.listingCss;
   const ladder = SHEETS.filter((name) => whole[name] !== undefined);
   const hasHome = options.pages.some(({ page }) => page.kind === "home");
-  const homeCss = withoutNotes(withoutNoteExtras(options.homeCss ?? options.css));
+  const withoutPageActions = (css: string) => withoutFlagBlocks(css, "page-actions", "page actions");
+  const homeCss = withoutPageActions(withoutNotes(withoutNoteExtras(options.homeCss ?? options.css)));
   for (const sheet of [...Object.values(whole), ...(hasHome ? [homeCss] : [])]) {
     const cssBytes = edgeBytes(sheet);
     if (cssBytes > CSS_BUDGET_BYTES) {
@@ -500,7 +517,10 @@ export function assembleSite(options: {
   const lite = withoutNoteExtras(notes);
   const served = new Map<string, string>([["notes", notes]]);
   for (const name of ladder) {
-    served.set(name, name === "shared" ? lite : withoutNotes(withoutNoteExtras(whole[name] as string)));
+    served.set(
+      name,
+      name === "shared" ? lite : withoutPageActions(withoutNotes(withoutNoteExtras(whole[name] as string))),
+    );
   }
   /** The sheet a page gets: its own, else the next larger one given, else the shared one. */
   const sheetOf = (page: StaticPage): SheetName =>
@@ -536,6 +556,7 @@ export function assembleSite(options: {
       ["note-overview", ["note-links", "sources-count", "makers"].some((name) => classes.has(name))],
       ["source-list", classes.has("srclist")],
       ["note-code", /<code[\s>]/.test(body)],
+      ["page-actions", classes.has("learn") || classes.has("nf")],
     ] as const)
       css = withoutFlagBlocks(css, flag, flag, keep);
     return css;
@@ -571,7 +592,7 @@ export function assembleSite(options: {
         throw new Error(`${spec.file}: a page's body holds a <template>`);
       const docOptions: Parameters<typeof documentHtml>[0] = {
         ...spec,
-        body,
+        body: spec.page.kind === "content" && spec.page.content.kind === "article" ? compactNoteBody(body) : body,
         css:
           spec.page.kind === "home"
             ? homeCss

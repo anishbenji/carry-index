@@ -285,11 +285,6 @@ h1 {
 .hero .lede {
   margin-top: 1rem;
 }
-/* The 404 page fills the window's height rather than ending as a strip under the header. */
-.nf {
-  min-height: 60vh;
-}
-
 /* Tables. */
 .table-wrap {
   /* Positioned, so the visually hidden mark notes inside are clipped by this box, not the page's. */
@@ -414,10 +409,19 @@ a[href^="https:" i]:not([href="https://carryjournal.com" i]):not([href^="https:/
 .site-footer p {
   max-width: 34rem;
 }
-.learn :where(a),
 .site-footer :where(a) {
   display: inline-block;
   padding: 0.75rem 1rem 0.75rem 0;
+}
+@supports (--page-actions: 1) {
+  /* The 404 page fills the window's height rather than ending as a strip under the header. */
+  .nf {
+    min-height: 60vh;
+  }
+  .learn :where(a) {
+    display: inline-block;
+    padding: 0.75rem 1rem 0.75rem 0;
+  }
 }
 @media (min-width: 700px) {
   .site-footer {

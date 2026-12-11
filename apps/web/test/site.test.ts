@@ -398,6 +398,66 @@ describe("the notes' rules (the shared sheet's, which bag pages and the listing 
 });
 
 describe("assembleSite", () => {
+  it("ships the page-actions styles only on Learn and the 404 page", () => {
+    const rules = ".nf{min-height:60vh}.learn :where(a){padding:0.75rem 1rem 0.75rem 0}";
+    const css = `p{}@supports (--page-actions:1){${rules}}`;
+    const { files } = assembleSite({
+      pages: [
+        ...sitePages(CATALOGUE),
+        { file: "learn.html", title: "Learn", description: "Learn", page: { kind: "learn" } },
+      ],
+      renderBody: (page) =>
+        page.kind === "learn"
+          ? '<main class="learn"><a href="/fabrics">Fabric notes</a></main>'
+          : page.kind === "notFound"
+            ? '<main class="nf">Page missing</main>'
+            : fakeRender(page),
+      css,
+      homeCss: css,
+      bagCss: `${css}.specs{margin:0}`,
+      listingCss: `${css}.card{margin:0}`,
+      headers: HEADERS,
+    });
+    const pagesWithRules: string[] = [];
+    for (const [file, html] of files) {
+      if (!file.endsWith(".html")) continue;
+      expect(html, file).not.toContain("--page-actions");
+      if (html.includes(".nf{") || html.includes(".learn :where(a){")) {
+        expect(html, file).toContain(rules);
+        pagesWithRules.push(file);
+      }
+    }
+    expect(new Set(pagesWithRules)).toEqual(new Set(["404.html", "learn.html"]));
+  });
+
+  it("omits optional HTML end tags on fabric notes without touching other pages", () => {
+    const body =
+      "<main><p>One</p><p>Two</p><ul><li>Three</li><li>Four</li></ul>" +
+      "<dl><div><dt>Five</dt><dd>Six</dd></div></dl>" +
+      '<table><tbody><tr><th scope="row">A</th><td>B</td></tr></tbody></table></main>';
+    const notes = {
+      file: "fabrics.html",
+      title: "Notes",
+      description: "Notes",
+      page: {
+        kind: "content",
+        content: { kind: "article" },
+      } as StaticPage,
+    };
+    const { files } = assembleSite({
+      pages: [...sitePages(CATALOGUE), notes],
+      renderBody: () => body,
+      css: "p{}",
+      headers: HEADERS,
+    });
+    expect(files.get("fabrics.html")).toContain(
+      "<main><p>One<p>Two<ul><li>Three<li>Four</ul>" +
+        "<dl><div><dt>Five<dd>Six</div></dl>" +
+        '<table><tbody><tr><th scope="row">A</th><td>B</td></tbody></table></main>',
+    );
+    expect(files.get("index.html")).toContain(body);
+  });
+
   it("writes every page, _redirects and a _headers whose CSP holds the one stylesheet hash shared by all pages", () => {
     const site = assembleSite({ pages: sitePages(CATALOGUE), renderBody: fakeRender, css: "p{}", headers: HEADERS });
     expect([...site.files.keys()]).toEqual([
