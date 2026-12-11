@@ -8,7 +8,7 @@ afterEach(() => {
 
 it("preserves modified links and lazily builds one modal with ordered slides and active-only credits", () => {
   document.body.innerHTML =
-    '<h1>Example</h1><div class="draw"><a data-viewer href="/front.svg"><img alt="Front" src="/front.svg"></a></div><div class="media"><ul><li><a data-viewer data-caption="Pocket open" href="/large.webp"><picture><img alt="Pocket" src="/small.webp"></picture></a><span data-photo-credit><a href="https://example.org/review">Example Review</a></span></li></ul></div>';
+    '<h1>Example</h1><div class="draw"><a data-viewer href="/front.svg"><img alt="Front" src="/front.svg"></a></div><div class="media"><ul><li data-pv="1"><a data-viewer data-caption="Pocket open" href="/large.webp"><picture><img alt="Pocket" src="/small.webp"></picture></a><span data-photo-credit><a href="https://example.org/review">Example Review</a></span></li></ul></div>';
   const show = vi.spyOn(HTMLDialogElement.prototype, "showModal").mockImplementation(function (
     this: HTMLDialogElement,
   ) {
@@ -41,4 +41,42 @@ it("preserves modified links and lazily builds one modal with ordered slides and
   expect(document.activeElement).toBe(photo);
   (links[0] as HTMLAnchorElement).click();
   expect(document.querySelectorAll("dialog")).toHaveLength(1);
+});
+
+it("targets four quick arrows ahead, announces only on settling, and jumps Home/End instantly", () => {
+  document.body.innerHTML =
+    '<h1>Example</h1><div class="draw">' +
+    Array.from(
+      { length: 12 },
+      (_, i) => `<a data-viewer href="/view-${i}.svg"><img alt="View ${i + 1}" src="/view-${i}.svg"></a>`,
+    ).join("") +
+    "</div>";
+  vi.spyOn(HTMLDialogElement.prototype, "showModal").mockImplementation(function (this: HTMLDialogElement) {
+    this.open = true;
+  });
+  const scroll = vi.spyOn(HTMLElement.prototype, "scrollIntoView").mockImplementation(() => {});
+  initViewer(document);
+  document.querySelector<HTMLAnchorElement>("a[data-viewer]")?.click();
+  const dialog = document.querySelector("dialog");
+  const strip = dialog?.querySelector("ul");
+  if (!dialog || !strip) throw new Error("Missing viewer");
+  Object.defineProperty(strip, "clientWidth", { value: 100 });
+  const key = (key: string) =>
+    dialog.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+  for (let i = 0; i < 4; i++) key("ArrowRight");
+  expect(scroll.mock.contexts.at(-1)).toBe(strip.children[4]);
+  strip.scrollLeft = 200;
+  strip.dispatchEvent(new Event("scroll"));
+  expect(dialog.querySelector('[role="status"]')?.textContent).toContain("1 of 12");
+  strip.scrollLeft = 400;
+  strip.dispatchEvent(new Event("scrollend"));
+  expect(dialog.querySelector('[role="status"]')?.textContent).toContain("5 of 12");
+  for (const [name, text] of [
+    ["Home", "1 of 12"],
+    ["End", "12 of 12"],
+  ]) {
+    key(name ?? "");
+    expect(scroll.mock.lastCall?.[0]).toMatchObject({ behavior: "instant" });
+    expect(dialog.querySelector('[role="status"]')?.textContent).toContain(text);
+  }
 });

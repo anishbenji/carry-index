@@ -97,6 +97,7 @@ const TAIL = "}catch{}}";
 
 function composeBoot(units: boolean, controlsPath?: string): string {
   const hasPath = controlsPath !== undefined;
+  const bag = units && controlsPath?.includes("/controls-bag-");
   if (hasPath && !SCRIPT_PATH.test(controlsPath)) {
     throw new Error(`the controls path ${JSON.stringify(controlsPath)} must be a hashed /assets/*.js file`);
   }
@@ -113,12 +114,15 @@ function composeBoot(units: boolean, controlsPath?: string): string {
     ...(units ? ['L=()=>D.readyState>"k"', "u", "f", "p"] : []),
     "l",
     "t",
+    ...(bag ? ["b"] : []),
   ];
   // A block, not a function: `let` keeps the names off `window` in fewer bytes.
   const head = `{let ${vars.join(",")};S.js=1+location.hash+[history.state];${hasPath ? "ontouchstart=e=>S.t=1;" : ""}`;
   // With units and a path, the one ready state handler also runs the last units pass (`f`, set only when imperial).
   const load = hasPath ? `D.onreadystatechange=()=>${units ? `T(h,${LOAD_CAP},f&&f())` : `T(h,${LOAD_CAP})`};` : "";
-  return `${head}${load}${THEME}${units ? unitsPart(hasPath) : ""}${TAIL}`;
+  // A short radio id keeps hash selection before first paint inside the unchanged 1KB boot budget.
+  const version = bag ? 'b=()=>{t=D.getElementById("r"+location.hash.slice(1));t?t.checked=1:L()&&A(b)};b();' : "";
+  return `${head}${load}${version}${THEME}${units ? unitsPart(hasPath) : ""}${TAIL}`;
 }
 
 /**

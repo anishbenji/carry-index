@@ -7,7 +7,7 @@
 @import "./card.css";
 /* Bold row headers in a table body: fabric-note tables render `tbody th[scope="row"]` at normal weight (while
    `th[scope="rowgroup"]` stays bold), whereas the listing's comparison table (here) and the bag pages' versions table
-   (in `bag.css`) set explicit `font-weight: 700`, scoped to their wrappers' classes so the build's guard sees them. */
+   (in `card.css`) set explicit `font-weight: 700`, scoped to their wrappers' classes so the build's guard sees them. */
 .table-scroll tbody th {
   font-weight: 700;
 }

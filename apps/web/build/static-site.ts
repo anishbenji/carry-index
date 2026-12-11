@@ -319,8 +319,8 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       if (options.notes !== undefined && !notes) this.error("cj-static-site: buildStart did not load the notes");
       const sheets = Object.values(bundle).filter((file) => file.type === "asset" && file.fileName.endsWith(".css"));
       // The shared sheet (`src/styles.css`) and, when built, the bag pages' sheet (`src/bag.css`, entry `styles-bag`),
-      // which imports the shared one and adds the bag pages' rules, and the listing's (`src/listing.css`, entry
-      // `styles-listing`), which imports the bag sheet and adds the listing's own.
+      // which composes the shared, gallery and card rules, and the listing's (`src/listing.css`, entry
+      // `styles-listing`), which composes shared and card rules before its own.
       const isSheet = (entry: string, source: string) => (file: (typeof sheets)[number]) =>
         file.type === "asset" &&
         // Both lists can be absent on an asset another plugin emits; then it is not that sheet.

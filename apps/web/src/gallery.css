@@ -39,10 +39,11 @@ div.card .vsw {
   line-height: 1;
 }
 div.card .vsw::before {
-  inset: -0.625rem;
+  inset: -1.25rem -0.625rem auto;
+  height: 2.75rem;
 }
 div.card .vsw input {
-  inset: -0.625rem;
+  inset: -1.25rem -0.625rem auto;
   width: 2.75rem;
   height: 2.75rem;
   border-radius: 0;
@@ -64,8 +65,8 @@ div.card .vsw input {
 }
 .media {
   --ph: min(78cqw, 22rem);
-  display: flex;
-  overflow-x: auto;
+  display: var(--md, flex);
+  overflow: auto hidden;
   scroll-snap-type: x mandatory;
   overscroll-behavior-x: contain;
   border-bottom: 1px solid var(--line);
@@ -75,21 +76,25 @@ div.card .media .draw {
   grid-template-rows: 1fr auto;
   flex: 0 0 86%;
   height: auto;
-  min-height: calc(var(--ph) + 2.0625rem);
+  min-height: var(--mh, calc(var(--ph) + 2.0625rem));
   scroll-snap-align: start;
   border: 0;
 }
 div.card .media .draw .dviews {
-  min-height: 0;
+  /* Enlarged dimension labels need the same reserved height in either view. */
+  min-height: var(--dh, 12rem);
 }
 .media ul {
-  display: contents;
+  display: var(--photos, contents);
   list-style: none;
 }
 .media li {
   position: relative;
   flex: none;
-  width: calc(var(--ph) * var(--pw));
+  width: max-content;
+  min-width: calc(var(--ph) * var(--pw));
+  max-width: var(--ph);
+  --pd: grid;
   scroll-snap-align: start;
   border-left: 1px solid var(--line);
   display: grid;
@@ -100,27 +105,38 @@ div.card .media .draw .dviews {
   display: block;
   height: var(--ph);
   width: calc(var(--ph) * var(--pw));
+  min-width: 100%;
+  max-width: 100%;
   object-fit: cover;
   object-position: var(--px) 50%;
 }
 .photo-caption {
   display: block;
   padding: 0.5rem 0.75rem;
-  height: 2.0625rem;
+  min-height: 2.0625rem;
+  width: max-content;
+  max-width: 100%;
   font-size: 0.75rem;
   line-height: 1.4;
   color: #182739;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+}
+.photo-note {
+  display: none;
+}
+.media-col .credit [data-pv] {
+  --pd: inline;
+  margin-right: 0.5rem;
 }
 .media-col .credit {
+  display: var(--credit, block);
   padding: 0.5rem 1.25rem;
   font-size: 0.75rem;
   color: var(--ink-soft);
 }
 .morep {
-  display: none;
+  --pd: none;
+  display: var(--pd);
 }
 @media (max-width: 899px) {
   div.card .draw .dviews {
@@ -152,7 +168,7 @@ div.card .media .draw .dviews {
     border-right: 1px solid var(--line);
   }
   .media {
-    display: block;
+    display: var(--md, block);
     overflow: visible;
   }
   div.card .media .draw {
@@ -164,14 +180,21 @@ div.card .media .draw .dviews {
     min-height: 16rem;
   }
   .media ul {
-    display: grid;
+    display: var(--photos, grid);
     padding: 0;
     grid-template-columns: 1fr 1fr;
     gap: 1px;
     background: var(--line);
   }
+  /* Fill an odd row's vacant cell without giving the separator colour a whole tile. */
+  .media ul::after {
+    content: "";
+    background: var(--sheet);
+  }
   .media li {
     width: auto;
+    min-width: 0;
+    max-width: none;
     border: 0;
   }
   .media li img {
@@ -179,11 +202,9 @@ div.card .media .draw .dviews {
     height: auto;
     aspect-ratio: 1;
   }
-  .media-col:not(:has(.morep :checked)) .media li:nth-child(n + 5) {
-    display: none;
-  }
   .morep {
-    display: flex;
+    --pd: flex;
+    display: var(--pd);
     margin: 0.75rem 1.25rem 0;
     width: fit-content;
   }
@@ -282,6 +303,7 @@ div.card .media .draw .dviews {
   max-width: 92cqw;
   object-fit: contain;
   filter: var(--sk-filter);
+  translate: none;
 }
 .viewer .ph img {
   display: block;
@@ -333,7 +355,25 @@ div.card .media .draw .dviews {
   div.card .draw .fig-cap {
     grid-row: auto;
   }
-  div.card .vsw {
+  div.card .vsw,
+  .morep {
     display: none;
+  }
+}
+
+/* Line drawings follow the contrast palette, not saved site colours. */
+@media (forced-colors: active) {
+  .viewer figure > img {
+    filter: none;
+  }
+}
+@media (forced-colors: active) and (prefers-color-scheme: dark) {
+  .viewer figure > img {
+    filter: invert(1);
+  }
+}
+@media (forced-colors: active) {
+  :is(:root[data-theme], :root:not([data-theme])) :is(.media li, .viewer .ph) img {
+    mix-blend-mode: normal;
   }
 }

@@ -120,7 +120,7 @@ main > section,
   padding: 2rem 0;
   text-align: center;
 }
-/* The caption: what the drawing is, with the views switch under it. */
+/* The caption identifies the drawing; bag pages place their icon switch in the same row. */
 .fig-cap {
   display: flex;
   flex-wrap: wrap;
@@ -678,7 +678,7 @@ ul.refs {
 /* Windows contrast themes (forced colours) repaint backgrounds and text, not SVG art. A pressed toggle and a checked
    pill take the theme's highlight and an inset ring of two bands (HighlightText at the edge; ButtonText inside a
    toggle's, CanvasText inside a pill's) so they always show.
-   The line drawings keep a white tile, uninverted. */
+   Line drawings follow the contrast palette independently of the saved site theme. */
 @media (forced-colors: active) {
   .control-group button[aria-pressed="true"] {
     forced-color-adjust: none;
@@ -707,8 +707,6 @@ ul.refs {
     outline-color: CanvasText;
   }
   .vw img {
-    forced-color-adjust: none;
-    background: #fff;
     filter: none;
   }
 }
@@ -724,4 +722,10 @@ ul.refs {
 :root.theme-switching *::after {
   /* biome-ignore lint/complexity/noImportantStyles: it must beat every rule that sets a transition */
   transition: none !important;
+}
+
+@media (forced-colors: active) and (prefers-color-scheme: dark) {
+  .vw img {
+    filter: invert(1);
+  }
 }

@@ -15,8 +15,8 @@ export const PHOTO: NonNullable<PublicModel["photos"]>[number] = {
   viewer_caption: "Light, Heavy · Front pocket open",
   tile_label: "Light, Heavy · 36L shown",
   versions: [
-    { slug: "light", name: "Light" },
-    { slug: "heavy", name: "Heavy" },
+    { slug: "example-pack-30l-light", name: "Light" },
+    { slug: "example-pack-30l-heavy", name: "Heavy" },
   ],
   credit_text: "Example Review, edited",
   credit_url: "https://example.org/review",

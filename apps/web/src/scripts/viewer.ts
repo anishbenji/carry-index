@@ -1,12 +1,15 @@
 /** The native dialog owns modal focus, system close requests and browser pinch zoom. */
 export function initViewer(doc: Document): void {
-  const links = [...doc.querySelectorAll<HTMLAnchorElement>(".draw a[data-viewer], .media a[data-viewer]")];
-  if (!links.length || typeof HTMLDialogElement.prototype.showModal !== "function") return;
+  const allLinks = [...doc.querySelectorAll<HTMLAnchorElement>(".draw a[data-viewer], .media a[data-viewer]")];
+  if (!allLinks.length || typeof HTMLDialogElement.prototype.showModal !== "function") return;
+  let links = allLinks;
+  let selection = "";
   let dialog: HTMLDialogElement | undefined;
   let strip: HTMLUListElement;
   let status: HTMLSpanElement;
   let counter: HTMLSpanElement;
   let at = -1;
+  let target = -1;
   let opener: HTMLAnchorElement;
   const make = <K extends keyof HTMLElementTagNameMap>(tag: K, parent: HTMLElement, text?: string) => {
     const el = parent.appendChild(doc.createElement(tag));
@@ -15,6 +18,7 @@ export function initViewer(doc: Document): void {
   };
   const moved = () => {
     const i = Math.max(0, Math.min(links.length - 1, Math.round(strip.scrollLeft / (strip.clientWidth || 1))));
+    target = i;
     activate(i);
   };
   const activate = (i: number) => {
@@ -31,6 +35,7 @@ export function initViewer(doc: Document): void {
   };
   const show = (i: number, instant = false) => {
     if (i < 0 || i >= links.length) return;
+    target = i;
     strip.children[i]?.scrollIntoView({ behavior: instant ? "instant" : "auto", block: "nearest", inline: "start" });
     if (instant) activate(i);
   };
@@ -45,13 +50,13 @@ export function initViewer(doc: Document): void {
       b.setAttribute("aria-label", name);
       b.onclick = run;
     };
-    button("‹", "Previous", () => show(at - 1));
+    button("‹", "Previous", () => show(target - 1));
     counter = make("span", bar);
     counter.className = "viewer-count";
     status = make("span", bar);
     status.className = "sr-only";
     status.setAttribute("role", "status");
-    button("›", "Next", () => show(at + 1));
+    button("›", "Next", () => show(target + 1));
     button("✕", "Close", () => dialog?.close());
     strip = make("ul", dialog);
     strip.setAttribute("role", "list");
@@ -79,20 +84,37 @@ export function initViewer(doc: Document): void {
       img.loading = "lazy";
       img.removeAttribute("fetchpriority");
     }
-    strip.onscroll = moved;
-    dialog.onclose = () => opener.focus({ preventScroll: true });
+    strip.addEventListener("scrollend", moved);
+    dialog.onclose = () => {
+      const focus = opener.checkVisibility() ? opener : doc.querySelector<HTMLInputElement>(".bsw input:checked");
+      focus?.focus({ preventScroll: true });
+    };
     dialog.onkeydown = (e) => {
       if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-      const index = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: links.length - 1 }[e.key];
+      const index = { ArrowLeft: target - 1, ArrowRight: target + 1, Home: 0, End: links.length - 1 }[e.key];
       if (index === undefined) return;
       e.preventDefault();
-      show(index);
+      show(index, e.key === "Home" || e.key === "End");
     };
   };
-  for (const link of links)
+  for (const link of allLinks)
     link.addEventListener("click", (e) => {
       if (e.button !== 0 || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       e.preventDefault();
+      const version = doc.defaultView?.CSS.supports("selector(:has(*))")
+        ? (doc.querySelector<HTMLInputElement>(".bsw input:checked")?.value ?? "1")
+        : "all";
+      if (dialog && version !== selection) {
+        dialog.remove();
+        dialog = undefined;
+      }
+      selection = version;
+      links = allLinks.filter(
+        (item) =>
+          item.closest(".draw") ||
+          version === "all" ||
+          item.closest<HTMLElement>("li")?.dataset.pv?.split(" ").includes(version),
+      );
       if (!dialog) build();
       opener = link;
       opener.focus({ preventScroll: true });

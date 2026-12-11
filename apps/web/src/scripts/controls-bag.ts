@@ -1,4 +1,5 @@
 import { initBagControls } from "./controls-dom.ts";
+import { initGallery } from "./gallery.ts";
 import { initViewer } from "./viewer.ts";
 
 /**
@@ -7,6 +8,7 @@ import { initViewer } from "./viewer.ts";
  */
 const init = () => {
   initBagControls(document);
+  initGallery(document);
   initViewer(document);
 };
 
