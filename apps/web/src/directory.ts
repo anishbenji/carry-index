@@ -1,0 +1,97 @@
+import type { PublicModel } from "@cj/schema";
+import { BAGS_PATH } from "./routes.ts";
+
+/** A bag type's section of `/bags`: its name, and its id there, which is also its short address (ADR-0056). */
+interface TypeSection {
+  id: string;
+  name: string;
+}
+
+/** The bag types in the order of `docs/bag-types.md`, which is the order of the sections. */
+export const TYPE_SECTIONS: Readonly<Record<PublicModel["category"], TypeSection>> = {
+  backpack: { id: "backpacks", name: "Backpacks" },
+  sling: { id: "slings", name: "Slings" },
+  crossbody: { id: "crossbodies", name: "Crossbodies" },
+  "hip-pack": { id: "hip-packs", name: "Hip packs" },
+  messenger: { id: "messengers", name: "Messengers" },
+  satchel: { id: "satchels", name: "Satchels" },
+  briefcase: { id: "briefcases", name: "Briefcases" },
+  tote: { id: "totes", name: "Totes" },
+  duffel: { id: "duffels", name: "Duffels" },
+  weekender: { id: "weekenders", name: "Weekenders" },
+  "garment-bag": { id: "garment-bags", name: "Garment bags" },
+  roller: { id: "rollers", name: "Rollers" },
+  pouch: { id: "pouches", name: "Pouches" },
+  "dopp-kit": { id: "dopp-kits", name: "Dopp kits" },
+  "packing-cube": { id: "packing-cubes", name: "Packing cubes" },
+  "laptop-sleeve": { id: "laptop-sleeves", name: "Laptop sleeves" },
+};
+
+const byText = (a: string, b: string): number => {
+  const [x, y] = [a.toLowerCase(), b.toLowerCase()];
+  return x < y ? -1 : x > y ? 1 : 0;
+};
+
+/** The sections `/bags` shows: each type with a bag, in type order, its bags by maker then model. */
+export function directorySections(
+  models: readonly PublicModel[],
+): (TypeSection & { models: [PublicModel, ...PublicModel[]] })[] {
+  return Object.entries(TYPE_SECTIONS).flatMap(([category, section]) => {
+    const [first, ...rest] = models
+      .filter((model) => model.category === category && model.builds.length > 0)
+      .sort((a, b) => byText(a.brand, b.brand) || byText(a.name, b.name) || byText(a.slug, b.slug));
+    return first ? [{ ...section, models: [first, ...rest] }] : [];
+  });
+}
+
+/** The tokens a filter link matches on the bag as a whole (`scripts/listing-rules.ts`): its sub-styles and carry modes. */
+export const entryTokens = (model: PublicModel): string =>
+  [...(model.subStyles ?? []).map((style) => `s${style}`), ...model.carryModes.map((mode) => `c${mode}`)].join(" ");
+
+/** What a filter link matches on one version: its fabric, and its litres as stored. */
+export const versionTokens = (build: PublicModel["builds"][number]) => ({
+  t: `f${build.fabric}`,
+  vol: String(build.capacityLitres),
+});
+
+/**
+ * The `_redirects` rules of the types' short addresses: temporary, to the type's section while it has a bag, and to
+ * `/bags` once it has none but `published` (`data/published-addresses.json`) still promises the address. A type with a
+ * page of its own (`files`) has no rule. Cloudflare carries the query over.
+ */
+export function shortAddressRules(
+  models: readonly PublicModel[],
+  published: readonly string[],
+  files: readonly string[],
+): string {
+  const live = new Set(directorySections(models).map((section) => section.id));
+  return Object.values(TYPE_SECTIONS)
+    .filter(({ id }) => !files.includes(`${id}.html`) && (live.has(id) || published.includes(`/${id}`)))
+    .flatMap(({ id }) => {
+      const to = live.has(id) ? `${BAGS_PATH}#${id}` : BAGS_PATH;
+      return [`/${id} ${to} 302\n`, `/${id}/ ${to} 302\n`];
+    })
+    .join("");
+}
+
+/** A listing page's file and the bags it lists, with the versions it lists of each. */
+export interface ListedPage {
+  file: string;
+  models: readonly PublicModel[];
+}
+
+/**
+ * The main page of each listing that shows the same bags in the same versions as an earlier one (ADR-0056, point 5):
+ * by file, the file its canonical link names. `listings` is in order of precedence; a main page has no entry.
+ */
+export function mainListings(listings: readonly ListedPage[]): Map<string, string> {
+  const mains = new Map<string, string>();
+  const found = new Map<string, string>();
+  for (const { file, models } of listings) {
+    const key = JSON.stringify(models.flatMap((m) => m.builds.map((build) => [m.slug, build.slug].join(" "))).sort());
+    const main = found.get(key);
+    if (main === undefined) found.set(key, file);
+    else mains.set(file, main);
+  }
+  return mains;
+}

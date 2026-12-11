@@ -10,6 +10,7 @@ import { createRunnableDevEnvironment, resolveConfig } from "vite";
 import { bagStylesheet, listingStylesheet, maxBuilds } from "../src/build-switch.ts";
 import { chartGeometry, chartPoints, chartSlotCss } from "../src/chart.ts";
 import { pagePath } from "../src/content-routes.ts";
+import { shortAddressRules } from "../src/directory.ts";
 import type { renderBody } from "../src/render.tsx";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, themeBootScript } from "../src/scripts/boot.ts";
 import { baseAlignCss, loadDrawings } from "./drawings.ts";
@@ -157,6 +158,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
   let render: typeof renderBody | undefined;
   let notes: LoadedContent | undefined;
   let headers = "";
+  let published: string[] = [];
   let exportPath = "";
   let servedSheets = "";
   return {
@@ -206,6 +208,14 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         this.addWatchFile(file);
       }
       headers = readFileSync(options.headers, "utf8");
+      if (options.repo !== undefined) {
+        const addresses = join(options.repo, "data/published-addresses.json");
+        this.addWatchFile(addresses);
+        published = JSON.parse(readFileSync(addresses, "utf8")) as string[];
+        if (!Array.isArray(published) || !published.every((address) => typeof address === "string")) {
+          this.error("cj-static-site: data/published-addresses.json is not a list of addresses");
+        }
+      }
     },
     generateBundle(_output, bundle) {
       if (!catalogue || !render || !drawings)
@@ -272,6 +282,8 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       // checked with the larger, full snippet.
       const controls = scriptFiles.get("controls");
       if (allowed.has("controls") && !controls) this.error("cj-static-site: the controls script was not built");
+      const directory = scriptFiles.get("directory");
+      if (allowed.has("directory") && !directory) this.error("cj-static-site: the directory script was not built");
       const boot = controls ? bootScript(`/${controls}`) : undefined;
       const themeBoot = controls ? themeBootScript(`/${controls}`) : undefined;
       const overBudget = bootSnippetsOverBudget({ boot, "theme-only boot": themeBoot });
@@ -324,6 +336,12 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         ...(listingCss === undefined ? {} : { listingCss }),
         ...(bagCss === undefined ? {} : { bagCss }),
         headers,
+        ...(directory ? { directorySrc: `/${directory}` } : {}),
+        redirects: shortAddressRules(
+          catalogue.models,
+          published,
+          pages.map((page) => page.file),
+        ),
         // The bag drawings and the fabric notes' figures, each a cleaned file served from the site's own origin.
         assets: new Map([...drawings.files, ...(notes?.figures ?? [])]),
         ...(controls && boot && themeBoot
@@ -341,7 +359,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         else rmSync(file, { force: true });
       }
       const crawler = crawlerFiles(
-        pages.map((page) => page.file),
+        pages.filter((page) => page.canonical === undefined).map((page) => page.file),
         pageDates(catalogue, notes?.articles ?? []),
       );
       for (const [fileName, source] of [...site.files, ...crawler]) this.emitFile({ type: "asset", fileName, source });

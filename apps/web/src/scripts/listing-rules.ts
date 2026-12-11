@@ -1,0 +1,132 @@
+/**
+ * The rules of a shared listing link (ADR-0056): which query values count, which versions match them, and the order.
+ * Pure functions over plain data, with no DOM, so every listing reads a link the same way.
+ *
+ * Link form: `fabric`, `style` and `carry` hold comma-joined lowercase tokens; `volume` holds comma-joined whole-litre
+ * ranges `lo-hi` or `lo-` (0 to 999, lo ≤ hi, `hi` meaning up to but not including hi + 1); `sort` holds one key of
+ * `SORT`. Values within a key match any, keys combine, and a malformed value is dropped without dropping the rest.
+ *
+ * Data form: `data-t` holds tokens prefixed by their key's first letter (`sdaypack chand fuhmwpe`), `data-vol` a
+ * version's litres as stored: `22`, `24.5`, `60-125` (expanding) or `31,46.5,62` (sizes).
+ */
+
+/** Token groups (one per key present, any token matches), volume ranges [lo, end), and a sort key or "". */
+export interface State {
+  g: string[][];
+  v: [number, number][];
+  o: string;
+}
+
+/** Sort keys in links, each with the entry's data attributes (`dataset` names) read in order. */
+export const SORT: Readonly<Record<string, readonly string[]>> = {
+  "weight-asc": ["weightG"],
+  "weight-desc": ["weightMax", "weightG"],
+  "capacity-asc": ["capacityL"],
+  "capacity-desc": ["capacityMax", "capacityL"],
+  "price-asc": ["price"],
+  "gpl-asc": ["gpl"],
+  "maker-asc": ["maker"],
+};
+
+/** The volume bands offered, as link values in ascending order. */
+export const VOLUME_BANDS = ["0-9", "10-19", "20-24", "25-29", "30-34", "35-39", "40-49", "50-"] as const;
+
+/** A link longer than this is treated as bare: no real one comes near it. */
+const MAX_SEARCH = 1000;
+
+const TOKEN = /^[a-z0-9_-]{1,40}$/;
+
+const range = (value: string): [number, number] | undefined => {
+  const [, lo, hi] = /^(\d{1,3})-(\d{0,3})$/.exec(value) ?? [];
+  if (lo === undefined || (hi && +lo > +hi)) return undefined;
+  return [+lo, hi ? +hi + 1 : Number.POSITIVE_INFINITY];
+};
+
+/** The state a query string holds, or undefined when no key has a valid value. */
+export function parse(search: string): State | undefined {
+  if (search.length > MAX_SEARCH) return undefined;
+  const query = new URLSearchParams(search);
+  const values = (key: string): string[] => [...new Set((query.get(key) ?? "").split(","))];
+  const g = ["fabric", "style", "carry"]
+    .map((key) =>
+      values(key)
+        .filter((token) => TOKEN.test(token))
+        .map((token) => key.charAt(0) + token),
+    )
+    .filter((group) => group.length > 0);
+  const v = values("volume").flatMap((value) => {
+    const found = range(value);
+    return found ? [found] : [];
+  });
+  const sort = query.get("sort") ?? "";
+  const o = Object.hasOwn(SORT, sort) ? sort : "";
+  return g.length > 0 || v.length > 0 || o ? { g, v, o } : undefined;
+}
+
+/** The query string for a state; `parse(format(s))` equals `s`. */
+export function format(st: State): string {
+  const keys: Record<string, string> = { f: "fabric", s: "style", c: "carry" };
+  const parts = [
+    ...st.g.map((group) => `${keys[group[0]?.charAt(0) ?? ""]}=${group.map((token) => token.slice(1)).join()}`),
+    ...(st.v.length > 0
+      ? [`volume=${st.v.map(([lo, end]) => `${lo}-${end === Number.POSITIVE_INFINITY ? "" : end - 1}`).join()}`]
+      : []),
+    ...(st.o ? [`sort=${st.o}`] : []),
+  ];
+  return parts.length > 0 ? `?${parts.join("&")}` : "";
+}
+
+/**
+ * Whether one version passes: every token group has a token among the entry's and this version's `tokens`, and any
+ * volume the version can have is in a range.
+ */
+export function passes(st: State, tokens: string, vol: string): boolean {
+  const has = tokens.split(" ");
+  return (
+    st.g.every((group) => group.some((token) => has.includes(token))) &&
+    (st.v.length === 0 ||
+      vol.split(",").some((size) => {
+        const [low = Number.NaN, high = low] = size.split("-").map(Number);
+        return st.v.some(([lo, end]) => high >= lo && low < end);
+      }))
+  );
+}
+
+/**
+ * Blank last in either direction; numbers numerically, text ignoring case. As `compareSortValues`, which is not
+ * imported: code the two listing scripts shared would become a third file.
+ */
+export function compare(a = "", b = "", desc = false): number {
+  if (!a || !b) return a ? -1 : b ? 1 : 0;
+  const [x, y] = [a.toLowerCase(), b.toLowerCase()];
+  const order = Number(a) - Number(b) || (x < y ? -1 : x > y ? 1 : 0);
+  return desc ? -order : order;
+}
+
+/**
+ * The plan for entries under `st`: each entry is its versions' pass results and its sort value. `order` holds entry
+ * indices (ties keep page order); `hide` the entries with no passing version; `vhide` the failing versions of the
+ * entries that show.
+ */
+export function plan(
+  entries: readonly { m: readonly boolean[]; o?: string | undefined }[],
+  st: State,
+): { order: number[]; hide: boolean[]; vhide: boolean[][]; shown: number } {
+  const hide = entries.map((entry) => !entry.m.includes(true));
+  const order = entries.map((_, i) => i);
+  if (st.o) order.sort((a, b) => compare(entries[a]?.o, entries[b]?.o, st.o.endsWith("-desc")) || a - b);
+  return {
+    order,
+    hide,
+    vhide: entries.map((entry, i) => entry.m.map((pass) => !hide[i] && !pass)),
+    shown: hide.filter((hidden) => !hidden).length,
+  };
+}
+
+/** A volume value's label: "Under 10 L", "20–24 L", "50 L and over". */
+export function volumeLabel(value: string): string {
+  const [lo = 0, end = 0] = range(value) ?? [];
+  if (end === Number.POSITIVE_INFINITY) return `${lo} L and over`;
+  if (lo === 0) return `Under ${end} L`;
+  return `${lo === end - 1 ? lo : `${lo}–${end - 1}`} L`;
+}

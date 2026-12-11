@@ -33,7 +33,7 @@ import {
   usedBy,
 } from "./listing-view.ts";
 import { Litres, PerLitre, PerLitreRange, VolumeSpread, Weight, WeightSpread } from "./measures.tsx";
-import { bagPath, LISTING_PATH } from "./routes.ts";
+import { bagPath, LISTING_PATH, versionId } from "./routes.ts";
 import { SkipTarget } from "./SkipTarget.tsx";
 import { compareSortValues, distinctOptions } from "./scripts/sort-filter.ts";
 import { formatPounds } from "./scripts/units.ts";
@@ -875,7 +875,7 @@ export function BagPage(props: {
               <tbody>
                 <For each={s.versions}>
                   {(build) => (
-                    <tr>
+                    <tr id={versionId(build.slug)}>
                       <th scope="row">
                         {versionName(build)}
                         <Show
