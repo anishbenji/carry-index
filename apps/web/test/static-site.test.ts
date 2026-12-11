@@ -22,7 +22,7 @@ import { pagePath } from "../src/content-routes.ts";
 import { DRAWINGS, drawingFile } from "../src/drawings.ts";
 import { bagReferences, externalHref, formatDate, groupReferences, referenceName } from "../src/listing-view.ts";
 import { FAMILIES } from "../src/pages.tsx";
-import { BOOT_SCRIPT_MAX_BYTES, bootScript, themeBootScript } from "../src/scripts/boot.ts";
+import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript, themeBootScript } from "../src/scripts/boot.ts";
 
 const app = fileURLToPath(new URL("../", import.meta.url));
 const repo = fileURLToPath(new URL("../../../", import.meta.url));
@@ -129,6 +129,7 @@ describe("staticSite", () => {
     const bundle: Bundle = { [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } };
     generate(bundle);
     expect(Object.keys(bundle)).toEqual([]);
+    expect(emitted).toContain("index.html");
     expect(emitted).toContain("uhmwpe-backpacks.html");
     expect(emitted).toContain("404.html");
     expect(emitted.some((file) => /^bags\/[a-z0-9-]+\.html$/.test(file))).toBe(true);
@@ -440,7 +441,7 @@ describe("staticSite", () => {
     const bagControls = "assets/controls-bag-AbCdEfGh.js";
     const listingControls = "assets/listing-controls-AbCdEfGh.js";
     const full = bootScript(`/${bagControls}`);
-    const theme = themeBootScript(`/${controls}`);
+    const theme = footerBootScript(`/${controls}`);
     const listing = bootScript(`/${listingControls}`);
     const bundle: Bundle = {
       [sheet.fileName]: sheet,
@@ -455,6 +456,7 @@ describe("staticSite", () => {
     );
     for (const [page, expected] of [
       ["uhmwpe-backpacks.html", listing],
+      ["index.html", full],
       ["404.html", theme],
     ] as const) {
       const html = sources.get(page) ?? "";
@@ -475,13 +477,13 @@ describe("staticSite", () => {
     }
   }, 30_000);
 
-  it("gives the full boot snippet to every page with a unit label and the theme-only one to every other", async () => {
+  it("loads interactive units on measured pages and reads footer units on content pages", async () => {
     const { sources, generate } = await started(["controls", "listing"]);
     const controls = "assets/controls-AbCdEfGh.js";
     const bagControls = "assets/controls-bag-AbCdEfGh.js";
     const listingControls = "assets/listing-controls-AbCdEfGh.js";
     const full = bootScript(`/${bagControls}`);
-    const theme = themeBootScript(`/${controls}`);
+    const theme = footerBootScript(`/${controls}`);
     const listing = bootScript(`/${listingControls}`);
     generate({
       [sheet.fileName]: sheet,
@@ -798,7 +800,7 @@ describe("staticSite", () => {
     expect(sources.get(bag)).not.toContain("--a-m:");
     // Not in the served folder: a build artefact for the size rows only.
     const dir = join(out, "client.sheets");
-    expect(readdirSync(dir).sort()).toEqual(["bag.css", "listing.css", "notes.css", "shared.css"]);
+    expect(readdirSync(dir).sort()).toEqual(["bag.css", "home.css", "listing.css", "notes.css", "shared.css"]);
     expect(readFileSync(join(dir, "bag.css"), "utf8")).toBe(bagInlined);
     expect(readFileSync(join(dir, "listing.css"), "utf8")).toBe(listingInlined);
     expect([...sources.keys()].filter((file) => file.endsWith(".css"))).toEqual([]);
@@ -1068,7 +1070,7 @@ describe("staticSite", () => {
     // A stale generated sheet from an earlier build should still be cleaned when the new build omits it.
     writeFileSync(join(dir, "bag.css"), "stale{}", "utf8");
     generate({ [sheet.fileName]: sheet });
-    expect(readdirSync(dir).sort()).toEqual(["notes.css", "shared.css", "unrelated.txt"]);
+    expect(readdirSync(dir).sort()).toEqual(["home.css", "notes.css", "shared.css", "unrelated.txt"]);
     expect(readFileSync(join(dir, "unrelated.txt"), "utf8")).toBe("keep me");
   }, 30_000);
 });

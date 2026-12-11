@@ -20,6 +20,7 @@ const CONTENT = [
   "/fabrics/polyester",
   "/fabrics/compare",
   "/glossary",
+  "/learn",
   "/about",
   "/sources",
 ];
@@ -37,7 +38,7 @@ function expectHeadingsInOrder(levels: number[]): void {
   for (let i = 1; i < levels.length; i++) expect(levels[i] ?? 0).toBeLessThanOrEqual((levels[i - 1] ?? 0) + 1);
 }
 
-test("sitemap.xml lists the listing, every public bag page and every content page, each served with 200", async ({
+test("sitemap.xml lists home, the listing, every public bag page and every content page, each served with 200", async ({
   page,
 }) => {
   const response = await page.request.get("/sitemap.xml");
@@ -52,7 +53,7 @@ test("sitemap.xml lists the listing, every public bag page and every content pag
     .evaluateAll((links) => links.map((a) => a.getAttribute("href") ?? ""));
   expect(bags.length).toBeGreaterThan(0);
   expect([...new Set(paths)].sort(byCodeUnit)).toEqual(
-    [...new Set(["/uhmwpe-backpacks", ...bags, ...CONTENT])].sort(byCodeUnit),
+    [...new Set(["/", "/uhmwpe-backpacks", ...bags, ...CONTENT])].sort(byCodeUnit),
   );
   for (const path of paths) expect((await page.request.get(path)).status(), path).toBe(200);
   const robots = await page.request.get("/robots.txt");
@@ -125,8 +126,8 @@ const bodyLuminance = async (page: Page): Promise<number> => {
   return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
 };
 
-// ADR-0015 amendment (2026-11-30): the notes pages carry the theme-only boot snippet.
-test("on a fabric note the theme-only snippet follows the system theme, keeps the theme button's choice, and the page is complete with scripts off", async ({
+// Notes initialise the footer’s saved units and use the lightweight theme controls.
+test("on a fabric note the boot snippet follows the system theme, keeps the theme button's choice, and the page is complete with scripts off", async ({
   browser,
   page,
 }, testInfo) => {
@@ -136,7 +137,8 @@ test("on a fabric note the theme-only snippet follows the system theme, keeps th
   await page.goto(NOTE);
   const inline = await page.locator("script:not([src])").textContent();
   expect(inline).toContain("cj-theme");
-  expect(inline).not.toContain("cj-units");
+  expect(inline).toContain("cj-units");
+  await expect(page.locator("[data-units-set]")).toHaveCount(0);
 
   // No saved choice: no data-theme, and the system colour scheme wins.
   expect(await theme()).toBeUndefined();

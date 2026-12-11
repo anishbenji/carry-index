@@ -1,7 +1,7 @@
 import type { PublicModel } from "@cj/schema";
 import { render } from "@solidjs/web";
 import { afterEach, describe, expect, it } from "vitest";
-import { BagPage, ListingPage } from "../src/pages.tsx";
+import { BagPage, ListingPage, SiteLayout } from "../src/pages.tsx";
 import { BOOT_SCRIPT } from "../src/scripts/boot.ts";
 import { applyUnits } from "../src/scripts/controls-dom.ts";
 import { initListing } from "../src/scripts/listing-dom.ts";
@@ -253,11 +253,27 @@ describe("volume stays in litres in imperial", () => {
     });
   }
 
-  it("the listing's title block names litres in both unit systems", () => {
-    const { root } = mountListing();
-    expect([...(root.querySelectorAll(".titleblock .u-m, .titleblock .u-i") ?? [])].map((s) => s.textContent)).toEqual([
-      "litres · grams",
-      "litres · pounds",
-    ]);
+  it("the site footer names litres with both unit settings", () => {
+    const doc = document.implementation.createHTMLDocument("footer");
+    const stop = render(
+      () => (
+        <SiteLayout>
+          <p>content</p>
+        </SiteLayout>
+      ),
+      doc.body,
+    );
+    try {
+      for (const [units, label] of [
+        ["metric", "litres, grams"],
+        ["imperial", "litres, pounds"],
+      ] as const) {
+        applyUnits(doc, units);
+        const suffix = doc.documentElement.dataset.units === "imperial" ? "i" : "m";
+        expect(doc.querySelector(`.site-footer .foot-${suffix}`)?.textContent).toBe(label);
+      }
+    } finally {
+      stop();
+    }
   });
 });

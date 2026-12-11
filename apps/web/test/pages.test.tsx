@@ -38,27 +38,26 @@ describe("SiteLayout", () => {
       </SiteLayout>
     ));
     try {
-      const current = [...root.querySelectorAll('nav a[aria-current="page"]')];
-      expect(current.map((a) => [a.getAttribute("href"), a.textContent])).toEqual([["/uhmwpe-backpacks", "Backpacks"]]);
+      const current = [...root.querySelectorAll('nav[aria-label="Site"] a[aria-current="true"]')];
+      expect(current.map((a) => [a.getAttribute("href"), a.textContent])).toEqual([["/bags", "Bags"]]);
       expect(text(root.querySelector("nav a"))).toBe("Carry Journal");
     } finally {
       done();
     }
   });
 
-  it("has exactly four links, in order, after the wordmark", () => {
+  it("has exactly three links, in order, after the wordmark", () => {
     const { root, done } = mount(() => (
       <SiteLayout>
         <p>content</p>
       </SiteLayout>
     ));
     try {
-      const links = [...root.querySelectorAll("nav a:not(.wordmark)")];
+      const links = [...root.querySelectorAll('nav[aria-label="Site"] a:not(.wordmark)')];
       expect(links.map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
-        ["Backpacks", "/uhmwpe-backpacks"],
-        ["Fabrics", "/fabrics"],
+        ["Bags", "/bags"],
+        ["Learn", "/learn"],
         ["About", "/about"],
-        ["Sources", "/sources"],
       ]);
     } finally {
       done();
@@ -66,21 +65,30 @@ describe("SiteLayout", () => {
   });
 
   it("marks one nav link per page: its own, or its section on a fabric note, the glossary and a bag page", () => {
-    const hrefs = ["/uhmwpe-backpacks", "/fabrics", "/about", "/sources"];
+    const hrefs = ["/", "/bags", "/learn", "/about"];
     const marked = (current: string | undefined) =>
       hrefs.flatMap((href) => {
         const mark = navCurrent(current, href);
         return mark === undefined ? [] : [[href, mark]];
       });
-    expect(marked("/uhmwpe-backpacks")).toEqual([["/uhmwpe-backpacks", "page"]]);
-    expect(marked("/fabrics")).toEqual([["/fabrics", "page"]]);
-    for (const note of ["/fabrics/ultra", "/fabrics/graflyte", "/fabrics/x-pac", "/fabrics/compare", "/glossary"]) {
-      expect(marked(note), note).toEqual([["/fabrics", "true"]]);
+    expect(marked("/")).toEqual([["/", "page"]]);
+    expect(marked("/bags")).toEqual([["/bags", "page"]]);
+    expect(marked("/learn")).toEqual([["/learn", "page"]]);
+    for (const note of [
+      "/fabrics",
+      "/fabrics/ultra",
+      "/fabrics/graflyte",
+      "/fabrics/x-pac",
+      "/fabrics/compare",
+      "/glossary",
+    ]) {
+      expect(marked(note), note).toEqual([["/learn", "true"]]);
     }
     expect(marked("/about")).toEqual([["/about", "page"]]);
-    expect(marked("/sources")).toEqual([["/sources", "page"]]);
-    expect(marked("/bags/example-pack-30l")).toEqual([["/uhmwpe-backpacks", "true"]]);
-    // The 404 page passes no current path.
+    expect(marked("/sources")).toEqual([["/about", "true"]]);
+    for (const bag of ["/uhmwpe-backpacks", "/backpacks", "/backpacks/uhmwpe", "/totes", "/bags/example-pack-30l"]) {
+      expect(marked(bag), bag).toEqual([["/bags", "true"]]);
+    }
     expect(marked(undefined)).toEqual([]);
   });
 
@@ -125,14 +133,14 @@ describe("SiteLayout", () => {
     }
   });
 
-  it("puts a header linking to the listing before the page's main landmark", () => {
+  it("puts a header linking home before the page's main landmark", () => {
     const { root, done } = mount(() => (
       <SiteLayout>
         <p>content</p>
       </SiteLayout>
     ));
     try {
-      expect(root.querySelector("header a")?.getAttribute("href")).toBe("/uhmwpe-backpacks");
+      expect(root.querySelector("header a")?.getAttribute("href")).toBe("/");
       expect(text(root.querySelector("main"))).toBe("content");
     } finally {
       done();
@@ -1255,18 +1263,15 @@ describe("largestView", () => {
     }
   });
 
-  it("gives the title block's units line both unit systems", () => {
+  it("gives the footer’s units line both unit systems", () => {
     const { root, done } = mount(() => (
-      <ListingPage
-        models={CATALOGUE.models}
-        section={CATALOGUE.section}
-        references={CATALOGUE.references}
-        drawings={{}}
-      />
+      <SiteLayout>
+        <p>content</p>
+      </SiteLayout>
     ));
     try {
-      const pair = (el: Element | null) => [...(el?.querySelectorAll(".u-m, .u-i") ?? [])].map((s) => s.textContent);
-      expect(pair(root.querySelector(".titleblock div:last-child"))).toEqual(["litres · grams", "litres · pounds"]);
+      const pair = [...root.querySelectorAll(".site-footer .foot-m, .site-footer .foot-i")].map((s) => s.textContent);
+      expect(pair).toEqual(["litres, grams", "litres, pounds"]);
     } finally {
       done();
     }

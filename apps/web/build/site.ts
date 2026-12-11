@@ -3,9 +3,10 @@ import type { PublicCatalogue } from "@cj/schema";
 import { pagePath, SITE_ORIGIN } from "../src/content-routes.ts";
 import { mainListings } from "../src/directory.ts";
 import type { DrawingSet } from "../src/drawings.ts";
+import { LANDING_DESCRIPTION } from "../src/landing.ts";
 import { makerLine } from "../src/listing-view.ts";
 import type { StaticPage } from "../src/render.tsx";
-import { BAGS_FILE, bagFile, HOME_REDIRECT, LISTING_FILE, NOT_FOUND_FILE } from "../src/routes.ts";
+import { BACKPACKS_FILE, BAGS_FILE, bagFile, HOME_FILE, LISTING_FILE, NOT_FOUND_FILE } from "../src/routes.ts";
 import { listingRanks } from "../src/view.ts";
 import { cspPolicy, hasExternalScripts, inlineHashes, sha256, withCsp } from "./csp.ts";
 
@@ -97,6 +98,12 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
     { file: BAGS_FILE, models: catalogue.models },
   ]).get(BAGS_FILE);
   return [
+    {
+      file: HOME_FILE,
+      title: SITE,
+      description: LANDING_DESCRIPTION,
+      page: { kind: "home", models: catalogue.models, backpacks: false },
+    },
     {
       file: LISTING_FILE,
       title: `UHMWPE backpacks · ${SITE}`,
@@ -206,7 +213,7 @@ export const SHEETS = ["shared", "bag", "listing"] as const;
 export type SheetName = (typeof SHEETS)[number];
 
 /** Every stylesheet file the build writes into `<outDir>.sheets/<name>.css` (`notes` is `shared` with note extras). */
-export const SERVED_SHEET_NAMES = ["notes", ...SHEETS] as const;
+export const SERVED_SHEET_NAMES = ["notes", "home", ...SHEETS] as const;
 
 /** Which inline stylesheet a page takes: the listing and the directory the listing's, a bag page the bag sheet, every other the shared one. */
 export const sheetFor = (page: StaticPage): SheetName =>
@@ -377,15 +384,17 @@ const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0
  * given, a page with a listing on it (`hasListingSurface`) takes that. The build fails if a page
  * has an inline style or script whose hash is not in that set, if the set holds a hash no page uses, or if a page on a
  * smaller sheet has every class of a selector in a rule only a larger sheet has (it would lose that rule). Writes
- * `_headers` with that policy and `_redirects` with the home redirect. Fails if a stylesheet is over the CSS budget
+ * `_headers` with that policy and `_redirects` with the short-address rules. Fails if a stylesheet is over the CSS budget
  * (the listing sheet holds every rule, so it is the whole site's CSS). Returns the sheets as pages are given them, by
- * name (`notes` for the shared sheet with the note extras), so the build can write them where the size check measures
- * them.
+ * name, so the size check can measure them. The two shared sheets bound their per-page variants with optional note
+ * rules still present.
  */
 export function assembleSite(options: {
   pages: readonly PageSpec[];
   renderBody: (page: StaticPage) => string;
   css: string;
+  /** The home page’s stylesheet; without it the home page takes the shared rules. */
+  homeCss?: string;
   /** The bag pages' stylesheet; without it they take `listingCss`, or `css`. */
   bagCss?: string;
   /** The listing's stylesheet; without it the listing takes `css`. */
@@ -393,7 +402,7 @@ export function assembleSite(options: {
   headers: string;
   /** `/bags`'s hashed script, in a template there for the controls to insert. */
   directorySrc?: string;
-  /** `_redirects` rules after the home redirect (`shortAddressRules`). */
+  /** `_redirects` rules from `shortAddressRules`. */
   redirects?: string;
   /** Other files to ship as they are, by site path (the cleaned drawings). */
   assets?: ReadonlyMap<string, string>;
@@ -458,7 +467,9 @@ export function assembleSite(options: {
   if (options.bagCss !== undefined) whole.bag = options.bagCss;
   if (options.listingCss !== undefined) whole.listing = options.listingCss;
   const ladder = SHEETS.filter((name) => whole[name] !== undefined);
-  for (const sheet of Object.values(whole)) {
+  const hasHome = options.pages.some(({ page }) => page.kind === "home");
+  const homeCss = withoutNotes(withoutNoteExtras(options.homeCss ?? options.css));
+  for (const sheet of [...Object.values(whole), ...(hasHome ? [homeCss] : [])]) {
     const cssBytes = edgeBytes(sheet);
     if (cssBytes > CSS_BUDGET_BYTES) {
       throw new Error(`the stylesheet is ${cssBytes} B at edge compression, over the 10 KB whole-site CSS budget (N2)`);
@@ -499,18 +510,34 @@ export function assembleSite(options: {
       ],
     ]),
   );
-  const given = [...served.values()];
+  if (hasHome) served.set("home", homeCss);
+  // Shared documents take only the optional note rules matched by their rendered markup.
+  const optionalNotes = (css: string, body: string) => {
+    const classes = classesUsed(body);
+    for (const [flag, keep] of [
+      ["note-overview", ["note-links", "sources-count", "makers"].some((name) => classes.has(name))],
+      ["source-list", classes.has("srclist")],
+      ["note-code", /<code[\s>]/.test(body)],
+    ] as const)
+      css = withoutFlagBlocks(css, flag, flag, keep);
+    return css;
+  };
+  const actualStyles = new Set<string>();
   const snippets = [options.inlineScript, options.themeScript, options.listingScript].filter(
     (text) => text !== undefined,
   );
   const site = {
-    styles: [...new Set(given.map(sha256))].sort(byCodeUnit),
+    // Explicit bag, listing and home sheets must each be used when they are given.
+    styles: [
+      ...new Set([...served].filter(([name]) => name !== "notes" && name !== "shared").map(([, css]) => sha256(css))),
+    ],
     scripts: [...new Set(snippets.map(sha256))].sort(byCodeUnit),
   };
   const used = new Set<string>();
   const files = new Map<string, string>();
   // Every page's boot snippet loads the controls module from the site's origin.
   let usesSelfScripts = options.scriptSrc !== undefined;
+  const backpacks = options.pages.some(({ file }) => file === BACKPACKS_FILE);
   for (const spec of options.pages) {
     if (files.has(spec.file)) throw new Error(`two pages write ${spec.file}`);
     const sheet = sheetOf(spec.page);
@@ -520,14 +547,21 @@ export function assembleSite(options: {
       spec.page.kind === "bags" && directorySrc !== undefined
         ? `<template><script type="module" src="${directorySrc}"></script></template>`
         : "";
-    const documentOf = (body: string): string => {
+    const documentOf = (body: string) => {
       // The controls insert a page's template, so none but the build's own may be there.
       if (/<template\b/i.test(body.replace(late, "")))
         throw new Error(`${spec.file}: a page's body holds a <template>`);
       const docOptions: Parameters<typeof documentHtml>[0] = {
         ...spec,
         body,
-        css: sheet !== "shared" ? (served.get(sheet) as string) : needsNoteExtras(body) ? notes : lite,
+        css:
+          spec.page.kind === "home"
+            ? homeCss
+            : sheet !== "shared"
+              ? (served.get(sheet) as string)
+              : needsNoteExtras(body)
+                ? optionalNotes(notes, body)
+                : optionalNotes(lite, body),
       };
       const snippet =
         options.listingScript !== undefined && hasListingSurface(body)
@@ -536,18 +570,19 @@ export function assembleSite(options: {
             ? options.themeScript
             : options.inlineScript;
       if (snippet !== undefined) docOptions.inlineScript = snippet;
-      return documentHtml(docOptions);
+      return { html: documentHtml(docOptions), css: docOptions.css };
     };
-    let body = options.renderBody(spec.page) + late;
-    let html = documentOf(body);
+    let body = options.renderBody(spec.page.kind === "home" ? { ...spec.page, backpacks } : spec.page) + late;
+    let { html, css } = documentOf(body);
     if (spec.page.kind === "bags" && edgeBytes(html) > DIRECTORY_BRIEF_BYTES) {
       body = options.renderBody({ ...spec.page, brief: true }) + late;
-      html = documentOf(body);
+      ({ html, css } = documentOf(body));
     }
+    if (sheet === "shared") actualStyles.add(sha256(css));
     files.set(spec.file, html);
     const hashes = inlineHashes(html);
     for (const [kind, list, allowed] of [
-      ["style", hashes.styles, site.styles],
+      ["style", hashes.styles, [...site.styles, ...actualStyles]],
       ["script", hashes.scripts, site.scripts],
     ] as const) {
       for (const h of list) {
@@ -558,7 +593,15 @@ export function assembleSite(options: {
     const pageClasses = classesUsed(body);
     const pageAttributes = attributesUsed(body);
     const pageIds = idsUsed(body);
-    const misplaced = (lacks.get(sheet) ?? []).filter(
+    const candidates =
+      spec.page.kind === "home" && options.homeCss !== undefined
+        ? ladder.slice(1).flatMap((larger) =>
+            largerOnlySelectors(homeCss, whole[larger] as string)
+              .filter((entry) => entry.classes.length > 0)
+              .map((entry) => ({ ...entry, larger })),
+          )
+        : (lacks.get(sheet) ?? []);
+    const misplaced = candidates.filter(
       (entry) =>
         entry.classes.every((name) => pageClasses.has(name)) &&
         entry.attributes.every((name) => pageAttributes.has(name)) &&
@@ -574,7 +617,7 @@ export function assembleSite(options: {
   }
   const stray = [...site.styles, ...site.scripts].filter((h) => !used.has(h));
   if (stray.length > 0) throw new Error(`the site's CSP set holds hashes no page uses: ${stray.join(" ")}`);
-  const hashes = { scripts: site.scripts, styles: site.styles };
+  const hashes = { scripts: site.scripts, styles: [...new Set([...site.styles, ...actualStyles])].sort(byCodeUnit) };
   for (const [file, text] of options.assets ?? []) {
     if (files.has(file)) throw new Error(`two files write ${file}`);
     files.set(file, text);
@@ -585,6 +628,6 @@ export function assembleSite(options: {
     ...(options.fontHref !== undefined ? { selfFonts: true } : {}),
   });
   files.set("_headers", withCsp(options.headers, policy));
-  files.set("_redirects", HOME_REDIRECT + (options.redirects ?? ""));
+  files.set("_redirects", options.redirects ?? "");
   return { files, policy, served };
 }

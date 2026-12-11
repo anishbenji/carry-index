@@ -609,27 +609,6 @@ th[aria-sort="descending"] .sort-ind::after {
 .about-p + .about-p {
   margin-top: 0.625rem;
 }
-.titleblock {
-  border: 1.5px solid var(--edge);
-  display: grid;
-  font-size: 0.6875rem;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-}
-.titleblock > div {
-  padding: 0.625rem 0.875rem;
-}
-.titleblock > div + div {
-  border-top: 1px solid var(--line);
-}
-.titleblock b {
-  display: block;
-  font-size: 0.8125rem;
-  letter-spacing: 0.02em;
-  color: var(--ink);
-}
-
 @media (min-width: 520px) {
   .fabric-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -646,13 +625,6 @@ th[aria-sort="descending"] .sort-ind::after {
   .fabric-strip {
     margin: 0 -3rem;
     padding: 3.5rem 3rem;
-  }
-  .titleblock {
-    grid-template-columns: 2fr 1fr;
-  }
-  .titleblock > div + div {
-    border-top: 0;
-    border-left: 1px solid var(--line);
   }
 }
 @media (min-width: 1100px) {

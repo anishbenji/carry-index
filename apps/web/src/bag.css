@@ -4,6 +4,7 @@
    use lives here once. The build inlines this sheet into the bag pages and fails if a bag page uses a class defined
    only in the listing's sheet. Order matters: these rules come before every listing rule in the listing's sheet. */
 @import "./styles.css";
+@import "./measured.css";
 /* For and Against, and the comparison table's best and weakest marks. */
 :root {
   --good: #1f7a4d;
@@ -38,33 +39,7 @@ main > section,
   padding: 2.75rem 0;
   border-top: 1px solid var(--line);
 }
-.control-group {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 0.375rem;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-/* A pressed toggle (the units switch, the class chips) is filled. */
-.control-group button[aria-pressed="true"] {
-  background: var(--ink);
-  color: var(--sheet);
-  border-color: var(--ink);
-}
-/* The units switch: two parts of one pill (they may still wrap, at 200% text on the narrowest phone). */
-.seg {
-  gap: 0;
-}
-.seg button + button {
-  margin-left: -1px;
-  border-radius: 0 999px 999px 0;
-}
-.seg button:first-of-type {
-  border-radius: 999px 0 0 999px;
-}
 @media (prefers-reduced-motion: no-preference) {
-  .control-group button,
   .pill {
     transition:
       background-color 120ms ease,
@@ -676,28 +651,8 @@ ul.refs {
     flex-basis: 100%;
   }
 }
-[data-unit],
-.litres {
-  font-variant-numeric: tabular-nums;
-}
-/* Windows contrast themes (forced colours) repaint backgrounds and text, not SVG art. A pressed toggle and a checked
-   pill take the theme's highlight and an inset ring of two bands (HighlightText at the edge; ButtonText inside a
-   toggle's, CanvasText inside a pill's) so they always show.
-   The line drawings keep a white tile, uninverted. */
+/* Windows contrast themes leave the drawings on white and give the checked pill a two-band highlight ring. */
 @media (forced-colors: active) {
-  .control-group button[aria-pressed="true"] {
-    forced-color-adjust: none;
-    background: Highlight;
-    color: HighlightText;
-    border-color: Highlight;
-    box-shadow:
-      inset 0 0 0 1.5px HighlightText,
-      inset 0 0 0 3px ButtonText;
-  }
-  /* forced-color-adjust is inherited, so the focus ring inside would keep the site's orange: use the theme's. */
-  .control-group button[aria-pressed="true"]:focus-visible {
-    outline-color: CanvasText;
-  }
   .pill:has(input:checked) {
     forced-color-adjust: none;
     background: Highlight;
@@ -716,11 +671,6 @@ ul.refs {
     background: #fff;
     filter: none;
   }
-}
-/* Both unit systems are in the markup where text is not a measurement span (labels, chart ticks); CSS shows one. */
-:root[data-units="imperial"] .u-m,
-:root:not([data-units="imperial"]) .u-i {
-  display: none;
 }
 /* No transition runs for a theme change: the controls script sets this class while the colours swap. */
 /* biome-ignore lint/style/noDescendingSpecificity: it sets transition alone, with !important, so order cannot matter */

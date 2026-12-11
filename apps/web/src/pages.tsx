@@ -12,8 +12,10 @@ import {
   FABRICS_PATH,
   fabricPath,
   GLOSSARY_PATH,
+  LEARN_PATH,
   SOURCES_PATH,
 } from "./content-routes.ts";
+import { TYPE_SECTIONS } from "./directory.ts";
 import type { DrawingSet } from "./drawings.ts";
 import { DRAWINGS } from "./drawings.ts";
 import { fabricGrade, formatFabric } from "./format.ts";
@@ -33,7 +35,7 @@ import {
   usedBy,
 } from "./listing-view.ts";
 import { Litres, PerLitre, PerLitreRange, VolumeSpread, Weight, WeightSpread } from "./measures.tsx";
-import { bagPath, LISTING_PATH, versionId } from "./routes.ts";
+import { BAGS_PATH, bagPath, HOME_PATH, LISTING_PATH, versionId } from "./routes.ts";
 import { SkipTarget } from "./SkipTarget.tsx";
 import { compareSortValues, distinctOptions } from "./scripts/sort-filter.ts";
 import { formatPounds } from "./scripts/units.ts";
@@ -48,28 +50,55 @@ import { listingRanks, listingStats, modelSummary, modelsByLightest, poundsOf, v
  * `data-unit` and `data-v` (the scripts slice's markup contract); the text is the metric default.
  */
 
-/** The site's sections. The other fabric pages, the glossary included, are in the fabric notes' own nav. */
 const NAV = [
-  { label: "Backpacks", href: LISTING_PATH },
-  { label: "Fabrics", href: FABRICS_PATH },
+  { label: "Bags", href: BAGS_PATH },
+  { label: "Learn", href: LEARN_PATH },
   { label: "About", href: ABOUT_PATH },
-  { label: "Sources", href: SOURCES_PATH },
 ] as const;
 
-/**
- * Which nav link is current for a page's path: the link to the page itself ("page"); else the current section
- * ("true"): "Fabrics" on a fabric note or the glossary, "Backpacks" on a bag page. At most one link is marked.
- */
+const BAG_SECTION_PATHS = new Set(Object.values(TYPE_SECTIONS).map(({ id }) => `/${id}`));
+
+/** The page itself is marked "page". A deeper page marks its parent section "true". */
 export function navCurrent(current: string | undefined, href: string): "page" | "true" | undefined {
   if (current === href) return "page";
-  const inFabrics = current === GLOSSARY_PATH || current?.startsWith(`${FABRICS_PATH}/`) === true;
-  const section = inFabrics ? FABRICS_PATH : current?.startsWith("/bags/") ? LISTING_PATH : undefined;
-  return section === href ? "true" : undefined;
+  if (current === undefined) return undefined;
+  if (current === FABRICS_PATH || current === GLOSSARY_PATH || current.startsWith(`${FABRICS_PATH}/`)) {
+    return href === LEARN_PATH ? "true" : undefined;
+  }
+  if (current === SOURCES_PATH) return href === ABOUT_PATH ? "true" : undefined;
+  if (
+    current === LISTING_PATH ||
+    current.startsWith(`${BAGS_PATH}/`) ||
+    current.startsWith("/backpacks/") ||
+    BAG_SECTION_PATHS.has(current)
+  )
+    return href === BAGS_PATH ? "true" : undefined;
+  return undefined;
+}
+
+function SiteFooter() {
+  return (
+    <footer class="site-footer">
+      <nav aria-label="Footer">
+        <For each={NAV}>{(item) => <a href={item.href}>{item.label}</a>}</For>
+        <a href={SOURCES_PATH}>Sources</a>
+      </nav>
+      <p>
+        Units: <span class="foot-m">litres, grams</span>
+        <span class="foot-i">litres, pounds</span>
+      </p>
+      <p>Information comes from makers’ published specs, public reviews and my own opinions.</p>
+      <p>
+        Catalogue data: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+      </p>
+    </footer>
+  );
 }
 
 export function SiteLayout(props: {
   current?: string | undefined;
   units?: boolean;
+  home?: boolean;
   /** "page": the page places its own `SkipTarget` (after its own repeated navigation); else it opens <main>. */
   skipTarget?: "start" | "page";
   children: JSX.Element;
@@ -83,7 +112,7 @@ export function SiteLayout(props: {
         </a>
         <header class="site">
           <nav class="topnav" aria-label="Site">
-            <a class="wordmark" href={LISTING_PATH}>
+            <a class="wordmark" href={HOME_PATH} aria-current={navCurrent(props.current, HOME_PATH)}>
               Carry Journal
             </a>
             <For each={NAV}>
@@ -96,12 +125,13 @@ export function SiteLayout(props: {
           </nav>
           <PrefsControls units={props.units === true} />
         </header>
-        <main>
+        <main class={props.home ? "home" : undefined}>
           <Show when={props.skipTarget !== "page"}>
             <SkipTarget />
           </Show>
           {props.children}
         </main>
+        <SiteFooter />
       </div>
     </div>
   );
@@ -738,17 +768,6 @@ export function ListingPage(props: {
           items={props.references.makers.map((m) => ({ name: m.name, title: null, url: m.url }))}
         />
       </section>
-
-      <div class="titleblock">
-        <div>
-          <b>Carry Journal</b>UHMWPE backpacks · EDC &amp; travel
-        </div>
-        <div>
-          <b>Units</b>
-          <span class="u-m">litres · grams</span>
-          <span class="u-i">litres · pounds</span>
-        </div>
-      </div>
     </>
   );
 }
