@@ -691,9 +691,9 @@ the gutter keeps focus rings inside the paint containment, and `overflow: hidden
 containment can place a line of text one device pixel higher or lower than before where the section's top falls
 between pixels.
 
-The policy (the two boot snippets' hashes, the hashed same-origin scripts by `'self'`, the four stylesheets' hashes,
+The policy (the three boot snippets' hashes, the hashed same-origin scripts by `'self'`, the four stylesheets' hashes,
 same-origin fonts for the one font file, and Trusted Types with no policy). The unused-hash rule covers the scripts
-too: the build fails unless some page carries the full snippet and some page the theme-only one.
+too: the build fails unless each of the three snippets is carried by some page.
 
 ```
 default-src 'none'; script-src 'self' 'sha256-…' 'sha256-…'; style-src 'sha256-…' 'sha256-…' 'sha256-…' 'sha256-…'; img-src 'self'; font-src 'self';
@@ -802,7 +802,7 @@ renders every page and fails on the noun, allowing only the verb phrases it list
   `seal` and `PUBLIC_SITE` config into the system temp folder and serves it with `wrangler dev` on 127.0.0.1:8818.
   In light and dark, at desktop and phone sizes (Chromium): every page loads with exactly the boot snippet and the controls module (added by the snippet after the page has loaded and rendered a frame: after the load event, and on Slow 4G after the first and the largest paint; with a sketch held back, before it arrives; on a hidden page, before it is shown), one `h1` and headings
   in order, with no console error or CSP violation; on Slow 4G (cold cache), nothing but the page, the font and the page's own images starts before the largest paint (ADR-0051, each list read from that markup alone: none on the listing, the bag's front and side sketches in its sketch figure, which it loads at once, and the figures in the ULTRA note's text), so any script, stylesheet, other image (an eager badge included) or file of another origin fails; the 404 status and page; the `/` redirect (302) and the trailing-slash redirects; the
-  security headers and a CSP of hashes and `'self'` only (`script-src` is `'self'` and the two boot snippets' hashes,
+  security headers and a CSP of hashes and `'self'` only (`script-src` is `'self'` and the three boot snippets' hashes,
   each page's inline script is allowed by one of them, and each is used), with Trusted Types required (a positive
   control shows a string written to `innerHTML` is refused and recorded as a violation); axe (WCAG 2.2 AA and best
   practices) on each template, with `content-visibility` turned off just before axe runs (axe measures boxes, and the
