@@ -20,4 +20,4 @@ has reviewed could never reach that depth.
 ## Consequences
 
 - The depth check, when it is built, follows this amendment.
-- A refused permission never holds a bag back.
+- Missing permission never holds a bag back.
