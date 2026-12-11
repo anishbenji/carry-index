@@ -1,6 +1,7 @@
 # ADR-0054: Category model, record depth and volume forms
 
-- **Status:** Accepted (owner, 4 Dec 2026; restructure questions 4, 5 and 6); superseded in part on 2026-12-08: decision 1 and the first consequence by [ADR-0055](0055-bag-types.md) (Accepted), decisions 2 and 3 by [ADR-0056](0056-addresses.md) (Accepted)
+- **Status:** Accepted (owner, 4 Dec 2026; restructure questions 4, 5 and 6); superseded in part on 2026-12-08: decision 1 and the first consequence by [ADR-0055](0055-bag-types.md) (Accepted), decisions 2 and 3 by [ADR-0056](0056-addresses.md) (Accepted); decision 4 amended by the
+  [coverage-levels amendment](amendments/0054-coverage-levels.md) when it is accepted
 - **Date:** 2026-12-04
 - **Supersedes:** an earlier owner instruction that a bag fitting two categories is listed in each (no written record
   of it is in the repository; see Context)
