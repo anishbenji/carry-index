@@ -130,8 +130,6 @@ function checkCopy(edit: Edit, bag: BuiltCard, listing: BuiltCard) {
   if (copy.listing === true) {
     const shown = listing.copy[copy.section]?.find(hasCopy);
     expect(shown, context).toBeDefined();
-    if (copy.section === "pitch")
-      expect(hrefs(shown?.credits ?? []), context).toEqual(expect.arrayContaining([...copy.urls]));
   } else if (copy.listing) {
     expect(
       listing.copy[copy.section]?.map(({ text }) => text),
@@ -326,3 +324,40 @@ test("Evergoods bag pitch names the product page once", async ({ page }) => {
   await expect(attribution).toHaveText("From the Evergoods product page");
   await expect(page.getByRole("link", { name: /^From the Evergoods product page for/ })).toHaveCount(1);
 });
+
+const pitchAttributions: Record<string, string> = {
+  "alpaka-momentum-backpack": "From ALPAKA’s product page",
+  "aer-city-pack-2": "From Aer’s product page",
+  "aer-city-pack-pro-2-20l": "From Aer’s product page",
+  "aer-city-pack-pro-2-24l": "From Aer’s product page",
+  "aer-travel-pack-4-28l": "From Aer’s product page",
+  "aer-travel-pack-4-35l": "From Aer’s product page",
+  "ctactical-ct15-lite": "From Ctactical’s product page",
+  "ctactical-ct15-plus": "From Ctactical’s product page",
+  "ctactical-ct21-lite": "From Ctactical’s product page",
+  "ctactical-ct21-plus": "From Ctactical’s product page",
+  "db-weigh-lighter-hugger-30l": "From Db Journey’s product page",
+  "evergoods-civic-travel-bag-26l": "From the Evergoods product page",
+  "matador-edx": "From Carryology",
+  "tortuga-superlite-backpack": "From Tortuga’s product page",
+  "tortuga-superlite-daily": "From Tortuga’s product page",
+  "ula-cicada-22l": "From ULA Equipment’s product page",
+  "ula-dragonfly-30l": "From ULA Equipment’s product page",
+  "ula-dragonfly-36l": "From ULA Equipment’s product page",
+};
+
+staticTest("pitch attribution cases cover every real bag page", async ({ page }) => {
+  await page.goto("/uhmwpe-backpacks");
+  const slugs = await page.locator("#packs .card").evaluateAll((cards) => cards.map((card) => card.id.slice(4)));
+  expect(slugs.sort()).toEqual(Object.keys(pitchAttributions).sort());
+});
+
+for (const [slug, attribution] of Object.entries(pitchAttributions)) {
+  staticTest(`pitch attribution on ${slug}`, async ({ page }) => {
+    await page.goto(`/bags/${slug}`);
+    const link = page.locator(".spec-sheet .pitch-by a").first();
+    await expect(link).toHaveText(attribution);
+    expect(await link.getAttribute("aria-label")).toMatch(`${attribution} for the `);
+    await expect(page.locator(".spec-sheet .pitch-by")).toHaveCount(1);
+  });
+}

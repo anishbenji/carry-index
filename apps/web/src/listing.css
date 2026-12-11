@@ -663,8 +663,9 @@ th[aria-sort="descending"] .sort-ind::after {
 /* Below the fold, cards and sections with reserved heights are laid out and painted as they near the viewport
    (site audit P-7). The comparison table is skipped only when its scroll box is capped on narrow screens. At wider
    widths, the natural height accounts for rows wrapping at different widths across fonts and platforms.
-   Reserves use the mean card and section heights measured in Chromium in Archivo, in both unit systems. The cards'
-   were measured before the pitch line, which makes a card about 55 px taller on a wide screen and 105 px on a phone.
+   Reserves use mean heights measured in Chromium with Archivo loaded. Cards include the pitch: at viewport widths
+   320, 360, 700 and 900 px, the reserve averages the metric and imperial means; at 1100 px, each unit system has its
+   own mean.
    `auto` keeps a box's real height once it has been drawn.
    A typical height, not the tallest: when cards are drawn, what lies below stays put rather than jumping by thousands
    of pixels. Find in page, the jump links to `#bag-…` and the sort and filter island reach skipped content as usual.
@@ -691,7 +692,7 @@ th[aria-sort="descending"] .sort-ind::after {
   contain-intrinsic-block-size: auto 823px;
 }
 #packs .card {
-  contain-intrinsic-block-size: auto 2154px;
+  contain-intrinsic-block-size: auto 2043px;
   overflow: hidden;
 }
 @media (min-width: 360px) {
@@ -699,7 +700,7 @@ th[aria-sort="descending"] .sort-ind::after {
     contain-intrinsic-block-size: auto 751px;
   }
   #packs .card {
-    contain-intrinsic-block-size: auto 1743px;
+    contain-intrinsic-block-size: auto 1947px;
   }
 }
 @media (min-width: 700px) {
@@ -707,7 +708,7 @@ th[aria-sort="descending"] .sort-ind::after {
     contain-intrinsic-block-size: auto 712px;
   }
   #packs .card {
-    contain-intrinsic-block-size: auto 1418px;
+    contain-intrinsic-block-size: auto 1608px;
   }
 }
 @media (min-width: 900px) {
@@ -715,15 +716,15 @@ th[aria-sort="descending"] .sort-ind::after {
     contain-intrinsic-block-size: auto 745px;
   }
   #packs .card {
-    contain-intrinsic-block-size: auto 1116px;
+    contain-intrinsic-block-size: auto 1398px;
   }
 }
 @media (min-width: 1100px) {
   #packs .card {
-    contain-intrinsic-block-size: auto 949px;
+    contain-intrinsic-block-size: auto 1150px;
   }
   :root[data-units="imperial"] #packs .card {
-    contain-intrinsic-block-size: auto 943px;
+    contain-intrinsic-block-size: auto 1131px;
   }
   #map {
     contain-intrinsic-block-size: auto 830px;

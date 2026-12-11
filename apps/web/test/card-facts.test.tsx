@@ -225,11 +225,38 @@ it("shows the pitch on both cards, with its source and archived copy on the bag 
 it("uses the Evergoods product-page attribution on bag pages", () => {
   const base = CATALOGUE.models[1];
   if (!base) throw new Error("fixture model missing");
-  const model: PublicModel = { ...base, pitch: { text: "A travel bag.", source: { ...source, name: "Evergoods" } } };
+  const model: PublicModel = {
+    ...base,
+    brand: "Evergoods",
+    pitch: { text: "A travel bag.", source: { ...source, name: "Evergoods" } },
+  };
   const root = document.createElement("div");
   const dispose = render(() => <BagCard model={model} drawing={undefined} />, root);
   try {
     expect(root.querySelector(".pitch-by a")?.textContent).toBe("From the Evergoods product page");
+  } finally {
+    dispose();
+  }
+});
+
+it.each([
+  ["Example Maker", "From Example Maker’s product page"],
+  ["Example Journal (collaboration partner)", "From Example Journal"],
+  ["Evergoods", "From Evergoods"],
+])("attributes a pitch from %s according to its publisher", (publisher, expected) => {
+  const base = CATALOGUE.models[1];
+  if (!base) throw new Error("fixture model missing");
+  const model: PublicModel = {
+    ...base,
+    brand: "Example Maker",
+    pitch: { text: "A travel bag.", source: { ...source, name: publisher } },
+  };
+  const root = document.createElement("div");
+  const dispose = render(() => <BagCard model={model} drawing={undefined} />, root);
+  try {
+    const link = root.querySelector(".pitch-by a");
+    expect(link?.textContent).toBe(expected);
+    expect(link?.getAttribute("aria-label")).toBe(`${expected} for the ${model.name}`);
   } finally {
     dispose();
   }

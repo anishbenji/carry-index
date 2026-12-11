@@ -981,10 +981,13 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
       </div>
       <Show when={model.pitch}>
         {(pitch) => {
+          const publisher = pitch().source.name;
           const attribution =
-            pitch().source.name === "Evergoods"
-              ? "From the Evergoods product page"
-              : `From ${pitch().source.name}’s product page`;
+            publisher === model.brand
+              ? publisher === "Evergoods"
+                ? "From the Evergoods product page"
+                : `From ${publisher}’s product page`
+              : `From ${publisher.replace(/\s*\([^)]*\)/g, "").trim()}`;
           const linkName = `${attribution} for the ${name}`;
           return (
             <p class="pitch">
