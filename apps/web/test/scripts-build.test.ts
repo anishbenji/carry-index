@@ -8,7 +8,12 @@ import { afterEach, describe, expect, it } from "vitest";
 import { checkHeaders } from "../../../packages/deploy/src/headers.ts";
 import { cspPolicy, hasExternalScripts } from "../build/csp.ts";
 import { assembleSite, documentHtml, hasListingSurface, sitePages, usesUnits } from "../build/site.ts";
-import { controlsChunkProblem, staticSite } from "../build/static-site.ts";
+import {
+  controlsChunkProblem,
+  PRELOAD_HELPER_VITE_VERSION,
+  preloadHelperOverride,
+  staticSite,
+} from "../build/static-site.ts";
 import type { StaticPage } from "../src/render.tsx";
 import { BOOT_SCRIPT, bootScript, THEME_BOOT_SCRIPT, themeBootScript } from "../src/scripts/boot.ts";
 import { CATALOGUE } from "./fixtures.ts";
@@ -263,6 +268,11 @@ describe("the controls script every page loads", () => {
     );
     expect(controlsChunkProblem({ code: 'localStorage.getItem("cj-units")' }, "controls")).toMatch(/unit-switching/);
   });
+
+  it("applies the preload-helper override only on the verified Vite version and refuses any other", () => {
+    expect(preloadHelperOverride(PRELOAD_HELPER_VITE_VERSION)).toBe("export const __vitePreload = (base) => base();");
+    expect(() => preloadHelperOverride("8.3.9")).toThrow(/checked only against Vite 8\.3\.8, not 8\.3\.9/);
+  });
 });
 
 describe("staticSite allow-listed script chunks", () => {
@@ -297,12 +307,16 @@ describe("staticSite allow-listed script chunks", () => {
       [sheet.fileName]: sheet,
       "assets/styles-AbCdEf12.js": { type: "chunk", code: "" },
       "assets/controls-AbCdEf12.js": { type: "chunk", code: "console.log(1);" },
-      "assets/listing-12345678.js": { type: "chunk", code: "console.log(2);" },
+      "assets/controls-bag-AbCdEf12.js": { type: "chunk", code: "console.log(2);" },
+      "assets/listing-controls-AbCdEf12.js": { type: "chunk", code: 'import("./listing-12345678.js");' },
+      "assets/listing-12345678.js": { type: "chunk", code: "console.log(3);" },
     };
     generate(goodBundle);
     expect(Object.keys(goodBundle).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))).toEqual([
       "assets/controls-AbCdEf12.js",
+      "assets/controls-bag-AbCdEf12.js",
       "assets/listing-12345678.js",
+      "assets/listing-controls-AbCdEf12.js",
     ]);
 
     expect(() =>
@@ -320,8 +334,29 @@ describe("staticSite allow-listed script chunks", () => {
       }),
     ).toThrow(/the controls-bag script, which non-listing pages load/);
     expect(() =>
-      generate({ [sheet.fileName]: sheet, "assets/controls-AbCdEf12.js": { type: "chunk", code: "go();" } }),
+      generate({
+        [sheet.fileName]: sheet,
+        "assets/controls-AbCdEf12.js": { type: "chunk", code: "go();" },
+        "assets/controls-bag-AbCdEf12.js": { type: "chunk", code: "bag();" },
+        "assets/listing-controls-AbCdEf12.js": { type: "chunk", code: "list();" },
+      }),
     ).toThrow(/the listing script was not built/);
+    expect(() =>
+      generate({
+        [sheet.fileName]: sheet,
+        "assets/controls-AbCdEf12.js": { type: "chunk", code: "go();" },
+        "assets/listing-controls-AbCdEf12.js": { type: "chunk", code: "list();" },
+        "assets/listing-12345678.js": { type: "chunk", code: "island();" },
+      }),
+    ).toThrow(/the controls-bag script was not built/);
+    expect(() =>
+      generate({
+        [sheet.fileName]: sheet,
+        "assets/controls-AbCdEf12.js": { type: "chunk", code: "go();" },
+        "assets/controls-bag-AbCdEf12.js": { type: "chunk", code: "bag();" },
+        "assets/listing-12345678.js": { type: "chunk", code: "island();" },
+      }),
+    ).toThrow(/the listing-controls script was not built/);
 
     const badBundle: Bundle = {
       [sheet.fileName]: sheet,

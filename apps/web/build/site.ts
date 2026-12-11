@@ -285,8 +285,8 @@ export function usesUnits(body: string): boolean {
 }
 
 /**
- * Whether a page's body holds what the listing island works on: the list of builds or a sortable table. The same test
- * as the controls' `hasListingSurface`. Only such a page's boot snippet names the island.
+ * Whether a page's body holds what the listing island works on: the list of builds or a sortable table. Only such a
+ * page takes the listing's boot snippet, which loads `listing-controls`.
  */
 export function hasListingSurface(body: string): boolean {
   return /\sdata-list="builds"|<table\s[^>]*\bdata-sortable\b/.test(body);

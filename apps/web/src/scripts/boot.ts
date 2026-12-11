@@ -4,14 +4,13 @@ import { US_TIME_ZONE } from "./prefs.ts";
  * Inline boot snippets placed in `<head>` to apply saved theme and units choices before first paint (ADR-0015), and to
  * load the controls module after it (ADR-0051).
  *
- * Two snippets and the listing's form of the first, all built below from the same parts so their theme and loader logic cannot drift:
- * - `bootScript(controlsPath?)` (`BOOT_SCRIPT` with no path), the full snippet, on every page that renders a unit
- *   label (`usesUnits` in `build/site.ts`).
+ * Two snippet shapes, built from the same parts so their theme and loader logic cannot drift:
+ * - `bootScript(controlsPath?)` (`BOOT_SCRIPT` with no path), the full snippet (theme and units), on every page that
+ *   renders a unit label (`usesUnits` in `build/site.ts`): bag pages and `/bags` load `controls-bag`, and the listing
+ *   (`hasListingSurface`) loads `listing-controls`.
  * - `themeBootScript(controlsPath?)` (`THEME_BOOT_SCRIPT` with no path), the theme part alone, on every other page
- *   (the fabric notes, about, sources, 404): they have nothing to convert, and the units part costs them about 600
- *   bytes of their 14 kB budget (ADR-0015 amendment, 2026-11-30).
- * - `bootScript(controlsPath, listingPath)`, the full snippet on the listing: it also sets the global `LISTING_LOADER`
- *   to a function that imports the listing island, which the controls call on the first interaction.
+ *   (the fabric notes, about, sources, 404), loading `controls`: they have nothing to convert, and the units part costs
+ *   them about 600 bytes of their 14 kB budget (ADR-0015 amendment, 2026-11-30).
  *
  * Budget: each strictly under 1 KB (`BOOT_SCRIPT_MAX_BYTES = 1000`, ADR-0015 / ADR-0017), the controls path included.
  * Security: self-contained, no `eval`, no external origin, all `localStorage`, Temporal and `Intl` access in `try/catch`, allowed

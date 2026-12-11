@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import type { PublicCatalogue } from "@cj/schema";
 import solid from "@solidjs/vite-plugin";
 import type { Plugin } from "vite";
-import { createRunnableDevEnvironment, resolveConfig } from "vite";
+import { createRunnableDevEnvironment, resolveConfig, version as viteVersion } from "vite";
 import { bagStylesheet, listingStylesheet, maxBuilds } from "../src/build-switch.ts";
 import { chartGeometry, chartPoints, chartSlotCss } from "../src/chart.ts";
 import { pagePath } from "../src/content-routes.ts";
@@ -188,6 +188,23 @@ export function controlsChunkProblem(chunk: ScriptChunk, name = "controls"): str
 
 const ENTRY_QUERY = /\?entry=(bag|listing)$/;
 
+/** The exact Vite version whose `\0vite/preload-helper.js` contract has been verified for our pass-through override. */
+export const PRELOAD_HELPER_VITE_VERSION = "8.3.8";
+
+/**
+ * Pass-through replacement for Vite's `\0vite/preload-helper.js` (safe while `modulePreload: false` and the lazy
+ * listing island has no CSS deps). Pinned to `PRELOAD_HELPER_VITE_VERSION` so a Vite upgrade fails closed instead of
+ * silently retaining an unreviewed override.
+ */
+export function preloadHelperOverride(currentViteVersion: string = viteVersion): string {
+  if (currentViteVersion !== PRELOAD_HELPER_VITE_VERSION) {
+    throw new Error(
+      `cj-static-site: the Vite preload-helper override was checked only against Vite ${PRELOAD_HELPER_VITE_VERSION}, not ${currentViteVersion}`,
+    );
+  }
+  return "export const __vitePreload = (base) => base();";
+}
+
 export function staticSite(options: StaticSiteOptions): Plugin {
   const scriptsDir = resolve(options.root, "src/scripts");
   const listingModule = resolve(scriptsDir, "listing.ts");
@@ -230,8 +247,9 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       order: "pre",
       handler(id) {
         // The build sets `modulePreload: false` and the lazy listing island has no CSS deps, so Vite's ~750 B preload
-        // helper is dead weight; replacing it with a pass-through lets Rolldown inline raw `import("./listing-*.js")`.
-        if (id === "\0vite/preload-helper.js") return "export const __vitePreload = (base) => base();";
+        // helper is dead weight; replacing it with a pass-through (pinned to the verified Vite version) lets Rolldown
+        // inline raw `import("./listing-*.js")`.
+        if (id === "\0vite/preload-helper.js") return preloadHelperOverride(viteVersion);
         const match = ENTRY_QUERY.exec(id);
         if (!match) return null;
         const realPath = id.slice(0, match.index);
@@ -369,15 +387,20 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       if (allowed.has("bags") && !directory) this.error("cj-static-site: the directory script was not built");
       const listing = scriptFiles.get("listing");
       if (allowed.has("listing") && !listing) this.error("cj-static-site: the listing script was not built");
-      const bagControls = scriptFiles.get("controls-bag") ?? controls;
-      const listingControls = scriptFiles.get("listing-controls") ?? controls;
+      const bagControls = scriptFiles.get("controls-bag");
+      if (allowed.has("controls-bag") && !bagControls) {
+        this.error("cj-static-site: the controls-bag script was not built");
+      }
+      const listingControls = scriptFiles.get("listing-controls");
+      if (allowed.has("listing-controls") && !listingControls) {
+        this.error("cj-static-site: the listing-controls script was not built");
+      }
       const listingControlsChunk = listingControls ? bundle[listingControls] : undefined;
       if (listingControlsChunk?.type === "chunk" && listingControlsChunk.code.includes("vite:preloadError")) {
         this.error("cj-static-site: listing-controls holds Vite's preload helper");
       }
       const boot = bagControls ? bootScript(`/${bagControls}`) : undefined;
-      const listingBoot =
-        listingControls && listingControls !== bagControls ? bootScript(`/${listingControls}`) : undefined;
+      const listingBoot = listingControls ? bootScript(`/${listingControls}`) : undefined;
       const themeBoot = controls ? themeBootScript(`/${controls}`) : undefined;
       const overBudget = bootSnippetsOverBudget({ boot, "theme-only boot": themeBoot, "listing boot": listingBoot });
       if (overBudget !== undefined) this.error(overBudget);

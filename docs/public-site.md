@@ -490,12 +490,12 @@ build makes its pages from a fresh export:
   helper), and emits the pages, `_redirects` and `_headers` through the bundle, so the graph report
   lists each with its SHA-256. Any unexpected chunk with code fails the build.
 - `build/site.ts` hashes every inline `<script>` and `<style>` of every page, fails unless all pages share one set,
-  and writes `_headers` from `public/_headers` with the CSP line replaced. It supports the two inline boot snippets
-  (each under 1 KB, `src/scripts/boot.ts`, each allowed by its SHA-256 hash; a page takes the full one only if it
-  renders a unit label) that load an optional hashed same-origin module script after the first paint
-  (`script-src 'self' 'sha256-…' 'sha256-…'`; no page names the module in its markup, ADR-0051; the build fails unless
-  each snippet loads the module it is given), and fails if the stylesheet is over the 10 KB whole-site CSS budget at
-  Cloudflare's edge compression levels.
+  and writes `_headers` from `public/_headers` with the CSP line replaced. It supports three inline boot snippets
+  (each under 1 KB, `src/scripts/boot.ts`, each allowed by its SHA-256 hash: `controls` on non-unit pages,
+  `controls-bag` on bag pages and `/bags`, and `listing-controls` on the listing) that load their hashed same-origin
+  module script after the first paint (`script-src 'self' 'sha256-…' 'sha256-…' 'sha256-…'`; no page names the module
+  in its markup, ADR-0051; the build fails unless each snippet loads the module it is given), and fails if the
+  stylesheet is over the 10 KB whole-site CSS budget at Cloudflare's edge compression levels.
 
 ## Small scripts (ADR-0015)
 
@@ -540,20 +540,19 @@ contract shared with the v29 page templates:
   hashes in the CSP. It saves the notes pages over 400 bytes of
   their 14 kB budget (`bun run size`, 30 Nov 2026: `/fabrics` 13,668 → 13,232 B, `/fabrics/ultra` 13,848 → 13,389 B at
   the larger edge level; ADR-0015 amendment, "Changed 2026-11-30").
-- **Controls script (`apps/web/src/scripts/controls.ts` → `assets/controls-<hash8>.js`)**: reveals `[data-controls="prefs"]`
-  (rendered with `hidden` in `apps/web/src/Controls.tsx` so pages with scripts off show no dead controls), wires the
-  theme button (`[data-theme-cycle]`: each press moves to the next of Auto, Light and Dark, rewrites the button's
-  label in `[data-theme-label]` and says the new choice in the `role="status"` line `[data-theme-status]`; a page
-  may instead carry `[data-theme-set]` buttons or a `[data-theme-select]`, which still work) and the units toggles
-  with `aria-pressed` state and `pageshow` bfcache sync (with no saved choice, the default for the browser's time
-  zone; either choice is saved), holds `:root.theme-switching` for two animation frames on every theme change (the
-  button, a restored page or, under Auto, the system) so the stylesheet runs no colour transition while the colours
-  swap (hover and press keep their fade), says a card's chosen build in the hidden `role="status"` line
-  `[data-bsw-status]` under its build switch, takes each scroll box (`.table-scroll`, `.table-wrap`, `.chart-wrap`)
-  out of the tab order while its content fits and back in once it scrolls (a `ResizeObserver`), and loads the listing
-  island only on
-  pages that contain `[data-list="builds"]` or `table[data-sortable]` (the listing; the bag pages' builds table is not
-  sortable, so the island never loads there).
+- **Controls scripts (three self-contained entries from `apps/web/src/scripts/controls-dom.ts`, zero shared chunks)**:
+  - `controls.ts` → `assets/controls-<hash8>.js` (fabric notes, glossary, about, sources, 404): runs
+    `initThemeControls` — reveals `[data-controls="prefs"]`, wires theme switching (`[data-theme-cycle]`,
+    `[data-theme-set]`, `[data-theme-select]`), holds `:root.theme-switching` for two animation frames on theme change,
+    follows the fabric notes' `.sheet-nav` strip, and keeps scroll boxes (`.table-scroll`, `.table-wrap`, `.chart-wrap`)
+    in the tab order only while they scroll (`ResizeObserver`).
+  - `controls-bag.ts` → `assets/controls-bag-<hash8>.js` (bag pages and `/bags`): runs `initBagControls` — theme
+    switching, units switching (`[data-units-set]`, `[data-units-select]`, `pageshow` bfcache sync), build-switch
+    announcements (`[data-bsw-status]`), scroll-box tab stops, and `<template>` activation for `/bags`'s directory
+    script. Carries no fabric-note nav, no return-to-bag state and no listing code.
+  - `controls-listing.ts` → `assets/listing-controls-<hash8>.js` (the listing): runs `initListingControls` — bag-page
+    controls plus return-to-your-bag scroll restoration (`keepPlace`) and the first-interaction loader that dynamically
+    imports the listing island.
 - **Listing island (`apps/web/src/scripts/listing.ts` → `assets/listing-<hash8>.js`)**: loaded lazily on first
   interaction with the listing controls or the comparison table, from `listing-controls`. Reorders real DOM elements (only when the order
   changes, putting focus back on a moved card's link) in `[data-list="builds"]`, sorts by weight, volume, price

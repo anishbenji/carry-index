@@ -726,6 +726,8 @@ describe("staticSite", () => {
     generate({
       [sheet.fileName]: sheet,
       "assets/controls-AbCdEfGh.js": { type: "chunk", code: "go();\n" },
+      "assets/controls-bag-AbCdEfGh.js": { type: "chunk", code: "bag();\n" },
+      "assets/listing-controls-AbCdEfGh.js": { type: "chunk", code: 'import("./listing-AbCdEfGh.js");\n' },
       "assets/listing-AbCdEfGh.js": { type: "chunk", code: "list();\n" },
       [font]: { type: "asset", fileName: font, source: "wOF2" },
     });

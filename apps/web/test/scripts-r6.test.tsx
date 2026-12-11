@@ -1,7 +1,7 @@
 import { render } from "@solidjs/web";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ListingPage } from "../src/pages.tsx";
-import { applyUnits, ISLAND_RELOAD_KEY, initControls } from "../src/scripts/controls-dom.ts";
+import { applyUnits, ISLAND_RELOAD_KEY, initListingControls } from "../src/scripts/controls-dom.ts";
 import { initListing } from "../src/scripts/listing-dom.ts";
 import type { StorageLike } from "../src/scripts/prefs.ts";
 import { CATALOGUE } from "./fixtures.ts";
@@ -46,7 +46,11 @@ describe("the first table-sort click while the island loads", () => {
     const doc = makeDoc(LISTING_HTML);
     const pending = deferred<{ initListing: (doc: Document, trigger?: EventTarget | null) => void }>();
     const mounted = vi.fn();
-    initControls(doc, { storage: memoryStorage(), session: memoryStorage(), loadListing: () => pending.promise });
+    initListingControls(doc, {
+      storage: memoryStorage(),
+      session: memoryStorage(),
+      loadListing: () => pending.promise,
+    });
     const th = doc.querySelector("th") as HTMLElement;
     // A mouse click: pointerdown starts the import, the click lands before it resolves.
     th.dispatchEvent(new Event("pointerdown", { bubbles: true }));
@@ -64,7 +68,7 @@ describe("a listing island chunk that fails to load (a deploy replaced it)", () 
     const doc = makeDoc(LISTING);
     const session = memoryStorage();
     const reload = vi.fn();
-    initControls(doc, {
+    initListingControls(doc, {
       storage: memoryStorage(),
       session,
       reload,
@@ -79,7 +83,7 @@ describe("a listing island chunk that fails to load (a deploy replaced it)", () 
   it("hides the listing controls instead of reloading again when the reloaded page fails too", async () => {
     const doc = makeDoc(LISTING);
     const reload = vi.fn();
-    initControls(doc, {
+    initListingControls(doc, {
       storage: memoryStorage(),
       session: memoryStorage({ [ISLAND_RELOAD_KEY]: "1" }),
       reload,
@@ -96,7 +100,11 @@ describe("a listing island chunk that fails to load (a deploy replaced it)", () 
   it("forgets an earlier reload once the island loads, so a later deploy can reload again", async () => {
     const doc = makeDoc(LISTING);
     const session = memoryStorage({ [ISLAND_RELOAD_KEY]: "1" });
-    initControls(doc, { storage: memoryStorage(), session, loadListing: async () => ({ initListing: vi.fn() }) });
+    initListingControls(doc, {
+      storage: memoryStorage(),
+      session,
+      loadListing: async () => ({ initListing: vi.fn() }),
+    });
     doc.querySelector("select")?.dispatchEvent(new Event("focusin", { bubbles: true }));
     await flush();
     expect(session.data.has(ISLAND_RELOAD_KEY)).toBe(false);
@@ -105,7 +113,7 @@ describe("a listing island chunk that fails to load (a deploy replaced it)", () 
   it("still hides the controls, and never loops, when session storage is unavailable", async () => {
     const doc = makeDoc(LISTING);
     const reload = vi.fn();
-    initControls(doc, {
+    initListingControls(doc, {
       storage: memoryStorage(),
       session: null,
       reload,

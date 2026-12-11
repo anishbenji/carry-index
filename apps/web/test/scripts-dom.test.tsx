@@ -2,7 +2,14 @@ import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
 import { describe, expect, it, vi } from "vitest";
 import { ListingControls, PrefsControls } from "../src/Controls.tsx";
-import { applyTheme, applyUnits, followSheetNav, initControls } from "../src/scripts/controls-dom.ts";
+import {
+  applyTheme,
+  applyUnits,
+  followSheetNav,
+  initBagControls,
+  initListingControls,
+  initThemeControls,
+} from "../src/scripts/controls-dom.ts";
 import { initListing } from "../src/scripts/listing-dom.ts";
 import type { StorageLike } from "../src/scripts/prefs.ts";
 import { THEME_KEY, UNITS_KEY } from "../src/scripts/prefs.ts";
@@ -94,7 +101,7 @@ describe("controls DOM layer", () => {
     const store = memoryStorage({ [THEME_KEY]: "dark", [UNITS_KEY]: "imperial" });
     const loadListing = vi.fn(async () => ({ initListing }));
 
-    initControls(doc, { storage: store, loadListing, scheduleIdle: (cb) => cb() });
+    initBagControls(doc, { storage: store, loadListing, scheduleIdle: (cb) => cb() });
 
     expect(doc.querySelector<HTMLElement>('[data-controls="prefs"]')?.hidden).toBe(false);
     expect(doc.documentElement.dataset.theme).toBe("dark");
@@ -126,7 +133,7 @@ describe("controls DOM layer", () => {
     const units = (timeZone: string, saved?: string) => {
       const doc = makeDoc(CONTENT_HTML);
       const store = memoryStorage(saved ? { [UNITS_KEY]: saved } : {});
-      initControls(doc, { storage: store, timeZone, loadListing: vi.fn(), scheduleIdle: () => {} });
+      initBagControls(doc, { storage: store, timeZone, loadListing: vi.fn(), scheduleIdle: () => {} });
       return [doc.documentElement.dataset.units ?? "metric", doc.getElementById("w-large")?.textContent];
     };
     expect(units("America/Chicago")).toEqual(["imperial", "2.72\u202flb"]);
@@ -152,7 +159,7 @@ describe("controls DOM layer", () => {
     it("cycles Auto, Light, Dark and back, naming the choice, saving it and saying it", () => {
       const doc = makeDoc(CYCLE_HTML);
       const store = memoryStorage();
-      initControls(doc, { storage: store });
+      initThemeControls(doc, { storage: store });
       expect(doc.querySelector<HTMLElement>('[data-controls="prefs"]')?.hidden).toBe(false);
       // Nothing is announced until the visitor changes the theme.
       expect(state(doc)).toEqual({ theme: undefined, name: "Theme: Auto", said: "" });
@@ -172,19 +179,19 @@ describe("controls DOM layer", () => {
 
     it("starts from the saved theme, and ignores a malformed one", () => {
       const dark = makeDoc(CYCLE_HTML);
-      initControls(dark, { storage: memoryStorage({ [THEME_KEY]: "dark" }) });
+      initThemeControls(dark, { storage: memoryStorage({ [THEME_KEY]: "dark" }) });
       expect(state(dark)).toEqual({ theme: "dark", name: "Theme: Dark", said: "" });
       press(dark);
       expect(state(dark).theme).toBeUndefined();
 
       const malformed = makeDoc(CYCLE_HTML);
-      initControls(malformed, { storage: memoryStorage({ [THEME_KEY]: "neon" }) });
+      initThemeControls(malformed, { storage: memoryStorage({ [THEME_KEY]: "neon" }) });
       expect(state(malformed)).toEqual({ theme: undefined, name: "Theme: Auto", said: "" });
     });
 
     it("works with storage blocked: the choice holds for the page", () => {
       const doc = makeDoc(CYCLE_HTML);
-      initControls(doc, { storage: null });
+      initThemeControls(doc, { storage: null });
       press(doc);
       press(doc);
       expect(state(doc)).toEqual({ theme: "dark", name: "Theme: Dark", said: "Theme: Dark" });
@@ -203,7 +210,7 @@ describe("controls DOM layer", () => {
     let idleCallback: (() => void) | undefined;
     const loadListing = vi.fn(async () => ({ initListing }));
 
-    initControls(doc, {
+    initListingControls(doc, {
       storage: memoryStorage(),
       loadListing,
       scheduleIdle: (cb) => {
@@ -349,7 +356,7 @@ describe("theme changes run no colour transition", () => {
     });
     Object.defineProperty(doc, "defaultView", { value: view });
     const store = memoryStorage(stored);
-    initControls(doc, { storage: store });
+    initThemeControls(doc, { storage: store });
     return {
       doc,
       store,

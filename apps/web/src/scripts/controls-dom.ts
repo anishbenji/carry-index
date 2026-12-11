@@ -256,7 +256,7 @@ export function followSheetNav(doc: Document): void {
 
 /**
  * Measures the opening move `followSheetNav` makes and returns the rest of it (the move, the marks and the listeners),
- * so `initControls` can measure everything it needs before it writes anything.
+ * so `initThemeControls` can measure everything it needs before it writes anything.
  */
 function sheetNavStart(doc: Document): () => void {
   // Keep an already-focused link in view if the visitor tabbed in before controls loaded; leave an in-progress pointer
@@ -684,41 +684,5 @@ export function initListingControls(doc: Document, options: ControlsOptions = {}
   if (mountedDocs.has(doc)) return;
   mountedDocs.add(doc);
   const view = mountBagControls(doc, options);
-  mountListingSurface(doc, view, options);
-}
-
-/**
- * Full controls surface (used by unit tests that mount arbitrary fixtures): theme, units, build switch, fabric-note
- * strip, scroll boxes, and the listing surface when present.
- */
-export function initControls(doc: Document, options: ControlsOptions = {}): void {
-  if (mountedDocs.has(doc)) return;
-  mountedDocs.add(doc);
-
-  const storage = options.storage !== undefined ? options.storage : safeLocalStorage();
-  const timeZone = "timeZone" in options ? options.timeZone : browserTimeZone();
-  const { root, view, syncTheme, setTheme } = setupTheme(doc, storage);
-  const syncUnits = wireUnitsAndBuilds(doc, storage, timeZone, root);
-  const syncFromStorage = (): void => {
-    syncTheme();
-    syncUnits();
-  };
-
-  // On a default load this writes nothing; then every layout read (the fabric notes' row, the scroll boxes) comes
-  // before every write, so the script forces at most one layout, not one per read after a write (#52: a long task
-  // here, at 4x CPU, is blocking time on a content page whose budget is under 50 ms).
-  syncFromStorage();
-  const startNav = sheetNavStart(doc);
-  const placeBoxes = scrollBoxWrites(doc);
-  startNav();
-  placeBoxes();
-  revealPrefs(doc);
-  wireThemeEvents(doc, root, setTheme);
-  observeScrollBoxes(doc, view);
-
-  view?.addEventListener("pageshow", (event) => {
-    if ((event as PageTransitionEvent).persisted) syncFromStorage();
-  });
-
   mountListingSurface(doc, view, options);
 }
