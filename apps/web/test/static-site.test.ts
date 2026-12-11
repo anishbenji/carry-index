@@ -434,20 +434,27 @@ describe("staticSite", () => {
     }
   }, 60_000);
 
-  it("puts the boot snippet, which loads the controls module after the first paint, on every page when the controls script is built", async () => {
+  it("puts the boot snippet, which loads each page family's controls module after the first paint, on every page when the controls script is built", async () => {
     const { sources, generate } = await started(["controls", "listing"]);
     const controls = "assets/controls-AbCdEfGh.js";
-    const full = bootScript(`/${controls}`);
+    const bagControls = "assets/controls-bag-AbCdEfGh.js";
+    const listingControls = "assets/listing-controls-AbCdEfGh.js";
+    const full = bootScript(`/${bagControls}`);
     const theme = themeBootScript(`/${controls}`);
+    const listing = bootScript(`/${listingControls}`);
     const bundle: Bundle = {
       [sheet.fileName]: sheet,
       [controls]: { type: "chunk", code: "go();\n" },
+      [bagControls]: { type: "chunk", code: "bag();\n" },
+      [listingControls]: { type: "chunk", code: 'import("./listing-AbCdEfGh.js");\n' },
       "assets/listing-AbCdEfGh.js": { type: "chunk", code: "list();\n" },
     };
     generate(bundle);
-    expect(new Set(Object.keys(bundle))).toEqual(new Set([controls, "assets/listing-AbCdEfGh.js"]));
+    expect(new Set(Object.keys(bundle))).toEqual(
+      new Set([controls, bagControls, listingControls, "assets/listing-AbCdEfGh.js"]),
+    );
     for (const [page, expected] of [
-      ["uhmwpe-backpacks.html", full],
+      ["uhmwpe-backpacks.html", listing],
       ["404.html", theme],
     ] as const) {
       const html = sources.get(page) ?? "";
@@ -458,20 +465,29 @@ describe("staticSite", () => {
       // ADR-0051: no script file is named in the markup; the inline snippet requests it once the page has painted.
       expect(html, page).toContain(`<script>${expected}</script>`);
     }
-    // Both boot snippets' hashes and nothing else (ADR-0015 amendment, 2026-11-30).
+    // The boot snippets' hashes (bag, theme-only and the listing's) and nothing else (ADR-0015 amendment, 2026-11-30).
     const scriptSrc = /script-src ([^;]*);/.exec(sources.get("_headers") ?? "")?.[1]?.split(" ");
-    expect(new Set(scriptSrc)).toEqual(new Set(["'self'", sha(full), sha(theme)]));
-    expect(scriptSrc).toHaveLength(3);
+    expect(new Set(scriptSrc)).toEqual(new Set(["'self'", sha(full), sha(theme), sha(listing)]));
+    expect(scriptSrc).toHaveLength(4);
+    // No page's HTML names the lazy listing island directly.
+    for (const [file, html] of sources) {
+      if (file.endsWith(".html")) expect(html.includes("/assets/listing-"), file).toBe(false);
+    }
   }, 30_000);
 
   it("gives the full boot snippet to every page with a unit label and the theme-only one to every other", async () => {
     const { sources, generate } = await started(["controls", "listing"]);
     const controls = "assets/controls-AbCdEfGh.js";
-    const full = bootScript(`/${controls}`);
+    const bagControls = "assets/controls-bag-AbCdEfGh.js";
+    const listingControls = "assets/listing-controls-AbCdEfGh.js";
+    const full = bootScript(`/${bagControls}`);
     const theme = themeBootScript(`/${controls}`);
+    const listing = bootScript(`/${listingControls}`);
     generate({
       [sheet.fileName]: sheet,
       [controls]: { type: "chunk", code: "go();\n" },
+      [bagControls]: { type: "chunk", code: "bag();\n" },
+      [listingControls]: { type: "chunk", code: 'import("./listing-AbCdEfGh.js");\n' },
       "assets/listing-AbCdEfGh.js": { type: "chunk", code: "list();\n" },
     });
     // The page's inline script, found without a regular expression over HTML.
@@ -485,7 +501,7 @@ describe("staticSite", () => {
     for (const [file, html] of pages) {
       const body = /<body>([\s\S]*)<\/body>/.exec(html)?.[1] ?? "";
       const hasUnits = usesUnits(body);
-      expect(snippet(html), file).toBe(hasUnits ? full : theme);
+      expect(snippet(html), file).toBe(file === "uhmwpe-backpacks.html" ? listing : hasUnits ? full : theme);
       counts[hasUnits ? "full" : "theme"]++;
     }
     expect(counts.full).toBeGreaterThan(0);
@@ -493,7 +509,8 @@ describe("staticSite", () => {
     // Named pages: the listing and a bag page show measurements; the notes, glossary, compare, about, sources and 404
     // pages do not.
     const bag = pages.find(([file]) => file.startsWith("bags/"))?.[0] ?? "";
-    for (const file of ["uhmwpe-backpacks.html", bag]) expect(snippet(sources.get(file) ?? ""), file).toBe(full);
+    expect(snippet(sources.get("uhmwpe-backpacks.html") ?? "")).toBe(listing);
+    expect(snippet(sources.get(bag) ?? ""), bag).toBe(full);
     for (const file of [
       "fabrics.html",
       "fabrics/ultra.html",

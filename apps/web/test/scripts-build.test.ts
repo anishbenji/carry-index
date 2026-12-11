@@ -7,8 +7,8 @@ import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 import { checkHeaders } from "../../../packages/deploy/src/headers.ts";
 import { cspPolicy, hasExternalScripts } from "../build/csp.ts";
-import { assembleSite, documentHtml, sitePages, usesUnits } from "../build/site.ts";
-import { staticSite } from "../build/static-site.ts";
+import { assembleSite, documentHtml, hasListingSurface, sitePages, usesUnits } from "../build/site.ts";
+import { controlsChunkProblem, staticSite } from "../build/static-site.ts";
 import type { StaticPage } from "../src/render.tsx";
 import { BOOT_SCRIPT, bootScript, THEME_BOOT_SCRIPT, themeBootScript } from "../src/scripts/boot.ts";
 import { CATALOGUE } from "./fixtures.ts";
@@ -150,6 +150,43 @@ describe("the two boot snippets", () => {
     expect(checkHeaders(tmp, { requireFile: true })).toEqual([]);
   });
 
+  it("gives the listing's own boot snippet to the page with a listing, and to no other", () => {
+    const src = "/assets/controls-bag-AbCdEf12.js";
+    const themeSrc = "/assets/controls-AbCdEf12.js";
+    const listingSrc = "/assets/listing-controls-AbCdEf12.js";
+    const listing = bootScript(listingSrc);
+    const options = {
+      pages: sitePages(CATALOGUE),
+      renderBody: (page: StaticPage) =>
+        page.kind === "listing" ? `<main>${LABEL}<table data-sortable=""></table></main>` : render(page),
+      css: "p{}",
+      headers: HEADERS,
+      inlineScript: bootScript(src),
+      themeScript: themeBootScript(themeSrc),
+      scriptSrc: src,
+      themeScriptSrc: themeSrc,
+      listingScriptSrc: listingSrc,
+    };
+    const site = assembleSite({ ...options, listingScript: listing });
+    for (const [file, html] of site.files) {
+      if (file.endsWith(".html")) expect(snippetOf(html) === listing, file).toBe(file === "uhmwpe-backpacks.html");
+    }
+    expect(scriptSrc(site.policy)).toContain(hash(listing));
+    expect(() => assembleSite({ ...options, listingScript: BOOT_SCRIPT })).toThrow(
+      /listing's boot snippet does not load/,
+    );
+    expect(() =>
+      assembleSite({ pages: options.pages, renderBody: render, css: "p{}", headers: HEADERS, listingScript: listing }),
+    ).toThrow(/needs the full one/);
+  });
+
+  it("tells a page with a listing by its list of builds or its sortable table", () => {
+    expect(hasListingSurface('<ol class="cards" data-list="builds">')).toBe(true);
+    expect(hasListingSurface('<table class="t" data-sortable="">')).toBe(true);
+    expect(hasListingSurface("<table><tr><td>data-sortable</td></tr></table>")).toBe(false);
+    expect(hasListingSurface('<ol data-list="other">')).toBe(false);
+  });
+
   it("fails the build when either snippet's hash would be unused", () => {
     const base = {
       pages: sitePages(CATALOGUE),
@@ -194,6 +231,40 @@ describe("the two boot snippets", () => {
   });
 });
 
+describe("the controls script every page loads", () => {
+  it("passes with its own code alone, and fails with the listing's code, Vite's preload helper or any import", () => {
+    expect(
+      controlsChunkProblem({
+        code: "go();",
+        imports: [],
+        dynamicImports: [],
+        moduleIds: ["/r/src/scripts/controls-dom.ts", "/r/src/scripts/listing-loader.ts"],
+      }),
+    ).toBeUndefined();
+    expect(controlsChunkProblem({ code: "go();", moduleIds: ["/r/src/scripts/listing-dom.ts"] })).toMatch(
+      /listing-dom/,
+    );
+    expect(controlsChunkProblem({ code: "go();", moduleIds: ["/r/src/scripts/sort-filter.ts"] })).toMatch(
+      /sort-filter/,
+    );
+    expect(controlsChunkProblem({ code: "go();", moduleIds: ["\0vite/preload-helper.js"] })).toMatch(/preload-helper/);
+    expect(controlsChunkProblem({ code: 'new Event("vite:preloadError")' })).toMatch(/preload helper/);
+    expect(controlsChunkProblem({ code: "go();", imports: ["assets/shared-AbCdEf12.js"] })).toMatch(/imports assets/);
+    expect(controlsChunkProblem({ code: "go();", dynamicImports: ["assets/listing-AbCdEf12.js"] })).toMatch(
+      /imports assets/,
+    );
+    expect(controlsChunkProblem({ code: "import(`./listing-AbCdEf12.js`)" })).toMatch(/import\(\)/);
+    expect(controlsChunkProblem({ code: 'sessionStorage.getItem("cj-island-reload")' }, "controls-bag")).toMatch(
+      /listing island loader/,
+    );
+    expect(controlsChunkProblem({ code: 'const p = "#place;";' }, "controls-bag")).toMatch(/return-to-bag/);
+    expect(controlsChunkProblem({ code: 'doc.querySelector(".sheet-nav")' }, "controls-bag")).toMatch(
+      /fabric-note nav/,
+    );
+    expect(controlsChunkProblem({ code: 'localStorage.getItem("cj-units")' }, "controls")).toMatch(/unit-switching/);
+  });
+});
+
 describe("staticSite allow-listed script chunks", () => {
   type Hook = (this: unknown, ...args: unknown[]) => unknown;
   type Bundle = Record<string, { type: "asset"; fileName: string; source: string } | { type: "chunk"; code: string }>;
@@ -233,6 +304,24 @@ describe("staticSite allow-listed script chunks", () => {
       "assets/controls-AbCdEf12.js",
       "assets/listing-12345678.js",
     ]);
+
+    expect(() =>
+      generate({
+        ...goodBundle,
+        [sheet.fileName]: sheet,
+        "assets/controls-AbCdEf12.js": { type: "chunk", code: "import(`./listing-12345678.js`)" },
+      }),
+    ).toThrow(/the controls script, which non-listing pages load/);
+    expect(() =>
+      generate({
+        ...goodBundle,
+        [sheet.fileName]: sheet,
+        "assets/controls-bag-AbCdEf12.js": { type: "chunk", code: "import(`./listing-12345678.js`)" },
+      }),
+    ).toThrow(/the controls-bag script, which non-listing pages load/);
+    expect(() =>
+      generate({ [sheet.fileName]: sheet, "assets/controls-AbCdEf12.js": { type: "chunk", code: "go();" } }),
+    ).toThrow(/the listing script was not built/);
 
     const badBundle: Bundle = {
       [sheet.fileName]: sheet,

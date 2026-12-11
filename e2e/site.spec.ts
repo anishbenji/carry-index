@@ -27,7 +27,7 @@ const MULTI_BUILD_BAG = "/bags/ula-dragonfly-30l";
 const ONE_BUILD_BAG = "/bags/matador-edx";
 
 /** The controls module's path: hashed, same origin. */
-const CONTROLS = expect.stringMatching(/^\/assets\/controls-[A-Za-z0-9_-]{8}\.js$/);
+const CONTROLS = expect.stringMatching(/^\/assets\/(?:controls(?:-bag)?|listing-controls)-[A-Za-z0-9_-]{8}\.js$/);
 
 /** Every <script> on the page, in order, by its src and type. */
 const scriptsOf = (page: Page) =>
@@ -291,7 +291,8 @@ test("nothing but the page, the font and the page's own images starts before the
       lcp: (window as unknown as { cjLcp: number }).cjLcp,
       controls: performance
         .getEntriesByType("resource")
-        .find((entry) => /\/assets\/controls-[A-Za-z0-9_-]{8}\.js$/.test(entry.name))?.startTime,
+        .find((entry) => /\/assets\/(?:controls(?:-bag)?|listing-controls)-[A-Za-z0-9_-]{8}\.js$/.test(entry.name))
+        ?.startTime,
       timeOrigin: performance.timeOrigin,
     }));
   const origin = new URL(page.url()).origin;
@@ -481,7 +482,7 @@ test("a stalled sketch does not hold the controls back, and their module still c
   });
   const finished: string[] = [];
   page.on("requestfinished", (request) => finished.push(request.url()));
-  const controls = page.waitForRequest(/\/assets\/controls-[A-Za-z0-9_-]{8}\.js$/);
+  const controls = page.waitForRequest(/\/assets\/(?:controls(?:-bag)?|listing-controls)-[A-Za-z0-9_-]{8}\.js$/);
   try {
     await page.goto(bag, { waitUntil: "domcontentloaded" });
     await controls;
@@ -517,7 +518,7 @@ test("a page opened hidden requests the controls module before it is shown", asy
       document.dispatchEvent(new Event("visibilitychange"));
     };
   });
-  const controls = page.waitForRequest(/\/assets\/controls-[A-Za-z0-9_-]{8}\.js$/);
+  const controls = page.waitForRequest(/\/assets\/(?:controls(?:-bag)?|listing-controls)-[A-Za-z0-9_-]{8}\.js$/);
   await page.goto(LISTING);
   await controls;
   expect(await page.evaluate(() => document.hidden)).toBe(true);
@@ -976,7 +977,7 @@ test("the listing island loads only after interaction, and only on the listing",
   await page.locator("main").click({ position: { x: 1, y: 1 } });
   await page.goto(LISTING);
   await page.waitForTimeout(500);
-  expect(requested.filter((p) => /^\/assets\/listing-/.test(p))).toEqual([]);
+  expect(requested.filter((p) => /^\/assets\/listing-[A-Za-z0-9_-]{8}\.js$/.test(p))).toEqual([]);
   await page.locator("[data-sort-select]").focus();
   await expect(page.locator("[data-controls='listing'][data-ready]").first()).toBeAttached();
   expect(requested.filter((p) => /^\/assets\/listing-[A-Za-z0-9_-]{8}\.js$/.test(p))).toHaveLength(1);

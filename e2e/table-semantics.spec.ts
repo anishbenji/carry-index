@@ -33,7 +33,7 @@ test("the comparison table's sort buttons are there before the island loads, and
   await expect(table.locator("th[data-sort-key] button.sort-btn:visible")).toHaveCount(sortable);
   await expect(table.locator(".sort-txt:visible")).toHaveCount(0);
   expect(await sortStates(page)).toEqual([["weight", "ascending"]]);
-  expect(requested.filter((p) => /^\/assets\/listing-/.test(p))).toEqual([]);
+  expect(requested.filter((p) => /^\/assets\/listing-[A-Za-z0-9_-]{8}\.js$/.test(p))).toEqual([]);
 
   await model.focus();
   await page.keyboard.press("Enter");
@@ -54,7 +54,7 @@ test("a sort button clicked before the island loads is sorted once it mounts", a
   const held = new Promise<void>((resolve) => {
     release = resolve;
   });
-  await page.route(/\/assets\/listing-[^/]*\.js$/, async (route) => {
+  await page.route(/\/assets\/listing-[A-Za-z0-9_-]{8}\.js$/, async (route) => {
     await held;
     await route.continue();
   });
@@ -90,7 +90,7 @@ test("a sort button clicked before the island loads is sorted once it mounts", a
       );
     })
     .toBe(true);
-  const island = page.waitForRequest(/\/assets\/listing-[^/]*\.js$/);
+  const island = page.waitForRequest(/\/assets\/listing-[A-Za-z0-9_-]{8}\.js$/);
   await model.click();
   await island;
   // Nothing has sorted yet: the click is waiting for the island.
@@ -102,7 +102,7 @@ test("a sort button clicked before the island loads is sorted once it mounts", a
 
 test("a blocked controls script leaves the headers as plain text, not dead buttons", async ({ page }) => {
   let blocked = 0;
-  await page.route(/\/assets\/controls-[^/]*\.js$/, async (route) => {
+  await page.route(/\/assets\/(?:controls|listing-controls)-[^/]*\.js$/, async (route) => {
     blocked++;
     await route.abort();
   });

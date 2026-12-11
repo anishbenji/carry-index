@@ -284,6 +284,14 @@ export function usesUnits(body: string): boolean {
   return /\sdata-unit(?:s-set|s-select)?[\s=>]|\sclass="(?:[^"]*\s)?u-[mi](?:\s[^"]*)?"/.test(body);
 }
 
+/**
+ * Whether a page's body holds what the listing island works on: the list of builds or a sortable table. The same test
+ * as the controls' `hasListingSurface`. Only such a page's boot snippet names the island.
+ */
+export function hasListingSurface(body: string): boolean {
+  return /\sdata-list="builds"|<table\s[^>]*\bdata-sortable\b/.test(body);
+}
+
 export interface LargerSheetSelector {
   selector: string;
   classes: string[];
@@ -365,7 +373,8 @@ const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0
  * is, or else the shared one). `_headers` cannot give a page its own policy, and the 404 page is served for every
  * unknown path, so the site has one CSP hash set: the hashes of the emitted stylesheets and of the inline boot
  * snippets. A page that renders a unit label (`usesUnits`) takes `inlineScript`, the full boot snippet; with
- * `themeScript` given, every other page takes that instead (ADR-0015 amendment, 2026-11-30). The build fails if a page
+ * `themeScript` given, every other page takes that instead (ADR-0015 amendment, 2026-11-30), and with `listingScript`
+ * given, a page with a listing on it (`hasListingSurface`) takes that. The build fails if a page
  * has an inline style or script whose hash is not in that set, if the set holds a hash no page uses, or if a page on a
  * smaller sheet has every class of a selector in a rule only a larger sheet has (it would lose that rule). Writes
  * `_headers` with that policy and `_redirects` with the home redirect. Fails if a stylesheet is over the CSS budget
@@ -392,11 +401,16 @@ export function assembleSite(options: {
   inlineScript?: string;
   /** The theme-only boot snippet, for pages with no unit label (`themeBootScript`); needs `inlineScript`. */
   themeScript?: string;
+  /** The full boot snippet for the listing; needs `inlineScript`. */
+  listingScript?: string;
   /**
    * The hashed same-origin module the boot snippet loads after the first paint (ADR-0051): the policy then allows
-   * same-origin scripts, and the build fails unless each snippet names it.
+   * same-origin scripts, and the build fails unless the snippet names it. `themeScriptSrc` and `listingScriptSrc`
+   * override it for the theme-only and listing boot snippets when each page type has its own entry.
    */
   scriptSrc?: string;
+  themeScriptSrc?: string;
+  listingScriptSrc?: string;
   /** The hashed font file the stylesheets name; with it the policy allows same-origin fonts (ADR-0050). */
   fontHref?: string;
 }): { files: Map<string, string>; policy: string; served: Map<string, string> } {
@@ -406,18 +420,34 @@ export function assembleSite(options: {
   if (options.themeScript !== undefined && options.inlineScript === undefined) {
     throw new Error("a theme-only boot snippet needs the full one for pages with unit labels");
   }
-  if (options.scriptSrc !== undefined) {
-    if (!ALLOWED_SCRIPT_SRC.test(options.scriptSrc)) {
-      throw new Error(`scriptSrc ${JSON.stringify(options.scriptSrc)} must be a hashed /assets/*.js path`);
+  if (options.listingScript !== undefined && options.inlineScript === undefined) {
+    throw new Error("the listing's boot snippet needs the full one for the other pages");
+  }
+  const checkScript = (src: string | undefined, snippet: string | undefined, label: string, who: string): void => {
+    if (src === undefined) return;
+    if (!ALLOWED_SCRIPT_SRC.test(src)) {
+      throw new Error(`scriptSrc ${JSON.stringify(src)} must be a hashed /assets/*.js path`);
     }
-    if (!options.inlineScript?.includes(`"${options.scriptSrc}"`)) {
-      throw new Error(`the boot snippet does not load ${options.scriptSrc}, so no page would run it`);
+    if (!snippet?.includes(`"${src}"`)) {
+      throw new Error(`${label} does not load ${src}, so ${who} would not run it`);
     }
-    if (options.themeScript !== undefined && !options.themeScript.includes(`"${options.scriptSrc}"`)) {
-      throw new Error(
-        `the theme-only boot snippet does not load ${options.scriptSrc}, so those pages would not run it`,
-      );
-    }
+  };
+  checkScript(options.scriptSrc, options.inlineScript, "the boot snippet", "no page");
+  if (options.themeScript !== undefined) {
+    checkScript(
+      options.themeScriptSrc ?? options.scriptSrc,
+      options.themeScript,
+      "the theme-only boot snippet",
+      "those pages",
+    );
+  }
+  if (options.listingScript !== undefined) {
+    checkScript(
+      options.listingScriptSrc ?? options.scriptSrc,
+      options.listingScript,
+      "the listing's boot snippet",
+      "the listing",
+    );
   }
   const { directorySrc } = options;
   if (directorySrc !== undefined && !ALLOWED_SCRIPT_SRC.test(directorySrc)) {
@@ -470,7 +500,9 @@ export function assembleSite(options: {
     ]),
   );
   const given = [...served.values()];
-  const snippets = [options.inlineScript, options.themeScript].filter((text) => text !== undefined);
+  const snippets = [options.inlineScript, options.themeScript, options.listingScript].filter(
+    (text) => text !== undefined,
+  );
   const site = {
     styles: [...new Set(given.map(sha256))].sort(byCodeUnit),
     scripts: [...new Set(snippets.map(sha256))].sort(byCodeUnit),
@@ -498,7 +530,11 @@ export function assembleSite(options: {
         css: sheet !== "shared" ? (served.get(sheet) as string) : needsNoteExtras(body) ? notes : lite,
       };
       const snippet =
-        options.themeScript !== undefined && !usesUnits(body) ? options.themeScript : options.inlineScript;
+        options.listingScript !== undefined && hasListingSurface(body)
+          ? options.listingScript
+          : options.themeScript !== undefined && !usesUnits(body)
+            ? options.themeScript
+            : options.inlineScript;
       if (snippet !== undefined) docOptions.inlineScript = snippet;
       return documentHtml(docOptions);
     };

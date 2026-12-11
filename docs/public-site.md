@@ -472,8 +472,10 @@ The six hub figures (denier, the four weaves, the coated woven section) are comm
 `bun run build` runs `vite build` in `apps/web`, whose `staticSite` plugin first runs the export with Bun, so every
 build makes its pages from a fresh export:
 
-- The build inputs are `src/styles.css` and `src/scripts/controls.ts` (which dynamically imports `src/scripts/listing.ts`
-  as a separate hashed island chunk) and `src/scripts/bags.ts`. The `staticSite` plugin (`apps/web/build/static-site.ts`) loads
+- The build inputs are `src/styles.css`, `src/scripts/controls.ts` (for non-unit pages) and `src/scripts/bags.ts`
+  (for `/bags`), with `src/scripts/controls-bag.ts` (bag pages and `/bags`) and `src/scripts/controls-listing.ts` (the
+  listing, which lazily imports `src/scripts/listing.ts`) emitted as self-contained hashed entries by the plugin below.
+  The `staticSite` plugin (`apps/web/build/static-site.ts`) loads
   `src/render.tsx` through a Vite module runner it sets up itself (`createRunnableDevEnvironment`, with nothing
   external), compiled by the Solid plugin for the server in its non-hydratable mode, and renders each page with
   `renderToString(..., { noScripts: true })`: no hydration keys, no Solid script.
@@ -482,8 +484,10 @@ build makes its pages from a fresh export:
   runner loads outside the graph (a specifier built at run time, or a `data:` URL) fails the build unless
   `isBuiltin` from `node:module` accepts it as a Node built-in.
 - The plugin takes the processed CSS out of the bundle, inlines it into every page, keeps only the allow-listed hashed
-  script chunks (`controls` and `listing`, checking their edge-compressed sizes against ADR-0017's 8 KB content and
-  15 KB listing budgets), and emits the pages, `_redirects` and `_headers` through the bundle, so the graph report
+  script chunks (`controls`, `controls-bag`, `listing-controls` and `listing`, checking their edge-compressed sizes
+  against ADR-0017's 8 KB content and 15 KB listing budgets; `controlsChunkProblem` refuses a `controls` or
+  `controls-bag` chunk that imports another chunk or holds the listing's code, return-to-bag state or Vite's preload
+  helper), and emits the pages, `_redirects` and `_headers` through the bundle, so the graph report
   lists each with its SHA-256. Any unexpected chunk with code fails the build.
 - `build/site.ts` hashes every inline `<script>` and `<style>` of every page, fails unless all pages share one set,
   and writes `_headers` from `public/_headers` with the CSP line replaced. It supports the two inline boot snippets
@@ -531,7 +535,9 @@ contract shared with the v29 page templates:
   controls-loader parts alone (345 B with the controls path, 163 B without), built from the same source parts so the
   two cannot drift. `build/site.ts` gives it to every page whose rendered body has no unit label (`usesUnits`: no
   `data-unit` span, no `.u-m` or `.u-i` text, no units control): today the fabric notes, compare, glossary, about,
-  sources and 404 pages. The listing and bag pages keep the full snippet. It saves the notes pages over 400 bytes of
+  sources and 404 pages. Each page family's boot snippet loads its own controls entry (`controls` on non-unit pages,
+  `controls-bag` on bag pages, `listing-controls` on the listing via `hasListingSurface`), keeping three inline-script
+  hashes in the CSP. It saves the notes pages over 400 bytes of
   their 14 kB budget (`bun run size`, 30 Nov 2026: `/fabrics` 13,668 → 13,232 B, `/fabrics/ultra` 13,848 → 13,389 B at
   the larger edge level; ADR-0015 amendment, "Changed 2026-11-30").
 - **Controls script (`apps/web/src/scripts/controls.ts` → `assets/controls-<hash8>.js`)**: reveals `[data-controls="prefs"]`
@@ -549,7 +555,7 @@ contract shared with the v29 page templates:
   pages that contain `[data-list="builds"]` or `table[data-sortable]` (the listing; the bag pages' builds table is not
   sortable, so the island never loads there).
 - **Listing island (`apps/web/src/scripts/listing.ts` → `assets/listing-<hash8>.js`)**: loaded lazily on first
-  interaction with the listing controls or the comparison table. Reorders real DOM elements (only when the order
+  interaction with the listing controls or the comparison table, from `listing-controls`. Reorders real DOM elements (only when the order
   changes, putting focus back on a moved card's link) in `[data-list="builds"]`, sorts by weight, volume, price
   (`data-price`, offered only when every listed price is in one currency) and grams per litre (`data-gpl`), filters by
   `data-maker` or `data-collab` (a model made with a second maker is found under either), `data-fabric` and the
@@ -736,8 +742,8 @@ renders every page and fails on the noun, allowing only the verb phrases it list
   its HTML budget (36,000 B fails, 35,999 B passes), every other page above 100%. A page's JavaScript is its inline
   scripts, the scripts it names (a `src`, a script preload, an import in an inline script, a root-relative `.js` path
   in its markup), each resolved against the page's folder, and their static imports, resolved against their own;
-  outside listings and collections every module those files can load with `import()` counts too, so the controls
-  script's listing island is counted on every content page. A script from another origin, a `data:` script or a
+  outside listings and collections every module those files can load with `import()` counts too. Only `listing-controls`
+  imports the listing island, so bag and fabric pages never count or load it. A script from another origin, a `data:` script or a
   relative path that leaves the site fails the check rather than counting as 0 B; a root-relative path is clamped at
   the site root, as a browser does. A script with no type, an empty one, `module` or a JavaScript MIME type the HTML
   spec lists counts (trimmed, any case); only `application/json`, `application/ld+json`, `importmap` and

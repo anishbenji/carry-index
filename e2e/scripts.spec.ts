@@ -18,7 +18,8 @@ const FIXTURE_ORIGIN = "https://fixture.test";
 
 interface FixtureServer {
   origin: string;
-  controlsAsset: string;
+  bagControlsAsset: string;
+  listingControlsAsset: string;
   listingAsset: string;
   csp: string;
   /** Serves the fixture pages and the built scripts to every request from `context` to the fixture origin. */
@@ -33,7 +34,8 @@ function builtCss(): string {
 }
 
 function findAsset(prefix: string): string {
-  const file = readdirSync(ASSETS_DIR).find((name) => name.startsWith(`${prefix}-`) && name.endsWith(".js"));
+  const re = new RegExp(`^${prefix}-[A-Za-z0-9_-]{8}\\.js$`);
+  const file = readdirSync(ASSETS_DIR).find((name) => re.test(name));
   if (!file) throw new Error(`missing built asset ${prefix}-*.js in ${ASSETS_DIR}`);
   return file;
 }
@@ -53,8 +55,8 @@ const PREFS_CONTROLS_HTML = `
     </fieldset>
   </div>`;
 
-function buildListingFixture(css: string, controlsAsset: string): string {
-  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>Fixture Listing · Carry Journal</title><script>${bootScript(`/assets/${controlsAsset}`)}</script><style>${css}</style></head><body>
+function buildListingFixture(css: string, listingControlsAsset: string): string {
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>Fixture Listing · Carry Journal</title><script>${bootScript(`/assets/${listingControlsAsset}`)}</script><style>${css}</style></head><body>
   <header class="site"><a class="home" href="/fixture-listing">Carry Journal</a>${PREFS_CONTROLS_HTML}</header>
   <main id="main">
     <h1>Backpacks</h1>
@@ -142,19 +144,22 @@ function buildContentFixture(css: string, controlsAsset: string): string {
 
 function buildFixture(): FixtureServer {
   const css = builtCss();
-  const controlsAsset = findAsset("controls");
+  const bagControlsAsset = findAsset("controls-bag");
+  const listingControlsAsset = findAsset("listing-controls");
   const listingAsset = findAsset("listing");
-  const listingHtml = buildListingFixture(css, controlsAsset);
-  const contentHtml = buildContentFixture(css, controlsAsset);
+  const listingHtml = buildListingFixture(css, listingControlsAsset);
+  const contentHtml = buildContentFixture(css, bagControlsAsset);
   const listingHashes = inlineHashes(listingHtml);
   const contentHashes = inlineHashes(contentHtml);
-  if (JSON.stringify(listingHashes) !== JSON.stringify(contentHashes)) {
-    throw new Error("fixture pages must share one CSP hash set");
+  if (JSON.stringify(listingHashes.styles) !== JSON.stringify(contentHashes.styles)) {
+    throw new Error("fixture pages must share one stylesheet hash set");
   }
+  // One set for both pages, as the site has: each page family's boot snippet loads its own entry.
+  const scripts = [...new Set([...listingHashes.scripts, ...contentHashes.scripts])];
   // The built stylesheet names the site's font file (ADR-0050), so the fixture serves it and allows it as the site does.
   const fontAsset = readdirSync(ASSETS_DIR).find((name) => name.endsWith(".woff2"));
   if (!fontAsset) throw new Error(`missing built font *.woff2 in ${ASSETS_DIR}`);
-  const csp = cspPolicy({ ...listingHashes, selfScripts: true, selfFonts: true });
+  const csp = cspPolicy({ ...listingHashes, scripts, selfScripts: true, selfFonts: true });
 
   const baseHeaders = {
     "Content-Security-Policy": csp,
@@ -166,10 +171,11 @@ function buildFixture(): FixtureServer {
     ["/fixture-listing", listingHtml],
     ["/fixture-bag", contentHtml],
   ]);
-  const assets = new Set([`/assets/${controlsAsset}`, `/assets/${listingAsset}`]);
+  const assets = new Set([`/assets/${bagControlsAsset}`, `/assets/${listingControlsAsset}`, `/assets/${listingAsset}`]);
   return {
     origin: FIXTURE_ORIGIN,
-    controlsAsset,
+    bagControlsAsset,
+    listingControlsAsset,
     listingAsset,
     csp,
     route: async (context) => {
@@ -392,10 +398,11 @@ test("listing island stays unloaded on content pages and sorts/filters cards and
   const requested: string[] = [];
   page.on("request", (req) => requested.push(new URL(req.url()).pathname));
 
-  // Content page never loads the listing island.
+  // Content page never loads the listing island or listing controls.
   await page.goto(`${fixture.origin}/fixture-bag`, { waitUntil: "networkidle" });
   await page.waitForTimeout(250);
-  expect(requested).toContain(`/assets/${fixture.controlsAsset}`);
+  expect(requested).toContain(`/assets/${fixture.bagControlsAsset}`);
+  expect(requested).not.toContain(`/assets/${fixture.listingControlsAsset}`);
   expect(requested).not.toContain(`/assets/${fixture.listingAsset}`);
 
   // Listing page loads the listing island on first interaction.

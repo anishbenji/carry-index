@@ -612,6 +612,17 @@ describe("bootScript(controlsSrc) and themeBootScript(controlsSrc): the controls
     );
   });
 
+  it("supports distinct hashed controls entries per page family, each under 1 KB", () => {
+    const bag = "/assets/controls-bag-AbCd_9-z.js";
+    const listing = "/assets/listing-controls-AbCd_9-z.js";
+    for (const path of [SRC, bag, listing]) {
+      const snippet = bootScript(path);
+      expect(Buffer.byteLength(snippet, "utf8")).toBeLessThan(BOOT_SCRIPT_MAX_BYTES);
+      expect(snippet).toContain(`import("${path}")`);
+    }
+    expect(() => bootScript("https://example.com/a.js")).toThrow(/controls path.*hashed/);
+  });
+
   it("requests nothing until the load event, then adds the module once the next frame has painted", () => {
     for (const snippet of [bootScript(SRC), themeBootScript(SRC)]) {
       frames = [];
