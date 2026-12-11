@@ -126,6 +126,7 @@ function archivedCopyOf(sources: readonly (SourceRef | ClaimSourceRef)[], url: s
 export function cardHrefs(model: PublicModel): string[] {
   const lines = [...model.claims.for, ...model.claims.against, ...model.claims.notes, ...model.makerSays];
   const hrefs = lines.flatMap((l) => l.sources.flatMap((s) => [s.url, archivedCopyOf(l.sources, s.url)]));
+  if (model.pitch) hrefs.push(model.pitch.source.url, model.pitch.source.archived);
   for (const b of modelSummary(model).versions) {
     hrefs.push(b.productUrl ?? undefined);
     const facts = specFacts(b);
@@ -978,6 +979,31 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
           )}
         </For>
       </div>
+      <Show when={model.pitch}>
+        {(pitch) => {
+          const publisher = pitch().source.name;
+          const attribution =
+            publisher === model.brand
+              ? publisher === "Evergoods"
+                ? "From the Evergoods product page"
+                : `From ${publisher}’s product page`
+              : `From ${publisher.replace(/\s*\([^)]*\)/g, "").trim()}`;
+          const linkName = `${attribution} for the ${name}`;
+          return (
+            <p class="pitch">
+              {curlyQuotes(pitch().text)}{" "}
+              <Show when={bag}>
+                <span class="pitch-by">
+                  <ExtLink href={pitch().source.url} name={linkName}>
+                    {attribution}
+                  </ExtLink>
+                  <ArchivedCopy href={pitch().source.archived} name={linkName} />
+                </span>
+              </Show>
+            </p>
+          );
+        }}
+      </Show>
       <Show when={multi}>
         <fieldset class="bsw">
           <legend>

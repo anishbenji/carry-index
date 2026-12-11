@@ -13,7 +13,7 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 | `/` | `_redirects`: `/ /uhmwpe-backpacks 302` | A temporary redirect to the listing until there is a home page |
 | `/bags` | `bags.html` | Every bag by type then maker, each with its volume, weight and versions (`src/BagsPage.tsx`, ADR-0056). Past 30,000 B its rows drop the weight. While it lists the same versions as the listing, its canonical link names the listing and the sitemap leaves it out |
 | `/backpacks` and the other types' short addresses | `_redirects`: `302` to `/bags#<type>` | Made by the build for each type with a bag (`src/directory.ts`); a type in `data/published-addresses.json` with no bag left goes to `/bags`, and a page of the same name replaces the rule |
-| `/bags/<slug>` | `bags/<slug>.html` | One bag: maker, name, a summary line (builds, weight, volume; no count where the one build listed is compared with others), its spec sheet, for a model with more than one build a Versions table with each version’s short name, weight, volume, fabric style, g/L (L/lb in imperial), and price, and "Reviews and sources". A version’s row adds a “Sold as” line, on the first row with that name, when the maker’s product name differs from both the bag’s name and the short name. The spec sheet is the full card (`CardContents` in `src/Card.tsx`, shared by `Card` and `BagCard`): price and maker link, drawings with both switches, each build’s specs with their sources, "At a glance", and every For, Against, Notes and "Maker says" point with its source links (under `#reviews`). It differs from the listing’s card in five ways: its heading has no maker and no link to the page itself; its drawings are 180 px high, not to the listing’s scale; a build that lists no fabric style names its fabric class; where builds differ in grams per litre, the range across them follows each build’s own figure; and its For, Against, Notes and "Maker says" lists show every point with its source links instead of capping For and Against at three and linking here. A one-build page has no table (F-6, 2 Dec 2026): the card’s heading gives the model name and class, the hero gives the maker’s product name in a “Sold as” line only when it differs from the bag’s name, and Weight says when it is converted (units rule 2). "Reviews and sources" lists the catalogue references that the bag’s own points cite (`bagReferences`), in the reference groups, with titles and archived copies; a maker page the card already links is left out, and so is the section when it is empty |
+| `/bags/<slug>` | `bags/<slug>.html` | One bag: maker, name, a summary line (builds, weight, volume; no count where the one build listed is compared with others), its spec sheet, for a model with more than one build a Versions table with each version’s short name, weight, volume, fabric style, g/L (L/lb in imperial), and price, and "Reviews and sources". A version’s row adds a “Sold as” line, on the first row with that name, when the maker’s product name differs from both the bag’s name and the short name. The spec sheet is the full card (`CardContents` in `src/Card.tsx`, shared by `Card` and `BagCard`): price and maker link, drawings with both switches, each build’s specs with their sources, "At a glance", and every For, Against, Notes and "Maker says" point with its source links (under `#reviews`). It differs from the listing’s card in six ways: the pitch includes its source attribution and archived copy; its heading has no maker and no link to the page itself; its drawings are 180 px high, not to the listing’s scale; a build that lists no fabric style names its fabric class; where builds differ in grams per litre, the range across them follows each build’s own figure; and its For, Against, Notes and "Maker says" lists show every point with its source links instead of capping For and Against at three and linking here. A one-build page has no table (F-6, 2 Dec 2026): the card’s heading gives the model name and class, the hero gives the maker’s product name in a “Sold as” line only when it differs from the bag’s name, and Weight says when it is converted (units rule 2). "Reviews and sources" lists the catalogue references that the bag’s own points cite (`bagReferences`), in the reference groups, with titles and archived copies; a maker page the card already links is left out, and so is the section when it is empty |
 | `/drawings/<code>/sketch/<code>-sketch-{front,side,back,iso}.svg` | same path | The committed line drawings the cards show (front and side; back and ¾ behind the card's switch), cleaned and compacted by the build |
 | `/fabrics` | `fabrics.html` | The fabric notes hub, "How to read a fabric" (`content/materials/articles/index.md`); its sources are listed on `/sources` |
 | `/fabrics/<id>` | `fabrics/<id>.html` | One fabric (`nylon`, `polyester`, `x-pac`, `ecopak`, `uhmwpe`, `ultra`, `graflyte`, `dcf`) from `content/materials/articles/<id>.md`, with its sources |
@@ -522,7 +522,8 @@ contract shared with the v29 page templates:
   image or font), the snippet waits for the next frame and then, after that frame has painted, loads it with
   `import()`, once, so the module is not requested before the first paint (on Slow 4G, after the largest paint; on a
   hidden page, which runs no frames, it is loaded at once; ADR-0051: the listing makes 2 requests before LCP, the page
-  and the font; a bag page 3 counted, the page, the font and its LCP sketch). It uses `import()`, not an appended
+  and the font; the measured Evergoods bag page is text-led too, with the page and font counted). It uses `import()`,
+  not an appended
   `<script type="module">` as ADR-0051 describes, because a script element's `src` is a Trusted Types sink the policy
   refuses (see the policy under "Stylesheets" below); the timing is the same
   ([amendment to ADR-0051](adr/amendments/0051-controls-import.md), proposed, pending the owner). The
@@ -645,9 +646,11 @@ ring. A browser without `content-visibility` draws everything at once (ADR-0027)
 A card also takes `overflow: hidden`, the clip paint containment already applies, in a form axe
 reads: a skipped card taller than its reserved height keeps that height while its contents are measured as if laid out, so its
 last links landed on the next card's switches and Lighthouse's axe failed both as overlapping targets (#52). The
-reserved card height is the mean card's, so the comparison table below the cards stays close to its place as they are
-drawn; the tallest card's would push it thousands of pixels down. The heights are measured in Archivo: in
-the system font text wraps differently, so a measurement must wait for the font. The last card is always laid out, so a
+reserved card height is the mean card’s, including its pitch, so the comparison table below the cards stays close to
+its place as they are drawn; the tallest card's would push it thousands of pixels down. The heights are measured in Archivo: in
+the system font text wraps differently, so a measurement must wait for the font. The card reserves measured at 320,
+360, 700 and 900 px average the metric and imperial means: 2043, 1947, 1608 and 1398 px. At 1100 px, they are
+1150 px in metric and 1131 px in imperial. The last card is always laid out, so a
 jump to the table lands on its heading whatever that card's height. In `@media print`, all three revert to `content-visibility:
 visible` and `overflow: visible` so every card prints in full.
 
@@ -771,7 +774,7 @@ renders every page and fails on the noun, allowing only the verb phrases it list
   file; it fails on a page over budget, served uncompressed or in another encoding, never the built file with a 200,
   unreachable, or with no single route type. `deploy-public.yml` runs it after every successful deploy (docs/deploy.md).
 - `bun run lighthouse` (`packages/checks/src/cli/lighthouse.ts`, budgets in `packages/checks/src/lighthouse.ts`):
-  Lighthouse CI, mobile profile, three runs each of the listing, `/bags/aer-travel-pack-4-28l` and `/fabrics/ultra`,
+  Lighthouse CI, mobile profile, three runs each of the listing, the directory (`/bags`), `/bags/evergoods-civic-travel-bag-26l` and `/fabrics/ultra` (all text-led),
   every budget judged on each page's representative run (Lighthouse CI's pick), except server response when given
   both `--warn-speed-budgets live` and `--base-url` (at least 2 of the 3 runs under 100 ms and all 3 under 500 ms,
   `docs/adr/amendments/0017-live-server-response.md`): Accessibility, Best Practices and SEO 100, Performance 95 or

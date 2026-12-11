@@ -195,3 +195,69 @@ it.each([
   });
   expect(result).toEqual({ text: expected, sources: [oldSource, source] });
 });
+
+it("shows the pitch on both cards, with its source and archived copy on the bag page only", () => {
+  const base = CATALOGUE.models[1];
+  if (!base) throw new Error("fixture model missing");
+  const pitchSource = {
+    ...source,
+    name: "Example Maker",
+    url: "https://example.org/pitch",
+    archived: "https://archive.example.org/pitch",
+  };
+  const model: PublicModel = { ...base, pitch: { text: "A bag for a day's gear.", source: pitchSource } };
+  const roots = [document.createElement("div"), document.createElement("div")] as const;
+  const disposeListing = render(() => <Card model={model} drawing={undefined} pxPerMm={0.4} />, roots[0]);
+  const disposeBag = render(() => <BagCard model={model} drawing={undefined} />, roots[1]);
+  try {
+    const hrefs = roots.map((root) => [...root.querySelectorAll(".pitch a")].map((a) => a.getAttribute("href")));
+    expect(hrefs).toEqual([[], [pitchSource.url, pitchSource.archived]]);
+    expect(roots[0].querySelector(".pitch-by")).toBeNull();
+    expect(roots[1].querySelectorAll(".pitch-by")).toHaveLength(1);
+    for (const root of roots) expect(root.querySelector(".pitch")?.textContent).toContain("A bag for a day’s gear.");
+    expect(cardHrefs(model)).toEqual(expect.arrayContaining([pitchSource.url, pitchSource.archived]));
+  } finally {
+    disposeBag();
+    disposeListing();
+  }
+});
+
+it("uses the Evergoods product-page attribution on bag pages", () => {
+  const base = CATALOGUE.models[1];
+  if (!base) throw new Error("fixture model missing");
+  const model: PublicModel = {
+    ...base,
+    brand: "Evergoods",
+    pitch: { text: "A travel bag.", source: { ...source, name: "Evergoods" } },
+  };
+  const root = document.createElement("div");
+  const dispose = render(() => <BagCard model={model} drawing={undefined} />, root);
+  try {
+    expect(root.querySelector(".pitch-by a")?.textContent).toBe("From the Evergoods product page");
+  } finally {
+    dispose();
+  }
+});
+
+it.each([
+  ["Example Maker", "From Example Maker’s product page"],
+  ["Example Journal (collaboration partner)", "From Example Journal"],
+  ["Evergoods", "From Evergoods"],
+])("attributes a pitch from %s according to its publisher", (publisher, expected) => {
+  const base = CATALOGUE.models[1];
+  if (!base) throw new Error("fixture model missing");
+  const model: PublicModel = {
+    ...base,
+    brand: "Example Maker",
+    pitch: { text: "A travel bag.", source: { ...source, name: publisher } },
+  };
+  const root = document.createElement("div");
+  const dispose = render(() => <BagCard model={model} drawing={undefined} />, root);
+  try {
+    const link = root.querySelector(".pitch-by a");
+    expect(link?.textContent).toBe(expected);
+    expect(link?.getAttribute("aria-label")).toBe(`${expected} for the ${model.name}`);
+  } finally {
+    dispose();
+  }
+});

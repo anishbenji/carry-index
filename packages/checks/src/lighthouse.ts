@@ -65,11 +65,11 @@ export interface LighthousePage {
   listing: boolean;
 }
 
-/** The listing, the directory, one bag page (the one ADR-0050 measured) and one fabric note. */
+/** The listing, the directory, a bag page with a clear text-led largest paint and one fabric note. */
 export const LIGHTHOUSE_PAGES: readonly LighthousePage[] = [
   { name: "listing", path: "/uhmwpe-backpacks", lead: "text", listing: true },
   { name: "directory", path: "/bags", lead: "text", listing: true },
-  { name: "bag page", path: "/bags/aer-travel-pack-4-28l", lead: "image", listing: false },
+  { name: "bag page", path: "/bags/evergoods-civic-travel-bag-26l", lead: "text", listing: false },
   { name: "fabric note", path: "/fabrics/ultra", lead: "text", listing: false },
 ];
 
