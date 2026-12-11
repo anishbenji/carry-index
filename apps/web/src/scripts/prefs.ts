@@ -27,7 +27,7 @@ export interface StorageLike {
  * stands for a long name (`Indian` for `Indianapolis` and `Indiana/…`).
  */
 export const US_TIME_ZONE =
-  /^(America.(New_York|Detroit|Chicago|Denver|Boise|Juneau|Sitka|Nome|Adak|(Phoe|Los_|Ancho|Metla|Yak|Menom|Indian|Louis|Kent|North_).+)|Pacific.Honolulu|US..+)$/;
+  /^(America.(New_York$|Det|Chic|Den|Boi|Jun|Sit|Nom|Ada|Ph|Los|Anc|Met|Yak|Meno|Ind|Lou|Ken|Nort)|Pacific.Hono|US..)/;
 
 /** The units a reader sees before choosing (rule 7): imperial in a United States time zone, metric anywhere else. */
 export function defaultUnits(timeZone: string | undefined): UnitsChoice {

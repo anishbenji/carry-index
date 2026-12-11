@@ -229,6 +229,9 @@ export function staticSite(options: StaticSiteOptions): Plugin {
     load: {
       order: "pre",
       handler(id) {
+        // The build sets `modulePreload: false` and the lazy listing island has no CSS deps, so Vite's ~750 B preload
+        // helper is dead weight; replacing it with a pass-through lets Rolldown inline raw `import("./listing-*.js")`.
+        if (id === "\0vite/preload-helper.js") return "export const __vitePreload = (base) => base();";
         const match = ENTRY_QUERY.exec(id);
         if (!match) return null;
         const realPath = id.slice(0, match.index);
@@ -364,10 +367,14 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       if (allowed.has("controls") && !controls) this.error("cj-static-site: the controls script was not built");
       const directory = scriptFiles.get("bags");
       if (allowed.has("bags") && !directory) this.error("cj-static-site: the directory script was not built");
-      const bagControls = scriptFiles.get("controls-bag") ?? controls;
-      const listingControls = scriptFiles.get("listing-controls") ?? controls;
       const listing = scriptFiles.get("listing");
       if (allowed.has("listing") && !listing) this.error("cj-static-site: the listing script was not built");
+      const bagControls = scriptFiles.get("controls-bag") ?? controls;
+      const listingControls = scriptFiles.get("listing-controls") ?? controls;
+      const listingControlsChunk = listingControls ? bundle[listingControls] : undefined;
+      if (listingControlsChunk?.type === "chunk" && listingControlsChunk.code.includes("vite:preloadError")) {
+        this.error("cj-static-site: listing-controls holds Vite's preload helper");
+      }
       const boot = bagControls ? bootScript(`/${bagControls}`) : undefined;
       const listingBoot =
         listingControls && listingControls !== bagControls ? bootScript(`/${listingControls}`) : undefined;

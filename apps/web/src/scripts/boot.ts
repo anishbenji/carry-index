@@ -66,7 +66,7 @@ const THEME = 'try{l=localStorage;t=l["cj-theme"];if(t=="light"|t=="dark")S.them
 // `u` ends as the saved choice or, with none, the zone, so one test covers both: a saved "imperial", or a US zone. A
 // saved "metric" and every other zone fail it. No IANA zone is named "imperial".
 if (!US_TIME_ZONE.source.startsWith("^(")) throw new Error("US_TIME_ZONE must open with ^( for the boot snippet");
-const IMPERIAL_OR_US_ZONE = `^(imperial|${US_TIME_ZONE.source.slice(2)}`;
+const IMPERIAL_OR_US_ZONE = `^(imperial$|${US_TIME_ZONE.source.slice(2)}`;
 
 // The saved units are read inside the theme's `try`; the rest runs in a `try` of its own, so a storage error still
 // leaves the time zone default (rule 7) and an error from both zone sources leaves metric. With no saved choice, `u`
