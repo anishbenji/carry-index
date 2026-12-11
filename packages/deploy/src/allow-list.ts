@@ -94,8 +94,8 @@ function isReviewedFont(bytes: Uint8Array): boolean {
  * structure (`icons.ts`) and accepts only these exact bytes, so changing either icon needs this line updated, which
  * never auto-merges.
  */
-export const REVIEWED_FAVICON_ICO_SHA256 = "8caea8b4c98a53006c7e9ae8caff2f9108f0e9439a191120ec6fc4684c588a1b";
-export const REVIEWED_APPLE_TOUCH_ICON_SHA256 = "860260ca74a6ea49dd336cd43e034a58931ab7210f63cdbb98d5349d15af784f";
+export const REVIEWED_FAVICON_ICO_SHA256 = "3a942706a436442193d1b9f65056ab7433f2f13372084bd12c6e6ae2daedc5da";
+export const REVIEWED_APPLE_TOUCH_ICON_SHA256 = "f5023cb3cb08c1a2511ee105d525832810ebd7e37e3b78a8f7ca62ba7a82f9d4";
 
 function isReviewedFaviconIco(bytes: Uint8Array): boolean {
   return (
