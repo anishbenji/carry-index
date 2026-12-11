@@ -1,0 +1,621 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+import { DRAWINGS } from "../apps/web/src/drawings.ts";
+import { drawingPaint, paintedPixel } from "./drawing-paint.ts";
+import { PHOTO_PAGE, syntheticGallery } from "./photos-fixture.ts";
+import { gotoReady, watch } from "./ready.ts";
+
+test("gallery keeps its space and captions, opens ordered slides and restores keyboard focus", async ({ page }) => {
+  const problems = await watch(page);
+  await page.addInitScript(() => {
+    let cls = 0;
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) {
+        const shift = entry as PerformanceEntry & { value: number; hadRecentInput: boolean };
+        if (!shift.hadRecentInput) cls += shift.value;
+      }
+      document.documentElement.dataset.galleryCls = String(cls);
+    }).observe({ type: "layout-shift", buffered: true });
+  });
+  await syntheticGallery(page);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await gotoReady(page, PHOTO_PAGE);
+  const media = page.locator(".media");
+  expect(await page.evaluate(() => Number(document.documentElement.dataset.galleryCls ?? 0))).toBe(0);
+  const height = await media.evaluate((el) => el.getBoundingClientRect().height);
+  await page.getByRole("checkbox", { name: /Back & ¾ views/ }).check();
+  expect(await media.evaluate((el) => el.getBoundingClientRect().height)).toBeCloseTo(height, 1);
+  const opening = page.locator(".media li a[data-viewer]").first();
+  await opening.click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  expect(await dialog.locator("ul").evaluate((el) => getComputedStyle(el).scrollBehavior)).toBe("auto");
+  const viewerBox = await dialog.boundingBox();
+  expect(viewerBox?.x).toBe(0);
+  expect(viewerBox?.y).toBe(0);
+  expect(viewerBox?.width).toBe(page.viewportSize()?.width);
+  expect(viewerBox?.height).toBe(page.viewportSize()?.height);
+  await expect(dialog.getByRole("status")).toContainText("5 of 12");
+  await expect(dialog.locator(".viewer-count")).toHaveText("5 of 12");
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await expect(dialog.locator("li:not([inert]) a")).toHaveAttribute("href", "https://example.org/review");
+  await dialog.locator("li:not([inert]) a").focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(dialog.getByRole("status")).toContainText("6 of 12");
+  await page.keyboard.press("ArrowRight");
+  await expect(dialog.getByRole("status")).toContainText("7 of 12");
+  await page.keyboard.press("Home");
+  await expect(dialog.getByRole("status")).toContainText("1 of 12");
+  await page.keyboard.press("End");
+  await expect(dialog.getByRole("status")).toContainText("12 of 12");
+  await page.keyboard.press("Escape");
+  await expect(dialog).not.toBeVisible();
+  await expect(opening).toBeFocused();
+  await opening.click();
+  await dialog.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(opening).toBeFocused();
+  expect(problems).toEqual([]);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});
+
+test("320–430 px drawing pairs and their dimension lines fit, with no switch height change", async ({ page }) => {
+  for (const path of ["/bags/ula-cicada-22l", "/bags/tortuga-superlite-backpack", "/bags/ula-dragonfly-30l"]) {
+    for (const width of [320, 349, 350, 379, 380, 390, 409, 410, 430]) {
+      await page.setViewportSize({ width, height: 900 });
+      await gotoReady(page, path);
+      const draw = page.locator("div.card .draw");
+      const before = await draw.boundingBox();
+      for (const checked of [false, true]) {
+        await page.getByRole("checkbox", { name: /Back & ¾ views/ }).setChecked(checked);
+        const box = await draw.boundingBox();
+        expect(box?.height).toBeCloseTo(before?.height ?? 0, 1);
+        const bounds = await draw.locator(".dviews:visible img, .dviews:visible .dim").evaluateAll((els) =>
+          els.map((el) => {
+            const b = el.getBoundingClientRect();
+            return { left: b.left, right: b.right };
+          }),
+        );
+        for (const b of bounds) {
+          expect(b.left).toBeGreaterThanOrEqual((box?.x ?? 0) - 1);
+          expect(b.right).toBeLessThanOrEqual((box?.x ?? 0) + (box?.width ?? 0) + 1);
+        }
+      }
+    }
+  }
+});
+
+test("photos remain plain links without script and all photos are available", async ({ browser }, testInfo) => {
+  const context = await browser.newContext({
+    javaScriptEnabled: false,
+    viewport: { width: 1280, height: 900 },
+    colorScheme: testInfo.project.use.colorScheme ?? "light",
+  });
+  const page = await context.newPage();
+  await syntheticGallery(page);
+  await page.goto(PHOTO_PAGE);
+  await expect(page.locator(".media li:visible")).toHaveCount(4);
+  await page.getByRole("checkbox", { name: "All photos", exact: true }).check();
+  await expect(page.locator(".media li:visible")).toHaveCount(8);
+  await page.locator(".media li a[data-viewer]").first().click();
+  await expect(page).toHaveURL(/\/photos\//);
+  await context.close();
+});
+
+for (const slug of ["ula-cicada-22l", "tortuga-superlite-backpack", "ula-dragonfly-30l"]) {
+  test(`the narrower gallery drawing panel fits ${slug} on phones`, async ({ page }) => {
+    await syntheticGallery(page, slug);
+    for (const width of [320, 350, 380, 390, 410, 430]) {
+      await page.setViewportSize({ width, height: 900 });
+      await gotoReady(page, PHOTO_PAGE);
+      const draw = page.locator(".media .draw");
+      const initial = await draw.boundingBox();
+      for (const checked of [false, true]) {
+        await page.getByRole("checkbox", { name: /Back & ¾ views/ }).setChecked(checked);
+        const bounds = await draw.evaluate((el) => {
+          const box = el.getBoundingClientRect();
+          return {
+            height: box.height,
+            parts: [...el.querySelectorAll(".dviews img, .dviews .dim")]
+              .filter((part) => part.checkVisibility())
+              .map((part) => {
+                const b = part.getBoundingClientRect();
+                return { left: b.left - box.left, right: box.right - b.right };
+              }),
+          };
+        });
+        expect(bounds.height).toBeCloseTo(initial?.height ?? 0, 1);
+        for (const part of bounds.parts) {
+          expect(part.left).toBeGreaterThanOrEqual(-1);
+          expect(part.right).toBeGreaterThanOrEqual(-1);
+        }
+      }
+    }
+  });
+}
+
+test("long gallery descriptions keep the photo and current credit inside the viewer", async ({ page }) => {
+  await syntheticGallery(page);
+  await page.setViewportSize({ width: 320, height: 640 });
+  await gotoReady(page, PHOTO_PAGE);
+  const opening = page.locator(".media li a[data-viewer]").first();
+  await opening.evaluate((el) => {
+    (el as HTMLElement).dataset.caption = "Synthetic pack and its pockets. ".repeat(14).trim();
+  });
+  await opening.click();
+  const strip = await page.locator(".viewer ul").boundingBox();
+  const current = page.locator(".viewer li:not([inert])");
+  for (const element of [current.locator("img"), current.locator("figcaption")]) {
+    const bounds = await element.boundingBox();
+    expect(bounds?.y).toBeGreaterThanOrEqual(strip?.y ?? 0);
+    expect((bounds?.y ?? 0) + (bounds?.height ?? 0)).toBeLessThanOrEqual((strip?.y ?? 0) + (strip?.height ?? 0) + 1);
+  }
+});
+
+test("photo-free desktop sketches stay at the top of their column", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await gotoReady(page, "/bags/ula-cicada-22l");
+  const draw = page.locator("div.card .draw");
+  const panel = await draw.boundingBox();
+  const views = await draw.locator(".v-fs").boundingBox();
+  const caption = await draw.locator(".fig-cap").boundingBox();
+  expect(views?.y).toBeLessThanOrEqual((panel?.y ?? 0) + 2);
+  expect(caption?.y).toBeLessThanOrEqual((panel?.y ?? 0) + 300);
+});
+
+test("trimmed phone photos select their painted resolution at DPR 3", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 600, height: 900 }, deviceScaleFactor: 3 });
+  try {
+    const page = await context.newPage();
+    await syntheticGallery(page, "aer-city-pack-2", { left: 350, right: 349 });
+    await gotoReady(page, PHOTO_PAGE);
+    const image = page.locator(".media li img").first();
+    await image.evaluate((el: HTMLImageElement) => el.decode());
+    expect(await image.evaluate((el: HTMLImageElement) => el.currentSrc)).toMatch(/1000\.(avif|webp)$/);
+  } finally {
+    await context.close();
+  }
+});
+
+test("every live bag keeps labels and dimensions eight pixels inside the drawing area", async ({ page }) => {
+  test.setTimeout(120_000);
+  const slugs = Object.keys(DRAWINGS);
+  expect(slugs).toHaveLength(18);
+  for (const slug of slugs) {
+    for (const width of [320, 360, 390, 430]) {
+      await page.setViewportSize({ width, height: 900 });
+      await gotoReady(page, `/bags/${slug}`);
+      for (const checked of [false, true]) {
+        await page.getByRole("checkbox", { name: /Back & ¾ views/ }).setChecked(checked);
+        const clearances = await page.locator("div.card .draw").evaluate((el) => {
+          const panel = el.getBoundingClientRect();
+          const caption = el.querySelector(".fig-cap");
+          if (!caption) throw new Error("Missing drawing caption");
+          const bottom = caption.getBoundingClientRect().top;
+          return [...el.querySelectorAll(".dviews .vlab, .dviews .dim")]
+            .filter((part) => part.checkVisibility())
+            .map((part) => {
+              const b = part.getBoundingClientRect();
+              return {
+                text: part.textContent,
+                left: b.left - panel.left,
+                right: panel.right - b.right,
+                top: b.top - panel.top,
+                bottom: bottom - b.bottom,
+              };
+            });
+        });
+        expect(clearances.length).toBeGreaterThan(0);
+        for (const part of clearances) {
+          for (const edge of ["left", "right", "top", "bottom"] as const) {
+            expect(part[edge], `${slug} ${width} ${checked} ${part.text} ${edge}`).toBeGreaterThanOrEqual(8);
+          }
+        }
+      }
+    }
+  }
+});
+
+test("maximum captions reflow at 200 percent text with reachable credits", async ({ page, context }) => {
+  await syntheticGallery(page);
+  await page.setViewportSize({ width: 320, height: 640 });
+  const session = await context.newCDPSession(page);
+  await session.send("Page.setFontSizes", { fontSizes: { standard: 32, fixed: 26 } });
+  await gotoReady(page, PHOTO_PAGE);
+  expect(await page.locator("html").evaluate((el) => getComputedStyle(el).fontSize)).toBe("32px");
+  const caption = "Synthetic pack pocket. ".repeat(22).slice(0, 483);
+  const opening = page.locator(".media li a[data-viewer]").first();
+  await opening.evaluate((el, text) => {
+    (el as HTMLElement).dataset.caption = text;
+  }, caption);
+  await opening.click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.locator(".viewer-count")).toHaveText("5 of 12");
+  await expect(dialog.getByRole("status")).toContainText(caption);
+  await expect(dialog.getByRole("status")).toHaveClass("sr-only");
+  const current = dialog.locator("li:not([inert])");
+  const strip = await dialog.locator("ul").boundingBox();
+  if (!strip) throw new Error("Missing viewer strip");
+  for (const element of [current.locator("img"), current.locator("figcaption")]) {
+    const bounds = await element.boundingBox();
+    if (!bounds) throw new Error("Missing current image or caption");
+    expect(bounds.height).toBeGreaterThan(0);
+    expect(bounds.y).toBeGreaterThanOrEqual(strip.y);
+    expect(bounds.y + bounds.height).toBeLessThanOrEqual(strip.y + strip.height + 1);
+  }
+  const credit = current.getByRole("link");
+  await credit.focus();
+  await expect(credit).toBeInViewport();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});
+
+test("non-bag pages carry no gallery or viewer CSS", async ({ page }) => {
+  for (const path of ["/bags", "/uhmwpe-backpacks", "/about", "/fabrics/ultra"]) {
+    await gotoReady(page, path);
+    const css = await page.locator("style").allTextContents();
+    expect(css.join(""), path).not.toMatch(/\.viewer|\.media-col|\.photo-caption/);
+  }
+});
+
+test("contrast themes preserve photos in the strip, grid and viewer", async ({ page }) => {
+  await syntheticGallery(page);
+  await page.emulateMedia({ forcedColors: "active" });
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await gotoReady(page, PHOTO_PAGE);
+    for (const theme of ["light", "dark"]) {
+      await page.evaluate((theme) => {
+        document.documentElement.dataset.theme = theme;
+      }, theme);
+      const image = page.locator(".media li img").first();
+      expect(await image.evaluate((el) => getComputedStyle(el).mixBlendMode)).toBe("normal");
+      await page.locator(".media li a[data-viewer]").first().click();
+      expect(
+        await page.locator(".viewer li:not([inert]) img").evaluate((el) => getComputedStyle(el).mixBlendMode),
+      ).toBe("normal");
+      await page.getByRole("button", { name: "Close", exact: true }).click();
+    }
+  }
+});
+
+test("viewer drawings follow the contrast palette despite either saved site theme", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await gotoReady(page, "/bags/ula-cicada-22l");
+  for (const theme of ["light", "dark"]) {
+    await page.evaluate((theme) => {
+      document.documentElement.dataset.theme = theme;
+    }, theme);
+    await page.locator(".v-fs a[data-viewer]").first().click();
+    await drawingPaint(page, page.locator(".viewer li:not([inert]) img"));
+    await page.getByRole("button", { name: "Close", exact: true }).click();
+  }
+});
+
+test("viewer drawings ignore page alignment nudges", async ({ page }) => {
+  await gotoReady(page, "/bags/ula-cicada-22l");
+  await page.getByRole("checkbox", { name: /Back & ¾ views/ }).check();
+  const back = page.locator(".v-bi a[data-viewer]").first();
+  expect(await back.locator("img").evaluate((el) => getComputedStyle(el).translate)).not.toBe("none");
+  await back.click();
+  const image = page.locator(".viewer li:not([inert]) img");
+  expect(await image.evaluate((el) => getComputedStyle(el).translate)).toBe("none");
+});
+
+test("every live bag captions drawings by view without repeating its name", async ({ page }) => {
+  for (const slug of Object.keys(DRAWINGS)) {
+    await gotoReady(page, `/bags/${slug}`);
+    const name = (await page.locator("h1").textContent())?.trim();
+    if (!name) throw new Error("Missing bag name");
+    const opening = page.locator(".draw a[data-viewer]").first();
+    await expect(opening.locator("img")).toHaveAttribute(
+      "alt",
+      new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")),
+    );
+    await opening.click();
+    const captions = await page.locator(".viewer figcaption").allTextContents();
+    expect(captions, slug).toEqual(["Front", "Side", "Back", "¾"]);
+    for (const caption of captions) expect(caption, slug).not.toContain(name);
+    await expect(page.locator(".viewer [role=status]")).toHaveText("1 of 4: Front");
+  }
+});
+
+test("phone strip has no vertical scroll and contains its 44px drawing switch", async ({ page }) => {
+  await syntheticGallery(page);
+  for (const width of [320, 390, 430]) {
+    await page.setViewportSize({ width, height: 900 });
+    await gotoReady(page, PHOTO_PAGE);
+    const bounds = await page.locator(".media").evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      const input = el.querySelector(".vsw input")?.getBoundingClientRect();
+      if (!input) throw new Error("Missing drawing switch");
+      return {
+        height: el.clientHeight,
+        scroll: el.scrollHeight,
+        bottom: box.bottom - input.bottom,
+        left: input.left - box.left,
+        right: box.right - input.right,
+        width: input.width,
+        targetHeight: input.height,
+      };
+    });
+    expect(bounds.scroll).toBe(bounds.height);
+    expect(bounds.bottom).toBeGreaterThanOrEqual(0);
+    expect(bounds.left).toBeGreaterThanOrEqual(0);
+    expect(bounds.right).toBeGreaterThanOrEqual(0);
+    expect(bounds.width).toBeGreaterThanOrEqual(43);
+    expect(bounds.targetHeight).toBeGreaterThanOrEqual(43);
+  }
+});
+
+test("fallback labels fit at normal and 200 percent text without ellipsis", async ({ page, context }) => {
+  await syntheticGallery(
+    page,
+    "ula-cicada-22l",
+    { left: 200, right: 210 },
+    {
+      withoutHas: true,
+      labels: ["Muse EWP", "Light, Heavy · 36L shown"],
+    },
+  );
+  const session = await context.newCDPSession(page);
+  for (const size of [16, 32]) {
+    await session.send("Page.setFontSizes", { fontSizes: { standard: size, fixed: size } });
+    for (const width of [320, 390, 430]) {
+      await page.setViewportSize({ width, height: 900 });
+      await gotoReady(page, PHOTO_PAGE);
+      const labels = await page.locator(".photo-caption").evaluateAll((els) =>
+        els.map((el) => ({
+          width: el.clientWidth,
+          scroll: el.scrollWidth,
+          height: el.clientHeight,
+          scrollHeight: el.scrollHeight,
+          ellipsis: getComputedStyle(el).textOverflow,
+        })),
+      );
+      for (const label of labels) {
+        expect(label.scroll).toBeLessThanOrEqual(label.width);
+        expect(label.scrollHeight).toBeLessThanOrEqual(label.height);
+        expect(label.ellipsis).not.toBe("ellipsis");
+      }
+    }
+  }
+});
+
+test("gallery tab stops follow scrolling and unsupported selectors hide the dead All photos button", async ({
+  page,
+}) => {
+  await syntheticGallery(page, "aer-city-pack-2", undefined, { withoutHas: true });
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await gotoReady(page, PHOTO_PAGE);
+  await expect(page.locator(".media")).not.toHaveAttribute("tabindex");
+  await expect(page.locator(".media li:visible")).toHaveCount(8);
+  await expect(page.locator(".morep")).not.toBeVisible();
+  await page.setViewportSize({ width: 390, height: 900 });
+  await expect(page.locator(".media")).toHaveAttribute("tabindex", "0");
+});
+
+test("four quick viewer arrows reach slide five and End announces only its destination", async ({ page }) => {
+  await syntheticGallery(page);
+  await gotoReady(page, PHOTO_PAGE);
+  await page.locator(".v-fs a[data-viewer]").first().click();
+  for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowRight");
+  await expect(page.locator(".viewer-count")).toHaveText("5 of 12");
+  await page.evaluate(() => {
+    const status = document.querySelector(".viewer [role=status]");
+    if (!status) throw Error("Missing status");
+    (window as Window & { announcements?: string[] }).announcements = [];
+    new MutationObserver(() => {
+      (window as Window & { announcements?: string[] }).announcements?.push(status.textContent ?? "");
+    }).observe(status, { childList: true });
+  });
+  await page.keyboard.press("End");
+  await expect(page.locator(".viewer-count")).toHaveText("12 of 12");
+  const messages = await page.evaluate(() => (window as Window & { announcements?: string[] }).announcements);
+  expect(messages).toHaveLength(1);
+  expect(messages?.[0]).toContain("12 of 12");
+});
+
+test("version pills filter photos, credits and viewer, including a shared photo and an empty version", async ({
+  page,
+}) => {
+  const model = await syntheticGallery(page, "aer-city-pack-2", undefined, { splitVersions: true });
+  const requested: string[] = [];
+  page.on("request", (r) => {
+    if (r.url().includes("/photos/")) requested.push(r.url());
+  });
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await gotoReady(page, PHOTO_PAGE);
+  const visible = page.locator(".photos li:visible");
+  await expect(visible).toHaveCount(4);
+  expect(await page.locator(".credit > [data-pv]:visible > a").allTextContents()).toEqual([
+    "Synthetic source 1",
+    "Synthetic source 3",
+    "Synthetic source 4",
+    "Synthetic source 5",
+  ]);
+  await expect(page.locator(".credit")).toHaveText(
+    "Photos: Synthetic source 1; Synthetic source 3; Synthetic source 4; Synthetic source 5",
+    { useInnerText: true },
+  );
+  const creditGap = await page.locator(".credit").evaluate((el) => {
+    const links = [...el.querySelectorAll("a")].filter((link) => link.checkVisibility());
+    const first = links[0];
+    const next = links[1];
+    const separator = first?.parentElement?.querySelector("span");
+    if (!first || !next || !separator) throw new Error("Missing credit separator");
+    const range = document.createRange();
+    range.selectNodeContents(separator);
+    return (
+      next.getBoundingClientRect().left - first.getBoundingClientRect().right - range.getBoundingClientRect().width
+    );
+  });
+  expect(creditGap).toBeLessThanOrEqual(1);
+  await expect(page.locator(".photo-label:visible")).toHaveCount(0);
+  await expect(page.getByRole("checkbox", { name: "All photos", exact: true })).toBeVisible();
+  expect(requested.some((url) => /sample-(2|6|7|8)-/.test(url))).toBe(false);
+  await page.getByRole("checkbox", { name: "All photos", exact: true }).check();
+  await expect(visible).toHaveCount(6);
+  await expect(page.locator(".credit")).toHaveText(
+    "Photos: Synthetic source 1; Synthetic source 3; Synthetic source 4; Synthetic source 5; Synthetic source 7; Synthetic source 8",
+    { useInnerText: true },
+  );
+  const place = await page
+    .locator(".media-col")
+    .evaluate((el) => ({ y: scrollY, height: el.getBoundingClientRect().height }));
+  await page.getByRole("radio", { name: "Heavy", exact: true }).check();
+  expect(Math.abs((await page.evaluate(() => scrollY)) - place.y)).toBeLessThanOrEqual(place.height);
+  await expect(visible).toHaveCount(3);
+  await expect(page.locator(".morep")).not.toBeVisible();
+  await expect(visible.locator("img").first()).toHaveAttribute("alt", /Synthetic/);
+  const heavy = await visible.locator("img").evaluateAll((els) => els.map((el) => el.getAttribute("alt")));
+  expect(heavy).toEqual(["Synthetic pack, view 2", "Synthetic pack, view 3", "Synthetic pack, view 6"]);
+  const credits = await page.locator(".credit > [data-pv]:visible > a").allTextContents();
+  expect(credits).toEqual(["Synthetic source 2", "Synthetic source 3", "Synthetic source 6"]);
+  await expect(page.locator(".credit")).toHaveText(
+    "Photos: Synthetic source 2; Synthetic source 3; Synthetic source 6",
+    { useInnerText: true },
+  );
+  await visible.locator("a[data-viewer]").first().click();
+  await expect(page.locator(".viewer-count")).toHaveText("5 of 7");
+  await page.getByRole("button", { name: "Close", exact: true }).click();
+  await page.getByRole("radio", { name: "Empty", exact: true }).check();
+  await expect(visible).toHaveCount(0);
+  await expect(page.locator(".credit")).not.toBeVisible();
+  await expect(page.locator(".morep")).not.toBeVisible();
+  expect(await page.locator(".media").evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  expect(await page.locator(".media .draw").evaluate((el) => el.getBoundingClientRect().width)).toBeCloseTo(
+    await page.locator(".media").evaluate((el) => el.clientWidth),
+    0,
+  );
+  await page.locator(".v-fs a[data-viewer]").first().click();
+  await expect(page.locator(".viewer-count")).toHaveText("1 of 4");
+  await page.getByRole("button", { name: "Close", exact: true }).click();
+  await page.goto(`${PHOTO_PAGE}#v-${model.builds.find((b) => b.shortName === "Heavy")?.slug}`);
+  await expect(page.getByRole("radio", { name: "Heavy", exact: true })).toBeChecked();
+  await page.reload();
+  await expect(page.getByRole("radio", { name: "Heavy", exact: true })).toBeChecked();
+  await page.goto("/about");
+  await page.goBack();
+  await expect(page.getByRole("radio", { name: "Heavy", exact: true })).toBeChecked();
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.getByRole("radio", { name: "Light", exact: true }).check();
+  await page.locator(".media").evaluate((el) => el.scrollTo({ left: 500, behavior: "instant" }));
+  await page.getByRole("radio", { name: "Heavy", exact: true }).check();
+  await expect.poll(() => page.locator(".media").evaluate((el) => el.scrollLeft)).toBe(0);
+  await page.getByRole("radio", { name: "Light", exact: true }).check();
+  const first = page.locator(".photos li:visible a[data-viewer]").first();
+  await first.focus();
+  await page.getByRole("radio", { name: "Heavy", exact: true }).evaluate((el: HTMLInputElement) => {
+    el.checked = true;
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  await expect(page.getByRole("radio", { name: "Heavy", exact: true })).toBeFocused();
+});
+
+test("version filtering works with native radios and no script", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1280, height: 900 } });
+  try {
+    const page = await context.newPage();
+    await syntheticGallery(page, "aer-city-pack-2", undefined, { splitVersions: true });
+    await page.goto(PHOTO_PAGE);
+    await expect(page.locator(".photos li:visible")).toHaveCount(4);
+    await page.getByRole("radio", { name: "Heavy", exact: true }).check();
+    await expect(page.locator(".photos li:visible")).toHaveCount(3);
+    await expect(page.locator(".morep")).not.toBeVisible();
+    await page.getByRole("radio", { name: "Empty", exact: true }).check();
+    await expect(page.locator(".photos li:visible")).toHaveCount(0);
+  } finally {
+    await context.close();
+  }
+});
+
+test("version links select their native radio before delayed controls and fetch only that version", async ({
+  page,
+}) => {
+  const model = await syntheticGallery(page, "aer-city-pack-2", undefined, { splitVersions: true });
+  const heavy = model.builds.find((build) => build.shortName === "Heavy");
+  if (!heavy) throw Error("Missing Heavy");
+  let release = () => {};
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/assets/controls-bag-*.js", async (route) => {
+    await gate;
+    await route.continue();
+  });
+  const fetched: string[] = [];
+  page.on("request", (r) => {
+    if (r.url().includes("/photos/")) fetched.push(r.url());
+  });
+  try {
+    await page.goto(`${PHOTO_PAGE}#v-${heavy.slug}`);
+    await expect(page.getByRole("radio", { name: "Heavy", exact: true })).toBeChecked();
+    await page.locator(".media").scrollIntoViewIfNeeded();
+    await page
+      .locator(".photos li:visible img")
+      .first()
+      .evaluate((img: HTMLImageElement) => img.decode());
+    expect(fetched.some((url) => /sample-(1|4|5|7|8)-/.test(url))).toBe(false);
+  } finally {
+    release();
+  }
+});
+
+test("desktop photo grids leave plain page background after an odd last photo", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 1000 });
+  for (const count of [1, 2, 3, 4, 5]) {
+    await syntheticGallery(page, "aer-city-pack-2", undefined, { count });
+    await gotoReady(page, PHOTO_PAGE);
+    if (count > 4) await page.getByRole("checkbox", { name: "All photos", exact: true }).check();
+    const photos = page.locator(".photos li:visible");
+    await expect(photos).toHaveCount(count);
+    if (count % 2) {
+      await photos.last().scrollIntoViewIfNeeded();
+      const last = await photos.last().boundingBox();
+      const grid = await page.locator(".photos").boundingBox();
+      if (!last || !grid) throw Error("Missing photo grid");
+      const background = await page.locator(".sheet").evaluate((el) => getComputedStyle(el).backgroundColor);
+      expect(await paintedPixel(page, grid.x + grid.width * 0.75, last.y + last.height / 2), `${count} photos`).toBe(
+        background,
+      );
+    }
+  }
+});
+
+test("enlarged text keeps the selected strip height when its drawing view switches", async ({ page, context }) => {
+  await syntheticGallery(page, "ula-dragonfly-30l");
+  const session = await context.newCDPSession(page);
+  await session.send("Page.setFontSizes", { fontSizes: { standard: 32, fixed: 32 } });
+  for (const width of [320, 390, 430]) {
+    await page.setViewportSize({ width, height: 1000 });
+    await gotoReady(page, PHOTO_PAGE);
+    const before = await page.locator(".media").evaluate((el) => el.getBoundingClientRect().height);
+    await page.getByRole("checkbox", { name: /Back & ¾ views/ }).check();
+    expect(await page.locator(".media").evaluate((el) => el.getBoundingClientRect().height)).toBeCloseTo(before, 1);
+  }
+});
+
+test("viewer settles horizontal scrolling and arrows when scrollend is unavailable", async ({ page }) => {
+  await page.addInitScript(() => {
+    for (let proto = HTMLElement.prototype; proto; proto = Object.getPrototypeOf(proto)) {
+      Reflect.deleteProperty(proto, "onscrollend");
+    }
+    document.addEventListener("scrollend", (event) => event.stopImmediatePropagation(), true);
+  });
+  await syntheticGallery(page);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await gotoReady(page, PHOTO_PAGE);
+  await page.locator(".draw a[data-viewer]:visible").first().click();
+  const dialog = page.getByRole("dialog");
+  const strip = dialog.locator("ul");
+  expect(await strip.evaluate((el) => "onscrollend" in el)).toBe(false);
+  await strip.hover();
+  const width = await strip.evaluate((el) => el.clientWidth);
+  await page.mouse.wheel(width, 0);
+  await expect(dialog.locator(".viewer-count")).toHaveText("2 of 12");
+  await expect(dialog.getByRole("status")).toHaveText("2 of 12: Side");
+  await expect(dialog.locator("li:not([inert]) figcaption")).toHaveText("Side");
+  await page.keyboard.press("ArrowRight");
+  await expect(dialog.locator(".viewer-count")).toHaveText("3 of 12");
+  await expect(dialog.getByRole("status")).toHaveText("3 of 12: Back");
+  await expect(dialog.locator("li:not([inert]) figcaption")).toHaveText("Back");
+});

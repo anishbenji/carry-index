@@ -11,6 +11,7 @@ import { bagStylesheet, listingStylesheet, maxBuilds } from "../src/build-switch
 import { chartGeometry, chartPoints, chartSlotCss } from "../src/chart.ts";
 import { pagePath } from "../src/content-routes.ts";
 import { shortAddressRules } from "../src/directory.ts";
+import { photoRules } from "../src/photos.ts";
 import type { renderBody } from "../src/render.tsx";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, themeBootScript } from "../src/scripts/boot.ts";
 import { baseAlignCss, loadDrawings } from "./drawings.ts";
@@ -318,8 +319,8 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       if (options.notes !== undefined && !notes) this.error("cj-static-site: buildStart did not load the notes");
       const sheets = Object.values(bundle).filter((file) => file.type === "asset" && file.fileName.endsWith(".css"));
       // The shared sheet (`src/styles.css`) and, when built, the bag pages' sheet (`src/bag.css`, entry `styles-bag`),
-      // which imports the shared one and adds the bag pages' rules, and the listing's (`src/listing.css`, entry
-      // `styles-listing`), which imports the bag sheet and adds the listing's own.
+      // which composes the shared, gallery and card rules, and the listing's (`src/listing.css`, entry
+      // `styles-listing`), which composes shared and card rules before its own.
       const isSheet = (entry: string, source: string) => (file: (typeof sheets)[number]) =>
         file.type === "asset" &&
         // Both lists can be absent on an asset another plugin emits; then it is not that sheet.
@@ -346,7 +347,8 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       const drawingRules = baseAlignCss(drawings.sets);
       const bagCss =
         bagSheet?.type === "asset"
-          ? bagStylesheet(text(bagSheet.source), drawingRules, maxBuilds(catalogue.models))
+          ? bagStylesheet(text(bagSheet.source), drawingRules, maxBuilds(catalogue.models)) +
+            photoRules(catalogue.models)
           : undefined;
       const allowed = new Set(options.allowedScripts ?? []);
       if (allowed.has("controls")) {

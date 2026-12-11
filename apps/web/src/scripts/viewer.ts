@@ -1,0 +1,132 @@
+/** The native dialog owns modal focus, system close requests and browser pinch zoom. */
+export function initViewer(doc: Document): void {
+  const allLinks = [...doc.querySelectorAll<HTMLAnchorElement>(".draw a[data-viewer], .media a[data-viewer]")];
+  if (!allLinks.length || typeof HTMLDialogElement.prototype.showModal !== "function") return;
+  let links = allLinks;
+  let selection = "";
+  let dialog: HTMLDialogElement | undefined;
+  let strip: HTMLUListElement;
+  let status: HTMLSpanElement;
+  let counter: HTMLSpanElement;
+  let at = -1;
+  let target = -1;
+  let opener: HTMLAnchorElement;
+  const make = <K extends keyof HTMLElementTagNameMap>(tag: K, parent: HTMLElement, text?: string) => {
+    const el = parent.appendChild(doc.createElement(tag));
+    if (text) el.textContent = text;
+    return el;
+  };
+  const moved = () => {
+    const i = Math.max(0, Math.min(links.length - 1, Math.round(strip.scrollLeft / (strip.clientWidth || 1))));
+    target = i;
+    activate(i);
+  };
+  const activate = (i: number) => {
+    if (at === i) return;
+    const slides = [...strip.children] as HTMLLIElement[];
+    if (slides.some((slide, n) => n !== i && slide.contains(doc.activeElement))) strip.focus({ preventScroll: true });
+    at = i;
+    slides.forEach((slide, n) => {
+      slide.inert = n !== i;
+    });
+    counter.textContent = `${i + 1} of ${slides.length}`;
+    status.textContent = `${i + 1} of ${slides.length}: ${slides[i]?.querySelector("figcaption")?.textContent}`;
+    for (const n of [i - 1, i, i + 1]) slides[n]?.querySelector("img")?.setAttribute("loading", "eager");
+  };
+  const show = (i: number, instant = false) => {
+    if (i < 0 || i >= links.length) return;
+    target = i;
+    strip.children[i]?.scrollIntoView({ behavior: instant ? "instant" : "auto", block: "nearest", inline: "start" });
+    if (instant) activate(i);
+  };
+  const build = () => {
+    dialog = make("dialog", doc.body);
+    dialog.className = "viewer";
+    dialog.setAttribute("aria-label", `Drawings and photos: ${doc.querySelector("h1")?.textContent ?? "Bag"}`);
+    const bar = make("div", dialog);
+    const button = (text: string, name: string, run: () => void) => {
+      const b = make("button", bar, text);
+      b.type = "button";
+      b.setAttribute("aria-label", name);
+      b.onclick = run;
+    };
+    button("‹", "Previous", () => show(target - 1));
+    counter = make("span", bar);
+    counter.className = "viewer-count";
+    status = make("span", bar);
+    status.className = "sr-only";
+    status.setAttribute("role", "status");
+    button("›", "Next", () => show(target + 1));
+    button("✕", "Close", () => dialog?.close());
+    strip = make("ul", dialog);
+    strip.setAttribute("role", "list");
+    strip.setAttribute("aria-label", "Drawings and photos");
+    strip.tabIndex = 0;
+    strip.autofocus = true;
+    for (const link of links) {
+      const figure = make("figure", make("li", strip));
+      const image = link.firstElementChild?.cloneNode(true) as HTMLElement;
+      figure.appendChild(image);
+      const photo = image.localName === "picture";
+      figure.className = photo ? "ph" : "";
+      const img = (photo ? image.querySelector("img") : image) as HTMLImageElement;
+      image.querySelectorAll("source, img").forEach((el) => {
+        el.setAttribute("sizes", "100vw");
+      });
+      const caption = make("figcaption", figure, link.dataset.caption || img.alt);
+      caption.tabIndex = 0;
+      const credit = link.closest("li")?.querySelector("[data-photo-credit]");
+      if (credit) {
+        caption.append(" · ");
+        caption.append(...credit.cloneNode(true).childNodes);
+      }
+      img.alt = "";
+      img.loading = "lazy";
+      img.removeAttribute("fetchpriority");
+    }
+    let settle: ReturnType<typeof setTimeout> | undefined;
+    if ("onscrollend" in (strip as object)) strip.addEventListener("scrollend", moved);
+    else
+      strip.addEventListener("scroll", () => {
+        clearTimeout(settle);
+        settle = setTimeout(moved, 120);
+      });
+    dialog.onclose = () => {
+      clearTimeout(settle);
+      const focus = opener.checkVisibility() ? opener : doc.querySelector<HTMLInputElement>(".bsw input:checked");
+      focus?.focus({ preventScroll: true });
+    };
+    dialog.onkeydown = (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const index = { ArrowLeft: target - 1, ArrowRight: target + 1, Home: 0, End: links.length - 1 }[e.key];
+      if (index === undefined) return;
+      e.preventDefault();
+      show(index, e.key === "Home" || e.key === "End");
+    };
+  };
+  for (const link of allLinks)
+    link.addEventListener("click", (e) => {
+      if (e.button !== 0 || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      const version = doc.defaultView?.CSS.supports("selector(:has(*))")
+        ? (doc.querySelector<HTMLInputElement>(".bsw input:checked")?.value ?? "1")
+        : "all";
+      if (dialog && version !== selection) {
+        dialog.remove();
+        dialog = undefined;
+      }
+      selection = version;
+      links = allLinks.filter(
+        (item) =>
+          item.closest(".draw") ||
+          version === "all" ||
+          item.closest<HTMLElement>("li")?.dataset.pv?.split(" ").includes(version),
+      );
+      if (!dialog) build();
+      opener = link;
+      opener.focus({ preventScroll: true });
+      dialog?.showModal();
+      at = -1;
+      show(links.indexOf(link), true);
+    });
+}

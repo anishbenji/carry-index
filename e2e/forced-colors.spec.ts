@@ -1,5 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { drawingPaint } from "./drawing-paint.ts";
 
 /**
  * Windows contrast themes (forced colours), and the hover rule on pressed toggles, in both colour schemes at desktop
@@ -74,16 +75,13 @@ async function expectStateShown(on: Locator, off: Locator | string, what: string
   expect(contrast(await style(on, "color"), painted), `${what}: label under the pointer`).toBeGreaterThanOrEqual(4.5);
 }
 
-/** Each image sits on an opaque white tile, undimmed and uninverted, so its dark lines show on any contrast theme. */
-async function expectOpaqueTiles(images: Locator, what: string): Promise<void> {
+/** Saved site colours never override a contrast theme's drawing palette. */
+async function expectDrawingPalette(page: Page, images: Locator, what: string): Promise<void> {
   expect(await images.count(), what).toBeGreaterThan(0);
-  const tiles = await images.evaluateAll((els) =>
-    els.map((el) => {
-      const s = getComputedStyle(el);
-      return `${s.backgroundColor} ${s.filter}`;
-    }),
-  );
-  expect([...new Set(tiles)], what).toEqual(["rgb(255, 255, 255) none"]);
+  const dark = await page.evaluate(() => matchMedia("(prefers-color-scheme: dark)").matches);
+  const filters = await images.evaluateAll((els) => els.map((el) => getComputedStyle(el).filter));
+  expect([...new Set(filters)], what).toEqual([dark ? "invert(1)" : "none"]);
+  await drawingPaint(page, images.filter({ visible: true }).first());
 }
 
 test("forced colours keep pressed toggles and checked pills distinct from the others", async ({ page }) => {
@@ -114,16 +112,16 @@ test("forced colours keep pressed toggles and checked pills distinct from the ot
   }
 });
 
-test("forced colours give every drawing and figure an opaque tile", async ({ page }) => {
+test("forced colours paint drawing lines in the contrast theme despite either saved site theme", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active" });
   for (const theme of SITE_THEMES) {
     await open(page, LISTING, theme);
-    await expectOpaqueTiles(page.locator(".draw img"), `${theme}: listing drawings`);
+    await expectDrawingPalette(page, page.locator(".draw img"), `${theme}: listing drawings`);
     await open(page, BAG, theme);
-    await expectOpaqueTiles(page.locator(".draw img"), `${theme}: bag drawings`);
+    await expectDrawingPalette(page, page.locator(".draw img"), `${theme}: bag drawings`);
     await page.goto(NOTE);
     await page.evaluate((value) => document.documentElement.setAttribute("data-theme", value), theme);
-    await expectOpaqueTiles(page.locator("main figure img"), `${theme}: note figures`);
+    await expectDrawingPalette(page, page.locator("main figure img"), `${theme}: note figures`);
   }
 });
 
