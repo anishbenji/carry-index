@@ -34,6 +34,25 @@ export function PrefsControls(props: { units?: boolean }) {
 }
 
 /**
+ * `/bags`'s sort and filters. The directory's script fills the panel from the rows' data. The button for a shared link shares its place, so showing it moves nothing.
+ */
+export function FacetControls() {
+  return (
+    <section class="controls listing-controls" data-facets aria-label="Sort and filter bags" hidden>
+      <div class="facet-bar">
+        <button type="button" data-facets-open aria-expanded="false" aria-controls="facets">
+          Filter and sort
+        </button>
+        <button type="button" class="off" data-facets-apply>
+          Apply shared filters and sort
+        </button>
+      </div>
+      <div class="facets" id="facets" hidden />
+    </section>
+  );
+}
+
+/**
  * The sort and filter controls; the filters list `makers` and `fabrics` at build time, so they work at first open.
  * With one fabric or none, the fabric filter and the fabric sort would change nothing, so they are left out. `price`
  * adds the price sort (only when every listed price is in one currency), `gramsPerLitre` the grams-per-litre sort,

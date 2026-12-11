@@ -245,6 +245,7 @@ test("nothing but the page, the font and the page's own images starts before the
   // (a badge, a card sketch, an icon) that starts before LCP fails even when it loads at once.
   const pages = [
     { path: LISTING, images: "none" },
+    { path: "/bags", images: "none" },
     { path: bag, images: "sketches" },
     { path: "/fabrics/ultra", images: "figures" },
   ] as const;

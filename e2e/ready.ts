@@ -12,6 +12,9 @@ const LISTING = "/uhmwpe-backpacks";
 export async function gotoReady(page: Page, path: string): Promise<Response | null> {
   const response = await page.goto(path);
   await expect(page.locator('[data-controls="prefs"]').first()).toBeVisible();
+  if (path.startsWith("/bags") && !path.startsWith("/bags/")) {
+    await expect(page.locator("[data-facets][data-ready]")).toBeVisible();
+  }
   if (path === LISTING) await expect(page.locator('[data-controls="listing"]').first()).toBeVisible();
   return response;
 }

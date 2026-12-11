@@ -17,6 +17,15 @@
       "javascript": { "limit": "15 kB", "counts": "before-widget-opens" },
       "forecast": { "firstViewDrawings": ["drawings/**/*-front.svg", "drawings/**/*-side.svg"] }
     },
+    "directory": {
+      "description": "The directory of every bag /bags (ADR-0056)",
+      "pages": ["bags.html"],
+      "html": "40 kB",
+      "failAt": 0.9,
+      "fold": { "before": "<div class=\"dir\"", "html": "14 kB" },
+      "javascript": { "limit": "15 kB", "counts": "before-widget-opens" },
+      "forecast": { "firstViewDrawings": ["drawings/**/*-front.svg", "drawings/**/*-side.svg"] }
+    },
     "collection": {
       "description": "Collection /collections/<slug> (ADR-0053 decision 3)",
       "pages": ["collections/*.html"],

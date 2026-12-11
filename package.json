@@ -68,6 +68,18 @@
       "limit": "7 kB"
     },
     {
+      "name": "apps/web directory island, gzip (lazy island, under 7 KB so the directory's total stays under 15 KB, ADR-0017)",
+      "path": "apps/web/dist/client/assets/bags-*.js",
+      "gzip": true,
+      "limit": "7 kB"
+    },
+    {
+      "name": "apps/web directory island, Brotli (lazy island, under 7 KB so the directory's total stays under 15 KB, ADR-0017)",
+      "path": "apps/web/dist/client/assets/bags-*.js",
+      "brotli": true,
+      "limit": "7 kB"
+    },
+    {
       "name": "apps/web listing JS assets combined, gzip (plus <1 KB inline boot snippet under 15 KB listing budget, ADR-0017)",
       "path": [
         "apps/web/dist/client/assets/controls-*.js",

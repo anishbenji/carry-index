@@ -1,10 +1,11 @@
 import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 import type { PublicCatalogue } from "@cj/schema";
 import { pagePath, SITE_ORIGIN } from "../src/content-routes.ts";
+import { mainListings } from "../src/directory.ts";
 import type { DrawingSet } from "../src/drawings.ts";
 import { makerLine } from "../src/listing-view.ts";
 import type { StaticPage } from "../src/render.tsx";
-import { bagFile, HOME_REDIRECT, LISTING_FILE, NOT_FOUND_FILE } from "../src/routes.ts";
+import { BAGS_FILE, bagFile, HOME_REDIRECT, LISTING_FILE, NOT_FOUND_FILE } from "../src/routes.ts";
 import { listingRanks } from "../src/view.ts";
 import { cspPolicy, hasExternalScripts, inlineHashes, sha256, withCsp } from "./csp.ts";
 
@@ -28,6 +29,9 @@ export function edgeBytes(text: string): number {
   const brotli = brotliCompressSync(text, { params: { [constants.BROTLI_PARAM_QUALITY]: 4 } }).length;
   return Math.max(brotli, gzipSync(text, { level: 8 }).length);
 }
+
+/** Over this size at the edge, the directory's rows drop their weights. */
+export const DIRECTORY_BRIEF_BYTES = 30_000;
 
 const SITE = "Carry Journal";
 
@@ -55,10 +59,12 @@ export interface PageSpec {
   title: string;
   description: string;
   page: StaticPage;
+  /** The page its canonical link names when that is another page, which the sitemap then lists in its place. */
+  canonical?: string;
 }
 
 /**
- * Every page of the site: the listing, one page per model, and the 404 page. Throws on a slug used twice. `drawings`
+ * Every page of the site: the listing, one page per model, the directory, and the 404 page. Throws on a slug used twice. `drawings`
  * holds each model's line drawings by slug; a model without one shows none.
  */
 export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<string, DrawingSet>> = {}): PageSpec[] {
@@ -85,6 +91,11 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
       },
     };
   });
+  // The UHMWPE page comes first wherever listings match (ADR-0056, point 5).
+  const main = mainListings([
+    { file: LISTING_FILE, models: catalogue.listing ?? [] },
+    { file: BAGS_FILE, models: catalogue.models },
+  ]).get(BAGS_FILE);
   return [
     {
       file: LISTING_FILE,
@@ -100,6 +111,13 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
       },
     },
     ...bags,
+    {
+      file: BAGS_FILE,
+      title: `Bags · ${SITE}`,
+      description: "Bags by type and maker, with the volume of each.",
+      page: { kind: "bags", models: catalogue.models },
+      ...(main === undefined ? {} : { canonical: main }),
+    },
     {
       file: NOT_FOUND_FILE,
       title: `Page not found · ${SITE}`,
@@ -124,11 +142,12 @@ const isArticle = (page: StaticPage): boolean =>
  *
  * `file` is the page's file in the site: it gives the page its absolute self-canonical link and `og:url` on
  * `SITE_ORIGIN`, so a copy served from another host points back to the site. The 404 page, served at every unknown
- * path, gets neither. Throws if `file` is not a page file. `page` sets `og:type`: `article` for bag pages and fabric
+ * path, gets neither. `canonical` names another page's file in its place. Throws if `file` is not a page file. `page` sets `og:type`: `article` for bag pages and fabric
  * notes, else `website`.
  */
 export function documentHtml(options: {
   file?: string;
+  canonical?: string;
   page?: StaticPage;
   title: string;
   description: string;
@@ -149,7 +168,7 @@ export function documentHtml(options: {
   const url =
     options.file === undefined || options.file === NOT_FOUND_FILE
       ? undefined
-      : escapeHtml(`${SITE_ORIGIN}${pagePath(options.file)}`);
+      : escapeHtml(`${SITE_ORIGIN}${pagePath(options.canonical ?? options.file)}`);
   const title = escapeHtml(options.title);
   const description = escapeHtml(options.description);
   const head = [
@@ -189,9 +208,9 @@ export type SheetName = (typeof SHEETS)[number];
 /** Every stylesheet file the build writes into `<outDir>.sheets/<name>.css` (`notes` is `shared` with note extras). */
 export const SERVED_SHEET_NAMES = ["notes", ...SHEETS] as const;
 
-/** Which inline stylesheet a page takes: the listing its own, a bag page the bag sheet, every other the shared one. */
+/** Which inline stylesheet a page takes: the listing and the directory the listing's, a bag page the bag sheet, every other the shared one. */
 export const sheetFor = (page: StaticPage): SheetName =>
-  page.kind === "listing" ? "listing" : page.kind === "bag" ? "bag" : "shared";
+  page.kind === "listing" || page.kind === "bags" ? "listing" : page.kind === "bag" ? "bag" : "shared";
 
 /** A sheet's rules as "selector{declarations}", at-rule preludes dropped, comments removed. */
 const rulesOf = (css: string): string[] =>
@@ -363,6 +382,10 @@ export function assembleSite(options: {
   /** The listing's stylesheet; without it the listing takes `css`. */
   listingCss?: string;
   headers: string;
+  /** `/bags`'s hashed script, in a template there for the controls to insert. */
+  directorySrc?: string;
+  /** `_redirects` rules after the home redirect (`shortAddressRules`). */
+  redirects?: string;
   /** Other files to ship as they are, by site path (the cleaned drawings). */
   assets?: ReadonlyMap<string, string>;
   /** The full boot snippet: theme and units (`bootScript` in `src/scripts/boot.ts`). */
@@ -395,6 +418,10 @@ export function assembleSite(options: {
         `the theme-only boot snippet does not load ${options.scriptSrc}, so those pages would not run it`,
       );
     }
+  }
+  const { directorySrc } = options;
+  if (directorySrc !== undefined && !ALLOWED_SCRIPT_SRC.test(directorySrc)) {
+    throw new Error(`directorySrc ${JSON.stringify(directorySrc)} must be a hashed /assets/*.js path`);
   }
   // The sheets given, smallest first, as built (with the note extras) and as pages get them.
   const whole: Partial<Record<SheetName, string>> = { shared: options.css };
@@ -455,15 +482,32 @@ export function assembleSite(options: {
   for (const spec of options.pages) {
     if (files.has(spec.file)) throw new Error(`two pages write ${spec.file}`);
     const sheet = sheetOf(spec.page);
-    const body = options.renderBody(spec.page);
-    const docOptions: Parameters<typeof documentHtml>[0] = {
-      ...spec,
-      body,
-      css: sheet !== "shared" ? (served.get(sheet) as string) : needsNoteExtras(body) ? notes : lite,
+    // A script of the page's own stays inert in a template, so it starts only once the controls, after the first paint
+    // (ADR-0051), insert it. An `import()` in the controls would count it against every page.
+    const late =
+      spec.page.kind === "bags" && directorySrc !== undefined
+        ? `<template><script type="module" src="${directorySrc}"></script></template>`
+        : "";
+    const documentOf = (body: string): string => {
+      // The controls insert a page's template, so none but the build's own may be there.
+      if (/<template\b/i.test(body.replace(late, "")))
+        throw new Error(`${spec.file}: a page's body holds a <template>`);
+      const docOptions: Parameters<typeof documentHtml>[0] = {
+        ...spec,
+        body,
+        css: sheet !== "shared" ? (served.get(sheet) as string) : needsNoteExtras(body) ? notes : lite,
+      };
+      const snippet =
+        options.themeScript !== undefined && !usesUnits(body) ? options.themeScript : options.inlineScript;
+      if (snippet !== undefined) docOptions.inlineScript = snippet;
+      return documentHtml(docOptions);
     };
-    const snippet = options.themeScript !== undefined && !usesUnits(body) ? options.themeScript : options.inlineScript;
-    if (snippet !== undefined) docOptions.inlineScript = snippet;
-    const html = documentHtml(docOptions);
+    let body = options.renderBody(spec.page) + late;
+    let html = documentOf(body);
+    if (spec.page.kind === "bags" && edgeBytes(html) > DIRECTORY_BRIEF_BYTES) {
+      body = options.renderBody({ ...spec.page, brief: true }) + late;
+      html = documentOf(body);
+    }
     files.set(spec.file, html);
     const hashes = inlineHashes(html);
     for (const [kind, list, allowed] of [
@@ -505,6 +549,6 @@ export function assembleSite(options: {
     ...(options.fontHref !== undefined ? { selfFonts: true } : {}),
   });
   files.set("_headers", withCsp(options.headers, policy));
-  files.set("_redirects", HOME_REDIRECT);
+  files.set("_redirects", HOME_REDIRECT + (options.redirects ?? ""));
   return { files, policy, served };
 }

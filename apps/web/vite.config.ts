@@ -11,7 +11,7 @@ const repo = fileURLToPath(new URL("../../", import.meta.url).href);
  * The static-first public site (ADR-0015). `vite build` builds the site stylesheet; `staticSite` runs the pipeline's
  * catalogue export (`packages/pipeline/src/cli/export.ts`, into `dist/client.catalogue.json`, removed once read) and renders every page with
  * its stylesheet inlined into `dist/client`, the folder the deploy gate checks and seals. The only scripts are the
- * inline boot snippet and the hashed controls module (with the listing island it imports), built from `src/scripts`.
+ * inline boot snippet, the hashed controls module (with the listing island it imports) and the directory's island, built from `src/scripts`.
  */
 export default defineConfig({
   css: {
@@ -33,7 +33,7 @@ export default defineConfig({
       exporter: `${repo}packages/pipeline/src/cli/export.ts`,
       headers: `${app}public/_headers`,
       repo,
-      allowedScripts: ["controls", "listing"],
+      allowedScripts: ["controls", "listing", "bags"],
       notes: `${repo}content/materials`,
     }),
   ],
@@ -73,6 +73,7 @@ export default defineConfig({
         "styles-bag": "src/bag.css",
         "styles-listing": "src/listing.css",
         controls: "src/scripts/controls.ts",
+        bags: "src/scripts/bags.ts",
       },
       output: {
         entryFileNames: "assets/[name]-[hash:8].js",
