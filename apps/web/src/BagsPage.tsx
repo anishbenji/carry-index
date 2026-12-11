@@ -1,11 +1,10 @@
 import type { PublicModel } from "@cj/schema";
 import { For, Show } from "solid-js";
 import { FacetControls } from "./Controls.tsx";
-import { directorySections, entryTokens, versionTokens } from "./directory.ts";
+import { directorySections, entryTokens, versionTokens, volumePills } from "./directory.ts";
 import { cardKeys, makerLine } from "./listing-view.ts";
 import { VolumeSpread, WeightSpread } from "./measures.tsx";
-import { bagPath, versionPath } from "./routes.ts";
-import { passes, range, VOLUME_BANDS } from "./scripts/listing-rules.ts";
+import { BACKPACKS_PATH, bagPath, versionPath } from "./routes.ts";
 import { modelSummary, poundsOf, versionName } from "./view.ts";
 
 const ends = (range: readonly [number, number] | null | undefined) => ({
@@ -87,20 +86,7 @@ export function BagsPage(props: { models: readonly PublicModel[]; brief?: boolea
           </nav>
         </Show>
       </header>
-      <FacetControls
-        volumes={VOLUME_BANDS.map((value) => {
-          const band = range(value);
-          if (!band) throw new Error(`Invalid volume band: ${value}`);
-          return {
-            value,
-            count: sections
-              .flatMap((section) => section.models)
-              .filter((model) =>
-                model.builds.some((build) => passes({ g: [], v: [band], o: "" }, "", versionTokens(build).vol)),
-              ).length,
-          };
-        }).filter((band) => band.count > 0)}
-      />
+      <FacetControls volumes={volumePills(props.models)} />
       <p class="dir-count">
         <span role="status" data-count>
           {total === 1 ? "1 bag" : `${total} bags`}
@@ -112,7 +98,7 @@ export function BagsPage(props: { models: readonly PublicModel[]; brief?: boolea
           {(section) => (
             <section id={section.id} aria-labelledby={`${section.id}-h`} data-group>
               <h2 class="display" id={`${section.id}-h`}>
-                {section.name}
+                {section.id === "backpacks" ? <a href={BACKPACKS_PATH}>{section.name}</a> : section.name}
               </h2>
               {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role from a list styled with list-style: none (G4). */}
               <ul role="list">

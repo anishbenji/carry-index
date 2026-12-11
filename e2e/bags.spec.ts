@@ -156,18 +156,91 @@ test("every bag in the list has a page", async ({ page, request }) => {
   for (const path of new Set(hrefs)) expect((await request.get(path, { maxRedirects: 0 })).status(), path).toBe(200);
 });
 
-test("a short address redirects to its section for now and keeps the filters", async ({ page, request }) => {
-  for (const path of ["/backpacks", "/backpacks/"]) {
-    const response = await request.get(`${path}?style=travel-pack`, { maxRedirects: 0 });
-    expect(response.status()).toBe(302);
-    expect(response.headers().location).toBe("/bags?style=travel-pack#backpacks");
+test("the backpack address serves its own listing and keeps shared filters", async ({ page, request }) => {
+  const response = await request.get("/backpacks?style=travel-pack", { maxRedirects: 0 });
+  expect(response.status()).toBe(200);
+  expect(response.headers().location).toBeUndefined();
+  for (const alias of ["/backpacks/", "/backpacks.html"]) {
+    const incoming = `${alias}?style=travel-pack`;
+    const redirect = await request.get(incoming, { maxRedirects: 0 });
+    expect(redirect.status(), alias).toBe(307);
+    expect(redirect.headers().location, alias).toBe("/backpacks?style=travel-pack");
+    const landing = await page.goto(incoming);
+    expect(landing?.status(), alias).toBe(200);
+    const url = new URL(page.url());
+    expect(url.pathname + url.search, alias).toBe("/backpacks?style=travel-pack");
+    await expect(page.getByRole("heading", { name: "Backpacks", exact: true })).toBeVisible();
+    await expect(apply(page)).toBeVisible();
   }
-  await page.goto("/backpacks?style=travel-pack");
-  expect(new URL(page.url()).pathname + new URL(page.url()).search + new URL(page.url()).hash).toBe(
-    "/bags?style=travel-pack#backpacks",
+});
+
+test("a backpack filter updates card and comparison rows together from the keyboard", async ({ page }) => {
+  const problems = await watch(page);
+  await page.goto("/backpacks?volume=20-24#bag-matador-edx");
+  const cards = page.locator(".cards .card:not([hidden])");
+  const comparison = page.locator("tbody tr:not([hidden])");
+  const all = await cards.count();
+  await expect(comparison).toHaveCount(all);
+  await expect(page.locator("#bag-matador-edx")).toBeInViewport();
+  await apply(page).press("Enter");
+  await expect(toggle(page)).toBeFocused();
+  await expect(page.locator("#bag-matador-edx")).toBeInViewport();
+  const shown = await cards.count();
+  expect(shown).toBeGreaterThan(0);
+  expect(shown).toBeLessThan(all);
+  await expect(comparison).toHaveCount(shown);
+  await expect(comparison.first()).toBeVisible();
+  const excludedRows = await page.locator("tbody tr[hidden]").all();
+  expect(excludedRows).toHaveLength(all - shown);
+  for (const row of excludedRows) await expect(row).toBeHidden();
+  const modelIds = (elements: Element[]) =>
+    elements.map((el) => el.getAttribute("data-model") ?? "").sort((a, b) => a.localeCompare(b));
+  expect(await comparison.evaluateAll(modelIds)).toEqual(await cards.evaluateAll(modelIds));
+  const volumes = await cards.evaluateAll((entries) =>
+    entries.flatMap((entry) =>
+      [entry, ...entry.querySelectorAll("[data-vol]:not([hidden])")]
+        .filter((el) => el.hasAttribute("data-vol"))
+        .map((el) => Number(el.getAttribute("data-vol"))),
+    ),
   );
-  await expect(apply(page)).toBeVisible();
-  await expect(page.locator("#backpacks")).toBeInViewport();
+  expect(volumes.length).toBeGreaterThanOrEqual(shown);
+  expect(volumes.every((volume) => volume >= 20 && volume < 25)).toBe(true);
+  await expect(page.locator("[data-count]")).toHaveText(`${shown} of ${all} backpacks`);
+  expect(problems).toEqual([]);
+});
+
+test("backpack drawings load if the preferences controls fail", async ({ page }) => {
+  await page.route("**/assets/listing-controls-*.js", (route) => route.abort());
+  await page.goto("/backpacks");
+  await expect(page.locator("html")).toHaveAttribute("data-js");
+  await expect(page.locator('[data-controls="prefs"]')).toHaveAttribute("hidden");
+  await page.locator("[data-facet-list]").evaluate((list) => {
+    for (const animation of list.getAnimations()) animation.finish();
+  });
+  const drawings = page.locator(".dviews").first().locator("img");
+  await expect(drawings).toHaveCount(2);
+  await expect(drawings.first()).toBeVisible();
+  await drawings.first().scrollIntoViewIfNeeded();
+  for (const drawing of await drawings.all()) {
+    await expect(drawing).toBeVisible();
+    await expect.poll(() => drawing.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  }
+});
+
+test("the backpack comparison shows Weight at 390 px without sideways scrolling", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/backpacks#table");
+  const table = page.locator(".table-scroll");
+  const weight = table.locator('th[data-sort-key="weight"]');
+  await table.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  await expect(weight).toBeInViewport({ ratio: 1 });
+  const box = await table.boundingBox();
+  const cell = await weight.boundingBox();
+  expect(box).not.toBeNull();
+  expect(cell).not.toBeNull();
+  if (!box || !cell) throw new Error("The table or its Weight header has no box");
+  expect(cell.x + cell.width).toBeLessThanOrEqual(Math.min(box.x + box.width, 390));
+  expect(await table.evaluate((el) => el.scrollLeft)).toBe(0);
 });
 
 test("volume fields apply on Enter, retain focus, validate and clear with a preset", async ({ page }) => {

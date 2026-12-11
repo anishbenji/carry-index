@@ -97,6 +97,7 @@ const TAIL = "}catch{}}";
 function composeBoot(mode: "measurements" | "footer", controlsPath?: string): string {
   const swapsText = mode === "measurements";
   const hasPath = controlsPath !== undefined;
+  const bag = swapsText && controlsPath?.includes("/controls-bag-");
   if (hasPath && !SCRIPT_PATH.test(controlsPath)) {
     throw new Error(`the controls path ${JSON.stringify(controlsPath)} must be a hashed /assets/*.js file`);
   }
@@ -113,13 +114,17 @@ function composeBoot(mode: "measurements" | "footer", controlsPath?: string): st
     ...(swapsText ? ['L=()=>D.readyState>"k"', "u", "f", "p"] : []),
     "l",
     "t",
+    ...(bag ? ["b"] : []),
   ];
   // A block, not a function: `let` keeps the names off `window` in fewer bytes.
   const head = `{let ${vars.join(",")};S.js=1+location.hash+[history.state];${hasPath ? "ontouchstart=e=>S.t=1;" : ""}`;
   // With units and a path, the one ready state handler also runs the last units pass (`f`, set only when imperial).
   const load = hasPath ? `D.onreadystatechange=()=>${swapsText ? `T(h,${LOAD_CAP},f&&f())` : `T(h,${LOAD_CAP})`};` : "";
   const units = swapsText ? unitsPart(hasPath) : 't=l["cj-units"];if(t=="metric"|t=="imperial")S.units=t';
-  return `${head}${load}${THEME}${units}${TAIL}`;
+  // Radio ids match the hash; the existing prepaint marker starts with "1" plus that hash.
+  // Only version links need a parsing-frame poll, within the unchanged 1KB boot budget.
+  const version = bag ? "b=()=>(t=D.getElementById(location.hash))?t.checked=1:L()&&A(b);/^1#v-/.test(S.js)&&b();" : "";
+  return `${head}${load}${version}${THEME}${units}${TAIL}`;
 }
 
 /**

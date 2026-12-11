@@ -31,7 +31,11 @@ const controlsPattern = (name: "controls" | "controls-bag" | "listing-controls")
   new RegExp(`/assets/${name}-[A-Za-z0-9_-]{8}\\.js$`);
 const controlsFor = (path: string) =>
   controlsPattern(
-    path === LISTING ? "listing-controls" : path === "/bags" || path.startsWith("/bags/") ? "controls-bag" : "controls",
+    path === LISTING || path === "/backpacks"
+      ? "listing-controls"
+      : path === "/bags" || path.startsWith("/bags/")
+        ? "controls-bag"
+        : "controls",
   );
 
 /** Every <script> on the page, in order, by its src and type. */
@@ -252,6 +256,7 @@ test("nothing but the page, the font and the page's own images starts before the
   // (a badge, a card sketch, an icon) that starts before LCP fails even when it loads at once.
   const pages = [
     { path: LISTING, images: "none" },
+    { path: "/backpacks", images: "none" },
     { path: "/bags", images: "none" },
     { path: bag, images: "sketches" },
     { path: "/fabrics/ultra", images: "figures" },

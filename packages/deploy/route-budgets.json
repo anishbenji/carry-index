@@ -10,10 +10,19 @@
     },
     "listing": {
       "description": "Category listing (ADR-0053 decision 2); /uhmwpe-backpacks until it becomes a collection",
-      "pages": ["uhmwpe-backpacks.html", "backpacks.html", "other-bags.html"],
+      "pages": ["uhmwpe-backpacks.html", "other-bags.html"],
       "html": "40 kB",
       "failAt": 0.9,
       "fold": { "before": "<section id=\"map\"", "html": "14 kB" },
+      "javascript": { "limit": "15 kB", "counts": "before-widget-opens" },
+      "forecast": { "firstViewDrawings": ["drawings/**/*-front.svg", "drawings/**/*-side.svg"] }
+    },
+    "backpacks": {
+      "description": "Backpack category listing (ADR-0056)",
+      "pages": ["backpacks.html"],
+      "html": "40 kB",
+      "failAt": 0.9,
+      "fold": { "before": "<ol class=\"cards\"", "html": "14 kB" },
       "javascript": { "limit": "15 kB", "counts": "before-widget-opens" },
       "forecast": { "firstViewDrawings": ["drawings/**/*-front.svg", "drawings/**/*-side.svg"] }
     },

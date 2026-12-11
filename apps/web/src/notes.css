@@ -300,12 +300,15 @@ sup a {
     height: auto;
     filter: var(--sk-filter);
   }
-  /* Windows contrast themes: the drawing keeps a white tile, uninverted (as the sketches, listing.css). */
+  /* Contrast drawings follow the contrast palette even when the site theme is saved differently. */
   @media (forced-colors: active) {
     .notes figure img {
-      forced-color-adjust: none;
-      background: #fff;
       filter: none;
+    }
+  }
+  @media (forced-colors: active) and (prefers-color-scheme: dark) {
+    .notes figure img {
+      filter: invert(1);
     }
   }
   .notes figcaption {

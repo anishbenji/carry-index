@@ -81,6 +81,7 @@ test.describe("home with scripts off", () => {
     await expect(page.locator(".line .up svg")).toHaveCount(9);
     const weight = page.locator(".line .tag [data-unit]").first();
     await expect(weight).toHaveText(await metricWeight(weight));
+    await expect(page.getByRole("link", { name: "Backpacks, lightest first" })).toHaveAttribute("href", "/backpacks");
     await expect(page.getByRole("link", { name: "All bags", exact: true })).toHaveAttribute("href", "/bags");
     await expect(page.getByRole("link", { name: "Fabric guide" })).toHaveAttribute("href", "/fabrics");
     const version = page.locator('.line a[href^="/bags/ctactical-ct21-lite#v-"]');
