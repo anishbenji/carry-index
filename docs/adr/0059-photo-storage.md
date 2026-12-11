@@ -4,7 +4,8 @@
   carries it.
 - **Date:** 2026-12-11
 - **Leaves standing:** [ADR-0013](0013-photos-at-launch.md) (no photo without recorded permission) and the site's
-  allow-list, which still refuses photo files
+  allow-list, which still refuses photo files; [ADR-0049](0049-privacy-wall-seal.md) still governs this repository's
+  own Workers
 - **Source:** the owner's decisions of 11 Dec 2026
 
 (0058 is skipped: an unadopted draft already uses it.)
@@ -21,8 +22,8 @@ for good. The site uses no paid storage. Photos will arrive with every new bag.
   headers and Cloudflare's default caching.
 - A merge in the private repository publishes. Its one secret is a Cloudflare account token with the Editor role on that
   Worker only. The public repository holds no new credential.
-- No real Kit Watch data enters this Cloudflare account until the owner has settled how it is kept apart from the
-  account's deploy tokens. The [ADR-0011 amendment](amendments/0011-kit-import.md) carries this too.
+- No real Kit Watch data enters this Cloudflare account until it is kept apart from the account's deploy tokens, in a
+  way the owner has accepted. The [ADR-0011 amendment](amendments/0011-kit-import.md) carries this too.
 - A new bag's photos are uploaded before its page is published. A bag never waits for photos.
 - This repository holds each photo's name, credit, source, alt text and SHA-256, only for makers whose permission is
   recorded as `granted`.
@@ -35,7 +36,7 @@ for good. The site uses no paid storage. Photos will arrive with every new bag.
 - A photo is deleted only once the live site no longer uses it, unless a permission is withdrawn in an emergency.
 - A withdrawn photo stops being served; Cloudflare's old versions and private history may keep it. The photos Worker
   rolls forward, never back.
-- A photo fault turns the deploy run red but holds up no other change; removing the affected rows clears it.
+- A photo fault turns the deploy run red but holds up no change outside those CI checks; removing the affected rows clears it.
 - The check cannot see a file that is served but not listed.
 
 ## Why
