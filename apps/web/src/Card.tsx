@@ -1049,7 +1049,7 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
                   name={`b-${model.slug}`}
                   value={String(i() + 1)}
                   data-version={bag ? versionId(build.slug) : undefined}
-                  id={bag ? `r${versionId(build.slug)}` : undefined}
+                  id={bag ? `#${versionId(build.slug)}` : undefined}
                   checked={i() === 0}
                 />{" "}
                 {versionName(build)}
@@ -1125,13 +1125,18 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
             <p class="credit">
               Photos:{" "}
               <For each={gallery.credits}>
-                {({ photo, versions, first }) => (
+                {({ photo, versions, first, after, afterFirst }, i) => (
                   <span data-pv={[...versions].join(" ")} data-first={[...first].join(" ")}>
                     {photo.credit_url ? (
                       <ExtLink href={photo.credit_url}>{curlyQuotes(photo.credit_text)}</ExtLink>
                     ) : (
                       curlyQuotes(photo.credit_text)
                     )}
+                    <Show when={i() < gallery.credits.length - 1}>
+                      <span data-pv={after.join(" ")} data-first={afterFirst.join(" ")}>
+                        {"; "}
+                      </span>
+                    </Show>
                   </span>
                 )}
               </For>

@@ -426,17 +426,25 @@ test("version pills filter photos, credits and viewer, including a shared photo 
   await gotoReady(page, PHOTO_PAGE);
   const visible = page.locator(".photos li:visible");
   await expect(visible).toHaveCount(4);
-  expect(await page.locator(".credit [data-pv]:visible").allTextContents()).toEqual([
+  expect(await page.locator(".credit > [data-pv]:visible > a").allTextContents()).toEqual([
     "Synthetic source 1",
     "Synthetic source 3",
     "Synthetic source 4",
     "Synthetic source 5",
   ]);
+  await expect(page.locator(".credit")).toHaveText(
+    "Photos: Synthetic source 1; Synthetic source 3; Synthetic source 4; Synthetic source 5",
+    { useInnerText: true },
+  );
   await expect(page.locator(".photo-label:visible")).toHaveCount(0);
   await expect(page.getByRole("checkbox", { name: "All photos", exact: true })).toBeVisible();
   expect(requested.some((url) => /sample-(2|6|7|8)-/.test(url))).toBe(false);
   await page.getByRole("checkbox", { name: "All photos", exact: true }).check();
   await expect(visible).toHaveCount(6);
+  await expect(page.locator(".credit")).toHaveText(
+    "Photos: Synthetic source 1; Synthetic source 3; Synthetic source 4; Synthetic source 5; Synthetic source 7; Synthetic source 8",
+    { useInnerText: true },
+  );
   const place = await page
     .locator(".media-col")
     .evaluate((el) => ({ y: scrollY, height: el.getBoundingClientRect().height }));
@@ -447,8 +455,12 @@ test("version pills filter photos, credits and viewer, including a shared photo 
   await expect(visible.locator("img").first()).toHaveAttribute("alt", /Synthetic/);
   const heavy = await visible.locator("img").evaluateAll((els) => els.map((el) => el.getAttribute("alt")));
   expect(heavy).toEqual(["Synthetic pack, view 2", "Synthetic pack, view 3", "Synthetic pack, view 6"]);
-  const credits = await page.locator(".credit [data-pv]:visible").allTextContents();
+  const credits = await page.locator(".credit > [data-pv]:visible > a").allTextContents();
   expect(credits).toEqual(["Synthetic source 2", "Synthetic source 3", "Synthetic source 6"]);
+  await expect(page.locator(".credit")).toHaveText(
+    "Photos: Synthetic source 2; Synthetic source 3; Synthetic source 6",
+    { useInnerText: true },
+  );
   await visible.locator("a[data-viewer]").first().click();
   await expect(page.locator(".viewer-count")).toHaveText("5 of 7");
   await page.getByRole("button", { name: "Close", exact: true }).click();
@@ -567,4 +579,30 @@ test("enlarged text keeps the selected strip height when its drawing view switch
     await page.getByRole("checkbox", { name: /Back & ¾ views/ }).check();
     expect(await page.locator(".media").evaluate((el) => el.getBoundingClientRect().height)).toBeCloseTo(before, 1);
   }
+});
+
+test("viewer settles horizontal scrolling and arrows when scrollend is unavailable", async ({ page }) => {
+  await page.addInitScript(() => {
+    for (let proto = HTMLElement.prototype; proto; proto = Object.getPrototypeOf(proto)) {
+      Reflect.deleteProperty(proto, "onscrollend");
+    }
+    document.addEventListener("scrollend", (event) => event.stopImmediatePropagation(), true);
+  });
+  await syntheticGallery(page);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await gotoReady(page, PHOTO_PAGE);
+  await page.locator(".draw a[data-viewer]:visible").first().click();
+  const dialog = page.getByRole("dialog");
+  const strip = dialog.locator("ul");
+  expect(await strip.evaluate((el) => "onscrollend" in el)).toBe(false);
+  await strip.hover();
+  const width = await strip.evaluate((el) => el.clientWidth);
+  await page.mouse.wheel(width, 0);
+  await expect(dialog.locator(".viewer-count")).toHaveText("2 of 12");
+  await expect(dialog.getByRole("status")).toHaveText("2 of 12: Side");
+  await expect(dialog.locator("li:not([inert]) figcaption")).toHaveText("Side");
+  await page.keyboard.press("ArrowRight");
+  await expect(dialog.locator(".viewer-count")).toHaveText("3 of 12");
+  await expect(dialog.getByRole("status")).toHaveText("3 of 12: Back");
+  await expect(dialog.locator("li:not([inert]) figcaption")).toHaveText("Back");
 });

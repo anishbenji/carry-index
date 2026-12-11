@@ -84,8 +84,15 @@ export function initViewer(doc: Document): void {
       img.loading = "lazy";
       img.removeAttribute("fetchpriority");
     }
-    strip.addEventListener("scrollend", moved);
+    let settle: ReturnType<typeof setTimeout> | undefined;
+    if ("onscrollend" in (strip as object)) strip.addEventListener("scrollend", moved);
+    else
+      strip.addEventListener("scroll", () => {
+        clearTimeout(settle);
+        settle = setTimeout(moved, 120);
+      });
     dialog.onclose = () => {
+      clearTimeout(settle);
       const focus = opener.checkVisibility() ? opener : doc.querySelector<HTMLInputElement>(".bsw input:checked");
       focus?.focus({ preventScroll: true });
     };

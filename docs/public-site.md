@@ -913,7 +913,8 @@ Back and ¾; their page alt text is unchanged. Photo captions still use `viewer_
 structured photo view, so its view/version rewrite belongs to the prerequisite photo-serving PR before any photo row.
 
 Viewer Home/End jumps are instant. Quick arrows target the requested slide rather than the last settled slide; only
-settled slides announce. The photo strip clips vertical overflow with its 44 px switch target inside its bounds. Tests
+settled slides announce. Native `scrollend` settles the viewer where supported; other engines use a 120 ms scroll
+debounce. Unknown photo-note suffixes stop the build rather than disappearing with the version labels. The photo strip clips vertical overflow with its 44 px switch target inside its bounds. Tests
 cover all contrast/saved-theme pairs using clipped page screenshots, checking painted backgrounds before line pixels
 (element screenshots can silently drop Chromium's forced-colour paint). A 432-photo synthetic catalogue covers all 18
 bag pages at 24 photos each, with distinct per-mille pairs, under 14,000 bytes per page at gzip 8/9 and Brotli 4/11.

@@ -124,7 +124,7 @@ div.card .media .draw .dviews {
 .photo-note {
   display: none;
 }
-.media-col .credit [data-pv] {
+.media-col .credit > [data-pv] {
   --pd: inline;
   margin-right: 0.5rem;
 }

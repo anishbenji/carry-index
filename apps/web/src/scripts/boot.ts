@@ -120,8 +120,9 @@ function composeBoot(units: boolean, controlsPath?: string): string {
   const head = `{let ${vars.join(",")};S.js=1+location.hash+[history.state];${hasPath ? "ontouchstart=e=>S.t=1;" : ""}`;
   // With units and a path, the one ready state handler also runs the last units pass (`f`, set only when imperial).
   const load = hasPath ? `D.onreadystatechange=()=>${units ? `T(h,${LOAD_CAP},f&&f())` : `T(h,${LOAD_CAP})`};` : "";
-  // A short radio id keeps hash selection before first paint inside the unchanged 1KB boot budget.
-  const version = bag ? 'b=()=>{t=D.getElementById("r"+location.hash.slice(1));t?t.checked=1:L()&&A(b)};b();' : "";
+  // Radio ids match the hash; the existing prepaint marker starts with "1" plus that hash.
+  // Only version links need a parsing-frame poll, within the unchanged 1KB boot budget.
+  const version = bag ? "b=()=>(t=D.getElementById(location.hash))?t.checked=1:L()&&A(b);/^1#v-/.test(S.js)&&b();" : "";
   return `${head}${load}${version}${THEME}${units ? unitsPart(hasPath) : ""}${TAIL}`;
 }
 

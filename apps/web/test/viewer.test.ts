@@ -1,7 +1,11 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { initViewer } from "../src/scripts/viewer.ts";
 
+const originalScrollEnd = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "onscrollend");
+
 afterEach(() => {
+  if (originalScrollEnd) Object.defineProperty(HTMLElement.prototype, "onscrollend", originalScrollEnd);
+  else Reflect.deleteProperty(HTMLElement.prototype, "onscrollend");
   document.body.replaceChildren();
   vi.restoreAllMocks();
 });
@@ -44,6 +48,7 @@ it("preserves modified links and lazily builds one modal with ordered slides and
 });
 
 it("targets four quick arrows ahead, announces only on settling, and jumps Home/End instantly", () => {
+  Object.defineProperty(HTMLElement.prototype, "onscrollend", { value: null, configurable: true });
   document.body.innerHTML =
     '<h1>Example</h1><div class="draw">' +
     Array.from(
@@ -78,5 +83,51 @@ it("targets four quick arrows ahead, announces only on settling, and jumps Home/
     key(name ?? "");
     expect(scroll.mock.lastCall?.[0]).toMatchObject({ behavior: "instant" });
     expect(dialog.querySelector('[role="status"]')?.textContent).toContain(text);
+  }
+});
+
+it("settles swipes and arrows without scrollend support", () => {
+  vi.useFakeTimers();
+  const saved: Array<[object, PropertyDescriptor]> = [];
+  for (let proto = HTMLElement.prototype; proto; proto = Object.getPrototypeOf(proto)) {
+    const descriptor = Object.getOwnPropertyDescriptor(proto, "onscrollend");
+    if (descriptor) {
+      saved.push([proto, descriptor]);
+      Reflect.deleteProperty(proto, "onscrollend");
+    }
+  }
+  try {
+    document.body.innerHTML =
+      '<h1>Example</h1><div class="draw">' +
+      ["Front", "Side", "Back"]
+        .map((view) => `<a data-viewer href="/${view}.svg"><img alt="${view}" src="/${view}.svg"></a>`)
+        .join("") +
+      "</div>";
+    vi.spyOn(HTMLDialogElement.prototype, "showModal").mockImplementation(function (this: HTMLDialogElement) {
+      this.open = true;
+    });
+    const scroll = vi.spyOn(HTMLElement.prototype, "scrollIntoView").mockImplementation(() => {});
+    initViewer(document);
+    document.querySelector<HTMLAnchorElement>("a")?.click();
+    const dialog = document.querySelector("dialog");
+    const strip = dialog?.querySelector("ul");
+    if (!dialog || !strip) throw new Error("Missing viewer");
+    expect("onscrollend" in strip).toBe(false);
+    Object.defineProperty(strip, "clientWidth", { value: 100 });
+    const settle = (left: number, position: number, view: string) => {
+      strip.scrollLeft = left;
+      strip.dispatchEvent(new Event("scroll"));
+      vi.advanceTimersByTime(120);
+      expect(dialog.querySelector(".viewer-count")?.textContent).toBe(`${position} of 3`);
+      expect(dialog.querySelector('[role="status"]')?.textContent).toBe(`${position} of 3: ${view}`);
+      expect((strip.children[position - 1] as HTMLElement).inert).toBe(false);
+    };
+    settle(100, 2, "Side");
+    dialog.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+    expect(scroll.mock.contexts.at(-1)).toBe(strip.children[2]);
+    settle(200, 3, "Back");
+  } finally {
+    for (const [proto, descriptor] of saved) Object.defineProperty(proto, "onscrollend", descriptor);
+    vi.useRealTimers();
   }
 });

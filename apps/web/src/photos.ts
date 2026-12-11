@@ -67,12 +67,20 @@ export function photoGroups(model: PublicModel, builds: readonly { slug: string 
       credit.first.add(n);
     });
     credits.set(key, credit);
+    const suffix = photo.tile_label.split(" · ").slice(1).join(" · ");
+    if (suffix && !/^(36L shown|Tortuga[’']s rounded figures)$/.test(suffix))
+      throw new Error(`Unrecognised photo note on ${model.slug}`);
     const note = /(?:^| · )(36L shown|Tortuga[’']s rounded figures)$/.exec(photo.tile_label)?.[1] ?? "";
     return { photo, versions: versions.join(" "), first: first.join(" "), note };
   });
+  const sources = [...credits.values()];
   return {
     tiles,
-    credits: [...credits.values()],
+    credits: sources.map((source, i) => ({
+      ...source,
+      after: [...source.versions].filter((n) => sources.slice(i + 1).some((next) => next.versions.has(n))),
+      afterFirst: [...source.first].filter((n) => sources.slice(i + 1).some((next) => next.first.has(n))),
+    })),
     empty: counts.flatMap((count, i) => (count === 0 ? [i + 1] : [])).join(" "),
     more: counts.flatMap((count, i) => (count > 4 ? [i + 1] : [])).join(" "),
   };

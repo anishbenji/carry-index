@@ -2,7 +2,7 @@ import type { PublicModel } from "@cj/schema";
 import { render } from "@solidjs/web";
 import { expect, it } from "vitest";
 import { BagCard, Card, cardHrefs } from "../src/Card.tsx";
-import { photoRules, photoSizes } from "../src/photos.ts";
+import { photoGroups, photoRules, photoSizes } from "../src/photos.ts";
 import { modelSummary } from "../src/view.ts";
 import { CATALOGUE } from "./fixtures.ts";
 import { PHOTO } from "./photo-fixture.ts";
@@ -174,8 +174,28 @@ it("marks shared photos, first-four positions, credits and an empty version for 
   ]);
   expect(root.querySelector(".media-col")?.getAttribute("data-empty")).toBe("3");
   expect(root.querySelector(".morep")?.getAttribute("data-pv")).toBe("1");
-  expect(root.querySelectorAll(".credit [data-pv]")).toHaveLength(8);
+  expect(root.querySelectorAll(".credit > [data-pv]")).toHaveLength(8);
   expect(root.querySelector(".photo-note")?.textContent).toBe("36L shown");
   expect(root.querySelector('input[value="2"]')?.getAttribute("data-version")).toBe(`v-${second.slug}`);
+  dispose();
+});
+
+it("rejects unknown note suffixes instead of hiding them with version labels", () => {
+  const base = CATALOGUE.models[0] as PublicModel;
+  for (const tile_label of ["Light, Heavy · Unrecognised note", "Light, Heavy · 36L shown · Another note"]) {
+    expect(() => photoGroups({ ...base, photos: [{ ...PHOTO, tile_label }] }, base.builds)).toThrow(/photo note/);
+  }
+});
+
+it("separates copied photo sources with real text", () => {
+  const base = CATALOGUE.models[0] as PublicModel;
+  const root = document.createElement("div");
+  const photos = [1, 3].map((n) => ({
+    ...PHOTO,
+    credit_text: `Source ${n}`,
+    credit_url: `https://example.org/source/${n}`,
+  }));
+  const dispose = render(() => <BagCard model={{ ...base, photos }} drawing={undefined} />, root);
+  expect(root.querySelector(".credit")?.textContent).toBe("Photos: Source 1; Source 3");
   dispose();
 });
