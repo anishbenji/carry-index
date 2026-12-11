@@ -1,0 +1,94 @@
+import { expect, test } from "@playwright/test";
+import { gotoReady } from "./ready.ts";
+
+for (const path of ["/uhmwpe-backpacks", "/backpacks"]) {
+  for (const width of [320, 360, 390, 430]) {
+    test(`${path} comparison keeps its phone columns readable at ${width} px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      await gotoReady(page, path);
+      const table = page.locator(".table-scroll");
+      const failures: string[] = [];
+      for (const units of ["metric", "imperial"]) {
+        await page.locator(`[data-units-set="${units}"]`).click();
+        await table.evaluate((box) => box.scrollIntoView({ block: "center", behavior: "instant" }));
+        await page.evaluate(() => document.fonts.ready);
+        const geometry = await table.evaluate((box) => {
+          const frame = box.getBoundingClientRect();
+          const weight = box.querySelector('thead th[data-sort-key="weight"]')?.getBoundingClientRect();
+          if (!weight) throw new Error("No Weight column");
+          const problems: string[] = [];
+          for (const cell of box.querySelectorAll("th, td")) {
+            const bounds = cell.getBoundingClientRect();
+            const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+            const range = document.createRange();
+            for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+              const value = node.textContent ?? "";
+              if (!value.trim() || node.parentElement?.closest(".vh, .sr-only")) continue;
+              range.selectNodeContents(node);
+              const fragments = [...range.getClientRects()];
+              if (fragments.some(({ left, right }) => left < bounds.left - 1 || right > bounds.right + 1)) {
+                problems.push(`column ${(cell as HTMLTableCellElement).cellIndex + 1}: overflows “${value.trim()}”`);
+              }
+              for (const match of value.matchAll(/\p{L}[\p{L}\p{M}]+/gu)) {
+                range.setStart(node, match.index);
+                range.setEnd(node, match.index + match[0].length);
+                if (new Set([...range.getClientRects()].map(({ top }) => top)).size > 1) {
+                  problems.push(`column ${(cell as HTMLTableCellElement).cellIndex + 1}: splits “${match[0]}”`);
+                }
+              }
+            }
+          }
+          return {
+            scrollLeft: box.scrollLeft,
+            right: frame.left + box.clientLeft + box.clientWidth,
+            weightRight: weight.right,
+            problems,
+          };
+        });
+        expect(geometry.scrollLeft, units).toBe(0);
+        expect(geometry.weightRight, units).toBeLessThanOrEqual(geometry.right);
+        failures.push(...[...new Set(geometry.problems)].map((problem) => `${units}: ${problem}`));
+      }
+      expect(failures).toEqual([]);
+    });
+  }
+}
+
+test("a compact card shows only the current unit system’s conversion note", async ({ page }) => {
+  await gotoReady(page, "/backpacks");
+  const cards = page.locator("[data-facet-list]");
+  // The production catalogue fits slim cards. Exercise both compact annotations under their rendered CSS hook.
+  await cards.evaluate((list) => {
+    const card = list.querySelector("li");
+    if (!card) throw new Error("No backpack card");
+    const compact = document.createElement("ul");
+    compact.className = "compact-versions";
+    for (const [unit, from] of [
+      ["u-m", "pounds"],
+      ["u-i", "grams"],
+    ]) {
+      const note = document.createElement("span");
+      note.className = `sub ${unit}`;
+      note.textContent = `converted from the maker’s ${from}`;
+      const item = document.createElement("li");
+      item.append(note);
+      compact.append(item);
+    }
+    card.append(compact);
+  });
+  const metric = cards.locator(".compact-versions .sub.u-m");
+  const imperial = cards.locator(".compact-versions .sub.u-i");
+  await page.locator('[data-units-set="metric"]').click();
+  await expect(metric).toBeVisible();
+  await expect(imperial).toBeHidden();
+  const key = page.locator("#table > p.lede");
+  await expect(key).toHaveText("In the Weight, g/L and Price columns, ● marks the best figure and ○ the weakest.", {
+    useInnerText: true,
+  });
+  await page.locator('[data-units-set="imperial"]').click();
+  await expect(metric).toBeHidden();
+  await expect(imperial).toBeVisible();
+  await expect(key).toHaveText("In the Weight, L/lb and Price columns, ● marks the best figure and ○ the weakest.", {
+    useInnerText: true,
+  });
+});

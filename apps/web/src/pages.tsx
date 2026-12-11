@@ -460,6 +460,16 @@ function ComparisonTable(props: {
   );
 }
 
+export function ComparisonKey(props: { priced: boolean }) {
+  return (
+    <p class="lede">
+      In the Weight, <span class="u-m">g/L</span>
+      <span class="u-i">L/lb</span>
+      {props.priced ? " and Price columns" : " columns"}, ● marks the best figure and ○ the weakest.
+    </p>
+  );
+}
+
 /** Keeps the scroll region named and the live sort announcement outside its scroll bounds. */
 export function Comparison(props: Parameters<typeof ComparisonTable>[0]) {
   return (
@@ -716,11 +726,7 @@ export function ListingPage(props: {
         <h2 class="display" id="tableH">
           Full comparison table
         </h2>
-        <p class="lede">
-          In the Weight, <span class="u-m">g/L</span>
-          <span class="u-i">L/lb</span>
-          {currency !== null ? " and Price columns" : " columns"}, ● marks the best figure and ○ the weakest.
-        </p>
+        <ComparisonKey priced={currency !== null} />
         <p class="lede range-note">
           Weights and prices cover UHMWPE versions only. The lightest version is not always the cheapest.
         </p>

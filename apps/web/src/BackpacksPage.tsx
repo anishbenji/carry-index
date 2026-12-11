@@ -5,7 +5,7 @@ import { FacetControls } from "./Controls.tsx";
 import { volumePills } from "./directory.ts";
 import type { DrawingSet } from "./drawings.ts";
 import { singleCurrency } from "./listing-view.ts";
-import { Comparison } from "./pages.tsx";
+import { Comparison, ComparisonKey } from "./pages.tsx";
 import { listingRanks, listingStats, modelsByLightest } from "./view.ts";
 
 export type BackpackTreatment = "slim" | "without-glance" | "compact";
@@ -17,6 +17,7 @@ export function BackpacksPage(props: {
 }) {
   const models = modelsByLightest(props.models);
   const treatment = props.treatment ?? "slim";
+  const priced = singleCurrency(models) !== null;
   const ranks = treatment === "slim" ? listingRanks(models) : undefined;
   return (
     <>
@@ -80,12 +81,8 @@ export function BackpacksPage(props: {
           <h2 class="display" id="tableH">
             Comparison table
           </h2>
-          <Comparison
-            models={models}
-            priced={singleCurrency(models) !== null}
-            stats={listingStats(models)}
-            caption="Backpacks side by side"
-          />
+          <ComparisonKey priced={priced} />
+          <Comparison models={models} priced={priced} stats={listingStats(models)} caption="Backpacks side by side" />
         </section>
       </Show>
     </>
