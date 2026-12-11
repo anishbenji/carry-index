@@ -196,7 +196,7 @@ it.each([
   expect(result).toEqual({ text: expected, sources: [oldSource, source] });
 });
 
-it("shows the pitch with its source link on both cards, and its archived copy on the bag's page only", () => {
+it("shows the pitch on both cards, with its source and archived copy on the bag page only", () => {
   const base = CATALOGUE.models[1];
   if (!base) throw new Error("fixture model missing");
   const pitchSource = {
@@ -211,11 +211,26 @@ it("shows the pitch with its source link on both cards, and its archived copy on
   const disposeBag = render(() => <BagCard model={model} drawing={undefined} />, roots[1]);
   try {
     const hrefs = roots.map((root) => [...root.querySelectorAll(".pitch a")].map((a) => a.getAttribute("href")));
-    expect(hrefs).toEqual([[pitchSource.url], [pitchSource.url, pitchSource.archived]]);
+    expect(hrefs).toEqual([[], [pitchSource.url, pitchSource.archived]]);
+    expect(roots[0].querySelector(".pitch-by")).toBeNull();
+    expect(roots[1].querySelectorAll(".pitch-by")).toHaveLength(1);
     for (const root of roots) expect(root.querySelector(".pitch")?.textContent).toContain("A bag for a day’s gear.");
     expect(cardHrefs(model)).toEqual(expect.arrayContaining([pitchSource.url, pitchSource.archived]));
   } finally {
     disposeBag();
     disposeListing();
+  }
+});
+
+it("uses the Evergoods product-page attribution on bag pages", () => {
+  const base = CATALOGUE.models[1];
+  if (!base) throw new Error("fixture model missing");
+  const model: PublicModel = { ...base, pitch: { text: "A travel bag.", source: { ...source, name: "Evergoods" } } };
+  const root = document.createElement("div");
+  const dispose = render(() => <BagCard model={model} drawing={undefined} />, root);
+  try {
+    expect(root.querySelector(".pitch-by a")?.textContent).toBe("From the Evergoods product page");
+  } finally {
+    dispose();
   }
 });

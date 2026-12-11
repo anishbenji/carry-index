@@ -981,19 +981,22 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
       </div>
       <Show when={model.pitch}>
         {(pitch) => {
-          const attribution = `From ${pitch().source.name}’s product page`;
+          const attribution =
+            pitch().source.name === "Evergoods"
+              ? "From the Evergoods product page"
+              : `From ${pitch().source.name}’s product page`;
           const linkName = `${attribution} for the ${name}`;
           return (
             <p class="pitch">
               {curlyQuotes(pitch().text)}{" "}
-              <span class="pitch-by">
-                <ExtLink href={pitch().source.url} name={linkName}>
-                  {attribution}
-                </ExtLink>
-                <Show when={bag}>
+              <Show when={bag}>
+                <span class="pitch-by">
+                  <ExtLink href={pitch().source.url} name={linkName}>
+                    {attribution}
+                  </ExtLink>
                   <ArchivedCopy href={pitch().source.archived} name={linkName} />
-                </Show>
-              </span>
+                </span>
+              </Show>
             </p>
           );
         }}
