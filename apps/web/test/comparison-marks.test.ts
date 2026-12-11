@@ -6,7 +6,6 @@ const row = (weight = 600, currency = "USD"): ComparisonRow => [
   [[weight, 1.32, "1.32 lb"]],
   [30, 30],
   [[200, currency]],
-  1,
 ];
 
 describe("comparison marks among visible rows", () => {
@@ -32,7 +31,6 @@ describe("comparison marks among visible rows", () => {
           [200, "USD"],
           [240, "USD"],
         ],
-        2,
       ],
     ];
     const extrema = comparisonExtrema(rows);
@@ -50,9 +48,8 @@ describe("comparison marks among visible rows", () => {
       ],
       [30, 40],
       [],
-      0,
     ];
-    const tied: ComparisonRow = [[[500, 1.15, "1.15 lb"]], [30, 30], [], 0];
+    const tied: ComparisonRow = [[[500, 1.15, "1.15 lb"]], [30, 30], []];
     const withTie = weightFigures(first[0], comparisonExtrema([first, tied]));
     expect(withTie.interior).toMatchObject([{ text: "1.20 lb", marks: ["best"], decidingGrams: [500] }]);
     const alone = weightFigures(first[0], comparisonExtrema([first]));

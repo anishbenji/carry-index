@@ -1,5 +1,7 @@
 import type { PublicBuild, PublicModel } from "@cj/schema";
 import { describe, expect, it } from "vitest";
+import { comparisonRow } from "../src/ComparisonFigures.tsx";
+import { comparisonExtrema } from "../src/comparison-marks.ts";
 import { formatGramsPerLitre, listingStats, modelSummary, modelsByLightest, rangeMark, valuesOf } from "../src/view.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
@@ -56,30 +58,34 @@ describe("modelsByLightest", () => {
 });
 
 describe("comparison table marks", () => {
-  it("marks every bag tied for best or weakest at the shown decimal and nothing when all agree", () => {
-    const models = [
-      model("a", [build({ slug: "a", weightGrams: 500, capacityLitres: 20, gramsPerLitre: 25 })]),
-      model("b", [build({ slug: "b", weightGrams: 500, capacityLitres: 20.01, gramsPerLitre: 25 })]),
-      model("c", [build({ slug: "c", weightGrams: 700, capacityLitres: 20, gramsPerLitre: 35 })]),
-    ];
-    const marks = (listed: PublicModel[]) => {
-      const global = listingStats(listed);
-      return listed.map((m) => {
-        const summary = modelSummary(m);
-        return [
-          rangeMark(summary.weight[0].value, global.weight),
-          rangeMark(summary.gramsPerLitre[0].value, global.gramsPerLitre),
-        ];
-      });
-    };
-    expect(marks(models)).toEqual([
-      ["best", "best"],
-      ["best", "best"],
-      ["worst", "worst"],
-    ]);
-    expect(marks(models.slice(0, 2))).toEqual([
-      ["", ""],
-      ["", ""],
-    ]);
-  });
+  it.each(["listing statistics", "comparison extrema"] as const)(
+    "%s marks every bag tied for best or weakest at the shown decimal and nothing when all agree",
+    (source) => {
+      const models = [
+        model("a", [build({ slug: "a", weightGrams: 500, capacityLitres: 20, gramsPerLitre: 25 })]),
+        model("b", [build({ slug: "b", weightGrams: 500, capacityLitres: 20.01, gramsPerLitre: 25 })]),
+        model("c", [build({ slug: "c", weightGrams: 700, capacityLitres: 20, gramsPerLitre: 35 })]),
+      ];
+      const marks = (listed: PublicModel[]) => {
+        const stats =
+          source === "listing statistics"
+            ? listingStats(listed)
+            : comparisonExtrema(listed.map((entry) => comparisonRow(modelSummary(entry))));
+        const rate = "rate" in stats ? stats.rate : stats.gramsPerLitre;
+        return listed.map((m) => {
+          const summary = modelSummary(m);
+          return [rangeMark(summary.weight[0].value, stats.weight), rangeMark(summary.gramsPerLitre[0].value, rate)];
+        });
+      };
+      expect(marks(models)).toEqual([
+        ["best", "best"],
+        ["best", "best"],
+        ["worst", "worst"],
+      ]);
+      expect(marks(models.slice(0, 2))).toEqual([
+        ["", ""],
+        ["", ""],
+      ]);
+    },
+  );
 });

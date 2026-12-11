@@ -371,7 +371,7 @@ function laptopRange(figures: readonly { value: number | null }[]): [number, num
   return sizes.length ? [Math.min(...sizes), Math.max(...sizes)] : null;
 }
 
-function ComparisonTable(props: { models: readonly PublicModel[]; priced: boolean; caption: string }) {
+function ComparisonTable(props: { models: readonly PublicModel[]; caption: string }) {
   const rows = props.models.map((model) => ({ model, figures: comparisonRow(modelSummary(model)) }));
   const stats = comparisonExtrema(rows.map(({ figures }) => figures));
   return (
@@ -400,7 +400,7 @@ function ComparisonTable(props: { models: readonly PublicModel[]; priced: boolea
             )}
           />
           {/* Amounts in different currencies do not compare, so Price sorts only when they share one. */}
-          <SortHead sortKey={props.priced ? "price" : undefined} num content={() => "Price"} />
+          <SortHead sortKey={stats.price ? "price" : undefined} num content={() => "Price"} />
           <SortHead sortKey="maker" content={() => "Maker"} />
           <SortHead sortKey="class" content={() => "Class"} />
           <SortHead sortKey="laptop" num content={() => "Laptop"} />
@@ -410,6 +410,7 @@ function ComparisonTable(props: { models: readonly PublicModel[]; priced: boolea
       <tbody>
         <For each={rows}>
           {({ model, figures }) => {
+            const [weights, rate, prices] = figures;
             const s = modelSummary(model);
             const keys = cardKeys(model);
             const openings = s.openings
@@ -419,7 +420,11 @@ function ComparisonTable(props: { models: readonly PublicModel[]; priced: boolea
             return (
               <tr
                 data-model={model.slug}
-                data-compare={JSON.stringify(figures)}
+                data-compare={JSON.stringify([
+                  weights.map(([grams, pounds]) => [grams, pounds]),
+                  rate,
+                  prices.map(([amount, currency]) => [amount, currency]),
+                ])}
                 data-maker={keys.maker}
                 data-collab={keys.collab}
                 data-class={keys.buildClass}
@@ -435,13 +440,13 @@ function ComparisonTable(props: { models: readonly PublicModel[]; priced: boolea
                   <VolumeSpread range={keys.capacity} />
                 </td>
                 <td class="num" data-mark-column="weight" {...sortRange(keys.weight)}>
-                  <WeightFigures weights={figures[0]} global={stats} />
+                  <WeightFigures weights={weights} global={stats} />
                 </td>
                 <td class="num" data-mark-column="rate" {...sortRange(keys.gramsPerLitre)}>
-                  <RateFigures range={figures[1]} global={stats.rate} />
+                  <RateFigures range={rate} global={stats.rate} />
                 </td>
                 <td class="num price-cell" data-mark-column="price" {...sortRange(keys.price)}>
-                  <PriceFigures prices={figures[2]} priced={s.priced} count={s.count} global={stats.price} />
+                  <PriceFigures prices={prices} priced={s.priced} count={s.count} global={stats.price} />
                 </td>
                 <td data-sort-value={keys.maker}>{makerLine(model)}</td>
                 <td data-sort-value={CLASS_NAMES[model.buildClass]}>{CLASS_NAMES[model.buildClass]}</td>
@@ -481,10 +486,14 @@ function ComparisonTable(props: { models: readonly PublicModel[]; priced: boolea
 export function ComparisonKey(props: { priced: boolean }) {
   return (
     <p class="lede">
-      In the Weight, <span class="u-m">g/L</span>
-      <span class="u-i">L/lb</span>
-      <span data-mark-price-key>{props.priced ? " and Price" : ""}</span> columns, ● marks the best figure and ○ the
-      weakest.
+      In the Weight
+      <span data-mark-price-key>
+        {props.priced ? ", " : " and "}
+        <span class="u-m">g/L</span>
+        <span class="u-i">L/lb</span>
+        <span>{props.priced ? " and Price" : ""}</span>
+      </span>{" "}
+      columns, ● marks the best figure and ○ the weakest.
     </p>
   );
 }
@@ -752,7 +761,7 @@ export function ListingPage(props: {
         {/* Focusable so a keyboard can scroll the table when a narrow screen makes it wider than the page; the
             controls script takes it out of the tab order while it does not scroll. The status line sits after the box
             (not inside it, where `.sr-only` would add scrollable height to it) and says each sort. */}
-        <Comparison models={models} priced={currency !== null} caption="UHMWPE backpacks side by side" />
+        <Comparison models={models} caption="UHMWPE backpacks side by side" />
       </section>
 
       <section id="about" class="about" aria-labelledby="aboutH">

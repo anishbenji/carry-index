@@ -12,8 +12,14 @@ type Weight = readonly [grams: number, pounds: number, imperial: string, flags?:
 type Weights = readonly [Weight, ...Weight[]];
 type Price = readonly [amount: number, currency: string, unverified?: boolean];
 
-/** Only the values needed to reconstruct marks and their annotations after a filter change. */
-export type ComparisonRow = readonly [weights: Weights, rate: Range, prices: readonly Price[], priced: number];
+export type ComparisonRow = readonly [weights: Weights, rate: Range, prices: readonly Price[]];
+
+/** The numeric figures and currencies needed to rerank a row in the browser. */
+export type ComparisonInputs = readonly [
+  weights: readonly (readonly [grams: number, pounds: number, ...unknown[]])[],
+  rate: Range,
+  prices: readonly (readonly [amount: number, currency: string, ...unknown[]])[],
+];
 
 export interface Figure {
   text: string;
@@ -37,23 +43,22 @@ export function marksFor(values: readonly number[], range?: Range): Mark[] {
 }
 
 /** Extrema use whole-row ranges, even where one version made the row match the filter. */
-export function comparisonExtrema(rows: readonly ComparisonRow[]) {
+export function comparisonExtrema(rows: readonly ComparisonInputs[]) {
   const poundsAtWeight = new Map<number, number>();
   const tied = new Set<number>();
   const prices = rows.flatMap(([, , prices]) => prices);
   const currencies = new Set(prices.map(([, currency]) => currency));
-  const weights = rows.flatMap(([weights]) => {
-    const ends = rangeOf(weights.map(([grams]) => grams));
-    for (const [grams, pounds] of weights) {
-      if (!ends.includes(grams)) continue;
-      const first = poundsAtWeight.get(grams);
-      if (first === undefined) poundsAtWeight.set(grams, pounds);
-      else if (first !== pounds) tied.add(grams);
-    }
-    return ends;
-  });
+  const weights = rows.flatMap(([weights]) => weights);
+  const weight = rangeOf(weights.map(([grams]) => grams));
+  // Only an extreme gets a mark and can need a note explaining a tie.
+  for (const [grams, pounds] of weights) {
+    if (!rangeMark(grams, weight)) continue;
+    const first = poundsAtWeight.get(grams);
+    if (first === undefined) poundsAtWeight.set(grams, pounds);
+    else if (first !== pounds) tied.add(grams);
+  }
   return {
-    weight: rangeOf(weights),
+    weight,
     rate: rangeOf(rows.flatMap(([, rate]) => rate)),
     price: currencies.size === 1 ? rangeOf(prices.map(([price]) => price)) : undefined,
     tied,
@@ -84,7 +89,7 @@ export function weightFigures(weights: Weights, { weight, tied }: Extrema) {
       marks: marksFor(grams, weight),
       unverified: versions.some(([, , , flags = 0]) => flags & WEIGHT_UNVERIFIED),
       converted: versions.some(([, , , flags = 0]) => flags & (imperial ? IMPERIAL_CONVERTED : METRIC_CONVERTED)),
-      decidingGrams: imperial ? grams.filter((g) => rangeMark(g, weight) && tied.has(g)) : [],
+      decidingGrams: imperial ? grams.filter((g) => tied.has(g)) : [],
       imperialGrams: imperial ? grams : [],
     };
   };

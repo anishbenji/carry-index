@@ -1,15 +1,18 @@
-import type { ComparisonRow } from "../comparison-marks.ts";
-import { comparisonExtrema, markGlyph, markLabel, marksFor, primaryMark, rangeMark } from "../comparison-marks.ts";
+import type { ComparisonInputs } from "../comparison-marks.ts";
+import { comparisonExtrema, markGlyph, markLabel, marksFor, primaryMark } from "../comparison-marks.ts";
 
 type MarkColumn = "weight" | "rate" | "price";
 
 /** Only the marks and their dependent notes change. The server renders every measurement. */
 export function updateComparisonMarks(table: HTMLTableElement): void {
   const rows = [...table.querySelectorAll<HTMLTableRowElement>("tbody tr[data-compare]:not([hidden])")];
-  const extrema = comparisonExtrema(rows.map((row) => JSON.parse(row.dataset.compare as string) as ComparisonRow));
+  const extrema = comparisonExtrema(rows.map((row) => JSON.parse(row.dataset.compare as string) as ComparisonInputs));
   const doc = table.ownerDocument;
   const key = doc.querySelector("[data-mark-price-key]");
-  if (key) key.textContent = extrema.price ? " and Price" : "";
+  if (key) {
+    (key.firstChild as Node).textContent = extrema.price ? ", " : " and ";
+    (key.lastChild as Node).textContent = extrema.price ? " and Price" : "";
+  }
 
   for (const row of rows) {
     for (const cell of row.querySelectorAll<HTMLElement>("[data-mark-column]")) {
@@ -23,7 +26,7 @@ export function updateComparisonMarks(table: HTMLTableElement): void {
         for (const mark of marks) {
           const glyph = doc.createElement("span");
           glyph.className = primary === mark ? "mk" : `mk ${mark}`;
-          glyph.setAttribute("aria-hidden", "true");
+          glyph.ariaHidden = "true";
           glyph.textContent = markGlyph(mark);
           figure.insertBefore(glyph, before);
           const label = doc.createElement("span");
@@ -35,8 +38,7 @@ export function updateComparisonMarks(table: HTMLTableElement): void {
 
         let deciding = false;
         for (const note of figure.querySelectorAll<HTMLElement>("[data-deciding-grams]")) {
-          const grams = Number(note.dataset.decidingGrams);
-          const show = extrema.tied.has(grams) && !!rangeMark(grams, extrema.weight);
+          const show = extrema.tied.has(Number(note.dataset.decidingGrams));
           note.className = show ? "cv deciding-grams" : "";
           note.textContent = show ? (note.dataset.markText as string) : "";
           deciding ||= show;

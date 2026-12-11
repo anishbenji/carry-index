@@ -82,7 +82,7 @@ export function BackpacksPage(props: {
             Comparison table
           </h2>
           <ComparisonKey priced={priced} />
-          <Comparison models={models} priced={priced} caption="Backpacks side by side" />
+          <Comparison models={models} caption="Backpacks side by side" />
         </section>
       </Show>
     </>

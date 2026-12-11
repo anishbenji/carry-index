@@ -39,7 +39,6 @@ export function comparisonRow(summary: BagSummary): ComparisonRow {
     [weight(summary.versions[0]), ...summary.versions.slice(1).map(weight)],
     [summary.gramsPerLitre[0].value, summary.gramsPerLitre[1].value],
     prices,
-    summary.priced,
   ];
 }
 
