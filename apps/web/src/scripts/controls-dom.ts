@@ -329,6 +329,88 @@ function follow(doc: Document, focused: Element | null, initial: Element | null,
   }
 }
 
+/** A reader's place in the listing: the id of the card or section they are reading, how far down the screen it starts, and
+ *  the page's scroll position. It starts with `#` for `listing.css` (see `boot.ts`). */
+const PLACE = /#place;([\w-]+);(-?\d+\.\d\d);(\d+\.\d\d);$/;
+
+/**
+ * Keeps the reader's place in the history entry's own state, and brings them back to it. A new document forgets the
+ * heights of skipped cards (`listing.css`), so on a reload, or Back without the back/forward cache, the browser's scroll
+ * position is over other content. The place is written while the page is open, because Chromium drops what a page writes
+ * in `pagehide` on a reload or a Back from another site.
+ */
+function keepPlace(doc: Document, view: Window): void {
+  const { history } = view;
+  const { dataset } = doc.documentElement;
+  // The cards drawn on this visit, whose heights are real (or were, before a resize or a switch of units). A drag of the scroll bar passes over others, which a return
+  // would lay out at their real heights before the controls can make up the difference, so it keeps no place.
+  const drawn = new WeakSet<EventTarget>();
+  const markDrawn = (): void => {
+    for (const card of doc.querySelectorAll<HTMLElement>("#packs .card")) if (!skipped(card)) drawn.add(card);
+  };
+  doc.addEventListener("contentvisibilityautostatechange", (event) => {
+    if (event.target && !(event as ContentVisibilityAutoStateChangeEvent).skipped) drawn.add(event.target);
+  });
+  // The cards drawn from the start, read on the first scroll as reading them now could force a layout. Any drawn and
+  // skipped again before this script ran are missed, and the browser's own return is kept.
+  view.addEventListener("scroll", markDrawn, { once: true, passive: true });
+  const save = (): void => {
+    const held: unknown = history.state;
+    if (held !== null && !(typeof held === "string" && held.search(PLACE) === 0)) return;
+    const y = view.scrollY;
+    // The last to start above the middle of the screen is the one being read.
+    let el: Element | undefined;
+    if (y > 0) {
+      markDrawn();
+      const above = [...doc.querySelectorAll("main > section[id], #packs .card:not([hidden])")].filter(
+        (found) => found.getBoundingClientRect().top <= view.innerHeight / 2,
+      );
+      if (above.every((found) => !found.matches(".card") || drawn.has(found))) el = above.at(-1);
+    }
+    const place = el ? `#place;${el.id};${el.getBoundingClientRect().top.toFixed(2)};${y.toFixed(2)};` : null;
+    if (place !== held) history.replaceState(place, "");
+  };
+  // The page also moves without a scroll: as the cards a scroll reached are drawn, and on a switch of units, a filter, a
+  // sort or a resize. Held back, as browsers limit how often a page may call `replaceState`.
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const soon = (): void => {
+    clearTimeout(timer);
+    timer = setTimeout(save, 200);
+  };
+  doc.addEventListener("scrollend", save);
+  for (const type of ["scrollend", "click", "change", "resize"]) view.addEventListener(type, soon);
+  // The reader may have scrolled already.
+  soon();
+
+  const js = dataset.js ?? "";
+  if (!js.includes("#place;")) return;
+  markDrawn();
+  const [, id = "", top, y] = PLACE.exec(js) ?? [];
+  const el = doc.getElementById(id);
+  // Two frames on: a page loaded in the background draws its cards, which is what keeps their heights, in the first.
+  view.requestAnimationFrame(() =>
+    view.requestAnimationFrame(() => {
+      const end = doc.documentElement.scrollHeight - view.innerHeight;
+      // Only where the browser itself put the page, and only before the reader has pressed or focused anything: moving
+      // the page under a press, or away from the focus, would be worse than the wrong place. A finger still down is not
+      // yet an activation, so the boot snippet marks a touch.
+      const untouched =
+        Math.abs(view.scrollY - Math.min(Number(y), end)) < 2 &&
+        (doc.activeElement ?? doc.body) === doc.body &&
+        !view.navigator.userActivation?.hasBeenActive &&
+        !dataset.t;
+      if (el && untouched) view.scrollBy({ top: el.getBoundingClientRect().top - Number(top), behavior: "instant" });
+      // Drawn once, the cards keep their heights when they skip again. Those on screen stay as they are: Chromium
+      // counts a box that turns back to `auto` there as a layout shift.
+      for (const box of doc.querySelectorAll<HTMLElement>("#packs .card, #map, .table-scroll")) {
+        const { top, bottom } = box.getBoundingClientRect();
+        if (top < view.innerHeight && bottom > 0) box.style.contentVisibility = "visible";
+      }
+      dataset.js = js.slice(0, js.indexOf("#place;"));
+    }),
+  );
+}
+
 /**
  * Reveals preference controls (`[data-controls="prefs"]`), wires theme switching (the one cycling button,
  * `[data-theme-cycle]`, and any `[data-theme-set]` button or `[data-theme-select]`) and units switching, and loads the lazy
@@ -519,4 +601,5 @@ export function initControls(doc: Document, options: ControlsOptions = {}): void
 
   for (const type of INTERACTIONS) doc.addEventListener(type, onInteract, true);
   scheduleIdle?.(() => triggerLoad());
+  if (view?.history) keepPlace(doc, view);
 }

@@ -530,10 +530,12 @@ describe("THEME_BOOT_SCRIPT", () => {
   });
 
   it("sets nothing but data-js when storage throws", () => {
-    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+    // As a browser does that blocks storage: reading `localStorage` itself throws.
+    vi.spyOn(window, "localStorage", "get").mockImplementation(() => {
       throw new Error("blocked");
     });
     try {
+      expect(() => localStorage).toThrow("blocked");
       expect(() => new Function(THEME_BOOT_SCRIPT)()).not.toThrow();
       expect(document.documentElement.dataset.theme).toBeUndefined();
       expect(document.documentElement.dataset.js).toBe("1");
@@ -669,13 +671,17 @@ describe("bootScript(controlsSrc) and themeBootScript(controlsSrc): the controls
     run(bootScript(SRC));
     expect(document.documentElement.dataset.theme).toBe("dark");
     delete document.documentElement.dataset.theme;
-    vi.stubGlobal("localStorage", {
-      getItem: () => {
-        throw new Error("blocked");
-      },
+    const blocked = vi.spyOn(window, "localStorage", "get").mockImplementation(() => {
+      throw new Error("blocked");
     });
     imported = [];
-    run(bootScript(SRC));
+    try {
+      expect(() => localStorage).toThrow("blocked");
+      run(bootScript(SRC));
+      expect(document.documentElement.dataset.theme).toBeUndefined();
+    } finally {
+      blocked.mockRestore();
+    }
     window.dispatchEvent(new Event("load"));
     for (const cb of frames.splice(0)) cb(0);
     for (const cb of timers.splice(0)) cb();

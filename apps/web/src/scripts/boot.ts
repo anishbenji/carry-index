@@ -18,7 +18,11 @@ import { US_TIME_ZONE } from "./prefs.ts";
  * Behaviour:
  * - Both set `:root[data-js]` to "1" and the address's fragment, so "1" on a bare address and "1#about" on a section
  *   link, which `listing.css` lays out in full from the first frame (a section the browser meets only after it has
- *   painted would otherwise move the page).
+ *   painted would otherwise move the page). The history entry's state follows: on a return to the listing it is the
+ *   reader's place, "#place;…", so that page is laid out in full too until the controls have put the reader back
+ *   (`keepPlace` in `controls-dom.ts`, which takes the place off again).
+ * - With a controls path, both set `:root[data-t]` at a touch, so `keepPlace` never moves the page under a finger: a
+ *   touch is no user activation until it lifts.
  * - Both set `:root[data-theme="light"|"dark"]` synchronously if saved; they omit the theme
  *   attribute otherwise so `prefers-color-scheme` wins.
  * - The full snippet also picks the units (docs/units.md, rule 7): the saved choice, or with none, imperial when the
@@ -55,7 +59,7 @@ const CONTROLS_PATH = /^\/assets\/[a-z0-9_-]+-[A-Za-z0-9_-]{8}\.js$/;
 /** How long after the page is parsed the controls module is requested if the load event has still not fired. */
 const LOAD_CAP = "3e3";
 
-const THEME = 'try{l=localStorage;t=l.getItem("cj-theme");if(t=="light"||t=="dark")S.theme=t;';
+const THEME = 'try{l=localStorage;t=l["cj-theme"];if(t=="light"|t=="dark")S.theme=t;';
 
 // `u` ends as the saved choice or, with none, the zone, so one test covers both: a saved "imperial", or a US zone. A
 // saved "metric" and every other zone fail it. No IANA zone is named "imperial".
@@ -73,18 +77,18 @@ const IMPERIAL_OR_US_ZONE = `^(imperial|${US_TIME_ZONE.source.slice(2)}`;
 // That pass, the first run once the document is parsed, disarms `f` (`f=0`, and every run checks `f` first), so the
 // change to "complete", or a frame still queued, never runs it again: by then the controls may have switched the page to
 // metric, and a later pass would put the imperial text back. Once the theme part is done, `l` and `t` are free, so the
-// pass reuses them for the dataset and the metric text (the budget has no bytes for two more names).
+// pass reuses them for the dataset and the metric text, and `u` for the label (the budget has no bytes for more names).
 function unitsPart(hasPath: boolean): string {
   return (
-    'u=l.getItem("cj-units")}catch{}try{' +
-    'try{u!="metric"&&u!="imperial"&&(u=Temporal.Now.timeZoneId())}catch{u=Intl.DateTimeFormat().resolvedOptions().timeZone}' +
-    `if(/${IMPERIAL_OR_US_ZONE}/.test(u)){` +
-    'S.units="imperial";' +
-    '(f=()=>{if(f)for(e of D.querySelectorAll("[data-i]")){' +
-    "for(p=e;L()&&p&&!p.nextSibling;p=p.parentNode);" +
-    "l=e.dataset;p&&/^(g|mm|gpl)$/.test(l.unit)&&l.i&&(t=e.textContent)!=l.i&&(l.m??=t,e.textContent=l.i)}" +
+    'u=l["cj-units"]}catch{}try{' +
+    'try{u!="metric"&u!="imperial"&&(u=Temporal.Now.timeZoneId())}catch{u=Intl.DateTimeFormat().resolvedOptions().timeZone}' +
+    `/${IMPERIAL_OR_US_ZONE}/.test(u)&&(` +
+    'S.units="imperial",' +
+    'f=()=>{if(f)for(u of D.querySelectorAll("[data-i]")){' +
+    "for(p=u;L()&&p&&!p.nextSibling;p=p.parentNode);" +
+    "l=u.dataset;p&&/^(g|mm|gpl)$/.test(l.unit)&&l.i&&(t=u.textContent)!=l.i&&(l.m??=t,u.textContent=l.i)}" +
     "L()?A(f):f=0})()" +
-    (hasPath ? "}" : ";D.onreadystatechange=()=>f&&f()}")
+    (hasPath ? "" : ";D.onreadystatechange=()=>f&&f()")
   );
 }
 
@@ -103,16 +107,16 @@ function composeBoot(units: boolean, controlsPath?: string): string {
     "S=D.documentElement.dataset",
     ...(units || hasPath ? ["A=requestAnimationFrame"] : []),
     ...(hasPath
-      ? ["T=setTimeout", "s", `g=()=>s||(s=import("${controlsPath}"))`, "h=onload=()=>D.hidden?g():A(()=>T(g))"]
+      ? ["T=setTimeout", "s", `g=()=>s||=import("${controlsPath}")`, "h=onload=()=>D.hidden?g():A(()=>T(g))"]
       : []),
-    ...(units ? ['L=()=>D.readyState>"k"', "u", "f", "e", "p"] : []),
+    ...(units ? ['L=()=>D.readyState>"k"', "u", "f", "p"] : []),
     "l",
     "t",
   ];
   // A block, not a function: `let` keeps the names off `window` in fewer bytes.
-  const head = `{let ${vars.join(",")};S.js=1+location.hash;`;
+  const head = `{let ${vars.join(",")};S.js=1+location.hash+[history.state];${hasPath ? "ontouchstart=e=>S.t=1;" : ""}`;
   // With units and a path, the one ready state handler also runs the last units pass (`f`, set only when imperial).
-  const load = hasPath ? `D.onreadystatechange=()=>${units ? `{f&&f();T(h,${LOAD_CAP})}` : `T(h,${LOAD_CAP})`};` : "";
+  const load = hasPath ? `D.onreadystatechange=()=>${units ? `T(h,${LOAD_CAP},f&&f())` : `T(h,${LOAD_CAP})`};` : "";
   return `${head}${load}${THEME}${units ? unitsPart(hasPath) : ""}${TAIL}`;
 }
 

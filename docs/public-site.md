@@ -520,13 +520,13 @@ contract shared with the v29 page templates:
   `<script type="module">` as ADR-0051 describes, because a script element's `src` is a Trusted Types sink the policy
   refuses (see the policy under "Stylesheets" below); the timing is the same
   ([amendment to ADR-0051](adr/amendments/0051-controls-import.md), proposed, pending the owner). With the controls
-  path in it the full snippet is 939 bytes (823 bytes without; `Buffer.byteLength`, 3 Dec 2026); its last units pass
+  path in it the full snippet is 999 bytes (866 bytes without; `Buffer.byteLength`, 11 Dec 2026); its last units pass
   shares the controls loader's ready-state handler, and is the last: it disarms the pass, so the change to "complete"
   (or a frame still queued) never swaps a label again and cannot undo a switch to metric made by the controls in the
   meantime. The build stops if either snippet it ships, with its controls path, is not under 1000 bytes
   (`bootSnippetsOverBudget` in `build/static-site.ts`).
 - **Theme-only boot snippet (`themeBootScript` / `THEME_BOOT_SCRIPT`, same file)**: the full snippet's theme and
-  controls-loader parts alone (314 B with the controls path, 151 B without), built from the same source parts so the
+  controls-loader parts alone (345 B with the controls path, 163 B without), built from the same source parts so the
   two cannot drift. `build/site.ts` gives it to every page whose rendered body has no unit label (`usesUnits`: no
   `data-unit` span, no `.u-m` or `.u-i` text, no units control): today the fabric notes, compare, glossary, about,
   sources and 404 pages. The listing and bag pages keep the full snippet. It saves the notes pages over 400 bytes of
@@ -635,6 +635,35 @@ drawn; the tallest card's would push it thousands of pixels down. The heights ar
 the system font text wraps differently, so a measurement must wait for the font. The last card is always laid out, so a
 jump to the table lands on its heading whatever that card's height. In `@media print`, all three revert to `content-visibility:
 visible` and `overflow: visible` so every card prints in full.
+
+A reload, or Back without the back/forward cache, forgets the heights of the skipped cards, so the browser's scroll
+position is over other content. `keepPlace` (`controls-dom.ts`) keeps the reader's place (the id of the card or section
+being read, how far down the screen it starts, and the scroll position) in the history entry's state, as a string that
+starts `#place;`. It writes it as each scroll ends (`scrollend`), and again 200 ms after that, a click, a change or a resize, and never at
+the top of the page, over another state, or as the page is left (Chromium drops that write on a reload, and it held up the
+next page). On a return the boot snippet adds the place to `data-js`, which lays out every card and the chart from the first
+frame (not the phone's table, below a card being read). The controls then scroll the card back to where it was, unless
+the reader has scrolled, touched, pressed or focused something, and take the place off again. A browser without `scrollend` keeps
+the place only after a click, a change or a resize.
+
+A return far down the page paints later than it did without this, most of all on a slow processor. The LCP minus TTFB
+budget (under 100 ms) is read unthrottled; at 4x CPU a return is over it. Medians of nine with the range, a local build in
+headless Chromium, reading at the 16th card, 11 Dec 2026:
+
+| LCP minus TTFB, ms | Before | Now |
+|---|---:|---:|
+| Reload, 390 px, unthrottled | 35 (23–47) | 59 (47–71) |
+| Reload, 1,280 px, unthrottled | 66 (48–67) | 63 (48–83) |
+| Back, 390 px, unthrottled | 28 (24–32) | 40 (32–40) |
+| Back, 1,280 px, unthrottled | 32 (24–36) | 44 (40–48) |
+| Reload, 390 px, 4x CPU | 72 (59–75) | 120 (95–168) |
+| Reload, 1,280 px, 4x CPU | 83 (71–96) | 115 (111–156) |
+| Back, 390 px, 4x CPU | 72 (68–103) | 100 (95–120) |
+| Back, 1,280 px, 4x CPU | 76 (72–100) | 108 (104–112) |
+
+At the top of the page nothing is laid out early. Nor is it after a drag of the scroll bar past cards that were never
+drawn: those keep no place, so the return is the browser's own. Until the controls load, a return after a unit switch or
+a resize can show another part of the list.
 
 The fabric notes, the hub and the glossary do the same with their sections (#85, 4 Dec 2026): each level-2 heading
 and the blocks up to the next one sit in a `<section class="part">` (`MarkdownView.tsx`) that takes
