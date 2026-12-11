@@ -235,7 +235,7 @@ describe("publicCatalogueSchema", () => {
       ["a claim group outside the three", { claims: { ...model.claims, held: [] } }],
       ["a maker statement with no source", { makerSays: [{ text: "x", sources: [] }] }],
       ["a model with no build", { builds: [] }],
-      ["an unknown key", { photos: [] }],
+      ["an unknown key", { unexpected: [] }],
     ])("rejects %s", (_name, patch) => {
       expect(parse(withModel(patch)).success).toBe(false);
     });
@@ -875,4 +875,42 @@ describe("card facts and pitch (task 111)", () => {
   ])("rejects %s", (_name, pitch) => {
     expect(parse(withModel({ pitch })).success).toBe(false);
   });
+});
+
+it("bounds and closes every public photo field", () => {
+  const schema = publicCatalogueSchema.shape.models.element.shape.photos.unwrap();
+  const hash = "a".repeat(64);
+  const p = {
+    paths: {
+      avif: "/photos/maker/sample-aaaaaaaa-640.avif",
+      webp: "/photos/maker/sample-aaaaaaaa-640.webp",
+      avif_large: "/photos/maker/sample-aaaaaaaa-1000.avif",
+      webp_large: "/photos/maker/sample-aaaaaaaa-1000.webp",
+    },
+    widths: [640, 1000],
+    trim: { left: 0, right: 0 },
+    sha256: { avif: hash, webp: hash, avif_large: hash, webp_large: hash },
+    alt: "Synthetic",
+    caption: "Synthetic",
+    viewer_caption: "Synthetic",
+    versions: [{ slug: "sample", name: "Sample" }],
+    tile_label: "",
+    credit_text: "Maker",
+    credit_url: "https://example.com/credit",
+  };
+  expect(schema.safeParse([p]).success).toBe(true);
+  for (const bad of [
+    { ...p, source_page: "https://example.com/source" },
+    { ...p, caption: "x".repeat(241) },
+    { ...p, trim: { left: 350, right: 350 } },
+    { ...p, trim: { left: 450, right: 250 } },
+    { ...p, trim: { left: 451, right: 0 } },
+    { ...p, credit_url: "https://localhost/a" },
+    { ...p, credit_url: "https://example.com/?token=x" },
+    { ...p, paths: { ...p.paths, webp: "/private/a.webp" } },
+    { ...p, paths: { ...p.paths, webp: "/photos/maker/sample-aaaaaaaa-600.webp" } },
+    { ...p, sha256: { ...p.sha256, extra: hash } },
+  ])
+    expect(schema.safeParse([bad]).success).toBe(false);
+  expect(schema.safeParse(Array(101).fill(p)).success).toBe(false);
 });

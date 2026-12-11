@@ -4,12 +4,17 @@ import { z } from "zod";
 import { inputReader } from "../../deploy/src/repo-read.ts";
 import { BAG_TYPES, NO_CARRY_TYPES } from "../../schema/src/bag-types.ts";
 import { entryOf, InputError, idSchema, keyByLength, readYaml, zodProblems } from "./input-errors.ts";
+import type { Photo } from "./photos.ts";
+import { photosOf } from "./photos.ts";
 
 // The source files hold far more (sources, claims, prices, photos, notes); these stripping shapes read only the
 // keys a `Bag` is made from, plus a model's classification and what else decides the section listing (a material's
 // section decision, the section's rule). They are local on purpose: the public surface stays `bagSchema`, which every
 // build is checked against before it leaves this module.
-const namesFile = z.record(idSchema, z.object({ name: z.string().min(1) }));
+const namesFile = z.record(
+  idSchema,
+  z.object({ name: z.string().min(1), image_permission: z.object({ status: z.string().optional() }).optional() }),
+);
 const materialsFile = z.record(
   idSchema,
   z.object({
@@ -51,12 +56,12 @@ export const modelFields = z.strictObject({
   carry_modes: publicModel.carryModes,
   category_reason: z.string().regex(CATEGORY_REASON_PATTERN).optional(),
   legacy_id: z.unknown().optional(),
-  collab: z.unknown().optional(),
+  collab: idSchema.optional(),
   family: z.unknown().optional(),
   use: z.unknown().optional(),
   build_class: z.unknown().optional(),
   drawings: z.unknown().optional(),
-  photos: z.unknown().optional(),
+  photos: z.array(z.unknown()).max(100).optional(),
   reviews: z.unknown().optional(),
   sourcing: z.unknown().optional(),
   pitch: z.unknown().optional(),
@@ -146,10 +151,18 @@ export interface CatalogueInput {
 interface Parsed {
   model: CatalogueModel;
   listed: Bag[];
+  photos: Photo[];
 }
 
 export function catalogueFrom(input: CatalogueInput): CatalogueModel[] {
-  return parseModels(input).map((parsed) => parsed.model);
+  return parseModels(input)
+    .sort(byMaker)
+    .map((parsed) => parsed.model);
+}
+
+/** Every photo file the models list, in the models' order. */
+export function photosFrom(input: CatalogueInput): Photo[] {
+  return parseModels(input).flatMap((parsed) => parsed.photos);
 }
 
 /**
@@ -159,7 +172,7 @@ export function catalogueFrom(input: CatalogueInput): CatalogueModel[] {
  */
 export function exportFrom(input: CatalogueInput & { section: string }): CatalogueExport {
   const { rule } = parseYaml(sectionFile, SECTION_PATH, input.section);
-  const parsed = parseModels(input, rule);
+  const parsed = parseModels(input, rule).sort(byMaker);
   return {
     models: parsed.map((p) => p.model),
     listing: parsed.filter((p) => p.listed.length > 0).map((p) => ({ ...p.model, builds: p.listed })),
@@ -170,7 +183,7 @@ function parseModels(input: CatalogueInput, rule?: { category: string }): Parsed
   const brands = parseYaml(namesFile, "data/brands.yaml", input.brands);
   const materials = parseYaml(materialsFile, "data/materials.yaml", input.materials);
   const seen = new Set<string>();
-  const models = input.models.map(({ path, text }): Parsed => {
+  return input.models.map(({ path, text }): Parsed => {
     const file = parseYaml(modelFile, path, text);
     checkClassification(path, file.model);
     uniqueBuildIds(path, file.variants);
@@ -214,14 +227,30 @@ function parseModels(input: CatalogueInput, rule?: { category: string }): Parsed
         return result.data;
       });
     if (builds.length === 0) throw new InputError(`${path}: model ${slug} has no listed build`);
-    return { model: { slug, name, brand, builds }, listed };
+    return {
+      model: { slug, name, brand, builds },
+      listed,
+      photos: photosOf(
+        path,
+        file.model,
+        brands,
+        file.variants.filter((v) => v.record !== "comparison").map((v) => ({ slug: v.id, name: v.name })),
+      ),
+    };
   });
-  return models.sort((a, b) => byCodeUnit(a.model.brand, b.model.brand) || byCodeUnit(a.model.name, b.model.name));
 }
+
+const byMaker = (a: Parsed, b: Parsed): number =>
+  byCodeUnit(a.model.brand, b.model.brand) || byCodeUnit(a.model.name, b.model.name);
 
 /** Reads the public catalogue under `root/data`: the maker and fabric lists and every `data/bags/<maker>/*.yaml`. */
 export function readCatalogue(root: string): CatalogueModel[] {
   return catalogueFrom(readInput(root));
+}
+
+/** Reads every photo file the bags list, in the order of their data files' paths. */
+export function readPhotos(root: string): Photo[] {
+  return photosFrom(readInput(root));
 }
 
 /** Reads the public catalogue and the section rule under `root/data` into the export the site build renders. */

@@ -131,6 +131,8 @@ describe("T3 only allow-listed files upload", () => {
     ["data/private/owned.json", "{}"],
     ["page.HTML", HTML],
     ["og/example-pack-30.png", PNG_SIGNATURE],
+    ["photos/example-maker/pack-front-a1b2c3d4.avif", "synthetic"],
+    ["photos/example-maker/pack-front-a1b2c3d4.webp", "synthetic"],
     ["fabrics/figures/Example.svg", '<svg xmlns="http://www.w3.org/2000/svg"/>'],
     ["fabrics/figures/sub/example.svg", '<svg xmlns="http://www.w3.org/2000/svg"/>'],
     ["fabrics/figures/example.png", PNG_SIGNATURE],

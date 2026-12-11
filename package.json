@@ -17,6 +17,7 @@
     "build": "bun run --filter '*' build",
     "test:e2e": "bun packages/checks/src/cli/e2e.ts",
     "lighthouse": "bun packages/checks/src/cli/lighthouse.ts",
+    "photo-check": "bun packages/checks/src/cli/photos.ts",
     "size": "bun packages/checks/src/cli/size.ts",
     "wall": "node packages/checks/src/cli/wall.ts",
     "hooks:install": "node packages/checks/src/cli/hooks-install.ts",

@@ -6,6 +6,7 @@ import { publicUrl } from "../../schema/src/public-url.ts";
 import type { CatalogueInput } from "./catalogue.ts";
 import { byCodeUnit, dataReader, exportFrom, readInput, SECTION_PATH, uniqueBuildIds } from "./catalogue.ts";
 import { entryOf, InputError, idSchema, keyByLength, readYaml, zodProblems } from "./input-errors.ts";
+import { galleryOf } from "./photos.ts";
 
 /*
  * The full public catalogue export (`publicCatalogueSchema`): the listing and bag pages' content, from `data/` only.
@@ -14,7 +15,7 @@ import { entryOf, InputError, idSchema, keyByLength, readYaml, zodProblems } fro
  * build and the section against the strict schema, naming the file on the first failure.
  *
  * The stripping shapes below read only the keys the export is made from. Everything else in the files (migration
- * notes, legacy lines, wording and evidence notes, review disclosures, photos, the owner's notes, sellers, affiliate
+ * notes, legacy lines, wording and evidence notes, review disclosures, the owner's notes, sellers, affiliate
  * links) is never read. Lines and maker statements are exported only when `status: approved`.
  */
 
@@ -22,7 +23,14 @@ const BRANDS_PATH = "data/brands.yaml";
 const MATERIALS_PATH = "data/materials.yaml";
 const SOURCES_PATH = "data/sources.yaml";
 
-const brandsFile = z.record(idSchema, z.object({ name: z.string().min(1), site: z.string().min(1) }));
+const brandsFile = z.record(
+  idSchema,
+  z.object({
+    name: z.string().min(1),
+    site: z.string().min(1),
+    image_permission: z.object({ status: z.string().optional() }).optional(),
+  }),
+);
 const materialsFile = z.record(idSchema, z.object({ name: z.string().min(1), family: z.string().min(1).optional() }));
 const sourcesFile = z.record(
   idSchema,
@@ -185,6 +193,7 @@ const modelFile = z.object({
     build_class: z.enum(["structured", "ultralight", "packable"]),
     drawings: z.array(z.object({ file: z.string(), view: z.string(), permission: z.string() })).optional(),
     sourcing: z.string().min(1).optional(),
+    photos: z.array(z.unknown()).max(100).optional(),
   }),
   variants: z.array(variantShape).min(1),
   claims: z
@@ -1078,8 +1087,15 @@ function modelOf(
     .filter((d) => d.permission === "own" && drawingFiles.has(d.file) && !views.has(d.view) && views.add(d.view))
     .map((d) => ({ view: d.view, file: d.file }));
   const pitch = pitchOf(ctx, brands, file);
+  const photos = galleryOf(
+    path,
+    { ...data.model, photos: data.model.photos },
+    brands,
+    listedVariants.map((v) => ({ slug: v.id, name: v.short_name ?? v.name })),
+  );
   const model = {
     ...base,
+    ...(photos.length === 0 ? {} : { photos }),
     ...(pitch === undefined ? {} : { pitch }),
     category: data.model.category,
     ...(data.model.sub_styles === undefined ? {} : { subStyles: data.model.sub_styles }),

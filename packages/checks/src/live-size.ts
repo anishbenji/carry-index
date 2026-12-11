@@ -26,6 +26,8 @@ export interface RawResponse {
   status: number;
   /** The `content-encoding` header, or undefined when the reply has none. */
   contentEncoding: string | undefined;
+  /** The `content-type` header, as `rawFetch` reports it. */
+  contentType?: string | undefined;
   /** The body's bytes as they arrived, still encoded. */
   bytes: number;
   /** The SHA-256 of the decoded body; undefined when it does not decode (or decodes past the size cap). */
@@ -405,6 +407,7 @@ export function rawFetch(
             resolve({
               status: res.statusCode ?? 0,
               contentEncoding: header,
+              contentType: res.headers["content-type"],
               bytes,
               sha256: bodyHash(Buffer.concat(chunks), header, maxBytes),
             });

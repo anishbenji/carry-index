@@ -7,7 +7,8 @@
 #               hash of the site, its serving config and Wrangler's version, checks that version, promotes it, confirms
 #               it live, and rolls back only to a verified previous version. Either way, with no token, the job then
 #               fetches every page from carryjournal.com, waits until each is this build's file, and fails if one is
-#               over its size budget (live size check). A stale commit skips both the gate and the live size check.
+#               over its size budget (live size check), or if a photo the bag rows list is not live, byte for byte
+#               (photo check). A stale commit skips the gate and both checks.
 #   overtaken   on a stale run, outside the production environment: confirms a push run for the current tip of main
 #               is waiting. The check fails on a re-run or if GitHub lists no such run.
 #   lighthouse  once the gate step has put the build live, or the daily run found it live already (even if the live
@@ -100,9 +101,9 @@ jobs:
     # The rollback path at worst: four Wrangler runs (dry run, upload, promote, rollback) at the gate's 10-minute
     # limit each, API reads of up to 60 s with three tries on an error, and after each write up to seven reads (five
     # while the deployment converges, two more on API errors, Neon N5 and N12): about 4,810 s, or 80 minutes. Before
-    # it, the compare step's seven single reads (420 s); after it, the live size check (240 s); plus up to five minutes
-    # of setup: 5,770 s.
-    timeout-minutes: 97
+    # it, the compare step's seven single reads (420 s); after it, the live size check (240 s) and the photo check
+    # (180 s); plus up to five minutes of setup: 5,950 s.
+    timeout-minutes: 100
     environment: public-production
     permissions:
       contents: read
@@ -194,6 +195,11 @@ jobs:
         if: steps.tip.outputs.stale != 'true'
         timeout-minutes: 4
         run: node packages/checks/src/cli/live-size.ts live-size-artifact/public-site
+      # Once the build is live, also after a failed live size check, so neither hides the other. No token; a red run only.
+      - name: Photo check (each photo the bag rows list is live, byte for byte)
+        if: ${{ !cancelled() && steps.tip.outputs.stale != 'true' && (steps.deploy.outcome == 'success' || (steps.tip.outcome == 'success' && steps.compare.outputs.same == 'true')) }}
+        timeout-minutes: 3
+        run: bun run photo-check
 
   overtaken:
     needs: deploy
@@ -225,8 +231,8 @@ jobs:
   # step failed or the deploy job was skipped (an apply_triggers run, a branch other than main). The same Lighthouse
   # budgets as ci.yml, in the runner image's own Google Chrome (nothing more is installed here). Its own job, outside
   # the deploy job's environment, so nothing it installs or runs sits beside the gate's token. A failure names the
-  # page and the metric and fails the run; the deploy itself stands. Nine runs (three pages, three runs each) take a
-  # few minutes; the step stops after 10 and the job after 15, with the setup.
+  # page and the metric and fails the run; the deploy itself stands. Nine runs (three pages, three runs each), or
+  # twelve once a bag page has photos, take a few minutes; the step stops after 10 and the job after 15, with the setup.
   lighthouse:
     needs: [deploy]
     if: ${{ !cancelled() && needs.deploy.outputs.stale != 'true' && (needs.deploy.outputs.deployed == 'true' || (github.event_name == 'schedule' && needs.deploy.outputs.same == 'true')) }}
