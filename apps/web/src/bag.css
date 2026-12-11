@@ -4,6 +4,7 @@
    use lives here once. The build inlines this sheet into the bag pages and fails if a bag page uses a class defined
    only in the listing's sheet. Order matters: these rules come before every listing rule in the listing's sheet. */
 @import "./styles.css";
+@import "./gallery.css";
 /* For and Against, and the comparison table's best and weakest marks. */
 :root {
   --good: #1f7a4d;

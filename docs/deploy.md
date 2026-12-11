@@ -756,3 +756,21 @@ limit does not cover them.
 ### Larger photo data (task 113)
 
 The data and export support four files per photo at 640 and 641–1600 pixels, each named by its own SHA-256 prefix and width. The photo check rejects conflicting full-hash expectations before deduplication, then verifies every expected file. CI also runs it when `packages/pipeline/src/catalogue.ts` or `packages/checks/src/live-size.ts` changes. The encoder measures near-white (every channel at least 246) blank columns and retains a 5% margin. `trim: { left, right }` records whole per-mille removed from each edge, bounded 0–450 each with a total below 700. Very narrow subjects retain extra background to meet that bound; wholly blank images have zero trim. Files remain square and untrimmed. The data validator and public export enforce the combined bound. Listed photo responses are checked against the photo Worker’s fixed headers rather than the page build’s policy. Public gallery export includes this trim, validated credits and listed-version labels, with no private source metadata. No photos are rendered by this data change. The gallery pull request must complete local Lighthouse serving and rendered lead selection before adding requests to bag pages.
+
+### Bag-page gallery checks
+
+Bag pages enhance their drawing and photo links with a native full-screen dialog. Modified clicks and links without
+JavaScript keep normal browser navigation. Escape and Close return focus to the opening link. Android Chrome's
+system Back closes the native dialog; iPhone browser Back leaves the page. Pinch zoom remains the browser's own.
+Real Android/iPhone zoom and Back, and assistive technology hand-checks, remain pre-launch acceptance checks.
+
+`apps/web/test/photos.test.tsx`, `apps/web/test/viewer.test.ts` and `e2e/photos.spec.ts` use synthetic photo rows and
+images. They cover plain links, credit backlinks, slide order, keyboard navigation, inactive-slide inertness, focus
+return, drawing fit and switch height at 320–430 px. `photos.ts` writes validated per-mille trims into the hashed
+stylesheet, reserving phone tile widths without inline style attributes. Photo rows and maker images are separate
+content imports; an empty gallery adds no photo strip.
+
+Before the first photo row merges, the separate Lighthouse photo-serving PR must add an allow-listed local overlay
+of hash-verified photo bytes and select the photo page's lead from rendered metadata. Until then, the current local
+Lighthouse run measures the existing pages without photos; its live photo-page selection still assumes an image
+lead. Gallery checks alone do not satisfy that photo-publication gate.

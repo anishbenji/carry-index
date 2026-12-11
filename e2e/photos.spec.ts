@@ -1,0 +1,86 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+import { PHOTO_PAGE, syntheticGallery } from "./photos-fixture.ts";
+import { gotoReady, watch } from "./ready.ts";
+
+test("gallery keeps its space and captions, opens ordered slides and restores keyboard focus", async ({ page }) => {
+  const problems = await watch(page);
+  await syntheticGallery(page);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await gotoReady(page, PHOTO_PAGE);
+  const media = page.locator(".media");
+  const height = await media.evaluate((el) => el.getBoundingClientRect().height);
+  await page.getByRole("checkbox", { name: /Back & ¾ views/ }).check();
+  expect(await media.evaluate((el) => el.getBoundingClientRect().height)).toBeCloseTo(height, 1);
+  const opening = page.locator(".media li a[data-viewer]").first();
+  await opening.click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  const viewerBox = await dialog.boundingBox();
+  expect(viewerBox?.x).toBe(0);
+  expect(viewerBox?.y).toBe(0);
+  expect(viewerBox?.width).toBe(page.viewportSize()?.width);
+  expect(viewerBox?.height).toBe(page.viewportSize()?.height);
+  await expect(dialog.getByRole("status")).toContainText("5 of 12");
+  await expect(dialog.locator("li:not([inert]) a")).toHaveAttribute("href", "https://example.org/review");
+  await dialog.locator("li:not([inert]) a").focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(dialog.getByRole("status")).toContainText("6 of 12");
+  await page.keyboard.press("ArrowRight");
+  await expect(dialog.getByRole("status")).toContainText("7 of 12");
+  await page.keyboard.press("Home");
+  await expect(dialog.getByRole("status")).toContainText("1 of 12");
+  await page.keyboard.press("End");
+  await expect(dialog.getByRole("status")).toContainText("12 of 12");
+  await page.keyboard.press("Escape");
+  await expect(dialog).not.toBeVisible();
+  await expect(opening).toBeFocused();
+  await opening.click();
+  await dialog.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(opening).toBeFocused();
+  expect(problems).toEqual([]);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});
+
+test("320–430 px drawing pairs and their dimension lines fit, with no switch height change", async ({ page }) => {
+  for (const path of ["/bags/ula-cicada-22l", "/bags/aer-travel-pack-4-35l"]) {
+    for (const width of [320, 349, 350, 379, 380, 390, 409, 410, 430]) {
+      await page.setViewportSize({ width, height: 900 });
+      await gotoReady(page, path);
+      const draw = page.locator("div.card .draw");
+      const before = await draw.boundingBox();
+      for (const checked of [false, true]) {
+        await page.getByRole("checkbox", { name: /Back & ¾ views/ }).setChecked(checked);
+        const box = await draw.boundingBox();
+        expect(box?.height).toBeCloseTo(before?.height ?? 0, 1);
+        const bounds = await draw.locator(".dviews:visible img, .dviews:visible .dim").evaluateAll((els) =>
+          els.map((el) => {
+            const b = el.getBoundingClientRect();
+            return { left: b.left, right: b.right };
+          }),
+        );
+        for (const b of bounds) {
+          expect(b.left).toBeGreaterThanOrEqual((box?.x ?? 0) - 1);
+          expect(b.right).toBeLessThanOrEqual((box?.x ?? 0) + (box?.width ?? 0) + 1);
+        }
+      }
+    }
+  }
+});
+
+test("photos remain plain links without script and all photos are available", async ({ browser }, testInfo) => {
+  const context = await browser.newContext({
+    javaScriptEnabled: false,
+    viewport: { width: 1280, height: 900 },
+    colorScheme: testInfo.project.use.colorScheme ?? "light",
+  });
+  const page = await context.newPage();
+  await syntheticGallery(page);
+  await page.goto(PHOTO_PAGE);
+  await expect(page.locator(".media li:visible")).toHaveCount(4);
+  await page.getByRole("checkbox", { name: "All photos", exact: true }).check();
+  await expect(page.locator(".media li:visible")).toHaveCount(8);
+  await page.locator(".media li a[data-viewer]").first().click();
+  await expect(page).toHaveURL(/\/photos\//);
+  await context.close();
+});

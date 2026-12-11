@@ -862,5 +862,7 @@ The hub's six figures (no room in `/fabrics`' budget), the compare page's two da
 weight), the "ULTRA in the index" and "Graflyte in the index" sections and the fabric notes' sheet headers. Sorting
 the bag pages' builds table (it would load the listing island there), the airline widget, the metrics beacon and a home page.
 
-v29 shows product photos. The data export carries permitted photo metadata; pages leave photos out until the
-gallery renderer lands (ADR-0013).
+Bag pages render the permitted photos carried by the data export in a phone strip and a desktop grid, with a
+native full-screen drawing and photo viewer (ADR-0013). Photo rows remain a separate content import. Before the
+first photo row merges, a separate Lighthouse PR must serve hash-verified photo bytes locally and choose the
+photo page's text or image lead from rendered metadata; gallery rollout does not replace that gate.

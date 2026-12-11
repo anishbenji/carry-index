@@ -1,0 +1,97 @@
+/** The native dialog owns modal focus, system close requests and browser pinch zoom. */
+export function initViewer(doc: Document): void {
+  const links = [...doc.querySelectorAll<HTMLAnchorElement>(".draw a[data-viewer], .media a[data-viewer]")];
+  if (!links.length || typeof HTMLDialogElement.prototype.showModal !== "function") return;
+  let dialog: HTMLDialogElement | undefined;
+  let strip: HTMLUListElement;
+  let status: HTMLSpanElement;
+  let at = -1;
+  let opener: HTMLAnchorElement;
+  const make = <K extends keyof HTMLElementTagNameMap>(tag: K, parent: HTMLElement, text?: string) => {
+    const el = parent.appendChild(doc.createElement(tag));
+    if (text) el.textContent = text;
+    return el;
+  };
+  const moved = () => {
+    const i = Math.max(0, Math.min(links.length - 1, Math.round(strip.scrollLeft / (strip.clientWidth || 1))));
+    activate(i);
+  };
+  const activate = (i: number) => {
+    if (at === i) return;
+    const slides = [...strip.children] as HTMLLIElement[];
+    if (slides.some((slide, n) => n !== i && slide.contains(doc.activeElement))) strip.focus({ preventScroll: true });
+    at = i;
+    slides.forEach((slide, n) => {
+      slide.inert = n !== i;
+    });
+    status.textContent = `${i + 1} of ${slides.length}: ${slides[i]?.querySelector("figcaption")?.textContent}`;
+    for (const n of [i - 1, i, i + 1]) slides[n]?.querySelector("img")?.setAttribute("loading", "eager");
+  };
+  const show = (i: number, instant = false) => {
+    if (i < 0 || i >= links.length) return;
+    strip.children[i]?.scrollIntoView({ behavior: instant ? "instant" : "auto", block: "nearest", inline: "start" });
+    if (instant) activate(i);
+  };
+  const build = () => {
+    dialog = make("dialog", doc.body);
+    dialog.className = "viewer";
+    dialog.setAttribute("aria-label", `Drawings and photos: ${doc.querySelector("h1")?.textContent ?? "Bag"}`);
+    const bar = make("div", dialog);
+    const button = (text: string, name: string, run: () => void) => {
+      const b = make("button", bar, text);
+      b.type = "button";
+      b.setAttribute("aria-label", name);
+      b.onclick = run;
+    };
+    button("‹", "Previous", () => show(at - 1));
+    status = make("span", bar);
+    status.setAttribute("role", "status");
+    button("›", "Next", () => show(at + 1));
+    button("✕", "Close", () => dialog?.close());
+    strip = make("ul", dialog);
+    strip.setAttribute("role", "list");
+    strip.setAttribute("aria-label", "Drawings and photos");
+    strip.tabIndex = 0;
+    strip.autofocus = true;
+    for (const link of links) {
+      const figure = make("figure", make("li", strip));
+      const image = link.firstElementChild?.cloneNode(true) as HTMLElement;
+      figure.appendChild(image);
+      const photo = image.localName === "picture";
+      figure.className = photo ? "ph" : "";
+      const img = (photo ? image.querySelector("img") : image) as HTMLImageElement;
+      image.querySelectorAll("source, img").forEach((el) => {
+        el.setAttribute("sizes", "100vw");
+      });
+      const caption = make("figcaption", figure, link.dataset.caption || img.alt);
+      const credit = link.closest("li")?.querySelector("[data-photo-credit]");
+      if (credit) {
+        caption.append(" · ");
+        caption.append(...credit.cloneNode(true).childNodes);
+      }
+      img.alt = "";
+      img.loading = "lazy";
+      img.removeAttribute("fetchpriority");
+    }
+    strip.onscroll = moved;
+    dialog.onclose = () => opener.focus({ preventScroll: true });
+    dialog.onkeydown = (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const index = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: links.length - 1 }[e.key];
+      if (index === undefined) return;
+      e.preventDefault();
+      show(index);
+    };
+  };
+  for (const link of links)
+    link.addEventListener("click", (e) => {
+      if (e.button !== 0 || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      if (!dialog) build();
+      opener = link;
+      opener.focus({ preventScroll: true });
+      dialog?.showModal();
+      at = -1;
+      show(links.indexOf(link), true);
+    });
+}
