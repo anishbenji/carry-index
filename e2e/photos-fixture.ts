@@ -15,7 +15,7 @@ const REPO = fileURLToPath(new URL("../", import.meta.url));
 export const SYNTHETIC_PHOTO =
   '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640"><path fill="white" d="M0 0h640v640H0z"/><rect x="120" y="65" width="330" height="510" rx="60" fill="#36556c"/><path fill="none" stroke="#dce6eb" stroke-width="8" d="M150 355h270v165H150zM200 100v-40h150v40"/><text x="285" y="245" text-anchor="middle" fill="white" font-size="32">SYNTHETIC</text></svg>';
 
-export async function syntheticGallery(page: Page, slug = "aer-city-pack-2") {
+export async function syntheticGallery(page: Page, slug = "aer-city-pack-2", trim?: typeof PHOTO.trim) {
   const code = DRAWINGS[slug];
   if (!code) throw new Error("Missing drawing set");
   const base = CATALOGUE.models[0];
@@ -35,7 +35,7 @@ export async function syntheticGallery(page: Page, slug = "aer-city-pack-2") {
       alt: `Synthetic pack, view ${i + 1}`,
       viewer_caption: `Light, Heavy · Synthetic view ${i + 1}`,
       tile_label: i % 2 ? "Light" : "Light, Heavy",
-      trim: i % 2 ? { left: 0, right: 0 } : PHOTO.trim,
+      trim: trim ?? (i % 2 ? { left: 0, right: 0 } : PHOTO.trim),
     })),
   };
   const { render } = await loadRenderer(`${REPO}apps/web/`);

@@ -31,6 +31,9 @@ it("preserves modified links and lazily builds one modal with ordered slides and
   expect(slides[1]?.inert).toBe(false);
   expect(slides[1]?.querySelector("a")?.href).toBe("https://example.org/review");
   expect(dialog.querySelector('[role="status"]')?.textContent).toContain("2 of 2: Pocket open");
+  expect(dialog.querySelector(".viewer-count")?.textContent).toBe("2 of 2");
+  expect(dialog.querySelectorAll('[role="status"]')).toHaveLength(1);
+  expect(dialog.querySelector('[role="status"]')?.className).toBe("sr-only");
   const alt = new KeyboardEvent("keydown", { key: "ArrowLeft", altKey: true, cancelable: true, bubbles: true });
   dialog.dispatchEvent(alt);
   expect(alt.defaultPrevented).toBe(false);

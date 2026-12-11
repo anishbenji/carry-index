@@ -610,21 +610,22 @@ contract fixture HTML under the same CSP.
 
 ### Stylesheets
 
-Three inline stylesheets, split by source file so a rule lives in one place, each importing the one before:
+The inline stylesheets share source files so a rule lives in one place:
 `src/styles.css` (the font face, the v29 tokens, sheet, header and nav, the header's controls, page titles and hero,
 generic tables where fabric-note tables style `tbody th[scope="row"]` at normal weight and leave `th[scope="rowgroup"]`
 bold, and the fabric notes' `notes.css`) is inlined into the fabric notes, compare, glossary, about,
-sources and 404 pages; `src/bag.css` imports it and adds the rules a bag page uses (section titles and sections, the
+sources and 404 pages; `src/card.css` holds the shared card rules (section titles and sections, the
 header's units switch, the small uppercase label, the full card with its switches and drawings, the reference lists, the
-builds table and its bold row headers scoped to `.builds-sec tbody th`, the back link, unit labels, and `:root.theme-switching`) and is inlined into the bag pages, with the build switch rules (`src/build-switch.ts`) after it;
-`src/listing.css` imports `bag.css` and adds the listing's own rules (its tokens, hero facts, page scope, fabric band,
+builds table and its bold row headers scoped to `.builds-sec tbody th`, the back link, unit labels, and `:root.theme-switching`) and is imported after `styles.css` and `gallery.css` by the bag-only `src/bag.css` entry, with the build switch rules (`src/build-switch.ts`) after it.
+The gallery and full-screen viewer rules are absent from every other page.
+`src/listing.css` imports `styles.css` and `card.css` and adds the listing's own rules (its tokens, hero facts, page scope, fabric band,
 chart, the list of cards, listing controls, comparison table and its bold row headers scoped to
 `.table-scroll tbody th`, about section, title block) and is inlined into the listing, with the build switch rules after it. The bag
 sheet carries only what bag pages use (site audit P-8, 30 Nov 2026: a bag page had the whole listing sheet, 199 of its
-283 rules matching nothing there). Because `listing.css` comes after `bag.css`, a rule both use lives in `bag.css`,
+283 rules matching nothing there). Because listing rules follow the shared card rules, a rule both use lives in `card.css`,
 and a listing rule that must override a bag rule of the same specificity stays below it. The fabric notes are close to
 their 14 kB budget (30 Nov 2026, `bun run size`, with the theme-only boot snippet: `/fabrics` 13,232 B and
-`/fabrics/ultra` 13,389 B at the larger edge level), so a rule only the listing and bag pages use belongs in `bag.css`
+`/fabrics/ultra` 13,389 B at the larger edge level), so a rule only the listing and bag pages use belongs in `card.css`
 or `listing.css`. `vite.config.ts` turns off Lightning CSS's `light-dark()` fallback (`css.lightningcss`, `exclude`),
 which otherwise wrote two unused variables beside every `color-scheme` declaration and one more media rule, about 300
 bytes on every page. The site keeps one CSP hash set, written into `_headers` for every page: `style-src` lists
@@ -878,3 +879,23 @@ Bag pages render the permitted photos carried by the data export in a phone stri
 native full-screen drawing and photo viewer (ADR-0013). Photo rows remain a separate content import. Before the
 first photo row merges, a separate Lighthouse PR must serve hash-verified photo bytes locally and choose the
 photo page's text or image lead from rendered metadata; gallery rollout does not replace that gate.
+
+### Bag-page gallery checks
+
+Bag pages enhance their drawing and photo links with a native full-screen dialog. Modified clicks and links without
+JavaScript keep normal browser navigation. Escape and Close return focus to the opening link. Android Chrome's
+system Back closes the native dialog; iPhone browser Back leaves the page. Pinch zoom remains the browser's own.
+Real Android/iPhone zoom and Back, and assistive technology hand-checks, remain pre-launch acceptance checks.
+
+`apps/web/test/photos.test.tsx`, `apps/web/test/viewer.test.ts` and `e2e/photos.spec.ts` use synthetic photo rows and
+images. They cover plain links, credit backlinks, slide order, keyboard navigation, inactive-slide inertness, focus
+return, DPR 3 image selection, maximum captions at 200% text, and axe with the viewer open. All 18 live bag pages
+keep drawing labels and measurements at least 8 px inside the drawing area at 320, 360, 390 and 430 px in both view
+states; the breakpoint checks also hold switch height constant. `photos.ts` writes validated per-mille trims into the hashed
+stylesheet, reserving phone tile widths without inline style attributes. Photo rows and maker images are separate
+content imports; an empty gallery adds no photo strip.
+
+Before the first photo row merges, the separate Lighthouse photo-serving PR must add an allow-listed local overlay
+of hash-verified photo bytes and select the photo page's lead from rendered metadata. Until then, the current local
+Lighthouse run measures the existing pages without photos; its live photo-page selection still assumes an image
+lead. Gallery checks alone do not satisfy that photo-publication gate.

@@ -10,7 +10,7 @@ import { CATALOGUE } from "./fixtures.ts";
 const APP = resolve(import.meta.dirname, "..");
 const listingCss = readFileSync(resolve(APP, "src/listing.css"), "utf8");
 // The listing's sheet imports this one, which gives the marks their colours.
-const bagCss = readFileSync(resolve(APP, "src/bag.css"), "utf8");
+const bagCss = readFileSync(resolve(APP, "src/card.css"), "utf8");
 const sharedCss = readFileSync(resolve(APP, "src/styles.css"), "utf8");
 
 function withListing(check: (root: HTMLElement) => void): void {

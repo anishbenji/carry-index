@@ -1068,12 +1068,12 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
                           <source
                             type="image/avif"
                             srcset={`${photo.paths.avif} 640w, ${photo.paths.avif_large} ${photo.widths[1]}w`}
-                            sizes={photoSizes(photo.trim)}
+                            sizes={photoSizes()}
                           />
                           <img
                             src={photo.paths.webp}
                             srcset={`${photo.paths.webp} 640w, ${photo.paths.webp_large} ${photo.widths[1]}w`}
-                            sizes={photoSizes(photo.trim)}
+                            sizes={photoSizes()}
                             width="640"
                             height="640"
                             loading="lazy"

@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { DRAWINGS } from "../apps/web/src/drawings.ts";
 import { PHOTO_PAGE, syntheticGallery } from "./photos-fixture.ts";
 import { gotoReady, watch } from "./ready.ts";
 
@@ -34,6 +35,8 @@ test("gallery keeps its space and captions, opens ordered slides and restores ke
   expect(viewerBox?.width).toBe(page.viewportSize()?.width);
   expect(viewerBox?.height).toBe(page.viewportSize()?.height);
   await expect(dialog.getByRole("status")).toContainText("5 of 12");
+  await expect(dialog.locator(".viewer-count")).toHaveText("5 of 12");
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await expect(dialog.locator("li:not([inert]) a")).toHaveAttribute("href", "https://example.org/review");
   await dialog.locator("li:not([inert]) a").focus();
   await page.keyboard.press("ArrowRight");
@@ -156,4 +159,98 @@ test("photo-free desktop sketches stay at the top of their column", async ({ pag
   const caption = await draw.locator(".fig-cap").boundingBox();
   expect(views?.y).toBeLessThanOrEqual((panel?.y ?? 0) + 2);
   expect(caption?.y).toBeLessThanOrEqual((panel?.y ?? 0) + 300);
+});
+
+test("trimmed phone photos select their painted resolution at DPR 3", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 600, height: 900 }, deviceScaleFactor: 3 });
+  try {
+    const page = await context.newPage();
+    await syntheticGallery(page, "aer-city-pack-2", { left: 350, right: 349 });
+    await gotoReady(page, PHOTO_PAGE);
+    const image = page.locator(".media li img").first();
+    await image.evaluate((el: HTMLImageElement) => el.decode());
+    expect(await image.evaluate((el: HTMLImageElement) => el.currentSrc)).toMatch(/1000\.(avif|webp)$/);
+  } finally {
+    await context.close();
+  }
+});
+
+test("every live bag keeps labels and dimensions eight pixels inside the drawing area", async ({ page }) => {
+  test.setTimeout(120_000);
+  const slugs = Object.keys(DRAWINGS);
+  expect(slugs).toHaveLength(18);
+  for (const slug of slugs) {
+    for (const width of [320, 360, 390, 430]) {
+      await page.setViewportSize({ width, height: 900 });
+      await gotoReady(page, `/bags/${slug}`);
+      for (const checked of [false, true]) {
+        await page.getByRole("checkbox", { name: /Back & ¾ views/ }).setChecked(checked);
+        const clearances = await page.locator("div.card .draw").evaluate((el) => {
+          const panel = el.getBoundingClientRect();
+          const caption = el.querySelector(".fig-cap");
+          if (!caption) throw new Error("Missing drawing caption");
+          const bottom = caption.getBoundingClientRect().top;
+          return [...el.querySelectorAll(".dviews .vlab, .dviews .dim")]
+            .filter((part) => part.checkVisibility())
+            .map((part) => {
+              const b = part.getBoundingClientRect();
+              return {
+                text: part.textContent,
+                left: b.left - panel.left,
+                right: panel.right - b.right,
+                top: b.top - panel.top,
+                bottom: bottom - b.bottom,
+              };
+            });
+        });
+        expect(clearances.length).toBeGreaterThan(0);
+        for (const part of clearances) {
+          for (const edge of ["left", "right", "top", "bottom"] as const) {
+            expect(part[edge], `${slug} ${width} ${checked} ${part.text} ${edge}`).toBeGreaterThanOrEqual(8);
+          }
+        }
+      }
+    }
+  }
+});
+
+test("maximum captions reflow at 200 percent text with reachable credits", async ({ page, context }) => {
+  await syntheticGallery(page);
+  await page.setViewportSize({ width: 320, height: 640 });
+  const session = await context.newCDPSession(page);
+  await session.send("Page.setFontSizes", { fontSizes: { standard: 32, fixed: 26 } });
+  await gotoReady(page, PHOTO_PAGE);
+  expect(await page.locator("html").evaluate((el) => getComputedStyle(el).fontSize)).toBe("32px");
+  const caption = "Synthetic pack pocket. ".repeat(22).slice(0, 483);
+  const opening = page.locator(".media li a[data-viewer]").first();
+  await opening.evaluate((el, text) => {
+    (el as HTMLElement).dataset.caption = text;
+  }, caption);
+  await opening.click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.locator(".viewer-count")).toHaveText("5 of 12");
+  await expect(dialog.getByRole("status")).toContainText(caption);
+  await expect(dialog.getByRole("status")).toHaveClass("sr-only");
+  const current = dialog.locator("li:not([inert])");
+  const strip = await dialog.locator("ul").boundingBox();
+  if (!strip) throw new Error("Missing viewer strip");
+  for (const element of [current.locator("img"), current.locator("figcaption")]) {
+    const bounds = await element.boundingBox();
+    if (!bounds) throw new Error("Missing current image or caption");
+    expect(bounds.height).toBeGreaterThan(0);
+    expect(bounds.y).toBeGreaterThanOrEqual(strip.y);
+    expect(bounds.y + bounds.height).toBeLessThanOrEqual(strip.y + strip.height + 1);
+  }
+  const credit = current.getByRole("link");
+  await credit.focus();
+  await expect(credit).toBeInViewport();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});
+
+test("non-bag pages carry no gallery or viewer CSS", async ({ page }) => {
+  for (const path of ["/bags", "/uhmwpe-backpacks", "/about", "/fabrics/ultra"]) {
+    await gotoReady(page, path);
+    const css = await page.locator("style").allTextContents();
+    expect(css.join(""), path).not.toMatch(/\.viewer|\.media-col|\.photo-caption/);
+  }
 });

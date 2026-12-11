@@ -5,6 +5,7 @@ export function initViewer(doc: Document): void {
   let dialog: HTMLDialogElement | undefined;
   let strip: HTMLUListElement;
   let status: HTMLSpanElement;
+  let counter: HTMLSpanElement;
   let at = -1;
   let opener: HTMLAnchorElement;
   const make = <K extends keyof HTMLElementTagNameMap>(tag: K, parent: HTMLElement, text?: string) => {
@@ -24,6 +25,7 @@ export function initViewer(doc: Document): void {
     slides.forEach((slide, n) => {
       slide.inert = n !== i;
     });
+    counter.textContent = `${i + 1} of ${slides.length}`;
     status.textContent = `${i + 1} of ${slides.length}: ${slides[i]?.querySelector("figcaption")?.textContent}`;
     for (const n of [i - 1, i, i + 1]) slides[n]?.querySelector("img")?.setAttribute("loading", "eager");
   };
@@ -44,7 +46,10 @@ export function initViewer(doc: Document): void {
       b.onclick = run;
     };
     button("‹", "Previous", () => show(at - 1));
+    counter = make("span", bar);
+    counter.className = "viewer-count";
     status = make("span", bar);
+    status.className = "sr-only";
     status.setAttribute("role", "status");
     button("›", "Next", () => show(at + 1));
     button("✕", "Close", () => dialog?.close());
@@ -64,6 +69,7 @@ export function initViewer(doc: Document): void {
         el.setAttribute("sizes", "100vw");
       });
       const caption = make("figcaption", figure, link.dataset.caption || img.alt);
+      caption.tabIndex = 0;
       const credit = link.closest("li")?.querySelector("[data-photo-credit]");
       if (credit) {
         caption.append(" · ");

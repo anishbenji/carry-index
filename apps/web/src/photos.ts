@@ -15,8 +15,7 @@ export function photoRules(models: readonly PublicModel[]): string {
   return [...rules].join("");
 }
 
-/** Match the cropped phone tile and the desktop two-column grid. */
-export function photoSizes(trim: { left: number; right: number }): string {
-  const width = (1000 - trim.left - trim.right) / 1000;
-  return `(min-width: 900px) 187px, min(calc((100vw - 2.625rem) * ${(0.78 * width).toFixed(4)}), ${(22 * width).toFixed(3)}rem)`;
+/** Phone crops still paint the square source at the full tile height. */
+export function photoSizes(): string {
+  return "(min-width: 900px) 187px, min(calc((100vw - 2.5rem - 4px) * 0.78), 22rem)";
 }
