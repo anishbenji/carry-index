@@ -156,18 +156,39 @@ test("every bag in the list has a page", async ({ page, request }) => {
   for (const path of new Set(hrefs)) expect((await request.get(path, { maxRedirects: 0 })).status(), path).toBe(200);
 });
 
-test("a short address redirects to its section for now and keeps the filters", async ({ page, request }) => {
-  for (const path of ["/backpacks", "/backpacks/"]) {
-    const response = await request.get(`${path}?style=travel-pack`, { maxRedirects: 0 });
-    expect(response.status()).toBe(302);
-    expect(response.headers().location).toBe("/bags?style=travel-pack#backpacks");
-  }
-  await page.goto("/backpacks?style=travel-pack");
-  expect(new URL(page.url()).pathname + new URL(page.url()).search + new URL(page.url()).hash).toBe(
-    "/bags?style=travel-pack#backpacks",
-  );
+test("the backpack address serves its own listing and keeps shared filters", async ({ page, request }) => {
+  const response = await request.get("/backpacks?style=travel-pack", { maxRedirects: 0 });
+  expect(response.status()).toBe(200);
+  expect(response.headers().location).toBeUndefined();
+  await page.goto("/backpacks/?style=travel-pack");
+  expect(new URL(page.url()).search).toBe("?style=travel-pack");
+  await expect(page.getByRole("heading", { name: "Backpacks", exact: true })).toBeVisible();
   await expect(apply(page)).toBeVisible();
-  await expect(page.locator("#backpacks")).toBeInViewport();
+});
+
+test("a backpack filter updates card and comparison rows together from the keyboard", async ({ page }) => {
+  const problems = await watch(page);
+  await page.goto("/backpacks?volume=20-24#bag-matador-edx");
+  const cards = page.locator(".cards .card:not([hidden])");
+  const comparison = page.locator("tbody tr:not([hidden])");
+  const all = await cards.count();
+  const versions = await comparison.count();
+  await expect(page.locator("#bag-matador-edx")).toBeInViewport();
+  await apply(page).press("Enter");
+  await expect(toggle(page)).toBeFocused();
+  await expect(page.locator("#bag-matador-edx")).toBeInViewport();
+  const shown = await cards.count();
+  const shownVersions = await comparison.count();
+  expect(shown).toBeGreaterThan(0);
+  expect(shown).toBeLessThan(all);
+  expect(shownVersions).toBeGreaterThanOrEqual(shown);
+  expect(shownVersions).toBeLessThan(versions);
+  const volumes = await comparison
+    .locator("td:nth-child(3)")
+    .evaluateAll((cells) => cells.map((cell) => Number(cell.getAttribute("data-sort-value"))));
+  expect(volumes.every((volume) => volume >= 20 && volume < 25)).toBe(true);
+  await expect(page.locator("[data-count]")).toHaveText(`${shown} of ${all} backpacks`);
+  expect(problems).toEqual([]);
 });
 
 test("volume fields apply on Enter, retain focus, validate and clear with a preset", async ({ page }) => {

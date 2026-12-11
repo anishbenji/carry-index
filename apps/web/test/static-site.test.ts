@@ -501,7 +501,9 @@ describe("staticSite", () => {
     for (const [file, html] of pages) {
       const body = /<body>([\s\S]*)<\/body>/.exec(html)?.[1] ?? "";
       const hasUnits = usesUnits(body);
-      expect(snippet(html), file).toBe(file === "uhmwpe-backpacks.html" ? listing : hasUnits ? full : theme);
+      expect(snippet(html), file).toBe(
+        ["uhmwpe-backpacks.html", "backpacks.html"].includes(file) ? listing : hasUnits ? full : theme,
+      );
       counts[hasUnits ? "full" : "theme"]++;
     }
     expect(counts.full).toBeGreaterThan(0);

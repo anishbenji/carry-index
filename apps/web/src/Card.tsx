@@ -1,8 +1,10 @@
 import type { ClaimSourceRef, PublicBuild, PublicClaim, PublicModel, SourceRef } from "@cj/schema";
 import type { JSX } from "@solidjs/web";
 import { For, Show } from "solid-js";
+import type { BackpackTreatment } from "./BackpacksPage.tsx";
 import type { ChecklistRow } from "./card-facts.ts";
 import { checklistRows, specFacts } from "./card-facts.ts";
+import { entryTokens, versionTokens } from "./directory.ts";
 import type { Drawing, DrawingSet } from "./drawings.ts";
 import { fabricGrades, formatFabric, formatGrams } from "./format.ts";
 import {
@@ -27,7 +29,7 @@ import {
 } from "./listing-view.ts";
 import { curlyQuotes } from "./markdown.ts";
 import { ByUnits, Length, Litres, PerLitre, PerLitreRange, Weight } from "./measures.tsx";
-import { bagPath } from "./routes.ts";
+import { bagPath, versionPath } from "./routes.ts";
 import {
   differenceFromGrams,
   differenceInGrams,
@@ -900,14 +902,86 @@ interface CardProps {
   model: PublicModel;
   drawing: DrawingSet | undefined;
   rank?: BagRank | undefined;
+  treatment?: BackpackTreatment;
 }
 
 /** A model's card on the listing: a list item the jump links, sort and filters find, its name a link to the bag's page. */
 export function Card(props: CardProps & { pxPerMm: number }) {
+  const model = props.model;
+  const only = model.builds.length === 1 ? model.builds[0] : undefined;
+  const tokens = only && versionTokens(only);
   return (
-    <li class="card" id={`bag-${props.model.slug}`} {...cardAttributes(props.model)}>
-      <CardContents {...props} />
+    <li
+      class="card"
+      id={`bag-${model.slug}`}
+      {...cardAttributes(model)}
+      data-t={props.treatment ? [entryTokens(model), tokens?.t].filter(Boolean).join(" ") : undefined}
+      data-vol={props.treatment ? tokens?.vol : undefined}
+      data-version={props.treatment ? only?.slug : undefined}
+    >
+      <Show when={props.treatment === "compact"} fallback={<CardContents {...props} />}>
+        <CompactCard model={model} drawing={props.drawing} />
+      </Show>
     </li>
+  );
+}
+
+/** A fixed-height pair reserves the same space before and after the after-paint controls reveal it. */
+function BackpackDrawings(props: { drawing: DrawingSet | undefined }) {
+  return (
+    <Show when={props.drawing}>
+      {(drawing) => (
+        <figure class="draw">
+          <div class="dviews">
+            <For each={[drawing().front, drawing().side]}>
+              {(view) => (
+                <div class="vw">
+                  <View drawing={{ ...view, scale: 1 }} heightPx={120} alt="" />
+                </div>
+              )}
+            </For>
+          </div>
+        </figure>
+      )}
+    </Show>
+  );
+}
+
+function CompactCard(props: { model: PublicModel; drawing: DrawingSet | undefined }) {
+  const model = props.model;
+  const builds = modelSummary(model).versions;
+  return (
+    <>
+      <div class="card-head">
+        <h3>
+          <span class="brand">{makerLine(model)}</span>{" "}
+          <a class="card-link" href={bagPath(model.slug)}>
+            {model.name}
+          </a>
+        </h3>
+      </div>
+      <div class="card-body">
+        <BackpackDrawings drawing={props.drawing} />
+        <ul class="compact-versions">
+          <For each={builds}>
+            {(build) => {
+              const data = builds.length > 1 ? versionTokens(build) : undefined;
+              return (
+                <li data-t={data?.t} data-vol={data?.vol} data-version={build.slug}>
+                  <a href={versionPath(model.slug, build.slug)}>{versionName(build)}</a>
+                  {" · "}
+                  <Litres l={build.capacityLitres} />
+                  {" · "}
+                  <Weight g={build.weightGrams} imperial={formatCardWeight(build.imperialWeight)} />
+                  {" · "}
+                  {fabricGrades(build).join(" · ") || formatFabric(build.fabric)}
+                </li>
+              );
+            }}
+          </For>
+        </ul>
+      </div>
+    </>
   );
 }
 
@@ -1010,19 +1084,29 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
             {summary.count} versions<span class="sr-only"> of the {model.name}</span>
           </legend>
           <For each={builds}>
-            {(build, i) => (
-              <label class="pill">
-                <input type="radio" name={`b-${model.slug}`} value={String(i() + 1)} checked={i() === 0} />{" "}
-                {versionName(build)}
-              </label>
-            )}
+            {(build, i) => {
+              const data = props.treatment ? versionTokens(build) : undefined;
+              return (
+                <label class="pill" data-t={data?.t} data-vol={data?.vol} data-version={data ? build.slug : undefined}>
+                  <input type="radio" name={`b-${model.slug}`} value={String(i() + 1)} checked={i() === 0} />{" "}
+                  {versionName(build)}
+                </label>
+              );
+            }}
           </For>
         </fieldset>
         {/* The weight and list price change with the switch: the controls script says them here. */}
         <span class="sr-only" role="status" data-bsw-status />
       </Show>
       <div class="card-body">
-        <DrawingPanel model={model} builds={builds} multi={multi} drawing={props.drawing} pxPerMm={props.pxPerMm} />
+        <Show
+          when={props.treatment}
+          fallback={
+            <DrawingPanel model={model} builds={builds} multi={multi} drawing={props.drawing} pxPerMm={props.pxPerMm} />
+          }
+        >
+          <BackpackDrawings drawing={props.drawing} />
+        </Show>
         <div class="card-info">
           <For each={builds}>
             {(build, i) => {
@@ -1040,7 +1124,17 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
                       <Checklist rows={rows} subject={subjectOf(build)} bag={bag} />
                     </Show>
                   </div>
-                  <Glance build={build} rank={build.weightGrams === props.rank?.weightGrams ? props.rank : undefined} />
+                  <Show when={props.treatment}>
+                    <p class="more">
+                      <a href={versionPath(model.slug, build.slug)}>{versionName(build)}</a>
+                    </p>
+                  </Show>
+                  <Show when={props.treatment !== "without-glance"}>
+                    <Glance
+                      build={build}
+                      rank={build.weightGrams === props.rank?.weightGrams ? props.rank : undefined}
+                    />
+                  </Show>
                 </div>
               );
             }}

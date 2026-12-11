@@ -444,7 +444,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         }
         const chartModels = catalogue.listing;
         const chartCss = chartModels.length === 0 ? "" : chartSlotCss(chartGeometry(chartPoints(chartModels)));
-        listingCss = listingStylesheet(text(listingSheet.source), drawingRules, chartCss, maxBuilds(chartModels));
+        listingCss = listingStylesheet(text(listingSheet.source), drawingRules, chartCss, maxBuilds(catalogue.models));
       }
       if (notes)
         checkLinks(

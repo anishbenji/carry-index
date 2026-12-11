@@ -937,3 +937,24 @@ th[aria-sort="descending"] .sort-ind::after {
     transition-delay: 260ms;
   }
 }
+
+[data-facet-list] :is([data-vol], [data-version])[hidden] {
+  display: none;
+}
+[data-facet-list] [data-bp][hidden] {
+  /* biome-ignore lint/complexity/noImportantStyles: A filtered version stays hidden even if the generated build switch rules select its pane. */
+  display: none !important;
+}
+[data-facet-list] .dviews {
+  min-height: 120px;
+  gap: 1rem;
+  padding: 0;
+}
+/* Reserve the drawings' height while the first paint's text and font load. The shared controls reveal after paint. */
+:root[data-js]:has([data-controls="prefs"][hidden]) [data-facet-list] .dviews img {
+  display: none;
+}
+[data-facet-list] .compact-versions {
+  margin: 0;
+  padding: 1rem 1rem 1rem 2rem;
+}

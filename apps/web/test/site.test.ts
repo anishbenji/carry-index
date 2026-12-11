@@ -33,6 +33,7 @@ describe("sitePages", () => {
       "bags/example-pack-30l.html",
       "bags/test-bag-20l.html",
       "bags.html",
+      "backpacks.html",
       "404.html",
     ]);
     expect(pages.map((p) => p.title)).toEqual([
@@ -40,6 +41,7 @@ describe("sitePages", () => {
       "Example Maker Example Pack 30L · Carry Journal",
       'Second Maker Test Bag <20L> & "Co" · Carry Journal',
       "Bags · Carry Journal",
+      "Backpacks · Carry Journal",
       "Page not found · Carry Journal",
     ]);
     expect(new Set(pages.map((p) => p.description)).size).toBe(pages.length);
@@ -52,6 +54,12 @@ describe("sitePages", () => {
       references: CATALOGUE.references,
       drawings: {},
     });
+  });
+
+  it("uses the directory as canonical when its full version set matches the backpack page", () => {
+    const page = sitePages(CATALOGUE).find(({ file }) => file === "backpacks.html");
+    expect(page?.canonical).toBe("bags.html");
+    expect(page?.page).toMatchObject({ kind: "backpacks", models: CATALOGUE.models });
   });
 
   it("names both makers in a collaboration's title and description (F-8)", () => {
@@ -122,7 +130,7 @@ describe("page heads", () => {
     expect(metas(headOf(file), "property", "og:type")).toEqual([type]);
   });
 
-  it.each(pages.filter((p) => p.file !== "404.html"))(
+  it.each(pages.filter((p) => p.file !== "404.html" && !p.canonical))(
     "gives $file one self-canonical and the matching sharing tags",
     (spec) => {
       const head = headOf(spec.file);
@@ -385,6 +393,7 @@ describe("assembleSite", () => {
       "bags/example-pack-30l.html",
       "bags/test-bag-20l.html",
       "bags.html",
+      "backpacks.html",
       "404.html",
       "_headers",
       "_redirects",
@@ -736,7 +745,7 @@ describe("assembleSite, the bag pages' sheet", () => {
           if (html.includes('class="no-draw"')) renderedNoDraw = true;
           return `<main>${html}</main>`;
         }
-        if (page.kind === "listing" || page.kind === "bags") return "<main></main>";
+        if (page.kind === "listing" || page.kind === "bags" || page.kind === "backpacks") return "<main></main>";
         if (firstShared) {
           firstShared = false;
           return "<main></main>";

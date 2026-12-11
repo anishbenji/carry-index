@@ -290,7 +290,7 @@ const ConvertedWeight = (props: { build: PublicModel["builds"][number] }) => (
  * button again). A click on a revealed button before the island loads is replayed once it mounts (`controls-dom.ts`).
  * `content` is called once per copy.
  */
-function SortHead(props: {
+export function SortHead(props: {
   sortKey?: string | undefined;
   sorted?: boolean;
   label?: string;

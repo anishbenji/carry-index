@@ -5,8 +5,9 @@ import { mainListings } from "../src/directory.ts";
 import type { DrawingSet } from "../src/drawings.ts";
 import { makerLine } from "../src/listing-view.ts";
 import type { StaticPage } from "../src/render.tsx";
-import { BAGS_FILE, bagFile, HOME_REDIRECT, LISTING_FILE, NOT_FOUND_FILE } from "../src/routes.ts";
+import { BACKPACKS_FILE, BAGS_FILE, bagFile, HOME_REDIRECT, LISTING_FILE, NOT_FOUND_FILE } from "../src/routes.ts";
 import { listingRanks } from "../src/view.ts";
+import { chooseBackpackCards } from "./backpack-size.ts";
 import { cspPolicy, hasExternalScripts, inlineHashes, sha256, withCsp } from "./csp.ts";
 
 /**
@@ -92,10 +93,16 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
     };
   });
   // The UHMWPE page comes first wherever listings match (ADR-0056, point 5).
+  const backpacks = catalogue.models.filter((model) => model.category === "backpack" && model.builds.length > 0);
   const main = mainListings([
     { file: LISTING_FILE, models: catalogue.listing ?? [] },
     { file: BAGS_FILE, models: catalogue.models },
-  ]).get(BAGS_FILE);
+    { file: BACKPACKS_FILE, models: backpacks },
+  ]);
+  const canonicalFor = (file: string) => {
+    const canonical = main.get(file);
+    return canonical === undefined ? {} : { canonical };
+  };
   return [
     {
       file: LISTING_FILE,
@@ -116,7 +123,14 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
       title: `Bags · ${SITE}`,
       description: "Bags by type and maker, with the volume of each.",
       page: { kind: "bags", models: catalogue.models },
-      ...(main === undefined ? {} : { canonical: main }),
+      ...canonicalFor(BAGS_FILE),
+    },
+    {
+      file: BACKPACKS_FILE,
+      title: `Backpacks · ${SITE}`,
+      description: "Backpack weights, volumes, fabrics and drawings.",
+      page: { kind: "backpacks", models: backpacks, drawings },
+      ...canonicalFor(BACKPACKS_FILE),
     },
     {
       file: NOT_FOUND_FILE,
@@ -210,7 +224,11 @@ export const SERVED_SHEET_NAMES = ["notes", ...SHEETS] as const;
 
 /** Which inline stylesheet a page takes: the listing and the directory the listing's, a bag page the bag sheet, every other the shared one. */
 export const sheetFor = (page: StaticPage): SheetName =>
-  page.kind === "listing" || page.kind === "bags" ? "listing" : page.kind === "bag" ? "bag" : "shared";
+  page.kind === "listing" || page.kind === "bags" || page.kind === "backpacks"
+    ? "listing"
+    : page.kind === "bag"
+      ? "bag"
+      : "shared";
 
 /** A sheet's rules as "selector{declarations}", at-rule preludes dropped, comments removed. */
 const rulesOf = (css: string): string[] =>
@@ -517,7 +535,7 @@ export function assembleSite(options: {
     // A script of the page's own stays inert in a template, so it starts only once the controls, after the first paint
     // (ADR-0051), insert it. An `import()` in the controls would count it against every page.
     const late =
-      spec.page.kind === "bags" && directorySrc !== undefined
+      (spec.page.kind === "bags" || spec.page.kind === "backpacks") && directorySrc !== undefined
         ? `<template><script type="module" src="${directorySrc}"></script></template>`
         : "";
     const documentOf = (body: string): string => {
@@ -540,6 +558,16 @@ export function assembleSite(options: {
     };
     let body = options.renderBody(spec.page) + late;
     let html = documentOf(body);
+    if (spec.page.kind === "backpacks") {
+      const page = spec.page;
+      const render = (treatment: NonNullable<typeof page.treatment>, models: typeof page.models) =>
+        options.renderBody({ ...page, treatment, models }) + late;
+      const treatment = chooseBackpackCards(page.models, (treatment, models) => documentOf(render(treatment, models)));
+      if (treatment !== "slim") {
+        body = render(treatment, page.models);
+        html = documentOf(body);
+      }
+    }
     if (spec.page.kind === "bags" && edgeBytes(html) > DIRECTORY_BRIEF_BYTES) {
       body = options.renderBody({ ...spec.page, brief: true }) + late;
       html = documentOf(body);
