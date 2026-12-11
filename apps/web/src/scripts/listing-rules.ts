@@ -44,7 +44,11 @@ const range = (value: string): [number, number] | undefined => {
 
 /** The state a query string holds, or undefined when no key has a valid value. */
 export function parse(search: string): State | undefined {
-  if (search.length > MAX_SEARCH) return undefined;
+  return search.length > MAX_SEARCH ? undefined : read(search);
+}
+
+/** `parse` without its length limit, for a query this site wrote. */
+export function read(search: string): State | undefined {
   const query = new URLSearchParams(search);
   const values = (key: string): string[] => [...new Set((query.get(key) ?? "").split(","))];
   const g = ["fabric", "style", "carry"]

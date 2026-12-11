@@ -473,7 +473,7 @@ The six hub figures (denier, the four weaves, the coated woven section) are comm
 build makes its pages from a fresh export:
 
 - The build inputs are `src/styles.css` and `src/scripts/controls.ts` (which dynamically imports `src/scripts/listing.ts`
-  as a separate hashed island chunk) and `src/scripts/directory.ts`. The `staticSite` plugin (`apps/web/build/static-site.ts`) loads
+  as a separate hashed island chunk) and `src/scripts/bags.ts`. The `staticSite` plugin (`apps/web/build/static-site.ts`) loads
   `src/render.tsx` through a Vite module runner it sets up itself (`createRunnableDevEnvironment`, with nothing
   external), compiled by the Solid plugin for the server in its non-hydratable mode, and renders each page with
   `renderToString(..., { noScripts: true })`: no hydration keys, no Solid script.
@@ -572,8 +572,9 @@ contract shared with the v29 page templates:
   its arrow and announcement turn round. If the
   import fails (a deploy can remove the hashed chunk an open page expects), the page reloads once, remembered in
   `sessionStorage`; if that fails too, or the reload cannot be remembered, the listing controls are hidden.
-- **Directory script (`apps/web/src/scripts/directory.ts` → `assets/directory-<hash8>.js`)**: `/bags` only, by its own
-  `<script type="module">`, so no other page's script budget counts it. It builds the filters (style, carry, fabric and
+- **Directory script (`apps/web/src/scripts/bags.ts` → `assets/bags-<hash8>.js`)**: `/bags` only, so no other page's
+  script budget counts it. Its tag waits inert in a `<template>` that the controls insert, so it too loads after the first
+  paint (ADR-0051). It builds the filters (style, carry, fabric and
   volume) and the sort from the rows' data and writes the choice to the address, as
   `?style=…&carry=…&fabric=…&volume=20-24&sort=weight-asc`, a comma between a key's values. `volume` is whole litres,
   both ends included and fractions kept with the litre they start in (`20-24` is 20 up to but not 25; `50-` has no upper

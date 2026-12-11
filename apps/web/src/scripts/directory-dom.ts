@@ -3,7 +3,7 @@
  * rows' data, so the page carries none of their markup.
  */
 import type { State } from "./listing-rules.ts";
-import { compare, format, parse, passes, plan, SORT, VOLUME_BANDS, volumeLabel } from "./listing-rules.ts";
+import { compare, format, parse, passes, plan, read, SORT, VOLUME_BANDS, volumeLabel } from "./listing-rules.ts";
 
 const KEYS = ["fabric", "style", "carry", "volume"] as const;
 type Key = (typeof KEYS)[number];
@@ -28,7 +28,7 @@ const NAMES: Readonly<Record<string, string>> = { uhmwpe: "UHMWPE", ecopak: "Eco
 function label(key: Key, value: string): string {
   if (key === "volume") return volumeLabel(value);
   const words = value.replace(/[-_]/g, " ").replace(/^edc\b/, "EDC");
-  return NAMES[value] ?? words.charAt(0).toUpperCase() + words.slice(1);
+  return (Object.hasOwn(NAMES, value) && NAMES[value]) || words.charAt(0).toUpperCase() + words.slice(1);
 }
 
 /** Link values in the order the pills show them. */
@@ -48,7 +48,8 @@ function chosenIn(search: string): { chosen: Chosen; sort: string } {
 }
 
 const stateOf = (chosen: Chosen, sort: string): State | undefined =>
-  parse(`?${KEYS.map((key) => `${key}=${chosen[key].join()}`).join("&")}&sort=${sort}`);
+  // `read`, not `parse`, whose length limit is for links: this one is longer than the link it came from.
+  read(`?${KEYS.map((key) => `${key}=${chosen[key].join()}`).join("&")}&sort=${sort}`);
 
 /** Wires the directory. */
 export function initDirectory(doc: Document): void {
@@ -119,11 +120,13 @@ export function initDirectory(doc: Document): void {
     });
     for (const group of list.querySelectorAll<HTMLElement>("[data-group]")) {
       group.hidden = !group.querySelector("[data-model]:not([hidden])");
+      const jump = doc.querySelector(`.jump a[href="#${group.id}"]`)?.closest("li");
+      if (jump) jump.hidden = group.hidden;
     }
     const sorted = SORTS.find(([value]) => value !== "" && value === sort);
     const part = st && (st.g.length > 0 || st.v.length > 0) ? `${p.shown} of ` : "";
     count.textContent = `${part}${total}${sorted ? ` · ${sorted[1]}` : ""}`;
-    showAll.hidden = st === undefined;
+    showAll.hidden = ![p.hide, ...p.vhide].some((hidden) => hidden.includes(true));
     if (instead) instead.hidden = target?.hidden !== true;
     const { history, location } = view;
     try {
@@ -246,5 +249,3 @@ export function initDirectory(doc: Document): void {
   bar.dataset.ready = "";
   if (valid) swap(true);
 }
-
-if (typeof document !== "undefined") initDirectory(document);

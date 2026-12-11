@@ -526,22 +526,23 @@ export function initControls(doc: Document, options: ControlsOptions = {}): void
     if ((event as PageTransitionEvent).persisted) syncFromStorage();
   });
 
-  // Only load the listing island on pages that actually carry listing cards or a sortable table.
-  const hasListingSurface = doc.querySelector('[data-list="builds"], table[data-sortable]') !== null;
-  if (!hasListingSurface) return;
+  // The page's own script, if it has one (`assembleSite` in build/site.ts).
+  for (const late of doc.querySelectorAll("template")) late.after(late.content);
 
-  for (const el of doc.querySelectorAll<HTMLElement>('[data-controls="listing"]')) {
+  // Only load the listing island on pages that actually carry listing cards or a sortable table.
+  if (!doc.querySelector('[data-list="builds"], table[data-sortable]')) return;
+
+  const listingControls = () => doc.querySelectorAll<HTMLElement>('[data-controls="listing"]');
+  for (const el of listingControls()) {
     el.hidden = false;
   }
 
   const loadListing = options.loadListing ?? (() => import("./listing.ts"));
   // The island loads on first interaction with the listing controls or the sortable table (ADR-0017: the listing's
   // JavaScript before a widget opens is the controls script alone). A caller may also schedule it, as tests do.
-  const scheduleIdle = options.scheduleIdle;
 
   const session = options.session !== undefined ? options.session : safeSessionStorage();
   const reload = options.reload ?? (() => doc.defaultView?.location.reload());
-  const listingControls = () => doc.querySelectorAll<HTMLElement>('[data-controls="listing"]');
 
   // A deploy can remove the hashed island a page loaded before it (architecture doc, caching): a failed import
   // reloads the page once, remembered in sessionStorage so it cannot loop; if the reloaded page fails too, or the
@@ -600,6 +601,6 @@ export function initControls(doc: Document, options: ControlsOptions = {}): void
   };
 
   for (const type of INTERACTIONS) doc.addEventListener(type, onInteract, true);
-  scheduleIdle?.(() => triggerLoad());
+  options.scheduleIdle?.(() => triggerLoad());
   if (view?.history) keepPlace(doc, view);
 }

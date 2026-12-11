@@ -1,10 +1,10 @@
 import type { PublicModel } from "@cj/schema";
 import { render } from "@solidjs/web";
 import { afterEach, describe, expect, it } from "vitest";
-import { assembleSite, sitePages } from "../build/site.ts";
+import { assembleSite, edgeBytes, sitePages } from "../build/site.ts";
 import { BagsPage } from "../src/BagsPage.tsx";
 import { directorySections, mainListings, shortAddressRules } from "../src/directory.ts";
-import { initDirectory } from "../src/scripts/directory.ts";
+import { initDirectory } from "../src/scripts/directory-dom.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
 const [PACK, SMALL] = CATALOGUE.models as [PublicModel, PublicModel];
@@ -111,7 +111,7 @@ describe("the built page", () => {
       renderBody: (page) => `<main>${page.kind === "bags" && page.brief ? "brief" : filler}</main>`,
       css: "p{}",
       headers: "/*\n  Content-Security-Policy: default-src 'none'\n",
-      directorySrc: "/assets/directory-abcdefgh.js",
+      directorySrc: "/assets/bags-abcdefgh.js",
     });
     return site.files.get("bags.html") ?? "";
   };
@@ -126,22 +126,28 @@ describe("the built page", () => {
     return text;
   };
 
-  it("drops the weights only when it would pass 30,000 bytes", () => {
+  it("drops the weights only when the whole page, not its body alone, would pass 30,000 bytes", () => {
     expect(build("full")).toContain("full");
     expect(build(noise(80_000))).toContain("brief");
+    let last = "";
+    for (let size = 44_000; !last.includes("brief"); size += 50) {
+      const html = build(noise(size));
+      if (!html.includes("brief")) expect(edgeBytes(html), `${size}`).toBeLessThanOrEqual(30_000);
+      last = html;
+    }
   });
 
-  it("loads the directory's script, and refuses one that is not a built file", () => {
-    expect(build("full")).toContain('<script type="module" src="/assets/directory-abcdefgh.js"></script>');
-    expect(() =>
-      assembleSite({
-        pages: [],
-        renderBody: () => "",
-        css: "p{}",
-        headers: "",
-        directorySrc: "https://example.com/directory.js",
-      }),
-    ).toThrow(/directorySrc/);
+  it("is described by what it shows with or without the weights", () => {
+    expect(sitePages(CATALOGUE).find((page) => page.file === "bags.html")?.description).not.toMatch(/weight/i);
+  });
+
+  it("holds its script inert for the controls to insert, and refuses one that is not a built file", () => {
+    expect(build("full")).toContain(
+      '<template><script type="module" src="/assets/bags-abcdefgh.js"></script></template>',
+    );
+    expect(() => build("<TEMPLATE><script src=/x.js></script></TEMPLATE>")).toThrow(/<template>/);
+    const other = { pages: [], renderBody: () => "", css: "p{}", headers: "" };
+    expect(() => assembleSite({ ...other, directorySrc: "https://example.com/bags.js" })).toThrow(/directorySrc/);
   });
 
   it("shows a version list only where there is more than one, linking each on the bag's page", () => {
@@ -215,6 +221,58 @@ describe("the filters", () => {
       open(query);
       expect([off(apply()), off(get("[data-facets-open]"))], query).toEqual([true, false]);
     }
+  });
+
+  it("read a value named like a property of every object as one no bag has", () => {
+    for (const query of ["?fabric=constructor,x", "?style=constructor", "?carry=__proto__,toString"]) {
+      open(query);
+      expect(get("[data-facets]").hidden, query).toBe(false);
+      apply().click();
+      expect(shown(), query).toEqual([]);
+      expect(get("[data-facets-open]").getAttribute("aria-expanded"), query).toBe("true");
+    }
+  });
+
+  it("apply a link as long as one may be, whose unknown values match nothing", () => {
+    const values = Array.from({ length: 24 }, (_, i) => String(i).padStart(39, "a"));
+    const query = `?style=daypack&fabric=${values.join()}`;
+    expect(query).toHaveLength(981);
+    open(query);
+    apply().click();
+    expect(shown()).toEqual([]);
+    expect(location.search).not.toBe("");
+  });
+
+  it("offer the whole list only while a filter hides some of it", () => {
+    const showAll = () =>
+      [...document.querySelectorAll<HTMLElement>(".dir-count a")].some(
+        (a) => !a.hidden && a.textContent === "Show all",
+      );
+    for (const [query, offered] of [
+      ["?sort=weight-asc", false],
+      ["?volume=0-99", false],
+      ["?volume=0-20", true],
+      ["?style=travel-pack", true],
+    ] as const) {
+      open(query);
+      apply().click();
+      expect(showAll(), query).toBe(offered);
+    }
+    // Every bag shows; one of its versions does not.
+    open("?volume=18-18", [BAGS[0] as PublicModel, BAGS[3] as PublicModel]);
+    apply().click();
+    expect([shown().length, showAll()]).toEqual([2, true]);
+  });
+
+  it("hide the jump link to a section they hide, and bring it back", () => {
+    open("?style=travel-pack", [...BAGS, bag("tote", 12, { category: "tote", subStyles: [] })]);
+    const jumps = () =>
+      [...document.querySelectorAll<HTMLElement>(".jump li")].filter((li) => !li.hidden).map((li) => li.textContent);
+    expect(jumps()).toEqual(["Backpacks", "Totes"]);
+    apply().click();
+    expect(jumps()).toEqual(["Backpacks"]);
+    pill("Travel pack").click();
+    expect(jumps()).toEqual(["Backpacks", "Totes"]);
   });
 
   it("hide the versions that do not match in a bag that shows", () => {

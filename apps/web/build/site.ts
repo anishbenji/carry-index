@@ -114,7 +114,7 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
     {
       file: BAGS_FILE,
       title: `Bags · ${SITE}`,
-      description: "Bags by type and maker, with the volume and weight of each.",
+      description: "Bags by type and maker, with the volume of each.",
       page: { kind: "bags", models: catalogue.models },
       ...(main === undefined ? {} : { canonical: main }),
     },
@@ -382,7 +382,7 @@ export function assembleSite(options: {
   /** The listing's stylesheet; without it the listing takes `css`. */
   listingCss?: string;
   headers: string;
-  /** The directory's hashed script. Its own tag, since an import from the controls would count against every page. */
+  /** `/bags`'s hashed script, in a template there for the controls to insert. */
   directorySrc?: string;
   /** `_redirects` rules after the home redirect (`shortAddressRules`). */
   redirects?: string;
@@ -419,8 +419,9 @@ export function assembleSite(options: {
       );
     }
   }
-  if (options.directorySrc !== undefined && !ALLOWED_SCRIPT_SRC.test(options.directorySrc)) {
-    throw new Error(`directorySrc ${JSON.stringify(options.directorySrc)} must be a hashed /assets/*.js path`);
+  const { directorySrc } = options;
+  if (directorySrc !== undefined && !ALLOWED_SCRIPT_SRC.test(directorySrc)) {
+    throw new Error(`directorySrc ${JSON.stringify(directorySrc)} must be a hashed /assets/*.js path`);
   }
   // The sheets given, smallest first, as built (with the note extras) and as pages get them.
   const whole: Partial<Record<SheetName, string>> = { shared: options.css };
@@ -481,22 +482,32 @@ export function assembleSite(options: {
   for (const spec of options.pages) {
     if (files.has(spec.file)) throw new Error(`two pages write ${spec.file}`);
     const sheet = sheetOf(spec.page);
-    const sheetBytes = edgeBytes(served.get(sheet) ?? "");
-    let body = options.renderBody(spec.page);
-    if (spec.page.kind === "bags" && edgeBytes(body) + sheetBytes > DIRECTORY_BRIEF_BYTES) {
-      body = options.renderBody({ ...spec.page, brief: true });
-    }
-    if (spec.page.kind === "bags" && options.directorySrc !== undefined) {
-      body += `<script type="module" src="${options.directorySrc}"></script>`;
-    }
-    const docOptions: Parameters<typeof documentHtml>[0] = {
-      ...spec,
-      body,
-      css: sheet !== "shared" ? (served.get(sheet) as string) : needsNoteExtras(body) ? notes : lite,
+    // A script of the page's own stays inert in a template, so it starts only once the controls, after the first paint
+    // (ADR-0051), insert it. An `import()` in the controls would count it against every page.
+    const late =
+      spec.page.kind === "bags" && directorySrc !== undefined
+        ? `<template><script type="module" src="${directorySrc}"></script></template>`
+        : "";
+    const documentOf = (body: string): string => {
+      // The controls insert a page's template, so none but the build's own may be there.
+      if (/<template\b/i.test(body.replace(late, "")))
+        throw new Error(`${spec.file}: a page's body holds a <template>`);
+      const docOptions: Parameters<typeof documentHtml>[0] = {
+        ...spec,
+        body,
+        css: sheet !== "shared" ? (served.get(sheet) as string) : needsNoteExtras(body) ? notes : lite,
+      };
+      const snippet =
+        options.themeScript !== undefined && !usesUnits(body) ? options.themeScript : options.inlineScript;
+      if (snippet !== undefined) docOptions.inlineScript = snippet;
+      return documentHtml(docOptions);
     };
-    const snippet = options.themeScript !== undefined && !usesUnits(body) ? options.themeScript : options.inlineScript;
-    if (snippet !== undefined) docOptions.inlineScript = snippet;
-    const html = documentHtml(docOptions);
+    let body = options.renderBody(spec.page) + late;
+    let html = documentOf(body);
+    if (spec.page.kind === "bags" && edgeBytes(html) > DIRECTORY_BRIEF_BYTES) {
+      body = options.renderBody({ ...spec.page, brief: true }) + late;
+      html = documentOf(body);
+    }
     files.set(spec.file, html);
     const hashes = inlineHashes(html);
     for (const [kind, list, allowed] of [

@@ -372,7 +372,7 @@ tbody tr[hidden] {
   gap: 1rem;
   flex: 1 0 100%;
 }
-:is(.facets, .dir, .dir-count) [hidden],
+:is(.facets, .dir, .dir-count, .jump) [hidden],
 .facets[hidden] {
   display: none;
 }

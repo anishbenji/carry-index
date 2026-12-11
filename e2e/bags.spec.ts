@@ -111,7 +111,7 @@ test("filters by key, says how many show, and the address brings the choice back
 });
 
 test("the list stands alone when its script fails or scripts are off", async ({ page, browser, baseURL }) => {
-  await page.route(/\/assets\/directory-/, (route) => route.abort());
+  await page.route(/\/assets\/bags-/, (route) => route.abort());
   await page.goto(SHARED);
   await expect(rows(page).first()).toBeVisible();
   await expect(page.locator("[data-facets]")).toBeHidden();

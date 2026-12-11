@@ -282,8 +282,8 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       // checked with the larger, full snippet.
       const controls = scriptFiles.get("controls");
       if (allowed.has("controls") && !controls) this.error("cj-static-site: the controls script was not built");
-      const directory = scriptFiles.get("directory");
-      if (allowed.has("directory") && !directory) this.error("cj-static-site: the directory script was not built");
+      const directory = scriptFiles.get("bags");
+      if (allowed.has("bags") && !directory) this.error("cj-static-site: the directory script was not built");
       const boot = controls ? bootScript(`/${controls}`) : undefined;
       const themeBoot = controls ? themeBootScript(`/${controls}`) : undefined;
       const overBudget = bootSnippetsOverBudget({ boot, "theme-only boot": themeBoot });
@@ -296,7 +296,9 @@ export function staticSite(options: StaticSiteOptions): Plugin {
             `cj-static-site: content JS is ${controlsBytes + bootEdge} B at edge compression, over the 8 KB budget (ADR-0017)`,
           );
         }
-        const totalJsBytes = [...keptScripts.values()].reduce((sum, n) => sum + n, bootEdge);
+        const directoryBytes = keptScripts.get("bags") ?? 0;
+        // The listing's total: the directory's script is `/bags`'s alone, whose own total the size check holds.
+        const totalJsBytes = [...keptScripts.values()].reduce((sum, n) => sum + n, bootEdge - directoryBytes);
         if (totalJsBytes > LISTING_JS_BUDGET_BYTES) {
           this.error(
             `cj-static-site: listing JS is ${totalJsBytes} B at edge compression, over the 15 KB budget (ADR-0017)`,

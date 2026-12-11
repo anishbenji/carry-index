@@ -33,7 +33,7 @@ export default defineConfig({
       exporter: `${repo}packages/pipeline/src/cli/export.ts`,
       headers: `${app}public/_headers`,
       repo,
-      allowedScripts: ["controls", "listing", "directory"],
+      allowedScripts: ["controls", "listing", "bags"],
       notes: `${repo}content/materials`,
     }),
   ],
@@ -73,7 +73,7 @@ export default defineConfig({
         "styles-bag": "src/bag.css",
         "styles-listing": "src/listing.css",
         controls: "src/scripts/controls.ts",
-        directory: "src/scripts/directory.ts",
+        bags: "src/scripts/bags.ts",
       },
       output: {
         entryFileNames: "assets/[name]-[hash:8].js",
