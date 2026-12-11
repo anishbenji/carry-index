@@ -34,14 +34,16 @@ function builtPages(root: string): string[] {
 }
 
 describe("[slow] the apps/web build passes the gate", () => {
-  const out = tempDir("cj-web-build-");
+  // The build also writes beside its output folder, so that folder is inside the one deleted at the end.
+  const temp = tempDir("cj-web-build-");
+  const out = { root: join(temp.root, "client") };
   beforeAll(() => {
     execFileSync(VITE, ["build", "--outDir", out.root, "--emptyOutDir", "--logLevel", "error"], {
       cwd: WEB,
       encoding: "utf8",
     });
   }, 120_000);
-  afterAll(() => out.cleanup());
+  afterAll(() => temp.cleanup());
 
   test("[slow] the built output holds _headers, which passes every header rule, and the gate's check passes", {
     timeout: 120_000,
