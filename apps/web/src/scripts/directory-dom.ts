@@ -1,9 +1,8 @@
 /**
- * `/bags`'s filters and sort, and the button that applies a shared link's (ADR-0056). The pills are built from the
- * rows' data, so the page carries none of their markup.
+ * `/bags`'s filters and sort, and the button that applies a shared link's (ADR-0056). Volume pills reuse the build-time markup; the other groups are built from the rows' data.
  */
 import type { State } from "./listing-rules.ts";
-import { compare, format, parse, passes, plan, read, SORT, VOLUME_BANDS, volumeLabel } from "./listing-rules.ts";
+import { compare, format, parse, passes, plan, read, SORT, volumeLabel } from "./listing-rules.ts";
 
 const KEYS = ["fabric", "style", "carry", "volume"] as const;
 type Key = (typeof KEYS)[number];
@@ -136,11 +135,54 @@ export function initDirectory(doc: Document): void {
     }
   };
 
+  const from = panel.querySelector<HTMLInputElement>("#volume-from");
+  const to = panel.querySelector<HTMLInputElement>("#volume-to");
+  const error = panel.querySelector<HTMLElement>("#volume-error");
+  const volumeBox = panel.querySelector<HTMLFieldSetElement>("[data-volume-group]");
+  if (!from || !to || !error || !volumeBox) return;
+  let typed = false;
+  const message = (text = ""): void => {
+    error.textContent = text;
+    for (const input of [from, to]) {
+      if (text) input.setAttribute("aria-invalid", "true");
+      else input.removeAttribute("aria-invalid");
+    }
+  };
+  const clearFields = (): void => {
+    from.value = to.value = "";
+    typed = false;
+    message();
+  };
   let paint: (() => void) | undefined;
   const change = (): void => {
     commit();
     paint?.();
   };
+
+  const applyRange = (): void => {
+    if ([from, to].some((input) => input.validity.badInput || !/^(?:\d{1,3})?$/.test(input.value))) {
+      message("Use whole numbers from 0 to 999.");
+      return;
+    }
+    if (to.value && Number(from.value) > Number(to.value)) {
+      message("From must be no greater than To.");
+      return;
+    }
+    message();
+    if (!from.value && !to.value && !typed) return;
+    typed = !!(from.value || to.value);
+    chosen = { ...chosen, volume: typed ? [`${from.value || 0}-${to.value}`] : [] };
+    change();
+  };
+  for (const input of [from, to]) {
+    input.addEventListener("change", applyRange);
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        applyRange();
+      }
+    });
+  }
 
   /** Fills the panel: a fieldset of pills per key, then the sort. Returns what brings it up to date. */
   const build = (): (() => void) => {
@@ -148,28 +190,51 @@ export function initDirectory(doc: Document): void {
       const letter = key.charAt(0);
       const stored = rows.flatMap((row) => row.versions.flatMap((version) => version.tokens.split(" ")));
       const values = inOrder(key, [
-        ...(key === "volume" ? VOLUME_BANDS : stored.filter((t) => t.startsWith(letter)).map((t) => t.slice(1))),
-        ...linked.chosen[key],
+        ...(key === "volume"
+          ? [...panel.querySelectorAll<HTMLElement>("[data-volume]")].map((pill) => pill.dataset.volume ?? "")
+          : stored.filter((t) => t.startsWith(letter)).map((t) => t.slice(1))),
+        ...(key === "volume" && linked.chosen.volume.length === 1 ? [] : linked.chosen[key]),
       ]);
-      const box = doc.createElement("fieldset");
+      const box = key === "volume" ? volumeBox : doc.createElement("fieldset");
       box.className = "control-group";
-      const legend = doc.createElement("legend");
-      legend.textContent = LEGENDS[key];
+      if (key !== "volume") {
+        const legend = doc.createElement("legend");
+        legend.textContent = LEGENDS[key];
+        box.append(legend);
+      }
       const pills = values.map((value) => {
-        const pill = doc.createElement("button");
+        const pill =
+          key === "volume"
+            ? (box.querySelector<HTMLButtonElement>(`[data-volume="${value}"]`) ?? doc.createElement("button"))
+            : doc.createElement("button");
         pill.type = "button";
+        // Commit the field's blur inside click, after the pointer has reached its target: repainting on pointerdown
+        // could otherwise move the pill before pointerup and lose the click.
+        pill.addEventListener("pointerdown", (event) => {
+          if (doc.activeElement === from || doc.activeElement === to) event.preventDefault();
+        });
         pill.addEventListener("click", () => {
-          const had = chosen[key].includes(value);
+          pill.focus();
+          const had = chosen[key].includes(value) && !(key === "volume" && typed);
+          if (key === "volume") {
+            if (typed) chosen = { ...chosen, volume: [] };
+            clearFields();
+          }
           chosen = {
             ...chosen,
             [key]: had ? chosen[key].filter((other) => other !== value) : inOrder(key, [...chosen[key], value]),
           };
+          if (!typed)
+            chosen = {
+              ...chosen,
+              volume: chosen.volume.filter((value) => matching({ ...chosen, volume: [value] }) > 0),
+            };
           change();
           if (pill.hidden) openButton.focus();
         });
         return { value, pill };
       });
-      box.append(legend, ...pills.map(({ pill }) => pill));
+      box.append(...pills.map(({ pill }) => pill));
       return { key, box, pills };
     });
 
@@ -202,12 +267,12 @@ export function initDirectory(doc: Document): void {
         // A choice that cannot narrow the list is no choice.
         const useful = found.filter((n) => n > 0).length > 1 && found.some((n) => n > 0 && n < all);
         pills.forEach(({ value, pill }, i) => {
-          const pressed = chosen[key].includes(value);
+          const pressed = chosen[key].includes(value) && !(key === "volume" && typed);
           pill.textContent = `${label(key, value)} (${found[i]})`;
           pill.setAttribute("aria-pressed", String(pressed));
           pill.hidden = !pressed && !(useful && found[i] !== 0);
         });
-        box.hidden = pills.every(({ pill }) => pill.hidden);
+        box.hidden = key !== "volume" && pills.every(({ pill }) => pill.hidden);
       }
       select.value = sort;
       if (select.selectedIndex < 0) select.selectedIndex = 0;
@@ -236,6 +301,11 @@ export function initDirectory(doc: Document): void {
     const top = view.scrollY;
     const reading = target && onScreen(target);
     ({ chosen, sort } = linked);
+    clearFields();
+    if (chosen.volume.length === 1) {
+      [from.value = "", to.value = ""] = (chosen.volume[0] ?? "").split("-");
+      typed = true;
+    }
     swap(false);
     setOpen(true);
     commit();
@@ -245,6 +315,7 @@ export function initDirectory(doc: Document): void {
       target.scrollIntoView({ block: "nearest", behavior: "instant" });
   });
 
+  clearFields();
   bar.hidden = false;
   bar.dataset.ready = "";
   if (valid) swap(true);

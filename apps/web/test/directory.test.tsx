@@ -204,6 +204,173 @@ describe("the filters", () => {
   const apply = () => get("[data-facets-apply]");
   const off = (el: HTMLElement) => el.classList.contains("off");
 
+  const input = (name: string) => get(`#volume-${name}`) as HTMLInputElement;
+  const enter = (from: string, to: string) => {
+    input("from").value = from;
+    input("to").value = to;
+    input("to").dispatchEvent(new Event("change"));
+  };
+
+  it("keeps one empty live message rendered before and after validation", () => {
+    open("");
+    get("[data-facets-open]").click();
+    const message = get("#volume-error");
+    expect(message.hidden).toBe(false);
+    expect(message.getAttribute("role")).toBe("status");
+    expect(message.textContent).toBe("");
+    enter("30", "18");
+    expect(get("#volume-error")).toBe(message);
+    expect(message.textContent).toBe("From must be no greater than To.");
+    enter("", "");
+    expect(message.hidden).toBe(false);
+    expect(message.textContent).toBe("");
+  });
+
+  it("keeps pill and multi-range selections when blank or invalid fields are submitted or erased", () => {
+    for (const query of ["", "?volume=10-19,30-34"]) {
+      open(query);
+      if (query) apply().click();
+      else {
+        get("[data-facets-open]").click();
+        pill("20–24").click();
+      }
+      const before = { shown: shown(), search: location.search };
+      input("from").dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+      expect({ shown: shown(), search: location.search }).toEqual(before);
+      enter("30", "18");
+      expect({ shown: shown(), search: location.search }).toEqual(before);
+      enter("", "");
+      expect({ shown: shown(), search: location.search }).toEqual(before);
+      expect(get("#volume-error").textContent).toBe("");
+    }
+  });
+
+  it("never prunes shared zero-count ranges when sorting or submitting fields", () => {
+    open("?volume=900-910,950-960");
+    apply().click();
+    const sort = get("select") as HTMLSelectElement;
+    sort.value = "weight-asc";
+    sort.dispatchEvent(new Event("change"));
+    expect(location.search).toBe("?volume=900-910,950-960&sort=weight-asc");
+    expect(shown()).toEqual([]);
+    enter("", "");
+    expect(location.search).toBe("?volume=900-910,950-960&sort=weight-asc");
+    expect(shown()).toEqual([]);
+  });
+
+  it("clears restored fields before exposing a bare directory", () => {
+    history.replaceState(null, "", "/bags");
+    document.body.innerHTML = markup(BAGS);
+    input("from").value = "27";
+    input("to").value = "18";
+    initDirectory(document);
+    expect([input("from").value, input("to").value]).toEqual(["", ""]);
+    expect(shown()).toHaveLength(4);
+  });
+
+  it("pre-renders only occupied volume bands, counts bags once, and reuses the buttons on open", () => {
+    open("");
+    const before = [...document.querySelectorAll("[data-volume]")];
+    expect(before.map((el) => el.textContent)).toEqual(["10–19 L (2)", "20–24 L (1)", "30–34 L (2)"]);
+    get("[data-facets-open]").click();
+    expect([...document.querySelectorAll("[data-volume]")]).toEqual(before);
+    get("[data-facets-open]").click();
+    get("[data-facets-open]").click();
+    expect(document.querySelectorAll("[data-volume]")).toHaveLength(3);
+  });
+
+  it("applies typed bounds on change or Enter, replaces pills and keeps focus", () => {
+    open("");
+    get("[data-facets-open]").click();
+    pill("30–34").click();
+    input("from").focus();
+    input("from").value = "18";
+    input("from").dispatchEvent(new Event("input"));
+    expect(shown()).toEqual(["c30", "two"]);
+    input("to").value = "26";
+    input("from").dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", cancelable: true }));
+    expect(shown()).toEqual(["a18", "b24", "two"]);
+    expect(location.search).toBe("?volume=18-26");
+    expect(document.activeElement).toBe(input("from"));
+    expect(pills().some((el) => el.getAttribute("aria-pressed") === "true")).toBe(false);
+    pill("10–19").click();
+    expect([input("from").value, input("to").value]).toEqual(["", ""]);
+    expect(location.search).toBe("?volume=10-19");
+  });
+
+  it("allows either bound blank, both blank to clear, and no matches with Show all", () => {
+    open("");
+    get("[data-facets-open]").click();
+    enter("", "19");
+    expect(location.search).toBe("?volume=0-19");
+    expect(shown()).toEqual(["a18", "two"]);
+    enter("30", "");
+    expect(location.search).toBe("?volume=30-");
+    expect(shown()).toEqual(["c30", "two"]);
+    enter("999", "999");
+    expect(shown()).toEqual([]);
+    expect(get("[data-count]").textContent).toBe("0 of 4 bags");
+    expect(
+      [...document.querySelectorAll<HTMLAnchorElement>(".dir-count a")].some(
+        (a) => !a.hidden && a.textContent === "Show all",
+      ),
+    ).toBe(true);
+    enter("", "");
+    expect(location.search).toBe("");
+    expect(shown()).toHaveLength(4);
+  });
+
+  it("ties invalid bounds to the fields and leaves the last list and address intact", () => {
+    open("");
+    get("[data-facets-open]").click();
+    enter("18", "26");
+    for (const [from, to] of [
+      ["27", "18"],
+      ["-1", "26"],
+      ["1.5", "26"],
+      ["0", "1000"],
+    ]) {
+      enter(from as string, to as string);
+      expect(shown()).toEqual(["a18", "b24", "two"]);
+      expect(location.search).toBe("?volume=18-26");
+      expect(input("from").getAttribute("aria-invalid")).toBe("true");
+      expect(input("from").getAttribute("aria-describedby")).toBe("volume-error");
+      expect(get("#volume-error").hidden).toBe(false);
+    }
+    enter("18", "26");
+    expect(input("from").hasAttribute("aria-invalid")).toBe(false);
+    expect(get("#volume-error").hidden).toBe(false);
+    expect(get("#volume-error").textContent).toBe("");
+  });
+
+  it("fills single shared ranges including old links, and preserves disjoint shared ranges with blank fields", () => {
+    for (const value of ["18-26", "18-", "35-39", "50-"]) {
+      open(`?volume=${value}`);
+      apply().click();
+      expect([input("from").value, input("to").value]).toEqual(value.split("-"));
+      expect(location.search).toBe(`?volume=${value}`);
+    }
+    open("?volume=10-19,25-29");
+    apply().click();
+    expect([input("from").value, input("to").value]).toEqual(["", ""]);
+    expect(location.search).toBe("?volume=10-19,25-29");
+    expect(shown()).toEqual(["a18", "two"]);
+    enter("18", "26");
+    expect(location.search).toBe("?volume=18-26");
+  });
+
+  it("clears an occupied preset when another filter leaves it no bag", () => {
+    open("");
+    get("[data-facets-open]").click();
+    pill("10–19").click();
+    pill("20–24").click();
+    pill("Travel pack").click();
+    expect(location.search).toBe("?style=travel-pack&volume=20-24");
+    expect(shown()).toEqual(["b24"]);
+    expect(pill("20–24").getAttribute("aria-pressed")).toBe("true");
+    expect(document.querySelector('[data-volume="10-19"]')?.getAttribute("aria-pressed")).toBe("false");
+  });
+
   it("leave the list as built until a shared link is applied", () => {
     open("?volume=16-19&sort=capacity-desc");
     expect(shown()).toEqual(["a18", "b24", "c30", "two"]);
@@ -315,7 +482,9 @@ describe("the filters", () => {
     apply().click();
     expect(shown()).toEqual([]);
     expect(get("[data-group]").hidden).toBe(true);
-    expect(pills().map((button) => button.getAttribute("aria-pressed"))).toEqual(["true", "true"]);
+    expect(pills().map((button) => button.getAttribute("aria-pressed"))).toEqual(["true"]);
+    expect([input("from").value, input("to").value]).toEqual(["0", "5"]);
+    expect(location.search).toBe("?style=tote&volume=0-5");
   });
 
   it("offer a sort a link asks for, and go back to the page's order", () => {
