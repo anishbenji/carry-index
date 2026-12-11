@@ -146,3 +146,14 @@ test("long gallery descriptions keep the photo and current credit inside the vie
     expect((bounds?.y ?? 0) + (bounds?.height ?? 0)).toBeLessThanOrEqual((strip?.y ?? 0) + (strip?.height ?? 0) + 1);
   }
 });
+
+test("photo-free desktop sketches stay at the top of their column", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await gotoReady(page, "/bags/ula-cicada-22l");
+  const draw = page.locator("div.card .draw");
+  const panel = await draw.boundingBox();
+  const views = await draw.locator(".v-fs").boundingBox();
+  const caption = await draw.locator(".fig-cap").boundingBox();
+  expect(views?.y).toBeLessThanOrEqual((panel?.y ?? 0) + 2);
+  expect(caption?.y).toBeLessThanOrEqual((panel?.y ?? 0) + 300);
+});

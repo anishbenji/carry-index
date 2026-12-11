@@ -2,7 +2,7 @@
 div.card .draw {
   padding: 0;
   display: grid;
-  grid-template-rows: 1fr auto;
+  grid-template-rows: auto auto 1fr;
   grid-template-columns: minmax(0, 1fr);
 }
 div.card .draw .dviews {
@@ -72,6 +72,7 @@ div.card .vsw input {
   align-items: stretch;
 }
 div.card .media .draw {
+  grid-template-rows: 1fr auto;
   flex: 0 0 86%;
   height: auto;
   min-height: calc(var(--ph) + 2.0625rem);
@@ -311,6 +312,11 @@ div.card .media .draw .dviews {
 }
 /* Older engines show every drawing pair instead of overlaying the grid's two alternatives. */
 @supports not selector(:has(*)) {
+  div.card .draw,
+  div.card .media .draw {
+    grid-template-rows: auto;
+    align-content: start;
+  }
   div.card .draw .dviews {
     grid-area: auto;
   }
