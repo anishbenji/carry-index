@@ -541,9 +541,6 @@ function mountListingSurface(doc: Document, view: (Window & typeof globalThis) |
   const hasListingSurface = doc.querySelector('[data-list="builds"], table[data-sortable]') !== null;
   if (!hasListingSurface) return;
 
-  // Only load the listing island on pages that actually carry listing cards or a sortable table.
-  if (!doc.querySelector('[data-list="builds"], table[data-sortable]')) return;
-
   const listingControls = () => doc.querySelectorAll<HTMLElement>('[data-controls="listing"]');
   for (const el of listingControls()) {
     el.hidden = false;

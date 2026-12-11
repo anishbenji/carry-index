@@ -525,8 +525,8 @@ contract shared with the v29 page templates:
   and the font; a bag page 3 counted, the page, the font and its LCP sketch). It uses `import()`, not an appended
   `<script type="module">` as ADR-0051 describes, because a script element's `src` is a Trusted Types sink the policy
   refuses (see the policy under "Stylesheets" below); the timing is the same
-  ([amendment to ADR-0051](adr/amendments/0051-controls-import.md), proposed, pending the owner). With the controls
-  path in it the full snippet is 999 bytes (866 bytes without; `Buffer.byteLength`, 11 Dec 2026); its last units pass
+  ([amendment to ADR-0051](adr/amendments/0051-controls-import.md), proposed, pending the owner). The
+  listing's snippet, the longest, is 907 bytes with its script's path (`Buffer.byteLength`, 11 Dec 2026); its last units pass
   shares the controls loader's ready-state handler, and is the last: it disarms the pass, so the change to "complete"
   (or a frame still queued) never swaps a label again and cannot undo a switch to metric made by the controls in the
   meantime. The build stops if either snippet it ships, with its controls path, is not under 1000 bytes
