@@ -78,9 +78,26 @@ test("a shared link's button works from the keyboard and keeps the reader's plac
   const row = page.locator("#bag-ula-dragonfly-36l");
   await expect(row).toBeInViewport();
   await apply(page).focus();
+  const top = await page.evaluate(() => scrollY);
   await page.keyboard.press("Enter");
   await expect(toggle(page)).toBeFocused();
+  expect(await page.evaluate(() => scrollY)).toBe(top);
   await expect(row).toBeVisible();
+});
+
+test("applying shared filters keeps an on-screen bag in view", async ({ page }) => {
+  await gotoReady(page, "/bags?sort=weight-desc#bag-aer-city-pack-2");
+  const row = page.locator("#bag-aer-city-pack-2");
+  const button = apply(page);
+  await button.focus();
+  const height = await row.evaluate((el) => Math.ceil(el.getBoundingClientRect().bottom + scrollY) + 1);
+  await page.setViewportSize({ width: page.viewportSize()?.width ?? 1280, height });
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect(button).toBeInViewport();
+  await expect(row).toBeInViewport();
+  await page.keyboard.press("Enter");
+  await expect(toggle(page)).toBeFocused();
+  await expect(row).toBeInViewport();
 });
 
 test("links the bag an address names when the filters leave it out", async ({ page }) => {
@@ -112,7 +129,9 @@ test("filters by key, says how many show, and the address brings the choice back
 
 test("the list stands alone when its script fails or scripts are off", async ({ page, browser, baseURL }) => {
   await page.route(/\/assets\/bags-/, (route) => route.abort());
+  const failed = page.waitForEvent("requestfailed", (request) => /\/assets\/bags-/.test(request.url()));
   await page.goto(SHARED);
+  await failed;
   await expect(rows(page).first()).toBeVisible();
   await expect(page.locator("[data-facets]")).toBeHidden();
   const context = await browser.newContext({ javaScriptEnabled: false, ...(baseURL ? { baseURL } : {}) });
