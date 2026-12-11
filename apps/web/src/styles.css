@@ -73,6 +73,8 @@
   margin: 0;
 }
 body {
+  /* The sheet's top margin must not move the body after a partial response paints it. */
+  display: flow-root;
   /* A word wider than its column (a long name at 200% text on a phone) wraps instead of widening the page. */
   overflow-wrap: break-word;
   background: var(--paper);
@@ -342,6 +344,8 @@ tbody th[scope="row"] {
     flex: 1 0 100%;
     column-gap: 0.5rem;
     letter-spacing: 0.05em;
+    /* The wordmark and links occupy separate lines here. Reserve the links' row as the header arrives. */
+    min-block-size: calc(1lh + 0.9375rem * 1.2 + 4 * var(--nav-link-padding-block));
   }
   .site .controls {
     column-gap: 0.375rem;

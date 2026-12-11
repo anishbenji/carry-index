@@ -78,7 +78,32 @@ for (const width of [412, 1280, 1350]) {
 }
 
 for (const listing of [LISTING, "/backpacks"]) {
-  for (const width of [412, 1280, 1350]) {
+  test(`the content below the phone header on ${listing} has room for late navigation links`, async ({ page }) => {
+    await page.setViewportSize({ width: 412, height: 900 });
+    await page.route(
+      `**${listing}`,
+      async (route) => {
+        const response = await route.fetch();
+        const whole = await response.text();
+        // Keep the controls and main content so the layout can show what reserving the links' row prevents.
+        const beforeLinks = /(<nav class="topnav"[^>]*><a class="wordmark"[^>]*>Carry Journal<\/a>)[\s\S]*?(<\/nav>)/;
+        if (!beforeLinks.test(whole)) throw new Error("Could not find the navigation in the response");
+        await route.fulfill({ response, body: whole.replace(beforeLinks, "$1$2") });
+      },
+      { times: 1 },
+    );
+    const links = page.locator(".topnav a");
+    const mainY = () => page.locator("header.site + main").evaluate((main) => main.getBoundingClientRect().y);
+    await page.goto(listing);
+    await expect(links).toHaveCount(1);
+    const partialY = await mainY();
+
+    await page.goto(listing);
+    await expect(links).toHaveCount(5);
+    expect(partialY, "main position before the navigation links arrive").toBe(await mainY());
+  });
+
+  for (const width of [1280, 1350]) {
     test(`a partly delivered wordmark on ${listing} is already in place at ${width} px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.route(
