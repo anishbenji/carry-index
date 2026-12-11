@@ -18,7 +18,9 @@ import { US_TIME_ZONE } from "./prefs.ts";
  * Behaviour:
  * - Both set `:root[data-js]` to "1" and the address's fragment, so "1" on a bare address and "1#about" on a section
  *   link, which `listing.css` lays out in full from the first frame (a section the browser meets only after it has
- *   painted would otherwise move the page).
+ *   painted would otherwise move the page). The history entry's state follows: on a return to the listing it is the
+ *   reader's place, "#place;…", so that page is laid out in full too until the controls have put the reader back
+ *   (`keepPlace` in `controls-dom.ts`, which takes the place off again).
  * - Both set `:root[data-theme="light"|"dark"]` synchronously if saved; they omit the theme
  *   attribute otherwise so `prefers-color-scheme` wins.
  * - The full snippet also picks the units (docs/units.md, rule 7): the saved choice, or with none, imperial when the
@@ -76,7 +78,7 @@ const IMPERIAL_OR_US_ZONE = `^(imperial|${US_TIME_ZONE.source.slice(2)}`;
 // pass reuses them for the dataset and the metric text (the budget has no bytes for two more names).
 function unitsPart(hasPath: boolean): string {
   return (
-    'u=l.getItem("cj-units")}catch{}try{' +
+    'u=l["cj-units"]}catch{}try{' +
     'try{u!="metric"&&u!="imperial"&&(u=Temporal.Now.timeZoneId())}catch{u=Intl.DateTimeFormat().resolvedOptions().timeZone}' +
     `if(/${IMPERIAL_OR_US_ZONE}/.test(u)){` +
     'S.units="imperial";' +
@@ -103,16 +105,16 @@ function composeBoot(units: boolean, controlsPath?: string): string {
     "S=D.documentElement.dataset",
     ...(units || hasPath ? ["A=requestAnimationFrame"] : []),
     ...(hasPath
-      ? ["T=setTimeout", "s", `g=()=>s||(s=import("${controlsPath}"))`, "h=onload=()=>D.hidden?g():A(()=>T(g))"]
+      ? ["T=setTimeout", "s", `g=()=>s||=import("${controlsPath}")`, "h=onload=()=>D.hidden?g():A(()=>T(g))"]
       : []),
     ...(units ? ['L=()=>D.readyState>"k"', "u", "f", "e", "p"] : []),
     "l",
     "t",
   ];
   // A block, not a function: `let` keeps the names off `window` in fewer bytes.
-  const head = `{let ${vars.join(",")};S.js=1+location.hash;`;
+  const head = `{let ${vars.join(",")};S.js=1+location.hash+[history.state];`;
   // With units and a path, the one ready state handler also runs the last units pass (`f`, set only when imperial).
-  const load = hasPath ? `D.onreadystatechange=()=>${units ? `{f&&f();T(h,${LOAD_CAP})}` : `T(h,${LOAD_CAP})`};` : "";
+  const load = hasPath ? `D.onreadystatechange=()=>${units ? `T(h,${LOAD_CAP},f&&f())` : `T(h,${LOAD_CAP})`};` : "";
   return `${head}${load}${THEME}${units ? unitsPart(hasPath) : ""}${TAIL}`;
 }
 
