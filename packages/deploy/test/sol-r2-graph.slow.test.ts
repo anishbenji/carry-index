@@ -125,9 +125,10 @@ describe("[slow] the build-graph check with the real Vite (S2-4)", () => {
     "[slow] the real apps/web build writes a report the gate accepts for that build (positive control)",
     SLOW,
     async () => {
-      const out = tempDir("cj-web-graph-");
-      temps.push(out);
-      extra.push(graphReportPath(out.root));
+      // The build also writes beside its output folder, so that folder is inside the one deleted afterwards.
+      const temp = tempDir("cj-web-graph-");
+      temps.push(temp);
+      const out = { root: join(temp.root, "client") };
       const built = spawnSync(VITE, ["build", "--outDir", out.root, "--emptyOutDir", "--logLevel", "error"], {
         cwd: WEB,
         encoding: "utf8",
