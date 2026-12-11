@@ -424,7 +424,9 @@ describe("assembleSite", () => {
       page.kind === "home" ? `<main>${page.backpacks}</main>` : fakeRender(page);
     const options = { renderBody, css: "p{}", headers: HEADERS };
     const withoutCategory = pages.filter(({ file }) => file !== "backpacks.html");
-    expect(assembleSite({ ...options, pages: withoutCategory }).files.get("index.html")).toContain("<main>false</main>");
+    expect(assembleSite({ ...options, pages: withoutCategory }).files.get("index.html")).toContain(
+      "<main>false</main>",
+    );
     expect(assembleSite({ ...options, pages }).files.get("index.html")).toContain("<main>true</main>");
   });
 

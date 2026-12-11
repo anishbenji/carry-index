@@ -596,7 +596,10 @@ export function assembleSite(options: {
       const page = spec.page;
       const render = (treatment: NonNullable<typeof page.treatment>, models: typeof page.models) =>
         options.renderBody({ ...page, treatment, models }) + late;
-      const treatment = chooseBackpackCards(page.models, (treatment, models) => documentOf(render(treatment, models)).html);
+      const treatment = chooseBackpackCards(
+        page.models,
+        (treatment, models) => documentOf(render(treatment, models)).html,
+      );
       if (treatment !== "slim") {
         body = render(treatment, page.models);
         ({ html, css } = documentOf(body));
