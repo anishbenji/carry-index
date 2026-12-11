@@ -26,5 +26,7 @@ export default defineConfig({
     url: `http://127.0.0.1:${PORT}/uhmwpe-backpacks`,
     reuseExistingServer: false,
     timeout: 60_000,
+    // Playwright kills the server outright by default, before e2e/serve.ts can delete its sealed folder.
+    gracefulShutdown: { signal: "SIGTERM", timeout: 10_000 },
   },
 });
