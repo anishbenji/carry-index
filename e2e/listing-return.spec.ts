@@ -171,7 +171,8 @@ for (const width of [390, 1280]) {
     await expectBackAt(page, after);
     await page.goto(ABOUT);
     const ran = controlsRun(page);
-    await page.evaluate(() => history.go(-2));
+    // In a timer, so the navigation can't start before `evaluate` has its answer.
+    await page.evaluate(() => void setTimeout(() => history.go(-2)));
     await ran;
     await expect(page).toHaveURL(new RegExp(`${LISTING}$`));
     await expectBackAt(page, before);
