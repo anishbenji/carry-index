@@ -349,7 +349,9 @@ const pitchAttributions: Record<string, string> = {
 staticTest("pitch attribution cases cover every real bag page", async ({ page }) => {
   await page.goto("/uhmwpe-backpacks");
   const slugs = await page.locator("#packs .card").evaluateAll((cards) => cards.map((card) => card.id.slice(4)));
-  expect(slugs.sort()).toEqual(Object.keys(pitchAttributions).sort());
+  expect(slugs.sort((a, b) => a.localeCompare(b))).toEqual(
+    Object.keys(pitchAttributions).sort((a, b) => a.localeCompare(b)),
+  );
 });
 
 for (const [slug, attribution] of Object.entries(pitchAttributions)) {
