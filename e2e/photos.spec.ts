@@ -5,10 +5,21 @@ import { gotoReady, watch } from "./ready.ts";
 
 test("gallery keeps its space and captions, opens ordered slides and restores keyboard focus", async ({ page }) => {
   const problems = await watch(page);
+  await page.addInitScript(() => {
+    let cls = 0;
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) {
+        const shift = entry as PerformanceEntry & { value: number; hadRecentInput: boolean };
+        if (!shift.hadRecentInput) cls += shift.value;
+      }
+      document.documentElement.dataset.galleryCls = String(cls);
+    }).observe({ type: "layout-shift", buffered: true });
+  });
   await syntheticGallery(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await gotoReady(page, PHOTO_PAGE);
   const media = page.locator(".media");
+  expect(await page.evaluate(() => Number(document.documentElement.dataset.galleryCls ?? 0))).toBe(0);
   const height = await media.evaluate((el) => el.getBoundingClientRect().height);
   await page.getByRole("checkbox", { name: /Back & ¾ views/ }).check();
   expect(await media.evaluate((el) => el.getBoundingClientRect().height)).toBeCloseTo(height, 1);
@@ -16,6 +27,7 @@ test("gallery keeps its space and captions, opens ordered slides and restores ke
   await opening.click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
+  expect(await dialog.locator("ul").evaluate((el) => getComputedStyle(el).scrollBehavior)).toBe("auto");
   const viewerBox = await dialog.boundingBox();
   expect(viewerBox?.x).toBe(0);
   expect(viewerBox?.y).toBe(0);
@@ -84,3 +96,35 @@ test("photos remain plain links without script and all photos are available", as
   await expect(page).toHaveURL(/\/photos\//);
   await context.close();
 });
+
+for (const slug of ["ula-cicada-22l", "aer-travel-pack-4-35l"]) {
+  test(`the narrower gallery drawing panel fits ${slug} on phones`, async ({ page }) => {
+    await syntheticGallery(page, slug);
+    for (const width of [320, 350, 380, 390, 410, 430]) {
+      await page.setViewportSize({ width, height: 900 });
+      await gotoReady(page, PHOTO_PAGE);
+      const draw = page.locator(".media .draw");
+      const initial = await draw.boundingBox();
+      for (const checked of [false, true]) {
+        await page.getByRole("checkbox", { name: /Back & ¾ views/ }).setChecked(checked);
+        const bounds = await draw.evaluate((el) => {
+          const box = el.getBoundingClientRect();
+          return {
+            height: box.height,
+            parts: [...el.querySelectorAll(".dviews img, .dviews .dim")]
+              .filter((part) => part.checkVisibility())
+              .map((part) => {
+                const b = part.getBoundingClientRect();
+                return { left: b.left - box.left, right: box.right - b.right };
+              }),
+          };
+        });
+        expect(bounds.height).toBeCloseTo(initial?.height ?? 0, 1);
+        for (const part of bounds.parts) {
+          expect(part.left).toBeGreaterThanOrEqual(-1);
+          expect(part.right).toBeGreaterThanOrEqual(-1);
+        }
+      }
+    }
+  });
+}

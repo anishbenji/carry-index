@@ -1057,7 +1057,8 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
                 drawing={props.drawing}
                 pxPerMm={props.pxPerMm}
               />
-              <ul class="photos">
+              {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role from a list styled with list-style: none (G4). */}
+              <ul class="photos" role="list">
                 <For each={model.photos}>
                   {(photo) => (
                     <li class={`pt-${photo.trim.left}-${photo.trim.right}`}>

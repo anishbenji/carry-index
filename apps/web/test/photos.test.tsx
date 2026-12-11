@@ -67,3 +67,12 @@ it("keeps the EDX photo's validated credit backlink on its page and labels only 
   expect(root.querySelector("[data-photo-credit]")?.hasAttribute("hidden")).toBe(true);
   dispose();
 });
+
+it("reserves an empty single-version caption without adding visible wording", () => {
+  const root = document.createElement("div");
+  const model = { ...CATALOGUE.models[1], photos: [{ ...PHOTO, tile_label: "" }] } as PublicModel;
+  const dispose = render(() => <BagCard model={model} drawing={undefined} />, root);
+  expect(root.querySelector(".photo-caption")?.textContent).toBe("\u00a0");
+  expect(root.querySelector(".photos")?.getAttribute("role")).toBe("list");
+  dispose();
+});
