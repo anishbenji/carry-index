@@ -4,5 +4,6 @@
 
 ### Changed
 
-- The sketch caption has a compact view switch, and phone sketches fill more of their panel.
-- Line drawings follow the system’s contrast theme.
+- On bags with several versions, photos follow the chosen version.
+- Line drawings follow the theme’s colours, high-contrast modes included.
+- Drawing captions name the view.
