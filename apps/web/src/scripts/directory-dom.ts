@@ -92,6 +92,7 @@ export function initDirectory(doc: Document): void {
   const linked = chosenIn(valid ? format(valid) : "");
   let chosen: Chosen = { fabric: [], style: [], carry: [], volume: [] };
   let sort = "";
+  let markedFilter = "";
 
   const total = count.textContent ?? "";
   const beside = (text: string, href: string): HTMLAnchorElement => {
@@ -139,6 +140,17 @@ export function initDirectory(doc: Document): void {
         if (next) next.checked = true;
       }
     });
+    if (backpacks) {
+      const filter = st && (st.g.length > 0 || st.v.length > 0) ? format({ ...st, o: "" }) : "";
+      if (filter !== markedFilter) {
+        markedFilter = filter;
+        const table = doc.querySelector<HTMLTableElement>("#table table");
+        if (table) {
+          table.toggleAttribute("data-mark-filtered", filter !== "");
+          table.dispatchEvent(new view.Event("comparison-filter", { bubbles: true }));
+        }
+      }
+    }
     for (const group of list.querySelectorAll<HTMLElement>("[data-group]")) {
       group.hidden = !group.querySelector("[data-model]:not([hidden])");
       const jump = doc.querySelector(`.jump a[href="#${group.id}"]`)?.closest("li");

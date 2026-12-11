@@ -97,6 +97,9 @@ it("prints equal ends once, lists currencies separately and shows every differen
     expect(row?.children[4]?.querySelector(".u-i .figure.best .mk.worst")?.textContent).toBe("○");
     expect(text(row?.children[5])).toBe("$222 / CHF 220 / CHF 224");
     expect(doc.querySelector('th[data-sort-key="price"]')).toBeNull();
+    expect(text(doc.querySelector("#table > p.lede"))).toBe(
+      "In the Weight and g/LL/lb columns, ● marks the best figure and ○ the weakest.",
+    );
     expect(text(row?.children[8])).toBe("15.5″ / 16″ unverified");
     expect(text(row?.children[9])).toBe("Clamshell / Roll top unverified");
   });

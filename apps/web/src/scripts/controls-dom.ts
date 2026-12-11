@@ -52,7 +52,7 @@ function tryStorage(run: () => void): boolean {
 const mountedDocs = new WeakSet<Document>();
 
 /** The events that load the listing island on first interaction with its controls or the sortable table. */
-const INTERACTIONS = ["pointerdown", "focusin", "change", "click"] as const;
+const INTERACTIONS = ["pointerdown", "focusin", "change", "click", "comparison-filter"] as const;
 
 /** The theme button's word for each choice, and the choice its next press makes: Auto, Light, Dark, Auto. */
 export const THEME_LABELS: Readonly<Record<ThemeChoice, string>> = { system: "Auto", light: "Light", dark: "Dark" };
