@@ -1,7 +1,7 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
 import {
   articleFromMarkdown,
   CONTENT_SIGNALS_PREAMBLE,
@@ -212,8 +212,20 @@ describe("articleFromMarkdown", () => {
   });
 });
 
+const made: string[] = [];
+// Some folders are made while the tests are collected, outside any test, so they all go at the end of the file.
+afterAll(() => {
+  for (const dir of made.splice(0)) rmSync(dir, { recursive: true, force: true });
+});
+
+function tempDir(prefix: string): string {
+  const dir = mkdtempSync(join(tmpdir(), prefix));
+  made.push(dir);
+  return dir;
+}
+
 function contentDir(): string {
-  const dir = mkdtempSync(join(tmpdir(), "cj-content-"));
+  const dir = tempDir("cj-content-");
   mkdirSync(join(dir, "articles"));
   for (const s of SHEETS) {
     writeFileSync(join(dir, `${s.id}.md`), NOTE);
@@ -466,7 +478,7 @@ describe("the figures together stay within a count and a byte budget (35 r15, P2
 
 describe("the notes are read through the guarded reader (35 r9, P1)", () => {
   it("refuses an article that is a link, naming it", async () => {
-    const { rmSync, symlinkSync } = await import("node:fs");
+    const { symlinkSync } = await import("node:fs");
     const dir = contentDir();
     const article = join(dir, "articles", "ultra.md");
     const elsewhere = join(dir, "research", "x.md");
@@ -484,8 +496,8 @@ describe("the notes are read through the guarded reader (35 r9, P1)", () => {
   });
 
   it("refuses a link between the repository root and the notes folder", async () => {
-    const { mkdirSync, mkdtempSync, symlinkSync } = await import("node:fs");
-    const root = mkdtempSync(join(tmpdir(), "cj-content-root-"));
+    const { mkdirSync, symlinkSync } = await import("node:fs");
+    const root = tempDir("cj-content-root-");
     mkdirSync(join(root, "content"));
     symlinkSync(contentDir(), join(root, "content", "materials"));
     expect(() => loadContent(join(root, "content", "materials"), root)).toThrow(/it is a link$/);
@@ -635,7 +647,7 @@ describe("loadContent names the research note a problem is in, never its text (3
   });
 
   it("refuses a folder outside the repository root", () => {
-    const root = mkdtempSync(join(tmpdir(), "cj-content-root-"));
+    const root = tempDir("cj-content-root-");
     expect(() => loadContent(contentDir(), root)).toThrow(
       /^\(a name of 2 characters\)\/cj-content-[^/]+: it is not a plain folder inside the root$/,
     );
