@@ -231,6 +231,14 @@ main > section,
   gap: 0.125rem;
   font-size: 0.8125rem;
 }
+.pitch {
+  padding: 0.75rem 1.25rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.875rem;
+}
+.pitch-by {
+  overflow-wrap: anywhere;
+}
 /* The build switch and the views switch: native inputs, drawn as pills. The input has no look of its own and covers
    its pill exactly, so it takes the click and draws the focus ring in the pill's shape; the pill shows the state, and
    a margin above and below it takes touches too (44 px in all). */

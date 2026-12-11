@@ -290,3 +290,29 @@ test("C4 needs the complete zip sizes and a credit in each CT21 Lite pane", asyn
     expect(() => checkEdit(edit, original, card)).toThrow(`C4 ${edit.bag} ${version} listing Zips`);
   }
 });
+
+test("the attributed pitch appears once and keeps its printed figures when units change", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.goto("/uhmwpe-backpacks");
+  const model = page.locator("#bag-db-weigh-lighter-hugger-30l");
+  const pitch = model.locator(".pitch");
+  await expect(pitch).toHaveCount(1);
+  await expect(pitch.getByRole("link", { name: /From Db Journey’s product page/ })).toHaveAttribute(
+    "href",
+    "https://dbjourney.com/en-us/products/weigh-lighter-hugger-backpack-30l-weigh-darker",
+  );
+  await expect(pitch).toContainText("520 g");
+  const before = await pitch.textContent();
+  const weight = model.locator(".specs div", { has: page.locator("dt", { hasText: /^Weight$/ }) }).locator("dd");
+  await expect(weight).toHaveText("520 g");
+  await page.locator('[data-units-set="imperial"]').click();
+  await expect(weight).toHaveText("1.15 lb");
+  await expect(pitch).toHaveText(before ?? "");
+
+  await model.locator(".card-link").click();
+  const bagPitch = page.locator(".spec-sheet .pitch");
+  await expect(bagPitch).toHaveCount(1);
+  await expect(bagPitch).toContainText("520 g");
+  const overflow = await bagPitch.evaluate((el) => el.scrollWidth - el.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(1);
+});

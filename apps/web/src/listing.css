@@ -663,7 +663,8 @@ th[aria-sort="descending"] .sort-ind::after {
 /* Below the fold, cards and sections with reserved heights are laid out and painted as they near the viewport
    (site audit P-7). The comparison table is skipped only when its scroll box is capped on narrow screens. At wider
    widths, the natural height accounts for rows wrapping at different widths across fonts and platforms.
-   Reserves use the mean card and section heights measured in Chromium in Archivo, in both unit systems.
+   Reserves use the mean card and section heights measured in Chromium in Archivo, in both unit systems. The cards'
+   were measured before the pitch line, which makes a card about 55 px taller on a wide screen and 105 px on a phone.
    `auto` keeps a box's real height once it has been drawn.
    A typical height, not the tallest: when cards are drawn, what lies below stays put rather than jumping by thousands
    of pixels. Find in page, the jump links to `#bag-…` and the sort and filter island reach skipped content as usual.

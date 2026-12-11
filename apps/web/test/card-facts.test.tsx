@@ -195,3 +195,27 @@ it.each([
   });
   expect(result).toEqual({ text: expected, sources: [oldSource, source] });
 });
+
+it("shows the pitch with its source link on both cards, and its archived copy on the bag's page only", () => {
+  const base = CATALOGUE.models[1];
+  if (!base) throw new Error("fixture model missing");
+  const pitchSource = {
+    ...source,
+    name: "Example Maker",
+    url: "https://example.org/pitch",
+    archived: "https://archive.example.org/pitch",
+  };
+  const model: PublicModel = { ...base, pitch: { text: "A bag for a day's gear.", source: pitchSource } };
+  const roots = [document.createElement("div"), document.createElement("div")] as const;
+  const disposeListing = render(() => <Card model={model} drawing={undefined} pxPerMm={0.4} />, roots[0]);
+  const disposeBag = render(() => <BagCard model={model} drawing={undefined} />, roots[1]);
+  try {
+    const hrefs = roots.map((root) => [...root.querySelectorAll(".pitch a")].map((a) => a.getAttribute("href")));
+    expect(hrefs).toEqual([[pitchSource.url], [pitchSource.url, pitchSource.archived]]);
+    for (const root of roots) expect(root.querySelector(".pitch")?.textContent).toContain("A bag for a day’s gear.");
+    expect(cardHrefs(model)).toEqual(expect.arrayContaining([pitchSource.url, pitchSource.archived]));
+  } finally {
+    disposeBag();
+    disposeListing();
+  }
+});
