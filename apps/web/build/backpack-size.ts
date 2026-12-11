@@ -5,15 +5,25 @@ import type { BackpackTreatment } from "../src/BackpacksPage.tsx";
 const MAX_HTML = 35_999;
 const SUMMARY_TRIGGER = 30_000;
 type Sizes = readonly [gzip: number, brotli: number];
+type RemovalForecast = { baseline: Sizes; previous: Sizes };
 
-export function backpackHtmlSizes(html: string): Sizes {
+const headroom = (size: number, cost: number) => (cost > 0 ? Math.max(0, Math.floor((MAX_HTML - size) / cost)) : 0);
+
+export function backpackHtmlSizes(html: string, removal?: RemovalForecast): Sizes {
   const gzip = (level: number) => gzipSync(html, { level }).length;
   const brotli = (quality: number) =>
     brotliCompressSync(html, { params: { [constants.BROTLI_PARAM_QUALITY]: quality } }).length;
-  return [Math.max(gzip(8), gzip(9)), Math.max(brotli(4), brotli(11))];
+  const largest = (fast: number, slow: () => number, index: 0 | 1): number => {
+    if (removal) {
+      const baseline = removal.baseline[index];
+      // The larger size can only lower the marginal cost. Once a positive cost is known, a sample
+      // already within headroom cannot change either the decision or the need to try sparse additions.
+      if (fast >= baseline || (removal.previous[index] > 0 && headroom(baseline, baseline - fast) > 2)) return fast;
+    }
+    return Math.max(fast, slow());
+  };
+  return [largest(gzip(8), () => gzip(9), 0), largest(brotli(4), () => brotli(11), 1)];
 }
-
-const headroom = (size: number, cost: number) => (cost > 0 ? Math.max(0, Math.floor((MAX_HTML - size) / cost)) : 0);
 
 export function trimBackpackCards(sizes: Sizes, marginal: Sizes): boolean {
   return sizes.some((size, i) => size >= SUMMARY_TRIGGER || headroom(size, marginal[i] ?? 0) <= 2);
@@ -31,15 +41,17 @@ function marginalSizes(
   sizes: Sizes,
   models: readonly PublicModel[],
   add: (model: PublicModel) => string,
-  measure: (html: string) => Sizes,
+  measure: typeof backpackHtmlSizes,
 ): Sizes {
   let gzip = 0;
   let brotli = 0;
   if (models.length >= 3) {
     for (const model of models) {
-      const [g, b] = measure(withoutBag(html, model.slug));
+      const [g, b] = measure(withoutBag(html, model.slug), { baseline: sizes, previous: [gzip, brotli] });
       gzip = Math.max(gzip, sizes[0] - g);
       brotli = Math.max(brotli, sizes[1] - b);
+      if ((gzip > 0 && headroom(sizes[0], gzip) <= 2) || (brotli > 0 && headroom(sizes[1], brotli) <= 2))
+        return [gzip, brotli];
     }
     if (gzip > 0 && brotli > 0) return [gzip, brotli];
   }

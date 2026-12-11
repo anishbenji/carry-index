@@ -63,6 +63,9 @@ describe("backpack listing", () => {
       expect(document.querySelector("#bag-mixed .dviews img")?.getAttribute("height")).toBe("108");
       expect(document.querySelector("tbody tr[data-model=mixed]")?.textContent).toContain("2 versions");
       expect(document.querySelector("tbody tr[data-model=mixed] td:nth-child(4)")?.textContent).toMatch(/400.*700/);
+      const versionLink = document.querySelector('#bag-mixed a[href$="#v-light"]');
+      expect(versionLink?.textContent).toBe(`Light of the ${base.name}`);
+      expect(versionLink?.querySelector(".sr-only")?.textContent).toBe(` of the ${base.name}`);
       document.querySelector<HTMLButtonElement>("[data-facets-apply]")?.click();
       expect(document.querySelector("[data-count]")?.textContent).toContain("1 of 2 backpacks");
       expect([...document.querySelectorAll(".card:not([hidden])")].map(({ id }) => id)).toEqual(["bag-mixed"]);
@@ -112,6 +115,7 @@ type Sizes = readonly [number, number];
 
 function measureTreatment(models: readonly PublicModel[], sizes: Record<BackpackTreatment, Sizes>, marginal = 500) {
   const renders: { treatment: BackpackTreatment; models: readonly PublicModel[] }[] = [];
+  const measurements: BackpackTreatment[] = [];
   const selector = () =>
     chooseBackpackCards(
       models,
@@ -125,6 +129,7 @@ function measureTreatment(models: readonly PublicModel[], sizes: Record<Backpack
       },
       (html) => {
         const kind = html.split("<", 1)[0] as BackpackTreatment;
+        measurements.push(kind);
         const [gzip, brotli] = sizes[kind];
         const cards = [...html.matchAll(/<li class="card"/g)].length;
         const rows = [...html.matchAll(/<tr data-model=/g)].length;
@@ -133,7 +138,7 @@ function measureTreatment(models: readonly PublicModel[], sizes: Record<Backpack
         return [gzip + delta, brotli + delta];
       },
     );
-  return { selector, renders };
+  return { selector, renders, measurements };
 }
 
 const slim: Sizes = [24_000, 24_000];
@@ -174,6 +179,15 @@ describe("complete backpack treatment selection", () => {
     const sizes = { slim: [29_999, 29_999] as Sizes, "without-glance": slim, compact: slim };
     expect(measureTreatment(models, sizes, 2_000).selector()).toBe("slim");
     expect(measureTreatment(models, sizes, 2_001).selector()).toBe("without-glance");
+  });
+
+  it("stops measuring removals as soon as one rules out the summary", () => {
+    const catalogue = Array.from({ length: 40 }, (_, i) => ({ ...models[0], slug: `fixture-${i}` }));
+    const sizes = { slim: [29_999, 29_999] as Sizes, "without-glance": slim, compact: slim };
+    const { selector, measurements } = measureTreatment(catalogue, sizes, 2_001);
+    expect(selector()).toBe("without-glance");
+    expect(measurements.filter((kind) => kind === "slim")).toHaveLength(2);
+    expect(measurements.filter((kind) => kind === "without-glance")).toHaveLength(41);
   });
 
   it("forecasts a sparse treatment using three distinct single additions", () => {

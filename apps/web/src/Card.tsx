@@ -934,7 +934,7 @@ export function Card(props: CardProps & { pxPerMm: number }) {
   );
 }
 
-/** A fixed-height pair reserves the same space before and after the after-paint controls reveal it. */
+/** The spacers hold the drawing row while the lazy images load. */
 function BackpackDrawings(props: { drawing: DrawingSet | undefined }) {
   return (
     <Show when={props.drawing}>
@@ -977,7 +977,10 @@ function CompactCard(props: { model: PublicModel; drawing: DrawingSet | undefine
               const data = builds.length > 1 ? versionTokens(build) : undefined;
               return (
                 <li data-t={data?.t} data-vol={data?.vol} data-version={build.slug}>
-                  <a href={versionPath(model.slug, build.slug)}>{versionName(build)}</a>
+                  <a href={versionPath(model.slug, build.slug)}>
+                    {versionName(build)}
+                    <span class="sr-only"> of the {model.name}</span>
+                  </a>
                   {" · "}
                   <Litres l={build.capacityLitres} />
                   {" · "}
@@ -1136,7 +1139,10 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
                   </div>
                   <Show when={props.treatment}>
                     <p class="more">
-                      <a href={versionPath(model.slug, build.slug)}>{versionName(build)}</a>
+                      <a href={versionPath(model.slug, build.slug)}>
+                        {versionName(build)}
+                        <span class="sr-only"> of the {name}</span>
+                      </a>
                     </p>
                   </Show>
                   <Show when={props.treatment !== "without-glance"}>

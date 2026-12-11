@@ -189,6 +189,10 @@ test("a backpack filter updates card and comparison rows together from the keybo
   expect(shown).toBeGreaterThan(0);
   expect(shown).toBeLessThan(all);
   await expect(comparison).toHaveCount(shown);
+  await expect(comparison.first()).toBeVisible();
+  const excludedRows = await page.locator("tbody tr[hidden]").all();
+  expect(excludedRows).toHaveLength(all - shown);
+  for (const row of excludedRows) await expect(row).toBeHidden();
   const modelIds = (elements: Element[]) =>
     elements.map((el) => el.getAttribute("data-model") ?? "").sort((a, b) => a.localeCompare(b));
   expect(await comparison.evaluateAll(modelIds)).toEqual(await cards.evaluateAll(modelIds));
@@ -203,6 +207,24 @@ test("a backpack filter updates card and comparison rows together from the keybo
   expect(volumes.every((volume) => volume >= 20 && volume < 25)).toBe(true);
   await expect(page.locator("[data-count]")).toHaveText(`${shown} of ${all} backpacks`);
   expect(problems).toEqual([]);
+});
+
+test("backpack drawings load if the preferences controls fail", async ({ page }) => {
+  await page.route("**/assets/listing-controls-*.js", (route) => route.abort());
+  await page.goto("/backpacks");
+  await expect(page.locator("html")).toHaveAttribute("data-js");
+  await expect(page.locator('[data-controls="prefs"]')).toHaveAttribute("hidden");
+  await page.locator("[data-facet-list]").evaluate((list) => {
+    for (const animation of list.getAnimations()) animation.finish();
+  });
+  const drawings = page.locator(".dviews").first().locator("img");
+  await expect(drawings).toHaveCount(2);
+  await expect(drawings.first()).toBeVisible();
+  await drawings.first().scrollIntoViewIfNeeded();
+  for (const drawing of await drawings.all()) {
+    await expect(drawing).toBeVisible();
+    await expect.poll(() => drawing.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  }
 });
 
 test("the backpack comparison shows Weight at 390 px without sideways scrolling", async ({ page }) => {

@@ -105,6 +105,7 @@ describe("page heads", () => {
   const content = contentPages(loadContent(join(import.meta.dirname, "../../../content/materials")), CATALOGUE);
   const pages = [...sitePages(CATALOGUE), ...content];
   const { files } = assembleSite({ pages, renderBody: fakeRender, css: "p{}", headers: HEADERS });
+  const canonicalExceptions: Readonly<Record<string, string>> = { "backpacks.html": "bags.html" };
   const headOf = (file: string): string => /<head>(.*?)<\/head>/s.exec(files.get(file) ?? "")?.[1] ?? "";
   /** Every value of the metas named by `attribute="key"`. */
   const metas = (head: string, attribute: "name" | "property", key: string): string[] =>
@@ -113,6 +114,12 @@ describe("page heads", () => {
     [...head.matchAll(/<link rel="canonical" href="([^"]*)">/g)].map((m) => m[1] ?? "");
   const escaped = (text: string): string =>
     text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+
+  it("declares only the known non-self canonicals", () => {
+    expect(Object.fromEntries(pages.flatMap(({ file, canonical }) => (canonical ? [[file, canonical]] : [])))).toEqual(
+      canonicalExceptions,
+    );
+  });
 
   // og:type stated page by page, not from the rule the build uses: the listing, about and sources are sites'
   // pages; bag pages and every note (the fabric hub, compare and the glossary included) are articles.
@@ -134,7 +141,7 @@ describe("page heads", () => {
     "gives $file one canonical and the matching sharing tags",
     (spec) => {
       const head = headOf(spec.file);
-      const url = `https://carryjournal.com/${(spec.canonical ?? spec.file).replace(/\.html$/, "")}`;
+      const url = `https://carryjournal.com/${(canonicalExceptions[spec.file] ?? spec.file).replace(/\.html$/, "")}`;
       expect(canonicals(head)).toEqual([url]);
       expect(metas(head, "property", "og:url")).toEqual([url]);
       expect(metas(head, "property", "og:title")).toEqual([escaped(spec.title)]);
