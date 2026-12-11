@@ -84,6 +84,7 @@
 .line {
   --mm-scale: min(0.5px, 0.072vw);
   --ruler-mm: 600;
+  container: bag-lineup / inline-size;
   border-top: 1.5px solid var(--edge);
   padding: 0.75rem 0 2.5rem;
 }
@@ -221,6 +222,20 @@
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
 }
+/* Stack the bags when the group is narrower than three weight tags (4.75rem each). */
+@container bag-lineup (width < 14.25rem) {
+  .line ul {
+    grid-template: none / minmax(0, 1fr);
+    row-gap: 1rem;
+  }
+  .line li,
+  .line li > a {
+    grid-row: auto;
+  }
+  .line li > a {
+    grid-template-rows: auto auto auto;
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   .dn > * {
     animation: drop 0.8s cubic-bezier(0.3, 1.35, 0.5, 1) backwards;
@@ -258,6 +273,7 @@
 }
 .band li {
   display: flex;
+  flex-wrap: wrap;
   gap: 1rem;
   align-items: center;
 }
@@ -323,20 +339,23 @@
   .line {
     --mm-scale: min(0.28px, 0.0219vw);
   }
-  .groups {
-    display: grid;
-    grid-template: repeat(4, auto) / repeat(3, 1fr);
-    column-gap: 2.5rem;
-  }
-  .line section {
-    grid-row: span 4;
-    grid-template-rows: subgrid;
-  }
   .line h3 {
     margin-top: 1rem;
   }
-  .line section + section {
-    margin-top: 0;
+  /* All nine tags and the gaps between size groups must fit before their drawings can share a row. */
+  @container bag-lineup (width >= 47.75rem) {
+    .groups {
+      display: grid;
+      grid-template: repeat(4, auto) / repeat(3, 1fr);
+      column-gap: 2.5rem;
+    }
+    .line section {
+      grid-row: span 4;
+      grid-template-rows: subgrid;
+    }
+    .line section + section {
+      margin-top: 0;
+    }
   }
   .band ul {
     grid-template-columns: repeat(4, 1fr);

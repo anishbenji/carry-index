@@ -33,6 +33,13 @@
       border-color 120ms ease;
   }
 }
+/* No transition runs for a theme change: the controls script sets this class while the colours swap. */
+:root.theme-switching *,
+:root.theme-switching *::before,
+:root.theme-switching *::after {
+  /* biome-ignore lint/complexity/noImportantStyles: it must beat every rule that sets a transition */
+  transition: none !important;
+}
 /* A pressed toggle uses the contrast theme’s highlight and keeps a visible focus ring. */
 @media (forced-colors: active) {
   .control-group button[aria-pressed="true"] {

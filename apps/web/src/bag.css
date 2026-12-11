@@ -672,11 +672,3 @@ ul.refs {
     filter: none;
   }
 }
-/* No transition runs for a theme change: the controls script sets this class while the colours swap. */
-/* biome-ignore lint/style/noDescendingSpecificity: it sets transition alone, with !important, so order cannot matter */
-:root.theme-switching *,
-:root.theme-switching *::before,
-:root.theme-switching *::after {
-  /* biome-ignore lint/complexity/noImportantStyles: it must beat every rule that sets a transition */
-  transition: none !important;
-}
