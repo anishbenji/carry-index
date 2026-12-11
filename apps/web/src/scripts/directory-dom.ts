@@ -143,7 +143,6 @@ export function initDirectory(doc: Document): void {
   let typed = false;
   const message = (text = ""): void => {
     error.textContent = text;
-    error.hidden = !text;
     for (const input of [from, to]) {
       if (text) input.setAttribute("aria-invalid", "true");
       else input.removeAttribute("aria-invalid");
@@ -156,8 +155,6 @@ export function initDirectory(doc: Document): void {
   };
   let paint: (() => void) | undefined;
   const change = (): void => {
-    if (!typed)
-      chosen = { ...chosen, volume: chosen.volume.filter((value) => matching({ ...chosen, volume: [value] }) > 0) };
     commit();
     paint?.();
   };
@@ -172,6 +169,7 @@ export function initDirectory(doc: Document): void {
       return;
     }
     message();
+    if (!from.value && !to.value && !typed) return;
     typed = !!(from.value || to.value);
     chosen = { ...chosen, volume: typed ? [`${from.value || 0}-${to.value}`] : [] };
     change();
@@ -199,15 +197,24 @@ export function initDirectory(doc: Document): void {
       ]);
       const box = key === "volume" ? volumeBox : doc.createElement("fieldset");
       box.className = "control-group";
-      const legend = doc.createElement("legend");
-      legend.textContent = LEGENDS[key];
+      if (key !== "volume") {
+        const legend = doc.createElement("legend");
+        legend.textContent = LEGENDS[key];
+        box.append(legend);
+      }
       const pills = values.map((value) => {
         const pill =
           key === "volume"
             ? (box.querySelector<HTMLButtonElement>(`[data-volume="${value}"]`) ?? doc.createElement("button"))
             : doc.createElement("button");
         pill.type = "button";
+        // Commit the field's blur inside click, after the pointer has reached its target: repainting on pointerdown
+        // could otherwise move the pill before pointerup and lose the click.
+        pill.addEventListener("pointerdown", (event) => {
+          if (doc.activeElement === from || doc.activeElement === to) event.preventDefault();
+        });
         pill.addEventListener("click", () => {
+          pill.focus();
           const had = chosen[key].includes(value) && !(key === "volume" && typed);
           if (key === "volume") {
             if (typed) chosen = { ...chosen, volume: [] };
@@ -217,12 +224,16 @@ export function initDirectory(doc: Document): void {
             ...chosen,
             [key]: had ? chosen[key].filter((other) => other !== value) : inOrder(key, [...chosen[key], value]),
           };
+          if (!typed)
+            chosen = {
+              ...chosen,
+              volume: chosen.volume.filter((value) => matching({ ...chosen, volume: [value] }) > 0),
+            };
           change();
           if (pill.hidden) openButton.focus();
         });
         return { value, pill };
       });
-      if (key !== "volume") box.append(legend);
       box.append(...pills.map(({ pill }) => pill));
       return { key, box, pills };
     });
@@ -304,6 +315,7 @@ export function initDirectory(doc: Document): void {
       target.scrollIntoView({ block: "nearest", behavior: "instant" });
   });
 
+  clearFields();
   bar.hidden = false;
   bar.dataset.ready = "";
   if (valid) swap(true);

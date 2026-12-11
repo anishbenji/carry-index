@@ -5,7 +5,7 @@ import { directorySections, entryTokens, versionTokens } from "./directory.ts";
 import { cardKeys, makerLine } from "./listing-view.ts";
 import { VolumeSpread, WeightSpread } from "./measures.tsx";
 import { bagPath, versionPath } from "./routes.ts";
-import { parse, passes, VOLUME_BANDS } from "./scripts/listing-rules.ts";
+import { passes, range, VOLUME_BANDS } from "./scripts/listing-rules.ts";
 import { modelSummary, poundsOf, versionName } from "./view.ts";
 
 const ends = (range: readonly [number, number] | null | undefined) => ({
@@ -88,16 +88,18 @@ export function BagsPage(props: { models: readonly PublicModel[]; brief?: boolea
         </Show>
       </header>
       <FacetControls
-        volumes={VOLUME_BANDS.map((value) => ({
-          value,
-          count: sections
-            .flatMap((section) => section.models)
-            .filter((model) =>
-              model.builds.some((build) =>
-                passes({ g: [], v: parse(`?volume=${value}`)?.v ?? [], o: "" }, "", versionTokens(build).vol),
-              ),
-            ).length,
-        })).filter((band) => band.count > 0)}
+        volumes={VOLUME_BANDS.map((value) => {
+          const band = range(value);
+          if (!band) throw new Error(`Invalid volume band: ${value}`);
+          return {
+            value,
+            count: sections
+              .flatMap((section) => section.models)
+              .filter((model) =>
+                model.builds.some((build) => passes({ g: [], v: [band], o: "" }, "", versionTokens(build).vol)),
+              ).length,
+          };
+        }).filter((band) => band.count > 0)}
       />
       <p class="dir-count">
         <span role="status" data-count>

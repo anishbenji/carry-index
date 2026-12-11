@@ -36,11 +36,12 @@ const MAX_SEARCH = 1000;
 
 const TOKEN = /^[a-z0-9_-]{1,40}$/;
 
-const range = (value: string): [number, number] | undefined => {
+/** A whole-litre link range as [low, exclusive end), or undefined when malformed. */
+export function range(value: string): [number, number] | undefined {
   const [, lo, hi] = /^(\d{1,3})-(\d{0,3})$/.exec(value) ?? [];
   if (lo === undefined || (hi && +lo > +hi)) return undefined;
   return [+lo, hi ? +hi + 1 : Number.POSITIVE_INFINITY];
-};
+}
 
 /** The state a query string holds, or undefined when no key has a valid value. */
 export function parse(search: string): State | undefined {

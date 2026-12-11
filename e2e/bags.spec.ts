@@ -179,6 +179,9 @@ test("volume fields apply on Enter, retain focus, validate and clear with a pres
   const all = await rows(page).count();
   const volume = page.getByRole("group", { name: "Volume (L)", exact: true });
   const presets = await volume.getByRole("button").count();
+  expect((await from.boundingBox())?.height).toBe(
+    (await page.getByLabel("Sort", { exact: true }).boundingBox())?.height,
+  );
   await from.fill("18");
   await expect(rows(page)).toHaveCount(all);
   await to.fill("26");
@@ -187,18 +190,27 @@ test("volume fields apply on Enter, retain focus, validate and clear with a pres
   expect(new URL(page.url()).search).toBe("?volume=18-26");
   expect((await litres(page)).every((l) => l >= 18 && l < 27)).toBe(true);
   const shown = await rows(page).count();
+  expect(shown).toBeGreaterThan(0);
   await expect(page.locator("[data-count]")).toHaveText(`${shown} of ${all} bags`);
+  const message = page.locator("#volume-error");
+  await expect(message).toBeVisible();
+  await expect(message).toHaveText("");
+  const beforeError = await volume.getByRole("button").first().boundingBox();
   await from.fill("30");
   await from.press("Enter");
   await expect(from).toHaveAttribute("aria-invalid", "true");
   await expect(to).toHaveAttribute("aria-describedby", "volume-error");
   await expect(page.locator("#volume-error")).toHaveText("From must be no greater than To.");
   await expect(rows(page)).toHaveCount(shown);
+  expect(await volume.getByRole("button").first().boundingBox()).toEqual(beforeError);
   expect(new URL(page.url()).search).toBe("?volume=18-26");
   const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
   expect(results.violations.map(({ id }) => id)).toEqual([]);
   await page.setViewportSize({ width: 320, height: 700 });
   expect(await overflow(page)).toBe(0);
+  expect(await from.evaluate((el) => getComputedStyle(el).fontSize)).toBe("16px");
+  expect(await from.evaluate((el) => getComputedStyle(el).cursor)).toBe("text");
+  expect((await from.boundingBox())?.height).toBeGreaterThanOrEqual(44);
   const pill = volume.getByRole("button", { name: /^20–24/ });
   await pill.focus();
   await page.keyboard.press("Space");
@@ -234,5 +246,57 @@ test("single old and custom shared volume links fill fields; multiple ranges kee
   await expect(page.getByLabel("From", { exact: true })).toHaveValue("");
   await expect(page.getByLabel("To", { exact: true })).toHaveValue("");
   await expect(page.locator('[data-volume-group] [aria-pressed="true"]')).toHaveCount(2);
+  expect(await rows(page).count()).toBeGreaterThan(0);
   expect((await litres(page)).every((l) => (l >= 10 && l < 20) || (l >= 25 && l < 30))).toBe(true);
+});
+
+test("a pointer press on a volume pill survives uncommitted valid and invalid field blur", async ({ page }) => {
+  await gotoReady(page, "/bags");
+  await toggle(page).click();
+  const from = page.getByLabel("From", { exact: true });
+  const to = page.getByLabel("To", { exact: true });
+  for (const [low, high] of [
+    ["30", "18"],
+    ["16", "16"],
+  ]) {
+    await from.fill(low ?? "");
+    await to.fill(high ?? "");
+    const pill = page.getByRole("button", { name: /^20–24/ });
+    const box = await pill.boundingBox();
+    if (!box) throw new Error("no volume pill");
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.up();
+    await expect(pill).toHaveAttribute("aria-pressed", "true");
+    await expect(from).toHaveValue("");
+    await expect(to).toHaveValue("");
+    await expect(page.locator("#volume-error")).toHaveText("");
+    expect(new URL(page.url()).search).toBe("?volume=20-24");
+    expect(await rows(page).count()).toBeGreaterThan(0);
+  }
+});
+
+test("reload clears invalid fields, and sort and blank Enter preserve zero-count shared ranges", async ({ page }) => {
+  await gotoReady(page, "/bags");
+  await toggle(page).click();
+  const from = page.getByLabel("From", { exact: true });
+  const to = page.getByLabel("To", { exact: true });
+  await from.fill("27");
+  await to.fill("18");
+  await to.press("Enter");
+  await expect(from).toHaveAttribute("aria-invalid", "true");
+  // Keep a bare address to exercise restored form values without applying a shared link.
+  await page.evaluate(() => history.replaceState(null, "", "/bags"));
+  await page.reload();
+  await toggle(page).click();
+  await expect(from).toHaveValue("");
+  await expect(to).toHaveValue("");
+  await expect(page.locator("#volume-error")).toBeVisible();
+  await expect(page.locator("#volume-error")).toHaveText("");
+  await gotoReady(page, "/bags?volume=900-910,950-960");
+  await apply(page).click();
+  await page.getByLabel("Sort", { exact: true }).selectOption("weight-asc");
+  await from.press("Enter");
+  await expect(rows(page)).toHaveCount(0);
+  expect(new URL(page.url()).search).toBe("?volume=900-910,950-960&sort=weight-asc");
 });

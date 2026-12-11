@@ -593,8 +593,11 @@ contract shared with the v29 page templates:
   once per bag. Fractions stay in the whole litre they start in. Counts update under the other filters; an occupied
   pill is cleared when its count becomes zero. A single shared range fills the fields, including old bands such as
   `35-39` and `50-`; multiple ranges keep the fields blank and their pills pressed (including custom bands from the
-  link). Editing a field replaces those ranges. The fields are always available, including when the count is zero;
-  Show all restores the unfiltered list. `/backpacks` redirects here; detailed listings keep their separate controls.
+  link). A nonblank valid range replaces those ranges; blank or invalid fields keep the current pill selection.
+  Clearing both fields removes a range previously applied through the fields. Only filter pill presses prune
+  zero-count pill ranges; sorting preserves them. The fields are always available, including when the count is zero;
+  Show all restores the unfiltered list. The live message stays rendered with a reserved line even when empty, and
+  initialisation clears restored field values.
 
 Every page carries `<PrefsControls />` in its header (the theme button everywhere; the units switch only on the
 listing and bag pages, the pages with `data-unit` measurements, so no page shows a switch that changes nothing), the

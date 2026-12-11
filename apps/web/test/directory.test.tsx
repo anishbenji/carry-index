@@ -211,6 +211,63 @@ describe("the filters", () => {
     input("to").dispatchEvent(new Event("change"));
   };
 
+  it("keeps one empty live message rendered before and after validation", () => {
+    open("");
+    get("[data-facets-open]").click();
+    const message = get("#volume-error");
+    expect(message.hidden).toBe(false);
+    expect(message.getAttribute("role")).toBe("status");
+    expect(message.textContent).toBe("");
+    enter("30", "18");
+    expect(get("#volume-error")).toBe(message);
+    expect(message.textContent).toBe("From must be no greater than To.");
+    enter("", "");
+    expect(message.hidden).toBe(false);
+    expect(message.textContent).toBe("");
+  });
+
+  it("keeps pill and multi-range selections when blank or invalid fields are submitted or erased", () => {
+    for (const query of ["", "?volume=10-19,30-34"]) {
+      open(query);
+      if (query) apply().click();
+      else {
+        get("[data-facets-open]").click();
+        pill("20–24").click();
+      }
+      const before = { shown: shown(), search: location.search };
+      input("from").dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+      expect({ shown: shown(), search: location.search }).toEqual(before);
+      enter("30", "18");
+      expect({ shown: shown(), search: location.search }).toEqual(before);
+      enter("", "");
+      expect({ shown: shown(), search: location.search }).toEqual(before);
+      expect(get("#volume-error").textContent).toBe("");
+    }
+  });
+
+  it("never prunes shared zero-count ranges when sorting or submitting fields", () => {
+    open("?volume=900-910,950-960");
+    apply().click();
+    const sort = get("select") as HTMLSelectElement;
+    sort.value = "weight-asc";
+    sort.dispatchEvent(new Event("change"));
+    expect(location.search).toBe("?volume=900-910,950-960&sort=weight-asc");
+    expect(shown()).toEqual([]);
+    enter("", "");
+    expect(location.search).toBe("?volume=900-910,950-960&sort=weight-asc");
+    expect(shown()).toEqual([]);
+  });
+
+  it("clears restored fields before exposing a bare directory", () => {
+    history.replaceState(null, "", "/bags");
+    document.body.innerHTML = markup(BAGS);
+    input("from").value = "27";
+    input("to").value = "18";
+    initDirectory(document);
+    expect([input("from").value, input("to").value]).toEqual(["", ""]);
+    expect(shown()).toHaveLength(4);
+  });
+
   it("pre-renders only occupied volume bands, counts bags once, and reuses the buttons on open", () => {
     open("");
     const before = [...document.querySelectorAll("[data-volume]")];
@@ -282,7 +339,8 @@ describe("the filters", () => {
     }
     enter("18", "26");
     expect(input("from").hasAttribute("aria-invalid")).toBe(false);
-    expect(get("#volume-error").hidden).toBe(true);
+    expect(get("#volume-error").hidden).toBe(false);
+    expect(get("#volume-error").textContent).toBe("");
   });
 
   it("fills single shared ranges including old links, and preserves disjoint shared ranges with blank fields", () => {

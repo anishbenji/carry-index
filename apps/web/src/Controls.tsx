@@ -60,6 +60,7 @@ export function FacetControls(props: { volumes: readonly { value: string; count:
                     id={`volume-${bound}`}
                     type="number"
                     inputmode="numeric"
+                    autocomplete="off"
                     min="0"
                     max="999"
                     step="1"
@@ -69,7 +70,7 @@ export function FacetControls(props: { volumes: readonly { value: string; count:
               )}
             </For>
           </div>
-          <p id="volume-error" role="status" hidden />
+          <p id="volume-error" role="status" aria-live="polite" aria-atomic="true" />
           <For each={props.volumes}>
             {(band) => (
               <button type="button" data-volume={band.value} aria-pressed="false">
