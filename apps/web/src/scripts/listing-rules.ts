@@ -29,7 +29,7 @@ export const SORT: Readonly<Record<string, readonly string[]>> = {
 };
 
 /** The volume bands offered, as link values in ascending order. */
-export const VOLUME_BANDS = ["0-9", "10-19", "20-24", "25-29", "30-34", "35-39", "40-49", "50-"] as const;
+export const VOLUME_BANDS = ["0-9", "10-19", "20-24", "25-29", "30-34", "35-45", "46-"] as const;
 
 /** A link longer than this is treated as bare: no real one comes near it. */
 const MAX_SEARCH = 1000;
@@ -127,9 +127,10 @@ export function plan(
   };
 }
 
-/** A volume value's label: "Under 10 L", "20–24 L", "50 L and over". */
+/** A volume value's label: "Under 10 L", "20–24 L", "Above 45 L". */
 export function volumeLabel(value: string): string {
   const [lo = 0, end = 0] = range(value) ?? [];
+  if (value === "46-") return "Above 45 L";
   if (end === Number.POSITIVE_INFINITY) return `${lo} L and over`;
   if (lo === 0) return `Under ${end} L`;
   return `${lo === end - 1 ? lo : `${lo}–${end - 1}`} L`;

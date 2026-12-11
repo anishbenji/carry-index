@@ -334,7 +334,8 @@ tbody tr[hidden] {
   gap: 0.5rem;
   max-width: 100%;
 }
-.control-field select {
+.control-field select,
+.volume-fields input {
   max-width: 100%;
   min-height: 2rem;
   padding: 0.1875rem 0.5rem;
@@ -375,6 +376,21 @@ tbody tr[hidden] {
 :is(.facets, .dir, .dir-count, .jump) [hidden],
 .facets[hidden] {
   display: none;
+}
+.volume-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  flex: 1 0 100%;
+  margin-bottom: 0.5rem;
+}
+.volume-fields input {
+  width: 5rem;
+  min-height: 2.75rem;
+}
+#volume-error {
+  flex: 1 0 100%;
+  margin-bottom: 0.5rem;
 }
 .facets legend {
   margin-bottom: 0.375rem;

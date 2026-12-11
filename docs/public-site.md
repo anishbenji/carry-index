@@ -580,12 +580,21 @@ contract shared with the v29 page templates:
   `sessionStorage`; if that fails too, or the reload cannot be remembered, the listing controls are hidden.
 - **Directory script (`apps/web/src/scripts/bags.ts` → `assets/bags-<hash8>.js`)**: `/bags` only, so no other page's
   script budget counts it. Its tag waits inert in a `<template>` that the controls insert, so it too loads after the first
-  paint (ADR-0051). It builds the filters (style, carry, fabric and
-  volume) and the sort from the rows' data and writes the choice to the address, as
+  paint (ADR-0051). It reuses the build-time volume pills, builds the style, carry and fabric filters and the sort
+  from the rows' data, and writes the choice to the address, as
   `?style=…&carry=…&fabric=…&volume=20-24&sort=weight-asc`, a comma between a key's values. `volume` is whole litres,
   both ends included and fractions kept with the litre they start in (`20-24` is 20 up to but not 25; `50-` has no upper
   end). `src/scripts/listing-rules.ts` holds the parsing, matching and sorting. A page opened with such an address
-  shows the whole list and a button that applies it.
+  shows the whole list and a button that applies it. The Volume group has From and To number fields in litres in
+  both unit systems: whole numbers from 0 to 999, blank From meaning 0 and blank To open-ended. Change or Enter
+  applies the range; invalid bounds leave the last applied list and address intact, with a message described by both
+  fields. Typing replaces the pressed volume pills; pressing a pill clears the fields. The ready-made bands are
+  Under 10, 10–19, 20–24, 25–29, 30–34, 35–45 and Above 45 L (`46-`), rendered only where a bag matches and counted
+  once per bag. Fractions stay in the whole litre they start in. Counts update under the other filters; an occupied
+  pill is cleared when its count becomes zero. A single shared range fills the fields, including old bands such as
+  `35-39` and `50-`; multiple ranges keep the fields blank and their pills pressed (including custom bands from the
+  link). Editing a field replaces those ranges. The fields are always available, including when the count is zero;
+  Show all restores the unfiltered list. `/backpacks` redirects here; detailed listings keep their separate controls.
 
 Every page carries `<PrefsControls />` in its header (the theme button everywhere; the units switch only on the
 listing and bag pages, the pages with `data-unit` measurements, so no page shows a switch that changes nothing), the
