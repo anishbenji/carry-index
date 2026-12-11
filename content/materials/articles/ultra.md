@@ -21,7 +21,7 @@ The X styles have 3 layers:
 2. **CrossPly** Black Ultra-PE yarns at 45°. Ripstop by the Roll says it adds bias strength. [^3][^5]
 3. **Film** 0.75 mil film. Extremtextil describes it as matte, UV-stable PET from recycled bottles. [^3][^6]
 
-Challenge calls the face "Ultra-PE blended with high-tenacity polyester" [^3]. The ratio is unclear. Extremtextil's descriptions give 67% UHMWPE. Its 200X table gives 43% [^7][^8]. A pack maker gives 60% of the whole first-generation laminate [^9]. On 23 Oct 2026, Challenge gave no split.
+Challenge calls the face "Ultra-PE blended with high-tenacity polyester" [^3]. The ratio is unclear. Extremtextil gives 67% UHMWPE in its descriptions but 43% UHMWPE in its 200X table [^7][^8]. A pack maker gives 60% of the whole first-generation laminate [^9]. On 23 Oct 2026, Challenge gave no split.
 
 The fibre isn't Dyneema or Spectra. In 2022, Garage Grown Gear reported that the fibres in ULTRA are unbranded [^10]. On 23 Oct 2026, Challenge called the fibre "Ultra-PE" and described the ULTRA 400X face as "400d Ultra PE (similar to Dyneema®)" [^3][^4]. For what UHMWPE is and why it's strong, see the [UHMWPE page](/fabrics/uhmwpe).
 
@@ -46,7 +46,7 @@ Don't confuse the TX styles with **TX Ultra™** (TX50 and TX70). Those are poly
 
 ## ULTRA weight, tear and abrasion {#numbers}
 
-> **How these were tested** On 23 Oct 2026, Challenge's ULTRA figures appeared on undated product pages at challenge-outdoor.com. Challenge published no data sheet. The unhyphenated domain was listed for sale that day [^14]. Tear is ASTM D2261 (tongue tear) in pounds, with my conversion to newtons. Challenge prints abrasion as "ASTM 3884" (Taber) and gives no wheel, load or end point [^3][^15].
+> **How these were tested** On 23 Oct 2026, Challenge's ULTRA figures appeared on undated product pages at challenge-outdoor.com. That day, Challenge published no ULTRA data sheet. The unhyphenated domain was listed for sale that day [^14]. Tear is ASTM D2261 (tongue tear) in pounds, with my conversion to newtons. Challenge prints abrasion as "ASTM 3884" (Taber) and gives no wheel, load or end point [^3][^15].
 
 | Style (as Challenge writes it) {quoted} | Construction | Weight g/m² (Challenge) | Tear warp / fill, lb (≈ N) | Taber cycles | Source |
 | --- | --- | ---: | ---: | ---: | --- |
@@ -108,11 +108,11 @@ Backpacker and Carryology reported in 2022 that Walcoff's own tests put ULTRA at
 
 Sailor Hale Walcoff won several world championships and Pan Am Games gold [^36]. He worked at North Sails, DP and other sailcloth and composites firms [^37]. Carryology credits him with much of DP's pack-fabric work. Of the 20-plus X-Pac styles it says, "it's likely Hale designed it" [^24].
 
-A recycled-laminate project with North Sails shut down in early 2020. Walcoff restarted it with Challenge Sailcloth's backing and became managing director of Challenge Outdoor [^24]. Backpacker dates the work to 2019: ECOPAK came first, then ULTRA [^23]. He died on 30 Sep 2023, aged 67 [^36][^37].
+A recycled-laminate project with North Sails shut down in early 2020. Walcoff restarted it with Challenge Sailcloth's backing and became managing director of Challenge Outdoor [^24]. Backpacker dates its start to 2019: ECOPAK came first, then ULTRA [^23]. He died on 30 Sep 2023, aged 67 [^36][^37].
 
 ### Two generations {#generations}
 
-The first ULTRA (100, 200, 400 and 800), sold around 2021–22, had the woven face on a 0.5 mil RUV™ film with no cross-ply, at 99 to 288 g/m² [^7]. The X styles followed in 2023 with the black cross-ply and a thicker 0.75 mil film [^11][^21]. Mountain Laurel Designs' Ron Bell described the change on a forum: more reinforcement against diagonal stretch, a thicker laminate and a different glue bond *(maker claim)* [^11]. Extremtextil listed the first-generation styles as discontinued on 23 Oct 2026 [^7]. Older reviews and field reports are often about the first generation. The TX styles, with a polyester ripstop backer added inside, arrived alongside the X styles [^11]. On 23 Oct 2026, Challenge's [style specs](#numbers) listed ULTRA 800TX at 415 g/m²: ULTRA 800X with a 70-denier ripstop backer [^3].
+The first ULTRA (100, 200, 400 and 800), sold around 2021–22, had the woven face on a 0.5 mil RUV™ film with no cross-ply, at 99 to 288 g/m² [^7]. The X styles followed in 2023 with the black cross-ply and a thicker 0.75 mil film [^11][^21]. Mountain Laurel Designs' Ron Bell described the change on a forum: more reinforcement against diagonal stretch, a thicker laminate and a different glue bond *(maker claim)* [^11]. Extremtextil listed the first-generation styles as discontinued on 23 Oct 2026 [^7]. Older reviews and field reports are often about the first generation. The TX styles, with a polyester ripstop backer added inside, arrived alongside the X styles [^11]. On 23 Oct 2026, Challenge's [style specs](#numbers) listed ULTRA 800TX at 415 g/m² and called it ULTRA 800X with a 70-denier ripstop backer [^3].
 
 ## Field reports {#field}
 
