@@ -862,5 +862,5 @@ The hub's six figures (no room in `/fabrics`' budget), the compare page's two da
 weight), the "ULTRA in the index" and "Graflyte in the index" sections and the fabric notes' sheet headers. Sorting
 the bag pages' builds table (it would load the listing island there), the airline widget, the metrics beacon and a home page.
 
-v29 shows product photos, which the public surface does not hold, so the pages leave them out (a photo row is added
-with the first permitted photo, ADR-0013).
+v29 shows product photos. The data export carries permitted photo metadata; pages leave photos out until the
+gallery renderer lands (ADR-0013).

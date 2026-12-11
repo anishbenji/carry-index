@@ -20,7 +20,7 @@ in branch protection:
 |---|---|
 | `script contract` | Nothing of its own: it passes only when every job below it in this table passed: `static checks`, `build`, each `browser tests` shard, `lighthouse` and every `unit tests` leg. It runs even when one of them failed, was cancelled or was skipped (`if: always()`), because a required check that is skipped counts as passed. It reads each needed job's result (`NEEDS: ${{ toJSON(needs) }}`), and because a matrix's own result can read `success` when a leg was cancelled before any runner picked it up (GitHub community discussion 211624), it also reads this run attempt's jobs (`gh api …/actions/runs/<id>/attempts/<n>/jobs`) and fails unless each expected job and leg is listed once and concluded `success`, with no other `unit tests (…)` or `browser tests (…)` job. That list includes the jobs a re-run of failed jobs carried over from an earlier attempt. For that, and only in this job, it has `actions: read` beside `contents: read`, and its one step gets the run's own token (`GH_TOKEN: ${{ github.token }}`); it checks out no code. T10 fails if a job is added to `ci.yml` without being added to its `needs`, unless it is one of the three below it that are deliberately separate |
 | `static checks` | The frozen install, then `typecheck` and `lint` |
-| `build` | The frozen install, then `build`, `wall`, `size`, `copy-check` (counts only) and the gate's `check` on the build (`node packages/deploy/src/bin.ts check apps/web/dist/client`). It uploads nothing |
+| `build` | The frozen install, then `build`, `wall`, `size`, `copy-check` (counts only) and the gate's `check` on the build (`node packages/deploy/src/bin.ts check apps/web/dist/client`), and, when bag rows, `data/brands.yaml` or the check itself changed (or the change cannot be read), the photo check (`bun run photo-check`, under "`deploy`" below). It uploads nothing |
 | `browser tests (<i>/<n>)` | One Playwright shard per runner (`1/3`, `2/3`, `3/3`): the frozen install, its own `build` and the gate's `check` on it, Playwright Chromium, then `bun run test:e2e --shard=<i>/<n>` on the site it just built. `test:e2e` takes no other argument, and at most 16 shards (`1 <= i <= n <= 16`). Together the shards run the whole suite once |
 | `lighthouse` | Checks out with `fetch-depth: 2`. On a pull request, extracts the merge commit's first parent (`HEAD^1`) into its own folder, installs and builds it, and records its sealed served-file hashes, `_headers`, `_redirects` and `PUBLIC_SITE` config (`node packages/checks/src/cli/site-fingerprint.ts`) before any pull-request code is installed or run. Then runs the frozen install, its own `build`, the gate's `check`, installs Playwright Chromium, and runs `lighthouse` on the sealed build served locally (passing `--base-site <file>` on pull requests so each page's two speed budgets warn only when every file it loaded plus `_headers` minus CSP `'sha256-…'` hashes, `_redirects` and serving config match base; `--warn-speed-budgets main` on pushes to `main`; and failing as today otherwise; see "Lighthouse" below) |
 | `unit tests (<workspace>)` | One leg per workspace with a `test` script (`apps/web`, `packages/checks`, `packages/deploy`, `packages/pipeline`, `packages/schema`), each on its own runner and all at once: the frozen install, the pinned gitleaks (below; the `packages/checks` leg only, whose pre-push tests run it), then `bun run --cwd "$WORKSPACE" test --testTimeout=15000`. See "Unit tests in CI" below |
@@ -180,7 +180,14 @@ deploys nothing (see "When nothing changed" below). Five jobs:
    run. To run it from a machine, with read-only GETs, build the commit that is live, then run
    `node packages/checks/src/cli/live-size.ts` (the folder defaults to `apps/web/dist/client`).
 
-   The live size check is the job's last step; Lighthouse on the live site runs in its own job, `lighthouse`, below.
+   **The photo check**, the job's last step, then runs `bun run photo-check`: every photo file the bag rows list
+   (`model.photos` in `data/bags/`) must answer at `https://carryjournal.com/photos/…` with a 200 and no redirect, its
+   own content type, at most its size cap (small AVIF/WebP: 56,000/103,500 bytes; large: 120,000/180,000 bytes) and the listed SHA-256. What fails is
+   asked for again for up to 90 seconds, and the check stops after 150. It uses no credential, runs even when the live
+   size check failed, and is skipped on a stale run or after a failed gate step. A missing or different photo turns the
+   run red and leaves the deploy in place; a pull request removing the affected rows clears it. With no photo listed
+   it passes. Photos served beyond the listed ones are not looked for. Lighthouse on the live site runs in its own job,
+   `lighthouse`, below.
 
    The reads that guard a write (step 1, step 4, and the two reads before a rollback) are single reads: if one
    fails, the gate changes nothing and stops, printing `live-api-error` with the reply's HTTP status when there
@@ -209,7 +216,8 @@ deploys nothing (see "When nothing changed" below). Five jobs:
    (with a digest check), and runs
    `bun run lighthouse --warn-speed-budgets live --base-url https://carryjournal.com --built lighthouse-artifact/public-site` in the
    runner image's Google Chrome (`CHROME_PATH=/usr/bin/google-chrome`; nothing more is installed): the same budgets
-   as the pull-request check, on the live listing, `/bags`, bag page and `/fabrics/ultra` (P-4), with the two runner-sensitive
+   as the pull-request check, on the live listing, `/bags`, bag page and `/fabrics/ultra` (P-4), and the first bag page
+   with photos once there is one, with the two runner-sensitive
    speed budgets (text-led LCP minus TTFB under 100 ms and content-page total blocking time under 50 ms) warning instead of
    failing ([ADR-0017 two-speed-budgets amendment](adr/amendments/0017-two-speed-budgets-warn.md)), and server
    response judged on all three runs, at least two under 100 ms and all three under 500 ms
@@ -744,3 +752,7 @@ limit does not cover them.
 - T13, the edge smoke test after each deploy, is not written yet.
 - The Kit Watch workflow (`deploy-kit.yml`, environment `kit-production`) is separate and not part of Release 1's
   public pipeline. T10 already fails if any other workflow names `kit-production`.
+
+### Larger photo data (task 113)
+
+The data and export support four files per photo at 640 and 641–1600 pixels, each named by its own SHA-256 prefix and width. The photo check rejects conflicting full-hash expectations before deduplication, then verifies every expected file. CI also runs it when `packages/pipeline/src/catalogue.ts` or `packages/checks/src/live-size.ts` changes. The encoder measures near-white (every channel at least 246) blank columns and retains a 5% margin. `trim: { left, right }` records whole per-mille removed from each edge, bounded 0–450 each with a total below 700. Very narrow subjects retain extra background to meet that bound; wholly blank images have zero trim. Files remain square and untrimmed. The data validator and public export enforce the combined bound. Listed photo responses are checked against the photo Worker’s fixed headers rather than the page build’s policy. Public gallery export includes this trim, validated credits and listed-version labels, with no private source metadata. No photos are rendered by this data change. The gallery pull request must complete local Lighthouse serving and rendered lead selection before adding requests to bag pages.

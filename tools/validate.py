@@ -154,6 +154,13 @@ def _validate_pitch(label, m, sources, today, errors):
     _check_date(label, f'model.pitch.{date_key}', pitch[date_key], today, errors)
 
 
+def _photos_granted(brands, maker):
+    """Whether the maker granted its photos; False for an entry the schema check has already reported as malformed."""
+    entry = brands.get(maker)
+    permission = entry.get('image_permission') if isinstance(entry, dict) else None
+    return isinstance(permission, dict) and permission.get('status') == 'granted'
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--today', default=datetime.date.today().isoformat())
@@ -226,6 +233,20 @@ def main():
         # A collaborator is a second maker: naming the model's own brand would credit one maker twice.
         if 'collab' in m and m['collab'] == m.get('brand'):
             errors.append(f'{label}: model.collab "{m["collab"]}" names the model\'s own brand')
+        for i, photo in enumerate(m.get('photos', [])):
+            if 'sha256' not in photo:
+                continue
+            if photo['trim']['left'] + photo['trim']['right'] >= 700:
+                errors.append(f'{label}: schema: model/photos/{i}/trim: left + right must be under 700')
+            if any(version not in {v['id'] for v in b['variants'] if v.get('record') != 'comparison'} for version in photo['versions']):
+                errors.append(f'{label}: model.photos/{i}: versions must belong to this bag')
+            maker = photo['file'].split('/')[0]
+            if maker == 'carryology' and not re.match(r'^https://(?:www\.)?carryology\.com(?:/|$)', photo.get('credit_url', '')):
+                errors.append(f'{label}: model.photos/{i}: Carryology credit_url backlink required')
+            if maker not in (m['brand'], m.get('collab')):
+                errors.append(f'{label}: model.photos/{i}: the file is not in the folder of the model\'s brand or collab')
+            elif not _photos_granted(brands, maker):
+                errors.append(f'{label}: model.photos/{i}: the image_permission of "{maker}" is not granted in brands.yaml')
         _validate_pitch(label, m, sources, today, errors)
         listed = [v for v in b['variants'] if v.get('record') != 'comparison']
         short_names = set()

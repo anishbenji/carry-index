@@ -60,6 +60,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The photo check below compares HEAD with its first parent.
+          fetch-depth: 2
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .node-version
@@ -83,6 +85,26 @@ jobs:
         run: bun run copy-check
       - name: Deploy gate check on the build (checks 1 and 2, seal and scan; spawns nothing)
         run: node packages/deploy/src/bin.ts check apps/web/dist/client
+      # Read-only GETs from carryjournal.com, with no credential. Compared with the base of a pull request's merge commit,
+      # or the commit before a push's; a comparison git cannot make runs the check.
+      - name: Photo check (each photo the bag rows list is live, byte for byte; only when rows, permissions or the check change)
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          set -euo pipefail
+          status=0
+          git diff --quiet --no-ext-diff --no-textconv --no-renames HEAD^1 HEAD -- data/bags \
+            data/brands.yaml \
+            packages/pipeline/src/photos.ts \
+            packages/pipeline/src/catalogue.ts \
+            packages/checks/src/live-size.ts \
+            packages/checks/src/photos.ts \
+            packages/checks/src/cli/photos.ts || status=$?
+          if [ "$status" = 0 ]; then
+            echo "photo check: no bag row, permission or check changed"
+            exit 0
+          fi
+          bun run photo-check
 
   # The end-to-end suite in Playwright shards, one runner each, all at once: each shard is a job "Re-run failed jobs"
   # can re-run alone. SHARDS in script contract lists the same shards, and T10 checks both cover the suite. No needs:

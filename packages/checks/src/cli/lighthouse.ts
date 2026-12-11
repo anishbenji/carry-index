@@ -2,19 +2,20 @@ import { closeSync, mkdtempSync, openSync, readdirSync, readFileSync, rmSync } f
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { readPhotos } from "../../../pipeline/src/catalogue.ts";
 import {
   answersOk,
   chromeFlags,
   collectArgs,
   collectFailureLines,
   evaluatePage,
-  LIGHTHOUSE_PAGES,
   lhciEnv,
   liveBuildProblems,
   liveServerResponseRuleApplies,
   loadBaseSite,
   loadedRequests,
   navigationDiagnosticLines,
+  pagesToMeasure,
   parseLighthouseArgs,
   printable,
   receivedBodyProblems,
@@ -33,7 +34,7 @@ import { REPO_ROOT } from "./root.ts";
 
 /**
  * `bun run lighthouse`: Lighthouse CI (mobile profile: phone screen, simulated slow 4G and 4x CPU slowdown), three
- * runs of each page in `LIGHTHOUSE_PAGES`, every check judged on each page's representative run (`../lighthouse.ts`
+ * runs of each page in `pagesToMeasure`, every check judged on each page's representative run (`../lighthouse.ts`
  * has the budgets). With `--warn-speed-budgets live` and `--base-url` together, as `deploy-public.yml` passes them,
  * server response alone is judged on all three runs instead (`liveServerResponseRuleApplies`,
  * docs/adr/amendments/0017-live-server-response.md); `--base-url` alone keeps it on the representative run.
@@ -57,7 +58,7 @@ import { REPO_ROOT } from "./root.ts";
  * Either way, every Lighthouse run uses `../lighthouse-config.ts` (`collectArgs`): only the four categories the gate
  * reads, and the SHA-256 of every response body Chromium received. After the runs each same-origin body must be its
  * built file's, byte for byte (`receivedBodyProblems`; the built folder, or locally `apps/web/dist/client`, which the
- * sealed build is copied from), or the command fails; so must the robots.txt and each page's `X-Robots-Tag` the
+ * sealed build is copied from), or a photo the bag rows list (its hash, within its size cap), or the command fails; so must the robots.txt and each page's `X-Robots-Tag` the
  * SEO score read, and every header the built `_headers` sets on each page. Error reporting is off in every run,
  * whatever this machine once opted into. Every line it prints has its control characters and workflow command markers
  * escaped (`printable`) and names a URL by its origin, and its path only when that is a measured page or a file of
@@ -97,6 +98,8 @@ if (!parsed.ok) {
 const live = parsed.live;
 const warnReason = parsed.warnReason;
 const liveServerResponseRule = liveServerResponseRuleApplies(parsed);
+const photos = readPhotos(REPO_ROOT);
+const pages = pagesToMeasure(live !== undefined, photos);
 const baseLoaded = parsed.baseSite ? loadBaseSite(parsed.baseSite) : undefined;
 const baseSnapshot = baseLoaded?.ok ? baseLoaded.snapshot : undefined;
 if (baseLoaded && !baseLoaded.ok) {
@@ -151,7 +154,7 @@ async function requireLiveBuild(
 ): Promise<void> {
   if (!parsed.ok || parsed.live === undefined) return;
   const fetch = rawFetch(LIVE_REQUEST_TIMEOUT_MS, undefined, undefined, stop.signal);
-  const problems = await liveBuildProblems(parsed.built, parsed.live, fetch, loaded, stop.signal, clock);
+  const problems = await liveBuildProblems(parsed.built, parsed.live, fetch, loaded, stop.signal, clock, photos, pages);
   if (problems.length === 0) return;
   for (const problem of problems) console.error(printable(problem));
   throw new Error(`the live site is not the build in ${parsed.built} ${when}, so this result is not that build's`);
@@ -175,7 +178,7 @@ function waitForLocal(url: string, seconds: number): Promise<boolean> {
 let status = 1;
 const work = mkdtempSync(join(tmpdir(), "carry-lighthouse-"));
 try {
-  const first = LIGHTHOUSE_PAGES[0];
+  const first = pages[0];
   if (live === undefined && (first === undefined || !(await waitForLocal(`${base}${first.path}`, 60)))) {
     throw new Error(`${base}${first?.path ?? "/"} did not answer within 60 s`);
   }
@@ -192,7 +195,7 @@ try {
   const log = openSync(logPath, "w");
   try {
     // Not spawnSync: the signal handlers above must be able to run, and stop it, while it works.
-    collect = spawnGroup(join(REPO_ROOT, "node_modules", ".bin", "lhci"), collectArgs(base, flags), {
+    collect = spawnGroup(join(REPO_ROOT, "node_modules", ".bin", "lhci"), collectArgs(base, flags, pages), {
       cwd: work,
       env: lhciEnv(process.env, chrome),
       stdio: ["ignore", log, log],
@@ -221,7 +224,7 @@ try {
     const confirmedAt = process.env.LIGHTHOUSE_GATE_CONFIRMED_AT;
     // Diagnostics are logging only: a fault in them must never change the gate's verdict.
     try {
-      for (const page of LIGHTHOUSE_PAGES) {
+      for (const page of pages) {
         const pageRuns = runs.get(new URL(page.path, base).href) ?? [];
         for (const line of navigationDiagnosticLines(page, pageRuns, confirmedAt)) console.log(printable(line));
       }
@@ -235,7 +238,7 @@ try {
   const allRuns = [...runs.values()].flat();
   await requireLiveBuild("after the runs", loadedRequests(allRuns));
   const siteDir = live === undefined ? LOCAL_BUILT : parsed.built;
-  const bodyProblems = receivedBodyProblems(siteDir, base, allRuns);
+  const bodyProblems = receivedBodyProblems(siteDir, base, allRuns, photos);
   for (const problem of bodyProblems) console.error(printable(problem));
   if (bodyProblems.length > 0) throw new Error("a run received a response that is not this build's file");
   const headLoaded = baseSnapshot ? await siteSnapshot(siteDir) : undefined;
@@ -245,7 +248,7 @@ try {
   }
   const failures: string[] = [];
   const warnings: string[] = [];
-  for (const page of LIGHTHOUSE_PAGES) {
+  for (const page of pages) {
     const pageRuns = runs.get(new URL(page.path, base).href) ?? [];
     const mode = speedBudgetMode(page, pageRuns, base, baseSnapshot, headSnapshot, warnReason);
     if (mode.note) console.log(printable(`lighthouse: ${page.name} (${page.path}): ${mode.note}`));

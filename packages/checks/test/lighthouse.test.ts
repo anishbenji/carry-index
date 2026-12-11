@@ -32,6 +32,7 @@ import {
   logTail,
   median,
   navigationDiagnosticLines,
+  pagesToMeasure,
   pageUnchangedFromBase,
   parseLighthouseArgs,
   printable,
@@ -1784,6 +1785,132 @@ describe("receivedBodyProblems", () => {
     },
   );
 
+  describe("with a photo the bag rows list", () => {
+    const photoBody = "synthetic image bytes";
+    const listed = {
+      bag: "pack",
+      path: "/photos/example-maker/pack-front-a1b2c3d4-640.avif",
+      type: "image/avif",
+      sha256: hash(photoBody),
+      maxBytes: photoBody.length,
+    };
+    const url = `${ORIGIN}${listed.path}`;
+    const photoHeaders = `/*
+  Content-Security-Policy: default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; sandbox
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+`;
+    const photoServed = () =>
+      Object.fromEntries(headerNames(photoHeaders).map((name) => [name, headerValues(photoHeaders, url, name)]));
+    /** A run of the bag page that also loaded `path` as an image with `body`. */
+    function photoRun(dir: string, body = photoBody, path = listed.path) {
+      const run = bagRun(dir);
+      const at = `${ORIGIN}${path}`;
+      return {
+        ...run,
+        documents: run.documents.map((document) => ({ ...document, headers: served(dir, document.url) })),
+        loaded: [...run.loaded, { url: at, status: 200, size: body.length, finished: true }],
+        bodies: [
+          ...run.bodies.map((body) => ({ ...body, headers: served(dir, body.url) })),
+          { url: at, headers: photoServed(), sha256: hash(body) },
+        ],
+      };
+    }
+    const live =
+      (dir: string, body = photoBody) =>
+      async (asked: string, encoding: LiveEncoding): Promise<RawResponse> =>
+        asked === url
+          ? { status: 200, contentEncoding: undefined, bytes: body.length, sha256: hash(body) }
+          : probes(dir)(asked, encoding);
+    const both = async (dir: string, run: ReturnType<typeof photoRun>, photos = [listed], body = photoBody) => ({
+      received: receivedBodyProblems(dir, ORIGIN, [run], photos),
+      live: await liveBuildProblems(dir, ORIGIN, live(dir, body), loadedRequests([run]), undefined, undefined, photos),
+    });
+
+    it("accepts it with the listed hash, within its size cap", async () => {
+      const dir = built();
+      writeFileSync(join(dir, "_headers"), SECURITY_HEADERS);
+      expect(await both(dir, photoRun(dir))).toEqual({ received: [], live: [] });
+      const run = photoRun(dir);
+      const wrong = {
+        ...run,
+        bodies: run.bodies.map((b) => (b.url === url ? { ...b, headers: served(dir, url) } : b)),
+      };
+      expect(receivedBodyProblems(dir, ORIGIN, [wrong], [listed])).not.toEqual([]);
+    });
+
+    it("refuses a changed photo Worker header", () => {
+      const dir = built();
+      for (const name of headerNames(photoHeaders)) {
+        const run = photoRun(dir);
+        const changed = {
+          ...run,
+          bodies: run.bodies.map((body) =>
+            body.url === url ? { ...body, headers: { ...body.headers, [name]: ["changed"] } } : body,
+          ),
+        };
+        expect(receivedBodyProblems(dir, ORIGIN, [changed], [listed])).toEqual([
+          expect.stringContaining("the photo Worker"),
+        ]);
+      }
+    });
+
+    it("fails other bytes of the same length", async () => {
+      const dir = built();
+      const drifted = photoBody.replace("s", "S");
+      const result = await both(dir, photoRun(dir, drifted), [listed], drifted);
+      for (const problems of Object.values(result)) {
+        expect(problems).toEqual([expect.stringContaining(`not the listed photo ${listed.path}`)]);
+      }
+    });
+
+    it("fails one over its size cap, though its bytes match", async () => {
+      const dir = built();
+      const result = await both(dir, photoRun(dir), [{ ...listed, maxBytes: listed.maxBytes - 1 }]);
+      for (const problems of Object.values(result)) {
+        expect(problems).toEqual([expect.stringContaining(`over the ${listed.maxBytes - 1}`)]);
+      }
+    });
+
+    it("fails a photo that is not listed, and one listed under another name", async () => {
+      const dir = built();
+      for (const photos of [[], [{ ...listed, path: "/photos/example-maker/pack-back-a1b2c3d4-640.avif" }]]) {
+        const result = await both(dir, photoRun(dir), photos);
+        for (const problems of Object.values(result)) {
+          expect(problems).toEqual([expect.stringContaining("is not a file of the built site")]);
+        }
+      }
+    });
+
+    it("fails a listed photo asked for with a query string", async () => {
+      const dir = built();
+      const result = await both(dir, photoRun(dir, photoBody, `${listed.path}?v=2`));
+      for (const problems of Object.values(result)) {
+        expect(problems).toEqual([expect.stringContaining("query string")]);
+      }
+    });
+
+    it("fails one served without the photo Worker headers, unread, or not kept", () => {
+      const dir = built();
+      const run = photoRun(dir);
+      const rest = run.bodies.filter((body) => body.url !== url);
+      const problems = (bodies: typeof run.bodies) =>
+        receivedBodyProblems(dir, ORIGIN, [{ ...run, bodies: [...rest, ...bodies] }], [listed]);
+      expect(problems([{ url, headers: {}, sha256: listed.sha256 }])).not.toEqual([]);
+      expect(problems([{ url, headers: photoServed(), error: "its load failed" }])).toHaveLength(1);
+      expect(problems([])).toHaveLength(1);
+    });
+
+    it("still fails every other file that is not the build's", () => {
+      const dir = built();
+      const runs = [bagRun(dir, { [DRAWING]: driftedBody })];
+      expect(receivedBodyProblems(dir, ORIGIN, runs, [listed])).toHaveLength(1);
+    });
+  });
+
   it("fails a drawing a run received one digit off, at the built size, though the probes before and after match", async () => {
     const dir = built();
     expect(driftedBody.length).toBe(drawingBody.length);
@@ -2089,6 +2216,23 @@ describe("receivedBodyProblems", () => {
     const refused = bagRun(dir);
     refused.loaded.push({ url: "data:image/png;base64,AAAA", status: 200, size: 4 });
     expect(receivedBodyProblems(dir, ORIGIN, [refused])).toEqual([]);
+  });
+});
+
+describe("pagesToMeasure", () => {
+  const photo = (bag: string) => ({ bag, path: "/photos/x/y.avif", type: "image/avif", sha256: "", maxBytes: 1 });
+
+  it("adds the first bag page with photos on the live site, and measures it", () => {
+    const pages = pagesToMeasure(true, [photo("pack-a"), photo("pack-a"), photo("pack-b")]);
+    expect(pages.map((page) => page.path)).toEqual([...LIGHTHOUSE_PAGES.map((page) => page.path), "/bags/pack-a"]);
+    expect(collectArgs("https://carryjournal.com", [], pages)).toContain("--url=https://carryjournal.com/bags/pack-a");
+  });
+
+  it("adds none without photos, on the local build, or when the page is measured already", () => {
+    const bag = LIGHTHOUSE_PAGES.find((page) => page.path.startsWith("/bags/"))?.path ?? "";
+    expect(pagesToMeasure(true, [])).toEqual(LIGHTHOUSE_PAGES);
+    expect(pagesToMeasure(false, [photo("pack-a")])).toEqual(LIGHTHOUSE_PAGES);
+    expect(pagesToMeasure(true, [photo(bag.replace("/bags/", ""))])).toEqual(LIGHTHOUSE_PAGES);
   });
 });
 

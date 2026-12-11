@@ -3,6 +3,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { headerNames, headerValues } from "../../deploy/src/headers.ts";
+import type { Photo } from "../../pipeline/src/photos.ts";
 import type {
   NavigationDiagnostics,
   ReceivedBody,
@@ -72,6 +73,16 @@ export const LIGHTHOUSE_PAGES: readonly LighthousePage[] = [
   { name: "bag page", path: "/bags/evergoods-civic-travel-bag-26l", lead: "text", listing: false },
   { name: "fabric note", path: "/fabrics/ultra", lead: "text", listing: false },
 ];
+
+/**
+ * The pages a run measures: `LIGHTHOUSE_PAGES` and, on the live site, the first bag page with photos, when there is one
+ * and it is not among them. Only there: a build served locally has none of the photos its pages name.
+ */
+export function pagesToMeasure(live: boolean, photos: readonly Photo[]): readonly LighthousePage[] {
+  const path = `/bags/${photos[0]?.bag}`;
+  if (!live || photos.length === 0 || LIGHTHOUSE_PAGES.some((page) => page.path === path)) return LIGHTHOUSE_PAGES;
+  return [...LIGHTHOUSE_PAGES, { name: "bag page with photos", path, lead: "image", listing: false }];
+}
 
 /** Runs per page; each check is judged on the representative run (architecture doc, "Quality gates"). */
 export const LIGHTHOUSE_RUNS = 3;
@@ -361,6 +372,16 @@ export function readRun(lhr: unknown): RunMetrics {
     ...(navigationDiagnostics === undefined ? {} : { navigationDiagnostics }),
   };
 }
+
+// Photo responses come from a separate asset Worker; their fixed policy is independent of the page build.
+const PHOTO_HEADERS = `/*
+  Content-Security-Policy: default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; sandbox
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+`;
 
 const RECORDED = new Set<string>(RECORDED_HEADERS);
 
@@ -1014,6 +1035,9 @@ export function loadedRequests(runs: readonly RunMetrics[]): (LoadedRequest | { 
  * No repeat request starts later than `LIVE_FRESH_WINDOW_MS` after the first request, so waiting never lengthens a
  * check whose first round was already that slow; a file that still differs then fails. A failure that waiting cannot
  * mend ends the wait. Without a clock (after the runs) a file that differs fails at once: the runs may have loaded it.
+ *
+ * The one URL that need not be a built file is a photo in `photos` (the bag rows): its body must have the listed hash
+ * and be within its size cap instead (`expectedFile`). `pages` are the pages measured.
  */
 export async function liveBuildProblems(
   siteDir: string,
@@ -1022,6 +1046,8 @@ export async function liveBuildProblems(
   loaded: readonly (LoadedRequest | { url: string })[] = [],
   signal?: AbortSignal,
   clock?: LiveClock,
+  photos: readonly Photo[] = [],
+  pages: readonly LighthousePage[] = LIGHTHOUSE_PAGES,
 ): Promise<string[]> {
   // A Set: three runs of a page load the same files, and one wrong file is one line.
   const found = new Set<string>();
@@ -1045,7 +1071,7 @@ export async function liveBuildProblems(
     }
     sizes.set(site.path, (sizes.get(site.path) ?? new Set()).add(request.size));
   };
-  for (const page of LIGHTHOUSE_PAGES) {
+  for (const page of pages) {
     paths.add(page.path);
     let html: string;
     try {
@@ -1062,15 +1088,14 @@ export async function liveBuildProblems(
     line: string;
     again?: () => Promise<Finding | undefined>;
   }
-  const ask = async (url: string, built: { file: string; sha256: string }): Promise<Finding | undefined> => {
+  const ask = async (url: string, built: ExpectedFile): Promise<Finding | undefined> => {
     // An interrupted command must not go on probing the live site, nor read the probes it cut short as failures.
     signal?.throwIfAborted();
     const again = () => ask(url, built);
     try {
       const reply = await fetch(url, "br");
       if (reply.status !== 200) return { line: `lighthouse: ${url} answered HTTP ${reply.status}, not 200`, again };
-      if (reply.sha256 !== built.sha256)
-        return { line: `lighthouse: ${url} is not the built file ${built.file}`, again };
+      if (reply.sha256 !== built.sha256) return { line: `lighthouse: ${url} is not ${built.name}`, again };
       return undefined;
     } catch (error) {
       signal?.throwIfAborted();
@@ -1081,17 +1106,14 @@ export async function liveBuildProblems(
   const start = clock?.now() ?? 0;
   for (const path of paths) {
     const url = `${origin}${path}`;
-    const built = builtDigest(siteDir, path, url);
+    const built = expectedFile(siteDir, path, url, photos);
     if ("problem" in built) {
       findings.push({ line: built.problem });
       continue;
     }
     for (const size of sizes.get(path) ?? []) {
-      if (size !== built.size) {
-        findings.push({
-          line: `lighthouse: a run loaded ${url} as ${size} bytes, not the ${built.size} of the built file ${built.file}`,
-        });
-      }
+      const problem = sizeProblem(url, size, built);
+      if (problem !== undefined) findings.push({ line: problem });
     }
     const finding = await ask(url, built);
     if (finding !== undefined) findings.push(finding);
@@ -1133,7 +1155,7 @@ export async function liveBuildProblems(
  * prefix scopes the directives after it to one crawler, and Lighthouse reads that prefix once per line, so neither the
  * order nor the lines can change and score the same.
  *
- * Every same-origin response's other headers are the build's too, a drawing's and a script's as much as a page's:
+ * Built files carry the build's headers, a drawing's and a script's as much as a page's:
  * each one the built `_headers` sets on the response's URL (its security headers, its `Cache-Control`) must have
  * reached Chromium with exactly the value the rules give, so an edge that strips `Cross-Origin-Resource-Policy` from
  * an image, or rewrites any other, fails the result. A header the rules do not set on that URL is the server's own and
@@ -1143,9 +1165,15 @@ export async function liveBuildProblems(
  *
  * Chromium may reach only `origin` (`chromeFlags`); a response from any other http(s) origin in a run's requests,
  * bodies or documents shows those rules did not hold, and fails. Runs in both modes: locally `siteDir` is the folder
- * the sealed build was copied from. Returns one line per URL that fails; none when every one is this build's.
+ * the sealed build was copied from. A photo in `photos` is held to its listed hash and size cap in place of a built
+ * file, and to the photo Worker's fixed headers. Returns one line per URL that fails; none when every one is this build's.
  */
-export function receivedBodyProblems(siteDir: string, origin: string, runs: readonly RunMetrics[]): string[] {
+export function receivedBodyProblems(
+  siteDir: string,
+  origin: string,
+  runs: readonly RunMetrics[],
+  photos: readonly Photo[] = [],
+): string[] {
   const found = new Set<string>();
   const bare = (url: string): string => url.replace(/#.*$/, "");
   const robots = builtDigest(siteDir, "/robots.txt", `${origin}/robots.txt`);
@@ -1189,13 +1217,16 @@ export function receivedBodyProblems(siteDir: string, origin: string, runs: read
       // A refused URL is reported below.
       if (site === undefined || "refused" in site) continue;
       const where = safeUrl(`${origin}${site.path}`, siteDir);
-      for (const name of names) {
-        const sent = headerValues(headers, response.url, name);
+      const responseHeaders = photos.some((photo) => photo.path === site.path) ? PHOTO_HEADERS : headers;
+      const responseNames =
+        responseHeaders === headers ? names : headerNames(PHOTO_HEADERS).filter((name) => RECORDED.has(name));
+      for (const name of responseNames) {
+        const sent = headerValues(responseHeaders, response.url, name);
         if (sent.join(", ") === "") continue;
         const values = response.headers[name] ?? [];
         if (values.map(withoutOws).join(", ") !== sent.join(", ")) {
           found.add(
-            `lighthouse: a run received ${where} ${headerMismatch(headerName(name), values, sent)}, so the result is not this build's`,
+            `lighthouse: a run received ${where} ${headerMismatch(headerName(name), values, sent, responseHeaders === PHOTO_HEADERS ? "the photo Worker" : undefined)}, so the result is not this build's`,
           );
         }
       }
@@ -1224,24 +1255,28 @@ export function receivedBodyProblems(siteDir: string, origin: string, runs: read
         found.add(`lighthouse: ${safeUrl(site.url, siteDir)} ${site.refused}, so it cannot be this build's`);
         continue;
       }
-      const built = builtDigest(siteDir, site.path, `${origin}${site.path}`);
+      const built = expectedFile(siteDir, site.path, `${origin}${site.path}`, photos);
       if ("problem" in built) {
         found.add(built.problem);
         continue;
       }
       const received = bodies.get(url) ?? [];
       if (received.length === 0) {
-        found.add(
-          `lighthouse: a run kept no response body for ${url}, so it cannot be verified as the built file ${built.file}`,
-        );
+        found.add(`lighthouse: a run kept no response body for ${url}, so it cannot be verified as ${built.name}`);
+      }
+      if (built.photo) {
+        for (const request of run.loaded.filter((row) => bare(row.url) === url)) {
+          const problem = sizeProblem(url, request.size, built);
+          if (problem !== undefined) found.add(problem);
+        }
       }
       for (const body of received) {
         if ("error" in body) {
           found.add(
-            `lighthouse: a run's response body for ${url} could not be read (${redactUrls(body.error)}), so it cannot be verified as the built file ${built.file}`,
+            `lighthouse: a run's response body for ${url} could not be read (${redactUrls(body.error)}), so it cannot be verified as ${built.name}`,
           );
         } else if (body.sha256 !== built.sha256) {
-          found.add(`lighthouse: a run received ${url} with a body that is not the built file ${built.file}`);
+          found.add(`lighthouse: a run received ${url} with a body that is not ${built.name}`);
         }
       }
     }
@@ -1279,16 +1314,58 @@ function withoutOws(value: string): string {
  * How a received header differs from the build's, by kind only: the received value is the measured site's to write,
  * may carry a token (a CSP `report-uri` query, say), and the line lands in public CI logs.
  */
-function headerMismatch(name: string, received: readonly string[], sent: readonly string[]): string {
-  if (received.length === 0) return `without the ${name} header the built _headers sends`;
+function headerMismatch(
+  name: string,
+  received: readonly string[],
+  sent: readonly string[],
+  source = "the built _headers",
+): string {
+  if (received.length === 0) return `without the ${name} header ${source} sends`;
   const article = /^[AEIOUX]/.test(name) ? "an" : "a";
-  if (sent.length === 0) return `with ${article} ${name} header the built _headers does not send`;
-  return `with ${article} ${name} value other than the built _headers sends`;
+  if (sent.length === 0) return `with ${article} ${name} header ${source} does not send`;
+  return `with ${article} ${name} value other than ${source} sends`;
 }
 
 /** A lower-case header name as it is usually written: `strict-transport-security` as `Strict-Transport-Security`. */
 function headerName(name: string): string {
   return name.replace(/(^|-)([a-z])/g, (_match, dash: string, letter: string) => `${dash}${letter.toUpperCase()}`);
+}
+
+/** What a same-origin URL must be: a built file of exactly `size` bytes, or a photo of at most that many. */
+interface ExpectedFile {
+  /** The file as a diagnostic names it. */
+  name: string;
+  size: number;
+  sha256: string;
+  photo: boolean;
+}
+
+/** The listed photo a site path names, else the built file it is served from, or the line saying why there is neither. */
+function expectedFile(
+  siteDir: string,
+  path: string,
+  url: string,
+  photos: readonly Photo[],
+): ExpectedFile | { problem: string } {
+  const photo = photos.find((listed) => listed.path === path);
+  if (photo !== undefined) {
+    return { name: `the listed photo ${path}`, size: photo.maxBytes, sha256: photo.sha256, photo: true };
+  }
+  const built = builtDigest(siteDir, path, url);
+  if ("problem" in built) return built;
+  return { name: `the built file ${built.file}`, size: built.size, sha256: built.sha256, photo: false };
+}
+
+/** Why `size` bytes is not what a run should have loaded from `url`; undefined when it is. */
+function sizeProblem(url: string, size: number, expected: ExpectedFile): string | undefined {
+  if (expected.photo) {
+    return size > expected.size
+      ? `lighthouse: a run loaded ${url} as ${size} bytes, over the ${expected.size} a photo may have`
+      : undefined;
+  }
+  return size === expected.size
+    ? undefined
+    : `lighthouse: a run loaded ${url} as ${size} bytes, not the ${expected.size} of ${expected.name}`;
 }
 
 /** The built file a site path is served from, with its size and SHA-256, or the line saying why there is none. */
@@ -1416,12 +1493,16 @@ export const LIGHTHOUSE_CONFIG = fileURLToPath(new URL("./lighthouse-config.ts",
  * replace the Chromium flags or the config, or switch the runs to PageSpeed Insights, which sends the URL to Google.
  * `lhciEnv` keeps the `LHCI_*` variables, which do the same, from reaching it.
  */
-export function collectArgs(base: string, flags: readonly string[]): string[] {
+export function collectArgs(
+  base: string,
+  flags: readonly string[],
+  pages: readonly LighthousePage[] = LIGHTHOUSE_PAGES,
+): string[] {
   return [
     "collect",
     "--no-lighthouserc",
     `--numberOfRuns=${LIGHTHOUSE_RUNS}`,
-    ...LIGHTHOUSE_PAGES.map((page) => `--url=${base}${page.path}`),
+    ...pages.map((page) => `--url=${base}${page.path}`),
     `--settings.configPath=${LIGHTHOUSE_CONFIG}`,
     "--no-settings.enableErrorReporting",
     ...flags,

@@ -259,6 +259,53 @@ const claim = z.strictObject({
   sources: z.array(claimSource).min(1).max(20),
 });
 
+const photoHash = z.string().regex(/^[0-9a-f]{64}$/);
+const photoPath = (format: string) =>
+  z
+    .string()
+    .max(200)
+    .regex(
+      new RegExp(
+        `^/photos/[a-z0-9]+(?:-[a-z0-9]+)*/[a-z0-9]+(?:-[a-z0-9]+)*-[0-9a-f]{8}-(?:640|64[1-9]|6[5-9][0-9]|[7-9][0-9]{2}|1[0-5][0-9]{2}|1600)\\.${format}$`,
+      ),
+    );
+const photoLine = (max: number) =>
+  z
+    .string()
+    .min(1)
+    .max(max)
+    .regex(/^[^<>@\p{C}]+$/u);
+// A validate-only union exposes the sum bound to JSON Schema and the privacy wall, without callbacks.
+const trimSide = z.int().min(0).max(450);
+const photoTrim = z.union([
+  z.strictObject({ left: trimSide.max(249), right: trimSide }),
+  ...Array.from({ length: 201 }, (_, i) => z.strictObject({ left: z.literal(250 + i), right: trimSide.max(449 - i) })),
+]);
+const publicPhoto = z.strictObject({
+  trim: photoTrim,
+  paths: z.strictObject({
+    avif: photoPath("avif"),
+    webp: photoPath("webp"),
+    avif_large: photoPath("avif"),
+    webp_large: photoPath("webp"),
+  }),
+  widths: z.tuple([z.literal(640), z.int().min(641).max(1600)]),
+  sha256: z.strictObject({ avif: photoHash, webp: photoHash, avif_large: photoHash, webp_large: photoHash }),
+  alt: photoLine(240),
+  caption: photoLine(240),
+  viewer_caption: photoLine(483),
+  versions: z
+    .array(z.strictObject({ slug, name: label }))
+    .min(1)
+    .max(20),
+  tile_label: z
+    .string()
+    .max(4240)
+    .regex(/^[^<>@\p{C}]*$/u),
+  credit_text: photoLine(120),
+  credit_url: httpsUrl.optional(),
+});
+
 const publicModel = z.strictObject({
   slug,
   name: label,
@@ -269,6 +316,7 @@ const publicModel = z.strictObject({
    * on a model is a maker: it is listed with the makers and the model is listed under it.
    */
   collab: label.optional(),
+  photos: z.array(publicPhoto).max(100).optional(),
   /** The maker's pitch in the site's approved words, linked to the maker's page (no date: `decided` stays in `data/`). */
   pitch: z
     .strictObject({

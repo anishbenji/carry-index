@@ -505,8 +505,20 @@ describe("rawFetch", () => {
     const gzip = await rawFetch(5000)(`${base}/a`, "gzip");
     expect(seen).toEqual(["br", "gzip"]);
     const sha256 = sha(page);
-    expect(br).toEqual({ status: 200, contentEncoding: "br", bytes: brotliCompressSync(page).length, sha256 });
-    expect(gzip).toEqual({ status: 200, contentEncoding: "gzip", bytes: gzipSync(page).length, sha256 });
+    expect(br).toEqual({
+      status: 200,
+      contentEncoding: "br",
+      contentType: "text/html",
+      bytes: brotliCompressSync(page).length,
+      sha256,
+    });
+    expect(gzip).toEqual({
+      status: 200,
+      contentEncoding: "gzip",
+      contentType: "text/html",
+      bytes: gzipSync(page).length,
+      sha256,
+    });
   });
 
   it("hashes an uncompressed body as it is, and gives no hash for one that does not decode", async () => {

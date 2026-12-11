@@ -3512,3 +3512,52 @@ own-source:
     }
   });
 });
+
+it("exports permitted canonical photos with version labels, caption and credit only", () => {
+  const data = parseYaml(MODEL);
+  const hashes = { avif: "a".repeat(64), webp: "b".repeat(64), avif_large: "c".repeat(64), webp_large: "d".repeat(64) };
+  const photo = {
+    file: "example-maker/sample",
+    trim: { left: 150, right: 250 },
+    alt: "Synthetic pack",
+    caption: "36L shown",
+    credit_text: "Example Maker",
+    credit_url: "https://example.com/credit",
+    source_page: "https://example.com/source",
+    widths: [640, 1000],
+    sha256: hashes,
+  };
+  data.model.photos = [
+    { ...photo, versions: ["example-pack-30l-light"] },
+    { ...photo, versions: ["example-pack-30l-heavy"] },
+  ];
+  const made = publicExportFrom(
+    input({ brands: BRANDS.replace("  image_permission:\n", "  image_permission:\n    status: granted\n") }, [
+      JSON.stringify(data),
+    ]),
+  );
+  const gallery = made.models[0]?.photos;
+  expect(gallery).toHaveLength(1);
+  expect(gallery?.[0]).toMatchObject({
+    caption: "36L shown",
+    tile_label: "Light / Heavy · 36L shown",
+    viewer_caption: "Synthetic pack · 36L shown",
+    trim: { left: 150, right: 250 },
+    credit_url: "https://example.com/credit",
+    sha256: hashes,
+  });
+  expect(gallery?.[0]?.versions.map((v) => v.slug)).toEqual(["example-pack-30l-light", "example-pack-30l-heavy"]);
+  expect(JSON.stringify(gallery)).not.toContain("source_page");
+  const run = () =>
+    publicExportFrom(
+      input({ brands: BRANDS.replace("  image_permission:\n", "  image_permission:\n    status: granted\n") }, [
+        JSON.stringify(data),
+      ]),
+    );
+  data.variants.find((v: { id: string }) => v.id === "example-pack-30l-nylon").weight_g = null;
+  data.model.photos = [{ ...photo, versions: ["example-pack-30l-nylon"] }];
+  expect(run).toThrow("versions");
+  data.variants.find((v: { id: string }) => v.id === "example-pack-30l-heavy").record = "comparison";
+  data.model.photos = [{ ...photo, caption: "Synthetic pack", versions: ["example-pack-30l-light"] }];
+  expect(run().models[0]?.photos?.[0]?.tile_label).toBe("");
+});

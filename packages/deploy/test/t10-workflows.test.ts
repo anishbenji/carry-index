@@ -2263,7 +2263,7 @@ describe("T10 a text file named as an image or font in a pull request's commits 
 });
 
 describe("T10 the deploy job outlasts the gate's own worst case (after Neon N5 and N12)", () => {
-  test("timeout-minutes is 97, above the gate's worst case on the rollback path plus the job's setup", () => {
+  test("timeout-minutes is 100, above the gate's worst case on the rollback path plus the job's setup", () => {
     const deploy = job("deploy-public.yml", "deploy") as Job & { "timeout-minutes"?: number };
     // API reads of up to 60 s each (bin.ts: 30 s for the reply, 30 s for the body). A confirmed read retries an API
     // error to LIVE_TRIES (3) reads, waiting 2 and 4 s; after a write it also retries a not-yet-converged deployment
@@ -2296,7 +2296,7 @@ describe("T10 the deploy job outlasts the gate's own worst case (after Neon N5 a
     expect(worstSeconds).toBe(4810);
     // compare tries each of its reads once (compare.test.ts holds the number).
     const compareSeconds = 7 * read;
-    expect(deploy["timeout-minutes"]).toBe(97);
+    expect(deploy["timeout-minutes"]).toBe(100);
     expect((deploy["timeout-minutes"] ?? 0) * 60).toBeGreaterThanOrEqual(compareSeconds + worstSeconds + setupSeconds);
   });
 });
@@ -2535,22 +2535,116 @@ describe("T10 the live size check runs after a successful deploy, with nothing t
         if (f.name === "deploy-public.yml" && name === "deploy") continue;
         const runs = (f.workflow.jobs[name]?.steps ?? []).map((step) => step.run ?? "");
         expect(
-          runs.filter((run) => run.includes("live-size.ts")),
+          runs.filter((run) => run.includes("packages/checks/src/cli/live-size.ts")),
           `${f.name} ${name}`,
         ).toEqual([]);
       }
     }
   });
 
-  test("the deploy job's 97 minutes cover compare, the gate's worst case, the setup and the check's own 4 minutes", () => {
+  test("the deploy job's 100 minutes cover compare, the gate's worst case, the setup, this check's 4 minutes and the photo check's 3", () => {
     const deploy = job("deploy-public.yml", "deploy") as Job & { "timeout-minutes"?: number };
     const compareSeconds = 7 * 60;
     const gateWorstSeconds = 4810; // the rollback path, worked out in the timeout test above
     const setupSeconds = 300;
     const liveCheckSeconds = 4 * 60;
+    const photoCheckSeconds = 3 * 60;
     expect((deploy["timeout-minutes"] ?? 0) * 60).toBeGreaterThanOrEqual(
-      compareSeconds + gateWorstSeconds + setupSeconds + liveCheckSeconds,
+      compareSeconds + gateWorstSeconds + setupSeconds + liveCheckSeconds + photoCheckSeconds,
     );
+  });
+});
+
+/** A job's one photo check step. */
+function photoStep(fileName: string, jobName: string): Step & { "timeout-minutes"?: number } {
+  const found = (job(fileName, jobName).steps ?? []).filter((step) => (step.run ?? "").includes("photo-check"));
+  expect(found).toHaveLength(1);
+  return found[0] as Step & { "timeout-minutes"?: number };
+}
+
+describe("T10 the photo check runs in CI and after a deploy, with no credential (task 113)", () => {
+  const CHECK = "packages/checks/src/photos.ts";
+
+  test("both steps hold no secret, only run the check, and outlast its own deadline", () => {
+    const deadline = /PHOTO_DEADLINE_MS = ([\d_]+);/.exec(readFileSync(join(REPO_ROOT, CHECK), "utf8"))?.[1];
+    for (const [f, name] of [
+      ["ci.yml", "build"],
+      ["deploy-public.yml", "deploy"],
+    ] as const) {
+      const step = photoStep(f, name);
+      expect(step.env).toBeUndefined();
+      expect(step.uses).toBeUndefined();
+      expect(JSON.stringify(step)).not.toMatch(/secrets|vars\.|token/i);
+      expect((step["timeout-minutes"] ?? 0) * 60_000).toBeGreaterThan(Number(deadline?.replaceAll("_", "")));
+    }
+  });
+
+  test.each([
+    ["after a deploy", "success", "false", "", "success", true],
+    ["when the live site is this build already", "skipped", "true", "", "success", true],
+    ["never after a failed gate step", "failure", "false", "", "success", false],
+    ["never when the gate step was cut short", "cancelled", "false", "", "success", false],
+    ["never on a stale run", "skipped", "true", "true", "success", false],
+    ["never when the tip could not be read", "skipped", "true", "", "failure", false],
+  ])("the deploy job runs it %s, whatever the live size check found", (_when, gate, same, stale, tip, runs) => {
+    const condition = photoStep("deploy-public.yml", "deploy").if ?? "";
+    const context = {
+      "steps.deploy.outcome": gate,
+      "steps.compare.outputs.same": same,
+      "steps.tip.outputs.stale": stale,
+      "steps.tip.outcome": tip,
+    };
+    for (const needsSucceeded of [true, false]) {
+      expect(evaluate(condition, { cancelled: false, needsSucceeded, context })).toBe(runs);
+      expect(evaluate(condition, { cancelled: true, needsSucceeded, context })).toBe(false);
+    }
+  });
+
+  /** Runs CI's step in `cwd` with a `bun` that says what it was asked to run and exits with `exit`. */
+  function runPhotoStep(cwd: string, exit = 0): { status: number; output: string } {
+    const bin = tempDir("photo-bin-");
+    try {
+      writeFileSync(join(bin.root, "bun"), `#!/bin/sh\necho "ran bun $*"\nexit ${exit}\n`, { mode: 0o755 });
+      return runStep(photoStep("ci.yml", "build"), cwd, {}, `${bin.root}:${process.env.PATH ?? ""}`);
+    } finally {
+      bin.cleanup();
+    }
+  }
+
+  test.each([
+    ["a bag row", "data/bags/example-maker/pack.yaml", true],
+    ["a maker's permission", "data/brands.yaml", true],
+    ["the rows' reader", "packages/pipeline/src/photos.ts", true],
+    ["the check", CHECK, true],
+    ["its command", "packages/checks/src/cli/photos.ts", true],
+    ["anything else", "apps/web/src/page.ts", false],
+  ])("CI's step decides on %s changing", (_what, path, runs) => {
+    const repo = scratchRepo("photo-check-");
+    try {
+      repo.commit({ [path]: "a\n", "README.md": "a\n" }, "base");
+      repo.commit({ [path]: "b\n" }, "change");
+      const ran = runPhotoStep(repo.root);
+      expect(ran.status).toBe(0);
+      expect(ran.output.includes("ran bun run photo-check")).toBe(runs);
+      expect(runPhotoStep(repo.root, 1).status).toBe(runs ? 1 : 0);
+      repo.commit({ "README.md": "b\n" }, "unrelated");
+      expect(runPhotoStep(repo.root, 1).status).toBe(0);
+      repo.commit({ [path]: null }, "remove");
+      expect(runPhotoStep(repo.root, 1).status).toBe(runs ? 1 : 0);
+    } finally {
+      repo.cleanup();
+    }
+  });
+
+  test("CI's checkout fetches the commit before, and the step runs the check when that cannot be read", () => {
+    expect(job("ci.yml", "build").steps?.[0]?.with).toStrictEqual({ "persist-credentials": false, "fetch-depth": 2 });
+    const repo = scratchRepo("photo-check-root-");
+    try {
+      repo.commit({ "README.md": "a\n" }, "only commit");
+      expect(runPhotoStep(repo.root, 1).status).toBe(1);
+    } finally {
+      repo.cleanup();
+    }
   });
 });
 
@@ -2802,13 +2896,13 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
     expect(paths(job("deploy-public.yml", "lighthouse"), /runner\.temp|RUNNER_TEMP/)).toEqual([]);
   });
 
-  test("the deploy job no longer runs it, and still ends with the live size check", () => {
+  test("the deploy job no longer runs it, and still ends with the live size check and then the photo check", () => {
     const steps = job("deploy-public.yml", "deploy").steps ?? [];
     expect(steps.filter(runsLighthouse)).toEqual([]);
-    expect(gateStepIndex() + 1).toBe(steps.length - 1);
-    expect(steps[steps.length - 1]?.run?.trim()).toBe(
+    expect(steps.slice(gateStepIndex() + 1).map((step) => step.run?.trim())).toEqual([
       "node packages/checks/src/cli/live-size.ts live-size-artifact/public-site",
-    );
+      "bun run photo-check",
+    ]);
   });
 
   test("no other job runs it", () => {
@@ -2824,7 +2918,7 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
   test("the lighthouse job's 15 minutes cover its setup and the step's own 10", () => {
     const lighthouse = job("deploy-public.yml", "lighthouse") as Job & { "timeout-minutes"?: number };
     // Checkout, Node, Bun and the frozen install: the same five minutes of setup the deploy job allows for. The
-    // deploy job's 97 minutes still cover the gate, its setup and the live size check (the timeout test above).
+    // deploy job's 100 minutes still cover the gate, its setup and both live checks (the timeout test above).
     const setupSeconds = 300;
     const lighthouseSeconds = 10 * 60;
     expect(lighthouse["timeout-minutes"]).toBe(15);
@@ -3186,6 +3280,7 @@ const COMMAND_LINES: Record<string, string[]> = {
     "bun run size",
     "bun run copy-check",
     "node packages/deploy/src/bin.ts check apps/web/dist/client",
+    "bun run photo-check",
   ],
   "ci.yml browser-tests": [
     "bun install --frozen-lockfile --ignore-scripts",
@@ -3223,6 +3318,7 @@ const COMMAND_LINES: Record<string, string[]> = {
     GATE_COMPARE,
     `node packages/deploy/src/bin.ts deploy "${expr("runner.temp")}/public-site"`,
     "node packages/checks/src/cli/live-size.ts live-size-artifact/public-site",
+    "bun run photo-check",
   ],
   "deploy-public.yml lighthouse": [
     "bun install --frozen-lockfile --ignore-scripts",
@@ -3653,6 +3749,7 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
       "bun run size",
       "bun run copy-check",
       "node packages/deploy/src/bin.ts check apps/web/dist/client",
+      photoStep("ci.yml", "build").run?.trim(),
     ]);
     expect(job("ci.yml", "build").needs).toBeUndefined();
   });

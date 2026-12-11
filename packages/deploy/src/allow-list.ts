@@ -12,7 +12,8 @@ import { redirectsValid } from "./redirects.ts";
  *
  * Not enabled: Open Graph PNGs (`og/<slug>.png`), until the build re-encodes them without metadata: a compressed
  * `zTXt` or `iTXt` chunk could carry private text past the canary scan. Also not enabled: the hydrated build's `_static/<id>/get<Name>-<hash>.<hash>.txt` row (enabled only for that build,
- * which does not ship on Saturday) and a photo row (added with the first permitted photo, ADR-0013).
+ * which does not ship on Saturday). Photos never get a row: another Worker serves them, and the build holds only their
+ * hashes.
  */
 
 export interface AllowListRow {
