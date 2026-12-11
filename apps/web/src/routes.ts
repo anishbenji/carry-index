@@ -10,6 +10,11 @@ export const NOT_FOUND_FILE = "404.html";
 export const BAGS_PATH = "/bags";
 export const BAGS_FILE = "bags.html";
 
+export const HOME_PATH = "/";
+export const HOME_FILE = "index.html";
+export const BACKPACKS_PATH = "/backpacks";
+export const BACKPACKS_FILE = "backpacks.html";
+
 /** `/` has no page of its own yet: a `_redirects` rule sends it to the listing, temporarily (302). */
 export const HOME_REDIRECT = `/ ${LISTING_PATH} 302\n`;
 
