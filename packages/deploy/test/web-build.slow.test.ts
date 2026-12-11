@@ -33,6 +33,15 @@ function builtPages(root: string): string[] {
   return listFiles(root).filter((file) => file.endsWith(".html"));
 }
 
+/** The short addresses the build's `_redirects` answers (ADR-0056), as page files; `/` and slash spellings are no promise. */
+function shortAddresses(root: string): string[] {
+  const rules = readFileSync(join(root, "_redirects"), "utf8").trim().split("\n");
+  return rules.flatMap((rule) => {
+    const from = rule.split(" ")[0] ?? "";
+    return from.endsWith("/") ? [] : [`${from.slice(1)}.html`];
+  });
+}
+
 describe("[slow] the apps/web build passes the gate", () => {
   // The build also writes beside its output folder, so that folder is inside the one deleted at the end.
   const temp = tempDir("cj-web-build-");
@@ -56,9 +65,9 @@ describe("[slow] the apps/web build passes the gate", () => {
     expect(fake.fetched).toEqual([]);
   });
 
-  test("[slow] every published address has a built page, and every built page is listed", () => {
+  test("[slow] every published address has a built page or short address, and each of those is listed", () => {
     const published = JSON.parse(readFileSync(join(REPO_ROOT, ADDRESSES), "utf8")) as string[];
-    expect(addressProblems(published, builtPages(out.root))).toEqual([]);
+    expect(addressProblems(published, [...builtPages(out.root), ...shortAddresses(out.root)])).toEqual([]);
   });
 });
 

@@ -215,7 +215,7 @@ deploys nothing (see "When nothing changed" below). Five jobs:
    response judged on all three runs, at least two under 100 ms and all three under 500 ms
    ([live server-response amendment](adr/amendments/0017-live-server-response.md)), while every other
    budget and build-identity check still fails. Just before and just after
-   the runs, each of those three live pages and each file their built HTML names in a `src` (the bag page's
+   the runs, each of those four live pages and each file their built HTML names in a `src` (the bag page's
    drawings), and after the runs every same-origin request the runs made, before or after the largest paint (the
    deferred controls script among them), must answer 200 with its built file from that artifact, or the step fails
    without a verdict; each of those requests must also have got a 200 and the built file's size in the run itself,
@@ -409,8 +409,8 @@ push with `--no-verify`.
 
 `bun run lighthouse` (`packages/checks/src/cli/lighthouse.ts`, budgets in `packages/checks/src/lighthouse.ts`)
 runs Lighthouse CI (`@lhci/cli`, Lighthouse 13) with its default mobile profile: a phone screen, simulated slow 4G
-(150 ms round trip, 1.6 Mbps) and 4x CPU slowdown. It measures three pages three times each, the listing
-(`/uhmwpe-backpacks`, text-led), one bag page (`/bags/evergoods-civic-travel-bag-26l`, text-led) and one fabric note
+(150 ms round trip, 1.6 Mbps) and 4x CPU slowdown. It measures four pages three times each, the listing
+(`/uhmwpe-backpacks`, text-led), the directory (`/bags`, text-led), one bag page (`/bags/evergoods-civic-travel-bag-26l`, text-led) and one fabric note
 (`/fabrics/ultra`, text-led), and judges every measure of a page on one run of its three, the representative run
 Lighthouse CI picks: the run nearest the median first contentful paint and the median time to interactive (gate
 reading 3, below). The other runs' values are printed beside it. `deploy-public`'s live check (after a deploy and on

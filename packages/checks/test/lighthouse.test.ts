@@ -1170,7 +1170,7 @@ describe("liveBuildProblems", () => {
   afterAll(() => {
     for (const dir of folders) rmSync(dir, { recursive: true, force: true });
   });
-  /** A built site holding the three measured pages, each with its own synthetic body. */
+  /** A built site holding the measured pages, each with its own synthetic body. */
   function builtSite(): string {
     const dir = folder();
     for (const p of LIGHTHOUSE_PAGES) {
@@ -1326,6 +1326,7 @@ describe("liveBuildProblems", () => {
     expect(await liveBuildProblems(dir, LIVE, servedFrom(dir, {}, asked), loaded)).toEqual([]);
     expect(asked).toEqual([
       `${LIVE}/uhmwpe-backpacks`,
+      `${LIVE}/bags`,
       `${LIVE}/bags/evergoods-civic-travel-bag-26l`,
       `${LIVE}${DRAWING}`,
       `${LIVE}/fabrics/ultra`,
@@ -1538,7 +1539,7 @@ describe("liveBuildProblems on what the runs loaded", () => {
   /** The listing's deferred controls script: the page imports it after its largest paint. */
   const CONTROLS = "/assets/controls-abcd1234.js";
   const controlsBody = "export const controls = 1;";
-  /** A built site of the three measured pages and the controls script. */
+  /** A built site of the measured pages and the controls script. */
   function built(): string {
     const dir = mkdtempSync(join(tmpdir(), "carry-lighthouse-loaded-"));
     folders.push(dir);
@@ -1673,7 +1674,7 @@ describe("receivedBodyProblems", () => {
   const driftedBody = '<svg viewBox="0 0 10 10"><path d="M0 0h19"/></svg>';
   const CONTROLS = "/assets/controls-abcd1234.js";
   const controlsBody = "export const controls = 1;";
-  /** A built site of the three measured pages, the bag page showing the drawing, and the controls script. */
+  /** A built site of the measured pages, the bag page showing the drawing, and the controls script. */
   function built(): string {
     const dir = mkdtempSync(join(tmpdir(), "carry-lighthouse-bodies-"));
     folders.push(dir);
@@ -2891,7 +2892,7 @@ describe("diagnostics name what the measured site controls with its control char
   afterAll(() => {
     for (const dir of folders) rmSync(dir, { recursive: true, force: true });
   });
-  /** The three measured pages, built. */
+  /** The measured pages, built. */
   function built(): string {
     const dir = mkdtempSync(join(tmpdir(), "carry-lighthouse-escape-"));
     folders.push(dir);

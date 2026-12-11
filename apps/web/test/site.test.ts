@@ -32,12 +32,14 @@ describe("sitePages", () => {
       "uhmwpe-backpacks.html",
       "bags/example-pack-30l.html",
       "bags/test-bag-20l.html",
+      "bags.html",
       "404.html",
     ]);
     expect(pages.map((p) => p.title)).toEqual([
       "UHMWPE backpacks · Carry Journal",
       "Example Maker Example Pack 30L · Carry Journal",
       'Second Maker Test Bag <20L> & "Co" · Carry Journal',
+      "Bags · Carry Journal",
       "Page not found · Carry Journal",
     ]);
     expect(new Set(pages.map((p) => p.description)).size).toBe(pages.length);
@@ -382,6 +384,7 @@ describe("assembleSite", () => {
       "uhmwpe-backpacks.html",
       "bags/example-pack-30l.html",
       "bags/test-bag-20l.html",
+      "bags.html",
       "404.html",
       "_headers",
       "_redirects",
@@ -733,7 +736,7 @@ describe("assembleSite, the bag pages' sheet", () => {
           if (html.includes('class="no-draw"')) renderedNoDraw = true;
           return `<main>${html}</main>`;
         }
-        if (page.kind === "listing") return "<main></main>";
+        if (page.kind === "listing" || page.kind === "bags") return "<main></main>";
         if (firstShared) {
           firstShared = false;
           return "<main></main>";

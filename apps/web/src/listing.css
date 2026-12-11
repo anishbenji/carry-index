@@ -82,7 +82,8 @@ tbody tr[hidden] {
   font-weight: 600;
   background: var(--sheet);
 }
-.jump ul {
+.jump ul,
+.dir ul {
   list-style: none;
   padding: 0;
 }
@@ -353,6 +354,66 @@ tbody tr[hidden] {
   font-size: 0.8125rem;
   color: var(--ink-soft);
   text-align: right;
+}
+/* The directory (`/bags`): its filters, the count and the rows. The two buttons share one place, so swapping them moves
+   nothing. */
+.facet-bar {
+  display: grid;
+  justify-items: start;
+}
+.facet-bar > * {
+  grid-area: 1 / 1;
+}
+.facet-bar .off {
+  visibility: hidden;
+}
+.facets {
+  display: grid;
+  gap: 1rem;
+  flex: 1 0 100%;
+}
+:is(.facets, .dir, .dir-count, .jump) [hidden],
+.facets[hidden] {
+  display: none;
+}
+.facets legend {
+  margin-bottom: 0.375rem;
+  padding: 0;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+.dir-count {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  margin-top: 1.25rem;
+  color: var(--ink-soft);
+}
+.dir section {
+  margin-top: 2.5rem;
+}
+.dir section > ul > li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1.5rem;
+  padding: 0.625rem 0;
+  border-top: 1px solid var(--line);
+}
+.dir-facts {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+}
+.dir li ul {
+  display: flex;
+  flex-wrap: wrap;
+  flex: 1 0 100%;
+  gap: 0 1rem;
+  font-size: 0.8125rem;
+}
+.dir a {
+  display: inline-block;
+  padding: 0.125rem 0;
 }
 /* A sort button and its plain-text twin take the same room, so revealing the button moves nothing. */
 .sort-btn,

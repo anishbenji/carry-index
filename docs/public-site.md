@@ -11,6 +11,8 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 | --- | --- | --- |
 | `/uhmwpe-backpacks` | `uhmwpe-backpacks.html` | The UHMWPE section, laid out as the approved v29 mock: hero with a one-line intro, range pills (volume, weight, price; no catalogue counts, owner 1 Dec 2026) and the jump nav (section links to the chart, the specs, drawings and reviews, the comparison table and the references, then one link per card); the fabric families with their "Used by" lines; the weight-against-volume chart with its build-class lede (each class's grams-per-litre range; a class of one build, today the packable EDX, is named), colours and legend; one card per model (price and maker link, dimensioned drawings with a back and ¾ switch, spec grid with sources, "At a glance" with "Compared with the rest of its versions", For, Against — each capped at three points with a "… N more" link to the bag's page when more exist — Notes and "Maker says" without source links, a line linking to the bag's page for their sources, and a build switch for multi-build models); the full comparison table with one row per bag; and the about text with Makers and a note that reviews, videos and owner posts are linked on each bag's page |
 | `/` | `_redirects`: `/ /uhmwpe-backpacks 302` | A temporary redirect to the listing until there is a home page |
+| `/bags` | `bags.html` | Every bag by type then maker, each with its volume, weight and versions (`src/BagsPage.tsx`, ADR-0056). Past 30,000 B its rows drop the weight. While it lists the same versions as the listing, its canonical link names the listing and the sitemap leaves it out |
+| `/backpacks` and the other types' short addresses | `_redirects`: `302` to `/bags#<type>` | Made by the build for each type with a bag (`src/directory.ts`); a type in `data/published-addresses.json` with no bag left goes to `/bags`, and a page of the same name replaces the rule |
 | `/bags/<slug>` | `bags/<slug>.html` | One bag: maker, name, a summary line (builds, weight, volume; no count where the one build listed is compared with others), its spec sheet, for a model with more than one build a Versions table with each version’s short name, weight, volume, fabric style, g/L (L/lb in imperial), and price, and "Reviews and sources". A version’s row adds a “Sold as” line, on the first row with that name, when the maker’s product name differs from both the bag’s name and the short name. The spec sheet is the full card (`CardContents` in `src/Card.tsx`, shared by `Card` and `BagCard`): price and maker link, drawings with both switches, each build’s specs with their sources, "At a glance", and every For, Against, Notes and "Maker says" point with its source links (under `#reviews`). It differs from the listing’s card in six ways: the pitch includes its source attribution and archived copy; its heading has no maker and no link to the page itself; its drawings are 180 px high, not to the listing’s scale; a build that lists no fabric style names its fabric class; where builds differ in grams per litre, the range across them follows each build’s own figure; and its For, Against, Notes and "Maker says" lists show every point with its source links instead of capping For and Against at three and linking here. A one-build page has no table (F-6, 2 Dec 2026): the card’s heading gives the model name and class, the hero gives the maker’s product name in a “Sold as” line only when it differs from the bag’s name, and Weight says when it is converted (units rule 2). "Reviews and sources" lists the catalogue references that the bag’s own points cite (`bagReferences`), in the reference groups, with titles and archived copies; a maker page the card already links is left out, and so is the section when it is empty |
 | `/drawings/<code>/sketch/<code>-sketch-{front,side,back,iso}.svg` | same path | The committed line drawings the cards show (front and side; back and ¾ behind the card's switch), cleaned and compacted by the build |
 | `/fabrics` | `fabrics.html` | The fabric notes hub, "How to read a fabric" (`content/materials/articles/index.md`); its sources are listed on `/sources` |
@@ -471,7 +473,7 @@ The six hub figures (denier, the four weaves, the coated woven section) are comm
 build makes its pages from a fresh export:
 
 - The build inputs are `src/styles.css` and `src/scripts/controls.ts` (which dynamically imports `src/scripts/listing.ts`
-  as a separate hashed island chunk). The `staticSite` plugin (`apps/web/build/static-site.ts`) loads
+  as a separate hashed island chunk) and `src/scripts/bags.ts`. The `staticSite` plugin (`apps/web/build/static-site.ts`) loads
   `src/render.tsx` through a Vite module runner it sets up itself (`createRunnableDevEnvironment`, with nothing
   external), compiled by the Solid plugin for the server in its non-hydratable mode, and renders each page with
   `renderToString(..., { noScripts: true })`: no hydration keys, no Solid script.
@@ -571,6 +573,14 @@ contract shared with the v29 page templates:
   its arrow and announcement turn round. If the
   import fails (a deploy can remove the hashed chunk an open page expects), the page reloads once, remembered in
   `sessionStorage`; if that fails too, or the reload cannot be remembered, the listing controls are hidden.
+- **Directory script (`apps/web/src/scripts/bags.ts` → `assets/bags-<hash8>.js`)**: `/bags` only, so no other page's
+  script budget counts it. Its tag waits inert in a `<template>` that the controls insert, so it too loads after the first
+  paint (ADR-0051). It builds the filters (style, carry, fabric and
+  volume) and the sort from the rows' data and writes the choice to the address, as
+  `?style=…&carry=…&fabric=…&volume=20-24&sort=weight-asc`, a comma between a key's values. `volume` is whole litres,
+  both ends included and fractions kept with the litre they start in (`20-24` is 20 up to but not 25; `50-` has no upper
+  end). `src/scripts/listing-rules.ts` holds the parsing, matching and sorting. A page opened with such an address
+  shows the whole list and a button that applies it.
 
 Every page carries `<PrefsControls />` in its header (the theme button everywhere; the units switch only on the
 listing and bag pages, the pages with `data-unit` measurements, so no page shows a switch that changes nothing), the
@@ -759,7 +769,7 @@ renders every page and fails on the noun, allowing only the verb phrases it list
   file; it fails on a page over budget, served uncompressed or in another encoding, never the built file with a 200,
   unreachable, or with no single route type. `deploy-public.yml` runs it after every successful deploy (docs/deploy.md).
 - `bun run lighthouse` (`packages/checks/src/cli/lighthouse.ts`, budgets in `packages/checks/src/lighthouse.ts`):
-  Lighthouse CI, mobile profile, three runs each of the listing, `/bags/evergoods-civic-travel-bag-26l` and `/fabrics/ultra` (all text-led),
+  Lighthouse CI, mobile profile, three runs each of the listing, the directory (`/bags`), `/bags/evergoods-civic-travel-bag-26l` and `/fabrics/ultra` (all text-led),
   every budget judged on each page's representative run (Lighthouse CI's pick), except server response when given
   both `--warn-speed-budgets live` and `--base-url` (at least 2 of the 3 runs under 100 ms and all 3 under 500 ms,
   `docs/adr/amendments/0017-live-server-response.md`): Accessibility, Best Practices and SEO 100, Performance 95 or

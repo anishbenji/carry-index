@@ -463,6 +463,7 @@ describe("matchRouteTypes", () => {
     const pages = [
       "index.html",
       "uhmwpe-backpacks.html",
+      "bags.html",
       "backpacks.html",
       "collections/uhmwpe-backpacks.html",
       "gear/ula-cicada-22l.html",
@@ -480,6 +481,7 @@ describe("matchRouteTypes", () => {
     expect(Object.fromEntries(types)).toEqual({
       "index.html": "home",
       "uhmwpe-backpacks.html": "listing",
+      "bags.html": "directory",
       "backpacks.html": "listing",
       "collections/uhmwpe-backpacks.html": "collection",
       "gear/ula-cicada-22l.html": "item",
@@ -585,7 +587,7 @@ describe("the committed route budgets", () => {
   it("stay within ADR-0017 and its route-type amendment", () => {
     if (!parsed.ok) throw new Error("the committed budgets do not parse");
     const { routeTypes, files } = parsed.budgets;
-    const listingTypes = new Set(["listing", "collection"]);
+    const listingTypes = new Set(["listing", "directory", "collection"]);
     for (const [name, row] of Object.entries(routeTypes)) {
       if (listingTypes.has(name)) {
         expect(row.html, name).toBeLessThanOrEqual(40_000);

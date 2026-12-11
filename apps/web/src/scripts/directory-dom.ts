@@ -1,0 +1,251 @@
+/**
+ * `/bags`'s filters and sort, and the button that applies a shared link's (ADR-0056). The pills are built from the
+ * rows' data, so the page carries none of their markup.
+ */
+import type { State } from "./listing-rules.ts";
+import { compare, format, parse, passes, plan, read, SORT, VOLUME_BANDS, volumeLabel } from "./listing-rules.ts";
+
+const KEYS = ["fabric", "style", "carry", "volume"] as const;
+type Key = (typeof KEYS)[number];
+type Chosen = Record<Key, readonly string[]>;
+
+const LEGENDS: Readonly<Record<Key, string>> = { fabric: "Fabric", style: "Style", carry: "Carry", volume: "Volume" };
+
+/** The sorts offered; a link can ask for any key of `SORT`, and the others are offered while one does. */
+const SORTS: readonly [string, string][] = [
+  ["", "Maker: A to Z"],
+  ["weight-asc", "Weight: lightest first"],
+  ["weight-desc", "Weight: heaviest first"],
+  ["capacity-asc", "Volume: smallest first"],
+  ["capacity-desc", "Volume: largest first"],
+  ["price-asc", "Price: lowest first"],
+  ["gpl-asc", "Grams per litre: lowest first"],
+];
+const LINK_SORTS = new Set(["price-asc", "gpl-asc"]);
+
+const NAMES: Readonly<Record<string, string>> = { uhmwpe: "UHMWPE", ecopak: "EcoPak", "x-pac": "X-Pac" };
+
+function label(key: Key, value: string): string {
+  if (key === "volume") return volumeLabel(value);
+  const words = value.replace(/[-_]/g, " ").replace(/^edc\b/, "EDC");
+  return (Object.hasOwn(NAMES, value) && NAMES[value]) || words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/** Link values in the order the pills show them. */
+const inOrder = (key: Key, values: Iterable<string>): string[] =>
+  [...new Set(values)].sort((a, b) =>
+    key === "volume" ? Number.parseInt(a, 10) - Number.parseInt(b, 10) : compare(label(key, a), label(key, b)),
+  );
+
+/** What a query's valid part chooses, one list per key. */
+function chosenIn(search: string): { chosen: Chosen; sort: string } {
+  const query = new URLSearchParams(search);
+  const of = (key: Key) => inOrder(key, (query.get(key) ?? "").split(",").filter(Boolean));
+  return {
+    chosen: { fabric: of("fabric"), style: of("style"), carry: of("carry"), volume: of("volume") },
+    sort: query.get("sort") ?? "",
+  };
+}
+
+const stateOf = (chosen: Chosen, sort: string): State | undefined =>
+  // `read`, not `parse`, whose length limit is for links: this one is longer than the link it came from.
+  read(`?${KEYS.map((key) => `${key}=${chosen[key].join()}`).join("&")}&sort=${sort}`);
+
+/** Wires the directory. */
+export function initDirectory(doc: Document): void {
+  const bar = doc.querySelector<HTMLElement>("[data-facets]");
+  const view = doc.defaultView;
+  if (!bar) return;
+  const list = doc.querySelector<HTMLElement>(".dir");
+  const openButton = bar.querySelector<HTMLButtonElement>("[data-facets-open]");
+  const applyButton = bar.querySelector<HTMLButtonElement>("[data-facets-apply]");
+  const panel = bar.querySelector<HTMLElement>(".facets");
+  const count = doc.querySelector<HTMLElement>("[data-count]");
+  if (!view || !list || !openButton || !applyButton || !panel || !count) return;
+
+  const rows = [...list.querySelectorAll<HTMLElement>("[data-model]")].map((el) => {
+    const inner = [...el.querySelectorAll<HTMLElement>("[data-vol]")];
+    const versions = (inner.length > 0 ? inner : [el]).map((part) => ({
+      el: part,
+      tokens: part === el ? (el.dataset.t ?? "") : `${el.dataset.t} ${part.dataset.t}`,
+      vol: part.dataset.vol ?? "",
+    }));
+    return { el, versions };
+  });
+  const passing = (st: State | undefined): boolean[][] =>
+    rows.map((row) => row.versions.map((version) => !st || passes(st, version.tokens, version.vol)));
+  const matching = (chosen: Chosen): number => passing(stateOf(chosen, "")).filter((m) => m.includes(true)).length;
+
+  const valid = parse(view.location.search);
+  const linked = chosenIn(valid ? format(valid) : "");
+  let chosen: Chosen = { fabric: [], style: [], carry: [], volume: [] };
+  let sort = "";
+
+  const total = count.textContent ?? "";
+  const beside = (text: string, href: string): HTMLAnchorElement => {
+    const link = doc.createElement("a");
+    link.href = href;
+    link.textContent = text;
+    link.hidden = true;
+    count.after(link);
+    return link;
+  };
+  // The bag an address ending in `#bag-…` names, whose own page is linked while the list leaves it out.
+  const target = doc.getElementById(view.location.hash.slice(1))?.closest<HTMLElement>("[data-model]");
+  const targetLink = target?.querySelector("a");
+  const instead = targetLink && beside(targetLink.textContent ?? "", targetLink.href);
+  const showAll = beside("Show all", view.location.pathname);
+
+  /** Shows the list as chosen. */
+  const commit = (): void => {
+    const st = stateOf(chosen, sort);
+    const p = plan(
+      passing(st).map((m, i) => ({
+        m,
+        o: (SORT[sort] ?? []).map((name) => rows[i]?.el.dataset[name]).find(Boolean),
+      })),
+      st ?? { g: [], v: [], o: "" },
+    );
+    const homes = new Map<Element, HTMLElement[]>();
+    for (const i of p.order) {
+      const el = rows[i]?.el;
+      if (el?.parentElement) homes.set(el.parentElement, [...(homes.get(el.parentElement) ?? []), el]);
+    }
+    for (const [home, els] of homes) if (els.some((el, i) => home.children[i] !== el)) home.append(...els);
+    rows.forEach((row, i) => {
+      row.el.hidden = p.hide[i] === true;
+      row.versions.forEach((version, j) => {
+        if (version.el !== row.el) version.el.hidden = p.vhide[i]?.[j] === true;
+      });
+    });
+    for (const group of list.querySelectorAll<HTMLElement>("[data-group]")) {
+      group.hidden = !group.querySelector("[data-model]:not([hidden])");
+      const jump = doc.querySelector(`.jump a[href="#${group.id}"]`)?.closest("li");
+      if (jump) jump.hidden = group.hidden;
+    }
+    const sorted = SORTS.find(([value]) => value !== "" && value === sort);
+    const part = st && (st.g.length > 0 || st.v.length > 0) ? `${p.shown} of ` : "";
+    count.textContent = `${part}${total}${sorted ? ` · ${sorted[1]}` : ""}`;
+    showAll.hidden = ![p.hide, ...p.vhide].some((hidden) => hidden.includes(true));
+    if (instead) instead.hidden = target?.hidden !== true;
+    const { history, location } = view;
+    try {
+      history.replaceState(history.state, "", `${location.pathname}${st ? format(st) : ""}${location.hash}`);
+    } catch {
+      // Safari refuses a burst of address changes; the list is right and the next change writes the address.
+    }
+  };
+
+  let paint: (() => void) | undefined;
+  const change = (): void => {
+    commit();
+    paint?.();
+  };
+
+  /** Fills the panel: a fieldset of pills per key, then the sort. Returns what brings it up to date. */
+  const build = (): (() => void) => {
+    const groups = KEYS.map((key) => {
+      const letter = key.charAt(0);
+      const stored = rows.flatMap((row) => row.versions.flatMap((version) => version.tokens.split(" ")));
+      const values = inOrder(key, [
+        ...(key === "volume" ? VOLUME_BANDS : stored.filter((t) => t.startsWith(letter)).map((t) => t.slice(1))),
+        ...linked.chosen[key],
+      ]);
+      const box = doc.createElement("fieldset");
+      box.className = "control-group";
+      const legend = doc.createElement("legend");
+      legend.textContent = LEGENDS[key];
+      const pills = values.map((value) => {
+        const pill = doc.createElement("button");
+        pill.type = "button";
+        pill.addEventListener("click", () => {
+          const had = chosen[key].includes(value);
+          chosen = {
+            ...chosen,
+            [key]: had ? chosen[key].filter((other) => other !== value) : inOrder(key, [...chosen[key], value]),
+          };
+          change();
+          if (pill.hidden) openButton.focus();
+        });
+        return { value, pill };
+      });
+      box.append(legend, ...pills.map(({ pill }) => pill));
+      return { key, box, pills };
+    });
+
+    const field = doc.createElement("div");
+    field.className = "control-field";
+    const name = doc.createElement("label");
+    name.htmlFor = "cj-sort";
+    name.textContent = "Sort";
+    const select = doc.createElement("select");
+    select.id = "cj-sort";
+    for (const [value, text] of SORTS) {
+      if (LINK_SORTS.has(value) && value !== linked.sort) continue;
+      // The page's own order is by maker, so a link's "maker-asc" is that option.
+      const option = doc.createElement("option");
+      option.value = value === "" && linked.sort === "maker-asc" ? "maker-asc" : value;
+      option.textContent = text;
+      select.append(option);
+    }
+    select.addEventListener("change", () => {
+      sort = select.value;
+      change();
+    });
+    field.append(name, select);
+    panel.append(...groups.map(({ box }) => box), field);
+
+    return () => {
+      for (const { key, box, pills } of groups) {
+        const all = matching({ ...chosen, [key]: [] });
+        const found = pills.map(({ value }) => matching({ ...chosen, [key]: [value] }));
+        // A choice that cannot narrow the list is no choice.
+        const useful = found.filter((n) => n > 0).length > 1 && found.some((n) => n > 0 && n < all);
+        pills.forEach(({ value, pill }, i) => {
+          const pressed = chosen[key].includes(value);
+          pill.textContent = `${label(key, value)} (${found[i]})`;
+          pill.setAttribute("aria-pressed", String(pressed));
+          pill.hidden = !pressed && !(useful && found[i] !== 0);
+        });
+        box.hidden = pills.every(({ pill }) => pill.hidden);
+      }
+      select.value = sort;
+      if (select.selectedIndex < 0) select.selectedIndex = 0;
+    };
+  };
+
+  const setOpen = (open: boolean): void => {
+    if (open) {
+      paint ??= build();
+      paint();
+    }
+    panel.hidden = !open;
+    openButton.setAttribute("aria-expanded", String(open));
+  };
+  openButton.addEventListener("click", () => setOpen(panel.hidden !== false));
+
+  const onScreen = (el: Element): boolean => {
+    const { top, bottom } = el.getBoundingClientRect();
+    return bottom > 0 && top < view.innerHeight;
+  };
+  const swap = (shared: boolean): void => {
+    applyButton.classList.toggle("off", !shared);
+    openButton.classList.toggle("off", shared);
+  };
+  applyButton.addEventListener("click", () => {
+    const top = view.scrollY;
+    const reading = target && onScreen(target);
+    ({ chosen, sort } = linked);
+    swap(false);
+    setOpen(true);
+    commit();
+    openButton.focus({ preventScroll: true });
+    view.scrollTo({ top, behavior: "instant" });
+    if (reading && !target.hidden && !onScreen(target))
+      target.scrollIntoView({ block: "nearest", behavior: "instant" });
+  });
+
+  bar.hidden = false;
+  bar.dataset.ready = "";
+  if (valid) swap(true);
+}

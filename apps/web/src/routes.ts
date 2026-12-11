@@ -6,6 +6,9 @@
 export const LISTING_PATH = "/uhmwpe-backpacks";
 export const LISTING_FILE = "uhmwpe-backpacks.html";
 export const NOT_FOUND_FILE = "404.html";
+/** The directory of every bag (ADR-0056). */
+export const BAGS_PATH = "/bags";
+export const BAGS_FILE = "bags.html";
 
 /** `/` has no page of its own yet: a `_redirects` rule sends it to the listing, temporarily (302). */
 export const HOME_REDIRECT = `/ ${LISTING_PATH} 302\n`;
@@ -19,4 +22,7 @@ function checked(slug: string): string {
 }
 
 export const bagPath = (slug: string): string => `/bags/${checked(slug)}`;
+/** The id of one version's row on its bag's page, and a link to it. */
+export const versionId = (version: string): string => `v-${checked(version)}`;
+export const versionPath = (slug: string, version: string): string => `${bagPath(slug)}#${versionId(version)}`;
 export const bagFile = (slug: string): string => `bags/${checked(slug)}.html`;
