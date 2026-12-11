@@ -146,6 +146,7 @@ select:focus-visible,
   border-bottom: 1px solid var(--line);
 }
 .topnav {
+  --nav-link-padding-block: 0.8125rem;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -158,7 +159,7 @@ select:focus-visible,
 .topnav a {
   color: var(--ink-soft);
   text-decoration: none;
-  padding: 0.8125rem 0;
+  padding: var(--nav-link-padding-block) 0;
 }
 .topnav a:hover,
 .topnav a[aria-current] {
@@ -355,6 +356,10 @@ tbody th[scope="row"] {
 }
 /* Room for the wordmark and the links on one line, with the divider between them. */
 @media (min-width: 520px) {
+  .topnav {
+    /* The wordmark can paint before the taller links arrive. Reserve their row height from the start. */
+    min-block-size: calc(1lh + 2 * var(--nav-link-padding-block));
+  }
   .topnav .wordmark {
     flex-basis: auto;
     padding-block: 0;

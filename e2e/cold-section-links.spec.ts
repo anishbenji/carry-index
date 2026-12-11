@@ -77,6 +77,34 @@ for (const width of [412, 1280, 1350]) {
   }
 }
 
+for (const width of [1280, 1350]) {
+  test(`a partly delivered wordmark is already in place at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.route(
+      `**${LISTING}`,
+      async (route) => {
+        const response = await route.fetch();
+        const whole = await response.text();
+        const partialWordmark = /<a class="wordmark"[^>]*>Carry/.exec(whole);
+        if (!partialWordmark) throw new Error("Could not find the wordmark in the response");
+        const cut = partialWordmark.index + partialWordmark[0].length;
+        await route.fulfill({ response, body: whole.slice(0, cut) });
+      },
+      { times: 1 },
+    );
+
+    const wordmark = page.locator(".topnav .wordmark");
+    const wordmarkY = () => wordmark.evaluate((link) => link.getBoundingClientRect().y);
+    await page.goto(LISTING);
+    await expect(wordmark).toHaveText("Carry");
+    const partialY = await wordmarkY();
+
+    await page.goto(LISTING);
+    await expect(wordmark).toHaveText("Carry Journal");
+    expect(partialY, "wordmark position before the rest of the header arrives").toBe(await wordmarkY());
+  });
+}
+
 test("a visit to #table whose page is cut off in the table still shows the rows that arrived", async ({ page }) => {
   await page.route(`**${LISTING}`, async (route) => {
     const response = await route.fetch();
