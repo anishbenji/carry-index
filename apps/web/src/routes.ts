@@ -15,9 +15,6 @@ export const HOME_FILE = "index.html";
 export const BACKPACKS_PATH = "/backpacks";
 export const BACKPACKS_FILE = "backpacks.html";
 
-/** `/` has no page of its own yet: a `_redirects` rule sends it to the listing, temporarily (302). */
-export const HOME_REDIRECT = `/ ${LISTING_PATH} 302\n`;
-
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /** The slug, after checking it is lowercase kebab-case (the schema's rule), so it can name no other path. */
