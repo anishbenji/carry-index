@@ -309,3 +309,15 @@ div.card .media .draw .dviews {
 :root[data-theme="dark"] :is(.media li, .ph) img {
   mix-blend-mode: multiply;
 }
+/* Older engines show every drawing pair instead of overlaying the grid's two alternatives. */
+@supports not selector(:has(*)) {
+  div.card .draw .dviews {
+    grid-area: auto;
+  }
+  div.card .draw .fig-cap {
+    grid-row: auto;
+  }
+  div.card .vsw {
+    display: none;
+  }
+}
