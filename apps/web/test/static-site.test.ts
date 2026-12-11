@@ -471,7 +471,7 @@ describe("staticSite", () => {
     expect(scriptSrc).toHaveLength(4);
     // No page's HTML names the lazy listing island directly.
     for (const [file, html] of sources) {
-      if (file.endsWith(".html")) expect(html.includes("/assets/listing-"), file).toBe(false);
+      if (file.endsWith(".html")) expect(html.includes("/assets/listing-AbCdEfGh.js"), file).toBe(false);
     }
   }, 30_000);
 

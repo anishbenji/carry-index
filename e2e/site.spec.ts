@@ -662,10 +662,10 @@ test("every page sends the security headers, with a hash-only CSP", async ({ pag
     // Trusted Types: every DOM script sink refuses a string, and no policy may be created to turn one into a type.
     expect(directives.get("require-trusted-types-for")).toEqual(["'script'"]);
     expect(directives.get("trusted-types")).toEqual(["'none'"]);
-    // script-src is exactly 'self' (the hashed /assets/*.js files) and the two boot snippets' hashes: the full one
-    // for pages with unit labels, the theme-only one for the rest (ADR-0015 amendment, 2026-11-30).
+    // script-src is exactly 'self' (the hashed /assets/*.js files) and the three boot snippets' hashes: bag pages,
+    // the listing, and theme-only pages (ADR-0015 amendment, 2026-11-30; owner-approved third hash for task 93).
     const scriptSources = directives.get("script-src") ?? [];
-    expect(scriptSources, "script-src").toHaveLength(3);
+    expect(scriptSources, "script-src").toHaveLength(4);
     expect(scriptSources[0], "script-src").toBe("'self'");
     for (const source of scriptSources.slice(1))
       expect(source, "script-src").toMatch(/^'sha256-[A-Za-z0-9+/]+={0,2}'$/);
