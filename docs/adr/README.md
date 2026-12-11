@@ -125,6 +125,7 @@ in [`docs/spike/results.md`](../spike/results.md). Each amendment now applies to
 |---|---|---|
 | [0053](0053-item-addresses.md) | Items at `/gear/<slug>`, listings at the top level, collections at `/collections/<slug>`; 301s from one tracked list; filtered links painted filtered; slim listing cards with fetched detail (supersedes 0023 in part) | Superseded in full by [0056](0056-addresses.md) on 2026-12-08 (was: Accepted, owner, R1 b, R2 e, R3 a+, 2026-12-04) |
 | [0054](0054-category-model.md) | One category per model with style and carry-mode tags; collections replace sections; declared depth of record; volume forms, the smallest driving sort and fit; Zod 4 stays | Accepted (owner, R4 a, R5 a, R6, 2026-12-04); decision 1 superseded by [0055](0055-bag-types.md), 2 and 3 by [0056](0056-addresses.md) |
+| [Amends 0054](amendments/0054-coverage-levels.md) | A short description at every depth of record; drawings stand in where a maker does not permit photos | Proposed |
 | [Amends 0017](amendments/0017-route-type-budgets.md) | Size budgets by route type, judged per page; combined rows retired; per-file drawing cap; table in `packages/deploy/route-budgets.json` | Accepted (owner, R7 a, 2026-12-04); its addresses amended by [0056](0056-addresses.md) |
 
 ## Accepted by the owner, 8 Dec 2026 (bag types and addresses)
