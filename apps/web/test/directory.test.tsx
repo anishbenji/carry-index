@@ -148,9 +148,8 @@ describe("the built page", () => {
     const doc = new DOMParser().parseFromString(markup([PACK, SMALL]), "text/html");
     const rows = [...doc.querySelectorAll("[data-model]")];
     expect(rows.map((row) => row.querySelectorAll("ul a").length)).toEqual([2, 0]);
-    expect([...doc.querySelectorAll(`#bag-${PACK.slug} ul a`)].map((link) => link.getAttribute("href")).sort()).toEqual(
-      PACK.builds.map((build) => `/bags/${PACK.slug}#v-${build.slug}`).sort(),
-    );
+    const hrefs = [...doc.querySelectorAll(`#bag-${PACK.slug} ul a`)].map((link) => link.getAttribute("href"));
+    expect(new Set(hrefs)).toEqual(new Set(PACK.builds.map((build) => `/bags/${PACK.slug}#v-${build.slug}`)));
     expect(doc.querySelector("[data-count]")?.textContent).toBe("2 bags");
     expect(doc.querySelector(".jump")).toBeNull();
   });
@@ -279,10 +278,10 @@ describe("the filters", () => {
     open("?style=travel-pack#bag-a18");
     apply().click();
     const links = [...document.querySelectorAll<HTMLAnchorElement>(".dir-count a")].filter((link) => !link.hidden);
-    expect(links.map((link) => link.getAttribute("href")?.replace(/^https?:\/\/[^/]+/, "")).sort()).toEqual([
-      "/bags",
-      "/bags/a18",
-    ]);
+    expect(links.map((link) => link.getAttribute("href")?.replace(/^https?:\/\/[^/]+/, ""))).toEqual(
+      expect.arrayContaining(["/bags", "/bags/a18"]),
+    );
+    expect(links).toHaveLength(2);
     pill("Travel pack").click();
     expect([...document.querySelectorAll<HTMLElement>(".dir-count a")].every((link) => link.hidden)).toBe(true);
   });
