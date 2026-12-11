@@ -1,0 +1,129 @@
+import AxeBuilder from "@axe-core/playwright";
+import type { Locator } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { formatGrams } from "../apps/web/src/format.ts";
+
+async function metricWeight(tag: Locator): Promise<string> {
+  const grams = await tag.getAttribute("data-v");
+  expect(grams).toMatch(/^\d+$/);
+  return formatGrams(Number(grams));
+}
+
+test("the home headline keeps whole words at 1280 px with text at 200%", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Page.setFontSizes", { fontSizes: { standard: 32 } });
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.load("850 128px Archivo"));
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  const split = await page.locator("h1").evaluate((heading) => {
+    const node = heading.firstChild as Text;
+    const range = document.createRange();
+    return [...node.data.matchAll(/\S+/g)].flatMap((word) => {
+      range.setStart(node, word.index);
+      range.setEnd(node, word.index + word[0].length);
+      return range.getClientRects().length === 1 ? [] : [word[0]];
+    });
+  });
+  expect(split).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1280);
+});
+
+test("the home line-up stays at one scale and switches weight without changing volume or order", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", { name: /^(?:The lightest|Light) backpacks by size, one per maker$/ }),
+  ).toBeVisible();
+  const drawings = page.locator(".line .up svg");
+  await expect(drawings).toHaveCount(9);
+  const heights = await drawings.evaluateAll((views) => views.map((view) => view.getBoundingClientRect().height));
+  expect(new Set(heights).size).toBe(1);
+  expect(heights[0]).toBeGreaterThan(100);
+  const tags = page.locator(".line .tag [data-unit]");
+  await expect(tags.first()).toHaveText(await metricWeight(tags.first()));
+  const imperialWeight = (await tags.first().getAttribute("data-i")) ?? "";
+  expect(imperialWeight).toMatch(/\d/);
+  const volumes = await page.locator(".line .litres").allTextContents();
+  const links = await page.locator(".line a").evaluateAll((items) => items.map((item) => item.getAttribute("href")));
+  await page.getByRole("button", { name: "Imperial" }).click();
+  await expect(tags.first()).toHaveText(imperialWeight);
+  expect(await page.locator(".line .litres").allTextContents()).toEqual(volumes);
+  expect(await page.locator(".line a").evaluateAll((items) => items.map((item) => item.getAttribute("href")))).toEqual(
+    links,
+  );
+  expect(
+    await page
+      .locator(".line .dn .tag")
+      .first()
+      .evaluate((node) => node.getAnimations().length),
+  ).toBe(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+
+  const axe = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa", "best-practice"])
+    .analyze();
+  expect(axe.violations).toEqual([]);
+  await page.getByRole("navigation", { name: "Site" }).getByRole("link", { name: "Learn" }).click();
+  await expect(page.getByRole("heading", { name: "Learn" })).toBeVisible();
+  await expect(page.locator(".foot-i")).toBeVisible();
+  await expect(page.locator(".foot-m")).toBeHidden();
+  await expect(page.getByRole("main").getByRole("link")).toHaveCount(3);
+});
+
+test.describe("home with scripts off", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("keeps the drawings, links and metric weights", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator(".line .up svg")).toHaveCount(9);
+    const weight = page.locator(".line .tag [data-unit]").first();
+    await expect(weight).toHaveText(await metricWeight(weight));
+    await expect(page.getByRole("link", { name: "Backpacks, lightest first" })).toHaveAttribute("href", "/backpacks");
+    await expect(page.getByRole("link", { name: "All bags", exact: true })).toHaveAttribute("href", "/bags");
+    await expect(page.getByRole("link", { name: "Fabric guide" })).toHaveAttribute("href", "/fabrics");
+    const version = page.locator('.line a[href^="/bags/ctactical-ct21-lite#v-"]');
+    await expect(version).toHaveAttribute("href", "/bags/ctactical-ct21-lite#v-ct21-lite-ultra200x");
+    await version.click();
+    await expect(page.locator("#v-ct21-lite-ultra200x")).toBeVisible();
+  });
+});
+
+test("the home units switch keeps its pressed mark and focus ring in forced colours", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/");
+  const metric = page.getByRole("button", { name: "Metric" });
+  await expect(metric).toBeVisible();
+  await page.keyboard.press("Tab");
+  await metric.focus();
+  await expect(metric).toBeFocused();
+  await expect(metric).toHaveAttribute("aria-pressed", "true");
+  await expect(metric).toHaveCSS("forced-color-adjust", "none");
+  await expect(metric).toHaveCSS("box-shadow", /inset/);
+  await expect(metric).toHaveCSS("outline-width", "2px");
+});
+
+test("forced colours hide the label when the home drawing ruler lines are absent", async ({ page }) => {
+  await page.goto("/");
+  const ruler = page.locator(".line .up").first();
+  expect(await ruler.evaluate((node) => getComputedStyle(node, "::before").content)).toContain("60 cm");
+  await page.emulateMedia({ forcedColors: "active" });
+  expect(await ruler.evaluate((node) => getComputedStyle(node, "::before").display)).toBe("none");
+});
+
+test.describe("the Learn footer in a US time zone", () => {
+  test.use({ timezoneId: "America/New_York" });
+
+  test("uses the local default until the reader chooses units", async ({ page }) => {
+    await page.goto("/learn");
+    await expect(page.getByRole("button", { name: /Theme:/ })).toBeVisible();
+    await expect(page.locator(".foot-i")).toBeVisible();
+    await page.evaluate(() => localStorage.setItem("cj-units", "metric"));
+    await page.reload();
+    await expect(page.getByRole("button", { name: /Theme:/ })).toBeVisible();
+    await expect(page.locator(".foot-m")).toBeVisible();
+    await expect(page.locator(".foot-i")).toBeHidden();
+  });
+});

@@ -106,6 +106,18 @@
       "limit": "63 kB"
     },
     {
+      "name": "apps/web home stylesheet, gzip (N2 whole-site CSS under 10 KB, ADR-0017; written beside the site, inlined on home)",
+      "path": "apps/web/dist/client.sheets/home.css",
+      "gzip": true,
+      "limit": "10 kB"
+    },
+    {
+      "name": "apps/web home stylesheet, Brotli (N2 whole-site CSS under 10 KB, ADR-0017; written beside the site, inlined on home)",
+      "path": "apps/web/dist/client.sheets/home.css",
+      "brotli": true,
+      "limit": "10 kB"
+    },
+    {
       "name": "apps/web CSS served to the listing's sheet (shared, bag and listing rules, with the build switch rules), gzip (N2 whole-site CSS under 10 KB, read per page template as the build inlines it, ADR-0017; written beside the site, not served)",
       "path": "apps/web/dist/client.sheets/listing.css",
       "gzip": true,

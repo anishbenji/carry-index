@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bagFile, bagPath, HOME_REDIRECT, LISTING_FILE, LISTING_PATH, NOT_FOUND_FILE } from "../src/routes.ts";
+import { bagFile, bagPath, HOME_FILE, HOME_PATH, LISTING_FILE, LISTING_PATH, NOT_FOUND_FILE } from "../src/routes.ts";
 
 describe("routes", () => {
   it("serves the listing at /uhmwpe-backpacks (ADR-0023) and the 404 page from 404.html", () => {
@@ -8,8 +8,9 @@ describe("routes", () => {
     expect(NOT_FOUND_FILE).toBe("404.html");
   });
 
-  it("sends / to the listing with a temporary redirect, written as a _redirects rule", () => {
-    expect(HOME_REDIRECT).toBe("/ /uhmwpe-backpacks 302\n");
+  it("serves / from index.html", () => {
+    expect(HOME_PATH).toBe("/");
+    expect(HOME_FILE).toBe("index.html");
   });
 
   it("puts a bag at /bags/<slug>, written as bags/<slug>.html (drop-trailing-slash serves it there)", () => {

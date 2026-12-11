@@ -82,23 +82,25 @@ sup a {
     font-size: 0.875rem;
     padding-left: 2.5rem;
   }
-  .note-links {
-    padding-left: 1.25rem;
+  @supports (--note-overview: 1) {
+    .note-links {
+      padding-left: 1.25rem;
+    }
+    .sources-count {
+      color: var(--ink-soft);
+      font-size: 0.8125rem;
+    }
+    .makers li::marker {
+      color: var(--signal-text);
+    }
   }
-  .sources-count,
   .credit,
   .notes h1 + p:not(.lede) {
     color: var(--ink-soft);
   }
-  .sources-count {
-    font-size: 0.8125rem;
-  }
   .notes .lede {
     font-size: 1.125rem;
     max-width: 40rem;
-  }
-  .makers li::marker {
-    color: var(--signal-text);
   }
 
   .toc::before,
@@ -169,18 +171,20 @@ sup a {
      edge, so the list takes a gutter wider than a focus ring reaches (2 px, offset 2 px) above, below and on the right
      (its numbers sit in its left padding already); the negative margins collapse with its neighbours' wider ones, so
      nothing around it moves. `overflow: hidden` is the same clip in a form axe reads, as on the listing's cards. */
-  .notes .srclist {
-    content-visibility: auto;
-    contain-intrinsic-block-size: auto 1860px;
-    overflow: hidden;
-    max-width: 44.375rem;
-    margin: -0.375rem -0.375rem -0.375rem 0;
-    padding-block: 0.375rem;
-    padding-right: 0.375rem;
-  }
-  @media (min-width: 700px) {
+  @supports (--source-list: 1) {
     .notes .srclist {
-      contain-intrinsic-block-size: auto 1290px;
+      content-visibility: auto;
+      contain-intrinsic-block-size: auto 1860px;
+      overflow: hidden;
+      max-width: 44.375rem;
+      margin: -0.375rem -0.375rem -0.375rem 0;
+      padding-block: 0.375rem;
+      padding-right: 0.375rem;
+    }
+    @media (min-width: 700px) {
+      .notes .srclist {
+        contain-intrinsic-block-size: auto 1290px;
+      }
     }
   }
   /* The sections of a fabric note, the hub and the glossary (`.part`, one per level-2 heading: MarkdownView.tsx) are
@@ -226,10 +230,12 @@ sup a {
   .note {
     max-width: 44rem;
   }
-  .notes code {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.875em;
-    overflow-wrap: anywhere;
+  @supports (--note-code: 1) {
+    .notes code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.875em;
+      overflow-wrap: anywhere;
+    }
   }
   /* The at-a-glance facts: a label column and a value column. */
   .glance {

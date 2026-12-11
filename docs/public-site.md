@@ -529,17 +529,16 @@ contract shared with the v29 page templates:
   listing's snippet, the longest, is 907 bytes with its script's path (`Buffer.byteLength`, 11 Dec 2026); its last units pass
   shares the controls loader's ready-state handler, and is the last: it disarms the pass, so the change to "complete"
   (or a frame still queued) never swaps a label again and cannot undo a switch to metric made by the controls in the
-  meantime. The build stops if either snippet it ships, with its controls path, is not under 1000 bytes
+  meantime. The build stops if any snippet it ships, with its controls path, is not under 1000 bytes
   (`bootSnippetsOverBudget` in `build/static-site.ts`).
-- **Theme-only boot snippet (`themeBootScript` / `THEME_BOOT_SCRIPT`, same file)**: the full snippet's theme and
-  controls-loader parts alone (345 B with the controls path, 163 B without), built from the same source parts so the
-  two cannot drift. `build/site.ts` gives it to every page whose rendered body has no unit label (`usesUnits`: no
-  `data-unit` span, no `.u-m` or `.u-i` text, no units control): today the fabric notes, compare, glossary, about,
-  sources and 404 pages. Each page family's boot snippet loads its own controls entry (`controls` on non-unit pages,
-  `controls-bag` on bag pages, `listing-controls` on the listing via `hasListingSurface`), keeping three inline-script
-  hashes in the CSP. It saves the notes pages over 400 bytes of
-  their 14 kB budget (`bun run size`, 30 Nov 2026: `/fabrics` 13,668 → 13,232 B, `/fabrics/ultra` 13,848 → 13,389 B at
-  the larger edge level; ADR-0015 amendment, "Changed 2026-11-30").
+- **Footer boot snippet (`footerBootScript`, same file)**: shares the theme and controls loader with the full
+  snippet and applies a saved unit choice to the footer before first paint (399 B with the controls path).
+  When there is no saved unit choice, the controls apply the time-zone default after first paint.
+  `build/site.ts` gives it to pages with only footer units (`usesUnits` finds no `data-unit` span, `.u-m` or `.u-i`
+  text, or units control). This includes the fabric pages, glossary, Learn, About, Sources and 404. The footer
+  snippet loads `controls`. Home, the bag directory and bag pages use the full snippet with `controls-bag`,
+  and the listing uses the full snippet with `listing-controls` via `hasListingSurface`. The CSP lists a hash
+  for each of the three snippets.
 - **Controls scripts (three self-contained entries from `apps/web/src/scripts/controls-dom.ts`, zero shared chunks)**:
   - `controls.ts` → `assets/controls-<hash8>.js` (fabric notes, glossary, about, sources, 404): runs
     `initThemeControls` — reveals `[data-controls="prefs"]`, wires theme switching (`[data-theme-cycle]`,
@@ -598,10 +597,10 @@ contract shared with the v29 page templates:
   Show all restores the unfiltered list. The live message stays rendered with a reserved line even when empty, and
   initialisation clears restored field values.
 
-Every page carries `<PrefsControls />` in its header (the theme button everywhere; the units switch only on the
-listing and bag pages, the pages with `data-unit` measurements, so no page shows a switch that changes nothing), the
-boot snippet inline (the full one where the page renders a unit label, the theme-only one elsewhere), which loads
-`controls-*.js` as a module after the first paint; the listing adds `<ListingControls />` above the cards, with every
+Every page carries `<PrefsControls />` in its header. The theme button appears everywhere, and Home, the bag
+directory, bag pages and the listing also carry the units switch. The inline boot snippet (full on pages with
+measurements, footer elsewhere) loads the page's controls module after the first paint. The listing adds
+`<ListingControls />` above the cards, with every
 maker and fabric option rendered at build time from the cards' own values (the island only wires the handlers). The
 fabric filter and the fabric sort are left out while the cards carry one fabric or none (today every listed build is
 `uhmwpe`), since they would change nothing. `e2e/scripts.spec.ts` also checks the built scripts against
@@ -623,8 +622,8 @@ chart, the list of cards, listing controls, comparison table and its bold row he
 sheet carries only what bag pages use (site audit P-8, 30 Nov 2026: a bag page had the whole listing sheet, 199 of its
 283 rules matching nothing there). Because listing rules follow the shared card rules, a rule both use lives in `card.css`,
 and a listing rule that must override a bag rule of the same specificity stays below it. The fabric notes are close to
-their 14 kB budget (30 Nov 2026, `bun run size`, with the theme-only boot snippet: `/fabrics` 13,232 B and
-`/fabrics/ultra` 13,389 B at the larger edge level), so a rule only the listing and bag pages use belongs in `card.css`
+their 14 kB budget (12 Dec 2026, `bun run size` with the footer boot snippet: `/fabrics` 13,797 B and
+`/fabrics/ultra` 13,865 B at the larger edge level), so a rule only the listing and bag pages use belongs in `card.css`
 or `listing.css`. `vite.config.ts` turns off Lightning CSS's `light-dark()` fallback (`css.lightningcss`, `exclude`),
 which otherwise wrote two unused variables beside every `color-scheme` declaration and one more media rule, about 300
 bytes on every page. The site keeps one CSP hash set, written into `_headers` for every page: `style-src` lists
@@ -838,7 +837,7 @@ renders every page and fails on the noun, allowing only the verb phrases it list
   headings in order and its own title; every link the browser resolves to the site's origin loads with 200 and its
   anchor exists, and every other link is `https:`; the fabric notes nav lists every sheet in order and the hub's
   source references point at `/sources`; axe on every content page; keyboard order and focus ring on a note and the
-  sources page; no sideways scroll at 320 px, also at 200% text; on a fabric note, which carries the theme-only boot
+  sources page; no sideways scroll at 320 px, also at 200% text; on a fabric note, which carries the footer boot
   snippet, the system theme holds with no saved choice, the theme button's choice applies and is applied again by
   `DOMContentLoaded` on that note and on the glossary, Auto clears it, and with scripts off the page is complete in
   the system theme. `e2e/figures.spec.ts` covers the figures: each
