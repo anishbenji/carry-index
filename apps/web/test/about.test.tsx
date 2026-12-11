@@ -32,16 +32,11 @@ const OWNER_SECTIONS: readonly { heading: string; paragraphs: readonly (readonly
   {
     heading: "How it's checked",
     paragraphs: [
+      ["Information comes from makers' published specs, public reviews and my own opinions."],
       [
         "Specs and prices come from each maker's own store unless the card names another source, and every card gives the date its price was checked.",
         "For and Against points come from reviews and owner reports, each linked on the bag's page to where it was said.",
       ],
-    ],
-  },
-  {
-    heading: "Independence",
-    paragraphs: [
-      ["No ads or sponsored posts.", "Nobody pays to be listed, and makers don't see a page before it goes up."],
     ],
   },
   {
@@ -99,7 +94,6 @@ describe("about page", () => {
       expect(clean(root.querySelector("h1")?.textContent)).toBe("About Carry Journal");
       expect([...root.querySelectorAll("h1, h2, h3, h4, h5, h6")].map((h) => h.tagName)).toEqual([
         "H1",
-        "H2",
         "H2",
         "H2",
         "H2",
