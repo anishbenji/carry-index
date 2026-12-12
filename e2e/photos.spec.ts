@@ -108,9 +108,19 @@ for (const slug of ["ula-cicada-22l", "tortuga-superlite-backpack", "ula-dragonf
       await page.setViewportSize({ width, height: 900 });
       await gotoReady(page, PHOTO_PAGE);
       const draw = page.locator(".media .draw");
+      const switchViews = page.getByRole("checkbox", { name: /Back & ¾ views/ });
+      // The hidden views load late, and a loaded drawing can be a fraction of a pixel taller than its attributes:
+      // without this the panel is sometimes measured before its tallest drawing is in it.
+      await switchViews.check();
+      await expect
+        .poll(() =>
+          draw.locator("img").evaluateAll((all) => all.every((el) => (el as HTMLImageElement).naturalWidth > 0)),
+        )
+        .toBe(true);
+      await switchViews.uncheck();
       const initial = await draw.boundingBox();
       for (const checked of [false, true]) {
-        await page.getByRole("checkbox", { name: /Back & ¾ views/ }).setChecked(checked);
+        await switchViews.setChecked(checked);
         const bounds = await draw.evaluate((el) => {
           const box = el.getBoundingClientRect();
           return {
@@ -509,6 +519,29 @@ test("version pills filter photos, credits and viewer, including a shared photo 
     el.dispatchEvent(new Event("change", { bubbles: true }));
   });
   await expect(page.getByRole("radio", { name: "Heavy", exact: true })).toBeFocused();
+});
+
+test("a version picked while the photo strip is still moving starts at its first photo", async ({ page }) => {
+  await syntheticGallery(page, "aer-city-pack-2", undefined, { splitVersions: true });
+  await page.setViewportSize({ width: 320, height: 900 });
+  await gotoReady(page, PHOTO_PAGE);
+  await page.getByRole("radio", { name: "Light", exact: true }).check();
+  const heavy = page.getByRole("radio", { name: "Heavy", exact: true });
+  const { tapped, rested } = await heavy.evaluate(async (el: HTMLInputElement) => {
+    const strip = document.querySelector(".media") as HTMLElement;
+    const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+    strip.scrollTo({ left: 500, behavior: "smooth" });
+    for (let i = 0; i < 120 && strip.scrollLeft < 20; i++) await frame();
+    // Between two frames, as a tap arrives: a click inside a frame callback stops the scroll.
+    await new Promise((resolve) => setTimeout(resolve));
+    const tapped = strip.scrollLeft;
+    el.click();
+    for (let i = 0; i < 30; i++) await frame();
+    return { tapped, rested: strip.scrollLeft };
+  });
+  expect(tapped, "the strip is still moving").toBeGreaterThanOrEqual(20);
+  expect(tapped, "the strip is still moving").toBeLessThan(400);
+  expect(rested).toBe(0);
 });
 
 test("version filtering works with native radios and no script", async ({ browser }) => {
