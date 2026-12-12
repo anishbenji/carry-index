@@ -4018,8 +4018,8 @@ describe("pageUnchangedFromBase and loadBaseSite", () => {
     });
   });
 
-  it("counts every page as changed when _redirects is missing or serves a file at another address, even on both sides", () => {
-    for (const redirects of [null, "/ /uhmwpe-backpacks 302\n/favicon.svg /fabrics/figures/ultra-1.svg 200\n"]) {
+  it("counts every page as changed when _redirects is missing, blank or serves a file at another address, even on both sides", () => {
+    for (const redirects of [null, "\n", "/ /uhmwpe-backpacks 302\n/favicon.svg /fabrics/figures/ultra-1.svg 200\n"]) {
       const snap = makeSnap({ redirects });
       const runs = [0, 1, 2].map(() => makeUltraRun(snap.files));
       expect(pageUnchangedFromBase(page("fabric note"), runs, ORIGIN, snap, snap).unchanged, String(redirects)).toBe(
@@ -4034,7 +4034,7 @@ describe("pageUnchangedFromBase and loadBaseSite", () => {
     const compared = (base: typeof empty, head: typeof empty) =>
       pageUnchangedFromBase(page("fabric note"), runs, ORIGIN, base, head);
     expect(compared(empty, empty)).toEqual({ unchanged: true });
-    for (const other of [makeSnap(), makeSnap({ redirects: null })]) {
+    for (const other of [makeSnap(), makeSnap({ redirects: null }), makeSnap({ redirects: "\n" })]) {
       expect(compared(empty, other).unchanged).toBe(false);
       expect(compared(other, empty).unchanged).toBe(false);
     }

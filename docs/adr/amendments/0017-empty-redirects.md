@@ -18,7 +18,7 @@ change nothing on the site can fail on those two budgets.
 |---|---|
 | Empty on both sides | compared like any other matching text: warn when everything else matches |
 | Empty on one side only | fail, as today |
-| Missing on either side, or serving a file at another address (status 200) | fail, as today |
+| Missing on either side, holding only blank lines, or serving a file at another address (status 200) | fail, as today |
 
 ## What this leaves unprotected
 

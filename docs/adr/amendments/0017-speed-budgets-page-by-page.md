@@ -20,7 +20,7 @@ changed one bag's drawings and failed on `/fabrics/ultra`, a page it did not tou
 | Every file the page loaded over all three runs matches base, and serving config, `_redirects` and `_headers` (minus CSP `'sha256-…'` hashes) match base | warn |
 | Any loaded file, serving config, `_redirects` or normalized `_headers` differs | fail, as today |
 | Any run requested another address, failed, redirected, or could not match a request to one file | fail, as today |
-| The record of a run or of the base is incomplete, or `_redirects` is empty or serves a file at another address (status 200) | fail, as today |
+| The record of a run or of the base is incomplete, or `_redirects` is empty (since amended: not when it is empty on both sides) or serves a file at another address (status 200) | fail, as today |
 | The base list is missing, empty, oversized, malformed, lists a file twice, or uses the old whole-site format | fail, as today, and say why in the log |
 
 - **Base side.** Before any pull-request code is installed or run, the `lighthouse` job builds `HEAD^1` in its own
