@@ -1,7 +1,7 @@
 # Release notes waiting for a release
 
 Each pull request adds one file here, named `<task>-<slug>.md` (for example `88-changelog-unreleased.md`), and
-never edits `CHANGELOG.md`. A name is lowercase ASCII letters, digits and hyphens, starting with a letter or digit,
+leaves `CHANGELOG.md` alone unless it carries the release commit (AGENTS.md, "Changelog"). A name is lowercase ASCII letters, digits and hyphens, starting with a letter or digit,
 then `.md` (`^[a-z0-9][a-z0-9-]{0,80}\.md$`); this folder holds nothing else but this README. Any other entry stops
 the release. After deploys, `bun run changelog:release` moves each note into the numbered release that
 first deployed its commit and deletes the file (AGENTS.md, "Changelog").

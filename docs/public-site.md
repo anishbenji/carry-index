@@ -336,8 +336,10 @@ element or attribute, any `style`, comments, CDATA, processing instructions, a D
 references, non-ASCII or control characters, single-quoted values, text outside a `<title>`. It reads the viewBox so
 each `<img>` has its size (no layout shift). A drawing made only of filled paths of `M`, lines and `Z` (most of them),
 with a viewBox in whole numbers, is then redrawn on a grid of a third of a viewBox unit (`gridDrawing`): the viewBox and the coordinates are multiplied
-by 3 and the coordinates rounded to whole numbers, and repeated and in-line points are dropped, unless rounding would
-collapse a filled outline to zero area; the build serves the gridded form only when it is smaller to download (compressed as the edge does) than the ungridded
+by 3 and the coordinates rounded to whole numbers, and repeated and in-line points are dropped.
+Rounding may flatten a filled outline only to a line, only if the outline is closed and another filled outline survives in the same path.
+The viewBox must then cover at least 580,000 square units, and the flattened outlines together may cover at most 0.30 square units per drawing.
+The build serves the gridded form only when it is smaller to download (compressed as the edge does) than the ungridded
 relative form, which takes about a fifth off the files together. The committed files, the body boxes and the `<img>` sizes keep the drawing's own units.
 Last, the build rewrites the `d` value of each `path` element the tokenizer found
 in relative commands (`m`, `l`, `q`, `z`) at the same precision, which halves the files; path data using any
