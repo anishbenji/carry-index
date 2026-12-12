@@ -682,6 +682,41 @@ describe("gridDrawing", () => {
     }
   });
 
+  it("allows tiny outlines to flatten to lines within one drawing-wide area limit", () => {
+    const fullSize = (d: string) => plain(d, "0 0 580 1000");
+    const body = "M0 0 50 0 50 50Z";
+    const speck = "M2 5 5 5 2 5.1Z";
+    const second = "M2 6 5 6 2 6.1Z";
+    const pair = fullSize(body + speck + second);
+    expect(viewBoxOf(gridDrawing(pair))).toEqual([0, 0, 1740, 3000]);
+    const large = fullSize(`${body}M2 5 8.1 5 2 5.1Z`);
+    expect(gridDrawing(large)).toBe(large);
+    const acrossPaths = fullSize(`${body}${speck}${second}"/><path d="${body}M2 7 3 7 2 7.1Z`);
+    expect(gridDrawing(acrossPaths)).toBe(acrossPaths);
+    const bowtie = fullSize(`${body}M5 0 5.1 10 5.1 0 5 10Z`);
+    expect(gridDrawing(bowtie)).toBe(bowtie);
+  });
+
+  it("refuses a sliver in a small viewBox", () => {
+    const small = plain("M0 0 1 0 1 1ZM0 0 1 0 0 .1Z", "0 0 1 1");
+    expect(gridDrawing(small)).toBe(small);
+  });
+
+  it("refuses a speck just below the smallest approved frame", () => {
+    const below = plain("M0 0 50 0 50 50ZM2 5 5 5 2 5.1Z", "0 0 579 1000");
+    expect(gridDrawing(below)).toBe(below);
+  });
+
+  it.each([
+    ["an open outline", "M2 5 5 5 2 5.1"],
+    ["a single point", "M5 5 5.1 5 5 5.1Z"],
+    ["a non-collinear bowtie", "M2 5 2.4 5.4 2.4 5 2 5.4Z"],
+    ["a sliver alone in another path", '"/><path d="M2 5 5 5 2 5.1Z'],
+  ])("refuses to flatten %s within the area allowance", (_, outline) => {
+    const drawing = plain(`M0 0 50 0 50 50Z${outline}`, "0 0 1000 1000");
+    expect(gridDrawing(drawing)).toBe(drawing);
+  });
+
   it("serves the EDX back on the smaller grid while protecting other collapsing outlines", () => {
     const before = cleanDrawing(readFileSync(`${REPO}${drawingFile("edx", "back")}`, "utf8"));
     const after = servedDrawing(before);
@@ -689,24 +724,6 @@ describe("gridDrawing", () => {
     expect(edgeBytes(after)).toBeLessThan(0.75 * edgeBytes(compactDrawing(before)));
     const other = plain("M2089.6 1905 2089.5 1904.2 2089.6 1903.7 2089.8 1904.7Z", "1349 1674 907 1390");
     expect(gridDrawing(other)).toBe(other);
-  });
-
-  it("flattens exactly one outline in the signed-off EDX back and none after a coordinate edit", () => {
-    const before = cleanDrawing(readFileSync(`${REPO}${drawingFile("edx", "back")}`, "utf8"));
-    const area = (points: [number, number][]) =>
-      points.reduce((sum, [x, y], i) => {
-        const next = points[i + 1];
-        return next ? sum + x * next[1] - y * next[0] : sum;
-      }, 0);
-    const source = pathData(before).flatMap(outlines);
-    const served = pathData(gridDrawing(before)).flatMap(outlines);
-    expect(served).toHaveLength(source.length);
-    const collapsed = source.filter((points, i) => Math.abs(area(points)) > 0.000001 && area(served[i] ?? []) === 0);
-    expect(collapsed).toHaveLength(1);
-    expect(Math.abs(area(collapsed[0] ?? [])) / 2).toBeCloseTo(0.195, 5);
-    const edited = before.replace("M1604.7 ", "M1604.8 ");
-    expect(edited).not.toBe(before);
-    expect(gridDrawing(edited) === edited).toBe(true);
   });
 
   it("redraws most of the committed drawings, so the test above checks the grid", () => {

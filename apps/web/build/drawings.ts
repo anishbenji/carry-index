@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import type { PublicModel } from "@cj/schema";
 import type { InputReader } from "../../../packages/deploy/src/repo-read.ts";
 import { inputReader, RepoInputError } from "../../../packages/deploy/src/repo-read.ts";
@@ -644,14 +643,15 @@ function between(a: GridPoint, p: GridPoint, b: GridPoint): boolean {
   return ax * by === ay * bx && ax * bx + ay * by > 0;
 }
 
-/** Twice the signed area of a polygon, shifted to its first point so coordinates stay small. */
-function twiceArea(points: readonly GridPoint[]): number {
+/** Twice the signed area, or an upper bound on ink when opposite turns could cancel. */
+function twiceArea(points: readonly GridPoint[], bound = false): number {
   const [ox, oy] = points[0] ?? [0, 0];
   let sum = 0;
   for (let i = 1; i + 1 < points.length; i++) {
     const [ax, ay] = points[i] as GridPoint;
     const [bx, by] = points[i + 1] as GridPoint;
-    sum += (ax - ox) * (by - oy) - (bx - ox) * (ay - oy);
+    const triangle = (ax - ox) * (by - oy) - (bx - ox) * (ay - oy);
+    sum += bound ? Math.abs(triangle) : triangle;
   }
   return sum;
 }
@@ -668,12 +668,14 @@ function collinear(points: readonly GridPoint[]): boolean {
 
 /**
  * Path data on the grid, in whole numbers, or undefined when it holds anything but M, lines and Z or when rounding
- * would erase ink outside the pinned EDX exception.
+ * would flatten more than the drawing’s remaining allowance.
  */
-function gridPathData(d: string, edxBack: boolean): string | undefined {
+function gridPathData(d: string, budget: { remaining: number }): string | undefined {
   const outlines = lineOutlines(d);
   if (!outlines) return undefined;
   const parts: string[] = [];
+  let flattened = false;
+  let survives = false;
   for (const { points, closed } of outlines) {
     // The points are in whole tenths of a unit.
     const onGrid = points
@@ -683,45 +685,52 @@ function gridPathData(d: string, edxBack: boolean): string | undefined {
       const [a, b] = [onGrid[i - 1], onGrid[i + 1]];
       return !a || !b || !between(a, p, b);
     });
-    // Signed areas can cancel in an outline that has ink, so only one that lies on a line may end with none.
-    if (!collinear(points) && twiceArea(kept) === 0 && !(edxBack && collinear(kept))) return undefined;
+    if (twiceArea(kept) !== 0) survives = true;
+    else if (!collinear(points)) {
+      if (!closed || kept.length < 2 || !collinear(kept)) return undefined;
+      budget.remaining -= twiceArea(points, true);
+      if (budget.remaining < 0) return undefined;
+      flattened = true;
+    }
     parts.push(`M${kept.map((p) => p.join(" ")).join(" ")}${closed ? "Z" : ""}`);
   }
-  return parts.join("");
+  // Never erase a whole path, even if it is small.
+  return flattened && !survives ? undefined : parts.join("");
 }
+
+// Twice 0.30 square units in square tenths, shared by every path in the drawing.
+const FLATTEN_LIMIT = 60;
 
 /**
  * A drawing made only of filled line paths (`PLAIN`), redrawn on a grid of a third of a viewBox unit: the viewBox and
  * every coordinate are multiplied by `GRID` and the coordinates rounded to whole numbers, which compress far better
  * than tenths; then a point that repeats the one before it, or lies between its neighbours, is dropped. No point moves
  * by more than a sixth of a unit each way, a few hundredths of a pixel at card size. A drawing whose viewBox is not in
- * whole numbers, one in which rounding would erase ink (except the pinned EDX speck), or any other drawing, comes back
- * unchanged. Each outline is judged alone, by its area: a ring thinner than the rounding, drawn as two outlines or as two
- * turns of one, can still close. Throws, as `cleanDrawing` does, on a drawing
- * the allow-list refuses.
+ * whole numbers comes back unchanged. In a large enough frame, closed outlines may flatten to lines only if their area
+ * totals at most 0.30 square units and a filled outline survives in the same path. A ring thinner than the rounding, drawn as two
+ * outlines or as two turns of one, can still close. Throws, as `cleanDrawing` does, on a drawing the allow-list refuses.
  */
 export function gridDrawing(svg: string): string {
   readDrawing(svg);
+  const budget = { remaining: FLATTEN_LIMIT };
   let redrawn: string | undefined;
   try {
-    // Only this EDX back may flatten its 0.195-unit² speck to a line, saving a third of the first card’s largest download.
-    const edxBack =
-      createHash("sha256").update(svg).digest("hex") ===
-      "559e488548e55b895708b418d8cc17c2bef3010c1c3c9c6468af26279dc5eb1e";
-    redrawn = rewritePaths(svg, (d) => gridPathData(d, edxBack), PLAIN);
+    redrawn = rewritePaths(svg, (d) => gridPathData(d, budget), PLAIN);
   } catch (error) {
     // The drawing passed the allow-list above, so this is only something `PLAIN` does not list.
     if (!(error instanceof DrawingProblem)) throw error;
   }
   if (redrawn === undefined) return svg;
   const viewBox = viewBoxOf(svg);
+  // Below the smallest approved frame (593 × 993, rounded down), a speck could be visible.
+  if (budget.remaining < FLATTEN_LIMIT && viewBox[2] * viewBox[3] < 580_000) return svg;
   // Whole numbers scale exactly, so the drawing keeps its proportions.
   if (!viewBox.every(Number.isInteger)) return svg;
   return redrawn.replace(/(\sviewBox=")[^"]*"/, `$1${viewBox.map((n) => n * GRID).join(" ")}"`);
 }
 
 /**
- * A cleaned drawing as the site serves it: in relative commands, on the grid where that keeps every outline and makes
+ * A cleaned drawing as the site serves it: in relative commands, on the grid when rounding stays within the area limit and makes
  * the file smaller to download. Mesh can go the other way: equal shapes compress well until rounding makes them differ.
  */
 export function servedDrawing(cleaned: string): string {

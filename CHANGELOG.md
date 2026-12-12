@@ -12,6 +12,353 @@ when that release's production deploy step finished. A release that changes noth
 Changes merged since the last release are described in [docs/changes/](docs/changes/), one file per change, until
 the release that deploys them lists them here.
 
+## [2026.12.12.6] - 2026-12-12
+
+Deployed 13:30 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48949799511/attempts/1)).
+
+The speed checks on pull requests can compare pages with `main` again now that the site has no redirects.
+
+Repeated and outdated tests of the public site are removed, and the slowest ones now share their setup.
+
+### Changed
+
+- The CT15 Lite, CT15 Plus, CT21 Lite and CT21 Plus have new drawings in all four views, with smoother outlines and knotted cord zip pulls.
+
+## [2026.12.12.5] - 2026-12-12
+
+Deployed 05:12 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48899905260/attempts/1)).
+
+### Changed
+
+- Best and weakest marks in the backpack comparison tables now follow the backpacks still in view after filtering.
+
+## [2026.12.12.4] - 2026-12-12
+
+Deployed 05:04 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48898878810/attempts/1)).
+
+### Changed
+
+- The fabric notes send less HTML. The ULTRA note uses shorter wording for several claims and reports.
+
+## [2026.12.12.3] - 2026-12-12
+
+Deployed 03:31 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48884704699/attempts/1)).
+
+### Added
+
+- The Carry Journal home page brings together nine backpack drawings at one scale, their volumes and weights, and a guide to bag fabrics.
+- Learn links to the fabric notes, fabric comparison and glossary from one place.
+
+### Changed
+
+- The site navigation links to Bags, Learn and About. The footer also links to Sources and gives the data licence.
+
+## [2026.12.12.2] - 2026-12-12
+
+Deployed 02:39 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48876074659/attempts/1)).
+
+### Added
+
+- Browse backpacks by weight and filter them by fabric, style, carry mode or volume. Each backpack has a card, and the comparison table shows the matching backpacks.
+
+## [2026.12.12.1] - 2026-12-12
+
+Deployed 02:17 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48872293869/attempts/1)).
+
+### Added
+
+- Bag pages have a full-screen viewer for their sketches.
+
+### Changed
+
+- On bags with several versions, photos follow the chosen version.
+- Line drawings follow the theme’s colours, high-contrast modes included.
+- Drawing captions name the view.
+
+## [2026.12.11.8] - 2026-12-11
+
+Deployed 21:45 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48822671579/attempts/1)).
+
+Prepare validated larger photo data, credits, version labels and phone-strip trim measurements for the later bag-page gallery.
+
+Bag records can now list makers' photos, each checked against its recorded hash on every deploy.
+
+### Added
+
+- Bags can be filtered by any whole-litre range using From and To fields. Either end can be left blank.
+
+### Changed
+
+- The ready-made volume ranges now include 35–45 L and Above 45 L. Shared links with older ranges still work.
+
+## [2026.12.11.7] - 2026-12-11
+
+Deployed 21:02 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48814359093/attempts/1)).
+
+### Added
+
+- Bag cards now include a short pitch. Each bag’s page links to the page it draws on.
+
+### Changed
+
+- Every page loads a smaller script. The pages look and work the same.
+
+## [2026.12.11.6] - 2026-12-11
+
+Deployed 19:52 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48801362126/attempts/1)).
+
+Browser tests now check script-load failures and scroll position when shared bag filters are applied.
+
+### Added
+
+- `/bags` lists every bag by type and maker, with its volume, its weight and a link to each version. It can be filtered
+  by style, carry, fabric and volume and sorted, and the address keeps the choice for sharing.
+- `/backpacks` leads to the backpacks on that list.
+
+## [2026.12.11.5] - 2026-12-11
+
+Deployed 18:01 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48782944429/attempts/1)).
+
+Records a decision about what each bag's page must hold.
+
+Records where the bag photos will be stored.
+
+### Changed
+
+- The browser tab and home screen icon is a new line drawing of a backpack.
+
+## [2026.12.11.4] - 2026-12-11
+
+Deployed 16:35 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48769324385/attempts/1)).
+
+The site's tests delete the temporary folders they make.
+
+The release checks' tests and the browser tests delete the temporary folders they make.
+
+### Changed
+
+- The About page opens by saying what Carry Journal is, with links to the comparison table and the fabric guide.
+
+## [2026.12.11.3] - 2026-12-11
+
+Deployed 09:29 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48709707323/attempts/1)).
+
+### Fixed
+
+- Going back to the backpack list, or reloading it, returns to the bag you were reading.
+
+## [2026.12.11.2] - 2026-12-11
+
+Deployed 06:08 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48665027157/attempts/2)).
+
+### Fixed
+
+- On a slow connection, opening a link straight to a section of the backpack list no longer makes the page jump while it loads.
+
+## [2026.12.11.1] - 2026-12-11
+
+Deployed 03:01 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48652040271/attempts/1)).
+
+### Added
+
+- The ALPAKA Momentum Backpack card and bag page now show ALPAKA's feature claims, what reviewers and owners liked and disliked, and a note on the fabric.
+
+## [2026.12.10.14] - 2026-12-10
+
+Deployed 23:32 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48611155860/attempts/1)).
+
+### Changed
+
+- Listing cards show each drawn bag's side drawing beside its front drawing, both to the same scale, with the depth marked under the side view. On narrow phones both drawings are drawn a little smaller so they fit side by side. The back and ¾ views stay on each bag's page.
+
+## [2026.12.10.13] - 2026-12-10
+
+Deployed 22:02 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48593744962/attempts/2)). A redeploy of the same commit as 2026.12.10.12; no change to the site.
+
+## [2026.12.10.12] - 2026-12-10
+
+Deployed 22:02 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48593744962/attempts/1)).
+
+### Added
+
+- Bag cards include sourced laptop access, zip details and maximum loads, and fuller descriptions of how bags open.
+
+## [2026.12.10.11] - 2026-12-10
+
+Deployed 21:41 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48589382006/attempts/1)).
+
+### Fixed
+
+- On a phone, the comparison table's scroll box is a keyboard stop from the moment the page loads, before the table has been drawn.
+
+## [2026.12.10.10] - 2026-12-10
+
+Deployed 20:27 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48573858812/attempts/1)).
+
+### Added
+
+- Bag cards list sourced details about hip belts, load lifters, frame sheets, bottle pockets, hidden pockets and luggage pass-throughs.
+
+## [2026.12.10.9] - 2026-12-10
+
+Deployed 19:04 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48557654721/attempts/1)).
+
+### Changed
+
+- Listing cards show one front drawing. Full drawing views, specification sources and archived copies are on each bag’s page.
+
+## [2026.12.10.8] - 2026-12-10
+
+Deployed 18:42 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48553390168/attempts/1)).
+
+The catalogue records sources and failed checks for backpack card facts.
+
+### Removed
+
+- The per-bag review links from the UHMWPE backpack listing's About and references section. Each bag's page links to its reviews and sources.
+
+## [2026.12.10.7] - 2026-12-10
+
+Deployed 15:29 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48520175683/attempts/1)).
+
+### Changed
+
+- The comparison table’s Maker column shows only the maker’s name.
+
+## [2026.12.10.6] - 2026-12-10
+
+Deployed 04:50 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48429067269/attempts/1)).
+
+Agent instructions drop the warning about an old copy of the repository that no longer exists.
+
+### Changed
+
+- Bag cards now leave repeated opening, laptop size and fabric details to the spec rows.
+
+## [2026.12.10.5] - 2026-12-10
+
+Deployed 04:07 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48421945638/attempts/1)).
+
+Browser tests check that the About section reserves enough space as makers are added.
+
+### Added
+
+- The ALPAKA Momentum Backpack, with its specs, sources and line drawings.
+
+## [2026.12.10.4] - 2026-12-10
+
+Deployed 03:44 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48417435962/attempts/1)).
+
+SVG drawing inputs stay local and are skipped by the public catalogue export.
+
+The data validator uses the same dependency versions in CI and in local checks.
+
+CI checks dependencies for new security advisories when dependency or audit files change and once a day.
+
+A deploy run that falls behind `main` skips deployment and passes if a push run for the latest commit is waiting.
+
+Live checks now log request timings, connection details and cache status for each measured page load.
+
+### Fixed
+
+- The bottom of the backpack listing stays in place as the references come into view, even as the Makers list grows.
+
+## [2026.12.10.3] - 2026-12-10
+
+Deployed 01:00 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48386334759/attempts/1)).
+
+The email check no longer has the one-time exception it needed to switch to the shared email program.
+
+### Removed
+
+- The "Updated" date at the top of the UHMWPE backpack list.
+
+## [2026.12.10.2] - 2026-12-10
+
+Deployed 00:33 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48381049317/attempts/2)). A redeploy of the same commit as 2026.12.10.1; no change to the site.
+
+## [2026.12.10.1] - 2026-12-10
+
+Deployed 00:33 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48381049317/attempts/1)).
+
+The repository's email checks also catch an encoded @.
+
+### Changed
+
+- The UHMWPE backpack comparison has one row per bag, with weight and price ranges across its UHMWPE versions.
+- Bag pages list each version’s weight, volume, fabric, weight per litre and price. The cards and comparison table use the same sorting rules.
+
+## [2026.12.09.16] - 2026-12-09
+
+Deployed 20:09 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48326351224/attempts/1)).
+
+### Changed
+
+- The fabric cards' "Used by" lines name each bag without repeating its fabric grade in brackets.
+- The ULTRA 200X / ULTRA 200TX and ULTRA 400X / ULTRA 400TX fabric cards no longer say the TX backer adds weight.
+- The fabric section's introduction links ALPAKA Axodyne alongside ALUULA Graflyte.
+
+## [2026.12.09.15] - 2026-12-09
+
+Deployed 18:34 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48308099565/attempts/1)).
+
+### Added
+
+- The backpack listing has an ALPAKA Axodyne card, with construction details in the UHMWPE fabric note.
+
+### Changed
+
+- The backpack listing pairs ULTRA 200X with 200TX and ULTRA 400X with 400TX. Each card names the packs that use either
+  grade.
+
+### Removed
+
+- The ULTRA 800 and 800TX card leaves the backpack listing. Both grades are covered in the ULTRA fabric note.
+
+## [2026.12.09.14] - 2026-12-09
+
+Deployed 17:37 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48298177255/attempts/1)).
+
+The writing standard now asks reader copy to leave out what is self-evident to a reader.
+
+### Removed
+
+- The notes on how to scroll the weight-against-volume chart and the comparison table on a narrow screen, and the
+  chart's axis caption.
+- The line saying a switch shows the packs' other views.
+
+## [2026.12.09.13] - 2026-12-09
+
+Deployed 16:13 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48283834957/attempts/1)).
+
+A new record amends ADR-0017: in the live speed check, after a deploy and on the daily run, a
+page's server response passes when at least two of its three loads answer in under 100 ms and all three in under 500 ms. The check
+itself changes in a later pull request.
+
+The live speed check, after a deploy and on the daily run, now judges each page's server
+response on all three loads: at least two must answer in under 100 ms and all three in under 500 ms. Every other
+budget, and the check on pull requests, stay as they were.
+
+The speed check now allows content pages under 50 ms of lab blocking time, the budget the
+listing already has, instead of 0 ms. When it warns instead of failing is unchanged.
+
+### Fixed
+
+- On a slow connection, a bag page's price and drawings no longer jump while the page loads.
+
+## [2026.12.09.12] - 2026-12-09
+
+Deployed 14:00 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48261375566/attempts/1)).
+
+Fixes the Dragonfly 36L note, which listed a change to the Dragonfly 30L that readers can't see.
+
+This adds releases 2026.12.08.10 to 2026.12.09.11 to the changelog.
+
+### Added
+
+- The points for and against, notes and the maker's own lines for the Aer Travel Pack 4 Ultra 35L, City Pack Pro 2
+  Ultra 20L and City Pack 2 Ultra.
+
 ## [2026.12.09.11] - 2026-12-09
 
 Deployed 03:34 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48172136417/attempts/3)). A redeploy of the same commit as 2026.12.09.10; no change to the site.
@@ -966,7 +1313,40 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[Unreleased]: https://github.com/anishbenji/carry-index/compare/013d75d...main
+[Unreleased]: https://github.com/anishbenji/carry-index/compare/9ca1e6e...main
+[2026.12.12.6]: https://github.com/anishbenji/carry-index/compare/fe9475e...9ca1e6e
+[2026.12.12.5]: https://github.com/anishbenji/carry-index/compare/b8b086d...fe9475e
+[2026.12.12.4]: https://github.com/anishbenji/carry-index/compare/6b533ce...b8b086d
+[2026.12.12.3]: https://github.com/anishbenji/carry-index/compare/05baec2...6b533ce
+[2026.12.12.2]: https://github.com/anishbenji/carry-index/compare/977dc8c...05baec2
+[2026.12.12.1]: https://github.com/anishbenji/carry-index/compare/bb7090b...977dc8c
+[2026.12.11.8]: https://github.com/anishbenji/carry-index/compare/9d43fbe...bb7090b
+[2026.12.11.7]: https://github.com/anishbenji/carry-index/compare/29193a0...9d43fbe
+[2026.12.11.6]: https://github.com/anishbenji/carry-index/compare/c20c459...29193a0
+[2026.12.11.5]: https://github.com/anishbenji/carry-index/compare/41dc34f...c20c459
+[2026.12.11.4]: https://github.com/anishbenji/carry-index/compare/4a09dbf...41dc34f
+[2026.12.11.3]: https://github.com/anishbenji/carry-index/compare/44b6858...4a09dbf
+[2026.12.11.2]: https://github.com/anishbenji/carry-index/compare/709bc9e...44b6858
+[2026.12.11.1]: https://github.com/anishbenji/carry-index/compare/f1fa152...709bc9e
+[2026.12.10.14]: https://github.com/anishbenji/carry-index/compare/cfc6fbb...f1fa152
+[2026.12.10.13]: https://github.com/anishbenji/carry-index/actions/runs/48593744962/attempts/2
+[2026.12.10.12]: https://github.com/anishbenji/carry-index/compare/44e8374...cfc6fbb
+[2026.12.10.11]: https://github.com/anishbenji/carry-index/compare/d2bf309...44e8374
+[2026.12.10.10]: https://github.com/anishbenji/carry-index/compare/d652dfb...d2bf309
+[2026.12.10.9]: https://github.com/anishbenji/carry-index/compare/2b36fae...d652dfb
+[2026.12.10.8]: https://github.com/anishbenji/carry-index/compare/36ea01f...2b36fae
+[2026.12.10.7]: https://github.com/anishbenji/carry-index/compare/de54a02...36ea01f
+[2026.12.10.6]: https://github.com/anishbenji/carry-index/compare/7ea0f0a...de54a02
+[2026.12.10.5]: https://github.com/anishbenji/carry-index/compare/1f4cadd...7ea0f0a
+[2026.12.10.4]: https://github.com/anishbenji/carry-index/compare/8bd03a8...1f4cadd
+[2026.12.10.3]: https://github.com/anishbenji/carry-index/compare/a1d9805...8bd03a8
+[2026.12.10.2]: https://github.com/anishbenji/carry-index/actions/runs/48381049317/attempts/2
+[2026.12.10.1]: https://github.com/anishbenji/carry-index/compare/a125e02...a1d9805
+[2026.12.09.16]: https://github.com/anishbenji/carry-index/compare/fa8f9d5...a125e02
+[2026.12.09.15]: https://github.com/anishbenji/carry-index/compare/6b462ae...fa8f9d5
+[2026.12.09.14]: https://github.com/anishbenji/carry-index/compare/34e80f8...6b462ae
+[2026.12.09.13]: https://github.com/anishbenji/carry-index/compare/b03be39...34e80f8
+[2026.12.09.12]: https://github.com/anishbenji/carry-index/compare/013d75d...b03be39
 [2026.12.09.11]: https://github.com/anishbenji/carry-index/actions/runs/48172136417/attempts/3
 [2026.12.09.10]: https://github.com/anishbenji/carry-index/actions/runs/48172136417/attempts/2
 [2026.12.09.9]: https://github.com/anishbenji/carry-index/compare/226a7c7...013d75d
