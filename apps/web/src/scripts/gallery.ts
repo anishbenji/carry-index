@@ -12,11 +12,15 @@ export function initGallery(doc: Document): void {
   const toStart = () => media?.scrollTo({ left: 0, behavior: "instant" });
   const reset = () => {
     const next = radios.find((radio) => radio.checked);
-    if (selected !== next?.value) doc.querySelector<HTMLDialogElement>(".viewer[open]")?.close();
+    if (selected !== next?.value) {
+      doc.querySelector<HTMLDialogElement>(".viewer[open]")?.close();
+      // A scroll still running moves the strip on again after the reset below, unless focus has moved into it since.
+      view.requestAnimationFrame(() => {
+        if (!media?.contains(doc.activeElement)) toStart();
+      });
+    }
     selected = next?.value;
     toStart();
-    // A scroll still running moves the strip on again after the first reset.
-    view.requestAnimationFrame(toStart);
     if (
       lastPhoto &&
       !lastPhoto.checkVisibility() &&

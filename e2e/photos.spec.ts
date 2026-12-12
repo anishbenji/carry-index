@@ -527,18 +527,21 @@ test("a version picked while the photo strip is still moving starts at its first
   await gotoReady(page, PHOTO_PAGE);
   await page.getByRole("radio", { name: "Light", exact: true }).check();
   const heavy = page.getByRole("radio", { name: "Heavy", exact: true });
-  const left = await heavy.evaluate(async (el: HTMLInputElement) => {
+  const { tapped, rested } = await heavy.evaluate(async (el: HTMLInputElement) => {
     const strip = document.querySelector(".media") as HTMLElement;
     const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
     strip.scrollTo({ left: 500, behavior: "smooth" });
-    while (strip.scrollLeft < 20) await frame();
+    for (let i = 0; i < 120 && strip.scrollLeft < 20; i++) await frame();
     // Between two frames, as a tap arrives: a click inside a frame callback stops the scroll.
     await new Promise((resolve) => setTimeout(resolve));
+    const tapped = strip.scrollLeft;
     el.click();
     for (let i = 0; i < 30; i++) await frame();
-    return strip.scrollLeft;
+    return { tapped, rested: strip.scrollLeft };
   });
-  expect(left).toBe(0);
+  expect(tapped, "the strip is still moving").toBeGreaterThanOrEqual(20);
+  expect(tapped, "the strip is still moving").toBeLessThan(400);
+  expect(rested).toBe(0);
 });
 
 test("version filtering works with native radios and no script", async ({ browser }) => {
