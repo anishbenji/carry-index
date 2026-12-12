@@ -1100,3 +1100,34 @@ th[aria-sort="descending"] .sort-ind::after {
     margin-inline-start: 0;
   }
 }
+
+.bp-hero {
+  padding: 1rem 0;
+}
+.bp-packs {
+  padding-top: 1rem;
+}
+.bp-hero :is(.thin, .hero-facts, .jump ul),
+.bp-packs :is(.listing-controls, .cards, .dir-count) {
+  margin-top: 0.45rem;
+}
+.bp-hero .jump ul + ul {
+  margin-top: 0.25rem;
+}
+.bp-packs .listing-controls {
+  padding: 0.4rem 0;
+}
+
+.chart .chart-dim {
+  opacity: 0.22;
+}
+@media (forced-colors: active) {
+  .chart .chart-dim {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chart [data-m] {
+    transition: opacity 0.2s;
+  }
+}

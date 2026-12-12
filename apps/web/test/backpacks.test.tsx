@@ -86,6 +86,9 @@ describe("backpack listing", () => {
       expect(
         [...document.querySelectorAll<HTMLAnchorElement>(".dir-count a:not([hidden])")].map((a) => a.pathname),
       ).toContain("/bags/other");
+      expect(document.querySelector('.chart .dot[data-v="light"]')?.classList.contains("chart-dim")).toBe(true);
+      expect(document.querySelector('.chart .dot[data-v="roomy"]')?.classList.contains("chart-dim")).toBe(false);
+      expect(document.querySelector('.chart .lbl[data-m="other"]')?.classList.contains("chart-dim")).toBe(true);
       expect(document.activeElement?.hasAttribute("data-facets-open")).toBe(true);
       if (treatment === "slim")
         expect(document.querySelector("#bag-mixed input:checked")?.getAttribute("value")).toBe("2");
@@ -96,18 +99,18 @@ describe("backpack listing", () => {
   it.each([20, 21])("keeps the card anchors at %i models and limits the hero jumps", (count) => {
     const many = Array.from({ length: count }, (_, i) => ({ ...(models[1] as PublicModel), slug: `pack-${i}` }));
     const dispose = render(() => <BackpacksPage models={many} drawings={{}} treatment="compact" />, document.body);
-    expect(document.querySelectorAll(".jump a")).toHaveLength(2 + (count === 20 ? count : 0));
+    expect(document.querySelectorAll(".jump a")).toHaveLength(5 + (count === 20 ? count : 0));
     expect(document.querySelectorAll(".cards [id^=bag-]")).toHaveLength(count);
     dispose();
   });
 });
 
 describe("backpack treatment trigger", () => {
-  it("uses the tighter encoding at the byte and forecast boundaries", () => {
-    expect(trimBackpackCards([29_999, 29_999], [2_000, 2_000])).toBe(false);
-    expect(trimBackpackCards([29_999, 30_000], [2_000, 2_000])).toBe(true);
-    expect(trimBackpackCards([29_999, 29_999], [2_000, 2_001])).toBe(true);
-    expect(trimBackpackCards([29_999, 29_999], [2_000, 0])).toBe(true);
+  it("simplifies at 35,000 bytes in either encoding", () => {
+    expect(trimBackpackCards([34_999, 34_999])).toBe(false);
+    expect(trimBackpackCards([35_000, 34_999])).toBe(true);
+    expect(trimBackpackCards([34_999, 35_000])).toBe(true);
+    expect(trimBackpackCards([35_000, 35_000])).toBe(true);
   });
 });
 
@@ -142,7 +145,7 @@ function measureTreatment(models: readonly PublicModel[], sizes: Record<Backpack
 }
 
 const slim: Sizes = [24_000, 24_000];
-const tooLarge: Sizes = [29_999, 30_000];
+const tooLarge: Sizes = [34_999, 35_000];
 
 describe("complete backpack treatment selection", () => {
   it.each([
@@ -175,26 +178,27 @@ describe("complete backpack treatment selection", () => {
     }
   });
 
-  it("drops the summary at two forecast additions while its HTML stays under 30,000 B", () => {
-    const sizes = { slim: [29_999, 29_999] as Sizes, "without-glance": slim, compact: slim };
+  it("keeps a full summary even when two more additions would exceed the limit", () => {
+    const sizes = { slim: [34_999, 34_999] as Sizes, "without-glance": slim, compact: slim };
     expect(measureTreatment(models, sizes, 2_000).selector()).toBe("slim");
-    expect(measureTreatment(models, sizes, 2_001).selector()).toBe("without-glance");
+    expect(measureTreatment(models, sizes, 2_001).selector()).toBe("slim");
   });
 
-  it("stops measuring removals as soon as one rules out the summary", () => {
+  it("measures only complete treatments until one fits", () => {
     const catalogue = Array.from({ length: 40 }, (_, i) => ({ ...models[0], slug: `fixture-${i}` }));
-    const sizes = { slim: [29_999, 29_999] as Sizes, "without-glance": slim, compact: slim };
-    const { selector, measurements } = measureTreatment(catalogue, sizes, 2_001);
+    const { selector, measurements } = measureTreatment(catalogue, {
+      slim: tooLarge,
+      "without-glance": slim,
+      compact: slim,
+    });
     expect(selector()).toBe("without-glance");
-    expect(measurements.filter((kind) => kind === "slim")).toHaveLength(2);
-    expect(measurements.filter((kind) => kind === "without-glance")).toHaveLength(41);
+    expect(measurements).toEqual(["slim", "without-glance"]);
   });
 
-  it("forecasts a sparse treatment using three distinct single additions", () => {
+  it("keeps sparse catalogues intact without forecasting additions", () => {
     const { selector, renders } = measureTreatment(models, { slim, "without-glance": slim, compact: slim });
     expect(selector()).toBe("slim");
-    expect(renders.map(({ models }) => models.length)).toEqual([2, 3, 3, 3]);
-    expect(new Set(renders.slice(1).map(({ models }) => models.at(-1)?.slug)).size).toBe(3);
-    for (const { models: rendered } of renders) expect(rendered.slice(0, 2)).toEqual(models);
+    expect(renders.map(({ models }) => models.length)).toEqual([2]);
+    expect(renders[0]?.models).toEqual(models);
   });
 });

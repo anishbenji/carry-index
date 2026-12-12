@@ -457,11 +457,19 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         }
         const chartModels = catalogue.listing;
         const chartCss = chartModels.length === 0 ? "" : chartSlotCss(chartGeometry(chartPoints(chartModels)));
+        const backpackModels = catalogue.models.filter((m) => m.category === "backpack" && m.builds.length > 0);
+        const rawBackpacksChartCss =
+          backpackModels.length === 0 ? "" : chartSlotCss(chartGeometry(chartPoints(backpackModels)));
+        const backpacksChartCss =
+          rawBackpacksChartCss && rawBackpacksChartCss !== chartCss
+            ? chartSlotCss(chartGeometry(chartPoints(backpackModels)), ".chart-backpacks")
+            : "";
+        const combinedChartCss = [chartCss, backpacksChartCss].filter(Boolean).join("\n");
         const scales = drawingScales(catalogue.models, drawings.sets);
         listingCss = listingStylesheet(
           text(listingSheet.source),
           drawingScaleCss(scales) + listingGeometryCss(catalogue.models, drawings.sets, scales),
-          chartCss,
+          combinedChartCss,
           maxBuilds(catalogue.models),
         );
       }

@@ -71,10 +71,12 @@ export function initDirectory(doc: Document): void {
       if (el.dataset.model) comparison.set(el.dataset.model, el);
     }
   }
+  const chartMarks = backpacks ? [...doc.querySelectorAll<SVGElement>(".chart [data-m]")] : [];
   const rows = [...list.querySelectorAll<HTMLElement>("[data-model]")].map((el) => {
     const inner = [...el.querySelectorAll<HTMLElement>("[data-vol]")];
     const versions = (inner.length > 0 ? inner : [el]).map((part) => ({
       el: part,
+      slug: part.dataset.version ?? "",
       tokens: part === el ? (el.dataset.t ?? "") : `${el.dataset.t} ${part.dataset.t}`,
       vol: part.dataset.vol ?? "",
     }));
@@ -126,12 +128,16 @@ export function initDirectory(doc: Document): void {
       if (el?.parentElement) homes.set(el.parentElement, [...(homes.get(el.parentElement) ?? []), el]);
     }
     for (const [home, els] of homes) if (els.some((el, i) => home.children[i] !== el)) home.append(...els);
+    const visibleModels = new Set<string>();
+    const visibleVersions = new Set<string>();
     rows.forEach((row, i) => {
       row.el.hidden = p.hide[i] === true;
+      if (!row.el.hidden && row.el.dataset.model) visibleModels.add(row.el.dataset.model);
       if (row.jump) row.jump.hidden = row.el.hidden;
       if (row.table) row.table.hidden = row.el.hidden;
       row.versions.forEach((version, j) => {
         const hidden = p.vhide[i]?.[j] === true;
+        if (!row.el.hidden && !hidden && version.slug) visibleVersions.add(`${row.el.dataset.model}/${version.slug}`);
         if (version.el !== row.el) version.el.hidden = hidden;
       });
       for (const pane of row.panes) pane.hidden = p.vhide[i]?.[Number(pane.dataset.bp) - 1] === true;
@@ -141,6 +147,17 @@ export function initDirectory(doc: Document): void {
         if (next) next.checked = true;
       }
     });
+    if (chartMarks.length > 0) {
+      for (const mark of chartMarks) {
+        const vList = mark.dataset.v?.split(" ").map((v) => `${mark.dataset.m}/${v}`);
+        const dim = vList?.length
+          ? mark.classList.contains("vbar")
+            ? vList.filter((v) => visibleVersions.has(v)).length < 2
+            : !vList.some((v) => visibleVersions.has(v))
+          : !visibleModels.has(mark.dataset.m ?? "");
+        mark.classList.toggle("chart-dim", dim);
+      }
+    }
     if (backpacks) {
       const filter = st && (st.g.length > 0 || st.v.length > 0) ? format({ ...st, o: "" }) : "";
       if (filter !== markedFilter) {

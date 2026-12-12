@@ -62,3 +62,11 @@ adds route types: items at `/gear/<slug>`, category listings and collections.
   on the slim-card build (ADR-0053, decision 6).
 - Two fabric pages sit at 96 to 97% of 14 KB (Brotli, 4 Dec 2026); new note text waits until they are trimmed or
   split.
+
+## Amendment, 12 December 2026 (owner, D248)
+
+On `/backpacks`, keep the full cards until the complete HTML reaches 35,000 B in either gzip or Brotli.
+At that point omit At a glance. If the result still reaches 35,000 B, use compact cards.
+This replaces the 30,000 B trigger and the rule that simplified cards when two or fewer additional bags
+would fit. Decision 4's forecast remains informational for card selection. The listing still fails at
+36,000 B, so 35,999 B remains the maximum.

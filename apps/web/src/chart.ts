@@ -214,9 +214,9 @@ export function chartGeometry(points: readonly Point[]): ChartGeometry {
  * site's Content Security Policy allows no inline `style` attribute, so the build appends these rules to the listing
  * stylesheet, which is inlined and hashed (`listingStylesheet`).
  */
-export function chartSlotCss(geometry: Pick<ChartGeometry, "slots">): string {
+export function chartSlotCss(geometry: Pick<ChartGeometry, "slots">, scope = ".chart"): string {
   return geometry.slots
-    .map((slot) => `.chart .s${slot.index}{--a-m:${slot.angle.metric}deg;--ai:${slot.angle.imperial}deg}`)
+    .map((slot) => `${scope} .s${slot.index}{--a-m:${slot.angle.metric}deg;--ai:${slot.angle.imperial}deg}`)
     .join("\n");
 }
 

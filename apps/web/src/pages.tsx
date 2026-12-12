@@ -159,7 +159,7 @@ const LABEL_AT: Readonly<Record<string, { dx: number; dy: number; anchor: "start
   wlh30: { dx: 13, dy: -9, anchor: "start" },
 };
 
-function Chart(props: { models: readonly PublicModel[] }) {
+export function Chart(props: { models: readonly PublicModel[]; backpacks?: boolean }) {
   type Build = PublicModel["builds"][number];
   const point = (build: Build) => ({ x: build.capacityLitres, y: build.weightGrams });
   const g = chartGeometry(chartPoints(props.models));
@@ -167,38 +167,52 @@ function Chart(props: { models: readonly PublicModel[] }) {
   // Each model's lightest build gets the full dot; its other builds a smaller, lighter one, one per point (v29).
   // Dots and range bars carry the model's build class (`c-<class>`), which the stylesheet colours.
   const dots = props.models.flatMap((model) => {
-    const {
-      versions: [first, ...other],
-    } = modelSummary(model);
-    // Each dot names its model, so a check can tell two models at one point from one model drawn twice.
-    return modelDots(point(first), other.map(point), g).map((dot) => ({
-      ...dot,
-      model: model.slug,
-      c: model.buildClass,
-    }));
+    const versions = modelSummary(model).versions;
+    const [first, ...other] = versions;
+    return modelDots(point(first), other.map(point), g).map((dot) => {
+      const v = versions
+        .filter((b) => Math.abs(g.x(b.capacityLitres) - dot.x) < 0.2 && Math.abs(g.y(b.weightGrams) - dot.y) < 0.2)
+        .map((b) => b.slug)
+        .join(" ");
+      return { ...dot, model: model.slug, v, c: model.buildClass };
+    });
   });
-  const bars = props.models.flatMap((model) =>
-    rangeBars([modelSummary(model).versions.map(point)], g).map((bar) => ({ ...bar, c: model.buildClass })),
-  );
+  const bars = props.models.flatMap((model) => {
+    const versions = modelSummary(model).versions;
+    return rangeBars([versions.map(point)], g).map((bar) => {
+      const cx = bar.x + bar.width / 2;
+      const v = versions
+        .filter((b) => Math.abs(g.x(b.capacityLitres) - cx) < 1)
+        .map((b) => b.slug)
+        .join(" ");
+      return { ...bar, model: model.slug, v, c: model.buildClass };
+    });
+  });
   const placed = props.models.map((model) => {
     const first = modelSummary(model).versions[0];
     const at = LABEL_AT[DRAWINGS[model.slug] ?? ""] ?? { dx: 13, dy: 4, anchor: "start" as const };
     const dot = { x: g.x(first.capacityLitres), y: g.y(first.weightGrams), r: 6 };
-    return { dot, label: { text: model.name, x: dot.x + at.dx, y: dot.y + at.dy, anchor: at.anchor } };
+    return {
+      model: model.slug,
+      dot,
+      label: { text: model.name, x: dot.x + at.dx, y: dot.y + at.dy, anchor: at.anchor },
+    };
   });
-  const leaders = placed.flatMap(({ dot, label }) => leaderLine(dot, label) ?? []);
+  const leaders = placed.flatMap(({ model, dot, label }) => {
+    const l = leaderLine(dot, label);
+    return l ? [{ ...l, model }] : [];
+  });
   const labels = fitLabels(
     placed.map((p) => p.label),
-    // As v29: labels keep clear of each model's main dot, not the smaller dots of its other builds.
     dots.filter((d) => d.r >= 6),
     { left, right: width - right, top },
-  );
+  ).map((label, i) => ({ ...label, model: placed[i]?.model }));
   return (
     <svg
       viewBox={`0 0 ${width} ${height}`}
       role="img"
       aria-labelledby="chartT chartD"
-      class="chart"
+      class={props.backpacks ? "chart chart-backpacks" : "chart"}
       width={width}
       height={height}
     >
@@ -273,9 +287,22 @@ function Chart(props: { models: readonly PublicModel[] }) {
       <line class="ax" x1={left} y1={top} x2={left} y2={height - bottom} />
       <line class="ax" x1={left} y1={height - bottom} x2={width - right} y2={height - bottom} />
       <For each={bars}>
-        {(b) => <rect class={`vbar c-${b.c}`} x={b.x} y={b.y} width={b.width} height={b.height} rx={b.rx} />}
+        {(b) => (
+          <rect
+            class={`vbar c-${b.c}`}
+            x={b.x}
+            y={b.y}
+            width={b.width}
+            height={b.height}
+            rx={b.rx}
+            data-m={b.model}
+            data-v={props.backpacks ? b.v : undefined}
+          />
+        )}
       </For>
-      <For each={leaders}>{(l) => <line class="leader" x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} />}</For>
+      <For each={leaders}>
+        {(l) => <line class="leader" x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} data-m={l.model} />}
+      </For>
       {/* Class by shape as well as colour (WCAG 1.4.1): structured a filled dot, ultralight a square on the same
           centre and size, packable a ring; a model's other builds take the smaller size (`dot-2`). */}
       <For each={dots}>
@@ -283,15 +310,30 @@ function Chart(props: { models: readonly PublicModel[] }) {
           const className = `${d.r >= 6 ? "dot" : "dot dot-2"} c-${d.c}`;
           const corner = (at: number) => Math.round((at - d.r) * 10) / 10;
           return d.c === "ultralight" ? (
-            <rect class={className} x={corner(d.x)} y={corner(d.y)} width={2 * d.r} height={2 * d.r} data-m={d.model} />
+            <rect
+              class={className}
+              x={corner(d.x)}
+              y={corner(d.y)}
+              width={2 * d.r}
+              height={2 * d.r}
+              data-m={d.model}
+              data-v={props.backpacks ? d.v : undefined}
+            />
           ) : (
-            <circle class={className} cx={d.x} cy={d.y} r={d.r} data-m={d.model} />
+            <circle
+              class={className}
+              cx={d.x}
+              cy={d.y}
+              r={d.r}
+              data-m={d.model}
+              data-v={props.backpacks ? d.v : undefined}
+            />
           );
         }}
       </For>
       <For each={labels}>
         {(label) => (
-          <text class="lbl" x={label.x} y={label.y} text-anchor={label.anchor}>
+          <text class="lbl" x={label.x} y={label.y} text-anchor={label.anchor} data-m={label.model}>
             {label.text}
             {label.text === label.full ? null : <title>{label.full}</title>}
           </text>
@@ -553,10 +595,10 @@ const packables = (models: readonly PublicModel[]) =>
   models.filter((m) => m.buildClass === "packable").flatMap((m) => modelSummary(m).versions.map(() => m));
 
 /** How many packable builds are listed. */
-const packableBuilds = (models: readonly PublicModel[]): number => packables(models).length;
+export const packableBuilds = (models: readonly PublicModel[]): number => packables(models).length;
 
 /** The chart lede's subject for the packable class: the one build by name ("The one packable backpack, Matador × Carryology’s EDX,"). */
-function packableLabel(models: readonly PublicModel[]): string {
+export function packableLabel(models: readonly PublicModel[]): string {
   const all = packables(models);
   const [only] = all;
   return all.length === 1 && only
@@ -568,7 +610,7 @@ function packableLabel(models: readonly PublicModel[]): string {
  * The chart lede's sentence for one build class's grams-per-litre range, in the current units' copy. `one` is a
  * single build ("sits at"); several builds "sit at" one figure or "run" a spread. `tail` is a sentence that follows.
  */
-function ClassRange(props: {
+export function ClassRange(props: {
   label: string;
   range: readonly [number, number] | undefined;
   tail?: string;
@@ -800,7 +842,7 @@ const LAUNCH_TITLE = "Launch coverage behind “Maker says” lines";
  * (untitled pages of one publisher) are told apart by a number only assistive technology reads: their links are named
  * "ULA Equipment, source 2", and their copies after them.
  */
-function RefList(props: {
+export function RefList(props: {
   id: string;
   title: string;
   items: readonly { name: string; title: string | null; url: string; archived?: string | undefined }[];
