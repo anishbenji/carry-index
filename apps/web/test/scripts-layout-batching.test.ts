@@ -242,13 +242,13 @@ describe("the scroll boxes", () => {
     }
   });
 
-  it("measure one skipped drawing strip for all of them, as each measurement lays its whole card out", () => {
+  it("leave a drawing strip in a skipped card unmeasured and as it is, until its card is drawn", () => {
     const measured: string[] = [];
     const drawn = new Set(["a"]);
-    const strip = (name: string, scroll: number) => {
+    const strip = (name: string, scroll: number, tabStop: boolean) => {
       const box = document.createElement("section");
       box.className = "drawing-strip";
-      box.setAttribute("tabindex", "0");
+      if (tabStop) box.setAttribute("tabindex", "0");
       const sizes = { clientWidth: 300, scrollHeight: 200, clientHeight: 200 };
       for (const [prop, value] of Object.entries(sizes)) Object.defineProperty(box, prop, { value });
       Object.defineProperty(box, "scrollWidth", {
@@ -257,24 +257,33 @@ describe("the scroll boxes", () => {
           return scroll;
         },
       });
-      const views = document.createElement("div");
-      views.checkVisibility = (options) => drawn.has(name) || !options?.contentVisibilityAuto;
-      box.append(views);
-      document.body.append(box);
+      box.checkVisibility = (options) => drawn.has(name) || !options?.contentVisibilityAuto;
+      const card = document.createElement("li");
+      card.className = "card";
+      card.append(box);
+      document.body.append(card);
       return box;
     };
-    const boxes = [strip("a", 600), strip("b", 300), strip("c", 300), strip("d", 600)];
+    const boxes = [strip("a", 300, true), strip("b", 300, true), strip("c", 600, false)];
     const tabStops = () => boxes.map((box) => box.getAttribute("tabindex"));
+    vi.stubGlobal("innerWidth", 390);
     try {
       syncScrollBoxes(document);
-      expect(measured).toEqual(["a", "b"]);
-      expect(tabStops()).toEqual(["0", null, null, null]);
-      // A strip is measured for itself once its card is drawn.
-      drawn.add("d");
+      expect(measured).toEqual(["a"]);
+      expect(tabStops()).toEqual([null, "0", null]);
+      drawn.add("b").add("c");
       syncScrollBoxes(document);
-      expect(tabStops()).toEqual(["0", null, null, "0"]);
+      expect(tabStops()).toEqual([null, null, "0"]);
+      // From 900 px no strip scrolls, so none is measured or kept, drawn or not.
+      drawn.clear();
+      measured.length = 0;
+      vi.stubGlobal("innerWidth", 900);
+      syncScrollBoxes(document);
+      expect(measured).toEqual([]);
+      expect(tabStops()).toEqual([null, null, null]);
     } finally {
-      for (const box of boxes) box.remove();
+      vi.unstubAllGlobals();
+      for (const box of boxes) box.parentElement?.remove();
     }
   });
 });

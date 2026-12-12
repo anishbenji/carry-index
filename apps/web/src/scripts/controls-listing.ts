@@ -1,8 +1,7 @@
 import { initListingControls } from "./controls-dom.ts";
 
 // The boot script imports the controls only after parsing and paint. A clipped view may otherwise wait for a swipe.
-const cards = document.querySelectorAll("[data-facet-list] > .card");
-const first = cards[0];
+const [first, ...later] = document.querySelectorAll("[data-facet-list] > .card");
 if (first && window.IntersectionObserver) {
   const root = document.documentElement.dataset;
   const images = [...first.querySelectorAll("img")];
@@ -24,18 +23,16 @@ if (first && window.IntersectionObserver) {
     for (const image of images) image.loading = "lazy";
   }
   root.hold = "1";
-  for (const card of cards) if (card !== first) nearby.observe(card);
+  for (const card of later) nearby.observe(card);
   setTimeout(() => {
     // A cancelled navigation or a cached page must not keep the hold.
     delete root.hold;
     release();
   }, 5000);
-  void Promise.allSettled(
+  void Promise.all(
     images.map((image) => {
-      if (!image.complete) {
-        image.fetchPriority = "high";
-        image.loading = "eager";
-      }
+      image.fetchPriority = "high";
+      image.loading = "eager";
       return image.decode().catch(release);
     }),
   ).then(release);

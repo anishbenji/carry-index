@@ -71,9 +71,10 @@ export function applyUnits(doc: Document, choice: UnitsChoice): void {
   const root = doc.documentElement;
   const imperial = choice === "imperial";
   const changed = (root.dataset.units === "imperial") !== imperial;
-  if (imperial) {
-    if (root.dataset.units !== "imperial") root.dataset.units = "imperial";
-  } else if (root.dataset.units !== undefined) delete root.dataset.units;
+  if (changed) {
+    if (imperial) root.dataset.units = "imperial";
+    else delete root.dataset.units;
+  }
 
   for (const el of doc.querySelectorAll<HTMLElement>(imperial ? "[data-unit][data-i]" : "[data-unit][data-m]")) {
     const shown = imperial ? el.dataset.i : el.dataset.m;
@@ -122,15 +123,18 @@ const skipped = (box: HTMLElement): boolean =>
 const capped = (box: HTMLElement): boolean => Number.parseFloat(getComputedStyle(box).maxHeight) > 0;
 
 /**
- * Whether a box scrolls. A skipped box without a height cap has only the height reserved for it, so content taller than
- * that is no scroll. It may also report no overflow at all, as its content may not have been sized yet, so a skipped box
- * with a height cap is treated as scrolling, as a conservative fallback: its table is usually wider than
+ * Whether a box scrolls. The height of a skipped box without a height cap is only the one reserved for it, so content
+ * taller than it is no scroll. A skipped box may also report no overflow at all, as its content may not have been sized
+ * yet, so one with a height cap is treated as scrolling, as a conservative fallback: its table is usually wider than
  * the screens the cap applies to, though not guaranteed (a smaller root font narrows it). Keeping the tab stop from
  * load means a keyboard never passes it before it is drawn; the resize observer then measures it for real and drops
  * the stop if it does not scroll.
  */
 function boxScrolls(box: HTMLElement): boolean {
-  return box.scrollWidth > box.clientWidth || (skipped(box) ? capped(box) : box.scrollHeight > box.clientHeight);
+  if (box.scrollWidth > box.clientWidth) return true;
+  // Read before the rest, as reading a size can lay a skipped box out.
+  const tall = box.scrollHeight > box.clientHeight;
+  return skipped(box) ? capped(box) : tall;
 }
 
 /**
@@ -140,19 +144,19 @@ function boxScrolls(box: HTMLElement): boolean {
  */
 function scrollBoxWrites(doc: Document): () => void {
   const boxes = [...doc.querySelectorAll<HTMLElement>(SCROLL_BOXES)];
-  // Measuring a skipped card lays it out, which for a whole listing is a long task on a phone. The listing's strips share
-  // one layout, so the first skipped one answers for the rest until the resize observer sees each card drawn.
-  let strips: boolean | undefined;
   const scrolls = boxes.map((box) => {
-    if (!box.matches(".drawing-strip") || !skipped(box)) return boxScrolls(box);
-    strips ??= boxScrolls(box);
-    return strips;
+    const card = box.closest<HTMLElement>(".card");
+    // From 900 px the listing lays a card's drawings out in full (listing.css), so their strip never scrolls. On a phone,
+    // reading a size inside a card the browser has skipped lays that card out, and all of them at once is a long task:
+    // its strip stays as it is until the card is drawn, when the resize observer calls this again.
+    const wide = innerWidth > 899;
+    return card && (wide || skipped(card)) ? !wide && box.hasAttribute("tabindex") : boxScrolls(box);
   });
   return () => {
     boxes.forEach((box, i) => {
-      if (scrolls[i]) {
-        if (box.getAttribute("tabindex") !== "0") box.tabIndex = 0;
-      } else if (box.hasAttribute("tabindex")) box.removeAttribute("tabindex");
+      if (scrolls[i] === box.hasAttribute("tabindex")) return;
+      if (scrolls[i]) box.tabIndex = 0;
+      else box.removeAttribute("tabindex");
     });
   };
 }

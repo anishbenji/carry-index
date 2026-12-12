@@ -1,6 +1,6 @@
 import type { PublicModel } from "@cj/schema";
 import { render } from "@solidjs/web";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { BagCard, Card } from "../src/Card.tsx";
 import type { DrawingSet } from "../src/drawings.ts";
 import { syncScrollBoxes } from "../src/scripts/controls-dom.ts";
@@ -77,6 +77,7 @@ it("keeps a named drawing group and focuses it only while it overflows", () => {
   strip.setAttribute("role", "group");
   strip.setAttribute("aria-label", "Drawings of a synthetic bag");
   document.body.append(strip);
+  vi.stubGlobal("innerWidth", 390);
   let width = 320;
   Object.defineProperty(strip, "clientWidth", { value: 320 });
   Object.defineProperty(strip, "scrollWidth", { get: () => width });
@@ -94,6 +95,7 @@ it("keeps a named drawing group and focuses it only while it overflows", () => {
   expect(strip.getAttribute("role")).toBe("group");
   expect(strip.getAttribute("aria-label")).toBe("Drawings of a synthetic bag");
   strip.remove();
+  vi.unstubAllGlobals();
 });
 
 it("renders a lone back view without requiring a three-quarter partner", () => {

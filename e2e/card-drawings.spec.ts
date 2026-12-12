@@ -365,3 +365,73 @@ for (const width of [1280, 390])
       await context.close();
     });
   }
+
+for (const path of ["/backpacks", "/uhmwpe-backpacks"]) {
+  test(`drawing strips are measured only once drawn, and are tab stops only while they scroll, on ${path}`, async ({
+    page,
+  }) => {
+    test.setTimeout(120000);
+    await page.addInitScript(() => {
+      const width = Object.getOwnPropertyDescriptor(Element.prototype, "scrollWidth");
+      const early: string[] = [];
+      Object.assign(window, { early });
+      Object.defineProperty(Element.prototype, "scrollWidth", {
+        configurable: true,
+        get() {
+          if (this.matches(".drawing-strip") && !this.checkVisibility({ contentVisibilityAuto: true }))
+            early.push(this.closest(".card")?.id);
+          return width?.get?.call(this);
+        },
+      });
+    });
+    const cards = page.locator("li.card");
+    /** Brings each card into view in turn and waits for its strip to be a tab stop, or not. */
+    const visitAll = async (scrolls: boolean) => {
+      const all = await cards.all();
+      expect(all.length).toBeGreaterThan(1);
+      for (const card of all) {
+        await card.evaluate((el) => el.scrollIntoView({ block: "start", behavior: "instant" }));
+        const strip = card.locator(".drawing-strip");
+        if (scrolls) await expect(strip).toHaveAttribute("tabindex", "0");
+        else await expect(strip).not.toHaveAttribute("tabindex");
+      }
+    };
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await gotoReady(page, path);
+    await visitAll(false);
+    // The same cards again after their layout changed while they were out of view.
+    await page.setViewportSize({ width: 390, height: 900 });
+    await visitAll(true);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await visitAll(false);
+    expect(await page.evaluate(() => (window as unknown as { early: string[] }).early)).toEqual([]);
+  });
+
+  test(`tabbing quickly through a wide ${path} never stops on a drawing strip`, async ({ page }) => {
+    test.setTimeout(120000);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await gotoReady(page, path);
+    const cards = page.locator("li.card");
+    const focused = () =>
+      page.evaluate(() => ({
+        strip: document.activeElement?.matches(".drawing-strip") ?? false,
+        card: document.activeElement?.closest(".card")?.id ?? "",
+      }));
+    for (const [key, start, end] of [
+      ["Tab", cards.first(), cards.last()],
+      ["Shift+Tab", cards.last(), cards.first()],
+    ] as const) {
+      const last = await end.getAttribute("id");
+      await start.locator("a, button, summary").first().focus();
+      const stops: string[] = [];
+      let at = await focused();
+      for (let i = 0; i < 600 && at.card !== last; i++) {
+        await page.keyboard.press(key);
+        at = await focused();
+        if (at.strip) stops.push(at.card);
+      }
+      expect(at.card).toBe(last);
+      expect(stops).toEqual([]);
+    }
+  });
+}
