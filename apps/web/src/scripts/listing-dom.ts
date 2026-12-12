@@ -1,3 +1,4 @@
+import { updateComparisonMarks } from "./comparison-marks-dom.ts";
 import type { BuildCardData, SortDirection } from "./sort-filter.ts";
 import {
   distinctOptions,
@@ -191,6 +192,12 @@ export function initListing(doc: Document, pendingTrigger?: EventTarget | null):
     for (const [th, run] of enhanceTable(doc, table, resorts)) {
       tableTriggers.set(th, run);
     }
+    if (!list) {
+      const refresh = () => updateComparisonMarks(table);
+      table.addEventListener("comparison-filter", refresh);
+      // A backpack filter can be what loaded this island.
+      if (table.hasAttribute("data-mark-filtered")) refresh();
+    }
   }
   // When the units switch, turn round the arrow and announcement of an active column whose direction depends on them;
   // the rows stay where they are (units rule 3).
@@ -237,6 +244,7 @@ export function initListing(doc: Document, pendingTrigger?: EventTarget | null):
     // Whether anything was chosen before the island mounted (a select changed, a chip pressed): only then does the
     // first pass say the result. Otherwise it would announce the page as it already is, unprompted.
     const defaultSort = [...(sortSelect?.options ?? [])].find((o) => o.defaultSelected) ?? sortSelect?.options[0];
+    let markedFilter = "";
     const apply = (announce = true): void => {
       const sortKey = parseSortKey(sortSelect?.value);
       const filter = {
@@ -283,7 +291,16 @@ export function initListing(doc: Document, pendingTrigger?: EventTarget | null):
         }
       }
 
-      if (resetBtn) resetBtn.hidden = filter.maker === "" && filter.fabric === "" && filter.classes.length === 0;
+      const filtering = filter.maker !== "" || filter.fabric !== "" || filter.classes.length > 0;
+      if (resetBtn) resetBtn.hidden = !filtering;
+      if (filtering || markedFilter) {
+        const signature = filtering ? JSON.stringify(filter) : "";
+        if (signature !== markedFilter) {
+          markedFilter = signature;
+          const table = doc.querySelector<HTMLTableElement>("#table table");
+          if (table) updateComparisonMarks(table);
+        }
+      }
       if (statusEl && announce)
         statusEl.textContent = formatListingStatus(visible.length, cards.length, sortKey, "packs");
     };

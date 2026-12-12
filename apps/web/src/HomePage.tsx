@@ -1,0 +1,240 @@
+/// <reference types="vite/client" />
+
+import type { PublicBuild, PublicModel } from "@cj/schema";
+import { For, Show } from "solid-js";
+import { ABOUT_PATH, COMPARE_FABRICS_PATH, FABRICS_PATH, fabricPath, GLOSSARY_PATH } from "./content-routes.ts";
+import { NNBSP } from "./format.ts";
+import { LANDING_DESCRIPTION, landingLineup } from "./landing.ts";
+import { Length, Litres, Weight } from "./measures.tsx";
+import { BACKPACKS_PATH, BAGS_PATH, bagPath, versionPath } from "./routes.ts";
+import { formatPounds } from "./scripts/units.ts";
+import { versionName } from "./view.ts";
+
+// The front views signed off for this line-up. Their viewBoxes share a baseline and one SVG unit is 2 mm.
+const drawings = import.meta.glob<string>("./landing-drawings/*.svg", {
+  eager: true,
+  query: "?raw",
+  import: "default",
+});
+
+// An approval covers the build, its scale, and the caption the owner reviewed. Null means no version label is needed.
+const approvals: Readonly<
+  Record<string, readonly [build: string, heightMm: number, caption: string | typeof versionName | null]>
+> = {
+  "aer-travel-pack-4-28l": ["travel-pack-4-ultra-28l", 490, "Ultra"],
+  "alpaka-momentum-backpack": ["momentum-backpack", 480, null],
+  "ctactical-ct21-lite": ["ct21-lite-ultra200x", 475, versionName],
+  "db-weigh-lighter-hugger-30l": ["weigh-lighter-hugger-backpack-30l-weigh-darker", 520, null],
+  "evergoods-civic-travel-bag-26l": ["civic-travel-bag-26l-ultra", 482, "ULTRA"],
+  "matador-edx": ["matador-x-carryology-edx-ultra-backpack", 450, null],
+  "tortuga-superlite-backpack": ["superlite-backpack", 530, null],
+  "tortuga-superlite-daily": ["superlite-daily", 457, null],
+  "ula-dragonfly-30l": ["30l-ultra-dragonfly", 470, versionName],
+};
+
+function approvedDrawing(slug: string, build: PublicBuild) {
+  const approval = approvals[slug];
+  const svg = drawings[`./landing-drawings/${slug}.svg`];
+  if (!approval || !svg) return undefined;
+  const [version, height, caption] = approval;
+  if (version !== build.slug || height !== build.dimensionsMm?.height) return undefined;
+  return { svg, caption: typeof caption === "function" ? caption(build) : caption };
+}
+
+function Lineup(props: { models: readonly PublicModel[] }) {
+  const lineup = landingLineup(props.models, ({ model, build }) => approvedDrawing(model.slug, build) !== undefined);
+  return (
+    <Show when={lineup.groups.length > 0}>
+      <section class="line" aria-labelledby="lineup">
+        <h2 id="lineup">{lineup.heading}</h2>
+        <div class="groups">
+          <For each={lineup.groups}>
+            {(group) => (
+              <section>
+                <h3>{group.label}</h3>
+                {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops the native list role with list-style: none. */}
+                <ul role="list">
+                  <For each={group.shown}>
+                    {({ model, build }) => {
+                      const drawing = approvedDrawing(model.slug, build);
+                      if (!drawing) return;
+                      const version = drawing.caption;
+                      const height = build.dimensionsMm?.height;
+                      const inches = build.dimensionsInches?.height;
+                      const drop = build.weightGrams * 0.075 + 24;
+                      return (
+                        <li>
+                          <a href={model.builds.length > 1 ? versionPath(model.slug, build.slug) : bagPath(model.slug)}>
+                            <span class="cap">
+                              {model.brand}{" "}
+                              <b>
+                                {model.name
+                                  .replace(/\s+\d+(?:\.\d+)?L$/i, "")
+                                  .replace(/^Momentum Backpack$/, "Momentum")}
+                              </b>{" "}
+                              {version ? `${version}, ` : ""}
+                              <Litres l={build.capacityLitres} />
+                              <Show when={height}>
+                                {(mm) => (
+                                  <span class="sr-only">
+                                    {", "}
+                                    <Length
+                                      mm={mm()}
+                                      converted={build.converted.dimensions}
+                                      imperial={inches === undefined ? undefined : `${inches}${NNBSP}in`}
+                                    />{" "}
+                                    tall,{" "}
+                                  </span>
+                                )}
+                              </Show>
+                            </span>
+                            {/* Only the reviewed, bundled SVG files above supply markup. */}
+                            <span class="up" innerHTML={drawing.svg} />
+                            <span class="dn">
+                              <svg class="hanger" width="12" height={drop + 7} aria-hidden="true">
+                                <path d={`M6 0v${drop}`} stroke="currentColor" stroke-width="2" />
+                                <circle cx="6" cy={drop + 5} r="4" fill="none" stroke="currentColor" stroke-width="2" />
+                              </svg>
+                              <span class="tag">
+                                <Weight g={build.weightGrams} imperial={formatPounds(build.imperialWeight)} />
+                              </span>
+                            </span>
+                          </a>
+                        </li>
+                      );
+                    }}
+                  </For>
+                </ul>
+              </section>
+            )}
+          </For>
+        </div>
+      </section>
+    </Show>
+  );
+}
+
+const FABRICS = [
+  {
+    label: "Woven and coated",
+    links: [
+      ["Nylon", "nylon"],
+      ["Polyester", "polyester"],
+    ],
+  },
+  {
+    label: "Laminated",
+    links: [
+      ["X-Pac", "x-pac"],
+      ["ECOPAK", "ecopak"],
+      ["ULTRA", "ultra"],
+    ],
+  },
+  { label: "Unwoven composite", links: [["DCF", "dcf"]] },
+  { label: "Fused, single polymer", links: [["Graflyte", "graflyte"]] },
+] as const;
+
+function FabricDiagram(props: { index: number }) {
+  return (
+    <svg viewBox="0 0 120 46" aria-hidden="true">
+      {props.index === 0 ? (
+        <>
+          <defs>
+            <path
+              id="weave"
+              d="M0 10q5-9 10 0t10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0M0 10q5 9 10 0t10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0"
+            />
+          </defs>
+          <use href="#weave" y="8" />
+          <path stroke-width="4" d="M0 34h120" />
+        </>
+      ) : props.index === 1 ? (
+        <>
+          <use href="#weave" y="2" />
+          <path d="M0 24l10 6 10-6 10 6 10-6 10 6 10-6 10 6 10-6 10 6 10-6 10 6 10-6" />
+          <path stroke-width="3" d="M0 40h120" />
+        </>
+      ) : props.index === 2 ? (
+        <>
+          <path stroke-width="3" d="M0 8h120M0 38h120" />
+          <path d="M0 18h120" />
+          <path stroke-width="5" stroke-linecap="round" stroke-dasharray="0 10" d="M5 28h114" />
+        </>
+      ) : (
+        <>
+          <use href="#weave" y="10" />
+          <path stroke-width="3" d="M0 28h120" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+export function HomePage(props: { models: readonly PublicModel[]; backpacks: boolean }) {
+  return (
+    <>
+      <header class="hero">
+        <div>
+          <h1>A carry nerd’s journal</h1>
+          <p class="thin">{LANDING_DESCRIPTION}</p>
+        </div>
+        <p class="me">
+          Hi, <a href={ABOUT_PATH}>I’m Anish</a>, and this is part journal, part reference: notes on the bags and kit I
+          use, and a growing record of the ones I find interesting, whether or not I own them.
+        </p>
+        <p class="go">
+          <Show when={props.backpacks}>
+            <a class="primary" href={BACKPACKS_PATH}>
+              Backpacks, lightest first
+            </a>
+          </Show>
+          <a href={BAGS_PATH}>All bags</a>
+          <a href={FABRICS_PATH}>Fabric guide</a>
+        </p>
+      </header>
+      <Lineup models={props.models} />
+      <section class="band">
+        <h2>What bags are made of</h2>
+        {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops the native list role with list-style: none. */}
+        <ul role="list">
+          <For each={FABRICS}>
+            {(group, index) => (
+              <li>
+                <FabricDiagram index={index()} />
+                <div>
+                  <h3>{group.label}</h3>
+                  <p>
+                    <For each={group.links}>{([label, slug]) => <a href={fabricPath(slug)}>{label}</a>}</For>
+                  </p>
+                </div>
+              </li>
+            )}
+          </For>
+        </ul>
+        <p>
+          <a href={COMPARE_FABRICS_PATH}>Compare fabrics</a>
+          <a href={GLOSSARY_PATH}>Glossary</a>
+        </p>
+      </section>
+    </>
+  );
+}
+
+export function LearnPage() {
+  return (
+    <section class="hero learn">
+      <h1>Learn</h1>
+      <ul>
+        <li>
+          <a href={FABRICS_PATH}>Fabric notes</a>
+        </li>
+        <li>
+          <a href={COMPARE_FABRICS_PATH}>Compare fabrics</a>
+        </li>
+        <li>
+          <a href={GLOSSARY_PATH}>Glossary</a>
+        </li>
+      </ul>
+    </section>
+  );
+}

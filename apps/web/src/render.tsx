@@ -2,13 +2,14 @@ import type { PublicCatalogue, PublicModel } from "@cj/schema";
 import { renderToString } from "@solidjs/web";
 import { BackpacksPage } from "./BackpacksPage.tsx";
 import { BagsPage } from "./BagsPage.tsx";
-import { ABOUT_PATH, SOURCES_PATH } from "./content-routes.ts";
+import { ABOUT_PATH, LEARN_PATH, SOURCES_PATH } from "./content-routes.ts";
 import type { DrawingScales } from "./drawing-scale.ts";
 import type { DrawingSet } from "./drawings.ts";
+import { HomePage, LearnPage } from "./HomePage.tsx";
 import type { ContentPage } from "./notes.tsx";
 import { ContentPageView } from "./notes.tsx";
 import { BagPage, ListingPage, NotFoundPage, SiteLayout } from "./pages.tsx";
-import { BACKPACKS_PATH, BAGS_PATH, bagPath, LISTING_PATH } from "./routes.ts";
+import { BACKPACKS_PATH, BAGS_PATH, bagPath, HOME_PATH, LISTING_PATH } from "./routes.ts";
 import type { BagRank } from "./view.ts";
 
 export type StaticPage =
@@ -35,6 +36,8 @@ export type StaticPage =
       references: PublicCatalogue["references"];
       rank?: BagRank | undefined;
     }
+  | { kind: "home"; models: readonly PublicModel[]; backpacks: boolean }
+  | { kind: "learn" }
   | { kind: "notFound" }
   | { kind: "content"; content: ContentPage };
 
@@ -46,6 +49,8 @@ export type StaticPage =
  */
 /** The page's own path, for the nav's current link; undefined for the 404 page, which is in no section. */
 export function currentPath(page: StaticPage): string | undefined {
+  if (page.kind === "home") return HOME_PATH;
+  if (page.kind === "learn") return LEARN_PATH;
   if (page.kind === "listing") return LISTING_PATH;
   if (page.kind === "backpacks") return BACKPACKS_PATH;
   if (page.kind === "bags") return BAGS_PATH;
@@ -68,7 +73,14 @@ export function renderBody(page: StaticPage): string {
     () => (
       <SiteLayout
         current={currentPath(page)}
-        units={page.kind === "listing" || page.kind === "backpacks" || page.kind === "bags" || page.kind === "bag"}
+        units={
+          page.kind === "home" ||
+          page.kind === "listing" ||
+          page.kind === "backpacks" ||
+          page.kind === "bags" ||
+          page.kind === "bag"
+        }
+        home={page.kind === "home"}
         skipTarget={page.kind === "content" && page.content.kind === "article" ? "page" : "start"}
       >
         {page.kind === "listing" ? (
@@ -85,6 +97,10 @@ export function renderBody(page: StaticPage): string {
           <BagsPage models={page.models} brief={page.brief} />
         ) : page.kind === "bag" ? (
           <BagPage model={page.model} drawing={page.drawing} references={page.references} rank={page.rank} />
+        ) : page.kind === "home" ? (
+          <HomePage models={page.models} backpacks={page.backpacks} />
+        ) : page.kind === "learn" ? (
+          <LearnPage />
         ) : page.kind === "content" ? (
           <ContentPageView page={page.content} />
         ) : (

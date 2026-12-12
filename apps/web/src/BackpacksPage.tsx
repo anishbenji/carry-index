@@ -8,7 +8,7 @@ import { drawingBand, drawingScales } from "./drawing-scale.ts";
 import type { DrawingSet } from "./drawings.ts";
 import { singleCurrency } from "./listing-view.ts";
 import { Comparison, ComparisonKey } from "./pages.tsx";
-import { listingRanks, listingStats, modelsByLightest } from "./view.ts";
+import { listingRanks, modelsByLightest } from "./view.ts";
 
 export type BackpackTreatment = "slim" | "without-glance" | "compact";
 
@@ -86,7 +86,7 @@ export function BackpacksPage(props: {
             Comparison table
           </h2>
           <ComparisonKey priced={priced} />
-          <Comparison models={models} priced={priced} stats={listingStats(models)} caption="Backpacks side by side" />
+          <Comparison models={models} caption="Backpacks side by side" />
         </section>
       </Show>
     </>

@@ -4,9 +4,10 @@ import { pagePath, SITE_ORIGIN } from "../src/content-routes.ts";
 import { mainListings } from "../src/directory.ts";
 import { drawingScales } from "../src/drawing-scale.ts";
 import type { DrawingSet } from "../src/drawings.ts";
+import { LANDING_DESCRIPTION } from "../src/landing.ts";
 import { makerLine } from "../src/listing-view.ts";
 import type { StaticPage } from "../src/render.tsx";
-import { BACKPACKS_FILE, BAGS_FILE, bagFile, HOME_REDIRECT, LISTING_FILE, NOT_FOUND_FILE } from "../src/routes.ts";
+import { BACKPACKS_FILE, BAGS_FILE, bagFile, HOME_FILE, LISTING_FILE, NOT_FOUND_FILE } from "../src/routes.ts";
 import { listingRanks } from "../src/view.ts";
 import { chooseBackpackCards } from "./backpack-size.ts";
 import { cspPolicy, hasExternalScripts, inlineHashes, sha256, withCsp } from "./csp.ts";
@@ -107,6 +108,12 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
   };
   return [
     {
+      file: HOME_FILE,
+      title: SITE,
+      description: LANDING_DESCRIPTION,
+      page: { kind: "home", models: catalogue.models, backpacks: false },
+    },
+    {
       file: LISTING_FILE,
       title: `UHMWPE backpacks · ${SITE}`,
       description: "EDC and travel backpacks in UHMWPE fabrics, with each version’s weight, volume and fabric.",
@@ -149,6 +156,22 @@ const escapeHtml = (text: string): string =>
 
 const isArticle = (page: StaticPage): boolean =>
   page.kind === "bag" || (page.kind === "content" && page.content.kind === "article");
+
+/**
+ * These tags are optional at the listed boundaries in the escaped, server-rendered note markup.
+ * The copy check needs explicit table cell ends to recognise placeholder values.
+ */
+function compactNoteBody(body: string): string {
+  return body
+    .replace(/<\/li>(?=<li[ >]|<\/ol>|<\/ul>)/g, "")
+    .replace(/<\/dt>(?=<(?:dt|dd)[ >])/g, "")
+    .replace(/<\/dd>(?=<(?:dt|dd)[ >]|<\/(?:dl|div)>)/g, "")
+    .replace(/<\/tr>(?=<tr[ >]|<\/thead>|<\/tbody>)/g, "")
+    .replace(
+      /<\/p>(?=<(?:h[1-6]|div|p|ul|ol|dl|nav|table|figure|section|blockquote)[ >]|<\/(?:section|header|div|footer)>)/g,
+      "",
+    );
+}
 
 /**
  * A complete page: metadata, the site stylesheet inlined (ADR-0018), optional inline boot snippet (under 1 KB,
@@ -223,7 +246,7 @@ export const SHEETS = ["shared", "bag", "listing"] as const;
 export type SheetName = (typeof SHEETS)[number];
 
 /** Every stylesheet file the build writes into `<outDir>.sheets/<name>.css` (`notes` is `shared` with note extras). */
-export const SERVED_SHEET_NAMES = ["notes", ...SHEETS] as const;
+export const SERVED_SHEET_NAMES = ["notes", "home", ...SHEETS] as const;
 
 /** Which inline stylesheet a page takes: the listing and the directory the listing's, a bag page the bag sheet, every other the shared one. */
 export const sheetFor = (page: StaticPage): SheetName =>
@@ -298,7 +321,7 @@ export function needsNoteExtras(body: string): boolean {
 /**
  * Whether a page's body renders a unit label: a measurement span (`data-unit`), text shown in one unit system only
  * (class `u-m` or `u-i`), or a units control (`data-units-set`, `data-units-select`). Such a page takes the full boot
- * snippet, which applies the saved units before first paint; every other page takes the theme-only one (ADR-0015
+ * snippet, which applies the saved units before first paint; every other page takes the footer one (ADR-0015
  * amendment, 2026-11-30).
  */
 export function usesUnits(body: string): boolean {
@@ -398,15 +421,17 @@ const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0
  * given, a page with a listing on it (`hasListingSurface`) takes that. The build fails if a page
  * has an inline style or script whose hash is not in that set, if the set holds a hash no page uses, or if a page on a
  * smaller sheet has every class of a selector in a rule only a larger sheet has (it would lose that rule). Writes
- * `_headers` with that policy and `_redirects` with the home redirect. Fails if a stylesheet is over the CSS budget
+ * `_headers` with that policy and `_redirects` with the short-address rules. Fails if a stylesheet is over the CSS budget
  * (the listing sheet holds every rule, so it is the whole site's CSS). Returns the sheets as pages are given them, by
- * name (`notes` for the shared sheet with the note extras), so the build can write them where the size check measures
- * them.
+ * name, so the size check can measure them. The two shared sheets bound their per-page variants with optional note
+ * rules still present.
  */
 export function assembleSite(options: {
   pages: readonly PageSpec[];
   renderBody: (page: StaticPage) => string;
   css: string;
+  /** The home page’s stylesheet; without it the home page takes the shared rules. */
+  homeCss?: string;
   /** The bag pages' stylesheet; without it they take `listingCss`, or `css`. */
   bagCss?: string;
   /** The listing's stylesheet; without it the listing takes `css`. */
@@ -414,20 +439,20 @@ export function assembleSite(options: {
   headers: string;
   /** `/bags`'s hashed script, in a template there for the controls to insert. */
   directorySrc?: string;
-  /** `_redirects` rules after the home redirect (`shortAddressRules`). */
+  /** `_redirects` rules from `shortAddressRules`. */
   redirects?: string;
   /** Other files to ship as they are, by site path (the cleaned drawings). */
   assets?: ReadonlyMap<string, string>;
   /** The full boot snippet: theme and units (`bootScript` in `src/scripts/boot.ts`). */
   inlineScript?: string;
-  /** The theme-only boot snippet, for pages with no unit label (`themeBootScript`); needs `inlineScript`. */
+  /** The footer boot snippet, for pages with only footer units (`footerBootScript`); needs `inlineScript`. */
   themeScript?: string;
   /** The full boot snippet for the listing; needs `inlineScript`. */
   listingScript?: string;
   /**
    * The hashed same-origin module the boot snippet loads after the first paint (ADR-0051): the policy then allows
    * same-origin scripts, and the build fails unless the snippet names it. `themeScriptSrc` and `listingScriptSrc`
-   * override it for the theme-only and listing boot snippets when each page type has its own entry.
+   * override it for the footer and listing boot snippets when each page type has its own entry.
    */
   scriptSrc?: string;
   themeScriptSrc?: string;
@@ -439,7 +464,7 @@ export function assembleSite(options: {
     throw new Error(`fontHref ${JSON.stringify(options.fontHref)} must be a hashed /assets/*.woff2 path`);
   }
   if (options.themeScript !== undefined && options.inlineScript === undefined) {
-    throw new Error("a theme-only boot snippet needs the full one for pages with unit labels");
+    throw new Error("a footer boot snippet needs the full one for pages with unit labels");
   }
   if (options.listingScript !== undefined && options.inlineScript === undefined) {
     throw new Error("the listing's boot snippet needs the full one for the other pages");
@@ -458,7 +483,7 @@ export function assembleSite(options: {
     checkScript(
       options.themeScriptSrc ?? options.scriptSrc,
       options.themeScript,
-      "the theme-only boot snippet",
+      "the footer boot snippet",
       "those pages",
     );
   }
@@ -479,7 +504,10 @@ export function assembleSite(options: {
   if (options.bagCss !== undefined) whole.bag = options.bagCss;
   if (options.listingCss !== undefined) whole.listing = options.listingCss;
   const ladder = SHEETS.filter((name) => whole[name] !== undefined);
-  for (const sheet of Object.values(whole)) {
+  const hasHome = options.pages.some(({ page }) => page.kind === "home");
+  const withoutPageActions = (css: string) => withoutFlagBlocks(css, "page-actions", "page actions");
+  const homeCss = withoutPageActions(withoutNotes(withoutNoteExtras(options.homeCss ?? options.css)));
+  for (const sheet of [...Object.values(whole), ...(hasHome ? [homeCss] : [])]) {
     const cssBytes = edgeBytes(sheet);
     if (cssBytes > CSS_BUDGET_BYTES) {
       throw new Error(`the stylesheet is ${cssBytes} B at edge compression, over the 10 KB whole-site CSS budget (N2)`);
@@ -492,7 +520,10 @@ export function assembleSite(options: {
   const lite = withoutNoteExtras(notes);
   const served = new Map<string, string>([["notes", notes]]);
   for (const name of ladder) {
-    served.set(name, name === "shared" ? lite : withoutNotes(withoutNoteExtras(whole[name] as string)));
+    served.set(
+      name,
+      name === "shared" ? lite : withoutPageActions(withoutNotes(withoutNoteExtras(whole[name] as string))),
+    );
   }
   /** The sheet a page gets: its own, else the next larger one given, else the shared one. */
   const sheetOf = (page: StaticPage): SheetName =>
@@ -520,18 +551,35 @@ export function assembleSite(options: {
       ],
     ]),
   );
-  const given = [...served.values()];
+  if (hasHome) served.set("home", homeCss);
+  // Shared documents take only the optional note rules matched by their rendered markup.
+  const optionalNotes = (css: string, body: string) => {
+    const classes = classesUsed(body);
+    for (const [flag, keep] of [
+      ["note-overview", ["note-links", "sources-count", "makers"].some((name) => classes.has(name))],
+      ["source-list", classes.has("srclist")],
+      ["note-code", /<code[\s>]/.test(body)],
+      ["page-actions", classes.has("learn") || classes.has("nf")],
+    ] as const)
+      css = withoutFlagBlocks(css, flag, flag, keep);
+    return css;
+  };
+  const actualStyles = new Set<string>();
   const snippets = [options.inlineScript, options.themeScript, options.listingScript].filter(
     (text) => text !== undefined,
   );
   const site = {
-    styles: [...new Set(given.map(sha256))].sort(byCodeUnit),
+    // Explicit bag, listing and home sheets must each be used when they are given.
+    styles: [
+      ...new Set([...served].filter(([name]) => name !== "notes" && name !== "shared").map(([, css]) => sha256(css))),
+    ],
     scripts: [...new Set(snippets.map(sha256))].sort(byCodeUnit),
   };
   const used = new Set<string>();
   const files = new Map<string, string>();
   // Every page's boot snippet loads the controls module from the site's origin.
   let usesSelfScripts = options.scriptSrc !== undefined;
+  const backpacks = options.pages.some(({ file }) => file === BACKPACKS_FILE);
   for (const spec of options.pages) {
     if (files.has(spec.file)) throw new Error(`two pages write ${spec.file}`);
     const sheet = sheetOf(spec.page);
@@ -541,14 +589,21 @@ export function assembleSite(options: {
       (spec.page.kind === "bags" || spec.page.kind === "backpacks") && directorySrc !== undefined
         ? `<template><script type="module" src="${directorySrc}"></script></template>`
         : "";
-    const documentOf = (body: string): string => {
+    const documentOf = (body: string) => {
       // The controls insert a page's template, so none but the build's own may be there.
       if (/<template\b/i.test(body.replace(late, "")))
         throw new Error(`${spec.file}: a page's body holds a <template>`);
       const docOptions: Parameters<typeof documentHtml>[0] = {
         ...spec,
-        body,
-        css: sheet !== "shared" ? (served.get(sheet) as string) : needsNoteExtras(body) ? notes : lite,
+        body: spec.page.kind === "content" && spec.page.content.kind === "article" ? compactNoteBody(body) : body,
+        css:
+          spec.page.kind === "home"
+            ? homeCss
+            : sheet !== "shared"
+              ? (served.get(sheet) as string)
+              : needsNoteExtras(body)
+                ? optionalNotes(notes, body)
+                : optionalNotes(lite, body),
       };
       const snippet =
         options.listingScript !== undefined && hasListingSurface(body)
@@ -557,28 +612,32 @@ export function assembleSite(options: {
             ? options.themeScript
             : options.inlineScript;
       if (snippet !== undefined) docOptions.inlineScript = snippet;
-      return documentHtml(docOptions);
+      return { html: documentHtml(docOptions), css: docOptions.css };
     };
-    let body = options.renderBody(spec.page) + late;
-    let html = documentOf(body);
+    let body = options.renderBody(spec.page.kind === "home" ? { ...spec.page, backpacks } : spec.page) + late;
+    let { html, css } = documentOf(body);
     if (spec.page.kind === "backpacks") {
       const page = spec.page;
       const render = (treatment: NonNullable<typeof page.treatment>, models: typeof page.models) =>
         options.renderBody({ ...page, treatment, models }) + late;
-      const treatment = chooseBackpackCards(page.models, (treatment, models) => documentOf(render(treatment, models)));
+      const treatment = chooseBackpackCards(
+        page.models,
+        (treatment, models) => documentOf(render(treatment, models)).html,
+      );
       if (treatment !== "slim") {
         body = render(treatment, page.models);
-        html = documentOf(body);
+        ({ html, css } = documentOf(body));
       }
     }
     if (spec.page.kind === "bags" && edgeBytes(html) > DIRECTORY_BRIEF_BYTES) {
       body = options.renderBody({ ...spec.page, brief: true }) + late;
-      html = documentOf(body);
+      ({ html, css } = documentOf(body));
     }
+    if (sheet === "shared") actualStyles.add(sha256(css));
     files.set(spec.file, html);
     const hashes = inlineHashes(html);
     for (const [kind, list, allowed] of [
-      ["style", hashes.styles, site.styles],
+      ["style", hashes.styles, [...site.styles, ...actualStyles]],
       ["script", hashes.scripts, site.scripts],
     ] as const) {
       for (const h of list) {
@@ -589,7 +648,23 @@ export function assembleSite(options: {
     const pageClasses = classesUsed(body);
     const pageAttributes = attributesUsed(body);
     const pageIds = idsUsed(body);
-    const misplaced = (lacks.get(sheet) ?? []).filter(
+    const candidates =
+      spec.page.kind === "home" && options.homeCss !== undefined
+        ? ladder.slice(1).flatMap((larger) =>
+            largerOnlySelectors(homeCss, whole[larger] as string)
+              .filter((entry) => entry.classes.length > 0)
+              .map((entry) => ({ ...entry, larger })),
+          )
+        : [
+            ...(lacks.get(sheet) ?? []),
+            ...(sheet === "shared"
+              ? largerOnlySelectors(css, needsNoteExtras(body) ? notes : lite)
+                  // The selector matcher ignores element types, so check for a code element before flagging this rule.
+                  .filter((entry) => entry.selector !== ".notes code" || /<code[\s>]/.test(body))
+                  .map((entry) => ({ ...entry, larger: "notes" }))
+              : []),
+          ];
+    const misplaced = candidates.filter(
       (entry) =>
         entry.classes.every((name) => pageClasses.has(name)) &&
         entry.attributes.every((name) => pageAttributes.has(name)) &&
@@ -605,7 +680,7 @@ export function assembleSite(options: {
   }
   const stray = [...site.styles, ...site.scripts].filter((h) => !used.has(h));
   if (stray.length > 0) throw new Error(`the site's CSP set holds hashes no page uses: ${stray.join(" ")}`);
-  const hashes = { scripts: site.scripts, styles: site.styles };
+  const hashes = { scripts: site.scripts, styles: [...new Set([...site.styles, ...actualStyles])].sort(byCodeUnit) };
   for (const [file, text] of options.assets ?? []) {
     if (files.has(file)) throw new Error(`two files write ${file}`);
     files.set(file, text);
@@ -616,6 +691,6 @@ export function assembleSite(options: {
     ...(options.fontHref !== undefined ? { selfFonts: true } : {}),
   });
   files.set("_headers", withCsp(options.headers, policy));
-  files.set("_redirects", HOME_REDIRECT + (options.redirects ?? ""));
+  files.set("_redirects", options.redirects ?? "");
   return { files, policy, served };
 }

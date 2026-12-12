@@ -152,7 +152,7 @@ describe("about page", () => {
     }
   });
 
-  it("reaches the listing, fabric notes and sources from the shared site header", () => {
+  it("links to Home, Bags and Learn from the About page header", () => {
     const { root, done } = mount(() => (
       <SiteLayout current="/about">
         <ContentPageView page={{ kind: "about" }} />
@@ -165,11 +165,10 @@ describe("about page", () => {
         current: a.getAttribute("aria-current"),
       }));
       expect(navLinks).toEqual([
-        { href: "/uhmwpe-backpacks", text: "Carry Journal", current: null },
-        { href: "/uhmwpe-backpacks", text: "Backpacks", current: null },
-        { href: "/fabrics", text: "Fabrics", current: null },
+        { href: "/", text: "Carry Journal", current: null },
+        { href: "/bags", text: "Bags", current: null },
+        { href: "/learn", text: "Learn", current: null },
         { href: "/about", text: "About", current: "page" },
-        { href: "/sources", text: "Sources", current: null },
       ]);
     } finally {
       done();

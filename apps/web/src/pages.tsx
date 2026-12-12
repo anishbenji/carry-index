@@ -2,18 +2,21 @@ import type { PublicCatalogue, PublicModel } from "@cj/schema";
 import type { JSX } from "@solidjs/web";
 import { createMemo, For, Show } from "solid-js";
 import { ArchivedCopy, BagCard, Card, cardHrefs, ExtLink, Unverified } from "./Card.tsx";
-import { PriceFigures, RateFigures, WeightFigures } from "./ComparisonFigures.tsx";
+import { comparisonRow, PriceFigures, RateFigures, WeightFigures } from "./ComparisonFigures.tsx";
 import { ListingControls, PrefsControls } from "./Controls.tsx";
 import { openingFact } from "./card-facts.ts";
 import { CHART_SIZE, chartGeometry, chartPoints, fitLabels, leaderLine, modelDots, rangeBars } from "./chart.ts";
+import { comparisonExtrema } from "./comparison-marks.ts";
 import {
   ABOUT_PATH,
   COMPARE_FABRICS_PATH,
   FABRICS_PATH,
   fabricPath,
   GLOSSARY_PATH,
+  LEARN_PATH,
   SOURCES_PATH,
 } from "./content-routes.ts";
+import { TYPE_SECTIONS } from "./directory.ts";
 import type { DrawingScales } from "./drawing-scale.ts";
 import { drawingBand, drawingScales } from "./drawing-scale.ts";
 import type { DrawingSet } from "./drawings.ts";
@@ -35,7 +38,7 @@ import {
   usedBy,
 } from "./listing-view.ts";
 import { Litres, PerLitre, PerLitreRange, VolumeSpread, Weight, WeightSpread } from "./measures.tsx";
-import { bagPath, LISTING_PATH, versionId } from "./routes.ts";
+import { BAGS_PATH, bagPath, HOME_PATH, LISTING_PATH, versionId } from "./routes.ts";
 import { SkipTarget } from "./SkipTarget.tsx";
 import { compareSortValues, distinctOptions } from "./scripts/sort-filter.ts";
 import { formatPounds } from "./scripts/units.ts";
@@ -50,28 +53,55 @@ import { listingRanks, listingStats, modelSummary, modelsByLightest, poundsOf, v
  * `data-unit` and `data-v` (the scripts slice's markup contract); the text is the metric default.
  */
 
-/** The site's sections. The other fabric pages, the glossary included, are in the fabric notes' own nav. */
 const NAV = [
-  { label: "Backpacks", href: LISTING_PATH },
-  { label: "Fabrics", href: FABRICS_PATH },
+  { label: "Bags", href: BAGS_PATH },
+  { label: "Learn", href: LEARN_PATH },
   { label: "About", href: ABOUT_PATH },
-  { label: "Sources", href: SOURCES_PATH },
 ] as const;
 
-/**
- * Which nav link is current for a page's path: the link to the page itself ("page"); else the current section
- * ("true"): "Fabrics" on a fabric note or the glossary, "Backpacks" on a bag page. At most one link is marked.
- */
+const BAG_SECTION_PATHS = new Set(Object.values(TYPE_SECTIONS).map(({ id }) => `/${id}`));
+
+/** The page itself is marked "page". A deeper page marks its parent section "true". */
 export function navCurrent(current: string | undefined, href: string): "page" | "true" | undefined {
   if (current === href) return "page";
-  const inFabrics = current === GLOSSARY_PATH || current?.startsWith(`${FABRICS_PATH}/`) === true;
-  const section = inFabrics ? FABRICS_PATH : current?.startsWith("/bags/") ? LISTING_PATH : undefined;
-  return section === href ? "true" : undefined;
+  if (current === undefined) return undefined;
+  if (current === FABRICS_PATH || current === GLOSSARY_PATH || current.startsWith(`${FABRICS_PATH}/`)) {
+    return href === LEARN_PATH ? "true" : undefined;
+  }
+  if (current === SOURCES_PATH) return href === ABOUT_PATH ? "true" : undefined;
+  if (
+    current === LISTING_PATH ||
+    current.startsWith(`${BAGS_PATH}/`) ||
+    current.startsWith("/backpacks/") ||
+    BAG_SECTION_PATHS.has(current)
+  )
+    return href === BAGS_PATH ? "true" : undefined;
+  return undefined;
+}
+
+function SiteFooter() {
+  return (
+    <footer class="site-footer">
+      <nav aria-label="Footer">
+        <For each={NAV}>{(item) => <a href={item.href}>{item.label}</a>}</For>
+        <a href={SOURCES_PATH}>Sources</a>
+      </nav>
+      <p>
+        Units: <span class="foot-m">litres, grams</span>
+        <span class="foot-i">litres, pounds</span>
+      </p>
+      <p>Information comes from makers’ published specs, public reviews and my own opinions.</p>
+      <p>
+        Catalogue data: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+      </p>
+    </footer>
+  );
 }
 
 export function SiteLayout(props: {
   current?: string | undefined;
   units?: boolean;
+  home?: boolean;
   /** "page": the page places its own `SkipTarget` (after its own repeated navigation); else it opens <main>. */
   skipTarget?: "start" | "page";
   children: JSX.Element;
@@ -85,7 +115,7 @@ export function SiteLayout(props: {
         </a>
         <header class="site">
           <nav class="topnav" aria-label="Site">
-            <a class="wordmark" href={LISTING_PATH}>
+            <a class="wordmark" href={HOME_PATH} aria-current={navCurrent(props.current, HOME_PATH)}>
               Carry Journal
             </a>
             <For each={NAV}>
@@ -98,12 +128,13 @@ export function SiteLayout(props: {
           </nav>
           <PrefsControls units={props.units === true} />
         </header>
-        <main>
+        <main class={props.home ? "home" : undefined}>
           <Show when={props.skipTarget !== "page"}>
             <SkipTarget />
           </Show>
           {props.children}
         </main>
+        <SiteFooter />
       </div>
     </div>
   );
@@ -342,23 +373,9 @@ function laptopRange(figures: readonly { value: number | null }[]): [number, num
   return sizes.length ? [Math.min(...sizes), Math.max(...sizes)] : null;
 }
 
-function ComparisonTable(props: {
-  models: readonly PublicModel[];
-  priced: boolean;
-  stats: ReturnType<typeof listingStats>;
-  caption: string;
-}) {
-  const stats = props.stats;
-  const priceRange = props.priced ? stats.price : undefined;
-  const poundsAtWeight = new Map<number, Set<number>>();
-  for (const model of props.models) {
-    for (const { value, versions } of modelSummary(model).weight) {
-      const pounds = poundsAtWeight.get(value) ?? new Set<number>();
-      for (const version of versions) pounds.add(version.imperialWeight.pounds);
-      poundsAtWeight.set(value, pounds);
-    }
-  }
-  const tied = new Set([...poundsAtWeight].filter(([, pounds]) => pounds.size > 1).map(([weight]) => weight));
+function ComparisonTable(props: { models: readonly PublicModel[]; caption: string }) {
+  const rows = props.models.map((model) => ({ model, figures: comparisonRow(modelSummary(model)) }));
+  const stats = comparisonExtrema(rows.map(({ figures }) => figures));
   return (
     <table data-sortable="">
       <caption id={TABLE_CAPTION_ID} class="sr-only">
@@ -385,7 +402,7 @@ function ComparisonTable(props: {
             )}
           />
           {/* Amounts in different currencies do not compare, so Price sorts only when they share one. */}
-          <SortHead sortKey={props.priced ? "price" : undefined} num content={() => "Price"} />
+          <SortHead sortKey={stats.price ? "price" : undefined} num content={() => "Price"} />
           <SortHead sortKey="maker" content={() => "Maker"} />
           <SortHead sortKey="class" content={() => "Class"} />
           <SortHead sortKey="laptop" num content={() => "Laptop"} />
@@ -393,8 +410,9 @@ function ComparisonTable(props: {
         </tr>
       </thead>
       <tbody>
-        <For each={props.models}>
-          {(model) => {
+        <For each={rows}>
+          {({ model, figures }) => {
+            const [weights, rate, prices] = figures;
             const s = modelSummary(model);
             const keys = cardKeys(model);
             const openings = s.openings
@@ -404,6 +422,11 @@ function ComparisonTable(props: {
             return (
               <tr
                 data-model={model.slug}
+                data-compare={JSON.stringify([
+                  weights.map(([grams, pounds]) => [grams, pounds]),
+                  rate,
+                  prices.map(([amount, currency]) => [amount, currency]),
+                ])}
                 data-maker={keys.maker}
                 data-collab={keys.collab}
                 data-class={keys.buildClass}
@@ -418,14 +441,14 @@ function ComparisonTable(props: {
                 <td class="num" {...sortRange(keys.capacity)}>
                   <VolumeSpread range={keys.capacity} />
                 </td>
-                <td class="num" {...sortRange(keys.weight)}>
-                  <WeightFigures summary={s} global={stats.weight} tied={tied} />
+                <td class="num" data-mark-column="weight" {...sortRange(keys.weight)}>
+                  <WeightFigures weights={weights} global={stats} />
                 </td>
-                <td class="num" {...sortRange(keys.gramsPerLitre)}>
-                  <RateFigures range={s.gramsPerLitre} global={stats.gramsPerLitre} />
+                <td class="num" data-mark-column="rate" {...sortRange(keys.gramsPerLitre)}>
+                  <RateFigures range={rate} global={stats.rate} />
                 </td>
-                <td class="num price-cell" {...sortRange(keys.price)}>
-                  <PriceFigures summary={s} global={priceRange} />
+                <td class="num price-cell" data-mark-column="price" {...sortRange(keys.price)}>
+                  <PriceFigures prices={prices} priced={s.priced} count={s.count} global={stats.price} />
                 </td>
                 <td data-sort-value={keys.maker}>{makerLine(model)}</td>
                 <td data-sort-value={CLASS_NAMES[model.buildClass]}>{CLASS_NAMES[model.buildClass]}</td>
@@ -465,9 +488,14 @@ function ComparisonTable(props: {
 export function ComparisonKey(props: { priced: boolean }) {
   return (
     <p class="lede">
-      In the Weight, <span class="u-m">g/L</span>
-      <span class="u-i">L/lb</span>
-      {props.priced ? " and Price columns" : " columns"}, ● marks the best figure and ○ the weakest.
+      In the Weight
+      <span data-mark-price-key>
+        {props.priced ? ", " : " and "}
+        <span class="u-m">g/L</span>
+        <span class="u-i">L/lb</span>
+        <span>{props.priced ? " and Price" : ""}</span>
+      </span>{" "}
+      columns, ● marks the best figure and ○ the weakest.
     </p>
   );
 }
@@ -737,7 +765,7 @@ export function ListingPage(props: {
         {/* Focusable so a keyboard can scroll the table when a narrow screen makes it wider than the page; the
             controls script takes it out of the tab order while it does not scroll. The status line sits after the box
             (not inside it, where `.sr-only` would add scrollable height to it) and says each sort. */}
-        <Comparison models={models} priced={currency !== null} stats={stats} caption="UHMWPE backpacks side by side" />
+        <Comparison models={models} caption="UHMWPE backpacks side by side" />
       </section>
 
       <section id="about" class="about" aria-labelledby="aboutH">
@@ -758,17 +786,6 @@ export function ListingPage(props: {
           items={props.references.makers.map((m) => ({ name: m.name, title: null, url: m.url }))}
         />
       </section>
-
-      <div class="titleblock">
-        <div>
-          <b>Carry Journal</b>UHMWPE backpacks · EDC &amp; travel
-        </div>
-        <div>
-          <b>Units</b>
-          <span class="u-m">litres · grams</span>
-          <span class="u-i">litres · pounds</span>
-        </div>
-      </div>
     </>
   );
 }

@@ -4,13 +4,12 @@ import { US_TIME_ZONE } from "./prefs.ts";
  * Inline boot snippets placed in `<head>` to apply saved theme and units choices before first paint (ADR-0015), and to
  * load the controls module after it (ADR-0051).
  *
- * Two snippet shapes, built from the same parts so their theme and loader logic cannot drift:
+ * The snippets share parts so their theme and loader logic cannot drift:
  * - `bootScript(controlsPath?)` (`BOOT_SCRIPT` with no path), the full snippet (theme and units), on every page that
  *   renders a unit label (`usesUnits` in `build/site.ts`): bag pages and `/bags` load `controls-bag`, and the listing
  *   (`hasListingSurface`) loads `listing-controls`.
- * - `themeBootScript(controlsPath?)` (`THEME_BOOT_SCRIPT` with no path), the theme part alone, on every other page
- *   (the fabric notes, about, sources, 404), loading `controls`: they have nothing to convert, and the units part costs
- *   them about 600 bytes of their 14 kB budget (ADR-0015 amendment, 2026-11-30).
+ * - `footerBootScript(controlsPath)` applies the saved choice on pages with only the footer label. The lightweight controls
+ *   module applies the time-zone default when the reader has not chosen a unit.
  *
  * Budget: each strictly under 1 KB (`BOOT_SCRIPT_MAX_BYTES = 1000`, ADR-0015 / ADR-0017), the controls path included.
  * Security: self-contained, no `eval`, no external origin, all `localStorage`, Temporal and `Intl` access in `try/catch`, allowed
@@ -83,8 +82,8 @@ function unitsPart(hasPath: boolean): string {
   return (
     'u=l["cj-units"]}catch{}try{' +
     'try{u!="metric"&u!="imperial"&&(u=Temporal.Now.timeZoneId())}catch{u=Intl.DateTimeFormat().resolvedOptions().timeZone}' +
-    `/${IMPERIAL_OR_US_ZONE}/.test(u)&&(` +
-    'S.units="imperial",' +
+    `/${IMPERIAL_OR_US_ZONE}/.test(u)&&` +
+    '(S.units="imperial",' +
     'f=()=>{if(f)for(u of D.querySelectorAll("[data-i]")){' +
     "for(p=u;L()&&p&&!p.nextSibling;p=p.parentNode);" +
     "l=u.dataset;p&&/^(g|mm|gpl)$/.test(l.unit)&&l.i&&(t=u.textContent)!=l.i&&(l.m??=t,u.textContent=l.i)}" +
@@ -95,9 +94,10 @@ function unitsPart(hasPath: boolean): string {
 
 const TAIL = "}catch{}}";
 
-function composeBoot(units: boolean, controlsPath?: string): string {
+function composeBoot(mode: "measurements" | "footer", controlsPath?: string): string {
+  const swapsText = mode === "measurements";
   const hasPath = controlsPath !== undefined;
-  const bag = units && controlsPath?.includes("/controls-bag-");
+  const bag = swapsText && controlsPath?.includes("/controls-bag-");
   const listing = controlsPath?.includes("/listing-controls-");
   if (hasPath && !SCRIPT_PATH.test(controlsPath)) {
     throw new Error(`the controls path ${JSON.stringify(controlsPath)} must be a hashed /assets/*.js file`);
@@ -108,7 +108,7 @@ function composeBoot(units: boolean, controlsPath?: string): string {
   const vars = [
     "D=document",
     "S=D.documentElement.dataset",
-    ...(units || hasPath ? ["A=requestAnimationFrame"] : []),
+    ...(swapsText || hasPath ? ["A=requestAnimationFrame"] : []),
     ...(hasPath
       ? [
           "T=setTimeout",
@@ -117,7 +117,7 @@ function composeBoot(units: boolean, controlsPath?: string): string {
           "h=onload=()=>D.hidden?g():A(()=>T(g))",
         ]
       : []),
-    ...(units ? ['L=()=>D.readyState>"k"', "u", "f", "p"] : []),
+    ...(swapsText ? ['L=()=>D.readyState>"k"', "u", "f", "p"] : []),
     "l",
     "t",
     ...(bag ? ["b"] : []),
@@ -125,11 +125,12 @@ function composeBoot(units: boolean, controlsPath?: string): string {
   // A block, not a function: `let` keeps the names off `window` in fewer bytes.
   const head = `{let ${vars.join(",")};S.js=1+location.hash+[history.state];${hasPath ? "ontouchstart=e=>S.t=1;" : ""}`;
   // With units and a path, the one ready state handler also runs the last units pass (`f`, set only when imperial).
-  const load = hasPath ? `D.onreadystatechange=()=>${units ? `T(h,${LOAD_CAP},f&&f())` : `T(h,${LOAD_CAP})`};` : "";
+  const load = hasPath ? `D.onreadystatechange=()=>${swapsText ? `T(h,${LOAD_CAP},f&&f())` : `T(h,${LOAD_CAP})`};` : "";
+  const units = swapsText ? unitsPart(hasPath) : 't=l["cj-units"];if(t=="metric"|t=="imperial")S.units=t';
   // Radio ids match the hash; the existing prepaint marker starts with "1" plus that hash.
   // Only version links need a parsing-frame poll, within the unchanged 1KB boot budget.
   const version = bag ? "b=()=>(t=D.getElementById(location.hash))?t.checked=1:L()&&A(b);/^1#v-/.test(S.js)&&b();" : "";
-  return `${head}${load}${version}${THEME}${units ? unitsPart(hasPath) : ""}${TAIL}`;
+  return `${head}${load}${version}${THEME}${units}${TAIL}`;
 }
 
 /**
@@ -138,19 +139,13 @@ function composeBoot(units: boolean, controlsPath?: string): string {
  * else may reach it).
  */
 export function bootScript(controlsPath?: string): string {
-  return composeBoot(true, controlsPath);
+  return composeBoot("measurements", controlsPath);
 }
 
-/**
- * The theme-only boot snippet, for pages with no unit label; with `controlsPath`, it also loads that module after the
- * first paint. Validates `controlsPath` with the same rule as `bootScript`.
- */
-export function themeBootScript(controlsPath?: string): string {
-  return composeBoot(false, controlsPath);
+/** Applies the footer's unit preference without the text swaps used on measured pages. */
+export function footerBootScript(controlsPath: string): string {
+  return composeBoot("footer", controlsPath);
 }
 
 /** The full snippet without the controls loader: theme and units only. */
 export const BOOT_SCRIPT = bootScript();
-
-/** The theme-only snippet without the controls loader. */
-export const THEME_BOOT_SCRIPT = themeBootScript();

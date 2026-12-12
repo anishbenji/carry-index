@@ -99,7 +99,7 @@ for (const listing of [LISTING, "/backpacks"]) {
     const partialY = await mainY();
 
     await page.goto(listing);
-    await expect(links).toHaveCount(5);
+    await expect(links).toHaveText(["Carry Journal", "Bags", "Learn", "About"]);
     expect(partialY, "main position before the navigation links arrive").toBe(await mainY());
   });
 

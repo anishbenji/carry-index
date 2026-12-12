@@ -4,6 +4,7 @@ import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
 import { cardHrefs, largestView } from "../src/Card.tsx";
 import { CHART_SIZE } from "../src/chart.ts";
+import { HomePage } from "../src/HomePage.tsx";
 import { bagReferences, externalHref } from "../src/listing-view.ts";
 import { BagPage, ListingPage, NotFoundPage, navCurrent, SiteLayout } from "../src/pages.tsx";
 import { SkipTarget } from "../src/SkipTarget.tsx";
@@ -30,6 +31,47 @@ const specCells = (root: Element, label: string): Element[] =>
   [...root.querySelectorAll(".specs > div")].filter((d) => text(d.querySelector("dt")) === label);
 const specValues = (root: Element, label: string) => specCells(root, label).map((d) => text(d.querySelector("dd")));
 
+describe("HomePage drawing approval", () => {
+  const model = CATALOGUE.models[0] as PublicModel;
+  const fixture = model.builds[0] as PublicBuild;
+  const ct21 = (changes: Partial<PublicBuild> = {}): PublicModel => ({
+    ...model,
+    slug: "ctactical-ct21-lite",
+    category: "backpack",
+    builds: [
+      {
+        ...fixture,
+        slug: "ct21-lite-ultra200x",
+        capacityLitres: 27,
+        dimensionsMm: { height: 475, width: 300, depth: 150 },
+        ...changes,
+      },
+    ],
+  });
+
+  it.each([{ slug: "replacement" }, { dimensionsMm: { height: 476, width: 300, depth: 150 } }])(
+    "rejects an unsigned build or changed height: %j",
+    (changes) => {
+      const { root, done } = mount(() => <HomePage models={[ct21(changes)]} backpacks={false} />);
+      try {
+        expect(root.querySelector(".line .up svg")).toBeNull();
+      } finally {
+        done();
+      }
+    },
+  );
+
+  it.each([undefined, "200X"])("uses the approved build's version name, with short name %s", (shortName) => {
+    const build = ct21({ name: "Material 200X", shortName });
+    const { root, done } = mount(() => <HomePage models={[build]} backpacks={false} />);
+    try {
+      expect(text(root.querySelector(".line .cap"))).toContain(`${shortName ?? "Material 200X"}, 27 L`);
+    } finally {
+      done();
+    }
+  });
+});
+
 describe("SiteLayout", () => {
   it("marks the current section in the nav", () => {
     const { root, done } = mount(() => (
@@ -38,27 +80,26 @@ describe("SiteLayout", () => {
       </SiteLayout>
     ));
     try {
-      const current = [...root.querySelectorAll('nav a[aria-current="page"]')];
-      expect(current.map((a) => [a.getAttribute("href"), a.textContent])).toEqual([["/uhmwpe-backpacks", "Backpacks"]]);
+      const current = [...root.querySelectorAll('nav[aria-label="Site"] a[aria-current="true"]')];
+      expect(current.map((a) => [a.getAttribute("href"), a.textContent])).toEqual([["/bags", "Bags"]]);
       expect(text(root.querySelector("nav a"))).toBe("Carry Journal");
     } finally {
       done();
     }
   });
 
-  it("has exactly four links, in order, after the wordmark", () => {
+  it("has exactly three links, in order, after the wordmark", () => {
     const { root, done } = mount(() => (
       <SiteLayout>
         <p>content</p>
       </SiteLayout>
     ));
     try {
-      const links = [...root.querySelectorAll("nav a:not(.wordmark)")];
+      const links = [...root.querySelectorAll('nav[aria-label="Site"] a:not(.wordmark)')];
       expect(links.map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
-        ["Backpacks", "/uhmwpe-backpacks"],
-        ["Fabrics", "/fabrics"],
+        ["Bags", "/bags"],
+        ["Learn", "/learn"],
         ["About", "/about"],
-        ["Sources", "/sources"],
       ]);
     } finally {
       done();
@@ -66,21 +107,30 @@ describe("SiteLayout", () => {
   });
 
   it("marks one nav link per page: its own, or its section on a fabric note, the glossary and a bag page", () => {
-    const hrefs = ["/uhmwpe-backpacks", "/fabrics", "/about", "/sources"];
+    const hrefs = ["/", "/bags", "/learn", "/about"];
     const marked = (current: string | undefined) =>
       hrefs.flatMap((href) => {
         const mark = navCurrent(current, href);
         return mark === undefined ? [] : [[href, mark]];
       });
-    expect(marked("/uhmwpe-backpacks")).toEqual([["/uhmwpe-backpacks", "page"]]);
-    expect(marked("/fabrics")).toEqual([["/fabrics", "page"]]);
-    for (const note of ["/fabrics/ultra", "/fabrics/graflyte", "/fabrics/x-pac", "/fabrics/compare", "/glossary"]) {
-      expect(marked(note), note).toEqual([["/fabrics", "true"]]);
+    expect(marked("/")).toEqual([["/", "page"]]);
+    expect(marked("/bags")).toEqual([["/bags", "page"]]);
+    expect(marked("/learn")).toEqual([["/learn", "page"]]);
+    for (const note of [
+      "/fabrics",
+      "/fabrics/ultra",
+      "/fabrics/graflyte",
+      "/fabrics/x-pac",
+      "/fabrics/compare",
+      "/glossary",
+    ]) {
+      expect(marked(note), note).toEqual([["/learn", "true"]]);
     }
     expect(marked("/about")).toEqual([["/about", "page"]]);
-    expect(marked("/sources")).toEqual([["/sources", "page"]]);
-    expect(marked("/bags/example-pack-30l")).toEqual([["/uhmwpe-backpacks", "true"]]);
-    // The 404 page passes no current path.
+    expect(marked("/sources")).toEqual([["/about", "true"]]);
+    for (const bag of ["/uhmwpe-backpacks", "/backpacks", "/backpacks/uhmwpe", "/totes", "/bags/example-pack-30l"]) {
+      expect(marked(bag), bag).toEqual([["/bags", "true"]]);
+    }
     expect(marked(undefined)).toEqual([]);
   });
 
@@ -125,14 +175,14 @@ describe("SiteLayout", () => {
     }
   });
 
-  it("puts a header linking to the listing before the page's main landmark", () => {
+  it("puts a header linking home before the page's main landmark", () => {
     const { root, done } = mount(() => (
       <SiteLayout>
         <p>content</p>
       </SiteLayout>
     ));
     try {
-      expect(root.querySelector("header a")?.getAttribute("href")).toBe("/uhmwpe-backpacks");
+      expect(root.querySelector("header a")?.getAttribute("href")).toBe("/");
       expect(text(root.querySelector("main"))).toBe("content");
     } finally {
       done();
@@ -1255,18 +1305,15 @@ describe("largestView", () => {
     }
   });
 
-  it("gives the title block's units line both unit systems", () => {
+  it("gives the footer’s units line both unit systems", () => {
     const { root, done } = mount(() => (
-      <ListingPage
-        models={CATALOGUE.models}
-        section={CATALOGUE.section}
-        references={CATALOGUE.references}
-        drawings={{}}
-      />
+      <SiteLayout>
+        <p>content</p>
+      </SiteLayout>
     ));
     try {
-      const pair = (el: Element | null) => [...(el?.querySelectorAll(".u-m, .u-i") ?? [])].map((s) => s.textContent);
-      expect(pair(root.querySelector(".titleblock div:last-child"))).toEqual(["litres · grams", "litres · pounds"]);
+      const pair = [...root.querySelectorAll(".site-footer .foot-m, .site-footer .foot-i")].map((s) => s.textContent);
+      expect(pair).toEqual(["litres, grams", "litres, pounds"]);
     } finally {
       done();
     }

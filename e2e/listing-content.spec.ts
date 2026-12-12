@@ -251,11 +251,7 @@ const pressedFillAndInk = () =>
 
 const held = (page: Page) => page.evaluate(() => document.documentElement.classList.contains("theme-switching"));
 
-test("a theme change repaints the units switch at once, from the button or the system, and the fade stays", async ({
-  page,
-  colorScheme,
-}) => {
-  await page.goto(LISTING, { waitUntil: "load" });
+async function expectInstantThemeChange(page: Page, colorScheme: string | null | undefined) {
   const imperial = page.locator('.seg [data-units-set="imperial"]').first();
   await imperial.click();
   await expect(imperial).toHaveAttribute("aria-pressed", "true");
@@ -332,7 +328,17 @@ test("a theme change repaints the units switch at once, from the button or the s
   const before = await fades();
   await page.locator('.seg [data-units-set="metric"]').first().click();
   await expect.poll(fades).toBeGreaterThan(before);
-});
+}
+
+for (const path of ["/", "/bags/ctactical-ct21-lite", LISTING]) {
+  test(`a theme change on ${path} repaints the units switch at once, from the button or the system, and the fade stays`, async ({
+    page,
+    colorScheme,
+  }) => {
+    await page.goto(path, { waitUntil: "load" });
+    await expectInstantThemeChange(page, colorScheme);
+  });
+}
 
 test("short listing cards link to the bag page's #reviews with all points and sources, with scripts on or off", async ({
   page,

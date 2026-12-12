@@ -14,7 +14,7 @@ import { shortAddressRules } from "../src/directory.ts";
 import { drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
 import { photoRules } from "../src/photos.ts";
 import type { renderBody } from "../src/render.tsx";
-import { BOOT_SCRIPT_MAX_BYTES, bootScript, themeBootScript } from "../src/scripts/boot.ts";
+import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
 import { baseAlignCss, listingGeometryCss, loadDrawings } from "./drawings.ts";
 import type { LoadedContent } from "./notes.ts";
 import { checkLinks, contentPages, crawlerFiles, loadContent, pageDates } from "./notes.ts";
@@ -70,7 +70,7 @@ const HASHED_FONT = /^assets\/[a-z0-9_-]+-[A-Za-z0-9_-]{8}\.woff2$/;
  * - The build's inputs are the three stylesheets (`src/styles.css`, `src/bag.css` for the bag pages and
  *   `src/listing.css` for the listing) and the controls script. `generateBundle` takes Vite's processed CSS out of the
  *   bundle, renders every page with its stylesheet inlined (ADR-0018) and an inline boot snippet (the full one on pages
- *   with unit labels, the theme-only one on the rest), and emits the pages, `_redirects`, `sitemap.xml`,
+ *   with unit labels, the footer one on the rest), and emits the pages, `_redirects`, `sitemap.xml`,
  *   `robots.txt`, and `_headers` with the site's one CSP hash set. The only script chunks kept are the allow-listed
  *   `controls` and `listing` ones; any other chunk with code fails the build. The one hashed font file the stylesheets
  *   name (ADR-0050) stays in the bundle, and no page preloads it; a second font file fails the build.
@@ -327,17 +327,26 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         // Both lists can be absent on an asset another plugin emits; then it is not that sheet.
         ((file.names ?? []).some((name) => name.startsWith(entry)) ||
           (file.originalFileNames ?? []).some((name) => name.endsWith(source)));
+      const isHomeSheet = isSheet("styles-home", "/src/landing.css");
       const isListingSheet = isSheet("styles-listing", "/src/listing.css");
       const isBagSheet = isSheet("styles-bag", "/src/bag.css");
+      const homeSheets = sheets.filter(isHomeSheet);
       const listingSheets = sheets.filter(isListingSheet);
       const bagSheets = sheets.filter(isBagSheet);
-      const sharedSheets = sheets.filter((file) => !isListingSheet(file) && !isBagSheet(file));
+      const sharedSheets = sheets.filter((file) => !isHomeSheet(file) && !isListingSheet(file) && !isBagSheet(file));
       const [sheet] = sharedSheets;
+      const [homeSheet] = homeSheets;
       const [listingSheet] = listingSheets;
       const [bagSheet] = bagSheets;
-      if (sharedSheets.length !== 1 || listingSheets.length > 1 || bagSheets.length > 1 || sheet?.type !== "asset") {
+      if (
+        sharedSheets.length !== 1 ||
+        homeSheets.length > 1 ||
+        listingSheets.length > 1 ||
+        bagSheets.length > 1 ||
+        sheet?.type !== "asset"
+      ) {
         this.error(
-          `cj-static-site: expected the shared stylesheet and at most one bag and one listing stylesheet, found ${sheets.length}`,
+          `cj-static-site: expected the shared stylesheet and at most one each for home, bag and listing, found ${sheets.length}`,
         );
       }
       const text = (source: string | Uint8Array) =>
@@ -381,8 +390,8 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         // The stylesheet is inlined into every page, and an empty chunk is only the stylesheet entry's shell.
         delete bundle[name];
       }
-      // Every page carries an inline boot snippet (the full one on bag pages and the listing, the theme-only one on
-      // non-unit pages, ADR-0015 amendment 2026-11-30), which loads that page family's controls entry after first paint
+      // Every page carries an inline boot snippet (the full one on bag pages and the listing, the lightweight controls on
+      // pages with only a footer unit label, ADR-0015 amendment 2026-11-30), which loads that page family's controls entry after first paint
       // (ADR-0051). Only `controls-listing` imports the lazy `listing` island.
       const controls = scriptFiles.get("controls");
       if (allowed.has("controls") && !controls) this.error("cj-static-site: the controls script was not built");
@@ -404,8 +413,9 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       }
       const boot = bagControls ? bootScript(`/${bagControls}`) : undefined;
       const listingBoot = listingControls ? bootScript(`/${listingControls}`) : undefined;
-      const themeBoot = controls ? themeBootScript(`/${controls}`) : undefined;
-      const overBudget = bootSnippetsOverBudget({ boot, "theme-only boot": themeBoot, "listing boot": listingBoot });
+      // Content pages apply saved footer units at first paint using their existing lightweight controls.
+      const themeBoot = controls ? footerBootScript(`/${controls}`) : undefined;
+      const overBudget = bootSnippetsOverBudget({ boot, "content boot": themeBoot, "listing boot": listingBoot });
       if (overBudget !== undefined) this.error(overBudget);
       if (keptScripts.size > 0) {
         const bootEdge = boot === undefined ? 0 : edgeBytes(boot);
@@ -465,6 +475,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         pages,
         renderBody: render,
         css,
+        ...(homeSheet?.type === "asset" ? { homeCss: text(homeSheet.source) } : {}),
         ...(listingCss === undefined ? {} : { listingCss }),
         ...(bagCss === undefined ? {} : { bagCss }),
         headers,

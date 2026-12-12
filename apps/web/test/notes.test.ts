@@ -670,6 +670,7 @@ describe("contentPages", () => {
       "fabrics/dcf.html",
       "fabrics/compare.html",
       "glossary.html",
+      "learn.html",
       "about.html",
       "sources.html",
     ]);
