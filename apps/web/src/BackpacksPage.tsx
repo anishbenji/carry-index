@@ -199,10 +199,12 @@ export function BackpacksPage(props: {
             Full comparison table
           </h2>
           <ComparisonKey priced={priced} />
-          <p class="lede range-note">
-            {allUhmwpe ? "Weights and prices cover UHMWPE versions only. " : ""}The lightest version is not always the
-            cheapest.
-          </p>
+          <div class="lede range-note">
+            <p>
+              {allUhmwpe ? "Weights and prices cover UHMWPE versions only. " : ""}The lightest version is not always the
+              cheapest.
+            </p>
+          </div>
           <Comparison models={models} caption="Backpacks side by side" />
         </section>
       </Show>
