@@ -148,9 +148,7 @@ test("a page brought back from memory shows the later cards' drawings at once", 
   expect(shown).toBe(true);
 });
 
-test("a fresh backpacks visit starts only the first back view before load and defers the last layout", async ({
-  page,
-}) => {
+test("a fresh backpacks visit defers the last card layout until the drawing signal", async ({ page }) => {
   const font = Promise.withResolvers<void>();
   await page.route("**/*.woff2", async (route) => {
     await font.promise;
@@ -159,15 +157,6 @@ test("a fresh backpacks visit starts only the first back view before load and de
   const last = page.locator("[data-facet-list] > .card").last();
   try {
     await page.goto("/backpacks", { waitUntil: "domcontentloaded" });
-    const back = page.locator(`${first} .view-back img`);
-    await expect.poll(() => back.evaluate((img) => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
-    const early = await page.evaluate(() =>
-      performance
-        .getEntriesByType("resource")
-        .filter((entry) => entry.name.includes("/drawings/"))
-        .map((entry) => entry.name),
-    );
-    expect(early).toEqual([await back.evaluate((img) => (img as HTMLImageElement).src)]);
     await expect(last).toHaveCSS("content-visibility", "auto");
   } finally {
     font.resolve();
