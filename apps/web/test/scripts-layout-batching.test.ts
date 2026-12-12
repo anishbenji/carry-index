@@ -242,7 +242,7 @@ describe("the scroll boxes", () => {
     }
   });
 
-  it("leave a drawing strip in a skipped card unmeasured and as it is, until its card is drawn", () => {
+  it("count a drawing strip in a skipped card as scrolling without measuring it, until its card is drawn", () => {
     const measured: string[] = [];
     const drawn = new Set(["a"]);
     const strip = (name: string, scroll: number, tabStop: boolean) => {
@@ -270,7 +270,7 @@ describe("the scroll boxes", () => {
     try {
       syncScrollBoxes(document);
       expect(measured).toEqual(["a"]);
-      expect(tabStops()).toEqual([null, "0", null]);
+      expect(tabStops()).toEqual([null, "0", "0"]);
       drawn.add("b").add("c");
       syncScrollBoxes(document);
       expect(tabStops()).toEqual([null, null, "0"]);

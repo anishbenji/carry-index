@@ -3,7 +3,7 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import AxeBuilder from "@axe-core/playwright";
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { baseAlignCss, listingGeometryCss } from "../apps/web/build/drawings.ts";
 import { loadRenderer } from "../apps/web/build/static-site.ts";
@@ -405,6 +405,40 @@ for (const path of ["/backpacks", "/uhmwpe-backpacks"]) {
     await page.setViewportSize({ width: 1280, height: 900 });
     await visitAll(false);
     expect(await page.evaluate(() => (window as unknown as { early: string[] }).early)).toEqual([]);
+  });
+
+  test(`a drawing strip drawn again at the same size has the right tab stop on ${path}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 900 });
+    await gotoReady(page, path);
+    const cards = page.locator("li.card");
+    const [scrolls, fits] = [cards.nth(1), cards.nth(2)];
+    const show = (card: Locator) => card.evaluate((el) => el.scrollIntoView({ block: "start", behavior: "instant" }));
+    const drawn = (card: Locator) =>
+      card.evaluate((el) => el.firstElementChild?.checkVisibility({ contentVisibilityAuto: true }));
+    // One drawing alone fits.
+    await fits.evaluate((el) => {
+      for (const view of [...el.querySelectorAll(".vw")].slice(1)) view.remove();
+    });
+    const check = async () => {
+      await show(scrolls);
+      await expect(scrolls.locator(".drawing-strip")).toHaveAttribute("tabindex", "0");
+      await show(fits);
+      await expect(fits.locator(".drawing-strip")).not.toHaveAttribute("tabindex");
+    };
+    await check();
+    for (const width of [390, 1280]) {
+      await show(cards.last());
+      await expect.poll(() => drawn(scrolls)).toBe(false);
+      await expect.poll(() => drawn(fits)).toBe(false);
+      await page.setViewportSize({ width, height: 900 });
+      await expect
+        .poll(() => scrolls.locator(".drawing-strip").getAttribute("tabindex"))
+        .toBe(width === 390 ? "0" : null);
+      await page.setViewportSize({ width: 390, height: 900 });
+      await show(cards.last());
+      await expect.poll(() => drawn(scrolls)).toBe(false);
+      await check();
+    }
   });
 
   test(`tabbing quickly through a wide ${path} never stops on a drawing strip`, async ({ page }) => {

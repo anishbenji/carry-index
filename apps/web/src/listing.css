@@ -814,9 +814,9 @@ th[aria-sort="descending"] .sort-ind::after {
 }
 /* On such a visit the table shows once all of it has arrived: a row that arrives late can widen a column and move the
    rows already painted. What follows it in its section, a status line, shows it has all arrived (`:last-child` would not
-   do: Chromium matches it only once the whole section has). A page cut off in the table never gets that far, so the rows
-   that did arrive show after five seconds. */
-:root[data-js*="#"] .table-scroll:not(:has(+ *)) {
+   do: Chromium matches it only once the whole section has). The card still arriving waits in the same way, as its later
+   drawings and switches move the earlier ones. A page cut off before then shows what did arrive after five seconds. */
+:root[data-js*="#"] :is(.table-scroll, #packs:not(:has(+ *)) .card):not(:has(+ *)) {
   visibility: hidden;
   animation: table-shown 0s 5s forwards;
 }

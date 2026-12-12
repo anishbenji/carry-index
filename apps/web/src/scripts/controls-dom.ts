@@ -146,11 +146,11 @@ function scrollBoxWrites(doc: Document): () => void {
   const boxes = [...doc.querySelectorAll<HTMLElement>(SCROLL_BOXES)];
   const scrolls = boxes.map((box) => {
     const card = box.closest<HTMLElement>(".card");
-    // From 900 px the listing lays a card's drawings out in full (listing.css), so their strip never scrolls. On a phone,
-    // reading a size inside a card the browser has skipped lays that card out, and all of them at once is a long task:
-    // its strip stays as it is until the card is drawn, when the resize observer calls this again.
-    const wide = innerWidth > 899;
-    return card && (wide || skipped(card)) ? !wide && box.hasAttribute("tabindex") : boxScrolls(box);
+    // From 900 px the listing lays a card's drawings out in full (listing.css), so their strip never scrolls.
+    if (card && innerWidth > 899) return false;
+    // Reading a size inside a card the browser has skipped lays that card out, and all of them at once is a long task on
+    // a phone. Its strip counts as scrolling, as nearly all do there, and is measured when the card is drawn.
+    return (card && skipped(card)) || boxScrolls(box);
   });
   return () => {
     boxes.forEach((box, i) => {
@@ -463,7 +463,10 @@ function observeScrollBoxes(doc: Document, view: (Window & typeof globalThis) | 
   // A box's size follows the window, and its content's the units and the font: check again whenever either resizes.
   const Resize = view?.ResizeObserver;
   if (!Resize) return;
-  const observer = new Resize(() => syncScrollBoxes(doc));
+  const sync = () => syncScrollBoxes(doc);
+  const observer = new Resize(sync);
+  // A card drawn again at the size it had before tells no resize observer.
+  doc.addEventListener("contentvisibilityautostatechange", sync);
   for (const box of doc.querySelectorAll(SCROLL_BOXES)) {
     observer.observe(box);
     if (box.firstElementChild) observer.observe(box.firstElementChild);
