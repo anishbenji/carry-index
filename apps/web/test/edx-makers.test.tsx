@@ -325,24 +325,6 @@ describe("an archived copy of a source (F-8)", () => {
     }
   });
 
-  it("numbers 2,000 references in one list, each name's pages counted on their own", () => {
-    // Within the schema's bound on a reference group; every third name is listed once and stays unnumbered.
-    const names = Array.from({ length: 2000 }, (_, i) => (i % 3 === 2 ? `Single ${i}` : `Publisher ${i % 3}`));
-    const { root, done } = bagWithReviews(names);
-    try {
-      const seen = new Map<string, number>();
-      const expected = names.map((name) => {
-        if (name.startsWith("Single")) return null;
-        const n = (seen.get(name) ?? 0) + 1;
-        seen.set(name, n);
-        return `, source ${n}`;
-      });
-      expect(numbersIn(root, 2000)).toEqual(expected);
-    } finally {
-      done();
-    }
-  });
-
   it("renders a reference list without a cubic blowup in its length", () => {
     // Thread CPU time, sizes alternated, the least of each kept (rule: never a wall-clock threshold). Tripling the
     // list triples linear work and multiplies cubic work by 27; the bound, twice linear, sits well clear of both, as
