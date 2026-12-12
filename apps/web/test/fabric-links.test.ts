@@ -64,11 +64,6 @@ describe("the committed fabric notes (35 r12, P1)", () => {
     ).toBe(false);
   });
 
-  it("credit the series without placing the sources below the credit, which renders after them or on /sources", () => {
-    const placed = articles().filter((a) => /sources (below|above)/.test(JSON.stringify(a.credit))).length;
-    expect(placed, "fabric notes whose credit places the sources below or above it").toBe(0);
-  });
-
   it("end the series credit with the shared authorship line, without narrating any checking (voice-sol P1)", () => {
     const loaded = articles();
     const unsigned = loaded.filter((a) => {

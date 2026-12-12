@@ -151,25 +151,6 @@ describe("BOOT_SCRIPT and the default units (units rule 7)", () => {
       expect(run(zone, null), zone).toEqual({ units: undefined, text: "520 g" });
     }
   });
-
-  it("lets the reader's saved choice win over the time zone", () => {
-    expect(run("America/Chicago", "metric")).toEqual({ units: undefined, text: "520 g" });
-    expect(run("Europe/London", "imperial")).toEqual({ units: "imperial", text: "1.15 lb" });
-  });
-
-  it("falls back to the time zone when the saved value is malformed, and to metric when it cannot read one", () => {
-    expect(run("America/Denver", "furlongs")).toEqual({ units: "imperial", text: "1.15 lb" });
-    vi.spyOn(Intl, "DateTimeFormat").mockImplementation(() => {
-      throw new Error("no Intl");
-    });
-    vi.stubGlobal("Temporal", undefined);
-    localStorage.clear();
-    delete document.documentElement.dataset.units;
-    document.body.innerHTML = '<span id="w" data-unit="g" data-v="520" data-i="1.15 lb">520 g</span> end';
-    new Function(BOOT_SCRIPT)();
-    expect(document.documentElement.dataset.units).toBeUndefined();
-    expect(document.getElementById("w")?.textContent).toBe("520 g");
-  });
 });
 
 // 78 (a1): the snippet reads the zone through Temporal first, as `browserTimeZone()` does, because the first

@@ -8,14 +8,6 @@ export function groupThousands(value: number): string {
   return String(value).replace(/\B(?=(\d{3})+$)/g, NNBSP);
 }
 
-/**
- * Formats a weight in grams for display: grams below a kilogram, kilograms to two decimals from one up. Rounds in
- * whole tens of grams first, so a tie (1005 g) always rounds up rather than following the binary value of 1.005.
- */
-export function formatWeight(grams: number): string {
-  return grams < 1000 ? `${grams}${NNBSP}g` : `${(Math.round(grams / 10) / 100).toFixed(2)}${NNBSP}kg`;
-}
-
 /** A capacity in litres, as published. */
 export function formatCapacity(litres: number): string {
   return `${litres}${NNBSP}L`;

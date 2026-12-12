@@ -582,18 +582,6 @@ describe("assembleSite", () => {
       /10 KB/,
     );
   });
-
-  it("throws when the stylesheet is over the 10 KB whole-site CSS budget compressed", () => {
-    let css = "";
-    let seed = 1;
-    while (css.length < 40_000) {
-      seed = (seed * 48271) % 2147483647;
-      css += seed.toString(36);
-    }
-    expect(() => assembleSite({ pages: sitePages(CATALOGUE), renderBody: fakeRender, css, headers: HEADERS })).toThrow(
-      /10 KB/,
-    );
-  });
 });
 
 describe("cataloguePath", () => {

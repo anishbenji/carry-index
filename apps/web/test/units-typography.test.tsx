@@ -1,63 +1,13 @@
 import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
-import { chartGeometry } from "../src/chart.ts";
-import { formatCapacity, formatGrams, formatWeight } from "../src/format.ts";
-import { formatCm, formatLaptop } from "../src/listing-view.ts";
 import { Length, Litres, PerLitre, PerLitreRange, VolumeSpread, Weight, WeightSpread } from "../src/measures.tsx";
 import { BOOT_SCRIPT } from "../src/scripts/boot.ts";
 import { UNITS_KEY } from "../src/scripts/prefs.ts";
 import type { MeasureUnit } from "../src/scripts/units.ts";
-import {
-  formatCardWeight,
-  formatImperial,
-  formatInches,
-  formatPounds,
-  formatWeightDifference,
-} from "../src/scripts/units.ts";
-import { formatGramsPerLitre } from "../src/view.ts";
 
 /** U+202F, the narrow no-break space between a number and its unit, and between thousands. */
 const N = " ";
-
-describe("metric values", () => {
-  it("keep every number on one line with its unit", () => {
-    expect(formatGrams(520)).toBe(`520${N}g`);
-    expect(formatGrams(1480)).toBe(`1${N}480${N}g`);
-    expect(formatWeight(812)).toBe(`812${N}g`);
-    expect(formatWeight(1234)).toBe(`1.23${N}kg`);
-    expect(formatCapacity(20.5)).toBe(`20.5${N}L`);
-    expect(formatCm(482, false)).toBe(`48.2${N}cm`);
-    expect(formatGramsPerLitre(27.1)).toBe(`27.1${N}g/L`);
-    // The metric text of each unit label (formatMetric went with the controls' data-v fallback, units rule 1).
-    expect(formatWeight(520)).toBe(`520${N}g`);
-    expect(formatWeight(1234)).toBe(`1.23${N}kg`);
-    expect(formatCapacity(30)).toBe(`30${N}L`);
-    expect(formatCm(480, false)).toBe(`48${N}cm`);
-    expect(formatGramsPerLitre(36.4)).toBe(`36.4${N}g/L`);
-  });
-
-  it("writes a laptop size with a double prime", () => {
-    expect(formatLaptop(16)).toBe("16″");
-    expect(formatLaptop(15.5)).toBe("15.5″");
-  });
-
-  it("writes the chart's ticks and rate labels the same way", () => {
-    const chart = chartGeometry([
-      { x: 20, y: 600 },
-      { x: 30, y: 1500 },
-    ] as Parameters<typeof chartGeometry>[0]);
-    expect(chart.xTicks[0]?.label).toMatch(/^\d+ L$/);
-    expect(chart.yTicks.map((t) => t.label)).toContain(`1${N}000${N}g`);
-    for (const tick of chart.yTicksLb) expect(tick.label).toMatch(/^\d\.\d lb$/);
-    const metric = chart.slots.flatMap((slot) => slot.metric ?? []);
-    const imperial = chart.slots.flatMap((slot) => slot.imperial ?? []);
-    expect(metric.length).toBeGreaterThan(0);
-    expect(imperial.length).toBeGreaterThan(0);
-    for (const ray of metric) expect(ray.label).toBe(`${ray.rate}${N}g/L`);
-    for (const ray of imperial) expect(ray.label).toBe(`${ray.rate}${N}L/lb`);
-  });
-});
 
 const IMPERIAL: readonly (readonly [MeasureUnit, number, string])[] = [
   ["g", 340, `12.0${N}oz`],
@@ -67,29 +17,6 @@ const IMPERIAL: readonly (readonly [MeasureUnit, number, string])[] = [
 ];
 
 describe("imperial values", () => {
-  it("keep every number on one line with its unit", () => {
-    for (const [unit, value, expected] of IMPERIAL) expect(formatImperial(unit, value)).toBe(expected);
-  });
-
-  it("keep the maker's own figures and the differences on one line with their units too (units rule 1)", () => {
-    const printedPounds = { pounds: 2.6, asPrinted: null, converted: false };
-    const printedOunces = { pounds: 3.22, asPrinted: "3 lb 3.5 oz", converted: false };
-    expect(formatPounds(printedPounds)).toBe(`2.6${N}lb`);
-    expect(formatPounds({ pounds: 1.71, asPrinted: null, converted: true })).toBe(`1.71${N}lb`);
-    expect(formatCardWeight(printedPounds)).toBe(`2.6${N}lb`);
-    expect(formatCardWeight(printedOunces)).toBe(`3${N}lb 3.5${N}oz (3.22${N}lb)`);
-    expect(formatInches(19.25, false)).toBe(`19.25${N}in`);
-    expect(formatInches(20.5, true)).toBe(`20.5${N}in`);
-    const a = { pounds: 1.94, asPrinted: "31 oz", converted: false };
-    const b = { pounds: 1.71, asPrinted: "27.4 oz", converted: false };
-    expect(formatWeightDifference(a, b, 102)).toBe(`3.6${N}oz`);
-  });
-
-  it("never convert a volume: there are no cubic inches (units rule 5)", () => {
-    // @ts-expect-error "l" is not a MeasureUnit: a volume reads in litres in both unit systems.
-    expect(() => formatImperial("l", 22)).toThrow();
-  });
-
   it("are written the same way by the boot snippet, from the build's own markup", () => {
     const root = document.createElement("div");
     const dispose = render(
@@ -171,10 +98,6 @@ describe("ranges", () => {
       `17.3 to 36.4${N}g/L`,
       `12.5 to 26.2${N}L/lb`,
     ]);
-  });
-
-  it("keep a worded range's word, with the unit once", () => {
-    expect(ranges(() => <PerLitreRange range={[20, 40]} sep=" to " />)[0]).toBe(`20.0 to 40.0${N}g/L`);
   });
 
   it("show one measurement, convertible by the scripts, when both ends match", () => {

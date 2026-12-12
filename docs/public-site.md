@@ -739,7 +739,7 @@ and `bun run size` fails if the file exceeds 63 kB. No font is requested from an
 
 Readers never see "build" or "builds" as a noun (owner's ruling, 30 Nov 2026): a model's variants are "versions", the
 bags are "packs" or "backpacks", and how a fabric is made is its "construction". The rule and its examples are S-10 in
-`docs/writing.md`. Data keys, code identifiers and the docs keep the old word. `apps/web/test/wording.test.ts`
+`docs/writing.md`. Data keys, code identifiers and the docs keep the old word. `apps/web/test/static-site.test.ts`
 renders every page and fails on the noun, allowing only the verb phrases it lists.
 
 ## Checks

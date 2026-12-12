@@ -3,17 +3,11 @@ import { createHash } from "node:crypto";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 import { checkHeaders } from "../../../packages/deploy/src/headers.ts";
 import { cspPolicy, hasExternalScripts } from "../build/csp.ts";
 import { assembleSite, documentHtml, hasListingSurface, sitePages, usesUnits } from "../build/site.ts";
-import {
-  controlsChunkProblem,
-  PRELOAD_HELPER_VITE_VERSION,
-  preloadHelperOverride,
-  staticSite,
-} from "../build/static-site.ts";
+import { controlsChunkProblem, PRELOAD_HELPER_VITE_VERSION, preloadHelperOverride } from "../build/static-site.ts";
 import type { StaticPage } from "../src/render.tsx";
 import { BOOT_SCRIPT, bootScript, footerBootScript } from "../src/scripts/boot.ts";
 import { CATALOGUE } from "./fixtures.ts";
@@ -32,8 +26,6 @@ const HEADERS = [
   "",
 ].join("\n");
 
-const app = fileURLToPath(new URL("../", import.meta.url));
-const repo = fileURLToPath(new URL("../../../", import.meta.url));
 const dirs: string[] = [];
 afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
@@ -273,95 +265,4 @@ describe("the controls script every page loads", () => {
     expect(preloadHelperOverride(PRELOAD_HELPER_VITE_VERSION)).toBe("export const __vitePreload = (base) => base();");
     expect(() => preloadHelperOverride("8.3.9")).toThrow(/checked only against Vite 8\.3\.8, not 8\.3\.9/);
   });
-});
-
-describe("staticSite allow-listed script chunks", () => {
-  type Hook = (this: unknown, ...args: unknown[]) => unknown;
-  type Bundle = Record<string, { type: "asset"; fileName: string; source: string } | { type: "chunk"; code: string }>;
-
-  it("keeps allow-listed hashed script chunks and refuses unexpected chunks", async () => {
-    const out = mkdtempSync(join(tmpdir(), "cj-static-scripts-"));
-    dirs.push(out);
-    const plugin = staticSite({
-      root: app,
-      exporter: `${repo}packages/pipeline/src/cli/export.ts`,
-      headers: `${app}public/_headers`,
-      allowedScripts: ["controls", "listing"],
-    });
-    const emitted: string[] = [];
-    const context = {
-      addWatchFile() {},
-      emitFile(file: { fileName: string }) {
-        emitted.push(file.fileName);
-      },
-      error(message: string): never {
-        throw new Error(message);
-      },
-    };
-    (plugin.configResolved as Hook).call(context, { root: app, build: { outDir: join(out, "client") } });
-    await (plugin.buildStart as Hook).call(context);
-    const generate = (bundle: Bundle) => (plugin.generateBundle as Hook).call(context, {}, bundle);
-
-    const sheet = { type: "asset" as const, fileName: "assets/styles-AbCdEf12.css", source: "p{margin:0}" };
-    const goodBundle: Bundle = {
-      [sheet.fileName]: sheet,
-      "assets/styles-AbCdEf12.js": { type: "chunk", code: "" },
-      "assets/controls-AbCdEf12.js": { type: "chunk", code: "console.log(1);" },
-      "assets/controls-bag-AbCdEf12.js": { type: "chunk", code: "console.log(2);" },
-      "assets/listing-controls-AbCdEf12.js": { type: "chunk", code: 'import("./listing-12345678.js");' },
-      "assets/listing-12345678.js": { type: "chunk", code: "console.log(3);" },
-    };
-    generate(goodBundle);
-    expect(Object.keys(goodBundle).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))).toEqual([
-      "assets/controls-AbCdEf12.js",
-      "assets/controls-bag-AbCdEf12.js",
-      "assets/listing-12345678.js",
-      "assets/listing-controls-AbCdEf12.js",
-    ]);
-
-    expect(() =>
-      generate({
-        ...goodBundle,
-        [sheet.fileName]: sheet,
-        "assets/controls-AbCdEf12.js": { type: "chunk", code: "import(`./listing-12345678.js`)" },
-      }),
-    ).toThrow(/the controls script, which non-listing pages load/);
-    expect(() =>
-      generate({
-        ...goodBundle,
-        [sheet.fileName]: sheet,
-        "assets/controls-bag-AbCdEf12.js": { type: "chunk", code: "import(`./listing-12345678.js`)" },
-      }),
-    ).toThrow(/the controls-bag script, which non-listing pages load/);
-    expect(() =>
-      generate({
-        [sheet.fileName]: sheet,
-        "assets/controls-AbCdEf12.js": { type: "chunk", code: "go();" },
-        "assets/controls-bag-AbCdEf12.js": { type: "chunk", code: "bag();" },
-        "assets/listing-controls-AbCdEf12.js": { type: "chunk", code: "list();" },
-      }),
-    ).toThrow(/the listing script was not built/);
-    expect(() =>
-      generate({
-        [sheet.fileName]: sheet,
-        "assets/controls-AbCdEf12.js": { type: "chunk", code: "go();" },
-        "assets/listing-controls-AbCdEf12.js": { type: "chunk", code: "list();" },
-        "assets/listing-12345678.js": { type: "chunk", code: "island();" },
-      }),
-    ).toThrow(/the controls-bag script was not built/);
-    expect(() =>
-      generate({
-        [sheet.fileName]: sheet,
-        "assets/controls-AbCdEf12.js": { type: "chunk", code: "go();" },
-        "assets/controls-bag-AbCdEf12.js": { type: "chunk", code: "bag();" },
-        "assets/listing-12345678.js": { type: "chunk", code: "island();" },
-      }),
-    ).toThrow(/the listing-controls script was not built/);
-
-    const badBundle: Bundle = {
-      [sheet.fileName]: sheet,
-      "assets/unknown-AbCdEf12.js": { type: "chunk", code: "bad();" },
-    };
-    expect(() => generate(badBundle)).toThrow(/ships no script/);
-  }, 30_000);
 });

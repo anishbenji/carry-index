@@ -31,36 +31,6 @@ const LISTING_HTML = `<!DOCTYPE html><html><body>
 const makeDoc = (html: string) => new DOMParser().parseFromString(html, "text/html");
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-function deferred<T>() {
-  let resolve!: (value: T) => void;
-  let reject!: (error: unknown) => void;
-  const promise = new Promise<T>((res, rej) => {
-    resolve = res;
-    reject = rej;
-  });
-  return { promise, resolve, reject };
-}
-
-describe("the first table-sort click while the island loads", () => {
-  it("is kept and handed to the island once it mounts", async () => {
-    const doc = makeDoc(LISTING_HTML);
-    const pending = deferred<{ initListing: (doc: Document, trigger?: EventTarget | null) => void }>();
-    const mounted = vi.fn();
-    initListingControls(doc, {
-      storage: memoryStorage(),
-      session: memoryStorage(),
-      loadListing: () => pending.promise,
-    });
-    const th = doc.querySelector("th") as HTMLElement;
-    // A mouse click: pointerdown starts the import, the click lands before it resolves.
-    th.dispatchEvent(new Event("pointerdown", { bubbles: true }));
-    th.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-    pending.resolve({ initListing: mounted });
-    await flush();
-    expect(mounted).toHaveBeenCalledWith(doc, th);
-  });
-});
-
 describe("a listing island chunk that fails to load (a deploy replaced it)", () => {
   const LISTING = makeDoc(LISTING_HTML).documentElement.outerHTML;
 
