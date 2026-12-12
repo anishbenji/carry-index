@@ -39,7 +39,13 @@ type Bundle = Record<
   { type: "asset"; fileName: string; source: string; names?: string[] } | { type: "chunk"; code: string }
 >;
 
-type Started = { configure: (out: string) => void; generate: (context: unknown, bundle: Bundle) => unknown };
+type Emitted = { fileName: string; source?: string };
+type Started = {
+  /** What the build start emitted, which each caller's own record begins with. */
+  atStart: readonly Emitted[];
+  configure: (out: string) => void;
+  generate: (context: unknown, bundle: Bundle) => unknown;
+};
 const startedPlugins = new Map<string, Promise<Started>>();
 
 function outFolder(): string {
@@ -57,9 +63,12 @@ async function buildStarted(allowedScripts?: readonly string[]): Promise<Started
     ...(allowedScripts ? { allowedScripts } : {}),
     notes: `${repo}content/materials`,
   });
+  const atStart: Emitted[] = [];
   const context = {
     addWatchFile() {},
-    emitFile() {},
+    emitFile(file: Emitted) {
+      atStart.push(file);
+    },
     error(message: string): never {
       throw new Error(message);
     },
@@ -68,7 +77,7 @@ async function buildStarted(allowedScripts?: readonly string[]): Promise<Started
     void (plugin.configResolved as Hook).call(context, { root: app, build: { outDir: join(out, "client") } });
   configure(outFolder());
   await (plugin.buildStart as Hook).call(context);
-  return { configure, generate: (own, bundle) => (plugin.generateBundle as Hook).call(own, {}, bundle) };
+  return { atStart, configure, generate: (own, bundle) => (plugin.generateBundle as Hook).call(own, {}, bundle) };
 }
 
 /**
@@ -85,7 +94,7 @@ async function started(allowedScripts?: readonly string[]) {
   const emitted: string[] = [];
   const sources = new Map<string, string>();
   const context = {
-    emitFile(file: { fileName: string; source?: string }) {
+    emitFile(file: Emitted) {
       emitted.push(file.fileName);
       if (typeof file.source === "string") sources.set(file.fileName, file.source);
     },
@@ -93,6 +102,7 @@ async function started(allowedScripts?: readonly string[]) {
       throw new Error(message);
     },
   };
+  for (const file of plugin.atStart) context.emitFile(file);
   const generate = (bundle: Bundle) => {
     plugin.configure(out);
     return plugin.generate(context, bundle);
