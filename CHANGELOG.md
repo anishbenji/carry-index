@@ -12,6 +12,22 @@ when that release's production deploy step finished. A release that changes noth
 Changes merged since the last release are described in [docs/changes/](docs/changes/), one file per change, until
 the release that deploys them lists them here.
 
+## [2026.12.12.9] - 2026-12-12
+
+Deployed 17:36 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48972125915/attempts/1)).
+
+### Fixed
+
+- Choosing another version of a bag while its photo strip is still moving takes you to that version's first photo.
+
+## [2026.12.12.8] - 2026-12-12
+
+Deployed 15:48 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48962320596/attempts/1)).
+
+### Fixed
+
+- The drawing panel beside a bag's photos stays exactly the same height on a phone when you switch to the back and ¾ views.
+
 ## [2026.12.12.7] - 2026-12-12
 
 Deployed 14:06 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48953038065/attempts/1)).
@@ -1321,7 +1337,9 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[Unreleased]: https://github.com/anishbenji/carry-index/compare/0074b14...main
+[Unreleased]: https://github.com/anishbenji/carry-index/compare/6228fcc...main
+[2026.12.12.9]: https://github.com/anishbenji/carry-index/compare/51ad883...6228fcc
+[2026.12.12.8]: https://github.com/anishbenji/carry-index/compare/0074b14...51ad883
 [2026.12.12.7]: https://github.com/anishbenji/carry-index/compare/9ca1e6e...0074b14
 [2026.12.12.6]: https://github.com/anishbenji/carry-index/compare/fe9475e...9ca1e6e
 [2026.12.12.5]: https://github.com/anishbenji/carry-index/compare/b8b086d...fe9475e

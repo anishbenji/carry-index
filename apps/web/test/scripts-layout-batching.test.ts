@@ -241,6 +241,51 @@ describe("the scroll boxes", () => {
       for (const box of boxes) box.remove();
     }
   });
+
+  it("count a drawing strip in a skipped card as scrolling without measuring it, until its card is drawn", () => {
+    const measured: string[] = [];
+    const drawn = new Set(["a"]);
+    const strip = (name: string, scroll: number, tabStop: boolean) => {
+      const box = document.createElement("section");
+      box.className = "drawing-strip";
+      if (tabStop) box.setAttribute("tabindex", "0");
+      const sizes = { clientWidth: 300, scrollHeight: 200, clientHeight: 200 };
+      for (const [prop, value] of Object.entries(sizes)) Object.defineProperty(box, prop, { value });
+      Object.defineProperty(box, "scrollWidth", {
+        get: () => {
+          measured.push(name);
+          return scroll;
+        },
+      });
+      box.checkVisibility = (options) => drawn.has(name) || !options?.contentVisibilityAuto;
+      const card = document.createElement("li");
+      card.className = "card";
+      card.append(box);
+      document.body.append(card);
+      return box;
+    };
+    const boxes = [strip("a", 300, true), strip("b", 300, true), strip("c", 600, false)];
+    const tabStops = () => boxes.map((box) => box.getAttribute("tabindex"));
+    vi.stubGlobal("innerWidth", 390);
+    try {
+      syncScrollBoxes(document);
+      expect(measured).toEqual(["a"]);
+      expect(tabStops()).toEqual([null, "0", "0"]);
+      drawn.add("b").add("c");
+      syncScrollBoxes(document);
+      expect(tabStops()).toEqual([null, null, "0"]);
+      // From 900 px no strip scrolls, so none is measured or kept, drawn or not.
+      drawn.clear();
+      measured.length = 0;
+      vi.stubGlobal("innerWidth", 900);
+      syncScrollBoxes(document);
+      expect(measured).toEqual([]);
+      expect(tabStops()).toEqual([null, null, null]);
+    } finally {
+      vi.unstubAllGlobals();
+      for (const box of boxes) box.parentElement?.remove();
+    }
+  });
 });
 
 describe("initThemeControls on a fabric note", () => {

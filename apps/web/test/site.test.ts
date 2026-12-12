@@ -17,6 +17,7 @@ import {
   withoutNoteExtras,
   withoutNotes,
 } from "../build/site.ts";
+import { drawingScales } from "../src/drawing-scale.ts";
 import { BagPage } from "../src/pages.tsx";
 import type { StaticPage } from "../src/render.tsx";
 import { CATALOGUE, FROM_CATALOGUE } from "./fixtures.ts";
@@ -55,6 +56,7 @@ describe("sitePages", () => {
       section: CATALOGUE.section,
       references: CATALOGUE.references,
       drawings: {},
+      drawingScales: {},
     });
   });
 
@@ -85,6 +87,7 @@ describe("sitePages", () => {
       section: CATALOGUE.section,
       references: CATALOGUE.references,
       drawings,
+      drawingScales: drawingScales(CATALOGUE.models, drawings),
     });
     expect(pages[2]?.page).toEqual({ kind: "bag", model: CATALOGUE.models[0], drawing: undefined, ...FROM_CATALOGUE });
     expect(pages[3]?.page).toEqual({
@@ -170,7 +173,7 @@ describe("page heads", () => {
 
   it("gives every page a theme colour for each system theme, the stylesheet's page background", () => {
     const sheet = readFileSync(join(import.meta.dirname, "../src/styles.css"), "utf8");
-    const papers = [...sheet.matchAll(/--paper:\s*(#[0-9a-f]{6});/g)].map((m) => m[1]);
+    const papers = [...sheet.matchAll(/--pp:\s*(#[0-9a-f]{6});/g)].map((m) => m[1]);
     // `:root`, the system dark block and the chosen dark theme.
     expect(papers).toEqual([PAGE_COLOURS.light, PAGE_COLOURS.dark, PAGE_COLOURS.dark]);
     for (const { file } of pages) {

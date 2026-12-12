@@ -18,18 +18,18 @@
 }
 :root {
   color-scheme: light dark;
-  --paper: #f3f5f4;
-  --sheet: #fafbfa;
-  --ink: #182739;
-  --ink-soft: #41536b;
-  --line: #c4cfd8;
-  --line-faint: #dde4e9;
-  --signal: #e8501a;
-  --signal-text: #c2410c;
+  --pp: #f3f5f4;
+  --s: #fafbfa;
+  --in: #182739;
+  --dim: #41536b;
+  --l: #c4cfd8;
+  --f: #dde4e9;
+  --a: #e8501a;
+  --t: #c2410c;
   /* The strong rule around the sheet, cards, chips and tables: full ink in light, a step softer in dark. */
-  --edge: #182739;
+  --ed: #182739;
   /* Line drawings (sketches, the notes' figures) are light; dark inverts them. */
-  --sk-filter: none;
+  --sf: none;
   font-family: Archivo, system-ui, sans-serif;
   line-height: 1.55;
 }
@@ -39,30 +39,30 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --paper: #0b1117;
-    --sheet: #111922;
-    --ink: #dde5ed;
-    --ink-soft: #9dacbc;
-    --line: #2d3a48;
-    --line-faint: #1c2732;
-    --signal: #ff7a47;
-    --signal-text: #ff7a47;
-    --edge: #71808f;
-    --sk-filter: invert(1) hue-rotate(180deg) brightness(0.9);
+    --pp: #0b1117;
+    --s: #111922;
+    --in: #dde5ed;
+    --dim: #9dacbc;
+    --l: #2d3a48;
+    --f: #1c2732;
+    --a: #ff7a47;
+    --t: #ff7a47;
+    --ed: #71808f;
+    --sf: invert(1) hue-rotate(180deg) brightness(0.9);
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --paper: #0b1117;
-  --sheet: #111922;
-  --ink: #dde5ed;
-  --ink-soft: #9dacbc;
-  --line: #2d3a48;
-  --line-faint: #1c2732;
-  --signal: #ff7a47;
-  --signal-text: #ff7a47;
-  --edge: #71808f;
-  --sk-filter: invert(1) hue-rotate(180deg) brightness(0.9);
+  --pp: #0b1117;
+  --s: #111922;
+  --in: #dde5ed;
+  --dim: #9dacbc;
+  --l: #2d3a48;
+  --f: #1c2732;
+  --a: #ff7a47;
+  --t: #ff7a47;
+  --ed: #71808f;
+  --sf: invert(1) hue-rotate(180deg) brightness(0.9);
 }
 *,
 *::before,
@@ -77,8 +77,8 @@ body {
   display: flow-root;
   /* A word wider than its column (a long name at 200% text on a phone) wraps instead of widening the page. */
   overflow-wrap: break-word;
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--pp);
+  color: var(--in);
   padding: 0 0 2.5rem;
 }
 a {
@@ -87,34 +87,34 @@ a {
   text-underline-offset: 0.18em;
 }
 a:hover {
-  text-decoration-color: var(--signal);
+  text-decoration-color: var(--a);
 }
 a:focus-visible,
 button:focus-visible,
 select:focus-visible,
 [tabindex="0"]:focus-visible {
-  outline: 2px solid var(--signal);
+  outline: 2px solid var(--a);
   outline-offset: 2px;
 }
 /* The skip link's landing point, an empty line at the top of main that takes no room: its ring shows where focus
    went. `:focus`, not `:focus-visible`, so every browser draws it after following the link. */
 .skip-target:focus {
-  outline: 2px solid var(--signal);
+  outline: 2px solid var(--a);
 }
 
 /* The sheet: a bordered page with a hairline inside its edge, like a drawing sheet. */
 .sheet {
   max-width: 1180px;
   margin: 0.875rem auto 0;
-  background: var(--sheet);
-  border: 1.5px solid var(--edge);
+  background: var(--s);
+  border: 1.5px solid var(--ed);
   position: relative;
 }
 .sheet::before {
   content: "";
   position: absolute;
   inset: 6px;
-  border: 0.5px solid var(--line);
+  border: 0.5px solid var(--l);
   pointer-events: none;
 }
 .inner {
@@ -129,8 +129,8 @@ select:focus-visible,
   left: 0.5rem;
   z-index: 1;
   padding: 0.5rem 0.875rem;
-  background: var(--sheet);
-  border: 1.5px solid var(--edge);
+  background: var(--s);
+  border: 1.5px solid var(--ed);
   font-size: 0.8125rem;
   font-weight: 700;
 }
@@ -145,10 +145,10 @@ select:focus-visible,
   align-items: center;
   gap: 0 0.75rem;
   padding: 0.375rem 0 0.75rem;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--l);
 }
 .topnav {
-  --nav-link-padding-block: 0.8125rem;
+  --np: 0.8125rem;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -159,17 +159,17 @@ select:focus-visible,
   text-transform: uppercase;
 }
 .topnav a {
-  color: var(--ink-soft);
+  color: var(--dim);
   text-decoration: none;
-  padding: var(--nav-link-padding-block) 0;
+  padding: var(--np) 0;
 }
 .topnav a:hover,
 .topnav a[aria-current] {
-  color: var(--ink);
+  color: var(--in);
 }
 .topnav a[aria-current] {
   text-decoration: underline;
-  text-decoration-color: var(--signal);
+  text-decoration-color: var(--a);
   text-decoration-thickness: 2px;
   text-underline-offset: 0.6em;
 }
@@ -181,7 +181,7 @@ select:focus-visible,
   letter-spacing: -0.01em;
   line-height: 1.2;
   text-transform: none;
-  color: var(--ink);
+  color: var(--in);
 }
 /* The fabric notes' sheet nav scrolls sideways when it is too long: no scrollbar, and its last 1.25rem fades out, so
    a link cut by the edge reads as "more this way"; once scrolled (`data-scrolled`, set by the controls script) its
@@ -220,9 +220,9 @@ select:focus-visible,
   letter-spacing: 0.09em;
   line-height: 1.5;
   text-transform: uppercase;
-  color: var(--ink-soft);
-  background: var(--sheet);
-  border: 1px solid var(--line);
+  color: var(--dim);
+  background: var(--s);
+  border: 1px solid var(--l);
   /* v29's pill toggles. */
   border-radius: 999px;
   cursor: pointer;
@@ -235,8 +235,8 @@ select:focus-visible,
 }
 /* A pressed toggle keeps its own colours under the pointer, whatever the rules' order. */
 .controls button:not([aria-pressed="true"]):hover {
-  color: var(--ink);
-  border-color: var(--ink-soft);
+  color: var(--in);
+  border-color: var(--dim);
 }
 /* Wide enough for its longest label, so the header does not move as it cycles. */
 .theme {
@@ -263,18 +263,18 @@ h1 {
   letter-spacing: 0;
   line-height: 1.12;
   margin-top: 0.75rem;
-  color: var(--ink-soft);
+  color: var(--dim);
 }
 .kicker {
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--signal-text);
+  color: var(--t);
   margin-bottom: 0.375rem;
 }
 .lede {
-  color: var(--ink-soft);
+  color: var(--dim);
   max-width: 36rem;
   text-wrap: pretty;
 }
@@ -296,12 +296,12 @@ table {
   border-collapse: collapse;
   width: 100%;
   font-size: 0.84375rem;
-  background: var(--sheet);
+  background: var(--s);
 }
 th,
 td {
   padding: 0.5625rem 0.75rem;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--l);
   text-align: left;
   vertical-align: top;
 }
@@ -313,8 +313,8 @@ thead th {
   font-size: 0.6875rem;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: var(--ink-soft);
-  border-bottom: 1.5px solid var(--edge);
+  color: var(--dim);
+  border-bottom: 1.5px solid var(--ed);
   vertical-align: bottom;
 }
 tbody th[scope="row"] {
@@ -340,7 +340,7 @@ tbody th[scope="row"] {
     column-gap: 0.5rem;
     letter-spacing: 0.05em;
     /* The wordmark and links occupy separate lines here. Reserve the links' row as the header arrives. */
-    min-block-size: calc(1lh + 0.9375rem * 1.2 + 4 * var(--nav-link-padding-block));
+    min-block-size: calc(1lh + 0.9375rem * 1.2 + 4 * var(--np));
   }
   .site .controls {
     column-gap: 0.375rem;
@@ -357,13 +357,13 @@ tbody th[scope="row"] {
 @media (min-width: 520px) {
   .topnav {
     /* The wordmark can paint before the taller links arrive. Reserve their row height from the start. */
-    min-block-size: calc(1lh + 2 * var(--nav-link-padding-block));
+    min-block-size: calc(1lh + 2 * var(--np));
   }
   .topnav .wordmark {
     flex-basis: auto;
     padding-block: 0;
     padding-right: 0.75rem;
-    border-right: 1px solid var(--line);
+    border-right: 1px solid var(--l);
   }
 }
 /* An outbound link, on every page: marked "↗", the mark kept out of its accessible name. A browser that cannot give
@@ -402,8 +402,8 @@ a[href^="https:" i]:not([href="https://carryjournal.com" i]):not([href^="https:/
   gap: 0.25rem 2rem;
   margin: 0 -1.25rem -3rem;
   padding: 0.5rem 1.25rem 1.25rem;
-  border-top: 1.5px solid var(--edge);
-  color: var(--ink-soft);
+  border-top: 1.5px solid var(--ed);
+  color: var(--dim);
   font-size: 0.8125rem;
 }
 .site-footer p {

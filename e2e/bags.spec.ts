@@ -217,8 +217,8 @@ test("backpack drawings load if the preferences controls fail", async ({ page })
   await page.locator("[data-facet-list]").evaluate((list) => {
     for (const animation of list.getAnimations()) animation.finish();
   });
-  const drawings = page.locator(".dviews").first().locator("img");
-  await expect(drawings).toHaveCount(2);
+  const drawings = page.locator(".drawing-strip").first().locator("img");
+  await expect(drawings).toHaveCount(4);
   await expect(drawings.first()).toBeVisible();
   await drawings.first().scrollIntoViewIfNeeded();
   for (const drawing of await drawings.all()) {

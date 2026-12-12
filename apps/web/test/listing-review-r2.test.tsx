@@ -193,8 +193,8 @@ describe("the chart tells the build classes apart by shape as well as colour (P2
   it("styles the legend's swatches with the same cues: a square for ultralight, a ring for packable", () => {
     const css = readFileSync(resolve(APP, "src/listing.css"), "utf8");
     expect(css).toMatch(/\.lg\.c-ultralight::before \{[^}]*border-radius: 0;/);
-    expect(css).toMatch(/\.lg\.c-packable::before \{[^}]*border: 3px solid var\(--packable\);/);
-    expect(css).toMatch(/\.chart \.c-packable \{[^}]*fill: var\(--sheet\);[^}]*stroke: var\(--packable\);/);
+    expect(css).toMatch(/\.lg\.c-packable::before \{[^}]*border: 3px solid var\(--u\);/);
+    expect(css).toMatch(/\.chart \.c-packable \{[^}]*fill: var\(--s\);[^}]*stroke: var\(--u\);/);
   });
 });
 

@@ -3,6 +3,8 @@ import { For, Show } from "solid-js";
 import { Card } from "./Card.tsx";
 import { FacetControls } from "./Controls.tsx";
 import { volumePills } from "./directory.ts";
+import type { DrawingScales } from "./drawing-scale.ts";
+import { drawingBand, drawingScales } from "./drawing-scale.ts";
 import type { DrawingSet } from "./drawings.ts";
 import { singleCurrency } from "./listing-view.ts";
 import { Comparison, ComparisonKey } from "./pages.tsx";
@@ -13,9 +15,11 @@ export type BackpackTreatment = "slim" | "without-glance" | "compact";
 export function BackpacksPage(props: {
   models: readonly PublicModel[];
   drawings: Readonly<Record<string, DrawingSet>>;
+  drawingScales?: DrawingScales | undefined;
   treatment?: BackpackTreatment;
 }) {
   const models = modelsByLightest(props.models);
+  const scales = props.drawingScales ?? drawingScales(models, props.drawings);
   const treatment = props.treatment ?? "slim";
   const priced = singleCurrency(models) !== null;
   const ranks = treatment === "slim" ? listingRanks(models) : undefined;
@@ -68,7 +72,7 @@ export function BackpacksPage(props: {
               <Card
                 model={model}
                 drawing={props.drawings[model.slug]}
-                pxPerMm={0}
+                pxPerMm={scales[drawingBand(model)]?.pxPerMm ?? 0}
                 rank={ranks?.get(model.slug)}
                 treatment={treatment}
               />

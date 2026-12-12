@@ -62,7 +62,7 @@ const composite = (stroke: string, background: string, opacity: number): number[
   return channels(stroke).map((c, i) => c * opacity + (bg[i] ?? 0) * (1 - opacity));
 };
 
-/** `--ink` in each theme (styles.css: #182739 and #dde5ed). */
+/** `--in` in each theme (styles.css: #182739 and #dde5ed). */
 const INK: Record<ColorScheme, string> = { light: "rgb(24, 39, 57)", dark: "rgb(221, 229, 237)" };
 
 const schemeOf = (projectName: string): ColorScheme => (projectName.endsWith("-dark") ? "dark" : "light");
@@ -260,7 +260,7 @@ const slotLines = (page: Page) =>
         origin,
         length,
         metric: angle("--a-m"),
-        imperial: angle("--a-i"),
+        imperial: angle("--ai"),
         near: { x: near.x, y: near.y },
         far: { x: far.x, y: far.y },
         drawn: (Math.atan2(far.y - origin.y, far.x - origin.x) * 180) / Math.PI,

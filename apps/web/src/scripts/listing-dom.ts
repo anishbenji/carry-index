@@ -53,15 +53,9 @@ function ensureTableStatus(doc: Document, table: HTMLTableElement): HTMLElement 
   return status;
 }
 
-function tableBodyRows(table: HTMLTableElement): { tbody: HTMLElement | null; rows: HTMLTableRowElement[] } {
-  const tbody = table.querySelector<HTMLElement>("tbody");
-  if (!tbody) return { tbody: null, rows: [] };
-  return { tbody, rows: [...tbody.querySelectorAll<HTMLTableRowElement>(":scope > tr")] };
-}
-
-function rowCellAt(row: HTMLTableRowElement, index: number): HTMLElement | undefined {
-  const cells = row.querySelectorAll<HTMLElement>(":scope > td, :scope > th");
-  return cells[index];
+function tableBodyRows(table: HTMLTableElement) {
+  const tbody = table.querySelector("tbody");
+  return { tbody, rows: [...(tbody?.querySelectorAll<HTMLTableRowElement>(":scope > tr") ?? [])] };
 }
 
 /** The units the page shows now. */
@@ -71,21 +65,17 @@ function enhanceTable(
   doc: Document,
   table: HTMLTableElement,
   resorts: (() => void)[],
-): Map<HTMLTableCellElement, () => void> {
-  const triggers = new Map<HTMLTableCellElement, () => void>();
+  triggers: Map<HTMLTableCellElement, () => void>,
+): void {
   const { tbody, rows } = tableBodyRows(table);
-  if (!tbody) return triggers;
-
+  if (!tbody) return;
   const headers = [...table.querySelectorAll<HTMLTableCellElement>("thead th")];
-  const sortableHeaders = headers
-    .map((th, index) => ({ th, index, key: th.dataset.sortKey }))
-    .filter((item): item is { th: HTMLTableCellElement; index: number; key: string } => Boolean(item.key));
-
-  if (sortableHeaders.length === 0) return triggers;
+  const sortable = headers.filter((th) => th.dataset.sortKey);
+  if (!sortable.length) return;
   const statusEl = ensureTableStatus(doc, table);
 
-  // `aria-sort` is on the column the table is sorted by (the listing's Weight, at build time) and on no other.
-  for (const { th, index } of sortableHeaders) {
+  for (const th of sortable) {
+    const index = headers.indexOf(th);
     let button = th.querySelector<HTMLButtonElement>("button");
     // `data-sort-label` names a header whose text has a part per unit system (v29's g/L and L/lb).
     const label = (th.dataset.sortLabel ?? button?.textContent ?? th.textContent ?? "").trim();
@@ -117,17 +107,17 @@ function enhanceTable(
     const applySort = (direction: SortDirection): void => {
       sortedIn = units(doc);
       const ariaState = direction === "asc" ? "ascending" : "descending";
-      for (const other of sortableHeaders) {
-        if (other.th === th) other.th.setAttribute("aria-sort", ariaState);
-        else other.th.removeAttribute("aria-sort");
+      for (const other of sortable) {
+        if (other === th) other.setAttribute("aria-sort", ariaState);
+        else other.removeAttribute("aria-sort");
       }
-      const imperial = doc.documentElement.dataset.units === "imperial";
+      const imperial = sortedIn === "imperial";
       const inverse = th.dataset.sortImperial === "inverse" && imperial;
       const metricDirection = inverse ? (direction === "asc" ? "desc" : "asc") : direction;
       const sorted = sortTableRows(
         rows,
         (row) => {
-          const cell = rowCellAt(row, index);
+          const cell = row.querySelectorAll<HTMLElement>(":scope > td, :scope > th")[index];
           if (!cell) return null;
           return (
             (metricDirection === "desc" ? cell.dataset.sortMax : undefined) ??
@@ -137,9 +127,7 @@ function enhanceTable(
         },
         metricDirection,
       );
-      const fragment = doc.createDocumentFragment();
-      for (const row of sorted) fragment.append(row);
-      tbody.append(fragment);
+      tbody.append(...sorted);
       announce(ariaState);
     };
     const sortColumn = (): void => {
@@ -166,8 +154,6 @@ function enhanceTable(
     th.addEventListener("click", sortColumn);
     triggers.set(th, sortColumn);
   }
-
-  return triggers;
 }
 
 /**
@@ -189,9 +175,7 @@ export function initListing(doc: Document, pendingTrigger?: EventTarget | null):
   const tableTriggers = new Map<HTMLTableCellElement, () => void>();
   const resorts: (() => void)[] = [];
   for (const table of tables) {
-    for (const [th, run] of enhanceTable(doc, table, resorts)) {
-      tableTriggers.set(th, run);
-    }
+    enhanceTable(doc, table, resorts, tableTriggers);
     if (!list) {
       const refresh = () => updateComparisonMarks(table);
       table.addEventListener("comparison-filter", refresh);
@@ -209,21 +193,27 @@ export function initListing(doc: Document, pendingTrigger?: EventTarget | null):
   }
 
   if (list) {
-    const cards: CardEntry[] = [...list.querySelectorAll<HTMLElement>("[data-model]")].map((el) => ({
-      el,
-      model: el.dataset.model ?? "",
-      weightGrams: parseOptionalNumber(el.dataset.weightG),
-      weightMax: parseOptionalNumber(el.dataset.weightMax),
-      capacityLitres: parseOptionalNumber(el.dataset.capacityL),
-      capacityMax: parseOptionalNumber(el.dataset.capacityMax),
-      maker: (el.dataset.maker ?? "").trim(),
-      ...(el.dataset.collab === undefined ? {} : { collab: el.dataset.collab.trim() }),
-      fabric: (el.dataset.fabric ?? "").trim(),
-      ...(el.dataset.fabricSort === undefined ? {} : { fabricSort: el.dataset.fabricSort }),
-      price: parseOptionalNumber(el.dataset.price),
-      gramsPerLitre: parseOptionalNumber(el.dataset.gpl),
-      buildClass: (el.dataset.class ?? "").trim(),
-    }));
+    const facets = ({ maker, collab, fabric, class: buildClass }: DOMStringMap) => ({
+      maker: maker?.trim() ?? "",
+      collab: collab?.trim(),
+      fabric: fabric?.trim() ?? "",
+      buildClass: buildClass?.trim() ?? "",
+    });
+    const cards: CardEntry[] = [...list.querySelectorAll<HTMLElement>("[data-model]")].map((el) => {
+      const data = el.dataset;
+      return {
+        el,
+        ...facets(data),
+        model: data.model ?? "",
+        weightGrams: parseOptionalNumber(data.weightG),
+        weightMax: parseOptionalNumber(data.weightMax),
+        capacityLitres: parseOptionalNumber(data.capacityL),
+        capacityMax: parseOptionalNumber(data.capacityMax),
+        ...(data.fabricSort === undefined ? {} : { fabricSort: data.fabricSort }),
+        price: parseOptionalNumber(data.price),
+        gramsPerLitre: parseOptionalNumber(data.gpl),
+      };
+    });
 
     const sortSelect = doc.querySelector<HTMLSelectElement>("[data-sort-select]");
     const makerSelect = doc.querySelector<HTMLSelectElement>("[data-filter-maker]");
@@ -245,7 +235,7 @@ export function initListing(doc: Document, pendingTrigger?: EventTarget | null):
     // first pass say the result. Otherwise it would announce the page as it already is, unprompted.
     const defaultSort = [...(sortSelect?.options ?? [])].find((o) => o.defaultSelected) ?? sortSelect?.options[0];
     let markedFilter = "";
-    const apply = (announce = true): void => {
+    const apply = (initial = false): void => {
       const sortKey = parseSortKey(sortSelect?.value);
       const filter = {
         maker: makerSelect?.value ?? "",
@@ -261,9 +251,7 @@ export function initListing(doc: Document, pendingTrigger?: EventTarget | null):
       const current = [...list.children].filter((el) => order.includes(el as HTMLElement));
       if (order.some((el, i) => current[i] !== el)) {
         const active = doc.activeElement;
-        const fragment = doc.createDocumentFragment();
-        fragment.append(...order);
-        list.append(fragment);
+        list.append(...order);
         if (active instanceof HTMLElement && active !== doc.activeElement && list.contains(active)) {
           active.focus({ preventScroll: true });
         }
@@ -273,21 +261,11 @@ export function initListing(doc: Document, pendingTrigger?: EventTarget | null):
       for (const table of tables) {
         const { rows } = tableBodyRows(table);
         for (const row of rows) {
-          const slug = row.dataset.model;
-          if (slug && cardBySlug.has(slug)) {
-            const card = cardBySlug.get(slug);
-            if (card) row.hidden = !matchesBuildFilter(card, filter);
-            continue;
-          }
-          if (row.dataset.maker !== undefined || row.dataset.fabric !== undefined) {
-            const matches =
-              (filter.maker === "" ||
-                (row.dataset.maker ?? "").trim() === filter.maker ||
-                (row.dataset.collab ?? "").trim() === filter.maker) &&
-              (filter.fabric === "" || (row.dataset.fabric ?? "").trim() === filter.fabric) &&
-              (filter.classes.length === 0 || filter.classes.includes((row.dataset.class ?? "").trim()));
-            row.hidden = !matches;
-          }
+          const data = row.dataset;
+          const card = data.model && cardBySlug.get(data.model);
+          if (card) row.hidden = card.el.hidden;
+          else if (data.maker !== undefined || data.fabric !== undefined)
+            row.hidden = !matchesBuildFilter(facets(data), filter);
         }
       }
 
@@ -301,14 +279,12 @@ export function initListing(doc: Document, pendingTrigger?: EventTarget | null):
           if (table) updateComparisonMarks(table);
         }
       }
-      if (statusEl && announce)
+      if (statusEl && (!initial || filtering || (defaultSort && sortSelect?.value !== defaultSort.value)))
         statusEl.textContent = formatListingStatus(visible.length, cards.length, sortKey, "packs");
     };
 
     const onChange = (): void => apply();
-    sortSelect?.addEventListener("change", onChange);
-    makerSelect?.addEventListener("change", onChange);
-    fabricSelect?.addEventListener("change", onChange);
+    for (const select of [sortSelect, makerSelect, fabricSelect]) select?.addEventListener("change", onChange);
     const toggleChip = (chip: HTMLButtonElement): void => {
       chip.setAttribute("aria-pressed", String(chip.getAttribute("aria-pressed") !== "true"));
     };
@@ -327,12 +303,7 @@ export function initListing(doc: Document, pendingTrigger?: EventTarget | null):
     });
 
     // Chips clicked before the island finished loading were toggled as they were clicked: apply reads them as they are.
-    apply(
-      (sortSelect !== null && sortSelect.value !== (defaultSort?.value ?? sortSelect.value)) ||
-        (makerSelect?.value ?? "") !== "" ||
-        (fabricSelect?.value ?? "") !== "" ||
-        chosenClasses().length > 0,
-    );
+    apply(true);
   }
 
   // If the visitor clicked a sortable table header before the island finished loading, run that sort now.

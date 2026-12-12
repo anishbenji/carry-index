@@ -626,6 +626,21 @@ describe("bootScript(controlsSrc) and footerBootScript(controlsSrc): the control
     expect(() => bootScript("https://example.com/a.js")).toThrow(/controls path.*hashed/);
   });
 
+  it("releases listing drawings with the deferred import, never during parsing or the load event", () => {
+    const listing = "/assets/listing-controls-AbCd_9-z.js";
+    delete document.documentElement.dataset.drawings;
+    run(bootScript(listing));
+    expect(document.documentElement.dataset.drawings).toBeUndefined();
+    window.dispatchEvent(new Event("load"));
+    expect(document.documentElement.dataset.drawings).toBeUndefined();
+    for (const frame of frames.splice(0)) frame(0);
+    expect(document.documentElement.dataset.drawings).toBeUndefined();
+    for (const timer of timers.splice(0)) timer();
+    expect(document.documentElement.dataset.drawings).toBe("1");
+    expect(imported).toEqual([listing]);
+    delete document.documentElement.dataset.drawings;
+  });
+
   it("requests nothing until the load event, then adds the module once the next frame has painted", () => {
     for (const snippet of [bootScript(SRC), footerBootScript(SRC)]) {
       frames = [];

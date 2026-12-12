@@ -64,7 +64,7 @@ export interface RayLine {
 
 /**
  * One line slot. The page draws it as one long line from the data origin, rotated by CSS to the slot's angle in the
- * unit showing (`--a-m`, `--a-i`, from `chartSlotCss`) and clipped to the plot, so a unit switch turns it about the
+ * unit showing (`--a-m`, `--ai`, from `chartSlotCss`) and clipped to the plot, so a unit switch turns it about the
  * origin from one rate to the other. A unit with no line for the slot (`metric` or `imperial` null) hides it.
  */
 export interface Slot {
@@ -209,14 +209,14 @@ export function chartGeometry(points: readonly Point[]): ChartGeometry {
 }
 
 /**
- * The slots' angles as stylesheet rules, one per slot (`.chart .s<i>{--a-m:…;--a-i:…}`). The listing sheet's static
- * rules rotate each line by `--a-m`, or `--a-i` under `:root[data-units="imperial"]`, and transition between them. The
+ * The slots' angles as stylesheet rules, one per slot (`.chart .s<i>{--a-m:…;--ai:…}`). The listing sheet's static
+ * rules rotate each line by `--a-m`, or `--ai` under `:root[data-units="imperial"]`, and transition between them. The
  * site's Content Security Policy allows no inline `style` attribute, so the build appends these rules to the listing
  * stylesheet, which is inlined and hashed (`listingStylesheet`).
  */
 export function chartSlotCss(geometry: Pick<ChartGeometry, "slots">): string {
   return geometry.slots
-    .map((slot) => `.chart .s${slot.index}{--a-m:${slot.angle.metric}deg;--a-i:${slot.angle.imperial}deg}`)
+    .map((slot) => `.chart .s${slot.index}{--a-m:${slot.angle.metric}deg;--ai:${slot.angle.imperial}deg}`)
     .join("\n");
 }
 

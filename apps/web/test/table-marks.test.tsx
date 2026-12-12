@@ -117,10 +117,10 @@ describe("the comparison table's best and weakest marks", () => {
     expect(listingCss).not.toMatch(/\.mk\b[^{]*\{[^}]*(?:display: none|visibility: hidden|clip-path)/);
   });
 
-  const good = tokens(bagCss, "--good");
-  const bad = tokens(bagCss, "--bad");
-  const link = tokens(sharedCss, "--signal-text");
-  const grounds = [tokens(sharedCss, "--sheet"), tokens(sharedCss, "--paper")];
+  const good = tokens(bagCss, "--g");
+  const bad = tokens(bagCss, "--b");
+  const link = tokens(sharedCss, "--t");
+  const grounds = [tokens(sharedCss, "--s"), tokens(sharedCss, "--pp")];
 
   it.each([
     ["light", 0],
