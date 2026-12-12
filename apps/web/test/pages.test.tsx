@@ -286,9 +286,9 @@ describe("ListingPage", () => {
       expect(
         imgs.map((img) => [img.getAttribute("src"), img.getAttribute("width"), img.getAttribute("height")]),
       ).toEqual([
-        // The tallest listed bag (500 mm) is drawn 200 px high; this card's first build is 457 mm high: 183 px.
-        [DRAWING.front.src, "137", "183"],
-        [DRAWING.side.src, "55", "183"],
+        // This illustrated bag's widest pair fills 307px at the shared reference scale.
+        [DRAWING.front.src, "219", "292"],
+        [DRAWING.side.src, "88", "292"],
       ]);
       expect(imgs.map((img) => img.getAttribute("alt"))).toEqual(["", ""]);
       expect(without?.querySelector(".draw img")).toBeNull();
@@ -995,13 +995,13 @@ describe("body corrections on the drawings", () => {
       const card = root.querySelector("ol.cards > li");
       const imgs = [...(card?.querySelectorAll(".draw img") ?? [])];
       expect(imgs.map((img) => [img.getAttribute("width"), img.getAttribute("height")])).toEqual([
-        // 183 px for the published 457 mm, times 1.05: 192 px; the side view keeps 183 px.
-        ["144", "192"],
-        ["55", "183"],
+        // The pair fills 307px; the front keeps its 1.05 body correction.
+        ["222", "296"],
+        ["85", "282"],
       ]);
       // The height line's length is set by a hidden strut of the published height, not by the scaled drawing.
       const strut = card?.querySelector(".dh svg");
-      expect([strut?.getAttribute("height"), strut?.getAttribute("aria-hidden")]).toEqual(["183", "true"]);
+      expect([strut?.getAttribute("height"), strut?.getAttribute("aria-hidden")]).toEqual(["282", "true"]);
     } finally {
       done();
     }

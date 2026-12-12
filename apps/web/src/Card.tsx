@@ -1016,7 +1016,9 @@ function ListingDrawingPanel(props: {
                           suffix={key === "side" ? " deep" : ""}
                         />
                       </Show>
-                      <span class="vlab">{labels[key] ?? key.replaceAll("-", " ")}</span>
+                      <span class="vlab" aria-hidden="true">
+                        {labels[key] ?? key.replaceAll("-", " ")}
+                      </span>
                     </div>
                   )}
                 </For>

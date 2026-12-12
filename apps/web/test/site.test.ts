@@ -17,6 +17,7 @@ import {
   withoutNoteExtras,
   withoutNotes,
 } from "../build/site.ts";
+import { drawingScales } from "../src/drawing-scale.ts";
 import { BagPage } from "../src/pages.tsx";
 import type { StaticPage } from "../src/render.tsx";
 import { CATALOGUE, FROM_CATALOGUE } from "./fixtures.ts";
@@ -53,6 +54,7 @@ describe("sitePages", () => {
       section: CATALOGUE.section,
       references: CATALOGUE.references,
       drawings: {},
+      drawingScales: {},
     });
   });
 
@@ -83,6 +85,7 @@ describe("sitePages", () => {
       section: CATALOGUE.section,
       references: CATALOGUE.references,
       drawings,
+      drawingScales: drawingScales(CATALOGUE.models, drawings),
     });
     expect(pages[1]?.page).toEqual({ kind: "bag", model: CATALOGUE.models[0], drawing: undefined, ...FROM_CATALOGUE });
     expect(pages[2]?.page).toEqual({

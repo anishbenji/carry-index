@@ -13,7 +13,7 @@ import { hasCopyProblem, hasProcessVoice, readerText } from "../../../packages/d
 import { checkHeaders } from "../../../packages/deploy/src/headers.ts";
 import { baseAlignCss, listingGeometryCss, loadDrawings } from "../build/drawings.ts";
 import { SECURITY_TXT_EXPIRES } from "../build/notes.ts";
-import { cataloguePath, usesUnits } from "../build/site.ts";
+import { usesUnits } from "../build/site.ts";
 import { bootSnippetsOverBudget, staticSite } from "../build/static-site.ts";
 import { bagStylesheet, buildSwitchCss, listingStylesheet } from "../src/build-switch.ts";
 import { cardHrefs } from "../src/Card.tsx";
@@ -90,7 +90,9 @@ function emittedDrawingRules(emitted: readonly string[]): string {
 
 /** The scale table is computed from the same complete export that both listings receive. */
 function emittedDrawingScaleRules(out: string): string {
-  const catalogue = JSON.parse(readFileSync(cataloguePath(join(out, "client")), "utf8")) as PublicCatalogue;
+  const catFile = join(out, "drawing-rules.catalogue.json");
+  execFileSync("bun", [join(repo, "packages/pipeline/src/cli/export.ts"), catFile], { cwd: repo });
+  const catalogue = JSON.parse(readFileSync(catFile, "utf8")) as PublicCatalogue;
   const sets = loadDrawings(repo, catalogue.models).sets;
   const scales = drawingScales(catalogue.models, sets);
   return drawingScaleCss(scales) + listingGeometryCss(catalogue.models, sets, scales);
