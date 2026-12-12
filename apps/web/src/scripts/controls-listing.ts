@@ -12,23 +12,26 @@ if (first && window.IntersectionObserver) {
     { rootMargin: "160px" },
   );
   // Decoding can finish while the next document is in flight. Don't start another card on the departing page.
+  let leaving = false;
   const leave = () => {
-    root.hold = "leaving";
+    leaving = true;
   };
   addEventListener("beforeunload", leave);
   function release() {
     removeEventListener("beforeunload", leave);
-    if (root.hold !== "leaving") delete root.hold;
+    if (!leaving) delete root.hold;
     nearby.disconnect();
     for (const image of images) image.loading = "lazy";
   }
   root.hold = "1";
   for (const card of later) nearby.observe(card);
-  setTimeout(() => {
-    // A cancelled navigation or a cached page must not keep the hold.
-    delete root.hold;
+  // A cancelled navigation, or a page the Back button brings back from memory, must not keep the hold.
+  const show = () => {
+    leaving = false;
     release();
-  }, 5000);
+  };
+  setTimeout(show, 5000);
+  addEventListener("pageshow", (event) => event.persisted && show());
   void Promise.all(
     images.map((image) => {
       image.fetchPriority = "high";

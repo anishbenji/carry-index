@@ -134,3 +134,16 @@ test("finishing the first card while leaving does not start the next card's down
   expect(await page.locator(next).first().isVisible()).toBe(false);
   expect(requests).toEqual([]);
 });
+
+test("a page brought back from memory shows the later cards' drawings at once", async ({ page }) => {
+  // The first card never finishes, so only the return itself or the five-second fallback can show them.
+  await page.route("**/edx-sketch-back.svg", () => {});
+  await gotoReady(page, "/backpacks");
+  await expect(page.locator(next).first()).toBeHidden();
+  await page.evaluate(() => window.dispatchEvent(new Event("beforeunload")));
+  const shown = await page.evaluate((selector) => {
+    window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+    return getComputedStyle(document.querySelector(selector) as Element).display !== "none";
+  }, next);
+  expect(shown).toBe(true);
+});

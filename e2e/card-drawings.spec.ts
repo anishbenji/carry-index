@@ -488,3 +488,24 @@ for (const path of ["/backpacks", "/uhmwpe-backpacks"]) {
     }
   });
 }
+
+for (const path of ["/backpacks", "/uhmwpe-backpacks"])
+  test(`at a very small text size the drawings on a wide ${path} stay inside their column`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Page.enable");
+    await cdp.send("Page.setFontSizes", { fontSizes: { standard: 9 } });
+    await gotoReady(page, path);
+    await expect(page.locator("html")).toHaveCSS("font-size", "9px");
+    const cards = page.locator("li.card:has(.drawing-strip)");
+    expect(await cards.count()).toBeGreaterThan(0);
+    for (const card of await cards.all()) {
+      await card.scrollIntoViewIfNeeded();
+      const past = await card.locator(".draw").evaluate((column) => {
+        const box = column.getBoundingClientRect();
+        return [...column.querySelectorAll(".im")].map((el) => el.getBoundingClientRect().right - box.right);
+      });
+      expect(past.length).toBeGreaterThan(0);
+      for (const distance of past) expect(distance).toBeLessThanOrEqual(0.5);
+    }
+  });

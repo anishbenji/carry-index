@@ -1038,7 +1038,8 @@ th[aria-sort="descending"] .sort-ind::after {
 }
 @supports (zoom: calc(1px / 1px)) {
   .listing-draw {
-    --z: max(var(--mz, 0.5), calc((100cqw - 2.75rem) / var(--pair)));
+    /* No minimum here: only the phone strip can scroll to a drawing wider than its column. */
+    --z: calc((100cqw - 2.75rem) / var(--pair));
   }
 }
 @media screen and (max-width: 899px) {
