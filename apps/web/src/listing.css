@@ -1001,22 +1001,17 @@ th[aria-sort="descending"] .sort-ind::after {
 :where(.compact-versions) {
   align-self: start;
 }
-.bhero {
-  padding: 1rem 0;
+.bhero,
+.bpacks .controls {
+  padding: calc(0.735rem + 0.46vw) 0;
 }
 .bpacks {
-  padding-top: 1rem;
+  padding-top: calc(0.735rem + 0.46vw);
 }
 .bhero p,
 .bhero .jump ul,
 .bpacks > :not(h2) {
-  margin-top: 0.45rem;
-}
-.bhero .jump ul + ul {
-  margin-top: 0.25rem;
-}
-.bpacks .listing-controls {
-  padding: 0.4rem 0;
+  margin-top: calc(0.735rem + 0.46vw);
 }
 
 /* Every to-scale view keeps one space below its drawing box: the width line's (`--r`), plus the back view's
