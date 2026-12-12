@@ -144,6 +144,22 @@ describe("backpack listing", () => {
     },
   );
 
+  it("credits only makers and collaborators of the backpacks shown", () => {
+    const references = {
+      ...CATALOGUE.references,
+      makers: [...CATALOGUE.references.makers, { name: "Other Maker", url: "https://other.example.net" }],
+    };
+    const dispose = render(
+      () => <BackpacksPage models={[{ ...base, collab: "Second Maker" }]} drawings={{}} references={references} />,
+      document.body,
+    );
+    expect([...document.querySelectorAll("#about .refs a")].map((a) => a.textContent)).toEqual([
+      "Example Maker",
+      "Second Maker",
+    ]);
+    dispose();
+  });
+
   it("keeps price ranges separate by currency and qualifies the table only for all-UHMWPE builds", () => {
     const mixed = [
       {

@@ -45,6 +45,7 @@ export function BackpacksPage(props: {
   treatment?: BackpackTreatment;
 }) {
   const models = modelsByLightest(props.models);
+  const makerNames = new Set(models.flatMap((model) => [model.brand, model.collab]));
   const scales = props.drawingScales ?? drawingScales(models, props.drawings);
   const treatment = props.treatment ?? "slim";
   const priced = singleCurrency(models) !== null;
@@ -198,16 +199,14 @@ export function BackpacksPage(props: {
             Full comparison table
           </h2>
           <ComparisonKey priced={priced} />
-          <div class="lede range-note">
-            <p>
-              {allUhmwpe ? "Weights and prices cover UHMWPE versions only. " : ""}The lightest version is not always the
-              cheapest.
-            </p>
-          </div>
+          <p class="lede range-note">
+            {allUhmwpe ? "Weights and prices cover UHMWPE versions only. " : ""}The lightest version is not always the
+            cheapest.
+          </p>
           <Comparison models={models} caption="Backpacks side by side" />
         </section>
       </Show>
-      <section id="about" class="about below" aria-labelledby="aboutH">
+      <section id="about" class="about" aria-labelledby="aboutH">
         <h2 class="about-h" id="aboutH">
           About and references
         </h2>
@@ -224,7 +223,9 @@ export function BackpacksPage(props: {
             <RefList
               id="ref-makers"
               title="Makers"
-              items={makers().map((m) => ({ name: m.name, title: null, url: m.url }))}
+              items={makers()
+                .filter((m) => makerNames.has(m.name))
+                .map((m) => ({ name: m.name, title: null, url: m.url }))}
             />
           )}
         </Show>

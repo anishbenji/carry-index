@@ -131,11 +131,15 @@ function emittedDrawingRules(emitted: readonly string[]): string {
   return baseAlignCss(loadDrawings(repo, approved).sets);
 }
 
+function realCatalogue(out: string): PublicCatalogue {
+  const catFile = join(out, "export.catalogue.json");
+  execFileSync("bun", [join(repo, "packages/pipeline/src/cli/export.ts"), catFile], { cwd: repo });
+  return JSON.parse(readFileSync(catFile, "utf8")) as PublicCatalogue;
+}
+
 /** The scale table is computed from the same complete export that both listings receive. */
 function emittedDrawingScaleRules(out: string): string {
-  const catFile = join(out, "drawing-rules.catalogue.json");
-  execFileSync("bun", [join(repo, "packages/pipeline/src/cli/export.ts"), catFile], { cwd: repo });
-  const catalogue = JSON.parse(readFileSync(catFile, "utf8")) as PublicCatalogue;
+  const catalogue = realCatalogue(out);
   const sets = loadDrawings(repo, catalogue.models).sets;
   const scales = drawingScales(catalogue.models, sets);
   return drawingScaleCss(scales) + listingGeometryCss(catalogue.models, sets, scales);
@@ -305,6 +309,21 @@ describe("staticSite", () => {
     // A count with a fixed message: a raw grade label would reach the public CI log before the deploy privacy scan.
     const uncovered = [...linked].filter((grade) => !covered.has(grade)).length;
     expect(uncovered, "linked fabric grades missing from FAMILIES styles in src/pages.tsx").toBe(0);
+  }, 30_000);
+
+  it("covers every live backpack shell fabric in the /backpacks family cards", () => {
+    const builds = realCatalogue(outFolder())
+      .models.filter((model) => model.category === "backpack")
+      .flatMap((model) => model.builds);
+    expect(builds.length).toBeGreaterThan(0);
+    const covered = new Set<string>(FAMILIES.flatMap((family) => family.styles));
+    const missing = builds.filter(
+      (build) => build.shellFabrics.length === 0 || build.shellFabrics.some(({ style }) => !covered.has(style)),
+    );
+    expect(
+      missing.length,
+      "Every live backpack build needs shell fabrics with matching styles in FAMILIES in src/pages.tsx",
+    ).toBe(0);
   }, 30_000);
 
   it("marks only quoted citation titles with data-cite, the copy-voice exemption (security review r4 + security-sol P2)", async () => {
