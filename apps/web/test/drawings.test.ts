@@ -672,6 +672,15 @@ describe("gridDrawing", () => {
     }
   });
 
+  it("serves the EDX back on the smaller grid while protecting other collapsing outlines", () => {
+    const before = cleanDrawing(readFileSync(`${REPO}${drawingFile("edx", "back")}`, "utf8"));
+    const after = servedDrawing(before);
+    expect(viewBoxOf(after)).toEqual(viewBoxOf(before).map((n) => n * 3));
+    expect(edgeBytes(after)).toBeLessThan(0.75 * edgeBytes(compactDrawing(before)));
+    const other = plain("M2089.6 1905 2089.5 1904.2 2089.6 1903.7 2089.8 1904.7Z", "1349 1674 907 1390");
+    expect(gridDrawing(other)).toBe(other);
+  });
+
   it("redraws most of the committed drawings, so the test above checks the grid", () => {
     const redrawn = committed.filter(({ file }) => {
       const before = cleanDrawing(readFileSync(`${REPO}${file}`, "utf8"));

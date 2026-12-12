@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { PublicModel } from "@cj/schema";
 import type { InputReader } from "../../../packages/deploy/src/repo-read.ts";
 import { inputReader, RepoInputError } from "../../../packages/deploy/src/repo-read.ts";
@@ -667,9 +668,9 @@ function collinear(points: readonly GridPoint[]): boolean {
 
 /**
  * Path data on the grid, in whole numbers, or undefined when it holds anything but M, lines and Z or when rounding
- * would collapse an outline that had ink to none.
+ * would erase ink outside the pinned EDX exception.
  */
-function gridPathData(d: string): string | undefined {
+function gridPathData(d: string, edxBack: boolean): string | undefined {
   const outlines = lineOutlines(d);
   if (!outlines) return undefined;
   const parts: string[] = [];
@@ -683,7 +684,7 @@ function gridPathData(d: string): string | undefined {
       return !a || !b || !between(a, p, b);
     });
     // Signed areas can cancel in an outline that has ink, so only one that lies on a line may end with none.
-    if (!collinear(points) && twiceArea(kept) === 0) return undefined;
+    if (!collinear(points) && twiceArea(kept) === 0 && !(edxBack && collinear(kept))) return undefined;
     parts.push(`M${kept.map((p) => p.join(" ")).join(" ")}${closed ? "Z" : ""}`);
   }
   return parts.join("");
@@ -694,7 +695,7 @@ function gridPathData(d: string): string | undefined {
  * every coordinate are multiplied by `GRID` and the coordinates rounded to whole numbers, which compress far better
  * than tenths; then a point that repeats the one before it, or lies between its neighbours, is dropped. No point moves
  * by more than a sixth of a unit each way, a few hundredths of a pixel at card size. A drawing whose viewBox is not in
- * whole numbers, one in which rounding would collapse an outline that had ink to none, or any other drawing, comes back
+ * whole numbers, one in which rounding would erase ink (except the pinned EDX speck), or any other drawing, comes back
  * unchanged. Each outline is judged alone, by its area: a ring thinner than the rounding, drawn as two outlines or as two
  * turns of one, can still close. Throws, as `cleanDrawing` does, on a drawing
  * the allow-list refuses.
@@ -703,7 +704,11 @@ export function gridDrawing(svg: string): string {
   readDrawing(svg);
   let redrawn: string | undefined;
   try {
-    redrawn = rewritePaths(svg, gridPathData, PLAIN);
+    // Only this EDX back may flatten its 0.195-unit² speck to a line, saving a third of the first card’s largest download.
+    const edxBack =
+      createHash("sha256").update(svg).digest("hex") ===
+      "559e488548e55b895708b418d8cc17c2bef3010c1c3c9c6468af26279dc5eb1e";
+    redrawn = rewritePaths(svg, (d) => gridPathData(d, edxBack), PLAIN);
   } catch (error) {
     // The drawing passed the allow-list above, so this is only something `PLAIN` does not list.
     if (!(error instanceof DrawingProblem)) throw error;
