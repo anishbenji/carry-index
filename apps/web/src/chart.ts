@@ -321,7 +321,7 @@ export function leaderLine(
   dot: { x: number; y: number; r: number },
   label: Pick<LabelSpec, "x" | "y" | "anchor">,
 ): Segment | null {
-  // The label's text box runs from 11 units above its baseline to 3 below (fitLabels uses the same box).
+  // The label's text box runs from 11 units above its baseline to 3 below.
   const boxTop = label.y - 11;
   const boxBottom = label.y + 3;
   if (dot.y >= boxTop && dot.y <= boxBottom) return null;
@@ -342,7 +342,7 @@ export function leaderLine(
   };
 }
 
-/** A chart label's width estimate: 7 px a character at the 13 px label size (the build cannot measure text). */
+/** A density caption's width estimate: 7 px a character at the 13 px label size (the build cannot measure text). */
 const CHAR_WIDTH = 7;
 
 export interface LabelSpec {
@@ -350,11 +350,6 @@ export interface LabelSpec {
   x: number;
   y: number;
   anchor: "start" | "end";
-}
-
-export interface FittedLabel extends LabelSpec {
-  /** The full text, kept for a `<title>` when `text` was cut. */
-  full: string;
 }
 
 interface Box {
@@ -365,43 +360,6 @@ interface Box {
 }
 
 const hit = (a: Box, b: Box): boolean => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
-
-/**
- * v29's label rule, worked out at build time: a label that would run off the plot or into a dot or a label placed
- * before it is cut with "…", whole words first, then letters, never below three letters. Labels are placed in order.
- */
-export function fitLabels(
-  labels: readonly LabelSpec[],
-  dots: readonly { x: number; y: number; r: number }[],
-  bounds: { left: number; right: number; top: number },
-): FittedLabel[] {
-  const dotBoxes = dots.map((d) => ({ x: d.x - d.r, y: d.y - d.r, w: 2 * d.r, h: 2 * d.r }));
-  const placed: Box[] = [];
-  return labels.map((label) => {
-    const box = (text: string): Box => {
-      const w = text.length * CHAR_WIDTH;
-      return { x: label.anchor === "end" ? label.x - w : label.x, y: label.y - 11, w, h: 14 };
-    };
-    const bad = (text: string): boolean => {
-      const b = box(text);
-      return (
-        b.x < bounds.left - 2 ||
-        b.x + b.w > bounds.right + 2 ||
-        b.y < bounds.top - 2 ||
-        placed.some((p) => hit(b, p)) ||
-        dotBoxes.some((d) => hit(b, d))
-      );
-    };
-    const trim = (text: string) => `${text.replace(/[\s·,-]+$/, "")}…`;
-    const full = label.text;
-    let text = full;
-    const words = full.split(" ");
-    for (let k = words.length - 1; bad(text) && k >= 1; k--) text = trim(words.slice(0, k).join(" "));
-    for (let n = text.length - 1; bad(text) && n >= 3; n--) text = trim(full.slice(0, n));
-    placed.push(box(text));
-    return { ...label, text, full };
-  });
-}
 
 /** Reserve the wider names first, with a stable tie break independent of listing order.
  * Both sets of ray captions need clearance because changing units never moves the bags. */

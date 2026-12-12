@@ -236,13 +236,16 @@ fabric family notes) is in `src/pages.tsx`.
   signal-coloured square on the dot's centre and size, packable a purple ring; the legend's swatches match. A model's
   other builds take the smaller size (`dot-2`) in the same shape, and its range bar takes its class colour
   (`vbar c-<class>`).
-- `src/chart.ts` lays out the chart at build time as inline SVG: axes rounded out to 5 L and 200 g steps, lines of
-  equal grams per litre clipped to the plot, and v29's label rule (a label that would hit the edge, a model's main
-  dot or an earlier label is cut with "…", the full name kept in a `<title>`), with text widths estimated at 7 px a
-  character. As v29, the density lines are slots: slot i is the i-th line in whichever unit is showing, ten in
+- `src/chart.ts` lays out both charts at build time. The axes round out to 5 L and 200 g steps.
+  Longer model names get space first, with ties broken by model slug. Each full name stays inside the plot
+  and clear of other names, dots, weight ranges and the density captions for both unit systems. Grid and
+  density lines are clipped around the name boxes. A short leader points toward a displaced name.
+  If a dense catalogue runs out of room, the build doubles the height and recalculates the geometry,
+  label positions and CSS angles together. Filtering dims a weight range when either end has no matching version.
+  Each density slot holds the corresponding line in whichever unit is showing, ten in
   metric (60 down to 15 g/L in fives) and nine in imperial (7, 8, 9, 10, 11, 12, 15, 20 and 30 L/lb; in imperial the
   tenth slot sits on the last line, unseen). Each slot is a group of class `r<metric rate> s<i>` that takes its
-  colour token in both units (`--ray-<rate>` in `src/listing.css`, red for heavy to teal for light, with dark values,
+  colour token in both units (`--y` in `src/listing.css`, red for heavy to teal for light, with dark values,
   each line at 3:1 or more against the page as painted), and a unit with no line for it adds `no-m` or `no-i`. Every
   density line passes through the data origin, so each slot is drawn as one long line from the origin, clipped to the
   plot (`#chartPlot`), and the stylesheet turns it to the slot's angle for the unit showing: `--a-m` or `--ai`,

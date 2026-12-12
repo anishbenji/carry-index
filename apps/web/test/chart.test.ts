@@ -5,12 +5,12 @@ import {
   chartGeometry,
   chartPoints,
   chartSlotCss,
-  fitLabels,
   GRAMS_PER_POUND,
   IMPERIAL_RATES,
   leaderLine,
   METRIC_RATES,
   modelDots,
+  placeNames,
   rangeBars,
 } from "../src/chart.ts";
 import { CATALOGUE } from "./fixtures.ts";
@@ -119,33 +119,56 @@ describe("chartGeometry", () => {
   });
 });
 
-describe("fitLabels", () => {
-  const bounds = { left: 0, right: 400, top: 0 };
-  const label = (text: string, x: number, anchor: "start" | "end" = "start") => ({ text, x, y: 100, anchor });
+describe("placeNames", () => {
+  const geometry = chartGeometry(points);
+  const left = { x: 75, y: 140, r: 6 };
+  const right = { x: 820, y: 140, r: 6 };
+  const names = [
+    { model: "travel", text: "CIVIC Travel Bag 26L", dot: left },
+    { model: "light", text: "Superlite Backpack 34L", dot: right },
+    { model: "hugger", text: "Weigh Lighter Hugger 30L", dot: left },
+  ];
 
-  it("keeps a label that touches nothing", () => {
-    expect(fitLabels([label("CIVIC Travel Bag 26L", 10)], [], bounds).map((l) => l.text)).toEqual([
-      "CIVIC Travel Bag 26L",
-    ]);
+  it("keeps complete names inside both edges and separates names sharing a dot", () => {
+    const labels = placeNames(names, [left, right], [], geometry);
+    expect(labels?.map((l) => l.text)).toEqual(names.map((n) => n.text));
+    for (const { box } of labels ?? []) {
+      expect(box.x).toBeGreaterThan(CHART_SIZE.left);
+      expect(box.x + box.w).toBeLessThan(CHART_SIZE.width - CHART_SIZE.right);
+      expect(box.y).toBeGreaterThan(CHART_SIZE.top);
+      expect(box.y + box.h).toBeLessThan(geometry.height - CHART_SIZE.bottom);
+      for (const { box: other } of labels ?? []) {
+        if (box !== other)
+          expect(
+            box.x + box.w <= other.x ||
+              other.x + other.w <= box.x ||
+              box.y + box.h <= other.y ||
+              other.y + other.h <= box.y,
+          ).toBe(true);
+      }
+    }
   });
 
-  it("drops whole words from the end, with an ellipsis, until the label clears a dot", () => {
-    // 7 px a character: "CIVIC Travel…" ends at 10 + 13 * 7 = 101, short of the dot's left edge at 104.
-    const [fitted] = fitLabels([label("CIVIC Travel Bag 26L", 10)], [{ x: 110, y: 96, r: 6 }], bounds);
-    expect(fitted?.text).toBe("CIVIC Travel…");
-    expect(fitted?.full).toBe("CIVIC Travel Bag 26L");
+  it("avoids secondary dots and range bars as well as the named dot", () => {
+    const small = { x: 145, y: left.y, r: 3.2 };
+    const bar = { x: 185, y: 110, width: 11, height: 60, rx: 5.5, litres: 20, lightestGrams: 700, heaviestGrams: 800 };
+    const byDot = placeNames(names.slice(0, 1), [left, small], [], geometry)?.[0];
+    const byBar = placeNames(names.slice(0, 1), [left], [bar], geometry)?.[0];
+    if (!byDot || !byBar) throw new Error("expected a placed name beside each obstacle");
+    const { box } = byBar;
+    expect(box.x >= bar.x + bar.width || box.y + box.h <= bar.y || box.y >= bar.y + bar.height).toBe(true);
+    expect(
+      byDot.box.x >= small.x + small.r ||
+        byDot.box.y + byDot.box.h <= small.y - small.r ||
+        byDot.box.y >= small.y + small.r,
+    ).toBe(true);
   });
 
-  it("cuts a label that runs past the plot's edge, measuring an end-anchored label leftwards", () => {
-    const [right] = fitLabels([label("Weigh Lighter Hugger 30L", 300)], [], bounds);
-    expect(right?.text).toBe("Weigh Lighter…");
-    const [left] = fitLabels([label("Superlite Backpack 34L", 100, "end")], [], bounds);
-    expect(left?.text).toBe("Superlite…");
-  });
-
-  it("keeps a later label off one already placed, and never cuts below three letters", () => {
-    const fitted = fitLabels([label("Travel Pack 4 28L", 10), label("Pack", 20), label("CT15 Plus", 0)], [], bounds);
-    expect(fitted.map((l) => l.text)).toEqual(["Travel Pack 4 28L", "Pac…", "CT1…"]);
+  it("reserves the same places for tied names in either listing order", () => {
+    const tied = names.map((n) => ({ ...n, text: "Travel Pack", dot: left }));
+    const forward = placeNames(tied, [left], [], geometry);
+    expect(forward).toHaveLength(3);
+    expect(placeNames(tied.toReversed(), [left], [], geometry)?.reverse()).toEqual(forward);
   });
 });
 
