@@ -149,11 +149,10 @@ export function initDirectory(doc: Document): void {
     });
     if (chartMarks.length > 0) {
       for (const mark of chartMarks) {
-        const vList = mark.dataset.v?.split(" ").map((v) => `${mark.dataset.m}/${v}`);
-        const dim = vList?.length
-          ? mark.classList.contains("vbar")
-            ? vList.filter((v) => visibleVersions.has(v)).length < 2
-            : !vList.some((v) => visibleVersions.has(v))
+        // A dot needs one matching version. A bar needs one at each end, with endpoints separated by |.
+        const groups = mark.dataset.v?.split("|");
+        const dim = groups
+          ? groups.some((group) => !group.split(" ").some((v) => visibleVersions.has(`${mark.dataset.m}/${v}`)))
           : !visibleModels.has(mark.dataset.m ?? "");
         mark.classList.toggle("dimmed", dim);
       }

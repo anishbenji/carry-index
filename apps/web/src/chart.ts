@@ -235,6 +235,9 @@ export function chartPoints(models: readonly PublicModel[]): Point[] {
 const BAR_WIDTH = 11;
 
 export interface RangeBar {
+  litres: number;
+  lightestGrams: number;
+  heaviestGrams: number;
   x: number;
   y: number;
   width: number;
@@ -261,6 +264,9 @@ export function rangeBars(models: readonly (readonly Point[])[], geometry: Pick<
       const low = geometry.y(lightestGrams);
       return [
         {
+          litres,
+          lightestGrams,
+          heaviestGrams: heaviest,
           x: round1(geometry.x(litres) - half),
           y: round1(high - half),
           width: BAR_WIDTH,

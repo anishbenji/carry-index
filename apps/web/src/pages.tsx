@@ -165,11 +165,14 @@ export function Chart(props: { models: readonly PublicModel[]; backpacks?: boole
   const bars = props.models.flatMap((model) => {
     const versions = modelSummary(model).versions;
     return rangeBars([versions.map(point)], g).map((bar) => {
-      const cx = Math.round((bar.x + bar.width / 2) * 10) / 10;
-      const v = versions
-        .filter((b) => g.x(b.capacityLitres) === cx)
-        .map((b) => b.slug)
-        .join(" ");
+      const v = [bar.lightestGrams, bar.heaviestGrams]
+        .map((grams) =>
+          versions
+            .filter((b) => b.capacityLitres === bar.litres && b.weightGrams === grams)
+            .map((b) => b.slug)
+            .join(" "),
+        )
+        .join("|");
       return { ...bar, model: model.slug, v, c: model.buildClass };
     });
   });

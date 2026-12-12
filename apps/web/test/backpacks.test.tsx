@@ -46,6 +46,32 @@ afterEach(() => {
 });
 
 describe("backpack listing", () => {
+  it.each([
+    [800, 800, 1000, true],
+    [800, 900, 1000, true],
+    [900, 1000, 800, true],
+    [800, 1000, 800, false],
+  ] as const)("checks both endpoints with nylon at %i and %i g and UHMWPE at %i g", (a, b, c, dim) => {
+    const weights = [a, b, c].map(
+      (weightGrams, i): PublicBuild => ({
+        ...build,
+        weightGrams,
+        capacityLitres: 24,
+        slug: `variant-${i}`,
+        fabric: i === 2 ? "uhmwpe" : "nylon",
+      }),
+    );
+    history.replaceState(null, "", "/backpacks?fabric=nylon");
+    const dispose = render(
+      () => <BackpacksPage models={[{ ...base, builds: weights }]} drawings={{}} />,
+      document.body,
+    );
+    initDirectory(document);
+    document.querySelector<HTMLButtonElement>("[data-facets-apply]")?.click();
+    expect(document.querySelector(".chart .vbar")?.classList.contains("dimmed")).toBe(dim);
+    dispose();
+  });
+
   it.each(["slim", "compact"] as const)(
     "matches a shared filter against the same version in %s cards and table",
     (treatment) => {
