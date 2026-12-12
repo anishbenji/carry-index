@@ -845,9 +845,12 @@ th[aria-sort="descending"] .sort-ind::after {
 /* On such a visit the table shows once all of it has arrived: a row that arrives late can widen a column and move the
    rows already painted. What follows it in its section, a status line, shows it has all arrived (`:last-child` would not
    do: Chromium matches it only once the whole section has). The card still arriving waits in the same way, as its later
-   drawings and switches move the earlier ones. A page cut off before then shows what did arrive after five seconds. */
+   drawings and switches move the earlier ones. On backpacks the ruler arrives before its placeholder and the side
+   view changes the pair’s centre. Keep the strip in layout but out of sight until its caption arrives, even on
+   visits without a fragment. A page cut off before then shows what did arrive after five seconds. */
 @media screen {
-  :root[data-js*="#"] :is(.table-scroll, #packs:not(:has(+ *)) .card):not(:has(+ *)) {
+  :root[data-js*="#"] :is(.table-scroll, #packs:not(:has(+ *)) .card):not(:has(+ *)),
+  .bpacks .drawing-strip:first-child:not(:has(+ *)) {
     visibility: hidden;
     animation: table-shown 0s 5s forwards;
   }
@@ -998,6 +1001,24 @@ th[aria-sort="descending"] .sort-ind::after {
 :where(.compact-versions) {
   align-self: start;
 }
+.bhero {
+  padding: 1rem 0;
+}
+.bpacks {
+  padding-top: 1rem;
+}
+.bhero p,
+.bhero .jump ul,
+.bpacks > :not(h2) {
+  margin-top: 0.45rem;
+}
+.bhero .jump ul + ul {
+  margin-top: 0.25rem;
+}
+.bpacks .listing-controls {
+  padding: 0.4rem 0;
+}
+
 /* Every to-scale view keeps one space below its drawing box: the width line's (`--r`), plus the back view's
    overhang (`--hang`, from the build) where its body stands on the side's base line, so hanging straps clear the
    line and the label. The back ruler ends at the measured panel base. On the desktop the back pairs with the ¾, which
@@ -1136,21 +1157,4 @@ th[aria-sort="descending"] .sort-ind::after {
   .listing-draw .view-iso:only-child {
     margin-inline-start: 0;
   }
-}
-
-.bhero {
-  padding: 1rem 0;
-}
-.bpacks {
-  padding-top: 1rem;
-}
-.bhero :is(.thin, .hero-facts, .jump ul),
-.bpacks :is(.listing-controls, .cards, .dir-count) {
-  margin-top: 0.45rem;
-}
-.bhero .jump ul + ul {
-  margin-top: 0.25rem;
-}
-.bpacks .listing-controls {
-  padding: 0.4rem 0;
 }

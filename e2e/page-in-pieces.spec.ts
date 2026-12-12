@@ -124,3 +124,66 @@ test("every card shows its name, price and drawings once the listing has loaded"
   expect(without).toEqual([]);
   expect(await page.locator("#packs .card").count()).toBeGreaterThan(0);
 });
+
+for (const [name, marker] of [
+  ["height ruler", '<svg class="drawing-space"'],
+  ["front placeholder", "<img "],
+] as const) {
+  test(`the first backpack drawing stays stable when HTML pauses after the ${name}`, async ({ page, baseURL }) => {
+    if (!baseURL) throw new Error("no base URL");
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const response = await page.request.get("/backpacks");
+    const html = await response.text();
+    const front = html.indexOf('class="vw view-front"');
+    const cut = html.indexOf(marker, front);
+    expect(front).toBeGreaterThan(0);
+    expect(cut).toBeGreaterThan(front);
+    const release = Promise.withResolvers<void>();
+    const server = createServer((_req, res) => {
+      res.setHeader("Content-Type", "text/html; charset=utf-8");
+      res.write(html.slice(0, cut));
+      void release.promise.then(() => res.end(html.slice(cut)));
+    });
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    try {
+      await page.route(
+        (url) => url.origin === origin && url.pathname !== "/backpacks",
+        async (route) => {
+          const { pathname } = new URL(route.request().url());
+          await route.fulfill({ response: await route.fetch({ url: new URL(pathname, baseURL).href }) });
+        },
+      );
+      await page.goto(`${origin}/backpacks`, { waitUntil: "commit" });
+      const ruler = page.locator(".view-front .dh").first();
+      await ruler.waitFor({ state: "attached" });
+      await page.waitForFunction(() => performance.getEntriesByName("first-contentful-paint").length > 0);
+      await painted(page);
+      await expect(page.locator(".view-side")).toHaveCount(0);
+      const shifts = await page.evaluateHandle(() => {
+        const values: number[] = [];
+        new PerformanceObserver((list) => {
+          for (const entry of list.getEntries()) values.push((entry as PerformanceEntry & { value: number }).value);
+        }).observe({ type: "layout-shift", buffered: true });
+        return values;
+      });
+      release.resolve();
+      await page.waitForLoadState("load");
+      await expect(ruler).toBeVisible();
+      // Later cards stay lazy until scrolled into view. Only this strip is in the first viewport.
+      await page
+        .locator(".view-front img")
+        .first()
+        .evaluate(async (image) => {
+          await (image as HTMLImageElement).decode();
+          await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done))));
+        });
+      expect(await shifts.jsonValue()).toEqual([]);
+    } finally {
+      release.resolve();
+      await page.unrouteAll({ behavior: "wait" });
+      server.closeAllConnections();
+      server.close();
+    }
+  });
+}
