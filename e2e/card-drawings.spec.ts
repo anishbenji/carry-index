@@ -20,14 +20,26 @@ const syntheticViews: DrawingSet = {
   iso: { src: "/drawings/synthetic/sketch/iso.svg", width: 90, height: 100 },
 };
 
-async function fixture(page: Page, count = 4) {
+async function fixture(page: Page, count = 4, path = "/backpacks", measured = true) {
   const base = CATALOGUE.models[0];
   if (!base) throw new Error("Missing synthetic model");
-  const model = { ...base, slug: "example-pack", builds: base.builds.slice(0, 1) };
+  const builds = base.builds.slice(0, 1);
+  const model = {
+    ...base,
+    slug: "example-pack",
+    builds: measured
+      ? builds
+      : builds.map((build) => ({ ...build, dimensionsMm: null, dimensionsInches: null, dimensionsSource: null })),
+  };
   const drawing = Object.fromEntries(Object.entries(syntheticViews).slice(0, count)) as DrawingSet;
   const sets = { [model.slug]: drawing };
   const { render } = await loadRenderer(`${REPO}apps/web/`);
-  const body = render({ kind: "backpacks", models: [model], drawings: sets, treatment: "compact" });
+  const props = { models: [model], drawings: sets };
+  const body = render(
+    path === "/backpacks"
+      ? { kind: "backpacks", ...props, treatment: "compact" }
+      : { kind: "listing", ...props, section: CATALOGUE.section, references: CATALOGUE.references },
+  );
   await page.route("**/drawings/synthetic/**", (route) => {
     const drawing = Object.values(syntheticViews).find((view) => route.request().url().endsWith(view.src));
     if (!drawing) throw new Error("Unknown synthetic drawing");
@@ -36,7 +48,7 @@ async function fixture(page: Page, count = 4) {
       body: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${drawing.width} ${drawing.height}"><rect x="5" y="5" width="${drawing.width - 10}" height="${drawing.height - 10}" fill="none" stroke="black"/></svg>`,
     });
   });
-  await page.route("**/backpacks", async (route) => {
+  await page.route(`**${path}`, async (route) => {
     const response = await route.fetch();
     let html = (await response.text()).replace(/<body>[\s\S]*<\/body>/, () => `<body>${body}</body>`);
     const original = /<style>([\s\S]*?)<\/style>/.exec(html)?.[1];
@@ -52,6 +64,50 @@ async function fixture(page: Page, count = 4) {
     headers["content-security-policy"] =
       headers["content-security-policy"]?.replace(/style-src 'sha256-[^']+'/g, `style-src 'sha256-${hash}'`) ?? "";
     await route.fulfill({ response, headers, body: html });
+  });
+}
+
+for (const path of ["/backpacks", "/uhmwpe-backpacks"]) {
+  test(`a sketch without dimensions has four unobstructed views and no rules on ${path}`, async ({ page }, info) => {
+    const width = info.project.name.startsWith("phone") ? 390 : 1280;
+    await page.setViewportSize({ width, height: 900 });
+    await fixture(page, 4, path, false);
+    await gotoReady(page, path);
+    const draw = page.locator("li.card .draw");
+    await expect(draw.locator(".fig-cap")).toHaveText("Sketch");
+    await expect(draw.locator(".dim")).toHaveCount(0);
+    await draw.scrollIntoViewIfNeeded();
+    const strip = draw.locator(".drawing-strip");
+    await expect(strip.locator("img")).toHaveCount(4);
+    const layout = await strip.evaluate(async (el) => {
+      const images = [...el.querySelectorAll("img")];
+      await Promise.all(images.map((image) => image.decode()));
+      const bounds = el.getBoundingClientRect();
+      const boxes = images.map((image) => image.getBoundingClientRect());
+      return {
+        fits: el.scrollHeight === el.clientHeight && (innerWidth === 390 || el.scrollWidth === el.clientWidth),
+        clear: boxes.every((box, i) => {
+          const label = images[i]?.closest(".vw")?.querySelector(".vlab")?.getBoundingClientRect();
+          return (
+            box.width > 0 &&
+            box.height > 0 &&
+            box.top >= bounds.top &&
+            label &&
+            box.bottom <= label.top &&
+            label.bottom <= bounds.bottom &&
+            boxes.every(
+              (other) =>
+                other === box ||
+                box.right <= other.left ||
+                other.right <= box.left ||
+                box.bottom <= other.top ||
+                other.bottom <= box.top,
+            )
+          );
+        }),
+      };
+    });
+    expect(layout).toEqual({ fits: true, clear: true });
   });
 }
 

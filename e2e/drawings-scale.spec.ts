@@ -374,3 +374,73 @@ test("each bag page's front, side and back views stand their bodies on one base 
   }
   expect(placed).toBeGreaterThan(0);
 });
+
+for (const path of ["/backpacks", LISTING]) {
+  test(`the back has its own rules and hanging straps clear the width row on ${path}`, async ({ page }, info) => {
+    const phone = info.project.name.startsWith("phone");
+    await page.setViewportSize({ width: phone ? 390 : 1280, height: 900 });
+    await page.goto(path);
+    const dragonfly = page.locator("#bag-ula-dragonfly-30l .drawing-strip");
+    const bodies = await measure(dragonfly, "dfly");
+    expect(drawn(bodies)).toEqual(["back", "front", "side"]);
+    const spread = (values: number[]) => Math.max(...values) - Math.min(...values);
+    if (phone) {
+      expect(spread(bodies.map((m) => m.base))).toBeLessThanOrEqual(1);
+      expect(spread(bodies.map((m) => m.base - m.body))).toBeLessThanOrEqual(1);
+    }
+
+    for (const strip of await page.locator("li.card .drawing-strip").all()) {
+      const geometry = await strip.evaluate((strip) => {
+        const slug = strip.closest("li")?.getAttribute("data-model");
+        const rect = (selector: string) => {
+          const el = strip.querySelector(selector);
+          if (!el) throw Error(`${slug}: missing ${selector}`);
+          return el.getBoundingClientRect();
+        };
+        const images = [...strip.querySelectorAll("img")].map((img) => img.getBoundingClientRect());
+        const lines = [...strip.querySelectorAll(".dim")].filter((line) =>
+          line.checkVisibility({ visibilityProperty: true }),
+        );
+        const widths = lines.filter((line) => line.matches(".dw"));
+        const side = rect(".view-side img");
+        const back = rect(".view-back .im");
+        const ruler = rect(".view-back .dh");
+        return {
+          slug,
+          widths: widths.map((line) => line.parentElement?.querySelector(".vlab")?.textContent),
+          row: widths.map((line) => line.getBoundingClientRect().top),
+          heights: lines
+            .filter((line) => line.matches(".dh"))
+            .map((line) => line.closest(".vw")?.querySelector(".vlab")?.textContent),
+          end: ruler.bottom - back.bottom,
+          length: ruler.height - side.height,
+          clearance: rect(".view-back .dw").top - rect(".view-back img").bottom,
+          overlaps: lines
+            .filter((line) => {
+              const box = line.getBoundingClientRect();
+              return images.some(
+                (img) => box.left < img.right && box.right > img.left && box.top < img.bottom && box.bottom > img.top,
+              );
+            })
+            .map((line) => line.textContent),
+          iso: rect(".view-iso img").height,
+          footprint: rect(".view-side .dw").bottom - side.top,
+          mean: images.slice(0, 3).reduce((sum, image) => sum + image.height, 0) / 3,
+        };
+      });
+      const label = `${path} ${geometry.slug}`;
+      expect(geometry.widths, label).toEqual(["Front", "Side", "Back"]);
+      expect(geometry.heights, label).toEqual(phone ? ["Front"] : ["Front", "Back"]);
+      expect(geometry.overlaps, label).toEqual([]);
+      expect(geometry.clearance, label).toBeGreaterThanOrEqual(0);
+      if (phone) {
+        expect(spread(geometry.row), label).toBeLessThanOrEqual(1);
+        expect(Math.abs(geometry.iso - geometry.footprint), label).toBeLessThanOrEqual(1);
+      } else {
+        expect(Math.abs(geometry.end), label).toBeLessThanOrEqual(1);
+        expect(Math.abs(geometry.length), label).toBeLessThanOrEqual(1);
+        expect(Math.abs(geometry.iso - geometry.mean), label).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+}
