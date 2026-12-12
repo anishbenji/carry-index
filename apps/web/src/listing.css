@@ -982,7 +982,7 @@ th[aria-sort="descending"] .sort-ind::after {
 }
 /* Every to-scale view keeps one space below its drawing box: the width line's (`--rule`), plus the back view's
    overhang (`--back-hang`, from the build) where its body stands on the side's base line, so hanging straps clear the
-   line and the label. The back's height line starts at that base line. On the desktop the back pairs with the ¾, which
+   line and the label. The back's height line ends at its body's base, as the front's does. On the desktop the back pairs with the ¾, which
    reserves the same space to share its base. */
 .listing-draw {
   justify-content: flex-start;
@@ -1021,9 +1021,6 @@ th[aria-sort="descending"] .sort-ind::after {
 }
 .listing-draw .view-back .im {
   margin-bottom: var(--rule-drop);
-}
-.listing-draw .view-back .dh {
-  bottom: calc(0px - var(--rule-drop));
 }
 .listing-draw .view-iso .im {
   margin-bottom: calc(var(--rule) + var(--rule-drop));
