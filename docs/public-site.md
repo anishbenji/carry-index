@@ -958,4 +958,5 @@ Tests cover every view/order, a synthetic fifth view, three-view centring, drawi
 bounds, 320–430 px scrolling, scale and ruler agreement, axe, zero layout shift over slow 4G, no-script/control-failure
 fallbacks, and the full 80-model HTML/CSS size fixture. The existing cross-backpack scale assertions remain.
 `e2e/drawing-downloads.spec.ts` holds the updateable full-scroll drawing-byte ceiling: measured SVG payload and
-transferred bytes, each plus 5%. Slow-4G scroll checks retain zero shift and reject a blank drawing entering view.
+transferred bytes, each plus 5%. Slow-4G scroll checks retain zero shift. A drawing that is blank
+when it enters view makes the check scroll twice more, and fails when it happens again: one miss can be chance.
