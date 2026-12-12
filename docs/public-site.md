@@ -926,7 +926,8 @@ at the top, and desktop drawings have no inner scrolling. On phones the same vie
 at the top of the card, with no vertical scroll. Script adds a named keyboard region only while a strip overflows;
 desktop strips have no extra landmark or tab stop. Static strips use native scroll-box keyboard access. The no-script
 phone audit records axe's `scrollable-region-focusable` warning; Chromium's native Tab and arrow-key checks pass.
-All views are lazy. Empty SVG boxes reserve each image's geometry. The first card can fetch while the header loads;
+All views are lazy. Empty SVG boxes reserve each image's geometry. The first card starts fetching with the deferred
+controls import, after the initial paint;
 later cards keep #165's controls-loading gate and fallback.
 The fallback still reveals images when scripts are disabled or preferences controls fail. D232's normal and contrast
 palettes apply to every view. Captions name the view; the perspective caption is just “¾”. Drawings without

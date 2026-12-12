@@ -492,8 +492,8 @@ th[aria-sort="descending"] .sort-ind::after {
 .cards > .card {
   min-width: 0;
 }
-/* The first card must be ready when a reader scrolls past the header on a slow connection. */
-[data-facet-list] > .card:first-child {
+/* Start the first card alongside the deferred controls request, after the initial paint. */
+:root[data-drawings] [data-facet-list] > .card:first-child {
   --backpack-drawing-display: block;
 }
 .card-link {
@@ -1094,6 +1094,12 @@ th[aria-sort="descending"] .sort-ind::after {
 .drawing-strip:focus-visible {
   outline: 2px solid var(--signal);
   outline-offset: -2px;
+}
+@media (forced-colors: active) {
+  /* Contrast state changes stay immediate, including cards paused by content-visibility. */
+  .cards .pill {
+    transition: none;
+  }
 }
 @media (min-width: 900px) {
   .listing-draw .view-iso:only-child {

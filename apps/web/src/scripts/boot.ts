@@ -98,18 +98,24 @@ const TAIL = "}catch{}}";
 function composeBoot(units: boolean, controlsPath?: string): string {
   const hasPath = controlsPath !== undefined;
   const bag = units && controlsPath?.includes("/controls-bag-");
+  const listing = controlsPath?.includes("/listing-controls-");
   if (hasPath && !SCRIPT_PATH.test(controlsPath)) {
     throw new Error(`the controls path ${JSON.stringify(controlsPath)} must be a hashed /assets/*.js file`);
   }
   // `g` imports the module, once. `h` waits for the next frame and a task after it, or, on a hidden page (which runs
   // no frames), calls `g` at once. `h` runs on the load event and `LOAD_CAP` ms after each ready state change, so a
-  // stalled image or font cannot hold the module back.
+  // stalled image or font cannot hold the module back. Listing drawings share that postpaint start marker.
   const vars = [
     "D=document",
     "S=D.documentElement.dataset",
     ...(units || hasPath ? ["A=requestAnimationFrame"] : []),
     ...(hasPath
-      ? ["T=setTimeout", "s", `g=()=>s||=import("${controlsPath}")`, "h=onload=()=>D.hidden?g():A(()=>T(g))"]
+      ? [
+          "T=setTimeout",
+          "s",
+          `g=()=>s||=${listing ? "(S.drawings=1," : ""}import("${controlsPath}")${listing ? ")" : ""}`,
+          "h=onload=()=>D.hidden?g():A(()=>T(g))",
+        ]
       : []),
     ...(units ? ['L=()=>D.readyState>"k"', "u", "f", "p"] : []),
     "l",
