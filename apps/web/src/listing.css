@@ -957,8 +957,8 @@ th[aria-sort="descending"] .sort-ind::after {
 [data-facet-list] .dviews img {
   display: var(--backpack-drawing-display, block);
 }
-/* Later cards defer requests until controls appear, with a fallback if the controls never load. */
-:root[data-js]:has([data-controls="prefs"][hidden]) [data-facet-list] {
+/* Keep one fallback clock running through the controls reveal and the first card’s download. */
+:root[data-js]:is(:has([data-controls="prefs"][hidden]), [data-hold]) [data-facet-list] {
   --backpack-drawing-display: none;
   animation: backpack-drawings-shown 0s 5s forwards;
 }
