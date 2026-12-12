@@ -4,6 +4,7 @@
 - **Amends:** the pull-request rows of the [two-speed-budgets amendment](0017-two-speed-budgets-warn.md) to
   [ADR-0017](../0017-budgets.md). Which budgets can warn, every budget number, the page list, the run count and the
   `main` and live rows stay the same.
+- **Amended by:** [the empty-redirects amendment](0017-empty-redirects.md): an empty `_redirects` on both sides matches.
 - **Source:** work item #96b
 
 ## Context
