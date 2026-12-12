@@ -1,12 +1,13 @@
 import { expect, test } from "@playwright/test";
+import { scrollDrawings } from "./drawing-scroll.ts";
 import { gotoReady } from "./ready.ts";
 
 const next = "#bag-db-weigh-lighter-hugger-30l .draw img";
 const first = "#bag-matador-edx";
 
 for (const action of ["load", "error", "nearby", "jump", "filter", "sort", "fallback"]) {
-  test(`later backpack drawings wait for the first card until ${action}`, async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 900 });
+  test(`later backpack drawings wait for the first card until ${action}`, async ({ page }, info) => {
+    await page.setViewportSize({ width: info.project.name.startsWith("phone") ? 390 : 1280, height: 900 });
     const blocked = Promise.withResolvers<void>();
     const later: string[] = [];
     page.on("request", (request) => {
@@ -79,4 +80,31 @@ test.describe("without scripts", () => {
     await page.goto("/backpacks");
     await expect(page.locator(next).first()).toBeVisible();
   });
+});
+
+test("a clipped perspective starts without a sideways swipe before the fallback", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  // Model a browser that defers a horizontally clipped lazy image until explicitly requested.
+  await page.route("**/edx-sketch-iso.svg", async (route) => {
+    await page.waitForFunction(
+      () => document.querySelector<HTMLImageElement>("#bag-matador-edx .view-iso img")?.loading === "eager",
+    );
+    await route.continue();
+  });
+  await gotoReady(page, "/backpacks");
+  const iso = page.locator(`${first} .view-iso img`);
+  await expect(iso).not.toBeInViewport();
+  await expect
+    .poll(() => iso.evaluate((img) => (img as HTMLImageElement).naturalWidth), { timeout: 3000 })
+    .toBeGreaterThan(0);
+  await expect(page.locator(next).first()).toBeVisible();
+});
+
+test("the scroll check counts a hidden drawing whose reserved space is visible", async ({ page }) => {
+  await page.setContent(
+    '<ul><li class="card"><div class="draw drawing-strip"><div class="im" style="width:100px;height:100px"><img hidden src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22/%3E" alt=""></div></div></li></ul>',
+  );
+  const img = page.locator("img");
+  await img.evaluate((el) => (el as HTMLImageElement).decode());
+  expect((await scrollDrawings(page)).blank).toEqual([await img.getAttribute("src")]);
 });

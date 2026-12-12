@@ -47,7 +47,9 @@ export async function scrollDrawings(page: Page) {
             }
           }
           for (const image of document.querySelectorAll<HTMLImageElement>("li.card .draw img")) {
-            const box = image.getBoundingClientRect();
+            const drawn = image.getBoundingClientRect();
+            const hidden = !drawn.width || !drawn.height;
+            const box = hidden ? (image.closest(".im")?.getBoundingClientRect() ?? drawn) : drawn;
             const clip = image.closest(".drawing-strip")?.getBoundingClientRect();
             if (
               seen.has(image) ||
@@ -61,7 +63,8 @@ export async function scrollDrawings(page: Page) {
             )
               continue;
             seen.add(image);
-            if (!image.complete || image.naturalWidth === 0) blank.push(image.getAttribute("src") ?? "missing source");
+            if (hidden || !image.complete || image.naturalWidth === 0)
+              blank.push(image.getAttribute("src") ?? "missing source");
           }
           if (scrollY + innerHeight >= document.documentElement.scrollHeight - 1) {
             resolve({ blank, durationMs: now - start });

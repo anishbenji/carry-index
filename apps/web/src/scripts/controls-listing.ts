@@ -22,6 +22,7 @@ function holdLaterDrawings() {
   const options = { signal: events.signal };
   function release() {
     delete root.hold;
+    for (const image of images) image.loading = "lazy";
     nearby.disconnect();
     order.disconnect();
     events.abort();
@@ -38,6 +39,8 @@ function holdLaterDrawings() {
     options,
   );
   for (const img of images) {
+    // The controls start after paint. A browser may otherwise defer the sideways-clipped views until a swipe.
+    if (!img.complete) img.loading = "eager";
     img.addEventListener("error", release, options);
     img.addEventListener(
       "load",
