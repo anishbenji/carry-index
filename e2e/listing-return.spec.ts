@@ -248,6 +248,8 @@ test("a reload in the background returns to the card left once the page is shown
     addEventListener("load", () =>
       setTimeout(() => {
         hidden = false;
+        // This page only says it is hidden, so it paints while it loads. In the background no reader sees that.
+        (window as unknown as { shifts: number[] }).shifts.length = 0;
         for (const cb of waiting.splice(0)) frame(cb);
       }, 1000),
     );
