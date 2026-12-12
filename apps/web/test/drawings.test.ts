@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, readSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { inputReader } from "../../../packages/deploy/src/repo-read.ts";
@@ -661,9 +662,9 @@ describe("gridDrawing", () => {
   const committed = Object.values(DRAWINGS).flatMap((code) =>
     [...VIEWS, ...EXTRA_VIEWS].map((view) => ({ code, view, file: drawingFile(code, view) })),
   );
-  it.each(committed)("keeps the shape of $code $view as served: every point within 1/3 of a unit", ({ file }) => {
+  it.each(committed)("keeps the shape of $code $view as served: every point within 1/3 of a unit", ({ code, file }) => {
     const before = cleanDrawing(readFileSync(`${REPO}${file}`, "utf8"));
-    const after = servedDrawing(before);
+    const after = servedDrawing(before, code);
     const ungridded = compactDrawing(before);
     if (after === ungridded) {
       expect(after).toBe(ungridded);
@@ -682,10 +683,50 @@ describe("gridDrawing", () => {
     }
   });
 
+  it("allows tiny outlines to flatten to lines within one drawing-wide area limit", () => {
+    const body = "M0 0 50 0 50 50Z";
+    const speck = "M2 5 5 5 2 5.1Z";
+    const second = "M2 6 5 6 2 6.1Z";
+    const pair = plain(body + speck + second);
+    expect(viewBoxOf(gridDrawing(pair))).toEqual([0, 0, 300, 300]);
+    const large = plain(`${body}M2 5 8.1 5 2 5.1Z`);
+    expect(gridDrawing(large)).toBe(large);
+    const acrossPaths = plain(`${body}${speck}${second}"/><path d="${body}M2 7 3 7 2 7.1Z`);
+    expect(gridDrawing(acrossPaths)).toBe(acrossPaths);
+    const bowtie = plain(`${body}M5 0 5.1 10 5.1 0 5 10Z`);
+    expect(gridDrawing(bowtie)).toBe(bowtie);
+  });
+
+  it("keeps all sixteen Ctactical downloads byte-identical until redraw", () => {
+    const hash = createHash("sha256");
+    for (const code of ["ct15l", "ct15p", "ct21l", "ct21p"]) {
+      for (const view of [...VIEWS, ...EXTRA_VIEWS]) {
+        const source = readFileSync(REPO + drawingFile(code, view), "utf8");
+        hash.update(servedDrawing(cleanDrawing(source), code));
+      }
+    }
+    expect(hash.digest("hex")).toBe("9472224dff1aa8c4167df8cc1c361ccdc297e268010b008bfb280acd07de6d6c");
+  });
+
+  it.each(["ct15l", "ct15p", "ct21l", "ct21p"])("keeps the original grid rule for %s until redraw", (code) => {
+    const drawing = plain("M0 0 50 0 50 50ZM2 5 5 5 2 5.1Z");
+    expect(gridDrawing(drawing, code)).toBe(drawing);
+    expect(gridDrawing(drawing, "ctb26")).not.toBe(drawing);
+  });
+
+  it("serves the EDX back on the smaller grid while protecting other collapsing outlines", () => {
+    const before = cleanDrawing(readFileSync(`${REPO}${drawingFile("edx", "back")}`, "utf8"));
+    const after = servedDrawing(before);
+    expect(viewBoxOf(after)).toEqual(viewBoxOf(before).map((n) => n * 3));
+    expect(edgeBytes(after)).toBeLessThan(0.75 * edgeBytes(compactDrawing(before)));
+    const other = plain("M2089.6 1905 2089.5 1904.2 2089.6 1903.7 2089.8 1904.7Z", "1349 1674 907 1390");
+    expect(gridDrawing(other)).toBe(other);
+  });
+
   it("redraws most of the committed drawings, so the test above checks the grid", () => {
-    const redrawn = committed.filter(({ file }) => {
+    const redrawn = committed.filter(({ code, file }) => {
       const before = cleanDrawing(readFileSync(`${REPO}${file}`, "utf8"));
-      return servedDrawing(before) !== compactDrawing(before);
+      return servedDrawing(before, code) !== compactDrawing(before);
     });
     expect(redrawn.length).toBeGreaterThan(committed.length / 2);
   });
@@ -740,7 +781,7 @@ describe("loadDrawings", () => {
         expect(name).toMatch(/^drawings\/[a-z0-9-]+\/sketch\/[a-z0-9-]+\.svg$/);
         expect(text.startsWith("<svg")).toBe(true);
         expect(text).not.toMatch(/<metadata|c2pa/);
-        expect(text, name).toBe(servedDrawing(cleanDrawing(readFileSync(`${REPO}${name}`, "utf8"))));
+        expect(text, name).toBe(servedDrawing(cleanDrawing(readFileSync(`${REPO}${name}`, "utf8")), code));
       }
     },
   );
