@@ -6,9 +6,11 @@ import {
   parseUnits,
   readTheme,
   readUnits,
+  removeStorage,
   safeLocalStorage,
   saveTheme,
   saveUnits,
+  writeStorage,
 } from "./prefs.ts";
 import { parseUnit } from "./units.ts";
 
@@ -36,16 +38,6 @@ function safeSessionStorage(): StorageLike | null {
     return typeof sessionStorage === "undefined" ? null : sessionStorage;
   } catch {
     return null;
-  }
-}
-
-/** Reads, writes or removes a key, or reports that it cannot (storage blocked or full). */
-function tryStorage(run: () => void): boolean {
-  try {
-    run();
-    return true;
-  } catch {
-    return false;
   }
 }
 
@@ -165,16 +157,6 @@ function scrollBoxWrites(doc: Document): () => void {
       if (scrolls[i]) {
         if (box.getAttribute("tabindex") !== "0") box.tabIndex = 0;
       } else if (box.hasAttribute("tabindex")) box.removeAttribute("tabindex");
-      const label = box.dataset.scrollLabel;
-      if (label) {
-        if (scrolls[i]) {
-          if (box.getAttribute("role") !== "region") box.setAttribute("role", "region");
-          if (box.getAttribute("aria-label") !== label) box.setAttribute("aria-label", label);
-        } else {
-          box.removeAttribute("role");
-          box.removeAttribute("aria-label");
-        }
-      }
     });
   };
 }
@@ -568,18 +550,14 @@ function mountListingSurface(doc: Document, view: (Window & typeof globalThis) |
   // reloads the page once, remembered in sessionStorage so it cannot loop; if the reloaded page fails too, or the
   // reload cannot be remembered, the listing controls are hidden rather than left inert.
   const onLoadFailed = (): void => {
-    let reloaded: string | null = null;
-    const readable =
-      session !== null &&
-      tryStorage(() => {
-        reloaded = session.getItem(ISLAND_RELOAD_KEY);
-      });
-    if (
-      readable &&
-      reloaded === null &&
-      session !== null &&
-      tryStorage(() => session.setItem(ISLAND_RELOAD_KEY, "1"))
-    ) {
+    // Unlike an absent key, a blocked read must never trigger another reload.
+    let retry = false;
+    try {
+      retry = session?.getItem(ISLAND_RELOAD_KEY) === null && writeStorage(session, ISLAND_RELOAD_KEY, "1");
+    } catch {
+      // Storage is blocked. Leave the static page usable.
+    }
+    if (retry) {
       reload();
       return;
     }
@@ -587,7 +565,6 @@ function mountListingSurface(doc: Document, view: (Window & typeof globalThis) |
   };
 
   let loading = false;
-  let mounted = false;
   // The latest header click while the island loads, replayed once it mounts (a mouse's first click starts the load on
   // pointerdown and lands before the import resolves). A build-class chip is toggled at once instead, so every chip
   // click counts and the island starts from the chips' pressed states.
@@ -597,9 +574,8 @@ function mountListingSurface(doc: Document, view: (Window & typeof globalThis) |
     loading = true;
     void loadListing()
       .then((island) => {
-        mounted = true;
         for (const type of INTERACTIONS) doc.removeEventListener(type, onInteract, true);
-        if (session !== null) tryStorage(() => session.removeItem(ISLAND_RELOAD_KEY));
+        removeStorage(session, ISLAND_RELOAD_KEY);
         island.initListing(doc, pendingTrigger);
         pendingTrigger = null;
       })
@@ -607,21 +583,20 @@ function mountListingSurface(doc: Document, view: (Window & typeof globalThis) |
   };
 
   const onInteract = (event: Event): void => {
-    if (mounted) return;
     const target = event.target instanceof Element ? event.target : null;
     // The sort buttons ship in the static HTML and are revealed by controls; focusing or clicking a header button
     // or `.table-scroll` (while it scrolls) starts the listing island load.
     if (!target?.closest('[data-controls="listing"], table[data-sortable], .table-scroll')) return;
     if (event.type === "click") {
       const chip = target.closest("[data-filter-class]");
-      if (chip) chip.setAttribute("aria-pressed", String(chip.getAttribute("aria-pressed") !== "true"));
+      if (chip) press(chip, chip.getAttribute("aria-pressed") !== "true");
       else if (target.closest("th[data-sort-key]")) pendingTrigger = target;
     }
     triggerLoad();
   };
 
   for (const type of INTERACTIONS) doc.addEventListener(type, onInteract, true);
-  options.scheduleIdle?.(() => triggerLoad());
+  options.scheduleIdle?.(triggerLoad);
   if (view?.history) keepPlace(doc, view);
 }
 

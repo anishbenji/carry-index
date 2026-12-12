@@ -171,7 +171,7 @@ for (const width of [320, 360, 390, 430]) {
     await page.setViewportSize({ width, height: 900 });
     await fixture(page);
     await gotoReady(page, "/backpacks");
-    const box = page.getByRole("region", { name: /Drawings/ });
+    const box = page.getByRole("group", { name: /Drawings/ });
     await expect(box).toHaveAttribute("tabindex", "0");
     const imgs = box.locator("img");
     await expect(imgs).toHaveCount(4);
@@ -260,7 +260,7 @@ test("no-script cards retain every drawing and their horizontal phone strip", as
 
 for (const width of [1280, 390])
   for (const javaScriptEnabled of [true, false]) {
-    test(`at ${width}px drawing landmarks follow overflow with scripts=${javaScriptEnabled}`, async ({
+    test(`at ${width}px named drawing groups stay keyboard accessible with scripts=${javaScriptEnabled}`, async ({
       browser,
       baseURL,
     }, info) => {
@@ -280,14 +280,19 @@ for (const width of [1280, 390])
       const card = page.locator("#bag-matador-edx"),
         strip = card.locator(".drawing-strip");
       await card.scrollIntoViewIfNeeded();
+      await expect(strip).toHaveRole("group");
+      await expect(strip).toHaveAccessibleName("Drawings of the EDX");
+      await expect(page.locator('.drawing-strip[role="group"][aria-label]')).toHaveCount(
+        await page.locator(".drawing-strip").count(),
+      );
+      await expect(page.locator('.drawing-strip[role="region"]')).toHaveCount(0);
       if (!javaScriptEnabled) {
-        await expect(strip).toHaveRole("region");
         await expect(strip).toHaveAttribute("aria-label", "Drawings of the EDX");
         await expect(strip).toHaveAttribute("tabindex", "0");
         await strip.focus();
         await expect(strip).toBeFocused();
       } else if (width === 390) {
-        await expect(strip).toHaveAttribute("role", "region");
+        await expect(strip).toHaveAttribute("role", "group");
         await expect(strip).toHaveAttribute("aria-label", "Drawings of the EDX");
         await expect(strip).toHaveAttribute("tabindex", "0");
         await strip.focus();
@@ -297,9 +302,8 @@ for (const width of [1280, 390])
         const overflows = await page
           .locator(".drawing-strip")
           .evaluateAll((boxes) => boxes.filter((box) => box.scrollWidth > box.clientWidth).length);
-        await expect(page.locator('.drawing-strip[role="region"]')).toHaveCount(overflows);
+        await expect(page.locator(".drawing-strip[tabindex]")).toHaveCount(overflows);
       } else {
-        await expect(page.locator('.drawing-strip[role="region"]')).toHaveCount(0);
         await expect(page.locator(".drawing-strip[tabindex]")).toHaveCount(0);
         if (width === 1280) {
           await card.locator(".card-link").focus();

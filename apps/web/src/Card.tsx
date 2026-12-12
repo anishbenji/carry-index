@@ -977,12 +977,8 @@ function ListingDrawingPanel(props: {
   return (
     <figure class="draw listing-draw" data-scale={drawingBand(props.model)}>
       <Show when={props.drawing} fallback={<p class="no-draw">No drawing yet.</p>}>
-        <section
-          class="drawing-strip"
-          tabindex="0"
-          aria-label={`Drawings of the ${props.model.name}`}
-          data-scroll-label={`Drawings of the ${props.model.name}`}
-        >
+        {/* biome-ignore lint/a11y/useSemanticElements: The group contains illustrations, not form controls for a fieldset. */}
+        <section class="drawing-strip" tabindex="0" aria-label={`Drawings of the ${props.model.name}`} role="group">
           <For each={pairs}>
             {(pair, i) => (
               <div class={i() === 0 ? "dviews v-fs" : "dviews v-bi"}>

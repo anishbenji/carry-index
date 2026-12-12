@@ -924,15 +924,15 @@ bag pages at 24 photos each, with distinct per-mille pairs, under 14,000 bytes p
 The shared card on `/backpacks` and `/uhmwpe-backpacks` shows every exported view: front, side, back and ¾.
 Views form pairs on desktop, with a lone final view centred. The card grows to the taller column; its text stays
 at the top, and desktop drawings have no inner scrolling. On phones the same views form one horizontal snap strip
-at the top of the card, with no vertical scroll. Each strip starts as a named, focusable section. The controls
-remove its name and tab stop when it fits and restore them on overflow. Portrait printing uses desktop pairs
+at the top of the card, with no vertical scroll. Each strip is a named group with a tab stop. The controls
+remove the tab stop when it fits and restore it on overflow. Portrait printing uses desktop pairs
 and shows the images even during the wait. The back has its own width rule and, on desktop, a height rule
 ending at the measured back panel base where available. On phones the front height rule serves the row.
 
 The markup uses lazy images. Empty SVGs reserve space with explicit aspect ratios from the build. On `/backpacks` the first card
 starts fetching with the deferred controls import after the initial paint. While the first card loads, the controls
-request its outstanding views even if clipped sideways. Later cards wait until all first-card images load, any
-fails, a later card comes within 160 px of the viewport, or the first card moves or hides. The original five-second
+request its outstanding views at high priority even if clipped sideways. Later cards wait until all first-card
+images decode, any fails, a later card comes within 160 px of the viewport, or a sort or filter is applied. The original five-second
 fallback covers a stalled download or a failed script. Without scripts there is no wait.
 D232's normal and contrast palettes apply to every view. Captions name the view. Drawings without
 measurements are labelled “Sketch”. Measured drawings retain “Sketch · to scale” (D241).

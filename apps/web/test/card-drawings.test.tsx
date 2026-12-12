@@ -43,7 +43,7 @@ it.each([undefined, "slim", "without-glance", "compact"] as const)(
     const strip = root.querySelector(".drawing-strip");
     expect(strip?.tagName).toBe("SECTION");
     expect(strip?.getAttribute("tabindex")).toBe("0");
-    expect(strip?.getAttribute("aria-label")).toBe(strip?.getAttribute("data-scroll-label"));
+    expect(strip?.getAttribute("role")).toBe("group");
     expect(strip?.getAttribute("aria-label")).toBe(`Drawings of the ${model.name}`);
     dispose();
   },
@@ -71,25 +71,28 @@ it.each([true, false])("uses exact drawing captions with measurements=%s on card
   }
 });
 
-it("names and focuses a drawing strip only while it overflows", () => {
+it("keeps a named drawing group and focuses it only while it overflows", () => {
   const strip = document.createElement("div");
   strip.className = "drawing-strip";
-  strip.dataset.scrollLabel = "Drawings of a synthetic bag";
+  strip.setAttribute("role", "group");
+  strip.setAttribute("aria-label", "Drawings of a synthetic bag");
   document.body.append(strip);
   let width = 320;
   Object.defineProperty(strip, "clientWidth", { value: 320 });
   Object.defineProperty(strip, "scrollWidth", { get: () => width });
   syncScrollBoxes(document);
   expect(strip.hasAttribute("tabindex")).toBe(false);
-  expect(strip.hasAttribute("role")).toBe(false);
+  expect(strip.getAttribute("role")).toBe("group");
   width = 640;
   syncScrollBoxes(document);
-  expect(strip.getAttribute("role")).toBe("region");
+  expect(strip.getAttribute("role")).toBe("group");
   expect(strip.getAttribute("aria-label")).toBe("Drawings of a synthetic bag");
   expect(strip.getAttribute("tabindex")).toBe("0");
   width = 320;
   syncScrollBoxes(document);
-  for (const attribute of ["tabindex", "role", "aria-label"]) expect(strip.hasAttribute(attribute)).toBe(false);
+  expect(strip.hasAttribute("tabindex")).toBe(false);
+  expect(strip.getAttribute("role")).toBe("group");
+  expect(strip.getAttribute("aria-label")).toBe("Drawings of a synthetic bag");
   strip.remove();
 });
 

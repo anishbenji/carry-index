@@ -26,6 +26,9 @@ for (const action of ["load", "error", "nearby", "jump", "filter", "sort", "fall
     const images = page.locator(next);
     try {
       await expect(page.locator(`${first} .view-back img`)).toBeVisible();
+      await expect(page.locator(`${first} .view-back img`)).toHaveJSProperty("fetchPriority", "high", {
+        timeout: 1500,
+      });
       await expect(images).toHaveCount(4);
       expect(await images.first().isVisible()).toBe(false);
       expect(later).toEqual([]);
