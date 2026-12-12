@@ -1584,7 +1584,8 @@ describe("baseAlignCss", () => {
 
   it("writes the rules for the committed drawings in a fixed order", () => {
     const css = baseAlignCss(committedSets());
-    expect(css).toBe(baseAlignCss(committedSets()));
+    // A second, fresh load must give the same rules.
+    expect(css).toBe(baseAlignCss(loadDrawings(REPO, approvals(REPO)).sets));
     const rules = css.trimEnd().split("\n");
     expect(rules).toEqual([...rules].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)));
     expect(css).toMatch(/^img\[src="\/drawings\/dfly\/sketch\/dfly-sketch-back\.svg"\]\{translate:0 [0-9.]+%\}$/m);

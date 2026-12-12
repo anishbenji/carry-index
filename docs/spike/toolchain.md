@@ -24,7 +24,7 @@ Two things do not work as the architecture doc assumed:
 2. **`@solidjs/testing-library` 0.8.10 does not work with Solid 2.** It imports `solid-js/web`, which Solid 2 no
    longer exports (`Error: "./web" is not exported … from package solid-js`). Component tests therefore render with
    Solid 2's own `render` from `@solidjs/web` into happy-dom 21.0.4 (`apps/web/vitest.config.ts`); see
-   `apps/web/test/BagSummary.test.tsx`. `@types/bun` 1.4.2 (decision #13) replaced the hand-written
+   `apps/web/test/card-facts.test.tsx`. `@types/bun` 1.4.2 (decision #13) replaced the hand-written
    `runtime.d.ts` the checks package used to carry.
 
 ## Versions
@@ -216,7 +216,7 @@ can only meet 8 KB by shipping no Solid runtime at all, which is what N1 plans; 
   installed, not exercised. That is spike PR 7.
 - Playwright, axe, Lighthouse CI and web-vitals: installed, not run (no pages yet). Playwright's
   browsers are not downloaded. That is PR 8.
-- Component tests beyond the one `BagSummary` render: `@solidjs/testing-library` 0.8.10 cannot run on Solid 2 (see
+- Component tests beyond the spike's one render (`BagSummary`, removed since): `@solidjs/testing-library` 0.8.10 cannot run on Solid 2 (see
   "Answer"), so a Solid 2 testing library is still needed for interaction tests.
 - `tsc --build` in watch mode and editor (language server) behaviour with TypeScript 7.
 - Running Vitest or Vite under Bun's runtime (`--bun`); both ran on Node 26.13.0.
