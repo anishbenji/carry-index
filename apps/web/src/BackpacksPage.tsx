@@ -70,7 +70,7 @@ export function BackpacksPage(props: {
 
   return (
     <>
-      <header class="hero bp-hero">
+      <header class="hero bhero">
         <h1 class="display">Backpacks</h1>
         <p class="thin">EDC and travel backpacks, compared by published weight, volume and fabric.</p>
         {stats && (
@@ -111,7 +111,7 @@ export function BackpacksPage(props: {
           </nav>
         </Show>
       </header>
-      <section id="packs" class="bp-packs" aria-labelledby="packsH">
+      <section id="packs" class="bpacks" aria-labelledby="packsH">
         <h2 class="display" id="packsH">
           Specs and reviews
         </h2>
@@ -162,7 +162,7 @@ export function BackpacksPage(props: {
         </section>
       </Show>
       <Show when={fabricCards.length > 0}>
-        <section id="fabric" class="fabric-strip" aria-labelledby="fabricH">
+        <section id="fabric" class="fabric-strip below" aria-labelledby="fabricH">
           <p class="kicker">The materials</p>
           <h2 class="display" id="fabricH">
             Fabrics in these backpacks
@@ -198,14 +198,16 @@ export function BackpacksPage(props: {
             Full comparison table
           </h2>
           <ComparisonKey priced={priced} />
-          <p class="lede range-note">
-            {allUhmwpe ? "Weights and prices cover UHMWPE versions only. " : ""}The lightest version is not always the
-            cheapest.
-          </p>
+          <div class="lede range-note">
+            <p>
+              {allUhmwpe ? "Weights and prices cover UHMWPE versions only. " : ""}The lightest version is not always the
+              cheapest.
+            </p>
+          </div>
           <Comparison models={models} caption="Backpacks side by side" />
         </section>
       </Show>
-      <section id="about" class="about" aria-labelledby="aboutH">
+      <section id="about" class="about below" aria-labelledby="aboutH">
         <h2 class="about-h" id="aboutH">
           About and references
         </h2>

@@ -86,15 +86,40 @@ describe("backpack listing", () => {
       expect(
         [...document.querySelectorAll<HTMLAnchorElement>(".dir-count a:not([hidden])")].map((a) => a.pathname),
       ).toContain("/bags/other");
-      expect(document.querySelector('.chart .dot[data-v="light"]')?.classList.contains("chart-dim")).toBe(true);
-      expect(document.querySelector('.chart .dot[data-v="roomy"]')?.classList.contains("chart-dim")).toBe(false);
-      expect(document.querySelector('.chart .lbl[data-m="other"]')?.classList.contains("chart-dim")).toBe(true);
+      expect(document.querySelector('.chart .dot[data-v="light"]')?.classList.contains("dimmed")).toBe(true);
+      expect(document.querySelector('.chart .dot[data-v="roomy"]')?.classList.contains("dimmed")).toBe(false);
+      expect(document.querySelector('.chart .lbl[data-m="other"]')?.classList.contains("dimmed")).toBe(true);
       expect(document.activeElement?.hasAttribute("data-facets-open")).toBe(true);
       if (treatment === "slim")
         expect(document.querySelector("#bag-mixed input:checked")?.getAttribute("value")).toBe("2");
       dispose();
     },
   );
+
+  it("keeps price ranges separate by currency and qualifies the table only for all-UHMWPE builds", () => {
+    const mixed = [
+      {
+        ...models[0],
+        builds: [
+          { ...build, slug: "light", listPrice: { amount: 170, currency: "USD" } },
+          { ...build, slug: "roomy", fabric: "nylon", listPrice: { amount: 140, currency: "EUR" } },
+        ],
+      },
+      { ...models[1], builds: [{ ...build, slug: "other-version", listPrice: { amount: 210, currency: "USD" } }] },
+    ] satisfies PublicModel[];
+    const dispose = render(() => <BackpacksPage models={mixed} drawings={{}} />, document.body);
+    const prices = [...document.querySelectorAll(".hero-facts .chip")].slice(2).map((el) => el.textContent);
+    expect(prices).toEqual(["$170 – $210", "€140"]);
+    expect(document.querySelector("#table .range-note")?.textContent).toBe(
+      "The lightest version is not always the cheapest.",
+    );
+    dispose();
+    const clear = render(() => <BackpacksPage models={[models[1]]} drawings={{}} />, document.body);
+    expect(document.querySelector("#table .range-note")?.textContent).toContain(
+      "Weights and prices cover UHMWPE versions only.",
+    );
+    clear();
+  });
 
   it.each([20, 21])("keeps the card anchors at %i models and limits the hero jumps", (count) => {
     const many = Array.from({ length: count }, (_, i) => ({ ...(models[1] as PublicModel), slug: `pack-${i}` }));

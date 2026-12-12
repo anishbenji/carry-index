@@ -455,16 +455,15 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         if (!Array.isArray(makers)) {
           this.error("cj-static-site: the catalogue export is missing its maker references");
         }
-        const chartModels = catalogue.listing;
-        const chartCss = chartModels.length === 0 ? "" : chartSlotCss(chartGeometry(chartPoints(chartModels)));
-        const backpackModels = catalogue.models.filter((m) => m.category === "backpack" && m.builds.length > 0);
-        const rawBackpacksChartCss =
-          backpackModels.length === 0 ? "" : chartSlotCss(chartGeometry(chartPoints(backpackModels)));
-        const backpacksChartCss =
-          rawBackpacksChartCss && rawBackpacksChartCss !== chartCss
-            ? chartSlotCss(chartGeometry(chartPoints(backpackModels)), ".chart-backpacks")
-            : "";
-        const combinedChartCss = [chartCss, backpacksChartCss].filter(Boolean).join("\n");
+        const chart = (models: PublicCatalogue["listing"]) =>
+          models.length ? chartGeometry(chartPoints(models), models.length) : undefined;
+        const listing = chart(catalogue.listing);
+        const backpacks = chart(catalogue.models.filter((m) => m.category === "backpack" && m.builds.length > 0));
+        const chartCss = listing ? chartSlotCss(listing) : "";
+        const combinedChartCss =
+          backpacks && chartSlotCss(backpacks) !== chartCss
+            ? [chartCss, chartSlotCss(backpacks, ".bc")].join("\n")
+            : chartCss;
         const scales = drawingScales(catalogue.models, drawings.sets);
         listingCss = listingStylesheet(
           text(listingSheet.source),

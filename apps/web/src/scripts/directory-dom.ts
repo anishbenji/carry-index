@@ -155,7 +155,7 @@ export function initDirectory(doc: Document): void {
             ? vList.filter((v) => visibleVersions.has(v)).length < 2
             : !vList.some((v) => visibleVersions.has(v))
           : !visibleModels.has(mark.dataset.m ?? "");
-        mark.classList.toggle("chart-dim", dim);
+        mark.classList.toggle("dimmed", dim);
       }
     }
     if (backpacks) {

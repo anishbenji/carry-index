@@ -487,7 +487,7 @@ for (const route of [LISTING, "/backpacks"]) {
     await check();
     if (route === "/backpacks") {
       await page.getByRole("button", { name: "Apply shared filters and sort" }).click();
-      await expect(page.locator(".chart .lbl.chart-dim").first()).toBeAttached();
+      await expect(page.locator(".chart .lbl.dimmed").first()).toBeAttached();
       await check();
       await page.locator('[data-units-set="metric"]').click();
       await check();

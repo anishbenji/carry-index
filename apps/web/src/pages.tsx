@@ -146,8 +146,9 @@ const buildFabric = (build: PublicModel["builds"][number]): string => fabricGrad
 export function Chart(props: { models: readonly PublicModel[]; backpacks?: boolean }) {
   type Build = PublicModel["builds"][number];
   const point = (build: Build) => ({ x: build.capacityLitres, y: build.weightGrams });
-  const g = chartGeometry(chartPoints(props.models));
-  const { width, height, left, right, top, bottom } = CHART_SIZE;
+  const g = chartGeometry(chartPoints(props.models), props.models.length);
+  const { width, left, right, top, bottom } = CHART_SIZE;
+  const { height } = g;
   // Each model's lightest build gets the full dot; its other builds a smaller, lighter one, one per point (v29).
   // Dots and range bars carry the model's build class (`c-<class>`), which the stylesheet colours.
   const dots = props.models.flatMap((model) => {
@@ -155,7 +156,7 @@ export function Chart(props: { models: readonly PublicModel[]; backpacks?: boole
     const [first, ...other] = versions;
     return modelDots(point(first), other.map(point), g).map((dot) => {
       const v = versions
-        .filter((b) => Math.abs(g.x(b.capacityLitres) - dot.x) < 0.2 && Math.abs(g.y(b.weightGrams) - dot.y) < 0.2)
+        .filter((b) => g.x(b.capacityLitres) === dot.x && g.y(b.weightGrams) === dot.y)
         .map((b) => b.slug)
         .join(" ");
       return { ...dot, model: model.slug, v, c: model.buildClass };
@@ -164,9 +165,9 @@ export function Chart(props: { models: readonly PublicModel[]; backpacks?: boole
   const bars = props.models.flatMap((model) => {
     const versions = modelSummary(model).versions;
     return rangeBars([versions.map(point)], g).map((bar) => {
-      const cx = bar.x + bar.width / 2;
+      const cx = Math.round((bar.x + bar.width / 2) * 10) / 10;
       const v = versions
-        .filter((b) => Math.abs(g.x(b.capacityLitres) - cx) < 1)
+        .filter((b) => g.x(b.capacityLitres) === cx)
         .map((b) => b.slug)
         .join(" ");
       return { ...bar, model: model.slug, v, c: model.buildClass };
@@ -183,7 +184,7 @@ export function Chart(props: { models: readonly PublicModel[]; backpacks?: boole
     }),
     dots,
     bars,
-    g.slots,
+    g,
   );
   const leaders = labels.flatMap(({ model, leader }) => (leader ? [{ ...leader, model }] : []));
   // Knock out entire name boxes, including the gaps between letters, on the grid and rotating lines.
@@ -193,7 +194,7 @@ export function Chart(props: { models: readonly PublicModel[]; backpacks?: boole
       viewBox={`0 0 ${width} ${height}`}
       role="img"
       aria-labelledby="chartT chartD"
-      class={props.backpacks ? "chart chart-backpacks" : "chart"}
+      class={props.backpacks ? "chart bc" : "chart"}
       width={width}
       height={height}
     >
@@ -238,38 +239,40 @@ export function Chart(props: { models: readonly PublicModel[]; backpacks?: boole
             </>
           )}
         </For>
-        {/* The plot box, for the density lines. A line's clip is set on its translated group, so the box is given
+      </g>
+      {/* The plot box, for the density lines. A line's clip is set on its translated group, so the box is given
           relative to the origin. */}
-        <clipPath id="chartPlot">
-          <rect x={g.plotClip.x} y={g.plotClip.y} width={g.plotClip.width} height={g.plotClip.height} />
-        </clipPath>
-        {/* Each line slot is one long line from the data origin, rotated by the stylesheet to its angle in the unit
+      <clipPath id="chartPlot">
+        <rect x={g.plotClip.x} y={g.plotClip.y} width={g.plotClip.width} height={g.plotClip.height} />
+      </clipPath>
+      {/* Each line slot is one long line from the data origin, rotated by the stylesheet to its angle in the unit
           showing (`chartSlotCss`) and clipped to the plot, with a label for each unit that has a line there. */}
-        <For each={g.slots}>
-          {(s) => (
-            <g class={`${s.className} s${s.index}${s.metric ? "" : " no-m"}${s.imperial ? "" : " no-i"}`}>
+      <For each={g.slots}>
+        {(s) => (
+          <g class={`${s.className} s${s.index}${s.metric ? "" : " no-m"}${s.imperial ? "" : " no-i"}`}>
+            <g clip-path="url(#nameClearance)">
               <g transform={`translate(${g.origin.x} ${g.origin.y})`} clip-path="url(#chartPlot)">
                 <line class="ray" x2={g.rayLength} />
               </g>
-              <Show when={s.metric}>
-                {(r) => (
-                  <text class="ray-l u-m" x={r().lx} y={r().ly} text-anchor={r().anchor}>
-                    {r().label}
-                  </text>
-                )}
-              </Show>
-              <Show when={s.imperial}>
-                {(r) => (
-                  <text class="ray-l u-i" x={r().lx} y={r().ly} text-anchor={r().anchor}>
-                    {r().label}
-                  </text>
-                )}
-              </Show>
             </g>
-          )}
-        </For>
-        {/* The left and bottom axes; the top and right edges are the last grid lines (v29 has no frame). */}
-      </g>
+            <Show when={s.metric}>
+              {(r) => (
+                <text class="ray-l u-m" x={r().lx} y={r().ly} text-anchor={r().anchor}>
+                  {r().label}
+                </text>
+              )}
+            </Show>
+            <Show when={s.imperial}>
+              {(r) => (
+                <text class="ray-l u-i" x={r().lx} y={r().ly} text-anchor={r().anchor}>
+                  {r().label}
+                </text>
+              )}
+            </Show>
+          </g>
+        )}
+      </For>
+      {/* The left and bottom axes; the top and right edges are the last grid lines (v29 has no frame). */}
       <line class="ax" x1={left} y1={top} x2={left} y2={height - bottom} />
       <line class="ax" x1={left} y1={height - bottom} x2={width - right} y2={height - bottom} />
       <For each={bars}>
@@ -281,13 +284,15 @@ export function Chart(props: { models: readonly PublicModel[]; backpacks?: boole
             width={b.width}
             height={b.height}
             rx={b.rx}
-            data-m={b.model}
+            data-m={props.backpacks ? b.model : undefined}
             data-v={props.backpacks ? b.v : undefined}
           />
         )}
       </For>
       <For each={leaders}>
-        {(l) => <line class="leader" x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} data-m={l.model} />}
+        {(l) => (
+          <line class="leader" x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} data-m={props.backpacks ? l.model : undefined} />
+        )}
       </For>
       {/* Class by shape as well as colour (WCAG 1.4.1): structured a filled dot, ultralight a square on the same
           centre and size, packable a ring; a model's other builds take the smaller size (`dot-2`). */}

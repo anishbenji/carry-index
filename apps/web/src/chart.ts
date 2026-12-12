@@ -20,7 +20,7 @@ export const CHART_SIZE = { width: 860, height: 470, left: 62, right: 24, top: 2
  *
  * Litres per pound is the reciprocal of grams per litre, so even L/lb steps would bunch on the light side; v29's
  * ladder widens as the values grow. Lines are slots, as in v29: slot i is the i-th line in whichever unit is showing,
- * and keeps the colour of the i-th metric line (`--ray-<rate>`, red for heavy to teal for light) in both units.
+ * and keeps the colour of the i-th metric line (`--y`, red for heavy to teal for light) in both units.
  */
 // Neighbouring lines stay at least 3 g/L apart in either list (x L/lb is `GRAMS_PER_POUND` / x in g/L).
 /** Grams per litre, densest first: v29's `G_RATES`. */
@@ -78,6 +78,7 @@ export interface Slot {
 }
 
 export interface ChartGeometry {
+  height: number;
   domain: { x: Range; y: Range };
   x: (litres: number) => number;
   y: (grams: number) => number;
@@ -121,9 +122,11 @@ function poundTicks([low, high]: Range, at: (grams: number) => number): Tick[] {
   return out;
 }
 
-export function chartGeometry(points: readonly Point[]): ChartGeometry {
+export function chartGeometry(points: readonly Point[], modelCount = 0): ChartGeometry {
   if (points.length === 0) throw new Error("chartGeometry: no points to draw");
-  const { width, height, left, right, top, bottom } = CHART_SIZE;
+  const { width, left, right, top, bottom } = CHART_SIZE;
+  // Grow vertically for dense catalogues so the scrollable plot keeps the same type size.
+  const height = Math.max(CHART_SIZE.height, top + bottom + 18 * modelCount);
   const dx = niceRange(
     points.map((p) => p.x),
     X_STEP,
@@ -190,6 +193,7 @@ export function chartGeometry(points: readonly Point[]): ChartGeometry {
     ];
   });
   return {
+    height,
     domain: { x: dx, y: dy },
     x,
     y,
@@ -401,9 +405,9 @@ export function placeNames(
   names: readonly { model: string; text: string; dot: Dot }[],
   dots: readonly Dot[],
   bars: readonly RangeBar[],
-  slots: readonly Slot[],
+  { slots, height }: Pick<ChartGeometry, "slots" | "height">,
 ) {
-  const { width, height, left, right, top, bottom } = CHART_SIZE;
+  const { width, left, right, top, bottom } = CHART_SIZE;
   const occupied: Box[] = [
     ...dots.map(({ x, y, r }) => ({ x: x - r - 2, y: y - r - 2, w: 2 * r + 4, h: 2 * r + 4 })),
     ...bars.map(({ x, y, width, height }) => ({ x, y, w: width, h: height })),
@@ -419,7 +423,7 @@ export function placeNames(
     const w = Math.ceil(text.length * 8.4) + 6;
     for (let radius = 0; radius < height; radius += 6) {
       for (let offset = 0; offset <= radius; offset += 6) {
-        for (const dy of offset ? [-offset, offset] : [0]) {
+        for (const dy of new Set([-offset, offset])) {
           for (const side of [1, -1]) {
             const x = round1(dot.x + side * (13 + radius - offset));
             const y = round1(dot.y + 4 + dy);
