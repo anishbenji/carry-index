@@ -394,3 +394,53 @@ export function fitLabels(
     return { ...label, text, full };
   });
 }
+
+/** Reserve the wider names first, with a stable tie break independent of listing order.
+ * Both sets of ray captions need clearance because changing units never moves the bags. */
+export function placeNames(
+  names: readonly { model: string; text: string; dot: Dot }[],
+  dots: readonly Dot[],
+  bars: readonly RangeBar[],
+  slots: readonly Slot[],
+) {
+  const { width, height, left, right, top, bottom } = CHART_SIZE;
+  const occupied: Box[] = [
+    ...dots.map(({ x, y, r }) => ({ x: x - r - 2, y: y - r - 2, w: 2 * r + 4, h: 2 * r + 4 })),
+    ...bars.map(({ x, y, width, height }) => ({ x, y, w: width, h: height })),
+    ...slots.flatMap((s) =>
+      [s.metric, s.imperial].flatMap((r) =>
+        r ? [{ x: r.lx - (r.anchor === "end" ? 55 : 0), y: r.ly - 14, w: 55, h: 19 }] : [],
+      ),
+    ),
+  ];
+  const order = names.toSorted((a, b) => b.text.length - a.text.length || (a.model < b.model ? -1 : 1));
+  const placed = order.map(({ model, text, dot }) => {
+    // Allow for bold capitals, the fallback font and the halo on either side.
+    const w = Math.ceil(text.length * 8.4) + 6;
+    for (let radius = 0; radius < height; radius += 6) {
+      for (let offset = 0; offset <= radius; offset += 6) {
+        for (const dy of offset ? [-offset, offset] : [0]) {
+          for (const side of [1, -1]) {
+            const x = round1(dot.x + side * (13 + radius - offset));
+            const y = round1(dot.y + 4 + dy);
+            const box = { x: round1(x - (side === 1 ? 3 : w - 3)), y: round1(y - 15), w, h: 21 };
+            if (
+              box.x <= left ||
+              box.y <= top ||
+              box.x + w >= width - right ||
+              box.y + box.h >= height - bottom ||
+              occupied.some((b) => hit(box, b))
+            )
+              continue;
+            const label: LabelSpec = { text, x, y, anchor: side === 1 ? "start" : "end" };
+            occupied.push(box);
+            return { ...label, model, box, leader: leaderLine(dot, label) };
+          }
+        }
+      }
+    }
+    throw new Error(`No room for the full chart label for ${model}`);
+  });
+  const byModel = new Map(placed.map((p) => [p.model, p]));
+  return names.map((n) => byModel.get(n.model) as (typeof placed)[number]);
+}

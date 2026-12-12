@@ -5,7 +5,7 @@ import { ArchivedCopy, BagCard, Card, cardHrefs, ExtLink, Unverified } from "./C
 import { comparisonRow, PriceFigures, RateFigures, WeightFigures } from "./ComparisonFigures.tsx";
 import { ListingControls, PrefsControls } from "./Controls.tsx";
 import { openingFact } from "./card-facts.ts";
-import { CHART_SIZE, chartGeometry, chartPoints, fitLabels, leaderLine, modelDots, rangeBars } from "./chart.ts";
+import { CHART_SIZE, chartGeometry, chartPoints, modelDots, placeNames, rangeBars } from "./chart.ts";
 import { comparisonExtrema } from "./comparison-marks.ts";
 import {
   ABOUT_PATH,
@@ -20,7 +20,7 @@ import { TYPE_SECTIONS } from "./directory.ts";
 import type { DrawingScales } from "./drawing-scale.ts";
 import { drawingBand, drawingScales } from "./drawing-scale.ts";
 import type { DrawingSet } from "./drawings.ts";
-import { DRAWINGS } from "./drawings.ts";
+
 import { fabricGrade, formatFabric } from "./format.ts";
 import {
   BUILD_CLASSES,
@@ -143,22 +143,6 @@ export function SiteLayout(props: {
 /** A build's fabric as the listing names it: its listed styles ("ULTRA 400X"), else its fabric class ("UHMWPE"). */
 const buildFabric = (build: PublicModel["builds"][number]): string => fabricGrade(build) || formatFabric(build.fabric);
 
-/** Label offsets for the chart (v29's), by drawing code; the text is the model's name. */
-const LABEL_AT: Readonly<Record<string, { dx: number; dy: number; anchor: "start" | "end" }>> = {
-  ctb26: { dx: 13, dy: 4, anchor: "start" },
-  cpp2: { dx: 13, dy: 4, anchor: "start" },
-  tp4: { dx: 22, dy: -16, anchor: "start" },
-  cicada: { dx: 13, dy: 4, anchor: "start" },
-  dfly: { dx: 13, dy: 4, anchor: "start" },
-  ct15l: { dx: 13, dy: -9, anchor: "start" },
-  ct21l: { dx: 22, dy: -16, anchor: "start" },
-  ct15p: { dx: 13, dy: 13, anchor: "start" },
-  ct21p: { dx: -13, dy: 4, anchor: "end" },
-  edx: { dx: -13, dy: -9, anchor: "end" },
-  slite: { dx: -13, dy: 13, anchor: "end" },
-  wlh30: { dx: 13, dy: -9, anchor: "start" },
-};
-
 export function Chart(props: { models: readonly PublicModel[]; backpacks?: boolean }) {
   type Build = PublicModel["builds"][number];
   const point = (build: Build) => ({ x: build.capacityLitres, y: build.weightGrams });
@@ -188,25 +172,22 @@ export function Chart(props: { models: readonly PublicModel[]; backpacks?: boole
       return { ...bar, model: model.slug, v, c: model.buildClass };
     });
   });
-  const placed = props.models.map((model) => {
-    const first = modelSummary(model).versions[0];
-    const at = LABEL_AT[DRAWINGS[model.slug] ?? ""] ?? { dx: 13, dy: 4, anchor: "start" as const };
-    const dot = { x: g.x(first.capacityLitres), y: g.y(first.weightGrams), r: 6 };
-    return {
-      model: model.slug,
-      dot,
-      label: { text: model.name, x: dot.x + at.dx, y: dot.y + at.dy, anchor: at.anchor },
-    };
-  });
-  const leaders = placed.flatMap(({ model, dot, label }) => {
-    const l = leaderLine(dot, label);
-    return l ? [{ ...l, model }] : [];
-  });
-  const labels = fitLabels(
-    placed.map((p) => p.label),
-    dots.filter((d) => d.r >= 6),
-    { left, right: width - right, top },
-  ).map((label, i) => ({ ...label, model: placed[i]?.model }));
+  const labels = placeNames(
+    props.models.map((model) => {
+      const first = modelSummary(model).versions[0];
+      return {
+        model: model.slug,
+        text: model.name,
+        dot: { x: g.x(first.capacityLitres), y: g.y(first.weightGrams), r: 6 },
+      };
+    }),
+    dots,
+    bars,
+    g.slots,
+  );
+  const leaders = labels.flatMap(({ model, leader }) => (leader ? [{ ...leader, model }] : []));
+  // Knock out entire name boxes, including the gaps between letters, on the grid and rotating lines.
+  const background = `M0 0H${width}V${height}H0Z${labels.map(({ box: b }) => `M${b.x} ${b.y}h${b.w}v${b.h}h-${b.w}Z`).join("")}`;
   return (
     <svg
       viewBox={`0 0 ${width} ${height}`}
@@ -223,67 +204,72 @@ export function Chart(props: { models: readonly PublicModel[]; backpacks?: boole
         of one model share a mark where their volume and weight match. The comparison table has one row per bag. Each
         bag’s page lists its versions.
       </desc>
-      <For each={g.yTicks}>
-        {(t) => (
-          <>
-            <line class="grid u-m" x1={left} y1={t.at} x2={width - right} y2={t.at} />
-            <text class="tick u-m" x={left - 8} y={t.at + 4} text-anchor="end">
-              {t.label}
-            </text>
-          </>
-        )}
-      </For>
-      <For each={g.yTicksLb}>
-        {(t) => (
-          <>
-            <line class="grid u-i" x1={left} y1={t.at} x2={width - right} y2={t.at} />
-            <text class="tick u-i" x={left - 8} y={t.at + 4} text-anchor="end">
-              {t.label}
-            </text>
-          </>
-        )}
-      </For>
-      <For each={g.xTicks}>
-        {(t) => (
-          <>
-            <line class="grid" x1={t.at} y1={top} x2={t.at} y2={height - bottom} />
-            <text class="tick" x={t.at} y={height - bottom + 18} text-anchor="middle">
-              {t.label}
-            </text>
-          </>
-        )}
-      </For>
-      {/* The plot box, for the density lines. A line's clip is set on its translated group, so the box is given
-          relative to the origin. */}
-      <clipPath id="chartPlot">
-        <rect x={g.plotClip.x} y={g.plotClip.y} width={g.plotClip.width} height={g.plotClip.height} />
+      <clipPath id="nameClearance">
+        <path d={background} clip-rule="evenodd" fill-rule="evenodd" />
       </clipPath>
-      {/* Each line slot is one long line from the data origin, rotated by the stylesheet to its angle in the unit
+      <g clip-path="url(#nameClearance)">
+        <For each={g.yTicks}>
+          {(t) => (
+            <>
+              <line class="grid u-m" x1={left} y1={t.at} x2={width - right} y2={t.at} />
+              <text class="tick u-m" x={left - 8} y={t.at + 4} text-anchor="end">
+                {t.label}
+              </text>
+            </>
+          )}
+        </For>
+        <For each={g.yTicksLb}>
+          {(t) => (
+            <>
+              <line class="grid u-i" x1={left} y1={t.at} x2={width - right} y2={t.at} />
+              <text class="tick u-i" x={left - 8} y={t.at + 4} text-anchor="end">
+                {t.label}
+              </text>
+            </>
+          )}
+        </For>
+        <For each={g.xTicks}>
+          {(t) => (
+            <>
+              <line class="grid" x1={t.at} y1={top} x2={t.at} y2={height - bottom} />
+              <text class="tick" x={t.at} y={height - bottom + 18} text-anchor="middle">
+                {t.label}
+              </text>
+            </>
+          )}
+        </For>
+        {/* The plot box, for the density lines. A line's clip is set on its translated group, so the box is given
+          relative to the origin. */}
+        <clipPath id="chartPlot">
+          <rect x={g.plotClip.x} y={g.plotClip.y} width={g.plotClip.width} height={g.plotClip.height} />
+        </clipPath>
+        {/* Each line slot is one long line from the data origin, rotated by the stylesheet to its angle in the unit
           showing (`chartSlotCss`) and clipped to the plot, with a label for each unit that has a line there. */}
-      <For each={g.slots}>
-        {(s) => (
-          <g class={`${s.className} s${s.index}${s.metric ? "" : " no-m"}${s.imperial ? "" : " no-i"}`}>
-            <g transform={`translate(${g.origin.x} ${g.origin.y})`} clip-path="url(#chartPlot)">
-              <line class="ray" x2={g.rayLength} />
+        <For each={g.slots}>
+          {(s) => (
+            <g class={`${s.className} s${s.index}${s.metric ? "" : " no-m"}${s.imperial ? "" : " no-i"}`}>
+              <g transform={`translate(${g.origin.x} ${g.origin.y})`} clip-path="url(#chartPlot)">
+                <line class="ray" x2={g.rayLength} />
+              </g>
+              <Show when={s.metric}>
+                {(r) => (
+                  <text class="ray-l u-m" x={r().lx} y={r().ly} text-anchor={r().anchor}>
+                    {r().label}
+                  </text>
+                )}
+              </Show>
+              <Show when={s.imperial}>
+                {(r) => (
+                  <text class="ray-l u-i" x={r().lx} y={r().ly} text-anchor={r().anchor}>
+                    {r().label}
+                  </text>
+                )}
+              </Show>
             </g>
-            <Show when={s.metric}>
-              {(r) => (
-                <text class="ray-l u-m" x={r().lx} y={r().ly} text-anchor={r().anchor}>
-                  {r().label}
-                </text>
-              )}
-            </Show>
-            <Show when={s.imperial}>
-              {(r) => (
-                <text class="ray-l u-i" x={r().lx} y={r().ly} text-anchor={r().anchor}>
-                  {r().label}
-                </text>
-              )}
-            </Show>
-          </g>
-        )}
-      </For>
-      {/* The left and bottom axes; the top and right edges are the last grid lines (v29 has no frame). */}
+          )}
+        </For>
+        {/* The left and bottom axes; the top and right edges are the last grid lines (v29 has no frame). */}
+      </g>
       <line class="ax" x1={left} y1={top} x2={left} y2={height - bottom} />
       <line class="ax" x1={left} y1={height - bottom} x2={width - right} y2={height - bottom} />
       <For each={bars}>
@@ -335,7 +321,6 @@ export function Chart(props: { models: readonly PublicModel[]; backpacks?: boole
         {(label) => (
           <text class="lbl" x={label.x} y={label.y} text-anchor={label.anchor} data-m={label.model}>
             {label.text}
-            {label.text === label.full ? null : <title>{label.full}</title>}
           </text>
         )}
       </For>
