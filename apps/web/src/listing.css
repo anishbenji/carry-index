@@ -519,9 +519,22 @@ th[aria-sort="descending"] .sort-ind::after {
 .cards > .card {
   min-width: 0;
 }
-/* Start the first card alongside the deferred controls request, after the initial paint. */
-:root[data-drawings] [data-facet-list] > .card:first-child {
-  --show: block;
+.bhero {
+  padding: 1rem 0;
+}
+.bpacks {
+  padding-top: 1rem;
+}
+.bhero p,
+.bhero .jump ul,
+.bpacks > :not(h2) {
+  margin-top: 0.45rem;
+}
+.bhero .jump ul + ul {
+  margin-top: 0.25rem;
+}
+.bpacks .controls {
+  padding: 0.4rem 0;
 }
 .card-link {
   text-decoration: none;
@@ -1069,6 +1082,11 @@ th[aria-sort="descending"] .sort-ind::after {
   --va: var(--ia);
   --vs: var(--is, 0%);
 }
+/* Give the first back view a head start after paint. The other views start with the controls. */
+[data-back] [data-facet-list] > :first-child .view-back,
+[data-drawings] [data-facet-list] > :first-child {
+  --show: block;
+}
 .listing-draw .fig-cap {
   margin-top: 0;
   padding-top: 0.25rem;
@@ -1136,21 +1154,4 @@ th[aria-sort="descending"] .sort-ind::after {
   .listing-draw .view-iso:only-child {
     margin-inline-start: 0;
   }
-}
-
-.bhero {
-  padding: 1rem 0;
-}
-.bpacks {
-  padding-top: 1rem;
-}
-.bhero :is(.thin, .hero-facts, .jump ul),
-.bpacks :is(.listing-controls, .cards, .dir-count) {
-  margin-top: 0.45rem;
-}
-.bhero .jump ul + ul {
-  margin-top: 0.25rem;
-}
-.bpacks .listing-controls {
-  padding: 0.4rem 0;
 }
