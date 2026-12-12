@@ -122,26 +122,15 @@ const skipped = (box: HTMLElement): boolean =>
 const capped = (box: HTMLElement): boolean => Number.parseFloat(getComputedStyle(box).maxHeight) > 0;
 
 /**
- * Whether a skipped box's height is only the one reserved for it, so content taller than it is no scroll. A box with a
- * height cap keeps that height and does scroll.
- */
-function onlyReserved(box: HTMLElement): boolean {
-  return skipped(box) && !capped(box);
-}
-
-/**
- * Whether a box scrolls. A skipped box may report no overflow at all, as its content may not have been sized yet, so a
- * skipped box with a height cap is treated as scrolling, as a conservative fallback: its table is usually wider than
+ * Whether a box scrolls. A skipped box without a height cap has only the height reserved for it, so content taller than
+ * that is no scroll. It may also report no overflow at all, as its content may not have been sized yet, so a skipped box
+ * with a height cap is treated as scrolling, as a conservative fallback: its table is usually wider than
  * the screens the cap applies to, though not guaranteed (a smaller root font narrows it). Keeping the tab stop from
  * load means a keyboard never passes it before it is drawn; the resize observer then measures it for real and drops
  * the stop if it does not scroll.
  */
 function boxScrolls(box: HTMLElement): boolean {
-  return (
-    box.scrollWidth > box.clientWidth ||
-    (box.scrollHeight > box.clientHeight && !onlyReserved(box)) ||
-    (skipped(box) && capped(box))
-  );
+  return box.scrollWidth > box.clientWidth || (skipped(box) ? capped(box) : box.scrollHeight > box.clientHeight);
 }
 
 /**
@@ -151,7 +140,14 @@ function boxScrolls(box: HTMLElement): boolean {
  */
 function scrollBoxWrites(doc: Document): () => void {
   const boxes = [...doc.querySelectorAll<HTMLElement>(SCROLL_BOXES)];
-  const scrolls = boxes.map(boxScrolls);
+  // Measuring a skipped card lays it out, which for a whole listing is a long task on a phone. The listing's strips share
+  // one layout, so the first skipped one answers for the rest until the resize observer sees each card drawn.
+  let strips: boolean | undefined;
+  const scrolls = boxes.map((box) => {
+    if (!box.matches(".drawing-strip") || !skipped(box)) return boxScrolls(box);
+    strips ??= boxScrolls(box);
+    return strips;
+  });
   return () => {
     boxes.forEach((box, i) => {
       if (scrolls[i]) {

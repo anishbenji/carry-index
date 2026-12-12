@@ -241,6 +241,42 @@ describe("the scroll boxes", () => {
       for (const box of boxes) box.remove();
     }
   });
+
+  it("measure one skipped drawing strip for all of them, as each measurement lays its whole card out", () => {
+    const measured: string[] = [];
+    const drawn = new Set(["a"]);
+    const strip = (name: string, scroll: number) => {
+      const box = document.createElement("section");
+      box.className = "drawing-strip";
+      box.setAttribute("tabindex", "0");
+      const sizes = { clientWidth: 300, scrollHeight: 200, clientHeight: 200 };
+      for (const [prop, value] of Object.entries(sizes)) Object.defineProperty(box, prop, { value });
+      Object.defineProperty(box, "scrollWidth", {
+        get: () => {
+          measured.push(name);
+          return scroll;
+        },
+      });
+      const views = document.createElement("div");
+      views.checkVisibility = (options) => drawn.has(name) || !options?.contentVisibilityAuto;
+      box.append(views);
+      document.body.append(box);
+      return box;
+    };
+    const boxes = [strip("a", 600), strip("b", 300), strip("c", 300), strip("d", 600)];
+    const tabStops = () => boxes.map((box) => box.getAttribute("tabindex"));
+    try {
+      syncScrollBoxes(document);
+      expect(measured).toEqual(["a", "b"]);
+      expect(tabStops()).toEqual(["0", null, null, null]);
+      // A strip is measured for itself once its card is drawn.
+      drawn.add("d");
+      syncScrollBoxes(document);
+      expect(tabStops()).toEqual(["0", null, null, "0"]);
+    } finally {
+      for (const box of boxes) box.remove();
+    }
+  });
 });
 
 describe("initThemeControls on a fabric note", () => {
