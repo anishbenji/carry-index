@@ -129,13 +129,14 @@ production deploy step (the gate step, id `deploy`) succeeds is a release, whate
 the daily schedule, a manual run or a re-run. An attempt that skips or fails that step is not one (a manual
 `apply_triggers` run only applies triggers): its changes ship with the next attempt that deploys their commit.
 
-**A pull request never writes a numbered release and never edits `CHANGELOG.md`.** It adds one note file,
+**Only the director's release commit edits `CHANGELOG.md`, and only one open pull request may hold one.** It rides with
+another task's pull request, never a content-lane one. Every pull request adds one note file of its own,
 `docs/changes/<task>-<slug>.md` (format in `docs/changes/README.md`): either `### Added`, `### Changed`,
 `### Removed`, `### Fixed` or `### Security` lists in plain language a reader of the site can follow, or a paragraph
 that starts "No change to the site." Separate files mean two pull requests never conflict over notes.
 `bun run changelog:release --preview` shows the notes committed on the branch as one release.
 
-**Releasing** (the director, after deploys; any time, as its own pull request, never a push to `main`):
+**Releasing** (the director, after deploys; in a task's pull request as above, never a push to `main`):
 
 1. Wait until no `deploy-public` run on `main` is queued or in progress, fetch `origin`, and branch from
    `origin/main` in a full (not sparse) checkout with no other changes. The GitHub CLI, version 2.57.0 or later
@@ -150,7 +151,7 @@ that starts "No change to the site." Separate files mean two pull requests never
    its link reference (the comparison with the previous release's commit, or the run when the commit is the same).
    It deletes the folded note files and names any commit in a release that added no note: write that note into the
    entry by hand.
-3. Add the release pull request's own note ("No change to the site.") and open it. The script refuses, rather than
+3. Commit that alone, add the task's work and its note on top, and open the pull request. The script refuses, rather than
    guesses, when any numbered entry has no Deployed line, a note has any other heading or a line in a section that is
    not a list item, a note's commit already shipped in a recorded release, a deployed commit is not in that history, the newest
    release's run cannot be read, or GitHub lists 1,000 or more runs for the window.

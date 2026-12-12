@@ -702,6 +702,11 @@ describe("gridDrawing", () => {
     expect(gridDrawing(small)).toBe(small);
   });
 
+  it("refuses a speck just below the smallest approved frame", () => {
+    const below = plain("M0 0 50 0 50 50ZM2 5 5 5 2 5.1Z", "0 0 579 1000");
+    expect(gridDrawing(below)).toBe(below);
+  });
+
   it.each([
     ["an open outline", "M2 5 5 5 2 5.1"],
     ["a single point", "M5 5 5.1 5 5 5.1Z"],
