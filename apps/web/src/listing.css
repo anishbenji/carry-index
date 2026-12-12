@@ -924,10 +924,6 @@ th[aria-sort="descending"] .sort-ind::after {
   /* biome-ignore lint/complexity/noImportantStyles: A filtered version stays hidden even if the generated build switch rules select its pane. */
   display: none !important;
 }
-[data-facet-list] .dviews {
-  gap: 1rem;
-  padding: 0;
-}
 [data-facet-list] .dviews img {
   display: var(--show, block);
 }

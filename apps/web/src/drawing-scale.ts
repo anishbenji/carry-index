@@ -69,7 +69,7 @@ function listingHeight(views: readonly [string, Drawing][], key: string, height:
   return (mean * DESKTOP_ISO_HEIGHT) / (iso.scale ?? 1);
 }
 
-/** Perspective is outside the shared physical scale, but matches the other views' mean visual height. */
+/** Desktop perspective matches the other views’ mean visual height. The phone strip sets its height in CSS. */
 export function listingViewHeight(set: DrawingSet | undefined, key: string, height: number): number {
   return listingHeight(drawingViews(set), key, height);
 }
@@ -89,7 +89,7 @@ function widestPair(views: readonly [string, Drawing][], height: number): number
   return max;
 }
 
-/** A drawing without measurements is explicitly not to scale, but still fits its column. */
+/** A drawing without measurements still fits its column. */
 export function unscaledDrawingHeight(set: DrawingSet | undefined): number {
   const views = drawingViews(set);
   const ratio = widestPair(views, 1000) / 1000;

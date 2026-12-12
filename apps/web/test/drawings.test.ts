@@ -681,6 +681,24 @@ describe("gridDrawing", () => {
     expect(gridDrawing(other)).toBe(other);
   });
 
+  it("flattens exactly one outline in the signed-off EDX back and none after a coordinate edit", () => {
+    const before = cleanDrawing(readFileSync(`${REPO}${drawingFile("edx", "back")}`, "utf8"));
+    const area = (points: [number, number][]) =>
+      points.reduce((sum, [x, y], i) => {
+        const next = points[i + 1];
+        return next ? sum + x * next[1] - y * next[0] : sum;
+      }, 0);
+    const source = pathData(before).flatMap(outlines);
+    const served = pathData(gridDrawing(before)).flatMap(outlines);
+    expect(served).toHaveLength(source.length);
+    const collapsed = source.filter((points, i) => Math.abs(area(points)) > 0.000001 && area(served[i] ?? []) === 0);
+    expect(collapsed).toHaveLength(1);
+    expect(Math.abs(area(collapsed[0] ?? [])) / 2).toBeCloseTo(0.195, 5);
+    const edited = before.replace("M1604.7 ", "M1604.8 ");
+    expect(edited).not.toBe(before);
+    expect(gridDrawing(edited) === edited).toBe(true);
+  });
+
   it("redraws most of the committed drawings, so the test above checks the grid", () => {
     const redrawn = committed.filter(({ file }) => {
       const before = cleanDrawing(readFileSync(`${REPO}${file}`, "utf8"));

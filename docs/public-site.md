@@ -337,7 +337,9 @@ references, non-ASCII or control characters, single-quoted values, text outside 
 each `<img>` has its size (no layout shift). A drawing made only of filled paths of `M`, lines and `Z` (most of them),
 with a viewBox in whole numbers, is then redrawn on a grid of a third of a viewBox unit (`gridDrawing`): the viewBox and the coordinates are multiplied
 by 3 and the coordinates rounded to whole numbers, and repeated and in-line points are dropped, unless rounding would
-collapse a filled outline to zero area; the build serves the gridded form only when it is smaller to download (compressed as the edge does) than the ungridded
+collapse a filled outline to zero area. The one exception is a speck of 0.195 square units on the EDX back.
+The build checks the cleaned file’s SHA-256, so any change to the cleaned file loses the exception.
+The build serves the gridded form only when it is smaller to download (compressed as the edge does) than the ungridded
 relative form, which takes about a fifth off the files together. The committed files, the body boxes and the `<img>` sizes keep the drawing's own units.
 Last, the build rewrites the `d` value of each `path` element the tokenizer found
 in relative commands (`m`, `l`, `q`, `z`) at the same precision, which halves the files; path data using any
@@ -922,17 +924,21 @@ bag pages at 24 photos each, with distinct per-mille pairs, under 14,000 bytes p
 The shared card on `/backpacks` and `/uhmwpe-backpacks` shows every exported view: front, side, back and ¾.
 Views form pairs on desktop, with a lone final view centred. The card grows to the taller column; its text stays
 at the top, and desktop drawings have no inner scrolling. On phones the same views form one horizontal snap strip
-at the top of the card, with no vertical scroll. Script adds a named keyboard region only while a strip overflows;
-desktop strips have no extra landmark or tab stop. Static strips use native scroll-box keyboard access. The no-script
-phone audit records axe's `scrollable-region-focusable` warning; Chromium's native Tab and arrow-key checks pass.
-All views are lazy. Empty SVG boxes reserve each image's geometry. The first card starts fetching with the deferred
-controls import, after the initial paint;
-later cards keep #165's controls-loading gate and fallback.
-The fallback still reveals images when scripts are disabled or preferences controls fail. D232's normal and contrast
-palettes apply to every view. Captions name the view; the perspective caption is just “¾”. Drawings without
-measurements are labelled “Sketch”; measured drawings retain “Sketch · to scale” (D241).
+at the top of the card, with no vertical scroll. Each strip starts as a named, focusable section. The controls
+remove its name and tab stop when it fits and restore them on overflow. Portrait printing uses desktop pairs
+and shows the images even during the wait. The back has its own width rule and, on desktop, a height rule
+ending at the measured back panel base where available. On phones the front height rule serves the row.
+
+The markup uses lazy images. Empty SVGs reserve space with explicit aspect ratios from the build. On `/backpacks` the first card
+starts fetching with the deferred controls import after the initial paint. While the first card loads, the controls
+request its outstanding views even if clipped sideways. Later cards wait until all first-card images load, any
+fails, a later card comes within 160 px of the viewport, or the first card moves or hides. The original five-second
+fallback covers a stalled download or a failed script. Without scripts there is no wait.
+D232's normal and contrast palettes apply to every view. Captions name the view. Drawings without
+measurements are labelled “Sketch”. Measured drawings retain “Sketch · to scale” (D241).
 The label sits immediately beneath the grid or strip. An extra 8 px gap separates the last, perspective view. Its
-painted height matches the mean of front, side and back within 5%; it is outside their shared physical scale.
+painted height matches the mean of front, side and back within 5% on desktop. On a phone it matches the
+side drawing plus its depth rule. The perspective view sits outside the shared physical scale.
 
 `apps/web/src/drawing-scale.ts` holds the owner-editable band and override tables. Backpacks and duffels each have
 one band; all other types also default to one, except slings, whose litre bands are `[0,3)`, `[3,6)`, `[6,12)` and
