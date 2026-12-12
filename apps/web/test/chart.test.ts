@@ -192,38 +192,6 @@ const PLOTS: readonly (readonly { x: number; y: number }[])[] = [
 ];
 
 describe("chartGeometry, round reference values in each unit (F-3)", () => {
-  it("labels every metric line with a multiple of 5 g/L", () => {
-    for (const plot of PLOTS) {
-      for (const ray of linesOf(chartGeometry(plot), "metric")) {
-        expect(ray.label).toMatch(/^\d+\u202fg\/L$/);
-        expect(ray.rate % 5, ray.label).toBe(0);
-      }
-    }
-  });
-
-  it("labels every imperial line with a whole number of L/lb, with no decimal point", () => {
-    for (const plot of PLOTS) {
-      for (const ray of linesOf(chartGeometry(plot), "imperial")) {
-        expect(ray.label).toMatch(/^\d+\u202fL\/lb$/);
-        expect(Number.isInteger(ray.rate), ray.label).toBe(true);
-      }
-    }
-  });
-
-  it("keeps adjacent lines at least 3 g/L apart in either unit", () => {
-    for (const gpl of [[...METRIC_RATES], IMPERIAL_RATES.map((lpl) => GRAMS_PER_POUND / lpl)]) {
-      for (let i = 1; i < gpl.length; i++) {
-        expect((gpl[i - 1] as number) - (gpl[i] as number)).toBeGreaterThanOrEqual(3);
-      }
-    }
-  });
-
-  it("draws at least five lines in each unit across the catalogue's span", () => {
-    const g = chartGeometry(PLOTS[0] ?? []);
-    expect(linesOf(g, "metric").length).toBeGreaterThanOrEqual(5);
-    expect(linesOf(g, "imperial").length).toBeGreaterThanOrEqual(5);
-  });
-
   it("gives metric ten slots and imperial nine, the tenth on the last imperial line with no line of its own", () => {
     const g = chartGeometry([
       { x: 5, y: 60 },

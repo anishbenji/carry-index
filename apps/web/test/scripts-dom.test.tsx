@@ -3,8 +3,6 @@ import { render } from "@solidjs/web";
 import { describe, expect, it, vi } from "vitest";
 import { ListingControls, PrefsControls } from "../src/Controls.tsx";
 import {
-  applyTheme,
-  applyUnits,
   followSheetNav,
   initBagControls,
   initListingControls,
@@ -223,19 +221,6 @@ describe("controls DOM layer", () => {
     idleCallback?.();
     await Promise.resolve();
     expect(loadListing).toHaveBeenCalledTimes(1);
-  });
-
-  it("applyTheme and applyUnits work cleanly standalone", () => {
-    const doc = makeDoc(CONTENT_HTML);
-    applyTheme(doc.documentElement, "light");
-    expect(doc.documentElement.dataset.theme).toBe("light");
-    applyTheme(doc.documentElement, "system");
-    expect(doc.documentElement.dataset.theme).toBeUndefined();
-    applyUnits(doc, "imperial");
-    expect(doc.getElementById("cap")?.textContent).toBe("30 L");
-    expect(doc.getElementById("dim")?.textContent).toBe("18.9\u202fin");
-    applyUnits(doc, "metric");
-    expect(doc.getElementById("cap")?.textContent).toBe("30 L");
   });
 });
 

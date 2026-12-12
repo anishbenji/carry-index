@@ -63,6 +63,16 @@ function approvals(repo: string, refuse: ReadonlySet<string> = new Set()) {
   }));
 }
 
+/** One bag's approvals, for a test that reads only the CT21 Plus. */
+const ct21pOnly = (all: ReturnType<typeof approvals>) => all.filter(({ slug }) => slug === "ctactical-ct21-plus");
+
+let committed: ReturnType<typeof loadDrawings>["sets"] | undefined;
+/** Every committed drawing, loaded once for the tests that only read it. */
+const committedSets = () => {
+  committed ??= loadDrawings(REPO, approvals(REPO)).sets;
+  return committed;
+};
+
 /** The drawing sets mapped when compaction was added (29 Nov 2026): each must shrink by more than 30 %. */
 const COMPACTED_TODAY = new Set([
   "cicada",
@@ -1429,21 +1439,26 @@ describe("loadDrawings: body corrections", () => {
   it("checks a side box when its drawing loads, though no other approved view has a box (36 r2, P3)", () => {
     const side = committedBox("ct21p", "side");
     // Only the side view boxed: a top above the viewBox, then a box measured on a viewBox of another height.
-    expect(() => loadDrawings(REPO, approvals(REPO), { ct21p: { side: [-5, side[1], side[2]] } }, {})).toThrow(
-      /ct21p-sketch-side\.svg: the side view's body box/,
-    );
+    expect(() =>
+      loadDrawings(REPO, ct21pOnly(approvals(REPO)), { ct21p: { side: [-5, side[1], side[2]] } }, {}),
+    ).toThrow(/ct21p-sketch-side\.svg: the side view's body box/);
     const [minX, minY, width] = side[2];
     expect(() =>
-      loadDrawings(REPO, approvals(REPO), { ct21p: { side: [side[0], side[1], [minX, minY, width, 900]] } }, {}),
+      loadDrawings(
+        REPO,
+        ct21pOnly(approvals(REPO)),
+        { ct21p: { side: [side[0], side[1], [minX, minY, width, 900]] } },
+        {},
+      ),
     ).toThrow(/ct21p-sketch-side\.svg: .*remeasure this body box/);
     // A sound side-only box loads, and moves and scales nothing.
-    const ct21p = loadDrawings(REPO, approvals(REPO), { ct21p: { side } }, {}).sets["ctactical-ct21-plus"];
+    const ct21p = loadDrawings(REPO, ct21pOnly(approvals(REPO)), { ct21p: { side } }, {}).sets["ctactical-ct21-plus"];
     if (!ct21p) throw new Error("the CT21 Plus has no drawing set");
     expect([ct21p.front.scale, ct21p.front.drop, ct21p.side.drop]).toEqual([undefined, undefined, undefined]);
   });
 
   it("gives a corrected view its factor and leaves every other view without one", () => {
-    const { sets } = loadDrawings(REPO, approvals(REPO));
+    const sets = committedSets();
     for (const [slug, code] of Object.entries(DRAWINGS)) {
       const set = sets[slug];
       if (!set) throw new Error(`no set for ${slug}`);
@@ -1527,7 +1542,7 @@ describe("loadDrawings: the body tables must match the drawings", () => {
 
   it("stops on a scaled view without a box even when the catalogue refuses that view, and draws nothing of it", () => {
     // The CT21 Plus back refused: not drawn, yet the tables must still agree (a scaled view needs its box).
-    const refused = approvals(REPO, new Set(["ctactical-ct21-plus back"]));
+    const refused = ct21pOnly(approvals(REPO, new Set(["ctactical-ct21-plus back"])));
     expect(() =>
       loadDrawings(
         REPO,
@@ -1557,7 +1572,7 @@ describe("loadDrawings: the body tables must match the drawings", () => {
 
 describe("loadDrawings: base alignment", () => {
   it("gives every boxed front and back view its shift and no ¾ or side view one", () => {
-    const { sets } = loadDrawings(REPO, approvals(REPO));
+    const sets = committedSets();
     for (const [slug, code] of Object.entries(DRAWINGS)) {
       const set = sets[slug];
       if (!set) throw new Error(`no set for ${slug}`);
@@ -1595,8 +1610,11 @@ describe("baseAlignCss", () => {
   });
 
   it("writes the rules for the committed drawings in a fixed order", () => {
-    const css = baseAlignCss(loadDrawings(REPO, approvals(REPO)).sets);
+    const css = baseAlignCss(committedSets());
+    // A second, fresh load must give the same rules.
     expect(css).toBe(baseAlignCss(loadDrawings(REPO, approvals(REPO)).sets));
+    const rules = css.trimEnd().split("\n");
+    expect(rules).toEqual([...rules].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)));
     expect(css).toMatch(/^img\[src="\/drawings\/dfly\/sketch\/dfly-sketch-back\.svg"\]\{translate:0 [0-9.]+%\}$/m);
     expect(css).not.toMatch(/sketch-(side|iso)\.svg/);
   });

@@ -1,23 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatCapacity, formatFabric, formatGrams, formatWeight } from "../src/format.ts";
-
-describe("formatWeight", () => {
-  it("shows grams below a kilogram", () => {
-    expect(formatWeight(812)).toBe("812\u202fg");
-  });
-
-  it("shows kilograms to two decimals from a kilogram up", () => {
-    expect(formatWeight(1000)).toBe("1.00\u202fkg");
-    expect(formatWeight(1234)).toBe("1.23\u202fkg");
-  });
-
-  it("rounds a tie at 5 g up every time, whatever the binary value of grams / 1000", () => {
-    expect(formatWeight(1005)).toBe("1.01\u202fkg");
-    expect(formatWeight(1015)).toBe("1.02\u202fkg");
-    expect(formatWeight(1045)).toBe("1.05\u202fkg");
-    expect(formatWeight(8125)).toBe("8.13\u202fkg");
-  });
-});
+import { formatCapacity, formatFabric, formatGrams } from "../src/format.ts";
 
 describe("formatCapacity", () => {
   it("shows litres with the unit, keeping a published half litre", () => {

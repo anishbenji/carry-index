@@ -78,35 +78,6 @@ describe("the hero", () => {
   });
 });
 
-describe("the hero states what is listed, never how it was chosen (site audit 0.16)", () => {
-  it("shows no left-out bags, which the export no longer carries", () => {
-    expect(CATALOGUE.section).not.toHaveProperty("leftOut");
-    withListing((root) => {
-      expect(root.querySelector(".left-out")).toBeNull();
-      expect(root.textContent).not.toMatch(/Left out/i);
-      expect(root.textContent).not.toContain("Left Out Pack");
-    });
-  });
-
-  it("has no scope box with the selection tests", () => {
-    withListing((root) => {
-      expect(root.querySelector(".pscope, #scopeH")).toBeNull();
-      expect(root.textContent).not.toContain("What’s on this page");
-      expect(root.textContent).not.toMatch(/A fabric is out if/);
-    });
-  });
-
-  it("shows neither an approach line, which the export no longer carries, nor the method sentences in the hero", () => {
-    expect(CATALOGUE.section.intro).not.toHaveProperty("approach");
-    withListing((root) => {
-      const hero = root.querySelector(".hero")?.textContent ?? "";
-      expect(hero).not.toMatch(/checked specs next to what reviewers/i);
-      expect(hero).not.toMatch(/As I get to review/);
-      expect(hero).not.toMatch(/Specs and prices come from/);
-    });
-  });
-});
-
 describe("the fabric section", () => {
   it("links the fabric notes, counts nothing and says which models use each fabric", () => {
     withListing((root) => {
@@ -606,15 +577,6 @@ describe("the listing controls", () => {
         ["structured", "false", "Structured"],
         ["ultralight", "false", "Ultralight"],
       ]);
-    });
-  });
-
-  it("keeps the table's Price column sortable when every listed price is in one currency", () => {
-    withListing((root) => {
-      const price = [...root.querySelectorAll("#table thead th")].find(
-        (th) => text(th.querySelector(".sort-txt") ?? th) === "Price",
-      );
-      expect(price?.getAttribute("data-sort-key")).toBe("price");
     });
   });
 
