@@ -111,3 +111,26 @@ test("the scroll check counts a hidden drawing whose reserved space is visible",
   await img.evaluate((el) => (el as HTMLImageElement).decode());
   expect((await scrollDrawings(page)).blank).toEqual([await img.getAttribute("src")]);
 });
+
+test("finishing the first card while leaving does not start the next card's downloads", async ({ page }) => {
+  const back = Promise.withResolvers<void>();
+  const requests: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("/drawings/wlh30/")) requests.push(request.url());
+  });
+  await page.route("**/edx-sketch-back.svg", async (route) => {
+    await back.promise;
+    await route.continue();
+  });
+  await gotoReady(page, "/backpacks");
+  await expect(page.locator(next).first()).toBeHidden();
+  // Keep the old document alive while the last image decodes, as during a slow navigation.
+  await page.evaluate(() => window.dispatchEvent(new Event("beforeunload")));
+  back.resolve();
+  await page.locator(`${first} .draw img`).evaluateAll(async (images) => {
+    await Promise.all(images.map((img) => (img as HTMLImageElement).decode()));
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
+  expect(await page.locator(next).first().isVisible()).toBe(false);
+  expect(requests).toEqual([]);
+});

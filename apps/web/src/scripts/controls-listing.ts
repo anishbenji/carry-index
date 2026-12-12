@@ -12,14 +12,24 @@ if (first && window.IntersectionObserver) {
     },
     { rootMargin: "160px" },
   );
+  // Decoding can finish while the next document is in flight. Don't start another card on the departing page.
+  const leave = () => {
+    root.hold = "leaving";
+  };
+  addEventListener("beforeunload", leave);
   function release() {
-    delete root.hold;
+    removeEventListener("beforeunload", leave);
+    if (root.hold !== "leaving") delete root.hold;
     nearby.disconnect();
     for (const image of images) image.loading = "lazy";
   }
   root.hold = "1";
   for (const card of cards) if (card !== first) nearby.observe(card);
-  setTimeout(release, 5000);
+  setTimeout(() => {
+    // A cancelled navigation or a cached page must not keep the hold.
+    delete root.hold;
+    release();
+  }, 5000);
   void Promise.allSettled(
     images.map((image) => {
       if (!image.complete) {

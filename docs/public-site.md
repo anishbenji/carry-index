@@ -933,7 +933,8 @@ The markup uses lazy images. Empty SVGs reserve space with explicit aspect ratio
 starts fetching with the deferred controls import after the initial paint. While the first card loads, the controls
 request its outstanding views at high priority even if clipped sideways. Later cards wait until all first-card
 images decode, any fails, a later card comes within 160 px of the viewport, or a sort or filter is applied. The original five-second
-fallback covers a stalled download or a failed script. Without scripts there is no wait.
+fallback covers a stalled download, a cancelled navigation or a failed script. During navigation a late decode
+does not release later drawings on the departing page. Without scripts there is no wait.
 D232's normal and contrast palettes apply to every view. Captions name the view. Drawings without
 measurements are labelled “Sketch”. Measured drawings retain “Sketch · to scale” (D241).
 The label sits immediately beneath the grid or strip. An extra 8 px gap separates the last, perspective view. Its
