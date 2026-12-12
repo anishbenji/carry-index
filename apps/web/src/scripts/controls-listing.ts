@@ -1,12 +1,40 @@
 import { initListingControls } from "./controls-dom.ts";
 
-/**
- * Entry point for listing pages: bag-page controls plus return-to-your-bag state and the lazy listing island.
- */
-if (typeof document !== "undefined") {
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => initListingControls(document), { once: true });
-  } else {
-    initListingControls(document);
+// The boot script imports the controls only after parsing and paint. A clipped view may otherwise wait for a swipe.
+const [first, ...later] = document.querySelectorAll("[data-facet-list] > .card");
+if (first && window.IntersectionObserver) {
+  const root = document.documentElement.dataset;
+  const images = [...first.querySelectorAll("img")];
+  const nearby = new IntersectionObserver(
+    (entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) release();
+    },
+    { rootMargin: "160px" },
+  );
+  // Decoding can finish while the next document is in flight. Don't start another card on the departing page.
+  const leave = () => {
+    root.hold = "leaving";
+  };
+  addEventListener("beforeunload", leave);
+  function release() {
+    removeEventListener("beforeunload", leave);
+    if (root.hold !== "leaving") delete root.hold;
+    nearby.disconnect();
+    for (const image of images) image.loading = "lazy";
   }
+  root.hold = "1";
+  for (const card of later) nearby.observe(card);
+  setTimeout(() => {
+    // A cancelled navigation or a cached page must not keep the hold.
+    delete root.hold;
+    release();
+  }, 5000);
+  void Promise.all(
+    images.map((image) => {
+      image.fetchPriority = "high";
+      image.loading = "eager";
+      return image.decode().catch(release);
+    }),
+  ).then(release);
 }
+initListingControls(document);

@@ -172,10 +172,17 @@ describe("the listing cards (A-8, A-10, A-11, A-12)", () => {
     ]);
   });
 
-  it("gives the illustrated listing card its front and side images as illustrations, the spec grid naming the bag", () => {
+  it("gives the illustrated listing card every view as illustrations, the spec grid naming the bag", () => {
     const { root } = listing();
     const card = root.querySelector("#bag-example-pack-30l");
-    expect([...(card?.querySelectorAll(".draw img") ?? [])].map((img) => img.getAttribute("alt"))).toEqual(["", ""]);
+    expect(
+      [...(card?.querySelectorAll(".draw img") ?? [])].map((img) => [img.getAttribute("src"), img.getAttribute("alt")]),
+    ).toEqual([
+      ["/f.svg", ""],
+      ["/s.svg", ""],
+      ["/b.svg", ""],
+      ["/i.svg", ""],
+    ]);
   });
 
   it("keeps the drawing's dimension and view labels out of the accessibility tree (the spec grid says them)", () => {
@@ -184,7 +191,7 @@ describe("the listing cards (A-8, A-10, A-11, A-12)", () => {
     const dims = [...(card?.querySelectorAll(".dim") ?? [])];
     const labels = [...(card?.querySelectorAll(".vlab") ?? [])];
     expect(dims.length).toBeGreaterThan(0);
-    expect(labels.map(text)).toEqual(["Front", "Side"]);
+    expect(labels.map(text)).toEqual(["Front", "Side", "Back", "¾"]);
     for (const el of [...dims, ...labels]) expect(el.getAttribute("aria-hidden")).toBe("true");
   });
 

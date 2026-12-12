@@ -11,10 +11,11 @@ import { bagStylesheet, listingStylesheet, maxBuilds } from "../src/build-switch
 import { chartGeometry, chartPoints, chartSlotCss } from "../src/chart.ts";
 import { pagePath } from "../src/content-routes.ts";
 import { shortAddressRules } from "../src/directory.ts";
+import { drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
 import { photoRules } from "../src/photos.ts";
 import type { renderBody } from "../src/render.tsx";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
-import { baseAlignCss, loadDrawings } from "./drawings.ts";
+import { baseAlignCss, listingGeometryCss, loadDrawings } from "./drawings.ts";
 import type { LoadedContent } from "./notes.ts";
 import { checkLinks, contentPages, crawlerFiles, loadContent, pageDates } from "./notes.ts";
 import {
@@ -456,7 +457,13 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         }
         const chartModels = catalogue.listing;
         const chartCss = chartModels.length === 0 ? "" : chartSlotCss(chartGeometry(chartPoints(chartModels)));
-        listingCss = listingStylesheet(text(listingSheet.source), drawingRules, chartCss, maxBuilds(catalogue.models));
+        const scales = drawingScales(catalogue.models, drawings.sets);
+        listingCss = listingStylesheet(
+          text(listingSheet.source),
+          drawingScaleCss(scales) + listingGeometryCss(catalogue.models, drawings.sets, scales),
+          chartCss,
+          maxBuilds(catalogue.models),
+        );
       }
       if (notes)
         checkLinks(

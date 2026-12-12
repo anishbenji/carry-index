@@ -405,8 +405,10 @@ describe("a multi-build card", () => {
       ).toEqual([
         ["1", "46 cm"],
         ["2", "50 cm"],
+        ["1", "46 cm"],
+        ["2", "50 cm"],
       ]);
-      expect(texts(draw?.querySelectorAll(".dw") ?? [])).toEqual(["28 cm30 cm", "13 cm20 cm deep"]);
+      expect(texts(draw?.querySelectorAll(".dw") ?? [])).toEqual(["28 cm30 cm", "13 cm20 cm deep", "28 cm30 cm"]);
       expect(draw?.querySelector('.dh [data-unit="mm"]')?.getAttribute("data-v")).toBe("457");
       // The caption says what the drawing is; the fabric is named once, in each build's Fabric tile.
       expect(texts(draw?.querySelectorAll(".fig-cap > span") ?? [])).toEqual(["Sketch · to scale"]);
@@ -459,6 +461,8 @@ describe("the drawing's dimension rules follow the chosen build (r19, P3)", () =
       ["height", "2", "50 cm"],
       ["below", "2", "30 cm"],
       ["below", "2", "20 cm deep"],
+      ["height", "2", "50 cm"],
+      ["below", "2", "30 cm"],
     ]);
   });
 
@@ -467,14 +471,18 @@ describe("the drawing's dimension rules follow the chosen build (r19, P3)", () =
       ["height", "1", "46 cm"],
       ["below", "1", "28 cm"],
       ["below", "1", "13 cm deep"],
+      ["height", "1", "46 cm"],
+      ["below", "1", "28 cm"],
     ]);
   });
 
-  it("keeps one rule per dimension, its value following the switch, when every build has a size", () => {
+  it("keeps one rule per dimension on each view, its value following the switch, when every build has a size", () => {
     expect(rules(withSizes(true, true))).toEqual([
       ["height", null, "46 cm50 cm"],
       ["below", null, "28 cm30 cm"],
       ["below", null, "13 cm20 cm deep"],
+      ["height", null, "46 cm50 cm"],
+      ["below", null, "28 cm30 cm"],
     ]);
     expect(rules(withSizes(false, false))).toEqual([]);
   });

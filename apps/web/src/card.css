@@ -2,18 +2,18 @@
 @import "./measured.css";
 /* For and Against, and the comparison table's best and weakest marks. */
 :root {
-  --good: #1f7a4d;
-  --bad: #a4243b;
+  --g: #1f7a4d;
+  --b: #a4243b;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --good: #5bc48c;
-    --bad: #f48ca0;
+    --g: #5bc48c;
+    --b: #f48ca0;
   }
 }
 :root[data-theme="dark"] {
-  --good: #5bc48c;
-  --bad: #f48ca0;
+  --g: #5bc48c;
+  --b: #f48ca0;
 }
 /* Titles of the page's sections, in the display face (styles.css sets it for h1). */
 .display {
@@ -32,7 +32,7 @@ h2.display {
 main > section,
 .builds-sec {
   padding: 2.75rem 0;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--l);
 }
 @media (prefers-reduced-motion: no-preference) {
   .pill {
@@ -62,15 +62,15 @@ main > section,
   font-weight: 700;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: var(--ink-soft);
+  color: var(--dim);
 }
 .cv.deciding-grams {
   letter-spacing: 0;
   text-transform: none;
 }
 .card {
-  border: 1px solid var(--edge);
-  background: var(--sheet);
+  border: 1px solid var(--ed);
+  background: var(--s);
   scroll-margin-top: 1.125rem;
 }
 .card-body {
@@ -81,16 +81,16 @@ main > section,
 }
 .draw {
   background:
-    repeating-linear-gradient(0deg, transparent 0 19px, var(--line-faint) 19px 20px),
-    repeating-linear-gradient(90deg, transparent 0 19px, var(--line-faint) 19px 20px);
-  border-bottom: 1px solid var(--line);
+    repeating-linear-gradient(0deg, transparent 0 19px, var(--f) 19px 20px),
+    repeating-linear-gradient(90deg, transparent 0 19px, var(--f) 19px 20px);
+  border-bottom: 1px solid var(--l);
   padding: 1.25rem 0.75rem 0.625rem;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
 }
 .no-draw {
-  color: var(--ink-soft);
+  color: var(--dim);
   font-size: 0.84375rem;
   padding: 2rem 0;
   text-align: center;
@@ -104,7 +104,7 @@ main > section,
   gap: 0.5rem 0.75rem;
   margin-top: 1rem;
   padding: 0.625rem 0.25rem 0;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--l);
   font-weight: 600;
   letter-spacing: 0.06em;
 }
@@ -123,13 +123,13 @@ main > section,
   display: flex;
   flex-wrap: wrap;
   gap: 1px;
-  background: var(--line);
-  border: 1px solid var(--line);
+  background: var(--l);
+  border: 1px solid var(--l);
   font-size: 0.84375rem;
 }
 .specs > div {
   flex: 1 1 max(calc(50% - 1px), 7rem);
-  background: var(--sheet);
+  background: var(--s);
   padding: 0.5625rem min(0.75rem, 12px) 0.625rem;
 }
 .specs dd {
@@ -148,7 +148,7 @@ main > section,
 /* An outbound link's colour (its "↗" mark is in the shared sheet). Its underline is thin and pale until the pointer is
    on it, so a card full of sources reads as text first. */
 .ext {
-  color: var(--signal-text);
+  color: var(--t);
   text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
 }
 .ext:hover {
@@ -172,7 +172,7 @@ main > section,
   align-items: flex-end;
   gap: 0.375rem 1rem;
   padding: 1rem 1.25rem 0.875rem;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--l);
 }
 /* The maker and class open the heading's markup and show above the name, in the same order. */
 .card-head .brand {
@@ -203,7 +203,7 @@ main > section,
 }
 .pitch {
   padding: 0.75rem 1.25rem;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--l);
   font-size: 0.875rem;
 }
 .pitch-by {
@@ -222,7 +222,7 @@ main > section,
   margin: 0;
   padding: 0.75rem 1.25rem;
   border: 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--l);
 }
 .bsw legend {
   float: left;
@@ -233,18 +233,18 @@ main > section,
   max-width: 100%;
   overflow-wrap: anywhere;
   padding: 0.25rem 0.75rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--l);
   border-radius: 999px;
   font-size: 0.78125rem;
   font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
-  color: var(--ink-soft);
-  background: var(--sheet);
+  color: var(--dim);
+  background: var(--s);
 }
 .pill:hover {
-  color: var(--ink);
-  border-color: var(--ink-soft);
+  color: var(--in);
+  border-color: var(--dim);
 }
 .pill::before {
   content: "";
@@ -263,13 +263,13 @@ main > section,
   cursor: pointer;
 }
 .pill input:focus-visible {
-  outline: 2px solid var(--signal);
+  outline: 2px solid var(--a);
   outline-offset: 2px;
 }
 .pill:has(input:checked) {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--sheet);
+  background: var(--in);
+  border-color: var(--in);
+  color: var(--s);
 }
 /* The drawings sit at the top of their column. */
 .draw:has(.dviews) {
@@ -285,20 +285,7 @@ main > section,
 .draw .v-fs:not(:has(+ *)) {
   display: none;
 }
-/* A listing card's front and side views share one row down to a 320 px screen: below 412 px their gap narrows (and the
-   drawings are drawn smaller, below). */
-li.card .v-fs {
-  gap: 0.75rem;
-}
-@media (min-width: 412px) {
-  li.card .v-fs {
-    gap: 1.25rem;
-  }
-}
-/* The views switch shows one pair of drawings: front and side by default, back and ¾ when checked. The build switch's
-   rules are written by the build (src/build-switch.ts) and appended to the bag pages' and the listing's sheets.
-   Both show their first choice by default, so nothing above a switch the parser has not reached yet shows and then
-   collapses (no layout shift while the page loads). */
+/* Bag pages switch between drawing pairs; listing.css keeps all pairs visible in its grid or strip. */
 .draw:has(.vsw input:checked) .v-fs {
   display: none;
 }
@@ -340,41 +327,18 @@ li.card .v-fs {
   display: block;
   max-width: 100%;
   height: auto;
-  filter: var(--sk-filter);
+  filter: var(--sf);
 }
-/* Back views shifted down to stand their body on the side view's base line have no width line beneath them; leave room
-   so hanging straps clear the Back label (36 independent, P3). */
-.v-bi .vw img {
-  margin-bottom: 0.875rem;
-}
-/* A bag page (its card is a div, the listing's a list item) draws a small bag larger, so its views shift further. */
+/* Back views shifted down to stand their body on the side view's base line have no width line beneath them on a bag
+   page (its card is a div; listing.css spaces the listing's); leave room so hanging straps clear the Back label (36
+   independent, P3). */
 div.card .v-bi .vw img {
   margin-bottom: 1rem;
-}
-/* Where the narrower gap is not enough, every listing drawing and its height line's strut are drawn smaller by one
-   factor, so the views keep one scale within a card and across cards. The steps fit the widest pair listed on 10 Dec
-   2026 (290 px at full size, its row 88 px narrower than the screen); drawings-scale.spec.ts checks the fit at 320, 375
-   and 393 px. */
-li.card .v-fs .vw img,
-li.card .v-fs .dh svg {
-  zoom: 0.75;
-}
-@media (min-width: 359px) {
-  li.card .v-fs .vw img,
-  li.card .v-fs .dh svg {
-    zoom: 0.89;
-  }
-}
-@media (min-width: 393px) {
-  li.card .v-fs .vw img,
-  li.card .v-fs .dh svg {
-    zoom: 1;
-  }
 }
 .dim {
   font-size: 0.6875rem;
   font-weight: 700;
-  color: var(--signal-text);
+  color: var(--t);
 }
 /* The height line: as long as its hidden strut (the published height), from the foot of the front view, with the
    label laid over the strut in one grid cell. The line itself stays a flex box, the display the build switch gives a
@@ -384,7 +348,7 @@ li.card .v-fs .dh svg {
   bottom: 0;
   right: 100%;
   margin-right: 0.3rem;
-  border-right: 1px solid var(--signal);
+  border-right: 1px solid var(--a);
   display: flex;
   align-items: center;
   writing-mode: vertical-rl;
@@ -401,7 +365,7 @@ li.card .v-fs .dh svg {
 .dw {
   align-self: stretch;
   margin-top: 0.3rem;
-  border-top: 1px solid var(--signal);
+  border-top: 1px solid var(--a);
   text-align: center;
 }
 .vlab {
@@ -432,7 +396,7 @@ li.card .v-fs .dh svg {
 :where(.bp) .specs > div {
   min-width: 0;
   overflow-wrap: anywhere;
-  box-shadow: 0 0 0 1px var(--line);
+  box-shadow: 0 0 0 1px var(--l);
 }
 /* A size breaks after a "×", never inside "32 cm". */
 .nb {
@@ -449,7 +413,7 @@ li.card .v-fs .dh svg {
 .version-alias {
   font-size: 0.75rem;
   font-weight: 500;
-  color: var(--ink-soft);
+  color: var(--dim);
 }
 .sub,
 .sup,
@@ -466,16 +430,16 @@ li.card .v-fs .dh svg {
 /* "unverified": a figure no check covers, said in words. */
 .unv {
   letter-spacing: 0.06em;
-  color: var(--signal-text);
+  color: var(--t);
 }
 .ataglance {
   margin-top: 1.25rem;
   padding: 0.125rem 0 0.125rem 1rem;
-  border-left: 3px solid var(--signal);
+  border-left: 3px solid var(--a);
 }
 .ataglance h4,
 .maker-says h4 {
-  color: var(--signal-text);
+  color: var(--t);
 }
 .gl-line {
   font-size: 1rem;
@@ -483,7 +447,7 @@ li.card .v-fs .dh svg {
 }
 .gl-rank,
 .gl-o {
-  color: var(--ink-soft);
+  color: var(--dim);
 }
 .gl-k {
   margin-top: 0.625rem;
@@ -500,10 +464,10 @@ li.card .v-fs .dh svg {
   min-width: 0;
 }
 .pc.for h4 {
-  color: var(--good);
+  color: var(--g);
 }
 .pc.against h4 {
-  color: var(--bad);
+  color: var(--b);
 }
 .claims li {
   position: relative;
@@ -519,11 +483,11 @@ li.card .v-fs .dh svg {
 }
 .for li::before {
   content: "+";
-  color: var(--good);
+  color: var(--g);
 }
 .against li::before {
   content: "−";
-  color: var(--bad);
+  color: var(--b);
 }
 .maker-says li::before {
   content: "›";
@@ -540,8 +504,8 @@ li.card .v-fs .dh svg {
 .maker-says {
   margin-top: 1.5rem;
   padding: 0.875rem 1rem 1rem;
-  border: 1px dashed var(--line);
-  background: var(--paper);
+  border: 1px dashed var(--l);
+  background: var(--pp);
 }
 .reviews {
   scroll-margin-top: 1.125rem;
@@ -550,7 +514,7 @@ li.card .v-fs .dh svg {
 .refs-g {
   margin-top: 1.25rem;
   padding-top: 0.875rem;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--l);
 }
 ul.refs {
   margin-top: 0.25rem;
@@ -585,7 +549,7 @@ ul.refs {
 }
 .builds-sec .table-wrap {
   margin-top: 0;
-  border: 1px solid var(--edge);
+  border: 1px solid var(--ed);
 }
 .builds-sec table {
   min-width: 30rem;
@@ -606,13 +570,13 @@ ul.refs {
   text-align: right;
 }
 .back a {
-  color: var(--ink);
+  color: var(--in);
   text-decoration: none;
 }
 .back a::before {
   content: "←";
   margin-right: 0.5em;
-  color: var(--signal-text);
+  color: var(--t);
 }
 .back a:hover,
 .sticky a:hover {
@@ -632,7 +596,7 @@ ul.refs {
   }
   .draw {
     border-bottom: none;
-    border-right: 1px solid var(--line);
+    border-right: 1px solid var(--l);
   }
 }
 @media (min-width: 1100px) {

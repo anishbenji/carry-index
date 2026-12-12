@@ -41,7 +41,7 @@
 .me {
   font-size: 0.9375rem;
   line-height: 1.4;
-  border-left: 3px solid var(--signal);
+  border-left: 3px solid var(--a);
   padding-left: 1rem;
   max-width: 34rem;
 }
@@ -55,15 +55,15 @@
   align-items: center;
   min-height: 44px;
   padding: 0 0.875rem;
-  border: 1.5px solid var(--edge);
+  border: 1.5px solid var(--ed);
   font-weight: 700;
   font-size: 0.9375rem;
   text-decoration: none;
 }
 .go .primary {
-  background: var(--ink);
-  color: var(--sheet);
-  border-color: var(--ink);
+  background: var(--in);
+  color: var(--s);
+  border-color: var(--in);
 }
 .go a:not(:where(.primary)) {
   flex: 1;
@@ -88,7 +88,7 @@
   --mm-scale: min(0.5px, 0.072vw);
   --ruler-mm: 600;
   container: bag-lineup / inline-size;
-  border-top: 1.5px solid var(--edge);
+  border-top: 1.5px solid var(--ed);
   padding: 0.75rem 0 2.5rem;
 }
 :root[data-units="imperial"] .line {
@@ -134,11 +134,11 @@
   position: relative;
   align-self: end;
   padding: 0.375rem 0.125rem 0.875rem;
-  color: var(--ink-soft);
+  color: var(--dim);
 }
 .cap b {
   display: block;
-  color: var(--ink);
+  color: var(--in);
   font-size: 0.875rem;
   line-height: 1.2;
   text-wrap: balance;
@@ -152,9 +152,9 @@
   justify-content: center;
   align-items: end;
   height: calc(612 * var(--mm-scale) + 2px);
-  border-bottom: 2px solid var(--edge);
+  border-bottom: 2px solid var(--ed);
   background:
-    repeating-linear-gradient(90deg, #0000 0 2px, var(--sheet) 0 6px),
+    repeating-linear-gradient(90deg, #0000 0 2px, var(--s) 0 6px),
     repeating-linear-gradient(
       0deg,
       #0000 0 calc(var(--ruler-mm) / 6 * var(--mm-scale) - 1px),
@@ -167,7 +167,7 @@
   max-width: none;
   overflow: visible;
   fill: none;
-  stroke: var(--ink);
+  stroke: var(--in);
   stroke-width: 1.05px;
   stroke-linejoin: round;
   stroke-linecap: round;
@@ -180,11 +180,11 @@
   stroke-width: 0.9px;
 }
 .up path:first-child {
-  fill: var(--sheet);
+  fill: var(--s);
   stroke-width: 1.75px;
 }
 .line a:hover path {
-  stroke: var(--signal-text);
+  stroke: var(--t);
 }
 .line li:first-child > a > .up:before {
   position: absolute;
@@ -192,10 +192,10 @@
   top: calc((612 - var(--ruler-mm)) * var(--mm-scale));
   translate: 0 -50%;
   padding-right: 0.375rem;
-  background: var(--sheet);
+  background: var(--s);
   font-size: 0.8125rem;
   line-height: 1.1;
-  color: var(--ink-soft);
+  color: var(--dim);
   content: "60 cm" / "";
 }
 :root[data-units="imperial"] .line li:first-child > a > .up:before {
@@ -209,7 +209,7 @@
 }
 .dn .hanger {
   margin-top: -24px;
-  fill: var(--ink);
+  fill: var(--in);
   overflow: visible;
 }
 .tag {
@@ -217,8 +217,8 @@
   margin-top: 2px;
   padding: 0.3125rem 0 0.25rem;
   width: 4.75rem;
-  background: var(--signal-text);
-  color: var(--sheet);
+  background: var(--t);
+  color: var(--s);
   clip-path: polygon(13% 0, 87% 0, 100% 100%, 0 100%);
   font-weight: 800;
   font-size: 0.875rem;
@@ -309,9 +309,9 @@
     background: Canvas;
   }
   .up {
-    --ink: CanvasText;
-    --sheet: Canvas;
-    --signal-text: CanvasText;
+    --in: CanvasText;
+    --s: Canvas;
+    --t: CanvasText;
   }
   .band svg {
     stroke: CanvasText;

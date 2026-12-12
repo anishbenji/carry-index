@@ -111,6 +111,7 @@ export function initDirectory(doc: Document): void {
 
   /** Shows the list as chosen. */
   const commit = (): void => {
+    if (backpacks) delete doc.documentElement.dataset.hold;
     const st = stateOf(chosen, sort);
     const p = plan(
       passing(st).map((m, i) => ({

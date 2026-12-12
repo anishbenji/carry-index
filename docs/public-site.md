@@ -223,12 +223,12 @@ fabric family notes) is in `src/pages.tsx`.
   such ("About …, converted from the maker's pounds"). A null field renders no row. A shown figure no check covers
   (its weight, price, size, opening or laptop source is null) is marked "unverified" in words wherever it shows: the
   spec grid, the card's price, "At a glance" and the table.
-- A card's build switch (multi-build models) and its "Back & ¾ views" switch are native radio and checkbox inputs;
+- A card's build switch (multi-build models) and a bag page's "Back & ¾ views" switch are native radio and checkbox inputs;
   CSS (`:has()`) shows the chosen build's price, maker link, dimension labels, spec grid and "At a glance"
-  (`data-bp`) and the chosen pair of drawings. They need no script; where `:has()` is missing, every build and view
+  (`data-bp`) and, on bag pages, the chosen pair of drawings. They need no script; where `:has()` is missing, every build and view
   shows at once and the two switches, which would do nothing, are hidden (`@supports not selector(:has(*))`). The build
   switch's rules are written by the build for as many builds as the largest model on the listing, or on any bag page,
-  has (`src/build-switch.ts`) and appended to the listing's and the bag pages' stylesheets before they are inlined and hashed. The drawings share one scale: the tallest listed bag's sketch is 200 px high and every other is
+  has (`src/build-switch.ts`) and appended to the listing's and the bag pages' stylesheets before they are inlined and hashed. Listing drawings share one scale within each type and volume band (D237, below), each
   drawn by its published height (times a view's body correction, see Drawings), with height, width and depth lines
   from the card's builds. When only some of a card's builds have a size, each of those has its own lines, marked
   with its pane, so a chosen build with no size shows none.
@@ -245,7 +245,7 @@ fabric family notes) is in `src/pages.tsx`.
   colour token in both units (`--ray-<rate>` in `src/listing.css`, red for heavy to teal for light, with dark values,
   each line at 3:1 or more against the page as painted), and a unit with no line for it adds `no-m` or `no-i`. Every
   density line passes through the data origin, so each slot is drawn as one long line from the origin, clipped to the
-  plot (`#chartPlot`), and the stylesheet turns it to the slot's angle for the unit showing: `--a-m` or `--a-i`,
+  plot (`#chartPlot`), and the stylesheet turns it to the slot's angle for the unit showing: `--a-m` or `--ai`,
   worked out at build time (`chartSlotCss`) and appended to the listing stylesheet, because the Content Security
   Policy allows no inline `style` attribute. Pressing Metric or Imperial turns each line about the origin to its new
   rate over 520 ms (ease-in-out; a slot with no line in the new unit fades out on `stroke-opacity`, so a theme
@@ -268,7 +268,7 @@ fabric family notes) is in `src/pages.tsx`.
   model adds no dot, so it shows as one plain dot (each dot names its model's slug in `data-m`; two models may
   share a point). The rate-line labels stay in the readable text colour: the
   `fill` of `.chart .ray-l` in `src/listing.css` is the one switch to colour them by line instead
-  (`fill: var(--ray)`), which six of the light colours would fail at 4.5:1.
+  (`fill: var(--y)`), which six of the light colours would fail at 4.5:1.
 - On a narrow screen the chart keeps a minimum width of 860 px (its viewBox width), so its text is never drawn
   below its stated size; it scrolls sideways inside its box (labelled "Weight against volume chart"). On paper it fits the page. On a phone (under 700 px) the
   comparison table keeps its sticky model column narrow enough for Weight to show alongside it and hides
@@ -351,7 +351,7 @@ relative form (exact in decimal) and checks that every point of a drawing lies w
 outline and every served point within 1/3 of a unit of the drawing, and `e2e/drawings-units.spec.ts` checks in Chromium, drawing at 2x in tiles of at most
 2,000 x 2,000 px (4 Mpx) whatever the viewBox, that each served drawing differs from the one it was written from (the grid's, or the committed one) by less than a
 0.003 px move of it does (single-precision rounding of the relative steps), and a drawing on the grid from the
-committed one by less than the larger of both diagonal moves of a sixth of a unit each way does, in pixels changed and in the largest change (the grid's rounding). The listing's cards load them lazily (the back and ¾ views only once their switch shows them); a bag page's sketch
+committed one by less than the larger of both diagonal moves of a sixth of a unit each way does, in pixels changed and in the largest change (the grid's rounding). The listing's cards load every approved view lazily; bag pages keep back and ¾ behind their switch. A bag page's sketch
 is its largest element on a phone (LCP), so its front and side views load at once, and the one drawn largest gets
 `fetchpriority="high"` and is decoded with the page (`largestView` in `src/Card.tsx` compares the areas the two are
 drawn at, their body corrections below included; the other view keeps the normal priority and `decoding="async"`).
@@ -459,10 +459,10 @@ the four weaves sits side by side on a desktop and wraps on a phone; no shipped 
 budget has no room for them.
 
 The files are drawn in the light theme's colours. In the dark theme the stylesheet inverts them with the sketches'
-`--sk-filter` (`invert(1) hue-rotate(180deg) brightness(0.9)`), which follows both the system setting and
+`--sf` (`invert(1) hue-rotate(180deg) brightness(0.9)`), which follows both the system setting and
 `:root[data-theme]`, so the theme switch works on an `<img>` too. Under forced colours (Windows contrast themes) drawing and figure lines follow the contrast palette: dark on light and inverted on dark, independent of the saved site theme. The contrast palette takes precedence over saved site colours. To meet 4.5:1 for text and 3:1 for lines on the
 sheet in both themes, the extraction changed two things: the orange label text uses the site's text orange
-(`#c2410c`, as `--signal-text`), and the fibre texture strokes and dots are at least 0.6 opaque.
+(`#c2410c`, as `--t`), and the fibre texture strokes and dots are at least 0.6 opaque.
 `e2e/figures.spec.ts` checks every text and line colour through the image's computed filter, drawn by the browser.
 
 The six hub figures (denier, the four weaves, the coated woven section) are committed but not placed: with them
@@ -770,8 +770,7 @@ renders every page and fails on the noun, allowing only the verb phrases it list
   matches no route type or more than one, and on a budget file that does not parse, so a new bag needs no new row; a
   new kind of page needs its route type added to the budget file, which never auto-merges. For each listing it prints a
   forecast line: the most one item (its card, table rows and chart points) adds in gzip and Brotli, how many more such
-  items fit under the largest size the page may be, and the bytes of the front and side drawings the cards show before their switch is
-  used. Per-file caps in the same file hold each drawing file under 74.5 kB (the largest built drawing, `slite` back at
+  items fit under the largest size the page may be, and the bytes of the initial front and side drawing pair. Per-file caps in the same file hold each drawing file under 74.5 kB (the largest built drawing, `slite` back at
   64,722 B on 4 Dec 2026, plus 15%, rounded up to 0.5 kB; confirmed when the drawing sets in progress are measured)
   and each fabric note figure under 2.4 kB. The root `package.json` `size-limit` rows keep what is not per page: the
   scripts (controls, the listing island, and both together), the four CSS sheets (whole-site CSS under 10 KB) and the
@@ -779,9 +778,9 @@ renders every page and fails on the noun, allowing only the verb phrases it list
   (`apps/web/test/static-site.test.ts`) and checks the content (8 KB) and listing (15 KB) JavaScript budgets with the
   boot snippet counted. The root `size-limit-each-file` key (read by `packages/checks/src/edge.ts`) still holds each
   front and side view under 28.5 kB and each back and ¾ view under 65 kB, new measures pending the owner's decision
-  under the amendment. The back and ¾ files load lazily, only once a card's views switch shows them: their `<img>` tags
-  are `loading="lazy"` inside a pair hidden until the switch is on, and `e2e/listing-content.spec.ts` checks that
-  loading and scrolling the listing fetches none of them and that turning a card's switch on fetches its back view.
+  under the amendment. The back and ¾ files remain `loading="lazy"`; listing cards show them without a views switch (D237).
+  Bag pages keep their second pair behind the switch. Drawing-space and network/layout tests retain the lazy
+  loading checks and verify reserved geometry as every listing view becomes visible.
 - `node packages/checks/src/cli/live-size.ts [site folder]`: every built page against the same budgets, measured as
   `carryjournal.com` serves it, once with Brotli and once with gzip, after waiting for the live body to be the built
   file; it fails on a page over budget, served uncompressed or in another encoding, never the built file with a 200,
@@ -919,3 +918,46 @@ debounce. Unknown photo-note suffixes stop the build rather than disappearing wi
 cover all contrast/saved-theme pairs using clipped page screenshots, checking painted backgrounds before line pixels
 (element screenshots can silently drop Chromium's forced-colour paint). A 432-photo synthetic catalogue covers all 18
 bag pages at 24 photos each, with distinct per-mille pairs, under 14,000 bytes per page at gzip 8/9 and Brotli 4/11.
+
+### Listing drawing columns (D237)
+
+The shared card on `/backpacks` and `/uhmwpe-backpacks` shows every exported view: front, side, back and ¾.
+Views form pairs on desktop, with a lone final view centred. The card grows to the taller column; its text stays
+at the top, and desktop drawings have no inner scrolling. On phones the same views form one horizontal snap strip
+at the top of the card, with no vertical scroll. Each strip is a named group with a tab stop. The controls
+remove the tab stop when it fits and restore it on overflow. Portrait printing uses desktop pairs
+and shows the images even during the wait. The back has its own width rule and, on desktop, a height rule
+ending at the measured back panel base where available. On phones the front height rule serves the row.
+
+The markup uses lazy images. Empty SVGs reserve space with explicit aspect ratios from the build. On `/backpacks` the first card
+starts fetching with the deferred controls import after the initial paint. While the first card loads, the controls
+request its outstanding views at high priority even if clipped sideways. Later cards wait until all first-card
+images decode, any fails, a later card comes within 160 px of the viewport, or a sort or filter is applied. The original five-second
+fallback covers a stalled download, a cancelled navigation or a failed script. During navigation a late decode
+does not release later drawings on the departing page. Without scripts there is no wait.
+D232's normal and contrast palettes apply to every view. Captions name the view. Drawings without
+measurements are labelled “Sketch”. Measured drawings retain “Sketch · to scale” (D241).
+The label sits immediately beneath the grid or strip. An extra 8 px gap separates the last, perspective view. Its
+painted height matches the mean of front, side and back within 5% on desktop. On a phone it matches the
+side drawing plus its depth rule. The perspective view sits outside the shared physical scale.
+
+`apps/web/src/drawing-scale.ts` holds the owner-editable band and override tables. Backpacks and duffels each have
+one band; all other types also default to one, except slings, whose litre bands are `[0,3)`, `[3,6)`, `[6,12)` and
+`[12,infinity)`. A multi-version bag uses its largest listed volume to choose a band. The per-bag override table is
+empty today; a slug can join a named band in its type or use an explicit pixels-per-millimetre factor.
+
+The full catalogue supplies one factor per type and band to both listings. That factor fits the widest pair of its
+largest drawing at the reference column width; front, side and back keep their body corrections and rulers. At each
+layout width every drawing in the band receives the same zoom. A shared zoom floor keeps every image at least 122 px
+high: today's smallest backpack side view was 163 px at the old listing scale, 122.25 px at 320 px, rounded down. If a
+single factor cannot satisfy both the column width and that floor, the build stops so the owner can assign a band or
+override. No per-image clamp breaks the shared scale. Engines without CSS typed arithmetic retain the reference
+scale and the phone strip still scrolls.
+
+Tests cover every view/order, a synthetic fifth view, three-view centring, drawing-led height, 1024–1440 px desktop
+bounds, 320–430 px scrolling, scale and ruler agreement, axe, zero layout shift over slow 4G, no-script/control-failure
+fallbacks, and the full 80-model HTML/CSS size fixture. The existing cross-backpack scale assertions remain.
+`e2e/drawing-downloads.spec.ts` holds the updateable full-scroll drawing-byte ceiling: measured SVG payload and
+transferred bytes, each plus 5%. Slow-4G scroll checks retain zero shift. A drawing that is blank
+when it enters view makes the check scroll up to twice more, and fails when it happens again: one miss can be chance.
+`e2e/first-card.spec.ts` holds the loading order itself, without timing.

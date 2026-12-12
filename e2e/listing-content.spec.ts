@@ -1,6 +1,8 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { drawingViews } from "../apps/web/src/drawing-scale.ts";
 import { DRAWINGS, SCALED_VIEWS } from "../apps/web/src/drawings.ts";
+import { exportedDrawingSets } from "./drawing-catalogue.ts";
 import { watch } from "./ready.ts";
 
 /**
@@ -10,6 +12,7 @@ import { watch } from "./ready.ts";
  */
 
 const LISTING = "/uhmwpe-backpacks";
+const SETS = exportedDrawingSets();
 
 /** The element with focus, described by what the walk checks. */
 const focused = (page: Page) =>
@@ -111,18 +114,28 @@ test("loading the listing island shifts no layout", async ({ page }) => {
   expect(await page.evaluate(() => (window as unknown as { cjShift: number }).cjShift)).toBe(0);
 });
 
-test("listing front and side drawings load on scroll and bag drawings load when selected", async ({ page }) => {
+test("every approved listing view loads in order on scroll and bag drawings load when selected", async ({ page }) => {
   const fetched = new Set<string>();
   page.on("request", (request) => fetched.add(new URL(request.url()).pathname));
-  await page.goto(LISTING);
-  const images = page.locator("#packs .card .draw img");
-  expect(await images.count()).toBeGreaterThan(0);
-  for (const image of await images.all()) {
-    await image.scrollIntoViewIfNeeded();
-    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-    const src = await image.getAttribute("src");
-    expect(src).toMatch(/-sketch-(?:front|side)\.svg$/);
-    await expect.poll(() => Boolean(src && fetched.has(src))).toBe(true);
+  for (const path of [LISTING, "/backpacks"]) {
+    await page.goto(path);
+    const cards = page.locator("#packs .card");
+    expect(await cards.count()).toBeGreaterThan(0);
+    for (const card of await cards.all()) {
+      const slug = await card.getAttribute("data-model");
+      if (!slug) throw new Error("Card without model");
+      const expected = drawingViews(SETS[slug]).map(([, drawing]) => drawing.src);
+      const images = card.locator(".draw img");
+      expect(
+        await images.evaluateAll((images) => images.map((image) => image.getAttribute("src"))),
+        `${path}: ${slug} exact views`,
+      ).toEqual(expected);
+      for (const [index, image] of (await images.all()).entries()) {
+        if (index >= 2) await expect(image).toHaveAttribute("loading", "lazy");
+        await image.scrollIntoViewIfNeeded();
+        await expect.poll(() => fetched.has(expected[index] ?? "")).toBe(true);
+      }
+    }
   }
 
   const [slug, code] = Object.entries(DRAWINGS).find(([, set]) => SCALED_VIEWS[set]?.includes("back")) ?? [];
@@ -223,13 +236,13 @@ test("spec values stay unclipped at 320 px with 200% text size", async ({ page, 
   }
 });
 
-/** The pressed unit's fill and the theme's `--ink` as the same kind of value, both read in the first frame after `act`. */
+/** The pressed unit's fill and the theme's `--in` as the same kind of value, both read in the first frame after `act`. */
 const pressedFillAndInk = () =>
   new Promise<{ fill: string; ink: string }>((resolve) => {
     requestAnimationFrame(() => {
       const pressed = document.querySelector('.seg [data-units-set][aria-pressed="true"]') as Element;
       const probe = document.body.appendChild(document.createElement("i"));
-      probe.style.color = "var(--ink)";
+      probe.style.color = "var(--in)";
       const ink = getComputedStyle(probe).color;
       probe.remove();
       resolve({ fill: getComputedStyle(pressed).backgroundColor, ink });
@@ -289,7 +302,7 @@ async function expectInstantThemeChange(page: Page, colorScheme: string | null |
         const read = () => {
           const pressed = document.querySelector('.seg [data-units-set][aria-pressed="true"]') as Element;
           const probe = document.body.appendChild(document.createElement("i"));
-          probe.style.color = "var(--ink)";
+          probe.style.color = "var(--in)";
           const ink = getComputedStyle(probe).color;
           probe.remove();
           resolve({ fill: getComputedStyle(pressed).backgroundColor, ink });

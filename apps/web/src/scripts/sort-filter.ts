@@ -101,7 +101,10 @@ export function compareBuildCards(a: BuildCardData, b: BuildCardData, key: Build
  * all; otherwise the card's class must be one of those chosen). A card matches the maker filter by its brand or by the
  * maker it was made with.
  */
-export function matchesBuildFilter(card: BuildCardData, filter: BuildFilter): boolean {
+export function matchesBuildFilter(
+  card: Pick<BuildCardData, "maker" | "collab" | "fabric" | "buildClass">,
+  filter: BuildFilter,
+): boolean {
   if (filter.maker !== "" && card.maker !== filter.maker && card.collab !== filter.maker) return false;
   if (filter.fabric !== "" && card.fabric !== filter.fabric) return false;
   const classes = filter.classes ?? [];
@@ -117,9 +120,9 @@ export function distinctOptions(cards: readonly Pick<BuildCardData, "maker" | "f
   const makers = new Set<string>();
   const fabrics = new Set<string>();
   for (const card of cards) {
-    if (card.maker !== "") makers.add(card.maker);
-    if (card.collab !== undefined && card.collab !== "") makers.add(card.collab);
-    if (card.fabric !== "") fabrics.add(card.fabric);
+    if (card.maker) makers.add(card.maker);
+    if (card.collab) makers.add(card.collab);
+    if (card.fabric) fabrics.add(card.fabric);
   }
   return {
     makers: [...makers].sort(byText),
@@ -180,7 +183,7 @@ export function sortTableRows<T>(
   direction: SortDirection,
 ): T[] {
   return rows
-    .map((row, index) => ({ row, index, value: readValue(row) }))
-    .sort((a, b) => compareSortValues(a.value, b.value, direction) || a.index - b.index)
+    .map((row) => ({ row, value: readValue(row) }))
+    .sort((a, b) => compareSortValues(a.value, b.value, direction))
     .map((entry) => entry.row);
 }

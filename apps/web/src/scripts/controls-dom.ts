@@ -6,9 +6,11 @@ import {
   parseUnits,
   readTheme,
   readUnits,
+  removeStorage,
   safeLocalStorage,
   saveTheme,
   saveUnits,
+  writeStorage,
 } from "./prefs.ts";
 import { parseUnit } from "./units.ts";
 
@@ -36,16 +38,6 @@ function safeSessionStorage(): StorageLike | null {
     return typeof sessionStorage === "undefined" ? null : sessionStorage;
   } catch {
     return null;
-  }
-}
-
-/** Reads, writes or removes a key, or reports that it cannot (storage blocked or full). */
-function tryStorage(run: () => void): boolean {
-  try {
-    run();
-    return true;
-  } catch {
-    return false;
   }
 }
 
@@ -79,9 +71,10 @@ export function applyUnits(doc: Document, choice: UnitsChoice): void {
   const root = doc.documentElement;
   const imperial = choice === "imperial";
   const changed = (root.dataset.units === "imperial") !== imperial;
-  if (imperial) {
-    if (root.dataset.units !== "imperial") root.dataset.units = "imperial";
-  } else if (root.dataset.units !== undefined) delete root.dataset.units;
+  if (changed) {
+    if (imperial) root.dataset.units = "imperial";
+    else delete root.dataset.units;
+  }
 
   for (const el of doc.querySelectorAll<HTMLElement>(imperial ? "[data-unit][data-i]" : "[data-unit][data-m]")) {
     const shown = imperial ? el.dataset.i : el.dataset.m;
@@ -120,7 +113,7 @@ export function sayBuild(input: HTMLInputElement): void {
 }
 
 /** The scroll boxes `syncScrollBoxes` keeps in or out of the tab order. */
-const SCROLL_BOXES = ".table-scroll, .table-wrap, .chart-wrap, .media";
+const SCROLL_BOXES = ".table-scroll, .table-wrap, .chart-wrap, .media, .drawing-strip";
 
 /** Whether a box's content is skipped until it is laid out (`content-visibility: auto`, listing.css). */
 const skipped = (box: HTMLElement): boolean =>
@@ -130,26 +123,18 @@ const skipped = (box: HTMLElement): boolean =>
 const capped = (box: HTMLElement): boolean => Number.parseFloat(getComputedStyle(box).maxHeight) > 0;
 
 /**
- * Whether a skipped box's height is only the one reserved for it, so content taller than it is no scroll. A box with a
- * height cap keeps that height and does scroll.
- */
-function onlyReserved(box: HTMLElement): boolean {
-  return skipped(box) && !capped(box);
-}
-
-/**
- * Whether a box scrolls. A skipped box may report no overflow at all, as its content may not have been sized yet, so a
- * skipped box with a height cap is treated as scrolling, as a conservative fallback: its table is usually wider than
+ * Whether a box scrolls. The height of a skipped box without a height cap is only the one reserved for it, so content
+ * taller than it is no scroll. A skipped box may also report no overflow at all, as its content may not have been sized
+ * yet, so one with a height cap is treated as scrolling, as a conservative fallback: its table is usually wider than
  * the screens the cap applies to, though not guaranteed (a smaller root font narrows it). Keeping the tab stop from
  * load means a keyboard never passes it before it is drawn; the resize observer then measures it for real and drops
  * the stop if it does not scroll.
  */
 function boxScrolls(box: HTMLElement): boolean {
-  return (
-    box.scrollWidth > box.clientWidth ||
-    (box.scrollHeight > box.clientHeight && !onlyReserved(box)) ||
-    (skipped(box) && capped(box))
-  );
+  if (box.scrollWidth > box.clientWidth) return true;
+  // Read before the rest, as reading a size can lay a skipped box out.
+  const tall = box.scrollHeight > box.clientHeight;
+  return skipped(box) ? capped(box) : tall;
 }
 
 /**
@@ -159,12 +144,19 @@ function boxScrolls(box: HTMLElement): boolean {
  */
 function scrollBoxWrites(doc: Document): () => void {
   const boxes = [...doc.querySelectorAll<HTMLElement>(SCROLL_BOXES)];
-  const scrolls = boxes.map(boxScrolls);
+  const scrolls = boxes.map((box) => {
+    const card = box.closest<HTMLElement>(".card");
+    // From 900 px the listing lays a card's drawings out in full (listing.css), so their strip never scrolls.
+    if (card && innerWidth > 899) return false;
+    // Reading a size inside a card the browser has skipped lays that card out, and all of them at once is a long task on
+    // a phone. Its strip counts as scrolling, as nearly all do there, and is measured when the card is drawn.
+    return (card && skipped(card)) || boxScrolls(box);
+  });
   return () => {
     boxes.forEach((box, i) => {
-      if (scrolls[i]) {
-        if (box.getAttribute("tabindex") !== "0") box.tabIndex = 0;
-      } else if (box.hasAttribute("tabindex")) box.removeAttribute("tabindex");
+      if (scrolls[i] === box.hasAttribute("tabindex")) return;
+      if (scrolls[i]) box.tabIndex = 0;
+      else box.removeAttribute("tabindex");
     });
   };
 }
@@ -471,7 +463,10 @@ function observeScrollBoxes(doc: Document, view: (Window & typeof globalThis) | 
   // A box's size follows the window, and its content's the units and the font: check again whenever either resizes.
   const Resize = view?.ResizeObserver;
   if (!Resize) return;
-  const observer = new Resize(() => syncScrollBoxes(doc));
+  const sync = () => syncScrollBoxes(doc);
+  const observer = new Resize(sync);
+  // A card drawn again at the size it had before tells no resize observer.
+  doc.addEventListener("contentvisibilityautostatechange", sync);
   for (const box of doc.querySelectorAll(SCROLL_BOXES)) {
     observer.observe(box);
     if (box.firstElementChild) observer.observe(box.firstElementChild);
@@ -558,18 +553,14 @@ function mountListingSurface(doc: Document, view: (Window & typeof globalThis) |
   // reloads the page once, remembered in sessionStorage so it cannot loop; if the reloaded page fails too, or the
   // reload cannot be remembered, the listing controls are hidden rather than left inert.
   const onLoadFailed = (): void => {
-    let reloaded: string | null = null;
-    const readable =
-      session !== null &&
-      tryStorage(() => {
-        reloaded = session.getItem(ISLAND_RELOAD_KEY);
-      });
-    if (
-      readable &&
-      reloaded === null &&
-      session !== null &&
-      tryStorage(() => session.setItem(ISLAND_RELOAD_KEY, "1"))
-    ) {
+    // Unlike an absent key, a blocked read must never trigger another reload.
+    let retry = false;
+    try {
+      retry = session?.getItem(ISLAND_RELOAD_KEY) === null && writeStorage(session, ISLAND_RELOAD_KEY, "1");
+    } catch {
+      // Storage is blocked. Leave the static page usable.
+    }
+    if (retry) {
       reload();
       return;
     }
@@ -577,7 +568,6 @@ function mountListingSurface(doc: Document, view: (Window & typeof globalThis) |
   };
 
   let loading = false;
-  let mounted = false;
   // The latest header click while the island loads, replayed once it mounts (a mouse's first click starts the load on
   // pointerdown and lands before the import resolves). A build-class chip is toggled at once instead, so every chip
   // click counts and the island starts from the chips' pressed states.
@@ -587,9 +577,8 @@ function mountListingSurface(doc: Document, view: (Window & typeof globalThis) |
     loading = true;
     void loadListing()
       .then((island) => {
-        mounted = true;
         for (const type of INTERACTIONS) doc.removeEventListener(type, onInteract, true);
-        if (session !== null) tryStorage(() => session.removeItem(ISLAND_RELOAD_KEY));
+        removeStorage(session, ISLAND_RELOAD_KEY);
         island.initListing(doc, pendingTrigger);
         pendingTrigger = null;
       })
@@ -597,21 +586,20 @@ function mountListingSurface(doc: Document, view: (Window & typeof globalThis) |
   };
 
   const onInteract = (event: Event): void => {
-    if (mounted) return;
     const target = event.target instanceof Element ? event.target : null;
     // The sort buttons ship in the static HTML and are revealed by controls; focusing or clicking a header button
     // or `.table-scroll` (while it scrolls) starts the listing island load.
     if (!target?.closest('[data-controls="listing"], table[data-sortable], .table-scroll')) return;
     if (event.type === "click") {
       const chip = target.closest("[data-filter-class]");
-      if (chip) chip.setAttribute("aria-pressed", String(chip.getAttribute("aria-pressed") !== "true"));
+      if (chip) press(chip, chip.getAttribute("aria-pressed") !== "true");
       else if (target.closest("th[data-sort-key]")) pendingTrigger = target;
     }
     triggerLoad();
   };
 
   for (const type of INTERACTIONS) doc.addEventListener(type, onInteract, true);
-  options.scheduleIdle?.(() => triggerLoad());
+  options.scheduleIdle?.(triggerLoad);
   if (view?.history) keepPlace(doc, view);
 }
 

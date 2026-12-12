@@ -2,6 +2,7 @@ import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 import type { PublicCatalogue } from "@cj/schema";
 import { pagePath, SITE_ORIGIN } from "../src/content-routes.ts";
 import { mainListings } from "../src/directory.ts";
+import { drawingScales } from "../src/drawing-scale.ts";
 import type { DrawingSet } from "../src/drawings.ts";
 import { LANDING_DESCRIPTION } from "../src/landing.ts";
 import { makerLine } from "../src/listing-view.ts";
@@ -37,7 +38,7 @@ export const DIRECTORY_BRIEF_BYTES = 30_000;
 
 const SITE = "Carry Journal";
 
-/** The page background in each theme (`--paper` in `src/styles.css`), for the browser's own `theme-color`. */
+/** The page background in each theme (`--pp` in `src/styles.css`), for the browser's own `theme-color`. */
 export const PAGE_COLOURS = { light: "#f3f5f4", dark: "#0b1117" } as const;
 
 /**
@@ -95,6 +96,7 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
   });
   // The UHMWPE page comes first wherever listings match (ADR-0056, point 5).
   const backpacks = catalogue.models.filter((model) => model.category === "backpack" && model.builds.length > 0);
+  const scales = drawingScales(catalogue.models, drawings);
   const main = mainListings([
     { file: LISTING_FILE, models: catalogue.listing ?? [] },
     { file: BAGS_FILE, models: catalogue.models },
@@ -122,6 +124,7 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
         section: catalogue.section,
         references: catalogue.references,
         drawings,
+        drawingScales: scales,
       },
     },
     ...bags,
@@ -136,7 +139,7 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
       file: BACKPACKS_FILE,
       title: `Backpacks · ${SITE}`,
       description: "Backpack weights, volumes, fabrics and drawings.",
-      page: { kind: "backpacks", models: backpacks, drawings },
+      page: { kind: "backpacks", models: backpacks, drawings, drawingScales: scales },
       ...canonicalFor(BACKPACKS_FILE),
     },
     {

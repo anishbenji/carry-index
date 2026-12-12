@@ -12,7 +12,7 @@ import { chartReferenceLabelFindings } from "../../../packages/checks/src/chart-
 import { inCi } from "../../../packages/checks/src/ci-log.ts";
 import { hasCopyProblem, hasProcessVoice, readerText } from "../../../packages/deploy/src/copy-voice.ts";
 import { checkHeaders } from "../../../packages/deploy/src/headers.ts";
-import { baseAlignCss, loadDrawings } from "../build/drawings.ts";
+import { baseAlignCss, listingGeometryCss, loadDrawings } from "../build/drawings.ts";
 import { SECURITY_TXT_EXPIRES } from "../build/notes.ts";
 import { usesUnits } from "../build/site.ts";
 import { bootSnippetsOverBudget, staticSite } from "../build/static-site.ts";
@@ -20,6 +20,7 @@ import { bagStylesheet, buildSwitchCss, listingStylesheet } from "../src/build-s
 import { cardHrefs } from "../src/Card.tsx";
 import { GRAMS_PER_POUND, IMPERIAL_RATES } from "../src/chart.ts";
 import { pagePath } from "../src/content-routes.ts";
+import { drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
 import { DRAWINGS, drawingFile } from "../src/drawings.ts";
 import { bagReferences, externalHref, formatDate, groupReferences, referenceName } from "../src/listing-view.ts";
 import { FAMILIES } from "../src/pages.tsx";
@@ -128,6 +129,16 @@ function emittedDrawingRules(emitted: readonly string[]): string {
       .map((v) => ({ view: view[v], file: drawingFile(code, v) })),
   }));
   return baseAlignCss(loadDrawings(repo, approved).sets);
+}
+
+/** The scale table is computed from the same complete export that both listings receive. */
+function emittedDrawingScaleRules(out: string): string {
+  const catFile = join(out, "drawing-rules.catalogue.json");
+  execFileSync("bun", [join(repo, "packages/pipeline/src/cli/export.ts"), catFile], { cwd: repo });
+  const catalogue = JSON.parse(readFileSync(catFile, "utf8")) as PublicCatalogue;
+  const sets = loadDrawings(repo, catalogue.models).sets;
+  const scales = drawingScales(catalogue.models, sets);
+  return drawingScaleCss(scales) + listingGeometryCss(catalogue.models, sets, scales);
 }
 
 /** The text of each link in a card's Fabric row: the grades that link to a fabric note (Card.tsx). */
@@ -659,7 +670,7 @@ describe("staticSite", () => {
   }, 30_000);
 
   it("inlines the listing sheet into the listing and bag pages and the shared sheet into the others", async () => {
-    const { emitted, sources, generate } = await started();
+    const { emitted, sources, generate, out } = await started();
     const listingSheet = {
       type: "asset" as const,
       fileName: "assets/styles-listing-AbCdEfGh.css",
@@ -678,14 +689,14 @@ describe("staticSite", () => {
     // The build switch rules go as far as the listing's largest model (#52).
     const builds = switchBuilds(listingHtml);
     expect(builds).toBeGreaterThanOrEqual(2);
-    const head = listingStylesheet(listingSheet.source, drawingRules, "", builds);
+    const head = listingStylesheet(listingSheet.source, emittedDrawingScaleRules(out), "", builds);
     expect(inlined.startsWith(head)).toBe(true);
     expect(inlined).toContain(`.card:has(.bsw input[value="${builds}"]:checked) .bp[data-bp="${builds}"]`);
     expect(inlined).not.toContain(`[value="${builds + 1}"]`);
     const slots = [...listingHtml.matchAll(/<g class="r\d+ s(\d+)[^"]*"/g)].map((m) => m[1]);
     expect(slots.length).toBeGreaterThanOrEqual(5);
     for (const slot of slots)
-      expect(inlined).toMatch(new RegExp(`\\.chart \\.s${slot}\\{--a-m:-[\\d.]+deg;--a-i:-[\\d.]+deg\\}`));
+      expect(inlined).toMatch(new RegExp(`\\.chart \\.s${slot}\\{--a-m:-[\\d.]+deg;--ai:-[\\d.]+deg\\}`));
     expect(inlined.slice(head.length).trim().split("\n")).toHaveLength(slots.length);
     const bag = [...sources.keys()].find((file) => file.startsWith("bags/")) ?? "";
     expect(sources.get(bag)).toContain(`<style>${inlined}</style>`);
@@ -757,7 +768,7 @@ describe("staticSite", () => {
         /class="ray-l u-i"[^>]*>(\d+)\u202fL\/lb</.exec(part)?.[1] ??
         IMPERIAL_RATES[Number(index)] ??
         IMPERIAL_RATES[IMPERIAL_RATES.length - 1];
-      const rule = new RegExp(`\\.chart \\.s${index}\\{--a-m:(-[\\d.]+)deg;--a-i:(-[\\d.]+)deg\\}`).exec(style);
+      const rule = new RegExp(`\\.chart \\.s${index}\\{--a-m:(-[\\d.]+)deg;--ai:(-[\\d.]+)deg\\}`).exec(style);
       expect(rule, `slot ${index} has its angle rule`).not.toBeNull();
       expect(Math.abs(Number(rule?.[1]) - angle(Number(metric))), `slot ${index} metric angle`).toBeLessThan(0.01);
       expect(
@@ -835,11 +846,11 @@ describe("staticSite", () => {
     const listingHtml = sources.get("uhmwpe-backpacks.html") ?? "";
     const styleStart = listingHtml.indexOf("<style>") + "<style>".length;
     const listingInlined = listingHtml.slice(styleStart, listingHtml.indexOf("</style>", styleStart));
-    const head = listingStylesheet(listingSheet.source, drawingRules, "", switchBuilds(listingHtml));
+    const head = listingStylesheet(listingSheet.source, emittedDrawingScaleRules(out), "", switchBuilds(listingHtml));
     expect(listingInlined.startsWith(head)).toBe(true);
     const slotRules = listingInlined.slice(head.length).trim().split("\n");
     expect(slotRules.length).toBeGreaterThanOrEqual(5);
-    for (const rule of slotRules) expect(rule).toMatch(/^\.chart \.s\d+\{--a-m:-[\d.]+deg;--a-i:-[\d.]+deg\}$/);
+    for (const rule of slotRules) expect(rule).toMatch(/^\.chart \.s\d+\{--a-m:-[\d.]+deg;--ai:-[\d.]+deg\}$/);
     const bag = [...sources.keys()].find((file) => file.startsWith("bags/")) ?? "";
     expect(sources.get(bag)).toContain(`<style>${bagInlined}</style>`);
     expect(sources.get(bag)).not.toContain("--a-m:");

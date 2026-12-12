@@ -1,5 +1,8 @@
+import type { PublicModel } from "@cj/schema";
 import type { InputReader } from "../../../packages/deploy/src/repo-read.ts";
 import { inputReader, RepoInputError } from "../../../packages/deploy/src/repo-read.ts";
+import type { DrawingScales } from "../src/drawing-scale.ts";
+import { drawingBand, drawingViews, unscaledDrawingHeight, viewSize } from "../src/drawing-scale.ts";
 import type { BodyBox, DrawingSet, View, ViewBox } from "../src/drawings.ts";
 import {
   BODY_BOXES,
@@ -12,6 +15,7 @@ import {
   SCALED_VIEWS,
   VIEWS,
 } from "../src/drawings.ts";
+import { modelSummary } from "../src/view.ts";
 import { edgeBytes } from "./site.ts";
 
 /** A drawing file larger than this stops the build before it is read (the largest committed sketch is 235 kB). */
@@ -898,5 +902,54 @@ export function baseAlignCss(sets: Readonly<Record<string, DrawingSet>>): string
   return rules
     .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
     .map((rule) => `${rule}\n`)
+    .join("");
+}
+
+/** Reserve the source aspect before loading, and align rounded widths to the side's actual body base. */
+export function listingGeometryCss(
+  models: readonly PublicModel[],
+  sets: Readonly<Record<string, DrawingSet>>,
+  scales: DrawingScales,
+): string {
+  const viewKey = (key: string) => (["front", "side", "back", "iso"].includes(key) ? key[0] : key);
+  return models
+    .flatMap((model) => {
+      const set = sets[model.slug];
+      if (!set) return [];
+      const prefix = `[data-model="${model.slug}"] .listing-draw`;
+      const views = drawingViews(set);
+      const ratios = views
+        .map(([key, view]) => `--${viewKey(key)}a:${Math.round((view.width / view.height) * 1e4) / 1e4}`)
+        .join(";");
+      const factor = scales[drawingBand(model)]?.pxPerMm ?? 0;
+      const height =
+        Math.round((modelSummary(model).versions[0]?.dimensionsMm?.height ?? 0) * factor) || unscaledDrawingHeight(set);
+      const rules: string[] = [];
+      const boxes = BODY_BOXES[DRAWINGS[model.slug] ?? ""];
+      const paintedHeight = (view: DrawingSet["side"]) => (viewSize(view, height).width * view.height) / view.width;
+      const sideHeight = paintedHeight(set.side);
+      const declarations = [`--ht:${Math.round(sideHeight * 100) / 100}px`];
+      for (const [key, view] of views) {
+        const box = boxes?.[key as View];
+        const side = boxes?.side;
+        const drop =
+          box && side
+            ? baseDrop(boxes, key as View, box[2], side[2], paintedHeight(view) / sideHeight)
+            : (view.drop ?? 0);
+        if (drop) declarations.push(`--${viewKey(key)}s:${Math.round(drop * 1e5) / 1e3}%`);
+        // A back view lowered onto the side's base line hangs below its box; its width line clears the overhang.
+        const hang = Math.round(drop * paintedHeight(view));
+        // The aligned body bases sit the side drawing's bottom margin above their unshifted boxes.
+        if (key === "back" && box && side)
+          declarations.push(`--bg:${Math.round(sideHeight * (1 - side[1] / side[2][3]) * 10) / 10}px`);
+        if (key === "back" && hang > 0) declarations.push(`--hang:${hang}px`);
+      }
+      rules.push(`${prefix}{${ratios};${declarations.join(";")}}`);
+      for (const [key] of views) {
+        if (!["front", "side", "back", "iso"].includes(key))
+          rules.push(`${prefix} .view-${key}{--va:var(--${viewKey(key)}a);--vs:var(--${viewKey(key)}s,0%)}`);
+      }
+      return rules;
+    })
     .join("");
 }

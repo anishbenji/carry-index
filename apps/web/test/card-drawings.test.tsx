@@ -1,0 +1,128 @@
+import type { PublicModel } from "@cj/schema";
+import { render } from "@solidjs/web";
+import { expect, it, vi } from "vitest";
+import { BagCard, Card } from "../src/Card.tsx";
+import type { DrawingSet } from "../src/drawings.ts";
+import { syncScrollBoxes } from "../src/scripts/controls-dom.ts";
+import { CATALOGUE } from "./fixtures.ts";
+
+const base = CATALOGUE.models[0] as PublicModel;
+const model: PublicModel = {
+  ...base,
+  builds: base.builds.map((build) => ({ ...build, dimensionsMm: { height: 500, width: 300, depth: 200 } })),
+};
+const drawing = {
+  front: { src: "/drawings/synthetic/sketch/front.svg", width: 70, height: 100, scale: 1.1 },
+  side: { src: "/drawings/synthetic/sketch/side.svg", width: 50, height: 100 },
+  back: { src: "/drawings/synthetic/sketch/back.svg", width: 75, height: 100, scale: 1.05 },
+  iso: { src: "/drawings/synthetic/sketch/iso.svg", width: 90, height: 100 },
+} satisfies DrawingSet;
+
+it.each([undefined, "slim", "without-glance", "compact"] as const)(
+  "renders every available view, ordered and reserved, in %s listing cards",
+  (treatment) => {
+    const root = document.createElement("div");
+    const dispose = render(
+      () => <Card model={model} drawing={drawing} pxPerMm={0.4} {...(treatment ? { treatment } : {})} />,
+      root,
+    );
+    const images = [...root.querySelectorAll<HTMLImageElement>(".draw img")];
+    expect(images.map((img) => img.getAttribute("src"))).toEqual([
+      "/drawings/synthetic/sketch/front.svg",
+      "/drawings/synthetic/sketch/side.svg",
+      "/drawings/synthetic/sketch/back.svg",
+      "/drawings/synthetic/sketch/iso.svg",
+    ]);
+    expect(images.map((img) => img.height)).toEqual([220, 200, 210, 210]);
+    for (const image of images) expect(image.width).toBeGreaterThan(0);
+    for (const image of images.slice(2)) expect(image.loading).toBe("lazy");
+    expect([...root.querySelectorAll(".vlab")].map((el) => el.textContent)).toEqual(["Front", "Side", "Back", "¾"]);
+    expect(root.querySelector(".vsw")).toBeNull();
+    expect(root.querySelector(".fig-cap > span")?.textContent).toBe("Sketch · to scale");
+    expect(root.querySelector(".view-iso")?.textContent).toBe("¾");
+    const strip = root.querySelector(".drawing-strip");
+    expect(strip?.tagName).toBe("SECTION");
+    expect(strip?.getAttribute("tabindex")).toBe("0");
+    expect(strip?.getAttribute("role")).toBe("group");
+    expect(strip?.getAttribute("aria-label")).toBe(`Drawings of the ${model.name}`);
+    dispose();
+  },
+);
+
+it.each([true, false])("uses exact drawing captions with measurements=%s on cards and bag pages", (measured) => {
+  const labelled = {
+    ...model,
+    builds: model.builds.map((build) => ({ ...build, dimensionsMm: measured ? build.dimensionsMm : null })),
+  };
+  for (const bag of [false, true]) {
+    const root = document.createElement("div");
+    const dispose = render(
+      () =>
+        bag ? (
+          <BagCard model={labelled} drawing={drawing} />
+        ) : (
+          <Card model={labelled} drawing={drawing} pxPerMm={0.4} />
+        ),
+      root,
+    );
+    expect(root.querySelector(".fig-cap > span")?.textContent).toBe(measured ? "Sketch · to scale" : "Sketch");
+    expect(root.querySelector(".v-bi .vw:last-child")?.textContent).toBe("¾");
+    dispose();
+  }
+});
+
+it("keeps a named drawing group and focuses it only while it overflows", () => {
+  const strip = document.createElement("div");
+  strip.className = "drawing-strip";
+  strip.setAttribute("role", "group");
+  strip.setAttribute("aria-label", "Drawings of a synthetic bag");
+  document.body.append(strip);
+  vi.stubGlobal("innerWidth", 390);
+  let width = 320;
+  Object.defineProperty(strip, "clientWidth", { value: 320 });
+  Object.defineProperty(strip, "scrollWidth", { get: () => width });
+  syncScrollBoxes(document);
+  expect(strip.hasAttribute("tabindex")).toBe(false);
+  expect(strip.getAttribute("role")).toBe("group");
+  width = 640;
+  syncScrollBoxes(document);
+  expect(strip.getAttribute("role")).toBe("group");
+  expect(strip.getAttribute("aria-label")).toBe("Drawings of a synthetic bag");
+  expect(strip.getAttribute("tabindex")).toBe("0");
+  width = 320;
+  syncScrollBoxes(document);
+  expect(strip.hasAttribute("tabindex")).toBe(false);
+  expect(strip.getAttribute("role")).toBe("group");
+  expect(strip.getAttribute("aria-label")).toBe("Drawings of a synthetic bag");
+  strip.remove();
+  vi.unstubAllGlobals();
+});
+
+it("renders a lone back view without requiring a three-quarter partner", () => {
+  const root = document.createElement("div");
+  const { iso: _iso, ...three } = drawing;
+  const dispose = render(() => <Card model={model} drawing={three} pxPerMm={0.4} treatment="compact" />, root);
+  expect(root.querySelectorAll(".draw img")).toHaveLength(3);
+  expect([...root.querySelectorAll(".vlab")].map((el) => el.textContent)).toEqual(["Front", "Side", "Back"]);
+  dispose();
+});
+
+it("orders scaled and extra views before the final perspective regardless of input order", () => {
+  const root = document.createElement("div");
+  const five = {
+    "with-frame": { ...drawing.front, src: "/drawings/synthetic/sketch/with-frame.svg" },
+    iso: drawing.iso,
+    back: drawing.back,
+    side: drawing.side,
+    front: drawing.front,
+  };
+  const dispose = render(() => <Card model={model} drawing={five} pxPerMm={0.4} treatment="compact" />, root);
+  expect([...root.querySelectorAll(".vlab")].map((el) => el.textContent)).toEqual([
+    "Front",
+    "Side",
+    "Back",
+    "with frame",
+    "¾",
+  ]);
+  dispose();
+});

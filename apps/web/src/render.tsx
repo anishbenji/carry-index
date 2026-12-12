@@ -3,6 +3,7 @@ import { renderToString } from "@solidjs/web";
 import { BackpacksPage } from "./BackpacksPage.tsx";
 import { BagsPage } from "./BagsPage.tsx";
 import { ABOUT_PATH, LEARN_PATH, SOURCES_PATH } from "./content-routes.ts";
+import type { DrawingScales } from "./drawing-scale.ts";
 import type { DrawingSet } from "./drawings.ts";
 import { HomePage, LearnPage } from "./HomePage.tsx";
 import type { ContentPage } from "./notes.tsx";
@@ -18,11 +19,13 @@ export type StaticPage =
       section: PublicCatalogue["section"];
       references: PublicCatalogue["references"];
       drawings: Readonly<Record<string, DrawingSet>>;
+      drawingScales?: DrawingScales | undefined;
     }
   | {
       kind: "backpacks";
       models: readonly PublicModel[];
       drawings: Readonly<Record<string, DrawingSet>>;
+      drawingScales?: DrawingScales | undefined;
       treatment?: "slim" | "without-glance" | "compact";
     }
   | { kind: "bags"; models: readonly PublicModel[]; brief?: boolean }
@@ -86,6 +89,7 @@ export function renderBody(page: StaticPage): string {
             section={page.section}
             references={page.references}
             drawings={page.drawings}
+            drawingScales={page.drawingScales}
           />
         ) : page.kind === "backpacks" ? (
           <BackpacksPage {...page} />

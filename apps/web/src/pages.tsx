@@ -17,6 +17,8 @@ import {
   SOURCES_PATH,
 } from "./content-routes.ts";
 import { TYPE_SECTIONS } from "./directory.ts";
+import type { DrawingScales } from "./drawing-scale.ts";
+import { drawingBand, drawingScales } from "./drawing-scale.ts";
 import type { DrawingSet } from "./drawings.ts";
 import { DRAWINGS } from "./drawings.ts";
 import { fabricGrade, formatFabric } from "./format.ts";
@@ -546,9 +548,6 @@ export const FAMILIES = [
   },
 ] as const;
 
-/** The drawings' shared scale: the tallest listed bag's sketch is this many pixels high. */
-const TALLEST_SKETCH_PX = 200;
-
 /** The listed packable builds, with their models. */
 const packables = (models: readonly PublicModel[]) =>
   models.filter((m) => m.buildClass === "packable").flatMap((m) => modelSummary(m).versions.map(() => m));
@@ -601,8 +600,10 @@ export function ListingPage(props: {
   section: PublicCatalogue["section"];
   references: PublicCatalogue["references"];
   drawings: Readonly<Record<string, DrawingSet>>;
+  drawingScales?: DrawingScales | undefined;
 }) {
   const models = modelsByLightest(props.models);
+  const scales = props.drawingScales ?? drawingScales(models, props.drawings);
   const section = props.section;
   // A section that lists no builds still builds: the hero says so, and nothing below it is worked out from an empty
   // set (ranges, chart geometry), so every bag page builds as usual.
@@ -621,8 +622,6 @@ export function ListingPage(props: {
   const currency = singleCurrency(models);
   const classes = BUILD_CLASSES.filter((c) => models.some((m) => m.buildClass === c));
   const ranges = classRanges(models);
-  const tallest = Math.max(...models.flatMap((m) => modelSummary(m).versions.map((b) => b.dimensionsMm?.height ?? 0)));
-  const pxPerMm = tallest > 0 ? TALLEST_SKETCH_PX / tallest : 0;
   return (
     <>
       <header class="hero">
@@ -743,7 +742,12 @@ export function ListingPage(props: {
         <ol class="cards" role="list" data-list="builds">
           <For each={models}>
             {(model) => (
-              <Card model={model} drawing={props.drawings[model.slug]} pxPerMm={pxPerMm} rank={ranks.get(model.slug)} />
+              <Card
+                model={model}
+                drawing={props.drawings[model.slug]}
+                pxPerMm={scales[drawingBand(model)]?.pxPerMm ?? 0}
+                rank={ranks.get(model.slug)}
+              />
             )}
           </For>
         </ol>
