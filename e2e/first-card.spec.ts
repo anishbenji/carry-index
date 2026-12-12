@@ -147,3 +147,19 @@ test("a page brought back from memory shows the later cards' drawings at once", 
   }, next);
   expect(shown).toBe(true);
 });
+
+test("a fresh backpacks visit defers the last card layout until the drawing signal", async ({ page }) => {
+  const font = Promise.withResolvers<void>();
+  await page.route("**/*.woff2", async (route) => {
+    await font.promise;
+    await route.continue();
+  });
+  const last = page.locator("[data-facet-list] > .card").last();
+  try {
+    await page.goto("/backpacks", { waitUntil: "domcontentloaded" });
+    await expect(last).toHaveCSS("content-visibility", "auto");
+  } finally {
+    font.resolve();
+  }
+  await expect(last).toHaveCSS("content-visibility", "visible");
+});
