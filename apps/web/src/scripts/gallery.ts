@@ -9,11 +9,14 @@ export function initGallery(doc: Document): void {
   const media = doc.querySelector<HTMLElement>(".media");
   let lastPhoto: HTMLElement | null = null;
   let selected = radios.find((radio) => radio.checked)?.value;
+  const toStart = () => media?.scrollTo({ left: 0, behavior: "instant" });
   const reset = () => {
     const next = radios.find((radio) => radio.checked);
     if (selected !== next?.value) doc.querySelector<HTMLDialogElement>(".viewer[open]")?.close();
     selected = next?.value;
-    media?.scrollTo({ left: 0, behavior: "instant" });
+    toStart();
+    // A scroll still running moves the strip on again after the first reset.
+    view.requestAnimationFrame(toStart);
     if (
       lastPhoto &&
       !lastPhoto.checkVisibility() &&
