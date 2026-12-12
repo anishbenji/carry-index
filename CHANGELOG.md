@@ -12,6 +12,14 @@ when that release's production deploy step finished. A release that changes noth
 Changes merged since the last release are described in [docs/changes/](docs/changes/), one file per change, until
 the release that deploys them lists them here.
 
+## [2026.12.12.7] - 2026-12-12
+
+Deployed 14:06 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48953038065/attempts/1)).
+
+### Changed
+
+- Several backpack drawings now take fewer bytes to download on the listings and bag pages.
+
 ## [2026.12.12.6] - 2026-12-12
 
 Deployed 13:30 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48949799511/attempts/1)).
@@ -1313,7 +1321,8 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[Unreleased]: https://github.com/anishbenji/carry-index/compare/9ca1e6e...main
+[Unreleased]: https://github.com/anishbenji/carry-index/compare/0074b14...main
+[2026.12.12.7]: https://github.com/anishbenji/carry-index/compare/9ca1e6e...0074b14
 [2026.12.12.6]: https://github.com/anishbenji/carry-index/compare/fe9475e...9ca1e6e
 [2026.12.12.5]: https://github.com/anishbenji/carry-index/compare/b8b086d...fe9475e
 [2026.12.12.4]: https://github.com/anishbenji/carry-index/compare/6b533ce...b8b086d
