@@ -816,9 +816,11 @@ th[aria-sort="descending"] .sort-ind::after {
    rows already painted. What follows it in its section, a status line, shows it has all arrived (`:last-child` would not
    do: Chromium matches it only once the whole section has). The card still arriving waits in the same way, as its later
    drawings and switches move the earlier ones. A page cut off before then shows what did arrive after five seconds. */
-:root[data-js*="#"] :is(.table-scroll, #packs:not(:has(+ *)) .card):not(:has(+ *)) {
-  visibility: hidden;
-  animation: table-shown 0s 5s forwards;
+@media screen {
+  :root[data-js*="#"] :is(.table-scroll, #packs:not(:has(+ *)) .card):not(:has(+ *)) {
+    visibility: hidden;
+    animation: table-shown 0s 5s forwards;
+  }
 }
 :root:is([data-js*="#"]:not([data-js*="#place;bag-"]), :has(:target)) .table-scroll {
   content-visibility: visible;

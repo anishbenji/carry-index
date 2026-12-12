@@ -441,6 +441,25 @@ for (const path of ["/backpacks", "/uhmwpe-backpacks"]) {
     }
   });
 
+  test(`a card still arriving on a visit to a bag waits on screen, not in print, on ${path}`, async ({ page }) => {
+    await page.route(`**${path}`, async (route) => {
+      const response = await route.fetch();
+      const html = await response.text();
+      // The page is cut off inside its fourth card.
+      const cards = [...html.matchAll(/<li class="card"/g)].map((match) => match.index);
+      await route.fulfill({ response, body: html.slice(0, (cards[3] ?? 0) + 2000) });
+    });
+    await page.goto(`${path}#bag-matador-edx`);
+    const cards = page.locator("li.card");
+    await expect(cards).toHaveCount(4);
+    await expect(cards.nth(2)).toHaveCSS("visibility", "visible");
+    await expect(cards.last()).toHaveCSS("visibility", "hidden", { timeout: 2000 });
+    await page.emulateMedia({ media: "print" });
+    await expect(cards.last()).toHaveCSS("visibility", "visible", { timeout: 1000 });
+    await page.emulateMedia({ media: "screen" });
+    await expect(cards.last()).toHaveCSS("visibility", "visible", { timeout: 7000 });
+  });
+
   test(`tabbing quickly through a wide ${path} never stops on a drawing strip`, async ({ page }) => {
     test.setTimeout(120000);
     await page.setViewportSize({ width: 1280, height: 900 });
