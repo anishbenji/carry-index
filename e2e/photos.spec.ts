@@ -108,9 +108,19 @@ for (const slug of ["ula-cicada-22l", "tortuga-superlite-backpack", "ula-dragonf
       await page.setViewportSize({ width, height: 900 });
       await gotoReady(page, PHOTO_PAGE);
       const draw = page.locator(".media .draw");
+      const switchViews = page.getByRole("checkbox", { name: /Back & ¾ views/ });
+      // The hidden views load late, and a loaded drawing can be a fraction of a pixel taller than its attributes:
+      // without this the panel is sometimes measured before its tallest drawing is in it.
+      await switchViews.check();
+      await expect
+        .poll(() =>
+          draw.locator("img").evaluateAll((all) => all.every((el) => (el as HTMLImageElement).naturalWidth > 0)),
+        )
+        .toBe(true);
+      await switchViews.uncheck();
       const initial = await draw.boundingBox();
       for (const checked of [false, true]) {
-        await page.getByRole("checkbox", { name: /Back & ¾ views/ }).setChecked(checked);
+        await switchViews.setChecked(checked);
         const bounds = await draw.evaluate((el) => {
           const box = el.getBoundingClientRect();
           return {
