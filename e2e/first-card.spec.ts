@@ -157,9 +157,11 @@ test("a fresh backpacks visit defers the last card layout until the drawing sign
   const last = page.locator("[data-facet-list] > .card").last();
   try {
     await page.goto("/backpacks", { waitUntil: "domcontentloaded" });
+    await expect(page.locator("html")).not.toHaveAttribute("data-drawings", "1");
     await expect(last).toHaveCSS("content-visibility", "auto");
   } finally {
     font.resolve();
   }
+  await expect(page.locator("html")).toHaveAttribute("data-drawings", "1");
   await expect(last).toHaveCSS("content-visibility", "visible");
 });
