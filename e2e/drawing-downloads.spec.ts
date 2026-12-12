@@ -32,8 +32,9 @@ for (const path of ["/backpacks", "/uhmwpe-backpacks"] as const) {
     test.setTimeout(420000);
     await page.setViewportSize({ width: info.project.name.startsWith("phone") ? 390 : 1280, height: 900 });
     await slowDrawingConnection(page);
-    // A real-time scroll on a busy machine can miss one drawing by chance, so a blank is measured twice more and fails
-    // when it happens again. Every miss is recorded, and the other checks hold on every run.
+    // A real-time scroll on a busy machine can miss one drawing by chance, so a blank is measured up to twice more and
+    // fails when it happens again. Every miss is recorded, and the other checks hold on every run. The loading order
+    // itself is checked without timing in first-card.spec.ts.
     const misses: string[][] = [];
     for (let run = 1; run === 1 || (run <= 3 && misses.length > 0); run++) {
       const metrics = await scrollFresh(page, path);
