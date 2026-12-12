@@ -1,5 +1,4 @@
 // @vitest-environment node
-import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, readSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { inputReader } from "../../../packages/deploy/src/repo-read.ts";
@@ -662,9 +661,9 @@ describe("gridDrawing", () => {
   const committed = Object.values(DRAWINGS).flatMap((code) =>
     [...VIEWS, ...EXTRA_VIEWS].map((view) => ({ code, view, file: drawingFile(code, view) })),
   );
-  it.each(committed)("keeps the shape of $code $view as served: every point within 1/3 of a unit", ({ code, file }) => {
+  it.each(committed)("keeps the shape of $code $view as served: every point within 1/3 of a unit", ({ file }) => {
     const before = cleanDrawing(readFileSync(`${REPO}${file}`, "utf8"));
-    const after = servedDrawing(before, code);
+    const after = servedDrawing(before);
     const ungridded = compactDrawing(before);
     if (after === ungridded) {
       expect(after).toBe(ungridded);
@@ -684,34 +683,33 @@ describe("gridDrawing", () => {
   });
 
   it("allows tiny outlines to flatten to lines within one drawing-wide area limit", () => {
+    const fullSize = (d: string) => plain(d, "0 0 580 1000");
     const body = "M0 0 50 0 50 50Z";
     const speck = "M2 5 5 5 2 5.1Z";
     const second = "M2 6 5 6 2 6.1Z";
-    const pair = plain(body + speck + second);
-    expect(viewBoxOf(gridDrawing(pair))).toEqual([0, 0, 300, 300]);
-    const large = plain(`${body}M2 5 8.1 5 2 5.1Z`);
+    const pair = fullSize(body + speck + second);
+    expect(viewBoxOf(gridDrawing(pair))).toEqual([0, 0, 1740, 3000]);
+    const large = fullSize(`${body}M2 5 8.1 5 2 5.1Z`);
     expect(gridDrawing(large)).toBe(large);
-    const acrossPaths = plain(`${body}${speck}${second}"/><path d="${body}M2 7 3 7 2 7.1Z`);
+    const acrossPaths = fullSize(`${body}${speck}${second}"/><path d="${body}M2 7 3 7 2 7.1Z`);
     expect(gridDrawing(acrossPaths)).toBe(acrossPaths);
-    const bowtie = plain(`${body}M5 0 5.1 10 5.1 0 5 10Z`);
+    const bowtie = fullSize(`${body}M5 0 5.1 10 5.1 0 5 10Z`);
     expect(gridDrawing(bowtie)).toBe(bowtie);
   });
 
-  it("keeps all sixteen Ctactical downloads byte-identical until redraw", () => {
-    const hash = createHash("sha256");
-    for (const code of ["ct15l", "ct15p", "ct21l", "ct21p"]) {
-      for (const view of [...VIEWS, ...EXTRA_VIEWS]) {
-        const source = readFileSync(REPO + drawingFile(code, view), "utf8");
-        hash.update(servedDrawing(cleanDrawing(source), code));
-      }
-    }
-    expect(hash.digest("hex")).toBe("9472224dff1aa8c4167df8cc1c361ccdc297e268010b008bfb280acd07de6d6c");
+  it("refuses a sliver in a small viewBox", () => {
+    const small = plain("M0 0 1 0 1 1ZM0 0 1 0 0 .1Z", "0 0 1 1");
+    expect(gridDrawing(small)).toBe(small);
   });
 
-  it.each(["ct15l", "ct15p", "ct21l", "ct21p"])("keeps the original grid rule for %s until redraw", (code) => {
-    const drawing = plain("M0 0 50 0 50 50ZM2 5 5 5 2 5.1Z");
-    expect(gridDrawing(drawing, code)).toBe(drawing);
-    expect(gridDrawing(drawing, "ctb26")).not.toBe(drawing);
+  it.each([
+    ["an open outline", "M2 5 5 5 2 5.1"],
+    ["a single point", "M5 5 5.1 5 5 5.1Z"],
+    ["a non-collinear bowtie", "M2 5 2.4 5.4 2.4 5 2 5.4Z"],
+    ["a sliver alone in another path", '"/><path d="M2 5 5 5 2 5.1Z'],
+  ])("refuses to flatten %s within the area allowance", (_, outline) => {
+    const drawing = plain(`M0 0 50 0 50 50Z${outline}`, "0 0 1000 1000");
+    expect(gridDrawing(drawing)).toBe(drawing);
   });
 
   it("serves the EDX back on the smaller grid while protecting other collapsing outlines", () => {
@@ -724,9 +722,9 @@ describe("gridDrawing", () => {
   });
 
   it("redraws most of the committed drawings, so the test above checks the grid", () => {
-    const redrawn = committed.filter(({ code, file }) => {
+    const redrawn = committed.filter(({ file }) => {
       const before = cleanDrawing(readFileSync(`${REPO}${file}`, "utf8"));
-      return servedDrawing(before, code) !== compactDrawing(before);
+      return servedDrawing(before) !== compactDrawing(before);
     });
     expect(redrawn.length).toBeGreaterThan(committed.length / 2);
   });
@@ -781,7 +779,7 @@ describe("loadDrawings", () => {
         expect(name).toMatch(/^drawings\/[a-z0-9-]+\/sketch\/[a-z0-9-]+\.svg$/);
         expect(text.startsWith("<svg")).toBe(true);
         expect(text).not.toMatch(/<metadata|c2pa/);
-        expect(text, name).toBe(servedDrawing(cleanDrawing(readFileSync(`${REPO}${name}`, "utf8")), code));
+        expect(text, name).toBe(servedDrawing(cleanDrawing(readFileSync(`${REPO}${name}`, "utf8"))));
       }
     },
   );

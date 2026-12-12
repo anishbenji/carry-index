@@ -694,24 +694,23 @@ function gridPathData(d: string, budget: { remaining: number }): string | undefi
   return flattened && !survives ? undefined : parts.join("");
 }
 
-// Remove this list when the updated Ctactical drawings are imported.
-const AWAITING_REDRAW = new Set(["ct15l", "ct15p", "ct21l", "ct21p"]);
+// Twice 0.30 square units in square tenths, shared by every path in the drawing.
+const FLATTEN_LIMIT = 60;
 
 /**
  * A drawing made only of filled line paths (`PLAIN`), redrawn on a grid of a third of a viewBox unit: the viewBox and
  * every coordinate are multiplied by `GRID` and the coordinates rounded to whole numbers, which compress far better
  * than tenths; then a point that repeats the one before it, or lies between its neighbours, is dropped. No point moves
  * by more than a sixth of a unit each way, a few hundredths of a pixel at card size. A drawing whose viewBox is not in
- * whole numbers comes back unchanged. Closed outlines may flatten to lines only if their combined area is at most
- * 0.30 square units and a filled outline survives in the same path. A ring thinner than the rounding, drawn as two
+ * whole numbers comes back unchanged. In a large enough frame, closed outlines may flatten to lines only if their area
+ * totals at most 0.30 square units and a filled outline survives in the same path. A ring thinner than the rounding, drawn as two
  * outlines or as two turns of one, can still close. Throws, as `cleanDrawing` does, on a drawing the allow-list refuses.
  */
-export function gridDrawing(svg: string, code = ""): string {
+export function gridDrawing(svg: string): string {
   readDrawing(svg);
+  const budget = { remaining: FLATTEN_LIMIT };
   let redrawn: string | undefined;
   try {
-    // Twice the area in square tenths, shared by all paths so small losses cannot accumulate.
-    const budget = { remaining: AWAITING_REDRAW.has(code) ? 0 : 60 };
     redrawn = rewritePaths(svg, (d) => gridPathData(d, budget), PLAIN);
   } catch (error) {
     // The drawing passed the allow-list above, so this is only something `PLAIN` does not list.
@@ -719,6 +718,8 @@ export function gridDrawing(svg: string, code = ""): string {
   }
   if (redrawn === undefined) return svg;
   const viewBox = viewBoxOf(svg);
+  // Below the smallest approved frame (593 × 993, rounded down), a speck could be visible.
+  if (budget.remaining < FLATTEN_LIMIT && viewBox[2] * viewBox[3] < 580_000) return svg;
   // Whole numbers scale exactly, so the drawing keeps its proportions.
   if (!viewBox.every(Number.isInteger)) return svg;
   return redrawn.replace(/(\sviewBox=")[^"]*"/, `$1${viewBox.map((n) => n * GRID).join(" ")}"`);
@@ -728,9 +729,9 @@ export function gridDrawing(svg: string, code = ""): string {
  * A cleaned drawing as the site serves it: in relative commands, on the grid when rounding stays within the area limit and makes
  * the file smaller to download. Mesh can go the other way: equal shapes compress well until rounding makes them differ.
  */
-export function servedDrawing(cleaned: string, code = ""): string {
+export function servedDrawing(cleaned: string): string {
   const plain = compactDrawing(cleaned);
-  const onGrid = gridDrawing(cleaned, code);
+  const onGrid = gridDrawing(cleaned);
   if (onGrid === cleaned) return plain;
   const gridded = compactDrawing(onGrid);
   return edgeBytes(gridded) < edgeBytes(plain) ? gridded : plain;
@@ -832,7 +833,7 @@ export function loadDrawings(
       let text: string;
       try {
         const cleaned = cleanDrawing(readSvgFile(drawings, file.slice("drawings/".length), "drawing"));
-        text = servedDrawing(cleaned, code);
+        text = servedDrawing(cleaned);
         // The committed drawing's, not the served grid's: the body boxes are measured on it, and only the shape of the
         // `<img>` size matters to the page.
         const viewBox = viewBoxOf(cleaned);
