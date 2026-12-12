@@ -173,7 +173,7 @@ describe("page heads", () => {
 
   it("gives every page a theme colour for each system theme, the stylesheet's page background", () => {
     const sheet = readFileSync(join(import.meta.dirname, "../src/styles.css"), "utf8");
-    const papers = [...sheet.matchAll(/--paper:\s*(#[0-9a-f]{6});/g)].map((m) => m[1]);
+    const papers = [...sheet.matchAll(/--pp:\s*(#[0-9a-f]{6});/g)].map((m) => m[1]);
     // `:root`, the system dark block and the chosen dark theme.
     expect(papers).toEqual([PAGE_COLOURS.light, PAGE_COLOURS.dark, PAGE_COLOURS.dark]);
     for (const { file } of pages) {

@@ -21,7 +21,7 @@ div.card .draw .fig-cap {
   margin: 0;
   padding: 0.25rem 0.75rem;
   line-height: 1.4;
-  background: var(--sheet);
+  background: var(--s);
 }
 div.card .fig-cap::after {
   content: none;
@@ -55,7 +55,7 @@ div.card .vsw input {
 }
 /* Zoomed drawings round outline widths down to device pixels. */
 .draw a[data-viewer]:focus-visible {
-  outline: 3px solid var(--signal);
+  outline: 3px solid var(--a);
 }
 .media a[data-viewer]:focus-visible {
   outline-offset: -3px;
@@ -69,7 +69,7 @@ div.card .vsw input {
   overflow: auto hidden;
   scroll-snap-type: x mandatory;
   overscroll-behavior-x: contain;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--l);
   align-items: stretch;
 }
 div.card .media .draw {
@@ -96,7 +96,7 @@ div.card .media .draw .dviews {
   max-width: var(--ph);
   --pd: grid;
   scroll-snap-align: start;
-  border-left: 1px solid var(--line);
+  border-left: 1px solid var(--l);
   display: grid;
   align-items: end;
   background: #fff;
@@ -131,7 +131,7 @@ div.card .media .draw .dviews {
   display: var(--credit, block);
   padding: 0.5rem 1.25rem;
   font-size: 0.75rem;
-  color: var(--ink-soft);
+  color: var(--dim);
 }
 .morep {
   --pd: none;
@@ -164,7 +164,7 @@ div.card .media .draw .dviews {
 }
 @media (min-width: 900px) {
   .media-col {
-    border-right: 1px solid var(--line);
+    border-right: 1px solid var(--l);
   }
   .media {
     display: var(--md, block);
@@ -173,7 +173,7 @@ div.card .media .draw .dviews {
   div.card .media .draw {
     height: auto;
     min-height: 0;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--l);
   }
   div.card .media .draw .dviews {
     min-height: 16rem;
@@ -183,12 +183,12 @@ div.card .media .draw .dviews {
     padding: 0;
     grid-template-columns: 1fr 1fr;
     gap: 1px;
-    background: var(--line);
+    background: var(--l);
   }
   /* Fill an odd row's vacant cell without giving the separator colour a whole tile. */
   .media ul::after {
     content: "";
-    background: var(--sheet);
+    background: var(--s);
   }
   .media li {
     width: auto;
@@ -221,8 +221,8 @@ div.card .media .draw .dviews {
   border: 0;
   padding: 0;
   margin: 0;
-  background: var(--sheet);
-  color: var(--ink);
+  background: var(--s);
+  color: var(--in);
 }
 .viewer[open] {
   display: grid;
@@ -301,7 +301,7 @@ div.card .media .draw .dviews {
   min-height: 0;
   max-width: 92cqw;
   object-fit: contain;
-  filter: var(--sk-filter);
+  filter: var(--sf);
   translate: none;
 }
 .viewer .ph img {
@@ -312,7 +312,7 @@ div.card .media .draw .dviews {
 }
 .viewer figcaption {
   font-size: 0.875rem;
-  color: var(--ink-soft);
+  color: var(--dim);
   padding: 0 1rem;
   text-align: center;
   min-height: 2.6em;

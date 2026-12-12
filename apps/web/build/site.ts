@@ -38,7 +38,7 @@ export const DIRECTORY_BRIEF_BYTES = 30_000;
 
 const SITE = "Carry Journal";
 
-/** The page background in each theme (`--paper` in `src/styles.css`), for the browser's own `theme-color`. */
+/** The page background in each theme (`--pp` in `src/styles.css`), for the browser's own `theme-color`. */
 export const PAGE_COLOURS = { light: "#f3f5f4", dark: "#0b1117" } as const;
 
 /**

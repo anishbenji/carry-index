@@ -306,7 +306,7 @@ describe("chartGeometry, slot angles (F-4)", () => {
     const css = chartSlotCss(g);
     expect(css.split("\n")).toHaveLength(g.slots.length);
     const first = g.slots[0];
-    expect(css).toContain(`.chart .s0{--a-m:${first?.angle.metric}deg;--a-i:${first?.angle.imperial}deg}`);
+    expect(css).toContain(`.chart .s0{--a-m:${first?.angle.metric}deg;--ai:${first?.angle.imperial}deg}`);
   });
 });
 

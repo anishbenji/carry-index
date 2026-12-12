@@ -902,6 +902,7 @@ export function listingGeometryCss(
   sets: Readonly<Record<string, DrawingSet>>,
   scales: DrawingScales,
 ): string {
+  const viewKey = (key: string) => (["front", "side", "back", "iso"].includes(key) ? key[0] : key);
   return models
     .flatMap((model) => {
       const set = sets[model.slug];
@@ -909,7 +910,7 @@ export function listingGeometryCss(
       const prefix = `[data-model="${model.slug}"] .listing-draw`;
       const views = drawingViews(set);
       const ratios = views
-        .map(([key, view]) => `--${key}-aspect:${Math.round((view.width / view.height) * 1e4) / 1e4}`)
+        .map(([key, view]) => `--${viewKey(key)}a:${Math.round((view.width / view.height) * 1e4) / 1e4}`)
         .join(";");
       const factor = scales[drawingBand(model)]?.pxPerMm ?? 0;
       const height =
@@ -918,7 +919,7 @@ export function listingGeometryCss(
       const boxes = BODY_BOXES[DRAWINGS[model.slug] ?? ""];
       const paintedHeight = (view: DrawingSet["side"]) => (viewSize(view, height).width * view.height) / view.width;
       const sideHeight = paintedHeight(set.side);
-      const declarations = [`--ruler-height:${Math.round(sideHeight * 100) / 100}px`];
+      const declarations = [`--ht:${Math.round(sideHeight * 100) / 100}px`];
       for (const [key, view] of views) {
         const box = boxes?.[key as View];
         const side = boxes?.side;
@@ -926,15 +927,15 @@ export function listingGeometryCss(
           box && side
             ? baseDrop(boxes, key as View, box[2], side[2], paintedHeight(view) / sideHeight)
             : (view.drop ?? 0);
-        if (drop) declarations.push(`--${key}-shift:${Math.round(drop * 1e5) / 1e3}%`);
+        if (drop) declarations.push(`--${viewKey(key)}s:${Math.round(drop * 1e5) / 1e3}%`);
         // A back view lowered onto the side's base line hangs below its box; its width line clears the overhang.
         const hang = Math.round(drop * paintedHeight(view));
-        if (key === "back" && hang > 0) declarations.push(`--back-hang:${hang}px`);
+        if (key === "back" && hang > 0) declarations.push(`--hang:${hang}px`);
       }
       rules.push(`${prefix}{${ratios};${declarations.join(";")}}`);
       for (const [key] of views) {
         if (!["front", "side", "back", "iso"].includes(key))
-          rules.push(`${prefix} .view-${key}{--view-aspect:var(--${key}-aspect);--view-shift:var(--${key}-shift,0%)}`);
+          rules.push(`${prefix} .view-${key}{--va:var(--${viewKey(key)}a);--vs:var(--${viewKey(key)}s,0%)}`);
       }
       return rules;
     })

@@ -653,7 +653,7 @@ describe("staticSite", () => {
     const slots = [...listingHtml.matchAll(/<g class="r\d+ s(\d+)[^"]*"/g)].map((m) => m[1]);
     expect(slots.length).toBeGreaterThanOrEqual(5);
     for (const slot of slots)
-      expect(inlined).toMatch(new RegExp(`\\.chart \\.s${slot}\\{--a-m:-[\\d.]+deg;--a-i:-[\\d.]+deg\\}`));
+      expect(inlined).toMatch(new RegExp(`\\.chart \\.s${slot}\\{--a-m:-[\\d.]+deg;--ai:-[\\d.]+deg\\}`));
     expect(inlined.slice(head.length).trim().split("\n")).toHaveLength(slots.length);
     const bag = [...sources.keys()].find((file) => file.startsWith("bags/")) ?? "";
     expect(sources.get(bag)).toContain(`<style>${inlined}</style>`);
@@ -725,7 +725,7 @@ describe("staticSite", () => {
         /class="ray-l u-i"[^>]*>(\d+)\u202fL\/lb</.exec(part)?.[1] ??
         IMPERIAL_RATES[Number(index)] ??
         IMPERIAL_RATES[IMPERIAL_RATES.length - 1];
-      const rule = new RegExp(`\\.chart \\.s${index}\\{--a-m:(-[\\d.]+)deg;--a-i:(-[\\d.]+)deg\\}`).exec(style);
+      const rule = new RegExp(`\\.chart \\.s${index}\\{--a-m:(-[\\d.]+)deg;--ai:(-[\\d.]+)deg\\}`).exec(style);
       expect(rule, `slot ${index} has its angle rule`).not.toBeNull();
       expect(Math.abs(Number(rule?.[1]) - angle(Number(metric))), `slot ${index} metric angle`).toBeLessThan(0.01);
       expect(
@@ -807,7 +807,7 @@ describe("staticSite", () => {
     expect(listingInlined.startsWith(head)).toBe(true);
     const slotRules = listingInlined.slice(head.length).trim().split("\n");
     expect(slotRules.length).toBeGreaterThanOrEqual(5);
-    for (const rule of slotRules) expect(rule).toMatch(/^\.chart \.s\d+\{--a-m:-[\d.]+deg;--a-i:-[\d.]+deg\}$/);
+    for (const rule of slotRules) expect(rule).toMatch(/^\.chart \.s\d+\{--a-m:-[\d.]+deg;--ai:-[\d.]+deg\}$/);
     const bag = [...sources.keys()].find((file) => file.startsWith("bags/")) ?? "";
     expect(sources.get(bag)).toContain(`<style>${bagInlined}</style>`);
     expect(sources.get(bag)).not.toContain("--a-m:");

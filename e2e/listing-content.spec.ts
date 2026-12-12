@@ -236,13 +236,13 @@ test("spec values stay unclipped at 320 px with 200% text size", async ({ page, 
   }
 });
 
-/** The pressed unit's fill and the theme's `--ink` as the same kind of value, both read in the first frame after `act`. */
+/** The pressed unit's fill and the theme's `--in` as the same kind of value, both read in the first frame after `act`. */
 const pressedFillAndInk = () =>
   new Promise<{ fill: string; ink: string }>((resolve) => {
     requestAnimationFrame(() => {
       const pressed = document.querySelector('.seg [data-units-set][aria-pressed="true"]') as Element;
       const probe = document.body.appendChild(document.createElement("i"));
-      probe.style.color = "var(--ink)";
+      probe.style.color = "var(--in)";
       const ink = getComputedStyle(probe).color;
       probe.remove();
       resolve({ fill: getComputedStyle(pressed).backgroundColor, ink });
@@ -302,7 +302,7 @@ async function expectInstantThemeChange(page: Page, colorScheme: string | null |
         const read = () => {
           const pressed = document.querySelector('.seg [data-units-set][aria-pressed="true"]') as Element;
           const probe = document.body.appendChild(document.createElement("i"));
-          probe.style.color = "var(--ink)";
+          probe.style.color = "var(--in)";
           const ink = getComputedStyle(probe).color;
           probe.remove();
           resolve({ fill: getComputedStyle(pressed).backgroundColor, ink });

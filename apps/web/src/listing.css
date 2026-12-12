@@ -1,3 +1,9 @@
+/* Custom properties: --ht ruler height, --hang back hang, --vs view shift, --va view aspect, --drop rule drop,
+   --z drawing zoom, --show backpack drawing display, --mz minimum drawing zoom, --pair drawing pair width,
+   --ig drawing iso gap, --r rule, --fa front aspect, --fs front shift, --sa side aspect, --ss side shift,
+   --ba back aspect, --bs back shift, --ia iso aspect, --is iso shift, --dim ink soft, --l line, --in ink, --s
+   sheet, --a signal, --ed edge, --t signal text, --f line faint, --u packable, --np nav link padding block,
+   --ro ray opacity, --sf sketch filter, --pp paper, --g good, --b bad, --y ray, --ai imperial angle. */
 /* The listing's stylesheet adds its own layout, chart, filters and comparison table to the shared card rules. */
 @import "./styles.css";
 @import "./card.css";
@@ -12,7 +18,7 @@
    rays are drawn at full opacity, and 40 g/L is a shade darker than v29's, so every ray reaches 3:1 against the
    sheet; dark rays reach it at 0.8. */
 :root {
-  --ray-opacity: 1;
+  --ro: 1;
   --ray-60: rgb(178, 58, 40);
   --ray-55: rgb(188, 80, 48);
   --ray-50: rgb(196, 108, 55);
@@ -24,11 +30,11 @@
   --ray-20: rgb(46, 138, 112);
   --ray-15: rgb(27, 131, 120);
   --fabric: #12161c;
-  --packable: rgb(112, 83, 166);
+  --u: rgb(112, 83, 166);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --ray-opacity: 0.8;
+    --ro: 0.8;
     --ray-60: rgb(232, 112, 92);
     --ray-55: rgb(236, 129, 96);
     --ray-50: rgb(238, 148, 102);
@@ -40,11 +46,11 @@
     --ray-20: rgb(82, 183, 154);
     --ray-15: rgb(69, 176, 164);
     --fabric: #070a0e;
-    --packable: rgb(179, 154, 230);
+    --u: rgb(179, 154, 230);
   }
 }
 :root[data-theme="dark"] {
-  --ray-opacity: 0.8;
+  --ro: 0.8;
   --ray-60: rgb(232, 112, 92);
   --ray-55: rgb(236, 129, 96);
   --ray-50: rgb(238, 148, 102);
@@ -56,7 +62,7 @@
   --ray-20: rgb(82, 183, 154);
   --ray-15: rgb(69, 176, 164);
   --fabric: #070a0e;
-  --packable: rgb(179, 154, 230);
+  --u: rgb(179, 154, 230);
 }
 
 .control-reset[hidden],
@@ -73,11 +79,11 @@ tbody tr[hidden] {
   margin-top: 1.5rem;
 }
 .chip {
-  border: 1px solid var(--edge);
+  border: 1px solid var(--ed);
   padding: 0.3125rem 0.6875rem;
   font-size: 0.78125rem;
   font-weight: 600;
-  background: var(--sheet);
+  background: var(--s);
 }
 .jump ul,
 .dir ul {
@@ -101,7 +107,7 @@ tbody tr[hidden] {
 .jump a {
   display: inline-block;
   padding: 0.25rem 0;
-  color: var(--ink-soft);
+  color: var(--dim);
 }
 
 /* The fabric families: a dark band across the sheet. */
@@ -155,7 +161,7 @@ tbody tr[hidden] {
 
 /* The chart. */
 .chart-wrap {
-  border: 1px solid var(--line);
+  border: 1px solid var(--l);
   padding: 0.625rem 0.375rem 0.25rem;
   margin-top: 1.5rem;
   overflow-x: auto;
@@ -175,96 +181,96 @@ tbody tr[hidden] {
   }
 }
 .chart .grid {
-  stroke: var(--line-faint);
+  stroke: var(--f);
 }
 /* The left and bottom axes; the top and right edges are the last grid lines. */
 .chart .ax {
-  stroke: var(--ink);
+  stroke: var(--in);
   stroke-width: 1.4;
 }
-/* Each grams-per-litre line's group (class r<rate>) sets --ray from its token above. */
+/* Each grams-per-litre line's group (class r<rate>) sets --y from its token above. */
 .chart .r60 {
-  --ray: var(--ray-60);
+  --y: var(--ray-60);
 }
 .chart .r55 {
-  --ray: var(--ray-55);
+  --y: var(--ray-55);
 }
 .chart .r50 {
-  --ray: var(--ray-50);
+  --y: var(--ray-50);
 }
 .chart .r45 {
-  --ray: var(--ray-45);
+  --y: var(--ray-45);
 }
 .chart .r40 {
-  --ray: var(--ray-40);
+  --y: var(--ray-40);
 }
 .chart .r35 {
-  --ray: var(--ray-35);
+  --y: var(--ray-35);
 }
 .chart .r30 {
-  --ray: var(--ray-30);
+  --y: var(--ray-30);
 }
 .chart .r25 {
-  --ray: var(--ray-25);
+  --y: var(--ray-25);
 }
 .chart .r20 {
-  --ray: var(--ray-20);
+  --y: var(--ray-20);
 }
 .chart .r15 {
-  --ray: var(--ray-15);
+  --y: var(--ray-15);
 }
 .chart .ray {
-  stroke: var(--ray);
+  stroke: var(--y);
   stroke-width: 1.25;
   stroke-dasharray: 6 5;
-  opacity: var(--ray-opacity);
+  opacity: var(--ro);
   /* Each line slot is drawn flat from the data origin and turned to its rate in the unit showing; the angles
-     (`--a-m`, `--a-i`) are written per slot by the build (`chartSlotCss` in src/chart.ts). An SVG element's
+     (`--a-m`, `--ai`) are written per slot by the build (`chartSlotCss` in src/chart.ts). An SVG element's
      transform origin is its own coordinate system's origin, which the line's group puts at the data origin. */
   transform: rotate(var(--a-m));
 }
 :root[data-units="imperial"] .chart .ray {
-  transform: rotate(var(--a-i));
+  transform: rotate(var(--ai));
 }
 /* A slot with no line in the unit showing (metric has ten, imperial nine) fades out where it sits. The fade runs on
-   stroke-opacity so that `opacity` keeps only the theme's --ray-opacity and a theme switch does not animate it. */
+   stroke-opacity so that `opacity` keeps only the theme's --ro and a theme switch does not animate it. */
 :root:not([data-units="imperial"]) .chart .no-m .ray,
 :root[data-units="imperial"] .chart .no-i .ray {
   stroke-opacity: 0;
 }
 .chart text {
-  fill: var(--ink-soft);
+  fill: var(--dim);
   font-size: 12px;
 }
-/* The ray labels' fill is the one switch for their colour: v29 colours them by ray (fill: var(--ray)), but six of
+/* The ray labels' fill is the one switch for their colour: v29 colours them by ray (fill: var(--y)), but six of
    the light ramp's colours fall under 4.5:1 against the page, so they keep the readable text colour for now. */
 .chart .ray-l {
-  fill: var(--ink-soft);
+  fill: var(--dim);
   font-size: 11px;
   font-weight: 600;
 }
 .chart .leader {
-  stroke: var(--line);
+  stroke: var(--l);
   stroke-width: 1;
 }
 .chart .vbar {
-  fill: var(--signal);
+  fill: var(--a);
   opacity: 0.16;
 }
 /* Model labels carry a halo in the sheet's colour, painted under the ink, so a ray crossing a label keeps clear of
    its letters (v29). */
 .chart .lbl {
-  fill: var(--ink);
+  fill: var(--in);
   font-size: 13px;
   font-weight: 700;
-  stroke: var(--sheet);
+  stroke: var(--s);
   stroke-width: 3.5;
   stroke-linejoin: round;
   paint-order: stroke;
 }
 .chart .dot {
-  fill: var(--signal);
-  stroke: var(--sheet);
+  fill: var(--a);
+  stroke: var(--s);
   stroke-width: 2;
 }
 .chart .dot-2 {
@@ -273,19 +279,19 @@ tbody tr[hidden] {
 /* Build classes by colour and shape, so colour is never the only signal (WCAG 1.4.1): structured an ink dot, ultralight
    a signal-coloured square, packable a purple ring (purple only for packable). Each keeps 3:1 against the sheet. */
 .chart .c-structured {
-  fill: var(--ink);
+  fill: var(--in);
 }
 .chart .c-packable {
-  fill: var(--sheet);
-  stroke: var(--packable);
+  fill: var(--s);
+  stroke: var(--u);
   stroke-width: 3;
 }
 /* The range bars take their model's class colour too, as a fill (ultralight keeps the signal colour above). */
 .chart .vbar.c-structured {
-  fill: var(--ink);
+  fill: var(--in);
 }
 .chart .vbar.c-packable {
-  fill: var(--packable);
+  fill: var(--u);
   stroke: none;
 }
 .legend {
@@ -294,7 +300,7 @@ tbody tr[hidden] {
   gap: 0.25rem 1.25rem;
   margin-top: 0.75rem;
   font-size: 0.8125rem;
-  color: var(--ink-soft);
+  color: var(--dim);
 }
 .lg::before {
   content: "";
@@ -304,17 +310,17 @@ tbody tr[hidden] {
   margin-right: 0.4375rem;
   vertical-align: -0.05rem;
   border-radius: 50%;
-  background: var(--signal);
+  background: var(--a);
 }
 .lg.c-structured::before {
-  background: var(--ink);
+  background: var(--in);
 }
 .lg.c-ultralight::before {
   border-radius: 0;
 }
 .lg.c-packable::before {
   background: none;
-  border: 3px solid var(--packable);
+  border: 3px solid var(--u);
 }
 
 /* The sort and filter bar: a ruled row of labelled fields, the class chips and the result count. */
@@ -322,7 +328,7 @@ tbody tr[hidden] {
   gap: 0.75rem 1.5rem;
   margin: 1.5rem 0 0;
   padding: 0.75rem 0;
-  border-block: 1px solid var(--line);
+  border-block: 1px solid var(--l);
 }
 .control-field {
   display: inline-flex;
@@ -339,9 +345,9 @@ tbody tr[hidden] {
   font: inherit;
   font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--ink);
-  background: var(--sheet);
-  border: 1px solid var(--edge);
+  color: var(--in);
+  background: var(--s);
+  border: 1px solid var(--ed);
   border-radius: 0;
   cursor: pointer;
 }
@@ -350,7 +356,7 @@ tbody tr[hidden] {
   /* One line kept for the announcement, so the island filling it moves nothing below (CLS 0). */
   min-height: 1.55em;
   font-size: 0.8125rem;
-  color: var(--ink-soft);
+  color: var(--dim);
   text-align: right;
 }
 /* The directory (`/bags`): its filters, the count and the rows. The two buttons share one place, so swapping them moves
@@ -411,7 +417,7 @@ tbody tr[hidden] {
   flex-wrap: wrap;
   gap: 0 1rem;
   margin-top: 1.25rem;
-  color: var(--ink-soft);
+  color: var(--dim);
 }
 .dir section {
   margin-top: 2.5rem;
@@ -422,11 +428,11 @@ tbody tr[hidden] {
   justify-content: space-between;
   gap: 0 1.5rem;
   padding: 0.625rem 0;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--l);
 }
 .dir-facts {
   font-variant-numeric: tabular-nums;
-  color: var(--ink-soft);
+  color: var(--dim);
 }
 .dir li ul {
   display: flex;
@@ -460,7 +466,7 @@ tbody tr[hidden] {
   cursor: pointer;
 }
 .sort-btn:hover {
-  color: var(--ink);
+  color: var(--in);
 }
 /* The sort buttons are in the HTML, hidden: the controls script reveals them, and the header's plain text shows until
    then, without scripts, and when the island failed to load (the controls script hides them again). */
@@ -490,7 +496,7 @@ th[aria-sort="descending"] .sort-ind::after {
 }
 /* Start the first card alongside the deferred controls request, after the initial paint. */
 :root[data-drawings] [data-facet-list] > .card:first-child {
-  --backpack-drawing-display: block;
+  --show: block;
 }
 .card-link {
   text-decoration: none;
@@ -508,19 +514,19 @@ th[aria-sort="descending"] .sort-ind::after {
 .more a {
   display: inline-block;
   padding: 0.25rem 0;
-  color: var(--signal-text);
+  color: var(--t);
 }
 .more {
   margin-top: 1rem;
   font-size: 0.8125rem;
-  color: var(--ink-soft);
+  color: var(--dim);
 }
 /* The comparison table: a framed, banded sheet whose model column stays put. */
 .table-scroll {
   position: relative;
   overflow-x: auto;
   margin-top: 1.25rem;
-  border: 1.5px solid var(--edge);
+  border: 1.5px solid var(--ed);
 }
 .table-scroll table {
   min-width: 960px;
@@ -533,7 +539,7 @@ th[aria-sort="descending"] .sort-ind::after {
 }
 /* The head has one row, so only body rows are even. */
 .table-scroll tr:nth-child(even) > * {
-  background: var(--paper);
+  background: var(--pp);
 }
 /* Figures are set right, so their headings are too. */
 .table-scroll th.num {
@@ -547,13 +553,13 @@ th[aria-sort="descending"] .sort-ind::after {
 .sticky {
   position: sticky;
   left: 0;
-  background: var(--sheet);
-  border-right: 1px solid var(--line);
+  background: var(--s);
+  border-right: 1px solid var(--l);
   min-width: 10rem;
   max-width: 15rem;
 }
 .sticky a {
-  color: var(--signal-text);
+  color: var(--t);
   text-decoration: none;
 }
 .version-count,
@@ -561,15 +567,15 @@ th[aria-sort="descending"] .sort-ind::after {
   display: block;
 }
 .version-count {
-  color: var(--ink-soft);
+  color: var(--dim);
   font-weight: 400;
 }
 .best {
-  color: var(--good);
+  color: var(--g);
   font-weight: 800;
 }
 .worst {
-  color: var(--bad);
+  color: var(--b);
   font-weight: 800;
 }
 .mk {
@@ -588,14 +594,14 @@ th[aria-sort="descending"] .sort-ind::after {
 /* About and references. */
 .about {
   font-size: 0.8125rem;
-  color: var(--ink-soft);
+  color: var(--dim);
 }
 .about-h {
   font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--ink);
+  color: var(--in);
   margin-bottom: 0.625rem;
 }
 .about-p {
@@ -679,10 +685,10 @@ th[aria-sort="descending"] .sort-ind::after {
     position: sticky;
     top: 0;
     z-index: 1;
-    background: var(--sheet);
+    background: var(--s);
     letter-spacing: 0.02em;
     /* A collapsed border stays behind when its cell sticks; a shadow comes with it. */
-    box-shadow: 0 1.5px var(--edge);
+    box-shadow: 0 1.5px var(--ed);
   }
   .table-scroll thead .sticky {
     z-index: 2;
@@ -749,7 +755,7 @@ th[aria-sort="descending"] .sort-ind::after {
   padding-inline: 0.375rem;
   overflow: hidden;
   border-top-color: transparent;
-  background: linear-gradient(var(--line), var(--line)) 0.375rem 0 / calc(100% - 0.75rem) 1px no-repeat border-box;
+  background: linear-gradient(var(--l), var(--l)) 0.375rem 0 / calc(100% - 0.75rem) 1px no-repeat border-box;
   contain-intrinsic-block-size: auto 823px;
 }
 #packs .card {
@@ -833,7 +839,7 @@ th[aria-sort="descending"] .sort-ind::after {
     overflow: visible;
     margin-inline: 0;
     padding-inline: 0;
-    border-top-color: var(--line);
+    border-top-color: var(--l);
   }
 }
 /* Windows contrast themes (forced colours) repaint backgrounds and text, not SVG art (the card's rules are in `bag.css`).
@@ -843,14 +849,14 @@ th[aria-sort="descending"] .sort-ind::after {
 @media (forced-colors: active) {
   .chart,
   .legend {
-    --ink: CanvasText;
-    --ink-soft: CanvasText;
-    --sheet: Canvas;
-    --line: CanvasText;
-    --line-faint: CanvasText;
-    --signal: CanvasText;
-    --packable: CanvasText;
-    --ray-opacity: 1;
+    --in: CanvasText;
+    --dim: CanvasText;
+    --s: Canvas;
+    --l: CanvasText;
+    --f: CanvasText;
+    --a: CanvasText;
+    --u: CanvasText;
+    --ro: 1;
   }
   /* Grid keeps CanvasText (GrayText can sit close to Canvas) and separates from axes by width and dash. */
   .chart .grid {
@@ -923,16 +929,16 @@ th[aria-sort="descending"] .sort-ind::after {
   padding: 0;
 }
 [data-facet-list] .dviews img {
-  display: var(--backpack-drawing-display, block);
+  display: var(--show, block);
 }
 /* Keep one fallback clock running through the controls reveal and the first card’s download. */
 :root[data-js]:is(:has([data-controls="prefs"][hidden]), [data-hold]) [data-facet-list] {
-  --backpack-drawing-display: none;
+  --show: none;
   animation: backpack-drawings-shown 0s 5s forwards;
 }
 @keyframes backpack-drawings-shown {
   to {
-    --backpack-drawing-display: block;
+    --show: block;
   }
 }
 [data-facet-list] .compact-versions {
@@ -948,16 +954,16 @@ th[aria-sort="descending"] .sort-ind::after {
 :where(.compact-versions) {
   align-self: start;
 }
-/* Every to-scale view keeps one space below its drawing box: the width line's (`--rule`), plus the back view's
-   overhang (`--back-hang`, from the build) where its body stands on the side's base line, so hanging straps clear the
+/* Every to-scale view keeps one space below its drawing box: the width line's (`--r`), plus the back view's
+   overhang (`--hang`, from the build) where its body stands on the side's base line, so hanging straps clear the
    line and the label. The back's height line ends at its body's base, as the front's does. On the desktop the back pairs with the ¾, which
    reserves the same space to share its base. */
 .listing-draw {
   justify-content: flex-start;
   container-type: inline-size;
   align-self: stretch;
-  --rule-drop: calc(var(--back-hang, 0px) * var(--drawing-zoom, 1));
-  --rule: calc(0.3rem + 1px + 1.55 * 0.6875rem);
+  --drop: calc(var(--hang, 0px) * var(--z, 1));
+  --r: calc(0.3rem + 1px + 1.55 * 0.6875rem);
 }
 .drawing-strip {
   min-width: 0;
@@ -984,38 +990,38 @@ th[aria-sort="descending"] .sort-ind::after {
 }
 .listing-draw .im > :is(img, .drawing-space) {
   grid-area: 1 / 1;
-  aspect-ratio: var(--view-aspect);
+  aspect-ratio: var(--va);
   height: auto;
 }
 .listing-draw .view-back .im {
-  margin-bottom: var(--rule-drop);
+  margin-bottom: var(--drop);
 }
 .listing-draw .view-iso .im {
-  margin-bottom: calc(var(--rule) + var(--rule-drop));
+  margin-bottom: calc(var(--r) + var(--drop));
 }
 .listing-draw .vw img {
   max-width: none;
-  translate: 0 var(--view-shift, 0%);
+  translate: 0 var(--vs, 0%);
 }
 .listing-draw .dh svg {
-  height: var(--ruler-height);
+  height: var(--ht);
 }
 .view-front {
-  --view-aspect: var(--front-aspect);
-  --view-shift: var(--front-shift, 0%);
+  --va: var(--fa);
+  --vs: var(--fs, 0%);
 }
 .view-side {
-  --view-aspect: var(--side-aspect);
-  --view-shift: var(--side-shift, 0%);
+  --va: var(--sa);
+  --vs: var(--ss, 0%);
 }
 .view-back {
-  --view-aspect: var(--back-aspect);
-  --view-shift: var(--back-shift, 0%);
+  --va: var(--ba);
+  --vs: var(--bs, 0%);
 }
 .view-iso {
-  margin-inline-start: var(--drawing-iso-gap, 8px);
-  --view-aspect: var(--iso-aspect);
-  --view-shift: var(--iso-shift, 0%);
+  margin-inline-start: var(--ig, 8px);
+  --va: var(--ia);
+  --vs: var(--is, 0%);
 }
 .listing-draw .fig-cap {
   margin-top: 0;
@@ -1025,11 +1031,11 @@ th[aria-sort="descending"] .sort-ind::after {
 .listing-draw .vw img,
 .listing-draw .drawing-space,
 .listing-draw .dh svg {
-  zoom: var(--drawing-zoom, 1);
+  zoom: var(--z, 1);
 }
 @supports (zoom: calc(1px / 1px)) {
   .listing-draw {
-    --drawing-zoom: max(var(--minimum-drawing-zoom, 0.5), calc((100cqw - 2.75rem) / var(--drawing-pair-width)));
+    --z: max(var(--mz, 0.5), calc((100cqw - 2.75rem) / var(--pair)));
   }
 }
 @media (max-width: 899px) {
@@ -1046,14 +1052,14 @@ th[aria-sort="descending"] .sort-ind::after {
   }
   @supports (zoom: calc(1px / 1px)) {
     .listing-draw {
-      --drawing-zoom: max(var(--minimum-drawing-zoom, 0.5), calc((100cqw - 3.75rem) / var(--drawing-pair-width)));
+      --z: max(var(--mz, 0.5), calc((100cqw - 3.75rem) / var(--pair)));
     }
   }
   /* One strip, one base line: every view lowered by the back's overhang, so all width lines share a line, and the
      front's height line covers the row. The ¾ is as tall as the side view's drawing and width line together (that
      space divided by its zoom, so it stays its CSS size). */
   .listing-draw .im {
-    margin-bottom: var(--rule-drop);
+    margin-bottom: var(--drop);
   }
   .listing-draw .view-back .dh {
     visibility: hidden;
@@ -1063,7 +1069,7 @@ th[aria-sort="descending"] .sort-ind::after {
   }
   .listing-draw .view-iso .im > :is(img, .drawing-space) {
     width: auto;
-    height: calc(var(--ruler-height) + (var(--rule) + var(--rule-drop)) / var(--drawing-zoom, 1));
+    height: calc(var(--ht) + (var(--r) + var(--drop)) / var(--z, 1));
   }
   .listing-draw .dviews {
     display: contents;
@@ -1073,7 +1079,7 @@ th[aria-sort="descending"] .sort-ind::after {
   }
 }
 .drawing-strip:focus-visible {
-  outline: 2px solid var(--signal);
+  outline: 2px solid var(--a);
   outline-offset: -2px;
 }
 @media (forced-colors: active) {

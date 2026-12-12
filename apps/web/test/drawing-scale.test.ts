@@ -138,5 +138,5 @@ it("emits geometry only for the card's first build", () => {
   const sets = { versions: set };
   const css = listingGeometryCss([multi], sets, drawingScales([multi], sets));
   expect(css).not.toContain(".drawing-h-");
-  expect(css.match(/--ruler-height:/g)).toHaveLength(1);
+  expect(css.match(/--ht:/g)).toHaveLength(1);
 });

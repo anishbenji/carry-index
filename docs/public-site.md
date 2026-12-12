@@ -245,7 +245,7 @@ fabric family notes) is in `src/pages.tsx`.
   colour token in both units (`--ray-<rate>` in `src/listing.css`, red for heavy to teal for light, with dark values,
   each line at 3:1 or more against the page as painted), and a unit with no line for it adds `no-m` or `no-i`. Every
   density line passes through the data origin, so each slot is drawn as one long line from the origin, clipped to the
-  plot (`#chartPlot`), and the stylesheet turns it to the slot's angle for the unit showing: `--a-m` or `--a-i`,
+  plot (`#chartPlot`), and the stylesheet turns it to the slot's angle for the unit showing: `--a-m` or `--ai`,
   worked out at build time (`chartSlotCss`) and appended to the listing stylesheet, because the Content Security
   Policy allows no inline `style` attribute. Pressing Metric or Imperial turns each line about the origin to its new
   rate over 520 ms (ease-in-out; a slot with no line in the new unit fades out on `stroke-opacity`, so a theme
@@ -268,7 +268,7 @@ fabric family notes) is in `src/pages.tsx`.
   model adds no dot, so it shows as one plain dot (each dot names its model's slug in `data-m`; two models may
   share a point). The rate-line labels stay in the readable text colour: the
   `fill` of `.chart .ray-l` in `src/listing.css` is the one switch to colour them by line instead
-  (`fill: var(--ray)`), which six of the light colours would fail at 4.5:1.
+  (`fill: var(--y)`), which six of the light colours would fail at 4.5:1.
 - On a narrow screen the chart keeps a minimum width of 860 px (its viewBox width), so its text is never drawn
   below its stated size; it scrolls sideways inside its box (labelled "Weight against volume chart"). On paper it fits the page. On a phone (under 700 px) the
   comparison table keeps its sticky model column narrow enough for Weight to show alongside it and hides
@@ -457,10 +457,10 @@ the four weaves sits side by side on a desktop and wraps on a phone; no shipped 
 budget has no room for them.
 
 The files are drawn in the light theme's colours. In the dark theme the stylesheet inverts them with the sketches'
-`--sk-filter` (`invert(1) hue-rotate(180deg) brightness(0.9)`), which follows both the system setting and
+`--sf` (`invert(1) hue-rotate(180deg) brightness(0.9)`), which follows both the system setting and
 `:root[data-theme]`, so the theme switch works on an `<img>` too. Under forced colours (Windows contrast themes) drawing and figure lines follow the contrast palette: dark on light and inverted on dark, independent of the saved site theme. The contrast palette takes precedence over saved site colours. To meet 4.5:1 for text and 3:1 for lines on the
 sheet in both themes, the extraction changed two things: the orange label text uses the site's text orange
-(`#c2410c`, as `--signal-text`), and the fibre texture strokes and dots are at least 0.6 opaque.
+(`#c2410c`, as `--t`), and the fibre texture strokes and dots are at least 0.6 opaque.
 `e2e/figures.spec.ts` checks every text and line colour through the image's computed filter, drawn by the browser.
 
 The six hub figures (denier, the four weaves, the coated woven section) are committed but not placed: with them

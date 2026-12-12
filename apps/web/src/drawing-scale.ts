@@ -161,12 +161,10 @@ export function drawingScales(
 /** A shared zoom floor keeps every bag in a band at one factor, instead of clamping individual views. */
 export function drawingScaleCss(scales: DrawingScales): string {
   return (
-    `.listing-draw{--drawing-pair-width:${DRAWING_PAIR_WIDTH}px;--drawing-iso-gap:${DRAWING_ISO_GAP}px}` +
+    `.listing-draw{--pair:${DRAWING_PAIR_WIDTH}px;--ig:${DRAWING_ISO_GAP}px}` +
     Object.entries(scales)
       .sort(([a], [b]) => a.localeCompare(b))
-      .flatMap(([key, scale]) =>
-        scale ? [`.listing-draw[data-scale="${key}"]{--minimum-drawing-zoom:${scale.minimumZoom}}`] : [],
-      )
+      .flatMap(([key, scale]) => (scale ? [`.listing-draw[data-scale="${key}"]{--mz:${scale.minimumZoom}}`] : []))
       .join("")
   );
 }
