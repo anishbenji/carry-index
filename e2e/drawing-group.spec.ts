@@ -34,7 +34,10 @@ for (const width of [1280, 390])
         if (!front || !side || !back || !iso) throw Error("Missing approved view");
         const caption = card.querySelector(".fig-cap > span")?.getBoundingClientRect();
         const labels = [...card.querySelectorAll(".drawing-strip .vlab")].map((label) => label.getBoundingClientRect());
+        const sideRule = card.querySelector(".view-side .dw")?.getBoundingClientRect();
+        if (!sideRule || !boxes[1] || !inkHeights[1]) throw Error("Missing side drawing or depth rule");
         return {
+          sideWithRule: inkHeights[1] + (sideRule.bottom - boxes[1].bottom),
           order: [...card.querySelectorAll(".drawing-strip .vlab")].map((label) => label.textContent),
           extraGap: iso.left - back.right - (side.left - front.right),
           captionGap: (caption?.top ?? Infinity) - Math.max(...labels.map((label) => label.bottom)),
@@ -48,8 +51,9 @@ for (const width of [1280, 390])
       expect(values.captionGap).toBeGreaterThanOrEqual(0);
       expect(values.captionGap).toBeLessThanOrEqual(12);
       const mean = values.inkHeights.slice(0, 3).reduce((sum, height) => sum + height, 0) / 3;
-      expect((values.inkHeights[3] ?? 0) / mean).toBeGreaterThanOrEqual(0.95);
-      expect((values.inkHeights[3] ?? 0) / mean).toBeLessThanOrEqual(1.05);
+      const target = width === 390 ? values.sideWithRule : mean;
+      expect((values.inkHeights[3] ?? 0) / target).toBeGreaterThanOrEqual(0.95);
+      expect((values.inkHeights[3] ?? 0) / target).toBeLessThanOrEqual(1.05);
       expect(values.fits).toBe(true);
     }
   });
