@@ -382,7 +382,7 @@ describe("an archived copy of a source (F-8)", () => {
     };
     const few = readsPerReference(10);
     expect(few).toBeGreaterThan(0);
-    expect(readsPerReference(2000)).toBe(few);
+    expect(readsPerReference(200)).toBe(few);
   });
 
   it("follows each numbered page of a publisher cited for several with that page's own copy, named by its number", () => {

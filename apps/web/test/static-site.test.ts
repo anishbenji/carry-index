@@ -9,6 +9,7 @@ import type { PublicCatalogue } from "@cj/schema";
 import { Window } from "happy-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { chartReferenceLabelFindings } from "../../../packages/checks/src/chart-labels.ts";
+import { inCi } from "../../../packages/checks/src/ci-log.ts";
 import { hasCopyProblem, hasProcessVoice, readerText } from "../../../packages/deploy/src/copy-voice.ts";
 import { checkHeaders } from "../../../packages/deploy/src/headers.ts";
 import { baseAlignCss, loadDrawings } from "../build/drawings.ts";
@@ -23,6 +24,7 @@ import { DRAWINGS, drawingFile } from "../src/drawings.ts";
 import { bagReferences, externalHref, formatDate, groupReferences, referenceName } from "../src/listing-view.ts";
 import { FAMILIES } from "../src/pages.tsx";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
+import { nounUses, wordingReport } from "./noun-uses.ts";
 
 const app = fileURLToPath(new URL("../", import.meta.url));
 const repo = fileURLToPath(new URL("../../../", import.meta.url));
@@ -37,10 +39,16 @@ type Bundle = Record<
   { type: "asset"; fileName: string; source: string; names?: string[] } | { type: "chunk"; code: string }
 >;
 
-/** The plugin after its build-start step, with a stand-in context that records emitted files. */
-async function started(allowedScripts?: readonly string[]) {
+type Started = { configure: (out: string) => void; generate: (context: unknown, bundle: Bundle) => unknown };
+const startedPlugins = new Map<string, Promise<Started>>();
+
+function outFolder(): string {
   const out = mkdtempSync(join(tmpdir(), "cj-static-site-"));
   dirs.push(out);
+  return out;
+}
+
+async function buildStarted(allowedScripts?: readonly string[]): Promise<Started> {
   const plugin = staticSite({
     root: app,
     exporter: `${repo}packages/pipeline/src/cli/export.ts`,
@@ -49,10 +57,34 @@ async function started(allowedScripts?: readonly string[]) {
     ...(allowedScripts ? { allowedScripts } : {}),
     notes: `${repo}content/materials`,
   });
+  const context = {
+    addWatchFile() {},
+    emitFile() {},
+    error(message: string): never {
+      throw new Error(message);
+    },
+  };
+  const configure = (out: string) =>
+    void (plugin.configResolved as Hook).call(context, { root: app, build: { outDir: join(out, "client") } });
+  configure(outFolder());
+  await (plugin.buildStart as Hook).call(context);
+  return { configure, generate: (own, bundle) => (plugin.generateBundle as Hook).call(own, {}, bundle) };
+}
+
+/**
+ * The plugin after its build-start step, which each list of allowed scripts runs once for the whole file: it is most of
+ * a build's time, and `generateBundle` only reads what it made. Each call has its own record of emitted files and its
+ * own output folder, set again before each bundle, so no test sees another's.
+ */
+async function started(allowedScripts?: readonly string[]) {
+  const key = JSON.stringify(allowedScripts ?? null);
+  const ready = startedPlugins.get(key) ?? buildStarted(allowedScripts);
+  startedPlugins.set(key, ready);
+  const plugin = await ready;
+  const out = outFolder();
   const emitted: string[] = [];
   const sources = new Map<string, string>();
   const context = {
-    addWatchFile() {},
     emitFile(file: { fileName: string; source?: string }) {
       emitted.push(file.fileName);
       if (typeof file.source === "string") sources.set(file.fileName, file.source);
@@ -61,9 +93,10 @@ async function started(allowedScripts?: readonly string[]) {
       throw new Error(message);
     },
   };
-  (plugin.configResolved as Hook).call(context, { root: app, build: { outDir: join(out, "client") } });
-  await (plugin.buildStart as Hook).call(context);
-  const generate = (bundle: Bundle) => (plugin.generateBundle as Hook).call(context, {}, bundle);
+  const generate = (bundle: Bundle) => {
+    plugin.configure(out);
+    return plugin.generate(context, bundle);
+  };
   return { emitted, sources, generate, out };
 }
 
@@ -1074,5 +1107,83 @@ describe("staticSite", () => {
     generate({ [sheet.fileName]: sheet });
     expect(readdirSync(dir).sort()).toEqual(["home.css", "notes.css", "shared.css", "unrelated.txt"]);
     expect(readFileSync(join(dir, "unrelated.txt"), "utf8")).toBe("keep me");
+  }, 30_000);
+
+  it("keeps allow-listed hashed script chunks and refuses unexpected chunks", async () => {
+    const { generate } = await started(["controls", "listing"]);
+
+    const sheet = { type: "asset" as const, fileName: "assets/styles-AbCdEf12.css", source: "p{margin:0}" };
+    const goodBundle: Bundle = {
+      [sheet.fileName]: sheet,
+      "assets/styles-AbCdEf12.js": { type: "chunk", code: "" },
+      "assets/controls-AbCdEf12.js": { type: "chunk", code: "console.log(1);" },
+      "assets/controls-bag-AbCdEf12.js": { type: "chunk", code: "console.log(2);" },
+      "assets/listing-controls-AbCdEf12.js": { type: "chunk", code: 'import("./listing-12345678.js");' },
+      "assets/listing-12345678.js": { type: "chunk", code: "console.log(3);" },
+    };
+    generate(goodBundle);
+    expect(Object.keys(goodBundle).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))).toEqual([
+      "assets/controls-AbCdEf12.js",
+      "assets/controls-bag-AbCdEf12.js",
+      "assets/listing-12345678.js",
+      "assets/listing-controls-AbCdEf12.js",
+    ]);
+
+    expect(() =>
+      generate({
+        ...goodBundle,
+        [sheet.fileName]: sheet,
+        "assets/controls-AbCdEf12.js": { type: "chunk", code: "import(`./listing-12345678.js`)" },
+      }),
+    ).toThrow(/the controls script, which non-listing pages load/);
+    expect(() =>
+      generate({
+        ...goodBundle,
+        [sheet.fileName]: sheet,
+        "assets/controls-bag-AbCdEf12.js": { type: "chunk", code: "import(`./listing-12345678.js`)" },
+      }),
+    ).toThrow(/the controls-bag script, which non-listing pages load/);
+    expect(() =>
+      generate({
+        [sheet.fileName]: sheet,
+        "assets/controls-AbCdEf12.js": { type: "chunk", code: "go();" },
+        "assets/controls-bag-AbCdEf12.js": { type: "chunk", code: "bag();" },
+        "assets/listing-controls-AbCdEf12.js": { type: "chunk", code: "list();" },
+      }),
+    ).toThrow(/the listing script was not built/);
+    expect(() =>
+      generate({
+        [sheet.fileName]: sheet,
+        "assets/controls-AbCdEf12.js": { type: "chunk", code: "go();" },
+        "assets/listing-controls-AbCdEf12.js": { type: "chunk", code: "list();" },
+        "assets/listing-12345678.js": { type: "chunk", code: "island();" },
+      }),
+    ).toThrow(/the controls-bag script was not built/);
+    expect(() =>
+      generate({
+        [sheet.fileName]: sheet,
+        "assets/controls-AbCdEf12.js": { type: "chunk", code: "go();" },
+        "assets/controls-bag-AbCdEf12.js": { type: "chunk", code: "bag();" },
+        "assets/listing-12345678.js": { type: "chunk", code: "island();" },
+      }),
+    ).toThrow(/the listing-controls script was not built/);
+
+    const badBundle: Bundle = {
+      [sheet.fileName]: sheet,
+      "assets/unknown-AbCdEf12.js": { type: "chunk", code: "bad();" },
+    };
+    expect(() => generate(badBundle)).toThrow(/ships no script/);
+  }, 30_000);
+
+  it("shows no page's reader the noun build or builds (docs/writing.md, S-10)", async () => {
+    const { sources, generate } = await started();
+    generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
+    const pages = [...sources].filter(([file]) => file.endsWith(".html"));
+    for (const file of ["uhmwpe-backpacks.html", "bags/aer-travel-pack-4-28l.html", "about.html", "fabrics/ultra.html"])
+      expect(sources.has(file), file).toBe(true);
+    const texts = pages.map(([file, html]) => ({ file, text: readerText(html) }));
+    const unread = texts.filter((page) => page.text === "").map((page) => page.file);
+    const uses = texts.flatMap(({ file, text }) => nounUses(text).map((use) => ({ file, use })));
+    expect(uses.length + unread.length, wordingReport(uses, unread, inCi(process.env))).toBe(0);
   }, 30_000);
 });
