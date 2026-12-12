@@ -980,10 +980,16 @@ th[aria-sort="descending"] .sort-ind::after {
 :where(.compact-versions) {
   align-self: start;
 }
+/* Every to-scale view keeps one space below its drawing box: the width line's (`--rule`), plus the back view's
+   overhang (`--back-hang`, from the build) where its body stands on the side's base line, so hanging straps clear the
+   line and the label. The back's height line starts at that base line. On the desktop the back pairs with the ¾, which
+   reserves the same space to share its base. */
 .listing-draw {
   justify-content: flex-start;
   container-type: inline-size;
   align-self: stretch;
+  --rule-drop: calc(var(--back-hang, 0px) * var(--drawing-zoom, 1));
+  --rule: calc(0.3rem + 1px + 1.55 * 0.6875rem);
 }
 .drawing-strip {
   min-width: 0;
@@ -999,12 +1005,6 @@ th[aria-sort="descending"] .sort-ind::after {
   padding: 0;
   gap: 0.75rem;
 }
-.listing-draw .dviews.v-fs {
-  gap: 0.75rem;
-}
-.listing-draw .vw img {
-  max-width: none;
-}
 .listing-draw .vw {
   flex: none;
   max-width: none;
@@ -1019,13 +1019,17 @@ th[aria-sort="descending"] .sort-ind::after {
   aspect-ratio: var(--view-aspect);
   height: auto;
 }
-.listing-draw .v-bi .im {
-  padding-bottom: 0.875rem;
+.listing-draw .view-back .im {
+  margin-bottom: var(--rule-drop);
 }
-.listing-draw :where(.v-bi) .vw img {
-  margin-bottom: 0;
+.listing-draw .view-back .dh {
+  bottom: calc(0px - var(--rule-drop));
+}
+.listing-draw .view-iso .im {
+  margin-bottom: calc(var(--rule) + var(--rule-drop));
 }
 .listing-draw .vw img {
+  max-width: none;
   translate: 0 var(--view-shift, 0%);
 }
 .listing-draw .dh svg {
@@ -1056,13 +1060,11 @@ th[aria-sort="descending"] .sort-ind::after {
 .listing-draw .vw img,
 .listing-draw .drawing-space,
 .listing-draw .dh svg {
-  zoom: 1;
+  zoom: var(--drawing-zoom, 1);
 }
 @supports (zoom: calc(1px / 1px)) {
-  .listing-draw .vw img,
-  .listing-draw .drawing-space,
-  .listing-draw .dh svg {
-    zoom: max(var(--minimum-drawing-zoom, 0.5), calc((100cqw - 2.75rem) / var(--drawing-pair-width)));
+  .listing-draw {
+    --drawing-zoom: max(var(--minimum-drawing-zoom, 0.5), calc((100cqw - 2.75rem) / var(--drawing-pair-width)));
   }
 }
 @media (max-width: 899px) {
@@ -1078,11 +1080,25 @@ th[aria-sort="descending"] .sort-ind::after {
     overscroll-behavior-x: contain;
   }
   @supports (zoom: calc(1px / 1px)) {
-    .listing-draw .vw img,
-    .listing-draw .drawing-space,
-    .listing-draw .dh svg {
-      zoom: max(var(--minimum-drawing-zoom, 0.5), calc((100cqw - 3.75rem) / var(--drawing-pair-width)));
+    .listing-draw {
+      --drawing-zoom: max(var(--minimum-drawing-zoom, 0.5), calc((100cqw - 3.75rem) / var(--drawing-pair-width)));
     }
+  }
+  /* One strip, one base line: every view lowered by the back's overhang, so all width lines share a line, and the
+     front's height line covers the row. The ¾ is as tall as the side view's drawing and width line together (that
+     space divided by its zoom, so it stays its CSS size). */
+  .listing-draw .im {
+    margin-bottom: var(--rule-drop);
+  }
+  .listing-draw .view-back .dh {
+    visibility: hidden;
+  }
+  .listing-draw .view-iso .im {
+    margin-bottom: 0;
+  }
+  .listing-draw .view-iso .im > :is(img, .drawing-space) {
+    width: auto;
+    height: calc(var(--ruler-height) + (var(--rule) + var(--rule-drop)) / var(--drawing-zoom, 1));
   }
   .listing-draw .dviews {
     display: contents;

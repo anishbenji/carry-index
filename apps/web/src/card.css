@@ -310,15 +310,6 @@ main > section,
 .draw .v-fs:not(:has(+ *)) {
   display: none;
 }
-/* Listing-specific layout and scale rules override this shared pair spacing in listing.css. */
-li.card .v-fs {
-  gap: 0.75rem;
-}
-@media (min-width: 412px) {
-  li.card .v-fs {
-    gap: 1.25rem;
-  }
-}
 /* Bag pages switch between drawing pairs; listing.css keeps all pairs visible in its grid or strip. */
 .draw:has(.vsw input:checked) .v-fs {
   display: none;
@@ -363,12 +354,9 @@ li.card .v-fs {
   height: auto;
   filter: var(--sk-filter);
 }
-/* Back views shifted down to stand their body on the side view's base line have no width line beneath them; leave room
-   so hanging straps clear the Back label (36 independent, P3). */
-.v-bi .vw img {
-  margin-bottom: 0.875rem;
-}
-/* A bag page (its card is a div, the listing's a list item) draws a small bag larger, so its views shift further. */
+/* Back views shifted down to stand their body on the side view's base line have no width line beneath them on a bag
+   page (its card is a div; listing.css spaces the listing's); leave room so hanging straps clear the Back label (36
+   independent, P3). */
 div.card .v-bi .vw img {
   margin-bottom: 1rem;
 }

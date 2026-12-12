@@ -985,7 +985,7 @@ function ListingDrawingPanel(props: {
                   {([key, drawing]) => (
                     <div class={`vw view-${key}`}>
                       <div class="im">
-                        <Show when={key === "front"}>
+                        <Show when={key === "front" || key === "back"}>
                           <DimRule
                             builds={props.builds}
                             multi={props.multi}
@@ -1007,11 +1007,11 @@ function ListingDrawingPanel(props: {
                           caption={labels[key] ?? key}
                         />
                       </div>
-                      <Show when={key === "front" || key === "side"}>
+                      <Show when={key === "front" || key === "side" || key === "back"}>
                         <DimRule
                           builds={props.builds}
                           multi={props.multi}
-                          dim={key === "front" ? "width" : "depth"}
+                          dim={key === "side" ? "depth" : "width"}
                           kind="dw"
                           suffix={key === "side" ? " deep" : ""}
                         />

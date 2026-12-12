@@ -52,6 +52,12 @@ export function viewSize(drawing: Drawing, heightPx: number): { width: number; h
   return { width: Math.round((height * drawing.width) / drawing.height), height };
 }
 
+/**
+ * The desktop ¾ view's painted height as a multiple of the to-scale views' mean painted height. Owner, 12 Dec 2026:
+ * 1 until the owner says otherwise. The phone strip sizes its ¾ to the side view's footprint in CSS (listing.css).
+ */
+export const DESKTOP_ISO_HEIGHT = 1;
+
 function listingHeight(views: readonly [string, Drawing][], key: string, height: number): number {
   if (key !== "iso") return height;
   const iso = views.find(([view]) => view === "iso")?.[1];
@@ -60,7 +66,7 @@ function listingHeight(views: readonly [string, Drawing][], key: string, height:
   const mean =
     scaled.reduce((sum, [, view]) => sum + (viewSize(view, height).width * view.height) / view.width, 0) /
     scaled.length;
-  return mean / (iso.scale ?? 1);
+  return (mean * DESKTOP_ISO_HEIGHT) / (iso.scale ?? 1);
 }
 
 /** Perspective is outside the shared physical scale, but matches the other views' mean visual height. */
