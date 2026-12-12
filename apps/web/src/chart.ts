@@ -22,6 +22,7 @@ export const CHART_SIZE = { width: 860, height: 470, left: 62, right: 24, top: 2
  * ladder widens as the values grow. Lines are slots, as in v29: slot i is the i-th line in whichever unit is showing,
  * and keeps the colour of the i-th metric line (`--ray-<rate>`, red for heavy to teal for light) in both units.
  */
+// Neighbouring lines stay at least 3 g/L apart in either list (x L/lb is `GRAMS_PER_POUND` / x in g/L).
 /** Grams per litre, densest first: v29's `G_RATES`. */
 export const METRIC_RATES = [60, 55, 50, 45, 40, 35, 30, 25, 20, 15] as const;
 /** Litres per pound, densest first: v29's `LB_RATES`. Metric has one more slot; in imperial it sits on the last line. */

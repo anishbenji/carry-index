@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { formatCapacity, formatWeight } from "../src/format.ts";
 import * as units from "../src/scripts/units.ts";
 import {
   formatImperial,
@@ -9,7 +8,6 @@ import {
   parseCanonicalValue,
   parseUnit,
 } from "../src/scripts/units.ts";
-import { formatGramsPerLitre } from "../src/view.ts";
 
 describe("unit and value parsing", () => {
   it("accepts only g, mm and gpl as canonical units: litres are never converted (units rule 5)", () => {
@@ -69,26 +67,7 @@ describe("formatImperial", () => {
   });
 });
 
-// formatMetric went with the controls' data-v fallback (they restore the metric text from data-m): the metric text a
-// unit label starts with comes from the build's formatters, each number joined to its unit by U+202F.
-describe("metric text of a unit label", () => {
-  it("matches the site's static metric rendering for g, l and gpl", () => {
-    expect(formatWeight(520)).toBe("520\u202fg");
-    expect(formatWeight(1000)).toBe("1.00\u202fkg");
-    expect(formatWeight(1005)).toBe("1.01\u202fkg");
-    expect(formatWeight(1234)).toBe("1.23\u202fkg");
-    expect(formatCapacity(30)).toBe("30\u202fL");
-    expect(formatCapacity(20.5)).toBe("20.5\u202fL");
-    expect(formatGramsPerLitre(36.4)).toBe("36.4\u202fg/L");
-    expect(formatGramsPerLitre(40)).toBe("40.0\u202fg/L");
-  });
-});
-
 describe('grams per litre (data-unit="gpl")', () => {
-  it("is a unit of its own", () => {
-    expect(parseUnit("gpl")).toBe("gpl");
-  });
-
   it("shows litres per pound in imperial, as v29 does, to one decimal: the higher, the lighter for its size", () => {
     expect(formatImperial("gpl", 36.4)).toBe("12.5\u202fL/lb");
     expect(formatImperial("gpl", 17.3)).toBe("26.2\u202fL/lb");

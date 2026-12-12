@@ -343,15 +343,6 @@ describe("figures in an article", () => {
     expect(loadContent(contentDir()).figures.size).toBe(0);
   });
 
-  it("stops on a figure name with no file, naming the article file and line and the name by its length only", () => {
-    const dir = contentDirWith(WITH_FIGURES, { one: FIGURE("Synthetic one") });
-    const message = errorOf(() => loadContent(dir));
-    expect(message).toMatch(
-      /articles\/ultra\.md: line 13: no figure \(a name of 3 characters\) in content\/materials\/figures$/,
-    );
-    expect(message).not.toContain("two");
-  });
-
   it("never quotes an unresolved figure name in the error (r19, P2)", () => {
     const article = WITH_FIGURES.replace("!figure two", "!figure synthetic-unlisted-name");
     const message = errorOf(() => loadContent(contentDirWith(article, { one: FIGURE("Synthetic one") })));

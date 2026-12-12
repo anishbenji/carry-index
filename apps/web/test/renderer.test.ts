@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { fileURLToPath } from "node:url";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { assembleSite, sitePages } from "../build/site.ts";
 import { loadRenderer } from "../build/static-site.ts";
 import type { Block } from "../src/markdown.ts";
@@ -11,17 +11,23 @@ import { CATALOGUE } from "./fixtures.ts";
 const app = fileURLToPath(new URL("../", import.meta.url));
 const HEADERS = "/*\n  Content-Security-Policy: default-src 'none'\n";
 
+// One compile for the whole file: `render` keeps no state between calls.
+let compiled: Awaited<ReturnType<typeof loadRenderer>>;
+beforeAll(async () => {
+  compiled = await loadRenderer(app);
+}, 30_000);
+
 describe("loadRenderer", () => {
-  it("renders with Solid's production builds, never a development build (N6)", async () => {
-    const { render, files } = await loadRenderer(app);
+  it("renders with Solid's production builds, never a development build (N6)", () => {
+    const { render, files } = compiled;
     expect(files.filter((file) => /\/dist\/dev\/|\.dev\.m?js$/.test(file))).toEqual([]);
     expect(render({ kind: "notFound" })).toContain("<h1>Page not found</h1>");
-  }, 30_000);
+  });
 });
 
 describe("the rendered pages", () => {
-  it("carry none of Solid's text marks, which only hydration reads, and keep the text they split (#52)", async () => {
-    const { render } = await loadRenderer(app);
+  it("carry none of Solid's text marks, which only hydration reads, and keep the text they split (#52)", () => {
+    const { render } = compiled;
     const site = assembleSite({ pages: sitePages(CATALOGUE), renderBody: render, css: "p{}", headers: HEADERS });
     const listing = site.files.get("uhmwpe-backpacks.html") ?? "";
     for (const [file, html] of site.files) expect(html, file).not.toContain("<!--");
@@ -30,17 +36,17 @@ describe("the rendered pages", () => {
     expect(listing).toMatch(
       /<p class="lede"> Ultralight packs sit at <span[^>]*>[^<]*<\/span>\. Structured packs sit at <span[^>]*>[^<]*<\/span>\. Frames, padding and heavier zips add weight\.<\/p>/,
     );
-  }, 30_000);
+  });
 });
 
 describe("an empty section", () => {
-  it("still builds every bag page, and the listing shows its empty state", async () => {
-    const { render } = await loadRenderer(app);
+  it("still builds every bag page, and the listing shows its empty state", () => {
+    const { render } = compiled;
     const catalogue = { ...CATALOGUE, listing: [] };
     const site = assembleSite({ pages: sitePages(catalogue), renderBody: render, css: "p{}", headers: HEADERS });
     expect(site.files.get("uhmwpe-backpacks.html")).toContain("No backpacks are listed in this section yet.");
     for (const model of CATALOGUE.models) expect(site.files.has(`bags/${model.slug}.html`), model.slug).toBe(true);
-  }, 30_000);
+  });
 });
 
 describe("figures", () => {
@@ -68,8 +74,8 @@ describe("figures", () => {
     return { kind: "content", content: { kind: "article", article, sheets: [sheet] } };
   };
 
-  it("renders a row and a single figure as <figure> with a sized <img> served by the site and a <figcaption>", async () => {
-    const { render } = await loadRenderer(app);
+  it("renders a row and a single figure as <figure> with a sized <img> served by the site and a <figcaption>", () => {
+    const { render } = compiled;
     const html = render(
       page([
         {
@@ -102,14 +108,14 @@ describe("figures", () => {
         '<figure><img src="/fabrics/figures/one.svg" alt="Alt again" width="40" height="20" loading="lazy" decoding="async">' +
         "<figcaption>Caption &lt;again></figcaption></figure>",
     );
-  }, 30_000);
+  });
 
-  it("refuses a figure the build did not resolve to a file", async () => {
-    const { render } = await loadRenderer(app);
+  it("refuses a figure the build did not resolve to a file", () => {
+    const { render } = compiled;
     expect(() =>
       render(page([{ kind: "figures", items: [{ line: 1, name: "one", alt: "A", caption: "C" }] }])),
     ).toThrow(/figure one/);
-  }, 30_000);
+  });
 });
 
 describe("a refused drawing view (35 r8, P1)", () => {
@@ -138,7 +144,7 @@ describe("a refused drawing view (35 r8, P1)", () => {
       const catalogue = { ...CATALOGUE, models: [model], listing: [model] };
       // A synthetic drawing, not the one the body tables were measured on: empty tables.
       const { sets, files } = loadDrawings(`${root}/`, catalogue.models, {}, {});
-      const { render } = await loadRenderer(app);
+      const { render } = compiled;
       const site = assembleSite({
         pages: sitePages(catalogue, sets),
         renderBody: render,
@@ -154,5 +160,5 @@ describe("a refused drawing view (35 r8, P1)", () => {
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
-  }, 30_000);
+  });
 });
