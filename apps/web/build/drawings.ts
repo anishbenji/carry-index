@@ -930,6 +930,9 @@ export function listingGeometryCss(
         if (drop) declarations.push(`--${viewKey(key)}s:${Math.round(drop * 1e5) / 1e3}%`);
         // A back view lowered onto the side's base line hangs below its box; its width line clears the overhang.
         const hang = Math.round(drop * paintedHeight(view));
+        // The aligned body bases sit the side drawing's bottom margin above their unshifted boxes.
+        if (key === "back" && box && side)
+          declarations.push(`--bg:${Math.round(sideHeight * (1 - side[1] / side[2][3]) * 10) / 10}px`);
         if (key === "back" && hang > 0) declarations.push(`--hang:${hang}px`);
       }
       rules.push(`${prefix}{${ratios};${declarations.join(";")}}`);

@@ -1,4 +1,4 @@
-/* Custom properties: --ht ruler height, --hang back hang, --vs view shift, --va view aspect, --drop rule drop,
+/* Custom properties: --bg base gap, --ht ruler height, --hang back hang, --vs view shift, --va view aspect, --drop rule drop,
    --z drawing zoom, --show backpack drawing display, --mz minimum drawing zoom, --pair drawing pair width,
    --ig drawing iso gap, --r rule, --fa front aspect, --fs front shift, --sa side aspect, --ss side shift,
    --ba back aspect, --bs back shift, --ia iso aspect, --is iso shift, --dim ink soft, --l line, --in ink, --s
@@ -932,9 +932,11 @@ th[aria-sort="descending"] .sort-ind::after {
   display: var(--show, block);
 }
 /* Keep one fallback clock running through the controls reveal and the first card’s download. */
-:root[data-js]:is(:has([data-controls="prefs"][hidden]), [data-hold]) [data-facet-list] {
-  --show: none;
-  animation: backpack-drawings-shown 0s 5s forwards;
+@media screen {
+  :root[data-js]:is(:has([data-controls="prefs"][hidden]), [data-hold]) [data-facet-list] {
+    --show: none;
+    animation: backpack-drawings-shown 0s 5s forwards;
+  }
 }
 @keyframes backpack-drawings-shown {
   to {
@@ -956,7 +958,7 @@ th[aria-sort="descending"] .sort-ind::after {
 }
 /* Every to-scale view keeps one space below its drawing box: the width line's (`--r`), plus the back view's
    overhang (`--hang`, from the build) where its body stands on the side's base line, so hanging straps clear the
-   line and the label. The back's height line ends at its body's base, as the front's does. On the desktop the back pairs with the ¾, which
+   line and the label. The back ruler ends at the measured panel base. On the desktop the back pairs with the ¾, which
    reserves the same space to share its base. */
 .listing-draw {
   justify-content: flex-start;
@@ -992,6 +994,9 @@ th[aria-sort="descending"] .sort-ind::after {
   grid-area: 1 / 1;
   aspect-ratio: var(--va);
   height: auto;
+}
+.listing-draw .view-back .dh {
+  bottom: calc(var(--bg, 0px) * var(--z, 1));
 }
 .listing-draw .view-back .im {
   margin-bottom: var(--drop);
@@ -1038,7 +1043,7 @@ th[aria-sort="descending"] .sort-ind::after {
     --z: max(var(--mz, 0.5), calc((100cqw - 2.75rem) / var(--pair)));
   }
 }
-@media (max-width: 899px) {
+@media screen and (max-width: 899px) {
   .drawing-strip {
     flex-direction: row;
     align-items: flex-end;
@@ -1060,6 +1065,9 @@ th[aria-sort="descending"] .sort-ind::after {
      space divided by its zoom, so it stays its CSS size). */
   .listing-draw .im {
     margin-bottom: var(--drop);
+  }
+  .listing-draw .dw {
+    white-space: nowrap;
   }
   .listing-draw .view-back .dh {
     visibility: hidden;

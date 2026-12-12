@@ -403,7 +403,7 @@ for (const path of ["/backpacks", LISTING]) {
         );
         const widths = lines.filter((line) => line.matches(".dw"));
         const side = rect(".view-side img");
-        const back = rect(".view-back .im");
+        const back = rect(".view-back img");
         const ruler = rect(".view-back .dh");
         return {
           slug,
@@ -412,7 +412,9 @@ for (const path of ["/backpacks", LISTING]) {
           heights: lines
             .filter((line) => line.matches(".dh"))
             .map((line) => line.closest(".vw")?.querySelector(".vlab")?.textContent),
-          end: ruler.bottom - back.bottom,
+          end: ruler.bottom - back.top,
+          backHeight: back.height,
+          panelHeight: rect(".view-back .im").height,
           length: ruler.height - side.height,
           clearance: rect(".view-back .dw").top - rect(".view-back img").bottom,
           overlaps: lines
@@ -437,10 +439,68 @@ for (const path of ["/backpacks", LISTING]) {
         expect(spread(geometry.row), label).toBeLessThanOrEqual(1);
         expect(Math.abs(geometry.iso - geometry.footprint), label).toBeLessThanOrEqual(1);
       } else {
-        expect(Math.abs(geometry.end), label).toBeLessThanOrEqual(1);
+        const box = BODY_BOXES[DRAWINGS[geometry.slug ?? ""] ?? ""]?.back;
+        const base = box ? (geometry.backHeight * box[1]) / box[2][3] : geometry.panelHeight;
+        expect.soft(Math.abs(geometry.end - base), label).toBeLessThanOrEqual(1);
         expect(Math.abs(geometry.length), label).toBeLessThanOrEqual(1);
         expect(Math.abs(geometry.iso - geometry.mean), label).toBeLessThanOrEqual(1);
       }
     }
   });
+}
+
+for (const path of ["/backpacks", LISTING]) {
+  test(`portrait print keeps four drawings inside each card on ${path}`, async ({ page }) => {
+    await page.setViewportSize({ width: 718, height: 1000 });
+    await page.route("**/edx-sketch-back.svg", () => {});
+    await page.goto(path);
+    await page.locator('[data-controls="prefs"]').first().waitFor();
+    if (path === "/backpacks") await expect(page.locator("li.card").nth(1).locator(".draw img").first()).toBeHidden();
+    await page.emulateMedia({ media: "print" });
+    const boxes = await page.locator("li.card").evaluateAll((cards) =>
+      cards.map((card) => {
+        const bounds = card.getBoundingClientRect();
+        return [...card.querySelectorAll(".draw img")].filter((img) => {
+          const r = img.getBoundingClientRect();
+          return (
+            r.width > 0 &&
+            r.height > 0 &&
+            r.left >= bounds.left &&
+            r.right <= bounds.right &&
+            r.top >= bounds.top &&
+            r.bottom <= bounds.bottom
+          );
+        }).length;
+      }),
+    );
+    expect(boxes.length).toBeGreaterThan(1);
+    expect(new Set(boxes)).toEqual(new Set([4]));
+  });
+  for (const units of ["metric", "imperial"]) {
+    test(`large phone text keeps ${units} labels on one line and bodies aligned on ${path}`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 900 });
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send("Page.setFontSizes", { fontSizes: { standard: 32 } });
+      await page.addInitScript((value) => localStorage.setItem("cj-units", value), units);
+      await page.goto(path);
+      await expect(page.locator("html")).toHaveCSS("font-size", "32px");
+      await expect(page.locator(".view-side .dw").first()).toContainText(units === "metric" ? "cm" : "in");
+      for (const card of await page.locator("li.card").all()) {
+        const slug = (await card.getAttribute("data-model")) ?? "";
+        const bodies = await measure(card.locator(".draw"), DRAWINGS[slug] ?? "");
+        const bases = bodies.map((b) => b.base);
+        expect.soft(Math.max(...bases) - Math.min(...bases), slug).toBeLessThanOrEqual(1);
+        const wrapped = await card
+          .locator(".dw:visible")
+          .evaluateAll((labels) =>
+            labels
+              .filter(
+                (label) => label.getBoundingClientRect().height > parseFloat(getComputedStyle(label).lineHeight) + 2,
+              )
+              .map((label) => label.textContent),
+          );
+        expect.soft(wrapped, slug).toEqual([]);
+      }
+    });
+  }
 }

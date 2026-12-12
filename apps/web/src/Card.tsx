@@ -977,7 +977,12 @@ function ListingDrawingPanel(props: {
   return (
     <figure class="draw listing-draw" data-scale={drawingBand(props.model)}>
       <Show when={props.drawing} fallback={<p class="no-draw">No drawing yet.</p>}>
-        <div class="drawing-strip" data-scroll-label={`Drawings of the ${props.model.name}`}>
+        <section
+          class="drawing-strip"
+          tabindex="0"
+          aria-label={`Drawings of the ${props.model.name}`}
+          data-scroll-label={`Drawings of the ${props.model.name}`}
+        >
           <For each={pairs}>
             {(pair, i) => (
               <div class={i() === 0 ? "dviews v-fs" : "dviews v-bi"}>
@@ -1025,7 +1030,7 @@ function ListingDrawingPanel(props: {
               </div>
             )}
           </For>
-        </div>
+        </section>
       </Show>
       <figcaption class="fig-cap">
         <span>

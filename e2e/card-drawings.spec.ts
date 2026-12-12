@@ -250,7 +250,8 @@ test("no-script cards retain every drawing and their horizontal phone strip", as
   await expect(card.locator("img")).toHaveCount(4);
   for (const image of await card.locator("img").all()) await expect(image).toBeVisible();
   const strip = card.locator(".drawing-strip");
-  await expect(strip).not.toHaveAttribute("tabindex");
+  await expect(strip).toHaveAttribute("tabindex", "0");
+  await expect(strip).toHaveAccessibleName("Drawings of the EDX");
   expect(await strip.evaluate((el) => el.scrollWidth > el.clientWidth && el.scrollHeight === el.clientHeight)).toBe(
     true,
   );
@@ -279,7 +280,13 @@ for (const width of [1280, 390])
       const card = page.locator("#bag-matador-edx"),
         strip = card.locator(".drawing-strip");
       await card.scrollIntoViewIfNeeded();
-      if (width === 390 && javaScriptEnabled) {
+      if (!javaScriptEnabled) {
+        await expect(strip).toHaveRole("region");
+        await expect(strip).toHaveAttribute("aria-label", "Drawings of the EDX");
+        await expect(strip).toHaveAttribute("tabindex", "0");
+        await strip.focus();
+        await expect(strip).toBeFocused();
+      } else if (width === 390) {
         await expect(strip).toHaveAttribute("role", "region");
         await expect(strip).toHaveAttribute("aria-label", "Drawings of the EDX");
         await expect(strip).toHaveAttribute("tabindex", "0");
@@ -349,14 +356,7 @@ for (const width of [1280, 390])
         }),
         contentType: "application/json",
       });
-      if (width === 390 && !javaScriptEnabled && axe.violations.length) {
-        expect(axe.violations.map((v) => v.id)).toEqual(["scrollable-region-focusable"]);
-        for (const node of axe.violations[0]?.nodes ?? [])
-          for (const target of node.target) {
-            if (typeof target !== "string") throw new Error("Unexpected framed axe target");
-            expect(await auditPage.locator(target).evaluate((el) => el.matches(".drawing-strip"))).toBe(true);
-          }
-      } else expect(axe.violations).toEqual([]);
+      expect(axe.violations).toEqual([]);
       await auditContext?.close();
       await context.close();
     });

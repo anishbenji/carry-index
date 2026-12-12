@@ -41,8 +41,10 @@ it.each([undefined, "slim", "without-glance", "compact"] as const)(
     expect(root.querySelector(".fig-cap > span")?.textContent).toBe("Sketch · to scale");
     expect(root.querySelector(".view-iso")?.textContent).toBe("¾");
     const strip = root.querySelector(".drawing-strip");
-    expect(strip?.tagName).toBe("DIV");
-    for (const attribute of ["tabindex", "role", "aria-label"]) expect(strip?.hasAttribute(attribute)).toBe(false);
+    expect(strip?.tagName).toBe("SECTION");
+    expect(strip?.getAttribute("tabindex")).toBe("0");
+    expect(strip?.getAttribute("aria-label")).toBe(strip?.getAttribute("data-scroll-label"));
+    expect(strip?.getAttribute("aria-label")).toBe(`Drawings of the ${model.name}`);
     dispose();
   },
 );
