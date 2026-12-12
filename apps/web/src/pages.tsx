@@ -5,7 +5,7 @@ import { ArchivedCopy, BagCard, Card, cardHrefs, ExtLink, Unverified } from "./C
 import { comparisonRow, PriceFigures, RateFigures, WeightFigures } from "./ComparisonFigures.tsx";
 import { ListingControls, PrefsControls } from "./Controls.tsx";
 import { openingFact } from "./card-facts.ts";
-import { CHART_SIZE, chartGeometry, chartPoints, modelDots, placeNames, rangeBars } from "./chart.ts";
+import { CHART_SIZE, chartLayout } from "./chart.ts";
 import { comparisonExtrema } from "./comparison-marks.ts";
 import {
   ABOUT_PATH,
@@ -144,51 +144,9 @@ export function SiteLayout(props: {
 const buildFabric = (build: PublicModel["builds"][number]): string => fabricGrade(build) || formatFabric(build.fabric);
 
 export function Chart(props: { models: readonly PublicModel[]; backpacks?: boolean }) {
-  type Build = PublicModel["builds"][number];
-  const point = (build: Build) => ({ x: build.capacityLitres, y: build.weightGrams });
-  const g = chartGeometry(chartPoints(props.models), props.models.length);
+  const { geometry: g, dots, bars, labels } = chartLayout(props.models);
   const { width, left, right, top, bottom } = CHART_SIZE;
   const { height } = g;
-  // Each model's lightest build gets the full dot; its other builds a smaller, lighter one, one per point (v29).
-  // Dots and range bars carry the model's build class (`c-<class>`), which the stylesheet colours.
-  const dots = props.models.flatMap((model) => {
-    const versions = modelSummary(model).versions;
-    const [first, ...other] = versions;
-    return modelDots(point(first), other.map(point), g).map((dot) => {
-      const v = versions
-        .filter((b) => g.x(b.capacityLitres) === dot.x && g.y(b.weightGrams) === dot.y)
-        .map((b) => b.slug)
-        .join(" ");
-      return { ...dot, model: model.slug, v, c: model.buildClass };
-    });
-  });
-  const bars = props.models.flatMap((model) => {
-    const versions = modelSummary(model).versions;
-    return rangeBars([versions.map(point)], g).map((bar) => {
-      const v = [bar.lightestGrams, bar.heaviestGrams]
-        .map((grams) =>
-          versions
-            .filter((b) => b.capacityLitres === bar.litres && b.weightGrams === grams)
-            .map((b) => b.slug)
-            .join(" "),
-        )
-        .join("|");
-      return { ...bar, model: model.slug, v, c: model.buildClass };
-    });
-  });
-  const labels = placeNames(
-    props.models.map((model) => {
-      const first = modelSummary(model).versions[0];
-      return {
-        model: model.slug,
-        text: model.name,
-        dot: { x: g.x(first.capacityLitres), y: g.y(first.weightGrams), r: 6 },
-      };
-    }),
-    dots,
-    bars,
-    g,
-  );
   const leaders = labels.flatMap(({ model, leader }) => (leader ? [{ ...leader, model }] : []));
   // Knock out entire name boxes, including the gaps between letters, on the grid and rotating lines.
   const background = `M0 0H${width}V${height}H0Z${labels.map(({ box: b }) => `M${b.x} ${b.y}h${b.w}v${b.h}h-${b.w}Z`).join("")}`;

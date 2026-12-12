@@ -8,7 +8,7 @@ import solid from "@solidjs/vite-plugin";
 import type { Plugin } from "vite";
 import { createRunnableDevEnvironment, resolveConfig, version as viteVersion } from "vite";
 import { bagStylesheet, listingStylesheet, maxBuilds } from "../src/build-switch.ts";
-import { chartGeometry, chartPoints, chartSlotCss } from "../src/chart.ts";
+import { chartLayout, chartSlotCss } from "../src/chart.ts";
 import { pagePath } from "../src/content-routes.ts";
 import { shortAddressRules } from "../src/directory.ts";
 import { drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
@@ -456,7 +456,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
           this.error("cj-static-site: the catalogue export is missing its maker references");
         }
         const chart = (models: PublicCatalogue["listing"]) =>
-          models.length ? chartGeometry(chartPoints(models), models.length) : undefined;
+          models.length ? chartLayout(models).geometry : undefined;
         const listing = chart(catalogue.listing);
         const backpacks = chart(catalogue.models.filter((m) => m.category === "backpack" && m.builds.length > 0));
         const chartCss = listing ? chartSlotCss(listing) : "";

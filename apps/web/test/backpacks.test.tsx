@@ -4,6 +4,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import { chooseBackpackCards, trimBackpackCards } from "../build/backpack-size.ts";
 import type { BackpackTreatment } from "../src/BackpacksPage.tsx";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
+import { chartGeometry, chartLayout, chartPoints, chartSlotCss } from "../src/chart.ts";
+import { Chart } from "../src/pages.tsx";
 import { initDirectory } from "../src/scripts/directory-dom.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
@@ -46,6 +48,26 @@ afterEach(() => {
 });
 
 describe("backpack listing", () => {
+  it("grows a dense chart until all 30 full names fit", () => {
+    const dense = Array.from({ length: 30 }, (_, i) => ({
+      ...base,
+      slug: `model-${i}`,
+      name: `Example Travel Backpack Pro ${i}`,
+      builds: [{ ...build, slug: `version-${i}`, capacityLitres: 20 + (i % 6), weightGrams: 700 + 20 * (i % 10) }],
+    }));
+    const dispose = render(() => <Chart models={dense} backpacks />, document.body);
+    const svg = document.querySelector("svg.chart");
+    const height = Number(svg?.getAttribute("height"));
+    expect(height).toBeGreaterThan(606);
+    expect(svg?.getAttribute("viewBox")).toBe(`0 0 860 ${height}`);
+    // The catalogue used for CSS can arrive in a different order from the sorted page.
+    const css = chartSlotCss(chartLayout(dense.toReversed()).geometry);
+    expect(css).toBe(chartSlotCss(chartGeometry(chartPoints(dense), height)));
+    expect(css).not.toBe(chartSlotCss(chartGeometry(chartPoints(dense), 606)));
+    expect([...document.querySelectorAll(".lbl")].map((el) => el.textContent)).toEqual(dense.map((m) => m.name));
+    dispose();
+  });
+
   it.each([
     [800, 800, 1000, true],
     [800, 900, 1000, true],

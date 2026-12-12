@@ -122,11 +122,9 @@ function poundTicks([low, high]: Range, at: (grams: number) => number): Tick[] {
   return out;
 }
 
-export function chartGeometry(points: readonly Point[], modelCount = 0): ChartGeometry {
+export function chartGeometry(points: readonly Point[], height: number = CHART_SIZE.height): ChartGeometry {
   if (points.length === 0) throw new Error("chartGeometry: no points to draw");
   const { width, left, right, top, bottom } = CHART_SIZE;
-  // Grow vertically for dense catalogues so the scrollable plot keeps the same type size.
-  const height = Math.max(CHART_SIZE.height, top + bottom + 18 * modelCount);
   const dx = niceRange(
     points.map((p) => p.x),
     X_STEP,
@@ -423,8 +421,10 @@ export function placeNames(
       ),
     ),
   ];
-  const order = names.toSorted((a, b) => b.text.length - a.text.length || (a.model < b.model ? -1 : 1));
-  const placed = order.map(({ model, text, dot }) => {
+  const order = names
+    .map((name, index) => ({ ...name, index }))
+    .sort((a, b) => b.text.length - a.text.length || (a.model < b.model ? -1 : 1));
+  const place = ({ model, text, dot }: (typeof names)[number]) => {
     // Allow for bold capitals, the fallback font and the halo on either side.
     const w = Math.ceil(text.length * 8.4) + 6;
     for (let radius = 0; radius < height; radius += 6) {
@@ -449,8 +449,68 @@ export function placeNames(
         }
       }
     }
-    throw new Error(`No room for the full chart label for ${model}`);
-  });
-  const byModel = new Map(placed.map((p) => [p.model, p]));
-  return names.map((n) => byModel.get(n.model) as (typeof placed)[number]);
+    return null;
+  };
+  const placed: NonNullable<ReturnType<typeof place>>[] = [];
+  for (const name of order) {
+    const label = place(name);
+    if (!label) return null;
+    placed[name.index] = label;
+  }
+  return placed;
+}
+
+/** The SVG and its CSS angles must use the same successful layout, even after a retry. */
+export function chartLayout(models: readonly PublicModel[]) {
+  const point = (build: PublicModel["builds"][number]) => ({ x: build.capacityLitres, y: build.weightGrams });
+  const points = chartPoints(models);
+  const { top, bottom } = CHART_SIZE;
+  let height = Math.max(CHART_SIZE.height, top + bottom + 18 * models.length);
+  // A name wider than the available space beside its dot cannot be rescued by unlimited vertical growth.
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const g = chartGeometry(points, height);
+    // Each model's lightest build gets the full dot; its other builds a smaller, lighter one, one per point (v29).
+    // Dots and range bars carry the model's build class (`c-<class>`), which the stylesheet colours.
+    const dots = models.flatMap((model) => {
+      const versions = modelSummary(model).versions;
+      const [first, ...other] = versions;
+      return modelDots(point(first), other.map(point), g).map((dot) => {
+        const v = versions
+          .filter((b) => g.x(b.capacityLitres) === dot.x && g.y(b.weightGrams) === dot.y)
+          .map((b) => b.slug)
+          .join(" ");
+        return { ...dot, model: model.slug, v, c: model.buildClass };
+      });
+    });
+    const bars = models.flatMap((model) => {
+      const versions = modelSummary(model).versions;
+      return rangeBars([versions.map(point)], g).map((bar) => {
+        const v = [bar.lightestGrams, bar.heaviestGrams]
+          .map((grams) =>
+            versions
+              .filter((b) => b.capacityLitres === bar.litres && b.weightGrams === grams)
+              .map((b) => b.slug)
+              .join(" "),
+          )
+          .join("|");
+        return { ...bar, model: model.slug, v, c: model.buildClass };
+      });
+    });
+    const labels = placeNames(
+      models.map((model) => {
+        const first = modelSummary(model).versions[0];
+        return {
+          model: model.slug,
+          text: model.name,
+          dot: { x: g.x(first.capacityLitres), y: g.y(first.weightGrams), r: DOT_R.main },
+        };
+      }),
+      dots,
+      bars,
+      g,
+    );
+    if (labels) return { geometry: g, dots, bars, labels };
+    height *= 2;
+  }
+  throw new Error("No room for full chart names after increasing the plot height");
 }
