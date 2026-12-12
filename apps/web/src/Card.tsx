@@ -5,7 +5,7 @@ import type { BackpackTreatment } from "./BackpacksPage.tsx";
 import type { ChecklistRow } from "./card-facts.ts";
 import { checklistRows, specFacts } from "./card-facts.ts";
 import { entryTokens, versionTokens } from "./directory.ts";
-import { drawingBand, drawingViews, unscaledDrawingHeight, viewSize } from "./drawing-scale.ts";
+import { drawingBand, drawingViews, listingViewHeight, unscaledDrawingHeight, viewSize } from "./drawing-scale.ts";
 import type { Drawing, DrawingSet } from "./drawings.ts";
 import { fabricGrades, formatFabric, formatGrams } from "./format.ts";
 import {
@@ -503,7 +503,7 @@ function DrawingPanel(props: {
       </Show>
       <figcaption class="fig-cap">
         {/* What the drawing is, in three words; the fabric is in the Fabric tile, once. */}
-        <span>{props.drawing ? (dims ? "Sketch · to scale" : "Sketch · not to scale") : "Drawing to follow"}</span>
+        <span>{props.drawing ? (dims ? "Sketch · to scale" : "Sketch") : "Drawing to follow"}</span>
         <Show when={props.drawing?.back && props.drawing.iso}>
           <label class="pill vsw" title="Back & ¾ views">
             <input type="checkbox" />
@@ -975,9 +975,9 @@ function ListingDrawingPanel(props: {
   const views = drawingViews(props.drawing);
   const pairs = Array.from({ length: Math.ceil(views.length / 2) }, (_, i) => views.slice(i * 2, i * 2 + 2));
   return (
-    <figure class={`draw listing-draw drawing-h-${props.heightPx}`} data-scale={drawingBand(props.model)}>
+    <figure class="draw listing-draw" data-scale={drawingBand(props.model)}>
       <Show when={props.drawing} fallback={<p class="no-draw">No drawing yet.</p>}>
-        <section class="drawing-strip" tabindex="0" aria-label={`Drawings of the ${props.model.name}`}>
+        <div class="drawing-strip" data-scroll-label={`Drawings of the ${props.model.name}`}>
           <For each={pairs}>
             {(pair, i) => (
               <div class={i() === 0 ? "dviews v-fs" : "dviews v-bi"}>
@@ -996,11 +996,16 @@ function ListingDrawingPanel(props: {
                         </Show>
                         <svg
                           class="drawing-space"
-                          {...viewSize(drawing, props.heightPx)}
+                          {...viewSize(drawing, listingViewHeight(props.drawing, key, props.heightPx))}
                           viewBox={`0 0 ${drawing.width} ${drawing.height}`}
                           aria-hidden="true"
                         />
-                        <View drawing={drawing} heightPx={props.heightPx} alt="" caption={labels[key] ?? key} />
+                        <View
+                          drawing={drawing}
+                          heightPx={listingViewHeight(props.drawing, key, props.heightPx)}
+                          alt=""
+                          caption={labels[key] ?? key}
+                        />
                       </div>
                       <Show when={key === "front" || key === "side"}>
                         <DimRule
@@ -1012,24 +1017,17 @@ function ListingDrawingPanel(props: {
                         />
                       </Show>
                       <span class="vlab">{labels[key] ?? key.replaceAll("-", " ")}</span>
-                      <Show when={key === "iso"}>
-                        <span class="scale-note">Not to scale</span>
-                      </Show>
                     </div>
                   )}
                 </For>
               </div>
             )}
           </For>
-        </section>
+        </div>
       </Show>
       <figcaption class="fig-cap">
         <span>
-          {props.drawing
-            ? props.builds[0]?.dimensionsMm
-              ? "Sketch · to scale"
-              : "Sketch · not to scale"
-            : "Drawing to follow"}
+          {props.drawing ? (props.builds[0]?.dimensionsMm ? "Sketch · to scale" : "Sketch") : "Drawing to follow"}
         </span>
       </figcaption>
     </figure>

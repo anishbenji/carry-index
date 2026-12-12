@@ -1,4 +1,6 @@
 import { createHash } from "node:crypto";
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
@@ -192,9 +194,114 @@ test("no-script cards retain every drawing and their horizontal phone strip", as
   await expect(card.locator("img")).toHaveCount(4);
   for (const image of await card.locator("img").all()) await expect(image).toBeVisible();
   const strip = card.locator(".drawing-strip");
-  await expect(strip).toHaveAttribute("tabindex", "0");
+  await expect(strip).not.toHaveAttribute("tabindex");
   expect(await strip.evaluate((el) => el.scrollWidth > el.clientWidth && el.scrollHeight === el.clientHeight)).toBe(
     true,
   );
   await context.close();
 });
+
+for (const width of [1280, 390])
+  for (const javaScriptEnabled of [true, false]) {
+    test(`at ${width}px drawing landmarks follow overflow with scripts=${javaScriptEnabled}`, async ({
+      browser,
+      baseURL,
+    }, info) => {
+      const context = await browser.newContext({
+        javaScriptEnabled,
+        viewport: { width, height: 900 },
+        colorScheme: info.project.use.colorScheme ?? "light",
+        ...(baseURL ? { baseURL } : {}),
+      });
+      const page = await context.newPage();
+      if (!javaScriptEnabled)
+        await page.route("**/*", (route) =>
+          route.request().resourceType() === "script" ? route.abort() : route.continue(),
+        );
+      if (javaScriptEnabled) await gotoReady(page, "/backpacks#bag-matador-edx");
+      else await page.goto("/backpacks#bag-matador-edx");
+      const card = page.locator("#bag-matador-edx"),
+        strip = card.locator(".drawing-strip");
+      await card.scrollIntoViewIfNeeded();
+      if (width === 390 && javaScriptEnabled) {
+        await expect(strip).toHaveAttribute("role", "region");
+        await expect(strip).toHaveAttribute("aria-label", "Drawings of the EDX");
+        await expect(strip).toHaveAttribute("tabindex", "0");
+        await strip.focus();
+        const before = await strip.evaluate((el) => el.scrollLeft);
+        await page.keyboard.press("ArrowRight");
+        await expect.poll(() => strip.evaluate((el) => el.scrollLeft)).toBeGreaterThan(before);
+        const overflows = await page
+          .locator(".drawing-strip")
+          .evaluateAll((boxes) => boxes.filter((box) => box.scrollWidth > box.clientWidth).length);
+        await expect(page.locator('.drawing-strip[role="region"]')).toHaveCount(overflows);
+      } else {
+        await expect(page.locator('.drawing-strip[role="region"]')).toHaveCount(0);
+        await expect(page.locator(".drawing-strip[tabindex]")).toHaveCount(0);
+        if (width === 1280) {
+          await card.locator(".card-link").focus();
+          await strip.evaluate((el) => el.focus());
+          await expect(strip).not.toBeFocused();
+        }
+      }
+      if (width === 390 && !javaScriptEnabled) {
+        await card.locator(".card-link").focus();
+        for (let i = 0; i < 8 && !(await strip.evaluate((el) => el === document.activeElement)); i++)
+          await page.keyboard.press("Tab");
+        await expect(strip).toBeFocused();
+        const before = await strip.evaluate((el) => el.scrollLeft);
+        await page.keyboard.press("ArrowRight");
+        await expect.poll(() => strip.evaluate((el) => el.scrollLeft)).toBeGreaterThan(before);
+      }
+      let auditContext: Awaited<ReturnType<typeof browser.newContext>> | undefined;
+      let auditPage = page;
+      if (!javaScriptEnabled) {
+        // Axe itself requires callbacks. Audit the identical static DOM with application scripts blocked by CSP.
+        auditContext = await browser.newContext({
+          viewport: { width, height: 900 },
+          colorScheme: info.project.use.colorScheme ?? "light",
+          ...(baseURL ? { baseURL } : {}),
+        });
+        auditPage = await auditContext.newPage();
+        await auditPage.route("**/*", async (route) => {
+          if (route.request().resourceType() === "script") return route.abort();
+          if (!route.request().isNavigationRequest()) return route.continue();
+          const response = await route.fetch();
+          const headers = response.headers();
+          headers["content-security-policy"] =
+            headers["content-security-policy"]?.replace(/script-src [^;]*/, "script-src 'none'") ?? "script-src 'none'";
+          return route.fulfill({ response, headers });
+        });
+        await auditPage.goto("/backpacks#bag-matador-edx");
+        const hash = (html: string) => createHash("sha256").update(html).digest("hex");
+        expect(hash(await auditPage.locator("body").innerHTML())).toBe(hash(await page.locator("body").innerHTML()));
+        await expect(auditPage.locator("html")).not.toHaveAttribute("data-js");
+        await expect(auditPage.locator('[data-controls="prefs"]').first()).toBeHidden();
+      }
+      const axe = await new AxeBuilder({ page: auditPage }).analyze();
+      if (process.env.D237_EVIDENCE_DIR)
+        writeFileSync(
+          join(process.env.D237_EVIDENCE_DIR, `axe-${width}-scripts-${javaScriptEnabled}-${info.project.name}.json`),
+          JSON.stringify(axe.violations, null, 2),
+        );
+      await info.attach("drawing-landmarks-axe", {
+        body: JSON.stringify({
+          width,
+          javaScriptEnabled,
+          regions: await page.locator('.drawing-strip[role="region"]').count(),
+          violations: axe.violations,
+        }),
+        contentType: "application/json",
+      });
+      if (width === 390 && !javaScriptEnabled && axe.violations.length) {
+        expect(axe.violations.map((v) => v.id)).toEqual(["scrollable-region-focusable"]);
+        for (const node of axe.violations[0]?.nodes ?? [])
+          for (const target of node.target) {
+            if (typeof target !== "string") throw new Error("Unexpected framed axe target");
+            expect(await auditPage.locator(target).evaluate((el) => el.matches(".drawing-strip"))).toBe(true);
+          }
+      } else expect(axe.violations).toEqual([]);
+      await auditContext?.close();
+      await context.close();
+    });
+  }

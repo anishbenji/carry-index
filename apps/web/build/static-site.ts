@@ -447,10 +447,10 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         }
         const chartModels = catalogue.listing;
         const chartCss = chartModels.length === 0 ? "" : chartSlotCss(chartGeometry(chartPoints(chartModels)));
+        const scales = drawingScales(catalogue.models, drawings.sets);
         listingCss = listingStylesheet(
           text(listingSheet.source),
-          drawingScaleCss(drawingScales(catalogue.models, drawings.sets)) +
-            listingGeometryCss(catalogue.models, drawings.sets, drawingScales(catalogue.models, drawings.sets)),
+          drawingScaleCss(scales) + listingGeometryCss(catalogue.models, drawings.sets, scales),
           chartCss,
           maxBuilds(catalogue.models),
         );

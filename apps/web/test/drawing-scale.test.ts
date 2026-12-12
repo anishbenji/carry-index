@@ -1,6 +1,17 @@
 import type { PublicModel } from "@cj/schema";
 import { expect, it } from "vitest";
-import { DRAWING_BANDS, DRAWING_MIN_HEIGHT, drawingBand, drawingScales } from "../src/drawing-scale.ts";
+import { listingGeometryCss } from "../build/drawings.ts";
+import {
+  DRAWING_BANDS,
+  DRAWING_ISO_GAP,
+  DRAWING_MIN_HEIGHT,
+  DRAWING_PAIR_WIDTH,
+  drawingBand,
+  drawingScales,
+  drawingViews,
+  listingViewHeight,
+  viewSize,
+} from "../src/drawing-scale.ts";
 import type { DrawingSet } from "../src/drawings.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
@@ -100,4 +111,32 @@ it("refuses an explicit factor below the floor instead of falling back to an uns
   expect(() => drawingScales([bag], { "tiny-factor": set }, DRAWING_BANDS, { "tiny-factor": 0.0001 })).toThrow(
     /minimum height/,
   );
+});
+
+it("fits every pair and chooses the largest factor that still fits", () => {
+  const models = [model("small", "backpack", 400, 20), model("large", "backpack", 500, 40)];
+  const factor = drawingScales(models, { small: set, large: set })["backpack:0"]?.pxPerMm;
+  if (!factor) throw new Error("Missing factor");
+  const widthsAt = (factor: number) =>
+    models.flatMap((model) => {
+      const height = Math.round((model.builds[0]?.dimensionsMm?.height ?? 0) * factor);
+      const views = drawingViews(set);
+      return [views.slice(0, 2), views.slice(2)].map(
+        (pair) =>
+          pair.reduce((sum, [key, view]) => sum + viewSize(view, listingViewHeight(set, key, height)).width, 0) +
+          (pair.length === 2 && pair.some(([key]) => key === "iso") ? DRAWING_ISO_GAP : 0),
+      );
+    });
+  expect(Math.max(...widthsAt(factor))).toBeLessThanOrEqual(DRAWING_PAIR_WIDTH);
+  expect(Math.max(...widthsAt(factor + 0.000001))).toBeGreaterThan(DRAWING_PAIR_WIDTH);
+});
+
+it("emits geometry only for the card's first build", () => {
+  const small = model("versions", "backpack", 400, 20);
+  const large = model("versions", "backpack", 500, 40);
+  const multi = { ...small, builds: [...small.builds, ...large.builds] };
+  const sets = { versions: set };
+  const css = listingGeometryCss([multi], sets, drawingScales([multi], sets));
+  expect(css).not.toContain(".drawing-h-");
+  expect(css.match(/--ruler-height:/g)).toHaveLength(1);
 });

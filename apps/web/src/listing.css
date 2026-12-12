@@ -492,6 +492,10 @@ th[aria-sort="descending"] .sort-ind::after {
 .cards > .card {
   min-width: 0;
 }
+/* The first card must be ready when a reader scrolls past the header on a slow connection. */
+[data-facet-list] > .card:first-child {
+  --backpack-drawing-display: block;
+}
 .card-link {
   text-decoration: none;
 }
@@ -953,7 +957,7 @@ th[aria-sort="descending"] .sort-ind::after {
 [data-facet-list] .dviews img {
   display: var(--backpack-drawing-display, block);
 }
-/* Keep lazy drawings out of the first paint's requests. The list can reveal them even if the controls never load. */
+/* Later cards defer requests until controls appear, with a fallback if the controls never load. */
 :root[data-js]:has([data-controls="prefs"][hidden]) [data-facet-list] {
   --backpack-drawing-display: none;
   animation: backpack-drawings-shown 0s 5s forwards;
@@ -986,13 +990,16 @@ th[aria-sort="descending"] .sort-ind::after {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-  padding-block: 1rem;
+  padding-block: 1rem 0.25rem;
   padding-inline: 1rem;
 }
 .listing-draw .dviews {
   display: flex;
   flex-wrap: nowrap;
   padding: 0;
+  gap: 0.75rem;
+}
+.listing-draw .dviews.v-fs {
   gap: 0.75rem;
 }
 .listing-draw .vw img {
@@ -1037,8 +1044,14 @@ th[aria-sort="descending"] .sort-ind::after {
   --view-shift: var(--back-shift, 0%);
 }
 .view-iso {
+  margin-inline-start: var(--drawing-iso-gap, 8px);
   --view-aspect: var(--iso-aspect);
   --view-shift: var(--iso-shift, 0%);
+}
+.listing-draw .fig-cap {
+  margin-top: 0;
+  padding-top: 0.25rem;
+  border-top: 0;
 }
 .listing-draw .vw img,
 .listing-draw .drawing-space,
@@ -1051,11 +1064,6 @@ th[aria-sort="descending"] .sort-ind::after {
   .listing-draw .dh svg {
     zoom: max(var(--minimum-drawing-zoom, 0.5), calc((100cqw - 2.75rem) / var(--drawing-pair-width)));
   }
-}
-.scale-note {
-  color: var(--ink-soft);
-  font-size: 0.6875rem;
-  line-height: 1.4;
 }
 @media (max-width: 899px) {
   .drawing-strip {
@@ -1086,4 +1094,9 @@ th[aria-sort="descending"] .sort-ind::after {
 .drawing-strip:focus-visible {
   outline: 2px solid var(--signal);
   outline-offset: -2px;
+}
+@media (min-width: 900px) {
+  .listing-draw .view-iso:only-child {
+    margin-inline-start: 0;
+  }
 }

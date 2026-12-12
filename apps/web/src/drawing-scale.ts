@@ -15,6 +15,7 @@ export const DRAWING_OVERRIDES: Readonly<Partial<Record<string, string | number>
 export const DRAWING_MIN_HEIGHT = 122;
 /** 23.5rem column minus padding, ruler clearance and pair gap, at the 16px reference font. */
 export const DRAWING_PAIR_WIDTH = 307;
+export const DRAWING_ISO_GAP = 8;
 export type DrawingScales = Readonly<Partial<Record<string, { pxPerMm: number; minimumZoom: number }>>>;
 type Bands = Partial<Record<PublicModel["category"], readonly number[]>>;
 type Overrides = Readonly<Partial<Record<string, string | number>>>;
@@ -39,10 +40,10 @@ export function drawingBand(
 }
 
 export function drawingViews(set: DrawingSet | undefined): [string, Drawing][] {
-  const order: Readonly<Partial<Record<string, number>>> = { front: 0, side: 1, back: 2, iso: 3 };
+  const order: Readonly<Partial<Record<string, number>>> = { front: 0, side: 1, back: 2, iso: 4 };
   return (Object.entries(set ?? {}) as [string, Drawing | undefined][])
     .filter((entry): entry is [string, Drawing] => entry[1] !== undefined)
-    .sort(([a], [b]) => (order[a] ?? 4) - (order[b] ?? 4));
+    .sort(([a], [b]) => (order[a] ?? 3) - (order[b] ?? 3));
 }
 
 /** All cards and rulers use the same rounded geometry, including each drawing's body correction. */
@@ -51,12 +52,33 @@ export function viewSize(drawing: Drawing, heightPx: number): { width: number; h
   return { width: Math.round((height * drawing.width) / drawing.height), height };
 }
 
+function listingHeight(views: readonly [string, Drawing][], key: string, height: number): number {
+  if (key !== "iso") return height;
+  const iso = views.find(([view]) => view === "iso")?.[1];
+  const scaled = views.filter(([view]) => ["front", "side", "back"].includes(view));
+  if (!iso || !scaled.length) return height;
+  const mean =
+    scaled.reduce((sum, [, view]) => sum + (viewSize(view, height).width * view.height) / view.width, 0) /
+    scaled.length;
+  return mean / (iso.scale ?? 1);
+}
+
+/** Perspective is outside the shared physical scale, but matches the other views' mean visual height. */
+export function listingViewHeight(set: DrawingSet | undefined, key: string, height: number): number {
+  return listingHeight(drawingViews(set), key, height);
+}
+
 function widestPair(views: readonly [string, Drawing][], height: number): number {
   let max = 0;
   for (let i = 0; i < views.length; i += 2)
     max = Math.max(
       max,
-      views.slice(i, i + 2).reduce((sum, [, view]) => sum + viewSize(view, height).width, 0),
+      views
+        .slice(i, i + 2)
+        .reduce((sum, [key, view]) => sum + viewSize(view, listingHeight(views, key, height)).width, 0) +
+        (views.slice(i, i + 2).length === 2 && views.slice(i, i + 2).some(([key]) => key === "iso")
+          ? DRAWING_ISO_GAP
+          : 0),
     );
   return max;
 }
@@ -118,7 +140,10 @@ export function drawingScales(
     }
     const minimum = Math.min(
       ...entries.flatMap((entry) =>
-        entry.views.map(([, view]) => (viewSize(view, heightAt(entry, factor)).width * view.height) / view.width),
+        entry.views.map(
+          ([key, view]) =>
+            (viewSize(view, listingHeight(entry.views, key, heightAt(entry, factor))).width * view.height) / view.width,
+        ),
       ),
     );
     if (minimum < DRAWING_MIN_HEIGHT) throw new Error(`Drawing scale cannot fit ${key} above its minimum height`);
@@ -130,7 +155,7 @@ export function drawingScales(
 /** A shared zoom floor keeps every bag in a band at one factor, instead of clamping individual views. */
 export function drawingScaleCss(scales: DrawingScales): string {
   return (
-    `.listing-draw{--drawing-pair-width:${DRAWING_PAIR_WIDTH}px}` +
+    `.listing-draw{--drawing-pair-width:${DRAWING_PAIR_WIDTH}px;--drawing-iso-gap:${DRAWING_ISO_GAP}px}` +
     Object.entries(scales)
       .sort(([a], [b]) => a.localeCompare(b))
       .flatMap(([key, scale]) =>

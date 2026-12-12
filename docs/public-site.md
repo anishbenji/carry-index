@@ -923,10 +923,16 @@ bag pages at 24 photos each, with distinct per-mille pairs, under 14,000 bytes p
 The shared card on `/backpacks` and `/uhmwpe-backpacks` shows every exported view: front, side, back and ¾.
 Views form pairs on desktop, with a lone final view centred. The card grows to the taller column; its text stays
 at the top, and desktop drawings have no inner scrolling. On phones the same views form one horizontal snap strip
-at the top of the card, with a named keyboard scroll region and no vertical scroll. The first pair may load eagerly;
-later views are lazy. Empty SVG boxes reserve each image's geometry while #165's controls-loading fallback hides it.
+at the top of the card, with no vertical scroll. Script adds a named keyboard region only while a strip overflows;
+desktop strips have no extra landmark or tab stop. Static strips use native scroll-box keyboard access. The no-script
+phone audit records axe's `scrollable-region-focusable` warning; Chromium's native Tab and arrow-key checks pass.
+All views are lazy. Empty SVG boxes reserve each image's geometry. The first card can fetch while the header loads;
+later cards keep #165's controls-loading gate and fallback.
 The fallback still reveals images when scripts are disabled or preferences controls fail. D232's normal and contrast
-palettes apply to every view. Captions name the view; the perspective view is marked not to scale.
+palettes apply to every view. Captions name the view; the perspective caption is just “¾”. Drawings without
+measurements are labelled “Sketch”; measured drawings retain “Sketch · to scale” (D241).
+The label sits immediately beneath the grid or strip. An extra 8 px gap separates the last, perspective view. Its
+painted height matches the mean of front, side and back within 5%; it is outside their shared physical scale.
 
 `apps/web/src/drawing-scale.ts` holds the owner-editable band and override tables. Backpacks and duffels each have
 one band; all other types also default to one, except slings, whose litre bands are `[0,3)`, `[3,6)`, `[6,12)` and
@@ -944,3 +950,5 @@ scale and the phone strip still scrolls.
 Tests cover every view/order, a synthetic fifth view, three-view centring, drawing-led height, 1024–1440 px desktop
 bounds, 320–430 px scrolling, scale and ruler agreement, axe, zero layout shift over slow 4G, no-script/control-failure
 fallbacks, and the full 80-model HTML/CSS size fixture. The existing cross-backpack scale assertions remain.
+`e2e/drawing-downloads.spec.ts` holds the updateable full-scroll drawing-byte ceiling: measured SVG payload and
+transferred bytes, each plus 5%. Slow-4G scroll checks retain zero shift and reject a blank drawing entering view.

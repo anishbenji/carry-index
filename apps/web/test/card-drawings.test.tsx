@@ -1,8 +1,9 @@
 import type { PublicModel } from "@cj/schema";
 import { render } from "@solidjs/web";
 import { expect, it } from "vitest";
-import { Card } from "../src/Card.tsx";
+import { BagCard, Card } from "../src/Card.tsx";
 import type { DrawingSet } from "../src/drawings.ts";
+import { syncScrollBoxes } from "../src/scripts/controls-dom.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
 const base = CATALOGUE.models[0] as PublicModel;
@@ -32,15 +33,63 @@ it.each([undefined, "slim", "without-glance", "compact"] as const)(
       "/drawings/synthetic/sketch/back.svg",
       "/drawings/synthetic/sketch/iso.svg",
     ]);
-    expect(images.map((img) => img.height)).toEqual([220, 200, 210, 200]);
+    expect(images.map((img) => img.height)).toEqual([220, 200, 210, 210]);
     for (const image of images) expect(image.width).toBeGreaterThan(0);
     for (const image of images.slice(2)) expect(image.loading).toBe("lazy");
     expect([...root.querySelectorAll(".vlab")].map((el) => el.textContent)).toEqual(["Front", "Side", "Back", "¾"]);
     expect(root.querySelector(".vsw")).toBeNull();
-    expect(root.querySelector(".draw")?.textContent?.toLowerCase()).toContain("not to scale");
+    expect(root.querySelector(".fig-cap > span")?.textContent).toBe("Sketch · to scale");
+    expect(root.querySelector(".view-iso")?.textContent).toBe("¾");
+    const strip = root.querySelector(".drawing-strip");
+    expect(strip?.tagName).toBe("DIV");
+    for (const attribute of ["tabindex", "role", "aria-label"]) expect(strip?.hasAttribute(attribute)).toBe(false);
     dispose();
   },
 );
+
+it.each([true, false])("uses exact drawing captions with measurements=%s on cards and bag pages", (measured) => {
+  const labelled = {
+    ...model,
+    builds: model.builds.map((build) => ({ ...build, dimensionsMm: measured ? build.dimensionsMm : null })),
+  };
+  for (const bag of [false, true]) {
+    const root = document.createElement("div");
+    const dispose = render(
+      () =>
+        bag ? (
+          <BagCard model={labelled} drawing={drawing} />
+        ) : (
+          <Card model={labelled} drawing={drawing} pxPerMm={0.4} />
+        ),
+      root,
+    );
+    expect(root.querySelector(".fig-cap > span")?.textContent).toBe(measured ? "Sketch · to scale" : "Sketch");
+    expect(root.querySelector(".v-bi .vw:last-child")?.textContent).toBe("¾");
+    dispose();
+  }
+});
+
+it("names and focuses a drawing strip only while it overflows", () => {
+  const strip = document.createElement("div");
+  strip.className = "drawing-strip";
+  strip.dataset.scrollLabel = "Drawings of a synthetic bag";
+  document.body.append(strip);
+  let width = 320;
+  Object.defineProperty(strip, "clientWidth", { value: 320 });
+  Object.defineProperty(strip, "scrollWidth", { get: () => width });
+  syncScrollBoxes(document);
+  expect(strip.hasAttribute("tabindex")).toBe(false);
+  expect(strip.hasAttribute("role")).toBe(false);
+  width = 640;
+  syncScrollBoxes(document);
+  expect(strip.getAttribute("role")).toBe("region");
+  expect(strip.getAttribute("aria-label")).toBe("Drawings of a synthetic bag");
+  expect(strip.getAttribute("tabindex")).toBe("0");
+  width = 320;
+  syncScrollBoxes(document);
+  for (const attribute of ["tabindex", "role", "aria-label"]) expect(strip.hasAttribute(attribute)).toBe(false);
+  strip.remove();
+});
 
 it("renders a lone back view without requiring a three-quarter partner", () => {
   const root = document.createElement("div");
@@ -51,7 +100,7 @@ it("renders a lone back view without requiring a three-quarter partner", () => {
   dispose();
 });
 
-it("orders known views first and places a fifth view after them regardless of input order", () => {
+it("orders scaled and extra views before the final perspective regardless of input order", () => {
   const root = document.createElement("div");
   const five = {
     "with-frame": { ...drawing.front, src: "/drawings/synthetic/sketch/with-frame.svg" },
@@ -65,8 +114,8 @@ it("orders known views first and places a fifth view after them regardless of in
     "Front",
     "Side",
     "Back",
-    "¾",
     "with frame",
+    "¾",
   ]);
   dispose();
 });

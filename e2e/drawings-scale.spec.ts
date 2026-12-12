@@ -49,10 +49,17 @@ function exportedModels(): readonly PublicModel[] {
 const MODELS = exportedModels();
 const SETS = loadDrawings(REPO, MODELS).sets;
 const BAND_SCALE = drawingScales(MODELS, SETS)["backpack:0"];
+interface DrawingGeometry {
+  src: string | null;
+  width: number;
+  height: number;
+  rectWidth: number;
+  rectHeight: number;
+}
 
 test("both listings show every exported view at the same scale", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  const measurements = [];
+  const measurements: Record<string, DrawingGeometry[]>[] = [];
   for (const path of ["/backpacks", LISTING]) {
     await page.goto(path);
     const cards = page.locator("li.card");
@@ -64,23 +71,42 @@ test("both listings show every exported view at the same scale", async ({ page }
         await img.decode();
       }
     });
-    const drawn = await cards.evaluateAll((cards) =>
-      Object.fromEntries(
-        cards.map((card) => [
-          card.getAttribute("data-model"),
-          [...card.querySelectorAll(".draw img")].map((img) => ({
-            src: img.getAttribute("src"),
-            width: img.getBoundingClientRect().width,
-            height: img.getBoundingClientRect().height,
-          })),
-        ]),
-      ),
+    const drawn = await cards.evaluateAll(
+      (cards) =>
+        Object.fromEntries(
+          cards.map((card) => [
+            card.getAttribute("data-model"),
+            [...card.querySelectorAll(".draw img")].map((img) => ({
+              src: img.getAttribute("src"),
+              width: parseFloat(getComputedStyle(img).width) * parseFloat(getComputedStyle(img).zoom),
+              height: parseFloat(getComputedStyle(img).height) * parseFloat(getComputedStyle(img).zoom),
+              rectWidth: img.getBoundingClientRect().width,
+              rectHeight: img.getBoundingClientRect().height,
+            })),
+          ]),
+        ) as Record<string, DrawingGeometry[]>,
     );
     for (const [slug, set] of Object.entries(SETS))
       expect(drawn[slug], `${path}: ${slug}`).toHaveLength(Object.keys(set).length);
     measurements.push(drawn);
   }
-  expect(measurements[0]).toEqual(measurements[1]);
+  const [first, second] = measurements;
+  if (!first || !second) throw new Error("Missing listing measurements");
+  const used = (values: typeof first) =>
+    Object.fromEntries(
+      Object.entries(values).map(([slug, views]) => [
+        slug,
+        views.map(({ src, width, height }) => ({ src, width, height })),
+      ]),
+    );
+  expect(used(first)).toEqual(used(second));
+  for (const [slug, views] of Object.entries(first))
+    for (const [index, view] of views.entries()) {
+      const other = second[slug]?.[index];
+      if (!other) throw new Error("Missing matching view");
+      expect(Math.abs(view.rectWidth - other.rectWidth), `${slug}: rendered width`).toBeLessThanOrEqual(0.01);
+      expect(Math.abs(view.rectHeight - other.rectHeight), `${slug}: rendered height`).toBeLessThanOrEqual(0.01);
+    }
 });
 
 /**

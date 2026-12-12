@@ -164,6 +164,16 @@ function scrollBoxWrites(doc: Document): () => void {
       if (scrolls[i]) {
         if (box.getAttribute("tabindex") !== "0") box.tabIndex = 0;
       } else if (box.hasAttribute("tabindex")) box.removeAttribute("tabindex");
+      const label = box.dataset.scrollLabel;
+      if (label) {
+        if (scrolls[i]) {
+          if (box.getAttribute("role") !== "region") box.setAttribute("role", "region");
+          if (box.getAttribute("aria-label") !== label) box.setAttribute("aria-label", label);
+        } else {
+          box.removeAttribute("role");
+          box.removeAttribute("aria-label");
+        }
+      }
     });
   };
 }

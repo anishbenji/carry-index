@@ -907,32 +907,23 @@ export function listingGeometryCss(
         .map(([key, view]) => `--${key}-aspect:${Math.round((view.width / view.height) * 1e6) / 1e6}`)
         .join(";");
       const factor = scales[drawingBand(model)]?.pxPerMm ?? 0;
-      const heights = new Set(
-        modelSummary(model).versions.map(
-          (build) => Math.round((build.dimensionsMm?.height ?? 0) * factor) || unscaledDrawingHeight(set),
-        ),
-      );
+      const height =
+        Math.round((modelSummary(model).versions[0]?.dimensionsMm?.height ?? 0) * factor) || unscaledDrawingHeight(set);
       const rules: string[] = [];
       const boxes = BODY_BOXES[DRAWINGS[model.slug] ?? ""];
-      for (const height of heights) {
-        const paintedHeight = (view: DrawingSet["side"]) => (viewSize(view, height).width * view.height) / view.width;
-        const sideHeight = paintedHeight(set.side);
-        const declarations = [`--ruler-height:${Math.round(sideHeight * 1000) / 1000}px`];
-        for (const [key, view] of views) {
-          const box = boxes?.[key as View];
-          const side = boxes?.side;
-          const drop =
-            box && side
-              ? baseDrop(boxes, key as View, box[2], side[2], paintedHeight(view) / sideHeight)
-              : (view.drop ?? 0);
-          if (drop) declarations.push(`--${key}-shift:${Math.round(drop * 1e5) / 1e3}%`);
-        }
-        rules.push(
-          rules.length === 0
-            ? `${prefix}{${ratios};${declarations.join(";")}}`
-            : `${prefix}.drawing-h-${height}{${declarations.join(";")}}`,
-        );
+      const paintedHeight = (view: DrawingSet["side"]) => (viewSize(view, height).width * view.height) / view.width;
+      const sideHeight = paintedHeight(set.side);
+      const declarations = [`--ruler-height:${Math.round(sideHeight * 1000) / 1000}px`];
+      for (const [key, view] of views) {
+        const box = boxes?.[key as View];
+        const side = boxes?.side;
+        const drop =
+          box && side
+            ? baseDrop(boxes, key as View, box[2], side[2], paintedHeight(view) / sideHeight)
+            : (view.drop ?? 0);
+        if (drop) declarations.push(`--${key}-shift:${Math.round(drop * 1e5) / 1e3}%`);
       }
+      rules.push(`${prefix}{${ratios};${declarations.join(";")}}`);
       for (const [key] of views) {
         if (!["front", "side", "back", "iso"].includes(key))
           rules.push(`${prefix} .view-${key}{--view-aspect:var(--${key}-aspect);--view-shift:var(--${key}-shift,0%)}`);
