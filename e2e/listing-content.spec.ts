@@ -55,8 +55,8 @@ test("the keyboard switches a listing card's version while its front and side dr
 
   const drawings = card.locator(".draw .v-fs img");
   await expect(drawings).toHaveCount(2);
-  await expect(drawings.first()).toHaveAttribute("src", /-sketch-front\.svg$/);
-  await expect(drawings.nth(1)).toHaveAttribute("src", /-sketch-side\.svg$/);
+  await expect(drawings.first()).toHaveAttribute("src", /-sketch-front\.svg\?v=[0-9a-f]{6}$/);
+  await expect(drawings.nth(1)).toHaveAttribute("src", /-sketch-side\.svg\?v=[0-9a-f]{6}$/);
   for (const drawing of await drawings.all()) {
     await expect(drawing).toHaveAttribute("loading", "lazy");
     await expect(drawing).toHaveAttribute("decoding", "async");
@@ -116,7 +116,10 @@ test("loading the listing island shifts no layout", async ({ page }) => {
 
 test("every approved listing view loads in order on scroll and bag drawings load when selected", async ({ page }) => {
   const fetched = new Set<string>();
-  page.on("request", (request) => fetched.add(new URL(request.url()).pathname));
+  page.on("request", (request) => {
+    const { pathname, search } = new URL(request.url());
+    fetched.add(pathname + search);
+  });
   for (const path of [LISTING, "/backpacks"]) {
     await page.goto(path);
     const cards = page.locator("#packs .card");
@@ -141,13 +144,14 @@ test("every approved listing view loads in order on scroll and bag drawings load
   const [slug, code] = Object.entries(DRAWINGS).find(([, set]) => SCALED_VIEWS[set]?.includes("back")) ?? [];
   if (!slug || !code) throw new Error("Expected a bag with a dimensioned back drawing");
   await page.goto(`/bags/${slug}`);
-  const side = page.locator(`img[src="/drawings/${code}/sketch/${code}-sketch-side.svg"]`);
+  const sideSrc = SETS[slug]?.side.src ?? "";
+  const side = page.locator(`img[src="${sideSrc}"]`);
   await side.scrollIntoViewIfNeeded();
-  await expect.poll(() => fetched.has(`/drawings/${code}/sketch/${code}-sketch-side.svg`)).toBe(true);
+  await expect.poll(() => fetched.has(sideSrc)).toBe(true);
   const views = page.getByRole("checkbox", { name: "Back & ¾ views" });
-  const back = page.locator('img[src$="-sketch-back.svg"]');
+  const back = page.locator('img[src*="-sketch-back.svg?v="]');
   const src = (await back.getAttribute("src")) ?? "";
-  expect(src).toMatch(/-sketch-back\.svg$/);
+  expect(src).toMatch(/-sketch-back\.svg\?v=[0-9a-f]{6}$/);
   await expect(page.locator(".v-fs")).toBeVisible();
   await expect(back).toBeHidden();
   await views.focus();

@@ -362,9 +362,15 @@ drawn at, their body corrections below included; the other view keeps the normal
 On the Dragonfly and Travel Pack 4 pages that is the side view, which Chromium also reports as their LCP element. The cleaned files ship at their repository paths, which
 the gate's drawing row accepts. In dark mode the sketches are inverted with a CSS filter on the `<img>` (an HTML
 element, so WebKit applies it).
-The drawings' paths carry no content hash, so `public/_headers` gives `/drawings/*` its own cache rule (owner-approved
-29 Nov 2026): `Cache-Control: public, max-age=86400, stale-while-revalidate=604800`, fresh for a day and then served
-from cache for up to a week while it revalidates. `apps/web/test/static-site.test.ts` checks the built `_headers`
+A redrawn drawing keeps its path, so every address a page uses ends in `?v=` and the first six hex characters of the
+SHA-256 of the file's served bytes (`drawingAddress` in `build/drawings.ts`, worked out at build time). Changed bytes
+give a new address, so a returning reader never sees the old drawing on the new page; unchanged ones keep their address
+and stay in the cache. The server ignores the query: the plain path still works, and a saved file keeps its name. The
+base alignment rules match the file name without the version, which every bag page would otherwise repeat for every bag.
+`e2e/drawing-cache.spec.ts` checks a reader with the old file in cache. The paths themselves carry no content hash, so
+`public/_headers` gives `/drawings/*` its own cache rule (owner-approved 29 Nov 2026): `Cache-Control: public,
+max-age=86400, stale-while-revalidate=604800`, fresh for a day and then served from cache for up to a week while it
+revalidates. `apps/web/test/static-site.test.ts` checks the built `_headers`
 carries it, that the security headers are unchanged, and that the deploy gate's header check accepts the file.
 
 Every view of a bag is drawn to one height, but the drawings frame the bag differently (a grab handle on top, straps

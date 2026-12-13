@@ -506,7 +506,7 @@ test("a stalled sketch does not hold the controls back, and their module still c
     release = resolve;
   });
   let held: string | undefined;
-  await page.route(/\/drawings\/.*\.svg$/, async (route) => {
+  await page.route(/\/drawings\/.*\.svg\?v=[0-9a-f]{6}$/, async (route) => {
     if (held === undefined) {
       held = route.request().url();
       await gate;

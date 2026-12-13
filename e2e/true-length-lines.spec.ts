@@ -22,7 +22,7 @@ function lines(centres: typeof CENTRES) {
       const line = rule.querySelector(":scope span svg")?.getBoundingClientRect();
       const text = rule.querySelector("[data-v]");
       if (!draw || !view || !image || !height || !line || !text) throw Error("Incomplete drawing");
-      const name = /-sketch-(\w+)\.svg$/.exec(image.getAttribute("src") ?? "")?.[1] ?? "";
+      const name = /-sketch-(\w+)\.svg\?v=[0-9a-f]{6}$/.exec(image.getAttribute("src") ?? "")?.[1] ?? "";
       const slug = rule.closest("[data-model]")?.getAttribute("data-model") ?? location.pathname.split("/").pop() ?? "";
       const mm = (el: Element | null | undefined) => Number(el?.getAttribute("data-v"));
       const label = document.createRange();
