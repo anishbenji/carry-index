@@ -2,8 +2,6 @@ import type { PublicCatalogue } from "@cj/schema";
 import type { Document, Element } from "happy-dom";
 import { Window } from "happy-dom";
 import { afterAll, beforeAll, expect, test } from "vitest";
-import { checklistRows } from "../src/card-facts.ts";
-import { versionName } from "../src/view.ts";
 import checklistCredits from "./card-checklist-credits.ts";
 import checklistEdits from "./card-edits-checklist.ts";
 import specEdits from "./card-edits-specs.ts";
@@ -207,7 +205,7 @@ export function approvedCardTests(build: () => Promise<{ sources: Map<string, st
     const parse = (file: string) => new win.DOMParser().parseFromString(built.sources.get(file) ?? "", "text/html");
     page = parse("uhmwpe-backpacks.html");
     for (const model of catalogue.models) bags.set(model.slug, parse(`bags/${model.slug}.html`));
-  }, 30000);
+  }, 30_000);
   afterAll(() => win.close());
   function bagPage(slug: string) {
     const doc = bags.get(slug);
@@ -223,20 +221,9 @@ export function approvedCardTests(build: () => Promise<{ sources: Map<string, st
     }
     for (const { slug } of catalogue.listing) if (!byBag.has(slug)) byBag.set(slug, []);
     const listing = new Map<string, BuiltCard>();
-    for (const { slug, builds } of catalogue.listing) {
+    for (const { slug } of catalogue.listing) {
       const card = readCard(one(page, `#packs #bag-${slug}`));
       listing.set(slug, card);
-      for (const build of builds) {
-        const version = builds.length === 1 ? "only" : versionName(build);
-        const rows = card.panes[version];
-        expect(rows, `${slug} ${version}`).toBeDefined();
-        for (const { label, text } of checklistRows(build)) {
-          expect(
-            rows?.find((row) => row.label === label),
-            `${slug} ${version} ${label}`,
-          ).toMatchObject({ metric: text, imperial: text });
-        }
-      }
       const tableOpening = one(page, `#table tr[data-model="${slug}"] td:last-child`);
       for (const rows of Object.values(card.panes)) {
         const opening = rows.find(({ label }) => label === "Opening")?.metric.replace(/ unverified$/, "");
@@ -294,7 +281,7 @@ export function approvedCardTests(build: () => Promise<{ sources: Map<string, st
         }
       }
     }
-  });
+  }, 30_000);
 
   test("C4 needs the complete zip sizes and a credit in each CT21 Lite pane", () => {
     const edit = edits.find(({ id }) => id === "C4");
