@@ -36,7 +36,202 @@ model:
     shows_variant: 36l-patchless-ultra-dragonfly
     credit: Carry Journal
     permission: own
-  photos: []
+  photos:
+  - file: "ula-equipment/u-36ldpt-3"
+    caption: "Front pocket with crossed cord"
+    versions: ["36l-dragonfly-pass-thru"]
+    alt: "Front pocket with crossed cord"
+    credit_text: "ULA Equipment"
+    source_page: "https://www.ula-equipment.com/product/36l-dragonfly-pass-thru/"
+    widths: [640,1000]
+    trim: {"left":194,"right":199}
+    sha256:
+      avif: "9b6f2bc295ce133efb494201587ebefbe20ec7c6cb84ff79027cd4f78d9dd186"
+      webp: "b08a4e1f0314a1be8f9f5f544c87c825e6615f389c5c1240c5139b40fe2280b8"
+      avif_large: "fedb4ed46db800508f3bc1208ef66985d5618891347091cb3115232e99154b2e"
+      webp_large: "7abc758947e0e5692fa08f45c6e0f40e261128d10fbfc30ac0a9985702b36471"
+  - file: "ula-equipment/u-36ldpt-2"
+    caption: "Pass-Thru front and side pocket"
+    versions: ["36l-dragonfly-pass-thru"]
+    alt: "Pass-Thru front and side pocket"
+    credit_text: "ULA Equipment"
+    source_page: "https://www.ula-equipment.com/product/36l-dragonfly-pass-thru/"
+    widths: [640,1000]
+    trim: {"left":63,"right":205}
+    sha256:
+      avif: "52c882381833a284cb2169822f776cd992d86bf86653c1ef70709460cf40d036"
+      webp: "864b2908d4fc63a7d503778fc11ef73fe73614800c43718abfd29a0eb6ff8808"
+      avif_large: "54599f44ac5d8479f8fc67a8f7e275a3fe237e75f14fa0ff7d43ca3251fa7764"
+      webp_large: "d5cddde438afa2985f7a93009a76088367379b643efbbfa1a8be6269f1e69ef8"
+  - file: "ula-equipment/u-36ldpt-6"
+    caption: "Padded back and straps"
+    versions: ["36l-dragonfly-pass-thru"]
+    alt: "Padded back and straps"
+    credit_text: "ULA Equipment"
+    source_page: "https://www.ula-equipment.com/product/36l-dragonfly-pass-thru/"
+    widths: [640,1000]
+    trim: {"left":158,"right":150}
+    sha256:
+      avif: "2f8e9eb91400643b0d2a0f47a049e578a19a5a54e51de02b7dd7463cf2057cff"
+      webp: "d7e95a6703b7078a5fec91369fea6467d54d6daed37a84db43e4218befc808dc"
+      avif_large: "9ab3fd950c4b6c6622f304a160bc359cfe14956b7c709fdc3ae93995c3d3c8f0"
+      webp_large: "b2870710bec5b4a6c91651f696c38b834858484c94091556ee2cb65dba9d14ce"
+  - file: "ula-equipment/u-36ldpt-1"
+    caption: "Side pocket, straps on left"
+    versions: ["36l-dragonfly-pass-thru"]
+    alt: "Side pocket, straps on left"
+    credit_text: "ULA Equipment"
+    source_page: "https://www.ula-equipment.com/product/36l-dragonfly-pass-thru/"
+    widths: [640,1000]
+    trim: {"left":153,"right":157}
+    sha256:
+      avif: "df03dfe5cbeafedfa066a29c51f42e02078f8172f2b5716131f5ff340906fdb0"
+      webp: "f599435e3018f774d9199d2ae4ce4300e42d75886e620131a2e9ca6f4a1c0d4b"
+      avif_large: "d7033599fe1c9699181649250d119c3dc93d56d19bc6005fe26d489eeead05ea"
+      webp_large: "5339d25790a651efb5fe04575d3fb1746f02e4840432fe4738afa0f530ec312d"
+  - file: "ula-equipment/u-36ldpt-7"
+    caption: "Side pocket, straps on right"
+    versions: ["36l-dragonfly-pass-thru"]
+    alt: "Side pocket, straps on right"
+    credit_text: "ULA Equipment"
+    source_page: "https://www.ula-equipment.com/product/36l-dragonfly-pass-thru/"
+    widths: [640,1000]
+    trim: {"left":177,"right":154}
+    sha256:
+      avif: "5aeb71659b80e2497ee11d27618c97cb70ea572aa2d511eb0689fb65c80767a0"
+      webp: "c899a1e6457278783256bacbc0d4937f2d9542fb322c09667f1287b01dea1242"
+      avif_large: "36f8af12694662d3af6ec5ee7c427e7349fde255835fb159fc6881d0ea2c1746"
+      webp_large: "d2716af389b3ddca2e1a8ab13c75e341e88f37fbc03ef8629659f03553aa9ce1"
+  - file: "ula-equipment/u-36ldpt-4"
+    caption: "Pass-Thru on a suitcase"
+    versions: ["36l-dragonfly-pass-thru"]
+    alt: "Pass-Thru on a suitcase"
+    credit_text: "ULA Equipment"
+    source_page: "https://www.ula-equipment.com/product/36l-dragonfly-pass-thru/"
+    widths: [640,1000]
+    trim: {"left":14,"right":0}
+    sha256:
+      avif: "0844431cb5cedfbc0d185f8e3fa2e4efd48e03e49ca5ded15e44dc7c878a4ac6"
+      webp: "743c9ef476836533864427bf04c2a62c3d1f8b0766222d3fb75311aa5e7a2dc6"
+      avif_large: "c5aa8ab58a93ac165a11733f6e1aa3ed52c18bf2d33a895476cca666dba03402"
+      webp_large: "468b763263d461b8b1c9a74cd5ddb3448c55d3efb82a7d978eb3582db85f6db8"
+  - file: "ula-equipment/u-36ldpt-5"
+    caption: "Open sleeve behind strap"
+    versions: ["36l-dragonfly-pass-thru"]
+    alt: "Open sleeve behind strap"
+    credit_text: "ULA Equipment"
+    source_page: "https://www.ula-equipment.com/product/36l-dragonfly-pass-thru/"
+    widths: [640,1000]
+    trim: {"left":0,"right":0}
+    sha256:
+      avif: "ea55e9f3972dd5ecdf6584d6b059c952483cc7636a11cd834dd601fc443f1426"
+      webp: "11b3cad295f2d67fd8354157850812592158b79af153708c62be999696da4587"
+      avif_large: "efcab9e9d8dc06f1c65970f29ad7399d472c8669632c9384f85db26066b5278c"
+      webp_large: "03bd50d6b743fa6014b342be942172665ee8c5d7c78cf6066c1e1a525e203da6"
+  - file: "ula-equipment/u-30lpud-3"
+    caption: "Patchless front and side pocket"
+    versions: ["36l-patchless-ultra-dragonfly"]
+    alt: "Patchless front and side pocket"
+    credit_text: "ULA Equipment"
+    source_page: "https://www.ula-equipment.com/product/ultra-36l-patchless-dragonfly/"
+    widths: [640,1000]
+    trim: {"left":155,"right":205}
+    sha256:
+      avif: "57eb9d36960e1ab11f82cf22944806bc7889ce904ecc19df392c0cad3d571ec8"
+      webp: "7a3eec1a58c6257a39c57d65e1a9cb94c17cabbf10864ab6d406a5df11575453"
+      avif_large: "3f76e65c3260f683e46f801b36429b0f3faa0f549cd11a5c421889c92c609354"
+      webp_large: "bc3b72548d8b4c0d9ca9b08e53ebffc85c1a4df82807b67bf13ce1efbb453cc7"
+  - file: "ula-equipment/u-36lud-4"
+    caption: "Front patch above crossed cord"
+    versions: ["36l-ultra-dragonfly"]
+    alt: "Front patch above crossed cord"
+    credit_text: "ULA Equipment"
+    source_page: "https://www.ula-equipment.com/product/ultra-36-dragonfly/"
+    widths: [640,1000]
+    trim: {"left":173,"right":0}
+    sha256:
+      avif: "50010bab7fbcf815bc7f02c602ee32a83f1e8b352f09131bc37ed400800f014a"
+      webp: "4dfa383cfa12982c7b55e3ee1fa0a455b7bd0b4677eb06f7800920c187b803a2"
+      avif_large: "67d63a533dcd762ffae3329768c938407f45a6d20dd301d5fe2dd716030122c8"
+      webp_large: "fdbe8492deced98555b03735b14c601a645d3c8d8d72a3e7bd8c553dc33066ae"
+  - file: "ula-equipment/u-36lud-6"
+    caption: "Front patch and side pocket"
+    versions: ["36l-ultra-dragonfly"]
+    alt: "Front patch and side pocket"
+    credit_text: "ULA Equipment"
+    source_page: "https://www.ula-equipment.com/product/ultra-36-dragonfly/"
+    widths: [640,1000]
+    trim: {"left":177,"right":143}
+    sha256:
+      avif: "2a572ac2ca85e4cdba0455b03e1d3a845a5d01f1acff35d1a85a073947c2bfae"
+      webp: "a5142bf5234829af24a234c6741b8ecf49cbd93236bf807e40bee67cde056b9e"
+      avif_large: "b39ad680d9d8e053337c67f8b6cb3893f54e9124c7a518eeed48977c375c4451"
+      webp_large: "7e09de4613ad036a14083dd4bfb02e7a1dae9c0754b652b5da78303057703908"
+  - file: "ula-equipment/u-30lpud-6"
+    caption: "Back and chest buckle"
+    versions: ["36l-patchless-ultra-dragonfly","36l-ultra-dragonfly"]
+    alt: "Back and chest buckle"
+    credit_text: "ULA Equipment"
+    source_page: "https://www.ula-equipment.com/product/ultra-36l-patchless-dragonfly/"
+    widths: [640,1000]
+    trim: {"left":154,"right":133}
+    sha256:
+      avif: "72ff6b36fc3cb95418f21c9d531e373cdf6eb936b589f6ec973fb9670686d9b3"
+      webp: "b55f71bb4e285f60ae17e6948f6779d14bef46b0f7638477cf3ecc101413b0d2"
+      avif_large: "bc51579558bbc16a32c3f374f0d10d18f7a7fdb9052733693de682f2f0d6a7d0"
+      webp_large: "7b72065ff40b3ddc09dec9280407626e1619a2f37a60cd4320dcadfa9621164d"
+  - file: "ula-equipment/u-36lpud-3"
+    caption: "Side pocket, straps on left"
+    versions: ["36l-patchless-ultra-dragonfly","36l-ultra-dragonfly"]
+    alt: "Side pocket, straps on left"
+    credit_text: "ULA Equipment"
+    source_page: "https://www.ula-equipment.com/product/ultra-36l-patchless-dragonfly/"
+    widths: [640,1000]
+    trim: {"left":180,"right":190}
+    sha256:
+      avif: "78758524d3b6c8e4f72793a6e363cb6b6550f99dd0b848783f49d523d5db5497"
+      webp: "d2b36e450dd1c7dcacd536221dd1a8a62375f6731ed4c0548a67ae5b8e69d78a"
+      avif_large: "f8acfe777ae21202f7cf251863f40e9d06484089f82870a67f28424caa8921a2"
+      webp_large: "625252b82b41dd4b4f470d9ce8810746ee139ee7ad712887c3dee3fc88dae601"
+  - file: "ula-equipment/u-36lpud-2"
+    caption: "Side pocket, straps on right"
+    versions: ["36l-patchless-ultra-dragonfly","36l-ultra-dragonfly"]
+    alt: "Side pocket, straps on right"
+    credit_text: "ULA Equipment"
+    source_page: "https://www.ula-equipment.com/product/ultra-36l-patchless-dragonfly/"
+    widths: [640,1000]
+    trim: {"left":182,"right":199}
+    sha256:
+      avif: "bc44f6b031edf174a59b4dd0d418c49c58eccdd98e3f37c3a5b13fb80d191624"
+      webp: "765f87eb2719e7f8f7c585b37e410f5d27133766c57013bfef8c1884da4ece91"
+      avif_large: "5b9757d54a8df752ca272d090c4f705c89cf3a58dc8b412c2a68c8dc6403df68"
+      webp_large: "c9ce9f1a902df385f0f6152b4c5da7c2d5d8efd2682514c18196a3cc9669e9f6"
+  - file: "ula-equipment/u-36lud-3"
+    caption: "Ribbed top handle"
+    versions: ["36l-ultra-dragonfly"]
+    alt: "Ribbed top handle"
+    credit_text: "ULA Equipment"
+    source_page: "https://www.ula-equipment.com/product/ultra-36-dragonfly/"
+    widths: [640,1000]
+    trim: {"left":0,"right":0}
+    sha256:
+      avif: "28db502ba66eb70ece7295b39750327282230447f84d448db494ab0615311c1b"
+      webp: "63b6b25339a9efb006c2a9a4bb21495386339d411a0aa85efd9706b4b19475f2"
+      avif_large: "e55b87c5cd162f8af05f0d16cf2dbe978a9666f34d0fba8d5271b1fd0a2ee5ec"
+      webp_large: "d8381da3b4f2b9b4cd59b7c3f554a7a6e7bbd49ddb467f638a75a0a5cfdecf78"
+  - file: "ula-equipment/u-30lpud-7"
+    caption: "Loop inside zip pocket"
+    versions: ["36l-patchless-ultra-dragonfly","36l-ultra-dragonfly"]
+    alt: "Loop inside zip pocket"
+    credit_text: "ULA Equipment"
+    source_page: "https://www.ula-equipment.com/product/ultra-36l-patchless-dragonfly/"
+    widths: [640,1000]
+    trim: {"left":0,"right":0}
+    sha256:
+      avif: "f79da56a1feaa321ba40e066b1ea92063fd0ddb10dcf5aaa15c9e95b575cbb53"
+      webp: "b17fbd7b92259120e4e87d6c61987679ab41f296f0ec44612ba3acbee4983168"
+      avif_large: "d391e2cf174eadbde7f69befd91e88740f56d15d430890d46bf3bac11f68ddc6"
+      webp_large: "c074cdd84a18234dc224dc85917c619ea2e012ae4a407589463d7f239f0682ea"
   reviews:
   - source: pack-hacker-ultra-36l-dragonfly
     covers: '36L ULTRA Dragonfly (same build): the text gives 36 L, 31 oz and 20.5 x 12 x 7.5 in and names no other size, though the page''s image file names say "ultra-30l"; two weeks of use, two testers; published 2024-06-14, updated 2025-09-11. Pack Hacker''s video of the same review (no captions) and its lightweight-backpack roundup are the same voice. Discloses: Reader-supported with affiliate links; does not say whether the pack was bought or supplied.'
