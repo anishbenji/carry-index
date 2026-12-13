@@ -1,4 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
+import type { Locator } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { DRAWINGS } from "../apps/web/src/drawings.ts";
 import { drawingPaint, paintedPixel } from "./drawing-paint.ts";
@@ -101,6 +102,33 @@ test("photos remain plain links without script and all photos are available", as
   await context.close();
 });
 
+async function checkLabelClearance(draw: Locator, context: string) {
+  const clearances = await draw.evaluate((el) => {
+    const panel = el.getBoundingClientRect();
+    const caption = el.querySelector(".fig-cap");
+    if (!caption) throw new Error("Missing drawing caption");
+    const bottom = caption.getBoundingClientRect().top;
+    return [...el.querySelectorAll(".dviews .vlab, .dviews .dim")]
+      .filter((part) => part.checkVisibility())
+      .map((part) => {
+        const b = part.getBoundingClientRect();
+        return {
+          text: part.textContent,
+          left: b.left - panel.left,
+          right: panel.right - b.right,
+          top: b.top - panel.top,
+          bottom: bottom - b.bottom,
+        };
+      });
+  });
+  expect(clearances.length).toBeGreaterThan(0);
+  for (const part of clearances) {
+    for (const edge of ["left", "right", "top", "bottom"] as const) {
+      expect(part[edge], `${context} ${part.text} ${edge}`).toBeGreaterThanOrEqual(8);
+    }
+  }
+}
+
 for (const slug of ["ula-cicada-22l", "tortuga-superlite-backpack", "ula-dragonfly-30l"]) {
   test(`the narrower gallery drawing panel fits ${slug} on phones`, async ({ page }) => {
     await syntheticGallery(page, slug);
@@ -121,6 +149,7 @@ for (const slug of ["ula-cicada-22l", "tortuga-superlite-backpack", "ula-dragonf
       const initial = await draw.boundingBox();
       for (const checked of [false, true]) {
         await switchViews.setChecked(checked);
+        await checkLabelClearance(draw, `${slug} ${width} ${checked}`);
         const bounds = await draw.evaluate((el) => {
           const box = el.getBoundingClientRect();
           return {
@@ -163,7 +192,8 @@ test("long gallery descriptions keep the photo and current credit inside the vie
 
 test("photo-free desktop sketches stay at the top of their column", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await gotoReady(page, "/bags/ula-cicada-22l");
+  await gotoReady(page, "/bags/aer-city-pack-2");
+  await expect(page.locator(".media-col"), "Choose a bag without a gallery for this test").toHaveCount(0);
   const draw = page.locator("div.card .draw");
   const panel = await draw.boundingBox();
   const views = await draw.locator(".v-fs").boundingBox();
@@ -188,38 +218,13 @@ test("trimmed phone photos select their painted resolution at DPR 3", async ({ b
 
 test("every live bag keeps labels and dimensions eight pixels inside the drawing area", async ({ page }) => {
   test.setTimeout(120_000);
-  const slugs = Object.keys(DRAWINGS);
-  expect(slugs).toHaveLength(18);
-  for (const slug of slugs) {
+  for (const slug of Object.keys(DRAWINGS)) {
     for (const width of [320, 360, 390, 430]) {
       await page.setViewportSize({ width, height: 900 });
       await gotoReady(page, `/bags/${slug}`);
       for (const checked of [false, true]) {
         await page.getByRole("checkbox", { name: /Back & ¾ views/ }).setChecked(checked);
-        const clearances = await page.locator("div.card .draw").evaluate((el) => {
-          const panel = el.getBoundingClientRect();
-          const caption = el.querySelector(".fig-cap");
-          if (!caption) throw new Error("Missing drawing caption");
-          const bottom = caption.getBoundingClientRect().top;
-          return [...el.querySelectorAll(".dviews .vlab, .dviews .dim")]
-            .filter((part) => part.checkVisibility())
-            .map((part) => {
-              const b = part.getBoundingClientRect();
-              return {
-                text: part.textContent,
-                left: b.left - panel.left,
-                right: panel.right - b.right,
-                top: b.top - panel.top,
-                bottom: bottom - b.bottom,
-              };
-            });
-        });
-        expect(clearances.length).toBeGreaterThan(0);
-        for (const part of clearances) {
-          for (const edge of ["left", "right", "top", "bottom"] as const) {
-            expect(part[edge], `${slug} ${width} ${checked} ${part.text} ${edge}`).toBeGreaterThanOrEqual(8);
-          }
-        }
+        await checkLabelClearance(page.locator("div.card .draw"), `${slug} ${width} ${checked}`);
       }
     }
   }
@@ -320,11 +325,25 @@ test("every live bag captions drawings by view without repeating its name", asyn
       "alt",
       new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")),
     );
+    // Desktop hides tiles after the fourth, but they still belong to the selected version.
+    const selected = page.locator(".bsw input:checked");
+    const version = (await selected.count()) ? await selected.inputValue() : "1";
+    const photos = await page.locator(`.photos li[data-pv~="${version}"]`).evaluateAll((tiles) =>
+      tiles.map((tile) => {
+        const caption = tile.querySelector("a")?.dataset.caption;
+        const credit = tile.querySelector("[data-photo-credit]")?.textContent;
+        if (!caption || !credit) throw new Error("Missing photo caption or credit");
+        return `${caption} · ${credit}`;
+      }),
+    );
     await opening.click();
     const captions = await page.locator(".viewer figcaption").allTextContents();
-    expect(captions, slug).toEqual(["Front", "Side", "Back", "¾"]);
-    for (const caption of captions) expect(caption, slug).not.toContain(name);
-    await expect(page.locator(".viewer [role=status]")).toHaveText("1 of 4: Front");
+    expect(captions, slug).toHaveLength(4 + photos.length);
+    const drawings = captions.slice(0, 4);
+    expect(drawings, slug).toEqual(["Front", "Side", "Back", "¾"]);
+    for (const caption of drawings) expect(caption, slug).not.toContain(name);
+    expect(captions.slice(4), slug).toEqual(photos);
+    await expect(page.locator(".viewer [role=status]")).toHaveText(`1 of ${4 + photos.length}: Front`);
   }
 });
 
@@ -436,17 +455,17 @@ test("version pills filter photos, credits and viewer, including a shared photo 
   await gotoReady(page, PHOTO_PAGE);
   const visible = page.locator(".photos li:visible");
   await expect(visible).toHaveCount(4);
-  expect(await page.locator(".credit > [data-pv]:visible > a").allTextContents()).toEqual([
+  expect(await page.locator(".gallery-credit > [data-pv]:visible > a").allTextContents()).toEqual([
     "Synthetic source 1",
     "Synthetic source 3",
     "Synthetic source 4",
     "Synthetic source 5",
   ]);
-  await expect(page.locator(".credit")).toHaveText(
+  await expect(page.locator(".gallery-credit")).toHaveText(
     "Photos: Synthetic source 1; Synthetic source 3; Synthetic source 4; Synthetic source 5",
     { useInnerText: true },
   );
-  const creditGap = await page.locator(".credit").evaluate((el) => {
+  const creditGap = await page.locator(".gallery-credit").evaluate((el) => {
     const links = [...el.querySelectorAll("a")].filter((link) => link.checkVisibility());
     const first = links[0];
     const next = links[1];
@@ -464,7 +483,7 @@ test("version pills filter photos, credits and viewer, including a shared photo 
   expect(requested.some((url) => /sample-(2|6|7|8)-/.test(url))).toBe(false);
   await page.getByRole("checkbox", { name: "All photos", exact: true }).check();
   await expect(visible).toHaveCount(6);
-  await expect(page.locator(".credit")).toHaveText(
+  await expect(page.locator(".gallery-credit")).toHaveText(
     "Photos: Synthetic source 1; Synthetic source 3; Synthetic source 4; Synthetic source 5; Synthetic source 7; Synthetic source 8",
     { useInnerText: true },
   );
@@ -478,9 +497,9 @@ test("version pills filter photos, credits and viewer, including a shared photo 
   await expect(visible.locator("img").first()).toHaveAttribute("alt", /Synthetic/);
   const heavy = await visible.locator("img").evaluateAll((els) => els.map((el) => el.getAttribute("alt")));
   expect(heavy).toEqual(["Synthetic pack, view 2", "Synthetic pack, view 3", "Synthetic pack, view 6"]);
-  const credits = await page.locator(".credit > [data-pv]:visible > a").allTextContents();
+  const credits = await page.locator(".gallery-credit > [data-pv]:visible > a").allTextContents();
   expect(credits).toEqual(["Synthetic source 2", "Synthetic source 3", "Synthetic source 6"]);
-  await expect(page.locator(".credit")).toHaveText(
+  await expect(page.locator(".gallery-credit")).toHaveText(
     "Photos: Synthetic source 2; Synthetic source 3; Synthetic source 6",
     { useInnerText: true },
   );
@@ -489,7 +508,7 @@ test("version pills filter photos, credits and viewer, including a shared photo 
   await page.getByRole("button", { name: "Close", exact: true }).click();
   await page.getByRole("radio", { name: "Empty", exact: true }).check();
   await expect(visible).toHaveCount(0);
-  await expect(page.locator(".credit")).not.toBeVisible();
+  await expect(page.locator(".gallery-credit")).not.toBeVisible();
   await expect(page.locator(".morep")).not.toBeVisible();
   expect(await page.locator(".media").evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   expect(await page.locator(".media .draw").evaluate((el) => el.getBoundingClientRect().width)).toBeCloseTo(
@@ -651,4 +670,37 @@ test("viewer settles horizontal scrolling and arrows when scrollend is unavailab
   await expect(dialog.locator(".viewer-count")).toHaveText("3 of 12");
   await expect(dialog.getByRole("status")).toHaveText("3 of 12: Back");
   await expect(dialog.locator("li:not([inert]) figcaption")).toHaveText("Back");
+});
+
+test("the Superlite Daily gallery keeps the same drawing scale when the pair changes", async ({ page }) => {
+  await page.setViewportSize({ width: 412, height: 915 });
+  await syntheticGallery(page, "tortuga-superlite-daily");
+  await gotoReady(page, PHOTO_PAGE);
+  const draw = page.locator(".media .draw");
+  const scales: number[] = [];
+  for (const checked of [false, true]) {
+    await draw.locator(".vsw input").setChecked(checked);
+    scales.push(
+      ...(await draw
+        .locator("img:visible")
+        .evaluateAll((images) =>
+          images.map((img) => img.getBoundingClientRect().width / Number(img.getAttribute("width"))),
+        )),
+    );
+  }
+  expect(scales).toHaveLength(4);
+  expect(Math.max(...scales) / Math.min(...scales) - 1).toBeLessThan(0.015);
+});
+
+test("an unlisted photo returns 404 and reaches the console check", async ({ page }) => {
+  const problems = await watch(page);
+  await gotoReady(page, "/bags/aer-city-pack-2");
+  expect(problems).toEqual([]);
+  const missing = "/photos/example-maker/missing-abcd1234-640.avif";
+  const response = page.waitForResponse((r) => new URL(r.url()).pathname === missing);
+  await page.evaluate((src) => {
+    document.body.appendChild(new Image()).src = src;
+  }, missing);
+  expect((await response).status()).toBe(404);
+  await expect.poll(() => problems).toContainEqual(expect.stringContaining("404"));
 });

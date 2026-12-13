@@ -31,7 +31,7 @@
   },
   {
     "file": "photos-size.spec.ts",
-    "title": "all18 bag pages stay below14000 bytes with24 synthetic photos each and432 distinct trims",
+    "title": "all bag pages stay below 14000 bytes with 24 synthetic photos each and distinct trims",
     "reason": "Reads the built pages with a plain request, then renders and compresses them in Node.",
     "proof": "13 Dec 2026, be943741: 1,500 extra photo rules (30,714 bytes against 14,000) failed 3 of 3 in all four setups, with the same figure; the 18 pages were identical in each."
   }

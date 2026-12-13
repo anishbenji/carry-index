@@ -70,8 +70,10 @@ export async function syntheticGallery(
   const { render } = await loadRenderer(`${REPO}apps/web/`);
   const drawing = loadDrawings(REPO, [model]).sets[model.slug];
   const body = render({ kind: "bag", model, drawing, references: CATALOGUE.references });
-  await page.route("**/photos/**", (route) =>
-    route.fulfill({ status: 200, contentType: "image/svg+xml", body: SYNTHETIC_PHOTO }),
+  const files = new Set(model.photos.flatMap((photo) => Object.values(photo.paths)));
+  await page.route(
+    (url) => files.has(url.pathname),
+    (route) => route.fulfill({ status: 200, contentType: "image/svg+xml", body: SYNTHETIC_PHOTO }),
   );
   await page.route(`**${PHOTO_PAGE}`, async (route) => {
     const response = await route.fetch();

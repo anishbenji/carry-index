@@ -1250,7 +1250,7 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
                 All photos
               </label>
             </Show>
-            <p class="credit">
+            <p class="gallery-credit">
               Photos:{" "}
               <For each={gallery.credits}>
                 {({ photo, versions, first, after, afterFirst }, i) => (

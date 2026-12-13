@@ -294,7 +294,7 @@ Run this the way the tscache director runs: one director thread holds the plan a
 - **Content pull requests the director may merge** (owner's yes, 8 Dec 2026). Only a pull request of the content lane (`AGENTS.md`), under the same conditions and with the full local suite. Besides the files above it may change only:
   - `drawings/<set>/sketch/*.svg` and `data/bags/**`;
   - the rows a new bag adds to `data/sources.yaml`, `data/brands.yaml` and `data/materials.yaml`, and its line in `data/published-addresses.json`. A change to an existing row waits for the owner;
-  - in `packages/pipeline/test/public.test.ts`, the expected counts (also where a test's name states them), maker names and approved pitch lines, by exactly what the bag adds. A sibling size's pitch line there may change to the text the owner approved. Never the lists of what the export withholds, and no other part of that file.
+  - in `packages/pipeline/test/public.test.ts`, the new bag's entry in the list of approved bags (its name, versions, maker and any collaborator), its approved pitch line, and the fact totals, by exactly what the bag adds. A sibling size's pitch line there may change to the text the owner approved. Never the lists of what the export withholds, and no other part of that file.
 
   Still the owner's, unless the pull request links their written yes to it:
   - a new bag's address, and taking away a bag, a version or a published address;

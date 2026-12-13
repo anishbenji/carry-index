@@ -1,12 +1,13 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { globSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 import { publicCatalogueSchema } from "@cj/schema";
 import { describe, expect, it } from "vitest";
 import { parse as parseYaml } from "yaml";
 import { RepoInputError } from "../../deploy/src/repo-read.ts";
+import { byCodeUnit } from "../src/catalogue.ts";
 import type { PublicInput, Withheld } from "../src/public.ts";
 import {
   EDITORIAL_SENTENCES,
@@ -1889,6 +1890,54 @@ describe("readPublicExport reads data/ and drawings/ only through the guarded re
   });
 });
 
+// Hand-reviewed against the bag files. Comparison weights have no card or page of their own.
+const approved: Record<string, { maker: string; collab?: string; versions: string[]; comparison?: string }> = {
+  "aer/aer-city-pack-2": { maker: "Aer", versions: ["city-pack-2-ultra"] },
+  "aer/aer-city-pack-pro-2-20l": { maker: "Aer", versions: ["city-pack-pro-2-ultra-20l"] },
+  "aer/aer-city-pack-pro-2-24l": {
+    maker: "Aer",
+    versions: ["city-pack-pro-2-ultra-24l"],
+    comparison: "city-pack-pro-2-24l",
+  },
+  "aer/aer-travel-pack-4-28l": { maker: "Aer", versions: ["travel-pack-4-ultra-28l"], comparison: "travel-pack-4-28l" },
+  "aer/aer-travel-pack-4-35l": { maker: "Aer", versions: ["travel-pack-4-ultra-35l"] },
+  "alpaka/alpaka-momentum-backpack": { maker: "ALPAKA", versions: ["momentum-backpack"] },
+  "ctactical/ctactical-ct15-lite": { maker: "Ctactical", versions: ["ct15-lite-ultra200x"] },
+  "ctactical/ctactical-ct15-plus": { maker: "Ctactical", versions: ["ct15-plus-ultra200x"] },
+  "ctactical/ctactical-ct21-lite": { maker: "Ctactical", versions: ["ct21-lite-ultra200x", "ct21-lite-ultra400x"] },
+  "ctactical/ctactical-ct21-plus": { maker: "Ctactical", versions: ["ct21-plus-ultra200x", "ct21-plus-ultra400x"] },
+  "db-journey/db-weigh-lighter-hugger-30l": {
+    maker: "Db Journey",
+    versions: ["weigh-lighter-hugger-backpack-30l-weigh-darker"],
+    comparison: "hugger-backpack-30l-oatmilk",
+  },
+  "evergoods/evergoods-civic-travel-bag-26l": {
+    maker: "Evergoods",
+    versions: ["civic-travel-bag-26l-ultra"],
+    comparison: "civic-travel-bag-26l",
+  },
+  "matador/matador-edx": {
+    maker: "Matador",
+    collab: "Carryology",
+    versions: ["matador-x-carryology-edx-ultra-backpack"],
+  },
+  "tortuga/tortuga-superlite-backpack": { maker: "Tortuga", versions: ["superlite-backpack"] },
+  "tortuga/tortuga-superlite-daily": { maker: "Tortuga", versions: ["superlite-daily"] },
+  "ula-equipment/ula-cicada-22l": {
+    maker: "ULA Equipment",
+    versions: ["ultra-cicada", "ultra-cicada-ewp", "ultra-muse-cicada-ewp"],
+    comparison: "x50-cicada",
+  },
+  "ula-equipment/ula-dragonfly-30l": {
+    maker: "ULA Equipment",
+    versions: ["30l-dragonfly-pass-thru", "30l-patchless-ultra-dragonfly", "30l-ultra-dragonfly"],
+  },
+  "ula-equipment/ula-dragonfly-36l": {
+    maker: "ULA Equipment",
+    versions: ["36l-dragonfly-pass-thru", "36l-patchless-ultra-dragonfly", "36l-ultra-dragonfly"],
+  },
+};
+
 describe("the export CLI lists the data files it read, for the build graph (35 r9, P1)", () => {
   it("writes every data file it read, as absolute paths inside data/, beside the export", async () => {
     const { spawnSync } = await import("node:child_process");
@@ -1903,7 +1952,10 @@ describe("the export CLI lists the data files it read, for the build graph (35 r
       for (const file of ["sources.yaml", "brands.yaml", "materials.yaml", "sections/uhmwpe-backpacks.yaml"]) {
         expect(inputs).toContain(`${data}${file}`);
       }
-      expect(inputs.filter((path) => path.startsWith(`${data}bags/`)).length).toBe(18);
+      const files = globSync("bags/*/*.yaml", { cwd: data })
+        .map((file) => data + file)
+        .sort(byCodeUnit);
+      expect(inputs.filter((path) => path.startsWith(`${data}bags/`)).sort(byCodeUnit)).toEqual(files);
     } finally {
       rmSync(out, { recursive: true, force: true });
     }
@@ -2636,10 +2688,39 @@ describe("readPublicExport on the repository's data", () => {
   const catalogue = readPublicExport(repo);
   const builds = catalogue.models.flatMap((m) => m.builds);
 
-  it("exports 18 models and 26 builds, all listed, through the strict schema", () => {
-    expect(catalogue.models).toHaveLength(18);
-    expect(builds).toHaveLength(26);
-    expect(catalogue.listing.flatMap((m) => m.builds)).toHaveLength(26);
+  const paths = Object.keys(approved);
+  it("has exactly the approved bag files and versions", () => {
+    const dir = join(repo, "data/bags");
+    const files = paths.map((path) => `${path}.yaml`).sort(byCodeUnit);
+    expect(globSync("*/*.yaml", { cwd: dir }).sort(byCodeUnit)).toEqual(files);
+    // A comparison without a weight is absent from the export. Check its ID at the file too.
+    for (const [path, { versions, comparison }] of Object.entries(approved)) {
+      const file = parseYaml(readFileSync(join(dir, `${path}.yaml`), "utf8")) as {
+        model: { id: string };
+        variants: { id: string }[];
+      };
+      expect(file.model.id).toBe(basename(path));
+      const ids = comparison ? [...versions, comparison] : [...versions];
+      expect(file.variants.map((v) => v.id).sort(byCodeUnit), path).toEqual(ids.sort(byCodeUnit));
+    }
+  });
+
+  it("exports and lists exactly the approved bags and versions through the strict schema", () => {
+    const slugs = paths.map((path) => basename(path)).sort(byCodeUnit);
+    for (const models of [catalogue.models, catalogue.listing]) {
+      expect(models.map((m) => m.slug).sort(byCodeUnit)).toEqual(slugs);
+      for (const [path, { maker, collab, versions, comparison }] of Object.entries(approved)) {
+        const model = models.find((m) => m.slug === basename(path));
+        expect(model?.brand, path).toBe(maker);
+        expect(model?.collab, path).toBe(collab);
+        const builds = model?.builds ?? [];
+        expect(builds.map((b) => b.slug).sort(byCodeUnit), path).toEqual(versions);
+        for (const build of builds) {
+          const weights = build.otherBuilds.filter((b) => b.comparisonOnly).map((b) => b.slug);
+          expect(weights, build.slug).toEqual(comparison ? [comparison] : []);
+        }
+      }
+    }
     expect(publicCatalogueSchema.parse(catalogue)).toEqual(catalogue);
   });
 
@@ -2694,18 +2775,9 @@ describe("readPublicExport on the repository's data", () => {
     expect(withheld.filter((w) => w.reason === "no-source")).toEqual([]);
   });
 
-  it("lists the nine makers of exported models, Carryology (the EDX's collaborator) among them (F-8)", () => {
-    expect(catalogue.references.makers.map((m) => m.name)).toEqual([
-      "ALPAKA",
-      "Aer",
-      "Carryology",
-      "Ctactical",
-      "Db Journey",
-      "Evergoods",
-      "Matador",
-      "Tortuga",
-      "ULA Equipment",
-    ]);
+  it("lists each maker and collaborator of the exported bags once, in order (F-8)", () => {
+    const names = catalogue.models.flatMap((m) => (m.collab ? [m.brand, m.collab] : [m.brand]));
+    expect(catalogue.references.makers.map((m) => m.name)).toEqual([...new Set(names)].sort(byCodeUnit));
   });
 
   it("flags the two Aer comparison weights as converted", () => {
@@ -2789,7 +2861,7 @@ describe("readPublicExport on the repository's data", () => {
     expect(ignored).toMatch(/^\/data\/my-notes\.yaml$/m);
   });
 
-  it("exports all 26 listed cards, all 18 approved pitch lines, and the verified card fact counts", () => {
+  it("exports every listed card, all approved pitch lines, and the verified card fact counts", () => {
     const approvedPitches: Record<string, string> = {
       "aer-city-pack-2":
         "The smallest in Aer's iconic City Pack line, for commuting with a laptop and essentials. Its harness is made for all-day wear, and its full-length admin panel is unique in the line.",

@@ -1,26 +1,40 @@
+import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { scrollDrawings } from "./drawing-scroll.ts";
+import { backpackCards, scrollDrawings } from "./drawing-scroll.ts";
 import { gotoReady } from "./ready.ts";
 
-const next = "#bag-db-weigh-lighter-hugger-30l .draw img";
-const first = "#bag-matador-edx";
+async function drawingPair(page: Page, filter = false) {
+  const [lead, ...rest] = await backpackCards(page);
+  const later = rest.find((card) => !filter || card.litres !== lead?.litres);
+  if (!lead?.back || !lead.iso || !later?.front) throw Error("Missing backpack drawings");
+  return {
+    first: `#${lead.id}`,
+    backPath: lead.back,
+    isoPath: lead.iso,
+    target: `#${later.id}`,
+    next: `#${later.id} .draw img`,
+    nextPath: later.front.slice(0, later.front.lastIndexOf("/") + 1),
+    litres: later.litres,
+  };
+}
 
 for (const action of ["load", "error", "nearby", "jump", "filter", "sort", "fallback"]) {
   test(`later backpack drawings wait for the first card until ${action}`, async ({ page }, info) => {
     await page.setViewportSize({ width: info.project.name.startsWith("phone") ? 390 : 1280, height: 900 });
+    const { first, next, backPath, isoPath, nextPath, litres } = await drawingPair(page, action === "filter");
     const blocked = Promise.withResolvers<void>();
     const later: string[] = [];
     page.on("request", (request) => {
-      if (request.url().includes("/drawings/wlh30/")) later.push(request.url());
+      if (request.url().includes(nextPath)) later.push(request.url());
     });
     // An error must release the row even when another image never settles.
-    if (action === "error") await page.route("**/edx-sketch-iso.svg", () => {});
-    await page.route("**/edx-sketch-back.svg", async (route) => {
+    if (action === "error") await page.route(isoPath, () => {});
+    await page.route(backPath, async (route) => {
       await blocked.promise;
       if (action === "error") await route.abort();
       else await route.continue();
     });
-    const query = action === "filter" ? "?volume=30-34" : action === "sort" ? "?sort=weight-desc" : "";
+    const query = action === "filter" ? `?volume=${litres}-${litres}` : action === "sort" ? "?sort=weight-desc" : "";
     await gotoReady(page, `/backpacks${query}`);
     const list = page.locator("[data-facet-list]");
     const images = page.locator(next);
@@ -48,7 +62,7 @@ for (const action of ["load", "error", "nearby", "jump", "filter", "sort", "fall
       } else if (query) {
         await page.locator("[data-facets-apply]").click();
         if (action === "filter") await expect(page.locator(first)).toBeHidden();
-        else await expect(list.locator("li").first()).not.toHaveId("bag-matador-edx");
+        else await expect(list.locator("li").first()).not.toHaveId(first.slice(1));
       } else blocked.resolve();
       await expect(images.first()).toBeVisible();
     } finally {
@@ -57,21 +71,25 @@ for (const action of ["load", "error", "nearby", "jump", "filter", "sort", "fall
   });
 }
 
-test("a direct link to a later backpack bypasses a stalled first card", async ({ page }) => {
-  await page.route("**/edx-sketch-back.svg", () => {});
-  await gotoReady(page, "/backpacks#bag-ula-dragonfly-30l");
-  await expect(page.locator("#bag-ula-dragonfly-30l .draw img").first()).toBeInViewport({ timeout: 3000 });
+test("a direct link to the last backpack bypasses a stalled first card", async ({ page }) => {
+  const [first, ...later] = await backpackCards(page);
+  const last = later.at(-1);
+  if (!first?.back || !last) throw Error("Missing first or last backpack");
+  await page.route(first.back, () => {});
+  await gotoReady(page, `/backpacks#${last.id}`);
+  await expect(page.locator(`#${last.id} .draw img`).first()).toBeInViewport({ timeout: 3000 });
 });
 
 test("returning to a scrolled listing releases later drawings", async ({ page }) => {
+  const { backPath, next, target } = await drawingPair(page);
   await gotoReady(page, "/backpacks");
   const later = page.locator(next).first();
-  await page.locator("#bag-db-weigh-lighter-hugger-30l").scrollIntoViewIfNeeded();
+  await page.locator(target).scrollIntoViewIfNeeded();
   await expect(later).toBeVisible();
   await later.evaluate((img) => img.scrollIntoView({ block: "center" }));
   await expect(later).toBeInViewport();
   await page.goto("/bags");
-  await page.route("**/edx-sketch-back.svg", () => {});
+  await page.route(backPath, () => {});
   await page.goBack();
   await page.locator('[data-controls="prefs"]').first().waitFor();
   await expect(later).toBeInViewport({ timeout: 3000 });
@@ -80,6 +98,7 @@ test("returning to a scrolled listing releases later drawings", async ({ page })
 test.describe("without scripts", () => {
   test.use({ javaScriptEnabled: false });
   test("later backpack drawings have no gate", async ({ page }) => {
+    const { next } = await drawingPair(page);
     await page.goto("/backpacks");
     await expect(page.locator(next).first()).toBeVisible();
   });
@@ -87,10 +106,12 @@ test.describe("without scripts", () => {
 
 test("a clipped perspective starts without a sideways swipe before the fallback", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 });
+  const { first, next, isoPath } = await drawingPair(page);
   // Model a browser that defers a horizontally clipped lazy image until explicitly requested.
-  await page.route("**/edx-sketch-iso.svg", async (route) => {
+  await page.route(isoPath, async (route) => {
     await page.waitForFunction(
-      () => document.querySelector<HTMLImageElement>("#bag-matador-edx .view-iso img")?.loading === "eager",
+      (selector) => document.querySelector<HTMLImageElement>(selector)?.loading === "eager",
+      `${first} .view-iso img`,
     );
     await route.continue();
   });
@@ -113,12 +134,13 @@ test("the scroll check counts a hidden drawing whose reserved space is visible",
 });
 
 test("finishing the first card while leaving does not start the next card's downloads", async ({ page }) => {
+  const { first, next, backPath, nextPath } = await drawingPair(page);
   const back = Promise.withResolvers<void>();
   const requests: string[] = [];
   page.on("request", (request) => {
-    if (request.url().includes("/drawings/wlh30/")) requests.push(request.url());
+    if (request.url().includes(nextPath)) requests.push(request.url());
   });
-  await page.route("**/edx-sketch-back.svg", async (route) => {
+  await page.route(backPath, async (route) => {
     await back.promise;
     await route.continue();
   });
@@ -136,8 +158,9 @@ test("finishing the first card while leaving does not start the next card's down
 });
 
 test("a page brought back from memory shows the later cards' drawings at once", async ({ page }) => {
+  const { next, backPath } = await drawingPair(page);
   // The first card never finishes, so only the return itself or the five-second fallback can show them.
-  await page.route("**/edx-sketch-back.svg", () => {});
+  await page.route(backPath, () => {});
   await gotoReady(page, "/backpacks");
   await expect(page.locator(next).first()).toBeHidden();
   await page.evaluate(() => window.dispatchEvent(new Event("beforeunload")));

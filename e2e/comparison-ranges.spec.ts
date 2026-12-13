@@ -1,7 +1,6 @@
-import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
-import { loadRenderer } from "../apps/web/build/static-site.ts";
 import { CATALOGUE } from "../apps/web/test/fixtures.ts";
+import { comparisonFixture } from "./comparison-fixture.ts";
 import { gotoReady } from "./ready.ts";
 
 type PublicModel = (typeof CATALOGUE.models)[number];
@@ -40,23 +39,9 @@ test("at 320 px, endpoint annotations and mixed currencies follow the figures in
     builds: [a, b, { ...b, slug: "test-unpriced", shortName: "Unpriced", listPrice: null }],
   };
   const model2 = { ...other, builds: [{ ...(other.builds[0] as PublicBuild), weightGrams: 801 }] };
-  const { render } = await loadRenderer(fileURLToPath(new URL("../apps/web/", import.meta.url)));
-  const body = render({
-    kind: "listing",
-    models: [model, model2],
-    section: CATALOGUE.section,
-    references: CATALOGUE.references,
-    drawings: {},
-  });
-
-  // Use the site's actual CSS and controls with a synthetic catalogue containing states the live records do not have.
   const path = "/uhmwpe-backpacks";
   await page.setViewportSize({ width: 320, height: 900 });
-  await page.route(`**${path}`, async (route) => {
-    const response = await route.fetch();
-    const html = (await response.text()).replace(/<body>[\s\S]*<\/body>/, () => `<body>${body}</body>`);
-    await route.fulfill({ response, body: html });
-  });
+  await comparisonFixture(page, path, [model, model2]);
   await gotoReady(page, path);
 
   const row = page.locator(`#table tbody tr[data-model="${model.slug}"]`);
@@ -87,9 +72,10 @@ test("at 320 px, endpoint annotations and mixed currencies follow the figures in
 
 test("the comparison table keeps the deciding grams in lowercase on a wide screen", async ({ page }) => {
   await page.setViewportSize({ width: 1000, height: 900 });
+  await comparisonFixture(page, "/uhmwpe-backpacks");
   await gotoReady(page, "/uhmwpe-backpacks");
   await page.getByRole("button", { name: "Imperial", exact: true }).click();
-  const note = page.locator("#table tr[data-model=matador-edx] .u-i").getByText("(520 g each)", { exact: true });
+  const note = page.locator("#table tr[data-model=fold] .u-i").getByText("(520 g each)", { exact: true });
   await expect(note).toBeVisible();
   await expect(note).toHaveCSS("text-transform", "none");
 });

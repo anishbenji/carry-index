@@ -15,7 +15,7 @@ import type { PublicCatalogue } from "../packages/schema/src/public.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 
-test("all18 bag pages stay below14000 bytes with24 synthetic photos each and432 distinct trims", {
+test("all bag pages stay below 14000 bytes with 24 synthetic photos each and distinct trims", {
   tag: "@once",
 }, async ({ request }) => {
   const dir = mkdtempSync(join(tmpdir(), "cj-gallery-size-"));
@@ -24,7 +24,6 @@ test("all18 bag pages stay below14000 bytes with24 synthetic photos each and432 
     const exported = spawnSync("bun", [`${root}packages/pipeline/src/cli/export.ts`, output], { cwd: root });
     expect(exported.status).toBe(0);
     const catalogue = JSON.parse(readFileSync(output, "utf8")) as PublicCatalogue;
-    expect(catalogue.models).toHaveLength(18);
     const models = catalogue.models.map((model, m) => ({
       ...model,
       photos: Array.from({ length: 24 }, (_, n) => {
@@ -61,21 +60,25 @@ test("all18 bag pages stay below14000 bytes with24 synthetic photos each and432 
       }),
     }));
     const photos = models.flatMap((model) => model.photos);
-    expect(photos).toHaveLength(432);
-    expect(new Set(photos.map((photo) => `${photo.trim.left}-${photo.trim.right}`)).size).toBe(432);
+    expect(new Set(photos.map((photo) => `${photo.trim.left}-${photo.trim.right}`)).size).toBe(photos.length);
+    const real = photoRules(catalogue.models);
+    if (catalogue.models.some((model) => model.photos?.length)) expect(real).not.toBe("");
     const styles = photoRules(models);
     const drawings = loadDrawings(root, models).sets;
     const { render } = await loadRenderer(`${root}apps/web/`);
     const pages = sitePages({ ...catalogue, models }, drawings).filter((page) => page.page.kind === "bag");
-    expect(pages).toHaveLength(18);
+    expect(pages.map((p) => p.file).sort((a, b) => a.localeCompare(b))).toEqual(
+      models.map((m) => `bags/${m.slug}.html`).sort((a, b) => a.localeCompare(b)),
+    );
     for (const page of pages) {
       const response = await request.get(`/${page.file.replace(/\.html$/, "")}`);
       expect(response.ok()).toBe(true);
       const built = await response.text();
       const css = /<style>([\s\S]*?)<\/style>/.exec(built)?.[1];
       if (!css) throw Error("Missing built CSS");
+      if (!css.endsWith(real)) throw Error(`Missing generated photo rules in ${page.file}`);
       const html = built
-        .replace(css, css + styles)
+        .replace(css, () => css.slice(0, css.length - real.length) + styles)
         .replace(/<body>[\s\S]*<\/body>/, () => `<body>${render(page.page)}</body>`);
       const bytes = Math.max(
         ...[8, 9].map((level) => gzipSync(html, { level }).length),
