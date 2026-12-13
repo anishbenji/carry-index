@@ -4088,7 +4088,9 @@ describe("pageUnchangedFromBase and loadBaseSite", () => {
 
     expect(mode(base, makeSnap()).warnReason).toBe("identical-to-base");
     expect(mode(base, changed).warnReason).toBeUndefined();
-    expect(mode(base, changed).note).toMatch(/changed from base \(.+\); the two speed budgets will fail/);
+    expect(mode(base, changed).note).toMatch(
+      /changed from base \(.+\); a failed speed budget is not excused as unchanged/,
+    );
     expect(mode(undefined, base)).toEqual({ warnReason: undefined });
     expect(mode(base, undefined)).toEqual({ warnReason: undefined });
     expect(mode(undefined, undefined, "main")).toEqual({ warnReason: "main" });
@@ -4148,7 +4150,7 @@ describe("paired speed-budget comparison against base (ADR-0017 amendment)", () 
     expect(res.ok).toBe(false);
     expect(res.warnings).toEqual([]);
     expect(res.failures).toHaveLength(1);
-    expect(res.failures[0]).toContain("PR median 111 ms vs base median 90 ms (+21 ms");
+    expect(res.failures[0]).toContain("PR median 111 ms vs base median 90 ms (+21.0 ms");
     expect(res.failures[0]).toContain("PR 105 ms, 110 ms, 111 ms, 115 ms, 120 ms");
     expect(res.failures[0]).toContain("base 85 ms, 88 ms, 90 ms, 92 ms, 95 ms");
   });
@@ -4162,7 +4164,7 @@ describe("paired speed-budget comparison against base (ADR-0017 amendment)", () 
     expect(res.ok).toBe(true);
     expect(res.failures).toEqual([]);
     expect(res.warnings).toHaveLength(1);
-    expect(res.warnings[0]).toContain("PR median 110 ms vs base median 90 ms (+20 ms");
+    expect(res.warnings[0]).toContain("PR median 110 ms vs base median 90 ms (+20.0 ms");
     expect(res.warnings[0]).toContain("PR 105 ms, 108 ms, 110 ms, 114 ms, 118 ms");
     expect(res.warnings[0]).toContain("base 85 ms, 88 ms, 90 ms, 92 ms, 95 ms");
   });
@@ -4250,13 +4252,6 @@ describe("paired speed-budget comparison against base (ADR-0017 amendment)", () 
 
   it("accepts --base-root only beside --base-site and refuses it alone or with live/warn flags", () => {
     expect(parseLighthouseArgs(["--base-site", "/tmp/base.json", "--base-root", "/tmp/base"])).toEqual({
-      ok: true,
-      live: undefined,
-      warnReason: undefined,
-      baseSite: "/tmp/base.json",
-      baseRoot: "/tmp/base",
-    });
-    expect(parseLighthouseArgs(["--base-root", "/tmp/base", "--base-site", "/tmp/base.json"])).toEqual({
       ok: true,
       live: undefined,
       warnReason: undefined,

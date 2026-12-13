@@ -85,9 +85,8 @@ import { REPO_ROOT } from "./root.ts";
  * so no setting inherited from another project can change how it runs. Chromium is `CHROME_PATH` when set and not
  * blank, else Playwright's, with its sandbox on except on a GitHub-hosted Linux runner, and able to reach only the
  * measured origin(s) (`chromeFlags`); robots.txt is fetched from that origin, bounded (`lighthouse-config.ts`). The
- * reports go to a temp folder, removed when every check passes or is interrupted, and kept (its path printed) when one
- * fails. Ctrl-C or SIGTERM cancels the request in flight and every later one (the readiness probes and the live
- * checks), interrupts Lighthouse CI's whole process group (`spawnGroup`), so each Lighthouse closes its Chromium, kills
+ * reports go to a temp folder, removed when every check passes and kept (its path printed) when one fails. Ctrl-C or
+ * SIGTERM cancels the request in flight and every later one (the readiness probes and the live checks), interrupts Lighthouse CI's whole process group (`spawnGroup`), so each Lighthouse closes its Chromium, kills
  * what is left of the group after `COLLECT_GRACE_MS`, and stops any local server before the command exits; an
  * interrupted command never passes.
  */
@@ -557,7 +556,7 @@ try {
   }
   if (baseServer !== undefined) await baseServer.stop();
   if (server !== undefined) await server.stop();
-  if (status === 0 || interrupted !== undefined) rmSync(work, { recursive: true, force: true });
+  if (status === 0 && interrupted === undefined) rmSync(work, { recursive: true, force: true });
   else console.error(`lighthouse: reports kept in ${work}`);
 }
 process.exit(interrupted === "SIGINT" ? 130 : interrupted === "SIGTERM" ? 143 : status);

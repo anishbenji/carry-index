@@ -10,8 +10,8 @@
 
 Under the per-page amendment, an unchanged page warns on LCP minus TTFB (under 100 ms on text-led pages) and
 content-page total blocking time (under 50 ms), while a changed page fails on the first pass. On slow GitHub Azure
-runners, unchanged and changed pages alike cross 100 ms on the same run (for example, pull requests #188 and #191 failed
-on Azure at 107 to 134 ms and passed at 78 ms on AWS).
+runners, unchanged and changed pages alike cross 100 ms on the same run (#188 failed at 134 ms; #191 failed at 107 and
+124 ms on Azure, then passed at 78 ms on AWS).
 
 ## Decision
 

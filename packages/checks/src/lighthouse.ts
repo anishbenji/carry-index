@@ -827,7 +827,7 @@ export function judgeComparedCheck(
   const sign = diff >= 0 ? "+" : "";
   const prText = prValues.map(check.format).join(", ");
   const baseText = baseValues.map(check.format).join(", ");
-  const detail = `PR median ${check.format(prMedian)} vs base median ${check.format(baseMedian)} (${sign}${Math.round(diff)} ms; budget ${check.budget}; PR ${prText}; base ${baseText})`;
+  const detail = `PR median ${check.format(prMedian)} vs base median ${check.format(baseMedian)} (${sign}${diff.toFixed(1)} ms; budget ${check.budget}; PR ${prText}; base ${baseText})`;
   if (check.pass(prMedian)) {
     return {
       status: "pass",
@@ -1005,7 +1005,7 @@ export function speedBudgetMode(
     ? { warnReason: "identical-to-base", note: "unchanged from base; the two speed budgets will warn" }
     : {
         warnReason: given,
-        note: `changed from base (${compared.reason}); the two speed budgets will fail as today`,
+        note: `changed from base (${compared.reason}); a failed speed budget is not excused as unchanged`,
       };
 }
 
@@ -1057,22 +1057,15 @@ const WARN_USAGE =
 
 /** Parses `cli/lighthouse.ts` arguments; unknown, conflicting or repeated flags are refused without echoing the value. */
 export function parseLighthouseArgs(args: readonly string[]): LighthouseArgs {
-  if (args[0] === "--base-site" || args[0] === "--base-root") {
-    if (args.length !== 2 && args.length !== 4) return { ok: false, error: WARN_USAGE };
-    let baseSite: string | undefined;
-    let baseRoot: string | undefined;
-    for (let i = 0; i < args.length; i += 2) {
-      const flag = args[i];
-      const value = args[i + 1];
-      if (!value || value.startsWith("-")) return { ok: false, error: WARN_USAGE };
-      if (flag === "--base-site" && baseSite === undefined) baseSite = value;
-      else if (flag === "--base-root" && baseRoot === undefined) baseRoot = value;
-      else return { ok: false, error: WARN_USAGE };
+  if (args[0] === "--base-site") {
+    const file = args[1];
+    if (!file || file.startsWith("-")) return { ok: false, error: WARN_USAGE };
+    if (args.length === 2) return { ok: true, live: undefined, warnReason: undefined, baseSite: file };
+    const root = args[3];
+    if (args.length === 4 && args[2] === "--base-root" && root && !root.startsWith("-")) {
+      return { ok: true, live: undefined, warnReason: undefined, baseSite: file, baseRoot: root };
     }
-    if (baseSite === undefined) return { ok: false, error: WARN_USAGE };
-    return baseRoot === undefined
-      ? { ok: true, live: undefined, warnReason: undefined, baseSite }
-      : { ok: true, live: undefined, warnReason: undefined, baseSite, baseRoot };
+    return { ok: false, error: WARN_USAGE };
   }
   const hasWarn = args[0] === "--warn-speed-budgets";
   const warnReason = hasWarn ? args[1] : undefined;
@@ -1711,17 +1704,12 @@ export function collectArgs(
 }
 
 /**
- * The alternating URL list for paired comparison against base: `rounds` rounds (default 5), each loading the base page
+ * The alternating URL list for paired comparison against base: `COMPARE_ROUNDS` (5) rounds, each loading the base page
  * and the PR page once per page, swapping order every round so runner drift affects both sides evenly.
  */
-export function compareUrls(
-  prOrigin: string,
-  baseOrigin: string,
-  pages: readonly LighthousePage[],
-  rounds = COMPARE_ROUNDS,
-): string[] {
+export function compareUrls(prOrigin: string, baseOrigin: string, pages: readonly LighthousePage[]): string[] {
   const urls: string[] = [];
-  for (let round = 0; round < rounds; round++) {
+  for (let round = 0; round < COMPARE_ROUNDS; round++) {
     const order = round % 2 === 0 ? [baseOrigin, prOrigin] : [prOrigin, baseOrigin];
     for (const page of pages) {
       for (const origin of order) urls.push(`${origin}${page.path}`);
