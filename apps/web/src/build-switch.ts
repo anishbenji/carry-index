@@ -12,15 +12,14 @@
 export const MAX_BUILDS = 20;
 
 /**
- * The element kinds that carry `data-bp`, and how each one displays when its build is chosen. A drawing's height rule
- * (`.dh`, a span) keeps its flex layout: `.dh[data-bp]` outranks `span[data-bp]`. A width or depth rule (`.dw`) needs
- * no rule of its own: a flex item, it shows as a block whatever its display.
+ * The element kinds that carry `data-bp`, and how each one displays when its build is chosen. A drawing's rule
+ * (`.dim`, a span) keeps its flex layout: `.dim[data-bp]` outranks `span[data-bp]`.
  */
 const PARTS = [
   { selector: ".buy", display: "flex" },
   { selector: ".bp", display: "block" },
   { selector: "span", display: "inline" },
-  { selector: ".dh", display: "flex" },
+  { selector: ".dim", display: "flex" },
 ] as const;
 
 /** The most builds any of `models` has: the panes its cards number (`cardBuilds` in `src/Card.tsx`), at least 1. */

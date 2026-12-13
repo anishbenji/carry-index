@@ -376,7 +376,7 @@ plus the CT21 Plus front at 0.8 % and the CT15 Lite front at 1.9 %), get a facto
 bag page multiply the drawn height by it, so their body is drawn the side view's height. Every boxed front and back view
 gets a shift from `baseDrop`, stored as `drop`: the share of its own drawn height it moves so its body base lands on
 the side view's when both stand on one line. The CSP allows no inline style, so the build writes the shifts as rules
-appended to the inlined, hashed listing and bag stylesheets (`baseAlignCss`: `img[src="…"]{translate:0 N%}`); a translate moves
+appended to the inlined, hashed listing and bag stylesheets (`baseAlignCss`: `img[src$="…"]{translate:0 N%}`, none for a shift under 0.2%, which is under half a pixel); a translate moves
 the drawing without moving anything else (no layout shift), and straps may hang into the label gap below. Each
 approved view's box is checked as its drawing loads, whether or not another view is compared with it. A box upside
 down or outside its viewBox, or on a ¾ view, stops the build; so does a box measured on another viewBox (any of the
@@ -385,7 +385,13 @@ body box", so a redrawn view must be measured again. So does a scaled view witho
 approves that view) or a code in either table that `DRAWINGS` does not map. A view the catalogue refuses is never loaded, so its box
 and factor do nothing. The ¾ views are never measured or moved (drawn in perspective), nor is the
 Superlite back (its hip belt hides the base). The drawing files are not changed. The card's height line is as long as
-the published height whatever the front view's factor: a hidden `<svg>` strut of that height sets it. On the bag page
+the published height whatever the front view's factor: a hidden `<svg>` strut of that height sets it. Each width and
+depth line is as long as the size it states at that same scale, and is centred on the bag's body, not on the image:
+`BODY_CENTRES` in `src/drawings.ts` records the body's middle in each front, side and back view, and the drawing's
+width it was measured on (13 Dec 2026). Side pockets count as body; handles, straps, buckles, zip pulls, bungee cords
+and hip belts do not, and a side view's body runs from the back panel's padding to the front panel. A front, side or
+back view with no middle, or a drawing of another width, stops the build, so a new or redrawn view must have it
+measured. Where the drawn body is wider or narrower than its stated size, the line shows the difference. On the bag page
 the drawings are 180 px high times their factor, and the second of a pair moves to a row of its own where the two do
 not fit side by side. `e2e/drawings-scale.spec.ts` checks the rendered result: each card and bag page draws exactly the boxed
 views the build gives that model (from the catalogue export, read by the build's own loader), every boxed view's body
@@ -800,8 +806,8 @@ renders every page and fails on the noun, allowing only the verb phrases it list
   `docs/adr/amendments/0017-live-server-response.md`): Accessibility, Best Practices and SEO 100, Performance 95 or
   more, server response under 100 ms, CLS 0, the blocking-time and LCP minus TTFB budgets, and
   2 or fewer requests before LCP on text-led pages, 3 or fewer on image-led ones. With no argument it serves the
-  sealed build on 127.0.0.1:8828 (run `bun run build` first) and fails on every budget; `--warn-speed-budgets main|live` or `--base-site <file>` downgrades only text-led LCP minus TTFB (under 100 ms) and content-page total blocking time (under 50 ms) to warnings with GitHub annotations (`docs/adr/amendments/0017-two-speed-budgets-warn.md`; per page from what Chromium actually loaded with `--base-site`, `docs/adr/amendments/0017-speed-budgets-page-by-page.md`), while every other check keeps failing. With `--base-url https://<host> --built <folder>` it
-  measures that origin, and fails unless the measured pages, the files they name in a `src` and, after the runs, every same-origin file the runs loaded are that built folder's files before and after the runs. CI runs it on the sealed build (warning on those two budgets only on pushes to `main` or for a measured page whose loaded files, `_redirects`, serving config and normalized `_headers` match base, and failing as today otherwise), and `deploy-public.yml` on
+  sealed build on 127.0.0.1:8828 (run `bun run build` first) and fails on every budget; `--warn-speed-budgets main|live` or `--base-site <file> [--base-root <dir>]` downgrades only text-led LCP minus TTFB (under 100 ms) and content-page total blocking time (under 50 ms) to warnings with GitHub annotations (`docs/adr/amendments/0017-two-speed-budgets-warn.md`; per page from what Chromium actually loaded with `--base-site`, `docs/adr/amendments/0017-speed-budgets-page-by-page.md`; and with `--base-root`, a changed page that fails either budget runs five alternating paired rounds against base on 127.0.0.1:8829 and fails only when its median misses the budget and is more than 20 ms above base, `docs/adr/amendments/0017-speed-budgets-compare-base.md`), while every other check keeps failing. With `--base-url https://<host> --built <folder>` it
+  measures that origin, and fails unless the measured pages, the files they name in a `src` and, after the runs, every same-origin file the runs loaded are that built folder's files before and after the runs. CI runs it on the sealed build (warning on those two budgets on pushes to `main`, for unchanged pages, or for changed pages within 20 ms of base in paired comparison, and failing as today otherwise), and `deploy-public.yml` on
   `carryjournal.com` once each production deploy step has succeeded, with `--warn-speed-budgets live` (docs/deploy.md, "Lighthouse", which also lists the three readings
   the owner accepted on 3 Dec 2026).
 - `bun run copy-check` (`bun run copy-voice` is the old name for it): every built page's reader text against three

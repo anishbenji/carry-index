@@ -42,7 +42,7 @@ export function photoRules(models: readonly PublicModel[]): string {
 
 /** Phone crops still paint the square source at the full tile height. */
 export function photoSizes(): string {
-  return "(min-width: 900px) 187px, min(calc((100vw - 2.5rem - 4px) * 0.78), 22rem)";
+  return "(min-width: 900px) 187px, min(78vw - 2.15rem, 22rem)";
 }
 
 /** Membership uses the same ordered versions as the native card radios. */
