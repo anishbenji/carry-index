@@ -1020,8 +1020,7 @@ th[aria-sort="descending"] .sort-ind::after {
 
 /* Every to-scale view keeps one space below its drawing box: the width line's (`--r`), plus the back view's
    overhang (`--hang`, from the build) where its body stands on the side's base line, so hanging straps clear the
-   line and the label. The back ruler ends at the measured panel base. On the desktop the back pairs with the ¾, which
-   reserves the same space to share its base. */
+   line and the label. On the desktop the back pairs with the ¾, which reserves the same space to share its base. */
 .listing-draw {
   justify-content: flex-start;
   container-type: inline-size;
