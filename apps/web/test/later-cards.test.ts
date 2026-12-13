@@ -130,7 +130,8 @@ describe("the page of a large list", () => {
     expect(cardsOf(html).every((card) => card.hasAttribute("data-model"))).toBe(true);
   });
 
-  it.each([30])("holds 20 full cards and a linked heading for each later bag at %i", (count) => {
+  it("holds 20 full cards and a linked heading for each later bag", () => {
+    const count = 30;
     const files = site(count);
     const html = files.get("backpacks.html") ?? "";
     const root = parsed(html);

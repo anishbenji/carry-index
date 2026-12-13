@@ -17,7 +17,7 @@ export type LaterRow = readonly [
 export interface LaterCards {
   /** How many bags are still without their card. */
   readonly waiting: number;
-  /** Starts the background download; with data saver on, only offers it. */
+  /** Starts the background download; with data saver on, only offers the cards. */
   start(on: {
     /** The bags still to come, once the filters can count them. */
     index: (entries: HTMLElement[], rows: readonly LaterRow[]) => void;
@@ -26,6 +26,8 @@ export interface LaterCards {
     /** The reader pressed the load button. */
     press: () => void;
   }): void;
+  /** Gets what the filters read, unless it is here or on its way. */
+  count(): void;
   /** Whether every card is in the list, once they are or it is clear that they are not coming soon. */
   need(): Promise<boolean>;
   /** Runs `change`, which may alter the list's height, with what a reader below the list sees held still. */
@@ -47,8 +49,6 @@ export function laterCards(doc: Document): LaterCards | undefined {
   const entries = [...list.querySelectorAll<HTMLElement>(".card:not([data-model])")];
   const root = doc.documentElement;
   let on: Parameters<LaterCards["start"]>[0] | undefined;
-  /** The bag the address names: the filters hold on to its element. */
-  const named = view.location.hash.slice(1);
   let waiting = entries.length;
 
   const read = async <T>(kind: "index" | "data"): Promise<T> => {
@@ -58,14 +58,21 @@ export function laterCards(doc: Document): LaterCards | undefined {
     return file as T;
   };
 
-  /** Runs `change` with what the reader is looking at held still, also while the browser settles card heights. */
-  const still = (change: (near?: HTMLElement) => void, among: readonly HTMLElement[] = entries): void => {
+  /** The bag the address names: the filters hold on to its element. */
+  const named = view.location.hash.slice(1);
+
+  /** Runs `change` with what the reader is looking at held still, also while the browser settles card heights. Returns
+   *  what it held. */
+  const still = (
+    change: (near?: HTMLElement) => void,
+    among: readonly HTMLElement[] = entries,
+  ): HTMLElement | undefined => {
     const top = (el: Element) => el.getBoundingClientRect().top;
     const below = [...among, ...doc.querySelectorAll<HTMLElement>("#packs ~ section")];
     const near =
       // The first whose heading is on screen.
       below.find(
-        (el) => (el.firstElementChild ?? el).getBoundingClientRect().bottom > 0 && top(el) < view.innerHeight,
+        (el) => (el.querySelector("h2, h3") ?? el).getBoundingClientRect().bottom > 0 && top(el) < view.innerHeight,
       ) ?? below.findLast((el) => top(el) < 0);
     const spot = (): number | undefined => near && top(near);
     const before = spot();
@@ -82,6 +89,7 @@ export function laterCards(doc: Document): LaterCards | undefined {
       if (--frames) view.requestAnimationFrame(keep);
     };
     keep();
+    return near;
   };
 
   const button = doc.createElement("button");
@@ -100,11 +108,12 @@ export function laterCards(doc: Document): LaterCards | undefined {
     // Made in a document of its own, so no drawing is requested before its card is in the page.
     const made = buildCards(doc.implementation.createHTMLDocument(), cards);
     const pressed = doc.activeElement === button;
-    still((near) => {
+    const held = still((near) => {
       entries.forEach((entry, i) => {
         const card = made[i] as HTMLElement;
         const [head, ...rest] = card.children;
-        // The top row the reader is looking at, or has the focus in, stays as it is and the card grows around it.
+        // The top row the reader is looking at, or has the focus in, stays as it is and the card grows around it. The
+        // others are replaced: browsers count a card that changes size as movement, and a new one not.
         const keep = entry === near || entry.id === named || entry.contains(doc.activeElement);
         if (keep && head) {
           for (const { name, value } of card.attributes) entry.setAttribute(name, value);
@@ -119,7 +128,9 @@ export function laterCards(doc: Document): LaterCards | undefined {
       offer.hidden = true;
     });
     waiting = 0;
-    if (pressed) entries[0]?.querySelector("a")?.focus({ preventScroll: true });
+    // The pressed button has gone, so the focus goes to a card on screen: the one held still, if it was a card.
+    if (pressed)
+      (entries.find((entry) => entry === held) ?? entries.at(-1))?.querySelector<HTMLElement>("h3 a")?.focus();
     // The controls measure every scroll box again on this event, the new cards' included.
     doc.dispatchEvent(new view.Event("contentvisibilityautostatechange"));
     on?.joined();
@@ -134,13 +145,17 @@ export function laterCards(doc: Document): LaterCards | undefined {
     });
   };
 
-  let counted = false;
-  const index = async (): Promise<void> => {
-    if (counted) return;
-    const { rows } = await read<{ rows: readonly LaterRow[] }>("index");
-    counted = true;
-    on?.index(entries, rows);
+  let counted: Promise<void> | undefined;
+  const index = (): Promise<void> => {
+    counted ??= read<{ rows: readonly LaterRow[] }>("index")
+      .then(({ rows }) => on?.index(entries, rows))
+      .catch((error) => {
+        counted = undefined;
+        throw error;
+      });
+    return counted;
   };
+  const count = (): void => void index().catch(() => {});
   let all: Promise<void> | undefined;
   const load = (): Promise<void> => {
     all ??= index()
@@ -163,31 +178,40 @@ export function laterCards(doc: Document): LaterCards | undefined {
       list.after(offer);
       button.addEventListener("click", handlers.press);
       void (async () => {
-        const [, id] = /#(?:place;)?([\w-]+)/.exec(root.dataset.js ?? "") ?? [];
-        const wanted = entries.find((entry) => entry.id === id);
         // The controls first bring a returning reader back to their place, before any card changes.
         for (let frames = 60; frames > 0 && root.dataset.js?.includes("#place;"); frames--)
           await new Promise((resolve) => view.requestAnimationFrame(resolve));
         const { connection } = view.navigator as Navigator & { connection?: { saveData?: boolean } };
         if (connection?.saveData) {
+          count();
           offerLoad();
           return;
         }
-        if (!wanted) {
+        const here = entries.some((entry) => {
+          const { top, bottom } = entry.getBoundingClientRect();
+          return entry.id === named || (bottom > 0 && top < view.innerHeight);
+        });
+        if (!here) {
           const drawings = [...list.querySelectorAll<HTMLImageElement>(".card:first-child img")];
           await Promise.race([pause(DRAWINGS_MS), Promise.all(drawings.map((img) => img.decode().catch(() => {})))]);
         }
         await load().catch(() => {});
       })();
     },
-    still: (change) => still(change, []),
-    need: () =>
-      Promise.race([
+    still: (change) => void still(change, []),
+    count,
+    async need() {
+      // Said on the button too: the status line is some screens above it.
+      button.textContent = "Loading…";
+      const came = await Promise.race([
         load().then(
           () => true,
           () => false,
         ),
         pause(WAIT_MS).then(() => false),
-      ]),
+      ]);
+      if (!came) button.textContent = `${waiting} backpacks didn’t load. Try again`;
+      return came;
+    },
   };
 }

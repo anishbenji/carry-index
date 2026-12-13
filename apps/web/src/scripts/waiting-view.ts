@@ -12,6 +12,8 @@ export interface WaitingView {
   load(): void;
   /** The list has been drawn as chosen. */
   drawn(): void;
+  /** The cards are in: takes back a message that they are not. */
+  joined(): void;
 }
 
 export function waitingView(
@@ -37,6 +39,7 @@ export function waitingView(
   let shown = current();
   // A later request, or a drawn list, outdates the ones before it.
   let request = 0;
+  let failed = false;
 
   const button = doc.createElement("button");
   button.type = "button";
@@ -50,6 +53,7 @@ export function waitingView(
   const load = (): void => {
     const wanted = current();
     const mine = ++request;
+    failed = false;
     count.textContent = "Loading…";
     void later.need().then((came) => {
       if (mine !== request) return;
@@ -57,6 +61,7 @@ export function waitingView(
         later.still(commit);
         return;
       }
+      failed = true;
       shown();
       count.textContent = `${later.waiting} backpacks didn’t load.`;
       button.hidden = false;
@@ -77,8 +82,12 @@ export function waitingView(
     drawn() {
       shown = current();
       request++;
+      failed = false;
       if (doc.activeElement === button) home.focus({ preventScroll: true });
       button.hidden = true;
+    },
+    joined() {
+      if (failed) commit();
     },
   };
 }

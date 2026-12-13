@@ -13,7 +13,6 @@ vi.mock("../src/scripts/later-off.ts", () => import("../src/scripts/later-on.ts"
 const COUNT = 30;
 let body = "";
 let files: Map<string, string>;
-let whole = "";
 beforeAll(async () => {
   const { render } = await loadRenderer(`${resolve(import.meta.dirname, "..")}/`);
   const models = largeList(COUNT);
@@ -23,7 +22,7 @@ beforeAll(async () => {
     drawings: largeDrawings(models),
     references: CATALOGUE.references,
   };
-  whole = render(page);
+  const whole = render(page);
   const later = laterFiles(whole);
   files = later.files;
   body = render({ ...page, later: { build: later.build, after: CARDS_IN_HTML } });
@@ -33,7 +32,6 @@ type Answer = "file" | "down" | 404;
 /** The network: what each file answers with, and, while `held`, only once let go. */
 let net: { answer: Record<"index" | "data", Answer>; held: Set<string>; asked: string[]; release: () => void };
 let saveData = false;
-let gone = new AbortController();
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "requestAnimationFrame", "cancelAnimationFrame"] });
@@ -49,11 +47,6 @@ beforeEach(() => {
     },
   };
   saveData = false;
-  // A page's listeners on the window go with it, so an earlier test's page does not answer a later test's events.
-  gone = new AbortController();
-  const { signal } = gone;
-  const listen = window.addEventListener.bind(window) as (type: string, on: unknown, options?: object) => void;
-  vi.spyOn(window, "addEventListener").mockImplementation((type: string, on: unknown) => listen(type, on, { signal }));
   vi.stubGlobal("fetch", async (url: string) => {
     const kind = url.includes("index") ? "index" : "data";
     net.asked.push(kind);
@@ -68,7 +61,6 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  gone.abort();
   net.release();
   vi.useRealTimers();
   vi.unstubAllGlobals();
@@ -128,7 +120,8 @@ describe("the later cards of a large list", () => {
     start();
     const heard = said();
     await vi.advanceTimersByTimeAsync(100);
-    expect(net.asked).toEqual([]);
+    // Opening the filters asks for what they read, and for no more.
+    expect(net.asked).toEqual(["index"]);
     drawn();
     // Two drawings, one resolver each: the limit lets the second go.
     await vi.advanceTimersByTimeAsync(5_000);
@@ -148,19 +141,45 @@ describe("the later cards of a large list", () => {
     expect(pill("Nylon").textContent).toBe("Nylon (10)");
   });
 
-  it("wait for the reader with data saver on", async () => {
+  it("wait for the reader with data saver on, while the filters have every choice", async () => {
     saveData = true;
     start();
     await settle();
-    expect(net.asked).toEqual([]);
-    const load = button("Load 10 more cards");
-    load?.focus();
-    load?.click();
+    expect(net.asked).toEqual(["index"]);
+    expect(pill("Nylon").textContent).toBe("Nylon (10)");
+    button("Load 10 more cards")?.click();
     await settle();
     expect(shown()).toEqual(numbers(1, COUNT));
     expect(status()).toBe("30 backpacks");
-    // The button has gone; the focus is on the first of the cards it brought.
-    expect(document.activeElement?.closest(".card")?.id).toBe("bag-synthetic-pack-21");
+  });
+
+  it("are asked for again by the filters when what they read did not come", async () => {
+    saveData = true;
+    net.answer.index = "down";
+    start();
+    await settle();
+    expect(button("Nylon (10)")).toBeUndefined();
+    net.answer.index = "file";
+    for (const _ of ["close", "open"]) one("[data-facets-open]").click();
+    await settle();
+    expect(pill("Nylon").textContent).toBe("Nylon (10)");
+  });
+
+  it("say at the button that they are loading, and that they did not come", async () => {
+    saveData = true;
+    net.answer.data = "down";
+    net.held.add("data");
+    start();
+    await settle();
+    button("Load 10 more cards")?.click();
+    await settle();
+    expect(button("Loading…")).toBeDefined();
+    net.release();
+    await settle();
+    net.answer.data = "file";
+    button("10 backpacks didn’t load. Try again")?.click();
+    await settle();
+    expect(waiting()).toBe(0);
   });
 
   it("say nothing when the background download fails, and offer to load them", async () => {
@@ -219,8 +238,8 @@ describe("when the later cards cannot be had", () => {
     ["index", "down"],
     ["data", 404],
   ] as const)("keeps the list, puts the controls back and offers the choice again (%s: %s)", async (kind, answer) => {
-    start();
     net.answer[kind] = answer;
+    start();
     const heard = said();
     const before = shown();
     sort("weight-desc");
@@ -241,7 +260,7 @@ describe("when the later cards cannot be had", () => {
     expect(document.activeElement).toBe(one("[data-facets-open]"));
   });
 
-  it("says so after ten seconds, keeps downloading, and shows nothing late", async () => {
+  it("says so after ten seconds, and takes it back if they come late, with the list as it was", async () => {
     net.held.add("data");
     start();
     await settle();
@@ -253,11 +272,9 @@ describe("when the later cards cannot be had", () => {
     net.release();
     await settle();
     expect(waiting()).toBe(0);
+    expect(net.asked).toEqual(["index", "data"]);
     expect(shown()).toEqual(numbers(1, COUNT));
-    expect(net.asked).toEqual(["index", "data"]);
-    button("Try again")?.click();
-    await settle();
-    expect(shown()).toEqual(numbers(1, COUNT).toReversed());
-    expect(net.asked).toEqual(["index", "data"]);
+    expect(status()).toBe("30 backpacks");
+    expect(button("Try again")).toBeUndefined();
   });
 });

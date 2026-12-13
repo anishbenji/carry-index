@@ -353,6 +353,7 @@ export function initDirectory(doc: Document): void {
 
   const setOpen = (open: boolean): void => {
     if (open) {
+      if (LARGE) later?.count();
       paint ??= build();
       paint();
     }
@@ -436,6 +437,7 @@ export function initDirectory(doc: Document): void {
         rows.forEach((row, i) => {
           rows[i] = rowOf(doc.getElementById(row.el.id) ?? row.el);
         });
+        waiting?.joined();
       },
       press: () => waiting?.load(),
     });

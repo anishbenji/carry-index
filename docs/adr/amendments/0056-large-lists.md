@@ -18,7 +18,7 @@ so it cannot hold many more full cards.
 2. **The browser builds the other cards.** Once the first card's drawings are in, the page's script gets two data files
    from the same build and turns each short entry into the full card, in place. The card is the one the build would have
    written: the data is made from that markup.
-3. **With data saver on, nothing is fetched** until the reader presses "Load … more cards", sorts or filters.
+3. **With data saver on, only the short file the filters read is fetched** until the reader presses "Load … more cards", sorts or filters.
 4. **A sort or filter chosen before the cards are in registers at once** and is drawn once, from the latest choice. If the
    data does not come within 10 seconds, the page says that the cards didn't load and offers "Try again". The list stays as
    it was.
