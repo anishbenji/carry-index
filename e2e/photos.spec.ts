@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Locator } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { DRAWINGS } from "../apps/web/src/drawings.ts";
+import { BODY_BOXES, DRAWINGS } from "../apps/web/src/drawings.ts";
 import { drawingPaint, paintedPixel } from "./drawing-paint.ts";
 import { PHOTO_PAGE, syntheticGallery } from "./photos-fixture.ts";
 import { gotoReady, watch } from "./ready.ts";
@@ -219,13 +219,55 @@ test("trimmed phone photos select their painted resolution at DPR 3", async ({ b
 test("every live bag keeps labels and dimensions eight pixels inside the drawing area", async ({ page }) => {
   test.setTimeout(120_000);
   for (const slug of Object.keys(DRAWINGS)) {
-    for (const width of [320, 360, 390, 430]) {
+    const box = BODY_BOXES[DRAWINGS[slug] ?? ""]?.back;
+    for (const width of [320, 360, 380, 390, 430, 1280]) {
       await page.setViewportSize({ width, height: 900 });
       await gotoReady(page, `/bags/${slug}`);
+      const draw = page.locator("div.card .draw");
+      const context = `${slug} ${width}`;
+      const scales: number[] = [];
+      const heights: number[] = [];
+      const rulers: number[] = [];
       for (const checked of [false, true]) {
         await page.getByRole("checkbox", { name: /Back & ¾ views/ }).setChecked(checked);
-        await checkLabelClearance(page.locator("div.card .draw"), `${slug} ${width} ${checked}`);
+        const images = draw.locator("img:visible");
+        await images.evaluateAll((els) => Promise.all(els.map((el) => (el as HTMLImageElement).decode())));
+        await checkLabelClearance(draw, `${context} ${checked}`);
+        rulers.push(
+          await draw.locator(".dh:visible").evaluateAll((els) => els[0]?.getBoundingClientRect().height ?? 0),
+        );
+        heights.push(await draw.evaluate((el) => el.getBoundingClientRect().height));
+        scales.push(
+          ...(await images.evaluateAll((els) =>
+            els.map((img) => img.getBoundingClientRect().width / Number(img.getAttribute("width"))),
+          )),
+        );
       }
+      const back = draw.locator(".v-bi");
+      expect(await back.locator(".dim:visible").count(), context).toBe(2);
+      expect(rulers[1], context).toBe(rulers[0]);
+      const result = await back.evaluate((pair) => {
+        const images = [...pair.querySelectorAll("img")].map((img) => img.getBoundingClientRect());
+        const labels = [...pair.querySelectorAll(".dim, .vlab")].filter((el) => el.checkVisibility());
+        const ruler = pair.querySelector(".vw:first-child .dh")?.getBoundingClientRect();
+        const image = images[0];
+        if (!ruler || !image || !pair.querySelector(".vw:first-child .dw")) throw Error("Missing back dimensions");
+        return {
+          end: ruler.bottom - image.top,
+          height: image.height,
+          overlaps: labels
+            .filter((label) => {
+              const r = label.getBoundingClientRect();
+              return images.some((i) => r.left < i.right && r.right > i.left && r.top < i.bottom && r.bottom > i.top);
+            })
+            .map((label) => label.textContent),
+        };
+      });
+      expect(result.overlaps, context).toEqual([]);
+      if (box) expect(Math.abs(result.end - (result.height * box[1]) / box[2][3]), context).toBeLessThanOrEqual(1);
+      expect(heights[1], context).toBe(heights[0]);
+      expect(scales, context).toHaveLength(4);
+      expect(Math.max(...scales) / Math.min(...scales) - 1, context).toBeLessThan(0.015);
     }
   }
 });

@@ -7,6 +7,7 @@ import { checklistRows, specFacts } from "./card-facts.ts";
 import { entryTokens, versionTokens } from "./directory.ts";
 import { drawingBand, drawingViews, listingViewHeight, unscaledDrawingHeight, viewSize } from "./drawing-scale.ts";
 import type { Drawing, DrawingSet } from "./drawings.ts";
+import { BODY_BOXES, DRAWINGS } from "./drawings.ts";
 import { fabricGrades, formatFabric, formatGrams } from "./format.ts";
 import {
   CLASS_NAMES,
@@ -436,6 +437,10 @@ function DrawingPanel(props: {
     bag ? (largestView(drawing) === view ? "first" : "next") : undefined;
   const dims = first.dimensionsMm !== null;
   if (!bag) return <ListingDrawingPanel {...props} heightPx={heightPx} />;
+  // As on the listing, the corrected back stands on the side view's body baseline.
+  const boxes = BODY_BOXES[DRAWINGS[props.model.slug] ?? ""];
+  const side = boxes?.side;
+  const gap = boxes?.back && side ? Math.round(heightPx * (1 - side[1] / side[2][3])) : 0;
   return (
     <figure class="draw">
       <Show when={props.drawing} fallback={<p class="no-draw">No drawing yet.</p>}>
@@ -475,12 +480,19 @@ function DrawingPanel(props: {
             <Show when={bag && drawing().back && drawing().iso}>
               <div class="dviews v-bi">
                 <div class="vw">
-                  <View
-                    drawing={drawing().back as Drawing}
-                    caption="Back"
-                    heightPx={heightPx}
-                    alt={`Line-art sketch of the ${props.model.name}, back view`}
-                  />
+                  <div class="im">
+                    <div class="foot">
+                      <svg width="0" height={gap} aria-hidden="true" />
+                      <DimRule builds={props.builds} multi={props.multi} dim="height" kind="dh" strutPx={heightPx} />
+                    </div>
+                    <View
+                      drawing={drawing().back as Drawing}
+                      caption="Back"
+                      heightPx={heightPx}
+                      alt={`Line-art sketch of the ${props.model.name}, back view`}
+                    />
+                  </div>
+                  <DimRule builds={props.builds} multi={props.multi} dim="width" kind="dw" />
                   <span class="vlab" aria-hidden="true">
                     Back
                   </span>
