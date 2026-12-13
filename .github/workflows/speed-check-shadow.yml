@@ -1,7 +1,10 @@
-# Shadow run of the trace-based speed check (docs/adr/amendments/0017-speed-check.md).
+# Shadow run of the trace-based speed check plus 1-run Lighthouse (docs/adr/amendments/0017-speed-check.md).
 # Runs beside ci.yml's 3-run Lighthouse in its own workflow so it never slows or disturbs Lighthouse's timings and
-# never gates a pull request or push to main. Warnings only: the CLI exits 0 and writes a 90-day JSON artifact on a
-# missed limit, a measurement error, or a crash. No credentials and no environment; each action is pinned by commit SHA.
+# never gates a pull request or push to main. Inside the shadow runner, a missed limit, missing controls match,
+# 1-run Lighthouse non-timing failure, measurement error, watchdog timeout (8 min), or crash prints a warning,
+# writes a 90-day JSON artifact, and exits 0. An install, build, gate, or browser-install failure before the runner
+# starts may leave a red shadow run; speed-check:marks reads all runs and attempts from GitHub and lists it.
+# No credentials and no environment; each action is pinned by commit SHA.
 name: speed-check-shadow
 
 on:
@@ -27,7 +30,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: 1
+          # Records the checked-out merge commit (HEAD) and exact base commit (HEAD^1) without a second build.
+          fetch-depth: 2
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .node-version
@@ -44,16 +48,19 @@ jobs:
         run: node packages/deploy/src/bin.ts check apps/web/dist/client
       - name: Install Playwright Chromium
         run: bun x playwright install --with-deps chromium
-      - name: Speed check (shadow, warnings only)
+      - name: Speed check + 1-run Lighthouse (shadow, warnings only)
         env:
-          SPEED_CHECK_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          SPEED_CHECK_RUN_ID: ${{ github.run_id }}
+          SPEED_CHECK_RUN_ATTEMPT: ${{ github.run_attempt }}
+          SPEED_CHECK_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          SPEED_CHECK_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           SPEED_CHECK_EVENT: ${{ github.event_name }}
           SPEED_CHECK_PR: ${{ github.event.pull_request.number }}
-        run: bun run speed-check --warn-only --artifact-out apps/web/dist/speed-check-shadow.json
+        run: bun run speed-check --warn-only --with-lighthouse --artifact-out apps/web/dist/speed-check-shadow.json
       - name: Upload shadow speed-check result (90 days)
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: speed-check-shadow
+          name: speed-check-shadow-a${{ github.run_attempt }}
           path: apps/web/dist/speed-check-shadow.json
           if-no-files-found: warn
           retention-days: 90

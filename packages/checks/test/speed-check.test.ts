@@ -1,14 +1,14 @@
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import type { ShadowRunArtifact, TraceEvent } from "../src/speed-check.ts";
+import type { ShadowRunArtifact } from "../src/shadow.ts";
+import type { TraceEvent } from "../src/speed-check.ts";
 import {
   analyzeTrace,
   assertNavigationResponse,
-  buildShadowArtifact,
-  detectProcessorModel,
   detectRunnerCloud,
   evaluateAwsDrift,
   evaluateSpeedPage,
@@ -16,7 +16,6 @@ import {
   resolveSelectedPages,
   runSpeedCheck,
   SPEED_CHECK_CONSTANTS,
-  summarizeShadowRuns,
 } from "../src/speed-check.ts";
 
 const PID = 1;
@@ -75,7 +74,7 @@ describe("speed-check trace analysis and evaluation", () => {
     expect(evaluated.failures.some((f) => f.includes("scaled LCP-TTFB=150 ms"))).toBe(true);
   });
 
-  it("enforces text (85 ms) vs image (300 ms) limits, 4x sum-TBT, and zero-variance invariants", () => {
+  it("enforces text (85 ms) vs image (300 ms) limits, 4x sum-TBT, zero-variance invariants, and 3/3 controls", () => {
     const base = {
       wallLcpAfterTtfbMs: 70,
       idleWaitMs: 5,
@@ -119,7 +118,27 @@ describe("speed-check trace analysis and evaluation", () => {
       SPEED_CHECK_CONSTANTS.refJsMs,
     );
     expect(missingControls.controlsMatched).toBe(false);
-    expect(missingControls.failures).toContain("controls script did not match filename pattern");
+    expect(missingControls.controlsMatchedLoads).toBe(0);
+    expect(missingControls.totalLoads).toBe(1);
+    expect(missingControls.failures.some((f) => f.includes("controls script did not match filename pattern"))).toBe(
+      true,
+    );
+
+    // Controls must match in every load (3/3), not just 1 of 3.
+    const partialControls = evaluateSpeedPage(
+      { name: "backpacks", path: "/backpacks", lead: "text", listing: true },
+      [
+        { ...base, postFcpTasks: [], controlsMatched: true },
+        { ...base, postFcpTasks: [], controlsMatched: false },
+        { ...base, postFcpTasks: [], controlsMatched: false },
+      ],
+      SPEED_CHECK_CONSTANTS.refBlinkMs,
+      SPEED_CHECK_CONSTANTS.refJsMs,
+    );
+    expect(partialControls.controlsMatched).toBe(false);
+    expect(partialControls.controlsMatchedLoads).toBe(1);
+    expect(partialControls.totalLoads).toBe(3);
+    expect(partialControls.failures.some((f) => f.includes("matched 1/3 loads"))).toBe(true);
 
     const optionalControls = evaluateSpeedPage(
       { name: "backpacks", path: "/backpacks", lead: "text", listing: true },
@@ -192,156 +211,34 @@ describe("speed-check trace analysis and evaluation", () => {
     expect(evaluateAwsDrift(drifted10)).toMatch(/median drift/i);
   });
 
-  it("parses processor model strings and builds shadow run artifacts", () => {
-    expect(detectProcessorModel("processor\t: 0\nmodel name\t: AMD EPYC 9R14 Processor\n")).toBe(
-      "AMD EPYC 9R14 Processor",
-    );
-    expect(detectProcessorModel("no model line here")).not.toBe("");
-
-    const page = evaluateSpeedPage(
-      { name: "backpacks", path: "/backpacks", lead: "text", listing: true },
-      [
-        {
-          wallLcpAfterTtfbMs: 30,
-          idleWaitMs: 4,
-          preLcpBlinkMs: 18,
-          preLcpJsMs: 2,
-          totalBlinkMs: 22,
-          totalJsMs: 10,
-          maxTimerWaitMs: 0,
-          forcedReflowPrePaint: 0,
-          controlsMatched: true,
-          postFcpTasks: [],
-          blockingCount: 0,
-          preloadFonts: 0,
-          fontBlockRules: 0,
-        },
-      ],
-      SPEED_CHECK_CONSTANTS.refBlinkMs,
-      SPEED_CHECK_CONSTANTS.refJsMs,
-    );
-
-    const artifact = buildShadowArtifact({
-      commit: "abc1234",
-      event: "pull_request",
-      prNumber: 150,
-      cloud: "AWS",
-      cpuModel: "AMD EPYC 9R14 Processor",
-      recordedAt: "2026-12-13T10:00:00.000Z",
-      result: {
-        ok: true,
-        cloud: "AWS",
-        cpuModel: "AMD EPYC 9R14 Processor",
-        calBlinkMs: 24.5,
-        calJsMs: 16.5,
-        calSamples: [{ blinkMs: 24.5, jsMs: 16.5 }],
-        pages: [page],
-      },
-    });
-
-    expect(artifact.version).toBe(1);
-    expect(artifact.prNumber).toBe(150);
-    expect(artifact.calBlinkMs).toBe(24.5);
-    expect(artifact.calJsMs).toBe(16.5);
-    expect(artifact.refBlinkMs).toBe(24.01);
-    expect(artifact.refJsMs).toBe(16.72);
-    expect(artifact.blinkDiffPct).toBe(2.04);
-    expect(artifact.jsDiffPct).toBe(-1.32);
-    expect(artifact.pages).toHaveLength(1);
-    expect(artifact.errors).toEqual([]);
-  });
-
-  it("summarizes shadow runs against switch-over marks and calls evaluateAwsDrift", () => {
-    const mkRun = (
-      i: number,
-      cloud: "AWS" | "Azure",
-      blinkMs: number,
-      jsMs: number,
-      opts?: { prNumber?: number | null; pageFailure?: string; error?: string },
-    ): ShadowRunArtifact => ({
-      version: 1,
-      recordedAt: "2026-12-13T10:00:00.000Z",
-      commit: `sha${i}`,
-      event: opts?.prNumber === null ? "push" : "pull_request",
-      prNumber: opts?.prNumber === undefined ? i + 1 : opts.prNumber,
-      cloud,
-      cpuModel: "AMD EPYC 9R14 Processor",
-      refBlinkMs: SPEED_CHECK_CONSTANTS.refBlinkMs,
-      refJsMs: SPEED_CHECK_CONSTANTS.refJsMs,
-      calBlinkMs: opts?.error ? null : blinkMs,
-      calJsMs: opts?.error ? null : jsMs,
-      blinkDiffPct: opts?.error ? null : Number((((blinkMs - 24.01) / 24.01) * 100).toFixed(2)),
-      jsDiffPct: opts?.error ? null : Number((((jsMs - 16.72) / 16.72) * 100).toFixed(2)),
-      ok: !opts?.pageFailure && !opts?.error,
-      pages: opts?.error
-        ? []
-        : [
-            {
-              page: { name: "backpacks", path: "/backpacks", lead: "text", listing: true },
-              scaledLcpMs: 20,
-              lcpLimitMs: 85,
-              scaledTbtMs: 0,
-              wallLcpMs: 20,
-              idleWaitMs: 4,
-              preLcpBlinkMs: 14,
-              preLcpJsMs: 2,
-              maxTimerWaitMs: 0,
-              forcedReflowPrePaint: 0,
-              blockingCount: 0,
-              preloadFonts: 0,
-              fontBlockRules: 0,
-              controlsMatched: true,
-              failures: opts?.pageFailure ? [opts.pageFailure] : [],
-            },
-          ],
-      errors: opts?.error ? [opts.error] : [],
-    });
-
-    const readyRuns: ShadowRunArtifact[] = [
-      ...Array.from({ length: 10 }, (_, i) => mkRun(i, "AWS", 24.1, 16.7)),
-      ...Array.from({ length: 15 }, (_, i) => mkRun(i + 10, "Azure", 29.0, 21.0)),
-    ];
-    const ready = summarizeShadowRuns(readyRuns);
-    expect(ready.distinctPrs).toBe(25);
-    expect(ready.awsRuns).toBe(10);
-    expect(ready.runsWithPageFailures).toBe(0);
-    expect(ready.measurementErrors).toBe(0);
-    expect(ready.awsDriftWarning).toBeUndefined();
-    expect(ready.readyForPr2).toBe(true);
-
-    const driftedRuns: ShadowRunArtifact[] = [
-      ...Array.from({ length: 10 }, (_, i) => mkRun(i, "AWS", 26.2, 16.7)),
-      ...Array.from({ length: 15 }, (_, i) => mkRun(i + 10, "Azure", 29.0, 21.0)),
-    ];
-    const drifted = summarizeShadowRuns(driftedRuns);
-    expect(drifted.awsDriftWarning).toMatch(/median drift/i);
-    expect(drifted.readyForPr2).toBe(false);
-
-    const errored = summarizeShadowRuns([
-      ...readyRuns,
-      mkRun(99, "AWS", 24.0, 16.7, { prNumber: null, error: "HTTP 500" }),
-    ]);
-    expect(errored.measurementErrors).toBe(1);
-    expect(errored.readyForPr2).toBe(false);
-  });
-
-  it("exits 0 with a warning and shadow artifact in --warn-only mode on measurement error or crash", () => {
+  it("exits 0 with a warning and v2 shadow artifact in --warn-only mode on measurement error, crash, or watchdog timeout", async () => {
     const dir = mkdtempSync(join(tmpdir(), "speed-check-warn-"));
     const cli = join(import.meta.dirname, "../src/cli/speed-check.ts");
     const baseEnv = { ...process.env, GITHUB_ACTIONS: "" };
+    const hangServer = createServer(() => {
+      // Intentionally accept TCP connections and never reply to trigger the CLI watchdog.
+    });
+    await new Promise<void>((resolve) => hangServer.listen(0, "127.0.0.1", () => resolve()));
+    const hangPort = (hangServer.address() as { port: number }).port;
     try {
       const errArtifact = join(dir, "err.json");
       const errProc = spawnSync(
         "bun",
         [cli, "--warn-only", "--pages", "/does-not-exist", "--artifact-out", errArtifact],
         {
-          env: { ...baseEnv, SPEED_CHECK_SHA: "deadbeef", SPEED_CHECK_PR: "42", SPEED_CHECK_EVENT: "pull_request" },
+          env: {
+            ...baseEnv,
+            SPEED_CHECK_HEAD_SHA: "a".repeat(40),
+            SPEED_CHECK_PR: "42",
+            SPEED_CHECK_EVENT: "pull_request",
+          },
           encoding: "utf8",
         },
       );
       expect(errProc.status).toBe(0);
       expect(errProc.stdout).toContain("warning:");
       const parsedErr = JSON.parse(readFileSync(errArtifact, "utf8")) as ShadowRunArtifact;
+      expect(parsedErr.version).toBe(2);
       expect(parsedErr.ok).toBe(false);
       expect(parsedErr.prNumber).toBe(42);
       expect(parsedErr.errors.length).toBeGreaterThan(0);
@@ -354,7 +251,7 @@ describe("speed-check trace analysis and evaluation", () => {
           env: {
             ...baseEnv,
             CHROME_PATH: "/nonexistent/chrome-binary-for-test",
-            SPEED_CHECK_SHA: "cafebabe",
+            SPEED_CHECK_HEAD_SHA: "b".repeat(40),
             SPEED_CHECK_EVENT: "push",
           },
           encoding: "utf8",
@@ -363,9 +260,44 @@ describe("speed-check trace analysis and evaluation", () => {
       expect(crashProc.status).toBe(0);
       expect(crashProc.stdout).toContain("warning:");
       const parsedCrash = JSON.parse(readFileSync(crashArtifact, "utf8")) as ShadowRunArtifact;
+      expect(parsedCrash.version).toBe(2);
       expect(parsedCrash.ok).toBe(false);
       expect(parsedCrash.errors.length).toBeGreaterThan(0);
+
+      // Watchdog timeout fires before the job limit, writes an error record, and exits 0.
+      const hangArtifact = join(dir, "timeout.json");
+      const hangProc = spawnSync(
+        "bun",
+        [
+          cli,
+          "--warn-only",
+          "--pages",
+          "/backpacks",
+          "--base-url",
+          `http://127.0.0.1:${hangPort}`,
+          "--artifact-out",
+          hangArtifact,
+        ],
+        {
+          env: {
+            ...baseEnv,
+            SPEED_CHECK_TIMEOUT_MS: "1200",
+            SPEED_CHECK_HEAD_SHA: "c".repeat(40),
+            SPEED_CHECK_EVENT: "pull_request",
+            SPEED_CHECK_PR: "99",
+          },
+          encoding: "utf8",
+          timeout: 10_000,
+        },
+      );
+      expect(hangProc.status).toBe(0);
+      expect(hangProc.stdout).toContain("timeout");
+      const parsedHang = JSON.parse(readFileSync(hangArtifact, "utf8")) as ShadowRunArtifact;
+      expect(parsedHang.version).toBe(2);
+      expect(parsedHang.ok).toBe(false);
+      expect(parsedHang.errors.some((e) => e.includes("timeout"))).toBe(true);
     } finally {
+      hangServer.close();
       rmSync(dir, { recursive: true, force: true });
     }
   });

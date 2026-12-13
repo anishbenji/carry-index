@@ -1,5 +1,4 @@
 import { readFileSync } from "node:fs";
-import { cpus } from "node:os";
 import type { Browser } from "@playwright/test";
 import { chromium } from "@playwright/test";
 import type { LighthousePage } from "./lighthouse.ts";
@@ -88,178 +87,18 @@ export interface PageSpeedResult {
   preloadFonts: number;
   fontBlockRules: number;
   controlsMatched: boolean;
+  controlsMatchedLoads: number;
+  totalLoads: number;
   failures: string[];
 }
 
 export interface SpeedCheckResult {
   ok: boolean;
   cloud: RunnerCloud;
-  cpuModel: string;
   calBlinkMs: number;
   calJsMs: number;
   calSamples: Array<{ blinkMs: number; jsMs: number }>;
   pages: PageSpeedResult[];
-}
-
-export interface ShadowRunArtifact {
-  version: 1;
-  recordedAt: string;
-  commit: string;
-  event: string;
-  prNumber: number | null;
-  cloud: RunnerCloud;
-  cpuModel: string;
-  refBlinkMs: number;
-  refJsMs: number;
-  calBlinkMs: number | null;
-  calJsMs: number | null;
-  blinkDiffPct: number | null;
-  jsDiffPct: number | null;
-  ok: boolean;
-  pages: PageSpeedResult[];
-  errors: string[];
-}
-
-export interface SwitchoverMarksSummary {
-  totalRuns: number;
-  distinctPrs: number;
-  targetPrs: number;
-  awsRuns: number;
-  targetAwsRuns: number;
-  runsWithPageFailures: number;
-  failedPageRows: Array<{ commit: string; prNumber: number | null; path: string; failures: string[] }>;
-  measurementErrors: number;
-  awsMedianBlinkMs: number | null;
-  awsMedianJsMs: number | null;
-  awsBlinkDiffPct: number | null;
-  awsJsDiffPct: number | null;
-  awsDriftWarning: string | undefined;
-  readyForPr2: boolean;
-  blockers: string[];
-}
-
-export function detectProcessorModel(cpuinfoText?: string): string {
-  let text = cpuinfoText;
-  if (text === undefined && process.platform === "linux") {
-    try {
-      text = readFileSync("/proc/cpuinfo", "utf8");
-    } catch {
-      text = undefined;
-    }
-  }
-  if (text !== undefined) {
-    const match = /^model name\s*:\s*(.+)$/m.exec(text);
-    if (match?.[1]) return match[1].trim();
-  }
-  return cpus()[0]?.model.trim() || "unknown";
-}
-
-export function buildShadowArtifact(opts: {
-  commit: string;
-  event: string;
-  prNumber: number | null;
-  cloud: RunnerCloud;
-  cpuModel: string;
-  result?: SpeedCheckResult | undefined;
-  errors?: readonly string[] | undefined;
-  recordedAt?: string | undefined;
-}): ShadowRunArtifact {
-  const { refBlinkMs, refJsMs } = SPEED_CHECK_CONSTANTS;
-  const calBlinkMs = opts.result?.calBlinkMs ?? null;
-  const calJsMs = opts.result?.calJsMs ?? null;
-  const blinkDiffPct = calBlinkMs === null ? null : Number((((calBlinkMs - refBlinkMs) / refBlinkMs) * 100).toFixed(2));
-  const jsDiffPct = calJsMs === null ? null : Number((((calJsMs - refJsMs) / refJsMs) * 100).toFixed(2));
-  const errors = [...(opts.errors ?? [])];
-  const pages = opts.result?.pages ?? [];
-  const ok = errors.length === 0 && opts.result !== undefined && opts.result.ok;
-  return {
-    version: 1,
-    recordedAt: opts.recordedAt ?? new Date().toISOString(),
-    commit: opts.commit,
-    event: opts.event,
-    prNumber: opts.prNumber,
-    cloud: opts.cloud,
-    cpuModel: opts.cpuModel,
-    refBlinkMs,
-    refJsMs,
-    calBlinkMs,
-    calJsMs,
-    blinkDiffPct,
-    jsDiffPct,
-    ok,
-    pages,
-    errors,
-  };
-}
-
-export function summarizeShadowRuns(runs: readonly ShadowRunArtifact[]): SwitchoverMarksSummary {
-  const targetPrs = 25;
-  const targetAwsRuns = SPEED_CHECK_CONSTANTS.medianAwsMinRuns;
-  const sorted = [...runs].sort((a, b) => a.recordedAt.localeCompare(b.recordedAt));
-  const prs = new Set<number>();
-  const awsCalRuns: Array<{ calBlinkMs: number; calJsMs: number }> = [];
-  const failedPageRows: SwitchoverMarksSummary["failedPageRows"] = [];
-  let runsWithPageFailures = 0;
-  let measurementErrors = 0;
-
-  for (const r of sorted) {
-    if (r.prNumber !== null) prs.add(r.prNumber);
-    if (r.cloud === "AWS" && r.calBlinkMs !== null && r.calJsMs !== null) {
-      awsCalRuns.push({ calBlinkMs: r.calBlinkMs, calJsMs: r.calJsMs });
-    }
-    if (r.errors.length > 0) measurementErrors++;
-    const pageFails = r.pages.filter((p) => p.failures.length > 0);
-    if (pageFails.length > 0) {
-      runsWithPageFailures++;
-      for (const p of pageFails) {
-        failedPageRows.push({ commit: r.commit, prNumber: r.prNumber, path: p.page.path, failures: p.failures });
-      }
-    }
-  }
-
-  const recentAws = awsCalRuns.slice(-targetAwsRuns);
-  const awsMedianBlinkMs =
-    recentAws.length >= targetAwsRuns ? Number(median(recentAws.map((r) => r.calBlinkMs)).toFixed(2)) : null;
-  const awsMedianJsMs =
-    recentAws.length >= targetAwsRuns ? Number(median(recentAws.map((r) => r.calJsMs)).toFixed(2)) : null;
-  const awsBlinkDiffPct =
-    awsMedianBlinkMs === null
-      ? null
-      : Number(
-          (((awsMedianBlinkMs - SPEED_CHECK_CONSTANTS.refBlinkMs) / SPEED_CHECK_CONSTANTS.refBlinkMs) * 100).toFixed(2),
-        );
-  const awsJsDiffPct =
-    awsMedianJsMs === null
-      ? null
-      : Number((((awsMedianJsMs - SPEED_CHECK_CONSTANTS.refJsMs) / SPEED_CHECK_CONSTANTS.refJsMs) * 100).toFixed(2));
-  const awsDriftWarning = evaluateAwsDrift(recentAws);
-
-  const blockers: string[] = [];
-  if (prs.size < targetPrs) blockers.push(`need ${targetPrs - prs.size} more distinct PRs (${prs.size}/${targetPrs})`);
-  if (awsCalRuns.length < targetAwsRuns) {
-    blockers.push(`need ${targetAwsRuns - awsCalRuns.length} more AWS runs (${awsCalRuns.length}/${targetAwsRuns})`);
-  }
-  if (runsWithPageFailures > 0) blockers.push(`${runsWithPageFailures} run(s) had page failures (verify if unchanged)`);
-  if (measurementErrors > 0) blockers.push(`${measurementErrors} measurement/crash error(s) (limit 0)`);
-  if (awsDriftWarning) blockers.push(awsDriftWarning);
-
-  return {
-    totalRuns: runs.length,
-    distinctPrs: prs.size,
-    targetPrs,
-    awsRuns: awsCalRuns.length,
-    targetAwsRuns,
-    runsWithPageFailures,
-    failedPageRows,
-    measurementErrors,
-    awsMedianBlinkMs,
-    awsMedianJsMs,
-    awsBlinkDiffPct,
-    awsJsDiffPct,
-    awsDriftWarning,
-    readyForPr2: blockers.length === 0,
-    blockers,
-  };
 }
 
 export function detectRunnerCloud(dmiText?: string): RunnerCloud {
@@ -588,7 +427,8 @@ export function evaluateSpeedPage(
   const blockingCount = Math.max(...runs.map((r) => r.blockingCount));
   const preloadFonts = Math.max(...runs.map((r) => r.preloadFonts));
   const fontBlockRules = Math.max(...runs.map((r) => r.fontBlockRules));
-  const controlsMatched = runs.some((r) => r.controlsMatched);
+  const controlsMatchedLoads = runs.filter((r) => r.controlsMatched).length;
+  const controlsMatched = runs.length > 0 && controlsMatchedLoads === runs.length;
 
   const failures: string[] = [];
   if (scaledLcpMs >= lcpLimitMs) failures.push(`scaled LCP-TTFB=${scaledLcpMs} ms (limit <${lcpLimitMs} ms)`);
@@ -599,7 +439,11 @@ export function evaluateSpeedPage(
   if (blockingCount > 0) failures.push(`render-blocking requests=${blockingCount} (limit 0)`);
   if (preloadFonts > 0) failures.push(`font preload links=${preloadFonts} (limit 0)`);
   if (fontBlockRules > 0) failures.push(`font-display:block rules=${fontBlockRules} (limit 0)`);
-  if (expectControls && !controlsMatched) failures.push("controls script did not match filename pattern");
+  if (expectControls && !controlsMatched) {
+    failures.push(
+      `controls script did not match filename pattern (matched ${controlsMatchedLoads}/${runs.length} loads)`,
+    );
+  }
 
   return {
     page,
@@ -616,6 +460,8 @@ export function evaluateSpeedPage(
     preloadFonts,
     fontBlockRules,
     controlsMatched,
+    controlsMatchedLoads,
+    totalLoads: runs.length,
     failures,
   };
 }
@@ -637,8 +483,15 @@ async function measureOne(browser: Browser, url: string, isCal: boolean) {
     cdp.on("Tracing.dataCollected", (chunk) => {
       traceEvents.push(...(chunk.value as unknown as TraceEvent[]));
     });
-    const traceDone = new Promise<void>((resolve) => {
-      cdp.once("Tracing.tracingComplete", () => resolve());
+    const traceDone = new Promise<void>((resolve, reject) => {
+      const timer = setTimeout(
+        () => reject(new Error(`Measurement error on ${url}: Tracing.tracingComplete timed out after 15000 ms`)),
+        15_000,
+      );
+      cdp.once("Tracing.tracingComplete", () => {
+        clearTimeout(timer);
+        resolve();
+      });
     });
     await cdp.send("Tracing.start", { categories: TRACE_CATEGORIES, transferMode: "ReportEvents" });
 
@@ -710,7 +563,6 @@ export async function runSpeedCheck(opts: {
   const pages = opts.pages ?? LIGHTHOUSE_PAGES;
   if (pages.length === 0) throw new Error("speed-check: page list is empty");
   const cloud = detectRunnerCloud();
-  const cpuModel = detectProcessorModel();
   const runsPerPage = Math.max(1, opts.runsPerPage ?? SPEED_CHECK_CONSTANTS.runsPerPage);
   const baseUrl = opts.baseUrl.replace(/\/$/, "");
   const calServer = Bun.serve({
@@ -753,7 +605,6 @@ export async function runSpeedCheck(opts: {
     return {
       ok: results.every((r) => r.failures.length === 0),
       cloud,
-      cpuModel,
       calBlinkMs,
       calJsMs,
       calSamples,
