@@ -41,7 +41,9 @@ function lines(centres: typeof CENTRES) {
             words.selectNodeContents(value.parentElement);
             words.setStartBefore(value);
           }
-          return [words, ...el.querySelectorAll("svg")].map((part) => part.getBoundingClientRect());
+          // The height line is its rule's border; a width line is an `svg`.
+          const drawn = el.matches(".dh") ? [el] : [...el.querySelectorAll("svg")];
+          return [words, ...drawn].map((part) => part.getBoundingClientRect());
         });
       const scale = Math.max(...heights) / mm(height.querySelector("[data-v]"));
       return {
