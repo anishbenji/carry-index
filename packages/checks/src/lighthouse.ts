@@ -1660,16 +1660,70 @@ const LOG_TAIL_LINES = 20;
 
 /**
  * What a failed `lhci collect` prints of its log (`log`, the whole of `lhci.log`): in CI (`CI` or `GITHUB_ACTIONS` is
- * `true`), where the log is public and a line the measured site wrote could carry what URL cutting misses, none of
- * it, only where it is kept; elsewhere its last `LOG_TAIL_LINES` lines (`logTail`).
+ * `true`), where the log is public and a line the measured site wrote could carry what URL cutting misses, only a fixed
+ * reason matched from known Lighthouse/launcher errors with the matched measured page and finished-load count (never
+ * raw log text) plus where `lhci.log` is kept; elsewhere its last `LOG_TAIL_LINES` lines (`logTail`).
  */
-export function collectFailureLines(log: string, env: Readonly<Record<string, string | undefined>>): string[] {
+export function collectFailureLines(
+  log: string,
+  env: Readonly<Record<string, string | undefined>>,
+  pages: readonly LighthousePage[] = LIGHTHOUSE_PAGES,
+): string[] {
   if (env.CI === "true" || env.GITHUB_ACTIONS === "true") {
     return [
+      `lighthouse: collect failed: ${diagnoseCollectFailure(log, pages)}`,
       "lighthouse: Lighthouse CI's output is not printed in CI, as it names URLs the measured site controls; it stays in lhci.log in the reports folder",
     ];
   }
   return logTail(log, LOG_TAIL_LINES).map((line) => `lhci: ${line}`);
+}
+
+const LIGHTHOUSE_ERROR_CODES = new Map(
+  "NO_SPEEDLINE_FRAMES SPEEDINDEX_OF_ZERO NO_SCREENSHOTS INVALID_SPEEDLINE NO_TRACING_STARTED NO_RESOURCE_REQUEST NO_NAVSTART NO_FCP NO_DCL NO_DOCUMENT_REQUEST FAILED_DOCUMENT_REQUEST ERRORED_DOCUMENT_REQUEST INSECURE_DOCUMENT_REQUEST CHROME_INTERSTITIAL_ERROR PAGE_HUNG NOT_HTML TRACING_ALREADY_STARTED PARSING_PROBLEM READ_FAILED PROTOCOL_TIMEOUT DNS_FAILURE CRI_TIMEOUT TARGET_CRASHED INVALID_URL"
+    .split(" ")
+    .map((code) => [code, code] as const),
+);
+
+const COLLECT_ERROR_PATTERNS: readonly (readonly [RegExp, string])[] = [
+  [/Debugger protocol timed out while connecting to Chrome\.|Lighthouse failed with exit code 67\b/, "CRI_TIMEOUT"],
+  [/Unable to connect to Chrome/, "unable to connect to Chrome"],
+  [/waiting for dynamic debugging port in chrome-err\.log/, "Chrome did not open a debugging port"],
+  [/ERR_LAUNCHER_NOT_INSTALLED|No Chrome installations found\./, "Chrome installation not found"],
+  [/TargetCloseError|Target closed|Session closed\./, "Chrome target closed"],
+  [/ConnectionClosedError|Connection closed\./, "Chrome connection closed"],
+  [/Unhandled Rejection\. Reason:/, "unhandled rejection in Lighthouse"],
+  [/No URLs provided to collect/, "no URLs provided to collect"],
+  [/Lighthouse failed with exit code null\b/, "Lighthouse killed by signal"],
+];
+
+/** Classifies a failed `lhci collect` using only fixed constants, measured pages and finished-load count. */
+export function diagnoseCollectFailure(log: string, pages: readonly LighthousePage[] = LIGHTHOUSE_PAGES): string {
+  const text = log.length > 524_288 ? `${log.slice(0, 65_536)}\n${log.slice(-458_752)}` : log;
+  let done = 0;
+  let lastUrl = "";
+  for (const line of text.split(/\r?\n/)) {
+    if (/^Run #\d+\.\.\.done\.$/.test(line)) done++;
+    else if (/^(?:Run #\d+\.\.\.failed!|Error: )/.test(line)) break;
+    else lastUrl = /^Running Lighthouse \d+ time\(s\) on (\S+)[ \t]*$/.exec(line)?.[1] ?? lastUrl;
+  }
+  const url = URL.parse(lastUrl);
+  const page =
+    url &&
+    (url.protocol === "http:" || url.protocol === "https:") &&
+    !url.search &&
+    !url.hash &&
+    !url.username &&
+    !url.password
+      ? pages.find((p) => p.path === url.pathname)
+      : undefined;
+  const lookup = (re: RegExp): string | undefined => LIGHTHOUSE_ERROR_CODES.get(re.exec(text)?.[1] ?? "");
+  const reason =
+    lookup(/"runtimeError"\s*:\s*\{\s*"code"\s*:\s*"([A-Z_]{1,40})"/) ??
+    lookup(/\bLighthouseError:\s*([A-Z_]{1,40})\b/) ??
+    lookup(/^Runtime error encountered:[^\r\n]{0,300}\(([A-Z_]{1,40})\)[ \t]*$/m) ??
+    COLLECT_ERROR_PATTERNS.find(([re]) => re.test(text))?.[1] ??
+    "unrecognised";
+  return `${reason}${page ? ` on ${page.name} (${page.path})` : ""} (${done} load(s) finished)`;
 }
 
 /** The Lighthouse config every run uses (`lighthouse-config.ts`). */

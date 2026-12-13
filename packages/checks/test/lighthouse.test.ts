@@ -25,6 +25,7 @@ import {
   compareCollectArgs,
   comparePageWithBase,
   compareUrls,
+  diagnoseCollectFailure,
   evaluatePage,
   judgeComparedCheck,
   LIGHTHOUSE_CONFIG,
@@ -3302,8 +3303,10 @@ describe("diagnostics name what the measured site controls with its control char
     for (const env of [{ CI: "true" }, { GITHUB_ACTIONS: "true" }]) {
       const lines = collectFailureLines(log, env);
       expect(lines).toEqual([
+        "lighthouse: collect failed: unrecognised (0 load(s) finished)",
         "lighthouse: Lighthouse CI's output is not printed in CI, as it names URLs the measured site controls; it stays in lhci.log in the reports folder",
       ]);
+      expect(leaks(lines.join("\n"))).toEqual([]);
     }
     const local = collectFailureLines(log, {});
     expect(local).toEqual([
@@ -4339,5 +4342,108 @@ describe("paired speed-budget comparison against base (ADR-0017 amendment)", () 
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+});
+
+describe("diagnoseCollectFailure and collectFailureLines", () => {
+  it("matches Lighthouse runtime error codes, confirmed launcher/lhci messages, measured page and finished loads", () => {
+    const noFcpLog = [
+      `Running Lighthouse 3 time(s) on ${ORIGIN}/`,
+      "Run #1...done.",
+      "Run #2...done.",
+      "Run #3...done.",
+      `Running Lighthouse 3 time(s) on ${ORIGIN}/fabrics/ultra`,
+      "Run #1...done.",
+      "Run #2...failed!",
+      "Error: Lighthouse failed with exit code 1",
+      // Lines after failure in stderr must not inflate finished-load count or overwrite the page.
+      "Run #99...done.",
+      `Running Lighthouse 3 time(s) on ${ORIGIN}/`,
+      '{\n  "runtimeError": {\n    "code": "NO_FCP",\n    "message": "The page did not paint any content. (NO_FCP)"\n  }\n}',
+    ].join("\n");
+    expect(diagnoseCollectFailure(noFcpLog, LIGHTHOUSE_PAGES)).toBe(
+      "NO_FCP on fabric note (/fabrics/ultra) (4 load(s) finished)",
+    );
+    // Two-arg call (as shadow.ts uses) prints the same classified line in CI without raw log text.
+    expect(collectFailureLines(noFcpLog, { GITHUB_ACTIONS: "true" })).toEqual([
+      "lighthouse: collect failed: NO_FCP on fabric note (/fabrics/ultra) (4 load(s) finished)",
+      "lighthouse: Lighthouse CI's output is not printed in CI, as it names URLs the measured site controls; it stays in lhci.log in the reports folder",
+    ]);
+
+    expect(diagnoseCollectFailure("LighthouseError: PROTOCOL_TIMEOUT\n    at Timeout")).toBe(
+      "PROTOCOL_TIMEOUT (0 load(s) finished)",
+    );
+    expect(
+      diagnoseCollectFailure("Runtime error encountered: The page did not paint any content. (NO_SCREENSHOTS)\n"),
+    ).toBe("NO_SCREENSHOTS (0 load(s) finished)");
+    expect(
+      diagnoseCollectFailure(
+        '{"runtimeError":{"code":"TARGET_CRASHED","message":"Browser tab has unexpectedly crashed."}}',
+      ),
+    ).toBe("TARGET_CRASHED (0 load(s) finished)");
+    expect(diagnoseCollectFailure("Unable to connect to Chrome\n")).toBe(
+      "unable to connect to Chrome (0 load(s) finished)",
+    );
+    expect(diagnoseCollectFailure("Debugger protocol timed out while connecting to Chrome.\n")).toBe(
+      "CRI_TIMEOUT (0 load(s) finished)",
+    );
+    expect(diagnoseCollectFailure("waiting for dynamic debugging port in chrome-err.log\n")).toBe(
+      "Chrome did not open a debugging port (0 load(s) finished)",
+    );
+    expect(diagnoseCollectFailure("No Chrome installations found.\n")).toBe(
+      "Chrome installation not found (0 load(s) finished)",
+    );
+    expect(diagnoseCollectFailure("TargetCloseError: Protocol error: Target closed")).toBe(
+      "Chrome target closed (0 load(s) finished)",
+    );
+    expect(diagnoseCollectFailure("ConnectionClosedError: Connection closed.")).toBe(
+      "Chrome connection closed (0 load(s) finished)",
+    );
+    expect(diagnoseCollectFailure("Error: Lighthouse failed with exit code null\n")).toBe(
+      "Lighthouse killed by signal (0 load(s) finished)",
+    );
+    expect(diagnoseCollectFailure("Error: Lighthouse failed with exit code 67\n")).toBe(
+      "CRI_TIMEOUT (0 load(s) finished)",
+    );
+    expect(diagnoseCollectFailure("Error: No URLs provided to collect\n")).toBe(
+      "no URLs provided to collect (0 load(s) finished)",
+    );
+    expect(diagnoseCollectFailure("Unhandled Rejection. Reason: boom\n")).toBe(
+      "unhandled rejection in Lighthouse (0 load(s) finished)",
+    );
+  });
+
+  it("reports unrecognised and withholds non-measured pages and hostile log text", () => {
+    const hostile = [
+      "Running Lighthouse 3 time(s) on https://user:pass@example.com/opaque/s3cr3t?token=leak123",
+      "Run #1...failed!",
+      '{"runtimeError":{"code":"SECRET_LEAK_CODE","message":"::error::forged ##[error]forged secret=leak123"}}',
+      "Runtime error encountered: ::warning::forged\x1b[31m (SECRET_LEAK_CODE)",
+    ].join("\n");
+    const lines = collectFailureLines(hostile, { CI: "true" }, LIGHTHOUSE_PAGES);
+    expect(lines[0]).toBe("lighthouse: collect failed: unrecognised (0 load(s) finished)");
+    const joined = lines.join("\n");
+    expect(/[\p{Cc}\u2028\u2029]/u.test(joined.replaceAll("\n", ""))).toBe(false);
+    for (const forbidden of ["opaque", "s3cr3t", "leak123", "SECRET_LEAK_CODE", "forged", "##[", "::error::"]) {
+      expect(joined).not.toContain(forbidden);
+    }
+    const withQuery = [
+      `Running Lighthouse 3 time(s) on ${ORIGIN}/fabrics/ultra?token=leak123`,
+      "Run #1...failed!",
+      '{"runtimeError":{"code":"NO_FCP","message":"secret=leak123 ::error::forged"}}',
+    ].join("\n");
+    expect(diagnoseCollectFailure(withQuery, LIGHTHOUSE_PAGES)).toBe("NO_FCP (0 load(s) finished)");
+    expect(diagnoseCollectFailure("")).toBe("unrecognised (0 load(s) finished)");
+    // Oversized log keeps both early stdout counts/page and late stderr error.
+    const oversized = [
+      `Running Lighthouse 3 time(s) on ${ORIGIN}/bags`,
+      "Run #1...done.",
+      "Run #2...failed!",
+      "x".repeat(600 * 1024),
+      "Unable to connect to Chrome",
+    ].join("\n");
+    expect(diagnoseCollectFailure(oversized, LIGHTHOUSE_PAGES)).toBe(
+      "unable to connect to Chrome on directory (/bags) (1 load(s) finished)",
+    );
   });
 });
