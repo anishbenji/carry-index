@@ -52,7 +52,7 @@ model:
       avif_large: "97cb23877430a3f5c0ef396969e35d3fc2c0aa4355270c5046c0c69701b54ca6"
       webp_large: "e64a6bbbba16a15d2a39622ae56435b57e535c156e1c6b8309e9852bc270c861"
   - file: "tortuga/t-sd-11"
-    caption: "Tortuga's rounded figures"
+    caption: "Superlite Daily with measurement arrows and Tortuga’s table of dimensions, volume and weight"
     versions: ["superlite-daily"]
     alt: "Superlite Daily with measurement arrows and Tortuga’s table of dimensions, volume and weight"
     credit_text: "Tortuga"
