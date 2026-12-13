@@ -1332,7 +1332,7 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
                         {photo.tile_label ? (
                           <span class="photo-caption">
                             <span class="photo-label">{curlyQuotes(photo.tile_label)}</span>
-                            {note ? <span class="photo-note">{curlyQuotes(note)}</span> : ""}
+                            {note ? <span class="photo-note">{note}</span> : ""}
                           </span>
                         ) : (
                           ""

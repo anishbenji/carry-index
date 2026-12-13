@@ -71,9 +71,8 @@ export function photoGroups(model: PublicModel, builds: readonly { slug: string 
     });
     credits.set(key, credit);
     const suffix = photo.tile_label.split(" · ").slice(1).join(" · ");
-    if (suffix && !/^(36L shown|Tortuga[’']s rounded figures)$/.test(suffix))
-      throw new Error(`Unrecognised photo note on ${model.slug}`);
-    const note = /(?:^| · )(36L shown|Tortuga[’']s rounded figures)$/.exec(photo.tile_label)?.[1] ?? "";
+    if (suffix && suffix !== "36L shown") throw new Error(`Unrecognised photo note on ${model.slug}`);
+    const note = photo.tile_label.endsWith("36L shown") ? "36L shown" : "";
     return { photo, versions: versions.join(" "), first: first.join(" "), note };
   });
   const sources = [...credits.values()];
