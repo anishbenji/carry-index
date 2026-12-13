@@ -17,7 +17,7 @@ export function photoClass(trim: Trim): string {
   return `pw-${width} px-${position}`;
 }
 
-/** Independent 1% palettes cap the shared stylesheet, however many photos the catalogue carries. */
+/** The rules these bags' photos use; a bag page's sheet takes its own bag's alone. 1% palettes cap them. */
 export function photoRules(models: readonly PublicModel[]): string {
   const widths = new Set<number>();
   const positions = new Set<number>();
