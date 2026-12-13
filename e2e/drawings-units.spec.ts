@@ -327,10 +327,9 @@ test("the grid's rounding bound allows a long 45° line and still fails an added
  * diagonals keeps a long 45° edge from being judged only by a move along it, while an added block or moved corner
  * still exceeds the pixel bound.
  */
-test("the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding", async ({
-  page,
-  request,
-}) => {
+test("the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding", {
+  tag: "@once",
+}, async ({ page, request }) => {
   test.setTimeout(120_000);
   const WORST_LEVELS = 32;
   await page.setContent("<!doctype html><title>compare</title>");
@@ -341,6 +340,10 @@ test("the served drawings draw what the build's grid draws, closer than a 0.003 
       const response = await request.get(`/${file}`);
       expect(response.status(), file).toBe(200);
       const after = await response.text();
+      // The build checks a drawing before it writes it. The same strict check on the served file refuses anything that
+      // could draw differently by theme or screen (a style, a media rule, a system colour), so one setup is enough.
+      expect(() => cleanDrawing(after), file).not.toThrow();
+      expect(cleanDrawing(after), file).toBe(after);
       // A future drawing compaction cannot rewrite ships unchanged; the sets mapped today must be smaller.
       expect(after.length, file).toBeLessThanOrEqual(before.length);
       if (COMPACTED_TODAY.has(code)) expect(after.length, file).toBeLessThan(before.length);

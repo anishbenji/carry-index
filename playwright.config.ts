@@ -3,9 +3,15 @@ import { COLOR_SCHEMES } from "./e2e/themes.ts";
 
 /**
  * End-to-end, accessibility and header tests against the built site (`bun run build` first), sealed by the deploy
- * gate and served by `wrangler dev` (e2e/serve.ts). Every spec runs in both colour schemes, at desktop and phone
- * sizes. Chromium only: the only browser CI installs.
+ * gate and served by `wrangler dev` (e2e/serve.ts). Every test runs in both colour schemes, at desktop and phone
+ * sizes, unless it is tagged `@once`, which runs it in desktop light only. Chromium only: the only browser CI installs.
+ *
+ * A test may be `@once` only when the theme, width, touch and pixel density cannot change its result, shown by breaking
+ * what it guards and seeing desktop light fail every time. Each one is listed with its reason and proof in
+ * `e2e/once.json`, and a unit test (`packages/checks/test/e2e-once.test.ts`) fails when the tags and the list differ.
+ * That test cannot judge a reason, so a new entry needs a coverage review. Axe tests always run in all four.
  */
+const ONCE = /(?:^|\s)@once(?:\s|$)/;
 const PORT = 8818;
 
 export default defineConfig({
@@ -18,8 +24,12 @@ export default defineConfig({
   // 7); a test that needs a United States one sets its own.
   use: { baseURL: `http://127.0.0.1:${PORT}`, timezoneId: "Europe/London" },
   projects: COLOR_SCHEMES.flatMap((colorScheme) => [
-    { name: `desktop-${colorScheme}`, use: { ...devices["Desktop Chrome"], colorScheme } },
-    { name: `phone-${colorScheme}`, use: { ...devices["Pixel 7"], colorScheme } },
+    {
+      name: `desktop-${colorScheme}`,
+      use: { ...devices["Desktop Chrome"], colorScheme },
+      ...(colorScheme === "light" ? {} : { grepInvert: ONCE }),
+    },
+    { name: `phone-${colorScheme}`, use: { ...devices["Pixel 7"], colorScheme }, grepInvert: ONCE },
   ]),
   webServer: {
     command: `bun e2e/serve.ts ${PORT}`,

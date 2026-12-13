@@ -15,9 +15,9 @@ import type { PublicCatalogue } from "../packages/schema/src/public.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 
-test("all18 bag pages stay below14000 bytes with24 synthetic photos each and432 distinct trims", async ({
-  request,
-}) => {
+test("all18 bag pages stay below14000 bytes with24 synthetic photos each and432 distinct trims", {
+  tag: "@once",
+}, async ({ request }) => {
   const dir = mkdtempSync(join(tmpdir(), "cj-gallery-size-"));
   try {
     const output = join(dir, "catalogue.json");

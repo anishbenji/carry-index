@@ -1,0 +1,26 @@
+[
+  {
+    "file": "card-drawings-size.spec.ts",
+    "title": "80 synthetic models keep every drawing within the HTML and CSS budgets",
+    "reason": "Renders and compresses the page in Node. It opens no page and makes no request.",
+    "proof": "13 Dec 2026, be943741: extra CSS for each bag (19,955 bytes against 10,000) failed 3 of 3 in all four setups, with the same figure."
+  },
+  {
+    "file": "content.spec.ts",
+    "title": "/.well-known/security.txt is served as UTF-8 plain text, names its own canonical URL, both contacts and the policy",
+    "reason": "Reads one static file's bytes and headers with a plain request.",
+    "proof": "13 Dec 2026, be943741: the two contact lines swapped failed 3 of 3 in all four setups; the file and its headers were identical in each."
+  },
+  {
+    "file": "drawings-units.spec.ts",
+    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding",
+    "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
+    "proof": "13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
+  },
+  {
+    "file": "photos-size.spec.ts",
+    "title": "all18 bag pages stay below14000 bytes with24 synthetic photos each and432 distinct trims",
+    "reason": "Reads the built pages with a plain request, then renders and compresses them in Node.",
+    "proof": "13 Dec 2026, be943741: 1,500 extra photo rules (30,714 bytes against 14,000) failed 3 of 3 in all four setups, with the same figure; the 18 pages were identical in each."
+  }
+]

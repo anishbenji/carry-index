@@ -12,7 +12,7 @@ import type { PublicModel } from "../packages/schema/src/public.ts";
 
 const repo = fileURLToPath(new URL("../", import.meta.url));
 
-test("80 synthetic models keep every drawing within the HTML and CSS budgets", async () => {
+test("80 synthetic models keep every drawing within the HTML and CSS budgets", { tag: "@once" }, async () => {
   const base = CATALOGUE.models[0];
   const first = base?.builds[0];
   if (!base || !first) throw new Error("Missing synthetic fixture");
