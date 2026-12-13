@@ -12,6 +12,8 @@ import {
   evaluateAwsDrift,
   evaluateSpeedPage,
   formatCalibrationSummary,
+  MissingLcpError,
+  measureWithSingleLcpRetry,
   resolveSelectedPages,
   runSpeedCheck,
   SPEED_CHECK_CONSTANTS,
@@ -208,6 +210,36 @@ describe("speed-check trace analysis and evaluation", () => {
 
     const drifted10 = Array.from({ length: 10 }, () => ({ calBlinkMs: 26.0, calJsMs: 16.72 }));
     expect(evaluateAwsDrift(drifted10)).toMatch(/median drift/i);
+  });
+
+  it("retries a single missing-LCP load once per run, never repeats a reading, and fails on a second missing paint", async () => {
+    const replaced: Array<{ path: string; round: number }> = [];
+    let calls = 0;
+    const ok = await measureWithSingleLcpRetry("/uhmwpe-backpacks", 1, replaced, async () => {
+      calls++;
+      if (calls === 1) throw new MissingLcpError("http://127.0.0.1:8828/uhmwpe-backpacks");
+      return "reading";
+    });
+    expect(ok).toBe("reading");
+    expect(calls).toBe(2);
+    expect(replaced).toEqual([{ path: "/uhmwpe-backpacks", round: 1 }]);
+
+    // A second missing paint in the same run fails without retrying.
+    await expect(
+      measureWithSingleLcpRetry("/backpacks", 2, replaced, async () => {
+        throw new MissingLcpError("http://127.0.0.1:8828/backpacks");
+      }),
+    ).rejects.toThrow(/no largest contentful paint recorded/);
+    expect(replaced).toHaveLength(1);
+
+    // Non-LCP measurement errors are never retried even when no retry was used yet.
+    const fresh: Array<{ path: string; round: number }> = [];
+    await expect(
+      measureWithSingleLcpRetry("/learn", 1, fresh, async () => {
+        throw new Error("HTTP 500");
+      }),
+    ).rejects.toThrow(/HTTP 500/);
+    expect(fresh).toEqual([]);
   });
 
   it("exits 0 with a warning and v2 shadow artifact in --warn-only mode on measurement error, crash, or watchdog timeout", () => {

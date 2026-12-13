@@ -16,7 +16,7 @@ import {
 import { spawnGroup } from "./process-group.ts";
 import type { SiteSnapshot } from "./site-fingerprint.ts";
 import { isValidServedPath } from "./site-fingerprint.ts";
-import type { PageSpeedResult, RunnerCloud, SpeedCheckResult } from "./speed-check.ts";
+import type { PageSpeedResult, ReplacedLoad, RunnerCloud, SpeedCheckResult } from "./speed-check.ts";
 import { SPEED_CHECK_CONSTANTS } from "./speed-check.ts";
 
 const TIMING_METRICS = new Set(["LCP minus TTFB", "total blocking time"]);
@@ -62,6 +62,7 @@ export interface ShadowRunArtifact {
   jsDiffPct: number | null;
   ok: boolean;
   pages: PageSpeedResult[];
+  replacedLoads: ReplacedLoad[];
   errors: string[];
   lighthouse: ShadowLighthouseSummary | null;
   siteSnapshot: string | null;
@@ -94,18 +95,21 @@ export function buildShadowArtifact(opts: {
   cloud: RunnerCloud;
   cpuModel: string;
   result?: SpeedCheckResult | undefined;
+  calibration?: { calBlinkMs: number; calJsMs: number } | null | undefined;
+  replacedLoads?: readonly ReplacedLoad[] | undefined;
   errors?: readonly string[] | undefined;
   lighthouse?: ShadowLighthouseSummary | null | undefined;
   siteSnapshot?: string | null | undefined;
   recordedAt?: string | undefined;
 }): ShadowRunArtifact {
   const { refBlinkMs, refJsMs } = SPEED_CHECK_CONSTANTS;
-  const calBlinkMs = opts.result?.calBlinkMs ?? null;
-  const calJsMs = opts.result?.calJsMs ?? null;
+  const calBlinkMs = opts.result?.calBlinkMs ?? opts.calibration?.calBlinkMs ?? null;
+  const calJsMs = opts.result?.calJsMs ?? opts.calibration?.calJsMs ?? null;
   const blinkDiffPct = calBlinkMs === null ? null : Number((((calBlinkMs - refBlinkMs) / refBlinkMs) * 100).toFixed(2));
   const jsDiffPct = calJsMs === null ? null : Number((((calJsMs - refJsMs) / refJsMs) * 100).toFixed(2));
   const errors = [...(opts.errors ?? [])];
   const pages = opts.result?.pages ?? [];
+  const replacedLoads = [...(opts.result?.replacedLoads ?? opts.replacedLoads ?? [])];
   const lighthouse = opts.lighthouse ?? null;
   const ok =
     errors.length === 0 &&
@@ -132,6 +136,7 @@ export function buildShadowArtifact(opts: {
     jsDiffPct,
     ok,
     pages,
+    replacedLoads,
     errors,
     lighthouse,
     siteSnapshot: opts.siteSnapshot ?? null,

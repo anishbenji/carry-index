@@ -92,6 +92,18 @@ export interface PageSpeedResult {
   failures: string[];
 }
 
+export interface ReplacedLoad {
+  path: string;
+  round: number;
+}
+
+export class MissingLcpError extends Error {
+  constructor(url: string) {
+    super(`Measurement error on ${url}: no largest contentful paint recorded`);
+    this.name = "MissingLcpError";
+  }
+}
+
 export interface SpeedCheckResult {
   ok: boolean;
   cloud: RunnerCloud;
@@ -99,6 +111,7 @@ export interface SpeedCheckResult {
   calJsMs: number;
   calSamples: Array<{ blinkMs: number; jsMs: number }>;
   pages: PageSpeedResult[];
+  replacedLoads: ReplacedLoad[];
 }
 
 export function detectRunnerCloud(dmiText?: string): RunnerCloud {
@@ -273,7 +286,7 @@ export function analyzeTrace(events: readonly TraceEvent[], navUrl: string, requ
     if (e.name === "largestContentfulPaint::Candidate") lcpTs = e.ts;
   }
   if (requireLcp && lcpTs === undefined) {
-    throw new Error(`Measurement error on ${navUrl}: no largest contentful paint recorded`);
+    throw new MissingLcpError(navUrl);
   }
   const effectiveFcpTs = fcpTs ?? firstCommitEndTs;
   const effectiveLcpTs = lcpTs ?? effectiveFcpTs;
@@ -555,10 +568,27 @@ async function measureOne(browser: Browser, url: string, isCal: boolean) {
   }
 }
 
+/** Repeats a single load at most once per run when no largest paint was recorded; never repeats a load with a reading. */
+export async function measureWithSingleLcpRetry<T>(
+  path: string,
+  round: number,
+  replacedLoads: ReplacedLoad[],
+  runLoad: () => Promise<T>,
+): Promise<T> {
+  try {
+    return await runLoad();
+  } catch (err) {
+    if (!(err instanceof MissingLcpError) || replacedLoads.length > 0) throw err;
+    replacedLoads.push({ path, round });
+    return await runLoad();
+  }
+}
+
 export async function runSpeedCheck(opts: {
   baseUrl: string;
   pages?: readonly LighthousePage[];
   runsPerPage?: number;
+  onProgress?: (progress: { calBlinkMs: number; calJsMs: number; replacedLoads: ReplacedLoad[] }) => void;
 }): Promise<SpeedCheckResult> {
   const pages = opts.pages ?? LIGHTHOUSE_PAGES;
   if (pages.length === 0) throw new Error("speed-check: page list is empty");
@@ -581,10 +611,20 @@ export async function runSpeedCheck(opts: {
     browser = await chromium.launch({ headless: true, executablePath, args });
     await measureOne(browser, calUrl, true);
     const calSamples: Array<{ blinkMs: number; jsMs: number }> = [];
+    const replacedLoads: ReplacedLoad[] = [];
+    const reportProgress = () => {
+      if (!opts.onProgress || calSamples.length === 0) return;
+      opts.onProgress({
+        calBlinkMs: Number(median(calSamples.map((c) => c.blinkMs)).toFixed(2)),
+        calJsMs: Number(median(calSamples.map((c) => c.jsMs)).toFixed(2)),
+        replacedLoads: [...replacedLoads],
+      });
+    };
     const sampleCal = async () => {
       if (!browser) throw new Error("speed-check: browser not initialized");
       const c = await measureOne(browser, calUrl, true);
       calSamples.push({ blinkMs: Number(c.totalBlinkMs.toFixed(2)), jsMs: Number(c.totalJsMs.toFixed(2)) });
+      reportProgress();
     };
     await sampleCal();
     await sampleCal();
@@ -592,7 +632,14 @@ export async function runSpeedCheck(opts: {
     const perPage = new Map<string, Array<Awaited<ReturnType<typeof measureOne>>>>();
     for (const p of pages) perPage.set(p.path, []);
     for (let r = 0; r < runsPerPage; r++) {
-      for (const p of pages) perPage.get(p.path)?.push(await measureOne(browser, `${baseUrl}${p.path}`, false));
+      for (const p of pages) {
+        const activeBrowser = browser;
+        const reading = await measureWithSingleLcpRetry(p.path, r + 1, replacedLoads, () =>
+          measureOne(activeBrowser, `${baseUrl}${p.path}`, false),
+        );
+        perPage.get(p.path)?.push(reading);
+        if (replacedLoads.length > 0) reportProgress();
+      }
       await sampleCal();
     }
 
@@ -609,6 +656,7 @@ export async function runSpeedCheck(opts: {
       calJsMs,
       calSamples,
       pages: results,
+      replacedLoads,
     };
   } finally {
     await browser?.close();

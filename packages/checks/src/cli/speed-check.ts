@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { cpus } from "node:os";
 import { dirname, join } from "node:path";
@@ -77,7 +77,42 @@ const headSha = (process.env.SPEED_CHECK_HEAD_SHA || process.env.GITHUB_SHA || c
 const baseSha = resolveBaseSha(process.env.SPEED_CHECK_BASE_SHA);
 const event = (process.env.SPEED_CHECK_EVENT || process.env.GITHUB_EVENT_NAME || "local").trim();
 const prNumber = parsePositiveInt(process.env.SPEED_CHECK_PR);
-const fallbackCpu = cpus()[0]?.model.trim() || "unknown";
+function detectBootstrapCloud(): "AWS" | "Azure" | "Other" | "Local" {
+  if (process.platform !== "linux") return "Local";
+  const parts: string[] = [];
+  for (const file of [
+    "/sys/class/dmi/id/sys_vendor",
+    "/sys/class/dmi/id/product_name",
+    "/sys/class/dmi/id/bios_vendor",
+  ]) {
+    try {
+      parts.push(readFileSync(file, "utf8").trim());
+    } catch {
+      // Ignore unavailable sysfs files.
+    }
+  }
+  const text = parts.join(" ");
+  if (/amazon|ec2|aws/i.test(text)) return "AWS";
+  if (/microsoft|azure|hyper-v/i.test(text)) return "Azure";
+  return "Other";
+}
+
+function detectBootstrapCpu(): string {
+  if (process.platform === "linux") {
+    try {
+      const m = /^model name\s*:\s*(.+)$/m.exec(readFileSync("/proc/cpuinfo", "utf8"));
+      if (m?.[1]) return m[1].trim();
+    } catch {
+      // Fall back to os.cpus().
+    }
+  }
+  return cpus()[0]?.model.trim() || "unknown";
+}
+
+let knownCloud: "AWS" | "Azure" | "Other" | "Local" = detectBootstrapCloud();
+let knownCpuModel = detectBootstrapCpu();
+let knownCalibration: { calBlinkMs: number; calJsMs: number } | null = null;
+let knownReplacedLoads: Array<{ path: string; round: number }> = [];
 
 const activeChildren: Array<{ interrupt: () => void }> = [];
 let finalized = false;
@@ -85,6 +120,11 @@ let finalized = false;
 function writeFallbackErrorArtifact(target: string | undefined, errMsg: string): void {
   if (!target) return;
   try {
+    const calBlinkMs = knownCalibration?.calBlinkMs ?? null;
+    const calJsMs = knownCalibration?.calJsMs ?? null;
+    const blinkDiffPct =
+      calBlinkMs === null ? null : Number((((calBlinkMs - REF_BLINK_MS) / REF_BLINK_MS) * 100).toFixed(2));
+    const jsDiffPct = calJsMs === null ? null : Number((((calJsMs - REF_JS_MS) / REF_JS_MS) * 100).toFixed(2));
     writeJsonFile(target, {
       version: 2,
       recordedAt: new Date().toISOString(),
@@ -95,16 +135,17 @@ function writeFallbackErrorArtifact(target: string | undefined, errMsg: string):
       baseSha,
       event,
       prNumber,
-      cloud: process.platform === "linux" ? "Other" : "Local",
-      cpuModel: fallbackCpu,
+      cloud: knownCloud,
+      cpuModel: knownCpuModel,
       refBlinkMs: REF_BLINK_MS,
       refJsMs: REF_JS_MS,
-      calBlinkMs: null,
-      calJsMs: null,
-      blinkDiffPct: null,
-      jsDiffPct: null,
+      calBlinkMs,
+      calJsMs,
+      blinkDiffPct,
+      jsDiffPct,
       ok: false,
       pages: [],
+      replacedLoads: [...knownReplacedLoads],
       errors: [sanitizeLine(errMsg)],
       lighthouse: null,
       siteSnapshot: null,
@@ -189,6 +230,8 @@ try {
 
   const cloud = detectRunnerCloud();
   const cpuModel = detectProcessorModel();
+  knownCloud = cloud;
+  knownCpuModel = cpuModel;
   const selectedPages = resolveSelectedPages(values.pages);
   const siteDir = join(REPO_ROOT, "apps", "web", "dist", "client");
 
@@ -211,7 +254,16 @@ try {
     if (!ready) throw new Error("speed-check: local server did not become ready within 30 s");
   }
 
-  const result = await runSpeedCheck({ baseUrl, pages: selectedPages });
+  const result = await runSpeedCheck({
+    baseUrl,
+    pages: selectedPages,
+    onProgress: (p) => {
+      knownCalibration = { calBlinkMs: p.calBlinkMs, calJsMs: p.calJsMs };
+      knownReplacedLoads = p.replacedLoads;
+    },
+  });
+  knownCalibration = { calBlinkMs: result.calBlinkMs, calJsMs: result.calJsMs };
+  knownReplacedLoads = result.replacedLoads;
 
   let headSnapshotObj = null;
   let headSnapshotText: string | null = null;
@@ -266,6 +318,10 @@ try {
   const summary = formatCalibrationSummary(result.cloud, result.calBlinkMs, result.calJsMs);
   console.log(summary.line);
   if (summary.warning) emitWarning(summary.warning);
+  if (result.replacedLoads.length > 0) {
+    const desc = result.replacedLoads.map((l) => `${l.path} (round ${l.round})`).join(", ");
+    console.log(`speed-check: replaced ${result.replacedLoads.length} missing-LCP load(s): ${desc}`);
+  }
 
   for (const r of result.pages) {
     const status = r.failures.length === 0 ? "PASS" : `FAIL (${r.failures.join("; ")})`;

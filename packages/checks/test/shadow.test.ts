@@ -50,6 +50,7 @@ describe("shadow collector helpers", () => {
         calJsMs: 16.5,
         calSamples: [{ blinkMs: 24.5, jsMs: 16.5 }],
         pages: [],
+        replacedLoads: [{ path: "/uhmwpe-backpacks", round: 1 }],
       },
       errors: [],
       lighthouse: { ok: true, pages: [], bodyProblems: [], error: null },
@@ -65,7 +66,29 @@ describe("shadow collector helpers", () => {
     expect(artifact.refJsMs).toBe(SPEED_CHECK_CONSTANTS.refJsMs);
     expect(artifact.blinkDiffPct).toBe(2.04);
     expect(artifact.jsDiffPct).toBe(-1.32);
+    expect(artifact.replacedLoads).toEqual([{ path: "/uhmwpe-backpacks", round: 1 }]);
     expect(artifact.ok).toBe(true);
+
+    // An error record retains known cloud and calibration measured before the error.
+    const errArt = buildShadowArtifact({
+      runId: 124,
+      attempt: 1,
+      headSha: "a".repeat(40),
+      checkedOutSha: "b".repeat(40),
+      baseSha: "c".repeat(40),
+      event: "pull_request",
+      prNumber: 42,
+      cloud: "AWS",
+      cpuModel: "Intel Xeon 6975P-C",
+      calibration: { calBlinkMs: 24.1, calJsMs: 16.7 },
+      replacedLoads: [{ path: "/uhmwpe-backpacks", round: 1 }],
+      errors: ["Measurement error: no largest contentful paint recorded"],
+    });
+    expect(errArt.ok).toBe(false);
+    expect(errArt.cloud).toBe("AWS");
+    expect(errArt.calBlinkMs).toBe(24.1);
+    expect(errArt.calJsMs).toBe(16.7);
+    expect(errArt.replacedLoads).toEqual([{ path: "/uhmwpe-backpacks", round: 1 }]);
   });
 
   it("evaluates 1-run Lighthouse non-timing budgets, ignores timing-only LCP/TBT, and extracts loadedFiles", () => {

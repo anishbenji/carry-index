@@ -24,7 +24,8 @@ reference medians (`24.01` ms Blink, `16.72` ms JS), adds idle waits, never scor
 timer, and takes the middle of three loads per page. In the 50-job frozen trial (`49072272562`), unchanged pages failed
 0 of 450 checks (highest score 77.6 of 85; one-sided 95% upper bound of 5.8% per job for comparable runs), planned
 50-bag listings passed 50 of 50, and planted regressions (150 ms timer, heavy blur/shadow, +55 ms script, 80 ms
-multi-task, late 800 ms block) were caught 50 of 50.
+multi-task, late 800 ms block) were caught 50 of 50. The guard requiring a recorded largest contentful paint was added
+after that trial; earlier code fell back to first paint when none was recorded.
 
 ## Decisions approved by the owner (2026-12-13)
 
@@ -32,7 +33,9 @@ multi-task, late 800 ms block) were caught 50 of 50.
    text-led pages and under `300` for image-led pages, plus under `50 ms` scaled total blocking time at `4×` mobile
    speed across a `1,000 ms` post-load quiet window, plus zero forced layout recalculations before paint, zero
    render-blocking requests, zero font preloads, zero `font-display: block` rules, HTTP 200 with no redirect, and a
-   recorded largest contentful paint (any measurement error fails). Middle load and middle blocking scores are taken
+   recorded largest contentful paint (if a load records no largest paint, that one load is measured again at most once
+   per run and saved as a replaced load; a load with any reading is never repeated, and a second missing paint in the
+   same run is a measurement error). Middle load and middle blocking scores are taken
    separately across three loads. On `main`, text-page load time and content-page blocking time will move from warning
    to failing when pull request 2 lands. Live checks in `deploy-public.yml` remain unchanged (raw elapsed `< 300 ms`
    and image-as-LCP on photo pages; text-page load and content-page blocking warn as today; listing blocking fails).
@@ -97,7 +100,7 @@ include the full table of runs proving each mark):
 - At least **25 distinct pull requests** and at least **10 AWS runs** beside today's 3-run Lighthouse check.
 - **0 false failures** on unchanged pages.
 - **0 non-timing failures** in 1-run Lighthouse.
-- **0 unhandled measurement errors**.
+- **0 unhandled measurement errors** (and at most **3** replaced missing-LCP loads across the whole trial).
 - **10-run AWS median** within `5%` of `24.01` ms (Blink) and `16.72` ms (JS), checked from the saved results.
 
 ### If the marks are missed
