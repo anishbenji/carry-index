@@ -726,8 +726,8 @@ describe("gridDrawing", () => {
     expect(gridDrawing(drawing)).toBe(drawing);
   });
 
-  it("serves the EDX back on the smaller grid while protecting other collapsing outlines", () => {
-    const before = cleanDrawing(readFileSync(`${REPO}${drawingFile("edx", "back")}`, "utf8"));
+  it("serves the Civic Travel Bag front on the smaller grid while protecting other collapsing outlines", () => {
+    const before = cleanDrawing(readFileSync(`${REPO}${drawingFile("ctb26", "front")}`, "utf8"));
     const after = servedDrawing(before);
     expect(viewBoxOf(after)).toEqual(viewBoxOf(before).map((n) => n * 3));
     expect(edgeBytes(after)).toBeLessThan(0.75 * edgeBytes(compactDrawing(before)));
@@ -1511,13 +1511,10 @@ describe("loadDrawings: body corrections", () => {
     expect(ct21p.front.scale).toBeGreaterThan(0.98);
     expect(ct21p.front.scale).toBeLessThan(0.99);
     expect(ct21p.side.scale).toBeUndefined();
-    // The Matador EDX's three views already agree: no factor anywhere.
-    expect([edx.front.scale, edx.side.scale, edx.back?.scale, edx.iso?.scale]).toEqual([
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-    ]);
+    // The redrawn EDX back body is about 5.4 % off its side body (owner approved the scale, 14 Dec 2026).
+    expect(edx.back?.scale).toBeGreaterThan(1.05);
+    expect(edx.back?.scale).toBeLessThan(1.06);
+    expect([edx.front.scale, edx.side.scale, edx.iso?.scale]).toEqual([undefined, undefined, undefined]);
   });
 });
 

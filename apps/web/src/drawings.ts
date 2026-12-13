@@ -71,9 +71,9 @@ export type BodyBox = readonly [top: number, bottom: number, viewBox: ViewBox];
  */
 export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>> = {
   cicada: {
-    side: [68, 1002.5, [980, 1234, 782, 1032]],
-    front: [88, 1040, [43, 38, 722, 1070]],
-    back: [92, 1004.5, [43, 1196, 850, 1073]],
+    side: [57, 1002, [980, 1234, 782, 1032]],
+    front: [56.5, 921, [43, 108, 722, 934]],
+    back: [64.5, 1008, [43, 1196, 850, 1073]],
   },
   cp2: {
     side: [101, 1176.5, [1353, 1357, 819, 1188]],
@@ -126,9 +126,9 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     back: [53.5, 1762, [518, 2197, 1184, 1792]],
   },
   edx: {
-    side: [65, 1327, [117, 1670, 961, 1340]],
-    front: [74, 1291.5, [132, 213, 910, 1303]],
-    back: [65, 1376, [1349, 1674, 907, 1389]],
+    side: [62, 1306, [117, 1670, 961, 1340]],
+    front: [69.5, 1269, [132, 213, 910, 1303]],
+    back: [34, 1257.5, [1349, 1674, 907, 1389]],
   },
   mmtm: {
     side: [155, 2272, [2121, 2418, 1254, 2300]],
@@ -137,9 +137,9 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
   },
   slite: { side: [41.5, 1058, [1385, 1265, 854, 1090]], front: [86, 1105, [257, 74, 782, 1118]] },
   slited: {
-    side: [69.5, 1096, [1334, 1213, 900, 1108]],
-    front: [82, 1108, [290, -9, 761, 1121]],
-    back: [64, 1093, [311, 1188, 744, 1137]],
+    side: [68, 1099.5, [1334, 1213, 900, 1108]],
+    front: [70.5, 1096.5, [290, -9, 761, 1121]],
+    back: [47.5, 1003, [311, 1217, 744, 1078]],
   },
   tp4: {
     side: [55, 1013.5, [1442, 1242, 739, 1034]],
@@ -152,9 +152,9 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     back: [43, 1253, [175, 1423, 875, 1265]],
   },
   wlh30: {
-    side: [12, 1012, [1451, 1248, 730, 1024]],
-    front: [13, 1016, [322, 158, 677, 1028]],
-    back: [12.5, 1011, [289, 1278, 749, 1024]],
+    side: [13, 1012, [1451, 1248, 730, 1024]],
+    front: [11.5, 1017, [322, 158, 677, 1028]],
+    back: [9.5, 1013.5, [289, 1278, 749, 1024]],
   },
 };
 
@@ -169,7 +169,7 @@ export type BodyCentre = readonly [centre: number, width: number];
  * `BODY_BOXES` because the Superlite back has a middle but, its base hidden, no box.
  */
 export const BODY_CENTRES: Readonly<Record<string, Readonly<Record<"front" | "side" | "back", BodyCentre>>>> = {
-  cicada: { front: [360.5, 722], side: [269, 782], back: [425, 850] },
+  cicada: { front: [341, 722], side: [291.5, 782], back: [435.5, 850] },
   cp2: { front: [433.5, 840], side: [280.5, 819], back: [417, 854] },
   cpp2: { front: [313, 644], side: [267.5, 710], back: [383.5, 768] },
   "cpp2-20": { front: [331, 668], side: [227, 706], back: [338.5, 684] },
@@ -180,13 +180,13 @@ export const BODY_CENTRES: Readonly<Record<string, Readonly<Record<"front" | "si
   ctb26: { front: [363, 697], side: [446.5, 681], back: [383, 772] },
   dfly: { front: [345, 690], side: [421, 691], back: [296.5, 600] },
   dfly36: { front: [581.5, 1193], side: [431, 995], back: [598, 1184] },
-  edx: { front: [455, 910], side: [655, 961], back: [453.5, 907] },
+  edx: { front: [455, 910], side: [539, 961], back: [453.5, 907] },
   mmtm: { front: [721.5, 1444], side: [517, 1254], back: [777.5, 1554] },
   slite: { front: [375.5, 782], side: [242, 854], back: [553.5, 1042] },
-  slited: { front: [381, 761], side: [643.5, 900], back: [373, 744] },
+  slited: { front: [387, 761], side: [632, 900], back: [388, 744] },
   tp4: { front: [353, 706], side: [234.5, 739], back: [349, 719] },
   "tp4-35": { front: [432, 870], side: [283.5, 865], back: [434, 875] },
-  wlh30: { front: [339, 677], side: [248, 730], back: [370, 749] },
+  wlh30: { front: [338.5, 677], side: [224.5, 730], back: [370, 749] },
 };
 
 /**
@@ -217,7 +217,7 @@ export function checkBodyCentre(
  * A view listed here must have a box in `BODY_BOXES`, or the build stops.
  */
 export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
-  cicada: ["back"],
+  cicada: ["back"], // 4.1 % since the redraw of Dec 2026.
   ct15l: ["front"],
   ct15p: ["front"],
   ct21l: ["back"],
@@ -225,9 +225,10 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   ctb26: ["front", "back"],
   dfly: ["front", "back"],
   dfly36: ["front"], // 6.2 %, with the bag on 7 Dec 2026.
+  edx: ["back"], // 5.4 % since the redraw of Dec 2026.
   mmtm: ["back"], // 2.2 %, with the bag on 7 Dec 2026.
   slite: ["front"],
-  slited: ["back"], // 2.4 %, with the bag on 7 Dec 2026.
+  slited: ["back"], // 5.0 % since the redraw of Dec 2026.
   tp4: ["front"],
 };
 
