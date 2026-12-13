@@ -342,11 +342,23 @@ main > section {
 .dh > span > * {
   grid-area: 1 / 1;
 }
+/* A width or depth line is as long as its `svg`, which the label may outgrow on both sides; neither widens the view. */
 .dw {
   align-self: stretch;
+  contain: inline-size;
   margin-top: 0.3rem;
-  border-top: 1px solid var(--a);
+  display: flex;
+  justify-content: center;
   text-align: center;
+  white-space: nowrap;
+}
+.dw svg {
+  flex: none;
+}
+.dw span svg {
+  display: block;
+  margin: auto;
+  border-top: 1px solid var(--a);
 }
 .vlab {
   font-weight: 600;

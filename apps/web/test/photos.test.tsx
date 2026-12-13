@@ -44,7 +44,7 @@ it("reserves trim widths and offsets, including an untrimmed photo, through styl
   expect(css.match(/pw-71/g)).toHaveLength(1);
   expect(css).toContain("--pw:0.71}");
   expect(css).toContain(".px-50{--px:50%}");
-  expect(photoSizes()).toContain("* 0.78), 22rem)");
+  expect(photoSizes()).toContain("min(78vw - 2.15rem, 22rem)");
 });
 
 it("keeps the EDX photo's validated credit backlink on its page and labels only the version", () => {

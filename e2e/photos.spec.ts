@@ -165,7 +165,7 @@ for (const slug of ["ula-cicada-22l", "tortuga-superlite-backpack", "ula-dragonf
         expect(bounds.height).toBeCloseTo(initial?.height ?? 0, 1);
         for (const part of bounds.parts) {
           expect(part.left).toBeGreaterThanOrEqual(-1);
-          expect(part.right).toBeGreaterThanOrEqual(-1);
+          expect(part.right, `${slug} ${width} ${checked}`).toBeGreaterThanOrEqual(8);
         }
       }
     }
@@ -270,6 +270,7 @@ test("every live bag keeps labels and dimensions eight pixels inside the drawing
         return {
           target: Math.min(width.bottom - image.top, (room * iso.height) / iso.width),
           iso: iso.height,
+          right: (pair.closest(".draw")?.getBoundingClientRect().right ?? 0) - iso.right,
           end: ruler.bottom - image.top,
           height: image.height,
           overlaps: labels
@@ -288,6 +289,7 @@ test("every live bag keeps labels and dimensions eight pixels inside the drawing
       const measured = scales.slice(0, 3);
       expect(Math.max(...measured) / Math.min(...measured) - 1, context).toBeLessThan(0.015);
       expect(Math.abs(result.iso - result.target), context).toBeLessThanOrEqual(2);
+      if (width < 900) expect(result.right, context).toBeGreaterThanOrEqual(8);
     }
   }
 });

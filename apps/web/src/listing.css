@@ -1072,6 +1072,9 @@ th[aria-sort="descending"] .sort-ind::after {
 .listing-draw .dh svg {
   height: var(--ht);
 }
+.listing-draw .dw svg {
+  border-width: calc(1px / var(--z, 1));
+}
 .view-front {
   --va: var(--fa);
   --vs: var(--fs, 0%);
@@ -1096,7 +1099,7 @@ th[aria-sort="descending"] .sort-ind::after {
 }
 .listing-draw .vw img,
 .listing-draw .drawing-space,
-.listing-draw .dh svg {
+.listing-draw .dim svg {
   zoom: var(--z, 1);
 }
 @supports (zoom: calc(1px / 1px)) {
@@ -1127,9 +1130,6 @@ th[aria-sort="descending"] .sort-ind::after {
      space divided by its zoom, so it stays its CSS size). */
   .listing-draw .im {
     margin-bottom: var(--drop);
-  }
-  .listing-draw .dw {
-    white-space: nowrap;
   }
   /* The strip cuts off whatever passes its edge, so the front's height line has to fit in the strip's padding. */
   .listing-draw .dh {
