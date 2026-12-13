@@ -29,8 +29,7 @@ h2.display {
   margin-bottom: 0.75rem;
 }
 /* Sections: the page's own, not the scroll boxes nested in them. */
-main > section,
-.builds-sec {
+main > section {
   padding: 2.75rem 0;
   border-top: 1px solid var(--l);
 }
@@ -206,9 +205,6 @@ main > section,
   border-bottom: 1px solid var(--l);
   font-size: 0.875rem;
 }
-.pitch-by {
-  overflow-wrap: anywhere;
-}
 /* The build switch and the views switch: native inputs, drawn as pills. The input has no look of its own and covers
    its pill exactly, so it takes the click and draws the focus ring in the pill's shape; the pill shows the state, and
    a margin above and below it takes touches too (44 px in all). */
@@ -275,18 +271,11 @@ main > section,
 .draw:has(.dviews) {
   justify-content: flex-start;
 }
-.vsw {
-  order: 2;
-}
 /* Where the card's heading, price and drawings sit depends on all of their parts, so a page that arrives in pieces
    would paint the first part and then move it. Each is left out until what always follows it has arrived (a box that is
    only invisible still counts as moving, and `:last-child` matches nothing before the parent is complete). */
 .card-head:not(:has(+ *)) > *,
 .draw .v-fs:not(:has(+ *)) {
-  display: none;
-}
-/* Bag pages switch between drawing pairs; listing.css keeps all pairs visible in its grid or strip. */
-.draw:has(.vsw input:checked) .v-fs {
   display: none;
 }
 .dviews {
@@ -302,9 +291,6 @@ main > section,
 @supports selector(:has(*)) {
   .v-bi {
     display: none;
-  }
-  .draw:has(.vsw input:checked) .v-bi {
-    display: flex;
   }
 }
 @supports not selector(:has(*)) {
@@ -328,12 +314,6 @@ main > section,
   max-width: 100%;
   height: auto;
   filter: var(--sf);
-}
-/* Back views shifted down to stand their body on the side view's base line have no width line beneath them on a bag
-   page (its card is a div; listing.css spaces the listing's); leave room so hanging straps clear the Back label (36
-   independent, P3). */
-div.card .v-bi .vw img {
-  margin-bottom: 1rem;
 }
 .dim {
   font-size: 0.6875rem;
@@ -420,13 +400,6 @@ div.card .v-bi .vw img {
 .version-alias {
   display: block;
 }
-/* A numbered source link: a target of at least 24 px (WCAG 2.5.8). */
-.ext.pg {
-  display: inline-block;
-  min-width: 1.5rem;
-  line-height: 1.5rem;
-  text-align: center;
-}
 /* "unverified": a figure no check covers, said in words. */
 .unv {
   letter-spacing: 0.06em;
@@ -492,15 +465,6 @@ div.card .v-bi .vw img {
 .maker-says li::before {
   content: "›";
 }
-/* Spaced so each source link, a line of small text, keeps clear of the next line's (beyond WCAG 2.5.8's inline
-   exception). */
-.sup {
-  margin-top: 0.125rem;
-  line-height: 1.9;
-}
-.sup a {
-  padding-block: 0.2em;
-}
 .maker-says {
   margin-top: 1.5rem;
   padding: 0.875rem 1rem 1rem;
@@ -523,64 +487,6 @@ ul.refs {
 }
 .refs li {
   break-inside: avoid;
-}
-/* The bag page: a short hero, the spec sheet, the builds and the sources, close together under small titles. */
-.spec-sheet,
-.builds-sec,
-.bag-refs {
-  padding: 0 0 2.5rem;
-  border-top: 0;
-}
-.bag-refs {
-  font-size: 0.8125rem;
-}
-/* The section's title stands in for the first group's rule. */
-.bag-refs h2 + .refs-g {
-  margin-top: 0;
-  padding-top: 0;
-  border-top: 0;
-}
-:is(.spec-sheet, .builds-sec, .bag-refs) h2 {
-  font-size: 1.375rem;
-  margin-bottom: 1rem;
-}
-.sold-as {
-  margin-top: 0.375rem;
-}
-.builds-sec .table-wrap {
-  margin-top: 0;
-  border: 1px solid var(--ed);
-}
-.builds-sec table {
-  min-width: 30rem;
-}
-.builds-sec tr:last-child > * {
-  border-bottom: 0;
-}
-/* Bold row headers in a table body: fabric-note tables render `tbody th[scope="row"]` at normal weight (while
-   `th[scope="rowgroup"]` stays bold), whereas the bag pages' versions table (here) and the listing's comparison table
-   (in `listing.css`) set explicit `font-weight: 700`, scoped to their wrappers so the build's guard sees them. */
-.builds-sec tbody th {
-  font-weight: 700;
-}
-.builds-sec thead th:nth-child(2),
-.builds-sec thead th:nth-child(3),
-.builds-sec thead th:nth-child(5),
-.builds-sec thead th:nth-child(6) {
-  text-align: right;
-}
-.back a {
-  color: var(--in);
-  text-decoration: none;
-}
-.back a::before {
-  content: "←";
-  margin-right: 0.5em;
-  color: var(--t);
-}
-.back a:hover,
-.sticky a:hover {
-  text-decoration: underline;
 }
 @media (min-width: 700px) {
   main > section {

@@ -480,9 +480,17 @@ describe("the stylesheets (A-17, A-18)", () => {
     }
   });
 
+  it("keeps bag sections, numbered credits and drawing switches out of the listing", () => {
+    for (const selector of [".builds-sec", ".ext.pg", ".pitch-by", ".draw:has(.vsw input:checked)"]) {
+      expect(css("bag.css")).toContain(selector);
+      expect(css("card.css")).not.toContain(selector);
+      expect(css("listing.css")).not.toContain(selector);
+    }
+  });
+
   it("spaces the cards' source lines and the notes' footnote links for touch", () => {
-    expect(css("card.css")).toMatch(/\.sup \{[^}]*line-height: 1\.9;/);
-    expect(css("card.css")).toMatch(/\.sup a \{[^}]*padding-block: 0\.2em;/);
+    expect(css("bag.css")).toMatch(/\.sup \{[^}]*line-height: 1\.9;/);
+    expect(css("bag.css")).toMatch(/\.sup a \{[^}]*padding-block: 0\.2em;/);
     expect(css("notes.css")).toMatch(/sup a \{\s*padding: 0 0\.2em;/);
   });
 
@@ -498,6 +506,6 @@ describe("the stylesheets (A-17, A-18)", () => {
   it("renders fabric-note data row headers at normal weight while keeping listing and bag row headers bold", () => {
     expect(css("styles.css")).toMatch(/tbody th\[scope="row"\] \{\s*font-weight: inherit;\s*\}/);
     expect(css("listing.css")).toMatch(/\.table-scroll tbody th \{\s*font-weight: 700;\s*\}/);
-    expect(css("card.css")).toMatch(/\.builds-sec tbody th \{\s*font-weight: 700;\s*\}/);
+    expect(css("bag.css")).toMatch(/\.builds-sec tbody th \{\s*font-weight: 700;\s*\}/);
   });
 });
