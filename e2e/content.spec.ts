@@ -4,8 +4,8 @@ import { expect, test } from "@playwright/test";
 import { gotoReady, watch } from "./ready.ts";
 
 /**
- * The fabric notes, glossary, about and sources pages, and the crawler files. Every run covers both colour schemes
- * at desktop and phone sizes (playwright.config.ts).
+ * The fabric notes, glossary, about and sources pages, and the crawler files. Every test but the one tagged `@once`
+ * runs in both colour schemes at desktop and phone sizes (playwright.config.ts).
  */
 
 const CONTENT = [
@@ -61,10 +61,10 @@ test("sitemap.xml lists home, the listing, every public bag page and every conte
   expect(await robots.text()).toContain(`Sitemap: ${ORIGIN}/sitemap.xml`);
 });
 
-test("/.well-known/security.txt is served as UTF-8 plain text, names its own canonical URL, both contacts and the policy", async ({
-  page,
-}) => {
-  const response = await page.request.get("/.well-known/security.txt");
+test("/.well-known/security.txt is served as UTF-8 plain text, names its own canonical URL, both contacts and the policy", {
+  tag: "@once",
+}, async ({ request }) => {
+  const response = await request.get("/.well-known/security.txt");
   expect(response.status()).toBe(200);
   // RFC 9116 section 3: text/plain with a UTF-8 charset.
   expect(response.headers()["content-type"]).toMatch(/^text\/plain;\s*charset=utf-8$/i);
