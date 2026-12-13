@@ -70,11 +70,12 @@ it("keeps the EDX photo's validated credit backlink on its page and labels only 
   dispose();
 });
 
-it("reserves an empty single-version caption without adding visible wording", () => {
+it("adds no caption to a single-version photo without one", () => {
   const root = document.createElement("div");
   const model = { ...CATALOGUE.models[1], photos: [{ ...PHOTO, tile_label: "" }] } as PublicModel;
   const dispose = render(() => <BagCard model={model} drawing={undefined} />, root);
-  expect(root.querySelector(".photo-label")?.textContent).toBe("\u00a0");
+  expect(root.querySelector(".photos li img")).not.toBeNull();
+  expect(root.querySelector(".photo-caption")).toBeNull();
   expect(root.querySelector(".photos")?.getAttribute("role")).toBe("list");
   dispose();
 });
