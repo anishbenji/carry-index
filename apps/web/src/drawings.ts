@@ -86,9 +86,9 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     back: [65, 946, [325, 1287, 768, 964]],
   },
   "cpp2-20": {
-    side: [39, 936, [1451, 1240, 706, 953]],
-    front: [38, 933.5, [267, 129, 668, 949]],
-    back: [58, 951, [256, 1224, 684, 964]],
+    side: [40.5, 931, [1451, 1240, 706, 953]],
+    front: [42.5, 929.5, [267, 129, 668, 949]],
+    back: [57, 941, [256, 1224, 684, 964]],
   },
   ct15l: {
     side: [83.5, 981.5, [1548, 1285, 593, 993]],
@@ -147,9 +147,9 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     back: [54.5, 997, [296, 1261, 719, 1009]],
   },
   "tp4-35": {
-    side: [33, 1223.5, [1353, 1452, 865, 1242]],
-    front: [31, 1222.5, [179, 93, 870, 1235]],
-    back: [43, 1253, [175, 1423, 875, 1265]],
+    side: [33, 1219.5, [1353, 1452, 865, 1242]],
+    front: [30, 1221, [179, 93, 870, 1235]],
+    back: [46.5, 1249.5, [175, 1423, 875, 1265]],
   },
   wlh30: {
     side: [13, 1012, [1451, 1248, 730, 1024]],
@@ -172,7 +172,7 @@ export const BODY_CENTRES: Readonly<Record<string, Readonly<Record<"front" | "si
   cicada: { front: [341, 722], side: [291.5, 782], back: [435.5, 850] },
   cp2: { front: [433.5, 840], side: [280.5, 819], back: [417, 854] },
   cpp2: { front: [313, 644], side: [267.5, 710], back: [383.5, 768] },
-  "cpp2-20": { front: [331, 668], side: [227, 706], back: [338.5, 684] },
+  "cpp2-20": { front: [333, 668], side: [233, 706], back: [343.5, 684] },
   ct15l: { front: [346, 693], side: [368.5, 593], back: [338, 675] },
   ct15p: { front: [345.5, 692], side: [376, 608], back: [338, 674] },
   ct21l: { front: [346, 693], side: [371.5, 599], back: [350.5, 698] },
@@ -185,7 +185,7 @@ export const BODY_CENTRES: Readonly<Record<string, Readonly<Record<"front" | "si
   slite: { front: [375.5, 782], side: [242, 854], back: [553.5, 1042] },
   slited: { front: [387, 761], side: [632, 900], back: [388, 744] },
   tp4: { front: [353, 706], side: [234.5, 739], back: [349, 719] },
-  "tp4-35": { front: [432, 870], side: [283.5, 865], back: [434, 875] },
+  "tp4-35": { front: [434.5, 870], side: [285.5, 865], back: [438, 875] },
   wlh30: { front: [338.5, 677], side: [224.5, 730], back: [370, 749] },
 };
 
