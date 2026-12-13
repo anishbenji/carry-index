@@ -79,7 +79,8 @@ import { REPO_ROOT } from "./root.ts";
  * control characters and workflow command markers escaped (`printable`) and names a URL by its origin, and its path only
  * when that is a measured page or a file of the built site (`safeUrl`, `redactUrls`): they come from the measured site.
  * For the same reason Lighthouse CI's own output goes to `lhci.log` in the reports folder, never to the log: when it
- * fails, only its last lines are shown, and in CI none (`collectFailureLines`).
+ * fails, only its last lines are shown locally, and in CI only a fixed reason matched from known Lighthouse/launcher
+ * errors with the matched measured page and finished-load count (`collectFailureLines`, never raw log text).
  *
  * Lighthouse CI runs with only the environment it needs (`lhciEnv`) and never reads a `lighthouserc` (`collectArgs`),
  * so no setting inherited from another project can change how it runs. Chromium is `CHROME_PATH` when set and not
@@ -284,7 +285,7 @@ async function runCollect(
   if (interrupted !== undefined) throw new Error(`stopped by ${interrupted}`);
   if (timedOut) throw new Error("comparison timed out after 15 minutes");
   if (collected !== 0) {
-    for (const line of collectFailureLines(readFileSync(logPath, "utf8"), process.env)) console.error(line);
+    for (const line of collectFailureLines(readFileSync(logPath, "utf8"), process.env, pages)) console.error(line);
     throw new Error(`lhci collect exited with ${collected}`);
   }
 }
