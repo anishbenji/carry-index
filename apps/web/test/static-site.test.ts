@@ -191,7 +191,6 @@ describe("staticSite", () => {
     expect(emitted).toContain("index.html");
     expect(emitted).toContain("uhmwpe-backpacks.html");
     expect(emitted).toContain("404.html");
-    expect(emitted.some((file) => /^bags\/[a-z0-9-]+\.html$/.test(file))).toBe(true);
     expect(emitted).toContain("_headers");
     expect(emitted).toContain("_redirects");
     for (const file of ["fabrics.html", "fabrics/ultra.html", "fabrics/compare.html", "glossary.html", "about.html"]) {

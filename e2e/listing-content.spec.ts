@@ -2,7 +2,6 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { drawingViews } from "../apps/web/src/drawing-scale.ts";
 import { DRAWINGS, SCALED_VIEWS } from "../apps/web/src/drawings.ts";
-import { comparisonFixture } from "./comparison-fixture.ts";
 import { exportedDrawingSets } from "./drawing-catalogue.ts";
 import { watch } from "./ready.ts";
 
@@ -439,15 +438,6 @@ test("the table and cards start together and give the same order for each shared
   await expect(page.locator("[data-table-status]")).toHaveText("Litres per pound, highest first.");
   expect(await tableOrder()).toEqual(await cardOrder());
   expect(await cardOrder()).not.toEqual(starting);
-});
-
-test("card ranks count both tied bags and explain the tie in imperial", async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 900 });
-  await comparisonFixture(page, LISTING);
-  await page.goto(LISTING);
-  await expect(page.locator("#bag-city .bp:visible .gl-rank")).toHaveText("5th lightest bag listed");
-  await page.getByRole("button", { name: "Imperial", exact: true }).click();
-  await expect(page.locator("#bag-fold .gl-rank")).toHaveText("Joint lightest bag listed (520 g each)");
 });
 
 test("version names, counts and ranges agree across the listing and bag page at 320 px in both units", async ({

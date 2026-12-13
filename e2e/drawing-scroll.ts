@@ -1,11 +1,11 @@
 import type { Page } from "@playwright/test";
 
 /** Read the order before navigation so the first drawing can be stalled before Chromium requests it. */
-export async function backpackCards(page: Page) {
-  const html = await (await page.request.get("/backpacks")).text();
+export async function backpackCards(page: Page, path = "/backpacks") {
+  const html = await (await page.request.get(path)).text();
   return page.evaluate((html) => {
     const doc = new DOMParser().parseFromString(html, "text/html");
-    return Array.from(doc.querySelectorAll("[data-facet-list] > li.card"), (card) => {
+    return Array.from(doc.querySelectorAll(".cards > li.card"), (card) => {
       const src = (view: string) => card.querySelector(`.view-${view} img`)?.getAttribute("src");
       return {
         id: card.id,

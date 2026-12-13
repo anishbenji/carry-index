@@ -1891,36 +1891,49 @@ describe("readPublicExport reads data/ and drawings/ only through the guarded re
 });
 
 // Hand-reviewed against the bag files. Comparison weights have no card or page of their own.
-const approved: Record<string, { versions: string[]; comparison?: string }> = {
-  "aer/aer-city-pack-2": { versions: ["city-pack-2-ultra"] },
-  "aer/aer-city-pack-pro-2-20l": { versions: ["city-pack-pro-2-ultra-20l"] },
-  "aer/aer-city-pack-pro-2-24l": { versions: ["city-pack-pro-2-ultra-24l"], comparison: "city-pack-pro-2-24l" },
-  "aer/aer-travel-pack-4-28l": { versions: ["travel-pack-4-ultra-28l"], comparison: "travel-pack-4-28l" },
-  "aer/aer-travel-pack-4-35l": { versions: ["travel-pack-4-ultra-35l"] },
-  "alpaka/alpaka-momentum-backpack": { versions: ["momentum-backpack"] },
-  "ctactical/ctactical-ct15-lite": { versions: ["ct15-lite-ultra200x"] },
-  "ctactical/ctactical-ct15-plus": { versions: ["ct15-plus-ultra200x"] },
-  "ctactical/ctactical-ct21-lite": { versions: ["ct21-lite-ultra200x", "ct21-lite-ultra400x"] },
-  "ctactical/ctactical-ct21-plus": { versions: ["ct21-plus-ultra200x", "ct21-plus-ultra400x"] },
+const approved: Record<string, { maker: string; collab?: string; versions: string[]; comparison?: string }> = {
+  "aer/aer-city-pack-2": { maker: "Aer", versions: ["city-pack-2-ultra"] },
+  "aer/aer-city-pack-pro-2-20l": { maker: "Aer", versions: ["city-pack-pro-2-ultra-20l"] },
+  "aer/aer-city-pack-pro-2-24l": {
+    maker: "Aer",
+    versions: ["city-pack-pro-2-ultra-24l"],
+    comparison: "city-pack-pro-2-24l",
+  },
+  "aer/aer-travel-pack-4-28l": { maker: "Aer", versions: ["travel-pack-4-ultra-28l"], comparison: "travel-pack-4-28l" },
+  "aer/aer-travel-pack-4-35l": { maker: "Aer", versions: ["travel-pack-4-ultra-35l"] },
+  "alpaka/alpaka-momentum-backpack": { maker: "ALPAKA", versions: ["momentum-backpack"] },
+  "ctactical/ctactical-ct15-lite": { maker: "Ctactical", versions: ["ct15-lite-ultra200x"] },
+  "ctactical/ctactical-ct15-plus": { maker: "Ctactical", versions: ["ct15-plus-ultra200x"] },
+  "ctactical/ctactical-ct21-lite": { maker: "Ctactical", versions: ["ct21-lite-ultra200x", "ct21-lite-ultra400x"] },
+  "ctactical/ctactical-ct21-plus": { maker: "Ctactical", versions: ["ct21-plus-ultra200x", "ct21-plus-ultra400x"] },
   "db-journey/db-weigh-lighter-hugger-30l": {
+    maker: "Db Journey",
     versions: ["weigh-lighter-hugger-backpack-30l-weigh-darker"],
     comparison: "hugger-backpack-30l-oatmilk",
   },
   "evergoods/evergoods-civic-travel-bag-26l": {
+    maker: "Evergoods",
     versions: ["civic-travel-bag-26l-ultra"],
     comparison: "civic-travel-bag-26l",
   },
-  "matador/matador-edx": { versions: ["matador-x-carryology-edx-ultra-backpack"] },
-  "tortuga/tortuga-superlite-backpack": { versions: ["superlite-backpack"] },
-  "tortuga/tortuga-superlite-daily": { versions: ["superlite-daily"] },
+  "matador/matador-edx": {
+    maker: "Matador",
+    collab: "Carryology",
+    versions: ["matador-x-carryology-edx-ultra-backpack"],
+  },
+  "tortuga/tortuga-superlite-backpack": { maker: "Tortuga", versions: ["superlite-backpack"] },
+  "tortuga/tortuga-superlite-daily": { maker: "Tortuga", versions: ["superlite-daily"] },
   "ula-equipment/ula-cicada-22l": {
+    maker: "ULA Equipment",
     versions: ["ultra-cicada", "ultra-cicada-ewp", "ultra-muse-cicada-ewp"],
     comparison: "x50-cicada",
   },
   "ula-equipment/ula-dragonfly-30l": {
+    maker: "ULA Equipment",
     versions: ["30l-dragonfly-pass-thru", "30l-patchless-ultra-dragonfly", "30l-ultra-dragonfly"],
   },
   "ula-equipment/ula-dragonfly-36l": {
+    maker: "ULA Equipment",
     versions: ["36l-dragonfly-pass-thru", "36l-patchless-ultra-dragonfly", "36l-ultra-dragonfly"],
   },
 };
@@ -2675,42 +2688,32 @@ describe("readPublicExport on the repository's data", () => {
   const catalogue = readPublicExport(repo);
   const builds = catalogue.models.flatMap((m) => m.builds);
 
+  const paths = Object.keys(approved);
   it("has exactly the approved bag files and versions", () => {
     const dir = join(repo, "data/bags");
-    expect(globSync("*/*.yaml", { cwd: dir }).sort(byCodeUnit)).toEqual(
-      Object.keys(approved)
-        .map((path) => `${path}.yaml`)
-        .sort(byCodeUnit),
-    );
+    const files = paths.map((path) => `${path}.yaml`).sort(byCodeUnit);
+    expect(globSync("*/*.yaml", { cwd: dir }).sort(byCodeUnit)).toEqual(files);
+    // A comparison without a weight is absent from the export. Check its ID at the file too.
     for (const [path, { versions, comparison }] of Object.entries(approved)) {
       const file = parseYaml(readFileSync(join(dir, `${path}.yaml`), "utf8")) as {
         model: { id: string };
-        variants: { id: string; record?: string }[];
+        variants: { id: string }[];
       };
       expect(file.model.id).toBe(basename(path));
-      expect(
-        file.variants
-          .filter((v) => !v.record)
-          .map((v) => v.id)
-          .sort(byCodeUnit),
-        path,
-      ).toEqual(versions);
-      expect(
-        file.variants.filter((v) => v.record === "comparison").map((v) => v.id),
-        path,
-      ).toEqual(comparison ? [comparison] : []);
+      const ids = comparison ? [...versions, comparison] : [...versions];
+      expect(file.variants.map((v) => v.id).sort(byCodeUnit), path).toEqual(ids.sort(byCodeUnit));
     }
   });
 
   it("exports and lists exactly the approved bags and versions through the strict schema", () => {
+    const slugs = paths.map((path) => basename(path)).sort(byCodeUnit);
     for (const models of [catalogue.models, catalogue.listing]) {
-      expect(models.map((m) => m.slug).sort(byCodeUnit)).toEqual(
-        Object.keys(approved)
-          .map((path) => basename(path))
-          .sort(byCodeUnit),
-      );
-      for (const [path, { versions, comparison }] of Object.entries(approved)) {
-        const builds = models.find((m) => m.slug === basename(path))?.builds ?? [];
+      expect(models.map((m) => m.slug).sort(byCodeUnit)).toEqual(slugs);
+      for (const [path, { maker, collab, versions, comparison }] of Object.entries(approved)) {
+        const model = models.find((m) => m.slug === basename(path));
+        expect(model?.brand, path).toBe(maker);
+        expect(model?.collab, path).toBe(collab);
+        const builds = model?.builds ?? [];
         expect(builds.map((b) => b.slug).sort(byCodeUnit), path).toEqual(versions);
         for (const build of builds) {
           const weights = build.otherBuilds.filter((b) => b.comparisonOnly).map((b) => b.slug);

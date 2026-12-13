@@ -453,7 +453,7 @@ for (const path of ["/backpacks", LISTING]) {
 for (const path of ["/backpacks", LISTING]) {
   test(`portrait print keeps four drawings inside each card on ${path}`, async ({ page }) => {
     await page.setViewportSize({ width: 718, height: 1000 });
-    const [first] = await backpackCards(page);
+    const [first] = await backpackCards(page, path);
     if (!first?.back) throw Error("Missing first backpack drawing");
     await page.route(first.back, () => {});
     await page.goto(path);

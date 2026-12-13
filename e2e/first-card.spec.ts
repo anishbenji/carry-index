@@ -71,11 +71,13 @@ for (const action of ["load", "error", "nearby", "jump", "filter", "sort", "fall
   });
 }
 
-test("a direct link to a later backpack bypasses a stalled first card", async ({ page }) => {
-  const { backPath, next, target } = await drawingPair(page);
-  await page.route(backPath, () => {});
-  await gotoReady(page, `/backpacks${target}`);
-  await expect(page.locator(next).first()).toBeInViewport({ timeout: 3000 });
+test("a direct link to the last backpack bypasses a stalled first card", async ({ page }) => {
+  const [first, ...later] = await backpackCards(page);
+  const last = later.at(-1);
+  if (!first?.back || !last) throw Error("Missing first or last backpack");
+  await page.route(first.back, () => {});
+  await gotoReady(page, `/backpacks#${last.id}`);
+  await expect(page.locator(`#${last.id} .draw img`).first()).toBeInViewport({ timeout: 3000 });
 });
 
 test("returning to a scrolled listing releases later drawings", async ({ page }) => {
