@@ -417,6 +417,7 @@ for (const path of ["/backpacks", LISTING]) {
           backHeight: back.height,
           panelHeight: rect(".view-back .im").height,
           length: ruler.height - side.height,
+          room: rect(".view-front .dh").left - strip.getBoundingClientRect().left,
           clearance: rect(".view-back .dw").top - rect(".view-back img").bottom,
           overlaps: lines
             .filter((line) => {
@@ -436,6 +437,8 @@ for (const path of ["/backpacks", LISTING]) {
       expect(geometry.heights, label).toEqual(phone ? ["Front"] : ["Front", "Back"]);
       expect(geometry.overlaps, label).toEqual([]);
       expect(geometry.clearance, label).toBeGreaterThanOrEqual(0);
+      // The strip scrolls on phones, so it cuts off anything that starts outside it.
+      expect(geometry.room, `${label}: the height line starts inside the strip`).toBeGreaterThanOrEqual(0);
       if (phone) {
         expect(spread(geometry.row), label).toBeLessThanOrEqual(1);
         expect(Math.abs(geometry.iso - geometry.footprint), label).toBeLessThanOrEqual(1);
