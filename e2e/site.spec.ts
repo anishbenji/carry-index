@@ -2,7 +2,9 @@ import { createHash } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import type { CDPSession, Page, Request } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { drawingViews } from "../apps/web/src/drawing-scale.ts";
 import { readPhotos } from "../packages/pipeline/src/catalogue.ts";
+import { exportedDrawingSets } from "./drawing-catalogue.ts";
 import { gotoReady, watch } from "./ready.ts";
 
 /** The listing's route (ADR-0023). */
@@ -312,6 +314,9 @@ test("nothing but the page, the font and the page's own images starts before the
       };
     }, controlsFor(path).source);
   const origin = new URL(page.url()).origin;
+  const drawingAddresses = Object.values(exportedDrawingSets()).flatMap((views) =>
+    drawingViews(views).map(([, drawing]) => drawing.src),
+  );
   for (const { path, images } of pages) {
     // Unthrottled: never before the load event, so never before a resource the first paint needs has arrived.
     await page.goto(path);
@@ -409,7 +414,9 @@ test("nothing but the page, the font and the page's own images starts before the
       const unexpected = early
         .filter((entry) => {
           const url = new URL(entry.url);
-          if (url.origin !== origin || url.search !== "") return true;
+          // The only query allowed is a drawing's version, exactly as the build gives it.
+          const known = url.search === "" || drawingAddresses.includes(url.pathname + url.search);
+          if (url.origin !== origin || !known) return true;
           return !FONT_FILE.test(url.pathname) && !allowed.includes(entry.url);
         })
         .map((entry) => `${entry.url} at ${Math.round(entry.start)} ms, LCP ${Math.round(slow.lcp)} ms`);
