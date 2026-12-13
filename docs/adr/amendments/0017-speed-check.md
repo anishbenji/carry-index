@@ -55,18 +55,18 @@ Chromium's major version, or GitHub's AWS hardware shifts the 10-run AWS median 
 pull request.
 
 Every run logs cloud name, processor model, both reference timings, and percent deltas, warning immediately only when a
-single AWS run shifts by more than `12%`. Each shadow run uploads a 90-day JSON artifact (`speed-check-shadow-a<attempt>`),
-and `bun run speed-check:marks` lists all workflow runs and attempts through `gh api` (read-only, `github.com`), fetches
-their artifacts, and evaluates every switch-over mark including the 10-run AWS median against `24.01` and `16.72`.
+single AWS run shifts by more than `12%`. Each shadow run uploads a 90-day JSON artifact (`speed-check-shadow-a<attempt>`).
+Before switch-over, all workflow runs, attempts, and saved artifacts are reconciled from GitHub to check every mark
+including the 10-run AWS median against `24.01` and `16.72`.
 
 ## Two-step rollout and switch-over marks
 
 ### What pull request 1 does (this change — nothing enforced yet)
 
 Pull request 1 adds `packages/checks/src/speed-check.ts`, `packages/checks/src/shadow.ts`,
-`packages/checks/src/cli/speed-check.ts`, `packages/checks/src/cli/speed-check-marks.ts`, and
-`.github/workflows/speed-check-shadow.yml`. It runs on every pull request and every push to `main` in its own workflow,
-after building and gate-checking the site, beside today's 3-run Lighthouse check in `ci.yml`.
+`packages/checks/src/cli/speed-check.ts`, and `.github/workflows/speed-check-shadow.yml`. It runs on every pull
+request and every push to `main` in its own workflow, after building and gate-checking the site, beside today's 3-run
+Lighthouse check in `ci.yml`.
 
 - **Shadow runner (warnings only):** Runs the 3-load trace speed check followed by 1-run Lighthouse (reusing
   `packages/checks/src/lighthouse.ts` for all non-timing checks) on the same local server, and saves the measured
@@ -75,11 +75,11 @@ after building and gate-checking the site, beside today's 3-run Lighthouse check
   limit, a missing controls-script match, a 1-run Lighthouse non-timing failure, a measurement error, a watchdog timeout
   (8 minutes, well under the 15-minute job limit), or a crash prints a warning, saves the artifact, and exits `0`.
 - **Setup failures and GitHub reconciliation:** An install, build, deploy-gate, or Chromium-install failure before the
-  shadow runner starts may leave a red shadow run (never failing `ci.yml` or any required check). `bun run speed-check:marks`
-  uses GitHub (`gh api`) as the source of truth for workflow runs, attempts, PR numbers, commits, fork status, and
-  conclusions, reporting `READY FOR PR 2` only when every mark is proved and listing any red, timed-out, in-progress,
-  artifact-less, unreadable, or unknown-base run as a blocker. Fork runs and cancelled attempts are listed separately
-  and never counted.
+  shadow runner starts may leave a red shadow run (never failing `ci.yml` or any required check). Switch-over readiness
+  is checked directly from GitHub's workflow runs, attempts, PR numbers, commits, fork status, conclusions, and saved
+  artifacts; any red, timed-out, in-progress, artifact-less, unreadable, or unknown-base run blocks switch-over, while
+  fork runs are ignored and cancelled attempts are not counted. Pull request 2 will present the full table of runs
+  proving every mark.
 - **How pushes to `main` count:** Pushes to `main` do not count toward the 25 distinct pull requests mark. Valid pushes
   to `main` on AWS count toward the 10 distinct AWS runs and the 10-run AWS median (counted by distinct GitHub run ID),
   and every clean push to `main` supplies the base-commit `siteSnapshot` used to classify each pull-request page as
@@ -89,13 +89,14 @@ after building and gate-checking the site, beside today's 3-run Lighthouse check
 
 ### Switch-over marks required before pull request 2
 
-Pull request 2 may be opened only once saved shadow runs reach all of the following marks:
+Pull request 2 may be opened only once saved shadow runs reach all of the following marks (and pull request 2 will
+include the full table of runs proving each mark):
 
 - At least **25 distinct pull requests** and at least **10 AWS runs** beside today's 3-run Lighthouse check.
 - **0 false failures** on unchanged pages.
 - **0 non-timing failures** in 1-run Lighthouse.
 - **0 unhandled measurement errors**.
-- **10-run AWS median** within `5%` of `24.01` ms (Blink) and `16.72` ms (JS), checked via `bun run speed-check:marks`.
+- **10-run AWS median** within `5%` of `24.01` ms (Blink) and `16.72` ms (JS), checked from the saved results.
 
 ### If the marks are missed
 

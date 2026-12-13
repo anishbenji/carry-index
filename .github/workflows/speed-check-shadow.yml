@@ -3,7 +3,7 @@
 # never gates a pull request or push to main. Inside the shadow runner, a missed limit, missing controls match,
 # 1-run Lighthouse non-timing failure, measurement error, watchdog timeout (8 min), or crash prints a warning,
 # writes a 90-day JSON artifact, and exits 0. An install, build, gate, or browser-install failure before the runner
-# starts may leave a red shadow run; speed-check:marks reads all runs and attempts from GitHub and lists it.
+# starts may leave a red shadow run; the switch-over check reads all runs and attempts from GitHub and lists it.
 # No credentials and no environment; each action is pinned by commit SHA.
 name: speed-check-shadow
 
