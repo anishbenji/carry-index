@@ -1,0 +1,66 @@
+# Shadow run of the trace-based speed check plus 1-run Lighthouse (docs/adr/amendments/0017-speed-check.md).
+# Runs beside ci.yml's 3-run Lighthouse in its own workflow so it never slows or disturbs Lighthouse's timings and
+# never gates a pull request or push to main. Inside the shadow runner, a missed limit, missing controls match,
+# 1-run Lighthouse non-timing failure, measurement error, watchdog timeout (8 min), or crash prints a warning,
+# writes a 90-day JSON artifact, and exits 0. An install, build, gate, or browser-install failure before the runner
+# starts may leave a red shadow run; the switch-over check reads all runs and attempts from GitHub and lists it.
+# No credentials and no environment; each action is pinned by commit SHA.
+name: speed-check-shadow
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: speed-check-shadow-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  speed-check-shadow:
+    name: speed check (shadow, warnings only)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # Records the checked-out merge commit (HEAD) and exact base commit (HEAD^1) without a second build.
+          fetch-depth: 2
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.2
+          no-cache: true
+      - name: Install (frozen lockfile, no package scripts)
+        run: bun install --frozen-lockfile --ignore-scripts
+      - name: Build
+        run: bun run build
+      - name: Deploy gate check on the build (checks 1 and 2, seal and scan; spawns nothing)
+        run: node packages/deploy/src/bin.ts check apps/web/dist/client
+      - name: Install Playwright Chromium
+        run: bun x playwright install --with-deps chromium
+      - name: Speed check + 1-run Lighthouse (shadow, warnings only)
+        env:
+          SPEED_CHECK_RUN_ID: ${{ github.run_id }}
+          SPEED_CHECK_RUN_ATTEMPT: ${{ github.run_attempt }}
+          SPEED_CHECK_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          SPEED_CHECK_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          SPEED_CHECK_EVENT: ${{ github.event_name }}
+          SPEED_CHECK_PR: ${{ github.event.pull_request.number }}
+        run: bun run speed-check --warn-only --with-lighthouse --artifact-out apps/web/dist/speed-check-shadow.json
+      - name: Upload shadow speed-check result (90 days)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: speed-check-shadow-a${{ github.run_attempt }}
+          path: apps/web/dist/speed-check-shadow.json
+          if-no-files-found: warn
+          retention-days: 90

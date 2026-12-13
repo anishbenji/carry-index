@@ -1353,9 +1353,12 @@ describe("T10 the gate's private diagnostics never leave the runner (security-so
     );
   });
 
-  test("the one artifact upload in any workflow names only repository-relative build paths", () => {
+  test("artifact uploads in any workflow name only repository-relative build paths", () => {
     const uploads = allSteps().filter((s) => s.step.uses?.startsWith("actions/upload-artifact@"));
-    expect(uploads.map((s) => `${s.file} ${s.job}`)).toEqual(["deploy-public.yml build"]);
+    expect(uploads.map((s) => `${s.file} ${s.job}`)).toEqual([
+      "deploy-public.yml build",
+      "speed-check-shadow.yml speed-check-shadow",
+    ]);
     for (const { step } of uploads) {
       // An upload on failure is how a diagnostics file would leave the runner.
       expect(step.if).toBeUndefined();
@@ -2909,6 +2912,8 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
     for (const f of FILES) {
       for (const name of Object.keys(f.workflow.jobs)) {
         if ((f.name === "ci.yml" || f.name === "deploy-public.yml") && name === "lighthouse") continue;
+        // Shadow speed-check job runs 1-run Lighthouse with no credentials or environment (ADR-0017 amendment).
+        if (f.name === "speed-check-shadow.yml" && name === "speed-check-shadow") continue;
         const found = (f.workflow.jobs[name]?.steps ?? []).filter(runsLighthouse);
         expect(found, `${f.name} ${name}`).toEqual([]);
       }
@@ -3328,6 +3333,13 @@ const COMMAND_LINES: Record<string, string[]> = {
   "deploy-public.yml triggers": [
     "bun install --frozen-lockfile --ignore-scripts",
     `node packages/deploy/src/bin.ts triggers "${expr("runner.temp")}/public-site"`,
+  ],
+  "speed-check-shadow.yml speed-check-shadow": [
+    "bun install --frozen-lockfile --ignore-scripts",
+    "bun run build",
+    "node packages/deploy/src/bin.ts check apps/web/dist/client",
+    "bun x playwright install --with-deps chromium",
+    "bun run speed-check --warn-only --with-lighthouse --artifact-out apps/web/dist/speed-check-shadow.json",
   ],
 };
 
@@ -4177,5 +4189,39 @@ describe("T10 ci.yml's lighthouse job enforces the loaded-files page rule (ADR-0
     } finally {
       out.cleanup();
     }
+  });
+});
+
+describe("T10 speed-check-shadow.yml runs warnings-only beside Lighthouse (ADR-0017 amendment)", () => {
+  test("triggers on pull_request and push to main, runs --warn-only with a 90-day artifact, and uses no PR text in shell", () => {
+    const wf = file("speed-check-shadow.yml").workflow;
+    expect(Object.keys(wf.on ?? {}).sort(byName)).toEqual(["pull_request", "push"]);
+    expect(wf.on?.push).toStrictEqual({ branches: ["main"] });
+
+    const shadowJob = job("speed-check-shadow.yml", "speed-check-shadow");
+    expect(shadowJob.environment).toBeUndefined();
+    expect(paths(shadowJob, /\bsecrets\b|\bvars\b|CLOUDFLARE_|github\.token|GITHUB_TOKEN/)).toEqual([]);
+    const steps = shadowJob.steps ?? [];
+    const checkout = steps.find((s) => s.uses?.startsWith("actions/checkout@"));
+    expect(checkout?.with?.["fetch-depth"]).toBe(2);
+    const runStep = steps.find((s) => (s.run ?? "").includes("bun run speed-check"));
+    expect(runStep?.run?.trim()).toBe(
+      "bun run speed-check --warn-only --with-lighthouse --artifact-out apps/web/dist/speed-check-shadow.json",
+    );
+    expect(runStep?.run ?? "").not.toContain("${{");
+    expect(runStep?.env).toStrictEqual({
+      SPEED_CHECK_RUN_ID: expr("github.run_id"),
+      SPEED_CHECK_RUN_ATTEMPT: expr("github.run_attempt"),
+      SPEED_CHECK_HEAD_SHA: expr("github.event.pull_request.head.sha || github.sha"),
+      SPEED_CHECK_BASE_SHA: expr("github.event.pull_request.base.sha"),
+      SPEED_CHECK_EVENT: expr("github.event_name"),
+      SPEED_CHECK_PR: expr("github.event.pull_request.number"),
+    });
+
+    const upload = steps.find((s) => s.uses?.startsWith("actions/upload-artifact@"));
+    expect(upload?.with?.name).toBe(`speed-check-shadow-a${expr("github.run_attempt")}`);
+    expect(upload?.with?.["retention-days"]).toBe(90);
+    expect(upload?.with?.path).toBe("apps/web/dist/speed-check-shadow.json");
+    expect(upload?.with?.["if-no-files-found"]).toBe("warn");
   });
 });
