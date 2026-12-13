@@ -1131,6 +1131,10 @@ th[aria-sort="descending"] .sort-ind::after {
   .listing-draw .im {
     margin-bottom: var(--drop);
   }
+  /* The strip cuts off whatever passes its edge, so the front's height line has to fit in the strip's padding. */
+  .listing-draw .dh {
+    margin-right: 0.2rem;
+  }
   .listing-draw .view-back .dh {
     visibility: hidden;
   }

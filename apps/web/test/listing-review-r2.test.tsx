@@ -278,7 +278,7 @@ describe("the build switch handles as many builds as the schema allows (P3)", ()
     expect(maxBuilds([{ builds: [1] }, { builds: [1, 2, 3] }, { builds: [1, 2] }])).toBe(3);
     expect(maxBuilds([])).toBe(1);
     const three = buildSwitchCss(3);
-    expect(three).toContain('.card:has(.bsw input[value="3"]:checked) .dh[data-bp="3"]');
+    expect(three).toContain('.card:has(.bsw input[value="3"]:checked) .dim[data-bp="3"]');
     expect(three).not.toContain('[value="4"]');
     expect(three.match(/:has\(/g)).toHaveLength(2 + 2 * 4);
     expect(listingStylesheet(".a{}", "", "", 3)).toBe(`.a{}\n${three}`);

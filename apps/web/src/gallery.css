@@ -74,7 +74,7 @@ div.card .vsw input {
 }
 div.card .media .draw {
   grid-template-rows: 1fr auto;
-  flex: 0 0 86%;
+  flex: 0 0 92%;
   height: auto;
   min-height: var(--mh, calc(var(--ph) + 2.0625rem));
   scroll-snap-align: start;
@@ -150,13 +150,13 @@ div.card .media .draw .dviews {
     gap: 0.375rem;
     zoom: 1.04;
   }
-  /* The widest reverse pair needs 297px of the 328px available before zoom. */
+  /* 297px is left for the pair. The two widest pairs need more, and only the ¾ sketch shrinks to fit. */
   div.card .draw .v-bi {
     padding-inline: 1.75rem 0;
     gap: 0.1875rem;
   }
   div.card .media .draw .dviews {
-    zoom: min(1.04, 86cqw / 328px);
+    zoom: min(1.04, 92cqw / 328px);
   }
 }
 @media (max-width: 409px) {

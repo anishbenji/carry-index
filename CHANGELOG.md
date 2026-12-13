@@ -12,6 +12,53 @@ when that release's production deploy step finished. A release that changes noth
 Changes merged since the last release are described in [docs/changes/](docs/changes/), one file per change, until
 the release that deploys them lists them here.
 
+## [2026.12.13.5] - 2026-12-13
+
+Deployed 18:35 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49113105292/attempts/1)).
+
+No change to the site. Once a bag has photos, its sketches take up most of the gallery on phones, beside a narrow strip of the next photo.
+
+## [2026.12.13.4] - 2026-12-13
+
+Deployed 17:58 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49109438557/attempts/1)).
+
+Tests now check each approved bag and version by name.
+
+### Fixed
+
+- The orange height line shows again beside the sketches on the backpacks page on phones and in narrow windows.
+
+## [2026.12.13.3] - 2026-12-13
+
+Deployed 17:12 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49105148026/attempts/1)).
+
+Pull requests and pushes to `main` now run the trace-based speed check and a single Lighthouse run in a separate shadow workflow (warnings only, 90-day result artifact) beside the existing three-run Lighthouse check, which continues to decide.
+
+### Fixed
+
+- On phones, the back and three-quarter sketches on bag pages sit in the middle of their panel.
+
+## [2026.12.13.2] - 2026-12-13
+
+Deployed 13:28 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49084520966/attempts/1)).
+
+Listing pages load less CSS because the styles used only on individual bag pages stay with those pages.
+
+### Fixed
+
+- The dashed grams-per-litre lines and the grid in the weight and volume charts no longer have gaps beside the bag names.
+
+## [2026.12.13.1] - 2026-12-13
+
+Deployed 12:51 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49081189629/attempts/1)).
+
+Four browser tests whose result cannot depend on the theme or screen size now run once instead of four times on each pull request. Each is listed with its reason and proof, and a check fails if any other test is marked to run once.
+
+### Changed
+
+- Backpacks now includes weight, volume and price ranges, a chart that follows the filters, fabric notes and maker links.
+- Both backpack charts show full bag names.
+
 ## [2026.12.12.10] - 2026-12-12
 
 Deployed 23:13 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49005373780/attempts/1)).
@@ -1346,7 +1393,12 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[Unreleased]: https://github.com/anishbenji/carry-index/compare/be94374...main
+[Unreleased]: https://github.com/anishbenji/carry-index/compare/df420ae...main
+[2026.12.13.5]: https://github.com/anishbenji/carry-index/compare/085c90c...df420ae
+[2026.12.13.4]: https://github.com/anishbenji/carry-index/compare/0b54efa...085c90c
+[2026.12.13.3]: https://github.com/anishbenji/carry-index/compare/2d177df...0b54efa
+[2026.12.13.2]: https://github.com/anishbenji/carry-index/compare/c704415...2d177df
+[2026.12.13.1]: https://github.com/anishbenji/carry-index/compare/be94374...c704415
 [2026.12.12.10]: https://github.com/anishbenji/carry-index/compare/6228fcc...be94374
 [2026.12.12.9]: https://github.com/anishbenji/carry-index/compare/51ad883...6228fcc
 [2026.12.12.8]: https://github.com/anishbenji/carry-index/compare/0074b14...51ad883

@@ -76,15 +76,15 @@ test("every width and depth line is as long as the size it states and sits under
   await page.setViewportSize({ width: info.project.name.startsWith("phone") ? 390 : 1280, height: 900 });
   // The lines must not wait for a drawing.
   await page.route("**/drawings/**", (route) => route.abort());
-  const slugs = Object.keys(DRAWINGS).sort();
+  const slugs = new Set(Object.keys(DRAWINGS));
   for (const path of ["/backpacks", "/uhmwpe-backpacks"]) {
     await gotoReady(page, path);
     for (const media of ["screen", "print"] as const) {
       await page.emulateMedia({ media });
       const found = await page.evaluate(lines, CENTRES);
-      const bags = [...new Set(found.map((line) => line.slug))].sort();
+      const bags = new Set(found.map((line) => line.slug));
       if (path === "/backpacks") expect(bags).toEqual(slugs);
-      expect(found).toHaveLength(bags.length * 3);
+      expect(found).toHaveLength(bags.size * 3);
       check(found, `${path} ${media}`);
     }
     await page.emulateMedia({ media: "screen" });
