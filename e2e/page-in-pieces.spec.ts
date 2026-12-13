@@ -39,7 +39,8 @@ for (const [width, height] of [
   }) => {
     if (!baseURL) throw new Error("no base URL");
     let cut = /^/;
-    let rest = (): void => undefined;
+    // Every response still waiting for its second piece: the browser can ask for the page more than once.
+    const held: (() => void)[] = [];
     // Serves only the bag page, and holds it after the cut until the test has seen the first piece painted.
     const server = createServer(async (_req, res: ServerResponse) => {
       const from = await fetch(new URL(BAG, baseURL));
@@ -52,7 +53,7 @@ for (const [width, height] of [
       if (!found) return void res.destroy(new Error(`no ${cut} on the page`));
       const at = found.index + found[0].length;
       res.write(html.slice(0, at));
-      rest = () => res.end(html.slice(at));
+      held.push(() => res.end(html.slice(at)));
     });
     await new Promise<void>((listening) => server.listen(0, "127.0.0.1", listening));
     const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
@@ -89,7 +90,7 @@ for (const [width, height] of [
         expect(await page.locator(".card-body .specs").count(), `${name}: the rest is held back`).toBe(0);
         // Chrome counts no move under 3 px, so the heading, which shares its row with the price, is measured as well.
         const before = await headingTop(page);
-        rest();
+        for (const sendRest of held.splice(0)) sendRest();
         await page.waitForLoadState("load");
         await painted(page);
         const shifts = await page.evaluate(() => (window as unknown as { shifts: string[] }).shifts);
