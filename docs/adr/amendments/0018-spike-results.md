@@ -81,3 +81,10 @@ The build now emits three inline stylesheets, not two: the listing sheet (listin
 and the shared sheet with its fabric-notes extras (`src/notes.css`, inside `@supports (--note-extras: 1)`), which the
 build strips from every page that uses none of them (`withoutNoteExtras` in `apps/web/build/site.ts`). `style-src`
 lists exactly those three hashes; the rest of the 2026-11-28 change holds.
+
+## Changed 2026-12-13: a sheet for each bag with photos
+
+A bag with photos has its own inline stylesheet: the bag sheet, then the photo rules its own photos use. Before, every
+bag page carried the photo rules of every bag. `style-src` lists one more hash for each bag with photos, made from the
+same text the page is given. There is still one hash set for the whole site, it holds no hash no page uses, and the
+policy stays hash-only, with no `'unsafe-inline'`.

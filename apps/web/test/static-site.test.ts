@@ -913,15 +913,19 @@ describe("staticSite", () => {
     const slotRules = listingInlined.slice(head.length).trim().split("\n");
     expect(slotRules.length).toBeGreaterThanOrEqual(5);
     for (const rule of slotRules) expect(rule).toMatch(/^\.chart \.s\d+\{--a-m:-[\d.]+deg;--ai:-[\d.]+deg\}$/);
-    const servedBag = bagInlined + photoRules(realCatalogue().models);
-    for (const html of bagPages) {
-      expect(html.includes(`<style>${servedBag}</style>`)).toBe(true);
+    const { models } = realCatalogue();
+    expect(models).toHaveLength(bagPages.length);
+    const bagSheets = models.map((model) => {
+      const html = sources.get(`bags/${model.slug}.html`) ?? "";
+      const servedBag = bagInlined + photoRules([model]);
+      expect(html.includes(`<style>${servedBag}</style>`), model.slug).toBe(true);
       expect(html.includes("--a-m:")).toBe(false);
-    }
+      return servedBag;
+    });
     // Not in the served folder: a build artefact for the size rows only.
     const dir = join(out, "client.sheets");
     expect(readdirSync(dir).sort()).toEqual(["bag.css", "home.css", "listing.css", "notes.css", "shared.css"]);
-    expect(readFileSync(join(dir, "bag.css"), "utf8")).toBe(servedBag);
+    expect(readFileSync(join(dir, "bag.css"), "utf8")).toBe(bagSheets.toSorted((a, b) => b.length - a.length)[0]);
     expect(readFileSync(join(dir, "listing.css"), "utf8")).toBe(listingInlined);
     expect([...sources.keys()].filter((file) => file.endsWith(".css"))).toEqual([]);
   }, 30_000);
