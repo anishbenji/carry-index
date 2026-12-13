@@ -980,7 +980,8 @@ test("the first Tab shows the skip link, which moves focus and the scroll to the
 });
 
 test("after a click on text inside main, Tab carries on from there, not from the top of main", async ({ page }) => {
-  await page.goto(LISTING);
+  // Ready first: the controls take a table that needs no scrolling out of the Tab order, and with it any focus on it.
+  await gotoReady(page, LISTING);
   const heading = page.getByRole("heading", { name: "Full comparison table" });
   await heading.click();
   await page.keyboard.press("Tab");
