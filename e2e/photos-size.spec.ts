@@ -63,6 +63,8 @@ test("all18 bag pages stay below14000 bytes with24 synthetic photos each and432 
     const photos = models.flatMap((model) => model.photos);
     expect(photos).toHaveLength(432);
     expect(new Set(photos.map((photo) => `${photo.trim.left}-${photo.trim.right}`)).size).toBe(432);
+    const real = photoRules(catalogue.models);
+    if (catalogue.models.some((model) => model.photos?.length)) expect(real).not.toBe("");
     const styles = photoRules(models);
     const drawings = loadDrawings(root, models).sets;
     const { render } = await loadRenderer(`${root}apps/web/`);
@@ -74,8 +76,9 @@ test("all18 bag pages stay below14000 bytes with24 synthetic photos each and432 
       const built = await response.text();
       const css = /<style>([\s\S]*?)<\/style>/.exec(built)?.[1];
       if (!css) throw Error("Missing built CSS");
+      if (!css.endsWith(real)) throw Error(`Missing generated photo rules in ${page.file}`);
       const html = built
-        .replace(css, css + styles)
+        .replace(css, () => css.slice(0, css.length - real.length) + styles)
         .replace(/<body>[\s\S]*<\/body>/, () => `<body>${render(page.page)}</body>`);
       const bytes = Math.max(
         ...[8, 9].map((level) => gzipSync(html, { level }).length),

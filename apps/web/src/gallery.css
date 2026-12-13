@@ -138,6 +138,9 @@ div.card .media .draw .dviews {
   display: var(--pd);
 }
 @media (max-width: 899px) {
+  .media .dh {
+    line-height: 1.1;
+  }
   div.card .draw .dviews {
     flex-wrap: nowrap;
     /* Reserve the drawing height plus padding in both switch states. */
