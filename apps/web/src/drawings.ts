@@ -116,9 +116,9 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     back: [31, 961, [317, 1304, 772, 1011]],
   },
   dfly: {
-    side: [61.5, 1086, [1483, 73, 691, 1099]],
-    front: [84.5, 1101.5, [317, 52, 690, 1114]],
-    back: [134.5, 1050.5, [416, 1196, 600, 1130]],
+    side: [13.5, 886.5, [1483, 247, 691, 927]],
+    front: [132.5, 1106, [317, 52, 690, 1114]],
+    back: [98, 879, [416, 1365, 600, 961]],
   },
   dfly36: {
     side: [65, 1769, [2477, 2190, 995, 1798]],
@@ -178,7 +178,7 @@ export const BODY_CENTRES: Readonly<Record<string, Readonly<Record<"front" | "si
   ct21l: { front: [346, 693], side: [371.5, 599], back: [350.5, 698] },
   ct21p: { front: [370.5, 742], side: [394, 638], back: [378, 749] },
   ctb26: { front: [363, 697], side: [446.5, 681], back: [383, 772] },
-  dfly: { front: [345, 690], side: [421, 691], back: [296.5, 600] },
+  dfly: { front: [355.5, 690], side: [417.5, 691], back: [289.5, 600] },
   dfly36: { front: [581.5, 1193], side: [431, 995], back: [598, 1184] },
   edx: { front: [455, 910], side: [539, 961], back: [453.5, 907] },
   mmtm: { front: [721.5, 1444], side: [517, 1254], back: [777.5, 1554] },
