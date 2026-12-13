@@ -376,7 +376,7 @@ plus the CT21 Plus front at 0.8 % and the CT15 Lite front at 1.9 %), get a facto
 bag page multiply the drawn height by it, so their body is drawn the side view's height. Every boxed front and back view
 gets a shift from `baseDrop`, stored as `drop`: the share of its own drawn height it moves so its body base lands on
 the side view's when both stand on one line. The CSP allows no inline style, so the build writes the shifts as rules
-appended to the inlined, hashed listing and bag stylesheets (`baseAlignCss`: `img[src="…"]{translate:0 N%}`); a translate moves
+appended to the inlined, hashed listing and bag stylesheets (`baseAlignCss`: `img[src$="…"]{translate:0 N%}`, none for a shift under 0.2%, which is under half a pixel); a translate moves
 the drawing without moving anything else (no layout shift), and straps may hang into the label gap below. Each
 approved view's box is checked as its drawing loads, whether or not another view is compared with it. A box upside
 down or outside its viewBox, or on a ¾ view, stops the build; so does a box measured on another viewBox (any of the

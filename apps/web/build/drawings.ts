@@ -868,7 +868,7 @@ export function loadDrawings(
           // The view's own box, checked against its drawing whether or not another view is compared with it (a side
           // box in a set whose other approved views have none).
           checkBodyBox(boxes, view, viewBox);
-          if (boxes) checkBodyCentre(bodyCentres[code], view, viewBox[2]);
+          checkBodyCentre(bodyCentres[code], view, viewBox[2]);
           const scale = scaled ? bodyScale(boxes, view, viewBox, sideViewBox) : 1;
           // Checked even where the view is not scaled, so every box in the table is checked against its drawing.
           if (!scaled) bodyScale(boxes, view, viewBox, sideViewBox);
@@ -891,9 +891,12 @@ export function loadDrawings(
   return { sets, files, sources: [...sources] };
 }
 
+/** In percent of the drawn height: a smaller shift moves a sketch by less than half a pixel, and every page pays for it. */
+const SMALLEST_SHIFT = 0.2;
+
 /**
  * The base alignment as CSS, appended to the listing and bag pages' inlined (hashed) stylesheet: one rule per view
- * with a `drop`, matched by the image's source, moving it down by that share of its own height with `translate`, which
+ * with a `drop` big enough to see, matched by the image's file name, moving it down by that share of its own height with `translate`, which
  * leaves the layout as it is (no layout shift; straps may hang into the label gap below). The CSP allows no inline
  * style, so the build writes the rules here. Sorted by source, so the sheet is the same from build to build.
  */
@@ -901,9 +904,10 @@ export function baseAlignCss(sets: Readonly<Record<string, DrawingSet>>): string
   const rules: string[] = [];
   for (const set of Object.values(sets)) {
     for (const drawing of [set.front, set.side, set.back, set.iso]) {
-      if (!drawing?.drop) continue;
-      const percent = Math.round(drawing.drop * 1e4) / 100;
-      rules.push(`img[src="${drawing.src}"]{translate:0 ${percent}%}`);
+      const percent = Math.round((drawing?.drop ?? 0) * 1e4) / 100;
+      if (!drawing || Math.abs(percent) < SMALLEST_SHIFT) continue;
+      // By file name, which starts with the set's code and so is unique: the folders would repeat it in every rule.
+      rules.push(`img[src$="${drawing.src.slice(drawing.src.lastIndexOf("/"))}"]{translate:0 ${percent}%}`);
     }
   }
   return rules
