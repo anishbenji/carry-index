@@ -350,7 +350,7 @@ function DimLabel(props: {
                 converted={build.converted.dimensions}
                 imperial={inchesOf(build, props.dim)}
               />
-              {props.line?.suffix}
+              {props.dim === "depth" ? " deep" : undefined}
             </span>
           )}
         </Show>
@@ -363,7 +363,6 @@ function DimLabel(props: {
 interface BodyLine {
   pxPerMm: number;
   shiftPx: number;
-  suffix?: string | undefined;
 }
 
 function bodyLine(
@@ -378,7 +377,6 @@ function bodyLine(
   return {
     pxPerMm: heightPx / heightMm,
     shiftPx: viewSize(drawing, heightPx).width * (centre / width - 0.5),
-    suffix: view === "side" ? " deep" : undefined,
   };
 }
 

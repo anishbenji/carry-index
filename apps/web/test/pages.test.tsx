@@ -887,8 +887,8 @@ describe("BagPage", () => {
       expect(labels(".dw")).toEqual([
         ["1", "28 cm"],
         ["2", "30 cm"],
-        ["1", "13 cm"],
-        ["2", "20 cm"],
+        ["1", "13 cm deep"],
+        ["2", "20 cm deep"],
       ]);
     } finally {
       done();

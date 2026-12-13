@@ -22,8 +22,10 @@ import { edgeBytes } from "../build/site.ts";
 import type { BodyBox, View, ViewBox } from "../src/drawings.ts";
 import {
   BODY_BOXES,
+  BODY_CENTRES,
   baseDrop,
   bodyScale,
+  checkBodyCentre,
   DRAWINGS,
   drawingFile,
   EXTRA_VIEWS,
@@ -1548,6 +1550,23 @@ describe("baseDrop: every view's body base on the side view's", () => {
     for (const [code, views] of Object.entries(SCALED_VIEWS)) {
       for (const view of views) expect(BODY_BOXES[code]?.[view], `${code} ${view}`).toBeDefined();
     }
+  });
+});
+
+describe("checkBodyCentre", () => {
+  it("has a middle for every front, side and back view, measured on the committed drawing", () => {
+    for (const code of Object.values(DRAWINGS)) {
+      for (const view of ["front", "side", "back"] as const) {
+        const width = committedViewBox(code, view)[2];
+        expect(() => checkBodyCentre(BODY_CENTRES[code], view, width), `${code} ${view}`).not.toThrow();
+      }
+    }
+  });
+
+  it("stops on a view without a middle, one measured at another width and one outside the drawing", () => {
+    expect(() => checkBodyCentre(undefined, "front", 100)).toThrow(/front view has no body centre/);
+    expect(() => checkBodyCentre({ back: [50, 100] }, "back", 101)).toThrow(/remeasure/);
+    expect(() => checkBodyCentre({ side: [100, 100] }, "side", 100)).toThrow(/within 0-100/);
   });
 });
 

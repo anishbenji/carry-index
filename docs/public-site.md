@@ -385,7 +385,13 @@ body box", so a redrawn view must be measured again. So does a scaled view witho
 approves that view) or a code in either table that `DRAWINGS` does not map. A view the catalogue refuses is never loaded, so its box
 and factor do nothing. The ¾ views are never measured or moved (drawn in perspective), nor is the
 Superlite back (its hip belt hides the base). The drawing files are not changed. The card's height line is as long as
-the published height whatever the front view's factor: a hidden `<svg>` strut of that height sets it. On the bag page
+the published height whatever the front view's factor: a hidden `<svg>` strut of that height sets it. Each width and
+depth line is as long as the size it states at that same scale, and is centred on the bag's body, not on the image:
+`BODY_CENTRES` in `src/drawings.ts` records the body's middle in each front, side and back view, and the drawing's
+width it was measured on (13 Dec 2026). Side pockets count as body; handles, straps, buckles, zip pulls, bungee cords
+and hip belts do not, and a side view's body runs from the back panel's padding to the front panel. A front, side or
+back view with no middle, or a drawing of another width, stops the build, so a new or redrawn view must have it
+measured. Where the drawn body is wider or narrower than its stated size, the line shows the difference. On the bag page
 the drawings are 180 px high times their factor, and the second of a pair moves to a row of its own where the two do
 not fit side by side. `e2e/drawings-scale.spec.ts` checks the rendered result: each card and bag page draws exactly the boxed
 views the build gives that model (from the catalogue export, read by the build's own loader), every boxed view's body

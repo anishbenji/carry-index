@@ -106,7 +106,7 @@ They never wait on that work and never ride along with it.
 - Separate branches and pull requests: an import is never mixed into a feature, refactor or restructure, or the other
   way round.
 - Content is: files under `drawings/<set>/sketch/`; the set's rows in `apps/web/src/drawings.ts` (`DRAWINGS`,
-  `BODY_BOXES`, `SCALED_VIEWS`); the bag's file in `data/bags/` and its catalogue approval, with its sibling sizes'
+  `BODY_BOXES`, `BODY_CENTRES`, `SCALED_VIEWS`); the bag's file in `data/bags/` and its catalogue approval, with its sibling sizes'
   files where the new bag changes them; and the change note.
 - Content is also the rows a new bag needs in `data/sources.yaml`, `data/brands.yaml` and `data/materials.yaml` and
   its line in `data/published-addresses.json`, for that bag only, and that bag's entries in the approved lists: bags and

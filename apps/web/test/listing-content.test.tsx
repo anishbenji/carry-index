@@ -408,8 +408,16 @@ describe("a multi-build card", () => {
         ["1", "46 cm"],
         ["2", "50 cm"],
       ]);
-      expect(texts(draw?.querySelectorAll(".dw") ?? [])).toEqual(["28 cm30 cm", "13 cm20 cm deep", "28 cm30 cm"]);
+      expect(texts(draw?.querySelectorAll(".dw") ?? [])).toEqual(["28 cm30 cm", "13 cm deep20 cm deep", "28 cm30 cm"]);
       expect(draw?.querySelector('.dh [data-unit="mm"]')?.getAttribute("data-v")).toBe("457");
+      // Each version's line has its own length, at the first version's height scale.
+      const height = Number(draw?.querySelector(".dh svg")?.getAttribute("height"));
+      const widths = [...(draw?.querySelectorAll(".view-front .dw [data-bp]") ?? [])].map((label) => {
+        const mm = Number(label.querySelector("[data-v]")?.getAttribute("data-v"));
+        return Number(label.querySelector("svg")?.getAttribute("width")) - (mm * height) / 457;
+      });
+      expect(widths).toHaveLength(2);
+      for (const off of widths) expect(Math.abs(off)).toBeLessThanOrEqual(0.05);
       // The caption says what the drawing is; the fabric is named once, in each build's Fabric tile.
       expect(texts(draw?.querySelectorAll(".fig-cap > span") ?? [])).toEqual(["Sketch · to scale"]);
       const fabricTiles = [...(card(root, "example-pack-30l")?.querySelectorAll(".bp") ?? [])].map((pane) =>
@@ -480,17 +488,17 @@ describe("the drawing's dimension rules follow the chosen build (r19, P3)", () =
     expect(rules(withSizes(true, true))).toEqual([
       ["height", null, "46 cm50 cm"],
       ["below", null, "28 cm30 cm"],
-      ["below", null, "13 cm20 cm deep"],
+      ["below", null, "13 cm deep20 cm deep"],
       ["height", null, "46 cm50 cm"],
       ["below", null, "28 cm30 cm"],
     ]);
     expect(rules(withSizes(false, false))).toEqual([]);
   });
 
-  it("shows a chosen build's height rule with its own layout, not as inline text", () => {
+  it("shows a chosen build's rules with their own layout, not as inline text", () => {
     const css = buildSwitchCss();
-    expect(css).toMatch(/\.card:has\(\.bsw input\[value="2"\]:checked\) \.dh\[data-bp="2"\][^{]*\{\s*display: flex;/);
-    expect(css).toContain('.card:has(.bsw input[value="20"]:checked) .dh[data-bp="20"]');
+    expect(css).toMatch(/\.card:has\(\.bsw input\[value="2"\]:checked\) \.dim\[data-bp="2"\][^{]*\{\s*display: flex;/);
+    expect(css).toContain('.card:has(.bsw input[value="20"]:checked) .dim[data-bp="20"]');
   });
 });
 
