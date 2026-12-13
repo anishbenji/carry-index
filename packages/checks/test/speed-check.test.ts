@@ -3,6 +3,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { writeFallbackErrorArtifact } from "../src/cli/speed-check.ts";
 import type { ShadowRunArtifact } from "../src/shadow.ts";
 import type { TraceEvent } from "../src/speed-check.ts";
 import {
@@ -160,6 +161,7 @@ describe("speed-check trace analysis and evaluation", () => {
       ev("firstContentfulPaint", "R", 8),
     ];
     expect(() => analyzeTrace(noPaintTrace, URL)).toThrow(/largest contentful paint/i);
+    expect(() => analyzeTrace(noPaintTrace, URL)).toThrow(MissingLcpError);
     // Calibration page loads do not require LCP (only totalBlinkMs/totalJsMs).
     expect(() => analyzeTrace(noPaintTrace, URL, false)).not.toThrow();
   });
@@ -212,32 +214,45 @@ describe("speed-check trace analysis and evaluation", () => {
     expect(evaluateAwsDrift(drifted10)).toMatch(/median drift/i);
   });
 
-  it("retries a single missing-LCP load once per run, never repeats a reading, and fails on a second missing paint", async () => {
+  it("retries a single missing-LCP load once per run, reports replacement before repeating, and fails on a second missing paint", async () => {
     const replaced: Array<{ path: string; round: number }> = [];
+    const reported: Array<Array<{ path: string; round: number }>> = [];
     let calls = 0;
-    const ok = await measureWithSingleLcpRetry("/uhmwpe-backpacks", 1, replaced, async () => {
-      calls++;
-      if (calls === 1) throw new MissingLcpError("http://127.0.0.1:8828/uhmwpe-backpacks");
-      return "reading";
-    });
+    const miss = () => new MissingLcpError("http://127.0.0.1:8828/uhmwpe-backpacks");
+    const ok = await measureWithSingleLcpRetry(
+      "/uhmwpe-backpacks",
+      1,
+      replaced,
+      async () => (++calls === 1 ? Promise.reject(miss()) : "reading"),
+      () => reported.push([...replaced]),
+    );
     expect(ok).toBe("reading");
     expect(calls).toBe(2);
     expect(replaced).toEqual([{ path: "/uhmwpe-backpacks", round: 1 }]);
+    expect(reported).toEqual([[{ path: "/uhmwpe-backpacks", round: 1 }]]);
 
-    // A second missing paint in the same run fails without retrying.
+    // When both loads miss LCP, the replacement is already reported before the repeat fails.
+    const both: Array<{ path: string; round: number }> = [];
+    const beforeFail: Array<Array<{ path: string; round: number }>> = [];
     await expect(
-      measureWithSingleLcpRetry("/backpacks", 2, replaced, async () => {
-        throw new MissingLcpError("http://127.0.0.1:8828/backpacks");
-      }),
-    ).rejects.toThrow(/no largest contentful paint recorded/);
-    expect(replaced).toHaveLength(1);
+      measureWithSingleLcpRetry(
+        "/uhmwpe-backpacks",
+        1,
+        both,
+        () => Promise.reject(miss()),
+        () => beforeFail.push([...both]),
+      ),
+    ).rejects.toThrow(MissingLcpError);
+    expect(beforeFail).toEqual([[{ path: "/uhmwpe-backpacks", round: 1 }]]);
 
-    // Non-LCP measurement errors are never retried even when no retry was used yet.
+    // A second missing paint in the same run fails without retrying; non-LCP errors never retry.
+    await expect(measureWithSingleLcpRetry("/backpacks", 2, replaced, () => Promise.reject(miss()))).rejects.toThrow(
+      MissingLcpError,
+    );
+    expect(replaced).toHaveLength(1);
     const fresh: Array<{ path: string; round: number }> = [];
     await expect(
-      measureWithSingleLcpRetry("/learn", 1, fresh, async () => {
-        throw new Error("HTTP 500");
-      }),
+      measureWithSingleLcpRetry("/learn", 1, fresh, () => Promise.reject(new Error("HTTP 500"))),
     ).rejects.toThrow(/HTTP 500/);
     expect(fresh).toEqual([]);
   });
@@ -326,6 +341,34 @@ describe("speed-check trace analysis and evaluation", () => {
       expect(parsedHang.version).toBe(2);
       expect(parsedHang.ok).toBe(false);
       expect(parsedHang.errors.some((e) => e.includes("timeout"))).toBe(true);
+
+      // Real fallback writer retains known cloud, calibration, and replacedLoads.
+      const fallbackPath = join(dir, "fallback.json");
+      writeFallbackErrorArtifact(
+        fallbackPath,
+        {
+          runId: 124,
+          attempt: 1,
+          headSha: "a".repeat(40),
+          checkedOutSha: "b".repeat(40),
+          baseSha: "c".repeat(40),
+          event: "pull_request",
+          prNumber: 42,
+          cloud: "AWS",
+          cpuModel: "Intel Xeon 6975P-C",
+          calibration: { calBlinkMs: 24.1, calJsMs: 16.7 },
+          replacedLoads: [{ path: "/uhmwpe-backpacks", round: 1 }],
+        },
+        "no largest contentful paint recorded",
+      );
+      const fb = JSON.parse(readFileSync(fallbackPath, "utf8")) as ShadowRunArtifact;
+      expect({ ok: fb.ok, cloud: fb.cloud, b: fb.calBlinkMs, j: fb.calJsMs, r: fb.replacedLoads }).toEqual({
+        ok: false,
+        cloud: "AWS",
+        b: 24.1,
+        j: 16.7,
+        r: [{ path: "/uhmwpe-backpacks", round: 1 }],
+      });
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

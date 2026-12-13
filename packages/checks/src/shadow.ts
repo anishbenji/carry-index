@@ -95,21 +95,19 @@ export function buildShadowArtifact(opts: {
   cloud: RunnerCloud;
   cpuModel: string;
   result?: SpeedCheckResult | undefined;
-  calibration?: { calBlinkMs: number; calJsMs: number } | null | undefined;
-  replacedLoads?: readonly ReplacedLoad[] | undefined;
   errors?: readonly string[] | undefined;
   lighthouse?: ShadowLighthouseSummary | null | undefined;
   siteSnapshot?: string | null | undefined;
   recordedAt?: string | undefined;
 }): ShadowRunArtifact {
   const { refBlinkMs, refJsMs } = SPEED_CHECK_CONSTANTS;
-  const calBlinkMs = opts.result?.calBlinkMs ?? opts.calibration?.calBlinkMs ?? null;
-  const calJsMs = opts.result?.calJsMs ?? opts.calibration?.calJsMs ?? null;
+  const calBlinkMs = opts.result?.calBlinkMs ?? null;
+  const calJsMs = opts.result?.calJsMs ?? null;
   const blinkDiffPct = calBlinkMs === null ? null : Number((((calBlinkMs - refBlinkMs) / refBlinkMs) * 100).toFixed(2));
   const jsDiffPct = calJsMs === null ? null : Number((((calJsMs - refJsMs) / refJsMs) * 100).toFixed(2));
   const errors = [...(opts.errors ?? [])];
   const pages = opts.result?.pages ?? [];
-  const replacedLoads = [...(opts.result?.replacedLoads ?? opts.replacedLoads ?? [])];
+  const replacedLoads = [...(opts.result?.replacedLoads ?? [])];
   const lighthouse = opts.lighthouse ?? null;
   const ok =
     errors.length === 0 &&

@@ -33,9 +33,7 @@ after that trial; earlier code fell back to first paint when none was recorded.
    text-led pages and under `300` for image-led pages, plus under `50 ms` scaled total blocking time at `4×` mobile
    speed across a `1,000 ms` post-load quiet window, plus zero forced layout recalculations before paint, zero
    render-blocking requests, zero font preloads, zero `font-display: block` rules, HTTP 200 with no redirect, and a
-   recorded largest contentful paint (if a load records no largest paint, that one load is measured again at most once
-   per run and saved as a replaced load; a load with any reading is never repeated, and a second missing paint in the
-   same run is a measurement error). Middle load and middle blocking scores are taken
+   recorded largest contentful paint (any measurement error fails). Middle load and middle blocking scores are taken
    separately across three loads. On `main`, text-page load time and content-page blocking time will move from warning
    to failing when pull request 2 lands. Live checks in `deploy-public.yml` remain unchanged (raw elapsed `< 300 ms`
    and image-as-LCP on photo pages; text-page load and content-page blocking warn as today; listing blocking fails).
@@ -89,6 +87,13 @@ Lighthouse check in `ci.yml`.
   to `main` on AWS count toward the 10 distinct AWS runs and the 10-run AWS median (counted by distinct GitHub run ID),
   and every clean push to `main` supplies the base-commit `siteSnapshot` used to classify each pull-request page as
   `unchanged`, `changed`, or `unknown` without running a second build in the pull-request job.
+- **Missing-paint single repeat (added after the first shadow run; accepted by the owner when merging this pull
+  request):** After pull request #179's first GitHub run (`49095907703`) recorded no largest contentful paint on one
+  load, the runner was updated to measure a single missing-paint load again at most once per run and save it in
+  `replacedLoads`. A load with a recorded largest paint is never repeated, and a second missing paint in the same run
+  remains a measurement error. At most **3** replaced missing-paint loads are allowed across the whole trial; the
+  trial's count starts at the first run carrying this fix, and the earlier run (`49095907703`) is listed in pull
+  request 2's table with its reason.
 - **Today's enforcement is untouched:** `ci.yml`, `deploy-public.yml`, `packages/checks/src/lighthouse.ts`, its limits,
   its 3-run count, and its base-branch comparison stay exactly as before.
 
@@ -100,7 +105,9 @@ include the full table of runs proving each mark):
 - At least **25 distinct pull requests** and at least **10 AWS runs** beside today's 3-run Lighthouse check.
 - **0 false failures** on unchanged pages.
 - **0 non-timing failures** in 1-run Lighthouse.
-- **0 unhandled measurement errors** (and at most **3** replaced missing-LCP loads across the whole trial).
+- **0 unhandled measurement errors** (trial count starts at the first run carrying the single-repeat fix; run
+  `49095907703` is listed in the table with its reason; at most **3** replaced missing-paint loads across the trial,
+  accepted by the owner at merge).
 - **10-run AWS median** within `5%` of `24.01` ms (Blink) and `16.72` ms (JS), checked from the saved results.
 
 ### If the marks are missed

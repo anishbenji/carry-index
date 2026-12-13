@@ -568,18 +568,20 @@ async function measureOne(browser: Browser, url: string, isCal: boolean) {
   }
 }
 
-/** Repeats a single load at most once per run when no largest paint was recorded; never repeats a load with a reading. */
+/** Repeats a single load at most once per run when no largest paint was recorded; never repeats a load with a recorded largest paint. */
 export async function measureWithSingleLcpRetry<T>(
   path: string,
   round: number,
   replacedLoads: ReplacedLoad[],
   runLoad: () => Promise<T>,
+  onReplaced?: () => void,
 ): Promise<T> {
   try {
     return await runLoad();
   } catch (err) {
     if (!(err instanceof MissingLcpError) || replacedLoads.length > 0) throw err;
     replacedLoads.push({ path, round });
+    onReplaced?.();
     return await runLoad();
   }
 }
@@ -634,11 +636,14 @@ export async function runSpeedCheck(opts: {
     for (let r = 0; r < runsPerPage; r++) {
       for (const p of pages) {
         const activeBrowser = browser;
-        const reading = await measureWithSingleLcpRetry(p.path, r + 1, replacedLoads, () =>
-          measureOne(activeBrowser, `${baseUrl}${p.path}`, false),
+        const reading = await measureWithSingleLcpRetry(
+          p.path,
+          r + 1,
+          replacedLoads,
+          () => measureOne(activeBrowser, `${baseUrl}${p.path}`, false),
+          reportProgress,
         );
         perPage.get(p.path)?.push(reading);
-        if (replacedLoads.length > 0) reportProgress();
       }
       await sampleCal();
     }
