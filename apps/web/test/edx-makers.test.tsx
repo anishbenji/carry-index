@@ -325,28 +325,6 @@ describe("an archived copy of a source (F-8)", () => {
     }
   });
 
-  it("renders a reference list without a cubic blowup in its length", () => {
-    // Thread CPU time, sizes alternated, the least of each kept (rule: never a wall-clock threshold). Tripling the
-    // list triples linear work and multiplies cubic work by 27; the bound, twice linear, sits well clear of both, as
-    // DOM work under load is noisy. The next test holds the list to a fixed amount of work per reference exactly.
-    const cpu = (count: number) => {
-      const names = Array.from({ length: count }, (_, i) => `Publisher ${i}`);
-      const start = process.threadCpuUsage();
-      const { root, done } = bagCiting(untitled(names));
-      const used = process.threadCpuUsage(start);
-      const rendered = root.querySelectorAll("ul.refs li").length;
-      done();
-      expect(rendered).toBeGreaterThanOrEqual(count);
-      return used.user + used.system;
-    };
-    const best = { small: Number.POSITIVE_INFINITY, large: Number.POSITIVE_INFINITY };
-    for (let round = 0; round < 3; round++) {
-      best.small = Math.min(best.small, cpu(500));
-      best.large = Math.min(best.large, cpu(1500));
-    }
-    expect(best.large / best.small).toBeLessThan(6);
-  });
-
   it("reads each reference's name a fixed number of times, however long its list", () => {
     // An exact count of work: a list that worked out its numbers per row would read every name once per row.
     const readsPerReference = (count: number) => {

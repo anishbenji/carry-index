@@ -19,6 +19,7 @@ import {
 } from "../build/site.ts";
 import { drawingScales } from "../src/drawing-scale.ts";
 import { BagPage } from "../src/pages.tsx";
+import { photoRules } from "../src/photos.ts";
 import type { StaticPage } from "../src/render.tsx";
 import { initViewer } from "../src/scripts/viewer.ts";
 import { CATALOGUE, FROM_CATALOGUE } from "./fixtures.ts";
@@ -758,6 +759,36 @@ describe("assembleSite, the bag pages' sheet", () => {
     expect(site.policy).toContain(`style-src ${sorted([hash(shared), hash(bag), hash(listing)]).join(" ")};`);
     // The sheets as pages get them, for the size rows.
     expect(Object.fromEntries(site.served)).toEqual({ notes: shared, shared, bag, listing, home: shared });
+  });
+
+  it("gives each bag page only its own photo rules, and the policy exactly the sheets served", () => {
+    const wide = { ...PHOTO, trim: { left: 0, right: 0 } };
+    // One bag without photos, then every bag with photos.
+    for (const photosOf of [[[PHOTO]], [[PHOTO], [PHOTO, wide]]]) {
+      const bags = pages.flatMap(({ file, page }) => (page.kind === "bag" ? [{ file, page }] : []));
+      const withPhotos = bags.map(({ file, page }, i) => {
+        const photos = photosOf[i];
+        const model = photos ? { ...page.model, photos } : page.model;
+        return { file, page: { ...page, model }, sheet: bag + photoRules([model]) };
+      });
+      const sheets = withPhotos.map(({ sheet }) => sheet);
+      expect(new Set(sheets).size).toBe(2);
+      const site = assembleSite({
+        pages: pages.map((spec) => ({
+          ...spec,
+          page: withPhotos.find((b) => b.file === spec.file)?.page ?? spec.page,
+        })),
+        renderBody: render,
+        css: shared,
+        bagCss: bag,
+        listingCss: listing,
+        headers: HEADERS,
+      });
+      for (const { file, sheet } of withPhotos) expect(site.files.get(file)).toContain(`<style>${sheet}</style>`);
+      expect(site.policy).toContain(`style-src ${sorted([shared, listing, ...sheets].map(hash)).join(" ")};`);
+      // The size rows measure the largest bag sheet.
+      expect(site.served.get("bag")).toBe(sheets.toSorted((a, b) => b.length - a.length)[0]);
+    }
   });
 
   it("fails a bag page that uses a rule only the listing sheet has", () => {
