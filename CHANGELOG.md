@@ -12,6 +12,47 @@ when that release's production deploy step finished. A release that changes noth
 Changes merged since the last release are described in [docs/changes/](docs/changes/), one file per change, until
 the release that deploys them lists them here.
 
+## [2026.12.13.9] - 2026-12-13
+
+Deployed 22:27 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49137231964/attempts/1)).
+
+Pull requests that fail a runner-sensitive Lighthouse speed budget on a changed page now compare that page against main over five alternating rounds before failing.
+
+### Fixed
+
+- The width and depth lines under the sketches now match the sizes they state, at the same scale as the height line, and sit under the body of the bag rather than under its straps as well.
+- On phones, the ¾ sketch on the widest bags' pages keeps a margin on the right instead of touching the edge of the panel.
+
+## [2026.12.13.8] - 2026-12-13
+
+Deployed 20:05 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49122180248/attempts/1)).
+
+### Added
+
+- Carryology’s photos of the Matador × Carryology EDX Ultra Backpack, including how it sits on the shoulders.
+
+## [2026.12.13.7] - 2026-12-13
+
+Deployed 19:38 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49119251827/attempts/1)).
+
+Tortuga, ULA Equipment and Carryology granted permission to show their photos.
+
+Each bag page now carries only the styles its own photos use.
+
+### Added
+
+- Photos of the Tortuga Superlite Backpack and Superlite Daily, including the open compartments and laptop sleeves.
+
+## [2026.12.13.6] - 2026-12-13
+
+Deployed 18:55 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49115119176/attempts/1)).
+
+Tests share a build and a catalogue export. The tests for approved facts and source links read the built pages directly.
+
+### Fixed
+
+- Bag pages now show the bag’s height and width on the back sketch as well as the front. The ¾ sketch fills the available space beside the back sketch and its measurements.
+
 ## [2026.12.13.5] - 2026-12-13
 
 Deployed 18:35 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49113105292/attempts/1)).
@@ -1393,7 +1434,11 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[Unreleased]: https://github.com/anishbenji/carry-index/compare/df420ae...main
+[Unreleased]: https://github.com/anishbenji/carry-index/compare/99c2032...main
+[2026.12.13.9]: https://github.com/anishbenji/carry-index/compare/0e20fbc...99c2032
+[2026.12.13.8]: https://github.com/anishbenji/carry-index/compare/c38f512...0e20fbc
+[2026.12.13.7]: https://github.com/anishbenji/carry-index/compare/a92bd5f...c38f512
+[2026.12.13.6]: https://github.com/anishbenji/carry-index/compare/df420ae...a92bd5f
 [2026.12.13.5]: https://github.com/anishbenji/carry-index/compare/085c90c...df420ae
 [2026.12.13.4]: https://github.com/anishbenji/carry-index/compare/0b54efa...085c90c
 [2026.12.13.3]: https://github.com/anishbenji/carry-index/compare/2d177df...0b54efa
