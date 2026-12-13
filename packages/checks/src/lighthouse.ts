@@ -51,6 +51,8 @@ import {
  * With a `WarnReason`, two of them warn instead of failing: LCP minus TTFB on text-led pages and blocking time on
  * content pages (docs/adr/amendments/0017-two-speed-budgets-warn.md); the listing's blocking time always fails.
  *
+ * On the live photo bag, LCP minus TTFB still fails at 300 ms (docs/adr/amendments/0017-gallery-photos.md).
+ *
  * Three readings were made for this gate and accepted by the owner on 3 Dec 2026 (Option A,
  * docs/adr/amendments/0017-lighthouse-readings.md): which requests count as "before LCP" (those the largest paint
  * needs, see `readRun`), LCP minus TTFB as the unthrottled observed breakdown, and the architecture doc's "median run"
@@ -63,6 +65,7 @@ export interface LighthousePage {
   name: string;
   path: string;
   lead: "text" | "image";
+  photoBag?: boolean;
   listing: boolean;
 }
 
@@ -83,8 +86,11 @@ export const LIGHTHOUSE_PAGES: readonly LighthousePage[] = [
  */
 export function pagesToMeasure(live: boolean, photos: readonly Photo[]): readonly LighthousePage[] {
   const path = `/bags/${photos[0]?.bag}`;
-  if (!live || photos.length === 0 || LIGHTHOUSE_PAGES.some((page) => page.path === path)) return LIGHTHOUSE_PAGES;
-  return [...LIGHTHOUSE_PAGES, { name: "bag page with photos", path, lead: "image", listing: false }];
+  if (!live || photos.length === 0) return LIGHTHOUSE_PAGES;
+  if (LIGHTHOUSE_PAGES.some((page) => page.path === path)) {
+    return LIGHTHOUSE_PAGES.map((page) => (page.path === path ? { ...page, photoBag: true } : page));
+  }
+  return [...LIGHTHOUSE_PAGES, { name: "bag page with photos", path, lead: "text", photoBag: true, listing: false }];
 }
 
 /** Runs per page; each check is judged on the representative run (architecture doc, "Quality gates"). */
@@ -487,8 +493,8 @@ interface Check {
   value: (run: RunMetrics) => number;
   pass: (value: number) => boolean;
   format: (value: number) => string;
-  /** True only for the two runner-sensitive speed budgets that warn in warn mode (ADR-0017 amendment). */
-  warnable?: boolean;
+  /** Only the two runner-sensitive speed budgets that warn in warn mode (ADR-0017 amendment). */
+  warnable?: (value: number) => boolean;
   /** Judges every run's value instead of the representative run's: the rules broken, none when the runs pass. */
   judgeRuns?: (values: readonly number[]) => string[];
 }
@@ -558,7 +564,7 @@ export function checksFor(page: LighthousePage, live = false): Check[] {
       value: (run) => run.tbt,
       pass: (value) => value < 50,
       format: asMs,
-      warnable: !page.listing,
+      warnable: () => !page.listing,
     },
     {
       metric: "LCP minus TTFB",
@@ -566,7 +572,8 @@ export function checksFor(page: LighthousePage, live = false): Check[] {
       value: (run) => run.lcpAfterTtfb,
       pass: (value) => value < lcpLimit,
       format: asMs,
-      warnable: page.lead === "text",
+      // The live photo page keeps its hard ceiling even in warn mode (ADR-0017).
+      warnable: (value) => page.lead === "text" && (!page.photoBag || value < 300),
     },
     // Apart from LCP minus TTFB, which leaves this time out, and from the Performance score, which gives it no weight.
     {
@@ -676,7 +683,7 @@ export function evaluatePage(
     const ok = check.pass(value);
     if (ok) {
       lines.push(`  pass ${check.metric}: ${check.format(value)} (budget ${check.budget}; runs ${runsText})`);
-    } else if (check.warnable === true && warnLabel !== undefined) {
+    } else if (check.warnable?.(value) && warnLabel !== undefined) {
       lines.push(
         `  WARN ${check.metric}: ${check.format(value)} (budget ${check.budget}; runs ${runsText}; warning only: ${warnLabel})`,
       );

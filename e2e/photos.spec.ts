@@ -219,7 +219,7 @@ test("trimmed phone photos select their painted resolution at DPR 3", async ({ b
 test("every live bag keeps labels and dimensions eight pixels inside the drawing area", async ({ page }) => {
   test.setTimeout(120_000);
   for (const slug of Object.keys(DRAWINGS)) {
-    for (const width of [320, 360, 390, 430]) {
+    for (const width of [320, 360, 380, 390, 430]) {
       await page.setViewportSize({ width, height: 900 });
       await gotoReady(page, `/bags/${slug}`);
       for (const checked of [false, true]) {

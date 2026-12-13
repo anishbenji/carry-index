@@ -219,7 +219,8 @@ deploys nothing (see "When nothing changed" below). Five jobs:
    as the pull-request check, on the live listing, `/bags`, bag page and `/fabrics/ultra` (P-4), and the first bag page
    with photos once there is one, with the two runner-sensitive
    speed budgets (text-led LCP minus TTFB under 100 ms and content-page total blocking time under 50 ms) warning instead of
-   failing ([ADR-0017 two-speed-budgets amendment](adr/amendments/0017-two-speed-budgets-warn.md)), and server
+   failing ([ADR-0017 two-speed-budgets amendment](adr/amendments/0017-two-speed-budgets-warn.md)), except that the
+   page with photos fails from 300 ms ([gallery photos amendment](adr/amendments/0017-gallery-photos.md)), and server
    response judged on all three runs, at least two under 100 ms and all three under 500 ms
    ([live server-response amendment](adr/amendments/0017-live-server-response.md)), while every other
    budget and build-identity check still fails. Just before and just after
