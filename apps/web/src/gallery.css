@@ -70,7 +70,6 @@ div.card .vsw input {
   scroll-snap-type: x mandatory;
   overscroll-behavior-x: contain;
   border-bottom: 1px solid var(--l);
-  align-items: stretch;
 }
 div.card .media .draw {
   grid-template-rows: 1fr auto;
