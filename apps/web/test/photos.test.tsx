@@ -63,7 +63,7 @@ it("keeps the EDX photo's validated credit backlink on its page and labels only 
   };
   const root = document.createElement("div");
   const dispose = render(() => <BagCard model={model} drawing={undefined} />, root);
-  expect(root.querySelector(".credit a")?.getAttribute("href")).toBe("https://example.org/carryology/edx");
+  expect(root.querySelector(".gallery-credit a")?.getAttribute("href")).toBe("https://example.org/carryology/edx");
   expect(root.querySelector(".photo-label")?.textContent).toBe("First EDX");
   expect(root.querySelector("[data-photo-credit]")?.hasAttribute("hidden")).toBe(true);
   dispose();
@@ -94,7 +94,7 @@ it("uses house-style quotes in photo descriptions, short labels and credits", ()
   expect(root.querySelector(".media a[data-viewer]")?.getAttribute("data-caption")).toBe(
     "Maker’s pack · Tortuga’s rounded figures",
   );
-  expect(root.querySelector(".credit")?.textContent).toContain("Maker’s photographs");
+  expect(root.querySelector(".gallery-credit")?.textContent).toContain("Maker’s photographs");
   dispose();
 });
 
@@ -174,7 +174,7 @@ it("marks shared photos, first-four positions, credits and an empty version for 
   ]);
   expect(root.querySelector(".media-col")?.getAttribute("data-empty")).toBe("3");
   expect(root.querySelector(".morep")?.getAttribute("data-pv")).toBe("1");
-  expect(root.querySelectorAll(".credit > [data-pv]")).toHaveLength(8);
+  expect(root.querySelectorAll(".gallery-credit > [data-pv]")).toHaveLength(8);
   expect(root.querySelector(".photo-note")?.textContent).toBe("36L shown");
   expect(root.querySelector('input[value="2"]')?.getAttribute("data-version")).toBe(`v-${second.slug}`);
   dispose();
@@ -196,6 +196,6 @@ it("separates copied photo sources with real text", () => {
     credit_url: `https://example.org/source/${n}`,
   }));
   const dispose = render(() => <BagCard model={{ ...base, photos }} drawing={undefined} />, root);
-  expect(root.querySelector(".credit")?.textContent).toBe("Photos: Source 1; Source 3");
+  expect(root.querySelector(".gallery-credit")?.textContent).toBe("Photos: Source 1; Source 3");
   dispose();
 });

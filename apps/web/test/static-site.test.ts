@@ -24,6 +24,7 @@ import { drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
 import { DRAWINGS, drawingFile } from "../src/drawings.ts";
 import { bagReferences, externalHref, formatDate, groupReferences, referenceName } from "../src/listing-view.ts";
 import { FAMILIES } from "../src/pages.tsx";
+import { photoRules } from "../src/photos.ts";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
 import { nounUses, wordingReport } from "./noun-uses.ts";
 
@@ -871,12 +872,13 @@ describe("staticSite", () => {
     expect(slotRules.length).toBeGreaterThanOrEqual(5);
     for (const rule of slotRules) expect(rule).toMatch(/^\.chart \.s\d+\{--a-m:-[\d.]+deg;--ai:-[\d.]+deg\}$/);
     const bag = [...sources.keys()].find((file) => file.startsWith("bags/")) ?? "";
-    expect(sources.get(bag)).toContain(`<style>${bagInlined}</style>`);
+    const servedBag = bagInlined + photoRules(realCatalogue(out).models);
+    expect(sources.get(bag)).toContain(`<style>${servedBag}</style>`);
     expect(sources.get(bag)).not.toContain("--a-m:");
     // Not in the served folder: a build artefact for the size rows only.
     const dir = join(out, "client.sheets");
     expect(readdirSync(dir).sort()).toEqual(["bag.css", "home.css", "listing.css", "notes.css", "shared.css"]);
-    expect(readFileSync(join(dir, "bag.css"), "utf8")).toBe(bagInlined);
+    expect(readFileSync(join(dir, "bag.css"), "utf8")).toBe(servedBag);
     expect(readFileSync(join(dir, "listing.css"), "utf8")).toBe(listingInlined);
     expect([...sources.keys()].filter((file) => file.endsWith(".css"))).toEqual([]);
   }, 30_000);

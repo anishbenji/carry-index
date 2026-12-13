@@ -124,10 +124,10 @@ div.card .media .draw .dviews {
 .photo-note {
   display: none;
 }
-.media-col .credit > [data-pv] {
+.media-col .gallery-credit > [data-pv] {
   --pd: inline;
 }
-.media-col .credit {
+.media-col .gallery-credit {
   display: var(--credit, block);
   padding: 0.5rem 1.25rem;
   font-size: 0.75rem;

@@ -20,7 +20,9 @@ import {
 import { drawingScales } from "../src/drawing-scale.ts";
 import { BagPage } from "../src/pages.tsx";
 import type { StaticPage } from "../src/render.tsx";
+import { initViewer } from "../src/scripts/viewer.ts";
 import { CATALOGUE, FROM_CATALOGUE } from "./fixtures.ts";
+import { PHOTO } from "./photo-fixture.ts";
 
 const hash = (text: string) => `'sha256-${createHash("sha256").update(text, "utf8").digest("base64")}'`;
 const HEADERS = "# source\n/*\n  Content-Security-Policy: default-src 'none'\n  X-Content-Type-Options: nosniff\n";
@@ -814,7 +816,7 @@ describe("assembleSite, the bag pages' sheet", () => {
     expect(site.files.get(bagFile)).toContain(`<style>${listing}</style>`);
   });
 
-  it("assembles a bag page without a drawing (.no-draw) cleanly against the real bag and listing stylesheets", () => {
+  function realSheets() {
     const readSheet = (name: string) =>
       readFileSync(join(import.meta.dirname, `../src/${name}`), "utf8")
         .replace(/\/\*[\s\S]*?\*\//g, "")
@@ -826,6 +828,38 @@ describe("assembleSite, the bag pages' sheet", () => {
     const card = readSheet("card.css");
     const realBag = `${realShared} ${readSheet("gallery.css")} ${measured} ${card} ${readSheet("bag.css")}`;
     const realListing = `${realShared} ${measured} ${card} ${readSheet("listing.css")}`;
+    return { css: realShared, bagCss: realBag, listingCss: realListing };
+  }
+
+  it("checks a credited gallery and its open viewer against the real notes and listing rules", () => {
+    const photo = { ...PHOTO, credit_url: "https://example.com/review" };
+    const site = assembleSite({
+      ...realSheets(),
+      pages,
+      headers: HEADERS,
+      renderBody(page) {
+        if (page.kind !== "bag" || page.model.slug !== "example-pack-30l") return fakeRender(page);
+        const model = { ...page.model, photos: Array.from({ length: 5 }, () => photo) };
+        const box = document.body.appendChild(document.createElement("div"));
+        const dispose = mount(() => BagPage({ ...page, model }), box);
+        try {
+          initViewer(document);
+          box.querySelector<HTMLAnchorElement>(".photos a[data-viewer]")?.click();
+          const dialog = document.querySelector("dialog");
+          expect(dialog?.querySelector("figcaption a")?.getAttribute("href")).toBe(photo.credit_url);
+          return box.innerHTML + dialog?.outerHTML;
+        } finally {
+          document.querySelector("dialog")?.remove();
+          dispose();
+          box.remove();
+        }
+      },
+    });
+    expect(site.files.get(bagFile)).toContain("All photos");
+    expect(site.files.get(bagFile)).toContain("Photos: ");
+  });
+
+  it("assembles a bag page without a drawing (.no-draw) cleanly against the real bag and listing stylesheets", () => {
     const renderBag = (page: Extract<StaticPage, { kind: "bag" }>): string => {
       const box = document.createElement("div");
       const dispose = mount(() => BagPage({ ...page, drawing: undefined }), box);
@@ -861,9 +895,7 @@ describe("assembleSite, the bag pages' sheet", () => {
         }
         return "<main><figure></figure></main>";
       },
-      css: realShared,
-      bagCss: realBag,
-      listingCss: realListing,
+      ...realSheets(),
       headers: HEADERS,
     });
     expect(renderedNoDraw).toBe(true);

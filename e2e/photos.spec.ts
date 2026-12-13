@@ -436,17 +436,17 @@ test("version pills filter photos, credits and viewer, including a shared photo 
   await gotoReady(page, PHOTO_PAGE);
   const visible = page.locator(".photos li:visible");
   await expect(visible).toHaveCount(4);
-  expect(await page.locator(".credit > [data-pv]:visible > a").allTextContents()).toEqual([
+  expect(await page.locator(".gallery-credit > [data-pv]:visible > a").allTextContents()).toEqual([
     "Synthetic source 1",
     "Synthetic source 3",
     "Synthetic source 4",
     "Synthetic source 5",
   ]);
-  await expect(page.locator(".credit")).toHaveText(
+  await expect(page.locator(".gallery-credit")).toHaveText(
     "Photos: Synthetic source 1; Synthetic source 3; Synthetic source 4; Synthetic source 5",
     { useInnerText: true },
   );
-  const creditGap = await page.locator(".credit").evaluate((el) => {
+  const creditGap = await page.locator(".gallery-credit").evaluate((el) => {
     const links = [...el.querySelectorAll("a")].filter((link) => link.checkVisibility());
     const first = links[0];
     const next = links[1];
@@ -464,7 +464,7 @@ test("version pills filter photos, credits and viewer, including a shared photo 
   expect(requested.some((url) => /sample-(2|6|7|8)-/.test(url))).toBe(false);
   await page.getByRole("checkbox", { name: "All photos", exact: true }).check();
   await expect(visible).toHaveCount(6);
-  await expect(page.locator(".credit")).toHaveText(
+  await expect(page.locator(".gallery-credit")).toHaveText(
     "Photos: Synthetic source 1; Synthetic source 3; Synthetic source 4; Synthetic source 5; Synthetic source 7; Synthetic source 8",
     { useInnerText: true },
   );
@@ -478,9 +478,9 @@ test("version pills filter photos, credits and viewer, including a shared photo 
   await expect(visible.locator("img").first()).toHaveAttribute("alt", /Synthetic/);
   const heavy = await visible.locator("img").evaluateAll((els) => els.map((el) => el.getAttribute("alt")));
   expect(heavy).toEqual(["Synthetic pack, view 2", "Synthetic pack, view 3", "Synthetic pack, view 6"]);
-  const credits = await page.locator(".credit > [data-pv]:visible > a").allTextContents();
+  const credits = await page.locator(".gallery-credit > [data-pv]:visible > a").allTextContents();
   expect(credits).toEqual(["Synthetic source 2", "Synthetic source 3", "Synthetic source 6"]);
-  await expect(page.locator(".credit")).toHaveText(
+  await expect(page.locator(".gallery-credit")).toHaveText(
     "Photos: Synthetic source 2; Synthetic source 3; Synthetic source 6",
     { useInnerText: true },
   );
@@ -489,7 +489,7 @@ test("version pills filter photos, credits and viewer, including a shared photo 
   await page.getByRole("button", { name: "Close", exact: true }).click();
   await page.getByRole("radio", { name: "Empty", exact: true }).check();
   await expect(visible).toHaveCount(0);
-  await expect(page.locator(".credit")).not.toBeVisible();
+  await expect(page.locator(".gallery-credit")).not.toBeVisible();
   await expect(page.locator(".morep")).not.toBeVisible();
   expect(await page.locator(".media").evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   expect(await page.locator(".media .draw").evaluate((el) => el.getBoundingClientRect().width)).toBeCloseTo(
