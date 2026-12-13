@@ -643,8 +643,12 @@ exactly the hashes of the sheets pages are given.
 The shared sheet comes in two forms: the rules only some fabric notes use (the at-a-glance box, figures, code, notes)
 sit in one block marked `@supports (--note-extras: 1)` in `src/notes.css`, and `build/site.ts` strips that block
 (`withoutNoteExtras`) from the sheet of every page that uses none of them (`needsNoteExtras`): the fabric notes hub,
-about, sources and 404 pages, and the bag and listing sheets. So there are four inline sheets in use, and the hub
-stays under its 14 kB budget.
+about, sources and 404 pages, and the bag and listing sheets, so the hub stays under its 14 kB budget.
+A bag with photos gets its own photo rules after the bag sheet, and no other bag's; a bag without photos gets none. So
+`style-src` gains one hash for each bag with photos, worked out from the same text the page is given (two bags whose rules
+are the same share one). Cloudflare drops a header line over 2,000 characters and each hash takes 54, so the deploy
+gate's `headers-over-limit` check fails a build with more bags with photos than fit (ADR-0018 amendment, "Changed
+2026-12-13").
 `build/site.ts` fails the build if any page has an inline style or script whose hash is not in that set, if the set
 holds a hash no page uses, or if a page on a smaller sheet (shared, then bag) has every class, attribute and id of a
 selector in a rule only a larger sheet has (it would lose that rule; the check found `.table-wrap`'s overflow rule,
@@ -654,7 +658,7 @@ section (the listing's `#map` chart), which a smaller sheet's page may reuse as 
 heading). The notes rules stripped from the bag and listing sheets count with an id alone too, so a `#map` rule
 misplaced in the notes block fails the listing's build. The CSS budget applies to each
 sheet; the listing sheet holds every rule. (ADR-0018 amendment, "Changed 2026-11-28".) The build also writes each
-sheet as pages get it to `dist/client.sheets/` (`listing.css`, `bag.css`, `notes.css` and `shared.css`, the hub,
+sheet as pages get it to `dist/client.sheets/` (`listing.css`, `bag.css` with the longest photo rules a bag page has, `notes.css` and `shared.css`, the hub,
 about, sources and 404 pages' sheet), beside the site and never served, where `bun run size` measures each against the
 10 kB whole-site CSS budget, gzip and Brotli, and again at Cloudflare's edge levels.
 
@@ -717,7 +721,7 @@ the gutter keeps focus rings inside the paint containment, and `overflow: hidden
 containment can place a line of text one device pixel higher or lower than before where the section's top falls
 between pixels.
 
-The policy (the three boot snippets' hashes, the hashed same-origin scripts by `'self'`, the four stylesheets' hashes,
+The policy (the three boot snippets' hashes, the hashed same-origin scripts by `'self'`, the hash of every stylesheet pages are given,
 same-origin fonts for the one font file, and Trusted Types with no policy). The unused-hash rule covers the scripts
 too: the build fails unless each of the three snippets is carried by some page.
 
