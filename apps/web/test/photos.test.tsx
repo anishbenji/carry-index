@@ -18,6 +18,7 @@ it("renders bag-only plain photo links with separate short labels, full captions
   expect(link?.dataset.caption).toBe(PHOTO.viewer_caption);
   expect(link?.querySelector("img")?.alt).toBe(PHOTO.alt);
   expect(link?.querySelector("img")?.getAttribute("width")).toBe("640");
+  expect(link?.querySelector("img")?.getAttribute("loading"), "photos wait for the text and sketches").toBe("lazy");
   expect(link?.querySelector("source")?.getAttribute("srcset")).toContain("1000w");
   expect(bag.querySelector(".photo-label")?.textContent).toBe(PHOTO.tile_label);
   expect(bag.querySelector("[data-photo-credit] a")?.getAttribute("href")).toBe(PHOTO.credit_url);
