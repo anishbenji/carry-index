@@ -97,8 +97,6 @@ div.card .media .draw .dviews {
   --pd: grid;
   scroll-snap-align: start;
   border-left: 1px solid var(--l);
-  display: grid;
-  align-items: end;
   background: #fff;
 }
 .media li img {
@@ -113,7 +111,6 @@ div.card .media .draw .dviews {
 .photo-caption {
   display: block;
   padding: 0.5rem 0.75rem;
-  min-height: 2.0625rem;
   width: max-content;
   max-width: 100%;
   font-size: 0.75rem;

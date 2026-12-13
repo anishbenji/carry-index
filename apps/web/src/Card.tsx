@@ -1331,7 +1331,7 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
                         </picture>
                         <span class="photo-caption">
                           <span class="photo-label">{curlyQuotes(photo.tile_label) || "\u00a0"}</span>
-                          <span class="photo-note">{curlyQuotes(note) || "\u00a0"}</span>
+                          {note ? <span class="photo-note">{curlyQuotes(note)}</span> : ""}
                         </span>
                       </a>
                       <span data-photo-credit="" hidden>
