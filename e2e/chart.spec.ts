@@ -435,7 +435,7 @@ test("a page loaded in imperial draws the lines in place, with no transition", a
 });
 
 for (const route of [LISTING, "/backpacks"]) {
-  test(`${route} keeps every full bag name clear of marks and lines`, async ({ page, isMobile }) => {
+  test(`${route} keeps every full bag name clear of marks, and its lines unbroken`, async ({ page, isMobile }) => {
     await page.setViewportSize(isMobile ? { width: 390, height: 844 } : { width: 1280, height: 800 });
     await gotoReady(page, route === "/backpacks" ? "/backpacks?volume=20-24" : route);
     await page.evaluate(() => document.fonts.ready);
@@ -450,15 +450,17 @@ for (const route of [LISTING, "/backpacks"]) {
         const obstacles = [...svg.querySelectorAll<SVGGraphicsElement>(".dot,.vbar,.leader,.ax,text")].filter(
           (el) => getComputedStyle(el).visibility === "visible",
         );
-        const clearance = svg.querySelector("#nameClearance path");
-        if (
-          clearance?.getAttribute("clip-rule") !== "evenodd" ||
-          [...svg.querySelectorAll(".grid,.ray")].some((l) => !l.closest('g[clip-path="url(#nameClearance)"]'))
-        )
-          issues.push("unclipped grid or ray");
-        const holes = [...(clearance?.getAttribute("d") ?? "").matchAll(/M([\d.]+) ([\d.]+)h(\d+)v(\d+)h-(\d+)Z/g)].map(
-          ([, x, y, w, h, back]) => new DOMRect(Number(x), Number(y), w === back ? Number(w) : 0, Number(h)),
-        );
+        let ground: Element | null = svg;
+        while (ground && getComputedStyle(ground).backgroundColor === "rgba(0, 0, 0, 0)") ground = ground.parentElement;
+        const behind = ground && getComputedStyle(ground).backgroundColor;
+        // A line is only ever cut at the plot's edge: a name keeps it off its letters with its halo.
+        const cut = [...svg.querySelectorAll(".grid,.ray")].flatMap((line) => {
+          const clips: string[] = [];
+          for (let el: Element | null = line; el && el !== svg; el = el.parentElement)
+            for (const name of ["clip-path", "mask"]) if (el.hasAttribute(name)) clips.push(`${el.getAttribute(name)}`);
+          return clips.filter((clip) => clip !== "url(#chartPlot)");
+        });
+        if (cut.length) issues.push(`cut lines ${cut}`);
         for (const card of cards) {
           const name = card.querySelector(".card-link")?.textContent?.trim();
           const label = labels.find((el) => card.id === `bag-${el.dataset.m}`);
@@ -469,8 +471,11 @@ for (const route of [LISTING, "/backpacks"]) {
           const b = DOMRect.fromRect(label.getBBox());
           if (!b.width || !b.height || b.x < 0 || b.y < 0 || b.right > bounds.width || b.bottom > bounds.height)
             issues.push(`${name} outside chart`);
-          if (!holes.some((h) => h.left <= b.left && h.right >= b.right && h.top <= b.top && h.bottom >= b.bottom))
-            issues.push(`${name} outside grid clearance ${JSON.stringify(b)}`);
+          const halo = getComputedStyle(label);
+          // Filtered out or not, the halo is solid and in the colour behind the chart, so no line shows through a letter.
+          const solid = halo.opacity === "1" && halo.strokeOpacity === "1" && halo.stroke === behind;
+          if (!solid || halo.paintOrder !== "stroke" || halo.strokeWidth !== "3.5px")
+            issues.push(`${name} has no halo`);
           for (const other of obstacles) {
             if (other === label) continue;
             const a = DOMRect.fromRect(other.getBBox());
