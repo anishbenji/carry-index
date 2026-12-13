@@ -74,7 +74,7 @@ div.card .vsw input {
 }
 div.card .media .draw {
   grid-template-rows: 1fr auto;
-  flex: 0 0 86%;
+  flex: 0 0 92%;
   height: auto;
   min-height: var(--mh, calc(var(--ph) + 2.0625rem));
   scroll-snap-align: start;
@@ -156,7 +156,7 @@ div.card .media .draw .dviews {
     gap: 0.1875rem;
   }
   div.card .media .draw .dviews {
-    zoom: min(1.04, 86cqw / 328px);
+    zoom: min(1.04, 92cqw / 328px);
   }
 }
 @media (max-width: 409px) {
