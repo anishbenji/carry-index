@@ -95,6 +95,14 @@ export function pagesToMeasure(live: boolean, photos: readonly Photo[]): readonl
 
 /** Runs per page; each check is judged on the representative run (architecture doc, "Quality gates"). */
 export const LIGHTHOUSE_RUNS = 3;
+/** Paired rounds per page when a changed page fails a warnable speed budget (ADR-0017 amendment). */
+export const COMPARE_ROUNDS = 5;
+/** Margin above the base median before a changed page over budget fails (ADR-0017 amendment). */
+export const COMPARE_TOLERANCE_MS = 20;
+/** Single deadline covering the whole base comparison, server start included (ADR-0017 amendment). */
+export const COMPARE_DEADLINE_MS = 15 * 60 * 1000;
+/** Local port for the base commit's server during a paired comparison (PR stays on 8828). */
+export const COMPARE_BASE_PORT = 8829;
 
 /** A request as the gate reports it. */
 export interface Request {
@@ -638,22 +646,33 @@ export interface EvaluateOptions {
   live?: boolean;
 }
 
-/**
- * The result for one page: each check judged on its representative run, a line per check with every run's value,
- * the failures, and any warnings (for the two runner-sensitive speed budgets when `options.warnReason` is set).
- * `runs` must be in collection order (`runsByPage`): of two runs equally near the median, the earlier is the
- * representative one. The request lines name a URL's path only when it is a file of the built site at `siteDir`
- * (`safeUrl`).
- */
-export function evaluatePage(
+interface DetailedEvaluation {
+  ok: boolean;
+  lines: string[];
+  failures: string[];
+  hardFailures: string[];
+  warnings: string[];
+  warnableFailed: Check[];
+}
+
+function evaluatePageDetailed(
   page: LighthousePage,
   runs: readonly RunMetrics[],
   siteDir?: string,
   options?: EvaluateOptions,
-): { ok: boolean; lines: string[]; failures: string[]; warnings: string[] } {
+): DetailedEvaluation {
   if (runs.length !== LIGHTHOUSE_RUNS) {
-    const failure = `lighthouse: FAIL ${page.name} (${page.path}): expected ${LIGHTHOUSE_RUNS} runs, got ${runs.length}`;
-    return { ok: false, lines: [failure], failures: [failure], warnings: [] };
+    const failure = printable(
+      `lighthouse: FAIL ${page.name} (${page.path}): expected ${LIGHTHOUSE_RUNS} runs, got ${runs.length}`,
+    );
+    return {
+      ok: false,
+      lines: [failure],
+      failures: [failure],
+      hardFailures: [failure],
+      warnings: [],
+      warnableFailed: [],
+    };
   }
   const warnLabel = options?.warnReason !== undefined ? WARN_REASON_LABELS[options.warnReason] : undefined;
   const representative = representativeRun(runs);
@@ -663,7 +682,9 @@ export function evaluatePage(
     `lighthouse: ${page.name} (${page.path}), ${page.lead}-led, ${live ? `server response judged on all ${runs.length} runs, every other budget` : "judged"} on run ${representative + 1} of ${runs.length}, the representative run (nearest the median first contentful paint and time to interactive)`,
   ];
   const failures: string[] = [];
+  const hardFailures: string[] = [];
   const warnings: string[] = [];
+  const warnableFailed: Check[] = [];
   for (const check of checksFor(page, live)) {
     const values = runs.map(check.value);
     const value = values[representative] as number;
@@ -673,10 +694,10 @@ export function evaluatePage(
       if (broken.length === 0) {
         lines.push(`  pass ${check.metric}: runs ${runsText} (budget ${check.budget})`);
       } else {
+        const failure = `lighthouse: FAIL ${page.name} (${page.path}) ${check.metric}: ${broken.join("; ")}, budget ${check.budget} (runs ${runsText})`;
         lines.push(`  FAIL ${check.metric}: ${broken.join("; ")} (budget ${check.budget}; runs ${runsText})`);
-        failures.push(
-          `lighthouse: FAIL ${page.name} (${page.path}) ${check.metric}: ${broken.join("; ")}, budget ${check.budget} (runs ${runsText})`,
-        );
+        failures.push(failure);
+        hardFailures.push(failure);
       }
       continue;
     }
@@ -691,10 +712,11 @@ export function evaluatePage(
         `lighthouse: WARN ${page.name} (${page.path}) ${check.metric}: ${check.format(value)} on ${judged}, budget ${check.budget} (runs ${runsText}; warning only: ${warnLabel})`,
       );
     } else {
+      const failure = `lighthouse: FAIL ${page.name} (${page.path}) ${check.metric}: ${check.format(value)} on ${judged}, budget ${check.budget} (runs ${runsText})`;
       lines.push(`  FAIL ${check.metric}: ${check.format(value)} (budget ${check.budget}; runs ${runsText})`);
-      failures.push(
-        `lighthouse: FAIL ${page.name} (${page.path}) ${check.metric}: ${check.format(value)} on ${judged}, budget ${check.budget} (runs ${runsText})`,
-      );
+      failures.push(failure);
+      if (check.warnable?.(value) === true) warnableFailed.push(check);
+      else hardFailures.push(failure);
     }
   }
   // An image-led page is allowed its third request only for the LCP image, so every run must show one: the
@@ -709,9 +731,9 @@ export function evaluatePage(
       `  ${ok ? "pass" : "FAIL"} LCP image: ${ok ? "every run's largest paint is an image requested before it" : `runs ${missing.join(", ")} have none`}`,
     );
     if (!ok) {
-      failures.push(
-        `lighthouse: FAIL ${page.name} (${page.path}) LCP image: runs ${missing.join(", ")} have no image as the largest paint among the requests started before it`,
-      );
+      const failure = `lighthouse: FAIL ${page.name} (${page.path}) LCP image: runs ${missing.join(", ")} have no image as the largest paint among the requests started before it`;
+      failures.push(failure);
+      hardFailures.push(failure);
     }
   }
   runs.forEach((run, i) => {
@@ -727,8 +749,153 @@ export function evaluatePage(
     ok: failures.length === 0,
     lines: lines.map(printable),
     failures: failures.map(printable),
+    hardFailures: hardFailures.map(printable),
     warnings: warnings.map(printable),
+    warnableFailed,
   };
+}
+
+/**
+ * The result for one page: each check judged on its representative run, a line per check with every run's value,
+ * the failures, and any warnings (for the two runner-sensitive speed budgets when `options.warnReason` is set).
+ * `runs` must be in collection order (`runsByPage`): of two runs equally near the median, the earlier is the
+ * representative one. The request lines name a URL's path only when it is a file of the built site at `siteDir`
+ * (`safeUrl`).
+ */
+export function evaluatePage(
+  page: LighthousePage,
+  runs: readonly RunMetrics[],
+  siteDir?: string,
+  options?: EvaluateOptions,
+): { ok: boolean; lines: string[]; failures: string[]; warnings: string[] } {
+  const { ok, lines, failures, warnings } = evaluatePageDetailed(page, runs, siteDir, options);
+  return { ok, lines, failures, warnings };
+}
+
+/**
+ * The warnable speed checks that failed on `page`'s first pass (without a `warnReason`), making the page eligible for
+ * a paired comparison against the base commit (ADR-0017 amendment).
+ */
+export function warnableFailures(
+  page: LighthousePage,
+  runs: readonly RunMetrics[],
+  options?: EvaluateOptions,
+): Check[] {
+  return evaluatePageDetailed(page, runs, undefined, options).warnableFailed;
+}
+
+/** Verdict for one warnable speed budget judged over five paired comparison rounds against base. */
+export type CompareOutcome =
+  | { status: "pass"; prMedian: number; baseMedian: number; diff: number; line: string }
+  | { status: "warn"; prMedian: number; baseMedian: number; diff: number; line: string; warning: string }
+  | { status: "fail"; prMedian?: number; baseMedian?: number; diff?: number; line: string; failure: string };
+
+const isTimeMs = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value) && value >= 0;
+
+/**
+ * Judges one warnable speed budget from five paired runs of the PR and the base commit (ADR-0017 amendment):
+ * fails unless both sides have exactly `COMPARE_ROUNDS` finite non-negative readings, and fails when the PR median
+ * does not pass the budget (`!check.pass(prMedian)`) and exceeds the base median by more than `COMPARE_TOLERANCE_MS`.
+ * Passes when `check.pass(prMedian)` holds; otherwise warns. Always prints both medians and all ten values when valid.
+ */
+export function judgeComparedCheck(
+  page: LighthousePage,
+  check: Pick<Check, "metric" | "budget" | "pass" | "format">,
+  prValues: readonly number[],
+  baseValues: readonly number[],
+): CompareOutcome {
+  if (prValues.length !== COMPARE_ROUNDS || baseValues.length !== COMPARE_ROUNDS) {
+    const why = `expected ${COMPARE_ROUNDS} PR and ${COMPARE_ROUNDS} base runs, got ${prValues.length} and ${baseValues.length}`;
+    return {
+      status: "fail",
+      line: printable(`  FAIL ${check.metric} (compared with base): ${why}`),
+      failure: printable(`lighthouse: FAIL ${page.name} (${page.path}) ${check.metric} (compared with base): ${why}`),
+    };
+  }
+  // Array.from turns a sparse hole into undefined, which `every` would otherwise skip.
+  if (!Array.from(prValues).every(isTimeMs) || !Array.from(baseValues).every(isTimeMs)) {
+    const why = "a reading is not a time in ms";
+    return {
+      status: "fail",
+      line: printable(`  FAIL ${check.metric} (compared with base): ${why}`),
+      failure: printable(`lighthouse: FAIL ${page.name} (${page.path}) ${check.metric} (compared with base): ${why}`),
+    };
+  }
+  const prMedian = median(prValues);
+  const baseMedian = median(baseValues);
+  const diff = prMedian - baseMedian;
+  const sign = diff >= 0 ? "+" : "";
+  const prText = prValues.map(check.format).join(", ");
+  const baseText = baseValues.map(check.format).join(", ");
+  const detail = `PR median ${check.format(prMedian)} vs base median ${check.format(baseMedian)} (${sign}${diff.toFixed(1)} ms; budget ${check.budget}; PR ${prText}; base ${baseText})`;
+  if (check.pass(prMedian)) {
+    return {
+      status: "pass",
+      prMedian,
+      baseMedian,
+      diff,
+      line: printable(`  pass ${check.metric} (compared with base): ${detail}`),
+    };
+  }
+  if (diff > COMPARE_TOLERANCE_MS) {
+    return {
+      status: "fail",
+      prMedian,
+      baseMedian,
+      diff,
+      line: printable(`  FAIL ${check.metric} (compared with base): ${detail}`),
+      failure: printable(`lighthouse: FAIL ${page.name} (${page.path}) ${check.metric}: ${detail}`),
+    };
+  }
+  const reason = `warning only: within ${COMPARE_TOLERANCE_MS} ms of base`;
+  return {
+    status: "warn",
+    prMedian,
+    baseMedian,
+    diff,
+    line: printable(`  WARN ${check.metric} (compared with base): ${detail}; ${reason}`),
+    warning: printable(`lighthouse: WARN ${page.name} (${page.path}) ${check.metric}: ${detail}; ${reason}`),
+  };
+}
+
+/**
+ * Re-judges a changed page's first-pass warnable speed failures against five paired runs of PR and base (ADR-0017
+ * amendment). Any non-warnable first-pass failure on the same page still fails; missing or incomplete comparison pairs
+ * leave the first-pass failures standing. `lines` contains only the comparison lines (not a repeat of the first pass).
+ */
+export function comparePageWithBase(
+  page: LighthousePage,
+  firstPassRuns: readonly RunMetrics[],
+  prCompareRuns: readonly RunMetrics[] | undefined,
+  baseCompareRuns: readonly RunMetrics[] | undefined,
+  siteDir?: string,
+  options?: EvaluateOptions,
+): { ok: boolean; lines: string[]; failures: string[]; warnings: string[] } {
+  const first = evaluatePageDetailed(page, firstPassRuns, siteDir, options);
+  if (first.warnableFailed.length === 0) {
+    return { ok: first.ok, lines: [], failures: first.failures, warnings: first.warnings };
+  }
+  if (
+    prCompareRuns === undefined ||
+    baseCompareRuns === undefined ||
+    prCompareRuns.length !== COMPARE_ROUNDS ||
+    baseCompareRuns.length !== COMPARE_ROUNDS
+  ) {
+    const note = printable(
+      `lighthouse: ${page.name} (${page.path}) comparison failed: expected ${COMPARE_ROUNDS} PR and ${COMPARE_ROUNDS} base runs, got ${prCompareRuns?.length ?? 0} and ${baseCompareRuns?.length ?? 0}; first-pass failure stands`,
+    );
+    return { ok: false, lines: [note], failures: first.failures, warnings: first.warnings };
+  }
+  const lines = [printable(`lighthouse: ${page.name} (${page.path}) compared with base (${COMPARE_ROUNDS} rounds)`)];
+  const failures = [...first.hardFailures];
+  const warnings = [...first.warnings];
+  for (const check of first.warnableFailed) {
+    const outcome = judgeComparedCheck(page, check, prCompareRuns.map(check.value), baseCompareRuns.map(check.value));
+    lines.push(outcome.line);
+    if (outcome.status === "fail") failures.push(outcome.failure);
+    else if (outcome.status === "warn") warnings.push(outcome.warning);
+  }
+  return { ok: failures.length === 0, lines, failures, warnings };
 }
 
 /** Formats one speed-budget warning as a GitHub Actions warning annotation, with control chars, markers and `%` escaped. */
@@ -838,7 +1005,7 @@ export function speedBudgetMode(
     ? { warnReason: "identical-to-base", note: "unchanged from base; the two speed budgets will warn" }
     : {
         warnReason: given,
-        note: `changed from base (${compared.reason}); the two speed budgets will fail as today`,
+        note: `changed from base (${compared.reason}); a failed speed budget is not excused as unchanged`,
       };
 }
 
@@ -857,9 +1024,15 @@ export function loadBaseSite(filePath: string): ReturnType<typeof parseSiteSnaps
   }
 }
 
-/** Full CLI arguments for `cli/lighthouse.ts`: local default, `--base-site <file>`, or `--warn-speed-budgets main|live` with optional live flags. */
+/** Full CLI arguments for `cli/lighthouse.ts`: local default, `--base-site <file> [--base-root <dir>]`, or `--warn-speed-budgets main|live` with optional live flags. */
 export type LighthouseArgs =
-  | { ok: true; live: undefined; warnReason: "main" | "live" | undefined; baseSite: string | undefined }
+  | {
+      ok: true;
+      live: undefined;
+      warnReason: "main" | "live" | undefined;
+      baseSite: string | undefined;
+      baseRoot?: string;
+    }
   | { ok: true; live: string; built: string; warnReason: "main" | "live" | undefined; baseSite: undefined }
   | { ok: false; error: string };
 
@@ -880,15 +1053,19 @@ export function liveServerResponseRuleApplies(args: LighthouseArgs): boolean {
 }
 
 const WARN_USAGE =
-  "usage: lighthouse.ts [--base-site <file> | [--warn-speed-budgets main|live] [--base-url https://<host> --built <built site folder>]]";
+  "usage: lighthouse.ts [--base-site <file> [--base-root <dir>] | [--warn-speed-budgets main|live] [--base-url https://<host> --built <built site folder>]]";
 
 /** Parses `cli/lighthouse.ts` arguments; unknown, conflicting or repeated flags are refused without echoing the value. */
 export function parseLighthouseArgs(args: readonly string[]): LighthouseArgs {
   if (args[0] === "--base-site") {
     const file = args[1];
-    return args.length === 2 && file && !file.startsWith("-")
-      ? { ok: true, live: undefined, warnReason: undefined, baseSite: file }
-      : { ok: false, error: WARN_USAGE };
+    if (!file || file.startsWith("-")) return { ok: false, error: WARN_USAGE };
+    if (args.length === 2) return { ok: true, live: undefined, warnReason: undefined, baseSite: file };
+    const root = args[3];
+    if (args.length === 4 && args[2] === "--base-root" && root && !root.startsWith("-")) {
+      return { ok: true, live: undefined, warnReason: undefined, baseSite: file, baseRoot: root };
+    }
+    return { ok: false, error: WARN_USAGE };
   }
   const hasWarn = args[0] === "--warn-speed-budgets";
   const warnReason = hasWarn ? args[1] : undefined;
@@ -1002,6 +1179,12 @@ function isFile(path: string): boolean {
   } catch {
     return false;
   }
+}
+
+/** Whether `path` resolves to an existing built file inside `siteDir` (spots pages added by a pull request). */
+export function builtPageExists(siteDir: string, path: string): boolean {
+  const resolved = builtFile(siteDir, path);
+  return "file" in resolved && isFile(join(siteDir, resolved.file));
 }
 
 /** The URLs a built page's `src` attributes name, resolved against the page: its drawings and scripts. */
@@ -1520,6 +1703,39 @@ export function collectArgs(
   ];
 }
 
+/**
+ * The alternating URL list for paired comparison against base: `COMPARE_ROUNDS` (5) rounds, each loading the base page
+ * and the PR page once per page, swapping order every round so runner drift affects both sides evenly.
+ */
+export function compareUrls(prOrigin: string, baseOrigin: string, pages: readonly LighthousePage[]): string[] {
+  const urls: string[] = [];
+  for (let round = 0; round < COMPARE_ROUNDS; round++) {
+    const order = round % 2 === 0 ? [baseOrigin, prOrigin] : [prOrigin, baseOrigin];
+    for (const page of pages) {
+      for (const origin of order) urls.push(`${origin}${page.path}`);
+    }
+  }
+  return urls;
+}
+
+/** `lhci collect` arguments for the paired comparison: one run per explicit alternating URL, same config and flags. */
+export function compareCollectArgs(
+  prOrigin: string,
+  baseOrigin: string,
+  flags: readonly string[],
+  pages: readonly LighthousePage[],
+): string[] {
+  return [
+    "collect",
+    "--no-lighthouserc",
+    "--numberOfRuns=1",
+    ...compareUrls(prOrigin, baseOrigin, pages).map((url) => `--url=${url}`),
+    `--settings.configPath=${LIGHTHOUSE_CONFIG}`,
+    "--no-settings.enableErrorReporting",
+    ...flags,
+  ];
+}
+
 /** Variables `lhciEnv` passes on by exact name. */
 const LHCI_ENV_NAMES: ReadonlySet<string> = new Set([
   "PATH",
@@ -1594,29 +1810,41 @@ const PLAIN_HOST = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)*[a-z0-9](?:[a-z0
 export function chromeFlags(
   platform: string,
   env: Readonly<Record<string, string | undefined>>,
-  base: string,
+  base: string | readonly string[],
 ): string[] {
-  const url = URL.parse(base);
-  if (
-    url === null ||
-    (url.protocol !== "http:" && url.protocol !== "https:") ||
-    url.username !== "" ||
-    url.password !== "" ||
-    url.pathname !== "/" ||
-    url.search !== "" ||
-    url.hash !== "" ||
-    !PLAIN_HOST.test(url.hostname)
-  ) {
+  const origins = typeof base === "string" ? [base] : base;
+  if (origins.length === 0) {
     throw new Error("lighthouse: the measured origin cannot be written into Chromium's egress rules");
   }
-  const port = url.port || (url.protocol === "https:" ? "443" : "80");
+  const hosts: string[] = [];
+  const bypasses: string[] = [];
+  for (const raw of origins) {
+    const url = URL.parse(raw);
+    if (
+      url === null ||
+      (url.protocol !== "http:" && url.protocol !== "https:") ||
+      url.username !== "" ||
+      url.password !== "" ||
+      url.pathname !== "/" ||
+      url.search !== "" ||
+      url.hash !== "" ||
+      !PLAIN_HOST.test(url.hostname)
+    ) {
+      throw new Error("lighthouse: the measured origin cannot be written into Chromium's egress rules");
+    }
+    const port = url.port || (url.protocol === "https:" ? "443" : "80");
+    if (!hosts.includes(url.hostname)) hosts.push(url.hostname);
+    const entry = `${url.protocol}//${url.hostname}:${port}`;
+    if (!bypasses.includes(entry)) bypasses.push(entry);
+  }
   const sandboxOff =
     platform === "linux" && env.GITHUB_ACTIONS === "true" && env.RUNNER_ENVIRONMENT === "github-hosted";
+  const resolverRules = `MAP * ~NOTFOUND, ${hosts.map((host) => `EXCLUDE ${host}`).join(", ")}`;
   const flags = [
     ...(sandboxOff ? ["--no-sandbox"] : []),
-    `--host-resolver-rules="MAP * ~NOTFOUND, EXCLUDE ${url.hostname}"`,
+    `--host-resolver-rules="${resolverRules}"`,
     `--proxy-server=${EGRESS_BLOCKED_PROXY}`,
-    `--proxy-bypass-list="<-loopback>;${url.protocol}//${url.hostname}:${port}"`,
+    `--proxy-bypass-list="<-loopback>;${bypasses.join(";")}"`,
     "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
     "--disable-quic",
     "--disable-blink-features=SharedWorker",
