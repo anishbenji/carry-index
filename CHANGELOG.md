@@ -12,6 +12,61 @@ when that release's production deploy step finished. A release that changes noth
 Changes merged since the last release are described in [docs/changes/](docs/changes/), one file per change, until
 the release that deploys them lists them here.
 
+## [2026.12.14.5] - 2026-12-14
+
+Deployed 03:57 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49172419319/attempts/1)).
+
+### Changed
+
+- New line drawings for the Aer City Pack Pro 2 20L and Travel Pack 4 35L: front, side, back and three-quarter views,
+  each redrawn from the product photos.
+
+## [2026.12.14.4] - 2026-12-14
+
+Deployed 03:42 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49170827309/attempts/1)).
+
+### Fixed
+
+- A redrawn bag shows its new line drawing straight away to readers who have visited before. Their browser could keep
+  the old drawing for up to eight days and show it in a space sized for the new one.
+
+## [2026.12.14.3] - 2026-12-14
+
+Deployed 01:42 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49157995074/attempts/1)).
+
+When Lighthouse collection crashes in CI, the runner now reports the matched Lighthouse or browser error code (never raw log text), the measured page if known, and how many loads finished.
+
+### Changed
+
+- New line drawings for the Matador EDX, the Tortuga Superlite Daily, the ULA Cicada 22L and the Db Weigh Lighter
+  Hugger 30L: front, side, back and three-quarter views, each redrawn from the product photos.
+
+## [2026.12.14.2] - 2026-12-14
+
+Deployed 00:13 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49148525345/attempts/1)).
+
+### Changed
+
+- New line drawings for the Aer Travel Pack 4 28L, the Aer City Pack Pro 2 24L and the Evergoods Civic Travel Bag 26L:
+  front, side, back and three-quarter views, each redrawn from the product photos.
+
+## [2026.12.14.1] - 2026-12-14
+
+Deployed 00:04 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49147534949/attempts/1)).
+
+### Changed
+
+- On bag pages, a photo without a caption no longer has an empty strip below it. On phones the photo is larger and fills that space.
+- The Tortuga Superlite Daily photo with measurements no longer has a caption below it.
+
+## [2026.12.13.10] - 2026-12-13
+
+Deployed 22:50 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49139688875/attempts/1)).
+
+### Added
+
+- Photos of the ULA Dragonfly 30L, Dragonfly 36L and Cicada 22L for each version.
+
 ## [2026.12.13.9] - 2026-12-13
 
 Deployed 22:27 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49137231964/attempts/1)).
@@ -1434,7 +1489,13 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[Unreleased]: https://github.com/anishbenji/carry-index/compare/99c2032...main
+[Unreleased]: https://github.com/anishbenji/carry-index/compare/7a27eea...main
+[2026.12.14.5]: https://github.com/anishbenji/carry-index/compare/44e7b96...7a27eea
+[2026.12.14.4]: https://github.com/anishbenji/carry-index/compare/ec869ec...44e7b96
+[2026.12.14.3]: https://github.com/anishbenji/carry-index/compare/99fe6ad...ec869ec
+[2026.12.14.2]: https://github.com/anishbenji/carry-index/compare/7770cbc...99fe6ad
+[2026.12.14.1]: https://github.com/anishbenji/carry-index/compare/b137408...7770cbc
+[2026.12.13.10]: https://github.com/anishbenji/carry-index/compare/99c2032...b137408
 [2026.12.13.9]: https://github.com/anishbenji/carry-index/compare/0e20fbc...99c2032
 [2026.12.13.8]: https://github.com/anishbenji/carry-index/compare/c38f512...0e20fbc
 [2026.12.13.7]: https://github.com/anishbenji/carry-index/compare/a92bd5f...c38f512
