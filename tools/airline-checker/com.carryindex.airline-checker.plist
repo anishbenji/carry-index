@@ -1,15 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- Template: install.sh fills in __DIR__ and __NODE__ and copies it to ~/Library/LaunchAgents.
+<!-- Template: install.sh fills in __DIR__ and copies it to ~/Library/LaunchAgents.
      StartCalendarInterval runs at 11:23; if the Mac was asleep, launchd runs it on wake.
+     nvm finds Node at each start, because an nvm update deletes the old version's folder.
      RunAtLoad covers a Mac that was switched off: check.mjs exits at once if today's batch already ran. -->
 <plist version="1.0">
 <dict>
   <key>Label</key><string>com.carryindex.airline-checker</string>
   <key>ProgramArguments</key>
   <array>
-    <string>__NODE__</string>
-    <string>__DIR__/check.mjs</string>
+    <string>/bin/bash</string>
+    <string>-c</string>
+    <string>[ -s $HOME/.nvm/nvm.sh ] &amp;&amp; . $HOME/.nvm/nvm.sh; exec node check.mjs</string>
   </array>
   <key>WorkingDirectory</key><string>__DIR__</string>
   <key>EnvironmentVariables</key>

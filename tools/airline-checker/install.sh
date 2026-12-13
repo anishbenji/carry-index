@@ -10,12 +10,11 @@ npm install --no-fund --no-audit
 npx playwright install chromium
 node test/extract.test.mjs
 
-NODE="$(command -v node)"
 PLIST="$HOME/Library/LaunchAgents/com.carryindex.airline-checker.plist"
 mkdir -p "$DIR/reports" "$DIR/state"
-sed -e "s#__DIR__#$DIR#g" -e "s#__NODE__#$NODE#g" "$DIR/com.carryindex.airline-checker.plist" > "$PLIST"
+sed -e "s#__DIR__#$DIR#g" "$DIR/com.carryindex.airline-checker.plist" > "$PLIST"
 launchctl bootout "gui/$(id -u)" "$PLIST" 2>/dev/null || true
 launchctl bootstrap "gui/$(id -u)" "$PLIST"
 echo "Scheduled: daily at 11:23, plus at login if that day's run was missed."
 echo "First batch now:"
-"$NODE" check.mjs
+node check.mjs
