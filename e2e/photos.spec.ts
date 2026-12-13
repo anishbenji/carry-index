@@ -228,6 +228,7 @@ test("every live bag keeps labels and dimensions eight pixels inside the drawing
       const scales: number[] = [];
       const heights: number[] = [];
       const rulers: number[] = [];
+      const captions: number[] = [];
       for (const checked of [false, true]) {
         await page.getByRole("checkbox", { name: /Back & ¾ views/ }).setChecked(checked);
         const images = draw.locator("img:visible");
@@ -237,6 +238,12 @@ test("every live bag keeps labels and dimensions eight pixels inside the drawing
           await draw.locator(".dh:visible").evaluateAll((els) => els[0]?.getBoundingClientRect().height ?? 0),
         );
         heights.push(await draw.evaluate((el) => el.getBoundingClientRect().height));
+        // On desktop the figure can stretch to the spec sheet even when the switch moves.
+        captions.push(
+          await draw.evaluate(
+            (el) => (el.querySelector(".fig-cap")?.getBoundingClientRect().top ?? 0) - el.getBoundingClientRect().top,
+          ),
+        );
         scales.push(
           ...(await images.evaluateAll((els) =>
             els.map((img) => img.getBoundingClientRect().width / Number(img.getAttribute("width"))),
@@ -276,6 +283,7 @@ test("every live bag keeps labels and dimensions eight pixels inside the drawing
       expect(result.overlaps, context).toEqual([]);
       if (box) expect(Math.abs(result.end - (result.height * box[1]) / box[2][3]), context).toBeLessThanOrEqual(1);
       expect(heights[1], context).toBe(heights[0]);
+      expect(captions[1], context).toBe(captions[0]);
       expect(scales, context).toHaveLength(4);
       const measured = scales.slice(0, 3);
       expect(Math.max(...measured) / Math.min(...measured) - 1, context).toBeLessThan(0.015);
