@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { closeSync, existsSync, openSync, readFileSync, readSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { headerNames, headerValues } from "../../deploy/src/headers.ts";
@@ -898,9 +898,9 @@ export function comparePageWithBase(
   return { ok: failures.length === 0, lines, failures, warnings };
 }
 
-/** Formats one speed-budget warning as a GitHub Actions warning annotation, with control chars, markers and `%` escaped. */
-export function warningAnnotation(warning: string): string {
-  return `::warning title=Lighthouse speed budget::${printable(warning).replaceAll("%", "%25")}`;
+/** Formats one warning as a GitHub Actions warning annotation, with control chars, markers and `%` escaped. */
+export function warningAnnotation(warning: string, title = "Lighthouse speed budget"): string {
+  return `::warning title=${printable(title).replaceAll("%", "%25")}::${printable(warning).replaceAll("%", "%25")}`;
 }
 
 /** Whether a measured page's Lighthouse runs loaded only files identical to base (ADR-0017 amendment). */
@@ -1670,6 +1670,89 @@ export function collectFailureLines(log: string, env: Readonly<Record<string, st
     ];
   }
   return logTail(log, LOG_TAIL_LINES).map((line) => `lhci: ${line}`);
+}
+
+const LIGHTHOUSE_ERROR_CODES = new Map(
+  "NO_SPEEDLINE_FRAMES SPEEDINDEX_OF_ZERO NO_SCREENSHOTS INVALID_SPEEDLINE NO_TRACING_STARTED NO_RESOURCE_REQUEST NO_NAVSTART NO_FCP NO_DCL NO_DOCUMENT_REQUEST FAILED_DOCUMENT_REQUEST ERRORED_DOCUMENT_REQUEST INSECURE_DOCUMENT_REQUEST CHROME_INTERSTITIAL_ERROR PAGE_HUNG NOT_HTML TRACING_ALREADY_STARTED PARSING_PROBLEM READ_FAILED PROTOCOL_TIMEOUT DNS_FAILURE CRI_TIMEOUT TARGET_CRASHED INVALID_URL"
+    .split(" ")
+    .map((code) => [code, code] as const),
+);
+
+const COLLECT_ERROR_PATTERNS: readonly (readonly [RegExp, string])[] = [
+  [/Debugger protocol timed out while connecting to Chrome\.|Lighthouse failed with exit code 67\b/, "CRI_TIMEOUT"],
+  [/Unable to connect to Chrome/, "unable to connect to Chrome"],
+  [/waiting for dynamic debugging port in chrome-err\.log/, "Chrome did not open a debugging port"],
+  [/ERR_LAUNCHER_NOT_INSTALLED|No Chrome installations found\./, "Chrome installation not found"],
+  [/TargetCloseError|Target closed|Session closed\./, "Chrome target closed"],
+  [/ConnectionClosedError|Connection closed\./, "Chrome connection closed"],
+  [/Unhandled Rejection\. Reason:/, "unhandled rejection in Lighthouse"],
+  [/No URLs provided to collect/, "lhci: no URLs provided to collect"],
+  [/Lighthouse failed with exit code null\b/, "Lighthouse killed by signal"],
+];
+
+const MAX_COLLECT_LOG_BYTES = 512 * 1024;
+
+export class CollectCrashError extends Error {
+  constructor(
+    code: number | NodeJS.Signals,
+    readonly reason: string,
+  ) {
+    super(`lhci collect exited with ${code} (${reason})`);
+  }
+}
+
+/** Reads at most the tail `MAX_COLLECT_LOG_BYTES` of `lhci.log`; returns `""` if unreadable. */
+export function readCollectLog(logPath: string): string {
+  try {
+    const size = statSync(logPath).size;
+    if (size <= 0) return "";
+    if (size <= MAX_COLLECT_LOG_BYTES) return readFileSync(logPath, "utf8");
+    const fd = openSync(logPath, "r");
+    try {
+      const buf = Buffer.alloc(MAX_COLLECT_LOG_BYTES);
+      return buf.toString("utf8", 0, readSync(fd, buf, 0, MAX_COLLECT_LOG_BYTES, size - MAX_COLLECT_LOG_BYTES));
+    } finally {
+      closeSync(fd);
+    }
+  } catch {
+    return "";
+  }
+}
+
+/** Classifies a failed `lhci collect` using only fixed constants and measured pages (never log text). */
+export function diagnoseCollectFailure(
+  log: string,
+  pages: readonly LighthousePage[],
+  origins: string | readonly string[],
+): string {
+  const text = log.length > MAX_COLLECT_LOG_BYTES ? log.slice(-MAX_COLLECT_LOG_BYTES) : log;
+  const list = [origins].flat();
+  const parsed = URL.parse([...text.matchAll(/^Running Lighthouse \d+ time\(s\) on (\S+)[ \t]*$/gm)].at(-1)?.[1] ?? "");
+  const page = parsed && pages.find((p) => list.some((o) => new URL(p.path, o).href === parsed.href));
+  const lookup = (re: RegExp): string | undefined => LIGHTHOUSE_ERROR_CODES.get(re.exec(text)?.[1] ?? "");
+  const reason =
+    lookup(/"runtimeError"\s*:\s*\{\s*"code"\s*:\s*"([A-Z_]{1,40})"/) ??
+    lookup(/\bLighthouseError:\s*([A-Z_]{1,40})\b/) ??
+    lookup(/^Runtime error encountered:[^\r\n]{0,300}\(([A-Z_]{1,40})\)[ \t]*$/m) ??
+    COLLECT_ERROR_PATTERNS.find(([re]) => re.test(text))?.[1] ??
+    "unrecognised";
+  return page ? `${reason} on ${page.name} (${page.path})` : reason;
+}
+
+/** Runs `run(1)` and retries once as `run(2)` only when `shouldRetry` returns a crash reason. */
+export async function collectWithRetry<T>(
+  run: (attempt: 1 | 2) => Promise<T>,
+  shouldRetry: (error: unknown) => string | undefined,
+  onRetry: (reason: string) => void,
+): Promise<T> {
+  try {
+    return await run(1);
+  } catch (error) {
+    const reason = shouldRetry(error);
+    if (reason === undefined) throw error;
+    onRetry(reason);
+    return await run(2);
+  }
 }
 
 /** The Lighthouse config every run uses (`lighthouse-config.ts`). */
