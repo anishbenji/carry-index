@@ -246,13 +246,25 @@ describe("speed-check trace analysis and evaluation", () => {
     expect(beforeFail).toEqual([[{ path: "/uhmwpe-backpacks", round: 1 }]]);
 
     // A second missing paint in the same run fails without retrying; non-LCP errors never retry.
-    await expect(measureWithSingleLcpRetry("/backpacks", 2, replaced, () => Promise.reject(miss()))).rejects.toThrow(
-      MissingLcpError,
-    );
+    await expect(
+      measureWithSingleLcpRetry(
+        "/backpacks",
+        2,
+        replaced,
+        () => Promise.reject(miss()),
+        () => {},
+      ),
+    ).rejects.toThrow(MissingLcpError);
     expect(replaced).toHaveLength(1);
     const fresh: Array<{ path: string; round: number }> = [];
     await expect(
-      measureWithSingleLcpRetry("/learn", 1, fresh, () => Promise.reject(new Error("HTTP 500"))),
+      measureWithSingleLcpRetry(
+        "/learn",
+        1,
+        fresh,
+        () => Promise.reject(new Error("HTTP 500")),
+        () => {},
+      ),
     ).rejects.toThrow(/HTTP 500/);
     expect(fresh).toEqual([]);
   });

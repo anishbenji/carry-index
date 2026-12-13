@@ -574,14 +574,14 @@ export async function measureWithSingleLcpRetry<T>(
   round: number,
   replacedLoads: ReplacedLoad[],
   runLoad: () => Promise<T>,
-  onReplaced?: () => void,
+  onReplaced: () => void,
 ): Promise<T> {
   try {
     return await runLoad();
   } catch (err) {
     if (!(err instanceof MissingLcpError) || replacedLoads.length > 0) throw err;
     replacedLoads.push({ path, round });
-    onReplaced?.();
+    onReplaced();
     return await runLoad();
   }
 }
