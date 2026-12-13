@@ -507,13 +507,9 @@ workstation included, except on a GitHub-hosted Linux runner (`GITHUB_ACTIONS=tr
 needs, and that runner is a disposable VM loading only this site's pages, so there alone the check passes
 `--no-sandbox` (`chromeFlags`). Reports go to a temp folder that is removed when
 every check passes; when one fails, its path is printed. Lighthouse CI's own output goes to `lhci.log` inside that
-folder (never printed in CI; only its escaped, redacted tail locally). When `lhci collect` exits non-zero, the runner
-also reports a fixed reason matched against known Lighthouse runtime error codes and launcher/CLI messages (never raw
-log text; `unrecognised` if none match) and names the page only when it matches one of the measured pages. If the main
-collect crashes without completing (never on a budget breach, failed audit, body mismatch, dead local server or
-interrupt), the runner emits a warning (and a GitHub Actions warning annotation in CI) with that reason and runs
-`lhci collect` once more in a fresh folder so reports from the two collects are never mixed; a second crash fails the
-job. The base-comparison collect keeps its single-collect rule inside its 15-minute deadline. Lighthouse CI runs in a process group of its own: Ctrl-C or
+folder (never printed in CI; only its escaped, redacted tail locally). When `lhci collect` exits non-zero in CI, the
+runner prints a fixed reason matched against known Lighthouse runtime error codes and launcher/CLI messages (never raw
+log text; `unrecognised` if none match), the measured page if it matches one, and how many loads had finished. Lighthouse CI runs in a process group of its own: Ctrl-C or
 SIGTERM sends SIGINT to that whole group (the signal on which each Lighthouse closes the Chromium it started, which
 runs in a group of its own), and kills whatever of the group still runs 10 seconds later. Run it under the heavy-job lock
 on this machine.

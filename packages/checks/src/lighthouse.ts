@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { closeSync, existsSync, openSync, readFileSync, readSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { headerNames, headerValues } from "../../deploy/src/headers.ts";
@@ -898,9 +898,9 @@ export function comparePageWithBase(
   return { ok: failures.length === 0, lines, failures, warnings };
 }
 
-/** Formats one warning as a GitHub Actions warning annotation, with control chars, markers and `%` escaped. */
-export function warningAnnotation(warning: string, title = "Lighthouse speed budget"): string {
-  return `::warning title=${printable(title).replaceAll("%", "%25")}::${printable(warning).replaceAll("%", "%25")}`;
+/** Formats one speed-budget warning as a GitHub Actions warning annotation, with control chars, markers and `%` escaped. */
+export function warningAnnotation(warning: string): string {
+  return `::warning title=Lighthouse speed budget::${printable(warning).replaceAll("%", "%25")}`;
 }
 
 /** Whether a measured page's Lighthouse runs loaded only files identical to base (ADR-0017 amendment). */
@@ -1660,12 +1660,18 @@ const LOG_TAIL_LINES = 20;
 
 /**
  * What a failed `lhci collect` prints of its log (`log`, the whole of `lhci.log`): in CI (`CI` or `GITHUB_ACTIONS` is
- * `true`), where the log is public and a line the measured site wrote could carry what URL cutting misses, none of
- * it, only where it is kept; elsewhere its last `LOG_TAIL_LINES` lines (`logTail`).
+ * `true`), where the log is public and a line the measured site wrote could carry what URL cutting misses, only a fixed
+ * reason matched from known Lighthouse/launcher errors with the matched measured page and finished-load count (never
+ * raw log text) plus where `lhci.log` is kept; elsewhere its last `LOG_TAIL_LINES` lines (`logTail`).
  */
-export function collectFailureLines(log: string, env: Readonly<Record<string, string | undefined>>): string[] {
+export function collectFailureLines(
+  log: string,
+  env: Readonly<Record<string, string | undefined>>,
+  pages: readonly LighthousePage[] = LIGHTHOUSE_PAGES,
+): string[] {
   if (env.CI === "true" || env.GITHUB_ACTIONS === "true") {
     return [
+      `lighthouse: collect failed: ${diagnoseCollectFailure(log, pages)}`,
       "lighthouse: Lighthouse CI's output is not printed in CI, as it names URLs the measured site controls; it stays in lhci.log in the reports folder",
     ];
   }
@@ -1686,49 +1692,30 @@ const COLLECT_ERROR_PATTERNS: readonly (readonly [RegExp, string])[] = [
   [/TargetCloseError|Target closed|Session closed\./, "Chrome target closed"],
   [/ConnectionClosedError|Connection closed\./, "Chrome connection closed"],
   [/Unhandled Rejection\. Reason:/, "unhandled rejection in Lighthouse"],
-  [/No URLs provided to collect/, "lhci: no URLs provided to collect"],
+  [/No URLs provided to collect/, "no URLs provided to collect"],
   [/Lighthouse failed with exit code null\b/, "Lighthouse killed by signal"],
 ];
 
-const MAX_COLLECT_LOG_BYTES = 512 * 1024;
-
-export class CollectCrashError extends Error {
-  constructor(
-    code: number | NodeJS.Signals,
-    readonly reason: string,
-  ) {
-    super(`lhci collect exited with ${code} (${reason})`);
+/** Classifies a failed `lhci collect` using only fixed constants, measured pages and finished-load count. */
+export function diagnoseCollectFailure(log: string, pages: readonly LighthousePage[] = LIGHTHOUSE_PAGES): string {
+  const text = log.length > 524_288 ? `${log.slice(0, 65_536)}\n${log.slice(-458_752)}` : log;
+  let done = 0;
+  let lastUrl = "";
+  for (const line of text.split(/\r?\n/)) {
+    if (/^Run #\d+\.\.\.done\.$/.test(line)) done++;
+    else if (/^(?:Run #\d+\.\.\.failed!|Error: )/.test(line)) break;
+    else lastUrl = /^Running Lighthouse \d+ time\(s\) on (\S+)[ \t]*$/.exec(line)?.[1] ?? lastUrl;
   }
-}
-
-/** Reads at most the tail `MAX_COLLECT_LOG_BYTES` of `lhci.log`; returns `""` if unreadable. */
-export function readCollectLog(logPath: string): string {
-  try {
-    const size = statSync(logPath).size;
-    if (size <= 0) return "";
-    if (size <= MAX_COLLECT_LOG_BYTES) return readFileSync(logPath, "utf8");
-    const fd = openSync(logPath, "r");
-    try {
-      const buf = Buffer.alloc(MAX_COLLECT_LOG_BYTES);
-      return buf.toString("utf8", 0, readSync(fd, buf, 0, MAX_COLLECT_LOG_BYTES, size - MAX_COLLECT_LOG_BYTES));
-    } finally {
-      closeSync(fd);
-    }
-  } catch {
-    return "";
-  }
-}
-
-/** Classifies a failed `lhci collect` using only fixed constants and measured pages (never log text). */
-export function diagnoseCollectFailure(
-  log: string,
-  pages: readonly LighthousePage[],
-  origins: string | readonly string[],
-): string {
-  const text = log.length > MAX_COLLECT_LOG_BYTES ? log.slice(-MAX_COLLECT_LOG_BYTES) : log;
-  const list = [origins].flat();
-  const parsed = URL.parse([...text.matchAll(/^Running Lighthouse \d+ time\(s\) on (\S+)[ \t]*$/gm)].at(-1)?.[1] ?? "");
-  const page = parsed && pages.find((p) => list.some((o) => new URL(p.path, o).href === parsed.href));
+  const url = URL.parse(lastUrl);
+  const page =
+    url &&
+    (url.protocol === "http:" || url.protocol === "https:") &&
+    !url.search &&
+    !url.hash &&
+    !url.username &&
+    !url.password
+      ? pages.find((p) => p.path === url.pathname)
+      : undefined;
   const lookup = (re: RegExp): string | undefined => LIGHTHOUSE_ERROR_CODES.get(re.exec(text)?.[1] ?? "");
   const reason =
     lookup(/"runtimeError"\s*:\s*\{\s*"code"\s*:\s*"([A-Z_]{1,40})"/) ??
@@ -1736,23 +1723,7 @@ export function diagnoseCollectFailure(
     lookup(/^Runtime error encountered:[^\r\n]{0,300}\(([A-Z_]{1,40})\)[ \t]*$/m) ??
     COLLECT_ERROR_PATTERNS.find(([re]) => re.test(text))?.[1] ??
     "unrecognised";
-  return page ? `${reason} on ${page.name} (${page.path})` : reason;
-}
-
-/** Runs `run(1)` and retries once as `run(2)` only when `shouldRetry` returns a crash reason. */
-export async function collectWithRetry<T>(
-  run: (attempt: 1 | 2) => Promise<T>,
-  shouldRetry: (error: unknown) => string | undefined,
-  onRetry: (reason: string) => void,
-): Promise<T> {
-  try {
-    return await run(1);
-  } catch (error) {
-    const reason = shouldRetry(error);
-    if (reason === undefined) throw error;
-    onRetry(reason);
-    return await run(2);
-  }
+  return `${reason}${page ? ` on ${page.name} (${page.path})` : ""} (${done} load(s) finished)`;
 }
 
 /** The Lighthouse config every run uses (`lighthouse-config.ts`). */

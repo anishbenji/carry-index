@@ -10,14 +10,11 @@ import {
   COMPARE_BASE_PORT,
   COMPARE_DEADLINE_MS,
   COMPARE_ROUNDS,
-  CollectCrashError,
   chromeFlags,
   collectArgs,
   collectFailureLines,
-  collectWithRetry,
   compareCollectArgs,
   comparePageWithBase,
-  diagnoseCollectFailure,
   evaluatePage,
   lhciEnv,
   liveBuildProblems,
@@ -28,7 +25,6 @@ import {
   pagesToMeasure,
   parseLighthouseArgs,
   printable,
-  readCollectLog,
   receivedBodyProblems,
   redactUrls,
   runsByPage,
@@ -83,9 +79,8 @@ import { REPO_ROOT } from "./root.ts";
  * control characters and workflow command markers escaped (`printable`) and names a URL by its origin, and its path only
  * when that is a measured page or a file of the built site (`safeUrl`, `redactUrls`): they come from the measured site.
  * For the same reason Lighthouse CI's own output goes to `lhci.log` in the reports folder, never to the log: when it
- * fails, only its last lines are shown locally and in CI none (`collectFailureLines`), with a fixed reason matched from
- * known Lighthouse/launcher errors (`diagnoseCollectFailure`, never log text). A crashed main collect warns and runs
- * once more in a fresh folder (never for budget, audit, body, server or interrupt failures); base comparison stays one collect.
+ * fails, only its last lines are shown locally, and in CI only a fixed reason matched from known Lighthouse/launcher
+ * errors with the matched measured page and finished-load count (`collectFailureLines`, never raw log text).
  *
  * Lighthouse CI runs with only the environment it needs (`lhciEnv`) and never reads a `lighthouserc` (`collectArgs`),
  * so no setting inherited from another project can change how it runs. Chromium is `CHROME_PATH` when set and not
@@ -250,8 +245,6 @@ async function runCollect(
   args: readonly string[],
   chrome: string,
   setActive: (proc: GroupProcess) => void,
-  measuredPages: readonly LighthousePage[],
-  origins: string | readonly string[],
   timeoutMs?: number,
 ): Promise<void> {
   if (interrupted !== undefined) throw new Error(`stopped by ${interrupted}`);
@@ -292,10 +285,8 @@ async function runCollect(
   if (interrupted !== undefined) throw new Error(`stopped by ${interrupted}`);
   if (timedOut) throw new Error("comparison timed out after 15 minutes");
   if (collected !== 0) {
-    await proc.settle(COLLECT_GRACE_MS);
-    const logText = readCollectLog(logPath);
-    for (const line of collectFailureLines(logText, process.env)) console.error(line);
-    throw new CollectCrashError(collected, diagnoseCollectFailure(logText, measuredPages, origins));
+    for (const line of collectFailureLines(readFileSync(logPath, "utf8"), process.env, pages)) console.error(line);
+    throw new Error(`lhci collect exited with ${collected}`);
   }
 }
 
@@ -316,33 +307,16 @@ try {
   console.log("lighthouse: running Lighthouse CI; its output goes to lhci.log in the reports folder");
   // Imported only here: loading Playwright is slow on a cold runner, and a bad argument must exit before it.
   const chrome = process.env.CHROME_PATH?.trim() || (await import("@playwright/test")).chromium.executablePath();
-  const setCollect = (proc: GroupProcess) => {
+  await runCollect(work, collectArgs(base, flags, pages), chrome, (proc) => {
     collect = proc;
-  };
-  const collectDir = await collectWithRetry(
-    async (attempt) => {
-      const dir = join(work, `collect-${attempt}`);
-      mkdirSync(dir);
-      await runCollect(dir, collectArgs(base, flags, pages), chrome, setCollect, pages, base);
-      return dir;
-    },
-    (error) =>
-      interrupted === undefined && server?.died() === undefined && error instanceof CollectCrashError
-        ? error.reason
-        : undefined,
-    (reason) => {
-      const warning = `lighthouse: WARN lhci collect failed (${reason}); retrying once in a fresh folder`;
-      console.warn(printable(warning));
-      if (process.env.GITHUB_ACTIONS === "true") console.log(warningAnnotation(warning, "Lighthouse collect retry"));
-    },
-  );
+  });
   // A server that died during the runs leaves reports of error pages; refuse them.
   const serverDied = server?.died();
   if (serverDied !== undefined) {
     throw new Error(`the local server exited (${serverDied}) during the runs`);
   }
 
-  const runs = readReports(collectDir);
+  const runs = readReports(work);
   if (live !== undefined || process.env.LIGHTHOUSE_DIAGNOSTICS_SMOKE === "1") {
     const confirmedAt = process.env.LIGHTHOUSE_GATE_CONFIRMED_AT;
     // Diagnostics are logging only: a fault in them must never change the gate's verdict.
@@ -467,8 +441,6 @@ try {
           (proc) => {
             compareCollect = proc;
           },
-          comparePages,
-          [base, baseOrigin],
           remainingMs(),
         );
         const prDiedAfter = server?.died();
