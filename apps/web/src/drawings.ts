@@ -76,9 +76,9 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     back: [64.5, 1008, [43, 1196, 850, 1073]],
   },
   cp2: {
-    side: [101, 1176.5, [1353, 1357, 819, 1188]],
-    front: [84, 1159.5, [215, 97, 840, 1172]],
-    back: [102, 1177, [209, 1356, 854, 1190]],
+    side: [101, 1177.5, [1353, 1357, 819, 1188]],
+    front: [84.5, 1159.5, [215, 97, 840, 1172]],
+    back: [100.5, 1178, [209, 1356, 854, 1190]],
   },
   cpp2: {
     side: [59, 905.5, [1472, 1319, 710, 930]],
@@ -170,7 +170,7 @@ export type BodyCentre = readonly [centre: number, width: number];
  */
 export const BODY_CENTRES: Readonly<Record<string, Readonly<Record<"front" | "side" | "back", BodyCentre>>>> = {
   cicada: { front: [341, 722], side: [291.5, 782], back: [435.5, 850] },
-  cp2: { front: [433.5, 840], side: [280.5, 819], back: [417, 854] },
+  cp2: { front: [436, 840], side: [280.5, 819], back: [414.5, 854] },
   cpp2: { front: [313, 644], side: [267.5, 710], back: [383.5, 768] },
   "cpp2-20": { front: [333, 668], side: [233, 706], back: [343.5, 684] },
   ct15l: { front: [346, 693], side: [368.5, 593], back: [338, 675] },
