@@ -111,7 +111,7 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     back: [76, 1003.5, [265, 1231, 749, 1062]],
   },
   ctb26: {
-    side: [53, 940.5, [1462, 176, 681, 1026]],
+    side: [22, 909.5, [1462, 207, 681, 962]],
     front: [28.5, 972, [1450, 1302, 697, 1001]],
     back: [31, 961, [317, 1304, 772, 1011]],
   },
