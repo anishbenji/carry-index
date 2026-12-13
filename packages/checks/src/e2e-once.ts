@@ -71,5 +71,8 @@ export function onceProblems(every: Listing, run: Listing, approved: readonly On
       problems.push(`runs in ${[...projects].join(", ") || "no project"}, not ${expected.join(", ")}: ${name}`);
     }
   }
+  for (const name of running.keys()) {
+    if (!all.has(name)) problems.push(`runs, but is not listed with the config's filters removed: ${name}`);
+  }
   return problems;
 }

@@ -84,6 +84,13 @@ describe("onceProblems", () => {
     ]);
   });
 
+  it("refuses a test only the config's own run lists", () => {
+    const more = listing({ title: "plain" }, { title: "extra", tags: ["once"], projects: ["desktop-light"] });
+    expect(onceProblems(listing({ title: "plain" }), more, [])).toEqual([
+      "runs, but is not listed with the config's filters removed: a.spec.ts › extra",
+    ]);
+  });
+
   it("refuses any other tag, an entry without a proof or listed twice, and an empty suite", () => {
     const other = listing({ title: "plain", tags: ["light"] });
     expect(onceProblems(other, other, [])).toEqual(["unknown tag @light: a.spec.ts › plain"]);
