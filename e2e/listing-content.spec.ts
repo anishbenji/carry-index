@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { drawingViews } from "../apps/web/src/drawing-scale.ts";
 import { DRAWINGS, SCALED_VIEWS } from "../apps/web/src/drawings.ts";
+import { comparisonFixture } from "./comparison-fixture.ts";
 import { exportedDrawingSets } from "./drawing-catalogue.ts";
 import { watch } from "./ready.ts";
 
@@ -404,10 +405,9 @@ test("the table and cards start together and give the same order for each shared
   const rows = page.locator("#table tbody tr[data-model]");
   const cardOrder = () => cards.evaluateAll((items) => items.map((item) => item.getAttribute("data-model")));
   const tableOrder = () => rows.evaluateAll((items) => items.map((item) => item.getAttribute("data-model")));
-  await expect(cards).toHaveCount(18);
-  await expect(rows).toHaveCount(18);
   const starting = await cardOrder();
-  expect(new Set(starting).size).toBe(18);
+  expect(starting).toHaveLength(Object.keys(SETS).length);
+  expect(new Set(starting)).toEqual(new Set(Object.keys(SETS)));
   expect(await tableOrder()).toEqual(starting);
   expect(starting).toEqual(expect.arrayContaining(["ctactical-ct21-plus", "ctactical-ct21-lite"]));
 
@@ -441,6 +441,15 @@ test("the table and cards start together and give the same order for each shared
   expect(await cardOrder()).not.toEqual(starting);
 });
 
+test("card ranks count both tied bags and explain the tie in imperial", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await comparisonFixture(page, LISTING);
+  await page.goto(LISTING);
+  await expect(page.locator("#bag-city .bp:visible .gl-rank")).toHaveText("5th lightest bag listed");
+  await page.getByRole("button", { name: "Imperial", exact: true }).click();
+  await expect(page.locator("#bag-fold .gl-rank")).toHaveText("Joint lightest bag listed (520 g each)");
+});
+
 test("version names, counts and ranges agree across the listing and bag page at 320 px in both units", async ({
   page,
 }) => {
@@ -457,7 +466,7 @@ test("version names, counts and ranges agree across the listing and bag page at 
   await expect(row.locator("th .version-count")).toBeVisible();
   await expect(card.locator(".bsw label")).toHaveText(labels);
   await expect(card.getByRole("radio", { name: "Standard" })).toBeChecked();
-  await expect(card.locator(".bp:visible .gl-rank")).toHaveText("5th lightest bag listed");
+  await expect(card.locator(".bp:visible .gl-rank")).toBeVisible();
   await expect(page.locator(".chart .lbl", { hasText: name })).toHaveText(name);
   await expect(row.locator("td").nth(1)).toHaveText("30 L");
   await expect(row.locator("td").nth(4)).toHaveText("$289.99 – $319.99");
@@ -473,7 +482,6 @@ test("version names, counts and ranges agree across the listing and bag page at 
   await expect(weight.locator(".u-i")).toBeVisible();
   await expect(weight.locator(".u-i")).toHaveText("1.71–1.94 lb");
   await expect(rate.locator(".u-i")).toHaveText("15.5–17.5 L/lb");
-  await expect(page.locator("#bag-matador-edx .gl-rank")).toHaveText("Joint lightest bag listed (520 g each)");
 
   await row.getByRole("link", { name, exact: true }).click();
   await expect(page).toHaveURL(`/bags/${slug}`);

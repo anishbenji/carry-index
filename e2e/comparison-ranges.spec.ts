@@ -2,6 +2,7 @@ import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
 import { loadRenderer } from "../apps/web/build/static-site.ts";
 import { CATALOGUE } from "../apps/web/test/fixtures.ts";
+import { comparisonFixture } from "./comparison-fixture.ts";
 import { gotoReady } from "./ready.ts";
 
 type PublicModel = (typeof CATALOGUE.models)[number];
@@ -87,9 +88,10 @@ test("at 320 px, endpoint annotations and mixed currencies follow the figures in
 
 test("the comparison table keeps the deciding grams in lowercase on a wide screen", async ({ page }) => {
   await page.setViewportSize({ width: 1000, height: 900 });
+  await comparisonFixture(page, "/uhmwpe-backpacks");
   await gotoReady(page, "/uhmwpe-backpacks");
   await page.getByRole("button", { name: "Imperial", exact: true }).click();
-  const note = page.locator("#table tr[data-model=matador-edx] .u-i").getByText("(520 g each)", { exact: true });
+  const note = page.locator("#table tr[data-model=fold] .u-i").getByText("(520 g each)", { exact: true });
   await expect(note).toBeVisible();
   await expect(note).toHaveCSS("text-transform", "none");
 });

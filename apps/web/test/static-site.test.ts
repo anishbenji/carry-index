@@ -203,6 +203,47 @@ describe("staticSite", () => {
     expect(emitted).toContain(".well-known/security.txt");
   }, 30_000);
 
+  it("emits one page, card and table row per exported bag, with its versions", async () => {
+    const { emitted, sources, generate, out } = await started();
+    generate({ [sheet.fileName]: sheet });
+    const { models, listing } = realCatalogue(out);
+    const byName = (a: string, b: string) => a.localeCompare(b);
+    const slugs = models.map((m) => m.slug).sort(byName);
+    expect(emitted.filter((file) => file.startsWith("bags/")).sort(byName)).toEqual(
+      slugs.map((slug) => `bags/${slug}.html`).sort(byName),
+    );
+    expect(Object.keys(DRAWINGS).sort(byName)).toEqual(slugs);
+    const win = new Window();
+    try {
+      const parse = (file: string) => new win.DOMParser().parseFromString(sources.get(file) ?? "", "text/html");
+      for (const [file, bags] of [
+        ["backpacks.html", models],
+        ["uhmwpe-backpacks.html", listing],
+      ] as const) {
+        const doc = parse(file);
+        const expected = bags.map((m) => m.slug).sort(byName);
+        for (const selector of [".cards > li.card", "#table tbody tr"]) {
+          const names = [...doc.querySelectorAll(selector)]
+            .map((el) => el.getAttribute("data-model") ?? "")
+            .sort(byName);
+          expect(names, `${file} ${selector}`).toEqual(expected);
+        }
+        for (const bag of bags) {
+          const card = doc.getElementById(`bag-${bag.slug}`);
+          expect(card?.querySelectorAll(".bp"), bag.slug).toHaveLength(bag.builds.length);
+        }
+      }
+      for (const { slug, builds } of models) {
+        const doc = parse(`bags/${slug}.html`);
+        const versions = [...doc.querySelectorAll("tr[id^='v-']")].map((row) => row.id).sort(byName);
+        expect(versions, slug).toEqual(builds.length > 1 ? builds.map((b) => `v-${b.slug}`).sort(byName) : []);
+        expect(doc.querySelectorAll(".spec-sheet .bp"), slug).toHaveLength(builds.length);
+      }
+    } finally {
+      win.close();
+    }
+  }, 30_000);
+
   it("builds every page from the real data and notes without research or selection narration (copy-voice)", async () => {
     const { sources, generate } = await started();
     generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
@@ -375,7 +416,7 @@ describe("staticSite", () => {
   }, 30_000);
 
   it("lists Carryology as a maker of the EDX, gives Matador's page its archived copy and counts no makers (F-8)", async () => {
-    const { emitted, sources, generate } = await started();
+    const { emitted, sources, generate, out } = await started();
     generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
     const listing = sources.get("uhmwpe-backpacks.html") ?? "";
     // The listing's Makers list: every exported model's brand and collaborator, by name.
@@ -383,20 +424,10 @@ describe("staticSite", () => {
     const makers = [...makersList.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map((m) => [m[2], m[1]]);
     // Each check is a boolean with a fixed message, so a failure prints no page text: this log is public, and a built
     // page is read here before the privacy-wall checks have seen it.
-    const expectedMakers = [
-      "ALPAKA",
-      "Aer",
-      "Carryology",
-      "Ctactical",
-      "Db Journey",
-      "Evergoods",
-      "Matador",
-      "Tortuga",
-      "ULA Equipment",
-    ];
+    const expectedMakers = realCatalogue(out).references.makers.map((m) => m.name);
     expect(
       makers.length === expectedMakers.length && makers.every(([name], i) => name === expectedMakers[i]),
-      `the listing's Makers list should name exactly: ${expectedMakers.join(", ")}`,
+      "the listing's Makers list should match the exported makers in order",
     ).toBe(true);
     // Links are written in the URL parser's form, so the bare site gains its "/".
     expect(
@@ -584,11 +615,10 @@ describe("staticSite", () => {
     }
     expect(counts.full).toBeGreaterThan(0);
     expect(counts.theme).toBeGreaterThan(0);
-    // Named pages: the listing and a bag page show measurements; the notes, glossary, compare, about, sources and 404
+    // The listing and the Dragonfly’s version table show measurements; the notes, glossary, compare, about, sources and 404
     // pages do not.
-    const bag = pages.find(([file]) => file.startsWith("bags/"))?.[0] ?? "";
     expect(snippet(sources.get("uhmwpe-backpacks.html") ?? "")).toBe(listing);
-    expect(snippet(sources.get(bag) ?? ""), bag).toBe(full);
+    expect(snippet(sources.get("bags/ula-dragonfly-30l.html") ?? "")).toBe(full);
     for (const file of [
       "fabrics.html",
       "fabrics/ultra.html",
@@ -718,8 +748,9 @@ describe("staticSite", () => {
     for (const slot of slots)
       expect(inlined).toMatch(new RegExp(`\\.chart \\.s${slot}\\{--a-m:-[\\d.]+deg;--ai:-[\\d.]+deg\\}`));
     expect(inlined.slice(head.length).trim().split("\n")).toHaveLength(slots.length);
-    const bag = [...sources.keys()].find((file) => file.startsWith("bags/")) ?? "";
-    expect(sources.get(bag)).toContain(`<style>${inlined}</style>`);
+    for (const [file, html] of sources) {
+      if (file.startsWith("bags/")) expect(html.includes(`<style>${inlined}</style>`), file).toBe(true);
+    }
     for (const page of ["404.html", "fabrics/ultra.html", "glossary.html"]) {
       expect(sources.get(page), page).toContain(`<style>${sheet.source}</style>`);
     }
@@ -871,10 +902,11 @@ describe("staticSite", () => {
     const slotRules = listingInlined.slice(head.length).trim().split("\n");
     expect(slotRules.length).toBeGreaterThanOrEqual(5);
     for (const rule of slotRules) expect(rule).toMatch(/^\.chart \.s\d+\{--a-m:-[\d.]+deg;--ai:-[\d.]+deg\}$/);
-    const bag = [...sources.keys()].find((file) => file.startsWith("bags/")) ?? "";
     const servedBag = bagInlined + photoRules(realCatalogue(out).models);
-    expect(sources.get(bag)).toContain(`<style>${servedBag}</style>`);
-    expect(sources.get(bag)).not.toContain("--a-m:");
+    for (const html of bagPages) {
+      expect(html.includes(`<style>${servedBag}</style>`)).toBe(true);
+      expect(html.includes("--a-m:")).toBe(false);
+    }
     // Not in the served folder: a build artefact for the size rows only.
     const dir = join(out, "client.sheets");
     expect(readdirSync(dir).sort()).toEqual(["bag.css", "home.css", "listing.css", "notes.css", "shared.css"]);
