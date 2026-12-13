@@ -383,8 +383,8 @@ export function placeNames(
     .map((name, index) => ({ ...name, index }))
     .sort((a, b) => b.text.length - a.text.length || (a.model < b.model ? -1 : 1));
   const place = ({ model, text, dot }: (typeof names)[number]) => {
-    // Allow for bold capitals, the fallback font and the halo on either side.
-    const w = Math.ceil(text.length * 8.4) + 6;
+    // Allow for bold capitals, the widest fallback font (8.9 px a character on Linux) and the halo on either side.
+    const w = Math.ceil(text.length * 9.2) + 6;
     for (let radius = 0; radius < height; radius += 6) {
       for (let offset = 0; offset <= radius; offset += 6) {
         for (const dy of new Set([-offset, offset])) {

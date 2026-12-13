@@ -652,8 +652,8 @@ sheet as pages get it to `dist/client.sheets/` (`listing.css`, `bag.css`, `notes
 about, sources and 404 pages' sheet), beside the site and never served, where `bun run size` measures each against the
 10 kB whole-site CSS budget, gzip and Brotli, and again at Cloudflare's edge levels.
 
-On the listing, the cards, the comparison table's scroll box on screens narrower than 700 px, and the `#map` chart,
-and on `/backpacks` the fabric strip too, take `content-visibility: auto`, so the browser lays them out and paints them as they near the viewport
+On the listing, the cards, the comparison table's scroll box on screens narrower than 700 px, and the `#map` chart
+take `content-visibility: auto`, so the browser lays them out and paints them as they near the viewport
 (site audit P-7, 30 Nov 2026). Until then, `contain-intrinsic-block-size: auto <height>` reserves their height
 (`auto` keeps a box's real height once drawn). The narrow table has a viewport-relative height cap. At wider widths
 the table lays out with its natural height from the start, since platform font metrics can move row-wrap thresholds and
@@ -668,7 +668,7 @@ its place as they are drawn; the tallest card's would push it thousands of pixel
 the system font text wraps differently, so a measurement must wait for the font. The card reserves measured at 320,
 360, 700 and 900 px average the metric and imperial means: 2043, 1947, 1608 and 1398 px. At 1100 px, they are
 1150 px in metric and 1131 px in imperial. The last card is always laid out, so a
-jump to the table lands on its heading whatever that card's height. In `@media print`, they all revert to `content-visibility:
+jump to the table lands on its heading whatever that card's height. In `@media print`, all three revert to `content-visibility:
 visible` and `overflow: visible` so every card prints in full.
 
 A reload, or Back without the back/forward cache, forgets the heights of the skipped cards, so the browser's scroll

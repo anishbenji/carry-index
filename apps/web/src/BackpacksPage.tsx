@@ -163,7 +163,7 @@ export function BackpacksPage(props: {
         </section>
       </Show>
       <Show when={fabricCards.length > 0}>
-        <section id="fabric" class="fabric-strip below" aria-labelledby="fabricH">
+        <section id="fabric" class="fabric-strip" aria-labelledby="fabricH">
           <p class="kicker">The materials</p>
           <h2 class="display" id="fabricH">
             Fabrics in these backpacks

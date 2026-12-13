@@ -771,12 +771,8 @@ th[aria-sort="descending"] .sort-ind::after {
    offset 2 px), and its top rule is drawn inside the gutter so it stays the width of the other sections' rules. Its
    height here is the content height, without the section's padding and rule. */
 #packs .card,
-.below,
 #map {
   content-visibility: auto;
-}
-.below {
-  contain-intrinsic-block-size: auto 830px;
 }
 #map {
   margin-inline: -0.375rem;
@@ -838,7 +834,7 @@ th[aria-sort="descending"] .sort-ind::after {
    browser paints before the section it is to show has arrived, and laying out only then would move what it painted. A
    return to a place further down the page does too, until the controls have put the reader back (`keepPlace` in
    `controls-dom.ts`); one to a card leaves out the table below it, which takes time to lay out and moves nothing. */
-:root:is([data-js*="#"], :has(:target)) :is(#packs .card, #map, .below) {
+:root:is([data-js*="#"], :has(:target)) :is(#packs .card, #map) {
   content-visibility: visible;
 }
 /* On such a visit the table shows once all of it has arrived: a row that arrives late can widen a column and move the
@@ -866,7 +862,6 @@ th[aria-sort="descending"] .sort-ind::after {
   .chart {
     min-width: 0;
   }
-  .below,
   #map,
   #packs .card,
   .table-scroll {

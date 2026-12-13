@@ -361,6 +361,8 @@ test("nothing but the page, the font and the page's own images starts before the
   });
   try {
     for (const { path, images } of pages) {
+      // The page being left can still start its lazy drawings until the next one commits, so leave it first.
+      await page.goto("about:blank");
       started.length = 0;
       requested.length = 0;
       await page.goto(path);
@@ -779,17 +781,23 @@ for (const path of [LISTING, ONE_BUILD_BAG, MULTI_BUILD_BAG, "/no-such-page"]) {
 // here: this is the page as Lighthouse runs axe on it, at the project's screen and at the narrowest and a middle one.
 // One test per width: the three in one test ran 17-22 s at load 15 and passed the 30 s timeout at load 14-45. Even
 // alone, one axe run over the listing's 3,200 elements cannot be split: 1.8-2.4 s idle, 11-14 s at load 26 and 16-17 s
-// at load 40 with the suite's workers, so it gets the slow-test timeout.
-for (const width of ["the project's", 320, 768] as const) {
+// at load 40 with the suite's workers, so it gets the slow-test timeout. /backpacks has the same cards, so it runs at the
+// project's screens only, for what follows them: its fabric cards' dark boxes were read as lying behind the table's text.
+for (const [path, width] of [
+  [LISTING, "the project's"],
+  [LISTING, 320],
+  [LISTING, 768],
+  ["/backpacks", "the project's"],
+] as const) {
   const name = typeof width === "number" ? `${width}px` : "the project's";
-  test(`axe finds no violation on the listing as Lighthouse sees it at ${name} width, with the cards below the fold not laid out`, async ({
+  test(`axe finds no violation on ${path} as Lighthouse sees it at ${name} width, with the cards below the fold not laid out`, async ({
     page,
   }) => {
     test.slow();
     const viewport = page.viewportSize();
     const px = typeof width === "number" ? width : (viewport?.width ?? 1280);
     await page.setViewportSize({ width: px, height: viewport?.height ?? 800 });
-    await gotoReady(page, LISTING);
+    await gotoReady(page, path);
     const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
     expect(
       results.violations.map((v) => `${px}px ${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`),
