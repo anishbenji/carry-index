@@ -152,9 +152,9 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     back: [43, 1253, [175, 1423, 875, 1265]],
   },
   wlh30: {
-    side: [12, 1012, [1451, 1248, 730, 1024]],
-    front: [13, 1016, [322, 158, 677, 1028]],
-    back: [12.5, 1011, [289, 1278, 749, 1024]],
+    side: [13, 1012, [1451, 1248, 730, 1024]],
+    front: [11.5, 1017, [322, 158, 677, 1028]],
+    back: [9.5, 1013.5, [289, 1278, 749, 1024]],
   },
 };
 
@@ -186,7 +186,7 @@ export const BODY_CENTRES: Readonly<Record<string, Readonly<Record<"front" | "si
   slited: { front: [387, 761], side: [632, 900], back: [388, 744] },
   tp4: { front: [353, 706], side: [234.5, 739], back: [349, 719] },
   "tp4-35": { front: [432, 870], side: [283.5, 865], back: [434, 875] },
-  wlh30: { front: [339, 677], side: [248, 730], back: [370, 749] },
+  wlh30: { front: [338.5, 677], side: [224.5, 730], back: [370, 749] },
 };
 
 /**
