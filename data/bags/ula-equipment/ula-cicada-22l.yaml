@@ -49,9 +49,9 @@ model:
     permission: own
   photos:
   - file: "ula-equipment/u-uce-2"
-    caption: "Front of the black Cicada EWP with a curved zip around the front panel"
+    caption: "Curved zip around the EWP front panel"
     versions: ["ultra-cicada-ewp"]
-    alt: "Front of the black Cicada EWP with a curved zip around the front panel"
+    alt: "Curved zip around the EWP front panel"
     credit_text: "ULA Equipment"
     source_page: "https://www.ula-equipment.com/product/ultra-cicada-ewp/"
     widths: [640,1000]
@@ -62,9 +62,9 @@ model:
       avif_large: "5b2cafd53dc4293da9df23095427e4b51bf4e58fc6e867ec88918d54120c2ff8"
       webp_large: "8d6a57058920ab6f5a912759cd99680d8387044fcd8073578529e883e8290bdf"
   - file: "ula-equipment/u-uce-8"
-    caption: "Cicada EWP at an angle showing the side mesh pocket and front zip"
+    caption: "EWP front and side pocket"
     versions: ["ultra-cicada-ewp"]
-    alt: "Cicada EWP at an angle showing the side mesh pocket and front zip"
+    alt: "EWP front and side pocket"
     credit_text: "ULA Equipment"
     source_page: "https://www.ula-equipment.com/product/ultra-cicada-ewp/"
     widths: [640,1000]
@@ -75,9 +75,9 @@ model:
       avif_large: "934fb624694c20a09d5241eed49e59a93b9b2b7ad849d53f8a50df98286a33ee"
       webp_large: "116b2db93c2b880ac18661eb29bdf0d39333fcb6ed8d203728fce58af4467f6d"
   - file: "ula-equipment/u-uce-4"
-    caption: "Padded shoulder straps on either side of the black back panel"
+    caption: "Padded straps against a black back panel"
     versions: ["ultra-cicada-ewp"]
-    alt: "Padded shoulder straps on either side of the black back panel"
+    alt: "Padded straps against a black back panel"
     credit_text: "ULA Equipment"
     source_page: "https://www.ula-equipment.com/product/ultra-cicada-ewp/"
     widths: [640,1000]
@@ -88,9 +88,9 @@ model:
       avif_large: "5f72c835770f60ef7bac0e601412c8276aa91cdc0a760499f8b3dab551a07958"
       webp_large: "287134b85d8d446c786be78970df2452e4a4e45afb7b95347f007991645660c9"
   - file: "ula-equipment/u-uce-3"
-    caption: "White bottle in the side pocket below a small loop"
+    caption: "White bottle in the side pocket"
     versions: ["ultra-cicada-ewp"]
-    alt: "White bottle in the side pocket below a small loop"
+    alt: "White bottle in the side pocket"
     credit_text: "ULA Equipment"
     source_page: "https://www.ula-equipment.com/product/ultra-cicada-ewp/"
     widths: [640,1000]
@@ -101,9 +101,9 @@ model:
       avif_large: "b746855f2355967371ef22b24a0bf6ed619aba0d400338deca254b3b6a9642e4"
       webp_large: "832181f039d7b8f3c9283907a19964f5c0f46d83390279068d247d7e86e50737"
   - file: "ula-equipment/u-uce-5"
-    caption: "Opposite side of the Cicada EWP with the mesh pocket empty"
+    caption: "Empty pocket on the opposite side"
     versions: ["ultra-cicada-ewp"]
-    alt: "Opposite side of the Cicada EWP with the mesh pocket empty"
+    alt: "Empty pocket on the opposite side"
     credit_text: "ULA Equipment"
     source_page: "https://www.ula-equipment.com/product/ultra-cicada-ewp/"
     widths: [640,1000]
@@ -114,9 +114,9 @@ model:
       avif_large: "eb6d07b675df502a13f9b57a60b75bbbbe296a173b58a461bd8ad0b90488af11"
       webp_large: "898693f09fd1a269975981695d37951a26151e78cf000ea5bd784b59e736ccb6"
   - file: "ula-equipment/u-uce-1"
-    caption: "Cicada EWP seen from above with a stitched handle between two zips"
+    caption: "Top handle between two zips"
     versions: ["ultra-cicada-ewp"]
-    alt: "Cicada EWP seen from above with a stitched handle between two zips"
+    alt: "Top handle between two zips"
     credit_text: "ULA Equipment"
     source_page: "https://www.ula-equipment.com/product/ultra-cicada-ewp/"
     widths: [640,1000]
@@ -127,9 +127,9 @@ model:
       avif_large: "dfd814addb54352bef6fe9b9eb8951c7e767bded01b6d9a7ceb2b14901452b2c"
       webp_large: "82af68d10c1ed24d2ea6df933109a2386a51035239552ac49dc0c333728a5fd8"
   - file: "ula-equipment/u-uce-6"
-    caption: "Cicada EWP open flat with a dark back sleeve and mesh divider"
+    caption: "Open EWP with sleeve and mesh divider"
     versions: ["ultra-cicada-ewp"]
-    alt: "Cicada EWP open flat with a dark back sleeve and mesh divider"
+    alt: "Open EWP with sleeve and mesh divider"
     credit_text: "ULA Equipment"
     source_page: "https://www.ula-equipment.com/product/ultra-cicada-ewp/"
     widths: [640,1000]
@@ -140,9 +140,9 @@ model:
       avif_large: "174bb1e6e3f972911618072fbbd1701f722e0da6f9e285c5d44f094e4633e880"
       webp_large: "35638e13cca983f62129d69ce6e35bc48b5227f0f8d9c7670c4c8ede18e4127b"
   - file: "ula-equipment/u-uce-7"
-    caption: "Two zipped mesh pockets inside the front panel"
+    caption: "Two black mesh pockets with zips"
     versions: ["ultra-cicada-ewp"]
-    alt: "Two zipped mesh pockets inside the front panel"
+    alt: "Two black mesh pockets with zips"
     credit_text: "ULA Equipment"
     source_page: "https://www.ula-equipment.com/product/ultra-cicada-ewp/"
     widths: [640,1000]
@@ -153,9 +153,9 @@ model:
       avif_large: "2686f58eced9423763ec70bc56f73f71f66e695baf6aa594f32d3e230ce07864"
       webp_large: "3af0b39449ba6f8e1482afc955f3daed885f51ac918d051765012d952f18bc31"
   - file: "ula-equipment/u-uc-5"
-    caption: "Cicada with a book, papers and a green item tucked into its front pockets"
+    caption: "Book and papers in the front pockets"
     versions: ["ultra-cicada"]
-    alt: "Cicada with a book, papers and a green item tucked into its front pockets"
+    alt: "Book and papers in the front pockets"
     credit_text: "ULA Equipment"
     source_page: "https://www.ula-equipment.com/product/ultra-cicada/"
     widths: [640,1000]
@@ -166,9 +166,9 @@ model:
       avif_large: "719ae4a72424ef827e4fee7efa4ac1659ad042f17e7fa065e8d94c25aff441ae"
       webp_large: "794fcd8e79020a9323991d6a1bb126f3977971bdc615c742e2b395ef400c58b5"
   - file: "ula-equipment/u-uc-4"
-    caption: "Cicada at an angle with a vertical opening beside the front panel"
+    caption: "Vertical opening beside the front panel"
     versions: ["ultra-cicada"]
-    alt: "Cicada at an angle with a vertical opening beside the front panel"
+    alt: "Vertical opening beside the front panel"
     credit_text: "ULA Equipment"
     source_page: "https://www.ula-equipment.com/product/ultra-cicada/"
     widths: [640,1000]
@@ -179,9 +179,9 @@ model:
       avif_large: "a6d509a2348395621baa21943ce344c9b40bae1c724eb20936bc27db559c6df1"
       webp_large: "2a55edd6a9d12be72725304e8352d55a888ba957fd93f31ecd114e170de2885b"
   - file: "ula-equipment/u-uc-3"
-    caption: "Cicada shoulder straps and chest buckle below the top handle"
+    caption: "Shoulder straps and chest buckle"
     versions: ["ultra-cicada"]
-    alt: "Cicada shoulder straps and chest buckle below the top handle"
+    alt: "Shoulder straps and chest buckle"
     credit_text: "ULA Equipment"
     source_page: "https://www.ula-equipment.com/product/ultra-cicada/"
     widths: [640,1000]
@@ -192,9 +192,9 @@ model:
       avif_large: "77160abe8450ead87afa73292a14d4b8e4a7d5c4f885d6480dfc0f640fed0889"
       webp_large: "6da0eff9714517a05f5751d34d7c941e6928db9641aeff9aa4a61f1e9ea3e887"
   - file: "ula-equipment/u-uc-1"
-    caption: "Side profile of the Cicada with the shoulder straps on the left"
+    caption: "Side view with straps on the left"
     versions: ["ultra-cicada"]
-    alt: "Side profile of the Cicada with the shoulder straps on the left"
+    alt: "Side view with straps on the left"
     credit_text: "ULA Equipment"
     source_page: "https://www.ula-equipment.com/product/ultra-cicada/"
     widths: [640,1000]
@@ -205,9 +205,9 @@ model:
       avif_large: "701084635bbf803574917e53312c75719904fcd6f4032a2d40fa9280f5b7637b"
       webp_large: "76adeb4fad355b32d4247b067b9540a06ea40c5e57668634c067d6bf96c094de"
   - file: "ula-equipment/u-uc-2"
-    caption: "Opposite side of the Cicada with the shoulder straps on the right"
+    caption: "Side view with straps on the right"
     versions: ["ultra-cicada"]
-    alt: "Opposite side of the Cicada with the shoulder straps on the right"
+    alt: "Side view with straps on the right"
     credit_text: "ULA Equipment"
     source_page: "https://www.ula-equipment.com/product/ultra-cicada/"
     widths: [640,1000]
@@ -218,9 +218,9 @@ model:
       avif_large: "87d03a5c02d249a65bd9c85edfd80e1613d14619847ee2924b50de5f57ed9fd4"
       webp_large: "ff317122cf5951988fc6b4bead4e6c3bd382345603a864eeb03b7d68ef72c9e8"
   - file: "ula-equipment/u-uc-7"
-    caption: "Silver laptop partly inside the sleeve beneath the top handle"
+    caption: "Laptop in the sleeve below the handle"
     versions: ["ultra-cicada"]
-    alt: "Silver laptop partly inside the sleeve beneath the top handle"
+    alt: "Laptop in the sleeve below the handle"
     credit_text: "ULA Equipment"
     source_page: "https://www.ula-equipment.com/product/ultra-cicada/"
     widths: [640,1000]
@@ -231,9 +231,9 @@ model:
       avif_large: "085762c87a30cbb60fa167e68cfd5058db2a9f683335d5b834c1ea5f33203f08"
       webp_large: "6bdbd9e5010ea5e5f3377d7774a7b6f045040159146d7ed38bfc175279ba8785"
   - file: "ula-equipment/u-uc-6"
-    caption: "Cicada open flat with bottles in both interior side pockets and a mesh divider"
+    caption: "Bottles inside the open Cicada"
     versions: ["ultra-cicada"]
-    alt: "Cicada open flat with bottles in both interior side pockets and a mesh divider"
+    alt: "Bottles inside the open Cicada"
     credit_text: "ULA Equipment"
     source_page: "https://www.ula-equipment.com/product/ultra-cicada/"
     widths: [640,1000]
@@ -244,9 +244,9 @@ model:
       avif_large: "789c7a9f7ab6385854453c87775ffd0a09dae936c45dce7551ab2644204f5e35"
       webp_large: "df9cdb104a0288cc2683f086f0be091a1fda7fc9103e95d28a7064044f1a2ab3"
   - file: "ula-equipment/u-uc-8"
-    caption: "Cicada sitting sideways on a suitcase with the handle behind the shoulder straps"
+    caption: "Cicada sideways on a suitcase handle"
     versions: ["ultra-cicada"]
-    alt: "Cicada sitting sideways on a suitcase with the handle behind the shoulder straps"
+    alt: "Cicada sideways on a suitcase handle"
     credit_text: "ULA Equipment"
     source_page: "https://www.ula-equipment.com/product/ultra-cicada/"
     widths: [640,1000]
@@ -257,9 +257,9 @@ model:
       avif_large: "1ce901589ec1378687b365c48b03aaa21fac5470fa8f79ecc99724ac9712464e"
       webp_large: "7e4fc688850d233354a53b0ab0218e8fd54db213ff216d5911995f3ef5fae594"
   - file: "ula-equipment/u-umc-2"
-    caption: "Dark Muse Cicada with tan zip tape around the front panel"
+    caption: "Tan zip around the Muse front panel"
     versions: ["ultra-muse-cicada-ewp"]
-    alt: "Dark Muse Cicada with tan zip tape around the front panel"
+    alt: "Tan zip around the Muse front panel"
     credit_text: "ULA Equipment"
     source_page: "https://www.ula-equipment.com/product/ultra-muse-cicada/"
     widths: [640,1000]
@@ -270,9 +270,9 @@ model:
       avif_large: "fe5c0ee8c21754a72eb0b46fb9a6dcc008a347ef2508290786f5f64e0615c351"
       webp_large: "1f17e2c1a79b781ffe9f45e8d12c74c1a7c1d833b3d69cee9444031fb23c7051"
   - file: "ula-equipment/u-umc-6"
-    caption: "Muse Cicada at an angle with a white bottle in the mesh side pocket"
+    caption: "White bottle beside the tan zip"
     versions: ["ultra-muse-cicada-ewp"]
-    alt: "Muse Cicada at an angle with a white bottle in the mesh side pocket"
+    alt: "White bottle beside the tan zip"
     credit_text: "ULA Equipment"
     source_page: "https://www.ula-equipment.com/product/ultra-muse-cicada/"
     widths: [640,1000]
@@ -283,9 +283,9 @@ model:
       avif_large: "de2c5e9e4ecd81ac05033ebd9d87988ee15c93cbabf111cf1d8de829ba479b1e"
       webp_large: "b0103bc0b6d34d4884d18061314c8bc24fa8ee1a73f7ec018198e00a10fb75cd"
   - file: "ula-equipment/u-umc-1"
-    caption: "Top handle between two tan zips on the Muse Cicada"
+    caption: "Handle between two tan zips"
     versions: ["ultra-muse-cicada-ewp"]
-    alt: "Top handle between two tan zips on the Muse Cicada"
+    alt: "Handle between two tan zips"
     credit_text: "ULA Equipment"
     source_page: "https://www.ula-equipment.com/product/ultra-muse-cicada/"
     widths: [640,1000]
@@ -296,9 +296,9 @@ model:
       avif_large: "5151db560c28e5cb816213f4d2387128ad63e74501efd6f11480fef4f90d93c0"
       webp_large: "6c9415c5e2b17f6ebd3c10ca617b9c0b2dbb57647195b55009f43cc7648ea0e3"
   - file: "ula-equipment/u-umc-4"
-    caption: "Brown back panel and tan webbing on the shoulder straps"
+    caption: "Brown back panel and tan straps"
     versions: ["ultra-muse-cicada-ewp"]
-    alt: "Brown back panel and tan webbing on the shoulder straps"
+    alt: "Brown back panel and tan straps"
     credit_text: "ULA Equipment"
     source_page: "https://www.ula-equipment.com/product/ultra-muse-cicada/"
     widths: [640,1000]
@@ -309,9 +309,9 @@ model:
       avif_large: "7f8996698bf3e302b4296479d3995c624b7bf03c89e7ba44c05c9d615ff74d94"
       webp_large: "044b4e23b1b7bf230734991d72f2cd3c00a67a89b847a457b73e5d6e7e7c95a7"
   - file: "ula-equipment/u-umc-3"
-    caption: "Muse Cicada side pocket with the harness on the left and tan zip tape on the right"
+    caption: "Mesh pocket, straps on the left"
     versions: ["ultra-muse-cicada-ewp"]
-    alt: "Muse Cicada side pocket with the harness on the left and tan zip tape on the right"
+    alt: "Mesh pocket, straps on the left"
     credit_text: "ULA Equipment"
     source_page: "https://www.ula-equipment.com/product/ultra-muse-cicada/"
     widths: [640,1000]
@@ -322,9 +322,9 @@ model:
       avif_large: "93de272281ff98c6c905315f65aa9c785495aa1e7231c956cbbc06d9f8b3419f"
       webp_large: "993dc1ed4cd884497c413560bef581dc9e50b29a045d8f3c161afe2c4cb886ce"
   - file: "ula-equipment/u-umc-5"
-    caption: "Opposite side pocket with tan zip pulls and the harness on the right"
+    caption: "Opposite pocket, straps on the right"
     versions: ["ultra-muse-cicada-ewp"]
-    alt: "Opposite side pocket with tan zip pulls and the harness on the right"
+    alt: "Opposite pocket, straps on the right"
     credit_text: "ULA Equipment"
     source_page: "https://www.ula-equipment.com/product/ultra-muse-cicada/"
     widths: [640,1000]
@@ -335,9 +335,9 @@ model:
       avif_large: "a969151f8b291043fb886267361fe8cbb1cde6479f3a6845df44062654b79bb2"
       webp_large: "0a463f03383ce0445fb6bebd85d9a524b0d809dab03a236a2eb9920bf0ee053c"
   - file: "ula-equipment/u-umc-7"
-    caption: "Muse Cicada open to show a tan sleeve between pale side panels"
+    caption: "Tan sleeve between pale side panels"
     versions: ["ultra-muse-cicada-ewp"]
-    alt: "Muse Cicada open to show a tan sleeve between pale side panels"
+    alt: "Tan sleeve between pale side panels"
     credit_text: "ULA Equipment"
     source_page: "https://www.ula-equipment.com/product/ultra-muse-cicada/"
     widths: [640,1000]
@@ -348,9 +348,9 @@ model:
       avif_large: "09dd23de6c27612fa20cfb0a8dad1ab3217b8a9af8695ef8d66e263312ac092a"
       webp_large: "5a283e31c958ff30ca8a731bcec26af5675b3c028bc2586f18637eb34550902c"
   - file: "ula-equipment/u-umc-8"
-    caption: "Two tan mesh pockets with horizontal zips inside the front panel"
+    caption: "Two tan mesh pockets with zips"
     versions: ["ultra-muse-cicada-ewp"]
-    alt: "Two tan mesh pockets with horizontal zips inside the front panel"
+    alt: "Two tan mesh pockets with zips"
     credit_text: "ULA Equipment"
     source_page: "https://www.ula-equipment.com/product/ultra-muse-cicada/"
     widths: [640,1000]
