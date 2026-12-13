@@ -86,15 +86,37 @@
   order: 2;
 }
 
+/* The spacer lifts the ruler to the body base. Leave the hanging straps above the width line. */
+div.card .draw .v-bi {
+  flex-wrap: nowrap;
+  padding-block: 0 0.75rem;
+  line-height: 1.1;
+}
+.v-bi .im {
+  margin-bottom: 0.625rem;
+}
+.foot {
+  position: absolute;
+  bottom: 0;
+  display: flex;
+}
+.foot .dh {
+  padding-left: 0.0625rem;
+  bottom: 100%;
+  margin-right: 0.125rem;
+}
+/* On narrow panels only the enlarged perspective view yields space. */
+.v-bi .vw:first-child {
+  flex: none;
+}
+.v-bi .vw:last-child a {
+  max-width: 100%;
+}
+
 /* Bag pages switch between drawing pairs; listing.css keeps all pairs visible in its grid or strip. */
 .draw:has(.vsw input:checked) .v-fs {
   display: none;
 }
 .draw:has(.vsw input:checked) .v-bi {
   display: flex;
-}
-
-/* A lowered back view needs room above its label for the straps. */
-div.card .v-bi .vw img {
-  margin-bottom: 1rem;
 }

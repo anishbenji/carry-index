@@ -1,1 +1,0 @@
-No change to the site. Four browser tests whose result cannot depend on the theme or screen size now run once instead of four times on each pull request. Each is listed with its reason and proof, and a check fails if any other test is marked to run once.
