@@ -1353,9 +1353,12 @@ describe("T10 the gate's private diagnostics never leave the runner (security-so
     );
   });
 
-  test("the one artifact upload in any workflow names only repository-relative build paths", () => {
+  test("artifact uploads in any workflow name only repository-relative build paths", () => {
     const uploads = allSteps().filter((s) => s.step.uses?.startsWith("actions/upload-artifact@"));
-    expect(uploads.map((s) => `${s.file} ${s.job}`)).toEqual(["deploy-public.yml build"]);
+    expect(uploads.map((s) => `${s.file} ${s.job}`)).toEqual([
+      "deploy-public.yml build",
+      "speed-check-shadow.yml speed-check-shadow",
+    ]);
     for (const { step } of uploads) {
       // An upload on failure is how a diagnostics file would leave the runner.
       expect(step.if).toBeUndefined();
@@ -3329,6 +3332,13 @@ const COMMAND_LINES: Record<string, string[]> = {
     "bun install --frozen-lockfile --ignore-scripts",
     `node packages/deploy/src/bin.ts triggers "${expr("runner.temp")}/public-site"`,
   ],
+  "speed-check-shadow.yml speed-check-shadow": [
+    "bun install --frozen-lockfile --ignore-scripts",
+    "bun run build",
+    "node packages/deploy/src/bin.ts check apps/web/dist/client",
+    "bun x playwright install --with-deps chromium",
+    "bun run speed-check --warn-only --artifact-out apps/web/dist/speed-check-shadow.json",
+  ],
 };
 
 /** The lines of `steps`' scripts that start one of the JavaScript tools, trimmed. */
@@ -4177,5 +4187,32 @@ describe("T10 ci.yml's lighthouse job enforces the loaded-files page rule (ADR-0
     } finally {
       out.cleanup();
     }
+  });
+});
+
+describe("T10 speed-check-shadow.yml runs warnings-only beside Lighthouse (ADR-0017 amendment)", () => {
+  test("triggers on pull_request and push to main, runs --warn-only with a 90-day artifact, and uses no PR text in shell", () => {
+    const wf = file("speed-check-shadow.yml").workflow;
+    expect(Object.keys(wf.on ?? {}).sort(byName)).toEqual(["pull_request", "push"]);
+    expect(wf.on?.push).toStrictEqual({ branches: ["main"] });
+
+    const shadowJob = job("speed-check-shadow.yml", "speed-check-shadow");
+    expect(shadowJob.environment).toBeUndefined();
+    const steps = shadowJob.steps ?? [];
+    const runStep = steps.find((s) => (s.run ?? "").includes("bun run speed-check"));
+    expect(runStep?.run?.trim()).toBe(
+      "bun run speed-check --warn-only --artifact-out apps/web/dist/speed-check-shadow.json",
+    );
+    expect(runStep?.run ?? "").not.toContain("${{");
+    expect(runStep?.env).toStrictEqual({
+      SPEED_CHECK_SHA: expr("github.event.pull_request.head.sha || github.sha"),
+      SPEED_CHECK_EVENT: expr("github.event_name"),
+      SPEED_CHECK_PR: expr("github.event.pull_request.number"),
+    });
+
+    const upload = steps.find((s) => s.uses?.startsWith("actions/upload-artifact@"));
+    expect(upload?.with?.["retention-days"]).toBe(90);
+    expect(upload?.with?.path).toBe("apps/web/dist/speed-check-shadow.json");
+    expect(upload?.with?.["if-no-files-found"]).toBe("warn");
   });
 });
