@@ -1,6 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { createServer } from "node:net";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -211,15 +210,10 @@ describe("speed-check trace analysis and evaluation", () => {
     expect(evaluateAwsDrift(drifted10)).toMatch(/median drift/i);
   });
 
-  it("exits 0 with a warning and v2 shadow artifact in --warn-only mode on measurement error, crash, or watchdog timeout", async () => {
+  it("exits 0 with a warning and v2 shadow artifact in --warn-only mode on measurement error, crash, or watchdog timeout", () => {
     const dir = mkdtempSync(join(tmpdir(), "speed-check-warn-"));
     const cli = join(import.meta.dirname, "../src/cli/speed-check.ts");
     const baseEnv = { ...process.env, GITHUB_ACTIONS: "" };
-    const hangServer = createServer(() => {
-      // Intentionally accept TCP connections and never reply to trigger the CLI watchdog.
-    });
-    await new Promise<void>((resolve) => hangServer.listen(0, "127.0.0.1", () => resolve()));
-    const hangPort = (hangServer.address() as { port: number }).port;
     try {
       const errArtifact = join(dir, "err.json");
       const errProc = spawnSync(
@@ -265,7 +259,10 @@ describe("speed-check trace analysis and evaluation", () => {
       expect(parsedCrash.errors.length).toBeGreaterThan(0);
 
       // Watchdog timeout fires before the job limit, writes an error record, and exits 0.
+      // The browser is a stand-in that never answers: the unit-test job has no Chromium.
       const hangArtifact = join(dir, "timeout.json");
+      const hungBrowser = join(dir, "hung-browser");
+      writeFileSync(hungBrowser, "#!/bin/sh\nexec sleep 10\n", { mode: 0o755 });
       const hangProc = spawnSync(
         "bun",
         [
@@ -274,13 +271,14 @@ describe("speed-check trace analysis and evaluation", () => {
           "--pages",
           "/backpacks",
           "--base-url",
-          `http://127.0.0.1:${hangPort}`,
+          "http://127.0.0.1:1",
           "--artifact-out",
           hangArtifact,
         ],
         {
           env: {
             ...baseEnv,
+            CHROME_PATH: hungBrowser,
             SPEED_CHECK_TIMEOUT_MS: "1200",
             SPEED_CHECK_HEAD_SHA: "c".repeat(40),
             SPEED_CHECK_EVENT: "pull_request",
@@ -297,7 +295,6 @@ describe("speed-check trace analysis and evaluation", () => {
       expect(parsedHang.ok).toBe(false);
       expect(parsedHang.errors.some((e) => e.includes("timeout"))).toBe(true);
     } finally {
-      hangServer.close();
       rmSync(dir, { recursive: true, force: true });
     }
   });

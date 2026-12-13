@@ -78,8 +78,10 @@ Lighthouse check in `ci.yml`.
   shadow runner starts may leave a red shadow run (never failing `ci.yml` or any required check). Switch-over readiness
   is checked directly from GitHub's workflow runs, attempts, PR numbers, commits, fork status, conclusions, and saved
   artifacts; any red, timed-out, in-progress, artifact-less, unreadable, or unknown-base run blocks switch-over, while
-  fork runs are ignored and cancelled attempts are not counted. Pull request 2 will present the full table of runs
-  proving every mark.
+  fork runs are ignored and cancelled attempts are not counted. A run that failed because of the pull request's own
+  change (a build error, or a real fault the check caught on a changed page) stops blocking once its cause is written
+  down, and never counts as a pass. Pull request 2 will present the full table of runs proving every mark, those
+  included.
 - **How pushes to `main` count:** Pushes to `main` do not count toward the 25 distinct pull requests mark. Valid pushes
   to `main` on AWS count toward the 10 distinct AWS runs and the 10-run AWS median (counted by distinct GitHub run ID),
   and every clean push to `main` supplies the base-commit `siteSnapshot` used to classify each pull-request page as
