@@ -240,7 +240,7 @@ test.describe("the Slow 4G check's request list", () => {
 test("nothing but the page, the font and the page's own images starts before the largest paint on Slow 4G, and the controls module comes after it and after the load event (ADR-0051)", async ({
   page,
 }) => {
-  const [bag = ""] = await bagPaths(page);
+  await page.goto(LISTING);
   // What may start before LCP, besides the page itself (ADR-0017 as ADR-0050, its amendment and ADR-0051 set it):
   // - the listing, text-led: the font, nothing else;
   // - a bag page, image-led: the font and the sketches the page loads at once (the LCP sketch, counted, and the
@@ -258,7 +258,7 @@ test("nothing but the page, the font and the page's own images starts before the
     { path: LISTING, images: "none" },
     { path: "/backpacks", images: "none" },
     { path: "/bags", images: "none" },
-    { path: bag, images: "sketches" },
+    { path: ONE_BUILD_BAG, images: "sketches" },
     { path: "/fabrics/ultra", images: "figures" },
   ] as const;
   /**
@@ -404,8 +404,7 @@ test("nothing but the page, the font and the page's own images starts before the
 test("the Slow 4G check reads the final largest paint: a lazy image that paints after the controls replaces the text", async ({
   page,
 }) => {
-  const [bag = ""] = await bagPaths(page);
-  await page.goto(bag);
+  await page.goto(ONE_BUILD_BAG);
   const front = await page.locator("main figure.draw > .v-fs img").first().getAttribute("src");
   const sketch = await page.request.get(front ?? "");
   expect(sketch.status()).toBe(200);
@@ -480,7 +479,6 @@ test("the Slow 4G check reads the final largest paint: a lazy image that paints 
 test("a stalled sketch does not hold the controls back, and their module still comes after the first paint", async ({
   page,
 }) => {
-  const [bag = ""] = await bagPaths(page);
   // One of the bag page's sketches is held back, as on a stalled connection, so the load event cannot fire.
   let release = () => {};
   const gate = new Promise<void>((resolve) => {
@@ -498,7 +496,7 @@ test("a stalled sketch does not hold the controls back, and their module still c
   page.on("requestfinished", (request) => finished.push(request.url()));
   const controls = page.waitForRequest(controlsPattern("controls-bag"));
   try {
-    await page.goto(bag, { waitUntil: "domcontentloaded" });
+    await page.goto(ONE_BUILD_BAG, { waitUntil: "domcontentloaded" });
     await controls;
     expect(held, "a sketch was held back").toBeDefined();
     expect(finished).not.toContain(held);
@@ -648,8 +646,7 @@ test("an unknown address gets the 404 page with status 404", async ({ page }) =>
 });
 
 test("a page address with a trailing slash redirects to the one without", async ({ page }) => {
-  const [first = ""] = await bagPaths(page);
-  for (const path of [LISTING, first]) {
+  for (const path of [LISTING, ONE_BUILD_BAG]) {
     const response = await page.goto(`${path}/`);
     expect(response?.status(), path).toBe(200);
     expect(new URL(page.url()).pathname).toBe(path);
@@ -657,10 +654,9 @@ test("a page address with a trailing slash redirects to the one without", async 
 });
 
 test("every page sends the security headers, with a hash-only CSP", async ({ page }) => {
-  const bags = await bagPaths(page);
   const used = new Set<string>();
   let scriptHashes: string[] = [];
-  for (const path of ["/", "/learn", LISTING, bags[0] ?? LISTING, "/fabrics/ultra", "/no-such-page"]) {
+  for (const path of ["/", "/learn", LISTING, ONE_BUILD_BAG, "/fabrics/ultra", "/no-such-page"]) {
     const response = await page.request.get(path);
     const headers = response.headers();
     const csp = headers["content-security-policy"] ?? "";
@@ -908,8 +904,7 @@ test("the keyboard skips the Versions table where it fits, as there is nothing t
 });
 
 test("the first Tab shows the skip link, which moves focus and the scroll to the main content", async ({ page }) => {
-  const bags = await bagPaths(page);
-  for (const path of [LISTING, bags[0] ?? LISTING, "/fabrics/ultra"]) {
+  for (const path of [LISTING, ONE_BUILD_BAG, "/fabrics/ultra"]) {
     await page.goto(path);
     const skip = page.getByRole("link", { name: "Skip to content" });
     expect((await skip.boundingBox())?.width ?? 0, `${path}: hidden until focused`).toBeLessThanOrEqual(1);
@@ -994,8 +989,7 @@ test("the listing's jump nav links to its four sections, and each exists", async
 test("the listing island loads only after interaction, and only on the listing", async ({ page }) => {
   const requested: string[] = [];
   page.on("request", (request) => requested.push(new URL(request.url()).pathname));
-  const bags = await bagPaths(page);
-  await page.goto(bags[0] ?? LISTING);
+  await page.goto(ONE_BUILD_BAG);
   await page.locator("main").click({ position: { x: 1, y: 1 } });
   await page.goto(LISTING);
   await page.waitForTimeout(500);
@@ -1299,7 +1293,7 @@ test("both templates restore from the back/forward cache (N10)", async ({ playwr
         document.documentElement.dataset.persisted = String((event as PageTransitionEvent).persisted);
       });
     });
-    const [bag = ""] = await bagPaths(page);
+    await page.goto(LISTING);
     const shown = async (path: string) => {
       await page.waitForFunction(
         (expected) => location.pathname === expected && document.documentElement.dataset.persisted !== undefined,
@@ -1307,11 +1301,11 @@ test("both templates restore from the back/forward cache (N10)", async ({ playwr
       );
       return page.evaluate(() => document.documentElement.dataset.persisted);
     };
-    await page.goto(bag);
+    await page.goto(ONE_BUILD_BAG);
     await page.goBack({ waitUntil: "commit" });
     expect(await shown(LISTING), "listing, back").toBe("true");
     await page.goForward({ waitUntil: "commit" });
-    expect(await shown(bag), "bag page, forward").toBe("true");
+    expect(await shown(ONE_BUILD_BAG), "bag page, forward").toBe("true");
   } finally {
     await browser.close();
   }
@@ -1328,11 +1322,10 @@ test("the page follows the system colour scheme", async ({ page }, testInfo) => 
 });
 
 test("pages are complete with scripts off", async ({ browser, page }) => {
-  const bags = await bagPaths(page);
   const context = await browser.newContext({ javaScriptEnabled: false });
   try {
     const off = await context.newPage();
-    for (const path of [LISTING, bags[0] ?? LISTING]) {
+    for (const path of [LISTING, ONE_BUILD_BAG]) {
       await page.goto(path);
       await off.goto(new URL(path, page.url()).href);
       expect(await off.locator("main").textContent(), path).toBe(await page.locator("main").textContent());
@@ -1360,8 +1353,7 @@ test("the listing, a bag page and a fabric note log no error and no CSP violatio
     }
   });
   await cdp.send("Log.enable");
-  const [bag = LISTING] = await bagPaths(page);
-  for (const path of [LISTING, bag, "/fabrics/ultra"]) {
+  for (const path of [LISTING, ONE_BUILD_BAG, "/fabrics/ultra"]) {
     // Wait for the deferred controls module to run (ADR-0051), so its errors and violations are recorded too.
     const response = await gotoReady(page, path);
     expect(response?.status(), path).toBe(200);

@@ -1,5 +1,23 @@
 import type { Page } from "@playwright/test";
 
+/** Read the order before navigation so the first drawing can be stalled before Chromium requests it. */
+export async function backpackCards(page: Page, path = "/backpacks") {
+  const html = await (await page.request.get(path)).text();
+  return page.evaluate((html) => {
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    return Array.from(doc.querySelectorAll(".cards > li.card"), (card) => {
+      const src = (view: string) => card.querySelector(`.view-${view} img`)?.getAttribute("src");
+      return {
+        id: card.id,
+        litres: Math.floor(Number(card.getAttribute("data-capacity-l"))),
+        back: src("back"),
+        iso: src("iso"),
+        front: src("front"),
+      };
+    });
+  }, html);
+}
+
 export async function slowDrawingConnection(page: Page): Promise<void> {
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Network.enable");

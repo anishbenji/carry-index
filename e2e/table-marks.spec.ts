@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { comparisonFixture } from "./comparison-fixture.ts";
 import { gotoReady } from "./ready.ts";
 
 /** The listing's route (ADR-0023). */
@@ -20,23 +21,24 @@ async function markedRows(page: Page) {
 }
 
 const wholeListing = [
-  [["db-weigh-lighter-hugger-30l", "matador-edx"], ["aer-travel-pack-4-35l"]],
-  [["db-weigh-lighter-hugger-30l"], ["aer-city-pack-2"]],
-  [["alpaka-momentum-backpack"], ["evergoods-civic-travel-bag-26l"]],
+  [["fold", "trail"], ["travel"]],
+  [["trail"], ["city"]],
+  [["budget"], ["travel"]],
 ];
 
 test("backpack comparison marks follow the volume filter and return when it is cleared", async ({ page }) => {
+  await comparisonFixture(page, "/backpacks");
   await page.goto("/backpacks?volume=16-20");
   await expect.poll(() => markedRows(page)).toEqual(wholeListing);
   await page.getByRole("button", { name: "Apply shared filters and sort" }).click();
   await expect
     .poll(() => markedRows(page))
     .toEqual([
-      [["tortuga-superlite-daily"], ["aer-city-pack-pro-2-20l"]],
-      [["tortuga-superlite-daily"], ["aer-city-pack-2"]],
-      [["aer-city-pack-2"], ["aer-city-pack-pro-2-20l"]],
+      [["daily"], ["pro"]],
+      [["daily"], ["city"]],
+      [["city"], ["pro"]],
     ]);
-  const promoted = page.locator('tr[data-model="tortuga-superlite-daily"] td:nth-child(4) .figure.best:visible');
+  const promoted = page.locator('tr[data-model="daily"] td:nth-child(4) .figure.best:visible');
   await expect(promoted.locator(".mk")).toHaveText("●");
   await expect(promoted.locator(".mk")).toHaveAttribute("aria-hidden", "true");
   await expect(promoted.locator(".vh")).toHaveText("(best)");
@@ -48,17 +50,18 @@ test("backpack comparison marks follow the volume filter and return when it is c
 });
 
 test("UHMWPE comparison marks follow the maker filter and return when it is cleared", async ({ page }) => {
+  await comparisonFixture(page, LISTING);
   await gotoReady(page, LISTING);
   await expect.poll(() => markedRows(page)).toEqual(wholeListing);
   const maker = page.locator("[data-filter-maker]");
   await maker.focus();
-  await maker.selectOption("Aer");
+  await maker.selectOption("Alpha");
   await expect
     .poll(() => markedRows(page))
     .toEqual([
-      [["aer-city-pack-2"], ["aer-travel-pack-4-35l"]],
-      [["aer-travel-pack-4-35l"], ["aer-city-pack-2"]],
-      [["aer-city-pack-2"], ["aer-travel-pack-4-35l"]],
+      [["city"], ["travel"]],
+      [["travel"], ["city"]],
+      [["city"], ["travel"]],
     ]);
   await page.getByRole("button", { name: "Reset filters" }).click();
   await expect.poll(() => markedRows(page)).toEqual(wholeListing);
@@ -89,27 +92,10 @@ test("an empty comparison leaves Price out of the key in both units", async ({ p
 });
 
 test("filtering a tied gram weight updates its imperial note, suffix and range dash", async ({ page }) => {
-  // The catalogue has a tie at 520 g. Give one of those rows a second endpoint
-  // so the real maker filter also has an imperial range separator to update.
-  await page.route(`**${LISTING}`, async (route) => {
-    const response = await route.fetch();
-    const body = (await response.text()).replace(/<tr data-model="db-weigh-lighter-hugger-30l"[\s\S]*?<\/tr>/, (row) =>
-      row
-        .replace(/data-compare="([^"]+)"/, (_attribute, encoded: string) => {
-          const data = JSON.parse(encoded.replaceAll("&quot;", '"')) as [number[][], ...unknown[]];
-          data[0].push([800, 1.76]);
-          return `data-compare="${JSON.stringify(data).replaceAll('"', "&quot;")}"`;
-        })
-        .replace(
-          /(<td[^>]* data-mark-column="weight"[^>]*>)[\s\S]*?<\/td>/,
-          '$1<span class="u-i"><span class="figure best" data-mark-values="520">1.15<span data-mark-suffix=" lb"> lb</span><span class="cv deciding-grams" data-deciding-grams="520" data-mark-text=" (520 g each)"> (520 g each)</span></span><span data-mark-join> – </span><span class="figure" data-mark-values="800">1.76 lb</span></span></td>',
-        ),
-    );
-    await route.fulfill({ response, body });
-  });
+  await comparisonFixture(page, LISTING);
   await gotoReady(page, LISTING);
   await page.locator('[data-units-set="imperial"]').click();
-  const row = page.locator('tr[data-model="db-weigh-lighter-hugger-30l"]');
+  const row = page.locator('tr[data-model="trail"]');
   const note = row.locator(".deciding-grams");
   const suffix = row.locator("[data-mark-suffix]");
   const dash = row.locator("[data-mark-join]");
@@ -118,7 +104,7 @@ test("filtering a tied gram weight updates its imperial note, suffix and range d
   await expect(suffix).toHaveText("lb");
   expect(await dash.textContent()).toBe(" – ");
   await maker.focus();
-  await maker.selectOption("Db Journey");
+  await maker.selectOption("Trail");
   await expect(note).toHaveCount(0);
   await expect(suffix).toBeEmpty();
   await expect(dash).toHaveText("–");
@@ -133,9 +119,10 @@ test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
   for (const path of [LISTING, "/backpacks?volume=16-20"]) {
     test(`${path} still renders marks across the whole listing`, async ({ page }) => {
+      await comparisonFixture(page, path === LISTING ? LISTING : "/backpacks");
       await page.goto(path);
       await expect.poll(() => markedRows(page)).toEqual(wholeListing);
-      await expect(page.locator('tr[data-model="matador-edx"] td:nth-child(4) .figure.best .vh')).toHaveText("(best)");
+      await expect(page.locator('tr[data-model="fold"] td:nth-child(4) .figure.best .vh')).toHaveText("(best)");
     });
   }
 });
