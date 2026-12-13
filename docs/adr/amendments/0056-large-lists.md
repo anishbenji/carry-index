@@ -1,0 +1,45 @@
+# Amendment to ADR-0056: a list of more than 20 bags
+
+- **Status:** Proposed (2026-12-13, pending the owner's acceptance by merging its pull request)
+- **Amends:** [ADR-0056](../0056-addresses.md): "The card's detail is not fetched" under **Listing cards**, and the first
+  sentence of rule 4 under **What readers can rely on**, both for `/backpacks` with more than 20 bags only
+- **Source:** the approved large-lists plan, step 1 (one page of up to 30 bags)
+
+## Context
+
+Each full card takes about 750 B of the page's HTML, and the limit is 35,999 B
+([budgets by route type](0017-route-type-budgets.md)). `/backpacks` listed 18 bags at 33,125 B (Brotli) on 13 Dec 2026,
+so it cannot hold many more full cards.
+
+## Decision
+
+1. **The HTML of `/backpacks` holds at most 20 full cards.** Each bag after them is in the same list as its card's top row:
+   the heading with the link to the bag's page, prices and shop links, under the id its card has. The chart and the comparison table cover every bag.
+2. **The browser builds the other cards.** Once the first card's drawings are in, the page's script gets two data files
+   from the same build and turns each short entry into the full card, in place. The card is the one the build would have
+   written: the data is made from that markup.
+3. **With data saver on, nothing is fetched** until the reader presses "Load … more cards", sorts or filters.
+4. **A sort or filter chosen before the cards are in registers at once** and is drawn once, from the latest choice. If the
+   data does not come within 10 seconds, the page says that the cards didn't load and offers "Try again". The list stays as
+   it was.
+5. **The page and its data files carry one build's name.** A missing file, or another build's, counts as a failed download.
+6. **Before the 21st bag is published, readers without JavaScript have a second page of full cards and a page with the whole
+   comparison.** The build enforces it: it refuses more than 20 published backpacks until the change that adds those pages
+   raises that limit (`MAX_PUBLISHED` in `apps/web/build/later-cards.ts`). Only the tests' synthetic site lists 21 to 30.
+   The top rows in point 1 hold the cards' places for the script; they are not what those readers are given instead of
+   cards. This and those pages replace "that page's full list" in rule 4.
+7. **A list of 20 or fewer bags fetches nothing** and is built as before.
+8. **No page lists more than 30 bags.** Numbered pages, their addresses and the links between them come after that.
+9. **A print holds what is on the page when it is asked for** (decided by the owner, 2026-12-13). Once the later cards are
+   in, that is every full card, the chart and the table. Before that, or with data saver on and the cards not asked for, it
+   is the first 20 cards, the others' top rows, and the whole chart and table. The button that loads the cards is never
+   printed.
+
+## Consequences
+
+- `/backpacks` with more than 20 bags has a stylesheet of its own, with its own bags' rules only, under the same 10 KB limit.
+- A card's data is a tree of elements. One list of the elements, attributes and addresses it may hold
+  (`packages/deploy/src/card-tree.ts`) is checked by the build, the deploy gate and the browser.
+- The deploy gate's allow-list has a row for each data file, which accepts that file's exact shape only.
+- The gate's reader-copy check reads HTML. The text of a card built from data is also on the bag's own page, which it reads.
+- No budget number, accessibility check, security header or privacy rule changes.
