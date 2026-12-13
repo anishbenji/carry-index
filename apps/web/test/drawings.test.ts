@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, readSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { inputReader } from "../../../packages/deploy/src/repo-read.ts";
@@ -8,6 +9,7 @@ import {
   cleanDrawing,
   cleanFigure,
   compactDrawing,
+  drawingAddress,
   gridDrawing,
   isAllowListedName,
   loadDrawings,
@@ -68,6 +70,13 @@ function approvals(repo: string, refuse: ReadonlySet<string> = new Set()) {
       .filter((view) => existsSync(`${repo}${drawingFile(code, view)}`) && !refuse.has(`${slug} ${view}`))
       .map((view) => ({ view: CATALOGUE_VIEW[view], file: drawingFile(code, view) })),
   }));
+}
+
+/** The address pages must give `file`: its path and the hash of the bytes the build serves there. */
+function servedAddress(files: ReadonlyMap<string, string>, file: string): string {
+  const served = files.get(file);
+  if (served === undefined) throw new Error(`${file} is not served`);
+  return `/${file}?v=${createHash("sha256").update(served).digest("hex").slice(0, 6)}`;
 }
 
 /** One bag's approvals, for a test that reads only the CT21 Plus. */
@@ -769,6 +778,16 @@ describe("viewBoxOf", () => {
   });
 });
 
+describe("drawingAddress", () => {
+  it("stays the same for the same drawing and changes with its bytes, at the same path", () => {
+    const file = drawingFile("abc", "front");
+    const address = drawingAddress(file, "<svg/>");
+    expect(address).toMatch(/^\/drawings\/abc\/sketch\/abc-sketch-front\.svg\?v=[0-9a-f]{6}$/);
+    expect(drawingAddress(file, "<svg/>")).toBe(address);
+    expect(drawingAddress(file, "<svg />")).not.toBe(address);
+  });
+});
+
 describe("loadDrawings", () => {
   // One test per mapped bag, each loading only that bag's approved list, so each runs within the per-test timeout on a
   // busy machine. The build itself loads every mapped bag in one call: the multi-bag test below ("assembles every
@@ -782,12 +801,13 @@ describe("loadDrawings", () => {
       );
       expect(Object.keys(sets)).toEqual([slug]);
       const set = sets[slug];
-      expect(set?.front.src).toBe(`/${drawingFile(code, "front")}`);
-      expect(set?.side.src).toBe(`/${drawingFile(code, "side")}`);
+      const address = (view: View) => servedAddress(files, drawingFile(code, view));
+      expect(set?.front.src).toBe(address("front"));
+      expect(set?.side.src).toBe(address("side"));
       expect(set?.front.width).toBeGreaterThan(0);
       // Every committed set has the listing cards' second pair too.
-      expect(set?.back?.src).toBe(`/${drawingFile(code, "back")}`);
-      expect(set?.iso?.src).toBe(`/${drawingFile(code, "iso")}`);
+      expect(set?.back?.src).toBe(address("back"));
+      expect(set?.iso?.src).toBe(address("iso"));
       expect(files.size).toBe(4);
       for (const [name, text] of files) {
         expect(name).toMatch(/^drawings\/[a-z0-9-]+\/sketch\/[a-z0-9-]+\.svg$/);
@@ -856,7 +876,7 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
       for (const [mapped, mappedCode] of Object.entries(DRAWINGS)) {
         const set = sets[mapped];
         for (const view of ["front", "side", "back", "iso"] as const) {
-          expect(set?.[view]?.src, `${mapped} ${view}`).toBe(`/${drawingFile(mappedCode, view)}`);
+          expect(set?.[view]?.src, `${mapped} ${view}`).toBe(servedAddress(files, drawingFile(mappedCode, view)));
         }
       }
       expect(files.size).toBe(Object.keys(DRAWINGS).length * 4);
@@ -879,7 +899,7 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
       expect(files.has(back)).toBe(false);
       expect(sources).not.toContain(`${repo}${back}`);
       expect(sets[slug]?.back).toBeUndefined();
-      expect(sets[slug]?.iso?.src).toBe(`/${drawingFile(code, "iso")}`);
+      expect(sets[slug]?.iso?.src).toBe(servedAddress(files, drawingFile(code, "iso")));
       // Every other set keeps all four views.
       expect(files.size).toBe(Object.keys(DRAWINGS).length * 4 - 1);
     } finally {
@@ -1653,14 +1673,19 @@ describe("loadDrawings: base alignment", () => {
 
 describe("baseAlignCss", () => {
   const set = (drop?: number) => ({
-    front: { src: "/drawings/x/sketch/x-sketch-front.svg", width: 1, height: 1 },
-    side: { src: "/drawings/x/sketch/x-sketch-side.svg", width: 1, height: 1 },
-    back: { src: "/drawings/x/sketch/x-sketch-back.svg", width: 1, height: 1, ...(drop === undefined ? {} : { drop }) },
+    front: { src: "/drawings/x/sketch/x-sketch-front.svg?v=0a1b2c", width: 1, height: 1 },
+    side: { src: "/drawings/x/sketch/x-sketch-side.svg?v=0a1b2c", width: 1, height: 1 },
+    back: {
+      src: "/drawings/x/sketch/x-sketch-back.svg?v=0a1b2c",
+      width: 1,
+      height: 1,
+      ...(drop === undefined ? {} : { drop }),
+    },
   });
 
   it("writes one translate rule per shifted view, keyed by the image's file name, and none for the rest", () => {
-    expect(baseAlignCss({ x: set(0.0612) })).toBe('img[src$="/x-sketch-back.svg"]{translate:0 6.12%}\n');
-    expect(baseAlignCss({ x: set(-0.0305) })).toBe('img[src$="/x-sketch-back.svg"]{translate:0 -3.05%}\n');
+    expect(baseAlignCss({ x: set(0.0612) })).toBe('img[src*="/x-sketch-back.svg"]{translate:0 6.12%}\n');
+    expect(baseAlignCss({ x: set(-0.0305) })).toBe('img[src*="/x-sketch-back.svg"]{translate:0 -3.05%}\n');
     expect(baseAlignCss({ x: set() })).toBe("");
     // Too small to see: under half a pixel on a page.
     expect(baseAlignCss({ x: set(0.0019) })).toBe("");
@@ -1672,7 +1697,7 @@ describe("baseAlignCss", () => {
     expect(css).toBe(baseAlignCss(loadDrawings(REPO, approvals(REPO)).sets));
     const rules = css.trimEnd().split("\n");
     expect(rules).toEqual([...rules].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)));
-    expect(css).toMatch(/^img\[src\$="\/tp4-sketch-back\.svg"\]\{translate:0 -?[0-9.]+%\}$/m);
+    expect(css).toMatch(/^img\[src\*="\/tp4-sketch-back\.svg"\]\{translate:0 -?[0-9.]+%\}$/m);
     expect(css).not.toMatch(/sketch-(side|iso)\.svg/);
   });
 });

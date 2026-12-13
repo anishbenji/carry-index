@@ -123,4 +123,53 @@ describe("shadow collector helpers", () => {
     expect(bp?.loadedComplete).toBe(true);
     expect(bp?.loadedFiles).toEqual(["assets/controls-11111111.js", "backpacks.html"]);
   });
+
+  it.each([
+    ["its own version", "777777", true],
+    ["another version", "0a1b2c", false],
+  ])("records a page that loaded a drawing at %s", (_, version, complete) => {
+    const file = "drawings/abc/sketch/abc-sketch-front.svg";
+    const base = makeSnapshot();
+    const snap = { ...base, files: new Map([...base.files, [file, hash("7")]]) };
+    const origin = "http://127.0.0.1:8828";
+    const href = `${origin}/backpacks`;
+    const drawing = `${origin}/${file}?v=${version}`;
+    const run = {
+      file: "lhr.json",
+      url: href,
+      performance: 1,
+      accessibility: 1,
+      bestPractices: 1,
+      seo: 1,
+      cls: 0,
+      tbt: 0,
+      lcpAfterTtfb: 0,
+      serverResponse: 0,
+      fcp: 0,
+      tti: 0,
+      simulatedLcp: 0,
+      simulatedTtfb: 0,
+      mainDocument: href,
+      lcpImage: drawing,
+      robotsTxt: { status: 200, sha256: hash("0") },
+      neededBeforeLcp: [{ url: href, resourceType: "Document" }],
+      startedBeforeLcp: [{ url: href, resourceType: "Document" }],
+      loaded: [href, drawing].map((url) => ({ url, status: 200, finished: true, size: 100 })),
+      documents: [{ url: href, headers: {} }],
+      bodies: [
+        { url: href, sha256: hash("d"), headers: {} },
+        { url: drawing, sha256: hash("7"), headers: {} },
+      ],
+    };
+    const pages = LIGHTHOUSE_PAGES.filter((page) => page.path === "/backpacks");
+    const { pages: results } = evaluateOneRunLighthouse(
+      pages,
+      new Map([[href, [run]]]),
+      origin,
+      "/nonexistent",
+      snap,
+      [],
+    );
+    expect(results.map((page) => page.loadedComplete)).toEqual([complete]);
+  });
 });

@@ -1777,6 +1777,34 @@ describe("receivedBodyProblems", () => {
     expect(receivedBodyProblems(dir, ORIGIN, [bagRun(dir), bagRun(dir), bagRun(dir)])).toEqual([]);
   });
 
+  it.each([
+    ["a drawing's own version", DRAWING, `?v=${hash(drawingBody).slice(0, 6)}`, true],
+    ["another version of it", DRAWING, "?v=0a1b2c", false],
+    ["its version and another parameter", DRAWING, `?v=${hash(drawingBody).slice(0, 6)}&w=1`, false],
+    ["a script with its own hash", CONTROLS, `?v=${hash(controlsBody).slice(0, 6)}`, false],
+  ])("a run that requested %s: in the runs and on the live site", async (_, path, query, accepted) => {
+    const dir = built();
+    const url = `${ORIGIN}${path}`;
+    const run: ReturnType<typeof bagRun> = JSON.parse(
+      JSON.stringify(bagRun(dir)).replaceAll(`"${url}"`, `"${url}${query}"`),
+    );
+    expect(run.loaded.some((request) => request.url === url + query)).toBe(true);
+    const asked: string[] = [];
+    const live = async (address: string, encoding: LiveEncoding) => {
+      asked.push(address);
+      return probes(dir)(address, encoding);
+    };
+    const problems = accepted
+      ? []
+      : [
+          `lighthouse: ${url} carries a query string, which no file of this build is served under, so it cannot be this build's`,
+        ];
+    expect(receivedBodyProblems(dir, ORIGIN, [run])).toEqual(problems);
+    expect(await liveBuildProblems(dir, ORIGIN, live, loadedRequests([run]))).toEqual(problems);
+    // The live site is asked for the very address the run used.
+    expect(asked.includes(url + query)).toBe(accepted);
+  });
+
   it.each([false, true])(
     "keeps build verification and live budget verdicts with diagnostics (mismatching build: %s)",
     async (mismatch) => {
@@ -3905,6 +3933,24 @@ describe("pageUnchangedFromBase and loadBaseSite", () => {
 
     const result = pageUnchangedFromBase(page("fabric note"), [run1, run2, run3], ORIGIN, base, head);
     expect(result.unchanged).toBe(false);
+  });
+
+  it.each([
+    ["its own version", H("ct21-v1").slice(0, 6), true],
+    ["another version", "0a1b2c", false],
+  ])("compares a page that loaded a drawing at %s", (_, version, unchanged) => {
+    const snap = makeSnap();
+    const requests = [
+      { url: `${ORIGIN}/fabrics/ultra`, resourceType: "Document", networkRequestTime: 0, finished: true },
+      {
+        url: `${ORIGIN}/drawings/ct21/sketch/front.svg?v=${version}`,
+        resourceType: "Image",
+        networkRequestTime: 10,
+        finished: true,
+      },
+    ];
+    const runs = [0, 1, 2].map(() => makeUltraRun(snap.files, { requests }));
+    expect(pageUnchangedFromBase(page("fabric note"), runs, ORIGIN, snap, snap).unchanged).toBe(unchanged);
   });
 
   it("marks the page as changed on cross-origin, data:, failed, unfinished, redirected, query-string, unmatchable or ambiguous requests", () => {

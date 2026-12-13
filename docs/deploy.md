@@ -228,8 +228,8 @@ deploys nothing (see "When nothing changed" below). Five jobs:
    drawings), and after the runs every same-origin request the runs made, before or after the largest paint (the
    deferred controls script among them), must answer 200 with its built file from that artifact, or the step fails
    without a verdict; each of those requests must also have got a 200 and the built file's size in the run itself,
-   and carry no query string (no file of the site is named with one, and the bytes a query selects need not be the
-   bare path's), and the body Chromium received for it in each run must hash (SHA-256) to its built file's, since a
+   and carry no query string but a drawing's own version (`?v=` and the first six characters of its file's SHA-256;
+   the bytes any other query selects need not be the bare path's), and the body Chromium received for it in each run must hash (SHA-256) to its built file's, since a
    drawing one digit off is the same size: GitHub's "Re-run failed jobs"
    re-runs this job without `deploy`, and by then a newer release may be live, whose pages can be byte for byte the
    same while a drawing at the same URL is not, so a pass is only ever this run's build's. A failure prints a line

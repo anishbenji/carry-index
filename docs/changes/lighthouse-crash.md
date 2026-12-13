@@ -1,1 +1,0 @@
-No change to the site. When Lighthouse collection crashes in CI, the runner now reports the matched Lighthouse or browser error code (never raw log text), the measured page if known, and how many loads finished.

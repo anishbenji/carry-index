@@ -86,7 +86,7 @@
   order: 2;
 }
 
-/* The spacer lifts the ruler to the body base. Leave the hanging straps above the width line. */
+/* Leave the hanging straps above the width line. */
 div.card .draw .v-bi {
   flex-wrap: nowrap;
   padding-block: 0 0.75rem;
@@ -95,14 +95,8 @@ div.card .draw .v-bi {
 .v-bi .im {
   margin-bottom: 0.625rem;
 }
-.foot {
-  position: absolute;
-  bottom: 0;
-  display: flex;
-}
-.foot .dh {
+.v-bi .dh {
   padding-left: 0.0625rem;
-  bottom: 100%;
   margin-right: 0.125rem;
 }
 /* On narrow panels only the enlarged perspective view yields space. */
