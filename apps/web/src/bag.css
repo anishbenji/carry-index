@@ -88,6 +88,7 @@
 
 /* The spacer lifts the ruler to the body base. Leave the hanging straps above the width line. */
 div.card .draw .v-bi {
+  flex-wrap: nowrap;
   padding-block: 0 0.75rem;
   line-height: 1.1;
 }
@@ -104,8 +105,12 @@ div.card .draw .v-bi {
   bottom: 100%;
   margin-right: 0.125rem;
 }
-.v-bi .vw:last-child img {
-  margin-bottom: 1rem;
+/* On narrow panels only the enlarged perspective view yields space. */
+.v-bi .vw:first-child {
+  flex: none;
+}
+.v-bi .vw:last-child a {
+  max-width: 100%;
 }
 
 /* Bag pages switch between drawing pairs; listing.css keeps all pairs visible in its grid or strip. */

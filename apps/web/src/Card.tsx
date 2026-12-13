@@ -441,6 +441,9 @@ function DrawingPanel(props: {
   const boxes = BODY_BOXES[DRAWINGS[props.model.slug] ?? ""];
   const side = boxes?.side;
   const gap = boxes?.back && side ? Math.round(heightPx * (1 - side[1] / side[2][3])) : 0;
+  // Match the painted back plus the strap clearance, width rule and label (28px at the design size).
+  const back = props.drawing?.back;
+  const isoHeight = back && dims ? Math.round(viewSize(back, heightPx).height * (1 - (back.drop ?? 0))) + 28 : heightPx;
   return (
     <figure class="draw">
       <Show when={props.drawing} fallback={<p class="no-draw">No drawing yet.</p>}>
@@ -501,7 +504,7 @@ function DrawingPanel(props: {
                   <View
                     drawing={drawing().iso as Drawing}
                     caption="¾"
-                    heightPx={heightPx}
+                    heightPx={isoHeight}
                     alt={`Line-art sketch of the ${props.model.name}, three-quarter view`}
                   />
                   <span class="vlab" aria-hidden="true">

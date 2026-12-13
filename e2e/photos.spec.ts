@@ -251,8 +251,18 @@ test("every live bag keeps labels and dimensions eight pixels inside the drawing
         const labels = [...pair.querySelectorAll(".dim, .vlab")].filter((el) => el.checkVisibility());
         const ruler = pair.querySelector(".vw:first-child .dh")?.getBoundingClientRect();
         const image = images[0];
-        if (!ruler || !image || !pair.querySelector(".vw:first-child .dw")) throw Error("Missing back dimensions");
+        const width = pair.querySelector(".vw:first-child .dw")?.getBoundingClientRect();
+        const iso = images[1];
+        if (!ruler || !image || !width || !iso) throw Error("Missing back dimensions or perspective view");
+        const style = getComputedStyle(pair);
+        const zoom = image.width / Number(pair.querySelector("img")?.getAttribute("width"));
+        const room =
+          pair.getBoundingClientRect().width -
+          image.width -
+          (parseFloat(style.paddingLeft) + parseFloat(style.paddingRight) + parseFloat(style.columnGap)) * zoom;
         return {
+          target: Math.min(width.bottom - image.top, (room * iso.height) / iso.width),
+          iso: iso.height,
           end: ruler.bottom - image.top,
           height: image.height,
           overlaps: labels
@@ -267,7 +277,9 @@ test("every live bag keeps labels and dimensions eight pixels inside the drawing
       if (box) expect(Math.abs(result.end - (result.height * box[1]) / box[2][3]), context).toBeLessThanOrEqual(1);
       expect(heights[1], context).toBe(heights[0]);
       expect(scales, context).toHaveLength(4);
-      expect(Math.max(...scales) / Math.min(...scales) - 1, context).toBeLessThan(0.015);
+      const measured = scales.slice(0, 3);
+      expect(Math.max(...measured) / Math.min(...measured) - 1, context).toBeLessThan(0.015);
+      expect(Math.abs(result.iso - result.target), context).toBeLessThanOrEqual(2);
     }
   }
 });
