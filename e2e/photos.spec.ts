@@ -439,6 +439,48 @@ test("phone strip has no vertical scroll and contains its 44px drawing switch", 
   }
 });
 
+test("a photo without a caption leaves no strip below it, and switching moves nothing", async ({ page }) => {
+  for (const labels of [[""], ["", "Light, Heavy · 36L shown"]]) {
+    await syntheticGallery(page, "aer-city-pack-2", undefined, { labels, count: 4 });
+    for (const width of [390, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      await gotoReady(page, PHOTO_PAGE);
+      const tiles = await page.locator(".photos li").evaluateAll((all) =>
+        all.map((tile) => {
+          const box = tile.getBoundingClientRect();
+          const image = tile.querySelector("img")?.getBoundingClientRect();
+          const caption = [...tile.querySelectorAll(".photo-caption, .photo-caption > span")].filter((el) =>
+            el.checkVisibility(),
+          );
+          if (!image) throw new Error("Missing photo");
+          return {
+            above: image.top - box.top,
+            below: box.bottom - image.bottom,
+            caption: caption.at(-1)?.textContent ?? null,
+          };
+        }),
+      );
+      expect(tiles).toHaveLength(4);
+      for (const [i, tile] of tiles.entries()) {
+        const context = `${labels.length} label(s), ${width}px, photo ${i + 1}`;
+        const captioned = labels[i % labels.length] !== "";
+        expect(tile.caption, context).toBe(captioned ? "36L shown" : null);
+        expect(Math.abs(tile.above), context).toBeLessThanOrEqual(1);
+        // On desktop a photo beside a captioned one shares its row's height.
+        if (captioned || (width === 1280 && labels.length > 1)) expect(tile.below, context).toBeGreaterThan(30);
+        else expect(Math.abs(tile.below), context).toBeLessThanOrEqual(1);
+      }
+      const below = () => page.locator(".gallery-credit").evaluate((el) => el.getBoundingClientRect().top + scrollY);
+      const place = await below();
+      await page.locator(".media").evaluate((el) => el.scrollTo({ left: el.scrollWidth, behavior: "instant" }));
+      expect(await below()).toBeCloseTo(place, 1);
+      await page.locator(".media").evaluate((el) => el.scrollTo({ left: 0, behavior: "instant" }));
+      await page.getByRole("checkbox", { name: /Back & ¾ views/ }).check();
+      expect(await below()).toBeCloseTo(place, 1);
+    }
+  }
+});
+
 test("fallback labels fit at normal and 200 percent text without ellipsis", async ({ page, context }) => {
   await syntheticGallery(
     page,
