@@ -8,7 +8,7 @@ div.card .draw {
 div.card .draw .dviews {
   grid-area: 1 / 1;
   min-width: 0;
-  min-height: 16rem;
+  min-height: 16.25rem;
   padding-block: 1rem 0.75rem;
   align-self: center;
 }
@@ -150,10 +150,10 @@ div.card .media .draw .dviews {
     gap: 0.375rem;
     zoom: 1.04;
   }
-  /* No height ruler on the reverse pair. Both pairs must fit before flex shrinks either independently.
-     The widest reverse pair is 297px plus 24px of padding and a 6px gap, in a 92% panel. */
+  /* 297px is left for the pair. The two widest pairs need more, and only the ¾ sketch shrinks to fit. */
   div.card .draw .v-bi {
-    padding-inline: 0.75rem;
+    padding-inline: 1.75rem 0;
+    gap: 0.1875rem;
   }
   div.card .media .draw .dviews {
     zoom: min(1.04, 92cqw / 328px);
@@ -188,7 +188,7 @@ div.card .media .draw .dviews {
     border-bottom: 1px solid var(--l);
   }
   div.card .media .draw .dviews {
-    min-height: 16rem;
+    min-height: 16.25rem;
   }
   .media ul {
     display: var(--photos, grid);
