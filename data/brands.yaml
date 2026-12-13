@@ -26,10 +26,11 @@ ula-equipment:
   country: USA
   country_checked: false
   image_permission:
-    status: not_asked
-    terms: Publication prohibited without written permission
+    status: granted
+    answered: "2026-11-17"
+    terms: Use photos as shown, cropped at most
     terms_url: https://www.ula-equipment.com/privacy-copyright/
-    contact: a named staff address for permission requests
+    contact: Owner
 ctactical:
   name: Ctactical
   site: https://ctactical.com
@@ -55,18 +56,21 @@ carryology:
   name: Carryology
   site: https://www.carryology.com
   image_permission:
-    status: not_asked
-    terms: Not checked
+    status: granted
+    answered: "2026-11-19"
+    terms: Photos from Carryology with a link back to Carryology
+    contact: Publisher
 tortuga:
   name: Tortuga
   site: https://www.tortugabackpacks.com
   country: USA
   country_checked: false
   image_permission:
-    status: not_asked
-    terms: Personal, non-commercial viewing only
+    status: granted
+    answered: "2026-11-17"
+    terms: Publicly available product images
     terms_url: https://www.tortugabackpacks.com/pages/terms-of-service
-    contact: Contact page; the affiliate programme asks for 50,000 monthly visitors
+    contact: Concierge team
 db-journey:
   name: Db Journey
   site: https://dbjourney.com

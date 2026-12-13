@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Locator } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { DRAWINGS } from "../apps/web/src/drawings.ts";
+import { BODY_BOXES, DRAWINGS } from "../apps/web/src/drawings.ts";
 import { drawingPaint, paintedPixel } from "./drawing-paint.ts";
 import { PHOTO_PAGE, syntheticGallery } from "./photos-fixture.ts";
 import { gotoReady, watch } from "./ready.ts";
@@ -219,13 +219,75 @@ test("trimmed phone photos select their painted resolution at DPR 3", async ({ b
 test("every live bag keeps labels and dimensions eight pixels inside the drawing area", async ({ page }) => {
   test.setTimeout(120_000);
   for (const slug of Object.keys(DRAWINGS)) {
-    for (const width of [320, 360, 380, 390, 430]) {
+    const box = BODY_BOXES[DRAWINGS[slug] ?? ""]?.back;
+    for (const width of [320, 360, 380, 390, 430, 1280]) {
       await page.setViewportSize({ width, height: 900 });
       await gotoReady(page, `/bags/${slug}`);
+      const draw = page.locator("div.card .draw");
+      const context = `${slug} ${width}`;
+      const scales: number[] = [];
+      const heights: number[] = [];
+      const rulers: number[] = [];
+      const captions: number[] = [];
       for (const checked of [false, true]) {
         await page.getByRole("checkbox", { name: /Back & ¾ views/ }).setChecked(checked);
-        await checkLabelClearance(page.locator("div.card .draw"), `${slug} ${width} ${checked}`);
+        const images = draw.locator("img:visible");
+        await images.evaluateAll((els) => Promise.all(els.map((el) => (el as HTMLImageElement).decode())));
+        await checkLabelClearance(draw, `${context} ${checked}`);
+        rulers.push(
+          await draw.locator(".dh:visible").evaluateAll((els) => els[0]?.getBoundingClientRect().height ?? 0),
+        );
+        heights.push(await draw.evaluate((el) => el.getBoundingClientRect().height));
+        // On desktop the figure can stretch to the spec sheet even when the switch moves.
+        captions.push(
+          await draw.evaluate(
+            (el) => (el.querySelector(".fig-cap")?.getBoundingClientRect().top ?? 0) - el.getBoundingClientRect().top,
+          ),
+        );
+        scales.push(
+          ...(await images.evaluateAll((els) =>
+            els.map((img) => img.getBoundingClientRect().width / Number(img.getAttribute("width"))),
+          )),
+        );
       }
+      const back = draw.locator(".v-bi");
+      expect(await back.locator(".dim:visible").count(), context).toBe(2);
+      expect(rulers[1], context).toBe(rulers[0]);
+      const result = await back.evaluate((pair) => {
+        const images = [...pair.querySelectorAll("img")].map((img) => img.getBoundingClientRect());
+        const labels = [...pair.querySelectorAll(".dim, .vlab")].filter((el) => el.checkVisibility());
+        const ruler = pair.querySelector(".vw:first-child .dh")?.getBoundingClientRect();
+        const image = images[0];
+        const width = pair.querySelector(".vw:first-child .dw")?.getBoundingClientRect();
+        const iso = images[1];
+        if (!ruler || !image || !width || !iso) throw Error("Missing back dimensions or perspective view");
+        const style = getComputedStyle(pair);
+        const zoom = image.width / Number(pair.querySelector("img")?.getAttribute("width"));
+        const room =
+          pair.getBoundingClientRect().width -
+          image.width -
+          (parseFloat(style.paddingLeft) + parseFloat(style.paddingRight) + parseFloat(style.columnGap)) * zoom;
+        return {
+          target: Math.min(width.bottom - image.top, (room * iso.height) / iso.width),
+          iso: iso.height,
+          end: ruler.bottom - image.top,
+          height: image.height,
+          overlaps: labels
+            .filter((label) => {
+              const r = label.getBoundingClientRect();
+              return images.some((i) => r.left < i.right && r.right > i.left && r.top < i.bottom && r.bottom > i.top);
+            })
+            .map((label) => label.textContent),
+        };
+      });
+      expect(result.overlaps, context).toEqual([]);
+      if (box) expect(Math.abs(result.end - (result.height * box[1]) / box[2][3]), context).toBeLessThanOrEqual(1);
+      expect(heights[1], context).toBe(heights[0]);
+      expect(captions[1], context).toBe(captions[0]);
+      expect(scales, context).toHaveLength(4);
+      const measured = scales.slice(0, 3);
+      expect(Math.max(...measured) / Math.min(...measured) - 1, context).toBeLessThan(0.015);
+      expect(Math.abs(result.iso - result.target), context).toBeLessThanOrEqual(2);
     }
   }
 });

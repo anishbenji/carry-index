@@ -26,6 +26,7 @@ import { bagReferences, externalHref, formatDate, groupReferences, referenceName
 import { FAMILIES } from "../src/pages.tsx";
 import { photoRules } from "../src/photos.ts";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
+import { approvedCardTests } from "./approved-cards.ts";
 import { nounUses, wordingReport } from "./noun-uses.ts";
 
 const app = fileURLToPath(new URL("../", import.meta.url));
@@ -132,15 +133,20 @@ function emittedDrawingRules(emitted: readonly string[]): string {
   return baseAlignCss(loadDrawings(repo, approved).sets);
 }
 
-function realCatalogue(out: string): PublicCatalogue {
-  const catFile = join(out, "export.catalogue.json");
-  execFileSync("bun", [join(repo, "packages/pipeline/src/cli/export.ts"), catFile], { cwd: repo });
-  return JSON.parse(readFileSync(catFile, "utf8")) as PublicCatalogue;
+// Keep the bytes, so each test gets an independent object even after the temporary folder is gone.
+let exported: string | undefined;
+function realCatalogue(): PublicCatalogue {
+  if (exported === undefined) {
+    const catFile = join(outFolder(), "export.catalogue.json");
+    execFileSync("bun", [join(repo, "packages/pipeline/src/cli/export.ts"), catFile], { cwd: repo });
+    exported = readFileSync(catFile, "utf8");
+  }
+  return JSON.parse(exported) as PublicCatalogue;
 }
 
 /** The scale table is computed from the same complete export that both listings receive. */
-function emittedDrawingScaleRules(out: string): string {
-  const catalogue = realCatalogue(out);
+function emittedDrawingScaleRules(): string {
+  const catalogue = realCatalogue();
   const sets = loadDrawings(repo, catalogue.models).sets;
   const scales = drawingScales(catalogue.models, sets);
   return drawingScaleCss(scales) + listingGeometryCss(catalogue.models, sets, scales);
@@ -175,6 +181,14 @@ describe("bootSnippetsOverBudget", () => {
   });
 });
 
+describe("approved cards", () => {
+  approvedCardTests(async () => {
+    const { sources, generate } = await started();
+    generate({ [sheet.fileName]: sheet });
+    return { sources, catalogue: realCatalogue() };
+  });
+});
+
 describe("staticSite", () => {
   it("refuses a bundle with any script chunk: the site ships no script (N2 JavaScript budgets)", async () => {
     const { emitted, generate } = await started();
@@ -203,9 +217,9 @@ describe("staticSite", () => {
   }, 30_000);
 
   it("emits one page, card and table row per exported bag, with its versions", async () => {
-    const { emitted, sources, generate, out } = await started();
+    const { emitted, sources, generate } = await started();
     generate({ [sheet.fileName]: sheet });
-    const { models, listing } = realCatalogue(out);
+    const { models, listing } = realCatalogue();
     const byName = (a: string, b: string) => a.localeCompare(b);
     const slugs = models.map((m) => m.slug).sort(byName);
     expect(emitted.filter((file) => file.startsWith("bags/")).sort(byName)).toEqual(
@@ -353,7 +367,7 @@ describe("staticSite", () => {
   }, 30_000);
 
   it("covers every live backpack shell fabric in the /backpacks family cards", () => {
-    const builds = realCatalogue(outFolder())
+    const builds = realCatalogue()
       .models.filter((model) => model.category === "backpack")
       .flatMap((model) => model.builds);
     expect(builds.length).toBeGreaterThan(0);
@@ -415,7 +429,7 @@ describe("staticSite", () => {
   }, 30_000);
 
   it("lists Carryology as a maker of the EDX, gives Matador's page its archived copy and counts no makers (F-8)", async () => {
-    const { emitted, sources, generate, out } = await started();
+    const { emitted, sources, generate } = await started();
     generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
     const listing = sources.get("uhmwpe-backpacks.html") ?? "";
     // The listing's Makers list: every exported model's brand and collaborator, by name.
@@ -423,7 +437,7 @@ describe("staticSite", () => {
     const makers = [...makersList.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map((m) => [m[2], m[1]]);
     // Each check is a boolean with a fixed message, so a failure prints no page text: this log is public, and a built
     // page is read here before the privacy-wall checks have seen it.
-    const expectedMakers = realCatalogue(out).references.makers.map((m) => m.name);
+    const expectedMakers = realCatalogue().references.makers.map((m) => m.name);
     expect(
       makers.length === expectedMakers.length && makers.every(([name], i) => name === expectedMakers[i]),
       "the listing's Makers list should match the exported makers in order",
@@ -660,7 +674,7 @@ describe("staticSite", () => {
   }, 60_000);
 
   it("shows every Updated date as <time>, and gives the sitemap those data dates, whatever the day", async () => {
-    const { sources, generate, out } = await started();
+    const { sources, generate } = await started();
     const build = (day: Date) => {
       vi.useFakeTimers({ toFake: ["Date"], now: day });
       try {
@@ -705,9 +719,7 @@ describe("staticSite", () => {
     expect(shown.size).toBe(11);
     const listingUrl = "https://carryjournal.com/uhmwpe-backpacks";
     expect(shown.has(listingUrl)).toBe(false);
-    const catFile = join(out, "dates.catalogue.json");
-    execFileSync("bun", [join(repo, "packages/pipeline/src/cli/export.ts"), catFile], { cwd: repo });
-    const catalogue = JSON.parse(readFileSync(catFile, "utf8")) as PublicCatalogue;
+    const catalogue = realCatalogue();
     expect(dated.get(listingUrl)).toBe(catalogue.section.updated);
     expect(new Map([...dated].filter(([url]) => url !== listingUrl))).toEqual(shown);
     expect(entries.length).toBeGreaterThan(dated.size);
@@ -719,7 +731,7 @@ describe("staticSite", () => {
   }, 30_000);
 
   it("inlines the listing sheet into the listing and bag pages and the shared sheet into the others", async () => {
-    const { emitted, sources, generate, out } = await started();
+    const { emitted, sources, generate } = await started();
     const listingSheet = {
       type: "asset" as const,
       fileName: "assets/styles-listing-AbCdEfGh.css",
@@ -738,7 +750,7 @@ describe("staticSite", () => {
     // The build switch rules go as far as the listing's largest model (#52).
     const builds = switchBuilds(listingHtml);
     expect(builds).toBeGreaterThanOrEqual(2);
-    const head = listingStylesheet(listingSheet.source, emittedDrawingScaleRules(out), "", builds);
+    const head = listingStylesheet(listingSheet.source, emittedDrawingScaleRules(), "", builds);
     expect(inlined.startsWith(head)).toBe(true);
     expect(inlined).toContain(`.card:has(.bsw input[value="${builds}"]:checked) .bp[data-bp="${builds}"]`);
     expect(inlined).not.toContain(`[value="${builds + 1}"]`);
@@ -896,12 +908,12 @@ describe("staticSite", () => {
     const listingHtml = sources.get("uhmwpe-backpacks.html") ?? "";
     const styleStart = listingHtml.indexOf("<style>") + "<style>".length;
     const listingInlined = listingHtml.slice(styleStart, listingHtml.indexOf("</style>", styleStart));
-    const head = listingStylesheet(listingSheet.source, emittedDrawingScaleRules(out), "", switchBuilds(listingHtml));
+    const head = listingStylesheet(listingSheet.source, emittedDrawingScaleRules(), "", switchBuilds(listingHtml));
     expect(listingInlined.startsWith(head)).toBe(true);
     const slotRules = listingInlined.slice(head.length).trim().split("\n");
     expect(slotRules.length).toBeGreaterThanOrEqual(5);
     for (const rule of slotRules) expect(rule).toMatch(/^\.chart \.s\d+\{--a-m:-[\d.]+deg;--ai:-[\d.]+deg\}$/);
-    const servedBag = bagInlined + photoRules(realCatalogue(out).models);
+    const servedBag = bagInlined + photoRules(realCatalogue().models);
     for (const html of bagPages) {
       expect(html.includes(`<style>${servedBag}</style>`)).toBe(true);
       expect(html.includes("--a-m:")).toBe(false);
@@ -915,11 +927,9 @@ describe("staticSite", () => {
   }, 30_000);
 
   it("moves review and launch lists off the listing and lists every one on a bag page, archived copies included", async () => {
-    const { sources, generate, out } = await started();
+    const { sources, generate } = await started();
     generate({ [sheet.fileName]: sheet });
-    const catFile = join(out, "check.catalogue.json");
-    execFileSync("bun", [join(repo, "packages/pipeline/src/cli/export.ts"), catFile], { cwd: repo });
-    const raw = JSON.parse(readFileSync(catFile, "utf8")) as PublicCatalogue;
+    const raw = realCatalogue();
     const LAUNCH_TITLE = "Launch coverage behind “Maker says” lines";
     /** A page's reference links, by group title: each link's address and visible text (without `.sr-only`). */
     const groups = (html: string) => {
