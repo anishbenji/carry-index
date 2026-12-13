@@ -148,8 +148,6 @@ export function Chart(props: { models: readonly PublicModel[]; backpacks?: boole
   const { width, left, right, top, bottom } = CHART_SIZE;
   const { height } = g;
   const leaders = labels.flatMap(({ model, leader }) => (leader ? [{ ...leader, model }] : []));
-  // Knock out entire name boxes, including the gaps between letters, on the grid and rotating lines.
-  const background = `M0 0H${width}V${height}H0Z${labels.map(({ box: b }) => `M${b.x} ${b.y}h${b.w}v${b.h}h-${b.w}Z`).join("")}`;
   return (
     <svg
       viewBox={`0 0 ${width} ${height}`}
@@ -166,41 +164,36 @@ export function Chart(props: { models: readonly PublicModel[]; backpacks?: boole
         of one model share a mark where their volume and weight match. The comparison table has one row per bag. Each
         bag’s page lists its versions.
       </desc>
-      <clipPath id="nameClearance">
-        <path d={background} clip-rule="evenodd" fill-rule="evenodd" />
-      </clipPath>
-      <g clip-path="url(#nameClearance)">
-        <For each={g.yTicks}>
-          {(t) => (
-            <>
-              <line class="grid u-m" x1={left} y1={t.at} x2={width - right} y2={t.at} />
-              <text class="tick u-m" x={left - 8} y={t.at + 4} text-anchor="end">
-                {t.label}
-              </text>
-            </>
-          )}
-        </For>
-        <For each={g.yTicksLb}>
-          {(t) => (
-            <>
-              <line class="grid u-i" x1={left} y1={t.at} x2={width - right} y2={t.at} />
-              <text class="tick u-i" x={left - 8} y={t.at + 4} text-anchor="end">
-                {t.label}
-              </text>
-            </>
-          )}
-        </For>
-        <For each={g.xTicks}>
-          {(t) => (
-            <>
-              <line class="grid" x1={t.at} y1={top} x2={t.at} y2={height - bottom} />
-              <text class="tick" x={t.at} y={height - bottom + 18} text-anchor="middle">
-                {t.label}
-              </text>
-            </>
-          )}
-        </For>
-      </g>
+      <For each={g.yTicks}>
+        {(t) => (
+          <>
+            <line class="grid u-m" x1={left} y1={t.at} x2={width - right} y2={t.at} />
+            <text class="tick u-m" x={left - 8} y={t.at + 4} text-anchor="end">
+              {t.label}
+            </text>
+          </>
+        )}
+      </For>
+      <For each={g.yTicksLb}>
+        {(t) => (
+          <>
+            <line class="grid u-i" x1={left} y1={t.at} x2={width - right} y2={t.at} />
+            <text class="tick u-i" x={left - 8} y={t.at + 4} text-anchor="end">
+              {t.label}
+            </text>
+          </>
+        )}
+      </For>
+      <For each={g.xTicks}>
+        {(t) => (
+          <>
+            <line class="grid" x1={t.at} y1={top} x2={t.at} y2={height - bottom} />
+            <text class="tick" x={t.at} y={height - bottom + 18} text-anchor="middle">
+              {t.label}
+            </text>
+          </>
+        )}
+      </For>
       {/* The plot box, for the density lines. A line's clip is set on its translated group, so the box is given
           relative to the origin. */}
       <clipPath id="chartPlot">
@@ -211,10 +204,8 @@ export function Chart(props: { models: readonly PublicModel[]; backpacks?: boole
       <For each={g.slots}>
         {(s) => (
           <g class={`${s.className} s${s.index}${s.metric ? "" : " no-m"}${s.imperial ? "" : " no-i"}`}>
-            <g clip-path="url(#nameClearance)">
-              <g transform={`translate(${g.origin.x} ${g.origin.y})`} clip-path="url(#chartPlot)">
-                <line class="ray" x2={g.rayLength} />
-              </g>
+            <g transform={`translate(${g.origin.x} ${g.origin.y})`} clip-path="url(#chartPlot)">
+              <line class="ray" x2={g.rayLength} />
             </g>
             <Show when={s.metric}>
               {(r) => (

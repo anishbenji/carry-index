@@ -2,3 +2,99 @@
 @import "./styles.css";
 @import "./gallery.css";
 @import "./card.css";
+
+/* The bag page: a short hero, the spec sheet, the builds and the sources, close together under small titles. */
+.spec-sheet,
+.builds-sec,
+.bag-refs {
+  padding: 0 0 2.5rem;
+  border-top: 0;
+}
+.bag-refs {
+  font-size: 0.8125rem;
+}
+/* The section's title stands in for the first group's rule. */
+.bag-refs h2 + .refs-g {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+:is(.spec-sheet, .builds-sec, .bag-refs) h2 {
+  font-size: 1.375rem;
+  margin-bottom: 1rem;
+}
+.sold-as {
+  margin-top: 0.375rem;
+}
+.builds-sec .table-wrap {
+  margin-top: 0;
+  border: 1px solid var(--ed);
+}
+.builds-sec table {
+  min-width: 30rem;
+}
+.builds-sec tr:last-child > * {
+  border-bottom: 0;
+}
+/* The shared sheet gives fabric-note row headers normal weight. */
+.builds-sec tbody th {
+  font-weight: 700;
+}
+.builds-sec thead th:nth-child(2),
+.builds-sec thead th:nth-child(3),
+.builds-sec thead th:nth-child(5),
+.builds-sec thead th:nth-child(6) {
+  text-align: right;
+}
+
+.pitch-by {
+  overflow-wrap: anywhere;
+}
+
+/* A numbered source link: a target of at least 24 px (WCAG 2.5.8). */
+.ext.pg {
+  display: inline-block;
+  min-width: 1.5rem;
+  line-height: 1.5rem;
+  text-align: center;
+}
+
+/* Spaced so each source link, a line of small text, keeps clear of the next line's (beyond WCAG 2.5.8's inline
+   exception). */
+.sup {
+  margin-top: 0.125rem;
+  line-height: 1.9;
+}
+.sup a {
+  padding-block: 0.2em;
+}
+
+.back a {
+  color: var(--in);
+  text-decoration: none;
+}
+.back a::before {
+  content: "←";
+  margin-right: 0.5em;
+  color: var(--t);
+}
+.back a:hover {
+  text-decoration: underline;
+}
+
+.vsw {
+  order: 2;
+}
+
+/* Bag pages switch between drawing pairs; listing.css keeps all pairs visible in its grid or strip. */
+.draw:has(.vsw input:checked) .v-fs {
+  display: none;
+}
+.draw:has(.vsw input:checked) .v-bi {
+  display: flex;
+}
+
+/* A lowered back view needs room above its label for the straps. */
+div.card .v-bi .vw img {
+  margin-bottom: 1rem;
+}

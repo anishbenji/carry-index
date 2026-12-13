@@ -9,7 +9,7 @@
 @import "./card.css";
 /* Bold row headers in a table body: fabric-note tables render `tbody th[scope="row"]` at normal weight (while
    `th[scope="rowgroup"]` stays bold), whereas the listing's comparison table (here) and the bag pages' versions table
-   (in `card.css`) set explicit `font-weight: 700`, scoped to their wrappers' classes so the build's guard sees them. */
+   (in `bag.css`) set explicit `font-weight: 700`, scoped to their wrappers' classes so the build's guard sees them. */
 .table-scroll tbody th {
   font-weight: 700;
 }
@@ -586,6 +586,9 @@ th[aria-sort="descending"] .sort-ind::after {
   color: var(--t);
   text-decoration: none;
 }
+.sticky a:hover {
+  text-decoration: underline;
+}
 .version-count,
 .priced {
   display: block;
@@ -874,8 +877,12 @@ th[aria-sort="descending"] .sort-ind::after {
     border-top-color: var(--l);
   }
 }
-.bc .dimmed {
+.bc .dimmed:not(.lbl) {
   opacity: 0.22;
+}
+/* Only the letters fade: a faint halo would let a line through them. */
+.bc .lbl.dimmed {
+  fill-opacity: 0.22;
 }
 /* Windows contrast themes (forced colours) repaint backgrounds and text, not SVG art (the card's rules are in `bag.css`).
    The chart and its legend take the theme's text and page colours, so the site theme cannot paint dark marks on a dark
@@ -910,8 +917,11 @@ th[aria-sort="descending"] .sort-ind::after {
   .cards .pill {
     transition: none;
   }
-  .bc .dimmed[data-m] {
+  .bc .dimmed[data-m]:not(.lbl) {
     opacity: 0.45;
+  }
+  .bc .lbl.dimmed[data-m] {
+    fill-opacity: 0.45;
   }
   .lg::before {
     forced-color-adjust: none;

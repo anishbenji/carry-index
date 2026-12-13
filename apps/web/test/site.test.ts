@@ -824,7 +824,7 @@ describe("assembleSite, the bag pages' sheet", () => {
     const realShared = `${readSheet("notes.css")} ${readSheet("styles.css")}`;
     const measured = readSheet("measured.css");
     const card = readSheet("card.css");
-    const realBag = `${realShared} ${readSheet("gallery.css")} ${measured} ${card}`;
+    const realBag = `${realShared} ${readSheet("gallery.css")} ${measured} ${card} ${readSheet("bag.css")}`;
     const realListing = `${realShared} ${measured} ${card} ${readSheet("listing.css")}`;
     const renderBag = (page: Extract<StaticPage, { kind: "bag" }>): string => {
       const box = document.createElement("div");

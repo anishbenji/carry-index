@@ -240,7 +240,7 @@ fabric family notes) is in `src/pages.tsx`.
 - `src/chart.ts` lays out both charts at build time. The axes round out to 5 L and 200 g steps.
   Longer model names get space first, with ties broken by model slug. Each full name stays inside the plot
   and clear of other names, dots, weight ranges and the density captions for both unit systems. Grid and
-  density lines are clipped around the name boxes. A short leader points toward a displaced name.
+  density lines run on behind a name, whose halo in the sheet's colour keeps them off its letters. A short leader points toward a displaced name.
   If a dense catalogue runs out of room, the build doubles the height and recalculates the geometry,
   label positions and CSS angles together. Filtering dims a weight range when either end has no matching version.
   Each density slot holds the corresponding line in whichever unit is showing, ten in
