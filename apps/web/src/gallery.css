@@ -180,7 +180,6 @@ div.card .media .draw .dviews {
     overflow: visible;
   }
   div.card .media .draw {
-    height: auto;
     min-height: 0;
     border-bottom: 1px solid var(--l);
   }
