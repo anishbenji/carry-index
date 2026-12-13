@@ -226,7 +226,8 @@ fabric family notes) is in `src/pages.tsx`.
   spec grid, the card's price, "At a glance" and the table.
 - A card's build switch (multi-build models) and a bag page's "Back & ¾ views" switch are native radio and checkbox inputs;
   CSS (`:has()`) shows the chosen build's price, maker link, dimension labels, spec grid and "At a glance"
-  (`data-bp`) and, on bag pages, the chosen pair of drawings. They need no script; where `:has()` is missing, every build and view
+  (`data-bp`) and, on bag pages narrower than 900 px, the chosen pair of drawings; from 900 px, where the card has two
+  columns, all four drawings show and the views switch is hidden. They need no script; where `:has()` is missing, every build and view
   shows at once and the two switches, which would do nothing, are hidden (`@supports not selector(:has(*))`). The build
   switch's rules are written by the build for as many builds as the largest model on the listing, or on any bag page,
   has (`src/build-switch.ts`) and appended to the listing's and the bag pages' stylesheets before they are inlined and hashed. Listing drawings share one scale within each type and volume band (D237, below), each
