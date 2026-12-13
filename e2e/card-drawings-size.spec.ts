@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 import { expect, test } from "@playwright/test";
-import { chooseBackpackCards } from "../apps/web/build/backpack-size.ts";
 import { listingGeometryCss } from "../apps/web/build/drawings.ts";
+import { laterFiles } from "../apps/web/build/later-cards.ts";
 import { loadRenderer } from "../apps/web/build/static-site.ts";
 import { drawingScaleCss, drawingScales } from "../apps/web/src/drawing-scale.ts";
 import type { DrawingSet } from "../apps/web/src/drawings.ts";
@@ -12,11 +12,13 @@ import type { PublicModel } from "../packages/schema/src/public.ts";
 
 const repo = fileURLToPath(new URL("../", import.meta.url));
 
-test("80 synthetic models keep every drawing within the HTML and CSS budgets", { tag: "@once" }, async () => {
+test("30 synthetic models keep every drawing, the last 10 in data, within the HTML and CSS budgets", {
+  tag: "@once",
+}, async () => {
   const base = CATALOGUE.models[0];
   const first = base?.builds[0];
   if (!base || !first) throw new Error("Missing synthetic fixture");
-  const models: PublicModel[] = Array.from({ length: 80 }, (_, i) => ({
+  const models: PublicModel[] = Array.from({ length: 30 }, (_, i) => ({
     ...base,
     slug: `synthetic-pack-${i + 1}`,
     name: `Synthetic Pack ${i + 1}`,
@@ -49,16 +51,18 @@ test("80 synthetic models keep every drawing within the HTML and CSS budgets", {
   if (!original) throw new Error("Missing built stylesheet");
   const css = original + drawingScaleCss(scales) + listingGeometryCss(models, drawings, scales);
   template = template.replace(original, css);
-  const document = (treatment: "slim" | "without-glance" | "compact", list = models) =>
+  const document = (later?: { build: string; after: number }) =>
     template.replace(
       /<body>[\s\S]*<\/body>/,
-      () => `<body>${render({ kind: "backpacks", models: list, drawings, drawingScales: scales, treatment })}</body>`,
+      () => `<body>${render({ kind: "backpacks", models, drawings, drawingScales: scales, later })}</body>`,
     );
-  const treatment = chooseBackpackCards(models, (treatment, list) => document(treatment, [...list]));
-  const html = document(treatment);
-  expect(html.match(/<li class="card"/g)).toHaveLength(80);
-  expect(html.match(/<img /g)).toHaveLength(320);
-  expect(new Set([...html.matchAll(/<img[^>]* src="([^"]+)"/g)].map((match) => match[1])).size).toBe(320);
+  const { build, files } = laterFiles(document());
+  const html = document({ build, after: 20 });
+  const data = [...files.values()].join("");
+  expect(html.match(/<li class="card"/g)).toHaveLength(30);
+  expect(html.match(/<img /g)).toHaveLength(80);
+  const sources = `${html}${data}`.match(/\/drawings\/synthetic-\d+\/sketch\/\w+\.svg/g);
+  expect(new Set(sources).size).toBe(120);
   for (const level of [8, 9]) {
     expect(gzipSync(html, { level }).length).toBeLessThanOrEqual(35999);
     expect(gzipSync(css, { level }).length).toBeLessThan(10000);

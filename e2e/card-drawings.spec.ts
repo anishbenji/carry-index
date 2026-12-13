@@ -37,7 +37,7 @@ async function fixture(page: Page, count = 4, path = "/backpacks", measured = tr
   const props = { models: [model], drawings: sets };
   const body = render(
     path === "/backpacks"
-      ? { kind: "backpacks", ...props, treatment: "compact" }
+      ? { kind: "backpacks", ...props }
       : { kind: "listing", ...props, section: CATALOGUE.section, references: CATALOGUE.references },
   );
   await page.route("**/drawings/synthetic/**", (route) => {
@@ -130,9 +130,11 @@ for (const width of [1024, 1100, 1280, 1440]) {
     await expect(images).toHaveCount(3);
     const geometry = await card.evaluate((el) => {
       const draw = el.querySelector(".draw");
-      const text = el.querySelector(".compact-versions");
+      const text = el.querySelector(".card-info");
       const body = el.querySelector(".card-body");
       if (!draw || !text || !body) throw new Error("Missing card columns");
+      // A card with little to say: its measurements alone are shorter than its drawings.
+      for (const more of text.querySelectorAll(":scope > :not(.bp), .bp > :not(.card-specs)")) more.remove();
       const panel = draw.getBoundingClientRect();
       const positions = [...draw.querySelectorAll("img")].map((img) => img.getBoundingClientRect().toJSON());
       return {
