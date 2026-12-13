@@ -30,12 +30,18 @@ function lines(centres: typeof CENTRES) {
       label.setStartBefore(text);
       const words = label.getBoundingClientRect();
       const box = image.getBoundingClientRect();
+      // Each neighbour's line and label on their own: the box around both holds empty space beside the label.
       const near = [...draw.querySelectorAll(".dim, .vlab")]
         .filter((el) => el !== rule && el.checkVisibility({ visibilityProperty: true }) && !view.contains(el))
-        .map((el) => {
-          const range = document.createRange();
-          range.selectNodeContents(el);
-          return range.getBoundingClientRect();
+        .flatMap((el) => {
+          const words = document.createRange();
+          words.selectNodeContents(el);
+          const value = el.querySelector("[data-v]");
+          if (value?.parentElement) {
+            words.selectNodeContents(value.parentElement);
+            words.setStartBefore(value);
+          }
+          return [words, ...el.querySelectorAll("svg")].map((part) => part.getBoundingClientRect());
         });
       const scale = Math.max(...heights) / mm(height.querySelector("[data-v]"));
       return {
