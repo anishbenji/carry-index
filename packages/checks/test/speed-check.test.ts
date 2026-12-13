@@ -1,0 +1,388 @@
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { writeFallbackErrorArtifact } from "../src/cli/speed-check.ts";
+import type { ShadowRunArtifact } from "../src/shadow.ts";
+import type { TraceEvent } from "../src/speed-check.ts";
+import {
+  analyzeTrace,
+  assertNavigationResponse,
+  detectRunnerCloud,
+  evaluateAwsDrift,
+  evaluateSpeedPage,
+  formatCalibrationSummary,
+  MissingLcpError,
+  measureWithSingleLcpRetry,
+  resolveSelectedPages,
+  runSpeedCheck,
+  SPEED_CHECK_CONSTANTS,
+} from "../src/speed-check.ts";
+
+const PID = 1;
+const TID = 1;
+const URL = "http://127.0.0.1:8828/backpacks";
+
+function ev(
+  name: string,
+  ph: string,
+  tsMs: number,
+  durMs?: number,
+  tdurMs?: number,
+  data?: Record<string, unknown>,
+): TraceEvent {
+  return {
+    name,
+    ph,
+    ts: tsMs * 1000,
+    ...(durMs !== undefined ? { dur: durMs * 1000 } : {}),
+    ...(tdurMs !== undefined ? { tdur: tdurMs * 1000 } : {}),
+    pid: PID,
+    tid: TID,
+    ...(data ? { args: { data } } : {}),
+  };
+}
+
+describe("speed-check trace analysis and evaluation", () => {
+  it("splits Blink and JS tdur and preserves parallel TimerInstall->TimerFire wait", () => {
+    const trace: TraceEvent[] = [
+      ev("navigationStart", "R", 0, undefined, undefined, { documentLoaderURL: URL }),
+      ev("ResourceSendRequest", "I", 1, undefined, undefined, { requestId: "1", url: URL }),
+      ev("ResourceReceiveResponse", "I", 2, undefined, undefined, { requestId: "1" }),
+      ev("RunTask", "X", 3, 20, 15),
+      ev("EvaluateScript", "X", 8, 6, 5, { url: "http://127.0.0.1:8828/assets/listing-controls-abc12345.js" }),
+      ev("TimerInstall", "I", 10, undefined, undefined, { timerId: 7, timeout: 150 }),
+      ev("RunTask", "X", 25, 95, 80),
+      ev("Commit", "X", 110, 5, 5),
+      ev("RunTask", "X", 160, 15, 12),
+      ev("TimerFire", "X", 160, 2, 2, { timerId: 7 }),
+      ev("largestContentfulPaint::Candidate", "R", 175),
+    ];
+    const r = analyzeTrace(trace, URL);
+    expect(r.preLcpBlinkMs).toBeCloseTo(102, 0);
+    expect(r.preLcpJsMs).toBeCloseTo(5, 0);
+    expect(r.maxTimerWaitMs).toBeCloseTo(150, 0);
+    expect(r.controlsMatched).toBe(true);
+
+    const page = { name: "backpacks", path: "/backpacks", lead: "text" as const, listing: true };
+    const evaluated = evaluateSpeedPage(
+      page,
+      [{ ...r, blockingCount: 0, preloadFonts: 0, fontBlockRules: 0 }],
+      SPEED_CHECK_CONSTANTS.refBlinkMs * 2,
+      SPEED_CHECK_CONSTANTS.refJsMs * 2,
+    );
+    expect(evaluated.scaledLcpMs).toBe(150);
+    expect(evaluated.failures.some((f) => f.includes("scaled LCP-TTFB=150 ms"))).toBe(true);
+  });
+
+  it("enforces text (85 ms) vs image (300 ms) limits, 4x sum-TBT, zero-variance invariants, and 3/3 controls", () => {
+    const base = {
+      wallLcpAfterTtfbMs: 70,
+      idleWaitMs: 5,
+      preLcpBlinkMs: 50,
+      preLcpJsMs: 2,
+      totalBlinkMs: 55,
+      totalJsMs: 20,
+      maxTimerWaitMs: 0,
+      forcedReflowPrePaint: 0,
+      controlsMatched: true,
+      postFcpTasks: [
+        { blinkMs: 0, jsMs: 20 },
+        { blinkMs: 0, jsMs: 20 },
+      ],
+      blockingCount: 0,
+      preloadFonts: 0,
+      fontBlockRules: 0,
+    };
+    const imgRes = evaluateSpeedPage(
+      { name: "photo bag", path: "/bags/example", lead: "image", listing: false },
+      [{ ...base, preLcpBlinkMs: 120, postFcpTasks: [] }],
+      SPEED_CHECK_CONSTANTS.refBlinkMs,
+      SPEED_CHECK_CONSTANTS.refJsMs,
+    );
+    expect(imgRes.lcpLimitMs).toBe(300);
+    expect(imgRes.failures).toEqual([]);
+
+    const tbtRes = evaluateSpeedPage(
+      { name: "backpacks", path: "/backpacks", lead: "text", listing: true },
+      [base],
+      SPEED_CHECK_CONSTANTS.refBlinkMs,
+      SPEED_CHECK_CONSTANTS.refJsMs,
+    );
+    expect(tbtRes.scaledTbtMs).toBe(60);
+    expect(tbtRes.failures.some((f) => f.includes("scaled TBT=60 ms"))).toBe(true);
+
+    const missingControls = evaluateSpeedPage(
+      { name: "backpacks", path: "/backpacks", lead: "text", listing: true },
+      [{ ...base, postFcpTasks: [], controlsMatched: false }],
+      SPEED_CHECK_CONSTANTS.refBlinkMs,
+      SPEED_CHECK_CONSTANTS.refJsMs,
+    );
+    expect(missingControls.controlsMatched).toBe(false);
+    expect(missingControls.controlsMatchedLoads).toBe(0);
+    expect(missingControls.totalLoads).toBe(1);
+    expect(missingControls.failures.some((f) => f.includes("controls script did not match filename pattern"))).toBe(
+      true,
+    );
+
+    // Controls must match in every load (3/3), not just 1 of 3.
+    const partialControls = evaluateSpeedPage(
+      { name: "backpacks", path: "/backpacks", lead: "text", listing: true },
+      [
+        { ...base, postFcpTasks: [], controlsMatched: true },
+        { ...base, postFcpTasks: [], controlsMatched: false },
+        { ...base, postFcpTasks: [], controlsMatched: false },
+      ],
+      SPEED_CHECK_CONSTANTS.refBlinkMs,
+      SPEED_CHECK_CONSTANTS.refJsMs,
+    );
+    expect(partialControls.controlsMatched).toBe(false);
+    expect(partialControls.controlsMatchedLoads).toBe(1);
+    expect(partialControls.totalLoads).toBe(3);
+    expect(partialControls.failures.some((f) => f.includes("matched 1/3 loads"))).toBe(true);
+
+    const optionalControls = evaluateSpeedPage(
+      { name: "backpacks", path: "/backpacks", lead: "text", listing: true },
+      [{ ...base, postFcpTasks: [], controlsMatched: false }],
+      SPEED_CHECK_CONSTANTS.refBlinkMs,
+      SPEED_CHECK_CONSTANTS.refJsMs,
+      false,
+    );
+    expect(optionalControls.failures).toEqual([]);
+  });
+
+  it("fails when largest contentful paint is missing on a measured page", () => {
+    const noPaintTrace: TraceEvent[] = [
+      ev("navigationStart", "R", 0, undefined, undefined, { documentLoaderURL: URL }),
+      ev("ResourceSendRequest", "I", 1, undefined, undefined, { requestId: "1", url: URL }),
+      ev("ResourceReceiveResponse", "I", 2, undefined, undefined, { requestId: "1" }),
+      ev("Commit", "X", 5, 2, 2),
+      ev("firstContentfulPaint", "R", 8),
+    ];
+    expect(() => analyzeTrace(noPaintTrace, URL)).toThrow(/largest contentful paint/i);
+    expect(() => analyzeTrace(noPaintTrace, URL)).toThrow(MissingLcpError);
+    // Calibration page loads do not require LCP (only totalBlinkMs/totalJsMs).
+    expect(() => analyzeTrace(noPaintTrace, URL, false)).not.toThrow();
+  });
+
+  it("fails on non-200 HTTP status, missing response, or unexpected redirect", () => {
+    expect(() => assertNavigationResponse(URL, URL, undefined, false)).toThrow(/no HTTP response/i);
+    expect(() => assertNavigationResponse(URL, URL, 404, false)).toThrow(/HTTP 404/);
+    expect(() => assertNavigationResponse(URL, URL, 500, false)).toThrow(/HTTP 500/);
+    expect(() => assertNavigationResponse(URL, URL, 200, true)).toThrow(/redirect/i);
+    expect(() => assertNavigationResponse(URL, "http://127.0.0.1:8828/other", 200, false)).toThrow(/redirect/i);
+    expect(() => assertNavigationResponse(URL, URL, 200, false)).not.toThrow();
+  });
+
+  it("rejects empty page lists and unknown page names", async () => {
+    expect(() => resolveSelectedPages("")).toThrow(/empty/i);
+    expect(() => resolveSelectedPages(" , ")).toThrow(/empty/i);
+    expect(() => resolveSelectedPages("/does-not-exist")).toThrow(/unknown page/i);
+    expect(resolveSelectedPages("/backpacks,/uhmwpe-backpacks").map((p) => p.path)).toEqual([
+      "/backpacks",
+      "/uhmwpe-backpacks",
+    ]);
+    await expect(runSpeedCheck({ baseUrl: "http://127.0.0.1:1", pages: [] })).rejects.toThrow(/empty/i);
+  });
+
+  it("detects cloud, prints reference figures and drift, and avoids noisy 5% per-run AWS alarms", () => {
+    expect(detectRunnerCloud("Amazon EC2 m8id.xlarge")).toBe("AWS");
+    expect(detectRunnerCloud("Microsoft Corporation Virtual Machine")).toBe("Azure");
+    expect(detectRunnerCloud("")).toBe("Other");
+
+    // 22.10 vs 24.01 (-8.0%) occurred in 3/11 healthy AWS runs in gh-50: must NOT trigger a single-run warning.
+    const healthy = formatCalibrationSummary("AWS", 22.1, 16.89);
+    expect(healthy.line).toContain("cloud=AWS");
+    expect(healthy.line).toContain("ref 24.01");
+    expect(healthy.line).toContain("ref 16.72");
+    expect(healthy.line).toContain("-8.0%");
+    expect(healthy.warning).toBeUndefined();
+
+    // Severe single-run AWS shift (>12%) triggers an immediate warning.
+    const severe = formatCalibrationSummary("AWS", 20.5, 16.72);
+    expect(severe.warning).toMatch(/drift/i);
+
+    // Multi-run AWS median drift (>5% over >=10 AWS runs) triggers the steady drift warning.
+    const gh50AwsHealthy = [22.75, 23.27, 24.57, 23.4, 24.2, 22.1, 25.04, 23.08, 22.46, 23.68, 24.01].map((b) => ({
+      calBlinkMs: b,
+      calJsMs: 16.51,
+    }));
+    expect(evaluateAwsDrift(gh50AwsHealthy)).toBeUndefined();
+
+    const drifted10 = Array.from({ length: 10 }, () => ({ calBlinkMs: 26.0, calJsMs: 16.72 }));
+    expect(evaluateAwsDrift(drifted10)).toMatch(/median drift/i);
+  });
+
+  it("retries a single missing-LCP load once per run, reports replacement before repeating, and fails on a second missing paint", async () => {
+    const replaced: Array<{ path: string; round: number }> = [];
+    const reported: Array<Array<{ path: string; round: number }>> = [];
+    let calls = 0;
+    const miss = () => new MissingLcpError("http://127.0.0.1:8828/uhmwpe-backpacks");
+    const ok = await measureWithSingleLcpRetry(
+      "/uhmwpe-backpacks",
+      1,
+      replaced,
+      async () => (++calls === 1 ? Promise.reject(miss()) : "reading"),
+      () => reported.push([...replaced]),
+    );
+    expect(ok).toBe("reading");
+    expect(calls).toBe(2);
+    expect(replaced).toEqual([{ path: "/uhmwpe-backpacks", round: 1 }]);
+    expect(reported).toEqual([[{ path: "/uhmwpe-backpacks", round: 1 }]]);
+
+    // When both loads miss LCP, the replacement is already reported before the repeat fails.
+    const both: Array<{ path: string; round: number }> = [];
+    const beforeFail: Array<Array<{ path: string; round: number }>> = [];
+    await expect(
+      measureWithSingleLcpRetry(
+        "/uhmwpe-backpacks",
+        1,
+        both,
+        () => Promise.reject(miss()),
+        () => beforeFail.push([...both]),
+      ),
+    ).rejects.toThrow(MissingLcpError);
+    expect(beforeFail).toEqual([[{ path: "/uhmwpe-backpacks", round: 1 }]]);
+
+    // A second missing paint in the same run fails without retrying; non-LCP errors never retry.
+    await expect(
+      measureWithSingleLcpRetry(
+        "/backpacks",
+        2,
+        replaced,
+        () => Promise.reject(miss()),
+        () => {},
+      ),
+    ).rejects.toThrow(MissingLcpError);
+    expect(replaced).toHaveLength(1);
+    const fresh: Array<{ path: string; round: number }> = [];
+    await expect(
+      measureWithSingleLcpRetry(
+        "/learn",
+        1,
+        fresh,
+        () => Promise.reject(new Error("HTTP 500")),
+        () => {},
+      ),
+    ).rejects.toThrow(/HTTP 500/);
+    expect(fresh).toEqual([]);
+  });
+
+  it("exits 0 with a warning and v2 shadow artifact in --warn-only mode on measurement error, crash, or watchdog timeout", () => {
+    const dir = mkdtempSync(join(tmpdir(), "speed-check-warn-"));
+    const cli = join(import.meta.dirname, "../src/cli/speed-check.ts");
+    const baseEnv = { ...process.env, GITHUB_ACTIONS: "" };
+    try {
+      const errArtifact = join(dir, "err.json");
+      const errProc = spawnSync(
+        "bun",
+        [cli, "--warn-only", "--pages", "/does-not-exist", "--artifact-out", errArtifact],
+        {
+          env: {
+            ...baseEnv,
+            SPEED_CHECK_HEAD_SHA: "a".repeat(40),
+            SPEED_CHECK_PR: "42",
+            SPEED_CHECK_EVENT: "pull_request",
+          },
+          encoding: "utf8",
+        },
+      );
+      expect(errProc.status).toBe(0);
+      expect(errProc.stdout).toContain("warning:");
+      const parsedErr = JSON.parse(readFileSync(errArtifact, "utf8")) as ShadowRunArtifact;
+      expect(parsedErr.version).toBe(2);
+      expect(parsedErr.ok).toBe(false);
+      expect(parsedErr.prNumber).toBe(42);
+      expect(parsedErr.errors.length).toBeGreaterThan(0);
+
+      const crashArtifact = join(dir, "crash.json");
+      const crashProc = spawnSync(
+        "bun",
+        [cli, "--warn-only", "--base-url", "http://127.0.0.1:1", "--artifact-out", crashArtifact],
+        {
+          env: {
+            ...baseEnv,
+            CHROME_PATH: "/nonexistent/chrome-binary-for-test",
+            SPEED_CHECK_HEAD_SHA: "b".repeat(40),
+            SPEED_CHECK_EVENT: "push",
+          },
+          encoding: "utf8",
+        },
+      );
+      expect(crashProc.status).toBe(0);
+      expect(crashProc.stdout).toContain("warning:");
+      const parsedCrash = JSON.parse(readFileSync(crashArtifact, "utf8")) as ShadowRunArtifact;
+      expect(parsedCrash.version).toBe(2);
+      expect(parsedCrash.ok).toBe(false);
+      expect(parsedCrash.errors.length).toBeGreaterThan(0);
+
+      // Watchdog timeout fires before the job limit, writes an error record, and exits 0.
+      // The browser is a stand-in that never answers: the unit-test job has no Chromium.
+      const hangArtifact = join(dir, "timeout.json");
+      const hungBrowser = join(dir, "hung-browser");
+      writeFileSync(hungBrowser, "#!/bin/sh\nexec sleep 10\n", { mode: 0o755 });
+      const hangProc = spawnSync(
+        "bun",
+        [
+          cli,
+          "--warn-only",
+          "--pages",
+          "/backpacks",
+          "--base-url",
+          "http://127.0.0.1:1",
+          "--artifact-out",
+          hangArtifact,
+        ],
+        {
+          env: {
+            ...baseEnv,
+            CHROME_PATH: hungBrowser,
+            SPEED_CHECK_TIMEOUT_MS: "1200",
+            SPEED_CHECK_HEAD_SHA: "c".repeat(40),
+            SPEED_CHECK_EVENT: "pull_request",
+            SPEED_CHECK_PR: "99",
+          },
+          encoding: "utf8",
+          timeout: 10_000,
+        },
+      );
+      expect(hangProc.status).toBe(0);
+      expect(hangProc.stdout).toContain("timeout");
+      const parsedHang = JSON.parse(readFileSync(hangArtifact, "utf8")) as ShadowRunArtifact;
+      expect(parsedHang.version).toBe(2);
+      expect(parsedHang.ok).toBe(false);
+      expect(parsedHang.errors.some((e) => e.includes("timeout"))).toBe(true);
+
+      // Real fallback writer retains known cloud, calibration, and replacedLoads.
+      const fallbackPath = join(dir, "fallback.json");
+      writeFallbackErrorArtifact(
+        fallbackPath,
+        {
+          runId: 124,
+          attempt: 1,
+          headSha: "a".repeat(40),
+          checkedOutSha: "b".repeat(40),
+          baseSha: "c".repeat(40),
+          event: "pull_request",
+          prNumber: 42,
+          cloud: "AWS",
+          cpuModel: "Intel Xeon 6975P-C",
+          calibration: { calBlinkMs: 24.1, calJsMs: 16.7 },
+          replacedLoads: [{ path: "/uhmwpe-backpacks", round: 1 }],
+        },
+        "no largest contentful paint recorded",
+      );
+      const fb = JSON.parse(readFileSync(fallbackPath, "utf8")) as ShadowRunArtifact;
+      expect({ ok: fb.ok, cloud: fb.cloud, b: fb.calBlinkMs, j: fb.calJsMs, r: fb.replacedLoads }).toEqual({
+        ok: false,
+        cloud: "AWS",
+        b: 24.1,
+        j: 16.7,
+        r: [{ path: "/uhmwpe-backpacks", round: 1 }],
+      });
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});

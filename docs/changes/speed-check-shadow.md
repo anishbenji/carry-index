@@ -1,0 +1,1 @@
+No change to the site. Pull requests and pushes to `main` now run the trace-based speed check and a single Lighthouse run in a separate shadow workflow (warnings only, 90-day result artifact) beside the existing three-run Lighthouse check, which continues to decide.
