@@ -34,6 +34,25 @@ const gapAfterList = (page: Page): Promise<number> =>
   });
 /** The slugs of the cards the HTML leaves out. */
 const later = (page: Page): Promise<string[]> => cards(page).evaluateAll((all) => all.slice(20).map((el) => el.id));
+const topOf = (el: Locator): Promise<number> =>
+  el.evaluate(
+    (el) =>
+      new Promise<number>((done) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => done(el.getBoundingClientRect().top))),
+      ),
+  );
+/** Where it is once the page has stopped moving. */
+const settled = async (el: Locator): Promise<number> => {
+  let last = Number.NaN;
+  await expect
+    .poll(async () => {
+      const was = last;
+      last = await topOf(el);
+      return last === was;
+    })
+    .toBe(true);
+  return last;
+};
 const openFilters = async (page: Page): Promise<void> => {
   await ready(page);
   await page.locator("[data-facets-open]").click();
@@ -156,23 +175,7 @@ test.describe("what the reader is looking at stays still when the cards join", (
         (el, block) => el.scrollIntoView({ block, behavior: "instant" }),
         fails ? ("start" as const) : ("center" as const),
       );
-      const settled = async (): Promise<number> => {
-        let last = Number.NaN;
-        await expect
-          .poll(async () => {
-            const was = last;
-            last = await anchor.evaluate(
-              (el) =>
-                new Promise<number>((done) =>
-                  requestAnimationFrame(() => requestAnimationFrame(() => done(el.getBoundingClientRect().top))),
-                ),
-            );
-            return last === was;
-          })
-          .toBe(true);
-        return last;
-      };
-      const before = await settled();
+      const before = await settled(anchor);
       const shifted = () => page.evaluate(() => (window as Window & { shifts?: number }).shifts ?? 0);
       const shiftsBefore = await shifted();
       // Where it is in every frame while the cards join, so a jump put right a frame later fails too.
@@ -192,7 +195,7 @@ test.describe("what the reader is looking at stays still when the cards join", (
       served.release();
       if (fails) await expect(page.locator("[data-later-load]")).toBeVisible();
       else await expect(full(page)).toHaveCount(30);
-      expect(Math.abs((await settled()) - before)).toBeLessThanOrEqual(1);
+      expect(Math.abs((await settled(anchor)) - before)).toBeLessThanOrEqual(1);
       expect(await page.evaluate(() => (window as Window & { moved?: number }).moved)).toBeLessThanOrEqual(1);
       if (!fails) expect((await shifted()) - shiftsBefore).toBe(0);
     });
@@ -232,6 +235,7 @@ test("a reader who loads the cards from the keyboard is on a card they can see",
   await expect(load).toBeVisible();
   served.answer("data", "file");
   await load.focus();
+  await settled(load);
   const tops = () =>
     cards(page).evaluateAll((all) => Object.fromEntries(all.map((el) => [el.id, el.getBoundingClientRect().top])));
   const before = await tops();
@@ -327,25 +331,11 @@ test.describe("in a browser without scroll anchoring", () => {
       if (address.includes("?")) await page.locator("[data-facets-apply]").click();
       const anchor = page.locator(selector);
       await anchor.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
-      const top = () =>
-        anchor.evaluate(
-          (el) =>
-            new Promise<number>((done) =>
-              requestAnimationFrame(() => requestAnimationFrame(() => done(el.getBoundingClientRect().top))),
-            ),
-        );
-      let before = Number.NaN;
-      await expect
-        .poll(async () => {
-          const was = before;
-          before = await top();
-          return before === was;
-        })
-        .toBe(true);
+      const before = await settled(anchor);
       served.release();
       await expect(full(page)).toHaveCount(30);
       if (address.includes("?")) await expect(status(page)).not.toHaveText(/…$/);
-      for (let i = 0; i < 12; i++) expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(1);
+      for (let i = 0; i < 12; i++) expect(Math.abs((await topOf(anchor)) - before)).toBeLessThanOrEqual(1);
     });
   }
 });
