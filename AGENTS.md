@@ -111,9 +111,9 @@ They never wait on that work and never ride along with it.
 - Content is also the rows a new bag needs in `data/sources.yaml`, `data/brands.yaml` and `data/materials.yaml` and
   its line in `data/published-addresses.json`, for that bag only, and that bag's entries in the approved lists: bags and
   versions, pitches and fact totals in `packages/pipeline/test/public.test.ts`, and facts and sources in
-  `e2e/card-facts.spec.ts` and the lists it imports. Entries are only added. Removing or loosening any entry
-  or check is not content: it waits for the owner, with a reason. Unserved sketch files may be removed only
-  when the optimiser reports them as removed.
+  `e2e/card-facts.spec.ts` and the lists it imports. Entries are only added, and fact totals change by
+  exactly what the bag adds. Removing or loosening any entry or check is not content: it waits for the owner, with a
+  reason. Unserved sketch files may be removed only when the optimiser reports them as removed.
 - A pull request that touches anything else (components, build code, schema, budgets, CI) is not a content one: split
   that part out.
 - The full local check suite still runs and must pass. Review covers what changed for readers: before and after renders
