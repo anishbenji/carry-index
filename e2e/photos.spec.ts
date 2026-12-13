@@ -673,3 +673,36 @@ test("viewer settles horizontal scrolling and arrows when scrollend is unavailab
   await expect(dialog.getByRole("status")).toHaveText("3 of 12: Back");
   await expect(dialog.locator("li:not([inert]) figcaption")).toHaveText("Back");
 });
+
+test("the Superlite Daily gallery keeps the same drawing scale when the pair changes", async ({ page }) => {
+  await page.setViewportSize({ width: 412, height: 915 });
+  await syntheticGallery(page, "tortuga-superlite-daily");
+  await gotoReady(page, PHOTO_PAGE);
+  const draw = page.locator(".media .draw");
+  const scales: number[] = [];
+  for (const checked of [false, true]) {
+    await draw.locator(".vsw input").setChecked(checked);
+    scales.push(
+      ...(await draw
+        .locator("img:visible")
+        .evaluateAll((images) =>
+          images.map((img) => img.getBoundingClientRect().width / Number(img.getAttribute("width"))),
+        )),
+    );
+  }
+  expect(scales).toHaveLength(4);
+  expect(Math.max(...scales) / Math.min(...scales) - 1).toBeLessThan(0.015);
+});
+
+test("an unlisted photo returns 404 and reaches the console check", async ({ page }) => {
+  const problems = await watch(page);
+  await gotoReady(page, "/bags/aer-city-pack-2");
+  expect(problems).toEqual([]);
+  const missing = "/photos/example-maker/missing-abcd1234-640.avif";
+  const response = page.waitForResponse((r) => new URL(r.url()).pathname === missing);
+  await page.evaluate((src) => {
+    document.body.appendChild(new Image()).src = src;
+  }, missing);
+  expect((await response).status()).toBe(404);
+  await expect.poll(() => problems).toContainEqual(expect.stringContaining("404"));
+});

@@ -150,6 +150,14 @@ div.card .media .draw .dviews {
     gap: 0.375rem;
     zoom: 1.04;
   }
+  /* No height ruler on the reverse pair. Both pairs must fit before flex shrinks either independently.
+     The widest reverse pair is 297px plus 24px of padding and a 6px gap, in an 86% panel. */
+  div.card .draw .v-bi {
+    padding-inline: 0.75rem;
+  }
+  div.card .media .draw .dviews {
+    zoom: min(1.04, 86cqw / 328px);
+  }
 }
 @media (max-width: 409px) {
   div.card .draw .dviews {

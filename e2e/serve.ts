@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { seal } from "../packages/deploy/src/seal.ts";
 import { PUBLIC_SITE } from "../packages/deploy/src/workers.ts";
+import { addPhotoAssets } from "./photo-assets.ts";
 
 /**
  * Serves the built site for the end-to-end tests exactly as it would deploy: the deploy gate's own `seal` copies
@@ -23,6 +24,12 @@ if (!sealed.ok) {
   process.exit(1);
 }
 const { dir, configPath } = sealed.bundle;
+try {
+  await addPhotoAssets(repo, sealed.bundle.siteDir);
+} catch (error) {
+  rmSync(dir, { recursive: true, force: true });
+  throw error;
+}
 const wrangler = Bun.spawn(
   [
     `${repo}node_modules/.bin/wrangler`,
