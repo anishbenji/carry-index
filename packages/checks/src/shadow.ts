@@ -15,7 +15,7 @@ import {
 } from "./lighthouse.ts";
 import { spawnGroup } from "./process-group.ts";
 import type { SiteSnapshot } from "./site-fingerprint.ts";
-import { isValidServedPath } from "./site-fingerprint.ts";
+import { isDrawingVersion, isValidServedPath } from "./site-fingerprint.ts";
 import type { PageSpeedResult, ReplacedLoad, RunnerCloud, SpeedCheckResult } from "./speed-check.ts";
 import { SPEED_CHECK_CONSTANTS } from "./speed-check.ts";
 
@@ -148,7 +148,8 @@ function resolveServedFile(files: ReadonlyMap<string, string>, rawUrl: string, o
   } catch {
     return null;
   }
-  if (parsed.origin !== origin || parsed.search !== "") return null;
+  if (parsed.origin !== origin) return null;
+  if (parsed.search !== "" && !isDrawingVersion(parsed, (file) => files.get(file))) return null;
   if (/%2f|%5c/i.test(parsed.pathname)) return null;
   let dec = "";
   try {

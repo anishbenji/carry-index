@@ -156,7 +156,7 @@ async function measure(scope: Locator, code: string): Promise<Measured[]> {
     for (const el of els as HTMLImageElement[]) {
       if (!el.checkVisibility()) continue;
       // By file, not alt text: a listing card's drawings are illustrations with an empty alt.
-      const view = /-sketch-(front|side|back|iso)\.svg$/.exec(el.getAttribute("src") ?? "")?.[1];
+      const view = /-sketch-(front|side|back|iso)\.svg\?v=[0-9a-f]{6}$/.exec(el.getAttribute("src") ?? "")?.[1];
       if (view !== "front" && view !== "side" && view !== "back" && view !== "iso") continue;
       const box = boxes[view];
       if (!box) continue;
@@ -277,8 +277,8 @@ test("each illustrated listing card draws its side view beside the front, to the
     const images = draw.locator("img");
     await expect(images).toHaveCount(Object.keys(SETS[slug] ?? {}).length);
     const pair = draw.locator(".v-fs img");
-    await expect(pair.first()).toHaveAttribute("src", `/drawings/${code}/sketch/${code}-sketch-front.svg`);
-    await expect(pair.nth(1)).toHaveAttribute("src", `/drawings/${code}/sketch/${code}-sketch-side.svg`);
+    await expect(pair.first()).toHaveAttribute("src", SETS[slug]?.front.src ?? "");
+    await expect(pair.nth(1)).toHaveAttribute("src", SETS[slug]?.side.src ?? "");
     for (const image of await images.all()) {
       await expect(image).toHaveAttribute("alt", "");
       await expect(image).toHaveAttribute("width", /^[1-9]\d*$/);
@@ -362,7 +362,10 @@ test("each bag page's front, side and back views stand their bodies on one base 
     const named = await page
       .locator(".spec-sheet .draw img")
       .evaluateAll((els) =>
-        els.map((el) => [/-sketch-(\w+)\.svg$/.exec(el.getAttribute("src") ?? "")?.[1], el.getAttribute("alt")]),
+        els.map((el) => [
+          /-sketch-(\w+)\.svg\?v=[0-9a-f]{6}$/.exec(el.getAttribute("src") ?? "")?.[1],
+          el.getAttribute("alt"),
+        ]),
       );
     expect(named.length, `bag page ${code}: drawings`).toBeGreaterThanOrEqual(2);
     for (const [view, alt] of named) {
