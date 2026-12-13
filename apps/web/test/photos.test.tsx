@@ -85,13 +85,13 @@ it("uses house-style quotes in photo descriptions, short labels and credits", ()
   const photo = {
     ...PHOTO,
     alt: "Maker's pack",
-    tile_label: "36L shown",
+    tile_label: "Maker's pack · 36L shown",
     viewer_caption: "Maker's pack · 36L shown",
     credit_text: "Maker's photographs",
   };
   const model = { ...CATALOGUE.models[0], photos: [photo] } as PublicModel;
   const dispose = render(() => <BagCard model={model} drawing={undefined} />, root);
-  expect(root.querySelector(".photo-label")?.textContent).toBe("36L shown");
+  expect(root.querySelector(".photo-label")?.textContent).toBe("Maker’s pack · 36L shown");
   expect(root.querySelector("picture img")?.getAttribute("alt")).toBe("Maker’s pack");
   expect(root.querySelector(".media a[data-viewer]")?.getAttribute("data-caption")).toBe("Maker’s pack · 36L shown");
   expect(root.querySelector(".gallery-credit")?.textContent).toContain("Maker’s photographs");
