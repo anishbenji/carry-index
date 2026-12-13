@@ -878,6 +878,21 @@ describe("staticSite", () => {
     expect(checkHeaders(site, { requireFile: true })).toEqual([]);
   }, 30_000);
 
+  it("gives every drawing address in the built site the hash of the file it points to", async () => {
+    const { sources, generate } = await started();
+    generate({ [sheet.fileName]: sheet });
+    const addresses = new Set<string>();
+    for (const [name, text] of sources) {
+      if (name === "_headers" || name.endsWith(".svg")) continue;
+      for (const [address] of text.matchAll(/\/drawings\/[^"'()\s<>&]+/g)) addresses.add(address);
+    }
+    const expected = [...sources]
+      .filter(([name]) => name.startsWith("drawings/"))
+      .map(([name, svg]) => `/${name}?v=${createHash("sha256").update(svg).digest("hex").slice(0, 6)}`);
+    expect(expected.length).toBeGreaterThan(0);
+    expect(addresses).toEqual(new Set(expected));
+  }, 30_000);
+
   it("inlines the bag sheet into bag pages and writes every sheet as served beside the output folder (P-8)", async () => {
     const { emitted, sources, generate, out } = await started();
     const bagSheet = {
