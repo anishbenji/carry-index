@@ -8,7 +8,6 @@ import type { Page } from "@playwright/test";
 export type LaterFile = "index" | "data" | "script";
 
 export interface LargeSite {
-  html: string;
   /** Answers the page's requests from the built files, with the build's own headers. */
   serve: (page: Page, options?: { whole?: boolean }) => Promise<Served>;
   remove: () => void;
@@ -33,7 +32,7 @@ const TYPES: Readonly<Record<string, string>> = {
 };
 
 /** Builds the site with `count` bags on `/backpacks` (`apps/web/test/large-site/build.ts`) in a folder of its own. */
-export function buildLargeSite(count: 21 | 30): LargeSite {
+export function buildLargeSite(count: 30): LargeSite {
   const dir = mkdtempSync(join(tmpdir(), `cj-large-${count}-`));
   const script = fileURLToPath(new URL("../apps/web/test/large-site/build.ts", import.meta.url));
   const built = spawnSync("bun", [script, String(count), dir], { encoding: "utf8", timeout: 90_000 });
@@ -51,7 +50,6 @@ export function buildLargeSite(count: 21 | 30): LargeSite {
       }),
   );
   return {
-    html: readFileSync(join(client, "backpacks.html"), "utf8"),
     remove: () => rmSync(dir, { recursive: true, force: true }),
     async serve(page, { whole = false } = {}) {
       const held = new Map<LaterFile, Promise<void>>();

@@ -8,7 +8,7 @@
   {
     "file": "large-list.spec.ts",
     "title": "with data saver on, a button that does not print brings the rest, and then a print holds every card",
-    "reason": "Counts the files asked for, then what a print holds. Data saver and printing do not depend on the theme, and a print has its own page width.",
+    "reason": "Counts the files asked for, then what a print holds. Neither, nor what is visible in print, depends on the theme or the size of the screen.",
     "proof": "13 Dec 2026, large lists: fetching the cards in spite of data saver failed 3 of 3 in all four setups; with no break it passed in all four."
   },
   {
