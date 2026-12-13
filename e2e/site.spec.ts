@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import type { CDPSession, Page, Request } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { readPhotos } from "../packages/pipeline/src/catalogue.ts";
 import { gotoReady, watch } from "./ready.ts";
 
 /** The listing's route (ADR-0023). */
@@ -243,8 +244,7 @@ test("nothing but the page, the font and the page's own images starts before the
   await page.goto(LISTING);
   // What may start before LCP, besides the page itself (ADR-0017 as ADR-0050, its amendment and ADR-0051 set it):
   // - the listing, text-led: the font, nothing else;
-  // - a bag page, image-led: the font and the sketches the page loads at once (the LCP sketch, counted, and the
-  //   other one above the fold, not counted, as ADR-0051 has it); a lazy image would not be allowed;
+  // - a bag page: the font, both eager sketches, and its own lazy gallery photos after both sketches;
   // - a fabric note, text-led: the font and the note's own figure files. Measured on 3 Dec 2026, the note's first
   //   figure, which the build loads at once as it may be on a large screen's first view (`apps/web/build/notes.ts`),
   //   starts before the text LCP on every run, and a lazy figure in reach starts within a few ms either side of it.
@@ -254,6 +254,9 @@ test("nothing but the page, the font and the page's own images starts before the
   // the icons, any file of another origin. Headless Chromium requests no favicon, so it is not in the lists.
   // Each list is read from the markup ADR-0051 names, never from the page's images at large, so an unrelated image
   // (a badge, a card sketch, an icon) that starts before LCP fails even when it loads at once.
+  const photos = readPhotos(process.cwd())
+    .filter((photo) => `/bags/${photo.bag}` === bag)
+    .map((photo) => photo.path);
   const pages = [
     { path: LISTING, images: "none" },
     { path: "/backpacks", images: "none" },
@@ -384,6 +387,22 @@ test("nothing but the page, the font and the page's own images starts before the
       ).toEqual([]);
       const allowed = await allowedImages(images);
       expectAllowed(path, images, allowed);
+      if (images === "sketches") {
+        const gallery = await page.evaluate(() => {
+          const views = [...document.querySelectorAll("main figure.draw > .v-fs img")];
+          return [...document.querySelectorAll<HTMLImageElement>("main .media .photos li picture img")].map((img) => ({
+            url: img.currentSrc || img.src,
+            loading: img.loading,
+            afterViews: views.every((view) => view.compareDocumentPosition(img) & Node.DOCUMENT_POSITION_FOLLOWING),
+          }));
+        });
+        for (const photo of gallery) {
+          expect(photo.loading, photo.url).toBe("lazy");
+          expect(photo.afterViews, photo.url).toBe(true);
+          expect(photos, path).toContain(new URL(photo.url).pathname);
+          allowed.push(photo.url);
+        }
+      }
       const early = resources.filter((entry) => entry.start < slow.lcp);
       const unexpected = early
         .filter((entry) => {

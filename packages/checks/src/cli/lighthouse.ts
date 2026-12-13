@@ -53,6 +53,8 @@ import { REPO_ROOT } from "./root.ts";
  *   TBT to warnings (all pages for `main`/`live`, or per-page when loaded files, `_redirects`, config and normalized
  *   `_headers` match `<file>`; docs/adr/amendments/0017-speed-budgets-page-by-page.md). Every other check fails.
  *
+ *   The live photo bag still fails at 300 ms for LCP minus TTFB.
+ *
  * Any other argument exits with 2 before anything starts (`parseLighthouseArgs`).
  *
  * Either way, every Lighthouse run uses `../lighthouse-config.ts` (`collectArgs`): only the four categories the gate

@@ -2234,11 +2234,37 @@ describe("pagesToMeasure", () => {
     expect(collectArgs("https://carryjournal.com", [], pages)).toContain("--url=https://carryjournal.com/bags/pack-a");
   });
 
+  it("judges the live photo bag as text, warns at 100 ms and fails at 300 ms", () => {
+    const bag = pagesToMeasure(true, [photo("pack-a")]).at(-1);
+    if (!bag) throw new Error("missing photo page");
+    const measure = (ms: number) =>
+      evaluatePage(
+        bag,
+        [0, 1, 2].map(() => readRun(lhr(bag.path, { afterTtfb: [ms] }))),
+        undefined,
+        {
+          live: true,
+          warnReason: "live",
+        },
+      );
+    expect(measure(99)).toMatchObject({ ok: true, warnings: [] });
+    for (const ms of [100, 299]) {
+      expect(measure(ms)).toMatchObject({ ok: true, warnings: [expect.stringContaining("LCP minus TTFB")] });
+    }
+    expect(measure(300)).toMatchObject({
+      ok: false,
+      warnings: [],
+      failures: [expect.stringContaining("LCP minus TTFB")],
+    });
+  });
+
   it("adds none without photos, on the local build, or when the page is measured already", () => {
     const bag = LIGHTHOUSE_PAGES.find((page) => page.path.startsWith("/bags/"))?.path ?? "";
     expect(pagesToMeasure(true, [])).toEqual(LIGHTHOUSE_PAGES);
     expect(pagesToMeasure(false, [photo("pack-a")])).toEqual(LIGHTHOUSE_PAGES);
-    expect(pagesToMeasure(true, [photo(bag.replace("/bags/", ""))])).toEqual(LIGHTHOUSE_PAGES);
+    expect(pagesToMeasure(true, [photo(bag.replace("/bags/", ""))])).toEqual(
+      LIGHTHOUSE_PAGES.map((page) => (page.path === bag ? { ...page, photoBag: true } : page)),
+    );
   });
 });
 
