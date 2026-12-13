@@ -385,7 +385,8 @@ body box", so a redrawn view must be measured again. So does a scaled view witho
 approves that view) or a code in either table that `DRAWINGS` does not map. A view the catalogue refuses is never loaded, so its box
 and factor do nothing. The ¾ views are never measured or moved (drawn in perspective), nor is the
 Superlite back (its hip belt hides the base). The drawing files are not changed. The card's height line is as long as
-the published height whatever the front view's factor: a hidden `<svg>` strut of that height sets it. Each width and
+the published height whatever the front view's factor: a hidden `<svg>` strut of that height sets it. It stands at
+the foot of the image box on the front and the back alike. Each width and
 depth line is as long as the size it states at that same scale, and is centred on the bag's body, not on the image:
 `BODY_CENTRES` in `src/drawings.ts` records the body's middle in each front, side and back view, and the drawing's
 width it was measured on (13 Dec 2026). Side pockets count as body; handles, straps, buckles, zip pulls, bungee cords

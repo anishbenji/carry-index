@@ -1,4 +1,4 @@
-/* Custom properties: --bg base gap, --ht ruler height, --hang back hang, --vs view shift, --va view aspect, --drop rule drop,
+/* Custom properties: --ht ruler height, --hang back hang, --vs view shift, --va view aspect, --drop rule drop,
    --z drawing zoom, --show backpack drawing display, --mz minimum drawing zoom, --pair drawing pair width,
    --ig drawing iso gap, --r rule, --fa front aspect, --fs front shift, --sa side aspect, --ss side shift,
    --ba back aspect, --bs back shift, --ia iso aspect, --is iso shift, --dim ink soft, --l line, --in ink, --s
@@ -1055,9 +1055,6 @@ th[aria-sort="descending"] .sort-ind::after {
   grid-area: 1 / 1;
   aspect-ratio: var(--va);
   height: auto;
-}
-.listing-draw .view-back .dh {
-  bottom: calc(var(--bg, 0px) * var(--z, 1));
 }
 .listing-draw .view-back .im {
   margin-bottom: var(--drop);
