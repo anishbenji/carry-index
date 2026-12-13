@@ -793,6 +793,7 @@ export function loadDrawings(
   models: readonly { slug: string; drawings: readonly { view: string; file: string }[] }[],
   bodyBoxes: Readonly<Record<string, Partial<Record<View, BodyBox>>>> = BODY_BOXES,
   scaledViews: Readonly<Record<string, readonly View[]>> = SCALED_VIEWS,
+  bodyCentres: typeof BODY_CENTRES = BODY_CENTRES,
 ): {
   sets: Record<string, DrawingSet>;
   files: Map<string, string>;
@@ -803,11 +804,14 @@ export function loadDrawings(
   for (const [name, table] of [
     ["BODY_BOXES", bodyBoxes],
     ["SCALED_VIEWS", scaledViews],
+    ["BODY_CENTRES", bodyCentres],
   ] as const) {
     for (const code of Object.keys(table)) {
       if (!codes.has(code)) throw new Error(`${name} lists "${code}", which is not a drawing set in DRAWINGS`);
     }
   }
+  // Without its middles a set's width and depth lines would sit under the sketch, straps and all.
+  for (const code of codes) if (!bodyCentres[code]) throw new Error(`the drawing set "${code}" is not in BODY_CENTRES`);
   // A scaled view must have a body box, or it would be drawn unscaled. Checked on the tables, whatever the catalogue
   // approves: a view it refuses is never drawn, so its box or listing does no harm, but the tables must still agree.
   for (const [code, views] of Object.entries(scaledViews)) {
@@ -864,7 +868,7 @@ export function loadDrawings(
           // The view's own box, checked against its drawing whether or not another view is compared with it (a side
           // box in a set whose other approved views have none).
           checkBodyBox(boxes, view, viewBox);
-          if (boxes) checkBodyCentre(BODY_CENTRES[code], view, viewBox[2]);
+          if (boxes) checkBodyCentre(bodyCentres[code], view, viewBox[2]);
           const scale = scaled ? bodyScale(boxes, view, viewBox, sideViewBox) : 1;
           // Checked even where the view is not scaled, so every box in the table is checked against its drawing.
           if (!scaled) bodyScale(boxes, view, viewBox, sideViewBox);

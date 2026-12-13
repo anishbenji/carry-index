@@ -1606,6 +1606,11 @@ describe("loadDrawings: the body tables must match the drawings", () => {
       /SCALED_VIEWS.*nope.*DRAWINGS/,
     );
   });
+
+  it("stops on a drawing set whose body middles were never measured", () => {
+    const { mmtm, ...rest } = BODY_CENTRES;
+    expect(() => loadDrawings(REPO, approvals(REPO), BODY_BOXES, SCALED_VIEWS, rest)).toThrow(/"mmtm".*BODY_CENTRES/);
+  });
 });
 
 describe("loadDrawings: base alignment", () => {

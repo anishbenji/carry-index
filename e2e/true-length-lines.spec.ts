@@ -45,7 +45,6 @@ function lines(centres: typeof CENTRES) {
         centre: line.left + line.width / 2 - (box.left + box.width * (centres[slug]?.[name] ?? Number.NaN)),
         label: words.left + words.width / 2 - (line.left + line.width / 2),
         rows: words.height / Number.parseFloat(getComputedStyle(rule).lineHeight),
-        above: line.top - box.bottom,
         touching: [...near, ...[...draw.querySelectorAll("img")].map((img) => img.getBoundingClientRect())].filter(
           (r) =>
             r.width > 0 &&
