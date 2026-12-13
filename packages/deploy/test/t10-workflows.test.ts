@@ -2664,7 +2664,7 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
     "  base_file=$(mktemp)",
     `  trap 'rm -f "$base_file"' EXIT`,
     `  printf '%s\\n' "$BASE_SITE" > "$base_file"`,
-    '  bun run lighthouse --base-site "$base_file"',
+    '  bun run lighthouse --base-site "$base_file" --base-root "$BASE_DIR"',
     "else",
     `  if [ "\${EVENT_NAME:-}" = pull_request ]; then`,
     `    echo "lighthouse: base could not be compared (\${BASE_REASON:-missing or empty base build list}); the two speed budgets will fail as today"`,
@@ -2696,6 +2696,7 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
       "node packages/deploy/src/bin.ts check apps/web/dist/client",
       "bun x playwright install --with-deps chromium",
       LOCAL_STEP,
+      "base-cleanup",
     ]);
     const found = steps.filter(runsLighthouse);
     expect(found).toHaveLength(1);
@@ -2706,11 +2707,17 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
       EVENT_NAME: expr("github.event_name"),
       REF: expr("github.ref"),
       BASE_SITE: expr("steps.base-fingerprint.outputs.base_site"),
+      BASE_DIR: expr("steps.base-install.outputs.base_dir"),
       BASE_REASON: expr("steps.base-fingerprint.outputs.reason"),
     });
     expect(step.shell).toBe("bash");
-    // Nine runs take a few minutes; a hung Chromium stops here instead of at the job's limit.
-    expect((step as Step & { "timeout-minutes"?: number })["timeout-minutes"]).toBe(10);
+    // First pass plus up to 15 minutes for paired comparison against base; job timeout covers setup and step.
+    expect((step as Step & { "timeout-minutes"?: number })["timeout-minutes"]).toBe(22);
+    expect((lighthouse as Job & { "timeout-minutes"?: number })["timeout-minutes"]).toBe(32);
+    const cleanup = steps[steps.length - 1] as Step;
+    expect(cleanup.id).toBe("base-cleanup");
+    expect(cleanup.if).toBe("always()");
+    expect(cleanup.env).toStrictEqual({ BASE_DIR: expr("steps.base-install.outputs.base_dir") });
   });
 
   test("the lighthouse job runs it once on the live origin with Chrome's path and the deploy confirmation timestamp in env", () => {
@@ -3303,7 +3310,7 @@ const COMMAND_LINES: Record<string, string[]> = {
     "node packages/deploy/src/bin.ts check apps/web/dist/client",
     "bun x playwright install --with-deps chromium",
     "bun run lighthouse --warn-speed-budgets main",
-    'bun run lighthouse --base-site "$base_file"',
+    'bun run lighthouse --base-site "$base_file" --base-root "$BASE_DIR"',
     "bun run lighthouse",
   ],
   "ci.yml script-contract": [
@@ -3799,7 +3806,7 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
         "  base_file=$(mktemp)",
         `  trap 'rm -f "$base_file"' EXIT`,
         `  printf '%s\\n' "$BASE_SITE" > "$base_file"`,
-        '  bun run lighthouse --base-site "$base_file"',
+        '  bun run lighthouse --base-site "$base_file" --base-root "$BASE_DIR"',
         "else",
         `  if [ "\${EVENT_NAME:-}" = pull_request ]; then`,
         `    echo "lighthouse: base could not be compared (\${BASE_REASON:-missing or empty base build list}); the two speed budgets will fail as today"`,
@@ -3809,9 +3816,14 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
         "  bun run lighthouse",
         "fi",
       ].join("\n"),
+      "base-cleanup",
     ]);
     for (const step of steps) {
-      expect(step.if, `lighthouse ${step.name ?? step.uses ?? ""}`).toBeUndefined();
+      if (step.id === "base-cleanup") {
+        expect(step.if, "lighthouse base-cleanup").toBe("always()");
+      } else {
+        expect(step.if, `lighthouse ${step.name ?? step.uses ?? ""}`).toBeUndefined();
+      }
     }
     expect(steps[0]?.with?.["persist-credentials"]).toBe(false);
   });
@@ -3838,7 +3850,7 @@ describe("T10 ci.yml's lighthouse job enforces the loaded-files page rule (ADR-0
     expect(found, `step id ${id}`).toHaveLength(1);
     return found[0] as Step;
   };
-  const lhStep = (): Step => lhSteps()[lhSteps().length - 1] as Step;
+  const lhStep = (): Step => lhSteps().find((step) => /\blighthouse\b/.test(step.run ?? "")) as Step;
 
   /** Parses `key=value` lines written to a mock GITHUB_OUTPUT file. */
   function readOutputs(path: string): Record<string, string | undefined> {
@@ -3965,8 +3977,8 @@ describe("T10 ci.yml's lighthouse job enforces the loaded-files page rule (ADR-0
       expect(r2.status).toBe(0);
       const o2 = readOutputs(out2);
       expect(o2.base_site).toBe(SNAP_A);
-      // Base temp folder is cleaned up after recording.
-      expect(existsSync(o1.base_dir ?? "")).toBe(false);
+      // Base temp folder stays available for paired comparison until base-cleanup runs.
+      expect(existsSync(o1.base_dir ?? "")).toBe(true);
 
       const argsFile = join(out.root, "lh-args");
       const copyFile = join(out.root, "lh-base-copy");
@@ -3977,6 +3989,7 @@ describe("T10 ci.yml's lighthouse job enforces the loaded-files page rule (ADR-0
           EVENT_NAME: "pull_request",
           REF: "refs/pull/96/merge",
           BASE_SITE: o2.base_site ?? "",
+          BASE_DIR: o1.base_dir ?? "",
           BASE_REASON: o2.reason ?? "",
           STUB_LH_ARGS: argsFile,
           STUB_LH_COPY: copyFile,
@@ -3985,11 +3998,18 @@ describe("T10 ci.yml's lighthouse job enforces the loaded-files page rule (ADR-0
       );
       expect(r3.status).toBe(0);
       const argsText = readFileSync(argsFile, "utf8").trim();
-      expect(argsText).toMatch(/^run lighthouse --base-site \S+$/);
-      const passedPath = argsText.split(" ").at(-1) ?? "";
+      expect(argsText).toMatch(/^run lighthouse --base-site \S+ --base-root \S+$/);
+      const argsParts = argsText.split(" ");
+      const passedPath = argsParts[3] ?? "";
+      const passedRoot = argsParts[5] ?? "";
+      expect(passedRoot).toBe(o1.base_dir);
       expect(readFileSync(copyFile, "utf8").trim()).toBe(SNAP_A);
       // Temp file passed to --base-site is removed on step exit.
       expect(existsSync(passedPath)).toBe(false);
+
+      const r4 = runStep(byId("base-cleanup"), repo.root, { BASE_DIR: o1.base_dir ?? "" }, path);
+      expect(r4.status).toBe(0);
+      expect(existsSync(o1.base_dir ?? "")).toBe(false);
     } finally {
       repo.cleanup();
       out.cleanup();

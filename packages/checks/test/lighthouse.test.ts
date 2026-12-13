@@ -17,10 +17,16 @@ import type { LighthousePage } from "../src/lighthouse.ts";
 import {
   answersOk,
   baseUrlFromArgs,
+  builtPageExists,
+  COMPARE_ROUNDS,
   chromeFlags,
   collectArgs,
   collectFailureLines,
+  compareCollectArgs,
+  comparePageWithBase,
+  compareUrls,
   evaluatePage,
+  judgeComparedCheck,
   LIGHTHOUSE_CONFIG,
   LIGHTHOUSE_PAGES,
   lhciEnv,
@@ -45,6 +51,7 @@ import {
   speedBudgetMode,
   WITHHELD_PATH,
   waitForOk,
+  warnableFailures,
   warningAnnotation,
 } from "../src/lighthouse.ts";
 import { RECORDED_HEADERS, RESPONSE_BODIES_AUDIT } from "../src/lighthouse-audit.ts";
@@ -1045,7 +1052,7 @@ describe("liveServerResponseRuleApplies", () => {
       );
     expect(calls).toEqual([
       ["ci.yml", "--warn-speed-budgets main", true, false],
-      ["ci.yml", "--base-site $base_file", true, false],
+      ["ci.yml", "--base-site $base_file --base-root $BASE_DIR", true, false],
       ["ci.yml", "", true, false],
       [
         "deploy-public.yml",
@@ -4119,6 +4126,221 @@ describe("pageUnchangedFromBase and loadBaseSite", () => {
       const old = loadBaseSite(legacy);
       expect(old.ok).toBe(false);
       if (!old.ok) expect(old.reason).toMatch(/old whole-site fingerprint/i);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("paired speed-budget comparison against base (ADR-0017 amendment)", () => {
+  const BASE_ORIGIN = "http://127.0.0.1:8829";
+  const three = (path: string, extra: Synthetic = {}) => [0, 1, 2].map(() => readRun(lhr(path, extra)));
+
+  const makeCompareRuns = (path: string, values: readonly number[], field: "afterTtfb" | "tbt") =>
+    values.map((v) => readRun(lhr(path, field === "afterTtfb" ? { afterTtfb: [v] } : { tbt: v })));
+
+  it("fails when over budget and 21 ms slower than base, and prints both medians and all ten values", () => {
+    const target = page("fabric note");
+    const first = three(target.path, { afterTtfb: [120] });
+    const pr = makeCompareRuns(target.path, [105, 110, 111, 115, 120], "afterTtfb"); // median 111
+    const base = makeCompareRuns(target.path, [85, 88, 90, 92, 95], "afterTtfb"); // median 90 (+21 ms)
+    const res = comparePageWithBase(target, first, pr, base);
+    expect(res.ok).toBe(false);
+    expect(res.warnings).toEqual([]);
+    expect(res.failures).toHaveLength(1);
+    expect(res.failures[0]).toContain("PR median 111 ms vs base median 90 ms (+21 ms");
+    expect(res.failures[0]).toContain("PR 105 ms, 110 ms, 111 ms, 115 ms, 120 ms");
+    expect(res.failures[0]).toContain("base 85 ms, 88 ms, 90 ms, 92 ms, 95 ms");
+  });
+
+  it("warns when over budget and exactly 20 ms slower than base, printing both medians and all ten values", () => {
+    const target = page("fabric note");
+    const first = three(target.path, { afterTtfb: [120] });
+    const pr = makeCompareRuns(target.path, [105, 108, 110, 114, 118], "afterTtfb"); // median 110
+    const base = makeCompareRuns(target.path, [85, 88, 90, 92, 95], "afterTtfb"); // median 90 (+20 ms)
+    const res = comparePageWithBase(target, first, pr, base);
+    expect(res.ok).toBe(true);
+    expect(res.failures).toEqual([]);
+    expect(res.warnings).toHaveLength(1);
+    expect(res.warnings[0]).toContain("PR median 110 ms vs base median 90 ms (+20 ms");
+    expect(res.warnings[0]).toContain("PR 105 ms, 108 ms, 110 ms, 114 ms, 118 ms");
+    expect(res.warnings[0]).toContain("base 85 ms, 88 ms, 90 ms, 92 ms, 95 ms");
+  });
+
+  it("passes when the PR median is under budget, even if more than 20 ms above base", () => {
+    const target = page("fabric note");
+    const first = three(target.path, { afterTtfb: [115] });
+    const pr = makeCompareRuns(target.path, [90, 94, 95, 97, 99], "afterTtfb"); // median 95 (< 100)
+    const base = makeCompareRuns(target.path, [60, 65, 70, 72, 74], "afterTtfb"); // median 70 (+25 ms)
+    const res = comparePageWithBase(target, first, pr, base);
+    expect(res.ok).toBe(true);
+    expect(res.failures).toEqual([]);
+    expect(res.warnings).toEqual([]);
+    expect(res.lines.join("\n")).toContain(
+      "pass LCP minus TTFB (compared with base): PR median 95 ms vs base median 70 ms",
+    );
+  });
+
+  it("fails when exactly on the budget (100 ms LCP-TTFB or 50 ms TBT) and 21 ms slower than base", () => {
+    const target = page("fabric note");
+    const lcpFirst = three(target.path, { afterTtfb: [100] });
+    const lcpPr = makeCompareRuns(target.path, [98, 99, 100, 101, 102], "afterTtfb"); // median 100 (!pass)
+    const lcpBase = makeCompareRuns(target.path, [77, 78, 79, 80, 81], "afterTtfb"); // median 79 (+21 ms)
+    expect(comparePageWithBase(target, lcpFirst, lcpPr, lcpBase).ok).toBe(false);
+
+    const tbtFirst = three(target.path, { tbt: 50 });
+    const tbtPr = makeCompareRuns(target.path, [48, 49, 50, 51, 52], "tbt"); // median 50 (!pass)
+    const tbtBase = makeCompareRuns(target.path, [27, 28, 29, 30, 31], "tbt"); // median 29 (+21 ms)
+    expect(comparePageWithBase(target, tbtFirst, tbtPr, tbtBase).ok).toBe(false);
+  });
+
+  it("fails and keeps the first-pass failure when comparison pairs are missing, fewer than 5, or more than 5", () => {
+    const target = page("fabric note");
+    const first = three(target.path, { afterTtfb: [115] });
+    const four = makeCompareRuns(target.path, [105, 108, 110, 112], "afterTtfb");
+    const five = makeCompareRuns(target.path, [105, 108, 110, 112, 114], "afterTtfb");
+    const six = makeCompareRuns(target.path, [105, 108, 110, 112, 114, 116], "afterTtfb");
+
+    for (const [pr, base] of [
+      [undefined, five],
+      [five, undefined],
+      [four, five],
+      [five, four],
+      [six, five],
+      [five, six],
+    ] as const) {
+      const res = comparePageWithBase(target, first, pr, base);
+      expect(res.ok).toBe(false);
+      expect(res.warnings).toEqual([]);
+      expect(res.failures[0]).toContain("LCP minus TTFB: 115 ms on representative run");
+    }
+
+    const check = warnableFailures(target, first)[0];
+    expect(check).toBeDefined();
+    if (check !== undefined) {
+      expect(judgeComparedCheck(target, check, [110, 110, 110, 110], [90, 90, 90, 90]).status).toBe("fail");
+      expect(judgeComparedCheck(target, check, [110, Number.NaN, 110, 110, 110], [90, 90, 90, 90, 90]).status).toBe(
+        "fail",
+      );
+      expect(judgeComparedCheck(target, check, [110, -1, 110, 110, 110], [90, 90, 90, 90, 90]).status).toBe("fail");
+    }
+  });
+
+  it("still fails when a non-timing budget fails on the same page, even if the timing comparison passes or warns", () => {
+    const target = page("fabric note");
+    const first = three(target.path, { afterTtfb: [120], cls: 0.02 });
+    const pr = makeCompareRuns(target.path, [108, 109, 110, 111, 112], "afterTtfb");
+    const base = makeCompareRuns(target.path, [98, 99, 100, 101, 102], "afterTtfb"); // +10 ms -> warns
+    const res = comparePageWithBase(target, first, pr, base);
+    expect(res.ok).toBe(false);
+    expect(res.warnings).toHaveLength(1);
+    expect(res.failures).toHaveLength(1);
+    expect(res.failures[0]).toContain("cumulative layout shift");
+
+    // Listing TBT is non-warnable; even if LCP-TTFB passes in comparison, listing TBT still fails.
+    const listing = page("listing");
+    const listingFirst = three(listing.path, { afterTtfb: [120], tbt: 55 });
+    const listingPr = makeCompareRuns(listing.path, [80, 82, 85, 86, 88], "afterTtfb");
+    const listingBase = makeCompareRuns(listing.path, [80, 82, 85, 86, 88], "afterTtfb");
+    const listingRes = comparePageWithBase(listing, listingFirst, listingPr, listingBase);
+    expect(listingRes.ok).toBe(false);
+    expect(listingRes.failures).toHaveLength(1);
+    expect(listingRes.failures[0]).toContain("total blocking time");
+  });
+
+  it("accepts --base-root only beside --base-site and refuses it alone or with live/warn flags", () => {
+    expect(parseLighthouseArgs(["--base-site", "/tmp/base.json", "--base-root", "/tmp/base"])).toEqual({
+      ok: true,
+      live: undefined,
+      warnReason: undefined,
+      baseSite: "/tmp/base.json",
+      baseRoot: "/tmp/base",
+    });
+    expect(parseLighthouseArgs(["--base-root", "/tmp/base", "--base-site", "/tmp/base.json"])).toEqual({
+      ok: true,
+      live: undefined,
+      warnReason: undefined,
+      baseSite: "/tmp/base.json",
+      baseRoot: "/tmp/base",
+    });
+    for (const bad of [
+      ["--base-root", "/tmp/base"],
+      ["--base-site", "/tmp/base.json", "--base-root"],
+      ["--base-site", "/tmp/base.json", "--base-root", ""],
+      ["--base-site", "/tmp/base.json", "--base-root", "--other"],
+      ["--base-site", "/tmp/base.json", "--base-root", "/tmp/a", "--base-root", "/tmp/b"],
+      ["--base-site", "/tmp/base.json", "--base-root", "/tmp/base", "--live"],
+      ["--base-root", "/tmp/base", "--live"],
+      ["--base-site", "/tmp/base.json", "--base-root", "/tmp/base", "--warn-speed-budgets", "live"],
+      ["--warn-speed-budgets", "live", "--base-root", "/tmp/base"],
+      [
+        "--base-site",
+        "/tmp/base.json",
+        "--base-root",
+        "/tmp/base",
+        "--base-url",
+        "https://example.com",
+        "--built",
+        "d",
+      ],
+      ["--base-url", "https://example.com", "--built", "d", "--base-root", "/tmp/base"],
+    ]) {
+      const res = parseLighthouseArgs(bad);
+      expect(res.ok, bad.join(" ")).toBe(false);
+    }
+  });
+
+  it("alternates base and PR order across five rounds in compareUrls and compareCollectArgs", () => {
+    const pages = [page("home"), page("fabric note")];
+    const urls = compareUrls(ORIGIN, BASE_ORIGIN, pages);
+    expect(urls).toHaveLength(COMPARE_ROUNDS * 2 * pages.length);
+    expect(urls.slice(0, 4)).toEqual([
+      `${BASE_ORIGIN}/`,
+      `${ORIGIN}/`,
+      `${BASE_ORIGIN}/fabrics/ultra`,
+      `${ORIGIN}/fabrics/ultra`,
+    ]);
+    expect(urls.slice(4, 8)).toEqual([
+      `${ORIGIN}/`,
+      `${BASE_ORIGIN}/`,
+      `${ORIGIN}/fabrics/ultra`,
+      `${BASE_ORIGIN}/fabrics/ultra`,
+    ]);
+    expect(urls.slice(8, 12)).toEqual(urls.slice(0, 4));
+    expect(urls.slice(12, 16)).toEqual(urls.slice(4, 8));
+    expect(urls.slice(16, 20)).toEqual(urls.slice(0, 4));
+
+    const flags = chromeFlags("darwin", {}, [ORIGIN, BASE_ORIGIN]);
+    const args = compareCollectArgs(ORIGIN, BASE_ORIGIN, flags, pages);
+    expect(args.slice(0, 3)).toEqual(["collect", "--no-lighthouserc", "--numberOfRuns=1"]);
+    expect(args.filter((a) => a.startsWith("--url="))).toEqual(urls.map((u) => `--url=${u}`));
+    expect(args).toContain(`--settings.configPath=${LIGHTHOUSE_CONFIG}`);
+    expect(args).toContain("--no-settings.enableErrorReporting");
+    expect(args.at(-1)).toBe(flags[0]);
+  });
+
+  it("allows exactly the two local origins in chromeFlags and refuses invalid or empty origin lists", () => {
+    const flags = chromeFlags("linux", { GITHUB_ACTIONS: "true", RUNNER_ENVIRONMENT: "github-hosted" }, [
+      ORIGIN,
+      BASE_ORIGIN,
+    ]);
+    expect(flags).toEqual([
+      '--settings.chromeFlags=--no-sandbox --host-resolver-rules="MAP * ~NOTFOUND, EXCLUDE 127.0.0.1" --proxy-server=http://egress-blocked.invalid --proxy-bypass-list="<-loopback>;http://127.0.0.1:8828;http://127.0.0.1:8829" --force-webrtc-ip-handling-policy=disable_non_proxied_udp --disable-quic --disable-blink-features=SharedWorker',
+    ]);
+    expect(() => chromeFlags("darwin", {}, [])).toThrow(/egress rules/);
+    expect(() => chromeFlags("darwin", {}, [ORIGIN, "https://a;b.example.com"])).toThrow(/egress rules/);
+  });
+
+  it("detects whether a measured page exists in a built folder (for new PR pages)", () => {
+    const dir = mkdtempSync(join(tmpdir(), "cj-lh-builtpage-"));
+    try {
+      mkdirSync(join(dir, "fabrics"), { recursive: true });
+      writeFileSync(join(dir, "index.html"), "<html/>");
+      writeFileSync(join(dir, "fabrics", "ultra.html"), "<html/>");
+      expect(builtPageExists(dir, "/")).toBe(true);
+      expect(builtPageExists(dir, "/fabrics/ultra")).toBe(true);
+      expect(builtPageExists(dir, "/fabrics/new-fabric")).toBe(false);
+      expect(builtPageExists(dir, "/../etc/passwd")).toBe(false);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
