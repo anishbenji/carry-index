@@ -84,9 +84,8 @@ Pull request 2 may be opened only once saved shadow runs reach all of the follow
 
 ### If the marks are missed
 
-Do not open pull request 2. Remove `.github/workflows/speed-check-shadow.yml` and the shadow runner, and fall back to
-either paying for one consistent fast runner tier (option 1b) or keeping structural/size/Lighthouse gates while moving
-load time to warn-only plus live real-user metrics (option 1c).
+Do not open pull request 2. Remove `.github/workflows/speed-check-shadow.yml` and the shadow runner; today's 3-run
+Lighthouse check stays as it is. Any other approach is a new decision for the owner.
 
 ### Exactly what pull request 2 will change (not yet applied)
 
