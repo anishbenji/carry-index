@@ -43,14 +43,14 @@ model:
     alt: "Black Superlite Daily at an angle, with the top handle and side pocket visible"
     credit_text: "Tortuga, edited"
     source_page: "https://www.tortugabackpacks.com/products/superlite-daily"
-    edits: "Badge removed, shadows adjusted and bag centred"
-    widths: [640,1600]
-    trim: {"left":175,"right":195}
+    edits: "Badge removed, shadows adjusted and blank edges cropped"
+    widths: [640,1264]
+    trim: {"left":0,"right":258}
     sha256:
-      avif: "d1c80640e14e73d0ac23d96367f73892c9304aafa2378d87383a445903e8fcbd"
-      webp: "5b390556882e5d023cdefe0e8602efe8bcd982fd112388bff34120552af9e9a5"
-      avif_large: "290c69f98f748df0cc59bedf3da5090150fabe7c8c5edfe63746425dd1bc5739"
-      webp_large: "5df2e3a811f38757d1ee800a031ad9862e7b427b6be8e081e34925b303b59435"
+      avif: "761b77728cba5cf51e31a1f2ff8062a95427516106cb48c76a49b7faafcc3591"
+      webp: "2cf9cdd310f20203b87ea576bc15636c085bfb38897c92df770da005cccba4b6"
+      avif_large: "97cb23877430a3f5c0ef396969e35d3fc2c0aa4355270c5046c0c69701b54ca6"
+      webp_large: "e64a6bbbba16a15d2a39622ae56435b57e535c156e1c6b8309e9852bc270c861"
   - file: "tortuga/t-sd-11"
     caption: "Tortuga's rounded figures"
     versions: ["superlite-daily"]

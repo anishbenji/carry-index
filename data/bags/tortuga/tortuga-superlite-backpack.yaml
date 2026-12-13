@@ -54,14 +54,14 @@ model:
     alt: "Black Superlite Backpack at an angle, with the side pocket and top handle visible"
     credit_text: "Tortuga, edited"
     source_page: "https://www.tortugabackpacks.com/products/superlite-backpack"
-    edits: "Badge removed, shadows adjusted and bag centred"
-    widths: [640,1600]
-    trim: {"left":52,"right":58}
+    edits: "Badge removed, shadows adjusted and blank edges cropped"
+    widths: [640,1392]
+    trim: {"left":156,"right":64}
     sha256:
-      avif: "52f5a2f43e70521ff5734a0cbcefc1e4099635f7d25636351ef32e69d5347a51"
-      webp: "684f21192b824f09ea43da97457b70e4d00c91845219fe1325ec606bb8b1feff"
-      avif_large: "d1bebf8baf41d2e5de4c8c9e2cd9ce05732b734ae27fe77ec5a8814027cfb014"
-      webp_large: "ff8c586c40a9f822f16f4a42835fb232390a18079a0c8273a9a485431b41be52"
+      avif: "737878c84558b3828481e7db1d3b39009d1150bc7094bbccf3616813b09447b8"
+      webp: "f60d80c6e03fa6e65f1c6764e12988f6fa9cec02535db240cf23fb758d886b8c"
+      avif_large: "63774c46f7ac42abc389b62525322aa2908173e80a2477a57c16e0ad9d9b8372"
+      webp_large: "e9f45ca9d3533119676389ebd69a8ea24167305cb39454a98a19dd05777a9c24"
   - file: "tortuga/t-sb-8"
     caption: "Superlite Backpack turned to show the side grab handle and wraparound zip"
     versions: ["superlite-backpack"]
