@@ -10,6 +10,7 @@ import { DRAWING_PAIR_WIDTH, drawingScales } from "../apps/web/src/drawing-scale
 import type { View } from "../apps/web/src/drawings.ts";
 import { BODY_BOXES, DRAWINGS, SCALED_VIEWS } from "../apps/web/src/drawings.ts";
 import type { PublicModel } from "../packages/schema/src/public.ts";
+import { backpackCards } from "./drawing-scroll.ts";
 
 /**
  * The drawings' body corrections as rendered (brief 36), in every project: on each listing card and each bag page, the
@@ -452,7 +453,9 @@ for (const path of ["/backpacks", LISTING]) {
 for (const path of ["/backpacks", LISTING]) {
   test(`portrait print keeps four drawings inside each card on ${path}`, async ({ page }) => {
     await page.setViewportSize({ width: 718, height: 1000 });
-    await page.route("**/edx-sketch-back.svg", () => {});
+    const [first] = await backpackCards(page, path);
+    if (!first?.back) throw Error("Missing first backpack drawing");
+    await page.route(first.back, () => {});
     await page.goto(path);
     await page.locator('[data-controls="prefs"]').first().waitFor();
     if (path === "/backpacks") await expect(page.locator("li.card").nth(1).locator(".draw img").first()).toBeHidden();
