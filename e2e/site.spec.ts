@@ -254,14 +254,15 @@ test("nothing but the page, the font and the page's own images starts before the
   // the icons, any file of another origin. Headless Chromium requests no favicon, so it is not in the lists.
   // Each list is read from the markup ADR-0051 names, never from the page's images at large, so an unrelated image
   // (a badge, a card sketch, an icon) that starts before LCP fails even when it loads at once.
-  const photos = readPhotos(process.cwd())
-    .filter((photo) => `/bags/${photo.bag}` === bag)
-    .map((photo) => photo.path);
+  const photos = readPhotos(process.cwd());
+  // A bag with photos is always among the pages, once there is one.
+  const photoBag = photos.some((photo) => `/bags/${photo.bag}` === ONE_BUILD_BAG) ? undefined : photos[0]?.bag;
   const pages = [
     { path: LISTING, images: "none" },
     { path: "/backpacks", images: "none" },
     { path: "/bags", images: "none" },
     { path: ONE_BUILD_BAG, images: "sketches" },
+    ...(photoBag ? [{ path: `/bags/${photoBag}`, images: "sketches" } as const] : []),
     { path: "/fabrics/ultra", images: "figures" },
   ] as const;
   /**
@@ -396,10 +397,11 @@ test("nothing but the page, the font and the page's own images starts before the
             afterViews: views.every((view) => view.compareDocumentPosition(img) & Node.DOCUMENT_POSITION_FOLLOWING),
           }));
         });
+        const own = photos.filter((photo) => `/bags/${photo.bag}` === path).map((photo) => photo.path);
         for (const photo of gallery) {
           expect(photo.loading, photo.url).toBe("lazy");
           expect(photo.afterViews, photo.url).toBe(true);
-          expect(photos, path).toContain(new URL(photo.url).pathname);
+          expect(own, path).toContain(new URL(photo.url).pathname);
           allowed.push(photo.url);
         }
       }

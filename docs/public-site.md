@@ -880,9 +880,7 @@ weight), the "ULTRA in the index" and "Graflyte in the index" sections and the f
 the bag pages' builds table (it would load the listing island there), the airline widget, the metrics beacon and a home page.
 
 Bag pages render the permitted photos carried by the data export in a phone strip and a desktop grid, with a
-native full-screen drawing and photo viewer (ADR-0013). Photo rows remain a separate content import. Before the
-first photo row merges, a separate Lighthouse PR must serve hash-verified photo bytes locally and choose the
-photo page's text or image lead from rendered metadata; gallery rollout does not replace that gate.
+native full-screen drawing and photo viewer (ADR-0013). Photo rows remain a separate content import.
 
 ### Bag-page gallery checks
 
@@ -898,11 +896,9 @@ keep drawing labels and measurements at least 8 px inside the drawing area at 32
 states; the breakpoint checks also hold switch height constant. `photos.ts` converts validated per-mille trims to independent width and position palettes in 1% steps. Widening after position quantization guarantees neither retained edge moves inward; the shared palette is capped at 171 rules. Caption-fitting minimum widths reserve phone tiles before load without inline style attributes; enlarged text can wrap without ellipsis. Photo rows and maker images are separate
 content imports; an empty gallery adds no photo strip.
 
-Before the first photo row merges, the separate Lighthouse photo-serving PR must add an allow-listed local overlay
-of hash-verified photo bytes and select the photo page's lead from rendered metadata. Until then, the current local
-Lighthouse run measures the existing pages without photos; its live photo-page selection still assumes an image
-lead. Gallery checks alone do not satisfy that photo-publication gate.
-
+The live Lighthouse run judges the first bag page with photos by its text: it warns from 100 ms and fails from 300 ms
+([ADR-0017 gallery photos amendment](adr/amendments/0017-gallery-photos.md)). A bag's own lazy photos, after both
+sketches, may start before the text has painted ([ADR-0051 gallery photos amendment](adr/amendments/0051-gallery-photos.md)).
 
 Bag version pills select photo panes through native radios and hashed `:has()` rules, using the same ordered versions
 as the spec panes. Shared photos belong to each named version. A version with no photos has drawings alone. Desktop
@@ -921,8 +917,8 @@ Viewer Home/End jumps are instant. Quick arrows target the requested slide rathe
 settled slides announce. Native `scrollend` settles the viewer where supported; other engines use a 120 ms scroll
 debounce. Unknown photo-note suffixes stop the build rather than disappearing with the version labels. The photo strip clips vertical overflow with its 44 px switch target inside its bounds. Tests
 cover all contrast/saved-theme pairs using clipped page screenshots, checking painted backgrounds before line pixels
-(element screenshots can silently drop Chromium's forced-colour paint). A 432-photo synthetic catalogue covers all 18
-bag pages at 24 photos each, with distinct per-mille pairs, under 14,000 bytes per page at gzip 8/9 and Brotli 4/11.
+(element screenshots can silently drop Chromium's forced-colour paint). `bun run size` holds every real bag page, photos
+included, under 14,000 bytes.
 
 ### Listing drawing columns (D237)
 
