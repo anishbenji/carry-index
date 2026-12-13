@@ -9,8 +9,9 @@ import { makerLine } from "../src/listing-view.ts";
 import type { StaticPage } from "../src/render.tsx";
 import { BACKPACKS_FILE, BAGS_FILE, bagFile, HOME_FILE, LISTING_FILE, NOT_FOUND_FILE } from "../src/routes.ts";
 import { listingRanks } from "../src/view.ts";
-import { chooseBackpackCards } from "./backpack-size.ts";
+import { checkBackpacksPage } from "./backpack-size.ts";
 import { cspPolicy, hasExternalScripts, inlineHashes, sha256, withCsp } from "./csp.ts";
+import { CARDS_IN_HTML, isBackpack, laterFiles } from "./later-cards.ts";
 
 /**
  * N2 (ADR-0017): the whole site's CSS under 10 KB compressed, read as 10,000 bytes at the levels Cloudflare
@@ -95,7 +96,7 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
     };
   });
   // The UHMWPE page comes first wherever listings match (ADR-0056, point 5).
-  const backpacks = catalogue.models.filter((model) => model.category === "backpack" && model.builds.length > 0);
+  const backpacks = catalogue.models.filter(isBackpack);
   const scales = drawingScales(catalogue.models, drawings);
   const main = mainListings([
     { file: LISTING_FILE, models: catalogue.listing ?? [] },
@@ -246,7 +247,7 @@ export const SHEETS = ["shared", "bag", "listing"] as const;
 export type SheetName = (typeof SHEETS)[number];
 
 /** Every stylesheet file the build writes into `<outDir>.sheets/<name>.css` (`notes` is `shared` with note extras). */
-export const SERVED_SHEET_NAMES = ["notes", "home", ...SHEETS] as const;
+export const SERVED_SHEET_NAMES = ["notes", "home", ...SHEETS, "large-list"] as const;
 
 /** Which inline stylesheet a page takes: the listing and the directory the listing's, a bag page the bag sheet, every other the shared one. */
 export const sheetFor = (page: StaticPage): SheetName =>
@@ -436,9 +437,15 @@ export function assembleSite(options: {
   bagCss?: string;
   /** The listing's stylesheet; without it the listing takes `css`. */
   listingCss?: string;
+  /** The stylesheet of a `/backpacks` with later cards; without it that page takes `listingCss`. */
+  largeListCss?: string;
   headers: string;
   /** `/bags`'s hashed script, in a template there for the controls to insert. */
   directorySrc?: string;
+  /** The most bags `/backpacks` may list; `MAX_PUBLISHED` unless this is a test's site. */
+  maxBackpacks?: number;
+  /** The hashed script `/backpacks` takes in its place when some of its cards come from data (`large-list.ts`). */
+  largeListSrc?: string;
   /** `_redirects` rules from `shortAddressRules`. */
   redirects?: string;
   /** Other files to ship as they are, by site path (the cleaned drawings). */
@@ -495,9 +502,10 @@ export function assembleSite(options: {
       "the listing",
     );
   }
-  const { directorySrc } = options;
-  if (directorySrc !== undefined && !ALLOWED_SCRIPT_SRC.test(directorySrc)) {
-    throw new Error(`directorySrc ${JSON.stringify(directorySrc)} must be a hashed /assets/*.js path`);
+  const { directorySrc, largeListSrc } = options;
+  for (const [name, src] of Object.entries({ directorySrc, largeListSrc })) {
+    if (src !== undefined && !ALLOWED_SCRIPT_SRC.test(src))
+      throw new Error(`${name} ${JSON.stringify(src)} must be a hashed /assets/*.js path`);
   }
   // The sheets given, smallest first, as built (with the note extras) and as pages get them.
   const whole: Partial<Record<SheetName, string>> = { shared: options.css };
@@ -506,8 +514,11 @@ export function assembleSite(options: {
   const ladder = SHEETS.filter((name) => whole[name] !== undefined);
   const hasHome = options.pages.some(({ page }) => page.kind === "home");
   const withoutPageActions = (css: string) => withoutFlagBlocks(css, "page-actions", "page actions");
-  const homeCss = withoutPageActions(withoutNotes(withoutNoteExtras(options.homeCss ?? options.css)));
-  for (const sheet of [...Object.values(whole), ...(hasHome ? [homeCss] : [])]) {
+  const ofPage = (css: string) => withoutPageActions(withoutNotes(withoutNoteExtras(css)));
+  const homeCss = ofPage(options.homeCss ?? options.css);
+  // Like the home page's, a sheet of one page, measured as that page gets it.
+  const largeListCss = options.largeListCss === undefined ? undefined : ofPage(options.largeListCss);
+  for (const sheet of [...Object.values(whole), ...(hasHome ? [homeCss] : []), largeListCss ?? ""]) {
     const cssBytes = edgeBytes(sheet);
     if (cssBytes > CSS_BUDGET_BYTES) {
       throw new Error(`the stylesheet is ${cssBytes} B at edge compression, over the 10 KB whole-site CSS budget (N2)`);
@@ -520,10 +531,7 @@ export function assembleSite(options: {
   const lite = withoutNoteExtras(notes);
   const served = new Map<string, string>([["notes", notes]]);
   for (const name of ladder) {
-    served.set(
-      name,
-      name === "shared" ? lite : withoutPageActions(withoutNotes(withoutNoteExtras(whole[name] as string))),
-    );
+    served.set(name, name === "shared" ? lite : ofPage(whole[name] as string));
   }
   /** The sheet a page gets: its own, else the next larger one given, else the shared one. */
   const sheetOf = (page: StaticPage): SheetName =>
@@ -552,6 +560,7 @@ export function assembleSite(options: {
     ]),
   );
   if (hasHome) served.set("home", homeCss);
+  if (largeListCss !== undefined) served.set("large-list", largeListCss);
   // Shared documents take only the optional note rules matched by their rendered markup.
   const optionalNotes = (css: string, body: string) => {
     const classes = classesUsed(body);
@@ -585,9 +594,13 @@ export function assembleSite(options: {
     const sheet = sheetOf(spec.page);
     // A script of the page's own stays inert in a template, so it starts only once the controls, after the first paint
     // (ADR-0051), insert it. An `import()` in the controls would count it against every page.
+    const large = spec.page.kind === "backpacks" && spec.page.models.length > CARDS_IN_HTML;
+    if (large && directorySrc !== undefined && largeListSrc === undefined)
+      throw new Error(`${spec.file}: a list of over ${CARDS_IN_HTML} bags needs its own script`);
+    const lateSrc = large ? largeListSrc : directorySrc;
     const late =
-      (spec.page.kind === "bags" || spec.page.kind === "backpacks") && directorySrc !== undefined
-        ? `<template><script type="module" src="${directorySrc}"></script></template>`
+      (spec.page.kind === "bags" || spec.page.kind === "backpacks") && lateSrc !== undefined
+        ? `<template><script type="module" src="${lateSrc}"></script></template>`
         : "";
     const documentOf = (body: string) => {
       // The controls insert a page's template, so none but the build's own may be there.
@@ -599,11 +612,13 @@ export function assembleSite(options: {
         css:
           spec.page.kind === "home"
             ? homeCss
-            : sheet !== "shared"
-              ? (served.get(sheet) as string)
-              : needsNoteExtras(body)
-                ? optionalNotes(notes, body)
-                : optionalNotes(lite, body),
+            : large && largeListCss !== undefined
+              ? largeListCss
+              : sheet !== "shared"
+                ? (served.get(sheet) as string)
+                : needsNoteExtras(body)
+                  ? optionalNotes(notes, body)
+                  : optionalNotes(lite, body),
       };
       const snippet =
         options.listingScript !== undefined && hasListingSurface(body)
@@ -617,17 +632,13 @@ export function assembleSite(options: {
     let body = options.renderBody(spec.page.kind === "home" ? { ...spec.page, backpacks } : spec.page) + late;
     let { html, css } = documentOf(body);
     if (spec.page.kind === "backpacks") {
-      const page = spec.page;
-      const render = (treatment: NonNullable<typeof page.treatment>, models: typeof page.models) =>
-        options.renderBody({ ...page, treatment, models }) + late;
-      const treatment = chooseBackpackCards(
-        page.models,
-        (treatment, models) => documentOf(render(treatment, models)).html,
-      );
-      if (treatment !== "slim") {
-        body = render(treatment, page.models);
+      if (large) {
+        const later = laterFiles(body);
+        for (const [file, text] of later.files) files.set(file, text);
+        body = options.renderBody({ ...spec.page, later: { build: later.build, after: CARDS_IN_HTML } }) + late;
         ({ html, css } = documentOf(body));
       }
+      checkBackpacksPage(spec.page.models.length, html, { most: options.maxBackpacks });
     }
     if (spec.page.kind === "bags" && edgeBytes(html) > DIRECTORY_BRIEF_BYTES) {
       body = options.renderBody({ ...spec.page, brief: true }) + late;

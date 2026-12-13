@@ -1,0 +1,179 @@
+import { resolve } from "node:path";
+import { beforeAll, describe, expect, it } from "vitest";
+import { CARDS_IN_HTML, isBackpack, laterFiles, laterPath, MAX_ON_PAGE, readMarkup } from "../build/later-cards.ts";
+import { assembleSite } from "../build/site.ts";
+import { loadRenderer } from "../build/static-site.ts";
+import { buildCards } from "../src/scripts/card-tree.ts";
+import { CATALOGUE } from "./fixtures.ts";
+import { largeDrawings, largeList } from "./large.ts";
+
+let render: Awaited<ReturnType<typeof loadRenderer>>["render"];
+beforeAll(async () => {
+  ({ render } = await loadRenderer(`${resolve(import.meta.dirname, "..")}/`));
+}, 30_000);
+
+const page = (count: number) => {
+  const models = largeList(count);
+  return { kind: "backpacks" as const, models, drawings: largeDrawings(models), references: CATALOGUE.references };
+};
+const parsed = (html: string) => {
+  const root = document.createElement("div");
+  root.innerHTML = html;
+  return root;
+};
+const cardsOf = (html: string) => [...parsed(html).querySelectorAll(".cards > .card")];
+
+/** An element as data: its namespace, tag, attributes whatever their order, and children. */
+const plain = (node: Node): unknown =>
+  node instanceof Element
+    ? [
+        node.namespaceURI,
+        node.localName,
+        Object.fromEntries([...node.attributes].map(({ name, value }) => [name, value])),
+        [...node.childNodes].map(plain),
+      ]
+    : node.textContent;
+
+describe("cards as data", () => {
+  // Catches any element, attribute, text or order lost between the renderer's card and the one built in the browser.
+  it("builds the last cards exactly as the page renders them", () => {
+    const count = 30;
+    const html = render(page(count));
+    const { build, files } = laterFiles(html);
+    const { cards, build: named } = JSON.parse(files.get(laterPath("data", build)) ?? "") as {
+      build: string;
+      cards: unknown[];
+    };
+    expect(named).toBe(build);
+    const made = buildCards(document, cards);
+    const whole = cardsOf(html).slice(CARDS_IN_HTML);
+    expect(made).toHaveLength(count - CARDS_IN_HTML);
+    made.forEach((card, i) => {
+      expect(plain(card)).toEqual(plain(whole[i] as Element));
+    });
+  });
+
+  it("gives the filters the same tokens and volumes as the cards", () => {
+    const html = render(page(30));
+    const { build, files } = laterFiles(html);
+    const { rows } = JSON.parse(files.get(laterPath("index", build)) ?? "") as {
+      rows: [string, string, [string, string, string][]][];
+    };
+    cardsOf(html)
+      .slice(CARDS_IN_HTML)
+      .forEach((card, i) => {
+        const inner = [...card.querySelectorAll("[data-vol]")];
+        const own = inner.length > 0 ? inner : [card];
+        expect(rows[i]?.[0]).toBe(card.getAttribute("data-model"));
+        expect(rows[i]?.[1]).toBe(card.getAttribute("data-t"));
+        expect(rows[i]?.[2]).toEqual(
+          own.map((el) => [
+            el.getAttribute("data-version"),
+            el === card ? "" : el.getAttribute("data-t"),
+            el.getAttribute("data-vol"),
+          ]),
+        );
+      });
+  });
+
+  it("names the files by what they hold, so a changed card has a new name", () => {
+    const html = render(page(21));
+    expect(laterFiles(html).build).toBe(laterFiles(html).build);
+    expect(laterFiles(html.replaceAll("Synthetic Pack 21", "Synthetic Pack X")).build).not.toBe(laterFiles(html).build);
+  });
+
+  // Each would otherwise reach the browser as an element the page's policies never saw.
+  it.each([
+    ["a script", "<li><script>1</script></li>", /may not hold <script>/],
+    ["an event handler", '<li onclick="x()"></li>', /may not hold the attribute onclick/],
+    ["inline style", '<li style="top:0"></li>', /may not hold the attribute style/],
+    ["a script address", '<li><a href="javascript:x()"></a></li>', /may not hold href=/],
+    ["another host without a scheme", '<li><a href="//example.com"></a></li>', /may not hold href=/],
+    ["an unknown character reference", "<li>&nbsp;</li>", /unknown character reference/],
+    ["a tag left open", "<li><div></div>", /not closed/],
+    ["tags crossed", "<li><div></li></div>", /closes <div>/],
+    ["a comment", "<li><!--x--></li>", /unreadable/],
+    ["text outside a card", "x", /may not hold/],
+  ])("refuses %s in a card", (_, html, message) => {
+    expect(() => readMarkup(html)).toThrow(message);
+  });
+
+  // Catches data the build did not write reaching the page: the browser makes only what the shared list allows.
+  it("makes nothing from a tree outside the list of what a card may hold", () => {
+    const [good] = readMarkup('<li id="bag-a"><a href="/bags/a">A</a></li>');
+    expect(buildCards(document, [good])).toHaveLength(1);
+    const button = ["li", { id: "bag-b" }, ["button", { title: "x" }, "B"]];
+    expect(() => buildCards(document, [good, button])).toThrow(/may not hold <button>/);
+  });
+});
+
+describe("the page of a large list", () => {
+  const styles = "p{}";
+  const site = (count: number, scripts: { directorySrc?: string; largeListSrc?: string; maxBackpacks?: number } = {}) =>
+    assembleSite({
+      pages: [{ file: "backpacks.html", title: "Backpacks", description: "Backpacks", page: page(count) }],
+      renderBody: render,
+      css: styles,
+      headers: "/*\n  Content-Security-Policy: default-src 'none'\n",
+      directorySrc: "/assets/bags-abcdefgh.js",
+      largeListSrc: "/assets/large-list-abcdefgh.js",
+      maxBackpacks: MAX_ON_PAGE,
+      ...scripts,
+    } as Parameters<typeof assembleSite>[0]).files;
+
+  it("is whole, with no data files and the short list's script, at 20 bags", () => {
+    const files = site(20);
+    const html = files.get("backpacks.html") ?? "";
+    expect([...files.keys()].filter((file) => file.endsWith(".json"))).toEqual([]);
+    expect(html).toContain("/assets/bags-abcdefgh.js");
+    expect(html).not.toContain("data-later");
+    expect(cardsOf(html).every((card) => card.hasAttribute("data-model"))).toBe(true);
+  });
+
+  it.each([30])("holds 20 full cards and a linked heading for each later bag at %i", (count) => {
+    const files = site(count);
+    const html = files.get("backpacks.html") ?? "";
+    const root = parsed(html);
+    const cards = [...root.querySelectorAll(".cards > .card")];
+    expect(cards.filter((card) => card.hasAttribute("data-model"))).toHaveLength(20);
+    const later = cards.slice(20);
+    expect(later.map((card) => card.id)).toEqual(
+      largeList(count)
+        .slice(20)
+        .map(({ slug }) => `bag-${slug}`),
+    );
+    for (const card of later) {
+      expect(card.querySelector("h3 a")?.getAttribute("href")).toBe(`/bags/${card.id.slice(4)}`);
+      expect(card.querySelectorAll("img")).toHaveLength(0);
+    }
+    const build = root.querySelector("[data-later]")?.getAttribute("data-later") ?? "";
+    expect(build).toMatch(/^[0-9a-f]{8}$/);
+    for (const kind of ["index", "data"] as const)
+      expect(JSON.parse(files.get(laterPath(kind, build)) ?? "").build).toBe(build);
+    expect(html).toContain("/assets/large-list-abcdefgh.js");
+    expect(html).not.toContain("/assets/bags-abcdefgh.js");
+    // Every bag is in the table and the chart without scripts.
+    expect(root.querySelectorAll(".table-scroll tbody tr[data-model]")).toHaveLength(count);
+  });
+
+  it("stops the build when a large list has no script for its later cards", () => {
+    expect(() => site(21, { largeListSrc: undefined as never })).toThrow(/needs its own script/);
+  });
+
+  // Catches the real build, which raises no limit, publishing a 21st bag.
+  it("stops a build that raises no limit at 21 backpacks", () => {
+    expect(() => site(21, { maxBackpacks: undefined as never })).toThrow(/before the 21st/);
+  });
+
+  it("stops the build at 31 backpacks", () => {
+    expect(() => site(31)).toThrow(/at most 30/);
+  });
+});
+
+it("counts only the backpacks `/backpacks` lists", () => {
+  const [pack] = largeList(1);
+  if (!pack) throw new Error("no fixture");
+  expect(isBackpack(pack)).toBe(true);
+  expect(isBackpack({ ...pack, builds: [] })).toBe(false);
+  expect(isBackpack({ ...pack, category: "tote" })).toBe(false);
+});

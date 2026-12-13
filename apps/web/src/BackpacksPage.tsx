@@ -1,6 +1,6 @@
 import type { PublicCatalogue, PublicModel } from "@cj/schema";
 import { For, Show } from "solid-js";
-import { Card } from "./Card.tsx";
+import { Card, LaterCard } from "./Card.tsx";
 import { FacetControls } from "./Controls.tsx";
 import { COMPARE_FABRICS_PATH, FABRICS_PATH } from "./content-routes.ts";
 import { volumePills } from "./directory.ts";
@@ -21,7 +21,11 @@ import {
 } from "./pages.tsx";
 import { listingRanks, listingStats, modelsByLightest } from "./view.ts";
 
-export type BackpackTreatment = "slim" | "without-glance" | "compact";
+/** The bags whose cards the browser builds from data: those past the first `after`, in the files named `build`. */
+export interface LaterBags {
+  build: string;
+  after: number;
+}
 
 function priceRangesOf(models: readonly PublicModel[]): { currency: string; min: number; max: number }[] {
   const byCurrency = new Map<string, [number, number]>();
@@ -42,14 +46,14 @@ export function BackpacksPage(props: {
   drawings: Readonly<Record<string, DrawingSet>>;
   drawingScales?: DrawingScales | undefined;
   references?: PublicCatalogue["references"] | undefined;
-  treatment?: BackpackTreatment;
+  later?: LaterBags | undefined;
 }) {
   const models = modelsByLightest(props.models);
   const makerNames = new Set(models.flatMap((model) => [model.brand, model.collab]));
   const scales = props.drawingScales ?? drawingScales(models, props.drawings);
-  const treatment = props.treatment ?? "slim";
   const priced = singleCurrency(models) !== null;
-  const ranks = treatment === "slim" ? listingRanks(models) : undefined;
+  const ranks = listingRanks(models);
+  const inHtml = models.slice(0, props.later?.after);
 
   const stats = models.length > 0 ? listingStats(models) : undefined;
   const priceRanges = priceRangesOf(models);
@@ -125,18 +129,19 @@ export function BackpacksPage(props: {
           </span>
         </p>
         {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role when list-style is none. */}
-        <ol class="cards" role="list" data-facet-list="backpacks">
-          <For each={models}>
+        <ol class="cards" role="list" data-facet-list="backpacks" data-later={props.later?.build}>
+          <For each={inHtml}>
             {(model) => (
               <Card
                 model={model}
                 drawing={props.drawings[model.slug]}
                 pxPerMm={scales[drawingBand(model)]?.pxPerMm ?? 0}
-                rank={ranks?.get(model.slug)}
-                treatment={treatment}
+                rank={ranks.get(model.slug)}
+                filtered
               />
             )}
           </For>
+          <For each={models.slice(inHtml.length)}>{(model) => <LaterCard model={model} />}</For>
         </ol>
       </section>
       <Show when={models.length > 0}>

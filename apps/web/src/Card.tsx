@@ -1,7 +1,6 @@
 import type { ClaimSourceRef, PublicBuild, PublicClaim, PublicModel, SourceRef } from "@cj/schema";
 import type { JSX } from "@solidjs/web";
 import { For, Show } from "solid-js";
-import type { BackpackTreatment } from "./BackpacksPage.tsx";
 import type { ChecklistRow } from "./card-facts.ts";
 import { checklistRows, specFacts } from "./card-facts.ts";
 import { entryTokens, versionTokens } from "./directory.ts";
@@ -939,7 +938,8 @@ interface CardProps {
   model: PublicModel;
   drawing: DrawingSet | undefined;
   rank?: BagRank | undefined;
-  treatment?: BackpackTreatment;
+  /** On a list with the version filters: the card carries what they match on, and links each version. */
+  filtered?: boolean;
 }
 
 /** A model's card on the listing: a list item the jump links, sort and filters find, its name a link to the bag's page. */
@@ -952,13 +952,11 @@ export function Card(props: CardProps & { pxPerMm: number }) {
       class="card"
       id={`bag-${model.slug}`}
       {...cardAttributes(model)}
-      data-t={props.treatment ? [entryTokens(model), tokens?.t].filter(Boolean).join(" ") : undefined}
-      data-vol={props.treatment ? tokens?.vol : undefined}
-      data-version={props.treatment ? only?.slug : undefined}
+      data-t={props.filtered ? [entryTokens(model), tokens?.t].filter(Boolean).join(" ") : undefined}
+      data-vol={props.filtered ? tokens?.vol : undefined}
+      data-version={props.filtered ? only?.slug : undefined}
     >
-      <Show when={props.treatment === "compact"} fallback={<CardContents {...props} />}>
-        <CompactCard model={model} drawing={props.drawing} pxPerMm={props.pxPerMm} />
-      </Show>
+      <CardContents {...props} />
     </li>
   );
 }
@@ -1037,51 +1035,73 @@ function ListingDrawingPanel(props: {
   );
 }
 
-function CompactCard(props: { model: PublicModel; drawing: DrawingSet | undefined; pxPerMm: number }) {
-  const model = props.model;
-  const builds = modelSummary(model).versions;
+/**
+ * A bag whose card the browser builds from data (`scripts/later-cards.ts`): the card's own top row, under the id the
+ * card will have, so the words a reader is on stay where they are when the rest comes.
+ */
+export function LaterCard(props: { model: PublicModel }) {
   return (
-    <>
-      <div class="card-head">
-        <h3>
-          <span class="brand">{makerLine(model)}</span>{" "}
+    <li class="card" id={`bag-${props.model.slug}`}>
+      <CardHead model={props.model} />
+      <div class="card-body" />
+    </li>
+  );
+}
+
+/** The card's top row: the heading, then each version's price and shop link. */
+function CardHead(props: { model: PublicModel; bag?: boolean }) {
+  const model = props.model;
+  const summary = modelSummary(model);
+  const builds = summary.versions;
+  const multi = summary.count > 1;
+  const subjectOf = (build: PublicBuild) => (multi ? `${model.name} (${versionName(build)})` : model.name);
+  return (
+    <div class="card-head">
+      <CardHeading model={model} bag={props.bag ?? false} />
+      <For each={builds}>
+        {(build, i) => (
+          <Show when={build.listPrice || build.productUrl}>
+            <div class="buy" data-bp={pane(multi, i())}>
+              <Show when={build.listPrice}>
+                {(price) => (
+                  <span>
+                    <span class="price">{formatPrice(price())}</span>
+                    <Unverified when={build.priceSource === null} />
+                  </span>
+                )}
+              </Show>{" "}
+              <Show when={build.productUrl}>
+                {(url) => (
+                  <ExtLink href={url()} name={productLinkName(url(), subjectOf(build))}>
+                    View on {hostOf(url())}
+                  </ExtLink>
+                )}
+              </Show>
+            </div>
+          </Show>
+        )}
+      </For>
+    </div>
+  );
+}
+
+/** The maker and class open the heading, above the name, so heading navigation hears them in visual order. */
+function CardHeading(props: { model: PublicModel; bag?: boolean }) {
+  const model = props.model;
+  return (
+    <div>
+      <h3>
+        <span class="brand">
+          {props.bag ? "" : `${makerLine(model)} · `}
+          {CLASS_NAMES[model.buildClass]}
+        </span>{" "}
+        <Show when={!props.bag} fallback={model.name}>
           <a class="card-link" href={bagPath(model.slug)}>
             {model.name}
           </a>
-        </h3>
-      </div>
-      <div class="card-body">
-        <DrawingPanel
-          model={model}
-          builds={builds}
-          multi={builds.length > 1}
-          drawing={props.drawing}
-          pxPerMm={props.pxPerMm}
-        />
-        <ul class="compact-versions">
-          <For each={builds}>
-            {(build) => {
-              const data = builds.length > 1 ? versionTokens(build) : undefined;
-              return (
-                <li data-t={data?.t} data-vol={data?.vol} data-version={build.slug}>
-                  <a href={versionPath(model.slug, build.slug)}>
-                    {versionName(build)}
-                    <span class="sr-only"> of the {model.name}</span>
-                  </a>
-                  {" · "}
-                  <Litres l={build.capacityLitres} />
-                  {" · "}
-                  <Weight g={build.weightGrams} imperial={formatCardWeight(build.imperialWeight)} />
-                  <WeightConversion build={build} />
-                  {" · "}
-                  {fabricGrades(build).join(" · ") || formatFabric(build.fabric)}
-                </li>
-              );
-            }}
-          </For>
-        </ul>
-      </div>
-    </>
+        </Show>
+      </h3>
+    </div>
   );
 }
 
@@ -1115,45 +1135,7 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
   const subjectOf = (build: PublicBuild) => (multi ? `${name} (${versionName(build)})` : name);
   return (
     <>
-      <div class="card-head">
-        <div>
-          {/* The maker and class open the heading, above the name, so heading navigation hears them in visual order. */}
-          <h3>
-            <span class="brand">
-              {bag ? "" : `${makerLine(model)} · `}
-              {CLASS_NAMES[model.buildClass]}
-            </span>{" "}
-            <Show when={!bag} fallback={name}>
-              <a class="card-link" href={bagPath(model.slug)}>
-                {name}
-              </a>
-            </Show>
-          </h3>
-        </div>
-        <For each={builds}>
-          {(build, i) => (
-            <Show when={build.listPrice || build.productUrl}>
-              <div class="buy" data-bp={pane(multi, i())}>
-                <Show when={build.listPrice}>
-                  {(price) => (
-                    <span>
-                      <span class="price">{formatPrice(price())}</span>
-                      <Unverified when={build.priceSource === null} />
-                    </span>
-                  )}
-                </Show>{" "}
-                <Show when={build.productUrl}>
-                  {(url) => (
-                    <ExtLink href={url()} name={productLinkName(url(), subjectOf(build))}>
-                      View on {hostOf(url())}
-                    </ExtLink>
-                  )}
-                </Show>
-              </div>
-            </Show>
-          )}
-        </For>
-      </div>
+      <CardHead model={model} bag={bag} />
       <Show when={model.pitch}>
         {(pitch) => {
           const publisher = pitch().source.name;
@@ -1186,7 +1168,7 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
           </legend>
           <For each={builds}>
             {(build, i) => {
-              const data = props.treatment ? versionTokens(build) : undefined;
+              const data = props.filtered ? versionTokens(build) : undefined;
               return (
                 <label class="pill" data-t={data?.t} data-vol={data?.vol} data-version={data ? build.slug : undefined}>
                   <input
@@ -1306,7 +1288,7 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
                       <Checklist rows={rows} subject={subjectOf(build)} bag={bag} />
                     </Show>
                   </div>
-                  <Show when={props.treatment}>
+                  <Show when={props.filtered}>
                     <p class="more">
                       <a href={versionPath(model.slug, build.slug)}>
                         {versionName(build)}
@@ -1314,12 +1296,7 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
                       </a>
                     </p>
                   </Show>
-                  <Show when={props.treatment !== "without-glance"}>
-                    <Glance
-                      build={build}
-                      rank={build.weightGrams === props.rank?.weightGrams ? props.rank : undefined}
-                    />
-                  </Show>
+                  <Glance build={build} rank={build.weightGrams === props.rank?.weightGrams ? props.rank : undefined} />
                 </div>
               );
             }}
