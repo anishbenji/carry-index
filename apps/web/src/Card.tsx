@@ -7,7 +7,7 @@ import { checklistRows, specFacts } from "./card-facts.ts";
 import { entryTokens, versionTokens } from "./directory.ts";
 import { drawingBand, drawingViews, listingViewHeight, unscaledDrawingHeight, viewSize } from "./drawing-scale.ts";
 import type { Drawing, DrawingSet } from "./drawings.ts";
-import { BODY_BOXES, DRAWINGS } from "./drawings.ts";
+import { BODY_BOXES, BODY_CENTRES, DRAWINGS } from "./drawings.ts";
 import { fabricGrades, formatFabric, formatGrams } from "./format.ts";
 import {
   CLASS_NAMES,
@@ -325,7 +325,12 @@ function inchesOf(build: PublicBuild, dim: "height" | "width" | "depth"): string
 }
 
 /** A dimension's value for each build that has one, one label when every build agrees. */
-function DimLabel(props: { builds: readonly PublicBuild[]; multi: boolean; dim: "height" | "width" | "depth" }) {
+function DimLabel(props: {
+  builds: readonly PublicBuild[];
+  multi: boolean;
+  dim: "height" | "width" | "depth";
+  line?: BodyLine | undefined;
+}) {
   // One label only when every build reads the same in both unit systems: the centimetres as shown (a size converted
   // from inches is rounded to the centimetre, so equal millimetres can read differently) and the inches.
   const values = props.builds.map(
@@ -339,16 +344,60 @@ function DimLabel(props: { builds: readonly PublicBuild[]; multi: boolean; dim: 
         <Show when={build.dimensionsMm}>
           {(dims) => (
             <span data-bp={same ? undefined : pane(props.multi, i())}>
+              <LineStrut line={props.line} mm={dims()[props.dim]} />
               <Length
                 mm={dims()[props.dim]}
                 converted={build.converted.dimensions}
                 imperial={inchesOf(build, props.dim)}
               />
+              {props.line?.suffix}
             </span>
           )}
         </Show>
       )}
     </For>
+  );
+}
+
+/** A width or depth line's geometry: the height line's scale, and how far right of the view's middle the body's is. */
+interface BodyLine {
+  pxPerMm: number;
+  shiftPx: number;
+  suffix?: string | undefined;
+}
+
+function bodyLine(
+  slug: string,
+  view: string,
+  drawing: Drawing,
+  heightPx: number,
+  heightMm: number | undefined,
+): BodyLine | undefined {
+  const [centre, width] = BODY_CENTRES[DRAWINGS[slug] ?? ""]?.[view as "front" | "side" | "back"] ?? [1, 2];
+  if (!heightMm) return undefined;
+  return {
+    pxPerMm: heightPx / heightMm,
+    shiftPx: viewSize(drawing, heightPx).width * (centre / width - 0.5),
+    suffix: view === "side" ? " deep" : undefined,
+  };
+}
+
+/** The line itself, as long as the size it states (the CSP allows no inline style). */
+function LineStrut(props: { line: BodyLine | undefined; mm: number }) {
+  return (
+    <Show when={props.line}>
+      {(line) => <svg width={Math.round(props.mm * line().pxPerMm * 10) / 10} height="0" aria-hidden="true" />}
+    </Show>
+  );
+}
+
+/** The line and its label are centred together, so a spacer on one side moves them by half its width. */
+function LineSpacer(props: { line: BodyLine | undefined; side: 1 | -1 }) {
+  const width = () => Math.round((props.line?.shiftPx ?? 0) * 2 * props.side);
+  return (
+    <Show when={width() > 0}>
+      <svg width={width()} height="0" aria-hidden="true" />
+    </Show>
   );
 }
 
@@ -375,14 +424,14 @@ function RuleBody(props: { strutPx: number | undefined; children: JSX.Element })
  * hidden from screen readers: read between the images it is a loose number, and the spec grid's H × W × D says it.
  * When every build has a size, one rule whose label follows the build switch (`DimLabel`); when only some do, a rule
  * per build that has one, marked with its pane (`data-bp`), so a chosen build without a size shows no rule at all.
- * `strutPx` gives the rule a fixed length (`RuleBody`).
+ * `strutPx` gives a height rule its length (`RuleBody`), and `line` a width or depth rule its length and place.
  */
 function DimRule(props: {
   builds: readonly PublicBuild[];
   multi: boolean;
   dim: "height" | "width" | "depth";
   kind: "dh" | "dw";
-  suffix?: string;
+  line?: BodyLine | undefined;
   strutPx?: number;
 }) {
   return (
@@ -392,18 +441,13 @@ function DimRule(props: {
         <For each={props.builds}>
           {(build, i) => (
             <Show when={build.dimensionsMm}>
-              {(dims) => (
-                <span class={`dim ${props.kind}`} data-bp={pane(props.multi, i())} aria-hidden="true">
-                  <RuleBody strutPx={props.strutPx}>
-                    <Length
-                      mm={dims()[props.dim]}
-                      converted={build.converted.dimensions}
-                      imperial={inchesOf(build, props.dim)}
-                    />
-                    {props.suffix}
-                  </RuleBody>
-                </span>
-              )}
+              <span class={`dim ${props.kind}`} data-bp={pane(props.multi, i())} aria-hidden="true">
+                <RuleBody strutPx={props.strutPx}>
+                  <LineSpacer line={props.line} side={1} />
+                  <DimLabel builds={[build]} multi={false} dim={props.dim} line={props.line} />
+                  <LineSpacer line={props.line} side={-1} />
+                </RuleBody>
+              </span>
             </Show>
           )}
         </For>
@@ -411,8 +455,9 @@ function DimRule(props: {
     >
       <span class={`dim ${props.kind}`} aria-hidden="true">
         <RuleBody strutPx={props.strutPx}>
-          <DimLabel builds={props.builds} multi={props.multi} dim={props.dim} />
-          {props.suffix}
+          <LineSpacer line={props.line} side={1} />
+          <DimLabel builds={props.builds} multi={props.multi} dim={props.dim} line={props.line} />
+          <LineSpacer line={props.line} side={-1} />
         </RuleBody>
       </span>
     </Show>
@@ -436,6 +481,8 @@ function DrawingPanel(props: {
   const eager = (drawing: DrawingSet, view: "front" | "side") =>
     bag ? (largestView(drawing) === view ? "first" : "next") : undefined;
   const dims = first.dimensionsMm !== null;
+  const line = (view: string, drawing: Drawing) =>
+    bodyLine(props.model.slug, view, drawing, heightPx, first.dimensionsMm?.height);
   if (!bag) return <ListingDrawingPanel {...props} heightPx={heightPx} />;
   // As on the listing, the corrected back stands on the side view's body baseline.
   const boxes = BODY_BOXES[DRAWINGS[props.model.slug] ?? ""];
@@ -461,7 +508,13 @@ function DrawingPanel(props: {
                     eager={eager(drawing(), "front")}
                   />
                 </div>
-                <DimRule builds={props.builds} multi={props.multi} dim="width" kind="dw" />
+                <DimRule
+                  builds={props.builds}
+                  multi={props.multi}
+                  dim="width"
+                  kind="dw"
+                  line={line("front", drawing().front)}
+                />
                 <span class="vlab" aria-hidden="true">
                   Front
                 </span>
@@ -474,7 +527,13 @@ function DrawingPanel(props: {
                   alt={bag ? `Line-art sketch of the ${props.model.name}, side view` : ""}
                   eager={eager(drawing(), "side")}
                 />
-                <DimRule builds={props.builds} multi={props.multi} dim="depth" kind="dw" suffix=" deep" />
+                <DimRule
+                  builds={props.builds}
+                  multi={props.multi}
+                  dim="depth"
+                  kind="dw"
+                  line={line("side", drawing().side)}
+                />
                 <span class="vlab" aria-hidden="true">
                   Side
                 </span>
@@ -495,7 +554,13 @@ function DrawingPanel(props: {
                       alt={`Line-art sketch of the ${props.model.name}, back view`}
                     />
                   </div>
-                  <DimRule builds={props.builds} multi={props.multi} dim="width" kind="dw" />
+                  <DimRule
+                    builds={props.builds}
+                    multi={props.multi}
+                    dim="width"
+                    kind="dw"
+                    line={line("back", drawing().back as Drawing)}
+                  />
                   <span class="vlab" aria-hidden="true">
                     Back
                   </span>
@@ -1029,7 +1094,13 @@ function ListingDrawingPanel(props: {
                           multi={props.multi}
                           dim={key === "side" ? "depth" : "width"}
                           kind="dw"
-                          suffix={key === "side" ? " deep" : ""}
+                          line={bodyLine(
+                            props.model.slug,
+                            key,
+                            drawing,
+                            props.heightPx,
+                            props.builds[0]?.dimensionsMm?.height,
+                          )}
                         />
                       </Show>
                       <span class="vlab" aria-hidden="true">

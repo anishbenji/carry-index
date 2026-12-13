@@ -6,9 +6,11 @@ import { drawingBand, drawingViews, unscaledDrawingHeight, viewSize } from "../s
 import type { BodyBox, DrawingSet, View, ViewBox } from "../src/drawings.ts";
 import {
   BODY_BOXES,
+  BODY_CENTRES,
   baseDrop,
   bodyScale,
   checkBodyBox,
+  checkBodyCentre,
   DRAWINGS,
   drawingFile,
   EXTRA_VIEWS,
@@ -862,6 +864,7 @@ export function loadDrawings(
           // The view's own box, checked against its drawing whether or not another view is compared with it (a side
           // box in a set whose other approved views have none).
           checkBodyBox(boxes, view, viewBox);
+          if (boxes) checkBodyCentre(BODY_CENTRES[code], view, viewBox[2]);
           const scale = scaled ? bodyScale(boxes, view, viewBox, sideViewBox) : 1;
           // Checked even where the view is not scaled, so every box in the table is checked against its drawing.
           if (!scaled) bodyScale(boxes, view, viewBox, sideViewBox);
