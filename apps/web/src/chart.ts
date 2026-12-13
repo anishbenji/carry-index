@@ -20,7 +20,7 @@ export const CHART_SIZE = { width: 860, height: 470, left: 62, right: 24, top: 2
  *
  * Litres per pound is the reciprocal of grams per litre, so even L/lb steps would bunch on the light side; v29's
  * ladder widens as the values grow. Lines are slots, as in v29: slot i is the i-th line in whichever unit is showing,
- * and keeps the colour of the i-th metric line (`--ray-<rate>`, red for heavy to teal for light) in both units.
+ * and keeps the colour of the i-th metric line (`--y`, red for heavy to teal for light) in both units.
  */
 // Neighbouring lines stay at least 3 g/L apart in either list (x L/lb is `GRAMS_PER_POUND` / x in g/L).
 /** Grams per litre, densest first: v29's `G_RATES`. */
@@ -78,6 +78,7 @@ export interface Slot {
 }
 
 export interface ChartGeometry {
+  height: number;
   domain: { x: Range; y: Range };
   x: (litres: number) => number;
   y: (grams: number) => number;
@@ -121,9 +122,9 @@ function poundTicks([low, high]: Range, at: (grams: number) => number): Tick[] {
   return out;
 }
 
-export function chartGeometry(points: readonly Point[]): ChartGeometry {
+export function chartGeometry(points: readonly Point[], height: number = CHART_SIZE.height): ChartGeometry {
   if (points.length === 0) throw new Error("chartGeometry: no points to draw");
-  const { width, height, left, right, top, bottom } = CHART_SIZE;
+  const { width, left, right, top, bottom } = CHART_SIZE;
   const dx = niceRange(
     points.map((p) => p.x),
     X_STEP,
@@ -190,6 +191,7 @@ export function chartGeometry(points: readonly Point[]): ChartGeometry {
     ];
   });
   return {
+    height,
     domain: { x: dx, y: dy },
     x,
     y,
@@ -214,9 +216,9 @@ export function chartGeometry(points: readonly Point[]): ChartGeometry {
  * site's Content Security Policy allows no inline `style` attribute, so the build appends these rules to the listing
  * stylesheet, which is inlined and hashed (`listingStylesheet`).
  */
-export function chartSlotCss(geometry: Pick<ChartGeometry, "slots">): string {
+export function chartSlotCss(geometry: Pick<ChartGeometry, "slots">, scope = ".chart"): string {
   return geometry.slots
-    .map((slot) => `.chart .s${slot.index}{--a-m:${slot.angle.metric}deg;--ai:${slot.angle.imperial}deg}`)
+    .map((slot) => `${scope} .s${slot.index}{--a-m:${slot.angle.metric}deg;--ai:${slot.angle.imperial}deg}`)
     .join("\n");
 }
 
@@ -231,6 +233,9 @@ export function chartPoints(models: readonly PublicModel[]): Point[] {
 const BAR_WIDTH = 11;
 
 export interface RangeBar {
+  litres: number;
+  lightestGrams: number;
+  heaviestGrams: number;
   x: number;
   y: number;
   width: number;
@@ -257,6 +262,9 @@ export function rangeBars(models: readonly (readonly Point[])[], geometry: Pick<
       const low = geometry.y(lightestGrams);
       return [
         {
+          litres,
+          lightestGrams,
+          heaviestGrams: heaviest,
           x: round1(geometry.x(litres) - half),
           y: round1(high - half),
           width: BAR_WIDTH,
@@ -313,7 +321,7 @@ export function leaderLine(
   dot: { x: number; y: number; r: number },
   label: Pick<LabelSpec, "x" | "y" | "anchor">,
 ): Segment | null {
-  // The label's text box runs from 11 units above its baseline to 3 below (fitLabels uses the same box).
+  // The label's text box runs from 11 units above its baseline to 3 below.
   const boxTop = label.y - 11;
   const boxBottom = label.y + 3;
   if (dot.y >= boxTop && dot.y <= boxBottom) return null;
@@ -334,7 +342,7 @@ export function leaderLine(
   };
 }
 
-/** A chart label's width estimate: 7 px a character at the 13 px label size (the build cannot measure text). */
+/** A density caption's width estimate: 7 px a character at the 13 px label size (the build cannot measure text). */
 const CHAR_WIDTH = 7;
 
 export interface LabelSpec {
@@ -342,11 +350,6 @@ export interface LabelSpec {
   x: number;
   y: number;
   anchor: "start" | "end";
-}
-
-export interface FittedLabel extends LabelSpec {
-  /** The full text, kept for a `<title>` when `text` was cut. */
-  full: string;
 }
 
 interface Box {
@@ -358,39 +361,114 @@ interface Box {
 
 const hit = (a: Box, b: Box): boolean => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
-/**
- * v29's label rule, worked out at build time: a label that would run off the plot or into a dot or a label placed
- * before it is cut with "…", whole words first, then letters, never below three letters. Labels are placed in order.
- */
-export function fitLabels(
-  labels: readonly LabelSpec[],
-  dots: readonly { x: number; y: number; r: number }[],
-  bounds: { left: number; right: number; top: number },
-): FittedLabel[] {
-  const dotBoxes = dots.map((d) => ({ x: d.x - d.r, y: d.y - d.r, w: 2 * d.r, h: 2 * d.r }));
-  const placed: Box[] = [];
-  return labels.map((label) => {
-    const box = (text: string): Box => {
-      const w = text.length * CHAR_WIDTH;
-      return { x: label.anchor === "end" ? label.x - w : label.x, y: label.y - 11, w, h: 14 };
-    };
-    const bad = (text: string): boolean => {
-      const b = box(text);
-      return (
-        b.x < bounds.left - 2 ||
-        b.x + b.w > bounds.right + 2 ||
-        b.y < bounds.top - 2 ||
-        placed.some((p) => hit(b, p)) ||
-        dotBoxes.some((d) => hit(b, d))
-      );
-    };
-    const trim = (text: string) => `${text.replace(/[\s·,-]+$/, "")}…`;
-    const full = label.text;
-    let text = full;
-    const words = full.split(" ");
-    for (let k = words.length - 1; bad(text) && k >= 1; k--) text = trim(words.slice(0, k).join(" "));
-    for (let n = text.length - 1; bad(text) && n >= 3; n--) text = trim(full.slice(0, n));
-    placed.push(box(text));
-    return { ...label, text, full };
-  });
+/** Reserve the wider names first, with a stable tie break independent of listing order.
+ * Both sets of ray captions need clearance because changing units never moves the bags. */
+export function placeNames(
+  names: readonly { model: string; text: string; dot: Dot }[],
+  dots: readonly Dot[],
+  bars: readonly RangeBar[],
+  { slots, height }: Pick<ChartGeometry, "slots" | "height">,
+) {
+  const { width, left, right, top, bottom } = CHART_SIZE;
+  const occupied: Box[] = [
+    ...dots.map(({ x, y, r }) => ({ x: x - r - 2, y: y - r - 2, w: 2 * r + 4, h: 2 * r + 4 })),
+    ...bars.map(({ x, y, width, height }) => ({ x, y, w: width, h: height })),
+    ...slots.flatMap((s) =>
+      [s.metric, s.imperial].flatMap((r) =>
+        r ? [{ x: r.lx - (r.anchor === "end" ? 55 : 0), y: r.ly - 14, w: 55, h: 19 }] : [],
+      ),
+    ),
+  ];
+  const order = names
+    .map((name, index) => ({ ...name, index }))
+    .sort((a, b) => b.text.length - a.text.length || (a.model < b.model ? -1 : 1));
+  const place = ({ model, text, dot }: (typeof names)[number]) => {
+    // Allow for bold capitals, the widest fallback font (8.9 px a character on Linux) and the halo on either side.
+    const w = Math.ceil(text.length * 9.2) + 6;
+    for (let radius = 0; radius < height; radius += 6) {
+      for (let offset = 0; offset <= radius; offset += 6) {
+        for (const dy of new Set([-offset, offset])) {
+          for (const side of [1, -1]) {
+            const x = round1(dot.x + side * (13 + radius - offset));
+            const y = round1(dot.y + 4 + dy);
+            const box = { x: round1(x - (side === 1 ? 3 : w - 3)), y: round1(y - 15), w, h: 21 };
+            if (
+              box.x <= left ||
+              box.y <= top ||
+              box.x + w >= width - right ||
+              box.y + box.h >= height - bottom ||
+              occupied.some((b) => hit(box, b))
+            )
+              continue;
+            const label: LabelSpec = { text, x, y, anchor: side === 1 ? "start" : "end" };
+            occupied.push(box);
+            return { ...label, model, box, leader: leaderLine(dot, label) };
+          }
+        }
+      }
+    }
+    return null;
+  };
+  const placed: NonNullable<ReturnType<typeof place>>[] = [];
+  for (const name of order) {
+    const label = place(name);
+    if (!label) return null;
+    placed[name.index] = label;
+  }
+  return placed;
+}
+
+/** The SVG and its CSS angles must use the same successful layout, even after a retry. */
+export function chartLayout(models: readonly PublicModel[]) {
+  const point = (build: PublicModel["builds"][number]) => ({ x: build.capacityLitres, y: build.weightGrams });
+  const points = chartPoints(models);
+  const { top, bottom } = CHART_SIZE;
+  let height = Math.max(CHART_SIZE.height, top + bottom + 18 * models.length);
+  // A name wider than the available space beside its dot cannot be rescued by unlimited vertical growth.
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const g = chartGeometry(points, height);
+    // Each model's lightest build gets the full dot; its other builds a smaller, lighter one, one per point (v29).
+    // Dots and range bars carry the model's build class (`c-<class>`), which the stylesheet colours.
+    const dots = models.flatMap((model) => {
+      const versions = modelSummary(model).versions;
+      const [first, ...other] = versions;
+      return modelDots(point(first), other.map(point), g).map((dot) => {
+        const v = versions
+          .filter((b) => g.x(b.capacityLitres) === dot.x && g.y(b.weightGrams) === dot.y)
+          .map((b) => b.slug)
+          .join(" ");
+        return { ...dot, model: model.slug, v, c: model.buildClass };
+      });
+    });
+    const bars = models.flatMap((model) => {
+      const versions = modelSummary(model).versions;
+      return rangeBars([versions.map(point)], g).map((bar) => {
+        const v = [bar.lightestGrams, bar.heaviestGrams]
+          .map((grams) =>
+            versions
+              .filter((b) => b.capacityLitres === bar.litres && b.weightGrams === grams)
+              .map((b) => b.slug)
+              .join(" "),
+          )
+          .join("|");
+        return { ...bar, model: model.slug, v, c: model.buildClass };
+      });
+    });
+    const labels = placeNames(
+      models.map((model) => {
+        const first = modelSummary(model).versions[0];
+        return {
+          model: model.slug,
+          text: model.name,
+          dot: { x: g.x(first.capacityLitres), y: g.y(first.weightGrams), r: DOT_R.main },
+        };
+      }),
+      dots,
+      bars,
+      g,
+    );
+    if (labels) return { geometry: g, dots, bars, labels };
+    height *= 2;
+  }
+  throw new Error("No room for full chart names after increasing the plot height");
 }

@@ -12,6 +12,15 @@ when that release's production deploy step finished. A release that changes noth
 Changes merged since the last release are described in [docs/changes/](docs/changes/), one file per change, until
 the release that deploys them lists them here.
 
+## [2026.12.12.10] - 2026-12-12
+
+Deployed 23:13 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49005373780/attempts/1)).
+
+### Changed
+
+- Backpack cards show front, side, back and three-quarter drawings. The front, side and back use the same scale across backpacks with measurements. The back has its own width line and, on larger screens, its own height line.
+- Drawing captions name the view. Drawings without measurements are labelled “Sketch”.
+
 ## [2026.12.12.9] - 2026-12-12
 
 Deployed 17:36 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/48972125915/attempts/1)).
@@ -1337,7 +1346,8 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[Unreleased]: https://github.com/anishbenji/carry-index/compare/6228fcc...main
+[Unreleased]: https://github.com/anishbenji/carry-index/compare/be94374...main
+[2026.12.12.10]: https://github.com/anishbenji/carry-index/compare/6228fcc...be94374
 [2026.12.12.9]: https://github.com/anishbenji/carry-index/compare/51ad883...6228fcc
 [2026.12.12.8]: https://github.com/anishbenji/carry-index/compare/0074b14...51ad883
 [2026.12.12.7]: https://github.com/anishbenji/carry-index/compare/9ca1e6e...0074b14

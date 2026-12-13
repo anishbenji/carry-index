@@ -433,3 +433,64 @@ test("a page loaded in imperial draws the lines in place, with no transition", a
   expect(chartAnimations).toBe(0);
   await expectLinesIn(page, "imperial");
 });
+
+for (const route of [LISTING, "/backpacks"]) {
+  test(`${route} keeps every full bag name clear of marks and lines`, async ({ page, isMobile }) => {
+    await page.setViewportSize(isMobile ? { width: 390, height: 844 } : { width: 1280, height: 800 });
+    await gotoReady(page, route === "/backpacks" ? "/backpacks?volume=20-24" : route);
+    await page.evaluate(() => document.fonts.ready);
+    const check = async () => {
+      await settle(page);
+      const problems = await page.locator("svg.chart").evaluate((svg) => {
+        const labels = [...svg.querySelectorAll<SVGTextElement>("text.lbl")];
+        const cards = [...document.querySelectorAll(".cards .card")];
+        const issues: string[] = [];
+        if (!cards.length || cards.length !== labels.length) issues.push("label count");
+        const bounds = (svg as SVGSVGElement).viewBox.baseVal;
+        const obstacles = [...svg.querySelectorAll<SVGGraphicsElement>(".dot,.vbar,.leader,.ax,text")].filter(
+          (el) => getComputedStyle(el).visibility === "visible",
+        );
+        const clearance = svg.querySelector("#nameClearance path");
+        if (
+          clearance?.getAttribute("clip-rule") !== "evenodd" ||
+          [...svg.querySelectorAll(".grid,.ray")].some((l) => !l.closest('g[clip-path="url(#nameClearance)"]'))
+        )
+          issues.push("unclipped grid or ray");
+        const holes = [...(clearance?.getAttribute("d") ?? "").matchAll(/M([\d.]+) ([\d.]+)h(\d+)v(\d+)h-(\d+)Z/g)].map(
+          ([, x, y, w, h, back]) => new DOMRect(Number(x), Number(y), w === back ? Number(w) : 0, Number(h)),
+        );
+        for (const card of cards) {
+          const name = card.querySelector(".card-link")?.textContent?.trim();
+          const label = labels.find((el) => card.id === `bag-${el.dataset.m}`);
+          if (!name || !label || label.textContent !== name || label.querySelector("title") || name.includes("…")) {
+            issues.push(`missing or cut ${name}`);
+            continue;
+          }
+          const b = DOMRect.fromRect(label.getBBox());
+          if (!b.width || !b.height || b.x < 0 || b.y < 0 || b.right > bounds.width || b.bottom > bounds.height)
+            issues.push(`${name} outside chart`);
+          if (!holes.some((h) => h.left <= b.left && h.right >= b.right && h.top <= b.top && h.bottom >= b.bottom))
+            issues.push(`${name} outside grid clearance ${JSON.stringify(b)}`);
+          for (const other of obstacles) {
+            if (other === label) continue;
+            const a = DOMRect.fromRect(other.getBBox());
+            if (b.left < a.right && a.left < b.right && b.top < a.bottom && a.top < b.bottom)
+              issues.push(`${name} overlaps ${other.outerHTML}`);
+          }
+        }
+        return issues;
+      });
+      expect(problems).toEqual([]);
+    };
+    await check();
+    await page.locator('[data-units-set="imperial"]').click();
+    await check();
+    if (route === "/backpacks") {
+      await page.getByRole("button", { name: "Apply shared filters and sort" }).click();
+      await expect(page.locator(".chart .lbl.dimmed").first()).toBeAttached();
+      await check();
+      await page.locator('[data-units-set="metric"]').click();
+      await check();
+    }
+  });
+}

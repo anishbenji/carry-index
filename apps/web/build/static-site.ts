@@ -8,7 +8,7 @@ import solid from "@solidjs/vite-plugin";
 import type { Plugin } from "vite";
 import { createRunnableDevEnvironment, resolveConfig, version as viteVersion } from "vite";
 import { bagStylesheet, listingStylesheet, maxBuilds } from "../src/build-switch.ts";
-import { chartGeometry, chartPoints, chartSlotCss } from "../src/chart.ts";
+import { chartLayout, chartSlotCss } from "../src/chart.ts";
 import { pagePath } from "../src/content-routes.ts";
 import { shortAddressRules } from "../src/directory.ts";
 import { drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
@@ -455,13 +455,20 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         if (!Array.isArray(makers)) {
           this.error("cj-static-site: the catalogue export is missing its maker references");
         }
-        const chartModels = catalogue.listing;
-        const chartCss = chartModels.length === 0 ? "" : chartSlotCss(chartGeometry(chartPoints(chartModels)));
+        const chart = (models: PublicCatalogue["listing"]) =>
+          models.length ? chartLayout(models).geometry : undefined;
+        const listing = chart(catalogue.listing);
+        const backpacks = chart(catalogue.models.filter((m) => m.category === "backpack" && m.builds.length > 0));
+        const chartCss = listing ? chartSlotCss(listing) : "";
+        const combinedChartCss =
+          backpacks && chartSlotCss(backpacks) !== chartCss
+            ? [chartCss, chartSlotCss(backpacks, ".bc")].join("\n")
+            : chartCss;
         const scales = drawingScales(catalogue.models, drawings.sets);
         listingCss = listingStylesheet(
           text(listingSheet.source),
           drawingScaleCss(scales) + listingGeometryCss(catalogue.models, drawings.sets, scales),
-          chartCss,
+          combinedChartCss,
           maxBuilds(catalogue.models),
         );
       }

@@ -490,3 +490,37 @@ test("version names, counts and ranges agree across the listing and bag page at 
   await page.getByRole("button", { name: "Metric", exact: true }).click();
   await expect(versions.locator('td [data-unit="g"]')).toHaveText(["777 g", "777 g", "880 g"]);
 });
+
+test("backpack fabric and maker links keep their keyboard rings inside the clipping box", async ({ page }) => {
+  await page.goto("/backpacks");
+  const makers = page.locator("#about .refs a");
+  await makers.nth(1).focus();
+  await page.keyboard.press("Shift+Tab");
+  await expect(makers.first()).toBeFocused();
+
+  for (const link of [makers.first(), ...(await page.locator("#fabric a").all())]) {
+    await link.focus();
+    const ring = await link.evaluate((el) => {
+      const style = getComputedStyle(el);
+      const width = Number.parseFloat(style.outlineWidth);
+      const reach = width + Number.parseFloat(style.outlineOffset);
+      // content-visibility:auto imposes paint containment even while the section is on screen.
+      const section = el.closest("section");
+      if (!section) throw new Error("Expected a listing section");
+      const clip = (
+        getComputedStyle(section).contentVisibility === "visible" ? document.documentElement : section
+      ).getBoundingClientRect();
+      return {
+        visible: el.matches(":focus-visible") && style.outlineStyle !== "none" && width > 0,
+        inside: Array.from(el.getClientRects()).every(
+          (r) =>
+            r.left - reach >= clip.left &&
+            r.right + reach <= clip.right &&
+            r.top - reach >= clip.top &&
+            r.bottom + reach <= clip.bottom,
+        ),
+      };
+    });
+    expect(ring, (await link.textContent()) ?? "listing link").toEqual({ visible: true, inside: true });
+  }
+});

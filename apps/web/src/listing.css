@@ -19,48 +19,108 @@
    sheet; dark rays reach it at 0.8. */
 :root {
   --ro: 1;
-  --ray-60: rgb(178, 58, 40);
-  --ray-55: rgb(188, 80, 48);
-  --ray-50: rgb(196, 108, 55);
-  --ray-45: rgb(193, 133, 60);
-  --ray-40: rgb(164, 142, 59);
-  --ray-35: rgb(124, 156, 77);
-  --ray-30: rgb(92, 148, 90);
-  --ray-25: rgb(63, 143, 99);
-  --ray-20: rgb(46, 138, 112);
-  --ray-15: rgb(27, 131, 120);
   --fabric: #12161c;
   --u: rgb(112, 83, 166);
+}
+.chart .r60 {
+  --y: rgb(178, 58, 40);
+}
+.chart .r55 {
+  --y: rgb(188, 80, 48);
+}
+.chart .r50 {
+  --y: rgb(196, 108, 55);
+}
+.chart .r45 {
+  --y: rgb(193, 133, 60);
+}
+.chart .r40 {
+  --y: rgb(164, 142, 59);
+}
+.chart .r35 {
+  --y: rgb(124, 156, 77);
+}
+.chart .r30 {
+  --y: rgb(92, 148, 90);
+}
+.chart .r25 {
+  --y: rgb(63, 143, 99);
+}
+.chart .r20 {
+  --y: rgb(46, 138, 112);
+}
+.chart .r15 {
+  --y: rgb(27, 131, 120);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --ro: 0.8;
-    --ray-60: rgb(232, 112, 92);
-    --ray-55: rgb(236, 129, 96);
-    --ray-50: rgb(238, 148, 102);
-    --ray-45: rgb(232, 168, 99);
-    --ray-40: rgb(217, 188, 99);
-    --ray-35: rgb(169, 198, 111);
-    --ray-30: rgb(134, 194, 127);
-    --ray-25: rgb(103, 188, 140);
-    --ray-20: rgb(82, 183, 154);
-    --ray-15: rgb(69, 176, 164);
+    .chart .r60 {
+      --y: rgb(232, 112, 92);
+    }
+    .chart .r55 {
+      --y: rgb(236, 129, 96);
+    }
+    .chart .r50 {
+      --y: rgb(238, 148, 102);
+    }
+    .chart .r45 {
+      --y: rgb(232, 168, 99);
+    }
+    .chart .r40 {
+      --y: rgb(217, 188, 99);
+    }
+    .chart .r35 {
+      --y: rgb(169, 198, 111);
+    }
+    .chart .r30 {
+      --y: rgb(134, 194, 127);
+    }
+    .chart .r25 {
+      --y: rgb(103, 188, 140);
+    }
+    .chart .r20 {
+      --y: rgb(82, 183, 154);
+    }
+    .chart .r15 {
+      --y: rgb(69, 176, 164);
+    }
     --fabric: #070a0e;
     --u: rgb(179, 154, 230);
   }
 }
 :root[data-theme="dark"] {
+  .chart .r60 {
+    --y: rgb(232, 112, 92);
+  }
+  .chart .r55 {
+    --y: rgb(236, 129, 96);
+  }
+  .chart .r50 {
+    --y: rgb(238, 148, 102);
+  }
+  .chart .r45 {
+    --y: rgb(232, 168, 99);
+  }
+  .chart .r40 {
+    --y: rgb(217, 188, 99);
+  }
+  .chart .r35 {
+    --y: rgb(169, 198, 111);
+  }
+  .chart .r30 {
+    --y: rgb(134, 194, 127);
+  }
+  .chart .r25 {
+    --y: rgb(103, 188, 140);
+  }
+  .chart .r20 {
+    --y: rgb(82, 183, 154);
+  }
+  .chart .r15 {
+    --y: rgb(69, 176, 164);
+  }
   --ro: 0.8;
-  --ray-60: rgb(232, 112, 92);
-  --ray-55: rgb(236, 129, 96);
-  --ray-50: rgb(238, 148, 102);
-  --ray-45: rgb(232, 168, 99);
-  --ray-40: rgb(217, 188, 99);
-  --ray-35: rgb(169, 198, 111);
-  --ray-30: rgb(134, 194, 127);
-  --ray-25: rgb(103, 188, 140);
-  --ray-20: rgb(82, 183, 154);
-  --ray-15: rgb(69, 176, 164);
   --fabric: #070a0e;
   --u: rgb(179, 154, 230);
 }
@@ -174,12 +234,6 @@ tbody tr[hidden] {
   min-width: 860px;
   height: auto;
 }
-/* On paper there is no scrolling: the chart fits the page width instead. */
-@media print {
-  .chart {
-    min-width: 0;
-  }
-}
 .chart .grid {
   stroke: var(--f);
 }
@@ -187,37 +241,6 @@ tbody tr[hidden] {
 .chart .ax {
   stroke: var(--in);
   stroke-width: 1.4;
-}
-/* Each grams-per-litre line's group (class r<rate>) sets --y from its token above. */
-.chart .r60 {
-  --y: var(--ray-60);
-}
-.chart .r55 {
-  --y: var(--ray-55);
-}
-.chart .r50 {
-  --y: var(--ray-50);
-}
-.chart .r45 {
-  --y: var(--ray-45);
-}
-.chart .r40 {
-  --y: var(--ray-40);
-}
-.chart .r35 {
-  --y: var(--ray-35);
-}
-.chart .r30 {
-  --y: var(--ray-30);
-}
-.chart .r25 {
-  --y: var(--ray-25);
-}
-.chart .r20 {
-  --y: var(--ray-20);
-}
-.chart .r15 {
-  --y: var(--ray-15);
 }
 .chart .ray {
   stroke: var(--y);
@@ -255,7 +278,8 @@ tbody tr[hidden] {
 }
 .chart .vbar {
   fill: var(--a);
-  opacity: 0.16;
+  /* The filter fades the whole mark, including this faint fill. */
+  fill-opacity: 0.16;
 }
 /* Model labels carry a halo in the sheet's colour, painted under the ink, so a ray crossing a label keeps clear of
    its letters (v29). */
@@ -797,10 +821,11 @@ th[aria-sort="descending"] .sort-ind::after {
     contain-intrinsic-block-size: auto 830px;
   }
 }
-/* The last card shown is always laid out: scrolling straight to the table, as by dragging the scroll bar, would otherwise
+/* Keep the last visible card laid out beside the table: scrolling straight to the table, as by dragging the scroll bar, would otherwise
    draw it just after landing, and the difference from the mean card could move the table's heading. Filtering moves the
-   hidden cards to the end. */
-#packs .card:nth-last-child(1 of .card:not([hidden])) {
+   hidden cards to the end. On a fresh backpacks visit the chart and fabric notes separate the cards from the table.
+   Leave the last card offscreen until the postpaint drawing signal. Section links and returns still lay out in full. */
+#packs:not([data-js]:not([data-drawings]) .bpacks) .card:nth-last-child(1 of :not([hidden])) {
   content-visibility: visible;
 }
 /* A jump link lays the whole page out before the browser scrolls, so its heading lands in place and stays there,
@@ -815,9 +840,12 @@ th[aria-sort="descending"] .sort-ind::after {
 /* On such a visit the table shows once all of it has arrived: a row that arrives late can widen a column and move the
    rows already painted. What follows it in its section, a status line, shows it has all arrived (`:last-child` would not
    do: Chromium matches it only once the whole section has). The card still arriving waits in the same way, as its later
-   drawings and switches move the earlier ones. A page cut off before then shows what did arrive after five seconds. */
+   drawings and switches move the earlier ones. On backpacks the ruler arrives before its placeholder and the side
+   view changes the pair’s centre. Keep the strip in layout but out of sight until its caption arrives, even on
+   visits without a fragment. A page cut off before then shows what did arrive after five seconds. */
 @media screen {
-  :root[data-js*="#"] :is(.table-scroll, #packs:not(:has(+ *)) .card):not(:has(+ *)) {
+  :root[data-js*="#"] :is(.table-scroll, #packs:not(:has(+ *)) .card):not(:has(+ *)),
+  .bpacks .drawing-strip:first-child:not(:has(+ *)) {
     visibility: hidden;
     animation: table-shown 0s 5s forwards;
   }
@@ -831,18 +859,23 @@ th[aria-sort="descending"] .sort-ind::after {
   }
 }
 @media print {
+  .chart {
+    min-width: 0;
+  }
+  #map,
   #packs .card,
   .table-scroll {
     content-visibility: visible;
     overflow: visible;
   }
   #map {
-    content-visibility: visible;
-    overflow: visible;
     margin-inline: 0;
     padding-inline: 0;
     border-top-color: var(--l);
   }
+}
+.bc .dimmed {
+  opacity: 0.22;
 }
 /* Windows contrast themes (forced colours) repaint backgrounds and text, not SVG art (the card's rules are in `bag.css`).
    The chart and its legend take the theme's text and page colours, so the site theme cannot paint dark marks on a dark
@@ -873,7 +906,12 @@ th[aria-sort="descending"] .sort-ind::after {
     fill: none;
     stroke: CanvasText;
     stroke-width: 1;
-    opacity: 1;
+  }
+  .cards .pill {
+    transition: none;
+  }
+  .bc .dimmed[data-m] {
+    opacity: 0.45;
   }
   .lg::before {
     forced-color-adjust: none;
@@ -897,6 +935,9 @@ th[aria-sort="descending"] .sort-ind::after {
    Visibility transitions with the same timing as opacity: it stays visible until an outgoing fade ends and turns
    visible as an incoming fade starts. */
 @media (prefers-reduced-motion: no-preference) {
+  .bc [data-m] {
+    transition: opacity 0.2s;
+  }
   .chart .u-m,
   .chart .u-i {
     transition:
@@ -954,6 +995,19 @@ th[aria-sort="descending"] .sort-ind::after {
 :where(.compact-versions) {
   align-self: start;
 }
+.bhero,
+.bpacks .controls {
+  padding: calc(0.735rem + 0.46vw) 0;
+}
+.bpacks {
+  padding-top: calc(0.735rem + 0.46vw);
+}
+.bhero p,
+.bhero .jump ul,
+.bpacks > :not(h2) {
+  margin-top: calc(0.735rem + 0.46vw);
+}
+
 /* Every to-scale view keeps one space below its drawing box: the width line's (`--r`), plus the back view's
    overhang (`--hang`, from the build) where its body stands on the side's base line, so hanging straps clear the
    line and the label. The back ruler ends at the measured panel base. On the desktop the back pairs with the ¾, which
@@ -970,8 +1024,7 @@ th[aria-sort="descending"] .sort-ind::after {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-  padding-block: 1rem 0.25rem;
-  padding-inline: 1rem;
+  padding: 1rem 1rem 0.25rem;
 }
 .listing-draw .dviews {
   display: flex;
@@ -1004,7 +1057,7 @@ th[aria-sort="descending"] .sort-ind::after {
 }
 .listing-draw .vw img {
   max-width: none;
-  translate: 0 var(--vs, 0%);
+  translate: 0 var(--vs);
 }
 .listing-draw .dh svg {
   height: var(--ht);
@@ -1088,12 +1141,6 @@ th[aria-sort="descending"] .sort-ind::after {
 .drawing-strip:focus-visible {
   outline: 2px solid var(--a);
   outline-offset: -2px;
-}
-@media (forced-colors: active) {
-  /* Contrast state changes stay immediate, including cards paused by content-visibility. */
-  .cards .pill {
-    transition: none;
-  }
 }
 @media (min-width: 900px) {
   .listing-draw .view-iso:only-child {

@@ -139,7 +139,7 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
       file: BACKPACKS_FILE,
       title: `Backpacks · ${SITE}`,
       description: "Backpack weights, volumes, fabrics and drawings.",
-      page: { kind: "backpacks", models: backpacks, drawings, drawingScales: scales },
+      page: { kind: "backpacks", models: backpacks, references: catalogue.references, drawings, drawingScales: scales },
       ...canonicalFor(BACKPACKS_FILE),
     },
     {

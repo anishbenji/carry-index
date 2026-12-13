@@ -26,6 +26,7 @@ export type StaticPage =
       models: readonly PublicModel[];
       drawings: Readonly<Record<string, DrawingSet>>;
       drawingScales?: DrawingScales | undefined;
+      references?: PublicCatalogue["references"] | undefined;
       treatment?: "slim" | "without-glance" | "compact";
     }
   | { kind: "bags"; models: readonly PublicModel[]; brief?: boolean }

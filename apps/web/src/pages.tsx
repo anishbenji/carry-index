@@ -5,7 +5,7 @@ import { ArchivedCopy, BagCard, Card, cardHrefs, ExtLink, Unverified } from "./C
 import { comparisonRow, PriceFigures, RateFigures, WeightFigures } from "./ComparisonFigures.tsx";
 import { ListingControls, PrefsControls } from "./Controls.tsx";
 import { openingFact } from "./card-facts.ts";
-import { CHART_SIZE, chartGeometry, chartPoints, fitLabels, leaderLine, modelDots, rangeBars } from "./chart.ts";
+import { CHART_SIZE, chartLayout } from "./chart.ts";
 import { comparisonExtrema } from "./comparison-marks.ts";
 import {
   ABOUT_PATH,
@@ -20,7 +20,7 @@ import { TYPE_SECTIONS } from "./directory.ts";
 import type { DrawingScales } from "./drawing-scale.ts";
 import { drawingBand, drawingScales } from "./drawing-scale.ts";
 import type { DrawingSet } from "./drawings.ts";
-import { DRAWINGS } from "./drawings.ts";
+
 import { fabricGrade, formatFabric } from "./format.ts";
 import {
   BUILD_CLASSES,
@@ -143,62 +143,19 @@ export function SiteLayout(props: {
 /** A build's fabric as the listing names it: its listed styles ("ULTRA 400X"), else its fabric class ("UHMWPE"). */
 const buildFabric = (build: PublicModel["builds"][number]): string => fabricGrade(build) || formatFabric(build.fabric);
 
-/** Label offsets for the chart (v29's), by drawing code; the text is the model's name. */
-const LABEL_AT: Readonly<Record<string, { dx: number; dy: number; anchor: "start" | "end" }>> = {
-  ctb26: { dx: 13, dy: 4, anchor: "start" },
-  cpp2: { dx: 13, dy: 4, anchor: "start" },
-  tp4: { dx: 22, dy: -16, anchor: "start" },
-  cicada: { dx: 13, dy: 4, anchor: "start" },
-  dfly: { dx: 13, dy: 4, anchor: "start" },
-  ct15l: { dx: 13, dy: -9, anchor: "start" },
-  ct21l: { dx: 22, dy: -16, anchor: "start" },
-  ct15p: { dx: 13, dy: 13, anchor: "start" },
-  ct21p: { dx: -13, dy: 4, anchor: "end" },
-  edx: { dx: -13, dy: -9, anchor: "end" },
-  slite: { dx: -13, dy: 13, anchor: "end" },
-  wlh30: { dx: 13, dy: -9, anchor: "start" },
-};
-
-function Chart(props: { models: readonly PublicModel[] }) {
-  type Build = PublicModel["builds"][number];
-  const point = (build: Build) => ({ x: build.capacityLitres, y: build.weightGrams });
-  const g = chartGeometry(chartPoints(props.models));
-  const { width, height, left, right, top, bottom } = CHART_SIZE;
-  // Each model's lightest build gets the full dot; its other builds a smaller, lighter one, one per point (v29).
-  // Dots and range bars carry the model's build class (`c-<class>`), which the stylesheet colours.
-  const dots = props.models.flatMap((model) => {
-    const {
-      versions: [first, ...other],
-    } = modelSummary(model);
-    // Each dot names its model, so a check can tell two models at one point from one model drawn twice.
-    return modelDots(point(first), other.map(point), g).map((dot) => ({
-      ...dot,
-      model: model.slug,
-      c: model.buildClass,
-    }));
-  });
-  const bars = props.models.flatMap((model) =>
-    rangeBars([modelSummary(model).versions.map(point)], g).map((bar) => ({ ...bar, c: model.buildClass })),
-  );
-  const placed = props.models.map((model) => {
-    const first = modelSummary(model).versions[0];
-    const at = LABEL_AT[DRAWINGS[model.slug] ?? ""] ?? { dx: 13, dy: 4, anchor: "start" as const };
-    const dot = { x: g.x(first.capacityLitres), y: g.y(first.weightGrams), r: 6 };
-    return { dot, label: { text: model.name, x: dot.x + at.dx, y: dot.y + at.dy, anchor: at.anchor } };
-  });
-  const leaders = placed.flatMap(({ dot, label }) => leaderLine(dot, label) ?? []);
-  const labels = fitLabels(
-    placed.map((p) => p.label),
-    // As v29: labels keep clear of each model's main dot, not the smaller dots of its other builds.
-    dots.filter((d) => d.r >= 6),
-    { left, right: width - right, top },
-  );
+export function Chart(props: { models: readonly PublicModel[]; backpacks?: boolean }) {
+  const { geometry: g, dots, bars, labels } = chartLayout(props.models);
+  const { width, left, right, top, bottom } = CHART_SIZE;
+  const { height } = g;
+  const leaders = labels.flatMap(({ model, leader }) => (leader ? [{ ...leader, model }] : []));
+  // Knock out entire name boxes, including the gaps between letters, on the grid and rotating lines.
+  const background = `M0 0H${width}V${height}H0Z${labels.map(({ box: b }) => `M${b.x} ${b.y}h${b.w}v${b.h}h-${b.w}Z`).join("")}`;
   return (
     <svg
       viewBox={`0 0 ${width} ${height}`}
       role="img"
       aria-labelledby="chartT chartD"
-      class="chart"
+      class={props.backpacks ? "chart bc" : "chart"}
       width={width}
       height={height}
     >
@@ -209,36 +166,41 @@ function Chart(props: { models: readonly PublicModel[] }) {
         of one model share a mark where their volume and weight match. The comparison table has one row per bag. Each
         bag’s page lists its versions.
       </desc>
-      <For each={g.yTicks}>
-        {(t) => (
-          <>
-            <line class="grid u-m" x1={left} y1={t.at} x2={width - right} y2={t.at} />
-            <text class="tick u-m" x={left - 8} y={t.at + 4} text-anchor="end">
-              {t.label}
-            </text>
-          </>
-        )}
-      </For>
-      <For each={g.yTicksLb}>
-        {(t) => (
-          <>
-            <line class="grid u-i" x1={left} y1={t.at} x2={width - right} y2={t.at} />
-            <text class="tick u-i" x={left - 8} y={t.at + 4} text-anchor="end">
-              {t.label}
-            </text>
-          </>
-        )}
-      </For>
-      <For each={g.xTicks}>
-        {(t) => (
-          <>
-            <line class="grid" x1={t.at} y1={top} x2={t.at} y2={height - bottom} />
-            <text class="tick" x={t.at} y={height - bottom + 18} text-anchor="middle">
-              {t.label}
-            </text>
-          </>
-        )}
-      </For>
+      <clipPath id="nameClearance">
+        <path d={background} clip-rule="evenodd" fill-rule="evenodd" />
+      </clipPath>
+      <g clip-path="url(#nameClearance)">
+        <For each={g.yTicks}>
+          {(t) => (
+            <>
+              <line class="grid u-m" x1={left} y1={t.at} x2={width - right} y2={t.at} />
+              <text class="tick u-m" x={left - 8} y={t.at + 4} text-anchor="end">
+                {t.label}
+              </text>
+            </>
+          )}
+        </For>
+        <For each={g.yTicksLb}>
+          {(t) => (
+            <>
+              <line class="grid u-i" x1={left} y1={t.at} x2={width - right} y2={t.at} />
+              <text class="tick u-i" x={left - 8} y={t.at + 4} text-anchor="end">
+                {t.label}
+              </text>
+            </>
+          )}
+        </For>
+        <For each={g.xTicks}>
+          {(t) => (
+            <>
+              <line class="grid" x1={t.at} y1={top} x2={t.at} y2={height - bottom} />
+              <text class="tick" x={t.at} y={height - bottom + 18} text-anchor="middle">
+                {t.label}
+              </text>
+            </>
+          )}
+        </For>
+      </g>
       {/* The plot box, for the density lines. A line's clip is set on its translated group, so the box is given
           relative to the origin. */}
       <clipPath id="chartPlot">
@@ -249,8 +211,10 @@ function Chart(props: { models: readonly PublicModel[] }) {
       <For each={g.slots}>
         {(s) => (
           <g class={`${s.className} s${s.index}${s.metric ? "" : " no-m"}${s.imperial ? "" : " no-i"}`}>
-            <g transform={`translate(${g.origin.x} ${g.origin.y})`} clip-path="url(#chartPlot)">
-              <line class="ray" x2={g.rayLength} />
+            <g clip-path="url(#nameClearance)">
+              <g transform={`translate(${g.origin.x} ${g.origin.y})`} clip-path="url(#chartPlot)">
+                <line class="ray" x2={g.rayLength} />
+              </g>
             </g>
             <Show when={s.metric}>
               {(r) => (
@@ -273,9 +237,24 @@ function Chart(props: { models: readonly PublicModel[] }) {
       <line class="ax" x1={left} y1={top} x2={left} y2={height - bottom} />
       <line class="ax" x1={left} y1={height - bottom} x2={width - right} y2={height - bottom} />
       <For each={bars}>
-        {(b) => <rect class={`vbar c-${b.c}`} x={b.x} y={b.y} width={b.width} height={b.height} rx={b.rx} />}
+        {(b) => (
+          <rect
+            class={`vbar c-${b.c}`}
+            x={b.x}
+            y={b.y}
+            width={b.width}
+            height={b.height}
+            rx={b.rx}
+            data-m={props.backpacks ? b.model : undefined}
+            data-v={props.backpacks ? b.v : undefined}
+          />
+        )}
       </For>
-      <For each={leaders}>{(l) => <line class="leader" x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} />}</For>
+      <For each={leaders}>
+        {(l) => (
+          <line class="leader" x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} data-m={props.backpacks ? l.model : undefined} />
+        )}
+      </For>
       {/* Class by shape as well as colour (WCAG 1.4.1): structured a filled dot, ultralight a square on the same
           centre and size, packable a ring; a model's other builds take the smaller size (`dot-2`). */}
       <For each={dots}>
@@ -283,17 +262,31 @@ function Chart(props: { models: readonly PublicModel[] }) {
           const className = `${d.r >= 6 ? "dot" : "dot dot-2"} c-${d.c}`;
           const corner = (at: number) => Math.round((at - d.r) * 10) / 10;
           return d.c === "ultralight" ? (
-            <rect class={className} x={corner(d.x)} y={corner(d.y)} width={2 * d.r} height={2 * d.r} data-m={d.model} />
+            <rect
+              class={className}
+              x={corner(d.x)}
+              y={corner(d.y)}
+              width={2 * d.r}
+              height={2 * d.r}
+              data-m={d.model}
+              data-v={props.backpacks ? d.v : undefined}
+            />
           ) : (
-            <circle class={className} cx={d.x} cy={d.y} r={d.r} data-m={d.model} />
+            <circle
+              class={className}
+              cx={d.x}
+              cy={d.y}
+              r={d.r}
+              data-m={d.model}
+              data-v={props.backpacks ? d.v : undefined}
+            />
           );
         }}
       </For>
       <For each={labels}>
         {(label) => (
-          <text class="lbl" x={label.x} y={label.y} text-anchor={label.anchor}>
+          <text class="lbl" x={label.x} y={label.y} text-anchor={label.anchor} data-m={label.model}>
             {label.text}
-            {label.text === label.full ? null : <title>{label.full}</title>}
           </text>
         )}
       </For>
@@ -553,10 +546,10 @@ const packables = (models: readonly PublicModel[]) =>
   models.filter((m) => m.buildClass === "packable").flatMap((m) => modelSummary(m).versions.map(() => m));
 
 /** How many packable builds are listed. */
-const packableBuilds = (models: readonly PublicModel[]): number => packables(models).length;
+export const packableBuilds = (models: readonly PublicModel[]): number => packables(models).length;
 
 /** The chart lede's subject for the packable class: the one build by name ("The one packable backpack, Matador × Carryology’s EDX,"). */
-function packableLabel(models: readonly PublicModel[]): string {
+export function packableLabel(models: readonly PublicModel[]): string {
   const all = packables(models);
   const [only] = all;
   return all.length === 1 && only
@@ -568,7 +561,7 @@ function packableLabel(models: readonly PublicModel[]): string {
  * The chart lede's sentence for one build class's grams-per-litre range, in the current units' copy. `one` is a
  * single build ("sits at"); several builds "sit at" one figure or "run" a spread. `tail` is a sentence that follows.
  */
-function ClassRange(props: {
+export function ClassRange(props: {
   label: string;
   range: readonly [number, number] | undefined;
   tail?: string;
@@ -800,7 +793,7 @@ const LAUNCH_TITLE = "Launch coverage behind “Maker says” lines";
  * (untitled pages of one publisher) are told apart by a number only assistive technology reads: their links are named
  * "ULA Equipment, source 2", and their copies after them.
  */
-function RefList(props: {
+export function RefList(props: {
   id: string;
   title: string;
   items: readonly { name: string; title: string | null; url: string; archived?: string | undefined }[];
