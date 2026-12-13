@@ -2,7 +2,7 @@ migration:
   source: Ultra Carry Index page, Rev AE (v20)
   migrated: '2026-11-13'
   claims: Anish read every line on 13 Nov 2026, one question at a time; approved lines are the ones he kept as shown. Lines from another build name the build. Old wording and search results are under legacy.claims.
-  photos: model.photos lists every photo the old page used, as its code and footer describe them; permission is none for all
+  photos: The img/ rows record the old page’s photos. Those rows are excluded from the gallery.
   sources_search: Claims and spec gaps were searched on 13 Nov 2026; see evidence on each claim and reports/sources-search-2026-11-13.md
   proposals: Applied on 13 Nov 2026 by tools/migrate/apply_decisions.py, following Anish's rulings of that day.
   availability: Removed on 13 Nov 2026. Each build links out instead; the old strings stay under legacy.
@@ -48,6 +48,103 @@ model:
     credit: Carry Journal
     permission: own
   photos:
+  - file: "tortuga/t-sb-1"
+    caption: "Black Superlite Backpack at an angle, with the side pocket and top handle visible"
+    versions: ["superlite-backpack"]
+    alt: "Black Superlite Backpack at an angle, with the side pocket and top handle visible"
+    credit_text: "Tortuga, edited"
+    source_page: "https://www.tortugabackpacks.com/products/superlite-backpack"
+    edits: "Badge removed, shadows adjusted and bag centred"
+    widths: [640,1600]
+    trim: {"left":52,"right":58}
+    sha256:
+      avif: "52f5a2f43e70521ff5734a0cbcefc1e4099635f7d25636351ef32e69d5347a51"
+      webp: "684f21192b824f09ea43da97457b70e4d00c91845219fe1325ec606bb8b1feff"
+      avif_large: "d1bebf8baf41d2e5de4c8c9e2cd9ce05732b734ae27fe77ec5a8814027cfb014"
+      webp_large: "ff8c586c40a9f822f16f4a42835fb232390a18079a0c8273a9a485431b41be52"
+  - file: "tortuga/t-sb-8"
+    caption: "Superlite Backpack turned to show the side grab handle and wraparound zip"
+    versions: ["superlite-backpack"]
+    alt: "Superlite Backpack turned to show the side grab handle and wraparound zip"
+    credit_text: "Tortuga, edited"
+    source_page: "https://www.tortugabackpacks.com/products/superlite-backpack"
+    edits: "Callouts removed, original shadow restored and bag centred"
+    widths: [640,1600]
+    trim: {"left":170,"right":165}
+    sha256:
+      avif: "9eff437d74ce4ffd5c0a39a451bbaac79848dbffcb15860841b68ca141be78cc"
+      webp: "71ca04e8ae473a6fcec713fad31791dc0733241f6439d23109ab9b9479d6630c"
+      avif_large: "80648602c5c772ada767bab9768392ee6daa4cece92784204c963d68f1d0b807"
+      webp_large: "383213e678e4f080edb829381a4d444ae1fcd2abef00ddff3f82aa0405eebc36"
+  - file: "tortuga/t-sb-7"
+    caption: "Superlite Backpack with measurement arrows and Tortuga’s table of dimensions, volume and weight"
+    versions: ["superlite-backpack"]
+    alt: "Superlite Backpack with measurement arrows and Tortuga’s table of dimensions, volume and weight"
+    credit_text: "Tortuga"
+    source_page: "https://www.tortugabackpacks.com/products/superlite-backpack"
+    widths: [640,1600]
+    trim: {"left":0,"right":0}
+    sha256:
+      avif: "04a328f4b0ab7a67bd2a0563e72083b483dbd4903935404330e497571e89005f"
+      webp: "f840c6848f20dfc58c5f14c6a107f4045eb42002eb1383c841302948ee011a32"
+      avif_large: "e9532192f1c1ae9aa300397bd3536d75efa16882c5e5a998e12658deaa84dd1a"
+      webp_large: "1fdf8237c62f1ccc3416f5755e107c750eb318f709f6f8ec48c493a2008930e9"
+  - file: "tortuga/t-sb-6"
+    caption: "Padded shoulder straps, chest buckle and mesh back panel of the Superlite Backpack"
+    versions: ["superlite-backpack"]
+    alt: "Padded shoulder straps, chest buckle and mesh back panel of the Superlite Backpack"
+    credit_text: "Tortuga, edited"
+    source_page: "https://www.tortugabackpacks.com/products/superlite-backpack"
+    edits: "Callouts removed and bag centred"
+    widths: [640,1600]
+    trim: {"left":176,"right":153}
+    sha256:
+      avif: "bbe1929c40c364a3ed15ad3e1415184da6d60b8faaad419f45ef0464ffc3787d"
+      webp: "a0f3c0532bf4843e522e7780e1a0d9ded13b214d1c4f7c9aebc7cb0d76a1b9d0"
+      avif_large: "35c71fa7975375608a2c302cd947214704ef8b0c4f557fba2b732abe27c2e2af"
+      webp_large: "30ee6d84aa9a12390fa9c24366804195daa908de507495986d0ccef587f3d5dc"
+  - file: "tortuga/t-sb-3"
+    caption: "Open front pocket with a coiled cable and small items in mesh pockets"
+    versions: ["superlite-backpack"]
+    alt: "Open front pocket with a coiled cable and small items in mesh pockets"
+    credit_text: "Tortuga, edited"
+    source_page: "https://www.tortugabackpacks.com/products/superlite-backpack"
+    edits: "Callouts removed and bag centred"
+    widths: [640,1600]
+    trim: {"left":183,"right":176}
+    sha256:
+      avif: "6e31bcfeafb20440fb17b7eaa3dbac50d3d07f290022d9cda6cca278027b43bd"
+      webp: "54a44bf646b93dcb7777a613eeec6f4f90bd9eb9b72995caa50361b084caeacd"
+      avif_large: "8e2dc08284af307fac4fdd1e7460e080facfc339ecbc8d460b8f6ef73feaba40"
+      webp_large: "3e59956462ee1aa79844e00feed0cc2a0feef19ae3eebc6a71b5b496b9e097be"
+  - file: "tortuga/t-sb-5"
+    caption: "Hands sliding a silver laptop into the sleeve behind the shoulder straps"
+    versions: ["superlite-backpack"]
+    alt: "Hands sliding a silver laptop into the sleeve behind the shoulder straps"
+    credit_text: "Tortuga, edited"
+    source_page: "https://www.tortugabackpacks.com/products/superlite-backpack"
+    edits: "Callouts removed"
+    widths: [640,1600]
+    trim: {"left":0,"right":86}
+    sha256:
+      avif: "37dea58a22877f32c5e230de173f33995cbbf329a9597d1314152d5d3d97ea05"
+      webp: "ced79349cda36462a89fee5a11ca192dce87fe7f608428eda701b6efeef81374"
+      avif_large: "3c6bf1a69c74907a061f77714faaa455b7bce544d9b6e4c9f7cb86a73451163d"
+      webp_large: "d92f0421b92d2554ce5580670d385c2cfcde0e19615d606e3630d024fed2b2c6"
+  - file: "tortuga/t-sb-4"
+    caption: "Superlite Backpack open flat with rolled clothes on one side and zipped mesh pockets on the other"
+    versions: ["superlite-backpack"]
+    alt: "Superlite Backpack open flat with rolled clothes on one side and zipped mesh pockets on the other"
+    credit_text: "Tortuga, edited"
+    source_page: "https://www.tortugabackpacks.com/products/superlite-backpack"
+    edits: "Callouts removed and bag centred"
+    widths: [640,1600]
+    trim: {"left":26,"right":46}
+    sha256:
+      avif: "549cdd9952666d9a82a95aece8e1628a55a2d6cd19300d9f48b339f0e0244459"
+      webp: "18ddd491ed5364d26c015e65e858ba19c6d41c66c4684cf3f80eb07800b96af5"
+      avif_large: "cffe84fdd872813af4d43e285290fff44dc7632429b834d46c995bf13a2e3884"
+      webp_large: "8ff66beb67642067f98da6c947f42a533bf4323c5a65b857ff9dabd5fa59220f"
   - file: img/maker/1446e7b2-superlite-backpack_3-4right.webp
     role: card main
     view: three-quarter
