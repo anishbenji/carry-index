@@ -81,9 +81,9 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     back: [102, 1177, [209, 1356, 854, 1190]],
   },
   cpp2: {
-    side: [26, 908, [1472, 1319, 710, 930]],
-    front: [64, 944.5, [388, 227, 644, 966]],
-    back: [71.5, 941, [325, 1287, 768, 964]],
+    side: [59, 905.5, [1472, 1319, 710, 930]],
+    front: [62, 934, [388, 227, 644, 966]],
+    back: [65, 946, [325, 1287, 768, 964]],
   },
   "cpp2-20": {
     side: [39, 936, [1451, 1240, 706, 953]],
@@ -111,9 +111,9 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     back: [76, 1003.5, [265, 1231, 749, 1062]],
   },
   ctb26: {
-    side: [23, 969.5, [1462, 176, 681, 1026]],
-    front: [13, 984.5, [1450, 1302, 697, 1001]],
-    back: [12.5, 975.5, [317, 1304, 772, 1011]],
+    side: [22, 909.5, [1462, 207, 681, 962]],
+    front: [28.5, 972, [1450, 1302, 697, 1001]],
+    back: [31, 961, [317, 1304, 772, 1011]],
   },
   dfly: {
     side: [61.5, 1086, [1483, 73, 691, 1099]],
@@ -142,9 +142,9 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     back: [64, 1093, [311, 1188, 744, 1137]],
   },
   tp4: {
-    side: [57, 1014, [1442, 1242, 739, 1034]],
-    front: [44, 983, [302, 186, 706, 996]],
-    back: [56.5, 996, [296, 1261, 719, 1009]],
+    side: [55, 1013.5, [1442, 1242, 739, 1034]],
+    front: [44, 984, [302, 186, 706, 996]],
+    back: [54.5, 997, [296, 1261, 719, 1009]],
   },
   "tp4-35": {
     side: [33, 1223.5, [1353, 1452, 865, 1242]],
@@ -171,20 +171,20 @@ export type BodyCentre = readonly [centre: number, width: number];
 export const BODY_CENTRES: Readonly<Record<string, Readonly<Record<"front" | "side" | "back", BodyCentre>>>> = {
   cicada: { front: [360.5, 722], side: [269, 782], back: [425, 850] },
   cp2: { front: [433.5, 840], side: [280.5, 819], back: [417, 854] },
-  cpp2: { front: [322, 644], side: [227, 710], back: [385.5, 768] },
+  cpp2: { front: [313, 644], side: [267.5, 710], back: [383.5, 768] },
   "cpp2-20": { front: [331, 668], side: [227, 706], back: [338.5, 684] },
   ct15l: { front: [346, 693], side: [368.5, 593], back: [338, 675] },
   ct15p: { front: [345.5, 692], side: [376, 608], back: [338, 674] },
   ct21l: { front: [346, 693], side: [371.5, 599], back: [350.5, 698] },
   ct21p: { front: [370.5, 742], side: [394, 638], back: [378, 749] },
-  ctb26: { front: [349.5, 697], side: [442.5, 681], back: [393, 772] },
+  ctb26: { front: [363, 697], side: [446.5, 681], back: [383, 772] },
   dfly: { front: [345, 690], side: [421, 691], back: [296.5, 600] },
   dfly36: { front: [581.5, 1193], side: [431, 995], back: [598, 1184] },
   edx: { front: [455, 910], side: [655, 961], back: [453.5, 907] },
   mmtm: { front: [721.5, 1444], side: [517, 1254], back: [777.5, 1554] },
   slite: { front: [375.5, 782], side: [242, 854], back: [553.5, 1042] },
   slited: { front: [381, 761], side: [643.5, 900], back: [373, 744] },
-  tp4: { front: [353, 706], side: [233.5, 739], back: [352.5, 719] },
+  tp4: { front: [353, 706], side: [234.5, 739], back: [349, 719] },
   "tp4-35": { front: [432, 870], side: [283.5, 865], back: [434, 875] },
   wlh30: { front: [339, 677], side: [248, 730], back: [370, 749] },
 };
@@ -213,11 +213,11 @@ export function checkBodyCentre(
  * The views drawn taller or shorter by their body factor (`bodyScale`), as the owner approved on 29 Nov 2026: 13 views,
  * the 11 that differ from their side view by 2 % or more, plus the CT21 Plus front (1.6 % since its redraw, approved 7 Dec 2026) and
  * the CT15 Lite front (1.9 %; the CT15 Plus front's drawing). Every other boxed view agrees within 2 % and keeps its size.
+ * The City Pack Pro 2's front and back left the list with their redraw of Dec 2026 (0.8 % and 0.4 %).
  * A view listed here must have a box in `BODY_BOXES`, or the build stops.
  */
 export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   cicada: ["back"],
-  cpp2: ["front", "back"],
   ct15l: ["front"],
   ct15p: ["front"],
   ct21l: ["back"],
