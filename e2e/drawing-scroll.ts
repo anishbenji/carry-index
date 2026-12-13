@@ -101,7 +101,10 @@ export async function scrollDrawings(page: Page) {
       new URL(entry.name).pathname.startsWith("/drawings/"),
     );
     return {
-      requests: resources.map((entry) => new URL(entry.name).pathname),
+      requests: resources.map((entry) => {
+        const { pathname, search } = new URL(entry.name);
+        return pathname + search;
+      }),
       encodedBytes: resources.reduce((sum, entry) => sum + entry.encodedBodySize, 0),
       decodedBytes: resources.reduce((sum, entry) => sum + entry.decodedBodySize, 0),
       cls: (window as unknown as { drawingShift: number }).drawingShift,

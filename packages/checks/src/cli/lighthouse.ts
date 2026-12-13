@@ -54,7 +54,7 @@ import { REPO_ROOT } from "./root.ts";
  * - `--base-url https://<host> --built <folder>`: measures the live site at that origin instead (the deploy workflow,
  *   after a deploy). Just before the runs, each measured page and each file its built HTML names in a `src` must be
  *   that built folder's file; just after, those again and every same-origin request the runs made, before or after
- *   the largest paint, with no query string, a 200 and the built file's size in the run (`liveBuildProblems`,
+ *   the largest paint, with no query string but a drawing's own version, a 200 and the built file's size in the run (`liveBuildProblems`,
  *   `loadedRequests`), or the command fails: the result belongs to that build only. Those fetches are the live site's
  *   readiness check, each bounded by `LIVE_REQUEST_TIMEOUT_MS`; before the runs only, a file an edge still serves from
  *   the previous release is asked for again within `LIVE_FRESH_WINDOW_MS`.
@@ -331,7 +331,7 @@ try {
       );
     }
   }
-  // Pages that match can still show a newer release's drawing, which keeps its URL; check what the runs loaded.
+  // Pages that match can still load a newer release's script or drawing; check what the runs loaded.
   const allRuns = [...runs.values()].flat();
   await requireLiveBuild("after the runs", loadedRequests(allRuns));
   const siteDir = live === undefined ? LOCAL_BUILT : parsed.built;
