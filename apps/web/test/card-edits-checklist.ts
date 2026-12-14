@@ -262,11 +262,10 @@ export default [
     copy: {
       listing: true,
       section: "against",
-      text: "No sternum strap or water bottle pocket.",
+      text: "No sternum strap.",
       urls: [
         "https://www.dreambigtravelfarblog.com/blog/db-hugger-backpack-review",
         "https://www.youtube.com/watch?v=FxNh9jFP4MU",
-        "https://www.stokedfortravel.com/?p=9462",
       ],
     },
   },

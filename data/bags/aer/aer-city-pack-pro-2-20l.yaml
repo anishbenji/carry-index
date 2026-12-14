@@ -77,9 +77,9 @@ model:
     - cpp220-con-3
   sourcing: Based on a video review of this version from Danny Packs, reviews of the same size in other fabrics from John Scott, The Mountainborn, Nomads Nation and Pack Hacker, owner reviews on Aer's site, plus Aer's own page.
   pitch:
-    text: The middle size in Aer's iconic City Pack line, for commuting with a laptop and a full day's kit. It opens flat and slides over a suitcase handle for travel.
+    text: The middle size in Aer's iconic City Pack line, for commuting with a laptop and a full day's kit, and for travel.
     basis: ours
-    decided: '2026-12-08'
+    decided: '2026-12-11'
     source: aer-city-pack-pro-2-ultra-20l
 variants:
 - id: city-pack-pro-2-ultra-20l

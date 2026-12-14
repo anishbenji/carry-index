@@ -60,13 +60,20 @@ it("renders sourced checklist values in both cards and credits in the bag's vers
       ["Load lifters", "No"],
       ["Frame sheet", "Yes · HDPE"],
       ["Bottle pockets", "None"],
+      ["Hidden pocket", "Yes · passport"],
     ]);
     expect(rows(bag)).toEqual(rows(listing));
+    for (const root of [listing, bag]) {
+      const own = [...root.querySelectorAll(".card-checklist > div")].filter((row) =>
+        row.textContent?.includes("our assessment"),
+      );
+      expect(own.map((row) => row.querySelector("dt")?.textContent)).toEqual(["Hidden pocket"]);
+    }
     expect(listing.querySelectorAll(".card-checklist a")).toHaveLength(0);
     const citations = [...bag.querySelectorAll(".card-checklist dd")].map((dd) =>
       [...dd.querySelectorAll("a")].map((a) => a.getAttribute("href")),
     );
-    expect(citations).toEqual(credits.map(({ url, archived }) => [url, archived]));
+    expect(citations).toEqual([...credits.map(({ url, archived }) => [url, archived]), []]);
     for (const href of citations.flat()) expect(cardHrefs(model)).toContain(href);
   } finally {
     disposeBag();
@@ -193,6 +200,40 @@ it.each([
     },
   });
   expect(result).toEqual({ text: expected, sources: [oldSource, source] });
+});
+
+it("marks our own opening as our assessment, and keeps a credited one ahead of it", () => {
+  const base = CATALOGUE.models[1];
+  const b = base?.builds[0];
+  if (!base || !b) throw new Error("No single-build fixture");
+  const card = {
+    opens: { value: "top", words: "Opens from the top", source: null },
+    laptopAccess: null,
+    laptopFits: null,
+    zips: [],
+    maxLoad: null,
+    hipBelt: null,
+    loadLifters: null,
+    frameSheet: null,
+    bottlePockets: null,
+    hiddenPocket: null,
+    luggagePassThrough: null,
+  } satisfies PublicModel["builds"][number]["card"];
+  const credited = openingFact({ ...b, opening: "Clamshell", openingSource: source, card });
+  expect(credited).toEqual({ text: "Clamshell", sources: [source] });
+  const model: PublicModel = { ...base, builds: [{ ...b, opening: null, openingSource: null, card }] };
+  const roots = [document.createElement("div"), document.createElement("div")] as const;
+  const disposeListing = render(() => <Card model={model} drawing={undefined} pxPerMm={0.4} />, roots[0]);
+  const disposeBag = render(() => <BagCard model={model} drawing={undefined} />, roots[1]);
+  try {
+    for (const root of roots) {
+      const row = [...root.querySelectorAll("dt")].find((dt) => dt.textContent === "Opening");
+      expect(row?.nextElementSibling?.textContent).toBe("Opens from the top our assessment");
+    }
+  } finally {
+    disposeBag();
+    disposeListing();
+  }
 });
 
 it("shows the pitch on both cards, with its source and archived copy on the bag page only", () => {

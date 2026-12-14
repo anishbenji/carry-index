@@ -463,8 +463,14 @@ function ComparisonTable(props: { models: readonly PublicModel[]; caption: strin
                         {i() === 0 ? "" : " / "}
                         {value ?? "–"}
                         <Unverified
-                          when={value !== null && versions.some((v) => openingFact(v).sources.length === 0)}
+                          when={
+                            value !== null &&
+                            versions.some((v) => openingFact(v).sources.length === 0 && !openingFact(v).ours)
+                          }
                         />
+                        <Show when={versions.some((v) => openingFact(v).ours)}>
+                          <span class="sub"> our assessment</span>
+                        </Show>
                       </>
                     )}
                   </For>
