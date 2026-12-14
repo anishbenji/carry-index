@@ -581,9 +581,9 @@ claims:
     generation: Same generation (2026 CT21 Plus)
     size: Same model and size
     fabric: Waxed canvas
-    found: A pocket-lining point from the shared 2026 layout; not confirmed on an Ultra build.
+    found: 'A pocket-lining point from the shared 2026 layout; not confirmed on an Ultra build. Ctactical''s photos of the ULTRA bags show the pocket but not its lining or padding, so Anish removed the point on 15 Dec 2026.'
     decided: '2026-11-17'
-  status: approved
+  status: held
   source_notes:
   - source: visionswell-video-ctactical-ct21-plus-review
     version: waxed canvas version
