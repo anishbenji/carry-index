@@ -13,6 +13,8 @@ import { createContext, runInContext } from "node:vm";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { headerNames, headerValues, REQUIRED_HEADERS } from "../../deploy/src/headers.ts";
 import { MAX_FILE_BYTES } from "../../deploy/src/seal.ts";
+import { readPhotos } from "../../pipeline/src/catalogue.ts";
+import { REPO_ROOT } from "../src/cli/root.ts";
 import type { LighthousePage } from "../src/lighthouse.ts";
 import {
   answersOk,
@@ -1002,26 +1004,54 @@ describe("liveServerResponseRuleApplies", () => {
       .sort()
       .flatMap((file) =>
         [...readFileSync(new URL(file, dir), "utf8").matchAll(/\bbun run lighthouse\b(.*)$/gm)].map((match) => {
-          const args = (match[1] ?? "")
-            .trim()
-            .split(/\s+/)
-            .filter(Boolean)
-            .map((arg) => arg.replace(/^"(.*)"$/, "$1"));
+          const rawArgs = (match[1] ?? "").trim().split(/\s+/).filter(Boolean);
+          const args = rawArgs.map((arg) =>
+            arg === '--shard="$SHARD"' ? "--shard=1/4" : arg.replace(/^"(.*)"$/, "$1"),
+          );
           const parsed = parseLighthouseArgs(args);
-          return [file, args.join(" "), parsed.ok, liveServerResponseRuleApplies(parsed)];
+          return [file, rawArgs.join(" "), parsed.ok, liveServerResponseRuleApplies(parsed)];
         }),
       );
     expect(calls).toEqual([
-      ["ci.yml", "--warn-speed-budgets main", true, false],
-      ["ci.yml", "--base-site $base_file --base-root $BASE_DIR", true, false],
-      ["ci.yml", "", true, false],
+      ["ci.yml", '--warn-speed-budgets main --shard="$SHARD"', true, false],
+      ["ci.yml", '--base-site "$base_file" --base-root "$BASE_DIR" --shard="$SHARD"', true, false],
+      ["ci.yml", '--shard="$SHARD"', true, false],
       [
         "deploy-public.yml",
-        "--warn-speed-budgets live --base-url https://carryjournal.com --built lighthouse-artifact/public-site",
+        '--warn-speed-budgets live --base-url https://carryjournal.com --built lighthouse-artifact/public-site --shard="$SHARD"',
         true,
         true,
       ],
     ]);
+  });
+
+  it("partitions every measured page once across ci.yml's 4 legs and deploy-public.yml's 8 legs", () => {
+    const readShards = (file: string): { index: number; total: number }[] => {
+      const text = readFileSync(new URL(`../../../.github/workflows/${file}`, import.meta.url), "utf8");
+      const block = /\n  lighthouse:\n[\s\S]*?(?=\n  [a-z][\w-]*:|\s*$)/.exec(text)?.[0] ?? "";
+      const list = /^\s+shard:\s*\[([^\]]+)\]/m.exec(block)?.[1] ?? "";
+      return list
+        .split(",")
+        .map((entry) => entry.trim().replace(/^["']|["']$/g, ""))
+        .filter(Boolean)
+        .map((token) => {
+          const parsed = parseLighthouseArgs([`--shard=${token}`]);
+          if (!parsed.ok || parsed.shard === undefined) throw new Error(`bad shard ${token} in ${file}`);
+          return parsed.shard;
+        });
+    };
+
+    const photos = readPhotos(REPO_ROOT);
+    for (const [file, live, expectedCount] of [
+      ["ci.yml", false, 4],
+      ["deploy-public.yml", true, 8],
+    ] as const) {
+      const shards = readShards(file);
+      expect(shards, file).toHaveLength(expectedCount);
+      const expectedPages = pagesToMeasure(live, photos);
+      const covered = shards.flatMap((shard) => shardPages(expectedPages, shard));
+      expect(covered.map((p) => p.path).sort(), file).toEqual(expectedPages.map((p) => p.path).sort());
+    }
   });
 });
 

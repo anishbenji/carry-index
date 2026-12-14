@@ -240,6 +240,10 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1/8, 2/8, 3/8, 4/8, 5/8, 6/8, 7/8, 8/8]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -266,10 +270,11 @@ jobs:
           digest-mismatch: error
       - name: Lighthouse on the live site (mobile, 3 runs; server response on all 3, the rest on the representative run)
         timeout-minutes: 10
-        run: bun run lighthouse --warn-speed-budgets live --base-url https://carryjournal.com --built lighthouse-artifact/public-site
+        run: bun run lighthouse --warn-speed-budgets live --base-url https://carryjournal.com --built lighthouse-artifact/public-site --shard="$SHARD"
         env:
           CHROME_PATH: /usr/bin/google-chrome
           LIGHTHOUSE_GATE_CONFIRMED_AT: ${{ needs.deploy.outputs.gate_confirmed_at }}
+          SHARD: ${{ matrix.shard }}
 
   # Once, after the first deploy (S5-5): `wrangler versions deploy` applies none of the config's triggers, so the gate
   # runs `wrangler triggers deploy` on the sealed config to turn workers.dev on, but only when the active deployment
