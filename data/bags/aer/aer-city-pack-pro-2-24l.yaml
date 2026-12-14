@@ -440,6 +440,7 @@ claims:
   scope: design
   basis: sibling
   sources:
+  - aer-city-pack-pro-2-ultra-24l
   - aidil-azeman-video-aer-city-pack-pro-2-x-pac-24l
   - t3-i-tested-5-of-the-best-high-end-edc-backpack
   observed_on: []
@@ -451,6 +452,7 @@ claims:
     found: The laptop sleeve is part of the City Pack Pro 2 pattern that the fabric builds share; no review of the Ultra build mentions it.
     decided: '2026-11-17'
   status: approved
+  own_version_check: 'Aer''s Ultra page lists a "padded, suspended laptop pocket". Added 15 Dec 2026, so the point no longer ends with the other version.'
   source_notes:
   - source: aidil-azeman-video-aer-city-pack-pro-2-x-pac-24l
     version: X-Pac version

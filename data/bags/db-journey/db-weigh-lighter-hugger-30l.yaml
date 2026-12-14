@@ -352,6 +352,7 @@ claims:
   scope: design
   basis: sibling
   sources:
+  - db-weigh-lighter-hugger-30l-weigh-darker
   - dream-big-travel-far-db-hugger-backpack-review
   - toms-lode-video-db-the-hugger-backpack-review
   observed_on: []
@@ -364,6 +365,7 @@ claims:
     found: Db's page for the Weigh Lighter build lists neither a sternum strap nor a bottle pocket.
     decided: '2026-11-13'
   status: approved
+  own_version_check: 'Db''s photos of this bag show two shoulder straps and nothing across them, and an owner review on the page says they thought it needed a chest strap but it does not. Added 15 Dec 2026, so the point no longer ends with the other version.'
   source_notes:
   - source: dream-big-travel-far-db-hugger-backpack-review
     version: standard polyester version
@@ -381,6 +383,7 @@ claims:
   scope: design
   basis: sibling
   sources:
+  - db-weigh-lighter-hugger-30l-weigh-darker
   - dream-big-travel-far-db-hugger-backpack-review
   - stoked-for-travel-p-9462
   - pack-hacker-the-hugger-30l
@@ -394,6 +397,7 @@ claims:
     found: Db's page for the Weigh Lighter build lists the same quick-access top pocket.
     decided: '2026-11-17'
   status: approved
+  own_version_check: 'Db''s page says the "roomy top pocket gives quick access to your essentials", and its photos show the pocket open with the main compartment closed. Added 15 Dec 2026, so the point no longer ends with the other version.'
   source_notes:
   - source: dream-big-travel-far-db-hugger-backpack-review
     version: standard polyester version
@@ -422,6 +426,7 @@ claims:
   scope: design
   basis: sibling
   sources:
+  - db-weigh-lighter-hugger-30l-weigh-darker
   - worn-wound-hands-on-d-b-journey-hugger-30l-backpack
   - stoked-for-travel-p-9462
   - toms-lode-video-db-the-hugger-backpack-review
@@ -435,6 +440,7 @@ claims:
     found: Db lists a 16-inch laptop compartment for the Weigh Lighter build too.
     decided: '2026-11-17'
   status: approved
+  own_version_check: 'Db''s page says the laptop compartment "holds up to 16” MacBook Pro". Added 15 Dec 2026, so the point no longer ends with the other version.'
   source_notes:
   - source: worn-wound-hands-on-d-b-journey-hugger-30l-backpack
     version: standard polyester version
