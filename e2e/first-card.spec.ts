@@ -19,7 +19,7 @@ async function drawingPair(page: Page, filter = false) {
 }
 
 for (const action of ["load", "error", "nearby", "jump", "filter", "sort", "fallback"]) {
-  test(`later backpack drawings wait for the first card until ${action}`, async ({ page }, info) => {
+  test(`later backpack drawings wait for the first card until ${action}`, { tag: "@light" }, async ({ page }, info) => {
     await page.setViewportSize({ width: info.project.name.startsWith("phone") ? 390 : 1280, height: 900 });
     const { first, next, backPath, isoPath, nextPath, litres } = await drawingPair(page, action === "filter");
     const blocked = Promise.withResolvers<void>();
@@ -70,7 +70,7 @@ for (const action of ["load", "error", "nearby", "jump", "filter", "sort", "fall
   });
 }
 
-test("a direct link to the last backpack bypasses a stalled first card", async ({ page }) => {
+test("a direct link to the last backpack bypasses a stalled first card", { tag: "@light" }, async ({ page }) => {
   const [first, ...later] = await backpackCards(page);
   const last = later.at(-1);
   if (!first?.back || !last) throw Error("Missing first or last backpack");
@@ -79,7 +79,7 @@ test("a direct link to the last backpack bypasses a stalled first card", async (
   await expect(page.locator(`#${last.id} .draw img`).first()).toBeInViewport({ timeout: 3000 });
 });
 
-test("returning to a scrolled listing releases later drawings", async ({ page }) => {
+test("returning to a scrolled listing releases later drawings", { tag: "@light" }, async ({ page }) => {
   const { backPath, next, target } = await drawingPair(page);
   await gotoReady(page, "/backpacks");
   const later = page.locator(next).first();
@@ -96,14 +96,16 @@ test("returning to a scrolled listing releases later drawings", async ({ page })
 
 test.describe("without scripts", () => {
   test.use({ javaScriptEnabled: false });
-  test("later backpack drawings have no gate", async ({ page }) => {
+  test("later backpack drawings have no gate", { tag: "@light" }, async ({ page }) => {
     const { next } = await drawingPair(page);
     await page.goto("/backpacks");
     await expect(page.locator(next).first()).toBeVisible();
   });
 });
 
-test("a clipped perspective starts without a sideways swipe before the fallback", async ({ page }) => {
+test("a clipped perspective starts without a sideways swipe before the fallback", { tag: "@phone-light" }, async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 390, height: 900 });
   const { first, next, isoPath } = await drawingPair(page);
   await page.route(isoPath, async (route) => {
@@ -122,7 +124,7 @@ test("a clipped perspective starts without a sideways swipe before the fallback"
   await expect(page.locator(next).first()).toBeVisible();
 });
 
-test("the scroll check counts a hidden drawing whose reserved space is visible", async ({ page }) => {
+test("the scroll check counts a hidden drawing whose reserved space is visible", { tag: "@once" }, async ({ page }) => {
   await page.setContent(
     '<ul><li class="card"><div class="draw drawing-strip"><div class="im" style="width:100px;height:100px"><img hidden src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22/%3E" alt=""></div></div></li></ul>',
   );
@@ -131,7 +133,9 @@ test("the scroll check counts a hidden drawing whose reserved space is visible",
   expect((await scrollDrawings(page)).blank).toEqual([await img.getAttribute("src")]);
 });
 
-test("finishing the first card while leaving does not start the next card's downloads", async ({ page }) => {
+test("finishing the first card while leaving does not start the next card's downloads", { tag: "@light" }, async ({
+  page,
+}) => {
   const { first, next, backPath, nextPath } = await drawingPair(page);
   const back = Promise.withResolvers<void>();
   const requests: string[] = [];
@@ -154,7 +158,7 @@ test("finishing the first card while leaving does not start the next card's down
   expect(requests).toEqual([]);
 });
 
-test("a page brought back from memory shows the later cards' drawings at once", async ({ page }) => {
+test("a page brought back from memory shows the later cards' drawings at once", { tag: "@light" }, async ({ page }) => {
   const { next, backPath } = await drawingPair(page);
   await page.route(backPath, () => {});
   await gotoReady(page, "/backpacks");
@@ -167,7 +171,9 @@ test("a page brought back from memory shows the later cards' drawings at once", 
   expect(shown).toBe(true);
 });
 
-test("a fresh backpacks visit defers the last card layout until the drawing signal", async ({ page }) => {
+test("a fresh backpacks visit defers the last card layout until the drawing signal", { tag: "@light" }, async ({
+  page,
+}) => {
   const font = Promise.withResolvers<void>();
   await page.route("**/*.woff2", async (route) => {
     await font.promise;
