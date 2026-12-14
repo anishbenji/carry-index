@@ -99,7 +99,8 @@ Two flows, each with its own director:
   gets the owner's approval, and hands over a committed `data/…` branch with a note. It never pushes, opens a pull
   request or merges.
 - **The software director** owns everything else, and ships that branch. It never changes the approved files under
-  `data/`, `content/` and `drawings/`; it may add the bag's drawing rows, its entries in the tests and the change note.
+  `data/`, `content/` and `drawings/`; it may add the bag's drawing rows, its entry in the approved bags list and the
+  change note.
   A problem caused by content goes back to the content director, and so does a wrong claim on the live site.
 - **Journal posts** come finished from the writing thread. The software director copies the text word for word into
   `content/journal/` and adds the front matter and the addresses.
@@ -117,12 +118,11 @@ and never rides along with it.
   `BODY_BOXES`, `BODY_CENTRES`, `SCALED_VIEWS`); bag files in `data/bags/`, new or changed, and their catalogue
   approval; `data/sections/`; fabric notes in `content/`; and the change note.
 - Content is also a bag's rows in `data/sources.yaml`, `data/brands.yaml` and `data/materials.yaml`, a new bag's line
-  in `data/published-addresses.json`, and the bag's entries in the approved lists: bags and versions, pitches and fact
-  totals in `packages/pipeline/test/public.test.ts`, and facts and sources in `apps/web/test/approved-cards.ts` and the
-  lists it imports. Entries are only added, except that an existing entry may be changed or removed only to match a
-  content change whose approval by the owner is quoted in the pull request. Fact totals change by exactly what the
-  content changes. Loosening a check, as opposed to an entry, is not content: it waits for the owner, with a reason.
-  Unserved sketch files may be removed only when the optimiser reports them as removed.
+  in `data/published-addresses.json`, and the bag's entry in the approved bags and versions list in
+  `packages/pipeline/test/public.test.ts`. Entries are only added, except that an existing entry may be changed or
+  removed only to match a content change whose approval by the owner is quoted in the pull request. Loosening a check,
+  as opposed to an entry, is not content: it waits for the owner, with a reason. Unserved sketch files may be removed
+  only when the optimiser reports them as removed.
 - A pull request that touches anything else (components, build code, schema, budgets, CI) is not a content one: split
   that part out.
 - The full local check suite still runs and must pass. Review covers what changed for readers: before and after renders

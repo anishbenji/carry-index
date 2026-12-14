@@ -722,13 +722,6 @@
   },
   {
     "file": "drawings-units.spec.ts",
-    "title": "in imperial the built pages show the makers' own pounds, ounces and inches",
-    "tag": "once",
-    "reason": "Non-layout DOM text check: reads maker-native lb/oz/in unit strings; no viewport/theme rule.",
-    "proof": "Expected: drop maker-native lb/oz/in formatting in imperial -> fails desktop-light."
-  },
-  {
-    "file": "drawings-units.spec.ts",
     "title": "in imperial every capacity on the listing and a bag page reads in litres",
     "tag": "once",
     "reason": "Non-layout DOM text check: verifies capacity text stays in litres under imperial (ADR-0052); no viewport/theme rule.",
@@ -1181,13 +1174,6 @@
     "tag": "light",
     "reason": "No own width; checks visible cards and table rows match on initial load and each shared sort.",
     "proof": "Expected: desync initial or sorted order between cards and table -> fails desktop-light and phone-light."
-  },
-  {
-    "file": "listing-content.spec.ts",
-    "title": "version names, counts and ranges agree across the listing and bag page at 320 px in both units",
-    "tag": "phone-light",
-    "reason": "Sets 320x900 phone width only.",
-    "proof": "Expected: mismatch version count/range between listing and bag page at 320 px -> fails phone-light."
   },
   {
     "file": "listing-content.spec.ts",
@@ -1909,13 +1895,6 @@
     "tag": "once",
     "reason": "Non-layout HTML DOM check: multi-build bag page Versions table cells & listing back-link; no viewport/theme rule.",
     "proof": "Expected: omit Versions table or listing back-link on multi-build bag -> fails desktop-light."
-  },
-  {
-    "file": "site.spec.ts",
-    "title": "a one-version bag page has no Versions table: the summary line and spec sheet carry its figures",
-    "tag": "once",
-    "reason": "Non-layout HTML DOM check: single-build bag page has no Versions table & keeps summary specs; no viewport/theme rule.",
-    "proof": "Expected: render empty Versions table on single-build bag -> fails desktop-light."
   },
   {
     "file": "site.spec.ts",
