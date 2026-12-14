@@ -955,6 +955,21 @@ request its outstanding views at high priority even if clipped sideways. Later c
 images decode, any fails, a later card comes within 160 px of the viewport, or a sort or filter is applied. The original five-second
 fallback covers a stalled download, a cancelled navigation or a failed script. During navigation a late decode
 does not release later drawings on the departing page. Without scripts there is no wait.
+
+**A `/backpacks` with more than 20 bags** ([ADR-0056's amendment](adr/amendments/0056-large-lists.md)) holds 20 full cards
+in its HTML and the card's top row for each bag after them, up to 30. No published list may be that long yet: the build
+refuses a 21st bag until readers without scripts have `/backpacks/page/2` and `/backpacks/compare` (`MAX_PUBLISHED`), so
+only the tests' synthetic site is built this way. `build/later-cards.ts` turns the markup of the other
+cards into `assets/later-index-<hash8>.json` (what the filters read) and `assets/later-data-<hash8>.json` (the elements, as a
+tree whose names and addresses `packages/deploy/src/card-tree.ts` lists for the build, the deploy gate and the browser), and
+`src/scripts/large-list.ts` takes the place of `bags.ts` on that page. It is the same filters with `later-cards.ts`, which
+fetches the files and fills the cards in, and `waiting-view.ts`, which holds a sort or filter until they are in. With
+scripts on, each top row takes its card's room from the start (`LATER_CSS`), so a reader who comes back to one is put in the
+right place and nothing moves when the cards arrive. The page,
+the files' names and their contents carry the same hash, so a file from another build is never used. The page also has a
+stylesheet of its own (`dist/client.sheets/large-list.css`). A build without such a list makes none of these files. To see
+one, run `bun apps/web/test/large-site/build.ts 30 <empty folder>`, which adds synthetic bags to the published ones.
+
 D232's normal and contrast palettes apply to every view. Captions name the view. Drawings without
 measurements are labelled “Sketch”. Measured drawings retain “Sketch · to scale” (D241).
 The label sits immediately beneath the grid or strip. An extra 8 px gap separates the last, perspective view. Its

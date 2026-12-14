@@ -70,3 +70,10 @@ At that point omit At a glance. If the result still reaches 35,000 B, use compac
 This replaces the 30,000 B trigger and the rule that simplified cards when two or fewer additional bags
 would fit. Decision 4's forecast remains informational for card selection. The listing still fails at
 36,000 B, so 35,999 B remains the maximum.
+
+## Amendment, 13 December 2026 (proposed, pending the owner's acceptance by merging its pull request)
+
+`/backpacks` always shows full cards. This replaces the amendment of 12 December 2026: At a glance is never omitted and
+compact cards are gone. The HTML holds at most 20 cards, and the cards after them come from data
+([ADR-0056's amendment](0056-large-lists.md)). The build fails when the page passes 35,999 B in either gzip or Brotli,
+which stays the maximum. Decision 4's forecast is unchanged.
