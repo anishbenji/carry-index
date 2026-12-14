@@ -1,5 +1,5 @@
-/* Custom properties: --ht side drawing height, --foot body base above the image's foot, --hang back hang, --vs view
-   shift, --va view aspect, --drop rule drop, --z drawing zoom, --show backpack drawing display, --mz minimum drawing
+/* Custom properties: --ht side drawing height, --foot body base above the image's foot, --lead pair shift, --hang back
+   hang, --vs view shift, --va view aspect, --drop rule drop, --z drawing zoom, --show backpack drawing display, --mz minimum drawing
    zoom, --pair drawing pair width, --ig drawing iso gap, --r rule, --fa front aspect, --fs front shift, --sa side
    aspect, --ss side shift, --ba back aspect, --bs back shift, --ia iso aspect, --is iso shift, --dim ink soft, --l
    line, --in ink, --s sheet, --a signal, --ed edge, --t signal text, --f line faint, --u packable, --np nav link
@@ -1064,13 +1064,13 @@ th[aria-sort="descending"] .sort-ind::after {
   gap: 1.5rem;
   padding: 1rem 1rem 0.25rem;
 }
-/* The front and back height lines hang outside their pair, so the pair stands that much right of the middle: the line
-   of even the widest one starts inside the strip, and no drawing is smaller for it. */
+/* Height lines hang outside their pair. Only a card whose widest pair leaves its line no room in the strip has a --lead
+   from the build, which moves its pairs right of the middle; no drawing is smaller for it. */
 .listing-draw .dviews {
   display: flex;
   flex-wrap: nowrap;
-  padding: 0 0 0 0.6rem;
-  margin-right: -0.6rem;
+  padding: 0;
+  translate: var(--lead);
   gap: 0.75rem;
 }
 .listing-draw .vw {
@@ -1185,8 +1185,9 @@ th[aria-sort="descending"] .sort-ind::after {
   outline-offset: -2px;
 }
 @media (min-width: 900px) {
-  /* A lone view stays in the middle: twice the pair's 0.6rem, as half a margin goes to each side. */
+  /* A lone view has room for its line, so it stays in the middle. */
   .listing-draw .vw:only-child {
-    margin: 0 1.2rem 0 0;
+    margin: 0;
+    translate: calc(-1 * var(--lead));
   }
 }

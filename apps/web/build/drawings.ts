@@ -3,7 +3,7 @@ import type { PublicModel } from "@cj/schema";
 import type { InputReader } from "../../../packages/deploy/src/repo-read.ts";
 import { inputReader, RepoInputError } from "../../../packages/deploy/src/repo-read.ts";
 import type { DrawingScales } from "../src/drawing-scale.ts";
-import { drawingBand, drawingViews, unscaledDrawingHeight, viewSize } from "../src/drawing-scale.ts";
+import { drawingBand, drawingViews, pairLead, unscaledDrawingHeight, viewSize } from "../src/drawing-scale.ts";
 import type { BodyBox, DrawingSet, View, ViewBox } from "../src/drawings.ts";
 import {
   BODY_BOXES,
@@ -906,7 +906,10 @@ export function loadDrawings(
 /** In percent of the drawn height: a smaller shift moves a sketch by less than half a pixel, and every page pays for it. */
 const SMALLEST_SHIFT = 0.2;
 
-/** Where the body's base stands in the front view's image, in percent of its height up from its foot. */
+/**
+ * Where the body's base stands in the front view's image, in percent of its height up from its foot. The back view's
+ * line uses it too, up to 0.65 px off its base: exact rules would cost bytes the fullest bag page doesn't have.
+ */
 function bodyFoot(slug: string, set: DrawingSet): number {
   const side = BODY_BOXES[DRAWINGS[slug] ?? ""]?.side;
   if (!side) return 0;
@@ -965,6 +968,8 @@ export function listingGeometryCss(
       const paintedHeight = (view: DrawingSet["side"]) => (viewSize(view, height).width * view.height) / view.width;
       const sideHeight = paintedHeight(set.side);
       const declarations = [`--ht:${Math.round(sideHeight * 100) / 100}px`, `--foot:${bodyFoot(model.slug, set)}%`];
+      const lead = pairLead(set, height);
+      if (lead) declarations.push(`--lead:${lead}rem`);
       for (const [key, view] of views) {
         const box = boxes?.[key as View];
         const side = boxes?.side;
@@ -972,7 +977,7 @@ export function listingGeometryCss(
           box && side
             ? baseDrop(boxes, key as View, box[2], side[2], paintedHeight(view) / sideHeight)
             : (view.drop ?? 0);
-        if (drop) declarations.push(`--${viewKey(key)}s:${Math.round(drop * 1e5) / 1e3}%`);
+        if (drop) declarations.push(`--${viewKey(key)}s:${Math.round(drop * 1e4) / 1e2}%`);
         // A back view lowered onto the side's base line hangs below its box; its width line clears the overhang.
         const hang = Math.round(drop * paintedHeight(view));
         if (key === "back" && hang > 0) declarations.push(`--hang:${hang}px`);

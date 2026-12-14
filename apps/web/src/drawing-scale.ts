@@ -46,10 +46,13 @@ export function drawingViews(set: DrawingSet | undefined): [string, Drawing][] {
     .sort(([a], [b]) => (order[a] ?? 3) - (order[b] ?? 3));
 }
 
-/** All cards and rulers use the same rounded geometry, including each drawing's body correction. */
+/**
+ * All cards and rulers use the same rounded geometry, including each drawing's body correction. The width is rounded
+ * once, from the exact height: the browser paints the height from it, and a second rounding would show beside the ruler.
+ */
 export function viewSize(drawing: Drawing, heightPx: number): { width: number; height: number } {
-  const height = Math.round(heightPx * (drawing.scale ?? 1));
-  return { width: Math.round((height * drawing.width) / drawing.height), height };
+  const height = heightPx * (drawing.scale ?? 1);
+  return { width: Math.round((height * drawing.width) / drawing.height), height: Math.round(height) };
 }
 
 /**
@@ -66,9 +69,11 @@ function listingHeight(views: readonly [string, Drawing][], key: string, height:
   const mean =
     scaled.reduce((sum, [, view]) => sum + (viewSize(view, height).width * view.height) / view.width, 0) /
     scaled.length;
-  // A quarter pixel under the mean: the ¾ views have the tightest frames, and rounding one up by a pixel can take its ink
-  // more than 5 % past the others' (the Dragonfly 30L's is 5 % before any rounding).
-  return (mean * DESKTOP_ISO_HEIGHT - 0.25) / (iso.scale ?? 1);
+  // Rounded down to a whole width, but never losing more than a pixel of height: one width step is about 1.2 px of
+  // height, so the frame is painted from 1 px under the target to about 0.2 px over it. This bounds the frame only: the
+  // ink fills more of a ¾ view's frame than of the others'.
+  const width = Math.ceil((mean * DESKTOP_ISO_HEIGHT - 1) * (iso.width / iso.height));
+  return (width * iso.height) / iso.width / (iso.scale ?? 1);
 }
 
 /** Desktop perspective matches the other views’ mean visual height. The phone strip sets its height in CSS. */
@@ -89,6 +94,18 @@ function widestPair(views: readonly [string, Drawing][], height: number): number
           : 0),
     );
   return max;
+}
+
+/** How far a height line and its label reach past the strip's edge beside a centred pair as wide as its column, in px. */
+const LINE_OVERHANG = 9.25;
+
+/**
+ * How far right of the middle a card's pairs stand on the desktop, so that its height lines start in the strip: 0 where
+ * they already do, else what the widest pair's line lacks, in rem, rounded up to a tenth.
+ */
+export function pairLead(set: DrawingSet, height: number): number {
+  const spare = DRAWING_PAIR_WIDTH - widestPair(drawingViews(set), height);
+  return Math.max(0, Math.ceil(((LINE_OVERHANG - spare / 2) / 16) * 10) / 10);
 }
 
 /** A drawing without measurements still fits its column. */

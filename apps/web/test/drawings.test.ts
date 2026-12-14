@@ -1457,7 +1457,9 @@ describe("loadDrawings: body corrections", () => {
     const [ct21p, edx] = [sets["ctactical-ct21-plus"], sets["matador-edx"]];
     if (!ct21p || !edx) throw new Error("the CT21 Plus or the EDX has no drawing set");
     expect((ct21p.front.scale ?? 1) / (ct21p.side.scale ?? 1)).toBeCloseTo(0.984, 3);
-    expect((edx.back?.scale ?? 1) / (edx.side.scale ?? 1)).toBeCloseTo(1.054, 2);
+    const edxBack = (edx.back?.scale ?? 1) / (edx.side.scale ?? 1);
+    expect(edxBack).toBeGreaterThan(1.05);
+    expect(edxBack).toBeLessThan(1.06);
     expect(edx.front.scale).toBe(edx.side.scale);
   });
 });
