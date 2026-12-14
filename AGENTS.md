@@ -167,9 +167,6 @@ that starts "No change to the site." Separate files mean two pull requests never
 
 ## Reference: the HTML mock workflow (retired)
 
-`README.md` still describes this retired workflow ("Use this one" page, `design/` layout) until it is rewritten;
-where it disagrees with this file, this file wins.
-
 Until 25 Nov 2026 the site was worked out as single-page HTML mocks in `design/` (`ultra-carry-index-v1…v20`,
 then `carry-journal-vNN.html`), each built by a `design/build/build_vNN.py` script from the previous one, with
 the Rev letter and "Updated" date in `data/sections/uhmwpe-backpacks.yaml`. That folder is local reference
