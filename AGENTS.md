@@ -98,10 +98,11 @@ Two flows, each with its own director:
   photos, and drawings up to the optimised files. It checks each claim against its source and the bag's own photos,
   gets the owner's approval, and hands over a committed `data/…` branch with a note. It never pushes, opens a pull
   request or merges.
-- **The software director** owns everything else, and ships that branch without changing a content file. It adds only
-  the bag's drawing rows and its entries in the tests. A problem caused by content goes back to the content director,
-  and so does a wrong claim on the live site.
-- Journal posts come finished from the writing thread and are copied in word for word.
+- **The software director** owns everything else, and ships that branch. It never changes the approved files under
+  `data/`, `content/` and `drawings/`; it may add the bag's drawing rows, its entries in the tests and the change note.
+  A problem caused by content goes back to the content director, and so does a wrong claim on the live site.
+- **Journal posts** come finished from the writing thread. The software director copies the text word for word into
+  `content/journal/` and adds the front matter and the addresses.
 
 Signed-off line drawings wait in a local queue, `handoffs/_site-import/` in the main checkout (never committed). Its
 `README.md` is the runbook; where it disagrees with this file, the docs or an ADR, they win. A drawing that cannot meet
@@ -127,8 +128,9 @@ and never rides along with it.
 - The full local check suite still runs and must pass. Review covers what changed for readers: before and after renders
   of each view, sizes and ink difference, and body boxes, with any `SCALED_VIEWS` change flagged for the owner. Each
   claim and figure is checked against its source link, and reader copy against `docs/writing.md`, by a reviewer from
-  another model family. The content director's check counts for this while the content files are unchanged since it.
-  There is no design or code review beyond these.
+  another model family than its author. The content director arranges that check before handover, and it counts while the
+  content files are unchanged; both reviewers of the final commit still check everything else. There is no design or
+  code review beyond these.
 - A few sets per pull request. The software director may merge it once the checks and two independent reviews from
   different model families pass, within the limits in `docs/brief/unified-brief.md` (standing rules); anything beyond
   them waits for the owner.
