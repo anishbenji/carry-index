@@ -3456,9 +3456,17 @@ describe("T10 CI runs each workspace's unit tests on a runner of its own, under 
     expect(installs).toHaveLength(1);
     expect(installs[0]?.if).toBe(GITLEAKS_LEG);
     expect(job("ci.yml", "unit-tests").strategy?.matrix?.workspace).toContain("packages/checks");
-    const prePush = readFileSync(join(REPO_ROOT, "packages/checks/test/pre-push.test.ts"), "utf8");
+    const checksTestDir = join(REPO_ROOT, "packages/checks/test");
+    const prePushFiles = readdirSync(checksTestDir)
+      .filter((name) => /^pre-push.*\.test\.ts$/.test(name))
+      .sort(byName);
+    expect(prePushFiles).toHaveLength(4);
+    const prePush = readFileSync(join(checksTestDir, "pre-push.test.ts"), "utf8");
     expect(prePush).toContain('test("gitleaks is installed, so the push tests run"');
-    expect(prePush).not.toMatch(/\b(?:test|it|describe)\.(?:skip|skipIf|runIf|todo)\b/);
+    for (const name of prePushFiles) {
+      const content = readFileSync(join(checksTestDir, name), "utf8");
+      expect(content, name).not.toMatch(/\b(?:test|it|describe)\.(?:skip|skipIf|runIf|todo)\b/);
+    }
   });
 
   test("script contract is one job that needs every other ci.yml job that is not a check of its own, whatever they did", () => {
