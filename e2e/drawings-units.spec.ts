@@ -62,9 +62,9 @@ const labels = (page: Page) =>
     })),
   );
 
-test("a metric page load writes no unit label, and imperial still converts every label, each once", async ({
-  page,
-}) => {
+test("a metric page load writes no unit label, and imperial still converts every label, each once", {
+  tag: "@once",
+}, async ({ page }) => {
   await countLabelWrites(page);
   for (const path of [LISTING, BAG]) {
     await page.goto(path);
@@ -96,7 +96,9 @@ test("a metric page load writes no unit label, and imperial still converts every
   await page.evaluate((key) => localStorage.removeItem(key), UNITS_KEY);
 });
 
-test("in imperial the built pages show the makers' own pounds, ounces and inches", async ({ page }) => {
+test("in imperial the built pages show the makers' own pounds, ounces and inches", { tag: "@once" }, async ({
+  page,
+}) => {
   await page.goto(LISTING);
   await page.evaluate((key) => localStorage.setItem(key, "imperial"), UNITS_KEY);
   await page.goto(BAG);
@@ -117,7 +119,7 @@ test("in imperial the built pages show the makers' own pounds, ounces and inches
   await page.evaluate((key) => localStorage.removeItem(key), UNITS_KEY);
 });
 
-test("in imperial every capacity on the listing and a bag page reads in litres", async ({ page }) => {
+test("in imperial every capacity on the listing and a bag page reads in litres", { tag: "@once" }, async ({ page }) => {
   await page.goto(LISTING);
   await page.evaluate((key) => localStorage.setItem(key, "imperial"), UNITS_KEY);
   for (const path of [LISTING, BAG, MULTI_BAG]) {
@@ -234,9 +236,9 @@ async function compareRasters(page: Page, svgs: string[], width: number, height:
   return { canvas, inked, served, tiny, visible };
 }
 
-test("the pixel comparison caps each canvas at 4 Mpx before drawing, even for a 4,000 x 6,000 viewBox", async ({
-  page,
-}) => {
+test("the pixel comparison caps each canvas at 4 Mpx before drawing, even for a 4,000 x 6,000 viewBox", {
+  tag: "@once",
+}, async ({ page }) => {
   const { full, tiles } = tilesFor(4000, 6000);
   expect(full).toEqual({ width: 8000, height: 12000 });
   for (const tile of tiles) {
@@ -272,9 +274,9 @@ async function roundingDifference(page: Page, before: string, after: string, wid
   };
 }
 
-test("the grid's rounding bound allows a long 45° line and still fails an added block or moved corner", async ({
-  page,
-}) => {
+test("the grid's rounding bound allows a long 45° line and still fails an added block or moved corner", {
+  tag: "@once",
+}, async ({ page }) => {
   await page.setContent("<!doctype html><title>rounding bound</title>");
   const drawing = (d: string) =>
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="#111" d="${d}"/></svg>`;

@@ -41,7 +41,7 @@ test("the comparison table's sort buttons are there before the island loads, and
   expect(results.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
 });
 
-test("a sort button clicked before the island loads is sorted once it mounts", async ({ page }) => {
+test("a sort button clicked before the island loads is sorted once it mounts", { tag: "@light" }, async ({ page }) => {
   let release = () => {};
   const held = new Promise<void>((resolve) => {
     release = resolve;
@@ -89,7 +89,9 @@ test("a sort button clicked before the island loads is sorted once it mounts", a
   expect(await sortStates(page)).toEqual([["name", "ascending"]]);
 });
 
-test("a blocked controls script leaves the headers as plain text, not dead buttons", async ({ page }) => {
+test("a blocked controls script leaves the headers as plain text, not dead buttons", { tag: "@once" }, async ({
+  page,
+}) => {
   let blocked = 0;
   await page.route(/\/assets\/(?:controls|listing-controls)-[^/]*\.js$/, async (route) => {
     blocked++;
@@ -104,7 +106,7 @@ test("a blocked controls script leaves the headers as plain text, not dead butto
   await expect(page.locator("#table th[aria-sort='ascending'] .sort-txt")).toHaveText("Weight");
 });
 
-test("loading the island says nothing; choosing a sort does", async ({ page }) => {
+test("loading the island says nothing; choosing a sort does", { tag: "@once" }, async ({ page }) => {
   await gotoReady(page, LISTING);
   const sort = page.locator("[data-sort-select]");
   await sort.focus();
@@ -115,9 +117,9 @@ test("loading the island says nothing; choosing a sort does", async ({ page }) =
   await expect(page.locator("#table [data-table-status]")).toHaveText("");
 });
 
-test("the comparison table is a region named by its caption, with one short row header per row and a Class column", async ({
-  page,
-}) => {
+test("the comparison table is a region named by its caption, with one short row header per row and a Class column", {
+  tag: "@once",
+}, async ({ page }) => {
   await page.goto(LISTING);
   const region = page.getByRole("region", { name: "UHMWPE backpacks side by side" });
   await expect(region).toHaveCount(1);
@@ -154,7 +156,7 @@ test("each fabric comparison table is named by its caption, with row headers and
   expect(results.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
 });
 
-test("a scroll box is a tab stop only while it scrolls", async ({ page }) => {
+test("a scroll box is a tab stop only while it scrolls", { tag: "@light" }, async ({ page }) => {
   for (const path of [LISTING, COMPARE]) {
     await gotoReady(page, path);
     // Scroll .table-scroll into view so content-visibility: auto lays it out before measuring.
@@ -176,9 +178,9 @@ test("a scroll box is a tab stop only while it scrolls", async ({ page }) => {
   }
 });
 
-test("a card's build switch says the chosen build's price and weight, and its heading carries the maker", async ({
-  page,
-}) => {
+test("a card's build switch says the chosen build's price and weight, and its heading carries the maker", {
+  tag: "@light",
+}, async ({ page }) => {
   await gotoReady(page, LISTING);
   const card = page.locator("ol.cards > li:has(.bsw)").first();
   const radio = card.locator(".bsw input").nth(1);
@@ -198,7 +200,9 @@ test("a card's build switch says the chosen build's price and weight, and its he
   await expect(page.locator(".vsw")).toContainText("of the");
 });
 
-test("outbound links carry the same mark on the listing, the sources page and the fabric notes", async ({ page }) => {
+test("outbound links carry the same mark on the listing, the sources page and the fabric notes", {
+  tag: "@once",
+}, async ({ page }) => {
   for (const path of [LISTING, "/sources", COMPARE]) {
     await page.goto(path);
     const marks = await page
@@ -212,7 +216,7 @@ test("outbound links carry the same mark on the listing, the sources page and th
 test.describe("without scripts", () => {
   test.use({ javaScriptEnabled: false });
 
-  test("the table's headers are plain text, not buttons that do nothing", async ({ page }) => {
+  test("the table's headers are plain text, not buttons that do nothing", { tag: "@light" }, async ({ page }) => {
     await page.goto(LISTING);
     await expect(page.locator("#table th button:visible")).toHaveCount(0);
     await expect(page.locator("#table .sort-txt").first()).toBeVisible();

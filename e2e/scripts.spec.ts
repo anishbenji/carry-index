@@ -240,10 +240,9 @@ test.beforeEach(async ({ context }) => {
   await fixture.route(context);
 });
 
-test("controls stay hidden with scripts off and reveal with zero CSP or console errors when scripts run", async ({
-  browser,
-  page,
-}) => {
+test("controls stay hidden with scripts off and reveal with zero CSP or console errors when scripts run", {
+  tag: "@light",
+}, async ({ browser, page }) => {
   const noJsContext = await browser.newContext({ javaScriptEnabled: false });
   await fixture.route(noJsContext);
   try {
@@ -263,42 +262,44 @@ test("controls stay hidden with scripts off and reveal with zero CSP or console 
   expect(problems).toEqual([]);
 });
 
-test("theme switch applies before first paint, persists across reload, and ignores malformed storage", async ({
-  page,
-}, testInfo) => {
-  const problems = await watchErrors(page);
-  await page.goto(`${fixture.origin}/fixture-listing`);
-  const systemDark = testInfo.project.name.endsWith("-dark");
+test(
+  "theme switch applies before first paint, persists across reload, and ignores malformed storage",
+  { tag: "@desktop" },
+  async ({ page }, testInfo) => {
+    const problems = await watchErrors(page);
+    await page.goto(`${fixture.origin}/fixture-listing`);
+    const systemDark = testInfo.project.name.endsWith("-dark");
 
-  expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBeUndefined();
-  await expect(page.locator('[data-theme-set="system"]')).toHaveAttribute("aria-pressed", "true");
-  expect(systemDark ? (await bodyLuminance(page)) < 0.2 : (await bodyLuminance(page)) > 0.8).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBeUndefined();
+    await expect(page.locator('[data-theme-set="system"]')).toHaveAttribute("aria-pressed", "true");
+    expect(systemDark ? (await bodyLuminance(page)) < 0.2 : (await bodyLuminance(page)) > 0.8).toBe(true);
 
-  await page.locator('[data-theme-set="light"]').click();
-  expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("light");
-  await expect(page.locator('[data-theme-set="light"]')).toHaveAttribute("aria-pressed", "true");
-  expect(await bodyLuminance(page)).toBeGreaterThan(0.8);
+    await page.locator('[data-theme-set="light"]').click();
+    expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("light");
+    await expect(page.locator('[data-theme-set="light"]')).toHaveAttribute("aria-pressed", "true");
+    expect(await bodyLuminance(page)).toBeGreaterThan(0.8);
 
-  await page.locator('[data-theme-set="dark"]').click();
-  expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("dark");
-  await expect(page.locator('[data-theme-set="dark"]')).toHaveAttribute("aria-pressed", "true");
-  expect(await bodyLuminance(page)).toBeLessThan(0.2);
+    await page.locator('[data-theme-set="dark"]').click();
+    expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("dark");
+    await expect(page.locator('[data-theme-set="dark"]')).toHaveAttribute("aria-pressed", "true");
+    expect(await bodyLuminance(page)).toBeLessThan(0.2);
 
-  await page.reload({ waitUntil: "domcontentloaded" });
-  expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("dark");
-  await expect(page.locator('[data-theme-set="dark"]')).toHaveAttribute("aria-pressed", "true");
-  expect(await bodyLuminance(page)).toBeLessThan(0.2);
+    await page.reload({ waitUntil: "domcontentloaded" });
+    expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("dark");
+    await expect(page.locator('[data-theme-set="dark"]')).toHaveAttribute("aria-pressed", "true");
+    expect(await bodyLuminance(page)).toBeLessThan(0.2);
 
-  await page.evaluate((key) => localStorage.setItem(key, "neon"), THEME_KEY);
-  await page.reload({ waitUntil: "domcontentloaded" });
-  expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBeUndefined();
-  await expect(page.locator('[data-theme-set="system"]')).toHaveAttribute("aria-pressed", "true");
-  expect(problems).toEqual([]);
-});
+    await page.evaluate((key) => localStorage.setItem(key, "neon"), THEME_KEY);
+    await page.reload({ waitUntil: "domcontentloaded" });
+    expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBeUndefined();
+    await expect(page.locator('[data-theme-set="system"]')).toHaveAttribute("aria-pressed", "true");
+    expect(problems).toEqual([]);
+  },
+);
 
-test("units switch converts g and mm, keeps litres, persists before first paint with zero CLS, and restores metric", async ({
-  page,
-}) => {
+test("units switch converts g and mm, keeps litres, persists before first paint with zero CLS, and restores metric", {
+  tag: "@light",
+}, async ({ page }) => {
   const problems = await watchErrors(page);
   await page.goto(`${fixture.origin}/fixture-bag`);
   await expect(page.locator("#bag-w-small")).toHaveText("340 g");
@@ -353,9 +354,9 @@ test("units switch converts g and mm, keeps litres, persists before first paint 
 test.describe("in a United States time zone (units rule 7)", () => {
   test.use({ timezoneId: "America/New_York" });
 
-  test("shows imperial before first paint when nothing is saved, and keeps a reader's choice of metric", async ({
-    page,
-  }) => {
+  test("shows imperial before first paint when nothing is saved, and keeps a reader's choice of metric", {
+    tag: "@once",
+  }, async ({ page }) => {
     const problems = await watchErrors(page);
     await page.goto(`${fixture.origin}/fixture-bag`);
     await page.evaluate((key) => localStorage.removeItem(key), UNITS_KEY);
@@ -375,9 +376,9 @@ test.describe("in a United States time zone (units rule 7)", () => {
   });
 });
 
-test("listing island stays unloaded on content pages and sorts/filters cards and table on the listing", async ({
-  page,
-}) => {
+test("listing island stays unloaded on content pages and sorts/filters cards and table on the listing", {
+  tag: "@light",
+}, async ({ page }) => {
   const problems = await watchErrors(page);
   const requested: string[] = [];
   page.on("request", (req) => requested.push(new URL(req.url()).pathname));

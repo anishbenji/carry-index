@@ -41,11 +41,9 @@ const watchShifts = (page: Page) =>
 
 for (const width of [412, 1280, 1350]) {
   for (const section of ["map", "bag", "table", "about"]) {
-    test(`a first visit on slow 4G to the listing's #${section} at ${width} px moves nothing`, async ({
-      page,
-      request,
-      colorScheme,
-    }) => {
+    test(`a first visit on slow 4G to the listing's #${section} at ${width} px moves nothing`, {
+      tag: width < 700 ? "@phone-light" : "@once",
+    }, async ({ page, request, colorScheme }) => {
       test.skip(colorScheme === "dark", "the colour scheme changes no layout");
       let target = section;
       if (section === "bag") {
@@ -101,7 +99,9 @@ for (const width of [412, 1280, 1350]) {
 }
 
 for (const listing of [LISTING, "/backpacks"]) {
-  test(`the content below the phone header on ${listing} has room for late navigation links`, async ({ page }) => {
+  test(`the content below the phone header on ${listing} has room for late navigation links`, {
+    tag: "@phone-light",
+  }, async ({ page }) => {
     await page.setViewportSize({ width: 412, height: 900 });
     await page.route(
       `**${listing}`,
@@ -126,7 +126,9 @@ for (const listing of [LISTING, "/backpacks"]) {
   });
 
   for (const width of [1280, 1350]) {
-    test(`a partly delivered wordmark on ${listing} is already in place at ${width} px`, async ({ page }) => {
+    test(`a partly delivered wordmark on ${listing} is already in place at ${width} px`, { tag: "@once" }, async ({
+      page,
+    }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.route(
         `**${listing}`,
@@ -154,7 +156,9 @@ for (const listing of [LISTING, "/backpacks"]) {
   }
 }
 
-test("a visit to #table whose page is cut off in the table still shows the rows that arrived", async ({ page }) => {
+test("a visit to #table whose page is cut off in the table still shows the rows that arrived", {
+  tag: "@light",
+}, async ({ page }) => {
   await page.route(`**${LISTING}`, async (route) => {
     const response = await route.fetch();
     const whole = await response.text();

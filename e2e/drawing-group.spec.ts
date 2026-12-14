@@ -2,7 +2,9 @@ import { expect, test } from "@playwright/test";
 import { gotoReady } from "./ready.ts";
 
 for (const width of [1280, 390])
-  test(`at ${width}px the scaled group and final perspective stay visually distinct`, async ({ page }) => {
+  test(`at ${width}px the scaled group and final perspective stay visually distinct`, {
+    tag: width < 700 ? "@phone-light" : "@once",
+  }, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await gotoReady(page, "/backpacks");
     for (const card of await page.locator("li.card").all()) {

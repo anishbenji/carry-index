@@ -72,7 +72,9 @@ async function expectDrawingPalette(page: Page, images: Locator, what: string): 
   await drawingPaint(page, images.filter({ visible: true }).first());
 }
 
-test("forced colours keep pressed toggles and checked pills distinct from the others", async ({ page }) => {
+test("forced colours keep pressed toggles and checked pills distinct from the others", { tag: "@desktop" }, async ({
+  page,
+}) => {
   await page.emulateMedia({ forcedColors: "active", reducedMotion: "reduce" });
   const viewport = page.viewportSize();
   for (const theme of SITE_THEMES) {
@@ -116,7 +118,9 @@ test("forced colours paint drawing lines in the contrast theme despite either sa
   }
 });
 
-test("forced colours keep the chart's marks and legend visible on the contrast theme", async ({ page }) => {
+test("forced colours keep the chart's marks and legend visible on the contrast theme", { tag: "@desktop" }, async ({
+  page,
+}) => {
   await page.emulateMedia({ forcedColors: "active" });
   // #map uses content-visibility: auto; scroll it into view and wait a frame before awaiting transitions.
   const settle = async () => {
@@ -211,9 +215,9 @@ const systemColour = (page: Page, keyword: string) =>
     return colour;
   }, keyword);
 
-test("forced colours mark pressed toggles and checked pills by shape when Highlight matches the page", async ({
-  page,
-}) => {
+test("forced colours mark pressed toggles and checked pills by shape when Highlight matches the page", {
+  tag: "@desktop",
+}, async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active", reducedMotion: "reduce" });
   const viewport = page.viewportSize();
   for (const theme of SITE_THEMES) {
@@ -291,7 +295,9 @@ test("forced colours mark pressed toggles and checked pills by shape when Highli
   }
 });
 
-test("a pressed toggle keeps its label at AA contrast against its fill under the pointer", async ({ page }) => {
+test("a pressed toggle keeps its label at AA contrast against its fill under the pointer", { tag: "@desktop" }, async ({
+  page,
+}) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(LISTING);
   const metric = page.locator('[data-units-set="metric"]');
@@ -309,9 +315,9 @@ test("a pressed toggle keeps its label at AA contrast against its fill under the
   }
 });
 
-test("forced colours keep the focus ring on a pressed toggle and a checked pill at 3:1 against the page", async ({
-  page,
-}) => {
+test("forced colours keep the focus ring on a pressed toggle and a checked pill at 3:1 against the page", {
+  tag: "@desktop",
+}, async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active", reducedMotion: "reduce" });
   for (const theme of SITE_THEMES) {
     await open(page, LISTING, theme);
