@@ -48,8 +48,8 @@ export function buildSwitchCss(max: number = MAX_BUILDS): string {
 
 /**
  * The listing's stylesheet as inlined: the processed `src/listing.css`, the build switch rules for up to `builds`
- * builds (the listing's `maxBuilds`; every build a model may have when not given), the drawings' base alignment rules
- * (`baseAlignCss` in `build/drawings.ts`), when given, and, when the listing has a chart, its line slots' angles
+ * builds (the listing's `maxBuilds`; every build a model may have when not given), the drawings' scale and geometry rules
+ * (`listingGeometryCss` in `build/drawings.ts`), when given, and, when the listing has a chart, its line slots' angles
  * (`chartSlotCss` in `src/chart.ts`).
  */
 export function listingStylesheet(css: string, drawingRules = "", chartCss = "", builds = MAX_BUILDS): string {
@@ -57,9 +57,9 @@ export function listingStylesheet(css: string, drawingRules = "", chartCss = "",
 }
 
 /**
- * The bag pages' stylesheet as inlined: the processed `src/bag.css`, the build switch rules for up to `builds` builds
- * (the `maxBuilds` of every model with a page) and the drawings' base alignment rules, when given.
+ * The bag pages' shared stylesheet as inlined: the processed `src/bag.css` and the build switch rules for up to `builds`
+ * builds (the `maxBuilds` of every model with a page). Each page's own rules follow it (`assembleSite`).
  */
-export function bagStylesheet(css: string, drawingRules = "", builds = MAX_BUILDS): string {
-  return `${css}\n${buildSwitchCss(builds)}${drawingRules}`;
+export function bagStylesheet(css: string, builds = MAX_BUILDS): string {
+  return `${css}\n${buildSwitchCss(builds)}`;
 }

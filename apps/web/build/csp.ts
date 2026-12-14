@@ -3,8 +3,8 @@ import { createHash } from "node:crypto";
 /**
  * The build-time Content Security Policy (spike PR 8, `docs/spike/static-csp.md` on its branch): every inline
  * `<script>` and `<style>` of the built pages is hashed, and the policy allows inline code by those hashes only, so
- * it never needs `'unsafe-inline'`. One hash set covers the whole site, so `_headers` needs one rule; each bag with photos
- * adds a style hash to it.
+ * it never needs `'unsafe-inline'`. One hash set covers the whole site, so `_headers` needs one rule; each distinct bag
+ * stylesheet adds a style hash to it.
  */
 
 const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);

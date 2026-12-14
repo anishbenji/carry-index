@@ -76,7 +76,7 @@ export function evaluateSizeGate(root: string): GateResult {
   };
 }
 
-/** The most shards `test:e2e --shard=<i>/<n>` accepts; CI runs 3. */
+/** The most shards `test:e2e --shard=<i>/<n>` accepts. */
 export const E2E_MAX_SHARDS = 16;
 
 /**

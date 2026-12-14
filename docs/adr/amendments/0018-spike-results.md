@@ -88,3 +88,10 @@ A bag with photos has its own inline stylesheet: the bag sheet, then the photo r
 bag page carried the photo rules of every bag. `style-src` lists one more hash for each bag with photos, made from the
 same text the page is given. There is still one hash set for the whole site, it holds no hash no page uses, and the
 policy stays hash-only, with no `'unsafe-inline'`.
+
+## Changed 2026-12-15: a sheet for each bag, with its own drawing rules
+
+Each bag page's inline stylesheet is the bag sheet, then that bag's own drawing alignment rules and photo rules. Before,
+every bag page carried the drawing rules of every bag. `style-src` lists one hash for each distinct bag sheet; the rest
+of the 2026-12-13 change holds. With 18 bags the policy line is about 1,700 of the 2,000 characters Cloudflare allows,
+so about five more bags fit before the gate's `headers-over-limit` check stops the build.

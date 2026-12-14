@@ -12,7 +12,7 @@ import { chartReferenceLabelFindings } from "../../../packages/checks/src/chart-
 import { inCi } from "../../../packages/checks/src/ci-log.ts";
 import { hasCopyProblem, hasProcessVoice, readerText } from "../../../packages/deploy/src/copy-voice.ts";
 import { checkHeaders } from "../../../packages/deploy/src/headers.ts";
-import { baseAlignCss, listingGeometryCss, loadDrawings } from "../build/drawings.ts";
+import { listingGeometryCss, loadDrawings } from "../build/drawings.ts";
 import { SECURITY_TXT_EXPIRES } from "../build/notes.ts";
 import { usesUnits } from "../build/site.ts";
 import { bootSnippetsOverBudget, staticSite } from "../build/static-site.ts";
@@ -21,7 +21,7 @@ import { cardHrefs } from "../src/Card.tsx";
 import { GRAMS_PER_POUND, IMPERIAL_RATES } from "../src/chart.ts";
 import { pagePath } from "../src/content-routes.ts";
 import { drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
-import { DRAWINGS, drawingFile } from "../src/drawings.ts";
+import { bagAlignCss, DRAWINGS, drawingFile } from "../src/drawings.ts";
 import { bagReferences, externalHref, formatDate, groupReferences, referenceName } from "../src/listing-view.ts";
 import { FAMILIES } from "../src/pages.tsx";
 import { photoRules } from "../src/photos.ts";
@@ -113,7 +113,7 @@ const sheet = { type: "asset" as const, fileName: "assets/styles-AbCdEfGh.css", 
 const switchBuilds = (html: string): number =>
   Math.max(1, ...[...html.matchAll(/<input[^>]*\bvalue="(\d+)"/g)].map((m) => Number(m[1])));
 
-function emittedDrawingRules(emitted: readonly string[]): string {
+function emittedDrawingSets(emitted: readonly string[]): ReturnType<typeof loadDrawings>["sets"] {
   const view = { front: "front", side: "side", back: "back", iso: "three-quarter" } as const;
   const approved = Object.entries(DRAWINGS).map(([slug, code]) => ({
     slug,
@@ -121,7 +121,7 @@ function emittedDrawingRules(emitted: readonly string[]): string {
       .filter((v) => emitted.includes(drawingFile(code, v)))
       .map((v) => ({ view: view[v], file: drawingFile(code, v) })),
   }));
-  return baseAlignCss(loadDrawings(repo, approved).sets);
+  return loadDrawings(repo, approved).sets;
 }
 
 let exported: string | undefined;
@@ -774,7 +774,7 @@ describe("staticSite", () => {
   }, 30_000);
 
   it("inlines the listing sheet into the listing and bag pages and the shared sheet into the others", async () => {
-    const { emitted, sources, generate } = await started();
+    const { sources, generate } = await started();
     const listingSheet = {
       type: "asset" as const,
       fileName: "assets/styles-listing-AbCdEfGh.css",
@@ -782,8 +782,6 @@ describe("staticSite", () => {
       names: ["styles-listing.css"],
     };
     generate({ [sheet.fileName]: sheet, [listingSheet.fileName]: listingSheet });
-    const drawingRules = emittedDrawingRules(emitted);
-    expect(drawingRules).not.toBe("");
     const listingHtml = sources.get("uhmwpe-backpacks.html") ?? "";
     const styleStart = listingHtml.indexOf("<style>") + "<style>".length;
     const inlined = listingHtml.slice(styleStart, listingHtml.indexOf("</style>", styleStart));
@@ -940,13 +938,12 @@ describe("staticSite", () => {
       names: ["styles-listing.css"],
     };
     generate({ [sheet.fileName]: sheet, [bagSheet.fileName]: bagSheet, [listingSheet.fileName]: listingSheet });
-    const drawingRules = emittedDrawingRules(emitted);
-    expect(drawingRules).not.toBe("");
+    const sets = emittedDrawingSets(emitted);
     const bagPages = [...sources].filter(([file]) => file.startsWith("bags/")).map(([, html]) => html);
     const bagBuilds = Math.max(...bagPages.map(switchBuilds));
     expect(bagBuilds).toBeGreaterThanOrEqual(2);
-    const bagInlined = bagStylesheet(bagSheet.source, drawingRules, bagBuilds);
-    expect(bagInlined).toBe(`${bagSheet.source}\n${buildSwitchCss(bagBuilds)}${drawingRules}`);
+    const bagInlined = bagStylesheet(bagSheet.source, bagBuilds);
+    expect(bagInlined).toBe(`${bagSheet.source}\n${buildSwitchCss(bagBuilds)}`);
     expect(bagInlined).toContain(`.card:has(.bsw input[value="${bagBuilds}"]:checked) .bp[data-bp="${bagBuilds}"]`);
     expect(bagInlined).not.toContain(`[value="${bagBuilds + 1}"]`);
     const listingHtml = sources.get("uhmwpe-backpacks.html") ?? "";
@@ -958,10 +955,12 @@ describe("staticSite", () => {
     expect(slotRules.length).toBeGreaterThanOrEqual(5);
     for (const rule of slotRules) expect(rule).toMatch(/^\.chart \.s\d+\{--a-m:-[\d.]+deg;--ai:-[\d.]+deg\}$/);
     const { models } = realCatalogue();
+    expect(models.filter((model) => bagAlignCss(model.slug, sets[model.slug]) !== "").length).toBeGreaterThan(1);
     expect(models).toHaveLength(bagPages.length);
     const bagSheets = models.map((model) => {
       const html = sources.get(`bags/${model.slug}.html`) ?? "";
-      const servedBag = bagInlined + photoRules([model]);
+      const drawingRules = bagAlignCss(model.slug, sets[model.slug]);
+      const servedBag = bagInlined + drawingRules + photoRules([model]);
       expect(html.includes(`<style>${servedBag}</style>`), model.slug).toBe(true);
       expect(html.includes("--a-m:")).toBe(false);
       return servedBag;

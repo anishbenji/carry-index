@@ -4,6 +4,7 @@ import { pagePath, SITE_ORIGIN } from "../src/content-routes.ts";
 import { mainListings } from "../src/directory.ts";
 import { drawingScales } from "../src/drawing-scale.ts";
 import type { DrawingSet } from "../src/drawings.ts";
+import { bagAlignCss } from "../src/drawings.ts";
 import { LANDING_DESCRIPTION } from "../src/landing.ts";
 import { makerLine } from "../src/listing-view.ts";
 import { photoRules } from "../src/photos.ts";
@@ -444,7 +445,7 @@ const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0
 
 /**
  * Renders every page into its document with its stylesheet (`sheetFor`): the shared one (`css`), the bag pages'
- * `bagCss` with the bag's own photo rules after it, and the listing's `listingCss` when given (a page whose sheet is not
+ * `bagCss` with the bag's own drawing and photo rules after it, and the listing's `listingCss` when given (a page whose sheet is not
  * given takes the next larger one that is, or else the shared one). `_headers` cannot give a page its own policy, and the 404 page is served for every
  * unknown path, so the site has one CSP hash set: the hashes of the emitted stylesheets and of the inline boot
  * snippets. A page that renders a unit label (`usesUnits`) takes `inlineScript`, the full boot snippet; with
@@ -454,7 +455,7 @@ const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0
  * smaller sheet has every class of a selector in a rule only a larger sheet has (it would lose that rule). Writes
  * `_headers` with that policy and `_redirects` with the short-address rules. Fails if a stylesheet is over the CSS budget
  * (the listing sheet holds every rule, so it is the whole site's CSS). Returns the sheets as pages are given them, by
- * name, so the size check can measure them; `bag` is the one with the longest photo rules. The two shared sheets bound
+ * name, so the size check can measure them; `bag` is the one with the longest drawing and photo rules. The two shared sheets bound
  * their per-page variants with optional note rules still present.
  */
 export function assembleSite(options: {
@@ -539,11 +540,13 @@ export function assembleSite(options: {
   }
   // The sheets given, smallest first, as built (with the note extras) and as pages get them.
   const whole: Partial<Record<SheetName, string>> = { shared: options.css };
-  // Each bag page's own photo rules, once each and the longest first: "" is a bag without photos.
-  const bagPhotoRules = [
-    ...new Set(options.pages.flatMap(({ page }) => (page.kind === "bag" ? [photoRules([page.model])] : []))),
+  const bagPageRules = (page: Extract<StaticPage, { kind: "bag" }>): string =>
+    bagAlignCss(page.model.slug, page.drawing) + photoRules([page.model]);
+  // Each bag page's own drawing and photo rules, once each and the longest first: "" is a bag with neither.
+  const bagExtraRules = [
+    ...new Set(options.pages.flatMap(({ page }) => (page.kind === "bag" ? [bagPageRules(page)] : []))),
   ].sort((a, b) => b.length - a.length);
-  if (options.bagCss !== undefined) whole.bag = options.bagCss + (bagPhotoRules[0] ?? "");
+  if (options.bagCss !== undefined) whole.bag = options.bagCss + (bagExtraRules[0] ?? "");
   if (options.listingCss !== undefined) whole.listing = options.listingCss;
   const ladder = SHEETS.filter((name) => whole[name] !== undefined);
   const hasHome = options.pages.some(({ page }) => page.kind === "home");
@@ -619,7 +622,7 @@ export function assembleSite(options: {
         [...served]
           .filter(([name]) => name !== "notes" && name !== "shared")
           .flatMap(([name, css]) =>
-            name === "bag" && bagPhotoRules.length > 0 ? bagPhotoRules.map((rules) => bagBase + rules) : [css],
+            name === "bag" && bagExtraRules.length > 0 ? bagExtraRules.map((rules) => bagBase + rules) : [css],
           )
           .map(sha256),
       ),
@@ -657,7 +660,7 @@ export function assembleSite(options: {
             : large && largeListCss !== undefined
               ? largeListCss
               : sheet === "bag" && spec.page.kind === "bag"
-                ? bagBase + photoRules([spec.page.model])
+                ? bagBase + bagPageRules(spec.page)
                 : sheet !== "shared"
                   ? (served.get(sheet) as string)
                   : needsNoteExtras(body)
