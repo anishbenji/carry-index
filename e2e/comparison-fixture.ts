@@ -56,6 +56,7 @@ export async function bagPageFixture(page: Page, model: (typeof CATALOGUE.models
   const shell = `/bags/${Object.keys(DRAWINGS)[0]}`;
   await page.route(`**/bags/${model.slug}*`, async (route) => {
     const response = await route.fetch({ url: new URL(shell, route.request().url()).href });
+    if (!response.ok()) throw new Error(`no built bag page at ${shell} to hold the made-up bag`);
     const html = (await response.text()).replace(/<body>[\s\S]*?(?=<template>|<\/body>)/, () => `<body>${body}`);
     await route.fulfill({ response, body: html });
   });

@@ -68,6 +68,21 @@ describe("HomePage drawing approval", () => {
       done();
     }
   });
+
+  it("links a bag with several versions to the version it shows", () => {
+    const bag = ct21();
+    const other = { ...fixture, slug: "ct21-lite-other", name: "Other", weightGrams: fixture.weightGrams + 100 };
+    const { root, done } = mount(() => (
+      <HomePage models={[{ ...bag, builds: [other, ...bag.builds] }]} backpacks={false} />
+    ));
+    try {
+      expect(root.querySelector('.line a[href^="/bags/"]')?.getAttribute("href")).toBe(
+        "/bags/ctactical-ct21-lite#v-ct21-lite-ultra200x",
+      );
+    } finally {
+      done();
+    }
+  });
 });
 
 describe("SiteLayout", () => {
