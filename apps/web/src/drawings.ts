@@ -322,7 +322,7 @@ export type DrawingSet = Record<(typeof VIEWS)[number], Drawing> &
   Partial<Record<(typeof EXTRA_VIEWS)[number], Drawing>>;
 
 /** In percent of the drawn height: a smaller shift moves a sketch by less than half a pixel, and every page pays for it. */
-export const SMALLEST_SHIFT = 0.2;
+const SMALLEST_SHIFT = 0.2;
 
 /**
  * Where the body's base stands in the front view's image, in percent of its height up from its foot. The back view's

@@ -374,7 +374,7 @@ element, so WebKit applies it).
 A redrawn drawing keeps its path, so every address a page uses ends in `?v=` and the first six hex characters of the
 SHA-256 of the file's served bytes (`drawingAddress` in `build/drawings.ts`, worked out at build time). Changed bytes
 give a new address, so a returning reader never sees the old drawing on the new page; unchanged ones keep their address
-and stay in the cache. The server ignores the query: the plain path still works, and a saved file keeps its name. A bag page's own drawing alignment rules (`bagAlignCss`) match its view containers rather than file names, and `baseAlignCss` (for multi-bag sheets) matches the file name without the version.
+and stay in the cache. The server ignores the query: the plain path still works, and a saved file keeps its name.
 `e2e/drawing-cache.spec.ts` checks a reader with the old file in cache. The paths themselves carry no content hash, so
 `public/_headers` gives `/drawings/*` its own cache rule (owner-approved 29 Nov 2026): `Cache-Control: public,
 max-age=86400, stale-while-revalidate=604800`, fresh for a day and then served from cache for up to a week while it
