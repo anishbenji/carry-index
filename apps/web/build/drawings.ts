@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { PublicModel } from "@cj/schema";
 import type { InputReader } from "../../../packages/deploy/src/repo-read.ts";
 import { inputReader, RepoInputError } from "../../../packages/deploy/src/repo-read.ts";
@@ -743,6 +744,14 @@ export function servedDrawing(cleaned: string): string {
   return edgeBytes(gridded) < edgeBytes(plain) ? gridded : plain;
 }
 
+/**
+ * The address pages give a drawing: its path and a short hash of the bytes served there. A redrawn file keeps its path
+ * and is cached for a day or more (`public/_headers`), so without the hash a returning reader would get the new page
+ * with the old drawing. The server ignores the query, so the plain path still works.
+ */
+export const drawingAddress = (file: string, served: string): string =>
+  `/${file}?v=${createHash("sha256").update(served).digest("hex").slice(0, 6)}`;
+
 /** The root element's viewBox, all four numbers: what each body box records it was measured on. */
 export function viewBoxOf(svg: string): ViewBox {
   const match = /<svg\b[^>]*\sviewBox="\s*([-\d.]+)[\s,]+([-\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)\s*"/.exec(svg);
@@ -848,7 +857,7 @@ export function loadDrawings(
         // `<img>` size matters to the page.
         const viewBox = viewBoxOf(cleaned);
         viewBoxes[view] = viewBox;
-        set[view] = { src: `/${file}`, width: viewBox[2], height: viewBox[3] };
+        set[view] = { src: drawingAddress(file, text), width: viewBox[2], height: viewBox[3] };
       } catch (error) {
         // The file and the reason only: no cause chain in a public build log (35 r9).
         throw new Error(`${file}: ${error instanceof Error ? error.message : String(error)}`);
@@ -907,7 +916,9 @@ export function baseAlignCss(sets: Readonly<Record<string, DrawingSet>>): string
       const percent = Math.round((drawing?.drop ?? 0) * 1e4) / 100;
       if (!drawing || Math.abs(percent) < SMALLEST_SHIFT) continue;
       // By file name, which starts with the set's code and so is unique: the folders would repeat it in every rule.
-      rules.push(`img[src$="${drawing.src.slice(drawing.src.lastIndexOf("/"))}"]{translate:0 ${percent}%}`);
+      // Without the version, which every bag page would repeat for every bag's rule; `*=` because it follows the name.
+      const name = drawing.src.slice(drawing.src.lastIndexOf("/")).replace(/\?.*$/, "");
+      rules.push(`img[src*="${name}"]{translate:0 ${percent}%}`);
     }
   }
   return rules
@@ -950,9 +961,6 @@ export function listingGeometryCss(
         if (drop) declarations.push(`--${viewKey(key)}s:${Math.round(drop * 1e5) / 1e3}%`);
         // A back view lowered onto the side's base line hangs below its box; its width line clears the overhang.
         const hang = Math.round(drop * paintedHeight(view));
-        // The aligned body bases sit the side drawing's bottom margin above their unshifted boxes.
-        if (key === "back" && box && side)
-          declarations.push(`--bg:${Math.round(sideHeight * (1 - side[1] / side[2][3]) * 10) / 10}px`);
         if (key === "back" && hang > 0) declarations.push(`--hang:${hang}px`);
       }
       rules.push(`${prefix}{${ratios};${declarations.join(";")}}`);

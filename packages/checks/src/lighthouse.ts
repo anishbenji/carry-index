@@ -22,6 +22,7 @@ import type { LiveClock, RawFetch } from "./live-size.ts";
 import { LIVE_FRESH_WINDOW_MS, LIVE_RETRY_DELAY_MS } from "./live-size.ts";
 import type { SiteSnapshot, WarnReason } from "./site-fingerprint.ts";
 import {
+  isDrawingVersion,
   isValidServedPath,
   MAX_BASE_SITE_BYTES,
   normalizeHeaders,
@@ -933,7 +934,7 @@ export function pageUnchangedFromBase(
     return { file: hits[0] as string, sha256: files.get(hits[0] as string) as string };
   };
   const match = (rawUrl: string) => {
-    const site = sitePath(rawUrl, origin);
+    const site = sitePath(rawUrl, origin, (file) => head.files.get(file));
     need(site !== undefined, "a run requested a URL outside the site origin");
     need(!("refused" in site), `a run requested a URL that ${"refused" in site ? site.refused : ""}`);
     const [b, h] = [resolve(base.files, site.path, "base"), resolve(head.files, site.path, "head")];
@@ -1127,22 +1128,35 @@ export function baseUrlFromArgs(args: readonly string[]): BaseUrlArgs {
 }
 
 /**
- * The site path a same-origin URL names (still percent-encoded); undefined for another origin or a URL that is not
- * one. A URL whose request carries a query string, even an empty `?`, is refused rather than read as its bare path:
- * the bytes a query selects need not be the bare path's, and no file of this sealed static site is named with one
- * (its HTML's same-origin `src` and `href` values carry none), so such a request was not for one of its files. A
- * fragment is never sent, so it is dropped.
+ * The site path a same-origin URL names (still percent-encoded) and its query; undefined for another origin or a URL
+ * that is not one. The only query a built page uses is a drawing's own version (`isDrawingVersion`, given the build's
+ * hashes by `sha256Of`). A URL with any other, even an empty `?`, is refused rather than read as its bare path: the
+ * bytes a query selects need not be the bare path's, so such a request was not for a file of this build. A fragment is
+ * never sent, so it is dropped.
  */
-function sitePath(url: string, origin: string): { path: string } | { refused: string; url: string } | undefined {
+function sitePath(
+  url: string,
+  origin: string,
+  sha256Of: (file: string) => string | undefined,
+): { path: string; query: string } | { refused: string; url: string } | undefined {
   const parsed = URL.parse(url);
   if (parsed === null || parsed.origin !== origin) return undefined;
   const bare = `${origin}${parsed.pathname}`;
-  if (parsed.href.replace(/#.*$/, "") !== bare) {
+  const query = isDrawingVersion(parsed, sha256Of) ? parsed.search : "";
+  if (parsed.href.replace(/#.*$/, "") !== bare + query) {
     // Named without its query, which the refusal does not need and a log should not carry.
     return { refused: "carries a query string, which no file of this build is served under", url: bare };
   }
-  return { path: parsed.pathname };
+  return { path: parsed.pathname, query };
 }
+
+/** The SHA-256 of the built file at exactly that path under `siteDir`, for `sitePath`. */
+const builtSha256 =
+  (siteDir: string) =>
+  (file: string): string | undefined => {
+    const built = builtDigest(siteDir, `/${file}`, "");
+    return "file" in built && built.file === file ? built.sha256 : undefined;
+  };
 
 /**
  * The built file a site path is served from, as the edge resolves it (`html_handling: drop-trailing-slash`): `/` is
@@ -1199,8 +1213,7 @@ function referencedUrls(html: string, pageUrl: string): string[] {
  * Every request the runs made (`RunMetrics.loaded`: each row of `network-requests`, so a file requested after the
  * largest paint, as the deferred controls script is, counts too), with the status and decoded size Chromium got, then
  * any URL the gate read that the table lacks (a render-blocking request, the LCP image) without either.
- * `liveBuildProblems` checks these after the runs, since a page's HTML alone does not pin them: drawings keep their
- * URL from one release to the next (`apps/web/build/drawings.ts`), and scripts import others.
+ * `liveBuildProblems` checks these after the runs, since a page's HTML alone does not pin them: scripts import others.
  */
 export function loadedRequests(runs: readonly RunMetrics[]): (LoadedRequest | { url: string })[] {
   return runs.flatMap((run) => {
@@ -1215,10 +1228,11 @@ export function loadedRequests(runs: readonly RunMetrics[]): (LoadedRequest | { 
  * the built site at `siteDir`, so the result is that build's. Those URLs are each measured page, every same-origin URL
  * its built HTML names in a `src` attribute, and every same-origin request in `loaded` (`loadedRequests`, after the
  * runs: all of them, not only those before the largest paint). Each must:
- * - be requested with no query string (`sitePath`), so the path fetched here is exactly the URL Chromium asked for;
+ * - be requested with no query string but a drawing's own version (`sitePath`), and is fetched here at exactly the URL
+ *   Chromium asked for;
  * - have answered the run 200, and with a decoded body the length of its built file, when `loaded` says what the run
  *   got (the live site answering now does not show what it answered then);
- * - answer 200 now, fetched once per path (asking for Brotli) and decoded, with the body of its built file
+ * - answer 200 now, fetched once per address (asking for Brotli) and decoded, with the body of its built file
  *   (`builtFile`), byte for byte (SHA-256).
  * Run before and after the measurement, so a result is never attributed to a build the live site was not serving, as
  * when a re-run of an older workflow run measures a newer release, whose pages may be byte for byte the same while a
@@ -1245,17 +1259,19 @@ export async function liveBuildProblems(
 ): Promise<string[]> {
   // A Set: three runs of a page load the same files, and one wrong file is one line.
   const found = new Set<string>();
-  const paths = new Set<string>();
-  /** The decoded sizes the runs got for each path. */
+  /** The site path of each address to fetch, by the address: the path, with a drawing's version. */
+  const addresses = new Map<string, string>();
+  /** The decoded sizes the runs got for each address. */
   const sizes = new Map<string, Set<number>>();
   const touch = (request: LoadedRequest | { url: string }): void => {
-    const site = sitePath(request.url, origin);
+    const site = sitePath(request.url, origin, builtSha256(siteDir));
     if (site === undefined) return;
     if ("refused" in site) {
       found.add(`lighthouse: ${safeUrl(site.url, siteDir)} ${site.refused}, so it cannot be this build's`);
       return;
     }
-    paths.add(site.path);
+    const address = site.path + site.query;
+    addresses.set(address, site.path);
     if (!("status" in request)) return;
     if (request.status !== 200) {
       found.add(
@@ -1263,10 +1279,10 @@ export async function liveBuildProblems(
       );
       return;
     }
-    sizes.set(site.path, (sizes.get(site.path) ?? new Set()).add(request.size));
+    sizes.set(address, (sizes.get(address) ?? new Set()).add(request.size));
   };
   for (const page of pages) {
-    paths.add(page.path);
+    addresses.set(page.path, page.path);
     let html: string;
     try {
       html = readFileSync(join(siteDir, `${page.path.slice(1)}.html`), "utf8");
@@ -1298,14 +1314,14 @@ export async function liveBuildProblems(
   };
   let findings: Finding[] = [...found].map((line) => ({ line }));
   const start = clock?.now() ?? 0;
-  for (const path of paths) {
-    const url = `${origin}${path}`;
+  for (const [address, path] of addresses) {
+    const url = `${origin}${address}`;
     const built = expectedFile(siteDir, path, url, photos);
     if ("problem" in built) {
       findings.push({ line: built.problem });
       continue;
     }
-    for (const size of sizes.get(path) ?? []) {
+    for (const size of sizes.get(address) ?? []) {
       const problem = sizeProblem(url, size, built);
       if (problem !== undefined) findings.push({ line: problem });
     }
@@ -1407,7 +1423,7 @@ export function receivedBodyProblems(
     }
     // A document response is in the run's bodies too; the two lists' lines for it are the same, so it counts once.
     for (const response of [...run.documents, ...run.bodies]) {
-      const site = sitePath(response.url, origin);
+      const site = sitePath(response.url, origin, builtSha256(siteDir));
       // A refused URL is reported below.
       if (site === undefined || "refused" in site) continue;
       const where = safeUrl(`${origin}${site.path}`, siteDir);
@@ -1426,7 +1442,7 @@ export function receivedBodyProblems(
       }
     }
     for (const document of run.documents) {
-      const site = sitePath(document.url, origin);
+      const site = sitePath(document.url, origin, builtSha256(siteDir));
       if (site === undefined || "refused" in site) continue;
       const where = safeUrl(`${origin}${site.path}`, siteDir);
       const xRobotsTag = document.headers["x-robots-tag"] ?? [];
@@ -1443,7 +1459,7 @@ export function receivedBodyProblems(
     for (const body of run.bodies) bodies.set(bare(body.url), [...(bodies.get(bare(body.url)) ?? []), body]);
     const urls = new Set([...loadedRequests([run]).map((request) => request.url), ...run.bodies.map((b) => b.url)]);
     for (const url of new Set([...urls].map(bare))) {
-      const site = sitePath(url, origin);
+      const site = sitePath(url, origin, builtSha256(siteDir));
       if (site === undefined) continue;
       if ("refused" in site) {
         found.add(`lighthouse: ${safeUrl(site.url, siteDir)} ${site.refused}, so it cannot be this build's`);

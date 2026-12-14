@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Locator } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { BODY_BOXES, DRAWINGS } from "../apps/web/src/drawings.ts";
+import { DRAWINGS } from "../apps/web/src/drawings.ts";
 import { drawingPaint, paintedPixel } from "./drawing-paint.ts";
 import { PHOTO_PAGE, syntheticGallery } from "./photos-fixture.ts";
 import { gotoReady, watch } from "./ready.ts";
@@ -219,7 +219,6 @@ test("trimmed phone photos select their painted resolution at DPR 3", async ({ b
 test("every live bag keeps labels and dimensions eight pixels inside the drawing area", async ({ page }) => {
   test.setTimeout(120_000);
   for (const slug of Object.keys(DRAWINGS)) {
-    const box = BODY_BOXES[DRAWINGS[slug] ?? ""]?.back;
     for (const width of [320, 360, 380, 390, 430, 1280]) {
       await page.setViewportSize({ width, height: 900 });
       await gotoReady(page, `/bags/${slug}`);
@@ -258,9 +257,10 @@ test("every live bag keeps labels and dimensions eight pixels inside the drawing
         const labels = [...pair.querySelectorAll(".dim, .vlab")].filter((el) => el.checkVisibility());
         const ruler = pair.querySelector(".vw:first-child .dh")?.getBoundingClientRect();
         const image = images[0];
+        const box = pair.querySelector(".vw:first-child .im")?.getBoundingClientRect();
         const width = pair.querySelector(".vw:first-child .dw")?.getBoundingClientRect();
         const iso = images[1];
-        if (!ruler || !image || !width || !iso) throw Error("Missing back dimensions or perspective view");
+        if (!ruler || !image || !box || !width || !iso) throw Error("Missing back dimensions or perspective view");
         const style = getComputedStyle(pair);
         const zoom = image.width / Number(pair.querySelector("img")?.getAttribute("width"));
         const room =
@@ -271,8 +271,7 @@ test("every live bag keeps labels and dimensions eight pixels inside the drawing
           target: Math.min(width.bottom - image.top, (room * iso.height) / iso.width),
           iso: iso.height,
           right: (pair.closest(".draw")?.getBoundingClientRect().right ?? 0) - iso.right,
-          end: ruler.bottom - image.top,
-          height: image.height,
+          end: ruler.bottom - box.bottom,
           overlaps: labels
             .filter((label) => {
               const r = label.getBoundingClientRect();
@@ -282,7 +281,8 @@ test("every live bag keeps labels and dimensions eight pixels inside the drawing
         };
       });
       expect(result.overlaps, context).toEqual([]);
-      if (box) expect(Math.abs(result.end - (result.height * box[1]) / box[2][3]), context).toBeLessThanOrEqual(1);
+      // Like the front's, the back's height line stands at the foot of the image box.
+      expect(Math.abs(result.end), context).toBeLessThanOrEqual(1);
       expect(heights[1], context).toBe(heights[0]);
       expect(captions[1], context).toBe(captions[0]);
       expect(scales, context).toHaveLength(4);

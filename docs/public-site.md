@@ -362,9 +362,15 @@ drawn at, their body corrections below included; the other view keeps the normal
 On the Dragonfly and Travel Pack 4 pages that is the side view, which Chromium also reports as their LCP element. The cleaned files ship at their repository paths, which
 the gate's drawing row accepts. In dark mode the sketches are inverted with a CSS filter on the `<img>` (an HTML
 element, so WebKit applies it).
-The drawings' paths carry no content hash, so `public/_headers` gives `/drawings/*` its own cache rule (owner-approved
-29 Nov 2026): `Cache-Control: public, max-age=86400, stale-while-revalidate=604800`, fresh for a day and then served
-from cache for up to a week while it revalidates. `apps/web/test/static-site.test.ts` checks the built `_headers`
+A redrawn drawing keeps its path, so every address a page uses ends in `?v=` and the first six hex characters of the
+SHA-256 of the file's served bytes (`drawingAddress` in `build/drawings.ts`, worked out at build time). Changed bytes
+give a new address, so a returning reader never sees the old drawing on the new page; unchanged ones keep their address
+and stay in the cache. The server ignores the query: the plain path still works, and a saved file keeps its name. The
+base alignment rules match the file name without the version, which every bag page would otherwise repeat for every bag.
+`e2e/drawing-cache.spec.ts` checks a reader with the old file in cache. The paths themselves carry no content hash, so
+`public/_headers` gives `/drawings/*` its own cache rule (owner-approved 29 Nov 2026): `Cache-Control: public,
+max-age=86400, stale-while-revalidate=604800`, fresh for a day and then served from cache for up to a week while it
+revalidates. `apps/web/test/static-site.test.ts` checks the built `_headers`
 carries it, that the security headers are unchanged, and that the deploy gate's header check accepts the file.
 
 Every view of a bag is drawn to one height, but the drawings frame the bag differently (a grab handle on top, straps
@@ -376,7 +382,7 @@ plus the CT21 Plus front at 0.8 % and the CT15 Lite front at 1.9 %), get a facto
 bag page multiply the drawn height by it, so their body is drawn the side view's height. Every boxed front and back view
 gets a shift from `baseDrop`, stored as `drop`: the share of its own drawn height it moves so its body base lands on
 the side view's when both stand on one line. The CSP allows no inline style, so the build writes the shifts as rules
-appended to the inlined, hashed listing and bag stylesheets (`baseAlignCss`: `img[src$="…"]{translate:0 N%}`, none for a shift under 0.2%, which is under half a pixel); a translate moves
+appended to the inlined, hashed listing and bag stylesheets (`baseAlignCss`: `img[src*="…"]{translate:0 N%}`, none for a shift under 0.2%, which is under half a pixel); a translate moves
 the drawing without moving anything else (no layout shift), and straps may hang into the label gap below. Each
 approved view's box is checked as its drawing loads, whether or not another view is compared with it. A box upside
 down or outside its viewBox, or on a ¾ view, stops the build; so does a box measured on another viewBox (any of the
@@ -385,7 +391,8 @@ body box", so a redrawn view must be measured again. So does a scaled view witho
 approves that view) or a code in either table that `DRAWINGS` does not map. A view the catalogue refuses is never loaded, so its box
 and factor do nothing. The ¾ views are never measured or moved (drawn in perspective), nor is the
 Superlite back (its hip belt hides the base). The drawing files are not changed. The card's height line is as long as
-the published height whatever the front view's factor: a hidden `<svg>` strut of that height sets it. Each width and
+the published height whatever the front view's factor: a hidden `<svg>` strut of that height sets it. It stands at
+the foot of the image box on the front and the back alike. Each width and
 depth line is as long as the size it states at that same scale, and is centred on the bag's body, not on the image:
 `BODY_CENTRES` in `src/drawings.ts` records the body's middle in each front, side and back view, and the drawing's
 width it was measured on (13 Dec 2026). Side pockets count as body; handles, straps, buckles, zip pulls, bungee cords
@@ -669,7 +676,9 @@ take `content-visibility: auto`, so the browser lays them out and paints them as
 the table lays out with its natural height from the start, since platform font metrics can move row-wrap thresholds and
 change the total height by several lines at the same viewport width. Because `#map` has a scroll box on its edge, it
 takes a 6 px gutter (`margin-inline: -0.375rem; padding-inline: 0.375rem`) so paint containment never clips its focus
-ring. A browser without `content-visibility` draws everything at once (ADR-0027). `#about` is laid out in normal flow.
+ring. On phones, `#map` steps its reserved height at the real text-wrap points (`360–363 px` in metric, then `360`,
+`377` and `421 px`, with 23 px added on `/backpacks` for its longer heading), tested in Archivo in both unit systems at
+360, 375, 384, 390, 393, 402, 412, 414, 428, 430 and 440 px to stay within 3 px of its drawn height. A browser without `content-visibility` draws everything at once (ADR-0027). `#about` is laid out in normal flow.
 A card also takes `overflow: hidden`, the clip paint containment already applies, in a form axe
 reads: a skipped card taller than its reserved height keeps that height while its contents are measured as if laid out, so its
 last links landed on the next card's switches and Lighthouse's axe failed both as overlapping targets (#52). The
