@@ -219,7 +219,7 @@ export function ContentPageView(props: { page: ContentPage }) {
             <For each={page.posts}>
               {(post) => (
                 <li>
-                  <a href={post.path}>{curlyQuotes(post.title)}</a>
+                  <a href={post.path}>{curlyQuotes(post.title)}</a>{" "}
                   <time datetime={post.date}>{formatDate(post.date).replaceAll(" ", "\u00a0")}</time>
                 </li>
               )}
