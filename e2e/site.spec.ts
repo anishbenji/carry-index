@@ -925,30 +925,27 @@ test("the listing island loads only after interaction, and only on the listing",
   expect(requested.filter((p) => /^\/assets\/listing-[A-Za-z0-9_-]{8}\.js$/.test(p))).toHaveLength(1);
 });
 
-test("no page scrolls sideways at 320 px wide", async ({ page }) => {
-  const bags = await bagPaths(page);
-  await page.setViewportSize({ width: 320, height: 640 });
-  for (const path of [LISTING, ...bags, "/no-such-page"]) {
-    await gotoReady(page, path);
-    const width = await page.evaluate(() => document.documentElement.scrollWidth);
-    expect(width, path).toBeLessThanOrEqual(320);
-  }
-});
-
-test("no page scrolls sideways at 320 px wide with the text size at 200% (N12)", async ({ page, browserName }) => {
+test("no page scrolls sideways at 320 px wide at 100% or 200% text size (N12)", async ({ page, browserName }) => {
   test.skip(browserName !== "chromium", "the browser's text size is set through the Chromium DevTools protocol");
   const bags = await bagPaths(page);
   await page.setViewportSize({ width: 320, height: 640 });
   const cdp = await page.context().newCDPSession(page);
-  await cdp.send("Page.setFontSizes", { fontSizes: { standard: 32 } });
   for (const path of [LISTING, ...bags, "/no-such-page"]) {
+    await cdp.send("Page.setFontSizes", { fontSizes: { standard: 16 } });
     await gotoReady(page, path);
-    const { width, rootFont } = await page.evaluate(() => ({
+    const normal = await page.evaluate(() => ({
       width: document.documentElement.scrollWidth,
       rootFont: getComputedStyle(document.documentElement).fontSize,
     }));
-    expect(rootFont, path).toBe("32px");
-    expect(width, path).toBeLessThanOrEqual(320);
+    expect(normal.rootFont, `${path} 100%`).toBe("16px");
+    expect(normal.width, `${path} 100%`).toBeLessThanOrEqual(320);
+    await cdp.send("Page.setFontSizes", { fontSizes: { standard: 32 } });
+    const enlarged = await page.evaluate(() => ({
+      width: document.documentElement.scrollWidth,
+      rootFont: getComputedStyle(document.documentElement).fontSize,
+    }));
+    expect(enlarged.rootFont, `${path} 200%`).toBe("32px");
+    expect(enlarged.width, `${path} 200%`).toBeLessThanOrEqual(320);
   }
 });
 

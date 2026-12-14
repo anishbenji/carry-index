@@ -43,6 +43,9 @@ for (const path of ["/backpacks", "/uhmwpe-backpacks"] as const) {
         misses.push(metrics.blank);
         info.annotations.push({ type: "blank drawing", description: `run ${run}: ${metrics.blank.join(", ")}` });
       }
+      console.log(
+        `drawing-downloads ${info.project.name} ${path}: run=${run} blank=${metrics.blank.length} misses=${misses.length}`,
+      );
       const slugs = await page
         .locator("li.card")
         .evaluateAll((cards) => cards.map((card) => card.getAttribute("data-model") ?? ""));

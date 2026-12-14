@@ -45,10 +45,11 @@ export async function scrollDrawings(page: Page) {
     () =>
       new Promise<{ blank: string[]; durationMs: number }>((resolve) => {
         const seen = new Set<Element>();
-        const strips = new Set<Element>();
+        const strips = new Set<HTMLElement>();
         const blank: string[] = [];
         const start = performance.now();
         let previous = start;
+        let settled = 0;
         const frame = (now: number) => {
           for (const strip of document.querySelectorAll<HTMLElement>(".drawing-strip")) {
             const box = strip.getBoundingClientRect();
@@ -62,7 +63,8 @@ export async function scrollDrawings(page: Page) {
               strip.scrollTo({ left: strip.scrollWidth, behavior: "smooth" });
             }
           }
-          for (const image of document.querySelectorAll<HTMLImageElement>("li.card .draw img")) {
+          const images = document.querySelectorAll<HTMLImageElement>("li.card .draw img");
+          for (const image of images) {
             const drawn = image.getBoundingClientRect();
             const hidden = !drawn.width || !drawn.height;
             const box = hidden ? (image.closest(".im")?.getBoundingClientRect() ?? drawn) : drawn;
@@ -82,11 +84,29 @@ export async function scrollDrawings(page: Page) {
             if (hidden || !image.complete || image.naturalWidth === 0)
               blank.push(image.getAttribute("src") ?? "missing source");
           }
-          if (scrollY + innerHeight >= document.documentElement.scrollHeight - 1) {
+          const stripsDone = [...strips].every(
+            (strip) => strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 1,
+          );
+          const cards = document.querySelectorAll("li.card");
+          const lastCard = cards[cards.length - 1];
+          const pastCards = lastCard !== undefined && lastCard.getBoundingClientRect().bottom <= innerHeight;
+          const atBottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
+          if (images.length > 0 && seen.size === images.length && stripsDone) {
             resolve({ blank, durationMs: now - start });
             return;
           }
-          scrollBy({ top: (Math.min(now - previous, 100) * 600) / 1000, behavior: "instant" });
+          if ((atBottom || pastCards) && stripsDone) {
+            settled++;
+            if (settled >= 2) {
+              resolve({ blank, durationMs: now - start });
+              return;
+            }
+          } else {
+            settled = 0;
+          }
+          if (!atBottom && !pastCards) {
+            scrollBy({ top: (Math.min(now - previous, 100) * 600) / 1000, behavior: "instant" });
+          }
           previous = now;
           requestAnimationFrame(frame);
         };
