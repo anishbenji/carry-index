@@ -49,7 +49,7 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 24. [Dyneema — Composite Fabric 1.6 (CT5K.18)](https://www.dyneema.com/fabric-finder/dyneema-composite-fabric-16/ct5k18-nat)
 25. [Challenge Outdoor — EPX collection](https://www.challengesailcloth.com/epx-collection-outdoor) — undated
 26. [X-Pac — VX21 (incl. Soft and Ciré)](https://www.x-pac.com/product/vx21/) — dated 11 Jun 2025
-27. [Challenge Outdoor — UltraWeave Collection (style specs)](https://www.challengesailcloth.com/ultraweave-collection-outdoor) ([archived copy of UltraWeave Collection, May 2025](https://web.archive.org/web/20250516185002/https://www.challenge-outdoor.com/ultraweave-collection)) — undated
+27. [Challenge Outdoor — UltraWeave Collection (style specs)](https://www.challengesailcloth.com/ultraweave-collection-outdoor) ([archived copy, May 2025, with the ULTRA 800X and 100 PSA tear and abrasion figures](https://web.archive.org/web/20250516185002/https://www.challenge-outdoor.com/ultraweave-collection)) — undated
 28. [Dyneema — Composite Hybrid 3.2 (CT5K.18/wov.32c)](https://www.dyneema.com/fabric-finder/dyneema-composite-hybrid-32/ct5k18wov32c)
 29. [Dyneema — Composite Hybrid 5.1 (CT9HK.18/wov6)](https://www.dyneema.com/fabric-finder/dyneema-composite-hybrid-51/ct9hk18wov6)
 30. [ALPAKA — Ultradyne: extreme durability, all-weather performance](https://alpakagear.com/blogs/news/ultradyne-extreme-durability-all-weather-performance) — 5 Apr 2026

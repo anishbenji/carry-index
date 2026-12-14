@@ -93,7 +93,7 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 60. [ALPAKA — Interview with Dimension-Polyant](https://alpakagear.com/blogs/news/interview-with-dimension-polyant) — 1 Aug 2022
 61. [Wikipedia — Scrim (material)](https://en.wikipedia.org/wiki/Scrim_(material))
 62. [X-Pac — X21](https://www.x-pac.com/product/x21/) — dated 11 Jun 2025
-63. [Challenge Outdoor — UltraWeave Collection (style specs)](https://www.challengesailcloth.com/ultraweave-collection-outdoor) ([archived copy of UltraWeave Collection, May 2025](https://web.archive.org/web/20250516185002/https://www.challenge-outdoor.com/ultraweave-collection)) — undated
+63. [Challenge Outdoor — UltraWeave Collection (style specs)](https://www.challengesailcloth.com/ultraweave-collection-outdoor) ([archived copy, May 2025, with the ULTRA 800X and 100 PSA tear and abrasion figures](https://web.archive.org/web/20250516185002/https://www.challenge-outdoor.com/ultraweave-collection)) — undated
 64. [Carryology — Challenge Sailcloth: the dawn of Ultra fabrics](https://www.carryology.com/materials/challenge-sailcloth-the-dawn-of-ultra-fabrics/) — 2 Nov 2022
 65. [Tom Bihn — What is X-Pac and why we're excited for it](https://www.tombihn.com/blogs/main/what-is-x-pac-and-why-were-excited-for-it) — 22 Nov 2022
 66. [Tom Bihn — Delamination: what it is and what to do](https://www.tombihn.com/blogs/main/delamination-what-it-is-and-what-to-do) — 6 Feb 2026

@@ -79,9 +79,7 @@ model:
   reviews:
   - source: evergoods-civic-travel-bag-26l
     covers: 'Pooled CIVIC Travel Bag page (20L/26L/35L, 516 reviews); visible reviews dated 2026-09-07 to 2026-11-15 include 20L, 35L, waxed canvas and X-Pac owners; many truncated. Discloses: Maker''s own review widget (Loox); a few reviews marked Verified; maker sells the bag.'
-    used_for:
-    - ctb26-pro-1-b
-    - ctb26-con-2
+    used_for: []
   - source: evergoods-civic-travel-bag-ultra
     covers: 'CIVIC Travel Bag 26L - ULTRA (Black Magic ULTRA 200X, $425); 7 owner reviews shown, dated 2026-09-02 to 2026-11-08; several truncated; Ray R.''s material not clear. Discloses: Maker''s own review widget (Loox); one review marked Verified (Ron L.); maker sells the bag; star ratings not visible in captured text.'
     used_for:

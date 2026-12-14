@@ -40,7 +40,7 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 24. [Wikipedia — Scrim (material)](https://en.wikipedia.org/wiki/Scrim_(material))
 25. [X-Pac — X21](https://www.x-pac.com/product/x21/) — dated 11 Jun 2025
 26. [Ripstop by the Roll — Challenge ULTRA 800X](https://ripstopbytheroll.com/collections/laminate-composite-fabrics/products/challenge-ultra-800)
-27. [Challenge Outdoor — UltraWeave Collection (style specs)](https://www.challengesailcloth.com/ultraweave-collection-outdoor) ([archived copy of UltraWeave Collection, May 2025](https://web.archive.org/web/20250516185002/https://www.challenge-outdoor.com/ultraweave-collection)) — undated
+27. [Challenge Outdoor — UltraWeave Collection (style specs)](https://www.challengesailcloth.com/ultraweave-collection-outdoor) ([archived copy, May 2025, with the ULTRA 800X and 100 PSA tear and abrasion figures](https://web.archive.org/web/20250516185002/https://www.challenge-outdoor.com/ultraweave-collection)) — undated
 28. [ALPAKA — Interview with Dimension-Polyant](https://alpakagear.com/blogs/news/interview-with-dimension-polyant) — 1 Aug 2022
 29. [Tom Bihn — Delamination: what it is and what to do](https://www.tombihn.com/blogs/main/delamination-what-it-is-and-what-to-do) — 6 Feb 2026
 30. [Challenge Outdoor — FAQ](https://www.challenge-outdoor.com/faq) — undated

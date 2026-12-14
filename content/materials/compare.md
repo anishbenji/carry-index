@@ -32,7 +32,7 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 8. [Challenge Outdoor — EPX collection](https://www.challengesailcloth.com/epx-collection-outdoor) — undated
 9. [Challenge Outdoor — EPLX collection](https://www.challengesailcloth.com/eplx-collection-door) — undated
 10. [Extremtextil — ECOPAK EPX200](https://www.extremtextil.de/en/ecopak-epx200-recycling-backpack-laminate-200g-sqm/72449)
-11. [Challenge Outdoor — UltraWeave Collection (style specs)](https://www.challengesailcloth.com/ultraweave-collection-outdoor) ([archived copy of UltraWeave Collection, May 2025](https://web.archive.org/web/20250516185002/https://www.challenge-outdoor.com/ultraweave-collection)) — undated
+11. [Challenge Outdoor — UltraWeave Collection (style specs)](https://www.challengesailcloth.com/ultraweave-collection-outdoor) ([archived copy, May 2025, with the ULTRA 800X and 100 PSA tear and abrasion figures](https://web.archive.org/web/20250516185002/https://www.challenge-outdoor.com/ultraweave-collection)) — undated
 12. [Extremtextil — ULTRA 100 X](https://www.extremtextil.de/en/ultra-100-x-backpack-laminate-with-uhmwpe-112g-sqm/72681)
 13. [Extremtextil — ULTRA 200 X](https://www.extremtextil.de/en/ultra-200-x-backpack-laminate-with-uhmwpe-133g-sqm/72682)
 14. [Extremtextil — ULTRA 400 X](https://www.extremtextil.de/en/ultra-400-x-backpack-laminate-with-uhmwpe-178g-sqm/72683)
