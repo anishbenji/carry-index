@@ -135,7 +135,11 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     front: [157, 2258, [222, 91, 1444, 2285]],
     back: [200, 2272, [166, 2418, 1554, 2300]],
   },
-  slite: { side: [41.5, 1058, [1385, 1265, 854, 1090]], front: [86, 1105, [257, 74, 782, 1118]] },
+  slite: {
+    side: [34.5, 897.5, [1385, 1276, 717, 898]],
+    front: [47.5, 1091.5, [257, 87, 782, 1092]],
+    back: [41, 1086, [274, 1078, 764, 1087]],
+  },
   slited: {
     side: [68, 1099.5, [1334, 1213, 900, 1108]],
     front: [70.5, 1096.5, [290, -9, 761, 1121]],
@@ -165,8 +169,7 @@ export type BodyCentre = readonly [centre: number, width: number];
 /**
  * The middle of the bag's body in each front, side and back view, measured on 13 Dec 2026 halfway between the body's
  * widest left and right edges. Side pockets count as body. Grab handles, shoulder straps, buckles, zip pulls, bungee
- * cords and hip belts do not; a side view's body runs from the back panel's padding to the front panel. Kept apart from
- * `BODY_BOXES` because the Superlite back has a middle but, its base hidden, no box.
+ * cords and hip belts do not; a side view's body runs from the back panel's padding to the front panel.
  */
 export const BODY_CENTRES: Readonly<Record<string, Readonly<Record<"front" | "side" | "back", BodyCentre>>>> = {
   cicada: { front: [341, 722], side: [291.5, 782], back: [435.5, 850] },
@@ -182,7 +185,7 @@ export const BODY_CENTRES: Readonly<Record<string, Readonly<Record<"front" | "si
   dfly36: { front: [544.5, 1086], side: [491, 995], back: [556, 1184] },
   edx: { front: [455, 910], side: [539, 961], back: [453.5, 907] },
   mmtm: { front: [721.5, 1444], side: [517, 1254], back: [777.5, 1554] },
-  slite: { front: [375.5, 782], side: [242, 854], back: [553.5, 1042] },
+  slite: { front: [369, 782], side: [263.5, 717], back: [407.5, 764] },
   slited: { front: [387, 761], side: [632, 900], back: [388, 744] },
   tp4: { front: [353, 706], side: [234.5, 739], back: [349, 719] },
   "tp4-35": { front: [434.5, 870], side: [285.5, 865], back: [438, 875] },
@@ -227,7 +230,6 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   dfly36: ["back"], // 6.1 % since the redraw of Dec 2026.
   edx: ["back"], // 5.4 % since the redraw of Dec 2026.
   mmtm: ["back"], // 2.2 %, with the bag on 7 Dec 2026.
-  slite: ["front"],
   slited: ["back"], // 5.0 % since the redraw of Dec 2026.
   tp4: ["front"],
 };
