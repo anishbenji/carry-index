@@ -1522,7 +1522,7 @@ describe("checkBodyCentre", () => {
 describe("loadDrawings: the body tables must match the drawings", () => {
   it("stops on a view listed as scaled that has no body box, naming it", () => {
     const unboxed = { ...BODY_BOXES, slite: { side: committedBox("slite", "side") } };
-    expect(() => loadDrawings(REPO, approvals(REPO), unboxed, SCALED_VIEWS)).toThrow(
+    expect(() => loadDrawings(REPO, approvals(REPO), unboxed, { ...SCALED_VIEWS, slite: ["back"] })).toThrow(
       /slite-sketch-back\.svg: .*SCALED_VIEWS.*no body box/,
     );
   });
