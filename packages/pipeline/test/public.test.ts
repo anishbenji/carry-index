@@ -2940,6 +2940,38 @@ alpha-review:
   kind: review
   publisher: Example Reviews
   title: Alpha Pack Review
+alpha-spec-sheet:
+  url: https://alpha.example.com/specs/pack-v1
+  kind: maker-other
+  publisher: Alpha Maker
+alpha-faq:
+  url: https://alpha.example.com/faq/pack-v1
+  kind: maker-other
+  publisher: Alpha Maker
+alpha-guide:
+  url: https://alpha.example.com/guide/pack-v1
+  kind: maker-other
+  publisher: Alpha Maker
+alpha-load:
+  url: https://alpha.example.com/load/pack-v1
+  kind: maker-other
+  publisher: Alpha Maker
+alpha-belt:
+  url: https://alpha.example.com/belt/pack-v1
+  kind: maker-other
+  publisher: Alpha Maker
+alpha-lifters:
+  url: https://alpha.example.com/lifters/pack-v1
+  kind: maker-other
+  publisher: Alpha Maker
+alpha-frame:
+  url: https://alpha.example.com/frame/pack-v1
+  kind: maker-other
+  publisher: Alpha Maker
+alpha-hidden:
+  url: https://alpha.example.com/hidden/pack-v1
+  kind: maker-other
+  publisher: Alpha Maker
 own-source:
   kind: own
   publisher: CJ-CANARY-owner
@@ -3083,7 +3115,31 @@ own-source:
     ((doc.variants as Record<string, unknown>[])[0] as Record<string, unknown>).card as Record<string, unknown>;
 
   it("exports page facts with source and date, ours facts with null source, and strips quote, looked_at and decided", () => {
-    const catalogue = runCard();
+    const catalogue = runCard((doc) => {
+      const card = cardOf(doc);
+      (card.laptop_access as Record<string, unknown>).source = "alpha-spec-sheet";
+      card.zips = [
+        {
+          words: "YKK AquaGuard",
+          basis: "page",
+          source: "alpha-faq",
+          read: "2026-12-06",
+          quote: "Built with YKK AquaGuard zippers.",
+        },
+        {
+          words: "YKK #8RC",
+          basis: "page",
+          source: "alpha-guide",
+          read: "2026-12-05",
+          quote: "Secondary pockets use #8RC.",
+        },
+      ];
+      (card.max_load as Record<string, unknown>).source = "alpha-load";
+      (card.hip_belt as Record<string, unknown>).source = "alpha-belt";
+      (card.load_lifters as Record<string, unknown>).source = "alpha-lifters";
+      (card.frame_sheet as Record<string, unknown>).source = "alpha-frame";
+      (card.hidden_pocket as Record<string, unknown>).source = "alpha-hidden";
+    });
     const model = catalogue.models[0];
     const card = model?.builds[0]?.card;
     expect(model?.pitch).toEqual({
@@ -3095,25 +3151,70 @@ own-source:
         archived: "https://web.archive.org/web/20261201093000/https://alpha.example.com/products/pack-v1",
       },
     });
-    expect(card?.opens).toEqual({
-      value: "clamshell_flat",
-      words: "opens flat",
-      source: {
-        name: "Alpha Maker",
-        url: "https://alpha.example.com/products/pack-v1",
-        checked: "2026-12-07",
-        archived: "https://web.archive.org/web/20261201093000/https://alpha.example.com/products/pack-v1",
+    expect(card).toEqual({
+      opens: {
+        value: "clamshell_flat",
+        words: "opens flat",
+        source: {
+          name: "Alpha Maker",
+          url: "https://alpha.example.com/products/pack-v1",
+          checked: "2026-12-07",
+          archived: "https://web.archive.org/web/20261201093000/https://alpha.example.com/products/pack-v1",
+        },
       },
-    });
-    expect(card?.laptopFits).toEqual({ value: { inches: 16, device: "MacBook Pro" }, source: null });
-    expect(card?.bottlePockets).toEqual({
-      value: { count: 2, kind: "stretch" },
-      words: "stretch mesh",
-      source: null,
-    });
-    expect(card?.luggagePassThrough).toEqual({
-      value: false,
-      source: { name: "Example Reviews", url: "https://reviews.example.com/alpha-pack-v1", checked: "2026-12-07" },
+      laptopAccess: {
+        value: "side_zip",
+        source: { name: "Alpha Maker", url: "https://alpha.example.com/specs/pack-v1", checked: "2026-12-07" },
+      },
+      laptopFits: { value: { inches: 16, device: "MacBook Pro" }, source: null },
+      zips: [
+        {
+          words: "YKK AquaGuard",
+          source: { name: "Alpha Maker", url: "https://alpha.example.com/faq/pack-v1", checked: "2026-12-06" },
+        },
+        {
+          words: "YKK #8RC",
+          source: { name: "Alpha Maker", url: "https://alpha.example.com/guide/pack-v1", checked: "2026-12-05" },
+        },
+      ],
+      maxLoad: {
+        value: {
+          grams: 11000,
+          pounds: 25,
+          metricAsPrinted: "11 kg",
+          imperialAsPrinted: "25 lb",
+          converted: null,
+        },
+        source: { name: "Alpha Maker", url: "https://alpha.example.com/load/pack-v1", checked: "2026-12-07" },
+      },
+      hipBelt: {
+        value: "attachment_points",
+        words: "sold separately",
+        source: { name: "Alpha Maker", url: "https://alpha.example.com/belt/pack-v1", checked: "2026-12-07" },
+      },
+      loadLifters: {
+        value: true,
+        source: { name: "Alpha Maker", url: "https://alpha.example.com/lifters/pack-v1", checked: "2026-12-07" },
+      },
+      frameSheet: {
+        value: true,
+        words: "HDPE",
+        source: { name: "Alpha Maker", url: "https://alpha.example.com/frame/pack-v1", checked: "2026-12-07" },
+      },
+      bottlePockets: {
+        value: { count: 2, kind: "stretch" },
+        words: "stretch mesh",
+        source: null,
+      },
+      hiddenPocket: {
+        value: true,
+        words: "passport",
+        source: { name: "Alpha Maker", url: "https://alpha.example.com/hidden/pack-v1", checked: "2026-12-07" },
+      },
+      luggagePassThrough: {
+        value: false,
+        source: { name: "Example Reviews", url: "https://reviews.example.com/alpha-pack-v1", checked: "2026-12-07" },
+      },
     });
     const serialized = JSON.stringify(catalogue);
     expect(serialized).not.toContain("quote");

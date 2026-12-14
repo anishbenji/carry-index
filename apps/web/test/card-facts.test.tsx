@@ -2,7 +2,7 @@ import type { PublicModel } from "@cj/schema";
 import { render } from "@solidjs/web";
 import { expect, it } from "vitest";
 import { BagCard, Card, cardHrefs } from "../src/Card.tsx";
-import { openingFact } from "../src/card-facts.ts";
+import { checklistRows, openingFact, specFacts } from "../src/card-facts.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
 const source = {
@@ -17,13 +17,13 @@ it("renders sourced checklist values in both cards and credits in the bag's vers
   const base = CATALOGUE.models[1];
   const b = base?.builds[0];
   if (!base || !b) throw new Error("No single-build fixture");
-  const credits = ["hip-belt", "load-lifters", "frame-sheet", "bottle-pockets"].map((field) => ({
+  const credits = ["hip-belt", "load-lifters", "frame-sheet", "bottle-pockets", "luggage"].map((field) => ({
     ...source,
     url: `https://example.org/${field}`,
     archived: `https://archive.example.org/${field}`,
   }));
-  const [hipBelt, loadLifters, frameSheet, bottlePockets] = credits;
-  if (!hipBelt || !loadLifters || !frameSheet || !bottlePockets) throw new Error("Expected four fact credits");
+  const [hipBelt, loadLifters, frameSheet, bottlePockets, luggage] = credits;
+  if (!hipBelt || !loadLifters || !frameSheet || !bottlePockets || !luggage) throw new Error("Expected five credits");
   const model: PublicModel = {
     ...base,
     builds: [
@@ -40,7 +40,7 @@ it("renders sourced checklist values in both cards and credits in the bag's vers
           frameSheet: { value: true, words: "HDPE", source: frameSheet },
           bottlePockets: { value: { count: 0, kind: "none" }, words: null, source: bottlePockets },
           hiddenPocket: { value: true, words: "passport", source: null },
-          luggagePassThrough: null,
+          luggagePassThrough: { value: true, source: luggage },
         },
       },
     ],
@@ -61,6 +61,7 @@ it("renders sourced checklist values in both cards and credits in the bag's vers
       ["Frame sheet", "Yes · HDPE"],
       ["Bottle pockets", "None"],
       ["Hidden pocket", "Yes · passport"],
+      ["Luggage pass-through", "Yes"],
     ]);
     expect(rows(bag)).toEqual(rows(listing));
     for (const root of [listing, bag]) {
@@ -73,11 +74,59 @@ it("renders sourced checklist values in both cards and credits in the bag's vers
     const citations = [...bag.querySelectorAll(".card-checklist dd")].map((dd) =>
       [...dd.querySelectorAll("a")].map((a) => a.getAttribute("href")),
     );
-    expect(citations).toEqual([...credits.map(({ url, archived }) => [url, archived]), []]);
+    expect(citations).toEqual([
+      [hipBelt.url, hipBelt.archived],
+      [loadLifters.url, loadLifters.archived],
+      [frameSheet.url, frameSheet.archived],
+      [bottlePockets.url, bottlePockets.archived],
+      [],
+      [luggage.url, luggage.archived],
+    ]);
+    const labels = [...bag.querySelectorAll(".card-checklist dd")].map(
+      (dd) => dd.querySelector("a")?.getAttribute("aria-label") ?? null,
+    );
+    expect(labels).toEqual([
+      `Example Feature Guide: hip belt source for the ${model.name}, checked 27 Nov 2026`,
+      `Example Feature Guide: load lifters source for the ${model.name}, checked 27 Nov 2026`,
+      `Example Feature Guide: frame sheet source for the ${model.name}, checked 27 Nov 2026`,
+      `Example Feature Guide: bottle pockets source for the ${model.name}, checked 27 Nov 2026`,
+      null,
+      `Example Feature Guide: luggage pass-through source for the ${model.name}, checked 27 Nov 2026`,
+    ]);
     for (const href of citations.flat()) expect(cardHrefs(model)).toContain(href);
   } finally {
     disposeBag();
     disposeListing();
+  }
+  const emptyCard = {
+    opens: null,
+    laptopAccess: null,
+    laptopFits: null,
+    zips: [],
+    maxLoad: null,
+    hipBelt: null,
+    loadLifters: null,
+    frameSheet: null,
+    bottlePockets: null,
+    hiddenPocket: null,
+    luggagePassThrough: null,
+  } as const;
+  const format = (card: Partial<NonNullable<PublicModel["builds"][number]["card"]>>) =>
+    checklistRows({ ...b, card: { ...emptyCard, ...card } }).map(({ label, text }) => [label, text]);
+  expect(format({ hipBelt: { value: "none", words: null, source: hipBelt } })).toEqual([["Hip belt", "No"]]);
+  expect(format({ hipBelt: { value: "included", words: "removable", source: hipBelt } })).toEqual([
+    ["Hip belt", "Included · removable"],
+  ]);
+  for (const [pockets, expected] of [
+    [{ count: 2, kind: "stretch" as const }, "2 · stretch"],
+    [{ count: 1, kind: "internal" as const }, "1 · internal"],
+    [{ count: 1, kind: "internal_stretch" as const, form: "fold_away" as const }, "1 · internal stretch · fold-away"],
+    [{ count: 2, kind: "external" as const, form: "zip_expandable" as const }, "2 · external · zip-expandable"],
+    [{ count: 1, kind: "external_access" as const }, "1 · external access"],
+  ] as const) {
+    expect(format({ bottlePockets: { value: pockets, words: null, source: bottlePockets } })).toEqual([
+      ["Bottle pockets", expected],
+    ]);
   }
 });
 
@@ -92,31 +141,49 @@ it.each([
     figures: ["11.0 kg", "24.25\u202flb"],
     note: [".u-i", "converted from the maker’s grams"],
   },
-] as const)("keeps the printed maximum load and credits the sourced specs ($note)", ({ value, figures, note }) => {
+  {
+    value: { grams: 11000, pounds: 25, metricAsPrinted: "11 kg", imperialAsPrinted: "25 lb", converted: null },
+    figures: ["11 kg", "25 lb"],
+    note: null,
+  },
+] as const)("keeps the printed maximum load and credits the sourced specs ($figures)", ({ value, figures, note }) => {
   const base = CATALOGUE.models[1];
   const b = base?.builds[0];
   if (!base || !b) throw new Error("No single-build fixture");
-  const secondSource = { ...source, url: "https://example.org/laptop", archived: undefined };
+  const credit = (slug: string, archived?: string) => ({
+    ...source,
+    url: `https://example.org/${slug}`,
+    archived,
+  });
+  const openingOld = credit("opening-old");
+  const openingCard = credit("opening-card", "https://archive.example.org/opening-card");
+  const laptopSize = credit("laptop-size");
+  const laptopFit = credit("laptop-fit");
+  const laptopAccess = credit("laptop-access");
+  const zip1 = credit("zip-1", "https://archive.example.org/zip-1");
+  const zip2 = credit("zip-2");
+  const zip3 = credit("zip-3");
+  const maxLoadSource = credit("max-load", "https://archive.example.org/max-load");
   const model: PublicModel = {
     ...base,
     builds: [
       {
         ...b,
         opening: "Full clamshell",
-        openingSource: secondSource,
+        openingSource: openingOld,
         laptopInches: 14,
-        laptopSource: secondSource,
+        laptopSource: laptopSize,
         card: {
-          opens: { value: "clamshell", words: "full clamshell opening", source },
-          laptopAccess: { value: "side_zip", source },
-          laptopFits: { value: { inches: 16, device: "Test laptop" }, source: null },
+          opens: { value: "clamshell", words: "full clamshell opening", source: openingCard },
+          laptopAccess: { value: "side_zip", source: laptopAccess },
+          laptopFits: { value: { inches: 16, device: "Test laptop" }, source: note ? null : laptopFit },
           zips: [
-            { words: "YKK RC", source },
-            { words: "YKK RC coated zippers", source: secondSource },
-            { words: "Zippers with cord pulls", source: secondSource },
+            { words: "YKK RC", source: zip1 },
+            { words: "YKK RC coated zippers", source: zip2 },
+            { words: "Zippers with cord pulls", source: zip3 },
             { words: "Uncredited zip", source: null as unknown as typeof source },
           ],
-          maxLoad: { value, source },
+          maxLoad: { value, source: maxLoadSource },
           hipBelt: null,
           loadLifters: null,
           frameSheet: null,
@@ -142,30 +209,135 @@ it.each([
         [...(load?.querySelectorAll("dd > .u-m:not(.sub), dd > .u-i:not(.sub)") ?? [])].map((node) => node.textContent),
       ).toEqual(figures);
       const notes = [...(load?.querySelectorAll(".sub.u-m, .sub.u-i") ?? [])];
-      expect(notes).toHaveLength(1);
-      expect(notes[0]?.matches(note[0])).toBe(true);
-      expect(notes[0]?.textContent).toBe(note[1]);
+      if (note) {
+        expect(notes).toHaveLength(1);
+        expect(notes[0]?.matches(note[0])).toBe(true);
+        expect(notes[0]?.textContent).toBe(note[1]);
+      } else {
+        expect(notes).toHaveLength(0);
+      }
       expect(row(surface, "Opening")?.querySelector("dd")?.firstChild?.textContent).toBe("Full clamshell");
       expect(row(surface, "Laptop")?.textContent).toContain("Side zip");
-      expect(row(surface, "Laptop")?.textContent).not.toContain("Test laptop");
+      if (note) expect(row(surface, "Laptop")?.textContent).not.toContain("Test laptop");
+      else expect(row(surface, "Laptop")?.textContent).toContain("16″ Test laptop");
       expect(row(surface, "Zips")?.textContent).toContain("YKK RC coated zips");
       const zipText = row(surface, "Zips")?.querySelector("dd")?.cloneNode(true) as Element | undefined;
-      for (const credit of zipText?.querySelectorAll(".sub") ?? []) credit.remove();
+      for (const sub of zipText?.querySelectorAll(".sub") ?? []) sub.remove();
       expect(zipText?.textContent?.replace(/\s+/g, " ").trim()).toBe(
         "YKK RC · YKK RC coated zips · Zips with cord pulls",
       );
     }
     expect(listing.querySelectorAll(".specs a.ext")).toHaveLength(0);
-    for (const label of ["Opening", "Laptop", "Zips"]) {
-      expect([...(row(bag, label)?.querySelectorAll("dd a") ?? [])].map((link) => link.getAttribute("href"))).toEqual(
-        expect.arrayContaining([source.url, secondSource.url]),
-      );
+    const linksIn = (label: string) =>
+      [...(row(bag, label)?.querySelectorAll("dd a") ?? [])].map((a) => [
+        a.getAttribute("href"),
+        a.getAttribute("aria-label"),
+      ]);
+    expect(linksIn("Opening")).toEqual([
+      [openingOld.url, `Example Feature Guide: opening source for the ${model.name}, checked 27 Nov 2026`],
+      [openingCard.url, `Example Feature Guide: opening source for the ${model.name}, checked 27 Nov 2026`],
+      [
+        openingCard.archived,
+        `archived copy of Example Feature Guide: opening source for the ${model.name}, checked 27 Nov 2026`,
+      ],
+    ]);
+    expect(linksIn("Laptop")).toEqual([
+      [laptopSize.url, `Example Feature Guide: laptop size source for the ${model.name}, checked 27 Nov 2026`],
+      ...(note
+        ? []
+        : [[laptopFit.url, `Example Feature Guide: laptop fit source for the ${model.name}, checked 27 Nov 2026`]]),
+      [laptopAccess.url, `Example Feature Guide: laptop access source for the ${model.name}, checked 27 Nov 2026`],
+    ]);
+    expect(linksIn("Maker’s maximum load")).toEqual([
+      [maxLoadSource.url, `Example Feature Guide: maximum load source for the ${model.name}, checked 27 Nov 2026`],
+      [
+        maxLoadSource.archived,
+        `archived copy of Example Feature Guide: maximum load source for the ${model.name}, checked 27 Nov 2026`,
+      ],
+    ]);
+    const zipEntries: { text: string; links: [string | null, string | null][] }[] = [];
+    let words = "";
+    for (const node of row(bag, "Zips")?.querySelector("dd")?.childNodes ?? []) {
+      if (node.nodeType === node.ELEMENT_NODE && (node as Element).matches(".sub")) {
+        zipEntries.push({
+          text: words.replace(/\s+/g, " ").trim().replace(/^· /, ""),
+          links: [...(node as Element).querySelectorAll("a")].map((a) => [
+            a.getAttribute("href"),
+            a.getAttribute("aria-label"),
+          ]),
+        });
+        words = "";
+      } else words += node.textContent ?? "";
     }
-    expect(cardHrefs(model)).toEqual(expect.arrayContaining([source.url, secondSource.url, source.archived]));
+    expect(zipEntries).toEqual([
+      {
+        text: "YKK RC",
+        links: [
+          [zip1.url, `Example Feature Guide: zips source for the ${model.name}, checked 27 Nov 2026`],
+          [
+            zip1.archived,
+            `archived copy of Example Feature Guide: zips source for the ${model.name}, checked 27 Nov 2026`,
+          ],
+        ],
+      },
+      {
+        text: "YKK RC coated zips",
+        links: [[zip2.url, `Example Feature Guide: zips source for the ${model.name}, checked 27 Nov 2026`]],
+      },
+      {
+        text: "Zips with cord pulls",
+        links: [[zip3.url, `Example Feature Guide: zips source for the ${model.name}, checked 27 Nov 2026`]],
+      },
+    ]);
+    expect(cardHrefs(model)).toEqual(
+      expect.arrayContaining([
+        openingOld.url,
+        openingCard.url,
+        openingCard.archived,
+        laptopSize.url,
+        laptopAccess.url,
+        ...(note ? [] : [laptopFit.url]),
+        zip1.url,
+        zip1.archived,
+        zip2.url,
+        zip3.url,
+        maxLoadSource.url,
+        maxLoadSource.archived,
+      ]),
+    );
   } finally {
     disposeBag();
     disposeListing();
   }
+  const blankCard = {
+    opens: null,
+    laptopAccess: null,
+    laptopFits: null,
+    zips: [],
+    maxLoad: null,
+    hipBelt: null,
+    loadLifters: null,
+    frameSheet: null,
+    bottlePockets: null,
+    hiddenPocket: null,
+    luggagePassThrough: null,
+  } as const;
+  expect(
+    specFacts({ ...b, card: { ...blankCard, laptopAccess: { value: "own_compartment", source: laptopAccess } } })
+      .laptopAccess?.text,
+  ).toBe("Own compartment");
+  expect(
+    specFacts({ ...b, card: { ...blankCard, laptopAccess: { value: "inside_main", source: laptopAccess } } })
+      .laptopAccess?.text,
+  ).toBe("Inside main compartment");
+  expect(
+    openingFact({
+      ...b,
+      opening: null,
+      openingSource: null,
+      card: { ...blankCard, opens: { value: "front_panel", words: "U-shaped zip", source: openingCard } },
+    }),
+  ).toEqual({ text: "Front panel · U-shaped zip", sources: [openingCard] });
 });
 
 it.each([

@@ -244,6 +244,165 @@ describe("staticSite", () => {
     }
   }, 30_000);
 
+  it("renders every exported bag's claims, pitch and shown facts with their own sources in the right version pane", async () => {
+    const { sources, generate } = await started();
+    generate({ [sheet.fileName]: sheet });
+    const catalogue = realCatalogue();
+    const normUrl = (u: string) => new URL(u).href;
+    const normText = (t: string) => t.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, " ").trim();
+    const urlsOf = (src?: { url: string; archived?: string } | null) =>
+      src ? [normUrl(src.url), ...(src.archived ? [normUrl(src.archived)] : [])] : [];
+    const hrefsIn = (
+      el: { querySelectorAll(s: string): Iterable<{ getAttribute(n: string): string | null }> } | null,
+    ) => [...(el?.querySelectorAll("a[href]") ?? [])].map((a) => normUrl(a.getAttribute("href") ?? ""));
+    const stripText = (el: { cloneNode(deep: boolean): unknown }, drop: string) => {
+      const copy = el.cloneNode(true) as {
+        querySelectorAll(s: string): Iterable<{ remove(): void }>;
+        textContent: string | null;
+      };
+      for (const node of copy.querySelectorAll(drop)) node.remove();
+      return normText(copy.textContent ?? "");
+    };
+    const win = new Window();
+    try {
+      const parse = (file: string) => new win.DOMParser().parseFromString(sources.get(file) ?? "", "text/html");
+      for (const model of catalogue.models) {
+        const card = parse(`bags/${model.slug}.html`).querySelector(".spec-sheet > .card");
+        if (!card) throw new Error(`Missing bag card for ${model.slug}`);
+        if (model.pitch) {
+          const pitch = card.querySelector(".pitch");
+          expect(pitch ? stripText(pitch, ".pitch-by") : "", `${model.slug} pitch`).toBe(normText(model.pitch.text));
+          expect(hrefsIn(pitch?.querySelector(".pitch-by") ?? null), `${model.slug} pitch`).toEqual(
+            expect.arrayContaining(urlsOf(model.pitch.source)),
+          );
+        }
+        for (const [sel, lines] of [
+          [".pc.for li", model.claims.for],
+          [".pc.against li", model.claims.against],
+          [".pc.good li", model.claims.notes],
+          [".maker-says li", model.makerSays],
+        ] as const) {
+          const items = [...card.querySelectorAll(sel)];
+          expect(items, `${model.slug} ${sel}`).toHaveLength(lines.length);
+          for (const [i, line] of lines.entries()) {
+            const item = items[i];
+            expect(item ? stripText(item, ".sup") : "", `${model.slug} ${sel}[${i}]`).toBe(normText(line.text));
+            expect(hrefsIn(item?.querySelector(".sup") ?? null), `${model.slug} ${sel}[${i}]`).toEqual(
+              expect.arrayContaining(line.sources.flatMap(urlsOf)),
+            );
+          }
+        }
+        const multi = model.builds.length > 1;
+        for (const build of model.builds) {
+          const bp = multi
+            ? card.querySelector(`input[type="radio"][data-version="v-${build.slug}"]`)?.getAttribute("value")
+            : null;
+          const pane = multi ? (bp ? card.querySelector(`.bp[data-bp="${bp}"]`) : null) : card.querySelector(".bp");
+          if (!pane) throw new Error(`Missing pane for ${model.slug}/${build.slug}`);
+          const rowsIn = (sel: string) =>
+            new Map(
+              [...pane.querySelectorAll(sel)].flatMap((row) => {
+                const label = normText(row.querySelector("dt")?.textContent ?? "");
+                const dd = row.querySelector("dd");
+                return label && dd ? [[label, dd] as const] : [];
+              }),
+            );
+          const specs = rowsIn(".specs:not(.card-checklist) > div");
+          const checklist = rowsIn(".card-checklist > div");
+          const ctx = `${model.slug}/${build.slug}`;
+          const expectRowUrls = (map: Map<string, typeof pane>, label: string, urls: readonly string[]) => {
+            if (urls.length === 0) return;
+            expect(hrefsIn(map.get(label) ?? null), `${ctx} ${label}`).toEqual(expect.arrayContaining([...urls]));
+          };
+          expectRowUrls(specs, "Weight", urlsOf(build.weightSource));
+          if (build.dimensionsMm) expectRowUrls(specs, "H × W × D", urlsOf(build.dimensionsSource));
+          if (build.madeIn?.source) expectRowUrls(specs, "Made in", urlsOf(build.madeIn.source));
+          const opens = build.card?.opens ?? null;
+          if (!opens || (build.opening && !opens.source)) {
+            if (build.opening && build.openingSource) expectRowUrls(specs, "Opening", urlsOf(build.openingSource));
+          } else if (!build.opening || !build.openingSource) {
+            if (opens.source) expectRowUrls(specs, "Opening", urlsOf(opens.source));
+            expect(normText(specs.get("Opening")?.textContent ?? ""), `${ctx} Opening`).toContain(
+              normText(opens.words),
+            );
+          } else {
+            expectRowUrls(specs, "Opening", [...urlsOf(build.openingSource), ...urlsOf(opens.source)]);
+          }
+          expectRowUrls(specs, "Laptop", [
+            ...(build.laptopInches ? urlsOf(build.laptopSource) : []),
+            ...urlsOf(build.card?.laptopFits?.source),
+            ...urlsOf(build.card?.laptopAccess?.source),
+          ]);
+          const shownZips = (build.card?.zips ?? []).filter((z) => z.source);
+          if (shownZips.length > 0) {
+            const entries: { text: string; hrefs: string[] }[] = [];
+            let words = "";
+            for (const node of specs.get("Zips")?.childNodes ?? []) {
+              if (node.nodeType === 1 && (node as unknown as typeof pane).matches(".sub:has(a)")) {
+                entries.push({
+                  text: normText(words).replace(/^· /, ""),
+                  hrefs: hrefsIn(node as unknown as typeof pane),
+                });
+                words = "";
+              } else words += node.textContent ?? "";
+            }
+            expect(entries, `${ctx} Zips`).toHaveLength(shownZips.length);
+            for (const [j, zip] of shownZips.entries()) {
+              expect(entries[j]?.text, `${ctx} Zips[${j}]`).toBe(
+                normText(zip.words.replace(/\b(zip)per(s?)\b/gi, "$1$2")),
+              );
+              expect(entries[j]?.hrefs ?? [], `${ctx} Zips[${j}]`).toEqual(expect.arrayContaining(urlsOf(zip.source)));
+            }
+          }
+          if (build.card?.maxLoad?.source) {
+            expectRowUrls(specs, "Maker's maximum load", urlsOf(build.card.maxLoad.source));
+          }
+          for (const [label, fact] of [
+            ["Hip belt", build.card?.hipBelt],
+            ["Load lifters", build.card?.loadLifters],
+            ["Frame sheet", build.card?.frameSheet],
+            ["Bottle pockets", build.card?.bottlePockets],
+            ["Hidden pocket", build.card?.hiddenPocket],
+            ["Luggage pass-through", build.card?.luggagePassThrough],
+          ] as const) {
+            if (!fact) continue;
+            const dd = checklist.get(label) ?? null;
+            expect(dd, `${ctx} ${label}`).not.toBeNull();
+            if (fact.source) expectRowUrls(checklist, label, urlsOf(fact.source));
+            else expect(normText(dd?.textContent ?? ""), `${ctx} ${label}`).toContain("our assessment");
+          }
+        }
+      }
+      const listing = parse("uhmwpe-backpacks.html");
+      for (const model of catalogue.listing) {
+        const card = listing.querySelector(`#packs #bag-${model.slug}`);
+        if (!card) throw new Error(`Missing listing card for ${model.slug}`);
+        if (model.pitch) {
+          expect(normText(card.querySelector(".pitch")?.textContent ?? ""), `${model.slug} listing pitch`).toBe(
+            normText(model.pitch.text),
+          );
+        }
+        for (const [sel, lines] of [
+          [".pc.for li", model.claims.for],
+          [".pc.against li", model.claims.against],
+        ] as const) {
+          const expected = lines.slice(0, 3);
+          const items = [...card.querySelectorAll(sel)];
+          expect(items, `${model.slug} listing ${sel}`).toHaveLength(expected.length);
+          for (const [i, line] of expected.entries()) {
+            const rendered = normText(items[i]?.textContent ?? "");
+            const versions = [...new Set(line.sources.map((s) => s.version).filter((v): v is string => v !== null))];
+            const allTagged = line.sources.length > 0 && line.sources.every((s) => s.version !== null);
+            const expectedText = allTagged ? `${normText(line.text)} – ${versions.join(", ")}` : normText(line.text);
+            expect(rendered, `${model.slug} listing ${sel}[${i}]`).toBe(expectedText);
+          }
+        }
+      }
+    } finally {
+      win.close();
+    }
+  }, 30_000);
+
   it("builds every page from the real data and notes without research or selection narration (copy-voice)", async () => {
     const { sources, generate } = await started();
     generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
