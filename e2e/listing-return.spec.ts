@@ -235,6 +235,7 @@ test("a reload in the background returns to the card left once the page is shown
     addEventListener("load", () =>
       setTimeout(() => {
         hidden = false;
+        // A really hidden page would not have painted these shifts.
         (window as unknown as { shifts: number[] }).shifts.length = 0;
         for (const cb of waiting.splice(0)) frame(cb);
       }, 1000),

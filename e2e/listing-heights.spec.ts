@@ -161,6 +161,7 @@ test("the comparison table is no tab stop on a wide screen when it is taller tha
     const readings: boolean[] = [];
     Object.defineProperty(el, "scrollHeight", {
       get: () => {
+        // Forces layout: the browser may not have sized the skipped table yet.
         el.querySelector("table")?.getBoundingClientRect();
         const value: number = height?.call(el);
         readings.push(el.scrollWidth <= el.clientWidth && value > el.clientHeight);

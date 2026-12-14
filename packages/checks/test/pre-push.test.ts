@@ -274,6 +274,7 @@ describe("the secret scan of text the hook builds", () => {
       const n = String(i).padStart(4, "0");
       return `assets/fixture-${n}/harmless-file-name-${n}.txt`;
     });
+    // Found by search: at 1939 of 3,500 names, gitleaks 8.30.1 would split the token if the names were one stream.
     names.splice(1939, 0, `assets/fixture-1938/z-${fakeToken()}.txt`);
     expect(scanned(names, "path")).toEqual({ hits: [{ item: 1939, rule: "github-pat" }] });
     // 30 s timeout: ~2 s locally, but loaded CI runners exceed Vitest's 5 s default.
