@@ -286,13 +286,23 @@ for (const [how, late, near] of [
       const left = cards(page).nth(26);
       const top = () => left.locator("h3").evaluate((el) => Math.round(el.getBoundingClientRect().top));
       // Read down to it: the page keeps no place after a jump past cards it has not drawn.
-      await left.locator("h3").evaluate(async (el) => {
-        const frame = () => new Promise((done) => requestAnimationFrame(done));
-        while (el.getBoundingClientRect().top > innerHeight / 2) {
-          scrollBy({ top: innerHeight / 3, behavior: "instant" });
-          await frame();
-          await frame();
+      await left.evaluate(async (last) => {
+        // A browser under load can fail to answer a frame request, so a wait never rests on one alone.
+        const tick = () =>
+          new Promise((done) => {
+            requestAnimationFrame(done);
+            setTimeout(done, 250);
+          });
+        for (const card of document.querySelectorAll(".cards > .card")) {
+          card.scrollIntoView({ block: "start", behavior: "instant" });
+          const until = performance.now() + 5_000;
+          do {
+            if (performance.now() > until) throw new Error(`${card.id} was not drawn in 5 s`);
+            await tick();
+          } while (!card.firstElementChild?.checkVisibility({ contentVisibilityAuto: true }));
+          if (card === last) break;
         }
+        scrollBy({ top: -innerHeight / 3, behavior: "instant" });
       });
       await expect.poll(() => page.evaluate(() => String(history.state))).toContain("place");
       const before = await top();
@@ -309,9 +319,10 @@ for (const [how, late, near] of [
         await page.addInitScript(() => {
           history.scrollRestoration = "manual";
           const to = Number(String(history.state).split(";")[3]) - 100;
+          let tries = 300;
           const put = () => {
             scrollTo({ top: to, behavior: "instant" });
-            if (Math.abs(scrollY - to) > 1) requestAnimationFrame(put);
+            if (Math.abs(scrollY - to) > 1 && --tries) requestAnimationFrame(put);
           };
           if (to > 0) put();
         });
