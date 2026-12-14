@@ -831,7 +831,8 @@ function evaluatePageDetailed(
 
 /**
  * The result for one page: each check judged on its representative run, a line per check with every run's value,
- * the failures, and any warnings (for the two runner-sensitive speed budgets when `options.warnReason` is set).
+ * the failures, and any warnings (for the two runner-sensitive speed budgets when `options.warnReason` is set, and for
+ * slow live server responses).
  * `runs` must be in collection order (`runsByPage`): of two runs equally near the median, the earlier is the
  * representative one. The request lines name a URL's path only when it is a file of the built site at `siteDir`
  * (`safeUrl`).
