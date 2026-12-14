@@ -186,11 +186,10 @@ export function HomePage(props: { models: readonly PublicModel[]; backpacks: boo
           use, and a growing record of the ones I find interesting, whether or not I own them.
           <Show when={props.latest}>
             {(post) => (
-              <>
-                <br />
+              <span>
                 Latest from the journal: <a href={post().path}>{curlyQuotes(post().title)}</a>,{" "}
                 <time datetime={post().date}>{formatDate(post().date)}</time>
-              </>
+              </span>
             )}
           </Show>
         </p>

@@ -185,17 +185,19 @@ function ArticleView(props: { article: Article; sheets: Sheet[] }) {
 function PostView(props: { post: Post }) {
   const post = props.post;
   return (
-    <article class="notes" itemscope itemtype="https://schema.org/Article">
-      <h1 itemprop="headline">{curlyQuotes(post.title)}</h1>
-      <p>
-        <time datetime={post.date} itemprop="datePublished">
-          {formatDate(post.date)}
-        </time>
-        {" · "}
-        <span itemprop="author" itemscope itemtype="https://schema.org/Person">
-          <span itemprop="name">Anish Benjamin</span>
-        </span>
-      </p>
+    <article class="notes hero" itemscope itemtype="https://schema.org/Article">
+      <header>
+        <h1 itemprop="headline">{curlyQuotes(post.title)}</h1>
+        <p>
+          <time datetime={post.date} itemprop="datePublished">
+            {formatDate(post.date)}
+          </time>
+          {" · "}
+          <span itemprop="author" itemscope itemtype="https://schema.org/Person">
+            <span itemprop="name">Anish Benjamin</span>
+          </span>
+        </p>
+      </header>
       <Markdown blocks={post.blocks} />
     </article>
   );
@@ -212,7 +214,8 @@ export function ContentPageView(props: { page: ContentPage }) {
       return (
         <section class="hero learn">
           <h1>Journal</h1>
-          <ul>
+          {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role from a list styled with list-style: none. */}
+          <ul class="posts" role="list">
             <For each={page.posts}>
               {(post) => (
                 <li>
