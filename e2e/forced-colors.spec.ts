@@ -2,12 +2,6 @@ import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { drawingPaint } from "./drawing-paint.ts";
 
-/**
- * Windows contrast themes (forced colours), and the hover rule on pressed toggles, in both colour schemes at desktop
- * and phone sizes (playwright.config.ts). Under forced colours the site theme can be switched by hand against the
- * contrast theme, so each check runs with both site themes.
- */
-
 const LISTING = "/uhmwpe-backpacks";
 const BAG = "/bags/aer-travel-pack-4-28l";
 const NOTE = "/fabrics/dcf";
@@ -19,7 +13,6 @@ const style = (target: Locator, property: string, pseudo?: string) =>
     pseudo ?? "",
   ] as const);
 
-/** The channels of a computed `rgb()` or `rgba()` colour; alpha is 1 when it is left out. */
 function channels(colour: string): [number, number, number, number] {
   const parts = /^rgba?\(([^)]+)\)$/.exec(colour)?.[1]?.split(/[ ,/]+/);
   if (!parts) throw new Error(`not an rgb colour: ${colour}`);
@@ -27,7 +20,6 @@ function channels(colour: string): [number, number, number, number] {
   return [r, g, b, a];
 }
 
-/** WCAG contrast of two opaque colours. */
 function contrast(a: string, b: string): number {
   const luminance = (colour: string) => {
     const [r, g, bl] = channels(colour)
@@ -43,14 +35,12 @@ function contrast(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-/** Opens a page with the site theme set by hand, once its controls (where it has any) are wired. */
 async function open(page: Page, path: string, theme: (typeof SITE_THEMES)[number]): Promise<void> {
   await page.goto(path);
   await expect(page.locator('[data-controls="prefs"]').first()).toBeVisible();
   await page.evaluate((value) => document.documentElement.setAttribute("data-theme", value), theme);
 }
 
-/** A fill as painted over the page: Chromium's emulated `Highlight` is partly transparent. */
 function over(fill: string, page: string): string {
   const [r, g, b, a] = channels(fill);
   const under = channels(page);
@@ -58,9 +48,8 @@ function over(fill: string, page: string): string {
   return `rgb(${mix.join(", ")})`;
 }
 
-/** The state shows: the chosen option's fill differs from another's, and its label reads on that fill. */
 async function expectStateShown(on: Locator, off: Locator | string, what: string): Promise<void> {
-  // The pointer rests nowhere near either, so neither carries a hover style.
+  // Move pointer away so neither control carries a :hover style.
   await on.page().mouse.move(0, 0);
   const canvas = await style(on.page().locator("body"), "background-color");
   const fill = await style(on, "background-color");
@@ -75,7 +64,6 @@ async function expectStateShown(on: Locator, off: Locator | string, what: string
   expect(contrast(await style(on, "color"), painted), `${what}: label under the pointer`).toBeGreaterThanOrEqual(4.5);
 }
 
-/** Saved site colours never override a contrast theme's drawing palette. */
 async function expectDrawingPalette(page: Page, images: Locator, what: string): Promise<void> {
   expect(await images.count(), what).toBeGreaterThan(0);
   const dark = await page.evaluate(() => matchMedia("(prefers-color-scheme: dark)").matches);
@@ -104,7 +92,6 @@ test("forced colours keep pressed toggles and checked pills distinct from the ot
     const builds = page.locator(".card .bsw").first().locator(".pill");
     await expectStateShown(builds.first(), builds.nth(1), `${theme}: build pill`);
 
-    // The views switch shows only where the card has one column.
     await page.setViewportSize({ width: 390, height: 844 });
     await open(page, BAG, theme);
     const views = page.locator(".vsw");
@@ -131,8 +118,7 @@ test("forced colours paint drawing lines in the contrast theme despite either sa
 
 test("forced colours keep the chart's marks and legend visible on the contrast theme", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active" });
-  // `#map` uses `content-visibility: auto`: its switch transitions start once it is in view (#52), so bring it there
-  // and give it a frame before waiting for them.
+  // #map uses content-visibility: auto; scroll it into view and wait a frame before awaiting transitions.
   const settle = async () => {
     await page.locator("#map").scrollIntoViewIfNeeded();
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
@@ -147,10 +133,6 @@ test("forced colours keep the chart's marks and legend visible on the contrast t
         await page.locator('[data-units-set="imperial"]').click();
         await settle();
       }
-      // Every shown mark and line against the page the contrast theme paints, whichever site theme is chosen, in each
-      // unit. The chart keeps the other unit's elements (`.u-i` in metric, `.u-m` in imperial) drawn but hidden for the
-      // unit switch's crossfade, and fades out a slot's line where the unit showing has none (`no-m`, `no-i` on the
-      // slot's own group, a direct child of the chart; the line's inner clip group never carries them), so skip them.
       const hidden = unit === "metric" ? "u-i" : "u-m";
       const ray = `.chart > g:not(.${unit === "metric" ? "no-m" : "no-i"}) .ray`;
       const grid = `.chart .grid:not(.${hidden})`;
@@ -168,11 +150,9 @@ test("forced colours keep the chart's marks and legend visible on the contrast t
         [".chart .dot.c-ultralight", "fill"],
         [".chart .dot.c-packable", "stroke"],
       ];
-      // Text reads at 4.5:1 (WCAG 1.4.3); graphical marks at 3:1 (1.4.11).
       const text = new Set([".chart .lbl", `.chart .tick:not(.${hidden})`, `.chart .ray-l:not(.${hidden})`]);
       for (const [selector, property] of painted) {
         const what = `${theme}, ${unit}: ${selector}`;
-        // Every match, not the first: a secondary build's dot (`dot-2`) is drawn fainter than its model's first.
         const marks = await page.locator(selector).evaluateAll(
           (els, name) =>
             els.map((el) => {
@@ -184,14 +164,12 @@ test("forced colours keep the chart's marks and legend visible on the contrast t
         );
         expect(marks.length, `${what} drawn`).toBeGreaterThan(0);
         for (const [i, mark] of marks.entries()) {
-          // The range bars are outlines only: a fill, drawn full strength, would swallow the dots they join.
           if (selector.includes(".vbar")) expect(mark.fill, `${what} #${i} fill`).toBe("none");
           if (selector === grid) {
             expect(mark.paint, `${what} grid colour`).toBe(canvasText);
             expect(mark.dash, `${what} grid dash`).not.toBe("none");
           }
           if (selector === ray) expect(Number.parseFloat(mark.opacity), `${what} ray opacity`).toBe(1);
-          // Paint alpha, stroke/fill-opacity and element opacity all fade the mark over the page.
           const [r, g, b, a] = channels(mark.paint);
           const alpha = a * Number.parseFloat(mark.po) * Number.parseFloat(mark.opacity);
           const colour = over(`rgba(${r}, ${g}, ${b}, ${alpha})`, canvas);
@@ -201,7 +179,6 @@ test("forced colours keep the chart's marks and legend visible on the contrast t
         }
       }
     }
-    // Back to metric, so the unit choice does not carry into the next theme's page.
     await page.locator('[data-units-set="metric"]').click();
     await settle();
     for (const c of ["structured", "ultralight"]) {
@@ -214,19 +191,16 @@ test("forced colours keep the chart's marks and legend visible on the contrast t
   }
 });
 
-/** The colours of a control's two-band inset ring (the 1.5 px edge band, then the 3 px one), or null when it has none. */
 async function insetBands(target: Locator): Promise<{ edge: string; inner: string } | null> {
   const shadow = await style(target, "box-shadow");
   const bands = /^(rgba?\([^)]+\)) 0px 0px 0px 1\.5px inset, (rgba?\([^)]+\)) 0px 0px 0px 3px inset$/.exec(shadow);
   return bands ? { edge: bands[1] as string, inner: bands[2] as string } : null;
 }
 
-/** The colour of the 3 px band of a control's inset ring, the one in the theme's text colour, or null. */
 async function insetRing(target: Locator): Promise<string | null> {
   return (await insetBands(target))?.inner ?? null;
 }
 
-/** What a system colour keyword resolves to under the emulated contrast theme. */
 const systemColour = (page: Page, keyword: string) =>
   page.evaluate((value) => {
     const probe = document.body.appendChild(document.createElement("span"));
@@ -247,8 +221,6 @@ test("forced colours mark pressed toggles and checked pills by shape when Highli
     await open(page, LISTING, theme);
     const chips = page.locator("[data-filter-class]");
     await chips.first().click();
-    // The chip hides and reorders cards once the listing script has loaded; the pills are then taken from cards it
-    // leaves shown, held by id.
     await expect(page.locator(".card").filter({ visible: false }).first()).toBeAttached();
     const shown = await page.locator(".card:visible:has(.bsw)").evaluateAll((els) => els.map((el) => el.id));
     const builds = page.locator(`#${shown[0]} .bsw .pill`);
@@ -268,16 +240,13 @@ test("forced colours mark pressed toggles and checked pills by shape when Highli
       expect(ring, `${theme}: ${what} ring`).toBe(await systemColour(page, keyword));
       expect(ring, `${theme}: ${what} ring is not Highlight`).not.toBe(await systemColour(page, "Highlight"));
       expect(await insetRing(off), `${theme}: ${what} unchosen has no ring`).toBeNull();
-      // The edge band is HighlightText, which the theme pairs with Highlight, so the ring shows on the fill even where
-      // the text colour is close to Highlight.
       const highlightText = await systemColour(page, "HighlightText");
       expect((await insetBands(on))?.edge, `${theme}: ${what} edge band`).toBe(highlightText);
       expect(
         contrast(highlightText, await systemColour(page, "Highlight")),
         `${theme}: ${what} edge band on Highlight`,
       ).toBeGreaterThanOrEqual(3);
-      // Playwright cannot set a contrast theme's palette, so the chosen control's Highlight fill and border are
-      // replaced here by what they would resolve to in a theme where Highlight equals the page or button colour.
+      // Playwright cannot customize forced-colors palettes; substitute Canvas/ButtonFace for Highlight to test low-contrast themes.
       for (const match of ["Canvas", "ButtonFace"]) {
         await on.evaluate((el: HTMLElement, value) => {
           el.style.setProperty("background-color", value, "important");
@@ -293,9 +262,7 @@ test("forced colours mark pressed toggles and checked pills by shape when Highli
         ).toBeGreaterThanOrEqual(3);
       }
     }
-    // The filter is remembered, so release it before leaving the listing.
     await chips.first().click();
-    // The views switch shows only where the card has one column.
     await page.setViewportSize({ width: 390, height: 844 });
     await open(page, BAG, theme);
     const views = page.locator(".vsw");
@@ -354,7 +321,7 @@ test("forced colours keep the focus ring on a pressed toggle and a checked pill 
       [page.locator(".card .bsw").first().locator(".pill:has(input:checked) input"), "checked pill"],
     ];
     for (const [target, what] of targets) {
-      // A key press first, so the browser treats the focus as keyboard focus and draws :focus-visible.
+      // Trigger keyboard modality so Chromium draws :focus-visible on focus.
       await page.keyboard.press("Shift");
       await target.focus();
       expect(await target.evaluate((el) => el.matches(":focus-visible")), `${theme}: ${what} focus-visible`).toBe(true);

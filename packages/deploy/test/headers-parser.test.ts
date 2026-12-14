@@ -1,8 +1,3 @@
-/**
- * Check 2, `_headers` as Cloudflare parses it (GPT-6.2 Sol security round 1, P1). The rules mirror Wrangler 4.168.0's
- * `parseHeaders` (wrangler-dist/cli.js:68765): at most 100 rules and 2,000 characters a line
- * (https://developers.cloudflare.com/workers/static-assets/headers/), and every parser warning is a failure.
- */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";

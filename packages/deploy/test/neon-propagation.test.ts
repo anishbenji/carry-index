@@ -1,12 +1,3 @@
-/**
- * Independent review (Neon) N5: right after `versions deploy` (or `rollback`), Cloudflare's deployments endpoint may
- * still show the earlier deployment for a moment. The confirmation did not retry that, logged a misleading
- * `live-bindings` (no binding was read), and dropped the reply's HTTP status. Now a deployment that has not yet
- * converged to the expected version is retried with backoff, bounded at 5 reads (waits of 2, 4, 6 and 8 s: at most
- * 20 s per confirmation), and then fails as `deployment-changed` after a promotion or `live-after-rollback` after a
- * rollback; an unreadable reply keeps its status. The waits go through the gate's injected sleep, so no real time
- * passes in these tests.
- */
 import { afterEach, describe, expect, test } from "vitest";
 import { main } from "../src/cli.ts";
 import type { FakeCloudflare, FakeCloudflareOptions } from "./fake-cloudflare.ts";
@@ -20,7 +11,6 @@ afterEach(() => {
   for (const t of temps.splice(0)) t.cleanup();
 });
 
-/** A deployments reply showing `version` alone at 100%, as a stale read after a write would. */
 const staleReply = (version: string) => ({
   status: 200,
   body: JSON.stringify({
@@ -30,9 +20,6 @@ const staleReply = (version: string) => ({
   }),
 });
 
-/**
- * Runs deploy; once `after` has run (a command name), the next `stale` deployments reads show `staleVersion`.
- */
 async function deploy(options: FakeCloudflareOptions, after: string, stale: number, staleVersion = PREVIOUS) {
   const site = builtSite();
   temps.push(site);
@@ -156,7 +143,6 @@ describe("confirmation waits for the deployment to converge (N5)", () => {
           staleServed++;
           return staleReply(PREVIOUS);
         }
-        // Converged on read 4; its settings read fails once, transiently.
         if (url === `${SCRIPT}/settings` && staleServed === 3 && settingsFailed < 1) {
           settingsFailed++;
           return { status: 503, body: "" };
@@ -172,7 +158,6 @@ describe("confirmation waits for the deployment to converge (N5)", () => {
     expect(await main(["deploy", site.root], fake.io)).toBe(0);
     expect(cfRef.commands).toEqual(["dry-run", "upload", `promote ${UPLOADED}@100%`]);
     expect(settingsFailed).toBe(1);
-    // Convergence waits 2, 4 and 6 s; then the API error's own first wait, 2 s.
     expect(slept).toEqual([2000, 4000, 6000, 2000]);
   });
 
@@ -186,7 +171,6 @@ describe("confirmation waits for the deployment to converge (N5)", () => {
       intercept: (url) => {
         const promoted = cfRef?.commands.some((c) => c.startsWith("promote")) ?? false;
         if (!promoted || url !== `${SCRIPT}/deployments`) return undefined;
-        // Four stale reads, then the endpoint errors for good.
         if (staleServed < 4) {
           staleServed++;
           return staleReply(PREVIOUS);

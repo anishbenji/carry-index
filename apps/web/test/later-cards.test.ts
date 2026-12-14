@@ -23,7 +23,6 @@ const parsed = (html: string) => {
 };
 const cardsOf = (html: string) => [...parsed(html).querySelectorAll(".cards > .card")];
 
-/** An element as data: its namespace, tag, attributes whatever their order, and children. */
 const plain = (node: Node): unknown =>
   node instanceof Element
     ? [
@@ -35,7 +34,6 @@ const plain = (node: Node): unknown =>
     : node.textContent;
 
 describe("cards as data", () => {
-  // Catches any element, attribute, text or order lost between the renderer's card and the one built in the browser.
   it("builds the last cards exactly as the page renders them", () => {
     const count = 30;
     const html = render(page(count));
@@ -82,7 +80,6 @@ describe("cards as data", () => {
     expect(laterFiles(html.replaceAll("Synthetic Pack 21", "Synthetic Pack X")).build).not.toBe(laterFiles(html).build);
   });
 
-  // Each would otherwise reach the browser as an element the page's policies never saw.
   it.each([
     ["a script", "<li><script>1</script></li>", /may not hold <script>/],
     ["an event handler", '<li onclick="x()"></li>', /may not hold the attribute onclick/],
@@ -98,7 +95,6 @@ describe("cards as data", () => {
     expect(() => readMarkup(html)).toThrow(message);
   });
 
-  // Catches data the build did not write reaching the page: the browser makes only what the shared list allows.
   it("makes nothing from a tree outside the list of what a card may hold", () => {
     const [good] = readMarkup('<li id="bag-a"><a href="/bags/a">A</a></li>');
     expect(buildCards(document, [good])).toHaveLength(1);
@@ -153,7 +149,6 @@ describe("the page of a large list", () => {
       expect(JSON.parse(files.get(laterPath(kind, build)) ?? "").build).toBe(build);
     expect(html).toContain("/assets/large-list-abcdefgh.js");
     expect(html).not.toContain("/assets/bags-abcdefgh.js");
-    // Every bag is in the table and the chart without scripts.
     expect(root.querySelectorAll(".table-scroll tbody tr[data-model]")).toHaveLength(count);
   });
 
@@ -161,7 +156,6 @@ describe("the page of a large list", () => {
     expect(() => site(21, { largeListSrc: undefined as never })).toThrow(/needs its own script/);
   });
 
-  // Catches the real build, which raises no limit, publishing a 21st bag.
   it("stops a build that raises no limit at 21 backpacks", () => {
     expect(() => site(21, { maxBackpacks: undefined as never })).toThrow(/before the 21st/);
   });

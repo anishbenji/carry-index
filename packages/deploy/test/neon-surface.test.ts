@@ -1,10 +1,3 @@
-/**
- * Independent review (Neon) N4: Zod writes a second pattern or `multipleOf` check as an `allOf` of refinement-only
- * sub-schemas beside the primitive `type` (`{ type: "string", allOf: [{ pattern }, { pattern }] }`). The surface walk
- * visited each sub-schema on its own, found no type, and reported a false `open-shape` (and `string|unknown` on the
- * surface). A sub-schema of refinement keywords only, under a node with a primitive `type`, is now part of that type.
- * A truly open member (`{}`, as from an intersection with `z.any()`) is still open.
- */
 import { describe, expect, test } from "vitest";
 import { z } from "zod";
 import { openShapes, publicSurface } from "../src/surface.ts";

@@ -1,10 +1,3 @@
-/**
- * Independent review (Neon) N2: Vite resolves `import.meta.glob` patterns against `options.base`, leaves `**`
- * unanchored and passes bare specifiers through resolution, while the import ban read only the first argument and
- * anchored every pattern at the importing file. Now an options argument that is not a literal object, or that sets
- * `base`, is `NON_LITERAL`, and a pattern (after a leading `!`) that does not start with `./`, `../` or `/` is
- * refused as written.
- */
 import { afterEach, describe, expect, test } from "vitest";
 import { findPrivateImports, NON_LITERAL } from "../src/imports.ts";
 import type { TempDir } from "./helpers.ts";
@@ -47,7 +40,6 @@ describe("import.meta.glob options and pattern anchors (N2)", () => {
       'export const a = import.meta.glob(["./pages/*.ts", "!**/x.ts"]);',
       ["!**/x.ts"],
     ],
-    // Follow-up to the automated review: only eager, import and query, each with a literal value.
     [
       "exhaustive: true, which walks node_modules and dot folders",
       'export const a = import.meta.glob("./**/*.ts", { exhaustive: true });',
@@ -87,12 +79,6 @@ describe("import.meta.glob options and pattern anchors (N2)", () => {
   });
 });
 
-/**
- * Independent review (Neon) r2, N10: Vite joins a glob onto its folder with `posix.join`, which collapses a wildcard
- * segment followed by `..`, so the reviewer's first pattern reached Kit while the check read only `./`; and a glob
- * rooted above the repository was not refused. A `..` segment after the first glob metacharacter, any `node_modules` segment,
- * and any target at or outside the repository root are now refused. The reviewer's lines are the cases.
- */
 describe("glob patterns that climb after a wildcard or above the repository (N10)", () => {
   test.each([
     ['export const a = import.meta.glob("./*/../../../kit/src/*.ts");', "./*/../../../kit/src/*.ts"],

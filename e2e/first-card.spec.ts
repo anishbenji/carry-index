@@ -27,7 +27,6 @@ for (const action of ["load", "error", "nearby", "jump", "filter", "sort", "fall
     page.on("request", (request) => {
       if (request.url().includes(nextPath)) later.push(request.url());
     });
-    // An error must release the row even when another image never settles.
     if (action === "error") await page.route(isoPath, () => {});
     await page.route(backPath, async (route) => {
       await blocked.promise;
@@ -107,7 +106,6 @@ test.describe("without scripts", () => {
 test("a clipped perspective starts without a sideways swipe before the fallback", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 });
   const { first, next, isoPath } = await drawingPair(page);
-  // Model a browser that defers a horizontally clipped lazy image until explicitly requested.
   await page.route(isoPath, async (route) => {
     await page.waitForFunction(
       (selector) => document.querySelector<HTMLImageElement>(selector)?.loading === "eager",
@@ -146,7 +144,6 @@ test("finishing the first card while leaving does not start the next card's down
   });
   await gotoReady(page, "/backpacks");
   await expect(page.locator(next).first()).toBeHidden();
-  // Keep the old document alive while the last image decodes, as during a slow navigation.
   await page.evaluate(() => window.dispatchEvent(new Event("beforeunload")));
   back.resolve();
   await page.locator(`${first} .draw img`).evaluateAll(async (images) => {
@@ -159,7 +156,6 @@ test("finishing the first card while leaving does not start the next card's down
 
 test("a page brought back from memory shows the later cards' drawings at once", async ({ page }) => {
   const { next, backPath } = await drawingPair(page);
-  // The first card never finishes, so only the return itself or the five-second fallback can show them.
   await page.route(backPath, () => {});
   await gotoReady(page, "/backpacks");
   await expect(page.locator(next).first()).toBeHidden();

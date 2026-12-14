@@ -44,7 +44,6 @@ type Bundle = Record<
 
 type Emitted = { fileName: string; source?: string };
 type Started = {
-  /** What the build start emitted, which each caller's own record begins with. */
   atStart: readonly Emitted[];
   configure: (out: string) => void;
   generate: (context: unknown, bundle: Bundle) => unknown;
@@ -83,11 +82,6 @@ async function buildStarted(allowedScripts?: readonly string[]): Promise<Started
   return { atStart, configure, generate: (own, bundle) => (plugin.generateBundle as Hook).call(own, {}, bundle) };
 }
 
-/**
- * The plugin after its build-start step, which each list of allowed scripts runs once for the whole file: it is most of
- * a build's time, and `generateBundle` only reads what it made. Each call has its own record of emitted files and its
- * own output folder, set again before each bundle, so no test sees another's.
- */
 async function started(allowedScripts?: readonly string[]) {
   const key = JSON.stringify(allowedScripts ?? null);
   const ready = startedPlugins.get(key) ?? buildStarted(allowedScripts);
@@ -117,11 +111,9 @@ const sha = (text: string) => `'sha256-${createHash("sha256").update(text, "utf8
 
 const sheet = { type: "asset" as const, fileName: "assets/styles-AbCdEfGh.css", source: "p{margin:0}" };
 
-/** The most builds a listing card switches between, read from the cards' own switches (`.bsw input[value]`). */
 const switchBuilds = (html: string): number =>
   Math.max(1, ...[...html.matchAll(/<input[^>]*\bvalue="(\d+)"/g)].map((m) => Number(m[1])));
 
-/** The base alignment rules for the drawings a build emitted (those the catalogue approved). */
 function emittedDrawingRules(emitted: readonly string[]): string {
   const view = { front: "front", side: "side", back: "back", iso: "three-quarter" } as const;
   const approved = Object.entries(DRAWINGS).map(([slug, code]) => ({
@@ -133,7 +125,6 @@ function emittedDrawingRules(emitted: readonly string[]): string {
   return baseAlignCss(loadDrawings(repo, approved).sets);
 }
 
-// Keep the bytes, so each test gets an independent object even after the temporary folder is gone.
 let exported: string | undefined;
 function realCatalogue(): PublicCatalogue {
   if (exported === undefined) {
@@ -144,7 +135,6 @@ function realCatalogue(): PublicCatalogue {
   return JSON.parse(exported) as PublicCatalogue;
 }
 
-/** The scale table is computed from the same complete export that both listings receive. */
 function emittedDrawingScaleRules(): string {
   const catalogue = realCatalogue();
   const sets = loadDrawings(repo, catalogue.models).sets;
@@ -152,7 +142,6 @@ function emittedDrawingScaleRules(): string {
   return drawingScaleCss(scales) + listingGeometryCss(catalogue.models, sets, scales);
 }
 
-/** The text of each link in a card's Fabric row: the grades that link to a fabric note (Card.tsx). */
 function fabricLinks(html: string): string[] {
   const doc = new new Window().DOMParser().parseFromString(html, "text/html");
   return [...doc.querySelectorAll("dt")]
@@ -160,7 +149,6 @@ function fabricLinks(html: string): string[] {
     .flatMap((dt) => [...(dt.nextElementSibling?.querySelectorAll("a") ?? [])].map((a) => a.textContent.trim()));
 }
 
-// settle-r1 F10: the build checks the boot snippets it ships, with the controls path written in, against the budget.
 describe("bootSnippetsOverBudget", () => {
   it("passes both snippets as the build makes them, and anything strictly under the budget", () => {
     const controls = "/assets/controls-AbCdEfGh.js";
@@ -174,7 +162,6 @@ describe("bootSnippetsOverBudget", () => {
     expect(bootSnippetsOverBudget({ boot: "x".repeat(BOOT_SCRIPT_MAX_BYTES) })).toBe(
       "cj-static-site: the boot snippet is 1000 B, not under the 1000 B budget (ADR-0015)",
     );
-    // 500 two-byte characters: 1000 bytes.
     expect(bootSnippetsOverBudget({ boot: "ok", "footer boot": "\u00e9".repeat(500) })).toMatch(
       /the footer boot snippet is 1000 B/,
     );
@@ -264,17 +251,13 @@ describe("staticSite", () => {
     for (const page of ["uhmwpe-backpacks.html", "about.html", "fabrics/graflyte.html", "fabrics/x-pac.html"]) {
       expect(pages).toContain(page);
     }
-    // The real pages, not a stand-in: the listing renders its hero subtitle and every page reads whole below.
     expect((sources.get("uhmwpe-backpacks.html") ?? "").includes('<p class="thin">'), "the listing's subtitle").toBe(
       true,
     );
     const failing = pages.filter((page) => hasProcessVoice(sources.get(page) ?? "")).length;
     expect(failing, "pages that narrate the research or the selection; run bun run copy-check locally").toBe(0);
-    // All three copy-check groups (process voice, AI idiom, claim tags) on the same real pages.
     const breaking = pages.filter((page) => hasCopyProblem(sources.get(page) ?? "")).length;
     expect(breaking, "pages that break a copy-check rule; run bun run copy-check locally").toBe(0);
-    // `hasCopyProblem` passes a page it could not read whole (the gate lists those as unread, apart from failing), so
-    // the same pages are also held to being read: none may come back with no reader text.
     const unread = pages.filter((page) => readerText(sources.get(page) ?? "") === "").length;
     expect(unread, "pages copy-check could not read whole; run bun run copy-check locally").toBe(0);
   }, 30_000);
@@ -283,9 +266,8 @@ describe("staticSite", () => {
     const { sources, generate } = await started();
     generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
     const html = [...sources.entries()].filter(([file]) => file.endsWith(".html")).map(([, page]) => page);
-    // Counts only, with fixed messages: a failure prints no page name or text.
+    // Assert counts with fixed messages so failures never print page text to public CI logs.
     const marks = html.reduce((n, page) => n + (page.match(/\sdata-quoted\b/g) ?? []).length, 0);
-    // A body cell is a `td`, or a `th` when it is the row header in the first column.
     const onCells = html.reduce((n, page) => n + (page.match(/<t[dh]\s[^>]*\bdata-quoted\b[^>]*>/g) ?? []).length, 0);
     expect(marks > 0, "the ULTRA note's spec table marks its quoted column").toBe(true);
     expect(onCells === marks, "data-quoted on an element other than a table cell").toBe(true);
@@ -295,12 +277,11 @@ describe("staticSite", () => {
     const { sources, generate } = await started();
     generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
     const html = [...sources.entries()].filter(([file]) => file.endsWith(".html")).map(([, page]) => page);
-    // Counts and booleans only, with fixed messages: a failure prints no page name or text.
+    // Assert counts/booleans with fixed messages so failures never print page text to public CI logs.
     const tagsWithClass = (token: string): string[] =>
       html.flatMap((page) =>
         [...page.matchAll(/\sclass="([^"]*)"/g)]
           .filter((m) => (m[1] ?? "").split(/\s+/).includes(token))
-          // Built pages escape `<` in attribute values, so the last `<` before the attribute opens its tag.
           .map(
             (m) => /^<([a-z][a-z0-9-]*)/i.exec(page.slice(page.lastIndexOf("<", m.index)))?.[1]?.toLowerCase() ?? "",
           ),
@@ -324,7 +305,6 @@ describe("staticSite", () => {
   it("opens a part at every section heading of every article (the fabric notes, hub and glossary), which the notes' sheet lays out late (#85)", async () => {
     const { sources, generate } = await started();
     generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
-    // Every article carries its own contents nav; the about and sources pages do not.
     const notes = [...sources].filter(([name, html]) => name.endsWith(".html") && html.includes('<nav class="toc"'));
     expect(notes.map(([name]) => name)).toEqual(
       expect.arrayContaining(["fabrics.html", "fabrics/ultra.html", "glossary.html"]),
@@ -352,12 +332,10 @@ describe("staticSite", () => {
   it("puts every fabric grade a listing card links to a fabric note in one of the listing's family cards (D-12)", async () => {
     const { sources, generate } = await started();
     generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
-    // The listing page only: bag pages keep builds the section rule leaves off the listing (docs/public-site.md,
-    // catalogue step 2), and a grade only they name needs no family card.
     const linked = new Set(fabricLinks(sources.get("uhmwpe-backpacks.html") ?? ""));
     expect(linked.size).toBeGreaterThan(0);
     const covered = new Set<string>(FAMILIES.flatMap((f) => f.styles));
-    // A count with a fixed message: a raw grade label would reach the public CI log before the deploy privacy scan.
+    // Assert a count with a fixed message so failures never print grade text to public CI logs.
     const uncovered = [...linked].filter((grade) => !covered.has(grade)).length;
     expect(uncovered, "linked fabric grades missing from FAMILIES styles in src/pages.tsx").toBe(0);
   }, 30_000);
@@ -386,15 +364,11 @@ describe("staticSite", () => {
       return start === -1 ? "" : html.slice(start, html.indexOf(close, start));
     };
     const cited = (tag: string) => /\sdata-cite(?:=""|\s|>)/.test(tag);
-    // A link with its closing tag, so a source's archived copy ("archived copy", the site's own words) is told apart.
     const anchors = (html: string) => [...html.matchAll(/(<a\b[^>]*>)([\s\S]*?)<\/a>/g)];
     const isCopy = (anchor: RegExpMatchArray) => anchor[2]?.trim() === "archived copy";
-    // Ordinary unquoted links in a fabric note's source list are NOT marked data-cite, so copy-voice scans them.
     const sourceList = links(within(sources.get("fabrics/x-pac.html") ?? "", '<ol class="srclist">', "</ol>"));
     expect(sourceList.length).toBeGreaterThan(0);
     expect(sourceList.some(cited)).toBe(false);
-    // The listing's reference lists carry structured titles from data/sources.yaml: every title link marked, and
-    // never a source's archived copy, whose text is the site's own.
     const listing = sources.get("uhmwpe-backpacks.html") ?? "";
     const refLinks = listing
       .split('<ul class="refs"')
@@ -404,10 +378,7 @@ describe("staticSite", () => {
     const titles = refLinks.filter((anchor) => !isCopy(anchor));
     expect(titles.length).toBeGreaterThan(0);
     expect(titles.every((anchor) => cited(anchor[1] ?? ""))).toBe(true);
-    // (No reference-list entry on file has a copy yet; edx-makers.test.tsx renders one.)
     expect(copies.some((anchor) => cited(anchor[1] ?? ""))).toBe(false);
-    // Everything else (ordinary unquoted source links and archived copies included) is read: only the title links of
-    // structured reference lists carry data-cite.
     const marked = [...sources.entries()]
       .filter(([file]) => file.endsWith(".html"))
       .flatMap(([, html]) => links(html).filter(cited)).length;
@@ -428,22 +399,18 @@ describe("staticSite", () => {
     const { emitted, sources, generate } = await started();
     generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
     const listing = sources.get("uhmwpe-backpacks.html") ?? "";
-    // The listing's Makers list: every exported model's brand and collaborator, by name.
     const makersList = /<h3>Makers<\/h3>\s*<ul[^>]*>(.*?)<\/ul>/s.exec(listing)?.[1] ?? "";
     const makers = [...makersList.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map((m) => [m[2], m[1]]);
-    // Each check is a boolean with a fixed message, so a failure prints no page text: this log is public, and a built
-    // page is read here before the privacy-wall checks have seen it.
+    // Assert booleans with fixed messages so failures never print built page text to public CI logs.
     const expectedMakers = realCatalogue().references.makers.map((m) => m.name);
     expect(
       makers.length === expectedMakers.length && makers.every(([name], i) => name === expectedMakers[i]),
       "the listing's Makers list should match the exported makers in order",
     ).toBe(true);
-    // Links are written in the URL parser's form, so the bare site gains its "/".
     expect(
       makers.some(([name, url]) => name === "Carryology" && url === "https://www.carryology.com/"),
       "the Makers list should link Carryology to https://www.carryology.com/",
     ).toBe(true);
-    // The EDX's maker line on its card and its bag page.
     expect(
       /<span class="brand"[^>]*>Matador × Carryology · /.test(listing),
       "the listing's EDX card should show Matador × Carryology",
@@ -457,7 +424,6 @@ describe("staticSite", () => {
       const doc = new win.DOMParser().parseFromString(html, "text/html");
       return { doc, close: () => win.close() };
     };
-    // /sources lists the EDX under both makers.
     const sourcesPage = sources.get("sources.html") ?? "";
     const parsedSources = parseHtml(sourcesPage);
     try {
@@ -472,8 +438,6 @@ describe("staticSite", () => {
     } finally {
       parsedSources.close();
     }
-    // Every link to Matador's EDX page is followed by its archived copy, with that link text exactly, and no reason
-    // given. Only the links that follow the EDX page are read, so another source's archived copy does not count here.
     const page = "https://www.matadorequipment.com/products/matador-x-carryology-edx-ultra-backpack";
     const waybackPrefix = "https://web.archive.org/web/";
     const waybackSuffix = `/${page}`;
@@ -488,7 +452,7 @@ describe("staticSite", () => {
         const citations = [...parsed.doc.querySelectorAll("a")].filter((a) => a.getAttribute("href") === page);
         expect(citations.length, `${pageLabel} should cite Matador's EDX page`).toBeGreaterThan(0);
         for (const link of citations) {
-          // Walk past DOM comment nodes (Solid hydration markers) to verify the exact ` (<a ...>archived copy</a>)` sequence.
+          // Skip DOM comment nodes (Solid markers) when checking the adjacent archived-copy link.
           let cursor = link.nextSibling;
           let openText = "";
           while (cursor && (cursor.nodeType === 8 || cursor.nodeType === 3)) {
@@ -510,8 +474,6 @@ describe("staticSite", () => {
               closeText.startsWith(")"),
             `${pageLabel}: each link to Matador's EDX page should be followed by its Wayback Machine copy`,
           ).toBe(true);
-          // Only this citation is read for a reason: the source link and its copy (text and accessible names) and what
-          // follows them up to the end of the citation's element, never the rest of the page.
           const container = link.closest("span, dd, li");
           const citation = [
             container?.textContent ?? "",
@@ -529,8 +491,6 @@ describe("staticSite", () => {
       }
     };
     expectEdxArchivedCopies(sources.get("bags/matador-edx.html") ?? "", "bags/matador-edx.html");
-    // No count of the catalogue's makers or brands on a page built from the catalogue: a count could disagree with the Makers
-    // lists. (The fabric notes' prose about fabric makers in general, "Two makers were less keen", is not one.)
     const cataloguePages = emitted.filter((f) =>
       /^(?:uhmwpe-backpacks|about|sources|404|bags\/[a-z0-9-]+)\.html$/.test(f),
     );
@@ -578,14 +538,11 @@ describe("staticSite", () => {
         [...html.matchAll(/<script\b[^>]*>/gi)].map((m) => m[0]),
         page,
       ).toEqual(["<script>"]);
-      // ADR-0051: no script file is named in the markup; the inline snippet requests it once the page has painted.
       expect(html, page).toContain(`<script>${expected}</script>`);
     }
-    // The boot snippets' hashes (bag, footer and the listing's) and nothing else (ADR-0015 amendment, 2026-11-30).
     const scriptSrc = /script-src ([^;]*);/.exec(sources.get("_headers") ?? "")?.[1]?.split(" ");
     expect(new Set(scriptSrc)).toEqual(new Set(["'self'", sha(full), sha(theme), sha(listing)]));
     expect(scriptSrc).toHaveLength(4);
-    // No page's HTML names the lazy listing island directly.
     for (const [file, html] of sources) {
       if (file.endsWith(".html")) expect(html.includes("/assets/listing-AbCdEfGh.js"), file).toBe(false);
     }
@@ -606,7 +563,6 @@ describe("staticSite", () => {
       [listingControls]: { type: "chunk", code: 'import("./listing-AbCdEfGh.js");\n' },
       "assets/listing-AbCdEfGh.js": { type: "chunk", code: "list();\n" },
     });
-    // The page's inline script, found without a regular expression over HTML.
     const snippet = (html: string): string | undefined => {
       const start = html.indexOf("<script>");
       const end = start < 0 ? -1 : html.indexOf("</script>", start);
@@ -624,8 +580,6 @@ describe("staticSite", () => {
     }
     expect(counts.full).toBeGreaterThan(0);
     expect(counts.theme).toBeGreaterThan(0);
-    // The listing and the Dragonfly’s version table show measurements; the notes, glossary, compare, about, sources and 404
-    // pages do not.
     expect(snippet(sources.get("uhmwpe-backpacks.html") ?? "")).toBe(listing);
     expect(snippet(sources.get("bags/ula-dragonfly-30l.html") ?? "")).toBe(full);
     for (const file of [
@@ -646,7 +600,6 @@ describe("staticSite", () => {
     const font = "assets/archivo-latin-AbCd_9-z.woff2";
     const bundle: Bundle = { [sheet.fileName]: sheet, [font]: { type: "asset", fileName: font, source: "wOF2" } };
     generate(bundle);
-    // The font stays in the bundle at its hashed path (the immutable cache rule covers /assets/); the sheet is inlined.
     expect(Object.keys(bundle)).toEqual([font]);
     for (const page of ["uhmwpe-backpacks.html", "fabrics/ultra.html", "404.html"]) {
       expect(sources.get(page), page).toContain("<style>");
@@ -680,8 +633,6 @@ describe("staticSite", () => {
         vi.useRealTimers();
       }
     };
-    // Two days the build may run on: security.txt's Expires date must be at least 60 days ahead of the clock
-    // (`crawlerFiles`), so a day after that window stops the build instead.
     const expires = Date.parse(SECURITY_TXT_EXPIRES);
     const day = 86_400_000;
     const first = build(new Date(expires - 365 * day));
@@ -690,7 +641,6 @@ describe("staticSite", () => {
     expect(later).toEqual(first);
     expect(() => build(new Date(expires - 60 * day + 1))).toThrow(/security\.txt.*SECURITY_TXT_EXPIRES/);
 
-    // Each page that shows an updated date: its one <time> after "Updated", and the same day in the sitemap.
     const shown = new Map<string, string>();
     for (const [file, html] of first) {
       if (!file.endsWith(".html")) continue;
@@ -710,8 +660,6 @@ describe("staticSite", () => {
       expect(match, entry).not.toBeNull();
       if (match?.[2] !== undefined) dated.set(match[1] ?? "", match[2]);
     }
-    // The eleven fabric notes pages show their date. The listing shows none (owner, 9 Dec 2026) but keeps its data
-    // date in the sitemap. Bag, about and sources pages have no date of their own.
     expect(shown.size).toBe(11);
     const listingUrl = "https://carryjournal.com/uhmwpe-backpacks";
     expect(shown.has(listingUrl)).toBe(false);
@@ -735,15 +683,11 @@ describe("staticSite", () => {
       names: ["styles-listing.css"],
     };
     generate({ [sheet.fileName]: sheet, [listingSheet.fileName]: listingSheet });
-    // The listing sheet carries the build switch rules the build writes (src/build-switch.ts), the drawings' base
-    // alignment rules (build/drawings.ts) and, after them, one angle rule for each of the chart's line slots
-    // (src/chart.ts).
     const drawingRules = emittedDrawingRules(emitted);
     expect(drawingRules).not.toBe("");
     const listingHtml = sources.get("uhmwpe-backpacks.html") ?? "";
     const styleStart = listingHtml.indexOf("<style>") + "<style>".length;
     const inlined = listingHtml.slice(styleStart, listingHtml.indexOf("</style>", styleStart));
-    // The build switch rules go as far as the listing's largest model (#52).
     const builds = switchBuilds(listingHtml);
     expect(builds).toBeGreaterThanOrEqual(2);
     const head = listingStylesheet(listingSheet.source, emittedDrawingScaleRules(), "", builds);
@@ -768,12 +712,9 @@ describe("staticSite", () => {
     generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
     const pages = [...sources].filter(([file]) => file.endsWith(".html"));
     expect(pages.length).toBeGreaterThan(5);
-    // Counts and booleans with fixed messages only, as above: a failure prints no page text. Run
-    // `chartReferenceLabelFindings` from packages/checks over the built page locally to see which label failed.
+    // Assert counts/booleans with fixed messages so failures never print page text to public CI logs.
     const failing = pages.filter(([, html]) => chartReferenceLabelFindings(html).length > 0).length;
     expect(failing, "built pages with a chart label that shows a converted value").toBe(0);
-    // Not vacuous: the listing's chart is scanned, its pound ticks include a half pound written with the raw narrow
-    // space (the allowed decimal), and the same tick moved off the half pound is caught.
     const listing = sources.get("uhmwpe-backpacks.html") ?? "";
     const halfPound = /(<text class="tick u-i"[^>]*>)\d+\.5\u202flb(<\/text>)/.exec(listing);
     expect(halfPound !== null, "the listing chart has a half-pound tick").toBe(true);
@@ -794,7 +735,6 @@ describe("staticSite", () => {
     const svgStart = html.indexOf('class="chart"');
     expect(svgStart).toBeGreaterThan(-1);
     const svg = html.slice(svgStart, html.indexOf("</svg>", svgStart));
-    // The scale as the page draws it, read from its own tick labels: the first and last ticks sit on the plot's edges.
     const attr = (attributes: string, name: string) => new RegExp(`\\s${name}="([^"]*)"`).exec(attributes)?.[1] ?? "";
     const ticks = (kind: string, unit: string, coordinate: "x" | "y", offset: number) =>
       [...svg.matchAll(/<text\b([^>]*)>([^<]*)<\/text>/g)]
@@ -814,7 +754,6 @@ describe("staticSite", () => {
       return Math.abs((last.at - first.at) / (last.value - first.value));
     };
     const pxPerLitre = scale(ticks("tick", "L", "x", 0));
-    // A weight tick's text sits 4 units below its gridline.
     const pxPerGram = scale(ticks("tick u-m", "g", "y", 4));
     const angle = (gramsPerLitre: number) => (-Math.atan((gramsPerLitre * pxPerGram) / pxPerLitre) * 180) / Math.PI;
     const style = html.slice(html.indexOf("<style>"), html.indexOf("</style>"));
@@ -848,10 +787,8 @@ describe("staticSite", () => {
       [font]: { type: "asset", fileName: font, source: "wOF2" },
     });
     const built = sources.get("_headers") ?? "";
-    // Owner-approved 29 Nov: a day fresh, then served stale for up to a week while the edge revalidates.
     expect(built).toContain("\n/drawings/*\n  Cache-Control: public, max-age=86400, stale-while-revalidate=604800\n");
     expect(built).toContain("\n/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n");
-    // The security headers, every one but the CSP (which the build writes), exactly as they were before.
     const root = /^\/\*\n((?: {2}.+\n)+)/m.exec(built)?.[1] ?? "";
     expect(root.split("\n").filter((line) => line !== "" && !line.includes("Content-Security-Policy:"))).toEqual([
       "  Strict-Transport-Security: max-age=31536000; includeSubDomains",
@@ -906,9 +843,6 @@ describe("staticSite", () => {
     generate({ [sheet.fileName]: sheet, [bagSheet.fileName]: bagSheet, [listingSheet.fileName]: listingSheet });
     const drawingRules = emittedDrawingRules(emitted);
     expect(drawingRules).not.toBe("");
-    // Both sheets carry the build switch rules, up to the highest version a switch on their pages has, and the drawings'
-    // base alignment rules; only the listing's takes the chart's line slot angles (src/chart.ts), which the bag pages
-    // never draw.
     const bagPages = [...sources].filter(([file]) => file.startsWith("bags/")).map(([, html]) => html);
     const bagBuilds = Math.max(...bagPages.map(switchBuilds));
     expect(bagBuilds).toBeGreaterThanOrEqual(2);
@@ -933,7 +867,6 @@ describe("staticSite", () => {
       expect(html.includes("--a-m:")).toBe(false);
       return servedBag;
     });
-    // Not in the served folder: a build artefact for the size rows only.
     const dir = join(out, "client.sheets");
     expect(readdirSync(dir).sort()).toEqual(["bag.css", "home.css", "listing.css", "notes.css", "shared.css"]);
     expect(readFileSync(join(dir, "bag.css"), "utf8")).toBe(bagSheets.toSorted((a, b) => b.length - a.length)[0]);
@@ -946,7 +879,6 @@ describe("staticSite", () => {
     generate({ [sheet.fileName]: sheet });
     const raw = realCatalogue();
     const LAUNCH_TITLE = "Launch coverage behind “Maker says” lines";
-    /** A page's reference links, by group title: each link's address and visible text (without `.sr-only`). */
     const groups = (html: string) => {
       const win = new Window();
       try {
@@ -973,7 +905,6 @@ describe("staticSite", () => {
         claims.for.length > 0 || claims.against.length > 0 || claims.notes.length > 0 || makerSays.length > 0,
     );
     expect(reviewed.length).toBeGreaterThan(0);
-    // Every bag with points has the `#reviews` section on its own page.
     const withSection = raw.listing.filter(({ slug }) => sources.get(`bags/${slug}.html`)?.includes('id="reviews"'));
     expect(withSection.map(({ slug }) => slug)).toEqual(reviewed.map(({ slug }) => slug));
     const onBags = new Map<string, Set<string>>();
@@ -996,8 +927,6 @@ describe("staticSite", () => {
         `${externalHref(item.url)} ${referenceName(item)}`,
         ...(item.archived === undefined ? [] : [`${externalHref(item.archived)} archived copy`]),
       ]);
-    // Per bag: exact group titles, addresses, visible titles and archived copies match the catalogue export
-    // (including maker pages that belong under "Other sources" when not every link is on the bag page's card).
     for (const model of raw.models) {
       const cited = bagReferences(model, raw.references);
       const expected = [
@@ -1010,8 +939,6 @@ describe("staticSite", () => {
         expect(rendered.get(group.title), `${model.slug} / ${group.title}`).toEqual(entriesOf(group.items));
       }
     }
-    // Catalogue-wide: every grouped review, maker page not fully on cards ("Other sources"), and launch story appears
-    // under the exact same group title with the exact address and visible title on at least one bag page.
     const allCardHrefs = new Set(raw.models.flatMap(cardHrefs));
     const expectedAll = [
       ...groupReferences(raw.references.reviews, allCardHrefs),
@@ -1061,7 +988,6 @@ describe("staticSite", () => {
     } finally {
       win.close();
     }
-    // No listing card renders inline .sup source links under its points.
     expect(html).not.toContain('<span class="sup">');
   }, 30_000);
 
@@ -1070,7 +996,6 @@ describe("staticSite", () => {
     const dir = join(out, "client.sheets");
     mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, "unrelated.txt"), "keep me", "utf8");
-    // A stale generated sheet from an earlier build should still be cleaned when the new build omits it.
     writeFileSync(join(dir, "bag.css"), "stale{}", "utf8");
     generate({ [sheet.fileName]: sheet });
     expect(readdirSync(dir).sort()).toEqual(["home.css", "notes.css", "shared.css", "unrelated.txt"]);

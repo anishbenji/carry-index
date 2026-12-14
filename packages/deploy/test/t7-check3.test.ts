@@ -1,8 +1,3 @@
-/**
- * T7: check 3 fails closed (privacy-wall design v2, section 4). Dry-run outputs are recorded from Wrangler 4.168.0;
- * Cloudflare API replies are fakes (see README: replace the synthetic settings replies with the recorded
- * first-deploy replies).
- */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";

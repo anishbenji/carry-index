@@ -8,12 +8,6 @@ import { BagPage, ListingPage } from "../src/pages.tsx";
 import { distinctOptions, matchesBuildFilter } from "../src/scripts/sort-filter.ts";
 import { CATALOGUE, FROM_CATALOGUE } from "./fixtures.ts";
 
-/*
- * F-8: a collaborator named on a model is a maker of it, and a source can carry an archived copy of its page. All
- * synthetic: the second fixture model is made with a made-up "Partner Maker", and some of the first model's sources
- * have made-up Wayback Machine copies.
- */
-
 const SNAPSHOT = "https://web.archive.org/web/20261201093000/";
 const HEAVY_PAGE = "https://www.example.com/products/heavy";
 const SHOP_PAGE = "https://shop.example.com/heavy";
@@ -68,7 +62,6 @@ function mount(view: () => JSX.Element): { root: HTMLElement; done: () => void }
 
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, " ").trim();
 
-/** A link's accessible name: the text of the elements its `aria-labelledby` lists, else its `aria-label`, else its text. */
 function nameOf(link: Element): string | undefined {
   const ids = link.getAttribute("aria-labelledby");
   if (ids === null) return link.getAttribute("aria-label") ?? text(link);
@@ -78,7 +71,6 @@ function nameOf(link: Element): string | undefined {
     .join(" ");
 }
 
-/** Every id `aria-labelledby` names in the root is on exactly one element there. */
 function expectLabelsResolveOnce(root: HTMLElement): void {
   const named = [...root.querySelectorAll("[aria-labelledby]")].flatMap(
     (el) => el.getAttribute("aria-labelledby")?.split(" ") ?? [],
@@ -164,8 +156,6 @@ describe("an archived copy of a source (F-8)", () => {
           `archived copy of ${own?.getAttribute("aria-label") ?? text(own)}`,
         );
       } else {
-        // In a reference list the copy is named by its own text and the source link's, never by an aria-label
-        // that would repeat the quoted title as the site's words.
         expect(copy.hasAttribute("aria-label")).toBe(false);
         expect(nameOf(copy)).toBe(`archived copy ${text(own)}`);
       }
@@ -180,8 +170,6 @@ describe("an archived copy of a source (F-8)", () => {
     try {
       const copies = expectArchivedCopies(root, 1);
       const hrefs = copies.map((a) => a.getAttribute("href"));
-      // On the bag page: the weight, price and made-in sources on the card, the review cited by two lines on the card,
-      // and the review in the bag's references.
       expect(new Set(hrefs)).toEqual(new Set([copyOf(HEAVY_PAGE), copyOf(SHOP_PAGE), copyOf(REVIEW_PAGE)]));
       expect(hrefs.filter((h) => h === copyOf(HEAVY_PAGE))).toHaveLength(2);
       expect(hrefs.filter((h) => h === copyOf(SHOP_PAGE))).toHaveLength(1);
@@ -197,7 +185,6 @@ describe("an archived copy of a source (F-8)", () => {
     }
   });
 
-  /** A bag page whose claims cite `reviews` (one per claim, so `Sources` is not given one 1,500-item list). */
   const bagCiting = (reviews: PublicCatalogue["references"]["reviews"]) => {
     const model: PublicModel = {
       ...SECOND,
@@ -249,8 +236,6 @@ describe("an archived copy of a source (F-8)", () => {
     const pages = ["https://ula.example.com/one", "https://ula.example.com/two"];
     const SINGLE = "https://reviews.example.com/untitled";
     const reviews = [
-      // A publisher listed once keeps its plain name. It comes first, so the numbers count a publisher's pages, not the
-      // list's entries.
       { name: "Example Reviews", title: null, url: SINGLE, kind: "review" as const, archived: copyOf(SINGLE) },
       ...pages.map((url) => ({
         name: "ULA Equipment",
@@ -274,7 +259,6 @@ describe("an archived copy of a source (F-8)", () => {
         "ULA Equipment, source 2",
         "Example Reviews",
       ]);
-      // The number is for assistive technology only: the visible text stays the publisher's name.
       for (const link of sources.slice(0, 2)) {
         expect(link?.querySelector(".sr-only")?.textContent).toMatch(/^, source [12]$/);
       }
@@ -284,7 +268,6 @@ describe("an archived copy of a source (F-8)", () => {
     }
   });
 
-  /** Untitled review pages, one for each publisher named, in order. */
   const untitled = (names: readonly string[]) =>
     names.map((name, i) => ({
       name,
@@ -311,7 +294,6 @@ describe("an archived copy of a source (F-8)", () => {
   });
 
   it("reads each reference's name a fixed number of times, however long its list", () => {
-    // An exact count of work: a list that worked out its numbers per row would read every name once per row.
     const readsPerReference = (count: number) => {
       let reads = 0;
       const reviews = untitled(Array.from({ length: count }, () => "Publisher"));
@@ -349,8 +331,6 @@ describe("an archived copy of a source (F-8)", () => {
   });
 
   it("follows each numbered page of a publisher cited for several with that page's own copy, named by its number", () => {
-    // A bag-page card line citing three pages of one publisher is grouped (U-13): "Example Reviews (3 pages) 1 2 3". Two of
-    // the pages have a copy, cited once without it and once with it; the third has none.
     const pages = [
       "https://reviews.example.com/one",
       "https://reviews.example.com/two",
@@ -392,7 +372,6 @@ describe("an archived copy of a source (F-8)", () => {
         `archived copy of Example Reviews on the ${model.name}, source 1`,
         `archived copy of Example Reviews on the ${model.name}, source 2`,
       ]);
-      // On a card a copy is the site's own words, read by the copy-voice check: never marked as a quoted title.
       for (const copy of copies) expect(copy.hasAttribute("data-cite")).toBe(false);
     } finally {
       done();
@@ -420,7 +399,6 @@ describe("an archived copy of a source (F-8)", () => {
   });
 
   it("keeps a quoted title that reads like research narration out of the copy-voice check, copy and all", () => {
-    // A third party's title stays as published, even when it reads like the narration the check refuses.
     const reviews = ["I couldn't find a lighter bag", "Sold out on 23 October 2026, as when I checked"].map(
       (title, i) => ({
         name: "Example Reviews",
@@ -435,7 +413,6 @@ describe("an archived copy of a source (F-8)", () => {
       const html = `<!doctype html><html lang="en"><title>Example</title><body>${root.innerHTML}</body></html>`;
       expect([...root.querySelectorAll("ul.refs")].map(text).join(" ")).toContain("I couldn't find a lighter bag");
       expect(hasProcessVoice(html)).toBe(false);
-      // The check does read the same words when nothing marks them as a quoted title.
       expect(hasProcessVoice(html.replaceAll(' data-cite=""', ""))).toBe(true);
     } finally {
       done();

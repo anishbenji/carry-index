@@ -5,16 +5,9 @@ import { DRAWINGS, SCALED_VIEWS } from "../apps/web/src/drawings.ts";
 import { exportedDrawingSets } from "./drawing-catalogue.ts";
 import { oneColumn, watch } from "./ready.ts";
 
-/**
- * The listing's full cards (listing content slice) on the built site, in every project (light and dark, desktop and
- * phone): a keyboard walk through a multi-build card's build switch, sort and filter, no console
- * error, and no layout shift when the listing island loads.
- */
-
 const LISTING = "/uhmwpe-backpacks";
 const SETS = exportedDrawingSets();
 
-/** The element with focus, described by what the walk checks. */
 const focused = (page: Page) =>
   page.evaluate(() => {
     const el = document.activeElement;
@@ -32,7 +25,6 @@ test("the keyboard switches a listing card's version while its front and side dr
   const id = (await card.getAttribute("id")) ?? "";
   await card.locator(".card-link").focus();
 
-  // Tab to the build switch: one tab stop, on the checked (first) build.
   let at = await focused(page);
   for (let i = 0; i < 6 && at.kind !== "radio"; i++) {
     await page.keyboard.press("Tab");
@@ -43,7 +35,6 @@ test("the keyboard switches a listing card's version while its front and side dr
   await expect(radios.first()).toBeChecked();
   await expect(card.locator(".bp").first()).toBeVisible();
 
-  // An arrow key chooses the next build: its pane, price and maker link show, the first build's hide.
   await page.keyboard.press("ArrowRight");
   await expect(radios.nth(1)).toBeChecked();
   await expect(radios.first()).not.toBeChecked();
@@ -67,7 +58,6 @@ test("the keyboard switches a listing card's version while its front and side dr
 test("sort by price and the build-class chips work on the cards and the table", async ({ page }) => {
   const problems = await watch(page);
   await page.goto(LISTING);
-  // The boot snippet adds the controls module after the page has loaded and painted (ADR-0051); wait for it.
   await expect(page.locator('[data-controls="listing"]').first()).toBeVisible();
   const sort = page.locator("[data-sort-select]");
   await sort.focus();
@@ -106,7 +96,6 @@ test("loading the listing island shifts no layout", async ({ page }) => {
     }).observe({ type: "layout-shift", buffered: true });
   });
   await page.goto(LISTING, { waitUntil: "load" });
-  // The boot snippet adds the controls module after the page has loaded and painted (ADR-0051); wait for it.
   await expect(page.locator('[data-controls="listing"]').first()).toBeVisible();
   await page.locator("[data-sort-select]").focus();
   await expect(page.locator("[data-controls='listing'][data-ready]").first()).toBeAttached();
@@ -167,7 +156,6 @@ test("every approved listing view loads in order on scroll and bag drawings load
 });
 
 test("a range breaks after its dash in a half-width spec cell at 320 px instead of spilling out", async ({ page }) => {
-  // A bag page whose grams per litre differ between its versions, so a real range element sits in a half-width cell.
   await page.goto("/bags/ctactical-ct21-lite");
   await page.setViewportSize({ width: 320, height: 900 });
   const spill = await page.evaluate(() => {
@@ -176,7 +164,6 @@ test("a range breaks after its dash in a half-width spec cell at 320 px instead 
     );
     const cell = range?.closest<HTMLElement>(".specs > div");
     if (!range || !cell || cell.getBoundingClientRect().width > 160) return null;
-    // Longer than any real range, so that it can't fit the cell on one line at the range's small text size.
     range.textContent = "12\u202f251\u201318\u202f831\u202fcu\u00a0in";
     const past = () =>
       range.getBoundingClientRect().right -
@@ -187,17 +174,14 @@ test("a range breaks after its dash in a half-width spec cell at 320 px instead 
   });
   expect(spill).not.toBeNull();
   expect(spill?.wrapped).toBeLessThanOrEqual(0.5);
-  // The control: kept on one line, the same range does spill.
   expect(spill?.oneLine).toBeGreaterThan(0.5);
 });
 
 test("a card's spec grid has two columns on a phone and no empty cell at any width", async ({ page }) => {
-  // A bag page holds the same card, with the range across its versions in one cell.
   for (const path of [LISTING, "/bags/ctactical-ct21-lite"]) {
     await page.goto(path);
     for (const width of [320, 375, 768, 1280]) {
       await page.setViewportSize({ width, height: 900 });
-      // Every shown grid's rows: how many cells each holds, and how much of the row's width they leave uncovered.
       const rows = await page.locator(".card .specs").evaluateAll((grids) =>
         grids
           .filter((grid) => grid.getClientRects().length > 0)
@@ -209,7 +193,6 @@ test("a card's spec grid has two columns on a phone and no empty cell at any wid
             }
             return [...byTop.values()].map((cells) => ({
               cells: cells.length,
-              // The 1 px gaps between cells are the grid's rules, not empty space.
               uncovered: grid.clientWidth - cells.reduce((sum, box) => sum + box.width, 0) - (cells.length - 1),
             }));
           }),
@@ -227,7 +210,6 @@ test("spec values stay unclipped at 320 px with 200% text size", async ({ page, 
   test.skip(browserName !== "chromium", "text size is set through the Chromium DevTools protocol");
   await page.setViewportSize({ width: 320, height: 900 });
   await (await page.context().newCDPSession(page)).send("Page.setFontSizes", { fontSizes: { standard: 32 } });
-  // A bag page holds the same card, with the range across its versions in one cell.
   for (const path of [LISTING, "/bags/ctactical-ct21-lite"]) {
     await page.goto(path);
     const clipped = await page.locator(".card .specs > div").evaluateAll((cells) =>
@@ -244,7 +226,6 @@ test("spec values stay unclipped at 320 px with 200% text size", async ({ page, 
   }
 });
 
-/** The pressed unit's fill and the theme's `--in` as the same kind of value, both read in the first frame after `act`. */
 const pressedFillAndInk = () =>
   new Promise<{ fill: string; ink: string }>((resolve) => {
     requestAnimationFrame(() => {
@@ -266,7 +247,7 @@ async function expectInstantThemeChange(page: Page, colorScheme: string | null |
   await page.mouse.move(0, 0);
   const fadeOf = () => imperial.evaluate((el) => getComputedStyle(el).transitionDuration);
   await expect.poll(fadeOf).toBe("0.12s, 0.12s, 0.12s");
-  // Let any setup fades from clicking Imperial or moving the pointer finish before counting theme fades.
+  // Let setup fades finish before counting theme-switch transitions.
   await page.evaluate(async () => {
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     await Promise.all(
@@ -275,7 +256,6 @@ async function expectInstantThemeChange(page: Page, colorScheme: string | null |
       ),
     );
   });
-  // Every fade the browser starts on the switch is counted.
   await page.evaluate(() => {
     const w = window as Window & { cjFades?: number };
     w.cjFades = 0;
@@ -284,7 +264,6 @@ async function expectInstantThemeChange(page: Page, colorScheme: string | null |
     });
   });
 
-  // Auto, Light, Dark and back to Auto.
   for (const choice of ["Light", "Dark", "Auto"]) {
     await page.locator("[data-theme-cycle]").evaluate((el: HTMLElement) => el.click());
     const { fill, ink } = await page.evaluate(pressedFillAndInk);
@@ -293,17 +272,12 @@ async function expectInstantThemeChange(page: Page, colorScheme: string | null |
     await expect.poll(() => held(page)).toBe(false);
   }
 
-  // The button's changes start none at all.
   const fades = () => page.evaluate(() => (window as Window & { cjFades?: number }).cjFades ?? 0);
   expect(await fades()).toBe(0);
 
-  // Under Auto, the system switches over and back. The browser may start a fade, and paint one frame of it, before the
-  // page hears of the change; the class then cuts it short, so what counts here is the first frame after it hears.
   const own = colorScheme === "dark" ? "dark" : "light";
   for (const scheme of [own === "dark" ? "light" : "dark", own] as const) {
-    // Read in the first frame after the page hears of the change: a style read before then would itself start a fade.
-    // The page itself reads the colours in that frame, so a slow round trip from the test cannot let the fade finish
-    // first and hide a missing fix.
+    // Read colours inside the first frame after the media event; an earlier read starts a fade, a later round trip lets it finish.
     await page.evaluate(() => {
       const w = window as Window & { cjSystem?: Promise<{ fill: string; ink: string }> };
       w.cjSystem = new Promise((resolve) => {
@@ -331,7 +305,6 @@ async function expectInstantThemeChange(page: Page, colorScheme: string | null |
     expect(fill, `system ${scheme}`).toBe(ink);
     await expect.poll(() => held(page)).toBe(false);
   }
-  // The fade still runs for a change that is not the theme's: pressing the other unit.
   await expect.poll(fadeOf).toBe("0.12s, 0.12s, 0.12s");
   const before = await fades();
   await page.locator('.seg [data-units-set="metric"]').first().click();
@@ -376,7 +349,6 @@ test("short listing cards link to the bag page's #reviews with all points and so
   await expect(page.locator("#reviews .pc.against li")).toHaveCount(3);
   expect(await page.locator("#reviews .sup a").count()).toBeGreaterThan(0);
 
-  // Print media expands skipped cards and clears overflow: hidden so every card's points print.
   await page.goto(LISTING, { waitUntil: "load" });
   await page.emulateMedia({ media: "print" });
   const printStyle = await page
@@ -388,7 +360,6 @@ test("short listing cards link to the bag page's #reviews with all points and so
     });
   expect(printStyle).toEqual({ cv: "visible", overflow: "visible" });
 
-  // Same navigation works without JavaScript.
   const noJs = await browser.newContext({ javaScriptEnabled: false, ...(baseURL ? { baseURL } : {}) });
   try {
     const p = await noJs.newPage();
@@ -468,7 +439,6 @@ test("version names, counts and ranges agree across the listing and bag page at 
   await expect(page.locator(".chart .lbl", { hasText: name })).toHaveText(name);
   await expect(row.locator("td").nth(1)).toHaveText("30 L");
   await expect(row.locator("td").nth(4)).toHaveText("$289.99 – $319.99");
-  // A price range may break only after its dash.
   expect(await row.locator("td").nth(4).textContent()).toBe("$289.99\u00a0– $319.99");
   const weight = row.locator("td").nth(2);
   const rate = row.locator("td").nth(3);
@@ -510,7 +480,6 @@ test("backpack fabric and maker links keep their keyboard rings inside the clipp
       const style = getComputedStyle(el);
       const width = Number.parseFloat(style.outlineWidth);
       const reach = width + Number.parseFloat(style.outlineOffset);
-      // content-visibility:auto imposes paint containment even while the section is on screen.
       const section = el.closest("section");
       if (!section) throw new Error("Expected a listing section");
       const clip = (

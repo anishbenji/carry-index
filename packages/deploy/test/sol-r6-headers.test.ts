@@ -1,9 +1,3 @@
-/**
- * Sol security r4, on `_headers`.
- * - S6-2: a header name with a tab passed both the gate and Wrangler's parser, then made Cloudflare's `Headers.set`
- *   throw on every asset the rule matched. Every set and removed header name must be an RFC 9110 token, and every
- *   value only visible ASCII, spaces and tabs (no CR, LF or other control character): `headers-invalid`.
- */
 import { afterEach, describe, expect, test } from "vitest";
 import { checkHeaders } from "../src/headers.ts";
 import type { TempDir } from "./helpers.ts";
@@ -46,12 +40,6 @@ describe("every header name is a token and every value plain text (S6-2)", () =>
   });
 });
 
-/**
- * S6-5: the CSP check refused wildcards and bare schemes but accepted an explicit third-party origin as a script
- * source, so a CDN could serve the site any script. The directives that govern scripts (`script-src`, or
- * `default-src` when there is none; `script-src-elem` and `script-src-attr` too) may hold only `'self'`, `'none'` and
- * `'sha256-'`, `'sha384-'` or `'sha512-'` hashes.
- */
 describe("script sources are same-origin or hashes only (S6-5)", () => {
   const WEAK = [{ path: "_headers", rule: "headers-weak" }];
   const CSP_LINE = MINIMAL_HEADERS.split("\n").find((l) => l.includes("Content-Security-Policy:")) ?? "";

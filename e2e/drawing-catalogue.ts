@@ -6,7 +6,6 @@ import { fileURLToPath } from "node:url";
 import { loadDrawings } from "../apps/web/build/drawings.ts";
 import type { PublicModel } from "../packages/schema/src/public.ts";
 
-/** The approved public view manifest, through the same exporter and drawing loader as the build. */
 export function exportedDrawingSets() {
   const repo = fileURLToPath(new URL("../", import.meta.url));
   const dir = mkdtempSync(join(tmpdir(), "cj-drawing-views-"));

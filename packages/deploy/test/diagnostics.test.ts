@@ -1,8 +1,3 @@
-/**
- * Diagnosable failures without leaking (CI branch independent review, third finding): `live-api-error` carries the
- * HTTP status, and Wrangler output that shows an authentication failure (Cloudflare codes 10000 or 9109, or
- * Wrangler's own wording) adds one fixed word, `wrangler-auth-error`. The output itself is never printed.
- */
 import { afterEach, describe, expect, test } from "vitest";
 import { main } from "../src/cli.ts";
 import type { FakeCloudflareOptions } from "./fake-cloudflare.ts";

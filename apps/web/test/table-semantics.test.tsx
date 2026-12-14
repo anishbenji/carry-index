@@ -1,5 +1,3 @@
-// Table semantics and screen-reader findings from the 30 Nov site audit (A-4 to A-12, A-15 to A-18): captions, short
-// row headers, `aria-sort`, sort buttons in the static HTML, quiet live regions, drawing labels and unique switch names.
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { JSX } from "@solidjs/web";
@@ -13,17 +11,14 @@ import { applyUnits, initListingControls } from "../src/scripts/controls-dom.ts"
 import { initListing } from "../src/scripts/listing-dom.ts";
 import { CATALOGUE, FROM_CATALOGUE } from "./fixtures.ts";
 
-/** apps/web: Vitest runs from the package folder (happy-dom gives `import.meta.url` no file path). */
+// happy-dom gives import.meta.url no file path; Vitest runs from apps/web.
 const css = (name: string) => readFileSync(resolve(process.cwd(), "src", name), "utf8");
 
-/** Text with every run of white space (the narrow no-break space in "1 234 g" included) as one space. */
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, " ").trim();
 
-/** The shared sheet's selector for an outbound link, which it marks "↗". */
 const EXTERNAL =
   'a[href^="https:" i]:not([href="https://carryjournal.com" i]):not([href^="https://carryjournal.com/" i]):not([href^="https://carryjournal.com?" i]):not([href^="https://carryjournal.com#" i])';
 
-/** A column header's words: a sortable one says them twice, in its button and as plain text for a page without scripts. */
 const headText = (th: Element) => text(th.querySelector(".sort-txt") ?? th);
 
 let dispose: (() => void) | undefined;
@@ -32,7 +27,6 @@ afterEach(() => {
   dispose = undefined;
 });
 
-/** A view in a fresh document each time: the controls script and the island mount once per document. */
 function mount(view: () => JSX.Element): { root: HTMLElement; doc: Document } {
   const doc = document.implementation.createHTMLDocument("page");
   dispose = render(view, doc.body);
@@ -66,7 +60,6 @@ describe("the comparison table's markup (A-4, A-5, A-6, A-9, A-15, A-16)", () =>
       expect(button?.getAttribute("type"), th.dataset.sortKey).toBe("button");
       expect(button?.querySelector(".sort-ind")?.getAttribute("aria-hidden")).toBe("true");
       expect(text(th.querySelector(".sort-txt")), th.dataset.sortKey).toBe(text(button));
-      // Hidden until the controls script reveals it, so a page whose script never runs offers no dead button.
       expect(button?.hasAttribute("hidden"), th.dataset.sortKey).toBe(true);
       expect(button?.getAttribute("data-controls")).toBe("listing");
       expect(th.querySelector(".sort-txt .sort-ind")?.getAttribute("aria-hidden")).toBe("true");
@@ -113,7 +106,6 @@ describe("the comparison table's markup (A-4, A-5, A-6, A-9, A-15, A-16)", () =>
     const caption = root.querySelector("#table table > caption");
     expect(text(caption)).toBe("UHMWPE backpacks side by side");
     const box = root.querySelector("#table .table-scroll");
-    // A <section> with a name is a region landmark: named by the caption, not "table 1".
     expect(box?.tagName).toBe("SECTION");
     expect(box?.getAttribute("tabindex")).toBe("0");
     expect(box?.hasAttribute("aria-label")).toBe(false);
@@ -149,7 +141,6 @@ describe("the bag page's builds table (A-6, A-16)", () => {
     const caption = root.querySelector(".builds-sec table > caption");
     expect(text(caption)).toBe(`Versions of the ${model.name}`);
     const box = root.querySelector(".builds-sec .table-wrap");
-    // A <section> with a name is a region landmark: named by the caption, not "table 1".
     expect(box?.tagName).toBe("SECTION");
     expect(box?.getAttribute("aria-labelledby")).toBe(caption?.id);
   });
@@ -399,7 +390,6 @@ describe("Markdown tables (A-6, A-7, A-16, A-18)", () => {
       (block) => block.kind === "table",
     );
     expect(table?.kind === "table" && table.rows).toHaveLength(3);
-    // A table with no group row carries no `groups` at all.
     expect(table?.kind === "table" && table.groups).toBeUndefined();
   });
 
@@ -418,7 +408,6 @@ describe("Markdown tables (A-6, A-7, A-16, A-18)", () => {
     expect(text(caption)).toBe("Weight");
     expect(caption?.classList.contains("sr-only")).toBe(true);
     const box = root.querySelector(".table-wrap");
-    // A <section> with a name is a region landmark: named by the caption, not "table 1".
     expect(box?.tagName).toBe("SECTION");
     expect(box?.hasAttribute("aria-label")).toBe(false);
     expect(box?.getAttribute("aria-labelledby")).toBe(caption?.id);
@@ -474,7 +463,6 @@ describe("the stylesheets (A-17, A-18)", () => {
   it("marks outbound links in the shared sheet, so every page carries the mark, kept out of the link's name", () => {
     const collapsed = css("styles.css").replace(/\s+/g, " ").replace(/\(\s+/g, "(").replace(/\s+\)/g, ")");
     expect(collapsed).toContain(`${EXTERNAL}::after { content: "↗" / "";`);
-    // One rule, so no browser shows a mark it reads out: no plain `content: "↗"` fallback anywhere.
     for (const sheet of ["styles.css", "bag.css", "card.css", "gallery.css", "listing.css", "notes.css"]) {
       expect(css(sheet)).not.toMatch(/content: "↗";/);
     }
@@ -497,9 +485,7 @@ describe("the stylesheets (A-17, A-18)", () => {
   it("shows a sort button only once revealed, and its plain text until then, at the same size", () => {
     const sheet = css("listing.css");
     expect(sheet).toMatch(/\.sort-btn\[hidden\],\s*\.sort-btn:not\(\[hidden\]\) \+ \.sort-txt \{\s*display: none;/);
-    // One rule sizes both, so revealing the button moves nothing.
     expect(sheet).toMatch(/\.sort-btn,\s*\.sort-txt \{[^}]*min-height: 2rem;/);
-    // The boot snippet's mark is not enough: it is set whether or not the controls script ever loads.
     expect(sheet).not.toMatch(/data-js\][^{]*\.sort-/);
   });
 

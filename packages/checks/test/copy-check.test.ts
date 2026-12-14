@@ -31,7 +31,6 @@ import { MAX_FILE_BYTES } from "../../deploy/src/seal.ts";
 import { copyCheckReport } from "../src/copy-check-report.ts";
 import { findRegexes, makeTree, unboundedQuantifiers } from "./helpers.ts";
 
-/** A synthetic built page: the body as given, inside the shell every page has. */
 const page = (body: string): string =>
   `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Example</title></head><body><main>${body}</main></body></html>`;
 
@@ -39,10 +38,6 @@ const rules = (html: string): string[] => findCopyProblems(html).map((f) => f.ru
 const found = (html: string): { rule: string; phrase: string }[] =>
   findCopyProblems(html).map(({ rule, phrase }) => ({ rule, phrase }));
 
-/**
- * An expected-clean check that cannot pass by accident: the page must read whole (an unread page has no reader text and
- * no findings, so it would pass any exemption test), and then have no finding in any group.
- */
 function expectClean(html: string): void {
   expect(readerText(html), "the page read whole").not.toBe("");
   expect(findCopyProblems(html)).toEqual([]);
@@ -50,29 +45,15 @@ function expectClean(html: string): void {
 
 const ROOT = new URL("../../../", import.meta.url);
 
-/**
- * The two process-voice patterns that predate the shape rule, by id, with the one breach each may keep. Both are linear
- * all the same: `\w*` ends the pattern, so nothing after it can make it give characters back, and `\d+` sits after
- * `\b` and before a space, so it starts only at a run's first digit and stops at the run's end.
- */
 const VOICE_SHAPE_EXCEPTIONS: Readonly<Record<string, readonly string[]>> = {
   "could-not-find": [String.raw`\w*`],
   "sources-agree": [String.raw`\d+`],
 };
 
-/** The atom a closing bracket leaves: a whole group. */
 const GROUP = "(…)";
 
-/**
- * Why a pattern's source is not linear by shape, one entry per breach (the repeated atom and its quantifier): an empty
- * list is a pass. Linear by shape means no `*`; no `+` but `\s+`; no open-ended `{n,}`; no quantifier but `?` on a
- * group, so no repeat can nest inside a repeat; and at most one `{m,n}` range in any one path through an alternation,
- * so no two bounded gaps can trade characters. A fixed `{n}` is no range. The source is read token by token: an escape
- * (`\\` included) is one atom, and a character class is one atom whose `*` and `+` are literal.
- */
 function shapeBreaches(source: string): string[] {
   const breaches: string[] = [];
-  // One frame per open group: the ranges on the current branch so far, and the most on any finished branch.
   const frames = [{ current: 0, most: 0 }];
   const top = () => frames[frames.length - 1] ?? { current: 0, most: 0 };
   let atom = "";
@@ -194,7 +175,6 @@ describe("shapeBreaches: the linear-shape guard itself", () => {
   });
 });
 
-/** One sentence per pattern in `docs/writing.md` "Tells to avoid", with the rule that must catch it. */
 const TELLS: [string, string, string][] = [
   ["The coating does the heavy lifting here.", "idiom-heavy-lifting", "does the heavy lifting"],
   ["The film is doing the real work.", "idiom-heavy-lifting", "doing the real work"],
@@ -502,7 +482,6 @@ describe("AI idiom exemptions are by element, not by sentence", () => {
       { rule: "idiom-not-just", phrase: "is not just", sentence: "The pack is not just but waterproof." },
     ]);
     expect(hasCopyProblem(html)).toBe(true);
-    // Only the "not just … but" form can match here, and only while the line runs on past the quotation.
     const across = page("<p>The pack is light, not just <q>cheap</q> but waterproof.</p>");
     expect(findCopyProblems(across)).toEqual([
       { rule: "idiom-not-just", phrase: "not just but", sentence: "The pack is light, not just but waterproof." },
@@ -516,7 +495,6 @@ describe("AI idiom exemptions are by element, not by sentence", () => {
     expectClean(html);
     expect(hasCopyProblem(html)).toBe(false);
     expectClean(page("<p>Published in <q>Gear Guide</q> in 2025.</p>"));
-    // The reader text is unchanged: process voice still reads the line as the reader does.
     expect(readerText(html)).toBe("Example\nPublished in in 2025.");
   });
 
@@ -611,14 +589,11 @@ describe("quoted words inside a sentence", () => {
     expect(masked).not.toContain("essentially");
   });
 
-  // 73 gate r2 P2 reverses the 200-character cap that stood here: the writing standard exempts a verbatim quotation
-  // of any length, so a long one is masked whole.
   it("masks a quotation longer than 250 characters (73 gate r2, P2)", () => {
     const quotation = `${"word ".repeat(55)}robust`;
     expect(quotation.length > 250).toBe(true);
     expectClean(page(`<p>He said “${quotation}”.</p>`));
     expectClean(page(`<p>He said "${quotation}".</p>`));
-    // The words after the quotation are still read.
     expect(rules(page(`<p>He said “${quotation}” and it is robust.</p>`))).toEqual(["idiom-chatbot-word"]);
   });
 });
@@ -654,7 +629,6 @@ describe("73 gate r2", () => {
     ]);
     expect(hasCopyProblem(page(`<p>${sentence}</p>`))).toBe(true);
     expectClean(page("<p>It is light, not just cheap. But it is also dry.</p>"));
-    // A decimal point is no sentence end.
     expect(rules(page("<p>It offers not just 2.5 kg of lift but dry storage.</p>"))).toEqual(["idiom-not-just"]);
   });
 
@@ -665,7 +639,6 @@ describe("73 gate r2", () => {
     expect(findCopyProblems(page("<p>It stays dry <em>(unknown tag)<sup>1</sup></em>.</p>"))).toEqual([
       { rule: CLAIM_TAG_RULE, phrase: "(unknown tag)", sentence: "(unknown tag)" },
     ]);
-    // A sup that is not only footnote numbers keeps its text, so no footnote-like text can make a tag.
     expect(rules(page("<p>Dry <em>(maker claim)<sup>a</sup></em>.</p>"))).toEqual([]);
   });
 });
@@ -723,7 +696,6 @@ describe("the claim-tag allow-list", () => {
     expect(withoutFootnote("(forum) ", "3,4,")).toBe("(forum) 3,4,");
     expect(withoutFootnote("(forum) ", "3 4")).toBe("(forum) 3 4");
     expect(withoutFootnote("(forum) ", "x")).toBe("(forum) x");
-    // With no sup, nothing is stripped (73 gate r2, P3).
     expect(withoutFootnote("(forum) 3")).toBe("(forum) 3");
   });
 
@@ -742,7 +714,6 @@ describe("the claim-tag allow-list", () => {
     expect(hasCopyProblem(page("<p>Dry <em>(owner report)</em>.</p>"))).toBe(false);
   });
 
-  /** The six tags as a page or doc lists them: the italic parentheticals in `text`. */
   const tagsIn = (text: string): string[] => [...text.matchAll(/\*(\([^()*]+\))\*/g)].map((m) => m[1] ?? "");
 
   it("matches the six tags the fabric hub defines, in its #labels section", () => {
@@ -798,25 +769,12 @@ describe("the copy-check report keeps CI logs to counts for the new groups", () 
   });
 });
 
-/**
- * The only unbounded quantifiers a rule pattern may use, by rule id, as `unboundedQuantifiers` spells them: the two
- * linear process-voice exceptions (`VOICE_SHAPE_EXCEPTIONS`) and the single `\s+` the AI idiom shape allows.
- */
 const RULE_QUANTIFIERS: Readonly<Record<string, readonly string[]>> = {
   ...VOICE_SHAPE_EXCEPTIONS,
   "idiom-answered-question": [String.raw`\s+`],
 };
 
-/**
- * Every pattern in the modules that `copy-check` reads a page with, in source order, pinned as reviewed, with the only
- * unbounded quantifiers each may use. Each rule table comes first in its module and is pinned through the table (its
- * shape is held by the `IDIOM_RULES` tests above); every other pattern is spelt out here. Each listed quantifier
- * repeats a set that the pattern's next atom cannot match (a name before `=`, `"` or `'`; white space before `=` or a
- * non-space; letters before `'` or a word's end; a name before `;`), or ends a pattern, so the engine never backtracks
- * along the line. `unboundedQuantifiers` reads `\p{L}+` as `}+`. The step counts (`VoiceSteps`) bound the scan only
- * while every pattern stays linear like this; any change to a pattern here, or a new one, needs a fresh review and an
- * entry here.
- */
+// The step counts below cannot see regex backtracking: a changed pattern needs a fresh look for it.
 const REVIEWED_PATTERNS: ReadonlyArray<[module: string, patterns: ReadonlyArray<[RegExp, readonly string[]]>]> = [
   [
     "copy-voice.ts",
@@ -858,10 +816,6 @@ const REVIEWED_PATTERNS: ReadonlyArray<[module: string, patterns: ReadonlyArray<
   ["named-refs.ts", [[/&([A-Za-z][A-Za-z0-9]*);/g, ["[A-Za-z0-9]*"]]]],
 ];
 
-/**
- * The patterns each module compiles at run time: only a global copy of each rule's own pattern, so a rule finds every
- * match on a line while the shared rule keeps no state. Each is pinned above through its rule table.
- */
 const REVIEWED_BUILT: Readonly<Record<string, readonly string[]>> = {
   "copy-voice.ts": ['line.matchAll(new RegExp(pattern.source, "gi"))', 'new RegExp(pattern.source, "gi")'],
   "copy-idiom.ts": ["masked.matchAll(new RegExp(pattern.source, flags))", "new RegExp(pattern.source, flags)"],
@@ -879,14 +833,12 @@ describe("copy-check patterns stay linear (no catastrophic backtracking)", () =>
       for (const [pattern, allowed] of patterns) {
         expect(unboundedQuantifiers(pattern.source), String(pattern)).toEqual(allowed);
       }
-      // A pattern built at run time from anything but a pinned rule, or a string compiled as one, would escape the pin.
       expect(built).toEqual(REVIEWED_BUILT[module]);
     },
   );
 });
 
 describe("scanning work grows in step with the page for the new groups (linear patterns)", () => {
-  /** Each input built from `n`; the ones the new groups once scanned in quadratic time, or could. */
   const ADVERSARIAL: ReadonlyArray<[string, (n: number) => string]> = [
     ["sentences that each match", (n) => page(`<p>${"It does the heavy lifting — not not. ".repeat(n)}</p>`)],
     ["opening quotation marks that never close", (n) => page(`<p>${' "a'.repeat(n * 4)}</p>`)],
@@ -895,26 +847,17 @@ describe("scanning work grows in step with the page for the new groups (linear p
     ["'not just' then 'but' in one long sentence", (n) => page(`<p>not just ${"a ".repeat(n * 4)}but</p>`)],
     ["quotation marks that each close", (n) => page(`<p>${' "a"'.repeat(n * 2)}</p>`)],
     ["one long quotation", (n) => page(`<p>"${"robust ".repeat(n * 2)}x"</p>`)],
-    // White space collapses before matching, so only the reading grows here; the matching stays the same.
     ["a question mark before spaces", (n) => page(`<p>?${" ".repeat(n * 8)}x</p>`)],
     ["italic parentheticals", (n) => page(`<p>${"<em>(forum)</em> ".repeat(n)}</p>`)],
     ["nested italics that never close", (n) => page(`<p>${"<em>(".repeat(n)}x</p>`)],
-    // Each closes over the cap, so each is read only at its two ends (73 gate r1, P3).
     ["nested oversized italics that close", (n) => page(`<p>${"<em>(".repeat(n)}x${")</em>".repeat(n)}</p>`)],
     ["table cells that each hold a lone dash", (n) => page(`<table><tr>${"<td>—</td>".repeat(n)}</tr></table>`)],
   ];
 
-  // The work is counted, not timed, so a busy machine cannot move it: four times the input takes four times the work
-  // when the scan is linear (a little over, for sorting the hits and the binary search that finds each sentence) and
-  // sixteen times when it is quadratic.
   const SMALL = 3_000;
   const LARGE = 12_000;
   const LINEAR = 4.5;
 
-  /**
-   * Holds each meter apart within `LINEAR` times the smaller page's count, so a blow-up in one cannot hide behind the
-   * other, and requires both to have counted, so a meter that stops counting fails instead of passing on 0 / 0.
-   */
   const expectLinear = (small: VoiceSteps, large: VoiceSteps): void => {
     expect(small.reading).toBeGreaterThan(0);
     expect(small.matching).toBeGreaterThan(0);
@@ -930,7 +873,6 @@ describe("scanning work grows in step with the page for the new groups (linear p
     expectLinear(copyGateSteps(small), copyGateSteps(large));
   });
 
-  /** A first paragraph with a process-voice phrase, which the gate's form checks first, then `n` blocks of `block`. */
   const firstBlock = (block: string) => (n: number) => page(`<p>I found no data.</p>${block.repeat(n)}`);
 
   it.each([
@@ -948,13 +890,11 @@ describe("scanning work grows in step with the page for the new groups (linear p
       expect(small.matching).toBeGreaterThan(0);
       expect(large.matching).toBe(small.matching);
       expect(large.reading / small.reading).toBeLessThan(LINEAR);
-      // The listing form, by contrast, reads and matches every block.
       expect(findCopyProblems(smallPage)).toHaveLength(findings(SMALL));
       expect(copyProblemSteps(smallPage).matching).toBeGreaterThan(SMALL * small.matching);
     },
   );
 
-  /** The CPU time, in milliseconds, this test's own thread spends on `scan`. */
   const cpuMs = (scan: () => unknown): number => {
     const started = process.threadCpuUsage();
     scan();
@@ -962,10 +902,7 @@ describe("scanning work grows in step with the page for the new groups (linear p
     return (used.user + used.system) / 1000;
   };
 
-  // The counts leave out the regular-expression engine's own backtracking, and any step a meter misses. So each form
-  // also scans each large input under a generous ceiling of thread CPU time (never wall-clock time). A linear scan
-  // takes from under 1 ms to about 85 ms there (an M-series Mac, under Vitest), ten times inside the ceiling with room
-  // for a slower CI runner, while one pattern that backtracks along the line takes seconds.
+  // Thread CPU ceiling: linear scan takes <85 ms locally; backtracking takes seconds.
   const CPU_CEILING_MS = 1_500;
 
   it.each(ADVERSARIAL)("scans %s in both forms well inside a generous CPU-time ceiling", (_, make) => {
@@ -978,12 +915,10 @@ describe("scanning work grows in step with the page for the new groups (linear p
 describe("73 gate r1", () => {
   it("reads a double prime as an inch mark, not a closing quotation mark (P2)", () => {
     expectClean(page("<p>“A 16″ pocket, robust enough for travel.”</p>"));
-    // The mark stays a measurement outside quotation marks: the words after it are still read.
     expect(rules(page("<p>A 16″ pocket is robust.</p>"))).toEqual(["idiom-chatbot-word"]);
   });
 
   it("collects a paragraph's hits without spreading them into one call (P2)", () => {
-    // 300,000 doubled-word hits in 600 kB, under the 2 MiB file cap: spread into push, this many throws a RangeError.
     const line = "a ".repeat(300_001);
     expect(idiomHits(line).filter((hit) => hit.rule === DOUBLED_WORD_RULE)).toHaveLength(300_000);
     expect(found(page(`<p>${line}</p>`))).toEqual([{ rule: DOUBLED_WORD_RULE, phrase: "a a" }]);
@@ -1019,7 +954,6 @@ describe("73 gate r1", () => {
     const pieces = page(`<p>Dry <em>(${"<b></b>".repeat(500)}forum)<sup>3</sup></em>.</p>`);
     expect(rules(pieces)).toEqual([CLAIM_TAG_RULE]);
     expect(hasCopyProblem(pieces)).toBe(true);
-    // A long italic that is not a parenthetical is still no tag.
     expectClean(page(`<p>Dry <em>${"word, ".repeat(60)}word</em>.</p>`));
   });
 
@@ -1047,7 +981,6 @@ describe("73 gate r3", () => {
     expect(findCopyProblems(page('<p>A reviewer wrote “A 16" sleeve with a robust zip.”</p>'))).toEqual([]);
     expect(hasCopyProblem(page('<p>A reviewer wrote “A 16" sleeve with a robust zip.”</p>'))).toBe(false);
     expectClean(page('<p>A reviewer wrote &ldquo;A 16" sleeve with a robust zip.&rdquo;</p>'));
-    // The words after the curly quotation are still read, and a straight one still closes on a straight mark.
     expect(rules(page('<p>A reviewer wrote “A 16" sleeve” and it is robust.</p>'))).toEqual(["idiom-chatbot-word"]);
     expectClean(page('<p>A reviewer wrote "a robust zip" on it.</p>'));
     expect(maskQuoted('“A 16" robust”')).not.toContain("robust");
@@ -1059,7 +992,6 @@ describe("73 gate r3", () => {
     expect(findCopyProblems(page("<p>The bag is dry <em>(forum)<sup>1</sup></em>.</p>"))).toEqual([
       { rule: CLAIM_TAG_RULE, phrase: "(forum)", sentence: "(forum)" },
     ]);
-    // A sup nested in the footnote's sup closes inside it, so it cannot end the footnote early.
     expect(rules(page("<p>Dry <em>(forum)<sup><sup>1</sup>2</sup></em>.</p>"))).toEqual([CLAIM_TAG_RULE]);
     expect(withoutFootnote("(Revision)", "1", ", 26")).toBe("(Revision), 26");
   });
@@ -1075,7 +1007,6 @@ describe("73 gate r3", () => {
         "idiom-not-just",
       ]);
     }
-    // A word that only ends like one still ends its sentence.
     expectClean(page("<p>It offers not just canvas. But it is dry.</p>"));
     expectClean(page("<p>It offers not just Ivs. But it is dry.</p>"));
   });

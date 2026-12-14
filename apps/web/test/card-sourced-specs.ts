@@ -1,4 +1,3 @@
-// #143's Opening, Laptop access and Laptop fit facts, pinned to the exact rendered rows and scoped credits.
 export default [
   {
     bag: "alpaka-momentum-backpack",

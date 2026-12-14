@@ -1,7 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect } from "@playwright/test";
 
-/** Element screenshots lose Chromium's forced-colour paint even while its media query stays true. */
+// Element screenshots lose Chromium's forced-colour paint even while its media query stays true.
 export async function drawingPaint(page: Page, image: Locator): Promise<void> {
   await image.scrollIntoViewIfNeeded();
   await image.evaluate((el: HTMLImageElement) => el.decode());

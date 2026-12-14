@@ -1,11 +1,3 @@
-/**
- * Independent review (Neon) r3, N16: the import ban judged a resolved import by the repository's private folders and
- * files only, so an import that lands outside the checkout (a relative path climbing out, a `file:` URL, a linked
- * folder pointing outside) or a Vite root-relative `/../...` path into Kit code passed. For `workers/web` and
- * `packages/pipeline`, which run no build-graph check, this ban is the only one. Now any target outside the
- * repository is private, and a specifier starting with `/` is resolved as Vite resolves it: against the public
- * workspace, or as a file-system path when no such file exists there.
- */
 import { symlinkSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";

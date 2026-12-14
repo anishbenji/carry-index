@@ -1,7 +1,3 @@
-/**
- * T8: check 1, no never-public field reaches the public build (privacy-wall design v2, section 5). Runs on the
- * catalogue schemas in packages/schema as they are; the synthetic schemas below exist only in this test.
- */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import * as catalogue from "@cj/schema";
@@ -123,7 +119,6 @@ describe("T8 check 1: the import ban keeps private modules out of the public sid
       "workers/web/src/leak.ts":
         'export async function load() {\n  return import("../../../apps/kit/src/main.tsx");\n}\n',
       "workers/web/src/leak-app.ts": 'import type { App } from "@cj/kit";\nexport type A = App;\n',
-      // Allowed: the public schemas by type, and the private side importing its own schemas.
       "apps/web/src/ok.ts": 'import type { Bag } from "@cj/schema";\nexport type B = Bag;\n',
       "apps/kit/src/ok.ts": 'import type { OwnedUnit } from "@cj/schema/private";\nexport type O = OwnedUnit;\n',
       "workers/kit/src/index.ts": 'import { z } from "zod";\nexport const db = z.string();\n',

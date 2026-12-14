@@ -12,11 +12,6 @@ import { BODY_BOXES, BODY_CENTRES, DRAWINGS, SCALED_VIEWS } from "../../src/draw
 import viteConfig from "../../vite.config.ts";
 import { syntheticCode, syntheticSlug } from "./names.ts";
 
-/**
- * Builds the site with synthetic backpacks added to `/backpacks` until it lists `count`, as `vite build` builds the real
- * one, into `<dir>/client`. `<dir>/whole.html` is that page with every card in its HTML, to compare the built cards
- * with. `bun apps/web/test/large-site/build.ts <count> <dir>`; nothing here is ever published.
- */
 const [count = "", dir = ""] = process.argv.slice(2);
 if (!/^\d\d$/.test(count) || !dir) {
   console.error("usage: build.ts <count> <dir>");
@@ -34,7 +29,6 @@ for (const path of ["drawings", "content/materials", "data/published-addresses.j
 
 process.env.LARGE_LIST_COUNT = count;
 
-// The synthetic bags' drawings are copies of the sets their originals use, under names of their own.
 const published = Object.keys(DRAWINGS).length;
 const own = <T>(table: Readonly<Record<string, T>>) => table as Record<string, T>;
 const from = `${dir}/catalogue.json`;
@@ -70,7 +64,7 @@ await build({
   configFile: false,
   logLevel: "warn",
   build: { ...viteConfig.build, outDir: `${dir}/client`, emptyOutDir: true },
-  // Without the module graph's check: the copied inputs sit outside the repository, and this site is never deployed.
+  // Omit moduleGraph check: synthetic inputs sit in temp dir outside the repo and are never deployed.
   plugins: [
     solid(),
     staticSite({

@@ -1,14 +1,8 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 
-/**
- * A first visit straight to a section of the listing, on a slow connection: nothing may move while the page arrives.
- * Only a slow one shows the fault this guards against, where the browser draws the top of the page before the section
- * has arrived. `listing-heights.spec.ts` covers jumps within a page already loaded.
- */
 const LISTING = "/uhmwpe-backpacks";
 
-/** Lighthouse's slow 4G: 150 ms latency, 1.6 Mbps down and 750 kbps up, in bytes a second. */
 async function slow4g(page: Page): Promise<void> {
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Network.enable");
@@ -22,10 +16,7 @@ async function slow4g(page: Page): Promise<void> {
 
 type Shifts = { total: number; moved: string[] };
 
-/**
- * Starts recording layout shifts before the page's first paint. It counts every one, `hadRecentInput` or not: these
- * tests make no input, but Chromium takes the phone projects' change of viewport for one and would excuse every shift.
- */
+// Count all shifts regardless of hadRecentInput; Chromium treats phone viewport changes as user input.
 const watchShifts = (page: Page) =>
   page.addInitScript(() => {
     const shifts: Shifts = { total: 0, moved: [] };
@@ -57,7 +48,6 @@ for (const width of [412, 1280, 1350]) {
       test.skip(colorScheme === "dark", "the colour scheme changes no layout");
       let target = section;
       if (section === "bag") {
-        // The last bag's card, below every other.
         const ids = [...(await (await request.get(LISTING)).text()).matchAll(/ id="(bag-[a-z0-9-]+)"/g)];
         target = ids.at(-1)?.[1] ?? "";
         expect(target, "a bag's card on the listing").not.toBe("");
@@ -67,7 +57,7 @@ for (const width of [412, 1280, 1350]) {
       await slow4g(page);
       await page.goto(`${LISTING}#${target}`, { waitUntil: "load" });
       await page.evaluate(() => document.fonts.ready);
-      // Long enough for the controls module, fetched after the load event, to arrive and run.
+      // Wait 1.5 s so the post-load controls module arrives and runs under slow 4G.
       await page.waitForTimeout(1500);
       await expect(page.locator(`#${target}`)).toBeInViewport();
       await expect(page.locator(".table-scroll table")).toBeVisible();
@@ -85,7 +75,6 @@ for (const listing of [LISTING, "/backpacks"]) {
       async (route) => {
         const response = await route.fetch();
         const whole = await response.text();
-        // Keep the controls and main content so the layout can show what reserving the links' row prevents.
         const beforeLinks = /(<nav class="topnav"[^>]*><a class="wordmark"[^>]*>Carry Journal<\/a>)[\s\S]*?(<\/nav>)/;
         if (!beforeLinks.test(whole)) throw new Error("Could not find the navigation in the response");
         await route.fulfill({ response, body: whole.replace(beforeLinks, "$1$2") });
@@ -145,7 +134,6 @@ test("a visit to #table whose page is cut off in the table still shows the rows 
   await page.goto(`${LISTING}#table`, { waitUntil: "load" });
   const box = page.locator(".table-scroll");
   await expect(box).toHaveCSS("visibility", "hidden");
-  // Runs the wait out at once.
   await box.evaluate((el) => {
     for (const animation of el.getAnimations()) animation.finish();
   });

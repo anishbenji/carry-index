@@ -11,7 +11,6 @@ const apply = (page: Page) => page.getByRole("button", { name: "Apply shared fil
 const toggle = (page: Page) => page.getByRole("button", { name: "Filter and sort", exact: true });
 const overflow = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-/** The litres of the rows shown. */
 const litres = (page: Page) =>
   rows(page).evaluateAll((found) =>
     found
@@ -358,7 +357,6 @@ test("reload clears invalid fields, and sort and blank Enter preserve zero-count
   await to.fill("18");
   await to.press("Enter");
   await expect(from).toHaveAttribute("aria-invalid", "true");
-  // Keep a bare address to exercise restored form values without applying a shared link.
   await page.evaluate(() => history.replaceState(null, "", "/bags"));
   await page.reload();
   await toggle(page).click();

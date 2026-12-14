@@ -2,7 +2,6 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { GroupProcess } from "../src/process-group.ts";
 import { spawnGroup } from "../src/process-group.ts";
 
-/** Whether a process with this id still runs (signal 0 checks without sending anything). */
 function alive(pid: number): boolean {
   try {
     process.kill(pid, 0);
@@ -12,7 +11,6 @@ function alive(pid: number): boolean {
   }
 }
 
-/** Polls `done` until it holds or `ms` pass; a process takes a moment to go once it is signalled. */
 async function eventually(done: () => boolean, ms = 5000): Promise<boolean> {
   for (const start = Date.now(); Date.now() - start < ms; ) {
     if (done()) return true;
@@ -21,16 +19,11 @@ async function eventually(done: () => boolean, ms = 5000): Promise<boolean> {
   return done();
 }
 
-/** Every group a test starts, so a failing test cannot leave processes running (and Vitest waiting on them). */
 const started: GroupProcess[] = [];
 afterEach(async () => {
   for (const group of started.splice(0)) await group.settle(0);
 });
 
-/**
- * Starts a Node process that starts a second one running `grandchild` and then waits, as Lighthouse CI starts a
- * Node process for each run. Both write to the piped standard output, collected in `output()`.
- */
 function parentOf(grandchild: string): { group: GroupProcess; output: () => string } {
   const parent = `require("node:child_process").spawn(process.execPath, ["-e", ${JSON.stringify(grandchild)}], { stdio: "inherit" }); setInterval(() => {}, 1000);`;
   const group = spawnGroup(process.execPath, ["-e", parent], { stdio: ["ignore", "pipe", "inherit"] });

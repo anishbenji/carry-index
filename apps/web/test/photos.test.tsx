@@ -123,7 +123,6 @@ it("caps independent trim palettes and only reveals more of either photo edge", 
       expect(width).toBeLessThanOrEqual(100);
       expect(position).toBeGreaterThanOrEqual(0);
       expect(position).toBeLessThanOrEqual(100);
-      // The retained interval contains both original retained edges.
       expect(((100 - width) * position) / 10_000).toBeLessThanOrEqual(photo.trim.left / 1000 + 1e-12);
       expect(((100 - width) * (100 - position)) / 10_000).toBeLessThanOrEqual(photo.trim.right / 1000 + 1e-12);
       expect(css).toContain(`.pw-${width}{--pw:${width / 100}}`);

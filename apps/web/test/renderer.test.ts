@@ -11,7 +11,6 @@ import { CATALOGUE } from "./fixtures.ts";
 const app = fileURLToPath(new URL("../", import.meta.url));
 const HEADERS = "/*\n  Content-Security-Policy: default-src 'none'\n";
 
-// One compile for the whole file: `render` keeps no state between calls.
 let compiled: Awaited<ReturnType<typeof loadRenderer>>;
 beforeAll(async () => {
   compiled = await loadRenderer(app);
@@ -31,8 +30,6 @@ describe("the rendered pages", () => {
     const site = assembleSite({ pages: sitePages(CATALOGUE), renderBody: render, css: "p{}", headers: HEADERS });
     const listing = site.files.get("uhmwpe-backpacks.html") ?? "";
     for (const [file, html] of site.files) expect(html, file).not.toContain("<!--");
-    // The chart's lede is built from adjacent text parts (a space, a label, "sit at ", a full stop, a tail), each
-    // once followed by a mark.
     expect(listing).toMatch(
       /<p class="lede"> Ultralight packs sit at <span[^>]*>[^<]*<\/span>\. Structured packs sit at <span[^>]*>[^<]*<\/span>\. Frames, padding and heavier zips add weight\.<\/p>/,
     );
@@ -132,7 +129,6 @@ describe("a refused drawing view (35 r8, P1)", () => {
       for (const view of ["front", "side", "back", "iso"] as const) {
         writeFileSync(join(root, drawingFile(code, view)), '<svg viewBox="0 0 10 20"><path d="M0 0"/></svg>');
       }
-      // The catalogue approves front, side and three-quarter; the back view's permission was refused.
       const approved = [
         { view: "front", file: drawingFile(code, "front") },
         { view: "side", file: drawingFile(code, "side") },
@@ -142,7 +138,6 @@ describe("a refused drawing view (35 r8, P1)", () => {
       if (!template) throw new Error("fixture: the catalogue needs a second model");
       const model = { ...template, slug, drawings: [...approved] };
       const catalogue = { ...CATALOGUE, models: [model], listing: [model] };
-      // A synthetic drawing, not the one the body tables were measured on: empty tables and its own middles.
       const middles = { front: [5, 10], side: [5, 10], back: [5, 10] } as const;
       const centres = Object.fromEntries(Object.values(DRAWINGS).map((mapped) => [mapped, middles]));
       const { sets, files } = loadDrawings(`${root}/`, catalogue.models, {}, {}, centres);
@@ -156,7 +151,6 @@ describe("a refused drawing view (35 r8, P1)", () => {
       const html = [...site.files.values()].join("\n");
       expect(files.has(drawingFile(code, "back"))).toBe(false);
       expect(html).not.toContain(drawingFile(code, "back"));
-      // The card shows the back and three-quarter views only as a pair, so without the back it offers neither.
       expect(html).not.toContain("Back &amp; ¾ views");
       expect(html).toContain(drawingFile(code, "front"));
     } finally {

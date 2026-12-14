@@ -1,7 +1,3 @@
-/**
- * The seal's walker against a folder swapped for a link mid-walk (GPT-6.2 Sol security round 1, P1). A hook
- * injected between the `lstat` and the `readdir` makes the race deterministic.
- */
 import { renameSync, symlinkSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
