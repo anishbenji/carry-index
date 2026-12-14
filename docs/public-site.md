@@ -287,7 +287,7 @@ fabric family notes) is in `src/pages.tsx`.
   system theme and honours `:root[data-theme="light"|"dark"]`.
 - Every page, the fabric notes, glossary, about and sources pages included, has the one v29 header: the wordmark, a
   divider and the site nav (Bags, Learn, About; Sources is in the footer), then the controls: the units switch (a two-part
-  segmented control, on the listing and bag pages only) and one theme button that cycles Auto, Light and Dark
+  segmented control, on the home page, `/bags`, `/backpacks`, the listing and bag pages only) and one theme button that cycles Auto, Light and Dark
   ("Theme: Auto"). "Learn" is marked on every fabric note and the glossary, and "Bags" on every bag page; the other fabric pages (ULTRA, Graflyte,
   Compare fabrics, Glossary and the rest) are in the fabric notes' own nav. The header is one line on a screen 1100 px
   or wider, with the controls at the right. Narrower, the controls take the next line where they do not fit; under
@@ -375,8 +375,8 @@ Every view of a bag is drawn to one height, but the drawings frame the bag diffe
 hanging below the base), so the bag's body can take a different share of each view's height and stand at a different
 height. `BODY_BOXES` in `src/drawings.ts` records, in each drawing's own units, where the body sits in every front,
 side and back view (measured 29 Nov 2026, brief 36), with the whole viewBox (all four numbers) each was measured on.
-Two things follow from it. The views in `SCALED_VIEWS`, 16 views of 13 bags the owner approved (the 14 that are 2 % or more off their side view,
-plus the CT21 Plus front at 1.6 % since its redraw and the CT15 Lite front at 1.9 %), get a factor from `bodyScale`, (side body share) / (view body share), stored on the view as `scale`; the card and
+Two things follow from it. The views in `SCALED_VIEWS`, 16 views of 13 bags the owner approved (11 are 2 % or more off their side view;
+the CT15 Lite, CT15 Plus, CT21 Plus and Travel Pack 4 28L fronts are 1 to 1.8 % off and the CTB26 back 0.3 %), get a factor from `bodyScale`, (side body share) / (view body share), stored on the view as `scale`; the card and
 bag page multiply the drawn height by it, so their body is drawn the side view's height. Every boxed front and back view
 gets a shift from `baseDrop`, stored as `drop`: the share of its own drawn height it moves so its body base lands on
 the side view's when both stand on one line. The CSP allows no inline style, so the build writes the shifts as rules
@@ -794,8 +794,8 @@ renders every page and fails on the noun, allowing only the verb phrases it list
   items fit under the largest size the page may be, and the bytes of the initial front and side drawing pair. Per-file caps in the same file hold each drawing file under 74.5 kB (the largest built drawing, `slite` back at
   64,722 B on 4 Dec 2026, plus 15%, rounded up to 0.5 kB; confirmed when the drawing sets in progress are measured)
   and each fabric note figure under 2.4 kB. The root `package.json` `size-limit` rows keep what is not per page: the
-  scripts (controls, the listing island, and both together), the five CSS sheets (whole-site CSS under 10 KB) and the
-  font file (ADR-0050, at most 63 kB). The build refuses any script chunk other than `controls`, `listing` and `bags`
+  scripts (controls, the listing island, the directory island, and the listing's scripts together), the five CSS sheets (whole-site CSS under 10 KB) and the
+  font file (ADR-0050, at most 63 kB). The build refuses any script chunk other than `controls`, `controls-bag`, `listing-controls`, `listing` and `bags`
   (`apps/web/test/static-site.test.ts`) and checks the content (8 KB) and listing (15 KB) JavaScript budgets with the
   boot snippet counted. The root `size-limit-each-file` key (read by `packages/checks/src/edge.ts`) still holds each
   front and side view under 28.5 kB and each back and ¾ view under 65 kB, new measures pending the owner's decision
