@@ -235,7 +235,7 @@ describe("staticSite", () => {
     }
   }, 30_000);
 
-  it("renders every exported bag's claims, pitch and shown facts with their own sources in the right version pane", async () => {
+  it("renders every exported bag's claims, pitch and fact sources in the right version pane", async () => {
     const { sources, generate } = await started();
     generate({ [sheet.fileName]: sheet });
     const catalogue = realCatalogue();
@@ -545,16 +545,21 @@ describe("staticSite", () => {
     expect(marked).toBe(expected);
   }, 30_000);
 
-  it("lists the exported makers in order and counts no makers or brands (F-8)", async () => {
+  it("lists the exported makers in order, each model under every maker it has, and counts no makers or brands (F-8)", async () => {
     const { emitted, sources, generate } = await started();
     generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
     const listing = sources.get("uhmwpe-backpacks.html") ?? "";
     const makersList = /<h3>Makers<\/h3>\s*<ul[^>]*>(.*?)<\/ul>/s.exec(listing)?.[1] ?? "";
     const makers = [...makersList.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map((m) => [m[2], m[1]]);
     // Assert booleans with fixed messages so failures never print built page text to public CI logs.
-    const expectedMakers = realCatalogue().references.makers.map((m) => m.name);
+    const catalogue = realCatalogue();
+    const expectedMakers = catalogue.references.makers;
     expect(
-      makers.length === expectedMakers.length && makers.every(([name], i) => name === expectedMakers[i]),
+      makers.length === expectedMakers.length &&
+        makers.every(
+          ([name, href], i) =>
+            name === expectedMakers[i]?.name && href === externalHref(expectedMakers[i]?.url ?? "missing"),
+        ),
       "the listing's Makers list should match the exported makers in order",
     ).toBe(true);
     const parseHtml = (html: string) => {
@@ -562,6 +567,23 @@ describe("staticSite", () => {
       const doc = new win.DOMParser().parseFromString(html, "text/html");
       return { doc, close: () => win.close() };
     };
+    const bySource = parseHtml(sources.get("sources.html") ?? "");
+    try {
+      const listed = [...bySource.doc.querySelectorAll("ul.makers li")].flatMap((li) =>
+        [...li.querySelectorAll("a")].map(
+          (a) => `${(li.textContent ?? "").trimStart().split(":")[0]} ${a.getAttribute("href")}`,
+        ),
+      );
+      const expected = catalogue.models.flatMap((m) =>
+        [m.brand, m.collab].filter(Boolean).map((maker) => `${maker} /bags/${m.slug}`),
+      );
+      expect(
+        listed.length === expected.length && expected.every((line) => listed.includes(line)),
+        "/sources should list every model under its maker, and under both makers of a collaboration",
+      ).toBe(true);
+    } finally {
+      bySource.close();
+    }
     const cataloguePages = emitted.filter((f) =>
       /^(?:uhmwpe-backpacks|about|sources|404|bags\/[a-z0-9-]+)\.html$/.test(f),
     );

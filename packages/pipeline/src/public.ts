@@ -341,7 +341,8 @@ export const hasEmail = (text: string): boolean => text.includes("@") && EMAIL.t
  * A currency amount, the sign or three-letter code before or after the number, with or without a space ("$215",
  * "215 $", "USD 215", "215USD"): prices come only from the structured price field, never from free text (35 r9).
  * The codes are all of ISO 4217 List One (current currencies, funds, and the X codes for metals and units) plus a few
- * withdrawn since 2023, not only the common ones, so "1200 RON" stops the export as "1200 USD" does (r19).
+ * withdrawn since 2023, not only the common ones, so "1200 RON" stops the export as "1200 USD" does (r19), and the two
+ * everyday codes that are not in it: RMB (CNY) and NTD (TWD).
  */
 const CURRENCY_CODES = `
   AED AFN ALL AMD ANG AOA ARS AUD AWG AZN BAM BBD BDT BGN BHD BIF BMD BND BOB BOV BRL BSD BTN BWP BYN BZD CAD CDF
@@ -350,12 +351,12 @@ const CURRENCY_CODES = `
   LKR LRD LSL LYD MAD MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MXN MXV MYR MZN NAD NGN NIO NOK NPR NZD OMR PAB PEN
   PGK PHP PKR PLN PYG QAR RON RSD RUB RWF SAR SBD SCR SDG SEK SGD SHP SLE SLL SOS SRD SSP STN SVC SYP SZL THB TJS
   TMT TND TOP TRY TTD TWD TZS UAH UGX USD USN UYI UYU UYW UZS VED VES VND VUV WST XAF XAG XAU XBA XBB XBC XBD XCD
-  XCG XDR XOF XPD XPF XPT XSU XTS XUA XXX YER ZAR ZMW ZWG ZWL
+  XCG XDR XOF XPD XPF XPT XSU XTS XUA XXX YER ZAR ZMW ZWG ZWL RMB NTD
 `
   .trim()
   .split(/\s+/)
   .join("|");
-// Before or after a number only real ISO 4217 codes count, so part and model codes do not ("#8 YKK zippers", "CTB26",
+// Before or after a number only a code on that list counts, so part and model codes do not ("#8 YKK zippers", "CTB26",
 // "CPL24", "MPL22", "CHZ22").
 // A sign is any Unicode currency symbol (\p{Sc}: $ £ € ¥ ₩ ₹ ₪ ₱ ₽ ฿ ₺ ₫ and the rest), so every code above that
 // has a one-character sign is covered (35 r10); multi-letter signs ("kr", "Fr.") are not needed, as their codes are.

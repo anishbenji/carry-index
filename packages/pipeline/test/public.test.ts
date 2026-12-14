@@ -3385,6 +3385,8 @@ own-source:
       "Costs USD 215 at launch.",
       "Costs USD215 at launch.",
       "Costs RON 1200 locally.",
+      "Costs RMB 1200 locally.",
+      "Costs NTD 3000 locally.",
       "Costs $215 at launch.",
       "Costs 215 USD at launch.",
       "The CTB26 USD layout in ULTRA 200X.",
