@@ -41,6 +41,7 @@ the build's JPEG XL measurement.
 | [0031](0031-no-web-analytics.md) | Cloudflare Web Analytics stays off | A12 | Accepted |
 | [0032](0032-airline-checker-format.md) | The airline checker keeps its own format | A14 | Accepted |
 | [0033](0033-no-submissions.md) | No user submissions; corrections by issue or email alias | A15 | Accepted |
+| [Amends 0033](amendments/0033-corrections-by-email.md) | A correction opens an email to the public alias, not a GitHub issue | D202 | Proposed |
 | [0034](0034-stale-data.md) | Stale-data flags: 60 days for airlines, 180 for bag specs | Stale-data flag | Accepted |
 | [0035](0035-metrics-beacon.md) | First-party metrics beacon from launch day | Metrics beacon timing | Accepted |
 | [0036](0036-private-hostname.md) | Kit Watch at kit.carryjournal.com behind Access | B2 | Accepted |

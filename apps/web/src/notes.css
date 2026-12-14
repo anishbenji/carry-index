@@ -17,7 +17,11 @@ sup a {
    other page (`withoutNotes` and `unmarkNotes` in build/site.ts; the build fails a bag or listing page that would
    match a rule in it). A rule those pages use does not belong in either block. */
 @supports (--notes: 1) {
-  /* The sheet nav: the fabric notes' own pages, one quiet row under the header, one scrolling line on a phone. */
+  /* The sheet nav: the fabric notes' own pages, one quiet row under the header, one scrolling line on a phone. It
+     scrolls sideways when it is too long: no scrollbar, and its last 1.25rem fades out, so a link cut by the edge reads
+     as "more this way"; once scrolled (`data-scrolled`, set by the controls script) its first 1.25rem fades too. The
+     row's own end padding keeps the last link clear of the fade, and the script scrolls the current page's link into
+     view. */
   .sheet-nav,
   .toc {
     display: flex;
@@ -27,6 +31,14 @@ sup a {
   .sheet-nav {
     padding-block: 0.5rem;
     border-bottom: 1px solid var(--f);
+    overflow-x: auto;
+    scrollbar-width: none;
+    white-space: nowrap;
+    padding-right: 1.25rem;
+    mask-image: linear-gradient(90deg, #000 calc(100% - 1.25rem), #0000);
+  }
+  .sheet-nav[data-scrolled] {
+    mask-image: linear-gradient(90deg, #0000, #000 1.25rem, #000 calc(100% - 1.25rem), #0000);
   }
   /* Each link at least 24 px high (WCAG 2.2 target size). */
   .sheet-nav a,

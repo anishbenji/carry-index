@@ -166,6 +166,69 @@ describe("speed-check trace analysis and evaluation", () => {
     expect(() => analyzeTrace(noPaintTrace, URL, false)).not.toThrow();
   });
 
+  describe("when the trace has no start mark for the page itself", () => {
+    // Shaped like the misses saved on GitHub: the empty tab's mark in process 1, the page and its paint in process 2,
+    // and another blank document's mark and load event in process 2 between the page's start (1000 ms) and its paint.
+    const inProcess = (pid: number, e: TraceEvent): TraceEvent => ({ ...e, pid, tid: pid });
+    const loadEvent = (tsMs: number, frame: string) =>
+      inProcess(2, { ...ev("loadEventStart", "R", tsMs), args: { frame } });
+    const blankMark = { documentLoaderURL: "", isLoadingMainFrame: true };
+    const pageEvents = [
+      ev("ResourceSendRequest", "I", 1010, undefined, undefined, { requestId: "1", url: URL }),
+      ev("ResourceReceiveResponse", "I", 1020, undefined, undefined, { requestId: "1" }),
+      ev("RunTask", "X", 1030, 40, 40),
+      { ...ev("firstContentfulPaint", "R", 1100), args: { frame: "page" } },
+      ev("largestContentfulPaint::Candidate", "R", 1100),
+    ].map((e) => inProcess(2, e));
+    const missedMark: TraceEvent[] = [
+      inProcess(1, ev("navigationStart", "R", 999, undefined, undefined, blankMark)),
+      inProcess(2, ev("navigationStart", "R", 1040, undefined, undefined, blankMark)),
+      loadEvent(1045, "blank"),
+      loadEvent(1080, "page"),
+      ...pageEvents,
+    ];
+    const pageTimes = { mainFrameId: "page", loadEventStartMs: 80, fcpMs: 100, responseStartMs: 18 };
+
+    it("works the start out from the page's load event and reads the same as with the mark", () => {
+      const ownMark = inProcess(2, ev("navigationStart", "R", 1000, undefined, undefined, { documentLoaderURL: URL }));
+      const withMark = analyzeTrace([ownMark, ...missedMark], URL, true, pageTimes);
+      expect(withMark.startRecoveredFrom).toBeNull();
+      expect(withMark.wallLcpAfterTtfbMs).toBe(80);
+      expect(withMark.preLcpBlinkMs).toBe(40);
+      expect(analyzeTrace(missedMark, URL, true, pageTimes)).toEqual({ ...withMark, startRecoveredFrom: "load event" });
+    });
+
+    it("takes the first byte from the page when the trace lost the response too", () => {
+      const noResponse = missedMark.filter((e) => !e.name.startsWith("Resource"));
+      expect(analyzeTrace(noResponse, URL, true, pageTimes).wallLcpAfterTtfbMs).toBe(82);
+    });
+
+    it("falls back to the first paint when the trace lost the page's load event too", () => {
+      const noPageLoad = missedMark.filter((e) => e.name !== "loadEventStart" || e.args?.frame !== "page");
+      const r = analyzeTrace(noPageLoad, URL, true, pageTimes);
+      expect(r).toEqual({ ...analyzeTrace(missedMark, URL, true, pageTimes), startRecoveredFrom: "first paint" });
+      // The paint's rounding could stretch a calibration load, which would make every page read fast.
+      expect(() => analyzeTrace(noPageLoad, URL, false, pageTimes)).toThrow(/start mark/);
+    });
+
+    it("recovers a calibration load, whose trace ends before any paint", () => {
+      const noPaint = missedMark.filter((e) => !/ContentfulPaint/.test(e.name));
+      const r = analyzeTrace(noPaint, URL, false, pageTimes);
+      expect(r.startRecoveredFrom).toBe("load event");
+      expect(r.totalBlinkMs).toBe(40);
+    });
+
+    it("fails naming the start mark, never using another document's, when neither anchor can give the start", () => {
+      const read = (events: TraceEvent[], loadEventStartMs: number) => () =>
+        analyzeTrace(events, URL, true, { ...pageTimes, loadEventStartMs, fcpMs: 0 });
+      const noPageLoad = missedMark.filter((e) => e.name !== "loadEventStart" || e.args?.frame !== "page");
+      expect(read(noPageLoad, 80)).toThrow(/start mark/);
+      expect(read(noPageLoad, 80)).toThrow(MissingLcpError);
+      expect(read([...missedMark, loadEvent(1090, "page")], 80)).toThrow(/start mark/);
+      expect(read(missedMark, 0)).toThrow(/start mark/);
+    });
+  });
+
   it("fails on non-200 HTTP status, missing response, or unexpected redirect", () => {
     expect(() => assertNavigationResponse(URL, URL, undefined, false)).toThrow(/no HTTP response/i);
     expect(() => assertNavigationResponse(URL, URL, 404, false)).toThrow(/HTTP 404/);
@@ -370,16 +433,25 @@ describe("speed-check trace analysis and evaluation", () => {
           cpuModel: "Intel Xeon 6975P-C",
           calibration: { calBlinkMs: 24.1, calJsMs: 16.7 },
           replacedLoads: [{ path: "/uhmwpe-backpacks", round: 1 }],
+          recoveredLoads: [{ path: "/learn", round: 2, from: "load event" }],
         },
         "no largest contentful paint recorded",
       );
       const fb = JSON.parse(readFileSync(fallbackPath, "utf8")) as ShadowRunArtifact;
-      expect({ ok: fb.ok, cloud: fb.cloud, b: fb.calBlinkMs, j: fb.calJsMs, r: fb.replacedLoads }).toEqual({
+      expect({
+        ok: fb.ok,
+        cloud: fb.cloud,
+        b: fb.calBlinkMs,
+        j: fb.calJsMs,
+        r: fb.replacedLoads,
+        s: fb.recoveredLoads,
+      }).toEqual({
         ok: false,
         cloud: "AWS",
         b: 24.1,
         j: 16.7,
         r: [{ path: "/uhmwpe-backpacks", round: 1 }],
+        s: [{ path: "/learn", round: 2, from: "load event" }],
       });
     } finally {
       rmSync(dir, { recursive: true, force: true });
