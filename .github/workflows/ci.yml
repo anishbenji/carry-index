@@ -673,7 +673,7 @@ jobs:
         run: |
           set -euo pipefail
           status=0
-          "$RUNNER_TEMP/validator-venv/bin/python" tools/validate.py --report "$RUNNER_TEMP/validation-report.md" > "$RUNNER_TEMP/validation-output.txt" 2>&1 || status=$?
+          "$RUNNER_TEMP/validator-venv/bin/python" tools/validate.py --report "$RUNNER_TEMP/validation-report.md" --today "$(TZ=Asia/Kolkata date +%F)" > "$RUNNER_TEMP/validation-output.txt" 2>&1 || status=$?
           errors=$({ grep --count '^ERROR ' "$RUNNER_TEMP/validation-output.txt" || test $? = 1; })
           echo "data validator: $errors error(s), exit status $status; the messages stay on the runner (see docs/deploy.md for the local command)"
           exit "$status"

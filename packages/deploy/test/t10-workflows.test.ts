@@ -2330,6 +2330,31 @@ describe("T10 the data validator's messages stay on the runner (Sol security re-
     );
   });
 
+  test("the step passes today's date in Indian time (D340)", () => {
+    const step = validateStep();
+    expect(step.run).toContain('--today "$(TZ=Asia/Kolkata date +%F)"');
+    const dir = tempDir("cj-t10-validate-ist-");
+    try {
+      const temp = join(dir.root, "runner-temp");
+      const bin = join(temp, "validator-venv", "bin");
+      const argsFile = join(dir.root, "args.txt");
+      mkdirSync(bin, { recursive: true });
+      writeFileSync(join(bin, "python"), `#!/bin/sh\nprintf '%s\\n' "$@" > "${argsFile}"\n`, { mode: 0o755 });
+      const result = runStep(step, dir.root, { RUNNER_TEMP: temp });
+      expect(result.status, result.output).toBe(0);
+      const args = readFileSync(argsFile, "utf8").trim().split("\n");
+      const idx = args.indexOf("--today");
+      expect(idx).toBeGreaterThan(-1);
+      const expected = spawnSync("date", ["+%F"], {
+        encoding: "utf8",
+        env: { ...process.env, TZ: "Asia/Kolkata" },
+      }).stdout.trim();
+      expect(args[idx + 1]).toBe(expected);
+    } finally {
+      dir.cleanup();
+    }
+  });
+
   test("a failing validation prints only the error count and the exit status, never a rejected value", () => {
     const stdout = `3 models\n2 errors, 0 warnings -> report\nERROR status: '${address}' is not one of the allowed values\nERROR notes: '${address}' is too long\n`;
     const { status, output, temp } = runValidate(stdout, "", 1);
