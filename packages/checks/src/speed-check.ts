@@ -70,13 +70,14 @@ export interface RawTraceReading {
   forcedReflowPrePaint: number;
   controlsMatched: boolean;
   postFcpTasks: PostFcpTask[];
-  /** True when the trace had no start mark for the page and its start was worked out from the first paint. */
+  /** True when the trace had no start mark for the page and its start was worked out from its load event. */
   startRecovered: boolean;
 }
 
-/** The page's own `performance` times, in ms from its start. */
+/** The page's own navigation times, in ms from its start, and the frame it loaded in. */
 export interface PageTimes {
-  fcpMs: number | null;
+  mainFrameId: string;
+  loadEventStartMs: number;
   responseStartMs: number;
 }
 
@@ -255,18 +256,20 @@ function topLevelSpans(events: readonly TraceEvent[]): TraceEvent[] {
 }
 
 /**
- * On GitHub's Linux machines full Chrome sometimes leaves out the page's own start mark but still records its paint.
+ * On GitHub's Linux machines full Chrome sometimes leaves out the page's own start mark.
  * Any other mark in the trace belongs to a blank document, often in another process, so it never stands in.
- * Chrome rounds the paint's `startTime` up to 4 ms, so the result is at most 4 ms early.
+ * Blank documents in other frames fire load events too, some before the page's, hence the frame check.
  */
 function recoverStart(
   events: readonly TraceEvent[],
   pageTimes: PageTimes | undefined,
 ): Pick<TraceEvent, "pid" | "tid" | "ts"> | undefined {
-  const fcpMs = pageTimes?.fcpMs ?? null;
-  const [paint, ...others] = events.filter((e) => e.name === "firstContentfulPaint");
-  if (fcpMs === null || !paint || others.length > 0) return undefined;
-  return { pid: paint.pid, tid: paint.tid, ts: paint.ts - fcpMs * 1000 };
+  if (!pageTimes || !(pageTimes.loadEventStartMs > 0)) return undefined;
+  const [load, ...others] = events.filter(
+    (e) => e.name === "loadEventStart" && e.args?.frame === pageTimes.mainFrameId,
+  );
+  if (!load || others.length > 0) return undefined;
+  return { pid: load.pid, tid: load.tid, ts: load.ts - pageTimes.loadEventStartMs * 1000 };
 }
 
 export function analyzeTrace(
@@ -282,7 +285,7 @@ export function analyzeTrace(
   );
   const start = ownMark ?? recoverStart(events, pageTimes);
   if (!start) {
-    throw new MissingLcpError(navUrl, "no start mark recorded for the page, and its first paint cannot replace it");
+    throw new MissingLcpError(navUrl, "no start mark recorded for the page, and its load event cannot replace it");
   }
 
   const { pid, tid, ts: navTs } = start;
@@ -597,12 +600,13 @@ async function measureOne(browser: Browser, url: string, isCal: boolean) {
           })()`,
         );
 
-    const pageTimes = await page.evaluate<PageTimes>(
-      `({
-        fcpMs: performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? null,
-        responseStartMs: performance.getEntriesByType("navigation")[0].responseStart,
-      })`,
+    const { frameTree } = await cdp.send("Page.getFrameTree");
+    const navTimes = await page.evaluate<Omit<PageTimes, "mainFrameId">>(
+      `(({ loadEventStart, responseStart }) => ({ loadEventStartMs: loadEventStart, responseStartMs: responseStart }))(
+        performance.getEntriesByType("navigation")[0],
+      )`,
     );
+    const pageTimes = { mainFrameId: frameTree.frame.id, ...navTimes };
 
     return { ...dom, ...analyzeTrace(traceEvents, url, !isCal, pageTimes) };
   } finally {

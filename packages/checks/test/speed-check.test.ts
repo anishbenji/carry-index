@@ -168,8 +168,10 @@ describe("speed-check trace analysis and evaluation", () => {
 
   describe("when the trace has no start mark for the page itself", () => {
     // Shaped like the misses saved on GitHub: the empty tab's mark in process 1, the page and its paint in process 2,
-    // and another blank document's mark in process 2 between the page's start (1000 ms) and its paint (1100 ms).
+    // and another blank document's mark and load event in process 2 between the page's start (1000 ms) and its paint.
     const inProcess = (pid: number, e: TraceEvent): TraceEvent => ({ ...e, pid, tid: pid });
+    const loadEvent = (tsMs: number, frame: string) =>
+      inProcess(2, { ...ev("loadEventStart", "R", tsMs), args: { frame } });
     const blankMark = { documentLoaderURL: "", isLoadingMainFrame: true };
     const pageEvents = [
       ev("ResourceSendRequest", "I", 1010, undefined, undefined, { requestId: "1", url: URL }),
@@ -180,12 +182,14 @@ describe("speed-check trace analysis and evaluation", () => {
     ].map((e) => inProcess(2, e));
     const missedMark: TraceEvent[] = [
       inProcess(1, ev("navigationStart", "R", 999, undefined, undefined, blankMark)),
-      inProcess(2, ev("navigationStart", "R", 1090, undefined, undefined, blankMark)),
+      inProcess(2, ev("navigationStart", "R", 1040, undefined, undefined, blankMark)),
+      loadEvent(1045, "blank"),
+      loadEvent(1080, "page"),
       ...pageEvents,
     ];
-    const pageTimes = { fcpMs: 100, responseStartMs: 18 };
+    const pageTimes = { mainFrameId: "page", loadEventStartMs: 80, responseStartMs: 18 };
 
-    it("works the start out from the paint and reads the same as with the mark", () => {
+    it("works the start out from the page's load event and reads the same as with the mark", () => {
       const ownMark = inProcess(2, ev("navigationStart", "R", 1000, undefined, undefined, { documentLoaderURL: URL }));
       const withMark = analyzeTrace([ownMark, ...missedMark], URL, true, pageTimes);
       expect(withMark.startRecovered).toBe(false);
@@ -199,13 +203,21 @@ describe("speed-check trace analysis and evaluation", () => {
       expect(analyzeTrace(noResponse, URL, true, pageTimes).wallLcpAfterTtfbMs).toBe(82);
     });
 
-    it("fails naming the start mark, never using another document's, when the paint cannot give the start", () => {
-      const read = (events: TraceEvent[], fcpMs: number | null) => () =>
-        analyzeTrace(events, URL, true, { ...pageTimes, fcpMs });
-      expect(read(missedMark, null)).toThrow(/start mark/);
-      expect(read(missedMark, null)).toThrow(MissingLcpError);
-      const secondPaint = inProcess(1, ev("firstContentfulPaint", "R", 1050));
-      expect(read([...missedMark, secondPaint], 100)).toThrow(/start mark/);
+    it("recovers a calibration load, whose trace ends before any paint", () => {
+      const noPaint = missedMark.filter((e) => !/ContentfulPaint/.test(e.name));
+      const r = analyzeTrace(noPaint, URL, false, pageTimes);
+      expect(r.startRecovered).toBe(true);
+      expect(r.totalBlinkMs).toBe(40);
+    });
+
+    it("fails naming the start mark, never using another document's, when the load event cannot give the start", () => {
+      const read = (events: TraceEvent[], loadEventStartMs: number) => () =>
+        analyzeTrace(events, URL, true, { ...pageTimes, loadEventStartMs });
+      const noPageLoad = missedMark.filter((e) => e.args?.frame !== "page");
+      expect(read(noPageLoad, 80)).toThrow(/start mark/);
+      expect(read(noPageLoad, 80)).toThrow(MissingLcpError);
+      expect(read([...missedMark, loadEvent(1090, "page")], 80)).toThrow(/start mark/);
+      expect(read(missedMark, 0)).toThrow(/start mark/);
     });
   });
 
