@@ -670,6 +670,26 @@ describe("ListingPage", () => {
 });
 
 describe("BagPage", () => {
+  it("links every bag, with or without a list of sources, to an email to the public alias that names it", () => {
+    for (const references of [
+      FROM_CATALOGUE.references,
+      { ...FROM_CATALOGUE.references, reviews: [], launchCoverage: [] },
+    ]) {
+      for (const model of CATALOGUE.models) {
+        const { root, done } = mount(() => <BagPage model={model} drawing={undefined} references={references} />);
+        try {
+          const links = [...root.querySelectorAll('a[href^="mailto:"]')];
+          expect(links.map(text)).toEqual(["Suggest a correction"]);
+          const url = new URL(links[0]?.getAttribute("href") as string);
+          expect(url.pathname).toBe("hello@carryjournal.com");
+          expect([...url.searchParams]).toEqual([["subject", `Correction: ${model.name}`]]);
+        } finally {
+          done();
+        }
+      }
+    }
+  });
+
   it("names the bag and its maker, shows its spec sheet and tables every build's public facts", () => {
     const model = CATALOGUE.models[0];
     if (!model) throw new Error("fixture has no model");

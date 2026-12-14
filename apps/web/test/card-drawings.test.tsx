@@ -18,14 +18,11 @@ const drawing = {
   iso: { src: "/drawings/synthetic/sketch/iso.svg", width: 90, height: 100 },
 } satisfies DrawingSet;
 
-it.each([undefined, "slim", "without-glance", "compact"] as const)(
-  "renders every available view, ordered and reserved, in %s listing cards",
-  (treatment) => {
+it.each([false, true])(
+  "renders every available view, ordered and reserved, on a listing card with version filters=%s",
+  (filtered) => {
     const root = document.createElement("div");
-    const dispose = render(
-      () => <Card model={model} drawing={drawing} pxPerMm={0.4} {...(treatment ? { treatment } : {})} />,
-      root,
-    );
+    const dispose = render(() => <Card model={model} drawing={drawing} pxPerMm={0.4} filtered={filtered} />, root);
     const images = [...root.querySelectorAll<HTMLImageElement>(".draw img")];
     expect(images.map((img) => img.getAttribute("src"))).toEqual([
       "/drawings/synthetic/sketch/front.svg",
@@ -101,7 +98,7 @@ it("keeps a named drawing group and focuses it only while it overflows", () => {
 it("renders a lone back view without requiring a three-quarter partner", () => {
   const root = document.createElement("div");
   const { iso: _iso, ...three } = drawing;
-  const dispose = render(() => <Card model={model} drawing={three} pxPerMm={0.4} treatment="compact" />, root);
+  const dispose = render(() => <Card model={model} drawing={three} pxPerMm={0.4} filtered />, root);
   expect(root.querySelectorAll(".draw img")).toHaveLength(3);
   expect([...root.querySelectorAll(".vlab")].map((el) => el.textContent)).toEqual(["Front", "Side", "Back"]);
   dispose();
@@ -116,7 +113,7 @@ it("orders scaled and extra views before the final perspective regardless of inp
     side: drawing.side,
     front: drawing.front,
   };
-  const dispose = render(() => <Card model={model} drawing={five} pxPerMm={0.4} treatment="compact" />, root);
+  const dispose = render(() => <Card model={model} drawing={five} pxPerMm={0.4} filtered />, root);
   expect([...root.querySelectorAll(".vlab")].map((el) => el.textContent)).toEqual([
     "Front",
     "Side",

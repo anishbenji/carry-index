@@ -1,5 +1,6 @@
 import type { PublicCatalogue, PublicModel } from "@cj/schema";
 import { renderToString } from "@solidjs/web";
+import type { LaterBags } from "./BackpacksPage.tsx";
 import { BackpacksPage } from "./BackpacksPage.tsx";
 import { BagsPage } from "./BagsPage.tsx";
 import { ABOUT_PATH, LEARN_PATH, SOURCES_PATH } from "./content-routes.ts";
@@ -27,7 +28,7 @@ export type StaticPage =
       drawings: Readonly<Record<string, DrawingSet>>;
       drawingScales?: DrawingScales | undefined;
       references?: PublicCatalogue["references"] | undefined;
-      treatment?: "slim" | "without-glance" | "compact";
+      later?: LaterBags | undefined;
     }
   | { kind: "bags"; models: readonly PublicModel[]; brief?: boolean }
   | {

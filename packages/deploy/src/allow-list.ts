@@ -1,5 +1,7 @@
 import { createHash } from "node:crypto";
 import { fitSchema } from "@cj/schema";
+import { z } from "zod";
+import { checkCard } from "./card-tree.ts";
 import { isPlainIco, isPlainPng } from "./icons.ts";
 import { hasUnknownNamedReference } from "./named-refs.ts";
 import type { Rule } from "./problems.ts";
@@ -154,7 +156,37 @@ function isFitData(bytes: Uint8Array): boolean {
   );
 }
 
-/** The canonical bytes of a fit file: `JSON.stringify` of the value that was validated (S5-1). */
+const build = z.string().regex(/^[0-9a-f]{8}$/);
+const text = z.string();
+/**
+ * The two data files of a list too long for its page's HTML (ADR-0056 amendment; `apps/web/build/later-cards.ts`), each
+ * closed, so no other JSON ships at their paths: what the filters read of each bag, and the cards, which may hold only
+ * what `card-tree.ts` lists.
+ */
+const LATER_INDEX = z.strictObject({
+  build,
+  rows: z.array(z.tuple([text, text, z.array(z.tuple([text, text, text]))])),
+});
+const LATER_DATA = z.strictObject({
+  build,
+  cards: z.array(
+    z.unknown().refine((card) => {
+      try {
+        checkCard(card);
+        return true;
+      } catch {
+        return false;
+      }
+    }),
+  ),
+});
+
+const isLater =
+  (schema: z.ZodType) =>
+  (bytes: Uint8Array): boolean =>
+    schema.safeParse(json(bytes)?.value).success && !hasDuplicateKeys(utf8(bytes) ?? "");
+
+/** The canonical bytes of a data file: `JSON.stringify` of the value that was validated (S5-1). */
 function canonicalJson(bytes: Uint8Array): Uint8Array {
   return new TextEncoder().encode(JSON.stringify(json(bytes)?.value));
 }
@@ -172,6 +204,18 @@ export const ALLOW_LIST: readonly AllowListRow[] = [
     path: /^data\/fit\/[a-z0-9-]+\.json$/,
     accepts: isJson,
     validate: { rule: "fit-data-invalid", accepts: isFitData },
+    canonical: canonicalJson,
+  },
+  {
+    kind: "later cards' index",
+    path: /^assets\/later-index-[0-9a-f]{8}\.json$/,
+    accepts: isLater(LATER_INDEX),
+    canonical: canonicalJson,
+  },
+  {
+    kind: "later cards' data",
+    path: /^assets\/later-data-[0-9a-f]{8}\.json$/,
+    accepts: isLater(LATER_DATA),
     canonical: canonicalJson,
   },
   { kind: "fixed file", path: /^_headers$/, accepts: isUtf8 },

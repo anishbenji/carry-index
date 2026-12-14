@@ -60,6 +60,57 @@ describe("T3 only allow-listed files upload", () => {
     expect(await problemsFor({})).toEqual([]);
   });
 
+  const index = { build: "0123abcd", rows: [["pack", "fuhmwpe", [["pack-20l", "", "20"]]]] };
+  const card = (...inside: unknown[]) => ["li", { class: "card", id: "bag-pack" }, ...inside];
+  const cards = [card(["a", { href: "/bags/pack" }, "Pack"], ["img", { src: "/drawings/a/sketch/a.svg", alt: "" }])];
+  const data = { build: "0123abcd", cards };
+  test("T3 a large list's two data files are accepted", async () => {
+    expect(
+      await problemsFor({
+        "assets/later-index-0123abcd.json": JSON.stringify(index),
+        "assets/later-data-0123abcd.json": JSON.stringify(data),
+      }),
+    ).toEqual([]);
+  });
+  test.each([
+    ["assets/later-index-0123abcd.json", "another file's shape", JSON.stringify(data)],
+    ["assets/later-index-0123abcd.json", "a field of its own", JSON.stringify({ ...index, note: "x" })],
+    ["assets/later-index-0123abcd.json", "a key twice", `{"build":"x",${JSON.stringify(index).slice(1)}`],
+    ["assets/later-index-0123abcd.json", "no JSON", "<!doctype html>"],
+    ["assets/later-data-0123abcd.json", "another file's shape", JSON.stringify(index)],
+    ["assets/later-data-0123abcd.json", "a field of its own", JSON.stringify({ ...data, x: 1 })],
+  ])("T3 %s holding %s is refused", async (path, _what, content) => {
+    expect(await problemsFor({ [path]: content })).toEqual([{ path, rule: "bad-content" }]);
+  });
+  test.each([
+    ["an element off the list", ["button", { title: "x" }, "x"]],
+    ["an attribute off the list", ["p", { onclick: "x()" }]],
+    ["a script address", ["a", { href: "javascript:x()" }]],
+    ["another host's address", ["a", { href: "//example.com" }]],
+    ["an address a browser reads as another host's", ["a", { href: "/\\example.com" }]],
+    ["an address with a line break in it", ["a", { href: "/\n/example.com" }]],
+    ["another host's picture", ["img", { src: "https://example.com/a.svg" }]],
+    ["a button as an input", ["input", { type: "submit" }]],
+    ["something inside a picture", ["img", { src: "/a.svg" }, "x"]],
+    ["a value that is no text", ["p", { id: 1 }]],
+    ["an element with no attributes", ["p"]],
+    ["a number for text", 1],
+    ["the fault one level down", ["p", {}, ["p", {}, ["style", {}, "x"]]]],
+  ])("T3 card data holding %s is refused", async (_what, inside) => {
+    const path = "assets/later-data-0123abcd.json";
+    const content = JSON.stringify({ ...data, cards: [...cards, card(inside)] });
+    expect(await problemsFor({ [path]: content })).toEqual([{ path, rule: "bad-content" }]);
+  });
+  test("T3 card data holding something other than a card is refused", async () => {
+    const path = "assets/later-data-0123abcd.json";
+    const content = JSON.stringify({ ...data, cards: [["p", { id: "bag-pack" }, "x"]] });
+    expect(await problemsFor({ [path]: content })).toEqual([{ path, rule: "bad-content" }]);
+  });
+  test("T3 other JSON under assets/ has no row", async () => {
+    const path = "assets/later-cards-0123abcd.json";
+    expect(await problemsFor({ [path]: JSON.stringify(index) })).toMatchObject([{ path }]);
+  });
+
   test("T3 the planned fixed files and a lower-case page in a section folder are accepted", async () => {
     expect(
       await problemsFor({

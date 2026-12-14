@@ -38,6 +38,7 @@ import {
   usedBy,
 } from "./listing-view.ts";
 import { Litres, PerLitre, PerLitreRange, VolumeSpread, Weight, WeightSpread } from "./measures.tsx";
+import { CONTACT_ALIAS } from "./notes.tsx";
 import { BAGS_PATH, bagPath, HOME_PATH, LISTING_PATH, versionId } from "./routes.ts";
 import { SkipTarget } from "./SkipTarget.tsx";
 import { compareSortValues, distinctOptions } from "./scripts/sort-filter.ts";
@@ -834,8 +835,8 @@ export function RefList(props: {
 
 /**
  * A bag page: the summary line, the spec sheet (the full card), for a model with more than one build the Builds table,
- * and the reviews and sources the card's lines cite. A one-build page has no table: its one build's figures are already
- * in the spec sheet. The rank comes from the listing selection.
+ * the reviews and sources the card's lines cite, and a link that emails a correction (ADR-0033). A one-build page has no
+ * table: its one build's figures are already in the spec sheet. The rank comes from the listing selection.
  */
 export function BagPage(props: {
   model: PublicModel;
@@ -944,6 +945,11 @@ export function BagPage(props: {
           <RefList id="ref-launch" title={LAUNCH_TITLE} items={cited.launchCoverage} />
         </section>
       </Show>
+      <p class="fix">
+        <a href={`mailto:${CONTACT_ALIAS}?subject=${encodeURIComponent(`Correction: ${props.model.name}`)}`}>
+          Suggest a correction
+        </a>
+      </p>
       <p class="back">
         <a href={LISTING_PATH}>All backpacks</a>
       </p>

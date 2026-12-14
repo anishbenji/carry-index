@@ -1,6 +1,7 @@
 /**
  * The directory and backpack listing's filters and sort, and the button that applies a shared link's (ADR-0056). Volume pills reuse the build-time markup; the other groups are built from the rows' data.
  */
+import { LARGE, laterCards, waitingView } from "./later-off.ts";
 import type { State } from "./listing-rules.ts";
 import { compare, format, parse, passes, plan, read, SORT, volumeLabel } from "./listing-rules.ts";
 
@@ -51,7 +52,10 @@ const stateOf = (chosen: Chosen, sort: string): State | undefined =>
   // `read`, not `parse`, whose length limit is for links: this one is longer than the link it came from.
   read(`?${KEYS.map((key) => `${key}=${chosen[key].join()}`).join("&")}&sort=${sort}`);
 
-/** Wires the directory. */
+/**
+ * Wires the directory. A large list's page leaves some cards out (`later-cards.ts`); all that deals with them is under
+ * `LARGE`, so the script of a short list is built without it.
+ */
 export function initDirectory(doc: Document): void {
   const bar = doc.querySelector<HTMLElement>("[data-facets]");
   const view = doc.defaultView;
@@ -72,7 +76,8 @@ export function initDirectory(doc: Document): void {
     }
   }
   const chartMarks = backpacks ? [...doc.querySelectorAll<SVGElement>(".chart [data-m]")] : [];
-  const rows = [...list.querySelectorAll<HTMLElement>("[data-model]")].map((el) => {
+  const later = LARGE ? laterCards(doc) : undefined;
+  const rowOf = (el: HTMLElement) => {
     const inner = [...el.querySelectorAll<HTMLElement>("[data-vol]")];
     const versions = (inner.length > 0 ? inner : [el]).map((part) => ({
       el: part,
@@ -85,7 +90,10 @@ export function initDirectory(doc: Document): void {
     const table = model ? comparison.get(model) : undefined;
     const panes = [...el.querySelectorAll<HTMLElement>("[data-bp]")];
     return { el, versions, jump, table, panes };
-  });
+  };
+  const rows = [...list.querySelectorAll<HTMLElement>("[data-model]")].map(rowOf);
+  // False while `rows` lacks the later bags: nothing can be counted until then.
+  let counted = !LARGE || !later;
   const passing = (st: State | undefined): boolean[][] =>
     rows.map((row) => row.versions.map((version) => !st || passes(st, version.tokens, version.vol)));
   const matching = (chosen: Chosen): number => passing(stateOf(chosen, "")).filter((m) => m.includes(true)).length;
@@ -106,11 +114,14 @@ export function initDirectory(doc: Document): void {
     return link;
   };
   // The bag an address ending in `#bag-…` names, whose own page is linked while the list leaves it out.
-  const target = doc.getElementById(view.location.hash.slice(1))?.closest<HTMLElement>("[data-model]");
+  const target = doc
+    .getElementById(view.location.hash.slice(1))
+    ?.closest<HTMLElement>(LARGE ? ".card" : "[data-model]");
   const targetLink = target?.querySelector("a");
   const instead = targetLink && beside(targetLink.textContent ?? "", targetLink.href);
   const showAll = beside("Show all", view.location.pathname);
 
+  let waiting: ReturnType<typeof waitingView> | undefined;
   /** Shows the list as chosen. */
   const commit = (): void => {
     if (backpacks) delete doc.documentElement.dataset.hold;
@@ -184,6 +195,7 @@ export function initDirectory(doc: Document): void {
     } catch {
       // Safari refuses a burst of address changes; the list is right and the next change writes the address.
     }
+    if (LARGE) waiting?.drawn();
   };
 
   const from = panel.querySelector<HTMLInputElement>("#volume-from");
@@ -206,7 +218,7 @@ export function initDirectory(doc: Document): void {
   };
   let paint: (() => void) | undefined;
   const change = (): void => {
-    commit();
+    if (!(LARGE && waiting?.waits())) commit();
     paint?.();
   };
 
@@ -235,9 +247,10 @@ export function initDirectory(doc: Document): void {
     });
   }
 
+  let addGroups: (() => void) | undefined;
   /** Fills the panel: a fieldset of pills per key, then the sort. Returns what brings it up to date. */
   const build = (): (() => void) => {
-    const groups = KEYS.map((key) => {
+    const groupOf = (key: Key) => {
       const letter = key.charAt(0);
       const stored = rows.flatMap((row) => row.versions.flatMap((version) => version.tokens.split(" ")));
       const values = inOrder(key, [
@@ -275,7 +288,7 @@ export function initDirectory(doc: Document): void {
             ...chosen,
             [key]: had ? chosen[key].filter((other) => other !== value) : inOrder(key, [...chosen[key], value]),
           };
-          if (!typed)
+          if (!typed && (!LARGE || counted))
             chosen = {
               ...chosen,
               volume: chosen.volume.filter((value) => matching({ ...chosen, volume: [value] }) > 0),
@@ -287,7 +300,8 @@ export function initDirectory(doc: Document): void {
       });
       box.append(...pills.map(({ pill }) => pill));
       return { key, box, pills };
-    });
+    };
+    const groups = (LARGE && !counted ? (["volume"] as const) : KEYS).map(groupOf);
 
     const field = doc.createElement("div");
     field.className = "control-field";
@@ -310,6 +324,12 @@ export function initDirectory(doc: Document): void {
     });
     field.append(name, select);
     panel.append(...groups.map(({ box }) => box), field);
+    if (LARGE && !counted)
+      addGroups = () => {
+        const added = KEYS.filter((key) => key !== "volume").map(groupOf);
+        groups.unshift(...added);
+        volumeBox.before(...added.map(({ box }) => box));
+      };
 
     return () => {
       for (const { key, box, pills } of groups) {
@@ -319,8 +339,9 @@ export function initDirectory(doc: Document): void {
         const useful = found.filter((n) => n > 0).length > 1 && found.some((n) => n > 0 && n < all);
         pills.forEach(({ value, pill }, i) => {
           const pressed = chosen[key].includes(value) && !(key === "volume" && typed);
-          pill.textContent = `${label(key, value)} (${found[i]})`;
+          if (!LARGE || counted) pill.textContent = `${label(key, value)} (${found[i]})`;
           pill.setAttribute("aria-pressed", String(pressed));
+          if (LARGE && !counted) return;
           pill.hidden = !pressed && !(useful && found[i] !== 0);
         });
         box.hidden = key !== "volume" && pills.every(({ pill }) => pill.hidden);
@@ -332,6 +353,7 @@ export function initDirectory(doc: Document): void {
 
   const setOpen = (open: boolean): void => {
     if (open) {
+      if (LARGE) later?.count();
       paint ??= build();
       paint();
     }
@@ -359,6 +381,10 @@ export function initDirectory(doc: Document): void {
     }
     swap(false);
     setOpen(true);
+    if (LARGE && waiting?.waits()) {
+      openButton.focus({ preventScroll: true });
+      return;
+    }
     commit();
     openButton.focus({ preventScroll: true });
     view.scrollTo({ top, behavior: "instant" });
@@ -370,4 +396,50 @@ export function initDirectory(doc: Document): void {
   bar.hidden = false;
   bar.dataset.ready = "";
   if (valid) swap(true);
+
+  if (LARGE && later) {
+    const draw = (): void => {
+      commit();
+      paint?.();
+    };
+    waiting = waitingView(doc, {
+      later,
+      count,
+      home: openButton,
+      commit: draw,
+      current() {
+        const now = [chosen, sort, from.value, to.value, typed] as const;
+        return () => {
+          [chosen, sort, from.value, to.value, typed] = now;
+          message();
+          paint?.();
+        };
+      },
+    });
+    later.start({
+      index(entries, found) {
+        found.forEach(([slug, tokens, versions], i) => {
+          const el = entries[i];
+          if (!el) return;
+          rows.push({
+            el,
+            versions: versions.map(([version, own, vol]) => ({ el, slug: version, tokens: `${tokens} ${own}`, vol })),
+            jump: undefined,
+            table: comparison.get(slug),
+            panes: [],
+          });
+        });
+        counted = true;
+        addGroups?.();
+        paint?.();
+      },
+      joined() {
+        rows.forEach((row, i) => {
+          rows[i] = rowOf(doc.getElementById(row.el.id) ?? row.el);
+        });
+        waiting?.joined();
+      },
+      press: () => waiting?.load(),
+    });
+  }
 }
