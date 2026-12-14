@@ -62,16 +62,17 @@ const OPENING_KIND = {
   roll_top: ["Roll top", /roll/i],
 } as const;
 
-export function openingFact(build: PublicBuild) {
+/** How the build opens; `ours` when that is our own assessment, which the page then says. */
+export function openingFact(build: PublicBuild): { text: string | null; sources: CardCredit[]; ours?: true } {
   const old = build.opening;
   const incoming = build.card?.opens;
-  if (!incoming?.source) return { text: old, sources: old && build.openingSource ? [build.openingSource] : [] };
+  if (!incoming || (old && !incoming.source)) {
+    return { text: old, sources: old && build.openingSource ? [build.openingSource] : [] };
+  }
   const [kind, named] = OPENING_KIND[incoming.value];
-  if (!old || !build.openingSource) {
-    return {
-      text: named.test(incoming.words) ? incoming.words : `${kind} · ${incoming.words}`,
-      sources: [incoming.source],
-    };
+  if (!old || !build.openingSource || !incoming.source) {
+    const text = named.test(incoming.words) ? incoming.words : `${kind} · ${incoming.words}`;
+    return incoming.source ? { text, sources: [incoming.source] } : { text, sources: [], ours: true };
   }
   const comparable = (text: string) => text.toLowerCase().replace(/(\d+)\s*degrees?\b/g, "$1°");
   const before = comparable(old);

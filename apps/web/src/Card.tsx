@@ -764,7 +764,10 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
             <dt>Opening</dt>
             <dd>
               {opening()}
-              <Show when={facts.opening.sources.length > 0} fallback={<Unverified when />}>
+              <Show
+                when={facts.opening.sources.length > 0}
+                fallback={facts.opening.ours ? <span class="sub"> our assessment</span> : <Unverified when />}
+              >
                 <For each={facts.opening.sources}>
                   {(source) => <Per source={source} what="opening" build={props.subject} credit={props.bag} />}
                 </For>
