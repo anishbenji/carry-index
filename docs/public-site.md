@@ -811,8 +811,9 @@ renders every page and fails on the noun, allowing only the verb phrases it list
 - `bun run lighthouse` (`packages/checks/src/cli/lighthouse.ts`, budgets in `packages/checks/src/lighthouse.ts`):
   Lighthouse CI, mobile profile, three runs each of the home page, `/learn`, the listing, `/backpacks`, `/backpacks/uhmwpe`, the directory (`/bags`), `/bags/evergoods-civic-travel-bag-26l` and `/fabrics/ultra` (all text-led),
   every budget judged on each page's representative run (Lighthouse CI's pick), except server response when given
-  both `--warn-speed-budgets live` and `--base-url` (at least 2 of the 3 runs under 100 ms and all 3 under 500 ms,
-  `docs/adr/amendments/0017-live-server-response.md`): Accessibility, Best Practices and SEO 100, Performance 95 or
+  both `--warn-speed-budgets live` and `--base-url` (at least 2 of the 3 runs cached with `cf-cache-status: HIT` and
+  all 3 under 500 ms, warning when fewer than 2 are under 100 ms,
+  `docs/adr/amendments/0017-live-server-response-cache.md`): Accessibility, Best Practices and SEO 100, Performance 95 or
   more, server response under 100 ms, CLS 0, the blocking-time and LCP minus TTFB budgets, and
   2 or fewer requests before LCP on text-led pages, 3 or fewer on image-led ones. With no argument it serves the
   sealed build on 127.0.0.1:8828 (run `bun run build` first) and fails on every budget; `--warn-speed-budgets main|live` or `--base-site <file> [--base-root <dir>]` downgrades only text-led LCP minus TTFB (under 100 ms) and content-page total blocking time (under 50 ms) to warnings with GitHub annotations (`docs/adr/amendments/0017-two-speed-budgets-warn.md`; per page from what Chromium actually loaded with `--base-site`, `docs/adr/amendments/0017-speed-budgets-page-by-page.md`; and with `--base-root`, a changed page that fails either budget runs five alternating paired rounds against base on 127.0.0.1:8829 and fails only when its median misses the budget and is more than 20 ms above base, `docs/adr/amendments/0017-speed-budgets-compare-base.md`), while every other check keeps failing. With `--base-url https://<host> --built <folder>` it
