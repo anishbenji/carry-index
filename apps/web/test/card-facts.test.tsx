@@ -60,13 +60,20 @@ it("renders sourced checklist values in both cards and credits in the bag's vers
       ["Load lifters", "No"],
       ["Frame sheet", "Yes · HDPE"],
       ["Bottle pockets", "None"],
+      ["Hidden pocket", "Yes · passport"],
     ]);
     expect(rows(bag)).toEqual(rows(listing));
+    for (const root of [listing, bag]) {
+      const own = [...root.querySelectorAll(".card-checklist > div")].filter((row) =>
+        row.textContent?.includes("our assessment"),
+      );
+      expect(own.map((row) => row.querySelector("dt")?.textContent)).toEqual(["Hidden pocket"]);
+    }
     expect(listing.querySelectorAll(".card-checklist a")).toHaveLength(0);
     const citations = [...bag.querySelectorAll(".card-checklist dd")].map((dd) =>
       [...dd.querySelectorAll("a")].map((a) => a.getAttribute("href")),
     );
-    expect(citations).toEqual(credits.map(({ url, archived }) => [url, archived]));
+    expect(citations).toEqual([...credits.map(({ url, archived }) => [url, archived]), []]);
     for (const href of citations.flat()) expect(cardHrefs(model)).toContain(href);
   } finally {
     disposeBag();

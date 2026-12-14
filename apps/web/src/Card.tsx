@@ -144,7 +144,7 @@ export function cardHrefs(model: PublicModel): string[] {
     for (const src of [...shown, b.laptopInches && b.laptopSource, b.madeIn?.source, b.priceSource, ...extras]) {
       if (src) hrefs.push(src.url, src.archived);
     }
-    for (const { source } of checklistRows(b)) hrefs.push(source.url, source.archived);
+    for (const { source } of checklistRows(b)) hrefs.push(source?.url, source?.archived);
   }
   for (const photo of model.photos ?? []) hrefs.push(photo.credit_url);
   return hrefs.filter((h): h is string => Boolean(h)).map(externalHref);
@@ -640,7 +640,11 @@ function Checklist(props: { rows: readonly ChecklistRow[]; subject: string; bag:
             <dt>{row.label}</dt>
             <dd>
               {row.text}
-              <Per source={row.source} what={row.label.toLowerCase()} build={props.subject} credit={props.bag} />
+              <Show when={row.source} fallback={<span class="sub"> our assessment</span>}>
+                {(source) => (
+                  <Per source={source()} what={row.label.toLowerCase()} build={props.subject} credit={props.bag} />
+                )}
+              </Show>
             </dd>
           </div>
         )}
