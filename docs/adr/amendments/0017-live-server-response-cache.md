@@ -46,7 +46,7 @@ fails.
 A lasting slowdown of 100 to 499 ms on cached pages no longer fails the check. The 9 Dec amendment turned down a warning
 because an always-slow server would pass. For this site, every public page is a small static file (the deploy rules
 allow static files only, [ADR-0049](../0049-privacy-wall-seal.md)), and the live size check already fails any page
-served uncompressed or oversized. A slowdown of 100 to 499 ms while cached can only come from Cloudflare or the network,
+served uncompressed or oversized. A slowdown of 100 to 499 ms while cached could realistically only come from Cloudflare or the network,
 and failing a deploy cannot fix it. Warnings are read after each deploy and on the daily run, and repeated warnings on
 the same page (three runs in a row) are brought to the owner. Until real-visitor speed reports exist (retested from
 10 Jan 2027), nothing else measures this.
