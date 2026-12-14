@@ -1,0 +1,1 @@
+No change to the site. The repository README now describes both apps, the tracked folders, setup commands and checks, and where plans and decisions live. The agent notes no longer say the README describes the retired workflow.
