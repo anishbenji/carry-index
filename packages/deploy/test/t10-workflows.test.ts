@@ -3825,7 +3825,9 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
 
   test("every browser-tests shard has a weight above zero, so none passes without running a test", () => {
     const steps = job("ci.yml", "browser-tests").steps ?? [];
-    const weights = String(steps[steps.length - 1]?.env?.PWTEST_SHARD_WEIGHTS).split(":").map(Number);
+    const weights = String(steps[steps.length - 1]?.env?.PWTEST_SHARD_WEIGHTS)
+      .split(":")
+      .map(Number);
     expect(weights).toHaveLength(shards().length);
     for (const weight of weights) expect(weight).toBeGreaterThan(0);
   });
