@@ -3816,8 +3816,18 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
   test("each browser-tests shard passes its shard to the end-to-end gate as data", () => {
     const steps = job("ci.yml", "browser-tests").steps ?? [];
     const tests = steps[steps.length - 1];
-    expect(tests?.env).toStrictEqual({ SHARD: expr("matrix.shard") });
+    expect(tests?.env).toStrictEqual({
+      SHARD: expr("matrix.shard"),
+      PWTEST_SHARD_WEIGHTS: "160:168:141:135:89",
+    });
     expect(tests?.run ?? "").not.toMatch(/\$\{\{/);
+  });
+
+  test("every browser-tests shard has a weight above zero, so none passes without running a test", () => {
+    const steps = job("ci.yml", "browser-tests").steps ?? [];
+    const weights = String(steps[steps.length - 1]?.env?.PWTEST_SHARD_WEIGHTS).split(":").map(Number);
+    expect(weights).toHaveLength(shards().length);
+    for (const weight of weights) expect(weight).toBeGreaterThan(0);
   });
 
   test("nothing under apps/web/dist is tracked, so each job's build is the only build it tests", () => {
