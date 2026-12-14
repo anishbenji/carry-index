@@ -659,7 +659,7 @@ describe("ListingPage", () => {
         "/fabrics/graflyte#numbers",
         "/fabrics/uhmwpe#house",
       ]);
-      // Safari drops list semantics on unstyled lists unless role="list" is set.
+      // Safari drops list semantics on "list-style: none" lists unless role="list" is set.
       const lists = [...root.querySelectorAll("ol, ul")];
       expect(lists.length).toBeGreaterThan(1);
       for (const list of lists) expect(list.getAttribute("role"), list.className).toBe("list");
@@ -872,7 +872,7 @@ describe("BagPage", () => {
           ],
         ],
       ]);
-      // Safari drops list semantics on unstyled lists unless role="list" is set.
+      // Safari drops list semantics on "list-style: none" lists unless role="list" is set.
       const lists = [...root.querySelectorAll("ol, ul")];
       expect(lists.length).toBeGreaterThan(1);
       for (const list of lists) expect(list.getAttribute("role"), list.className).toBe("list");

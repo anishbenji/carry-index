@@ -2150,10 +2150,11 @@ describe("T10 a text file named as an image or font in a pull request's commits 
 describe("T10 the deploy job outlasts the gate's own worst case (after Neon N5 and N12)", () => {
   test("timeout-minutes is 100, above the gate's worst case on the rollback path plus the job's setup", () => {
     const deploy = job("deploy-public.yml", "deploy") as Job & { "timeout-minutes"?: number };
-    // Worst-case rollback path: 60 s API reads (3 retries + 2/4 s backoff), 5 convergence retries (2/4/6/8 s), 600 s Wrangler cap.
+    // Worst-case rollback path: 60 s API reads (3 tries, 2/4 s backoff), 5 convergence tries (2/4/6/8 s), 600 s Wrangler cap.
     const read = 60;
     const confirmedVersion = 3 * (2 * read) + 2 + 4;
     const confirmedSubdomain = 3 * read + 2 + 4;
+    // Four stale reads, two API-error pairs, then the last pair.
     const converged = 4 * read + 2 * (2 * read) + 2 * read + (2 + 4 + 6 + 8) + (2 + 4);
     const wrangler = 600;
     const worstSeconds =

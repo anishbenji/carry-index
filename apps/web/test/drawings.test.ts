@@ -92,6 +92,7 @@ const COMPACTED_TODAY = new Set([
   "wlh30",
 ]);
 
+// Independent of the build's converter, so the two cannot share a mistake.
 function absolutePoints(d: string): Array<{ cmd: string; pts: number[] }> {
   const tokens = d.match(/[MLQZmlqz]|[-+]?(?:\d+\.?\d*|\.\d+)/g) ?? [];
   const out: Array<{ cmd: string; pts: number[] }> = [];

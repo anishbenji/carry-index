@@ -31,7 +31,7 @@ for (const path of ["/backpacks", "/uhmwpe-backpacks"] as const) {
     test.setTimeout(420000);
     await page.setViewportSize({ width: info.project.name.startsWith("phone") ? 390 : 1280, height: 900 });
     await slowDrawingConnection(page);
-    // Retry a single blank up to twice to absorb real-time scroll jitter on loaded machines.
+    // A busy machine can blank one drawing by chance: after a run with blanks, run up to twice more.
     const misses: string[][] = [];
     for (let run = 1; run === 1 || (run <= 3 && misses.length > 0); run++) {
       const metrics = await scrollFresh(page, path);

@@ -774,6 +774,7 @@ const RULE_QUANTIFIERS: Readonly<Record<string, readonly string[]>> = {
   "idiom-answered-question": [String.raw`\s+`],
 };
 
+// The step counts below cannot see regex backtracking: a changed pattern needs a fresh look for it.
 const REVIEWED_PATTERNS: ReadonlyArray<[module: string, patterns: ReadonlyArray<[RegExp, readonly string[]]>]> = [
   [
     "copy-voice.ts",

@@ -90,6 +90,7 @@ export async function captureConsole<T>(run: () => Promise<T>): Promise<{ value:
   }
 }
 
+// A plain path hash can be guessed; it must never replace the gate's keyed one.
 export function unkeyedRef(path: string): string {
   return createHash("sha256").update(path).digest("hex").slice(0, 8);
 }

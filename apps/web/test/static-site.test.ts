@@ -633,7 +633,6 @@ describe("staticSite", () => {
         vi.useRealTimers();
       }
     };
-    // security.txt Expires must stay >=60 days ahead of build time.
     const expires = Date.parse(SECURITY_TXT_EXPIRES);
     const day = 86_400_000;
     const first = build(new Date(expires - 365 * day));

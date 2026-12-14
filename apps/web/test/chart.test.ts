@@ -260,6 +260,7 @@ describe("chartGeometry, slot angles (F-4)", () => {
           [ray.x1, ray.y1],
           [ray.x2, ray.y2],
         ] as const) {
+          // Ends are rounded to 0.1 px, which can turn a ray by up to 0.3 degrees.
           expect(Math.abs(degrees(Math.atan2(py - g.origin.y, px - g.origin.x)) - angle), ray.label).toBeLessThan(0.3);
         }
       }

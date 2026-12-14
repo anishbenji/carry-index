@@ -917,6 +917,7 @@ test("the listing island loads only after interaction, and only on the listing",
   await page.goto(ONE_BUILD_BAG);
   await page.locator("main").click({ position: { x: 1, y: 1 } });
   await page.goto(LISTING);
+  // Time for a wrongly eager request to show.
   await page.waitForTimeout(500);
   expect(requested.filter((p) => /^\/assets\/listing-[A-Za-z0-9_-]{8}\.js$/.test(p))).toEqual([]);
   await page.locator("[data-sort-select]").focus();

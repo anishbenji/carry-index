@@ -13,6 +13,7 @@ export async function gotoReady(page: Page, path: string): Promise<Response | nu
   return response;
 }
 
+// Call before the first goto, or startup errors go unrecorded.
 export async function watch(page: Page): Promise<string[]> {
   const problems: string[] = [];
   page.on("console", (message) => {

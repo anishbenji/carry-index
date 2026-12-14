@@ -383,6 +383,7 @@ test("listing island stays unloaded on content pages and sorts/filters cards and
   page.on("request", (req) => requested.push(new URL(req.url()).pathname));
 
   await page.goto(`${fixture.origin}/fixture-bag`, { waitUntil: "networkidle" });
+  // Time for a wrongly eager request to show.
   await page.waitForTimeout(250);
   expect(requested).toContain(`/assets/${fixture.bagControlsAsset}`);
   expect(requested).not.toContain(`/assets/${fixture.listingControlsAsset}`);
