@@ -13,6 +13,8 @@ import { createContext, runInContext } from "node:vm";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { headerNames, headerValues, REQUIRED_HEADERS } from "../../deploy/src/headers.ts";
 import { MAX_FILE_BYTES } from "../../deploy/src/seal.ts";
+import { readPhotos } from "../../pipeline/src/catalogue.ts";
+import { REPO_ROOT } from "../src/cli/root.ts";
 import type { LighthousePage } from "../src/lighthouse.ts";
 import {
   answersOk,
@@ -49,6 +51,7 @@ import {
   representativeRun,
   runsByPage,
   safeUrl,
+  shardPages,
   speedBudgetMode,
   WITHHELD_PATH,
   waitForOk,
@@ -1001,26 +1004,54 @@ describe("liveServerResponseRuleApplies", () => {
       .sort()
       .flatMap((file) =>
         [...readFileSync(new URL(file, dir), "utf8").matchAll(/\bbun run lighthouse\b(.*)$/gm)].map((match) => {
-          const args = (match[1] ?? "")
-            .trim()
-            .split(/\s+/)
-            .filter(Boolean)
-            .map((arg) => arg.replace(/^"(.*)"$/, "$1"));
+          const rawArgs = (match[1] ?? "").trim().split(/\s+/).filter(Boolean);
+          const args = rawArgs.map((arg) =>
+            arg === '--shard="$SHARD"' ? "--shard=1/4" : arg.replace(/^"(.*)"$/, "$1"),
+          );
           const parsed = parseLighthouseArgs(args);
-          return [file, args.join(" "), parsed.ok, liveServerResponseRuleApplies(parsed)];
+          return [file, rawArgs.join(" "), parsed.ok, liveServerResponseRuleApplies(parsed)];
         }),
       );
     expect(calls).toEqual([
-      ["ci.yml", "--warn-speed-budgets main", true, false],
-      ["ci.yml", "--base-site $base_file --base-root $BASE_DIR", true, false],
-      ["ci.yml", "", true, false],
+      ["ci.yml", '--warn-speed-budgets main --shard="$SHARD"', true, false],
+      ["ci.yml", '--base-site "$base_file" --base-root "$BASE_DIR" --shard="$SHARD"', true, false],
+      ["ci.yml", '--shard="$SHARD"', true, false],
       [
         "deploy-public.yml",
-        "--warn-speed-budgets live --base-url https://carryjournal.com --built lighthouse-artifact/public-site",
+        '--warn-speed-budgets live --base-url https://carryjournal.com --built lighthouse-artifact/public-site --shard="$SHARD"',
         true,
         true,
       ],
     ]);
+  });
+
+  it("partitions every measured page once across ci.yml's 4 legs and deploy-public.yml's 8 legs", () => {
+    const readShards = (file: string): { index: number; total: number }[] => {
+      const text = readFileSync(new URL(`../../../.github/workflows/${file}`, import.meta.url), "utf8");
+      const block = /\n {2}lighthouse:\n[\s\S]*?(?=\n {2}[a-z][\w-]*:|\s*$)/.exec(text)?.[0] ?? "";
+      const list = /^\s+shard:\s*\[([^\]]+)\]/m.exec(block)?.[1] ?? "";
+      return list
+        .split(",")
+        .map((entry) => entry.trim().replace(/^["']|["']$/g, ""))
+        .filter(Boolean)
+        .map((token) => {
+          const parsed = parseLighthouseArgs([`--shard=${token}`]);
+          if (!parsed.ok || parsed.shard === undefined) throw new Error(`bad shard ${token} in ${file}`);
+          return parsed.shard;
+        });
+    };
+
+    const photos = readPhotos(REPO_ROOT);
+    for (const [file, live, expectedCount] of [
+      ["ci.yml", false, 4],
+      ["deploy-public.yml", true, 8],
+    ] as const) {
+      const shards = readShards(file);
+      expect(shards, file).toHaveLength(expectedCount);
+      const expectedPages = pagesToMeasure(live, photos);
+      const covered = shards.flatMap((shard) => shardPages(expectedPages, shard));
+      expect(covered.map((p) => p.path).sort(), file).toEqual(expectedPages.map((p) => p.path).sort());
+    }
   });
 });
 
@@ -2204,6 +2235,31 @@ describe("pagesToMeasure", () => {
     expect(pagesToMeasure(true, [photo(bag.replace("/bags/", ""))])).toEqual(
       LIGHTHOUSE_PAGES.map((page) => (page.path === bag ? { ...page, photoBag: true } : page)),
     );
+  });
+
+  it("partitions pages across shards with every page measured once and fails on empty or invalid shards", () => {
+    const ciPages = pagesToMeasure(false, []);
+    const ciUnion = [1, 2, 3, 4].flatMap((index) => shardPages(ciPages, { index, total: 4 }));
+    expect(ciUnion).toHaveLength(ciPages.length);
+    expect(new Set(ciUnion.map((p) => p.path))).toEqual(new Set(ciPages.map((p) => p.path)));
+
+    const livePages = pagesToMeasure(true, [photo("pack-a")]);
+    const liveParts = [1, 2, 3, 4, 5, 6, 7, 8].map((index) => shardPages(livePages, { index, total: 8 }));
+    for (const part of liveParts) expect(part).toHaveLength(1);
+    const liveUnion = liveParts.flat();
+    expect(liveUnion).toHaveLength(livePages.length);
+    expect(new Set(liveUnion.map((p) => p.path))).toEqual(new Set(livePages.map((p) => p.path)));
+
+    for (const bad of [
+      { index: 0, total: 4 },
+      { index: 5, total: 4 },
+      { index: 1, total: 0 },
+      { index: 1, total: livePages.length + 1 },
+      { index: 1, total: ciPages.length + 1 },
+    ]) {
+      expect(() => shardPages(bad.total > livePages.length ? livePages : ciPages, bad)).toThrow();
+    }
+    expect(() => shardPages([], { index: 1, total: 1 })).toThrow();
   });
 });
 
@@ -3671,6 +3727,76 @@ describe("parseLighthouseArgs", () => {
     ]) {
       const res = parseLighthouseArgs(bad);
       expect(res.ok, bad.join(" ")).toBe(false);
+    }
+  });
+
+  it("accepts a trailing --shard=<i>/<n> alongside every valid mode and refuses malformed or repeated shards", () => {
+    expect(parseLighthouseArgs(["--shard=2/4"])).toEqual({
+      ok: true,
+      live: undefined,
+      warnReason: undefined,
+      baseSite: undefined,
+      shard: { index: 2, total: 4 },
+    });
+    expect(parseLighthouseArgs(["--warn-speed-budgets", "main", "--shard=1/4"])).toEqual({
+      ok: true,
+      live: undefined,
+      warnReason: "main",
+      baseSite: undefined,
+      shard: { index: 1, total: 4 },
+    });
+    expect(parseLighthouseArgs(["--base-site", "/tmp/base.json", "--base-root", "/tmp/base", "--shard=3/4"])).toEqual({
+      ok: true,
+      live: undefined,
+      warnReason: undefined,
+      baseSite: "/tmp/base.json",
+      baseRoot: "/tmp/base",
+      shard: { index: 3, total: 4 },
+    });
+    expect(
+      parseLighthouseArgs([
+        "--warn-speed-budgets",
+        "live",
+        "--base-url",
+        "https://example.com",
+        "--built",
+        BUILT,
+        "--shard=8/8",
+      ]),
+    ).toEqual({
+      ok: true,
+      live: "https://example.com",
+      built: BUILT,
+      warnReason: "live",
+      baseSite: undefined,
+      shard: { index: 8, total: 8 },
+    });
+
+    for (const bad of [
+      ["--shard"],
+      ["--shard="],
+      ["--shard=0/4"],
+      ["--shard=5/4"],
+      ["--shard=1/0"],
+      ["--shard=01/4"],
+      ["--shard=-1/4"],
+      ["--shard=1/4/2"],
+      ["--shard=a/b"],
+      ["--shard=1/4", "--shard=2/4"],
+      ["--shard=1/4", "--warn-speed-budgets", "main"],
+    ]) {
+      const res = parseLighthouseArgs(bad);
+      expect(res.ok, bad.join(" ")).toBe(false);
+    }
+  });
+
+  it("exits with 2 before loading Playwright on an empty or invalid --shard", () => {
+    const cli = fileURLToPath(new URL("../src/cli/lighthouse.ts", import.meta.url));
+    for (const flag of ["--shard=5/4", "--shard=8/8", "--shard=1/16"]) {
+      const res = spawnSync("bun", [cli, flag], { encoding: "utf8" });
+      expect(res.status, flag).toBe(2);
+      expect(res.stdout, flag).toBe("");
+      expect(res.stderr, flag).toMatch(/lighthouse/i);
     }
   });
 });
