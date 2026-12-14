@@ -86,6 +86,29 @@ describe("a bag-page card's source list", () => {
       expect(byName.size).toBe(6);
     });
   });
+
+  it("places a source's version note right after its link, outside the anchor, for single and grouped publishers", () => {
+    const model: PublicModel = {
+      ...MODEL,
+      claims: {
+        for: [claim([REVIEW], { [REVIEW.url]: "first edition" })],
+        against: [claim([ONE, TWO], { [TWO.url]: "waxed canvas version" })],
+        notes: [],
+      },
+      makerSays: [],
+    };
+    const root = document.createElement("div");
+    const dispose = render(() => <BagCard model={model} drawing={undefined} />, root);
+    try {
+      const lists = [...root.querySelectorAll<HTMLElement>(".claims .sup")];
+      expect(lists[0]?.textContent).toBe("Example Reviews – first edition");
+      expect(links(lists[0]).map((a) => a.textContent)).toEqual(["Example Reviews"]);
+      expect(lists[1]?.textContent).toBe("Example Maker (2 pages) 1 2 – waxed canvas version");
+      expect(links(lists[1]).map((a) => a.textContent)).toEqual(["1", "2"]);
+    } finally {
+      dispose();
+    }
+  });
 });
 
 describe("a listing card's short points", () => {
