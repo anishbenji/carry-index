@@ -32,25 +32,29 @@ const sentences = (text: string): string[] =>
     .map((s) => s.trim())
     .filter((s) => s.length > 0);
 
+/** The day a claim was read or published; which day is free to change when a source is read again. */
+const DATED = /\b\d{1,2} [A-Z][a-z]{2} 20\d{2}\b/;
+
 /**
  * Reviewed fabric-note facts whose attribution, date, claim tag or footnote must stay together in one sentence.
  * Surrounding wording stays free to change; a row that matches no sentence fails the check.
  */
-const ATTRIBUTED_FACTS: readonly { note: string; parts: readonly string[] }[] = [
-  { note: "uhmwpe", parts: ["DSM", "15 times", "*(maker claim)*", "[^3]"] },
+const ATTRIBUTED_FACTS: readonly { note: string; parts: readonly (string | RegExp)[] }[] = [
+  { note: "uhmwpe", parts: [DATED, "DSM", "15 times", "*(maker claim)*", "[^3]"] },
   { note: "uhmwpe", parts: ["15 Apr 2026", "Avient", "15 times", "*(maker claim)*", "[^2]"] },
-  { note: "uhmwpe", parts: ["Solstice", "15 times", "*(maker claim)*", "[^6]"] },
-  { note: "ultra", parts: ["Challenge", "15 times", "*(maker claim)*", "[^4]"] },
+  { note: "uhmwpe", parts: [DATED, "Solstice", "15 times", "*(maker claim)*", "[^6]"] },
+  { note: "ultra", parts: [DATED, "Challenge", "15 times", "*(maker claim)*", "[^4]"] },
   { note: "graflyte", parts: ["18 Jan 2024", "The Inertia", "8 times", "*(maker claim)*", "[^5]"] },
   { note: "graflyte", parts: ["Durston", "ULTRA 200X", "30%", "*(maker claim)*", "[^8]"] },
-  { note: "graflyte", parts: ["Wapta 30", "not guaranteed waterproof", "[^8]"] },
+  { note: "graflyte", parts: [DATED, "Wapta 30", "not guaranteed waterproof", "[^8]"] },
   { note: "graflyte", parts: ["May 2024", "without units or test methods", "[^25]"] },
   { note: "compare", parts: ["3.5 to 1", "*(my calculation)*"] },
   { note: "compare", parts: ["18 to 1", "*(my calculation)*", "[^4][^8][^11]"] },
   { note: "x-pac", parts: ["UX10", "2.5 times", "2.9 times", "*(my calculation)*"] },
   { note: "x-pac", parts: ["1 Aug 2022", "DP sales manager", "[^25]"] },
   { note: "x-pac", parts: ["30 Mar 2026", "hyperTEC", "[^37][^40]"] },
-  { note: "polyester", parts: ["23 Apr 2019", "EVERGOODS", "*(maker claim)*", "[^8]"] },
+  { note: "polyester", parts: ["23 Apr 2019", "EVERGOODS", "1680D", "*(maker claim)*", "[^8]"] },
+  { note: "polyester", parts: ["23 Apr 2019", "EVERGOODS", "UV", "*(maker claim)*", "[^8]"] },
 ];
 
 describe("the listing's fabric family cards", () => {
@@ -106,7 +110,9 @@ describe("the committed fabric notes (35 r12, P1)", () => {
         noteSentences = sentences(markdown(note));
         byNote.set(note, noteSentences);
       }
-      return !noteSentences.some((s) => parts.every((part) => s.includes(part)));
+      return !noteSentences.some((s) =>
+        parts.every((part) => (typeof part === "string" ? s.includes(part) : part.test(s))),
+      );
     }).length;
     expect(missing, "reviewed fabric-note facts missing a figure, date, claim tag or footnote in one sentence").toBe(0);
   });
