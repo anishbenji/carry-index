@@ -40,16 +40,28 @@ export async function slowDrawingConnection(page: Page): Promise<void> {
   });
 }
 
-export async function scrollDrawings(page: Page) {
+export async function scrollDrawings(page: Page, { toBottom = false }: { toBottom?: boolean } = {}) {
   const scroll = await page.evaluate(
-    () =>
+    ({ toBottom }) =>
       new Promise<{ blank: string[]; durationMs: number }>((resolve) => {
-        const seen = new Set<Element>();
+        const seen = new Set<HTMLImageElement>();
         const strips = new Set<HTMLElement>();
         const blank: string[] = [];
         const start = performance.now();
         let previous = start;
         let settled = 0;
+        const finish = (durationMs: number) => {
+          void Promise.all(
+            [...seen].map((image) =>
+              image.complete
+                ? Promise.resolve()
+                : new Promise<void>((done) => {
+                    image.addEventListener("load", () => done(), { once: true });
+                    image.addEventListener("error", () => done(), { once: true });
+                  }),
+            ),
+          ).then(() => resolve({ blank, durationMs }));
+        };
         const frame = (now: number) => {
           for (const strip of document.querySelectorAll<HTMLElement>(".drawing-strip")) {
             const box = strip.getBoundingClientRect();
@@ -89,16 +101,17 @@ export async function scrollDrawings(page: Page) {
           );
           const cards = document.querySelectorAll("li.card");
           const lastCard = cards[cards.length - 1];
-          const pastCards = lastCard !== undefined && lastCard.getBoundingClientRect().bottom <= innerHeight;
+          const pastCards =
+            !toBottom && lastCard !== undefined && lastCard.getBoundingClientRect().bottom <= innerHeight;
           const atBottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
-          if (images.length > 0 && seen.size === images.length && stripsDone) {
-            resolve({ blank, durationMs: now - start });
+          if (!toBottom && images.length > 0 && seen.size === images.length && stripsDone) {
+            finish(now - start);
             return;
           }
           if ((atBottom || pastCards) && stripsDone) {
             settled++;
             if (settled >= 2) {
-              resolve({ blank, durationMs: now - start });
+              finish(now - start);
               return;
             }
           } else {
@@ -112,6 +125,7 @@ export async function scrollDrawings(page: Page) {
         };
         requestAnimationFrame(frame);
       }),
+    { toBottom },
   );
   await page.waitForLoadState("networkidle");
   const metrics = await page.evaluate(() => {

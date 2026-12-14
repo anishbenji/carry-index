@@ -932,21 +932,21 @@ test("no page scrolls sideways at 320 px wide at 100% or 200% text size (N12)", 
   await page.setViewportSize({ width: 320, height: 640 });
   const cdp = await page.context().newCDPSession(page);
   for (const path of [LISTING, ...bags, "/no-such-page"]) {
-    await cdp.send("Page.setFontSizes", { fontSizes: { standard: 16 } });
-    await gotoReady(page, path);
-    const normal = await page.evaluate(() => ({
-      width: document.documentElement.scrollWidth,
-      rootFont: getComputedStyle(document.documentElement).fontSize,
-    }));
-    expect(normal.rootFont, `${path} 100%`).toBe("16px");
-    expect(normal.width, `${path} 100%`).toBeLessThanOrEqual(320);
     await cdp.send("Page.setFontSizes", { fontSizes: { standard: 32 } });
+    await gotoReady(page, path);
     const enlarged = await page.evaluate(() => ({
       width: document.documentElement.scrollWidth,
       rootFont: getComputedStyle(document.documentElement).fontSize,
     }));
     expect(enlarged.rootFont, `${path} 200%`).toBe("32px");
     expect(enlarged.width, `${path} 200%`).toBeLessThanOrEqual(320);
+    await cdp.send("Page.setFontSizes", { fontSizes: { standard: 16 } });
+    const normal = await page.evaluate(() => ({
+      width: document.documentElement.scrollWidth,
+      rootFont: getComputedStyle(document.documentElement).fontSize,
+    }));
+    expect(normal.rootFont, `${path} 100%`).toBe("16px");
+    expect(normal.width, `${path} 100%`).toBeLessThanOrEqual(320);
   }
 });
 

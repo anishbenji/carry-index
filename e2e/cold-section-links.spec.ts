@@ -63,7 +63,13 @@ for (const width of [412, 1280, 1350]) {
       await page.evaluate(async () => {
         const images = [...document.querySelectorAll<HTMLImageElement>("img")].filter((img) => {
           const box = img.getBoundingClientRect();
-          return box.width > 0 && box.height > 0 && box.top < innerHeight && box.bottom > 0;
+          const clip = img.closest(".drawing-strip")?.getBoundingClientRect();
+          const clippedOut =
+            clip !== undefined &&
+            (box.width > 0
+              ? box.right <= clip.left || box.left >= clip.right
+              : box.left < clip.left || box.left >= clip.right);
+          return box.top < innerHeight && box.bottom > 0 && box.left < innerWidth && box.right > 0 && !clippedOut;
         });
         await Promise.all(
           images.map((img) =>

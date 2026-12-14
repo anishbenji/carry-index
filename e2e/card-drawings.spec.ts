@@ -460,15 +460,21 @@ for (const path of ["/backpacks", "/uhmwpe-backpacks"]) {
       const anim = animations[0];
       const t = anim?.effect?.getTiming();
       const c = anim?.effect?.getComputedTiming();
+      const playState = anim?.playState;
+      const playbackRate = anim?.playbackRate;
       if (anim) anim.currentTime = 5000;
       return {
         count: animations.length,
+        playState,
+        playbackRate,
         delay: t?.delay,
         duration: t?.duration,
         endTime: typeof c?.endTime === "number" ? c.endTime : Number.NaN,
       };
     });
     expect(timing.count).toBe(1);
+    expect(timing.playState).toBe("running");
+    expect(timing.playbackRate).toBe(1);
     expect(timing.delay).toBe(5000);
     expect(timing.duration).toBe(0);
     expect(timing.endTime).toBeLessThanOrEqual(5000);
