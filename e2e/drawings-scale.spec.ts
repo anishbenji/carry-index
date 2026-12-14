@@ -219,8 +219,8 @@ async function checkDrawing(draw: Locator, slug: string, code: string, where: st
     boxedViews(slug, ["front", "side"]),
   );
   const toggle = draw.locator(".vsw input");
-  if ((await toggle.count()) > 0) await toggle.check();
-  // The back view is compared with the side view's measurement: the switch shows one pair at a time.
+  if (await toggle.isVisible()) await toggle.check();
+  // The back view is compared with the side view's measurement: on a phone the switch shows one pair at a time.
   const back = (await measure(draw.locator(".v-bi"), code)).filter((m) => m.view === "back");
   expect(drawn(back), `${where} ${code}: the boxed back view drawn`).toEqual(boxedViews(slug, ["back"]));
   const placed = check(frontSide, back, code, where);

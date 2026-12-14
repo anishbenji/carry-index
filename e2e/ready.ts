@@ -37,3 +37,6 @@ export async function watch(page: Page): Promise<string[]> {
   });
   return problems;
 }
+
+/** Whether a bag's card has one column, where a switch shows one pair of drawings at a time; two columns show all four. */
+export const oneColumn = (page: Page) => (page.viewportSize()?.width ?? 0) < 900;

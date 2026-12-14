@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { BODY_CENTRES, DRAWINGS } from "../apps/web/src/drawings.ts";
-import { gotoReady } from "./ready.ts";
+import { gotoReady, oneColumn } from "./ready.ts";
 
 const CENTRES = Object.fromEntries(
   Object.entries(DRAWINGS).map(([slug, code]) => [
@@ -98,11 +98,14 @@ test("every width and depth line is as long as the size it states and sits under
   }
   for (const slug of slugs) {
     await gotoReady(page, `/bags/${slug}`);
-    for (const [back, views] of [
-      [false, ["front", "side"]],
-      [true, ["back"]],
-    ] as const) {
-      await page.getByRole("checkbox", { name: /Back & ¾ views/ }).setChecked(back);
+    const states = oneColumn(page)
+      ? ([
+          [false, ["front", "side"]],
+          [true, ["back"]],
+        ] as const)
+      : ([[null, ["front", "side", "back"]]] as const);
+    for (const [back, views] of states) {
+      if (back !== null) await page.getByRole("checkbox", { name: /Back & ¾ views/ }).setChecked(back);
       const found = await page.evaluate(lines, CENTRES);
       expect(found.map((line) => line.view)).toEqual(views);
       check(found, "bag page");
