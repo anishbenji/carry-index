@@ -791,24 +791,24 @@ th[aria-sort="descending"] .sort-ind::after {
 }
 @media (min-width: 360px) {
   #map {
-    contain-intrinsic-block-size: auto 749px;
-  }
-  :where(.bpacks) + #map {
-    contain-intrinsic-block-size: auto 772px;
-  }
-  #packs .card {
-    contain-intrinsic-block-size: auto 1947px;
-  }
-}
-@media (min-width: 375px) {
-  #map {
     contain-intrinsic-block-size: auto 724px;
   }
   :where(.bpacks) + #map {
     contain-intrinsic-block-size: auto 747px;
   }
+  #packs .card {
+    contain-intrinsic-block-size: auto 1947px;
+  }
 }
-@media (min-width: 390px) {
+@media (min-width: 360px) and (max-width: 363.98px) {
+  :where(:root:not([data-units="imperial"])) #map {
+    contain-intrinsic-block-size: auto 749px;
+  }
+  :where(:root:not([data-units="imperial"]) .bpacks) + #map {
+    contain-intrinsic-block-size: auto 772px;
+  }
+}
+@media (min-width: 377px) {
   #map {
     contain-intrinsic-block-size: auto 701px;
   }
@@ -816,7 +816,7 @@ th[aria-sort="descending"] .sort-ind::after {
     contain-intrinsic-block-size: auto 724px;
   }
 }
-@media (min-width: 430px) {
+@media (min-width: 421px) {
   #map {
     contain-intrinsic-block-size: auto 676px;
   }

@@ -247,6 +247,7 @@ test("the listing's jump links stay still at 412 px when HTML pauses mid-link", 
         await page.waitForFunction(() => performance.getEntriesByName("first-contentful-paint").length > 0);
         await twoFrames(page);
         expect(await page.locator("#fabric").count(), `${link}: the next section is held back`).toBe(0);
+        await expect(page.locator(".jump")).toBeHidden();
         for (const sendRest of held.splice(0)) sendRest();
         await page.waitForLoadState("load");
         await twoFrames(page);
