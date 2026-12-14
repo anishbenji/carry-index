@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { drawingViews } from "../apps/web/src/drawing-scale.ts";
 import { DRAWINGS, SCALED_VIEWS } from "../apps/web/src/drawings.ts";
 import { exportedDrawingSets } from "./drawing-catalogue.ts";
-import { watch } from "./ready.ts";
+import { oneColumn, watch } from "./ready.ts";
 
 /**
  * The listing's full cards (listing content slice) on the built site, in every project (light and dark, desktop and
@@ -153,12 +153,16 @@ test("every approved listing view loads in order on scroll and bag drawings load
   const src = (await back.getAttribute("src")) ?? "";
   expect(src).toMatch(/-sketch-back\.svg\?v=[0-9a-f]{6}$/);
   await expect(page.locator(".v-fs")).toBeVisible();
-  await expect(back).toBeHidden();
-  await views.focus();
-  await page.keyboard.press("Space");
-  await expect(views).toBeChecked();
+  if (oneColumn(page)) {
+    await expect(back).toBeHidden();
+    await views.focus();
+    await page.keyboard.press("Space");
+    await expect(views).toBeChecked();
+    await expect(page.locator(".v-fs")).toBeHidden();
+  } else {
+    await expect(views).toBeHidden();
+  }
   await expect(back).toBeVisible();
-  await expect(page.locator(".v-fs")).toBeHidden();
   await expect.poll(() => fetched.has(src)).toBe(true);
 });
 

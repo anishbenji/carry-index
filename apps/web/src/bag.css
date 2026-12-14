@@ -89,7 +89,6 @@
 /* Leave the hanging straps above the width line. */
 div.card .draw .v-bi {
   flex-wrap: nowrap;
-  padding-block: 0 0.75rem;
   line-height: 1.1;
 }
 .v-bi .im {
@@ -107,10 +106,22 @@ div.card .draw .v-bi {
   max-width: 100%;
 }
 
-/* Bag pages switch between drawing pairs; listing.css keeps all pairs visible in its grid or strip. */
-.draw:has(.vsw input:checked) .v-fs {
-  display: none;
+/* One-column bag pages switch between drawing pairs; listing.css keeps all pairs visible in its grid or strip. */
+@media (width < 900px) {
+  .draw:has(.vsw input:checked) .v-fs {
+    display: none;
+  }
+  .draw:has(.vsw input:checked) .v-bi {
+    display: flex;
+  }
 }
-.draw:has(.vsw input:checked) .v-bi {
-  display: flex;
+@media (min-width: 900px) {
+  div.card .draw .v-bi {
+    border-top: 1px solid var(--l);
+  }
+  /* The pair is left out until the bar after it arrives, as the front and side pair is (card.css). */
+  div.card .vsw,
+  div.card .draw .v-bi:not(:has(+ *)) {
+    display: none;
+  }
 }

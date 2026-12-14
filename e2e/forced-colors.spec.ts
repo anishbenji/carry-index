@@ -86,7 +86,9 @@ async function expectDrawingPalette(page: Page, images: Locator, what: string): 
 
 test("forced colours keep pressed toggles and checked pills distinct from the others", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active", reducedMotion: "reduce" });
+  const viewport = page.viewportSize();
   for (const theme of SITE_THEMES) {
+    if (viewport) await page.setViewportSize(viewport);
     await open(page, LISTING, theme);
     await expectStateShown(
       page.locator('[data-units-set="metric"]'),
@@ -102,6 +104,8 @@ test("forced colours keep pressed toggles and checked pills distinct from the ot
     const builds = page.locator(".card .bsw").first().locator(".pill");
     await expectStateShown(builds.first(), builds.nth(1), `${theme}: build pill`);
 
+    // The views switch shows only where the card has one column.
+    await page.setViewportSize({ width: 390, height: 844 });
     await open(page, BAG, theme);
     const views = page.locator(".vsw");
     await views.locator("input").uncheck();
@@ -237,7 +241,9 @@ test("forced colours mark pressed toggles and checked pills by shape when Highli
   page,
 }) => {
   await page.emulateMedia({ forcedColors: "active", reducedMotion: "reduce" });
+  const viewport = page.viewportSize();
   for (const theme of SITE_THEMES) {
+    if (viewport) await page.setViewportSize(viewport);
     await open(page, LISTING, theme);
     const chips = page.locator("[data-filter-class]");
     await chips.first().click();
@@ -289,6 +295,8 @@ test("forced colours mark pressed toggles and checked pills by shape when Highli
     }
     // The filter is remembered, so release it before leaving the listing.
     await chips.first().click();
+    // The views switch shows only where the card has one column.
+    await page.setViewportSize({ width: 390, height: 844 });
     await open(page, BAG, theme);
     const views = page.locator(".vsw");
     const toggle = views.locator("input");

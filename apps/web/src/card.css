@@ -286,11 +286,13 @@ main > section {
   gap: 1.25rem;
   padding: 0 0 0 1.25rem;
 }
-/* Only where :has() works does the views switch hide a pair; elsewhere every build and view shows, and the switches,
-   which would do nothing, are hidden. */
+/* Only where :has() works, and the card has one column, does the views switch hide a pair; without :has() every build
+   and view shows, and the switches, which would do nothing, are hidden. */
 @supports selector(:has(*)) {
-  .v-bi {
-    display: none;
+  @media (width < 900px) {
+    .v-bi {
+      display: none;
+    }
   }
 }
 @supports not selector(:has(*)) {

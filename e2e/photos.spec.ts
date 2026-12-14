@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 import { DRAWINGS } from "../apps/web/src/drawings.ts";
 import { drawingPaint, paintedPixel } from "./drawing-paint.ts";
 import { PHOTO_PAGE, syntheticGallery } from "./photos-fixture.ts";
-import { gotoReady, watch } from "./ready.ts";
+import { gotoReady, oneColumn, watch } from "./ready.ts";
 
 test("gallery keeps its space and captions, opens ordered slides and restores keyboard focus", async ({ page }) => {
   const problems = await watch(page);
@@ -24,8 +24,10 @@ test("gallery keeps its space and captions, opens ordered slides and restores ke
   const media = page.locator(".media");
   expect(await page.evaluate(() => Number(document.documentElement.dataset.galleryCls ?? 0))).toBe(0);
   const height = await media.evaluate((el) => el.getBoundingClientRect().height);
-  await page.getByRole("checkbox", { name: /Back & ¾ views/ }).check();
-  expect(await media.evaluate((el) => el.getBoundingClientRect().height)).toBeCloseTo(height, 1);
+  if (oneColumn(page)) {
+    await page.getByRole("checkbox", { name: /Back & ¾ views/ }).check();
+    expect(await media.evaluate((el) => el.getBoundingClientRect().height)).toBeCloseTo(height, 1);
+  }
   const opening = page.locator(".media li a[data-viewer]").first();
   await opening.click();
   const dialog = page.getByRole("dialog");
@@ -107,11 +109,12 @@ async function checkLabelClearance(draw: Locator, context: string) {
     const panel = el.getBoundingClientRect();
     const caption = el.querySelector(".fig-cap");
     if (!caption) throw new Error("Missing drawing caption");
-    const bottom = caption.getBoundingClientRect().top;
+    const bar = caption.getBoundingClientRect().top;
     return [...el.querySelectorAll(".dviews .vlab, .dviews .dim")]
       .filter((part) => part.checkVisibility())
       .map((part) => {
         const b = part.getBoundingClientRect();
+        const bottom = Math.min(bar, part.closest(".dviews")?.getBoundingClientRect().bottom ?? bar);
         return {
           text: part.textContent,
           left: b.left - panel.left,
@@ -197,9 +200,11 @@ test("photo-free desktop sketches stay at the top of their column", async ({ pag
   const draw = page.locator("div.card .draw");
   const panel = await draw.boundingBox();
   const views = await draw.locator(".v-fs").boundingBox();
+  const back = await draw.locator(".v-bi").boundingBox();
   const caption = await draw.locator(".fig-cap").boundingBox();
   expect(views?.y).toBeLessThanOrEqual((panel?.y ?? 0) + 2);
-  expect(caption?.y).toBeLessThanOrEqual((panel?.y ?? 0) + 300);
+  expect(back?.y).toBeLessThanOrEqual((panel?.y ?? 0) + 300);
+  expect(caption?.y).toBeLessThanOrEqual((back?.y ?? 0) + 300);
 });
 
 test("trimmed phone photos select their painted resolution at DPR 3", async ({ browser }) => {
@@ -228,16 +233,17 @@ test("every live bag keeps labels and dimensions eight pixels inside the drawing
       const heights: number[] = [];
       const rulers: number[] = [];
       const captions: number[] = [];
-      for (const checked of [false, true]) {
-        await page.getByRole("checkbox", { name: /Back & ¾ views/ }).setChecked(checked);
+      for (const checked of oneColumn(page) ? [false, true] : [false]) {
+        if (oneColumn(page)) await page.getByRole("checkbox", { name: /Back & ¾ views/ }).setChecked(checked);
         const images = draw.locator("img:visible");
         await images.evaluateAll((els) => Promise.all(els.map((el) => (el as HTMLImageElement).decode())));
         await checkLabelClearance(draw, `${context} ${checked}`);
-        rulers.push(
-          await draw.locator(".dh:visible").evaluateAll((els) => els[0]?.getBoundingClientRect().height ?? 0),
-        );
+        for (const pair of await draw.locator(".dviews:visible").all()) {
+          rulers.push(
+            await pair.locator(".dh:visible").evaluateAll((els) => els[0]?.getBoundingClientRect().height ?? 0),
+          );
+        }
         heights.push(await draw.evaluate((el) => el.getBoundingClientRect().height));
-        // On desktop the figure can stretch to the spec sheet even when the switch moves.
         captions.push(
           await draw.evaluate(
             (el) => (el.querySelector(".fig-cap")?.getBoundingClientRect().top ?? 0) - el.getBoundingClientRect().top,
@@ -283,8 +289,10 @@ test("every live bag keeps labels and dimensions eight pixels inside the drawing
       expect(result.overlaps, context).toEqual([]);
       // Like the front's, the back's height line stands at the foot of the image box.
       expect(Math.abs(result.end), context).toBeLessThanOrEqual(1);
-      expect(heights[1], context).toBe(heights[0]);
-      expect(captions[1], context).toBe(captions[0]);
+      if (oneColumn(page)) {
+        expect(heights[1], context).toBe(heights[0]);
+        expect(captions[1], context).toBe(captions[0]);
+      }
       expect(scales, context).toHaveLength(4);
       const measured = scales.slice(0, 3);
       expect(Math.max(...measured) / Math.min(...measured) - 1, context).toBeLessThan(0.015);
@@ -371,7 +379,7 @@ test("viewer drawings follow the contrast palette despite either saved site them
 
 test("viewer drawings ignore page alignment nudges", async ({ page }) => {
   await gotoReady(page, "/bags/ula-cicada-22l");
-  await page.getByRole("checkbox", { name: /Back & ¾ views/ }).check();
+  if (oneColumn(page)) await page.getByRole("checkbox", { name: /Back & ¾ views/ }).check();
   const back = page.locator(".v-bi a[data-viewer]").first();
   expect(await back.locator("img").evaluate((el) => getComputedStyle(el).translate)).not.toBe("none");
   await back.click();
@@ -475,7 +483,7 @@ test("a photo without a caption leaves no strip below it, and switching moves no
       await page.locator(".media").evaluate((el) => el.scrollTo({ left: el.scrollWidth, behavior: "instant" }));
       expect(await below()).toBeCloseTo(place, 1);
       await page.locator(".media").evaluate((el) => el.scrollTo({ left: 0, behavior: "instant" }));
-      await page.getByRole("checkbox", { name: /Back & ¾ views/ }).check();
+      if (oneColumn(page)) await page.getByRole("checkbox", { name: /Back & ¾ views/ }).check();
       expect(await below()).toBeCloseTo(place, 1);
     }
   }

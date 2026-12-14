@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
 import { drawingViews } from "../apps/web/src/drawing-scale.ts";
 import { readPhotos } from "../packages/pipeline/src/catalogue.ts";
 import { exportedDrawingSets } from "./drawing-catalogue.ts";
-import { gotoReady, watch } from "./ready.ts";
+import { gotoReady, oneColumn, watch } from "./ready.ts";
 
 /** The listing's route (ADR-0023). */
 const LISTING = "/uhmwpe-backpacks";
@@ -246,7 +246,8 @@ test("nothing but the page, the font and the page's own images starts before the
   await page.goto(LISTING);
   // What may start before LCP, besides the page itself (ADR-0017 as ADR-0050, its amendment and ADR-0051 set it):
   // - the listing, text-led: the font, nothing else;
-  // - a bag page: the font, both eager sketches, and its own lazy gallery photos after both sketches;
+  // - a bag page: the font, both eager sketches, and, after both, its own lazy gallery photos and, where the card has
+  //   two columns, its lazy back and three-quarter sketches;
   // - a fabric note, text-led: the font and the note's own figure files. Measured on 3 Dec 2026, the note's first
   //   figure, which the build loads at once as it may be on a large screen's first view (`apps/web/build/notes.ts`),
   //   starts before the text LCP on every run, and a lazy figure in reach starts within a few ms either side of it.
@@ -403,6 +404,22 @@ test("nothing but the page, the font and the page's own images starts before the
           }));
         });
         const own = photos.filter((photo) => `/bags/${photo.bag}` === path).map((photo) => photo.path);
+        // From 900 px the back and three-quarter views show too: lazy and after both eager ones, like the photos.
+        const lazyViews = await page.evaluate(() => {
+          const views = [...document.querySelectorAll("main figure.draw > .v-fs img")];
+          return [...document.querySelectorAll<HTMLImageElement>("main figure.draw > .v-bi img")].map((img) => ({
+            url: img.src,
+            loading: img.loading,
+            shown: img.checkVisibility(),
+            afterViews: views.every((view) => view.compareDocumentPosition(img) & Node.DOCUMENT_POSITION_FOLLOWING),
+          }));
+        });
+        expect(lazyViews, path).toHaveLength(2);
+        for (const view of lazyViews) {
+          expect(view.loading, view.url).toBe("lazy");
+          expect(view.afterViews, view.url).toBe(true);
+          if (view.shown) allowed.push(view.url);
+        }
         for (const photo of gallery) {
           expect(photo.loading, photo.url).toBe("lazy");
           expect(photo.afterViews, photo.url).toBe(true);
@@ -647,9 +664,9 @@ test("a bag page's switches, points and sources work without scripts", async ({ 
     await page.getByRole("radio", { name: "Pass Thru" }).check();
     const after = await shownVersion(page);
     expect(after.price !== before.price && after.weight !== before.weight, "the specs follow the switch").toBe(true);
-    await page.getByRole("checkbox", { name: "Back & ¾ views" }).check();
+    if (oneColumn(page)) await page.getByRole("checkbox", { name: "Back & ¾ views" }).check();
     await expect(page.locator(".v-bi img").first()).toBeVisible();
-    await expect(page.locator(".v-fs")).toBeHidden();
+    await expect(page.locator(".v-fs")).toBeVisible({ visible: !oneColumn(page) });
   } finally {
     await context.close();
   }
