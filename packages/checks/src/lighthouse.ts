@@ -39,8 +39,9 @@ import {
  * ADR-0051) and the architecture doc's quality-gate row state them:
  * - Accessibility, Best Practices and SEO 100; Performance 95 or more (architecture doc, "Quality gates").
  * - Server response under 100 ms in Lighthouse (architecture doc, "Time to first byte"; kept by ADR-0017). The live
- *   check alone judges it on all three runs: at least two under 100 ms and all three under 500 ms
- *   (`liveServerResponseProblems`, docs/adr/amendments/0017-live-server-response.md).
+ *   check alone judges it on all three runs: at least two cached by Cloudflare (`cf-cache-status: HIT`) and all three
+ *   under 500 ms, warning when fewer than two are under 100 ms (`judgeLiveServerResponse`,
+ *   docs/adr/amendments/0017-live-server-response-cache.md).
  * - CLS 0 in the lab on every template.
  * - Total blocking time at 4x CPU: under 50 ms on content pages and on the listing.
  * - LCP minus TTFB: under 100 ms on text-led pages, under 300 ms on image-led pages. The documents set LCP itself
@@ -538,25 +539,55 @@ interface Check {
   format: (value: number) => string;
   /** Only the two runner-sensitive speed budgets that warn in warn mode (ADR-0017 amendment). */
   warnable?: (value: number) => boolean;
-  /** Judges every run's value instead of the representative run's: the rules broken, none when the runs pass. */
-  judgeRuns?: (values: readonly number[]) => string[];
+  /** Judges every run instead of the representative run: returns failures and warnings separately. */
+  judgeRuns?: (runs: readonly RunMetrics[]) => LiveServerResponseVerdict;
+}
+
+const isTimeMs = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value) && value >= 0;
+
+/** One load's server-response reading and edge diagnostics for the live check. */
+export type LiveServerResponseRun = Pick<RunMetrics, "serverResponse" | "navigationDiagnostics">;
+
+/** Verdict for a page's three live server-response loads (docs/adr/amendments/0017-live-server-response-cache.md). */
+export interface LiveServerResponseVerdict {
+  failures: string[];
+  warnings: string[];
 }
 
 /**
- * The live check's server-response rule (docs/adr/amendments/0017-live-server-response.md): of a page's three runs, at
- * least two under 100 ms and all three under 500 ms. Returns the rules broken, none when the runs pass. A run count
- * other than three, or a reading that is not a finite, non-negative time, fails before either rule is read.
+ * The live check's server-response rule (docs/adr/amendments/0017-live-server-response-cache.md): of a page's three
+ * loads, fails when fewer than two were served from Cloudflare's cache (`cf-cache-status: HIT`), any load took 500 ms
+ * or more, or the run count or any reading is invalid; warns when fewer than two loads answered under 100 ms, printing
+ * the cache statuses and Cloudflare locations. A warning never hides a failure.
  */
-export function liveServerResponseProblems(values: readonly number[]): string[] {
-  if (values.length !== LIGHTHOUSE_RUNS) return [`expected ${LIGHTHOUSE_RUNS} runs, got ${values.length}`];
+export function judgeLiveServerResponse(runs: readonly LiveServerResponseRun[]): LiveServerResponseVerdict {
+  if (runs.length !== LIGHTHOUSE_RUNS) {
+    return { failures: [`expected ${LIGHTHOUSE_RUNS} runs, got ${runs.length}`], warnings: [] };
+  }
   // Array.from turns a hole into undefined, which `every` would otherwise skip.
-  if (!Array.from(values).every((value) => Number.isFinite(value) && value >= 0))
-    return ["a reading is not a time in ms"];
+  const list = Array.from(runs);
+  if (!list.every((run) => run !== undefined && isTimeMs(run.serverResponse))) {
+    return { failures: ["a reading is not a time in ms"], warnings: [] };
+  }
+  const values = list.map((run) => run.serverResponse);
+  const caches = list.map((run) => run.navigationDiagnostics?.cacheStatus ?? "unavailable");
+  const edges = list.map((run) => run.navigationDiagnostics?.edgeLocation ?? "unavailable");
+  const hits = list.filter((run) => run.navigationDiagnostics?.cacheStatus === "HIT").length;
   const fast = values.filter((value) => value < 100).length;
-  const problems: string[] = [];
-  if (fast < 2) problems.push(`${fast} of ${LIGHTHOUSE_RUNS} runs under 100 ms, at least 2 needed`);
-  if (values.some((value) => value >= 500)) problems.push("a run at 500 ms or more");
-  return problems;
+  const failures: string[] = [];
+  const warnings: string[] = [];
+  if (hits < 2) {
+    failures.push(
+      `${hits} of ${LIGHTHOUSE_RUNS} runs cached (cf-cache-status: ${caches.join(", ")}), at least 2 HIT needed`,
+    );
+  }
+  if (values.some((value) => value >= 500)) failures.push("a run at 500 ms or more");
+  if (fast < 2) {
+    warnings.push(
+      `${fast} of ${LIGHTHOUSE_RUNS} runs under 100 ms (cache ${caches.join(", ")}; edge ${edges.join(", ")})`,
+    );
+  }
+  return { failures, warnings };
 }
 
 const asScore = (value: number): string => String(Math.round(value * 100));
@@ -621,11 +652,13 @@ export function checksFor(page: LighthousePage, live = false): Check[] {
     // Apart from LCP minus TTFB, which leaves this time out, and from the Performance score, which gives it no weight.
     {
       metric: "server response",
-      budget: live ? "at least 2 of 3 runs under 100 ms and all 3 under 500 ms" : "under 100 ms",
+      budget: live
+        ? "at least 2 of 3 runs cached (cf-cache-status: HIT) and all 3 under 500 ms (warns if fewer than 2 under 100 ms)"
+        : "under 100 ms",
       value: (run) => run.serverResponse,
       pass: (value) => value < 100,
       format: asMs,
-      ...(live ? { judgeRuns: liveServerResponseProblems } : {}),
+      ...(live ? { judgeRuns: judgeLiveServerResponse } : {}),
     },
     {
       metric: "requests LCP needs",
@@ -675,7 +708,7 @@ export function representativeRun(runs: readonly RunMetrics[]): number {
 export interface EvaluateOptions {
   warnReason?: WarnReason | undefined;
   /**
-   * Server response judged on all three runs (`liveServerResponseProblems`) instead of the representative one; the CLI
+   * Server response judged on all three runs (`judgeLiveServerResponse`) instead of the representative one; the CLI
    * sets it only from `liveServerResponseRuleApplies`.
    */
   live?: boolean;
@@ -725,12 +758,18 @@ function evaluatePageDetailed(
     const value = values[representative] as number;
     const runsText = values.map(check.format).join(", ");
     if (check.judgeRuns !== undefined) {
-      const broken = check.judgeRuns(values);
-      if (broken.length === 0) {
+      const verdict = check.judgeRuns(runs);
+      if (verdict.failures.length === 0 && verdict.warnings.length === 0) {
         lines.push(`  pass ${check.metric}: runs ${runsText} (budget ${check.budget})`);
-      } else {
-        const failure = `lighthouse: FAIL ${page.name} (${page.path}) ${check.metric}: ${broken.join("; ")}, budget ${check.budget} (runs ${runsText})`;
-        lines.push(`  FAIL ${check.metric}: ${broken.join("; ")} (budget ${check.budget}; runs ${runsText})`);
+      }
+      if (verdict.warnings.length > 0) {
+        const warning = `lighthouse: WARN ${page.name} (${page.path}) ${check.metric}: ${verdict.warnings.join("; ")}, budget ${check.budget} (runs ${runsText})`;
+        lines.push(`  WARN ${check.metric}: ${verdict.warnings.join("; ")} (budget ${check.budget}; runs ${runsText})`);
+        warnings.push(warning);
+      }
+      if (verdict.failures.length > 0) {
+        const failure = `lighthouse: FAIL ${page.name} (${page.path}) ${check.metric}: ${verdict.failures.join("; ")}, budget ${check.budget} (runs ${runsText})`;
+        lines.push(`  FAIL ${check.metric}: ${verdict.failures.join("; ")} (budget ${check.budget}; runs ${runsText})`);
         failures.push(failure);
         hardFailures.push(failure);
       }
@@ -792,7 +831,8 @@ function evaluatePageDetailed(
 
 /**
  * The result for one page: each check judged on its representative run, a line per check with every run's value,
- * the failures, and any warnings (for the two runner-sensitive speed budgets when `options.warnReason` is set).
+ * the failures, and any warnings (for the two runner-sensitive speed budgets when `options.warnReason` is set, and for
+ * slow live server responses).
  * `runs` must be in collection order (`runsByPage`): of two runs equally near the median, the earlier is the
  * representative one. The request lines name a URL's path only when it is a file of the built site at `siteDir`
  * (`safeUrl`).
@@ -824,8 +864,6 @@ export type CompareOutcome =
   | { status: "pass"; prMedian: number; baseMedian: number; diff: number; line: string }
   | { status: "warn"; prMedian: number; baseMedian: number; diff: number; line: string; warning: string }
   | { status: "fail"; prMedian?: number; baseMedian?: number; diff?: number; line: string; failure: string };
-
-const isTimeMs = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value) && value >= 0;
 
 /**
  * Judges one warnable speed budget from five paired runs of the PR and the base commit (ADR-0017 amendment):
@@ -1083,7 +1121,7 @@ export type LighthouseArgs =
 const LIVE_ORIGIN = "https://carryjournal.com";
 
 /**
- * Whether these arguments get the live server-response rule (docs/adr/amendments/0017-live-server-response.md): only
+ * Whether these arguments get the live server-response rule (docs/adr/amendments/0017-live-server-response-cache.md): only
  * `--warn-speed-budgets live` together with `--base-url` on the live site, as `deploy-public.yml`'s live check passes
  * them. Any other call, `--base-url` alone or another site included, keeps server response on the representative run.
  * The arguments are the boundary, not the runner: anyone who can run the check can also change it, and the workflow
