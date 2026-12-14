@@ -1,9 +1,9 @@
-/* Custom properties: --ht ruler height, --hang back hang, --vs view shift, --va view aspect, --drop rule drop,
-   --z drawing zoom, --show backpack drawing display, --mz minimum drawing zoom, --pair drawing pair width,
-   --ig drawing iso gap, --r rule, --fa front aspect, --fs front shift, --sa side aspect, --ss side shift,
-   --ba back aspect, --bs back shift, --ia iso aspect, --is iso shift, --dim ink soft, --l line, --in ink, --s
-   sheet, --a signal, --ed edge, --t signal text, --f line faint, --u packable, --np nav link padding block,
-   --ro ray opacity, --sf sketch filter, --pp paper, --g good, --b bad, --y ray, --ai imperial angle. */
+/* Custom properties: --ht side drawing height, --foot body base above the image's foot, --hang back hang, --vs view
+   shift, --va view aspect, --drop rule drop, --z drawing zoom, --show backpack drawing display, --mz minimum drawing
+   zoom, --pair drawing pair width, --ig drawing iso gap, --r rule, --fa front aspect, --fs front shift, --sa side
+   aspect, --ss side shift, --ba back aspect, --bs back shift, --ia iso aspect, --is iso shift, --dim ink soft, --l
+   line, --in ink, --s sheet, --a signal, --ed edge, --t signal text, --f line faint, --u packable, --np nav link
+   padding block, --ro ray opacity, --sf sketch filter, --pp paper, --g good, --b bad, --y ray, --ai imperial angle. */
 /* The listing's stylesheet adds its own layout, chart, filters and comparison table to the shared card rules. */
 @import "./styles.css";
 @import "./card.css";
@@ -1064,10 +1064,13 @@ th[aria-sort="descending"] .sort-ind::after {
   gap: 1.5rem;
   padding: 1rem 1rem 0.25rem;
 }
+/* The front and back height lines hang outside their pair, so the pair stands that much right of the middle: the line
+   of even the widest one starts inside the strip, and no drawing is smaller for it. */
 .listing-draw .dviews {
   display: flex;
   flex-wrap: nowrap;
-  padding: 0;
+  padding: 0 0 0 0.6rem;
+  margin-right: -0.6rem;
   gap: 0.75rem;
 }
 .listing-draw .vw {
@@ -1094,8 +1097,8 @@ th[aria-sort="descending"] .sort-ind::after {
   max-width: none;
   translate: 0 var(--vs);
 }
-.listing-draw .dh svg {
-  height: var(--ht);
+.listing-draw .dh {
+  bottom: var(--foot);
 }
 .listing-draw .dw svg {
   border-width: calc(1px / var(--z, 1));

@@ -269,10 +269,10 @@ function Claims(props: {
 }
 
 /**
- * The height in CSS pixels of a bag page's drawings, and of a listing card's whose bag has no published height. At 180
- * the front and side views of every bag listed on 7 December 2026 fit side by side on a 390 px phone.
+ * The height in CSS pixels of the bag's body in a bag page's drawings. At 160 the front and side views of every bag
+ * listed on 14 December 2026 fit side by side on a 390 px phone without shrinking away from their height line.
  */
-const SKETCH_PX = 180;
+const SKETCH_PX = 160;
 
 /**
  * Which of a bag page's front and side views is drawn largest: the page's largest element on a phone (LCP), so it is

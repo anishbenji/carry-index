@@ -1436,10 +1436,10 @@ describe("loadDrawings: body corrections", () => {
     ).toThrow(/ct21p-sketch-side\.svg: .*remeasure this body box/);
     const ct21p = loadDrawings(REPO, ct21pOnly(approvals(REPO)), { ct21p: { side } }, {}).sets["ctactical-ct21-plus"];
     if (!ct21p) throw new Error("the CT21 Plus has no drawing set");
-    expect([ct21p.front.scale, ct21p.front.drop, ct21p.side.drop]).toEqual([undefined, undefined, undefined]);
+    expect([ct21p.front.scale, ct21p.front.drop, ct21p.side.drop]).toEqual([ct21p.side.scale, undefined, undefined]);
   });
 
-  it("gives a corrected view its factor and leaves every other view without one", () => {
+  it("draws every side view's body at the shared height, a corrected view by its factor and the rest like the side", () => {
     const sets = committedSets();
     for (const [slug, code] of Object.entries(DRAWINGS)) {
       const set = sets[slug];
@@ -1449,18 +1449,16 @@ describe("loadDrawings: body corrections", () => {
         if (!drawing) continue;
         const scaled = SCALED_VIEWS[code]?.includes(view) ?? false;
         const [own, side] = [committedViewBox(code, view), committedViewBox(code, "side")];
-        const expected = scaled ? bodyScale(BODY_BOXES[code], view, own, side) : 1;
-        expect(drawing.scale, `${code} ${view}`).toBe(expected === 1 ? undefined : expected);
+        const [top, bottom] = committedBox(code, "side");
+        const expected = (scaled ? bodyScale(BODY_BOXES[code], view, own, side) : 1) * (side[3] / (bottom - top));
+        expect(drawing.scale, `${code} ${view}`).toBe(view === "iso" ? undefined : expected);
       }
     }
     const [ct21p, edx] = [sets["ctactical-ct21-plus"], sets["matador-edx"]];
     if (!ct21p || !edx) throw new Error("the CT21 Plus or the EDX has no drawing set");
-    expect(ct21p.front.scale).toBeGreaterThan(0.98);
-    expect(ct21p.front.scale).toBeLessThan(0.99);
-    expect(ct21p.side.scale).toBeUndefined();
-    expect(edx.back?.scale).toBeGreaterThan(1.05);
-    expect(edx.back?.scale).toBeLessThan(1.06);
-    expect([edx.front.scale, edx.side.scale, edx.iso?.scale]).toEqual([undefined, undefined, undefined]);
+    expect((ct21p.front.scale ?? 1) / (ct21p.side.scale ?? 1)).toBeCloseTo(0.984, 3);
+    expect((edx.back?.scale ?? 1) / (edx.side.scale ?? 1)).toBeCloseTo(1.054, 2);
+    expect(edx.front.scale).toBe(edx.side.scale);
   });
 });
 
@@ -1543,7 +1541,7 @@ describe("loadDrawings: the body tables must match the drawings", () => {
     const ct21p = loadDrawings(REPO, refused).sets["ctactical-ct21-plus"];
     if (!ct21p) throw new Error("the CT21 Plus has no drawing set");
     expect(ct21p.back).toBeUndefined();
-    expect(ct21p.front.scale).toBeCloseTo(0.984, 3);
+    expect((ct21p.front.scale ?? 1) / (ct21p.side.scale ?? 1)).toBeCloseTo(0.984, 3);
   });
 
   it("stops on a code in either table that is not a mapped drawing set", () => {
@@ -1578,7 +1576,7 @@ describe("loadDrawings: base alignment", () => {
         const drawing = set[view];
         if (!drawing) continue;
         const [own, side] = [committedViewBox(code, view), committedViewBox(code, "side")];
-        const drop = baseDrop(BODY_BOXES[code], view, own, side, drawing.scale ?? 1);
+        const drop = baseDrop(BODY_BOXES[code], view, own, side, (drawing.scale ?? 1) / (set.side.scale ?? 1));
         expect(drawing.drop, `${code} ${view}`).toBe(Math.round(drop * 1e4) / 1e4 || undefined);
       }
       expect([set.side.drop, set.iso?.drop], code).toEqual([undefined, undefined]);
@@ -1615,6 +1613,9 @@ describe("baseAlignCss", () => {
     expect(rules).toEqual([...rules].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)));
     expect(css).toMatch(/^img\[src\*="\/tp4-sketch-back\.svg"\]\{translate:0 -?[0-9.]+%\}$/m);
     expect(css).not.toMatch(/sketch-(side|iso)\.svg/);
+    expect(css, "the Civic Travel Bag's height lines start at its base").toContain(
+      '.dh:has(+[href*="/ctb26-s"]){bottom:5.6%}\n',
+    );
   });
 });
 
