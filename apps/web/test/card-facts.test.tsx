@@ -98,7 +98,7 @@ it("renders sourced checklist values in both cards and credits in the bag's vers
     disposeBag();
     disposeListing();
   }
-  const emptyCard = {
+  const emptyCard: NonNullable<PublicModel["builds"][number]["card"]> = {
     opens: null,
     laptopAccess: null,
     laptopFits: null,
@@ -110,7 +110,7 @@ it("renders sourced checklist values in both cards and credits in the bag's vers
     bottlePockets: null,
     hiddenPocket: null,
     luggagePassThrough: null,
-  } as const;
+  };
   const format = (card: Partial<NonNullable<PublicModel["builds"][number]["card"]>>) =>
     checklistRows({ ...b, card: { ...emptyCard, ...card } }).map(({ label, text }) => [label, text]);
   expect(format({ hipBelt: { value: "none", words: null, source: hipBelt } })).toEqual([["Hip belt", "No"]]);
@@ -153,7 +153,7 @@ it.each([
   const credit = (slug: string, archived?: string) => ({
     ...source,
     url: `https://example.org/${slug}`,
-    archived,
+    ...(archived ? { archived } : { archived: undefined }),
   });
   const openingOld = credit("opening-old");
   const openingCard = credit("opening-card", "https://archive.example.org/opening-card");
@@ -309,7 +309,7 @@ it.each([
     disposeBag();
     disposeListing();
   }
-  const blankCard = {
+  const blankCard: NonNullable<PublicModel["builds"][number]["card"]> = {
     opens: null,
     laptopAccess: null,
     laptopFits: null,
@@ -321,7 +321,7 @@ it.each([
     bottlePockets: null,
     hiddenPocket: null,
     luggagePassThrough: null,
-  } as const;
+  };
   expect(
     specFacts({ ...b, card: { ...blankCard, laptopAccess: { value: "own_compartment", source: laptopAccess } } })
       .laptopAccess?.text,

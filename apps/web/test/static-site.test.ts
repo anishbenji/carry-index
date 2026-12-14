@@ -241,7 +241,7 @@ describe("staticSite", () => {
     const catalogue = realCatalogue();
     const normUrl = (u: string) => new URL(u).href;
     const normText = (t: string) => t.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, " ").trim();
-    const urlsOf = (src?: { url: string; archived?: string } | null) =>
+    const urlsOf = (src?: { url: string; archived?: string | undefined } | null) =>
       src ? [normUrl(src.url), ...(src.archived ? [normUrl(src.archived)] : [])] : [];
     const hrefsIn = (
       el: { querySelectorAll(s: string): Iterable<{ getAttribute(n: string): string | null }> } | null,
