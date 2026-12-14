@@ -698,11 +698,13 @@ describe("gridDrawing", () => {
   });
 
   it("redraws most of the committed drawings, so the test above checks the grid", () => {
-    const redrawn = committed.filter(({ file }) => {
+    const needed = Math.floor(committed.length / 2) + 1;
+    let redrawn = 0;
+    for (const { file } of committed) {
       const before = cleanDrawing(readFileSync(`${REPO}${file}`, "utf8"));
-      return servedDrawing(before) !== compactDrawing(before);
-    });
-    expect(redrawn.length).toBeGreaterThan(committed.length / 2);
+      if (servedDrawing(before) !== compactDrawing(before) && ++redrawn >= needed) break;
+    }
+    expect(redrawn).toBeGreaterThan(committed.length / 2);
   });
 });
 
