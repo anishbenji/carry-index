@@ -1,10 +1,3 @@
-/**
- * T7, the first deploy and the subdomain settings (Fable independent review, P1 and P2). `versions upload` cannot
- * create a Worker (Wrangler 4.168.0, cli.js:70109), so when the script does not exist the gate stops and names the
- * one-time owner steps. And `versions deploy` applies no triggers, so check 3 reads the script's subdomain settings
- * (`GET /accounts/{account_id}/workers/scripts/{script_name}/subdomain`, Wrangler's read at cli.js:60556) and fails
- * when they differ from the definition (`workers_dev`, `preview_urls`).
- */
 import { afterEach, describe, expect, test } from "vitest";
 import { main } from "../src/cli.ts";
 import type { FakeCloudflareOptions } from "./fake-cloudflare.ts";
@@ -21,7 +14,6 @@ afterEach(() => {
 async function gate(command: "deploy" | "triggers", options: FakeCloudflareOptions) {
   const site = builtSite();
   temps.push(site);
-  // S5-5: for triggers, the live version carries this build's sealed tag, as after the first deploy.
   const tag = command === "triggers" && options.previous ? await sealedTag(site.root) : undefined;
   const cf = fakeCloudflare(options.previous ? { ...options, previous: { tag, ...options.previous } } : options);
   const fake = fakeIo({ env: ENV, spawn: cf.spawn, fetch: cf.fetch });
@@ -77,7 +69,6 @@ describe("T7 check 3 reads the subdomain settings", () => {
     expect(text).toMatch(/apply_triggers/);
   });
 
-  // S5-5: the first deploy runs with both public hostnames off; workers.dev is turned on only afterwards, by triggers.
   test.each([
     ["workers.dev is off", { enabled: false, previews_enabled: false }],
     ["the fields are absent (Wrangler reads them as false)", {}],

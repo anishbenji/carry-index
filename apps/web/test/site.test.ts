@@ -54,7 +54,6 @@ describe("sitePages", () => {
     ]);
     expect(new Set(pages.map((p) => p.description)).size).toBe(pages.length);
     expect(pages[2]?.page).toEqual({ kind: "bag", model: CATALOGUE.models[0], drawing: undefined, ...FROM_CATALOGUE });
-    // The listing shows the section's builds; bag pages keep every build (G2).
     expect(pages[1]?.page).toEqual({
       kind: "listing",
       models: CATALOGUE.listing,
@@ -117,7 +116,6 @@ describe("page heads", () => {
   const { files } = assembleSite({ pages, renderBody: fakeRender, css: "p{}", headers: HEADERS });
   const canonicalExceptions: Readonly<Record<string, string>> = { "backpacks.html": "bags.html" };
   const headOf = (file: string): string => /<head>(.*?)<\/head>/s.exec(files.get(file) ?? "")?.[1] ?? "";
-  /** Every value of the metas named by `attribute="key"`. */
   const metas = (head: string, attribute: "name" | "property", key: string): string[] =>
     [...head.matchAll(new RegExp(`<meta ${attribute}="${key}"[^>]* content="([^"]*)">`, "g"))].map((m) => m[1] ?? "");
   const canonicals = (head: string): string[] =>
@@ -131,8 +129,6 @@ describe("page heads", () => {
     );
   });
 
-  // og:type stated page by page, not from the rule the build uses: the listing, about and sources are sites'
-  // pages; bag pages and every note (the fabric hub, compare and the glossary included) are articles.
   it.each([
     ["index.html", "website"],
     ["learn.html", "website"],
@@ -179,7 +175,6 @@ describe("page heads", () => {
   it("gives every page a theme colour for each system theme, the stylesheet's page background", () => {
     const sheet = readFileSync(join(import.meta.dirname, "../src/styles.css"), "utf8");
     const papers = [...sheet.matchAll(/--pp:\s*(#[0-9a-f]{6});/g)].map((m) => m[1]);
-    // `:root`, the system dark block and the chosen dark theme.
     expect(papers).toEqual([PAGE_COLOURS.light, PAGE_COLOURS.dark, PAGE_COLOURS.dark]);
     for (const { file } of pages) {
       const head = headOf(file);
@@ -283,7 +278,6 @@ describe("the note extras (rules only some fabric notes use)", () => {
     const seen = new Map<string, number>();
     const site = assembleSite({
       pages,
-      // The 404 page stands in for a fabric note with an at-a-glance box; "about.html" is a second plain page.
       renderBody: (page) => {
         const n = (seen.get(page.kind) ?? 0) + 1;
         seen.set(page.kind, n);
@@ -296,7 +290,6 @@ describe("the note extras (rules only some fabric notes use)", () => {
     const styleOf = (file: string) => /<style>([\s\S]*?)<\/style>/.exec(site.files.get(file) ?? "")?.[1];
     expect(styleOf("404.html")).toBe(css);
     expect(styleOf("about.html")).toBe("p{margin:0}");
-    // The listing and bag pages never use the extras: their sheet loses the block too.
     expect(styleOf("uhmwpe-backpacks.html")).toBe("p{margin:0}.card{margin:1px}");
     expect(styleOf("bags/test-bag-20l.html")).toBe("p{margin:0}.card{margin:1px}");
     expect(site.policy).toContain(
@@ -315,7 +308,6 @@ describe("the notes' rules (the shared sheet's, which bag pages and the listing 
     expect(withoutNoteExtras(`a{}${NOTES}${EXTRAS}`)).toBe(`a{}${NOTES}`);
     expect(withoutNotes("a{color:red}")).toBe("a{color:red}");
     expect(() => withoutNotes("a{}@supports (--notes:1){.toc{gap:0}")).toThrow(/notes block/);
-    // The pages that use them get the rules without the marker around them.
     expect(unmarkNotes(`a{}${NOTES}${EXTRAS}`)).toBe(`a{}.sheet-nav{display:flex}.notes h2{margin:0}${EXTRAS}`);
     expect(unmarkNotes("a{}@supports (--notes: 1) {@media (min-width:1px){.toc{gap:0}}}")).toBe(
       "a{}@media (min-width:1px){.toc{gap:0}}",
@@ -326,7 +318,6 @@ describe("the notes' rules (the shared sheet's, which bag pages and the listing 
     const css = `.num{text-align:right}${NOTES}${EXTRAS}`;
     const bagCss = `${css}.specs{margin:0}`;
     const listingCss = `${bagCss}.card{margin:1px}`;
-    // The 404 page stands in for a fabric note with an at-a-glance box; "about.html" is a plain shared page.
     const plain = { file: "about.html", title: "t", description: "d", page: { kind: "notFound" } as StaticPage };
     let notFound = 0;
     const site = assembleSite({
@@ -379,8 +370,6 @@ describe("the notes' rules (the shared sheet's, which bag pages and the listing 
           headers: HEADERS,
         }),
       ).toThrow(/is on the (bag|listing) stylesheet but matches rules only a larger one has: #map \(notes\)/);
-      // The controls: a page without that id builds, and so does one whose id matches an id-only rule only a larger
-      // sheet has (the fabric hub's `{#map}` heading and the listing's `#map` chart).
       const without = (page: StaticPage) => `<main>${page.kind}</main>`;
       expect(() =>
         assembleSite({
@@ -524,7 +513,6 @@ describe("assembleSite", () => {
     const site = assembleSite({ ...options, fontHref });
     for (const [file, html] of site.files) {
       if (!file.endsWith(".html")) continue;
-      // A font preload holds first paint (ADR-0050 amendment): it must not come back.
       expect(html, file).not.toContain("preload");
       expect(html, file).not.toContain(fontHref);
     }
@@ -602,7 +590,6 @@ describe("cataloguePath", () => {
 
 describe("assembleSite with two stylesheets", () => {
   const sorted = (xs: string[]) => [...xs].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
-  // The listing and bag pages take the listing sheet; the other pages the shared one.
   const pages = sitePages(CATALOGUE);
   const render = (page: StaticPage) =>
     `<main class="${page.kind === "notFound" || page.kind === "home" ? "hero" : "card"}">${page.kind}</main>`;
@@ -731,8 +718,6 @@ describe("assembleSite, a rule only the listing sheet has", () => {
   });
 });
 
-// P-8 (site audit, 30 Nov 2026): bag pages get their own sheet, the shared one plus the rules they use, not the
-// listing's.
 describe("assembleSite, the bag pages' sheet", () => {
   const sorted = (xs: string[]) => [...xs].sort((x, y) => (x < y ? -1 : x > y ? 1 : 0));
   const shared = ".hero{}";
@@ -760,13 +745,11 @@ describe("assembleSite, the bag pages' sheet", () => {
     expect(site.files.get("uhmwpe-backpacks.html")).toContain(`<style>${listing}</style>`);
     expect(site.files.get("404.html")).toContain(`<style>${shared}</style>`);
     expect(site.policy).toContain(`style-src ${sorted([hash(shared), hash(bag), hash(listing)]).join(" ")};`);
-    // The sheets as pages get them, for the size rows.
     expect(Object.fromEntries(site.served)).toEqual({ notes: shared, shared, bag, listing, home: shared });
   });
 
   it("gives each bag page only its own photo rules, and the policy exactly the sheets served", () => {
     const wide = { ...PHOTO, trim: { left: 0, right: 0 } };
-    // One bag without photos, then every bag with photos.
     for (const photosOf of [[[PHOTO]], [[PHOTO], [PHOTO, wide]]]) {
       const bags = pages.flatMap(({ file, page }) => (page.kind === "bag" ? [{ file, page }] : []));
       const withPhotos = bags.map(({ file, page }, i) => {
@@ -789,7 +772,6 @@ describe("assembleSite, the bag pages' sheet", () => {
       });
       for (const { file, sheet } of withPhotos) expect(site.files.get(file)).toContain(`<style>${sheet}</style>`);
       expect(site.policy).toContain(`style-src ${sorted([shared, listing, ...sheets].map(hash)).join(" ")};`);
-      // The size rows measure the largest bag sheet.
       expect(site.served.get("bag")).toBe(sheets.toSorted((a, b) => b.length - a.length)[0]);
     }
   });

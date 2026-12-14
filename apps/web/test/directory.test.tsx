@@ -10,7 +10,6 @@ import { CATALOGUE } from "./fixtures.ts";
 const [PACK, SMALL] = CATALOGUE.models as [PublicModel, PublicModel];
 const [HEAVY, LIGHT] = PACK.builds as [PublicModel["builds"][number], PublicModel["builds"][number]];
 
-/** A one-version bag; `litres` is its volume as stored. */
 const bag = (slug: string, litres: PublicModel["builds"][number]["capacityLitres"], more: Partial<PublicModel> = {}) =>
   ({
     ...SMALL,
@@ -21,7 +20,6 @@ const bag = (slug: string, litres: PublicModel["builds"][number]["capacityLitres
     ...more,
   }) as PublicModel;
 
-/** `/bags`'s markup. */
 function markup(models: readonly PublicModel[]): string {
   const root = document.createElement("div");
   const dispose = render(() => <BagsPage models={models} />, root);
@@ -115,7 +113,6 @@ describe("the built page", () => {
     });
     return site.files.get("bags.html") ?? "";
   };
-  /** Text no encoding can shrink far. */
   const noise = (bytes: number): string => {
     let seed = 7;
     let text = "";
@@ -425,7 +422,6 @@ describe("the filters", () => {
       apply().click();
       expect(showAll(), query).toBe(offered);
     }
-    // Every bag shows; one of its versions does not.
     open("?volume=18-18", [BAGS[0] as PublicModel, BAGS[3] as PublicModel]);
     apply().click();
     expect([shown().length, showAll()]).toEqual([2, true]);

@@ -16,14 +16,11 @@ import unittest
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 FIXTURES = os.path.join(REPO, 'packages', 'pipeline', 'test', 'fixtures', 'classification')
 
-
 def fixture(name):
     with open(os.path.join(FIXTURES, name), encoding='utf-8') as f:
         return f.read()
 
-
 CASES = json.loads(fixture('cases.json'))
-
 
 class ValidatorClassificationTest(unittest.TestCase):
     @classmethod
@@ -61,7 +58,6 @@ class ValidatorClassificationTest(unittest.TestCase):
             with self.subTest(case['row'], id=case['id']):
                 self.assertNotIn('Traceback', self.result.stderr)
                 path = f'data/bags/example/{case["id"]}.yaml'
-                # A YAML error also gives its line and column.
                 found = [re.sub(r' at line \d+, column \d+$', '', e) for e in self.errors.get(path, [])]
                 self.assertEqual(found, case['python'])
 
@@ -73,7 +69,6 @@ class ValidatorClassificationTest(unittest.TestCase):
         passed = len(CASES) - len(rejected)
         self.assertGreater(passed, 0)
         self.assertIn(f'{passed} models, ', self.result.stdout)
-
 
 if __name__ == '__main__':
     unittest.main()

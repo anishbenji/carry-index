@@ -19,7 +19,6 @@ import {
 import { readCatalogue } from "../../pipeline/src/catalogue.ts";
 import { walk, withParsedFiles } from "../src/parse.ts";
 
-/** Creates a throwaway directory tree from a map of relative path to file content. */
 export function makeTree(files: Record<string, string | Uint8Array>): { root: string; cleanup: () => void } {
   const root = mkdtempSync(join(tmpdir(), "cj-checks-"));
   for (const [path, content] of Object.entries(files)) {
@@ -30,11 +29,6 @@ export function makeTree(files: Record<string, string | Uint8Array>): { root: st
   return { root, cleanup: () => rmSync(root, { recursive: true, force: true }) };
 }
 
-/**
- * The content pages the build writes (apps/web/src/content-routes.ts), relative to the built site: one per
- * fabric-notes sheet in `content/materials/articles/<id>.md` (the hub at `fabrics.html`, the glossary at
- * `glossary.html`, the others under `fabrics/`), and the about and sources pages (35 r18, P2).
- */
 export function contentPages(root: string): string[] {
   const articles = join(root, "content/materials/articles");
   if (!existsSync(articles)) return [];
@@ -47,21 +41,11 @@ export function contentPages(root: string): string[] {
   return [...sheets.map(file), "about.html", "sources.html"];
 }
 
-/**
- * The pages the build writes, relative to the built site, from the sources rather than a build: the listing, one per
- * catalogue model (read with the build's own reader, packages/pipeline, so the routes come from validated data), the
- * content pages and 404.html.
- */
 export function sourcePages(root: string): string[] {
   const models = readCatalogue(root).map((model) => model.slug);
   return ["uhmwpe-backpacks.html", ...models.map((id) => `bags/${id}.html`), ...contentPages(root), "404.html"];
 }
 
-/**
- * Each unbounded quantifier (`*`, `+`, `{n,}`, greedy or lazy) in a regular expression's source, with the atom it
- * repeats: `\w*`, `.*`, `[^!?\n]*`, `(?:ab)+`. Escaped characters and characters inside a class are literals; bounded
- * forms (`?`, `{n}`, `{n,m}`) are left out.
- */
 export function unboundedQuantifiers(source: string): string[] {
   const found: string[] = [];
   const groups: number[] = [];
@@ -94,23 +78,15 @@ export function unboundedQuantifiers(source: string): string[] {
   return found;
 }
 
-/** What `findRegexes` reports about a module: its regular-expression literals, and each pattern it builds at run time. */
 export interface RegexUses {
-  /** Every regular-expression literal, flags included, in source order. */
   literals: string[];
-  /**
-   * The source text of each `RegExp(…)` or `new RegExp(…)`, and of each `.search`, `.match` or `.matchAll` call whose
-   * pattern is not a regular expression this module spells out: a string there is compiled as a pattern.
-   */
   built: string[];
 }
 
-/** The methods that compile a string argument into a regular expression. */
 const COMPILING_METHODS = new Set(["search", "match", "matchAll"]);
 
 const unwrap = (node: Node): Node => (isParenthesizedExpression(node) ? unwrap(node.expression) : node);
 
-/** The name a callee is reached by: `RegExp`, `globalThis.RegExp`, `text.search`, `text["search"]`. */
 function calleeName(node: Node): string | undefined {
   if (isIdentifier(node)) return node.text;
   if (isPropertyAccessExpression(node)) return node.name.text;
@@ -121,13 +97,6 @@ function calleeName(node: Node): string | undefined {
   return undefined;
 }
 
-/**
- * Finds the regular expressions in a TypeScript module's source with TypeScript's own parser, so a literal is found
- * wherever it stands (after `=>`, `+` or `case`, inside a template placeholder) and none is read out of a comment, a
- * string, a template or a division. A pattern a call compiles at run time is listed in `built` unless its argument is a
- * regular-expression literal, or a name the module gives to one (a `const` initialised with a literal, a parameter typed
- * `RegExp`); names are matched across the module, not by scope. Both lists are in source order.
- */
 export function findRegexes(text: string): RegexUses {
   const file = "__cj_checks_regexes__.ts";
   const [uses] = withParsedFiles(
@@ -152,7 +121,6 @@ export function findRegexes(text: string): RegexUses {
         } else if (isCallExpression(node) || isNewExpression(node)) {
           const callee = unwrap(node.expression);
           const name = calleeName(callee);
-          // A bare `search(…)` is a function of the module's own, not the string method.
           if (name === "RegExp") built.push(node);
           else if (isCallExpression(node) && !isIdentifier(callee) && COMPILING_METHODS.has(name ?? ""))
             calls.push(node);

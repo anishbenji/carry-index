@@ -1,11 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 
-/**
- * Where a reload or Back puts a reader of the listing. Playwright's Chromium has no back/forward cache, so each loads the
- * page anew, with the heights of its skipped cards forgotten (`keepPlace` in `controls-dom.ts`).
- */
-// As in listing-heights.spec.ts: text wraps on a Linux runner as it does elsewhere.
+// Disable font hinting so Linux headless Chromium wraps text at subpixel widths like macOS/phones.
 test.use({ launchOptions: { args: ["--font-render-hinting=none"] } });
 
 const LISTING = "/uhmwpe-backpacks";
@@ -14,7 +10,6 @@ const ABOUT = "/about";
 const frames = (page: Page) =>
   page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
-/** Waits for the page to have kept the reader's place as it is now: the card or section, and how far down it starts. */
 async function place(page: Page): Promise<{ id: string; top: number; y: number }> {
   let kept = { id: "", top: Number.NaN, y: Number.NaN };
   await expect(async () => {
@@ -33,7 +28,6 @@ async function place(page: Page): Promise<{ id: string; top: number; y: number }
   return kept;
 }
 
-/** Opens the listing with its font cached, and each later load reporting its shifts and when its controls have run. */
 async function open(page: Page, width: number, height = width < 700 ? 780 : 900): Promise<void> {
   await page.addInitScript(() => {
     const shifts: number[] = [];
@@ -41,7 +35,7 @@ async function open(page: Page, width: number, height = width < 700 ? 780 : 900)
     new PerformanceObserver((list) => {
       for (const entry of list.getEntries()) shifts.push((entry as unknown as { value: number }).value);
     }).observe({ type: "layout-shift", buffered: true });
-    // Said on the console, as every `evaluate` counts as the reader's own press.
+    // Log via console instead of page.evaluate, which Chromium counts as user input for layout-shift.
     new MutationObserver((_, observer) => {
       if (!document.querySelector('[data-controls="prefs"]:not([hidden])')) return;
       observer.disconnect();
@@ -58,13 +52,11 @@ async function open(page: Page, width: number, height = width < 700 ? 780 : 900)
   await ran;
 }
 
-/** Waits for the controls of the next load of the listing to have run; gives the scroll position after. */
 const controlsRun = async (page: Page): Promise<number> => {
   const message = await page.waitForEvent("console", (found) => found.text().startsWith("controls ran"));
   return Number(message.text().split(" ").at(-1));
 };
 
-/** Scrolls down, frame by frame, until the nth card shown nears the top. */
 const readTo = (page: Page, nth: number) =>
   page.evaluate(async (nth) => {
     const frame = () => new Promise((r) => requestAnimationFrame(r));
@@ -85,7 +77,6 @@ async function leaveAndReturn(page: Page, how: "Back" | "reload"): Promise<numbe
   return ran;
 }
 
-/** Holds the controls back on the next load, until what it returns is called. */
 async function holdControls(page: Page): Promise<() => void> {
   let release = () => {};
   const held = new Promise<void>((resolve) => {
@@ -98,7 +89,6 @@ async function holdControls(page: Page): Promise<() => void> {
   return release;
 }
 
-/** Whether the browser has laid out what is inside the nth card. */
 const laidOut = (page: Page, nth: number) =>
   page.evaluate(
     (nth) =>
@@ -115,7 +105,6 @@ async function expectBackAt(page: Page, left: { id: string; top: number }): Prom
   expect(await page.evaluate(() => (window as unknown as { shifts: number[] }).shifts)).toEqual([]);
 }
 
-/** How a reader gets down the listing; the last thing each does moves the page. */
 const ways = {
   reading: (page: Page) => readTo(page, 15),
   "a unit switch": async (page: Page) => {
@@ -171,7 +160,7 @@ for (const width of [390, 1280]) {
     await expectBackAt(page, after);
     await page.goto(ABOUT);
     const ran = controlsRun(page);
-    // In a timer, so the navigation can't start before `evaluate` has its answer.
+    // Defer history.go(-2) in setTimeout so navigation does not abort the evaluate call.
     await page.evaluate(() => void setTimeout(() => history.go(-2)));
     await ran;
     await expect(page).toHaveURL(new RegExp(`${LISTING}$`));
@@ -217,7 +206,6 @@ test("a finger held down as the controls load keeps the page where it is", async
   test.skip(!hasTouch, "a touch screen only");
   await open(page, 390);
   await readTo(page, 15);
-  // Changes the heights of the cards above, so the place is not where the browser puts the page.
   await ways["a unit switch"](page);
   const left = await place(page);
   const release = await holdControls(page);
@@ -235,10 +223,9 @@ test("a finger held down as the controls load keeps the page where it is", async
 test("a reload in the background returns to the card left once the page is shown", async ({ page }) => {
   await open(page, 390);
   await readTo(page, 15);
-  // Changes the heights of the cards above, so the place is not where the browser puts the page.
   await ways["a unit switch"](page);
   const left = await place(page);
-  // A hidden page runs no frames. It is shown from a timer, as an `evaluate` would count as the reader's own press.
+  // Show from a timer because page.evaluate counts as user input for layout-shift.
   await page.addInitScript(() => {
     const frame = requestAnimationFrame.bind(window);
     const waiting: FrameRequestCallback[] = [];
@@ -248,7 +235,7 @@ test("a reload in the background returns to the card left once the page is shown
     addEventListener("load", () =>
       setTimeout(() => {
         hidden = false;
-        // This page only says it is hidden, so it paints while it loads. In the background no reader sees that.
+        // A really hidden page would not have painted these shifts.
         (window as unknown as { shifts: number[] }).shifts.length = 0;
         for (const cb of waiting.splice(0)) frame(cb);
       }, 1000),
@@ -258,7 +245,6 @@ test("a reload in the background returns to the card left once the page is shown
   await expectBackAt(page, left);
 });
 
-// The taller screen shows a card from the start, which no event tells controls that load late of.
 for (const [width, height] of [
   [390, 780],
   [1920, 1080],
@@ -271,7 +257,7 @@ for (const [width, height] of [
     await frames(page);
     release();
     await ran;
-    // Past the place the controls keep a fifth of a second after they run, which would see the cards shown.
+    // Wait 400 ms so the 200 ms post-controls place-save timer has already fired.
     await page.waitForTimeout(400);
     const top = await page.evaluate(() => {
       const card = document.querySelectorAll("#packs .card")[10];

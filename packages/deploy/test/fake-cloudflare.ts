@@ -4,13 +4,6 @@ import type { Fetch } from "../src/check3.ts";
 import type { SpawnRequest, SpawnResult } from "../src/runner.ts";
 import { FIXTURES } from "./helpers.ts";
 
-/**
- * A fake of the two things the gate talks to while deploying: Wrangler (through the injected spawner) and the
- * Cloudflare API (through the injected fetch). They share state, so `versions upload` adds a version the API then
- * shows, `versions deploy` and `rollback` add deployments, and the settings show the active version's bindings.
- * Replies follow the documented shapes; every value is synthetic.
- */
-
 export const ACCOUNT = "0123456789abcdef0123456789abcdef";
 export const TOKEN = "synthetic-token";
 export const SCRIPT = `https://api.cloudflare.com/client/v4/accounts/${ACCOUNT}/workers/scripts/carry-journal`;
@@ -23,38 +16,20 @@ export const D1 = { type: "d1", name: "DB", id: "00000000-0000-0000-0000-0000000
 export type Reply = { status: number; body: string } | Error;
 
 export interface FakeCloudflareOptions {
-  /** The version live before the deploy; none for a first deploy. */
-  previous?:
-    | { bindings: readonly unknown[] /** Its `workers/tag` annotation; none when absent. */; tag?: unknown }
-    | undefined;
-  /** The bindings the uploaded version gets. */
+  previous?: { bindings: readonly unknown[]; tag?: unknown } | undefined;
   uploadBindings?: readonly unknown[];
-  /** The script-level tail consumers (`undefined` leaves the field out of the reply). */
   tailConsumers?: unknown;
   uploadExit?: number;
-  /** What `versions upload` prints; the version id line by default. */
   uploadStdout?: string;
   promoteExit?: number;
-  /** Bindings that appear on the live Worker after promotion (a change made after the gate's check). */
   bindingsAfterPromotion?: readonly unknown[];
-  /** Tail consumers attached to the script after promotion (a script-level setting no rollback changes). */
   tailConsumersAfterPromotion?: unknown;
-  /** Bindings the live Worker still shows after a rollback. */
   bindingsAfterRollback?: readonly unknown[];
-  /** Runs before each API reply; return a reply to answer with it instead (an outage, a bad body). */
   intercept?: (url: string, call: number) => Reply | undefined;
-  /**
-   * No `carry-journal` script exists: every script API read is a 404 with code 10007 (Wrangler's
-   * `isWorkerNotFoundError`, cli.js:59814), and `versions upload` refuses as Wrangler does (cli.js:70109).
-   */
   missing?: boolean;
-  /** The script's workers.dev and preview-URL settings; the definition's values by default. */
   subdomain?: { enabled?: boolean; previews_enabled?: boolean };
-  /** Whether `triggers deploy` applies the definition's subdomain settings (default true). */
   triggersApply?: boolean;
-  /** Every API call after a successful promotion fails (an outage right after it). */
   apiDownAfterPromotion?: boolean;
-  /** Runs when the gate re-reads the deployments before promoting (to model a concurrent deploy). */
   beforePromoteCheck?: (state: FakeState) => void;
 }
 
@@ -115,7 +90,6 @@ export function fakeCloudflare(options: FakeCloudflareOptions = {}): FakeCloudfl
         return { exitCode: 1, stdout: "", stderr: `✘ [ERROR] ${refusal}\n` };
       }
       const exitCode = options.uploadExit ?? 0;
-      // `--tag <value>` is stored as the version's `workers/tag` annotation, as Wrangler sends it (cli.js:70726).
       const tagAt = request.argv.indexOf("--tag");
       const tag = tagAt === -1 ? undefined : request.argv[tagAt + 1];
       if (exitCode === 0) state.versions.set(UPLOADED, { bindings: options.uploadBindings ?? [], tag });

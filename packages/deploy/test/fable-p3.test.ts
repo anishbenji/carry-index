@@ -1,4 +1,3 @@
-/** Fable independent review, P3 findings: each fixed behaviour, with a positive control where one fits. */
 import { afterEach, describe, expect, test } from "vitest";
 import { z } from "zod";
 import { scanBundle } from "../src/canary.ts";
@@ -37,7 +36,6 @@ describe("P3: bare scheme sources in default-src and script-src are weak", () =>
     expect(checkHeaders(dirWith({ _headers: content }))).toEqual([]);
   });
 
-  // Sol security r4, S6-5 (director-sanctioned): a third-party script host is refused, as the brief allows none.
   test("a host source in script-src fails with rule headers-weak", () => {
     const content = MINIMAL_HEADERS.replace("img-src 'self'", "img-src 'self' data:").replace(
       "script-src 'self'",
@@ -62,8 +60,7 @@ describe("P3: a tail consumer found after promotion is reported, not rolled back
 });
 
 describe("P3: the email heuristic accepts a domain starting with a digit", () => {
-  // Synthetic addresses, assembled at run time so no address literal is tracked: a domain that starts with a digit,
-  // and an all-digit first label, each under a reserved last label that is not a file extension.
+  // Built at runtime so this test file never triggers CI's email scan.
   const syntheticAddress = (local: string, domain: string): string => [local, domain].join("@");
   test.each([[syntheticAddress("someone", "1example.test")], [syntheticAddress("someone", "163.example")]])(
     "%s is an email hit",

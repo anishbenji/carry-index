@@ -11,20 +11,13 @@ import { FAMILIES } from "../src/pages.tsx";
 
 const repo = fileURLToPath(new URL("../../../", import.meta.url));
 
-/*
- * Every assertion in this file is a boolean or a count with a fixed message. These tests run before the deploy
- * privacy scan, so a failure must not print note prose, credit text or source URLs into the public CI log: Vitest
- * prints a string matcher's whole subject in its diff (gate r2 P2, 73@security-sol r1 P1). The Markdown is read only
- * through the build's guarded reader, which refuses a link anywhere in the path (35 r9). The last block of this file
- * holds the rule to both.
- */
+// Assert booleans/counts with fixed messages so failures never print note prose or URLs to public CI logs.
 
 const articles = () => loadContent(`${repo}content/materials`, repo).articles;
 const articleText = inputReader(repo, "content/materials/articles");
 const markdown = (id: string) => articleText.read(`${id}.md`);
 const count = (text: string, pattern: RegExp) => (text.match(pattern) ?? []).length;
 
-/** Splits Markdown paragraphs into sentences without splitting decimal numbers such as 3.5 or 1.0. */
 const sentences = (text: string): string[] =>
   text
     .split(/\n+/)
@@ -32,13 +25,8 @@ const sentences = (text: string): string[] =>
     .map((s) => s.trim())
     .filter((s) => s.length > 0);
 
-/** The day a claim was read or published; which day is free to change when a source is read again. */
 const DATED = /\b\d{1,2} [A-Z][a-z]{2} 20\d{2}\b/;
 
-/**
- * Reviewed fabric-note facts whose attribution, date, claim tag or footnote must stay together in one sentence.
- * Surrounding wording stays free to change; a row that matches no sentence fails the check.
- */
 const ATTRIBUTED_FACTS: readonly { note: string; parts: readonly (string | RegExp)[] }[] = [
   { note: "uhmwpe", parts: [DATED, "DSM", "15 times", "*(maker claim)*", "[^3]"] },
   { note: "uhmwpe", parts: ["15 Apr 2026", "Avient", "15 times", "*(maker claim)*", "[^2]"] },
@@ -59,7 +47,6 @@ const ATTRIBUTED_FACTS: readonly { note: string; parts: readonly (string | RegEx
 
 describe("the listing's fabric family cards", () => {
   it("each link to a fabric note the build makes, at a section it has", () => {
-    // Every heading with an anchor counts, ## and ### alike, as `checkLinks` resolves them.
     const sections = new Map(
       articles().map((a) => [
         a.sheet.path,
@@ -160,7 +147,6 @@ describe("this file's own log safety (73@security-sol r1 P1)", () => {
 
   it("asserts only booleans and counts, and reads no file except through the guarded reader", () => {
     const source = inputReader(repo, "apps/web/test").read("fabric-links.test.ts");
-    // A string matcher prints its subject on failure; a raw read follows links the guarded reader refuses.
     const stringMatchers = count(
       source,
       /\.(?:not\.)?to(?:Contain|Match|Equal|StrictEqual|HaveLength|MatchObject|MatchSnapshot|MatchInlineSnapshot)\(/g,

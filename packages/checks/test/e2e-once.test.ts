@@ -10,7 +10,6 @@ import { onceProblems } from "../src/e2e-once.ts";
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url).href);
 const FOUR = ["desktop-light", "phone-light", "desktop-dark", "phone-dark"];
 
-/** Lists the suite without starting a browser or the site. */
 function list(config: string): Listing {
   const result = spawnSync(
     join(ROOT, "node_modules/.bin/playwright"),
@@ -25,7 +24,6 @@ describe("the end-to-end suite", () => {
   it("runs each test in all four projects, but those tagged @once and approved in e2e/once.json", () => {
     const dir = mkdtempSync(join(tmpdir(), "cj-e2e-list-"));
     try {
-      // The same config with every filter removed, so a test no project runs is still listed.
       const unfiltered = join(dir, "playwright.config.ts");
       writeFileSync(
         unfiltered,

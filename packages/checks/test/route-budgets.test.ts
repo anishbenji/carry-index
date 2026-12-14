@@ -23,7 +23,6 @@ afterEach(() => {
   cleanups = [];
 });
 
-/** A repo root holding `budgets` (the committed file by default) and these built-site files. */
 function site(files: Record<string, string | Uint8Array>, budgets: string = REAL): string {
   const entries = Object.entries(files).map(([path, content]) => [`${SITE}/${path}`, content] as const);
   const t = makeTree({ [ROUTE_BUDGETS_FILE]: budgets, ...Object.fromEntries(entries) });
@@ -32,13 +31,11 @@ function site(files: Record<string, string | Uint8Array>, budgets: string = REAL
 }
 
 const page = (body: string, head = "") => `<!doctype html><html><head>${head}</head><body>${body}</body></html>`;
-/** The per-file caps match no file in a bare fixture site, which fails on its own; these give each cap one file. */
 const CAPPED = {
   "drawings/x/sketch/x-sketch-front.svg": "<svg></svg>",
   "fabrics/figures/x-1.svg": "<svg></svg>",
 };
 
-/** A budget file with one route type and the given fields, for fixtures that need their own numbers. */
 function budgetsWith(row: Record<string, unknown>, files: unknown[] = []): string {
   return JSON.stringify({
     routeTypes: {
@@ -139,7 +136,6 @@ describe("evaluateRouteBudgets", () => {
       }).join(" ");
     };
     const listing = (words: number) => page(`<header>top</header><section id="map">${filler(words)}</section>`);
-    // Find a size between 90% and 100% of a small budget, so only the 90% rule can fail it.
     const html = listing(400);
     const size = compressed(html);
     const larger = Math.max(size.gzip, size.brotli);
@@ -202,7 +198,6 @@ describe("evaluateRouteBudgets: the scripts a page loads (review r2)", () => {
   const code = Array.from({ length: 300 }, (_, i) => `export const v${i}=${i * 7919}%${i + 3};`).join("");
   const counted = compressed(code);
   const largest = Math.max(counted.gzip, counted.brotli);
-  /** A JavaScript cap just under one copy of `code`, so a page that loads it must fail. */
   const tight = budgetsWith({ javascript: { limit: `${largest - 1} B`, counts: "widget-code-included" } });
 
   it("counts a script whose src is relative to the page's folder", () => {
@@ -248,7 +243,6 @@ describe("evaluateRouteBudgets: the scripts a page loads (review r2)", () => {
   it("reads src and type only as whole attributes, not inside data-src or data-type", () => {
     const inline = page("x", `<script data-type="application/ld+json">${code}</script>`);
     expect(evaluateRouteBudgets(site({ "a.html": inline }, tight)).ok).toBe(false);
-    // A data-src is not the script's own source: its body is what runs, so it counts.
     const named = page("x", `<script data-src="later">${code}</script>`);
     const result = evaluateRouteBudgets(site({ "a.html": named }, tight));
     expect(result.ok).toBe(false);
@@ -322,8 +316,6 @@ describe("evaluateRouteBudgets: script types, root paths and import statements (
     expect(result.ok).toBe(true);
   });
 
-  // Review r4: the import scan fails closed, so a string shaped like an import statement is read as one and fails as a
-  // missing file. That makes the check stricter, never looser, and the director accepted it.
   it("fails closed on a string shaped like an import statement", () => {
     const html = page("x", `<script>const b = "a;import 'nope.js'";</script>`);
     const result = evaluateRouteBudgets(site({ "a.html": html }, roomy));
@@ -414,7 +406,6 @@ describe("evaluateRouteBudgets: imports the scan must not miss, and attributes (
 });
 
 describe("evaluateRouteBudgets: the 90% cutoff (review r2)", () => {
-  /** A listing page whose larger compressed size is a multiple of 9, and that size. */
   function listingAtMultipleOfNine(): { html: string; size: number } {
     for (let n = 0; n < 400; n++) {
       const html = page(`<header>top</header><section id="map">${"Item row, ".repeat(50)}${"x".repeat(n)}</section>`);
@@ -436,7 +427,6 @@ describe("evaluateRouteBudgets: the 90% cutoff (review r2)", () => {
     const exactly = evaluateRouteBudgets(site({ "a.html": html }, budgetsWith(listingRow((size * 10) / 9))));
     expect(exactly.ok).toBe(false);
     expect(exactly.lines.join("\n")).toMatch(/HTML .*: FAIL/);
-    // A budget 10/9 B larger moves 90% one byte up, past the page.
     expect(evaluateRouteBudgets(site({ "a.html": html }, budgetsWith(listingRow(((size + 1) * 10) / 9)))).ok).toBe(
       true,
     );
@@ -585,7 +575,6 @@ describe("the committed route budgets", () => {
     expect(parsed.ok ? [] : parsed.problems).toEqual([]);
   });
 
-  // ADR-0017 and its amendment of 4 Dec 2026 set these numbers; a budget here never goes above them.
   it("stay within ADR-0017 and its route-type amendment", () => {
     if (!parsed.ok) throw new Error("the committed budgets do not parse");
     const { routeTypes, files } = parsed.budgets;

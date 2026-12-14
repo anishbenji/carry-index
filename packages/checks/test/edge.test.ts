@@ -44,8 +44,6 @@ describe("evaluateEdgeSizes", () => {
   });
 });
 
-// 35 r18, P2: a row with `gzip: false, brotli: false` (the WOFF2 font, already Brotli inside) is measured as stored,
-// as size-limit measures it; recompressing incompressible bytes would add a header and fail a file under its limit.
 describe("evaluateEdgeSizes on a row measured uncompressed", () => {
   let seed = 1;
   const incompressible = Uint8Array.from({ length: 4000 }, () => {

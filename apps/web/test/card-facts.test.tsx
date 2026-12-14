@@ -107,7 +107,6 @@ it.each([
             { words: "YKK RC", source },
             { words: "YKK RC coated zippers", source: secondSource },
             { words: "Zippers with cord pulls", source: secondSource },
-            // The export rejects missing zip credits; also keep the render path safe if a caller bypasses it.
             { words: "Uncredited zip", source: null as unknown as typeof source },
           ],
           maxLoad: { value, source },

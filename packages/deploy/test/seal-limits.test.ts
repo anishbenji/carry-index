@@ -1,8 +1,3 @@
-/**
- * The seal's file-count and total-size limits (GPT-6.2 Sol security round 1, P2): checked from the walk's sizes
- * before anything is read, and nothing is left behind when the seal fails. Tests lower the limits through options;
- * an option can only lower them.
- */
 import { readdirSync } from "node:fs";
 import { afterEach, describe, expect, test } from "vitest";
 import { MAX_SITE_BYTES, MAX_SITE_FILES, seal } from "../src/seal.ts";

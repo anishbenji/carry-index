@@ -1,8 +1,3 @@
-/**
- * Independent review (Neon) N6: with `RUNNER_TEMP` set to an empty string, `resolve("")` is the working folder (the
- * checkout), so the private diagnostics file landed inside it. An empty or blank `io.tempDir` or `RUNNER_TEMP` now
- * counts as unset, and the system temp folder is used.
- */
 import { realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, relative, sep } from "node:path";

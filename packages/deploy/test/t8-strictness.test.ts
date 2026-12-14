@@ -1,8 +1,3 @@
-/**
- * T8, added for GPT-6.2 Sol security round 1: object or array fallbacks (`.default()`, `.catch()`) skip parsing
- * and could carry keys the shape never declares (P2), and a string-keyed record has no list of keys to check
- * against the never-public names (P1, CI review). Both fail check 1.
- */
 import * as catalogue from "@cj/schema";
 import { describe, expect, test } from "vitest";
 import { z } from "zod";

@@ -126,14 +126,12 @@ describe("noteFromMarkdown", () => {
 
   it("refuses a note with no credit, no written date or no numbered sources", () => {
     expect(() => noteFromMarkdown("/x", NOTE.replace("Thanks to", "With thanks to"))).toThrow(/credit/);
-    // Another acknowledgement, or a longer handle, is not the series credit and never stands in for it (gate r1 P3).
     expect(() =>
       noteFromMarkdown("/x", NOTE.replace("Thanks to u/strandedvariable", "Thanks to a synthetic tester")),
     ).toThrow(/^\/x: the research note has no series credit/);
     expect(() =>
       noteFromMarkdown("/x", NOTE.replace("Thanks to u/strandedvariable", "Thanks to u/strandedvariable2")),
     ).toThrow(/series credit/);
-    // `\b` also matches before a hyphen, so the handle must end at whitespace (gate r2 P3).
     expect(() =>
       noteFromMarkdown("/x", NOTE.replace("Thanks to u/strandedvariable", "Thanks to u/strandedvariable-helper")),
     ).toThrow(/^\/x: the research note has no series credit/);
@@ -159,7 +157,6 @@ describe("noteFromMarkdown", () => {
     ).toThrow(/^\/x: the research note has no series credit/);
     expect(() => noteFromMarkdown("/x", NOTE.replace("written 1 Jan 2000", "written soon"))).toThrow(/date/);
     expect(() => noteFromMarkdown("/x", NOTE.replace("written 1 Jan 2000", "written 31 Feb 2000"))).toThrow(/date/);
-    // The error names the note, like every other error here, so the build log says which file to fix.
     expect(() => noteFromMarkdown("/x", NOTE.replace("written 1 Jan 2000", "written 31 Feb 2000"))).toThrow(
       /^\/x: the research note's written date is not a real day \(31 Feb 2000\)/,
     );
@@ -213,7 +210,7 @@ describe("articleFromMarkdown", () => {
 });
 
 const made: string[] = [];
-// Some folders are made while the tests are collected, outside any test, so they all go at the end of the file.
+// Temp dirs are created at collection time, so cleanup must run in afterAll, not afterEach.
 afterAll(() => {
   for (const dir of made.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
@@ -231,7 +228,6 @@ function contentDir(): string {
     writeFileSync(join(dir, `${s.id}.md`), NOTE);
     writeFileSync(join(dir, "articles", `${s.id}.md`), ARTICLE.replace("# Example", `# Synthetic ${s.id}`));
   }
-  // Working notes that must never be read.
   mkdirSync(join(dir, "research"));
   writeFileSync(join(dir, "research", "x.md"), "| not | parseable |");
   return dir;
@@ -244,7 +240,6 @@ describe("loadContent", () => {
     expect(loaded.articles.map((a) => a.sheet.path)).toEqual(SHEETS.map((s) => s.path));
     expect(loaded.articles[1]?.prev).toEqual(SHEETS[0]);
     expect(loaded.articles[1]?.next).toEqual(SHEETS[2]);
-    // The hub's sources are too many to fit its page budget (N2), so they are listed on /sources.
     const [hub, other] = loaded.articles;
     expect(hub?.sourcesPath).toBe("/sources");
     expect(JSON.stringify(hub?.lede)).toContain('"base":"/sources"');
@@ -265,7 +260,6 @@ const WITH_FIGURES = ARTICLE.replace(
   "## How it's built {#build}\n\n!figure one | Alt one | Caption one | Not to scale\n!figure two | Alt two | Caption two\n",
 ).replace("More text.", "More text.\n\n!figure one | Alt again | Caption again");
 
-/** A content folder whose ULTRA article is `article`, with the figure files given (none: no figures folder). */
 function contentDirWith(article: string, figures?: Record<string, string>): string {
   const dir = contentDir();
   writeFileSync(join(dir, "articles", "ultra.md"), article);
@@ -292,7 +286,6 @@ describe("figures in an article", () => {
     const loaded = loadContent(dir);
     const ultra = loaded.articles.find((a) => a.sheet.id === "ultra");
     const [row, single] = figureBlocks(ultra?.blocks ?? []);
-    // The first figures in the first section may be on the first screen, so they load at once; the rest lazily.
     expect(row).toMatchObject({
       kind: "figures",
       items: [
@@ -389,7 +382,6 @@ describe("a figure file is read within the size cap, regular files only (35 r8, 
   it("refuses a figure far over 1 MB, naming the file, without decoding it whole", async () => {
     const { truncateSync } = await import("node:fs");
     const dir = contentDirWith(WITH_FIGURES, { one: FIGURE("One"), two: FIGURE("Two") });
-    // A sparse 64 MB file: fast to make, and refused by its size before it is read.
     truncateSync(join(dir, "figures", "two.svg"), 64 * 1024 * 1024);
     expect(() => loadContent(dir)).toThrow(/figures\/two\.svg: not a figure: it is larger than 1,000,000 bytes/);
   });
@@ -399,7 +391,6 @@ describe("a figure file is read within the size cap, regular files only (35 r8, 
     const linked = contentDirWith(WITH_FIGURES, { one: FIGURE("One"), two: FIGURE("Two") });
     rmSync(join(linked, "figures", "two.svg"));
     symlinkSync(join(linked, "figures", "one.svg"), join(linked, "figures", "two.svg"));
-    // The shared reader names a link as such (35 r9); r8 reported it as "not a regular file".
     expect(() => loadContent(linked)).toThrow(/figures\/two\.svg: not a figure: it is a link/);
     const folder = contentDirWith(WITH_FIGURES, { one: FIGURE("One") });
     mkdirSync(join(folder, "figures", "two.svg"));
@@ -408,7 +399,6 @@ describe("a figure file is read within the size cap, regular files only (35 r8, 
 });
 
 describe("the figures together stay within a count and a byte budget (35 r15, P2)", () => {
-  /** The ULTRA article naming `count` distinct figures, one per line, each its own block. */
   const naming = (count: number) =>
     ARTICLE.replace(
       "## How it's built {#build}\n",
@@ -428,7 +418,6 @@ describe("the figures together stay within a count and a byte budget (35 r15, P2
       files(MAX_FIGURES, (i) => FIGURE(`F${i}`)),
     );
     expect(loadContent(fits).figures.size).toBe(MAX_FIGURES);
-    // One more is named, and its file is not even there: the count stops the build before any read.
     const over = contentDirWith(
       naming(MAX_FIGURES + 1),
       files(MAX_FIGURES, (i) => FIGURE(`F${i}`)),
@@ -437,7 +426,6 @@ describe("the figures together stay within a count and a byte budget (35 r15, P2
   });
 
   it("stops once the figure files read add up to more than MAX_TOTAL_FIGURE_BYTES, naming the file, not its text", () => {
-    // Ten files of 999,000 bytes fit; an eleventh takes the total past 10,000,000 bytes.
     const big = (i: number) => {
       const svg = FIGURE(`F${i}`).replace("synthetic provenance", "CJ-CANARY-");
       return svg.replace("<metadata>", `<metadata>${"x".repeat(999_000 - svg.length)}`);
@@ -455,7 +443,6 @@ describe("the figures together stay within a count and a byte budget (35 r15, P2
   });
 
   it("counts raw UTF-8 BOM bytes read before decoding toward MAX_TOTAL_FIGURE_BYTES (35 Sol r5, P3)", () => {
-    // 100 files each 100,000 decoded bytes + 3-byte UTF-8 BOM = 10,000,300 raw bytes (> 10,000,000).
     const bomSvg = (i: number) => {
       const svg = FIGURE(`B${i}`);
       return `\uFEFF${svg.replace("<metadata>", `<metadata>${"x".repeat(100_000 - Buffer.byteLength(svg, "utf8"))}`)}`;
@@ -534,7 +521,6 @@ describe("checkLinks", () => {
     articles.map((a) => (a.sheet.path === path ? { ...a, lede: [{ kind: "link" as const, href, content: [] }] } : a));
 
   it("resolves a relative link against the article's own URL, as the browser does", () => {
-    // From /fabrics/graflyte, `ultra#sources` is /fabrics/ultra#sources.
     expect(() => checkLinks(withLede("/fabrics/graflyte", "ultra#sources"), [])).not.toThrow();
     expect(() => checkLinks(withLede("/fabrics/graflyte", "ultra#nowhere"), [])).toThrow(
       "/fabrics/graflyte: a same-site link of 13 characters points at nothing the site builds",
@@ -579,7 +565,6 @@ describe("checkLinks reads every rendered link and names none (35 r12, P1)", () 
   });
 
   it("checks the hub's credit on /sources too, where it shows as the thanks (35 r12, P3)", () => {
-    // `#build` is a hub heading, so it resolves on /fabrics; /sources has no such anchor.
     const hub = on("/fabrics", () => ({ credit: link("#build") }));
     const message = messageOf(() => checkLinks(hub, []));
     expect(message).toBe(
@@ -676,7 +661,6 @@ describe("contentPages", () => {
   });
 
   it("gives about no count, and sources every maker with its models, from the export only (F-8)", () => {
-    // No count of makers or bags: one could disagree with the Makers lists (F-8).
     const about = pages.find((p) => p.file === "about.html")?.page;
     expect(about).toEqual({ kind: "content", content: { kind: "about" } });
     const sources = pages.find((p) => p.file === "sources.html")?.page;

@@ -3,7 +3,6 @@ import { z } from "zod";
 import type { Fit } from "../src/index.ts";
 import { fitSchema } from "../src/index.ts";
 
-/** Synthetic, in the shape of a build's `data/fit/<slug>.json`. */
 const sample = {
   slug: "example-pack-30",
   airlines: [

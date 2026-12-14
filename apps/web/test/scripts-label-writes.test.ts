@@ -4,7 +4,6 @@ import { applyUnits } from "../src/scripts/controls-dom.ts";
 import { UNITS_KEY } from "../src/scripts/prefs.ts";
 import { formatImperial } from "../src/scripts/units.ts";
 
-// Each label carries the imperial text the build writes into data-i (measures.tsx).
 const LABELS = [
   `<span id="w" data-unit="g" data-v="520" data-i="${formatImperial("g", 520)}">520 g</span>`,
   '<span id="c" class="litres">30 L</span>',
@@ -12,7 +11,6 @@ const LABELS = [
   `<span id="r" data-unit="gpl" data-v="17.3" data-i="${formatImperial("gpl", 17.3)}">17.3 g/L</span>`,
 ].join("");
 
-/** Text writes to unit labels: a changed text node, or a label's children replaced (what `textContent =` does). */
 function labelTextWrites(run: () => void): number {
   const observer = new MutationObserver(() => {});
   observer.observe(document.body, { subtree: true, childList: true, characterData: true });
@@ -33,7 +31,6 @@ describe("unit labels are written only when their text changes", () => {
 
     expect(labelTextWrites(() => applyUnits(document, "imperial"))).toBe(3);
     expect(document.getElementById("w")?.textContent).toBe(formatImperial("g", 520));
-    // Volume is never switched (units rule 5): the litres label is not a unit label and is never written.
     expect(document.getElementById("c")?.textContent).toBe("30 L");
     expect(document.getElementById("h")?.textContent).toBe(formatImperial("mm", 480));
     expect(document.getElementById("r")?.textContent).toBe(formatImperial("gpl", 17.3));
@@ -51,7 +48,6 @@ describe("unit labels are written only when their text changes", () => {
     localStorage.setItem(UNITS_KEY, "imperial");
     expect(labelTextWrites(() => new Function(BOOT_SCRIPT)())).toBe(3);
     expect(document.getElementById("h")?.textContent).toBe(formatImperial("mm", 480));
-    // The snippet runs again on every frame while parsing and on DOMContentLoaded; then nothing changes.
     expect(labelTextWrites(() => new Function(BOOT_SCRIPT)())).toBe(0);
     expect(labelTextWrites(() => applyUnits(document, "imperial"))).toBe(0);
     localStorage.clear();

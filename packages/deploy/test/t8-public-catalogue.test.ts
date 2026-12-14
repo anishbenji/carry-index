@@ -1,9 +1,3 @@
-/**
- * T8: check 1 on the full public catalogue export (`publicCatalogueSchema`, brief 30). The schema is the ceiling of
- * what the listing and bag pages can read, so every level must be closed, every declared key must be in the
- * reviewed snapshot, and no key may be a never-public name. The sample below is synthetic and fills every field the
- * schema declares, so the strictness walk reaches each new object.
- */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { publicCatalogueSchema } from "@cj/schema";
@@ -173,7 +167,6 @@ const SAMPLE = {
   },
 };
 
-/** The location (keys and indices) of every object in `value`, the root included. */
 function objectLocations(
   value: unknown,
   at: (string | number)[] = [],
@@ -188,7 +181,6 @@ function objectLocations(
   return out;
 }
 
-/** A copy of `root` with `extra` merged into the object at `location`. */
 function withExtraKey(root: unknown, location: (string | number)[], extra: Record<string, unknown>): unknown {
   const copy = structuredClone(root);
   let node = copy as Record<string | number, unknown>;
@@ -197,7 +189,6 @@ function withExtraKey(root: unknown, location: (string | number)[], extra: Recor
   return copy;
 }
 
-/** The leaf paths of a JSON value, as the surface writes them. */
 function leafPaths(value: unknown, path: string, out: Set<string>): Set<string> {
   if (Array.isArray(value)) for (const item of value) leafPaths(item, `${path}[]`, out);
   else if (typeof value === "object" && value !== null)
@@ -281,7 +272,6 @@ describe("T8 check 1: the full public catalogue export", () => {
     expect(neverPublicFields(widened)).toEqual([{ path, rule: "never-public-name" }]);
   });
 
-  // Added with the owner's approval (29 Nov 2026): owned marks and the owner's own notes.
   test.each([
     ["owned", "sample.owned"],
     ["ownedUnit", "sample.ownedUnit"],

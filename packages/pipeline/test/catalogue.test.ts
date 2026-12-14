@@ -6,7 +6,6 @@ import { bagSchema } from "@cj/schema";
 import { describe, expect, it } from "vitest";
 import { catalogueFrom, exportFrom, fabricOf, readCatalogue, readExport } from "../src/catalogue.ts";
 
-// Synthetic catalogue: made-up makers, bags and fabrics in the shape of `data/`.
 const BRANDS = `
 example-maker:
   name: Example Maker
@@ -162,7 +161,6 @@ describe("catalogueFrom", () => {
 
   it("throws when a build's shell fabrics map to different fabrics", () => {
     const mixed = SECOND.replace("[test-uhmwpe-b]", "[test-uhmwpe-b, test-nylon]");
-    // 35 r10: the field, not the material ids.
     expect(() => catalogueFrom({ brands: BRANDS, materials: MATERIALS, models: files(mixed) })).toThrow(
       /another-bag-20l: fabric\.shell: its materials map to more than one fabric/,
     );
@@ -170,7 +168,6 @@ describe("catalogueFrom", () => {
 
   it("throws on a maker or fabric the catalogue does not list", () => {
     const badBrand = SECOND.replace("brand: second-maker", "brand: nobody");
-    // 35 r10: the field, not the value.
     expect(() => catalogueFrom({ brands: BRANDS, materials: MATERIALS, models: files(badBrand) })).toThrow(
       /model\.brand: not in data\/brands\.yaml/,
     );
@@ -182,7 +179,6 @@ describe("catalogueFrom", () => {
 
   it("throws on a model slug that is not lowercase kebab-case, or used twice", () => {
     const badSlug = SECOND.replace("id: another-bag-20l\n  brand", "id: ../another\n  brand");
-    // 35 r10: the id is checked when the file is parsed, and reported by field and code.
     expect(() => catalogueFrom({ brands: BRANDS, materials: MATERIALS, models: files(badSlug) })).toThrow(
       /model\.id: invalid_format/,
     );
@@ -269,7 +265,6 @@ describe("readCatalogue on a file that is not valid YAML (N13)", () => {
       } catch (error) {
         message = error instanceof Error ? error.message : String(error);
       }
-      // A plain prefix check: the file path is data, so it is never turned into a pattern.
       expect(message.startsWith(`${path}: `), message).toBe(true);
     } finally {
       rmSync(root, { recursive: true, force: true });
@@ -278,7 +273,6 @@ describe("readCatalogue on a file that is not valid YAML (N13)", () => {
 });
 
 describe("exportFrom: the section listing (G2)", () => {
-  // Synthetic: test-uhmwpe-a is in the section, test-uhmwpe-b is out.
   const SECTION_MATERIALS = `
 test-uhmwpe-a:
   name: Test UHMWPE A
@@ -314,7 +308,6 @@ rule:
       ["example-pack-30l", ["example-pack-30l-light", "example-pack-30l-heavy"]],
       ["another-bag-20l", ["another-bag-20l"]],
     ]);
-    // example-pack-30l-light has test-uhmwpe-b in its shell, and another-bag-20l's only build is test-uhmwpe-b.
     expect(listing.map((m) => [m.slug, m.builds.map((b) => b.slug)])).toEqual([
       ["example-pack-30l", ["example-pack-30l-heavy"]],
     ]);

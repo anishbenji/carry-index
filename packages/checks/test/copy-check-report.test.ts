@@ -10,7 +10,6 @@ import { makeTree } from "./helpers.ts";
 const page = (body: string): string =>
   `<!doctype html><html lang="en"><title>Example</title><body>${body}</body></html>`;
 
-/** A built site with a clean page, a page whose sentence carries a synthetic address, and one that cannot be read. */
 const failingSite = () =>
   makeTree({
     "index.html": page("<p>Clean.</p>"),
@@ -54,7 +53,6 @@ describe("copyCheckReport in CI: counts only, as the log is public (security rev
 });
 
 describe("copyCheckReport on a local run: opaque references on the terminal, detail in a private file (security review r5)", () => {
-  /** A fresh folder for the diagnostics file, apart from the site. */
   const scratch = () => makeTree({});
 
   it("prints each failing page by an opaque reference and a fixed rule id, never its name, phrase or sentence", () => {
@@ -159,7 +157,6 @@ describe("copyCheckReport on a local run: opaque references on the terminal, det
       expect(report.lines).toContain(
         `FAIL copy-check: 40 more finding(s) omitted after the first ${MAX_REPORTED_FINDINGS}; fix those and run again`,
       );
-      // A lowered cap can never raise the built-in one.
       const raised = copyCheckReport(tree.root, { ci: false, tempDir: temp.root, limits: { maxFindings: over * 2 } });
       expect(raised.lines.filter((line) => line.startsWith("FAIL #")).length).toBe(MAX_REPORTED_FINDINGS);
     } finally {
@@ -221,9 +218,7 @@ describe("copyCheckReport on a local run: opaque references on the terminal, det
       expect(readdirSync(nested)).toEqual([]);
       expect(readdirSync(repoSub)).toEqual([]);
       expect(readdirSync(tree.root).filter((name) => name.startsWith("cj-copy-check-"))).toEqual([]);
-      // And through the default repoRoot (the real checkout) when repoRoot is omitted.
       expect(() => copyCheckReport(tree.root, { ci: false, tempDir: checkoutDir })).toThrow(/must not be inside/);
-      // Through the CLI boundary, the refusal prints only the fixed line and exits 1.
       const printed: string[] = [];
       expect(runCopyCheck(tree.root, { ci: false, tempDir: toSite, repoRoot: repo.root }, (l) => printed.push(l))).toBe(
         1,

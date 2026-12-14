@@ -1,9 +1,3 @@
-/**
- * Independent review (Neon) N3: HTML numeric references and JavaScript `\u{...}` escapes may carry any number of
- * leading zeros (WHATWG HTML 13.2.5.73-78, ECMA-262 12.9.4), but the scan's decoders capped the digit count, so
- * `&#00000064;` passed as text while a browser rendered `@`. The decoders now allow leading zeros. The reviewer's
- * three lines are the cases.
- */
 import { afterEach, describe, expect, test } from "vitest";
 import { CANARY_MARKER, scanBundle } from "../src/canary.ts";
 import type { TempDir } from "./helpers.ts";
@@ -21,7 +15,6 @@ function scan(files: Record<string, string>) {
   return scanBundle(dir.root);
 }
 
-/** The canary marker with its hyphen written as `entity`. */
 const canaryWith = (entity: string): string => `${CANARY_MARKER.replace("-", entity)}0001`;
 
 describe("leading zeros in numeric references and escapes (N3)", () => {

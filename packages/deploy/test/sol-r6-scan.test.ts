@@ -1,9 +1,3 @@
-/**
- * Sol security r4, on the bundle scan.
- * - S6-6: a page formatter that put inline markup inside an address (`<wbr>`, `<span>`) left fragments the scan could
- *   not match, while the browser still showed the whole address. HTML is also scanned with its tags removed and the
- *   text around them joined; the raw scan stays.
- */
 import { afterEach, describe, expect, test } from "vitest";
 import { CANARY_MARKER, scanBundle } from "../src/canary.ts";
 import { main } from "../src/cli.ts";
@@ -40,12 +34,8 @@ describe("addresses and canaries split by inline markup (S6-6)", () => {
   });
 });
 
-/**
- * S6-7: a file's path becomes its public URL, but only contents were scanned, so a page slug derived from a private
- * decoy (`bags/cj-canary-0001.html`) shipped its marker in the URL. The canary and email scans now run on each path.
- */
 describe("canary markers and addresses in file paths (S6-7)", () => {
-  // Built at run time, so no address literal sits in this file (the CI email scan reads every tracked line).
+  // Built at runtime so this test file never triggers CI's email scan.
   const at = (local: string, domain: string): string => [local, domain].join("@");
   const slug = `bags/${CANARY_MARKER.toLowerCase()}0001.html`;
 

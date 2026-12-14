@@ -1,9 +1,3 @@
-/**
- * Security round 3, S3-3 (independent review): two bypasses of the S2-7 `_redirects` check. Wrangler normalises a
- * destination through `new URL` (wrangler-dist/cli.js:68738), so dot segments collapse into `//evil.example`; and it
- * strips `\s+#.*$` and splits on `\s+`, which includes U+00A0, so a line the gate read as two site paths is to
- * Wrangler `/a https://evil.example/`. The reviewer's five lines are the first five cases.
- */
 import { rmSync } from "node:fs";
 import { afterEach, describe, expect, test } from "vitest";
 import { seal } from "../src/seal.ts";

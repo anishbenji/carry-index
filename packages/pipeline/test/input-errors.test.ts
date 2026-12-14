@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { idSchema, zodProblems } from "../src/input-errors.ts";
 
-/** The problems `schema` reports for `value`, as `zodProblems` prints them. */
 const problems = (schema: z.ZodType, value: unknown): string => {
   const result = schema.safeParse(value);
   if (result.success) throw new Error("expected a failure");
@@ -22,7 +21,6 @@ describe("zodProblems prints only the schema's own field names and list indices 
   });
 
   it("sees through optional, nullable, default, pipe and union to the fields and records inside", () => {
-    // A plain union reports `invalid_union` at its own place; a discriminated one reports inside the chosen option.
     const wrapped = z.object({
       outer: z
         .discriminatedUnion("t", [
@@ -59,8 +57,6 @@ describe("zodProblems prints only the schema's own field names and list indices 
   });
 
   it("finds a record inside a set, whose members Zod reports without an index", () => {
-    // A field named like the key, after the set: the key must still not be read as that field. The cast only lets the
-    // pipe's output type differ from its input's; the walk is what is under test.
     const fields = z.object({ orderRef: z.string() }) as unknown as z.ZodType<unknown, Set<Record<string, string>>>;
     const members = z.set(z.record(z.string(), z.string())).pipe(fields);
     expect(problems(members, new Set([{ orderRef: 1 }]))).toBe("(a key of 8 characters): invalid_type");

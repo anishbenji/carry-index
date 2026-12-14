@@ -3,8 +3,6 @@ import { initListingControls } from "../src/scripts/controls-dom.ts";
 import { initListing } from "../src/scripts/listing-dom.ts";
 import type { StorageLike } from "../src/scripts/prefs.ts";
 
-/** Fixes from the round 18 pre-gate review: first interactions while the listing island loads. */
-
 function memoryStorage(): StorageLike {
   const data = new Map<string, string>();
   return {
@@ -68,7 +66,6 @@ describe("a build-class chip clicked as the first interaction, before the island
     expect(chip.getAttribute("aria-pressed")).toBe("true");
     expect(doc.querySelector<HTMLElement>('[data-model="a"]')?.hidden).toBe(true);
     expect(doc.querySelector<HTMLElement>('[data-model="b"]')?.hidden).toBe(false);
-    // The replay toggles once: a second click after mount clears it again.
     chip.click();
     expect(chip.getAttribute("aria-pressed")).toBe("false");
     expect(doc.querySelector<HTMLElement>('[data-model="a"]')?.hidden).toBe(false);
@@ -101,14 +98,12 @@ describe("every click while the island loads counts, not only the last (r19, P3)
     const { click, chip, shown, mount } = start();
     click(chip("framed"));
     click(chip("frameless"));
-    // Each click shows at once, before the island arrives.
     expect(chip("framed").getAttribute("aria-pressed")).toBe("true");
     expect(chip("frameless").getAttribute("aria-pressed")).toBe("true");
     await mount();
     expect(chip("framed").getAttribute("aria-pressed")).toBe("true");
     expect(chip("frameless").getAttribute("aria-pressed")).toBe("true");
     expect(shown()).toBe(2);
-    // Mounting did not toggle either again: one click now clears just that chip.
     chip("framed").click();
     expect(chip("framed").getAttribute("aria-pressed")).toBe("false");
     expect(chip("frameless").getAttribute("aria-pressed")).toBe("true");

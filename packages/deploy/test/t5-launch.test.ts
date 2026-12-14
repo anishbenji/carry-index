@@ -1,8 +1,3 @@
-/**
- * T5, added for GPT-6.2 Sol security round 1: Wrangler's JavaScript entry runs under this process's own Node
- * (`process.execPath`), never a `node` found on PATH (P1); the child's PATH is the gate's, not the ambient one (P1);
- * and no ambient Wrangler output path reaches the child (P2).
- */
 import { chmodSync, existsSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";

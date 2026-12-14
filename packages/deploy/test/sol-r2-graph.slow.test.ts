@@ -1,7 +1,3 @@
-/**
- * [slow] Security-sol round 2, S2-4, with the real pinned Vite: a public entry that reaches Kit code through a shared
- * helper outside the three public folders passes the source import ban but fails the build-graph check.
- */
 import { spawnSync } from "node:child_process";
 import { rmSync } from "node:fs";
 import { join } from "node:path";
@@ -18,10 +14,6 @@ const PLUGIN = pathToFileURL(join(REPO_ROOT, "packages", "deploy", "src", "graph
 const SLOW = { timeout: 120_000 };
 const STATIC_SITE = pathToFileURL(join(REPO_ROOT, "apps", "web", "build", "static-site.ts")).href;
 
-/**
- * A temp repository whose public site is built by the real `staticSite` plugin (apps/web) with `moduleGraph`, as
- * apps/web's own config does, from the given page code. Its catalogue export is a stub that writes no bags.
- */
 function staticSiteRepo(files: Record<string, string>): TempDir {
   const repo = tempDir("cj-graph-static-");
   temps.push(repo);
@@ -31,7 +23,6 @@ function staticSiteRepo(files: Record<string, string>): TempDir {
       'import { dirname } from "node:path";',
       "mkdirSync(dirname(process.argv[2]), { recursive: true });",
       "writeFileSync(process.argv[2], '{\"models\":[]}');",
-      // The exporter's second output: the data files it read (35 r9); this fake reads none.
       "writeFileSync(process.argv[3], '[]');",
       "",
     ].join("\n"),
@@ -83,9 +74,6 @@ describe("[slow] the build-graph check with the real Vite (S2-4)", () => {
           `  build: { outDir: "dist", emptyOutDir: true, rollupOptions: { input: "src/main.js" } } };`,
         ].join("\n"),
       });
-      // The gap S2-4 closes: the source scan reads apps/web, sees only a public relative import, and passes.
-      // The only finding is the fixture config's import of the plugin from outside the temp repository (N16); the
-      // shared-helper route itself is not seen by the source scan.
       expect(findPrivateImports(repo.root)).toEqual([{ file: "apps/web/vite.config.mjs", line: 1, specifier: PLUGIN }]);
       const result = spawnSync(VITE, ["build", "--config", join(repo.root, "apps/web/vite.config.mjs")], {
         cwd: join(repo.root, "apps/web"),
@@ -124,7 +112,6 @@ describe("[slow] page code the static site renders is held to the build-graph ch
     expect(`${result.stdout}\n${result.stderr}`).toContain("apps/kit/src/owned.js");
   });
 
-  // N9: a specifier built at run time cannot be rewritten by Vite, so the runner hands it to Node as an external.
   test.each([
     ["joined from strings", 'const name = "@cj/" + "kit";\nexport const { label } = await import(name);\n'],
     ["a template literal", `const pkg = "kit";\nexport const { label } = await import(\`@cj/\${pkg}\`);\n`],
@@ -144,7 +131,6 @@ describe("[slow] page code the static site renders is held to the build-graph ch
     },
   );
 
-  // N16: a data: URL module is code no file holds, so the graph check could never vouch for it.
   test.each([
     ["statically", 'import { label } from "data:text/javascript,export const label = 1;";\n'],
     ["dynamically", 'const { label } = await import("data:text/javascript,export const label = 1;");\n'],

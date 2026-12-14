@@ -477,7 +477,6 @@ describe("parseMarkdown's messages never quote the text (35 r12, P1)", () => {
 });
 
 describe("parseInline runs in linear time under the 1 MB cap (35 r12, P2)", () => {
-  // Thread CPU time, not wall clock, so a busy machine cannot fail a linear parse (child rule 7, 30 Nov).
   const timed = (text: string) => {
     const started = process.threadCpuUsage();
     const out = parseInline(text);

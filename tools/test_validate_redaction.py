@@ -16,7 +16,6 @@ REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 SOURCES = os.path.join('data', 'sources.yaml')
 CANARY = 'CANARY-synthetic-0f9e8d7c'
 
-
 class ValidatorRedactionTest(unittest.TestCase):
     def setUp(self):
         self.root = tempfile.mkdtemp(prefix='cj-redaction-')
@@ -51,7 +50,6 @@ class ValidatorRedactionTest(unittest.TestCase):
         self.assertTrue(any(f'/{field}:' in line and '"pattern"' in line for line in error_lines), result.stdout)
 
     def test_rejected_archived_address_is_not_echoed(self):
-        # White space in the fragment fails the archived pattern, with a signed query ahead of it.
         self.edit_sources(r'^(  archived: https://web\.archive\.org/web/\d{14}/\S+)$',
                           r'\g<1>?X-Amz-Signature=' + CANARY + '#a b')
         self.assert_rejected_without_canary('archived')
@@ -61,7 +59,6 @@ class ValidatorRedactionTest(unittest.TestCase):
         self.assert_rejected_without_canary('url')
 
     def test_rejected_number_is_still_quoted(self):
-        # A number cannot carry a token, and the fractional-weight message is more useful with the value in it.
         bag = sorted(p for p in os.listdir(os.path.join(self.root, 'data', 'bags', 'matador')))[0]
         path = os.path.join(self.root, 'data', 'bags', 'matador', bag)
         with open(path, encoding='utf-8') as f:
@@ -74,7 +71,6 @@ class ValidatorRedactionTest(unittest.TestCase):
                                  '--report', self.report], capture_output=True, text=True)
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertRegex(result.stdout, r'weight_g: .*"type".*799\.5')
-
 
 if __name__ == '__main__':
     unittest.main()

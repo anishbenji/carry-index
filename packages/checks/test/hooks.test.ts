@@ -22,7 +22,6 @@ const at = (local: string, domain: string): string => [local, domain].join("@");
 const CHECKS = join(REPO_ROOT, "packages/checks");
 const SCRIPT = "packages/checks/src/cli/pre-push.ts";
 
-/** Every file under `dir`, relative to it. */
 function filesUnder(dir: string, prefix = ""): string[] {
   return readdirSync(join(dir, prefix), { withFileTypes: true }).flatMap((entry) => {
     const rel = prefix === "" ? entry.name : `${prefix}/${entry.name}`;
@@ -31,10 +30,6 @@ function filesUnder(dir: string, prefix = ""): string[] {
   });
 }
 
-/**
- * A scratch clone of a bare remote. Its main, pushed so it is also origin/main, holds this repository's privacy
- * checks unless `withChecks` is false.
- */
 function scratch({ withChecks = true }: { withChecks?: boolean } = {}) {
   const root = mkdtempSync(join(tmpdir(), "cj-hooks-test-"));
   const work = join(root, "work");
@@ -90,7 +85,6 @@ function scratch({ withChecks = true }: { withChecks?: boolean } = {}) {
     write,
     commit,
     git: (...args: string[]) => git(work, ...args),
-    // The developer's global and system Git config must not reach the installer.
     install: (options: { fromLocalMain?: boolean } = {}, checkout = work) =>
       installHook(checkout, {
         log: (line) => lines.push(line),
@@ -121,7 +115,6 @@ describe("bun run hooks:install", () => {
     repo.write({ [SCRIPT]: "process.exit(0);\n" });
     repo.install();
     expect(readFileSync(join(repo.pinned, "commit"), "utf8").trim()).toBe(main);
-    // The base commit holds this repository's copy; the checkout's working tree holds another, which must not be pinned.
     expect(readFileSync(join(repo.pinned, SCRIPT), "utf8")).toBe(readFileSync(join(REPO_ROOT, SCRIPT), "utf8"));
     expect(existsSync(join(repo.pinned, "packages/checks/package.json"))).toBe(true);
     expect(repo.lines).toContain(
@@ -152,7 +145,6 @@ describe("bun run hooks:install", () => {
     expect(existsSync(repo.pinned)).toBe(false);
   });
 
-  // The installer never edits Git config or moves a hook: it refuses, says what to remove, and changes nothing.
   const unchanged = () => {
     expect(existsSync(repo.hook)).toBe(false);
     expect(existsSync(repo.pinned)).toBe(false);
@@ -334,7 +326,6 @@ describe("the launcher", () => {
   test("is a fixed program that reads none of the remote's name or URL", () => {
     expect(LAUNCHER.startsWith("#!/bin/sh\n")).toBe(true);
     expect(LAUNCHER).toContain(LAUNCHER_MARKER);
-    // Git passes the remote's name as $1 and its URL as $2; only refuse() may use $1, which is its own argument.
     const refuse = /^refuse\(\) \{\n[^}]*\n\}\n/m;
     expect(LAUNCHER).toMatch(refuse);
     expect(LAUNCHER.replace(refuse, "")).not.toMatch(/\$[1-9#@*]|\$\{[1-9#@*]/);
@@ -344,8 +335,6 @@ describe("the launcher", () => {
     expect(LAUNCHER).not.toMatch(/ci\.yml|workflows/);
   });
 
-  // The launcher is fixed when installed: moving the checks' entry point would leave every installed launcher on its
-  // pinned copy, so a move must come with a new launcher and a reinstall.
   test("runs the checks' entry point at the path it has in this repository", () => {
     expect(LAUNCHER).toContain(`checks=${SCRIPT}\n`);
     expect(existsSync(join(REPO_ROOT, SCRIPT))).toBe(true);

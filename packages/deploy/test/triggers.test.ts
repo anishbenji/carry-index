@@ -1,10 +1,3 @@
-/**
- * The gate's `triggers` command (director, after 92e548c): `wrangler versions deploy` does not apply `workers_dev`,
- * `preview_urls` or routes, so the first deploy is followed once by `wrangler triggers deploy` on the same sealed
- * config. The gate runs it like every other Wrangler command: after check 1, the seal, the scan and the dry run, with
- * a constant argv and the allow-listed environment, and confirms the live Worker afterwards. It uploads and promotes
- * nothing. Wrangler and the API are the shared fake in `fake-cloudflare.ts`, with `triggers deploy` answered here.
- */
 import { afterEach, describe, expect, test } from "vitest";
 import { main, parseCliArgs } from "../src/cli.ts";
 import type { SpawnRequest, SpawnResult } from "../src/runner.ts";
@@ -14,7 +7,7 @@ import { FAKE_WRANGLER, fakeIo } from "./gate-io.ts";
 import type { TempDir } from "./helpers.ts";
 import { builtSite, sealedTag } from "./helpers.ts";
 
-/** Written here, not imported: the test must not agree with the gate by sharing its constant. */
+// Duplicated here instead of imported so the test cannot silently agree with a widened allow-list.
 const ALLOWED_ENV = [
   "PATH",
   "HOME",
@@ -39,8 +32,6 @@ interface TriggersOptions extends FakeCloudflareOptions {
 async function triggers(options: TriggersOptions = {}) {
   const site = builtSite(options.files ?? {});
   temps.push(site);
-  // S5-5: the live version carries this build's sealed tag, as after the first deploy (a site that does not seal
-  // has none: the gate stops before any spawn or fetch).
   const tag = await sealedTag(site.root).catch(() => undefined);
   const cf = fakeCloudflare({ ...options, previous: { bindings: [], tag, ...options.previous } });
   const commands: string[] = [];
@@ -121,19 +112,12 @@ describe("the gate's triggers command", () => {
   test("fails, without rolling back or running triggers deploy, when the live Worker shows a binding", async () => {
     const { code, commands, has } = await triggers({ previous: { bindings: [D1] } });
     expect(code).toBe(1);
-    // S2-1: the check runs before workers.dev is changed, so no trigger call happens.
     expect(commands).toEqual(["dry-run"]);
     expect(has("live-bindings")).toBe(true);
     expect(has("Check it by hand now")).toBe(true);
   });
 });
 
-/**
- * Security-sol round 2, S2-1: `triggers deploy` turns workers.dev on, so it must never run before the live Worker is
- * known to be clean. Every lookup error except "Worker missing" (10007/10090) stops the gate; the script settings,
- * their bindings and every version the active deployment serves are checked first, and a failing check leaves
- * workers.dev untouched.
- */
 describe("the triggers command checks the live Worker before it changes workers.dev (S2-1)", () => {
   const OTHER = "77777777-8888-4999-8aaa-bbbbbbbbbbbb";
   const reply = (result: unknown) => ({

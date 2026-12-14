@@ -1,11 +1,3 @@
-/**
- * Sol security r3, S5-8: a Worker with OpenTelemetry export on sends invocation logs and traces (request URLs
- * included) to an external destination. The settings reply carries it as `observability.logs.destinations` and
- * `observability.traces.destinations` (field names as Wrangler 4.168.0 reads the reply, cli.js:199880). A non-empty
- * destination list is an export unless that section or `observability` itself is explicitly disabled:
- * `live-observability-export`. An absent or null field counts as off; a value of the wrong type is unconfirmed
- * (`live-api-error`). Both shapes are tested, since the fake reply carries none of it by default.
- */
 import { afterEach, describe, expect, test } from "vitest";
 import { checkLive, checkVersion } from "../src/check3.ts";
 import { main } from "../src/cli.ts";
@@ -48,7 +40,6 @@ describe("external observability export (S5-8)", () => {
     ["on with no destinations", { observability: { enabled: true, logs: { enabled: true, invocation_logs: true } } }],
     ["empty destination lists", { observability: { logs: { destinations: [] }, traces: { destinations: [] } } }],
     ["destinations with logs disabled", exportTo("logs", { enabled: false })],
-    // N15 (sanctioned): the top-level flag is shorthand for logs only, so this control now uses logs.
     [
       "log destinations with observability disabled",
       { observability: { enabled: false, logs: { destinations: ["x"] } } },
@@ -66,7 +57,6 @@ describe("external observability export (S5-8)", () => {
       { observability: { traces: { destinations: ["x"] } } },
       ["live-observability-export"],
     ],
-    // N15: the top-level flag does not reach traces; only traces.enabled: false turns trace export off.
     [
       "trace export with enabled left out under a disabled top level",
       { observability: { enabled: false, traces: { destinations: ["x"] } } },
@@ -116,11 +106,6 @@ describe("external observability export (S5-8)", () => {
   });
 });
 
-/**
- * Sol security r4, S6-4: `observability.enabled` is shorthand for logs, and traces are enabled on their own, but
- * the check let a top-level `false` switch off an explicitly enabled section. Now a section's own `enabled` always
- * wins; the top-level flag is used only when the section does not say.
- */
 describe("an explicitly enabled section is never masked by the top-level flag (S6-4)", () => {
   test.each([
     [

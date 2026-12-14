@@ -1,5 +1,3 @@
-// #85: a fabric note's first paint lays out only the sections near the viewport. Each level-2 section is a `.part`,
-// which the notes' sheet skips (`content-visibility: auto`) until it nears the viewport, with no box moving.
 import { render } from "@solidjs/web";
 import { afterEach, describe, expect, it } from "vitest";
 import { Markdown } from "../src/MarkdownView.tsx";
@@ -17,7 +15,6 @@ function mount(source: string): HTMLElement {
   return doc.body;
 }
 
-/** Each top-level node as `tag.class` or `tag`, and a part as its children's tags in brackets. */
 function shape(root: HTMLElement): string[] {
   const tag = (el: Element) => el.tagName.toLowerCase();
   return [...root.children].map((el) =>
