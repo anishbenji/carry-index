@@ -15,6 +15,8 @@ import { drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
 import type { renderBody } from "../src/render.tsx";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
 import { baseAlignCss, listingGeometryCss, loadDrawings } from "./drawings.ts";
+import type { LoadedJournal } from "./journal.ts";
+import { journalPages, loadJournal } from "./journal.ts";
 import { CARDS_IN_HTML, isBackpack, LATER_CSS, uhmwpeBackpacks } from "./later-cards.ts";
 import type { LoadedContent } from "./notes.ts";
 import { checkLinks, contentPages, crawlerFiles, loadContent, pageDates } from "./notes.ts";
@@ -27,6 +29,7 @@ import {
   SERVED_SHEET_NAMES,
   sheetsDir,
   sitePages,
+  withJournalRules,
 } from "./site.ts";
 
 export interface StaticSiteOptions {
@@ -54,6 +57,11 @@ export interface StaticSiteOptions {
    * build has no fabric notes, about or sources pages (the deploy package's temp-repository builds).
    */
   notes?: string;
+  /**
+   * The pipeline's journal command, run with Bun as `exporter` is; needs `repo` and `notes`. Without it, or with no post
+   * in `content/journal`, the site has no journal page, menu item or home page line.
+   */
+  journal?: string;
 }
 
 const HASHED_SCRIPT = /^assets\/([a-z0-9_-]+)-[A-Za-z0-9_-]{8}\.js$/;
@@ -221,6 +229,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
   let drawings: ReturnType<typeof loadDrawings> | undefined;
   let render: typeof renderBody | undefined;
   let notes: LoadedContent | undefined;
+  let journal: LoadedJournal = { posts: [], files: [] };
   let headers = "";
   let published: string[] = [];
   let exportPath = "";
@@ -303,9 +312,12 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         : { sets: {}, files: new Map(), sources: [] };
       // The notes are read through the guarded reader from the repository root down (35 r9).
       notes = options.notes === undefined ? undefined : loadContent(options.notes, options.repo ?? options.notes);
+      if (options.journal !== undefined && options.repo !== undefined)
+        journal = loadJournal(options.journal, options.repo);
       for (const file of [
         ...loaded.files,
         ...(notes?.files ?? []),
+        ...journal.files,
         options.headers,
         ...drawings.sources,
         ...(dataFiles as string[]),
@@ -358,7 +370,10 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         );
       }
       const text = (source: string | Uint8Array) =>
-        (typeof source === "string" ? source : new TextDecoder().decode(source)).trim();
+        withJournalRules(
+          (typeof source === "string" ? source : new TextDecoder().decode(source)).trim(),
+          journal.posts.length > 0,
+        );
       const css = text(sheet.source);
       // The listing and bag pages' sheets both take the drawings' base alignment rules and build switch rules; the bag sheet is finished here,
       // the listing sheet below, once the listing's chart models are known.
@@ -494,11 +509,13 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         checkLinks(
           notes.articles,
           base.map((page) => pagePath(page.file)),
+          journal.posts,
         );
-      const pages = [...base, ...(notes ? contentPages(notes, catalogue) : [])];
+      const pages = [...base, ...(notes ? contentPages(notes, catalogue) : []), ...journalPages(journal.posts)];
+      const renderPage = render;
       const site = assembleSite({
         pages,
-        renderBody: render,
+        renderBody: (page) => renderPage(page, journal.posts[0]),
         css,
         ...(homeSheet?.type === "asset" ? { homeCss: text(homeSheet.source) } : {}),
         ...(listingCss === undefined ? {} : { listingCss }),
@@ -539,7 +556,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       }
       const crawler = crawlerFiles(
         pages.filter((page) => page.canonical === undefined).map((page) => page.file),
-        pageDates(catalogue, notes?.articles ?? []),
+        pageDates(catalogue, notes?.articles ?? [], journal.posts),
       );
       for (const [fileName, source] of [...site.files, ...crawler]) this.emitFile({ type: "asset", fileName, source });
     },

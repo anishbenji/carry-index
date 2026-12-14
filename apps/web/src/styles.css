@@ -339,6 +339,26 @@ tbody th[scope="row"] {
     min-width: 7.25rem;
   }
 }
+/* With Journal in the menu, a small tablet's header takes the phone's spacing so it keeps its one line. The build drops
+   this block while there is no post (`withJournalRules` in build/site.ts). */
+@supports (--journal: 1) {
+  @media (min-width: 520px) and (max-width: 779.98px) {
+    .topnav {
+      column-gap: 0.5rem;
+      letter-spacing: 0.05em;
+    }
+    .site .controls {
+      column-gap: 0.375rem;
+    }
+    .site .controls button {
+      padding-inline: 0.5rem;
+      letter-spacing: 0.05em;
+    }
+    .site .theme {
+      min-width: 7.25rem;
+    }
+  }
+}
 /* Room for the wordmark and the links on one line, with the divider between them. */
 @media (min-width: 520px) {
   .topnav {

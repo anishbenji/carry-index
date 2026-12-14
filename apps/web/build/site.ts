@@ -181,7 +181,7 @@ const escapeHtml = (text: string): string =>
   text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 const isArticle = (page: StaticPage): boolean =>
-  page.kind === "bag" || (page.kind === "content" && page.content.kind === "article");
+  page.kind === "bag" || (page.kind === "content" && (page.content.kind === "article" || page.content.kind === "post"));
 
 /**
  * These tags are optional at the listed boundaries in the escaped, server-rendered note markup.
@@ -208,8 +208,8 @@ function compactNoteBody(body: string): string {
  *
  * `file` is the page's file in the site: it gives the page its absolute self-canonical link and `og:url` on
  * `SITE_ORIGIN`, so a copy served from another host points back to the site. The 404 page, served at every unknown
- * path, gets neither. `canonical` names another page's file in its place. Throws if `file` is not a page file. `page` sets `og:type`: `article` for bag pages and fabric
- * notes, else `website`.
+ * path, gets neither. `canonical` names another page's file in its place. Throws if `file` is not a page file. `page` sets `og:type`: `article` for bag pages, fabric
+ * notes and journal posts, else `website`.
  */
 export function documentHtml(options: {
   file?: string;
@@ -316,6 +316,11 @@ export function withoutNotes(css: string): string {
 /** The sheet with the notes block's marker taken off and its rules kept, as the pages that use them get it. */
 export function unmarkNotes(css: string): string {
   return withoutFlagBlocks(css, "notes", "notes", true);
+}
+
+/** The sheet with the rules a menu with Journal needs (`src/styles.css`) when the site has a post, else without them. */
+export function withJournalRules(css: string, journal: boolean): string {
+  return withoutFlagBlocks(css, "journal", "journal", journal);
 }
 
 /**

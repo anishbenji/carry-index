@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { MENU } from "./journal.ts";
 
 /**
  * A first visit straight to a section of the listing, on a slow connection: nothing may move while the page arrives.
@@ -99,7 +100,7 @@ for (const listing of [LISTING, "/backpacks"]) {
     const partialY = await mainY();
 
     await page.goto(listing);
-    await expect(links).toHaveText(["Carry Journal", "Bags", "Learn", "About"]);
+    await expect(links).toHaveText(["Carry Journal", ...MENU]);
     expect(partialY, "main position before the navigation links arrive").toBe(await mainY());
   });
 

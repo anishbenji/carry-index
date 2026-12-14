@@ -22,6 +22,8 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 | `/fabrics/figures/<name>.svg` | same path | The fabric notes' diagrams, from `content/materials/figures/`, cleaned by the build; only the ones an article places ship |
 | `/fabrics/compare` | `fabrics/compare.html` | Every fabric class side by side (`articles/compare.md`) |
 | `/glossary` | `glossary.html` | The glossary (`articles/glossary.md`), one anchored entry per term |
+| `/journal` | `journal.html` | Every journal post's title and date, newest first (ADR-0056 amendment) |
+| `/journal/<slug>` | `journal/<slug>.html` | One post from `content/journal/<slug>.md`: title, date, author, text |
 | `/about` | `about.html` | What Carry Journal is, how specs and reviews are checked, independence, privacy, the public contact alias (hello@carryjournal.com, ADR-0033) and licences; it counts no models or makers. The address works only while Email Address Obfuscation is off in the Cloudflare zone: that setting rewrites addresses in the page, and the CSP blocks the script that would restore them. |
 | `/sources` | `sources.html` | Every maker with links to its bag pages, each sheet with its source count, the hub's numbered sources, and the thanks to the series the notes credit ("Thanks to u/strandedvariable for the r/ManyBaggers series on ..."); the build takes a research note's credit only from a paragraph that opens with "Thanks to u/strandedvariable" |
 | `/sitemap.xml`, `/robots.txt` | `sitemap.xml`, `robots.txt` | Every page but the 404 page at `https://carryjournal.com/...`; `lastmod` comes only from the data (see below). `robots.txt` opens with the Content Signals preamble (its EU Directive 2019/790 Article 4 reservation of rights) and a comment that the signals do not limit Carry Journal's CC BY 4.0 licence on its own catalogue compilation and contributions (pointing to `LICENSE-NOTICE.md` and CC BY 4.0), allows all, signals `search=yes, ai-input=yes, ai-train=no` ([Content Signals](https://contentsignals.org/)) and names the sitemap |
@@ -32,7 +34,7 @@ The deployed Worker serves assets with `html_handling: "drop-trailing-slash"` an
 (`packages/deploy/src/workers.ts`), so `uhmwpe-backpacks.html`, `bags/<slug>.html` and `fabrics/<id>.html` are served
 at `/uhmwpe-backpacks`, `/bags/<slug>` and `/fabrics/<id>` (ADR-0023), the forms with a trailing slash redirect there, and an unknown path
 gets `404.html` with status 404. The gate's allow-list (`packages/deploy/src/allow-list.ts`)
-accepts top-level pages, pages under `bags/` and `fabrics/`, `backpacks/uhmwpe.html`, the drawings, the figures under `fabrics/figures/`
+accepts top-level pages, pages under `bags/`, `fabrics/` and `journal/`, `backpacks/uhmwpe.html`, the drawings, the figures under `fabrics/figures/`
 (lower-case kebab-case names, SVG only), plus `robots.txt`, `sitemap.xml` and `.well-known/security.txt`. It also
 has three icon rows, at the site root only: `favicon.svg` (an SVG), `favicon.ico` (a 16 px and a 32 px PNG frame) and
 `apple-touch-icon.png` (180 x 180, opaque); `packages/deploy/src/icons.ts` accepts a PNG only when its chunks are IHDR,
@@ -51,18 +53,24 @@ test (`packages/deploy/test/t9-canary.test.ts`) passes that line in a `security.
 
 Every visible "Updated" date is a `<time datetime="YYYY-MM-DD">`; the section's revision letter stays in the data
 and is not shown. `sitemap.xml` gives a `lastmod` to the pages that show such a date, equal to it: the UHMWPE listing (the
-section's `updated`) and each fabric note and the glossary (the research note's written date). Bag pages, `/about`
+section's `updated`), each fabric note and the glossary (the research note's written date), and each journal post (its
+date; `/journal` has the newest post's). Bag pages, `/about`
 and `/sources` have none: the export carries no date for a bag page (only the day each source was checked), and no
 date is on file for the other two. The build's and the commits' times are never used. These dates are the ones on
 file, so a later edit to a page shows only when its date in the data is changed.
 
 The fabric notes, glossary, about and sources pages carry the shared site header and nav, as every page does.
 
+**Journal.** `content/journal/README.md` says how to write and add a post. The build runs
+`packages/pipeline/src/cli/journal.ts`, which checks every file with `journalPostSchema` and stops the build on a bad one;
+`build/journal.ts` turns the text into blocks with the fabric notes' Markdown parser, and `checkLinks` follows a post's links.
+While the folder has no post, no page, menu item, home page line or sitemap entry for it is built.
+
 Every page's head (`documentHtml` in `apps/web/build/site.ts`) carries text-only sharing tags (`og:title`,
 `og:description`, `og:type`, `og:site_name`, `og:locale` `en_GB`, `twitter:card` `summary`; no image) and a
 `theme-color` for each system theme, the stylesheet's page background (it follows the system setting, not the header's
 theme button). Every page but the 404 page also has an absolute canonical link and the same `og:url` on
-`https://carryjournal.com`. `og:type` is `article` on bag pages and fabric notes, else `website`.
+`https://carryjournal.com`. `og:type` is `article` on bag pages, fabric notes and journal posts, else `website`.
 
 ## Data
 
@@ -288,13 +296,14 @@ fabric family notes) is in `src/pages.tsx`.
   `data-sort-max`; an imperial L/lb ascending sort uses the high g/L end and reverses the metric direction. The stylesheet follows the
   system theme and honours `:root[data-theme="light"|"dark"]`.
 - Every page, the fabric notes, glossary, about and sources pages included, has the one v29 header: the wordmark, a
-  divider and the site nav (Bags, Learn, About; Sources is in the footer), then the controls: the units switch (a two-part
+  divider and the site nav (Bags, Learn, Journal, About; Sources is in the footer), then the controls: the units switch (a two-part
   segmented control, on the home page, `/bags`, `/backpacks`, the listing and bag pages only) and one theme button that cycles Auto, Light and Dark
-  ("Theme: Auto"). "Learn" is marked on every fabric note and the glossary, and "Bags" on every bag page; the other fabric pages (ULTRA, Graflyte,
+  ("Theme: Auto"). "Learn" is marked on every fabric note and the glossary, "Journal" on every post, and "Bags" on every bag page; the other fabric pages (ULTRA, Graflyte,
   Compare fabrics, Glossary and the rest) are in the fabric notes' own nav. The header is one line on a screen 1100 px
   or wider, with the controls at the right. Narrower, the controls take the next line where they do not fit; under
   520 px the wordmark also has its own line, so visual order matches HTML and keyboard order (wordmark, links,
-  controls) on every page. The three links fit on one line at 320 px.
+  controls) on every page. The links fit on one line at 320 px, Journal included;
+  with Journal, 520 to 780 px takes the phone's spacing, so the header stays one line on a 744 px tablet.
   Nothing in the header scrolls sideways (larger text wraps). The fabric notes' nav does scroll sideways on a phone,
   fading out at its end, and at its start once scrolled; the controls script reveals an already-focused link or the
   current page's link on load, and keeps keyboard-focused links in view without moving a link under a pointer press.
@@ -809,7 +818,7 @@ renders every page and fails on the noun, allowing only the verb phrases it list
   file; it fails on a page over budget, served uncompressed or in another encoding, never the built file with a 200,
   unreachable, or with no single route type. `deploy-public.yml` runs it after every successful deploy (docs/deploy.md).
 - `bun run lighthouse` (`packages/checks/src/cli/lighthouse.ts`, budgets in `packages/checks/src/lighthouse.ts`):
-  Lighthouse CI, mobile profile, three runs each of the home page, `/learn`, the listing, `/backpacks`, `/backpacks/uhmwpe`, the directory (`/bags`), `/bags/evergoods-civic-travel-bag-26l` and `/fabrics/ultra` (all text-led),
+  Lighthouse CI, mobile profile, three runs each of the home page, `/learn`, the listing, `/backpacks`, `/backpacks/uhmwpe`, the directory (`/bags`), `/bags/evergoods-civic-travel-bag-26l` and `/fabrics/ultra`, and the first journal post by address when there is one (all text-led),
   every budget judged on each page's representative run (Lighthouse CI's pick), except server response when given
   both `--warn-speed-budgets live` and `--base-url` (at least 2 of the 3 runs under 100 ms and all 3 under 500 ms,
   `docs/adr/amendments/0017-live-server-response.md`): Accessibility, Best Practices and SEO 100, Performance 95 or

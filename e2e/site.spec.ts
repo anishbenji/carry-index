@@ -5,6 +5,7 @@ import { expect, test } from "@playwright/test";
 import { drawingViews } from "../apps/web/src/drawing-scale.ts";
 import { readPhotos } from "../packages/pipeline/src/catalogue.ts";
 import { exportedDrawingSets } from "./drawing-catalogue.ts";
+import { MENU } from "./journal.ts";
 import { gotoReady, oneColumn, watch } from "./ready.ts";
 
 /** The listing's route (ADR-0023). */
@@ -1444,18 +1445,19 @@ test("a string written to a Trusted Types sink and a new Trusted Types policy ar
   await expect.poll(() => problems).toContain("CSP violation: trusted-types");
 });
 
-// The header's rows at each width: one when there is room (nav left, controls right); on a phone the wordmark, the three links
+// The header's rows at each width: one when there is room (nav left, controls right); on a phone the wordmark, the links
 // and the controls stack in HTML/Tab order (3 rows); between, the controls drop under the nav only where needed.
 const HEADER_ROWS = [
   { width: 320, listing: 3, note: 3 },
   { width: 375, listing: 3, note: 3 },
+  { width: 744, listing: 1, note: 1 },
   { width: 768, listing: 1, note: 1 },
   { width: 1100, listing: 1, note: 1 },
   { width: 1280, listing: 1, note: 1 },
   { width: 1440, listing: 1, note: 1 },
 ];
 
-test("the header fits: three section links that never scroll, in as few rows as the width allows", async ({ page }) => {
+test("the header fits: section links that never scroll, in as few rows as the width allows", async ({ page }) => {
   for (const { width, listing, note } of HEADER_ROWS) {
     await page.setViewportSize({ width, height: 800 });
     for (const [path, rows] of [
@@ -1470,7 +1472,7 @@ test("the header fits: three section links that never scroll, in as few rows as 
           .map((el) => el.getBoundingClientRect())
           .map((box) => box.top + box.height / 2)
           .sort((a, b) => a - b);
-        // The row of three section links, without the wordmark: one line even where the wordmark takes its own.
+        // The row of section links, without the wordmark: one line even where the wordmark takes its own.
         const links = [...nav.querySelectorAll("a:not(.wordmark)")].map((a) => a.getBoundingClientRect().top);
         return {
           links: links.length,
@@ -1485,7 +1487,7 @@ test("the header fits: three section links that never scroll, in as few rows as 
         };
       });
       expect(header, `${path} at ${width} px`).toEqual({
-        links: 3,
+        links: MENU.length,
         linkRows: 1,
         rows,
         navOverflow: 0,
@@ -1511,9 +1513,9 @@ test("a phone's note header keeps the Site landmark, and the keyboard goes wordm
     await page.goto("/fabrics/dcf");
     await expect(page.locator("[data-theme-cycle]")).toBeVisible();
     const nav = page.getByRole("navigation", { name: "Site" });
-    await expect(nav.getByRole("link")).toHaveCount(4);
+    await expect(nav.getByRole("link")).toHaveCount(MENU.length + 1);
     const stops = [
-      ...["Carry Journal", "Bags", "Learn", "About"].map((name) => nav.getByRole("link", { name })),
+      ...["Carry Journal", ...MENU].map((name) => nav.getByRole("link", { name, exact: true })),
       page.locator("[data-theme-cycle]"),
     ];
     await stops[0]?.focus();

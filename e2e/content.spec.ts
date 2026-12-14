@@ -1,10 +1,11 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { POSTS } from "./journal.ts";
 import { gotoReady, watch } from "./ready.ts";
 
 /**
- * The fabric notes, glossary, about and sources pages, and the crawler files. Every test but the one tagged `@once`
+ * The fabric notes, glossary, journal, about and sources pages, and the crawler files. Every test but the one tagged `@once`
  * runs in both colour schemes at desktop and phone sizes (playwright.config.ts).
  */
 
@@ -23,6 +24,8 @@ const CONTENT = [
   "/learn",
   "/about",
   "/sources",
+  // The list and one post: every post has the same page around its text.
+  ...(POSTS.length > 0 ? ["/journal", ...POSTS.slice(0, 1)] : []),
 ];
 
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa", "best-practice"];
@@ -53,7 +56,7 @@ test("sitemap.xml lists home, the listing, every public bag page and every conte
     .evaluateAll((links) => links.map((a) => a.getAttribute("href") ?? ""));
   expect(bags.length).toBeGreaterThan(0);
   expect([...new Set(paths)].sort(byCodeUnit)).toEqual(
-    [...new Set(["/", "/backpacks/uhmwpe", ...bags, ...CONTENT])].sort(byCodeUnit),
+    [...new Set(["/", "/backpacks/uhmwpe", ...bags, ...CONTENT, ...POSTS])].sort(byCodeUnit),
   );
   for (const path of paths) expect((await page.request.get(path)).status(), path).toBe(200);
   const robots = await page.request.get("/robots.txt");
