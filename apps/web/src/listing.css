@@ -791,10 +791,37 @@ th[aria-sort="descending"] .sort-ind::after {
 }
 @media (min-width: 360px) {
   #map {
-    contain-intrinsic-block-size: auto 751px;
+    contain-intrinsic-block-size: auto 724px;
+  }
+  :where(.bpacks) + #map {
+    contain-intrinsic-block-size: auto 747px;
   }
   #packs .card {
     contain-intrinsic-block-size: auto 1947px;
+  }
+}
+@media (min-width: 360px) and (max-width: 363.98px) {
+  :where(:root:not([data-units="imperial"])) #map {
+    contain-intrinsic-block-size: auto 749px;
+  }
+  :where(:root:not([data-units="imperial"]) .bpacks) + #map {
+    contain-intrinsic-block-size: auto 772px;
+  }
+}
+@media (min-width: 377px) {
+  #map {
+    contain-intrinsic-block-size: auto 701px;
+  }
+  :where(.bpacks) + #map {
+    contain-intrinsic-block-size: auto 724px;
+  }
+}
+@media (min-width: 421px) {
+  #map {
+    contain-intrinsic-block-size: auto 676px;
+  }
+  :where(.bpacks) + #map {
+    contain-intrinsic-block-size: auto 699px;
   }
 }
 @media (min-width: 700px) {
@@ -845,10 +872,12 @@ th[aria-sort="descending"] .sort-ind::after {
    do: Chromium matches it only once the whole section has). The card still arriving waits in the same way, as its later
    drawings and switches move the earlier ones. On backpacks the ruler arrives before its placeholder and the side
    view changes the pair’s centre. Keep the strip in layout but out of sight until its caption arrives, even on
-   visits without a fragment. A page cut off before then shows what did arrive after five seconds. */
+   visits without a fragment. The hero's jump links wait until the next section starts, so a link cut mid-text cannot
+   paint on one flex line and wrap onto the next. A page cut off before then shows what did arrive after five seconds. */
 @media screen {
   :root[data-js*="#"] :is(.table-scroll, #packs:not(:has(+ *)) .card):not(:has(+ *)),
-  .bpacks .drawing-strip:first-child:not(:has(+ *)) {
+  .bpacks .drawing-strip:first-child:not(:has(+ *)),
+  .hero:not(:has(+ *)) .jump {
     visibility: hidden;
     animation: table-shown 0s 5s forwards;
   }

@@ -76,9 +76,9 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     back: [64.5, 1008, [43, 1196, 850, 1073]],
   },
   cp2: {
-    side: [101, 1176.5, [1353, 1357, 819, 1188]],
-    front: [84, 1159.5, [215, 97, 840, 1172]],
-    back: [102, 1177, [209, 1356, 854, 1190]],
+    side: [101, 1177.5, [1353, 1357, 819, 1188]],
+    front: [84.5, 1159.5, [215, 97, 840, 1172]],
+    back: [100.5, 1178, [209, 1356, 854, 1190]],
   },
   cpp2: {
     side: [59, 905.5, [1472, 1319, 710, 930]],
@@ -116,14 +116,14 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     back: [31, 961, [317, 1304, 772, 1011]],
   },
   dfly: {
-    side: [61.5, 1086, [1483, 73, 691, 1099]],
-    front: [84.5, 1101.5, [317, 52, 690, 1114]],
-    back: [134.5, 1050.5, [416, 1196, 600, 1130]],
+    side: [13.5, 886.5, [1483, 247, 691, 927]],
+    front: [132.5, 1106, [317, 52, 690, 1114]],
+    back: [98, 879, [416, 1365, 600, 961]],
   },
   dfly36: {
-    side: [65, 1769, [2477, 2190, 995, 1798]],
-    front: [179.5, 1931, [512, 34, 1193, 1962]],
-    back: [53.5, 1762, [518, 2197, 1184, 1792]],
+    side: [57.5, 1652, [2477, 2232, 995, 1682]],
+    front: [57, 1659.5, [566, 156, 1086, 1690]],
+    back: [35.5, 1636.5, [518, 2197, 1184, 1792]],
   },
   edx: {
     side: [62, 1306, [117, 1670, 961, 1340]],
@@ -170,7 +170,7 @@ export type BodyCentre = readonly [centre: number, width: number];
  */
 export const BODY_CENTRES: Readonly<Record<string, Readonly<Record<"front" | "side" | "back", BodyCentre>>>> = {
   cicada: { front: [341, 722], side: [291.5, 782], back: [435.5, 850] },
-  cp2: { front: [433.5, 840], side: [280.5, 819], back: [417, 854] },
+  cp2: { front: [436, 840], side: [280.5, 819], back: [414.5, 854] },
   cpp2: { front: [313, 644], side: [267.5, 710], back: [383.5, 768] },
   "cpp2-20": { front: [333, 668], side: [233, 706], back: [343.5, 684] },
   ct15l: { front: [346, 693], side: [368.5, 593], back: [338, 675] },
@@ -178,8 +178,8 @@ export const BODY_CENTRES: Readonly<Record<string, Readonly<Record<"front" | "si
   ct21l: { front: [346, 693], side: [371.5, 599], back: [350.5, 698] },
   ct21p: { front: [370.5, 742], side: [394, 638], back: [378, 749] },
   ctb26: { front: [363, 697], side: [446.5, 681], back: [383, 772] },
-  dfly: { front: [345, 690], side: [421, 691], back: [296.5, 600] },
-  dfly36: { front: [581.5, 1193], side: [431, 995], back: [598, 1184] },
+  dfly: { front: [355.5, 690], side: [417.5, 691], back: [289.5, 600] },
+  dfly36: { front: [544.5, 1086], side: [491, 995], back: [556, 1184] },
   edx: { front: [455, 910], side: [539, 961], back: [453.5, 907] },
   mmtm: { front: [721.5, 1444], side: [517, 1254], back: [777.5, 1554] },
   slite: { front: [375.5, 782], side: [242, 854], back: [553.5, 1042] },
@@ -224,7 +224,7 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   ct21p: ["front", "back"],
   ctb26: ["front", "back"],
   dfly: ["front", "back"],
-  dfly36: ["front"], // 6.2 %, with the bag on 7 Dec 2026.
+  dfly36: ["back"], // 6.1 % since the redraw of Dec 2026.
   edx: ["back"], // 5.4 % since the redraw of Dec 2026.
   mmtm: ["back"], // 2.2 %, with the bag on 7 Dec 2026.
   slite: ["front"],
