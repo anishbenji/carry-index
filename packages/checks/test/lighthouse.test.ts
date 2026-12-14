@@ -2246,7 +2246,9 @@ describe("pagesToMeasure", () => {
 
     const livePages = pagesToMeasure(true, [photo("pack-a")]);
     const liveParts = [1, 2, 3, 4, 5, 6, 7, 8].map((index) => shardPages(livePages, { index, total: 8 }));
-    for (const part of liveParts) expect(part).toHaveLength(1);
+    const sizes = liveParts.map((part) => part.length);
+    expect(Math.min(...sizes)).toBe(Math.floor(livePages.length / 8));
+    expect(Math.max(...sizes)).toBe(Math.ceil(livePages.length / 8));
     const liveUnion = liveParts.flat();
     expect(liveUnion).toHaveLength(livePages.length);
     expect(new Set(liveUnion.map((p) => p.path))).toEqual(new Set(livePages.map((p) => p.path)));
@@ -3793,7 +3795,7 @@ describe("parseLighthouseArgs", () => {
 
   it("exits with 2 before loading Playwright on an empty or invalid --shard", () => {
     const cli = fileURLToPath(new URL("../src/cli/lighthouse.ts", import.meta.url));
-    for (const flag of ["--shard=5/4", "--shard=8/8", "--shard=1/16"]) {
+    for (const flag of ["--shard=5/4", "--shard=16/16", "--shard=1/16"]) {
       const res = spawnSync("bun", [cli, flag], { encoding: "utf8" });
       expect(res.status, flag).toBe(2);
       expect(res.stdout, flag).toBe("");
