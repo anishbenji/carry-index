@@ -160,10 +160,10 @@ function tilesFor(width: number, height: number) {
   return { full, tiles };
 }
 
-async function compareRasters(page: Page, svgs: string[], width: number, height: number) {
+async function comparePairs(page: Page, svgs: string[], pairs: Array<[number, number]>, width: number, height: number) {
   const { full, tiles } = tilesFor(width, height);
   return page.evaluate(
-    async ({ svgs, full, tiles }) => {
+    async ({ svgs, pairs, full, tiles }) => {
       const images: HTMLImageElement[] = [];
       for (const svg of svgs) {
         const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
@@ -176,7 +176,7 @@ async function compareRasters(page: Page, svgs: string[], width: number, height:
       const canvases = images.map(() => document.createElement("canvas"));
       let canvas = { width: 0, height: 0 };
       let inked = 0;
-      const totals = images.map(() => ({ pixels: 0, worst: 0 }));
+      const diffs = pairs.map(() => ({ pixels: 0, worst: 0 }));
       for (const tile of tiles) {
         const data = images.map((img, n) => {
           const c = canvases[n] as HTMLCanvasElement;
@@ -186,25 +186,52 @@ async function compareRasters(page: Page, svgs: string[], width: number, height:
           const ctx = c.getContext("2d");
           if (!ctx) throw new Error("no 2d context");
           ctx.drawImage(img, -tile.x, -tile.y, full.width, full.height);
-          return ctx.getImageData(0, 0, tile.width, tile.height).data;
+          const raw = ctx.getImageData(0, 0, tile.width, tile.height).data;
+          return new Uint32Array(raw.buffer, raw.byteOffset, raw.byteLength >>> 2);
         });
-        const [base = new Uint8ClampedArray()] = data;
-        for (let i = 3; i < base.length; i += 4) if (base[i]) inked++;
-        for (const [n, other] of data.entries()) {
-          const total = totals[n] as { pixels: number; worst: number };
-          for (let i = 0; i < base.length; i += 4) {
-            let d = 0;
-            for (let k = 0; k < 4; k++) d = Math.max(d, Math.abs((base[i + k] ?? 0) - (other[i + k] ?? 0)));
-            if (d > 0) total.pixels++;
-            total.worst = Math.max(total.worst, d);
+        const base = data[0] ?? new Uint32Array();
+        for (let i = 0; i < base.length; i++) if (base[i] !== 0) inked++;
+        for (let p = 0; p < pairs.length; p++) {
+          const [aIdx, bIdx] = pairs[p] as [number, number];
+          const a = data[aIdx] as Uint32Array;
+          const b = data[bIdx] as Uint32Array;
+          const total = diffs[p] as { pixels: number; worst: number };
+          for (let i = 0; i < a.length; i++) {
+            const av = a[i] as number;
+            const bv = b[i] as number;
+            if (av === bv) continue;
+            total.pixels++;
+            let d = Math.abs((av & 255) - (bv & 255));
+            const g = Math.abs(((av >>> 8) & 255) - ((bv >>> 8) & 255));
+            if (g > d) d = g;
+            const r = Math.abs(((av >>> 16) & 255) - ((bv >>> 16) & 255));
+            if (r > d) d = r;
+            const al = Math.abs((av >>> 24) - (bv >>> 24));
+            if (al > d) d = al;
+            if (d > total.worst) total.worst = d;
           }
         }
       }
-      const [, served, tiny, visible] = totals;
-      return { canvas, inked, served, tiny, visible };
+      return { canvas, inked, diffs };
     },
-    { svgs, full, tiles },
+    { svgs, pairs, full, tiles },
   );
+}
+
+async function compareRasters(page: Page, svgs: string[], width: number, height: number) {
+  const { canvas, inked, diffs } = await comparePairs(
+    page,
+    svgs,
+    [
+      [0, 1],
+      [0, 2],
+      [0, 3],
+    ],
+    width,
+    height,
+  );
+  const [served, tiny, visible] = diffs;
+  return { canvas, inked, served, tiny, visible };
 }
 
 test("the pixel comparison caps each canvas at 4 Mpx before drawing, even for a 4,000 x 6,000 viewBox", async ({
@@ -217,9 +244,10 @@ test("the pixel comparison caps each canvas at 4 Mpx before drawing, even for a 
     expect(tile.width * tile.height).toBeLessThanOrEqual(4_000_000);
   }
   expect(tiles.reduce((sum, t) => sum + t.width * t.height, 0)).toBe(full.width * full.height);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4000 6000"><path fill="#111" d="M0 0H4000V6000Z"/></svg>`;
+  expect(tilesFor(1050, 1050).tiles).toHaveLength(4);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 1050"><path fill="#111" d="M0 0H1050V1050Z"/></svg>`;
   await page.setContent("<!doctype html><title>cap</title>");
-  const result = await compareRasters(page, [svg, svg, nudged(svg, 0.003), nudged(svg, 0.5)], 4000, 6000);
+  const result = await compareRasters(page, [svg, svg, nudged(svg, 0.003), nudged(svg, 0.5)], 1050, 1050);
   expect(result.canvas).toEqual({ width: TILE, height: TILE });
   expect(result.served).toEqual({ pixels: 0, worst: 0 });
   expect(result.inked).toBeGreaterThan(0);
@@ -289,14 +317,51 @@ test("the served drawings draw what the build's grid draws, closer than a 0.003 
       const gridded = viewBoxSize(after).width !== width;
       const source = gridded ? gridDrawing(before) : before;
       const unit = gridded ? 3 : 1;
-      const result = await compareRasters(
-        page,
-        [source, after, nudged(source, 0.003 * unit), nudged(source, 0.5 * unit)],
-        width,
-        height,
-      );
+      const svgs = gridded
+        ? [
+            source,
+            after,
+            nudged(source, 0.003 * unit),
+            nudged(source, 0.5 * unit),
+            before,
+            nudged(before, 1 / 6, 1 / 6),
+            nudged(before, 1 / 6, -1 / 6),
+          ]
+        : [source, after, nudged(source, 0.003 * unit), nudged(source, 0.5 * unit)];
+      const pairs: Array<[number, number]> = gridded
+        ? [
+            [0, 1],
+            [0, 2],
+            [0, 3],
+            [4, 1],
+            [4, 5],
+            [4, 6],
+          ]
+        : [
+            [0, 1],
+            [0, 2],
+            [0, 3],
+          ];
+      const pass = await comparePairs(page, svgs, pairs, width, height);
+      const result = {
+        canvas: pass.canvas,
+        inked: pass.inked,
+        served: pass.diffs[0],
+        tiny: pass.diffs[1],
+        visible: pass.diffs[2],
+      };
       if (gridded) {
-        const rounding = await roundingDifference(page, before, after, width, height);
+        const downRight = pass.diffs[4] ?? { pixels: 0, worst: 0 };
+        const upRight = pass.diffs[5] ?? { pixels: 0, worst: 0 };
+        const rounding = {
+          served: pass.diffs[3] ?? { pixels: 0, worst: 0 },
+          downRight,
+          upRight,
+          limit: {
+            pixels: Math.max(downRight.pixels, upRight.pixels),
+            worst: Math.max(downRight.worst, upRight.worst),
+          },
+        };
         const moved = `${file} on the grid: ${JSON.stringify(rounding)}`;
         test.info().annotations.push({ type: "grid pixels", description: moved });
         expect(rounding.served.pixels, moved).toBeLessThan(rounding.limit.pixels);

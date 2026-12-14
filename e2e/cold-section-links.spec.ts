@@ -58,8 +58,40 @@ for (const width of [412, 1280, 1350]) {
       await slow4g(page);
       await page.goto(`${LISTING}#${target}`, { waitUntil: "load" });
       await page.evaluate(() => document.fonts.ready);
-      // Wait 1.5 s so the post-load controls module arrives and runs under slow 4G.
-      await page.waitForTimeout(1500);
+      await expect(page.locator('[data-controls="prefs"]').first()).toBeVisible();
+      await expect(page.locator('[data-controls="listing"]').first()).toBeVisible();
+      await page.evaluate(async () => {
+        const images = [...document.querySelectorAll<HTMLImageElement>("img")].filter((img) => {
+          const box = img.getBoundingClientRect();
+          const clip = img.closest(".drawing-strip")?.getBoundingClientRect();
+          const clippedOut =
+            clip !== undefined &&
+            (box.width > 0
+              ? box.right <= clip.left || box.left >= clip.right
+              : box.left < clip.left || box.left >= clip.right);
+          return box.top < innerHeight && box.bottom > 0 && box.left < innerWidth && box.right > 0 && !clippedOut;
+        });
+        await Promise.all(
+          images.map((img) =>
+            img.complete
+              ? img.decode().catch(() => {})
+              : new Promise<void>((resolve) => {
+                  img.addEventListener(
+                    "load",
+                    () => {
+                      void img
+                        .decode()
+                        .catch(() => {})
+                        .finally(resolve);
+                    },
+                    { once: true },
+                  );
+                  img.addEventListener("error", () => resolve(), { once: true });
+                }),
+          ),
+        );
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      });
       await expect(page.locator(`#${target}`)).toBeInViewport();
       await expect(page.locator(".table-scroll table")).toBeVisible();
       const shifts = await page.evaluate(() => (window as unknown as { shiftsSoFar: () => Shifts }).shiftsSoFar());

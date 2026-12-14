@@ -29,13 +29,15 @@ async function place(page: Page): Promise<{ id: string; top: number; y: number }
 }
 
 async function open(page: Page, width: number, height = width < 700 ? 780 : 900): Promise<void> {
+  await page.setViewportSize({ width, height });
+  await page.goto(ABOUT, { waitUntil: "load" });
+  await page.evaluate(() => document.fonts.load("400 16px Archivo"));
   await page.addInitScript(() => {
     const shifts: number[] = [];
     Object.assign(window, { shifts });
     new PerformanceObserver((list) => {
       for (const entry of list.getEntries()) shifts.push((entry as unknown as { value: number }).value);
     }).observe({ type: "layout-shift", buffered: true });
-    // Log via console instead of page.evaluate, which Chromium counts as user input for layout-shift.
     new MutationObserver((_, observer) => {
       if (!document.querySelector('[data-controls="prefs"]:not([hidden])')) return;
       observer.disconnect();
@@ -44,9 +46,6 @@ async function open(page: Page, width: number, height = width < 700 ? 780 : 900)
       frame();
     }).observe(document, { subtree: true, attributes: true, attributeFilter: ["hidden"] });
   });
-  await page.setViewportSize({ width, height });
-  await page.goto(LISTING, { waitUntil: "load" });
-  await page.goto(ABOUT);
   const ran = controlsRun(page);
   await page.goto(LISTING, { waitUntil: "load" });
   await ran;

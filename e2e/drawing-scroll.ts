@@ -40,15 +40,28 @@ export async function slowDrawingConnection(page: Page): Promise<void> {
   });
 }
 
-export async function scrollDrawings(page: Page) {
+export async function scrollDrawings(page: Page, { toBottom = false }: { toBottom?: boolean } = {}) {
   const scroll = await page.evaluate(
-    () =>
+    ({ toBottom }) =>
       new Promise<{ blank: string[]; durationMs: number }>((resolve) => {
-        const seen = new Set<Element>();
-        const strips = new Set<Element>();
+        const seen = new Set<HTMLImageElement>();
+        const strips = new Set<HTMLElement>();
         const blank: string[] = [];
         const start = performance.now();
         let previous = start;
+        let settled = 0;
+        const finish = (durationMs: number) => {
+          void Promise.all(
+            [...seen].map((image) =>
+              image.complete
+                ? Promise.resolve()
+                : new Promise<void>((done) => {
+                    image.addEventListener("load", () => done(), { once: true });
+                    image.addEventListener("error", () => done(), { once: true });
+                  }),
+            ),
+          ).then(() => resolve({ blank, durationMs }));
+        };
         const frame = (now: number) => {
           for (const strip of document.querySelectorAll<HTMLElement>(".drawing-strip")) {
             const box = strip.getBoundingClientRect();
@@ -62,7 +75,8 @@ export async function scrollDrawings(page: Page) {
               strip.scrollTo({ left: strip.scrollWidth, behavior: "smooth" });
             }
           }
-          for (const image of document.querySelectorAll<HTMLImageElement>("li.card .draw img")) {
+          const images = document.querySelectorAll<HTMLImageElement>("li.card .draw img");
+          for (const image of images) {
             const drawn = image.getBoundingClientRect();
             const hidden = !drawn.width || !drawn.height;
             const box = hidden ? (image.closest(".im")?.getBoundingClientRect() ?? drawn) : drawn;
@@ -82,16 +96,36 @@ export async function scrollDrawings(page: Page) {
             if (hidden || !image.complete || image.naturalWidth === 0)
               blank.push(image.getAttribute("src") ?? "missing source");
           }
-          if (scrollY + innerHeight >= document.documentElement.scrollHeight - 1) {
-            resolve({ blank, durationMs: now - start });
+          const stripsDone = [...strips].every(
+            (strip) => strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 1,
+          );
+          const cards = document.querySelectorAll("li.card");
+          const lastCard = cards[cards.length - 1];
+          const pastCards =
+            !toBottom && lastCard !== undefined && lastCard.getBoundingClientRect().bottom <= innerHeight;
+          const atBottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
+          if (!toBottom && images.length > 0 && seen.size === images.length && stripsDone) {
+            finish(now - start);
             return;
           }
-          scrollBy({ top: (Math.min(now - previous, 100) * 600) / 1000, behavior: "instant" });
+          if ((atBottom || pastCards) && stripsDone) {
+            settled++;
+            if (settled >= 2) {
+              finish(now - start);
+              return;
+            }
+          } else {
+            settled = 0;
+          }
+          if (!atBottom && !pastCards) {
+            scrollBy({ top: (Math.min(now - previous, 100) * 600) / 1000, behavior: "instant" });
+          }
           previous = now;
           requestAnimationFrame(frame);
         };
         requestAnimationFrame(frame);
       }),
+    { toBottom },
   );
   await page.waitForLoadState("networkidle");
   const metrics = await page.evaluate(() => {
