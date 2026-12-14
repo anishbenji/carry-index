@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from "node:fs";
 import type { PublicModel } from "@cj/schema";
 import { describe, expect, it } from "vitest";
 import { landingLineup } from "../src/landing.ts";
@@ -55,5 +56,15 @@ describe("home line-up", () => {
     const approved = landingLineup(models, () => true);
     expect(approved.heading).toBe("The lightest backpacks by size, one per maker");
     expect(slugs(approved)).toEqual([["replacement"]]);
+  });
+
+  it("separates every drawing's viewBox numbers, or Firefox ignores the size", () => {
+    const folder = `${import.meta.dirname}/../src/landing-drawings`;
+    const boxes = readdirSync(folder).map((file) => [
+      file,
+      /viewBox="([^"]*)"/.exec(readFileSync(`${folder}/${file}`, "utf8"))?.[1],
+    ]);
+    expect(boxes).not.toEqual([]);
+    expect(boxes.filter(([, box]) => !/^-?[\d.]+( -?[\d.]+){3}$/.test(box ?? ""))).toEqual([]);
   });
 });
