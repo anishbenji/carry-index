@@ -15,6 +15,7 @@ import { drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
 import type { renderBody } from "../src/render.tsx";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
 import { baseAlignCss, listingGeometryCss, loadDrawings } from "./drawings.ts";
+import { CARDS_IN_HTML, isBackpack, LATER_CSS } from "./later-cards.ts";
 import type { LoadedContent } from "./notes.ts";
 import { checkLinks, contentPages, crawlerFiles, loadContent, pageDates } from "./notes.ts";
 import {
@@ -45,6 +46,8 @@ export interface StaticSiteOptions {
    * Defaults to empty (the build refuses any non-empty script chunk).
    */
   allowedScripts?: readonly string[];
+  /** The most bags `/backpacks` may list; only the large-list tests' site raises it (`MAX_PUBLISHED`). */
+  maxBackpacks?: number;
   /**
    * `content/materials`, the fabric notes' articles and research notes (`build/notes.ts` reads only the files it
    * names, and fails on a same-site link to a page or anchor the site does not build). Without it the
@@ -187,7 +190,7 @@ export function controlsChunkProblem(chunk: ScriptChunk, name = "controls"): str
     : `cj-static-site: the ${name} script, which non-listing pages load, ${found.join("; ")}`;
 }
 
-const ENTRY_QUERY = /\?entry=(bag|listing)$/;
+const ENTRY_QUERY = /\?entry=(bag|listing|large)$/;
 
 /** The exact Vite version whose `\0vite/preload-helper.js` contract has been verified for our pass-through override. */
 export const PRELOAD_HELPER_VITE_VERSION = "8.3.8";
@@ -212,6 +215,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
   const entryTagByFile = new Map([
     [resolve(scriptsDir, "controls-bag.ts"), "bag"],
     [resolve(scriptsDir, "controls-listing.ts"), "listing"],
+    [resolve(scriptsDir, "large-list.ts"), "large"],
   ]);
   let catalogue: PublicCatalogue | undefined;
   let drawings: ReturnType<typeof loadDrawings> | undefined;
@@ -239,7 +243,9 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         const importerPath = match ? importer.slice(0, match.index) : importer;
         const tag = match?.[1] ?? entryTagByFile.get(importerPath);
         if (!tag) return null;
-        const target = resolve(dirname(importerPath), source);
+        // The large list's filters take the parts every other page is built without.
+        const part = tag === "large" && source === "./later-off.ts" ? "./later-on.ts" : source;
+        const target = resolve(dirname(importerPath), part);
         if (target === listingModule || !target.startsWith(`${scriptsDir}/`) || !target.endsWith(".ts")) return null;
         return `${target}?entry=${tag}`;
       },
@@ -286,6 +292,9 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       if (!Array.isArray(dataFiles) || !dataFiles.every((file) => typeof file === "string")) {
         this.error("cj-static-site: the catalogue export's list of data files is malformed");
       }
+      // Only a build with a list that needs it makes the large list's script, so no other build ships or changes a file.
+      if (options.allowedScripts?.includes("bags") && catalogue.models.filter(isBackpack).length > CARDS_IN_HTML)
+        this.emitFile({ type: "chunk", id: resolve(scriptsDir, "large-list.ts"), name: "large-list" });
       const loaded = await loadRenderer(options.root);
       render = loaded.render;
       // Only the drawings the validated catalogue approves are read, emitted and shown (35 r8).
@@ -363,6 +372,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         allowed.add("controls-bag");
         allowed.add("listing-controls");
       }
+      if (allowed.has("bags")) allowed.add("large-list");
       const keptScripts = new Map<string, number>();
       const scriptFiles = new Map<string, string>();
       const fonts: string[] = [];
@@ -395,6 +405,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       if (allowed.has("controls") && !controls) this.error("cj-static-site: the controls script was not built");
       const directory = scriptFiles.get("bags");
       if (allowed.has("bags") && !directory) this.error("cj-static-site: the directory script was not built");
+      const largeList = scriptFiles.get("large-list");
       const listing = scriptFiles.get("listing");
       if (allowed.has("listing") && !listing) this.error("cj-static-site: the listing script was not built");
       const bagControls = scriptFiles.get("controls-bag");
@@ -448,6 +459,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       // the drawings' base alignment rules and the listing chart's line angles, all worked out from the same models the
       // listing page draws.
       let listingCss: string | undefined;
+      let largeListCss: string | undefined;
       if (listingSheet?.type === "asset") {
         const makers = catalogue.references?.makers;
         if (!Array.isArray(makers)) {
@@ -456,19 +468,27 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         const chart = (models: PublicCatalogue["listing"]) =>
           models.length ? chartLayout(models).geometry : undefined;
         const listing = chart(catalogue.listing);
-        const backpacks = chart(catalogue.models.filter((m) => m.category === "backpack" && m.builds.length > 0));
+        const onBackpacks = catalogue.models.filter(isBackpack);
+        const backpacks = chart(onBackpacks);
         const chartCss = listing ? chartSlotCss(listing) : "";
+        const large = onBackpacks.length > CARDS_IN_HTML;
         const combinedChartCss =
-          backpacks && chartSlotCss(backpacks) !== chartCss
+          backpacks && !large && chartSlotCss(backpacks) !== chartCss
             ? [chartCss, chartSlotCss(backpacks, ".bc")].join("\n")
             : chartCss;
-        const scales = drawingScales(catalogue.models, drawings.sets);
-        listingCss = listingStylesheet(
-          text(listingSheet.source),
-          drawingScaleCss(scales) + listingGeometryCss(catalogue.models, drawings.sets, scales),
-          combinedChartCss,
-          maxBuilds(catalogue.models),
-        );
+        const { sets } = drawings;
+        const scales = drawingScales(catalogue.models, sets);
+        const builds = maxBuilds(catalogue.models);
+        const sheet = (models: PublicCatalogue["listing"], chartCss: string, rules = "") =>
+          listingStylesheet(
+            text(listingSheet.source),
+            drawingScaleCss(scales) + listingGeometryCss(models, sets, scales) + rules,
+            chartCss,
+            builds,
+          );
+        // Each listed bag costs the sheet a rule, so a large list has one of its own, with its bags' rules alone.
+        listingCss = sheet(large ? catalogue.listing : catalogue.models, combinedChartCss);
+        if (large && backpacks) largeListCss = sheet(onBackpacks, chartSlotCss(backpacks), LATER_CSS);
       }
       if (notes)
         checkLinks(
@@ -482,9 +502,12 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         css,
         ...(homeSheet?.type === "asset" ? { homeCss: text(homeSheet.source) } : {}),
         ...(listingCss === undefined ? {} : { listingCss }),
+        ...(largeListCss === undefined ? {} : { largeListCss }),
         ...(bagCss === undefined ? {} : { bagCss }),
         headers,
         ...(directory ? { directorySrc: `/${directory}` } : {}),
+        ...(largeList ? { largeListSrc: `/${largeList}` } : {}),
+        ...(options.maxBackpacks === undefined ? {} : { maxBackpacks: options.maxBackpacks }),
         redirects: shortAddressRules(
           catalogue.models,
           published,

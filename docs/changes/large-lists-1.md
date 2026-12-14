@@ -1,0 +1,1 @@
+No change to the site. Backpacks can hold 20 full cards and add the rest, up to 30 in all, as the page loads. The build refuses a 21st backpack until readers without scripts have a second page of cards and a comparison page.
