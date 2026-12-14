@@ -128,6 +128,12 @@ describe("T3 only allow-listed files upload", () => {
     ).toEqual([]);
   });
 
+  test("T3 the UHMWPE filter page is accepted, and any other page under backpacks/ refused", async () => {
+    expect(await problemsFor({ "backpacks/uhmwpe.html": HTML, "backpacks/other.html": HTML })).toEqual([
+      { path: "backpacks/other.html", rule: "no-matching-row" },
+    ]);
+  });
+
   test("T3 the reviewed WOFF2 font in assets/ is accepted (ADR-0050: one self-hosted font file)", async () => {
     expect(await problemsFor({ "assets/example-latin-AbCd_9-z.woff2": REVIEWED_FONT })).toEqual([]);
   });

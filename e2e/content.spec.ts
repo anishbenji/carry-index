@@ -47,7 +47,7 @@ test("sitemap.xml lists home, the listing, every public bag page and every conte
     .evaluateAll((links) => links.map((a) => a.getAttribute("href") ?? ""));
   expect(bags.length).toBeGreaterThan(0);
   expect([...new Set(paths)].sort(byCodeUnit)).toEqual(
-    [...new Set(["/", "/uhmwpe-backpacks", ...bags, ...CONTENT])].sort(byCodeUnit),
+    [...new Set(["/", "/backpacks/uhmwpe", ...bags, ...CONTENT])].sort(byCodeUnit),
   );
   for (const path of paths) expect((await page.request.get(path)).status(), path).toBe(200);
   const robots = await page.request.get("/robots.txt");
