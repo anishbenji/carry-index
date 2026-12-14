@@ -73,10 +73,7 @@ export default [
     copy: {
       section: "maker",
       text: "HydraGuard™ weatherproof seam binding, with sealing zips on all external pockets.",
-      urls: [
-        "https://www.matadorequipment.com/products/matador-x-carryology-edx-ultra-backpack",
-        "https://web.archive.org/web/20251005131052/https://www.matadorequipment.com/products/matador-x-carryology-edx-ultra-backpack",
-      ],
+      urls: ["https://www.carryology.com/projects/matador-x-carryology-edx-ultra-collection-exclusive-release/"],
       listing: true,
     },
   },

@@ -2777,10 +2777,10 @@ describe("readPublicExport on the repository's data", () => {
 
   it("gives the EDX's Matador page an archived copy of that page (F-8)", () => {
     const page = "https://www.matadorequipment.com/products/matador-x-carryology-edx-ultra-backpack";
-    const weight = catalogue.models.find((m) => m.slug === "matador-edx")?.builds[0]?.weightSource;
-    expect(weight?.url).toBe(page);
-    expect(weight?.archived).toMatch(/^https:\/\/web\.archive\.org\/web\/\d{14}\//);
-    expect(weight?.archived?.replace(/^https:\/\/web\.archive\.org\/web\/\d{14}\//, "")).toBe(page);
+    const price = catalogue.models.find((m) => m.slug === "matador-edx")?.builds[0]?.priceSource;
+    expect(price?.url).toBe(page);
+    expect(price?.archived).toMatch(/^https:\/\/web\.archive\.org\/web\/\d{14}\//);
+    expect(price?.archived?.replace(/^https:\/\/web\.archive\.org\/web\/\d{14}\//, "")).toBe(page);
   });
 
   it("carries no ownership sentence, no internal name and nothing from the owner's private files", () => {

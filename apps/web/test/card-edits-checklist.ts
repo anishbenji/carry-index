@@ -142,11 +142,8 @@ export default [
     },
     copy: {
       section: "for",
-      text: "Comfortable straps help with heavy loads.",
-      urls: [
-        "https://bettertrail.com/outdoor-gear/aer-travel-pack-4-review",
-        "https://www.strandedvariable.com/posts/review-aer-travel-pack-4-35l",
-      ],
+      text: "The thick, padded straps stay comfortable with the bag fully loaded.",
+      urls: ["https://visionswell.com/reviews/aer-travel-pack-4-ultra/"],
     },
   },
   {
@@ -327,8 +324,6 @@ export default [
       section: "maker",
       text: "Magnetic bottle pockets.",
       urls: [
-        "https://www.matadorequipment.com/products/matador-x-carryology-edx-ultra-backpack",
-        "https://web.archive.org/web/20251005131052/https://www.matadorequipment.com/products/matador-x-carryology-edx-ultra-backpack",
         "https://www.carryology.com/projects/matador-x-carryology-edx-ultra-collection-exclusive-release/",
         "https://www.carryology.com/projects/the-evolution-introducing-the-third-iteration-of-the-edx-collection/",
       ],
@@ -529,9 +524,9 @@ export default [
         "Not suited to heavy packers or those who want maximum organisation.",
       ],
       section: "against",
-      text: "No frame sheet or stays.",
-      urls: ["https://www.carryology.com/reviews-2/ula-ultra-dragonfly-review/"],
-      sourceNote: "earlier ULTRA 800 version",
+      text: "No frame sheet or stays, only thin foam padding in the back.",
+      urls: ["https://www.youtube.com/watch?v=2grO09u4EU8"],
+      sourceNote: "Standard version",
     },
   },
   {

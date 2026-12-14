@@ -51,8 +51,6 @@ export default {
       "https://ctactical.com/pages/return-policy-warranty-policy",
       "https://ctactical.com/policies/shipping-policy",
       "https://ctactical.com/products/ct15-lite-ultra200x",
-      "https://ctactical.com/products/ct15-plus-ultra200x",
-      "https://www.youtube.com/watch?v=003VJq_Clds",
     ],
   },
   "ula-dragonfly-36l": {
@@ -75,7 +73,6 @@ export default {
     "*:*": [
       "https://aersf.co.uk/products/city-pack-pro-2-ultra-24l",
       "https://aersf.com/products/city-pack-pro-2-ultra-24l",
-      "https://packhacker.com/travel-gear/aer/city-pack-pro-2/",
       "https://rushfaster.com.au/products/aer-city-pack-pro-2-ultra-24l",
       "https://www.strandedvariable.com/posts/review-aer-city-pack-pro-2-24l-ultra",
       "https://www.t3.com/luxury/style/i-tested-5-of-the-best-high-end-edc-backpacks-for-techies-heres-how-they-stacked-up",
@@ -155,7 +152,6 @@ export default {
   "evergoods-civic-travel-bag-26l": {
     "*:*": [
       "https://evergoods.us/blogs/evergoods-road-to-launch/the-ultra-travel-system-coming-soon",
-      "https://evergoods.us/products/civic-travel-bag-26l",
       "https://evergoods.us/products/civic-travel-bag-ultra",
       "https://nomadsnation.com/evergoods-ctb26-review/",
       "https://packhacker.com/travel-gear/evergoods/civic-travel-bag-26l-ctb26/",
