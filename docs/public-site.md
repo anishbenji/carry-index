@@ -184,7 +184,7 @@ fabric family notes) is in `src/pages.tsx`.
   bag pages use the same ordered versions and summary ranges. A bag’s lightest version determines its rank, shown at
   that weight only. The comparison table marks the lowest and highest weights, rates and comparable prices next to
   the figures they describe, with a glyph, colour and screen-reader words. The Model cell carries the version count
-  for a bag with several versions. The Maker column carries the opening version’s origin and source, and the Class
+  for a bag with several versions. The Maker column names the maker (with "×" and the collaborator when there is one), and the Class
   column names its chart group. The bag page gives each version’s own weight, volume, fabric, rate and price.
   Weight comparisons with comparison-only versions stay on the cards, named by their fabric.
 - Typography of values, in both unit systems: a narrow no-break space (U+202F) between a number and its unit and between
@@ -276,9 +276,7 @@ fabric family notes) is in `src/pages.tsx`.
   (`fill: var(--y)`), which six of the light colours would fail at 4.5:1.
 - On a narrow screen the chart keeps a minimum width of 860 px (its viewBox width), so its text is never drawn
   below its stated size; it scrolls sideways inside its box (labelled "Weight against volume chart"). On paper it fits the page. On a phone (under 700 px) the
-  comparison table keeps its sticky model column narrow enough for Weight to show alongside it and hides
-  the Maker column's `.sub-more`
-  detail (which returns at 700 px and wider); it scrolls inside a box at most 75 % of the screen tall, with its header
+  comparison table keeps its sticky model column narrow enough for Weight to show alongside it; it scrolls inside a box at most 75 % of the screen tall, with its header
   row and model column kept in view; a link focused there has a scroll margin that keeps it clear of the header row.
   The box is named by its caption ("UHMWPE backpacks side by side").
 - Measurements carry the scripts slice's markup contract: `data-unit` (`g`, and `gpl` for grams per litre) and
@@ -289,13 +287,13 @@ fabric family notes) is in `src/pages.tsx`.
   `data-sort-max`; an imperial L/lb ascending sort uses the high g/L end and reverses the metric direction. The stylesheet follows the
   system theme and honours `:root[data-theme="light"|"dark"]`.
 - Every page, the fabric notes, glossary, about and sources pages included, has the one v29 header: the wordmark, a
-  divider and the site nav (Backpacks, Fabrics, About, Sources), then the controls: the units switch (a two-part
-  segmented control, on the listing and bag pages only) and one theme button that cycles Auto, Light and Dark
-  ("Theme: Auto"). "Fabrics" is marked on every fabric note and the glossary, and "Backpacks" on every bag page; the other fabric pages (ULTRA, Graflyte,
+  divider and the site nav (Bags, Learn, About; Sources is in the footer), then the controls: the units switch (a two-part
+  segmented control, on the home page, `/bags`, `/backpacks`, the listing and bag pages only) and one theme button that cycles Auto, Light and Dark
+  ("Theme: Auto"). "Learn" is marked on every fabric note and the glossary, and "Bags" on every bag page; the other fabric pages (ULTRA, Graflyte,
   Compare fabrics, Glossary and the rest) are in the fabric notes' own nav. The header is one line on a screen 1100 px
   or wider, with the controls at the right. Narrower, the controls take the next line where they do not fit; under
   520 px the wordmark also has its own line, so visual order matches HTML and keyboard order (wordmark, links,
-  controls) on every page. The four links fit on one line at 320 px.
+  controls) on every page. The three links fit on one line at 320 px.
   Nothing in the header scrolls sideways (larger text wraps). The fabric notes' nav does scroll sideways on a phone,
   fading out at its end, and at its start once scrolled; the controls script reveals an already-focused link or the
   current page's link on load, and keeps keyboard-focused links in view without moving a link under a pointer press.
@@ -378,8 +376,8 @@ Every view of a bag is drawn to one height, but the drawings frame the bag diffe
 hanging below the base), so the bag's body can take a different share of each view's height and stand at a different
 height. `BODY_BOXES` in `src/drawings.ts` records, in each drawing's own units, where the body sits in every front,
 side and back view (measured 29 Nov 2026, brief 36), with the whole viewBox (all four numbers) each was measured on.
-Two things follow from it. The views in `SCALED_VIEWS`, 13 views the owner approved (the 11 that are 2 % or more off their side view,
-plus the CT21 Plus front at 0.8 % and the CT15 Lite front at 1.9 %), get a factor from `bodyScale`, (side body share) / (view body share), stored on the view as `scale`; the card and
+Two things follow from it. The views in `SCALED_VIEWS`, 16 views of 13 bags the owner approved (11 are 2 % or more off their side view;
+the CT15 Lite, CT15 Plus, CT21 Plus and Travel Pack 4 28L fronts are 1 to 1.8 % off and the CTB26 back 0.3 %), get a factor from `bodyScale`, (side body share) / (view body share), stored on the view as `scale`; the card and
 bag page multiply the drawn height by it, so their body is drawn the side view's height. Every boxed front and back view
 gets a shift from `baseDrop`, stored as `drop`: the share of its own drawn height it moves so its body base lands on
 the side view's when both stand on one line. The CSP allows no inline style, so the build writes the shifts as rules
@@ -503,7 +501,7 @@ build makes its pages from a fresh export:
   runner loads outside the graph (a specifier built at run time, or a `data:` URL) fails the build unless
   `isBuiltin` from `node:module` accepts it as a Node built-in.
 - The plugin takes the processed CSS out of the bundle, inlines it into every page, keeps only the allow-listed hashed
-  script chunks (`controls`, `controls-bag`, `listing-controls` and `listing`, checking their edge-compressed sizes
+  script chunks (`controls`, `controls-bag`, `listing-controls`, `listing` and `bags`, checking their edge-compressed sizes
   against ADR-0017's 8 KB content and 15 KB listing budgets; `controlsChunkProblem` refuses a `controls` or
   `controls-bag` chunk that imports another chunk or holds the listing's code, return-to-bag state or Vite's preload
   helper), and emits the pages, `_redirects` and `_headers` through the bundle, so the graph report
@@ -589,7 +587,7 @@ contract shared with the v29 page templates:
   filter bar's. A build-class chip clicked while the island loads is toggled at once,
   each click counting, and the island starts from the chips as they stand; the last header clicked meanwhile is
   sorted once it mounts. A header sorts on a click on its cell as well as its button; because the sort buttons ship in
-  the static HTML and are revealed by `controls.ts`, focusing or clicking a header button — or `.table-scroll` while it
+  the static HTML and are revealed by `controls-listing.ts` (the `listing-controls` chunk), focusing or clicking a header button — or `.table-scroll` while it
   scrolls — starts the listing island load. A column
   marked `data-sort-imperial="inverse"` (grams per litre, shown as litres per pound) sorts the other way round in
   imperial, so the order matches the arrow; when the units switch with it active, the rows stay (units rule 3) and
@@ -666,7 +664,7 @@ section (the listing's `#map` chart), which a smaller sheet's page may reuse as 
 heading). The notes rules stripped from the bag and listing sheets count with an id alone too, so a `#map` rule
 misplaced in the notes block fails the listing's build. The CSS budget applies to each
 sheet; the listing sheet holds every rule. (ADR-0018 amendment, "Changed 2026-11-28".) The build also writes each
-sheet as pages get it to `dist/client.sheets/` (`listing.css`, `bag.css` with the longest photo rules a bag page has, `notes.css` and `shared.css`, the hub,
+sheet as pages get it to `dist/client.sheets/` (`listing.css`, `bag.css` with the longest photo rules a bag page has, `notes.css`, `home.css` and `shared.css`, the hub,
 about, sources and 404 pages' sheet), beside the site and never served, where `bun run size` measures each against the
 10 kB whole-site CSS budget, gzip and Brotli, and again at Cloudflare's edge levels.
 
@@ -797,8 +795,8 @@ renders every page and fails on the noun, allowing only the verb phrases it list
   items fit under the largest size the page may be, and the bytes of the initial front and side drawing pair. Per-file caps in the same file hold each drawing file under 74.5 kB (the largest built drawing, `slite` back at
   64,722 B on 4 Dec 2026, plus 15%, rounded up to 0.5 kB; confirmed when the drawing sets in progress are measured)
   and each fabric note figure under 2.4 kB. The root `package.json` `size-limit` rows keep what is not per page: the
-  scripts (controls, the listing island, and both together), the four CSS sheets (whole-site CSS under 10 KB) and the
-  font file (ADR-0050, at most 63 kB). The build refuses any script chunk other than `controls` and `listing`
+  scripts (controls, the listing island, the directory island, and the listing's scripts together), the five CSS sheets (whole-site CSS under 10 KB) and the
+  font file (ADR-0050, at most 63 kB). The build refuses any script chunk other than `controls`, `controls-bag`, `listing-controls`, `listing` and `bags`
   (`apps/web/test/static-site.test.ts`) and checks the content (8 KB) and listing (15 KB) JavaScript budgets with the
   boot snippet counted. The root `size-limit-each-file` key (read by `packages/checks/src/edge.ts`) still holds each
   front and side view under 28.5 kB and each back and ¾ view under 65 kB, new measures pending the owner's decision
@@ -810,7 +808,7 @@ renders every page and fails on the noun, allowing only the verb phrases it list
   file; it fails on a page over budget, served uncompressed or in another encoding, never the built file with a 200,
   unreachable, or with no single route type. `deploy-public.yml` runs it after every successful deploy (docs/deploy.md).
 - `bun run lighthouse` (`packages/checks/src/cli/lighthouse.ts`, budgets in `packages/checks/src/lighthouse.ts`):
-  Lighthouse CI, mobile profile, three runs each of the listing, the directory (`/bags`), `/bags/evergoods-civic-travel-bag-26l` and `/fabrics/ultra` (all text-led),
+  Lighthouse CI, mobile profile, three runs each of the home page, `/learn`, the listing, `/backpacks`, the directory (`/bags`), `/bags/evergoods-civic-travel-bag-26l` and `/fabrics/ultra` (all text-led),
   every budget judged on each page's representative run (Lighthouse CI's pick), except server response when given
   both `--warn-speed-budgets live` and `--base-url` (at least 2 of the 3 runs under 100 ms and all 3 under 500 ms,
   `docs/adr/amendments/0017-live-server-response.md`): Accessibility, Best Practices and SEO 100, Performance 95 or
@@ -855,7 +853,7 @@ renders every page and fails on the noun, allowing only the verb phrases it list
   after interaction and only on the listing; no sideways scroll at 320 px, also with the text size at 200%; both
   templates restore from the back/forward cache (in full Chromium launched without Playwright's
   `--disable-back-forward-cache`); the theme follows the system setting; pages are complete with scripts off.
-  `e2e/content.spec.ts` covers the content pages: `sitemap.xml` lists exactly the listing, the bag pages and the 13
+  `e2e/content.spec.ts` covers the content pages: `sitemap.xml` lists exactly the home page, the listing, the bag pages and the 14
   content pages, each served with 200, and `robots.txt` names it; `/.well-known/security.txt` is served as UTF-8 plain
   text (`text/plain; charset=utf-8`, RFC 9116 section 3) with its six fields in order and both contacts, its canonical
   URL and the policy as written; each content page loads with only the shared header's scripts (the boot snippet inline
@@ -897,7 +895,7 @@ renders every page and fails on the noun, allowing only the verb phrases it list
 
 The hub's six figures (no room in `/fabrics`' budget), the compare page's two data charts (weight; tear against
 weight), the "ULTRA in the index" and "Graflyte in the index" sections and the fabric notes' sheet headers. Sorting
-the bag pages' builds table (it would load the listing island there), the airline widget, the metrics beacon and a home page.
+the bag pages' builds table (it would load the listing island there), the airline widget and the metrics beacon.
 
 Bag pages render the permitted photos carried by the data export in a phone strip and a desktop grid, with a
 native full-screen drawing and photo viewer (ADR-0013). Photo rows remain a separate content import.

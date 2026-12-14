@@ -2694,7 +2694,7 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
       "bun install --frozen-lockfile --ignore-scripts",
       "bun run build",
       "node packages/deploy/src/bin.ts check apps/web/dist/client",
-      "bun x playwright install --with-deps chromium",
+      "sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list\nbun x playwright install --with-deps chromium",
       LOCAL_STEP,
       "base-cleanup",
     ]);
@@ -3742,7 +3742,8 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
     "bun install --frozen-lockfile --ignore-scripts",
   ];
   const BUILD_AND_CHECK = ["bun run build", "node packages/deploy/src/bin.ts check apps/web/dist/client"];
-  const CHROMIUM = "bun x playwright install --with-deps chromium";
+  const CHROMIUM =
+    "sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list\nbun x playwright install --with-deps chromium";
   const shape = (steps: readonly Step[]): (string | undefined)[] =>
     steps.map((s) => s.uses?.replace(/@[0-9a-f]{40}$/, "") ?? s.run?.trim());
 
