@@ -37,19 +37,19 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 12. [X-Pac — X21](https://www.x-pac.com/product/x21/) — dated 11 Jun 2025
 13. [Rockywoods — 1000 denier coated CORDURA HP polyester](https://rockywoods.com/products/1000-denier-coated-cordura-hp-polyester-fabric)
 14. [Sailrite — What is Cordura](https://www.sailrite.com/What-is-Cordura)
-15. [CORDURA — re/cor RPET tech sheet (PDF)](https://cordura.com/getmedia/6b63e74a-7d46-46a0-8a32-2a55e6c4cc73/COR01657_CORDURA_Tech_Sheet_recor-E2-84-A2-_RPET_PRINT.pdf) — © 2021
+15. [CORDURA — re/cor RPET tech sheet (PDF), archived copy](https://web.archive.org/web/20230804095234/https://cordura.com/getmedia/6b63e74a-7d46-46a0-8a32-2a55e6c4cc73/COR01657_CORDURA_Tech_Sheet_recor-E2-84-A2-_RPET_PRINT.pdf) — © 2021
 16. [ALPAKA — Ark Bifold Cash Wallet](https://alpakagear.com/products/ark-bifold-cash-wallet)
 17. [Hyosung TNC — home page](https://www.hyosungtnc.com/en/)
 18. [Textile World — Dimension-Polyant introduces sustainable X-Pac fabric collection](https://www.textileworld.com/textile-world/nonwovens-technical-textiles/2021/11/dimension-polyant-introduces-sustainable-x-pac-fabric-collection/) — 17 Nov 2021
 19. [Challenge Outdoor — Sustainability](https://www.challenge-outdoor.com/sustainability) — undated
 20. [Challenge Outdoor — ECOPAK](https://www.challenge-outdoor.com/ecopak) — undated
-21. [CORDURA — re/cor fabric](https://cordura.com/re-cor-fabric)
+21. [CORDURA — re/cor fabric, archived copy](https://web.archive.org/web/20260830003136/https://cordura.com/re-cor-fabric)
 22. [Ripstop by the Roll — X-Pac X42](https://ripstopbytheroll.com/products/x-pac-x42)
 23. [Extremtextil — ULTRA 400 X](https://www.extremtextil.de/en/ultra-400-x-backpack-laminate-with-uhmwpe-178g-sqm/72683)
 24. [Dyneema — Composite Fabric 1.6 (CT5K.18)](https://www.dyneema.com/fabric-finder/dyneema-composite-fabric-16/ct5k18-nat)
-25. [Challenge Outdoor — EPX collection](https://www.challenge-outdoor.com/epx-collection) — undated
+25. [Challenge Outdoor — EPX collection](https://www.challengesailcloth.com/epx-collection-outdoor) — undated
 26. [X-Pac — VX21 (incl. Soft and Ciré)](https://www.x-pac.com/product/vx21/) — dated 11 Jun 2025
-27. [Challenge Outdoor — UltraWeave Collection (style specs)](https://www.challenge-outdoor.com/ultraweave-collection) — undated
+27. [Challenge Outdoor — UltraWeave Collection (style specs)](https://www.challengesailcloth.com/ultraweave-collection-outdoor) ([archived copy of UltraWeave Collection, May 2025](https://web.archive.org/web/20250516185002/https://www.challenge-outdoor.com/ultraweave-collection)) — undated
 28. [Dyneema — Composite Hybrid 3.2 (CT5K.18/wov.32c)](https://www.dyneema.com/fabric-finder/dyneema-composite-hybrid-32/ct5k18wov32c)
 29. [Dyneema — Composite Hybrid 5.1 (CT9HK.18/wov6)](https://www.dyneema.com/fabric-finder/dyneema-composite-hybrid-51/ct9hk18wov6)
 30. [ALPAKA — Ultradyne: extreme durability, all-weather performance](https://alpakagear.com/blogs/news/ultradyne-extreme-durability-all-weather-performance) — 5 Apr 2026

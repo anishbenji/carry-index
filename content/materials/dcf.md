@@ -48,7 +48,7 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 21. [Dyneema — Composite Fabric 1.3 (CT3.5K.18)](https://www.dyneema.com/fabric-finder/dyneema-composite-fabric-13/ct35k18-black)
 22. [Dyneema — Woven Composite 3.9 (XCTD200)](https://www.dyneema.com/fabric-finder/dyneema-woven-composite-39/xctd200-wh01) — developmental
 23. [X-Pac — X21](https://www.x-pac.com/product/x21/) — dated 11 Jun 2025
-24. [Challenge Outdoor — UltraWeave Collection (style specs)](https://www.challenge-outdoor.com/ultraweave-collection) — undated
+24. [Challenge Outdoor — UltraWeave Collection (style specs)](https://www.challengesailcloth.com/ultraweave-collection-outdoor) ([archived copy of UltraWeave Collection, May 2025](https://web.archive.org/web/20250516185002/https://www.challenge-outdoor.com/ultraweave-collection)) — undated
 25. [Dyneema — backpack brochure (PDF)](https://www.dyneema.com/media/0bwhj3as/dyn252-pr-backpack-digital-brochure-aw-02.pdf)
 26. [Avient — Dyneema Woven Composite launch](https://www.avient.com/node/23532) — Jul 2025
 27. [PlasticsToday — Dyneema debuts new dual-layer composite fabric](https://www.plasticstoday.com/materials/dyneema-debuts-new-dual-layer-composite-fabric) — 14 Jul 2025

@@ -29,10 +29,10 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 5. [X-Pac — X42](https://www.x-pac.com/product/x42/) — dated 11 Jun 2025
 6. [X-Pac — VX42](https://www.x-pac.com/product/vx42/) — dated 11 Jun 2025
 7. [Textile World — Dimension-Polyant launches new X-Pac hyperTEC series](https://www.textileworld.com/textile-world/nonwovens-technical-textiles/2026/03/dimension-polyant-launches-new-x-pac-hypertec-series/) — 30 Mar 2026
-8. [Challenge Outdoor — EPX collection](https://www.challenge-outdoor.com/epx-collection) — undated
-9. [Challenge Outdoor — EPLX collection](https://www.challenge-outdoor.com/eplx-collection) — undated
+8. [Challenge Outdoor — EPX collection](https://www.challengesailcloth.com/epx-collection-outdoor) — undated
+9. [Challenge Outdoor — EPLX collection](https://www.challengesailcloth.com/eplx-collection-door) — undated
 10. [Extremtextil — ECOPAK EPX200](https://www.extremtextil.de/en/ecopak-epx200-recycling-backpack-laminate-200g-sqm/72449)
-11. [Challenge Outdoor — UltraWeave Collection (style specs)](https://www.challenge-outdoor.com/ultraweave-collection) — undated
+11. [Challenge Outdoor — UltraWeave Collection (style specs)](https://www.challengesailcloth.com/ultraweave-collection-outdoor) ([archived copy of UltraWeave Collection, May 2025](https://web.archive.org/web/20250516185002/https://www.challenge-outdoor.com/ultraweave-collection)) — undated
 12. [Extremtextil — ULTRA 100 X](https://www.extremtextil.de/en/ultra-100-x-backpack-laminate-with-uhmwpe-112g-sqm/72681)
 13. [Extremtextil — ULTRA 200 X](https://www.extremtextil.de/en/ultra-200-x-backpack-laminate-with-uhmwpe-133g-sqm/72682)
 14. [Extremtextil — ULTRA 400 X](https://www.extremtextil.de/en/ultra-400-x-backpack-laminate-with-uhmwpe-178g-sqm/72683)
@@ -62,7 +62,7 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 38. [Dyneema — Fabric Finder guide](https://www.dyneema.com/design-with-dyneema/fabric-finder-guide)
 39. [Challenge Outdoor — FAQ](https://www.challenge-outdoor.com/faq) — undated
 40. [Dyneema — Composite Fabric 0.75 (CT2E.08)](https://www.dyneema.com/fabric-finder/dyneema-composite-fabric-075/ct2e08-nat)
-41. [Extremtextil — Cordura 500den coated](https://www.extremtextil.de/en/cordura-500den-coated.html)
+41. [Extremtextil — Cordura 500den coated, archived copy](https://web.archive.org/web/20250126014647/https://www.extremtextil.de/en/cordura-500den-coated.html)
 42. [Kwon & Nam — water-resistance test methods compared, Int. J. Costume Culture 4(3)](https://koreascience.kr/article/JAKO200111921100334.pdf) — 2001
 43. [Shelby Outdoor — Cordura 500D with DWR, PU coated](https://shelbyoutdoor.com/de/p103045/cordura-500d-with-dwr-pu-coated)
 44. [ULA Equipment — What's the difference between Ultra and Robic fabrics](https://www.ula-equipment.com/2025/03/05/whats-the-difference-between-ultra-and-robic-fabrics) — 5 Mar 2025
