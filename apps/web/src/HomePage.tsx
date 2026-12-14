@@ -5,7 +5,10 @@ import { For, Show } from "solid-js";
 import { ABOUT_PATH, COMPARE_FABRICS_PATH, FABRICS_PATH, fabricPath, GLOSSARY_PATH } from "./content-routes.ts";
 import { NNBSP } from "./format.ts";
 import { LANDING_DESCRIPTION, landingLineup } from "./landing.ts";
+import { formatDate } from "./listing-view.ts";
+import { curlyQuotes } from "./markdown.ts";
 import { Length, Litres, Weight } from "./measures.tsx";
+import type { Post } from "./notes.tsx";
 import { BACKPACKS_PATH, BAGS_PATH, bagPath, versionPath } from "./routes.ts";
 import { formatPounds } from "./scripts/units.ts";
 import { versionName } from "./view.ts";
@@ -170,7 +173,7 @@ function FabricDiagram(props: { index: number }) {
   );
 }
 
-export function HomePage(props: { models: readonly PublicModel[]; backpacks: boolean }) {
+export function HomePage(props: { models: readonly PublicModel[]; backpacks: boolean; latest?: Post | undefined }) {
   return (
     <>
       <header class="hero">
@@ -181,6 +184,14 @@ export function HomePage(props: { models: readonly PublicModel[]; backpacks: boo
         <p class="me">
           Hi, <a href={ABOUT_PATH}>I’m Anish</a>, and this is part journal, part reference: notes on the bags and kit I
           use, and a growing record of the ones I find interesting, whether or not I own them.
+          <Show when={props.latest}>
+            {(post) => (
+              <span>
+                Latest from the journal: <a href={post().path}>{curlyQuotes(post().title)}</a>,{" "}
+                <time datetime={post().date}>{formatDate(post().date)}</time>
+              </span>
+            )}
+          </Show>
         </p>
         <p class="go">
           <Show when={props.backpacks}>

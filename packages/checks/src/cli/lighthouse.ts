@@ -16,6 +16,7 @@ import {
   compareCollectArgs,
   comparePageWithBase,
   evaluatePage,
+  journalPost,
   lhciEnv,
   liveBuildProblems,
   liveServerResponseRuleApplies,
@@ -163,7 +164,11 @@ const warnReason = parsed.warnReason;
 const baseRoot = live === undefined ? parsed.baseRoot : undefined;
 const liveServerResponseRule = liveServerResponseRuleApplies(parsed);
 const photos = readPhotos(REPO_ROOT);
-const allPages = pagesToMeasure(live !== undefined, photos);
+const allPages = pagesToMeasure(
+  live !== undefined,
+  photos,
+  journalPost(parsed.live === undefined ? LOCAL_BUILT : parsed.built),
+);
 let pages = allPages;
 if (parsed.shard !== undefined) {
   try {

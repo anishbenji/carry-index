@@ -14,6 +14,8 @@ import {
   GLOSSARY_FILE,
   GLOSSARY_PATH,
   HUB_SOURCES_ID,
+  JOURNAL_FILE,
+  JOURNAL_PATH,
   LEARN_FILE,
   pagePath,
   SITE_ORIGIN,
@@ -23,7 +25,7 @@ import {
 import { isIsoDate, isoFromDate } from "../src/listing-view.ts";
 import type { Block, Inline } from "../src/markdown.ts";
 import { inlineText, parseMarkdown } from "../src/markdown.ts";
-import type { Article, Maker, Sheet } from "../src/notes.tsx";
+import type { Article, Maker, Post, Sheet } from "../src/notes.tsx";
 import { LISTING_FILE, NOT_FOUND_FILE, UHMWPE_FILE } from "../src/routes.ts";
 import { cleanFigure, readSvgFile } from "./drawings.ts";
 import type { PageSpec } from "./site.ts";
@@ -163,14 +165,14 @@ export function noteFromMarkdown(path: string, source: string): ResearchNote {
 }
 
 /** Every inline node in the content, depth first. */
-function* inlines(content: readonly Inline[]): Generator<Inline> {
+export function* inlines(content: readonly Inline[]): Generator<Inline> {
   for (const inline of content) {
     yield inline;
     if ("content" in inline) yield* inlines(inline.content);
   }
 }
 
-function blockInlines(block: Block): Inline[][] {
+export function blockInlines(block: Block): Inline[][] {
   switch (block.kind) {
     case "list":
       return block.items;
@@ -411,12 +413,12 @@ export function loadContent(dir: string, root: string = dir): LoadedContent {
 
 /**
  * Fails the build on a same-site link with a query, to a page the site does not build, or to an anchor its target
- * lacks, in an article's prose, its sources or its credit. Each link is resolved against the URL of the page it shows
- * on first, so relative and absolute (`https://carryjournal.com/...`) links are checked as the browser follows them.
+ * lacks, in an article's prose, its sources or its credit, or in a journal post. Each link is resolved against the URL
+ * of the page it shows on first, so relative and absolute (`https://carryjournal.com/...`) links are checked as the browser follows them.
  * `pages` are the other built paths (the listing and the bag pages), which have no anchors. A message names the
  * article and the link's length, never the link (35 r12, P1).
  */
-export function checkLinks(articles: readonly Article[], pages: readonly string[]): void {
+export function checkLinks(articles: readonly Article[], pages: readonly string[], posts: readonly Post[] = []): void {
   const anchors = new Map<string, Set<string>>();
   for (const path of [...pages, ABOUT_PATH, SOURCES_PATH]) anchors.set(path, new Set());
   for (const article of articles) {
@@ -424,36 +426,45 @@ export function checkLinks(articles: readonly Article[], pages: readonly string[
     for (const block of article.blocks) if (block.kind === "heading" && block.id) ids.add(block.id);
     anchors.set(article.sheet.path, ids);
   }
+  if (posts.length > 0) anchors.set(JOURNAL_PATH, new Set());
+  for (const post of posts) {
+    anchors.set(post.path, new Set(post.blocks.flatMap((b) => (b.kind === "heading" && b.id ? [b.id] : []))));
+  }
   for (const article of articles) {
     const listed = anchors.get(article.sourcesPath);
     if (article.sourcesPath === SOURCES_PATH) listed?.add(HUB_SOURCES_ID);
     for (const [i] of article.sources.entries()) listed?.add(`src-${i + 1}`);
   }
+  const parts: [where: string, page: string, contents: Inline[][]][] = posts.map((post) => [
+    post.path,
+    post.path,
+    post.blocks.flatMap(blockInlines),
+  ]);
   for (const article of articles) {
-    const parts: [where: string, page: string, contents: Inline[][]][] = [
+    parts.push(
       [article.sheet.path, article.sheet.path, articleInlines(article)],
       [`${article.sheet.path} sources`, article.sourcesPath, article.sources],
       [`${article.sheet.path} credit`, article.sheet.path, [article.credit]],
-    ];
+    );
     // The hub's credit also shows on /sources as the thanks, so its links must resolve there as well.
     if (article.sourcesPath === SOURCES_PATH) {
       parts.push([`${article.sheet.path} credit on ${SOURCES_PATH}`, SOURCES_PATH, [article.credit]]);
     }
-    for (const [where, page, contents] of parts) {
-      for (const content of contents) {
-        for (const inline of inlines(content)) {
-          if (inline.kind !== "link") continue;
-          // Resolved against the page's own URL, as the browser resolves it: `ultra#sources` on /fabrics/graflyte
-          // is /fabrics/ultra#sources, and an absolute link to the site's own origin is same-site too.
-          const url = new URL(inline.href, `${SITE_ORIGIN}${page}`);
-          if (url.origin !== SITE_ORIGIN) continue;
-          const link = `a same-site link of ${inline.href.length} characters`;
-          if (url.search !== "" || inline.href.includes("?")) throw new Error(`${where}: ${link} carries a query`);
-          const anchor = url.hash === "" ? undefined : decodeURIComponent(url.hash.slice(1));
-          const ids = anchors.get(url.pathname);
-          if (!ids || (anchor !== undefined && !ids.has(anchor))) {
-            throw new Error(`${where}: ${link} points at nothing the site builds`);
-          }
+  }
+  for (const [where, page, contents] of parts) {
+    for (const content of contents) {
+      for (const inline of inlines(content)) {
+        if (inline.kind !== "link") continue;
+        // Resolved against the page's own URL, as the browser resolves it: `ultra#sources` on /fabrics/graflyte
+        // is /fabrics/ultra#sources, and an absolute link to the site's own origin is same-site too.
+        const url = new URL(inline.href, `${SITE_ORIGIN}${page}`);
+        if (url.origin !== SITE_ORIGIN) continue;
+        const link = `a same-site link of ${inline.href.length} characters`;
+        if (url.search !== "" || inline.href.includes("?")) throw new Error(`${where}: ${link} carries a query`);
+        const anchor = url.hash === "" ? undefined : decodeURIComponent(url.hash.slice(1));
+        const ids = anchors.get(url.pathname);
+        if (!ids || (anchor !== undefined && !ids.has(anchor))) {
+          throw new Error(`${where}: ${link} points at nothing the site builds`);
         }
       }
     }
@@ -562,15 +573,22 @@ const SECURITY_TXT = [
 
 /**
  * The date the data gives each page, by file, as `YYYY-MM-DD`: the section's `updated` for the two UHMWPE listings and each
- * research note's written date for its fabric page, the dates those pages show. The export carries no date for a bag
- * page (only the day each source was checked), and none is on file for about or sources, so those have none.
+ * research note's written date for its fabric page, the dates those pages show, and a journal post's own. The export
+ * carries no date for a bag page (only the day each source was checked), and none is on file for about or sources, so those have none.
  */
-export function pageDates(catalogue: PublicCatalogue, articles: readonly Article[]): Map<string, string> {
+export function pageDates(
+  catalogue: PublicCatalogue,
+  articles: readonly Article[],
+  posts: readonly Post[] = [],
+): Map<string, string> {
   const dates = new Map<string, string>();
   // The build-graph tests' stub export has no section (`packages/deploy`): no date, so no `lastmod`.
   const listing = catalogue.section?.updated;
   if (listing !== undefined) for (const file of [LISTING_FILE, UHMWPE_FILE]) dates.set(file, listing);
   for (const article of articles) dates.set(sheetFile(article.sheet), isoFromDate(article.updated));
+  // The list changes when a post is added, so it has its newest post's date.
+  if (posts[0]) dates.set(JOURNAL_FILE, posts[0].date);
+  for (const post of posts) dates.set(post.file, post.date);
   return dates;
 }
 
