@@ -3325,7 +3325,7 @@ own-source:
     }
   });
 
-  it("checks pitch attribution against the model's maker or collaborator and exempts only bare CTB model codes from the currency check", () => {
+  it("checks pitch attribution against the model's maker or collaborator and matches only real currency codes before or after numbers", () => {
     const withCollab = runCard((doc) => {
       (doc.model as Record<string, unknown>).collab = "beta-maker";
       ((doc.model as Record<string, unknown>).pitch as Record<string, unknown>).source = "beta-release";
@@ -3349,9 +3349,12 @@ own-source:
     ).toContain("model.pitch");
 
     for (const ok of [
-      "The CTB20 layout for daily carry.",
       "The CTB26 layout in ULTRA 200X.",
+      "The CTB20 layout for daily carry.",
       "The CTB35 layout for longer trips.",
+      "The CPL24 clamshell panel loader.",
+      "The MPL22 mountain pack.",
+      "The CHZ22 half-zip daypack.",
       "The CTB harness carries well.",
     ]) {
       expect(
@@ -3362,7 +3365,7 @@ own-source:
       ).toBe(ok);
     }
 
-    const claimText = "Shares the CTB harness with the CTB20, CTB26 and CTB35.";
+    const claimText = "Shares the CTB harness with the CTB20, CTB26, CTB35, CPL24, MPL22 and CHZ22.";
     expect(
       runCard((doc) => {
         doc.claims = [
@@ -3379,12 +3382,13 @@ own-source:
     ).toBe(claimText);
 
     for (const bad of [
-      "The CTB26.50 layout in ULTRA 200X.",
-      "The CTB26,50 layout in ULTRA 200X.",
+      "Costs USD 215 at launch.",
+      "Costs USD215 at launch.",
+      "Costs RON 1200 locally.",
+      "Costs $215 at launch.",
+      "Costs 215 USD at launch.",
       "The CTB26 USD layout in ULTRA 200X.",
       "The CTB26 $215 layout in ULTRA 200X.",
-      "The CTB265 layout in ULTRA 200X.",
-      "The XYZ26 layout in ULTRA 200X.",
     ]) {
       expect(
         errorOf(() =>

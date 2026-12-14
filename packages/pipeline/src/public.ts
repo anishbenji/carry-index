@@ -355,23 +355,16 @@ const CURRENCY_CODES = `
   .trim()
   .split(/\s+/)
   .join("|");
-// After a number only real ISO 4217 codes count, so a part name does not ("#8 YKK zippers"); before a number any
-// three capitals still do, as before.
+// Before or after a number only real ISO 4217 codes count, so part and model codes do not ("#8 YKK zippers", "CTB26",
+// "CPL24", "MPL22", "CHZ22").
 // A sign is any Unicode currency symbol (\p{Sc}: $ £ € ¥ ₩ ₹ ₪ ₱ ₽ ฿ ₺ ₫ and the rest), so every code above that
 // has a one-character sign is covered (35 r10); multi-letter signs ("kr", "Fr.") are not needed, as their codes are.
 const CURRENCY_AMOUNT = new RegExp(
-  `\\p{Sc}\\s?\\d|\\d\\s?\\p{Sc}|\\b[A-Z]{3}\\s?\\d|\\d\\s?(?:${CURRENCY_CODES})\\b`,
+  `\\p{Sc}\\s?\\d|\\d\\s?\\p{Sc}|\\b(?:${CURRENCY_CODES})\\s?\\d|\\d\\s?(?:${CURRENCY_CODES})\\b`,
   "u",
 );
 /** Keys whose value is an address or a file path, not prose: a source's archived copy is an address too. */
 const ADDRESS_KEYS: ReadonlySet<string> = new Set(["url", "productUrl", "file", "archived"]);
-// Civic Travel Bag model codes (CTB + litre size) match CURRENCY_AMOUNT as three capitals before digits;
-// CTB is not an ISO 4217 currency code, so exempting these whole words cannot pass a price.
-const MODEL_CODES = ["CTB20", "CTB26", "CTB35"] as const;
-const EXEMPT_MODEL_CODE = new RegExp(
-  `\\b(?:${MODEL_CODES.join("|")})\\b(?![.,]\\d|\\s?(?:\\p{Sc}|(?:${CURRENCY_CODES})\\b))`,
-  "gu",
-);
 
 /**
  * Stops the export when any exported string names the internal name or holds an email address, or when the site's
@@ -393,9 +386,7 @@ function assertPublicText(value: unknown, where: string): void {
           `${where}: ${path}: exported text has a first-person sentence not on the allow-list (it may speak of what the owner owns)`,
         );
       }
-      const priceScan = node.replace(EXEMPT_MODEL_CODE, "");
-      if (CURRENCY_AMOUNT.test(priceScan))
-        throw new InputError(`${where}: ${path}: exported text holds a currency amount`);
+      if (CURRENCY_AMOUNT.test(node)) throw new InputError(`${where}: ${path}: exported text holds a currency amount`);
       return;
     }
     if (Array.isArray(node)) {
