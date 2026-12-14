@@ -15,7 +15,7 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 | `/backpacks` | `backpacks.html` | All backpack models and versions, with ranges, filters, cards, a weight and volume chart, fabric families, a comparison table and links to their makers |
 | `/backpacks/uhmwpe` | `backpacks/uhmwpe.html` | The first filter page (ADR-0056): `/backpacks` with only the bags and versions its `?fabric=uhmwpe` link shows (`filterModels` in `src/directory.ts`), and the fabric section's opening from `/uhmwpe-backpacks`. The main address in search of every listing that shows the same bags and versions (`mainListings`): the others name it as canonical and stay out of the sitemap |
 | Other types' short addresses | `_redirects`: `302` to `/bags#<type>` | Made by the build for each type with a bag (`src/directory.ts`); a type in `data/published-addresses.json` with no bag left goes to `/bags`, and a page of the same name replaces the rule |
-| `/bags/<slug>` | `bags/<slug>.html` | One bag: maker, name, a summary line (builds, weight, volume; no count where the one build listed is compared with others), its spec sheet, for a model with more than one build a Versions table with each version’s short name, weight, volume, fabric style, g/L (L/lb in imperial), and price, "Reviews and sources", and a "Suggest a correction" link, an email to the public contact alias with the bag named in the subject (ADR-0033, amended). A version’s row adds a “Sold as” line, on the first row with that name, when the maker’s product name differs from both the bag’s name and the short name. The spec sheet is the full card (`CardContents` in `src/Card.tsx`, shared by `Card` and `BagCard`): price and maker link, drawings with both switches, each build’s specs with their sources, "At a glance", and every For, Against, Notes and "Maker says" point with its source links (under `#reviews`). It differs from the listing’s card in six ways: the pitch includes its source attribution and archived copy; its heading has no maker and no link to the page itself; its drawings are 180 px high, not to the listing’s scale; a build that lists no fabric style names its fabric class; where builds differ in grams per litre, the range across them follows each build’s own figure; and its For, Against, Notes and "Maker says" lists show every point with its source links instead of capping For and Against at three and linking here. A one-build page has no table (F-6, 2 Dec 2026): the card’s heading gives the model name and class, the hero gives the maker’s product name in a “Sold as” line only when it differs from the bag’s name, and Weight says when it is converted (units rule 2). "Reviews and sources" lists the catalogue references that the bag’s own points cite (`bagReferences`), in the reference groups, with titles and archived copies; a maker page the card already links is left out, and so is the section when it is empty |
+| `/bags/<slug>` | `bags/<slug>.html` | One bag: maker, name, a summary line (builds, weight, volume; no count where the one build listed is compared with others), its spec sheet, for a model with more than one build a Versions table with each version’s short name, weight, volume, fabric style, g/L (L/lb in imperial), and price, "Reviews and sources", and a "Suggest a correction" link, an email to the public contact alias with the bag named in the subject (ADR-0033, amended). A version’s row adds a “Sold as” line, on the first row with that name, when the maker’s product name differs from both the bag’s name and the short name. The spec sheet is the full card (`CardContents` in `src/Card.tsx`, shared by `Card` and `BagCard`): price and maker link, drawings with both switches, each build’s specs with their sources, "At a glance", and every For, Against, Notes and "Maker says" point with its source links (under `#reviews`). It differs from the listing’s card in six ways: the pitch includes its source attribution and archived copy; its heading has no maker and no link to the page itself; its drawings’ bodies are 160 px high, not to the listing’s scale; a build that lists no fabric style names its fabric class; where builds differ in grams per litre, the range across them follows each build’s own figure; and its For, Against, Notes and "Maker says" lists show every point with its source links instead of capping For and Against at three and linking here. A one-build page has no table (F-6, 2 Dec 2026): the card’s heading gives the model name and class, the hero gives the maker’s product name in a “Sold as” line only when it differs from the bag’s name, and Weight says when it is converted (units rule 2). "Reviews and sources" lists the catalogue references that the bag’s own points cite (`bagReferences`), in the reference groups, with titles and archived copies; a maker page the card already links is left out, and so is the section when it is empty |
 | `/drawings/<code>/sketch/<code>-sketch-{front,side,back,iso}.svg` | same path | The committed line drawings the cards show (front, side, back and ¾), cleaned and compacted by the build |
 | `/fabrics` | `fabrics.html` | The fabric notes hub, "How to read a fabric" (`content/materials/articles/index.md`); its sources are listed on `/sources` |
 | `/fabrics/<id>` | `fabrics/<id>.html` | One fabric (`nylon`, `polyester`, `x-pac`, `ecopak`, `uhmwpe`, `ultra`, `graflyte`, `dcf`) from `content/materials/articles/<id>.md`, with its sources |
@@ -382,13 +382,15 @@ max-age=86400, stale-while-revalidate=604800`, fresh for a day and then served f
 revalidates. `apps/web/test/static-site.test.ts` checks the built `_headers`
 carries it, that the security headers are unchanged, and that the deploy gate's header check accepts the file.
 
-Every view of a bag is drawn to one height, but the drawings frame the bag differently (a grab handle on top, straps
+A bag's published height is the height of its body, without the handle (D325), so every view is drawn taller than that
+height by what its drawing holds above and below the body. The drawings frame the bag differently (a grab handle on top, straps
 hanging below the base), so the bag's body can take a different share of each view's height and stand at a different
 height. `BODY_BOXES` in `src/drawings.ts` records, in each drawing's own units, where the body sits in every front,
 side and back view (measured 29 Nov 2026, brief 36), with the whole viewBox (all four numbers) each was measured on.
-Two things follow from it. The views in `SCALED_VIEWS`, 16 views of 13 bags the owner approved (11 are 2 % or more off their side view;
-the CT15 Lite, CT15 Plus, CT21 Plus and Travel Pack 4 28L fronts are 1 to 1.8 % off and the CTB26 back 0.3 %), get a factor from `bodyScale`, (side body share) / (view body share), stored on the view as `scale`; the card and
-bag page multiply the drawn height by it, so their body is drawn the side view's height. Every boxed front and back view
+Three things follow from it. Every front, side and back view gets a factor, 1 / (side body share), stored on the view as
+`scale`; the card and bag page multiply the published height by it, so the side view's body is drawn that height. The
+views in `SCALED_VIEWS`, those whose body is 1 % or more off their side view's and the Civic Travel Bag's back, have it multiplied by `bodyScale`, (side
+body share) / (view body share), so their body is drawn the side view's height. Every boxed front and back view
 gets a shift from `baseDrop`, stored as `drop`: the share of its own drawn height it moves so its body base lands on
 the side view's when both stand on one line. The CSP allows no inline style, so the build writes the shifts as rules
 appended to the inlined, hashed listing and bag stylesheets (`baseAlignCss`: `img[src*="…"]{translate:0 N%}`, none for a shift under 0.2%, which is under half a pixel); a translate moves
@@ -400,15 +402,15 @@ body box", so a redrawn view must be measured again. So does a scaled view witho
 approves that view) or a code in either table that `DRAWINGS` does not map. A view the catalogue refuses is never loaded, so its box
 and factor do nothing. The ¾ views are never measured or moved (drawn in perspective), nor is the
 Superlite back (its hip belt hides the base). The drawing files are not changed. The card's height line is as long as
-the published height whatever the front view's factor: a hidden `<svg>` strut of that height sets it. It stands at
-the foot of the image box on the front and the back alike. Each width and
+the published height whatever the front view's factor: a hidden `<svg>` strut of that height sets it. It stands on
+the body's base on the front and the back alike: the build writes each bag's lift (`bodyFoot`) beside its shifts. Each width and
 depth line is as long as the size it states at that same scale, and is centred on the bag's body, not on the image:
 `BODY_CENTRES` in `src/drawings.ts` records the body's middle in each front, side and back view, and the drawing's
 width it was measured on (13 Dec 2026). Side pockets count as body; handles, straps, buckles, zip pulls, bungee cords
 and hip belts do not, and a side view's body runs from the back panel's padding to the front panel. A front, side or
 back view with no middle, or a drawing of another width, stops the build, so a new or redrawn view must have it
 measured. Where the drawn body is wider or narrower than its stated size, the line shows the difference. On the bag page
-the drawings are 180 px high times their factor, and the second of a pair moves to a row of its own where the two do
+the bodies are 160 px high, and the second of a pair moves to a row of its own where the two do
 not fit side by side. `e2e/drawings-scale.spec.ts` checks the rendered result: each card and bag page draws exactly the boxed
 views the build gives that model (from the catalogue export, read by the build's own loader), every boxed view's body
 base on the side view's base line within half a pixel, and each scaled view's body within 1.5 % of the side view's
@@ -954,7 +956,9 @@ included, under 14,000 bytes.
 ### Listing drawing columns (D237)
 
 The shared card on `/backpacks` and `/uhmwpe-backpacks` shows every exported view: front, side, back and ¾.
-Views form pairs on desktop, with a lone final view centred. The card grows to the taller column; its text stays
+Views form pairs on desktop, with a lone final view centred. Where a card's
+widest pair leaves no room for its height line, the build moves that card's pairs right of the middle by what the line
+lacks (`pairLead`, `--lead`); every other card's stay centred. The card grows to the taller column; its text stays
 at the top, and desktop drawings have no inner scrolling. On phones the same views form one horizontal snap strip
 at the top of the card, with no vertical scroll. Each strip is a named group with a tab stop. The controls
 remove the tab stop when it fits and restore it on overflow. Portrait printing uses desktop pairs
