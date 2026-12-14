@@ -454,7 +454,31 @@ for (const path of ["/backpacks", "/uhmwpe-backpacks"]) {
     await page.emulateMedia({ media: "print" });
     await expect(cards.last()).toHaveCSS("visibility", "visible", { timeout: 1000 });
     await page.emulateMedia({ media: "screen" });
-    await expect(cards.last()).toHaveCSS("visibility", "visible", { timeout: 7000 });
+    await expect(cards.last()).toHaveCSS("visibility", "hidden", { timeout: 2000 });
+    const timing = await cards.last().evaluate((el) => {
+      const animations = el.getAnimations();
+      const anim = animations[0];
+      const t = anim?.effect?.getTiming();
+      const c = anim?.effect?.getComputedTiming();
+      const playState = anim?.playState;
+      const playbackRate = anim?.playbackRate;
+      if (anim) anim.currentTime = 5000;
+      return {
+        count: animations.length,
+        playState,
+        playbackRate,
+        delay: t?.delay,
+        duration: t?.duration,
+        endTime: typeof c?.endTime === "number" ? c.endTime : Number.NaN,
+      };
+    });
+    expect(timing.count).toBe(1);
+    expect(timing.playState).toBe("running");
+    expect(timing.playbackRate).toBe(1);
+    expect(timing.delay).toBe(5000);
+    expect(timing.duration).toBe(0);
+    expect(timing.endTime).toBeLessThanOrEqual(5000);
+    await expect(cards.last()).toHaveCSS("visibility", "visible", { timeout: 2000 });
   });
 
   test(`tabbing quickly through a wide ${path} never stops on a drawing strip`, async ({ page }) => {

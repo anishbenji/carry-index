@@ -339,10 +339,14 @@ test("pressing Imperial turns each line to its round L/lb rate and Metric turns 
 });
 
 test("halfway through the switch each line sits between its two rates", async ({ page }) => {
-  await page.goto(LISTING);
-  await page.locator('[data-units-set="imperial"]').click();
+  await gotoReady(page, LISTING);
   await showChart(page);
   const held = await page.evaluate(() => {
+    const button = document.querySelector<HTMLElement>('[data-units-set="imperial"]');
+    if (!button) throw new Error("missing imperial button");
+    button.click();
+    const chart = document.querySelector(".chart");
+    if (chart) void chart.getBoundingClientRect();
     const running = document.getAnimations();
     for (const animation of running) {
       animation.pause();
@@ -373,13 +377,17 @@ test("halfway through the switch each line sits between its two rates", async ({
 
 test("with reduced motion the switch is instant", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto(LISTING);
-  await page.locator('[data-units-set="imperial"]').click();
-  // Scroll #map into view first; off-screen content-visibility: auto skips transitions regardless of motion settings.
+  await gotoReady(page, LISTING);
   await showChart(page);
-  const chartAnimations = await page.evaluate(
-    () => document.getAnimations().filter((a) => (a.effect as KeyframeEffect | null)?.target?.closest(".chart")).length,
-  );
+  const chartAnimations = await page.evaluate(() => {
+    const button = document.querySelector<HTMLElement>('[data-units-set="imperial"]');
+    if (!button) throw new Error("missing imperial button");
+    button.click();
+    const chart = document.querySelector(".chart");
+    if (chart) void chart.getBoundingClientRect();
+    return document.getAnimations().filter((a) => (a.effect as KeyframeEffect | null)?.target?.closest(".chart"))
+      .length;
+  });
   expect(chartAnimations).toBe(0);
   await expectLinesIn(page, "imperial");
 });

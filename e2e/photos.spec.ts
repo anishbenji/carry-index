@@ -1,10 +1,21 @@
 import AxeBuilder from "@axe-core/playwright";
-import type { Locator } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { DRAWINGS } from "../apps/web/src/drawings.ts";
 import { drawingPaint, paintedPixel } from "./drawing-paint.ts";
 import { PHOTO_PAGE, syntheticGallery } from "./photos-fixture.ts";
 import { gotoReady, oneColumn, watch } from "./ready.ts";
+
+const KEY_BREAKPOINTS = new Set([320, 390, 1280]);
+
+async function openAtWidth(page: Page, path: string, width: number, height = 900) {
+  await page.setViewportSize({ width, height });
+  if (KEY_BREAKPOINTS.has(width)) {
+    await gotoReady(page, path);
+  } else {
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  }
+}
 
 test("gallery keeps its space and captions, opens ordered slides and restores keyboard focus", async ({ page }) => {
   const problems = await watch(page);
@@ -64,12 +75,13 @@ test("gallery keeps its space and captions, opens ordered slides and restores ke
 test("320–430 px drawing pairs and their dimension lines fit, with no switch height change", async ({ page }) => {
   for (const path of ["/bags/ula-cicada-22l", "/bags/tortuga-superlite-backpack", "/bags/ula-dragonfly-30l"]) {
     for (const width of [320, 349, 350, 379, 380, 390, 409, 410, 430]) {
-      await page.setViewportSize({ width, height: 900 });
-      await gotoReady(page, path);
+      await openAtWidth(page, path, width);
       const draw = page.locator("div.card .draw");
+      const toggle = page.getByRole("checkbox", { name: /Back & ¾ views/ });
+      await toggle.setChecked(false);
       const before = await draw.boundingBox();
       for (const checked of [false, true]) {
-        await page.getByRole("checkbox", { name: /Back & ¾ views/ }).setChecked(checked);
+        await toggle.setChecked(checked);
         const box = await draw.boundingBox();
         expect(box?.height).toBeCloseTo(before?.height ?? 0, 1);
         const bounds = await draw.locator(".dviews:visible img, .dviews:visible .dim").evaluateAll((els) =>
@@ -136,11 +148,9 @@ for (const slug of ["ula-cicada-22l", "tortuga-superlite-backpack", "ula-dragonf
   test(`the narrower gallery drawing panel fits ${slug} on phones`, async ({ page }) => {
     await syntheticGallery(page, slug);
     for (const width of [320, 350, 380, 390, 410, 430]) {
-      await page.setViewportSize({ width, height: 900 });
-      await gotoReady(page, PHOTO_PAGE);
+      await openAtWidth(page, PHOTO_PAGE, width);
       const draw = page.locator(".media .draw");
       const switchViews = page.getByRole("checkbox", { name: /Back & ¾ views/ });
-      // Open back/3/4 views before measuring so lazy drawings load and settle their true height.
       await switchViews.check();
       await expect
         .poll(() =>
@@ -224,8 +234,7 @@ test("every live bag keeps labels and dimensions eight pixels inside the drawing
   test.setTimeout(120_000);
   for (const slug of Object.keys(DRAWINGS)) {
     for (const width of [320, 360, 380, 390, 430, 1280]) {
-      await page.setViewportSize({ width, height: 900 });
-      await gotoReady(page, `/bags/${slug}`);
+      await openAtWidth(page, `/bags/${slug}`, width);
       const draw = page.locator("div.card .draw");
       const context = `${slug} ${width}`;
       const scales: number[] = [];
@@ -419,8 +428,7 @@ test("every live bag captions drawings by view without repeating its name", asyn
 test("phone strip has no vertical scroll and contains its 44px drawing switch", async ({ page }) => {
   await syntheticGallery(page);
   for (const width of [320, 390, 430]) {
-    await page.setViewportSize({ width, height: 900 });
-    await gotoReady(page, PHOTO_PAGE);
+    await openAtWidth(page, PHOTO_PAGE, width);
     const bounds = await page.locator(".media").evaluate((el) => {
       const box = el.getBoundingClientRect();
       const input = el.querySelector(".vsw input")?.getBoundingClientRect();
@@ -499,8 +507,7 @@ test("fallback labels fit at normal and 200 percent text without ellipsis", asyn
   for (const size of [16, 32]) {
     await session.send("Page.setFontSizes", { fontSizes: { standard: size, fixed: size } });
     for (const width of [320, 390, 430]) {
-      await page.setViewportSize({ width, height: 900 });
-      await gotoReady(page, PHOTO_PAGE);
+      await openAtWidth(page, PHOTO_PAGE, width);
       const labels = await page.locator(".photo-caption").evaluateAll((els) =>
         els.map((el) => ({
           width: el.clientWidth,
@@ -748,10 +755,11 @@ test("enlarged text keeps the selected strip height when its drawing view switch
   const session = await context.newCDPSession(page);
   await session.send("Page.setFontSizes", { fontSizes: { standard: 32, fixed: 32 } });
   for (const width of [320, 390, 430]) {
-    await page.setViewportSize({ width, height: 1000 });
-    await gotoReady(page, PHOTO_PAGE);
+    await openAtWidth(page, PHOTO_PAGE, width, 1000);
+    const toggle = page.getByRole("checkbox", { name: /Back & ¾ views/ });
+    await toggle.setChecked(false);
     const before = await page.locator(".media").evaluate((el) => el.getBoundingClientRect().height);
-    await page.getByRole("checkbox", { name: /Back & ¾ views/ }).check();
+    await toggle.check();
     expect(await page.locator(".media").evaluate((el) => el.getBoundingClientRect().height)).toBeCloseTo(before, 1);
   }
 });

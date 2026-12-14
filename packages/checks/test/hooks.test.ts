@@ -151,17 +151,15 @@ describe("bun run hooks:install", () => {
   };
 
   test("refuses any core.hooksPath in this clone's config, the old .githooks one included, saying how to remove it", () => {
+    repo = scratch();
     for (const value of [".githooks", join(tmpdir(), "company", ".githooks"), "custom-hooks"]) {
-      repo = scratch();
       repo.git("config", "core.hooksPath", value);
       expect(() => repo.install()).toThrow(
         /core\.hooksPath is set .* by file:.*\.git\/config; remove it \(in this clone's own config: git config --unset-all core\.hooksPath\)/,
       );
       unchanged();
       expect(repo.git("config", "--get", "core.hooksPath")).toBe(value);
-      repo.cleanup();
     }
-    repo = scratch();
   });
 
   test("refuses a core.hooksPath set in a file the clone's config includes, naming that file", () => {

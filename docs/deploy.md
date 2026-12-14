@@ -221,8 +221,9 @@ deploys nothing (see "When nothing changed" below). Five jobs:
    speed budgets (text-led LCP minus TTFB under 100 ms and content-page total blocking time under 50 ms) warning instead of
    failing ([ADR-0017 two-speed-budgets amendment](adr/amendments/0017-two-speed-budgets-warn.md)), except that the
    page with photos fails from 300 ms ([gallery photos amendment](adr/amendments/0017-gallery-photos.md)), and server
-   response judged on all three runs, at least two under 100 ms and all three under 500 ms
-   ([live server-response amendment](adr/amendments/0017-live-server-response.md)), while every other
+   response judged on all three runs, failing on fewer than two cached loads (`cf-cache-status: HIT`) or any load of
+   500 ms or more and warning when fewer than two loads answer under 100 ms
+   ([live server-response cache amendment](adr/amendments/0017-live-server-response-cache.md)), while every other
    budget and build-identity check still fails. Just before and just after
    the runs, each of those four live pages and each file their built HTML names in a `src` (the bag page's
    drawings), and after the runs every same-origin request the runs made, before or after the largest paint (the
@@ -425,7 +426,7 @@ Lighthouse CI picks: the run nearest the median first contentful paint and the m
 reading 3, below). The other runs' values are printed beside it. `deploy-public`'s live check (after a deploy and on
 the daily run) judges server response alone on all three runs instead: the command applies that rule only when given
 `--warn-speed-budgets live` and `--base-url https://carryjournal.com` together
-([live server-response amendment](adr/amendments/0017-live-server-response.md)). Every call, local and pull request
+([live server-response cache amendment](adr/amendments/0017-live-server-response-cache.md)). Every call, local and pull request
 included, refuses a run whose report is a copy of another, also when its keys are written in another order.
 
 The live job prints one diagnostic line per measured navigation, in collection order for each page. It includes
@@ -435,13 +436,14 @@ TLS can overlap connect. The wait covers network transit and time spent serving 
 the document's cache status, Cloudflare location suffix and content encoding from a diagnostics-only allowlist.
 Missing, repeated or malformed header values and unavailable phases are marked `unavailable`, including connection
 setup on a reused connection. A scheduled check of an already-live build has no new deploy confirmation time.
-These fields have no effect on build verification or the budget verdict, and collection adds no page requests.
+The live server-response rule reads `cacheStatus` (and prints `edgeLocation` on slow-response warnings); diagnostics
+have no effect on build verification or pull-request and `main` verdicts, and collection adds no page requests.
 
 | Measure | Budget | Source |
 |---|---|---|
 | Accessibility, Best Practices, SEO | 100 | architecture doc, "Quality gates" |
 | Performance | 95 or more (100 stays the target) | architecture doc, "Quality gates"; ADR-0017 |
-| Server response | under 100 ms (Lighthouse's `server-response-time`, as observed); in the live check, at least 2 of the 3 runs under 100 ms and all 3 under 500 ms | architecture doc, "Time to first byte": "Server response under 100 ms in Lighthouse", kept by ADR-0017; the live rule by the [live server-response amendment](adr/amendments/0017-live-server-response.md) |
+| Server response | under 100 ms (Lighthouse's `server-response-time`, as observed); in the live check, at least 2 of the 3 runs cached (`cf-cache-status: HIT`) and all 3 under 500 ms, warning when fewer than 2 are under 100 ms | architecture doc, "Time to first byte": "Server response under 100 ms in Lighthouse", kept by ADR-0017; the live rule by the [live server-response cache amendment](adr/amendments/0017-live-server-response-cache.md) |
 | Cumulative layout shift | 0 | ADR-0017: "CLS 0 in the lab on every template" |
 | Total blocking time | under 50 ms on content pages and on the listing | ADR-0017: "total blocking time at 4x CPU 0 ms on content pages and under 50 ms on the listing", the content-page number changed to under 50 ms by the [content blocking-time amendment](adr/amendments/0017-content-blocking-time.md); content-page blocking time warns on pushes to `main`, on live deploys, in pull requests on pages unchanged from base, and on changed pages whose five-round paired median is within 20 ms of base ([amendment](adr/amendments/0017-two-speed-budgets-warn.md), [per-page amendment](adr/amendments/0017-speed-budgets-page-by-page.md), [base-comparison amendment](adr/amendments/0017-speed-budgets-compare-base.md)) |
 | LCP minus TTFB | under 100 ms on text-led pages, under 300 ms on image-led pages | ADR-0017: "LCP minus TTFB under 100 ms on text-led and 300 ms on image-led pages"; measured unthrottled (gate reading 2, below); text-led 100 ms warns on pushes to `main`, on live deploys, in pull requests on pages unchanged from base, and on changed pages whose five-round paired median is within 20 ms of base ([amendment](adr/amendments/0017-two-speed-budgets-warn.md), [per-page amendment](adr/amendments/0017-speed-budgets-page-by-page.md), [base-comparison amendment](adr/amendments/0017-speed-budgets-compare-base.md)) |

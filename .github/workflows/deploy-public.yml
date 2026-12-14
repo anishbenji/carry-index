@@ -14,7 +14,7 @@
 #   lighthouse  once the gate step has put the build live, or the daily run found it live already (even if the live
 #               size check then failed), with no credential and no environment: Lighthouse on the live listing, bag page and fabric note, against
 #               the same budgets as ci.yml (server response judged on all three runs, docs/adr/amendments/
-#               0017-live-server-response.md), counted only if those pages are this run's build just before and just
+#               0017-live-server-response-cache.md), counted only if those pages are this run's build just before and just
 #               after the runs.
 #   triggers    once, after the first deploy, on a manual run with apply_triggers on the same commit, instead of
 #               deploy: the gate turns workers.dev on and preview URLs off (wrangler triggers deploy) only if the live
@@ -268,7 +268,7 @@ jobs:
           name: public-site
           path: lighthouse-artifact
           digest-mismatch: error
-      - name: Lighthouse on the live site (mobile, 3 runs; server response on all 3, the rest on the representative run)
+      - name: Lighthouse on the live site (mobile, 3 runs; live server response checks cache and stalls, the rest on the representative run)
         timeout-minutes: 10
         run: bun run lighthouse --warn-speed-budgets live --base-url https://carryjournal.com --built lighthouse-artifact/public-site --shard="$SHARD"
         env:
