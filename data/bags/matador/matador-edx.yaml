@@ -541,6 +541,7 @@ claims:
   scope: design
   basis: sibling
   sources:
+  - carryology-collaboration-par-matador-x-carryology-edx-ultra-collection-ex
   - jb-outside-video-matador-x-carryology-edx-backpack-and-sling
   observed_on: []
   from_build:
@@ -548,7 +549,7 @@ claims:
     generation: First EDX (EDX Series, June 2023); the EDX Ultra is the third run (July 2025)
     size: Same, 22 L
     fabric: X-Pac VX07
-    found: The secondary main compartment zipper is listed word for word on the first EDX, the EDX Lite and the EDX Ultra.
+    found: 'The secondary main compartment zipper is listed word for word on the first EDX, the EDX Lite and the EDX Ultra. Carryology''s page for the EDX Ultra lists a "Secondary main compartment zipper for swing-to-front accessibility", and its photos show the side zip. Added 15 Dec 2026, so the point no longer ends with the other version.'
     decided: '2026-11-17'
   status: approved
   source_notes:
@@ -577,9 +578,9 @@ claims:
     generation: First EDX (EDX Series, June 2023); the EDX Ultra is the third run (July 2025)
     size: Same, 22 L
     fabric: X-Pac VX07
-    found: The review covers the first EDX only.
+    found: The review covers the first EDX only. Carryology's photo of the EDX Ultra shows it standing upright, so Anish removed the point on 15 Dec 2026.
     decided: '2026-11-17'
-  status: approved
+  status: held
   source_notes:
   - source: jb-outside-video-matador-x-carryology-edx-backpack-and-sling
     version: first EDX
