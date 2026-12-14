@@ -5,7 +5,6 @@ import { describe, expect, it } from "vitest";
 import { inputReader } from "../../../packages/deploy/src/repo-read.ts";
 import { sheetDrawings } from "../../../tools/drawings/compare-cli.ts";
 import {
-  baseAlignCss,
   cleanDrawing,
   cleanFigure,
   compactDrawing,
@@ -25,6 +24,7 @@ import type { BodyBox, View, ViewBox } from "../src/drawings.ts";
 import {
   BODY_BOXES,
   BODY_CENTRES,
+  bagAlignCss,
   baseDrop,
   bodyScale,
   checkBodyCentre,
@@ -1590,35 +1590,47 @@ describe("loadDrawings: base alignment", () => {
   });
 });
 
-describe("baseAlignCss", () => {
-  const set = (drop?: number) => ({
-    front: { src: "/drawings/x/sketch/x-sketch-front.svg?v=0a1b2c", width: 1, height: 1 },
+describe("bagAlignCss", () => {
+  const set = (frontDrop?: number, backDrop?: number) => ({
+    front: {
+      src: "/drawings/x/sketch/x-sketch-front.svg?v=0a1b2c",
+      width: 1,
+      height: 1,
+      ...(frontDrop === undefined ? {} : { drop: frontDrop }),
+    },
     side: { src: "/drawings/x/sketch/x-sketch-side.svg?v=0a1b2c", width: 1, height: 1 },
     back: {
       src: "/drawings/x/sketch/x-sketch-back.svg?v=0a1b2c",
       width: 1,
       height: 1,
-      ...(drop === undefined ? {} : { drop }),
+      ...(backDrop === undefined ? {} : { drop: backDrop }),
     },
   });
 
-  it("writes one translate rule per shifted view, keyed by the image's file name, and none for the rest", () => {
-    expect(baseAlignCss({ x: set(0.0612) })).toBe('img[src*="/x-sketch-back.svg"]{translate:0 6.12%}\n');
-    expect(baseAlignCss({ x: set(-0.0305) })).toBe('img[src*="/x-sketch-back.svg"]{translate:0 -3.05%}\n');
-    expect(baseAlignCss({ x: set() })).toBe("");
-    expect(baseAlignCss({ x: set(0.0019) })).toBe("");
+  it("writes shortened single-bag drawing rules and omits tiny shifts and missing sets", () => {
+    expect(bagAlignCss("x", undefined)).toBe("");
+    expect(bagAlignCss("x", set())).toBe("");
+    expect(bagAlignCss("x", set(0.0019, -0.0019))).toBe("");
+    expect(bagAlignCss("x", set(-0.0334, 0.0476))).toBe(
+      ".v-fs .im img{translate:0 -3.34%}.v-bi .im img{translate:0 4.76%}",
+    );
+    const dragonfly = committedSets()["ula-dragonfly-30l"];
+    expect(bagAlignCss("ula-dragonfly-30l", dragonfly)).toBe(
+      ".dh{bottom:4.1%}.v-fs .im img{translate:0 -3.34%}.v-bi .im img{translate:0 4.76%}",
+    );
   });
 
-  it("writes the rules for the committed drawings in a fixed order", () => {
-    const css = baseAlignCss(committedSets());
-    expect(css).toBe(baseAlignCss(loadDrawings(REPO, approvals(REPO)).sets));
-    const rules = css.trimEnd().split("\n");
-    expect(rules).toEqual([...rules].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)));
-    expect(css).toMatch(/^img\[src\*="\/tp4-sketch-back\.svg"\]\{translate:0 -?[0-9.]+%\}$/m);
-    expect(css).not.toMatch(/sketch-(side|iso)\.svg/);
-    expect(css, "the Civic Travel Bag's height lines start at its base").toContain(
-      '.dh:has(+[href*="/ctb26-s"]){bottom:5.6%}\n',
+  it("shifts front and back views only, for every committed drawing", () => {
+    const sets = committedSets();
+    const rules = Object.entries(sets).map(([slug, drawings]) => bagAlignCss(slug, drawings));
+    for (const css of rules) expect(css).not.toContain(":last-child");
+    expect(bagAlignCss("aer-travel-pack-4-28l", sets["aer-travel-pack-4-28l"])).toMatch(
+      /\.v-bi \.im img\{translate:0 -?[0-9.]+%\}$/,
     );
+    expect(
+      bagAlignCss("evergoods-civic-travel-bag-26l", sets["evergoods-civic-travel-bag-26l"]),
+      "the Civic Travel Bag's height lines start at its base",
+    ).toContain(".dh{bottom:5.6%}");
   });
 });
 

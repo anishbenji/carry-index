@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import AxeBuilder from "@axe-core/playwright";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { baseAlignCss, listingGeometryCss } from "../apps/web/build/drawings.ts";
+import { listingGeometryCss } from "../apps/web/build/drawings.ts";
 import { loadRenderer } from "../apps/web/build/static-site.ts";
 import { drawingScaleCss, drawingScales } from "../apps/web/src/drawing-scale.ts";
 import type { DrawingSet } from "../apps/web/src/drawings.ts";
@@ -55,7 +55,6 @@ async function fixture(page: Page, count = 4, path = "/backpacks", measured = tr
     if (!original) throw new Error("Missing stylesheet");
     const css =
       original +
-      baseAlignCss(sets) +
       drawingScaleCss(drawingScales([model], sets)) +
       listingGeometryCss([model], sets, drawingScales([model], sets));
     html = html.replace(original, css);
