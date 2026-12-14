@@ -15,7 +15,7 @@ import { drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
 import type { renderBody } from "../src/render.tsx";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
 import { baseAlignCss, listingGeometryCss, loadDrawings } from "./drawings.ts";
-import { CARDS_IN_HTML, isBackpack, LATER_CSS, uhmwpeBackpacks } from "./later-cards.ts";
+import { CARDS_IN_HTML, isBackpack, LATER_CSS, listingSheetBags, uhmwpeBackpacks } from "./later-cards.ts";
 import type { LoadedContent } from "./notes.ts";
 import { checkLinks, contentPages, crawlerFiles, loadContent, pageDates } from "./notes.ts";
 import {
@@ -481,7 +481,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
           );
         // Each listed bag costs the sheet a rule, so a large list has one of its own, with its bags' rules alone.
         listingCss = sheet(
-          large ? catalogue.listing : catalogue.models,
+          listingSheetBags(catalogue),
           chartRules(catalogue.listing, [
             [large ? [] : onBackpacks, ".bc"],
             [largeUhmwpe ? [] : onUhmwpe, ".uc"],

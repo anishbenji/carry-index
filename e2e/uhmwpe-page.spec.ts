@@ -6,14 +6,16 @@ import { gotoReady, watch } from "./ready.ts";
 const UHMWPE = "/backpacks/uhmwpe";
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa", "best-practice"];
 
-/** What the list shows: each bag's card, and each of its versions by its link to the bag's page. */
+/** What the list shows: each bag's card, and each of its versions. A bag with one version names it on the card. */
 const shown = (page: Page) =>
   page
     .locator("#packs .card:not([hidden])")
     .evaluateAll((cards) =>
       cards.map((card) => [
         card.id,
-        ...[...card.querySelectorAll("[data-version]:not([hidden])")].map((v) => v.getAttribute("data-version")),
+        ...[card, ...card.querySelectorAll("*")]
+          .filter((el) => el.matches("[data-version]:not([hidden])"))
+          .map((el) => el.getAttribute("data-version")),
       ]),
     );
 
