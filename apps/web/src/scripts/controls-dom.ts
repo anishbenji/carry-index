@@ -355,7 +355,7 @@ function keepPlace(doc: Document, view: Window): void {
   });
   // The cards drawn from the start, read on the first scroll as reading them now could force a layout. Any drawn and
   // skipped again before this script ran are missed, and the browser's own return is kept.
-  view.addEventListener("scroll", markDrawn, { once: true, passive: true });
+  view.addEventListener("scroll", markDrawn, { once: true });
   const save = (): void => {
     const held: unknown = history.state;
     if (held !== null && !(typeof held === "string" && held.search(PLACE) === 0)) return;
@@ -385,19 +385,22 @@ function keepPlace(doc: Document, view: Window): void {
   soon();
 
   const js = dataset.js ?? "";
-  if (!js.includes("#place;")) return;
+  const at = js.indexOf("#place;");
+  if (at < 0) return;
   markDrawn();
   const [, id = "", top, y] = PLACE.exec(js) ?? [];
   const el = doc.getElementById(id);
   // Two frames on: a page loaded in the background draws its cards, which is what keeps their heights, in the first.
   view.requestAnimationFrame(() =>
     view.requestAnimationFrame(() => {
-      const end = doc.documentElement.scrollHeight - view.innerHeight;
       // Only where the browser itself put the page, and only before the reader has pressed or focused anything: moving
       // the page under a press, or away from the focus, would be worse than the wrong place. A finger still down is not
       // yet an activation, so the boot snippet marks a touch.
+      // Chromium may go by an element it noted rather than by the number. Beside a later card's short entry that is
+      // the wrong place, so on a large list any position no wheel has moved is the browser's own.
       const untouched =
-        Math.abs(view.scrollY - Math.min(Number(y), end)) < 2 &&
+        (Math.abs(view.scrollY - Math.min(Number(y), doc.documentElement.scrollHeight - view.innerHeight)) < 2 ||
+          (!dataset.w && doc.querySelector("[data-later]"))) &&
         (doc.activeElement ?? doc.body) === doc.body &&
         !view.navigator.userActivation?.hasBeenActive &&
         !dataset.t;
@@ -408,7 +411,7 @@ function keepPlace(doc: Document, view: Window): void {
         const { top, bottom } = box.getBoundingClientRect();
         if (top < view.innerHeight && bottom > 0) box.style.contentVisibility = "visible";
       }
-      dataset.js = js.slice(0, js.indexOf("#place;"));
+      dataset.js = js.slice(0, at);
     }),
   );
 }

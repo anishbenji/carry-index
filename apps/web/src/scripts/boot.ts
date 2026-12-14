@@ -22,7 +22,8 @@ import { US_TIME_ZONE } from "./prefs.ts";
  *   reader's place, "#place;…", so that page is laid out in full too until the controls have put the reader back
  *   (`keepPlace` in `controls-dom.ts`, which takes the place off again).
  * - With a controls path, both set `:root[data-t]` at a touch, so `keepPlace` never moves the page under a finger: a
- *   touch is no user activation until it lifts.
+ *   touch is no user activation until it lifts. The listing's also sets `:root[data-w]` at a wheel, which is no
+ *   activation at all.
  * - Both set `:root[data-theme="light"|"dark"]` synchronously if saved; they omit the theme
  *   attribute otherwise so `prefers-color-scheme` wins.
  * - The full snippet also picks the units (docs/units.md, rule 7): the saved choice, or with none, imperial when the
@@ -122,8 +123,9 @@ function composeBoot(mode: "measurements" | "footer", controlsPath?: string): st
     "t",
     ...(bag ? ["b"] : []),
   ];
+  const marks = `${listing ? "onwheel=e=>S.w=1;" : ""}${hasPath ? "ontouchstart=e=>S.t=1;" : ""}`;
   // A block, not a function: `let` keeps the names off `window` in fewer bytes.
-  const head = `{let ${vars.join(",")};S.js=1+location.hash+[history.state];${hasPath ? "ontouchstart=e=>S.t=1;" : ""}`;
+  const head = `{let ${vars.join(",")};S.js=1+location.hash+[history.state];${marks}`;
   // With units and a path, the one ready state handler also runs the last units pass (`f`, set only when imperial).
   const load = hasPath ? `D.onreadystatechange=()=>${swapsText ? `T(h,${LOAD_CAP},f&&f())` : `T(h,${LOAD_CAP})`};` : "";
   const units = swapsText ? unitsPart(hasPath) : 't=l["cj-units"];if(t=="metric"|t=="imperial")S.units=t';
