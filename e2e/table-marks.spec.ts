@@ -25,7 +25,9 @@ const wholeListing = [
   [["budget"], ["travel"]],
 ];
 
-test("backpack comparison marks follow the volume filter and return when it is cleared", async ({ page }) => {
+test("backpack comparison marks follow the volume filter and return when it is cleared", { tag: "@once" }, async ({
+  page,
+}) => {
   await comparisonFixture(page, "/backpacks");
   await page.goto("/backpacks?volume=16-20");
   await expect.poll(() => markedRows(page)).toEqual(wholeListing);
@@ -48,7 +50,9 @@ test("backpack comparison marks follow the volume filter and return when it is c
   await expect.poll(() => markedRows(page)).toEqual(wholeListing);
 });
 
-test("UHMWPE comparison marks follow the maker filter and return when it is cleared", async ({ page }) => {
+test("UHMWPE comparison marks follow the maker filter and return when it is cleared", { tag: "@light" }, async ({
+  page,
+}) => {
   await comparisonFixture(page, LISTING);
   await gotoReady(page, LISTING);
   await expect.poll(() => markedRows(page)).toEqual(wholeListing);
@@ -66,7 +70,7 @@ test("UHMWPE comparison marks follow the maker filter and return when it is clea
   await expect.poll(() => markedRows(page)).toEqual(wholeListing);
 });
 
-test("an empty comparison leaves Price out of the key in both units", async ({ page }) => {
+test("an empty comparison leaves Price out of the key in both units", { tag: "@once" }, async ({ page }) => {
   await page.goto("/backpacks?volume=99-99");
   await page.locator('[data-units-set="metric"]').click();
   const key = page.locator("#table p.lede").first();
@@ -97,7 +101,9 @@ test("an empty comparison leaves Price out of the key in both units", async ({ p
   await expect(key).not.toContainText("g/L", opts);
 });
 
-test("filtering a tied gram weight updates its imperial note, suffix and range dash", async ({ page }) => {
+test("filtering a tied gram weight updates its imperial note, suffix and range dash", { tag: "@light" }, async ({
+  page,
+}) => {
   await comparisonFixture(page, LISTING);
   await gotoReady(page, LISTING);
   await page.locator('[data-units-set="imperial"]').click();
@@ -124,7 +130,7 @@ test("filtering a tied gram weight updates its imperial note, suffix and range d
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
   for (const path of [LISTING, "/backpacks?volume=16-20"]) {
-    test(`${path} still renders marks across the whole listing`, async ({ page }) => {
+    test(`${path} still renders marks across the whole listing`, { tag: "@once" }, async ({ page }) => {
       await comparisonFixture(page, path === LISTING ? LISTING : "/backpacks");
       await page.goto(path);
       await expect.poll(() => markedRows(page)).toEqual(wholeListing);

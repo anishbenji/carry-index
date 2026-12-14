@@ -6,7 +6,9 @@ test.use({ launchOptions: { args: ["--font-render-hinting=none"] } });
 
 const LISTING = "/uhmwpe-backpacks";
 
-test("jumping to the filters on a 390 px phone keeps them in place once the chart lays out", async ({ page }) => {
+test("jumping to the filters on a 390 px phone keeps them in place once the chart lays out", {
+  tag: "@phone-light",
+}, async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 780 });
   await page.goto(LISTING, { waitUntil: "load" });
   await inArchivo(page);
@@ -89,7 +91,9 @@ for (const { width, units, target, above } of [
   { width: 1024, units: "metric", target: "#about", above: "#packs .card:not(:last-child)" },
   { width: 1280, units: "imperial", target: "#about", above: "#packs .card:not(:last-child)" },
 ]) {
-  test(`a first jump to ${target} at ${width} px (${units}) lands on its heading and stays there`, async ({ page }) => {
+  test(`a first jump to ${target} at ${width} px (${units}) lands on its heading and stays there`, {
+    tag: width < 700 ? "@phone-light" : "@once",
+  }, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.addInitScript((value) => localStorage.setItem("cj-units", value), units);
     await page.goto(LISTING, { waitUntil: "load" });
@@ -114,9 +118,9 @@ for (const { width, target, above } of [
   { width: 320, target: "#about", above: ".table-scroll" },
   { width: 1024, target: "#about", above: "#packs .card:not(:last-child)" },
 ]) {
-  test(`a first jump to ${target} at ${width} px shows its heading when the page keeps the system font`, async ({
-    page,
-  }) => {
+  test(`a first jump to ${target} at ${width} px shows its heading when the page keeps the system font`, {
+    tag: width < 700 ? "@phone-light" : "@once",
+  }, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.route("**/*.woff2", (route) => route.abort());
     await page.goto(LISTING, { waitUntil: "load" });
@@ -133,9 +137,9 @@ for (const { width, target, above } of [
   });
 }
 
-test("the last card shown is laid out at 320 px, also after a filter moves hidden cards to the end", async ({
-  page,
-}) => {
+test("the last card shown is laid out at 320 px, also after a filter moves hidden cards to the end", {
+  tag: "@phone-light",
+}, async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 900 });
   await page.goto(LISTING, { waitUntil: "load" });
   await inArchivo(page);
@@ -149,9 +153,9 @@ test("the last card shown is laid out at 320 px, also after a filter moves hidde
   expect(await headingSettles(page, "#table")).toBe("settled");
 });
 
-test("the comparison table is no tab stop on a wide screen when it is taller than the height reserved for it", async ({
-  page,
-}) => {
+test("the comparison table is no tab stop on a wide screen when it is taller than the height reserved for it", {
+  tag: "@once",
+}, async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.route("**/*.woff2", (route) => route.abort());
   await page.goto(LISTING, { waitUntil: "load" });
@@ -192,7 +196,9 @@ const layoutAboveAbout = (page: Page, jump = false) =>
   }, jump);
 
 for (const font of ["Archivo", "system"]) {
-  test(`jumping to #about with the ${font} font keeps the layout above it stable`, async ({ page }) => {
+  test(`jumping to #about with the ${font} font keeps the layout above it stable`, { tag: "@once" }, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 1024, height: 900 });
     if (font === "system") await page.route("**/*.woff2", (route) => route.abort());
     await page.goto(LISTING, { waitUntil: "load" });
@@ -218,7 +224,7 @@ for (const font of ["Archivo", "system"]) {
 }
 
 for (const width of [1024, 1280]) {
-  test(`Makers uses two columns at ${width} px`, async ({ page }) => {
+  test(`Makers uses two columns at ${width} px`, { tag: "@once" }, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(LISTING);
     await expect(page.locator("#about ul.refs")).toHaveCSS("column-count", "2");
@@ -236,7 +242,9 @@ for (const [units, font] of [
   ["metric", "system font"],
   ["imperial", "system font"],
 ] as const) {
-  test(`what follows .table-scroll stays in place at every range edge in ${font} (${units})`, async ({ page }) => {
+  test(`what follows .table-scroll stays in place at every range edge in ${font} (${units})`, { tag: "@once" }, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: TABLE_RANGE_EDGES[0], height: 900 });
     await page.addInitScript((value) => localStorage.setItem("cj-units", value), units);
     if (font === "system font") await page.route("**/*.woff2", (route) => route.abort());
@@ -284,7 +292,9 @@ for (const [units, font] of [
 }
 
 for (const width of [390, 700, 1100, 1280]) {
-  test(`a first jump to #about at ${width} px settles when the page keeps the system font`, async ({ page }) => {
+  test(`a first jump to #about at ${width} px settles when the page keeps the system font`, {
+    tag: width < 700 ? "@phone-light" : "@once",
+  }, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.route("**/*.woff2", (route) => route.abort());
     await page.goto(LISTING, { waitUntil: "load" });
@@ -298,7 +308,9 @@ for (const width of [390, 700, 1100, 1280]) {
 
 const MAP_PHONE_WIDTHS = [360, 375, 384, 390, 393, 402, 412, 414, 428, 430, 440] as const;
 
-test("#map's reserved height stays within 3 px of its drawn height on phones", async ({ page }) => {
+test("#map's reserved height stays within 3 px of its drawn height on phones", { tag: "@phone-light" }, async ({
+  page,
+}) => {
   const off: string[] = [];
   for (const units of ["metric", "imperial"] as const) {
     for (const path of [LISTING, "/backpacks"]) {

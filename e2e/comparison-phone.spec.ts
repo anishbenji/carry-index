@@ -9,9 +9,9 @@ for (const path of ["/uhmwpe-backpacks", "/backpacks"]) {
     [390, false],
     [430, false],
   ] as const) {
-    test(`${path} comparison keeps its phone columns readable at ${width} px${fallback ? " with a wide fallback font" : ""}`, async ({
-      page,
-    }) => {
+    test(`${path} comparison keeps its phone columns readable at ${width} px${fallback ? " with a wide fallback font" : ""}`, {
+      tag: "@phone-light",
+    }, async ({ page }) => {
       await page.setViewportSize({ width, height: 844 });
       if (fallback) await page.route("**/assets/*.woff2", (route) => route.abort());
       await gotoReady(page, path);
