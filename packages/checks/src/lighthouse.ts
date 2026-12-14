@@ -95,6 +95,26 @@ export function pagesToMeasure(live: boolean, photos: readonly Photo[]): readonl
   return [...LIGHTHOUSE_PAGES, { name: "bag page with photos", path, lead: "text", photoBag: true, listing: false }];
 }
 
+export interface LighthouseShard {
+  index: number;
+  total: number;
+}
+
+/**
+ * Splits `pages` round-robin across `shard.total` legs (`1`-based `shard.index`) so every page is measured once
+ * across all legs. Throws on invalid bounds or when a shard would measure zero pages.
+ */
+export function shardPages(pages: readonly LighthousePage[], shard: LighthouseShard): readonly LighthousePage[] {
+  const { index, total } = shard;
+  if (!Number.isInteger(index) || !Number.isInteger(total) || index < 1 || total < 1 || index > total) {
+    throw new Error(`lighthouse: invalid shard ${index}/${total}`);
+  }
+  if (pages.length === 0 || total > pages.length) {
+    throw new Error(`lighthouse: shard ${index}/${total} has no pages (${pages.length} to measure)`);
+  }
+  return pages.filter((_, position) => position % total === index - 1);
+}
+
 /** Runs per page; each check is judged on the representative run (architecture doc, "Quality gates"). */
 export const LIGHTHOUSE_RUNS = 3;
 /** Paired rounds per page when a changed page fails a warnable speed budget (ADR-0017 amendment). */
@@ -1034,8 +1054,16 @@ export type LighthouseArgs =
       warnReason: "main" | "live" | undefined;
       baseSite: string | undefined;
       baseRoot?: string;
+      shard?: LighthouseShard;
     }
-  | { ok: true; live: string; built: string; warnReason: "main" | "live" | undefined; baseSite: undefined }
+  | {
+      ok: true;
+      live: string;
+      built: string;
+      warnReason: "main" | "live" | undefined;
+      baseSite: undefined;
+      shard?: LighthouseShard;
+    }
   | { ok: false; error: string };
 
 /** The live site the approved rule is about; deploy-public.yml's live check points at it. */
@@ -1055,29 +1083,47 @@ export function liveServerResponseRuleApplies(args: LighthouseArgs): boolean {
 }
 
 const WARN_USAGE =
-  "usage: lighthouse.ts [--base-site <file> [--base-root <dir>] | [--warn-speed-budgets main|live] [--base-url https://<host> --built <built site folder>]]";
+  "usage: lighthouse.ts [--base-site <file> [--base-root <dir>] | [--warn-speed-budgets main|live] [--base-url https://<host> --built <built site folder>]] [--shard=<i>/<n>]";
+
+function parseShardFlag(arg: string): LighthouseShard | undefined {
+  const match = /^--shard=([1-9]\d*)\/([1-9]\d*)$/.exec(arg);
+  if (!match) return undefined;
+  const index = Number(match[1]);
+  const total = Number(match[2]);
+  if (!Number.isSafeInteger(index) || !Number.isSafeInteger(total) || index > total) return undefined;
+  return { index, total };
+}
 
 /** Parses `cli/lighthouse.ts` arguments; unknown, conflicting or repeated flags are refused without echoing the value. */
 export function parseLighthouseArgs(args: readonly string[]): LighthouseArgs {
-  if (args[0] === "--base-site") {
-    const file = args[1];
+  let shard: LighthouseShard | undefined;
+  let rest = args;
+  const last = args[args.length - 1];
+  if (last !== undefined && (last === "--shard" || last.startsWith("--shard="))) {
+    shard = parseShardFlag(last);
+    if (shard === undefined) return { ok: false, error: WARN_USAGE };
+    rest = args.slice(0, -1);
+  }
+  const withShard = shard === undefined ? {} : { shard };
+  if (rest[0] === "--base-site") {
+    const file = rest[1];
     if (!file || file.startsWith("-")) return { ok: false, error: WARN_USAGE };
-    if (args.length === 2) return { ok: true, live: undefined, warnReason: undefined, baseSite: file };
-    const root = args[3];
-    if (args.length === 4 && args[2] === "--base-root" && root && !root.startsWith("-")) {
-      return { ok: true, live: undefined, warnReason: undefined, baseSite: file, baseRoot: root };
+    if (rest.length === 2) return { ok: true, live: undefined, warnReason: undefined, baseSite: file, ...withShard };
+    const root = rest[3];
+    if (rest.length === 4 && rest[2] === "--base-root" && root && !root.startsWith("-")) {
+      return { ok: true, live: undefined, warnReason: undefined, baseSite: file, baseRoot: root, ...withShard };
     }
     return { ok: false, error: WARN_USAGE };
   }
-  const hasWarn = args[0] === "--warn-speed-budgets";
-  const warnReason = hasWarn ? args[1] : undefined;
+  const hasWarn = rest[0] === "--warn-speed-budgets";
+  const warnReason = hasWarn ? rest[1] : undefined;
   if (hasWarn && warnReason !== "main" && warnReason !== "live") return { ok: false, error: WARN_USAGE };
-  const base = baseUrlFromArgs(hasWarn ? args.slice(2) : args);
+  const base = baseUrlFromArgs(hasWarn ? rest.slice(2) : rest);
   if (!base.ok) return base;
   const reason = warnReason as "main" | "live" | undefined;
   return base.live === undefined
-    ? { ok: true, live: undefined, warnReason: reason, baseSite: undefined }
-    : { ok: true, live: base.live, built: base.built, warnReason: reason, baseSite: undefined };
+    ? { ok: true, live: undefined, warnReason: reason, baseSite: undefined, ...withShard }
+    : { ok: true, live: base.live, built: base.built, warnReason: reason, baseSite: undefined, ...withShard };
 }
 
 /**

@@ -725,8 +725,10 @@ describe("T10 the validator's PyPI packages are pinned (security review r1)", ()
       `uv venv --python 3.12 ${venv}`,
       `uv pip install --python ${venv} --require-hashes -r tools/validate-requirements.txt`,
     ]);
-    for (const command of [`${python} tools/validate.py`, `${python} -m unittest discover`]) {
-      const step = runs.findIndex((run) => run.split("\n").some((line) => line.startsWith(`${command} `)));
+    for (const command of [`${python} tools/validate.py`, `${python} tools/run_validator_tests.py`]) {
+      const step = runs.findIndex((run) =>
+        run.split("\n").some((line) => line === command || line.startsWith(`${command} `)),
+      );
       expect(step, command).toBeGreaterThan(setup);
       expect(runs[step], command).toMatch(/^set -euo pipefail\n/);
     }
@@ -771,11 +773,11 @@ describe("T10 a failing check fails its job (security review, Sol round 1, P0)",
     }
   });
 
-  test("the validator tests run unittest discovery as is, on a Python where finding no tests fails (3.12+)", () => {
+  test("the validator tests run through run_validator_tests.py on Python 3.12+ (where finding no tests fails)", () => {
     const steps = job("ci.yml", "data").steps ?? [];
-    const discover = steps.filter((step) => /\bunittest discover\b/.test(step.run ?? ""));
-    expect(discover).toHaveLength(1);
-    expect(discover[0]?.run?.trim()).toMatch(/bin\/python" -m unittest discover -s tools -p "test_validate_\*\.py"$/);
+    const runner = steps.filter((step) => /\brun_validator_tests\.py\b/.test(step.run ?? ""));
+    expect(runner).toHaveLength(1);
+    expect(runner[0]?.run?.trim()).toMatch(/bin\/python" tools\/run_validator_tests\.py$/);
     const uv = steps.find((step) => step.uses?.startsWith("astral-sh/setup-uv@"));
     const [major, minor] = String(uv?.with?.["python-version"]).split(".").map(Number);
     expect((major ?? 0) * 100 + (minor ?? 0)).toBeGreaterThanOrEqual(312);
@@ -2513,19 +2515,19 @@ describe("T10 the photo check runs in CI and after a deploy, with no credential 
 });
 
 describe("T10 the Lighthouse gate runs on the sealed build and on the live site, with no credential (P-4)", () => {
-  const LOCAL = "bun run lighthouse";
+  const LOCAL = 'bun run lighthouse --shard="$SHARD"';
   const LIVE =
-    "bun run lighthouse --warn-speed-budgets live --base-url https://carryjournal.com --built lighthouse-artifact/public-site";
+    'bun run lighthouse --warn-speed-budgets live --base-url https://carryjournal.com --built lighthouse-artifact/public-site --shard="$SHARD"';
   const LOCAL_STEP = [
     "set -euo pipefail",
     `if [ "\${EVENT_NAME:-}" = push ] && [ "\${REF:-}" = refs/heads/main ]; then`,
     '  echo "lighthouse: push to main; the two speed budgets will warn"',
-    "  bun run lighthouse --warn-speed-budgets main",
+    '  bun run lighthouse --warn-speed-budgets main --shard="$SHARD"',
     `elif [ "\${EVENT_NAME:-}" = pull_request ] && [ -n "\${BASE_SITE:-}" ]; then`,
     "  base_file=$(mktemp)",
     `  trap 'rm -f "$base_file"' EXIT`,
     `  printf '%s\\n' "$BASE_SITE" > "$base_file"`,
-    '  bun run lighthouse --base-site "$base_file" --base-root "$BASE_DIR"',
+    '  bun run lighthouse --base-site "$base_file" --base-root "$BASE_DIR" --shard="$SHARD"',
     "else",
     `  if [ "\${EVENT_NAME:-}" = pull_request ]; then`,
     `    echo "lighthouse: base could not be compared (\${BASE_REASON:-missing or empty base build list}); the two speed budgets will fail as today"`,
@@ -2537,11 +2539,13 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
   ].join("\n");
   const runsLighthouse = (step: Step): boolean => /\blighthouse\b/.test(step.run ?? "");
 
-  test("ci.yml's lighthouse job runs it once, on the site it built and gate-checked, with Playwright's Chromium", () => {
+  test("ci.yml's lighthouse job runs sharded across 4 legs on the site it built and gate-checked, with Playwright's Chromium", () => {
     const lighthouse = job("ci.yml", "lighthouse");
     expect(lighthouse.needs).toBeUndefined();
     expect(lighthouse.if).toBeUndefined();
     expect(lighthouse.env).toBeUndefined();
+    expect(lighthouse.strategy?.["fail-fast"]).toBe(false);
+    expect(lighthouse.strategy?.matrix).toStrictEqual({ shard: ["1/4", "2/4", "3/4", "4/4"] });
     const steps = lighthouse.steps ?? [];
     expect(steps.map((s) => s.uses?.replace(/@[0-9a-f]{40}$/, "") ?? s.id ?? s.run?.trim())).toEqual([
       "actions/checkout",
@@ -2552,7 +2556,7 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
       "bun install --frozen-lockfile --ignore-scripts",
       "bun run build",
       "node packages/deploy/src/bin.ts check apps/web/dist/client",
-      "sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list\nbun x playwright install --with-deps chromium",
+      "bun x playwright install chromium",
       LOCAL_STEP,
       "base-cleanup",
     ]);
@@ -2567,6 +2571,7 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
       BASE_SITE: expr("steps.base-fingerprint.outputs.base_site"),
       BASE_DIR: expr("steps.base-install.outputs.base_dir"),
       BASE_REASON: expr("steps.base-fingerprint.outputs.reason"),
+      SHARD: expr("matrix.shard"),
     });
     expect(step.shell).toBe("bash");
     expect((step as Step & { "timeout-minutes"?: number })["timeout-minutes"]).toBe(22);
@@ -2577,13 +2582,17 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
     expect(cleanup.env).toStrictEqual({ BASE_DIR: expr("steps.base-install.outputs.base_dir") });
   });
 
-  test("the lighthouse job runs it once on the live origin with Chrome's path and the deploy confirmation timestamp in env", () => {
+  test("the live lighthouse job runs sharded across 8 legs on the live origin with Chrome's path and the deploy confirmation timestamp in env", () => {
     const lighthouse = job("deploy-public.yml", "lighthouse") as Job & { "timeout-minutes"?: number };
     expect([lighthouse.needs].flat()).toEqual(["deploy"]);
     expect(lighthouse.if).toBe(LIGHTHOUSE_IF);
     expect(lighthouse.environment).toBeUndefined();
     expect(lighthouse.permissions).toStrictEqual(READ_ONLY);
     expect(lighthouse.env).toBeUndefined();
+    expect(lighthouse.strategy?.["fail-fast"]).toBe(false);
+    expect(lighthouse.strategy?.matrix).toStrictEqual({
+      shard: ["1/8", "2/8", "3/8", "4/8", "5/8", "6/8", "7/8", "8/8"],
+    });
     expect(paths(lighthouse, /\bsecrets\b|\bvars\b|CLOUDFLARE_|github\.token|GITHUB_TOKEN/)).toEqual([]);
     const steps = lighthouse.steps ?? [];
     expect(steps.map((step) => step.uses?.replace(/@[0-9a-f]{40}$/, "") ?? step.run?.trim())).toEqual([
@@ -2601,6 +2610,7 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
     expect(step.env).toStrictEqual({
       CHROME_PATH: "/usr/bin/google-chrome",
       LIGHTHOUSE_GATE_CONFIRMED_AT: expr("needs.deploy.outputs.gate_confirmed_at"),
+      SHARD: expr("matrix.shard"),
     });
     expect(step["timeout-minutes"]).toBe(10);
   });
@@ -2746,7 +2756,9 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
     expect(download.if).toBeUndefined();
     const measure = steps.findIndex((step) => runsLighthouse(step));
     expect(steps.indexOf(download)).toBe(measure - 1);
-    expect(steps[measure]?.run?.trim().endsWith(" --built lighthouse-artifact/public-site")).toBe(true);
+    expect(steps[measure]?.run?.trim().endsWith(' --built lighthouse-artifact/public-site --shard="$SHARD"')).toBe(
+      true,
+    );
     expect(paths(job("deploy-public.yml", "lighthouse"), /runner\.temp|RUNNER_TEMP/)).toEqual([]);
   });
 
@@ -3109,7 +3121,7 @@ const COMMAND_LINES: Record<string, string[]> = {
     "bun install --frozen-lockfile --ignore-scripts",
     "bun run build",
     "node packages/deploy/src/bin.ts check apps/web/dist/client",
-    "bun x playwright install --with-deps chromium",
+    "bun x playwright install chromium",
     'bun run test:e2e --shard="$SHARD"',
   ],
   "ci.yml lighthouse": [
@@ -3119,10 +3131,10 @@ const COMMAND_LINES: Record<string, string[]> = {
     "bun install --frozen-lockfile --ignore-scripts",
     "bun run build",
     "node packages/deploy/src/bin.ts check apps/web/dist/client",
-    "bun x playwright install --with-deps chromium",
-    "bun run lighthouse --warn-speed-budgets main",
-    'bun run lighthouse --base-site "$base_file" --base-root "$BASE_DIR"',
-    "bun run lighthouse",
+    "bun x playwright install chromium",
+    'bun run lighthouse --warn-speed-budgets main --shard="$SHARD"',
+    'bun run lighthouse --base-site "$base_file" --base-root "$BASE_DIR" --shard="$SHARD"',
+    'bun run lighthouse --shard="$SHARD"',
   ],
   "ci.yml script-contract": [
     'gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" | node -e "$CHECK_LEGS"',
@@ -3145,7 +3157,7 @@ const COMMAND_LINES: Record<string, string[]> = {
   ],
   "deploy-public.yml lighthouse": [
     "bun install --frozen-lockfile --ignore-scripts",
-    "bun run lighthouse --warn-speed-budgets live --base-url https://carryjournal.com --built lighthouse-artifact/public-site",
+    'bun run lighthouse --warn-speed-budgets live --base-url https://carryjournal.com --built lighthouse-artifact/public-site --shard="$SHARD"',
   ],
   "deploy-public.yml overtaken": [CHECK_OVERTAKEN],
   "deploy-public.yml triggers": [
@@ -3195,12 +3207,18 @@ function shards(): string[] {
   return Array.isArray(listed) ? listed.map(String) : [];
 }
 
-const SINGLE_JOBS = ["static checks", "build", "lighthouse"];
+function lighthouseShards(): string[] {
+  const listed = job("ci.yml", "lighthouse").strategy?.matrix?.shard;
+  return Array.isArray(listed) ? listed.map(String) : [];
+}
+
+const SINGLE_JOBS = ["static checks", "build"];
 
 function passingLegs(): LegJob[] {
   return [
     ...SINGLE_JOBS,
     ...shards().map((shard) => `browser tests (${shard})`),
+    ...lighthouseShards().map((shard) => `lighthouse (${shard})`),
     ...workspacesWithTests().map((ws) => `unit tests (${ws})`),
   ].map((name) => ({ name, conclusion: "success" }));
 }
@@ -3250,6 +3268,7 @@ function runContract(
         JOBS: stepEnv.JOBS ?? "",
         WORKSPACES: stepEnv.WORKSPACES ?? "",
         SHARDS: stepEnv.SHARDS ?? "",
+        LIGHTHOUSE_SHARDS: stepEnv.LIGHTHOUSE_SHARDS ?? "",
         CHECK_LEGS: stepEnv.CHECK_LEGS ?? "",
         GH_TOKEN: "test-token",
         GITHUB_REPOSITORY: "owner/repo",
@@ -3336,9 +3355,17 @@ describe("T10 CI runs each workspace's unit tests on a runner of its own, under 
     expect(installs).toHaveLength(1);
     expect(installs[0]?.if).toBe(GITLEAKS_LEG);
     expect(job("ci.yml", "unit-tests").strategy?.matrix?.workspace).toContain("packages/checks");
-    const prePush = readFileSync(join(REPO_ROOT, "packages/checks/test/pre-push.test.ts"), "utf8");
+    const checksTestDir = join(REPO_ROOT, "packages/checks/test");
+    const prePushFiles = readdirSync(checksTestDir)
+      .filter((name) => /^pre-push.*\.test\.ts$/.test(name))
+      .sort(byName);
+    expect(prePushFiles).toHaveLength(4);
+    const prePush = readFileSync(join(checksTestDir, "pre-push.test.ts"), "utf8");
     expect(prePush).toContain('test("gitleaks is installed, so the push tests run"');
-    expect(prePush).not.toMatch(/\b(?:test|it|describe)\.(?:skip|skipIf|runIf|todo)\b/);
+    for (const name of prePushFiles) {
+      const content = readFileSync(join(checksTestDir, name), "utf8");
+      expect(content, name).not.toMatch(/\b(?:test|it|describe)\.(?:skip|skipIf|runIf|todo)\b/);
+    }
   });
 
   test("script contract is one job that needs every other ci.yml job that is not a check of its own, whatever they did", () => {
@@ -3367,7 +3394,16 @@ describe("T10 CI runs each workspace's unit tests on a runner of its own, under 
       .split("\n")
       .map((line) => line.trim())
       .filter((line) => line !== "");
-    const matrixEnv: Record<string, string> = { "unit-tests": "WORKSPACES", "browser-tests": "SHARDS" };
+    const matrixEnv: Record<string, string> = {
+      "unit-tests": "WORKSPACES",
+      "browser-tests": "SHARDS",
+      lighthouse: "LIGHTHOUSE_SHARDS",
+    };
+    const matrixPrefix: Record<string, string> = {
+      "unit-tests": "unit tests",
+      "browser-tests": "browser tests",
+      lighthouse: "lighthouse",
+    };
     const singles: string[] = [];
     for (const id of [job("ci.yml", "script-contract").needs].flat().map(String)) {
       const body = job("ci.yml", id) as Job & { name?: string };
@@ -3379,8 +3415,7 @@ describe("T10 CI runs each workspace's unit tests on a runner of its own, under 
       expect(keys, id).toHaveLength(1);
       const key = keys[0] as string;
       expect(matrixEnv[id], id).toBeDefined();
-      const prefix = id === "unit-tests" ? "unit tests" : "browser tests";
-      expect(body.name, id).toBe(`${prefix} (${expr(`matrix.${key}`)})`);
+      expect(body.name, id).toBe(`${matrixPrefix[id]} (${expr(`matrix.${key}`)})`);
       expect(String(env[matrixEnv[id] as string] ?? "").split(" "), id).toEqual(body.strategy?.matrix?.[key]);
     }
     expect(listed.sort(byName)).toEqual(singles.sort(byName));
@@ -3401,6 +3436,7 @@ describe("T10 CI runs each workspace's unit tests on a runner of its own, under 
       "CHECK_LEGS",
       "GH_TOKEN",
       "JOBS",
+      "LIGHTHOUSE_SHARDS",
       "NEEDS",
       "SHARDS",
       "WORKSPACES",
@@ -3479,20 +3515,27 @@ describe("T10 CI runs each workspace's unit tests on a runner of its own, under 
       expect(twice.status, `${leg.name}: ${twice.output}`).toBe(1);
       expect(twice.output, leg.name).toContain(`${leg.name}: listed 2 times`);
     }
-    for (const name of ["unit tests (packages/extra)", "browser tests (4/4)"]) {
+    for (const name of ["unit tests (packages/extra)", "browser tests (4/4)", "lighthouse (5/5)"]) {
       const extra = runContract([{ jobs: [...legs, { name, conclusion: "success" }] }]);
       expect(extra.status, extra.output).toBe(1);
       expect(extra.output).toContain(`${name}: not an expected leg`);
     }
   });
 
-  test("the browser-tests shards are 1/n to n/n, each once, so together they run the whole suite", () => {
+  test("the browser-tests and lighthouse shards are 1/n to n/n, each once, so together they run the whole suite", () => {
     const listed = shards();
     expect(listed.length).toBeGreaterThan(0);
     expect(listed).toEqual(listed.map((_, i) => `${i + 1}/${listed.length}`));
     const browser = job("ci.yml", "browser-tests");
     expect(browser.strategy?.["fail-fast"]).toBe(false);
     expect(Object.keys(browser.strategy?.matrix ?? {})).toEqual(["shard"]);
+
+    const lh = lighthouseShards();
+    expect(lh.length).toBeGreaterThan(0);
+    expect(lh).toEqual(lh.map((_, i) => `${i + 1}/${lh.length}`));
+    const lighthouse = job("ci.yml", "lighthouse");
+    expect(lighthouse.strategy?.["fail-fast"]).toBe(false);
+    expect(Object.keys(lighthouse.strategy?.matrix ?? {})).toEqual(["shard"]);
   });
 
   test("script contract runs with no jq on PATH", () => {
@@ -3513,7 +3556,7 @@ describe("T10 CI runs each workspace's unit tests on a runner of its own, under 
     expect(runContract([{ jobs: [] }]).status).toBe(1);
     expect(runContract([{ jobs: [] }], { WORKSPACES: "" }).status).toBe(1);
     expect(runContract([{ jobs: passingLegs() }], { CHECK_LEGS: "" }).status).toBe(1);
-    for (const list of ["JOBS", "WORKSPACES", "SHARDS"]) {
+    for (const list of ["JOBS", "WORKSPACES", "SHARDS", "LIGHTHOUSE_SHARDS"]) {
       const result = runContract([{ jobs: passingLegs() }], { [list]: "" });
       expect(result.status, `${list}: ${result.output}`).toBe(1);
     }
@@ -3528,8 +3571,7 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
     "bun install --frozen-lockfile --ignore-scripts",
   ];
   const BUILD_AND_CHECK = ["bun run build", "node packages/deploy/src/bin.ts check apps/web/dist/client"];
-  const CHROMIUM =
-    "sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list\nbun x playwright install --with-deps chromium";
+  const CHROMIUM = "bun x playwright install chromium";
   const shape = (steps: readonly Step[]): (string | undefined)[] =>
     steps.map((s) => s.uses?.replace(/@[0-9a-f]{40}$/, "") ?? s.run?.trim());
 
@@ -3588,19 +3630,19 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
         "set -euo pipefail",
         `if [ "\${EVENT_NAME:-}" = push ] && [ "\${REF:-}" = refs/heads/main ]; then`,
         '  echo "lighthouse: push to main; the two speed budgets will warn"',
-        "  bun run lighthouse --warn-speed-budgets main",
+        '  bun run lighthouse --warn-speed-budgets main --shard="$SHARD"',
         `elif [ "\${EVENT_NAME:-}" = pull_request ] && [ -n "\${BASE_SITE:-}" ]; then`,
         "  base_file=$(mktemp)",
         `  trap 'rm -f "$base_file"' EXIT`,
         `  printf '%s\\n' "$BASE_SITE" > "$base_file"`,
-        '  bun run lighthouse --base-site "$base_file" --base-root "$BASE_DIR"',
+        '  bun run lighthouse --base-site "$base_file" --base-root "$BASE_DIR" --shard="$SHARD"',
         "else",
         `  if [ "\${EVENT_NAME:-}" = pull_request ]; then`,
         `    echo "lighthouse: base could not be compared (\${BASE_REASON:-missing or empty base build list}); the two speed budgets will fail as today"`,
         "  else",
         `    echo "lighthouse: event \${EVENT_NAME:-unset} on \${REF:-unset}; the two speed budgets will fail as today"`,
         "  fi",
-        "  bun run lighthouse",
+        '  bun run lighthouse --shard="$SHARD"',
         "fi",
       ].join("\n"),
       "base-cleanup",
@@ -3770,6 +3812,7 @@ describe("T10 ci.yml's lighthouse job enforces the loaded-files page rule (ADR-0
           BASE_SITE: o2.base_site ?? "",
           BASE_DIR: o1.base_dir ?? "",
           BASE_REASON: o2.reason ?? "",
+          SHARD: "2/4",
           STUB_LH_ARGS: argsFile,
           STUB_LH_COPY: copyFile,
         },
@@ -3777,7 +3820,7 @@ describe("T10 ci.yml's lighthouse job enforces the loaded-files page rule (ADR-0
       );
       expect(r3.status).toBe(0);
       const argsText = readFileSync(argsFile, "utf8").trim();
-      expect(argsText).toMatch(/^run lighthouse --base-site \S+ --base-root \S+$/);
+      expect(argsText).toMatch(/^run lighthouse --base-site \S+ --base-root \S+ --shard=2\/4$/);
       const argsParts = argsText.split(" ");
       const passedPath = argsParts[3] ?? "";
       const passedRoot = argsParts[5] ?? "";
@@ -3836,12 +3879,13 @@ describe("T10 ci.yml's lighthouse job enforces the loaded-files page rule (ADR-0
           REF: "refs/pull/96/merge",
           BASE_SITE: o2.base_site ?? "",
           BASE_REASON: o2.reason ?? "",
+          SHARD: "1/4",
           STUB_LH_ARGS: argsFile,
         },
         path,
       );
       expect(r3.status).toBe(0);
-      expect(readFileSync(argsFile, "utf8").trim()).toBe("run lighthouse");
+      expect(readFileSync(argsFile, "utf8").trim()).toBe("run lighthouse --shard=1/4");
       expect(r3.output).toContain("two-parent merge");
     } finally {
       repo.cleanup();
@@ -3962,12 +4006,13 @@ describe("T10 ci.yml's lighthouse job enforces the loaded-files page rule (ADR-0
           REF: "refs/heads/main",
           BASE_SITE: "",
           BASE_REASON: "",
+          SHARD: "3/4",
           STUB_LH_ARGS: argsMain,
         },
         path,
       );
       expect(rMain.status).toBe(0);
-      expect(readFileSync(argsMain, "utf8").trim()).toBe("run lighthouse --warn-speed-budgets main");
+      expect(readFileSync(argsMain, "utf8").trim()).toBe("run lighthouse --warn-speed-budgets main --shard=3/4");
 
       const argsOther = join(out.root, "args-other");
       const rOther = runStep(
@@ -3978,12 +4023,13 @@ describe("T10 ci.yml's lighthouse job enforces the loaded-files page rule (ADR-0
           REF: "refs/heads/feature",
           BASE_SITE: "",
           BASE_REASON: "",
+          SHARD: "4/4",
           STUB_LH_ARGS: argsOther,
         },
         path,
       );
       expect(rOther.status).toBe(0);
-      expect(readFileSync(argsOther, "utf8").trim()).toBe("run lighthouse");
+      expect(readFileSync(argsOther, "utf8").trim()).toBe("run lighthouse --shard=4/4");
     } finally {
       out.cleanup();
     }

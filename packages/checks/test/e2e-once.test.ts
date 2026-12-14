@@ -29,7 +29,7 @@ describe("the end-to-end suite", () => {
         unfiltered,
         `import config from ${JSON.stringify(join(ROOT, "playwright.config.ts"))};
 const open = ({ grep, grepInvert, testMatch, testIgnore, ...rest }) => rest;
-export default { ...open(config), testDir: ${JSON.stringify(join(ROOT, "e2e"))}, projects: config.projects.map(open) };
+export default { ...open(config), testDir: ${JSON.stringify(join(ROOT, "e2e"))}, globalSetup: ${JSON.stringify(join(ROOT, "e2e/global-setup.ts"))}, projects: config.projects.map(open) };
 `,
       );
       const approved = JSON.parse(readFileSync(join(ROOT, "e2e/once.json"), "utf8")) as OnceEntry[];

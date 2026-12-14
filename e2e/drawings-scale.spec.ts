@@ -1,36 +1,14 @@
-import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { loadDrawings } from "../apps/web/build/drawings.ts";
 import { DRAWING_PAIR_WIDTH, drawingScales } from "../apps/web/src/drawing-scale.ts";
 import type { View } from "../apps/web/src/drawings.ts";
 import { BODY_BOXES, DRAWINGS, SCALED_VIEWS } from "../apps/web/src/drawings.ts";
-import type { PublicModel } from "../packages/schema/src/public.ts";
+import { exportedDrawingSets, exportedModels } from "./drawing-catalogue.ts";
 import { backpackCards } from "./drawing-scroll.ts";
 
 const LISTING = "/uhmwpe-backpacks";
-const REPO = fileURLToPath(new URL("../", import.meta.url));
-
-function exportedModels(): readonly PublicModel[] {
-  const dir = mkdtempSync(join(tmpdir(), "cj-e2e-export-"));
-  try {
-    const out = join(dir, "catalogue.json");
-    const run = spawnSync("bun", [`${REPO}packages/pipeline/src/cli/export.ts`, out], {
-      stdio: ["ignore", "ignore", "inherit"],
-    });
-    if (run.status !== 0) throw new Error("the catalogue export failed (see above)");
-    return (JSON.parse(readFileSync(out, "utf8")) as { models: PublicModel[] }).models;
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
-}
-
 const MODELS = exportedModels();
-const SETS = loadDrawings(REPO, MODELS).sets;
+const SETS = exportedDrawingSets();
 const BAND_SCALE = drawingScales(MODELS, SETS)["backpack:0"];
 interface DrawingGeometry {
   src: string | null;
