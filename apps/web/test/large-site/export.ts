@@ -4,11 +4,6 @@ import { fileURLToPath } from "node:url";
 import type { PublicCatalogue } from "@cj/schema";
 import { syntheticCode, syntheticSlug } from "./names.ts";
 
-/**
- * The catalogue export of a test site with a long `/backpacks` (`build.ts`): the published catalogue, with
- * synthetic backpacks added until there are `LARGE_LIST_COUNT`. Each takes the shape of a published one, so its card is as
- * long as a real one, with a name, maker, weight and volume of its own.
- */
 const root = fileURLToPath(new URL("../../../../", import.meta.url));
 const args = process.argv.slice(2);
 const exported = spawnSync("bun", [`${root}packages/pipeline/src/cli/export.ts`, ...args], {

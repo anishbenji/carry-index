@@ -1,8 +1,3 @@
-/**
- * T5, the targeted Wrangler commands of upload, verify, then promote (GPT-6.2 Sol security round 1, P1): `versions
- * deploy <id>@100%` and `rollback <id>` with constant flags; neither runs without a version id, and no other
- * command takes one. There is no untargeted rollback.
- */
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";

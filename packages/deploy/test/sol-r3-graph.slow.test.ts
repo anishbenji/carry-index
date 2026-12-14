@@ -1,9 +1,3 @@
-/**
- * [slow] Security round 3, S3-1, with the real pinned Vite: a file reached as an asset never becomes a module, so
- * `this.getModuleIds()` does not list it. `new URL("<file>", import.meta.url)` and CSS `@import` or `url()` read it
- * and either inline it into a public chunk or emit it as a hashed asset. Both routes, through a helper outside the
- * public roots, must fail the build.
- */
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -21,7 +15,6 @@ afterEach(() => {
   for (const t of temps.splice(0)) t.cleanup();
 });
 
-/** A temp repository whose public entry imports `entryImport`, with the given extra files; returns the build result. */
 function build(files: Record<string, string>, entry: string) {
   const repo = tempDir("cj-graph-asset-repo-");
   temps.push(repo);
@@ -34,9 +27,6 @@ function build(files: Record<string, string>, entry: string) {
       `  build: { outDir: "dist", emptyOutDir: true, rollupOptions: { input: "src/main.js" } } };`,
     ].join("\n"),
   });
-  // The gap: the source scan reads apps/web and sees only a public relative import.
-  // The only finding is the fixture config's import of the plugin from outside the temp repository (N16); the
-  // shared-helper route itself is not seen by the source scan.
   expect(findPrivateImports(repo.root)).toEqual([{ file: "apps/web/vite.config.mjs", line: 1, specifier: PLUGIN }]);
   const result = spawnSync(VITE, ["build", "--config", join(repo.root, "apps/web/vite.config.mjs")], {
     cwd: join(repo.root, "apps/web"),

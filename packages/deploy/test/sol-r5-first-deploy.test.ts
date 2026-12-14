@@ -1,14 +1,3 @@
-/**
- * Sol security r3, S5-5 (director-sanctioned contract): `triggers` turned workers.dev on while the Worker still served
- * the dashboard placeholder, which never passed the seal. Now:
- * - `versions upload` tags each version with the build's deploy tag (12 hex; `compare.test.ts` holds what it covers);
- * - `deploy` runs with workers.dev off as well as on, preview URLs off either way, so the first deploy promotes the
- *   sealed site before any public hostname is on;
- * - `triggers` turns workers.dev on only when the active deployment is one version at 100% (`live-version-not-sole`)
- *   that passes check 3 and whose `workers/tag` equals the tag of the bundle `triggers` has just sealed from the same
- *   build: a missing or malformed tag is `live-version-untagged`, another build's is `live-version-not-sealed`, with
- *   no fallback. The active deployment is re-read just before `triggers deploy` (`deployment-changed`).
- */
 import { afterEach, describe, expect, test } from "vitest";
 import { main } from "../src/cli.ts";
 import { deployTag, siteFingerprintFromManifest } from "../src/seal.ts";
@@ -23,7 +12,6 @@ afterEach(() => {
   for (const t of temps.splice(0)) t.cleanup();
 });
 
-/** Runs the gate, recording API reads and Wrangler runs in one ordered list. */
 async function run(command: "deploy" | "triggers", options: (tag: string) => FakeCloudflareOptions) {
   const site = builtSite();
   temps.push(site);
@@ -143,7 +131,6 @@ describe("triggers turns workers.dev on only for this build's sealed version (S5
   test("a deployment made between the checks and triggers deploy stops it: deployment-changed", async () => {
     const { code, cf, has, events } = await run("triggers", (tag) => ({
       previous: { bindings: [], tag },
-      // The fake runs this on the second deployments read: the re-read just before triggers deploy.
       beforePromoteCheck: (state) => {
         state.deployments.unshift({ id: "d-other", versions: [{ version_id: PREVIOUS, percentage: 100 }] });
       },
@@ -155,14 +142,8 @@ describe("triggers turns workers.dev on only for this build's sealed version (S5
   });
 });
 
-/**
- * Sol security r4, S6-3: on a tag mismatch triggers printed the remote tag, which an operator may have set to anything
- * (a contact address, an order reference), into a public CI log. The remote tag is never printed, and at the API
- * boundary it must be 12 lower-case hex characters, the shape the gate writes; any other string is not this build's
- * (`live-version-not-sealed`).
- */
 describe("triggers never prints a version's tag (S6-3)", () => {
-  // Built at run time, so no address literal sits in this file (the CI email scan reads every tracked line).
+  // Built at runtime so this test file never triggers CI's email scan.
   const at = (local: string, domain: string): string => [local, domain].join("@");
 
   test.each([

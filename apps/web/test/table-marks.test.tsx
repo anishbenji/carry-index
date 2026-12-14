@@ -1,5 +1,3 @@
-// The comparison table's best and weakest figures: a visible mark, not colour alone (WCAG 1.4.1), and colours that
-// read on the table in both themes without passing for a link.
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { render } from "@solidjs/web";
@@ -9,7 +7,6 @@ import { CATALOGUE } from "./fixtures.ts";
 
 const APP = resolve(import.meta.dirname, "..");
 const listingCss = readFileSync(resolve(APP, "src/listing.css"), "utf8");
-// The listing's sheet imports this one, which gives the marks their colours.
 const bagCss = readFileSync(resolve(APP, "src/card.css"), "utf8");
 const sharedCss = readFileSync(resolve(APP, "src/styles.css"), "utf8");
 
@@ -35,13 +32,11 @@ function withListing(check: (root: HTMLElement) => void): void {
   }
 }
 
-/** Every value a custom property is given in a sheet, in source order: light, system dark, chosen dark. */
 const tokens = (css: string, name: string) =>
   [...css.matchAll(new RegExp(`${name}:\\s*(#[0-9a-f]{6});`, "g"))].map((m) => m[1] ?? "");
 
 const channels = (hex: string) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16) / 255);
 
-/** WCAG 2.2 contrast ratio. */
 function contrast(a: string, b: string): number {
   const luminance = (hex: string) => {
     const [r = 0, g = 0, blue = 0] = channels(hex).map((c) =>
@@ -53,7 +48,6 @@ function contrast(a: string, b: string): number {
   return (high + 0.05) / (low + 0.05);
 }
 
-/** Hue in degrees. */
 function hue(hex: string): number {
   const [r = 0, g = 0, b = 0] = channels(hex);
   const max = Math.max(r, g, b);
@@ -64,7 +58,6 @@ function hue(hex: string): number {
 
 describe("the comparison table's best and weakest marks", () => {
   it("uses glyphs that carry no direction and that no sort indicator in the table uses", () => {
-    // The headers' sort indicators draw a glyph with `content`; a best/weakest mark must never look like one.
     const sortGlyphs = [...listingCss.matchAll(/\.sort-ind::after\s*\{[^}]*content:\s*"([^"]+)"/g)].map((m) => m[1]);
     expect(sortGlyphs.length).toBeGreaterThan(0);
     withListing((root) => {
@@ -89,7 +82,6 @@ describe("the comparison table's best and weakest marks", () => {
           const mark = cell.firstElementChild;
           expect(mark?.className).toBe("mk");
           expect(mark?.textContent).toBe(glyph);
-          // The hidden words say it to screen readers, so the glyph is not read as well.
           expect(mark?.getAttribute("aria-hidden")).toBe("true");
           expect(cell.querySelector(".vh")?.textContent).toBe(kind === "best" ? " (best)" : " (weakest)");
         }
@@ -102,8 +94,6 @@ describe("the comparison table's best and weakest marks", () => {
     withListing((root) => {
       const ledeEl = root.querySelector("#table .lede");
       const lede = ledeEl?.textContent ?? "";
-      // The legend names the marked columns (g/L in metric, L/lb in imperial: one shows at a time) and explains the
-      // glyphs without relying on colour.
       expect(lede).toContain("Weight");
       expect(lede).toContain("Price");
       expect(lede).toContain("●");

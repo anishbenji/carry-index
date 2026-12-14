@@ -3,11 +3,10 @@ import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { readPhotos } from "../packages/pipeline/src/catalogue.ts";
 
-/** The local server has no photo Worker. Supply only the validated catalogue paths in its disposable copy. */
 export async function addPhotoAssets(root: string, site: string): Promise<void> {
   const photos = readPhotos(root);
   if (!photos.length) return;
-  // Use the encoder installed with Wrangler's local runtime. Bun.Image cannot encode AVIF on Linux.
+  // Use Wrangler's bundled encoder because Bun.Image cannot encode AVIF on Linux.
   const wrangler = createRequire(createRequire(import.meta.url).resolve("wrangler"));
   const sharp = createRequire(wrangler.resolve("miniflare"))("sharp") as (options: {
     create: { width: number; height: number; channels: 3; background: string };

@@ -1,16 +1,9 @@
-/**
- * Sol security r3, S5-9: Cloudflare API replies had a deadline but no byte limit, so a large reply was buffered
- * whole by `text()`, which could end the process after a promotion before it confirmed the live Worker. Replies are
- * now read from the body stream with a cap on the decoded bytes (1 MiB); the body is cancelled once over it, and the
- * reply is a `live-api-error`.
- */
 import { describe, expect, test } from "vitest";
 import type { Fetch } from "../src/check3.ts";
 import { checkLive, MAX_API_REPLY_BYTES, readCapped, withTimeout } from "../src/check3.ts";
 import { PUBLIC_SITE } from "../src/workers.ts";
 import { ACCOUNT, TOKEN } from "./fake-cloudflare.ts";
 
-/** A body that yields `chunks` chunks of `size` bytes, recording reads and whether it was cancelled. */
 function body(chunks: number, size: number) {
   const state = { read: 0, cancelled: false };
   let sent = 0;
@@ -56,7 +49,6 @@ describe("API replies are read with a byte cap (S5-9)", () => {
   });
 
   test("the live check reports an oversized settings reply as live-api-error", async () => {
-    // text() would give a clean reply: only reading the oversized body stream can fail this.
     const clean = JSON.stringify({ success: true, errors: [], messages: [], result: { bindings: [] } });
     const fetch: Fetch = async () => ({ status: 200, body: body(40, 64 * 1024).stream, text: async () => clean });
     const result = await checkLive(PUBLIC_SITE, { accountId: ACCOUNT, apiToken: TOKEN, fetch });

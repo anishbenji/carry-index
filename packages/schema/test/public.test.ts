@@ -3,10 +3,8 @@ import type { CatalogueExport, PublicBuild, PublicCatalogue, PublicModel } from 
 import { publicCatalogueSchema } from "../src/index.ts";
 import { PUBLIC_QUERY_PARAMS, PUBLIC_URL_PATTERN, publicUrl } from "../src/public-url.ts";
 
-// The WHATWG URL parser the tests run on; the package's type settings name no runtime (as in `public-url.ts`).
 declare const URL: new (input: string) => { readonly hostname: string; readonly href: string };
 
-// Synthetic: made-up makers, bags, fabrics and sources in the shape the pipeline exports.
 const source = { name: "Example Reviews", title: "Example Pack 30L review", url: "https://reviews.example/pack-30" };
 
 const build: PublicBuild = {
@@ -58,7 +56,6 @@ const build: PublicBuild = {
   ],
 };
 
-// A claim's source also says which version of the bag it covered, when not the listed one (null when it is).
 const claimSource = { ...source, version: null };
 const claim = { text: "Light for its size.", buildNote: null, sources: [claimSource] };
 
@@ -362,7 +359,6 @@ describe("publicCatalogueSchema", () => {
     ])("accepts a copy of a page with %s, an address a browser opens as written", (_name, target) => {
       const copy = `https://web.archive.org/web/20261201093000/${target}`;
       expect(parse(everywhere(copy)).success).toBe(true);
-      // Not a dot segment: the browser keeps the whole address, so the link opens the snapshot that was checked.
       expect(new URL(copy).href).toBe(copy);
     });
 
@@ -442,8 +438,6 @@ describe("publicCatalogueSchema", () => {
         "a snapshot whose dot segments climb to a Save Page Now address",
         "https://web.archive.org/web/20261201093000/https://www.example.com/../../../../../save/https://www.example.com/p",
       ],
-      // The Zod URL check trims and strips some of these, and the URL parser drops a control character at either end,
-      // so each is refused as written, before either reads the address (75 security r1, P2).
       ...[
         ["a tab", "\t"],
         ["a line feed", "\n"],
@@ -570,8 +564,6 @@ describe("the public URL rule (35 r9, P1)", () => {
       expect(() => publicUrl(url)).toThrow(/^a published URL may not point at a preview host$/);
     });
 
-    // Reading a host name, a browser maps the ideographic and full-width full stops (U+3002, U+FF0E) to `.`, drops a
-    // soft hyphen (U+00AD), folds a full-width letter and decodes `%2E`, so each of these reaches the preview host.
     const disguised = [
       "https://abc.shopifypreview\u3002com/p",
       "https://abc.shopify\u00ADpreview.com/p",
@@ -614,8 +606,6 @@ describe("the public URL rule (35 r9, P1)", () => {
     });
   });
 
-  // 35 r18, P3: names that never reach the public internet, as the site's own link check refuses them
-  // (apps/web/src/markdown.ts). `.example` stays allowed: the fixtures use it.
   describe("a private or local host", () => {
     const privates = [
       "https://localhost/p",
@@ -680,7 +670,6 @@ describe("the public URL rule (35 r9, P1)", () => {
         expect(PUBLIC_URL_PATTERN.source).toContain(`\\?${name}=(?:${form})`);
       }
     }
-    // publicUrl reads the table when it runs: a form with an alternation must still match the whole value.
     const table = PUBLIC_QUERY_PARAMS as Record<string, Record<string, string>>;
     table["alternation.example"] = { id: "[0-9]{2}|x" };
     try {

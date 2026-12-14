@@ -5,10 +5,6 @@ import { CATALOGUE } from "./fixtures.ts";
 const [PACK, SMALL] = CATALOGUE.models as [PublicModel, PublicModel];
 const [HEAVY, LIGHT] = PACK.builds as [PublicModel["builds"][number], PublicModel["builds"][number]];
 
-/**
- * `count` synthetic backpacks, lightest first. Every third has two versions. The later ones (21 on) are the only nylon
- * bags and the only ones of 40 L, so a filter for either must wait for their data.
- */
 export const largeList = (count: number): PublicModel[] =>
   Array.from({ length: count }, (_, i) => {
     const later = i >= 20;

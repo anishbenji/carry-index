@@ -22,21 +22,18 @@ const drawing = (d: string, viewBox = "0 0 100 100") =>
 
 type Point = [number, number];
 
-/** A path's subpaths as points, for data made only of M, implicit lines and Z. */
 const subpaths = (d: string): Point[][] =>
   [...d.matchAll(/M([^MZ]*)/g)].map(([, body = ""]) => {
     const n = body.trim().split(/\s+/).map(Number);
     return Array.from({ length: n.length / 2 }, (_, i): Point => [n[2 * i] ?? Number.NaN, n[2 * i + 1] ?? Number.NaN]);
   });
 
-/** A circle as the handoffs draw one: many points at 0.01 precision. */
 const circle = (cx: number, cy: number, r: number, points: number): string =>
   `M${Array.from({ length: points }, (_, i) => {
     const angle = (2 * Math.PI * i) / points;
     return `${(cx + r * Math.cos(angle)).toFixed(2)} ${(cy + r * Math.sin(angle)).toFixed(2)}`;
   }).join(" ")}Z`;
 
-/** The distance from `p` to the closed outline `ring`. */
 function distanceToRing(p: Point, ring: Point[]): number {
   return Math.min(
     ...ring.map((a, i) => {
@@ -67,7 +64,6 @@ describe("simplifyPathData", () => {
     const [after = []] = subpaths(simplifyPathData(d, tolerance) ?? "");
     expect(after.length).toBeGreaterThan(8);
     expect(after.length).toBeLessThan(before.length / 4);
-    // Rounding moves a point by at most half a tenth each way, on top of the tolerance.
     for (const p of before) expect(distanceToRing(p, after)).toBeLessThanOrEqual(tolerance + Math.hypot(0.05, 0.05));
   });
 
@@ -150,7 +146,6 @@ describe("simplifyDrawing", () => {
 });
 
 describe("fitDrawing", () => {
-  // Different radii, so the outlines do not compress to one.
   const before = drawing(Array.from({ length: 30 }, (_, i) => circle(50, 50, 10 + i * 1.23, 300)).join(""));
 
   it("stops at the smallest tolerance that fits", () => {

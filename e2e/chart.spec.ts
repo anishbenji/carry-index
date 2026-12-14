@@ -3,14 +3,8 @@ import { expect, test } from "@playwright/test";
 import { gotoReady } from "./ready.ts";
 import type { ColorScheme } from "./themes.ts";
 
-/**
- * The listing's weight-against-volume chart, as built: its density rays take their colour tokens, its text stays
- * readable and its axes are the ink colour, in the system's colour scheme and under either explicit theme.
- */
-
 const LISTING = "/uhmwpe-backpacks";
 
-/** v29's ray ramp (brief 27), red for heavy-for-volume to teal for light, as computed `rgb()` strings. */
 const RAYS: Record<ColorScheme, Record<number, string>> = {
   light: {
     60: "rgb(178, 58, 40)",
@@ -38,10 +32,8 @@ const RAYS: Record<ColorScheme, Record<number, string>> = {
   },
 };
 
-/** Ray opacity in each theme: full in light so every ray reaches 3:1 on the sheet; dark rays clear 3:1 at 0.8. */
 const RAY_OPACITY: Record<ColorScheme, string> = { light: "1", dark: "0.8" };
 
-/** WCAG contrast of two `rgb()` colours given as channel lists. */
 function contrast(a: readonly number[], b: readonly number[]): number {
   const luminance = (rgb: readonly number[]) => {
     const [r = 0, g = 0, b = 0] = rgb.map((c) => {
@@ -56,18 +48,15 @@ function contrast(a: readonly number[], b: readonly number[]): number {
 
 const channels = (colour: string): number[] => (colour.match(/[\d.]+/g) ?? []).map(Number).slice(0, 3);
 
-/** The stroke as painted: its colour blended over the background at the stroke's opacity, as the browser composites it. */
 const composite = (stroke: string, background: string, opacity: number): number[] => {
   const bg = channels(background);
   return channels(stroke).map((c, i) => c * opacity + (bg[i] ?? 0) * (1 - opacity));
 };
 
-/** `--in` in each theme (styles.css: #182739 and #dde5ed). */
 const INK: Record<ColorScheme, string> = { light: "rgb(24, 39, 57)", dark: "rgb(221, 229, 237)" };
 
 const schemeOf = (projectName: string): ColorScheme => (projectName.endsWith("-dark") ? "dark" : "light");
 
-/** Each ray group's density, line stroke and line style, in drawing order, with the chart's opaque background. */
 const rays = (page: Page) =>
   page.locator(".chart g[class^='r']").evaluateAll((groups) => {
     let el: Element | null = groups[0]?.closest("svg") ?? null;
@@ -84,7 +73,6 @@ const rays = (page: Page) =>
       const line = g.querySelector("line.ray") as SVGLineElement;
       const style = getComputedStyle(line);
       return {
-        // The first class is the density (`r60`); a slot class (`s0`) and `no-i` may follow it.
         rate: Number(g.classList[0]?.slice(1)),
         stroke: style.stroke,
         width: style.strokeWidth,
@@ -95,7 +83,6 @@ const rays = (page: Page) =>
     });
   });
 
-/** WCAG relative luminance contrast of each chart text's fill against the first opaque background behind the chart. */
 const textContrasts = (page: Page) =>
   page.locator(".chart").evaluate((svg) => {
     const channels = (colour: string) => (colour.match(/[\d.]+/g) ?? []).map(Number);
@@ -156,17 +143,12 @@ async function expectChartIn(page: Page, scheme: ColorScheme): Promise<void> {
       opacity: RAY_OPACITY[scheme],
       background: ray.background,
     });
-    // WCAG 1.4.11: the ray as painted, blended with the chart background at its opacity, reaches 3:1 against it.
     const painted = composite(ray.stroke, ray.background, Number(ray.opacity));
     expect(contrast(painted, channels(ray.background)), `${ray.rate} g/L as painted`).toBeGreaterThanOrEqual(3);
   }
   const contrasts = await textContrasts(page);
-  // Both units' line labels are drawn (one fades in as the other fades out): one per line in each unit, metric's ten
-  // and imperial's nine on this listing.
   expect(contrasts.filter((t) => t.ray)).toHaveLength(19);
   for (const t of contrasts) expect(t.ratio, `"${t.text}" against the chart background`).toBeGreaterThanOrEqual(4.5);
-  // Model labels carry a halo in the chart's background colour, painted under the ink, so a ray crossing a label
-  // meets the halo, not the letters.
   const models = contrasts.filter((t) => t.model);
   expect(models.length).toBeGreaterThan(0);
   for (const t of models) {
@@ -191,7 +173,6 @@ test("the chart's rays take their colour tokens, its text reads at 4.5:1 and its
 });
 
 test("the chart follows an explicit theme either way", async ({ page }) => {
-  // The controls start after the first paint and apply the stored theme; set ours once they have.
   await gotoReady(page, LISTING);
   for (const theme of ["light", "dark"] as const) {
     await page.evaluate((value) => {
@@ -207,9 +188,7 @@ test("the chart has a variant bar behind the dots and no inline style", async ({
   expect(await svg.locator("[style]").count()).toBe(0);
   const order = await svg.evaluate((el) => [...el.children].map((child) => child.getAttribute("class") ?? ""));
   const firstDot = order.findIndex((c) => c.split(" ").includes("dot"));
-  // A bar carries its model's build class too (`vbar c-<class>`), so bars are found by their class token.
   const bars = order.flatMap((c, i) => (c.split(" ").includes("vbar") ? [i] : []));
-  // The listing has models with builds of different weights at one volume, so a bar must be there to check.
   expect(bars.length).toBeGreaterThan(0);
   expect(firstDot).toBeGreaterThan(-1);
   for (const i of bars) expect(i).toBeLessThan(firstDot);
@@ -219,7 +198,6 @@ test("the chart draws one dot per point of each model: no small dot over another
   page,
 }) => {
   await page.goto(LISTING);
-  // Dots are circles, and squares for ultralight models (feat/31); a square's centre is its corner plus half its side.
   const dots = await page.locator(".chart .dot").evaluateAll((marks) =>
     marks.map((d) => {
       const at = (name: string) => Number(d.getAttribute(name));
@@ -231,13 +209,11 @@ test("the chart draws one dot per point of each model: no small dot over another
     }),
   );
   expect(dots.length).toBeGreaterThan(0);
-  // Every dot names its model; two models may share a point, one model's dots never do.
   for (const dot of dots) expect(dot.model).toMatch(/^[a-z0-9-]+$/);
   const perModel = dots.map((d) => `${d.model} ${d.centre}`);
   expect(new Set(perModel).size).toBe(perModel.length);
 });
 
-/** The viewBox angle of each slot's line in each unit as the build set it, and the line as the browser draws it. */
 const slotLines = (page: Page) =>
   page.locator(".chart").evaluate((svg) => {
     const ctm = (svg as SVGSVGElement).getScreenCTM();
@@ -251,7 +227,6 @@ const slotLines = (page: Page) =>
       const length = Number(line.getAttribute("x2"));
       const style = getComputedStyle(g);
       const angle = (name: string) => Number.parseFloat(style.getPropertyValue(name));
-      // The line runs up and to the right from the origin, so its far end is its box's top-right corner.
       const box = line.getBoundingClientRect();
       const far = toViewBox(box.right, box.top);
       const near = toViewBox(box.left, box.bottom);
@@ -264,13 +239,11 @@ const slotLines = (page: Page) =>
         near: { x: near.x, y: near.y },
         far: { x: far.x, y: far.y },
         drawn: (Math.atan2(far.y - origin.y, far.x - origin.x) * 180) / Math.PI,
-        // As painted: the theme's opacity times the unit fade's stroke-opacity.
         opacity: Number(getComputedStyle(line).opacity) * Number(getComputedStyle(line).strokeOpacity),
       };
     });
   });
 
-/** The line labels a reader sees: those at full opacity, in drawing order. */
 const visibleRayLabels = (page: Page) =>
   page
     .locator(".chart text.ray-l")
@@ -278,11 +251,7 @@ const visibleRayLabels = (page: Page) =>
       texts.filter((t) => getComputedStyle(t).opacity === "1").map((t) => t.textContent?.trim() ?? ""),
     );
 
-/**
- * Brings the chart into view, as a reader who switched units would scroll to it, and waits a frame: `#map` uses
- * `content-visibility: auto`, so while it is off screen its style waits, and the switch's transitions start once it is
- * drawn (#52). On a phone the units switch sits far above the chart.
- */
+// #map uses content-visibility: auto; scroll it into view and wait a frame so transitions start.
 async function showChart(page: Page): Promise<void> {
   await page.locator("#map").scrollIntoViewIfNeeded();
   await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
@@ -293,7 +262,6 @@ const settle = async (page: Page) => {
   await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished)));
 };
 
-/** The computed visibility of every chart text tagged with a unit (ticks and line labels), by its unit. */
 const unitTextVisibility = (page: Page) =>
   page.locator(".chart text.u-m, .chart text.u-i").evaluateAll((texts) =>
     texts.map((t) => ({
@@ -302,9 +270,7 @@ const unitTextVisibility = (page: Page) =>
     })),
   );
 
-/** Each slot's line drawn from the build's origin, at the build's angle for `unit`, to the build's length. */
 async function expectLinesIn(page: Page, unit: "metric" | "imperial"): Promise<void> {
-  // Once settled, the unit not showing is hidden (`visibility`) as well as faded out.
   const texts = await unitTextVisibility(page);
   for (const u of ["metric", "imperial"] as const) {
     const visibility = [...new Set(texts.filter((t) => t.unit === u).map((t) => t.visibility))];
@@ -319,7 +285,6 @@ async function expectLinesIn(page: Page, unit: "metric" | "imperial"): Promise<v
       x: line.origin.x + line.length * Math.cos(radians),
       y: line.origin.y + line.length * Math.sin(radians),
     };
-    // The box includes the stroke's half-width (well under 2 viewBox units at any of the projects' sizes).
     expect(Math.abs(line.near.x - line.origin.x), `${line.slot} start x`).toBeLessThan(2);
     expect(Math.abs(line.near.y - line.origin.y), `${line.slot} start y`).toBeLessThan(2);
     expect(Math.abs(line.far.x - end.x), `${line.slot} end x`).toBeLessThan(2);
@@ -377,7 +342,6 @@ test("halfway through the switch each line sits between its two rates", async ({
   await page.goto(LISTING);
   await page.locator('[data-units-set="imperial"]').click();
   await showChart(page);
-  // Hold every running transition at 260 ms, half of the lines' 520 ms, instead of waiting on the clock.
   const held = await page.evaluate(() => {
     const running = document.getAnimations();
     for (const animation of running) {
@@ -397,9 +361,7 @@ test("halfway through the switch each line sits between its two rates", async ({
     expect(line.drawn, line.slot).toBeLessThan(high - 0.1);
   }
   expect(moving).toBeGreaterThanOrEqual(5);
-  // At the midpoint the outgoing labels have faded out and the incoming ones have not started: none shows.
   expect(await visibleRayLabels(page)).toEqual([]);
-  // Not even faintly: a crossfade that overlapped both sets at part opacity would paint some here.
   const painted = await page
     .locator(".chart text.ray-l")
     .evaluateAll(
@@ -413,7 +375,7 @@ test("with reduced motion the switch is instant", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(LISTING);
   await page.locator('[data-units-set="imperial"]').click();
-  // On screen first: an off-screen chart is not drawn, so it would run no animation whatever its motion settings.
+  // Scroll #map into view first; off-screen content-visibility: auto skips transitions regardless of motion settings.
   await showChart(page);
   const chartAnimations = await page.evaluate(
     () => document.getAnimations().filter((a) => (a.effect as KeyframeEffect | null)?.target?.closest(".chart")).length,
@@ -453,7 +415,6 @@ for (const route of [LISTING, "/backpacks"]) {
         let ground: Element | null = svg;
         while (ground && getComputedStyle(ground).backgroundColor === "rgba(0, 0, 0, 0)") ground = ground.parentElement;
         const behind = ground && getComputedStyle(ground).backgroundColor;
-        // A line is only ever cut at the plot's edge: a name keeps it off its letters with its halo.
         const cut = [...svg.querySelectorAll(".grid,.ray")].flatMap((line) => {
           const clips: string[] = [];
           for (let el: Element | null = line; el && el !== svg; el = el.parentElement)
@@ -472,7 +433,6 @@ for (const route of [LISTING, "/backpacks"]) {
           if (!b.width || !b.height || b.x < 0 || b.y < 0 || b.right > bounds.width || b.bottom > bounds.height)
             issues.push(`${name} outside chart`);
           const halo = getComputedStyle(label);
-          // Filtered out or not, the halo is solid and in the colour behind the chart, so no line shows through a letter.
           const solid = halo.opacity === "1" && halo.strokeOpacity === "1" && halo.stroke === behind;
           if (!solid || halo.paintOrder !== "stroke" || halo.strokeWidth !== "3.5px")
             issues.push(`${name} has no halo`);

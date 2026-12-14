@@ -1,8 +1,3 @@
-/**
- * The release-notes step (AGENTS.md, "Changelog"): pull requests write one note file each in `docs/changes/`, and
- * `bun run changelog:release` turns the deploy runs that put a build live into numbered releases. All data here is
- * synthetic: run ids, commits and notes.
- */
 import { describe, expect, test } from "vitest";
 import type { DeployAttempt, PendingFragment } from "../src/changelog.ts";
 import {
@@ -18,7 +13,6 @@ const sha = (n: number): string => `aaaaaa${n.toString(16)}`.padEnd(40, "0");
 const MAIN = [sha(1), sha(2), sha(3), sha(4), sha(5), sha(6)];
 const RUNS = "https://github.com/anishbenji/carry-index/actions/runs";
 
-/** A changelog whose last release is run 100 attempt 1, which deployed MAIN[1] at 10:00 IST on 1 Dec 2026. */
 const CHANGELOG = `# Changelog
 
 Preamble.
@@ -101,11 +95,8 @@ describe("note files", () => {
     ["a section without a list", "### Added\n\nA page.\n"],
     ["prose without the no-change line and no section", "A new check runs in CI.\n"],
     ["a no-change line beside a visible change", `No change to the site.\n\n${VISIBLE}`],
-    // Review r1 (independent): an unknown heading right under an item, with no blank line between them.
     ["an unknown heading inside a section's block", "### Added\n\n- A page.\n### Improved\n- Other.\n"],
-    // Review r1 (independent): Markdown would read this paragraph as part of the item above it.
     ["a paragraph inside a section", "### Added\n\n- A page.\n\nTrailing prose, not an item.\n"],
-    // Review r1 (Sol): a release heading under an item would become a numbered entry with no Deployed line.
     ["a release heading inside a block", "### Added\n\n- A page.\n## [2026.12.05.3] - 2026-12-05\n"],
     ["a heading inside the opening prose", "No change to the site.\n# Notes\n"],
     ["an unindented line inside an item", "### Fixed\n\n- A fix.\nNot part of any item.\n"],
@@ -149,7 +140,6 @@ describe("reading the changelog", () => {
     expect(() => parseChangelog(text)).toThrow(/2026\.12\.01\.3.*Deployed/);
   });
 
-  // Review r1 (Sol): an older entry without its Deployed line would still count towards N for its day.
   test("refuses an older numbered entry with no Deployed line", () => {
     const text = CHANGELOG.replace(`Deployed 09:00 IST ([run](${RUNS}/99/attempts/1)).\n\n`, "");
     expect(() => parseChangelog(text)).toThrow(/2026\.12\.01\.1.*Deployed/);
@@ -217,7 +207,6 @@ describe("planning releases from deploy runs", () => {
   });
 
   test("a run that did not deploy has no release; its notes go to the next run that deploys its commit", () => {
-    // Run 101 deployed MAIN[3]'s parent; MAIN[3]'s own run failed before the gate step and is not in `attempts`.
     const attempts = [
       LAST,
       { runId: 101, attempt: 1, headSha: sha(3), deployedAt: "2026-12-01T06:00:00Z" },
@@ -343,7 +332,6 @@ describe("writing the releases into the changelog", () => {
         "[2026.12.01.3]: https://github.com/anishbenji/carry-index/compare/aaaaaa2...aaaaaa3\n" +
         "[2026.12.01.2]:",
     );
-    // The result reads back as a valid changelog whose last release is the newest attempt.
     expect(parseChangelog(text).releases[0]?.run).toStrictEqual({ runId: 102, attempt: 1 });
   });
 

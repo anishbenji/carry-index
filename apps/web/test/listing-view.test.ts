@@ -257,7 +257,6 @@ describe("reference groups", () => {
 
   it("compares links as the page writes them, so a host's letter case does not matter", () => {
     expect(groupReferences([maker("https://WWW.Example.com/products/pack")], new Set([PAGE]))).toEqual([]);
-    // The path is case-sensitive, so a different path is a different page.
     expect(groupReferences([maker("https://www.example.com/products/PACK")], new Set([PAGE]))).toHaveLength(1);
   });
 });

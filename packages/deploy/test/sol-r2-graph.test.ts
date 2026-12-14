@@ -1,10 +1,3 @@
-/**
- * Security-sol round 2, S2-4: the import ban reads three fixed source folders, so a private module reached through a
- * shared helper elsewhere escapes it. The public build's own resolved module list is checked instead
- * (`graph-plugin.ts`), and `deploy` and `triggers` require that check's report for the same build: every output
- * file it lists must be in the sealed site with the same SHA-256, and every sealed `assets/` file must be listed.
- * The real-Vite cases are in `sol-r2-graph.slow.test.ts`.
- */
 import { createHash } from "node:crypto";
 import { readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -38,18 +31,15 @@ function report(overrides: Partial<GraphReport> = {}): GraphReport {
   return {
     format: GRAPH_REPORT_FORMAT,
     modules: ["apps/web/src/main.tsx"],
-    // The asset, and the page every minimal site holds: both are built output the report must list (N2).
     outputs: [
       { path: "404.html", sha256: sha256(MINIMAL_PAGE) },
       { path: ASSET, sha256: sha256(CODE) },
     ],
-    // The check settings the build ran with (S4-1 hardening); every check on.
     checks: { workerImports: true },
     ...overrides,
   };
 }
 
-/** A site with one bundled asset, and (unless `write` is null) the graph report beside it. */
 function siteWithAsset(write: string | GraphReport | null, files: Record<string, string> = {}): string {
   const site = minimalSite({ [ASSET]: CODE, ...files });
   temps.push(site);
@@ -225,8 +215,6 @@ describe("deploy and triggers require the graph report for the same build (S2-4)
     expect(code).toBe(0);
   });
 
-  // N2 (owner decision #22, 2026-11-28): pages are built output too, so a site with pages and no bundled code needs
-  // the report, and every page must be listed in it with the sealed file's SHA-256.
   const PAGE = "<!doctype html><title>x</title>\n";
   function pagesOnly(): string {
     const site = minimalSite({ "bags/example.html": PAGE });
@@ -283,11 +271,6 @@ describe("the gate refuses a report that lists a worker import (S4-1a)", () => {
   });
 });
 
-/**
- * S4-1 hardening (director): `checks: { workerImports: false }` is a test-only way to turn a security check off, and
- * it lives in production code. The plugin records the settings it ran with, and the gate refuses a report made with
- * any check off, or with no record of them, as `graph-checks-disabled`.
- */
 describe("the gate refuses a report made with a check turned off", () => {
   test("a report with workerImports false is refused even when it lists no worker import", async () => {
     const written = report({ checks: { workerImports: false } });
@@ -336,9 +319,6 @@ describe("the gate refuses a report made with a check turned off", () => {
   });
 });
 
-// 35 r8 (security-sol, P1): a raw SVG copied into the public figure or drawing folders bypassed the build's cleaner,
-// the seal accepted it by its path, and the graph check did not require it in the report. Every sealed drawing and
-// figure must now be a build output listed in the report with the sealed file's SHA-256, as pages and assets are.
 describe("deploy requires every sealed drawing and figure in the graph report (35 r8, P1)", () => {
   const CLEAN = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><path d="M0 0L1 1"/></svg>\n';
   const RAW =

@@ -1,8 +1,3 @@
-/**
- * The deploy gate runs the volume-units scan (units rule 5, ADR-0052) on the sealed site with check 2, so a production
- * deploy can never publish a page naming cubic inches (security-sol r1 F2). The spellings are tested in
- * packages/checks.
- */
 import { afterEach, describe, expect, test } from "vitest";
 import { main } from "../src/cli.ts";
 import { expectReportedPrivately, fakeIo } from "./gate-io.ts";
@@ -35,7 +30,6 @@ describe("volume units in the deploy gate", () => {
     expect(fake.lines).toContain("gate: bundle scan failed with 1 problem(s); nothing was uploaded");
   });
 
-  // Security-sol r2 F2: the gate needs one problem per page, however many mentions the page holds.
   test("a page full of mentions, spelt only in its visible text, is one problem", async () => {
     const build = site({
       "bags/example.html": `<!doctype html><title>Example</title><p>${"1 in<sup>3</sup> ".repeat(100_000)}</p>`,

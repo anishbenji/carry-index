@@ -2,18 +2,11 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { gotoReady } from "./ready.ts";
 
-/**
- * Table semantics and screen-reader checks from the 30 Nov site audit (A-4 to A-12, A-15 to A-18), on the built site
- * in every project: sort buttons and `aria-sort` before and after the island loads, the status lines, captions naming
- * the scroll regions, row and group headers, and scroll boxes that are tab stops only while they scroll.
- */
-
 const LISTING = "/uhmwpe-backpacks";
 const COMPARE = "/fabrics/compare";
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa", "best-practice"];
 const READY = "[data-controls='listing'][data-ready]";
 
-/** Each `aria-sort` in the comparison table's head, by sort key. */
 const sortStates = (page: import("@playwright/test").Page) =>
   page
     .locator("#table thead th[aria-sort]")
@@ -28,7 +21,6 @@ test("the comparison table's sort buttons are there before the island loads, and
   const table = page.locator("#table table");
   const model = table.getByRole("button", { name: "Model", exact: true });
   await expect(model).toBeVisible();
-  // Every sortable column is a button in the HTML; its plain-text twin, for a page without scripts, is hidden.
   const sortable = await table.locator("th[data-sort-key]").count();
   await expect(table.locator("th[data-sort-key] button.sort-btn:visible")).toHaveCount(sortable);
   await expect(table.locator(".sort-txt:visible")).toHaveCount(0);
@@ -60,9 +52,7 @@ test("a sort button clicked before the island loads is sorted once it mounts", a
   });
   await gotoReady(page, LISTING);
   const model = page.locator("#table").getByRole("button", { name: "Model", exact: true });
-  // Cards above the table can still be skipped. Scroll the sort button into view and wait for
-  // layout around `#table` to settle before clicking, so an un-skipping card above cannot shift the button out from
-  // under the pointer between `pointerdown` and `mouseup`.
+  // Wait for layout around #table to settle before clicking so un-skipping cards above cannot shift the button.
   await expect
     .poll(async () => {
       await model.scrollIntoViewIfNeeded();
@@ -93,7 +83,6 @@ test("a sort button clicked before the island loads is sorted once it mounts", a
   const island = page.waitForRequest(/\/assets\/listing-[A-Za-z0-9_-]{8}\.js$/);
   await model.click();
   await island;
-  // Nothing has sorted yet: the click is waiting for the island.
   expect(await sortStates(page)).toEqual([["weight", "ascending"]]);
   release();
   await expect(page.locator("#table [data-table-status]")).toHaveText("Sorted by Model, ascending.");
@@ -107,9 +96,7 @@ test("a blocked controls script leaves the headers as plain text, not dead butto
     await route.abort();
   });
   await page.goto(LISTING, { waitUntil: "load" });
-  // The boot snippet requests the controls module after the page has loaded and painted (ADR-0051); wait for it.
   await expect.poll(() => blocked).toBeGreaterThan(0);
-  // The boot snippet ran, so scripts are on; only the controls script is missing.
   await expect(page.locator("html")).toHaveAttribute("data-js", "1");
   await expect(page.locator("#table th button:visible")).toHaveCount(0);
   const sortable = await page.locator("#table th[data-sort-key]").count();
@@ -137,7 +124,6 @@ test("the comparison table is a region named by its caption, with one short row 
   const rows = page.locator("#table tbody tr");
   const count = await rows.count();
   expect(count).toBeGreaterThan(0);
-  // The row header holds the model link alone; the maker name is in the Maker cell.
   await expect(page.locator("#table tbody th[scope='row'] a")).toHaveCount(count);
   await expect(page.locator("#table tbody th[scope='row'] .sub")).toHaveCount(0);
   const heads = await page
@@ -171,9 +157,8 @@ test("each fabric comparison table is named by its caption, with row headers and
 test("a scroll box is a tab stop only while it scrolls", async ({ page }) => {
   for (const path of [LISTING, COMPARE]) {
     await gotoReady(page, path);
-    // The narrow table can be skipped. Bring it into view before checking its laid-out size.
+    // Scroll .table-scroll into view so content-visibility: auto lays it out before measuring.
     if (path === LISTING) await page.locator(".table-scroll").scrollIntoViewIfNeeded();
-    // The controls script checks each box once it runs, and again on a resize.
     await expect
       .poll(() =>
         page

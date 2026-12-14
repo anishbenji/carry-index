@@ -1,7 +1,3 @@
-/**
- * T4: no file contents in output (privacy-wall design v2, crossing E: CI logs are public). Each rejected file holds
- * a sentinel; nothing the gate prints, through `io.log` or straight to the console, may contain it.
- */
 import { randomUUID } from "node:crypto";
 import { afterEach, describe, expect, test } from "vitest";
 import { main } from "../src/cli.ts";
@@ -24,9 +20,7 @@ describe("T4 no file contents in output", () => {
     const site = minimalSite({
       ".dev.vars": `API_TOKEN=${secret}\n`,
       "notes.md": `${secret}\n`,
-      // A failed content check must not quote what it found.
       "x.html": `${secret} is not a doctype`,
-      // JSON.parse's own error message quotes the input: printing it would leak.
       "data/fit/x.json": `{"note": ${secret}`,
     });
     temps.push(site);

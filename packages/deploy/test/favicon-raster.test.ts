@@ -1,9 +1,3 @@
-/**
- * The raster icons' allow-list rows: `favicon.ico` (a 16 px and a 32 px PNG frame) and `apple-touch-icon.png`
- * (180 x 180, opaque). A PNG's compressed and ancillary chunks could carry private text past the canary scan, so
- * each row accepts only the chunks that draw the image, at the reviewed sizes. Rejection fixtures are synthetic,
- * built at test time.
- */
 import { readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { crc32, deflateSync } from "node:zlib";
@@ -26,7 +20,6 @@ afterEach(() => {
   for (const t of temps.splice(0)) t.cleanup();
 });
 
-/** The problems sealing `files` beside a valid 404 page reports; `[]` means it sealed. */
 async function problemsFor(files: Record<string, Uint8Array>): Promise<readonly Problem[]> {
   const site = minimalSite(files);
   temps.push(site);
@@ -45,7 +38,6 @@ function u32(value: number): Uint8Array {
   return out;
 }
 
-/** One PNG chunk: length, type, data and CRC (PNG specification, section 5.3). */
 function chunk(type: string, data: Uint8Array = new Uint8Array()): Uint8Array {
   const body = concat(ascii(type), data);
   return concat(u32(data.length), body, u32(crc32(body)));
@@ -53,7 +45,6 @@ function chunk(type: string, data: Uint8Array = new Uint8Array()): Uint8Array {
 
 const SIGNATURE = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
-/** A synthetic all-zero PNG, `size` wide (and high unless `height` is given): 8-bit RGB (colour type 2) or RGBA (6), every row filter type 0. */
 function png(
   size: number,
   options: { colourType?: 2 | 6; height?: number; extra?: Uint8Array; idat?: Uint8Array } = {},
@@ -72,11 +63,9 @@ function png(
   );
 }
 
-/** `file` with `inserted` placed right after its IHDR chunk (8-byte signature, 25-byte IHDR). */
 const afterIhdr = (file: Uint8Array, inserted: Uint8Array): Uint8Array =>
   concat(file.subarray(0, 33), inserted, file.subarray(33));
 
-/** An ICO holding `frames` as PNG images, each entry naming `size` (ICO directory, Microsoft's format). */
 function ico(frames: { size: number; png: Uint8Array }[], header?: { reserved?: number; type?: number }): Uint8Array {
   const head = Buffer.alloc(6 + 16 * frames.length);
   head.writeUInt16LE(header?.reserved ?? 0, 0);
@@ -99,7 +88,6 @@ function ico(frames: { size: number; png: Uint8Array }[], header?: { reserved?: 
 const icoOf = (sizes: number[], colourType: 2 | 6 = 6) =>
   ico(sizes.map((size) => ({ size, png: png(size, { colourType }) })));
 
-/** Chunks that describe or annotate the image but do not draw it: text, dates, profiles, EXIF. */
 const METADATA_CHUNKS: [string, Uint8Array][] = [
   ["tEXt", ascii("Comment\0synthetic note")],
   ["zTXt", concat(ascii("Comment\0\0"), deflateSync(ascii("synthetic note")))],

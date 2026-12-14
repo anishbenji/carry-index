@@ -1,7 +1,3 @@
-/**
- * Independent review (Neon) N8: a site folder that is a dangling symbolic link made the seal throw ENOENT (the gate
- * then logged an unexpected error) instead of reporting the link. It is now `symlink` at `.`, like any linked root.
- */
 import { symlinkSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";

@@ -1,10 +1,3 @@
-/**
- * Security-sol round 2, S2-5: Zod runs `.overwrite()` callbacks and transforms after parsing, while the JSON Schema
- * the surface walk reads still shows the declared shape, so a callback could add purchase data the snapshot and the
- * never-public check never see. Check 1 refuses every overwrite check (`.trim()` and the other string normalisers
- * are overwrites too), every transform (`.transform()`, `z.preprocess()`) and every codec, at any depth, as
- * `schema-rewrite`.
- */
 import * as catalogue from "@cj/schema";
 import { describe, expect, test } from "vitest";
 import { z } from "zod";
@@ -77,13 +70,6 @@ describe("check 1 refuses schemas that rewrite their output (S2-5)", () => {
   });
 });
 
-/**
- * The director's follow-up to S2-5: an allow-list. Only check kinds that validate without changing the value pass
- * (lengths, sizes, string formats and patterns, number comparisons and formats, multipleOf, MIME types, and the
- * metadata-only describe and meta). `refine`, `superRefine`, `.check()` with a function and `z.custom()` hand the
- * value to a callback that can change it; a function-valued `.catch()` or `.default()` returns whatever the function
- * makes, unparsed. All are `schema-rewrite`.
- */
 describe("check 1 allows only checks that validate (S2-5 allow-list)", () => {
   let calls = 0;
   test.each([
@@ -95,7 +81,6 @@ describe("check 1 allows only checks that validate (S2-5 allow-list)", () => {
     ["a function-valued .catch()", z.strictObject({ s: z.string().catch(() => "made") }), "sample.s"],
     ["a function-valued .default()", z.strictObject({ n: z.number().default(() => ++calls) }), "sample.n"],
     ["a refine inside an array", z.strictObject({ l: z.array(z.string().refine(() => true)) }), "sample.l[]"],
-    // S5-3: any default or prefault, constant or not: a default can return private data later, unvalidated.
     ["a constant .default()", z.strictObject({ f: z.number().default(3) }), "sample.f"],
     ["a .prefault()", z.strictObject({ p: inner.prefault({ a: "x" }) }), "sample.p"],
     [

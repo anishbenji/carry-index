@@ -1,12 +1,7 @@
-/**
- * T1: a public config cannot hold a binding (privacy-wall design v2, section 1). The compile-time half is proven by
- * `bun run typecheck`: every `@ts-expect-error` below must meet a type error, or the typecheck fails.
- */
 import { describe, expect, test } from "vitest";
 import type { AssetsOnlyWorker, BeaconWorker, PublicWorker } from "../src/workers.ts";
 import { BEACON, emitConfig, PUBLIC_SITE } from "../src/workers.ts";
 
-/** The exact configs Wrangler may receive. A change here is a never-auto-merge change the owner reviews. */
 const EXPECTED_SITE = {
   name: "carry-journal",
   compatibility_date: "2026-11-01",
@@ -50,7 +45,6 @@ describe("T1 a public config cannot hold a binding", () => {
     const otherDir: AssetsOnlyWorker = { ...PUBLIC_SITE, assets: { ...PUBLIC_SITE.assets, directory: "../../data" } };
     expect(withD1 && withMain && withEnv && withPreviews && otherDir).toBeTruthy();
 
-    // The same objects reach the emitter only through a cast; it must refuse each, naming the key.
     const smuggled: Array<[string, Record<string, unknown>]> = [
       ["d1_databases", { ...PUBLIC_SITE, d1_databases: D1 }],
       ["r2_buckets", { ...PUBLIC_SITE, r2_buckets: [{ binding: "PRIVATE", bucket_name: "kit-media" }] }],

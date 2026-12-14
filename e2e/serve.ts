@@ -5,14 +5,6 @@ import { seal } from "../packages/deploy/src/seal.ts";
 import { PUBLIC_SITE } from "../packages/deploy/src/workers.ts";
 import { addPhotoAssets } from "./photo-assets.ts";
 
-/**
- * Serves the built site for the end-to-end tests exactly as it would deploy: the deploy gate's own `seal` copies
- * `apps/web/dist/client` by its allow-list into a fresh folder in the system temp folder, beside the config it emits
- * from `PUBLIC_SITE`, and `wrangler dev` serves that sealed folder locally (assets only: `html_handling`,
- * `not_found_handling` and `_headers` behave as on Workers Static Assets). Nothing leaves this machine.
- * It also adds stand-in files for the photos the catalogue lists; CI's photo check tests whether the real ones are published.
- * `bun e2e/serve.ts <port>`; Playwright starts and stops it (playwright.config.ts).
- */
 const port = process.argv[2];
 if (!port || !/^\d{4,5}$/.test(port)) {
   console.error("usage: serve.ts <port>");

@@ -15,7 +15,6 @@ import {
 } from "../src/chart.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
-/** Every drawn line of one unit, slot order. */
 const linesOf = (g: ReturnType<typeof chartGeometry>, unit: "metric" | "imperial"): RayLine[] =>
   g.slots.flatMap((slot) => slot[unit] ?? []);
 
@@ -74,8 +73,6 @@ describe("chartGeometry", () => {
     }
     for (const ray of linesOf(g, "metric")) expect(ray.label).toBe(`${ray.rate}\u202fg/L`);
     for (const ray of linesOf(g, "imperial")) expect(ray.label).toBe(`${ray.rate}\u202fL/lb`);
-    // 60 g/L leaves through the top (1600 g at 26.7 L); 15 g/L enters at 26.7 L (400 g) and leaves through the right
-    // edge (525 g at 35 L); 10 g/L stays under 400 g up to 35 L, so it never enters the plot and is left out.
     const rates = linesOf(g, "metric").map((r) => r.rate);
     expect(rates).toContain(60);
     expect(rates).toContain(15);
@@ -199,7 +196,6 @@ describe("chartGeometry, imperial", () => {
   });
 });
 
-/** Catalogue-like plots: the current listing's span (about 14 to 34 L, 450 to 1,500 g) and two narrower ones. */
 const PLOTS: readonly (readonly { x: number; y: number }[])[] = [
   [
     { x: 14, y: 450 },
@@ -223,7 +219,6 @@ describe("chartGeometry, round reference values in each unit (F-3)", () => {
     expect(g.slots.map((s) => s.metric?.rate)).toEqual([...METRIC_RATES]);
     expect(g.slots.map((s) => s.imperial?.rate)).toEqual([...IMPERIAL_RATES, undefined]);
     expect(g.slots[9]?.angle.imperial).toBe(g.slots[8]?.angle.imperial);
-    // Each slot keeps its metric line's colour class in both units: heavy stays red, light stays teal.
     expect(g.slots.map((s) => s.className)).toEqual(METRIC_RATES.map((rate) => `r${rate}`));
   });
 });
@@ -261,11 +256,11 @@ describe("chartGeometry, slot angles (F-4)", () => {
         [slot.imperial, slot.angle.imperial],
       ] as const) {
         if (ray === null) continue;
-        // The end points are rounded to 0.1 px and a top end is pinned to the plot's edge: allow 0.3 degrees.
         for (const [px, py] of [
           [ray.x1, ray.y1],
           [ray.x2, ray.y2],
         ] as const) {
+          // Ends are rounded to 0.1 px, which can turn a ray by up to 0.3 degrees.
           expect(Math.abs(degrees(Math.atan2(py - g.origin.y, px - g.origin.x)) - angle), ray.label).toBeLessThan(0.3);
         }
       }
@@ -285,7 +280,6 @@ describe("chartGeometry, slot angles (F-4)", () => {
   it("clips each line to the plot box, given relative to the origin the line's group is moved to", () => {
     for (const plot of PLOTS) {
       const { origin, plotClip } = chartGeometry(plot);
-      // The group is translated to the origin, so the clip box plus the origin is the plot box on the page.
       expect(origin.x + plotClip.x).toBeCloseTo(left, 6);
       expect(origin.y + plotClip.y).toBeCloseTo(top, 6);
       expect(plotClip.width).toBe(width - left - right);
@@ -430,7 +424,6 @@ describe("leaderLine", () => {
     expect(Math.hypot(line.x1 - dot.x, line.y1 - dot.y)).toBeGreaterThan(dot.r);
     expect(length(line)).toBeGreaterThan(8);
     expect(length(line)).toBeLessThanOrEqual(10.2);
-    // Up and to the right, towards the label's lower-left corner (122, 87), and not into it.
     expect(line.x2).toBeGreaterThan(line.x1);
     expect(line.y2).toBeLessThan(line.y1);
     expect(line.x2).toBeLessThan(122);
