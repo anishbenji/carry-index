@@ -271,14 +271,15 @@ function topLevelSpans(events: readonly TraceEvent[]): TraceEvent[] {
 function recoverStart(
   events: readonly TraceEvent[],
   pageTimes: PageTimes | undefined,
+  isPage: boolean,
 ): (Pick<TraceEvent, "pid" | "tid" | "ts"> & { from: StartAnchor }) | undefined {
   if (!pageTimes) return undefined;
-  // The paint comes second because Chrome rounds its page time up to 4 ms.
+  // Chrome rounds the paint's page time up to 4 ms: second choice for a page, too coarse for a calibration load.
   const anchors = [
     { from: "load event", name: "loadEventStart", pageMs: pageTimes.loadEventStartMs },
     { from: "first paint", name: "firstContentfulPaint", pageMs: pageTimes.fcpMs },
   ] as const;
-  for (const { from, name, pageMs } of anchors) {
+  for (const { from, name, pageMs } of isPage ? anchors : anchors.slice(0, 1)) {
     const [event, ...others] = events.filter((e) => e.name === name && e.args?.frame === pageTimes.mainFrameId);
     if (event && others.length === 0 && pageMs > 0) {
       return { pid: event.pid, tid: event.tid, ts: event.ts - pageMs * 1000, from };
@@ -298,7 +299,7 @@ export function analyzeTrace(
       e.name === "navigationStart" &&
       (e.args?.data as Record<string, unknown> | undefined)?.documentLoaderURL === navUrl,
   );
-  const recovered = ownMark ? undefined : recoverStart(events, pageTimes);
+  const recovered = ownMark ? undefined : recoverStart(events, pageTimes, requireLcp);
   const start = ownMark ?? recovered;
   if (!start) {
     throw new MissingLcpError(

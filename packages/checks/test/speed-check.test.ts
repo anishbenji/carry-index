@@ -207,6 +207,8 @@ describe("speed-check trace analysis and evaluation", () => {
       const noPageLoad = missedMark.filter((e) => e.name !== "loadEventStart" || e.args?.frame !== "page");
       const r = analyzeTrace(noPageLoad, URL, true, pageTimes);
       expect(r).toEqual({ ...analyzeTrace(missedMark, URL, true, pageTimes), startRecoveredFrom: "first paint" });
+      // The paint's rounding could stretch a calibration load, which would make every page read fast.
+      expect(() => analyzeTrace(noPageLoad, URL, false, pageTimes)).toThrow(/start mark/);
     });
 
     it("recovers a calibration load, whose trace ends before any paint", () => {
