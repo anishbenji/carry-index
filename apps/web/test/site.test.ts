@@ -18,6 +18,7 @@ import {
   withoutNotes,
 } from "../build/site.ts";
 import { drawingScales } from "../src/drawing-scale.ts";
+import { bagAlignCss } from "../src/drawings.ts";
 import { BagPage } from "../src/pages.tsx";
 import { photoRules } from "../src/photos.ts";
 import type { StaticPage } from "../src/render.tsx";
@@ -774,6 +775,63 @@ describe("assembleSite, the bag pages' sheet", () => {
       expect(site.policy).toContain(`style-src ${sorted([shared, listing, ...sheets].map(hash)).join(" ")};`);
       expect(site.served.get("bag")).toBe(sheets.toSorted((a, b) => b.length - a.length)[0]);
     }
+  });
+
+  it("gives each bag page only its own drawing rules and never another bag's, hashed in the policy", () => {
+    const view = (name: string, drop?: number) => ({
+      src: `/drawings/${name}.svg`,
+      width: 1,
+      height: 1,
+      ...(drop === undefined ? {} : { drop }),
+    });
+    const drawnModels = CATALOGUE.models.map((model, i) => ({
+      ...model,
+      slug: i === 0 ? "ula-dragonfly-30l" : "ula-cicada-22l",
+    }));
+    const drawnCatalogue = { ...CATALOGUE, models: drawnModels, listing: drawnModels };
+    const drawings = {
+      "ula-dragonfly-30l": {
+        front: view("dfly-front", -0.0334),
+        side: view("dfly-side"),
+        back: view("dfly-back", 0.0476),
+      },
+      "ula-cicada-22l": {
+        front: view("cicada-front", -0.0155),
+        side: view("cicada-side"),
+        back: view("cicada-back", 0.0327),
+      },
+    };
+    const drawnPages = sitePages(drawnCatalogue, drawings);
+    const site = assembleSite({
+      pages: drawnPages,
+      renderBody: render,
+      css: shared,
+      bagCss: bag,
+      listingCss: listing,
+      headers: HEADERS,
+    });
+    const styleOf = (file: string) => /<style>([\s\S]*?)<\/style>/.exec(site.files.get(file) ?? "")?.[1] ?? "";
+    const dflyRules = bagAlignCss("ula-dragonfly-30l", drawings["ula-dragonfly-30l"]);
+    const cicadaRules = bagAlignCss("ula-cicada-22l", drawings["ula-cicada-22l"]);
+    expect(dflyRules).toContain(".dh{bottom:4.6%}");
+    expect(dflyRules).toContain(".v-fs .im img{translate:0 -3.34%}");
+    expect(dflyRules).toContain(".v-bi .im img{translate:0 4.76%}");
+    expect(cicadaRules).toContain(".dh{bottom:3.2%}");
+    expect(cicadaRules).toContain(".v-fs .im img{translate:0 -1.55%}");
+    expect(cicadaRules).toContain(".v-bi .im img{translate:0 3.27%}");
+    const dflyStyle = styleOf("bags/ula-dragonfly-30l.html");
+    const cicadaStyle = styleOf("bags/ula-cicada-22l.html");
+    expect(dflyStyle).toBe(bag + dflyRules);
+    expect(cicadaStyle).toBe(bag + cicadaRules);
+    expect(dflyStyle).not.toContain("3.2%");
+    expect(dflyStyle).not.toContain("-1.55%");
+    expect(dflyStyle).not.toContain("3.27%");
+    expect(cicadaStyle).not.toContain("4.6%");
+    expect(cicadaStyle).not.toContain("-3.34%");
+    expect(cicadaStyle).not.toContain("4.76%");
+    const sheets = [bag + dflyRules, bag + cicadaRules];
+    expect(site.policy).toContain(`style-src ${sorted([shared, listing, ...sheets].map(hash)).join(" ")};`);
+    expect(site.served.get("bag")).toBe(sheets.toSorted((a, b) => b.length - a.length)[0]);
   });
 
   it("fails a bag page that uses a rule only the listing sheet has", () => {

@@ -25,6 +25,7 @@ import type { BodyBox, View, ViewBox } from "../src/drawings.ts";
 import {
   BODY_BOXES,
   BODY_CENTRES,
+  bagAlignCss,
   baseDrop,
   bodyScale,
   checkBodyCentre,
@@ -1617,6 +1618,37 @@ describe("baseAlignCss", () => {
     expect(css).not.toMatch(/sketch-(side|iso)\.svg/);
     expect(css, "the Civic Travel Bag's height lines start at its base").toContain(
       '.dh:has(+[href*="/ctb26-s"]){bottom:5.6%}\n',
+    );
+  });
+});
+
+describe("bagAlignCss", () => {
+  const set = (frontDrop?: number, backDrop?: number) => ({
+    front: {
+      src: "/drawings/x/sketch/x-sketch-front.svg?v=0a1b2c",
+      width: 1,
+      height: 1,
+      ...(frontDrop === undefined ? {} : { drop: frontDrop }),
+    },
+    side: { src: "/drawings/x/sketch/x-sketch-side.svg?v=0a1b2c", width: 1, height: 1 },
+    back: {
+      src: "/drawings/x/sketch/x-sketch-back.svg?v=0a1b2c",
+      width: 1,
+      height: 1,
+      ...(backDrop === undefined ? {} : { drop: backDrop }),
+    },
+  });
+
+  it("writes shortened single-bag drawing rules and omits tiny shifts and missing sets", () => {
+    expect(bagAlignCss("x", undefined)).toBe("");
+    expect(bagAlignCss("x", set())).toBe("");
+    expect(bagAlignCss("x", set(0.0019, -0.0019))).toBe("");
+    expect(bagAlignCss("x", set(-0.0334, 0.0476))).toBe(
+      ".v-fs .im img{translate:0 -3.34%}.v-bi .im img{translate:0 4.76%}",
+    );
+    const dragonfly = committedSets()["ula-dragonfly-30l"];
+    expect(bagAlignCss("ula-dragonfly-30l", dragonfly)).toBe(
+      ".dh{bottom:4.1%}.v-fs .im img{translate:0 -3.34%}.v-bi .im img{translate:0 4.76%}",
     );
   });
 });

@@ -9,6 +9,7 @@ import {
   BODY_BOXES,
   BODY_CENTRES,
   baseDrop,
+  bodyFoot,
   bodyScale,
   checkBodyBox,
   checkBodyCentre,
@@ -16,6 +17,7 @@ import {
   drawingFile,
   EXTRA_VIEWS,
   SCALED_VIEWS,
+  SMALLEST_SHIFT,
   VIEWS,
 } from "../src/drawings.ts";
 import { modelSummary } from "../src/view.ts";
@@ -903,26 +905,12 @@ export function loadDrawings(
   return { sets, files, sources: [...sources] };
 }
 
-/** In percent of the drawn height: a smaller shift moves a sketch by less than half a pixel, and every page pays for it. */
-const SMALLEST_SHIFT = 0.2;
-
 /**
- * Where the body's base stands in the front view's image, in percent of its height up from its foot. The back view's
- * line uses it too, up to 0.65 px off its base: exact rules would cost bytes the fullest bag page doesn't have.
- */
-function bodyFoot(slug: string, set: DrawingSet): number {
-  const side = BODY_BOXES[DRAWINGS[slug] ?? ""]?.side;
-  if (!side) return 0;
-  const [top, bottom, [, , , height]] = side;
-  return Math.round(((height - bottom) / (bottom - top) / (set.front.scale ?? 1)) * 1e3) / 10;
-}
-
-/**
- * The base alignment as CSS, appended to the listing and bag pages' inlined (hashed) stylesheet: one rule per view
- * with a `drop` big enough to see, matched by the image's file name, moving it down by that share of its own height with `translate`, which
- * leaves the layout as it is (no layout shift; straps may hang into the label gap below). The CSP allows no inline
- * style, so the build writes the rules here. One more per bag stands its height lines on the same base (`bodyFoot`).
- * Sorted by source, so the sheet is the same from build to build.
+ * The base alignment as CSS for a multi-bag sheet: one rule per view with a `drop` big enough to see, matched by the
+ * image's file name, moving it down by that share of its own height with `translate`, which leaves the layout as it is
+ * (no layout shift; straps may hang into the label gap below). The CSP allows no inline style, so the build writes the
+ * rules here. One more per bag stands its height lines on the same base (`bodyFoot`). Sorted by source, so the sheet
+ * is the same from build to build.
  */
 export function baseAlignCss(sets: Readonly<Record<string, DrawingSet>>): string {
   const rules: string[] = [];
