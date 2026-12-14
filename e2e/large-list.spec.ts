@@ -305,7 +305,7 @@ for (const late of [false, true]) {
     served.release();
     await expect(full(page)).toHaveCount(30, { timeout: 4_000 });
     // Chromium sometimes restores the place itself, up to 9 px out, and the controls then leave it alone.
-    await expect.poll(async () => Math.abs((await top()) - before)).toBeLessThanOrEqual(24);
+    await expect.poll(async () => Math.abs((await top()) - before)).toBeLessThanOrEqual(12);
   });
 }
 
