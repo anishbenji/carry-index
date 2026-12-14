@@ -777,7 +777,7 @@ describe("BagPage", () => {
       // The table's row headers carry each build's exact name, so the spec sheet does not repeat one.
       expect(specCells(root, "Full name")).toEqual([]);
       expect(root.querySelector("tbody th")?.getAttribute("scope")).toBe("row");
-      expect(root.querySelector('a[href="/uhmwpe-backpacks"]')?.textContent).toBe("All backpacks");
+      expect(root.querySelector('a[href="/backpacks"]')?.textContent).toBe("All backpacks");
     } finally {
       done();
     }
@@ -1018,7 +1018,7 @@ describe("BagPage with one build", () => {
       // One build has no range across builds, no switch, no points and so no sources.
       expect(specValues(root, "Grams / litreLitres / pound")).toEqual(["46.3 g/L"]);
       expect(root.querySelector(".bsw, [data-bp], #reviews, .bag-refs")).toBeNull();
-      expect(root.querySelector('a[href="/uhmwpe-backpacks"]')?.textContent).toBe("All backpacks");
+      expect(root.querySelector('a[href="/backpacks"]')?.textContent).toBe("All backpacks");
     } finally {
       done();
     }
@@ -1143,7 +1143,7 @@ describe("NotFoundPage", () => {
     const { root, done } = mount(() => <NotFoundPage />);
     try {
       expect(text(root.querySelector("h1"))).toBe("Page not found");
-      expect(root.querySelector('a[href="/uhmwpe-backpacks"]')).not.toBeNull();
+      expect(root.querySelector('a[href="/backpacks/uhmwpe"]')).not.toBeNull();
       // The link is named as the page it leads to, as the nav and the listing's own heading name it (73 voice-sol r11).
       expect(text(root.querySelector(".lede"))).toBe("Browse UHMWPE backpacks.");
       expect(text(root.querySelector(".lede a"))).toBe("UHMWPE backpacks");

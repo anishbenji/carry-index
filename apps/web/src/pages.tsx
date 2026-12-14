@@ -39,7 +39,7 @@ import {
 } from "./listing-view.ts";
 import { Litres, PerLitre, PerLitreRange, VolumeSpread, Weight, WeightSpread } from "./measures.tsx";
 import { CONTACT_ALIAS } from "./notes.tsx";
-import { BAGS_PATH, bagPath, HOME_PATH, LISTING_PATH, versionId } from "./routes.ts";
+import { BACKPACKS_PATH, BAGS_PATH, bagPath, HOME_PATH, LISTING_PATH, UHMWPE_PATH, versionId } from "./routes.ts";
 import { SkipTarget } from "./SkipTarget.tsx";
 import { compareSortValues, distinctOptions } from "./scripts/sort-filter.ts";
 import { formatPounds } from "./scripts/units.ts";
@@ -959,7 +959,7 @@ export function BagPage(props: {
         </a>
       </p>
       <p class="back">
-        <a href={LISTING_PATH}>All backpacks</a>
+        <a href={BACKPACKS_PATH}>All backpacks</a>
       </p>
     </>
   );
@@ -971,7 +971,7 @@ export function NotFoundPage() {
       <p class="kicker">Error 404</p>
       <h1>Page not found</h1>
       <p class="lede">
-        Browse <a href={LISTING_PATH}>UHMWPE backpacks</a>.
+        Browse <a href={UHMWPE_PATH}>UHMWPE backpacks</a>.
       </p>
     </header>
   );
