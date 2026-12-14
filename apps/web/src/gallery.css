@@ -150,7 +150,7 @@ div.card .media .draw .dviews {
   /* The right padding matches the gap before the height line. In the 328px photo panel it leaves 285px for the pair,
      and only the ¾ sketch of a wider pair shrinks to fit. */
   div.card .draw .v-bi {
-    padding-inline: 1.75rem 0.75rem;
+    padding: 0 0.75rem 0.75rem 1.75rem;
     gap: 0.1875rem;
   }
   div.card .media .draw .dviews {
@@ -184,9 +184,6 @@ div.card .media .draw .dviews {
   div.card .media .draw {
     align-self: start;
     border-bottom: 1px solid var(--l);
-  }
-  div.card .vsw {
-    display: none;
   }
   /* The panel ends at its bar, so the column divider beside and below it belongs to the specs. */
   div.card .card-info {

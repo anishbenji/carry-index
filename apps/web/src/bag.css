@@ -89,7 +89,6 @@
 /* Leave the hanging straps above the width line. */
 div.card .draw .v-bi {
   flex-wrap: nowrap;
-  padding-block: 0 0.75rem;
   line-height: 1.1;
 }
 .v-bi .im {
@@ -118,10 +117,10 @@ div.card .draw .v-bi {
 }
 @media (min-width: 900px) {
   div.card .draw .v-bi {
-    padding-top: 1rem;
     border-top: 1px solid var(--l);
   }
-  /* Left out until the bar after it arrives, as the front and side pair is (card.css). */
+  /* The pair is left out until the bar after it arrives, as the front and side pair is (card.css). */
+  div.card .vsw,
   div.card .draw .v-bi:not(:has(+ *)) {
     display: none;
   }

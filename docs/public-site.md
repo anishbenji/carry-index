@@ -803,7 +803,7 @@ renders every page and fails on the noun, allowing only the verb phrases it list
   boot snippet counted. The root `size-limit-each-file` key (read by `packages/checks/src/edge.ts`) still holds each
   front and side view under 28.5 kB and each back and ¾ view under 65 kB, new measures pending the owner's decision
   under the amendment. The back and ¾ files remain `loading="lazy"`; listing cards show them without a views switch (D237).
-  Bag pages keep their second pair behind the switch. Drawing-space and network/layout tests retain the lazy
+  Bag pages narrower than 900 px keep their second pair behind the switch; wider ones show it. Drawing-space and network/layout tests retain the lazy
   loading checks and verify reserved geometry as every listing view becomes visible.
 - `node packages/checks/src/cli/live-size.ts [site folder]`: every built page against the same budgets, measured as
   `carryjournal.com` serves it, once with Brotli and once with gzip, after waiting for the live body to be the built
@@ -841,7 +841,7 @@ renders every page and fails on the noun, allowing only the verb phrases it list
   `seal` and `PUBLIC_SITE` config into the system temp folder and serves it with `wrangler dev` on 127.0.0.1:8818.
   Every test runs in light and dark, at desktop and phone sizes (Chromium), except the few tagged `@once`, which run in
   desktop light only and are listed with their reason and proof in `e2e/once.json`. The suite checks that every page loads with exactly the boot snippet and the controls module (added by the snippet after the page has loaded and rendered a frame: after the load event, and on Slow 4G after the first and the largest paint; with a sketch held back, before it arrives; on a hidden page, before it is shown), one `h1` and headings
-  in order, with no console error or CSP violation; on Slow 4G (cold cache), nothing but the page, the font and the page's own images starts before the largest paint (ADR-0051, each list read from that markup alone: none on the listing, the bag's front and side sketches in its sketch figure, which it loads at once, and the figures in the ULTRA note's text), so any script, stylesheet, other image (an eager badge included) or file of another origin fails; the 404 status and page; the `/` redirect (302) and the trailing-slash redirects; the
+  in order, with no console error or CSP violation; on Slow 4G (cold cache), nothing but the page, the font and the page's own images starts before the largest paint (ADR-0051, each list read from that markup alone: none on the listing, the bag's front and side sketches in its sketch figure, which it loads at once, then its lazy gallery photos and, where they show, its lazy back and ¾ sketches, and the figures in the ULTRA note's text), so any script, stylesheet, other image (an eager badge included) or file of another origin fails; the 404 status and page; the `/` redirect (302) and the trailing-slash redirects; the
   security headers and a CSP of hashes and `'self'` only (`script-src` is `'self'` and the three boot snippets' hashes,
   each page's inline script is allowed by one of them, and each is used), with Trusted Types required (a positive
   control shows a string written to `innerHTML` is refused and recorded as a violation); axe (WCAG 2.2 AA and best
@@ -919,6 +919,7 @@ content imports; an empty gallery adds no photo strip.
 The live Lighthouse run judges the first bag page with photos by its text: it warns from 100 ms and fails from 300 ms
 ([ADR-0017 gallery photos amendment](adr/amendments/0017-gallery-photos.md)). A bag's own lazy photos, after both
 sketches, may start before the text has painted ([ADR-0051 gallery photos amendment](adr/amendments/0051-gallery-photos.md)).
+So may its own lazy back and ¾ drawings, which show from 900 px ([ADR-0051 lazy drawings amendment](adr/amendments/0051-lazy-drawings.md)).
 
 Bag version pills select photo panes through native radios and hashed `:has()` rules, using the same ordered versions
 as the spec panes. Shared photos belong to each named version. A version with no photos has drawings alone. Desktop

@@ -117,6 +117,7 @@ in [`docs/spike/results.md`](../spike/results.md). Each amendment now applies to
 | [Amends 0035, 0011, 0026 and 0017](amendments/0035-launch-without-beacon.md) | The site launches without the metrics beacon; it is measured again from 10 January 2027 and built only if no page gets slower to load or to use | Proposed (owner approved, 2026-12-13; accepted when the owner merges the PR that carries it) |
 | [Amends 0017](amendments/0017-gallery-photos.md) | The live speed check judges the first bag page with photos by its text: LCP minus TTFB warns from 100 ms and fails from 300 ms | Accepted (owner, 2026-12-13) |
 | [Amends 0051](amendments/0051-gallery-photos.md) | A bag's own lazy gallery photos, placed after both sketches, may start before the largest paint | Accepted (owner, 2026-12-13) |
+| [Amends 0051](amendments/0051-lazy-drawings.md) | A bag's own lazy back and ¾ drawings, placed after the front and side ones, may start before the largest paint | Accepted (owner, 2026-12-14) |
 | [Amends 0049](amendments/0049-no-empty-deploys.md) | A push or daily run whose build already is the live site deploys nothing; the public deploy token also reaches one read-only compare step of the gate | Proposed (owner approved the plan, 2026-12-07; accepted when the owner merges it) |
 | [Amends 0047](amendments/0047-package-versions.md) | Vitest 5.1.2; one installed Wrangler, 4.168.0; `wrangler`, `vite` and `@types/bun` moved by hand | Proposed; accepted when the owner merges the pull request that carries it |
 
