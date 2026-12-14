@@ -14,23 +14,16 @@ import {
 import { MAX_FILE_BYTES } from "../../deploy/src/seal.ts";
 import { makeTree, unboundedQuantifiers } from "./helpers.ts";
 
-/** A synthetic built page: the body as given, inside the shell every page has. */
 const page = (body: string): string =>
   `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Example</title></head><body><main>${body}</main></body></html>`;
 
 const phrases = (html: string): string[] => findProcessVoice(html).map((f) => f.phrase);
 
-/**
- * The only unbounded quantifiers the rules may use, by rule id: each repeats a character class that the text after it
- * cannot also match, so the engine never backtracks across the line. The step counts (`VoiceSteps`) bound the scan
- * only while every pattern stays linear like this.
- */
 const LINEAR_QUANTIFIERS: Readonly<Record<string, readonly string[]>> = {
   "could-not-find": ["\\w*"],
   "sources-agree": ["\\d+"],
 };
 
-/** Every unbounded quantifier in `rules` outside `LINEAR_QUANTIFIERS`, as `<id>: <quantifier>`. */
 const unlistedQuantifiers = (rules: readonly { id: string; pattern: RegExp }[]): string[] =>
   rules.flatMap((rule) =>
     unboundedQuantifiers(rule.pattern.source)
@@ -134,7 +127,6 @@ describe("COPY_VOICE_RULES", () => {
     expect(unboundedQuantifiers(pattern("could-not-find"))).toEqual(["\\w*"]);
     expect(pattern("could-not-find").endsWith("\\w*")).toBe(true);
     expect(unboundedQuantifiers(pattern("sources-agree"))).toEqual(["\\d+"]);
-    // Pinned as reviewed: any change to either pattern (such as the `\b` before `\d+` going) needs a fresh review.
     expect(pattern("could-not-find")).toBe(
       String.raw`\b(?:I|we) (?:couldn't|could not|didn't|did not|haven't|have not|can't|cannot) (?:find|found|confirm|open|see|locate)\w*`,
     );
@@ -151,7 +143,6 @@ describe("COPY_VOICE_RULES", () => {
         { id: "data-agree", pattern: /\bdata\b[^!?\n]*\bagree/i },
         { id: "lazy-plus", pattern: /\bmy (?:own )+?call\b/i },
         { id: "open-range", pattern: /\bI\s{1,}found\b/i },
-        // A listed quantifier is allowed only in the rule it is listed for.
         { id: "moved-word", pattern: /\w*\bleft out\b/i },
       ]),
     ).toEqual([
@@ -223,7 +214,6 @@ describe("findProcessVoice: research and selection narration in body text fails"
     ["No method is given, so the comparison tables list it by weight only.", "so the comparison tables list"],
     ["So the comparison table shows its weight.", "So the comparison table shows"],
     ['ALUULA publishes no figures, so its other cells read "not published".', "so its other cells read"],
-    // 73@voice-sol r1: how a table, a note's figures or its topics were assembled.
     ["After that, fabrics share a table only where their tests match.", "fabrics share a table only where"],
     ["Where two sources disagree, both are shown.", "Where two sources disagree, both are shown"],
     [
@@ -234,7 +224,6 @@ describe("findProcessVoice: research and selection narration in body text fails"
     ["That’s covered once, for all laminates, on the hub.", "That's covered once, for all"],
     ["His series gave these notes their topic outline.", "gave these notes their topic outline"],
     ["A series that gave the notes their topic outline.", "gave the notes their topic outline"],
-    // 73@voice-sol r2: why the hub groups fabrics as it does, where a table's figures can sit, whose spelling is used.
     ["These pages sort bag fabrics by how they're put together.", "These pages sort bag fabrics"],
     ["The grouping is mine, but the standards agree.", "The grouping is mine"],
     [
@@ -246,20 +235,17 @@ describe("findProcessVoice: research and selection narration in body text fails"
     ["The figures above were taken from shop pages.", "The figures above were taken from"],
     ["Most bag makers write ULTRA 200X, and so do I.", "write ULTRA 200X, and so do I"],
     ["Shops spell it X-Pac, and so do I.", "spell it X-Pac, and so do I"],
-    // 73@voice-sol r3: a page's own conventions, how the comparison page and a worked table were put together.
     ["These pages call it water uptake in normal air.", "These pages call it"],
     ["Where a fabric note covers a term in full, its entry links there.", "Where a fabric note covers a term in full"],
     ["The comparison page groups every fabric by its test.", "The comparison page groups every fabric"],
     ["The comparison page sets all the hyperTEC styles against ULTRA.", "The comparison page sets all the"],
     ["The first three rows are my arithmetic.", "The first three rows are my arithmetic"],
     ["The first 3 rows are my arithmetic.", "The first 3 rows are my arithmetic"],
-    // 73@voice-sol r11: where the page files each fabric.
     [
       "ULTRA, DCF and Graflyte have their own pages; Venom is covered below.",
       "have their own pages; Venom is covered below",
     ],
     ["Both have their own page. The rest is covered below.", "have their own page. The rest is covered below"],
-    // 73@voice-sol r12: a ranking within the page's own list, and a check narrated as having nothing to check.
     ["DCF is the lightest fabric listed, at 43 g/m².", "the lightest fabric listed"],
     ["Among the pack-weight fabrics listed, UX10 is the lightest.", "Among the pack-weight fabrics listed"],
     [
@@ -268,20 +254,17 @@ describe("findProcessVoice: research and selection narration in body text fails"
     ],
     ["So there’s nothing to check the claim against.", "So there's nothing to check the claim against"],
     ["There are no figures, so there is nothing to check against.", "so there is nothing to check against"],
-    // 73@voice-sol r13: a table's units narrated as converted from what the shop printed.
     [
       "Shop listings; g/m² converted from oz/yd² where that's what the shop printed.",
       "where that's what the shop printed",
     ],
     ["Converted where that’s what the maker printed.", "where that's what the maker printed"],
     ["Rounded where that is what the source printed.", "where that is what the source printed"],
-    // 73@voice-sol r14: a search across a site's pages, and a detour into how a source was reached.
     ["On the same day, no Challenge page listed an EPL style.", "no Challenge page listed"],
     ["No page lists the weight.", "No page lists"],
     ["No maker's product pages mention a test method.", "No maker's product pages mention"],
     ["No Challenge pages listed it.", "No Challenge pages listed"],
     ["Watch for the hyphen: the other domain is for sale.", "Watch for the hyphen"],
-    // Task 101: the page describing its own tables, lists and citations.
     ["The tables give the methods where they're stated.", "The tables give"],
     ["The comparison tables give its weight.", "The comparison tables give"],
     ["The table shows both.", "The table shows"],
@@ -411,7 +394,6 @@ describe("findProcessVoice: other people's words in citations pass", () => {
         '<ol class="srclist"><li id="src-1"><a data-cite="" href="https://example.org/x">I found no better pack</a> — undated</li>' +
         "<li><ol><li>nested, still my call</li></ol> and after the nested list, left out</li></ol>",
     );
-    // The linked titles are other people's words; the notes around them are the site's own and are checked.
     expect(phrases(html)).toEqual(["When I checked", "my call", "left out"]);
   });
 
@@ -525,10 +507,8 @@ describe("scanSiteCopy and pages it cannot read", () => {
       "big.html": big,
     });
     try {
-      // Entry-count cap stops the walk before any page is read.
       expect(scanSiteCopy(tree.root, { maxFiles: 2 })).toEqual({ pages: 0, findings: [], omitted: 0, unread: ["."] });
       expect(siteCopyFailures(tree.root, { maxFiles: 2 })).toEqual({ pages: 0, failing: [], unread: ["."] });
-      // Per-file cap refuses the oversized page unread while still scanning pages under the cap.
       expect(scanSiteCopy(tree.root, { maxFileBytes: 200 })).toEqual({
         pages: 2,
         findings: [],
@@ -540,7 +520,6 @@ describe("scanSiteCopy and pages it cannot read", () => {
         failing: [],
         unread: ["big.html"],
       });
-      // Total-byte cap refuses the build before reading any page.
       expect(scanSiteCopy(tree.root, { maxTotalBytes: 300 })).toEqual({
         pages: 0,
         findings: [],
@@ -551,7 +530,6 @@ describe("scanSiteCopy and pages it cannot read", () => {
     } finally {
       tree.cleanup();
     }
-    // Default per-file cap matches the seal's MAX_FILE_BYTES without any override.
     const huge = makeTree({ "huge.html": page(`<p>${"x".repeat(MAX_FILE_BYTES + 1)}</p>`) });
     try {
       expect(scanSiteCopy(huge.root)).toEqual({ pages: 0, findings: [], omitted: 0, unread: ["huge.html"] });
@@ -563,7 +541,6 @@ describe("scanSiteCopy and pages it cannot read", () => {
 });
 
 describe("a malformed page is read in one forward pass and reported unread (security review r5, P2)", () => {
-  /** Under the seal's 2 MiB limit, which accepts any UTF-8 page with a doctype: the page ends in `tail` repeated. */
   const REPEATS = 20_000;
   const head = "<!doctype html><title>Example</title><p>I found no data.</p>";
 
@@ -673,26 +650,15 @@ describe("hasProcessVoice: the gate's first-match form", () => {
 });
 
 describe("scanning work grows in step with the page (security review P2)", () => {
-  /** One paragraph of `n` short sentences that each match, the case that made the excerpt search quadratic. */
   const crowded = (n: number): string => page(`<p>${"I found no data. ".repeat(n)}</p>`);
-  /** The same with the first rule's phrase, which the gate's form meets on the first pattern it tries. */
   const firstRule = (n: number): string => page(`<p>${"Left out here. ".repeat(n)}</p>`);
-  /** As many clean sentences: nothing to find, so every pattern is tried along the whole paragraph. */
   const clean = (n: number): string => page(`<p>${"Plain data here. ".repeat(n)}</p>`);
-  /** A first paragraph that matches, then `n` clean paragraphs: one line each, which the gate's form never reaches. */
   const firstBlock = (n: number): string => page(`<p>I found no data.</p>${"<p>Plain data here.</p>".repeat(n)}`);
 
-  // 4,000 and 16,000 sentences: about 70 KB and 270 KB, both under the seal's 2 MiB file limit. The work is counted,
-  // not timed, so a busy machine cannot move it: four times the page takes four times the work when the scan is linear
-  // (a little over, for the binary search that finds each sentence) and sixteen times when it is quadratic.
   const SMALL = 4_000;
   const LARGE = 16_000;
   const LINEAR = 4.5;
 
-  /**
-   * Holds each meter apart within `LINEAR` times the smaller page's count, so a blow-up in one cannot hide behind the
-   * other, and requires both to have counted, so a meter that stops counting fails instead of passing on 0 / 0.
-   */
   const expectLinear = (small: VoiceSteps, large: VoiceSteps): void => {
     expect(small.reading).toBeGreaterThan(0);
     expect(small.matching).toBeGreaterThan(0);
@@ -739,7 +705,6 @@ describe("scanning work grows in step with the page (security review P2)", () =>
     expect(large.reading / small.reading).toBeLessThan(LINEAR);
   });
 
-  /** The CPU time, in milliseconds, this test's own thread spends on `scan`. */
   const cpuMs = (scan: () => unknown): number => {
     const started = process.threadCpuUsage();
     scan();
@@ -747,10 +712,7 @@ describe("scanning work grows in step with the page (security review P2)", () =>
     return (used.user + used.system) / 1000;
   };
 
-  // The counts leave out the regular-expression engine's own backtracking. Both forms scan each large page in tens
-  // of milliseconds, and one pattern that backtracks along the line takes seconds, so this generous ceiling of thread
-  // CPU time (never wall-clock time) catches such a pattern, or an uncounted quadratic step, without failing on a busy
-  // machine.
+  // Thread CPU ceiling: linear scan takes tens of ms; backtracking takes seconds.
   const CPU_CEILING_MS = 1_500;
 
   it.each([

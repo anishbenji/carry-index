@@ -1,9 +1,3 @@
-/**
- * Security round 4, S4-2: Vite copies `public/` into the output following links (`copyDir` uses `statSync` and
- * `copyFileSync`), so a symlink there deploys its target as an ordinary file that the seal's own walk cannot tell
- * apart. The plugin walks `config.publicDir` with `lstat` in `configResolved` and fails the build on any link, any
- * file with more than one link, any special file and any private path.
- */
 import { linkSync, mkdirSync, symlinkSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
@@ -16,7 +10,6 @@ afterEach(() => {
   for (const t of temps.splice(0)) t.cleanup();
 });
 
-/** A temp repository with an `apps/web/public` folder holding `files`; returns its root. */
 function repo(files: Record<string, string> = {}): string {
   const dir = tempDir("cj-public-dir-repo-");
   temps.push(dir);
@@ -42,8 +35,6 @@ describe("the public folder is copied only as plain, public files (S4-2)", () =>
     expect(resolveWith(root, join(root, "apps/web/public"))).toThrow(/symlink.*apps\/web\/public\/notes/);
   });
 
-  // Final gate, G4: the walk began from the folder's real path, so a public folder that is itself a link was
-  // followed before anything was checked. The original root is lstat-ed first.
   test("a public folder that is itself a symlink, even to a permitted folder, fails the build", () => {
     const dir = tempDir("cj-public-dir-repo-");
     temps.push(dir);

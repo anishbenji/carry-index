@@ -1,9 +1,3 @@
-/**
- * The deploy gate runs `copy-check` on the site's pages with check 2 (site audit 0.16 and F-6): a page that narrates the
- * research or the selection, uses an AI idiom or carries a claim tag the hub does not define fails `check`, reported
- * like any other file problem, by an opaque reference. `bun run copy-check` prints the phrase and sentence on a local
- * run. The rules themselves are tested in packages/checks.
- */
 import { afterEach, describe, expect, test } from "vitest";
 import { main } from "../src/cli.ts";
 import { expectReportedPrivately, fakeIo } from "./gate-io.ts";

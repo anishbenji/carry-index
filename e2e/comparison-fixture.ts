@@ -3,7 +3,6 @@ import type { Page } from "@playwright/test";
 import { loadRenderer } from "../apps/web/build/static-site.ts";
 import { CATALOGUE } from "../apps/web/test/fixtures.ts";
 
-// The lightest pair tie in grams but differ in printed pounds. Each filter changes which bags win.
 function pack(slug: string, brand: string, litres: number, grams: number, price: number, pounds?: number) {
   const model = CATALOGUE.models[0];
   const base = model?.builds[0];
@@ -45,7 +44,6 @@ export async function comparisonFixture(page: Page, path: string, models = compa
   );
   await page.route(`**${path}*`, async (route) => {
     const response = await route.fetch();
-    // The trailing template loads the real backpack filters.
     const html = (await response.text()).replace(/<body>[\s\S]*?(?=<template>|<\/body>)/, () => `<body>${body}`);
     await route.fulfill({ response, body: html });
   });

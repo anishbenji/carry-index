@@ -14,8 +14,7 @@ describe("the committed figures", () => {
     a.blocks.flatMap((b) => (b.kind === "figures" ? b.items.map((f) => ({ sheet: a.sheet.id, f })) : [])),
   );
 
-  // The hub's six (denier, the four weaves, coated woven) are held back: with them /fabrics was 14,137 B at edge
-  // compression against its 14 kB budget (N2, ADR-0017). They ship once the page has room.
+  // Held back: including these six pushed /fabrics to 14,137 B against its 14 kB edge budget.
   const held = ["index-1.svg", "index-2.svg", "index-3.svg", "index-4.svg", "index-5.svg", "index-6.svg"];
 
   it("are all SVG files, each placed in exactly one article but the held-back six, passing the cleaner with a title", () => {

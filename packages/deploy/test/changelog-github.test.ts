@@ -1,4 +1,3 @@
-/** Reading deploy attempts through the GitHub CLI, against a fake `gh` with synthetic runs. */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
@@ -12,7 +11,6 @@ const ACTIONS = "repos/anishbenji/carry-index/actions";
 
 type Gate = { conclusion: string | null; completed_at: string | null };
 
-/** An attempt's jobs list; `deployAttempt` is the attempt the deploy job itself ran in (re-run-failed-jobs keeps it). */
 function jobs(gate: Gate | null, attempt = 1, deployAttempt = attempt) {
   return {
     total_count: 2,
@@ -42,10 +40,6 @@ function run(id: number, attempts: number, created: string, updated: string) {
   return { id, run_attempt: attempts, head_sha: HEAD, created_at: created, updated_at: updated };
 }
 
-/**
- * A fake `gh`: answers `gh auth status` with `auth`, and `gh api [--paginate --slurp] <path>` from `routes` (a
- * paginated path's value is its list of pages). Records every `gh api` path asked for.
- */
 function fakeGh(routes: Record<string, unknown>, auth: GhResult = { status: 0, stdout: "", stderr: "" }) {
   const asked: string[] = [];
   const calls: (readonly string[])[] = [];
@@ -74,8 +68,6 @@ describe("when a run attempt put a build live", () => {
     expect(deployedAt(data, 1)).toBeNull();
   });
 
-  // Review r1 (independent): "Re-run failed jobs" lists the deploy job it did not re-run under the new attempt,
-  // with attempt 1's gate step; that attempt deployed nothing.
   test("none when the deploy job was carried over from an earlier attempt", () => {
     expect(deployedAt(jobs(ok("2026-12-01T04:30:00Z"), 2, 1), 2)).toBeNull();
   });
@@ -105,7 +97,6 @@ describe("the GitHub CLI", () => {
     expect(() => fetchAttempt({ runId: 7, attempt: 1 }, client)).toThrow(/not logged in.*gh auth login/);
   });
 
-  // Review r3 (Sol): gh before 2.57.0 has no `auth status --active`; that is an old gh, not a missing sign-in.
   test("says to upgrade gh when it does not know --active", () => {
     const { client } = fakeGh({}, { status: 1, stdout: "", stderr: "unknown flag: --active\n\nUsage: gh auth status" });
     expect(() => fetchAttempt({ runId: 7, attempt: 1 }, client)).toThrow(/upgrade gh to 2\.57\.0 or later/);
@@ -127,8 +118,6 @@ describe("the GitHub CLI", () => {
     expect(client.requests()).toBe(2);
   });
 
-  // Review r2 (Sol): GH_HOST could send the requests to another host than the one checked, and an expired inactive
-  // github.com account could fail the check although the active one is fine.
   test("checks the active github.com account and sends every request to github.com", () => {
     const { client, calls } = fakeGh({
       [`${ACTIONS}/runs/7`]: run(7, 1, "2026-12-01T04:00:00Z", "2026-12-01T04:40:00Z"),
@@ -156,8 +145,6 @@ describe("fetching deploy attempts", () => {
     });
   });
 
-  // Review r1 (Sol): a run can be re-run up to 30 days after it began, whatever its age in the listing, so every run
-  // created in the 31 days before the cutoff is listed; jobs are read only for runs active since the cutoff.
   test("lists every run created in the 31 days before the cutoff, and reads jobs only for runs active since", () => {
     const { client, asked } = fakeGh({
       [`${ACTIONS}/workflows/deploy-public.yml/runs?branch=main&created=>=2026-10-31&per_page=100`]: [
@@ -169,7 +156,6 @@ describe("fetching deploy attempts", () => {
             run(7, 1, "2026-11-30T05:00:00Z", "2026-11-30T05:10:00Z"),
           ],
         },
-        // Created 25 days before the cutoff, re-run after it: still a release.
         { total_count: 4, workflow_runs: [run(3, 2, "2026-11-06T05:00:00Z", "2026-12-01T08:10:00Z")] },
       ],
       [`${ACTIONS}/runs/9/attempts/1/jobs?per_page=100`]: jobs({ conclusion: "failure", completed_at: null }, 1),
@@ -188,8 +174,6 @@ describe("fetching deploy attempts", () => {
     expect(asked.filter((path) => path.includes("/runs/7/"))).toStrictEqual([]);
   });
 
-  // Review r2 (Sol): a filtered run listing returns at most 1,000 runs however it is paged, so at the cap some may be
-  // missing; this repository has about 250 runs in 31 days.
   test("refuses a run listing at GitHub's 1,000-result cap", () => {
     const { client } = fakeGh({
       [`${ACTIONS}/workflows/deploy-public.yml/runs?branch=main&created=>=2026-10-31&per_page=100`]: [

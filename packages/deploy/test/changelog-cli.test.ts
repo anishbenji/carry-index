@@ -1,8 +1,3 @@
-/**
- * The release step end to end, on a scratch repository and a fake GitHub (security review r2, Sol). Three rules: every
- * input comes from one commit, resolved once; everything is checked before the first write; and anything the inputs
- * cannot vouch for stops the step.
- */
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -36,10 +31,6 @@ const NOTE = "### Changed\n\n- The listing loads faster.\n";
 let dir: TempDir | undefined;
 afterEach(() => dir?.cleanup());
 
-/**
- * A scratch repository: `main` has the changelog (its last release, run 100, deployed the first commit) and then a
- * commit adding one note, which run 101 deployed. A synthetic identity, isolated from the user's git config.
- */
 function scratch(note = "71-a.md") {
   dir = tempDir("cj-changelog-cli-");
   const root = dir.root;
@@ -88,7 +79,6 @@ const jobs = (completed: string) => ({
   ],
 });
 
-/** A fake GitHub: run 100 (the recorded release) and the runs in `newer`, as [id, head (read when listed), finish]. */
 function fakeGitHub(
   first: string,
   newer: [number, string | (() => string), string][],
@@ -138,11 +128,9 @@ describe("a release", () => {
 });
 
 describe("one commit, resolved once (review r2: P1, P2 ref, P2 names)", () => {
-  // P1: a fetch while the step waits on GitHub moves the ref to a commit whose note was never read.
   test("a ref that moves during the run does not change the history read", async () => {
     const { root, first, second, commit } = scratch();
     let third = "";
-    // Run 102 deployed the commit that arrived mid-run; the step must not record it from a history its notes miss.
     const github = fakeGitHub(
       first,
       [
@@ -166,7 +154,6 @@ describe("one commit, resolved once (review r2: P1, P2 ref, P2 names)", () => {
     expect(readFileSync(join(root, "CHANGELOG.md"), "utf8")).toBe(edited);
   });
 
-  // P2: git parses a ref that looks like an option, and --output opens its file before anything fails.
   test("refuses a ref that starts with a dash, before git sees it", async () => {
     const { root, first } = scratch();
     const before = readdirSync(root).sort();
@@ -184,8 +171,6 @@ describe("one commit, resolved once (review r2: P1, P2 ref, P2 names)", () => {
   });
 });
 
-// Review r3 (Sol): a note name that is not plain ASCII can decode lossily, collide with another, or (with a newline)
-// forge a line in the step's output. Note names are held to one ASCII pattern instead, checked on the raw bytes.
 describe("note names (review r3: P2 bytes, P3 newline)", () => {
   test.each([
     ["a newline", "71-a\nb.md", String.raw`"71-a\nb.md"`],
@@ -205,14 +190,13 @@ describe("note names (review r3: P2 bytes, P3 newline)", () => {
     expect(lines).toStrictEqual(["### Changed\n\n- The listing loads faster."]);
   });
 
-  // macOS will not store a name that is not valid UTF-8, so the raw listing is given directly.
+  // macOS APFS rejects invalid UTF-8 filenames, so pass the raw listing directly.
   test("refuses a name with a byte that is not valid UTF-8, before decoding it", () => {
     const record = `100644 blob ${"0".repeat(40)}\tdocs/changes/71-`;
     const raw = Buffer.concat([Buffer.from(record), Buffer.from([0xff]), Buffer.from(".md\0")]);
     expect(() => noteNames(raw)).toThrow(String.raw`"71-\xff.md"`);
   });
 
-  // Opus r4: listing names only dropped each entry's type, so a folder or symlink named like a note was read as one.
   test("refuses a folder named like a note", async () => {
     const { root, commit, first } = scratch();
     commit({ "docs/changes/72-b.md/notes": NOTE });

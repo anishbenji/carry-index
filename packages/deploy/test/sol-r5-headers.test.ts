@@ -1,12 +1,3 @@
-/**
- * Sol security r3, S5-4 and S5-6, on `_headers`.
- * - S5-4: Cloudflare substitutes a rule's placeholders (`:name`) and splat (`:splat`) into its header values
- *   (developers.cloudflare.com/workers/static-assets/headers/#splats). A catch-all rule whose CSP names `:splat` as a
- *   script source gets the visitor's path there, for the custom 404 too. Any placeholder in a required header value
- *   is `headers-invalid`.
- * - S5-6: Chromium rejects a whole HSTS header with `includeSubDomains=<value>`. `includeSubDomains` and `preload`
- *   must have no value, and an extension directive's value must be a token or a quoted string.
- */
 import { afterEach, describe, expect, test } from "vitest";
 import { checkHeaders } from "../src/headers.ts";
 import type { TempDir } from "./helpers.ts";

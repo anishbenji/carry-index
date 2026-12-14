@@ -1,8 +1,3 @@
-/**
- * Security-sol round 2, S2-3 (hard-link half): a hard link to a private file passes the inode, regular-file and
- * path checks, because it is a regular file at an allowed path. Any file with more than one link is refused with
- * rule `hard-link`, by the walk and again on the opened handle (a link made after the walk).
- */
 import { linkSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
@@ -20,7 +15,6 @@ afterEach(() => {
   for (const t of temps.splice(0)) t.cleanup();
 });
 
-/** A site plus a synthetic "private export" outside it, in the same temp folder (so on the same filesystem). */
 function setup(): { site: string; privateFile: string } {
   const site = minimalSite();
   const outside = tempDir("cj-private-");

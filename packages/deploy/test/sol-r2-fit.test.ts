@@ -1,9 +1,3 @@
-/**
- * Security-sol round 2, S2-3 (fit-data half): the fit-data row accepted any valid JSON, so a private export with no
- * canary, email or local-path marker could ship at an allowed path. Every `data/fit/*.json` file must now parse
- * against `fitSchema` from `@cj/schema`, which is closed at every level; one that is JSON but does not fits fails with
- * rule `fit-data-invalid` (a file that is not JSON stays `bad-content`).
- */
 import { readdirSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { fitSchema } from "@cj/schema";

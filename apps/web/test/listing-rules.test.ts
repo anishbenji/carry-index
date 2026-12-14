@@ -3,7 +3,6 @@ import { compare, format, parse, passes, plan, SORT, VOLUME_BANDS, volumeLabel }
 
 const NONE = { g: [], v: [], o: "" };
 const volume = (value: string) => parse(`?volume=${value}`)?.v;
-/** The bands a version of these litres falls in. */
 const bandsOf = (vol: string) => VOLUME_BANDS.filter((band) => passes({ ...NONE, v: volume(band) ?? [] }, "", vol));
 
 describe("parse and format", () => {

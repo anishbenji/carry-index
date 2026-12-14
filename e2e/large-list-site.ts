@@ -8,18 +8,14 @@ import type { Page } from "@playwright/test";
 export type LaterFile = "index" | "data" | "script";
 
 export interface LargeSite {
-  /** Answers the page's requests from the built files, with the build's own headers. */
   serve: (page: Page, options?: { whole?: boolean }) => Promise<Served>;
   remove: () => void;
 }
 
 export interface Served {
-  /** The files of the later cards and drawings asked for, in order. */
   asked: string[];
-  /** Keeps a file back until `release`. */
   hold: (file: LaterFile) => void;
   release: () => void;
-  /** What a file answers with from now on; `file` is the file itself. */
   answer: (file: LaterFile, status: number | "file" | "fail") => void;
 }
 
@@ -31,14 +27,12 @@ const TYPES: Readonly<Record<string, string>> = {
   ".woff2": "font/woff2",
 };
 
-/** Builds the site with `count` bags on `/backpacks` (`apps/web/test/large-site/build.ts`) in a folder of its own. */
 export function buildLargeSite(count: 30): LargeSite {
   const dir = mkdtempSync(join(tmpdir(), `cj-large-${count}-`));
   const script = fileURLToPath(new URL("../apps/web/test/large-site/build.ts", import.meta.url));
   const built = spawnSync("bun", [script, String(count), dir], { encoding: "utf8", timeout: 90_000 });
   if (built.status !== 0) throw new Error(`the ${count}-bag site did not build: ${built.stderr}`);
   const client = join(dir, "client");
-  // The `/*` block of the build's own `_headers`: its Content Security Policy and Trusted Types rule apply here too.
   const block = /^\/\*\n((?: {2}.*\n)+)/m.exec(readFileSync(join(client, "_headers"), "utf8"))?.[1] ?? "";
   const headers = Object.fromEntries(
     block

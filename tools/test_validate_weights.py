@@ -14,7 +14,6 @@ import unittest
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 BAG = os.path.join('data', 'bags', 'ula-equipment', 'ula-cicada-22l.yaml')
 
-
 class ValidatorWholeGramsTest(unittest.TestCase):
     def setUp(self):
         self.root = tempfile.mkdtemp(prefix='cj-weights-')
@@ -36,8 +35,6 @@ class ValidatorWholeGramsTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_fractional_weight_is_rejected(self):
-        # Set the first weight_g and the first metric display weight to a fractional value, whatever whole
-        # number the catalogue holds today; each must be rejected.
         path = os.path.join(self.root, BAG)
         with open(path, encoding='utf-8') as f:
             text = f.read()
@@ -52,7 +49,6 @@ class ValidatorWholeGramsTest(unittest.TestCase):
         self.assertIn('798.5', result.stdout)
 
     def with_converted_grams(self, grams):
-        # The first Cicada build as if ULA printed its 28.2 oz only: grams ours, converted from the ounces.
         path = os.path.join(self.root, BAG)
         with open(path, encoding='utf-8') as f:
             text = f.read()
@@ -65,7 +61,6 @@ class ValidatorWholeGramsTest(unittest.TestCase):
         return self.run_validator()
 
     def test_grams_converted_from_ounces_come_from_the_ounces(self):
-        # Codex r2 F1: 28.2 oz is 799.46 g, so 799 g; its 1.76 lb is 798.32 g, which would give 798 g.
         result = self.with_converted_grams(799)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
@@ -73,7 +68,6 @@ class ValidatorWholeGramsTest(unittest.TestCase):
         result = self.with_converted_grams(798)
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertIn("converted grams are not the maker's ounces to the whole gram", result.stdout)
-
 
 if __name__ == '__main__':
     unittest.main()

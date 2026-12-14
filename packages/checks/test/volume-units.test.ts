@@ -17,7 +17,6 @@ import { findRegexes, makeTree, unboundedQuantifiers } from "./helpers.ts";
 const page = (body: string) =>
   `<!doctype html><html lang="en"><head><title>A bag</title></head><body>\n${body}\n</body></html>`;
 
-/** `findCubicInches`, checking that the early-stop form used by CI and the deploy gate agrees on every page. */
 const scan = (html: string) => {
   const findings = findCubicInches(html);
   expect(hasCubicInches(html), "hasCubicInches disagrees with findCubicInches").toBe(findings.length > 0);
@@ -48,7 +47,6 @@ describe("findCubicInches (units rule 5: volume reads in litres in both unit sys
     ["1343 cubic inches", "cubic inches"],
     ["one cubic inch", "cubic inch"],
     ["Cubic Inches", "Cubic Inches"],
-    // settle-r1 F5: the other spaces a page may write, and the looser spellings in its text.
     ["1343&#8239;cu&#x202F;in", "cu in"],
     ["1343&thinsp;cu&#8201;in", "cu in"],
     ["1343 cu&#x2009;in", "cu in"],
@@ -102,7 +100,6 @@ describe("findCubicInches (units rule 5: volume reads in litres in both unit sys
     ]);
   });
 
-  // Codex r1 F3: an attribute that holds text a reader sees or hears is read for the looser spellings too.
   it.each([
     ['<span data-unit="l" data-v="22" data-i="1343 in3">22 L</span>', "in3"],
     ['<span data-m="1343 in3">22 L</span>', "in3"],
@@ -111,7 +108,6 @@ describe("findCubicInches (units rule 5: volume reads in litres in both unit sys
     ['<img alt="A 1343 inches³ pack" src="/a.png">', "inches³"],
     ['<meta name="description" content="Packs of 1343 in3 and up">', "in3"],
     ["<input placeholder=1343in3>", "in3"],
-    // Words before a colon are not a URL scheme, and a value with a space is not a URL.
     ['<span title="Note: 1343 in3">22 L</span>', "in3"],
     ['<span title="/ 1343 cu-in">22 L</span>', "cu-in"],
   ])("fails a looser spelling in a text-bearing attribute: %s", (markup, phrase) => {
@@ -129,7 +125,6 @@ describe("findCubicInches (units rule 5: volume reads in litres in both unit sys
     expect(scan(html)).toEqual([]);
   });
 
-  // Codex r1 F4: a block, cell, line break or link starts a separate run of text.
   it("keeps separate blocks and a footnote link apart, so a length and the number after it never read in3", () => {
     const html = page(
       "<ul><li>Depth: 13 in</li><li>3 pockets</li></ul>\n" +
@@ -151,7 +146,6 @@ describe("findCubicInches (units rule 5: volume reads in litres in both unit sys
     }
   });
 
-  // Codex r2 F2: a new line inside a tag is not text, so a tag that wraps across lines still joins what it wraps.
   it("joins inline formatting whose tags wrap across lines, reporting the line the phrase starts on", () => {
     for (const [markup, phrase, line] of [
       ['1343 in<sup\n class="unit">3</sup>', "in3", 2],
@@ -164,7 +158,6 @@ describe("findCubicInches (units rule 5: volume reads in litres in both unit sys
     }
   });
 
-  // Sol gate r3 F2: unpunctuated "cubic in" is a volume only after a number; "cubic in." is one anywhere.
   it("fails cubic in after a number or with its period, and passes cubic in as an ordinary word", () => {
     for (const [text, phrase] of [
       ["1343 cubic in", "cubic in"],
@@ -181,13 +174,11 @@ describe("findCubicInches (units rule 5: volume reads in litres in both unit sys
     expect(scan(page('<span title="Nearly cubic in shape">30 L</span>'))).toEqual([]);
   });
 
-  // Sol gate r3 F3: a ">" inside a quoted attribute value does not end the tag.
   it("reads past a > inside a quoted attribute, so the superscript still joins", () => {
     for (const markup of [
       '1343 in<sup title="3 > 2">3</sup>',
       "1343 in<sup title='3 > 2'>3</sup>",
       "1343 in<sup data-x = '\"a>b\"'>3</sup>",
-      // An apostrophe outside a quoted value, or in a comment, opens no quote.
       "1343 in<sup class=it's>3</sup>",
       "1343 in<!-- don't -->3",
     ]) {
@@ -195,7 +186,6 @@ describe("findCubicInches (units rule 5: volume reads in litres in both unit sys
     }
   });
 
-  // Security-sol r1 F3: a browser shows any run of white space as one space, so a wider gap hides nothing.
   it("folds runs of white space, so a wide or wrapped gap after the number still fails, on the number's line", () => {
     for (const [text, phrase, line] of [
       ["1343    cubic in", "cubic in", 2],
@@ -233,12 +223,10 @@ describe("checkBuiltPagesForCubicInches (every built page, run by `bun run size`
     cleanups.push(t.cleanup);
     return t.root;
   }
-  /** A local run with its private diagnostics in a fresh folder apart from the build. */
   function local(root: string): { ok: boolean; lines: string[]; temp: string } {
     const temp = tree({});
     return { ...checkBuiltPagesForCubicInches(root, { ci: false, tempDir: temp }), temp };
   }
-  /** The private diagnostics file a local run wrote under `temp`, checked owner-only. */
   function diagnostics(temp: string): string {
     const folders = readdirSync(temp);
     expect(folders).toHaveLength(1);
@@ -283,7 +271,6 @@ describe("checkBuiltPagesForCubicInches (every built page, run by `bun run size`
     );
   });
 
-  // settle-r1 F2: `bun run size` runs before the deploy gate has checked the pages' words, and a CI log is public.
   it("prints in CI only the count and a fixed hint: no page name, page text or control character", () => {
     const marker = "A private sentence that must not reach a log";
     const root = tree({
@@ -301,20 +288,16 @@ describe("checkBuiltPagesForCubicInches (every built page, run by `bun run size`
       expect(printed).not.toContain(leak);
     }
 
-    // A local run quotes the page and its text in the private file, with control and format characters escaped.
     const run = local(root);
     expect(run.ok).toBe(false);
     const line = diagnostics(run.temp)
       .split("\n")
       .find((l) => l.includes("secret-page"));
-    // The excerpt is the 40 characters each side of the phrase: the marker's end.
     expect(line).toContain("must not reach a log");
     expect(line).toContain("\\u001b[2J\\u202e");
-    // No raw control character (C0, DEL, C1) or bidirectional override reaches the file.
     expect(line).not.toMatch(/[\p{Cc}\u202a-\u202e\u2066-\u2069]/u);
   });
 
-  // Security-sol r2 F1: a local run prints opaque references only; the page text stays in an owner-only file.
   it("keeps the text beside a cubic-inch mention off the terminal on a local run, and in the owner-only file", () => {
     const canary = "CANARY-ORDER-REF-0000";
     const root = tree({
@@ -338,7 +321,6 @@ describe("checkBuiltPagesForCubicInches (every built page, run by `bun run size`
     }
   });
 
-  // Security-sol r1 F1: a page is read only through the gate's no-follow, bounded reader.
   it("refuses a built page that is a link, without reading or printing what it points to", () => {
     const outside = tree({ "elsewhere/notes.html": page("<p>A private note outside the build 1343 cu in</p>") });
     const root = tree({ "apps/web/dist/client/uhmwpe-backpacks.html": page("<p>15 L</p>") });
@@ -371,7 +353,6 @@ describe("checkBuiltPagesForCubicInches (every built page, run by `bun run size`
     expect(diagnostics(result.temp)).toContain('volume-units/unread file="apps/web/dist/client/huge.html"');
   });
 
-  // Security-sol r2 F2: a page within the size caps can hold hundreds of thousands of mentions.
   it("bounds what it keeps for a page full of mentions and for a build of many failing pages", () => {
     const mentions = 250_000;
     const big = page(`<p>${"1 cu in ".repeat(mentions)}</p>`);
@@ -404,7 +385,6 @@ describe("checkBuiltPagesForCubicInches (every built page, run by `bun run size`
     expect(excerpts).toHaveLength(VOLUME_UNITS_EXCERPTS_PER_BUILD);
     const onBig = excerpts.filter((l) => l.includes('file="apps/web/dist/client/big.html"'));
     expect(onBig).toHaveLength(VOLUME_UNITS_EXCERPTS_PER_PAGE);
-    // Every failing page is listed in the file, with a note where mentions were left out.
     for (const name of Object.keys(files)) expect(file.some((l) => l.includes(`file="${name}"`))).toBe(true);
     expect(file.filter((l) => l.endsWith(" more mentions not listed"))).toHaveLength(pages);
   });
@@ -417,13 +397,6 @@ describe("checkBuiltPagesForCubicInches (every built page, run by `bun run size`
   });
 });
 
-/**
- * Every pattern in `packages/deploy/src/volume-units.ts`, pinned as reviewed, with the only unbounded quantifiers it may
- * use. Each repeats a set that the pattern's next atom cannot match (white space before `in`, `=` or `³`; zeros before
- * a non-zero digit or a letter; a value up to its closing quote), or ends an anchored pattern, so the engine never
- * backtracks along the page. The step counts (`VolumeUnitSteps`) bound the scan only while every pattern stays linear
- * like this; any change to a pattern, or a new one, needs a fresh review and an entry here.
- */
 const REVIEWED_PATTERNS: ReadonlyArray<[RegExp, readonly string[]]> = [
   [
     /(?<![A-Za-z])cu(?:\.\s*|\s+)in(?:ch(?:es)?)?\b\.?|(?<![A-Za-z])in\s*(?:³|\^3)|\bcubic[\s-]+inch(?:es)?\b/gi,
@@ -458,7 +431,6 @@ describe("volume-units patterns stay linear (no catastrophic backtracking)", () 
     for (const [pattern, allowed] of REVIEWED_PATTERNS) {
       expect(unboundedQuantifiers(pattern.source), String(pattern)).toEqual(allowed);
     }
-    // A pattern built at run time, or a string a call compiles into one, would escape the pin.
     expect(built).toEqual([]);
   });
 
@@ -466,12 +438,10 @@ describe("volume-units patterns stay linear (no catastrophic backtracking)", () 
     const code = [
       "// a /comment/ here",
       "/* and /another/ */ const a = /a+/g;",
-      // A template's own `/` and placeholder, spelt in two parts so it is not read as a placeholder here.
       'const b = "/string/"; const c = `</$' + "{a}/x/`;",
       "const d = (n) / 2 / 3;",
       "f(/[/]b*/, [/c\\/+/i]); x = y ? /d{2,}/ : !/e/;",
       "function g() { return /f.*/; }",
-      // Sol gate r1: places a hand-rolled lexer took for division.
       "const h = (s) => /plain/i;",
       "const t = `$" + "{/a/}`;",
       "const u = a + /b/;",
@@ -511,34 +481,22 @@ describe("volume-units patterns stay linear (no catastrophic backtracking)", () 
   });
 });
 
-// Codex r1 F3 and F4: the attribute pass and the run separators keep the scan linear in the page, findings included.
 describe("findCubicInches: work grows in step with the page", () => {
-  /** Four mentions: two attributes, a joined `in<sup>3</sup>` and a `cu in` title; the link and `13 in` are none. */
   const chunk =
     '<li data-i="1343 in3" aria-label="12 cu-in" title="5 cu in">Depth: 13 in</li><li>3 pockets 1343 in<sup>3</sup> ' +
     '<a href="/cu-in">x</a> 58 in<sup><a href="#n">3</a></sup></li>\n';
-  /** The same markup in litres: tags, attributes, a script and a footnote link to read, and nothing to find. */
   const cleanChunk =
     '<li data-i="13 in" aria-label="12 L" title="5 L">Depth: 13 in</li><li>3 pockets 15 L in<sup>2</sup> ' +
     '<a href="/cu-in">x</a> 58 in<sup><a href="#n">3</a></sup><script>n=1</script></li>\n';
   const crowded = (n: number) => page(chunk.repeat(n));
   const clean = (n: number) => page(cleanChunk.repeat(n));
-  /** One paragraph of `n` mentions in the whole-page spelling, the case the gate's form must not read through. */
   const repeated = (n: number) => page(`<p>${"1 cu in ".repeat(n)}</p>`);
-  /** A first paragraph with a mention, then `n` clean paragraphs, which the gate's form never reaches. */
   const firstBlock = (n: number) => page(`<p>1343 cu in</p>\n${"<p>Plain 15 L here.</p>\n".repeat(n)}`);
 
-  // 1,000 and 4,000 copies: about 190 KB and 760 KB, both under the seal's 2 MiB file limit. The work is counted, not
-  // timed, so a busy machine cannot move it: four times the page takes four times the work when the scan is linear (a
-  // little over, for sorting the mentions) and sixteen times when it is quadratic.
   const SMALL = 1_000;
   const LARGE = 4_000;
   const LINEAR = 4.5;
 
-  /**
-   * Holds each meter apart within `LINEAR` times the smaller page's count, so a blow-up in one cannot hide behind the
-   * other, and requires both to have counted, so a meter that stops counting fails instead of passing on 0 / 0.
-   */
   const expectLinear = (small: VolumeUnitSteps, large: VolumeUnitSteps): void => {
     expect(small.reading).toBeGreaterThan(0);
     expect(small.matching).toBeGreaterThan(0);
@@ -570,7 +528,6 @@ describe("findCubicInches: work grows in step with the page", () => {
     expectLinear(gateSteps(crowded(SMALL)), gateSteps(crowded(LARGE)));
   });
 
-  // Security-sol r2 F2: CI and the deploy gate need only whether a page fails, so they stop at its first mention.
   it("answers whether a page fails without reading every mention on it: the mentions after the first add no matching work", () => {
     expect(hasCubicInches(repeated(LARGE))).toBe(true);
     expect(findCubicInches(repeated(LARGE))).toHaveLength(LARGE);
@@ -580,7 +537,6 @@ describe("findCubicInches: work grows in step with the page", () => {
     expect(small.matching).toBeGreaterThan(0);
     expect(large.matching).toBe(small.matching);
     expect(large.reading / small.reading).toBeLessThan(LINEAR);
-    // The listing form, by contrast, matches every mention.
     expect(findingSteps(repeated(LARGE)).matching).toBeGreaterThan(4 * large.matching);
   });
 
@@ -595,15 +551,12 @@ describe("findCubicInches: work grows in step with the page", () => {
     expect(large.reading / small.reading).toBeLessThan(LINEAR);
   });
 
-  // Sol gate r1: with no whole-page spelling, the gate's form stops at the first text-bearing attribute that fails.
   it("stops at the first attribute with a mention in the gate's form: the attributes after it add no matching work", () => {
-    // The same length, the same visible text; only `title` makes the 4,000 later values text a reader sees.
     const withOther = page(`<p title="1343 in3">Capacity</p>\n${'<p other="24 L">x</p>\n'.repeat(LARGE)}`);
     const withTitle = page(`<p title="1343 in3">Capacity</p>\n${'<p title="24 L">x</p>\n'.repeat(LARGE)}`);
     expect(withTitle.length).toBe(withOther.length);
     for (const html of [withOther, withTitle]) {
       expect(hasCubicInches(html)).toBe(true);
-      // `in3` is a looser spelling, so only the attribute pass finds it.
       expect(findCubicInches(html).map((f) => f.phrase)).toEqual(["in3"]);
     }
     const small = gateSteps(withOther);
@@ -611,7 +564,6 @@ describe("findCubicInches: work grows in step with the page", () => {
     expect(gateSteps(withTitle).matching).toBe(small.matching);
   });
 
-  /** The CPU time, in milliseconds, this test's own thread spends on `scan`. */
   const cpuMs = (scan: () => unknown): number => {
     const started = process.threadCpuUsage();
     scan();
@@ -619,12 +571,7 @@ describe("findCubicInches: work grows in step with the page", () => {
     return (used.user + used.system) / 1000;
   };
 
-  // The counts leave out the regular-expression engine's own backtracking, and any step a meter misses. So each form
-  // also scans pages of about 800 KB (5,000 copies of a chunk; 100,000 mentions in one paragraph) under a generous
-  // ceiling of thread CPU time (never wall-clock time). A linear scan takes up to about 200 ms there (an M4, under
-  // Vitest), room for a slower CI runner, while an uncounted step that re-splits the page once per mention took 2 to 50 s
-  // on the crowded and the densely crowded page in mutation runs. Bigger pages would take a slow runner's linear scan
-  // near the ceiling; at 50,000 dense mentions that mutant passed the dense page.
+  // Thread CPU ceiling: linear scan takes <=200 ms locally; quadratic resplitting takes 2-50 s.
   const CPU_CEILING_MS = 1_500;
   const CEILING_PAGES = { copies: 5_000, mentions: 100_000 };
 

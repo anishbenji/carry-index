@@ -6,7 +6,6 @@ test("every desktop bag page stacks its four drawings with no switch, and the pa
   page,
 }) => {
   test.setTimeout(120_000);
-  // 900 px is the narrowest two-column card.
   for (const width of [900, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     for (const slug of Object.keys(DRAWINGS)) {
@@ -34,9 +33,7 @@ test("every desktop bag page stacks its four drawings with no switch, and the pa
         if (!bar) throw new Error("Missing drawing bar");
         return panel.getBoundingClientRect().bottom - bar.getBoundingClientRect().bottom;
       });
-      // A panel that stretched would stretch its bar, which is one row high.
       expect((await draw.locator(".fig-cap").boundingBox())?.height, `${where}: bar height`).toBeLessThanOrEqual(40);
-      // The panel's own bottom border is the 1 px below the bar.
       expect(Math.abs(below), `${where}: panel below its bar`).toBeLessThanOrEqual(1.5);
     }
   }

@@ -1,10 +1,3 @@
-/**
- * [slow] Independent review (Neon) N1, with the real pinned Vite: `new Worker(new URL("<file>", import.meta.url))` and
- * `new SharedWorker(...)` build the worker in a nested Rolldown run without a `?worker` id, so S4-1a's worker-import
- * refusal does not see them. The nested build's files still reach the watch list through the transform hook's
- * `addWatchFile` (S4-1b), so the build fails. These cases pin that: a worker in Kit code, and a public worker that
- * reads Kit data, each through a helper outside the public roots.
- */
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -35,8 +28,6 @@ function build(helper: string, files: Record<string, string>) {
       `  build: { outDir: "dist", emptyOutDir: true, rollupOptions: { input: "src/main.js" } } };`,
     ].join("\n"),
   });
-  // The only finding is the fixture config's import of the plugin from outside the temp repository (N16); the
-  // shared-helper route itself is not seen by the source scan.
   expect(findPrivateImports(repo.root)).toEqual([{ file: "apps/web/vite.config.mjs", line: 1, specifier: PLUGIN }]);
   const result = spawnSync(VITE, ["build", "--config", join(repo.root, "apps/web/vite.config.mjs")], {
     cwd: join(repo.root, "apps/web"),

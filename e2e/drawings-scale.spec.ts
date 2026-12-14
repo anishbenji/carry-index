@@ -1,54 +1,14 @@
-import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { loadDrawings } from "../apps/web/build/drawings.ts";
 import { DRAWING_PAIR_WIDTH, drawingScales } from "../apps/web/src/drawing-scale.ts";
 import type { View } from "../apps/web/src/drawings.ts";
 import { BODY_BOXES, DRAWINGS, SCALED_VIEWS } from "../apps/web/src/drawings.ts";
-import type { PublicModel } from "../packages/schema/src/public.ts";
+import { exportedDrawingSets, exportedModels } from "./drawing-catalogue.ts";
 import { backpackCards } from "./drawing-scroll.ts";
 
-/**
- * The drawings' body corrections as rendered (brief 36), in every project: on each listing card and each bag page, the
- * front view's body base sits on the side view's base line within half a pixel, measured where both are drawn on the
- * page when they share a row (an image's body base: its drawn top plus the box's bottom share of its drawn height). The
- * back view, in the card's other pair, is compared with the side view by how far its base stands above the bottom of its
- * own layout box, as is a front view on a row of its own. Each corrected view's body (`SCALED_VIEWS`) is drawn the
- * side view's height within 1.5 %. The ¾ views carry no box and are not checked. Before any comparison, each card and
- * bag page must draw exactly the boxed views the build gives that model, so a page that stops drawing one fails here
- * rather than being skipped.
- * On the listing, each card's side view also stands beside its front, at the first build's published height to the
- * listing's one scale.
- */
-
 const LISTING = "/uhmwpe-backpacks";
-const REPO = fileURLToPath(new URL("../", import.meta.url));
-
-/**
- * The models the catalogue export gives the build, each with its approved drawings: the exporter run as the build runs
- * it, into a fresh temporary folder that is removed afterwards.
- */
-function exportedModels(): readonly PublicModel[] {
-  const dir = mkdtempSync(join(tmpdir(), "cj-e2e-export-"));
-  try {
-    const out = join(dir, "catalogue.json");
-    const run = spawnSync("bun", [`${REPO}packages/pipeline/src/cli/export.ts`, out], {
-      stdio: ["ignore", "ignore", "inherit"],
-    });
-    if (run.status !== 0) throw new Error("the catalogue export failed (see above)");
-    return (JSON.parse(readFileSync(out, "utf8")) as { models: PublicModel[] }).models;
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
-}
-
-/** The drawing sets the build makes: the catalogue export's approved views, read by the build's own loader. */
 const MODELS = exportedModels();
-const SETS = loadDrawings(REPO, MODELS).sets;
+const SETS = exportedDrawingSets();
 const BAND_SCALE = drawingScales(MODELS, SETS)["backpack:0"];
 interface DrawingGeometry {
   src: string | null;
@@ -110,11 +70,6 @@ test("both listings show every exported view at the same scale", async ({ page }
     }
 });
 
-/**
- * Which of `views` the build gives `slug` that carry a body box, sorted: the views its card or bag page must draw and
- * this spec measures. None for a model without a drawing set (a refused front or side view), and never a view the
- * catalogue refuses.
- */
 function boxedViews(slug: string, views: readonly View[]): View[] {
   const code = DRAWINGS[slug];
   const set = SETS[slug];
@@ -122,27 +77,17 @@ function boxedViews(slug: string, views: readonly View[]): View[] {
   return views.filter((view) => set[view] && BODY_BOXES[code]?.[view]).sort();
 }
 
-/** The views measured, sorted, to compare with `boxedViews`. */
 const drawn = (measured: readonly Measured[]): View[] => measured.map((m) => m.view).sort();
 
 interface Measured {
   view: "front" | "side" | "back" | "iso";
-  /** The body's height on screen, CSS px. */
   body: number;
-  /** How far the body base sits above the bottom of the image's layout box (its place before any shift), CSS px. */
   lift: number;
-  /** The body base's position on the page as drawn (shift included), CSS px from the top of the document. */
   base: number;
-  /** The image's layout box on the page, top and bottom (to tell whether two images share a row). */
   top: number;
   bottom: number;
 }
 
-/**
- * Each visible drawing in `scope` that has a body box, measured from its drawn and layout boxes. Every image in the
- * page is loaded and the fonts are in first, and all of `scope`'s images are read in one pass, so a reflow above (a
- * late image or font) cannot move one image between the readings of two.
- */
 async function measure(scope: Locator, code: string): Promise<Measured[]> {
   const page = scope.page();
   await page.evaluate(async () => {
@@ -155,14 +100,12 @@ async function measure(scope: Locator, code: string): Promise<Measured[]> {
     const out = [];
     for (const el of els as HTMLImageElement[]) {
       if (!el.checkVisibility()) continue;
-      // By file, not alt text: a listing card's drawings are illustrations with an empty alt.
       const view = /-sketch-(front|side|back|iso)\.svg\?v=[0-9a-f]{6}$/.exec(el.getAttribute("src") ?? "")?.[1];
       if (view !== "front" && view !== "side" && view !== "back" && view !== "iso") continue;
       const box = boxes[view];
       if (!box) continue;
       const [top, bottom, [, , , height]] = box;
       const drawn = el.getBoundingClientRect();
-      // The layout box: where the image sits with its shift (a CSS translate) taken off.
       const shift = el.style.translate;
       el.style.translate = "none";
       const layout = el.getBoundingClientRect();
@@ -182,13 +125,8 @@ async function measure(scope: Locator, code: string): Promise<Measured[]> {
   return read as Measured[];
 }
 
-/** Two layout boxes share a row when their vertical extents overlap. */
 const sameRow = (a: Measured, b: Measured) => a.top < b.bottom && b.top < a.bottom;
 
-/**
- * Checks the views in `pair` (the side view and the views drawn beside it) and `other` (the card's back, in the other
- * pair) against the side view, and returns how many were compared by their position on the page.
- */
 function check(pair: Measured[], other: Measured[], code: string, where: string): number {
   const side = pair.find((m) => m.view === "side");
   if (!side) return 0;
@@ -209,10 +147,6 @@ function check(pair: Measured[], other: Measured[], code: string, where: string)
   return placed;
 }
 
-/**
- * Checks one drawing panel, its front and side pair and then, by its views switch, its back view, and returns how many
- * views were compared by their position on the page.
- */
 async function checkDrawing(draw: Locator, slug: string, code: string, where: string): Promise<number> {
   const frontSide = await measure(draw.locator(".v-fs"), code);
   expect(drawn(frontSide), `${where} ${code}: the boxed front and side views drawn`).toEqual(
@@ -220,11 +154,9 @@ async function checkDrawing(draw: Locator, slug: string, code: string, where: st
   );
   const toggle = draw.locator(".vsw input");
   if (await toggle.isVisible()) await toggle.check();
-  // The back view is compared with the side view's measurement: on a phone the switch shows one pair at a time.
   const back = (await measure(draw.locator(".v-bi"), code)).filter((m) => m.view === "back");
   expect(drawn(back), `${where} ${code}: the boxed back view drawn`).toEqual(boxedViews(slug, ["back"]));
   const placed = check(frontSide, back, code, where);
-  // A shifted back view's translated bottom must clear the "Back" label beneath it (36 independent, P3).
   const gaps = await draw.locator(".v-bi .vw").evaluateAll((views) =>
     views.map((view) => {
       const img = view.querySelector("img");
@@ -249,10 +181,6 @@ async function cards(page: Page): Promise<string[]> {
   return page.locator("li.card").evaluateAll((els) => els.map((e) => e.getAttribute("data-model") ?? ""));
 }
 
-/**
- * Checks that a listing card's front and side views share a row and are drawn at one factor of their `width` (so to
- * one scale; each height follows its drawing's own aspect ratio), and returns that factor.
- */
 async function beside(draw: Locator, where: string): Promise<number> {
   const views = await draw.locator(".v-fs .vw").evaluateAll((els) =>
     els.map((view) => {
@@ -274,8 +202,6 @@ test("each illustrated listing card draws its side view beside the front, to the
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   let placed = 0;
-  // Each to-scale card's side view: its drawn height and its first build's published height. The side view carries no
-  // body correction, so its height is that published height at the listing's one scale.
   const scaled: [px: number, mm: number, slug: string][] = [];
   for (const slug of await cards(page)) {
     const code = DRAWINGS[slug];
@@ -311,7 +237,6 @@ test("each illustrated listing card draws its side view beside the front, to the
       scaled.push([Number(await pair.nth(1).getAttribute("height")), mm, slug]);
     }
   }
-  // At least one front view was compared with its side view where both are drawn, so the check is never vacuous.
   expect(placed).toBeGreaterThan(0);
   expect(scaled.length).toBeGreaterThan(1);
   const pxPerMm = scaled.reduce((sum, [px]) => sum + px, 0) / scaled.reduce((sum, [, mm]) => sum + mm, 0);
@@ -319,7 +244,6 @@ test("each illustrated listing card draws its side view beside the front, to the
     expect(Math.abs(px - mm * pxPerMm), `${slug}: side to scale`).toBeLessThanOrEqual(1);
 });
 
-// The fluid shared factor is checked at the former breakpoint edges and the owner's phone widths.
 for (const width of [320, 359, 375, 390, 393, 430]) {
   test(`at ${width} px each listing card's side view stays beside its front, every card at one factor`, async ({
     page,
@@ -349,8 +273,7 @@ for (const width of [320, 359, 375, 390, 393, 430]) {
       factors.set(slug, await beside(draw, `${width} px card ${code}`));
       if (width === 390 || width === 430) {
         if (!BAND_SCALE) throw new Error("Missing backpack band");
-        // Sheet borders 3px, inner gutters 40px, card borders 2px, drawing padding 24px,
-        // and strip padding plus pair gap 60px leave the shared drawing width.
+        // 129 px = sheet borders (3) + inner gutters (40) + card borders (2) + drawing padding (24) + strip/gap (60).
         const expected = Math.max(BAND_SCALE.minimumZoom, (width - 129) / DRAWING_PAIR_WIDTH);
         expect(factors.get(slug), `${width}px ${slug}: absolute band factor`).toBe(Math.round(expected * 100) / 100);
       }
@@ -366,7 +289,6 @@ test("each bag page's front, side and back views stand their bodies on one base 
   let placed = 0;
   for (const [slug, code] of Object.entries(DRAWINGS)) {
     await page.goto(`/bags/${slug}`);
-    // The geometry finds each view by its file; a bag page's drawings are also named, each by its own view.
     const named = await page
       .locator(".spec-sheet .draw img")
       .evaluateAll((els) =>
@@ -445,13 +367,11 @@ for (const path of ["/backpacks", LISTING]) {
       expect(geometry.heights, label).toEqual(phone ? ["Front"] : ["Front", "Back"]);
       expect(geometry.overlaps, label).toEqual([]);
       expect(geometry.clearance, label).toBeGreaterThanOrEqual(0);
-      // The strip scrolls on phones, so it cuts off anything that starts outside it.
       expect(geometry.room, `${label}: the height line starts inside the strip`).toBeGreaterThanOrEqual(0);
       if (phone) {
         expect(spread(geometry.row), label).toBeLessThanOrEqual(1);
         expect(Math.abs(geometry.iso - geometry.footprint), label).toBeLessThanOrEqual(1);
       } else {
-        // Like the front's, the back's height line stands at the foot of the image box.
         expect.soft(Math.abs(geometry.end), label).toBeLessThanOrEqual(1);
         expect(Math.abs(geometry.length), label).toBeLessThanOrEqual(1);
         expect(Math.abs(geometry.iso - geometry.mean), label).toBeLessThanOrEqual(1);

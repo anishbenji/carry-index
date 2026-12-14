@@ -170,11 +170,6 @@ const MODELS: PublicModel[] = [
   },
 ];
 
-/**
- * A synthetic public catalogue export: made-up makers, bags and sources, two models, three builds. The section listing
- * leaves out the light build, as if its shell material were out of the section. The second model has no made-in, no
- * opening, laptop or claims, so the pages' handling of missing fields is covered.
- */
 export const CATALOGUE: PublicCatalogue = {
   section: {
     id: "uhmwpe-backpacks",
@@ -211,7 +206,6 @@ export const CATALOGUE: PublicCatalogue = {
   },
 };
 
-/** What a bag page takes from the whole catalogue, as `sitePages` gives it. */
 export const FROM_CATALOGUE = {
   references: CATALOGUE.references,
   rank: listingRanks(CATALOGUE.listing).get("example-pack-30l"),

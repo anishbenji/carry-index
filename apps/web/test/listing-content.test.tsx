@@ -6,8 +6,6 @@ import { fabricNotePath } from "../src/listing-view.ts";
 import { BagPage, FAMILIES, ListingPage } from "../src/pages.tsx";
 import { CATALOGUE } from "./fixtures.ts";
 
-/** The listing content slice: the export's fields on the listing, from the synthetic catalogue. */
-
 function mount(view: () => JSX.Element): { root: HTMLElement; done: () => void } {
   const root = document.createElement("div");
   document.body.append(root);
@@ -59,7 +57,6 @@ describe("the hero", () => {
     withListing((root) => {
       const hero = root.querySelector(".hero");
       expect(text(hero?.querySelector(".thin"))?.length).toBeGreaterThan(0);
-      // The subtitle carries the intro: no second paragraph repeats the title and subtitle (voice review r4).
       expect(hero?.querySelector(".intro")).toBeNull();
       const jumps = [...(hero?.querySelectorAll(".jump a") ?? [])];
       expect(jumps.map((a) => [a.getAttribute("href"), a.textContent])).toEqual([
@@ -123,7 +120,6 @@ describe("the fabric section", () => {
   it("gives every linked fabric grade a bag card names a family card (D-12)", () => {
     const [first, ...rest] = CATALOGUE.models;
     if (!first) throw new Error("fixture has a model");
-    // One version uses both X and TX grades at each denier, the other uses two TX grades.
     const grades = [
       [
         { style: "ULTRA 400X", family: "ULTRA X" },
@@ -175,7 +171,6 @@ describe("the chart", () => {
       expect(dots.sort((a, b) => (a ?? "").localeCompare(b ?? ""))).toEqual([
         "dot c-structured",
         "dot c-ultralight",
-        // The heavier Example Pack build is main's smaller second dot (#17), in its model's class colour.
         "dot dot-2 c-ultralight",
       ]);
       expect([...root.querySelectorAll("#map .legend .lg")].map((s) => [s.className, s.textContent])).toEqual([
@@ -225,8 +220,6 @@ describe("a multi-build card", () => {
         "422 g lighter than Heavy (812 g against 1 234 g)",
         "About the same weight as the nylon version (812 g, converted from the maker’s pounds)",
       ]);
-      // Units rule 2 (ADR-0052): a conversion is marked in the unit system that shows it. Metric shows the other
-      // build's grams, converted from the maker's pounds; imperial shows the maker's own pounds, so it has no note.
       expect(texts(light?.querySelectorAll(".gl-o .u-m") ?? [])).toEqual([", converted from the maker’s pounds"]);
       expect(texts(light?.querySelectorAll(".gl-o .u-i") ?? [])).toEqual([]);
       expect(texts(heavy?.querySelectorAll("p") ?? [])).toEqual([
@@ -324,7 +317,6 @@ describe("a multi-build card", () => {
       const c = root.querySelector(".spec-sheet > .card");
       expect(c?.textContent).not.toContain("other versions");
       const line = c?.querySelector(".pc.for li .sup");
-      // The version follows its own source's link, outside it; the other source has none.
       expect(texts(line?.querySelectorAll("a") ?? [])).toEqual(["Example Reviews", "Sample Video (YouTube)"]);
       expect(line?.lastChild?.textContent).toBe(" – Heavy version");
       expect(line?.textContent?.indexOf("Example Reviews –")).toBe(-1);
@@ -341,7 +333,6 @@ describe("a multi-build card", () => {
         [FULL_SET.front.src, ""],
         [FULL_SET.side.src, ""],
       ]);
-      // The two builds differ in size, so each dimension has one label per build, following the build switch.
       expect(
         [...(draw?.querySelectorAll(".dh [data-bp]") ?? [])].map((s) => [s.getAttribute("data-bp"), text(s)]),
       ).toEqual([
@@ -352,7 +343,6 @@ describe("a multi-build card", () => {
       ]);
       expect(texts(draw?.querySelectorAll(".dw") ?? [])).toEqual(["28 cm30 cm", "13 cm deep20 cm deep", "28 cm30 cm"]);
       expect(draw?.querySelector('.dh [data-unit="mm"]')?.getAttribute("data-v")).toBe("457");
-      // Each version's line has its own length, at the first version's height scale.
       const height = Number(draw?.querySelector(".dh svg")?.getAttribute("height"));
       const widths = [...(draw?.querySelectorAll(".view-front .dw [data-bp]") ?? [])].map((label) => {
         const mm = Number(label.querySelector("[data-v]")?.getAttribute("data-v"));
@@ -360,12 +350,10 @@ describe("a multi-build card", () => {
       });
       expect(widths).toHaveLength(2);
       for (const off of widths) expect(Math.abs(off)).toBeLessThanOrEqual(0.05);
-      // The caption says what the drawing is; the fabric is named once, in each build's Fabric tile.
       expect(texts(draw?.querySelectorAll(".fig-cap > span") ?? [])).toEqual(["Sketch · to scale"]);
       const fabricTiles = [...(card(root, "example-pack-30l")?.querySelectorAll(".bp") ?? [])].map((pane) =>
         [...pane.querySelectorAll(".specs > div")].find((cell) => text(cell.querySelector("dt")) === "Fabric"),
       );
-      // Each build's own grade, linked to its fabric note; the maker's wording is not shown.
       expect(fabricTiles.map((tile) => text(tile?.querySelector("dd")))).toEqual(["ULTRA 200X", "ULTRA 400X"]);
       expect(fabricTiles.map((tile) => tile?.querySelector("dd a")?.getAttribute("href"))).toEqual([
         "/fabrics/ultra",
@@ -379,7 +367,6 @@ describe("a multi-build card", () => {
 describe("the drawing's dimension rules follow the chosen build (r19, P3)", () => {
   const [multi, single] = CATALOGUE.models;
   if (!multi || !single) throw new Error("fixture has two models");
-  // The card lists the lightest build (Light) first and the Heavy build second.
   const withSizes = (light: boolean, heavy: boolean) => ({
     ...multi,
     builds: multi.builds.map((b) =>
@@ -456,7 +443,6 @@ describe("a single-build card with missing fields", () => {
         "Weight",
         "Grams / litreLitres / pound",
         "H × W × D",
-        // The grade from the listed shell fabric.
         "Fabric",
         "Price checked",
       ]);
@@ -464,13 +450,11 @@ describe("a single-build card with missing fields", () => {
       const fabric = [...(c?.querySelectorAll(".specs > div") ?? [])].find(
         (cell) => text(cell.querySelector("dt")) === "Fabric",
       );
-      // A grade with no fabric note of its own is plain text.
       expect(text(fabric?.querySelector("dd"))).toBe("Example Laminate");
       expect(fabric?.querySelector("a")).toBeNull();
       expect(text(c?.querySelector(".specs div:nth-child(2) dd"))).toBe(
         "950 g unverified converted from the maker’s pounds",
       );
-      // With no source, the metric-only conversion note hides in imperial mode; "unverified" does not.
       expect(texts(c?.querySelectorAll(".specs div:nth-child(2) dd .sub.u-m") ?? [])).toEqual([
         "converted from the maker’s pounds",
       ]);
@@ -501,7 +485,6 @@ describe("outbound links", () => {
         expect(a.getAttribute("rel")).toBe("noopener");
         expect(a.classList.contains("ext"), a.outerHTML).toBe(true);
         const name = a.getAttribute("aria-label") ?? text(a) ?? "";
-        // The visible text is part of the name (WCAG 2.5.3), and no name is a bare arrow.
         expect(name.startsWith(text(a) ?? "∅"), a.outerHTML).toBe(true);
         expect(name.length).toBeGreaterThan(3);
       }
@@ -539,14 +522,11 @@ describe("the listing controls", () => {
     ));
     try {
       expect(root.querySelector('[data-sort-select] option[value="price-asc"]')).toBeNull();
-      // The table still shows each price (column 6) but marks none best or weakest across currencies.
       expect(root.querySelector("#table td.best:nth-child(6), #table td.worst:nth-child(6)")).toBeNull();
-      // Numeric column headings carry `num` so alignment follows the column, not its table position.
       const numHeads = [...root.querySelectorAll("#table thead th.num")].map((th) =>
         text(th.querySelector(".sort-txt") ?? th),
       );
       expect(numHeads).toEqual(["Volume", "Weight", "g/LL/lb", "Price", "Laptop"]);
-      // Nor can the table be sorted by Price: raw amounts in different currencies do not compare.
       const price = [...root.querySelectorAll("#table thead th")].find(
         (th) => text(th.querySelector(".sort-txt") ?? th) === "Price",
       );
@@ -594,8 +574,6 @@ describe("converted figures", () => {
       const size = spec("H × W × D")?.querySelector("dd");
       expect(text(weight)).toBe("812 g converted from the maker’s pounds");
       expect(text(size)).toBe("46 cm × 28 cm × 13 cm converted from the maker’s inches");
-      // The metric figures are ours, so metric marks them converted; imperial shows the maker's own pounds and
-      // inches, so it marks nothing.
       for (const [dd, unit] of [
         [weight, "pounds"],
         [size, "inches"],
@@ -604,8 +582,6 @@ describe("converted figures", () => {
         expect(dd?.querySelector(".u-i")).toBeNull();
         expect(dd?.querySelector("a.ext")).toBeNull();
       }
-      // At a glance, every comparison line against a converted build says so in metric, and reads "About" there; in
-      // imperial, which shows the maker's own pounds, no line carries a conversion note.
       const others = [...(card(root, "example-pack-30l")?.querySelectorAll(".ataglance .gl-o") ?? [])];
       expect(others.length).toBeGreaterThan(0);
       for (const line of others) {

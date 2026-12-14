@@ -1,8 +1,3 @@
-/**
- * `headerValues`: the values a `_headers` file has the Workers asset server send for one header on one URL, as the
- * asset worker's rules engine matches rules (wrangler-dist/cli.js:221946) and `attachHeaders` applies them
- * (cli.js:372124). The Lighthouse gate compares a measured page's `X-Robots-Tag` with it.
- */
 import { describe, expect, test } from "vitest";
 import { headerValues } from "../src/headers.ts";
 
@@ -27,7 +22,6 @@ describe("headerValues", () => {
     ]) {
       expect(headerValues(SITE, url, "X-Robots-Tag")).toEqual([]);
     }
-    // A host placeholder is one label, so each host rule matches its own depth of workers.dev host and no other.
     expect(headerValues(SITE, "https://site.example.workers.dev/fabrics", "x-robots-tag")).toEqual(["noindex"]);
     expect(headerValues(SITE, "https://example.workers.dev/", "x-robots-tag")).toEqual(["noindex"]);
     expect(headerValues(SITE, "https://v1.site.example.workers.dev/", "x-robots-tag")).toEqual([]);

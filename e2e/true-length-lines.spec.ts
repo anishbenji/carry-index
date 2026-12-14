@@ -9,7 +9,6 @@ const CENTRES = Object.fromEntries(
   ]),
 );
 
-/** Every width and depth line on show, against the height line's scale and the body's measured middle. */
 function lines(centres: typeof CENTRES) {
   return [...document.querySelectorAll(".draw .dw")]
     .filter((rule) => rule.checkVisibility())
@@ -30,7 +29,6 @@ function lines(centres: typeof CENTRES) {
       label.setStartBefore(text);
       const words = label.getBoundingClientRect();
       const box = image.getBoundingClientRect();
-      // Each neighbour's line and label on their own: the box around both holds empty space beside the label.
       const near = [...draw.querySelectorAll(".dim, .vlab")]
         .filter((el) => el !== rule && el.checkVisibility({ visibilityProperty: true }) && !view.contains(el))
         .flatMap((el) => {
@@ -41,7 +39,6 @@ function lines(centres: typeof CENTRES) {
             words.selectNodeContents(value.parentElement);
             words.setStartBefore(value);
           }
-          // The height line is its rule's border; a width line is an `svg`.
           const drawn = el.matches(".dh") ? [el] : [...el.querySelectorAll("svg")];
           return [words, ...drawn].map((part) => part.getBoundingClientRect());
         });
@@ -81,7 +78,6 @@ function check(found: readonly Line[], context: string) {
 test("every width and depth line is as long as the size it states and sits under the body", async ({ page }, info) => {
   test.setTimeout(120_000);
   await page.setViewportSize({ width: info.project.name.startsWith("phone") ? 390 : 1280, height: 900 });
-  // The lines must not wait for a drawing.
   await page.route("**/drawings/**", (route) => route.abort());
   const slugs = new Set(Object.keys(DRAWINGS));
   for (const path of ["/backpacks", "/uhmwpe-backpacks"]) {

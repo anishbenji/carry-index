@@ -3,11 +3,6 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { gotoReady, watch } from "./ready.ts";
 
-/**
- * The fabric notes, glossary, about and sources pages, and the crawler files. Every test but the one tagged `@once`
- * runs in both colour schemes at desktop and phone sizes (playwright.config.ts).
- */
-
 const CONTENT = [
   "/fabrics",
   "/fabrics/ultra",
@@ -46,7 +41,6 @@ test("sitemap.xml lists home, the listing, every public bag page and every conte
   const locs = [...(await response.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1] ?? "");
   for (const loc of locs) expect(loc.startsWith(`${ORIGIN}/`), loc).toBe(true);
   const paths = locs.map((loc) => loc.slice(ORIGIN.length));
-  // Every public bag page, from the sources page's links to every model (the listing shows only the section's builds).
   await page.goto("/sources");
   const bags = await page
     .locator('main a[href^="/bags/"]')
@@ -66,7 +60,6 @@ test("/.well-known/security.txt is served as UTF-8 plain text, names its own can
 }, async ({ request }) => {
   const response = await request.get("/.well-known/security.txt");
   expect(response.status()).toBe(200);
-  // RFC 9116 section 3: text/plain with a UTF-8 charset.
   expect(response.headers()["content-type"]).toMatch(/^text\/plain;\s*charset=utf-8$/i);
   const lines = (await response.text()).split("\n");
   expect(lines.map((line) => line.split(":")[0])).toEqual([
@@ -78,7 +71,6 @@ test("/.well-known/security.txt is served as UTF-8 plain text, names its own can
     "Policy",
     "",
   ]);
-  // GitHub's private vulnerability reporting first, then the public contact alias (ADR-0033).
   expect(lines[0]).toBe("Contact: https://github.com/anishbenji/carry-index/security/advisories/new");
   expect(lines[1]).toBe("Contact: mailto:hello@carryjournal.com");
   expect(lines[4]).toBe(`Canonical: ${ORIGIN}/.well-known/security.txt`);
@@ -93,9 +85,6 @@ test("each content page loads with only the shared header's scripts, one h1, hea
   for (const path of CONTENT) {
     const response = await page.goto(path);
     expect(response?.status(), path).toBe(200);
-    // The shared v29 header brings the boot snippet (inline) and the controls module (hashed, same origin).
-    // The boot snippet imports the module once the page has loaded and painted (ADR-0051), so wait for it; it uses
-    // `import()`, not a <script> element, whose `src` Trusted Types refuses, so the page keeps one script element.
     const scriptFiles = () =>
       page.evaluate(() =>
         performance
@@ -118,7 +107,6 @@ test("each content page loads with only the shared header's scripts, one h1, hea
   expect(problems).toEqual([]);
 });
 
-/** The relative luminance (0 to 1) of the body's background. */
 const bodyLuminance = async (page: Page): Promise<number> => {
   const [r = 0, g = 0, b = 0] = await page.evaluate(() =>
     (getComputedStyle(document.body).backgroundColor.match(/\d+/g) ?? []).map(Number),
@@ -126,7 +114,6 @@ const bodyLuminance = async (page: Page): Promise<number> => {
   return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
 };
 
-// Notes initialise the footer’s saved units and use the lightweight theme controls.
 test("on a fabric note the boot snippet follows the system theme, keeps the theme button's choice, and the page is complete with scripts off", async ({
   browser,
   page,
@@ -140,18 +127,15 @@ test("on a fabric note the boot snippet follows the system theme, keeps the them
   expect(inline).toContain("cj-units");
   await expect(page.locator("[data-units-set]")).toHaveCount(0);
 
-  // No saved choice: no data-theme, and the system colour scheme wins.
   expect(await theme()).toBeUndefined();
   expect((await bodyLuminance(page)) < 0.2).toBe(systemDark);
 
-  // The header's one theme button cycles Auto, Light, Dark; pick the one the system is not.
   const wanted = systemDark ? "light" : "dark";
   for (let press = 0; press < 3 && (await theme()) !== wanted; press++)
     await page.locator("[data-theme-cycle]").click();
   expect(await theme()).toBe(wanted);
   expect((await bodyLuminance(page)) < 0.2).toBe(!systemDark);
 
-  // The snippet applies the saved choice by DOMContentLoaded, on this note and on another notes page.
   for (const path of [NOTE, "/glossary"]) {
     await page.goto(path, { waitUntil: "domcontentloaded" });
     expect(await theme(), path).toBe(wanted);
@@ -159,7 +143,6 @@ test("on a fabric note the boot snippet follows the system theme, keeps the them
   await page.goto(NOTE);
   expect((await bodyLuminance(page)) < 0.2).toBe(!systemDark);
 
-  // Back to Auto: the choice is cleared and the system colour scheme wins again.
   for (let press = 0; press < 3 && (await theme()) !== undefined; press++) {
     await page.locator("[data-theme-cycle]").click();
   }
@@ -168,7 +151,6 @@ test("on a fabric note the boot snippet follows the system theme, keeps the them
   expect(await theme()).toBeUndefined();
   expect((await bodyLuminance(page)) < 0.2).toBe(systemDark);
 
-  // Scripts off: the same text, in the system colour scheme.
   const context = await browser.newContext({ javaScriptEnabled: false, colorScheme: systemDark ? "dark" : "light" });
   try {
     const off = await context.newPage();
@@ -190,14 +172,12 @@ test("every same-site link on the content pages resolves, to an element when it 
     const origin = new URL(page.url()).origin;
     const hrefs = await page.locator("a[href]").evaluateAll((links) => links.map((a) => a.getAttribute("href") ?? ""));
     for (const href of hrefs) {
-      // Same-site only when the browser resolves it to this origin (security review P2: `/\\host` is not).
       const url = new URL(href, page.url());
       if (url.origin === origin) {
         const anchors = internal.get(url.pathname) ?? new Set<string>();
         if (url.hash) anchors.add(decodeURIComponent(url.hash.slice(1)));
         internal.set(url.pathname, anchors);
       } else if (path === "/about" && href === "mailto:hello@carryjournal.com") {
-        // The public contact alias (ADR-0033) is the one mailto: link on the content pages.
         sawContactMailto = true;
       } else {
         expect(href, `${path}: ${href}`).toMatch(/^https:\/\/[^/\\]/);
@@ -241,7 +221,6 @@ test("the fabric notes nav links to every sheet in order, and the hub's sources 
   for (const href of own) expect(href).toMatch(/^#src-\d+$/);
 });
 
-// One test per content page, so each axe run has the whole test timeout on a busy machine.
 for (const path of CONTENT) {
   test(`axe finds no WCAG 2.2 AA or best-practice violation on ${path}`, async ({ page }) => {
     await gotoReady(page, path);
@@ -258,12 +237,13 @@ test("the keyboard reaches every link and control on a note, the about page and 
 }) => {
   for (const path of ["/fabrics/graflyte", "/about", "/sources"]) {
     await gotoReady(page, path);
-    const expected = await page.locator("a[href], [tabindex='0'], button, select").evaluateAll((els) =>
-      els
-        // The shared header's theme and units controls, revealed by the controls script, are in the order too.
-        .filter((el) => el.checkVisibility({ checkVisibilityCSS: true }))
-        .map((el) => el.getAttribute("href") ?? `${el.tagName}:${el.getAttribute("aria-label") ?? el.textContent}`),
-    );
+    const expected = await page
+      .locator("a[href], [tabindex='0'], button, select")
+      .evaluateAll((els) =>
+        els
+          .filter((el) => el.checkVisibility({ checkVisibilityCSS: true }))
+          .map((el) => el.getAttribute("href") ?? `${el.tagName}:${el.getAttribute("aria-label") ?? el.textContent}`),
+      );
     const reached: (string | null)[] = [];
     for (let i = 0; i < expected.length; i++) {
       await page.keyboard.press("Tab");
@@ -284,8 +264,6 @@ test("the keyboard reaches every link and control on a note, the about page and 
   }
 });
 
-// #85: a note's sections sit in `section.part` boxes the browser lays out late. With every box laid out, taking the
-// wrappers away must move nothing, so the wrappers' gutters and margins change no reader's layout.
 test("a fabric note's section wrappers move no box at 320 and 1350 px", async ({ page }) => {
   for (const width of [320, 1350]) {
     await page.setViewportSize({ width, height: 800 });
@@ -330,7 +308,7 @@ test("no content page scrolls sideways at 320 px wide with the text size at 200%
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Page.setFontSizes", { fontSizes: { standard: 32 } });
   await gotoReady(page, "/");
-  // The first paint can use the fallback font. Warm the cache so the width check also covers Archivo.
+  // Warm font-display: optional Archivo so the width check covers the webfont, not just fallback.
   await page.evaluate(() => document.fonts.load("800 16px Archivo"));
   for (const path of ["/", ...CONTENT]) {
     await gotoReady(page, path);

@@ -1,8 +1,3 @@
-/**
- * [slow] The real apps/web build passes the gate: it runs the app's own pinned Vite into a temp folder (never the
- * checkout's dist/), then requires `_headers` in the output, `checkHeaders` clean, and the gate's `check` exit 0. Its
- * pages must also be exactly those in `data/published-addresses.json` (R2), so none disappears unnoticed.
- */
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
@@ -22,7 +17,6 @@ const WEB = join(REPO_ROOT, "apps", "web");
 const VITE = join(WEB, "node_modules", ".bin", "vite");
 const ADDRESSES = "data/published-addresses.json";
 
-/** What differs between the listed addresses and those of the built `files`; 404.html has no address of its own. */
 function addressProblems(listed: readonly string[], files: readonly string[]): string[] {
   const built = files.filter((file) => file !== "404.html").map(pageAddress);
   const lost = listed.filter((address) => !built.includes(address));
@@ -33,12 +27,10 @@ function addressProblems(listed: readonly string[], files: readonly string[]): s
   ];
 }
 
-/** The built pages under `root`: files only, so a folder named like a page doesn't count as one. */
 function builtPages(root: string): string[] {
   return listFiles(root).filter((file) => file.endsWith(".html"));
 }
 
-/** The short addresses the build's `_redirects` answers (ADR-0056), as page files; `/` and slash spellings are no promise. */
 function shortAddresses(root: string): string[] {
   const rules = readFileSync(join(root, "_redirects"), "utf8").trim().split("\n");
   return rules.flatMap((rule) => {
@@ -47,11 +39,6 @@ function shortAddresses(root: string): string[] {
   });
 }
 
-/**
- * The positive control's precondition (owner decision #22, 2026-11-28, option (a)): the sealed site is not vacuous
- * (it holds the listing page and at least one bag page), and the build-graph report lists every sealed page with the
- * sealed file's SHA-256. Returns what is wrong, empty when nothing is.
- */
 function pageCoverage(manifest: readonly ManifestEntry[], report: unknown): string[] {
   const problems: string[] = [];
   const pages = manifest.filter((entry) => entry.path.endsWith(".html"));
@@ -102,7 +89,7 @@ describe("the positive control's precondition (owner decision #22)", () => {
 });
 
 describe("[slow] the apps/web build passes the gate", () => {
-  // The build also writes beside its output folder, so that folder is inside the one deleted at the end.
+  // Build into a subfolder so sibling artefacts (.module-graph.json, .sheets) are removed by temp.cleanup().
   const temp = tempDir("cj-web-build-");
   const out = { root: join(temp.root, "client") };
   beforeAll(() => {

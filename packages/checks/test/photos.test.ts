@@ -8,7 +8,6 @@ import type { LiveClock } from "../src/live-size.ts";
 import { LIVE_FRESH_WINDOW_MS, rawFetch } from "../src/live-size.ts";
 import { PHOTO_DEADLINE_MS, photoProblems } from "../src/photos.ts";
 
-// Synthetic bytes standing for an image: nothing here decodes one.
 const BODY = Buffer.from("synthetic image bytes");
 const photo = (changes: Partial<Photo> = {}): Photo => ({
   bag: "pack",
@@ -33,7 +32,6 @@ const image =
     res.writeHead(status, { "content-type": type });
     res.end(body);
   };
-/** A clock that only sleeping moves, and how long it slept. */
 function fakeClock(): LiveClock & { slept: number } {
   const clock = {
     slept: 0,

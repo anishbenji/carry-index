@@ -1,13 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 
-/**
- * The fabric notes' figures (content/materials/figures, placed by `!figure` lines in the articles), in both colour
- * schemes at desktop and phone sizes (playwright.config.ts), and with the theme switched by hand to the other one.
- * Each laminate figure sits before its own layer list; only a run of `!figure` lines makes a row.
- */
-
-/** Each article's figures, in page order. The hub's six are held back: /fabrics has no room in its 14 kB budget. */
+// Hub's six figures are excluded: /fabrics has no room in its 14 kB edge budget.
 const FIGURES: Readonly<Record<string, readonly string[]>> = {
   "/fabrics/x-pac": ["x-pac-1", "x-pac-2"],
   "/fabrics/ecopak": ["ecopak-1", "ecopak-2"],
@@ -38,7 +32,6 @@ test("each article shows its figures in order; each loads at its reserved size w
   page,
 }) => {
   const problems = watchConsole(page);
-  // Layout shifts from the first paint on, with the elements that moved.
   await page.addInitScript(() => {
     const shifts: string[] = [];
     (window as unknown as { shifts: string[] }).shifts = shifts;
@@ -57,7 +50,6 @@ test("each article shows its figures in order; each loads at its reserved size w
     expect(response?.status(), path).toBe(200);
     expect(await figureNames(page), path).toEqual(names);
     const images = page.locator("main figure img");
-    // The box each image holds before it loads: from its width and height attributes, at their aspect ratio.
     const before = await images.evaluateAll((imgs) =>
       imgs.map((img) => {
         const box = img.getBoundingClientRect();
@@ -99,7 +91,6 @@ test("each article shows its figures in order; each loads at its reserved size w
   expect(problems).toEqual([]);
 });
 
-/** The figures that load at once: the first ones in an article's first section, which a large screen may show. */
 const EAGER: Readonly<Record<string, readonly string[]>> = {
   "/fabrics/x-pac": ["x-pac-1"],
   "/fabrics/ecopak": ["ecopak-1"],
@@ -133,8 +124,6 @@ test("a row of figures sits side by side at desktop width, each keeping its aspe
   const width = page.viewportSize()?.width ?? 0;
   test.skip(width < 1000, "a row of two laminates wraps on a phone, as it should");
   await page.goto("/fabrics/dcf");
-  // No shipped page has a row yet (the hub's weaves wait for room), so this one is built from two of the page's own
-  // figures in the markup MarkdownView renders for a row, under the real stylesheet.
   await page.evaluate(() => {
     const [a, b] = [...document.querySelectorAll("main figure")];
     if (!a || !b) throw new Error("dcf has fewer than two figures");
@@ -165,7 +154,6 @@ test("a row of figures sits side by side at desktop width, each keeping its aspe
 
 type Rgb = [number, number, number];
 
-/** A figure's colours, from its file: text fills, stroke colours (with their opacity) and fills, inheritance applied. */
 function svgColours(svg: string): { text: string[]; strokes: { colour: string; opacity: number }[]; fills: string[] } {
   const inherited = ["fill", "stroke", "stroke-opacity", "fill-opacity"];
   const stack: Record<string, string>[] = [
@@ -216,7 +204,6 @@ const contrast = (a: Rgb, b: Rgb) => {
 const over = (colour: Rgb, alpha: number, under: Rgb): Rgb =>
   colour.map((c, i) => Math.round(c * alpha + (under[i] ?? 0) * (1 - alpha))) as Rgb;
 
-/** Each colour as the page shows it: through the image's computed CSS filter, drawn by the browser itself. */
 async function throughFilter(page: Page, filter: string, colours: readonly Rgb[]): Promise<Rgb[]> {
   return page.evaluate(
     ([filter, colours]) => {
@@ -239,7 +226,6 @@ async function throughFilter(page: Page, filter: string, colours: readonly Rgb[]
   );
 }
 
-/** The page background behind the figures: the nearest ancestor with an opaque background colour. */
 const backgroundOf = (page: Page) =>
   page
     .locator("main figure img")
@@ -253,8 +239,7 @@ const backgroundOf = (page: Page) =>
       return [255, 255, 255];
     }) as Promise<Rgb>;
 
-// One test per article: the five articles in one test took 15 s at load 26 with the suite's workers and passed the
-// 30 s timeout at load 14-45.
+// One test per article to stay within the 30 s per-test timeout under parallel workers.
 for (const by of ["the system setting", "the theme switch"] as const) {
   for (const path of Object.keys(FIGURES)) {
     test(`figure text on ${path} meets 4.5:1 and lines 3:1 against the page in the theme set by ${by}`, async ({
@@ -265,7 +250,6 @@ for (const by of ["the system setting", "the theme switch"] as const) {
       let dark = systemDark;
       if (by === "the theme switch") {
         dark = !systemDark;
-        // The header's one theme button cycles Auto, Light, Dark; the choice is kept from page to page.
         const wanted = dark ? "dark" : "light";
         for (let press = 0; press < 3; press++) {
           if ((await page.evaluate(() => document.documentElement.dataset.theme)) === wanted) break;
@@ -274,10 +258,7 @@ for (const by of ["the system setting", "the theme switch"] as const) {
         expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe(dark ? "dark" : "light");
       }
       const background = await backgroundOf(page);
-      // The sheet is light in the light theme and dark in the dark one, whichever way it was chosen.
       expect(luminance(background) > 0.5, `${path} background`).toBe(!dark);
-      // Read every figure in one evaluate and push each figure's colours through its filter in one canvas pass: one
-      // round trip per colour batch made about 100 per run over all five articles.
       const imgs = await page
         .locator("main figure img")
         .evaluateAll((els) =>
@@ -289,7 +270,6 @@ for (const by of ["the system setting", "the theme switch"] as const) {
         const { text, strokes, fills } = svgColours(svg);
         expect(text.length + strokes.length, src).toBeGreaterThan(0);
         const surfaces = [...new Set(fills)].map(hex);
-        // A see-through line is checked as drawn on each surface in the figure (and the page), then shown.
         const drawn = strokes.map((stroke) =>
           [...surfaces, [255, 255, 255] as Rgb].map((under) => over(hex(stroke.colour), stroke.opacity, under)),
         );

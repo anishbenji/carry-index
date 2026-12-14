@@ -15,8 +15,7 @@ const OLD =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="7" height="7"><path d="M0 0H7V7Z"/></svg>';
 const oldAddress = drawingAddress(file.slice(1), OLD);
 
-// The built site behind a server of the test's own, which can serve an earlier build of it: Playwright's `route` turns
-// the browser's cache off, and the suite's server has one build.
+// Own HTTP server needed because Playwright's page.route disables the browser HTTP cache.
 let server: Server;
 let origin = "";
 let redrawn = false;
@@ -64,7 +63,6 @@ test("a reader with the old drawing in cache sees the new one on the next visit 
   const now = await shown();
   expect(now.src).toBe(address);
   expect(now.width).toBeGreaterThan(7);
-  // The old drawing is still in this reader's cache: asking for it again gets it without a request.
   expect(await page.evaluate(async (src) => (await fetch(src)).text(), oldAddress)).toBe(OLD);
   expect(drawingRequests).toEqual([oldAddress, address]);
 });

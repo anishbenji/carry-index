@@ -28,7 +28,6 @@ afterAll(() => {
   for (const dir of folders) rmSync(dir, { recursive: true, force: true });
 });
 
-/** A minimal valid built site with a page, headers, redirects and robots.txt. */
 function makeSite(overrides: Readonly<Record<string, string | null>> = {}): string {
   const dir = makeDir("cj-fp-site-");
   const files: Record<string, string | null> = {
@@ -71,7 +70,6 @@ describe("siteFingerprintFromManifest", () => {
   });
 });
 
-/** The deploy tag's digest of a site, from the same `seal` and `bundleFingerprint` the gate uses. */
 async function siteFingerprint(siteDir: string, worker: AssetsOnlyWorker = PUBLIC_SITE) {
   const sealed = await seal(siteDir, worker);
   if (!sealed.ok) return { ok: false as const, problems: sealed.problems };
@@ -230,7 +228,6 @@ describe("siteSnapshot, serialization, parsing and header normalization", () => 
   });
 
   it("normalizeHeaders does not slow down on many blank lines before a line that almost is the policy", () => {
-    // With a pattern that backtracks, the time doubles with each line: 26 of them took over 5 s.
     const text = `/*\n${"\t\t\n".repeat(26)}\tcontent-security-policy; x`;
     const started = performance.now();
     expect(normalizeHeaders(text)).toBe(text);
