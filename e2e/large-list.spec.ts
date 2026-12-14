@@ -283,7 +283,9 @@ for (const [how, late, near] of [
         }
         scrollBy({ top: -innerHeight / 3, behavior: "instant" });
       });
-      await expect.poll(() => page.evaluate(() => String(history.state))).toContain("place");
+      await expect
+        .poll(() => page.evaluate(() => Math.abs(Number(String(history.state).split(";")[3]) - scrollY)))
+        .toBeLessThan(1);
       const before = await top();
       await page.goto("about:blank");
       if (late) {
@@ -296,10 +298,9 @@ for (const [how, late, near] of [
         await page.addInitScript(() => {
           history.scrollRestoration = "manual";
           const to = Number(String(history.state).split(";")[3]) - 100;
-          let tries = 300;
           const put = () => {
             scrollTo({ top: to, behavior: "instant" });
-            if (Math.abs(scrollY - to) > 1 && --tries) requestAnimationFrame(put);
+            if (Math.abs(scrollY - to) > 1) requestAnimationFrame(put);
           };
           if (to > 0) put();
         });
