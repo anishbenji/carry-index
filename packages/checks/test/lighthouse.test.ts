@@ -1028,7 +1028,7 @@ describe("liveServerResponseRuleApplies", () => {
   it("partitions every measured page once across ci.yml's 4 legs and deploy-public.yml's 8 legs", () => {
     const readShards = (file: string): { index: number; total: number }[] => {
       const text = readFileSync(new URL(`../../../.github/workflows/${file}`, import.meta.url), "utf8");
-      const block = /\n  lighthouse:\n[\s\S]*?(?=\n  [a-z][\w-]*:|\s*$)/.exec(text)?.[0] ?? "";
+      const block = /\n {2}lighthouse:\n[\s\S]*?(?=\n {2}[a-z][\w-]*:|\s*$)/.exec(text)?.[0] ?? "";
       const list = /^\s+shard:\s*\[([^\]]+)\]/m.exec(block)?.[1] ?? "";
       return list
         .split(",")

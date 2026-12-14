@@ -40,10 +40,7 @@ export function checksFiles(): Record<string, Buffer> {
 
 type Files = Readonly<Record<string, string | Buffer | null>>;
 
-export function scratch({
-  withChecks = true,
-  install = withChecks,
-}: { withChecks?: boolean; install?: boolean } = {}) {
+export function scratch({ withChecks = true, install = withChecks }: { withChecks?: boolean; install?: boolean } = {}) {
   const root = mkdtempSync(join(tmpdir(), "cj-pre-push-test-"));
   const remote = join(root, "remote.git");
   const work = join(root, "work");

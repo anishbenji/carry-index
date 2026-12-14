@@ -28,7 +28,6 @@ const APPROVED_ACTIONS = new Set([
 
 const CACHE_ACTION_SHA = "55cc8345863c7cc4c66a329aec7e433d2d1c52a9";
 const CACHE_ALLOWED_JOBS = new Set(["ci.yml browser-tests", "ci.yml lighthouse"]);
-const CACHE_KEY = `pw-chromium-${"${{ runner.os }}"}-${"${{ env.PLAYWRIGHT_VERSION }}"}`;
 const CACHE_PATH = "~/.cache/ms-playwright";
 const CACHE_MISS_IF = "steps.playwright-cache.outputs.cache-hit != 'true'";
 const CACHE_SAVE_IF =
@@ -108,6 +107,7 @@ function job(fileName: string, name: string): Job {
 }
 
 const expr = (inner: string): string => `\${{ ${inner} }}`;
+const CACHE_KEY = `pw-chromium-${expr("runner.os")}-${expr("env.PLAYWRIGHT_VERSION")}`;
 
 const byName = (a: string, b: string): number => a.localeCompare(b);
 
@@ -1297,10 +1297,10 @@ describe("T10 the gate's private diagnostics never leave the runner (security-so
         const key = `${f.name} ${jobName}`;
         const cacheSteps = (body.steps ?? []).filter((s) => /actions\/cache\b/.test(s.uses ?? ""));
         if (CACHE_ALLOWED_JOBS.has(key)) {
-          expect(cacheSteps.map((s) => s.uses), key).toEqual([
-            `actions/cache/restore@${CACHE_ACTION_SHA}`,
-            `actions/cache/save@${CACHE_ACTION_SHA}`,
-          ]);
+          expect(
+            cacheSteps.map((s) => s.uses),
+            key,
+          ).toEqual([`actions/cache/restore@${CACHE_ACTION_SHA}`, `actions/cache/save@${CACHE_ACTION_SHA}`]);
         } else {
           expect(cacheSteps, key).toEqual([]);
         }
