@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { PublicModel } from "@cj/schema";
+import type { PublicCatalogue, PublicModel } from "@cj/schema";
 import type { CardNode } from "../../../packages/deploy/src/card-tree.ts";
 import { checkCard } from "../../../packages/deploy/src/card-tree.ts";
 import { filterModels } from "../src/directory.ts";
@@ -26,6 +26,17 @@ export const isBackpack = (model: PublicModel): boolean => model.category === "b
 /** The bags and versions `/backpacks/uhmwpe` lists. */
 export const uhmwpeBackpacks = (models: readonly PublicModel[]): PublicModel[] =>
   filterModels(models.filter(isBackpack), "?fabric=uhmwpe");
+
+/**
+ * The bags whose drawing rules the listing sheet holds. A large `/backpacks` has a sheet of its own, but a UHMWPE page
+ * still short enough for the listing sheet can show a bag the listing leaves out: one with another fabric in its shell.
+ */
+export function listingSheetBags({ models, listing }: Pick<PublicCatalogue, "models" | "listing">): PublicModel[] {
+  if (models.filter(isBackpack).length <= CARDS_IN_HTML) return models;
+  const uhmwpe = uhmwpeBackpacks(models);
+  if (uhmwpe.length > CARDS_IN_HTML) return listing;
+  return [...listing, ...uhmwpe.filter(({ slug }) => !listing.some((listed) => listed.slug === slug))];
+}
 
 /**
  * The large list's own rules, in the listing sheet only when there is one. With scripts on, and until it is clear that the

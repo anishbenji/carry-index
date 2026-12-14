@@ -1,7 +1,7 @@
 import type { PublicBuild, PublicModel } from "@cj/schema";
 import { render } from "@solidjs/web";
 import { afterEach, expect, it } from "vitest";
-import { uhmwpeBackpacks } from "../build/later-cards.ts";
+import { CARDS_IN_HTML, listingSheetBags, uhmwpeBackpacks } from "../build/later-cards.ts";
 import { sitePages } from "../build/site.ts";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { chartLayout, chartRules, chartSlotCss } from "../src/chart.ts";
@@ -85,4 +85,10 @@ it("draws each chart's lines at its own angles once the pages list different bag
       ],
     ),
   ).toBe(own([plain]));
+});
+
+it("keeps the drawing rules of a UHMWPE bag outside the listing once only the backpacks page is large", () => {
+  const others = Array.from({ length: CARDS_IN_HTML }, (_, n) => ({ ...nylon, slug: `nylon-${n}` }));
+  const bags = listingSheetBags({ models: [plain, mixed, ...others], listing: [plain] });
+  expect(bags.map(({ slug }) => slug)).toEqual(["plain", "mixed"]);
 });
