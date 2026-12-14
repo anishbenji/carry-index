@@ -11,7 +11,7 @@ import { SkipTarget } from "./SkipTarget.tsx";
  * The site's public contact alias (ADR-0033), the one email address the address scans allow (CI's and
  * `PUBLIC_CONTACT_ALIAS` in `packages/deploy/src/canary.ts`), written standalone with plain ASCII punctuation beside it.
  */
-const CONTACT_ALIAS = "hello@carryjournal.com";
+export const CONTACT_ALIAS = "hello@carryjournal.com";
 
 /**
  * The fabric notes (an article per sheet, ported from the mock's `materials/v1` pages into
