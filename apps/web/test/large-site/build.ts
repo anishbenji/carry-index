@@ -8,7 +8,7 @@ import { loadDrawings } from "../../build/drawings.ts";
 import { isBackpack, MAX_ON_PAGE } from "../../build/later-cards.ts";
 import { loadRenderer, staticSite } from "../../build/static-site.ts";
 import { drawingScales } from "../../src/drawing-scale.ts";
-import { BODY_BOXES, DRAWINGS, SCALED_VIEWS } from "../../src/drawings.ts";
+import { BODY_BOXES, BODY_CENTRES, DRAWINGS, SCALED_VIEWS } from "../../src/drawings.ts";
 import viteConfig from "../../vite.config.ts";
 import { syntheticCode, syntheticSlug } from "./names.ts";
 
@@ -57,6 +57,8 @@ for (let n = originals.length + 1; n <= Number(count); n++) {
   own(DRAWINGS)[syntheticSlug(n)] = copy;
   const boxes = BODY_BOXES[code];
   if (boxes) own(BODY_BOXES)[copy] = boxes;
+  const centres = BODY_CENTRES[code];
+  if (centres) own(BODY_CENTRES)[copy] = centres;
   const scaled = SCALED_VIEWS[code];
   if (scaled) own(SCALED_VIEWS)[copy] = scaled;
 }
