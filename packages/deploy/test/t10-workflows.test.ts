@@ -21,17 +21,8 @@ const APPROVED_ACTIONS = new Set([
   "astral-sh/setup-uv",
   "actions/upload-artifact",
   "actions/download-artifact",
-  "actions/cache/restore",
-  "actions/cache/save",
   "gitleaks/gitleaks-action",
 ]);
-
-const CACHE_ACTION_SHA = "55cc8345863c7cc4c66a329aec7e433d2d1c52a9";
-const CACHE_ALLOWED_JOBS = new Set(["ci.yml browser-tests", "ci.yml lighthouse"]);
-const CACHE_PATH = "~/.cache/ms-playwright";
-const CACHE_MISS_IF = "steps.playwright-cache.outputs.cache-hit != 'true'";
-const CACHE_SAVE_IF =
-  "github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.playwright-cache.outputs.cache-hit != 'true'";
 
 const GATE_DEPLOY = /^node packages\/deploy\/src\/bin\.ts deploy "?\$\{\{ runner\.temp \}\}\/[a-z-]+"?$/;
 
@@ -107,7 +98,6 @@ function job(fileName: string, name: string): Job {
 }
 
 const expr = (inner: string): string => `\${{ ${inner} }}`;
-const CACHE_KEY = `pw-chromium-${expr("runner.os")}-${expr("env.PLAYWRIGHT_VERSION")}`;
 
 const byName = (a: string, b: string): number => a.localeCompare(b);
 
@@ -613,7 +603,7 @@ describe("T10 actions are pinned and approved", () => {
     for (const { file: name, job, step } of steps) {
       const uses = step.uses ?? "";
       const where = `${name} ${job} ${uses}`;
-      const match = /^([\w.-]+\/[\w.-]+(?:\/[\w.-]+)?)@([0-9a-f]{40})$/.exec(uses);
+      const match = /^([\w.-]+\/[\w.-]+)@([0-9a-f]{40})$/.exec(uses);
       expect(match, where).not.toBeNull();
       expect(APPROVED_ACTIONS.has(match?.[1] ?? ""), where).toBe(true);
       const line = file(name)
@@ -1290,21 +1280,9 @@ describe("T10 the gate's private diagnostics never leave the runner (security-so
     }
   });
 
-  test("only ci.yml browser-tests and lighthouse cache Playwright Chromium, and no workflow sets the temp folder", () => {
+  test("no workflow caches anything or sets the temp folder", () => {
     for (const f of FILES) {
-      if (f.name !== "ci.yml") expect(f.text, f.name).not.toMatch(/actions\/cache\b/);
-      for (const [jobName, body] of Object.entries(f.workflow.jobs)) {
-        const key = `${f.name} ${jobName}`;
-        const cacheSteps = (body.steps ?? []).filter((s) => /actions\/cache\b/.test(s.uses ?? ""));
-        if (CACHE_ALLOWED_JOBS.has(key)) {
-          expect(
-            cacheSteps.map((s) => s.uses),
-            key,
-          ).toEqual([`actions/cache/restore@${CACHE_ACTION_SHA}`, `actions/cache/save@${CACHE_ACTION_SHA}`]);
-        } else {
-          expect(cacheSteps, key).toEqual([]);
-        }
-      }
+      expect(f.text, f.name).not.toMatch(/actions\/cache\b/);
       for (const env of [
         f.workflow.env,
         ...Object.values(f.workflow.jobs).flatMap((b) => [b.env, ...(b.steps ?? []).map((s) => s.env)]),
@@ -1318,85 +1296,6 @@ describe("T10 the gate's private diagnostics never leave the runner (security-so
       if (step.uses?.startsWith("actions/setup-node@")) expect(step.with?.["package-manager-cache"], where).toBe(false);
       if (step.uses?.startsWith("astral-sh/setup-uv@")) expect(step.with?.["enable-cache"], where).toBe(false);
       if (step.uses?.startsWith("oven-sh/setup-bun@")) expect(step.with?.["no-cache"], where).toBe(true);
-    }
-  });
-
-  test("Playwright browser cache is read-only on PRs, saved on main straight after install before repo code, and never in credentialed jobs", () => {
-    const pkg = JSON.parse(readFileSync(join(REPO_ROOT, "package.json"), "utf8")) as {
-      devDependencies?: Record<string, string>;
-    };
-    const pwVersion = pkg.devDependencies?.["@playwright/test"] ?? "";
-    expect(pwVersion).toMatch(/^\d+\.\d+\.\d+$/);
-    expect(String(file("ci.yml").workflow.env?.PLAYWRIGHT_VERSION)).toBe(pwVersion);
-
-    for (const jobName of ["browser-tests", "lighthouse"]) {
-      const body = job("ci.yml", jobName);
-      expect(body.environment, jobName).toBeUndefined();
-      expect(body.permissions, jobName).toStrictEqual(READ_ONLY);
-      expect(paths(body, /\bsecrets\b|\bvars\b|CLOUDFLARE_|github\.token|GITHUB_TOKEN/), jobName).toEqual([]);
-
-      const steps = body.steps ?? [];
-      const installDepsIdx = steps.findIndex((s) => s.run?.trim() === "bun install --frozen-lockfile --ignore-scripts");
-      const restoreIdx = steps.findIndex((s) => s.uses === `actions/cache/restore@${CACHE_ACTION_SHA}`);
-      const installBrowserIdx = steps.findIndex((s) =>
-        (s.run ?? "").includes("bun x playwright install --with-deps chromium"),
-      );
-      const saveIdx = steps.findIndex((s) => s.uses === `actions/cache/save@${CACHE_ACTION_SHA}`);
-      const buildIdx = steps.findIndex((s) => s.run?.trim() === "bun run build");
-
-      expect(installDepsIdx, jobName).toBeGreaterThan(-1);
-      expect(restoreIdx, jobName).toBe(installDepsIdx + 1);
-      expect(installBrowserIdx, jobName).toBe(restoreIdx + 1);
-      expect(saveIdx, jobName).toBe(installBrowserIdx + 1);
-      expect(buildIdx, jobName).toBe(saveIdx + 1);
-
-      const restore = steps[restoreIdx] as Step;
-      const installBrowser = steps[installBrowserIdx] as Step;
-      const save = steps[saveIdx] as Step;
-
-      expect(restore.id, jobName).toBe("playwright-cache");
-      expect(restore.if, jobName).toBeUndefined();
-      expect(restore.with, jobName).toStrictEqual({ path: CACHE_PATH, key: CACHE_KEY });
-
-      expect(installBrowser.if, jobName).toBe(CACHE_MISS_IF);
-      expect(
-        evaluate(installBrowser.if ?? "", {
-          needsSucceeded: true,
-          cancelled: false,
-          context: { "steps.playwright-cache.outputs.cache-hit": "true" },
-        }),
-      ).toBe(false);
-      expect(
-        evaluate(installBrowser.if ?? "", {
-          needsSucceeded: true,
-          cancelled: false,
-          context: { "steps.playwright-cache.outputs.cache-hit": "" },
-        }),
-      ).toBe(true);
-
-      expect(save.if, jobName).toBe(CACHE_SAVE_IF);
-      expect(save.with, jobName).toStrictEqual({ path: CACHE_PATH, key: CACHE_KEY });
-      for (const [event, ref, hit, expected] of [
-        ["push", "refs/heads/main", "", true],
-        ["push", "refs/heads/main", "true", false],
-        ["pull_request", "refs/pull/1/merge", "", false],
-        ["pull_request", "refs/heads/main", "", false],
-        ["push", "refs/heads/other", "", false],
-        ["workflow_dispatch", "refs/heads/main", "", false],
-      ] as const) {
-        expect(
-          evaluate(save.if ?? "", {
-            needsSucceeded: true,
-            cancelled: false,
-            context: {
-              "github.event_name": event,
-              "github.ref": ref,
-              "steps.playwright-cache.outputs.cache-hit": hit,
-            },
-          }),
-          `${jobName} ${event} ${ref} hit=${hit}`,
-        ).toBe(expected);
-      }
     }
   });
 
@@ -2655,11 +2554,9 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
       "base-install",
       "base-fingerprint",
       "bun install --frozen-lockfile --ignore-scripts",
-      "actions/cache/restore",
-      "sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list\nbun x playwright install --with-deps chromium",
-      "actions/cache/save",
       "bun run build",
       "node packages/deploy/src/bin.ts check apps/web/dist/client",
+      "bun x playwright install chromium",
       LOCAL_STEP,
       "base-cleanup",
     ]);
@@ -3222,9 +3119,9 @@ const COMMAND_LINES: Record<string, string[]> = {
   ],
   "ci.yml browser-tests": [
     "bun install --frozen-lockfile --ignore-scripts",
-    "bun x playwright install --with-deps chromium",
     "bun run build",
     "node packages/deploy/src/bin.ts check apps/web/dist/client",
+    "bun x playwright install chromium",
     'bun run test:e2e --shard="$SHARD"',
   ],
   "ci.yml lighthouse": [
@@ -3232,9 +3129,9 @@ const COMMAND_LINES: Record<string, string[]> = {
     "bun run build",
     "fp=$(node packages/checks/src/cli/site-fingerprint.ts)",
     "bun install --frozen-lockfile --ignore-scripts",
-    "bun x playwright install --with-deps chromium",
     "bun run build",
     "node packages/deploy/src/bin.ts check apps/web/dist/client",
+    "bun x playwright install chromium",
     'bun run lighthouse --warn-speed-budgets main --shard="$SHARD"',
     'bun run lighthouse --base-site "$base_file" --base-root "$BASE_DIR" --shard="$SHARD"',
     'bun run lighthouse --shard="$SHARD"',
@@ -3674,8 +3571,7 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
     "bun install --frozen-lockfile --ignore-scripts",
   ];
   const BUILD_AND_CHECK = ["bun run build", "node packages/deploy/src/bin.ts check apps/web/dist/client"];
-  const CHROMIUM =
-    "sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list\nbun x playwright install --with-deps chromium";
+  const CHROMIUM = "bun x playwright install chromium";
   const shape = (steps: readonly Step[]): (string | undefined)[] =>
     steps.map((s) => s.uses?.replace(/@[0-9a-f]{40}$/, "") ?? s.run?.trim());
 
@@ -3710,22 +3606,9 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
     const body = job("ci.yml", "browser-tests");
     expect(body.needs).toBeUndefined();
     const steps = body.steps ?? [];
-    expect(shape(steps)).toEqual([
-      ...SETUP,
-      "actions/cache/restore",
-      CHROMIUM,
-      "actions/cache/save",
-      ...BUILD_AND_CHECK,
-      'bun run test:e2e --shard="$SHARD"',
-    ]);
+    expect(shape(steps)).toEqual([...SETUP, ...BUILD_AND_CHECK, CHROMIUM, 'bun run test:e2e --shard="$SHARD"']);
     for (const step of steps) {
-      if (step.uses?.startsWith("actions/cache/save@")) {
-        expect(step.if, "browser-tests cache/save").toBe(CACHE_SAVE_IF);
-      } else if (step.run?.trim() === CHROMIUM) {
-        expect(step.if, "browser-tests chromium").toBe(CACHE_MISS_IF);
-      } else {
-        expect(step.if, `browser-tests ${step.name ?? step.uses ?? ""}`).toBeUndefined();
-      }
+      expect(step.if, `browser-tests ${step.name ?? step.uses ?? ""}`).toBeUndefined();
     }
     expect(steps[0]?.with?.["persist-credentials"]).toBe(false);
   });
@@ -3741,10 +3624,8 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
       "base-install",
       "base-fingerprint",
       "bun install --frozen-lockfile --ignore-scripts",
-      "actions/cache/restore",
-      CHROMIUM,
-      "actions/cache/save",
       ...BUILD_AND_CHECK,
+      CHROMIUM,
       [
         "set -euo pipefail",
         `if [ "\${EVENT_NAME:-}" = push ] && [ "\${REF:-}" = refs/heads/main ]; then`,
@@ -3769,10 +3650,6 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
     for (const step of steps) {
       if (step.id === "base-cleanup") {
         expect(step.if, "lighthouse base-cleanup").toBe("always()");
-      } else if (step.uses?.startsWith("actions/cache/save@")) {
-        expect(step.if, "lighthouse cache/save").toBe(CACHE_SAVE_IF);
-      } else if (step.run?.trim() === CHROMIUM) {
-        expect(step.if, "lighthouse chromium").toBe(CACHE_MISS_IF);
       } else {
         expect(step.if, `lighthouse ${step.name ?? step.uses ?? ""}`).toBeUndefined();
       }

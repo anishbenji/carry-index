@@ -231,8 +231,8 @@ jobs:
   # step failed or the deploy job was skipped (an apply_triggers run, a branch other than main). The same Lighthouse
   # budgets as ci.yml, in the runner image's own Google Chrome (nothing more is installed here). Its own job, outside
   # the deploy job's environment, so nothing it installs or runs sits beside the gate's token. A failure names the
-  # page and the metric and fails the run; the deploy itself stands. Nine runs (three pages, three runs each), or
-  # twelve once a bag page has photos, take a few minutes; the step stops after 10 and the job after 15, with the setup.
+  # page and the metric and fails the run; the deploy itself stands. Each shard runs three loads of one page (8 shards
+  # across the live pages); the step stops after 10 minutes and the job after 15, with the setup.
   lighthouse:
     needs: [deploy]
     if: ${{ !cancelled() && needs.deploy.outputs.stale != 'true' && (needs.deploy.outputs.deployed == 'true' || (github.event_name == 'schedule' && needs.deploy.outputs.same == 'true')) }}

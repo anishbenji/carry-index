@@ -1,1 +1,1 @@
-No change to the site. Lighthouse checks now run in shards, browser CI jobs cache Chromium from `main`, pre-push and validator test suites run in parallel, and end-to-end runs export the catalogue once.
+No change to the site. Lighthouse checks now run in shards, browser CI jobs install Chromium without apt packages, pre-push and validator test suites run in parallel, and end-to-end runs export the catalogue once.
