@@ -381,9 +381,7 @@ test("contrast themes preserve photos in the strip, grid and viewer", { tag: "@d
   }
 });
 
-test("viewer drawings follow the contrast palette despite either saved site theme", { tag: "@desktop" }, async ({
-  page,
-}) => {
+test("viewer drawings follow the contrast palette despite either saved site theme", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active" });
   await gotoReady(page, "/bags/ula-cicada-22l");
   for (const theme of ["light", "dark"]) {

@@ -105,9 +105,7 @@ test("forced colours keep pressed toggles and checked pills distinct from the ot
   }
 });
 
-test("forced colours paint drawing lines in the contrast theme despite either saved site theme", {
-  tag: "@desktop",
-}, async ({ page }) => {
+test("forced colours paint drawing lines in the contrast theme despite either saved site theme", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active" });
   for (const theme of SITE_THEMES) {
     await open(page, LISTING, theme);

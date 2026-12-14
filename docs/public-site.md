@@ -848,8 +848,9 @@ renders every page and fails on the noun, allowing only the verb phrases it list
   included, range bars as outlines, grid, rays and label leaders in the text colour) and the legend reach 3:1, and all chart text 4.5:1.
 - `bun run test:e2e` (`playwright.config.ts`, `e2e/site.spec.ts`): `e2e/serve.ts` seals the build with the gate's own
   `seal` and `PUBLIC_SITE` config into the system temp folder and serves it with `wrangler dev` on 127.0.0.1:8818.
-  Every test runs in light and dark, at desktop and phone sizes (Chromium), except the few tagged `@once`, which run in
-  desktop light only and are listed with their reason and proof in `e2e/once.json`. The suite checks that every page loads with exactly the boot snippet and the controls module (added by the snippet after the page has loaded and rendered a frame: after the load event, and on Slow 4G after the first and the largest paint; with a sketch held back, before it arrives; on a hidden page, before it is shown), one `h1` and headings
+  Every test runs in light and dark, at desktop and phone sizes (Chromium), unless it carries a setup tag (`@once`
+  for desktop light, `@light` for desktop and phone light, `@desktop` for desktop light and dark, or `@phone-light`
+  for phone light) approved with its reason and proof in `e2e/once.json`; axe tests always run in all four. The suite checks that every page loads with exactly the boot snippet and the controls module (added by the snippet after the page has loaded and rendered a frame: after the load event, and on Slow 4G after the first and the largest paint; with a sketch held back, before it arrives; on a hidden page, before it is shown), one `h1` and headings
   in order, with no console error or CSP violation; on Slow 4G (cold cache), nothing but the page, the font and the page's own images starts before the largest paint (ADR-0051, each list read from that markup alone: none on the listing, the bag's front and side sketches in its sketch figure, which it loads at once, then its lazy gallery photos and, where they show, its lazy back and ¾ sketches, and the figures in the ULTRA note's text), so any script, stylesheet, other image (an eager badge included) or file of another origin fails; the 404 status and page; the `/` redirect (302) and the trailing-slash redirects; the
   security headers and a CSP of hashes and `'self'` only (`script-src` is `'self'` and the three boot snippets' hashes,
   each page's inline script is allowed by one of them, and each is used), with Trusted Types required (a positive
@@ -1005,6 +1006,9 @@ Tests cover every view/order, a synthetic fifth view, three-view centring, drawi
 bounds, 320–430 px scrolling, scale and ruler agreement, axe, zero layout shift over slow 4G, no-script/control-failure
 fallbacks, and the full 80-model HTML/CSS size fixture. The existing cross-backpack scale assertions remain.
 `e2e/drawing-downloads.spec.ts` holds the updateable full-scroll drawing-byte ceiling: measured SVG payload and
-transferred bytes, each plus 5%. Slow-4G scroll checks retain zero shift. A drawing that is blank
-when it enters view makes the check scroll up to twice more, and fails when it happens again: one miss can be chance.
+transferred bytes, each plus 5%. It runs once per listing at desktop and phone light sizes under 4× CPU throttling and
+Slow 4G, stepping through the page (`desktop-light` `/backpacks` to the bottom) and checking zero layout shift, no
+hidden or broken drawings, and that every drawing arrives on a shared Slow-4G connection (150 ms latency, 200 KB/s)
+before the fixed-clock scroll step (600 px/s) where it first enters view (slow decoding on a real slow phone is not
+timed).
 `e2e/first-card.spec.ts` holds the loading order itself, without timing.

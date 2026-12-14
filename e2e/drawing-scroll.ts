@@ -1,4 +1,6 @@
 import type { Page } from "@playwright/test";
+import type { DrawingTiming } from "../packages/checks/src/drawing-clock.ts";
+import { evaluateDrawingClock } from "../packages/checks/src/drawing-clock.ts";
 
 export async function backpackCards(page: Page, path = "/backpacks") {
   const html = await (await page.request.get(path)).text();
@@ -17,10 +19,7 @@ export async function backpackCards(page: Page, path = "/backpacks") {
   }, html);
 }
 
-export async function slowDrawingConnection(
-  page: Page,
-  { cpuThrottle = 4 }: { cpuThrottle?: number } = {},
-): Promise<void> {
+export async function slowDrawingConnection(page: Page): Promise<void> {
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Network.enable");
   await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
@@ -30,7 +29,7 @@ export async function slowDrawingConnection(
     downloadThroughput: 200000,
     uploadThroughput: 93750,
   });
-  if (cpuThrottle > 1) await cdp.send("Emulation.setCPUThrottlingRate", { rate: cpuThrottle });
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
   await page.addInitScript(() => {
     let cls = 0;
     new PerformanceObserver((list) => {
@@ -43,91 +42,110 @@ export async function slowDrawingConnection(
   });
 }
 
+export interface DrawingRequestTracker {
+  setStep(step: number): void;
+  get(src: string): { step: number; order: number } | undefined;
+}
+
+export function trackDrawingRequests(page: Page): DrawingRequestTracker {
+  let step = 0;
+  let order = 0;
+  const seen = new Map<string, { step: number; order: number }>();
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (!url.pathname.startsWith("/drawings/")) return;
+    const key = url.pathname + url.search;
+    if (!seen.has(key)) seen.set(key, { step, order: order++ });
+  });
+  return {
+    setStep(next: number) {
+      step = next;
+    },
+    get(src: string) {
+      return seen.get(src);
+    },
+  };
+}
+
 export async function measureDrawingLoads(
   page: Page,
-  requested: ReadonlySet<string>,
-  { toBottom = false, minLeadPx = 600, stepPx = 100 }: { toBottom?: boolean; minLeadPx?: number; stepPx?: number } = {},
+  tracker?: DrawingRequestTracker,
+  {
+    toBottom = false,
+    decodedAtLoad = new Set<string>(),
+    stepPx = 100,
+  }: { toBottom?: boolean; decodedAtLoad?: ReadonlySet<string>; stepPx?: number } = {},
 ) {
   const readPositions = () =>
-    page.evaluate(() => {
-      const cards = [...document.querySelectorAll("li.card")];
-      const rows = cards.flatMap((card, cardIndex) =>
-        [...card.querySelectorAll<HTMLImageElement>(".draw img")].map((image) => {
-          const src = image.getAttribute("src") ?? "missing source";
-          const drawn = image.getBoundingClientRect();
-          const hidden = !drawn.width || !drawn.height;
-          const box = hidden ? (image.closest(".im")?.getBoundingClientRect() ?? drawn) : drawn;
-          const clip = image.closest(".drawing-strip")?.getBoundingClientRect();
-          const vGap = box.top - innerHeight;
-          const hGap = clip ? box.left - clip.right : box.left - innerWidth;
-          const inView =
-            box.width > 0 &&
-            box.height > 0 &&
-            box.top < innerHeight &&
-            box.bottom > 0 &&
-            box.left < innerWidth &&
-            box.right > 0 &&
-            !(clip && (box.right <= clip.left || box.left >= clip.right));
-          return { src, cardIndex, leadPx: Math.round(Math.max(vGap, hGap)), inView, hidden };
-        }),
-      );
-      return rows;
-    });
+    page.evaluate(() =>
+      [...document.querySelectorAll<HTMLImageElement>("li.card .draw img")].map((image) => {
+        const src = image.getAttribute("src") ?? "missing source";
+        const drawn = image.getBoundingClientRect();
+        const hidden = !drawn.width || !drawn.height;
+        const box = hidden ? (image.closest(".im")?.getBoundingClientRect() ?? drawn) : drawn;
+        const clip = image.closest(".drawing-strip")?.getBoundingClientRect();
+        const inView =
+          box.width > 0 &&
+          box.height > 0 &&
+          box.top < innerHeight &&
+          box.bottom > 0 &&
+          box.left < innerWidth &&
+          box.right > 0 &&
+          !(clip && (box.right <= clip.left || box.left >= clip.right));
+        return { src, inView, hidden };
+      }),
+    );
 
-  const initial = await readPositions();
-  const initialLead = new Map<string, { leadPx: number; cardIndex: number }>();
-  const leadAtRequest = new Map<string, number>();
-  const requestedAtLoad = new Set<string>();
-  const seen = new Set<string>();
+  const allSrcs = new Set<string>();
+  const shownStep = new Map<string, number>();
   const hiddenInView: string[] = [];
 
-  for (const row of initial) {
-    initialLead.set(row.src, { leadPx: row.leadPx, cardIndex: row.cardIndex });
-    if (requested.has(row.src)) {
-      requestedAtLoad.add(row.src);
-      leadAtRequest.set(row.src, row.leadPx);
+  const recordStep = async (step: number) => {
+    const rows = await readPositions();
+    for (const row of rows) {
+      allSrcs.add(row.src);
+      if (row.inView && !shownStep.has(row.src)) {
+        shownStep.set(row.src, step);
+        if (row.hidden) hiddenInView.push(row.src);
+      }
     }
-    if (row.inView) {
-      seen.add(row.src);
-      if (row.hidden) hiddenInView.push(row.src);
-    }
-  }
+  };
+
+  tracker?.setStep(0);
+  await recordStep(0);
 
   let settled = 0;
-  for (;;) {
+  let steps = 0;
+  for (let step = 1; ; step++) {
+    steps = step;
+    tracker?.setStep(step);
     const state = await page.evaluate(
       async ({ toBottom, stepPx }) => {
         const cards = document.querySelectorAll("li.card");
         const lastCard = cards[cards.length - 1];
         const pastCards = !toBottom && lastCard !== undefined && lastCard.getBoundingClientRect().bottom <= innerHeight;
         const atBottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
+        const visibleStrips = [...document.querySelectorAll<HTMLElement>(".drawing-strip")].filter((strip) => {
+          const box = strip.getBoundingClientRect();
+          return box.top < innerHeight && box.bottom > 0 && strip.scrollWidth > strip.clientWidth;
+        });
         if (!atBottom && !pastCards) scrollBy({ top: stepPx, behavior: "instant" });
         let stripsDone = true;
-        for (const strip of document.querySelectorAll<HTMLElement>(".drawing-strip")) {
-          const box = strip.getBoundingClientRect();
-          if (box.top < innerHeight && box.bottom > 0 && strip.scrollWidth > strip.clientWidth) {
-            if (strip.scrollLeft + strip.clientWidth < strip.scrollWidth - 1) {
-              strip.scrollLeft = Math.min(strip.scrollWidth, strip.scrollLeft + stepPx);
-              stripsDone = false;
-            }
+        for (const strip of visibleStrips) {
+          if (strip.scrollLeft + strip.clientWidth < strip.scrollWidth - 1) {
+            strip.scrollLeft = Math.min(strip.scrollWidth, strip.scrollLeft + stepPx);
+            stripsDone = false;
           }
         }
-        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+        await new Promise((done) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done))),
+        );
         return { atBottom, pastCards, stripsDone };
       },
       { toBottom, stepPx },
     );
 
-    const rows = await readPositions();
-    for (const row of rows) {
-      if (requested.has(row.src) && !leadAtRequest.has(row.src)) {
-        leadAtRequest.set(row.src, row.leadPx);
-      }
-      if (row.inView && !seen.has(row.src)) {
-        seen.add(row.src);
-        if (row.hidden) hiddenInView.push(row.src);
-      }
-    }
+    await recordStep(step);
 
     if ((state.atBottom || state.pastCards) && state.stripsDone) {
       settled++;
@@ -173,153 +191,28 @@ export async function measureDrawingLoads(
       }),
       encodedBytes: resources.reduce((sum, entry) => sum + entry.encodedBodySize, 0),
       decodedBytes: resources.reduce((sum, entry) => sum + entry.decodedBodySize, 0),
-      cls: (window as unknown as { drawingShift: number }).drawingShift,
+      cls: (window as unknown as { drawingShift?: number }).drawingShift ?? 0,
     };
   });
 
-  const lateRequests: string[] = [];
-  const cardLeads = new Map<number, { minLeadPx: number; encodedBytes: number }>();
-  for (const [src, info] of initialLead) {
-    const lead = leadAtRequest.get(src);
-    if (info.leadPx <= minLeadPx) {
-      if (!requestedAtLoad.has(src)) lateRequests.push(`${src} (not requested at load; lead=${lead ?? "never"}px)`);
-    } else if (lead === undefined || lead < minLeadPx) {
-      lateRequests.push(`${src} (lead=${lead ?? "never"}px < ${minLeadPx}px)`);
-    }
-    if (info.leadPx > minLeadPx) {
-      const prev = cardLeads.get(info.cardIndex) ?? { minLeadPx: Number.POSITIVE_INFINITY, encodedBytes: 0 };
-      cardLeads.set(info.cardIndex, {
-        minLeadPx: Math.min(prev.minLeadPx, lead ?? 0),
-        encodedBytes: prev.encodedBytes + (pageMetrics.bytesBySrc[src] ?? 0),
-      });
-    }
-  }
-
-  const slowCards: string[] = [];
-  for (const [cardIndex, { minLeadPx: lead, encodedBytes }] of cardLeads) {
-    const transferSeconds = 0.15 + encodedBytes / 200_000;
-    const leadSeconds = lead / 600;
-    if (transferSeconds > leadSeconds) {
-      slowCards.push(
-        `card ${cardIndex}: ${encodedBytes} B needs ${transferSeconds.toFixed(2)}s > ${leadSeconds.toFixed(2)}s (${lead}px)`,
-      );
-    }
-  }
-
-  const minLaterLeadPx = [...initialLead.entries()]
-    .filter(([, info]) => info.leadPx > minLeadPx)
-    .reduce((min, [src]) => Math.min(min, leadAtRequest.get(src) ?? 0), Number.POSITIVE_INFINITY);
+  const timings: DrawingTiming[] = [...allSrcs].map((src) => {
+    const rec = tracker?.get(src);
+    return {
+      src,
+      requestStep: rec?.step ?? null,
+      requestOrder: rec?.order ?? null,
+      shownStep: shownStep.get(src) ?? null,
+      encodedBytes: pageMetrics.bytesBySrc[src] ?? 0,
+      decodedAtLoad: decodedAtLoad.has(src),
+    };
+  });
+  const clock = evaluateDrawingClock(timings, { stepPx });
 
   return {
     ...pageMetrics,
     hiddenInView,
-    lateRequests,
-    slowCards,
-    minLaterLeadPx,
+    late: clock.late,
+    closest: clock.closest,
+    steps,
   };
-}
-
-export async function scrollDrawings(page: Page, { toBottom = false }: { toBottom?: boolean } = {}) {
-  const scroll = await page.evaluate(
-    ({ toBottom }) =>
-      new Promise<{ blank: string[]; durationMs: number }>((resolve) => {
-        const seen = new Set<HTMLImageElement>();
-        const strips = new Set<HTMLElement>();
-        const blank: string[] = [];
-        const start = performance.now();
-        let previous = start;
-        let settled = 0;
-        const finish = (durationMs: number) => {
-          void Promise.all(
-            [...seen].map((image) =>
-              image.complete
-                ? Promise.resolve()
-                : new Promise<void>((done) => {
-                    image.addEventListener("load", () => done(), { once: true });
-                    image.addEventListener("error", () => done(), { once: true });
-                  }),
-            ),
-          ).then(() => resolve({ blank, durationMs }));
-        };
-        const frame = (now: number) => {
-          for (const strip of document.querySelectorAll<HTMLElement>(".drawing-strip")) {
-            const box = strip.getBoundingClientRect();
-            if (
-              !strips.has(strip) &&
-              box.top < innerHeight &&
-              box.bottom > 0 &&
-              strip.scrollWidth > strip.clientWidth
-            ) {
-              strips.add(strip);
-              strip.scrollTo({ left: strip.scrollWidth, behavior: "smooth" });
-            }
-          }
-          const images = document.querySelectorAll<HTMLImageElement>("li.card .draw img");
-          for (const image of images) {
-            const drawn = image.getBoundingClientRect();
-            const hidden = !drawn.width || !drawn.height;
-            const box = hidden ? (image.closest(".im")?.getBoundingClientRect() ?? drawn) : drawn;
-            const clip = image.closest(".drawing-strip")?.getBoundingClientRect();
-            if (
-              seen.has(image) ||
-              box.width === 0 ||
-              box.height === 0 ||
-              box.top >= innerHeight ||
-              box.bottom <= 0 ||
-              box.left >= innerWidth ||
-              box.right <= 0 ||
-              (clip && (box.right <= clip.left || box.left >= clip.right))
-            )
-              continue;
-            seen.add(image);
-            if (hidden || !image.complete || image.naturalWidth === 0)
-              blank.push(image.getAttribute("src") ?? "missing source");
-          }
-          const stripsDone = [...strips].every(
-            (strip) => strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 1,
-          );
-          const cards = document.querySelectorAll("li.card");
-          const lastCard = cards[cards.length - 1];
-          const pastCards =
-            !toBottom && lastCard !== undefined && lastCard.getBoundingClientRect().bottom <= innerHeight;
-          const atBottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
-          if (!toBottom && images.length > 0 && seen.size === images.length && stripsDone) {
-            finish(now - start);
-            return;
-          }
-          if ((atBottom || pastCards) && stripsDone) {
-            settled++;
-            if (settled >= 2) {
-              finish(now - start);
-              return;
-            }
-          } else {
-            settled = 0;
-          }
-          if (!atBottom && !pastCards) {
-            scrollBy({ top: (Math.min(now - previous, 100) * 600) / 1000, behavior: "instant" });
-          }
-          previous = now;
-          requestAnimationFrame(frame);
-        };
-        requestAnimationFrame(frame);
-      }),
-    { toBottom },
-  );
-  await page.waitForLoadState("networkidle");
-  const metrics = await page.evaluate(() => {
-    const resources = (performance.getEntriesByType("resource") as PerformanceResourceTiming[]).filter((entry) =>
-      new URL(entry.name).pathname.startsWith("/drawings/"),
-    );
-    return {
-      requests: resources.map((entry) => {
-        const { pathname, search } = new URL(entry.name);
-        return pathname + search;
-      }),
-      encodedBytes: resources.reduce((sum, entry) => sum + entry.encodedBodySize, 0),
-      decodedBytes: resources.reduce((sum, entry) => sum + entry.decodedBodySize, 0),
-      cls: (window as unknown as { drawingShift: number }).drawingShift,
-    };
-  });
-  return { ...scroll, ...metrics };
 }

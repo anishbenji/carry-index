@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { backpackCards, scrollDrawings } from "./drawing-scroll.ts";
+import { backpackCards, measureDrawingLoads } from "./drawing-scroll.ts";
 import { gotoReady } from "./ready.ts";
 
 async function drawingPair(page: Page, filter = false) {
@@ -130,7 +130,7 @@ test("the scroll check counts a hidden drawing whose reserved space is visible",
   );
   const img = page.locator("img");
   await img.evaluate((el) => (el as HTMLImageElement).decode());
-  expect((await scrollDrawings(page)).blank).toEqual([await img.getAttribute("src")]);
+  expect((await measureDrawingLoads(page)).hiddenInView).toEqual([await img.getAttribute("src")]);
 });
 
 test("finishing the first card while leaving does not start the next card's downloads", { tag: "@light" }, async ({
