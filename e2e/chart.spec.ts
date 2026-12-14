@@ -165,14 +165,16 @@ async function expectChartIn(page: Page, scheme: ColorScheme): Promise<void> {
   ]);
 }
 
-test("the chart's rays take their colour tokens, its text reads at 4.5:1 and its axes are ink, in the system scheme", async ({
-  page,
-}, testInfo) => {
-  await page.goto(LISTING);
-  await expectChartIn(page, schemeOf(testInfo.project.name));
-});
+test(
+  "the chart's rays take their colour tokens, its text reads at 4.5:1 and its axes are ink, in the system scheme",
+  { tag: "@desktop" },
+  async ({ page }, testInfo) => {
+    await page.goto(LISTING);
+    await expectChartIn(page, schemeOf(testInfo.project.name));
+  },
+);
 
-test("the chart follows an explicit theme either way", async ({ page }) => {
+test("the chart follows an explicit theme either way", { tag: "@desktop" }, async ({ page }) => {
   await gotoReady(page, LISTING);
   for (const theme of ["light", "dark"] as const) {
     await page.evaluate((value) => {
@@ -182,7 +184,7 @@ test("the chart follows an explicit theme either way", async ({ page }) => {
   }
 });
 
-test("the chart has a variant bar behind the dots and no inline style", async ({ page }) => {
+test("the chart has a variant bar behind the dots and no inline style", { tag: "@once" }, async ({ page }) => {
   await page.goto(LISTING);
   const svg = page.locator(".chart");
   expect(await svg.locator("[style]").count()).toBe(0);
@@ -194,9 +196,9 @@ test("the chart has a variant bar behind the dots and no inline style", async ({
   for (const i of bars) expect(i).toBeLessThan(firstDot);
 });
 
-test("the chart draws one dot per point of each model: no small dot over another dot of its model", async ({
-  page,
-}) => {
+test("the chart draws one dot per point of each model: no small dot over another dot of its model", {
+  tag: "@once",
+}, async ({ page }) => {
   await page.goto(LISTING);
   const dots = await page.locator(".chart .dot").evaluateAll((marks) =>
     marks.map((d) => {
@@ -302,9 +304,9 @@ async function expectLinesIn(page: Page, unit: "metric" | "imperial"): Promise<v
   }
 }
 
-test("pressing Imperial turns each line to its round L/lb rate and Metric turns it back (F-3, F-4)", async ({
-  page,
-}) => {
+test("pressing Imperial turns each line to its round L/lb rate and Metric turns it back (F-3, F-4)", {
+  tag: "@light",
+}, async ({ page }) => {
   await page.goto(LISTING);
   await expectLinesIn(page, "metric");
   expect(await visibleRayLabels(page)).toEqual([
@@ -338,11 +340,15 @@ test("pressing Imperial turns each line to its round L/lb rate and Metric turns 
   await expectLinesIn(page, "metric");
 });
 
-test("halfway through the switch each line sits between its two rates", async ({ page }) => {
-  await page.goto(LISTING);
-  await page.locator('[data-units-set="imperial"]').click();
+test("halfway through the switch each line sits between its two rates", { tag: "@light" }, async ({ page }) => {
+  await gotoReady(page, LISTING);
   await showChart(page);
   const held = await page.evaluate(() => {
+    const button = document.querySelector<HTMLElement>('[data-units-set="imperial"]');
+    if (!button) throw new Error("missing imperial button");
+    button.click();
+    const chart = document.querySelector(".chart");
+    if (chart) void chart.getBoundingClientRect();
     const running = document.getAnimations();
     for (const animation of running) {
       animation.pause();
@@ -371,20 +377,24 @@ test("halfway through the switch each line sits between its two rates", async ({
   expect(painted).toBe(0);
 });
 
-test("with reduced motion the switch is instant", async ({ page }) => {
+test("with reduced motion the switch is instant", { tag: "@light" }, async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto(LISTING);
-  await page.locator('[data-units-set="imperial"]').click();
-  // Scroll #map into view first; off-screen content-visibility: auto skips transitions regardless of motion settings.
+  await gotoReady(page, LISTING);
   await showChart(page);
-  const chartAnimations = await page.evaluate(
-    () => document.getAnimations().filter((a) => (a.effect as KeyframeEffect | null)?.target?.closest(".chart")).length,
-  );
+  const chartAnimations = await page.evaluate(() => {
+    const button = document.querySelector<HTMLElement>('[data-units-set="imperial"]');
+    if (!button) throw new Error("missing imperial button");
+    button.click();
+    const chart = document.querySelector(".chart");
+    if (chart) void chart.getBoundingClientRect();
+    return document.getAnimations().filter((a) => (a.effect as KeyframeEffect | null)?.target?.closest(".chart"))
+      .length;
+  });
   expect(chartAnimations).toBe(0);
   await expectLinesIn(page, "imperial");
 });
 
-test("a page loaded in imperial draws the lines in place, with no transition", async ({ page }) => {
+test("a page loaded in imperial draws the lines in place, with no transition", { tag: "@light" }, async ({ page }) => {
   await page.goto(LISTING);
   await page.locator('[data-units-set="imperial"]').click();
   await page.reload();

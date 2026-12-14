@@ -11,21 +11,21 @@ export function backpackHtmlSizes(html: string): readonly [gzip: number, brotli:
 }
 
 /**
- * Stops the build over a `/backpacks` page that cannot ship: cards are never cut down to make one fit (ADR-0017
+ * Stops the build over a `/backpacks` or filter page that cannot ship: cards are never cut down to make one fit (ADR-0017
  * amendment, 13 Dec 2026), and a list over `most` bags needs pages that are not built yet.
  */
 export function checkBackpacksPage(
   count: number,
   html: string,
-  { most = MAX_PUBLISHED, measure = backpackHtmlSizes } = {},
+  { file = "backpacks.html", most = MAX_PUBLISHED, measure = backpackHtmlSizes } = {},
 ): void {
   if (count > MAX_ON_PAGE)
-    throw new Error(`backpacks.html: ${count} backpacks, but one page lists at most ${MAX_ON_PAGE} (ADR-0056)`);
+    throw new Error(`${file}: ${count} backpacks, but one page lists at most ${MAX_ON_PAGE} (ADR-0056)`);
   if (count > most)
     throw new Error(
-      `backpacks.html: ${count} backpacks, but readers without scripts need page 2 and the comparison page before the ${most + 1}st (ADR-0056)`,
+      `${file}: ${count} backpacks, but readers without scripts need page 2 and the comparison page before the ${most + 1}st (ADR-0056)`,
     );
   const sizes = measure(html);
   if (sizes.some((size) => size > MAX_HTML))
-    throw new Error(`backpacks.html: the HTML is ${sizes[0]} B gzip and ${sizes[1]} B Brotli, limit ${MAX_HTML} B`);
+    throw new Error(`${file}: the HTML is ${sizes[0]} B gzip and ${sizes[1]} B Brotli, limit ${MAX_HTML} B`);
 }

@@ -31,10 +31,9 @@ for (const [width, height] of [
   [412, 823],
   [1350, 940],
 ] as const) {
-  test(`at ${width} px nothing on a bag page moves when its HTML arrives in two pieces`, async ({
-    context,
-    baseURL,
-  }) => {
+  test(`at ${width} px nothing on a bag page moves when its HTML arrives in two pieces`, {
+    tag: width < 700 ? "@phone-light" : "@once",
+  }, async ({ context, baseURL }) => {
     if (!baseURL) throw new Error("no base URL");
     let cut = /^/;
     let path = BAG;
@@ -107,7 +106,9 @@ for (const [width, height] of [
   });
 }
 
-test("every card shows its name, price and drawings once the listing has loaded", async ({ page }) => {
+test("every card shows its name, price and drawings once the listing has loaded", { tag: "@light" }, async ({
+  page,
+}) => {
   await page.goto("/uhmwpe-backpacks", { waitUntil: "load" });
   const without = await page.locator("#packs .card").evaluateAll((cards) =>
     cards.flatMap((card) =>
@@ -127,7 +128,10 @@ for (const [name, marker] of [
   ["height ruler", '<svg class="drawing-space"'],
   ["front placeholder", "<img "],
 ] as const) {
-  test(`the first backpack drawing stays stable when HTML pauses after the ${name}`, async ({ page, baseURL }) => {
+  test(`the first backpack drawing stays stable when HTML pauses after the ${name}`, { tag: "@once" }, async ({
+    page,
+    baseURL,
+  }) => {
     if (!baseURL) throw new Error("no base URL");
     await page.setViewportSize({ width: 1280, height: 900 });
     const response = await page.request.get("/backpacks");
@@ -185,7 +189,10 @@ for (const [name, marker] of [
   });
 }
 
-test("the listing's jump links stay still at 412 px when HTML pauses mid-link", async ({ context, baseURL }) => {
+test("the listing's jump links stay still at 412 px when HTML pauses mid-link", { tag: "@phone-light" }, async ({
+  context,
+  baseURL,
+}) => {
   if (!baseURL) throw new Error("no base URL");
   const cuts: readonly (readonly [link: string, prefix: string, href: string])[] = [
     ["Momentum Backpack 22L", "Mome", "#bag-alpaka-momentum-backpack"],

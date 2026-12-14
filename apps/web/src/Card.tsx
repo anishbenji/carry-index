@@ -144,7 +144,7 @@ export function cardHrefs(model: PublicModel): string[] {
     for (const src of [...shown, b.laptopInches && b.laptopSource, b.madeIn?.source, b.priceSource, ...extras]) {
       if (src) hrefs.push(src.url, src.archived);
     }
-    for (const { source } of checklistRows(b)) hrefs.push(source.url, source.archived);
+    for (const { source } of checklistRows(b)) hrefs.push(source?.url, source?.archived);
   }
   for (const photo of model.photos ?? []) hrefs.push(photo.credit_url);
   return hrefs.filter((h): h is string => Boolean(h)).map(externalHref);
@@ -269,10 +269,10 @@ function Claims(props: {
 }
 
 /**
- * The height in CSS pixels of a bag page's drawings, and of a listing card's whose bag has no published height. At 180
- * the front and side views of every bag listed on 7 December 2026 fit side by side on a 390 px phone.
+ * The height in CSS pixels of the bag's body in a bag page's drawings. At 160 the front and side views of every bag
+ * listed on 14 December 2026 fit side by side on a 390 px phone without shrinking away from their height line.
  */
-const SKETCH_PX = 180;
+const SKETCH_PX = 160;
 
 /**
  * Which of a bag page's front and side views is drawn largest: the page's largest element on a phone (LCP), so it is
@@ -640,7 +640,11 @@ function Checklist(props: { rows: readonly ChecklistRow[]; subject: string; bag:
             <dt>{row.label}</dt>
             <dd>
               {row.text}
-              <Per source={row.source} what={row.label.toLowerCase()} build={props.subject} credit={props.bag} />
+              <Show when={row.source} fallback={<span class="sub"> our assessment</span>}>
+                {(source) => (
+                  <Per source={source()} what={row.label.toLowerCase()} build={props.subject} credit={props.bag} />
+                )}
+              </Show>
             </dd>
           </div>
         )}
@@ -760,7 +764,10 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
             <dt>Opening</dt>
             <dd>
               {opening()}
-              <Show when={facts.opening.sources.length > 0} fallback={<Unverified when />}>
+              <Show
+                when={facts.opening.sources.length > 0}
+                fallback={facts.opening.ours ? <span class="sub"> our assessment</span> : <Unverified when />}
+              >
                 <For each={facts.opening.sources}>
                   {(source) => <Per source={source} what="opening" build={props.subject} credit={props.bag} />}
                 </For>

@@ -322,9 +322,9 @@ main > section {
   font-weight: 700;
   color: var(--t);
 }
-/* The height line: as long as its hidden strut (the published height), from the foot of the front view, with the
-   label laid over the strut in one grid cell. The line itself stays a flex box, the display the build switch gives a
-   chosen build's line (`build-switch.ts`). */
+/* The height line: as long as its hidden strut (the published height), from the body's base (the build's rules lift it
+   there), with the label laid over the strut in one grid cell. The line itself stays a flex box, the display the build
+   switch gives a chosen build's line (`build-switch.ts`). */
 .dh {
   position: absolute;
   bottom: 0;

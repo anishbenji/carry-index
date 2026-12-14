@@ -741,7 +741,7 @@ describe("BagPage", () => {
       ]);
       expect(specCells(root, "Full name")).toEqual([]);
       expect(root.querySelector("tbody th")?.getAttribute("scope")).toBe("row");
-      expect(root.querySelector('a[href="/uhmwpe-backpacks"]')?.textContent).toBe("All backpacks");
+      expect(root.querySelector('a[href="/backpacks"]')?.textContent).toBe("All backpacks");
     } finally {
       done();
     }
@@ -974,7 +974,7 @@ describe("BagPage with one build", () => {
       expect([...root.querySelectorAll(".sold-as")].map(text)).toEqual(["Sold as Test Bag 20L"]);
       expect(specValues(root, "Grams / litreLitres / pound")).toEqual(["46.3 g/L"]);
       expect(root.querySelector(".bsw, [data-bp], #reviews, .bag-refs")).toBeNull();
-      expect(root.querySelector('a[href="/uhmwpe-backpacks"]')?.textContent).toBe("All backpacks");
+      expect(root.querySelector('a[href="/backpacks"]')?.textContent).toBe("All backpacks");
     } finally {
       done();
     }
@@ -1068,19 +1068,19 @@ describe("body corrections on the drawings", () => {
     }
   });
 
-  it("sizes the bag page's sketches to 180 px, a corrected view by its factor, with its own aspect ratio", () => {
+  it("sizes the bag page's sketches' bodies to 160 px, a corrected view by its factor, with its own aspect ratio", () => {
     const model = CATALOGUE.models[0];
     if (!model) throw new Error("fixture has no model");
     for (const [drawing, front] of [
-      [DRAWING, ["135", "180"]],
-      [SCALED, ["142", "189"]],
+      [DRAWING, ["120", "160"]],
+      [SCALED, ["126", "168"]],
     ] as const) {
       const { root, done } = mount(() => <BagPage model={model} drawing={drawing} {...FROM_CATALOGUE} />);
       try {
         const imgs = [...root.querySelectorAll(".draw img")];
         expect(imgs.map((img) => [img.getAttribute("width"), img.getAttribute("height")])).toEqual([
           front,
-          ["54", "180"],
+          ["48", "160"],
         ]);
       } finally {
         done();
@@ -1094,7 +1094,7 @@ describe("NotFoundPage", () => {
     const { root, done } = mount(() => <NotFoundPage />);
     try {
       expect(text(root.querySelector("h1"))).toBe("Page not found");
-      expect(root.querySelector('a[href="/uhmwpe-backpacks"]')).not.toBeNull();
+      expect(root.querySelector('a[href="/backpacks/uhmwpe"]')).not.toBeNull();
       expect(text(root.querySelector(".lede"))).toBe("Browse UHMWPE backpacks.");
       expect(text(root.querySelector(".lede a"))).toBe("UHMWPE backpacks");
     } finally {

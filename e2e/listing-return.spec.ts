@@ -29,13 +29,15 @@ async function place(page: Page): Promise<{ id: string; top: number; y: number }
 }
 
 async function open(page: Page, width: number, height = width < 700 ? 780 : 900): Promise<void> {
+  await page.setViewportSize({ width, height });
+  await page.goto(ABOUT, { waitUntil: "load" });
+  await page.evaluate(() => document.fonts.load("400 16px Archivo"));
   await page.addInitScript(() => {
     const shifts: number[] = [];
     Object.assign(window, { shifts });
     new PerformanceObserver((list) => {
       for (const entry of list.getEntries()) shifts.push((entry as unknown as { value: number }).value);
     }).observe({ type: "layout-shift", buffered: true });
-    // Log via console instead of page.evaluate, which Chromium counts as user input for layout-shift.
     new MutationObserver((_, observer) => {
       if (!document.querySelector('[data-controls="prefs"]:not([hidden])')) return;
       observer.disconnect();
@@ -44,9 +46,6 @@ async function open(page: Page, width: number, height = width < 700 ? 780 : 900)
       frame();
     }).observe(document, { subtree: true, attributes: true, attributeFilter: ["hidden"] });
   });
-  await page.setViewportSize({ width, height });
-  await page.goto(LISTING, { waitUntil: "load" });
-  await page.goto(ABOUT);
   const ran = controlsRun(page);
   await page.goto(LISTING, { waitUntil: "load" });
   await ran;
@@ -133,7 +132,9 @@ const ways = {
 for (const width of [390, 1280]) {
   for (const [way, go] of Object.entries(ways)) {
     for (const how of ["Back", "reload"] as const) {
-      test(`${how} at ${width} px after ${way} returns to the card left, and shifts nothing`, async ({ page }) => {
+      test(`${how} at ${width} px after ${way} returns to the card left, and shifts nothing`, {
+        tag: width < 700 ? "@phone-light" : "@once",
+      }, async ({ page }) => {
         await open(page, width);
         await go(page, width);
         const left = await place(page);
@@ -144,7 +145,9 @@ for (const width of [390, 1280]) {
     }
   }
 
-  test(`each side of a jump link at ${width} px has a place of its own`, async ({ page }) => {
+  test(`each side of a jump link at ${width} px has a place of its own`, {
+    tag: width < 700 ? "@phone-light" : "@once",
+  }, async ({ page }) => {
     await open(page, width);
     await readTo(page, 12);
     const before = await place(page);
@@ -168,7 +171,9 @@ for (const width of [390, 1280]) {
   });
 
   for (const act of ["press", "Tab"] as const) {
-    test(`a ${act} at ${width} px before the controls have loaded keeps the page where it is`, async ({ page }) => {
+    test(`a ${act} at ${width} px before the controls have loaded keeps the page where it is`, {
+      tag: width < 700 ? "@phone-light" : "@once",
+    }, async ({ page }) => {
       await open(page, width);
       await readTo(page, 15);
       const left = await place(page);
@@ -190,7 +195,9 @@ for (const width of [390, 1280]) {
 }
 
 for (const width of [390, 1280]) {
-  test(`a drag at ${width} px over cards never drawn keeps no place`, async ({ page }) => {
+  test(`a drag at ${width} px over cards never drawn keeps no place`, {
+    tag: width < 700 ? "@phone-light" : "@once",
+  }, async ({ page }) => {
     await open(page, width);
     await readTo(page, 2);
     await place(page);
@@ -202,7 +209,10 @@ for (const width of [390, 1280]) {
   });
 }
 
-test("a finger held down as the controls load keeps the page where it is", async ({ page, hasTouch }) => {
+test("a finger held down as the controls load keeps the page where it is", { tag: "@phone-light" }, async ({
+  page,
+  hasTouch,
+}) => {
   test.skip(!hasTouch, "a touch screen only");
   await open(page, 390);
   await readTo(page, 15);
@@ -220,7 +230,9 @@ test("a finger held down as the controls load keeps the page where it is", async
   await expect(page.locator("html")).toHaveAttribute("data-js", "1");
 });
 
-test("a reload in the background returns to the card left once the page is shown", async ({ page }) => {
+test("a reload in the background returns to the card left once the page is shown", { tag: "@phone-light" }, async ({
+  page,
+}) => {
   await open(page, 390);
   await readTo(page, 15);
   await ways["a unit switch"](page);
@@ -249,7 +261,9 @@ for (const [width, height] of [
   [390, 780],
   [1920, 1080],
 ] as const) {
-  test(`Back at ${width} px after one unbroken scroll from the top returns to the card left`, async ({ page }) => {
+  test(`Back at ${width} px after one unbroken scroll from the top returns to the card left`, {
+    tag: width < 700 ? "@phone-light" : "@once",
+  }, async ({ page }) => {
     await open(page, width, height);
     const release = await holdControls(page);
     const ran = controlsRun(page);
@@ -276,7 +290,9 @@ for (const [width, height] of [
   });
 }
 
-test("a browser that scrolls back only after the controls have run still ends at the card left", async ({ page }) => {
+test("a browser that scrolls back only after the controls have run still ends at the card left", {
+  tag: "@phone-light",
+}, async ({ page }) => {
   await open(page, 390);
   await readTo(page, 15);
   const left = await place(page);
@@ -291,7 +307,7 @@ test("a browser that scrolls back only after the controls have run still ends at
   expect(Math.abs((now ?? Number.NaN) - left.top)).toBeLessThanOrEqual(1);
 });
 
-test("a return to the top of the listing leaves the cards below skipped", async ({ page }) => {
+test("a return to the top of the listing leaves the cards below skipped", { tag: "@phone-light" }, async ({ page }) => {
   await open(page, 390);
   await readTo(page, 3);
   await page.evaluate(() => scrollTo(0, 0));

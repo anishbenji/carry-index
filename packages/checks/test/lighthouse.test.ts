@@ -29,12 +29,13 @@ import {
   compareUrls,
   diagnoseCollectFailure,
   evaluatePage,
+  journalPost,
   judgeComparedCheck,
+  judgeLiveServerResponse,
   LIGHTHOUSE_CONFIG,
   LIGHTHOUSE_PAGES,
   lhciEnv,
   liveBuildProblems,
-  liveServerResponseProblems,
   liveServerResponseRuleApplies,
   loadBaseSite,
   loadedRequests,
@@ -596,10 +597,14 @@ describe("runsByPage", () => {
   });
 
   it("accepts three distinct loads with equal readings", () => {
+    const liveReport = (name: string, fetchTime: string) => {
+      const r = report(name, fetchTime, 900, 1200, 50);
+      return { name: r.name, lhr: withNavigationDiagnostics(r.lhr, DIAGNOSTICS) };
+    };
     const runs = runsByPage([
-      report("lhr-1.json", "2026-12-03T10:00:00.000Z", 900, 1200, 50),
-      report("lhr-2.json", "2026-12-03T10:00:10.000Z", 900, 1200, 50),
-      report("lhr-3.json", "2026-12-03T10:00:20.000Z", 900, 1200, 50),
+      liveReport("lhr-1.json", "2026-12-03T10:00:00.000Z"),
+      liveReport("lhr-2.json", "2026-12-03T10:00:10.000Z"),
+      liveReport("lhr-3.json", "2026-12-03T10:00:20.000Z"),
     ]).get(`${ORIGIN}/fabrics/ultra`);
     expect(runs?.map((run) => run.serverResponse)).toEqual([50, 50, 50]);
     expect(evaluatePage(page("fabric note"), runs ?? [], undefined, { live: true }).ok).toBe(true);
@@ -860,48 +865,142 @@ describe("evaluatePage", () => {
   });
 });
 
-describe("liveServerResponseProblems", () => {
-  it.each<[string, number[], string[]]>([
-    ["three loads under 100 ms", [50, 50, 50], []],
-    ["three loads just under 100 ms", [99, 99, 99], []],
-    ["one load from 100 to 499 ms", [53, 60, 138], []],
-    ["one load just under 500 ms", [53, 60, 499], []],
-    ["two loads from 100 to 499 ms", [112, 53, 135], ["1 of 3 runs under 100 ms, at least 2 needed"]],
-    ["two loads at exactly 100 ms", [100, 100, 50], ["1 of 3 runs under 100 ms, at least 2 needed"]],
-    ["three loads from 100 to 499 ms", [101, 217, 138], ["0 of 3 runs under 100 ms, at least 2 needed"]],
-    ["one load at exactly 500 ms", [53, 60, 500], ["a run at 500 ms or more"]],
-    ["one load of 2,036 ms", [53, 60, 2036], ["a run at 500 ms or more"]],
-    ["both rules broken", [600, 700, 80], ["1 of 3 runs under 100 ms, at least 2 needed", "a run at 500 ms or more"]],
-    ["no loads found", [], ["expected 3 runs, got 0"]],
-    ["two loads found", [50, 50], ["expected 3 runs, got 2"]],
-    ["four loads found", [50, 50, 50, 50], ["expected 3 runs, got 4"]],
-    ["a reading that is not a number", [50, 50, Number.NaN], ["a reading is not a time in ms"]],
-    ["an infinite reading", [50, 50, Number.POSITIVE_INFINITY], ["a reading is not a time in ms"]],
-    ["a negative reading", [50, 50, -1], ["a reading is not a time in ms"]],
-  ])("%s: %j", (_, values, expected) => {
-    expect(liveServerResponseProblems(values)).toEqual(expected);
+describe("judgeLiveServerResponse", () => {
+  const load = (serverResponse: number, cacheStatus: string | null = "HIT", edgeLocation: string | null = "MAA") => ({
+    serverResponse,
+    navigationDiagnostics: { ...DIAGNOSTICS, cacheStatus, edgeLocation },
+  });
+
+  it.each<[string, Parameters<typeof judgeLiveServerResponse>[0], { failures: string[]; warnings: string[] }]>([
+    ["three cached loads under 100 ms", [load(50), load(50), load(50)], { failures: [], warnings: [] }],
+    ["three cached loads just under 100 ms", [load(99), load(99), load(99)], { failures: [], warnings: [] }],
+    [
+      "two cached loads and one miss",
+      [load(50, "HIT"), load(60, "MISS"), load(55, "HIT")],
+      { failures: [], warnings: [] },
+    ],
+    [
+      "one cached load and two misses",
+      [load(50, "HIT"), load(60, "MISS"), load(55, "MISS")],
+      { failures: ["1 of 3 runs cached (cf-cache-status: HIT, MISS, MISS), at least 2 HIT needed"], warnings: [] },
+    ],
+    [
+      "missing cache result on two loads",
+      [load(50, "HIT"), load(60, null), load(55, null)],
+      {
+        failures: ["1 of 3 runs cached (cf-cache-status: HIT, unavailable, unavailable), at least 2 HIT needed"],
+        warnings: [],
+      },
+    ],
+    [
+      "missing diagnostics on all loads",
+      [{ serverResponse: 50 }, { serverResponse: 50 }, { serverResponse: 50 }],
+      {
+        failures: [
+          "0 of 3 runs cached (cf-cache-status: unavailable, unavailable, unavailable), at least 2 HIT needed",
+        ],
+        warnings: [],
+      },
+    ],
+    ["one cached load from 100 to 499 ms", [load(53), load(60), load(138)], { failures: [], warnings: [] }],
+    ["one cached load just under 500 ms", [load(53), load(60), load(499)], { failures: [], warnings: [] }],
+    [
+      "two cached loads from 100 to 499 ms warn and pass",
+      [load(112, "HIT", "PDX"), load(53, "HIT", "PDX"), load(135, "HIT", "LAX")],
+      { failures: [], warnings: ["1 of 3 runs under 100 ms (cache HIT, HIT, HIT; edge PDX, PDX, LAX)"] },
+    ],
+    [
+      "two cached loads at exactly 100 ms warn and pass",
+      [load(100), load(100), load(50)],
+      { failures: [], warnings: ["1 of 3 runs under 100 ms (cache HIT, HIT, HIT; edge MAA, MAA, MAA)"] },
+    ],
+    [
+      "three cached loads from 100 to 499 ms warn and pass",
+      [load(101), load(217), load(138)],
+      { failures: [], warnings: ["0 of 3 runs under 100 ms (cache HIT, HIT, HIT; edge MAA, MAA, MAA)"] },
+    ],
+    [
+      "one cached load at exactly 500 ms fails",
+      [load(53), load(60), load(500)],
+      { failures: ["a run at 500 ms or more"], warnings: [] },
+    ],
+    [
+      "one cached load of 2,036 ms fails",
+      [load(53), load(60), load(2036)],
+      { failures: ["a run at 500 ms or more"], warnings: [] },
+    ],
+    [
+      "slow cached loads with a 500 ms stall both fail and warn",
+      [load(600, "HIT", "IAD"), load(700, "HIT", "IAD"), load(80, "HIT", "IAD")],
+      {
+        failures: ["a run at 500 ms or more"],
+        warnings: ["1 of 3 runs under 100 ms (cache HIT, HIT, HIT; edge IAD, IAD, IAD)"],
+      },
+    ],
+    [
+      "slow uncached loads both fail and warn",
+      [load(120, "HIT", "IAD"), load(130, "MISS", "ARN"), load(50, "DYNAMIC", null)],
+      {
+        failures: ["1 of 3 runs cached (cf-cache-status: HIT, MISS, DYNAMIC), at least 2 HIT needed"],
+        warnings: ["1 of 3 runs under 100 ms (cache HIT, MISS, DYNAMIC; edge IAD, ARN, unavailable)"],
+      },
+    ],
+    ["no loads found", [], { failures: ["expected 3 runs, got 0"], warnings: [] }],
+    ["two loads found", [load(50), load(50)], { failures: ["expected 3 runs, got 2"], warnings: [] }],
+    [
+      "four loads found",
+      [load(50), load(50), load(50), load(50)],
+      { failures: ["expected 3 runs, got 4"], warnings: [] },
+    ],
+    [
+      "a reading that is not a number",
+      [load(50), load(50), load(Number.NaN)],
+      { failures: ["a reading is not a time in ms"], warnings: [] },
+    ],
+    [
+      "an infinite reading",
+      [load(50), load(50), load(Number.POSITIVE_INFINITY)],
+      { failures: ["a reading is not a time in ms"], warnings: [] },
+    ],
+    [
+      "a negative reading",
+      [load(50), load(50), load(-1)],
+      { failures: ["a reading is not a time in ms"], warnings: [] },
+    ],
+  ])("%s", (_, runs, expected) => {
+    expect(judgeLiveServerResponse(runs)).toEqual(expected);
   });
 
   it("fails a missing reading in a three-run array", () => {
-    const holed = new Array<number>(3);
-    holed[0] = 50;
-    holed[1] = 50;
-    expect(liveServerResponseProblems(holed)).toEqual(["a reading is not a time in ms"]);
+    const holed = new Array<ReturnType<typeof load>>(3);
+    holed[0] = load(50);
+    holed[1] = load(50);
+    expect(judgeLiveServerResponse(holed)).toEqual({ failures: ["a reading is not a time in ms"], warnings: [] });
   });
 });
 
 describe("evaluatePage in the live check", () => {
-  const runs = (path: string, serverResponses: number[], s: Synthetic = {}): ReturnType<typeof readRun>[] =>
+  const runs = (
+    path: string,
+    serverResponses: number[],
+    s: Synthetic = {},
+    diagnostics: readonly (unknown | undefined)[] = [DIAGNOSTICS, DIAGNOSTICS, DIAGNOSTICS],
+  ): ReturnType<typeof readRun>[] =>
     [
       { fcp: 950, tti: 1250 },
       { fcp: 900, tti: 1200 },
       { fcp: 1000, tti: 1300 },
-    ].map((times, i) => readRun(lhr(path, { ...s, ...times, serverResponse: serverResponses[i] as number })));
-  const BUDGET = "at least 2 of 3 runs under 100 ms and all 3 under 500 ms";
+    ].map((times, i) => {
+      const base = lhr(path, { ...s, ...times, serverResponse: serverResponses[i] as number });
+      return readRun(diagnostics[i] === undefined ? base : withNavigationDiagnostics(base, diagnostics[i]));
+    });
+  const BUDGET =
+    "at least 2 of 3 runs cached (cf-cache-status: HIT) and all 3 under 500 ms (warns if fewer than 2 under 100 ms)";
 
-  it("passes one slow answer on the representative run, printing all three", () => {
+  it("passes one slow cached answer on the representative run, printing all three", () => {
     const result = evaluatePage(page("listing"), runs("/uhmwpe-backpacks", [138, 50, 60]), undefined, { live: true });
     expect(result.failures).toEqual([]);
+    expect(result.warnings).toEqual([]);
     expect(result.lines).toContain(`  pass server response: runs 138 ms, 50 ms, 60 ms (budget ${BUDGET})`);
   });
 
@@ -912,10 +1011,35 @@ describe("evaluatePage in the live check", () => {
     );
   });
 
-  it("fails two slow answers though the representative run is fast, naming the rule that failed", () => {
-    const result = evaluatePage(page("listing"), runs("/uhmwpe-backpacks", [53, 112, 135]), undefined, { live: true });
+  it("warns and passes on two slow cached answers, printing times, cache results and edge locations", () => {
+    const result = evaluatePage(
+      page("listing"),
+      runs("/uhmwpe-backpacks", [53, 112, 135], {}, [
+        { ...DIAGNOSTICS, edgeLocation: "IAD" },
+        { ...DIAGNOSTICS, edgeLocation: "ARN" },
+        { ...DIAGNOSTICS, edgeLocation: "IAD" },
+      ]),
+      undefined,
+      { live: true },
+    );
+    expect(result.ok).toBe(true);
+    expect(result.failures).toEqual([]);
+    expect(result.warnings).toEqual([
+      `lighthouse: WARN listing (/uhmwpe-backpacks) server response: 1 of 3 runs under 100 ms (cache HIT, HIT, HIT; edge IAD, ARN, IAD), budget ${BUDGET} (runs 53 ms, 112 ms, 135 ms)`,
+    ]);
+  });
+
+  it("fails when fewer than two loads are cached, printing all three cache results", () => {
+    const result = evaluatePage(
+      page("listing"),
+      runs("/uhmwpe-backpacks", [40, 50, 60], {}, [DIAGNOSTICS, { ...DIAGNOSTICS, cacheStatus: "MISS" }, undefined]),
+      undefined,
+      { live: true },
+    );
+    expect(result.ok).toBe(false);
+    expect(result.warnings).toEqual([]);
     expect(result.failures).toEqual([
-      `lighthouse: FAIL listing (/uhmwpe-backpacks) server response: 1 of 3 runs under 100 ms, at least 2 needed, budget ${BUDGET} (runs 53 ms, 112 ms, 135 ms)`,
+      `lighthouse: FAIL listing (/uhmwpe-backpacks) server response: 1 of 3 runs cached (cf-cache-status: HIT, MISS, unavailable), at least 2 HIT needed, budget ${BUDGET} (runs 40 ms, 50 ms, 60 ms)`,
     ]);
   });
 
@@ -928,6 +1052,17 @@ describe("evaluatePage in the live check", () => {
     );
     expect(result.failures.filter((line) => line.includes("server response"))).toEqual([
       `lighthouse: FAIL bag page (/bags/evergoods-civic-travel-bag-26l) server response: a run at 500 ms or more, budget ${BUDGET} (runs 40 ms, 2036 ms, 60 ms)`,
+    ]);
+  });
+
+  it("fails and warns together when a page has both a 500 ms answer and fewer than two loads under 100 ms", () => {
+    const result = evaluatePage(page("listing"), runs("/uhmwpe-backpacks", [120, 500, 60]), undefined, { live: true });
+    expect(result.ok).toBe(false);
+    expect(result.failures).toEqual([
+      `lighthouse: FAIL listing (/uhmwpe-backpacks) server response: a run at 500 ms or more, budget ${BUDGET} (runs 120 ms, 500 ms, 60 ms)`,
+    ]);
+    expect(result.warnings).toEqual([
+      `lighthouse: WARN listing (/uhmwpe-backpacks) server response: 1 of 3 runs under 100 ms (cache HIT, HIT, HIT; edge MAA, MAA, MAA), budget ${BUDGET} (runs 120 ms, 500 ms, 60 ms)`,
     ]);
   });
 
@@ -953,9 +1088,15 @@ describe("evaluatePage in the live check", () => {
     expect(() => readRun(absent)).toThrow(/server-response-time is not a number/);
   });
 
-  it("leaves the pull-request and local check on the representative run, under 100 ms", () => {
+  it("leaves the pull-request and local check on the representative run, failing at 100 ms", () => {
     expect(evaluatePage(page("listing"), runs("/uhmwpe-backpacks", [53, 112, 135])).ok).toBe(true);
     expect(evaluatePage(page("listing"), runs("/uhmwpe-backpacks", [53, 112, 135]), undefined, {}).ok).toBe(true);
+    expect(
+      evaluatePage(page("listing"), runs("/uhmwpe-backpacks", [100, 50, 60]), undefined, { warnReason: "main" })
+        .failures,
+    ).toEqual([
+      "lighthouse: FAIL listing (/uhmwpe-backpacks) server response: 100 ms on representative run 1, budget under 100 ms (runs 100 ms, 50 ms, 60 ms)",
+    ]);
     expect(
       evaluatePage(page("listing"), runs("/uhmwpe-backpacks", [138, 50, 60]), undefined, { live: false }).failures,
     ).toEqual([
@@ -1315,6 +1456,7 @@ describe("liveBuildProblems", () => {
       `${LIVE}/learn`,
       `${LIVE}/uhmwpe-backpacks`,
       `${LIVE}/backpacks`,
+      `${LIVE}/backpacks/uhmwpe`,
       `${LIVE}/bags`,
       `${LIVE}/bags/evergoods-civic-travel-bag-26l`,
       `${LIVE}${DRAWING}`,
@@ -1752,7 +1894,7 @@ describe("receivedBodyProblems", () => {
   });
 
   it.each([false, true])(
-    "keeps build verification and live budget verdicts with diagnostics (mismatching build: %s)",
+    "keeps build verification and non-live verdicts identical across diagnostics, while live checks require cache HIT (mismatching build: %s)",
     async (mismatch) => {
       const dir = built();
       const verify = async (diagnostics?: unknown) => {
@@ -1761,15 +1903,27 @@ describe("receivedBodyProblems", () => {
         return {
           liveBuild: await liveBuildProblems(dir, ORIGIN, probes(dir), loadedRequests(runs)),
           body: receivedBodyProblems(dir, ORIGIN, runs),
-          verdict: evaluatePage(IMAGE_PAGE, runs, dir, { live: true }),
+          nonLiveVerdict: evaluatePage(IMAGE_PAGE, runs, dir),
+          mainVerdict: evaluatePage(IMAGE_PAGE, runs, dir, { warnReason: "main" }),
+          liveVerdict: evaluatePage(IMAGE_PAGE, runs, dir, { live: true }),
         };
       };
       const baseline = await verify();
+      const cached = await verify(DIAGNOSTICS);
+      const unknownCache = await verify({ cacheStatus: "fixture-marker" });
       expect(baseline.liveBuild).toEqual([]);
       expect(baseline.body).toHaveLength(mismatch ? 1 : 0);
-      expect(baseline.verdict.ok).toBe(!mismatch);
-      expect(await verify(DIAGNOSTICS)).toEqual(baseline);
-      expect(await verify({ cacheStatus: "fixture-marker" })).toEqual(baseline);
+      expect(cached.liveBuild).toEqual(baseline.liveBuild);
+      expect(cached.body).toEqual(baseline.body);
+      expect(cached.nonLiveVerdict).toEqual(baseline.nonLiveVerdict);
+      expect(cached.mainVerdict).toEqual(baseline.mainVerdict);
+      expect(unknownCache.liveBuild).toEqual(baseline.liveBuild);
+      expect(unknownCache.body).toEqual(baseline.body);
+      expect(unknownCache.nonLiveVerdict).toEqual(baseline.nonLiveVerdict);
+      expect(unknownCache.mainVerdict).toEqual(baseline.mainVerdict);
+      expect(cached.liveVerdict.ok).toBe(!mismatch);
+      expect(baseline.liveVerdict.ok).toBe(false);
+      expect(unknownCache.liveVerdict.ok).toBe(false);
     },
   );
 
@@ -2210,7 +2364,7 @@ describe("pagesToMeasure", () => {
     const measure = (ms: number) =>
       evaluatePage(
         bag,
-        [0, 1, 2].map(() => readRun(lhr(bag.path, { afterTtfb: [ms] }))),
+        [0, 1, 2].map(() => readRun(withNavigationDiagnostics(lhr(bag.path, { afterTtfb: [ms] }), DIAGNOSTICS))),
         undefined,
         {
           live: true,
@@ -2226,6 +2380,22 @@ describe("pagesToMeasure", () => {
       warnings: [],
       failures: [expect.stringContaining("LCP minus TTFB")],
     });
+  });
+
+  it("adds the journal post a build has, and none for a build without one", () => {
+    const site = mkdtempSync(join(tmpdir(), "cj-journal-site-"));
+    try {
+      expect(pagesToMeasure(false, [], journalPost(site))).toEqual(LIGHTHOUSE_PAGES);
+      mkdirSync(join(site, "journal"));
+      writeFileSync(join(site, "journal", "example-post.html"), "");
+      const pages = pagesToMeasure(false, [], journalPost(site));
+      expect(pages.map((page) => page.path)).toEqual([
+        ...LIGHTHOUSE_PAGES.map((page) => page.path),
+        "/journal/example-post",
+      ]);
+    } finally {
+      rmSync(site, { recursive: true, force: true });
+    }
   });
 
   it("adds none without photos, on the local build, or when the page is measured already", () => {
@@ -2245,7 +2415,9 @@ describe("pagesToMeasure", () => {
 
     const livePages = pagesToMeasure(true, [photo("pack-a")]);
     const liveParts = [1, 2, 3, 4, 5, 6, 7, 8].map((index) => shardPages(livePages, { index, total: 8 }));
-    for (const part of liveParts) expect(part).toHaveLength(1);
+    const sizes = liveParts.map((part) => part.length);
+    expect(Math.min(...sizes)).toBe(Math.floor(livePages.length / 8));
+    expect(Math.max(...sizes)).toBe(Math.ceil(livePages.length / 8));
     const liveUnion = liveParts.flat();
     expect(liveUnion).toHaveLength(livePages.length);
     expect(new Set(liveUnion.map((p) => p.path))).toEqual(new Set(livePages.map((p) => p.path)));
@@ -3792,7 +3964,7 @@ describe("parseLighthouseArgs", () => {
 
   it("exits with 2 before loading Playwright on an empty or invalid --shard", () => {
     const cli = fileURLToPath(new URL("../src/cli/lighthouse.ts", import.meta.url));
-    for (const flag of ["--shard=5/4", "--shard=8/8", "--shard=1/16"]) {
+    for (const flag of ["--shard=5/4", "--shard=16/16", "--shard=1/16"]) {
       const res = spawnSync("bun", [cli, flag], { encoding: "utf8" });
       expect(res.status, flag).toBe(2);
       expect(res.stdout, flag).toBe("");

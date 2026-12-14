@@ -13,6 +13,7 @@ import {
   FABRICS_PATH,
   fabricPath,
   GLOSSARY_PATH,
+  JOURNAL_PATH,
   LEARN_PATH,
   SOURCES_PATH,
 } from "./content-routes.ts";
@@ -39,7 +40,7 @@ import {
 } from "./listing-view.ts";
 import { Litres, PerLitre, PerLitreRange, VolumeSpread, Weight, WeightSpread } from "./measures.tsx";
 import { CONTACT_ALIAS } from "./notes.tsx";
-import { BAGS_PATH, bagPath, HOME_PATH, LISTING_PATH, versionId } from "./routes.ts";
+import { BACKPACKS_PATH, BAGS_PATH, bagPath, HOME_PATH, LISTING_PATH, UHMWPE_PATH, versionId } from "./routes.ts";
 import { SkipTarget } from "./SkipTarget.tsx";
 import { compareSortValues, distinctOptions } from "./scripts/sort-filter.ts";
 import { formatPounds } from "./scripts/units.ts";
@@ -57,8 +58,12 @@ import { listingRanks, listingStats, modelSummary, modelsByLightest, poundsOf, v
 const NAV = [
   { label: "Bags", href: BAGS_PATH },
   { label: "Learn", href: LEARN_PATH },
+  { label: "Journal", href: JOURNAL_PATH },
   { label: "About", href: ABOUT_PATH },
 ] as const;
+
+/** The menu's links: Journal only once there is a post, as the page doesn't exist before. */
+const navLinks = (journal: boolean | undefined) => NAV.filter(({ href }) => journal || href !== JOURNAL_PATH);
 
 const BAG_SECTION_PATHS = new Set(Object.values(TYPE_SECTIONS).map(({ id }) => `/${id}`));
 
@@ -69,6 +74,7 @@ export function navCurrent(current: string | undefined, href: string): "page" | 
   if (current === FABRICS_PATH || current === GLOSSARY_PATH || current.startsWith(`${FABRICS_PATH}/`)) {
     return href === LEARN_PATH ? "true" : undefined;
   }
+  if (current.startsWith(`${JOURNAL_PATH}/`)) return href === JOURNAL_PATH ? "true" : undefined;
   if (current === SOURCES_PATH) return href === ABOUT_PATH ? "true" : undefined;
   if (
     current === LISTING_PATH ||
@@ -80,11 +86,11 @@ export function navCurrent(current: string | undefined, href: string): "page" | 
   return undefined;
 }
 
-function SiteFooter() {
+function SiteFooter(props: { journal: boolean | undefined }) {
   return (
     <footer class="site-footer">
       <nav aria-label="Footer">
-        <For each={NAV}>{(item) => <a href={item.href}>{item.label}</a>}</For>
+        <For each={navLinks(props.journal)}>{(item) => <a href={item.href}>{item.label}</a>}</For>
         <a href={SOURCES_PATH}>Sources</a>
       </nav>
       <p>
@@ -103,6 +109,8 @@ export function SiteLayout(props: {
   current?: string | undefined;
   units?: boolean;
   home?: boolean;
+  /** Whether the site has a journal post. */
+  journal?: boolean;
   /** "page": the page places its own `SkipTarget` (after its own repeated navigation); else it opens <main>. */
   skipTarget?: "start" | "page";
   children: JSX.Element;
@@ -119,7 +127,7 @@ export function SiteLayout(props: {
             <a class="wordmark" href={HOME_PATH} aria-current={navCurrent(props.current, HOME_PATH)}>
               Carry Journal
             </a>
-            <For each={NAV}>
+            <For each={navLinks(props.journal)}>
               {(item) => (
                 <a href={item.href} aria-current={navCurrent(props.current, item.href)}>
                   {item.label}
@@ -135,7 +143,7 @@ export function SiteLayout(props: {
           </Show>
           {props.children}
         </main>
-        <SiteFooter />
+        <SiteFooter journal={props.journal} />
       </div>
     </div>
   );
@@ -144,7 +152,7 @@ export function SiteLayout(props: {
 /** A build's fabric as the listing names it: its listed styles ("ULTRA 400X"), else its fabric class ("UHMWPE"). */
 const buildFabric = (build: PublicModel["builds"][number]): string => fabricGrade(build) || formatFabric(build.fabric);
 
-export function Chart(props: { models: readonly PublicModel[]; backpacks?: boolean }) {
+export function Chart(props: { models: readonly PublicModel[]; backpacks?: boolean; uhmwpe?: boolean | undefined }) {
   const { geometry: g, dots, bars, labels } = chartLayout(props.models);
   const { width, left, right, top, bottom } = CHART_SIZE;
   const { height } = g;
@@ -154,7 +162,7 @@ export function Chart(props: { models: readonly PublicModel[]; backpacks?: boole
       viewBox={`0 0 ${width} ${height}`}
       role="img"
       aria-labelledby="chartT chartD"
-      class={props.backpacks ? "chart bc" : "chart"}
+      class={props.uhmwpe ? "chart bc uc" : props.backpacks ? "chart bc" : "chart"}
       width={width}
       height={height}
     >
@@ -455,8 +463,14 @@ function ComparisonTable(props: { models: readonly PublicModel[]; caption: strin
                         {i() === 0 ? "" : " / "}
                         {value ?? "–"}
                         <Unverified
-                          when={value !== null && versions.some((v) => openingFact(v).sources.length === 0)}
+                          when={
+                            value !== null &&
+                            versions.some((v) => openingFact(v).sources.length === 0 && !openingFact(v).ours)
+                          }
                         />
+                        <Show when={versions.some((v) => openingFact(v).ours)}>
+                          <span class="sub"> our assessment</span>
+                        </Show>
                       </>
                     )}
                   </For>
@@ -532,6 +546,26 @@ export const FAMILIES = [
     styles: ["Axodyne"],
   },
 ] as const;
+
+/** The opening of the fabric section (`#fabric`) on both UHMWPE listings. */
+export function UhmwpeIntro() {
+  return (
+    <>
+      <p class="kicker">The material</p>
+      <h2 class="display" id="fabricH">
+        Three UHMWPE fabric families
+      </h2>
+      <p class="lede">
+        The ULTRA grades used in these packs have a woven face of UHMWPE and high-tenacity polyester over a waterproof
+        PET film. X and TX styles add a cross-ply. See the{" "}
+        <a href={`${fabricPath("uhmwpe")}#fibre`}>UHMWPE fibre figures</a>,{" "}
+        <a href={fabricPath("graflyte")}>ALUULA Graflyte</a>,{" "}
+        <a href={`${fabricPath("uhmwpe")}#house`}>ALPAKA Axodyne</a> and <a href={FABRICS_PATH}>fabric construction</a>,
+        and <a href={COMPARE_FABRICS_PATH}>compare ULTRA and Graflyte with X-Pac, ECOPAK, DCF and nylon</a>.
+      </p>
+    </>
+  );
+}
 
 /** The listed packable builds, with their models. */
 const packables = (models: readonly PublicModel[]) =>
@@ -646,19 +680,7 @@ export function ListingPage(props: {
       </header>
 
       <section id="fabric" class="fabric-strip" aria-labelledby="fabricH">
-        <p class="kicker">The material</p>
-        <h2 class="display" id="fabricH">
-          Three UHMWPE fabric families
-        </h2>
-        <p class="lede">
-          The ULTRA grades used in these packs have a woven face of UHMWPE and high-tenacity polyester over a waterproof
-          PET film. X and TX styles add a cross-ply. See the{" "}
-          <a href={`${fabricPath("uhmwpe")}#fibre`}>UHMWPE fibre figures</a>,{" "}
-          <a href={fabricPath("graflyte")}>ALUULA Graflyte</a>,{" "}
-          <a href={`${fabricPath("uhmwpe")}#house`}>ALPAKA Axodyne</a> and{" "}
-          <a href={FABRICS_PATH}>fabric construction</a>, and{" "}
-          <a href={COMPARE_FABRICS_PATH}>compare ULTRA and Graflyte with X-Pac, ECOPAK, DCF and nylon</a>.
-        </p>
+        <UhmwpeIntro />
         <div class="fabric-grid">
           <For each={FAMILIES}>
             {(f) => {
@@ -951,7 +973,7 @@ export function BagPage(props: {
         </a>
       </p>
       <p class="back">
-        <a href={LISTING_PATH}>All backpacks</a>
+        <a href={BACKPACKS_PATH}>All backpacks</a>
       </p>
     </>
   );
@@ -963,7 +985,7 @@ export function NotFoundPage() {
       <p class="kicker">Error 404</p>
       <h1>Page not found</h1>
       <p class="lede">
-        Browse <a href={LISTING_PATH}>UHMWPE backpacks</a>.
+        Browse <a href={UHMWPE_PATH}>UHMWPE backpacks</a>.
       </p>
     </header>
   );

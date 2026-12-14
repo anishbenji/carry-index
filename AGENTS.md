@@ -90,39 +90,50 @@ build, enforces the phrase list; only link text the renderer marks `data-cite` (
 
 **Writing standard.** Reader copy is held to `docs/writing.md`. The `copy-check` CI step and the deploy gate's `check` enforce all three of its rule groups: process voice, AI idiom and the claim-tag allow-list. The cross-model review catches the rest.
 
-## Drawing imports and bag entries
+## Content and site work
 
-Signed-off line drawings and bag records wait in a local queue, `handoffs/_site-import/` in the main checkout (never
-committed). Its `README.md` is the runbook; where it disagrees with this file, the docs or an ADR, they win.
+Two flows, each with its own director:
 
-- When you plan work, run the runbook's Pickup command to list the entries that are ready.
-- An import follows the runbook's steps. `bun tools/drawings/optimise-cli.ts <set> <signed-off sketch folder>` writes
-  the set's files within the size limits, or nothing; `bun tools/drawings/compare-cli.ts` measures the ink that changed
-  and draws the contact sheet. A drawing that cannot meet its limit is blocked; the limit never moves.
+- **The content director** owns what the site says: bag records and their sources, wording, fabric notes, the choice of
+  photos, and drawings up to the optimised files. It checks each claim against its source and the bag's own photos,
+  gets the owner's approval, and hands over a committed `data/…` branch with a note. It never pushes, opens a pull
+  request or merges.
+- **The software director** owns everything else, and ships that branch. It never changes the approved files under
+  `data/`, `content/` and `drawings/`; it may add the bag's drawing rows, its entries in the tests and the change note.
+  A problem caused by content goes back to the content director, and so does a wrong claim on the live site.
+- **Journal posts** come finished from the writing thread. The software director copies the text word for word into
+  `content/journal/` and adds the front matter and the addresses.
 
-**The light content lane.** Drawing imports and bag entries run in their own lane, in parallel with site development.
-They never wait on that work and never ride along with it.
+Signed-off line drawings wait in a local queue, `handoffs/_site-import/` in the main checkout (never committed). Its
+`README.md` is the runbook; where it disagrees with this file, the docs or an ADR, they win. A drawing that cannot meet
+its size limit is blocked; the limit never moves.
 
-- Separate branches and pull requests: an import is never mixed into a feature, refactor or restructure, or the other
+**The light content lane.** Content runs in its own lane, in parallel with site development. It never waits on that work
+and never rides along with it.
+
+- Separate branches and pull requests: content is never mixed into a feature, refactor or restructure, or the other
   way round.
 - Content is: files under `drawings/<set>/sketch/`; the set's rows in `apps/web/src/drawings.ts` (`DRAWINGS`,
-  `BODY_BOXES`, `BODY_CENTRES`, `SCALED_VIEWS`); the bag's file in `data/bags/` and its catalogue approval, with its sibling sizes'
-  files where the new bag changes them; and the change note.
-- Content is also the rows a new bag needs in `data/sources.yaml`, `data/brands.yaml` and `data/materials.yaml` and
-  its line in `data/published-addresses.json`, for that bag only, and that bag's entries in the approved lists: bags and
-  versions, pitches and fact totals in `packages/pipeline/test/public.test.ts`, and facts and sources in
-  `apps/web/test/approved-cards.ts` and the lists it imports. Entries are only added, and fact totals change by
-  exactly what the bag adds. Removing or loosening any entry or check is not content: it waits for the owner, with a
-  reason. Unserved sketch files may be removed only when the optimiser reports them as removed.
+  `BODY_BOXES`, `BODY_CENTRES`, `SCALED_VIEWS`); bag files in `data/bags/`, new or changed, and their catalogue
+  approval; `data/sections/`; fabric notes in `content/`; and the change note.
+- Content is also a bag's rows in `data/sources.yaml`, `data/brands.yaml` and `data/materials.yaml`, a new bag's line
+  in `data/published-addresses.json`, and the bag's entries in the approved lists: bags and versions, pitches and fact
+  totals in `packages/pipeline/test/public.test.ts`, and facts and sources in `apps/web/test/approved-cards.ts` and the
+  lists it imports. Entries are only added, except that an existing entry may be changed or removed only to match a
+  content change whose approval by the owner is quoted in the pull request. Fact totals change by exactly what the
+  content changes. Loosening a check, as opposed to an entry, is not content: it waits for the owner, with a reason.
+  Unserved sketch files may be removed only when the optimiser reports them as removed.
 - A pull request that touches anything else (components, build code, schema, budgets, CI) is not a content one: split
   that part out.
 - The full local check suite still runs and must pass. Review covers what changed for readers: before and after renders
-  of each view, sizes and ink difference, and body boxes, with any `SCALED_VIEWS` change flagged for the owner. For a bag
-  entry, a reviewer from another model family also checks each figure against its source link, and reader copy against
-  `docs/writing.md`. There is no design or code review beyond these.
-- A few sets per pull request. The director may merge it once the checks and two independent reviews from different
-  model families pass, within the limits in `docs/brief/unified-brief.md` (standing rules); anything beyond them waits
-  for the owner.
+  of each view, sizes and ink difference, and body boxes, with any `SCALED_VIEWS` change flagged for the owner. Each
+  claim and figure is checked against its source link, and reader copy against `docs/writing.md`, by a reviewer from
+  another model family than its author. The content director arranges that check before handover, and it counts while the
+  content files are unchanged; both reviewers of the final commit still check everything else. There is no design or
+  code review beyond these.
+- A few sets per pull request. The software director may merge it once the checks and two independent reviews from
+  different model families pass, within the limits in `docs/brief/unified-brief.md` (standing rules); anything beyond
+  them waits for the owner.
 
 ## Changelog
 

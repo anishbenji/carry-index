@@ -8,11 +8,19 @@ import { LANDING_DESCRIPTION } from "../src/landing.ts";
 import { makerLine } from "../src/listing-view.ts";
 import { photoRules } from "../src/photos.ts";
 import type { StaticPage } from "../src/render.tsx";
-import { BACKPACKS_FILE, BAGS_FILE, bagFile, HOME_FILE, LISTING_FILE, NOT_FOUND_FILE } from "../src/routes.ts";
+import {
+  BACKPACKS_FILE,
+  BAGS_FILE,
+  bagFile,
+  HOME_FILE,
+  LISTING_FILE,
+  NOT_FOUND_FILE,
+  UHMWPE_FILE,
+} from "../src/routes.ts";
 import { listingRanks } from "../src/view.ts";
 import { checkBackpacksPage } from "./backpack-size.ts";
 import { cspPolicy, hasExternalScripts, inlineHashes, sha256, withCsp } from "./csp.ts";
-import { CARDS_IN_HTML, isBackpack, laterFiles } from "./later-cards.ts";
+import { CARDS_IN_HTML, isBackpack, laterFiles, uhmwpeBackpacks } from "./later-cards.ts";
 
 /**
  * N2 (ADR-0017): the whole site's CSS under 10 KB compressed, read as 10,000 bytes at the levels Cloudflare
@@ -96,10 +104,12 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
       },
     };
   });
-  // The UHMWPE page comes first wherever listings match (ADR-0056, point 5).
   const backpacks = catalogue.models.filter(isBackpack);
   const scales = drawingScales(catalogue.models, drawings);
+  const uhmwpe = uhmwpeBackpacks(catalogue.models);
+  // The UHMWPE filter page comes first wherever listings match (ADR-0056, point 5).
   const main = mainListings([
+    { file: UHMWPE_FILE, models: uhmwpe },
     { file: LISTING_FILE, models: catalogue.listing ?? [] },
     { file: BAGS_FILE, models: catalogue.models },
     { file: BACKPACKS_FILE, models: backpacks },
@@ -128,6 +138,7 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
         drawings,
         drawingScales: scales,
       },
+      ...canonicalFor(LISTING_FILE),
     },
     ...bags,
     {
@@ -145,6 +156,19 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
       ...canonicalFor(BACKPACKS_FILE),
     },
     {
+      file: UHMWPE_FILE,
+      title: `UHMWPE backpacks · ${SITE}`,
+      description: "UHMWPE backpack weights, volumes, fabrics and drawings.",
+      page: {
+        kind: "backpacks",
+        uhmwpe: true,
+        models: uhmwpe,
+        references: catalogue.references,
+        drawings,
+        drawingScales: scales,
+      },
+    },
+    {
       file: NOT_FOUND_FILE,
       title: `Page not found · ${SITE}`,
       description: "There is no Carry Journal page at this address.",
@@ -157,7 +181,7 @@ const escapeHtml = (text: string): string =>
   text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 const isArticle = (page: StaticPage): boolean =>
-  page.kind === "bag" || (page.kind === "content" && page.content.kind === "article");
+  page.kind === "bag" || (page.kind === "content" && (page.content.kind === "article" || page.content.kind === "post"));
 
 /**
  * These tags are optional at the listed boundaries in the escaped, server-rendered note markup.
@@ -184,8 +208,8 @@ function compactNoteBody(body: string): string {
  *
  * `file` is the page's file in the site: it gives the page its absolute self-canonical link and `og:url` on
  * `SITE_ORIGIN`, so a copy served from another host points back to the site. The 404 page, served at every unknown
- * path, gets neither. `canonical` names another page's file in its place. Throws if `file` is not a page file. `page` sets `og:type`: `article` for bag pages and fabric
- * notes, else `website`.
+ * path, gets neither. `canonical` names another page's file in its place. Throws if `file` is not a page file. `page` sets `og:type`: `article` for bag pages, fabric
+ * notes and journal posts, else `website`.
  */
 export function documentHtml(options: {
   file?: string;
@@ -292,6 +316,11 @@ export function withoutNotes(css: string): string {
 /** The sheet with the notes block's marker taken off and its rules kept, as the pages that use them get it. */
 export function unmarkNotes(css: string): string {
   return withoutFlagBlocks(css, "notes", "notes", true);
+}
+
+/** The sheet with the rules a menu with Journal needs (`src/styles.css`) when the site has a post, else without them. */
+export function withJournalRules(css: string, journal: boolean): string {
+  return withoutFlagBlocks(css, "journal", "journal", journal);
 }
 
 /**
@@ -653,7 +682,7 @@ export function assembleSite(options: {
         body = options.renderBody({ ...spec.page, later: { build: later.build, after: CARDS_IN_HTML } }) + late;
         ({ html, css } = documentOf(body));
       }
-      checkBackpacksPage(spec.page.models.length, html, { most: options.maxBackpacks });
+      checkBackpacksPage(spec.page.models.length, html, { file: spec.file, most: options.maxBackpacks });
     }
     if (spec.page.kind === "bags" && edgeBytes(html) > DIRECTORY_BRIEF_BYTES) {
       body = options.renderBody({ ...spec.page, brief: true }) + late;

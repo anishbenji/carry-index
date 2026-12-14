@@ -237,8 +237,14 @@ variants:
     load_lifters: null
     frame_sheet: null
     bottle_pockets:
-      failed: '2026-12-10'
-      source: db-weigh-lighter-hugger-30l-weigh-darker
+      value:
+        count: 0
+        kind: none
+      basis: ours
+      decided: '2026-12-14'
+      looked_at:
+      - db-weigh-lighter-hugger-30l-weigh-darker
+      - db-weigh-lighter-hugger-30l-monochrome
     hidden_pocket: null
     luggage_pass_through: null
 - id: hugger-backpack-30l-oatmilk
@@ -340,15 +346,15 @@ features:
 claims:
 - id: wlh30-con-2-b
   kind: con
-  text: No sternum strap or water bottle pocket.
+  text: No sternum strap.
   voice: reviewers
-  support: three reviews agree
+  support: two reviews
   scope: design
   basis: sibling
   sources:
+  - db-weigh-lighter-hugger-30l-weigh-darker
   - dream-big-travel-far-db-hugger-backpack-review
   - toms-lode-video-db-the-hugger-backpack-review
-  - stoked-for-travel-p-9462
   observed_on: []
   from_build:
     label: From reviews of the standard polyester Hugger 30L
@@ -356,7 +362,7 @@ claims:
     size: Same, 30L
     fabric: Recycled polyester
     assigned: 'yes'
-    found: Db's page for the Weigh Lighter build lists neither a sternum strap nor a bottle pocket.
+    found: 'Db''s page for the Weigh Lighter build lists neither a sternum strap nor a bottle pocket. Db''s photos of this bag show two shoulder straps and nothing across them, and an owner review on the page says they thought it needed a chest strap but it does not. Added 15 Dec 2026, so the point no longer ends with the other version.'
     decided: '2026-11-13'
   status: approved
   source_notes:
@@ -366,11 +372,8 @@ claims:
   - source: toms-lode-video-db-the-hugger-backpack-review
     version: standard polyester version
     about: current standard polyester Hugger 30L, not the Weigh Lighter build; one week of use; he bought it himself
-  - source: stoked-for-travel-p-9462
-    version: 2021 standard version
-    about: older standard Hugger 30L (2021), not the Weigh Lighter build; affiliate links, sample status not stated
   replaces: wlh30-con-2
-  wording_note: 'Split. Sternum strap rests on one review; Stoked For Travel also notes no bottle pouch. Db''s page lists neither. 17 Nov 2026: support widened with Toms Lode, Stoked For Travel (research/reviews-2026-11-17/merged/wlh30.json points 0, 1); was ''one review''. Toms Lode (current standard Hugger 30L) misses both a bottle holder and a middle strap; Stoked For Travel (2021) says the Hugger lacks a side bottle pouch.'
+  wording_note: 'Split. Sternum strap rests on one review; Stoked For Travel also notes no bottle pouch. Db''s page lists neither. 17 Nov 2026: support widened with Toms Lode, Stoked For Travel (research/reviews-2026-11-17/merged/wlh30.json points 0, 1); was ''one review''. Toms Lode (current standard Hugger 30L) misses both a bottle holder and a middle strap; Stoked For Travel (2021) says the Hugger lacks a side bottle pouch. 14 Dec 2026: Anish approved "No sternum strap." (task 112, item R10); the bottle pockets are in the card''s Bottle pockets row, so Stoked For Travel, which speaks only of the bottle pouch, no longer supports this line.'
 - id: wlh30-pro-5
   kind: pro
   text: The top pocket is easy to reach without opening the main compartment.
@@ -379,6 +382,7 @@ claims:
   scope: design
   basis: sibling
   sources:
+  - db-weigh-lighter-hugger-30l-weigh-darker
   - dream-big-travel-far-db-hugger-backpack-review
   - stoked-for-travel-p-9462
   - pack-hacker-the-hugger-30l
@@ -389,7 +393,7 @@ claims:
     generation: Standard Hugger 30L, 2019 to current
     size: Same, 30L
     fabric: Polyester
-    found: Db's page for the Weigh Lighter build lists the same quick-access top pocket.
+    found: 'Db''s page for the Weigh Lighter build lists the same quick-access top pocket. Db''s page says the "roomy top pocket gives quick access to your essentials", and its photos show the pocket open with the main compartment closed. Added 15 Dec 2026, so the point no longer ends with the other version.'
     decided: '2026-11-17'
   status: approved
   source_notes:
@@ -420,6 +424,7 @@ claims:
   scope: design
   basis: sibling
   sources:
+  - db-weigh-lighter-hugger-30l-weigh-darker
   - worn-wound-hands-on-d-b-journey-hugger-30l-backpack
   - stoked-for-travel-p-9462
   - toms-lode-video-db-the-hugger-backpack-review
@@ -430,7 +435,7 @@ claims:
     generation: Standard Hugger 30L, 2021 to current
     size: Same, 30L
     fabric: Polyester
-    found: Db lists a 16-inch laptop compartment for the Weigh Lighter build too.
+    found: 'Db lists a 16-inch laptop compartment for the Weigh Lighter build too. Db''s page says the laptop compartment "holds up to 16” MacBook Pro". Added 15 Dec 2026, so the point no longer ends with the other version.'
     decided: '2026-11-17'
   status: approved
   source_notes:

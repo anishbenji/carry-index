@@ -6,7 +6,9 @@ import { gotoReady } from "./ready.ts";
 type PublicModel = (typeof CATALOGUE.models)[number];
 type PublicBuild = PublicModel["builds"][number];
 
-test("at 320 px, endpoint annotations and mixed currencies follow the figures in both units", async ({ page }) => {
+test("at 320 px, endpoint annotations and mixed currencies follow the figures in both units", {
+  tag: "@phone-light",
+}, async ({ page }) => {
   const [base, other] = CATALOGUE.models as [PublicModel, PublicModel];
   const original = base.builds[0] as PublicBuild;
   const a = {
@@ -70,7 +72,9 @@ test("at 320 px, endpoint annotations and mixed currencies follow the figures in
   await verifyUnchanged();
 });
 
-test("the comparison table keeps the deciding grams in lowercase on a wide screen", async ({ page }) => {
+test("the comparison table keeps the deciding grams in lowercase on a wide screen", { tag: "@once" }, async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1000, height: 900 });
   await comparisonFixture(page, "/uhmwpe-backpacks");
   await gotoReady(page, "/uhmwpe-backpacks");

@@ -1,38 +1,2263 @@
 [
   {
+    "file": "bag-four-views.spec.ts",
+    "title": "every desktop bag page stacks its four drawings with no switch, and the panel ends at its bar",
+    "tag": "once",
+    "reason": "Sets 900 and 1280 px desktop widths explicitly; dark changes colour only.",
+    "proof": "Expected: hide one desktop view or add padding below .fig-cap -> fails desktop-light."
+  },
+  {
+    "file": "bags.spec.ts",
+    "title": "nothing moves as the page loads, with or without a shared link",
+    "tag": "light",
+    "reason": "No setViewportSize; CLS can differ on phone; dark changes no layout.",
+    "proof": "Expected: inject late layout shift on /bags -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "bags.spec.ts",
+    "title": "a shared link waits for its button, pressed by click",
+    "tag": "light",
+    "reason": "No own width; checks Apply button & filtered card visibility across desktop and phone.",
+    "proof": "Expected: auto-apply shared filter on load or hide Apply button -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "bags.spec.ts",
+    "title": "a shared link's button works from the keyboard and keeps the reader's place",
+    "tag": "light",
+    "reason": "Checks scroll place after keyboard button press without setViewportSize.",
+    "proof": "Expected: drop focus/place retention on shared-link button -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "bags.spec.ts",
+    "title": "applying shared filters keeps an on-screen bag in view",
+    "tag": "light",
+    "reason": "Reads viewportSize() to keep on-screen bag in view across desktop and phone.",
+    "proof": "Expected: drop scroll-anchor compensation on filter apply -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "bags.spec.ts",
+    "title": "links the bag an address names when the filters leave it out",
+    "tag": "once",
+    "reason": "Non-layout DOM/link check: reads fallback banner href & text for unmatched #bag query; no viewport/theme rule.",
+    "proof": "Expected: omit unmatched #bag anchor from fallback banner -> fails desktop-light."
+  },
+  {
+    "file": "bags.spec.ts",
+    "title": "filters by key, says how many show, and the address brings the choice back",
+    "tag": "light",
+    "reason": "No own width; checks keyboard filter interaction & visible result count across desktop and phone.",
+    "proof": "Expected: stop syncing filter count or URL query on key press -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "bags.spec.ts",
+    "title": "the list stands alone when its script fails or scripts are off",
+    "tag": "light",
+    "reason": "No own width; checks visible /bags list fallback when scripts fail or are off.",
+    "proof": "Expected: hide /bags list items until bags-*.js runs -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "bags.spec.ts",
+    "title": "a version's link lands on its row of the bag's page",
+    "tag": "light",
+    "reason": "No own width; checks :target is in viewport after clicking version link.",
+    "proof": "Expected: break version anchor scroll into viewport -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "bags.spec.ts",
+    "title": "the backpack address serves its own listing and keeps shared filters",
+    "tag": "light",
+    "reason": "No own width; checks redirect target heading & Apply button visibility on /backpacks.",
+    "proof": "Expected: drop query string or hide Apply button after /backpacks redirect -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "bags.spec.ts",
+    "title": "a backpack filter updates card and comparison rows together from the keyboard",
+    "tag": "light",
+    "reason": "No own width; checks #bag-matador-edx stays in viewport & cards/table stay synced on /backpacks.",
+    "proof": "Expected: scroll #bag-matador-edx out of viewport or desync card/table filter -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "bags.spec.ts",
+    "title": "backpack drawings load if the preferences controls fail",
+    "tag": "light",
+    "reason": "No own width; scrolls & checks .drawing-strip visibility (sideways strip on phone) if controls fail.",
+    "proof": "Expected: gate backpack drawings on preferences controls module -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "bags.spec.ts",
+    "title": "the backpack comparison shows Weight at 390 px without sideways scrolling",
+    "tag": "phone-light",
+    "reason": "Sets 390x844 phone width only.",
+    "proof": "Expected: widen first column so Weight overflows at 390 px -> fails phone-light."
+  },
+  {
+    "file": "bags.spec.ts",
+    "title": "single old and custom shared volume links fill fields; multiple ranges keep separate pills",
+    "tag": "once",
+    "reason": "Non-layout DOM/URL check: reads input values & pill attributes from shared volume query; no viewport/theme rule.",
+    "proof": "Expected: drop legacy volume query parsing or merge separate pills -> fails desktop-light."
+  },
+  {
+    "file": "bags.spec.ts",
+    "title": "a pointer press on a volume pill survives uncommitted valid and invalid field blur",
+    "tag": "light",
+    "reason": "Checks pointer press on volume pill over blur without setViewportSize.",
+    "proof": "Run validation blur before pill pointerdown -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "bags.spec.ts",
+    "title": "reload clears invalid fields, and sort and blank Enter preserve zero-count shared ranges",
+    "tag": "light",
+    "reason": "No own width; checks visible pill/field state after reload & blank Enter on /bags.",
+    "proof": "Expected: persist invalid volume input across reload or drop zero-count shared range -> fails desktop-light and phone-light."
+  },
+  {
     "file": "card-drawings-size.spec.ts",
     "title": "30 synthetic models keep every drawing, the last 10 in data, within the HTML and CSS budgets",
+    "tag": "once",
     "reason": "Renders and compresses the page in Node. It opens no page and makes no request.",
-    "proof": "13 Dec 2026, large lists: extra CSS for each bag (12,811 bytes against 10,000) failed 3 of 3 in all four setups, with the same figure."
+    "proof": "Run 13 Dec 2026, large lists: extra CSS for each bag (12,811 bytes against 10,000) failed 3 of 3 in all four setups, with the same figure."
   },
   {
-    "file": "large-list.spec.ts",
-    "title": "with data saver on, a button that does not print brings the rest, and then a print holds every card",
-    "reason": "Counts the files asked for, then what a print holds. Neither, nor what is visible in print, depends on the theme or the size of the screen.",
-    "proof": "13 Dec 2026, large lists: fetching the cards in spite of data saver failed 3 of 3 in all four setups; with no break it passed in all four."
+    "file": "card-drawings.spec.ts",
+    "title": "a sketch without dimensions has four unobstructed views and no rules on /backpacks",
+    "tag": "light",
+    "reason": "Branches width on phone (390) vs desktop (1280); dark changes no layout.",
+    "proof": "Expected: render .dim rule on undated sketch or obstruct view -> fails desktop-light and phone-light."
   },
   {
-    "file": "large-list.spec.ts",
-    "title": "a reader who comes back to the list is on the later bag they left, when the browser puts the page near it",
-    "reason": "Asks whether the controls correct a scroll position 100 px from the kept one. They compare two numbers, whatever the theme or the size of the screen; the test's two siblings make the same return in all four setups.",
-    "proof": "14 Dec 2026, large-list return: with the controls as they were before the fix it failed 3 of 3 in all four setups (28 px out on desktop, 315 px or more on phone); with the fix it passed 3 of 3 in all four."
+    "file": "card-drawings.spec.ts",
+    "title": "a sketch without dimensions has four unobstructed views and no rules on /uhmwpe-backpacks",
+    "tag": "light",
+    "reason": "Branches width on phone (390) vs desktop (1280); dark changes no layout.",
+    "proof": "Expected: render .dim rule on undated sketch or obstruct view -> fails desktop-light and phone-light."
   },
   {
-    "file": "large-list.spec.ts",
-    "title": "the published list of 20 or fewer asks for none of it",
-    "reason": "Lists the files the page asks for. The page has one HTML and one script for every theme and screen.",
-    "proof": "13 Dec 2026, large lists: one extra request for card data failed 3 of 3 in all four setups; with no break it passed in all four."
+    "file": "card-drawings.spec.ts",
+    "title": "a card with only the first pair still shows both drawings",
+    "tag": "light",
+    "reason": "No setViewportSize; checks 2-drawing card in desktop 2-col and phone strip.",
+    "proof": "Expected: hide second drawing when back/iso absent -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "card-drawings.spec.ts",
+    "title": "at 1024px an odd drawing is centred and drawings can outgrow top-aligned text",
+    "tag": "once",
+    "reason": "Sets explicit desktop width (1024/1100/1280/1440 px); dark changes no layout.",
+    "proof": "Expected: left-align odd 3rd drawing or cap height to text -> fails desktop-light."
+  },
+  {
+    "file": "card-drawings.spec.ts",
+    "title": "at 1100px an odd drawing is centred and drawings can outgrow top-aligned text",
+    "tag": "once",
+    "reason": "Sets explicit desktop width (1024/1100/1280/1440 px); dark changes no layout.",
+    "proof": "Expected: left-align odd 3rd drawing or cap height to text -> fails desktop-light."
+  },
+  {
+    "file": "card-drawings.spec.ts",
+    "title": "at 1280px an odd drawing is centred and drawings can outgrow top-aligned text",
+    "tag": "once",
+    "reason": "Sets explicit desktop width (1024/1100/1280/1440 px); dark changes no layout.",
+    "proof": "Expected: left-align odd 3rd drawing or cap height to text -> fails desktop-light."
+  },
+  {
+    "file": "card-drawings.spec.ts",
+    "title": "at 1440px an odd drawing is centred and drawings can outgrow top-aligned text",
+    "tag": "once",
+    "reason": "Sets explicit desktop width (1024/1100/1280/1440 px); dark changes no layout.",
+    "proof": "Expected: left-align odd 3rd drawing or cap height to text -> fails desktop-light."
+  },
+  {
+    "file": "card-drawings.spec.ts",
+    "title": "drawing space stays fixed while a cold card loads over slow 4G",
+    "tag": "phone-light",
+    "reason": "Sets 390x900 phone width only.",
+    "proof": "Expected: remove aspect-ratio reservation on .draw img -> fails phone-light."
+  },
+  {
+    "file": "card-drawings.spec.ts",
+    "title": "no-script cards retain every drawing and their horizontal phone strip",
+    "tag": "phone-light",
+    "reason": "Sets 390x900 no-JS context; passes phone-light context options (deviceScaleFactor, hasTouch, isMobile) explicitly.",
+    "proof": "Expected: drop tabindex=0 or wrap phone strip vertically without JS -> fails phone-light."
+  },
+  {
+    "file": "card-drawings.spec.ts",
+    "title": "drawing strips are measured only once drawn, and are tab stops only while they scroll, on /backpacks",
+    "tag": "once",
+    "reason": "Explicitly resizes 1280<->390 px inside test; dark changes no layout.",
+    "proof": "Expected: set tabindex=0 on non-scrolling strip or measure before draw -> fails desktop-light."
+  },
+  {
+    "file": "card-drawings.spec.ts",
+    "title": "a drawing strip drawn again at the same size has the right tab stop on /backpacks",
+    "tag": "once",
+    "reason": "Explicitly resizes 390<->1280<->390 px inside test; dark changes no layout.",
+    "proof": "Expected: skip ResizeObserver tabindex update on redraw -> fails desktop-light."
+  },
+  {
+    "file": "card-drawings.spec.ts",
+    "title": "a card still arriving on a visit to a bag waits on screen, not in print, on /backpacks",
+    "tag": "light",
+    "reason": "No own width; checks partial-HTML card visibility & @media print on project viewport; dark adds no layout.",
+    "proof": "Expected: remove 5s visibility animation delay or @media print visibility:visible -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "card-drawings.spec.ts",
+    "title": "tabbing quickly through a wide /backpacks never stops on a drawing strip",
+    "tag": "once",
+    "reason": "Sets 1280x900 desktop width explicitly; dark changes no layout.",
+    "proof": "Expected: leave tabindex=0 on wide .drawing-strip -> fails desktop-light."
+  },
+  {
+    "file": "card-drawings.spec.ts",
+    "title": "drawing strips are measured only once drawn, and are tab stops only while they scroll, on /uhmwpe-backpacks",
+    "tag": "once",
+    "reason": "Explicitly resizes 1280<->390 px inside test; dark changes no layout.",
+    "proof": "Expected: set tabindex=0 on non-scrolling strip or measure before draw -> fails desktop-light."
+  },
+  {
+    "file": "card-drawings.spec.ts",
+    "title": "a drawing strip drawn again at the same size has the right tab stop on /uhmwpe-backpacks",
+    "tag": "once",
+    "reason": "Explicitly resizes 390<->1280<->390 px inside test; dark changes no layout.",
+    "proof": "Expected: skip ResizeObserver tabindex update on redraw -> fails desktop-light."
+  },
+  {
+    "file": "card-drawings.spec.ts",
+    "title": "a card still arriving on a visit to a bag waits on screen, not in print, on /uhmwpe-backpacks",
+    "tag": "light",
+    "reason": "No own width; checks partial-HTML card visibility & @media print on project viewport; dark adds no layout.",
+    "proof": "Expected: remove 5s visibility animation delay or @media print visibility:visible -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "card-drawings.spec.ts",
+    "title": "tabbing quickly through a wide /uhmwpe-backpacks never stops on a drawing strip",
+    "tag": "once",
+    "reason": "Sets 1280x900 desktop width explicitly; dark changes no layout.",
+    "proof": "Expected: leave tabindex=0 on wide .drawing-strip -> fails desktop-light."
+  },
+  {
+    "file": "card-drawings.spec.ts",
+    "title": "at a very small text size the drawings on a wide /backpacks stay inside their column",
+    "tag": "once",
+    "reason": "Sets 1280x900 desktop width explicitly; dark changes no layout.",
+    "proof": "Expected: let drawing column overflow at 9px root font-size -> fails desktop-light."
+  },
+  {
+    "file": "card-drawings.spec.ts",
+    "title": "at a very small text size the drawings on a wide /uhmwpe-backpacks stay inside their column",
+    "tag": "once",
+    "reason": "Sets 1280x900 desktop width explicitly; dark changes no layout.",
+    "proof": "Expected: let drawing column overflow at 9px root font-size -> fails desktop-light."
+  },
+  {
+    "file": "chart.spec.ts",
+    "title": "the chart's rays take their colour tokens, its text reads at 4.5:1 and its axes are ink, in the system scheme",
+    "tag": "desktop",
+    "reason": "Non-layout colour check: reads computed SVG ray/text/axis colour tokens & 4.5:1 contrast; no width media query.",
+    "proof": "Expected: lower dark/light ray or text token contrast below 4.5:1 -> fails desktop-light/dark."
+  },
+  {
+    "file": "chart.spec.ts",
+    "title": "the chart follows an explicit theme either way",
+    "tag": "desktop",
+    "reason": "Non-layout colour check: toggles data-theme light/dark & reads SVG colour tokens; no width media query.",
+    "proof": "Expected: lower dark/light ray or text token contrast below 4.5:1 -> fails desktop-light/dark."
+  },
+  {
+    "file": "chart.spec.ts",
+    "title": "the chart has a variant bar behind the dots and no inline style",
+    "tag": "once",
+    "reason": "Non-layout SVG DOM check: checks .vbar before .dot child order & zero style attrs; no viewport/theme rule.",
+    "proof": "Expected: move .vbar after .dot or add inline style attribute -> fails desktop-light."
+  },
+  {
+    "file": "chart.spec.ts",
+    "title": "the chart draws one dot per point of each model: no small dot over another dot of its model",
+    "tag": "once",
+    "reason": "Non-layout SVG DOM check: checks unique (cx,cy) per data-m attribute; no viewport/theme rule.",
+    "proof": "Expected: emit duplicate dot at same (cx,cy) for one model -> fails desktop-light."
+  },
+  {
+    "file": "chart.spec.ts",
+    "title": "pressing Imperial turns each line to its round L/lb rate and Metric turns it back (F-3, F-4)",
+    "tag": "light",
+    "reason": "No own width; unit switch sits above chart on phone (chart.spec.ts:284); dark adds no geometry.",
+    "proof": "Expected: break L/lb ray angle or label on Imperial toggle -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "chart.spec.ts",
+    "title": "halfway through the switch each line sits between its two rates",
+    "tag": "light",
+    "reason": "No own width; reads ray bounding boxes mid-transition across desktop and phone.",
+    "proof": "Expected: remove transition interpolation between metric and imperial rays -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "chart.spec.ts",
+    "title": "with reduced motion the switch is instant",
+    "tag": "light",
+    "reason": "No own width; reads ray geometry under prefers-reduced-motion across desktop and phone.",
+    "proof": "Expected: keep transition duration >0 under prefers-reduced-motion:reduce -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "chart.spec.ts",
+    "title": "a page loaded in imperial draws the lines in place, with no transition",
+    "tag": "light",
+    "reason": "No own width; reads initial imperial ray geometry across desktop and phone.",
+    "proof": "Expected: animate rays on initial imperial page load -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "cold-section-links.spec.ts",
+    "title": "a first visit on slow 4G to the listing's #map at 412 px moves nothing",
+    "tag": "phone-light",
+    "reason": "Sets 412x900 phone width only; dark already skipped in code.",
+    "proof": "Expected: drop section height reservation so slow-4G cold anchor shifts -> fails phone-light."
+  },
+  {
+    "file": "cold-section-links.spec.ts",
+    "title": "a first visit on slow 4G to the listing's #bag at 412 px moves nothing",
+    "tag": "phone-light",
+    "reason": "Sets 412x900 phone width only; dark already skipped in code.",
+    "proof": "Expected: drop section height reservation so slow-4G cold anchor shifts -> fails phone-light."
+  },
+  {
+    "file": "cold-section-links.spec.ts",
+    "title": "a first visit on slow 4G to the listing's #table at 412 px moves nothing",
+    "tag": "phone-light",
+    "reason": "Sets 412x900 phone width only; dark already skipped in code.",
+    "proof": "Expected: drop section height reservation so slow-4G cold anchor shifts -> fails phone-light."
+  },
+  {
+    "file": "cold-section-links.spec.ts",
+    "title": "a first visit on slow 4G to the listing's #about at 412 px moves nothing",
+    "tag": "phone-light",
+    "reason": "Sets 412x900 phone width only; dark already skipped in code.",
+    "proof": "Expected: drop section height reservation so slow-4G cold anchor shifts -> fails phone-light."
+  },
+  {
+    "file": "cold-section-links.spec.ts",
+    "title": "a first visit on slow 4G to the listing's #map at 1280 px moves nothing",
+    "tag": "once",
+    "reason": "Sets 1280/1350x900 desktop width; dark already skipped in code.",
+    "proof": "Expected: drop header/section height reservation on slow-4G cold anchor -> fails desktop-light."
+  },
+  {
+    "file": "cold-section-links.spec.ts",
+    "title": "a first visit on slow 4G to the listing's #bag at 1280 px moves nothing",
+    "tag": "once",
+    "reason": "Sets 1280/1350x900 desktop width; dark already skipped in code.",
+    "proof": "Expected: drop header/section height reservation on slow-4G cold anchor -> fails desktop-light."
+  },
+  {
+    "file": "cold-section-links.spec.ts",
+    "title": "a first visit on slow 4G to the listing's #table at 1280 px moves nothing",
+    "tag": "once",
+    "reason": "Sets 1280/1350x900 desktop width; dark already skipped in code.",
+    "proof": "Expected: drop header/section height reservation on slow-4G cold anchor -> fails desktop-light."
+  },
+  {
+    "file": "cold-section-links.spec.ts",
+    "title": "a first visit on slow 4G to the listing's #about at 1280 px moves nothing",
+    "tag": "once",
+    "reason": "Sets 1280/1350x900 desktop width; dark already skipped in code.",
+    "proof": "Expected: drop header/section height reservation on slow-4G cold anchor -> fails desktop-light."
+  },
+  {
+    "file": "cold-section-links.spec.ts",
+    "title": "a first visit on slow 4G to the listing's #map at 1350 px moves nothing",
+    "tag": "once",
+    "reason": "Sets 1280/1350x900 desktop width; dark already skipped in code.",
+    "proof": "Expected: drop header/section height reservation on slow-4G cold anchor -> fails desktop-light."
+  },
+  {
+    "file": "cold-section-links.spec.ts",
+    "title": "a first visit on slow 4G to the listing's #bag at 1350 px moves nothing",
+    "tag": "once",
+    "reason": "Sets 1280/1350x900 desktop width; dark already skipped in code.",
+    "proof": "Expected: drop header/section height reservation on slow-4G cold anchor -> fails desktop-light."
+  },
+  {
+    "file": "cold-section-links.spec.ts",
+    "title": "a first visit on slow 4G to the listing's #table at 1350 px moves nothing",
+    "tag": "once",
+    "reason": "Sets 1280/1350x900 desktop width; dark already skipped in code.",
+    "proof": "Expected: drop header/section height reservation on slow-4G cold anchor -> fails desktop-light."
+  },
+  {
+    "file": "cold-section-links.spec.ts",
+    "title": "a first visit on slow 4G to the listing's #about at 1350 px moves nothing",
+    "tag": "once",
+    "reason": "Sets 1280/1350x900 desktop width; dark already skipped in code.",
+    "proof": "Expected: drop header/section height reservation on slow-4G cold anchor -> fails desktop-light."
+  },
+  {
+    "file": "cold-section-links.spec.ts",
+    "title": "the content below the phone header on /uhmwpe-backpacks has room for late navigation links",
+    "tag": "phone-light",
+    "reason": "Sets 412x900 phone width only.",
+    "proof": "Expected: drop reserved height for late phone nav links -> fails phone-light."
+  },
+  {
+    "file": "cold-section-links.spec.ts",
+    "title": "a partly delivered wordmark on /uhmwpe-backpacks is already in place at 1280 px",
+    "tag": "once",
+    "reason": "Sets 1280/1350x900 desktop width explicitly; dark changes no layout.",
+    "proof": "Expected: shift wordmark y-position when nav links stream in -> fails desktop-light."
+  },
+  {
+    "file": "cold-section-links.spec.ts",
+    "title": "a partly delivered wordmark on /uhmwpe-backpacks is already in place at 1350 px",
+    "tag": "once",
+    "reason": "Sets 1280/1350x900 desktop width explicitly; dark changes no layout.",
+    "proof": "Expected: shift wordmark y-position when nav links stream in -> fails desktop-light."
+  },
+  {
+    "file": "cold-section-links.spec.ts",
+    "title": "the content below the phone header on /backpacks has room for late navigation links",
+    "tag": "phone-light",
+    "reason": "Sets 412x900 phone width only.",
+    "proof": "Expected: drop reserved height for late phone nav links -> fails phone-light."
+  },
+  {
+    "file": "cold-section-links.spec.ts",
+    "title": "a partly delivered wordmark on /backpacks is already in place at 1280 px",
+    "tag": "once",
+    "reason": "Sets 1280/1350x900 desktop width explicitly; dark changes no layout.",
+    "proof": "Expected: shift wordmark y-position when nav links stream in -> fails desktop-light."
+  },
+  {
+    "file": "cold-section-links.spec.ts",
+    "title": "a partly delivered wordmark on /backpacks is already in place at 1350 px",
+    "tag": "once",
+    "reason": "Sets 1280/1350x900 desktop width explicitly; dark changes no layout.",
+    "proof": "Expected: shift wordmark y-position when nav links stream in -> fails desktop-light."
+  },
+  {
+    "file": "cold-section-links.spec.ts",
+    "title": "a visit to #table whose page is cut off in the table still shows the rows that arrived",
+    "tag": "light",
+    "reason": "No own width; checks .table-scroll visibility & visible tbody rows on truncated HTML across desktop and phone.",
+    "proof": "Expected: remove .table-scroll visibility fallback animation -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "comparison-phone.spec.ts",
+    "title": "/uhmwpe-backpacks comparison keeps its phone columns readable at 320 px",
+    "tag": "phone-light",
+    "reason": "Sets phone width 320-430x844 only.",
+    "proof": "Expected: break comparison cell word-wrap or overflow-x at phone width -> fails phone-light."
+  },
+  {
+    "file": "comparison-phone.spec.ts",
+    "title": "/uhmwpe-backpacks comparison keeps its phone columns readable at 320 px with a wide fallback font",
+    "tag": "phone-light",
+    "reason": "Sets phone width 320-430x844 only.",
+    "proof": "Expected: break comparison cell word-wrap or overflow-x at phone width -> fails phone-light."
+  },
+  {
+    "file": "comparison-phone.spec.ts",
+    "title": "/uhmwpe-backpacks comparison keeps its phone columns readable at 360 px",
+    "tag": "phone-light",
+    "reason": "Sets phone width 320-430x844 only.",
+    "proof": "Expected: break comparison cell word-wrap or overflow-x at phone width -> fails phone-light."
+  },
+  {
+    "file": "comparison-phone.spec.ts",
+    "title": "/uhmwpe-backpacks comparison keeps its phone columns readable at 390 px",
+    "tag": "phone-light",
+    "reason": "Sets phone width 320-430x844 only.",
+    "proof": "Expected: break comparison cell word-wrap or overflow-x at phone width -> fails phone-light."
+  },
+  {
+    "file": "comparison-phone.spec.ts",
+    "title": "/uhmwpe-backpacks comparison keeps its phone columns readable at 430 px",
+    "tag": "phone-light",
+    "reason": "Sets phone width 320-430x844 only.",
+    "proof": "Expected: break comparison cell word-wrap or overflow-x at phone width -> fails phone-light."
+  },
+  {
+    "file": "comparison-phone.spec.ts",
+    "title": "/backpacks comparison keeps its phone columns readable at 320 px",
+    "tag": "phone-light",
+    "reason": "Sets phone width 320-430x844 only.",
+    "proof": "Expected: break comparison cell word-wrap or overflow-x at phone width -> fails phone-light."
+  },
+  {
+    "file": "comparison-phone.spec.ts",
+    "title": "/backpacks comparison keeps its phone columns readable at 320 px with a wide fallback font",
+    "tag": "phone-light",
+    "reason": "Sets phone width 320-430x844 only.",
+    "proof": "Expected: break comparison cell word-wrap or overflow-x at phone width -> fails phone-light."
+  },
+  {
+    "file": "comparison-phone.spec.ts",
+    "title": "/backpacks comparison keeps its phone columns readable at 360 px",
+    "tag": "phone-light",
+    "reason": "Sets phone width 320-430x844 only.",
+    "proof": "Expected: break comparison cell word-wrap or overflow-x at phone width -> fails phone-light."
+  },
+  {
+    "file": "comparison-phone.spec.ts",
+    "title": "/backpacks comparison keeps its phone columns readable at 390 px",
+    "tag": "phone-light",
+    "reason": "Sets phone width 320-430x844 only.",
+    "proof": "Expected: break comparison cell word-wrap or overflow-x at phone width -> fails phone-light."
+  },
+  {
+    "file": "comparison-phone.spec.ts",
+    "title": "/backpacks comparison keeps its phone columns readable at 430 px",
+    "tag": "phone-light",
+    "reason": "Sets phone width 320-430x844 only.",
+    "proof": "Expected: break comparison cell word-wrap or overflow-x at phone width -> fails phone-light."
+  },
+  {
+    "file": "comparison-ranges.spec.ts",
+    "title": "at 320 px, endpoint annotations and mixed currencies follow the figures in both units",
+    "tag": "phone-light",
+    "reason": "Sets 320x900 phone width only.",
+    "proof": "Expected: misplace range endpoint annotation or drop currency on unit toggle -> fails phone-light."
+  },
+  {
+    "file": "comparison-ranges.spec.ts",
+    "title": "the comparison table keeps the deciding grams in lowercase on a wide screen",
+    "tag": "once",
+    "reason": "Sets 1000x900 desktop width explicitly; dark changes no typography.",
+    "proof": "Expected: uppercase deciding-grams span in wide comparison table -> fails desktop-light."
   },
   {
     "file": "content.spec.ts",
     "title": "/.well-known/security.txt is served as UTF-8 plain text, names its own canonical URL, both contacts and the policy",
+    "tag": "once",
     "reason": "Reads one static file's bytes and headers with a plain request.",
-    "proof": "13 Dec 2026, be943741: the two contact lines swapped failed 3 of 3 in all four setups; the file and its headers were identical in each."
+    "proof": "Run 13 Dec 2026, be943741: the two contact lines swapped failed 3 of 3 in all four setups; the file and its headers were identical in each."
+  },
+  {
+    "file": "content.spec.ts",
+    "title": "on a fabric note the boot snippet follows the system theme, keeps the theme button's choice, and the page is complete with scripts off",
+    "tag": "desktop",
+    "reason": "Non-layout theme/storage/HTML check: data-theme attr, painted light and dark colours, localStorage and no-JS h1/text; no width rule.",
+    "proof": "Expected: break boot snippet data-theme sync or theme button persistence -> fails desktop-light/dark."
+  },
+  {
+    "file": "content.spec.ts",
+    "title": "the keyboard reaches every link and control on a note, the about page and the sources page in order, with a visible focus ring",
+    "tag": "light",
+    "reason": "Checks Tab order & >=2px focus outline without setViewportSize (desktop + phone headers)",
+    "proof": "Expected: drop focus outline or break tab order on note/about/sources -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "content.spec.ts",
+    "title": "a fabric note's section wrappers move no box at 320 and 1350 px",
+    "tag": "once",
+    "reason": "Sets 320 and 1350 px explicitly inside test; dark changes no layout.",
+    "proof": "Expected: add margin/padding to section.part wrapper -> fails desktop-light."
+  },
+  {
+    "file": "content.spec.ts",
+    "title": "no content page scrolls sideways at 320 px wide",
+    "tag": "phone-light",
+    "reason": "Sets 320x640 phone width only.",
+    "proof": "Expected: add 400px min-width element on a content page -> fails phone-light."
+  },
+  {
+    "file": "content.spec.ts",
+    "title": "no content page scrolls sideways at 320 px wide with the text size at 200% (N12)",
+    "tag": "phone-light",
+    "reason": "Sets 320x640 phone width + 200% CDP font only.",
+    "proof": "Expected: prevent wrapping at 200% text size on a content page -> fails phone-light."
+  },
+  {
+    "file": "content.spec.ts",
+    "title": "the home line-up shows every name and weight at 320 px with the text size at 200%",
+    "tag": "phone-light",
+    "reason": "Sets 320x640 phone width + 200% CDP font only.",
+    "proof": "Expected: clip home line-up weight label with overflow:hidden at 200% -> fails phone-light."
+  },
+  {
+    "file": "drawing-downloads.spec.ts",
+    "title": "slow 4G lazy drawings stay ready, stable and within their byte budget on /backpacks",
+    "tag": "light",
+    "reason": "Fixed-clock shared Slow-4G arrival check across desktop and phone; dark changes no layout or network.",
+    "proof": "Run 15 Dec 2026: holding later cards in controls-listing.ts until .draw reaches 0 px failed desktop-light (-0.22 s) and phone-light (-0.26 s) in one run; unit tests also prove late request, slow response and competing cards."
+  },
+  {
+    "file": "drawing-downloads.spec.ts",
+    "title": "slow 4G lazy drawings stay ready, stable and within their byte budget on /uhmwpe-backpacks",
+    "tag": "light",
+    "reason": "Fixed-clock shared Slow-4G arrival check across desktop and phone; dark changes no layout or network.",
+    "proof": "Run 15 Dec 2026: holding later cards in controls-listing.ts until .draw reaches 0 px failed desktop-light (-0.22 s) and phone-light (-0.26 s) in one run; unit tests also prove late request, slow response and competing cards."
+  },
+  {
+    "file": "drawing-group.spec.ts",
+    "title": "at 1280px the scaled group and final perspective stay visually distinct",
+    "tag": "once",
+    "reason": "Sets 1280x900 explicitly; OffscreenCanvas reads raw SVG alpha channel only (no page CSS/theme)",
+    "proof": "Expected: scale perspective drawing equal to scaled group at 1280 px -> fails desktop-light."
+  },
+  {
+    "file": "drawing-group.spec.ts",
+    "title": "at 390px the scaled group and final perspective stay visually distinct",
+    "tag": "phone-light",
+    "reason": "Sets 390x900 phone width only; OffscreenCanvas reads raw SVG alpha channel only (no page CSS/theme)",
+    "proof": "Expected: collapse gap or match height between scaled group and perspective at 390 px -> fails phone-light."
+  },
+  {
+    "file": "drawings-scale.spec.ts",
+    "title": "both listings show every exported view at the same scale",
+    "tag": "once",
+    "reason": "Sets 1280x900 desktop width explicitly; dark changes no geometry.",
+    "proof": "Expected: mismatch scale factor across /backpacks and /uhmwpe-backpacks -> fails desktop-light."
+  },
+  {
+    "file": "drawings-scale.spec.ts",
+    "title": "each illustrated listing card draws its side view beside the front, to the listing's one scale",
+    "tag": "once",
+    "reason": "Sets 1280x800 desktop width explicitly; dark changes no geometry.",
+    "proof": "Expected: break side-view baseline or 1.5% scale match at 1280 px -> fails desktop-light."
+  },
+  {
+    "file": "drawings-scale.spec.ts",
+    "title": "at 320 px each listing card's side view stays beside its front, every card at one factor",
+    "tag": "phone-light",
+    "reason": "Sets phone width 320-430x800 only.",
+    "proof": "Expected: wrap side view below front or distort fluid scale at phone width -> fails phone-light."
+  },
+  {
+    "file": "drawings-scale.spec.ts",
+    "title": "at 359 px each listing card's side view stays beside its front, every card at one factor",
+    "tag": "phone-light",
+    "reason": "Sets phone width 320-430x800 only.",
+    "proof": "Expected: wrap side view below front or distort fluid scale at phone width -> fails phone-light."
+  },
+  {
+    "file": "drawings-scale.spec.ts",
+    "title": "at 375 px each listing card's side view stays beside its front, every card at one factor",
+    "tag": "phone-light",
+    "reason": "Sets phone width 320-430x800 only.",
+    "proof": "Expected: wrap side view below front or distort fluid scale at phone width -> fails phone-light."
+  },
+  {
+    "file": "drawings-scale.spec.ts",
+    "title": "at 390 px each listing card's side view stays beside its front, every card at one factor",
+    "tag": "phone-light",
+    "reason": "Sets phone width 320-430x800 only.",
+    "proof": "Expected: wrap side view below front or distort fluid scale at phone width -> fails phone-light."
+  },
+  {
+    "file": "drawings-scale.spec.ts",
+    "title": "at 393 px each listing card's side view stays beside its front, every card at one factor",
+    "tag": "phone-light",
+    "reason": "Sets phone width 320-430x800 only.",
+    "proof": "Expected: wrap side view below front or distort fluid scale at phone width -> fails phone-light."
+  },
+  {
+    "file": "drawings-scale.spec.ts",
+    "title": "at 430 px each listing card's side view stays beside its front, every card at one factor",
+    "tag": "phone-light",
+    "reason": "Sets phone width 320-430x800 only.",
+    "proof": "Expected: wrap side view below front or distort fluid scale at phone width -> fails phone-light."
+  },
+  {
+    "file": "drawings-scale.spec.ts",
+    "title": "the back has its own rules and hanging straps clear the width row on /backpacks",
+    "tag": "light",
+    "reason": "Branches width on phone (390) vs desktop (1280); dark changes no geometry.",
+    "proof": "Expected: overlap hanging straps with width ruler -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "drawings-scale.spec.ts",
+    "title": "the back has its own rules and hanging straps clear the width row on /uhmwpe-backpacks",
+    "tag": "light",
+    "reason": "Branches width on phone (390) vs desktop (1280); dark changes no geometry.",
+    "proof": "Expected: overlap hanging straps with width ruler -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "drawings-scale.spec.ts",
+    "title": "portrait print keeps four drawings inside each card on /backpacks",
+    "tag": "once",
+    "reason": "Sets 718x1000 portrait print media explicitly; dark changes no print layout.",
+    "proof": "Expected: overflow card drawing box in portrait print media -> fails desktop-light."
+  },
+  {
+    "file": "drawings-scale.spec.ts",
+    "title": "large phone text keeps metric labels on one line and bodies aligned on /backpacks",
+    "tag": "phone-light",
+    "reason": "Sets 390x900 phone width + large text only.",
+    "proof": "Expected: wrap metric/imperial ruler label onto 2 lines at 390 px large text -> fails phone-light."
+  },
+  {
+    "file": "drawings-scale.spec.ts",
+    "title": "large phone text keeps imperial labels on one line and bodies aligned on /backpacks",
+    "tag": "phone-light",
+    "reason": "Sets 390x900 phone width + large text only.",
+    "proof": "Expected: wrap metric/imperial ruler label onto 2 lines at 390 px large text -> fails phone-light."
+  },
+  {
+    "file": "drawings-scale.spec.ts",
+    "title": "portrait print keeps four drawings inside each card on /uhmwpe-backpacks",
+    "tag": "once",
+    "reason": "Sets 718x1000 portrait print media explicitly; dark changes no print layout.",
+    "proof": "Expected: overflow card drawing box in portrait print media -> fails desktop-light."
+  },
+  {
+    "file": "drawings-scale.spec.ts",
+    "title": "large phone text keeps metric labels on one line and bodies aligned on /uhmwpe-backpacks",
+    "tag": "phone-light",
+    "reason": "Sets 390x900 phone width + large text only.",
+    "proof": "Expected: wrap metric/imperial ruler label onto 2 lines at 390 px large text -> fails phone-light."
+  },
+  {
+    "file": "drawings-scale.spec.ts",
+    "title": "large phone text keeps imperial labels on one line and bodies aligned on /uhmwpe-backpacks",
+    "tag": "phone-light",
+    "reason": "Sets 390x900 phone width + large text only.",
+    "proof": "Expected: wrap metric/imperial ruler label onto 2 lines at 390 px large text -> fails phone-light."
+  },
+  {
+    "file": "drawings-units.spec.ts",
+    "title": "a metric page load writes no unit label, and imperial still converts every label, each once",
+    "tag": "once",
+    "reason": "Non-layout DOM text/attr check: counts metric writes & compares every [data-i] label text; no viewport/theme rule.",
+    "proof": "Expected: rewrite metric label on initial load or skip a data-i node -> fails desktop-light."
+  },
+  {
+    "file": "drawings-units.spec.ts",
+    "title": "in imperial the built pages show the makers' own pounds, ounces and inches",
+    "tag": "once",
+    "reason": "Non-layout DOM text check: reads maker-native lb/oz/in unit strings; no viewport/theme rule.",
+    "proof": "Expected: drop maker-native lb/oz/in formatting in imperial -> fails desktop-light."
+  },
+  {
+    "file": "drawings-units.spec.ts",
+    "title": "in imperial every capacity on the listing and a bag page reads in litres",
+    "tag": "once",
+    "reason": "Non-layout DOM text check: verifies capacity text stays in litres under imperial (ADR-0052); no viewport/theme rule.",
+    "proof": "Expected: convert capacity L to cu in under imperial (ADR-0052) -> fails desktop-light."
+  },
+  {
+    "file": "drawings-units.spec.ts",
+    "title": "the pixel comparison caps each canvas at 4 Mpx before drawing, even for a 4,000 x 6,000 viewBox",
+    "tag": "once",
+    "reason": "Non-layout offscreen-canvas math: tests tilesFor 4 Mpx cap on synthetic SVG viewBox; no page CSS/theme.",
+    "proof": "Expected: remove 4 Mpx canvas cap in tilesFor -> fails desktop-light."
+  },
+  {
+    "file": "drawings-units.spec.ts",
+    "title": "the grid's rounding bound allows a long 45° line and still fails an added block or moved corner",
+    "tag": "once",
+    "reason": "Non-layout offscreen-canvas math: tests roundingDifference on synthetic SVGs; no page CSS/theme.",
+    "proof": "Expected: loosen roundingDifference bound so moved corner passes -> fails desktop-light."
   },
   {
     "file": "drawings-units.spec.ts",
     "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding",
+    "tag": "once",
     "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
-    "proof": "13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
+    "proof": "Run 13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
+  },
+  {
+    "file": "figures.spec.ts",
+    "title": "each article shows its figures in order; each loads at its reserved size with no layout shift, and the console stays clean",
+    "tag": "light",
+    "reason": "No setViewportSize; checks figure CLS & reserved size across desktop and phone.",
+    "proof": "Expected: drop figure width/height attributes causing CLS -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "figures.spec.ts",
+    "title": "the first figures in an article's first section load at once; every other figure lazily",
+    "tag": "once",
+    "reason": "Non-layout HTML attribute check: reads loading=eager/lazy attributes on figure imgs; no viewport/theme rule.",
+    "proof": "Expected: set non-first figure loading=eager -> fails desktop-light."
+  },
+  {
+    "file": "figures.spec.ts",
+    "title": "each laminate figure sits right before its own numbered layer list",
+    "tag": "once",
+    "reason": "Non-layout DOM structure check: checks nextElementSibling==='OL' on laminate figures; no viewport/theme rule.",
+    "proof": "Expected: insert element between laminate figure and its OL -> fails desktop-light."
+  },
+  {
+    "file": "figures.spec.ts",
+    "title": "a row of figures sits side by side at desktop width, each keeping its aspect ratio",
+    "tag": "once",
+    "reason": "Desktop-only by spec: skips width<1000 in code (wraps on phones); dark changes no aspect ratio.",
+    "proof": "Expected: stack two-figure row vertically or distort aspect ratio at desktop -> fails desktop-light."
+  },
+  {
+    "file": "figures.spec.ts",
+    "title": "figure text on /fabrics/x-pac meets 4.5:1 and lines 3:1 against the page in the theme set by the system setting",
+    "tag": "desktop",
+    "reason": "Non-layout colour/filter check: rasterises SVG figure into 8x8 canvas with theme filter for 4.5:1/3:1 contrast; no width rule.",
+    "proof": "Expected: break dark/light CSS filter or stroke token contrast -> fails desktop-light/dark."
+  },
+  {
+    "file": "figures.spec.ts",
+    "title": "figure text on /fabrics/ecopak meets 4.5:1 and lines 3:1 against the page in the theme set by the system setting",
+    "tag": "desktop",
+    "reason": "Non-layout colour/filter check: rasterises SVG figure into 8x8 canvas with theme filter for 4.5:1/3:1 contrast; no width rule.",
+    "proof": "Expected: break dark/light CSS filter or stroke token contrast -> fails desktop-light/dark."
+  },
+  {
+    "file": "figures.spec.ts",
+    "title": "figure text on /fabrics/uhmwpe meets 4.5:1 and lines 3:1 against the page in the theme set by the system setting",
+    "tag": "desktop",
+    "reason": "Non-layout colour/filter check: rasterises SVG figure into 8x8 canvas with theme filter for 4.5:1/3:1 contrast; no width rule.",
+    "proof": "Expected: break dark/light CSS filter or stroke token contrast -> fails desktop-light/dark."
+  },
+  {
+    "file": "figures.spec.ts",
+    "title": "figure text on /fabrics/ultra meets 4.5:1 and lines 3:1 against the page in the theme set by the system setting",
+    "tag": "desktop",
+    "reason": "Non-layout colour/filter check: rasterises SVG figure into 8x8 canvas with theme filter for 4.5:1/3:1 contrast; no width rule.",
+    "proof": "Expected: break dark/light CSS filter or stroke token contrast -> fails desktop-light/dark."
+  },
+  {
+    "file": "figures.spec.ts",
+    "title": "figure text on /fabrics/dcf meets 4.5:1 and lines 3:1 against the page in the theme set by the system setting",
+    "tag": "desktop",
+    "reason": "Non-layout colour/filter check: rasterises SVG figure into 8x8 canvas with theme filter for 4.5:1/3:1 contrast; no width rule.",
+    "proof": "Expected: break dark/light CSS filter or stroke token contrast -> fails desktop-light/dark."
+  },
+  {
+    "file": "figures.spec.ts",
+    "title": "figure text on /fabrics/x-pac meets 4.5:1 and lines 3:1 against the page in the theme set by the theme switch",
+    "tag": "desktop",
+    "reason": "Non-layout colour/filter check: rasterises SVG figure into 8x8 canvas with theme filter for 4.5:1/3:1 contrast; no width rule.",
+    "proof": "Expected: break dark/light CSS filter or stroke token contrast -> fails desktop-light/dark."
+  },
+  {
+    "file": "figures.spec.ts",
+    "title": "figure text on /fabrics/ecopak meets 4.5:1 and lines 3:1 against the page in the theme set by the theme switch",
+    "tag": "desktop",
+    "reason": "Non-layout colour/filter check: rasterises SVG figure into 8x8 canvas with theme filter for 4.5:1/3:1 contrast; no width rule.",
+    "proof": "Expected: break dark/light CSS filter or stroke token contrast -> fails desktop-light/dark."
+  },
+  {
+    "file": "figures.spec.ts",
+    "title": "figure text on /fabrics/uhmwpe meets 4.5:1 and lines 3:1 against the page in the theme set by the theme switch",
+    "tag": "desktop",
+    "reason": "Non-layout colour/filter check: rasterises SVG figure into 8x8 canvas with theme filter for 4.5:1/3:1 contrast; no width rule.",
+    "proof": "Expected: break dark/light CSS filter or stroke token contrast -> fails desktop-light/dark."
+  },
+  {
+    "file": "figures.spec.ts",
+    "title": "figure text on /fabrics/ultra meets 4.5:1 and lines 3:1 against the page in the theme set by the theme switch",
+    "tag": "desktop",
+    "reason": "Non-layout colour/filter check: rasterises SVG figure into 8x8 canvas with theme filter for 4.5:1/3:1 contrast; no width rule.",
+    "proof": "Expected: break dark/light CSS filter or stroke token contrast -> fails desktop-light/dark."
+  },
+  {
+    "file": "figures.spec.ts",
+    "title": "figure text on /fabrics/dcf meets 4.5:1 and lines 3:1 against the page in the theme set by the theme switch",
+    "tag": "desktop",
+    "reason": "Non-layout colour/filter check: rasterises SVG figure into 8x8 canvas with theme filter for 4.5:1/3:1 contrast; no width rule.",
+    "proof": "Expected: break dark/light CSS filter or stroke token contrast -> fails desktop-light/dark."
+  },
+  {
+    "file": "first-card.spec.ts",
+    "title": "later backpack drawings wait for the first card until load",
+    "tag": "light",
+    "reason": "Branches width on phone (390) vs desktop (1280); dark changes no gating.",
+    "proof": "Expected: drop first-card drawing gate or release trigger -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "first-card.spec.ts",
+    "title": "later backpack drawings wait for the first card until error",
+    "tag": "light",
+    "reason": "Branches width on phone (390) vs desktop (1280); dark changes no gating.",
+    "proof": "Expected: drop first-card drawing gate or release trigger -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "first-card.spec.ts",
+    "title": "later backpack drawings wait for the first card until nearby",
+    "tag": "light",
+    "reason": "Branches width on phone (390) vs desktop (1280); dark changes no gating.",
+    "proof": "Expected: drop first-card drawing gate or release trigger -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "first-card.spec.ts",
+    "title": "later backpack drawings wait for the first card until jump",
+    "tag": "light",
+    "reason": "Branches width on phone (390) vs desktop (1280); dark changes no gating.",
+    "proof": "Expected: drop first-card drawing gate or release trigger -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "first-card.spec.ts",
+    "title": "later backpack drawings wait for the first card until filter",
+    "tag": "light",
+    "reason": "Branches width on phone (390) vs desktop (1280); dark changes no gating.",
+    "proof": "Expected: drop first-card drawing gate or release trigger -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "first-card.spec.ts",
+    "title": "later backpack drawings wait for the first card until sort",
+    "tag": "light",
+    "reason": "Branches width on phone (390) vs desktop (1280); dark changes no gating.",
+    "proof": "Expected: drop first-card drawing gate or release trigger -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "first-card.spec.ts",
+    "title": "later backpack drawings wait for the first card until fallback",
+    "tag": "light",
+    "reason": "Branches width on phone (390) vs desktop (1280); dark changes no gating.",
+    "proof": "Expected: drop first-card drawing gate or release trigger -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "first-card.spec.ts",
+    "title": "a direct link to the last backpack bypasses a stalled first card",
+    "tag": "light",
+    "reason": "Uses project viewport height & scroll gating; dark changes no layout/gating.",
+    "proof": "Expected: keep last card gated on direct #bag hash visit -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "first-card.spec.ts",
+    "title": "returning to a scrolled listing releases later drawings",
+    "tag": "light",
+    "reason": "Uses project viewport height & scroll gating; dark changes no layout/gating.",
+    "proof": "Expected: leave later cards hidden on Back to scrolled listing -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "first-card.spec.ts",
+    "title": "a clipped perspective starts without a sideways swipe before the fallback",
+    "tag": "phone-light",
+    "reason": "Sets 390x900 phone width only.",
+    "proof": "Expected: leave clipped .view-iso img lazy without eager promotion -> fails phone-light."
+  },
+  {
+    "file": "first-card.spec.ts",
+    "title": "the scroll check counts a hidden drawing whose reserved space is visible",
+    "tag": "once",
+    "reason": "Non-layout inline-HTML helper test: setContent with fixed 100x100 px box; independent of viewport/theme.",
+    "proof": "Expected: skip hidden images in measureDrawingLoads -> fails desktop-light."
+  },
+  {
+    "file": "first-card.spec.ts",
+    "title": "finishing the first card while leaving does not start the next card's downloads",
+    "tag": "light",
+    "reason": "No own width; checks later card drawing visibility & requests after beforeunload.",
+    "proof": "Expected: start later card downloads after beforeunload fires -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "first-card.spec.ts",
+    "title": "a page brought back from memory shows the later cards' drawings at once",
+    "tag": "light",
+    "reason": "No own width; checks later card drawing display on pageshow persisted=true.",
+    "proof": "Expected: ignore pageshow persisted=true when first card stalled -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "first-card.spec.ts",
+    "title": "a fresh backpacks visit defers the last card layout until the drawing signal",
+    "tag": "light",
+    "reason": "Uses project viewport height & scroll gating; dark changes no layout/gating.",
+    "proof": "Expected: drop content-visibility:auto deferral before data-drawings=1 -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "first-card.spec.ts",
+    "title": "without scripts › later backpack drawings have no gate",
+    "tag": "light",
+    "reason": "No own width; checks later card drawings visibility without JS (sideways strip on phone)",
+    "proof": "Expected: hide later backpack drawings when scripts are disabled -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "forced-colors.spec.ts",
+    "title": "forced colours keep pressed toggles and checked pills distinct from the others",
+    "tag": "desktop",
+    "reason": "Tests forced-colors in light & dark (:87/:240 set 390x844 explicitly for .vsw)",
+    "proof": "Expected: drop forced-colors active state styling on toggles/pills -> fails desktop-light/dark."
+  },
+  {
+    "file": "forced-colors.spec.ts",
+    "title": "forced colours keep the chart's marks and legend visible on the contrast theme",
+    "tag": "desktop",
+    "reason": "Non-layout colour check: forced-colors chart mark/legend contrast across light/dark; SVG rules have no width query.",
+    "proof": "Expected: lose chart mark/legend stroke in forced-colors -> fails desktop-light/dark."
+  },
+  {
+    "file": "forced-colors.spec.ts",
+    "title": "forced colours mark pressed toggles and checked pills by shape when Highlight matches the page",
+    "tag": "desktop",
+    "reason": "Tests forced-colors in light & dark (:87/:240 set 390x844 explicitly for .vsw)",
+    "proof": "Expected: remove shape/border indicator when Highlight matches Canvas -> fails desktop-light/dark."
+  },
+  {
+    "file": "forced-colors.spec.ts",
+    "title": "a pressed toggle keeps its label at AA contrast against its fill under the pointer",
+    "tag": "desktop",
+    "reason": "Non-layout colour check: pressed toggle hover label AA contrast across light/dark; button colours have no width query.",
+    "proof": "Expected: lower hovered pressed-toggle label contrast below AA -> fails desktop-light/dark."
+  },
+  {
+    "file": "forced-colors.spec.ts",
+    "title": "forced colours keep the focus ring on a pressed toggle and a checked pill at 3:1 against the page",
+    "tag": "desktop",
+    "reason": "Non-layout colour check: forced-colors focus ring 3:1 contrast across light/dark; outline colours have no width query.",
+    "proof": "Expected: lower forced-colors focus ring below 3:1 -> fails desktop-light/dark."
+  },
+  {
+    "file": "large-list.spec.ts",
+    "title": "the built cards are the cards a page that holds them all has",
+    "tag": "light",
+    "reason": "Compares late-card DOM, gap after list, and unit switches across desktop and phone; dark changes colour only.",
+    "proof": "Expected: omit an attribute or change the gap after .cards when later cards join -> fails desktop-light and phone-light"
+  },
+  {
+    "file": "large-list.spec.ts",
+    "title": "the cards join in the units the reader has chosen",
+    "tag": "once",
+    "reason": "Checks DOM [data-unit][data-i] text on joined cards after switching to imperial; no layout or theme branch.",
+    "proof": "Expected: skip applying saved imperial units when later cards join -> fails desktop-light"
+  },
+  {
+    "file": "large-list.spec.ts",
+    "title": "with data saver on, a button that does not print brings the rest, and then a print holds every card",
+    "tag": "once",
+    "reason": "Counts the files asked for, then what a print holds. Neither, nor what is visible in print, depends on the theme or the size of the screen.",
+    "proof": "Run 13 Dec 2026, large lists: fetching the cards in spite of data saver failed 3 of 3 in all four setups; with no break it passed in all four."
+  },
+  {
+    "file": "large-list.spec.ts",
+    "title": "a reader who loads the cards from the keyboard is on a card they can see",
+    "tag": "light",
+    "reason": "Checks focus visibility and vertical card stability after Enter on [data-later-load] across desktop and phone; dark changes no layout.",
+    "proof": "Expected: drop focus move or shift the focused card when later cards join -> fails desktop-light and phone-light"
+  },
+  {
+    "file": "large-list.spec.ts",
+    "title": "a link to a bag the HTML leaves out opens on its full card",
+    "tag": "light",
+    "reason": "Checks hash navigation into a late card lands in the viewport across desktop and phone; dark changes no layout.",
+    "proof": "Expected: stop scrolling to the late hash target after its card joins -> fails desktop-light and phone-light"
+  },
+  {
+    "file": "large-list.spec.ts",
+    "title": "a reader who comes back to the list is on the later bag they left",
+    "tag": "light",
+    "reason": "Checks Back scroll restoration to a later card across desktop and phone; dark changes no layout.",
+    "proof": "Expected: drop scroll-position restore on Back for a later card -> fails desktop-light and phone-light"
+  },
+  {
+    "file": "large-list.spec.ts",
+    "title": "a reader who comes back to the list is on the later bag they left, with a slow script",
+    "tag": "light",
+    "reason": "Checks Back scroll restoration to a later card with delayed script across desktop and phone; dark changes no layout.",
+    "proof": "Expected: drop scroll-position restore when the controls script arrives late -> fails desktop-light and phone-light"
+  },
+  {
+    "file": "large-list.spec.ts",
+    "title": "a reader who comes back to the list is on the later bag they left, when the browser puts the page near it",
+    "tag": "once",
+    "reason": "Asks whether the controls correct a scroll position 100 px from the kept one. They compare two numbers, whatever the theme or screen size; its two siblings run in desktop and phone light.",
+    "proof": "Run 14 Dec 2026, large-list return: with the controls as they were before the fix it failed 3 of 3 in all four setups (28 px out on desktop, 315 px or more on phone); with the fix it passed 3 of 3 in all four."
+  },
+  {
+    "file": "large-list.spec.ts",
+    "title": "the published list of 20 or fewer asks for none of it",
+    "tag": "once",
+    "reason": "Lists the files the page asks for. The page has one HTML and one script for every theme and screen.",
+    "proof": "Run 13 Dec 2026, large lists: one extra request for card data failed 3 of 3 in all four setups; with no break it passed in all four."
+  },
+  {
+    "file": "large-list.spec.ts",
+    "title": "what the reader is looking at stays still when the cards join › on a later bag",
+    "tag": "light",
+    "reason": "Checks scroll anchor stability and zero layout shift on a later bag when cards join across desktop and phone; dark changes no layout.",
+    "proof": "Expected: drop scroll anchoring or cause layout shift on a later card as cards join -> fails desktop-light and phone-light"
+  },
+  {
+    "file": "large-list.spec.ts",
+    "title": "what the reader is looking at stays still when the cards join › below the list",
+    "tag": "light",
+    "reason": "Checks #table heading stability and zero layout shift as cards join across desktop and phone; dark changes no layout.",
+    "proof": "Expected: shift #table heading when later cards join -> fails desktop-light and phone-light"
+  },
+  {
+    "file": "large-list.spec.ts",
+    "title": "what the reader is looking at stays still when the cards join › on a later bag, though they do not come",
+    "tag": "light",
+    "reason": "Checks a later bag heading stays still when later-card fetch fails across desktop and phone; dark changes no layout.",
+    "proof": "Expected: shift the viewed card when the later-card fallback button renders -> fails desktop-light and phone-light"
+  },
+  {
+    "file": "large-list.spec.ts",
+    "title": "in a browser without scroll anchoring › a reader on a later bag when the cards join stays there",
+    "tag": "light",
+    "reason": "Checks JS scroll compensation without CSS overflow-anchor across desktop and phone; dark changes no layout.",
+    "proof": "Expected: remove JS scroll compensation when later cards join -> fails desktop-light and phone-light"
+  },
+  {
+    "file": "large-list.spec.ts",
+    "title": "in a browser without scroll anchoring › a reader below the list when a waiting filter shortens it stays there",
+    "tag": "light",
+    "reason": "Checks JS scroll compensation below the list when a queued filter shortens it across desktop and phone; dark changes no layout.",
+    "proof": "Expected: remove JS scroll compensation when a queued filter shortens the list -> fails desktop-light and phone-light"
+  },
+  {
+    "file": "large-list.spec.ts",
+    "title": "without scripts › every bag is in the list, the table and the chart, the later ones as links",
+    "tag": "light",
+    "reason": "Checks no-JS list counts and visible late-card links across desktop and phone; dark changes no layout.",
+    "proof": "Expected: hide late-card links or omit late table rows when scripts are off -> fails desktop-light and phone-light"
+  },
+  {
+    "file": "listing-content.spec.ts",
+    "title": "the keyboard switches a listing card's version while its front and side drawings stay in place",
+    "tag": "light",
+    "reason": "Checks drawing stability on keyboard build switch without setViewportSize.",
+    "proof": "Expected: shift front/side box when switching card version -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "listing-content.spec.ts",
+    "title": "sort by price and the build-class chips work on the cards and the table",
+    "tag": "light",
+    "reason": "No own width; checks visible card & table row order after price sort and build-class chips.",
+    "proof": "Expected: desync price sort or build-class chips between cards and table -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "listing-content.spec.ts",
+    "title": "loading the listing island shifts no layout",
+    "tag": "light",
+    "reason": "No setViewportSize; island mount CLS can wrap on phone; dark adds no layout.",
+    "proof": "Expected: cause layout shift when listing island mounts -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "listing-content.spec.ts",
+    "title": "every approved listing view loads in order on scroll and bag drawings load when selected",
+    "tag": "light",
+    "reason": "Branches on oneColumn(page) for desktop vs phone drawing scroll.",
+    "proof": "Expected: break lazy view load order or phone view switch -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "listing-content.spec.ts",
+    "title": "a range breaks after its dash in a half-width spec cell at 320 px instead of spilling out",
+    "tag": "phone-light",
+    "reason": "Sets 320x900 phone width only.",
+    "proof": "Expected: forbid break after dash in half-width spec cell at 320 px -> fails phone-light."
+  },
+  {
+    "file": "listing-content.spec.ts",
+    "title": "a card's spec grid has two columns on a phone and no empty cell at any width",
+    "tag": "once",
+    "reason": "Explicitly loops [320, 375, 768, 1280] inside test; dark changes no grid.",
+    "proof": "Expected: leave orphan empty cell in card spec grid -> fails desktop-light."
+  },
+  {
+    "file": "listing-content.spec.ts",
+    "title": "spec values stay unclipped at 320 px with 200% text size",
+    "tag": "phone-light",
+    "reason": "Sets 320x900 phone width only.",
+    "proof": "Expected: clip spec value with overflow:hidden at 320 px 200% -> fails phone-light."
+  },
+  {
+    "file": "listing-content.spec.ts",
+    "title": "a theme change on / repaints the units switch at once, from the button or the system, and the fade stays",
+    "tag": "desktop",
+    "reason": "Non-layout colour-repaint check: checks instant backgroundColor change & transition on theme toggle; no width rule.",
+    "proof": "Expected: add transition delay on theme change or drop fade -> fails desktop-light/dark."
+  },
+  {
+    "file": "listing-content.spec.ts",
+    "title": "a theme change on /bags/ctactical-ct21-lite repaints the units switch at once, from the button or the system, and the fade stays",
+    "tag": "desktop",
+    "reason": "Non-layout colour-repaint check: checks instant backgroundColor change & transition on theme toggle; no width rule.",
+    "proof": "Expected: add transition delay on theme change or drop fade -> fails desktop-light/dark."
+  },
+  {
+    "file": "listing-content.spec.ts",
+    "title": "a theme change on /uhmwpe-backpacks repaints the units switch at once, from the button or the system, and the fade stays",
+    "tag": "desktop",
+    "reason": "Non-layout colour-repaint check: checks instant backgroundColor change & transition on theme toggle; no width rule.",
+    "proof": "Expected: add transition delay on theme change or drop fade -> fails desktop-light/dark."
+  },
+  {
+    "file": "listing-content.spec.ts",
+    "title": "short listing cards link to the bag page's #reviews with all points and sources, with scripts on or off",
+    "tag": "light",
+    "reason": "No own width; asserts boundingBox().height >= 24 on #reviews/Sources links & print expansion.",
+    "proof": "Expected: shrink .rest/.more link target height below 24 px or break #reviews link -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "listing-content.spec.ts",
+    "title": "the table and cards start together and give the same order for each shared sort",
+    "tag": "light",
+    "reason": "No own width; checks visible cards and table rows match on initial load and each shared sort.",
+    "proof": "Expected: desync initial or sorted order between cards and table -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "listing-content.spec.ts",
+    "title": "version names, counts and ranges agree across the listing and bag page at 320 px in both units",
+    "tag": "phone-light",
+    "reason": "Sets 320x900 phone width only.",
+    "proof": "Expected: mismatch version count/range between listing and bag page at 320 px -> fails phone-light."
+  },
+  {
+    "file": "listing-content.spec.ts",
+    "title": "backpack fabric and maker links keep their keyboard rings inside the clipping box",
+    "tag": "light",
+    "reason": "Checks focus ring clipping without setViewportSize (narrower box on phone)",
+    "proof": "Expected: clip maker/fabric link focus ring with overflow:hidden -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "listing-heights.spec.ts",
+    "title": "jumping to the filters on a 390 px phone keeps them in place once the chart lays out",
+    "tag": "phone-light",
+    "reason": "Sets phone width <=440 px only.",
+    "proof": "Expected: drop #map reserved height so #filters shifts at 390 px -> fails phone-light."
+  },
+  {
+    "file": "listing-heights.spec.ts",
+    "title": "a first jump to #table at 320 px (metric) lands on its heading and stays there",
+    "tag": "phone-light",
+    "reason": "Sets phone width <=440 px only.",
+    "proof": "Expected: mis-reserve content-visibility height so a first jump to #table at 320 px (metric) drifts -> fails phone-light."
+  },
+  {
+    "file": "listing-heights.spec.ts",
+    "title": "a first jump to #table at 1024 px (metric) lands on its heading and stays there",
+    "tag": "once",
+    "reason": "Sets explicit desktop/multi-width (>=700 px or TABLE_RANGE_EDGES); dark changes no layout.",
+    "proof": "Expected: mis-reserve content-visibility height so a first jump to #table at 1024 px (metric) drifts -> fails desktop-light."
+  },
+  {
+    "file": "listing-heights.spec.ts",
+    "title": "a first jump to #about at 320 px (metric) lands on its heading and stays there",
+    "tag": "phone-light",
+    "reason": "Sets phone width <=440 px only.",
+    "proof": "Expected: mis-reserve content-visibility height so a first jump to #about at 320 px (metric) drifts -> fails phone-light."
+  },
+  {
+    "file": "listing-heights.spec.ts",
+    "title": "a first jump to #about at 390 px (metric) lands on its heading and stays there",
+    "tag": "phone-light",
+    "reason": "Sets phone width <=440 px only.",
+    "proof": "Expected: mis-reserve content-visibility height so a first jump to #about at 390 px (metric) drifts -> fails phone-light."
+  },
+  {
+    "file": "listing-heights.spec.ts",
+    "title": "a first jump to #about at 1024 px (metric) lands on its heading and stays there",
+    "tag": "once",
+    "reason": "Sets explicit desktop/multi-width (>=700 px or TABLE_RANGE_EDGES); dark changes no layout.",
+    "proof": "Expected: mis-reserve content-visibility height so a first jump to #about at 1024 px (metric) drifts -> fails desktop-light."
+  },
+  {
+    "file": "listing-heights.spec.ts",
+    "title": "a first jump to #about at 1280 px (imperial) lands on its heading and stays there",
+    "tag": "once",
+    "reason": "Sets explicit desktop/multi-width (>=700 px or TABLE_RANGE_EDGES); dark changes no layout.",
+    "proof": "Expected: mis-reserve content-visibility height so a first jump to #about at 1280 px (imperia drifts -> fails desktop-light."
+  },
+  {
+    "file": "listing-heights.spec.ts",
+    "title": "a first jump to #table at 320 px shows its heading when the page keeps the system font",
+    "tag": "phone-light",
+    "reason": "Sets phone width <=440 px only.",
+    "proof": "Expected: mis-reserve system-font height so a first jump to #table at 320 px sho drifts -> fails phone-light."
+  },
+  {
+    "file": "listing-heights.spec.ts",
+    "title": "a first jump to #about at 320 px shows its heading when the page keeps the system font",
+    "tag": "phone-light",
+    "reason": "Sets phone width <=440 px only.",
+    "proof": "Expected: mis-reserve system-font height so a first jump to #about at 320 px sho drifts -> fails phone-light."
+  },
+  {
+    "file": "listing-heights.spec.ts",
+    "title": "a first jump to #about at 1024 px shows its heading when the page keeps the system font",
+    "tag": "once",
+    "reason": "Sets explicit desktop/multi-width (>=700 px or TABLE_RANGE_EDGES); dark changes no layout.",
+    "proof": "Expected: mis-reserve system-font height so a first jump to #about at 1024 px sh drifts -> fails desktop-light."
+  },
+  {
+    "file": "listing-heights.spec.ts",
+    "title": "the last card shown is laid out at 320 px, also after a filter moves hidden cards to the end",
+    "tag": "phone-light",
+    "reason": "Sets phone width <=440 px only.",
+    "proof": "Expected: leave last visible card skipped after filter hides earlier cards at 320 px -> fails phone-light."
+  },
+  {
+    "file": "listing-heights.spec.ts",
+    "title": "the comparison table is no tab stop on a wide screen when it is taller than the height reserved for it",
+    "tag": "once",
+    "reason": "Sets explicit desktop/multi-width (>=700 px or TABLE_RANGE_EDGES); dark changes no layout.",
+    "proof": "Expected: set tabindex=0 on non-scrolling wide comparison table at 1280 px -> fails desktop-light."
+  },
+  {
+    "file": "listing-heights.spec.ts",
+    "title": "jumping to #about with the Archivo font keeps the layout above it stable",
+    "tag": "once",
+    "reason": "Sets explicit desktop/multi-width (>=700 px or TABLE_RANGE_EDGES); dark changes no layout.",
+    "proof": "Expected: let layout above #about shift on jump in Archivo font at 1024 px -> fails desktop-light."
+  },
+  {
+    "file": "listing-heights.spec.ts",
+    "title": "jumping to #about with the system font keeps the layout above it stable",
+    "tag": "once",
+    "reason": "Sets explicit desktop/multi-width (>=700 px or TABLE_RANGE_EDGES); dark changes no layout.",
+    "proof": "Expected: let layout above #about shift on jump in system font at 1024 px -> fails desktop-light."
+  },
+  {
+    "file": "listing-heights.spec.ts",
+    "title": "Makers uses two columns at 1024 px",
+    "tag": "once",
+    "reason": "Sets explicit desktop/multi-width (>=700 px or TABLE_RANGE_EDGES); dark changes no layout.",
+    "proof": "Expected: collapse Makers grid to one column at 1024 px -> fails desktop-light."
+  },
+  {
+    "file": "listing-heights.spec.ts",
+    "title": "Makers uses two columns at 1280 px",
+    "tag": "once",
+    "reason": "Sets explicit desktop/multi-width (>=700 px or TABLE_RANGE_EDGES); dark changes no layout.",
+    "proof": "Expected: collapse Makers grid to one column at 1280 px -> fails desktop-light."
+  },
+  {
+    "file": "listing-heights.spec.ts",
+    "title": "what follows .table-scroll stays in place at every range edge in Archivo (metric)",
+    "tag": "once",
+    "reason": "Sets explicit desktop/multi-width (>=700 px or TABLE_RANGE_EDGES); dark changes no layout.",
+    "proof": "Expected: mis-reserve .table-scroll height at a range edge (Archivo (metric)) -> fails desktop-light."
+  },
+  {
+    "file": "listing-heights.spec.ts",
+    "title": "what follows .table-scroll stays in place at every range edge in Archivo (imperial)",
+    "tag": "once",
+    "reason": "Sets explicit desktop/multi-width (>=700 px or TABLE_RANGE_EDGES); dark changes no layout.",
+    "proof": "Expected: mis-reserve .table-scroll height at a range edge (Archivo (imperial)) -> fails desktop-light."
+  },
+  {
+    "file": "listing-heights.spec.ts",
+    "title": "what follows .table-scroll stays in place at every range edge in system font (metric)",
+    "tag": "once",
+    "reason": "Sets explicit desktop/multi-width (>=700 px or TABLE_RANGE_EDGES); dark changes no layout.",
+    "proof": "Expected: mis-reserve .table-scroll height at a range edge (system font (metric)) -> fails desktop-light."
+  },
+  {
+    "file": "listing-heights.spec.ts",
+    "title": "what follows .table-scroll stays in place at every range edge in system font (imperial)",
+    "tag": "once",
+    "reason": "Sets explicit desktop/multi-width (>=700 px or TABLE_RANGE_EDGES); dark changes no layout.",
+    "proof": "Expected: mis-reserve .table-scroll height at a range edge (system font (imperial)) -> fails desktop-light."
+  },
+  {
+    "file": "listing-heights.spec.ts",
+    "title": "a first jump to #about at 390 px settles when the page keeps the system font",
+    "tag": "phone-light",
+    "reason": "Sets phone width <=440 px only.",
+    "proof": "Expected: mis-reserve system-font height so #about jump fails to settle (390 px) -> fails phone-light."
+  },
+  {
+    "file": "listing-heights.spec.ts",
+    "title": "a first jump to #about at 700 px settles when the page keeps the system font",
+    "tag": "once",
+    "reason": "Sets explicit desktop/multi-width (>=700 px or TABLE_RANGE_EDGES); dark changes no layout.",
+    "proof": "Expected: mis-reserve system-font height so #about jump fails to settle (700 px) -> fails desktop-light."
+  },
+  {
+    "file": "listing-heights.spec.ts",
+    "title": "a first jump to #about at 1100 px settles when the page keeps the system font",
+    "tag": "once",
+    "reason": "Sets explicit desktop/multi-width (>=700 px or TABLE_RANGE_EDGES); dark changes no layout.",
+    "proof": "Expected: mis-reserve system-font height so #about jump fails to settle (1100 px) -> fails desktop-light."
+  },
+  {
+    "file": "listing-heights.spec.ts",
+    "title": "a first jump to #about at 1280 px settles when the page keeps the system font",
+    "tag": "once",
+    "reason": "Sets explicit desktop/multi-width (>=700 px or TABLE_RANGE_EDGES); dark changes no layout.",
+    "proof": "Expected: mis-reserve system-font height so #about jump fails to settle (1280 px) -> fails desktop-light."
+  },
+  {
+    "file": "listing-heights.spec.ts",
+    "title": "#map's reserved height stays within 3 px of its drawn height on phones",
+    "tag": "phone-light",
+    "reason": "Sets phone width <=440 px only.",
+    "proof": "Expected: change #map reserved height >3 px from drawn height on phones -> fails phone-light."
+  },
+  {
+    "file": "listing-return.spec.ts",
+    "title": "Back at 390 px after reading returns to the card left, and shifts nothing",
+    "tag": "phone-light",
+    "reason": "Sets 390 px phone width only.",
+    "proof": "Expected: break keepPlace scroll restoration -> fails phone-light."
+  },
+  {
+    "file": "listing-return.spec.ts",
+    "title": "reload at 390 px after reading returns to the card left, and shifts nothing",
+    "tag": "phone-light",
+    "reason": "Sets 390 px phone width only.",
+    "proof": "Expected: break keepPlace scroll restoration -> fails phone-light."
+  },
+  {
+    "file": "listing-return.spec.ts",
+    "title": "Back at 390 px after a unit switch returns to the card left, and shifts nothing",
+    "tag": "phone-light",
+    "reason": "Sets 390 px phone width only.",
+    "proof": "Expected: break keepPlace scroll restoration -> fails phone-light."
+  },
+  {
+    "file": "listing-return.spec.ts",
+    "title": "reload at 390 px after a unit switch returns to the card left, and shifts nothing",
+    "tag": "phone-light",
+    "reason": "Sets 390 px phone width only.",
+    "proof": "Expected: break keepPlace scroll restoration -> fails phone-light."
+  },
+  {
+    "file": "listing-return.spec.ts",
+    "title": "Back at 390 px after a resize returns to the card left, and shifts nothing",
+    "tag": "phone-light",
+    "reason": "Sets 390 px phone width only.",
+    "proof": "Expected: break keepPlace scroll restoration -> fails phone-light."
+  },
+  {
+    "file": "listing-return.spec.ts",
+    "title": "reload at 390 px after a resize returns to the card left, and shifts nothing",
+    "tag": "phone-light",
+    "reason": "Sets 390 px phone width only.",
+    "proof": "Expected: break keepPlace scroll restoration -> fails phone-light."
+  },
+  {
+    "file": "listing-return.spec.ts",
+    "title": "Back at 390 px after a filter returns to the card left, and shifts nothing",
+    "tag": "phone-light",
+    "reason": "Sets 390 px phone width only.",
+    "proof": "Expected: break keepPlace scroll restoration -> fails phone-light."
+  },
+  {
+    "file": "listing-return.spec.ts",
+    "title": "reload at 390 px after a filter returns to the card left, and shifts nothing",
+    "tag": "phone-light",
+    "reason": "Sets 390 px phone width only.",
+    "proof": "Expected: break keepPlace scroll restoration -> fails phone-light."
+  },
+  {
+    "file": "listing-return.spec.ts",
+    "title": "Back at 390 px after a sort returns to the card left, and shifts nothing",
+    "tag": "phone-light",
+    "reason": "Sets 390 px phone width only.",
+    "proof": "Expected: break keepPlace scroll restoration -> fails phone-light."
+  },
+  {
+    "file": "listing-return.spec.ts",
+    "title": "reload at 390 px after a sort returns to the card left, and shifts nothing",
+    "tag": "phone-light",
+    "reason": "Sets 390 px phone width only.",
+    "proof": "Expected: break keepPlace scroll restoration -> fails phone-light."
+  },
+  {
+    "file": "listing-return.spec.ts",
+    "title": "each side of a jump link at 390 px has a place of its own",
+    "tag": "phone-light",
+    "reason": "Sets 390 px phone width only.",
+    "proof": "Expected: break keepPlace scroll restoration -> fails phone-light."
+  },
+  {
+    "file": "listing-return.spec.ts",
+    "title": "a press at 390 px before the controls have loaded keeps the page where it is",
+    "tag": "phone-light",
+    "reason": "Sets 390 px phone width only.",
+    "proof": "Expected: restore the old scroll position even after the reader pressed or tabbed before controls loaded -> fails phone-light."
+  },
+  {
+    "file": "listing-return.spec.ts",
+    "title": "a Tab at 390 px before the controls have loaded keeps the page where it is",
+    "tag": "phone-light",
+    "reason": "Sets 390 px phone width only.",
+    "proof": "Expected: restore the old scroll position even after the reader pressed or tabbed before controls loaded -> fails phone-light."
+  },
+  {
+    "file": "listing-return.spec.ts",
+    "title": "Back at 1280 px after reading returns to the card left, and shifts nothing",
+    "tag": "once",
+    "reason": "Sets 1280/1920 px desktop width explicitly; dark changes no scroll logic.",
+    "proof": "Expected: break keepPlace scroll restoration -> fails desktop-light."
+  },
+  {
+    "file": "listing-return.spec.ts",
+    "title": "reload at 1280 px after reading returns to the card left, and shifts nothing",
+    "tag": "once",
+    "reason": "Sets 1280/1920 px desktop width explicitly; dark changes no scroll logic.",
+    "proof": "Expected: break keepPlace scroll restoration -> fails desktop-light."
+  },
+  {
+    "file": "listing-return.spec.ts",
+    "title": "Back at 1280 px after a unit switch returns to the card left, and shifts nothing",
+    "tag": "once",
+    "reason": "Sets 1280/1920 px desktop width explicitly; dark changes no scroll logic.",
+    "proof": "Expected: break keepPlace scroll restoration -> fails desktop-light."
+  },
+  {
+    "file": "listing-return.spec.ts",
+    "title": "reload at 1280 px after a unit switch returns to the card left, and shifts nothing",
+    "tag": "once",
+    "reason": "Sets 1280/1920 px desktop width explicitly; dark changes no scroll logic.",
+    "proof": "Expected: break keepPlace scroll restoration -> fails desktop-light."
+  },
+  {
+    "file": "listing-return.spec.ts",
+    "title": "Back at 1280 px after a resize returns to the card left, and shifts nothing",
+    "tag": "once",
+    "reason": "Sets 1280/1920 px desktop width explicitly; dark changes no scroll logic.",
+    "proof": "Expected: break keepPlace scroll restoration -> fails desktop-light."
+  },
+  {
+    "file": "listing-return.spec.ts",
+    "title": "reload at 1280 px after a resize returns to the card left, and shifts nothing",
+    "tag": "once",
+    "reason": "Sets 1280/1920 px desktop width explicitly; dark changes no scroll logic.",
+    "proof": "Expected: break keepPlace scroll restoration -> fails desktop-light."
+  },
+  {
+    "file": "listing-return.spec.ts",
+    "title": "Back at 1280 px after a filter returns to the card left, and shifts nothing",
+    "tag": "once",
+    "reason": "Sets 1280/1920 px desktop width explicitly; dark changes no scroll logic.",
+    "proof": "Expected: break keepPlace scroll restoration -> fails desktop-light."
+  },
+  {
+    "file": "listing-return.spec.ts",
+    "title": "reload at 1280 px after a filter returns to the card left, and shifts nothing",
+    "tag": "once",
+    "reason": "Sets 1280/1920 px desktop width explicitly; dark changes no scroll logic.",
+    "proof": "Expected: break keepPlace scroll restoration -> fails desktop-light."
+  },
+  {
+    "file": "listing-return.spec.ts",
+    "title": "Back at 1280 px after a sort returns to the card left, and shifts nothing",
+    "tag": "once",
+    "reason": "Sets 1280/1920 px desktop width explicitly; dark changes no scroll logic.",
+    "proof": "Expected: break keepPlace scroll restoration -> fails desktop-light."
+  },
+  {
+    "file": "listing-return.spec.ts",
+    "title": "reload at 1280 px after a sort returns to the card left, and shifts nothing",
+    "tag": "once",
+    "reason": "Sets 1280/1920 px desktop width explicitly; dark changes no scroll logic.",
+    "proof": "Expected: break keepPlace scroll restoration -> fails desktop-light."
+  },
+  {
+    "file": "listing-return.spec.ts",
+    "title": "each side of a jump link at 1280 px has a place of its own",
+    "tag": "once",
+    "reason": "Sets 1280/1920 px desktop width explicitly; dark changes no scroll logic.",
+    "proof": "Expected: break keepPlace scroll restoration -> fails desktop-light."
+  },
+  {
+    "file": "listing-return.spec.ts",
+    "title": "a press at 1280 px before the controls have loaded keeps the page where it is",
+    "tag": "once",
+    "reason": "Sets 1280/1920 px desktop width explicitly; dark changes no scroll logic.",
+    "proof": "Expected: restore the old scroll position even after the reader pressed or tabbed before controls loaded -> fails desktop-light."
+  },
+  {
+    "file": "listing-return.spec.ts",
+    "title": "a Tab at 1280 px before the controls have loaded keeps the page where it is",
+    "tag": "once",
+    "reason": "Sets 1280/1920 px desktop width explicitly; dark changes no scroll logic.",
+    "proof": "Expected: restore the old scroll position even after the reader pressed or tabbed before controls loaded -> fails desktop-light."
+  },
+  {
+    "file": "listing-return.spec.ts",
+    "title": "a drag at 390 px over cards never drawn keeps no place",
+    "tag": "phone-light",
+    "reason": "Sets 390 px phone width only.",
+    "proof": "Expected: save scroll place for a card that was never laid out during a fast drag -> fails phone-light."
+  },
+  {
+    "file": "listing-return.spec.ts",
+    "title": "a drag at 1280 px over cards never drawn keeps no place",
+    "tag": "once",
+    "reason": "Sets 1280/1920 px desktop width explicitly; dark changes no scroll logic.",
+    "proof": "Expected: save scroll place for a card that was never laid out during a fast drag -> fails desktop-light."
+  },
+  {
+    "file": "listing-return.spec.ts",
+    "title": "a finger held down as the controls load keeps the page where it is",
+    "tag": "phone-light",
+    "reason": "Uses hasTouch + 390 px (removes 2 skips & 1 dark dup)",
+    "proof": "Expected: drop the touchstart guard in controls-dom.ts so controls scroll over a held finger -> fails phone-light."
+  },
+  {
+    "file": "listing-return.spec.ts",
+    "title": "a reload in the background returns to the card left once the page is shown",
+    "tag": "phone-light",
+    "reason": "Sets 390 px phone width only.",
+    "proof": "Expected: break keepPlace scroll restoration -> fails phone-light."
+  },
+  {
+    "file": "listing-return.spec.ts",
+    "title": "Back at 390 px after one unbroken scroll from the top returns to the card left",
+    "tag": "phone-light",
+    "reason": "Sets 390 px phone width only.",
+    "proof": "Expected: break keepPlace scroll restoration -> fails phone-light."
+  },
+  {
+    "file": "listing-return.spec.ts",
+    "title": "Back at 1920 px after one unbroken scroll from the top returns to the card left",
+    "tag": "once",
+    "reason": "Sets 1280/1920 px desktop width explicitly; dark changes no scroll logic.",
+    "proof": "Expected: break keepPlace scroll restoration -> fails desktop-light."
+  },
+  {
+    "file": "listing-return.spec.ts",
+    "title": "a browser that scrolls back only after the controls have run still ends at the card left",
+    "tag": "phone-light",
+    "reason": "Sets 390 px phone width only.",
+    "proof": "Expected: break keepPlace scroll restoration -> fails phone-light."
+  },
+  {
+    "file": "listing-return.spec.ts",
+    "title": "a return to the top of the listing leaves the cards below skipped",
+    "tag": "phone-light",
+    "reason": "Sets 390 px phone width only.",
+    "proof": "Expected: lay out or restore cards below the fold when returning to the top of the listing -> fails phone-light."
+  },
+  {
+    "file": "page-in-pieces.spec.ts",
+    "title": "at 412 px nothing on a bag page moves when its HTML arrives in two pieces",
+    "tag": "phone-light",
+    "reason": "Sets 412 px phone width only.",
+    "proof": "Expected: drop height reservation so chunked HTML shifts at 412 px -> fails phone-light."
+  },
+  {
+    "file": "page-in-pieces.spec.ts",
+    "title": "at 1350 px nothing on a bag page moves when its HTML arrives in two pieces",
+    "tag": "once",
+    "reason": "Sets 1280/1350 px desktop width explicitly; dark changes no chunked layout.",
+    "proof": "Expected: drop height reservation so paused HTML shifts at desktop width -> fails desktop-light."
+  },
+  {
+    "file": "page-in-pieces.spec.ts",
+    "title": "every card shows its name, price and drawings once the listing has loaded",
+    "tag": "light",
+    "reason": "No own width; checks card name, price & drawings are not hidden on desktop or phone.",
+    "proof": "Expected: hide card price, name or drawings via CSS on desktop or phone -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "page-in-pieces.spec.ts",
+    "title": "the first backpack drawing stays stable when HTML pauses after the height ruler",
+    "tag": "once",
+    "reason": "Sets 1280/1350 px desktop width explicitly; dark changes no chunked layout.",
+    "proof": "Expected: drop height reservation so paused HTML shifts at desktop width -> fails desktop-light."
+  },
+  {
+    "file": "page-in-pieces.spec.ts",
+    "title": "the first backpack drawing stays stable when HTML pauses after the front placeholder",
+    "tag": "once",
+    "reason": "Sets 1280/1350 px desktop width explicitly; dark changes no chunked layout.",
+    "proof": "Expected: drop height reservation so paused HTML shifts at desktop width -> fails desktop-light."
+  },
+  {
+    "file": "page-in-pieces.spec.ts",
+    "title": "the listing's jump links stay still at 412 px when HTML pauses mid-link",
+    "tag": "phone-light",
+    "reason": "Sets 412 px phone width only.",
+    "proof": "Expected: drop height reservation so chunked HTML shifts at 412 px -> fails phone-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "320–430 px drawing pairs and their dimension lines fit, with no switch height change",
+    "tag": "phone-light",
+    "reason": "Sets phone width 320-430/412 px only.",
+    "proof": "Expected: overflow phone drawing pair or change switch height at 320-430 px -> fails phone-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "photos remain plain links without script and all photos are available",
+    "tag": "once",
+    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
+    "proof": "Expected: hide photos or break plain links without script -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "the narrower gallery drawing panel fits ula-cicada-22l on phones",
+    "tag": "phone-light",
+    "reason": "Sets phone width 320-430/412 px only.",
+    "proof": "Expected: clip narrower gallery drawing panel on phones -> fails phone-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "the narrower gallery drawing panel fits tortuga-superlite-backpack on phones",
+    "tag": "phone-light",
+    "reason": "Sets phone width 320-430/412 px only.",
+    "proof": "Expected: clip narrower gallery drawing panel on phones -> fails phone-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "the narrower gallery drawing panel fits ula-dragonfly-30l on phones",
+    "tag": "phone-light",
+    "reason": "Sets phone width 320-430/412 px only.",
+    "proof": "Expected: clip narrower gallery drawing panel on phones -> fails phone-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "long gallery descriptions keep the photo and current credit inside the viewer",
+    "tag": "phone-light",
+    "reason": "Sets phone width 320-430/412 px only.",
+    "proof": "Expected: push viewer photo or credit off 320x640 screen -> fails phone-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "photo-free desktop sketches stay at the top of their column",
+    "tag": "once",
+    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
+    "proof": "Expected: vertically centre photo-free desktop sketch instead of top -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "trimmed phone photos select their painted resolution at DPR 3",
+    "tag": "phone-light",
+    "reason": "Sets phone width 320-430/412 px only.",
+    "proof": "Expected: pick wrong srcset width at DPR 3 phone viewport -> fails phone-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag keeps labels and dimensions eight pixels inside the drawing area",
+    "tag": "once",
+    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
+    "proof": "Expected: reduce label clearance below 8 px at [320..1280] -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "non-bag pages carry no gallery or viewer CSS",
+    "tag": "once",
+    "reason": "Non-layout built-HTML/CSS check: asserts non-bag pages link no gallery/viewer CSS; Vitest move cut.",
+    "proof": "Expected: leak .viewer or .media-col CSS into non-bag built page -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "contrast themes preserve photos in the strip, grid and viewer",
+    "tag": "desktop",
+    "reason": "Tests forced-colors contrast across light & dark (:346 sets 390/1280 explicitly)",
+    "proof": "Expected: invert or hide photos under forced-colors -> fails desktop-light/dark."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "viewer drawings ignore page alignment nudges",
+    "tag": "light",
+    "reason": "Branches on oneColumn(page); dark changes no viewer alignment.",
+    "proof": "Expected: apply page alignment nudge inside viewer -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag captions drawings by view without repeating its name",
+    "tag": "once",
+    "reason": "Non-layout HTML text check: checks drawing caption text on every live bag page; no viewport/theme rule.",
+    "proof": "Expected: repeat bag name in drawing caption -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "phone strip has no vertical scroll and contains its 44px drawing switch",
+    "tag": "phone-light",
+    "reason": "Sets phone width 320-430/412 px only.",
+    "proof": "Expected: add vertical scroll or shrink 44px switch in phone strip -> fails phone-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "a photo without a caption leaves no strip below it, and switching moves nothing",
+    "tag": "once",
+    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
+    "proof": "Expected: render empty caption strip or shift height on view switch at [390,1280] -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "fallback labels fit at normal and 200 percent text without ellipsis",
+    "tag": "phone-light",
+    "reason": "Sets phone width 320-430/412 px only.",
+    "proof": "Expected: truncate fallback label with ellipsis at 320-430 px 200% -> fails phone-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "gallery tab stops follow scrolling and unsupported selectors hide the dead All photos button",
+    "tag": "once",
+    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
+    "proof": "Expected: keep All photos button visible when :has() unsupported or drop scroll tabindex -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "four quick viewer arrows reach slide five and End announces only its destination",
+    "tag": "light",
+    "reason": "No setViewportSize; exercises viewer horizontal strip across desktop and phone.",
+    "proof": "Expected: drop rapid arrow advance or announce intermediate slides on End -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "version pills filter photos, credits and viewer, including a shared photo and an empty version",
+    "tag": "once",
+    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
+    "proof": "Expected: fetch hidden version photos or misfilter credits/viewer at [1280,320] -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "a version picked while the photo strip is still moving starts at its first photo",
+    "tag": "phone-light",
+    "reason": "Sets phone width 320-430/412 px only.",
+    "proof": "Expected: fail to reset photo strip to slide 1 on mid-scroll version switch -> fails phone-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "version filtering works with native radios and no script",
+    "tag": "once",
+    "reason": "Non-layout HTML/radio check: no-JS native radio attributes & photo list DOM; no viewport/theme rule.",
+    "proof": "Expected: break no-JS native radio version filtering -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "version links select their native radio before delayed controls and fetch only that version",
+    "tag": "light",
+    "reason": "No own width; checks version links & photo fetching on phone sideways strip and desktop grid.",
+    "proof": "Expected: fetch unselected version photo before delayed controls run -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "desktop photo grids leave plain page background after an odd last photo",
+    "tag": "desktop",
+    "reason": "Sets 1280x1000 explicitly; reads painted pixel vs var(--s) sheet colour so dark must stay.",
+    "proof": "Expected: use hardcoded light #fafbfa or paint card background behind odd last desktop photo -> fails desktop-light/dark."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "enlarged text keeps the selected strip height when its drawing view switches",
+    "tag": "phone-light",
+    "reason": "Sets phone width 320-430/412 px only.",
+    "proof": "Expected: change strip height on view switch at 200% phone text -> fails phone-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "viewer settles horizontal scrolling and arrows when scrollend is unavailable",
+    "tag": "light",
+    "reason": "No setViewportSize; exercises viewer horizontal strip across desktop and phone.",
+    "proof": "Expected: leave arrows stale when scrollend is absent -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "the Superlite Daily gallery keeps the same drawing scale when the pair changes",
+    "tag": "phone-light",
+    "reason": "Sets phone width 320-430/412 px only.",
+    "proof": "Expected: change Superlite Daily drawing scale on pair toggle at 412 px -> fails phone-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "an unlisted photo returns 404 and reaches the console check",
+    "tag": "once",
+    "reason": "Non-layout HTTP/console check: asserts 404 status & console error for unlisted photo; no viewport/theme rule.",
+    "proof": "Expected: serve 200 instead of 404 for unlisted photo -> fails desktop-light."
+  },
+  {
+    "file": "scripts.spec.ts",
+    "title": "controls stay hidden with scripts off and reveal with zero CSP or console errors when scripts run",
+    "tag": "light",
+    "reason": "No own width; checks controls stay hidden without JS and reveal visibly across desktop and phone.",
+    "proof": "Expected: show controls without JS or emit CSP error on reveal -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "scripts.spec.ts",
+    "title": "theme switch applies before first paint, persists across reload, and ignores malformed storage",
+    "tag": "desktop",
+    "reason": "Non-layout theme/storage check: checks data-theme before paint, localStorage & malformed storage; no width rule.",
+    "proof": "Expected: drop theme persistence or throw on malformed localStorage -> fails desktop-light/dark."
+  },
+  {
+    "file": "scripts.spec.ts",
+    "title": "units switch converts g and mm, keeps litres, persists before first paint with zero CLS, and restores metric",
+    "tag": "light",
+    "reason": "No own width; measures layout-shift CLS===0 on imperial reload across desktop and phone.",
+    "proof": "Expected: convert litres in imperial or cause CLS on unit-persisted reload -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "scripts.spec.ts",
+    "title": "listing island stays unloaded on content pages and sorts/filters cards and table on the listing",
+    "tag": "light",
+    "reason": "No own width; checks visible filtered cards/table rows on synthetic fixture across desktop and phone.",
+    "proof": "Expected: load listing island on content page or break sort/filter -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "scripts.spec.ts",
+    "title": "in a United States time zone (units rule 7) › shows imperial before first paint when nothing is saved, and keeps a reader's choice of metric",
+    "tag": "once",
+    "reason": "Non-layout timezone/text check: checks US timezone default imperial text & saved metric; no viewport/theme rule.",
+    "proof": "Expected: ignore US timezone default imperial or overwrite saved metric -> fails desktop-light."
+  },
+  {
+    "file": "site.spec.ts",
+    "title": "the listing and every bag page load with only the boot snippet and controls module, one h1, headings in order and no console problem",
+    "tag": "once",
+    "reason": "Non-layout HTML/script/console check: checks script tags, h1/heading order & console errors; no viewport/theme rule.",
+    "proof": "Expected: add extra script, duplicate h1 or console error on listing/bag -> fails desktop-light."
+  },
+  {
+    "file": "site.spec.ts",
+    "title": "nothing but the page, the font and the page's own images starts before the largest paint on Slow 4G, and the controls module comes after it and after the load event (ADR-0051)",
+    "tag": "light",
+    "reason": "Uses project viewport (Slow 4G LCP or keyboard focus/scroll order); dark adds no branch.",
+    "proof": "Expected: load controls before LCP/load on Slow 4G (ADR-0051) -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "site.spec.ts",
+    "title": "a stalled sketch does not hold the controls back, and their module still comes after the first paint",
+    "tag": "light",
+    "reason": "Uses project viewport (Slow 4G LCP or keyboard focus/scroll order); dark adds no branch.",
+    "proof": "Expected: block controls on stalled sketch or fire before first paint -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "site.spec.ts",
+    "title": "a page opened hidden requests the controls module before it is shown",
+    "tag": "once",
+    "reason": "Non-layout lifecycle/network check: hidden document requests controls module before visibilitychange; no viewport/theme rule.",
+    "proof": "Expected: defer controls until visibilitychange on hidden tab -> fails desktop-light."
+  },
+  {
+    "file": "site.spec.ts",
+    "title": "a bag page with several builds tables them, each by its fabric style, and links back to the listing",
+    "tag": "once",
+    "reason": "Non-layout HTML DOM check: multi-build bag page Versions table cells & listing back-link; no viewport/theme rule.",
+    "proof": "Expected: omit Versions table or listing back-link on multi-build bag -> fails desktop-light."
+  },
+  {
+    "file": "site.spec.ts",
+    "title": "a one-version bag page has no Versions table: the summary line and spec sheet carry its figures",
+    "tag": "once",
+    "reason": "Non-layout HTML DOM check: single-build bag page has no Versions table & keeps summary specs; no viewport/theme rule.",
+    "proof": "Expected: render empty Versions table on single-build bag -> fails desktop-light."
+  },
+  {
+    "file": "site.spec.ts",
+    "title": "a bag page's version switch changes the price, maker link and specs, and says the version chosen",
+    "tag": "light",
+    "reason": "No own width; checks visible bag version switch updates price, maker link and specs.",
+    "proof": "Expected: fail to update price/specs/status on bag version switch -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "site.spec.ts",
+    "title": "a bag page's switches, points and sources work without scripts",
+    "tag": "light",
+    "reason": "Branches on oneColumn(page) for no-JS drawing switch; dark adds no branch.",
+    "proof": "Expected: break no-JS .v-fs/.v-bo toggle on bag page -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "site.spec.ts",
+    "title": "/ serves the home page with its own canonical and sitemap entry",
+    "tag": "once",
+    "reason": "Non-layout HTTP/HTML check: / serves 200 with canonical link & sitemap entry; no viewport/theme rule.",
+    "proof": "Expected: break / canonical or sitemap entry -> fails desktop-light."
+  },
+  {
+    "file": "site.spec.ts",
+    "title": "an unknown address gets the 404 page with status 404",
+    "tag": "light",
+    "reason": "No own width; checks 404 status, heading & visible listing link across desktop and phone.",
+    "proof": "Expected: return 200 instead of 404 or hide listing link on 404 page -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "site.spec.ts",
+    "title": "a page address with a trailing slash redirects to the one without",
+    "tag": "once",
+    "reason": "Non-layout HTTP check: trailing slash returns 307 redirect without slash; no viewport/theme rule.",
+    "proof": "Expected: serve 200 instead of redirect on trailing slash -> fails desktop-light."
+  },
+  {
+    "file": "site.spec.ts",
+    "title": "every page sends the security headers, with a hash-only CSP",
+    "tag": "once",
+    "reason": "Non-layout HTTP header check: verifies CSP, HSTS & security headers on every page; no viewport/theme rule.",
+    "proof": "Expected: drop hash-only CSP or security header -> fails desktop-light."
+  },
+  {
+    "file": "site.spec.ts",
+    "title": "the icons are served with their content types and the security headers, and each page links all three",
+    "tag": "once",
+    "reason": "Non-layout HTTP/HTML check: verifies icon content-types, headers & <link> tags; no viewport/theme rule.",
+    "proof": "Expected: serve wrong icon content-type or omit icon link -> fails desktop-light."
+  },
+  {
+    "file": "site.spec.ts",
+    "title": "the keyboard reaches every link and revealed control in page order on the listing, with a visible focus ring",
+    "tag": "light",
+    "reason": "Uses project viewport (Slow 4G LCP or keyboard focus/scroll order); dark adds no branch.",
+    "proof": "Expected: break focus ring or tab order on listing -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "site.spec.ts",
+    "title": "the keyboard reaches every link and revealed control in page order on a bag page, with a visible focus ring",
+    "tag": "light",
+    "reason": "Uses project viewport (Slow 4G LCP or keyboard focus/scroll order); dark adds no branch.",
+    "proof": "Expected: break focus ring or tab order on bag page -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "site.spec.ts",
+    "title": "the keyboard stops on the Versions table where a narrow screen makes it scroll, with a visible focus ring",
+    "tag": "phone-light",
+    "reason": "Sets phone width <=510 px only.",
+    "proof": "Expected: drop tabindex=0 on scrolling Versions table at 375 px -> fails phone-light."
+  },
+  {
+    "file": "site.spec.ts",
+    "title": "the keyboard skips the Versions table where it fits, as there is nothing to scroll",
+    "tag": "once",
+    "reason": "HTTP/CSP/DOM/bfcache/print or explicit desktop/multi-width check; phone+dark add nothing.",
+    "proof": "Expected: leave tabindex=0 on non-scrolling Versions table at 1280 px -> fails desktop-light."
+  },
+  {
+    "file": "site.spec.ts",
+    "title": "the first Tab shows the skip link, which moves focus and the scroll to the main content",
+    "tag": "light",
+    "reason": "Uses project viewport (Slow 4G LCP or keyboard focus/scroll order); dark adds no branch.",
+    "proof": "Expected: break skip-link reveal or scroll to #main -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "site.spec.ts",
+    "title": "after a click on text inside main, Tab carries on from there, not from the top of main",
+    "tag": "light",
+    "reason": "Uses project viewport (Slow 4G LCP or keyboard focus/scroll order); dark adds no branch.",
+    "proof": "Expected: reset Tab order to top of main after in-main click -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "site.spec.ts",
+    "title": "the listing's jump nav links to its four sections, and each exists",
+    "tag": "once",
+    "reason": "Non-layout HTML link check: checks jump-nav hrefs match existing section IDs; no viewport/theme rule.",
+    "proof": "Expected: break jump-nav anchor target on listing -> fails desktop-light."
+  },
+  {
+    "file": "site.spec.ts",
+    "title": "the listing island loads only after interaction, and only on the listing",
+    "tag": "once",
+    "reason": "Non-layout network check: verifies listing-*.js requests only after interaction; no viewport/theme rule.",
+    "proof": "Expected: eagerly load listing island before interaction -> fails desktop-light."
+  },
+  {
+    "file": "site.spec.ts",
+    "title": "no page scrolls sideways at 320 px wide at 100% or 200% text size (N12)",
+    "tag": "phone-light",
+    "reason": "Sets 320x640 phone viewport at 200% and 100% text size; dark changes no width.",
+    "proof": "Expected: add a 400 px min-width block on a page -> fails phone-light"
+  },
+  {
+    "file": "site.spec.ts",
+    "title": "on a phone the weight column shows beside the model column, and the header row stays in view",
+    "tag": "phone-light",
+    "reason": "Sets phone width <=510 px only.",
+    "proof": "Expected: hide Weight column or sticky header at 320/375 px -> fails phone-light."
+  },
+  {
+    "file": "site.spec.ts",
+    "title": "on a narrow phone a weight's note leaves the weight column in view, in both unit systems",
+    "tag": "phone-light",
+    "reason": "Sets phone width <=510 px only.",
+    "proof": "Expected: push Weight column out of view with weight note at 320 px -> fails phone-light."
+  },
+  {
+    "file": "site.spec.ts",
+    "title": "the maker column shows the maker name",
+    "tag": "light",
+    "reason": "No own width; asserts Maker column cell is visible (guards against phone-only column hiding)",
+    "proof": "Expected: hide or empty Maker column cell in comparison table -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "site.spec.ts",
+    "title": "on a phone, tabbing to a model link under the held header scrolls it clear (WCAG 2.4.11)",
+    "tag": "phone-light",
+    "reason": "Sets phone width <=510 px only.",
+    "proof": "Expected: obscure focused model link behind sticky header at 375 px -> fails phone-light."
+  },
+  {
+    "file": "site.spec.ts",
+    "title": "on a phone the chart draws its text at full size and scrolls sideways",
+    "tag": "phone-light",
+    "reason": "Sets phone width <=510 px only.",
+    "proof": "Expected: shrink chart font instead of scrolling horizontally at 375 px -> fails phone-light."
+  },
+  {
+    "file": "site.spec.ts",
+    "title": "each card keeps its labels with their values at phone widths (G1)",
+    "tag": "phone-light",
+    "reason": "Sets phone width <=510 px only.",
+    "proof": "Expected: split dt label from dd value at 360/400 px -> fails phone-light."
+  },
+  {
+    "file": "site.spec.ts",
+    "title": "every list keeps its list role where its markers are hidden (G4)",
+    "tag": "once",
+    "reason": "Non-layout HTML attribute check: verifies role=list on markerless ul/ol; no viewport/theme rule.",
+    "proof": "Expected: drop role=list on markerless ul/ol -> fails desktop-light."
+  },
+  {
+    "file": "site.spec.ts",
+    "title": "both templates restore from the back/forward cache (N10)",
+    "tag": "once",
+    "reason": "Non-layout HTTP/bfcache check: launches Chromium to verify pageshow persisted=true (no colour/layout assertions)",
+    "proof": "Expected: send Cache-Control:no-store breaking bfcache restore -> fails desktop-light."
+  },
+  {
+    "file": "site.spec.ts",
+    "title": "pages are complete with scripts off",
+    "tag": "once",
+    "reason": "Non-layout HTML text check: checks main content text & links with JS disabled; no viewport/theme rule.",
+    "proof": "Expected: hide main content with JS disabled -> fails desktop-light."
+  },
+  {
+    "file": "site.spec.ts",
+    "title": "the listing, a bag page and a fabric note log no error and no CSP violation, Chromium's own log included",
+    "tag": "once",
+    "reason": "Non-layout CDP/CSP log check: reads Chromium Log.entryAdded for header/CSP errors; no viewport/theme rule.",
+    "proof": "Expected: emit malformed CSP/Permissions-Policy header in Chromium log -> fails desktop-light."
+  },
+  {
+    "file": "site.spec.ts",
+    "title": "a string written to a Trusted Types sink and a new Trusted Types policy are refused and recorded as violations by the console watch (positive control)",
+    "tag": "once",
+    "reason": "Non-layout security/console check: Trusted Types sink/policy refusal positive control; no viewport/theme rule.",
+    "proof": "Expected: drop Trusted Types enforcement on innerHTML/createPolicy -> fails desktop-light."
+  },
+  {
+    "file": "site.spec.ts",
+    "title": "the header fits: section links that never scroll, in as few rows as the width allows",
+    "tag": "once",
+    "reason": "Sets every header test width explicitly from phone to desktop; dark changes colour only.",
+    "proof": "Expected: make the header nav overflow horizontally or wrap unnecessarily -> fails desktop-light"
+  },
+  {
+    "file": "site.spec.ts",
+    "title": "printed, the chart fits the page instead of keeping its screen minimum width",
+    "tag": "light",
+    "reason": "No own width; checks svg.chart min-width in print (0px) vs screen (860px) on desktop and phone.",
+    "proof": "Expected: keep chart screen min-width in @media print -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "site.spec.ts",
+    "title": "a phone's note header keeps the Site landmark, and the keyboard goes wordmark, links, theme",
+    "tag": "phone-light",
+    "reason": "Sets phone width <=510 px only.",
+    "proof": "Expected: break phone note header landmark or Tab order at 320/510 px -> fails phone-light."
+  },
+  {
+    "file": "site.spec.ts",
+    "title": "the fabric notes row opens with the current page in view, clear of the fade, without moving the page",
+    "tag": "phone-light",
+    "reason": "Sets phone width <=510 px only.",
+    "proof": "Expected: hide active fabric note behind fade at 320 px -> fails phone-light."
+  },
+  {
+    "file": "site.spec.ts",
+    "title": "Shift+Tab back through the site nav never hides the focused link (WCAG 2.4.11)",
+    "tag": "phone-light",
+    "reason": "Sets phone width <=510 px only.",
+    "proof": "Expected: obscure focused nav link on Shift+Tab at 390 px (WCAG 2.4.11) -> fails phone-light."
+  },
+  {
+    "file": "site.spec.ts",
+    "title": "Shift+Tab back through the scrolling fabric notes row never hides the focused link (WCAG 2.4.11)",
+    "tag": "phone-light",
+    "reason": "Sets phone width <=510 px only.",
+    "proof": "Expected: obscure focused nav link on Shift+Tab at 390 px (WCAG 2.4.11) -> fails phone-light."
+  },
+  {
+    "file": "table-marks.spec.ts",
+    "title": "backpack comparison marks follow the volume filter and return when it is cleared",
+    "tag": "once",
+    "reason": "Non-layout DOM class/attr check: recomputes .best/.weakest marks under volume filter; no viewport/theme rule.",
+    "proof": "Expected: fail to recompute best/weakest marks under volume filter -> fails desktop-light."
+  },
+  {
+    "file": "table-marks.spec.ts",
+    "title": "UHMWPE comparison marks follow the maker filter and return when it is cleared",
+    "tag": "light",
+    "reason": "No own width; checks visible maker filter & recomputed comparison marks on desktop and phone.",
+    "proof": "Expected: fail to recompute marks under maker filter -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "table-marks.spec.ts",
+    "title": "an empty comparison leaves Price out of the key in both units",
+    "tag": "once",
+    "reason": "Non-layout DOM text check: omits Price from marks key when filtered table is empty; no viewport/theme rule.",
+    "proof": "Expected: leave Price in marks key when filtered table is empty -> fails desktop-light."
+  },
+  {
+    "file": "table-marks.spec.ts",
+    "title": "filtering a tied gram weight updates its imperial note, suffix and range dash",
+    "tag": "light",
+    "reason": "No own width; checks visible filtered tied-gram row & imperial suffix on desktop and phone.",
+    "proof": "Expected: leave stale tied-gram imperial suffix/note after filter -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "table-marks.spec.ts",
+    "title": "without JavaScript › /uhmwpe-backpacks still renders marks across the whole listing",
+    "tag": "once",
+    "reason": "Non-layout HTML class check: verifies static initial comparison marks with JS off; no viewport/theme rule.",
+    "proof": "Expected: drop static comparison marks on initial no-JS render -> fails desktop-light."
+  },
+  {
+    "file": "table-marks.spec.ts",
+    "title": "without JavaScript › /backpacks?volume=16-20 still renders marks across the whole listing",
+    "tag": "once",
+    "reason": "Non-layout HTML class check: verifies static initial comparison marks with JS off; no viewport/theme rule.",
+    "proof": "Expected: drop static comparison marks on initial no-JS render -> fails desktop-light."
+  },
+  {
+    "file": "table-semantics.spec.ts",
+    "title": "a sort button clicked before the island loads is sorted once it mounts",
+    "tag": "light",
+    "reason": "No own width; scrolls #table sort button & checks bounding-rect stability before pre-mount click.",
+    "proof": "Expected: drop pre-mount sort click queued before island loads -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "table-semantics.spec.ts",
+    "title": "a blocked controls script leaves the headers as plain text, not dead buttons",
+    "tag": "once",
+    "reason": "Non-layout DOM tag check: blocked controls script leaves <th> plain text, not <button>; no viewport/theme rule.",
+    "proof": "Expected: leave dead sort buttons when controls script fails -> fails desktop-light."
+  },
+  {
+    "file": "table-semantics.spec.ts",
+    "title": "loading the island says nothing; choosing a sort does",
+    "tag": "once",
+    "reason": "Non-layout ARIA live-region text check: quiet mount status text vs sort announcement; no viewport/theme rule.",
+    "proof": "Expected: announce status text on quiet island mount -> fails desktop-light."
+  },
+  {
+    "file": "table-semantics.spec.ts",
+    "title": "the comparison table is a region named by its caption, with one short row header per row and a Class column",
+    "tag": "once",
+    "reason": "Non-layout ARIA/HTML check: region caption, row-header scope & Class column attributes; no viewport/theme rule.",
+    "proof": "Expected: remove region caption or row header scope in comparison table -> fails desktop-light."
+  },
+  {
+    "file": "table-semantics.spec.ts",
+    "title": "a scroll box is a tab stop only while it scrolls",
+    "tag": "light",
+    "reason": "Scroll-box tabindex depends on desktop vs phone overflow; dark adds no branch.",
+    "proof": "Expected: leave tabindex=0 on non-scrolling table or omit when scrolling -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "table-semantics.spec.ts",
+    "title": "a card's build switch says the chosen build's price and weight, and its heading carries the maker",
+    "tag": "light",
+    "reason": "No own width; checks visible card build switch status & maker heading across desktop and phone.",
+    "proof": "Expected: fail to update card heading/status on build switch -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "table-semantics.spec.ts",
+    "title": "outbound links carry the same mark on the listing, the sources page and the fabric notes",
+    "tag": "once",
+    "reason": "Non-layout CSS content-string check: asserts ::after content is '\"↗\" / \"\"'; rule has no width/theme query.",
+    "proof": "Expected: drop outbound link marker CSS on listing/sources/notes -> fails desktop-light."
+  },
+  {
+    "file": "table-semantics.spec.ts",
+    "title": "without scripts › the table's headers are plain text, not buttons that do nothing",
+    "tag": "light",
+    "reason": "No own width; checks visible plain-text table headers with JavaScript disabled.",
+    "proof": "Expected: render sort buttons when JavaScript is disabled -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "true-length-lines.spec.ts",
+    "title": "every width and depth line is as long as the size it states and sits under the body",
+    "tag": "light",
+    "reason": "Branches on phone (390) vs desktop (1280) and oneColumn(page); dark changes no lengths.",
+    "proof": "Expected: misscale width/depth ruler or misplace under body -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "uhmwpe-page.spec.ts",
+    "title": "the UHMWPE page lists what its filter link shows, and each page links to the other",
+    "tag": "once",
+    "reason": "Compares which cards and versions two pages show, and follows two links. Every theme and screen gets the same HTML and the same filter script.",
+    "proof": "Run 14 Dec 2026, UHMWPE page: one bag left off the page failed 3 of 3 in all four setups; with no break it passed 3 of 3 in all four."
   }
 ]

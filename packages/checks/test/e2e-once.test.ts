@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import type { Listing, OnceEntry } from "../src/e2e-once.ts";
+import type { Listing, OnceEntry, SetupTag } from "../src/e2e-once.ts";
 import { onceProblems } from "../src/e2e-once.ts";
 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url).href);
@@ -21,7 +21,7 @@ function list(config: string): Listing {
 }
 
 describe("the end-to-end suite", () => {
-  it("runs each test in all four projects, but those tagged @once and approved in e2e/once.json", () => {
+  it("runs each test in all four projects, or the projects approved for its setup tag in e2e/once.json", () => {
     const dir = mkdtempSync(join(tmpdir(), "cj-e2e-list-"));
     try {
       const unfiltered = join(dir, "playwright.config.ts");
@@ -55,30 +55,77 @@ describe("onceProblems", () => {
       },
     ],
   });
-  const entry = (title: string): OnceEntry => ({ file: "a.spec.ts", title, reason: "r", proof: "p" });
-  const every = listing({ title: "plain" }, { title: "single", tags: ["once"] });
-  const run = listing({ title: "plain" }, { title: "single", tags: ["once"], projects: ["desktop-light"] });
+  const entry = (title: string, tag: SetupTag = "once"): OnceEntry => ({
+    file: "a.spec.ts",
+    title,
+    tag,
+    reason: "r",
+    proof: "p",
+  });
+  const every = listing(
+    { title: "plain" },
+    { title: "single", tags: ["once"] },
+    { title: "both-widths", tags: ["light"] },
+    { title: "both-themes", tags: ["desktop"] },
+    { title: "phone-only", tags: ["phone-light"] },
+  );
+  const run = listing(
+    { title: "plain" },
+    { title: "single", tags: ["once"], projects: ["desktop-light"] },
+    { title: "both-widths", tags: ["light"], projects: ["desktop-light", "phone-light"] },
+    { title: "both-themes", tags: ["desktop"], projects: ["desktop-light", "desktop-dark"] },
+    { title: "phone-only", tags: ["phone-light"], projects: ["phone-light"] },
+  );
+  const approvedAll = [
+    entry("single", "once"),
+    entry("both-widths", "light"),
+    entry("both-themes", "desktop"),
+    entry("phone-only", "phone-light"),
+  ];
 
-  it("accepts an approved @once test that runs in desktop light only", () => {
-    expect(onceProblems(every, run, [entry("single")])).toEqual([]);
+  it("accepts approved @once, @light, @desktop and @phone-light tests running in their exact projects", () => {
+    expect(onceProblems(every, run, approvedAll)).toEqual([]);
   });
 
-  it("refuses an @once tag the list does not approve", () => {
-    expect(onceProblems(every, run, [])).toEqual(["tagged @once, but not in e2e/once.json: a.spec.ts › single"]);
+  it("refuses any setup tag the list does not approve", () => {
+    expect(onceProblems(every, run, [])).toEqual([
+      "tagged @once, but not in e2e/once.json: a.spec.ts › single",
+      "tagged @light, but not in e2e/once.json: a.spec.ts › both-widths",
+      "tagged @desktop, but not in e2e/once.json: a.spec.ts › both-themes",
+      "tagged @phone-light, but not in e2e/once.json: a.spec.ts › phone-only",
+    ]);
   });
 
-  it("refuses an approved test that is missing or not tagged", () => {
-    expect(onceProblems(every, run, [entry("single"), entry("plain"), entry("gone")])).toEqual([
-      "in e2e/once.json, but no test tagged @once: a.spec.ts › plain",
-      "in e2e/once.json, but no test tagged @once: a.spec.ts › gone",
+  it("refuses an approved test that is missing, untagged or tagged differently", () => {
+    expect(
+      onceProblems(every, run, [
+        entry("single", "light"),
+        entry("both-widths", "light"),
+        entry("both-themes", "desktop"),
+        entry("phone-only", "phone-light"),
+        entry("plain", "once"),
+        entry("gone", "once"),
+      ]),
+    ).toEqual([
+      "in e2e/once.json as @light, but test is tagged @once: a.spec.ts › single",
+      "in e2e/once.json as @once, but no test has that tag: a.spec.ts › plain",
+      "in e2e/once.json as @once, but no test has that tag: a.spec.ts › gone",
     ]);
   });
 
   it("refuses a test that runs in the wrong projects, or in none", () => {
-    const wrong = listing({ title: "single", tags: ["once"] });
-    expect(onceProblems(every, wrong, [entry("single")])).toEqual([
+    const wrong = listing(
+      { title: "single", tags: ["once"] },
+      { title: "both-widths", tags: ["light"], projects: ["desktop-light"] },
+      { title: "both-themes", tags: ["desktop"], projects: ["desktop-light", "phone-light"] },
+      { title: "phone-only", tags: ["phone-light"], projects: ["desktop-light"] },
+    );
+    expect(onceProblems(every, wrong, approvedAll)).toEqual([
       "runs in no project, not desktop-light, phone-light, desktop-dark, phone-dark: a.spec.ts › plain",
       "runs in desktop-light, phone-light, desktop-dark, phone-dark, not desktop-light: a.spec.ts › single",
+      "runs in desktop-light, not desktop-light, phone-light: a.spec.ts › both-widths",
+      "runs in desktop-light, phone-light, not desktop-light, desktop-dark: a.spec.ts › both-themes",
+      "runs in desktop-light, not phone-light: a.spec.ts › phone-only",
     ]);
   });
 
@@ -89,10 +136,24 @@ describe("onceProblems", () => {
     ]);
   });
 
-  it("refuses any other tag, an entry without a proof or listed twice, and an empty suite", () => {
-    const other = listing({ title: "plain", tags: ["light"] });
-    expect(onceProblems(other, other, [])).toEqual(["unknown tag @light: a.spec.ts › plain"]);
-    expect(onceProblems(every, run, [{ ...entry("single"), proof: " " }, entry("single")])).toEqual([
+  it("refuses unknown tags, multiple setup tags, missing proof, duplicates and an empty suite", () => {
+    const badTags = listing(
+      { title: "unknown", tags: ["mobile"] },
+      { title: "double", tags: ["once", "light"], projects: ["desktop-light"] },
+    );
+    expect(onceProblems(badTags, badTags, [])).toEqual([
+      "unknown tag @mobile: a.spec.ts › unknown",
+      "more than one setup tag (@once, @light): a.spec.ts › double",
+    ]);
+    expect(
+      onceProblems(every, run, [
+        { ...entry("single", "once"), proof: " " },
+        entry("single", "once"),
+        entry("both-widths", "light"),
+        entry("both-themes", "desktop"),
+        entry("phone-only", "phone-light"),
+      ]),
+    ).toEqual([
       "no reason or proof in e2e/once.json: a.spec.ts › single",
       "listed twice in e2e/once.json: a.spec.ts › single",
     ]);

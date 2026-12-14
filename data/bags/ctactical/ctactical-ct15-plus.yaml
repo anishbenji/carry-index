@@ -373,6 +373,7 @@ claims:
   scope: design
   basis: sibling
   sources:
+  - ctactical-ct15-plus-ultra200x
   - visionswell-video-ctactical-ct15-plus-review
   - bagdad-video-c-tactical-ct15-plus-review
   observed_on: []
@@ -381,7 +382,7 @@ claims:
     generation: Same generation (2026 CT15 Plus)
     size: Same model and size
     fabric: 1000D nylon (visionswell), ROBIC 420D nylon (Bagdad)
-    found: Side laptop access is part of the 2026 CT15 Plus layout, which the fabric builds share.
+    found: 'Side laptop access is part of the 2026 CT15 Plus layout, which the fabric builds share. Ctactical''s ULTRA200X page says the laptop compartment "is accessible from the side and connects to the main compartment". Added 15 Dec 2026, so the point no longer ends with the other version.'
     decided: '2026-11-17'
   status: approved
   source_notes:

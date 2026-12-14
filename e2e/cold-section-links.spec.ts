@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { MENU } from "./journal.ts";
 
 const LISTING = "/uhmwpe-backpacks";
 
@@ -40,11 +41,9 @@ const watchShifts = (page: Page) =>
 
 for (const width of [412, 1280, 1350]) {
   for (const section of ["map", "bag", "table", "about"]) {
-    test(`a first visit on slow 4G to the listing's #${section} at ${width} px moves nothing`, async ({
-      page,
-      request,
-      colorScheme,
-    }) => {
+    test(`a first visit on slow 4G to the listing's #${section} at ${width} px moves nothing`, {
+      tag: width < 700 ? "@phone-light" : "@once",
+    }, async ({ page, request, colorScheme }) => {
       test.skip(colorScheme === "dark", "the colour scheme changes no layout");
       let target = section;
       if (section === "bag") {
@@ -57,8 +56,40 @@ for (const width of [412, 1280, 1350]) {
       await slow4g(page);
       await page.goto(`${LISTING}#${target}`, { waitUntil: "load" });
       await page.evaluate(() => document.fonts.ready);
-      // Wait 1.5 s so the post-load controls module arrives and runs under slow 4G.
-      await page.waitForTimeout(1500);
+      await expect(page.locator('[data-controls="prefs"]').first()).toBeVisible();
+      await expect(page.locator('[data-controls="listing"]').first()).toBeVisible();
+      await page.evaluate(async () => {
+        const images = [...document.querySelectorAll<HTMLImageElement>("img")].filter((img) => {
+          const box = img.getBoundingClientRect();
+          const clip = img.closest(".drawing-strip")?.getBoundingClientRect();
+          const clippedOut =
+            clip !== undefined &&
+            (box.width > 0
+              ? box.right <= clip.left || box.left >= clip.right
+              : box.left < clip.left || box.left >= clip.right);
+          return box.top < innerHeight && box.bottom > 0 && box.left < innerWidth && box.right > 0 && !clippedOut;
+        });
+        await Promise.all(
+          images.map((img) =>
+            img.complete
+              ? img.decode().catch(() => {})
+              : new Promise<void>((resolve) => {
+                  img.addEventListener(
+                    "load",
+                    () => {
+                      void img
+                        .decode()
+                        .catch(() => {})
+                        .finally(resolve);
+                    },
+                    { once: true },
+                  );
+                  img.addEventListener("error", () => resolve(), { once: true });
+                }),
+          ),
+        );
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      });
       await expect(page.locator(`#${target}`)).toBeInViewport();
       await expect(page.locator(".table-scroll table")).toBeVisible();
       const shifts = await page.evaluate(() => (window as unknown as { shiftsSoFar: () => Shifts }).shiftsSoFar());
@@ -68,7 +99,9 @@ for (const width of [412, 1280, 1350]) {
 }
 
 for (const listing of [LISTING, "/backpacks"]) {
-  test(`the content below the phone header on ${listing} has room for late navigation links`, async ({ page }) => {
+  test(`the content below the phone header on ${listing} has room for late navigation links`, {
+    tag: "@phone-light",
+  }, async ({ page }) => {
     await page.setViewportSize({ width: 412, height: 900 });
     await page.route(
       `**${listing}`,
@@ -88,12 +121,14 @@ for (const listing of [LISTING, "/backpacks"]) {
     const partialY = await mainY();
 
     await page.goto(listing);
-    await expect(links).toHaveText(["Carry Journal", "Bags", "Learn", "About"]);
+    await expect(links).toHaveText(["Carry Journal", ...MENU]);
     expect(partialY, "main position before the navigation links arrive").toBe(await mainY());
   });
 
   for (const width of [1280, 1350]) {
-    test(`a partly delivered wordmark on ${listing} is already in place at ${width} px`, async ({ page }) => {
+    test(`a partly delivered wordmark on ${listing} is already in place at ${width} px`, { tag: "@once" }, async ({
+      page,
+    }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.route(
         `**${listing}`,
@@ -121,7 +156,9 @@ for (const listing of [LISTING, "/backpacks"]) {
   }
 }
 
-test("a visit to #table whose page is cut off in the table still shows the rows that arrived", async ({ page }) => {
+test("a visit to #table whose page is cut off in the table still shows the rows that arrived", {
+  tag: "@light",
+}, async ({ page }) => {
   await page.route(`**${LISTING}`, async (route) => {
     const response = await route.fetch();
     const whole = await response.text();

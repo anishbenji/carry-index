@@ -16,6 +16,7 @@ import {
   compareCollectArgs,
   comparePageWithBase,
   evaluatePage,
+  journalPost,
   lhciEnv,
   liveBuildProblems,
   liveServerResponseRuleApplies,
@@ -47,7 +48,7 @@ import { REPO_ROOT } from "./root.ts";
  * runs of each page in `pagesToMeasure`, every check judged on each page's representative run (`../lighthouse.ts`
  * has the budgets). With `--warn-speed-budgets live` and `--base-url` together, as `deploy-public.yml` passes them,
  * server response alone is judged on all three runs instead (`liveServerResponseRuleApplies`,
- * docs/adr/amendments/0017-live-server-response.md); `--base-url` alone keeps it on the representative run.
+ * docs/adr/amendments/0017-live-server-response-cache.md); `--base-url` alone keeps it on the representative run.
  *
  * - No argument: serves the built site sealed by the deploy gate (`e2e/serve.ts`, run `bun run build` first) on
  *   127.0.0.1 and measures that. Nothing leaves this machine. Port 8828 must be free: the command stops at once if
@@ -163,7 +164,11 @@ const warnReason = parsed.warnReason;
 const baseRoot = live === undefined ? parsed.baseRoot : undefined;
 const liveServerResponseRule = liveServerResponseRuleApplies(parsed);
 const photos = readPhotos(REPO_ROOT);
-const allPages = pagesToMeasure(live !== undefined, photos);
+const allPages = pagesToMeasure(
+  live !== undefined,
+  photos,
+  journalPost(parsed.live === undefined ? LOCAL_BUILT : parsed.built),
+);
 let pages = allPages;
 if (parsed.shard !== undefined) {
   try {
@@ -331,7 +336,7 @@ try {
   const runs = readReports(work);
   if (live !== undefined || process.env.LIGHTHOUSE_DIAGNOSTICS_SMOKE === "1") {
     const confirmedAt = process.env.LIGHTHOUSE_GATE_CONFIRMED_AT;
-    // Diagnostics are logging only: a fault in them must never change the gate's verdict.
+    // Printing diagnostics never changes the gate's verdict (the live server-response rule reads cache status directly).
     try {
       for (const page of pages) {
         const pageRuns = runs.get(new URL(page.path, base).href) ?? [];

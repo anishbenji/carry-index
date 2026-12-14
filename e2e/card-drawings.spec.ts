@@ -68,50 +68,54 @@ async function fixture(page: Page, count = 4, path = "/backpacks", measured = tr
 }
 
 for (const path of ["/backpacks", "/uhmwpe-backpacks"]) {
-  test(`a sketch without dimensions has four unobstructed views and no rules on ${path}`, async ({ page }, info) => {
-    const width = info.project.name.startsWith("phone") ? 390 : 1280;
-    await page.setViewportSize({ width, height: 900 });
-    await fixture(page, 4, path, false);
-    await gotoReady(page, path);
-    const draw = page.locator("li.card .draw");
-    await expect(draw.locator(".fig-cap")).toHaveText("Sketch");
-    await expect(draw.locator(".dim")).toHaveCount(0);
-    await draw.scrollIntoViewIfNeeded();
-    const strip = draw.locator(".drawing-strip");
-    await expect(strip.locator("img")).toHaveCount(4);
-    const layout = await strip.evaluate(async (el) => {
-      const images = [...el.querySelectorAll("img")];
-      await Promise.all(images.map((image) => image.decode()));
-      const bounds = el.getBoundingClientRect();
-      const boxes = images.map((image) => image.getBoundingClientRect());
-      return {
-        fits: el.scrollHeight === el.clientHeight && (innerWidth === 390 || el.scrollWidth === el.clientWidth),
-        clear: boxes.every((box, i) => {
-          const label = images[i]?.closest(".vw")?.querySelector(".vlab")?.getBoundingClientRect();
-          return (
-            box.width > 0 &&
-            box.height > 0 &&
-            box.top >= bounds.top &&
-            label &&
-            box.bottom <= label.top &&
-            label.bottom <= bounds.bottom &&
-            boxes.every(
-              (other) =>
-                other === box ||
-                box.right <= other.left ||
-                other.right <= box.left ||
-                box.bottom <= other.top ||
-                other.bottom <= box.top,
-            )
-          );
-        }),
-      };
-    });
-    expect(layout).toEqual({ fits: true, clear: true });
-  });
+  test(
+    `a sketch without dimensions has four unobstructed views and no rules on ${path}`,
+    { tag: "@light" },
+    async ({ page }, info) => {
+      const width = info.project.name.startsWith("phone") ? 390 : 1280;
+      await page.setViewportSize({ width, height: 900 });
+      await fixture(page, 4, path, false);
+      await gotoReady(page, path);
+      const draw = page.locator("li.card .draw");
+      await expect(draw.locator(".fig-cap")).toHaveText("Sketch");
+      await expect(draw.locator(".dim")).toHaveCount(0);
+      await draw.scrollIntoViewIfNeeded();
+      const strip = draw.locator(".drawing-strip");
+      await expect(strip.locator("img")).toHaveCount(4);
+      const layout = await strip.evaluate(async (el) => {
+        const images = [...el.querySelectorAll("img")];
+        await Promise.all(images.map((image) => image.decode()));
+        const bounds = el.getBoundingClientRect();
+        const boxes = images.map((image) => image.getBoundingClientRect());
+        return {
+          fits: el.scrollHeight === el.clientHeight && (innerWidth === 390 || el.scrollWidth === el.clientWidth),
+          clear: boxes.every((box, i) => {
+            const label = images[i]?.closest(".vw")?.querySelector(".vlab")?.getBoundingClientRect();
+            return (
+              box.width > 0 &&
+              box.height > 0 &&
+              box.top >= bounds.top &&
+              label &&
+              box.bottom <= label.top &&
+              label.bottom <= bounds.bottom &&
+              boxes.every(
+                (other) =>
+                  other === box ||
+                  box.right <= other.left ||
+                  other.right <= box.left ||
+                  box.bottom <= other.top ||
+                  other.bottom <= box.top,
+              )
+            );
+          }),
+        };
+      });
+      expect(layout).toEqual({ fits: true, clear: true });
+    },
+  );
 }
 
-test("a card with only the first pair still shows both drawings", async ({ page }) => {
+test("a card with only the first pair still shows both drawings", { tag: "@light" }, async ({ page }) => {
   await fixture(page, 2);
   await gotoReady(page, "/backpacks");
   const images = page.locator("li.card .draw img");
@@ -120,7 +124,9 @@ test("a card with only the first pair still shows both drawings", async ({ page 
 });
 
 for (const width of [1024, 1100, 1280, 1440]) {
-  test(`at ${width}px an odd drawing is centred and drawings can outgrow top-aligned text`, async ({ page }) => {
+  test(`at ${width}px an odd drawing is centred and drawings can outgrow top-aligned text`, { tag: "@once" }, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width, height: 1000 });
     await fixture(page, 3);
     await gotoReady(page, "/backpacks");
@@ -201,7 +207,10 @@ for (const width of [320, 360, 390, 430]) {
   });
 }
 
-test("drawing space stays fixed while a cold card loads over slow 4G", async ({ page, context }) => {
+test("drawing space stays fixed while a cold card loads over slow 4G", { tag: "@phone-light" }, async ({
+  page,
+  context,
+}) => {
   await page.setViewportSize({ width: 390, height: 900 });
   const cdp = await context.newCDPSession(page);
   await cdp.send("Network.enable");
@@ -239,25 +248,33 @@ test("drawing space stays fixed while a cold card loads over slow 4G", async ({ 
   expect(await page.evaluate(() => (window as unknown as { __d237Cls: number }).__d237Cls)).toBe(0);
 });
 
-test("no-script cards retain every drawing and their horizontal phone strip", async ({ browser }, testInfo) => {
-  const context = await browser.newContext({
-    javaScriptEnabled: false,
-    viewport: { width: 390, height: 900 },
-    colorScheme: testInfo.project.use.colorScheme ?? "light",
-  });
-  const page = await context.newPage();
-  await page.goto("/backpacks#bag-matador-edx");
-  const card = page.locator("#bag-matador-edx");
-  await expect(card.locator("img")).toHaveCount(4);
-  for (const image of await card.locator("img").all()) await expect(image).toBeVisible();
-  const strip = card.locator(".drawing-strip");
-  await expect(strip).toHaveAttribute("tabindex", "0");
-  await expect(strip).toHaveAccessibleName("Drawings of the EDX");
-  expect(await strip.evaluate((el) => el.scrollWidth > el.clientWidth && el.scrollHeight === el.clientHeight)).toBe(
-    true,
-  );
-  await context.close();
-});
+test(
+  "no-script cards retain every drawing and their horizontal phone strip",
+  { tag: "@phone-light" },
+  async ({ browser }, testInfo) => {
+    const { deviceScaleFactor, hasTouch, isMobile, colorScheme } = testInfo.project.use;
+    const context = await browser.newContext({
+      javaScriptEnabled: false,
+      viewport: { width: 390, height: 900 },
+      colorScheme: colorScheme ?? "light",
+      ...(deviceScaleFactor !== undefined ? { deviceScaleFactor } : {}),
+      ...(hasTouch !== undefined ? { hasTouch } : {}),
+      ...(isMobile !== undefined ? { isMobile } : {}),
+    });
+    const page = await context.newPage();
+    await page.goto("/backpacks#bag-matador-edx");
+    const card = page.locator("#bag-matador-edx");
+    await expect(card.locator("img")).toHaveCount(4);
+    for (const image of await card.locator("img").all()) await expect(image).toBeVisible();
+    const strip = card.locator(".drawing-strip");
+    await expect(strip).toHaveAttribute("tabindex", "0");
+    await expect(strip).toHaveAccessibleName("Drawings of the EDX");
+    expect(await strip.evaluate((el) => el.scrollWidth > el.clientWidth && el.scrollHeight === el.clientHeight)).toBe(
+      true,
+    );
+    await context.close();
+  },
+);
 
 for (const width of [1280, 390])
   for (const javaScriptEnabled of [true, false]) {
@@ -368,9 +385,9 @@ for (const width of [1280, 390])
   }
 
 for (const path of ["/backpacks", "/uhmwpe-backpacks"]) {
-  test(`drawing strips are measured only once drawn, and are tab stops only while they scroll, on ${path}`, async ({
-    page,
-  }) => {
+  test(`drawing strips are measured only once drawn, and are tab stops only while they scroll, on ${path}`, {
+    tag: "@once",
+  }, async ({ page }) => {
     test.setTimeout(120000);
     await page.addInitScript(() => {
       const width = Object.getOwnPropertyDescriptor(Element.prototype, "scrollWidth");
@@ -406,7 +423,9 @@ for (const path of ["/backpacks", "/uhmwpe-backpacks"]) {
     expect(await page.evaluate(() => (window as unknown as { early: string[] }).early)).toEqual([]);
   });
 
-  test(`a drawing strip drawn again at the same size has the right tab stop on ${path}`, async ({ page }) => {
+  test(`a drawing strip drawn again at the same size has the right tab stop on ${path}`, { tag: "@once" }, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 390, height: 900 });
     await gotoReady(page, path);
     const cards = page.locator("li.card");
@@ -439,7 +458,9 @@ for (const path of ["/backpacks", "/uhmwpe-backpacks"]) {
     }
   });
 
-  test(`a card still arriving on a visit to a bag waits on screen, not in print, on ${path}`, async ({ page }) => {
+  test(`a card still arriving on a visit to a bag waits on screen, not in print, on ${path}`, {
+    tag: "@light",
+  }, async ({ page }) => {
     await page.route(`**${path}`, async (route) => {
       const response = await route.fetch();
       const html = await response.text();
@@ -454,10 +475,34 @@ for (const path of ["/backpacks", "/uhmwpe-backpacks"]) {
     await page.emulateMedia({ media: "print" });
     await expect(cards.last()).toHaveCSS("visibility", "visible", { timeout: 1000 });
     await page.emulateMedia({ media: "screen" });
-    await expect(cards.last()).toHaveCSS("visibility", "visible", { timeout: 7000 });
+    await expect(cards.last()).toHaveCSS("visibility", "hidden", { timeout: 2000 });
+    const timing = await cards.last().evaluate((el) => {
+      const animations = el.getAnimations();
+      const anim = animations[0];
+      const t = anim?.effect?.getTiming();
+      const c = anim?.effect?.getComputedTiming();
+      const playState = anim?.playState;
+      const playbackRate = anim?.playbackRate;
+      if (anim) anim.currentTime = 5000;
+      return {
+        count: animations.length,
+        playState,
+        playbackRate,
+        delay: t?.delay,
+        duration: t?.duration,
+        endTime: typeof c?.endTime === "number" ? c.endTime : Number.NaN,
+      };
+    });
+    expect(timing.count).toBe(1);
+    expect(timing.playState).toBe("running");
+    expect(timing.playbackRate).toBe(1);
+    expect(timing.delay).toBe(5000);
+    expect(timing.duration).toBe(0);
+    expect(timing.endTime).toBeLessThanOrEqual(5000);
+    await expect(cards.last()).toHaveCSS("visibility", "visible", { timeout: 2000 });
   });
 
-  test(`tabbing quickly through a wide ${path} never stops on a drawing strip`, async ({ page }) => {
+  test(`tabbing quickly through a wide ${path} never stops on a drawing strip`, { tag: "@once" }, async ({ page }) => {
     test.setTimeout(120000);
     await page.setViewportSize({ width: 1280, height: 900 });
     await gotoReady(page, path);
@@ -487,7 +532,9 @@ for (const path of ["/backpacks", "/uhmwpe-backpacks"]) {
 }
 
 for (const path of ["/backpacks", "/uhmwpe-backpacks"])
-  test(`at a very small text size the drawings on a wide ${path} stay inside their column`, async ({ page }) => {
+  test(`at a very small text size the drawings on a wide ${path} stay inside their column`, { tag: "@once" }, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     const cdp = await page.context().newCDPSession(page);
     await cdp.send("Page.enable");

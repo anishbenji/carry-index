@@ -16,9 +16,9 @@ const focused = (page: Page) =>
       : { kind: el?.tagName ?? "", name: "", value: "", card: el?.closest(".card")?.id ?? "" };
   });
 
-test("the keyboard switches a listing card's version while its front and side drawings stay in place", async ({
-  page,
-}) => {
+test("the keyboard switches a listing card's version while its front and side drawings stay in place", {
+  tag: "@light",
+}, async ({ page }) => {
   const problems = await watch(page);
   await page.goto(LISTING);
   const card = page.locator(".card:has(.bsw)").first();
@@ -55,7 +55,7 @@ test("the keyboard switches a listing card's version while its front and side dr
   expect(problems).toEqual([]);
 });
 
-test("sort by price and the build-class chips work on the cards and the table", async ({ page }) => {
+test("sort by price and the build-class chips work on the cards and the table", { tag: "@light" }, async ({ page }) => {
   const problems = await watch(page);
   await page.goto(LISTING);
   await expect(page.locator('[data-controls="listing"]').first()).toBeVisible();
@@ -86,7 +86,7 @@ test("sort by price and the build-class chips work on the cards and the table", 
   expect(problems).toEqual([]);
 });
 
-test("loading the listing island shifts no layout", async ({ page }) => {
+test("loading the listing island shifts no layout", { tag: "@light" }, async ({ page }) => {
   await page.addInitScript(() => {
     (window as unknown as { cjShift: number }).cjShift = 0;
     new PerformanceObserver((list) => {
@@ -103,7 +103,9 @@ test("loading the listing island shifts no layout", async ({ page }) => {
   expect(await page.evaluate(() => (window as unknown as { cjShift: number }).cjShift)).toBe(0);
 });
 
-test("every approved listing view loads in order on scroll and bag drawings load when selected", async ({ page }) => {
+test("every approved listing view loads in order on scroll and bag drawings load when selected", {
+  tag: "@light",
+}, async ({ page }) => {
   const fetched = new Set<string>();
   page.on("request", (request) => {
     const { pathname, search } = new URL(request.url());
@@ -155,7 +157,9 @@ test("every approved listing view loads in order on scroll and bag drawings load
   await expect.poll(() => fetched.has(src)).toBe(true);
 });
 
-test("a range breaks after its dash in a half-width spec cell at 320 px instead of spilling out", async ({ page }) => {
+test("a range breaks after its dash in a half-width spec cell at 320 px instead of spilling out", {
+  tag: "@phone-light",
+}, async ({ page }) => {
   await page.goto("/bags/ctactical-ct21-lite");
   await page.setViewportSize({ width: 320, height: 900 });
   const spill = await page.evaluate(() => {
@@ -177,7 +181,9 @@ test("a range breaks after its dash in a half-width spec cell at 320 px instead 
   expect(spill?.oneLine).toBeGreaterThan(0.5);
 });
 
-test("a card's spec grid has two columns on a phone and no empty cell at any width", async ({ page }) => {
+test("a card's spec grid has two columns on a phone and no empty cell at any width", { tag: "@once" }, async ({
+  page,
+}) => {
   for (const path of [LISTING, "/bags/ctactical-ct21-lite"]) {
     await page.goto(path);
     for (const width of [320, 375, 768, 1280]) {
@@ -206,7 +212,10 @@ test("a card's spec grid has two columns on a phone and no empty cell at any wid
   }
 });
 
-test("spec values stay unclipped at 320 px with 200% text size", async ({ page, browserName }) => {
+test("spec values stay unclipped at 320 px with 200% text size", { tag: "@phone-light" }, async ({
+  page,
+  browserName,
+}) => {
   test.skip(browserName !== "chromium", "text size is set through the Chromium DevTools protocol");
   await page.setViewportSize({ width: 320, height: 900 });
   await (await page.context().newCDPSession(page)).send("Page.setFontSizes", { fontSizes: { standard: 32 } });
@@ -312,20 +321,17 @@ async function expectInstantThemeChange(page: Page, colorScheme: string | null |
 }
 
 for (const path of ["/", "/bags/ctactical-ct21-lite", LISTING]) {
-  test(`a theme change on ${path} repaints the units switch at once, from the button or the system, and the fade stays`, async ({
-    page,
-    colorScheme,
-  }) => {
+  test(`a theme change on ${path} repaints the units switch at once, from the button or the system, and the fade stays`, {
+    tag: "@desktop",
+  }, async ({ page, colorScheme }) => {
     await page.goto(path, { waitUntil: "load" });
     await expectInstantThemeChange(page, colorScheme);
   });
 }
 
-test("short listing cards link to the bag page's #reviews with all points and sources, with scripts on or off", async ({
-  page,
-  browser,
-  baseURL,
-}) => {
+test("short listing cards link to the bag page's #reviews with all points and sources, with scripts on or off", {
+  tag: "@light",
+}, async ({ page, browser, baseURL }) => {
   await page.goto(LISTING, { waitUntil: "load" });
   const superlite = page.locator("#bag-tortuga-superlite-backpack");
   await superlite.scrollIntoViewIfNeeded();
@@ -373,7 +379,9 @@ test("short listing cards link to the bag page's #reviews with all points and so
   }
 });
 
-test("the table and cards start together and give the same order for each shared sort", async ({ page }) => {
+test("the table and cards start together and give the same order for each shared sort", { tag: "@light" }, async ({
+  page,
+}) => {
   await page.goto(LISTING);
   const sort = page.locator("[data-sort-select]");
   await expect(sort).toBeVisible();
@@ -419,9 +427,9 @@ test("the table and cards start together and give the same order for each shared
   expect(await cardOrder()).not.toEqual(starting);
 });
 
-test("version names, counts and ranges agree across the listing and bag page at 320 px in both units", async ({
-  page,
-}) => {
+test("version names, counts and ranges agree across the listing and bag page at 320 px in both units", {
+  tag: "@phone-light",
+}, async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 900 });
   await page.goto(LISTING);
   const slug = "ula-dragonfly-30l";
@@ -467,7 +475,9 @@ test("version names, counts and ranges agree across the listing and bag page at 
   await expect(versions.locator('td [data-unit="g"]')).toHaveText(["777 g", "777 g", "880 g"]);
 });
 
-test("backpack fabric and maker links keep their keyboard rings inside the clipping box", async ({ page }) => {
+test("backpack fabric and maker links keep their keyboard rings inside the clipping box", { tag: "@light" }, async ({
+  page,
+}) => {
   await page.goto("/backpacks");
   const makers = page.locator("#about .refs a");
   await makers.nth(1).focus();

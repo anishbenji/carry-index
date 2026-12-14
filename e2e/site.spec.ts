@@ -5,6 +5,7 @@ import { expect, test } from "@playwright/test";
 import { drawingViews } from "../apps/web/src/drawing-scale.ts";
 import { readPhotos } from "../packages/pipeline/src/catalogue.ts";
 import { exportedDrawingSets } from "./drawing-catalogue.ts";
+import { MENU } from "./journal.ts";
 import { gotoReady, oneColumn, watch } from "./ready.ts";
 
 const LISTING = "/uhmwpe-backpacks";
@@ -56,9 +57,9 @@ function expectHeadingsInOrder(levels: number[]): void {
   for (let i = 1; i < levels.length; i++) expect(levels[i] ?? 0).toBeLessThanOrEqual((levels[i - 1] ?? 0) + 1);
 }
 
-test("the listing and every bag page load with only the boot snippet and controls module, one h1, headings in order and no console problem", async ({
-  page,
-}) => {
+test("the listing and every bag page load with only the boot snippet and controls module, one h1, headings in order and no console problem", {
+  tag: "@once",
+}, async ({ page }) => {
   const problems = await watch(page);
   const bags = await bagPaths(page);
   expect(bags.length).toBeGreaterThan(0);
@@ -205,9 +206,9 @@ test.describe("the Slow 4G check's request list", () => {
   });
 });
 
-test("nothing but the page, the font and the page's own images starts before the largest paint on Slow 4G, and the controls module comes after it and after the load event (ADR-0051)", async ({
-  page,
-}) => {
+test("nothing but the page, the font and the page's own images starts before the largest paint on Slow 4G, and the controls module comes after it and after the load event (ADR-0051)", {
+  tag: "@light",
+}, async ({ page }) => {
   await page.goto(LISTING);
   const photos = readPhotos(process.cwd());
   const photoBag = photos.some((photo) => `/bags/${photo.bag}` === ONE_BUILD_BAG) ? undefined : photos[0]?.bag;
@@ -454,9 +455,9 @@ test("the Slow 4G check reads the final largest paint: a lazy image that paints 
   }
 });
 
-test("a stalled sketch does not hold the controls back, and their module still comes after the first paint", async ({
-  page,
-}) => {
+test("a stalled sketch does not hold the controls back, and their module still comes after the first paint", {
+  tag: "@light",
+}, async ({ page }) => {
   let release = () => {};
   const gate = new Promise<void>((resolve) => {
     release = resolve;
@@ -492,7 +493,7 @@ test("a stalled sketch does not hold the controls back, and their module still c
   }
 });
 
-test("a page opened hidden requests the controls module before it is shown", async ({ page }) => {
+test("a page opened hidden requests the controls module before it is shown", { tag: "@once" }, async ({ page }) => {
   await page.addInitScript(() => {
     const real = window.requestAnimationFrame.bind(window);
     const frames: FrameRequestCallback[] = [];
@@ -515,9 +516,9 @@ test("a page opened hidden requests the controls module before it is shown", asy
   await expect(page.locator("[data-controls='listing'][data-ready]").first()).toBeAttached();
 });
 
-test("a bag page with several builds tables them, each by its fabric style, and links back to the listing", async ({
-  page,
-}) => {
+test("a bag page with several builds tables them, each by its fabric style, and links back to the listing", {
+  tag: "@once",
+}, async ({ page }) => {
   await page.goto(MULTI_BUILD_BAG);
   await expect(page.locator("h1")).toHaveCount(1);
   await expect(page.locator(".hero .lede")).toContainText("3 versions");
@@ -530,12 +531,12 @@ test("a bag page with several builds tables them, each by its fabric style, and 
     "every Versions row names its ULTRA style",
   ).toBe(true);
   await page.getByRole("link", { name: "All backpacks" }).click();
-  await expect(page).toHaveURL(LISTING);
+  await expect(page).toHaveURL("/backpacks");
 });
 
-test("a one-version bag page has no Versions table: the summary line and spec sheet carry its figures", async ({
-  page,
-}) => {
+test("a one-version bag page has no Versions table: the summary line and spec sheet carry its figures", {
+  tag: "@once",
+}, async ({ page }) => {
   await page.goto(ONE_BUILD_BAG);
   await expect(page.locator(".hero .lede")).toContainText("1 version");
   await expect(page.locator("h2")).toHaveText(["Spec sheet", "Reviews and sources"]);
@@ -546,7 +547,7 @@ test("a one-version bag page has no Versions table: the summary line and spec sh
   const fullName = await page.locator(".sold-as").textContent();
   expect(fullName?.includes("Carryology") === true, "the product name credits Carryology").toBe(true);
   await page.getByRole("link", { name: "All backpacks" }).click();
-  await expect(page).toHaveURL(LISTING);
+  await expect(page).toHaveURL("/backpacks");
 });
 
 const shownVersion = async (page: Page) => {
@@ -560,9 +561,9 @@ const shownVersion = async (page: Page) => {
   };
 };
 
-test("a bag page's version switch changes the price, maker link and specs, and says the version chosen", async ({
-  page,
-}) => {
+test("a bag page's version switch changes the price, maker link and specs, and says the version chosen", {
+  tag: "@light",
+}, async ({ page }) => {
   await page.goto(MULTI_BUILD_BAG);
   await expect(page.locator('[data-controls="prefs"]').first()).toBeVisible();
   const before = await shownVersion(page);
@@ -575,7 +576,10 @@ test("a bag page's version switch changes the price, maker link and specs, and s
   expect(said.includes(`Pass Thru weighs ${after.weight}. List price ${after.price}.`), "the status line").toBe(true);
 });
 
-test("a bag page's switches, points and sources work without scripts", async ({ browser, baseURL }) => {
+test("a bag page's switches, points and sources work without scripts", { tag: "@light" }, async ({
+  browser,
+  baseURL,
+}) => {
   const context = await browser.newContext({ javaScriptEnabled: false, ...(baseURL ? { baseURL } : {}) });
   try {
     const page = await context.newPage();
@@ -598,7 +602,7 @@ test("a bag page's switches, points and sources work without scripts", async ({ 
   }
 });
 
-test("/ serves the home page with its own canonical and sitemap entry", async ({ page }) => {
+test("/ serves the home page with its own canonical and sitemap entry", { tag: "@once" }, async ({ page }) => {
   const response = await page.request.get("/", { maxRedirects: 0 });
   expect(response.status()).toBe(200);
   await page.goto("/");
@@ -609,14 +613,14 @@ test("/ serves the home page with its own canonical and sitemap entry", async ({
   expect(await sitemap.text()).toContain("<loc>https://carryjournal.com/</loc>");
 });
 
-test("an unknown address gets the 404 page with status 404", async ({ page }) => {
+test("an unknown address gets the 404 page with status 404", { tag: "@light" }, async ({ page }) => {
   const response = await page.goto("/bags/no-such-bag");
   expect(response?.status()).toBe(404);
   await expect(page.locator("h1")).toHaveText("Page not found");
-  await expect(page.locator(`main a[href="${LISTING}"]`)).toBeVisible();
+  await expect(page.locator('main a[href="/backpacks/uhmwpe"]')).toBeVisible();
 });
 
-test("a page address with a trailing slash redirects to the one without", async ({ page }) => {
+test("a page address with a trailing slash redirects to the one without", { tag: "@once" }, async ({ page }) => {
   for (const path of [LISTING, ONE_BUILD_BAG]) {
     const response = await page.goto(`${path}/`);
     expect(response?.status(), path).toBe(200);
@@ -624,7 +628,7 @@ test("a page address with a trailing slash redirects to the one without", async 
   }
 });
 
-test("every page sends the security headers, with a hash-only CSP", async ({ page }) => {
+test("every page sends the security headers, with a hash-only CSP", { tag: "@once" }, async ({ page }) => {
   const used = new Set<string>();
   let scriptHashes: string[] = [];
   for (const path of ["/", "/learn", LISTING, ONE_BUILD_BAG, "/fabrics/ultra", "/no-such-page"]) {
@@ -678,9 +682,9 @@ test("every page sends the security headers, with a hash-only CSP", async ({ pag
   expect(new Set(scriptHashes)).toEqual(used);
 });
 
-test("the icons are served with their content types and the security headers, and each page links all three", async ({
-  page,
-}) => {
+test("the icons are served with their content types and the security headers, and each page links all three", {
+  tag: "@once",
+}, async ({ page }) => {
   for (const [path, type] of [
     ["/favicon.svg", "image/svg+xml"],
     ["/favicon.ico", "image/vnd.microsoft.icon"],
@@ -798,17 +802,17 @@ async function expectKeyboardWalk(page: Page, path: string): Promise<string[]> {
   return reached;
 }
 
-test("the keyboard reaches every link and revealed control in page order on the listing, with a visible focus ring", async ({
-  page,
-}) => {
+test("the keyboard reaches every link and revealed control in page order on the listing, with a visible focus ring", {
+  tag: "@light",
+}, async ({ page }) => {
   // ~555 sequential Tab presses take 18-30 s under heavy load; needs slow timeout.
   test.slow();
   await expectKeyboardWalk(page, LISTING);
 });
 
-test("the keyboard reaches every link and revealed control in page order on a bag page, with a visible focus ring", async ({
-  page,
-}) => {
+test("the keyboard reaches every link and revealed control in page order on a bag page, with a visible focus ring", {
+  tag: "@light",
+}, async ({ page }) => {
   const reached = await expectKeyboardWalk(page, ONE_BUILD_BAG);
   expect(reached).not.toContain("tabindex:table-wrap");
 });
@@ -816,23 +820,27 @@ test("the keyboard reaches every link and revealed control in page order on a ba
 const buildsTableScrolls = (page: Page) =>
   page.locator(".builds-sec .table-wrap").evaluate((box) => box.scrollWidth > box.clientWidth);
 
-test("the keyboard stops on the Versions table where a narrow screen makes it scroll, with a visible focus ring", async ({
-  page,
-}) => {
+test("the keyboard stops on the Versions table where a narrow screen makes it scroll, with a visible focus ring", {
+  tag: "@phone-light",
+}, async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 740 });
   const reached = await expectKeyboardWalk(page, MULTI_BUILD_BAG);
   expect(await buildsTableScrolls(page), "the Versions table scrolls at 375 px").toBe(true);
   expect(reached).toContain("tabindex:table-wrap");
 });
 
-test("the keyboard skips the Versions table where it fits, as there is nothing to scroll", async ({ page }) => {
+test("the keyboard skips the Versions table where it fits, as there is nothing to scroll", { tag: "@once" }, async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   const reached = await expectKeyboardWalk(page, MULTI_BUILD_BAG);
   expect(await buildsTableScrolls(page), "the Versions table fits at 1280 px").toBe(false);
   expect(reached).not.toContain("tabindex:table-wrap");
 });
 
-test("the first Tab shows the skip link, which moves focus and the scroll to the main content", async ({ page }) => {
+test("the first Tab shows the skip link, which moves focus and the scroll to the main content", {
+  tag: "@light",
+}, async ({ page }) => {
   for (const path of [LISTING, ONE_BUILD_BAG, "/fabrics/ultra"]) {
     await page.goto(path);
     const skip = page.getByRole("link", { name: "Skip to content" });
@@ -883,7 +891,9 @@ test("the first Tab shows the skip link, which moves focus and the scroll to the
   }
 });
 
-test("after a click on text inside main, Tab carries on from there, not from the top of main", async ({ page }) => {
+test("after a click on text inside main, Tab carries on from there, not from the top of main", {
+  tag: "@light",
+}, async ({ page }) => {
   await gotoReady(page, LISTING);
   const heading = page.getByRole("heading", { name: "Full comparison table" });
   await heading.click();
@@ -897,7 +907,7 @@ test("after a click on text inside main, Tab carries on from there, not from the
   expect(where).toBe("after the heading");
 });
 
-test("the listing's jump nav links to its four sections, and each exists", async ({ page }) => {
+test("the listing's jump nav links to its four sections, and each exists", { tag: "@once" }, async ({ page }) => {
   await page.goto(LISTING);
   const nav = page.getByRole("navigation", { name: "Jump to a section or backpack" });
   for (const [name, id] of [
@@ -911,7 +921,7 @@ test("the listing's jump nav links to its four sections, and each exists", async
   }
 });
 
-test("the listing island loads only after interaction, and only on the listing", async ({ page }) => {
+test("the listing island loads only after interaction, and only on the listing", { tag: "@once" }, async ({ page }) => {
   const requested: string[] = [];
   page.on("request", (request) => requested.push(new URL(request.url()).pathname));
   await page.goto(ONE_BUILD_BAG);
@@ -925,36 +935,36 @@ test("the listing island loads only after interaction, and only on the listing",
   expect(requested.filter((p) => /^\/assets\/listing-[A-Za-z0-9_-]{8}\.js$/.test(p))).toHaveLength(1);
 });
 
-test("no page scrolls sideways at 320 px wide", async ({ page }) => {
-  const bags = await bagPaths(page);
-  await page.setViewportSize({ width: 320, height: 640 });
-  for (const path of [LISTING, ...bags, "/no-such-page"]) {
-    await gotoReady(page, path);
-    const width = await page.evaluate(() => document.documentElement.scrollWidth);
-    expect(width, path).toBeLessThanOrEqual(320);
-  }
-});
-
-test("no page scrolls sideways at 320 px wide with the text size at 200% (N12)", async ({ page, browserName }) => {
+test("no page scrolls sideways at 320 px wide at 100% or 200% text size (N12)", { tag: "@phone-light" }, async ({
+  page,
+  browserName,
+}) => {
   test.skip(browserName !== "chromium", "the browser's text size is set through the Chromium DevTools protocol");
   const bags = await bagPaths(page);
   await page.setViewportSize({ width: 320, height: 640 });
   const cdp = await page.context().newCDPSession(page);
-  await cdp.send("Page.setFontSizes", { fontSizes: { standard: 32 } });
   for (const path of [LISTING, ...bags, "/no-such-page"]) {
+    await cdp.send("Page.setFontSizes", { fontSizes: { standard: 32 } });
     await gotoReady(page, path);
-    const { width, rootFont } = await page.evaluate(() => ({
+    const enlarged = await page.evaluate(() => ({
       width: document.documentElement.scrollWidth,
       rootFont: getComputedStyle(document.documentElement).fontSize,
     }));
-    expect(rootFont, path).toBe("32px");
-    expect(width, path).toBeLessThanOrEqual(320);
+    expect(enlarged.rootFont, `${path} 200%`).toBe("32px");
+    expect(enlarged.width, `${path} 200%`).toBeLessThanOrEqual(320);
+    await cdp.send("Page.setFontSizes", { fontSizes: { standard: 16 } });
+    const normal = await page.evaluate(() => ({
+      width: document.documentElement.scrollWidth,
+      rootFont: getComputedStyle(document.documentElement).fontSize,
+    }));
+    expect(normal.rootFont, `${path} 100%`).toBe("16px");
+    expect(normal.width, `${path} 100%`).toBeLessThanOrEqual(320);
   }
 });
 
-test("on a phone the weight column shows beside the model column, and the header row stays in view", async ({
-  page,
-}) => {
+test("on a phone the weight column shows beside the model column, and the header row stays in view", {
+  tag: "@phone-light",
+}, async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 740 });
   await gotoReady(page, LISTING);
   const table = page.locator(".table-scroll");
@@ -1036,7 +1046,9 @@ test("on a phone the weight column shows beside the model column, and the header
   expect(boxH).toBeGreaterThan(headH * 2);
 });
 
-test("on a narrow phone a weight's note leaves the weight column in view, in both unit systems", async ({ page }) => {
+test("on a narrow phone a weight's note leaves the weight column in view, in both unit systems", {
+  tag: "@phone-light",
+}, async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await gotoReady(page, LISTING);
   const table = page.locator(".table-scroll");
@@ -1087,7 +1099,7 @@ test("on a narrow phone a weight's note leaves the weight column in view, in bot
   }
 });
 
-test("the maker column shows the maker name", async ({ page }) => {
+test("the maker column shows the maker name", { tag: "@light" }, async ({ page }) => {
   await page.goto(LISTING);
   const maker = page
     .locator('.table-scroll tbody tr[data-maker="Db Journey"] td[data-sort-value="Db Journey"]')
@@ -1096,7 +1108,9 @@ test("the maker column shows the maker name", async ({ page }) => {
   await expect(maker).toHaveText("Db Journey");
 });
 
-test("on a phone, tabbing to a model link under the held header scrolls it clear (WCAG 2.4.11)", async ({ page }) => {
+test("on a phone, tabbing to a model link under the held header scrolls it clear (WCAG 2.4.11)", {
+  tag: "@phone-light",
+}, async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 740 });
   await gotoReady(page, LISTING);
   const table = page.locator(".table-scroll");
@@ -1125,7 +1139,9 @@ test("on a phone, tabbing to a model link under the held header scrolls it clear
   expect(await linkState()).toEqual({ focused: true, uncovered: true });
 });
 
-test("on a phone the chart draws its text at full size and scrolls sideways", async ({ page }) => {
+test("on a phone the chart draws its text at full size and scrolls sideways", { tag: "@phone-light" }, async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 375, height: 740 });
   await page.goto(LISTING);
   await page.locator("#map").scrollIntoViewIfNeeded();
@@ -1146,7 +1162,7 @@ test("on a phone the chart draws its text at full size and scrolls sideways", as
   expect(wrap.scroll).toBeGreaterThan(wrap.width);
 });
 
-test("each card keeps its labels with their values at phone widths (G1)", async ({ page }) => {
+test("each card keeps its labels with their values at phone widths (G1)", { tag: "@phone-light" }, async ({ page }) => {
   for (const width of [360, 400]) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto(LISTING);
@@ -1175,7 +1191,7 @@ test("each card keeps its labels with their values at phone widths (G1)", async 
   }
 });
 
-test("every list keeps its list role where its markers are hidden (G4)", async ({ page }) => {
+test("every list keeps its list role where its markers are hidden (G4)", { tag: "@once" }, async ({ page }) => {
   await page.goto(LISTING);
   await expect(page.locator("main ol.cards")).toHaveAttribute("role", "list");
   const lists = page.locator("main ol, main ul");
@@ -1183,41 +1199,45 @@ test("every list keeps its list role where its markers are hidden (G4)", async (
   expect(await lists.evaluateAll((els) => els.filter((el) => el.getAttribute("role") !== "list").length)).toBe(0);
 });
 
-test("both templates restore from the back/forward cache (N10)", async ({ playwright, browserName }, testInfo) => {
-  test.skip(browserName !== "chromium", "the browser is launched here with Chromium's back/forward cache enabled");
-  // Launch full headless Chromium without --disable-back-forward-cache; Playwright's default disables bfcache.
-  const browser = await playwright.chromium.launch({
-    channel: "chromium",
-    ignoreDefaultArgs: ["--disable-back-forward-cache"],
-  });
-  try {
-    const { baseURL, colorScheme } = testInfo.project.use;
-    const page = await browser.newPage({ baseURL: baseURL ?? "", colorScheme: colorScheme ?? "light" });
-    await page.addInitScript(() => {
-      addEventListener("pagehide", () => {
-        delete document.documentElement.dataset.persisted;
-      });
-      addEventListener("pageshow", (event) => {
-        document.documentElement.dataset.persisted = String((event as PageTransitionEvent).persisted);
-      });
+test(
+  "both templates restore from the back/forward cache (N10)",
+  { tag: "@once" },
+  async ({ playwright, browserName }, testInfo) => {
+    test.skip(browserName !== "chromium", "the browser is launched here with Chromium's back/forward cache enabled");
+    // Launch full headless Chromium without --disable-back-forward-cache; Playwright's default disables bfcache.
+    const browser = await playwright.chromium.launch({
+      channel: "chromium",
+      ignoreDefaultArgs: ["--disable-back-forward-cache"],
     });
-    await page.goto(LISTING);
-    const shown = async (path: string) => {
-      await page.waitForFunction(
-        (expected) => location.pathname === expected && document.documentElement.dataset.persisted !== undefined,
-        path,
-      );
-      return page.evaluate(() => document.documentElement.dataset.persisted);
-    };
-    await page.goto(ONE_BUILD_BAG);
-    await page.goBack({ waitUntil: "commit" });
-    expect(await shown(LISTING), "listing, back").toBe("true");
-    await page.goForward({ waitUntil: "commit" });
-    expect(await shown(ONE_BUILD_BAG), "bag page, forward").toBe("true");
-  } finally {
-    await browser.close();
-  }
-});
+    try {
+      const { baseURL, colorScheme } = testInfo.project.use;
+      const page = await browser.newPage({ baseURL: baseURL ?? "", colorScheme: colorScheme ?? "light" });
+      await page.addInitScript(() => {
+        addEventListener("pagehide", () => {
+          delete document.documentElement.dataset.persisted;
+        });
+        addEventListener("pageshow", (event) => {
+          document.documentElement.dataset.persisted = String((event as PageTransitionEvent).persisted);
+        });
+      });
+      await page.goto(LISTING);
+      const shown = async (path: string) => {
+        await page.waitForFunction(
+          (expected) => location.pathname === expected && document.documentElement.dataset.persisted !== undefined,
+          path,
+        );
+        return page.evaluate(() => document.documentElement.dataset.persisted);
+      };
+      await page.goto(ONE_BUILD_BAG);
+      await page.goBack({ waitUntil: "commit" });
+      expect(await shown(LISTING), "listing, back").toBe("true");
+      await page.goForward({ waitUntil: "commit" });
+      expect(await shown(ONE_BUILD_BAG), "bag page, forward").toBe("true");
+    } finally {
+      await browser.close();
+    }
+  },
+);
 
 test("the page follows the system colour scheme", async ({ page }, testInfo) => {
   await page.goto(LISTING);
@@ -1229,7 +1249,7 @@ test("the page follows the system colour scheme", async ({ page }, testInfo) => 
   expect(dark ? luminance < 0.2 : luminance > 0.8).toBe(true);
 });
 
-test("pages are complete with scripts off", async ({ browser, page }) => {
+test("pages are complete with scripts off", { tag: "@once" }, async ({ browser, page }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   try {
     const off = await context.newPage();
@@ -1243,10 +1263,9 @@ test("pages are complete with scripts off", async ({ browser, page }) => {
   }
 });
 
-test("the listing, a bag page and a fabric note log no error and no CSP violation, Chromium's own log included", async ({
-  page,
-  browserName,
-}) => {
+test("the listing, a bag page and a fabric note log no error and no CSP violation, Chromium's own log included", {
+  tag: "@once",
+}, async ({ page, browserName }) => {
   test.skip(
     browserName !== "chromium",
     "the browser's own log (header parse errors) is read through Chromium's DevTools protocol",
@@ -1271,9 +1290,9 @@ test("the listing, a bag page and a fabric note log no error and no CSP violatio
   expect(problems).toEqual([]);
 });
 
-test("a string written to a Trusted Types sink and a new Trusted Types policy are refused and recorded as violations by the console watch (positive control)", async ({
-  page,
-}) => {
+test("a string written to a Trusted Types sink and a new Trusted Types policy are refused and recorded as violations by the console watch (positive control)", {
+  tag: "@once",
+}, async ({ page }) => {
   const problems = await watch(page);
   await page.goto(LISTING);
   const refused = await page.evaluate(() => {
@@ -1304,13 +1323,16 @@ test("a string written to a Trusted Types sink and a new Trusted Types policy ar
 const HEADER_ROWS = [
   { width: 320, listing: 3, note: 3 },
   { width: 375, listing: 3, note: 3 },
+  { width: 744, listing: 1, note: 1 },
   { width: 768, listing: 1, note: 1 },
   { width: 1100, listing: 1, note: 1 },
   { width: 1280, listing: 1, note: 1 },
   { width: 1440, listing: 1, note: 1 },
 ];
 
-test("the header fits: three section links that never scroll, in as few rows as the width allows", async ({ page }) => {
+test("the header fits: section links that never scroll, in as few rows as the width allows", { tag: "@once" }, async ({
+  page,
+}) => {
   for (const { width, listing, note } of HEADER_ROWS) {
     await page.setViewportSize({ width, height: 800 });
     for (const [path, rows] of [
@@ -1338,7 +1360,7 @@ test("the header fits: three section links that never scroll, in as few rows as 
         };
       });
       expect(header, `${path} at ${width} px`).toEqual({
-        links: 3,
+        links: MENU.length,
         linkRows: 1,
         rows,
         navOverflow: 0,
@@ -1348,7 +1370,9 @@ test("the header fits: three section links that never scroll, in as few rows as 
   }
 });
 
-test("printed, the chart fits the page instead of keeping its screen minimum width", async ({ page }) => {
+test("printed, the chart fits the page instead of keeping its screen minimum width", { tag: "@light" }, async ({
+  page,
+}) => {
   await page.goto(LISTING);
   await page.emulateMedia({ media: "print" });
   expect(await page.locator("svg.chart").evaluate((el) => getComputedStyle(el).minWidth)).toBe("0px");
@@ -1356,17 +1380,17 @@ test("printed, the chart fits the page instead of keeping its screen minimum wid
   expect(await page.locator("svg.chart").evaluate((el) => getComputedStyle(el).minWidth)).toBe("860px");
 });
 
-test("a phone's note header keeps the Site landmark, and the keyboard goes wordmark, links, theme", async ({
-  page,
-}) => {
+test("a phone's note header keeps the Site landmark, and the keyboard goes wordmark, links, theme", {
+  tag: "@phone-light",
+}, async ({ page }) => {
   for (const width of [320, 510]) {
     await page.setViewportSize({ width, height: 640 });
     await page.goto("/fabrics/dcf");
     await expect(page.locator("[data-theme-cycle]")).toBeVisible();
     const nav = page.getByRole("navigation", { name: "Site" });
-    await expect(nav.getByRole("link")).toHaveCount(4);
+    await expect(nav.getByRole("link")).toHaveCount(MENU.length + 1);
     const stops = [
-      ...["Carry Journal", "Bags", "Learn", "About"].map((name) => nav.getByRole("link", { name })),
+      ...["Carry Journal", ...MENU].map((name) => nav.getByRole("link", { name, exact: true })),
       page.locator("[data-theme-cycle]"),
     ];
     await stops[0]?.focus();
@@ -1388,9 +1412,9 @@ test("a phone's note header keeps the Site landmark, and the keyboard goes wordm
   }
 });
 
-test("the fabric notes row opens with the current page in view, clear of the fade, without moving the page", async ({
-  page,
-}) => {
+test("the fabric notes row opens with the current page in view, clear of the fade, without moving the page", {
+  tag: "@phone-light",
+}, async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   for (const path of ["/fabrics/dcf", "/fabrics/compare", "/glossary"]) {
     await gotoReady(page, path);
@@ -1416,7 +1440,9 @@ for (const { name, links: selector, paths, fade } of [
   { name: "the site nav", links: ".topnav a", paths: ["/fabrics/ultra", LISTING], fade: 0 },
   { name: "the scrolling fabric notes row", links: ".sheet-nav a", paths: ["/fabrics/ultra", "/glossary"], fade: 20 },
 ]) {
-  test(`Shift+Tab back through ${name} never hides the focused link (WCAG 2.4.11)`, async ({ page }) => {
+  test(`Shift+Tab back through ${name} never hides the focused link (WCAG 2.4.11)`, { tag: "@phone-light" }, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     for (const path of paths) {
       await gotoReady(page, path);

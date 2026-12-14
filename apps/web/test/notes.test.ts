@@ -798,7 +798,7 @@ describe("crawlerFiles", () => {
 });
 
 describe("pageDates", () => {
-  it("dates the listing from the section and each note from its research note, and no other page", () => {
+  it("dates both UHMWPE listings from the section and each note from its research note, and no other page", () => {
     const note = noteFromMarkdown("/fabrics/example", NOTE);
     const article = articleFromMarkdown(sheet, ARTICLE, note);
     const hub = SHEETS[0];
@@ -806,6 +806,7 @@ describe("pageDates", () => {
     const dates = pageDates(CATALOGUE, [{ ...article, sheet: hub, updated: "3 Feb 2000" }, article]);
     expect([...dates]).toEqual([
       ["uhmwpe-backpacks.html", CATALOGUE.section.updated],
+      ["backpacks/uhmwpe.html", CATALOGUE.section.updated],
       ["fabrics.html", "2000-02-03"],
       ["fabrics/ultra.html", "2000-01-01"],
     ]);
@@ -816,7 +817,10 @@ describe("pageDates", () => {
     expect([...pageDates(stub, [])]).toEqual([]);
   });
 
-  it("dates the listing alone in a build without notes", () => {
-    expect([...pageDates(CATALOGUE, [])]).toEqual([["uhmwpe-backpacks.html", CATALOGUE.section.updated]]);
+  it("dates the listings alone in a build without notes", () => {
+    expect([...pageDates(CATALOGUE, [])]).toEqual([
+      ["uhmwpe-backpacks.html", CATALOGUE.section.updated],
+      ["backpacks/uhmwpe.html", CATALOGUE.section.updated],
+    ]);
   });
 });

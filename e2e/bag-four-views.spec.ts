@@ -2,9 +2,9 @@ import { expect, test } from "@playwright/test";
 import { DRAWINGS } from "../apps/web/src/drawings.ts";
 import { gotoReady } from "./ready.ts";
 
-test("every desktop bag page stacks its four drawings with no switch, and the panel ends at its bar", async ({
-  page,
-}) => {
+test("every desktop bag page stacks its four drawings with no switch, and the panel ends at its bar", {
+  tag: "@once",
+}, async ({ page }) => {
   test.setTimeout(120_000);
   for (const width of [900, 1280]) {
     await page.setViewportSize({ width, height: 900 });

@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { POSTS } from "./journal.ts";
 import { gotoReady, watch } from "./ready.ts";
 
 const CONTENT = [
@@ -18,6 +19,8 @@ const CONTENT = [
   "/learn",
   "/about",
   "/sources",
+  // The list and one post: every post has the same page around its text.
+  ...(POSTS.length > 0 ? ["/journal", ...POSTS.slice(0, 1)] : []),
 ];
 
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa", "best-practice"];
@@ -47,7 +50,7 @@ test("sitemap.xml lists home, the listing, every public bag page and every conte
     .evaluateAll((links) => links.map((a) => a.getAttribute("href") ?? ""));
   expect(bags.length).toBeGreaterThan(0);
   expect([...new Set(paths)].sort(byCodeUnit)).toEqual(
-    [...new Set(["/", "/uhmwpe-backpacks", ...bags, ...CONTENT])].sort(byCodeUnit),
+    [...new Set(["/", "/backpacks/uhmwpe", ...bags, ...CONTENT, ...POSTS])].sort(byCodeUnit),
   );
   for (const path of paths) expect((await page.request.get(path)).status(), path).toBe(200);
   const robots = await page.request.get("/robots.txt");
@@ -114,53 +117,54 @@ const bodyLuminance = async (page: Page): Promise<number> => {
   return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
 };
 
-test("on a fabric note the boot snippet follows the system theme, keeps the theme button's choice, and the page is complete with scripts off", async ({
-  browser,
-  page,
-}, testInfo) => {
-  const NOTE = "/fabrics/ultra";
-  const systemDark = testInfo.project.name.endsWith("-dark");
-  const theme = () => page.evaluate(() => document.documentElement.dataset.theme);
-  await page.goto(NOTE);
-  const inline = await page.locator("script:not([src])").textContent();
-  expect(inline).toContain("cj-theme");
-  expect(inline).toContain("cj-units");
-  await expect(page.locator("[data-units-set]")).toHaveCount(0);
+test(
+  "on a fabric note the boot snippet follows the system theme, keeps the theme button's choice, and the page is complete with scripts off",
+  { tag: "@desktop" },
+  async ({ browser, page }, testInfo) => {
+    const NOTE = "/fabrics/ultra";
+    const systemDark = testInfo.project.name.endsWith("-dark");
+    const theme = () => page.evaluate(() => document.documentElement.dataset.theme);
+    await page.goto(NOTE);
+    const inline = await page.locator("script:not([src])").textContent();
+    expect(inline).toContain("cj-theme");
+    expect(inline).toContain("cj-units");
+    await expect(page.locator("[data-units-set]")).toHaveCount(0);
 
-  expect(await theme()).toBeUndefined();
-  expect((await bodyLuminance(page)) < 0.2).toBe(systemDark);
+    expect(await theme()).toBeUndefined();
+    expect((await bodyLuminance(page)) < 0.2).toBe(systemDark);
 
-  const wanted = systemDark ? "light" : "dark";
-  for (let press = 0; press < 3 && (await theme()) !== wanted; press++)
-    await page.locator("[data-theme-cycle]").click();
-  expect(await theme()).toBe(wanted);
-  expect((await bodyLuminance(page)) < 0.2).toBe(!systemDark);
+    const wanted = systemDark ? "light" : "dark";
+    for (let press = 0; press < 3 && (await theme()) !== wanted; press++)
+      await page.locator("[data-theme-cycle]").click();
+    expect(await theme()).toBe(wanted);
+    expect((await bodyLuminance(page)) < 0.2).toBe(!systemDark);
 
-  for (const path of [NOTE, "/glossary"]) {
-    await page.goto(path, { waitUntil: "domcontentloaded" });
-    expect(await theme(), path).toBe(wanted);
-  }
-  await page.goto(NOTE);
-  expect((await bodyLuminance(page)) < 0.2).toBe(!systemDark);
+    for (const path of [NOTE, "/glossary"]) {
+      await page.goto(path, { waitUntil: "domcontentloaded" });
+      expect(await theme(), path).toBe(wanted);
+    }
+    await page.goto(NOTE);
+    expect((await bodyLuminance(page)) < 0.2).toBe(!systemDark);
 
-  for (let press = 0; press < 3 && (await theme()) !== undefined; press++) {
-    await page.locator("[data-theme-cycle]").click();
-  }
-  expect(await theme()).toBeUndefined();
-  await page.reload();
-  expect(await theme()).toBeUndefined();
-  expect((await bodyLuminance(page)) < 0.2).toBe(systemDark);
+    for (let press = 0; press < 3 && (await theme()) !== undefined; press++) {
+      await page.locator("[data-theme-cycle]").click();
+    }
+    expect(await theme()).toBeUndefined();
+    await page.reload();
+    expect(await theme()).toBeUndefined();
+    expect((await bodyLuminance(page)) < 0.2).toBe(systemDark);
 
-  const context = await browser.newContext({ javaScriptEnabled: false, colorScheme: systemDark ? "dark" : "light" });
-  try {
-    const off = await context.newPage();
-    await off.goto(new URL(NOTE, page.url()).href);
-    expect(await off.locator("main").textContent()).toBe(await page.locator("main").textContent());
-    expect((await bodyLuminance(off)) < 0.2).toBe(systemDark);
-  } finally {
-    await context.close();
-  }
-});
+    const context = await browser.newContext({ javaScriptEnabled: false, colorScheme: systemDark ? "dark" : "light" });
+    try {
+      const off = await context.newPage();
+      await off.goto(new URL(NOTE, page.url()).href);
+      expect(await off.locator("main").textContent()).toBe(await page.locator("main").textContent());
+      expect((await bodyLuminance(off)) < 0.2).toBe(systemDark);
+    } finally {
+      await context.close();
+    }
+  },
+);
 
 test("every same-site link on the content pages resolves, to an element when it has an anchor, and every other link is https (plus the contact mailto on /about)", async ({
   page,
@@ -232,9 +236,9 @@ for (const path of CONTENT) {
   });
 }
 
-test("the keyboard reaches every link and control on a note, the about page and the sources page in order, with a visible focus ring", async ({
-  page,
-}) => {
+test("the keyboard reaches every link and control on a note, the about page and the sources page in order, with a visible focus ring", {
+  tag: "@light",
+}, async ({ page }) => {
   for (const path of ["/fabrics/graflyte", "/about", "/sources"]) {
     await gotoReady(page, path);
     const expected = await page
@@ -264,7 +268,7 @@ test("the keyboard reaches every link and control on a note, the about page and 
   }
 });
 
-test("a fabric note's section wrappers move no box at 320 and 1350 px", async ({ page }) => {
+test("a fabric note's section wrappers move no box at 320 and 1350 px", { tag: "@once" }, async ({ page }) => {
   for (const width of [320, 1350]) {
     await page.setViewportSize({ width, height: 800 });
     await gotoReady(page, "/fabrics/ultra");
@@ -291,7 +295,7 @@ test("a fabric note's section wrappers move no box at 320 and 1350 px", async ({
   }
 });
 
-test("no content page scrolls sideways at 320 px wide", async ({ page }) => {
+test("no content page scrolls sideways at 320 px wide", { tag: "@phone-light" }, async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   for (const path of CONTENT) {
     await gotoReady(page, path);
@@ -299,10 +303,9 @@ test("no content page scrolls sideways at 320 px wide", async ({ page }) => {
   }
 });
 
-test("no content page scrolls sideways at 320 px wide with the text size at 200% (N12)", async ({
-  page,
-  browserName,
-}) => {
+test("no content page scrolls sideways at 320 px wide with the text size at 200% (N12)", {
+  tag: "@phone-light",
+}, async ({ page, browserName }) => {
   test.skip(browserName !== "chromium", "the browser's text size is set through the Chromium DevTools protocol");
   await page.setViewportSize({ width: 320, height: 640 });
   const cdp = await page.context().newCDPSession(page);
@@ -316,10 +319,9 @@ test("no content page scrolls sideways at 320 px wide with the text size at 200%
   }
 });
 
-test("the home line-up shows every name and weight at 320 px with the text size at 200%", async ({
-  page,
-  browserName,
-}) => {
+test("the home line-up shows every name and weight at 320 px with the text size at 200%", {
+  tag: "@phone-light",
+}, async ({ page, browserName }) => {
   test.skip(browserName !== "chromium", "the browser's text size is set through the Chromium DevTools protocol");
   await page.setViewportSize({ width: 320, height: 640 });
   await page.emulateMedia({ reducedMotion: "reduce" });

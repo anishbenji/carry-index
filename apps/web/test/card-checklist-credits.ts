@@ -6,6 +6,11 @@ export default {
       "Luggage pass-through": ["https://alpakagear.com/products/momentum-backpack"],
     },
   },
+  "db-weigh-lighter-hugger-30l": {
+    only: {
+      "Bottle pockets": [],
+    },
+  },
   "aer-city-pack-2": {
     only: {
       "Bottle pockets": ["https://aersf.com/products/city-pack-2-ultra"],

@@ -1,10 +1,21 @@
 import AxeBuilder from "@axe-core/playwright";
-import type { Locator } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { DRAWINGS } from "../apps/web/src/drawings.ts";
+import { BODY_BOXES, DRAWINGS } from "../apps/web/src/drawings.ts";
 import { drawingPaint, paintedPixel } from "./drawing-paint.ts";
 import { PHOTO_PAGE, syntheticGallery } from "./photos-fixture.ts";
 import { gotoReady, oneColumn, watch } from "./ready.ts";
+
+const KEY_BREAKPOINTS = new Set([320, 390, 1280]);
+
+async function openAtWidth(page: Page, path: string, width: number, height = 900) {
+  await page.setViewportSize({ width, height });
+  if (KEY_BREAKPOINTS.has(width)) {
+    await gotoReady(page, path);
+  } else {
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  }
+}
 
 test("gallery keeps its space and captions, opens ordered slides and restores keyboard focus", async ({ page }) => {
   const problems = await watch(page);
@@ -61,15 +72,18 @@ test("gallery keeps its space and captions, opens ordered slides and restores ke
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
-test("320–430 px drawing pairs and their dimension lines fit, with no switch height change", async ({ page }) => {
+test("320–430 px drawing pairs and their dimension lines fit, with no switch height change", {
+  tag: "@phone-light",
+}, async ({ page }) => {
   for (const path of ["/bags/ula-cicada-22l", "/bags/tortuga-superlite-backpack", "/bags/ula-dragonfly-30l"]) {
     for (const width of [320, 349, 350, 379, 380, 390, 409, 410, 430]) {
-      await page.setViewportSize({ width, height: 900 });
-      await gotoReady(page, path);
+      await openAtWidth(page, path, width);
       const draw = page.locator("div.card .draw");
+      const toggle = page.getByRole("checkbox", { name: /Back & ¾ views/ });
+      await toggle.setChecked(false);
       const before = await draw.boundingBox();
       for (const checked of [false, true]) {
-        await page.getByRole("checkbox", { name: /Back & ¾ views/ }).setChecked(checked);
+        await toggle.setChecked(checked);
         const box = await draw.boundingBox();
         expect(box?.height).toBeCloseTo(before?.height ?? 0, 1);
         const bounds = await draw.locator(".dviews:visible img, .dviews:visible .dim").evaluateAll((els) =>
@@ -87,22 +101,26 @@ test("320–430 px drawing pairs and their dimension lines fit, with no switch h
   }
 });
 
-test("photos remain plain links without script and all photos are available", async ({ browser }, testInfo) => {
-  const context = await browser.newContext({
-    javaScriptEnabled: false,
-    viewport: { width: 1280, height: 900 },
-    colorScheme: testInfo.project.use.colorScheme ?? "light",
-  });
-  const page = await context.newPage();
-  await syntheticGallery(page);
-  await page.goto(PHOTO_PAGE);
-  await expect(page.locator(".media li:visible")).toHaveCount(4);
-  await page.getByRole("checkbox", { name: "All photos", exact: true }).check();
-  await expect(page.locator(".media li:visible")).toHaveCount(8);
-  await page.locator(".media li a[data-viewer]").first().click();
-  await expect(page).toHaveURL(/\/photos\//);
-  await context.close();
-});
+test(
+  "photos remain plain links without script and all photos are available",
+  { tag: "@once" },
+  async ({ browser }, testInfo) => {
+    const context = await browser.newContext({
+      javaScriptEnabled: false,
+      viewport: { width: 1280, height: 900 },
+      colorScheme: testInfo.project.use.colorScheme ?? "light",
+    });
+    const page = await context.newPage();
+    await syntheticGallery(page);
+    await page.goto(PHOTO_PAGE);
+    await expect(page.locator(".media li:visible")).toHaveCount(4);
+    await page.getByRole("checkbox", { name: "All photos", exact: true }).check();
+    await expect(page.locator(".media li:visible")).toHaveCount(8);
+    await page.locator(".media li a[data-viewer]").first().click();
+    await expect(page).toHaveURL(/\/photos\//);
+    await context.close();
+  },
+);
 
 async function checkLabelClearance(draw: Locator, context: string) {
   const clearances = await draw.evaluate((el) => {
@@ -133,14 +151,12 @@ async function checkLabelClearance(draw: Locator, context: string) {
 }
 
 for (const slug of ["ula-cicada-22l", "tortuga-superlite-backpack", "ula-dragonfly-30l"]) {
-  test(`the narrower gallery drawing panel fits ${slug} on phones`, async ({ page }) => {
+  test(`the narrower gallery drawing panel fits ${slug} on phones`, { tag: "@phone-light" }, async ({ page }) => {
     await syntheticGallery(page, slug);
     for (const width of [320, 350, 380, 390, 410, 430]) {
-      await page.setViewportSize({ width, height: 900 });
-      await gotoReady(page, PHOTO_PAGE);
+      await openAtWidth(page, PHOTO_PAGE, width);
       const draw = page.locator(".media .draw");
       const switchViews = page.getByRole("checkbox", { name: /Back & ¾ views/ });
-      // Open back/3/4 views before measuring so lazy drawings load and settle their true height.
       await switchViews.check();
       await expect
         .poll(() =>
@@ -174,7 +190,9 @@ for (const slug of ["ula-cicada-22l", "tortuga-superlite-backpack", "ula-dragonf
   });
 }
 
-test("long gallery descriptions keep the photo and current credit inside the viewer", async ({ page }) => {
+test("long gallery descriptions keep the photo and current credit inside the viewer", { tag: "@phone-light" }, async ({
+  page,
+}) => {
   await syntheticGallery(page);
   await page.setViewportSize({ width: 320, height: 640 });
   await gotoReady(page, PHOTO_PAGE);
@@ -192,7 +210,7 @@ test("long gallery descriptions keep the photo and current credit inside the vie
   }
 });
 
-test("photo-free desktop sketches stay at the top of their column", async ({ page }) => {
+test("photo-free desktop sketches stay at the top of their column", { tag: "@once" }, async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await gotoReady(page, "/bags/aer-city-pack-2");
   await expect(page.locator(".media-col"), "Choose a bag without a gallery for this test").toHaveCount(0);
@@ -206,7 +224,7 @@ test("photo-free desktop sketches stay at the top of their column", async ({ pag
   expect(caption?.y).toBeLessThanOrEqual((back?.y ?? 0) + 300);
 });
 
-test("trimmed phone photos select their painted resolution at DPR 3", async ({ browser }) => {
+test("trimmed phone photos select their painted resolution at DPR 3", { tag: "@phone-light" }, async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 600, height: 900 }, deviceScaleFactor: 3 });
   try {
     const page = await context.newPage();
@@ -220,12 +238,16 @@ test("trimmed phone photos select their painted resolution at DPR 3", async ({ b
   }
 });
 
-test("every live bag keeps labels and dimensions eight pixels inside the drawing area", async ({ page }) => {
+test("every live bag keeps labels and dimensions eight pixels inside the drawing area", { tag: "@once" }, async ({
+  page,
+}) => {
   test.setTimeout(120_000);
-  for (const slug of Object.keys(DRAWINGS)) {
+  for (const [slug, code] of Object.entries(DRAWINGS)) {
+    // A back view with no box is drawn at the side view's size, so its body's base is taken to stand where the side's does.
+    const body = BODY_BOXES[code]?.back ?? BODY_BOXES[code]?.side;
+    if (!body) throw Error(`${slug}: no body box`);
     for (const width of [320, 360, 380, 390, 430, 1280]) {
-      await page.setViewportSize({ width, height: 900 });
-      await gotoReady(page, `/bags/${slug}`);
+      await openAtWidth(page, `/bags/${slug}`, width);
       const draw = page.locator("div.card .draw");
       const context = `${slug} ${width}`;
       const scales: number[] = [];
@@ -257,15 +279,14 @@ test("every live bag keeps labels and dimensions eight pixels inside the drawing
       const back = draw.locator(".v-bi");
       expect(await back.locator(".dim:visible").count(), context).toBe(2);
       expect(rulers[1], context).toBe(rulers[0]);
-      const result = await back.evaluate((pair) => {
+      const result = await back.evaluate((pair, base) => {
         const images = [...pair.querySelectorAll("img")].map((img) => img.getBoundingClientRect());
         const labels = [...pair.querySelectorAll(".dim, .vlab")].filter((el) => el.checkVisibility());
         const ruler = pair.querySelector(".vw:first-child .dh")?.getBoundingClientRect();
         const image = images[0];
-        const box = pair.querySelector(".vw:first-child .im")?.getBoundingClientRect();
         const width = pair.querySelector(".vw:first-child .dw")?.getBoundingClientRect();
         const iso = images[1];
-        if (!ruler || !image || !box || !width || !iso) throw Error("Missing back dimensions or perspective view");
+        if (!ruler || !image || !width || !iso) throw Error("Missing back dimensions or perspective view");
         const style = getComputedStyle(pair);
         const zoom = image.width / Number(pair.querySelector("img")?.getAttribute("width"));
         const room =
@@ -276,7 +297,7 @@ test("every live bag keeps labels and dimensions eight pixels inside the drawing
           target: Math.min(width.bottom - image.top, (room * iso.height) / iso.width),
           iso: iso.height,
           right: (pair.closest(".draw")?.getBoundingClientRect().right ?? 0) - iso.right,
-          end: ruler.bottom - box.bottom,
+          end: ruler.bottom - (image.top + base * image.height),
           overlaps: labels
             .filter((label) => {
               const r = label.getBoundingClientRect();
@@ -284,7 +305,7 @@ test("every live bag keeps labels and dimensions eight pixels inside the drawing
             })
             .map((label) => label.textContent),
         };
-      });
+      }, body[1] / body[2][3]);
       expect(result.overlaps, context).toEqual([]);
       expect(Math.abs(result.end), context).toBeLessThanOrEqual(1);
       if (oneColumn(page)) {
@@ -333,7 +354,7 @@ test("maximum captions reflow at 200 percent text with reachable credits", async
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
-test("non-bag pages carry no gallery or viewer CSS", async ({ page }) => {
+test("non-bag pages carry no gallery or viewer CSS", { tag: "@once" }, async ({ page }) => {
   for (const path of ["/bags", "/uhmwpe-backpacks", "/about", "/fabrics/ultra"]) {
     await gotoReady(page, path);
     const css = await page.locator("style").allTextContents();
@@ -341,7 +362,7 @@ test("non-bag pages carry no gallery or viewer CSS", async ({ page }) => {
   }
 });
 
-test("contrast themes preserve photos in the strip, grid and viewer", async ({ page }) => {
+test("contrast themes preserve photos in the strip, grid and viewer", { tag: "@desktop" }, async ({ page }) => {
   await syntheticGallery(page);
   await page.emulateMedia({ forcedColors: "active" });
   for (const width of [390, 1280]) {
@@ -375,7 +396,7 @@ test("viewer drawings follow the contrast palette despite either saved site them
   }
 });
 
-test("viewer drawings ignore page alignment nudges", async ({ page }) => {
+test("viewer drawings ignore page alignment nudges", { tag: "@light" }, async ({ page }) => {
   await gotoReady(page, "/bags/ula-cicada-22l");
   if (oneColumn(page)) await page.getByRole("checkbox", { name: /Back & ¾ views/ }).check();
   const back = page.locator(".v-bi a[data-viewer]").first();
@@ -385,7 +406,7 @@ test("viewer drawings ignore page alignment nudges", async ({ page }) => {
   expect(await image.evaluate((el) => getComputedStyle(el).translate)).toBe("none");
 });
 
-test("every live bag captions drawings by view without repeating its name", async ({ page }) => {
+test("every live bag captions drawings by view without repeating its name", { tag: "@once" }, async ({ page }) => {
   for (const slug of Object.keys(DRAWINGS)) {
     await gotoReady(page, `/bags/${slug}`);
     const name = (await page.locator("h1").textContent())?.trim();
@@ -416,11 +437,12 @@ test("every live bag captions drawings by view without repeating its name", asyn
   }
 });
 
-test("phone strip has no vertical scroll and contains its 44px drawing switch", async ({ page }) => {
+test("phone strip has no vertical scroll and contains its 44px drawing switch", { tag: "@phone-light" }, async ({
+  page,
+}) => {
   await syntheticGallery(page);
   for (const width of [320, 390, 430]) {
-    await page.setViewportSize({ width, height: 900 });
-    await gotoReady(page, PHOTO_PAGE);
+    await openAtWidth(page, PHOTO_PAGE, width);
     const bounds = await page.locator(".media").evaluate((el) => {
       const box = el.getBoundingClientRect();
       const input = el.querySelector(".vsw input")?.getBoundingClientRect();
@@ -444,7 +466,9 @@ test("phone strip has no vertical scroll and contains its 44px drawing switch", 
   }
 });
 
-test("a photo without a caption leaves no strip below it, and switching moves nothing", async ({ page }) => {
+test("a photo without a caption leaves no strip below it, and switching moves nothing", { tag: "@once" }, async ({
+  page,
+}) => {
   for (const labels of [[""], ["", "Light, Heavy · 36L shown"]]) {
     await syntheticGallery(page, "aer-city-pack-2", undefined, { labels, count: 4 });
     for (const width of [390, 1280]) {
@@ -485,7 +509,10 @@ test("a photo without a caption leaves no strip below it, and switching moves no
   }
 });
 
-test("fallback labels fit at normal and 200 percent text without ellipsis", async ({ page, context }) => {
+test("fallback labels fit at normal and 200 percent text without ellipsis", { tag: "@phone-light" }, async ({
+  page,
+  context,
+}) => {
   await syntheticGallery(
     page,
     "ula-cicada-22l",
@@ -499,8 +526,7 @@ test("fallback labels fit at normal and 200 percent text without ellipsis", asyn
   for (const size of [16, 32]) {
     await session.send("Page.setFontSizes", { fontSizes: { standard: size, fixed: size } });
     for (const width of [320, 390, 430]) {
-      await page.setViewportSize({ width, height: 900 });
-      await gotoReady(page, PHOTO_PAGE);
+      await openAtWidth(page, PHOTO_PAGE, width);
       const labels = await page.locator(".photo-caption").evaluateAll((els) =>
         els.map((el) => ({
           width: el.clientWidth,
@@ -519,9 +545,9 @@ test("fallback labels fit at normal and 200 percent text without ellipsis", asyn
   }
 });
 
-test("gallery tab stops follow scrolling and unsupported selectors hide the dead All photos button", async ({
-  page,
-}) => {
+test("gallery tab stops follow scrolling and unsupported selectors hide the dead All photos button", {
+  tag: "@once",
+}, async ({ page }) => {
   await syntheticGallery(page, "aer-city-pack-2", undefined, { withoutHas: true });
   await page.setViewportSize({ width: 1280, height: 900 });
   await gotoReady(page, PHOTO_PAGE);
@@ -532,7 +558,9 @@ test("gallery tab stops follow scrolling and unsupported selectors hide the dead
   await expect(page.locator(".media")).toHaveAttribute("tabindex", "0");
 });
 
-test("four quick viewer arrows reach slide five and End announces only its destination", async ({ page }) => {
+test("four quick viewer arrows reach slide five and End announces only its destination", { tag: "@light" }, async ({
+  page,
+}) => {
   await syntheticGallery(page);
   await gotoReady(page, PHOTO_PAGE);
   await page.locator(".v-fs a[data-viewer]").first().click();
@@ -553,9 +581,9 @@ test("four quick viewer arrows reach slide five and End announces only its desti
   expect(messages?.[0]).toContain("12 of 12");
 });
 
-test("version pills filter photos, credits and viewer, including a shared photo and an empty version", async ({
-  page,
-}) => {
+test("version pills filter photos, credits and viewer, including a shared photo and an empty version", {
+  tag: "@once",
+}, async ({ page }) => {
   const model = await syntheticGallery(page, "aer-city-pack-2", undefined, { splitVersions: true });
   const requested: string[] = [];
   page.on("request", (r) => {
@@ -650,7 +678,9 @@ test("version pills filter photos, credits and viewer, including a shared photo 
   await expect(page.getByRole("radio", { name: "Heavy", exact: true })).toBeFocused();
 });
 
-test("a version picked while the photo strip is still moving starts at its first photo", async ({ page }) => {
+test("a version picked while the photo strip is still moving starts at its first photo", {
+  tag: "@phone-light",
+}, async ({ page }) => {
   await syntheticGallery(page, "aer-city-pack-2", undefined, { splitVersions: true });
   await page.setViewportSize({ width: 320, height: 900 });
   await gotoReady(page, PHOTO_PAGE);
@@ -673,7 +703,7 @@ test("a version picked while the photo strip is still moving starts at its first
   expect(rested).toBe(0);
 });
 
-test("version filtering works with native radios and no script", async ({ browser }) => {
+test("version filtering works with native radios and no script", { tag: "@once" }, async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1280, height: 900 } });
   try {
     const page = await context.newPage();
@@ -690,9 +720,9 @@ test("version filtering works with native radios and no script", async ({ browse
   }
 });
 
-test("version links select their native radio before delayed controls and fetch only that version", async ({
-  page,
-}) => {
+test("version links select their native radio before delayed controls and fetch only that version", {
+  tag: "@light",
+}, async ({ page }) => {
   const model = await syntheticGallery(page, "aer-city-pack-2", undefined, { splitVersions: true });
   const heavy = model.builds.find((build) => build.shortName === "Heavy");
   if (!heavy) throw Error("Missing Heavy");
@@ -722,7 +752,9 @@ test("version links select their native radio before delayed controls and fetch 
   }
 });
 
-test("desktop photo grids leave plain page background after an odd last photo", async ({ page }) => {
+test("desktop photo grids leave plain page background after an odd last photo", { tag: "@desktop" }, async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1280, height: 1000 });
   for (const count of [1, 2, 3, 4, 5]) {
     await syntheticGallery(page, "aer-city-pack-2", undefined, { count });
@@ -743,20 +775,26 @@ test("desktop photo grids leave plain page background after an odd last photo", 
   }
 });
 
-test("enlarged text keeps the selected strip height when its drawing view switches", async ({ page, context }) => {
+test("enlarged text keeps the selected strip height when its drawing view switches", { tag: "@phone-light" }, async ({
+  page,
+  context,
+}) => {
   await syntheticGallery(page, "ula-dragonfly-30l");
   const session = await context.newCDPSession(page);
   await session.send("Page.setFontSizes", { fontSizes: { standard: 32, fixed: 32 } });
   for (const width of [320, 390, 430]) {
-    await page.setViewportSize({ width, height: 1000 });
-    await gotoReady(page, PHOTO_PAGE);
+    await openAtWidth(page, PHOTO_PAGE, width, 1000);
+    const toggle = page.getByRole("checkbox", { name: /Back & ¾ views/ });
+    await toggle.setChecked(false);
     const before = await page.locator(".media").evaluate((el) => el.getBoundingClientRect().height);
-    await page.getByRole("checkbox", { name: /Back & ¾ views/ }).check();
+    await toggle.check();
     expect(await page.locator(".media").evaluate((el) => el.getBoundingClientRect().height)).toBeCloseTo(before, 1);
   }
 });
 
-test("viewer settles horizontal scrolling and arrows when scrollend is unavailable", async ({ page }) => {
+test("viewer settles horizontal scrolling and arrows when scrollend is unavailable", { tag: "@light" }, async ({
+  page,
+}) => {
   await page.addInitScript(() => {
     for (let proto = HTMLElement.prototype; proto; proto = Object.getPrototypeOf(proto)) {
       Reflect.deleteProperty(proto, "onscrollend");
@@ -782,7 +820,9 @@ test("viewer settles horizontal scrolling and arrows when scrollend is unavailab
   await expect(dialog.locator("li:not([inert]) figcaption")).toHaveText("Back");
 });
 
-test("the Superlite Daily gallery keeps the same drawing scale when the pair changes", async ({ page }) => {
+test("the Superlite Daily gallery keeps the same drawing scale when the pair changes", { tag: "@phone-light" }, async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 412, height: 915 });
   await syntheticGallery(page, "tortuga-superlite-daily");
   await gotoReady(page, PHOTO_PAGE);
@@ -802,7 +842,7 @@ test("the Superlite Daily gallery keeps the same drawing scale when the pair cha
   expect(Math.max(...scales) / Math.min(...scales) - 1).toBeLessThan(0.015);
 });
 
-test("an unlisted photo returns 404 and reaches the console check", async ({ page }) => {
+test("an unlisted photo returns 404 and reaches the console check", { tag: "@once" }, async ({ page }) => {
   const problems = await watch(page);
   await gotoReady(page, "/bags/aer-city-pack-2");
   expect(problems).toEqual([]);
