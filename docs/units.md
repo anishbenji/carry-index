@@ -183,8 +183,9 @@ Conversion factors are exact: 1 lb = 453.59237 g, 1 oz = 1/16 lb, 1 in = 25.4 mm
   `apps/web/test/scripts-dom.test.tsx`.
 - F-3: `packages/checks/src/chart-labels.ts` (run over every built page by `apps/web/test/static-site.test.ts`) and
   `e2e/chart.spec.ts`.
-- The export: `packages/pipeline/test/public.test.ts` ("imperial figures") and `packages/schema/test/public.test.ts`.
-- End to end, on the built site: `e2e/drawings-units.spec.ts` (rules 1 and 5 on the listing and a bag page),
+- The export: `packages/pipeline/test/public.test.ts` ("carries the maker's own pounds, ounces and inches as printed")
+  and `packages/schema/test/public.test.ts`.
+- End to end, on the built site: `e2e/drawings-units.spec.ts` (the unit switch and rule 5 on the listing and a bag page),
   `e2e/scripts.spec.ts` (the switch, and rule 7 in a United States time zone) and `e2e/chart.spec.ts` (all 19
   line labels, metric's ten and imperial's nine, both in the page, at 4.5:1 contrast in the light and dark themes,
   and a units switch turning each line to its round rate in the other unit). The suite runs in the Europe/London
