@@ -1,6 +1,7 @@
 import { fileURLToPath } from "node:url";
 import type { Page } from "@playwright/test";
 import { loadRenderer } from "../apps/web/build/static-site.ts";
+import { DRAWINGS } from "../apps/web/src/drawings.ts";
 import { CATALOGUE } from "../apps/web/test/fixtures.ts";
 
 function pack(slug: string, brand: string, litres: number, grams: number, price: number, pounds?: number) {
@@ -44,6 +45,17 @@ export async function comparisonFixture(page: Page, path: string, models = compa
   );
   await page.route(`**${path}*`, async (route) => {
     const response = await route.fetch();
+    const html = (await response.text()).replace(/<body>[\s\S]*?(?=<template>|<\/body>)/, () => `<body>${body}`);
+    await route.fulfill({ response, body: html });
+  });
+}
+
+export async function bagPageFixture(page: Page, model: (typeof CATALOGUE.models)[number]) {
+  const { render } = await loadRenderer(fileURLToPath(new URL("../apps/web/", import.meta.url)));
+  const body = render({ kind: "bag", model, drawing: undefined, references: CATALOGUE.references });
+  const shell = `/bags/${Object.keys(DRAWINGS)[0]}`;
+  await page.route(`**/bags/${model.slug}*`, async (route) => {
+    const response = await route.fetch({ url: new URL(shell, route.request().url()).href });
     const html = (await response.text()).replace(/<body>[\s\S]*?(?=<template>|<\/body>)/, () => `<body>${body}`);
     await route.fulfill({ response, body: html });
   });

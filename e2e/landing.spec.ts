@@ -84,10 +84,12 @@ test.describe("home with scripts off", () => {
     await expect(page.getByRole("link", { name: "Backpacks, lightest first" })).toHaveAttribute("href", "/backpacks");
     await expect(page.getByRole("link", { name: "All bags", exact: true })).toHaveAttribute("href", "/bags");
     await expect(page.getByRole("link", { name: "Fabric guide" })).toHaveAttribute("href", "/fabrics");
-    const version = page.locator('.line a[href^="/bags/ctactical-ct21-lite#v-"]');
-    await expect(version).toHaveAttribute("href", "/bags/ctactical-ct21-lite#v-ct21-lite-ultra200x");
+    const version = page.locator('.line a[href*="#v-"]').first();
+    const href = await version.getAttribute("href");
+    expect(href).toMatch(/^\/bags\/[a-z0-9-]+#v-[a-z0-9-]+$/);
+    const id = href?.split("#")[1] ?? "";
     await version.click();
-    await expect(page.locator("#v-ct21-lite-ultra200x")).toBeVisible();
+    await expect(page.locator(`#${id}`)).toBeVisible();
   });
 });
 

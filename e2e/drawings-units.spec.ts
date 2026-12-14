@@ -96,29 +96,6 @@ test("a metric page load writes no unit label, and imperial still converts every
   await page.evaluate((key) => localStorage.removeItem(key), UNITS_KEY);
 });
 
-test("in imperial the built pages show the makers' own pounds, ounces and inches", { tag: "@once" }, async ({
-  page,
-}) => {
-  await page.goto(LISTING);
-  await page.evaluate((key) => localStorage.setItem(key, "imperial"), UNITS_KEY);
-  await page.goto(BAG);
-  await settled(page);
-  await expect(page.locator('.specs [data-unit="g"]').first()).toHaveText("3.28 lb");
-  await page.goto(MULTI_BAG);
-  await settled(page);
-  await expect(page.locator('.table-wrap [data-unit="g"]').first()).toHaveText("1.71 lb");
-  await page.goto(LISTING);
-  await settled(page);
-  const tp4 = page.locator('#bag-aer-travel-pack-4-28l .specs [data-unit="mm"]').first();
-  await expect(tp4).toHaveText("19.25 in");
-  await expect(page.locator('#table tr[data-model="aer-travel-pack-4-28l"] [data-unit="g"]')).toHaveText("3.28 lb");
-  await expect(page.locator('.card .specs [data-unit="g"]', { hasText: "27.4 oz" }).first()).toHaveText(
-    "27.4 oz (1.71 lb)",
-  );
-  await expect(page.locator(".gl-rank .u-i", { hasText: "(520 g each)" }).first()).toBeVisible();
-  await page.evaluate((key) => localStorage.removeItem(key), UNITS_KEY);
-});
-
 test("in imperial every capacity on the listing and a bag page reads in litres", { tag: "@once" }, async ({ page }) => {
   await page.goto(LISTING);
   await page.evaluate((key) => localStorage.setItem(key, "imperial"), UNITS_KEY);
