@@ -10,6 +10,7 @@ import {
   drawingScales,
   drawingViews,
   listingViewHeight,
+  pairLead,
   viewSize,
 } from "../src/drawing-scale.ts";
 import type { DrawingSet } from "../src/drawings.ts";
@@ -139,4 +140,14 @@ it("emits geometry only for the card's first build", () => {
   const css = listingGeometryCss([multi], sets, drawingScales([multi], sets));
   expect(css).not.toContain(".drawing-h-");
   expect(css.match(/--ht:/g)).toHaveLength(1);
+});
+
+it("moves a card's pairs only when its height line lacks room, and by no more than the line needs", () => {
+  const pair: DrawingSet = { front: set.front, side: set.side };
+  // 288, 290 and 307 px wide: a line needs 18.5 px of the 307 spare, as half of it falls on its side.
+  expect([240, 241, 255].map((height) => pairLead(pair, height))).toEqual([0, 0.1, 0.6]);
+  const models = [model("narrow", "backpack", 400, 20), model("wide", "backpack", 500, 40)];
+  const sets = { narrow: pair, wide: pair };
+  const css = listingGeometryCss(models, sets, drawingScales(models, sets));
+  expect(css.match(/[^}]*--lead:[^;}]*/g)).toEqual([expect.stringMatching(/^\[data-model="wide"\].*--lead:0\.6rem$/s)]);
 });
