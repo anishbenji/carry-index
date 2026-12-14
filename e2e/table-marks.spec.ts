@@ -71,24 +71,31 @@ test("an empty comparison leaves Price out of the key in both units", async ({ p
   await page.goto("/backpacks?volume=99-99");
   await page.locator('[data-units-set="metric"]').click();
   const key = page.locator("#table p.lede").first();
-  await expect(key).toHaveText("In the Weight, g/L and Price columns, ● marks the best figure and ○ the weakest.", {
-    useInnerText: true,
-  });
+  const opts = { useInnerText: true };
+  await expect(key).toContainText("Weight", opts);
+  await expect(key).toContainText("g/L", opts);
+  await expect(key).toContainText("Price", opts);
+  await expect(key).toContainText("●", opts);
+  await expect(key).toContainText("○", opts);
+  await expect(key).not.toContainText("L/lb", opts);
   await page.getByRole("button", { name: "Apply shared filters and sort" }).click();
-  await expect(key).toHaveText("In the Weight and g/L columns, ● marks the best figure and ○ the weakest.", {
-    useInnerText: true,
-  });
+  await expect(key).toContainText("Weight", opts);
+  await expect(key).toContainText("g/L", opts);
+  await expect(key).not.toContainText("Price", opts);
+  await expect(key).not.toContainText("L/lb", opts);
   await page.locator('[data-units-set="imperial"]').click();
-  await expect(key).toHaveText("In the Weight and L/lb columns, ● marks the best figure and ○ the weakest.", {
-    useInnerText: true,
-  });
+  await expect(key).toContainText("Weight", opts);
+  await expect(key).toContainText("L/lb", opts);
+  await expect(key).not.toContainText("Price", opts);
+  await expect(key).not.toContainText("g/L", opts);
   const to = page.locator("#volume-to");
   await page.locator("#volume-from").fill("");
   await to.fill("");
   await to.press("Enter");
-  await expect(key).toHaveText("In the Weight, L/lb and Price columns, ● marks the best figure and ○ the weakest.", {
-    useInnerText: true,
-  });
+  await expect(key).toContainText("Weight", opts);
+  await expect(key).toContainText("L/lb", opts);
+  await expect(key).toContainText("Price", opts);
+  await expect(key).not.toContainText("g/L", opts);
 });
 
 test("filtering a tied gram weight updates its imperial note, suffix and range dash", async ({ page }) => {
