@@ -612,7 +612,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          "$RUNNER_TEMP/validator-venv/bin/python" -m unittest discover -s tools -p "test_validate_*.py"
+          "$RUNNER_TEMP/validator-venv/bin/python" tools/run_validator_tests.py
 
   secret-scan:
     name: secret scan

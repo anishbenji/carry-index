@@ -735,8 +735,10 @@ describe("T10 the validator's PyPI packages are pinned (security review r1)", ()
       `uv venv --python 3.12 ${venv}`,
       `uv pip install --python ${venv} --require-hashes -r tools/validate-requirements.txt`,
     ]);
-    for (const command of [`${python} tools/validate.py`, `${python} -m unittest discover`]) {
-      const step = runs.findIndex((run) => run.split("\n").some((line) => line.startsWith(`${command} `)));
+    for (const command of [`${python} tools/validate.py`, `${python} tools/run_validator_tests.py`]) {
+      const step = runs.findIndex((run) =>
+        run.split("\n").some((line) => line === command || line.startsWith(`${command} `)),
+      );
       expect(step, command).toBeGreaterThan(setup);
       expect(runs[step], command).toMatch(/^set -euo pipefail\n/);
     }
@@ -781,11 +783,11 @@ describe("T10 a failing check fails its job (security review, Sol round 1, P0)",
     }
   });
 
-  test("the validator tests run unittest discovery as is, on a Python where finding no tests fails (3.12+)", () => {
+  test("the validator tests run through run_validator_tests.py on Python 3.12+ (where finding no tests fails)", () => {
     const steps = job("ci.yml", "data").steps ?? [];
-    const discover = steps.filter((step) => /\bunittest discover\b/.test(step.run ?? ""));
-    expect(discover).toHaveLength(1);
-    expect(discover[0]?.run?.trim()).toMatch(/bin\/python" -m unittest discover -s tools -p "test_validate_\*\.py"$/);
+    const runner = steps.filter((step) => /\brun_validator_tests\.py\b/.test(step.run ?? ""));
+    expect(runner).toHaveLength(1);
+    expect(runner[0]?.run?.trim()).toMatch(/bin\/python" tools\/run_validator_tests\.py$/);
     const uv = steps.find((step) => step.uses?.startsWith("astral-sh/setup-uv@"));
     const [major, minor] = String(uv?.with?.["python-version"]).split(".").map(Number);
     expect((major ?? 0) * 100 + (minor ?? 0)).toBeGreaterThanOrEqual(312);
