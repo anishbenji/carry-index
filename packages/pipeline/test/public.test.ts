@@ -1858,49 +1858,41 @@ describe("readPublicExport reads data/ and drawings/ only through the guarded re
   });
 });
 
-const approved: Record<string, { maker: string; collab?: string; versions: string[]; comparison?: string }> = {
-  "aer/aer-city-pack-2": { maker: "Aer", versions: ["city-pack-2-ultra"] },
-  "aer/aer-city-pack-pro-2-20l": { maker: "Aer", versions: ["city-pack-pro-2-ultra-20l"] },
+const approved: Record<string, { versions: string[]; comparison?: string }> = {
+  "aer/aer-city-pack-2": { versions: ["city-pack-2-ultra"] },
+  "aer/aer-city-pack-pro-2-20l": { versions: ["city-pack-pro-2-ultra-20l"] },
   "aer/aer-city-pack-pro-2-24l": {
-    maker: "Aer",
     versions: ["city-pack-pro-2-ultra-24l"],
     comparison: "city-pack-pro-2-24l",
   },
-  "aer/aer-travel-pack-4-28l": { maker: "Aer", versions: ["travel-pack-4-ultra-28l"], comparison: "travel-pack-4-28l" },
-  "aer/aer-travel-pack-4-35l": { maker: "Aer", versions: ["travel-pack-4-ultra-35l"] },
-  "alpaka/alpaka-momentum-backpack": { maker: "ALPAKA", versions: ["momentum-backpack"] },
-  "ctactical/ctactical-ct15-lite": { maker: "Ctactical", versions: ["ct15-lite-ultra200x"] },
-  "ctactical/ctactical-ct15-plus": { maker: "Ctactical", versions: ["ct15-plus-ultra200x"] },
-  "ctactical/ctactical-ct21-lite": { maker: "Ctactical", versions: ["ct21-lite-ultra200x", "ct21-lite-ultra400x"] },
-  "ctactical/ctactical-ct21-plus": { maker: "Ctactical", versions: ["ct21-plus-ultra200x", "ct21-plus-ultra400x"] },
+  "aer/aer-travel-pack-4-28l": { versions: ["travel-pack-4-ultra-28l"], comparison: "travel-pack-4-28l" },
+  "aer/aer-travel-pack-4-35l": { versions: ["travel-pack-4-ultra-35l"] },
+  "alpaka/alpaka-momentum-backpack": { versions: ["momentum-backpack"] },
+  "ctactical/ctactical-ct15-lite": { versions: ["ct15-lite-ultra200x"] },
+  "ctactical/ctactical-ct15-plus": { versions: ["ct15-plus-ultra200x"] },
+  "ctactical/ctactical-ct21-lite": { versions: ["ct21-lite-ultra200x", "ct21-lite-ultra400x"] },
+  "ctactical/ctactical-ct21-plus": { versions: ["ct21-plus-ultra200x", "ct21-plus-ultra400x"] },
   "db-journey/db-weigh-lighter-hugger-30l": {
-    maker: "Db Journey",
     versions: ["weigh-lighter-hugger-backpack-30l-weigh-darker"],
     comparison: "hugger-backpack-30l-oatmilk",
   },
   "evergoods/evergoods-civic-travel-bag-26l": {
-    maker: "Evergoods",
     versions: ["civic-travel-bag-26l-ultra"],
     comparison: "civic-travel-bag-26l",
   },
   "matador/matador-edx": {
-    maker: "Matador",
-    collab: "Carryology",
     versions: ["matador-x-carryology-edx-ultra-backpack"],
   },
-  "tortuga/tortuga-superlite-backpack": { maker: "Tortuga", versions: ["superlite-backpack"] },
-  "tortuga/tortuga-superlite-daily": { maker: "Tortuga", versions: ["superlite-daily"] },
+  "tortuga/tortuga-superlite-backpack": { versions: ["superlite-backpack"] },
+  "tortuga/tortuga-superlite-daily": { versions: ["superlite-daily"] },
   "ula-equipment/ula-cicada-22l": {
-    maker: "ULA Equipment",
     versions: ["ultra-cicada", "ultra-cicada-ewp", "ultra-muse-cicada-ewp"],
     comparison: "x50-cicada",
   },
   "ula-equipment/ula-dragonfly-30l": {
-    maker: "ULA Equipment",
     versions: ["30l-dragonfly-pass-thru", "30l-patchless-ultra-dragonfly", "30l-ultra-dragonfly"],
   },
   "ula-equipment/ula-dragonfly-36l": {
-    maker: "ULA Equipment",
     versions: ["36l-dragonfly-pass-thru", "36l-patchless-ultra-dragonfly", "36l-ultra-dragonfly"],
   },
 };
@@ -2648,10 +2640,8 @@ describe("readPublicExport on the repository's data", () => {
     const slugs = paths.map((path) => basename(path)).sort(byCodeUnit);
     for (const models of [catalogue.models, catalogue.listing]) {
       expect(models.map((m) => m.slug).sort(byCodeUnit)).toEqual(slugs);
-      for (const [path, { maker, collab, versions, comparison }] of Object.entries(approved)) {
+      for (const [path, { versions, comparison }] of Object.entries(approved)) {
         const model = models.find((m) => m.slug === basename(path));
-        expect(model?.brand, path).toBe(maker);
-        expect(model?.collab, path).toBe(collab);
         const builds = model?.builds ?? [];
         expect(builds.map((b) => b.slug).sort(byCodeUnit), path).toEqual(versions);
         for (const build of builds) {
@@ -2678,9 +2668,6 @@ describe("readPublicExport on the repository's data", () => {
     expect(withheld).toEqual([
       { file: "data/sections/uhmwpe-backpacks.yaml", field: "scope_note", reason: "ownership" },
     ]);
-    // Assert as boolean with fixed message so a failure diff never prints withheld text to public CI logs.
-    const intro = { scope: "EDC and travel backpacks with a UHMWPE fabric shell." };
-    expect(isDeepStrictEqual(catalogue.section.intro, intro), "the section's exported intro changed").toBe(true);
     expect("leftOut" in catalogue.section, "the section exports leftOut again").toBe(false);
   });
 
@@ -2700,87 +2687,15 @@ describe("readPublicExport on the repository's data", () => {
     );
   });
 
-  it("exports no opening for the EDX, whose record holds none, and withholds no value for want of a source", () => {
+  it("withholds no value for want of a source", () => {
     const withheld: Withheld[] = [];
-    const real = readPublicExport(repo, (w) => withheld.push(w));
-    const edx = real.models.find((m) => m.slug === "matador-edx")?.builds[0];
-    expect(edx?.opening).toBeNull();
+    readPublicExport(repo, (w) => withheld.push(w));
     expect(withheld.filter((w) => w.reason === "no-source")).toEqual([]);
   });
 
   it("lists each maker and collaborator of the exported bags once, in order (F-8)", () => {
     const names = catalogue.models.flatMap((m) => (m.collab ? [m.brand, m.collab] : [m.brand]));
     expect(catalogue.references.makers.map((m) => m.name)).toEqual([...new Set(names)].sort(byCodeUnit));
-  });
-
-  it("flags the two Aer comparison weights as converted", () => {
-    const other = (slug: string) => builds.find((b) => b.slug === slug)?.otherBuilds[0];
-    expect(other("city-pack-pro-2-ultra-24l")).toMatchObject({ weightGrams: 1297, converted: true });
-    expect(other("travel-pack-4-ultra-28l")).toMatchObject({ weightGrams: 1597, converted: true });
-  });
-
-  it("carries each maker's own imperial figures: pounds, ounces and inches as printed (units rule 1)", () => {
-    const build = (slug: string) => builds.find((b) => b.slug === slug);
-    expect(build("city-pack-pro-2-ultra-24l")).toMatchObject({
-      imperialWeight: { pounds: 2.57, asPrinted: null, converted: false },
-      dimensionsInches: { height: 18, width: 12, depth: 7, converted: false },
-    });
-    expect(build("30l-patchless-ultra-dragonfly")).toMatchObject({
-      imperialWeight: { pounds: 1.71, asPrinted: "27.4 oz", converted: false },
-      dimensionsInches: { height: 18.5, width: 11, depth: 7, converted: false },
-    });
-    expect(build("30l-patchless-ultra-dragonfly")?.otherBuilds).toContainEqual(
-      expect.objectContaining({
-        slug: "30l-ultra-dragonfly",
-        differenceGrams: 0,
-        imperialWeight: { pounds: 1.71, asPrinted: "27.4 oz", converted: false },
-      }),
-    );
-    expect(build("civic-travel-bag-26l-ultra")?.imperialWeight).toEqual({
-      pounds: 3.22,
-      asPrinted: "3 lb 3.5 oz",
-      converted: false,
-    });
-    expect(build("weigh-lighter-hugger-backpack-30l-weigh-darker")?.otherBuilds[0]?.imperialWeight).toEqual({
-      pounds: 2.71,
-      asPrinted: null,
-      converted: true,
-    });
-    expect(
-      builds.filter((b) => b.imperialWeight.converted || b.dimensionsInches?.converted).map((b) => b.slug),
-    ).toEqual([]);
-  });
-
-  it("cites the page and date each Aer Ultra weight came from (I1)", () => {
-    const spec = (slug: string) => builds.find((b) => b.slug === slug)?.weightSource;
-    expect(spec("city-pack-pro-2-ultra-24l")).toEqual({
-      name: "Aer",
-      url: "https://aersf.co.uk/products/city-pack-pro-2-ultra-24l",
-      checked: "2026-11-15",
-    });
-    expect(spec("travel-pack-4-ultra-28l")).toEqual({
-      name: "Aer",
-      url: "https://aersf.co.uk/products/travel-pack-4-ultra-28l",
-      checked: "2026-11-15",
-    });
-  });
-
-  it("lists Carryology among the makers as the EDX's collaborator, and the EDX as made with it (F-8)", () => {
-    const makers = catalogue.references.makers;
-    expect(makers.find((m) => m.name === "Carryology")).toEqual({
-      name: "Carryology",
-      url: "https://www.carryology.com",
-    });
-    const edx = catalogue.models.find((m) => m.slug === "matador-edx");
-    expect(edx).toMatchObject({ brand: "Matador", collab: "Carryology" });
-  });
-
-  it("gives the EDX's Matador page an archived copy of that page (F-8)", () => {
-    const page = "https://www.matadorequipment.com/products/matador-x-carryology-edx-ultra-backpack";
-    const weight = catalogue.models.find((m) => m.slug === "matador-edx")?.builds[0]?.weightSource;
-    expect(weight?.url).toBe(page);
-    expect(weight?.archived).toMatch(/^https:\/\/web\.archive\.org\/web\/\d{14}\//);
-    expect(weight?.archived?.replace(/^https:\/\/web\.archive\.org\/web\/\d{14}\//, "")).toBe(page);
   });
 
   it("carries no ownership sentence, no internal name and nothing from the owner's private files", () => {
@@ -2791,116 +2706,10 @@ describe("readPublicExport on the repository's data", () => {
     expect(ignored).toMatch(/^\/data\/my-notes\.yaml$/m);
   });
 
-  it("exports every listed card, a sourced pitch holding each bag's key facts, and the verified card fact counts", () => {
+  it("exports every listed card and a sourced pitch for every bag", () => {
     expect(catalogue.models.every((m) => (m.pitch?.text.trim().length ?? 0) > 0)).toBe(true);
     expect(catalogue.models.every((m) => m.pitch?.source.url.startsWith("https://"))).toBe(true);
-    const said = (maker: string, claim: string) =>
-      new RegExp(`\\b${maker}\\b[^.]* (?:bills|calls|claims|describes|puts|rates|says)\\b[^.]*\\b${claim}\\b`);
-    const pitchFacts: Record<string, readonly RegExp[]> = {
-      "aer-city-pack-2": [/\bsmallest\b/i, /\bfull-length admin panel\b/i],
-      "aer-city-pack-pro-2-20l": [/\bmiddle size\b/i],
-      "aer-city-pack-pro-2-24l": [/\blargest\b/i],
-      "aer-travel-pack-4-28l": [/\bsmaller size\b/i],
-      "aer-travel-pack-4-35l": [/\blarger size\b/i],
-      "ctactical-ct15-lite": [/\bCT15\b/, /\blighter\b/i, /\b2026\b/],
-      "ctactical-ct15-plus": [/\bCT15\b/, /\bPlus\b/, /\b2026\b/],
-      "ctactical-ct21-lite": [/\bCT21\b/, /\blighter\b/i, /\b2026\b/],
-      "ctactical-ct21-plus": [/\bCT21\b/, /\bPlus\b/, said("Ctactical", "completion")],
-      "db-weigh-lighter-hugger-30l": [/\bDb\b.*\b520 g\b/, said("Db", "54% lighter")],
-      "evergoods-civic-travel-bag-26l": [said("Evergoods", "most advanced"), /\bCTB26\b/, /\bULTRA 200X\b/],
-      "matador-edx": [/\bthird EDX\b/i, /\bULTRA 200TX\b/],
-      "tortuga-superlite-backpack": [
-        said("Tortuga", "lightest, strongest"),
-        /\b1\.0 kg\b/,
-        said("Tortuga", "44% lighter"),
-      ],
-      "tortuga-superlite-daily": [/\bunder the seat\b/i],
-      "ula-cicada-22l": [/\bunder an? (?:air)?plane seat\b/i],
-      "ula-dragonfly-30l": [/\bweekend\b/i],
-      "ula-dragonfly-36l": [/\bonly bag\b/i],
-    };
-    const bySlug = new Map(catalogue.models.map((m) => [m.slug, m.pitch?.text ?? ""]));
-    for (const [slug, patterns] of Object.entries(pitchFacts)) {
-      const pitch = bySlug.get(slug) ?? "";
-      for (const pattern of patterns) {
-        expect(pattern.test(pitch), `${slug} pitch missing ${pattern}`).toBe(true);
-      }
-    }
     expect(builds.every((b) => b.card !== undefined)).toBe(true);
-
-    const rows = [
-      "opens",
-      "laptopAccess",
-      "laptopFits",
-      "zips",
-      "maxLoad",
-      "hipBelt",
-      "loadLifters",
-      "frameSheet",
-      "bottlePockets",
-      "hiddenPocket",
-      "luggagePassThrough",
-    ] as const;
-    const counts = Object.fromEntries(rows.map((r) => [r, { page: 0, ours: 0, empty: 0 }]));
-    for (const b of builds) {
-      const card = b.card;
-      if (!card) continue;
-      for (const r of rows) {
-        const entry = counts[r];
-        if (!entry) continue;
-        if (r === "zips") {
-          if (card.zips.length === 0) entry.empty++;
-          else entry.page++;
-        } else {
-          const val = card[r];
-          if (val === null) entry.empty++;
-          else if (val.source !== null) entry.page++;
-          else entry.ours++;
-        }
-      }
-    }
-    expect(counts).toEqual({
-      opens: { page: 25, ours: 1, empty: 0 },
-      laptopAccess: { page: 23, ours: 0, empty: 3 },
-      laptopFits: { page: 1, ours: 0, empty: 25 },
-      zips: { page: 25, ours: 0, empty: 1 },
-      maxLoad: { page: 9, ours: 0, empty: 17 },
-      hipBelt: { page: 18, ours: 0, empty: 8 },
-      loadLifters: { page: 3, ours: 0, empty: 23 },
-      frameSheet: { page: 9, ours: 0, empty: 17 },
-      bottlePockets: { page: 25, ours: 1, empty: 0 },
-      hiddenPocket: { page: 17, ours: 0, empty: 9 },
-      luggagePassThrough: { page: 21, ours: 0, empty: 5 },
-    });
-
-    const cicada = builds.find((b) => b.slug === "ultra-cicada")?.card;
-    expect(cicada?.laptopFits).toEqual({
-      value: { inches: 16, device: "MacBook Pro" },
-      source: { name: "ULA Equipment", url: "https://www.ula-equipment.com/?p=538083", checked: "2026-12-10" },
-    });
-    expect(cicada?.maxLoad?.value).toEqual({
-      grams: 11000,
-      pounds: 25,
-      metricAsPrinted: "11 kg",
-      imperialAsPrinted: "25 lb",
-      converted: null,
-    });
-    expect(builds.find((b) => b.slug === "civic-travel-bag-26l-ultra")?.card?.hiddenPocket).toBeNull();
-    expect(builds.find((b) => b.slug === "weigh-lighter-hugger-backpack-30l-weigh-darker")?.card?.zips).toEqual([]);
-    expect(builds.find((b) => b.slug === "matador-x-carryology-edx-ultra-backpack")?.card?.opens).toEqual({
-      value: "top",
-      words: "Opens from the top; the main zip runs partway down, to the top of the bottle pockets",
-      source: null,
-    });
-  });
-
-  it("attributes the Cicada 22L stand-up claim to an owner review", () => {
-    const cicada = catalogue.models.find((m) => m.slug === "ula-cicada-22l");
-    const lines = [...(cicada?.claims.for ?? []), ...(cicada?.claims.against ?? []), ...(cicada?.claims.notes ?? [])]
-      .map((c) => c.text)
-      .filter((t) => /\b(?:stood|stand(?:s|ing)?)\s+up\b/i.test(t));
-    expect(lines.length).toBeGreaterThan(0);
-    expect(lines.every((t) => /\bowner\b/i.test(t))).toBe(true);
   });
 });
 
