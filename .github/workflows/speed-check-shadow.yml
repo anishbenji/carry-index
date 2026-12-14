@@ -47,7 +47,10 @@ jobs:
       - name: Deploy gate check on the build (checks 1 and 2, seal and scan; spawns nothing)
         run: node packages/deploy/src/bin.ts check apps/web/dist/client
       - name: Install Playwright Chromium
-        run: bun x playwright install --with-deps chromium
+        # Without Microsoft's package server, as in ci.yml's e2e job.
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list
+          bun x playwright install --with-deps chromium
       - name: Speed check + 1-run Lighthouse (shadow, warnings only)
         env:
           SPEED_CHECK_RUN_ID: ${{ github.run_id }}
