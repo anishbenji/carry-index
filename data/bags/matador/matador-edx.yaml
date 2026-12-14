@@ -2,7 +2,7 @@ migration:
   source: Ultra Carry Index page, Rev AE (v20)
   migrated: '2026-11-13'
   claims: Anish read every line on 13 Nov 2026, one question at a time; approved lines are the ones he kept as shown. Lines from another build name the build. Old wording and search results are under legacy.claims.
-  photos: model.photos lists every photo the old page used, as its code and footer describe them; permission is none for all
+  photos: The img/ rows record the old page’s photos. Those rows are excluded from the gallery.
   sources_search: Claims and spec gaps were searched on 13 Nov 2026; see evidence on each claim and reports/sources-search-2026-11-13.md
   proposals: Applied on 13 Nov 2026 by tools/migrate/apply_decisions.py, following Anish's rulings of that day.
   availability: Removed on 13 Nov 2026. Each build links out instead; the old strings stay under legacy.
@@ -49,6 +49,231 @@ model:
     credit: Carry Journal
     permission: own
   photos:
+  - file: "carryology/e-em-1"
+    caption: "EDX backpack, messenger and sling arranged among rocks in a shaft of light"
+    versions: ["matador-x-carryology-edx-ultra-backpack"]
+    alt: "EDX backpack, messenger and sling arranged among rocks in a shaft of light"
+    credit_text: "Carryology"
+    credit_url: "https://www.carryology.com/projects/matador-x-carryology-edx-ultra-collection-exclusive-release/"
+    source_page: "https://www.carryology.com/projects/matador-x-carryology-edx-ultra-collection-exclusive-release/"
+    edits: "Square crop"
+    widths: [640,726]
+    trim: {"left":0,"right":0}
+    sha256:
+      avif: "6a691e453e510de47163d62daec56ba056d256abde186216b7af565bd290fc3e"
+      webp: "d44c24f95acadd155ec05bedde83100ec98ffb2b444f8408f4e5337397a276d1"
+      avif_large: "c5cdf24d3be85d00110a3ba639b839389132a0b7e050eb95be6bcfb8a65c0bd8"
+      webp_large: "bca5ee3e8aeda6ef68de0ff322dd4ac091f847d821b46a0bfc52e165745aca43"
+  - file: "carryology/e-em-2"
+    caption: "EDX backpack standing upright with its shoulder straps facing the camera"
+    versions: ["matador-x-carryology-edx-ultra-backpack"]
+    alt: "EDX backpack standing upright with its shoulder straps facing the camera"
+    credit_text: "Carryology"
+    credit_url: "https://www.carryology.com/projects/matador-x-carryology-edx-ultra-collection-exclusive-release/"
+    source_page: "https://www.carryology.com/projects/matador-x-carryology-edx-ultra-collection-exclusive-release/"
+    edits: "Square crop"
+    widths: [640,653]
+    trim: {"left":0,"right":0}
+    sha256:
+      avif: "d024c897ca7abab18ec24d60767f729f386cb14319e3c1ed84fe39da9ea48409"
+      webp: "419e8d313b324d07b396926eb7e7230f77629db3ebf8d013d9d214aa8cac0f90"
+      avif_large: "b50f543e7f0d32f9e687cf3c879be4175f85ca9bbceb1d3525f58175025f46ae"
+      webp_large: "035b66dc981fa864bcb880e12d020937a4c03f275ee5918ca601e5383e55e2ba"
+  - file: "carryology/e-em-3"
+    caption: "Rear view of a person in a brown shirt wearing the EDX backpack"
+    versions: ["matador-x-carryology-edx-ultra-backpack"]
+    alt: "Rear view of a person in a brown shirt wearing the EDX backpack"
+    credit_text: "Carryology"
+    credit_url: "https://www.carryology.com/projects/matador-x-carryology-edx-ultra-collection-exclusive-release/"
+    source_page: "https://www.carryology.com/projects/matador-x-carryology-edx-ultra-collection-exclusive-release/"
+    edits: "Square crop"
+    widths: [640,653]
+    trim: {"left":0,"right":0}
+    sha256:
+      avif: "7f3f4e31f7b7db702c5647b77565de739d3ed5126170a05414b64d1d2bb2f30c"
+      webp: "829c6e919693bd0e721ae553ef682ab337288a8719b6ff3ee4da3cfe24f3a638"
+      avif_large: "10bd6aa4ac72b238cfda0659658ad8834ff0215aec31acdee16171abb0120ee4"
+      webp_large: "7a27c5dcfcfb5825eaf03c8b7968ac14028944a539e24a4d8a6cbeb60b7de8d2"
+  - file: "carryology/e-em-4"
+    caption: "EDX backpack seen from behind and to one side on a person in a brown shirt"
+    versions: ["matador-x-carryology-edx-ultra-backpack"]
+    alt: "EDX backpack seen from behind and to one side on a person in a brown shirt"
+    credit_text: "Carryology"
+    credit_url: "https://www.carryology.com/projects/matador-x-carryology-edx-ultra-collection-exclusive-release/"
+    source_page: "https://www.carryology.com/projects/matador-x-carryology-edx-ultra-collection-exclusive-release/"
+    edits: "Square crop"
+    widths: [640,653]
+    trim: {"left":0,"right":0}
+    sha256:
+      avif: "839eabc53846f3812e44f51e3abf536f4ac642de4845819114e868463b47a22c"
+      webp: "99c33e81177f909e44098b380547b4f3496c08a3d89e39d599eeef7c632db432"
+      avif_large: "5cc7fd06d8528788488914f67aa296b7fa94ecbb4e6d1de6ab9006fef85997dd"
+      webp_large: "f59a6cb6e73511db5e49a0c77ba17566af3a8421b7bd361dc380a61f94d0fac3"
+  - file: "carryology/e-em-5"
+    caption: "Zip pulls and seams at the top corner of the EDX backpack"
+    versions: ["matador-x-carryology-edx-ultra-backpack"]
+    alt: "Zip pulls and seams at the top corner of the EDX backpack"
+    credit_text: "Carryology"
+    credit_url: "https://www.carryology.com/projects/matador-x-carryology-edx-ultra-collection-exclusive-release/"
+    source_page: "https://www.carryology.com/projects/matador-x-carryology-edx-ultra-collection-exclusive-release/"
+    edits: "Square crop"
+    widths: [640,653]
+    trim: {"left":0,"right":0}
+    sha256:
+      avif: "32da07c4b33d68b6fbfc469e6a6256421a9fcf74d2f81d1452f3bb4af8f533d4"
+      webp: "097d1ab32853dde86b153dbdcf7cabea6f677dd6b4dc217c977f72c10bb62d8d"
+      avif_large: "c0a84e443db488b265b369668c23b89ac4ae969917b8e079769a7f99b583b6b4"
+      webp_large: "cff1219d0381ce0312a36124d2beba4d4c0092279f2fece71c15838a64068c11"
+  - file: "carryology/e-em-6"
+    caption: "A finger hooked through the short top handle"
+    versions: ["matador-x-carryology-edx-ultra-backpack"]
+    alt: "A finger hooked through the short top handle"
+    credit_text: "Carryology"
+    credit_url: "https://www.carryology.com/projects/matador-x-carryology-edx-ultra-collection-exclusive-release/"
+    source_page: "https://www.carryology.com/projects/matador-x-carryology-edx-ultra-collection-exclusive-release/"
+    edits: "Square crop"
+    widths: [640,653]
+    trim: {"left":0,"right":0}
+    sha256:
+      avif: "36ce9a0acedb24c9a47c0c04d76573a5e46e4644a996ccb66d295906254ccbfb"
+      webp: "0ee5e4fac7074217dab01d1860fcb18bb1d4035adc6beac310578d823eba9c3a"
+      avif_large: "96fbd882a877b1811780325a82c75a0840878f96f24c0f5552de3d482fa9469a"
+      webp_large: "955017c327489cc9067d0ebd8d9d9630ce24885bef8ab0966550ec9f9c723df8"
+  - file: "carryology/e-em-7"
+    caption: "Open organiser with a zipped pocket and an orange patch on the pale lining"
+    versions: ["matador-x-carryology-edx-ultra-backpack"]
+    alt: "Open organiser with a zipped pocket and an orange patch on the pale lining"
+    credit_text: "Carryology"
+    credit_url: "https://www.carryology.com/projects/matador-x-carryology-edx-ultra-collection-exclusive-release/"
+    source_page: "https://www.carryology.com/projects/matador-x-carryology-edx-ultra-collection-exclusive-release/"
+    edits: "Square crop"
+    widths: [640,653]
+    trim: {"left":0,"right":0}
+    sha256:
+      avif: "59e42b00327f4f1c8e5afc97ad056d93fcb41bd430dc8e847c2fdd97ac806333"
+      webp: "afd2ba241224946f1d01ed42bdcb2a8ee3fbed42746f2a5ba289c5af3b887204"
+      avif_large: "40057fd1b17890595dccfec346a6a97f1325a094660fb2b8fa5389ca5e7c9193"
+      webp_large: "7cc83fcd59da4f2d6a9433351ea24ce8f5cc10952cca06ac82e3768a25c7ffbd"
+  - file: "carryology/e-em-8"
+    caption: "Side pocket folded flat against the EDX backpack"
+    versions: ["matador-x-carryology-edx-ultra-backpack"]
+    alt: "Side pocket folded flat against the EDX backpack"
+    credit_text: "Carryology"
+    credit_url: "https://www.carryology.com/projects/matador-x-carryology-edx-ultra-collection-exclusive-release/"
+    source_page: "https://www.carryology.com/projects/matador-x-carryology-edx-ultra-collection-exclusive-release/"
+    edits: "Square crop"
+    widths: [640,653]
+    trim: {"left":0,"right":0}
+    sha256:
+      avif: "4b9f20a53c78668df825369efc4f957735a5a7fa8ad722437260107488187aa8"
+      webp: "a11888f9324dd36abda4d19dd1f90990c4791cfdfbd5c4d1b9b48a62896c1a76"
+      avif_large: "d2a4c5a4b4f1a01e9e15851fa9c3a553cdb78975c68cd3bcbb1cf7cea85afa55"
+      webp_large: "ab88172be028cdada972ee8230a7bada056436006fe06c537b002eb826a0d3d2"
+  - file: "carryology/e-em-9"
+    caption: "Hands sliding a laptop into the sleeve behind the organiser"
+    versions: ["matador-x-carryology-edx-ultra-backpack"]
+    alt: "Hands sliding a laptop into the sleeve behind the organiser"
+    credit_text: "Carryology"
+    credit_url: "https://www.carryology.com/projects/matador-x-carryology-edx-ultra-collection-exclusive-release/"
+    source_page: "https://www.carryology.com/projects/matador-x-carryology-edx-ultra-collection-exclusive-release/"
+    edits: "Square crop"
+    widths: [640,653]
+    trim: {"left":0,"right":0}
+    sha256:
+      avif: "19d6aa0faf73aef4c049cbaee6e9c05e6c3b0d9a9067703f61fe8363d81980f1"
+      webp: "f999d69125ad45228066b98b8622dd8d0db6e50504d2021edf4e7822efc19f52"
+      avif_large: "63756b3b1cd37632fdec32e4d1aa90a47d91ea3bac567ea00e24105e551df629"
+      webp_large: "1dfdfcdeb431ed8fde7f77e7f4566ca557384da83969187d04740fdfe5c66a73"
+  - file: "carryology/e-em-10"
+    caption: "A person holding the EDX backpack across their chest"
+    versions: ["matador-x-carryology-edx-ultra-backpack"]
+    alt: "A person holding the EDX backpack across their chest"
+    credit_text: "Carryology"
+    credit_url: "https://www.carryology.com/projects/matador-x-carryology-edx-ultra-collection-exclusive-release/"
+    source_page: "https://www.carryology.com/projects/matador-x-carryology-edx-ultra-collection-exclusive-release/"
+    edits: "Square crop"
+    widths: [640,653]
+    trim: {"left":0,"right":0}
+    sha256:
+      avif: "367ccb915288b6512e0b6f0b77341774daaca8f5d42e05fb247238d43e8100e4"
+      webp: "f7aa79da6c36aedbf9739f3921576e591d34a3ed3e260ea68129dbe01b7b555a"
+      avif_large: "0f4a56b0d2f2cd1aff842c7f551a9ba7cdfed7628c0dc45e0b4555f933638872"
+      webp_large: "f72bfcb5c61a148deb1b6e9a122949414acf3799c6069bfe6e3b56c541c6b2a3"
+  - file: "carryology/e-em-11"
+    caption: "Front view of the shoulder straps and fastened chest strap on a person in a brown shirt"
+    versions: ["matador-x-carryology-edx-ultra-backpack"]
+    alt: "Front view of the shoulder straps and fastened chest strap on a person in a brown shirt"
+    credit_text: "Carryology"
+    credit_url: "https://www.carryology.com/projects/matador-x-carryology-edx-ultra-collection-exclusive-release/"
+    source_page: "https://www.carryology.com/projects/matador-x-carryology-edx-ultra-collection-exclusive-release/"
+    edits: "Square crop"
+    widths: [640,653]
+    trim: {"left":0,"right":0}
+    sha256:
+      avif: "a64860a176f4a9ad1a56a2476da3a6589ad4300c621033f5a9861a52d4f412fe"
+      webp: "43ccb4ce201d3c46f653485b4ee200609a457d18fe5d4fe3a24206d44ed4ca8c"
+      avif_large: "193a5291120d87775fcc74bd0170c3d262117a2a50eddd94905741ab66e6c786"
+      webp_large: "3e4eb535cc71866ae7683469327d806e0577beebdbabab55d216ea9c7b9c4dd7"
+  - file: "carryology/e-em-12"
+    caption: "Suitcase handle threaded through the strap across the back of the EDX"
+    versions: ["matador-x-carryology-edx-ultra-backpack"]
+    alt: "Suitcase handle threaded through the strap across the back of the EDX"
+    credit_text: "Carryology"
+    credit_url: "https://www.carryology.com/projects/matador-x-carryology-edx-ultra-collection-exclusive-release/"
+    source_page: "https://www.carryology.com/projects/matador-x-carryology-edx-ultra-collection-exclusive-release/"
+    edits: "Square crop"
+    widths: [640,653]
+    trim: {"left":0,"right":0}
+    sha256:
+      avif: "7e13a5dc76e6183ebe93b0161cd1054a5ce829a4023c06beae4686a5410a9fb6"
+      webp: "f9b535d6de0a169699606ee9d2a6b7c3cd30893d5cbca8b6d3c66b83807f7104"
+      avif_large: "0a92294e94bb9d8faffeb86eacee335e23f3102ef0c475301ccbdc4c2e5394b1"
+      webp_large: "bb5e22880f03063ff6cfb754d7d7413143dd284c14d9b13d71dbdbd88bb40ea4"
+  - file: "carryology/e-em-13"
+    caption: "A person holding out the EDX packed into its small black storage bag"
+    versions: ["matador-x-carryology-edx-ultra-backpack"]
+    alt: "A person holding out the EDX packed into its small black storage bag"
+    credit_text: "Carryology"
+    credit_url: "https://www.carryology.com/projects/matador-x-carryology-edx-ultra-collection-exclusive-release/"
+    source_page: "https://www.carryology.com/projects/matador-x-carryology-edx-ultra-collection-exclusive-release/"
+    edits: "Square crop"
+    widths: [640,653]
+    trim: {"left":0,"right":0}
+    sha256:
+      avif: "8357d3ad5d76ee82cbc9931d972a279b368336a8dbb0a421f9e93b59bb48cc05"
+      webp: "f0345cee19dfc8138b6bb999b6098bb86712fdfa1c090140d0a226080e97757c"
+      avif_large: "b449a3734d9f7427e924cef77f9d8ad9c8042b1dffe6a75ab0f74af81caecbdb"
+      webp_large: "203c7cc3d5f9c26fd8ad06e72432a4a92878fe90b31baf74a2f88b62595a5d80"
+  - file: "carryology/e-em-14"
+    caption: "Close view of the vertical zip on the front pocket"
+    versions: ["matador-x-carryology-edx-ultra-backpack"]
+    alt: "Close view of the vertical zip on the front pocket"
+    credit_text: "Carryology"
+    credit_url: "https://www.carryology.com/projects/matador-x-carryology-edx-ultra-collection-exclusive-release/"
+    source_page: "https://www.carryology.com/projects/matador-x-carryology-edx-ultra-collection-exclusive-release/"
+    edits: "Square crop"
+    widths: [640,653]
+    trim: {"left":0,"right":0}
+    sha256:
+      avif: "df63a4b9ab78eb671a91509b40ad3ecc7a1728dadc45b2c00b4a6650b8be340b"
+      webp: "d3c627a78b77ff39d86502edfafcf6d4f65b1d06653caf18839f03a6ea67dc02"
+      avif_large: "100532f0fba171b8e08114da46e59b530c23df07121f547313a605ce17983991"
+      webp_large: "0cb5197ab0c7454fde83bd86df8da36f9fc6de6a39099282c4da8285acc77bcb"
+  - file: "carryology/e-em-15"
+    caption: "Fingers pulling the zip on a black pocket"
+    versions: ["matador-x-carryology-edx-ultra-backpack"]
+    alt: "Fingers pulling the zip on a black pocket"
+    credit_text: "Carryology"
+    credit_url: "https://www.carryology.com/projects/matador-x-carryology-edx-ultra-collection-exclusive-release/"
+    source_page: "https://www.carryology.com/projects/matador-x-carryology-edx-ultra-collection-exclusive-release/"
+    edits: "Square crop"
+    widths: [640,653]
+    trim: {"left":0,"right":0}
+    sha256:
+      avif: "2ee054aac1f321d4c3959240b54cf2136205863f0af4ec9d38e65f13f2988f57"
+      webp: "3a1ea5968ed9410231efb52be1d3bfdaa55fc172b20b6e48493fc8907ac6b444"
+      avif_large: "d790d6d23c6f5382915e0c31c003bff2c1a573fde81cfce25e71877747a58aef"
+      webp_large: "08f27afd5bb4a67c1334ae290495d9d229fea64e686d97253bc9948e8805787c"
   - file: img/edx-iso.jpg
     role: card main
     view: three-quarter

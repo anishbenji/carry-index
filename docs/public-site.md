@@ -184,7 +184,7 @@ fabric family notes) is in `src/pages.tsx`.
   bag pages use the same ordered versions and summary ranges. A bag’s lightest version determines its rank, shown at
   that weight only. The comparison table marks the lowest and highest weights, rates and comparable prices next to
   the figures they describe, with a glyph, colour and screen-reader words. The Model cell carries the version count
-  for a bag with several versions. The Maker column carries the opening version’s origin and source, and the Class
+  for a bag with several versions. The Maker column names the maker (with "×" and the collaborator when there is one), and the Class
   column names its chart group. The bag page gives each version’s own weight, volume, fabric, rate and price.
   Weight comparisons with comparison-only versions stay on the cards, named by their fabric.
 - Typography of values, in both unit systems: a narrow no-break space (U+202F) between a number and its unit and between
@@ -226,7 +226,8 @@ fabric family notes) is in `src/pages.tsx`.
   spec grid, the card's price, "At a glance" and the table.
 - A card's build switch (multi-build models) and a bag page's "Back & ¾ views" switch are native radio and checkbox inputs;
   CSS (`:has()`) shows the chosen build's price, maker link, dimension labels, spec grid and "At a glance"
-  (`data-bp`) and, on bag pages, the chosen pair of drawings. They need no script; where `:has()` is missing, every build and view
+  (`data-bp`) and, on bag pages narrower than 900 px, the chosen pair of drawings; from 900 px, where the card has two
+  columns, all four drawings show and the views switch is hidden. They need no script; where `:has()` is missing, every build and view
   shows at once and the two switches, which would do nothing, are hidden (`@supports not selector(:has(*))`). The build
   switch's rules are written by the build for as many builds as the largest model on the listing, or on any bag page,
   has (`src/build-switch.ts`) and appended to the listing's and the bag pages' stylesheets before they are inlined and hashed. Listing drawings share one scale within each type and volume band (D237, below), each
@@ -275,9 +276,7 @@ fabric family notes) is in `src/pages.tsx`.
   (`fill: var(--y)`), which six of the light colours would fail at 4.5:1.
 - On a narrow screen the chart keeps a minimum width of 860 px (its viewBox width), so its text is never drawn
   below its stated size; it scrolls sideways inside its box (labelled "Weight against volume chart"). On paper it fits the page. On a phone (under 700 px) the
-  comparison table keeps its sticky model column narrow enough for Weight to show alongside it and hides
-  the Maker column's `.sub-more`
-  detail (which returns at 700 px and wider); it scrolls inside a box at most 75 % of the screen tall, with its header
+  comparison table keeps its sticky model column narrow enough for Weight to show alongside it; it scrolls inside a box at most 75 % of the screen tall, with its header
   row and model column kept in view; a link focused there has a scroll margin that keeps it clear of the header row.
   The box is named by its caption ("UHMWPE backpacks side by side").
 - Measurements carry the scripts slice's markup contract: `data-unit` (`g`, and `gpl` for grams per litre) and
@@ -288,13 +287,13 @@ fabric family notes) is in `src/pages.tsx`.
   `data-sort-max`; an imperial L/lb ascending sort uses the high g/L end and reverses the metric direction. The stylesheet follows the
   system theme and honours `:root[data-theme="light"|"dark"]`.
 - Every page, the fabric notes, glossary, about and sources pages included, has the one v29 header: the wordmark, a
-  divider and the site nav (Backpacks, Fabrics, About, Sources), then the controls: the units switch (a two-part
-  segmented control, on the listing and bag pages only) and one theme button that cycles Auto, Light and Dark
-  ("Theme: Auto"). "Fabrics" is marked on every fabric note and the glossary, and "Backpacks" on every bag page; the other fabric pages (ULTRA, Graflyte,
+  divider and the site nav (Bags, Learn, About; Sources is in the footer), then the controls: the units switch (a two-part
+  segmented control, on the home page, `/bags`, `/backpacks`, the listing and bag pages only) and one theme button that cycles Auto, Light and Dark
+  ("Theme: Auto"). "Learn" is marked on every fabric note and the glossary, and "Bags" on every bag page; the other fabric pages (ULTRA, Graflyte,
   Compare fabrics, Glossary and the rest) are in the fabric notes' own nav. The header is one line on a screen 1100 px
   or wider, with the controls at the right. Narrower, the controls take the next line where they do not fit; under
   520 px the wordmark also has its own line, so visual order matches HTML and keyboard order (wordmark, links,
-  controls) on every page. The four links fit on one line at 320 px.
+  controls) on every page. The three links fit on one line at 320 px.
   Nothing in the header scrolls sideways (larger text wraps). The fabric notes' nav does scroll sideways on a phone,
   fading out at its end, and at its start once scrolled; the controls script reveals an already-focused link or the
   current page's link on load, and keeps keyboard-focused links in view without moving a link under a pointer press.
@@ -362,21 +361,27 @@ drawn at, their body corrections below included; the other view keeps the normal
 On the Dragonfly and Travel Pack 4 pages that is the side view, which Chromium also reports as their LCP element. The cleaned files ship at their repository paths, which
 the gate's drawing row accepts. In dark mode the sketches are inverted with a CSS filter on the `<img>` (an HTML
 element, so WebKit applies it).
-The drawings' paths carry no content hash, so `public/_headers` gives `/drawings/*` its own cache rule (owner-approved
-29 Nov 2026): `Cache-Control: public, max-age=86400, stale-while-revalidate=604800`, fresh for a day and then served
-from cache for up to a week while it revalidates. `apps/web/test/static-site.test.ts` checks the built `_headers`
+A redrawn drawing keeps its path, so every address a page uses ends in `?v=` and the first six hex characters of the
+SHA-256 of the file's served bytes (`drawingAddress` in `build/drawings.ts`, worked out at build time). Changed bytes
+give a new address, so a returning reader never sees the old drawing on the new page; unchanged ones keep their address
+and stay in the cache. The server ignores the query: the plain path still works, and a saved file keeps its name. The
+base alignment rules match the file name without the version, which every bag page would otherwise repeat for every bag.
+`e2e/drawing-cache.spec.ts` checks a reader with the old file in cache. The paths themselves carry no content hash, so
+`public/_headers` gives `/drawings/*` its own cache rule (owner-approved 29 Nov 2026): `Cache-Control: public,
+max-age=86400, stale-while-revalidate=604800`, fresh for a day and then served from cache for up to a week while it
+revalidates. `apps/web/test/static-site.test.ts` checks the built `_headers`
 carries it, that the security headers are unchanged, and that the deploy gate's header check accepts the file.
 
 Every view of a bag is drawn to one height, but the drawings frame the bag differently (a grab handle on top, straps
 hanging below the base), so the bag's body can take a different share of each view's height and stand at a different
 height. `BODY_BOXES` in `src/drawings.ts` records, in each drawing's own units, where the body sits in every front,
 side and back view (measured 29 Nov 2026, brief 36), with the whole viewBox (all four numbers) each was measured on.
-Two things follow from it. The views in `SCALED_VIEWS`, 13 views the owner approved (the 11 that are 2 % or more off their side view,
-plus the CT21 Plus front at 0.8 % and the CT15 Lite front at 1.9 %), get a factor from `bodyScale`, (side body share) / (view body share), stored on the view as `scale`; the card and
+Two things follow from it. The views in `SCALED_VIEWS`, 16 views of 13 bags the owner approved (11 are 2 % or more off their side view;
+the CT15 Lite, CT15 Plus, CT21 Plus and Travel Pack 4 28L fronts are 1 to 1.8 % off and the CTB26 back 0.3 %), get a factor from `bodyScale`, (side body share) / (view body share), stored on the view as `scale`; the card and
 bag page multiply the drawn height by it, so their body is drawn the side view's height. Every boxed front and back view
 gets a shift from `baseDrop`, stored as `drop`: the share of its own drawn height it moves so its body base lands on
 the side view's when both stand on one line. The CSP allows no inline style, so the build writes the shifts as rules
-appended to the inlined, hashed listing and bag stylesheets (`baseAlignCss`: `img[src="…"]{translate:0 N%}`); a translate moves
+appended to the inlined, hashed listing and bag stylesheets (`baseAlignCss`: `img[src*="…"]{translate:0 N%}`, none for a shift under 0.2%, which is under half a pixel); a translate moves
 the drawing without moving anything else (no layout shift), and straps may hang into the label gap below. Each
 approved view's box is checked as its drawing loads, whether or not another view is compared with it. A box upside
 down or outside its viewBox, or on a ¾ view, stops the build; so does a box measured on another viewBox (any of the
@@ -385,7 +390,14 @@ body box", so a redrawn view must be measured again. So does a scaled view witho
 approves that view) or a code in either table that `DRAWINGS` does not map. A view the catalogue refuses is never loaded, so its box
 and factor do nothing. The ¾ views are never measured or moved (drawn in perspective), nor is the
 Superlite back (its hip belt hides the base). The drawing files are not changed. The card's height line is as long as
-the published height whatever the front view's factor: a hidden `<svg>` strut of that height sets it. On the bag page
+the published height whatever the front view's factor: a hidden `<svg>` strut of that height sets it. It stands at
+the foot of the image box on the front and the back alike. Each width and
+depth line is as long as the size it states at that same scale, and is centred on the bag's body, not on the image:
+`BODY_CENTRES` in `src/drawings.ts` records the body's middle in each front, side and back view, and the drawing's
+width it was measured on (13 Dec 2026). Side pockets count as body; handles, straps, buckles, zip pulls, bungee cords
+and hip belts do not, and a side view's body runs from the back panel's padding to the front panel. A front, side or
+back view with no middle, or a drawing of another width, stops the build, so a new or redrawn view must have it
+measured. Where the drawn body is wider or narrower than its stated size, the line shows the difference. On the bag page
 the drawings are 180 px high times their factor, and the second of a pair moves to a row of its own where the two do
 not fit side by side. `e2e/drawings-scale.spec.ts` checks the rendered result: each card and bag page draws exactly the boxed
 views the build gives that model (from the catalogue export, read by the build's own loader), every boxed view's body
@@ -489,7 +501,7 @@ build makes its pages from a fresh export:
   runner loads outside the graph (a specifier built at run time, or a `data:` URL) fails the build unless
   `isBuiltin` from `node:module` accepts it as a Node built-in.
 - The plugin takes the processed CSS out of the bundle, inlines it into every page, keeps only the allow-listed hashed
-  script chunks (`controls`, `controls-bag`, `listing-controls` and `listing`, checking their edge-compressed sizes
+  script chunks (`controls`, `controls-bag`, `listing-controls`, `listing` and `bags`, checking their edge-compressed sizes
   against ADR-0017's 8 KB content and 15 KB listing budgets; `controlsChunkProblem` refuses a `controls` or
   `controls-bag` chunk that imports another chunk or holds the listing's code, return-to-bag state or Vite's preload
   helper), and emits the pages, `_redirects` and `_headers` through the bundle, so the graph report
@@ -575,7 +587,7 @@ contract shared with the v29 page templates:
   filter bar's. A build-class chip clicked while the island loads is toggled at once,
   each click counting, and the island starts from the chips as they stand; the last header clicked meanwhile is
   sorted once it mounts. A header sorts on a click on its cell as well as its button; because the sort buttons ship in
-  the static HTML and are revealed by `controls.ts`, focusing or clicking a header button — or `.table-scroll` while it
+  the static HTML and are revealed by `controls-listing.ts` (the `listing-controls` chunk), focusing or clicking a header button — or `.table-scroll` while it
   scrolls — starts the listing island load. A column
   marked `data-sort-imperial="inverse"` (grams per litre, shown as litres per pound) sorts the other way round in
   imperial, so the order matches the arrow; when the units switch with it active, the rows stay (units rule 3) and
@@ -637,8 +649,12 @@ exactly the hashes of the sheets pages are given.
 The shared sheet comes in two forms: the rules only some fabric notes use (the at-a-glance box, figures, code, notes)
 sit in one block marked `@supports (--note-extras: 1)` in `src/notes.css`, and `build/site.ts` strips that block
 (`withoutNoteExtras`) from the sheet of every page that uses none of them (`needsNoteExtras`): the fabric notes hub,
-about, sources and 404 pages, and the bag and listing sheets. So there are four inline sheets in use, and the hub
-stays under its 14 kB budget.
+about, sources and 404 pages, and the bag and listing sheets, so the hub stays under its 14 kB budget.
+A bag with photos gets its own photo rules after the bag sheet, and no other bag's; a bag without photos gets none. So
+`style-src` gains one hash for each bag with photos, worked out from the same text the page is given (two bags whose rules
+are the same share one). Cloudflare drops a header line over 2,000 characters and each hash takes 54, so the deploy
+gate's `headers-over-limit` check fails a build with more bags with photos than fit (ADR-0018 amendment, "Changed
+2026-12-13").
 `build/site.ts` fails the build if any page has an inline style or script whose hash is not in that set, if the set
 holds a hash no page uses, or if a page on a smaller sheet (shared, then bag) has every class, attribute and id of a
 selector in a rule only a larger sheet has (it would lose that rule; the check found `.table-wrap`'s overflow rule,
@@ -648,7 +664,7 @@ section (the listing's `#map` chart), which a smaller sheet's page may reuse as 
 heading). The notes rules stripped from the bag and listing sheets count with an id alone too, so a `#map` rule
 misplaced in the notes block fails the listing's build. The CSS budget applies to each
 sheet; the listing sheet holds every rule. (ADR-0018 amendment, "Changed 2026-11-28".) The build also writes each
-sheet as pages get it to `dist/client.sheets/` (`listing.css`, `bag.css`, `notes.css` and `shared.css`, the hub,
+sheet as pages get it to `dist/client.sheets/` (`listing.css`, `bag.css` with the longest photo rules a bag page has, `notes.css`, `home.css` and `shared.css`, the hub,
 about, sources and 404 pages' sheet), beside the site and never served, where `bun run size` measures each against the
 10 kB whole-site CSS budget, gzip and Brotli, and again at Cloudflare's edge levels.
 
@@ -659,7 +675,9 @@ take `content-visibility: auto`, so the browser lays them out and paints them as
 the table lays out with its natural height from the start, since platform font metrics can move row-wrap thresholds and
 change the total height by several lines at the same viewport width. Because `#map` has a scroll box on its edge, it
 takes a 6 px gutter (`margin-inline: -0.375rem; padding-inline: 0.375rem`) so paint containment never clips its focus
-ring. A browser without `content-visibility` draws everything at once (ADR-0027). `#about` is laid out in normal flow.
+ring. On phones, `#map` steps its reserved height at the real text-wrap points (`360–363 px` in metric, then `360`,
+`377` and `421 px`, with 23 px added on `/backpacks` for its longer heading), tested in Archivo in both unit systems at
+360, 375, 384, 390, 393, 402, 412, 414, 428, 430 and 440 px to stay within 3 px of its drawn height. A browser without `content-visibility` draws everything at once (ADR-0027). `#about` is laid out in normal flow.
 A card also takes `overflow: hidden`, the clip paint containment already applies, in a form axe
 reads: a skipped card taller than its reserved height keeps that height while its contents are measured as if laid out, so its
 last links landed on the next card's switches and Lighthouse's axe failed both as overlapping targets (#52). The
@@ -711,7 +729,7 @@ the gutter keeps focus rings inside the paint containment, and `overflow: hidden
 containment can place a line of text one device pixel higher or lower than before where the section's top falls
 between pixels.
 
-The policy (the three boot snippets' hashes, the hashed same-origin scripts by `'self'`, the four stylesheets' hashes,
+The policy (the three boot snippets' hashes, the hashed same-origin scripts by `'self'`, the hash of every stylesheet pages are given,
 same-origin fonts for the one font file, and Trusted Types with no policy). The unused-hash rule covers the scripts
 too: the build fails unless each of the three snippets is carried by some page.
 
@@ -777,27 +795,27 @@ renders every page and fails on the noun, allowing only the verb phrases it list
   items fit under the largest size the page may be, and the bytes of the initial front and side drawing pair. Per-file caps in the same file hold each drawing file under 74.5 kB (the largest built drawing, `slite` back at
   64,722 B on 4 Dec 2026, plus 15%, rounded up to 0.5 kB; confirmed when the drawing sets in progress are measured)
   and each fabric note figure under 2.4 kB. The root `package.json` `size-limit` rows keep what is not per page: the
-  scripts (controls, the listing island, and both together), the four CSS sheets (whole-site CSS under 10 KB) and the
-  font file (ADR-0050, at most 63 kB). The build refuses any script chunk other than `controls` and `listing`
+  scripts (controls, the listing island, the directory island, and the listing's scripts together), the five CSS sheets (whole-site CSS under 10 KB) and the
+  font file (ADR-0050, at most 63 kB). The build refuses any script chunk other than `controls`, `controls-bag`, `listing-controls`, `listing` and `bags`
   (`apps/web/test/static-site.test.ts`) and checks the content (8 KB) and listing (15 KB) JavaScript budgets with the
   boot snippet counted. The root `size-limit-each-file` key (read by `packages/checks/src/edge.ts`) still holds each
   front and side view under 28.5 kB and each back and ¾ view under 65 kB, new measures pending the owner's decision
   under the amendment. The back and ¾ files remain `loading="lazy"`; listing cards show them without a views switch (D237).
-  Bag pages keep their second pair behind the switch. Drawing-space and network/layout tests retain the lazy
+  Bag pages narrower than 900 px keep their second pair behind the switch; wider ones show it. Drawing-space and network/layout tests retain the lazy
   loading checks and verify reserved geometry as every listing view becomes visible.
 - `node packages/checks/src/cli/live-size.ts [site folder]`: every built page against the same budgets, measured as
   `carryjournal.com` serves it, once with Brotli and once with gzip, after waiting for the live body to be the built
   file; it fails on a page over budget, served uncompressed or in another encoding, never the built file with a 200,
   unreachable, or with no single route type. `deploy-public.yml` runs it after every successful deploy (docs/deploy.md).
 - `bun run lighthouse` (`packages/checks/src/cli/lighthouse.ts`, budgets in `packages/checks/src/lighthouse.ts`):
-  Lighthouse CI, mobile profile, three runs each of the listing, the directory (`/bags`), `/bags/evergoods-civic-travel-bag-26l` and `/fabrics/ultra` (all text-led),
+  Lighthouse CI, mobile profile, three runs each of the home page, `/learn`, the listing, `/backpacks`, the directory (`/bags`), `/bags/evergoods-civic-travel-bag-26l` and `/fabrics/ultra` (all text-led),
   every budget judged on each page's representative run (Lighthouse CI's pick), except server response when given
   both `--warn-speed-budgets live` and `--base-url` (at least 2 of the 3 runs under 100 ms and all 3 under 500 ms,
   `docs/adr/amendments/0017-live-server-response.md`): Accessibility, Best Practices and SEO 100, Performance 95 or
   more, server response under 100 ms, CLS 0, the blocking-time and LCP minus TTFB budgets, and
   2 or fewer requests before LCP on text-led pages, 3 or fewer on image-led ones. With no argument it serves the
-  sealed build on 127.0.0.1:8828 (run `bun run build` first) and fails on every budget; `--warn-speed-budgets main|live` or `--base-site <file>` downgrades only text-led LCP minus TTFB (under 100 ms) and content-page total blocking time (under 50 ms) to warnings with GitHub annotations (`docs/adr/amendments/0017-two-speed-budgets-warn.md`; per page from what Chromium actually loaded with `--base-site`, `docs/adr/amendments/0017-speed-budgets-page-by-page.md`), while every other check keeps failing. With `--base-url https://<host> --built <folder>` it
-  measures that origin, and fails unless the measured pages, the files they name in a `src` and, after the runs, every same-origin file the runs loaded are that built folder's files before and after the runs. CI runs it on the sealed build (warning on those two budgets only on pushes to `main` or for a measured page whose loaded files, `_redirects`, serving config and normalized `_headers` match base, and failing as today otherwise), and `deploy-public.yml` on
+  sealed build on 127.0.0.1:8828 (run `bun run build` first) and fails on every budget; `--warn-speed-budgets main|live` or `--base-site <file> [--base-root <dir>]` downgrades only text-led LCP minus TTFB (under 100 ms) and content-page total blocking time (under 50 ms) to warnings with GitHub annotations (`docs/adr/amendments/0017-two-speed-budgets-warn.md`; per page from what Chromium actually loaded with `--base-site`, `docs/adr/amendments/0017-speed-budgets-page-by-page.md`; and with `--base-root`, a changed page that fails either budget runs five alternating paired rounds against base on 127.0.0.1:8829 and fails only when its median misses the budget and is more than 20 ms above base, `docs/adr/amendments/0017-speed-budgets-compare-base.md`), while every other check keeps failing. With `--base-url https://<host> --built <folder>` it
+  measures that origin, and fails unless the measured pages, the files they name in a `src` and, after the runs, every same-origin file the runs loaded are that built folder's files before and after the runs. CI runs it on the sealed build (warning on those two budgets on pushes to `main`, for unchanged pages, or for changed pages within 20 ms of base in paired comparison, and failing as today otherwise), and `deploy-public.yml` on
   `carryjournal.com` once each production deploy step has succeeded, with `--warn-speed-budgets live` (docs/deploy.md, "Lighthouse", which also lists the three readings
   the owner accepted on 3 Dec 2026).
 - `bun run copy-check` (`bun run copy-voice` is the old name for it): every built page's reader text against three
@@ -821,7 +839,7 @@ renders every page and fails on the noun, allowing only the verb phrases it list
   `seal` and `PUBLIC_SITE` config into the system temp folder and serves it with `wrangler dev` on 127.0.0.1:8818.
   Every test runs in light and dark, at desktop and phone sizes (Chromium), except the few tagged `@once`, which run in
   desktop light only and are listed with their reason and proof in `e2e/once.json`. The suite checks that every page loads with exactly the boot snippet and the controls module (added by the snippet after the page has loaded and rendered a frame: after the load event, and on Slow 4G after the first and the largest paint; with a sketch held back, before it arrives; on a hidden page, before it is shown), one `h1` and headings
-  in order, with no console error or CSP violation; on Slow 4G (cold cache), nothing but the page, the font and the page's own images starts before the largest paint (ADR-0051, each list read from that markup alone: none on the listing, the bag's front and side sketches in its sketch figure, which it loads at once, and the figures in the ULTRA note's text), so any script, stylesheet, other image (an eager badge included) or file of another origin fails; the 404 status and page; the `/` redirect (302) and the trailing-slash redirects; the
+  in order, with no console error or CSP violation; on Slow 4G (cold cache), nothing but the page, the font and the page's own images starts before the largest paint (ADR-0051, each list read from that markup alone: none on the listing, the bag's front and side sketches in its sketch figure, which it loads at once, then its lazy gallery photos and, where they show, its lazy back and ¾ sketches, and the figures in the ULTRA note's text), so any script, stylesheet, other image (an eager badge included) or file of another origin fails; the 404 status and page; the `/` redirect (302) and the trailing-slash redirects; the
   security headers and a CSP of hashes and `'self'` only (`script-src` is `'self'` and the three boot snippets' hashes,
   each page's inline script is allowed by one of them, and each is used), with Trusted Types required (a positive
   control shows a string written to `innerHTML` is refused and recorded as a violation); axe (WCAG 2.2 AA and best
@@ -835,7 +853,7 @@ renders every page and fails on the noun, allowing only the verb phrases it list
   after interaction and only on the listing; no sideways scroll at 320 px, also with the text size at 200%; both
   templates restore from the back/forward cache (in full Chromium launched without Playwright's
   `--disable-back-forward-cache`); the theme follows the system setting; pages are complete with scripts off.
-  `e2e/content.spec.ts` covers the content pages: `sitemap.xml` lists exactly the listing, the bag pages and the 13
+  `e2e/content.spec.ts` covers the content pages: `sitemap.xml` lists exactly the home page, the listing, the bag pages and the 14
   content pages, each served with 200, and `robots.txt` names it; `/.well-known/security.txt` is served as UTF-8 plain
   text (`text/plain; charset=utf-8`, RFC 9116 section 3) with its six fields in order and both contacts, its canonical
   URL and the policy as written; each content page loads with only the shared header's scripts (the boot snippet inline
@@ -877,7 +895,7 @@ renders every page and fails on the noun, allowing only the verb phrases it list
 
 The hub's six figures (no room in `/fabrics`' budget), the compare page's two data charts (weight; tear against
 weight), the "ULTRA in the index" and "Graflyte in the index" sections and the fabric notes' sheet headers. Sorting
-the bag pages' builds table (it would load the listing island there), the airline widget, the metrics beacon and a home page.
+the bag pages' builds table (it would load the listing island there), the airline widget and the metrics beacon.
 
 Bag pages render the permitted photos carried by the data export in a phone strip and a desktop grid, with a
 native full-screen drawing and photo viewer (ADR-0013). Photo rows remain a separate content import.
@@ -899,6 +917,7 @@ content imports; an empty gallery adds no photo strip.
 The live Lighthouse run judges the first bag page with photos by its text: it warns from 100 ms and fails from 300 ms
 ([ADR-0017 gallery photos amendment](adr/amendments/0017-gallery-photos.md)). A bag's own lazy photos, after both
 sketches, may start before the text has painted ([ADR-0051 gallery photos amendment](adr/amendments/0051-gallery-photos.md)).
+So may its own lazy back and ¾ drawings, which show from 900 px ([ADR-0051 lazy drawings amendment](adr/amendments/0051-lazy-drawings.md)).
 
 Bag version pills select photo panes through native radios and hashed `:has()` rules, using the same ordered versions
 as the spec panes. Shared photos belong to each named version. A version with no photos has drawings alone. Desktop

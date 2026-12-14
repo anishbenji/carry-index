@@ -1,4 +1,4 @@
-/* Custom properties: --bg base gap, --ht ruler height, --hang back hang, --vs view shift, --va view aspect, --drop rule drop,
+/* Custom properties: --ht ruler height, --hang back hang, --vs view shift, --va view aspect, --drop rule drop,
    --z drawing zoom, --show backpack drawing display, --mz minimum drawing zoom, --pair drawing pair width,
    --ig drawing iso gap, --r rule, --fa front aspect, --fs front shift, --sa side aspect, --ss side shift,
    --ba back aspect, --bs back shift, --ia iso aspect, --is iso shift, --dim ink soft, --l line, --in ink, --s
@@ -791,10 +791,37 @@ th[aria-sort="descending"] .sort-ind::after {
 }
 @media (min-width: 360px) {
   #map {
-    contain-intrinsic-block-size: auto 751px;
+    contain-intrinsic-block-size: auto 724px;
+  }
+  :where(.bpacks) + #map {
+    contain-intrinsic-block-size: auto 747px;
   }
   #packs .card {
     contain-intrinsic-block-size: auto 1947px;
+  }
+}
+@media (min-width: 360px) and (max-width: 363.98px) {
+  :where(:root:not([data-units="imperial"])) #map {
+    contain-intrinsic-block-size: auto 749px;
+  }
+  :where(:root:not([data-units="imperial"]) .bpacks) + #map {
+    contain-intrinsic-block-size: auto 772px;
+  }
+}
+@media (min-width: 377px) {
+  #map {
+    contain-intrinsic-block-size: auto 701px;
+  }
+  :where(.bpacks) + #map {
+    contain-intrinsic-block-size: auto 724px;
+  }
+}
+@media (min-width: 421px) {
+  #map {
+    contain-intrinsic-block-size: auto 676px;
+  }
+  :where(.bpacks) + #map {
+    contain-intrinsic-block-size: auto 699px;
   }
 }
 @media (min-width: 700px) {
@@ -845,10 +872,12 @@ th[aria-sort="descending"] .sort-ind::after {
    do: Chromium matches it only once the whole section has). The card still arriving waits in the same way, as its later
    drawings and switches move the earlier ones. On backpacks the ruler arrives before its placeholder and the side
    view changes the pair’s centre. Keep the strip in layout but out of sight until its caption arrives, even on
-   visits without a fragment. A page cut off before then shows what did arrive after five seconds. */
+   visits without a fragment. The hero's jump links wait until the next section starts, so a link cut mid-text cannot
+   paint on one flex line and wrap onto the next. A page cut off before then shows what did arrive after five seconds. */
 @media screen {
   :root[data-js*="#"] :is(.table-scroll, #packs:not(:has(+ *)) .card):not(:has(+ *)),
-  .bpacks .drawing-strip:first-child:not(:has(+ *)) {
+  .bpacks .drawing-strip:first-child:not(:has(+ *)),
+  .hero:not(:has(+ *)) .jump {
     visibility: hidden;
     animation: table-shown 0s 5s forwards;
   }
@@ -1020,8 +1049,7 @@ th[aria-sort="descending"] .sort-ind::after {
 
 /* Every to-scale view keeps one space below its drawing box: the width line's (`--r`), plus the back view's
    overhang (`--hang`, from the build) where its body stands on the side's base line, so hanging straps clear the
-   line and the label. The back ruler ends at the measured panel base. On the desktop the back pairs with the ¾, which
-   reserves the same space to share its base. */
+   line and the label. On the desktop the back pairs with the ¾, which reserves the same space to share its base. */
 .listing-draw {
   justify-content: flex-start;
   container-type: inline-size;
@@ -1056,9 +1084,6 @@ th[aria-sort="descending"] .sort-ind::after {
   aspect-ratio: var(--va);
   height: auto;
 }
-.listing-draw .view-back .dh {
-  bottom: calc(var(--bg, 0px) * var(--z, 1));
-}
 .listing-draw .view-back .im {
   margin-bottom: var(--drop);
 }
@@ -1071,6 +1096,9 @@ th[aria-sort="descending"] .sort-ind::after {
 }
 .listing-draw .dh svg {
   height: var(--ht);
+}
+.listing-draw .dw svg {
+  border-width: calc(1px / var(--z, 1));
 }
 .view-front {
   --va: var(--fa);
@@ -1096,7 +1124,7 @@ th[aria-sort="descending"] .sort-ind::after {
 }
 .listing-draw .vw img,
 .listing-draw .drawing-space,
-.listing-draw .dh svg {
+.listing-draw .dim svg {
   zoom: var(--z, 1);
 }
 @supports (zoom: calc(1px / 1px)) {
@@ -1127,9 +1155,6 @@ th[aria-sort="descending"] .sort-ind::after {
      space divided by its zoom, so it stays its CSS size). */
   .listing-draw .im {
     margin-bottom: var(--drop);
-  }
-  .listing-draw .dw {
-    white-space: nowrap;
   }
   /* The strip cuts off whatever passes its edge, so the front's height line has to fit in the strip's padding. */
   .listing-draw .dh {

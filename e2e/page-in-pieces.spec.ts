@@ -7,13 +7,15 @@ import { expect, test } from "@playwright/test";
 const BAG = "/bags/aer-travel-pack-4-28l";
 
 /** Where the page is cut: just after each match, inside the spec card's price and drawings, with the last element sent. */
-const CUTS: readonly (readonly [name: string, after: RegExp, last: string])[] = [
+const CUTS: readonly (readonly [name: string, after: RegExp, last: string, bag?: string])[] = [
   ["the price", /class="price">[^<]*<\/span><\/span>/, ".buy .price"],
   ["the height line", /<span class="dim dh"[^>]*>/, ".v-fs .dh"],
-  ["the front drawing", /<img [^>]*-front\.svg"[^>]*>/, '.v-fs img[src$="-front.svg"]'],
+  ["the front drawing", /<img [^>]*-front\.svg\?v=[0-9a-f]{6}"[^>]*>/, '.v-fs img[src*="-front.svg?v="]'],
   ["the front view", /<span class="vlab"[^>]*>Front<\/span><\/div>/, ".v-fs .vw:first-child .vlab"],
-  ["the side drawing", /<img [^>]*-side\.svg"[^>]*>/, '.v-fs img[src$="-side.svg"]'],
+  ["the side drawing", /<img [^>]*-side\.svg\?v=[0-9a-f]{6}"[^>]*>/, '.v-fs img[src*="-side.svg?v="]'],
   ["the side view's width", /<span class="vlab"[^>]*>Side<\/span>/, ".v-fs .vw + .vw .vlab"],
+  // Photos put the drawings in the phone's strip, whose reserved height must not reach the desktop column.
+  ["the back drawing beside photos", /<img [^>]*-back\.svg\?v=[0-9a-f]{6}"[^>]*>/, ".v-bi img", "/bags/matador-edx"],
 ];
 
 /** Waits until the drawings received so far are decoded and two frames have been drawn. */
@@ -39,11 +41,12 @@ for (const [width, height] of [
   }) => {
     if (!baseURL) throw new Error("no base URL");
     let cut = /^/;
+    let path = BAG;
     // Every response still waiting for its second piece: the browser can ask for the page more than once.
     const held: (() => void)[] = [];
     // Serves only the bag page, and holds it after the cut until the test has seen the first piece painted.
     const server = createServer(async (_req, res: ServerResponse) => {
-      const from = await fetch(new URL(BAG, baseURL));
+      const from = await fetch(new URL(path, baseURL));
       const html = await from.text();
       for (const name of ["content-type", "content-security-policy"]) {
         const value = from.headers.get(name);
@@ -59,15 +62,18 @@ for (const [width, height] of [
     const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
     // Everything the page loads comes from the site itself.
     await context.route(
-      (url) => url.origin === origin && url.pathname !== BAG,
+      (url) => url.origin === origin && url.pathname !== path,
       async (route) => {
         const { pathname, search } = new URL(route.request().url());
         await route.fulfill({ response: await route.fetch({ url: new URL(pathname + search, baseURL).href }) });
       },
     );
     try {
-      for (const [name, after, last] of CUTS) {
+      for (const [name, after, last, bag = BAG] of CUTS) {
+        // Beside photos, the cut is about the two-column card.
+        if (bag !== BAG && width < 900) continue;
         cut = after;
+        path = bag;
         const page = await context.newPage();
         await page.setViewportSize({ width, height });
         await page.addInitScript(() => {
@@ -83,7 +89,7 @@ for (const [width, height] of [
             }
           }).observe({ type: "layout-shift", buffered: true });
         });
-        await page.goto(origin + BAG, { waitUntil: "commit" });
+        await page.goto(origin + path, { waitUntil: "commit" });
         await page.locator(last).waitFor({ state: "attached" });
         await page.waitForFunction(() => performance.getEntriesByName("first-contentful-paint").length > 0);
         await painted(page);
@@ -188,3 +194,80 @@ for (const [name, marker] of [
     }
   });
 }
+
+test("the listing's jump links stay still at 412 px when HTML pauses mid-link", async ({ context, baseURL }) => {
+  if (!baseURL) throw new Error("no base URL");
+  const cuts: readonly (readonly [link: string, prefix: string, href: string])[] = [
+    ["Momentum Backpack 22L", "Mome", "#bag-alpaka-momentum-backpack"],
+    ["City Pack Pro 2 20L", "City Pac", "#bag-aer-city-pack-pro-2-20l"],
+  ];
+  const response = await context.request.get("/uhmwpe-backpacks");
+  const html = await response.text();
+  const nav = html.indexOf('<nav class="jump"');
+  expect(nav, "the listing's jump navigation").toBeGreaterThan(0);
+
+  let splitAt = 0;
+  const held: (() => void)[] = [];
+  const server = createServer((_req, res: ServerResponse) => {
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.flushHeaders();
+    res.write(html.slice(0, splitAt));
+    held.push(() => res.end(html.slice(splitAt)));
+  });
+  await new Promise<void>((listening) => server.listen(0, "127.0.0.1", listening));
+  const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  await context.route(
+    (url) => url.origin === origin && url.pathname !== "/uhmwpe-backpacks",
+    async (route) => {
+      const { pathname, search } = new URL(route.request().url());
+      await route.fulfill({ response: await route.fetch({ url: new URL(pathname + search, baseURL).href }) });
+    },
+  );
+  const twoFrames = (page: Page) =>
+    page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  try {
+    for (const [link, prefix, href] of cuts) {
+      const marker = `>${link}</a>`;
+      const found = html.indexOf(marker, nav);
+      expect(found, `jump link ${link}`).toBeGreaterThan(nav);
+      splitAt = found + 1 + prefix.length;
+
+      const page = await context.newPage();
+      await page.setViewportSize({ width: 412, height: 900 });
+      await page.addInitScript(() => {
+        const shifts: string[] = [];
+        Object.assign(window, { shifts });
+        new PerformanceObserver((list) => {
+          for (const entry of list.getEntries()) {
+            const { value, sources } = entry as PerformanceEntry & {
+              value: number;
+              sources: { node: Node | null }[];
+            };
+            shifts.push(`${value}: ${sources.map(({ node }) => node?.textContent?.trim().slice(0, 40)).join(" | ")}`);
+          }
+        }).observe({ type: "layout-shift", buffered: true });
+      });
+      try {
+        await page.goto(`${origin}/uhmwpe-backpacks`, { waitUntil: "commit" });
+        await page.locator(`.jump a[href="${href}"]`).waitFor({ state: "attached" });
+        await page.waitForFunction(() => performance.getEntriesByName("first-contentful-paint").length > 0);
+        await twoFrames(page);
+        expect(await page.locator("#fabric").count(), `${link}: the next section is held back`).toBe(0);
+        await expect(page.locator(".jump")).toBeHidden();
+        for (const sendRest of held.splice(0)) sendRest();
+        await page.waitForLoadState("load");
+        await twoFrames(page);
+        const shifts = await page.evaluate(() => (window as unknown as { shifts: string[] }).shifts);
+        expect.soft(shifts, `cut inside "${link}" after "${prefix}"`).toEqual([]);
+        await expect(page.locator(".jump")).toBeVisible();
+      } finally {
+        for (const sendRest of held.splice(0)) sendRest();
+        await page.close();
+      }
+    }
+  } finally {
+    await context.unrouteAll({ behavior: "ignoreErrors" });
+    server.closeAllConnections();
+    server.close();
+  }
+});

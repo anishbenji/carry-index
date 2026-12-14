@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { PublicModel } from "@cj/schema";
 import type { InputReader } from "../../../packages/deploy/src/repo-read.ts";
 import { inputReader, RepoInputError } from "../../../packages/deploy/src/repo-read.ts";
@@ -6,9 +7,11 @@ import { drawingBand, drawingViews, unscaledDrawingHeight, viewSize } from "../s
 import type { BodyBox, DrawingSet, View, ViewBox } from "../src/drawings.ts";
 import {
   BODY_BOXES,
+  BODY_CENTRES,
   baseDrop,
   bodyScale,
   checkBodyBox,
+  checkBodyCentre,
   DRAWINGS,
   drawingFile,
   EXTRA_VIEWS,
@@ -741,6 +744,14 @@ export function servedDrawing(cleaned: string): string {
   return edgeBytes(gridded) < edgeBytes(plain) ? gridded : plain;
 }
 
+/**
+ * The address pages give a drawing: its path and a short hash of the bytes served there. A redrawn file keeps its path
+ * and is cached for a day or more (`public/_headers`), so without the hash a returning reader would get the new page
+ * with the old drawing. The server ignores the query, so the plain path still works.
+ */
+export const drawingAddress = (file: string, served: string): string =>
+  `/${file}?v=${createHash("sha256").update(served).digest("hex").slice(0, 6)}`;
+
 /** The root element's viewBox, all four numbers: what each body box records it was measured on. */
 export function viewBoxOf(svg: string): ViewBox {
   const match = /<svg\b[^>]*\sviewBox="\s*([-\d.]+)[\s,]+([-\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)\s*"/.exec(svg);
@@ -791,6 +802,7 @@ export function loadDrawings(
   models: readonly { slug: string; drawings: readonly { view: string; file: string }[] }[],
   bodyBoxes: Readonly<Record<string, Partial<Record<View, BodyBox>>>> = BODY_BOXES,
   scaledViews: Readonly<Record<string, readonly View[]>> = SCALED_VIEWS,
+  bodyCentres: typeof BODY_CENTRES = BODY_CENTRES,
 ): {
   sets: Record<string, DrawingSet>;
   files: Map<string, string>;
@@ -801,11 +813,14 @@ export function loadDrawings(
   for (const [name, table] of [
     ["BODY_BOXES", bodyBoxes],
     ["SCALED_VIEWS", scaledViews],
+    ["BODY_CENTRES", bodyCentres],
   ] as const) {
     for (const code of Object.keys(table)) {
       if (!codes.has(code)) throw new Error(`${name} lists "${code}", which is not a drawing set in DRAWINGS`);
     }
   }
+  // Without its middles a set's width and depth lines would sit under the sketch, straps and all.
+  for (const code of codes) if (!bodyCentres[code]) throw new Error(`the drawing set "${code}" is not in BODY_CENTRES`);
   // A scaled view must have a body box, or it would be drawn unscaled. Checked on the tables, whatever the catalogue
   // approves: a view it refuses is never drawn, so its box or listing does no harm, but the tables must still agree.
   for (const [code, views] of Object.entries(scaledViews)) {
@@ -842,7 +857,7 @@ export function loadDrawings(
         // `<img>` size matters to the page.
         const viewBox = viewBoxOf(cleaned);
         viewBoxes[view] = viewBox;
-        set[view] = { src: `/${file}`, width: viewBox[2], height: viewBox[3] };
+        set[view] = { src: drawingAddress(file, text), width: viewBox[2], height: viewBox[3] };
       } catch (error) {
         // The file and the reason only: no cause chain in a public build log (35 r9).
         throw new Error(`${file}: ${error instanceof Error ? error.message : String(error)}`);
@@ -862,6 +877,7 @@ export function loadDrawings(
           // The view's own box, checked against its drawing whether or not another view is compared with it (a side
           // box in a set whose other approved views have none).
           checkBodyBox(boxes, view, viewBox);
+          checkBodyCentre(bodyCentres[code], view, viewBox[2]);
           const scale = scaled ? bodyScale(boxes, view, viewBox, sideViewBox) : 1;
           // Checked even where the view is not scaled, so every box in the table is checked against its drawing.
           if (!scaled) bodyScale(boxes, view, viewBox, sideViewBox);
@@ -884,9 +900,12 @@ export function loadDrawings(
   return { sets, files, sources: [...sources] };
 }
 
+/** In percent of the drawn height: a smaller shift moves a sketch by less than half a pixel, and every page pays for it. */
+const SMALLEST_SHIFT = 0.2;
+
 /**
  * The base alignment as CSS, appended to the listing and bag pages' inlined (hashed) stylesheet: one rule per view
- * with a `drop`, matched by the image's source, moving it down by that share of its own height with `translate`, which
+ * with a `drop` big enough to see, matched by the image's file name, moving it down by that share of its own height with `translate`, which
  * leaves the layout as it is (no layout shift; straps may hang into the label gap below). The CSP allows no inline
  * style, so the build writes the rules here. Sorted by source, so the sheet is the same from build to build.
  */
@@ -894,9 +913,12 @@ export function baseAlignCss(sets: Readonly<Record<string, DrawingSet>>): string
   const rules: string[] = [];
   for (const set of Object.values(sets)) {
     for (const drawing of [set.front, set.side, set.back, set.iso]) {
-      if (!drawing?.drop) continue;
-      const percent = Math.round(drawing.drop * 1e4) / 100;
-      rules.push(`img[src="${drawing.src}"]{translate:0 ${percent}%}`);
+      const percent = Math.round((drawing?.drop ?? 0) * 1e4) / 100;
+      if (!drawing || Math.abs(percent) < SMALLEST_SHIFT) continue;
+      // By file name, which starts with the set's code and so is unique: the folders would repeat it in every rule.
+      // Without the version, which every bag page would repeat for every bag's rule; `*=` because it follows the name.
+      const name = drawing.src.slice(drawing.src.lastIndexOf("/")).replace(/\?.*$/, "");
+      rules.push(`img[src*="${name}"]{translate:0 ${percent}%}`);
     }
   }
   return rules
@@ -939,9 +961,6 @@ export function listingGeometryCss(
         if (drop) declarations.push(`--${viewKey(key)}s:${Math.round(drop * 1e5) / 1e3}%`);
         // A back view lowered onto the side's base line hangs below its box; its width line clears the overhang.
         const hang = Math.round(drop * paintedHeight(view));
-        // The aligned body bases sit the side drawing's bottom margin above their unshifted boxes.
-        if (key === "back" && box && side)
-          declarations.push(`--bg:${Math.round(sideHeight * (1 - side[1] / side[2][3]) * 10) / 10}px`);
         if (key === "back" && hang > 0) declarations.push(`--hang:${hang}px`);
       }
       rules.push(`${prefix}{${ratios};${declarations.join(";")}}`);

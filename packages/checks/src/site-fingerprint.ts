@@ -48,6 +48,17 @@ export const isValidServedPath = (p: string): boolean =>
   !CONTROL.has(p) &&
   !p.split("/").some((s) => s === "" || s === "." || s === ".." || s.includes("\\") || s.includes("\0"));
 
+/**
+ * Whether `url` is a drawing of the build at the one query its pages give it (`drawingAddress` in
+ * `apps/web/build/drawings.ts`): `?v=` and the first six hex characters of the file's SHA-256, which `sha256Of` looks
+ * up by site path. A gate refuses every other query.
+ */
+export function isDrawingVersion(url: URL, sha256Of: (file: string) => string | undefined): boolean {
+  if (!url.pathname.startsWith("/drawings/") || url.search === "") return false;
+  const sha256 = sha256Of(url.pathname.slice(1));
+  return sha256 !== undefined && url.search === `?v=${sha256.slice(0, 6)}`;
+}
+
 function check(ok: boolean, why: string): asserts ok {
   if (!ok) throw new Error(why);
 }

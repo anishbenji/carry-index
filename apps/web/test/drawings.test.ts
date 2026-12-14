@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, readSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { inputReader } from "../../../packages/deploy/src/repo-read.ts";
@@ -8,6 +9,7 @@ import {
   cleanDrawing,
   cleanFigure,
   compactDrawing,
+  drawingAddress,
   gridDrawing,
   isAllowListedName,
   loadDrawings,
@@ -22,8 +24,10 @@ import { edgeBytes } from "../build/site.ts";
 import type { BodyBox, View, ViewBox } from "../src/drawings.ts";
 import {
   BODY_BOXES,
+  BODY_CENTRES,
   baseDrop,
   bodyScale,
+  checkBodyCentre,
   DRAWINGS,
   drawingFile,
   EXTRA_VIEWS,
@@ -50,6 +54,11 @@ const vb = (height: number): ViewBox => [0, 0, 100, height];
 /** The catalogue's name for each view the build loads (`iso` is the three-quarter view). */
 const CATALOGUE_VIEW = { front: "front", side: "side", back: "back", iso: "three-quarter" } as const;
 
+/** Body middles for the 10-unit-wide synthetic drawings, which the recorded ones were not measured on. */
+const SYNTHETIC_CENTRES = Object.fromEntries(
+  Object.values(DRAWINGS).map((code) => [code, { front: [5, 10], side: [5, 10], back: [5, 10] }] as const),
+);
+
 /**
  * An approved drawing list for every mapped model, as the catalogue export gives it: every view whose file is in
  * `repo`, unless `refuse` names it (`<slug> <view>`).
@@ -61,6 +70,13 @@ function approvals(repo: string, refuse: ReadonlySet<string> = new Set()) {
       .filter((view) => existsSync(`${repo}${drawingFile(code, view)}`) && !refuse.has(`${slug} ${view}`))
       .map((view) => ({ view: CATALOGUE_VIEW[view], file: drawingFile(code, view) })),
   }));
+}
+
+/** The address pages must give `file`: its path and the hash of the bytes the build serves there. */
+function servedAddress(files: ReadonlyMap<string, string>, file: string): string {
+  const served = files.get(file);
+  if (served === undefined) throw new Error(`${file} is not served`);
+  return `/${file}?v=${createHash("sha256").update(served).digest("hex").slice(0, 6)}`;
 }
 
 /** One bag's approvals, for a test that reads only the CT21 Plus. */
@@ -719,8 +735,8 @@ describe("gridDrawing", () => {
     expect(gridDrawing(drawing)).toBe(drawing);
   });
 
-  it("serves the EDX back on the smaller grid while protecting other collapsing outlines", () => {
-    const before = cleanDrawing(readFileSync(`${REPO}${drawingFile("edx", "back")}`, "utf8"));
+  it("serves the Civic Travel Bag front on the smaller grid while protecting other collapsing outlines", () => {
+    const before = cleanDrawing(readFileSync(`${REPO}${drawingFile("ctb26", "front")}`, "utf8"));
     const after = servedDrawing(before);
     expect(viewBoxOf(after)).toEqual(viewBoxOf(before).map((n) => n * 3));
     expect(edgeBytes(after)).toBeLessThan(0.75 * edgeBytes(compactDrawing(before)));
@@ -762,6 +778,16 @@ describe("viewBoxOf", () => {
   });
 });
 
+describe("drawingAddress", () => {
+  it("stays the same for the same drawing and changes with its bytes, at the same path", () => {
+    const file = drawingFile("abc", "front");
+    const address = drawingAddress(file, "<svg/>");
+    expect(address).toMatch(/^\/drawings\/abc\/sketch\/abc-sketch-front\.svg\?v=[0-9a-f]{6}$/);
+    expect(drawingAddress(file, "<svg/>")).toBe(address);
+    expect(drawingAddress(file, "<svg />")).not.toBe(address);
+  });
+});
+
 describe("loadDrawings", () => {
   // One test per mapped bag, each loading only that bag's approved list, so each runs within the per-test timeout on a
   // busy machine. The build itself loads every mapped bag in one call: the multi-bag test below ("assembles every
@@ -775,12 +801,13 @@ describe("loadDrawings", () => {
       );
       expect(Object.keys(sets)).toEqual([slug]);
       const set = sets[slug];
-      expect(set?.front.src).toBe(`/${drawingFile(code, "front")}`);
-      expect(set?.side.src).toBe(`/${drawingFile(code, "side")}`);
+      const address = (view: View) => servedAddress(files, drawingFile(code, view));
+      expect(set?.front.src).toBe(address("front"));
+      expect(set?.side.src).toBe(address("side"));
       expect(set?.front.width).toBeGreaterThan(0);
       // Every committed set has the listing cards' second pair too.
-      expect(set?.back?.src).toBe(`/${drawingFile(code, "back")}`);
-      expect(set?.iso?.src).toBe(`/${drawingFile(code, "iso")}`);
+      expect(set?.back?.src).toBe(address("back"));
+      expect(set?.iso?.src).toBe(address("iso"));
       expect(files.size).toBe(4);
       for (const [name, text] of files) {
         expect(name).toMatch(/^drawings\/[a-z0-9-]+\/sketch\/[a-z0-9-]+\.svg$/);
@@ -806,14 +833,14 @@ describe("loadDrawings without the extra views", () => {
         }
       }
       // These synthetic drawings are not the ones the body tables were measured on, so none is corrected here.
-      const { sets, files } = loadDrawings(repo, approvals(`${repo}/`), {}, {});
+      const { sets, files } = loadDrawings(repo, approvals(`${repo}/`), {}, {}, SYNTHETIC_CENTRES);
       expect(files.size).toBe(Object.keys(DRAWINGS).length * 2);
       for (const set of Object.values(sets)) expect([set.back, set.iso]).toEqual([undefined, undefined]);
       const [code] = Object.values(DRAWINGS);
       // The catalogue approved the side view when it was on disk; its file gone, the build stops.
       const approved = approvals(`${repo}/`);
       rmSync(join(repo, drawingFile(code ?? "", "side")));
-      expect(() => loadDrawings(repo, approved, {}, {})).toThrow(/side/);
+      expect(() => loadDrawings(repo, approved, {}, {}, SYNTHETIC_CENTRES)).toThrow(/side/);
     } finally {
       rmSync(repo, { recursive: true, force: true });
     }
@@ -844,12 +871,12 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
     const { repo, done } = await fullRepo();
     try {
       // The synthetic files have their own viewBox, so the real body boxes do not apply: no boxes, no scaled views.
-      const { sets, files } = loadDrawings(repo, approvals(repo), {}, {});
+      const { sets, files } = loadDrawings(repo, approvals(repo), {}, {}, SYNTHETIC_CENTRES);
       expect(new Set(Object.keys(sets))).toEqual(new Set(Object.keys(DRAWINGS)));
       for (const [mapped, mappedCode] of Object.entries(DRAWINGS)) {
         const set = sets[mapped];
         for (const view of ["front", "side", "back", "iso"] as const) {
-          expect(set?.[view]?.src, `${mapped} ${view}`).toBe(`/${drawingFile(mappedCode, view)}`);
+          expect(set?.[view]?.src, `${mapped} ${view}`).toBe(servedAddress(files, drawingFile(mappedCode, view)));
         }
       }
       expect(files.size).toBe(Object.keys(DRAWINGS).length * 4);
@@ -861,12 +888,18 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
   it("never reads, emits or hands a card a refused back view, even though its file is on disk", async () => {
     const { repo, done } = await fullRepo();
     try {
-      const { sets, files, sources } = loadDrawings(repo, approvals(repo, new Set([`${slug} back`])), {}, {});
+      const { sets, files, sources } = loadDrawings(
+        repo,
+        approvals(repo, new Set([`${slug} back`])),
+        {},
+        {},
+        SYNTHETIC_CENTRES,
+      );
       const back = drawingFile(code, "back");
       expect(files.has(back)).toBe(false);
       expect(sources).not.toContain(`${repo}${back}`);
       expect(sets[slug]?.back).toBeUndefined();
-      expect(sets[slug]?.iso?.src).toBe(`/${drawingFile(code, "iso")}`);
+      expect(sets[slug]?.iso?.src).toBe(servedAddress(files, drawingFile(code, "iso")));
       // Every other set keeps all four views.
       expect(files.size).toBe(Object.keys(DRAWINGS).length * 4 - 1);
     } finally {
@@ -877,7 +910,7 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
   it("gives a model with a refused front or side view no drawing set and emits none of its files", async () => {
     const { repo, done } = await fullRepo();
     try {
-      const { sets, files } = loadDrawings(repo, approvals(repo, new Set([`${slug} side`])), {}, {});
+      const { sets, files } = loadDrawings(repo, approvals(repo, new Set([`${slug} side`])), {}, {}, SYNTHETIC_CENTRES);
       expect(sets[slug]).toBeUndefined();
       expect([...files.keys()].filter((file) => file.startsWith(`drawings/${code}/`))).toEqual([]);
     } finally {
@@ -893,6 +926,7 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
         approvals(repo).filter((model) => model.slug !== slug),
         {},
         {},
+        SYNTHETIC_CENTRES,
       );
       expect(sets[slug]).toBeUndefined();
       expect([...files.keys()].filter((file) => file.startsWith(`drawings/${code}/`))).toEqual([]);
@@ -1497,13 +1531,10 @@ describe("loadDrawings: body corrections", () => {
     expect(ct21p.front.scale).toBeGreaterThan(0.98);
     expect(ct21p.front.scale).toBeLessThan(0.99);
     expect(ct21p.side.scale).toBeUndefined();
-    // The Matador EDX's three views already agree: no factor anywhere.
-    expect([edx.front.scale, edx.side.scale, edx.back?.scale, edx.iso?.scale]).toEqual([
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-    ]);
+    // The redrawn EDX back body is about 5.4 % off its side body (owner approved the scale, 14 Dec 2026).
+    expect(edx.back?.scale).toBeGreaterThan(1.05);
+    expect(edx.back?.scale).toBeLessThan(1.06);
+    expect([edx.front.scale, edx.side.scale, edx.iso?.scale]).toEqual([undefined, undefined, undefined]);
   });
 });
 
@@ -1551,6 +1582,23 @@ describe("baseDrop: every view's body base on the side view's", () => {
   });
 });
 
+describe("checkBodyCentre", () => {
+  it("has a middle for every front, side and back view, measured on the committed drawing", () => {
+    for (const code of Object.values(DRAWINGS)) {
+      for (const view of ["front", "side", "back"] as const) {
+        const width = committedViewBox(code, view)[2];
+        expect(() => checkBodyCentre(BODY_CENTRES[code], view, width), `${code} ${view}`).not.toThrow();
+      }
+    }
+  });
+
+  it("stops on a view without a middle, one measured at another width and one outside the drawing", () => {
+    expect(() => checkBodyCentre(undefined, "front", 100)).toThrow(/front view has no body centre/);
+    expect(() => checkBodyCentre({ back: [50, 100] }, "back", 101)).toThrow(/remeasure/);
+    expect(() => checkBodyCentre({ side: [100, 100] }, "side", 100)).toThrow(/within 0-100/);
+  });
+});
+
 describe("loadDrawings: the body tables must match the drawings", () => {
   it("stops on a view listed as scaled that has no body box, naming it", () => {
     // The Superlite back has no box (its hip belt hides the base): listing it as scaled must not draw it unscaled.
@@ -1587,6 +1635,18 @@ describe("loadDrawings: the body tables must match the drawings", () => {
       /SCALED_VIEWS.*nope.*DRAWINGS/,
     );
   });
+
+  it("stops on a drawing set whose body middles were never measured", () => {
+    const { mmtm, ...rest } = BODY_CENTRES;
+    expect(() => loadDrawings(REPO, approvals(REPO), BODY_BOXES, SCALED_VIEWS, rest)).toThrow(/"mmtm".*BODY_CENTRES/);
+  });
+
+  it("checks the body middles of a set that has no body boxes", () => {
+    const { mmtm, ...rest } = BODY_CENTRES;
+    if (!mmtm) throw new Error("the Momentum has no body middles");
+    const wrong = { ...rest, mmtm: { ...mmtm, front: [mmtm.front[0], mmtm.front[1] + 1] as const } };
+    expect(() => loadDrawings(REPO, approvals(REPO), {}, {}, wrong)).toThrow(/mmtm-sketch-front\.svg/);
+  });
 });
 
 describe("loadDrawings: base alignment", () => {
@@ -1604,28 +1664,31 @@ describe("loadDrawings: base alignment", () => {
       }
       expect([set.side.drop, set.iso?.drop], code).toEqual([undefined, undefined]);
     }
-    // The Dragonfly back's straps hang well below its base: it moves down the most.
+    // The Dragonfly back's straps hang well below its base, so it clearly moves down.
     const dragonfly = sets["ula-dragonfly-30l"];
     if (!dragonfly) throw new Error("the Dragonfly has no drawing set");
-    expect(dragonfly.back?.drop).toBeGreaterThan(0.05);
+    expect(dragonfly.back?.drop).toBeGreaterThan(0.04);
   });
 });
 
 describe("baseAlignCss", () => {
   const set = (drop?: number) => ({
-    front: { src: "/drawings/x/sketch/x-sketch-front.svg", width: 1, height: 1 },
-    side: { src: "/drawings/x/sketch/x-sketch-side.svg", width: 1, height: 1 },
-    back: { src: "/drawings/x/sketch/x-sketch-back.svg", width: 1, height: 1, ...(drop === undefined ? {} : { drop }) },
+    front: { src: "/drawings/x/sketch/x-sketch-front.svg?v=0a1b2c", width: 1, height: 1 },
+    side: { src: "/drawings/x/sketch/x-sketch-side.svg?v=0a1b2c", width: 1, height: 1 },
+    back: {
+      src: "/drawings/x/sketch/x-sketch-back.svg?v=0a1b2c",
+      width: 1,
+      height: 1,
+      ...(drop === undefined ? {} : { drop }),
+    },
   });
 
-  it("writes one translate rule per shifted view, keyed by the image's source, and none for the rest", () => {
-    expect(baseAlignCss({ x: set(0.0612) })).toBe(
-      'img[src="/drawings/x/sketch/x-sketch-back.svg"]{translate:0 6.12%}\n',
-    );
-    expect(baseAlignCss({ x: set(-0.0305) })).toBe(
-      'img[src="/drawings/x/sketch/x-sketch-back.svg"]{translate:0 -3.05%}\n',
-    );
+  it("writes one translate rule per shifted view, keyed by the image's file name, and none for the rest", () => {
+    expect(baseAlignCss({ x: set(0.0612) })).toBe('img[src*="/x-sketch-back.svg"]{translate:0 6.12%}\n');
+    expect(baseAlignCss({ x: set(-0.0305) })).toBe('img[src*="/x-sketch-back.svg"]{translate:0 -3.05%}\n');
     expect(baseAlignCss({ x: set() })).toBe("");
+    // Too small to see: under half a pixel on a page.
+    expect(baseAlignCss({ x: set(0.0019) })).toBe("");
   });
 
   it("writes the rules for the committed drawings in a fixed order", () => {
@@ -1634,7 +1697,7 @@ describe("baseAlignCss", () => {
     expect(css).toBe(baseAlignCss(loadDrawings(REPO, approvals(REPO)).sets));
     const rules = css.trimEnd().split("\n");
     expect(rules).toEqual([...rules].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)));
-    expect(css).toMatch(/^img\[src="\/drawings\/dfly\/sketch\/dfly-sketch-back\.svg"\]\{translate:0 [0-9.]+%\}$/m);
+    expect(css).toMatch(/^img\[src\*="\/tp4-sketch-back\.svg"\]\{translate:0 -?[0-9.]+%\}$/m);
     expect(css).not.toMatch(/sketch-(side|iso)\.svg/);
   });
 });

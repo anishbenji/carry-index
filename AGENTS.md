@@ -106,7 +106,7 @@ They never wait on that work and never ride along with it.
 - Separate branches and pull requests: an import is never mixed into a feature, refactor or restructure, or the other
   way round.
 - Content is: files under `drawings/<set>/sketch/`; the set's rows in `apps/web/src/drawings.ts` (`DRAWINGS`,
-  `BODY_BOXES`, `SCALED_VIEWS`); the bag's file in `data/bags/` and its catalogue approval, with its sibling sizes'
+  `BODY_BOXES`, `BODY_CENTRES`, `SCALED_VIEWS`); the bag's file in `data/bags/` and its catalogue approval, with its sibling sizes'
   files where the new bag changes them; and the change note.
 - Content is also the rows a new bag needs in `data/sources.yaml`, `data/brands.yaml` and `data/materials.yaml` and
   its line in `data/published-addresses.json`, for that bag only, and that bag's entries in the approved lists: bags and
@@ -166,9 +166,6 @@ that starts "No change to the site." Separate files mean two pull requests never
 - The old Kit Watch page stays the working tool until milestone 7. Do not touch it without asking.
 
 ## Reference: the HTML mock workflow (retired)
-
-`README.md` still describes this retired workflow ("Use this one" page, `design/` layout) until it is rewritten;
-where it disagrees with this file, this file wins.
 
 Until 25 Nov 2026 the site was worked out as single-page HTML mocks in `design/` (`ultra-carry-index-v1…v20`,
 then `carry-journal-vNN.html`), each built by a `design/build/build_vNN.py` script from the previous one, with

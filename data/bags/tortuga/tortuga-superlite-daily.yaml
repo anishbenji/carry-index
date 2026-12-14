@@ -36,7 +36,118 @@ model:
     shows_variant: null
     credit: Carry Journal
     permission: own
-  photos: []
+  photos:
+  - file: "tortuga/t-sd-1"
+    caption: "Black Superlite Daily at an angle, with the top handle and side pocket visible"
+    versions: ["superlite-daily"]
+    alt: "Black Superlite Daily at an angle, with the top handle and side pocket visible"
+    credit_text: "Tortuga, edited"
+    source_page: "https://www.tortugabackpacks.com/products/superlite-daily"
+    edits: "Badge removed, shadows adjusted and blank edges cropped"
+    widths: [640,1264]
+    trim: {"left":0,"right":258}
+    sha256:
+      avif: "761b77728cba5cf51e31a1f2ff8062a95427516106cb48c76a49b7faafcc3591"
+      webp: "2cf9cdd310f20203b87ea576bc15636c085bfb38897c92df770da005cccba4b6"
+      avif_large: "97cb23877430a3f5c0ef396969e35d3fc2c0aa4355270c5046c0c69701b54ca6"
+      webp_large: "e64a6bbbba16a15d2a39622ae56435b57e535c156e1c6b8309e9852bc270c861"
+  - file: "tortuga/t-sd-11"
+    caption: "Superlite Daily with measurement arrows and Tortuga’s table of dimensions, volume and weight"
+    versions: ["superlite-daily"]
+    alt: "Superlite Daily with measurement arrows and Tortuga’s table of dimensions, volume and weight"
+    credit_text: "Tortuga"
+    source_page: "https://www.tortugabackpacks.com/products/superlite-daily"
+    widths: [640,1254]
+    trim: {"left":0,"right":0}
+    sha256:
+      avif: "ea11c173565535474a0846bc5ed5a02f1f49a9ca901637df5b8fe36f3ae776a9"
+      webp: "b3540004dfb4436448dd2e11fbf2c08694d93c5a38514e079d89ca8670a333f6"
+      avif_large: "604f2eeebdc5db7ed68b96549e928095875600ea80becd516250c0eec0fd608e"
+      webp_large: "c2a5fe53db1f1581d2070656cf524f388295fba07a2f19243c5cd958b04cb634"
+  - file: "tortuga/t-sd-8"
+    caption: "Front of the Superlite Daily with stretch pockets on both sides"
+    versions: ["superlite-daily"]
+    alt: "Front of the Superlite Daily with stretch pockets on both sides"
+    credit_text: "Tortuga, edited"
+    source_page: "https://www.tortugabackpacks.com/products/superlite-daily"
+    edits: "Callouts removed and bag centred"
+    widths: [640,1600]
+    trim: {"left":233,"right":226}
+    sha256:
+      avif: "d59cd38b13c80f87df8c6670109f6f43222bbb75b10a96cbc12eb51902d936de"
+      webp: "b34d7211f8844cc66612626baf7f1953e837cae2e717009781f0bbc416779d19"
+      avif_large: "de3aa76bdbf152d19caff941c74396e0f0bfa4ddf298fcfb1e3bdb5e46119ae8"
+      webp_large: "6777a3d84b41801ac427d4fef6737ef0ce95505efe305c12ac6d402ad5b651f3"
+  - file: "tortuga/t-sd-9"
+    caption: "Superlite Daily turned to show the zips along the top and side"
+    versions: ["superlite-daily"]
+    alt: "Superlite Daily turned to show the zips along the top and side"
+    credit_text: "Tortuga, edited"
+    source_page: "https://www.tortugabackpacks.com/products/superlite-daily"
+    edits: "Callouts removed and bag centred"
+    widths: [640,1600]
+    trim: {"left":190,"right":232}
+    sha256:
+      avif: "25e4aa7aa592dc5893dcba4923495316c0217b9c32a8ea51d63ed9474fbb4ed3"
+      webp: "3e183ee23d2d8562d5d10b703316282541060f43d396a6d7995adf9d6d94cd04"
+      avif_large: "57b68eebd75c16904bb2324d535b6f74edd9ab7f0676fc0ec78b2a036ae88cd7"
+      webp_large: "f7772f2463194e8d9d7845524d778e26afee6ff1dcb96f7fff53110563fcbf45"
+  - file: "tortuga/t-sd-7"
+    caption: "Superlite Daily shoulder straps buckled across the padded back panel"
+    versions: ["superlite-daily"]
+    alt: "Superlite Daily shoulder straps buckled across the padded back panel"
+    credit_text: "Tortuga, edited"
+    source_page: "https://www.tortugabackpacks.com/products/superlite-daily"
+    edits: "Callouts removed and bag centred"
+    widths: [640,1600]
+    trim: {"left":223,"right":207}
+    sha256:
+      avif: "0c5457009be7ce5b712bf95662e91514e4a8976182ab1152f0b107bcff64a6ef"
+      webp: "ef467077597f140c1c8fc08d0e934b654de5deb1e1c8b5e4dec9a1556343cbe2"
+      avif_large: "ccfacb9ffcb1ab25ed0e89af4354a117d5126b0e318d1973e8bef74b06b6474a"
+      webp_large: "64bdd451274634c7374902a0807366795f86ce29c5ea9abb5041038ae27530de"
+  - file: "tortuga/t-sd-4"
+    caption: "Front pocket unzipped to show the pale organiser and key clip"
+    versions: ["superlite-daily"]
+    alt: "Front pocket unzipped to show the pale organiser and key clip"
+    credit_text: "Tortuga, edited"
+    source_page: "https://www.tortugabackpacks.com/products/superlite-daily"
+    edits: "Callouts removed and bag centred"
+    widths: [640,1600]
+    trim: {"left":226,"right":223}
+    sha256:
+      avif: "1f355ca9cd97ddbf0cbf92e66237aab366ae52de542a32beaf968dedc26d6490"
+      webp: "7431a1b7fbc267b0f8c2d24b852c6b31e2eb26cd7814497251e08b8b50863873"
+      avif_large: "5d3ff90a39c917481dc37d586f140c1ed76c95ff1c0051751a72e551d60abb91"
+      webp_large: "dd04025ad4f01f4cb38b2adda0f3f6512a2b03237d7a6697a79bb61d3a07b591"
+  - file: "tortuga/t-sd-5"
+    caption: "Superlite Daily open flat with a pale lining and a zipped mesh pocket"
+    versions: ["superlite-daily"]
+    alt: "Superlite Daily open flat with a pale lining and a zipped mesh pocket"
+    credit_text: "Tortuga, edited"
+    source_page: "https://www.tortugabackpacks.com/products/superlite-daily"
+    edits: "Callouts removed and bag centred"
+    widths: [640,1600]
+    trim: {"left":249,"right":256}
+    sha256:
+      avif: "4dc95babf07d04f5c52e7987ad6f9e3424fe3fd48e7c336325cff8120c398b33"
+      webp: "bdddeb7d5ca1e393bb71c5be3ca8a2408d47f5374a00d10aec2d5f68c454a52f"
+      avif_large: "5dde1af6fdfd2f79b73f01e00bbf687f185118a48cfdf7a61df7cd2d32566535"
+      webp_large: "905f8978394aa728fdef2aa1b84c5f4ef99eaef15cb1a51e83068755254e3ac7"
+  - file: "tortuga/t-sd-6"
+    caption: "Pale laptop sleeve open above the shoulder straps of the Superlite Daily"
+    versions: ["superlite-daily"]
+    alt: "Pale laptop sleeve open above the shoulder straps of the Superlite Daily"
+    credit_text: "Tortuga, edited"
+    source_page: "https://www.tortugabackpacks.com/products/superlite-daily"
+    edits: "Callouts removed and bag centred"
+    widths: [640,1600]
+    trim: {"left":183,"right":161}
+    sha256:
+      avif: "b6a48643d35678491319cc6d2d2c979ef8cf859a1e5599d39688fea516d7c734"
+      webp: "eee362af06ebfa7a3258adfd199f5ab53aeae46523e6a5ba91bee5982370c20a"
+      avif_large: "11dbf0c12851407bf67baabd2e2e7b88cd590d60277fc1a4332ea2b61e6d8256"
+      webp_large: "c9dfa4509f9bcadabb198599c64013573181bd4bf574436256ef466f72ced737"
   reviews: []
   sourcing: Based on Tortuga's own pages.
   pitch:

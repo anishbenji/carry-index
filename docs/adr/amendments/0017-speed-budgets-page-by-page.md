@@ -4,7 +4,9 @@
 - **Amends:** the pull-request rows of the [two-speed-budgets amendment](0017-two-speed-budgets-warn.md) to
   [ADR-0017](../0017-budgets.md). Which budgets can warn, every budget number, the page list, the run count and the
   `main` and live rows stay the same.
-- **Amended by:** [the empty-redirects amendment](0017-empty-redirects.md): an empty `_redirects` on both sides matches.
+- **Amended by:** [the empty-redirects amendment](0017-empty-redirects.md) (an empty `_redirects` on both sides
+  matches) and [the base-comparison amendment](0017-speed-budgets-compare-base.md) (a changed page that fails one of
+  the two warnable speed budgets compares against base over five alternating rounds before failing).
 - **Source:** work item #96b
 
 ## Context
@@ -27,7 +29,7 @@ changed one bag's drawings and failed on `/fabrics/ultra`, a page it did not tou
   temp folder and records every served file's SHA-256 along with the text of `_headers`, `_redirects` and the emitted
   `wrangler.json` (`PUBLIC_SITE`) as a single-line v2 JSON output, capped at 100,000 bytes.
 - **After the runs.** `bun run lighthouse --base-site <file>` checks each measured page over all three runs: every
-  request must stay on the site origin, be recorded by Lighthouse as HTTP 200 and finish without redirecting, carry no query string, resolve
+  request must stay on the site origin, be recorded by Lighthouse as HTTP 200 and finish without redirecting, carry no query string (since 14 Dec 2026, approved by the owner: other than a drawing's own `?v=` version), resolve
   to the same single file on both sides with the same SHA-256 (matching the received body and including the page's own
   HTML), and `_redirects`, `wrangler.json` and `_headers` must match.
 - **Shared CSP.** Because one `Content-Security-Policy` carries every page's inline hashes, `_headers` is compared as

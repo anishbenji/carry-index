@@ -12,7 +12,6 @@ import { chartLayout, chartSlotCss } from "../src/chart.ts";
 import { pagePath } from "../src/content-routes.ts";
 import { shortAddressRules } from "../src/directory.ts";
 import { drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
-import { photoRules } from "../src/photos.ts";
 import type { renderBody } from "../src/render.tsx";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
 import { baseAlignCss, listingGeometryCss, loadDrawings } from "./drawings.ts";
@@ -366,8 +365,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       const drawingRules = baseAlignCss(drawings.sets);
       const bagCss =
         bagSheet?.type === "asset"
-          ? bagStylesheet(text(bagSheet.source), drawingRules, maxBuilds(catalogue.models)) +
-            photoRules(catalogue.models)
+          ? bagStylesheet(text(bagSheet.source), drawingRules, maxBuilds(catalogue.models))
           : undefined;
       const allowed = new Set(options.allowedScripts ?? []);
       if (allowed.has("controls")) {

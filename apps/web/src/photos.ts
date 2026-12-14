@@ -17,7 +17,7 @@ export function photoClass(trim: Trim): string {
   return `pw-${width} px-${position}`;
 }
 
-/** Independent 1% palettes cap the shared stylesheet, however many photos the catalogue carries. */
+/** The rules these bags' photos use; a bag page's sheet takes its own bag's alone. 1% palettes cap them. */
 export function photoRules(models: readonly PublicModel[]): string {
   const widths = new Set<number>();
   const positions = new Set<number>();
@@ -40,9 +40,12 @@ export function photoRules(models: readonly PublicModel[]): string {
   );
 }
 
-/** Phone crops still paint the square source at the full tile height. */
+/**
+ * Phone crops still paint the square source at the full tile height. A photo without a caption is a caption row taller,
+ * too little to change which file a browser picks.
+ */
 export function photoSizes(): string {
-  return "(min-width: 900px) 187px, min(calc((100vw - 2.5rem - 4px) * 0.78), 22rem)";
+  return "(min-width: 900px) 187px, min(78vw - 2.15rem, 22rem)";
 }
 
 /** Membership uses the same ordered versions as the native card radios. */
@@ -68,9 +71,8 @@ export function photoGroups(model: PublicModel, builds: readonly { slug: string 
     });
     credits.set(key, credit);
     const suffix = photo.tile_label.split(" · ").slice(1).join(" · ");
-    if (suffix && !/^(36L shown|Tortuga[’']s rounded figures)$/.test(suffix))
-      throw new Error(`Unrecognised photo note on ${model.slug}`);
-    const note = /(?:^| · )(36L shown|Tortuga[’']s rounded figures)$/.exec(photo.tile_label)?.[1] ?? "";
+    if (suffix && suffix !== "36L shown") throw new Error(`Unrecognised photo note on ${model.slug}`);
+    const note = photo.tile_label.endsWith("36L shown") ? "36L shown" : "";
     return { photo, versions: versions.join(" "), first: first.join(" "), note };
   });
   const sources = [...credits.values()];
@@ -95,8 +97,10 @@ function photoPaneRules(models: readonly PublicModel[]): string {
       ? ':is(.card:has(.bsw input[value="1"]:checked),.card:not(:has(.bsw input:checked)))'
       : `.card:has(.bsw input[value="${n}"]:checked)`;
   const indices = Array.from({ length: max }, (_, i) => i + 1);
+  // The drawings need the phone panel's full height, so a photo without a caption grows into its caption's row there.
   return (
-    "@supports selector(:has(*)){.media-col [data-pv]{display:none}.photo-label{display:none}.photo-note{display:inline}" +
+    "@supports selector(:has(*)){.media-col [data-pv]{display:none}.photo-label,.photo-caption:not(:has(.photo-note)){display:none}.photo-note{display:inline}" +
+    ".media li:not(:has(.photo-note)){--ph:calc(min(78cqw, 22rem) + 2.0625rem)}" +
     indices.map((n) => `${chosen(n)} [data-pv~="${n}"]{display:var(--pd)}`).join("") +
     indices.map((n) => `${chosen(n)} .media-col[data-empty~="${n}"]`).join(",") +
     "{--md:block;--mh:0px;--photos:none;--credit:none;--dh:17.75rem}" +

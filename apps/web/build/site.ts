@@ -6,6 +6,7 @@ import { drawingScales } from "../src/drawing-scale.ts";
 import type { DrawingSet } from "../src/drawings.ts";
 import { LANDING_DESCRIPTION } from "../src/landing.ts";
 import { makerLine } from "../src/listing-view.ts";
+import { photoRules } from "../src/photos.ts";
 import type { StaticPage } from "../src/render.tsx";
 import { BACKPACKS_FILE, BAGS_FILE, bagFile, HOME_FILE, LISTING_FILE, NOT_FOUND_FILE } from "../src/routes.ts";
 import { listingRanks } from "../src/view.ts";
@@ -414,8 +415,8 @@ const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0
 
 /**
  * Renders every page into its document with its stylesheet (`sheetFor`): the shared one (`css`), the bag pages'
- * `bagCss` and the listing's `listingCss` when given (a page whose sheet is not given takes the next larger one that
- * is, or else the shared one). `_headers` cannot give a page its own policy, and the 404 page is served for every
+ * `bagCss` with the bag's own photo rules after it, and the listing's `listingCss` when given (a page whose sheet is not
+ * given takes the next larger one that is, or else the shared one). `_headers` cannot give a page its own policy, and the 404 page is served for every
  * unknown path, so the site has one CSP hash set: the hashes of the emitted stylesheets and of the inline boot
  * snippets. A page that renders a unit label (`usesUnits`) takes `inlineScript`, the full boot snippet; with
  * `themeScript` given, every other page takes that instead (ADR-0015 amendment, 2026-11-30), and with `listingScript`
@@ -424,8 +425,8 @@ const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0
  * smaller sheet has every class of a selector in a rule only a larger sheet has (it would lose that rule). Writes
  * `_headers` with that policy and `_redirects` with the short-address rules. Fails if a stylesheet is over the CSS budget
  * (the listing sheet holds every rule, so it is the whole site's CSS). Returns the sheets as pages are given them, by
- * name, so the size check can measure them. The two shared sheets bound their per-page variants with optional note
- * rules still present.
+ * name, so the size check can measure them; `bag` is the one with the longest photo rules. The two shared sheets bound
+ * their per-page variants with optional note rules still present.
  */
 export function assembleSite(options: {
   pages: readonly PageSpec[];
@@ -509,7 +510,11 @@ export function assembleSite(options: {
   }
   // The sheets given, smallest first, as built (with the note extras) and as pages get them.
   const whole: Partial<Record<SheetName, string>> = { shared: options.css };
-  if (options.bagCss !== undefined) whole.bag = options.bagCss;
+  // Each bag page's own photo rules, once each and the longest first: "" is a bag without photos.
+  const bagPhotoRules = [
+    ...new Set(options.pages.flatMap(({ page }) => (page.kind === "bag" ? [photoRules([page.model])] : []))),
+  ].sort((a, b) => b.length - a.length);
+  if (options.bagCss !== undefined) whole.bag = options.bagCss + (bagPhotoRules[0] ?? "");
   if (options.listingCss !== undefined) whole.listing = options.listingCss;
   const ladder = SHEETS.filter((name) => whole[name] !== undefined);
   const hasHome = options.pages.some(({ page }) => page.kind === "home");
@@ -533,6 +538,7 @@ export function assembleSite(options: {
   for (const name of ladder) {
     served.set(name, name === "shared" ? lite : ofPage(whole[name] as string));
   }
+  const bagBase = ofPage(options.bagCss ?? "");
   /** The sheet a page gets: its own, else the next larger one given, else the shared one. */
   const sheetOf = (page: StaticPage): SheetName =>
     ladder.find((name) => SHEETS.indexOf(name) >= SHEETS.indexOf(sheetFor(page))) ?? "shared";
@@ -580,7 +586,14 @@ export function assembleSite(options: {
   const site = {
     // Explicit bag, listing and home sheets must each be used when they are given.
     styles: [
-      ...new Set([...served].filter(([name]) => name !== "notes" && name !== "shared").map(([, css]) => sha256(css))),
+      ...new Set(
+        [...served]
+          .filter(([name]) => name !== "notes" && name !== "shared")
+          .flatMap(([name, css]) =>
+            name === "bag" && bagPhotoRules.length > 0 ? bagPhotoRules.map((rules) => bagBase + rules) : [css],
+          )
+          .map(sha256),
+      ),
     ],
     scripts: [...new Set(snippets.map(sha256))].sort(byCodeUnit),
   };
@@ -614,11 +627,13 @@ export function assembleSite(options: {
             ? homeCss
             : large && largeListCss !== undefined
               ? largeListCss
-              : sheet !== "shared"
-                ? (served.get(sheet) as string)
-                : needsNoteExtras(body)
-                  ? optionalNotes(notes, body)
-                  : optionalNotes(lite, body),
+              : sheet === "bag" && spec.page.kind === "bag"
+                ? bagBase + photoRules([spec.page.model])
+                : sheet !== "shared"
+                  ? (served.get(sheet) as string)
+                  : needsNoteExtras(body)
+                    ? optionalNotes(notes, body)
+                    : optionalNotes(lite, body),
       };
       const snippet =
         options.listingScript !== undefined && hasListingSurface(body)

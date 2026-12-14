@@ -143,7 +143,7 @@ export function galleryOf(
   for (const photo of gallery)
     photo.tile_label = [
       versions.length > 1 ? photo.versions.map((v) => v.name).join(" / ") : "",
-      /^(?:36L shown|Tortuga[’']s rounded figures)$/.test(photo.caption) ? photo.caption : "",
+      photo.caption === "36L shown" ? photo.caption : "",
     ]
       .filter(Boolean)
       .join(" · ");

@@ -71,24 +71,24 @@ export type BodyBox = readonly [top: number, bottom: number, viewBox: ViewBox];
  */
 export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>> = {
   cicada: {
-    side: [68, 1002.5, [980, 1234, 782, 1032]],
-    front: [88, 1040, [43, 38, 722, 1070]],
-    back: [92, 1004.5, [43, 1196, 850, 1073]],
+    side: [57, 1002, [980, 1234, 782, 1032]],
+    front: [56.5, 921, [43, 108, 722, 934]],
+    back: [64.5, 1008, [43, 1196, 850, 1073]],
   },
   cp2: {
-    side: [101, 1176.5, [1353, 1357, 819, 1188]],
-    front: [84, 1159.5, [215, 97, 840, 1172]],
-    back: [102, 1177, [209, 1356, 854, 1190]],
+    side: [101, 1177.5, [1353, 1357, 819, 1188]],
+    front: [84.5, 1159.5, [215, 97, 840, 1172]],
+    back: [100.5, 1178, [209, 1356, 854, 1190]],
   },
   cpp2: {
-    side: [26, 908, [1472, 1319, 710, 930]],
-    front: [64, 944.5, [388, 227, 644, 966]],
-    back: [71.5, 941, [325, 1287, 768, 964]],
+    side: [59, 905.5, [1472, 1319, 710, 930]],
+    front: [62, 934, [388, 227, 644, 966]],
+    back: [65, 946, [325, 1287, 768, 964]],
   },
   "cpp2-20": {
-    side: [39, 936, [1451, 1240, 706, 953]],
-    front: [38, 933.5, [267, 129, 668, 949]],
-    back: [58, 951, [256, 1224, 684, 964]],
+    side: [40.5, 931, [1451, 1240, 706, 953]],
+    front: [42.5, 929.5, [267, 129, 668, 949]],
+    back: [57, 941, [256, 1224, 684, 964]],
   },
   ct15l: {
     side: [83.5, 981.5, [1548, 1285, 593, 993]],
@@ -111,24 +111,24 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     back: [76, 1003.5, [265, 1231, 749, 1062]],
   },
   ctb26: {
-    side: [23, 969.5, [1462, 176, 681, 1026]],
-    front: [13, 984.5, [1450, 1302, 697, 1001]],
-    back: [12.5, 975.5, [317, 1304, 772, 1011]],
+    side: [22, 909.5, [1462, 207, 681, 962]],
+    front: [28.5, 972, [1450, 1302, 697, 1001]],
+    back: [31, 961, [317, 1304, 772, 1011]],
   },
   dfly: {
-    side: [61.5, 1086, [1483, 73, 691, 1099]],
-    front: [84.5, 1101.5, [317, 52, 690, 1114]],
-    back: [134.5, 1050.5, [416, 1196, 600, 1130]],
+    side: [13.5, 886.5, [1483, 247, 691, 927]],
+    front: [132.5, 1106, [317, 52, 690, 1114]],
+    back: [98, 879, [416, 1365, 600, 961]],
   },
   dfly36: {
-    side: [65, 1769, [2477, 2190, 995, 1798]],
-    front: [179.5, 1931, [512, 34, 1193, 1962]],
-    back: [53.5, 1762, [518, 2197, 1184, 1792]],
+    side: [57.5, 1652, [2477, 2232, 995, 1682]],
+    front: [57, 1659.5, [566, 156, 1086, 1690]],
+    back: [35.5, 1636.5, [518, 2197, 1184, 1792]],
   },
   edx: {
-    side: [65, 1327, [117, 1670, 961, 1340]],
-    front: [74, 1291.5, [132, 213, 910, 1303]],
-    back: [65, 1376, [1349, 1674, 907, 1389]],
+    side: [62, 1306, [117, 1670, 961, 1340]],
+    front: [69.5, 1269, [132, 213, 910, 1303]],
+    back: [34, 1257.5, [1349, 1674, 907, 1389]],
   },
   mmtm: {
     side: [155, 2272, [2121, 2418, 1254, 2300]],
@@ -137,46 +137,98 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
   },
   slite: { side: [41.5, 1058, [1385, 1265, 854, 1090]], front: [86, 1105, [257, 74, 782, 1118]] },
   slited: {
-    side: [69.5, 1096, [1334, 1213, 900, 1108]],
-    front: [82, 1108, [290, -9, 761, 1121]],
-    back: [64, 1093, [311, 1188, 744, 1137]],
+    side: [68, 1099.5, [1334, 1213, 900, 1108]],
+    front: [70.5, 1096.5, [290, -9, 761, 1121]],
+    back: [47.5, 1003, [311, 1217, 744, 1078]],
   },
   tp4: {
-    side: [57, 1014, [1442, 1242, 739, 1034]],
-    front: [44, 983, [302, 186, 706, 996]],
-    back: [56.5, 996, [296, 1261, 719, 1009]],
+    side: [55, 1013.5, [1442, 1242, 739, 1034]],
+    front: [44, 984, [302, 186, 706, 996]],
+    back: [54.5, 997, [296, 1261, 719, 1009]],
   },
   "tp4-35": {
-    side: [33, 1223.5, [1353, 1452, 865, 1242]],
-    front: [31, 1222.5, [179, 93, 870, 1235]],
-    back: [43, 1253, [175, 1423, 875, 1265]],
+    side: [33, 1219.5, [1353, 1452, 865, 1242]],
+    front: [30, 1221, [179, 93, 870, 1235]],
+    back: [46.5, 1249.5, [175, 1423, 875, 1265]],
   },
   wlh30: {
-    side: [12, 1012, [1451, 1248, 730, 1024]],
-    front: [13, 1016, [322, 158, 677, 1028]],
-    back: [12.5, 1011, [289, 1278, 749, 1024]],
+    side: [13, 1012, [1451, 1248, 730, 1024]],
+    front: [11.5, 1017, [322, 158, 677, 1028]],
+    back: [9.5, 1013.5, [289, 1278, 749, 1024]],
   },
 };
+
+/** Where a view's width or depth line is centred: `[centre, width]`, the body's middle and the viewBox's width it was
+ * measured on, in units from the viewBox's left edge. */
+export type BodyCentre = readonly [centre: number, width: number];
+
+/**
+ * The middle of the bag's body in each front, side and back view, measured on 13 Dec 2026 halfway between the body's
+ * widest left and right edges. Side pockets count as body. Grab handles, shoulder straps, buckles, zip pulls, bungee
+ * cords and hip belts do not; a side view's body runs from the back panel's padding to the front panel. Kept apart from
+ * `BODY_BOXES` because the Superlite back has a middle but, its base hidden, no box.
+ */
+export const BODY_CENTRES: Readonly<Record<string, Readonly<Record<"front" | "side" | "back", BodyCentre>>>> = {
+  cicada: { front: [341, 722], side: [291.5, 782], back: [435.5, 850] },
+  cp2: { front: [436, 840], side: [280.5, 819], back: [414.5, 854] },
+  cpp2: { front: [313, 644], side: [267.5, 710], back: [383.5, 768] },
+  "cpp2-20": { front: [333, 668], side: [233, 706], back: [343.5, 684] },
+  ct15l: { front: [346, 693], side: [368.5, 593], back: [338, 675] },
+  ct15p: { front: [345.5, 692], side: [376, 608], back: [338, 674] },
+  ct21l: { front: [346, 693], side: [371.5, 599], back: [350.5, 698] },
+  ct21p: { front: [370.5, 742], side: [394, 638], back: [378, 749] },
+  ctb26: { front: [363, 697], side: [446.5, 681], back: [383, 772] },
+  dfly: { front: [355.5, 690], side: [417.5, 691], back: [289.5, 600] },
+  dfly36: { front: [544.5, 1086], side: [491, 995], back: [556, 1184] },
+  edx: { front: [455, 910], side: [539, 961], back: [453.5, 907] },
+  mmtm: { front: [721.5, 1444], side: [517, 1254], back: [777.5, 1554] },
+  slite: { front: [375.5, 782], side: [242, 854], back: [553.5, 1042] },
+  slited: { front: [387, 761], side: [632, 900], back: [388, 744] },
+  tp4: { front: [353, 706], side: [234.5, 739], back: [349, 719] },
+  "tp4-35": { front: [434.5, 870], side: [285.5, 865], back: [438, 875] },
+  wlh30: { front: [338.5, 677], side: [224.5, 730], back: [370, 749] },
+};
+
+/**
+ * Throws unless the set has a middle for this `view`, measured on a drawing of this width and inside it. The ¾ view has
+ * no width line, so needs none.
+ */
+export function checkBodyCentre(
+  centres: Partial<Record<View, BodyCentre>> | undefined,
+  view: View,
+  width: number,
+): void {
+  if (view === "iso") return;
+  const centre = centres?.[view];
+  if (!centre) throw new Error(`the ${view} view has no body centre in BODY_CENTRES`);
+  if (centre[1] !== width) {
+    throw new Error(`the ${view} view's body centre was measured at width ${centre[1]}, not ${width}: remeasure it`);
+  }
+  if (!(centre[0] > 0 && centre[0] < width)) {
+    throw new Error(`the ${view} view's body centre ${centre[0]} must lie within 0-${width}`);
+  }
+}
 
 /**
  * The views drawn taller or shorter by their body factor (`bodyScale`), as the owner approved on 29 Nov 2026: 13 views,
  * the 11 that differ from their side view by 2 % or more, plus the CT21 Plus front (1.6 % since its redraw, approved 7 Dec 2026) and
  * the CT15 Lite front (1.9 %; the CT15 Plus front's drawing). Every other boxed view agrees within 2 % and keeps its size.
+ * The City Pack Pro 2's front and back left the list with their redraw of Dec 2026 (0.8 % and 0.4 %).
  * A view listed here must have a box in `BODY_BOXES`, or the build stops.
  */
 export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
-  cicada: ["back"],
-  cpp2: ["front", "back"],
+  cicada: ["back"], // 4.1 % since the redraw of Dec 2026.
   ct15l: ["front"],
   ct15p: ["front"],
   ct21l: ["back"],
   ct21p: ["front", "back"],
   ctb26: ["front", "back"],
   dfly: ["front", "back"],
-  dfly36: ["front"], // 6.2 %, with the bag on 7 Dec 2026.
+  dfly36: ["back"], // 6.1 % since the redraw of Dec 2026.
+  edx: ["back"], // 5.4 % since the redraw of Dec 2026.
   mmtm: ["back"], // 2.2 %, with the bag on 7 Dec 2026.
   slite: ["front"],
-  slited: ["back"], // 2.4 %, with the bag on 7 Dec 2026.
+  slited: ["back"], // 5.0 % since the redraw of Dec 2026.
   tp4: ["front"],
 };
 

@@ -1,13 +1,20 @@
-import { closeSync, mkdtempSync, openSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { closeSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { readPhotos } from "../../../pipeline/src/catalogue.ts";
+import type { LighthousePage, RunMetrics } from "../lighthouse.ts";
 import {
   answersOk,
+  builtPageExists,
+  COMPARE_BASE_PORT,
+  COMPARE_DEADLINE_MS,
+  COMPARE_ROUNDS,
   chromeFlags,
   collectArgs,
   collectFailureLines,
+  compareCollectArgs,
+  comparePageWithBase,
   evaluatePage,
   lhciEnv,
   liveBuildProblems,
@@ -21,8 +28,10 @@ import {
   receivedBodyProblems,
   redactUrls,
   runsByPage,
+  safeUrl,
   speedBudgetMode,
   waitForOk,
+  warnableFailures,
   warningAnnotation,
 } from "../lighthouse.ts";
 import type { LiveClock } from "../live-size.ts";
@@ -45,13 +54,17 @@ import { REPO_ROOT } from "./root.ts";
  * - `--base-url https://<host> --built <folder>`: measures the live site at that origin instead (the deploy workflow,
  *   after a deploy). Just before the runs, each measured page and each file its built HTML names in a `src` must be
  *   that built folder's file; just after, those again and every same-origin request the runs made, before or after
- *   the largest paint, with no query string, a 200 and the built file's size in the run (`liveBuildProblems`,
+ *   the largest paint, with no query string but a drawing's own version, a 200 and the built file's size in the run (`liveBuildProblems`,
  *   `loadedRequests`), or the command fails: the result belongs to that build only. Those fetches are the live site's
  *   readiness check, each bounded by `LIVE_REQUEST_TIMEOUT_MS`; before the runs only, a file an edge still serves from
  *   the previous release is asked for again within `LIVE_FRESH_WINDOW_MS`.
- * - `--warn-speed-budgets main|live` or `--base-site <file>`: downgrades only text-led LCP minus TTFB and content-page
- *   TBT to warnings (all pages for `main`/`live`, or per-page when loaded files, `_redirects`, config and normalized
- *   `_headers` match `<file>`; docs/adr/amendments/0017-speed-budgets-page-by-page.md). Every other check fails.
+ * - `--warn-speed-budgets main|live` or `--base-site <file> [--base-root <dir>]`: downgrades only text-led LCP minus
+ *   TTFB and content-page TBT to warnings (all pages for `main`/`live`, or per-page when loaded files, `_redirects`,
+ *   config and normalized `_headers` match `<file>`; docs/adr/amendments/0017-speed-budgets-page-by-page.md). With
+ *   `--base-root <dir>`, if a changed page fails one of those two budgets on the first pass, the runner starts the base
+ *   folder's `e2e/serve.ts` on port 8829 and runs five alternating paired rounds within a single 15-minute deadline;
+ *   the budget fails only if the PR median still misses the budget and is more than 20 ms above the base median
+ *   (docs/adr/amendments/0017-speed-budgets-compare-base.md). Every other check still fails from the first pass.
  *
  *   The live photo bag still fails at 300 ms for LCP minus TTFB.
  *
@@ -60,22 +73,23 @@ import { REPO_ROOT } from "./root.ts";
  * Either way, every Lighthouse run uses `../lighthouse-config.ts` (`collectArgs`): only the four categories the gate
  * reads, and the SHA-256 of every response body Chromium received. After the runs each same-origin body must be its
  * built file's, byte for byte (`receivedBodyProblems`; the built folder, or locally `apps/web/dist/client`, which the
- * sealed build is copied from), or a photo the bag rows list (its hash, within its size cap), or the command fails; so must the robots.txt and each page's `X-Robots-Tag` the
- * SEO score read, and every header the built `_headers` sets on each page. Error reporting is off in every run,
- * whatever this machine once opted into. Every line it prints has its control characters and workflow command markers
- * escaped (`printable`) and names a URL by its origin, and its path only when that is a measured page or a file of
- * the built site (`safeUrl`, `redactUrls`): they come from the measured site. For the same reason Lighthouse CI's own
- * output goes to `lhci.log` in the reports folder, never to the log: when it fails, only its last lines are shown, and
- * in CI none (`collectFailureLines`).
+ * sealed build is copied from), or a photo the bag rows list (its hash, within its size cap), or the command fails; so
+ * must the robots.txt and each page's `X-Robots-Tag` the SEO score read, and every header the built `_headers` sets on
+ * each page. Error reporting is off in every run, whatever this machine once opted into. Every line it prints has its
+ * control characters and workflow command markers escaped (`printable`) and names a URL by its origin, and its path only
+ * when that is a measured page or a file of the built site (`safeUrl`, `redactUrls`): they come from the measured site.
+ * For the same reason Lighthouse CI's own output goes to `lhci.log` in the reports folder, never to the log: when it
+ * fails, only its last lines are shown locally, and in CI only a fixed reason matched from known Lighthouse/launcher
+ * errors with the matched measured page and finished-load count (`collectFailureLines`, never raw log text).
  *
  * Lighthouse CI runs with only the environment it needs (`lhciEnv`) and never reads a `lighthouserc` (`collectArgs`),
  * so no setting inherited from another project can change how it runs. Chromium is `CHROME_PATH` when set and not
- * blank, else Playwright's, with its sandbox on except on a GitHub-hosted Linux runner, and able to reach the measured
- * origin only (`chromeFlags`); robots.txt is fetched from that origin, bounded (`lighthouse-config.ts`). The reports go
- * to a temp folder, removed when every check passes and kept (its path printed) when one fails. Ctrl-C or SIGTERM
- * cancels the request in flight and every later one (the readiness probes and the live checks), interrupts Lighthouse
- * CI's whole process group (`spawnGroup`), so each Lighthouse closes its Chromium, kills what is left of the group
- * after `COLLECT_GRACE_MS`, and stops the local server before the command exits; an interrupted command never passes.
+ * blank, else Playwright's, with its sandbox on except on a GitHub-hosted Linux runner, and able to reach only the
+ * measured origin(s) (`chromeFlags`); robots.txt is fetched from that origin, bounded (`lighthouse-config.ts`). The
+ * reports go to a temp folder, removed when every check passes and kept (its path printed) when one fails. Ctrl-C or
+ * SIGTERM cancels the request in flight and every later one (the readiness probes and the live checks), interrupts Lighthouse CI's whole process group (`spawnGroup`), so each Lighthouse closes its Chromium, kills
+ * what is left of the group after `COLLECT_GRACE_MS`, and stops any local server before the command exits; an
+ * interrupted command never passes.
  */
 const LOCAL_PORT = 8828;
 /** The folder `e2e/serve.ts` seals and serves locally. */
@@ -92,6 +106,52 @@ function portIsFree(port: number): Promise<boolean> {
   });
 }
 
+interface LocalServer {
+  readonly gone: Promise<number>;
+  exitCode(): number | undefined;
+  died(): string | undefined;
+  kill(): void;
+  stop(): Promise<void>;
+}
+
+/** Starts `repoRoot`'s `e2e/serve.ts` on `port` and tracks its exit so a dead server fails waits and runs at once. */
+function startLocalServer(repoRoot: string, port: number): LocalServer {
+  const proc = Bun.spawn(["bun", join(repoRoot, "e2e", "serve.ts"), String(port)], {
+    cwd: repoRoot,
+    stdio: ["ignore", "ignore", "inherit"],
+  });
+  let exitedCode: number | undefined;
+  void proc.exited.then((code) => {
+    exitedCode = code;
+  });
+  let stopping: Promise<void> | undefined;
+  return {
+    gone: proc.exited,
+    exitCode: () => exitedCode,
+    died: () =>
+      proc.exitCode !== null || proc.signalCode !== null ? String(proc.exitCode ?? proc.signalCode) : undefined,
+    kill() {
+      proc.kill();
+    },
+    stop() {
+      stopping ??= (async () => {
+        proc.kill();
+        await proc.exited;
+      })();
+      return stopping;
+    },
+  };
+}
+
+function readReports(dir: string): ReturnType<typeof runsByPage> {
+  const results = join(dir, ".lighthouseci");
+  return runsByPage(
+    readdirSync(results)
+      .filter((file) => /^lhr-.*\.json$/.test(file))
+      .map((name) => ({ name, lhr: JSON.parse(readFileSync(join(results, name), "utf8")) as unknown })),
+  );
+}
+
 const parsed = parseLighthouseArgs(process.argv.slice(2));
 if (!parsed.ok) {
   console.error(parsed.error);
@@ -99,6 +159,7 @@ if (!parsed.ok) {
 }
 const live = parsed.live;
 const warnReason = parsed.warnReason;
+const baseRoot = live === undefined ? parsed.baseRoot : undefined;
 const liveServerResponseRule = liveServerResponseRuleApplies(parsed);
 const photos = readPhotos(REPO_ROOT);
 const pages = pagesToMeasure(live !== undefined, photos);
@@ -118,21 +179,11 @@ if (live === undefined && !(await portIsFree(LOCAL_PORT))) {
 
 const started = Date.now();
 const base = live ?? `http://127.0.0.1:${LOCAL_PORT}`;
-const server =
-  live === undefined
-    ? Bun.spawn(["bun", join(REPO_ROOT, "e2e", "serve.ts"), String(LOCAL_PORT)], {
-        cwd: REPO_ROOT,
-        stdio: ["ignore", "ignore", "inherit"],
-      })
-    : undefined;
-/** The local server's exit code once it has exited, so a dead server fails the wait at once. */
-let serverExit: number | undefined;
-void server?.exited.then((code) => {
-  serverExit = code;
-});
-const serverGone = server?.exited ?? new Promise<number>(() => {});
+const server = live === undefined ? startLocalServer(REPO_ROOT, LOCAL_PORT) : undefined;
+let baseServer: LocalServer | undefined;
 
 let collect: GroupProcess | undefined;
+let compareCollect: GroupProcess | undefined;
 let interrupted: NodeJS.Signals | undefined;
 /** Aborted on an interrupt: cancels the local readiness probe and the live checks, the one in flight included. */
 const stop = new AbortController();
@@ -141,7 +192,9 @@ for (const signal of ["SIGINT", "SIGTERM"] as const) {
     interrupted = signal;
     stop.abort(new Error(`stopped by ${signal}`));
     collect?.interrupt();
+    compareCollect?.interrupt();
     server?.kill();
+    baseServer?.kill();
   });
 }
 
@@ -162,26 +215,89 @@ async function requireLiveBuild(
   throw new Error(`the live site is not the build in ${parsed.built} ${when}, so this result is not that build's`);
 }
 
-/** Waits up to `seconds` in all for the local server to answer `url` with 200; throws as soon as it exits. */
-function waitForLocal(url: string, seconds: number): Promise<boolean> {
+/** Waits up to `seconds` in all for `target` to answer `url` with 200; throws as soon as it exits. */
+function waitForServer(
+  url: string,
+  seconds: number,
+  target: LocalServer,
+  label: string,
+  extraCheck?: () => void,
+): Promise<boolean> {
   return waitForOk(url, seconds, {
     now: Date.now,
-    probe: (target, timeoutMs) => answersOk(target, AbortSignal.any([stop.signal, AbortSignal.timeout(timeoutMs)])),
+    probe: (targetUrl, timeoutMs) =>
+      answersOk(targetUrl, AbortSignal.any([stop.signal, AbortSignal.timeout(timeoutMs)])),
     sleep: async (ms) => {
-      await Promise.race([Bun.sleep(ms), serverGone]);
+      await Promise.race([Bun.sleep(ms), target.gone]);
     },
     check: () => {
       if (interrupted !== undefined) throw new Error(`stopped by ${interrupted}`);
-      if (serverExit !== undefined) throw new Error(`the local server exited with ${serverExit} before it answered`);
+      const code = target.exitCode();
+      if (code !== undefined) throw new Error(`the ${label} server exited with ${code} before it answered`);
+      extraCheck?.();
     },
   });
+}
+
+/** Runs `lhci collect` in `dir`, logging to `lhci.log`; with `timeoutMs`, interrupts and settles the group on expiry. */
+async function runCollect(
+  dir: string,
+  args: readonly string[],
+  chrome: string,
+  setActive: (proc: GroupProcess) => void,
+  timeoutMs?: number,
+): Promise<void> {
+  if (interrupted !== undefined) throw new Error(`stopped by ${interrupted}`);
+  if (timeoutMs !== undefined && timeoutMs <= 0) {
+    throw new Error("comparison timed out after 15 minutes");
+  }
+  const logPath = join(dir, "lhci.log");
+  const log = openSync(logPath, "w");
+  let proc: GroupProcess;
+  try {
+    // Not spawnSync: the signal handlers above must be able to run, and stop it, while it works.
+    proc = spawnGroup(join(REPO_ROOT, "node_modules", ".bin", "lhci"), args, {
+      cwd: dir,
+      env: lhciEnv(process.env, chrome),
+      stdio: ["ignore", log, log],
+    });
+    setActive(proc);
+  } finally {
+    closeSync(log);
+  }
+  let timedOut = false;
+  let settleOnTimeout: Promise<boolean> | undefined;
+  const timer =
+    timeoutMs !== undefined
+      ? setTimeout(() => {
+          timedOut = true;
+          proc.interrupt();
+          settleOnTimeout = proc.settle(COLLECT_GRACE_MS);
+        }, timeoutMs)
+      : undefined;
+  let collected: number | NodeJS.Signals;
+  try {
+    collected = await proc.exited;
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+    if (settleOnTimeout !== undefined) await settleOnTimeout;
+  }
+  if (interrupted !== undefined) throw new Error(`stopped by ${interrupted}`);
+  if (timedOut) throw new Error("comparison timed out after 15 minutes");
+  if (collected !== 0) {
+    for (const line of collectFailureLines(readFileSync(logPath, "utf8"), process.env, pages)) console.error(line);
+    throw new Error(`lhci collect exited with ${collected}`);
+  }
 }
 
 let status = 1;
 const work = mkdtempSync(join(tmpdir(), "carry-lighthouse-"));
 try {
   const first = pages[0];
-  if (live === undefined && (first === undefined || !(await waitForLocal(`${base}${first.path}`, 60)))) {
+  if (
+    server !== undefined &&
+    (first === undefined || !(await waitForServer(`${base}${first.path}`, 60, server, "local")))
+  ) {
     throw new Error(`${base}${first?.path ?? "/"} did not answer within 60 s`);
   }
   console.log(`lighthouse: ${live === undefined ? "the sealed build, served locally" : "the live site"} at ${base}`);
@@ -191,37 +307,16 @@ try {
   console.log("lighthouse: running Lighthouse CI; its output goes to lhci.log in the reports folder");
   // Imported only here: loading Playwright is slow on a cold runner, and a bad argument must exit before it.
   const chrome = process.env.CHROME_PATH?.trim() || (await import("@playwright/test")).chromium.executablePath();
-  // A signal that came while Playwright loaded found no collector to stop: it must not start one now.
-  if (interrupted !== undefined) throw new Error(`stopped by ${interrupted}`);
-  const logPath = join(work, "lhci.log");
-  const log = openSync(logPath, "w");
-  try {
-    // Not spawnSync: the signal handlers above must be able to run, and stop it, while it works.
-    collect = spawnGroup(join(REPO_ROOT, "node_modules", ".bin", "lhci"), collectArgs(base, flags, pages), {
-      cwd: work,
-      env: lhciEnv(process.env, chrome),
-      stdio: ["ignore", log, log],
-    });
-  } finally {
-    closeSync(log);
-  }
-  const collected = await collect.exited;
-  if (interrupted !== undefined) throw new Error(`stopped by ${interrupted}`);
-  if (collected !== 0) {
-    for (const line of collectFailureLines(readFileSync(logPath, "utf8"), process.env)) console.error(line);
-    throw new Error(`lhci collect exited with ${collected}`);
-  }
+  await runCollect(work, collectArgs(base, flags, pages), chrome, (proc) => {
+    collect = proc;
+  });
   // A server that died during the runs leaves reports of error pages; refuse them.
-  if (server !== undefined && (server.exitCode !== null || server.signalCode !== null)) {
-    throw new Error(`the local server exited (${server.exitCode ?? server.signalCode}) during the runs`);
+  const serverDied = server?.died();
+  if (serverDied !== undefined) {
+    throw new Error(`the local server exited (${serverDied}) during the runs`);
   }
 
-  const results = join(work, ".lighthouseci");
-  const runs = runsByPage(
-    readdirSync(results)
-      .filter((file) => /^lhr-.*\.json$/.test(file))
-      .map((name) => ({ name, lhr: JSON.parse(readFileSync(join(results, name), "utf8")) as unknown })),
-  );
+  const runs = readReports(work);
   if (live !== undefined || process.env.LIGHTHOUSE_DIAGNOSTICS_SMOKE === "1") {
     const confirmedAt = process.env.LIGHTHOUSE_GATE_CONFIRMED_AT;
     // Diagnostics are logging only: a fault in them must never change the gate's verdict.
@@ -236,7 +331,7 @@ try {
       );
     }
   }
-  // Pages that match can still show a newer release's drawing, which keeps its URL; check what the runs loaded.
+  // Pages that match can still load a newer release's script or drawing; check what the runs loaded.
   const allRuns = [...runs.values()].flat();
   await requireLiveBuild("after the runs", loadedRequests(allRuns));
   const siteDir = live === undefined ? LOCAL_BUILT : parsed.built;
@@ -248,17 +343,179 @@ try {
   if (headLoaded && !headLoaded.ok) {
     console.log("lighthouse: pull request build could not be snapshotted; the two speed budgets will fail as today");
   }
-  const failures: string[] = [];
-  const warnings: string[] = [];
+
+  interface PageOutcome {
+    page: LighthousePage;
+    runs: readonly RunMetrics[];
+    mode: ReturnType<typeof speedBudgetMode>;
+    result: ReturnType<typeof evaluatePage>;
+    warnableFailed: ReturnType<typeof warnableFailures>;
+    compared: boolean;
+  }
+  const outcomes: PageOutcome[] = [];
   for (const page of pages) {
     const pageRuns = runs.get(new URL(page.path, base).href) ?? [];
     const mode = speedBudgetMode(page, pageRuns, base, baseSnapshot, headSnapshot, warnReason);
     if (mode.note) console.log(printable(`lighthouse: ${page.name} (${page.path}): ${mode.note}`));
-    const result = evaluatePage(page, pageRuns, siteDir, { warnReason: mode.warnReason, live: liveServerResponseRule });
+    const opts = { warnReason: mode.warnReason, live: liveServerResponseRule };
+    const result = evaluatePage(page, pageRuns, siteDir, opts);
     for (const line of result.lines) console.log(printable(line));
-    failures.push(...result.failures);
-    warnings.push(...result.warnings);
+    outcomes.push({
+      page,
+      runs: pageRuns,
+      mode,
+      result,
+      warnableFailed: warnableFailures(page, pageRuns, opts),
+      compared: false,
+    });
   }
+
+  const candidates = outcomes.filter((o) => o.warnableFailed.length > 0);
+  if (
+    candidates.length > 0 &&
+    baseRoot !== undefined &&
+    baseSnapshot !== undefined &&
+    headSnapshot !== undefined &&
+    live === undefined &&
+    interrupted === undefined
+  ) {
+    const compareDeadline = Date.now() + COMPARE_DEADLINE_MS;
+    const remainingMs = (): number => compareDeadline - Date.now();
+    try {
+      const baseBuilt = join(baseRoot, "apps", "web", "dist", "client");
+      const baseServe = join(baseRoot, "e2e", "serve.ts");
+      let baseReady = false;
+      try {
+        baseReady =
+          statSync(baseRoot).isDirectory() && statSync(baseBuilt).isDirectory() && statSync(baseServe).isFile();
+      } catch {
+        baseReady = false;
+      }
+      if (!baseReady) throw new Error("base folder or its built site is unavailable");
+      const basePhotos = readPhotos(baseRoot);
+      const compareTargets: PageOutcome[] = [];
+      for (const candidate of candidates) {
+        if (builtPageExists(baseBuilt, candidate.page.path)) {
+          compareTargets.push(candidate);
+        } else {
+          console.log(
+            printable(
+              `lighthouse: ${candidate.page.name} (${candidate.page.path}) is new (not in base); first-pass failure stands`,
+            ),
+          );
+        }
+      }
+      if (compareTargets.length > 0) {
+        if (!(await portIsFree(COMPARE_BASE_PORT))) {
+          throw new Error(`127.0.0.1:${COMPARE_BASE_PORT} is already in use`);
+        }
+        const baseOrigin = `http://127.0.0.1:${COMPARE_BASE_PORT}`;
+        console.log(
+          printable(
+            `lighthouse: comparing ${compareTargets.length} changed page(s) against base over ${COMPARE_ROUNDS} alternating rounds at ${baseOrigin}`,
+          ),
+        );
+        baseServer = startLocalServer(baseRoot, COMPARE_BASE_PORT);
+        const firstCompare = compareTargets[0] as PageOutcome;
+        const waitSeconds = Math.min(60, Math.max(0, remainingMs() / 1000));
+        const baseUp = await waitForServer(
+          `${baseOrigin}${firstCompare.page.path}`,
+          waitSeconds,
+          baseServer,
+          "base",
+          () => {
+            if (remainingMs() <= 0) throw new Error("comparison timed out after 15 minutes");
+            const prDied = server?.died();
+            if (prDied !== undefined) throw new Error(`the local server exited (${prDied}) before comparison started`);
+          },
+        );
+        if (!baseUp) throw new Error(`base server at ${baseOrigin}${firstCompare.page.path} did not answer in time`);
+        const compareWork = join(work, "compare");
+        mkdirSync(compareWork);
+        const compareFlags = chromeFlags(process.platform, process.env, [base, baseOrigin]);
+        const comparePages = compareTargets.map((o) => o.page);
+        await runCollect(
+          compareWork,
+          compareCollectArgs(base, baseOrigin, compareFlags, comparePages),
+          chrome,
+          (proc) => {
+            compareCollect = proc;
+          },
+          remainingMs(),
+        );
+        const prDiedAfter = server?.died();
+        if (prDiedAfter !== undefined) throw new Error(`the local server exited (${prDiedAfter}) during comparison`);
+        const baseDiedAfter = baseServer.died();
+        if (baseDiedAfter !== undefined) throw new Error(`the base server exited (${baseDiedAfter}) during comparison`);
+        if (remainingMs() <= 0) throw new Error("comparison timed out after 15 minutes");
+
+        const compareRuns = readReports(compareWork);
+        const expectedUrls = new Set(
+          comparePages.flatMap((page) => [new URL(page.path, base).href, new URL(page.path, baseOrigin).href]),
+        );
+        for (const url of compareRuns.keys()) {
+          if (!expectedUrls.has(url)) {
+            throw new Error(`comparison collected an unexpected URL (${safeUrl(url, siteDir)})`);
+          }
+        }
+        const prCompareAll: RunMetrics[] = [];
+        const baseCompareAll: RunMetrics[] = [];
+        for (const page of comparePages) {
+          const prList = compareRuns.get(new URL(page.path, base).href) ?? [];
+          const baseList = compareRuns.get(new URL(page.path, baseOrigin).href) ?? [];
+          if (prList.length !== COMPARE_ROUNDS || baseList.length !== COMPARE_ROUNDS) {
+            throw new Error(
+              `${page.name} (${page.path}) comparison produced ${prList.length} PR and ${baseList.length} base runs, expected ${COMPARE_ROUNDS} each`,
+            );
+          }
+          prCompareAll.push(...prList);
+          baseCompareAll.push(...baseList);
+        }
+        const prBodyProblems = receivedBodyProblems(siteDir, base, prCompareAll, photos);
+        const baseBodyProblems = receivedBodyProblems(baseBuilt, baseOrigin, baseCompareAll, basePhotos);
+        for (const problem of [...prBodyProblems, ...baseBodyProblems]) console.error(printable(problem));
+        if (prBodyProblems.length > 0 || baseBodyProblems.length > 0) {
+          throw new Error("a comparison run received a response that is not its build's file");
+        }
+        if (remainingMs() <= 0) throw new Error("comparison timed out after 15 minutes");
+
+        for (const outcome of compareTargets) {
+          const prList = compareRuns.get(new URL(outcome.page.path, base).href) ?? [];
+          const baseList = compareRuns.get(new URL(outcome.page.path, baseOrigin).href) ?? [];
+          const judged = comparePageWithBase(outcome.page, outcome.runs, prList, baseList, siteDir, {
+            warnReason: outcome.mode.warnReason,
+            live: liveServerResponseRule,
+          });
+          for (const line of judged.lines) console.log(printable(line));
+          outcome.result = judged;
+          outcome.compared = true;
+        }
+      }
+    } catch (error) {
+      if (interrupted !== undefined) throw error;
+      console.error(
+        printable(
+          redactUrls(
+            `lighthouse: comparison against base failed (${error instanceof Error ? error.message : String(error)}); first-pass failure stands`,
+          ),
+        ),
+      );
+    } finally {
+      if (compareCollect !== undefined && !(await compareCollect.settle(COLLECT_GRACE_MS))) {
+        console.error(
+          `lighthouse: comparison Lighthouse CI processes were still running ${COLLECT_GRACE_MS / 1000} s after stopping; killed`,
+        );
+      }
+      compareCollect = undefined;
+      if (baseServer !== undefined) {
+        await baseServer.stop();
+        baseServer = undefined;
+      }
+    }
+  }
+
+  const failures = outcomes.flatMap((o) => o.result.failures);
+  const warnings = outcomes.flatMap((o) => o.result.warnings);
   for (const warning of warnings) {
     console.warn(printable(warning));
     if (process.env.GITHUB_ACTIONS === "true") console.log(warningAnnotation(warning));
@@ -268,27 +525,38 @@ try {
   if (interrupted !== undefined) throw new Error(`stopped by ${interrupted}`);
   status = failures.length === 0 ? 0 : 1;
   const elapsed = Math.round((Date.now() - started) / 1000);
-  const summaryReason = warnReason ?? (baseSnapshot !== undefined ? "identical-to-base" : undefined);
+  const hasComparedWarnings = outcomes.some((o) => o.compared && o.result.warnings.length > 0);
+  const hasUnchangedWarnings = outcomes.some((o) => !o.compared && o.result.warnings.length > 0);
+  const summaryLabel =
+    warnReason !== undefined
+      ? WARN_REASON_LABELS[warnReason]
+      : hasComparedWarnings && hasUnchangedWarnings
+        ? "unchanged from base or within 20 ms of base"
+        : hasComparedWarnings
+          ? "within 20 ms of base"
+          : baseSnapshot !== undefined
+            ? WARN_REASON_LABELS["identical-to-base"]
+            : undefined;
   const summary =
     failures.length > 0
       ? `${failures.length} check(s) failed${warnings.length > 0 ? ` (${warnings.length} speed-budget warning(s))` : ""}`
-      : warnings.length > 0 && summaryReason !== undefined
-        ? `passed with ${warnings.length} speed-budget warning(s) (${WARN_REASON_LABELS[summaryReason]})`
+      : warnings.length > 0 && summaryLabel !== undefined
+        ? `passed with ${warnings.length} speed-budget warning(s) (${summaryLabel})`
         : "every check passed";
   console.log(`lighthouse: ${summary} in ${elapsed} s`);
 } catch (error) {
   console.error(printable(redactUrls(`lighthouse: ${error instanceof Error ? error.message : String(error)}`)));
 } finally {
   // Lighthouse CI exits at once on SIGINT; its Lighthouse processes take a moment to close their Chromium first.
-  if (collect !== undefined && interrupted !== undefined && !(await collect.settle(COLLECT_GRACE_MS))) {
-    console.error(
-      `lighthouse: Lighthouse CI's processes were still running ${COLLECT_GRACE_MS / 1000} s after ${interrupted}; killed`,
-    );
+  for (const active of [collect, compareCollect]) {
+    if (active !== undefined && interrupted !== undefined && !(await active.settle(COLLECT_GRACE_MS))) {
+      console.error(
+        `lighthouse: Lighthouse CI's processes were still running ${COLLECT_GRACE_MS / 1000} s after ${interrupted}; killed`,
+      );
+    }
   }
-  if (server !== undefined) {
-    server.kill();
-    await server.exited;
-  }
+  if (baseServer !== undefined) await baseServer.stop();
+  if (server !== undefined) await server.stop();
   if (status === 0 && interrupted === undefined) rmSync(work, { recursive: true, force: true });
   else console.error(`lighthouse: reports kept in ${work}`);
 }

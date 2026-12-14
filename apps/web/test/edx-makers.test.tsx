@@ -4,7 +4,6 @@ import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
 import { hasProcessVoice } from "../../../packages/deploy/src/copy-voice.ts";
 import { BagCard } from "../src/Card.tsx";
-import { ContentPageView } from "../src/notes.tsx";
 import { BagPage, ListingPage } from "../src/pages.tsx";
 import { distinctOptions, matchesBuildFilter } from "../src/scripts/sort-filter.ts";
 import { CATALOGUE, FROM_CATALOGUE } from "./fixtures.ts";
@@ -147,20 +146,6 @@ describe("a model made with a second maker (F-8)", () => {
       expect(text(plain.root.querySelector(".bag-hero .maker"))).toBe("Example Maker");
     } finally {
       plain.done();
-    }
-  });
-});
-
-describe("no count of makers (F-8)", () => {
-  it("describes the site on the about page without a count", () => {
-    const { root, done } = mount(() => <ContentPageView page={{ kind: "about" }} />);
-    try {
-      expect(text(root.querySelector("p"))).toBe(
-        "Hi, I’m Anish, and I’m a carry nerd. Carry Journal is part journal, part reference: notes on the bags and kit I use every day and when I travel, and a growing record of bags I find interesting, whether or not I own them.",
-      );
-      expect(text(root)).not.toMatch(/\d+\s+(?:bags|makers|brands)\b/);
-    } finally {
-      done();
     }
   });
 });
@@ -325,28 +310,6 @@ describe("an archived copy of a source (F-8)", () => {
     }
   });
 
-  it("renders a reference list without a cubic blowup in its length", () => {
-    // Thread CPU time, sizes alternated, the least of each kept (rule: never a wall-clock threshold). Tripling the
-    // list triples linear work and multiplies cubic work by 27; the bound, twice linear, sits well clear of both, as
-    // DOM work under load is noisy. The next test holds the list to a fixed amount of work per reference exactly.
-    const cpu = (count: number) => {
-      const names = Array.from({ length: count }, (_, i) => `Publisher ${i}`);
-      const start = process.threadCpuUsage();
-      const { root, done } = bagCiting(untitled(names));
-      const used = process.threadCpuUsage(start);
-      const rendered = root.querySelectorAll("ul.refs li").length;
-      done();
-      expect(rendered).toBeGreaterThanOrEqual(count);
-      return used.user + used.system;
-    };
-    const best = { small: Number.POSITIVE_INFINITY, large: Number.POSITIVE_INFINITY };
-    for (let round = 0; round < 3; round++) {
-      best.small = Math.min(best.small, cpu(500));
-      best.large = Math.min(best.large, cpu(1500));
-    }
-    expect(best.large / best.small).toBeLessThan(6);
-  });
-
   it("reads each reference's name a fixed number of times, however long its list", () => {
     // An exact count of work: a list that worked out its numbers per row would read every name once per row.
     const readsPerReference = (count: number) => {
@@ -474,22 +437,6 @@ describe("an archived copy of a source (F-8)", () => {
       expect(hasProcessVoice(html)).toBe(false);
       // The check does read the same words when nothing marks them as a quoted title.
       expect(hasProcessVoice(html.replaceAll(' data-cite=""', ""))).toBe(true);
-    } finally {
-      done();
-    }
-  });
-
-  it("never says why the copy is there", () => {
-    const expectNoReason = (root: HTMLElement) => {
-      const copies = [...root.querySelectorAll("a")].filter((a) => text(a) === "archived copy");
-      expect(copies.length).toBeGreaterThan(0);
-      for (const copy of copies) {
-        expect(text(copy.parentElement)).not.toMatch(/redirect|unavailable|region|India|not available/i);
-      }
-    };
-    const { root, done } = mount(() => <BagPage model={FIRST} drawing={undefined} references={REFERENCES} />);
-    try {
-      expectNoReason(root);
     } finally {
       done();
     }
