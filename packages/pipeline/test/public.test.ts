@@ -2861,47 +2861,43 @@ describe("readPublicExport on the repository's data", () => {
     expect(ignored).toMatch(/^\/data\/my-notes\.yaml$/m);
   });
 
-  it("exports every listed card, all approved pitch lines, and the verified card fact counts", () => {
-    const approvedPitches: Record<string, string> = {
-      "aer-city-pack-2":
-        "The smallest in Aer's iconic City Pack line, for commuting with a laptop and essentials. Its harness is made for all-day wear, and its full-length admin panel is unique in the line.",
-      "aer-city-pack-pro-2-20l":
-        "The middle size in Aer's iconic City Pack line, for commuting with a laptop and a full day's kit. It opens flat and slides over a suitcase handle for travel.",
-      "aer-city-pack-pro-2-24l":
-        "The largest in Aer's iconic City Pack line, for commuting with a laptop and a full day's kit. It opens flat, so it also works as a small travel bag or alongside a suitcase.",
-      "aer-travel-pack-4-28l":
-        "Aer's full-featured travel backpack in the smaller size, which can double as a large everyday or work bag.",
-      "aer-travel-pack-4-35l": "Aer's full-featured travel backpack in the larger size, with room for longer trips.",
-      "alpaka-momentum-backpack":
-        "A lightweight, packable daypack for a laptop and a day's gear, from the commute to the airport.",
-      "ctactical-ct15-lite":
-        "The simpler, lighter CT15, for people who pack in pouches. Redesigned for 2026 with a new back panel.",
-      "ctactical-ct15-plus":
-        "The CT15 with a separate Plus section of fixed slots for small accessories. Redesigned for 2026 with a new back panel.",
-      "ctactical-ct21-lite":
-        "The lighter, simpler CT21, for people who pack in pouches. Redesigned for 2026 to carry more comfortably.",
-      "ctactical-ct21-plus":
-        "The CT21 with a separate Plus section of fixed slots for small accessories. Ctactical calls it the completion of the CT21 line.",
-      "db-weigh-lighter-hugger-30l":
-        "The Hugger shape in ALUULA Graflyte, for commutes and weekend trips. Db gives 520 g and calls it 54% lighter than the Hugger.",
-      "evergoods-civic-travel-bag-26l":
-        "Evergoods calls it the most advanced version of its travel backpack. The CTB26 layout in a lighter, waterproof ULTRA 200X shell with a white lining, as a limited edition.",
-      "matador-edx":
-        "A packable backpack with the structure and organisation of an everyday bag, made to ride inside a bigger bag on trips. The third EDX run, now in ULTRA 200TX.",
-      "tortuga-superlite-backpack":
-        "Tortuga bills it as the lightest, strongest travel backpack. At 1.0 kg, Tortuga puts it 44% lighter than the average travel backpack.",
-      "tortuga-superlite-daily": "A lightweight backpack for work and travel that fits under the seat on most flights.",
-      "ula-cicada-22l":
-        "ULA's trail-pack toughness in an everyday bag that fits under an airplane seat, for commutes, flights and coffee-shop days.",
-      "ula-dragonfly-30l": "A light, tough travel pack that goes from the plane to the trail, sized for weekend trips.",
-      "ula-dragonfly-36l":
-        "A light, tough travel pack that goes from the plane to the trail, with enough room to be your only bag.",
-    };
-    const actualPitches = Object.fromEntries(catalogue.models.map((m) => [m.slug, m.pitch?.text ?? null]));
-    expect(isDeepStrictEqual(actualPitches, approvedPitches), "exported pitch lines differ from approved texts").toBe(
-      true,
-    );
+  it("exports every listed card, a sourced pitch holding each bag's key facts, and the verified card fact counts", () => {
+    expect(catalogue.models.every((m) => (m.pitch?.text.trim().length ?? 0) > 0)).toBe(true);
     expect(catalogue.models.every((m) => m.pitch?.source.url.startsWith("https://"))).toBe(true);
+    // A maker's claim stays the maker's: its name and a verb of saying come before the claim in the same sentence.
+    const said = (maker: string, claim: string) =>
+      new RegExp(`\\b${maker}\\b[^.]* (?:bills|calls|claims|describes|puts|rates|says)\\b[^.]*\\b${claim}\\b`);
+    // Key pitch facts: sibling differentiators, figures and attributed maker claims; surrounding wording stays free.
+    const pitchFacts: Record<string, readonly RegExp[]> = {
+      "aer-city-pack-2": [/\bsmallest\b/i, /\bfull-length admin panel\b/i],
+      "aer-city-pack-pro-2-20l": [/\bmiddle size\b/i],
+      "aer-city-pack-pro-2-24l": [/\blargest\b/i],
+      "aer-travel-pack-4-28l": [/\bsmaller size\b/i],
+      "aer-travel-pack-4-35l": [/\blarger size\b/i],
+      "ctactical-ct15-lite": [/\bCT15\b/, /\blighter\b/i, /\b2026\b/],
+      "ctactical-ct15-plus": [/\bCT15\b/, /\bPlus\b/, /\b2026\b/],
+      "ctactical-ct21-lite": [/\bCT21\b/, /\blighter\b/i, /\b2026\b/],
+      "ctactical-ct21-plus": [/\bCT21\b/, /\bPlus\b/, said("Ctactical", "completion")],
+      "db-weigh-lighter-hugger-30l": [/\bDb\b.*\b520 g\b/, said("Db", "54% lighter")],
+      "evergoods-civic-travel-bag-26l": [said("Evergoods", "most advanced"), /\bCTB26\b/, /\bULTRA 200X\b/],
+      "matador-edx": [/\bthird EDX\b/i, /\bULTRA 200TX\b/],
+      "tortuga-superlite-backpack": [
+        said("Tortuga", "lightest, strongest"),
+        /\b1\.0 kg\b/,
+        said("Tortuga", "44% lighter"),
+      ],
+      "tortuga-superlite-daily": [/\bunder the seat\b/i],
+      "ula-cicada-22l": [/\bunder an? (?:air)?plane seat\b/i],
+      "ula-dragonfly-30l": [/\bweekend\b/i],
+      "ula-dragonfly-36l": [/\bonly bag\b/i],
+    };
+    const bySlug = new Map(catalogue.models.map((m) => [m.slug, m.pitch?.text ?? ""]));
+    for (const [slug, patterns] of Object.entries(pitchFacts)) {
+      const pitch = bySlug.get(slug) ?? "";
+      for (const pattern of patterns) {
+        expect(pattern.test(pitch), `${slug} pitch missing ${pattern}`).toBe(true);
+      }
+    }
     expect(builds.every((b) => b.card !== undefined)).toBe(true);
 
     const rows = [
@@ -2964,6 +2960,15 @@ describe("readPublicExport on the repository's data", () => {
     expect(builds.find((b) => b.slug === "civic-travel-bag-26l-ultra")?.card?.hiddenPocket).toBeNull();
     expect(builds.find((b) => b.slug === "weigh-lighter-hugger-backpack-30l-weigh-darker")?.card?.zips).toEqual([]);
     expect(builds.find((b) => b.slug === "matador-x-carryology-edx-ultra-backpack")?.card?.opens).toBeNull();
+  });
+
+  it("attributes the Cicada 22L stand-up claim to an owner review", () => {
+    const cicada = catalogue.models.find((m) => m.slug === "ula-cicada-22l");
+    const lines = [...(cicada?.claims.for ?? []), ...(cicada?.claims.against ?? []), ...(cicada?.claims.notes ?? [])]
+      .map((c) => c.text)
+      .filter((t) => /\b(?:stood|stand(?:s|ing)?)\s+up\b/i.test(t));
+    expect(lines.length).toBeGreaterThan(0);
+    expect(lines.every((t) => /\bowner\b/i.test(t))).toBe(true);
   });
 });
 

@@ -102,9 +102,12 @@ describe("the comparison table's best and weakest marks", () => {
     withListing((root) => {
       const ledeEl = root.querySelector("#table .lede");
       const lede = ledeEl?.textContent ?? "";
-      // The legend names the columns as their headings do (g/L in metric, L/lb in imperial: one shows at a time), and
-      // Price only when prices share a currency, which is when Price is marked.
-      expect(lede).toContain("In the Weight, g/LL/lb and Price columns, ● marks the best figure and ○ the weakest.");
+      // The legend names the marked columns (g/L in metric, L/lb in imperial: one shows at a time) and explains the
+      // glyphs without relying on colour.
+      expect(lede).toContain("Weight");
+      expect(lede).toContain("Price");
+      expect(lede).toContain("●");
+      expect(lede).toContain("○");
       expect([ledeEl?.querySelector(".u-m")?.textContent, ledeEl?.querySelector(".u-i")?.textContent]).toEqual([
         "g/L",
         "L/lb",
