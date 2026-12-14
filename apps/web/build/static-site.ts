@@ -14,7 +14,7 @@ import { shortAddressRules } from "../src/directory.ts";
 import { drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
 import type { renderBody } from "../src/render.tsx";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
-import { baseAlignCss, listingGeometryCss, loadDrawings } from "./drawings.ts";
+import { listingGeometryCss, loadDrawings } from "./drawings.ts";
 import type { LoadedJournal } from "./journal.ts";
 import { journalPages, loadJournal } from "./journal.ts";
 import { CARDS_IN_HTML, isBackpack, LATER_CSS, listingSheetBags, uhmwpeBackpacks } from "./later-cards.ts";
@@ -375,13 +375,10 @@ export function staticSite(options: StaticSiteOptions): Plugin {
           journal.posts.length > 0,
         );
       const css = text(sheet.source);
-      // The listing and bag pages' sheets both take the drawings' base alignment rules and build switch rules; the bag sheet is finished here,
-      // the listing sheet below, once the listing's chart models are known.
-      const drawingRules = baseAlignCss(drawings.sets);
+      // The bag sheet takes the build switch rules here; each bag page appends its own drawing and photo rules in
+      // `assembleSite`. The listing sheet is finished below, once the listing's chart models are known.
       const bagCss =
-        bagSheet?.type === "asset"
-          ? bagStylesheet(text(bagSheet.source), drawingRules, maxBuilds(catalogue.models))
-          : undefined;
+        bagSheet?.type === "asset" ? bagStylesheet(text(bagSheet.source), maxBuilds(catalogue.models)) : undefined;
       const allowed = new Set(options.allowedScripts ?? []);
       if (allowed.has("controls")) {
         allowed.add("controls-bag");

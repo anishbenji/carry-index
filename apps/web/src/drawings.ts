@@ -320,3 +320,41 @@ export function baseDrop(
 
 export type DrawingSet = Record<(typeof VIEWS)[number], Drawing> &
   Partial<Record<(typeof EXTRA_VIEWS)[number], Drawing>>;
+
+/** In percent of the drawn height: a smaller shift moves a sketch by less than half a pixel, and every page pays for it. */
+const SMALLEST_SHIFT = 0.2;
+
+/**
+ * Where the body's base stands in the front view's image, in percent of its height up from its foot. The back view's
+ * line uses it too, up to 0.65 px off its base: exact rules would cost bytes the fullest bag page doesn't have.
+ */
+export function bodyFoot(slug: string, set: DrawingSet): number {
+  const side = BODY_BOXES[DRAWINGS[slug] ?? ""]?.side;
+  if (!side) return 0;
+  const [top, bottom, [, , , height]] = side;
+  return Math.round(((height - bottom) / (bottom - top) / (set.front.scale ?? 1)) * 1e3) / 10;
+}
+
+/**
+ * One bag page's drawing base alignment and height-line lift, appended after the bag stylesheet. Because a bag page
+ * holds one bag's drawings, its rules need no file-name matching or `:has()` selector: `.dh` is its height lines, and
+ * `.v-fs .im img` and `.v-bi .im img` are its front and back sketches (matching neither the side/¾ views nor the
+ * full-screen viewer).
+ */
+export function bagAlignCss(slug: string, set: DrawingSet | undefined): string {
+  if (!set) return "";
+  const rules: string[] = [];
+  const foot = bodyFoot(slug, set);
+  if (foot >= SMALLEST_SHIFT) rules.push(`.dh{bottom:${foot}%}`);
+  for (const [selector, drawing] of [
+    [".v-fs .im img", set.front],
+    [".v-fs .vw:last-child img", set.side],
+    [".v-bi .im img", set.back],
+    [".v-bi .vw:last-child img", set.iso],
+  ] as const) {
+    const percent = Math.round((drawing?.drop ?? 0) * 1e4) / 100;
+    if (!drawing || Math.abs(percent) < SMALLEST_SHIFT) continue;
+    rules.push(`${selector}{translate:0 ${percent}%}`);
+  }
+  return rules.join("");
+}
