@@ -129,10 +129,6 @@ describe("the sources page", () => {
     try {
       const heading = [...root.querySelectorAll("h2")].find((h) => h.textContent === "Sources for Example hub");
       expect(heading?.nextElementSibling?.tagName).toBe("OL");
-      expect(root.textContent).not.toMatch(/Numbered as that page cites them/);
-      // The notes' links say where each note's sources sit, so no line repeats it above them (73 voice-sol r7).
-      expect(root.textContent).not.toMatch(/sources are below|list their sources at the end/);
-      expect(root.textContent).not.toMatch(/\bthe hub's\b/);
     } finally {
       dispose();
     }

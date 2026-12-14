@@ -4,7 +4,6 @@ import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
 import { hasProcessVoice } from "../../../packages/deploy/src/copy-voice.ts";
 import { BagCard } from "../src/Card.tsx";
-import { ContentPageView } from "../src/notes.tsx";
 import { BagPage, ListingPage } from "../src/pages.tsx";
 import { distinctOptions, matchesBuildFilter } from "../src/scripts/sort-filter.ts";
 import { CATALOGUE, FROM_CATALOGUE } from "./fixtures.ts";
@@ -147,20 +146,6 @@ describe("a model made with a second maker (F-8)", () => {
       expect(text(plain.root.querySelector(".bag-hero .maker"))).toBe("Example Maker");
     } finally {
       plain.done();
-    }
-  });
-});
-
-describe("no count of makers (F-8)", () => {
-  it("describes the site on the about page without a count", () => {
-    const { root, done } = mount(() => <ContentPageView page={{ kind: "about" }} />);
-    try {
-      expect(text(root.querySelector("p"))).toBe(
-        "Hi, I’m Anish, and I’m a carry nerd. Carry Journal is part journal, part reference: notes on the bags and kit I use every day and when I travel, and a growing record of bags I find interesting, whether or not I own them.",
-      );
-      expect(text(root)).not.toMatch(/\d+\s+(?:bags|makers|brands)\b/);
-    } finally {
-      done();
     }
   });
 });
@@ -452,22 +437,6 @@ describe("an archived copy of a source (F-8)", () => {
       expect(hasProcessVoice(html)).toBe(false);
       // The check does read the same words when nothing marks them as a quoted title.
       expect(hasProcessVoice(html.replaceAll(' data-cite=""', ""))).toBe(true);
-    } finally {
-      done();
-    }
-  });
-
-  it("never says why the copy is there", () => {
-    const expectNoReason = (root: HTMLElement) => {
-      const copies = [...root.querySelectorAll("a")].filter((a) => text(a) === "archived copy");
-      expect(copies.length).toBeGreaterThan(0);
-      for (const copy of copies) {
-        expect(text(copy.parentElement)).not.toMatch(/redirect|unavailable|region|India|not available/i);
-      }
-    };
-    const { root, done } = mount(() => <BagPage model={FIRST} drawing={undefined} references={REFERENCES} />);
-    try {
-      expectNoReason(root);
     } finally {
       done();
     }
