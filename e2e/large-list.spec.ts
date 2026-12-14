@@ -266,15 +266,26 @@ for (const [how, late, near] of [
       await expect(full(page)).toHaveCount(30);
       const left = cards(page).nth(26);
       const top = () => left.locator("h3").evaluate((el) => Math.round(el.getBoundingClientRect().top));
-      await left.locator("h3").evaluate(async (el) => {
-        const frame = () => new Promise((done) => requestAnimationFrame(done));
-        while (el.getBoundingClientRect().top > innerHeight / 2) {
-          scrollBy({ top: innerHeight / 3, behavior: "instant" });
-          await frame();
-          await frame();
+      await left.evaluate(async (last) => {
+        const tick = () =>
+          new Promise((done) => {
+            requestAnimationFrame(done);
+            setTimeout(done, 250);
+          });
+        for (const card of document.querySelectorAll(".cards > .card")) {
+          card.scrollIntoView({ block: "start", behavior: "instant" });
+          const until = performance.now() + 5_000;
+          do {
+            if (performance.now() > until) throw new Error(`${card.id} was not drawn in 5 s`);
+            await tick();
+          } while (!card.firstElementChild?.checkVisibility({ contentVisibilityAuto: true }));
+          if (card === last) break;
         }
+        scrollBy({ top: -innerHeight / 3, behavior: "instant" });
       });
-      await expect.poll(() => page.evaluate(() => String(history.state))).toContain("place");
+      await expect
+        .poll(() => page.evaluate(() => Math.abs(Number(String(history.state).split(";")[3]) - scrollY)))
+        .toBeLessThan(1);
       const before = await top();
       await page.goto("about:blank");
       if (late) {
