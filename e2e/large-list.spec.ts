@@ -242,52 +242,65 @@ test("a link to a bag the HTML leaves out opens on its full card", async ({ page
   await expect(page.locator(`#${id} h3`)).toBeInViewport();
 });
 
-for (const late of [false, true]) {
-  test(`a reader who comes back to the list is on the later bag they left${late ? ", with a slow script" : ""}`, async ({
-    page,
-  }) => {
-    const served = await site.serve(page);
-    // Log via console instead of page.evaluate, which Chromium counts as user input and cancels return.
-    await page.addInitScript(() => {
-      let returning = false;
-      const watch = () => {
-        const at = document.documentElement?.dataset.js?.includes("#place;") ?? false;
-        if (returning && !at) console.log("put back");
-        else requestAnimationFrame(watch);
-        returning = at;
-      };
-      watch();
-    });
-    await page.goto("/backpacks");
-    await expect(full(page)).toHaveCount(30);
-    const left = cards(page).nth(26);
-    const top = () => left.locator("h3").evaluate((el) => Math.round(el.getBoundingClientRect().top));
-    // Scroll down step by step; jumping past undrawn cards skips place-saving.
-    await left.locator("h3").evaluate(async (el) => {
-      const frame = () => new Promise((done) => requestAnimationFrame(done));
-      while (el.getBoundingClientRect().top > innerHeight / 2) {
-        scrollBy({ top: innerHeight / 3, behavior: "instant" });
-        await frame();
-        await frame();
-      }
-    });
-    await expect.poll(() => page.evaluate(() => String(history.state))).toContain("place");
-    const before = await top();
-    await page.goto("about:blank");
-    if (late) {
-      served.hold("script");
+for (const [how, late, near] of [
+  ["", false, false],
+  [", with a slow script", true, false],
+  [", when the browser puts the page near it", false, true],
+] as const) {
+  test(
+    `a reader who comes back to the list is on the later bag they left${how}`,
+    near ? { tag: "@once" } : {},
+    async ({ page }) => {
+      const served = await site.serve(page);
       await page.addInitScript(() => {
-        HTMLImageElement.prototype.decode = () => new Promise(() => {});
+        let returning = false;
+        const watch = () => {
+          const at = document.documentElement?.dataset.js?.includes("#place;") ?? false;
+          if (returning && !at) console.log("put back");
+          else requestAnimationFrame(watch);
+          returning = at;
+        };
+        watch();
       });
-    }
-    const back = page.waitForEvent("console", (said) => said.text() === "put back");
-    await page.goBack();
-    await back;
-    served.release();
-    await expect(full(page)).toHaveCount(30, { timeout: 4_000 });
-    // Allow <=12 px: Chromium's own scroll restore can land up to 9 px off and controls leave it.
-    await expect.poll(async () => Math.abs((await top()) - before)).toBeLessThanOrEqual(12);
-  });
+      await page.goto("/backpacks");
+      await expect(full(page)).toHaveCount(30);
+      const left = cards(page).nth(26);
+      const top = () => left.locator("h3").evaluate((el) => Math.round(el.getBoundingClientRect().top));
+      await left.locator("h3").evaluate(async (el) => {
+        const frame = () => new Promise((done) => requestAnimationFrame(done));
+        while (el.getBoundingClientRect().top > innerHeight / 2) {
+          scrollBy({ top: innerHeight / 3, behavior: "instant" });
+          await frame();
+          await frame();
+        }
+      });
+      await expect.poll(() => page.evaluate(() => String(history.state))).toContain("place");
+      const before = await top();
+      await page.goto("about:blank");
+      if (late) {
+        served.hold("script");
+        await page.addInitScript(() => {
+          HTMLImageElement.prototype.decode = () => new Promise(() => {});
+        });
+      }
+      if (near)
+        await page.addInitScript(() => {
+          history.scrollRestoration = "manual";
+          const to = Number(String(history.state).split(";")[3]) - 100;
+          const put = () => {
+            scrollTo({ top: to, behavior: "instant" });
+            if (Math.abs(scrollY - to) > 1) requestAnimationFrame(put);
+          };
+          if (to > 0) put();
+        });
+      const back = page.waitForEvent("console", (said) => said.text() === "put back");
+      await page.goBack();
+      await back;
+      served.release();
+      await expect(full(page)).toHaveCount(30, { timeout: 4_000 });
+      await expect.poll(async () => Math.abs((await top()) - before)).toBeLessThanOrEqual(12);
+    },
+  );
 }
 
 test.describe("in a browser without scroll anchoring", () => {
