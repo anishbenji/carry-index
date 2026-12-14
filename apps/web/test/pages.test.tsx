@@ -68,6 +68,21 @@ describe("HomePage drawing approval", () => {
       done();
     }
   });
+
+  it("links a bag with several versions to the version it shows", () => {
+    const bag = ct21();
+    const other = { ...fixture, slug: "ct21-lite-other", name: "Other", weightGrams: fixture.weightGrams + 100 };
+    const { root, done } = mount(() => (
+      <HomePage models={[{ ...bag, builds: [other, ...bag.builds] }]} backpacks={false} />
+    ));
+    try {
+      expect(root.querySelector('.line a[href^="/bags/"]')?.getAttribute("href")).toBe(
+        "/bags/ctactical-ct21-lite#v-ct21-lite-ultra200x",
+      );
+    } finally {
+      done();
+    }
+  });
 });
 
 describe("SiteLayout", () => {
@@ -1068,19 +1083,19 @@ describe("body corrections on the drawings", () => {
     }
   });
 
-  it("sizes the bag page's sketches to 180 px, a corrected view by its factor, with its own aspect ratio", () => {
+  it("sizes the bag page's sketches' bodies to 160 px, a corrected view by its factor, with its own aspect ratio", () => {
     const model = CATALOGUE.models[0];
     if (!model) throw new Error("fixture has no model");
     for (const [drawing, front] of [
-      [DRAWING, ["135", "180"]],
-      [SCALED, ["142", "189"]],
+      [DRAWING, ["120", "160"]],
+      [SCALED, ["126", "168"]],
     ] as const) {
       const { root, done } = mount(() => <BagPage model={model} drawing={drawing} {...FROM_CATALOGUE} />);
       try {
         const imgs = [...root.querySelectorAll(".draw img")];
         expect(imgs.map((img) => [img.getAttribute("width"), img.getAttribute("height")])).toEqual([
           front,
-          ["54", "180"],
+          ["48", "160"],
         ]);
       } finally {
         done();

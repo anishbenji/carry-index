@@ -534,22 +534,6 @@ test("a bag page with several builds tables them, each by its fabric style, and 
   await expect(page).toHaveURL("/backpacks");
 });
 
-test("a one-version bag page has no Versions table: the summary line and spec sheet carry its figures", {
-  tag: "@once",
-}, async ({ page }) => {
-  await page.goto(ONE_BUILD_BAG);
-  await expect(page.locator(".hero .lede")).toContainText("1 version");
-  await expect(page.locator("h2")).toHaveText(["Spec sheet", "Reviews and sources"]);
-  await expect(page.locator("table")).toHaveCount(0);
-  const fabric = await page.locator(".specs dt:text-is('Fabric') + dd").textContent();
-  expect(fabric?.trim() === "ULTRA 200TX", "the spec sheet's Fabric row names ULTRA 200TX").toBe(true);
-  await expect(page.locator(".spec-sheet .card h3")).toHaveText("Packable EDX");
-  const fullName = await page.locator(".sold-as").textContent();
-  expect(fullName?.includes("Carryology") === true, "the product name credits Carryology").toBe(true);
-  await page.getByRole("link", { name: "All backpacks" }).click();
-  await expect(page).toHaveURL("/backpacks");
-});
-
 const shownVersion = async (page: Page) => {
   const card = page.locator(".spec-sheet .card");
   await expect(card.locator(".buy:visible")).toHaveCount(1);

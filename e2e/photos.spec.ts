@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { DRAWINGS } from "../apps/web/src/drawings.ts";
+import { BODY_BOXES, DRAWINGS } from "../apps/web/src/drawings.ts";
 import { drawingPaint, paintedPixel } from "./drawing-paint.ts";
 import { PHOTO_PAGE, syntheticGallery } from "./photos-fixture.ts";
 import { gotoReady, oneColumn, watch } from "./ready.ts";
@@ -242,7 +242,10 @@ test("every live bag keeps labels and dimensions eight pixels inside the drawing
   page,
 }) => {
   test.setTimeout(120_000);
-  for (const slug of Object.keys(DRAWINGS)) {
+  for (const [slug, code] of Object.entries(DRAWINGS)) {
+    // A back view with no box is drawn at the side view's size, so its body's base is taken to stand where the side's does.
+    const body = BODY_BOXES[code]?.back ?? BODY_BOXES[code]?.side;
+    if (!body) throw Error(`${slug}: no body box`);
     for (const width of [320, 360, 380, 390, 430, 1280]) {
       await openAtWidth(page, `/bags/${slug}`, width);
       const draw = page.locator("div.card .draw");
@@ -276,15 +279,14 @@ test("every live bag keeps labels and dimensions eight pixels inside the drawing
       const back = draw.locator(".v-bi");
       expect(await back.locator(".dim:visible").count(), context).toBe(2);
       expect(rulers[1], context).toBe(rulers[0]);
-      const result = await back.evaluate((pair) => {
+      const result = await back.evaluate((pair, base) => {
         const images = [...pair.querySelectorAll("img")].map((img) => img.getBoundingClientRect());
         const labels = [...pair.querySelectorAll(".dim, .vlab")].filter((el) => el.checkVisibility());
         const ruler = pair.querySelector(".vw:first-child .dh")?.getBoundingClientRect();
         const image = images[0];
-        const box = pair.querySelector(".vw:first-child .im")?.getBoundingClientRect();
         const width = pair.querySelector(".vw:first-child .dw")?.getBoundingClientRect();
         const iso = images[1];
-        if (!ruler || !image || !box || !width || !iso) throw Error("Missing back dimensions or perspective view");
+        if (!ruler || !image || !width || !iso) throw Error("Missing back dimensions or perspective view");
         const style = getComputedStyle(pair);
         const zoom = image.width / Number(pair.querySelector("img")?.getAttribute("width"));
         const room =
@@ -295,7 +297,7 @@ test("every live bag keeps labels and dimensions eight pixels inside the drawing
           target: Math.min(width.bottom - image.top, (room * iso.height) / iso.width),
           iso: iso.height,
           right: (pair.closest(".draw")?.getBoundingClientRect().right ?? 0) - iso.right,
-          end: ruler.bottom - box.bottom,
+          end: ruler.bottom - (image.top + base * image.height),
           overlaps: labels
             .filter((label) => {
               const r = label.getBoundingClientRect();
@@ -303,7 +305,7 @@ test("every live bag keeps labels and dimensions eight pixels inside the drawing
             })
             .map((label) => label.textContent),
         };
-      });
+      }, body[1] / body[2][3]);
       expect(result.overlaps, context).toEqual([]);
       expect(Math.abs(result.end), context).toBeLessThanOrEqual(1);
       if (oneColumn(page)) {

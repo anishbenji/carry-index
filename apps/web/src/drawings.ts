@@ -38,8 +38,8 @@ export interface Drawing {
   width: number;
   height: number;
   /**
-   * The body correction (`bodyScale`): how much taller than the shared height this view is drawn so its body matches
-   * the side view's. Absent for a view drawn as is.
+   * How much taller than the published height this view is drawn, so that the side view's body is that height (D325)
+   * and, with the body correction (`bodyScale`), this view's matches it. Absent for a view drawn as is.
    */
   scale?: number;
   /**
@@ -210,16 +210,18 @@ export function checkBodyCentre(
 }
 
 /**
- * The views drawn taller or shorter by their body factor (`bodyScale`), as the owner approved on 29 Nov 2026: 13 views,
- * the 11 that differ from their side view by 2 % or more, plus the CT21 Plus front (1.6 % since its redraw, approved 7 Dec 2026) and
- * the CT15 Lite front (1.9 %; the CT15 Plus front's drawing). Every other boxed view agrees within 2 % and keeps its size.
+ * The views drawn taller or shorter by their body factor (`bodyScale`): every boxed view whose body differs from its
+ * side view's by 1 % or more, so that the height line beside it covers its body (D325). The others keep the side's,
+ * but for the Civic Travel Bag's back, which stays listed at 0.3 %.
  * The City Pack Pro 2's front and back left the list with their redraw of Dec 2026 (0.8 % and 0.4 %).
  * A view listed here must have a box in `BODY_BOXES`, or the build stops.
  */
 export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
-  cicada: ["back"], // 4.1 % since the redraw of Dec 2026.
-  ct15l: ["front"],
-  ct15p: ["front"],
+  cicada: ["front", "back"], // 1.1 % and 4.1 % since the redraw of Dec 2026.
+  cp2: ["front"], // 1.2 %.
+  "cpp2-20": ["back"], // 1.9 %.
+  ct15l: ["front", "back"],
+  ct15p: ["front", "back"],
   ct21l: ["back"],
   ct21p: ["front", "back"],
   ctb26: ["front", "back"],
@@ -228,7 +230,7 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   edx: ["back"], // 5.4 % since the redraw of Dec 2026.
   mmtm: ["back"], // 2.2 %, with the bag on 7 Dec 2026.
   slite: ["front"],
-  slited: ["back"], // 5.0 % since the redraw of Dec 2026.
+  slited: ["front", "back"], // 1.7 % and 5.0 % since the redraw of Dec 2026.
   tp4: ["front"],
 };
 
