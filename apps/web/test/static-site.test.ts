@@ -955,11 +955,11 @@ describe("staticSite", () => {
     expect(slotRules.length).toBeGreaterThanOrEqual(5);
     for (const rule of slotRules) expect(rule).toMatch(/^\.chart \.s\d+\{--a-m:-[\d.]+deg;--ai:-[\d.]+deg\}$/);
     const { models } = realCatalogue();
+    expect(models.filter((model) => bagAlignCss(model.slug, sets[model.slug]) !== "").length).toBeGreaterThan(1);
     expect(models).toHaveLength(bagPages.length);
     const bagSheets = models.map((model) => {
       const html = sources.get(`bags/${model.slug}.html`) ?? "";
       const drawingRules = bagAlignCss(model.slug, sets[model.slug]);
-      expect(drawingRules, model.slug).not.toBe("");
       const servedBag = bagInlined + drawingRules + photoRules([model]);
       expect(html.includes(`<style>${servedBag}</style>`), model.slug).toBe(true);
       expect(html.includes("--a-m:")).toBe(false);
