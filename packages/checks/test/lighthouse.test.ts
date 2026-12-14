@@ -29,6 +29,7 @@ import {
   compareUrls,
   diagnoseCollectFailure,
   evaluatePage,
+  journalPost,
   judgeComparedCheck,
   LIGHTHOUSE_CONFIG,
   LIGHTHOUSE_PAGES,
@@ -1315,6 +1316,7 @@ describe("liveBuildProblems", () => {
       `${LIVE}/learn`,
       `${LIVE}/uhmwpe-backpacks`,
       `${LIVE}/backpacks`,
+      `${LIVE}/backpacks/uhmwpe`,
       `${LIVE}/bags`,
       `${LIVE}/bags/evergoods-civic-travel-bag-26l`,
       `${LIVE}${DRAWING}`,
@@ -2228,6 +2230,22 @@ describe("pagesToMeasure", () => {
     });
   });
 
+  it("adds the journal post a build has, and none for a build without one", () => {
+    const site = mkdtempSync(join(tmpdir(), "cj-journal-site-"));
+    try {
+      expect(pagesToMeasure(false, [], journalPost(site))).toEqual(LIGHTHOUSE_PAGES);
+      mkdirSync(join(site, "journal"));
+      writeFileSync(join(site, "journal", "example-post.html"), "");
+      const pages = pagesToMeasure(false, [], journalPost(site));
+      expect(pages.map((page) => page.path)).toEqual([
+        ...LIGHTHOUSE_PAGES.map((page) => page.path),
+        "/journal/example-post",
+      ]);
+    } finally {
+      rmSync(site, { recursive: true, force: true });
+    }
+  });
+
   it("adds none without photos, on the local build, or when the page is measured already", () => {
     const bag = LIGHTHOUSE_PAGES.find((page) => page.path.startsWith("/bags/"))?.path ?? "";
     expect(pagesToMeasure(true, [])).toEqual(LIGHTHOUSE_PAGES);
@@ -2245,7 +2263,9 @@ describe("pagesToMeasure", () => {
 
     const livePages = pagesToMeasure(true, [photo("pack-a")]);
     const liveParts = [1, 2, 3, 4, 5, 6, 7, 8].map((index) => shardPages(livePages, { index, total: 8 }));
-    for (const part of liveParts) expect(part).toHaveLength(1);
+    const sizes = liveParts.map((part) => part.length);
+    expect(Math.min(...sizes)).toBe(Math.floor(livePages.length / 8));
+    expect(Math.max(...sizes)).toBe(Math.ceil(livePages.length / 8));
     const liveUnion = liveParts.flat();
     expect(liveUnion).toHaveLength(livePages.length);
     expect(new Set(liveUnion.map((p) => p.path))).toEqual(new Set(livePages.map((p) => p.path)));
@@ -3792,7 +3812,7 @@ describe("parseLighthouseArgs", () => {
 
   it("exits with 2 before loading Playwright on an empty or invalid --shard", () => {
     const cli = fileURLToPath(new URL("../src/cli/lighthouse.ts", import.meta.url));
-    for (const flag of ["--shard=5/4", "--shard=8/8", "--shard=1/16"]) {
+    for (const flag of ["--shard=5/4", "--shard=16/16", "--shard=1/16"]) {
       const res = spawnSync("bun", [cli, flag], { encoding: "utf8" });
       expect(res.status, flag).toBe(2);
       expect(res.stdout, flag).toBe("");

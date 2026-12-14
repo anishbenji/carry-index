@@ -1,10 +1,10 @@
 import { For, Show } from "solid-js";
 import { FABRICS_PATH, HUB_SOURCES_ID } from "./content-routes.ts";
-import { isoFromDate } from "./listing-view.ts";
+import { formatDate, isoFromDate } from "./listing-view.ts";
 import { InlineContent, Markdown } from "./MarkdownView.tsx";
 import type { Block, Inline } from "./markdown.ts";
 import { curlyQuotes } from "./markdown.ts";
-import { bagPath, LISTING_PATH } from "./routes.ts";
+import { bagPath, UHMWPE_PATH } from "./routes.ts";
 import { SkipTarget } from "./SkipTarget.tsx";
 
 /**
@@ -57,7 +57,20 @@ export interface Maker {
   models: { name: string; slug: string }[];
 }
 
+/** A journal post (`content/journal/<slug>.md`). */
+export interface Post {
+  path: string;
+  file: string;
+  title: string;
+  /** `YYYY-MM-DD`, as the file gives it. */
+  date: string;
+  description: string;
+  blocks: Block[];
+}
+
 export type ContentPage =
+  | { kind: "journal"; posts: readonly Post[] }
+  | { kind: "post"; post: Post }
   | { kind: "article"; article: Article; sheets: Sheet[] }
   | { kind: "about" }
   | {
@@ -168,11 +181,52 @@ function ArticleView(props: { article: Article; sheets: Sheet[] }) {
   );
 }
 
+/** The post with schema.org Article data (ADR-0008) on the text it shows, so the page needs no script for it. */
+function PostView(props: { post: Post }) {
+  const post = props.post;
+  return (
+    <article class="notes hero" itemscope itemtype="https://schema.org/Article">
+      <header>
+        <h1 itemprop="headline">{curlyQuotes(post.title)}</h1>
+        <p>
+          <time datetime={post.date} itemprop="datePublished">
+            {formatDate(post.date)}
+          </time>
+          {" · "}
+          <span itemprop="author" itemscope itemtype="https://schema.org/Person">
+            <span itemprop="name">Anish Benjamin</span>
+          </span>
+        </p>
+      </header>
+      <Markdown blocks={post.blocks} />
+    </article>
+  );
+}
+
 export function ContentPageView(props: { page: ContentPage }) {
   const page = props.page;
   switch (page.kind) {
     case "article":
       return <ArticleView article={page.article} sheets={page.sheets} />;
+    case "post":
+      return <PostView post={page.post} />;
+    case "journal":
+      return (
+        <section class="hero learn">
+          <h1>Journal</h1>
+          {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role from a list styled with list-style: none. */}
+          <ul class="posts" role="list">
+            <For each={page.posts}>
+              {(post) => (
+                <li>
+                  <a href={post.path}>{curlyQuotes(post.title)}</a>{" "}
+                  <time datetime={post.date}>{formatDate(post.date).replaceAll(" ", "\u00a0")}</time>
+                </li>
+              )}
+            </For>
+          </ul>
+        </section>
+      );
     case "about":
       return (
         <div class="notes">
@@ -187,7 +241,7 @@ export function ContentPageView(props: { page: ContentPage }) {
             {curlyQuotes(
               "I compare the details that decide whether a bag works: what it weighs, how much it holds, what it's made of and what its owners say after living with it. If you're choosing a bag, start with ",
             )}
-            <a href={`${LISTING_PATH}#table`}>the comparisons</a>. If you want to know what separates one fabric from
+            <a href={`${UHMWPE_PATH}#table`}>the comparisons</a>. If you want to know what separates one fabric from
             another, <a href={FABRICS_PATH}>the fabric guide</a> is for you.
           </p>
           <h2>{curlyQuotes("How it's checked")}</h2>

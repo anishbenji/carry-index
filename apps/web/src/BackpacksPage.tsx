@@ -18,7 +18,9 @@ import {
   packableBuilds,
   packableLabel,
   RefList,
+  UhmwpeIntro,
 } from "./pages.tsx";
+import { BACKPACKS_PATH, UHMWPE_PATH } from "./routes.ts";
 import { listingRanks, listingStats, modelsByLightest } from "./view.ts";
 
 /** The bags whose cards the browser builds from data: those past the first `after`, in the files named `build`. */
@@ -47,6 +49,7 @@ export function BackpacksPage(props: {
   drawingScales?: DrawingScales | undefined;
   references?: PublicCatalogue["references"] | undefined;
   later?: LaterBags | undefined;
+  uhmwpe?: boolean | undefined;
 }) {
   const models = modelsByLightest(props.models);
   const makerNames = new Set(models.flatMap((model) => [model.brand, model.collab]));
@@ -76,8 +79,21 @@ export function BackpacksPage(props: {
   return (
     <>
       <header class="hero bhero">
-        <h1 class="display">Backpacks</h1>
-        <p class="thin">EDC and travel backpacks, compared by published weight, volume and fabric.</p>
+        <h1 class="display">{props.uhmwpe ? "UHMWPE backpacks" : "Backpacks"}</h1>
+        <p class="thin">
+          <Show
+            when={props.uhmwpe}
+            fallback={
+              <>
+                EDC and travel backpacks, compared by published weight, volume and fabric. See{" "}
+                <a href={UHMWPE_PATH}>UHMWPE backpacks</a>.
+              </>
+            }
+          >
+            EDC and travel backpacks in UHMWPE fabrics, compared by published weight, volume and fabric. See{" "}
+            <a href={BACKPACKS_PATH}>all backpacks</a>.
+          </Show>
+        </p>
         {stats && (
           <p class="hero-facts">
             <span class="chip">
@@ -148,7 +164,7 @@ export function BackpacksPage(props: {
         <section id="map" aria-labelledby="mapH">
           <p class="kicker">Where each pack sits</p>
           <h2 class="display" id="mapH">
-            Weight against volume (all backpacks)
+            {props.uhmwpe ? "Weight against volume" : "Weight against volume (all backpacks)"}
           </h2>
           <p class="lede">
             <ClassRange label="Ultralight packs" range={ranges.ultralight} />
@@ -159,8 +175,12 @@ export function BackpacksPage(props: {
             />
             <ClassRange label={packableLabel(models)} range={ranges.packable} one={packableBuilds(models) === 1} />
           </p>
-          <section class="chart-wrap" tabindex="0" aria-label="Weight against volume chart for all backpacks">
-            <Chart models={models} backpacks />
+          <section
+            class="chart-wrap"
+            tabindex="0"
+            aria-label={props.uhmwpe ? "Weight against volume chart" : "Weight against volume chart for all backpacks"}
+          >
+            <Chart models={models} backpacks uhmwpe={props.uhmwpe} />
           </section>
           <p class="legend">
             <For each={classes}>{(c) => <span class={`lg c-${c}`}>{CLASS_NAMES[c]}</span>}</For>
@@ -169,14 +189,16 @@ export function BackpacksPage(props: {
       </Show>
       <Show when={fabricCards.length > 0}>
         <section id="fabric" class="fabric-strip" aria-labelledby="fabricH">
-          <p class="kicker">The materials</p>
-          <h2 class="display" id="fabricH">
-            Fabrics in these backpacks
-          </h2>
-          <p class="lede">
-            See <a href={FABRICS_PATH}>fabric construction</a> and{" "}
-            <a href={COMPARE_FABRICS_PATH}>compare backpack fabrics</a>.
-          </p>
+          <Show when={!props.uhmwpe} fallback={<UhmwpeIntro />}>
+            <p class="kicker">The materials</p>
+            <h2 class="display" id="fabricH">
+              Fabrics in these backpacks
+            </h2>
+            <p class="lede">
+              See <a href={FABRICS_PATH}>fabric construction</a> and{" "}
+              <a href={COMPARE_FABRICS_PATH}>compare backpack fabrics</a>.
+            </p>
+          </Show>
           <div class="fabric-grid">
             <For each={fabricCards}>
               {(f) => (
@@ -210,7 +232,10 @@ export function BackpacksPage(props: {
               cheapest.
             </p>
           </div>
-          <Comparison models={models} caption="Backpacks side by side" />
+          <Comparison
+            models={models}
+            caption={props.uhmwpe ? "UHMWPE backpacks side by side" : "Backpacks side by side"}
+          />
         </section>
       </Show>
       <section id="about" class="about" aria-labelledby="aboutH">

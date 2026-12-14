@@ -120,12 +120,19 @@ describe("T3 only allow-listed files upload", () => {
         ".well-known/security.txt": "Contact: https://example.com/security\n",
         "bags/example-pack-30.html": HTML,
         "fabrics/example-fabric.html": HTML,
+        "journal/example-post.html": HTML,
         "data/fit/example-pack-30.json": '{"slug":"example-pack-30"}',
         "drawings/example/sketch/example-front.svg": '<svg xmlns="http://www.w3.org/2000/svg"/>',
         "fabrics/figures/example-1.svg": '<svg xmlns="http://www.w3.org/2000/svg"/>',
         "assets/example-AbCd_9-z.js": "export{};",
       }),
     ).toEqual([]);
+  });
+
+  test("T3 the UHMWPE filter page is accepted, and any other page under backpacks/ refused", async () => {
+    expect(await problemsFor({ "backpacks/uhmwpe.html": HTML, "backpacks/other.html": HTML })).toEqual([
+      { path: "backpacks/other.html", rule: "no-matching-row" },
+    ]);
   });
 
   test("T3 the reviewed WOFF2 font in assets/ is accepted (ADR-0050: one self-hosted font file)", async () => {

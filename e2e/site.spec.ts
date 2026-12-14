@@ -5,6 +5,7 @@ import { expect, test } from "@playwright/test";
 import { drawingViews } from "../apps/web/src/drawing-scale.ts";
 import { readPhotos } from "../packages/pipeline/src/catalogue.ts";
 import { exportedDrawingSets } from "./drawing-catalogue.ts";
+import { MENU } from "./journal.ts";
 import { gotoReady, oneColumn, watch } from "./ready.ts";
 
 const LISTING = "/uhmwpe-backpacks";
@@ -530,7 +531,7 @@ test("a bag page with several builds tables them, each by its fabric style, and 
     "every Versions row names its ULTRA style",
   ).toBe(true);
   await page.getByRole("link", { name: "All backpacks" }).click();
-  await expect(page).toHaveURL(LISTING);
+  await expect(page).toHaveURL("/backpacks");
 });
 
 test("a one-version bag page has no Versions table: the summary line and spec sheet carry its figures", async ({
@@ -546,7 +547,7 @@ test("a one-version bag page has no Versions table: the summary line and spec sh
   const fullName = await page.locator(".sold-as").textContent();
   expect(fullName?.includes("Carryology") === true, "the product name credits Carryology").toBe(true);
   await page.getByRole("link", { name: "All backpacks" }).click();
-  await expect(page).toHaveURL(LISTING);
+  await expect(page).toHaveURL("/backpacks");
 });
 
 const shownVersion = async (page: Page) => {
@@ -613,7 +614,7 @@ test("an unknown address gets the 404 page with status 404", async ({ page }) =>
   const response = await page.goto("/bags/no-such-bag");
   expect(response?.status()).toBe(404);
   await expect(page.locator("h1")).toHaveText("Page not found");
-  await expect(page.locator(`main a[href="${LISTING}"]`)).toBeVisible();
+  await expect(page.locator('main a[href="/backpacks/uhmwpe"]')).toBeVisible();
 });
 
 test("a page address with a trailing slash redirects to the one without", async ({ page }) => {
@@ -1301,13 +1302,14 @@ test("a string written to a Trusted Types sink and a new Trusted Types policy ar
 const HEADER_ROWS = [
   { width: 320, listing: 3, note: 3 },
   { width: 375, listing: 3, note: 3 },
+  { width: 744, listing: 1, note: 1 },
   { width: 768, listing: 1, note: 1 },
   { width: 1100, listing: 1, note: 1 },
   { width: 1280, listing: 1, note: 1 },
   { width: 1440, listing: 1, note: 1 },
 ];
 
-test("the header fits: three section links that never scroll, in as few rows as the width allows", async ({ page }) => {
+test("the header fits: section links that never scroll, in as few rows as the width allows", async ({ page }) => {
   for (const { width, listing, note } of HEADER_ROWS) {
     await page.setViewportSize({ width, height: 800 });
     for (const [path, rows] of [
@@ -1335,7 +1337,7 @@ test("the header fits: three section links that never scroll, in as few rows as 
         };
       });
       expect(header, `${path} at ${width} px`).toEqual({
-        links: 3,
+        links: MENU.length,
         linkRows: 1,
         rows,
         navOverflow: 0,
@@ -1361,9 +1363,9 @@ test("a phone's note header keeps the Site landmark, and the keyboard goes wordm
     await page.goto("/fabrics/dcf");
     await expect(page.locator("[data-theme-cycle]")).toBeVisible();
     const nav = page.getByRole("navigation", { name: "Site" });
-    await expect(nav.getByRole("link")).toHaveCount(4);
+    await expect(nav.getByRole("link")).toHaveCount(MENU.length + 1);
     const stops = [
-      ...["Carry Journal", "Bags", "Learn", "About"].map((name) => nav.getByRole("link", { name })),
+      ...["Carry Journal", ...MENU].map((name) => nav.getByRole("link", { name, exact: true })),
       page.locator("[data-theme-cycle]"),
     ];
     await stops[0]?.focus();

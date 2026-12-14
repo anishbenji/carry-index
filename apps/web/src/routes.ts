@@ -14,6 +14,9 @@ export const HOME_PATH = "/";
 export const HOME_FILE = "index.html";
 export const BACKPACKS_PATH = "/backpacks";
 export const BACKPACKS_FILE = "backpacks.html";
+/** The first filter page (ADR-0056): `/backpacks?fabric=uhmwpe` as a page of its own. */
+export const UHMWPE_PATH = "/backpacks/uhmwpe";
+export const UHMWPE_FILE = "backpacks/uhmwpe.html";
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
