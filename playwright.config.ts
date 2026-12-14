@@ -4,14 +4,17 @@ import { COLOR_SCHEMES } from "./e2e/themes.ts";
 /**
  * End-to-end, accessibility and header tests against the built site (`bun run build` first), sealed by the deploy
  * gate and served by `wrangler dev` (e2e/serve.ts). Every test runs in both colour schemes, at desktop and phone
- * sizes, unless it is tagged `@once`, which runs it in desktop light only. Chromium only: the only browser CI installs.
+ * sizes, unless it carries a setup tag: `@once` (desktop light), `@light` (desktop and phone light), `@desktop`
+ * (desktop light and dark), or `@phone-light` (phone light). Chromium only: the only browser CI installs.
  *
- * A test may be `@once` only when the theme, width, touch and pixel density cannot change its result, shown by breaking
- * what it guards and seeing desktop light fail every time. Each one is listed with its reason and proof in
- * `e2e/once.json`, and a unit test (`packages/checks/test/e2e-once.test.ts`) fails when the tags and the list differ.
- * That test cannot judge a reason, so a new entry needs a coverage review. Axe tests always run in all four.
+ * A test may drop a setup only when that dimension cannot change its result, shown by breaking what it guards.
+ * Each tagged test is listed with its tag, reason and proof in `e2e/once.json`, and a unit test
+ * (`packages/checks/test/e2e-once.test.ts`) fails when the tags and the list differ. Axe tests always run in all four.
  */
-const ONCE = /(?:^|\s)@once(?:\s|$)/;
+const PHONE_ONLY = /(?:^|\s)@phone-light(?:\s|$)/;
+const DESKTOP_ONLY = /(?:^|\s)@(?:once|desktop)(?:\s|$)/;
+const LIGHT_ONLY = /(?:^|\s)@(?:once|light|phone-light)(?:\s|$)/;
+const REDUCED = /(?:^|\s)@(?:once|light|desktop|phone-light)(?:\s|$)/;
 const PORT = 8818;
 
 export default defineConfig({
@@ -28,9 +31,13 @@ export default defineConfig({
     {
       name: `desktop-${colorScheme}`,
       use: { ...devices["Desktop Chrome"], colorScheme },
-      ...(colorScheme === "light" ? {} : { grepInvert: ONCE }),
+      grepInvert: colorScheme === "light" ? PHONE_ONLY : LIGHT_ONLY,
     },
-    { name: `phone-${colorScheme}`, use: { ...devices["Pixel 7"], colorScheme }, grepInvert: ONCE },
+    {
+      name: `phone-${colorScheme}`,
+      use: { ...devices["Pixel 7"], colorScheme },
+      grepInvert: colorScheme === "light" ? DESKTOP_ONLY : REDUCED,
+    },
   ]),
   webServer: {
     command: `bun e2e/serve.ts ${PORT}`,

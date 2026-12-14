@@ -2,42 +2,49 @@
   {
     "file": "card-drawings-size.spec.ts",
     "title": "30 synthetic models keep every drawing, the last 10 in data, within the HTML and CSS budgets",
+    "tag": "once",
     "reason": "Renders and compresses the page in Node. It opens no page and makes no request.",
     "proof": "13 Dec 2026, large lists: extra CSS for each bag (12,811 bytes against 10,000) failed 3 of 3 in all four setups, with the same figure."
   },
   {
     "file": "large-list.spec.ts",
     "title": "with data saver on, a button that does not print brings the rest, and then a print holds every card",
+    "tag": "once",
     "reason": "Counts the files asked for, then what a print holds. Neither, nor what is visible in print, depends on the theme or the size of the screen.",
     "proof": "13 Dec 2026, large lists: fetching the cards in spite of data saver failed 3 of 3 in all four setups; with no break it passed in all four."
   },
   {
     "file": "large-list.spec.ts",
     "title": "a reader who comes back to the list is on the later bag they left, when the browser puts the page near it",
+    "tag": "once",
     "reason": "Asks whether the controls correct a scroll position 100 px from the kept one. They compare two numbers, whatever the theme or the size of the screen; the test's two siblings make the same return in all four setups.",
     "proof": "14 Dec 2026, large-list return: with the controls as they were before the fix it failed 3 of 3 in all four setups (28 px out on desktop, 315 px or more on phone); with the fix it passed 3 of 3 in all four."
   },
   {
     "file": "large-list.spec.ts",
     "title": "the published list of 20 or fewer asks for none of it",
+    "tag": "once",
     "reason": "Lists the files the page asks for. The page has one HTML and one script for every theme and screen.",
     "proof": "13 Dec 2026, large lists: one extra request for card data failed 3 of 3 in all four setups; with no break it passed in all four."
   },
   {
     "file": "content.spec.ts",
     "title": "/.well-known/security.txt is served as UTF-8 plain text, names its own canonical URL, both contacts and the policy",
+    "tag": "once",
     "reason": "Reads one static file's bytes and headers with a plain request.",
     "proof": "13 Dec 2026, be943741: the two contact lines swapped failed 3 of 3 in all four setups; the file and its headers were identical in each."
   },
   {
     "file": "drawings-units.spec.ts",
     "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding",
+    "tag": "once",
     "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
     "proof": "13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
   },
   {
     "file": "uhmwpe-page.spec.ts",
     "title": "the UHMWPE page lists what its filter link shows, and each page links to the other",
+    "tag": "once",
     "reason": "Compares which cards and versions two pages show, and follows two links. Every theme and screen gets the same HTML and the same filter script.",
     "proof": "14 Dec 2026, UHMWPE page: one bag left off the page failed 3 of 3 in all four setups; with no break it passed 3 of 3 in all four."
   }

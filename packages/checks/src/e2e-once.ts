@@ -15,16 +15,26 @@ export interface Listing {
   suites: ListedSuite[];
 }
 
+/** Setup tags that restrict which Playwright projects a test runs in. */
+export type SetupTag = "once" | "light" | "desktop" | "phone-light";
+
 /** An entry of `e2e/once.json`. */
 export interface OnceEntry {
   file: string;
   title: string;
+  tag: SetupTag;
   reason: string;
   proof: string;
 }
 
 const ALL = ["desktop-light", "phone-light", "desktop-dark", "phone-dark"];
-const ONCE = ["desktop-light"];
+const PROJECTS_BY_TAG: Record<SetupTag, readonly string[]> = {
+  once: ["desktop-light"],
+  light: ["desktop-light", "phone-light"],
+  desktop: ["desktop-light", "desktop-dark"],
+  "phone-light": ["phone-light"],
+};
+const isSetupTag = (tag: string): tag is SetupTag => Object.hasOwn(PROJECTS_BY_TAG, tag);
 
 /** Every listed test, by file and full title, with its tags and the projects it runs in. */
 function testsOf(listing: Listing): Map<string, { tags: Set<string>; projects: Set<string> }> {
@@ -45,9 +55,9 @@ function testsOf(listing: Listing): Map<string, { tags: Set<string>; projects: S
 }
 
 /**
- * What is wrong with the `@once` tags. `every` lists the suite with the config's filters removed, `run` as the config
- * runs it, and `approved` is `e2e/once.json`. A tagged test must be approved and run in desktop light only; every other
- * test must run in all four projects.
+ * What is wrong with the setup tags (`@once`, `@light`, `@desktop`, `@phone-light`). `every` lists the suite with the
+ * config's filters removed, `run` as the config runs it, and `approved` is `e2e/once.json`. A tagged test must be
+ * approved for that exact tag and run only in its projects; every untagged test must run in all four projects.
  */
 export function onceProblems(every: Listing, run: Listing, approved: readonly OnceEntry[]): string[] {
   const problems: string[] = [];
@@ -55,18 +65,39 @@ export function onceProblems(every: Listing, run: Listing, approved: readonly On
   const running = testsOf(run);
   if (all.size === 0) problems.push("no tests were listed");
   const names = approved.map(({ file, title }) => `${file} › ${title}`);
+  const approvedByName = new Map<string, OnceEntry>();
   for (const [i, entry] of approved.entries()) {
     const name = names[i] as string;
-    if (names.indexOf(name) !== i) problems.push(`listed twice in e2e/once.json: ${name}`);
+    if (names.indexOf(name) !== i) {
+      problems.push(`listed twice in e2e/once.json: ${name}`);
+      continue;
+    }
+    approvedByName.set(name, entry);
     if (!entry.reason?.trim() || !entry.proof?.trim()) problems.push(`no reason or proof in e2e/once.json: ${name}`);
-    if (!all.get(name)?.tags.has("once")) problems.push(`in e2e/once.json, but no test tagged @once: ${name}`);
+    if (!isSetupTag(entry.tag)) {
+      problems.push(`unknown tag @${String(entry.tag)} in e2e/once.json: ${name}`);
+      continue;
+    }
+    const found = all.get(name);
+    const setupTags = [...(found?.tags ?? [])].filter(isSetupTag);
+    if (!found || setupTags.length === 0) {
+      problems.push(`in e2e/once.json as @${entry.tag}, but no test has that tag: ${name}`);
+    } else if (setupTags.length === 1 && setupTags[0] !== entry.tag) {
+      problems.push(`in e2e/once.json as @${entry.tag}, but test is tagged @${setupTags[0]}: ${name}`);
+    }
   }
   for (const [name, { tags }] of all) {
-    const once = tags.has("once");
-    if (once && !names.includes(name)) problems.push(`tagged @once, but not in e2e/once.json: ${name}`);
-    for (const tag of tags) if (tag !== "once") problems.push(`unknown tag @${tag}: ${name}`);
+    const unknown = [...tags].filter((tag) => !isSetupTag(tag));
+    for (const tag of unknown) problems.push(`unknown tag @${tag}: ${name}`);
+    const setupTags = [...tags].filter(isSetupTag);
+    if (setupTags.length > 1) {
+      problems.push(`more than one setup tag (${setupTags.map((t) => `@${t}`).join(", ")}): ${name}`);
+      continue;
+    }
+    const tag = setupTags[0];
+    if (tag && !approvedByName.has(name)) problems.push(`tagged @${tag}, but not in e2e/once.json: ${name}`);
     const projects = running.get(name)?.projects ?? new Set<string>();
-    const expected = once ? ONCE : ALL;
+    const expected = tag ? PROJECTS_BY_TAG[tag] : ALL;
     if (projects.size !== expected.length || !expected.every((project) => projects.has(project))) {
       problems.push(`runs in ${[...projects].join(", ") || "no project"}, not ${expected.join(", ")}: ${name}`);
     }
