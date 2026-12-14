@@ -449,10 +449,9 @@ claims:
     generation: Same generation (City Pack Pro 2)
     size: Same, 24L
     fabric: X-Pac and EcoPak
-    found: The laptop sleeve is part of the City Pack Pro 2 pattern that the fabric builds share; no review of the Ultra build mentions it.
+    found: 'The laptop sleeve is part of the City Pack Pro 2 pattern that the fabric builds share; no review of the Ultra build mentions it. Aer''s Ultra page lists a "padded, suspended laptop pocket". Added 15 Dec 2026, so the point no longer ends with the other version.'
     decided: '2026-11-17'
   status: approved
-  own_version_check: 'Aer''s Ultra page lists a "padded, suspended laptop pocket". Added 15 Dec 2026, so the point no longer ends with the other version.'
   source_notes:
   - source: aidil-azeman-video-aer-city-pack-pro-2-x-pac-24l
     version: X-Pac version
