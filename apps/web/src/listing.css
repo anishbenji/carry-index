@@ -1185,7 +1185,8 @@ th[aria-sort="descending"] .sort-ind::after {
   outline-offset: -2px;
 }
 @media (min-width: 900px) {
-  .listing-draw .view-iso:only-child {
-    margin-inline-start: 0;
+  /* A lone view stays in the middle: twice the pair's 0.6rem, as half a margin goes to each side. */
+  .listing-draw .vw:only-child {
+    margin: 0 1.2rem 0 0;
   }
 }

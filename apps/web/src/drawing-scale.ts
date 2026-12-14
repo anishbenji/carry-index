@@ -66,7 +66,9 @@ function listingHeight(views: readonly [string, Drawing][], key: string, height:
   const mean =
     scaled.reduce((sum, [, view]) => sum + (viewSize(view, height).width * view.height) / view.width, 0) /
     scaled.length;
-  return (mean * DESKTOP_ISO_HEIGHT) / (iso.scale ?? 1);
+  // A quarter pixel under the mean: the ¾ views have the tightest frames, and rounding one up by a pixel can take its ink
+  // more than 5 % past the others' (the Dragonfly 30L's is 5 % before any rounding).
+  return (mean * DESKTOP_ISO_HEIGHT - 0.25) / (iso.scale ?? 1);
 }
 
 /** Desktop perspective matches the other views’ mean visual height. The phone strip sets its height in CSS. */
