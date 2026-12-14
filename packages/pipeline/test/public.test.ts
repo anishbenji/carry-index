@@ -2860,7 +2860,7 @@ describe("readPublicExport on the repository's data", () => {
       }
     }
     expect(counts).toEqual({
-      opens: { page: 25, ours: 0, empty: 1 },
+      opens: { page: 25, ours: 1, empty: 0 },
       laptopAccess: { page: 23, ours: 0, empty: 3 },
       laptopFits: { page: 1, ours: 0, empty: 25 },
       zips: { page: 25, ours: 0, empty: 1 },
@@ -2868,7 +2868,7 @@ describe("readPublicExport on the repository's data", () => {
       hipBelt: { page: 18, ours: 0, empty: 8 },
       loadLifters: { page: 3, ours: 0, empty: 23 },
       frameSheet: { page: 9, ours: 0, empty: 17 },
-      bottlePockets: { page: 25, ours: 0, empty: 1 },
+      bottlePockets: { page: 25, ours: 1, empty: 0 },
       hiddenPocket: { page: 17, ours: 0, empty: 9 },
       luggagePassThrough: { page: 21, ours: 0, empty: 5 },
     });
@@ -2887,7 +2887,11 @@ describe("readPublicExport on the repository's data", () => {
     });
     expect(builds.find((b) => b.slug === "civic-travel-bag-26l-ultra")?.card?.hiddenPocket).toBeNull();
     expect(builds.find((b) => b.slug === "weigh-lighter-hugger-backpack-30l-weigh-darker")?.card?.zips).toEqual([]);
-    expect(builds.find((b) => b.slug === "matador-x-carryology-edx-ultra-backpack")?.card?.opens).toBeNull();
+    expect(builds.find((b) => b.slug === "matador-x-carryology-edx-ultra-backpack")?.card?.opens).toEqual({
+      value: "top",
+      words: "Opens from the top; the main zip runs partway down, to the top of the bottle pockets",
+      source: null,
+    });
   });
 
   it("attributes the Cicada 22L stand-up claim to an owner review", () => {

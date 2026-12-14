@@ -412,7 +412,13 @@ variants:
         - 7.8
         from: maker
   card:
-    opens: null
+    opens:
+      value: top
+      words: Opens from the top; the main zip runs partway down, to the top of the bottle pockets
+      basis: ours
+      decided: '2026-12-14'
+      looked_at:
+      - carryology-collaboration-par-matador-x-carryology-edx-ultra-collection-ex
     laptop_access:
       value: inside_main
       basis: page
