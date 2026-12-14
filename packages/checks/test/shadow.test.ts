@@ -51,6 +51,7 @@ describe("shadow collector helpers", () => {
         calSamples: [{ blinkMs: 24.5, jsMs: 16.5 }],
         pages: [],
         replacedLoads: [{ path: "/uhmwpe-backpacks", round: 1 }],
+        recoveredLoads: [{ path: "/learn", round: 2 }],
       },
       errors: [],
       lighthouse: { ok: true, pages: [], bodyProblems: [], error: null },
@@ -67,6 +68,7 @@ describe("shadow collector helpers", () => {
     expect(artifact.blinkDiffPct).toBe(2.04);
     expect(artifact.jsDiffPct).toBe(-1.32);
     expect(artifact.replacedLoads).toEqual([{ path: "/uhmwpe-backpacks", round: 1 }]);
+    expect(artifact.recoveredLoads).toEqual([{ path: "/learn", round: 2 }]);
     expect(artifact.ok).toBe(true);
   });
 

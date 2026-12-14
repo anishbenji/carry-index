@@ -63,6 +63,7 @@ export interface ShadowRunArtifact {
   ok: boolean;
   pages: PageSpeedResult[];
   replacedLoads: ReplacedLoad[];
+  recoveredLoads: ReplacedLoad[];
   errors: string[];
   lighthouse: ShadowLighthouseSummary | null;
   siteSnapshot: string | null;
@@ -135,6 +136,7 @@ export function buildShadowArtifact(opts: {
     ok,
     pages,
     replacedLoads,
+    recoveredLoads: [...(opts.result?.recoveredLoads ?? [])],
     errors,
     lighthouse,
     siteSnapshot: opts.siteSnapshot ?? null,

@@ -74,12 +74,13 @@ export interface FallbackState {
   cpuModel: string;
   calibration: { calBlinkMs: number; calJsMs: number } | null;
   replacedLoads: readonly { path: string; round: number }[];
+  recoveredLoads: readonly { path: string; round: number }[];
 }
 
 export function writeFallbackErrorArtifact(target: string | undefined, s: FallbackState, errMsg: string): void {
   if (!target) return;
   try {
-    const { calibration, replacedLoads, ...meta } = s;
+    const { calibration, replacedLoads, recoveredLoads, ...meta } = s;
     const calBlinkMs = calibration?.calBlinkMs ?? null;
     const calJsMs = calibration?.calJsMs ?? null;
     const pct = (v: number | null, ref: number) => (v === null ? null : Number((((v - ref) / ref) * 100).toFixed(2)));
@@ -96,6 +97,7 @@ export function writeFallbackErrorArtifact(target: string | undefined, s: Fallba
       ok: false,
       pages: [],
       replacedLoads: [...replacedLoads],
+      recoveredLoads: [...recoveredLoads],
       errors: [sanitizeLine(errMsg)],
       lighthouse: null,
       siteSnapshot: null,
@@ -135,6 +137,7 @@ async function main(): Promise<void> {
     cpuModel: cpus()[0]?.model.trim() || "unknown",
     calibration: null,
     replacedLoads: [],
+    recoveredLoads: [],
   };
 
   const activeChildren: Array<{ interrupt: () => void }> = [];
@@ -227,10 +230,12 @@ async function main(): Promise<void> {
       onProgress: (p) => {
         state.calibration = { calBlinkMs: p.calBlinkMs, calJsMs: p.calJsMs };
         state.replacedLoads = p.replacedLoads;
+        state.recoveredLoads = p.recoveredLoads;
       },
     });
     state.calibration = { calBlinkMs: result.calBlinkMs, calJsMs: result.calJsMs };
     state.replacedLoads = result.replacedLoads;
+    state.recoveredLoads = result.recoveredLoads;
 
     let headSnapshotObj = null;
     let headSnapshotText: string | null = null;
@@ -279,6 +284,10 @@ async function main(): Promise<void> {
     if (result.replacedLoads.length > 0) {
       const desc = result.replacedLoads.map((l) => `${l.path} (round ${l.round})`).join(", ");
       console.log(`speed-check: replaced ${result.replacedLoads.length} missing-LCP load(s): ${desc}`);
+    }
+    if (result.recoveredLoads.length > 0) {
+      const desc = result.recoveredLoads.map((l) => `${l.path} (round ${l.round})`).join(", ");
+      console.log(`speed-check: recovered the start of ${result.recoveredLoads.length} load(s): ${desc}`);
     }
 
     for (const r of result.pages) {
