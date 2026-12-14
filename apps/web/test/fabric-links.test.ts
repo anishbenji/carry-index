@@ -20,7 +20,38 @@ const repo = fileURLToPath(new URL("../../../", import.meta.url));
  */
 
 const articles = () => loadContent(`${repo}content/materials`, repo).articles;
+const articleText = inputReader(repo, "content/materials/articles");
+const markdown = (id: string) => articleText.read(`${id}.md`);
 const count = (text: string, pattern: RegExp) => (text.match(pattern) ?? []).length;
+
+/** Splits Markdown paragraphs into sentences without splitting decimal numbers such as 3.5 or 1.0. */
+const sentences = (text: string): string[] =>
+  text
+    .split(/\n+/)
+    .flatMap((line) => line.split(/(?<=\.)\s+(?=[A-Z*"'])/))
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0);
+
+/**
+ * Reviewed fabric-note facts whose attribution, date, claim tag or footnote must stay together in one sentence.
+ * Surrounding wording stays free to change; a row that matches no sentence fails the check.
+ */
+const ATTRIBUTED_FACTS: readonly { note: string; parts: readonly string[] }[] = [
+  { note: "uhmwpe", parts: ["DSM", "15 times", "*(maker claim)*", "[^3]"] },
+  { note: "uhmwpe", parts: ["15 Apr 2026", "Avient", "15 times", "*(maker claim)*", "[^2]"] },
+  { note: "uhmwpe", parts: ["Solstice", "15 times", "*(maker claim)*", "[^6]"] },
+  { note: "ultra", parts: ["Challenge", "15 times", "*(maker claim)*", "[^4]"] },
+  { note: "graflyte", parts: ["18 Jan 2024", "The Inertia", "8 times", "*(maker claim)*", "[^5]"] },
+  { note: "graflyte", parts: ["Durston", "ULTRA 200X", "30%", "*(maker claim)*", "[^8]"] },
+  { note: "graflyte", parts: ["Wapta 30", "not guaranteed waterproof", "[^8]"] },
+  { note: "graflyte", parts: ["May 2024", "without units or test methods", "[^25]"] },
+  { note: "compare", parts: ["3.5 to 1", "*(my calculation)*"] },
+  { note: "compare", parts: ["18 to 1", "*(my calculation)*", "[^4][^8][^11]"] },
+  { note: "x-pac", parts: ["UX10", "2.5 times", "2.9 times", "*(my calculation)*"] },
+  { note: "x-pac", parts: ["1 Aug 2022", "DP sales manager", "[^25]"] },
+  { note: "x-pac", parts: ["30 Mar 2026", "hyperTEC", "[^37][^40]"] },
+  { note: "polyester", parts: ["23 Apr 2019", "EVERGOODS", "*(maker claim)*", "[^8]"] },
+];
 
 describe("the listing's fabric family cards", () => {
   it("each link to a fabric note the build makes, at a section it has", () => {
@@ -59,12 +90,25 @@ describe("the committed fabric notes (35 r12, P1)", () => {
     ).toBe(false);
   });
 
-  it("carry a linked series credit on every note", () => {
+  it("carry a series credit with three links on every note", () => {
     const loaded = articles();
     const emptyCredit = loaded.filter((a) => inlineText(a.credit).trim().length === 0).length;
     expect(emptyCredit, "fabric notes missing credit text").toBe(0);
-    const unlinked = loaded.filter((a) => a.credit.filter((node) => node.kind === "link").length === 0).length;
-    expect(unlinked, "fabric notes whose credit has no links").toBe(0);
+    const wrongLinks = loaded.filter((a) => a.credit.filter((node) => node.kind === "link").length !== 3).length;
+    expect(wrongLinks, "fabric notes whose credit does not carry three links").toBe(0);
+  });
+
+  it("keep every reviewed fact with its date, claim tag and footnote in the same sentence", () => {
+    const byNote = new Map<string, string[]>();
+    const missing = ATTRIBUTED_FACTS.filter(({ note, parts }) => {
+      let noteSentences = byNote.get(note);
+      if (!noteSentences) {
+        noteSentences = sentences(markdown(note));
+        byNote.set(note, noteSentences);
+      }
+      return !noteSentences.some((s) => parts.every((part) => s.includes(part)));
+    }).length;
+    expect(missing, "reviewed fabric-note facts missing a figure, date, claim tag or footnote in one sentence").toBe(0);
   });
 });
 

@@ -2861,9 +2861,36 @@ describe("readPublicExport on the repository's data", () => {
     expect(ignored).toMatch(/^\/data\/my-notes\.yaml$/m);
   });
 
-  it("exports every listed card, a sourced pitch for each model, and the verified card fact counts", () => {
+  it("exports every listed card, a sourced pitch holding each bag's key facts, and the verified card fact counts", () => {
     expect(catalogue.models.every((m) => (m.pitch?.text.trim().length ?? 0) > 0)).toBe(true);
     expect(catalogue.models.every((m) => m.pitch?.source.url.startsWith("https://"))).toBe(true);
+    // Key pitch facts: sibling differentiators, figures and attributed maker claims; surrounding wording stays free.
+    const pitchFacts: Record<string, readonly RegExp[]> = {
+      "aer-city-pack-2": [/\bsmallest\b/i, /\bfull-length admin panel\b/i],
+      "aer-city-pack-pro-2-20l": [/\bmiddle size\b/i],
+      "aer-city-pack-pro-2-24l": [/\blargest\b/i],
+      "aer-travel-pack-4-28l": [/\bsmaller size\b/i],
+      "aer-travel-pack-4-35l": [/\blarger size\b/i],
+      "ctactical-ct15-lite": [/\bCT15\b/, /\blighter\b/i, /\b2026\b/],
+      "ctactical-ct15-plus": [/\bCT15\b/, /\bPlus\b/, /\b2026\b/],
+      "ctactical-ct21-lite": [/\bCT21\b/, /\blighter\b/i, /\b2026\b/],
+      "ctactical-ct21-plus": [/\bCT21\b/, /\bPlus\b/, /\bCtactical calls it\b/],
+      "db-weigh-lighter-hugger-30l": [/\bDb\b.*\b520 g\b/, /\bcalls it 54% lighter\b/],
+      "evergoods-civic-travel-bag-26l": [/\bEvergoods calls it\b/, /\bCTB26\b/, /\bULTRA 200X\b/],
+      "matador-edx": [/\bthird EDX\b/i, /\bULTRA 200TX\b/],
+      "tortuga-superlite-backpack": [/\bTortuga bills it\b/, /\b1\.0 kg\b/, /\bTortuga puts it 44% lighter\b/],
+      "tortuga-superlite-daily": [/\bunder the seat\b/i],
+      "ula-cicada-22l": [/\bunder an airplane seat\b/i],
+      "ula-dragonfly-30l": [/\bweekend\b/i],
+      "ula-dragonfly-36l": [/\bonly bag\b/i],
+    };
+    const bySlug = new Map(catalogue.models.map((m) => [m.slug, m.pitch?.text ?? ""]));
+    for (const [slug, patterns] of Object.entries(pitchFacts)) {
+      const pitch = bySlug.get(slug) ?? "";
+      for (const pattern of patterns) {
+        expect(pattern.test(pitch), `${slug} pitch missing ${pattern}`).toBe(true);
+      }
+    }
     expect(builds.every((b) => b.card !== undefined)).toBe(true);
 
     const rows = [
@@ -2926,6 +2953,15 @@ describe("readPublicExport on the repository's data", () => {
     expect(builds.find((b) => b.slug === "civic-travel-bag-26l-ultra")?.card?.hiddenPocket).toBeNull();
     expect(builds.find((b) => b.slug === "weigh-lighter-hugger-backpack-30l-weigh-darker")?.card?.zips).toEqual([]);
     expect(builds.find((b) => b.slug === "matador-x-carryology-edx-ultra-backpack")?.card?.opens).toBeNull();
+  });
+
+  it("attributes the Cicada 22L stand-up claim to an owner review", () => {
+    const cicada = catalogue.models.find((m) => m.slug === "ula-cicada-22l");
+    const lines = [...(cicada?.claims.for ?? []), ...(cicada?.claims.against ?? []), ...(cicada?.claims.notes ?? [])]
+      .map((c) => c.text)
+      .filter((t) => /\b(?:stood|stand(?:s|ing)?)\s+up\b/i.test(t));
+    expect(lines.length).toBeGreaterThan(0);
+    expect(lines.every((t) => /\bowner\b/i.test(t))).toBe(true);
   });
 });
 
