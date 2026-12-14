@@ -19,8 +19,6 @@ import {
   withoutOwnership,
 } from "../src/public.ts";
 
-// Synthetic catalogue: made-up makers, bags, fabrics and sources in the shape of `data/`. `CJ-CANARY-` marks every
-// value that must never leave the pipeline.
 const BRANDS = `
 example-maker:
   name: Example Maker
@@ -705,7 +703,6 @@ describe("publicExportFrom: a model and its builds", () => {
   });
 
   it("reads a whole-millimetre dimension from centimetres to one decimal", () => {
-    // The units block names the same size (units.dims must agree with dims_cm).
     const taller = MODEL.replace("h: 45.7", "h: 47.5")
       .replace("cm: [45.7, 27.9, 12.7]", "cm: [47.5, 27.9, 12.7]")
       .replace("in: [18, 11, 5]", "in: [18.7, 11, 5]");
@@ -714,7 +711,6 @@ describe("publicExportFrom: a model and its builds", () => {
   });
 
   it("never takes made-in or the spec source from the owner's own bag", () => {
-    // The about-page check becomes a reading of the owner's bag; basis and kind agree, as they must (35 r15, P2).
     const withoutAbout = MODEL.replace(
       "    source: maker-about\n    basis: page\n",
       "    source: own-bag\n    basis: own\n",
@@ -807,7 +803,6 @@ describe("publicExportFrom: malformed input stops the build, naming the file and
       MODEL.replace("sources: [example-review]\n  status: approved", "sources: [own-bag]\n  status: approved"),
       /model-0\.yaml.*example-con-1: source \(a key of 7 characters\) is the owner's own bag/,
     ],
-    // 35 r18, P2: only `comparison` keeps a build off the site; any other word would publish it unseen.
     [
       "a build record misspelt",
       MODEL.replace("record: comparison", "record: comparsion"),
@@ -835,7 +830,6 @@ describe("publicExportFrom: malformed input stops the build, naming the file and
     expect(errorOf(() => exported(one(text)))).toMatch(pattern);
   });
 
-  // A missing source's key is shown by its length only, as a key of a keyed file is (35 r18, P3).
   it.each([
     [
       "a claim source missing from data/sources.yaml",
@@ -855,7 +849,6 @@ describe("publicExportFrom: malformed input stops the build, naming the file and
       /model-0\.yaml.*example-pack-30l-heavy.*: check source \(a key of 12 characters\) is not in data\/sources\.yaml/,
       "nowhere-page",
     ],
-    // `constructor` is a valid id that every object inherits: it is not on file either.
     [
       "a claim source named `constructor`",
       MODEL.replace("sources: [example-review, example-video]", "sources: [example-review, constructor]"),
@@ -909,21 +902,16 @@ describe("publicExportFrom: malformed input stops the build, naming the file and
   ])("stops on %s", (_name, patch, pattern) => {
     const message = errorOf(() => exported(input(patch)));
     expect(message).toMatch(pattern);
-    // A key of a keyed file is shown by its length only (35 r14, P1).
     expect(message).not.toMatch(/example-maker|example-review|example-video/);
   });
 });
 
-/** The light build's size: measured in centimetres, the maker's inches on file. */
 const CONVERTED_DIMS_FROM =
   "        cm: [45.7, 27.9, 12.7]\n        from: converted\n      imperial:\n        in: [18, 11, 5]\n        from: maker";
-/** The heavy build's weight: grams converted from the maker's pounds. */
 const CONVERTED_WEIGHT_FROM =
   "        g: 1234\n        from: converted\n      imperial:\n        lb: 2.72\n        from: maker";
-/** The same weight printed in grams, with `pounds` converted from them. */
 const CONVERTED_WEIGHT_TO = (pounds: string) =>
   `        g: 1234\n        from: maker\n      imperial:\n        lb: ${pounds}\n        from: converted`;
-/** The same size measured in centimetres, with `inches` converted from them. */
 const CONVERTED_DIMS_TO = (inches: string) =>
   `        cm: [45.7, 27.9, 12.7]\n        from: maker\n      imperial:\n        in: ${inches}\n        from: converted`;
 
@@ -933,7 +921,6 @@ describe("publicExportFrom: imperial figures (docs/units.md, rules 1 and 2)", ()
 
   it("accepts converted inches to one decimal, as the rounding table gives ours", () => {
     expect(MODEL).toContain(CONVERTED_DIMS_FROM);
-    // Codex r1 F2: converted inches must be the centimetres converted, so a 13 cm depth (5.12 in) for 5.1 in.
     const model = MODEL.replace(CONVERTED_DIMS_FROM, CONVERTED_DIMS_TO("[18, 11, 5.1]"))
       .replace("    d: 12.7\n", "    d: 13.0\n")
       .replace("cm: [45.7, 27.9, 12.7]", "cm: [45.7, 27.9, 13]");
@@ -945,18 +932,15 @@ describe("publicExportFrom: imperial figures (docs/units.md, rules 1 and 2)", ()
     });
   });
 
-  // Codex r1 F2: the 3% allowance is for two figures the maker printed; a converted figure is the conversion.
   it("accepts converted pounds that are the grams to two decimals", () => {
     const heavy = (value: PublicInput) =>
       exported(value).models[0]?.builds.find((b) => b.slug === "example-pack-30l-heavy");
     expect(MODEL).toContain(CONVERTED_WEIGHT_FROM);
-    // 1234 g is 2.7205 lb.
     expect(heavy(input({}, [MODEL.replace(CONVERTED_WEIGHT_FROM, CONVERTED_WEIGHT_TO("2.72")), SECOND]))).toMatchObject(
       { imperialWeight: { pounds: 2.72, asPrinted: null, converted: true } },
     );
   });
 
-  // Codex r2 F1: grams converted from a maker's ounces come from the ounces, not from the pounds rounded off them.
   describe("grams converted from the maker's figure", () => {
     const heavyAt = (grams: number, imperial: string) =>
       MODEL.replace("  weight_g: 1234\n", `  weight_g: ${grams}\n`).replace(
@@ -975,7 +959,6 @@ describe("publicExportFrom: imperial figures (docs/units.md, rules 1 and 2)", ()
         asPrinted: "27.4 oz",
         converted: false,
       });
-      // 1.71 lb is 775.64 g: rounding the ounces to pounds first would give 776 g.
       expect(errorOf(() => heavy(heavyAt(776, OUNCES)))).toMatch(
         /example-pack-30l-heavy.*units\.weight\.metric\.g is not the maker's ounces converted to the whole gram/,
       );
@@ -1000,7 +983,6 @@ describe("publicExportFrom: imperial figures (docs/units.md, rules 1 and 2)", ()
     });
   });
 
-  // Sol gate r3 F1: the rounding table limits our converted inches; a maker's own inches are kept as printed.
   describe("a maker's inches with more than two decimals", () => {
     const taller = (metricFrom: "maker" | "converted") =>
       MODEL.replace("h: 45.7", "h: 45.4").replace(
@@ -1036,7 +1018,6 @@ describe("publicExportFrom: imperial figures (docs/units.md, rules 1 and 2)", ()
     });
   });
 
-  // Sol gate r3 F4: 754 g is 3.03% under 27.4 oz (776.78 g) but only 2.89% under its rounded 1.71 lb (775.64 g).
   it("checks a maker's grams against its printed ounces, not the pounds rounded off them", () => {
     const at = (grams: number) =>
       MODEL.replace("  weight_g: 812\n", `  weight_g: ${grams}\n`).replace(
@@ -1063,13 +1044,11 @@ describe("publicExportFrom: imperial figures (docs/units.md, rules 1 and 2)", ()
 
   it("works out what is missing from the metric figures and marks it converted (rule 2)", () => {
     const another = exported().models.find((m) => m.slug === "another-bag-20l")?.builds[0];
-    // 1234 g is 2.7205 lb: pounds to two decimals.
     expect(another?.imperialWeight).toEqual({ pounds: 2.72, asPrinted: null, converted: true });
     const noInches = MODEL.replace(
       "    dims:\n      metric:\n        cm: [45.7, 27.9, 12.7]\n        from: converted\n      imperial:\n        in: [18, 11, 5]\n        from: maker\n",
       "",
     );
-    // 457, 279 and 127 mm are 17.99, 10.98 and 5.0 in: inches to one decimal.
     expect(light(input({}, [noInches, SECOND]))?.dimensionsInches).toEqual({
       height: 18,
       width: 11,
@@ -1095,7 +1074,6 @@ describe("publicExportFrom: imperial figures (docs/units.md, rules 1 and 2)", ()
       /example-pack-30l-light.*units\.dims/,
     ],
     [
-      // Sol gate r3 F1: no longer for its decimals (a maker's inches stay as printed) but as 5.125 in is not 12.7 cm.
       "a maker's inches with three decimals that the centimetres are not converted from",
       ["in: [18, 11, 5]", "in: [18, 11, 5.125]"],
       /example-pack-30l-light.*units\.dims/,
@@ -1110,7 +1088,6 @@ describe("publicExportFrom: imperial figures (docs/units.md, rules 1 and 2)", ()
       ["      imperial:\n        lb: 2.72\n        from: maker\n", ""],
       /example-pack-30l-heavy.*units\.weight/,
     ],
-    // settle-r1 F7: the maker's wording on pounds that are ours, and ours given to the maker's precision.
     [
       "a maker's ounces on pounds converted from the grams",
       ["        shown: 28.6 oz\n        from: maker", "        shown: 28.6 oz\n        from: converted"],
@@ -1121,7 +1098,6 @@ describe("publicExportFrom: imperial figures (docs/units.md, rules 1 and 2)", ()
       [CONVERTED_DIMS_FROM, CONVERTED_DIMS_TO("[18, 11, 5.04]")],
       /example-pack-30l-light.*units\.dims\.imperial\.in has more than one decimal/,
     ],
-    // Codex r1 F2: a stale converted figure within 3% of the other system's figure.
     [
       "converted pounds that are not the grams to two decimals",
       [CONVERTED_WEIGHT_FROM, CONVERTED_WEIGHT_TO("2.75")],
@@ -1142,7 +1118,6 @@ describe("publicExportFrom: imperial figures (docs/units.md, rules 1 and 2)", ()
       ["in: [18, 11, 5]", "in: [18, 11, 5.1]"],
       /example-pack-30l-light.*units\.dims\.metric\.cm is not the maker's inches converted to one decimal/,
     ],
-    // Codex r1 F5: a size in units with no dims_cm is never dropped silently.
     [
       "a size in units on a build with no dims_cm",
       ["  dims_cm:\n    h: 45.7\n    w: 27.9\n    d: 12.7\n", ""],
@@ -1192,7 +1167,6 @@ describe("publicExportFrom: what never leaves the pipeline", () => {
     const text = JSON.stringify(catalogue);
     expect(text).not.toMatch(/I own|my own bag|my own Example|they're marked/);
     expect(catalogue.section.intro.scope).toBe("Example packs with a test shell.");
-    // The approach note and the sourcing line are not exported at all, so they are never read for the export.
     expect(withheld).toEqual([
       { file: "data/sections/uhmwpe-backpacks.yaml", field: "scope_note", reason: "ownership" },
       { file: "data/bags/x/model-0.yaml", field: "claims[example-con-1].from_build.label", reason: "ownership" },
@@ -1245,7 +1219,6 @@ describe("publicExportFrom: the section and the reference lists", () => {
       updated: "2026-11-18",
       revision: "AN",
       intro: { scope: "Example packs with a test shell." },
-      // The second model's $425 has no price check, so it is withheld and left out of the range (35 r8, P1).
       priceRanges: [{ currency: "USD", min: 249.99, max: 249.99 }],
     });
   });
@@ -1421,7 +1394,6 @@ describe("publicExportFrom: a check's basis is page, sibling or own (r19, P2)", 
     expect(MODEL).toContain(MAKER_CHECK);
     const error = thrown(MODEL.replace(MAKER_CHECK, `    source: maker-pack-30l-light\n${basis}`));
     expect((error as Error | undefined)?.name).toBe("InputError");
-    // The path and the problem only: never the value on file.
     expect((error as Error).message).toBe(`data/bags/x/model-0.yaml: variants.0.checks.0.basis: ${code}`);
     expect((error as Error).message).not.toContain("pager");
   });
@@ -1448,7 +1420,6 @@ describe("publicExportFrom: a build id appears once per file, comparison rows in
 });
 
 describe("publicExportFrom: the ownership filter fails closed (round 3, P1)", () => {
-  // Every phrasing the round 2 reviews found, and a few more: each must be withheld whole.
   it.each([
     "I own two of these.",
     "I also own the nylon build.",
@@ -1493,8 +1464,6 @@ describe("publicExportFrom: the ownership filter fails closed (round 3, P1)", ()
     ).toBeNull();
   });
 
-  // Reader copy states what is, never how it was chosen or researched (site audit 0.16): the sentences that once
-  // published the selection and the research are withheld like any other first-person sentence.
   it.each([
     "Which fabrics count is my call, fabric by fabric.",
     "Three things I look at:",
@@ -1733,7 +1702,6 @@ describe("publicExportFrom: the final guard reads each string (round 2, security
 });
 
 describe("readPublicExport reads data/ and drawings/ only through the guarded reader (35 r9, P1)", () => {
-  /** A synthetic repository with the fixture's files, and a drawing set. */
   function synthetic(): { root: string; done: () => void } {
     const root = mkdtempSync(join(tmpdir(), "cj-public-repo-"));
     const files: Record<string, string> = {
@@ -1890,7 +1858,6 @@ describe("readPublicExport reads data/ and drawings/ only through the guarded re
   });
 });
 
-// Hand-reviewed against the bag files. Comparison weights have no card or page of their own.
 const approved: Record<string, { maker: string; collab?: string; versions: string[]; comparison?: string }> = {
   "aer/aer-city-pack-2": { maker: "Aer", versions: ["city-pack-2-ultra"] },
   "aer/aer-city-pack-pro-2-20l": { maker: "Aer", versions: ["city-pack-pro-2-ultra-20l"] },
@@ -2068,8 +2035,6 @@ describe("every published URL follows the public URL rule (35 r9, P1)", () => {
   const review = (catalogue: ReturnType<typeof publicExportFrom>) =>
     catalogue.references.reviews.find((r) => r.name === "Example Reviews")?.url;
 
-  // 35 r10: a parameter the rule would drop now stops the export (dropping it could land the link on another
-  // page); a fragment is still dropped silently.
   const DROP = "a published URL may keep only its host's listed query parameter";
 
   it("stops the export, naming the source by its key's length, on a signed query; drops a fragment silently", () => {
@@ -2128,7 +2093,6 @@ describe("every published URL follows the public URL rule (35 r9, P1)", () => {
 });
 
 describe("a currency amount in prose, the code or sign before or after (35 r9, P2)", () => {
-  // Probed in an exported claim line, quoted so YAML reads a "#" as text, not as the start of a comment.
   const withSourcing = (sentence: string) => MODEL.replace("text: Light for its size.", `text: '${sentence}'`);
 
   it.each([
@@ -2160,7 +2124,6 @@ describe("a currency amount in prose, the code or sign before or after (35 r9, P
     expect(errorOf(() => exported(one(withSourcing(sentence))))).toBe("");
   });
 
-  // Every ISO 4217 code counts after a number, not only the common ones (r19, P2).
   it.each([
     "The partner paid 1200 RON for it.",
     "The partner paid 500 PLN for it.",
@@ -2193,7 +2156,6 @@ describe("a currency amount in prose, the code or sign before or after (35 r9, P
 
 describe("a build's names are bounded before any text check runs (35 r9, P2)", () => {
   it("stops a 400,000-character variant name at its length, before the email check scans it", () => {
-    // A single-build model, as in the finding: no other build's comparison entry bounds the name first.
     const long = "a1".repeat(200_000);
     const text = SECOND.replace("  name: Another Bag 20L\n", `  name: ${long}\n`);
     const message = errorOf(() => exported(one(text)));
@@ -2202,9 +2164,7 @@ describe("a build's names are bounded before any text check runs (35 r9, P2)", (
   });
 
   it('scans a long run of text with an "@" but no address in linear time (35 r10)', () => {
-    // The old unbounded pattern restarted a scan to the "@" from every position: 200,000 characters took minutes.
     const run = `${"a1".repeat(100_000)}@`;
-    // Timed in this thread's CPU time, so other processes on a loaded machine are not counted.
     const started = process.threadCpuUsage();
     expect(hasEmail(run)).toBe(false);
     expect(hasEmail(`${run}example.org`)).toBe(true);
@@ -2235,8 +2195,6 @@ describe("the final catalogue check reports like every other (35 r9, P1)", () =>
 });
 
 describe("the export's list caps are checked before any build is exported (35 r14, P3)", () => {
-  // Builds of one synthetic model, the first priced in part cents: a later check that would fail if the caps did not
-  // stop the export first.
   const modelWith = (id: string, count: number) =>
     [
       `model:\n  id: ${id}\n  brand: second-maker\n  label: Bag ${id}\n  category: backpack\n  carry_modes: [hand]\n  build_class: structured\nvariants:\n`,
@@ -2342,7 +2300,6 @@ describe("no InputError message carries an input value (35 r10, P3)", () => {
     expect(run({}, [swap(MODEL, "    shell: [test-400a]\n", "    shell: [unknown-mat]\n"), SECOND])).toBe(
       "data/bags/x/model-0.yaml: build example-pack-30l-light: fabric.shell: not in data/materials.yaml",
     );
-    // `constructor` is a valid id that every object inherits: it is not on file either.
     expect(run({}, [swap(MODEL, "  brand: example-maker\n", "  brand: constructor\n"), SECOND])).toBe(
       "data/bags/x/model-0.yaml: model.brand: not in data/brands.yaml",
     );
@@ -2356,7 +2313,6 @@ describe("no InputError message carries an input value (35 r10, P3)", () => {
 });
 
 describe("a key of a keyed file is shown by its length in every message, whatever the failure (35 r14, P1)", () => {
-  // `order-ref-99123` passes the id check, so only the place it sits in (a record key) says it must not be printed.
   const KEY = "order-ref-99123";
   const run = (patch: Partial<PublicInput>, models: string[] = [MODEL, SECOND]) =>
     errorOf(() => publicExportFrom(input(patch, models)));
@@ -2418,7 +2374,6 @@ describe("a key of a keyed file is shown by its length in every message, whateve
 });
 
 describe("publicExportFrom: a collaborator named on a model is a maker (F-8)", () => {
-  // The second model, made with the third maker: before F-8 only a model's own brand was a maker.
   const COLLAB = SECOND.replace("  brand: second-maker\n", "  brand: second-maker\n  collab: third-maker\n");
 
   it("lists the collaborator among the makers, by name with the rest, with its site", () => {
@@ -2431,7 +2386,6 @@ describe("publicExportFrom: a collaborator named on a model is a maker (F-8)", (
   });
 
   it("lists only the credited entries, by id, when an unused entry shares a credited maker's name", () => {
-    // Two more entries on file, credited on no model: one named as the collaborator, one as a model's own brand.
     const brands = `${BRANDS.replace(/https:\/\/(\w+)\.\w+/g, "https://$1.example.com")}unused-third:
   name: Third Maker
   site: https://unused-third.example.com
@@ -2451,7 +2405,6 @@ unused-second:
     const of = (models: typeof catalogue.models) => models.find((m) => m.slug === "another-bag-20l");
     expect(of(catalogue.models)?.collab).toBe("Third Maker");
     expect(of(catalogue.listing)?.collab).toBe("Third Maker");
-    // The model's own brand stays its maker and its sort key.
     expect(of(catalogue.models)?.brand).toBe("Second Maker");
     expect(catalogue.models.find((m) => m.slug === "example-pack-30l")).not.toHaveProperty("collab");
   });
@@ -2469,7 +2422,6 @@ unused-second:
   });
 
   it("stops the export when the collaborator names a property every object inherits, not a maker on file", () => {
-    // `constructor` is the one `Object.prototype` key that is also a valid id.
     const inherited = SECOND.replace("  brand: second-maker\n", "  brand: second-maker\n  collab: constructor\n");
     expect(errorOf(() => exported(input({}, [MODEL, inherited])))).toBe(
       "data/bags/x/model-1.yaml: model.collab: not in data/brands.yaml",
@@ -2487,7 +2439,6 @@ unused-second:
 describe("publicExportFrom: an archived copy of a source (F-8)", () => {
   const PAGE = "https://www.example.com/products/pack-30l-light";
   const COPY = `https://web.archive.org/web/20261201093000/${PAGE}`;
-  /** The light build's maker page moved to an example.com address, with `archived` set to `copy` when given. */
   const sourcesWith = (copy?: string, page = PAGE) =>
     SOURCES.replace(
       /maker-pack-30l-light:\n {2}url: \S+\n/,
@@ -2529,7 +2480,6 @@ describe("publicExportFrom: an archived copy of a source (F-8)", () => {
     ["the Wayback Machine over http", `http://web.archive.org/web/20261201093000/${PAGE}`],
     ["a timestamp that is not fourteen digits", `https://web.archive.org/web/2026/${PAGE}`],
   ])("stops the export, naming the source by its key's length, on %s", (_name, copy) => {
-    // The field and Zod's issue codes only, never the value (35 r9).
     expect(errorOf(() => exported(input({ sources: sourcesWith(copy) })))).toMatch(
       /^data\/sources\.yaml: \(a key of 20 characters\)\.archived: \(top\): invalid_format(?:; \(top\): invalid_format)*$/,
     );
@@ -2545,7 +2495,6 @@ describe("publicExportFrom: an archived copy of a source (F-8)", () => {
   it("drops the fragment of the archived page's address, as it does the source's own", () => {
     const catalogue = exported(input({ sources: sourcesWith(`${COPY}#reviews`) }));
     expect(catalogue.references.reviews.find((r) => r.url === PAGE)?.archived).toBe(COPY);
-    // The exported address itself may never carry a fragment: only data/sources.yaml may (its JSON schema below).
     const archived = publicCatalogueSchema.shape.references.shape.reviews.element.shape.archived;
     expect(archived.safeParse(COPY).success).toBe(true);
     expect(archived.safeParse(`${COPY}#reviews`).success).toBe(false);
@@ -2560,13 +2509,11 @@ describe("publicExportFrom: an archived copy of a source (F-8)", () => {
   });
 
   it("stops the export on a copy whose fragment data/sources.yaml's rule refuses, though the export would drop it", () => {
-    // The fragment is checked before it is dropped, so the export never passes input the data validator rejects.
     const message = errorOf(() => exported(input({ sources: sourcesWith(`${COPY}#two words`) })));
     expect(message).toBe("data/sources.yaml: (a key of 20 characters).archived: (top): invalid_format");
   });
 
   it("carries a copy whose page differs from the source's own only in the URL parser's form", () => {
-    // The bare site and the site with its "/" are one page; the copy is written as the snapshot address on file.
     const site = "https://www.example.com";
     const copy = `https://web.archive.org/web/20261201093000/${site}/`;
     const catalogue = exported(input({ sources: sourcesWith(copy, site) }));
@@ -2600,8 +2547,6 @@ describe("publicExportFrom: an archived copy of a source (F-8)", () => {
     });
     expect(found).toHaveLength(1);
     expect(patterns).toHaveLength(1);
-    // The file's pattern is the exported one plus an optional fragment at the end, which the export drops: a snapshot
-    // address pasted with its "#reviews" passes the validator, while the exported address never carries one.
     const outputRule = patterns[0] ?? "";
     expect(outputRule.endsWith("$")).toBe(true);
     expect(found[0]).toBe(`${outputRule.slice(0, -1)}(?:#[^\\s]*)?$`);
@@ -2612,8 +2557,6 @@ describe("publicExportFrom: an archived copy of a source (F-8)", () => {
   });
 
   it("stops the export on a copy whose page has a dot segment, even when the source's own address has it too", () => {
-    // The copy is of the page cited, so only the archived address's pattern can refuse it: a browser would remove the
-    // dot segments from the whole snapshot address and open another page of the archive.
     const page = "https://www.example.com/products/../../../save/https://www.example.com/p";
     const copy = `https://web.archive.org/web/20261201093000/${page}`;
     expect(errorOf(() => exported(input({ sources: sourcesWith(copy, page) })))).toMatch(
@@ -2622,7 +2565,6 @@ describe("publicExportFrom: an archived copy of a source (F-8)", () => {
   });
 
   it("carries a copy of a page whose address has a locale path such as /en-us/", () => {
-    // An address is not prose: "us" in a path is not a first-person sentence, for the copy as for the source's own.
     const page = "https://www.example.com/en-us/products/pack";
     const copy = `https://web.archive.org/web/20261201093000/${page}`;
     const catalogue = exported(input({ sources: sourcesWith(copy, page) }));
@@ -2657,8 +2599,6 @@ describe("publicExportFrom: an archived copy of a source (F-8)", () => {
   ])(
     "stops the export on a copy that ends in a parent segment and %s, before the URL parser drops it",
     (_name, esc) => {
-      // The URL parser drops a control character at the end, so the copy's own page reads as the site's home page,
-      // while a browser drops it from the whole snapshot address and climbs out of the page (75 security r1, P2).
       const copy = `"https://web.archive.org/web/20261201093000/https://www.example.com/a/..${esc}"`;
       expect(errorOf(() => exported(input({ sources: sourcesWith(copy, "https://www.example.com") })))).toBe(
         "data/sources.yaml: (a key of 20 characters).archived: a published URL may not hold a control character",
@@ -2693,7 +2633,6 @@ describe("readPublicExport on the repository's data", () => {
     const dir = join(repo, "data/bags");
     const files = paths.map((path) => `${path}.yaml`).sort(byCodeUnit);
     expect(globSync("*/*.yaml", { cwd: dir }).sort(byCodeUnit)).toEqual(files);
-    // A comparison without a weight is absent from the export. Check its ID at the file too.
     for (const [path, { versions, comparison }] of Object.entries(approved)) {
       const file = parseYaml(readFileSync(join(dir, `${path}.yaml`), "utf8")) as {
         model: { id: string };
@@ -2733,30 +2672,24 @@ describe("readPublicExport on the repository's data", () => {
     expect(missing).toEqual([]);
   });
 
-  // What the filter withholds from data/ is the section's selection and research narration, kept there as an internal
-  // record (site audit 0.16).
   it("leaves out only the section's selection and research sentences", () => {
     const withheld: Withheld[] = [];
     readPublicExport(repo, (w) => w.reason === "ownership" && withheld.push(w));
     expect(withheld).toEqual([
       { file: "data/sections/uhmwpe-backpacks.yaml", field: "scope_note", reason: "ownership" },
     ]);
-    // Compared exactly, but asserted as booleans with fixed messages: a failure diff would print the section's text, or
-    // the exclusions if `leftOut` came back, to a public log (security review r5).
+    // Assert as boolean with fixed message so a failure diff never prints withheld text to public CI logs.
     const intro = { scope: "EDC and travel backpacks with a UHMWPE fabric shell." };
     expect(isDeepStrictEqual(catalogue.section.intro, intro), "the section's exported intro changed").toBe(true);
     expect("leftOut" in catalogue.section, "the section exports leftOut again").toBe(false);
   });
 
-  // Withheld is reported once per field, so the sentences are pinned too: an ownership sentence added to either field
-  // later fails here, though the export (which no longer reads the exclusions) would not change.
   it("withholds exactly the known selection and research sentences in the section file", () => {
     const section = parseYaml(readFileSync(join(repo, "data/sections/uhmwpe-backpacks.yaml"), "utf8")) as {
       scope_note: string;
       exclusions: { reason: string }[];
     };
-    // Compared exactly, but asserted as a boolean with a fixed message naming the field: a failure diff would print a
-    // newly withheld sentence, which may be private, to a public log (security review r4).
+    // Assert as boolean with fixed message so a failure diff never prints withheld text to public CI logs.
     const scopeNote = withheldSentences(section.scope_note);
     const scopeNoteKnown = ["Which fabrics count is my call, fabric by fabric.", "Three things I look at:"];
     expect(isDeepStrictEqual(scopeNote, scopeNoteKnown), "scope_note's withheld sentences changed").toBe(true);
@@ -2796,7 +2729,6 @@ describe("readPublicExport on the repository's data", () => {
       imperialWeight: { pounds: 1.71, asPrinted: "27.4 oz", converted: false },
       dimensionsInches: { height: 18.5, width: 11, depth: 7, converted: false },
     });
-    // Codex r2 F3: the two 777 g Dragonfly builds compare at the same weight, each carrying ULA's 27.4 oz for the card.
     expect(build("30l-patchless-ultra-dragonfly")?.otherBuilds).toContainEqual(
       expect.objectContaining({
         slug: "30l-ultra-dragonfly",
@@ -2809,13 +2741,11 @@ describe("readPublicExport on the repository's data", () => {
       asPrinted: "3 lb 3.5 oz",
       converted: false,
     });
-    // Db prints the standard Hugger in metric only: its pounds are ours.
     expect(build("weigh-lighter-hugger-backpack-30l-weigh-darker")?.otherBuilds[0]?.imperialWeight).toEqual({
       pounds: 2.71,
       asPrinted: null,
       converted: true,
     });
-    // Every listed build's maker prints imperial figures, so none of the listed builds' are ours.
     expect(
       builds.filter((b) => b.imperialWeight.converted || b.dimensionsInches?.converted).map((b) => b.slug),
     ).toEqual([]);
@@ -2864,10 +2794,8 @@ describe("readPublicExport on the repository's data", () => {
   it("exports every listed card, a sourced pitch holding each bag's key facts, and the verified card fact counts", () => {
     expect(catalogue.models.every((m) => (m.pitch?.text.trim().length ?? 0) > 0)).toBe(true);
     expect(catalogue.models.every((m) => m.pitch?.source.url.startsWith("https://"))).toBe(true);
-    // A maker's claim stays the maker's: its name and a verb of saying come before the claim in the same sentence.
     const said = (maker: string, claim: string) =>
       new RegExp(`\\b${maker}\\b[^.]* (?:bills|calls|claims|describes|puts|rates|says)\\b[^.]*\\b${claim}\\b`);
-    // Key pitch facts: sibling differentiators, figures and attributed maker claims; surrounding wording stays free.
     const pitchFacts: Record<string, readonly RegExp[]> = {
       "aer-city-pack-2": [/\bsmallest\b/i, /\bfull-length admin panel\b/i],
       "aer-city-pack-pro-2-20l": [/\bmiddle size\b/i],
@@ -3273,7 +3201,6 @@ own-source:
       const second = structuredClone(first) as Record<string, unknown>;
       const [v1] = first.variants as [Record<string, unknown>];
       first.variants = [v1];
-      // The second model's only build is listed, and everything on it cites its own page.
       const v2 = JSON.parse(JSON.stringify(v1).replaceAll("alpha-pack-v1", "alpha-pack-v2"));
       second.model = { ...(second.model as Record<string, unknown>), id: "beta-pack", label: "Beta Pack" };
       second.variants = [v2];
@@ -3427,7 +3354,6 @@ own-source:
   });
 
   it("checks max_load printed precision and converts only a missing unit", () => {
-    // Missing metric -> converted grams
     const imperialOnly = runCard((doc) => {
       cardOf(doc).max_load = {
         value: { imperial: "25 lb" },
@@ -3445,7 +3371,6 @@ own-source:
       converted: "grams",
     });
 
-    // Missing imperial -> converted pounds to 2 decimals
     const metricOnly = runCard((doc) => {
       cardOf(doc).max_load = {
         value: { metric: "11.5 kg" },
@@ -3463,7 +3388,6 @@ own-source:
       converted: "pounds",
     });
 
-    // Sol P2 & precision refusals
     const badLoads: [string, Record<string, unknown>, string][] = [
       ["25 lb and 11.000 kg", { metric: "11.000 kg", imperial: "25 lb" }, "25 lb / 11.000 kg"],
       ["25 lb and 11.0 kg", { metric: "11.0 kg", imperial: "25 lb" }, "25 lb / 11.0 kg"],
@@ -3488,14 +3412,12 @@ own-source:
   });
 
   it("checks pitch attribution against the model's maker or collaborator and scopes the CTB26 price exception", () => {
-    // Collaborator source allowed when collab is declared
     const withCollab = runCard((doc) => {
       (doc.model as Record<string, unknown>).collab = "beta-maker";
       ((doc.model as Record<string, unknown>).pitch as Record<string, unknown>).source = "beta-release";
     });
     expect(withCollab.models[0]?.pitch?.source.url).toBe("https://beta.example.org/projects/alpha-x-beta");
 
-    // Unrelated maker source refused (Sol #2)
     expect(
       errorOf(() =>
         runCard((doc) => {
@@ -3504,7 +3426,6 @@ own-source:
       ),
     ).toContain("model.pitch");
 
-    // Review source refused
     expect(
       errorOf(() =>
         runCard((doc) => {
@@ -3513,7 +3434,6 @@ own-source:
       ),
     ).toContain("model.pitch");
 
-    // Exact approved Evergoods pitch passes the price check
     const exactEvergoods =
       "Evergoods calls it the most advanced version of its travel backpack. The CTB26 layout in a lighter, waterproof ULTRA 200X shell with a white lining, as a limited edition.";
     expect(
@@ -3522,7 +3442,6 @@ own-source:
       }).models[0]?.pitch?.text,
     ).toBe(exactEvergoods);
 
-    // CTB26.50, CTB26 USD, CTB26 $215, and CTB26 outside that exact approved line all fail (Sol #4)
     for (const bad of [
       "The CTB26.50 layout in ULTRA 200X.",
       "The CTB26 USD layout in ULTRA 200X.",

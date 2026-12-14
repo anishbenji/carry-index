@@ -44,16 +44,9 @@ describe("Vite dev servers", () => {
 });
 
 describe("size budgets", () => {
-  // Owner decision #23 (2026-11-28), option (a): the budgets are held per page, now by route type (ADR-0017 amendment
-  // of 4 Dec 2026). Every built page must match exactly one route type in packages/deploy/route-budgets.json whose HTML
-  // budget is at or under its N2 budget; `bun run size` measures it there in both gzip and Brotli, at the larger of
-  // size-limit's levels and the edge's (packages/checks/src/route-budgets.ts). The scripts keep size-limit rows of
-  // their own, and the build checks the content and listing JavaScript budgets with the boot snippet counted
-  // (apps/web/build/static-site.ts).
   const LISTING_BUDGET = 40_000;
   const CONTENT_BUDGET = 14_000;
 
-  /** The pages the build writes, each with its N2 budget. */
   function builtPages(root: string = ROOT): { path: string; budget: number }[] {
     return sourcePages(root).map((path) => ({
       path,
@@ -61,7 +54,6 @@ describe("size budgets", () => {
     }));
   }
 
-  /** Each page with no single route type, or whose route type's HTML budget is over its N2 budget. */
   function budgetGaps(budgets: RouteBudgets, pages: { path: string; budget: number }[]): string[] {
     const { types, problems } = matchRouteTypes(
       pages.map((page) => page.path),
@@ -84,7 +76,6 @@ describe("size budgets", () => {
   it("hold every built page to its N2 HTML budget through exactly one route type", () => {
     const pages = builtPages();
     expect(pages.filter((p) => p.path.startsWith("bags/")).length).toBeGreaterThan(0);
-    // The hub, eight fabric notes, the comparison, the glossary, about and sources.
     expect(contentPages(ROOT)).toHaveLength(13);
     expect(budgetGaps(budgets, pages)).toEqual([]);
   });
@@ -145,7 +136,6 @@ describe("Vite dev file access", () => {
       const module = (await import(`../../../apps/${app}/vite.config.ts`)) as {
         default: { server?: { fs?: { deny?: unknown } } };
       };
-      // Vite 8.3.8's own defaults (configDefaults.server.fs.deny), which a configured list replaces, then ours.
       expect(module.default.server?.fs?.deny, app).toEqual([
         ".env",
         ".env.*",

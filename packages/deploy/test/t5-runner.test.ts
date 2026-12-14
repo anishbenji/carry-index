@@ -1,7 +1,3 @@
-/**
- * T5: Wrangler runs exactly as intended (privacy-wall design v2, section 3). The spawner is injected, so the test
- * sees the argv, cwd and environment without running anything.
- */
 import { existsSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
@@ -12,7 +8,7 @@ import type { SealedBundle } from "../src/seal.ts";
 import type { TempDir } from "./helpers.ts";
 import { isInside, REPO_ROOT, tempDir } from "./helpers.ts";
 
-/** Written here, not imported: the test must not agree with the gate by sharing its constant. */
+// Duplicated here instead of imported so the test cannot silently agree with a widened allow-list.
 const ALLOWED_ENV = [
   "PATH",
   "HOME",
@@ -26,7 +22,6 @@ const ALLOWED_ENV = [
 const WRANGLER = "/opt/cj-test/node_modules/.bin/wrangler";
 const TAG = "0123456789ab";
 
-/** An ambient environment full of variables that would redirect or loosen Wrangler. Values are synthetic. */
 const AMBIENT = {
   PATH: "/usr/bin:/bin",
   HOME: "/Users/someone",
@@ -47,7 +42,6 @@ afterEach(() => {
   for (const t of temps.splice(0)) t.cleanup();
 });
 
-/** A hand-made bundle, so this test depends only on the runner, not on seal. */
 function bundle(): SealedBundle {
   const dir = tempDir("cj-sealed-");
   temps.push(dir);
@@ -76,7 +70,6 @@ async function spawnedFor(command: WranglerCommand): Promise<{ sealed: SealedBun
 describe("T5 Wrangler runs exactly as intended", () => {
   test.each([
     ["dry-run", ["deploy", "--config", "<config>", "--dry-run"]],
-    // S5-5: each upload carries the build's deploy tag, so triggers and compare can tell this build's version.
     ["upload", ["versions", "upload", "--config", "<config>", "--tag", "<tag>"]],
   ] as const)(
     "T5 %s runs Wrangler with the constant argv and --config naming the sealed wrangler.json",

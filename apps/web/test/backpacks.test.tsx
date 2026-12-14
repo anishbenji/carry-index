@@ -60,7 +60,6 @@ describe("backpack listing", () => {
     const height = Number(svg?.getAttribute("height"));
     expect(height).toBeGreaterThan(606);
     expect(svg?.getAttribute("viewBox")).toBe(`0 0 860 ${height}`);
-    // The catalogue used for CSS can arrive in a different order from the sorted page.
     const css = chartSlotCss(chartLayout(dense.toReversed()).geometry);
     expect(css).toBe(chartSlotCss(chartGeometry(chartPoints(dense), height)));
     expect(css).not.toBe(chartSlotCss(chartGeometry(chartPoints(dense), 606)));

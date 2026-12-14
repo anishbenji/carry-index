@@ -1,9 +1,3 @@
-/**
- * T8, the import ban's other ways in (Fable independent re-check, P2): Vite's `import.meta.glob`, asset URLs built
- * with `new URL(x, import.meta.url)`, and specifier aliases (tsconfig `paths` or `baseUrl`, package.json `imports`,
- * Vite `resolve.alias`). A literal that lands in a private folder is reported; a non-literal one always is; any
- * alias configuration on the public side is refused outright rather than resolved.
- */
 import { symlinkSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
@@ -56,7 +50,6 @@ describe("T8 the import ban covers globs, asset URLs and aliases", () => {
       "packages/pipeline/tsconfig.json": '{\n  "compilerOptions": { "baseUrl": "." }\n}\n',
       "workers/web/package.json": '{\n  "name": "w",\n  "imports": { "#kit/*": "../kit/src/*" }\n}\n',
       "apps/web/vite.config.ts": 'export default {\n  resolve: {\n    alias: { "~private": "../kit/src" },\n  },\n};\n',
-      // Allowed: the same files without any alias.
       "workers/web/tsconfig.json": '{ "compilerOptions": { "strict": true } }\n',
     });
     expect(findPrivateImports(root)).toEqual([

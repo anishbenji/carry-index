@@ -1,9 +1,3 @@
-/**
- * Security round 4, S4-1a: a `?worker`, `?sharedworker` or `&worker` import is built in a nested Rolldown run that
- * the module-graph check does not see, so the public build refuses every worker import (`worker-import`), and the
- * gate refuses a report that lists one. Vite's own `?worker_file` ids live only inside a worker build and are not
- * worker imports. The real-Vite cases are in `sol-r4-worker.slow.test.ts`.
- */
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 import type { GraphContext } from "../src/graph-plugin.ts";
@@ -50,11 +44,6 @@ describe("worker imports are refused (S4-1a)", () => {
   });
 });
 
-/**
- * S4-1b: Rolldown gives each hook kind its own context class, and `LoadPluginContextImpl` defines an `addWatchFile`
- * that calls native code without its parent's. The plugin wraps, from every hook it defines, every class in the
- * context's prototype chain that defines its own `addWatchFile`, and fails the build when there is none.
- */
 describe("watched files are recorded from every hook's context (S4-1b)", () => {
   const fail = (message: string): never => {
     throw new Error(message);
@@ -68,7 +57,6 @@ describe("watched files are recorded from every hook's context (S4-1b)", () => {
     class PluginContext extends Minimal {
       override addWatchFile(_id: string): void {}
     }
-    // Like LoadPluginContextImpl: its own addWatchFile, which never calls the parent's.
     class LoadContext extends PluginContext {
       override addWatchFile(_id: string): void {}
     }

@@ -24,9 +24,7 @@ function mount(view: () => JSX.Element): { root: HTMLElement; done: () => void }
   };
 }
 
-/** Text with every run of white space (the narrow no-break space in "1 150 g" included) as one space. */
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, " ").trim();
-/** Every version's spec cell of that label on a bag page, in the order the version switch lists them. */
 const specCells = (root: Element, label: string): Element[] =>
   [...root.querySelectorAll(".specs > div")].filter((d) => text(d.querySelector("dt")) === label);
 const specValues = (root: Element, label: string) => specCells(root, label).map((d) => text(d.querySelector("dd")));
@@ -149,7 +147,6 @@ describe("SiteLayout", () => {
       ]);
       const target = root.querySelector("main > :first-child");
       expect([target?.id, target?.getAttribute("tabindex")]).toEqual(["main", "-1"]);
-      // The landmark itself is not focusable: a click on text inside it must not move the tab position.
       expect(root.querySelector("main")?.hasAttribute("tabindex")).toBe(false);
     } finally {
       done();
@@ -211,11 +208,8 @@ describe("ListingPage", () => {
     try {
       expect(text(root.querySelector("h1"))).toBe("UHMWPE backpacks");
       expect(text(root.querySelector(".thin"))?.length).toBeGreaterThan(0);
-      // No catalogue counts in the hero (owner, 1 Dec 2026): only the volume, weight and price ranges.
       expect(root.querySelector(".hero .lede")).toBeNull();
       expect(text(root.querySelector(".hero"))).not.toMatch(/backpacks from|\d+ (?:packs|builds|brands|makers)\b/);
-      // A volume range reads in litres in both systems (units rule 5); the weight range's imperial ends are the builds'
-      // own pounds (rule 1: the heavy build's maker prints 2.7 lb).
       expect([...root.querySelectorAll(".chip")].map(text)).toEqual([
         "20.5–30 L",
         "812–1 234 g1.79–2.7 lb",
@@ -276,19 +270,16 @@ describe("ListingPage", () => {
         gpl: "27.1",
         class: "ultralight",
       });
-      // One spec grid per build, the lightest (shown first) first.
       expect([...(first.querySelector(".specs")?.querySelectorAll("dt, dd") ?? [])].map(text)).toEqual([
         "Volume",
         "30 L",
         "Weight",
         "812 g",
-        // Both unit labels are in the markup; CSS shows the one for the current units.
         "Grams / litreLitres / pound",
         "27.1 g/L",
         "H × W × D",
         "46 cm × 28 cm × 13 cm converted from the maker’s inches",
         "Fabric",
-        // The build's grade; the maker's wording for it is not shown.
         "ULTRA 200X",
         "Opening",
         "Clamshell",
@@ -301,7 +292,6 @@ describe("ListingPage", () => {
       ]);
       expect(first.querySelectorAll(".specs")).toHaveLength(2);
       expect(text(first.querySelector(".bsw legend"))).toBe("2 versions of the Example Pack 30L");
-      // A single-build model has no build switch.
       expect(cards[1]?.querySelector(".bsw")).toBeNull();
     } finally {
       done();
@@ -316,9 +306,7 @@ describe("ListingPage", () => {
       expect(weight?.textContent).toBe("812\u202fg");
       const kg = root.querySelector('.card .specs [data-unit="g"][data-v="1234"]');
       expect(kg?.textContent).toBe("1\u202f234\u202fg");
-      // v29 shows whole grams everywhere, never kilograms.
       expect(root.textContent).not.toMatch(/\bkg\b/);
-      // Volume is never converted (units rule 5): litres carry no unit marker for the scripts to switch.
       expect(root.querySelector('[data-unit="l"]')).toBeNull();
       expect(root.querySelector(".card .specs .litres")?.textContent).toBe("30\u202fL");
     } finally {
@@ -334,7 +322,6 @@ describe("ListingPage", () => {
       expect(
         imgs.map((img) => [img.getAttribute("src"), img.getAttribute("width"), img.getAttribute("height")]),
       ).toEqual([
-        // This illustrated bag's widest pair fills 307px at the shared reference scale.
         [DRAWING.front.src, "219", "292"],
         [DRAWING.side.src, "88", "292"],
       ]);
@@ -438,7 +425,6 @@ describe("ListingPage", () => {
           "litre. Versions of one model share a mark where their volume and weight match. The comparison table " +
           "has one row per bag. Each bag’s page lists its versions.",
       );
-      // A dot per build: circles, and squares for ultralight builds (shape as well as colour per class).
       expect(svg?.querySelectorAll(".dot")).toHaveLength(3);
       expect([...(svg?.querySelectorAll("text.lbl") ?? [])].map(text)).toEqual([
         "Example Pack 30L",
@@ -454,10 +440,6 @@ describe("ListingPage", () => {
     try {
       const svg = root.querySelector("#map svg");
       const groups = [...(svg?.querySelectorAll("g[class^='r']") ?? [])];
-      // The synthetic data's plot (20 to 35 L, 600 to 1400 g) is crossed by every metric line from 60 down to 20 g/L
-      // and every imperial line from 7 to 20 L/lb; 30 L/lb (15.1 g/L) stays under it, so slot 8 has no imperial line
-      // (`no-i`). Metric's tenth line (15 g/L) stays under the plot too and imperial has only nine lines, so slot 9
-      // has a line in neither unit and is left out. Each slot keeps its metric colour.
       expect(groups.map((g) => g.getAttribute("class"))).toEqual([
         "r60 s0",
         "r55 s1",
@@ -471,7 +453,6 @@ describe("ListingPage", () => {
       ]);
       for (const g of groups) {
         expect(g.querySelectorAll("line.ray")).toHaveLength(1);
-        // One long line from the data origin, clipped to the plot; the stylesheet turns it to its angle.
         expect(g.querySelector("line.ray")?.parentElement?.getAttribute("clip-path")).toBe("url(#chartPlot)");
         expect(g.querySelectorAll("text.ray-l.u-m")).toHaveLength(1);
         expect(g.querySelectorAll("text.ray-l.u-i")).toHaveLength(g.classList.contains("no-i") ? 0 : 1);
@@ -486,7 +467,6 @@ describe("ListingPage", () => {
         "15\u202fL/lb",
         "20\u202fL/lb",
       ]);
-      // The clip box is given relative to the origin each line's group is moved to: with that move it is the plot.
       const clip = svg?.querySelector("clipPath#chartPlot rect");
       expect(clip).not.toBeNull();
       const { width, height, left, right, top, bottom } = CHART_SIZE;
@@ -503,14 +483,11 @@ describe("ListingPage", () => {
       expect(box("height")).toBe(height - top - bottom);
       expect(svg?.querySelector("rect.frame")).toBeNull();
       expect(svg?.querySelectorAll("line.ax")).toHaveLength(2);
-      // Example Pack 30L has two builds at 30 L: one bar behind its dots, and its heavier build's dot is the small one.
       expect(svg?.querySelectorAll("rect.vbar")).toHaveLength(1);
-      // Example Pack is ultralight, so its small dot is a square of the small dot's size (6.4 = 2 x 3.2).
       expect([...(svg?.querySelectorAll(".dot-2") ?? [])].map((c) => [c.tagName, c.getAttribute("width")])).toEqual([
         ["rect", "6.4"],
       ]);
       const order = [...(svg?.children ?? [])].map((el) => el.getAttribute("class") ?? "");
-      // The bar carries its model's class (`vbar c-<class>`), so it is found by its class token.
       const bar = order.findIndex((c) => c.split(" ").includes("vbar"));
       expect(bar).toBeGreaterThan(-1);
       expect(bar).toBeLessThan(order.findIndex((c) => c.startsWith("dot")));
@@ -521,7 +498,6 @@ describe("ListingPage", () => {
   });
 
   it("tags each dot with its model: two models at one point keep a main dot each, one model's twin builds one", () => {
-    // Synthetic models on the public catalogue's shape, from the fixture's single-build model.
     const template = CATALOGUE.models[1];
     if (!template?.builds[0]) throw new Error("fixture: the second model needs a build");
     const single = template.builds[0];
@@ -581,16 +557,12 @@ describe("ListingPage", () => {
               cite(page("claim"), copy("claim")),
               cite(page("live")),
               cite("https://fabric.example.com/ultra"),
-              // Cited here without its archived copy so bagReferences includes the entry; only dimensionsSource
-              // (with lowercase host and the copy) makes every link of it appear on the card.
               cite("https://WWW.EXAMPLE.COM/size-guide"),
               cite(page("hidden-opening")),
             ],
           },
         ],
       },
-      // A spec citation counts as much as a claim's; a source beside a null field (opening: null or laptopInches: null)
-      // is not rendered and must not enter cardHrefs.
       builds: [
         {
           ...heavy,
@@ -644,7 +616,6 @@ describe("ListingPage", () => {
     try {
       const onCard = new Set([...root.querySelectorAll(".spec-sheet .card a.ext")].map((a) => a.getAttribute("href")));
       const inLists = new Set([...root.querySelectorAll(".bag-refs .refs a")].map((a) => a.getAttribute("href")));
-      // The href set the filter uses is exactly what the bag page's card renders.
       expect(new Set(cardHrefs(model))).toEqual(onCard);
       expect(onCard.has(externalHref(page("hidden-laptop")))).toBe(false);
       expect(onCard.has(externalHref(copy("hidden-opening")))).toBe(false);
@@ -677,20 +648,18 @@ describe("ListingPage", () => {
   it("lists the makers in the listing references, points to each bag's page for reviews, and gives every list its role (G4)", () => {
     const { root, done } = listing();
     try {
-      // Only Makers stays on the listing; review and launch lists live on each bag's page.
       expect([...root.querySelectorAll("#about h3")].map(text)).toEqual(["Makers"]);
       expect([...root.querySelectorAll("#about .about-p")].map(text).filter(Boolean).length).toBeGreaterThan(0);
       expect([...root.querySelectorAll("#about .refs")].map((ul) => [...ul.querySelectorAll("a")].map(text))).toEqual([
         ["Example Maker", "Second Maker"],
       ]);
-      // Each fabric family card links to the note that sources its claims.
       expect([...root.querySelectorAll(".fab-card h3 a")].map((a) => a.getAttribute("href"))).toEqual([
         "/fabrics/ultra#x-tx",
         "/fabrics/ultra",
         "/fabrics/graflyte#numbers",
         "/fabrics/uhmwpe#house",
       ]);
-      // Lists styled without markers keep their role in Safari only with role="list" (G4).
+      // Safari drops list semantics on unstyled lists unless role="list" is set.
       const lists = [...root.querySelectorAll("ol, ul")];
       expect(lists.length).toBeGreaterThan(1);
       for (const list of lists) expect(list.getAttribute("role"), list.className).toBe("list");
@@ -722,13 +691,10 @@ describe("BagPage", () => {
         "g/LL/lb",
         "Price",
       ]);
-      // Each build's own fabric style, as the listing names it, not only "UHMWPE".
       expect([...root.querySelectorAll("tbody tr")].map((tr) => [...tr.children].map(text))).toEqual([
         ["Light Sold as Example Pack 30L Light", "812 g", "30 L", "ULTRA 200X", "27.1 g/L", "$199"],
         ["Heavy Sold as Example Pack 30L Heavy", "1 234 g", "30 L", "ULTRA 400X", "41.1 g/L", "$249"],
       ]);
-      // Each build's spec grid names its own style, in the order the switch lists the builds (the lightest first), as
-      // on the listing card.
       expect(specValues(root, "Fabric")).toEqual(["ULTRA 200X", "ULTRA 400X"]);
       expect(specValues(root, "Weight")).toEqual(["812 g per Example Maker", "1 234 g per Example Maker"]);
       expect(specValues(root, "Made in")).toEqual(["Testland per Example Shop", "Testland per Example Shop"]);
@@ -749,12 +715,10 @@ describe("BagPage", () => {
           "Example Shop: where the Example Pack 30L (Heavy) is made, checked 17 Nov 2026",
         ],
       ]);
-      // Beside each build's own figure, the range across the builds, low to high in each unit system.
       expect(specValues(root, "Grams / litreLitres / pound")).toEqual([
         "27.1 g/L 27.1–41.1 g/L11.0–16.7 L/lb across its versions",
         "41.1 g/L 27.1–41.1 g/L11.0–16.7 L/lb across its versions",
       ]);
-      // The table's row headers carry each build's exact name, so the spec sheet does not repeat one.
       expect(specCells(root, "Full name")).toEqual([]);
       expect(root.querySelector("tbody th")?.getAttribute("scope")).toBe("row");
       expect(root.querySelector('a[href="/uhmwpe-backpacks"]')?.textContent).toBe("All backpacks");
@@ -766,7 +730,6 @@ describe("BagPage", () => {
   it("names a build that lists no style by its fabric class, beside the other build's style", () => {
     const model = CATALOGUE.models[0];
     if (!model) throw new Error("fixture has no model");
-    // The Light build (the card's first) loses its listed style; the Heavy build keeps ULTRA 400X.
     const mixed = {
       ...model,
       builds: model.builds.map((b) => (b.slug === "example-pack-30l-light" ? { ...b, shellFabrics: [] } : b)),
@@ -822,7 +785,6 @@ describe("BagPage", () => {
         expect(all(onBag).length, selector).toBeGreaterThan(0);
         expect(all(onBag), selector).toEqual(all(onListing));
       }
-      // Product links stay on both surfaces. Spec and claim credits stay on the bag page.
       const specLinks = (card: Element | null | undefined, selector: string) =>
         [...(card?.querySelectorAll(selector) ?? [])].map((a) => [
           a.getAttribute("href"),
@@ -831,7 +793,6 @@ describe("BagPage", () => {
       expect(specLinks(onBag, ".bp a.ext").length).toBeGreaterThan(0);
       expect(specLinks(onListing, ".bp a.ext")).toEqual([]);
       expect(specLinks(onBag, ".card-head a.ext")).toEqual(specLinks(onListing, ".card-head a.ext"));
-      // For a bag with <= 3 points per side, the claim texts themselves match once inline sources are stripped.
       const claimTexts = (card: Element | null | undefined) =>
         [...(card?.querySelectorAll(".claims li") ?? [])].map((li) => li.firstChild?.textContent?.trim());
       expect(claimTexts(onBag).length).toBeGreaterThan(0);
@@ -849,7 +810,6 @@ describe("BagPage", () => {
       ]);
       expect(onListing?.querySelectorAll(".reviews a.ext")).toHaveLength(0);
       expect(onListing?.querySelector(".more a")?.getAttribute("href")).toBe(`/bags/${model.slug}#reviews`);
-      // Every point and maker line is under `#reviews`.
       expect(onBag?.querySelectorAll("#reviews .claims li")).toHaveLength(
         onBag?.querySelectorAll(".claims li").length ?? 0,
       );
@@ -900,7 +860,6 @@ describe("BagPage", () => {
         text(g.querySelector("h3")),
         [...g.querySelectorAll("a")].map((a) => [text(a), a.getAttribute("href"), a.hasAttribute("data-cite")]),
       ]);
-      // The retailer page is cited only for where a build is made, so it stays beside that figure.
       expect(groups).toEqual([
         ["Reviews", [["Example Reviews: Example Pack 30L, a long test", "https://reviews.example.com/a", true]]],
         ["Video reviews", [["Sample Video (YouTube)", "https://video.example.org/watch?v=1&t=2", true]]],
@@ -913,14 +872,13 @@ describe("BagPage", () => {
           ],
         ],
       ]);
-      // Lists styled without markers keep their role in Safari only with role="list" (G4).
+      // Safari drops list semantics on unstyled lists unless role="list" is set.
       const lists = [...root.querySelectorAll("ol, ul")];
       expect(lists.length).toBeGreaterThan(1);
       for (const list of lists) expect(list.getAttribute("role"), list.className).toBe("list");
     } finally {
       done();
     }
-    // A claim citing a retailer's owner reviews renders under "Owner reviews on retailers' pages".
     const retailer = {
       name: "Example Shop",
       title: "Owner reviews",
@@ -958,7 +916,6 @@ describe("BagPage", () => {
     } finally {
       withRetailer.done();
     }
-    // A bag whose points cite none of them has no such section.
     const without = mount(() => <BagPage model={other} drawing={undefined} {...FROM_CATALOGUE} />);
     expect(without.root.querySelector(".bag-refs")).toBeNull();
     without.done();
@@ -995,7 +952,6 @@ describe("BagPage with one build", () => {
       expect(text(root.querySelector(".card h3"))).toBe('Structured Test Bag <20L> & "Co"');
       expect(text(root.querySelector("h1"))).toBe('Test Bag <20L> & "Co"');
       expect([...root.querySelectorAll(".sold-as")].map(text)).toEqual(["Sold as Test Bag 20L"]);
-      // One build has no range across builds, no switch, no points and so no sources.
       expect(specValues(root, "Grams / litreLitres / pound")).toEqual(["46.3 g/L"]);
       expect(root.querySelector(".bsw, [data-bp], #reviews, .bag-refs")).toBeNull();
       expect(root.querySelector('a[href="/uhmwpe-backpacks"]')?.textContent).toBe("All backpacks");
@@ -1016,7 +972,6 @@ describe("BagPage with one build", () => {
 });
 
 describe("body corrections on the drawings", () => {
-  // The front view's body is drawn 5 % shorter than the side view's, so it carries a factor of 1.05.
   const SCALED = { ...DRAWING, front: { ...DRAWING.front, scale: 1.05 } };
 
   it("draws a corrected listing view taller by its factor, the side unchanged, and keeps the height line at the published height", () => {
@@ -1032,11 +987,9 @@ describe("body corrections on the drawings", () => {
       const card = root.querySelector("ol.cards > li");
       const imgs = [...(card?.querySelectorAll(".draw img") ?? [])];
       expect(imgs.map((img) => [img.getAttribute("width"), img.getAttribute("height")])).toEqual([
-        // The pair fills 307px; the front keeps its 1.05 body correction.
         ["222", "296"],
         ["85", "282"],
       ]);
-      // The height line's length is set by a hidden strut of the published height, not by the scaled drawing.
       const strut = card?.querySelector(".dh svg");
       expect([strut?.getAttribute("height"), strut?.getAttribute("aria-hidden")]).toEqual(["282", "true"]);
     } finally {
@@ -1047,7 +1000,6 @@ describe("body corrections on the drawings", () => {
   it("keeps a build's own height line at the published height too, when only some builds have a size", () => {
     const [multi, ...others] = CATALOGUE.models;
     if (!multi) throw new Error("fixture has no model");
-    // The Heavy build loses its size, so the card draws one height line for the Light build alone (`data-bp="1"`).
     const partial = {
       ...multi,
       builds: multi.builds.map((b) =>
@@ -1068,7 +1020,6 @@ describe("body corrections on the drawings", () => {
       const struts = lines.map((line) => line.querySelector("svg"));
       expect(lines.map((line) => line.getAttribute("data-bp"))).toEqual(["1"]);
       expect(struts.map((s) => s?.getAttribute("aria-hidden"))).toEqual(["true"]);
-      // The front view is drawn 1.05 times the strut; the strut is the published height, as on a one-rule card.
       const front = Number(card?.querySelector(".draw img")?.getAttribute("height"));
       const strut = Number(struts[0]?.getAttribute("height"));
       expect(front).toBe(Math.round(strut * 1.05));
@@ -1124,7 +1075,6 @@ describe("NotFoundPage", () => {
     try {
       expect(text(root.querySelector("h1"))).toBe("Page not found");
       expect(root.querySelector('a[href="/uhmwpe-backpacks"]')).not.toBeNull();
-      // The link is named as the page it leads to, as the nav and the listing's own heading name it (73 voice-sol r11).
       expect(text(root.querySelector(".lede"))).toBe("Browse UHMWPE backpacks.");
       expect(text(root.querySelector(".lede a"))).toBe("UHMWPE backpacks");
     } finally {
@@ -1163,7 +1113,6 @@ describe("review round 5", () => {
     const bag = mount(() => <BagPage model={model} drawing={DRAWING} {...FROM_CATALOGUE} />);
     try {
       const imgs = [...bag.root.querySelectorAll(".draw img")];
-      // The fixture's front view (3:4) is drawn wider than its side view (3:10) at the same height: it is the LCP.
       expect(
         imgs.map((img) => [
           img.getAttribute("loading"),
@@ -1259,7 +1208,6 @@ describe("largestView", () => {
     try {
       const values = (sel: string) => [...root.querySelectorAll(`${sel} option`)].map((o) => o.getAttribute("value"));
       expect(values("[data-filter-maker]")).toEqual(["", "Example Maker", "Second Maker"]);
-      // One option per card's fabric (each model's lightest build), as data-fabric carries it.
       expect(values("[data-filter-fabric]")).toEqual(["", "UHMWPE", "X-Pac"]);
     } finally {
       done();
@@ -1280,7 +1228,6 @@ describe("largestView", () => {
     try {
       expect(withUnits.root.querySelectorAll("[data-units-set]")).toHaveLength(2);
       expect(without.root.querySelectorAll("[data-units-set]")).toHaveLength(0);
-      // The theme switch is one button that cycles Auto, Light and Dark (v29's header), on every page.
       for (const page of [withUnits, without]) {
         expect(page.root.querySelectorAll("button[data-theme-cycle]")).toHaveLength(1);
         expect(page.root.querySelector("[data-theme-cycle]")?.textContent).toBe("Theme: Auto");
@@ -1319,21 +1266,17 @@ describe("largestView", () => {
     };
     const [ultralight, structured] = CATALOGUE.models;
     if (!ultralight || !structured) throw new Error("fixture has two models");
-    // One packable build: named, with a singular verb, after the other classes.
     expect(lede([ultralight, { ...structured, buildClass: "packable" }])).toBe(
       "Ultralight packs run 27.1 to 41.1 g/L11.0 to 16.7 L/lb. " +
         'The one packable backpack, Second Maker’s Test Bag <20L> & "Co", sits at 46.3 g/L.',
     );
-    // One packable build with a named collaborator: credits both makers (gate r3 P3).
     expect(lede([ultralight, { ...structured, buildClass: "packable", collab: "Partner Lab" }])).toContain(
       'The one packable backpack, Second Maker × Partner Lab’s Test Bag <20L> & "Co", sits at 46.3 g/L.',
     );
-    // Two packable builds: the class and its range, no name.
     expect(lede([{ ...ultralight, buildClass: "packable" }, structured])).toBe(
       "Structured packs sit at 46.3 g/L. Frames, padding and heavier zips add weight. " +
         "Packable backpacks run 27.1 to 41.1 g/L11.0 to 16.7 L/lb.",
     );
-    // No packable build: no packable sentence.
     expect(lede(CATALOGUE.models)).not.toMatch(/packable/i);
   });
 
@@ -1351,12 +1294,10 @@ describe("largestView", () => {
         [...(el?.querySelectorAll('[data-unit="gpl"]') ?? [])].map((s) => s.getAttribute("data-v"));
       const copies = (el: Element | null | undefined, units: "u-m" | "u-i") =>
         [...(el?.querySelectorAll(`.${units}`) ?? [])].map(text);
-      // The chart lede gives each build class's range: ultralight 27.1 to 41.1, structured a single value.
       const lede = root.querySelector("#map .lede");
       expect(copies(lede, "u-m")).toEqual(["27.1 to 41.1 g/L"]);
       expect(copies(lede, "u-i")).toEqual(["11.0 to 16.7 L/lb"]);
       expect(text(lede)).toContain("46.3 g/L");
-      // A card's spec grid shows one build, so one value, not a range.
       const spec = root.querySelector(".card .specs div:nth-child(3) dd");
       expect(values(spec)).toEqual(["27.1"]);
     } finally {

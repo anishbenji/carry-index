@@ -140,8 +140,7 @@ for (const slug of ["ula-cicada-22l", "tortuga-superlite-backpack", "ula-dragonf
       await gotoReady(page, PHOTO_PAGE);
       const draw = page.locator(".media .draw");
       const switchViews = page.getByRole("checkbox", { name: /Back & ¾ views/ });
-      // The hidden views load late, and a loaded drawing can be a fraction of a pixel taller than its attributes:
-      // without this the panel is sometimes measured before its tallest drawing is in it.
+      // Open back/3/4 views before measuring so lazy drawings load and settle their true height.
       await switchViews.check();
       await expect
         .poll(() =>
@@ -287,7 +286,6 @@ test("every live bag keeps labels and dimensions eight pixels inside the drawing
         };
       });
       expect(result.overlaps, context).toEqual([]);
-      // Like the front's, the back's height line stands at the foot of the image box.
       expect(Math.abs(result.end), context).toBeLessThanOrEqual(1);
       if (oneColumn(page)) {
         expect(heights[1], context).toBe(heights[0]);
@@ -397,7 +395,6 @@ test("every live bag captions drawings by view without repeating its name", asyn
       "alt",
       new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")),
     );
-    // Desktop hides tiles after the fourth, but they still belong to the selected version.
     const selected = page.locator(".bsw input:checked");
     const version = (await selected.count()) ? await selected.inputValue() : "1";
     const photos = await page.locator(`.photos li[data-pv~="${version}"]`).evaluateAll((tiles) =>
@@ -474,7 +471,6 @@ test("a photo without a caption leaves no strip below it, and switching moves no
         const captioned = labels[i % labels.length] !== "";
         expect(tile.caption, context).toBe(captioned ? "36L shown" : null);
         expect(Math.abs(tile.above), context).toBeLessThanOrEqual(1);
-        // On desktop a photo beside a captioned one shares its row's height.
         if (captioned || (width === 1280 && labels.length > 1)) expect(tile.below, context).toBeGreaterThan(30);
         else expect(Math.abs(tile.below), context).toBeLessThanOrEqual(1);
       }
@@ -665,7 +661,7 @@ test("a version picked while the photo strip is still moving starts at its first
     const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
     strip.scrollTo({ left: 500, behavior: "smooth" });
     for (let i = 0; i < 120 && strip.scrollLeft < 20; i++) await frame();
-    // Between two frames, as a tap arrives: a click inside a frame callback stops the scroll.
+    // Yield between animation frames; clicking inside rAF cancels the smooth scroll.
     await new Promise((resolve) => setTimeout(resolve));
     const tapped = strip.scrollLeft;
     el.click();

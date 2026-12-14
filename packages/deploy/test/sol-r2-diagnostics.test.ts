@@ -1,8 +1,3 @@
-/**
- * Security-sol round 2, S2-10: a rejected file's name can itself be private (a recipient's email, an order
- * reference), and the gate's output becomes a public CI log. Public lines carry the rule and an opaque reference; the
- * full paths go to a private diagnostics file in the run temp folder. The T4 and T9 cases are in their own files.
- */
 import { readdirSync } from "node:fs";
 import { afterEach, describe, expect, test } from "vitest";
 import { main } from "../src/cli.ts";
@@ -16,10 +11,9 @@ afterEach(() => {
   for (const t of temps.splice(0)) t.cleanup();
 });
 
-// Built at run time, so no address literal sits in this file (the CI email scan reads every tracked line).
+// Built at runtime so this test file never triggers CI's email scan.
 const at = (local: string, domain: string): string => [local, domain].join("@");
 
-/** Synthetic names shaped like the ones S2-10 is about. */
 const EMAIL_NAME = `exports/${at("order-0001-someone", "example.com")}.json`;
 const ORDER_NAME = "bags/SYN-ORDER-123456.html";
 

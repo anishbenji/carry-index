@@ -1,12 +1,3 @@
-/**
- * Security-sol round 2, S2-7, director decision 2: `_redirects` stays allow-listed, and its contents are validated.
- * Cloudflare applies redirects before `_headers` and before serving an asset, so one off-site rule sends every visitor
- * elsewhere. Every non-comment line must be `<from> <to> [status]`, where `<to>` is a same-site path (a single
- * leading `/`, no scheme, host, backslash, control character or encoded slash), the status is 301, 302, 303, 307,
- * 308 or 200, and splats and placeholders appear only in the path, never as its first segment (a splat holding
- * `/evil.example` would make `//evil.example`). Rules and line lengths are capped. Anything else is
- * `redirects-invalid`.
- */
 import { rmSync } from "node:fs";
 import { afterEach, describe, expect, test } from "vitest";
 import { MAX_DYNAMIC_REDIRECTS, MAX_REDIRECT_LINE_LENGTH, MAX_STATIC_REDIRECTS } from "../src/redirects.ts";

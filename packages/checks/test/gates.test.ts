@@ -15,7 +15,6 @@ function tree(files: Record<string, string>): string {
 
 const ROOT_PKG = JSON.stringify({ name: "carry-index", private: true });
 
-/** A route-budgets.json whose route types claim these page patterns (relative to apps/web/dist/client). */
 const budgets = (...patterns: string[][]) =>
   JSON.stringify({
     routeTypes: Object.fromEntries(

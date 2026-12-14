@@ -1,9 +1,3 @@
-/**
- * Sol security r3, S5-7: the scan decoded numeric HTML references only, so an address written with named ones
- * (`someone&commat;example&period;com`) passed while a browser renders it whole. The scan now decodes a table of named
- * references (every ASCII punctuation name, `&nbsp;` and common typography), and fails closed: any other named
- * reference in a public page is `bad-content`. No new dependency.
- */
 import { rmSync } from "node:fs";
 import { afterEach, describe, expect, test } from "vitest";
 import { scanBundle } from "../src/canary.ts";

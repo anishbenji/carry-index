@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { catalogueFrom, exportFrom, photosFrom } from "../src/catalogue.ts";
 import { photoPath } from "../src/photos.ts";
 
-// Synthetic makers, bag and hashes; no real photo is named.
 const AVIF = "a1b2c3d4".repeat(8);
 const WEBP = "0f9e8d7c".repeat(8);
 const brands = (example: string, partner = "granted") => `
@@ -39,7 +38,6 @@ const input = (photos: unknown, brandsText = brands("granted"), model: Record<st
   models: [
     {
       path: "data/bags/example-maker/pack.yaml",
-      // JSON is YAML.
       text: JSON.stringify({
         model: {
           id: "pack",

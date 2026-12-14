@@ -1,28 +1,18 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 
-/**
- * The listing's parts that are laid out late (`content-visibility` in `listing.css`) on the built site: where a jump
- * lands, and what is laid out when.
- *
- * The reserved heights are for text set as on phones and Macs, where letters sit at fractions of a pixel. Headless
- * Chromium on Linux rounds each letter's width to a whole pixel while it hints fonts, so lines wrap elsewhere and a card
- * is up to 120 px taller. Without hinting, a Linux runner wraps lines as the others do.
- */
+// Disable font hinting so Linux headless Chromium wraps text at subpixel widths like macOS/phones.
 test.use({ launchOptions: { args: ["--font-render-hinting=none"] } });
 
 const LISTING = "/uhmwpe-backpacks";
 
 test("jumping to the filters on a 390 px phone keeps them in place once the chart lays out", async ({ page }) => {
-  // The chart must start below Chromium's look-ahead area to exercise the skipped-section jump.
   await page.setViewportSize({ width: 390, height: 780 });
   await page.goto(LISTING, { waitUntil: "load" });
   await inArchivo(page);
   const filters = page.locator(".listing-controls");
   await page.locator('.jump a[href="#packs"]').click({ trial: true });
   expect(await laidOut(page, "#map"), "#map is skipped at first").toBe(false);
-  // Where the filters are on the page in the moment of the jump, and once #map has been on screen.
-  // The chart's style is read there too: a frame later the browser lays it out anyway, being next to the screen.
   const { beforeY, chart } = await filters.evaluate((el) => {
     document.querySelector<HTMLElement>('.jump a[href="#packs"]')?.click();
     const map = document.querySelector("#map");
@@ -40,10 +30,7 @@ test("jumping to the filters on a 390 px phone keeps them in place once the char
   expect(Math.abs(afterY - beforeY)).toBeLessThanOrEqual(1);
 });
 
-/**
- * Sets the page in Archivo. It is `font-display: optional` (ADR-0050): when it misses the first paint, as on some cold
- * first visits, the page keeps the system font and every text box has another height than the one reserved for it.
- */
+// Archivo is font-display: optional; warm it so reserved heights match webfont metrics, not fallback.
 const inArchivo = (page: Page) =>
   page.evaluate(async () => {
     const rule = [...document.styleSheets]
@@ -60,12 +47,6 @@ const inArchivo = (page: Page) =>
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   });
 
-/**
- * Whether a section's whole heading comes to rest on screen. What nears the viewport is laid out in the frames after a
- * jump and moves the page, so within 5 s the heading must be in the upper half of the screen, and the section unmoved,
- * for 500 ms on end. The upper half and not the top, as the page ends before its last section can reach the top. The
- * section's empty top padding may scroll off. Returns "settled", or where the heading was last.
- */
 const headingSettles = (page: Page, target: string) =>
   page.locator(target).evaluate(async (el) => {
     const heading = el.querySelector("h2");
@@ -78,7 +59,6 @@ const headingSettles = (page: Page, target: string) =>
     while (performance.now() - start < 5000) {
       await new Promise((r) => requestAnimationFrame(r));
       const { top } = el.getBoundingClientRect();
-      // The text's own box, which a line too long for the heading makes wider than the heading's.
       const box = text.getBoundingClientRect();
       const shown =
         box.height > 0 &&
@@ -95,7 +75,6 @@ const headingSettles = (page: Page, target: string) =>
     return `heading from ${top} to ${bottom} px`;
   });
 
-/** Whether the browser has laid out what is inside an element that `content-visibility: auto` may skip. */
 const laidOut = (page: Page, selector: string) =>
   page
     .locator(selector)
@@ -118,7 +97,6 @@ for (const { width, units, target, above } of [
     await page.locator(`.jump a[href="${target}"]`).click({ trial: true });
     expect(await laidOut(page, above), `${above} is skipped at first`).toBe(false);
 
-    // Where the jump lands, read before the next frame is drawn.
     const top = () => page.locator(target).evaluate((el) => el.getBoundingClientRect().top);
     const landed = await page.locator(target).evaluate((el) => {
       document.querySelector<HTMLElement>(`.jump a[href="#${el.id}"]`)?.click();
@@ -178,8 +156,6 @@ test("the comparison table is no tab stop on a wide screen when it is taller tha
   await page.route("**/*.woff2", (route) => route.abort());
   await page.goto(LISTING, { waitUntil: "load" });
   await expect(page.locator(".table-scroll")).not.toHaveAttribute("tabindex");
-  // The browser may or may not have sized the skipped table when the controls measure its box, so make every such
-  // reading size it first. Then reserve far too little, so that the controls measure the box again.
   const overflow = await page.locator(".table-scroll").evaluate(async (el) => {
     const height = Object.getOwnPropertyDescriptor(Element.prototype, "scrollHeight")?.get;
     const readings: boolean[] = [];
@@ -223,7 +199,6 @@ for (const font of ["Archivo", "system"]) {
     const above = "#packs .card:not(:last-child)";
     expect(await laidOut(page, above)).toBe(false);
 
-    // Capture document coordinates in the same frame as the jump, before deferred layout can correct them.
     const landed = await layoutAboveAbout(page, true);
     await expect(page).toHaveURL(/#about$/);
     expect(await headingSettles(page, "#about")).toBe("settled");
@@ -249,7 +224,6 @@ for (const width of [1024, 1280]) {
   });
 }
 
-// Include both sides of the mobile cap and every previously measured desktop wrapping edge.
 const TABLE_RANGE_EDGES = [
   320, 390, 699, 700, 899, 900, 1070, 1071, 1081, 1082, 1099, 1100, 1120, 1121, 1125, 1126, 1130, 1131, 1136, 1137,
   1149, 1160, 1178, 1279, 1280, 1440, 1920,
@@ -285,7 +259,7 @@ for (const [units, font] of [
           };
         };
 
-        // Clone fresh so `auto` cannot carry a remembered layout height from the previous width.
+        // Clone fresh so content-visibility: auto cannot reuse a remembered layout height from the previous width.
         const fresh = original.cloneNode(true) as HTMLElement;
         fresh.style.removeProperty("content-visibility");
         original.replaceWith(fresh);

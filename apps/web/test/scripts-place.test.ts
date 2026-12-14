@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { bootScript } from "../src/scripts/boot.ts";
 import { initListingControls } from "../src/scripts/controls-dom.ts";
 
-/** The listing with its controls run, in a document and window of its own, so no history state or listener outlives a test. */
 function listing(
   options: {
     js?: string;
@@ -155,7 +154,6 @@ describe("a return to a place", () => {
     runFrames();
     expect(view.scrollBy).toHaveBeenCalledExactlyOnceWith({ top: 60, behavior: "instant" });
     expect(js()).toBe("1");
-    // On screen, so it stays drawn.
     expect(doc.querySelector<HTMLElement>("#bag-b")?.style.contentVisibility).toBe("visible");
     expect(doc.querySelector<HTMLElement>("#bag-a")?.style.contentVisibility).toBeFalsy();
   });

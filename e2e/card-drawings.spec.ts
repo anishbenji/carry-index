@@ -323,7 +323,7 @@ for (const width of [1280, 390])
       let auditContext: Awaited<ReturnType<typeof browser.newContext>> | undefined;
       let auditPage = page;
       if (!javaScriptEnabled) {
-        // Axe itself requires callbacks. Audit the identical static DOM with application scripts blocked by CSP.
+        // Axe needs JS callbacks; block page scripts via CSP instead of javaScriptEnabled: false.
         auditContext = await browser.newContext({
           viewport: { width, height: 900 },
           colorScheme: info.project.use.colorScheme ?? "light",
@@ -385,7 +385,6 @@ for (const path of ["/backpacks", "/uhmwpe-backpacks"]) {
       });
     });
     const cards = page.locator("li.card");
-    /** Brings each card into view in turn and waits for its strip to be a tab stop, or not. */
     const visitAll = async (scrolls: boolean) => {
       const all = await cards.all();
       expect(all.length).toBeGreaterThan(1);
@@ -399,7 +398,6 @@ for (const path of ["/backpacks", "/uhmwpe-backpacks"]) {
     await page.setViewportSize({ width: 1280, height: 900 });
     await gotoReady(page, path);
     await visitAll(false);
-    // The same cards again after their layout changed while they were out of view.
     await page.setViewportSize({ width: 390, height: 900 });
     await visitAll(true);
     await page.setViewportSize({ width: 1280, height: 900 });
@@ -415,7 +413,6 @@ for (const path of ["/backpacks", "/uhmwpe-backpacks"]) {
     const show = (card: Locator) => card.evaluate((el) => el.scrollIntoView({ block: "start", behavior: "instant" }));
     const drawn = (card: Locator) =>
       card.evaluate((el) => el.firstElementChild?.checkVisibility({ contentVisibilityAuto: true }));
-    // One drawing alone fits.
     await fits.evaluate((el) => {
       for (const view of [...el.querySelectorAll(".vw")].slice(1)) view.remove();
     });
@@ -445,7 +442,6 @@ for (const path of ["/backpacks", "/uhmwpe-backpacks"]) {
     await page.route(`**${path}`, async (route) => {
       const response = await route.fetch();
       const html = await response.text();
-      // The page is cut off inside its fourth card.
       const cards = [...html.matchAll(/<li class="card"/g)].map((match) => match.index);
       await route.fulfill({ response, body: html.slice(0, (cards[3] ?? 0) + 2000) });
     });

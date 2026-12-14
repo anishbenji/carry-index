@@ -6,10 +6,9 @@ import { scrollDrawings, slowDrawingConnection } from "./drawing-scroll.ts";
 import { gotoReady } from "./ready.ts";
 
 const sets = exportedDrawingSets();
-// Measured full-scroll drawing payload plus 5%; changes require a fresh recorded comparison.
+// Measured full-scroll drawing payload plus 5%; update only with a fresh comparison.
 const DRAWING_BYTE_CEILING = { decoded: 2_613_681, transferred: 906_846 };
 
-/** Loads `path` afresh, waits for the drawings already in view, then scrolls to the end like a reader. */
 async function scrollFresh(page: Page, path: string) {
   await page.goto("about:blank");
   await gotoReady(page, path);
@@ -32,9 +31,7 @@ for (const path of ["/backpacks", "/uhmwpe-backpacks"] as const) {
     test.setTimeout(420000);
     await page.setViewportSize({ width: info.project.name.startsWith("phone") ? 390 : 1280, height: 900 });
     await slowDrawingConnection(page);
-    // A real-time scroll on a busy machine can miss one drawing by chance, so a blank is measured up to twice more and
-    // fails when it happens again. Every miss is recorded, and the other checks hold on every run. The loading order
-    // itself is checked without timing in first-card.spec.ts.
+    // Retry a single blank up to twice to absorb real-time scroll jitter on loaded machines.
     const misses: string[][] = [];
     for (let run = 1; run === 1 || (run <= 3 && misses.length > 0); run++) {
       const metrics = await scrollFresh(page, path);

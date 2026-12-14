@@ -16,7 +16,6 @@ import yaml
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 BAG = os.path.join('data', 'bags', 'matador', 'matador-edx.yaml')
-# Synthetic: no such photo exists.
 PHOTO = {
     'file': 'matador/synthetic-front',
     'alt': 'A synthetic bag from the front',
@@ -28,7 +27,6 @@ PHOTO = {
     'trim': {'left': 0, 'right': 0},
     'sha256': {'avif': 'a1b2c3d4' * 8, 'webp': '0f9e8d7c' * 8, 'avif_large': 'c' * 64, 'webp_large': 'd' * 64},
 }
-
 
 class ValidatorPhotosTest(unittest.TestCase):
     def copy_repo(self):
@@ -138,7 +136,6 @@ class ValidatorPhotosTest(unittest.TestCase):
         for name, photo in cases.items():
             with self.subTest(name):
                 self.assert_refused(self.validate(photo, {'matador': 'granted'}), 'matador-edx.yaml: schema: model/photos/')
-
 
 if __name__ == '__main__':
     unittest.main()

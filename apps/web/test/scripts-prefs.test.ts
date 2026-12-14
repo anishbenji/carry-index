@@ -93,7 +93,6 @@ describe("the default units (units rule 7)", () => {
   });
 
   it("takes the United States zones and no other zone the browser knows", () => {
-    // The `US` rows of zone.tab.
     const cities =
       "New_York Detroit Kentucky/Louisville Kentucky/Monticello Indiana/Indianapolis Indiana/Vincennes Indiana/Winamac Indiana/Marengo Indiana/Petersburg Indiana/Vevay Chicago Indiana/Tell_City Indiana/Knox Menominee North_Dakota/Center North_Dakota/New_Salem North_Dakota/Beulah Denver Boise Phoenix Los_Angeles Anchorage Juneau Sitka Metlakatla Yakutat Nome Adak";
     const us = new Set([
@@ -174,8 +173,6 @@ describe("storage preference helpers", () => {
 
     expect(saveUnits(store, "imperial")).toBe(true);
     expect(store.data.get(UNITS_KEY)).toBe("imperial");
-    // Units rule 7: the reader's own choice is saved and wins, metric included, so a reader in a United States
-    // time zone who picks metric keeps it.
     expect(saveUnits(store, "metric")).toBe(true);
     expect(store.data.get(UNITS_KEY)).toBe("metric");
   });

@@ -1,9 +1,3 @@
-/**
- * Independent review (Neon, feat/17) N13: an unreadable reply that came back as HTTP 200 (a truncated body, a
- * missing `deployments` list, another version's id) was logged as `live-api-error: 200`, though a status is printed
- * only when the reply had one other than 200 (`Problem.status`). `deploymentReadProblem` now omits 200, as `apiError`
- * in check3.ts does.
- */
 import { afterEach, describe, expect, test } from "vitest";
 import { main } from "../src/cli.ts";
 import type { FakeCloudflareOptions } from "./fake-cloudflare.ts";
@@ -46,7 +40,6 @@ describe("a malformed 200 is logged without a status (N13)", () => {
     let versionReads = 0;
     const { code, lines } = await run("triggers", {
       intercept: (url) => {
-        // The first read is check 3's (clean); the second is versionTag's, answered for another version.
         if (url !== `${SCRIPT}/versions/${PREVIOUS}` || ++versionReads < 2) return undefined;
         const other = { id: "00000000-0000-4000-8000-000000000000", resources: { bindings: [] } };
         return { status: 200, body: JSON.stringify({ success: true, errors: [], result: other }) };

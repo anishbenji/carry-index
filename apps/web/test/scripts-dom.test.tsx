@@ -30,7 +30,6 @@ function makeDoc(html: string): Document {
   return new DOMParser().parseFromString(html, "text/html");
 }
 
-/** Resolves after the document's window runs its next animation frame callbacks. */
 function nextFrame(doc: Document): Promise<void> {
   return new Promise((resolve) => (doc.defaultView ?? window).requestAnimationFrame(() => resolve()));
 }
@@ -61,7 +60,6 @@ describe("Solid control components", () => {
       const listing = root.querySelector<HTMLElement>('[data-controls="listing"]');
       expect(prefs?.hasAttribute("hidden")).toBe(true);
       expect(listing?.hasAttribute("hidden")).toBe(true);
-      // One theme button, named for the current choice, with a status line that announces each change.
       expect(prefs?.querySelectorAll("button[data-theme-cycle]")).toHaveLength(1);
       expect(prefs?.querySelector("[data-theme-cycle]")?.textContent).toBe("Theme: Auto");
       expect(prefs?.querySelector("[data-theme-cycle] [data-theme-label]")?.textContent).toBe("Auto");
@@ -112,14 +110,12 @@ describe("controls DOM layer", () => {
     expect(doc.getElementById("dim")?.textContent).toBe("18.9\u202fin");
     expect(loadListing).not.toHaveBeenCalled();
 
-    // Switch back to system theme and metric units.
     doc.querySelector<HTMLButtonElement>('[data-theme-set="system"]')?.click();
     doc.querySelector<HTMLButtonElement>('[data-units-set="metric"]')?.click();
 
     expect(doc.documentElement.dataset.theme).toBeUndefined();
     expect(doc.documentElement.dataset.units).toBeUndefined();
     expect(store.data.has(THEME_KEY)).toBe(false);
-    // The reader's choice of metric is saved too (units rule 7).
     expect(store.data.get(UNITS_KEY)).toBe("metric");
     expect(doc.getElementById("w-small")?.textContent).toBe("340 g");
     expect(doc.getElementById("w-large")?.textContent).toBe("1 234 g");
@@ -159,7 +155,6 @@ describe("controls DOM layer", () => {
       const store = memoryStorage();
       initThemeControls(doc, { storage: store });
       expect(doc.querySelector<HTMLElement>('[data-controls="prefs"]')?.hidden).toBe(false);
-      // Nothing is announced until the visitor changes the theme.
       expect(state(doc)).toEqual({ theme: undefined, name: "Theme: Auto", said: "" });
 
       press(doc);
@@ -271,10 +266,8 @@ describe("listing DOM island", () => {
 
     expect([...maker.options].map((o) => o.value)).toEqual(["", "Alpha", "Beta"]);
     expect([...fabric.options].map((o) => o.value)).toEqual(["", "UHMWPE", "X-Pac"]);
-    // Mounting announces nothing: the page is as it was (A-9).
     expect(status.textContent).toBe("");
 
-    // Sort heaviest first.
     sort.value = "weight-desc";
     sort.dispatchEvent(new Event("change"));
     const orderDesc = [...doc.querySelectorAll<HTMLElement>('[data-list="builds"] [data-model]')].map(
@@ -283,7 +276,6 @@ describe("listing DOM island", () => {
     expect(orderDesc).toEqual(["alpha-heavy", "beta-mid", "alpha-light"]);
     expect(status.textContent).toBe("Showing 3 of 3 packs, heaviest first.");
 
-    // Filter by maker = Alpha.
     maker.value = "Alpha";
     maker.dispatchEvent(new Event("change"));
     const visibleCards = [...doc.querySelectorAll<HTMLElement>('[data-list="builds"] [data-model]')]
@@ -293,18 +285,15 @@ describe("listing DOM island", () => {
     expect(reset.hidden).toBe(false);
     expect(status.textContent).toBe("Showing 2 of 3 packs, heaviest first.");
 
-    // Matching comparison table rows are filtered in sync.
     const visibleRows = [...doc.querySelectorAll<HTMLTableRowElement>("table[data-sortable] tbody tr")]
       .filter((r) => !r.hidden)
       .map((r) => r.dataset.model);
     expect(visibleRows).toEqual(["alpha-heavy", "alpha-light"]);
 
-    // Reset filters.
     reset.click();
     expect(reset.hidden).toBe(true);
     expect(status.textContent).toBe("Showing 3 of 3 packs, heaviest first.");
 
-    // Sort table by Weight ascending, then descending.
     const weightBtn = doc.querySelector<HTMLButtonElement>('th[data-sort-key="weight"] button');
     expect(weightBtn).not.toBeNull();
     weightBtn?.click();
@@ -330,7 +319,6 @@ describe("theme changes run no colour transition", () => {
     <div data-controls="prefs" hidden><button type="button" data-theme-cycle>Theme</button></div>
   </body></html>`;
 
-  /** A document with a window whose animation frames and system theme the test drives by hand. */
   function framedDoc(stored: Record<string, string>) {
     const doc = makeDoc(HTML);
     const queued: FrameRequestCallback[] = [];
@@ -387,7 +375,7 @@ describe("theme changes run no colour transition", () => {
   it("does the same when the system theme changes under Auto, and ignores system changes under a fixed theme", () => {
     const { view, system, held, frame } = framedDoc({});
     expect(view.matchMedia).toHaveBeenCalledWith("(prefers-color-scheme: dark)");
-    // Flush the initial sync hold so the assertion below proves the media-query listener itself triggers it.
+    // Flush initial sync hold so the next assertion proves the media-query listener triggers it.
     frame();
     frame();
     expect(held()).toBe(false);
@@ -417,7 +405,6 @@ describe("theme changes run no colour transition", () => {
 });
 
 describe("the fabric notes row", () => {
-  /** A row 0 to 300 px wide with a 20 px fade (its end padding), and its current link at `left` to `right`. */
   function row(left: number, right: number): HTMLElement {
     document.body.innerHTML =
       '<nav class="sheet-nav" style="padding-right: 20px"><a href="/a">A</a><a href="/b" aria-current="page">B</a></nav>';
@@ -447,16 +434,13 @@ describe("the fabric notes row", () => {
     const link = nav.querySelector("a") as HTMLElement;
     const focus = (left: number, right: number): number => {
       nav.scrollLeft = 100;
-      // The link's box moves as the row scrolls, as in a browser (earlier tests' listeners run too).
       const moved = () => nav.scrollLeft - 100;
       link.getBoundingClientRect = () => ({ left: left - moved(), right: right - moved() }) as DOMRect;
       link.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
       return nav.scrollLeft - 100;
     };
-    // Still scrolled afterwards, so the link also clears the left end's 20 px fade.
     expect(focus(-23, 37)).toBe(-43);
     expect(focus(270, 330)).toBe(50);
-    // Flush with the start is still under that fade; just past it, the row stays put.
     expect(focus(0, 60)).toBe(-20);
     expect(focus(20, 80)).toBe(0);
     nav.remove();
@@ -466,7 +450,6 @@ describe("the fabric notes row", () => {
     const nav = row(400, 460);
     followSheetNav(document);
     expect(nav.hasAttribute("data-scrolled")).toBe(true);
-    // The visitor scrolls back to the start, then away again.
     nav.scrollLeft = 0;
     nav.dispatchEvent(new Event("scroll"));
     expect(nav.hasAttribute("data-scrolled")).toBe(false);
@@ -528,7 +511,6 @@ describe("the fabric notes row", () => {
     Object.defineProperty(doc, "activeElement", { configurable: true, value: first });
     followSheetNav(doc);
     expect(nav.scrollLeft).toBe(0);
-    // Contrast: when the same pre-startup focus is keyboard focus (:focus-visible), reveal it without jumping to current.
     first.matches = ((sel: string) => (sel === ":focus-visible" ? true : origMatches(sel))) as typeof first.matches;
     followSheetNav(doc);
     expect(nav.scrollLeft).toBe(40);
@@ -551,11 +533,9 @@ describe("the fabric notes row", () => {
       ({ left: right - 60 - nav.scrollLeft, right: right - nav.scrollLeft }) as DOMRect;
     followSheetNav(doc);
     expect(nav.scrollLeft).toBe(0);
-    // Webfont loads wider, pushing the current link past the 20 px fade.
     right = 310;
     settle();
     await ready;
-    // The re-check waits for the next frame, so its read is that frame's own layout, not one more in this task.
     expect(nav.scrollLeft).toBe(0);
     await nextFrame(doc);
     expect(nav.scrollLeft).toBe(30);

@@ -10,15 +10,10 @@ import {
 } from "../src/scripts/controls-dom.ts";
 import type { StorageLike } from "../src/scripts/prefs.ts";
 
-// #52: on a fabric note, `initThemeControls` runs between first paint and interactive, so at Lighthouse's 4x CPU every
-// layout it forces is blocking time against a budget of under 50 ms. These check that a default load writes nothing
-// it need not, and that every layout read comes before every write.
-
 const emptyStorage = (): StorageLike => ({ getItem: () => null, setItem: () => {}, removeItem: () => {} });
 
 const makeDoc = (html: string): Document => new DOMParser().parseFromString(html, "text/html");
 
-/** Every DOM mutation `run` makes under `doc` (attributes, text and children). */
 function mutations(doc: Document, run: () => void): MutationRecord[] {
   const observer = new MutationObserver(() => {});
   observer.observe(doc.documentElement, { subtree: true, attributes: true, childList: true, characterData: true });
@@ -28,7 +23,6 @@ function mutations(doc: Document, run: () => void): MutationRecord[] {
   return records;
 }
 
-/** The header's controls as built (`src/Controls.tsx`): Auto and Metric pressed, and the theme select. */
 const PREFS = `<div data-controls="prefs" hidden>
   <button type="button" data-units-set="metric" aria-pressed="true">Metric</button>
   <button type="button" data-units-set="imperial" aria-pressed="false">Imperial</button>
@@ -43,7 +37,6 @@ const LABELS = `<span id="w" data-unit="g" data-v="340" data-i="12.0 oz">340 g
   <span id="h" data-unit="mm" data-v="480" data-i="18.9 in">48 cm</span>
   <p data-bsw-status>Light weighs 340 g.</p>`;
 
-/** Counts writes to a select's `value` (a property, so no mutation record shows it). */
 function countValueWrites(select: HTMLSelectElement): () => number {
   let writes = 0;
   const proto = Object.getPrototypeOf(select) as object;
@@ -69,7 +62,6 @@ describe("a default load rewrites nothing the page already shows", () => {
     expect(selects.map((writes) => writes())).toEqual([0, 0]);
 
     const changed = mutations(doc, () => syncPrefControls(doc, "dark", "imperial"));
-    // The label's text, and two pairs of buttons whose pressed state turned round.
     expect(changed.filter((r) => r.type === "attributes").map((r) => (r.target as Element).textContent)).toEqual([
       "Auto",
       "Dark",
@@ -80,7 +72,6 @@ describe("a default load rewrites nothing the page already shows", () => {
     expect(selects.map((writes) => writes())).toEqual([1, 1]);
     expect([...doc.querySelectorAll("select")].map((s) => s.value)).toEqual(["dark", "imperial"]);
 
-    // The same choice again writes nothing.
     expect(mutations(doc, () => syncPrefControls(doc, "dark", "imperial"))).toEqual([]);
     expect(selects.map((writes) => writes())).toEqual([1, 1]);
   });
@@ -94,7 +85,6 @@ describe("a default load rewrites nothing the page already shows", () => {
         applyUnits(doc, "metric");
       }),
     ).toEqual([]);
-    // No `data-m` until a label changes, and the build status is left as it is: the units did not change.
     expect(doc.getElementById("w")?.dataset.m).toBeUndefined();
     expect(doc.querySelector("[data-bsw-status]")?.textContent).toBe("Light weighs 340 g.");
 
@@ -127,7 +117,6 @@ describe("a default load rewrites nothing the page already shows", () => {
   });
 });
 
-/** A scroll box whose layout reads and tab-order writes are logged in `log`, in the order they happen. */
 function loggedBox(doc: Document, log: string[], name: string, size: { scroll: number; client: number }): HTMLElement {
   const box = doc.createElement("section");
   box.className = "table-wrap";
@@ -184,7 +173,6 @@ describe("the scroll boxes", () => {
       "0",
     ]);
 
-    // Nothing changed, so nothing is written.
     log.length = 0;
     syncScrollBoxes(doc);
     expect(log.filter((entry) => entry.startsWith("write"))).toEqual([]);
@@ -209,7 +197,6 @@ describe("the scroll boxes", () => {
     try {
       syncScrollBoxes(document);
       expect(tabStops()).toEqual(expected);
-      // The same from a page as built, where every box is a tab stop.
       for (const box of boxes) box.setAttribute("tabindex", "0");
       syncScrollBoxes(document);
       expect(tabStops()).toEqual(expected);
@@ -219,7 +206,6 @@ describe("the scroll boxes", () => {
   });
 
   it("keep a tab stop on a box with a height cap while its content is skipped, which reports no overflow", () => {
-    // Chromium gives skipped content no layout, so the box's scroll sizes equal its client sizes until it is drawn.
     const skipped = (maxHeight: string) => {
       const box = document.createElement("section");
       box.className = "table-scroll";
@@ -274,7 +260,6 @@ describe("the scroll boxes", () => {
       drawn.add("b").add("c");
       syncScrollBoxes(document);
       expect(tabStops()).toEqual([null, null, "0"]);
-      // From 900 px no strip scrolls, so none is measured or kept, drawn or not.
       drawn.clear();
       measured.length = 0;
       vi.stubGlobal("innerWidth", 900);
@@ -305,7 +290,6 @@ describe("initThemeControls on a fabric note", () => {
       return { left: 400 - nav.scrollLeft, right: 460 - nav.scrollLeft } as DOMRect;
     };
     loggedBox(doc, log, "table", { scroll: 900, client: 300 });
-    // Any other write (the row's scroll, its mark, the controls shown) shows up as a mutation or a scroll.
     const observer = new MutationObserver(() => {});
     observer.observe(doc.documentElement, { subtree: true, attributes: true });
     let scrolled = 0;
@@ -381,7 +365,6 @@ describe("the notes' row once fonts settle", () => {
     expect(measured()).toBe(1);
     settle();
     await ready;
-    // Not in the promise's own microtask, where its read would be one more layout; in the frame's, it shares that one.
     expect(measured()).toBe(1);
     await nextFrame(doc);
     expect(measured()).toBe(2);

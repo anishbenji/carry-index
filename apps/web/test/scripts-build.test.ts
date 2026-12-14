@@ -50,7 +50,6 @@ describe("CSP and documentHtml script support", () => {
       inlineScript: boot,
     });
     expect(html).toContain(`<script>${boot}</script><style>p{}</style>`);
-    // The controls module is requested by the boot snippet after the first paint, never by a tag the parser sees.
     expect(hasExternalScripts(html)).toBe(false);
     expect(html).not.toMatch(/<script[^>]*type="module"/);
     expect(html).not.toContain("modulepreload");
@@ -73,7 +72,6 @@ describe("CSP and documentHtml script support", () => {
       inlineScript: boot,
       scriptSrc: "/assets/controls-AbCdEf12.js",
     });
-    // No page names the module in its markup, yet every page loads it: the policy allows same-origin scripts.
     expect([...site.files].filter(([file, html]) => file.endsWith(".html") && hasExternalScripts(html))).toEqual([]);
     expect(site.policy).toContain(`script-src 'self' ${hash(boot)}`);
     expect(site.policy).toContain(`style-src ${hash("p{}")}`);
@@ -96,7 +94,6 @@ describe("CSP and documentHtml script support", () => {
   });
 });
 
-/** The text between the first `<script>` and the next `</script>`, without a regular expression over HTML. */
 const firstInlineScript = (html: string): string | undefined => {
   const start = html.indexOf("<script>");
   if (start < 0) return undefined;
@@ -104,10 +101,8 @@ const firstInlineScript = (html: string): string | undefined => {
   return end < 0 ? undefined : html.slice(start + "<script>".length, end);
 };
 
-// Pages with footer units carry the light boot snippet.
 describe("the two boot snippets", () => {
   const LABEL = '<span data-unit="g" data-v="340">340 g</span>';
-  /** Bag pages and the listing render a measurement; the 404 page renders none. */
   const render = (page: StaticPage) => `<main>${page.kind === "notFound" ? "Not found" : LABEL}</main>`;
   const snippetOf = firstInlineScript;
   const scriptSrc = (policy: string) => /script-src ([^;]*)/.exec(policy)?.[1]?.split(" ") ?? [];
@@ -192,11 +187,9 @@ describe("the two boot snippets", () => {
       inlineScript: BOOT_SCRIPT,
       themeScript: footerBootScript("/assets/controls-AbCdEf12.js"),
     };
-    // No page without unit labels: the footer hash would be unused.
     expect(() => assembleSite({ ...base, renderBody: () => `<main>${LABEL}</main>` })).toThrow(
       `hashes no page uses: ${hash(footerBootScript("/assets/controls-AbCdEf12.js"))}`,
     );
-    // No page with unit labels: the full snippet's hash would be unused.
     expect(() => assembleSite({ ...base, renderBody: () => "<main>Notes</main>" })).toThrow(
       `hashes no page uses: ${hash(BOOT_SCRIPT)}`,
     );

@@ -12,8 +12,7 @@ const REPO = fileURLToPath(new URL("../", import.meta.url));
 const DIST = join(REPO, "apps/web/dist/client");
 const ASSETS_DIR = join(DIST, "assets");
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa", "best-practice"];
-/** The fixture pages' origin: served by Playwright request routing, never by a server or the network. HTTPS so the
- * origin is potentially trustworthy and Chromium applies the COOP header as the deployed site has it. */
+// HTTPS origin so Chromium treats it as potentially trustworthy and enforces COOP.
 const FIXTURE_ORIGIN = "https://fixture.test";
 
 interface FixtureServer {
@@ -22,7 +21,6 @@ interface FixtureServer {
   listingControlsAsset: string;
   listingAsset: string;
   csp: string;
-  /** Serves the fixture pages and the built scripts to every request from `context` to the fixture origin. */
   route: (context: BrowserContext) => Promise<void>;
 }
 
@@ -154,9 +152,7 @@ function buildFixture(): FixtureServer {
   if (JSON.stringify(listingHashes.styles) !== JSON.stringify(contentHashes.styles)) {
     throw new Error("fixture pages must share one stylesheet hash set");
   }
-  // One set for both pages, as the site has: each page family's boot snippet loads its own entry.
   const scripts = [...new Set([...listingHashes.scripts, ...contentHashes.scripts])];
-  // The built stylesheet names the site's font file (ADR-0050), so the fixture serves it and allows it as the site does.
   const fontAsset = readdirSync(ASSETS_DIR).find((name) => name.endsWith(".woff2"));
   if (!fontAsset) throw new Error(`missing built font *.woff2 in ${ASSETS_DIR}`);
   const csp = cspPolicy({ ...listingHashes, scripts, selfScripts: true, selfFonts: true });
@@ -274,12 +270,10 @@ test("theme switch applies before first paint, persists across reload, and ignor
   await page.goto(`${fixture.origin}/fixture-listing`);
   const systemDark = testInfo.project.name.endsWith("-dark");
 
-  // Default: system setting wins with no data-theme attribute.
   expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBeUndefined();
   await expect(page.locator('[data-theme-set="system"]')).toHaveAttribute("aria-pressed", "true");
   expect(systemDark ? (await bodyLuminance(page)) < 0.2 : (await bodyLuminance(page)) > 0.8).toBe(true);
 
-  // Switch to light, then dark.
   await page.locator('[data-theme-set="light"]').click();
   expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("light");
   await expect(page.locator('[data-theme-set="light"]')).toHaveAttribute("aria-pressed", "true");
@@ -290,13 +284,11 @@ test("theme switch applies before first paint, persists across reload, and ignor
   await expect(page.locator('[data-theme-set="dark"]')).toHaveAttribute("aria-pressed", "true");
   expect(await bodyLuminance(page)).toBeLessThan(0.2);
 
-  // Reload: boot snippet applies data-theme before DOMContentLoaded / first paint.
   await page.reload({ waitUntil: "domcontentloaded" });
   expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("dark");
   await expect(page.locator('[data-theme-set="dark"]')).toHaveAttribute("aria-pressed", "true");
   expect(await bodyLuminance(page)).toBeLessThan(0.2);
 
-  // Malformed value in localStorage is ignored so system setting wins.
   await page.evaluate((key) => localStorage.setItem(key, "neon"), THEME_KEY);
   await page.reload({ waitUntil: "domcontentloaded" });
   expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBeUndefined();
@@ -318,13 +310,11 @@ test("units switch converts g and mm, keeps litres, persists before first paint 
   await expect(page.locator('[data-units-set="imperial"]')).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("#bag-w-small")).toHaveText("12.0 oz");
   await expect(page.locator("#bag-w-large")).toHaveText("2.72 lb");
-  // toHaveText folds every space, U+202F included, so the exact characters are read from the DOM: the imperial text
-  // is the build's data-i as written, and the volume stays in litres (units rule 5).
+  // toHaveText folds U+202F to ASCII space, so check textContent directly.
   await expect.poll(() => page.locator("#bag-w-large").textContent()).toBe("2.72\u202flb");
   await expect.poll(() => page.locator("#bag-cap").textContent()).toBe("18 L");
   await expect(page.locator("#bag-dim")).toHaveText("17.3 in");
 
-  // Reload with CLS observer attached from before navigation.
   await page.addInitScript(() => {
     const w = window as Window & { __cjCls?: number };
     w.__cjCls = 0;
@@ -335,32 +325,26 @@ test("units switch converts g and mm, keeps litres, persists before first paint 
           if (!shift.hadRecentInput) w.__cjCls = (w.__cjCls ?? 0) + (shift.value ?? 0);
         }
       }).observe({ type: "layout-shift", buffered: true });
-    } catch {
-      // Unsupported browser fallback.
-    }
+    } catch {}
   });
   await page.reload({ waitUntil: "load" });
   await expect(page.locator("#bag-w-small")).toHaveText("12.0 oz");
   await expect(page.locator("#bag-w-large")).toHaveText("2.72 lb");
-  // toHaveText folds every space, U+202F included, so the exact characters are read from the DOM: the imperial text
-  // is the build's data-i as written, and the volume stays in litres (units rule 5).
+  // toHaveText folds U+202F to ASCII space, so check textContent directly.
   await expect.poll(() => page.locator("#bag-w-large").textContent()).toBe("2.72\u202flb");
   await expect.poll(() => page.locator("#bag-cap").textContent()).toBe("18 L");
   await expect(page.locator("#bag-dim")).toHaveText("17.3 in");
   const cls = await page.evaluate(() => (window as Window & { __cjCls?: number }).__cjCls ?? 0);
   expect(cls).toBe(0);
 
-  // Switch back to metric and confirm exact original static text returns.
   await page.locator('[data-units-set="metric"]').click();
   await expect(page.locator("#bag-w-small")).toHaveText("340 g");
   await expect(page.locator("#bag-w-large")).toHaveText("1.23 kg");
   await expect(page.locator("#bag-cap")).toHaveText("18 L");
   await expect(page.locator("#bag-dim")).toHaveText("440 mm");
 
-  // Malformed localStorage units value falls back to metric.
   await page.evaluate((key) => localStorage.setItem(key, "furlongs"), UNITS_KEY);
   await page.reload({ waitUntil: "load" });
-  // The controls module has run (it reveals the controls), so its reading of the saved value is checked too.
   await expect(page.locator('[data-controls="prefs"]').first()).toBeVisible();
   await expect(page.locator("#bag-w-small")).toHaveText("340 g");
   expect(problems).toEqual([]);
@@ -398,24 +382,19 @@ test("listing island stays unloaded on content pages and sorts/filters cards and
   const requested: string[] = [];
   page.on("request", (req) => requested.push(new URL(req.url()).pathname));
 
-  // Content page never loads the listing island or listing controls.
   await page.goto(`${fixture.origin}/fixture-bag`, { waitUntil: "networkidle" });
   await page.waitForTimeout(250);
   expect(requested).toContain(`/assets/${fixture.bagControlsAsset}`);
   expect(requested).not.toContain(`/assets/${fixture.listingControlsAsset}`);
   expect(requested).not.toContain(`/assets/${fixture.listingAsset}`);
 
-  // Listing page loads the listing island on first interaction.
   await page.goto(`${fixture.origin}/fixture-listing`, { waitUntil: "load" });
-  // The boot snippet adds the controls module after the page has loaded and painted (ADR-0051); wait for it.
   await expect(page.locator('[data-controls="listing"]')).toBeVisible();
   await page.locator("[data-sort-select]").focus();
-  // The island marks the controls ready and announces nothing on mounting: the page is as it was (A-9).
   await expect(page.locator("[data-controls='listing'][data-ready]").first()).toBeAttached();
   await expect(page.locator("[data-listing-status]")).toHaveText("");
   expect(requested).toContain(`/assets/${fixture.listingAsset}`);
 
-  // Sort cards heaviest first and verify DOM order matches visual order.
   await page.locator("[data-sort-select]").selectOption("weight-desc");
   await expect(page.locator("[data-listing-status]")).toHaveText("Showing 4 of 4 packs, heaviest first.");
   const cardOrder = await page
@@ -423,7 +402,6 @@ test("listing island stays unloaded on content pages and sorts/filters cards and
     .evaluateAll((els) => els.map((el) => el.getAttribute("data-model")));
   expect(cardOrder).toEqual(["haul-35", "trail-30", "day-24", "feather-18"]);
 
-  // Filter by maker and fabric.
   await page.locator("[data-filter-maker]").selectOption("Alpha Packs");
   await expect(page.locator("[data-listing-status]")).toHaveText("Showing 2 of 4 packs, heaviest first.");
   await expect(page.locator('[data-list="builds"] [data-model]:visible')).toHaveCount(2);
@@ -437,7 +415,6 @@ test("listing island stays unloaded on content pages and sorts/filters cards and
   await page.locator("[data-filter-reset]").click();
   await expect(page.locator('[data-list="builds"] [data-model]:visible')).toHaveCount(4);
 
-  // Sort comparison table numerically by Weight ascending, then descending.
   const weightHeader = page.locator('th[data-sort-key="weight"]');
   await weightHeader.locator("button").click();
   await expect(weightHeader).toHaveAttribute("aria-sort", "ascending");
@@ -461,21 +438,17 @@ test("controls are keyboard operable, respect reduced motion, fit 320 px, and pa
   const problems = await watchErrors(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(`${fixture.origin}/fixture-listing`, { waitUntil: "load" });
-  // The boot snippet adds the controls module after the page has loaded and painted (ADR-0051); wait for it.
   await expect(page.locator('[data-controls="listing"]')).toBeVisible();
-  // The listing island loads on first interaction.
   await page.locator("[data-sort-select]").focus();
   await expect(page.locator("[data-controls='listing'][data-ready]").first()).toBeAttached();
 
-  // Reduced motion disables control button transitions.
   const transitionDuration = await page
     .locator('[data-theme-set="dark"]')
     .evaluate((el) => Number.parseFloat(getComputedStyle(el).transitionDuration));
   expect(transitionDuration).toBeLessThanOrEqual(0.001);
 
-  // Keyboard focus & activation with visible focus ring.
   await page.locator('[data-theme-set="dark"]').focus();
-  await page.keyboard.press("Tab"); // moves to Metric button with keyboard focus-visible
+  await page.keyboard.press("Tab");
   const ring = await page.evaluate(() => {
     const el = document.activeElement;
     if (!el) return false;
@@ -484,11 +457,10 @@ test("controls are keyboard operable, respect reduced motion, fit 320 px, and pa
   });
   expect(ring).toBe(true);
 
-  await page.keyboard.press("Tab"); // Imperial button
+  await page.keyboard.press("Tab");
   await page.keyboard.press("Enter");
   await expect(page.locator('[data-units-set="imperial"]')).toHaveAttribute("aria-pressed", "true");
 
-  // Axe in default theme, dark override, and light override.
   for (const theme of ["system", "dark", "light"] as const) {
     await page.locator(`[data-theme-set="${theme}"]`).click();
     const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
@@ -498,7 +470,6 @@ test("controls are keyboard operable, respect reduced motion, fit 320 px, and pa
     ).toEqual([]);
   }
 
-  // No sideways overflow at 320 px wide with controls shown.
   await page.setViewportSize({ width: 320, height: 640 });
   const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(scrollWidth).toBeLessThanOrEqual(320);

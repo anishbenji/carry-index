@@ -26,7 +26,6 @@ import { sourcePages } from "./helpers.ts";
 
 const ORIGIN = "https://www.example.com";
 
-/** Two pages, each with a gzip and a Brotli row, as the root package.json writes them. */
 const ROWS = [
   { name: "page a, gzip", path: "apps/web/dist/client/a.html", gzip: true, limit: "14 kB" },
   { name: "page a, Brotli", path: "apps/web/dist/client/a.html", brotli: true, limit: "14 kB" },
@@ -38,7 +37,6 @@ const ROWS = [
 
 const sha = (body: string): string => createHash("sha256").update(body).digest("hex");
 
-/** The body every built page of a temporary site holds, unless a test says otherwise. */
 const BUILT = "<!DOCTYPE html><p>the deployed build";
 
 const folders: string[] = [];
@@ -46,7 +44,6 @@ afterAll(() => {
   for (const folder of folders) rmSync(folder, { recursive: true, force: true });
 });
 
-/** A temporary built site folder holding the named files. */
 function site(...files: string[]): string {
   const folder = mkdtempSync(join(tmpdir(), "cj-live-size-"));
   folders.push(folder);
@@ -57,7 +54,6 @@ function site(...files: string[]): string {
   return folder;
 }
 
-/** A clock that only moves when the check sleeps, or when a test moves it: no real waits. */
 function fakeClock(): LiveClock & { time: number; slept: number[] } {
   const clock = {
     time: 0,
@@ -71,14 +67,12 @@ function fakeClock(): LiveClock & { time: number; slept: number[] } {
   return clock;
 }
 
-/** The repository's route budgets, as packages/deploy/route-budgets.json gives them. */
 function repoBudgets(): RouteBudgets {
   const parsed = parseRouteBudgets(readFileSync(join(REPO_ROOT, ROUTE_BUDGETS_FILE), "utf8"));
   if (!parsed.ok) throw new Error(parsed.problems.join("\n"));
   return parsed.budgets;
 }
 
-/** The repository's pages, as the build writes them from today's sources, with their size rows from the budgets. */
 function repoPages(): { pkg: ReturnType<typeof routeBudgetRows>["pkg"]; files: string[]; rows: number } {
   const files = sourcePages(REPO_ROOT);
   const { pkg, problems } = routeBudgetRows(repoBudgets(), site(...files));
@@ -86,7 +80,6 @@ function repoPages(): { pkg: ReturnType<typeof routeBudgetRows>["pkg"]; files: s
   return { pkg, files, rows: pkg["size-limit"].length };
 }
 
-/** A fetch that answers every request from `answer`, recording what it was asked. */
 function stub(answer: (url: string, encoding: LiveEncoding) => RawResponse | Error): {
   fetch: RawFetch;
   asked: string[];
@@ -213,11 +206,9 @@ describe("liveTargets", () => {
     expect(problems).toEqual([]);
     expect(rows).toBe(files.length * 2);
     expect(targets).toHaveLength(rows);
-    // A listing fails at 90% of its 40 KB (ADR-0017 amendment of 4 Dec 2026, decision 4): 35,999 B is the most that passes.
     expect(targets).toContainEqual({ path: "/uhmwpe-backpacks", encoding: "br", limit: 35999, sha256 });
     expect(targets).toContainEqual({ path: "/bags/ula-cicada-22l", encoding: "gzip", limit: 14000, sha256 });
     expect(targets).toContainEqual({ path: "/fabrics/ultra", encoding: "gzip", limit: 14000, sha256 });
-    // The not-found page is measured as readers get it: a missing URL, answered 404 by the not-found handler (ADR-0046).
     expect(targets).toContainEqual({ path: NOT_FOUND_PROBE, status: 404, encoding: "br", limit: 14000, sha256 });
     expect(targets.some((t) => t.path === "/404")).toBe(false);
     for (const path of new Set(targets.map((t) => t.path))) {
@@ -235,7 +226,6 @@ describe("routeBudgetRows", () => {
     expect(rows.problems).toEqual(["live size: press.html: a built page that matches no route type"]);
   });
 
-  // Review r2 (Sol P2): without the not-found page the 404 probe (ADR-0046) would be dropped without a word.
   it("refuses a built site with pages but no 404.html, before anything is fetched", async () => {
     const folder = site("about.html", "fabrics/ultra.html");
     const rows = routeBudgetRows(repoBudgets(), folder);
@@ -244,7 +234,6 @@ describe("routeBudgetRows", () => {
     ]);
   });
 
-  // Review r3: the refusal happens before the first request, so nothing is fetched at all.
   it("makes no request for a built site with no 404.html", async () => {
     const { fetch, asked } = stub((_url, encoding) => ok(1, encoding));
     const lines: string[] = [];
@@ -269,7 +258,6 @@ describe("routeBudgetRows", () => {
     expect(asked).toEqual([]);
   });
 
-  // Review r2 (Sol P3): a listing fails at 90% of its 40 KB, so 36,000 B fails here as it does in `bun run size`.
   it("fails the listing live at exactly 36,000 B and passes it at 35,999 B", async () => {
     const folder = site("uhmwpe-backpacks.html", "404.html");
     const { pkg, problems } = routeBudgetRows(repoBudgets(), folder);
@@ -368,7 +356,6 @@ describe("evaluateLiveSizes", () => {
     let calls = 0;
     const { fetch, asked } = stub((_url, encoding) => {
       calls += 1;
-      // The first round meets the previous build, small enough to pass; the new one is over budget on Brotli.
       if (calls <= 2) return ok(10, encoding, "the previous build");
       return ok(encoding === "br" ? 14001 : 13000, encoding);
     });
@@ -408,7 +395,6 @@ describe("evaluateLiveSizes", () => {
           `live size: /a ${encoding}: FAIL (not the deployed build after 90 s: the body differs from the built file), limit 14000 B`,
       ),
     });
-    // One round at the start and one after each pause that ends inside the window.
     const rounds = Math.ceil(LIVE_FRESH_WINDOW_MS / LIVE_RETRY_DELAY_MS);
     expect(asked).toHaveLength(rounds * 2);
     expect(clock.time).toBe((rounds - 1) * LIVE_RETRY_DELAY_MS);
@@ -441,7 +427,6 @@ describe("evaluateLiveSizes", () => {
     let most = 0;
     const fetch: RawFetch = (url, encoding) =>
       new Promise((done) => {
-        // Each reply's size names its page, so a line given to the wrong page would show.
         open.push(() => done(ok(url.charCodeAt(url.length - 1), encoding)));
         most = Math.max(most, open.length);
       });
@@ -449,7 +434,6 @@ describe("evaluateLiveSizes", () => {
     const run = evaluateLiveSizes(many, built, ORIGIN, fetch, (line) => heard.push(line), fakeClock());
     expect(LIVE_CONCURRENCY).toBe(4);
     expect(open).toHaveLength(LIVE_CONCURRENCY);
-    // Newest first, so replies arrive out of row order; a zero-delay turn lets the next request start.
     while (open.length > 0) {
       open.pop()?.();
       await new Promise((turn) => setImmediate(turn));
@@ -479,7 +463,6 @@ describe("rawFetch", () => {
     close = undefined;
   });
 
-  /** A local server that answers with the page compressed as asked, and records the Accept-Encoding it got. */
   async function serve(handler?: Parameters<typeof createServer>[1]): Promise<{ base: string; seen: string[] }> {
     const seen: string[] = [];
     const page = "<!DOCTYPE html><p>".concat("a measured page ".repeat(400));
@@ -541,7 +524,6 @@ describe("rawFetch", () => {
 
   it("abandons the request in flight once its signal aborts, and sends none after", async () => {
     let requests = 0;
-    // Accepts each request and never answers it, as an interrupted check's last probe may find.
     const { base } = await serve(() => {
       requests += 1;
     });
@@ -555,7 +537,6 @@ describe("rawFetch", () => {
     expect(requests).toBe(1);
   });
 
-  /** A server that serves `old` for its first `staleReplies` requests and the deployed page after that. */
   async function deploying(staleReplies: number): Promise<{ base: string; requests: () => number }> {
     let requests = 0;
     const { base } = await serve((req, res) => {
@@ -610,7 +591,6 @@ describe("rawFetch", () => {
       res.writeHead(200, { "content-encoding": "br" });
       res.end("x".repeat(101));
     });
-    // A deadline that never fires, so only the cap can end this request with an error.
     const reply = rawFetch(5000, () => () => {}, 100)(`${base}/a`, "br");
     await expect(reply).rejects.toThrow("the reply is over 100 B");
   });
@@ -624,7 +604,6 @@ describe("rawFetch", () => {
       res.writeHead(200, { "content-encoding": "br" });
       res.write("partial", () => wrote());
     });
-    // The request's deadline, fired by hand once the server has sent part of a reply and stalled (no real wait).
     let fire: () => void = () => {};
     let delay = 0;
     const reply = rawFetch(50, (callback, ms) => {
@@ -651,7 +630,6 @@ describe("the live size check fits its workflow step", () => {
     const { rows } = repoPages();
     expect(rows).toBeGreaterThan(0);
     const round = Math.ceil(rows / LIVE_CONCURRENCY) * LIVE_REQUEST_TIMEOUT_MS;
-    // A first round longer than the window would let the run pass the bound below.
     expect(round).toBeLessThanOrEqual(LIVE_FRESH_WINDOW_MS);
     // 20 s for Node to start, read the rows and hash the built pages.
     expect(LIVE_FRESH_WINDOW_MS + round + 20_000).toBeLessThan(stepMs());
@@ -662,7 +640,6 @@ describe("the live size check fits its workflow step", () => {
     const clock = fakeClock();
     let started = 0;
     const fetch: RawFetch = async (_url, encoding) => {
-      // Four requests run side by side, so each group of four costs one request limit.
       if (started % LIVE_CONCURRENCY === 0) clock.time += LIVE_REQUEST_TIMEOUT_MS;
       started += 1;
       return ok(10, encoding, "the previous build");
@@ -680,7 +657,6 @@ describe("the live size check fits its workflow step", () => {
     const early: number[] = [];
     const fetch: RawFetch = async () => {
       calls += 1;
-      // The first request past the concurrent ones starts only after an earlier one's line has been handed over.
       if (calls === LIVE_CONCURRENCY + 1) early.push(heard.length);
       throw new Error("offline");
     };

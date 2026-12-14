@@ -6,7 +6,7 @@ import { BOOT_SCRIPT } from "../src/scripts/boot.ts";
 import { UNITS_KEY } from "../src/scripts/prefs.ts";
 import type { MeasureUnit } from "../src/scripts/units.ts";
 
-/** U+202F, the narrow no-break space between a number and its unit, and between thousands. */
+// U+202F narrow no-break space (invisible in source).
 const N = " ";
 
 const IMPERIAL: readonly (readonly [MeasureUnit, number, string])[] = [
@@ -88,8 +88,6 @@ describe("ranges", () => {
   it("give a grams-per-litre range its litres-per-pound copy in the markup, so no script converts it", () => {
     const root = document.createElement("div");
     const dispose = render(() => <PerLitreRange range={[42.6, 44.1]} />, root);
-    // The imperial copy is L/lb, ends swapped (the inverse), not the metric range reversed; and it holds no
-    // measurement span for a script to convert, so it reads the same with or without script.
     expect(root.querySelector(".u-i")?.textContent).toBe(`10.3–10.6${N}L/lb`);
     expect(root.querySelector(".u-i")?.textContent).not.toContain("g/L");
     expect(root.querySelector(".u-i [data-unit], .u-m [data-unit]")).toBeNull();

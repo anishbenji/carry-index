@@ -10,7 +10,6 @@ import { FAKE_WRANGLER_VERSION, REPO_ROOT } from "./helpers.ts";
 
 export interface FakeIo {
   io: CliIo;
-  /** Every line the gate logged through `io.log`. */
   lines: string[];
   spawned: SpawnRequest[];
   fetched: string[];
@@ -24,10 +23,6 @@ export interface FakeIoOptions {
 
 export const FAKE_WRANGLER = "/opt/cj-test/wrangler";
 
-/**
- * The run temp folder every fake gate run uses (the gate writes its private diagnostics inside it), made on first use
- * and removed after the test file.
- */
 let runTemp: string | undefined;
 function runTempDir(): string {
   runTemp ??= mkdtempSync(`${tmpdir()}${sep}cj-test-run-`);
@@ -38,7 +33,6 @@ afterAll(() => {
   runTemp = undefined;
 });
 
-/** A gate IO whose spawner and fetch record every call. Both fail the test if called without an answer. */
 export function fakeIo(options: FakeIoOptions = {}): FakeIo {
   const lines: string[] = [];
   const spawned: SpawnRequest[] = [];
@@ -69,10 +63,6 @@ export function fakeIo(options: FakeIoOptions = {}): FakeIo {
   };
 }
 
-/**
- * Captures everything written to the console or to stdout and stderr while `run` runs, so a gate that bypasses
- * `io.log` cannot hide output from a test.
- */
 export async function captureConsole<T>(run: () => Promise<T>): Promise<{ value: T; output: string }> {
   const chunks: string[] = [];
   const record = (...data: unknown[]): void => {
@@ -100,12 +90,10 @@ export async function captureConsole<T>(run: () => Promise<T>): Promise<{ value:
   }
 }
 
-/** The unkeyed SHA-256 prefix of a path: guessable from the name, so it must never be what the gate prints. */
 export function unkeyedRef(path: string): string {
   return createHash("sha256").update(path).digest("hex").slice(0, 8);
 }
 
-/** The reference for `path` under a run's key: the first 8 hex characters of HMAC-SHA-256(key, path). */
 export function keyedRef(keyHex: string, path: string): string {
   return createHmac("sha256", Buffer.from(keyHex, "hex")).update(path).digest("hex").slice(0, 8);
 }
@@ -115,7 +103,6 @@ const isInside = (path: string, dir: string): boolean => {
   return rel === "" || !(rel === ".." || rel.startsWith(`..${sep}`) || rel.startsWith(sep));
 };
 
-/** The diagnostics file a gate run named, its run key and its lines. */
 export function diagnosticsOf(fake: FakeIo): { file: string; key: string; lines: string[] } {
   const named = fake.lines
     .map((l) => /^gate: full paths for the #references above are in (\S+) /.exec(l)?.[1])
@@ -128,14 +115,6 @@ export function diagnosticsOf(fake: FakeIo): { file: string; key: string; lines:
   return { file, key: key ?? "", lines };
 }
 
-/**
- * Security-sol r2, S2-10: a file problem is reported without its name. (a) One public line is exactly
- * `<rule>: #<index> <ref>`, where `<ref>` is the first 8 hex of HMAC-SHA-256 under the run's random key; (b) neither
- * the path, its file name, the key nor the path's unkeyed SHA-256 prefix appears anywhere in `output` (everything the
- * gate printed); (c) the diagnostics file the gate names holds the key and `#<index> <ref> <rule> "<path>"`, is
- * readable by its owner only, and lies inside the run temp folder and outside the site folder, the checkout and any
- * sealed (uploaded) folder.
- */
 export function expectReportedPrivately(
   fake: FakeIo,
   output: string,

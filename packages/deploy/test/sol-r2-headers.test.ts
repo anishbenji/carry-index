@@ -1,12 +1,3 @@
-/**
- * Security-sol round 2, S2-6 and S2-8, on `_headers`:
- * - S2-6: browsers split a `Content-Security-Policy` value on commas into separate policies before parsing each
- *   (CSP3, "parse a serialized CSP list"), so `script-src 'unsafe-inline' 'self', frame-ancestors 'none'` reads to
- *   the gate as one policy whose sources end in a comma, and to a browser as two. Any comma in a CSP value, and a CSP
- *   set twice in one rule (which Cloudflare joins with a comma), is `headers-invalid`.
- * - S2-8: an HSTS value must parse in full (RFC 6797 section 6.1): exactly one `max-age` with a valid value of at
- *   least a year, and no directive twice; otherwise browsers ignore the header (`headers-weak`).
- */
 import { afterEach, describe, expect, test } from "vitest";
 import { checkHeaders } from "../src/headers.ts";
 import type { TempDir } from "./helpers.ts";

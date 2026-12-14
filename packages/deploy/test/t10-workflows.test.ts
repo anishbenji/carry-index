@@ -1,10 +1,3 @@
-/**
- * T10: credentials stay where they belong (privacy-wall design v2, sections 7 and 8; ADR-0049). Reads every file
- * in `.github/workflows` and checks the structure that keeps the Cloudflare token away from the build: the build
- * job has no environment and no secret, the token and account id appear only in the gate step's `env:`, only
- * `deploy-kit.yml` may name `kit-production`, every action is pinned by a 40-character commit SHA, and every
- * install runs with `--ignore-scripts`.
- */
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
@@ -15,14 +8,12 @@ import { parse } from "yaml";
 import { PUBLIC_CONTACT_ALIAS, QUOTED_SPAN } from "../src/canary.ts";
 import { REPO_ROOT, tempDir } from "./helpers.ts";
 
-/** The trusted gitleaks policy, relative to the checkout (security review, Sol round 1). */
 const POLICY = ".github/gitleaks.toml";
 
 const WORKFLOWS = join(REPO_ROOT, ".github", "workflows");
 const EMAIL_PROGRAM_PATH = "packages/checks/src/email-scan.sh";
 const EMAIL_PROGRAM = join(REPO_ROOT, EMAIL_PROGRAM_PATH);
 
-/** Written here, not read from the workflows: the approved actions (director, user-delegated 2026-11-26). */
 const APPROVED_ACTIONS = new Set([
   "actions/checkout",
   "actions/setup-node",
@@ -33,10 +24,8 @@ const APPROVED_ACTIONS = new Set([
   "gitleaks/gitleaks-action",
 ]);
 
-/** The one command line the deploy job may give the token to. */
 const GATE_DEPLOY = /^node packages\/deploy\/src\/bin\.ts deploy "?\$\{\{ runner\.temp \}\}\/[a-z-]+"?$/;
 
-/** The read-only command line the deploy job gives the token to first (task 118, ADR-0049 amendment). */
 const GATE_COMPARE = `node packages/deploy/src/bin.ts compare "\${{ runner.temp }}/public-site"`;
 
 const CHECK_OVERTAKEN = "node packages/deploy/src/overtaken.ts";
@@ -108,12 +97,10 @@ function job(fileName: string, name: string): Job {
   return found;
 }
 
-/** A GitHub expression, written without a literal placeholder in a plain string. */
 const expr = (inner: string): string => `\${{ ${inner} }}`;
 
 const byName = (a: string, b: string): number => a.localeCompare(b);
 
-/** Every key and string value in `value`, with its dotted path, so a reference cannot hide in a nested field. */
 function strings(value: unknown, path = ""): { path: string; text: string }[] {
   if (typeof value === "string") return [{ path, text: value }];
   if (Array.isArray(value)) return value.flatMap((item, i) => strings(item, `${path}[${i}]`));
@@ -140,17 +127,12 @@ function allSteps(): { file: string; job: string; index: number; step: Step }[] 
   );
 }
 
-/**
- * The arguments GitHub runs a Linux `run:` step with: `bash -e {0}` when the step names no shell, and
- * `bash --noprofile --norc -eo pipefail {0}` for `shell: bash` (workflow syntax, jobs.<job_id>.steps[*].shell).
- */
 function githubBash(step: Step): string[] {
   if (step.shell === undefined) return ["-e", "-c", step.run ?? "exit 1"];
   if (step.shell === "bash") return ["--noprofile", "--norc", "-eo", "pipefail", "-c", step.run ?? "exit 1"];
   throw new Error(`unexpected shell ${step.shell}`);
 }
 
-/** The Git blob id of `content`, as `git hash-object` gives it. */
 function blobId(content: string | Buffer): string {
   const bytes = typeof content === "string" ? Buffer.from(content, "utf8") : content;
   return createHash("sha1")
@@ -158,7 +140,6 @@ function blobId(content: string | Buffer): string {
     .digest("hex");
 }
 
-/** CRC-32 as PNG chunks use it (ISO 3309, the zlib polynomial). */
 function crc32(bytes: Buffer): number {
   let crc = 0xffffffff;
   for (const byte of bytes) {
@@ -168,7 +149,6 @@ function crc32(bytes: Buffer): number {
   return (crc ^ 0xffffffff) >>> 0;
 }
 
-/** A valid 1x1 greyscale PNG whose tEXt chunk is `Author` = `author`: binary (it has NUL bytes) with readable text. */
 function syntheticPng(author: string): Buffer {
   const chunk = (type: string, data: Buffer): Buffer => {
     const length = Buffer.alloc(4);
@@ -188,10 +168,9 @@ function syntheticPng(author: string): Buffer {
   ]);
 }
 
-/** Built at run time, so no address literal sits in this file. Synthetic: .test and example.com are reserved. */
+// Built at runtime so this test file never triggers CI's email scan.
 const at = (local: string, domain: string): string => [local, domain].join("@");
 
-/** A scratch Git repository with a synthetic identity, for running workflow steps against real history. */
 function scratchRepo(prefix: string): {
   root: string;
   git: (...args: string[]) => string;
@@ -233,7 +212,6 @@ function scratchRepo(prefix: string): {
   return { root: dir.root, git, commit, cleanup: dir.cleanup };
 }
 
-/** Runs `step` in `cwd` as GitHub would on Linux, with only `env` (plus PATH and HOME) set. */
 function runStep(
   step: Step,
   cwd: string,
@@ -263,28 +241,16 @@ function runEmailStep(root: string, event: "push" | "pull_request", base = "", p
   return runStep(emailStep(), root, { EVENT_NAME: event, BASE_SHA: base, RUNNER_TEMP: root }, path);
 }
 
-/**
- * The lighthouse job's condition: the run was not cancelled, and the gate step put the build live, or the daily run
- * found it live already (task 118).
- */
 const LIGHTHOUSE_IF = expr(
   "!cancelled() && needs.deploy.outputs.stale != 'true' && (needs.deploy.outputs.deployed == 'true' || (github.event_name == 'schedule' && needs.deploy.outputs.same == 'true'))",
 );
 
 interface ExpressionScope {
   cancelled: boolean;
-  /** Every job in `needs` succeeded: what success() reads. */
   needsSucceeded: boolean;
-  /** The context values the expression may read, by dotted path; any other path throws. */
   context: Record<string, string>;
 }
 
-/**
- * Evaluates a job or step condition, or an output's expression, the way GitHub does for the subset the workflows use:
- * string literals, context paths, `!`, `==`, `!=`, `&&`, `||`, parentheses, `cancelled()` and `success()`. A condition
- * with no status function is read as `success() && (condition)`, an empty one as `success()`; a value (an output) is
- * returned as it is.
- */
 function evaluate(source: string, scope: ExpressionScope, asCondition = true): boolean | string {
   const whole = /^\$\{\{([\s\S]*)\}\}$/.exec(source.trim());
   const body = (whole?.[1] ?? source).trim();
@@ -330,7 +296,6 @@ function evaluate(source: string, scope: ExpressionScope, asCondition = true): b
     take();
     const right = unary();
     if (typeof left !== typeof right) throw new Error(`mixed comparison in ${source}`);
-    // GitHub compares strings ignoring case.
     const same = typeof left === "string" ? left.toLowerCase() === String(right).toLowerCase() : left === right;
     return op === "==" ? same : !same;
   };
@@ -363,7 +328,6 @@ function evaluate(source: string, scope: ExpressionScope, asCondition = true): b
   return status ? truthy(value) : success && truthy(value);
 }
 
-/** The index of the deploy job's single gate step, the step that runs `bin.ts deploy`. */
 function gateStepIndex(): number {
   const steps = job("deploy-public.yml", "deploy").steps ?? [];
   const found = steps.flatMap((step, i) => (step.run !== undefined && /\bbin\.ts deploy\b/.test(step.run) ? [i] : []));
@@ -371,7 +335,6 @@ function gateStepIndex(): number {
   return found[0] ?? -1;
 }
 
-/** The index of the deploy job's single compare step, the step that runs `bin.ts compare`. */
 function compareStepIndex(): number {
   const steps = job("deploy-public.yml", "deploy").steps ?? [];
   const found = steps.flatMap((step, i) => (/\bbin\.ts compare\b/.test(step.run ?? "") ? [i] : []));
@@ -379,7 +342,6 @@ function compareStepIndex(): number {
   return found[0] ?? -1;
 }
 
-/** The index of the triggers job's single gate step, the step that runs `bin.ts triggers`. */
 function triggersStepIndex(): number {
   const steps = job("deploy-public.yml", "triggers").steps ?? [];
   const found = steps.flatMap((step, i) =>
@@ -405,8 +367,6 @@ describe("T10 the workflow files exist and parse", () => {
 describe("T10 the build job never sees a credential", () => {
   test("deploy-public.yml has exactly the jobs build, deploy, lighthouse, overtaken and triggers, and deploy needs build", () => {
     const { jobs } = file("deploy-public.yml").workflow;
-    // The one-time triggers job (after 92e548c) and the live Lighthouse job (P-4) are checked in their own describes
-    // below.
     expect(Object.keys(jobs).sort(byName)).toEqual(["build", "deploy", "lighthouse", "overtaken", "triggers"]);
     expect([job("deploy-public.yml", "deploy").needs].flat()).toEqual(["build"]);
   });
@@ -447,8 +407,6 @@ describe("T10 the token is only in the gate step's env", () => {
     const deploy = job("deploy-public.yml", "deploy");
     const environment = typeof deploy.environment === "string" ? deploy.environment : deploy.environment?.name;
     expect(environment).toBe("public-production");
-    // An apply_triggers run turns workers.dev on for the build a previous deploy-public run promoted (S5-5), so it
-    // skips deploy.
     expect(deploy.if?.replace(/\s+/g, " ").trim()).toBe("github.ref == 'refs/heads/main' && !inputs.apply_triggers");
   });
 
@@ -479,7 +437,6 @@ describe("T10 the token is only in the gate step's env", () => {
       `${trig}.CLOUDFLARE_ACCOUNT_ID`,
       "jobs.overtaken.steps[2].env.GH_TOKEN",
     ]);
-    // ci.yml's one: the run's own read-only token, for script contract to read this run's jobs (task 86 r2).
     const ciAllowed = new Set([`jobs.script-contract.steps[0].env.GH_TOKEN`]);
     for (const f of FILES) {
       const hits = paths(f.workflow, /\bsecrets\b|\bvars\b|CLOUDFLARE_|github\.token|GITHUB_TOKEN/);
@@ -489,7 +446,6 @@ describe("T10 the token is only in the gate step's env", () => {
           : f.name === "ci.yml"
             ? hits.filter((hit) => !ciAllowed.has(hit))
             : hits;
-      // deploy-kit.yml (Kit Watch, not in Release 1) will carry its own token in its own environment.
       if (f.name === "deploy-kit.yml") continue;
       expect(outside, f.name).toEqual([]);
     }
@@ -499,7 +455,6 @@ describe("T10 the token is only in the gate step's env", () => {
     for (const f of FILES) {
       if (f.name === "deploy-kit.yml") continue;
       const count = f.text.match(/\bsecrets\b/g)?.length ?? 0;
-      // One per gate step: the deploy job's compare and deploy, and the triggers job's.
       expect(count, f.name).toBe(f.name === "deploy-public.yml" ? 3 : 0);
     }
   });
@@ -516,7 +471,6 @@ describe("T10 the token is only in the gate step's env", () => {
     for (const f of FILES) {
       expect(f.workflow.permissions, f.name).toStrictEqual(READ_ONLY);
       for (const [name, body] of Object.entries(f.workflow.jobs)) {
-        // These two jobs read Actions metadata: this run's jobs, or runs for the tip of main.
         const readsActions =
           (f.name === "ci.yml" && name === "script-contract") ||
           (f.name === "deploy-public.yml" && name === "overtaken");
@@ -539,7 +493,6 @@ describe("T10 the token is only in the gate step's env", () => {
     const { concurrency } = file("deploy-public.yml").workflow;
     expect(typeof concurrency).toBe("object");
     if (typeof concurrency !== "object") return;
-    // One group per ref (independent Fable review, P3): a run on another branch cannot displace a waiting main deploy.
     expect(concurrency.group).toBe(`deploy-public-${expr("github.ref")}`);
     expect(concurrency["cancel-in-progress"]).toBe(false);
   });
@@ -583,7 +536,6 @@ describe("T10 the deploy step skips when the build is already live or the run is
     expect(compareStepIndex()).toBe(gateStepIndex() - 2);
   });
 
-  // `same` is the compare step's output: empty when it was skipped, found any doubt or wrote nothing.
   test.each([
     { event: "push", same: "true", compares: true, deploys: false },
     { event: "push", same: "", compares: true, deploys: true },
@@ -597,7 +549,6 @@ describe("T10 the deploy step skips when the build is already live or the run is
     const run = { cancelled: false, needsSucceeded: true, context };
     expect(evaluate(steps()[compareStepIndex()]?.if ?? "", run)).toBe(compares);
     expect(evaluate(steps()[gateStepIndex()]?.if ?? "", run)).toBe(deploys);
-    // A failed step before it (the tip-of-main guard) or a cancelled run still stops the deploy.
     expect(evaluate(steps()[gateStepIndex()]?.if ?? "", { ...run, needsSucceeded: false })).toBe(false);
     expect(evaluate(steps()[gateStepIndex()]?.if ?? "", { ...run, cancelled: true })).toBe(false);
     expect(
@@ -608,7 +559,6 @@ describe("T10 the deploy step skips when the build is already live or the run is
     ).toBe(false);
   });
 
-  // A manual run starts one of the two jobs: deploy, which then always tries to deploy, or triggers.
   test.each([
     { apply: "", deploy: true, triggers: false },
     { apply: "true", deploy: false, triggers: true },
@@ -720,7 +670,6 @@ describe("T10 the secret scan cannot be silenced from inside a change (security 
   const scanJob = (): Job => job("ci.yml", "secret-scan");
   const runs = (): string[] => (scanJob().steps ?? []).map((step) => step.run ?? "");
   const scanIndex = (): number => runs().findIndex((run) => /\bgitleaks"? git\b/.test(run));
-  /** The step that refuses gitleaks config files, run with the shell GitHub uses for `run:` on Linux. */
   const runGuard = (cwd: string): number => {
     const guard = (scanJob().steps ?? []).find((step) => (step.run ?? "").includes(".gitleaksignore"));
     expect(guard).toBeDefined();
@@ -760,7 +709,6 @@ describe("T10 the secret scan cannot be silenced from inside a change (security 
   test("no workflow points gitleaks at another config", () => {
     for (const f of FILES) {
       expect(f.text, f.name).not.toMatch(/GITLEAKS_CONFIG|\s-c\s|--gitleaks-ignore-path|\s-i\s/);
-      // The one config allowed is the trusted policy under .github/ (security review, Sol round 1).
       for (const m of f.text.matchAll(/--config[=\s]+(\S+)/g)) expect(m[1], f.name).toBe(POLICY);
     }
   });
@@ -843,7 +791,6 @@ describe("T10 the secret scan reads every change, with a trusted policy (securit
     expect(run).toContain(`--config ${POLICY}`);
     expect(POLICY.startsWith(".github/")).toBe(true);
     const logOpts = /--log-opts="([^"]*)"/.exec(run)?.[1]?.split(" ") ?? [];
-    // Exact (independent Fable review, P2): `t` stays in, so a key added through a file type change is read.
     expect(logOpts).toEqual(["--full-history", "--all", "--diff-filter=uxdb", "--text", "--diff-merges=first-parent"]);
   });
 
@@ -854,7 +801,6 @@ describe("T10 the secret scan reads every change, with a trusted policy (securit
     expect(checkout?.with?.["fetch-depth"]).toBe(0);
   });
 
-  /** The policy's global allowlist `paths`, as JavaScript regular expressions (Go's leading `(?i)` becomes a flag). */
   function policyPaths(): RegExp[] {
     const text = readFileSync(join(REPO_ROOT, POLICY), "utf8");
     expect(text).not.toMatch(/^\[extend\]/m);
@@ -876,7 +822,6 @@ describe("T10 the secret scan reads every change, with a trusted policy (securit
     ".github/gitleaks.toml",
     "vendor/modules.txt",
     "assets/jquery-3.7.1.min.js",
-    // Text files the default policy skipped by name (security review r2, C2-1).
     "docs/notes.pdf",
     "apps/web/notes.bin",
     "docs/report.DOCX",
@@ -911,11 +856,6 @@ describe("T10 the secret scan reads every change, with a trusted policy (securit
 });
 
 describe("T10 no email address in a tracked file (security review, Sol round 1, P2)", () => {
-  /**
-   * Runs the step in a fresh repository holding `files`, with the shell GitHub itself uses for this step (Sol
-   * security, C3-2: `bash -e` when the step names no shell, which has no pipefail). With `failing`, a stub `git` on
-   * the PATH makes that git subcommand fail with exit 2, as a read error would.
-   */
   function runIn(
     files: Readonly<Record<string, string | Buffer>>,
     failing?: string,
@@ -941,7 +881,6 @@ describe("T10 no email address in a tracked file (security review, Sol round 1, 
         );
         path = `${bin}:${path}`;
       }
-      // A push: the tracked files only. Pull request runs are covered with real commits below (C3-3).
       return runEmailStep(dir.root, "push", "", path);
     } finally {
       dir.cleanup();
@@ -953,7 +892,6 @@ describe("T10 no email address in a tracked file (security review, Sol round 1, 
     expect(readFileSync(EMAIL_PROGRAM, "utf8")).toMatch(/^set -euo pipefail$/m);
   });
 
-  // The step reads every blob with git ls-files and git cat-file (C3-4), so a read error is injected into each.
   test.each(["ls-files", "cat-file"])("fails when git %s exits 2, as on a read error", (subcommand) => {
     const { status, output } = runIn({ "readme.txt": "clean\n" }, subcommand);
     expect(status, output).not.toBe(0);
@@ -962,7 +900,6 @@ describe("T10 no email address in a tracked file (security review, Sol round 1, 
   test("the step reads blobs only through the git commands those cases break", () => {
     const run = readFileSync(EMAIL_PROGRAM, "utf8").replace(/^\s*#.*$/gm, "");
     const used = new Set([...run.matchAll(/\bgit ([a-z-]+)/g)].map((m) => m[1] ?? ""));
-    // diff-tree and rev-list read a pull request's commits (C3-3); their read errors are tested with that check.
     expect([...used].sort(byName)).toEqual(["cat-file", "diff-tree", "ls-files", "rev-list"]);
   });
 
@@ -983,14 +920,10 @@ describe("T10 no email address in a tracked file (security review, Sol round 1, 
     expect(runIn({ "readme.txt": "https://example.com/v%401\n" }).status).toBe(0);
   });
 
-  // The site's one public contact alias (ADR-0033) passes, written exactly; nothing near it does.
   const alias = at("hello", "carryjournal.com");
 
-  // Any byte of 0x80 or above, as the step reads bytes (LC_ALL=C).
   const HIGH_BYTE = "[^[:cntrl:][:print:]]";
 
-  // The files that write the alias out, including the shared program, must pass the step themselves (site audit 66 r6: a
-  // comment that showed the alias followed by an @ made every run fail).
   test.each([".github/workflows/ci.yml", EMAIL_PROGRAM_PATH, "docs/deploy.md", "packages/deploy/src/canary.ts"])(
     "the step passes on the repository's own %s",
     (path) => {
@@ -1006,8 +939,6 @@ describe("T10 no email address in a tracked file (security review, Sol round 1, 
     expect(run.match(/^\s*continued='([^']*)'$/m)?.[1]).toBe(
       `${PUBLIC_CONTACT_ALIAS.replaceAll(".", "\\.")}([A-Za-z0-9-]|${HIGH_BYTE}|\\.([A-Za-z0-9]|${HIGH_BYTE})|@|"@)`,
     );
-    // A complete quoted mailbox around the alias, each quote at most QUOTED_SPAN characters from it, as the deploy
-    // gate's inQuotedLocalPart reads one (site audit 66 r7).
     const span = `(\\\\"|[^"]){0,${QUOTED_SPAN}}`;
     expect(run.match(/^\s*quoted='([^']*)'$/m)?.[1]).toBe(
       `"${span}${PUBLIC_CONTACT_ALIAS.replaceAll(".", "\\.")}${span}"@(\\[[^]]{1,128}]|([A-Za-z0-9]|${HIGH_BYTE})([A-Za-z0-9-]|${HIGH_BYTE})*\\.([A-Za-z0-9]|${HIGH_BYTE}))`,
@@ -1016,9 +947,6 @@ describe("T10 no email address in a tracked file (security review, Sol round 1, 
     expect(PUBLIC_CONTACT_ALIAS).toBe(alias);
   });
 
-  // Both scans count any non-ASCII character before the alias as part of its local part (site audit 66 r3, P3): the
-  // deploy gate's lookbehind holds U+0080 and above (T9), and the step reads bytes (LC_ALL=C) in every command of
-  // addresses(), its local part holding any byte of 0x80 or above.
   test("the step reads bytes, a non-ASCII one part of a local part, as the deploy gate reads characters", () => {
     const run = readFileSync(EMAIL_PROGRAM, "utf8");
     const localPart = run.match(/^\s*local_part='(.*)'$/m)?.[1] ?? "";
@@ -1057,9 +985,6 @@ describe("T10 no email address in a tracked file (security review, Sol round 1, 
     expect(output).toContain(blobId(text));
   });
 
-  // A character the email standard allows in a local part before the alias, or a domain that goes on after it,
-  // makes a different address that contains it; grep -o must print all of it, so it is not the alias (site audit
-  // 66, security P2).
   test.each([
     ["an apostrophe before it", `o'${alias}`],
     ["an equals sign before it", `bounce=${alias}`],
@@ -1069,23 +994,18 @@ describe("T10 no email address in a tracked file (security review, Sol round 1, 
     ["a punycode label after it", `${alias}.xn--p1ai`],
     ["a digit after it", `${alias}1`],
     ["a hyphen and a letter after it", `${alias}-x`],
-    // An internationalised mailbox (RFC 6531) ending in the alias (site audit 66 r3, P3).
     ["a non-ASCII letter before it", `é${alias}`],
     ["a non-ASCII letter and an ASCII one before it", `éx${alias}`],
-    // A non-ASCII character straight after it (owner decision, 1 Dec 2026): copy must not glue one to the address.
     ["an internationalised label after it", `${alias}.рф`],
     ["a non-ASCII letter after it", `${alias}é`],
     ["a closing curly quote after it", `${alias}\u201d`],
     ["an em dash after it", `${alias}\u2014`],
     ["a no-break space after it", `${alias}\u00a0`],
-    // A quoted local part or a second @ (site audit 66 r5).
     ["a quoted local part around it", at(`"${alias}"`, "example.org")],
     ["a letter and a quoted local part around it", at(`x"${alias}"`, "example.org")],
     ["another domain after it", at(alias, "example.org")],
-    // A quoted local part holding the alias and more text (site audit 66 r6).
     ["more text after it in a quoted local part", at(`"${alias} x"`, "example.org")],
     ["other text around it in a quoted local part", at(`"x ${alias} y"`, "example.org")],
-    // The quotes at most 40 characters from it, or an escaped quote passed (site audit 66 r7).
     ["40 characters before it in a quoted local part", at(`"${"x ".repeat(20)}${alias}"`, "example.org")],
     ["40 characters after it in a quoted local part", at(`"${alias}${" x".repeat(20)}"`, "example.org")],
     ["an escaped quote after it in a quoted local part", at(`"${alias} \\" x"`, "example.org")],
@@ -1108,7 +1028,6 @@ describe("T10 no email address in a tracked file (security review, Sol round 1, 
     ["in brackets", `(Write to ${alias})\n`],
     ["before a space and an end tag", `<p>${alias} </p>\n`],
     ["before a line break tag", `<p>${alias}<br>next</p>\n`],
-    // A later quote and @ are a quoted local part only as a complete quoted mailbox (site audit 66 r7, P2).
     ["then a quoted handle", `Write to ${alias} or find us as "@handle".\n`],
     ["after quoted text, then a quoted handle", `"Hi": write to ${alias} or find us as "@handle".\n`],
     ["then a quoted handle with a second @", `Write to ${alias} or "@handle@social".\n`],
@@ -1118,8 +1037,6 @@ describe("T10 no email address in a tracked file (security review, Sol round 1, 
     expect(runIn({ "readme.txt": text }).status).toBe(0);
   });
 
-  // The wider local part reaches further left only from a character that already began a match: a quote or backtick
-  // alone before an @ is not an address, as before (site audit 66).
   test.each([
     ["a quoted scoped package with a dotted scope", "import { x } from '@scope.example/pkg';\n"],
     ["a scoped package in a code span", "Install `@scope.example/pkg` first.\n"],
@@ -1149,7 +1066,6 @@ describe("T10 no email address in a tracked file (security review, Sol round 1, 
   ])("fails on %s (independent Fable review, P3)", (_shape, name, text) => {
     const { status, output } = runIn({ ".gitattributes": "*.bin binary\n", [name]: text });
     expect(status).not.toBe(0);
-    // Named by blob id, never by path: a path can itself hold an address (Sol security, C3-4).
     expect(output).toContain(blobId(text));
     expect(output).not.toContain(name);
   });
@@ -1158,7 +1074,6 @@ describe("T10 no email address in a tracked file (security review, Sol round 1, 
     expect(runIn({ [name]: text }).status).toBe(0);
   });
 
-  // Images and fonts are read too (Sol security re-run, C5-3): metadata can hold a creator's address.
   test.each([
     ["icon.PNG", `${at("someone", "mail-provider.test")}\n`],
     ["font.woff2", `${at("someone", "mail-provider.test")}\n`],
@@ -1237,7 +1152,6 @@ describe("T10 the one-time triggers job (after 92e548c: versions deploy applies 
 
   test("runs only on a manual run from main with apply_triggers on, after build and without deploy", () => {
     const triggers = job("deploy-public.yml", "triggers");
-    // Triggers come after the first deploy, on the same commit (S5-5: workers.dev goes on only for the sealed build).
     expect([triggers.needs].flat().map(String).sort(byName)).toEqual(["build"]);
     expect(triggers.if?.replace(/\s+/g, " ").trim()).toBe(
       "github.event_name == 'workflow_dispatch' && inputs.apply_triggers && github.ref == 'refs/heads/main'",
@@ -1273,7 +1187,6 @@ describe("T10 the one-time triggers job (after 92e548c: versions deploy applies 
   });
 });
 
-/** The `with.path` of a step, one entry per non-empty line. */
 function withPaths(step: Step | undefined): string[] {
   return String(step?.with?.path ?? "")
     .split("\n")
@@ -1283,7 +1196,6 @@ function withPaths(step: Step | undefined): string[] {
 
 describe("T10 the gate jobs get the build's module-graph report with the site (security-sol r2, S2-4)", () => {
   const buildSteps = (): Step[] => job("deploy-public.yml", "build").steps ?? [];
-  /** The folder the build job's `check` step checks. */
   const checkedSite = (): string => {
     const dirs = buildSteps().flatMap(
       (step) => /^node packages\/deploy\/src\/bin\.ts check (\S+)$/m.exec(step.run ?? "")?.[1] ?? [],
@@ -1304,7 +1216,6 @@ describe("T10 the gate jobs get the build's module-graph report with the site (s
     expect(uploads[0]).toBeGreaterThan(check);
     const upload = steps[uploads[0] ?? -1];
     expect(upload?.with?.name).toBe("public-site");
-    // The gate reads `<siteDir>.module-graph.json` (graph-plugin.ts), so the report must sit beside the folder.
     expect(withPaths(upload)).toStrictEqual([checkedSite(), `${checkedSite()}.module-graph.json`]);
   });
 
@@ -1331,7 +1242,6 @@ describe("T10 the gate jobs get the build's module-graph report with the site (s
 });
 
 describe("T10 the gate's private diagnostics never leave the runner (security-sol r2, S2-10)", () => {
-  /** Jobs that run the gate, which writes full paths to `cj-gate-diagnostics-*` in RUNNER_TEMP on a failure. */
   const gateJobs = (): { file: string; job: string; body: Job }[] =>
     FILES.flatMap((f) =>
       Object.entries(f.workflow.jobs)
@@ -1360,7 +1270,6 @@ describe("T10 the gate's private diagnostics never leave the runner (security-so
       "speed-check-shadow.yml speed-check-shadow",
     ]);
     for (const { step } of uploads) {
-      // An upload on failure is how a diagnostics file would leave the runner.
       expect(step.if).toBeUndefined();
       for (const path of withPaths(step)) {
         expect(path).not.toMatch(TEMP);
@@ -1384,8 +1293,6 @@ describe("T10 the gate's private diagnostics never leave the runner (security-so
       const where = `${name} ${jobName} ${step.uses ?? step.name ?? ""}`;
       if (step.uses?.startsWith("actions/setup-node@")) expect(step.with?.["package-manager-cache"], where).toBe(false);
       if (step.uses?.startsWith("astral-sh/setup-uv@")) expect(step.with?.["enable-cache"], where).toBe(false);
-      // setup-bun's post step saves the Bun binary to the Actions cache unless no-cache is set (independent review
-      // r2, C2-4): a later job, the deploy job included, could restore a binary saved after a build had run.
       if (step.uses?.startsWith("oven-sh/setup-bun@")) expect(step.with?.["no-cache"], where).toBe(true);
     }
   });
@@ -1422,7 +1329,6 @@ describe("T10 no workflow step makes links or writes into the public folder (sec
 });
 
 describe("T10 a file named as an image or font must be binary (security review r2, C2-1)", () => {
-  /** Every extension the scan's policy or the email check skips as an image or font. */
   const MEDIA = [
     "png",
     "jpg",
@@ -1440,9 +1346,8 @@ describe("T10 a file named as an image or font must be binary (security review r
     "otf",
     "eot",
   ];
-  /** Synthetic binary content: a PNG signature and a NUL-bearing chunk header, as every real image and font has. */
   const BINARY = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48]);
-  /** A made-up token, built at run time so no token-shaped literal is tracked. */
+  // Built at runtime so this test file never triggers CI's secret scan.
   const TOKEN = `token = ${["ghp", "SYNTHETICsyntheticSYNTHETICsynthetic00"].join("_")}\n`;
 
   const mediaStepObject = (): Step => {
@@ -1453,10 +1358,6 @@ describe("T10 a file named as an image or font must be binary (security review r
   };
   const mediaStep = (): string => mediaStepObject().run ?? "exit 1";
 
-  /**
-   * Runs the step in a fresh repository holding `files`, with the shell GitHub uses for it, as a push. With
-   * `failing`, a stub `git` makes that subcommand fail with exit 2, as a read error would.
-   */
   function runIn(
     files: Readonly<Record<string, string | Buffer>>,
     failing?: string,
@@ -1506,7 +1407,6 @@ describe("T10 a file named as an image or font must be binary (security review r
   test.each(MEDIA)("fails on a text file named *.%s, giving a count and its blob id but never its name", (ext) => {
     const { status, output } = runIn({ [`token.${ext}`]: TOKEN, "page.png": BINARY });
     expect(status).not.toBe(0);
-    // Named by blob id, never by path: a path can itself be private (independent-neon r1, C4-2).
     expect(output).toContain("1 tracked file(s)");
     expect(output).toContain(blobId(TOKEN));
     expect(output).not.toContain(`token.${ext}`);
@@ -1532,7 +1432,6 @@ describe("T10 a re-run of an older run never deploys an older commit (security r
   const SHA_A = "a".repeat(40);
   const SHA_B = "b".repeat(40);
 
-  /** The job's one tip-of-main guard, and where it sits. */
   function guard(jobName: string): { index: number; run: string; shell?: string | undefined } {
     const steps = job("deploy-public.yml", jobName).steps ?? [];
     const found = steps.flatMap((step, i) => ((step.run ?? "").includes("git ls-remote") ? [i] : []));
@@ -1541,7 +1440,6 @@ describe("T10 a re-run of an older run never deploys an older commit (security r
     return { index, run: steps[index]?.run ?? "exit 1", shell: steps[index]?.shell };
   }
 
-  /** Runs the guard with a stub `git` that prints `remote` (or fails), as GitHub's Linux shell would. */
   function runGuard(
     { run, shell }: { run: string; shell?: string | undefined },
     remote: string | undefined,
@@ -1582,7 +1480,6 @@ describe("T10 a re-run of an older run never deploys an older commit (security r
     expect(index).toBe(gate - 1);
     expect(run).toContain(LS_REMOTE);
     expect(run).toContain("$GITHUB_SHA");
-    // Environment variables only: no expression is expanded into the script.
     expect(run).not.toContain("${{");
     expect(steps[index]?.env).toBeUndefined();
     expect(steps[index]?.if).toBeUndefined();
@@ -1644,7 +1541,6 @@ describe("T10 overtaken checks for a waiting successor only on a stale run (task
 });
 
 describe("T10 the dependency audit runs on its own (independent review r2, C2-3)", () => {
-  /** The one Bun version every workflow pins. */
   const BUN = "1.4.2";
 
   test("ci.yml has a dependency-audit job, named for branch protection, that runs bun audit with the pinned Bun", () => {
@@ -1767,10 +1663,6 @@ PATH=\${PATH#*:} exec git "$@"
   });
 
   test("the chrome-launcher override lasts only while @lhci/cli still asks for 0.13", () => {
-    // @lhci/cli 0.16.1 (the latest release) asks for chrome-launcher ^0.13.4, whose rimraf 3 locks glob 7
-    // (GHSA-c6wh-w8c3-cv3g, fixed only in glob 14). Lighthouse CI's main branch moved to 1.2.3 with no code change
-    // (GoogleChrome/lighthouse-ci#1214), so the root override does the same (task 90). Once a release asks for 1.x
-    // itself, this fails so the override is removed.
     const root = JSON.parse(readFileSync(join(REPO_ROOT, "package.json"), "utf8")) as {
       overrides?: Record<string, string>;
     };
@@ -1802,10 +1694,7 @@ PATH=\${PATH#*:} exec git "$@"
 describe("T10 the triggers job outlasts the gate's own worst case (independent review r2, C2-6)", () => {
   test("timeout-minutes is 45, above the gate's worst case with one active version plus the job's setup", () => {
     const triggers = job("deploy-public.yml", "triggers") as Job & { "timeout-minutes"?: number };
-    // The independent review's sum with one active version, 1,584 s: API reads of up to 60 s each (bin.ts) with
-    // three tries (cli.ts LIVE_TRIES) and wrangler triggers deploy's 600 s limit (runner.ts). S5-5 adds two single
-    // reads, the live version's tag and the re-read of the active deployment before the write (60 s each). Plus the
-    // dry run's 600 s, and five minutes for checkout, setup, install and the artifact download.
+    // Worst case: 60 s API reads (3 tries + 2/4 s backoff = 186 s, 2-call = 366 s), 600 s Wrangler cap, 5 min setup.
     const worstSeconds = 60 + 186 + 366 + 600 + 186 + 186 + 60 + 60 + 600;
     const setupSeconds = 300;
     expect(triggers["timeout-minutes"]).toBe(45);
@@ -1841,7 +1730,6 @@ describe("T10 a pull request is scanned with its base's gitleaks policy (Sol sec
     expect(policyIndex()).toBeLessThan(scanIndex());
   });
 
-  /** A base commit with `base` as its policy (or none), then a pull request commit with `pr` applied. */
   function pullRequest(base: string | null, pr: Readonly<Record<string, string | null>>) {
     const repo = scratchRepo("cj-t10-policy-");
     const baseSha = repo.commit(
@@ -1856,7 +1744,6 @@ describe("T10 a pull request is scanned with its base's gitleaks policy (Sol sec
   test("a pull request that leaves the policy alone is scanned with the base commit's copy, and says so", () => {
     const { repo, baseSha } = pullRequest(POLICY_BASE, { "readme.txt": "changed\n" });
     try {
-      // Even a working-tree edit the commits do not show is replaced by the base's copy.
       writeFileSync(join(repo.root, ".github/gitleaks.toml"), POLICY_PR);
       const { status, output } = runStep(policyStep(), repo.root, { EVENT_NAME: "pull_request", BASE_SHA: baseSha });
       expect(status, output).toBe(0);
@@ -1934,7 +1821,6 @@ describe("T10 every step that pipes runs with pipefail (Sol security, C3-2)", ()
 describe("T10 the email check reads every blob a pull request's commits add (Sol security, C3-3)", () => {
   const address = at("synthetic.person", "mail-provider.test");
 
-  /** A clean base commit, then the pull request's commits; returns the repository and the base SHA. */
   function pullRequest(
     commits: ReadonlyArray<Readonly<Record<string, string | null>>>,
     base?: (r: ReturnType<typeof scratchRepo>) => void,
@@ -1949,7 +1835,6 @@ describe("T10 the email check reads every blob a pull request's commits add (Sol
     return { repo, baseSha };
   }
 
-  /** A PATH whose git fails `failing` with exit 2 and runs every other subcommand. */
   function failingGitPath(root: string, failing: string): string {
     const realGit = spawnSync("sh", ["-c", "command -v git"], { encoding: "utf8" }).stdout.trim();
     const bin = join(root, ".stub-bin");
@@ -2007,7 +1892,6 @@ describe("T10 the email check reads every blob a pull request's commits add (Sol
     const evil = `${address}\n`;
     const { repo, baseSha } = pullRequest([{ "notes.txt": "one\n" }]);
     try {
-      // A side branch from the base, merged into the pull request with an extra file only the merge commit adds.
       repo.git("checkout", "-q", "-b", "side", baseSha);
       repo.commit({ "side.txt": "side\n" }, "side");
       repo.git("checkout", "-q", "main");
@@ -2015,7 +1899,6 @@ describe("T10 the email check reads every blob a pull request's commits add (Sol
       writeFileSync(join(repo.root, "merged.txt"), evil);
       repo.git("add", "merged.txt");
       repo.git("commit", "-q", "-m", "merge side");
-      // Removed again, so the address is in no tree but the merge commit's.
       repo.commit({ "merged.txt": null }, "remove it");
       const { status, output } = runEmailStep(repo.root, "pull_request", baseSha);
       expect(status, output).not.toBe(0);
@@ -2137,11 +2020,10 @@ describe("T10 a text file named as an image or font in a pull request's commits 
     expect(found).toHaveLength(1);
     return found[0] ?? { run: "exit 1" };
   };
-  /** A made-up token, built at run time so no token-shaped literal is tracked. */
+  // Built at runtime so this test file never triggers CI's secret scan.
   const TOKEN = `${["ghp", "SYNTHETICsyntheticSYNTHETICsynthetic00"].join("_")}\n`;
   const BINARY = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48]);
 
-  /** A clean base commit, then the pull request's commits; returns the repository and the base SHA. */
   function pullRequest(commits: ReadonlyArray<Readonly<Record<string, string | Buffer | null>>>) {
     const repo = scratchRepo("cj-t10-media-range-");
     const baseSha = repo.commit({ "readme.txt": "base\n" }, "base");
@@ -2268,36 +2150,29 @@ describe("T10 a text file named as an image or font in a pull request's commits 
 describe("T10 the deploy job outlasts the gate's own worst case (after Neon N5 and N12)", () => {
   test("timeout-minutes is 100, above the gate's worst case on the rollback path plus the job's setup", () => {
     const deploy = job("deploy-public.yml", "deploy") as Job & { "timeout-minutes"?: number };
-    // API reads of up to 60 s each (bin.ts: 30 s for the reply, 30 s for the body). A confirmed read retries an API
-    // error to LIVE_TRIES (3) reads, waiting 2 and 4 s; after a write it also retries a not-yet-converged deployment
-    // to CONVERGE_TRIES (5) reads, waiting 2, 4, 6 and 8 s, on its own counter (cli.ts, Neon N12). Wrangler runs
-    // stop at 600 s (runner.ts). The rollback path, in order:
+    // Worst-case rollback path: 60 s API reads (3 retries + 2/4 s backoff), 5 convergence retries (2/4/6/8 s), 600 s Wrangler cap.
     const read = 60;
-    const confirmedVersion = 3 * (2 * read) + 2 + 4; // versions/<id> and settings, three tries: 366 s
-    const confirmedSubdomain = 3 * read + 2 + 4; // 186 s
-    // After a write, at most 7 reads: four not-yet-converged tries (the deployments read only), two API-error
-    // tries (deployments and settings), and a last full try that finds a definite check-3 problem, so the rollback
-    // path follows (N5a stops without a rollback only when the reads run out still pending); waits 20 + 6 s: 626 s.
+    const confirmedVersion = 3 * (2 * read) + 2 + 4;
+    const confirmedSubdomain = 3 * read + 2 + 4;
     const converged = 4 * read + 2 * (2 * read) + 2 * read + (2 + 4 + 6 + 8) + (2 + 4);
     const wrangler = 600;
     const worstSeconds =
-      wrangler + // dry run
-      read + // active deployment
+      wrangler +
+      read +
       confirmedSubdomain +
-      wrangler + // versions upload
+      wrangler +
       confirmedVersion +
-      read + // compare and swap before the promote
-      wrangler + // versions deploy
+      read +
+      wrangler +
       converged +
-      read + // active deployment before the rollback
-      confirmedVersion + // the rollback target
-      read + // compare and swap before the rollback
-      wrangler + // rollback
+      read +
+      confirmedVersion +
+      read +
+      wrangler +
       converged;
     const setupSeconds = 300;
     expect(converged).toBe(626);
     expect(worstSeconds).toBe(4810);
-    // compare tries each of its reads once (compare.test.ts holds the number).
     const compareSeconds = 7 * read;
     expect(deploy["timeout-minutes"]).toBe(100);
     expect((deploy["timeout-minutes"] ?? 0) * 60).toBeGreaterThanOrEqual(compareSeconds + worstSeconds + setupSeconds);
@@ -2313,10 +2188,6 @@ describe("T10 the secret scan refuses an incomplete history read (Sol security r
     return found[0] ?? { run: "exit 1" };
   };
 
-  /**
-   * Runs the scan step on a scratch repository of three commits, with a stub gitleaks in RUNNER_TEMP that prints
-   * `report` and exits with `exit`, and optionally a stub git that fails `failing`.
-   */
   function runScan(report: string, exit = 0, failing?: string): { status: number; output: string } {
     const repo = scratchRepo("cj-t10-gitleaks-");
     try {
@@ -2378,7 +2249,6 @@ describe("T10 the secret scan refuses an incomplete history read (Sol security r
     expect(runScan("1:00AM INF 3 commits scanned.", 1).status).not.toBe(0);
   });
 
-  // G1 (final gate): gitleaks prints each finding's file, commit, author and email; none of it may reach the log.
   test("a finding fails the step with only the count and exit status, never gitleaks' own output", () => {
     const address = at("synthetic.person", "mail-provider.test");
     const report = [
@@ -2403,8 +2273,6 @@ describe("T10 the secret scan refuses an incomplete history read (Sol security r
     expect(output).not.toContain("no leaks found");
   });
 
-  // G2 (final gate): matching commit counts do not prove every patch was read, so git log with the scan's patch
-  // options must read the whole history first.
   test("the step reads every patch with the scan's own options before gitleaks", () => {
     expect(scanStep().run).toContain(
       "git log --full-history --all --diff-filter=uxdb --text --diff-merges=first-parent -p > /dev/null",
@@ -2427,7 +2295,6 @@ describe("T10 the data validator's messages stay on the runner (Sol security re-
   };
   const address = at("synthetic.person", "mail-provider.test");
 
-  /** Runs the step with a stub Python interpreter that prints `stdout` and `stderr` and exits with `exit`. */
   function runValidate(stdout: string, stderr: string, exit: number): { status: number; output: string; temp: string } {
     const dir = tempDir("cj-t10-validate-");
     try {
@@ -2467,7 +2334,6 @@ describe("T10 the data validator's messages stay on the runner (Sol security re-
     expect(output).toContain("data validator: 2 error(s), exit status 1");
     expect(output).not.toContain(address);
     expect(output).not.toContain("is not one of");
-    // The full output stays in the run temp folder, which nothing uploads.
     expect(temp).toContain(address);
   });
 
@@ -2491,16 +2357,12 @@ describe("T10 every waiting deploy keeps its place in the queue (Sol security re
     const { concurrency } = file("deploy-public.yml").workflow;
     expect(typeof concurrency).toBe("object");
     if (typeof concurrency !== "object") return;
-    // GitHub's workflow syntax: queue max keeps up to 100 pending runs in order instead of replacing the one pending
-    // run; it may not be combined with cancel-in-progress: true. The tip-of-main guard stops the stale ones.
     expect(concurrency.queue).toBe("max");
     expect(concurrency["cancel-in-progress"]).toBe(false);
   });
 });
 
 describe("T10 the live size check runs after a successful deploy, with nothing to deploy with (site audit P-2)", () => {
-  // The check compares each live page with its built file, from its own copy of the deployed artifact: only the
-  // downloads and the gate step may name the run temp folder (S2-10, below).
   const LIVE = "node packages/checks/src/cli/live-size.ts live-size-artifact/public-site";
   const liveSteps = (jobName: string): Step[] =>
     (job("deploy-public.yml", jobName).steps ?? []).filter((step) => (step.run ?? "").includes("live-size.ts"));
@@ -2548,7 +2410,7 @@ describe("T10 the live size check runs after a successful deploy, with nothing t
   test("the deploy job's 100 minutes cover compare, the gate's worst case, the setup, this check's 4 minutes and the photo check's 3", () => {
     const deploy = job("deploy-public.yml", "deploy") as Job & { "timeout-minutes"?: number };
     const compareSeconds = 7 * 60;
-    const gateWorstSeconds = 4810; // the rollback path, worked out in the timeout test above
+    const gateWorstSeconds = 4810;
     const setupSeconds = 300;
     const liveCheckSeconds = 4 * 60;
     const photoCheckSeconds = 3 * 60;
@@ -2558,7 +2420,6 @@ describe("T10 the live size check runs after a successful deploy, with nothing t
   });
 });
 
-/** A job's one photo check step. */
 function photoStep(fileName: string, jobName: string): Step & { "timeout-minutes"?: number } {
   const found = (job(fileName, jobName).steps ?? []).filter((step) => (step.run ?? "").includes("photo-check"));
   expect(found).toHaveLength(1);
@@ -2603,7 +2464,6 @@ describe("T10 the photo check runs in CI and after a deploy, with no credential 
     }
   });
 
-  /** Runs CI's step in `cwd` with a `bun` that says what it was asked to run and exits with `exit`. */
   function runPhotoStep(cwd: string, exit = 0): { status: number; output: string } {
     const bin = tempDir("photo-bin-");
     try {
@@ -2678,13 +2538,10 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
 
   test("ci.yml's lighthouse job runs it once, on the site it built and gate-checked, with Playwright's Chromium", () => {
     const lighthouse = job("ci.yml", "lighthouse");
-    // It builds for itself, so it waits for no other job (the task 89 tests below hold the order).
     expect(lighthouse.needs).toBeUndefined();
     expect(lighthouse.if).toBeUndefined();
     expect(lighthouse.env).toBeUndefined();
     const steps = lighthouse.steps ?? [];
-    // Set up, record base build list on pull requests before installing PR code, install, build and gate-check the PR
-    // site, install Playwright Chromium, measure and compare loaded files per page.
     expect(steps.map((s) => s.uses?.replace(/@[0-9a-f]{40}$/, "") ?? s.id ?? s.run?.trim())).toEqual([
       "actions/checkout",
       "actions/setup-node",
@@ -2711,7 +2568,6 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
       BASE_REASON: expr("steps.base-fingerprint.outputs.reason"),
     });
     expect(step.shell).toBe("bash");
-    // First pass plus up to 15 minutes for paired comparison against base; job timeout covers setup and step.
     expect((step as Step & { "timeout-minutes"?: number })["timeout-minutes"]).toBe(22);
     expect((lighthouse as Job & { "timeout-minutes"?: number })["timeout-minutes"]).toBe(32);
     const cleanup = steps[steps.length - 1] as Step;
@@ -2722,7 +2578,6 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
 
   test("the lighthouse job runs it once on the live origin with Chrome's path and the deploy confirmation timestamp in env", () => {
     const lighthouse = job("deploy-public.yml", "lighthouse") as Job & { "timeout-minutes"?: number };
-    // Its condition is held by the scenarios below.
     expect([lighthouse.needs].flat()).toEqual(["deploy"]);
     expect(lighthouse.if).toBe(LIGHTHOUSE_IF);
     expect(lighthouse.environment).toBeUndefined();
@@ -2730,7 +2585,6 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
     expect(lighthouse.env).toBeUndefined();
     expect(paths(lighthouse, /\bsecrets\b|\bvars\b|CLOUDFLARE_|github\.token|GITHUB_TOKEN/)).toEqual([]);
     const steps = lighthouse.steps ?? [];
-    // Set up, install, download the build to compare with, measure: nothing built, no gate command.
     expect(steps.map((step) => step.uses?.replace(/@[0-9a-f]{40}$/, "") ?? step.run?.trim())).toEqual([
       "actions/checkout",
       "actions/setup-node",
@@ -2785,9 +2639,6 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
     },
   );
 
-  // The release is the production deploy step (AGENTS.md, "Changelog"), not the deploy job's result: a live size
-  // failure after a good gate step fails the job and the run, and Lighthouse still measures the release. `gate` is the
-  // gate step's outcome, or undefined when the deploy job was skipped and set no output.
   test.each([
     { when: "the gate step and the live size check succeeded", result: "success", gate: "success", runs: true },
     {
@@ -2832,15 +2683,12 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
     expect(value).toBe(runs);
   });
 
-  // The daily run measures a site it did not have to deploy: Lighthouse also notices missing security headers and
-  // outdated files on the live site, which the comparison cannot see (task 118).
   test.each([
     { when: "a daily run found the build live", event: "schedule", same: "true", cancelled: false, runs: true },
     { when: "a push found the build live", event: "push", same: "true", cancelled: false, runs: false },
     { when: "a daily run's deploy step failed", event: "schedule", same: "", cancelled: false, runs: false },
     { when: "that daily run was cancelled", event: "schedule", same: "true", cancelled: true, runs: false },
   ])("with nothing deployed, the lighthouse job runs when $when: $runs", ({ event, same, cancelled, runs }) => {
-    // Whatever the live size check then found: the job's result is not read.
     for (const needsSucceeded of [true, false]) {
       const context = {
         "needs.deploy.outputs.deployed": "false",
@@ -2861,7 +2709,6 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
   });
 
   test("the scenarios' evaluator reads a condition as GitHub does: no status function means success() as well", () => {
-    // The old condition (none: `needs` alone) and a bare output test both skip the job after a live size failure.
     const scope = {
       cancelled: false,
       needsSucceeded: false,
@@ -2885,10 +2732,6 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
   });
 
   test("a live result counts only for this run's build: a re-run of the job after a newer release fails", () => {
-    // GitHub's "Re-run failed jobs" re-runs this job without the deploy job, when a newer release may be live. The
-    // command fails unless each measured page and each file the runs loaded is this run's built file, around the runs
-    // (packages/checks/test/lighthouse.test.ts holds that), so the job must hand it this run's own artifact: downloaded
-    // with a digest check, to a folder of its own (only the downloads and the gate step name the run temp folder).
     const steps = job("deploy-public.yml", "lighthouse").steps ?? [];
     const downloads = steps.filter((step) => step.uses?.startsWith("actions/download-artifact@"));
     expect(downloads).toHaveLength(1);
@@ -2919,7 +2762,6 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
     for (const f of FILES) {
       for (const name of Object.keys(f.workflow.jobs)) {
         if ((f.name === "ci.yml" || f.name === "deploy-public.yml") && name === "lighthouse") continue;
-        // Shadow speed-check job runs 1-run Lighthouse with no credentials or environment (ADR-0017 amendment).
         if (f.name === "speed-check-shadow.yml" && name === "speed-check-shadow") continue;
         const found = (f.workflow.jobs[name]?.steps ?? []).filter(runsLighthouse);
         expect(found, `${f.name} ${name}`).toEqual([]);
@@ -2929,8 +2771,6 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
 
   test("the lighthouse job's 15 minutes cover its setup and the step's own 10", () => {
     const lighthouse = job("deploy-public.yml", "lighthouse") as Job & { "timeout-minutes"?: number };
-    // Checkout, Node, Bun and the frozen install: the same five minutes of setup the deploy job allows for. The
-    // deploy job's 100 minutes still cover the gate, its setup and both live checks (the timeout test above).
     const setupSeconds = 300;
     const lighthouseSeconds = 10 * 60;
     expect(lighthouse["timeout-minutes"]).toBe(15);
@@ -2939,8 +2779,6 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
 });
 
 describe("T10 Dependabot's config is one GitHub accepts, for the two ecosystems from the root (audit S-13)", () => {
-  // GitHub rejects the whole file on one unknown key or a wrong value, and then opens no update at all; nothing in
-  // CI would show it. So the shape is held here, with only keys from GitHub's version 2 options reference.
   const DEPENDABOT = join(REPO_ROOT, ".github", "dependabot.yml");
   const UPDATE_KEYS = new Set([
     "package-ecosystem",
@@ -2950,13 +2788,11 @@ describe("T10 Dependabot's config is one GitHub accepts, for the two ecosystems 
     "cooldown",
     "groups",
   ]);
-  // Moved by hand, each for the reason in docs/deploy.md, "Dependency updates".
   const BY_HAND = ["wrangler", "vite", "@types/bun"];
   const EVERY_LEVEL = ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"];
   const BUN_IGNORE = BY_HAND.map((name) => ({ "dependency-name": name, "update-types": EVERY_LEVEL }));
   const GROUPS: Record<string, unknown> = {
     "github-actions": { actions: { patterns: ["*"] } },
-    // ADR-0047: each TypeScript and each Biome upgrade is its own pull request.
     bun: { packages: { patterns: ["*"], "exclude-patterns": ["typescript", "@biomejs/biome"] } },
   };
   const config = (): { version?: unknown; updates?: Record<string, unknown>[] } =>
@@ -2975,12 +2811,10 @@ describe("T10 Dependabot's config is one GitHub accepts, for the two ecosystems 
       for (const key of Object.keys(update)) {
         expect(UPDATE_KEYS.has(key) || (where === "bun" && key === "ignore"), `${where} ${key}`).toBe(true);
       }
-      // `directories` may not sit beside `directory`, and the Bun workspace is read from its root lockfile.
       expect(update.directory, where).toBe("/");
       expect(update.schedule, where).toStrictEqual({ interval: "weekly", day: "monday" });
       const limit = update["open-pull-requests-limit"];
       expect(Number.isInteger(limit) && (limit as number) >= 1 && (limit as number) <= 5, where).toBe(true);
-      // default-days only: GitHub's semver-*-days do not apply to github-actions.
       expect(update.cooldown, where).toStrictEqual({ "default-days": 7 });
       expect(update.groups, where).toStrictEqual(GROUPS[where]);
     }
@@ -3060,7 +2894,6 @@ describe("T10 the pre-push hook's email program reads addresses by the email ste
   const alias = at("hello", "carryjournal.com");
   const address = at("synthetic.person", "mail-provider.test");
   const encodedAts = ["%40", "&#64;", "&#x40;", "&#X40;"];
-  // A mailbox at an example domain is still refused when its quoted local part contains the public alias.
   const quotedAlias = at(`"x ${alias}"`, "example.org");
   test.each<[string, boolean, ReadonlyArray<Readonly<Record<string, string | Buffer | null>>>]>([
     [
@@ -3180,13 +3013,10 @@ describe("T10 the unit-test legs install the secret scan's gitleaks before the t
       expect(run, part).toContain(part);
       expect(scan?.run ?? "", part).toContain(part);
     }
-    // Extracted only after the checksum check passed (set -e), and put on PATH for the steps after this one.
     expect(run.indexOf("sha256sum")).toBeLessThan(run.indexOf("tar -xzf"));
     expect(run).toContain('echo "$HOME/gitleaks" >> "$GITHUB_PATH"');
   });
 
-  // A stalled or oversized download must fail the step quickly, not hold the job until its timeout or fill the disk
-  // before the checksum check can reject it (pre-push review r2, security-sol P2).
   test("both downloads fail on an HTTP error and are bounded in time, size and retries", () => {
     const installs = ["unit-tests", "secret-scan"].map(
       (name) => (job("ci.yml", name).steps ?? []).find((step) => step.name?.startsWith("Install gitleaks"))?.run ?? "",
@@ -3203,20 +3033,12 @@ describe("T10 the unit-test legs install the secret scan's gitleaks before the t
   });
 });
 
-/** What each unit-test leg runs: its one workspace's tests, with CI's per-test timeout policy (task 86). */
 const LEG_TESTS = 'bun run --cwd "$WORKSPACE" test --testTimeout=15000';
 
-/** script contract's permissions: read-only, plus reading this run's jobs (task 86 r2). */
 const CONTRACT_PERMISSIONS = { contents: "read", actions: "read" };
 
-/**
- * The ci.yml jobs script contract deliberately does not need: itself, data validator and secret scan (required checks
- * of their own) and dependency audit (advisory by design, independent review r2, C2-3). Every other job must be in
- * its needs (task 89), so a new job cannot escape the required check.
- */
 const NOT_AGGREGATED = new Set(["script-contract", "data", "secret-scan", "dependency-audit"]);
 
-/** The jobs in `jobs` that are neither in `needs` nor deliberately left out of it, sorted. */
 function unaggregated(jobs: Record<string, Job>, needs: Job["needs"]): string[] {
   const needed = new Set([needs ?? []].flat().map(String));
   return Object.keys(jobs)
@@ -3224,10 +3046,8 @@ function unaggregated(jobs: Record<string, Job>, needs: Job["needs"]): string[] 
     .sort(byName);
 }
 
-/** The one leg that installs gitleaks: only packages/checks' pre-push tests run it (task 86 r2). */
 const GITLEAKS_LEG = "matrix.workspace == 'packages/checks'";
 
-/** The gitleaks install's script in the packages/checks leg, as the workflow writes it. */
 const LEG_GITLEAKS_RUN = [
   "set -euo pipefail",
   `archive="gitleaks_\${GITLEAKS_VERSION}_linux_x64.tar.gz"`,
@@ -3248,10 +3068,6 @@ interface StepShape {
   env?: Record<string, unknown>;
 }
 
-/**
- * The unit-tests job's steps, exactly (task 86 r3). An allow-list, not a list of refused spellings: any step added,
- * removed or changed fails, however it names the tests it runs.
- */
 const UNIT_TESTS_STEPS: StepShape[] = [
   { uses: "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1" },
   { uses: "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1" },
@@ -3265,7 +3081,6 @@ const UNIT_TESTS_STEPS: StepShape[] = [
   },
 ];
 
-/** A step reduced to what UNIT_TESTS_STEPS compares, with each script's surrounding whitespace dropped. */
 function stepShape(step: Step): StepShape {
   return Object.fromEntries(
     Object.entries({ name: step.name, uses: step.uses, if: step.if, run: step.run?.trim(), env: step.env }).filter(
@@ -3274,15 +3089,10 @@ function stepShape(step: Step): StepShape {
   );
 }
 
-/** A matrix leg's step list matches the allow-list exactly. */
 function unitTestStepsAllowed(steps: readonly Step[]): boolean {
   return JSON.stringify(steps.map(stepShape)) === JSON.stringify(UNIT_TESTS_STEPS);
 }
 
-/**
- * Every other job's command lines that start bun, bunx, node, npx or vitest, exactly (task 86 r3): the same allow-list
- * for the jobs the earlier refused-spellings guard read, so a test run added to any of them fails however spelt.
- */
 const COMMAND_LINES: Record<string, string[]> = {
   "ci.yml static-checks": ["bun install --frozen-lockfile --ignore-scripts", "bun run typecheck", "bun run lint"],
   "ci.yml build": [
@@ -3350,7 +3160,6 @@ const COMMAND_LINES: Record<string, string[]> = {
   ],
 };
 
-/** The lines of `steps`' scripts that start one of the JavaScript tools, trimmed. */
 function commandLines(steps: readonly Step[]): string[] {
   return steps
     .flatMap((step) => (step.run ?? "").split("\n"))
@@ -3358,11 +3167,9 @@ function commandLines(steps: readonly Step[]): string[] {
     .filter((line) => /(?:^|[\s;&|(`])(?:bun|bunx|node|npx|vitest)\s/.test(line));
 }
 
-/** Workspace folders, relative to the root, whose package.json has a test script, from the root's workspace globs. */
 function workspacesWithTests(): string[] {
   const root = JSON.parse(readFileSync(join(REPO_ROOT, "package.json"), "utf8")) as { workspaces?: string[] };
   return (root.workspaces ?? []).flatMap((glob) => {
-    // Every glob is "<folder>/*"; another shape would need its own reading, so it fails here rather than be skipped.
     const parent = /^([\w.-]+)\/\*$/.exec(glob)?.[1];
     if (parent === undefined) throw new Error(`unexpected workspace glob ${glob}`);
     return readdirSync(join(REPO_ROOT, parent), { withFileTypes: true })
@@ -3382,16 +3189,13 @@ interface LegJob {
   conclusion: string | null;
 }
 
-/** The shards the browser-tests matrix lists. */
 function shards(): string[] {
   const listed = job("ci.yml", "browser-tests").strategy?.matrix?.shard;
   return Array.isArray(listed) ? listed.map(String) : [];
 }
 
-/** The jobs script contract needs that have no matrix, by the name the jobs API lists them under. */
 const SINGLE_JOBS = ["static checks", "build", "lighthouse"];
 
-/** Every expected job and leg, concluded `success`, as the jobs API lists them. */
 function passingLegs(): LegJob[] {
   return [
     ...SINGLE_JOBS,
@@ -3400,17 +3204,11 @@ function passingLegs(): LegJob[] {
   ].map((name) => ({ name, conclusion: "success" }));
 }
 
-/** script contract's `needs` context as `toJSON(needs)` writes it, every needed job with `result`. */
 function needsJson(result: (id: string) => string = () => "success"): string {
   const ids = [job("ci.yml", "script-contract").needs].flat().map(String);
   return JSON.stringify(Object.fromEntries(ids.map((id) => [id, { result: result(id), outputs: {} }])));
 }
 
-/**
- * Runs script contract's step with a stub `gh` that records its arguments and prints `pages` as `gh api --paginate
- * --slurp` does (one JSON array of the pages), or fails when `pages` is undefined. The stub reads its fixture paths
- * from the environment, so a temp path is never Bash source. PATH holds the stub, `node` and /bin only: no jq.
- */
 function runContract(
   pages: { jobs: LegJob[] }[] | undefined,
   env: Readonly<Record<string, string>> = {},
@@ -3436,8 +3234,7 @@ function runContract(
       { mode: 0o755 },
     );
     symlinkSync(process.execPath, join(bin, "node"));
-    // Only the system commands the step and the stub run, never a system folder: on Ubuntu runners /bin is
-    // /usr/bin, which holds jq, so "/bin" on PATH did not prove the step works without jq.
+    // Symlink only needed binaries; on Ubuntu /bin is /usr/bin, which includes jq.
     const sys = join(dir.root, "sys");
     mkdirSync(sys);
     for (const tool of ["bash", "cat"]) symlinkSync(`/bin/${tool}`, join(sys, tool));
@@ -3471,9 +3268,6 @@ function runContract(
   }
 }
 
-// Five workspaces' Vitest processes started at once on one 4-vCPU runner, each with its own pool, made the heaviest
-// tests miss the 5 s timeout: 15 of 42 failed CI attempts from 2 to 5 Dec 2026 (task 86). These hold the fix: one
-// workspace per runner, all legs at once, and one required check over them.
 describe("T10 CI runs each workspace's unit tests on a runner of its own, under one required check (task 86)", () => {
   test("the unit-tests job's steps are exactly the allow-list, the leg command the only one that runs tests", () => {
     const steps = job("ci.yml", "unit-tests").steps ?? [];
@@ -3541,7 +3335,6 @@ describe("T10 CI runs each workspace's unit tests on a runner of its own, under 
     expect(installs).toHaveLength(1);
     expect(installs[0]?.if).toBe(GITLEAKS_LEG);
     expect(job("ci.yml", "unit-tests").strategy?.matrix?.workspace).toContain("packages/checks");
-    // Its pre-push tests fail, never skip, without the binary (packages/checks/test/pre-push.test.ts).
     const prePush = readFileSync(join(REPO_ROOT, "packages/checks/test/pre-push.test.ts"), "utf8");
     expect(prePush).toContain('test("gitleaks is installed, so the push tests run"');
     expect(prePush).not.toMatch(/\b(?:test|it|describe)\.(?:skip|skipIf|runIf|todo)\b/);
@@ -3558,7 +3351,6 @@ describe("T10 CI runs each workspace's unit tests on a runner of its own, under 
       expect.arrayContaining(["static-checks", "build", "browser-tests", "lighthouse", "unit-tests"]),
     );
     expect(unaggregated(jobs, aggregate.needs)).toEqual([]);
-    // A required check that is skipped counts as passed, so it must run when a leg failed or was skipped.
     expect(aggregate.if).toBe("always()");
   });
 
@@ -3583,7 +3375,6 @@ describe("T10 CI runs each workspace's unit tests on a runner of its own, under 
         singles.push(String(body.name));
         continue;
       }
-      // A matrix job: its legs are "<prefix> (<value>)", and script contract lists the same values.
       expect(keys, id).toHaveLength(1);
       const key = keys[0] as string;
       expect(matrixEnv[id], id).toBeDefined();
@@ -3614,7 +3405,6 @@ describe("T10 CI runs each workspace's unit tests on a runner of its own, under 
       "WORKSPACES",
     ]);
     expect(steps[0]?.env?.GH_TOKEN).toBe(expr("github.token"));
-    // Every needed job's result, so a job added to needs is checked without another line here.
     expect(steps[0]?.env?.NEEDS).toBe(expr("toJSON(needs)"));
     expect(file("ci.yml").text.match(/github\.token/g)).toHaveLength(1);
   });
@@ -3644,7 +3434,6 @@ describe("T10 CI runs each workspace's unit tests on a runner of its own, under 
           NEEDS: needsJson((other) => (other === id ? result : "success")),
         });
         expect(run.status, `${id}: ${run.output}`).toBe(1);
-        // The problem line, not the result line the step prints for every needed job.
         expect(run.output, id).toContain(`script contract: ${id}: ${result || "no result"}`);
         for (const other of ids.filter((x) => x !== id)) {
           expect(run.output, `${id} blamed ${other}`).not.toMatch(new RegExp(`script contract: ${other}: `));
@@ -3723,7 +3512,6 @@ describe("T10 CI runs each workspace's unit tests on a runner of its own, under 
     expect(runContract([{ jobs: [] }]).status).toBe(1);
     expect(runContract([{ jobs: [] }], { WORKSPACES: "" }).status).toBe(1);
     expect(runContract([{ jobs: passingLegs() }], { CHECK_LEGS: "" }).status).toBe(1);
-    // Each list empty on its own, with every job listed as passing.
     for (const list of ["JOBS", "WORKSPACES", "SHARDS"]) {
       const result = runContract([{ jobs: passingLegs() }], { [list]: "" });
       expect(result.status, `${list}: ${result.output}`).toBe(1);
@@ -3731,9 +3519,6 @@ describe("T10 CI runs each workspace's unit tests on a runner of its own, under 
   });
 });
 
-// The browser tests and Lighthouse used to share one job with the build; split, each builds the site and runs the
-// gate's check on it before testing it, so every job tests exactly what it built and checked, and nothing passes
-// between jobs (task 89 round 3: an artifact cost a public download and a gap between the check and the upload).
 describe("T10 ci.yml's browser tests and Lighthouse build and check the site they test, with no artifact (task 89)", () => {
   const SETUP = [
     "actions/checkout",
@@ -3832,7 +3617,6 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
   test("each browser-tests shard passes its shard to the end-to-end gate as data", () => {
     const steps = job("ci.yml", "browser-tests").steps ?? [];
     const tests = steps[steps.length - 1];
-    // The shard reaches the shell as data, never as workflow-expression text inside the script.
     expect(tests?.env).toStrictEqual({ SHARD: expr("matrix.shard") });
     expect(tests?.run ?? "").not.toMatch(/\$\{\{/);
   });
@@ -3853,7 +3637,6 @@ describe("T10 ci.yml's lighthouse job enforces the loaded-files page rule (ADR-0
   };
   const lhStep = (): Step => lhSteps().find((step) => /\blighthouse\b/.test(step.run ?? "")) as Step;
 
-  /** Parses `key=value` lines written to a mock GITHUB_OUTPUT file. */
   function readOutputs(path: string): Record<string, string | undefined> {
     if (!existsSync(path)) return {};
     const out: Record<string, string | undefined> = {};
@@ -3864,10 +3647,6 @@ describe("T10 ci.yml's lighthouse job enforces the loaded-files page rule (ADR-0
     return out;
   }
 
-  /**
-   * Builds a tiny stub `bin/` on PATH with `bun` and `node` controlled by environment variables, plus the real `git`,
-   * `bash`, `tar`, `mktemp`, `wc`, `tr`, `rm` so the actual workflow steps run unmodified.
-   */
   function makeStubBin(root: string): string {
     const bin = join(root, "stub-bin");
     mkdirSync(bin, { recursive: true });
@@ -3912,7 +3691,6 @@ describe("T10 ci.yml's lighthouse job enforces the loaded-files page rule (ADR-0
     return `${bin}:${process.env.PATH ?? ""}`;
   }
 
-  /** Creates a scratch repo with a two-parent merge commit at HEAD whose base has the fingerprint script. */
   function mergeRepo(withBaseScript = true): ReturnType<typeof scratchRepo> {
     const repo = scratchRepo("cj-t10-lh-merge-");
     repo.commit(
@@ -3978,7 +3756,6 @@ describe("T10 ci.yml's lighthouse job enforces the loaded-files page rule (ADR-0
       expect(r2.status).toBe(0);
       const o2 = readOutputs(out2);
       expect(o2.base_site).toBe(SNAP_A);
-      // Base temp folder stays available for paired comparison until base-cleanup runs.
       expect(existsSync(o1.base_dir ?? "")).toBe(true);
 
       const argsFile = join(out.root, "lh-args");
@@ -4005,7 +3782,6 @@ describe("T10 ci.yml's lighthouse job enforces the loaded-files page rule (ADR-0
       const passedRoot = argsParts[5] ?? "";
       expect(passedRoot).toBe(o1.base_dir);
       expect(readFileSync(copyFile, "utf8").trim()).toBe(SNAP_A);
-      // Temp file passed to --base-site is removed on step exit.
       expect(existsSync(passedPath)).toBe(false);
 
       const r4 = runStep(byId("base-cleanup"), repo.root, { BASE_DIR: o1.base_dir ?? "" }, path);

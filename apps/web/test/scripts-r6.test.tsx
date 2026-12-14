@@ -6,8 +6,6 @@ import { initListing } from "../src/scripts/listing-dom.ts";
 import type { StorageLike } from "../src/scripts/prefs.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
-/** Fixes from the gate review of 4e5d8e1. */
-
 function memoryStorage(initial: Record<string, string> = {}): StorageLike & { data: Map<string, string> } {
   const data = new Map<string, string>(Object.entries(initial));
   return {
@@ -128,7 +126,6 @@ describe("sorting by weight per volume in imperial", () => {
     applyUnits(doc, "imperial");
     head?.querySelector("button")?.click();
     expect(head?.getAttribute("aria-sort")).toBe("ascending");
-    // Litres per pound ascending is grams per litre descending.
     expect(rates()).toEqual([
       [46.3, 46.3],
       [27.1, 41.1],
@@ -142,8 +139,6 @@ describe("sorting by weight per volume in imperial", () => {
     head?.querySelector("button")?.click();
     expect(head?.getAttribute("aria-sort")).toBe("ascending");
 
-    // Units rule 3: the switch never changes an order. The rows stay; grams per litre runs the other way to litres
-    // per pound, so the arrow and the announcement turn round.
     applyUnits(doc, "metric");
     await flush();
     expect(rates()).toEqual([
@@ -153,7 +148,6 @@ describe("sorting by weight per volume in imperial", () => {
     expect(head?.getAttribute("aria-sort")).toBe("descending");
     expect(status?.textContent).toBe("Grams per litre, highest first.");
 
-    // Setting the same units again changes nothing.
     applyUnits(doc, "metric");
     await flush();
     expect(head?.getAttribute("aria-sort")).toBe("descending");

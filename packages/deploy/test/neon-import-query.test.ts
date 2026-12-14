@@ -1,9 +1,3 @@
-/**
- * Independent review (Neon) r2, N11: the import ban compared specifiers with their `?raw`, `?url` or `#...` suffix
- * still on, so a private package, a private file or a linked private folder imported with Vite's query syntax passed.
- * The suffix is now stripped before every check, as the build-graph check already does. The reviewer's lines are the
- * cases.
- */
 import { symlinkSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";

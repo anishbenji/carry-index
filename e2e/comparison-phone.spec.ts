@@ -70,7 +70,6 @@ for (const path of ["/uhmwpe-backpacks", "/backpacks"]) {
 test("a compact card shows only the current unit system’s conversion note", async ({ page }) => {
   await gotoReady(page, "/backpacks");
   const cards = page.locator("[data-facet-list]");
-  // The production catalogue fits slim cards. Exercise both compact annotations under their rendered CSS hook.
   await cards.evaluate((list) => {
     const card = list.querySelector("li");
     if (!card) throw new Error("No backpack card");

@@ -4,8 +4,6 @@ import { describe, expect, it } from "vitest";
 import { BagCard, CARD_POINTS_CAP, Card } from "../src/Card.tsx";
 import { CATALOGUE } from "./fixtures.ts";
 
-/** A card's source lists name each publisher once, however many of its pages are cited (site audit U-13). */
-
 const page = (name: string, path: string): SourceRef => ({ name, title: null, url: `https://${path}` });
 const ONE = page("Example Maker", "maker.example.com/one");
 const TWO = page("Example Maker", "maker.example.com/two");
@@ -142,9 +140,7 @@ describe("a listing card's short points", () => {
       ...MODEL,
       claims: {
         for: [claim([ONE], first), claim([ONE, REVIEW], first), claim([ONE, SHOP_A], first)],
-        // No version, and a source on the listed version beside one on another: the point is not about another version.
         against: [claim([THREE]), claim([ONE, THREE], first)],
-        // One page cited twice, once with its version: the bag page shows the version, so the card does too.
         notes: [
           {
             ...claim([ONE, ONE]),

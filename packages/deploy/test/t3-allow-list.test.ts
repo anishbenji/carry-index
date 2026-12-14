@@ -1,7 +1,3 @@
-/**
- * T3: only allow-listed files upload (privacy-wall design v2, section 2). Rejection fixtures are generated in a temp
- * folder at test time, never committed.
- */
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -34,7 +30,6 @@ async function sealSite(siteDir: string): Promise<SealResult> {
   return result;
 }
 
-/** The problems sealing `files` beside a valid 404 page reports; `[]` means it sealed. */
 async function problemsFor(files: Record<string, string | Uint8Array>): Promise<readonly Problem[]> {
   const site = track(minimalSite(files));
   const result = await sealSite(site.root);
@@ -42,7 +37,6 @@ async function problemsFor(files: Record<string, string | Uint8Array>): Promise<
 }
 
 const PNG_SIGNATURE = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
-/** A WOFF2 file's first bytes: the `wOF2` signature and the start of its header (synthetic, not a real font). */
 const WOFF2_SIGNATURE = new Uint8Array([0x77, 0x4f, 0x46, 0x32, 0, 1, 0, 0, 0, 0, 0, 0]);
 const HTML = `${MINIMAL_PAGE}`;
 
@@ -88,7 +82,6 @@ describe("T3 only allow-listed files upload", () => {
   });
 
   test("T3 a hashed .woff2 with the WOFF2 signature but other bytes fails its row's content check", async () => {
-    // Its body is Brotli-compressed, so the canary and email scans cannot read it: only the reviewed file passes.
     const path = "assets/example-latin-AbCd_9-z.woff2";
     const tampered = Uint8Array.from(REVIEWED_FONT);
     tampered.set([(tampered.at(-1) ?? 0) ^ 0xff], tampered.length - 1);
@@ -154,8 +147,6 @@ describe("T3 only allow-listed files upload", () => {
     expect(await problemsFor({ [path]: content })).toEqual([{ path, rule: "bad-content" }]);
   });
 
-  // 35 r18, P2: the bundle scan cannot expand a DTD's entities or decode an unknown named reference, so an SVG that
-  // holds either could ship text the scan never read. Each SVG row refuses them, as a page row refuses the second.
   describe.each(["drawings/x/sketch/x-front.svg", "fabrics/figures/x-1.svg", "favicon.svg"])(
     "T3 the SVG %s",
     (path) => {

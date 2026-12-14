@@ -4,7 +4,6 @@ import type { WallCheck } from "../src/wall.ts";
 import { defaultConfigsOnDisk, evaluateWall, repoFiles, WALL_CHECKS } from "../src/wall.ts";
 import { makeTree } from "./helpers.ts";
 
-/** The gate command that runs each check: `check` runs checks 1 and 2; the bindings check (3) runs in `deploy`. */
 const COMMANDS: Record<string, string> = {
   "schema-never-public": "node packages/deploy/src/bin.ts check <siteDir>",
   "canary-export": "node packages/deploy/src/bin.ts check <siteDir>",

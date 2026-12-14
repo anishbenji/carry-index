@@ -1,9 +1,3 @@
-/**
- * Security-sol round 2, S2-9: the seal's file-count and byte caps applied only after an unbounded walk and full
- * reads. The walk now counts entries as it goes and stops at the cap (`too-many-files`), each read is bounded by the
- * file's enumerated size and the remaining byte budget, and a file that changed size since the walk is refused
- * (`file-changed`) instead of being read to its end.
- */
 import { appendFileSync, mkdirSync, rmSync, truncateSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";

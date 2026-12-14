@@ -1,9 +1,3 @@
-/**
- * Security round 3, S3-4 (independent review): JavaScript's `\s` splits on U+00A0, so the gate read
- * `default-src<NBSP>'none'` as a directive and passed; a browser splits directive names on ASCII whitespace only
- * (CSP3, "parse a serialized policy"), ignores the unknown names, and enforces no policy. Any required header value
- * with a character outside printable ASCII is `headers-invalid`, and CSP and HSTS split on ASCII whitespace only.
- */
 import { afterEach, describe, expect, test } from "vitest";
 import { checkHeaders } from "../src/headers.ts";
 import type { TempDir } from "./helpers.ts";
@@ -37,7 +31,6 @@ describe("required header values are printable ASCII (S3-4)", () => {
       MINIMAL_HEADERS.replace("max-age=31536000; includeSubDomains", `max-age=31536000;${NBSP}includeSubDomains`),
     ],
     ["a non-ASCII letter in X-Content-Type-Options", MINIMAL_HEADERS.replace("nosniff", "nosnif\u00df")],
-    // Inside the value: Wrangler trims each value with String.prototype.trim, as the gate does, so an edge one goes.
     [
       "an ideographic space in Referrer-Policy",
       MINIMAL_HEADERS.replace("strict-origin-when-cross-origin", "strict-origin\u3000when-cross-origin"),
