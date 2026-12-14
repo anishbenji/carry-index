@@ -20,6 +20,7 @@ Kit Watch is the private app. Both apps share this repository.
 ## Install and run checks
 
 Use Bun 1.4.2, as pinned in [CI](.github/workflows/ci.yml).
+The pre-push hook and the unit tests also need gitleaks 8.30.1 on your PATH.
 Run these commands from the repository root:
 
 ```sh
