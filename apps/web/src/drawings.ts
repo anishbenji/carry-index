@@ -121,9 +121,9 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     back: [98, 879, [416, 1365, 600, 961]],
   },
   dfly36: {
-    side: [65, 1769, [2477, 2190, 995, 1798]],
-    front: [179.5, 1931, [512, 34, 1193, 1962]],
-    back: [53.5, 1762, [518, 2197, 1184, 1792]],
+    side: [57.5, 1652, [2477, 2232, 995, 1682]],
+    front: [57, 1659.5, [566, 156, 1086, 1690]],
+    back: [35.5, 1636.5, [518, 2197, 1184, 1792]],
   },
   edx: {
     side: [62, 1306, [117, 1670, 961, 1340]],
@@ -179,7 +179,7 @@ export const BODY_CENTRES: Readonly<Record<string, Readonly<Record<"front" | "si
   ct21p: { front: [370.5, 742], side: [394, 638], back: [378, 749] },
   ctb26: { front: [363, 697], side: [446.5, 681], back: [383, 772] },
   dfly: { front: [355.5, 690], side: [417.5, 691], back: [289.5, 600] },
-  dfly36: { front: [581.5, 1193], side: [431, 995], back: [598, 1184] },
+  dfly36: { front: [544.5, 1086], side: [491, 995], back: [556, 1184] },
   edx: { front: [455, 910], side: [539, 961], back: [453.5, 907] },
   mmtm: { front: [721.5, 1444], side: [517, 1254], back: [777.5, 1554] },
   slite: { front: [375.5, 782], side: [242, 854], back: [553.5, 1042] },
@@ -224,7 +224,7 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   ct21p: ["front", "back"],
   ctb26: ["front", "back"],
   dfly: ["front", "back"],
-  dfly36: ["front"], // 6.2 %, with the bag on 7 Dec 2026.
+  dfly36: ["back"], // 6.1 % since the redraw of Dec 2026.
   edx: ["back"], // 5.4 % since the redraw of Dec 2026.
   mmtm: ["back"], // 2.2 %, with the bag on 7 Dec 2026.
   slite: ["front"],
