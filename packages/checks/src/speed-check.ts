@@ -70,6 +70,19 @@ export interface RawTraceReading {
   forcedReflowPrePaint: number;
   controlsMatched: boolean;
   postFcpTasks: PostFcpTask[];
+  /** What the page's start was worked out from when the trace had no start mark for it; null when it had one. */
+  startRecoveredFrom: StartAnchor | null;
+}
+
+export type StartAnchor = "load event" | "first paint";
+
+/** The page's own navigation times, in ms from its start, and the frame it loaded in. */
+export interface PageTimes {
+  mainFrameId: string;
+  loadEventStartMs: number;
+  /** 0 when the page has not painted. */
+  fcpMs: number;
+  responseStartMs: number;
 }
 
 export interface PageSpeedResult {
@@ -97,9 +110,13 @@ export interface ReplacedLoad {
   round: number;
 }
 
+export interface RecoveredLoad extends ReplacedLoad {
+  from: StartAnchor;
+}
+
 export class MissingLcpError extends Error {
-  constructor(url: string) {
-    super(`Measurement error on ${url}: no largest contentful paint recorded`);
+  constructor(url: string, missing = "no largest contentful paint recorded") {
+    super(`Measurement error on ${url}: ${missing}`);
     this.name = "MissingLcpError";
   }
 }
@@ -112,6 +129,8 @@ export interface SpeedCheckResult {
   calSamples: Array<{ blinkMs: number; jsMs: number }>;
   pages: PageSpeedResult[];
   replacedLoads: ReplacedLoad[];
+  /** Loads kept although the trace had no start mark for the page; calibration loads are listed as `/__cal__`. */
+  recoveredLoads: RecoveredLoad[];
 }
 
 export function detectRunnerCloud(dmiText?: string): RunnerCloud {
@@ -244,19 +263,52 @@ function topLevelSpans(events: readonly TraceEvent[]): TraceEvent[] {
   return out;
 }
 
-export function analyzeTrace(events: readonly TraceEvent[], navUrl: string, requireLcp = true): RawTraceReading {
-  const navStart =
-    events.find(
-      (e) =>
-        e.name === "navigationStart" &&
-        (e.args?.data as Record<string, unknown> | undefined)?.documentLoaderURL === navUrl,
-    ) ??
-    events.find(
-      (e) => e.name === "navigationStart" && (e.args?.data as Record<string, unknown> | undefined)?.isLoadingMainFrame,
-    );
-  if (!navStart) throw new Error(`No navigationStart found for ${navUrl}`);
+/**
+ * On GitHub's Linux machines full Chrome sometimes leaves out the page's own start mark.
+ * Any other mark in the trace belongs to a blank document, often in another process, so it never stands in.
+ * Blank documents in other frames fire load events too, some before the page's, hence the frame check.
+ */
+function recoverStart(
+  events: readonly TraceEvent[],
+  pageTimes: PageTimes | undefined,
+  isPage: boolean,
+): (Pick<TraceEvent, "pid" | "tid" | "ts"> & { from: StartAnchor }) | undefined {
+  if (!pageTimes) return undefined;
+  // Chrome rounds the paint's page time up to 4 ms: second choice for a page, too coarse for a calibration load.
+  const anchors = [
+    { from: "load event", name: "loadEventStart", pageMs: pageTimes.loadEventStartMs },
+    { from: "first paint", name: "firstContentfulPaint", pageMs: pageTimes.fcpMs },
+  ] as const;
+  for (const { from, name, pageMs } of isPage ? anchors : anchors.slice(0, 1)) {
+    const [event, ...others] = events.filter((e) => e.name === name && e.args?.frame === pageTimes.mainFrameId);
+    if (event && others.length === 0 && pageMs > 0) {
+      return { pid: event.pid, tid: event.tid, ts: event.ts - pageMs * 1000, from };
+    }
+  }
+  return undefined;
+}
 
-  const { pid, tid, ts: navTs } = navStart;
+export function analyzeTrace(
+  events: readonly TraceEvent[],
+  navUrl: string,
+  requireLcp = true,
+  pageTimes?: PageTimes,
+): RawTraceReading {
+  const ownMark = events.find(
+    (e) =>
+      e.name === "navigationStart" &&
+      (e.args?.data as Record<string, unknown> | undefined)?.documentLoaderURL === navUrl,
+  );
+  const recovered = ownMark ? undefined : recoverStart(events, pageTimes, requireLcp);
+  const start = ownMark ?? recovered;
+  if (!start) {
+    throw new MissingLcpError(
+      navUrl,
+      "no start mark recorded for the page, and neither its load event nor its first paint can replace it",
+    );
+  }
+
+  const { pid, tid, ts: navTs } = start;
   let mainReqId: string | undefined;
   let responseStartTs: number | undefined;
   for (const e of events) {
@@ -272,7 +324,8 @@ export function analyzeTrace(events: readonly TraceEvent[], navUrl: string, requ
       responseStartTs = e.ts;
     }
   }
-  const ttfbTs = responseStartTs ?? navTs;
+  // A trace that lost the start mark may have lost the response event too; counting from the start would read slow.
+  const ttfbTs = responseStartTs ?? (ownMark || !pageTimes ? navTs : navTs + pageTimes.responseStartMs * 1000);
 
   const mainEvents = events.filter((e) => e.pid === pid && e.tid === tid && e.ts >= navTs);
   const complete = mainEvents.filter((e) => e.ph === "X" && typeof e.dur === "number");
@@ -408,12 +461,17 @@ export function analyzeTrace(events: readonly TraceEvent[], navUrl: string, requ
     forcedReflowPrePaint,
     controlsMatched: controlsEvalTs < Number.POSITIVE_INFINITY,
     postFcpTasks,
+    startRecoveredFrom: recovered?.from ?? null,
   };
 }
 
 export function evaluateSpeedPage(
   page: LighthousePage,
-  runs: readonly (RawTraceReading & { blockingCount: number; preloadFonts: number; fontBlockRules: number })[],
+  runs: readonly (Omit<RawTraceReading, "startRecoveredFrom"> & {
+    blockingCount: number;
+    preloadFonts: number;
+    fontBlockRules: number;
+  })[],
   calBlinkMs: number,
   calJsMs: number,
   expectControls = true,
@@ -562,7 +620,17 @@ async function measureOne(browser: Browser, url: string, isCal: boolean) {
           })()`,
         );
 
-    return { ...dom, ...analyzeTrace(traceEvents, url, !isCal) };
+    const { frameTree } = await cdp.send("Page.getFrameTree");
+    const navTimes = await page.evaluate<Omit<PageTimes, "mainFrameId">>(
+      `(({ loadEventStart, responseStart }) => ({
+        loadEventStartMs: loadEventStart,
+        responseStartMs: responseStart,
+        fcpMs: performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? 0,
+      }))(performance.getEntriesByType("navigation")[0])`,
+    );
+    const pageTimes = { mainFrameId: frameTree.frame.id, ...navTimes };
+
+    return { ...dom, ...analyzeTrace(traceEvents, url, !isCal, pageTimes) };
   } finally {
     await context.close();
   }
@@ -590,7 +658,12 @@ export async function runSpeedCheck(opts: {
   baseUrl: string;
   pages?: readonly LighthousePage[];
   runsPerPage?: number;
-  onProgress?: (progress: { calBlinkMs: number; calJsMs: number; replacedLoads: ReplacedLoad[] }) => void;
+  onProgress?: (progress: {
+    calBlinkMs: number;
+    calJsMs: number;
+    replacedLoads: ReplacedLoad[];
+    recoveredLoads: RecoveredLoad[];
+  }) => void;
 }): Promise<SpeedCheckResult> {
   const pages = opts.pages ?? LIGHTHOUSE_PAGES;
   if (pages.length === 0) throw new Error("speed-check: page list is empty");
@@ -614,22 +687,25 @@ export async function runSpeedCheck(opts: {
     await measureOne(browser, calUrl, true);
     const calSamples: Array<{ blinkMs: number; jsMs: number }> = [];
     const replacedLoads: ReplacedLoad[] = [];
+    const recoveredLoads: RecoveredLoad[] = [];
     const reportProgress = () => {
       if (!opts.onProgress || calSamples.length === 0) return;
       opts.onProgress({
         calBlinkMs: Number(median(calSamples.map((c) => c.blinkMs)).toFixed(2)),
         calJsMs: Number(median(calSamples.map((c) => c.jsMs)).toFixed(2)),
         replacedLoads: [...replacedLoads],
+        recoveredLoads: [...recoveredLoads],
       });
     };
-    const sampleCal = async () => {
+    const sampleCal = async (round: number) => {
       if (!browser) throw new Error("speed-check: browser not initialized");
       const c = await measureOne(browser, calUrl, true);
+      if (c.startRecoveredFrom) recoveredLoads.push({ path: "/__cal__", round, from: c.startRecoveredFrom });
       calSamples.push({ blinkMs: Number(c.totalBlinkMs.toFixed(2)), jsMs: Number(c.totalJsMs.toFixed(2)) });
       reportProgress();
     };
-    await sampleCal();
-    await sampleCal();
+    await sampleCal(0);
+    await sampleCal(0);
 
     const perPage = new Map<string, Array<Awaited<ReturnType<typeof measureOne>>>>();
     for (const p of pages) perPage.set(p.path, []);
@@ -643,9 +719,13 @@ export async function runSpeedCheck(opts: {
           () => measureOne(activeBrowser, `${baseUrl}${p.path}`, false),
           reportProgress,
         );
+        if (reading.startRecoveredFrom) {
+          recoveredLoads.push({ path: p.path, round: r + 1, from: reading.startRecoveredFrom });
+          reportProgress();
+        }
         perPage.get(p.path)?.push(reading);
       }
-      await sampleCal();
+      await sampleCal(r + 1);
     }
 
     const calBlinkMs = Number(median(calSamples.map((c) => c.blinkMs)).toFixed(2));
@@ -662,6 +742,7 @@ export async function runSpeedCheck(opts: {
       calSamples,
       pages: results,
       replacedLoads,
+      recoveredLoads,
     };
   } finally {
     await browser?.close();
