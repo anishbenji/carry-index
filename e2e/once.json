@@ -535,7 +535,7 @@
     "file": "content.spec.ts",
     "title": "on a fabric note the boot snippet follows the system theme, keeps the theme button's choice, and the page is complete with scripts off",
     "tag": "desktop",
-    "reason": "Non-layout theme/storage/HTML check: checks data-theme attr, localStorage & no-JS h1/text; no width rule.",
+    "reason": "Non-layout theme/storage/HTML check: data-theme attr, painted light and dark colours, localStorage and no-JS h1/text; no width rule.",
     "proof": "Expected: break boot snippet data-theme sync or theme button persistence -> fails desktop-light/dark."
   },
   {
@@ -928,7 +928,7 @@
     "title": "the scroll check counts a hidden drawing whose reserved space is visible",
     "tag": "once",
     "reason": "Non-layout inline-HTML helper test: setContent with fixed 100x100 px box; independent of viewport/theme.",
-    "proof": "Expected: ignore hidden img in scrollDrawings inline-HTML check -> fails desktop-light."
+    "proof": "Expected: skip hidden images in measureDrawingLoads -> fails desktop-light."
   },
   {
     "file": "first-card.spec.ts",

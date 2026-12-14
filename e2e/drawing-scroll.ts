@@ -31,6 +31,10 @@ export async function slowDrawingConnection(page: Page): Promise<void> {
   });
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
   await page.addInitScript(() => {
+    // The site's five-second fallback would start held drawings mid-scroll on a slow machine and hide a late release.
+    const later = window.setTimeout.bind(window);
+    window.setTimeout = ((run: TimerHandler, ms?: number, ...args: unknown[]) =>
+      (ms ?? 0) >= 5000 ? 0 : later(run, ms, ...args)) as typeof window.setTimeout;
     let cls = 0;
     new PerformanceObserver((list) => {
       for (const entry of list.getEntries()) {
@@ -44,18 +48,17 @@ export async function slowDrawingConnection(page: Page): Promise<void> {
 
 export interface DrawingRequestTracker {
   setStep(step: number): void;
-  get(src: string): { step: number; order: number } | undefined;
+  get(src: string): number | undefined;
 }
 
 export function trackDrawingRequests(page: Page): DrawingRequestTracker {
   let step = 0;
-  let order = 0;
-  const seen = new Map<string, { step: number; order: number }>();
+  const seen = new Map<string, number>();
   page.on("request", (request) => {
     const url = new URL(request.url());
     if (!url.pathname.startsWith("/drawings/")) return;
     const key = url.pathname + url.search;
-    if (!seen.has(key)) seen.set(key, { step, order: order++ });
+    if (!seen.has(key)) seen.set(key, step);
   });
   return {
     setStep(next: number) {
@@ -196,23 +199,22 @@ export async function measureDrawingLoads(
   });
 
   const timings: DrawingTiming[] = [...allSrcs].map((src) => {
-    const rec = tracker?.get(src);
     return {
       src,
-      requestStep: rec?.step ?? null,
-      requestOrder: rec?.order ?? null,
+      requestStep: tracker?.get(src) ?? null,
       shownStep: shownStep.get(src) ?? null,
       encodedBytes: pageMetrics.bytesBySrc[src] ?? 0,
       decodedAtLoad: decodedAtLoad.has(src),
     };
   });
-  const clock = evaluateDrawingClock(timings, { stepPx });
+  const clock = tracker && evaluateDrawingClock(timings, { stepPx });
 
   return {
     ...pageMetrics,
     hiddenInView,
-    late: clock.late,
-    closest: clock.closest,
+    judged: timings.map(({ src }) => src),
+    late: clock?.late ?? [],
+    closest: clock?.closest ?? null,
     steps,
   };
 }

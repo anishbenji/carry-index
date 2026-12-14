@@ -2,7 +2,6 @@
 export interface DrawingTiming {
   src: string;
   requestStep: number | null;
-  requestOrder: number | null;
   shownStep: number | null;
   encodedBytes: number;
   decodedAtLoad?: boolean;
@@ -40,7 +39,7 @@ export const DRAWING_CLOCK_DEFAULTS = {
 } as const;
 
 /**
- * Computes when each drawing finishes downloading over one shared slow-4G connection in request order, and compares
+ * Computes when each drawing finishes downloading over one shared slow-4G connection, and compares
  * that arrival time against the fixed-clock scroll step when the drawing first enters the viewport.
  */
 export function evaluateDrawingClock(
@@ -53,25 +52,38 @@ export function evaluateDrawingClock(
   const bytesPerSecond = options.bytesPerSecond ?? DRAWING_CLOCK_DEFAULTS.bytesPerSecond;
   const stepSeconds = stepPx / scrollPxPerSecond;
 
+  const unmeasured = drawings.filter((item) => !(Number.isFinite(item.encodedBytes) && item.encodedBytes > 0));
+  if (unmeasured.length > 0) throw new Error(`no size recorded for ${unmeasured.map((item) => item.src).join(", ")}`);
+
   const arrivals: DrawingArrival[] = [];
   const late: DrawingArrival[] = [];
 
-  const queued = drawings
+  const waiting = drawings
     .filter((item) => !item.decodedAtLoad && item.requestStep !== null)
-    .sort((a, b) => {
-      const stepDiff = (a.requestStep ?? 0) - (b.requestStep ?? 0);
-      return stepDiff !== 0 ? stepDiff : (a.requestOrder ?? 0) - (b.requestOrder ?? 0);
-    });
+    .map((item) => ({
+      src: item.src,
+      start: (item.requestStep ?? 0) * stepSeconds + latencySeconds + (item.responseDelaySeconds ?? 0),
+      left: item.encodedBytes,
+    }))
+    .sort((a, b) => a.start - b.start);
 
+  // Every open download gets an equal share, so a drawing never counts as arriving early because of its place in a queue.
   const arrivalBySrc = new Map<string, number>();
-  let pipeFreeAt = 0;
-  for (const item of queued) {
-    const requestTime = (item.requestStep ?? 0) * stepSeconds;
-    const earliestBody = requestTime + latencySeconds + (item.responseDelaySeconds ?? 0);
-    const bodyStart = Math.max(pipeFreeAt, earliestBody);
-    const arrivalSeconds = bodyStart + item.encodedBytes / bytesPerSecond;
-    pipeFreeAt = arrivalSeconds;
-    arrivalBySrc.set(item.src, arrivalSeconds);
+  let open: typeof waiting = [];
+  let now = 0;
+  while (open.length > 0 || waiting.length > 0) {
+    if (open.length === 0) now = Math.max(now, waiting[0]?.start ?? now);
+    while (waiting[0] && waiting[0].start <= now) open.push(...waiting.splice(0, 1));
+    const share = bytesPerSecond / open.length;
+    const smallest = Math.min(...open.map((item) => item.left));
+    const finish = now + smallest / share;
+    const joins = waiting[0]?.start ?? Number.POSITIVE_INFINITY;
+    const until = Math.min(finish, joins);
+    const taken = finish <= joins ? smallest : (until - now) * share;
+    now = until;
+    for (const item of open) item.left -= taken;
+    for (const item of open) if (item.left <= 0) arrivalBySrc.set(item.src, now);
+    open = open.filter((item) => item.left > 0);
   }
 
   let closest: DrawingArrival | null = null;

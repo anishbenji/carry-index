@@ -43,9 +43,9 @@ for (const path of ["/backpacks", "/uhmwpe-backpacks"] as const) {
         .locator("li.card")
         .evaluateAll((cards) => cards.map((card) => card.getAttribute("data-model") ?? ""));
       const expected = slugs.flatMap((slug) => drawingViews(sets[slug]).map(([, drawing]) => drawing.src));
-      expect([...metrics.requests].sort((a, b) => a.localeCompare(b))).toEqual(
-        expected.sort((a, b) => a.localeCompare(b)),
-      );
+      const sorted = (list: string[]) => [...list].sort((a, b) => a.localeCompare(b));
+      expect(sorted(metrics.requests)).toEqual(sorted(expected));
+      expect(sorted(metrics.judged)).toEqual(sorted(expected));
       expect(metrics.late).toEqual([]);
       expect(metrics.hiddenInView).toEqual([]);
       expect(metrics.brokenImages).toEqual([]);
