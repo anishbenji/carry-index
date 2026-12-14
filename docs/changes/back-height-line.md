@@ -7,5 +7,5 @@
 
 ### Fixed
 
-- On phones, a slow connection no longer shifts a jump link onto the next line as the page arrives, and jumping straight
-  to the packs no longer shifts them as the chart lays out.
+- On phones, a jump link no longer moves to the next line while a page loads over a slow connection, and the cards no
+  longer move when you skip past the chart before it is drawn.
