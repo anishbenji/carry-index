@@ -29,6 +29,7 @@ import {
   compareUrls,
   diagnoseCollectFailure,
   evaluatePage,
+  journalPost,
   judgeComparedCheck,
   judgeLiveServerResponse,
   LIGHTHOUSE_CONFIG,
@@ -2379,6 +2380,22 @@ describe("pagesToMeasure", () => {
       warnings: [],
       failures: [expect.stringContaining("LCP minus TTFB")],
     });
+  });
+
+  it("adds the journal post a build has, and none for a build without one", () => {
+    const site = mkdtempSync(join(tmpdir(), "cj-journal-site-"));
+    try {
+      expect(pagesToMeasure(false, [], journalPost(site))).toEqual(LIGHTHOUSE_PAGES);
+      mkdirSync(join(site, "journal"));
+      writeFileSync(join(site, "journal", "example-post.html"), "");
+      const pages = pagesToMeasure(false, [], journalPost(site));
+      expect(pages.map((page) => page.path)).toEqual([
+        ...LIGHTHOUSE_PAGES.map((page) => page.path),
+        "/journal/example-post",
+      ]);
+    } finally {
+      rmSync(site, { recursive: true, force: true });
+    }
   });
 
   it("adds none without photos, on the local build, or when the page is measured already", () => {
