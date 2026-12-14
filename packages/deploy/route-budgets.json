@@ -58,6 +58,13 @@
       "failAt": 1,
       "javascript": { "limit": "8 kB", "counts": "widget-code-included" }
     },
+    "journal": {
+      "description": "Journal list and post (/journal, /journal/<slug>; ADR-0056 amendment), with a Learn note's numbers",
+      "pages": ["journal.html", "journal/*.html"],
+      "html": "14 kB",
+      "failAt": 1,
+      "javascript": { "limit": "8 kB", "counts": "widget-code-included" }
+    },
     "site": {
       "description": "/sources, /about and the 404 page",
       "pages": ["sources.html", "about.html", "404.html"],

@@ -35,6 +35,7 @@ export default defineConfig({
       repo,
       allowedScripts: ["controls", "listing", "bags"],
       notes: `${repo}content/materials`,
+      journal: `${repo}packages/pipeline/src/cli/journal.ts`,
     }),
   ],
   // packages/deploy (privacy-wall design v2) copies only allow-listed files from the build into the sealed artifact.

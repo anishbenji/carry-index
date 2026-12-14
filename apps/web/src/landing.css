@@ -45,6 +45,12 @@
   padding-left: 1rem;
   max-width: 34rem;
 }
+@supports (--journal: 1) {
+  .me span {
+    display: block;
+    margin-top: 0.5rem;
+  }
+}
 .go {
   display: flex;
   flex-wrap: wrap;
