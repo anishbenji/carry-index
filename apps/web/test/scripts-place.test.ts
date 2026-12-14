@@ -11,6 +11,8 @@ function listing(
     focused?: string;
     pressed?: boolean;
     touched?: boolean;
+    wheeled?: boolean;
+    later?: boolean;
   } = {},
 ) {
   const doc = new DOMParser().parseFromString(
@@ -29,6 +31,8 @@ function listing(
   }
   doc.documentElement.dataset.js = options.js ?? "1";
   if (options.touched) doc.documentElement.dataset.t = "1";
+  if (options.wheeled) doc.documentElement.dataset.w = "1";
+  doc.querySelector("#packs")?.toggleAttribute("data-later", options.later ?? false);
   Object.defineProperty(doc.documentElement, "scrollHeight", { value: 20_000 });
   const focused = options.focused ? doc.querySelector(options.focused) : doc.body;
   Object.defineProperty(doc, "activeElement", { value: focused });
@@ -164,6 +168,15 @@ describe("a return to a place", () => {
     expect(view.scrollBy).toHaveBeenCalled();
   });
 
+  it.each([
+    ["on a large list, from where the browser put the page by an element", { scrollY: 1137, later: true }],
+    ["after a wheel that did not scroll the page", { scrollY: 1200, wheeled: true }],
+  ])("scrolls the card back %s", (_, options) => {
+    const { view, runFrames } = listing({ js: `1${HELD}`, ...options });
+    runFrames();
+    expect(view.scrollBy).toHaveBeenCalledExactlyOnceWith({ top: 60, behavior: "instant" });
+  });
+
   it("leaves the page where it is when the reader acts between the controls running and the scroll", () => {
     const { view, js, runFrames } = listing({ js: `1${HELD}`, state: HELD, scrollY: 1200 });
     view.navigator.userActivation.hasBeenActive = true;
@@ -174,6 +187,7 @@ describe("a return to a place", () => {
 
   it.each([
     ["the reader has scrolled", { js: `1${HELD}`, scrollY: 1300 }],
+    ["the reader has scrolled a large list", { js: `1${HELD}`, scrollY: 1137, later: true, wheeled: true }],
     ["the reader has pressed something", { js: `1${HELD}`, scrollY: 1200, pressed: true }],
     ["the reader has touched the page", { js: `1${HELD}`, scrollY: 1200, touched: true }],
     ["the focus is in the page", { js: `1${HELD}`, scrollY: 1200, focused: "a" }],
@@ -201,7 +215,9 @@ describe("the boot snippet", () => {
     window.onload = null;
     delete document.documentElement.dataset.js;
     delete document.documentElement.dataset.t;
+    delete document.documentElement.dataset.w;
     window.ontouchstart = null;
+    window.onwheel = null;
   });
 
   it("puts the place in data-js, whose # has the page laid out in full", () => {
@@ -215,5 +231,12 @@ describe("the boot snippet", () => {
     expect(document.documentElement.dataset.t).toBeUndefined();
     window.ontouchstart?.(new Event("touchstart") as TouchEvent);
     expect(document.documentElement.dataset.t).toBe("1");
+  });
+
+  it("marks a wheel on the listing", () => {
+    new Function(bootScript("/assets/listing-controls-AbCd_9-z.js").replace("import(", "Promise.resolve("))();
+    expect(document.documentElement.dataset.w).toBeUndefined();
+    window.onwheel?.(new Event("wheel") as WheelEvent);
+    expect(document.documentElement.dataset.w).toBe("1");
   });
 });
