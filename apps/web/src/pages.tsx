@@ -13,6 +13,7 @@ import {
   FABRICS_PATH,
   fabricPath,
   GLOSSARY_PATH,
+  JOURNAL_PATH,
   LEARN_PATH,
   SOURCES_PATH,
 } from "./content-routes.ts";
@@ -57,8 +58,12 @@ import { listingRanks, listingStats, modelSummary, modelsByLightest, poundsOf, v
 const NAV = [
   { label: "Bags", href: BAGS_PATH },
   { label: "Learn", href: LEARN_PATH },
+  { label: "Journal", href: JOURNAL_PATH },
   { label: "About", href: ABOUT_PATH },
 ] as const;
+
+/** The menu's links: Journal only once there is a post, as the page doesn't exist before. */
+const navLinks = (journal: boolean | undefined) => NAV.filter(({ href }) => journal || href !== JOURNAL_PATH);
 
 const BAG_SECTION_PATHS = new Set(Object.values(TYPE_SECTIONS).map(({ id }) => `/${id}`));
 
@@ -69,6 +74,7 @@ export function navCurrent(current: string | undefined, href: string): "page" | 
   if (current === FABRICS_PATH || current === GLOSSARY_PATH || current.startsWith(`${FABRICS_PATH}/`)) {
     return href === LEARN_PATH ? "true" : undefined;
   }
+  if (current.startsWith(`${JOURNAL_PATH}/`)) return href === JOURNAL_PATH ? "true" : undefined;
   if (current === SOURCES_PATH) return href === ABOUT_PATH ? "true" : undefined;
   if (
     current === LISTING_PATH ||
@@ -80,11 +86,11 @@ export function navCurrent(current: string | undefined, href: string): "page" | 
   return undefined;
 }
 
-function SiteFooter() {
+function SiteFooter(props: { journal: boolean | undefined }) {
   return (
     <footer class="site-footer">
       <nav aria-label="Footer">
-        <For each={NAV}>{(item) => <a href={item.href}>{item.label}</a>}</For>
+        <For each={navLinks(props.journal)}>{(item) => <a href={item.href}>{item.label}</a>}</For>
         <a href={SOURCES_PATH}>Sources</a>
       </nav>
       <p>
@@ -103,6 +109,8 @@ export function SiteLayout(props: {
   current?: string | undefined;
   units?: boolean;
   home?: boolean;
+  /** Whether the site has a journal post. */
+  journal?: boolean;
   /** "page": the page places its own `SkipTarget` (after its own repeated navigation); else it opens <main>. */
   skipTarget?: "start" | "page";
   children: JSX.Element;
@@ -119,7 +127,7 @@ export function SiteLayout(props: {
             <a class="wordmark" href={HOME_PATH} aria-current={navCurrent(props.current, HOME_PATH)}>
               Carry Journal
             </a>
-            <For each={NAV}>
+            <For each={navLinks(props.journal)}>
               {(item) => (
                 <a href={item.href} aria-current={navCurrent(props.current, item.href)}>
                   {item.label}
@@ -135,7 +143,7 @@ export function SiteLayout(props: {
           </Show>
           {props.children}
         </main>
-        <SiteFooter />
+        <SiteFooter journal={props.journal} />
       </div>
     </div>
   );

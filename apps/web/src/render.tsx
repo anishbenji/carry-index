@@ -3,11 +3,11 @@ import { renderToString } from "@solidjs/web";
 import type { LaterBags } from "./BackpacksPage.tsx";
 import { BackpacksPage } from "./BackpacksPage.tsx";
 import { BagsPage } from "./BagsPage.tsx";
-import { ABOUT_PATH, LEARN_PATH, SOURCES_PATH } from "./content-routes.ts";
+import { ABOUT_PATH, JOURNAL_PATH, LEARN_PATH, SOURCES_PATH } from "./content-routes.ts";
 import type { DrawingScales } from "./drawing-scale.ts";
 import type { DrawingSet } from "./drawings.ts";
 import { HomePage, LearnPage } from "./HomePage.tsx";
-import type { ContentPage } from "./notes.tsx";
+import type { ContentPage, Post } from "./notes.tsx";
 import { ContentPageView } from "./notes.tsx";
 import { BagPage, ListingPage, NotFoundPage, SiteLayout } from "./pages.tsx";
 import { BACKPACKS_PATH, BAGS_PATH, bagPath, HOME_PATH, LISTING_PATH, UHMWPE_PATH } from "./routes.ts";
@@ -61,6 +61,8 @@ export function currentPath(page: StaticPage): string | undefined {
   if (page.kind === "bag") return bagPath(page.model.slug);
   if (page.kind !== "content") return undefined;
   const content = page.content;
+  if (content.kind === "journal") return JOURNAL_PATH;
+  if (content.kind === "post") return content.post.path;
   return content.kind === "article" ? content.article.sheet.path : content.kind === "about" ? ABOUT_PATH : SOURCES_PATH;
 }
 
@@ -72,7 +74,8 @@ export function currentPath(page: StaticPage): string | undefined {
  */
 const TEXT_MARK = /<!--!\$-->/g;
 
-export function renderBody(page: StaticPage): string {
+/** `latest` is the newest journal post, if there is one: the home page names it and every page's menu has Journal. */
+export function renderBody(page: StaticPage, latest?: Post): string {
   return renderToString(
     () => (
       <SiteLayout
@@ -85,6 +88,7 @@ export function renderBody(page: StaticPage): string {
           page.kind === "bag"
         }
         home={page.kind === "home"}
+        journal={latest !== undefined}
         skipTarget={page.kind === "content" && page.content.kind === "article" ? "page" : "start"}
       >
         {page.kind === "listing" ? (
@@ -102,7 +106,7 @@ export function renderBody(page: StaticPage): string {
         ) : page.kind === "bag" ? (
           <BagPage model={page.model} drawing={page.drawing} references={page.references} rank={page.rank} />
         ) : page.kind === "home" ? (
-          <HomePage models={page.models} backpacks={page.backpacks} />
+          <HomePage models={page.models} backpacks={page.backpacks} latest={latest} />
         ) : page.kind === "learn" ? (
           <LearnPage />
         ) : page.kind === "content" ? (

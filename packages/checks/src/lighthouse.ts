@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { headerNames, headerValues } from "../../deploy/src/headers.ts";
@@ -83,16 +83,29 @@ export const LIGHTHOUSE_PAGES: readonly LighthousePage[] = [
 ];
 
 /**
- * The pages a run measures: `LIGHTHOUSE_PAGES` and, on the live site, the first bag page with photos, when there is one
- * and it is not among them. Only there: a build served locally has none of the photos its pages name.
+ * The pages a run measures: `LIGHTHOUSE_PAGES`, the journal `post` when the built site has one and, on the live site,
+ * the first bag page with photos, when there is one and it is not among them. Only there: a build served locally has
+ * none of the photos its pages name.
  */
-export function pagesToMeasure(live: boolean, photos: readonly Photo[]): readonly LighthousePage[] {
+export function pagesToMeasure(live: boolean, photos: readonly Photo[], post?: string): readonly LighthousePage[] {
+  const fixed: readonly LighthousePage[] =
+    post === undefined
+      ? LIGHTHOUSE_PAGES
+      : [...LIGHTHOUSE_PAGES, { name: "journal post", path: post, lead: "text", listing: false }];
   const path = `/bags/${photos[0]?.bag}`;
-  if (!live || photos.length === 0) return LIGHTHOUSE_PAGES;
-  if (LIGHTHOUSE_PAGES.some((page) => page.path === path)) {
-    return LIGHTHOUSE_PAGES.map((page) => (page.path === path ? { ...page, photoBag: true } : page));
+  if (!live || photos.length === 0) return fixed;
+  if (fixed.some((page) => page.path === path)) {
+    return fixed.map((page) => (page.path === path ? { ...page, photoBag: true } : page));
   }
-  return [...LIGHTHOUSE_PAGES, { name: "bag page with photos", path, lead: "text", photoBag: true, listing: false }];
+  return [...fixed, { name: "bag page with photos", path, lead: "text", photoBag: true, listing: false }];
+}
+
+/** The first post by address in the site built at `siteDir`, or undefined when it has none. */
+export function journalPost(siteDir: string): string | undefined {
+  const folder = join(siteDir, "journal");
+  if (!existsSync(folder)) return undefined;
+  const [first] = readdirSync(folder).sort();
+  return first && `/journal/${first.replace(/\.html$/, "")}`;
 }
 
 export interface LighthouseShard {
