@@ -574,7 +574,11 @@ describe("staticSite", () => {
       const body = /<body>([\s\S]*)<\/body>/.exec(html)?.[1] ?? "";
       const hasUnits = usesUnits(body);
       expect(snippet(html), file).toBe(
-        ["uhmwpe-backpacks.html", "backpacks.html"].includes(file) ? listing : hasUnits ? full : theme,
+        ["uhmwpe-backpacks.html", "backpacks.html", "backpacks/uhmwpe.html"].includes(file)
+          ? listing
+          : hasUnits
+            ? full
+            : theme,
       );
       counts[hasUnits ? "full" : "theme"]++;
     }
@@ -661,7 +665,7 @@ describe("staticSite", () => {
       if (match?.[2] !== undefined) dated.set(match[1] ?? "", match[2]);
     }
     expect(shown.size).toBe(11);
-    const listingUrl = "https://carryjournal.com/uhmwpe-backpacks";
+    const listingUrl = "https://carryjournal.com/backpacks/uhmwpe";
     expect(shown.has(listingUrl)).toBe(false);
     const catalogue = realCatalogue();
     expect(dated.get(listingUrl)).toBe(catalogue.section.updated);

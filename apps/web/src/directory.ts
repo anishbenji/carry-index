@@ -1,6 +1,6 @@
 import type { PublicModel } from "@cj/schema";
 import { BAGS_PATH } from "./routes.ts";
-import { passes, range, VOLUME_BANDS } from "./scripts/listing-rules.ts";
+import { parse, passes, range, VOLUME_BANDS } from "./scripts/listing-rules.ts";
 
 /** A bag type's section of `/bags`: its name, and its id there, which is also its short address (ADR-0056). */
 interface TypeSection {
@@ -54,6 +54,19 @@ export const versionTokens = (build: PublicModel["builds"][number]) => ({
   t: `f${build.fabric}`,
   vol: String(build.capacityLitres),
 });
+
+/** The bags and versions a filter link leaves showing, by the rules the browser applies to the same link. */
+export function filterModels(models: readonly PublicModel[], link: string): PublicModel[] {
+  const state = parse(link);
+  if (!state) throw new Error(`not a filter link: ${link}`);
+  return models.flatMap((model) => {
+    const builds = model.builds.filter((build) => {
+      const { t, vol } = versionTokens(build);
+      return passes(state, `${entryTokens(model)} ${t}`, vol);
+    });
+    return builds.length > 0 ? [{ ...model, builds }] : [];
+  });
+}
 
 /** The initial counts use the same version predicate as the enhanced list. */
 export function volumePills(models: readonly PublicModel[]) {

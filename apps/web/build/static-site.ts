@@ -8,14 +8,14 @@ import solid from "@solidjs/vite-plugin";
 import type { Plugin } from "vite";
 import { createRunnableDevEnvironment, resolveConfig, version as viteVersion } from "vite";
 import { bagStylesheet, listingStylesheet, maxBuilds } from "../src/build-switch.ts";
-import { chartLayout, chartSlotCss } from "../src/chart.ts";
+import { chartRules } from "../src/chart.ts";
 import { pagePath } from "../src/content-routes.ts";
 import { shortAddressRules } from "../src/directory.ts";
 import { drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
 import type { renderBody } from "../src/render.tsx";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
 import { baseAlignCss, listingGeometryCss, loadDrawings } from "./drawings.ts";
-import { CARDS_IN_HTML, isBackpack, LATER_CSS } from "./later-cards.ts";
+import { CARDS_IN_HTML, isBackpack, LATER_CSS, listingSheetBags, uhmwpeBackpacks } from "./later-cards.ts";
 import type { LoadedContent } from "./notes.ts";
 import { checkLinks, contentPages, crawlerFiles, loadContent, pageDates } from "./notes.ts";
 import {
@@ -465,17 +465,10 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         if (!Array.isArray(makers)) {
           this.error("cj-static-site: the catalogue export is missing its maker references");
         }
-        const chart = (models: PublicCatalogue["listing"]) =>
-          models.length ? chartLayout(models).geometry : undefined;
-        const listing = chart(catalogue.listing);
         const onBackpacks = catalogue.models.filter(isBackpack);
-        const backpacks = chart(onBackpacks);
-        const chartCss = listing ? chartSlotCss(listing) : "";
+        const onUhmwpe = uhmwpeBackpacks(catalogue.models);
         const large = onBackpacks.length > CARDS_IN_HTML;
-        const combinedChartCss =
-          backpacks && !large && chartSlotCss(backpacks) !== chartCss
-            ? [chartCss, chartSlotCss(backpacks, ".bc")].join("\n")
-            : chartCss;
+        const largeUhmwpe = onUhmwpe.length > CARDS_IN_HTML;
         const { sets } = drawings;
         const scales = drawingScales(catalogue.models, sets);
         const builds = maxBuilds(catalogue.models);
@@ -487,8 +480,15 @@ export function staticSite(options: StaticSiteOptions): Plugin {
             builds,
           );
         // Each listed bag costs the sheet a rule, so a large list has one of its own, with its bags' rules alone.
-        listingCss = sheet(large ? catalogue.listing : catalogue.models, combinedChartCss);
-        if (large && backpacks) largeListCss = sheet(onBackpacks, chartSlotCss(backpacks), LATER_CSS);
+        listingCss = sheet(
+          listingSheetBags(catalogue),
+          chartRules(catalogue.listing, [
+            [large ? [] : onBackpacks, ".bc"],
+            [largeUhmwpe ? [] : onUhmwpe, ".uc"],
+          ]),
+        );
+        if (large)
+          largeListCss = sheet(onBackpacks, chartRules(onBackpacks, [[largeUhmwpe ? onUhmwpe : [], ".uc"]]), LATER_CSS);
       }
       if (notes)
         checkLinks(

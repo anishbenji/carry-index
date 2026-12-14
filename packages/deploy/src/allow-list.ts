@@ -193,6 +193,7 @@ function canonicalJson(bytes: Uint8Array): Uint8Array {
 
 export const ALLOW_LIST: readonly AllowListRow[] = [
   { kind: "page", path: /^(?:(?:bags|fabrics)\/)?[a-z0-9-]+\.html$/, accepts: isPage },
+  { kind: "page", path: /^backpacks\/uhmwpe\.html$/, accepts: isPage },
   { kind: "hashed asset", path: /^assets\/[a-z0-9_-]+-[A-Za-z0-9_-]{8}\.(?:js|css)$/, accepts: isUtf8 },
   // The site's one self-hosted font (ADR-0050): a hashed WOFF2 file, binary, pinned to the reviewed file's bytes.
   { kind: "hashed font", path: /^assets\/[a-z0-9_-]+-[A-Za-z0-9_-]{8}\.woff2$/, accepts: isReviewedFont },

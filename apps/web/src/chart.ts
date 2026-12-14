@@ -222,6 +222,26 @@ export function chartSlotCss(geometry: Pick<ChartGeometry, "slots">, scope = ".c
     .join("\n");
 }
 
+/**
+ * One sheet's line angles for the charts of several pages: `base`'s, then, by the class only its chart has, those of
+ * each later page whose lines would otherwise turn to another page's angles. A chart that also has an earlier page's
+ * class must come after that page.
+ */
+export function chartRules(
+  base: readonly PublicModel[],
+  others: readonly (readonly [models: readonly PublicModel[], scope: string])[],
+): string {
+  const rules = (models: readonly PublicModel[], scope?: string) => chartSlotCss(chartLayout(models).geometry, scope);
+  let applied = base.length > 0 ? rules(base) : "";
+  const css = [applied];
+  for (const [models, scope] of others) {
+    if (models.length === 0 || rules(models) === applied) continue;
+    applied = rules(models);
+    css.push(rules(models, scope));
+  }
+  return css.join("\n");
+}
+
 /** The chart's points: every build of every listed model, litres across and grams up. */
 export function chartPoints(models: readonly PublicModel[]): Point[] {
   return models.flatMap((model) =>

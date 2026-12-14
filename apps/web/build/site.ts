@@ -8,11 +8,19 @@ import { LANDING_DESCRIPTION } from "../src/landing.ts";
 import { makerLine } from "../src/listing-view.ts";
 import { photoRules } from "../src/photos.ts";
 import type { StaticPage } from "../src/render.tsx";
-import { BACKPACKS_FILE, BAGS_FILE, bagFile, HOME_FILE, LISTING_FILE, NOT_FOUND_FILE } from "../src/routes.ts";
+import {
+  BACKPACKS_FILE,
+  BAGS_FILE,
+  bagFile,
+  HOME_FILE,
+  LISTING_FILE,
+  NOT_FOUND_FILE,
+  UHMWPE_FILE,
+} from "../src/routes.ts";
 import { listingRanks } from "../src/view.ts";
 import { checkBackpacksPage } from "./backpack-size.ts";
 import { cspPolicy, hasExternalScripts, inlineHashes, sha256, withCsp } from "./csp.ts";
-import { CARDS_IN_HTML, isBackpack, laterFiles } from "./later-cards.ts";
+import { CARDS_IN_HTML, isBackpack, laterFiles, uhmwpeBackpacks } from "./later-cards.ts";
 
 /**
  * N2 (ADR-0017): the whole site's CSS under 10 KB compressed, read as 10,000 bytes at the levels Cloudflare
@@ -96,10 +104,12 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
       },
     };
   });
-  // The UHMWPE page comes first wherever listings match (ADR-0056, point 5).
   const backpacks = catalogue.models.filter(isBackpack);
   const scales = drawingScales(catalogue.models, drawings);
+  const uhmwpe = uhmwpeBackpacks(catalogue.models);
+  // The UHMWPE filter page comes first wherever listings match (ADR-0056, point 5).
   const main = mainListings([
+    { file: UHMWPE_FILE, models: uhmwpe },
     { file: LISTING_FILE, models: catalogue.listing ?? [] },
     { file: BAGS_FILE, models: catalogue.models },
     { file: BACKPACKS_FILE, models: backpacks },
@@ -128,6 +138,7 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
         drawings,
         drawingScales: scales,
       },
+      ...canonicalFor(LISTING_FILE),
     },
     ...bags,
     {
@@ -143,6 +154,19 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
       description: "Backpack weights, volumes, fabrics and drawings.",
       page: { kind: "backpacks", models: backpacks, references: catalogue.references, drawings, drawingScales: scales },
       ...canonicalFor(BACKPACKS_FILE),
+    },
+    {
+      file: UHMWPE_FILE,
+      title: `UHMWPE backpacks · ${SITE}`,
+      description: "UHMWPE backpack weights, volumes, fabrics and drawings.",
+      page: {
+        kind: "backpacks",
+        uhmwpe: true,
+        models: uhmwpe,
+        references: catalogue.references,
+        drawings,
+        drawingScales: scales,
+      },
     },
     {
       file: NOT_FOUND_FILE,
@@ -653,7 +677,7 @@ export function assembleSite(options: {
         body = options.renderBody({ ...spec.page, later: { build: later.build, after: CARDS_IN_HTML } }) + late;
         ({ html, css } = documentOf(body));
       }
-      checkBackpacksPage(spec.page.models.length, html, { most: options.maxBackpacks });
+      checkBackpacksPage(spec.page.models.length, html, { file: spec.file, most: options.maxBackpacks });
     }
     if (spec.page.kind === "bags" && edgeBytes(html) > DIRECTORY_BRIEF_BYTES) {
       body = options.renderBody({ ...spec.page, brief: true }) + late;

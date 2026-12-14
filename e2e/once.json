@@ -34,5 +34,11 @@
     "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding",
     "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
     "proof": "13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
+  },
+  {
+    "file": "uhmwpe-page.spec.ts",
+    "title": "the UHMWPE page lists what its filter link shows, and each page links to the other",
+    "reason": "Compares which cards and versions two pages show, and follows two links. Every theme and screen gets the same HTML and the same filter script.",
+    "proof": "14 Dec 2026, UHMWPE page: one bag left off the page failed 3 of 3 in all four setups; with no break it passed 3 of 3 in all four."
   }
 ]

@@ -530,7 +530,7 @@ test("a bag page with several builds tables them, each by its fabric style, and 
     "every Versions row names its ULTRA style",
   ).toBe(true);
   await page.getByRole("link", { name: "All backpacks" }).click();
-  await expect(page).toHaveURL(LISTING);
+  await expect(page).toHaveURL("/backpacks");
 });
 
 test("a one-version bag page has no Versions table: the summary line and spec sheet carry its figures", async ({
@@ -546,7 +546,7 @@ test("a one-version bag page has no Versions table: the summary line and spec sh
   const fullName = await page.locator(".sold-as").textContent();
   expect(fullName?.includes("Carryology") === true, "the product name credits Carryology").toBe(true);
   await page.getByRole("link", { name: "All backpacks" }).click();
-  await expect(page).toHaveURL(LISTING);
+  await expect(page).toHaveURL("/backpacks");
 });
 
 const shownVersion = async (page: Page) => {
@@ -613,7 +613,7 @@ test("an unknown address gets the 404 page with status 404", async ({ page }) =>
   const response = await page.goto("/bags/no-such-bag");
   expect(response?.status()).toBe(404);
   await expect(page.locator("h1")).toHaveText("Page not found");
-  await expect(page.locator(`main a[href="${LISTING}"]`)).toBeVisible();
+  await expect(page.locator('main a[href="/backpacks/uhmwpe"]')).toBeVisible();
 });
 
 test("a page address with a trailing slash redirects to the one without", async ({ page }) => {
