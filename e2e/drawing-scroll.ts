@@ -1,6 +1,5 @@
 import type { Page } from "@playwright/test";
 
-/** Read the order before navigation so the first drawing can be stalled before Chromium requests it. */
 export async function backpackCards(page: Page, path = "/backpacks") {
   const html = await (await page.request.get(path)).text();
   return page.evaluate((html) => {
@@ -41,7 +40,6 @@ export async function slowDrawingConnection(page: Page): Promise<void> {
   });
 }
 
-/** A steady 600 CSS px/s reading scroll; phone strips also traverse once as their card enters view. */
 export async function scrollDrawings(page: Page) {
   const scroll = await page.evaluate(
     () =>

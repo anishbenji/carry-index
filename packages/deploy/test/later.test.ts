@@ -1,7 +1,3 @@
-/**
- * T11 to T13 are Release 1.1 or run only at the edge (privacy-wall design v2, "Tests that prove each guarantee").
- * T10 is real now, in t10-workflows.test.ts.
- */
 import { describe, test } from "vitest";
 
 describe("T11 to T13, not in the Saturday minimum", () => {

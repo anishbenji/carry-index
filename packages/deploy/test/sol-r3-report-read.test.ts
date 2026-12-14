@@ -1,8 +1,3 @@
-/**
- * Security round 3, S3-2: the graph report was read to EOF before its size cap applied, so a report that grows after
- * the `fstat` could be read without bound. `readUpTo` reads into a buffer of at most the cap plus one byte and
- * refuses the file once that buffer fills.
- */
 import { describe, expect, test } from "vitest";
 import { MAX_REPORT_BYTES, readUpTo } from "../src/graph-check.ts";
 

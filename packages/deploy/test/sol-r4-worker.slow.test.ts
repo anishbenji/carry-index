@@ -1,9 +1,3 @@
-/**
- * [slow] Security round 4, S4-1, with the real pinned Vite: a `?worker` import is built by Vite in a nested Rolldown
- * run that does not run `moduleGraph`, and that run's files reach the parent only through a `load` hook's
- * `addWatchFile`. Both reviewers built it: the private value deployed. S4-1a refuses any worker import in the public
- * build (`worker-import`).
- */
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -21,7 +15,6 @@ afterEach(() => {
   for (const t of temps.splice(0)) t.cleanup();
 });
 
-/** A temp repository whose public entry uses a shared helper that imports `./w.js<query>`; returns the build result. */
 function build(query: string, options = "", workerImports = "") {
   const repo = tempDir("cj-graph-worker-repo-");
   temps.push(repo);
@@ -37,8 +30,6 @@ function build(query: string, options = "", workerImports = "") {
       `  build: { outDir: "dist", emptyOutDir: true, rollupOptions: { input: "src/main.js" } } };`,
     ].join("\n"),
   });
-  // The only finding is the fixture config's import of the plugin from outside the temp repository (N16); the
-  // shared-helper route itself is not seen by the source scan.
   expect(findPrivateImports(repo.root)).toEqual([{ file: "apps/web/vite.config.mjs", line: 1, specifier: PLUGIN }]);
   const result = spawnSync(VITE, ["build", "--config", join(repo.root, "apps/web/vite.config.mjs")], {
     cwd: join(repo.root, "apps/web"),

@@ -30,6 +30,7 @@ import {
   redactUrls,
   runsByPage,
   safeUrl,
+  shardPages,
   speedBudgetMode,
   waitForOk,
   warnableFailures,
@@ -163,11 +164,20 @@ const warnReason = parsed.warnReason;
 const baseRoot = live === undefined ? parsed.baseRoot : undefined;
 const liveServerResponseRule = liveServerResponseRuleApplies(parsed);
 const photos = readPhotos(REPO_ROOT);
-const pages = pagesToMeasure(
+const allPages = pagesToMeasure(
   live !== undefined,
   photos,
   journalPost(parsed.live === undefined ? LOCAL_BUILT : parsed.built),
 );
+let pages = allPages;
+if (parsed.shard !== undefined) {
+  try {
+    pages = shardPages(allPages, parsed.shard);
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exit(2);
+  }
+}
 const baseLoaded = parsed.baseSite ? loadBaseSite(parsed.baseSite) : undefined;
 const baseSnapshot = baseLoaded?.ok ? baseLoaded.snapshot : undefined;
 if (baseLoaded && !baseLoaded.ok) {
@@ -305,7 +315,9 @@ try {
   ) {
     throw new Error(`${base}${first?.path ?? "/"} did not answer within 60 s`);
   }
-  console.log(`lighthouse: ${live === undefined ? "the sealed build, served locally" : "the live site"} at ${base}`);
+  console.log(
+    `lighthouse: ${live === undefined ? "the sealed build, served locally" : "the live site"} at ${base}${parsed.shard ? ` (shard ${parsed.shard.index}/${parsed.shard.total})` : ""}`,
+  );
   await requireLiveBuild("before the runs", [], liveClock);
   const flags = chromeFlags(process.platform, process.env, base);
   if (interrupted !== undefined) throw new Error(`stopped by ${interrupted}`);

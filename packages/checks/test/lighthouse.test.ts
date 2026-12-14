@@ -13,6 +13,8 @@ import { createContext, runInContext } from "node:vm";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { headerNames, headerValues, REQUIRED_HEADERS } from "../../deploy/src/headers.ts";
 import { MAX_FILE_BYTES } from "../../deploy/src/seal.ts";
+import { readPhotos } from "../../pipeline/src/catalogue.ts";
+import { REPO_ROOT } from "../src/cli/root.ts";
 import type { LighthousePage } from "../src/lighthouse.ts";
 import {
   answersOk,
@@ -50,6 +52,7 @@ import {
   representativeRun,
   runsByPage,
   safeUrl,
+  shardPages,
   speedBudgetMode,
   WITHHELD_PATH,
   waitForOk,
@@ -76,12 +79,9 @@ const ORIGIN = "http://127.0.0.1:8828";
 const FONT = `${ORIGIN}/assets/archivo-latin-abc123.woff2`;
 const SCRIPT = `${ORIGIN}/assets/controls-abc123.js`;
 const SKETCH = `${ORIGIN}/drawings/sample/sketch/sample-sketch-side.svg`;
-/** The earliest renderer request, in trace microseconds: `network-requests`' clock origin. */
 const NETWORK_START_TS = 5_000_000_000;
-/** The decoded body size every synthetic request reports unless it sets its own. */
 const SIZE = 1000;
 
-/** An independent image-led fixture; real measured pages may all be text-led. */
 const IMAGE_PAGE: LighthousePage = {
   name: "bag page",
   path: "/bags/evergoods-civic-travel-bag-26l",
@@ -95,7 +95,6 @@ function page(name: string): LighthousePage {
   return found;
 }
 
-/** Fixture page filenames mirror the static asset server’s root index convention. */
 const pageFile = (path: string): string => (path === "/" ? "index.html" : `${path.slice(1)}.html`);
 
 interface Synthetic {
@@ -106,17 +105,11 @@ interface Synthetic {
   tbt?: number;
   fcp?: number;
   tti?: number;
-  /** The `server-response-time` audit's value, in ms. */
   serverResponse?: number;
-  /** The LCP breakdown's subparts after the first byte, in ms: one is render delay; three are load delay, load time, render delay. */
   afterTtfb?: number[];
-  /** The whole breakdown table, replacing the one `afterTtfb` builds. */
   subparts?: { subpart: string; duration: number }[];
-  /** Observed LCP, in ms after the earliest renderer request (the requests' clock). */
   observedLcp?: number;
-  /** How long after navigation start the earliest renderer request went out, in ms. */
   firstRequestAfterNavigation?: number;
-  /** The `network-requests` rows; `statusCode` is 200 and `resourceSize` is `SIZE` unless set. */
   requests?: {
     url: string;
     resourceType: string;
@@ -126,28 +119,20 @@ interface Synthetic {
     finished?: boolean;
   }[];
   renderBlocking?: string[];
-  /** The LCP element's snippet; a paragraph unless set. */
   snippet?: string;
   mainDocumentUrl?: string;
   finalDisplayedUrl?: string;
-  /** The response bodies the run received; each request's URL with `EMPTY_SHA256` unless set, with `SENT` unless set. */
   bodies?: (({ url: string; sha256: string } | { url: string; error: string }) & {
     headers?: Record<string, string[]>;
   })[];
-  /** `configSettings.onlyCategories`; the gate's four unless set. */
   onlyCategories?: string[];
-  /** The document responses and their headers; the page's own with `SENT` unless set. */
   documents?: { url: string; headers: Record<string, string[]> }[];
-  /** The robots.txt Lighthouse scored; 200 with `ROBOTS_TXT` unless set. */
   robotsTxt?: { status: number | null; sha256: string | null };
 }
 
-/** The SHA-256 of an empty body, the synthetic default. */
 const EMPTY_SHA256 = createHash("sha256").update("").digest("hex");
-/** The robots.txt every synthetic built site holds and every synthetic run scored unless set. */
 const ROBOTS_TXT = "User-agent: *\nAllow: /\n";
 const ROBOTS_SHA256 = createHash("sha256").update(ROBOTS_TXT).digest("hex");
-/** A `_headers` like the site's: X-Robots-Tag only on workers.dev hosts. */
 const HEADERS = [
   "/*",
   "  X-Content-Type-Options: nosniff",
@@ -155,9 +140,7 @@ const HEADERS = [
   "  X-Robots-Tag: noindex",
   "",
 ].join("\n");
-/** The headers `HEADERS` has the server send a page on 127.0.0.1 or example.com, as the gatherer records them. */
 const SENT = { "x-content-type-options": ["nosniff"] };
-/** A font on another origin, which a run asked for and Chromium's egress rules refused. */
 const FOREIGN_FONT = "https://fonts.example.com/font.woff2";
 
 function breakdown(s: Synthetic): { subpart: string; duration: number }[] {
@@ -173,7 +156,6 @@ function breakdown(s: Synthetic): { subpart: string; duration: number }[] {
   ];
 }
 
-/** A synthetic LHR holding only the fields `readRun` reads, shaped as Lighthouse 13 writes them. */
 function lhr(path: string, s: Synthetic = {}): unknown {
   const requests = s.requests ?? [
     { url: `${ORIGIN}${path}`, resourceType: "Document", networkRequestTime: 0 },
@@ -358,7 +340,6 @@ describe("readRun", () => {
   });
 
   it("refuses a run that Lighthouse ended on another page than the one requested", () => {
-    // A redirect keeps a Document row for the requested URL, so that row alone does not prove which page was scored.
     const requests = [
       { url: `${ORIGIN}/fabrics/ultra`, resourceType: "Document", networkRequestTime: 0 },
       { url: `${ORIGIN}/fabrics/dcf`, resourceType: "Document", networkRequestTime: 5 },
@@ -386,9 +367,6 @@ describe("readRun", () => {
   });
 
   it("puts request starts and the largest paint on one clock before comparing them", () => {
-    // The earliest request went out 50 ms after navigation start; LCP came 10 ms after it (60 ms after navigation),
-    // and the font 50 ms after that request, so 40 ms after LCP. Read against the navigation-relative LCP, the
-    // font's 50 ms would wrongly fall before the paint.
     const requests = [
       { url: `${ORIGIN}/fabrics/ultra`, resourceType: "Document", networkRequestTime: 0 },
       { url: FONT, resourceType: "Font", networkRequestTime: 50 },
@@ -536,7 +514,6 @@ describe("readRun on the run's config and response bodies", () => {
       { url: `${ORIGIN}/fabrics/ultra`, headers: ["nosniff"] as unknown as Record<string, string[]> },
     ];
     expect(() => readRun(lhr("/fabrics/ultra", { documents: badHeaders }))).toThrow(/document 0 headers/);
-    // Recorded lower case, so a name in another case was not recorded by the gate's gatherer.
     const upper = [{ url: `${ORIGIN}/fabrics/ultra`, headers: { "X-Robots-Tag": ["noindex"] } }];
     expect(() => readRun(lhr("/fabrics/ultra", { documents: upper }))).toThrow(/not lower case/);
     expect(() =>
@@ -550,7 +527,6 @@ describe("representativeRun", () => {
 
   it("picks the run closest to the median first contentful paint and time to interactive, as Lighthouse CI does", () => {
     expect(representativeRun([run(900, 1200), run(1000, 1400), run(950, 1300)])).toBe(2);
-    // The median FCP is run 3's and the median TTI run 2's; run 2 is nearer both.
     expect(representativeRun([run(900, 1400), run(1000, 1200), run(950, 1100)])).toBe(1);
   });
 
@@ -560,12 +536,10 @@ describe("representativeRun", () => {
 });
 
 describe("runsByPage", () => {
-  /** A run of `path` collected at `fetchTime`, with its own first paint, time to interactive and server response. */
   const report = (name: string, fetchTime: string, fcp: number, tti: number, serverResponse: number) => ({
     name,
     lhr: { ...(lhr("/fabrics/ultra", { fcp, tti, serverResponse }) as object), fetchTime },
   });
-  // Runs 1 and 2 tie as the nearest the median; run 1 has a 99 ms server response, run 2 a 101 ms one.
   const first = report("lhr-3000.json", "2026-12-03T10:00:00.000Z", 900, 1200, 99);
   const second = report("lhr-2000.json", "2026-12-03T10:00:10.000Z", 900, 1200, 101);
   const third = report("lhr-1000.json", "2026-12-03T10:00:20.000Z", 1500, 1900, 50);
@@ -601,7 +575,6 @@ describe("runsByPage", () => {
     const slow = report("lhr-1.json", "2026-12-03T10:00:00.000Z", 950, 1250, 138);
     const fast = report("lhr-2.json", "2026-12-03T10:00:10.000Z", 900, 1200, 50);
     const copy = { name: "lhr-3.json", lhr: JSON.parse(JSON.stringify(fast.lhr)) as unknown };
-    // The same report with its keys in another order, at every depth, is still the same load.
     const reorder = (v: unknown): unknown =>
       Array.isArray(v)
         ? v.map(reorder)
@@ -695,7 +668,6 @@ describe("evaluatePage", () => {
   });
 
   it("fails naming the page, the metric and the representative run, with the three runs, when that run is over budget", () => {
-    // Run 1 is nearest the median paint and interactive times, so it is the run judged.
     const runs = [
       { tbt: 50, fcp: 950, tti: 1250 },
       { tbt: 0, fcp: 900, tti: 1200 },
@@ -721,7 +693,6 @@ describe("evaluatePage", () => {
   });
 
   it("fails when every run misses a different budget, though each budget's own median passes", () => {
-    // Judged metric by metric on medians, these three runs would pass: each budget fails in one run only.
     const runs = [
       { accessibility: 0.98, fcp: 900, tti: 1200 },
       { seo: 0.92, fcp: 950, tti: 1250 },
@@ -800,8 +771,6 @@ describe("evaluatePage", () => {
   });
 
   it("allows only the page's own document: an eager iframe's document before LCP cannot take the font's place", () => {
-    // A text-led page with no early font: the page and the iframe fit the two-request limit, so only the main
-    // document rule catches it.
     const requests = [
       { url: `${ORIGIN}/fabrics/ultra`, resourceType: "Document", networkRequestTime: 0 },
       { url: `${ORIGIN}/embed`, resourceType: "Document", networkRequestTime: 10 },
@@ -811,7 +780,6 @@ describe("evaluatePage", () => {
     expect(result.failures).toEqual([
       "lighthouse: FAIL fabric note (/fabrics/ultra) requests LCP needs other than the page, the font: 1 on representative run 1, budget 0 (runs 1, 1, 1)",
     ]);
-    // The control: the same page without the iframe passes.
     const alone = evaluatePage(
       page("fabric note"),
       three("/fabrics/ultra", { requests: requests.filter((r) => r.url !== `${ORIGIN}/embed`) }),
@@ -865,7 +833,6 @@ describe("evaluatePage", () => {
     expect(textLcp.failures).toEqual([
       "lighthouse: FAIL bag page (/bags/evergoods-civic-travel-bag-26l) LCP image: runs 1, 2, 3 have no image as the largest paint among the requests started before it",
     ]);
-    // The breakdown names the sketch, but no request for it started before LCP.
     const notRequested = evaluatePage(
       IMAGE_PAGE,
       three("/bags/evergoods-civic-travel-bag-26l", { snippet: sketchSnippet }),
@@ -894,7 +861,6 @@ describe("evaluatePage", () => {
   });
 });
 
-// docs/adr/amendments/0017-live-server-response.md: the live check only.
 describe("liveServerResponseProblems", () => {
   it.each<[string, number[], string[]]>([
     ["three loads under 100 ms", [50, 50, 50], []],
@@ -926,7 +892,6 @@ describe("liveServerResponseProblems", () => {
 });
 
 describe("evaluatePage in the live check", () => {
-  /** Three runs whose first is the representative one (nearest the median paint and interactive times). */
   const runs = (path: string, serverResponses: number[], s: Synthetic = {}): ReturnType<typeof readRun>[] =>
     [
       { fcp: 950, tti: 1250 },
@@ -990,10 +955,8 @@ describe("evaluatePage in the live check", () => {
   });
 
   it("leaves the pull-request and local check on the representative run, under 100 ms", () => {
-    // Representative run 1 answers in 53 ms: the live rule fails these runs, the local check passes them.
     expect(evaluatePage(page("listing"), runs("/uhmwpe-backpacks", [53, 112, 135])).ok).toBe(true);
     expect(evaluatePage(page("listing"), runs("/uhmwpe-backpacks", [53, 112, 135]), undefined, {}).ok).toBe(true);
-    // Representative run 1 answers in 138 ms: the live rule passes these runs, the local check fails them.
     expect(
       evaluatePage(page("listing"), runs("/uhmwpe-backpacks", [138, 50, 60]), undefined, { live: false }).failures,
     ).toEqual([
@@ -1002,7 +965,6 @@ describe("evaluatePage in the live check", () => {
   });
 });
 
-// Which rule each way of calling `bun run lighthouse` gets: the live rule needs both the live flags.
 describe("liveServerResponseRuleApplies", () => {
   const BUILT = "lighthouse-artifact/public-site";
 
@@ -1043,26 +1005,54 @@ describe("liveServerResponseRuleApplies", () => {
       .sort()
       .flatMap((file) =>
         [...readFileSync(new URL(file, dir), "utf8").matchAll(/\bbun run lighthouse\b(.*)$/gm)].map((match) => {
-          const args = (match[1] ?? "")
-            .trim()
-            .split(/\s+/)
-            .filter(Boolean)
-            .map((arg) => arg.replace(/^"(.*)"$/, "$1"));
+          const rawArgs = (match[1] ?? "").trim().split(/\s+/).filter(Boolean);
+          const args = rawArgs.map((arg) =>
+            arg === '--shard="$SHARD"' ? "--shard=1/4" : arg.replace(/^"(.*)"$/, "$1"),
+          );
           const parsed = parseLighthouseArgs(args);
-          return [file, args.join(" "), parsed.ok, liveServerResponseRuleApplies(parsed)];
+          return [file, rawArgs.join(" "), parsed.ok, liveServerResponseRuleApplies(parsed)];
         }),
       );
     expect(calls).toEqual([
-      ["ci.yml", "--warn-speed-budgets main", true, false],
-      ["ci.yml", "--base-site $base_file --base-root $BASE_DIR", true, false],
-      ["ci.yml", "", true, false],
+      ["ci.yml", '--warn-speed-budgets main --shard="$SHARD"', true, false],
+      ["ci.yml", '--base-site "$base_file" --base-root "$BASE_DIR" --shard="$SHARD"', true, false],
+      ["ci.yml", '--shard="$SHARD"', true, false],
       [
         "deploy-public.yml",
-        "--warn-speed-budgets live --base-url https://carryjournal.com --built lighthouse-artifact/public-site",
+        '--warn-speed-budgets live --base-url https://carryjournal.com --built lighthouse-artifact/public-site --shard="$SHARD"',
         true,
         true,
       ],
     ]);
+  });
+
+  it("partitions every measured page once across ci.yml's 4 legs and deploy-public.yml's 8 legs", () => {
+    const readShards = (file: string): { index: number; total: number }[] => {
+      const text = readFileSync(new URL(`../../../.github/workflows/${file}`, import.meta.url), "utf8");
+      const block = /\n {2}lighthouse:\n[\s\S]*?(?=\n {2}[a-z][\w-]*:|\s*$)/.exec(text)?.[0] ?? "";
+      const list = /^\s+shard:\s*\[([^\]]+)\]/m.exec(block)?.[1] ?? "";
+      return list
+        .split(",")
+        .map((entry) => entry.trim().replace(/^["']|["']$/g, ""))
+        .filter(Boolean)
+        .map((token) => {
+          const parsed = parseLighthouseArgs([`--shard=${token}`]);
+          if (!parsed.ok || parsed.shard === undefined) throw new Error(`bad shard ${token} in ${file}`);
+          return parsed.shard;
+        });
+    };
+
+    const photos = readPhotos(REPO_ROOT);
+    for (const [file, live, expectedCount] of [
+      ["ci.yml", false, 4],
+      ["deploy-public.yml", true, 8],
+    ] as const) {
+      const shards = readShards(file);
+      expect(shards, file).toHaveLength(expectedCount);
+      const expectedPages = pagesToMeasure(live, photos);
+      const covered = shards.flatMap((shard) => shardPages(expectedPages, shard));
+      expect(covered.map((p) => p.path).sort(), file).toEqual(expectedPages.map((p) => p.path).sort());
+    }
   });
 });
 
@@ -1130,7 +1120,6 @@ describe("baseUrlFromArgs", () => {
 
   it("makes the command exit with 2, before it serves, measures or loads Playwright, on a bad argument", () => {
     const cli = fileURLToPath(new URL("../src/cli/lighthouse.ts", import.meta.url));
-    // Loading Playwright took this test past its deadline on a cold CI runner (#52), so a load fails the command.
     const dir = mkdtempSync(join(tmpdir(), "carry-lighthouse-no-playwright-"));
     const noPlaywright = join(dir, "no-playwright.ts");
     writeFileSync(
@@ -1183,7 +1172,6 @@ describe("liveBuildProblems", () => {
   afterAll(() => {
     for (const dir of folders) rmSync(dir, { recursive: true, force: true });
   });
-  /** A built site holding the measured pages, each with its own synthetic body. */
   function builtSite(): string {
     const dir = folder();
     for (const p of LIGHTHOUSE_PAGES) {
@@ -1193,7 +1181,6 @@ describe("liveBuildProblems", () => {
     }
     return dir;
   }
-  /** A fetch that serves each measured page's body from `bodies` (default: the built one), Brotli-encoded. */
   const served =
     (bodies: Record<string, string> = {}, status = 200) =>
     async (url: string, encoding: LiveEncoding): Promise<RawResponse> => {
@@ -1221,7 +1208,6 @@ describe("liveBuildProblems", () => {
     const asked: string[] = [];
     const interrupting = async (url: string): Promise<RawResponse> => {
       asked.push(url);
-      // Ctrl-C arrives while this probe is in flight, which then fails as `rawFetch` fails it: with the reason.
       stop.abort(new Error("stopped by SIGINT"));
       throw stop.signal.reason;
     };
@@ -1229,7 +1215,6 @@ describe("liveBuildProblems", () => {
       "stopped by SIGINT",
     );
     expect(asked).toEqual([`${LIVE}${LIGHTHOUSE_PAGES[0]?.path}`]);
-    // A probe that succeeds just as the interrupt lands still ends the check, before the next probe.
     const late = new AbortController();
     const lateAsked: string[] = [];
     const succeeding = async (url: string, encoding: LiveEncoding): Promise<RawResponse> => {
@@ -1266,10 +1251,8 @@ describe("liveBuildProblems", () => {
     );
   });
 
-  /** The bag page's sketch: drawings keep this URL from one release to the next. */
   const DRAWING = "/drawings/ctb26/sketch/ctb26-sketch-side.svg";
   const drawingBody = '<svg viewBox="0 0 10 10"><path d="M0 0h10"/></svg>';
-  /** `builtSite` with the bag page showing the sketch in an `img`, and the sketch's file beside it. */
   function builtSiteWithDrawing(): string {
     const dir = builtSite();
     const bag = page("bag page");
@@ -1281,10 +1264,6 @@ describe("liveBuildProblems", () => {
     writeFileSync(join(dir, DRAWING.slice(1)), drawingBody);
     return dir;
   }
-  /**
-   * A fetch serving every file of the built site at `dir` as built, except the paths in `bodies`; a path with
-   * neither answers 404. Records every URL asked for in `asked`.
-   */
   function servedFrom(dir: string, bodies: Record<string, string> = {}, asked: string[] = []) {
     return async (url: string, encoding: LiveEncoding): Promise<RawResponse> => {
       asked.push(url);
@@ -1295,9 +1274,7 @@ describe("liveBuildProblems", () => {
           try {
             body = readFileSync(join(dir, file), "utf8");
             break;
-          } catch {
-            // Try the page's .html.
-          }
+          } catch {}
         }
       }
       if (body === undefined) return { status: 404, contentEncoding: undefined, bytes: 0, sha256: hash("") };
@@ -1308,11 +1285,9 @@ describe("liveBuildProblems", () => {
   it("fails when every page is this build's but a drawing a page shows is a newer release's", async () => {
     const dir = builtSiteWithDrawing();
     const newer = servedFrom(dir, { [DRAWING]: '<svg viewBox="0 0 10 10"><path d="M0 0h9"/></svg>' });
-    // Before the runs: the drawing the built page names.
     expect(await liveBuildProblems(dir, LIVE, newer)).toEqual([
       `lighthouse: ${LIVE}${DRAWING} is not the built file ${DRAWING.slice(1)}`,
     ]);
-    // After the runs: the drawing Lighthouse loaded, even when no built page names it.
     const plain = builtSite();
     mkdirSync(join(plain, "drawings", "ctb26", "sketch"), { recursive: true });
     writeFileSync(join(plain, DRAWING.slice(1)), drawingBody);
@@ -1327,7 +1302,6 @@ describe("liveBuildProblems", () => {
     const dir = builtSiteWithDrawing();
     writeFileSync(join(dir, "favicon.svg"), "<svg/>");
     const asked: string[] = [];
-    // A fragment is never sent, so it names the same file; a query string would not (see below).
     const loaded = [
       `${LIVE}/uhmwpe-backpacks`,
       `${LIVE}${DRAWING}`,
@@ -1365,7 +1339,6 @@ describe("liveBuildProblems", () => {
         `${LIVE}/fabrics/`,
       ].map((url) => ({ url })),
     );
-    // None of these paths is the build's, so none is named: the measured site chose them.
     expect(problems).toEqual([
       `lighthouse: ${LIVE}${WITHHELD_PATH} is not a file of the built site, so it cannot be this build's`,
       `lighthouse: ${LIVE}${WITHHELD_PATH} is not a path inside the built site, so it cannot be this build's`,
@@ -1393,7 +1366,6 @@ describe("liveBuildProblems", () => {
     });
     const STALE = "<svg/>";
     const notBuilt = `lighthouse: ${LIVE}${DRAWING} is not the built file ${DRAWING.slice(1)}`;
-    /** Serves the build at `dir`, but the drawing as `stale` gives it until `freshAfterMs` from now. */
     function staleUntil(
       dir: string,
       freshAfterMs: number,
@@ -1450,7 +1422,6 @@ describe("liveBuildProblems", () => {
       expect(drawings(asked)).toBe(LIVE_FRESH_WINDOW_MS / LIVE_RETRY_DELAY_MS);
     });
 
-    /** Every file stale, each reply taking `replyMs`; resolves to the URLs asked for, the problems and the time spent. */
     async function allStale(
       replyMs: number | ((probe: number) => number),
     ): Promise<{ asked: string[]; problems: string[]; spent: number }> {
@@ -1489,7 +1460,7 @@ describe("liveBuildProblems", () => {
       const workflow = readFileSync(new URL("../../../.github/workflows/deploy-public.yml", import.meta.url), "utf8");
       const step = /timeout-minutes:\s*(\d+)\s*\n\s*run: bun run lighthouse /.exec(workflow);
       expect(step, "the live Lighthouse step and its timeout-minutes").not.toBeNull();
-      // The longest of 25 deploys' steps up to 7 Dec 2026, which had no wait, took 161 s.
+      // 200 s covers the longest measured unwaited deploy step (161 s) with margin.
       const withoutWait = 200_000;
       expect(LIVE_FRESH_WINDOW_MS + LIVE_REQUEST_TIMEOUT_MS + withoutWait).toBeLessThan(Number(step?.[1]) * 60_000);
     });
@@ -1556,10 +1527,8 @@ describe("liveBuildProblems on what the runs loaded", () => {
   });
   const hash = (text: string): string => createHash("sha256").update(text).digest("hex");
   const listing = page("listing").path;
-  /** The listing's deferred controls script: the page imports it after its largest paint. */
   const CONTROLS = "/assets/controls-abcd1234.js";
   const controlsBody = "export const controls = 1;";
-  /** A built site of the measured pages and the controls script. */
   function built(): string {
     const dir = mkdtempSync(join(tmpdir(), "carry-lighthouse-loaded-"));
     folders.push(dir);
@@ -1572,10 +1541,6 @@ describe("liveBuildProblems on what the runs loaded", () => {
     writeFileSync(join(dir, CONTROLS.slice(1)), controlsBody);
     return dir;
   }
-  /**
-   * A run of the listing at `ORIGIN` as `readRun` reads it: the document, then the controls script 240 ms after the
-   * largest paint, each with its built size unless `controls` says otherwise.
-   */
   function listingRun(dir: string, controls: { url?: string; statusCode?: number; resourceSize?: number } = {}) {
     const run = readRun(
       lhr(listing, {
@@ -1599,10 +1564,6 @@ describe("liveBuildProblems on what the runs loaded", () => {
     expect(run.startedBeforeLcp.map((request) => request.resourceType)).toEqual(["Document"]);
     return run;
   }
-  /**
-   * A live origin serving the built site at `dir` by exact URL, query string and all: `bodies` replaces a URL's
-   * body, and a URL with neither answers 404. Records every URL asked for in `asked`.
-   */
   function origin(dir: string, bodies: Record<string, string> = {}, asked: string[] = []) {
     return async (url: string, encoding: LiveEncoding): Promise<RawResponse> => {
       asked.push(url);
@@ -1612,9 +1573,7 @@ describe("liveBuildProblems on what the runs loaded", () => {
         if (body !== undefined || new URL(url).search !== "") break;
         try {
           body = readFileSync(join(dir, file), "utf8");
-        } catch {
-          // Try the page's .html.
-        }
+        } catch {}
       }
       if (body === undefined) return { status: 404, contentEncoding: undefined, bytes: 0, sha256: hash("") };
       return { status: 200, contentEncoding: encoding, bytes: body.length, sha256: hash(body) };
@@ -1631,7 +1590,6 @@ describe("liveBuildProblems on what the runs loaded", () => {
 
   it("fails when the controls script a run requested after its largest paint is not this build's", async () => {
     const dir = built();
-    // A newer release's script, the same length as the built one.
     const newer = origin(dir, { [CONTROLS]: "export const controls = 2;" });
     expect(await liveBuildProblems(dir, ORIGIN, newer, loadedRequests([listingRun(dir)]))).toEqual([
       `lighthouse: ${ORIGIN}${CONTROLS} is not the built file assets/controls-abcd1234.js`,
@@ -1641,7 +1599,6 @@ describe("liveBuildProblems on what the runs loaded", () => {
   it("fails a same-origin file a run requested with a query string, whatever the bare path serves", async () => {
     const dir = built();
     const asked: string[] = [];
-    // `?v=old` selects other bytes on this origin; the bare path is the built file.
     const live = origin(dir, { [`${CONTROLS}?v=old`]: "export const old = 1;" }, asked);
     for (const query of ["?v=old", "?"]) {
       const run = listingRun(dir, { url: `${ORIGIN}${CONTROLS}${query}` });
@@ -1690,11 +1647,9 @@ describe("receivedBodyProblems", () => {
   const bag = page("bag page").path;
   const DRAWING = "/drawings/ctb26/sketch/ctb26-sketch-side.svg";
   const drawingBody = '<svg viewBox="0 0 10 10"><path d="M0 0h10"/></svg>';
-  /** One coordinate digit off: the same length as `drawingBody`, other bytes. */
   const driftedBody = '<svg viewBox="0 0 10 10"><path d="M0 0h19"/></svg>';
   const CONTROLS = "/assets/controls-abcd1234.js";
   const controlsBody = "export const controls = 1;";
-  /** A built site of the measured pages, the bag page showing the drawing, and the controls script. */
   function built(): string {
     const dir = mkdtempSync(join(tmpdir(), "carry-lighthouse-bodies-"));
     folders.push(dir);
@@ -1716,7 +1671,6 @@ describe("receivedBodyProblems", () => {
   }
   const fileBody = (dir: string, path: string): string =>
     readFileSync(join(dir, LIGHTHOUSE_PAGES.some((p) => p.path === path) ? pageFile(path) : path.slice(1)), "utf8");
-  /** The headers the built `_headers` at `dir` has the asset server send with `url`, as the gatherer records them. */
   function served(dir: string, url: string): Record<string, string[]> {
     const text = readFileSync(join(dir, "_headers"), "utf8");
     return Object.fromEntries(
@@ -1727,12 +1681,6 @@ describe("receivedBodyProblems", () => {
       }),
     );
   }
-  /**
-   * A run of the bag page: the document, the drawing as its largest paint, the controls script after it, and a
-   * font on another origin that Chromium's egress rules refused (no response); each row with its built file's status
-   * and size, and the body Chromium received as the built file unless `bodies` replaces it (a string: that body;
-   * undefined: none kept), with the headers the built `_headers` sends.
-   */
   function bagRun(
     dir: string,
     bodies: Record<string, string | { error: string } | undefined> = {},
@@ -1766,7 +1714,6 @@ describe("receivedBodyProblems", () => {
     });
     return readRun(diagnostics === undefined ? report : withNavigationDiagnostics(report, diagnostics));
   }
-  /** The origin answering every probe with the built file, as it does before and after the runs. */
   const probes =
     (dir: string) =>
     async (url: string, encoding: LiveEncoding): Promise<RawResponse> => {
@@ -1803,7 +1750,6 @@ describe("receivedBodyProblems", () => {
         ];
     expect(receivedBodyProblems(dir, ORIGIN, [run])).toEqual(problems);
     expect(await liveBuildProblems(dir, ORIGIN, live, loadedRequests([run]))).toEqual(problems);
-    // The live site is asked for the very address the run used.
     expect(asked.includes(url + query)).toBe(accepted);
   });
 
@@ -1849,7 +1795,6 @@ describe("receivedBodyProblems", () => {
 `;
     const photoServed = () =>
       Object.fromEntries(headerNames(photoHeaders).map((name) => [name, headerValues(photoHeaders, url, name)]));
-    /** A run of the bag page that also loaded `path` as an image with `body`. */
     function photoRun(dir: string, body = photoBody, path = listed.path) {
       const run = bagRun(dir);
       const at = `${ORIGIN}${path}`;
@@ -1959,7 +1904,6 @@ describe("receivedBodyProblems", () => {
     const dir = built();
     expect(driftedBody.length).toBe(drawingBody.length);
     const runs = [bagRun(dir), bagRun(dir, { [DRAWING]: driftedBody }), bagRun(dir)];
-    // The live site's checks see the built file before and after, and the built size in every run.
     expect(await liveBuildProblems(dir, ORIGIN, probes(dir), loadedRequests(runs))).toEqual([]);
     expect(receivedBodyProblems(dir, ORIGIN, runs)).toEqual([
       `lighthouse: a run received ${ORIGIN}${DRAWING} with a body that is not the built file ${DRAWING.slice(1)}`,
@@ -2007,7 +1951,6 @@ describe("receivedBodyProblems", () => {
     expect(run.robotsTxt).toEqual({ status: 200, sha256: hash(ROBOTS_TXT) });
     expect(run.documents).toEqual([{ url: `${ORIGIN}${bag}`, headers: SENT }]);
     expect(receivedBodyProblems(dir, ORIGIN, [run])).toEqual([]);
-    // A rule for the page's path sends the header, and the run carried it, spaced otherwise around its commas.
     writeFileSync(join(dir, "_headers"), `${HEADERS}/bags/*\n  X-Robots-Tag: noarchive, nosnippet\n`);
     run.documents = [{ url: `${ORIGIN}${bag}`, headers: { ...SENT, "x-robots-tag": ["noarchive ,\tnosnippet"] } }];
     expect(receivedBodyProblems(dir, ORIGIN, [run])).toEqual([]);
@@ -2023,9 +1966,7 @@ describe("receivedBodyProblems", () => {
       return receivedBodyProblems(dir, ORIGIN, [run]);
     };
     expect(carried(["noindex, ExampleBot: nosnippet"])).toEqual([]);
-    // Every crawler but ExampleBot may index the page.
     expect(carried(["ExampleBot: nosnippet, noindex"])).toEqual([changed]);
-    // Two lines: Lighthouse reads `noindex` on its own line as every crawler's.
     expect(carried(["ExampleBot: nosnippet", "noindex"])).toEqual([changed]);
     expect(carried(["noindex", "ExampleBot: nosnippet"])).toEqual([changed]);
   });
@@ -2043,7 +1984,6 @@ describe("receivedBodyProblems", () => {
       return receivedBodyProblems(dir, ORIGIN, [run]);
     };
     expect(carried(["noarchive, ExampleBot: nosnippet"])).toEqual([]);
-    // Two fields: Lighthouse reads `noarchive` on its own line, not scoped as the joined one is.
     expect(carried(["noarchive", "ExampleBot: nosnippet"])).toEqual([changed]);
     expect(carried(["ExampleBot: nosnippet, noarchive"])).toEqual([changed]);
     expect(carried(["noarchive, ExampleBot: nosnippet", "noindex"])).toEqual([changed]);
@@ -2086,7 +2026,6 @@ describe("receivedBodyProblems", () => {
     ]);
   });
 
-  /** The site's own security headers, as its built `_headers` sets them on every path. */
   const SECURITY: Record<string, string> = {
     "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
     "Content-Security-Policy": "default-src 'none'; img-src 'self'",
@@ -2105,7 +2044,6 @@ describe("receivedBodyProblems", () => {
     "  Cache-Control: public, max-age=31536000, immutable",
     "",
   ].join("\n");
-  /** The headers Chromium received with each document: every one `SECURITY_HEADERS` sets on it, lower case. */
   const securityReceived = (): Record<string, string[]> =>
     Object.fromEntries(Object.entries(SECURITY).map(([name, value]) => [name.toLowerCase(), [value]]));
 
@@ -2140,13 +2078,11 @@ describe("receivedBodyProblems", () => {
     expect(receivedBodyProblems(dir, live, [run])).toContain(
       `lighthouse: a run received ${live}${bag} with a Content-Security-Policy value other than the built _headers sends, so the result is not this build's`,
     );
-    // A second value the edge appended changes what the browser enforces as much as a replaced one.
     const doubled = { ...securityReceived(), "referrer-policy": ["strict-origin-when-cross-origin", "unsafe-url"] };
     run.documents = [{ url: `${live}${bag}`, headers: doubled }];
     expect(receivedBodyProblems(dir, live, [run])).toContain(
       `lighthouse: a run received ${live}${bag} with a Referrer-Policy value other than the built _headers sends, so the result is not this build's`,
     );
-    // Only HTTP's own whitespace (space, tab) around a value is padding: a no-break space makes it another value.
     const padded = { ...securityReceived(), "cross-origin-opener-policy": [" \tsame-origin\t "] };
     run.documents = [{ url: `${live}${bag}`, headers: padded }];
     expect(receivedBodyProblems(dir, live, [run]).filter((line) => /header|value/i.test(line))).toEqual([]);
@@ -2214,7 +2150,6 @@ describe("receivedBodyProblems", () => {
     expect(receivedBodyProblems(dir, ORIGIN, [run])).toEqual([
       `lighthouse: a run received ${ORIGIN}${DRAWING} without the Cross-Origin-Resource-Policy header the built _headers sends, so the result is not this build's`,
     ]);
-    // A script's Cache-Control is the build's too, under its own rule.
     drawing.headers = securityReceived();
     const controls = run.bodies.find((body) => body.url === `${ORIGIN}${CONTROLS}`);
     expect(controls?.headers["cache-control"]).toEqual(["public, max-age=31536000, immutable"]);
@@ -2256,7 +2191,6 @@ describe("receivedBodyProblems", () => {
     ]);
     for (const leak of ["secr3t", "token", "leak123", "frag", "beacon"])
       expect(problems.join("\n")).not.toContain(leak);
-    // A request the rules refused got no response (-1), and a data: URL never leaves Chromium.
     const refused = bagRun(dir);
     refused.loaded.push({ url: "data:image/png;base64,AAAA", status: 200, size: 4 });
     expect(receivedBodyProblems(dir, ORIGIN, [refused])).toEqual([]);
@@ -2320,6 +2254,33 @@ describe("pagesToMeasure", () => {
       LIGHTHOUSE_PAGES.map((page) => (page.path === bag ? { ...page, photoBag: true } : page)),
     );
   });
+
+  it("partitions pages across shards with every page measured once and fails on empty or invalid shards", () => {
+    const ciPages = pagesToMeasure(false, []);
+    const ciUnion = [1, 2, 3, 4].flatMap((index) => shardPages(ciPages, { index, total: 4 }));
+    expect(ciUnion).toHaveLength(ciPages.length);
+    expect(new Set(ciUnion.map((p) => p.path))).toEqual(new Set(ciPages.map((p) => p.path)));
+
+    const livePages = pagesToMeasure(true, [photo("pack-a")]);
+    const liveParts = [1, 2, 3, 4, 5, 6, 7, 8].map((index) => shardPages(livePages, { index, total: 8 }));
+    const sizes = liveParts.map((part) => part.length);
+    expect(Math.min(...sizes)).toBe(Math.floor(livePages.length / 8));
+    expect(Math.max(...sizes)).toBe(Math.ceil(livePages.length / 8));
+    const liveUnion = liveParts.flat();
+    expect(liveUnion).toHaveLength(livePages.length);
+    expect(new Set(liveUnion.map((p) => p.path))).toEqual(new Set(livePages.map((p) => p.path)));
+
+    for (const bad of [
+      { index: 0, total: 4 },
+      { index: 5, total: 4 },
+      { index: 1, total: 0 },
+      { index: 1, total: livePages.length + 1 },
+      { index: 1, total: ciPages.length + 1 },
+    ]) {
+      expect(() => shardPages(bad.total > livePages.length ? livePages : ciPages, bad)).toThrow();
+    }
+    expect(() => shardPages([], { index: 1, total: 1 })).toThrow();
+  });
 });
 
 describe("collectArgs", () => {
@@ -2340,8 +2301,6 @@ describe("collectArgs", () => {
   });
 
   it("turns Lighthouse's error reporting off as a boolean, so a saved Sentry opt-in is never used", () => {
-    // Parsed as Lighthouse CI parses its arguments: `--settings.enableErrorReporting=false` would be the string
-    // "false", which Lighthouse reads as on.
     const lhciRequire = createRequire(createRequire(import.meta.url).resolve("@lhci/cli/package.json"));
     const yargs = lhciRequire("yargs") as (args: string[]) => { parse(): { settings: Record<string, unknown> } };
     for (const flags of [[], ["--settings.chromeFlags=--no-sandbox"]]) {
@@ -2418,16 +2377,13 @@ describe("lhciEnv", () => {
         Object.assign(process.env, saved);
       }
     };
-    // As Lighthouse CI reads its environment (yargs `.env("LHCI")`), an inherited variable becomes an option...
     expect(parse(inherited).collect).toEqual({ method: "psi", settings: { chromeFlags: "--no-proxy-server" } });
-    // ...and none survives the gate's environment.
     const parsed = parse(lhciEnv(inherited, "/opt/chrome"));
     expect(parsed.collect).toBeUndefined();
     expect(parsed.config).toBeUndefined();
   });
 });
 
-/** Lighthouse's own config resolution (`core/config/config.js`), from the Lighthouse Lighthouse CI runs. */
 async function resolvedConfig(): Promise<{
   settings: Record<string, unknown>;
   artifacts: { id: string; gatherer: { instance: unknown }; dependencies?: Record<string, { id: string }> }[];
@@ -2487,7 +2443,6 @@ describe("the Lighthouse config, as Lighthouse resolves it", () => {
     };
     expect(await gatherer.getArtifact(context)).toEqual([]);
     expect(asked).toEqual([]);
-    // The same context does record a fetch: Lighthouse's own gatherer asks for the map the script names.
     const LighthouseSourceMaps = (
       (await import(pathToFileURL(join(LIGHTHOUSE_DIR, "core/gather/gatherers/source-maps.js")).href)) as {
         default: new () => { getArtifact(context: unknown): Promise<unknown> };
@@ -2504,18 +2459,11 @@ describe("the response bodies gatherer", () => {
     stopInstrumentation(context: unknown): void;
     getArtifact(context: unknown): Promise<{ bodies: unknown[]; documents: unknown[] }>;
   }
-  /** The page's own CDP session, and a dedicated worker's, as Lighthouse's `TargetManager` tags their events. */
   const PAGE = "page-session";
   const WORKER = "worker-session";
-  /**
-   * The `CarryResponseBodies` gatherer Lighthouse runs, on a fake driver: a page session that records each command,
-   * and a target manager that emits each event as coming from the session named (the page's unless set).
-   */
   async function gathering(): Promise<{
     emit: (event: string, params: unknown, sessionId?: string) => void;
-    /** Each command sent after the instrumentation started, by method. */
     sent: string[];
-    /** Each command with its parameters, in the order sent, including instrumentation setup. */
     params: { method: string; params: unknown }[];
     listening: () => number;
     artifact: () => Promise<{ bodies: unknown[]; documents: unknown[] }>;
@@ -2768,13 +2716,11 @@ describe("the response bodies gatherer", () => {
 
   it("has every frame run the worker guard before the navigation, and the guard removes the worker APIs", async () => {
     const { params } = await gathering();
-    // Chromium runs a script added this way only while the Page domain is on.
     expect(params).toEqual([
       { method: "Page.enable", params: {} },
       { method: "Page.addScriptToEvaluateOnNewDocument", params: { source: WITHOUT_WORKERS } },
       { method: "Page.getFrameTree", params: {} },
     ]);
-    // A window's globals as Chromium defines them: interfaces and the getter configurable, so deletable.
     class Navigator {
       get serviceWorker(): object {
         return {};
@@ -2830,7 +2776,6 @@ describe("the response bodies gatherer", () => {
         `the measured load was not bounded: a ${type.replace("_", " ")} started, and Lighthouse counts none of its downloads`,
       );
     }
-    // The workers and frames Lighthouse instruments are counted, not closed.
     const { emit, params, sent, artifact } = await gathering();
     for (const type of ["worker", "iframe"]) {
       emit("Target.attachedToTarget", {
@@ -2863,7 +2808,6 @@ describe("the response bodies gatherer", () => {
     emit("Network.dataReceived", { requestId: "big", dataLength: RESPONSE_MAX_BYTES, encodedDataLength: 0 });
     expect(sent).toEqual([]);
     emit("Network.dataReceived", { requestId: "big", dataLength: 1, encodedDataLength: 1 });
-    // No worker or frame loaded anything, yet the document's scripts could still start more loads: it is ended too.
     expect(params.slice(params.length - sent.length)).toEqual([
       { method: "Page.stopLoading", params: {} },
       { method: "Page.navigate", params: { url: "about:blank" } },
@@ -2883,7 +2827,6 @@ describe("the response bodies gatherer", () => {
     await expect(artifact()).rejects.toThrow(`the load passed ${LOAD_MAX_BYTES} bytes`);
   });
 
-  /** A response a dedicated worker's session received. */
   const workerResponse = (requestId: string) => ({
     requestId,
     type: "Fetch",
@@ -2920,7 +2863,6 @@ describe("the response bodies gatherer", () => {
     expect(sent).toEqual([]);
     emit("Network.responseReceived", response("z"));
     emit("Network.dataReceived", { requestId: "z", dataLength: 1, encodedDataLength: 0 });
-    // The page passed the cap, and a worker had loaded too: stopping the page alone would leave it downloading.
     expect(sent).toEqual(["Page.stopLoading", "Page.navigate"]);
     await expect(artifact()).rejects.toThrow(`the load passed ${LOAD_MAX_BYTES} bytes`);
   });
@@ -2940,10 +2882,8 @@ describe("the response bodies gatherer", () => {
     const share = (RESPONSE_MAX_BYTES * 3) / 4;
     emit("Network.responseReceived", response("1"));
     emit("Network.responseReceived", workerResponse("1"), WORKER);
-    // Together these pass the file cap; as two responses neither does.
     emit("Network.dataReceived", { requestId: "1", dataLength: share, encodedDataLength: 0 });
     emit("Network.dataReceived", { requestId: "1", dataLength: share, encodedDataLength: 0 }, WORKER);
-    // The worker's request ends in failure; the page's, which the worker's must not overwrite, finishes.
     emit("Network.loadingFailed", { requestId: "1" }, WORKER);
     emit("Network.loadingFinished", { requestId: "1" });
     expect(sent).toEqual([]);
@@ -2962,7 +2902,6 @@ describe("the response bodies gatherer", () => {
         error: "a worker or frame loaded it, and the gate reads only the page's own bodies",
       },
     ]);
-    // Its body is in the worker's session, never asked of the page's.
     expect(finished.sent).toEqual([]);
   });
 
@@ -2987,7 +2926,6 @@ describe("the response bodies gatherer", () => {
   });
 });
 
-/** A server on 127.0.0.1 answering every request with `handle`, and the paths it was asked for. */
 async function serve(
   handle: (request: IncomingMessage, response: ServerResponse) => void,
 ): Promise<{ origin: string; asked: string[]; close: () => Promise<void> }> {
@@ -3070,7 +3008,6 @@ describe("the robots.txt the SEO score reads, fetched bounded", () => {
     expect(result).toMatchObject({ status: null, content: null });
     expect(result.errorMessage).toMatch(/over 65536 bytes/);
     await expect.poll(() => closed).toBe(true);
-    // Only what the sockets buffered beyond the limit was ever sent; an endless body was never read whole.
     expect(sent).toBeLessThan(16 * 1024 * 1024);
     const over = await site((_request, response) => response.writeHead(200).end("x".repeat(ROBOTS_TXT_MAX_BYTES + 1)));
     expect((await fetchRobotsTxt(`${over.origin}/`)).content).toBeNull();
@@ -3100,8 +3037,6 @@ describe("the robots.txt the SEO score reads, fetched bounded", () => {
       status: 200,
       content: ROBOTS_TXT,
     });
-    // The displayed page is the measured site's to choose; the requested URL is the gate's. A page shown on any other
-    // origin (another port here), or Chromium's error page after a failed load, is never fetched from.
     for (const shown of [`${elsewhere.origin}/bags/x`, "chrome-error://chromewebdata/"]) {
       const refused = await gatherer.getArtifact(context(`${server.origin}/bags/x`, shown));
       expect(refused).toMatchObject({ status: null, content: null });
@@ -3122,7 +3057,6 @@ describe("diagnostics name what the measured site controls with its control char
   afterAll(() => {
     for (const dir of folders) rmSync(dir, { recursive: true, force: true });
   });
-  /** The measured pages, built. */
   function built(): string {
     const dir = mkdtempSync(join(tmpdir(), "carry-lighthouse-escape-"));
     folders.push(dir);
@@ -3193,7 +3127,6 @@ describe("diagnostics name what the measured site controls with its control char
           { url: `${ORIGIN}/fabrics/ultra`, resourceType: "Document", networkRequestTime: 0 },
           { url: `${ORIGIN}/a\nb`, resourceType: "Font", networkRequestTime: 10 },
         ],
-        // The error is Chromium's, read for a file of the build, so it is printed: escaped.
         bodies: [{ url: `${ORIGIN}/fabrics/ultra`, error: "gone\r\n::error::forged" }],
       }),
     );
@@ -3228,7 +3161,6 @@ describe("diagnostics name what the measured site controls with its control char
     expect(printable("https://example.com/a")).toBe("https://example.com/a");
   });
 
-  /** A redirect target carrying credentials, a token and a fragment, none of which may reach a log. */
   const SECRET_URL = "https://user:secr3t@example.com/callback?token=leak123#frag";
   const LEAKS = ["secr3t", "token", "leak123", "frag", "callback"];
   const leaks = (text: string): string[] => LEAKS.filter((leak) => text.includes(leak));
@@ -3284,7 +3216,6 @@ describe("diagnostics name what the measured site controls with its control char
     expect(leaks(lines.join("\n"))).toEqual([]);
   });
 
-  /** A same-origin path carrying an opaque credential, which the measured site could redirect to or load. */
   const OPAQUE = "/session/opaque-s3cr3t-4f9a";
 
   it("names a request in a page's result lines by its path only when it is a file of the build", () => {
@@ -3304,7 +3235,6 @@ describe("diagnostics name what the measured site controls with its control char
     expect(lines).toContain(`Font ${FONT}`);
     expect(lines).toContain(`Document ${ORIGIN}${WITHHELD_PATH}`);
     expect(lines).not.toContain("opaque");
-    // With no build to look in, only the gate's own paths are named.
     expect(evaluatePage(page("fabric note"), [run, run, run]).lines.join("\n")).not.toContain("archivo");
   });
 
@@ -3392,7 +3322,6 @@ describe("loadedRequests", () => {
       { url: SCRIPT, status: 200, size: SIZE },
       { url: `${ORIGIN}/favicon.svg`, status: 404, size: SIZE },
     ]);
-    // An LCP image the request table does not hold is still checked against the live site, without a status or size.
     const missing = readRun(lhr(bag, { snippet: sketchSnippet }));
     expect(loadedRequests([missing])).toContainEqual({ url: SKETCH });
   });
@@ -3409,7 +3338,6 @@ describe("loadedRequests", () => {
 });
 
 describe("chromeFlags", () => {
-  /** Chromium's egress rules for the local server: only http://127.0.0.1:8828 is reached. */
   const LOCAL_EGRESS =
     '--host-resolver-rules="MAP * ~NOTFOUND, EXCLUDE 127.0.0.1" --proxy-server=http://egress-blocked.invalid --proxy-bypass-list="<-loopback>;http://127.0.0.1:8828" --force-webrtc-ip-handling-policy=disable_non_proxied_udp --disable-quic --disable-blink-features=SharedWorker';
 
@@ -3442,7 +3370,6 @@ describe("chromeFlags", () => {
     const yargs = lhciRequire("yargs") as (args: string[]) => { parse(): { settings: Record<string, unknown> } };
     const flags = chromeFlags("linux", { GITHUB_ACTIONS: "true", RUNNER_ENVIRONMENT: "github-hosted" }, ORIGIN);
     const settings = yargs(collectArgs(ORIGIN, flags)).parse().settings;
-    // Lighthouse CI appends its headless flag to the string, then Lighthouse splits it (`parseChromeFlags`).
     const yargsParser = createRequire(join(LIGHTHOUSE_DIR, "package.json"))("yargs-parser") as (
       text: string,
       options: unknown,
@@ -3516,7 +3443,6 @@ describe("answersOk", () => {
 });
 
 describe("waitForOk", () => {
-  /** A clock that moves only when a probe or a pause spends time. */
   function stalledServer(answersAfterMs = Number.POSITIVE_INFINITY) {
     let now = 0;
     const timeouts: number[] = [];
@@ -3525,7 +3451,6 @@ describe("waitForOk", () => {
       probe: async (_url: string, timeoutMs: number) => {
         timeouts.push(timeoutMs);
         if (now >= answersAfterMs) return true;
-        // Accepts the connection but never sends headers: the probe spends its whole timeout.
         now += timeoutMs;
         throw new Error("timed out");
       },
@@ -3544,7 +3469,6 @@ describe("waitForOk", () => {
     expect(Math.max(...server.timeouts)).toBe(5000);
     const short = stalledServer();
     expect(await waitForOk("http://127.0.0.1:8828/", 7, short.deps)).toBe(false);
-    // 5 s probe, 1 s pause, then a probe cut to the 1 s left.
     expect(short.timeouts).toEqual([5000, 1000]);
     expect(short.elapsed()).toBe(7000);
   });
@@ -3673,18 +3597,14 @@ describe("evaluatePage warn mode for the two runner-sensitive speed budgets", ()
 
   it("still fails every other check in warn mode: scores, CLS, server response, requests before LCP, image-led LCP, listing TBT and wrong run count", () => {
     const warn = { warnReason: "identical-to-base" as const };
-    // Listing TBT (under 50 ms) is NOT one of the two warn budgets.
     expect(evaluatePage(page("listing"), three("/uhmwpe-backpacks", { tbt: 50 }), undefined, warn).ok).toBe(false);
-    // Image-led LCP minus TTFB (under 300 ms) is NOT one of the two warn budgets.
     const slowBag = three("/bags/evergoods-civic-travel-bag-26l", {
       afterTtfb: [100, 100, 100],
       snippet: sketchSnippet,
       requests: bagRequests,
     });
     expect(evaluatePage(IMAGE_PAGE, slowBag, undefined, warn).ok).toBe(false);
-    // Missing LCP image on image-led page still fails.
     expect(evaluatePage(IMAGE_PAGE, three("/bags/evergoods-civic-travel-bag-26l"), undefined, warn).ok).toBe(false);
-    // Scores still fail.
     expect(evaluatePage(page("fabric note"), three("/fabrics/ultra", { performance: 0.94 }), undefined, warn).ok).toBe(
       false,
     );
@@ -3697,19 +3617,14 @@ describe("evaluatePage warn mode for the two runner-sensitive speed budgets", ()
     expect(
       evaluatePage(page("fabric note"), [readRun(badBp), readRun(badBp), readRun(badBp)], undefined, warn).ok,
     ).toBe(false);
-    // CLS still fails.
     expect(evaluatePage(page("fabric note"), three("/fabrics/ultra", { cls: 0.001 }), undefined, warn).ok).toBe(false);
-    // Server response still fails.
     expect(
       evaluatePage(page("fabric note"), three("/fabrics/ultra", { serverResponse: 100 }), undefined, warn).ok,
     ).toBe(false);
-    // Requests before LCP (count and kind) still fail.
     expect(
       evaluatePage(page("fabric note"), three("/fabrics/ultra", { renderBlocking: [SCRIPT] }), undefined, warn).ok,
     ).toBe(false);
-    // Wrong number of runs still fails.
     expect(evaluatePage(page("fabric note"), three("/fabrics/ultra").slice(0, 2), undefined, warn).ok).toBe(false);
-    // A warning alongside a real failure still fails overall and keeps both lists.
     const both = evaluatePage(
       page("fabric note"),
       three("/fabrics/ultra", { afterTtfb: [130], cls: 0.05 }),
@@ -3832,6 +3747,76 @@ describe("parseLighthouseArgs", () => {
     ]) {
       const res = parseLighthouseArgs(bad);
       expect(res.ok, bad.join(" ")).toBe(false);
+    }
+  });
+
+  it("accepts a trailing --shard=<i>/<n> alongside every valid mode and refuses malformed or repeated shards", () => {
+    expect(parseLighthouseArgs(["--shard=2/4"])).toEqual({
+      ok: true,
+      live: undefined,
+      warnReason: undefined,
+      baseSite: undefined,
+      shard: { index: 2, total: 4 },
+    });
+    expect(parseLighthouseArgs(["--warn-speed-budgets", "main", "--shard=1/4"])).toEqual({
+      ok: true,
+      live: undefined,
+      warnReason: "main",
+      baseSite: undefined,
+      shard: { index: 1, total: 4 },
+    });
+    expect(parseLighthouseArgs(["--base-site", "/tmp/base.json", "--base-root", "/tmp/base", "--shard=3/4"])).toEqual({
+      ok: true,
+      live: undefined,
+      warnReason: undefined,
+      baseSite: "/tmp/base.json",
+      baseRoot: "/tmp/base",
+      shard: { index: 3, total: 4 },
+    });
+    expect(
+      parseLighthouseArgs([
+        "--warn-speed-budgets",
+        "live",
+        "--base-url",
+        "https://example.com",
+        "--built",
+        BUILT,
+        "--shard=8/8",
+      ]),
+    ).toEqual({
+      ok: true,
+      live: "https://example.com",
+      built: BUILT,
+      warnReason: "live",
+      baseSite: undefined,
+      shard: { index: 8, total: 8 },
+    });
+
+    for (const bad of [
+      ["--shard"],
+      ["--shard="],
+      ["--shard=0/4"],
+      ["--shard=5/4"],
+      ["--shard=1/0"],
+      ["--shard=01/4"],
+      ["--shard=-1/4"],
+      ["--shard=1/4/2"],
+      ["--shard=a/b"],
+      ["--shard=1/4", "--shard=2/4"],
+      ["--shard=1/4", "--warn-speed-budgets", "main"],
+    ]) {
+      const res = parseLighthouseArgs(bad);
+      expect(res.ok, bad.join(" ")).toBe(false);
+    }
+  });
+
+  it("exits with 2 before loading Playwright on an empty or invalid --shard", () => {
+    const cli = fileURLToPath(new URL("../src/cli/lighthouse.ts", import.meta.url));
+    for (const flag of ["--shard=5/4", "--shard=16/16", "--shard=1/16"]) {
+      const res = spawnSync("bun", [cli, flag], { encoding: "utf8" });
+      expect(res.status, flag).toBe(2);
+      expect(res.stdout, flag).toBe("");
+      expect(res.stderr, flag).toMatch(/lighthouse/i);
     }
   });
 });
@@ -4211,8 +4196,8 @@ describe("paired speed-budget comparison against base (ADR-0017 amendment)", () 
   it("fails when over budget and 21 ms slower than base, and prints both medians and all ten values", () => {
     const target = page("fabric note");
     const first = three(target.path, { afterTtfb: [120] });
-    const pr = makeCompareRuns(target.path, [105, 110, 111, 115, 120], "afterTtfb"); // median 111
-    const base = makeCompareRuns(target.path, [85, 88, 90, 92, 95], "afterTtfb"); // median 90 (+21 ms)
+    const pr = makeCompareRuns(target.path, [105, 110, 111, 115, 120], "afterTtfb");
+    const base = makeCompareRuns(target.path, [85, 88, 90, 92, 95], "afterTtfb");
     const res = comparePageWithBase(target, first, pr, base);
     expect(res.ok).toBe(false);
     expect(res.warnings).toEqual([]);
@@ -4225,8 +4210,8 @@ describe("paired speed-budget comparison against base (ADR-0017 amendment)", () 
   it("warns when over budget and exactly 20 ms slower than base, printing both medians and all ten values", () => {
     const target = page("fabric note");
     const first = three(target.path, { afterTtfb: [120] });
-    const pr = makeCompareRuns(target.path, [105, 108, 110, 114, 118], "afterTtfb"); // median 110
-    const base = makeCompareRuns(target.path, [85, 88, 90, 92, 95], "afterTtfb"); // median 90 (+20 ms)
+    const pr = makeCompareRuns(target.path, [105, 108, 110, 114, 118], "afterTtfb");
+    const base = makeCompareRuns(target.path, [85, 88, 90, 92, 95], "afterTtfb");
     const res = comparePageWithBase(target, first, pr, base);
     expect(res.ok).toBe(true);
     expect(res.failures).toEqual([]);
@@ -4239,8 +4224,8 @@ describe("paired speed-budget comparison against base (ADR-0017 amendment)", () 
   it("passes when the PR median is under budget, even if more than 20 ms above base", () => {
     const target = page("fabric note");
     const first = three(target.path, { afterTtfb: [115] });
-    const pr = makeCompareRuns(target.path, [90, 94, 95, 97, 99], "afterTtfb"); // median 95 (< 100)
-    const base = makeCompareRuns(target.path, [60, 65, 70, 72, 74], "afterTtfb"); // median 70 (+25 ms)
+    const pr = makeCompareRuns(target.path, [90, 94, 95, 97, 99], "afterTtfb");
+    const base = makeCompareRuns(target.path, [60, 65, 70, 72, 74], "afterTtfb");
     const res = comparePageWithBase(target, first, pr, base);
     expect(res.ok).toBe(true);
     expect(res.failures).toEqual([]);
@@ -4253,13 +4238,13 @@ describe("paired speed-budget comparison against base (ADR-0017 amendment)", () 
   it("fails when exactly on the budget (100 ms LCP-TTFB or 50 ms TBT) and 21 ms slower than base", () => {
     const target = page("fabric note");
     const lcpFirst = three(target.path, { afterTtfb: [100] });
-    const lcpPr = makeCompareRuns(target.path, [98, 99, 100, 101, 102], "afterTtfb"); // median 100 (!pass)
-    const lcpBase = makeCompareRuns(target.path, [77, 78, 79, 80, 81], "afterTtfb"); // median 79 (+21 ms)
+    const lcpPr = makeCompareRuns(target.path, [98, 99, 100, 101, 102], "afterTtfb");
+    const lcpBase = makeCompareRuns(target.path, [77, 78, 79, 80, 81], "afterTtfb");
     expect(comparePageWithBase(target, lcpFirst, lcpPr, lcpBase).ok).toBe(false);
 
     const tbtFirst = three(target.path, { tbt: 50 });
-    const tbtPr = makeCompareRuns(target.path, [48, 49, 50, 51, 52], "tbt"); // median 50 (!pass)
-    const tbtBase = makeCompareRuns(target.path, [27, 28, 29, 30, 31], "tbt"); // median 29 (+21 ms)
+    const tbtPr = makeCompareRuns(target.path, [48, 49, 50, 51, 52], "tbt");
+    const tbtBase = makeCompareRuns(target.path, [27, 28, 29, 30, 31], "tbt");
     expect(comparePageWithBase(target, tbtFirst, tbtPr, tbtBase).ok).toBe(false);
   });
 
@@ -4299,14 +4284,13 @@ describe("paired speed-budget comparison against base (ADR-0017 amendment)", () 
     const target = page("fabric note");
     const first = three(target.path, { afterTtfb: [120], cls: 0.02 });
     const pr = makeCompareRuns(target.path, [108, 109, 110, 111, 112], "afterTtfb");
-    const base = makeCompareRuns(target.path, [98, 99, 100, 101, 102], "afterTtfb"); // +10 ms -> warns
+    const base = makeCompareRuns(target.path, [98, 99, 100, 101, 102], "afterTtfb");
     const res = comparePageWithBase(target, first, pr, base);
     expect(res.ok).toBe(false);
     expect(res.warnings).toHaveLength(1);
     expect(res.failures).toHaveLength(1);
     expect(res.failures[0]).toContain("cumulative layout shift");
 
-    // Listing TBT is non-warnable; even if LCP-TTFB passes in comparison, listing TBT still fails.
     const listing = page("listing");
     const listingFirst = three(listing.path, { afterTtfb: [120], tbt: 55 });
     const listingPr = makeCompareRuns(listing.path, [80, 82, 85, 86, 88], "afterTtfb");
@@ -4420,7 +4404,6 @@ describe("diagnoseCollectFailure and collectFailureLines", () => {
       "Run #1...done.",
       "Run #2...failed!",
       "Error: Lighthouse failed with exit code 1",
-      // Lines after failure in stderr must not inflate finished-load count or overwrite the page.
       "Run #99...done.",
       `Running Lighthouse 3 time(s) on ${ORIGIN}/`,
       '{\n  "runtimeError": {\n    "code": "NO_FCP",\n    "message": "The page did not paint any content. (NO_FCP)"\n  }\n}',
@@ -4428,7 +4411,6 @@ describe("diagnoseCollectFailure and collectFailureLines", () => {
     expect(diagnoseCollectFailure(noFcpLog, LIGHTHOUSE_PAGES)).toBe(
       "NO_FCP on fabric note (/fabrics/ultra) (4 load(s) finished)",
     );
-    // Two-arg call (as shadow.ts uses) prints the same classified line in CI without raw log text.
     expect(collectFailureLines(noFcpLog, { GITHUB_ACTIONS: "true" })).toEqual([
       "lighthouse: collect failed: NO_FCP on fabric note (/fabrics/ultra) (4 load(s) finished)",
       "lighthouse: Lighthouse CI's output is not printed in CI, as it names URLs the measured site controls; it stays in lhci.log in the reports folder",
@@ -4498,7 +4480,6 @@ describe("diagnoseCollectFailure and collectFailureLines", () => {
     ].join("\n");
     expect(diagnoseCollectFailure(withQuery, LIGHTHOUSE_PAGES)).toBe("NO_FCP (0 load(s) finished)");
     expect(diagnoseCollectFailure("")).toBe("unrecognised (0 load(s) finished)");
-    // Oversized log keeps both early stdout counts/page and late stderr error.
     const oversized = [
       `Running Lighthouse 3 time(s) on ${ORIGIN}/bags`,
       "Run #1...done.",

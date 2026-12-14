@@ -1,5 +1,3 @@
-// The guarded reader for repository input (35 r9, P1): regular files only, no link anywhere below the repository
-// root, nothing outside the approved folder, and never more than the cap read.
 import {
   linkSync,
   mkdirSync,
@@ -21,7 +19,6 @@ afterEach(() => {
   for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
 });
 
-/** A repository in the system temp folder (under /var, itself a link to /private/var on macOS). */
 function repo(files: Record<string, string> = {}): string {
   const root = mkdtempSync(join(tmpdir(), "cj-repo-read-"));
   roots.push(root);
@@ -52,7 +49,6 @@ describe("inputReader", () => {
   });
 
   it("works when the repository itself sits under a linked system folder", () => {
-    // tmpdir() on macOS is under /var, a link to /private/var: only links below the root count.
     const root = repo({ "data/a.yaml": "x\n" });
     expect(inputReader(root, "data").read("a.yaml")).toBe("x\n");
   });
@@ -201,7 +197,6 @@ describe("inputReader refuses a file swapped between the check and the open (35 
   });
 
   it("refuses the same file reached through a folder that became a link", () => {
-    // The inode still matches, and the platform says nothing of the descriptor: only the folder check catches it.
     const root = repo({ "data/bags/sources.yaml": "checked: 1\n" });
     const data = inputReader(root, "data", {
       descriptorPath: () => undefined,

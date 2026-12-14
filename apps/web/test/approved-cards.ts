@@ -240,7 +240,6 @@ export function approvedCardTests(build: () => Promise<{ sources: Map<string, st
       for (const [version, listingRows] of Object.entries(card.panes)) {
         const bagRows = bag.panes[version];
         const expected = checklistByBag[slug]?.[version] ?? {};
-        // The exact labels and scoped credits are a tripwire for source-data changes.
         for (const [surface, rows] of [
           ["listing", listingRows],
           ["bag", bagRows],

@@ -1,4 +1,3 @@
-/** T5, added for security review r2 (P3): a hanging Wrangler child is killed. No real waits: the timer is injected. */
 import { describe, expect, test } from "vitest";
 import { spawnProcess } from "../src/runner.ts";
 

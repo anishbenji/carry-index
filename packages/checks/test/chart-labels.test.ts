@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { chartReferenceLabelFindings } from "../src/chart-labels.ts";
 
-/** A page with one inline chart holding `inner`. */
 const page = (inner: string) =>
   `<!DOCTYPE html><html><body><p>Weighs 1.2 kg</p><svg class="chart" role="img" viewBox="0 0 10 10">${inner}</svg></body></html>`;
 
@@ -74,7 +73,6 @@ describe("chartReferenceLabelFindings", () => {
   });
 
   it("decodes entities before it collapses spaces, so an encoded narrow space reads as the page shows it", () => {
-    // The listing writes its half-pound ticks with a raw U+202F; the same tick written as an entity is the same label.
     const html = page(
       "<text>1.5&#8239;lb</text><text>1.5&#x202f;lb</text><text>1.5 lb</text><text>1.3&#x202F;lb</text>",
     );

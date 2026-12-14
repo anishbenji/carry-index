@@ -1,4 +1,3 @@
-/** T7, added for security review r2 (P3): Cloudflare API calls time out. No real waits: the timer is injected. */
 import { describe, expect, test } from "vitest";
 import type { Fetch } from "../src/check3.ts";
 import { checkLive, withTimeout } from "../src/check3.ts";

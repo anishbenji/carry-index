@@ -1,8 +1,3 @@
-/**
- * Every gate command checks each sealed redirect against the sealed pages (R2): a rule may not hide something the site
- * serves, and it must lead to a built page. The seal's own `_redirects` rules are tested in `sol-r2-redirects.test.ts`
- * and `sol-r3-redirects.test.ts`.
- */
 import { afterEach, describe, expect, test } from "vitest";
 import { main } from "../src/cli.ts";
 import { NOT_FOUND_PROBE, redirectProblems } from "../src/redirects.ts";

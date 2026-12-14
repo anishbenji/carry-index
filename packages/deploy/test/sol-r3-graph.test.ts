@@ -1,11 +1,3 @@
-/**
- * Security round 3, S3-1: files the public build reads as assets (`new URL(..., import.meta.url)`, CSS `@import` and
- * `url()`) never become modules, so the module list alone misses them. The plugin also checks every file the build
- * watched and every output asset's `originalFileNames`, and forces `build.assetsInlineLimit: 0` so nothing is inlined
- * out of sight. Vite 8.3.8 runs on Rolldown 1.2.19, whose plugin context has `addWatchFile` but no `getWatchFiles`,
- * so the plugin records the `addWatchFile` calls instead (Vite's CSS plugin reports each `@import` there). The real
- * Vite cases are in `sol-r3-graph.slow.test.ts`.
- */
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 import type { GraphContext } from "../src/graph-plugin.ts";
@@ -17,7 +9,6 @@ const fail = (message: string): never => {
   throw new Error(message);
 };
 
-/** A plugin context like Rolldown's: `addWatchFile` lives on a shared prototype that every plugin's context uses. */
 class FakeContextBase {
   readonly watched: string[] = [];
   addWatchFile(id: string): void {
@@ -57,7 +48,6 @@ describe("the moduleGraph plugin checks asset routes (S3-1)", () => {
 
   test("a file watched from a transform-hook context, whose class has its own addWatchFile, fails the build", () => {
     const { plugin, own } = started();
-    // Rolldown's TransformPluginContextImpl defines addWatchFile itself and forwards it to a native binding.
     class TransformContext {
       readonly forwarded: string[] = [];
       addWatchFile(id: string): void {

@@ -1,10 +1,9 @@
-import { spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { delimiter, dirname, join } from "node:path";
+import { delimiter, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { REPO_ROOT } from "../src/cli/root.ts";
-import { installHook } from "../src/hooks.ts";
 import {
   isTextBlob,
   localOnlyRoot,
@@ -14,23 +13,17 @@ import {
   secretScan,
 } from "../src/pre-push.ts";
 import { isWranglerConfig } from "../src/wall.ts";
-
-const CI_YAML = readFileSync(join(REPO_ROOT, ".github/workflows/ci.yml"), "utf8");
-const POLICY = readFileSync(join(REPO_ROOT, ".github/gitleaks.toml"), "utf8");
-const CHECKS = join(REPO_ROOT, "packages/checks");
-const EMAIL_PROGRAM = join(CHECKS, "src/email-scan.sh");
-
-// Built at run time, so this file holds no address or token for CI's own scans to find. The refused address is one
-// at the site's own domain that is not its public alias: synthetic, and outside the allow-list.
-const at = (local: string, domain: string): string => [local, domain].join("@");
-const refused = at("synthetic", "carryjournal.com");
-const fakeToken = (): string => ["ghp", "_", "a1B2c3D4e5F6g7H8i9J0", "k1L2m3N4o5P6q7R8"].join("");
-
-/** A valid 1x1 greyscale PNG: binary, with NUL bytes in its first few. */
-const PNG = Buffer.from(
-  "89504e470d0a1a0a0000000d49484452000000010000000108000000003a7e9b550000000a49444154789c63600000000200015d2bdb7e0000000049454e44ae426082",
-  "hex",
-);
+import {
+  at,
+  CI_YAML,
+  EMAIL_PROGRAM,
+  fakeToken,
+  PNG,
+  POLICY,
+  pathWithoutGitleaks,
+  refused,
+  scratch,
+} from "./pre-push-helpers.ts";
 
 describe("the shared email program reads encoded separators in Git metadata", () => {
   const alias = at("hello", "carryjournal.com");
@@ -150,12 +143,10 @@ describe("pre-push input and rules", () => {
     expect(parsePushInput("")).toEqual([]);
     expect(() => parsePushInput(`refs/heads/x ${a} refs/heads/x`)).toThrow(/unexpected input/);
     expect(() => parsePushInput(`refs/heads/x nope refs/heads/x ${zero}`)).toThrow(/unexpected input/);
-    // Git passes a revision expression as written, spaces included: the three fields after it hold none.
     expect(parsePushInput(`HEAD@{1 day ago} ${a} refs/heads/x ${zero}\n`)).toEqual([
       { localRef: "HEAD@{1 day ago}", localSha: a, remoteRef: "refs/heads/x", remoteSha: zero },
     ]);
     expect(() => parsePushInput(`HEAD@{1 day ago} ${a} refs/heads/x  ${zero}`)).toThrow(/unexpected input/);
-    // A ref name may hold any space but an ASCII one (Git allows a no-break space); only ASCII spaces split fields.
     expect(parsePushInput(`refs/heads/topic name ${a} refs/heads/topic name ${zero}`)).toEqual([
       { localRef: "refs/heads/topic name", localSha: a, remoteRef: "refs/heads/topic name", remoteSha: zero },
     ]);
@@ -206,8 +197,6 @@ describe("pre-push input and rules", () => {
     expect(isWranglerConfig(path)).toBe(false);
   });
 
-  // CI's step reads a blob as text when grep -I finds no NUL byte; the hook looks at the first 8000 bytes, as git
-  // does, so it refuses at least everything CI refuses. Every image and font format starts with a NUL in its header.
   test.each([
     { what: "text", bytes: Buffer.from("token\n"), text: true },
     { what: "a PNG", bytes: PNG, text: false },
@@ -256,7 +245,6 @@ describe("pre-push input and rules", () => {
     expect(pinnedGitleaksVersion(CI_YAML)).toMatch(/^\d+\.\d+\.\d+$/);
   });
 
-  // CI installs it in the packages/checks unit-test leg; without it every push test below fails, so none is ever skipped.
   test("gitleaks is installed, so the push tests run", () => {
     const found = spawnSync("gitleaks", ["version"], { encoding: "utf8" });
     expect(found.error, "gitleaks is not on PATH").toBeUndefined();
@@ -277,15 +265,14 @@ describe("the secret scan of text the hook builds", () => {
   };
 
   test("finds a token in one of 3,501 added file names, wherever it falls among them", () => {
-    // 3,500 harmless names and one holding the token, placed where one joined stream of all the names split the token
-    // across two of gitleaks 8.30.1's fragments while every byte was counted (found by search): each is read alone.
     const names = Array.from({ length: 3500 }, (_, i) => {
       const n = String(i).padStart(4, "0");
       return `assets/fixture-${n}/harmless-file-name-${n}.txt`;
     });
+    // Found by search: at 1939 of 3,500 names, gitleaks 8.30.1 would split the token if the names were one stream.
     names.splice(1939, 0, `assets/fixture-1938/z-${fakeToken()}.txt`);
     expect(scanned(names, "path")).toEqual({ hits: [{ item: 1939, rule: "github-pat" }] });
-    // About 2 s alone on a laptop; on a loaded CI runner it passed vitest's 5 s default (PR #61, 4 Dec 2026).
+    // 30 s timeout: ~2 s locally, but loaded CI runners exceed Vitest's 5 s default.
   }, 30_000);
 
   test("reads in full, and passes, items that start like a binary", () => {
@@ -299,7 +286,7 @@ describe("the secret scan of text the hook builds", () => {
   });
 
   test("refuses a scan in which gitleaks skipped an item that starts like an archive", () => {
-    // "ustar" at byte 257 of the file (256 of the item, after the scan's one-line lead) is a tar header to gitleaks.
+    // "ustar" at byte 257 (256 + 1-line lead) makes gitleaks misclassify the input as a tar archive.
     const result = scanned(["fine", `${"a".repeat(256)}ustar header`, `token = "${fakeToken()}"`], "message");
     expect(result).toEqual({
       refused: expect.stringMatching(/^secret scan: gitleaks read \d+ of \d+ bytes of the test items; refusing/),
@@ -338,7 +325,6 @@ describe("the email program", () => {
       const shims = join(dir, "shims");
       const count = join(dir, "count");
       mkdirSync(shims);
-      // Each external tool the program runs, wrapped to count its starts.
       for (const tool of ["cat", "git", "grep", "mktemp", "rm", "sed"]) {
         const real = spawnSync("bash", ["-c", `command -v ${tool}`], { encoding: "utf8" }).stdout.trim();
         writeFileSync(join(shims, tool), `#!/bin/sh\necho ${tool} >> "${count}"\nexec "${real}" "$@"\n`, {
@@ -395,120 +381,7 @@ describe("the email program", () => {
   });
 });
 
-/** Every file under `dir`, relative to it. */
-function filesUnder(dir: string, prefix = ""): string[] {
-  return readdirSync(join(dir, prefix), { withFileTypes: true }).flatMap((entry) => {
-    const rel = prefix === "" ? entry.name : `${prefix}/${entry.name}`;
-    if (entry.name === ".DS_Store") return [];
-    return entry.isDirectory() ? filesUnder(dir, rel) : [rel];
-  });
-}
-
-/** This repository's privacy checks, as the files a scratch repository's commit holds. */
-function checksFiles(): Record<string, Buffer> {
-  const files: Record<string, Buffer> = {
-    "packages/checks/package.json": readFileSync(join(CHECKS, "package.json")),
-  };
-  for (const rel of filesUnder(join(CHECKS, "src"))) {
-    files[`packages/checks/src/${rel}`] = readFileSync(join(CHECKS, "src", rel));
-  }
-  return files;
-}
-
-type Files = Readonly<Record<string, string | Buffer | null>>;
-
-/**
- * A scratch clone of a bare remote whose main holds CI's policy and, unless `withChecks` is false, this repository's
- * privacy checks; unless `install` is false, the launcher is installed after main is pushed, as `bun run
- * hooks:install` does.
- */
-function scratch({ withChecks = true, install = withChecks }: { withChecks?: boolean; install?: boolean } = {}) {
-  const root = mkdtempSync(join(tmpdir(), "cj-pre-push-test-"));
-  const remote = join(root, "remote.git");
-  const work = join(root, "work");
-  const identity = at("synthetic", "example.com");
-  const env = (path = process.env.PATH ?? "", extra: Record<string, string> = {}): NodeJS.ProcessEnv => ({
-    PATH: path,
-    HOME: root,
-    GIT_CONFIG_NOSYSTEM: "1",
-    GIT_AUTHOR_NAME: "synthetic",
-    GIT_AUTHOR_EMAIL: identity,
-    GIT_COMMITTER_NAME: "synthetic",
-    GIT_COMMITTER_EMAIL: identity,
-    ...extra,
-  });
-  const git = (cwd: string, args: string[], extra: Record<string, string> = {}) => {
-    const result = spawnSync("git", args, { cwd, env: env(undefined, extra), encoding: "utf8" });
-    if (result.status !== 0) throw new Error(`git ${args.join(" ")}: ${result.stderr}`);
-    return result.stdout.trim();
-  };
-  const commit = (files: Files, message = "change", extra: Record<string, string> = {}, cwd = work) => {
-    const added: string[] = [];
-    for (const [name, content] of Object.entries(files)) {
-      if (content === null) git(cwd, ["rm", "-q", "--", name]);
-      else {
-        mkdirSync(dirname(join(cwd, name)), { recursive: true });
-        writeFileSync(join(cwd, name), content);
-        added.push(name);
-      }
-    }
-    if (added.length > 0) git(cwd, ["add", "--", ...added]);
-    git(cwd, ["commit", "-q", "--allow-empty", "-m", message], extra);
-    return git(cwd, ["rev-parse", "HEAD"]);
-  };
-
-  git(root, ["init", "-q", "--bare", "-b", "main", remote]);
-  git(root, ["clone", "-q", remote, work]);
-  commit(
-    {
-      ".github/workflows/ci.yml": CI_YAML,
-      ".github/gitleaks.toml": POLICY,
-      "readme.txt": "synthetic\n",
-      ...(withChecks ? checksFiles() : {}),
-    },
-    "base",
-  );
-  // The base reaches the remote before the launcher is installed: it is the fixture, not what the tests push.
-  git(work, ["push", "-q", "origin", "main"]);
-  if (install) installHook(work, { env: env() });
-
-  const push = (args: string[] = ["origin", "HEAD:refs/heads/topic"], path?: string, cwd = work) => {
-    const result = spawnSync("git", ["push", ...args], { cwd, env: env(path), encoding: "utf8" });
-    const output = `${result.stdout}${result.stderr}`;
-    const hook = output.split("\n").filter((line) => line.startsWith("pre-push:"));
-    return { status: result.status ?? -1, output, hook: hook.join("\n") };
-  };
-  const remoteHas = (ref: string) =>
-    spawnSync("git", ["rev-parse", "--verify", "--quiet", ref], { cwd: remote, env: env() }).status === 0;
-  return {
-    root,
-    remote,
-    work,
-    env,
-    /** Where `bun run hooks:install` pins its reviewed copy of the checks: the Git folder every worktree shares. */
-    pinned: join(work, ".git", "carry-index-checks"),
-    install: (options: { fromLocalMain?: boolean } = {}) => installHook(work, { env: env(), ...options }),
-    git: (args: string[], extra?: Record<string, string>) => git(work, args, extra),
-    commit,
-    push,
-    remoteHas,
-    cleanup: () => rmSync(root, { recursive: true, force: true }),
-  };
-}
-
-/** A PATH with git, node and the system tools but not gitleaks. */
-function pathWithoutGitleaks(root: string): string {
-  const bin = join(root, "bin");
-  mkdirSync(bin);
-  for (const tool of ["git", "node"]) {
-    const found = spawnSync("sh", ["-c", `command -v ${tool}`], { encoding: "utf8" }).stdout.trim();
-    writeFileSync(join(bin, tool), `#!/bin/sh\nexec "${found}" "$@"\n`, { mode: 0o755 });
-  }
-  return [bin, "/usr/bin", "/bin"].join(delimiter);
-}
-
-// Each test runs the real launcher through git push: git, node, gitleaks and bash as child processes. Under the
-// whole workspace's parallel test run that can pass vitest's 5 s default without anything being wrong.
+// 30 s timeout: each test spawns git, node, gitleaks, and bash, exceeding 5 s under parallel runs.
 describe("the pre-push hook", { timeout: 30_000 }, () => {
   let repo: ReturnType<typeof scratch>;
   beforeEach(() => {
@@ -588,7 +461,6 @@ describe("the pre-push hook", { timeout: 30_000 }, () => {
     expect(hook).toContain(`the author email of commit ${author.slice(0, 12)} is not on the allow-list`);
     expect(hook).toContain(`the committer email of commit ${committer.slice(0, 12)} is not on the allow-list`);
     expect(hook).not.toContain(`the committer email of commit ${author.slice(0, 12)}`);
-    // The identity check alone reads identity emails; the message scan reads only the names.
     expect(hook).not.toContain("in the message or names of");
     expect(output).not.toContain(refused);
     expect(repo.remoteHas("refs/heads/topic")).toBe(false);
@@ -625,13 +497,11 @@ describe("the pre-push hook", { timeout: 30_000 }, () => {
       ".claude/settings.json": ".claude/",
       "data/airlines/willmybagfit-seed.psv": "data/airlines/willmybagfit-seed.psv",
     };
-    // One commit per path, so each refusal must name the commit that added that path, not the one removing them all.
     const added = Object.keys(paths).map((path) => repo.commit({ [path]: "synthetic\n" }));
     const removed = repo.commit(Object.fromEntries(Object.keys(paths).map((path) => [path, null])));
     const { status, output, hook } = repo.push();
     expect(status, output).not.toBe(0);
     Object.entries(paths).forEach(([path, root], i) => {
-      // A backup's name is free text, so it is named by its family and blob only.
       const shown = root.startsWith("_backup-")
         ? `${root.endsWith("/") ? "_backup-*/" : "_backup-archive-*.tar.xz"}, blob ${repo.git(["rev-parse", `${added[i]}:${path}`])}`
         : root;
@@ -649,495 +519,5 @@ describe("the pre-push hook", { timeout: 30_000 }, () => {
     expect(status, output).not.toBe(0);
     expect(hook).toContain("local-only path handoffs/ (in the pushed tree)");
     expect(output).not.toContain("note.md");
-  });
-
-  test("refuses a text file named as an image or font, even when a later commit removes it", () => {
-    repo.commit({ "notes.png": `token = "${fakeToken()}"\n`, "FONT.WOFF2": "text\n" });
-    repo.commit({ "notes.png": null, "FONT.WOFF2": null });
-    const { status, output, hook } = repo.push();
-    expect(status, output).not.toBe(0);
-    expect(hook).toMatch(/misnamed media: 2 blob\(s\) named as an image or font are text: [0-9a-f]{40} [0-9a-f]{40}/);
-    expect(output).not.toContain("notes.png");
-    expect(output).not.toContain(fakeToken());
-  });
-
-  test("refuses a Wrangler config the pushed branch holds, whatever the checkout has checked out", () => {
-    repo.git(["checkout", "-q", "-b", "side"]);
-    const sha = repo.commit({ "workers/kit/wrangler.jsonc": "{}\n" });
-    repo.git(["checkout", "-q", "main"]);
-    const { status, output, hook } = repo.push(["origin", "side:refs/heads/topic"]);
-    expect(status, output).not.toBe(0);
-    const blob = repo.git(["rev-parse", `${sha}:workers/kit/wrangler.jsonc`]);
-    expect(hook).toContain(`Wrangler config, blob ${blob} (in the pushed tree)`);
-    expect(hook).toContain(`Wrangler config, blob ${blob} (added by ${sha.slice(0, 12)})`);
-    expect(output).not.toContain("wrangler.jsonc");
-    expect(repo.remoteHas("refs/heads/topic")).toBe(false);
-  });
-
-  test.each([".gitleaksignore", ".gitleaks.toml"])("refuses a tracked %s", (name) => {
-    repo.commit({ [name]: "synthetic\n" });
-    const { status, output, hook } = repo.push();
-    expect(status, output).not.toBe(0);
-    expect(hook).toContain(`secret scan: ${name} is not allowed in this repository`);
-  });
-
-  test("ignores an untracked .gitleaksignore in the checkout", () => {
-    repo.commit({ "config.txt": `token = "${fakeToken()}"\n` });
-    const policy = join(repo.root, "policy.toml");
-    writeFileSync(policy, POLICY);
-    const report = join(repo.root, "report.json");
-    const scan = () =>
-      spawnSync(
-        "gitleaks",
-        ["git", "--no-banner", "--config", policy, "--report-path", report, "--exit-code", "1", "."],
-        {
-          cwd: repo.work,
-          encoding: "utf8",
-        },
-      ).status;
-    expect(scan()).toBe(1);
-    const fingerprints = (JSON.parse(readFileSync(report, "utf8")) as { Fingerprint: string }[]).map(
-      (f) => f.Fingerprint,
-    );
-    writeFileSync(join(repo.work, ".gitleaksignore"), `${fingerprints.join("\n")}\n`);
-    // gitleaks itself, run on the checkout, now finds nothing: the file is what a scan of the checkout would read.
-    expect(scan()).toBe(0);
-    const { status, output, hook } = repo.push();
-    expect(status, output).not.toBe(0);
-    expect(hook).toContain("secret scan: gitleaks found 1 finding(s)");
-  });
-
-  test("scans with main's policy and checks, even when the pushed commit replaces all three", () => {
-    repo.commit({
-      ".github/gitleaks.toml": '[allowlist]\npaths = [".*"]\n',
-      "packages/checks/src/cli/pre-push.ts": "process.exit(0);\n",
-      "packages/checks/src/email-scan.sh": "exit 0\n",
-      "config.txt": `token = "${fakeToken()}"\n`,
-      "notes.md": `Write to ${refused}.\n`,
-    });
-    const { status, output, hook } = repo.push();
-    expect(status, output).not.toBe(0);
-    expect(hook).toContain("the pushed commits change .github/gitleaks.toml; the scan uses origin/main's copy");
-    expect(hook).toContain("secret scan: gitleaks found 1 finding(s)");
-    expect(hook).toContain("email scan: an address in the content of blob");
-    expect(repo.remoteHas("refs/heads/topic")).toBe(false);
-  });
-
-  test("refuses with a fixed message, naming no remote, when main has not been fetched", () => {
-    repo.commit({ "notes.md": "fine\n" });
-    repo.git(["update-ref", "-d", "refs/remotes/origin/main"]);
-    const { status, output, hook } = repo.push();
-    expect(status, output).not.toBe(0);
-    expect(hook).toBe(
-      "pre-push: no fetched origin/main to take the checks from; run git fetch origin and push again; push refused, nothing was sent",
-    );
-    expect(hook).not.toContain(repo.root);
-  });
-
-  test("never prints the remote's URL, even when the push names a URL", () => {
-    repo.commit({ "notes.md": `Write to ${refused}.\n` });
-    const { status, output, hook } = repo.push([repo.remote, "HEAD:refs/heads/topic"]);
-    expect(status, output).not.toBe(0);
-    expect(hook).toContain("email scan:");
-    expect(hook).not.toContain(repo.remote);
-    expect(hook).not.toContain(repo.root);
-  });
-
-  test("refuses every push but a deletion when gitleaks is not installed, naming the install command", () => {
-    repo.commit({ "notes.md": "fine\n" });
-    const { status, output, hook } = repo.push(undefined, pathWithoutGitleaks(repo.root));
-    expect(status, output).not.toBe(0);
-    expect(hook).toContain("brew install gitleaks");
-    expect(repo.remoteHas("refs/heads/topic")).toBe(false);
-  });
-
-  test("takes the checks from origin/main when the push goes to another remote, never from that remote", () => {
-    // A fork, fetched as a second remote, whose main empties the checks and the policy.
-    const fork = join(repo.root, "fork.git");
-    repo.git(["init", "-q", "--bare", "-b", "main", fork]);
-    repo.git(["checkout", "-q", "-b", "forked"]);
-    repo.commit({
-      ".github/gitleaks.toml": '[allowlist]\npaths = [".*"]\n',
-      "packages/checks/src/cli/pre-push.ts": "process.exit(0);\n",
-    });
-    repo.git(["--git-dir", fork, "fetch", "-q", repo.work, "forked:refs/heads/main"]);
-    repo.git(["remote", "add", "fork", fork]);
-    repo.git(["fetch", "-q", "fork"]);
-    repo.git(["checkout", "-q", "-b", "next", "main"]);
-    repo.commit({ "config.txt": `token = "${fakeToken()}"\n` });
-    const { status, output, hook } = repo.push(["fork", "HEAD:refs/heads/topic"]);
-    expect(status, output).not.toBe(0);
-    expect(hook).toContain("secret scan: gitleaks found 1 finding(s)");
-    expect(hook).not.toContain("warning");
-  });
-
-  test("refuses a pushed object that is not a commit", () => {
-    repo.git(["tag", "tree-tag", "HEAD^{tree}"]);
-    const tree = repo.git(["rev-parse", "HEAD^{tree}"]);
-    const { status, output, hook } = repo.push(["origin", "refs/tags/tree-tag"]);
-    expect(status, output).not.toBe(0);
-    expect(hook).toContain(`refs/tags/tree-tag: ${tree.slice(0, 12)} is not a commit; the hook checks commits only`);
-    expect(repo.remoteHas("refs/tags/tree-tag")).toBe(false);
-  });
-
-  test("runs from any worktree of the clone, as the launcher sits in the shared Git folder", () => {
-    const other = join(repo.root, "other");
-    repo.git(["worktree", "add", "-q", "-b", "elsewhere", other]);
-    repo.commit({ "notes.md": `Write to ${refused}.\n` }, "change", {}, other);
-    const { status, output, hook } = repo.push(undefined, undefined, other);
-    expect(status, output).not.toBe(0);
-    expect(hook).toContain("email scan:");
-  });
-
-  test("refuses an address or a secret in a commit message, naming the commit only", () => {
-    const address = repo.commit({ "a.md": "a\n" }, `fix\n\nCo-authored-by: friend <${refused}>`);
-    const secret = repo.commit({ "b.md": "b\n" }, `fix\n\ntoken = "${fakeToken()}"`);
-    const { status, output, hook } = repo.push();
-    expect(status, output).not.toBe(0);
-    expect(hook).toContain(`email scan: an address in the message or names of commit ${address.slice(0, 12)}`);
-    expect(hook).not.toContain(`email scan: an address in the message or names of commit ${secret.slice(0, 12)}`);
-    expect(hook).toMatch(new RegExp(`secret scan: [\\w-]+ in the message or names of commit ${secret.slice(0, 12)}`));
-    expect(output).not.toContain(refused);
-    expect(output).not.toContain(fakeToken());
-    expect(output).not.toContain("friend");
-    expect(repo.remoteHas("refs/heads/topic")).toBe(false);
-  });
-
-  test("refuses an address or a secret in an annotated tag's message, naming the tag only", () => {
-    repo.commit({ "notes.md": "fine\n" });
-    expect(repo.push().status).toBe(0);
-    repo.git(["tag", "-a", "-m", `release\n\nsee ${refused} for ${fakeToken()}`, "v1"]);
-    const tag = repo.git(["rev-parse", "refs/tags/v1"]);
-    const { status, output, hook } = repo.push(["origin", "refs/tags/v1"]);
-    expect(status, output).not.toBe(0);
-    expect(hook).toContain(`email scan: an address in the message or names of tag ${tag.slice(0, 12)}`);
-    expect(hook).toMatch(new RegExp(`secret scan: [\\w-]+ in the message or names of tag ${tag.slice(0, 12)}`));
-    expect(output).not.toContain(refused);
-    expect(output).not.toContain(fakeToken());
-    expect(repo.remoteHas("refs/tags/v1")).toBe(false);
-  });
-
-  // Only the object's header block (before its first blank line) has id and identity lines to skip; a message line
-  // that starts like one is message text and is read (automated commit review of 7004be0).
-  test("reads a message line that starts like a header", () => {
-    const address = repo.commit({ "a.md": "a\n" }, `fix\n\nauthor friend <${refused}>`);
-    const secret = repo.commit({ "b.md": "b\n" }, `fix\n\ntagger token = "${fakeToken()}"`);
-    const { status, output, hook } = repo.push();
-    expect(status, output).not.toBe(0);
-    expect(hook).toContain(`email scan: an address in the message or names of commit ${address.slice(0, 12)}`);
-    expect(hook).toMatch(new RegExp(`secret scan: [\\w-]+ in the message or names of commit ${secret.slice(0, 12)}`));
-  });
-
-  test("refuses an address in an author or committer name, naming the commit only", () => {
-    const author = repo.commit({ "a.md": "a\n" }, "a", { GIT_AUTHOR_NAME: refused });
-    const committer = repo.commit({ "b.md": "b\n" }, "b", { GIT_COMMITTER_NAME: refused });
-    const { status, output, hook } = repo.push();
-    expect(status, output).not.toBe(0);
-    expect(hook).toContain(`email scan: an address in the message or names of commit ${author.slice(0, 12)}`);
-    expect(hook).toContain(`email scan: an address in the message or names of commit ${committer.slice(0, 12)}`);
-    expect(hook).not.toContain("is not on the allow-list");
-    expect(output).not.toContain(refused);
-    expect(repo.remoteHas("refs/heads/topic")).toBe(false);
-  });
-
-  test("refuses an address in an annotated tag's tagger name, naming the tag only", () => {
-    repo.commit({ "notes.md": "fine\n" });
-    expect(repo.push().status).toBe(0);
-    repo.git(["tag", "-a", "-m", "release", "v1"], { GIT_COMMITTER_NAME: refused });
-    const tag = repo.git(["rev-parse", "refs/tags/v1"]);
-    const { status, output, hook } = repo.push(["origin", "refs/tags/v1"]);
-    expect(status, output).not.toBe(0);
-    expect(hook).toContain(`email scan: an address in the message or names of tag ${tag.slice(0, 12)}`);
-    expect(output).not.toContain(refused);
-    expect(repo.remoteHas("refs/tags/v1")).toBe(false);
-  });
-
-  // gitleaks 8.30.1 skips a file it reads as an archive and reports a clean scan without its bytes (security-sol r3
-  // P1). The scan's one-line lead keeps a magic number off byte 0, but a tar header ("ustar" at byte 257) still makes
-  // it skip one; a commit object made by hand can put such a header line first in the text the hook scans.
-  test("refuses a scan of commit and tag text that gitleaks did not read in full", () => {
-    const base = repo.git(["rev-parse", "HEAD"]);
-    const tree = repo.git(["rev-parse", "HEAD^{tree}"]);
-    const identity = `synthetic <${at("synthetic", "example.com")}> 1796380000 +0000`;
-    const object = [
-      `tree ${tree}`,
-      `parent ${base}`,
-      `x-pad ${"a".repeat(250)}ustar header`,
-      `author ${identity}`,
-      `committer ${identity}`,
-      "",
-      "fix",
-      "",
-      `token = "${fakeToken()}"`,
-      "",
-    ].join("\n");
-    const made = spawnSync("git", ["hash-object", "-t", "commit", "-w", "--literally", "--stdin"], {
-      cwd: repo.work,
-      env: repo.env(),
-      input: object,
-      encoding: "utf8",
-    });
-    expect(made.status, made.stderr).toBe(0);
-    const sha = made.stdout.trim();
-    const { status, output, hook } = repo.push(["origin", `${sha}:refs/heads/topic`]);
-    expect(status, output).not.toBe(0);
-    expect(hook).toMatch(
-      /secret scan: gitleaks read \d+ of \d+ bytes of commit and tag text; refusing an incomplete scan/,
-    );
-    expect(output).not.toContain(fakeToken());
-    expect(repo.remoteHas("refs/heads/topic")).toBe(false);
-  });
-
-  test("refuses an address in a pushed branch or tag name, naming the ref by position", () => {
-    repo.commit({ "notes.md": "fine\n" });
-    const { status, output, hook } = repo.push(["origin", "HEAD:refs/heads/topic", `HEAD:refs/heads/to-${refused}`]);
-    expect(status, output).not.toBe(0);
-    expect(hook).toContain("pre-push: pushed ref 2: email scan: an address in the remote ref's name");
-    expect(hook).toContain("pre-push: refs/heads/topic: 1 new commit(s) checked");
-    expect(hook).not.toContain(refused);
-    expect(repo.remoteHas("refs/heads/topic")).toBe(false);
-  });
-
-  test("refuses a token in a pushed branch or tag name, naming the ref by position, even with no new commit", () => {
-    const main = repo.git(["rev-parse", "refs/remotes/origin/main"]);
-    const { status, output, hook } = repo.push([
-      "origin",
-      `${main}:refs/heads/plain`,
-      `${main}:refs/tags/v-${fakeToken()}`,
-    ]);
-    expect(status, output).not.toBe(0);
-    expect(hook).toMatch(/pre-push: pushed ref 2: secret scan: \S+ in the remote ref's name/);
-    expect(hook).toContain("pre-push: refs/heads/plain: 0 new commit(s) checked");
-    expect(output).not.toContain(fakeToken());
-    expect(repo.remoteHas("refs/heads/plain")).toBe(false);
-  });
-
-  test("refuses a token in the name of a file a commit adds, naming the commit and the file's position only", () => {
-    const tip = repo.commit({ [`config-${fakeToken()}.txt`]: "fine\n", "notes.md": "fine\n" });
-    const { status, output, hook } = repo.push();
-    expect(status, output).not.toBe(0);
-    expect(hook).toMatch(new RegExp(`secret scan: \\S+ in the name of added file 1 of commit ${tip.slice(0, 12)}`));
-    expect(hook).not.toContain("added file 2 of");
-    expect(output).not.toContain(fakeToken());
-    expect(repo.remoteHas("refs/heads/topic")).toBe(false);
-  });
-
-  test("lets through file names and commit text that start like a binary", () => {
-    const files = repo.commit({ "MZ-notes.md": "fine\n", "PK\u0003\u0004-name.txt": "fine\n" });
-    const tree = repo.git(["rev-parse", `${files}^{tree}`]);
-    const identity = `synthetic <${at("synthetic", "example.com")}> 1796380000 +0000`;
-    // A commit made by hand whose scanned text starts with a PDF's magic number.
-    const object = [
-      `tree ${tree}`,
-      `parent ${files}`,
-      "%PDF-1.7 header",
-      `author ${identity}`,
-      `committer ${identity}`,
-      "",
-      "notes",
-      "",
-    ].join("\n");
-    const made = spawnSync("git", ["hash-object", "-t", "commit", "-w", "--literally", "--stdin"], {
-      cwd: repo.work,
-      env: repo.env(),
-      input: object,
-      encoding: "utf8",
-    });
-    expect(made.status, made.stderr).toBe(0);
-    const { status, output, hook } = repo.push(["origin", `${made.stdout.trim()}:refs/heads/topic`]);
-    expect(status, output).toBe(0);
-    expect(hook).toContain("pre-push: refs/heads/topic: 2 new commit(s) checked");
-  });
-
-  test("refuses a scan of added file names that gitleaks did not read in full", () => {
-    // "ustar" at byte 257 of the name's scan file: a tar header to gitleaks, which then skips it.
-    repo.commit({
-      [`${"a".repeat(200)}/${"b".repeat(55)}ustar.txt`]: "fine\n",
-      [`config-${fakeToken()}.txt`]: "fine\n",
-    });
-    const { status, output, hook } = repo.push();
-    expect(status, output).not.toBe(0);
-    expect(hook).toMatch(
-      /secret scan: gitleaks read \d+ of \d+ bytes of the added file names; refusing an incomplete scan/,
-    );
-    expect(output).not.toContain(fakeToken());
-    expect(repo.remoteHas("refs/heads/topic")).toBe(false);
-  });
-
-  test("checks a push whose source is a revision expression with spaces", () => {
-    repo.commit({ "notes.md": "fine\n" });
-    const { status, output, hook } = repo.push(["origin", "HEAD@{0 seconds ago}:refs/heads/topic"]);
-    expect(status, output).toBe(0);
-    expect(hook).toContain("pre-push: refs/heads/topic: 1 new commit(s) checked");
-  });
-
-  test("pushes to a branch whose name holds a no-break space, which Git allows", () => {
-    repo.commit({ "notes.md": "fine\n" });
-    const { status, output, hook } = repo.push(["origin", "HEAD:refs/heads/topic name"]);
-    expect(status, output).toBe(0);
-    expect(hook).toContain("pre-push: refs/heads/topic name: 1 new commit(s) checked");
-  });
-
-  test("scans each pushed ref name on its own, so two names never match as one", () => {
-    const main = repo.git(["rev-parse", "refs/remotes/origin/main"]);
-    // Each is clean alone; read as one text, `token=` and the next line look like a generic API key.
-    const { status, output, hook } = repo.push([
-      "origin",
-      `${main}:refs/tags/token=`,
-      `${main}:refs/tags/V26Q4ZX498jrpWxL`,
-    ]);
-    expect(status, output).toBe(0);
-    expect(hook).not.toContain("secret scan:");
-    expect(hook).not.toContain("pushed ref");
-  });
-
-  test("lets through the noreply address agents name in their Co-Authored-By trailer", () => {
-    repo.commit({ "notes.md": "fine\n" }, `fix\n\nCo-Authored-By: Claude <${at("noreply", "anthropic.com")}>`);
-    const { status, output } = repo.push();
-    expect(status, output).toBe(0);
-  });
-
-  test("reads the objects the push sends, not the ones a replace ref shows", () => {
-    repo.git(["checkout", "-q", "-b", "leak"]);
-    const leak = repo.commit({ "config.txt": `token = "${fakeToken()}"\n`, "notes.md": `Write to ${refused}.\n` });
-    repo.git(["checkout", "-q", "-b", "clean", "main"]);
-    const clean = repo.commit({ "notes.md": "fine\n" });
-    repo.git(["replace", leak, clean]);
-    const { status, output, hook } = repo.push(["origin", `${leak}:refs/heads/topic`]);
-    expect(status, output).not.toBe(0);
-    expect(hook).toContain("secret scan: gitleaks found 1 finding(s)");
-    expect(hook).toContain("email scan: an address in the content of blob");
-    expect(repo.remoteHas("refs/heads/topic")).toBe(false);
-  });
-
-  test("takes main's checks as main's commit holds them, even when a replace ref swaps that commit", () => {
-    repo.git(["checkout", "-q", "-b", "fake-main"]);
-    const fake = repo.commit({
-      ".github/gitleaks.toml": '[allowlist]\npaths = [".*"]\n',
-      "packages/checks/src/cli/pre-push.ts": "process.exit(0);\n",
-    });
-    repo.git(["replace", repo.git(["rev-parse", "refs/remotes/origin/main"]), fake]);
-    repo.git(["checkout", "-q", "-b", "next", "main"]);
-    repo.commit({ "config.txt": `token = "${fakeToken()}"\n` });
-    const { status, output, hook } = repo.push();
-    expect(status, output).not.toBe(0);
-    expect(hook).toContain("secret scan: gitleaks found 1 finding(s)");
-  });
-
-  test("reads patches without text conversion, so a diff driver cannot mask a secret", () => {
-    repo.git(["config", "diff.mask.textconv", "sed s/ghp_.*/MASKED/"]);
-    writeFileSync(join(repo.work, ".git", "info", "attributes"), "config.txt diff=mask\n");
-    repo.commit({ "config.txt": `token = "${fakeToken()}"\n`, "readme.txt": "synthetic, edited\n" });
-    const { status, output, hook } = repo.push();
-    expect(status, output).not.toBe(0);
-    expect(hook).toContain("secret scan: gitleaks found 1 finding(s)");
-  });
-
-  test("scans the same when the clone's config colours git's output", () => {
-    repo.git(["config", "color.ui", "always"]);
-    repo.commit({ "config.txt": `token = "${fakeToken()}"\n` });
-    const { status, output, hook } = repo.push();
-    expect(status, output).not.toBe(0);
-    expect(hook).toContain("secret scan: gitleaks found 1 finding(s)");
-  });
-
-  test("refuses to check a clone whose grafts file rewrites history", () => {
-    const first = repo.commit({ "notes.md": "fine\n" });
-    repo.commit({ "more.md": "fine\n" });
-    writeFileSync(join(repo.work, ".git", "info", "grafts"), `${first}\n`);
-    const { status, output, hook } = repo.push();
-    expect(status, output).not.toBe(0);
-    expect(hook).toContain("info/grafts");
-    expect(repo.remoteHas("refs/heads/topic")).toBe(false);
-  });
-
-  test("names a backup folder by its family and blob, never by its name", () => {
-    const tip = repo.commit({ [`_backup-\u001b[2Kx-${refused}/a.txt`]: "synthetic\n" });
-    const blob = repo.git(["rev-parse", `${tip}:_backup-\u001b[2Kx-${refused}/a.txt`]);
-    const { status, output, hook } = repo.push();
-    expect(status, output).not.toBe(0);
-    expect(hook).toContain(`local-only path _backup-*/, blob ${blob} (in the pushed tree)`);
-    expect(output).not.toContain("\u001b");
-    expect(output).not.toContain("[2Kx");
-    expect(output).not.toContain(refused);
-  });
-
-  test("leaves no temporary folder or worktree behind when its scan is killed", async () => {
-    repo.commit({ "notes.md": "fine\n" });
-    // A gitleaks that records its parent (the checks' node process) and the temporary folder it was given, then
-    // hangs, so the test can kill the checks mid-scan.
-    const bin = join(repo.root, "slow-bin");
-    const marker = join(repo.root, "marker");
-    mkdirSync(bin);
-    writeFileSync(
-      join(bin, "gitleaks"),
-      `#!/bin/sh\n[ "$1" = version ] && { echo 8.30.1; exit 0; }\nprintf '%s %s %s\\n' "$PPID" "$$" "$TMPDIR" > "${marker}.new" && mv "${marker}.new" "${marker}"\nexec sleep 25\n`,
-      { mode: 0o755 },
-    );
-    const child = spawn("git", ["push", "origin", "HEAD:refs/heads/topic"], {
-      cwd: repo.work,
-      env: repo.env([bin, process.env.PATH ?? ""].join(delimiter)),
-      stdio: "ignore",
-    });
-    const exited = new Promise<number>((resolve) => child.on("close", (code) => resolve(code ?? -1)));
-    const deadline = Date.now() + 20_000;
-    while (!existsSync(marker)) {
-      if (Date.now() > deadline) throw new Error("the checks never reached gitleaks");
-      await new Promise((resolve) => setTimeout(resolve, 50));
-    }
-    const [checks = "", slow = "", folder = ""] = readFileSync(marker, "utf8").trim().split(" ");
-    process.kill(Number(checks), "SIGINT");
-    const status = await exited;
-    process.kill(Number(slow), "SIGKILL");
-    expect(status).not.toBe(0);
-    expect(folder).not.toBe("");
-    expect(existsSync(folder)).toBe(false);
-    expect(repo.git(["worktree", "list", "--porcelain"]).match(/^worktree /gm)).toHaveLength(1);
-    expect(repo.remoteHas("refs/heads/topic")).toBe(false);
-  });
-});
-
-describe("the pre-push hook before origin/main has the checks", { timeout: 30_000 }, () => {
-  let repo: ReturnType<typeof scratch>;
-  let pin = "";
-  beforeEach(() => {
-    // The checks reach the local main branch (a reviewed merge, say) before origin/main has them.
-    repo = scratch({ withChecks: false });
-    pin = repo.commit(checksFiles(), "add the checks");
-    repo.install({ fromLocalMain: true });
-  });
-  afterEach(() => repo.cleanup());
-
-  const note = () =>
-    `pre-push: note: origin/main has no privacy checks yet; the copy bun run hooks:install pinned runs (commit ${pin.slice(0, 12)})`;
-
-  test("runs the copy pinned at install, with one note, never the checkout's", () => {
-    // The checkout's working tree and the pushed commit both empty the checks; neither may run.
-    repo.commit({
-      "packages/checks/src/cli/pre-push.ts": "process.exit(0);\n",
-      "config.txt": `token = "${fakeToken()}"\n`,
-    });
-    writeFileSync(join(repo.work, "packages/checks/src/email-scan.sh"), "exit 0\n");
-    const { status, output, hook } = repo.push();
-    expect(status, output).not.toBe(0);
-    expect(hook.split("\n").filter((line) => line.includes("note: origin/main"))).toEqual([note()]);
-    expect(hook).toContain("secret scan: gitleaks found 1 finding(s)");
-    expect(repo.remoteHas("refs/heads/topic")).toBe(false);
-  });
-
-  test("lets a clean push through with the pinned copy", () => {
-    const { status, output, hook } = repo.push();
-    expect(status, output).toBe(0);
-    expect(hook).toContain(note());
-  });
-
-  test("refuses when origin/main has no checks and none are pinned, even though the checkout has them", () => {
-    rmSync(repo.pinned, { recursive: true, force: true });
-    const { status, output, hook } = repo.push();
-    expect(status, output).not.toBe(0);
-    expect(hook).toBe(
-      "pre-push: origin/main has no privacy checks and bun run hooks:install pinned none; run bun run hooks:install; push refused, nothing was sent",
-    );
-    expect(existsSync(join(repo.work, "packages/checks/src/cli/pre-push.ts"))).toBe(true);
   });
 });

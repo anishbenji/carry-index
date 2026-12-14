@@ -1,8 +1,3 @@
-/**
- * T6 [slow]: decoys are ignored (privacy-wall design v2, section 3). Runs the real, pinned `wrangler deploy
- * --dry-run` through the gate's own spawner. No network and no account: a dry run uploads nothing. Re-run on every
- * Wrangler upgrade.
- */
 import { execFileSync } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -19,7 +14,6 @@ import { minimalSite, REPO_ROOT, tempDir } from "./helpers.ts";
 const WRANGLER = join(REPO_ROOT, "node_modules", ".bin", "wrangler");
 const SLOW = { timeout: 120_000 };
 
-/** A config that binds a D1 database, and every way Wrangler might be led to it. */
 function plantDecoys(dir: string): void {
   mkdirSync(join(dir, ".wrangler", "deploy"), { recursive: true });
   writeFileSync(
@@ -38,7 +32,6 @@ function plantDecoys(dir: string): void {
   writeFileSync(join(dir, ".env"), "CLOUDFLARE_ENV=decoy\n");
 }
 
-/** The ambient environment the gate is given: enough to find Node, nothing else. */
 function ambient(): Record<string, string | undefined> {
   return { PATH: process.env.PATH, CLOUDFLARE_ENV: "decoy" };
 }
@@ -60,7 +53,6 @@ describe("T6 [slow] decoys are ignored by the real Wrangler", () => {
     "T6 [slow] with decoy configs, a deploy redirect and a dotenv file in the sealed folder's parent and in the launch folder, the real dry run shows No bindings found.",
     SLOW,
     async () => {
-      // The guarantee is about the pinned release; a different Wrangler needs this test re-run and re-read.
       expect(execFileSync(WRANGLER, ["--version"], { encoding: "utf8" })).toContain("4.168.0");
       const parent = track(tempDir("cj-t6-parent-"));
       const launch = track(tempDir("cj-t6-launch-"));
@@ -130,12 +122,10 @@ describe("T6 [slow] decoys are ignored by the real Wrangler", () => {
         const result = await runWrangler(bundle, "dry-run", {
           wrangler: WRANGLER,
           spawn: spawnProcess,
-          // A deploy runs with credentials, so what Wrangler leaves behind is checked with stand-ins for them.
           env: { ...ambient(), CLOUDFLARE_ACCOUNT_ID: "0".repeat(32), CLOUDFLARE_API_TOKEN: "stand-in" },
         });
         expect(result.exitCode).toBe(0);
         expect(result.stdout).toMatch(/Read 2 files from the assets directory/);
-        // What this Wrangler leaves on this system must be accepted: a refusal here would stop every deploy.
         expect(bundleIntact(bundle, fingerprint)).toBe(true);
       } finally {
         rmSync(bundle.dir, { recursive: true, force: true });

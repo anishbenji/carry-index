@@ -1,8 +1,3 @@
-/**
- * Sol security r3, S5-2: `z.toJSONSchema` overlays a schema's registered metadata on the shape it generates, so
- * `.meta({ properties: ... })` could hide a field from Check 1 while the parser still returns it. Check 1 converts
- * with an empty metadata registry.
- */
 import { describe, expect, test } from "vitest";
 import { z } from "zod";
 import { neverPublicFields, openShapes, publicSurface } from "../src/surface.ts";

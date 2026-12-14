@@ -16,10 +16,6 @@ function renderHtml(view: () => unknown): string {
   }
 }
 
-/**
- * Expected-clean checks that cannot pass by accident: the page must read whole first (an unread page has no reader text
- * and no findings, so it would pass any exemption test).
- */
 function expectVoiceClean(html: string): void {
   expect(readerText(html), "the page read whole").not.toBe("");
   expect(findProcessVoice(html)).toEqual([]);

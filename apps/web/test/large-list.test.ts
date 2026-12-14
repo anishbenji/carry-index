@@ -7,7 +7,7 @@ import { WAIT_MS } from "../src/scripts/later-cards.ts";
 import { CATALOGUE } from "./fixtures.ts";
 import { largeDrawings, largeList } from "./large.ts";
 
-// What the build does for `large-list.ts`: the filters with the parts for later cards.
+// Mirror Vite's large-list alias: swap later-off.ts for later-on.ts.
 vi.mock("../src/scripts/later-off.ts", () => import("../src/scripts/later-on.ts"));
 
 const COUNT = 30;
@@ -29,7 +29,6 @@ beforeAll(async () => {
 }, 30_000);
 
 type Answer = "file" | "down" | 404;
-/** The network: what each file answers with, and, while `held`, only once let go. */
 let net: { answer: Record<"index" | "data", Answer>; held: Set<string>; asked: string[]; release: () => void };
 let saveData = false;
 
@@ -102,7 +101,6 @@ const start = (address = "/backpacks") => {
   one("[data-facets-open]").click();
 };
 const numbers = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => String(from + i));
-/** Every text the status line had, as a screen reader would hear them. */
 const said = () => {
   const heard: string[] = [];
   new MutationObserver(() => heard.push(status() ?? "")).observe(one("[data-count]"), {
@@ -120,10 +118,9 @@ describe("the later cards of a large list", () => {
     start();
     const heard = said();
     await vi.advanceTimersByTimeAsync(100);
-    // Opening the filters asks for what they read, and for no more.
     expect(net.asked).toEqual(["index"]);
     drawn();
-    // Two drawings, one resolver each: the limit lets the second go.
+    // drawn() only resolves the last decode promise; advance 5 s so the other hits the fallback timeout.
     await vi.advanceTimersByTimeAsync(5_000);
     await settle();
     expect(net.asked).toEqual(["index", "data"]);
@@ -215,7 +212,6 @@ describe("a choice made before the later cards are in", () => {
     expect(document.activeElement?.id).toBe("cj-sort");
   });
 
-  // Catches a first answer drawn after, or between, the later choice's.
   it("is drawn once, from the latest of two quick choices", async () => {
     net.held.add("data");
     start();
@@ -256,7 +252,6 @@ describe("when the later cards cannot be had", () => {
     await settle();
     expect(shown()).toEqual(numbers(1, COUNT).toReversed());
     expect(button("Try again")).toBeUndefined();
-    // The pressed button has gone.
     expect(document.activeElement).toBe(one("[data-facets-open]"));
   });
 

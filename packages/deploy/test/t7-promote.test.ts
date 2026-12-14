@@ -1,9 +1,3 @@
-/**
- * T7, upload, verify, then promote (GPT-6.2 Sol security round 1, P1; director's design change). The gate uploads a
- * version with no traffic, confirms that exact version through the API, promotes it only then, and after promotion
- * rolls back only to a verified previous version by id. Wrangler and the API are the shared fake in
- * `fake-cloudflare.ts`.
- */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
@@ -72,7 +66,6 @@ describe("T7 upload, verify, then promote", () => {
       `${promote?.cwd}/wrangler.json`,
       "--yes",
     ]);
-    // The version is checked before the promotion, and the live Worker after it.
     expect(fake.fetched.indexOf(VERSION_URL)).toBeGreaterThan(-1);
     expect(fake.fetched.lastIndexOf(`${SCRIPT}/settings`)).toBeGreaterThan(fake.fetched.indexOf(VERSION_URL));
   });
@@ -250,11 +243,6 @@ describe("T7 the live check reads bindings and tail consumers independently (Sol
   });
 });
 
-/**
- * Security-sol round 2, S2-2: a deployment made by anyone else while the gate verifies must never be overwritten.
- * The active deployment is re-read immediately before each write (promote and rollback) and compared by id; on a
- * mismatch nothing is written and the gate fails with `deployment-changed`.
- */
 describe("T7 compare and swap before every deployment write (S2-2)", () => {
   const HOTFIX = "99999999-aaaa-4bbb-8ccc-dddddddddddd";
 
@@ -281,7 +269,6 @@ describe("T7 compare and swap before every deployment write (S2-2)", () => {
         state = s;
       },
       intercept: (url) => {
-        // The rollback target is read only after promotion, while the gate verifies it.
         if (url === `${SCRIPT}/versions/${PREVIOUS}` && state && !hotfixed) {
           hotfixed = true;
           state.versions.set(HOTFIX, { bindings: [] });

@@ -16,7 +16,6 @@ REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 SOURCES = os.path.join('data', 'sources.yaml')
 ARCHIVED = re.compile(r'^(  archived: https://web\.archive\.org/web/\d{14}/\S+)$', flags=re.M)
 
-
 class ValidatorArchivedTest(unittest.TestCase):
     def setUp(self):
         self.root = tempfile.mkdtemp(prefix='cj-archived-')
@@ -48,15 +47,12 @@ class ValidatorArchivedTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_snapshot_with_white_space_in_its_fragment_is_rejected(self):
-        # The fragment is the address's last part: nothing but non-space characters may follow the `#`.
         self.edit_archived('#a b')
         result = self.run_validator()
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertIn('archived', result.stdout)
 
     def quote_archived(self, page_suffix):
-        # Double-quoted, so the YAML escape in `page_suffix` (`\\x00`) becomes the control character itself. Returns
-        # the file as it was, for `restore`.
         path = os.path.join(self.root, SOURCES)
         with open(path, encoding='utf-8') as f:
             original = f.read()
@@ -72,8 +68,6 @@ class ValidatorArchivedTest(unittest.TestCase):
             f.write(original)
 
     def test_snapshot_with_a_control_character_after_a_parent_segment_is_rejected(self):
-        # A URL parser drops a control character at the end, which would leave `/..` to climb out of the archived
-        # page (75 security r1, P2).
         for escape in ('\\0', '\\x01', '\\x1f', '\\x7f', '\\t', '\\n', '\\r'):
             with self.subTest(escape=escape):
                 original = self.quote_archived('/a/..' + escape)
@@ -85,7 +79,6 @@ class ValidatorArchivedTest(unittest.TestCase):
                     self.restore(original)
 
     def test_snapshot_with_a_line_feed_at_its_end_is_rejected(self):
-        # Python's `$` also matches before a final line feed, so the pattern itself must refuse one.
         self.quote_archived('\\n')
         result = self.run_validator()
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
@@ -102,7 +95,6 @@ class ValidatorArchivedTest(unittest.TestCase):
         result = self.run_validator()
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertIn('url', result.stdout)
-
 
 if __name__ == '__main__':
     unittest.main()

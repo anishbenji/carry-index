@@ -1,11 +1,3 @@
-/**
- * Security round 3, S3-6 (independent review): a streaming tail consumer links the public Worker to another Worker,
- * the same crossing `live-tail-consumers` exists to catch, and Wrangler 4.168.0 keeps it as its own setting
- * (`streaming_tail_consumers`). Director decision: a non-empty list fails with `live-tail-consumers`, and
- * `logpush: true` fails with `live-logpush` in Release 1, since no log destination is approved. The fake settings
- * reply carries neither field, and whether Cloudflare's reply does is unverified, so an absent field (or null) counts
- * as off; anything else that is not the expected type is unconfirmed (`live-api-error`).
- */
 import { afterEach, describe, expect, test } from "vitest";
 import { checkLive, checkVersion } from "../src/check3.ts";
 import { main } from "../src/cli.ts";
@@ -25,7 +17,6 @@ const reply = (result: unknown) => ({
   text: async () => JSON.stringify({ success: true, errors: [], messages: [], result }),
 });
 
-/** A fetch answering the settings with `extra` beside clean bindings, and version `id` with no bindings. */
 function api(extra: Record<string, unknown>) {
   return {
     accountId: ACCOUNT,

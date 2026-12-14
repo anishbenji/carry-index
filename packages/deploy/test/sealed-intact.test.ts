@@ -1,4 +1,3 @@
-/** The gate verifies that the sealed files and configuration stay intact after the dry run. */
 import { execSync } from "node:child_process";
 import { describe, expect, onTestFinished, test } from "vitest";
 import { main } from "../src/cli.ts";
@@ -6,7 +5,6 @@ import { ENV, fakeCloudflare, UPLOADED } from "./fake-cloudflare.ts";
 import { fakeIo } from "./gate-io.ts";
 import { builtSite, sealedTag } from "./helpers.ts";
 
-/** Runs the gate with a dry run that also runs `script` in the sealed folder. */
 async function gate(command: "deploy" | "triggers", script: string) {
   const site = builtSite();
   onTestFinished(site.cleanup);
@@ -14,7 +12,7 @@ async function gate(command: "deploy" | "triggers", script: string) {
   const spawn: typeof cf.spawn = (request) => {
     const dir = request.cwd;
     if (request.argv.includes("--dry-run")) execSync(script, { cwd: dir });
-    // The gate leaves behind a folder it cannot read.
+    // Restore permissions before removal; the test leaves the sealed folder unreadable.
     onTestFinished(() => void execSync(`chmod -Rf u+rwx '${dir}'; rm -rf '${dir}'`));
     return cf.spawn(request);
   };
@@ -23,7 +21,6 @@ async function gate(command: "deploy" | "triggers", script: string) {
   return { code, commands: cf.commands, lines: fake.lines };
 }
 
-// The site's read allowance is its sealed size, so an unchanged site always fills it; the config is read on its own.
 test("the gate goes on when nothing changed and the site fills its whole read allowance", async () => {
   const promoted = ["dry-run", "upload", `promote ${UPLOADED}@100%`];
   expect(await gate("deploy", "mkdir -p .wrangler/tmp")).toMatchObject({ code: 0, commands: promoted });
@@ -33,7 +30,6 @@ test("the gate goes on when nothing changed and the site fills its whole read al
   });
 });
 
-// Scratch files go in the gate's `home-…` folder, so each row makes only the change it names.
 describe.each(["deploy", "triggers"] as const)("%s stops with no further Wrangler call when", (command) => {
   test.each([
     [

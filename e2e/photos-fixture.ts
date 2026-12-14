@@ -12,7 +12,6 @@ import { PHOTO } from "../apps/web/test/photo-fixture.ts";
 export const PHOTO_PAGE = "/bags/aer-city-pack-2";
 const REPO = fileURLToPath(new URL("../", import.meta.url));
 
-/** Synthetic coloured blocks keep maker images out of fixtures and browser evidence. */
 export const SYNTHETIC_PHOTO =
   '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640"><path fill="white" d="M0 0h640v640H0z"/><rect x="120" y="65" width="330" height="510" rx="60" fill="#36556c"/><path fill="none" stroke="#dce6eb" stroke-width="8" d="M150 355h270v165H150zM200 100v-40h150v40"/><text x="285" y="245" text-anchor="middle" fill="white" font-size="32">SYNTHETIC</text></svg>';
 

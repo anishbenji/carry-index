@@ -10,7 +10,6 @@ import { onceProblems } from "../src/e2e-once.ts";
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url).href);
 const FOUR = ["desktop-light", "phone-light", "desktop-dark", "phone-dark"];
 
-/** Lists the suite without starting a browser or the site. */
 function list(config: string): Listing {
   const result = spawnSync(
     join(ROOT, "node_modules/.bin/playwright"),
@@ -25,13 +24,12 @@ describe("the end-to-end suite", () => {
   it("runs each test in all four projects, but those tagged @once and approved in e2e/once.json", () => {
     const dir = mkdtempSync(join(tmpdir(), "cj-e2e-list-"));
     try {
-      // The same config with every filter removed, so a test no project runs is still listed.
       const unfiltered = join(dir, "playwright.config.ts");
       writeFileSync(
         unfiltered,
         `import config from ${JSON.stringify(join(ROOT, "playwright.config.ts"))};
 const open = ({ grep, grepInvert, testMatch, testIgnore, ...rest }) => rest;
-export default { ...open(config), testDir: ${JSON.stringify(join(ROOT, "e2e"))}, projects: config.projects.map(open) };
+export default { ...open(config), testDir: ${JSON.stringify(join(ROOT, "e2e"))}, globalSetup: ${JSON.stringify(join(ROOT, "e2e/global-setup.ts"))}, projects: config.projects.map(open) };
 `,
       );
       const approved = JSON.parse(readFileSync(join(ROOT, "e2e/once.json"), "utf8")) as OnceEntry[];

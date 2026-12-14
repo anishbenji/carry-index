@@ -1,9 +1,3 @@
-/**
- * Sol security-sol round 3 on 35 (r14), P2: an address or a canary split across adjacent SVG labels
- * (`<text>someone@</text>\n<text>example.org</text>`) was never seen whole, as only `.html` files were also scanned with
- * their tags removed, and the white space between two labels stayed in that form. An `.svg` is now scanned with its
- * tags removed and, as a page is too, with the white space between tags dropped as well, so adjacent text runs join.
- */
 import { copyFileSync, existsSync, mkdirSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -24,7 +18,6 @@ function scan(files: Record<string, string>) {
   return scanBundle(dir.root);
 }
 
-/** The CPU time, in milliseconds, this test's own thread spends scanning `files` (the scan reads them synchronously). */
 async function scanCpuMs(files: Record<string, string>): Promise<number> {
   const started = process.threadCpuUsage();
   await scan(files);
@@ -32,11 +25,6 @@ async function scanCpuMs(files: Record<string, string>): Promise<number> {
   return (used.user + used.system) / 1000;
 }
 
-/**
- * The fastest of three scans of each of `reference` and `malformed`, taken in turn. Thread CPU time leaves out the time
- * other processes take on a busy machine, which wall-clock time counted (a busy machine once put a closed style sheet
- * scan at 204 ms against a bound of 100 ms), and alternating the two keeps a slow spell from landing on one side only.
- */
 async function fastestAlternating(reference: Record<string, string>, malformed: Record<string, string>) {
   const best = { reference: Number.POSITIVE_INFINITY, malformed: Number.POSITIVE_INFINITY };
   for (let round = 0; round < 3; round++) {
@@ -101,8 +89,6 @@ describe("markup with a < that never closes is read in one pass, and what follow
     ]);
   });
 
-  // Before this fix the tag pattern rescanned the rest of the file at every unclosed <: 100,000 of them took seconds
-  // where plain text takes milliseconds.
   test.each([
     ["100,000 bare <", "<".repeat(100_000)],
     ["40,000 unclosed <a", "<a ".repeat(40_000)],
@@ -214,8 +200,6 @@ describe("markers split across tags holding < or a bare quote are found in a pag
 
 describe("comments, CDATA and raw text read as a browser reads them (35 r18, P1/P2)", () => {
   const page = (body: string) => `<!doctype html><html><body>${body}</body></html>\n`;
-  // A marker in four pieces around two tags that throw off the quote-free and stray-< readings: a quoted > and an
-  // unclosed quote. Only the reading as a browser parses it joins the pieces, so each case below tests that reading.
   const [c1, c2, c3, c4] = [0, 5, 6, 7].map((at, i, ends) => CANARY_MARKER.slice(at, ends[i + 1]));
   const canary = (gap: string, end = "") =>
     `<p>${c1}<span aria-label="a > b"></span>${c2}<span title='x>${c3}${gap}${c4}1${end}</p>`;

@@ -126,7 +126,6 @@ describe("speed-check trace analysis and evaluation", () => {
       true,
     );
 
-    // Controls must match in every load (3/3), not just 1 of 3.
     const partialControls = evaluateSpeedPage(
       { name: "backpacks", path: "/backpacks", lead: "text", listing: true },
       [
@@ -162,13 +161,10 @@ describe("speed-check trace analysis and evaluation", () => {
     ];
     expect(() => analyzeTrace(noPaintTrace, URL)).toThrow(/largest contentful paint/i);
     expect(() => analyzeTrace(noPaintTrace, URL)).toThrow(MissingLcpError);
-    // Calibration page loads do not require LCP (only totalBlinkMs/totalJsMs).
     expect(() => analyzeTrace(noPaintTrace, URL, false)).not.toThrow();
   });
 
   describe("when the trace has no start mark for the page itself", () => {
-    // Shaped like the misses saved on GitHub: the empty tab's mark in process 1, the page and its paint in process 2,
-    // and another blank document's mark and load event in process 2 between the page's start (1000 ms) and its paint.
     const inProcess = (pid: number, e: TraceEvent): TraceEvent => ({ ...e, pid, tid: pid });
     const loadEvent = (tsMs: number, frame: string) =>
       inProcess(2, { ...ev("loadEventStart", "R", tsMs), args: { frame } });
@@ -207,7 +203,6 @@ describe("speed-check trace analysis and evaluation", () => {
       const noPageLoad = missedMark.filter((e) => e.name !== "loadEventStart" || e.args?.frame !== "page");
       const r = analyzeTrace(noPageLoad, URL, true, pageTimes);
       expect(r).toEqual({ ...analyzeTrace(missedMark, URL, true, pageTimes), startRecoveredFrom: "first paint" });
-      // The paint's rounding could stretch a calibration load, which would make every page read fast.
       expect(() => analyzeTrace(noPageLoad, URL, false, pageTimes)).toThrow(/start mark/);
     });
 
@@ -254,7 +249,6 @@ describe("speed-check trace analysis and evaluation", () => {
     expect(detectRunnerCloud("Microsoft Corporation Virtual Machine")).toBe("Azure");
     expect(detectRunnerCloud("")).toBe("Other");
 
-    // 22.10 vs 24.01 (-8.0%) occurred in 3/11 healthy AWS runs in gh-50: must NOT trigger a single-run warning.
     const healthy = formatCalibrationSummary("AWS", 22.1, 16.89);
     expect(healthy.line).toContain("cloud=AWS");
     expect(healthy.line).toContain("ref 24.01");
@@ -262,11 +256,9 @@ describe("speed-check trace analysis and evaluation", () => {
     expect(healthy.line).toContain("-8.0%");
     expect(healthy.warning).toBeUndefined();
 
-    // Severe single-run AWS shift (>12%) triggers an immediate warning.
     const severe = formatCalibrationSummary("AWS", 20.5, 16.72);
     expect(severe.warning).toMatch(/drift/i);
 
-    // Multi-run AWS median drift (>5% over >=10 AWS runs) triggers the steady drift warning.
     const gh50AwsHealthy = [22.75, 23.27, 24.57, 23.4, 24.2, 22.1, 25.04, 23.08, 22.46, 23.68, 24.01].map((b) => ({
       calBlinkMs: b,
       calJsMs: 16.51,
@@ -294,7 +286,6 @@ describe("speed-check trace analysis and evaluation", () => {
     expect(replaced).toEqual([{ path: "/uhmwpe-backpacks", round: 1 }]);
     expect(reported).toEqual([[{ path: "/uhmwpe-backpacks", round: 1 }]]);
 
-    // When both loads miss LCP, the replacement is already reported before the repeat fails.
     const both: Array<{ path: string; round: number }> = [];
     const beforeFail: Array<Array<{ path: string; round: number }>> = [];
     await expect(
@@ -308,7 +299,6 @@ describe("speed-check trace analysis and evaluation", () => {
     ).rejects.toThrow(MissingLcpError);
     expect(beforeFail).toEqual([[{ path: "/uhmwpe-backpacks", round: 1 }]]);
 
-    // A second missing paint in the same run fails without retrying; non-LCP errors never retry.
     await expect(
       measureWithSingleLcpRetry(
         "/backpacks",
@@ -380,8 +370,6 @@ describe("speed-check trace analysis and evaluation", () => {
       expect(parsedCrash.ok).toBe(false);
       expect(parsedCrash.errors.length).toBeGreaterThan(0);
 
-      // Watchdog timeout fires before the job limit, writes an error record, and exits 0.
-      // The browser is a stand-in that never answers: the unit-test job has no Chromium.
       const hangArtifact = join(dir, "timeout.json");
       const hungBrowser = join(dir, "hung-browser");
       writeFileSync(hungBrowser, "#!/bin/sh\nexec sleep 10\n", { mode: 0o755 });
@@ -417,7 +405,6 @@ describe("speed-check trace analysis and evaluation", () => {
       expect(parsedHang.ok).toBe(false);
       expect(parsedHang.errors.some((e) => e.includes("timeout"))).toBe(true);
 
-      // Real fallback writer retains known cloud, calibration, and replacedLoads.
       const fallbackPath = join(dir, "fallback.json");
       writeFallbackErrorArtifact(
         fallbackPath,

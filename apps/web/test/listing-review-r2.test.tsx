@@ -8,10 +8,8 @@ import { buildSwitchCss, listingStylesheet, MAX_BUILDS, maxBuilds } from "../src
 import { BagPage, ListingPage } from "../src/pages.tsx";
 import { CATALOGUE, FROM_CATALOGUE } from "./fixtures.ts";
 
-/** apps/web: Vitest runs from the package folder (happy-dom gives `import.meta.url` no file path). */
+// happy-dom gives import.meta.url no file path; Vitest runs from apps/web.
 const APP = process.cwd();
-
-/** Review round 2 on the listing content slice: unverified figures, chart shapes, `:has()` fallback, six builds. */
 
 function mount(view: () => JSX.Element): { root: HTMLElement; done: () => void } {
   const root = document.createElement("div");
@@ -43,7 +41,6 @@ const [MULTI, SINGLE] = CATALOGUE.models as [PublicModel, PublicModel];
 const SINGLE_BUILD = SINGLE.builds[0] as PublicBuild;
 
 describe("a figure with no source is marked unverified (P2)", () => {
-  // The same bag, but no check covers its weight, price or size.
   const unchecked: PublicModel = {
     ...SINGLE,
     builds: [{ ...SINGLE_BUILD, weightSource: null, priceSource: null, dimensionsSource: null }],
@@ -60,10 +57,8 @@ describe("a figure with no source is marked unverified (P2)", () => {
       expect(text(dd("H × W × D"))).toBe("42 cm × 28 cm × 15 cm unverified");
       expect(text(card?.querySelector(".buy"))).toBe("$150.50 unverified View on second.example.org");
       expect(text(card?.querySelector(".gl-line"))).toBe("20.5 L · 950 g unverified · 46.3 g/L · $150.50 unverified");
-      // No Source row without a price source.
       expect(card?.querySelector(".specs .wide")).toBeNull();
       const row = root.querySelector('#table tr[data-model="test-bag-20l"]');
-      // Its grams are converted from the maker's pounds, so the table marks them converted too (units rule 2).
       expect(text(row?.children[3])).toBe("950 g converted unverified");
       expect(text(row?.children[5])).toBe("●$150.50 unverified (best)");
       for (const note of root.querySelectorAll(".unv")) expect(note.textContent).toBe("unverified");
@@ -178,7 +173,6 @@ describe("the chart tells the build classes apart by shape as well as colour (P2
       expect(marks.filter(([, c]) => c?.includes("c-ultralight")).map(([t]) => t)).toEqual(["rect", "rect"]);
       expect(marks.filter(([, c]) => c?.includes("c-structured")).map(([t]) => t)).toEqual(["circle"]);
       expect(marks.filter(([, c]) => c?.includes("c-packable")).map(([t]) => t)).toEqual(["circle"]);
-      // A square is drawn on its dot's centre with the dot's size, so labels keep clear of it as of a dot.
       for (const sq of root.querySelectorAll("#map svg rect.dot")) {
         expect(sq.getAttribute("width")).toBe(sq.getAttribute("height"));
       }
@@ -199,9 +193,7 @@ describe("the chart tells the build classes apart by shape as well as colour (P2
 });
 
 describe("without :has(), every build and view shows (P3)", () => {
-  // Both page sheets import card.css, so both carry these rules.
   const css = readFileSync(resolve(APP, "src/card.css"), "utf8");
-  /** The text of each `@supports <condition> { … }` block, by its condition. */
   const supportsBlocks = (source: string) => {
     const out: { condition: string; body: string }[] = [];
     for (const m of source.matchAll(/@supports ([^{]+)\{/g)) {
@@ -274,7 +266,6 @@ describe("the build switch handles as many builds as the schema allows (P3)", ()
       /\.card \[data-bp\]:not\(\[data-bp="1"\]\),\s*\.card:has\(\.bsw input:not\(\[value="1"\]\):checked\) \[data-bp="1"\] \{\s*display: none;\s*\}/,
     );
     expect(listingStylesheet(".a{}")).toBe(`.a{}\n${css}`);
-    // The build writes them only as far as the listing's largest model goes (#52), and with one build, none at all.
     expect(maxBuilds([{ builds: [1] }, { builds: [1, 2, 3] }, { builds: [1, 2] }])).toBe(3);
     expect(maxBuilds([])).toBe(1);
     const three = buildSwitchCss(3);
@@ -285,7 +276,6 @@ describe("the build switch handles as many builds as the schema allows (P3)", ()
     const one = buildSwitchCss(1);
     expect(one).not.toMatch(/input\[value="\d+"\]/);
     expect(one).not.toMatch(/(^|\n)\s*\{/);
-    // The hand-written sheet no longer carries its own copy of the switch rules.
     for (const sheet of ["src/bag.css", "src/card.css", "src/listing.css"]) {
       expect(readFileSync(resolve(APP, sheet), "utf8")).not.toMatch(/input\[value="2"\]/);
     }

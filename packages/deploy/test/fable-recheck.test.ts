@@ -1,4 +1,3 @@
-/** Fable independent re-check, P3 findings: nonce sources, schema conversion failures, Wrangler error codes. */
 import { afterEach, describe, expect, test } from "vitest";
 import { z } from "zod";
 import { main } from "../src/cli.ts";

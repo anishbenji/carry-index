@@ -1,9 +1,3 @@
-/**
- * Sol security r3, S5-1: `JSON.parse` keeps the last of two members with the same name, so a fit file whose earlier
- * member held an order reference passed `fitSchema` while the seal uploaded the original bytes, earlier member
- * included. Duplicate keys are refused at every level (`fit-data-invalid`), and the seal writes the canonical
- * `JSON.stringify` of the parsed value, so the uploaded bytes are exactly what was validated.
- */
 import { createHash } from "node:crypto";
 import { readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";

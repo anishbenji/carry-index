@@ -1,4 +1,3 @@
-/** T2: the sealed folder holds only what the gate made (privacy-wall design v2, section 2). */
 import { readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";

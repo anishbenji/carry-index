@@ -524,7 +524,6 @@ export default [
     },
     copy: {
       exactCopy: true,
-      // R20 comes after these three points in the listing's capped Against list.
       listing: [
         "The zipped front mesh pocket has a narrow opening and is hard to use on a full pack. In Jun 2025, an owner called it nearly unusable in that condition.",
         "Zips can feel stiff or sticky.",

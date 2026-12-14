@@ -13,6 +13,12 @@
   },
   {
     "file": "large-list.spec.ts",
+    "title": "a reader who comes back to the list is on the later bag they left, when the browser puts the page near it",
+    "reason": "Asks whether the controls correct a scroll position 100 px from the kept one. They compare two numbers, whatever the theme or the size of the screen; the test's two siblings make the same return in all four setups.",
+    "proof": "14 Dec 2026, large-list return: with the controls as they were before the fix it failed 3 of 3 in all four setups (28 px out on desktop, 315 px or more on phone); with the fix it passed 3 of 3 in all four."
+  },
+  {
+    "file": "large-list.spec.ts",
     "title": "the published list of 20 or fewer asks for none of it",
     "reason": "Lists the files the page asks for. The page has one HTML and one script for every theme and screen.",
     "proof": "13 Dec 2026, large lists: one extra request for card data failed 3 of 3 in all four setups; with no break it passed in all four."

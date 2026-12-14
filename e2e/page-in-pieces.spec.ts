@@ -6,7 +6,6 @@ import { expect, test } from "@playwright/test";
 
 const BAG = "/bags/aer-travel-pack-4-28l";
 
-/** Where the page is cut: just after each match, inside the spec card's price and drawings, with the last element sent. */
 const CUTS: readonly (readonly [name: string, after: RegExp, last: string, bag?: string])[] = [
   ["the price", /class="price">[^<]*<\/span><\/span>/, ".buy .price"],
   ["the height line", /<span class="dim dh"[^>]*>/, ".v-fs .dh"],
@@ -14,18 +13,15 @@ const CUTS: readonly (readonly [name: string, after: RegExp, last: string, bag?:
   ["the front view", /<span class="vlab"[^>]*>Front<\/span><\/div>/, ".v-fs .vw:first-child .vlab"],
   ["the side drawing", /<img [^>]*-side\.svg\?v=[0-9a-f]{6}"[^>]*>/, '.v-fs img[src*="-side.svg?v="]'],
   ["the side view's width", /<span class="vlab"[^>]*>Side<\/span>/, ".v-fs .vw + .vw .vlab"],
-  // Photos put the drawings in the phone's strip, whose reserved height must not reach the desktop column.
   ["the back drawing beside photos", /<img [^>]*-back\.svg\?v=[0-9a-f]{6}"[^>]*>/, ".v-bi img", "/bags/matador-edx"],
 ];
 
-/** Waits until the drawings received so far are decoded and two frames have been drawn. */
 const painted = (page: Page) =>
   page.evaluate(async () => {
     await Promise.all([...document.querySelectorAll<HTMLImageElement>(".v-fs img")].map((img) => img.decode()));
     await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done))));
   });
 
-/** Where the spec card's heading is drawn, in pixels from the top; undefined while it is not. */
 const headingTop = (page: Page) =>
   page
     .locator(".card-head h3")
@@ -42,9 +38,7 @@ for (const [width, height] of [
     if (!baseURL) throw new Error("no base URL");
     let cut = /^/;
     let path = BAG;
-    // Every response still waiting for its second piece: the browser can ask for the page more than once.
     const held: (() => void)[] = [];
-    // Serves only the bag page, and holds it after the cut until the test has seen the first piece painted.
     const server = createServer(async (_req, res: ServerResponse) => {
       const from = await fetch(new URL(path, baseURL));
       const html = await from.text();
@@ -60,7 +54,6 @@ for (const [width, height] of [
     });
     await new Promise<void>((listening) => server.listen(0, "127.0.0.1", listening));
     const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-    // Everything the page loads comes from the site itself.
     await context.route(
       (url) => url.origin === origin && url.pathname !== path,
       async (route) => {
@@ -70,7 +63,6 @@ for (const [width, height] of [
     );
     try {
       for (const [name, after, last, bag = BAG] of CUTS) {
-        // Beside photos, the cut is about the two-column card.
         if (bag !== BAG && width < 900) continue;
         cut = after;
         path = bag;
@@ -94,7 +86,7 @@ for (const [width, height] of [
         await page.waitForFunction(() => performance.getEntriesByName("first-contentful-paint").length > 0);
         await painted(page);
         expect(await page.locator(".card-body .specs").count(), `${name}: the rest is held back`).toBe(0);
-        // Chrome counts no move under 3 px, so the heading, which shares its row with the price, is measured as well.
+        // Chrome ignores layout shifts under 3 px, so measure the heading top directly too.
         const before = await headingTop(page);
         for (const sendRest of held.splice(0)) sendRest();
         await page.waitForLoadState("load");
@@ -108,7 +100,6 @@ for (const [width, height] of [
         await page.close();
       }
     } finally {
-      // The last page may still be loading a script.
       await context.unrouteAll({ behavior: "ignoreErrors" });
       server.closeAllConnections();
       server.close();
@@ -177,7 +168,6 @@ for (const [name, marker] of [
       release.resolve();
       await page.waitForLoadState("load");
       await expect(ruler).toBeVisible();
-      // Later cards stay lazy until scrolled into view. Only this strip is in the first viewport.
       await page
         .locator(".view-front img")
         .first()

@@ -1,8 +1,3 @@
-/**
- * T9: check 2, the canary (privacy-wall design v2, section 5). `CJ-PUBLIC-` marks what the site renders and must
- * appear in a fixture build; `CJ-CANARY-` marks what must never ship and must not appear in any encoding. The
- * fixture build is generated at test time and is synthetic.
- */
 import { afterEach, describe, expect, test } from "vitest";
 import { CANARY_MARKER, PUBLIC_CONTACT_ALIAS, PUBLIC_MARKER, scanBundle } from "../src/canary.ts";
 import { main } from "../src/cli.ts";
@@ -11,7 +6,7 @@ import { expectReportedPrivately, fakeIo } from "./gate-io.ts";
 import type { TempDir } from "./helpers.ts";
 import { MINIMAL_HEADERS, PR8_EXTERNAL, PR8_INLINE, tempDir, writeTree } from "./helpers.ts";
 
-// Built at run time, so no address literal sits in this file (the CI email scan reads every tracked line).
+// Built at runtime so this test file never triggers CI's email scan.
 const at = (local: string, domain: string): string => [local, domain].join("@");
 
 const temps: TempDir[] = [];
@@ -19,7 +14,6 @@ afterEach(() => {
   for (const t of temps.splice(0)) t.cleanup();
 });
 
-/** A fixture build: the public marker in rendered fields, as the real build on a fixture data root would emit. */
 function fixtureBuild(extra: Record<string, string> = {}): TempDir {
   const dir = tempDir("cj-fixture-build-");
   temps.push(dir);
@@ -112,7 +106,6 @@ describe("T9 check 2: the canary", () => {
     expect(await scanBundle(build.root)).toEqual([{ path, rule }]);
   });
 
-  // The site's one public contact alias (ADR-0033) may ship, written exactly; nothing near it may.
   const alias = at("hello", "carryjournal.com");
 
   test("T9 the public contact alias is hello at carryjournal.com, lower case", () => {
@@ -147,8 +140,6 @@ describe("T9 check 2: the canary", () => {
     expect(await scanBundle(build.root)).toEqual([{ path, rule: "email" }]);
   });
 
-  // The real /about layouts: a label in the element before the alias. The tag-stripped readings join the two
-  // (`Contacthello@…`), so the alias passes only because each standalone one is blanked first (site audit 66, P2).
   test.each([
     ["after a heading", `<h2>Contact</h2><p>${alias}</p>`],
     ["after a heading, white space between", `<h2>Contact</h2>\n  <p>${alias}</p>`],
@@ -164,8 +155,6 @@ describe("T9 check 2: the canary", () => {
     expect(await scanBundle(fixtureBuild({ ".well-known/security.txt": content }).root)).toEqual([]);
   });
 
-  // A character the email standard allows in a local part before it, or a domain that goes on after it, makes a
-  // different address that contains the alias: it is allowed only standing alone (site audit 66, security P2).
   const notStandalone = [
     ["an apostrophe before it", `o'${alias}`],
     ["an equals sign before it", `bounce=${alias}`],
@@ -187,8 +176,6 @@ describe("T9 check 2: the canary", () => {
     expect(await scanBundle(build.root)).toEqual([{ path, rule: "email" }]);
   });
 
-  // A non-ASCII character before the alias makes an internationalised mailbox (RFC 6531) that ends in it (site audit
-  // 66 r3, P3).
   test.each([
     ["in a page", "about.html", `<!doctype html><p>é${alias}</p>`],
     ["in a page, written as an entity", "about.html", `<!doctype html><p>&#233;${alias}</p>`],
@@ -197,9 +184,6 @@ describe("T9 check 2: the canary", () => {
     expect(await scanBundle(fixtureBuild({ [path]: content }).root)).toEqual([{ path, rule: "email" }]);
   });
 
-  // A non-ASCII character straight after the alias goes on with the domain (an internationalised label, `.рф`) or is
-  // glued to it, so the alias does not stand alone (owner decision, 1 Dec 2026): copy must not glue non-ASCII
-  // punctuation (a curly quote, an em dash, a no-break space) to the address.
   const nonAsciiAfter = [
     ["an internationalised label after it", `${alias}.рф`],
     ["a non-ASCII letter after it", `${alias}é`],
@@ -241,9 +225,6 @@ describe("T9 check 2: the canary", () => {
     expect(await scanBundle(fixtureBuild({ "about.html": content }).root)).toEqual([]);
   });
 
-  // Tags a browser may ignore are walked past, failing closed (site audit 66 r5): before the alias only the start tag
-  // of a block element or a line break counts, after it only `</p>`, a line break or such a start tag, and no table
-  // part does (a stray `<td>` is dropped, and text inside a `<table>` is moved out before it).
   test.each([
     ["a stray end tag before it", `owner.</div>${alias}`],
     ["a stray table cell before it", `x.<td>${alias}`],
@@ -251,7 +232,6 @@ describe("T9 check 2: the canary", () => {
     ["a stray table cell after it", `${alias}<td>.example.org`],
     ["a stray end tag after it", `${alias}</div>.example.org`],
     ["a stray list end tag and letters after it", `${alias}</li>x`],
-    // An element whose content a browser does not show joins the text on each side of it (66 r5).
     ["a script before it", `o'<script>x=1;</script>${alias}`],
     ["a style after it", `${alias}<style>p{}</style>.example.org`],
     ["a no-script block after it", `${alias}<noscript>;</noscript>.example.org`],
@@ -261,8 +241,6 @@ describe("T9 check 2: the canary", () => {
     expect(await scanBundle(build.root)).toEqual([{ path, rule: "email" }]);
   });
 
-  // Table cells side by side are not joined in a browser, but a table part is never a boundary, so the alias next to
-  // one fails closed (site audit 66 r5).
   test("T9 the public contact alias in a table cell beside a label fails the heuristic scan, closed", async () => {
     const path = "about.html";
     const body = `<table><tr><th>Email</th><td>${alias}</td><td>next</td></tr></table>`;
@@ -270,8 +248,6 @@ describe("T9 check 2: the canary", () => {
     expect(await scanBundle(build.root)).toEqual([{ path, rule: "email" }]);
   });
 
-  // A character reference straight after the alias may go on with the domain even without its `;` (`&eacute`), and
-  // one straight before it may join the local part, so the alias beside one is never allowed (site audit 66 r5).
   const referenceBeside = [
     ["a named reference with no semicolon after it", `${alias}&eacute`],
     ["a no-break space with no semicolon after it", `${alias}&nbsp`],
@@ -298,8 +274,6 @@ describe("T9 check 2: the canary", () => {
     expect(await scanBundle(build.root)).toEqual([{ path, rule: "email" }]);
   });
 
-  // A quoted local part (`"hello@…"@other`) or a second `@` makes the alias part of another address (site audit 66
-  // r5).
   const quotedOrSecondAt = [
     ["in a quoted local part", at(`"${alias}"`, "example.org")],
     ["in a quoted local part after a letter", at(`x"${alias}"`, "example.org")],
@@ -318,8 +292,6 @@ describe("T9 check 2: the canary", () => {
     expect(await scanBundle(build.root)).toEqual([{ path, rule: "email" }]);
   });
 
-  // A character reference may stand for the @ of a quoted local part or the start of a label (66 r5, automated
-  // security review), so after a quote or a dot it counts as either.
   test.each([
     ["the @ written as a reference after <wbr>", `"${alias}"<wbr>&#64;example.org`],
     ["the @ written as a named reference after <wbr>", `"${alias}"<wbr>&commat;example.org`],
@@ -330,8 +302,6 @@ describe("T9 check 2: the canary", () => {
     expect(await scanBundle(build.root)).toEqual([{ path, rule: "email" }]);
   });
 
-  // A quoted local part that holds the alias and more text is another mailbox: the alias is allowed only as the
-  // complete mailbox (66 r6).
   const quotedWithMore = [
     ["followed by more text in a quoted local part", at(`"${alias} x"`, "example.org")],
     ["between other text in a quoted local part", at(`"x ${alias} y"`, "example.org")],
@@ -367,9 +337,6 @@ describe("T9 check 2: the canary", () => {
     expect(await scanBundle(fixtureBuild({ "about.html": content }).root)).toEqual([]);
   });
 
-  // A quote and an @ later on are a quoted local part only as a complete quoted mailbox: a quote before the alias, a
-  // quote after it, an @ and a domain (site audit 66 r7, P2). About-page copy that names the alias and then quotes a
-  // social handle with no domain is not one.
   const aliasThenHandle = [
     ["then a quoted handle", `Write to ${alias} or find us as "@handle".`],
     ["after quoted text, then a quoted handle", `"Hi": write to ${alias} or find us as "@handle".`],
@@ -385,8 +352,6 @@ describe("T9 check 2: the canary", () => {
     expect(await scanBundle(fixtureBuild({ "notes.txt": `${copy}\n` }).root)).toEqual([]);
   });
 
-  // A quoted local part holds at most 64 characters (RFC 5321), so the quotes are looked for within 40 characters on
-  // each side of the alias (64, less the alias and the two quotes), as the CI step does (site audit 66 r7, P3).
   test.each([
     ["40 characters before it", at(`"${"x ".repeat(20)}${alias}"`, "example.org")],
     ["40 characters after it", at(`"${alias}${" x".repeat(20)}"`, "example.org")],
@@ -446,7 +411,6 @@ describe("T9 check 2: the canary", () => {
     }
   });
 
-  // A tag name runs to white space, `/` or `>`: `<svg-icon>` is not `<svg>` and `<p-x>` is not `<p>` (66 r6).
   test("T9 the public contact alias after a custom element named svg-icon passes the heuristic scan", async () => {
     const content = `<!doctype html><svg-icon></svg-icon><h2>Contact</h2><p>${alias}</p>`;
     expect(await scanBundle(fixtureBuild({ "about.html": content }).root)).toEqual([]);
@@ -462,8 +426,6 @@ describe("T9 check 2: the canary", () => {
     expect(await scanBundle(build.root)).toEqual([{ path, rule: "email" }]);
   });
 
-  // The alias written with character references is the same alias to a browser: on /about after a heading it passes
-  // as the plain one does, and glued to other text it fails as the plain one does (66 r6).
   const encodedAlias = [
     ["plain", alias],
     ["with its @ as a decimal reference", alias.replace("@", "&#64;")],
@@ -505,8 +467,6 @@ describe("T9 check 2: the canary", () => {
     expect(await scanBundle(fixtureBuild({ ".well-known/security.txt": content }).root)).toEqual([]);
   });
 
-  // An inline tag or comment next to the alias is not a boundary: a browser shows the text on each side joined, so
-  // the alias is part of a longer address and the page fails (site audit 66 r3, pre-claude P2 and security P3).
   test.each([
     ["an apostrophe and <wbr> before it", `o'<wbr>${alias}`],
     ["an equals sign and an empty span before it", `bounce=<span></span>${alias}`],
@@ -527,9 +487,6 @@ describe("T9 check 2: the canary", () => {
     expect(await scanBundle(build.root)).toEqual([{ path, rule: "email" }]);
   });
 
-  // Where an element name does not make a line of its own, it is not a boundary either (site audit 66 r3, automated
-  // security review): in SVG, inside inline <svg> or <math>, an element a browser does not show (<title>) or ignores
-  // in a body (<body>, <html>, <head>). Beside a CDATA section, whose text SVG shows, the alias is never blanked.
   test.each([
     [
       "an SVG drawing, a <p> between",
@@ -571,8 +528,6 @@ describe("T9 check 2: the canary", () => {
     expect(await scanBundle(fixtureBuild({ [path]: content }).root)).toEqual([{ path, rule: "email" }]);
   });
 
-  // Where foreign content ends is not worked out: from the first <svg> or <math> start tag on, no element is a
-  // boundary, so `<svg a=/>` (not self-closing in HTML) or a `</svg>` in a script cannot end it early (66 r3).
   test.each([
     ["after an inline SVG drawing", `<svg><text>Mail</text></svg><p>o'<p></p>${alias}</p>`],
     ["after an SVG start tag that looks self-closing", `<svg a=/><p>o'<p></p>${alias}</p>`],
@@ -584,9 +539,6 @@ describe("T9 check 2: the canary", () => {
     expect(await scanBundle(build.root)).toEqual([{ path, rule: "email" }]);
   });
 
-  // Adjacent SVG labels on separate lines are also read with the white space between tags dropped (35 r14), which
-  // joins them: the alias is blanked in that reading only where it stands alone in it too, so a label before it
-  // cannot make a different mailbox that passes (site audit 66 r7, P2).
   test.each([
     [
       "an SVG drawing, labels on separate lines",
@@ -607,7 +559,6 @@ describe("T9 check 2: the canary", () => {
     expect(await scanBundle(fixtureBuild({ [path]: content }).root)).toEqual([{ path, rule: "email" }]);
   });
 
-  // A block-level or line-breaking element between the alias and the text beside it is a boundary in a browser too.
   test.each([
     ["linked in a description", `<dd><a href="mailto:${alias}">${alias}</a></dd>`],
     ["in a paragraph after a heading", `<h2>Contact</h2><p>${alias}</p>`],
@@ -663,11 +614,6 @@ describe("T9 check 2: the heuristic scan stays linear (security review r1, P3)",
     expect(await scanBundle(build.root)).toEqual([]);
   });
 
-  // The check for a quoted local part around the alias looks at most a local part's length on each side of it, so a
-  // file of many standalone aliases is scanned in time linear in its size (site audit 66 r7, P3: the check once read
-  // the rest of the file for every alias, 1.4 s for 8,000). One file of 8,000 aliases must take about as long as four
-  // of 2,000; a quadratic scan takes four times as long. Each is timed in this thread's CPU time, the fastest of three
-  // runs taken in turn, so a busy machine does not count (child rule 7, 30 Nov).
   test("T9 a file of 8,000 standalone aliases is scanned in about the time of four files of 2,000", async () => {
     const aliases = (count: number) => `${`${PUBLIC_CONTACT_ALIAS} `.repeat(count)}\n`;
     const one = fixtureBuild({ "notes.txt": aliases(8000) });

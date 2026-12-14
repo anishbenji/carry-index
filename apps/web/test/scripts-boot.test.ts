@@ -6,17 +6,12 @@ import { browserTimeZone, readUnits, THEME_KEY, UNITS_KEY } from "../src/scripts
 import type { MeasureUnit } from "../src/scripts/units.ts";
 import { formatImperial } from "../src/scripts/units.ts";
 
-/** Pins the zone `Intl` reports; returns the spy so a test can count the formatters built. */
 function intlZone(timeZone: string) {
   return vi
     .spyOn(Intl, "DateTimeFormat")
     .mockImplementation(() => ({ resolvedOptions: () => ({ timeZone }) }) as unknown as Intl.DateTimeFormat);
 }
 
-/**
- * Pins the time zone the snippet reads through both of its sources, Temporal and `Intl`, so the default (units rule 7)
- * depends on neither the machine's zone nor whether the test runtime ships Temporal.
- */
 function inTimeZone(timeZone: string) {
   intlZone(timeZone);
   vi.stubGlobal("Temporal", { Now: { timeZoneId: () => timeZone } });
@@ -65,14 +60,10 @@ describe("BOOT_SCRIPT", () => {
         (c, i) =>
           `<span id="m-${i}" data-unit="${c.unit}" data-v="${c.v}" data-i="${formatImperial(c.unit, Number(c.v))}">${c.metric}</span>`,
       ),
-      // Neither the snippet nor applyUnits reads data-v (the build writes data-i; the end-to-end test checks every
-      // built data-v), so these swap to their data-i.
       '<span id="bad-empty" data-unit="g" data-v="" data-i="1.15 lb">520 g</span>',
       '<span id="bad-text" data-unit="g" data-v="abc" data-i="1.15 lb">520 g</span>',
-      // An unknown unit or an empty imperial text is left as it is, as applyUnits leaves it.
       '<span id="bad-unit" data-unit="km" data-v="10" data-i="6.2 mi">10 km</span>',
       '<span id="empty-i" data-unit="g" data-v="520" data-i="">520 g</span>',
-      // A stale volume label from before units rule 5 was restored: left in litres.
       '<span id="old-litres" data-unit="l" data-v="30">30 L</span>',
     ].join("");
 
@@ -80,7 +71,6 @@ describe("BOOT_SCRIPT", () => {
     localStorage.setItem(THEME_KEY, "dark");
     localStorage.setItem(UNITS_KEY, "imperial");
 
-    // Execute the exact inline snippet in happy-dom (document.readyState is "complete").
     new Function(BOOT_SCRIPT)();
 
     expect(root.dataset.theme).toBe("dark");
@@ -101,8 +91,6 @@ describe("BOOT_SCRIPT", () => {
       expect(document.getElementById(id)?.dataset.m, id).toBeUndefined();
     }
 
-    // The controls take over from the snippet: switching to metric restores every span the snippet swapped, and
-    // switching back gives what the snippet gave.
     const swapped = () => [...document.body.querySelectorAll("span")].map((el) => [el.id, el.textContent]);
     const afterBoot = swapped();
     applyUnits(document, "metric");
@@ -112,7 +100,6 @@ describe("BOOT_SCRIPT", () => {
     applyUnits(document, "imperial");
     expect(swapped()).toEqual(afterBoot);
 
-    // Malformed values leave the static defaults untouched.
     delete root.dataset.theme;
     delete root.dataset.units;
     localStorage.setItem(THEME_KEY, "neon");
@@ -153,10 +140,6 @@ describe("BOOT_SCRIPT and the default units (units rule 7)", () => {
   });
 });
 
-// 78 (a1): the snippet reads the zone through Temporal first, as `browserTimeZone()` does, because the first
-// `Intl.DateTimeFormat()` in a fresh page loads the locale's formatting data inside the parser's first task, before the
-// first paint (8–18 ms of Lighthouse-measured main-thread time on an M4, 4 Dec 2026). Whatever Temporal does, the
-// first paint and the controls must pick the same units, or the controls switch the page after it has painted.
 describe("BOOT_SCRIPT's time zone: Temporal first, Intl as the fallback, in step with the controls", () => {
   const SRC = "/assets/controls-AbCd_9-z.js";
   const US = "America/Chicago";
@@ -165,15 +148,10 @@ describe("BOOT_SCRIPT's time zone: Temporal first, Intl as the fallback, in step
   const MODES: Mode[] = ["working", "absent", "partial", "throwing"];
   let temporalCalls = 0;
 
-  /**
-   * Sets up Temporal in `mode`, reporting `zone` when it works. `Intl` reports `zone` too, except under a working
-   * Temporal, where it reports the other zone: a snippet that read `Intl` there would pick the wrong units.
-   */
   const zoneSources = (mode: Mode, zone: string) => {
     temporalCalls = 0;
     const intl = intlZone(mode === "working" ? (zone === US ? ELSEWHERE : US) : zone);
     intl.mockClear();
-    // `vi.unstubAllGlobals()` puts back whatever the runtime had, deleted here or not.
     if (mode === "absent") Reflect.deleteProperty(globalThis, "Temporal");
     else
       vi.stubGlobal(
@@ -201,7 +179,6 @@ describe("BOOT_SCRIPT's time zone: Temporal first, Intl as the fallback, in step
     new Function("I", snippet.replace("import(", "I("))(() => Promise.resolve());
     document.onreadystatechange = null;
     window.onload = null;
-    // Annotated: TypeScript keeps the `delete` above as narrowing, though the snippet sets the attribute.
     const units: string = document.documentElement.dataset.units ?? "metric";
     expect(document.getElementById("w")?.textContent).toBe(units === "imperial" ? "1.15 lb" : "520 g");
     return units;
@@ -265,8 +242,6 @@ describe("BOOT_SCRIPT's time zone: Temporal first, Intl as the fallback, in step
   });
 });
 
-// 35 r18, P3: while the page streams in, the last label found may hold only part of its text (`52` of `520 g`, the
-// rest still in the next network chunk). Converting it then would store the part as the metric text to restore.
 describe("BOOT_SCRIPT while the document is still loading", () => {
   let frames: FrameRequestCallback[] = [];
   let state: DocumentReadyState = "loading";
@@ -303,7 +278,6 @@ describe("BOOT_SCRIPT while the document is still loading", () => {
     expect(b?.textContent).toBe("52");
     expect(b?.dataset.m).toBeUndefined();
 
-    // The next chunk finishes the label and starts another.
     if (b) b.textContent = "520 g";
     document.body.insertAdjacentHTML(
       "beforeend",
@@ -315,16 +289,12 @@ describe("BOOT_SCRIPT while the document is still loading", () => {
     expect(b?.dataset.m).toBe("520 g");
     expect(c?.textContent).toBe("4");
 
-    // Once anything follows the last label it is whole, and converts on that frame, before the next paint: waiting
-    // for DOMContentLoaded (which a deferred module holds back) would paint it metric first, a layout shift.
     if (c) c.textContent = "480 mm";
     document.body.append(" rest of the page");
     nextFrame();
     expect(c?.textContent).toBe(formatImperial("mm", 480));
     expect(c?.dataset.m).toBe("480 mm");
 
-    // Parsing ends: the last pass runs on the ready state change and writes nothing more. The controls then switch
-    // the page to metric, and neither the change to "complete" nor a frame still queued swaps it back.
     state = "interactive";
     document.dispatchEvent(new Event("readystatechange"));
     expect(c?.textContent).toBe(formatImperial("mm", 480));
@@ -337,9 +307,6 @@ describe("BOOT_SCRIPT while the document is still loading", () => {
     expect(document.documentElement.dataset.units).toBeUndefined();
   });
 
-  // settle-r1 F1: the controls can load before the document is complete (3 s after it is parsed, when an image or
-  // font holds the load event back). A pass on the change to "complete", or on a frame queued while it was still
-  // loading, would put back the imperial text the reader has just switched away from.
   it("never swaps again once the document is parsed, so a switch to metric holds through 'complete' (both snippets)", () => {
     vi.stubGlobal("setTimeout", () => 0);
     for (const [name, snippet] of [
@@ -387,8 +354,6 @@ describe("BOOT_SCRIPT while the document is still loading", () => {
     expect(a?.textContent).toBe(formatImperial("g", 340));
   });
 
-  // The last pass runs when the ready state changes as parsing ends (just before DOMContentLoaded), with no frame in
-  // between: the page's last label, left alone while it could still be growing, is swapped then.
   it("swaps the last label when the document is parsed, before any further frame", () => {
     document.body.innerHTML = '<span id="a" data-unit="g" data-v="340" data-i="12.0 oz">340 g</span>';
     localStorage.setItem(UNITS_KEY, "imperial");
@@ -399,7 +364,6 @@ describe("BOOT_SCRIPT while the document is still loading", () => {
     document.dispatchEvent(new Event("readystatechange"));
     expect(a?.textContent).toBe(formatImperial("g", 340));
     expect(a?.dataset.m).toBe("340 g");
-    // Parsing is over, so no frame is asked for again.
     frames = [];
     document.dispatchEvent(new Event("readystatechange"));
     expect(frames).toHaveLength(0);
@@ -426,7 +390,6 @@ describe("BOOT_SCRIPT while the document is still loading", () => {
 const FOOTER_SRC = "/assets/controls-AbCd_9-z.js";
 const FOOTER_BOOT = footerBootScript(FOOTER_SRC);
 
-// The listing lays out its deferred blocks from the first frame on a visit that starts at a section link (`listing.css`).
 describe("the fragment in data-js", () => {
   const root = document.documentElement;
   afterEach(() => {
@@ -456,7 +419,6 @@ describe("the fragment in data-js", () => {
   }
 });
 
-// Pages with footer units carry the light boot snippet, without measurement text swaps.
 describe("FOOTER_BOOT", () => {
   afterEach(() => {
     window.onload = null;
@@ -515,7 +477,6 @@ describe("FOOTER_BOOT", () => {
   });
 
   it("sets nothing but data-js when storage throws", () => {
-    // As a browser does that blocks storage: reading `localStorage` itself throws.
     vi.spyOn(window, "localStorage", "get").mockImplementation(() => {
       throw new Error("blocked");
     });
@@ -531,21 +492,13 @@ describe("FOOTER_BOOT", () => {
   });
 });
 
-// P-10 (D-4 option 1, 30 Nov 2026): the controls module is fetched after the first paint, by the boot snippet, so on
-// a text-led page only the page and the font are requested before the largest paint. It is loaded with `import()`,
-// which Trusted Types does not guard: a script element's `src` is a sink the site's `trusted-types 'none'` refuses.
 describe("bootScript(controlsSrc) and footerBootScript(controlsSrc): the controls module loads after the first paint", () => {
   const SRC = "/assets/controls-AbCd_9-z.js";
   let frames: FrameRequestCallback[] = [];
   let timers: Array<() => void> = [];
   let delays: Array<number | undefined> = [];
-  /** Each path the snippet passed to `import()`, in order (see `run`). */
   let imported: string[] = [];
 
-  /**
-   * Runs a snippet with its one `import(` call routed to a recorder, since `import()` is syntax a test cannot stub;
-   * the real call is exercised in Chromium by `e2e/site.spec.ts` and `e2e/content.spec.ts`.
-   */
   const run = (snippet: string): void => {
     expect(snippet.split("import(")).toHaveLength(2);
     new Function("I", snippet.replace("import(", "I("))((path: string) => {
@@ -575,7 +528,6 @@ describe("bootScript(controlsSrc) and footerBootScript(controlsSrc): the control
     localStorage.clear();
   });
 
-  /** The modules requested so far: each `import()` call, and any script element (there must be none). */
   const modules = () => [
     ...imported.map((path) => ["import", path]),
     ...[...document.querySelectorAll("script")].map((s) => [s.getAttribute("type"), s.getAttribute("src")]),
@@ -652,7 +604,6 @@ describe("bootScript(controlsSrc) and footerBootScript(controlsSrc): the control
       window.dispatchEvent(new Event("load"));
       expect(modules()).toEqual([]);
       for (const cb of frames.splice(0)) cb(0);
-      // The frame callback runs before that frame paints; the task it queues runs after it.
       expect(modules()).toEqual([]);
       for (const cb of timers.splice(0)) cb();
       expect(modules()).toEqual([["import", SRC]]);
@@ -669,17 +620,14 @@ describe("bootScript(controlsSrc) and footerBootScript(controlsSrc): the control
   it.each([bootScript, footerBootScript])("loads the module once after a stalled load (%o)", (snippet) => {
     run(snippet(SRC));
     document.onreadystatechange?.(new Event("readystatechange"));
-    // The cap is only a timer: nothing is requested until it fires.
     expect(delays).toEqual([3000]);
     expect(modules()).toEqual([]);
     runTimers();
-    // Then the same wait as after the load event: the next frame, and a task once it has painted.
     expect(modules()).toEqual([]);
     runFrames();
     expect(modules()).toEqual([]);
     runTimers();
     expect(modules()).toEqual([["import", SRC]]);
-    // The stalled resource arrives at last: the load event adds nothing.
     window.dispatchEvent(new Event("load"));
     runFrames();
     runTimers();
@@ -714,7 +662,6 @@ describe("bootScript(controlsSrc) and footerBootScript(controlsSrc): the control
     window.dispatchEvent(new Event("load"));
     for (const cb of frames.splice(0)) cb(0);
     for (const cb of timers.splice(0)) cb();
-    // The snippet sets the window's one load handler, so running it twice still adds the module once.
     expect(modules()).toEqual([["import", SRC]]);
   });
 
