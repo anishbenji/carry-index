@@ -11,7 +11,12 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
+
 import yaml
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from validate import today_in_india  # noqa: E402
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 EVERGOODS = os.path.join('data', 'bags', 'evergoods', 'evergoods-civic-travel-bag-26l.yaml')
@@ -69,6 +74,20 @@ class ValidatorCardTest(unittest.TestCase):
         result = self.run_validator()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+    def test_today_is_indias_date_while_utc_is_still_on_the_day_before(self):
+        def utc(day, hour, minute):
+            return datetime.datetime(2026, 12, day, hour, minute, tzinfo=datetime.timezone.utc)
+        self.assertEqual(today_in_india(utc(14, 18, 29)), datetime.date(2026, 12, 14))
+        self.assertEqual(today_in_india(utc(14, 18, 30)), datetime.date(2026, 12, 15))
+        self.assertEqual(today_in_india(utc(15, 0, 0)), datetime.date(2026, 12, 15))
+
+    def test_a_record_dated_today_in_india_passes_on_a_machine_on_utc(self):
+        today = today_in_india().isoformat()
+        self.edit_yaml(EVERGOODS, lambda d: d['variants'][0]['card']['opens'].update({'read': today}))
+        with mock.patch.dict(os.environ, {'TZ': 'UTC'}):
+            result = self.run_validator()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_missing_card_on_listed_build_is_rejected(self):
         self.edit_yaml(EVERGOODS, lambda d: d['variants'][0].pop('card'))
         result = self.run_validator()
@@ -76,7 +95,7 @@ class ValidatorCardTest(unittest.TestCase):
         self.assertIn('a listed build needs a card block', result.stdout)
 
     def test_own_and_unknown_sources_rejected_on_card_zips_and_pitch(self):
-        today = datetime.date.today().isoformat()
+        today = today_in_india().isoformat()
         cases = (
             ('page own', lambda d: d['variants'][0]['card']['opens'].update({'source': 'synthetic-own'}), 'kind "own"'),
             ('ours own', lambda d: set_unsourced_bottle_pockets(d, today, 'synthetic-own'), 'kind "own"'),
@@ -131,7 +150,7 @@ class ValidatorCardTest(unittest.TestCase):
                 self.assertIn('not a valid calendar date', result.stdout)
 
     def test_future_card_and_pitch_dates_rejected_relative_to_today(self):
-        tomorrow = (datetime.date.today() + datetime.timedelta(days=1)).isoformat()
+        tomorrow = (today_in_india() + datetime.timedelta(days=1)).isoformat()
         cases = (
             ('card read', lambda d: d['variants'][0]['card']['opens'].update({'read': tomorrow})),
             ('card decided', lambda d: set_unsourced_bottle_pockets(d, tomorrow)),
