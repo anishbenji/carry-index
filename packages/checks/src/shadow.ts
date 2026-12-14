@@ -16,7 +16,7 @@ import {
 import { spawnGroup } from "./process-group.ts";
 import type { SiteSnapshot } from "./site-fingerprint.ts";
 import { isDrawingVersion, isValidServedPath } from "./site-fingerprint.ts";
-import type { PageSpeedResult, ReplacedLoad, RunnerCloud, SpeedCheckResult } from "./speed-check.ts";
+import type { PageSpeedResult, RecoveredLoad, ReplacedLoad, RunnerCloud, SpeedCheckResult } from "./speed-check.ts";
 import { SPEED_CHECK_CONSTANTS } from "./speed-check.ts";
 
 const TIMING_METRICS = new Set(["LCP minus TTFB", "total blocking time"]);
@@ -63,7 +63,7 @@ export interface ShadowRunArtifact {
   ok: boolean;
   pages: PageSpeedResult[];
   replacedLoads: ReplacedLoad[];
-  recoveredLoads: ReplacedLoad[];
+  recoveredLoads: RecoveredLoad[];
   errors: string[];
   lighthouse: ShadowLighthouseSummary | null;
   siteSnapshot: string | null;

@@ -74,7 +74,7 @@ export interface FallbackState {
   cpuModel: string;
   calibration: { calBlinkMs: number; calJsMs: number } | null;
   replacedLoads: readonly { path: string; round: number }[];
-  recoveredLoads: readonly { path: string; round: number }[];
+  recoveredLoads: readonly { path: string; round: number; from: string }[];
 }
 
 export function writeFallbackErrorArtifact(target: string | undefined, s: FallbackState, errMsg: string): void {
@@ -286,7 +286,7 @@ async function main(): Promise<void> {
       console.log(`speed-check: replaced ${result.replacedLoads.length} missing-LCP load(s): ${desc}`);
     }
     if (result.recoveredLoads.length > 0) {
-      const desc = result.recoveredLoads.map((l) => `${l.path} (round ${l.round})`).join(", ");
+      const desc = result.recoveredLoads.map((l) => `${l.path} (round ${l.round}, from its ${l.from})`).join(", ");
       console.log(`speed-check: recovered the start of ${result.recoveredLoads.length} load(s): ${desc}`);
     }
 
