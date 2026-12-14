@@ -320,3 +320,41 @@ for (const width of [390, 700, 1100, 1280]) {
     expect(await laidOut(page, ".table-scroll"), ".table-scroll is laid out by the jump").toBe(true);
   });
 }
+
+const MAP_PHONE_WIDTHS = [360, 375, 390, 402, 412, 430, 440] as const;
+
+test("#map's reserved height stays within 3 px of its drawn height on phones", async ({ page }) => {
+  const off: string[] = [];
+  for (const path of [LISTING, "/backpacks"]) {
+    await page.setViewportSize({ width: MAP_PHONE_WIDTHS[0], height: 900 });
+    await page.goto(path, { waitUntil: "load" });
+    await inArchivo(page);
+
+    for (const width of MAP_PHONE_WIDTHS) {
+      await page.setViewportSize({ width, height: 900 });
+      const { contentVisibility, reserved, drawn } = await page.evaluate(() => {
+        const map = document.querySelector<HTMLElement>("#map");
+        if (!map) throw new Error("Missing #map");
+        const style = getComputedStyle(map);
+        const contentVisibility = style.contentVisibility;
+        const match = /([0-9.]+)px/.exec(style.containIntrinsicBlockSize);
+        if (!match) throw new Error(`Unexpected contain-intrinsic-block-size: ${style.containIntrinsicBlockSize}`);
+        const reserved = Number.parseFloat(match[1] ?? "0");
+        map.style.contentVisibility = "visible";
+        const chrome =
+          Number.parseFloat(style.paddingTop) +
+          Number.parseFloat(style.paddingBottom) +
+          Number.parseFloat(style.borderTopWidth) +
+          Number.parseFloat(style.borderBottomWidth);
+        const drawn = map.getBoundingClientRect().height - chrome;
+        map.style.removeProperty("content-visibility");
+        return { contentVisibility, reserved, drawn };
+      });
+      expect(contentVisibility, `${path} at ${width} px`).toBe("auto");
+      if (Math.abs(drawn - reserved) > 3) {
+        off.push(`${path} at ${width} px: reserved ${reserved} px, drawn ${drawn.toFixed(1)} px`);
+      }
+    }
+  }
+  expect(off, "#map height differences beyond 3 px").toEqual([]);
+});
