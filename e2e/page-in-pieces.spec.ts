@@ -188,3 +188,80 @@ for (const [name, marker] of [
     }
   });
 }
+
+test("the listing's jump links stay still at 412 px when HTML pauses mid-link", async ({ context, baseURL }) => {
+  if (!baseURL) throw new Error("no base URL");
+  const cuts: readonly (readonly [link: string, prefix: string, href: string])[] = [
+    ["Momentum Backpack 22L", "Mome", "#bag-alpaka-momentum-backpack"],
+    ["City Pack Pro 2 20L", "City Pac", "#bag-aer-city-pack-pro-2-20l"],
+  ];
+  const response = await context.request.get("/uhmwpe-backpacks");
+  const html = await response.text();
+  const nav = html.indexOf('<nav class="jump"');
+  expect(nav, "the listing's jump navigation").toBeGreaterThan(0);
+
+  let splitAt = 0;
+  const held: (() => void)[] = [];
+  const server = createServer((_req, res: ServerResponse) => {
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.flushHeaders();
+    res.write(html.slice(0, splitAt));
+    held.push(() => res.end(html.slice(splitAt)));
+  });
+  await new Promise<void>((listening) => server.listen(0, "127.0.0.1", listening));
+  const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  await context.route(
+    (url) => url.origin === origin && url.pathname !== "/uhmwpe-backpacks",
+    async (route) => {
+      const { pathname, search } = new URL(route.request().url());
+      await route.fulfill({ response: await route.fetch({ url: new URL(pathname + search, baseURL).href }) });
+    },
+  );
+  const twoFrames = (page: Page) =>
+    page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  try {
+    for (const [link, prefix, href] of cuts) {
+      const marker = `>${link}</a>`;
+      const found = html.indexOf(marker, nav);
+      expect(found, `jump link ${link}`).toBeGreaterThan(nav);
+      splitAt = found + 1 + prefix.length;
+
+      const page = await context.newPage();
+      await page.setViewportSize({ width: 412, height: 900 });
+      await page.addInitScript(() => {
+        const shifts: string[] = [];
+        Object.assign(window, { shifts });
+        new PerformanceObserver((list) => {
+          for (const entry of list.getEntries()) {
+            const { value, sources } = entry as PerformanceEntry & {
+              value: number;
+              sources: { node: Node | null }[];
+            };
+            shifts.push(`${value}: ${sources.map(({ node }) => node?.textContent?.trim().slice(0, 40)).join(" | ")}`);
+          }
+        }).observe({ type: "layout-shift", buffered: true });
+      });
+      try {
+        await page.goto(`${origin}/uhmwpe-backpacks`, { waitUntil: "commit" });
+        await page.locator(`.jump a[href="${href}"]`).waitFor({ state: "attached" });
+        await page.waitForFunction(() => performance.getEntriesByName("first-contentful-paint").length > 0);
+        await twoFrames(page);
+        expect(await page.locator("#fabric").count(), `${link}: the next section is held back`).toBe(0);
+        await expect(page.locator(".jump")).toBeHidden();
+        for (const sendRest of held.splice(0)) sendRest();
+        await page.waitForLoadState("load");
+        await twoFrames(page);
+        const shifts = await page.evaluate(() => (window as unknown as { shifts: string[] }).shifts);
+        expect.soft(shifts, `cut inside "${link}" after "${prefix}"`).toEqual([]);
+        await expect(page.locator(".jump")).toBeVisible();
+      } finally {
+        for (const sendRest of held.splice(0)) sendRest();
+        await page.close();
+      }
+    }
+  } finally {
+    await context.unrouteAll({ behavior: "ignoreErrors" });
+    server.closeAllConnections();
+    server.close();
+  }
+});

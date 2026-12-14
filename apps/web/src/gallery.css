@@ -184,7 +184,7 @@ div.card .media .draw .dviews {
     border-bottom: 1px solid var(--l);
   }
   div.card .media .draw .dviews {
-    min-height: 16.25rem;
+    min-height: 16.375rem;
   }
   .media ul {
     display: var(--photos, grid);

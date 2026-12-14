@@ -391,7 +391,8 @@ body box", so a redrawn view must be measured again. So does a scaled view witho
 approves that view) or a code in either table that `DRAWINGS` does not map. A view the catalogue refuses is never loaded, so its box
 and factor do nothing. The ¾ views are never measured or moved (drawn in perspective), nor is the
 Superlite back (its hip belt hides the base). The drawing files are not changed. The card's height line is as long as
-the published height whatever the front view's factor: a hidden `<svg>` strut of that height sets it. Each width and
+the published height whatever the front view's factor: a hidden `<svg>` strut of that height sets it. It stands at
+the foot of the image box on the front and the back alike. Each width and
 depth line is as long as the size it states at that same scale, and is centred on the bag's body, not on the image:
 `BODY_CENTRES` in `src/drawings.ts` records the body's middle in each front, side and back view, and the drawing's
 width it was measured on (13 Dec 2026). Side pockets count as body; handles, straps, buckles, zip pulls, bungee cords
@@ -675,7 +676,9 @@ take `content-visibility: auto`, so the browser lays them out and paints them as
 the table lays out with its natural height from the start, since platform font metrics can move row-wrap thresholds and
 change the total height by several lines at the same viewport width. Because `#map` has a scroll box on its edge, it
 takes a 6 px gutter (`margin-inline: -0.375rem; padding-inline: 0.375rem`) so paint containment never clips its focus
-ring. A browser without `content-visibility` draws everything at once (ADR-0027). `#about` is laid out in normal flow.
+ring. On phones, `#map` steps its reserved height at the real text-wrap points (`360–363 px` in metric, then `360`,
+`377` and `421 px`, with 23 px added on `/backpacks` for its longer heading), tested in Archivo in both unit systems at
+360, 375, 384, 390, 393, 402, 412, 414, 428, 430 and 440 px to stay within 3 px of its drawn height. A browser without `content-visibility` draws everything at once (ADR-0027). `#about` is laid out in normal flow.
 A card also takes `overflow: hidden`, the clip paint containment already applies, in a form axe
 reads: a skipped card taller than its reserved height keeps that height while its contents are measured as if laid out, so its
 last links landed on the next card's switches and Lighthouse's axe failed both as overlapping targets (#52). The

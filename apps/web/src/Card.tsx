@@ -7,7 +7,7 @@ import { checklistRows, specFacts } from "./card-facts.ts";
 import { entryTokens, versionTokens } from "./directory.ts";
 import { drawingBand, drawingViews, listingViewHeight, unscaledDrawingHeight, viewSize } from "./drawing-scale.ts";
 import type { Drawing, DrawingSet } from "./drawings.ts";
-import { BODY_BOXES, BODY_CENTRES, DRAWINGS } from "./drawings.ts";
+import { BODY_CENTRES, DRAWINGS } from "./drawings.ts";
 import { fabricGrades, formatFabric, formatGrams } from "./format.ts";
 import {
   CLASS_NAMES,
@@ -482,10 +482,6 @@ function DrawingPanel(props: {
   const line = (view: string, drawing: Drawing) =>
     bodyLine(props.model.slug, view, drawing, heightPx, first.dimensionsMm?.height);
   if (!bag) return <ListingDrawingPanel {...props} heightPx={heightPx} />;
-  // As on the listing, the corrected back stands on the side view's body baseline.
-  const boxes = BODY_BOXES[DRAWINGS[props.model.slug] ?? ""];
-  const side = boxes?.side;
-  const gap = boxes?.back && side ? Math.round(heightPx * (1 - side[1] / side[2][3])) : 0;
   // Match the painted back plus the strap clearance, width rule and label (28px at the design size).
   const back = props.drawing?.back;
   const isoHeight = back && dims ? Math.round(viewSize(back, heightPx).height * (1 - (back.drop ?? 0))) + 28 : heightPx;
@@ -541,10 +537,7 @@ function DrawingPanel(props: {
               <div class="dviews v-bi">
                 <div class="vw">
                   <div class="im">
-                    <div class="foot">
-                      <svg width="0" height={gap} aria-hidden="true" />
-                      <DimRule builds={props.builds} multi={props.multi} dim="height" kind="dh" strutPx={heightPx} />
-                    </div>
+                    <DimRule builds={props.builds} multi={props.multi} dim="height" kind="dh" strutPx={heightPx} />
                     <View
                       drawing={drawing().back as Drawing}
                       caption="Back"

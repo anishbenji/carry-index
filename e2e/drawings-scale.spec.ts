@@ -233,6 +233,14 @@ async function checkDrawing(draw: Locator, slug: string, code: string, where: st
     }),
   );
   for (const gap of gaps) expect(gap, `${where} ${code} back/3-4 image clears its label`).toBeGreaterThanOrEqual(-0.5);
+  const lift = await draw.locator(".v-bi .im").evaluate((im) => {
+    const line = im.querySelector(".dh");
+    return line ? im.getBoundingClientRect().bottom - line.getBoundingClientRect().bottom : 0;
+  });
+  expect(
+    Math.abs(lift),
+    `${where} ${code}: the back's height line stands at the foot of its image`,
+  ).toBeLessThanOrEqual(1);
   return placed;
 }
 
@@ -407,7 +415,6 @@ for (const path of ["/backpacks", LISTING]) {
         );
         const widths = lines.filter((line) => line.matches(".dw"));
         const side = rect(".view-side img");
-        const back = rect(".view-back img");
         const ruler = rect(".view-back .dh");
         return {
           slug,
@@ -416,9 +423,7 @@ for (const path of ["/backpacks", LISTING]) {
           heights: lines
             .filter((line) => line.matches(".dh"))
             .map((line) => line.closest(".vw")?.querySelector(".vlab")?.textContent),
-          end: ruler.bottom - back.top,
-          backHeight: back.height,
-          panelHeight: rect(".view-back .im").height,
+          end: ruler.bottom - rect(".view-back .im").bottom,
           length: ruler.height - side.height,
           room: rect(".view-front .dh").left - strip.getBoundingClientRect().left,
           clearance: rect(".view-back .dw").top - rect(".view-back img").bottom,
@@ -446,9 +451,8 @@ for (const path of ["/backpacks", LISTING]) {
         expect(spread(geometry.row), label).toBeLessThanOrEqual(1);
         expect(Math.abs(geometry.iso - geometry.footprint), label).toBeLessThanOrEqual(1);
       } else {
-        const box = BODY_BOXES[DRAWINGS[geometry.slug ?? ""] ?? ""]?.back;
-        const base = box ? (geometry.backHeight * box[1]) / box[2][3] : geometry.panelHeight;
-        expect.soft(Math.abs(geometry.end - base), label).toBeLessThanOrEqual(1);
+        // Like the front's, the back's height line stands at the foot of the image box.
+        expect.soft(Math.abs(geometry.end), label).toBeLessThanOrEqual(1);
         expect(Math.abs(geometry.length), label).toBeLessThanOrEqual(1);
         expect(Math.abs(geometry.iso - geometry.mean), label).toBeLessThanOrEqual(1);
       }
