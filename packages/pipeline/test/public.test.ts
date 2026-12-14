@@ -2864,6 +2864,9 @@ describe("readPublicExport on the repository's data", () => {
   it("exports every listed card, a sourced pitch holding each bag's key facts, and the verified card fact counts", () => {
     expect(catalogue.models.every((m) => (m.pitch?.text.trim().length ?? 0) > 0)).toBe(true);
     expect(catalogue.models.every((m) => m.pitch?.source.url.startsWith("https://"))).toBe(true);
+    // A maker's claim stays the maker's: its name and a verb of saying come before the claim in the same sentence.
+    const said = (maker: string, claim: string) =>
+      new RegExp(`\\b${maker}\\b[^.]* (?:bills|calls|claims|describes|puts|rates|says)\\b[^.]*\\b${claim}\\b`);
     // Key pitch facts: sibling differentiators, figures and attributed maker claims; surrounding wording stays free.
     const pitchFacts: Record<string, readonly RegExp[]> = {
       "aer-city-pack-2": [/\bsmallest\b/i, /\bfull-length admin panel\b/i],
@@ -2874,14 +2877,14 @@ describe("readPublicExport on the repository's data", () => {
       "ctactical-ct15-lite": [/\bCT15\b/, /\blighter\b/i, /\b2026\b/],
       "ctactical-ct15-plus": [/\bCT15\b/, /\bPlus\b/, /\b2026\b/],
       "ctactical-ct21-lite": [/\bCT21\b/, /\blighter\b/i, /\b2026\b/],
-      "ctactical-ct21-plus": [/\bCT21\b/, /\bPlus\b/, /\bCtactical\b.*\bcompletion\b/],
-      "db-weigh-lighter-hugger-30l": [/\bDb\b.*\b520 g\b/, /\bDb\b.*\b54% lighter\b/],
-      "evergoods-civic-travel-bag-26l": [/\bEvergoods\b.*\bmost advanced\b/, /\bCTB26\b/, /\bULTRA 200X\b/],
+      "ctactical-ct21-plus": [/\bCT21\b/, /\bPlus\b/, said("Ctactical", "completion")],
+      "db-weigh-lighter-hugger-30l": [/\bDb\b.*\b520 g\b/, said("Db", "54% lighter")],
+      "evergoods-civic-travel-bag-26l": [said("Evergoods", "most advanced"), /\bCTB26\b/, /\bULTRA 200X\b/],
       "matador-edx": [/\bthird EDX\b/i, /\bULTRA 200TX\b/],
       "tortuga-superlite-backpack": [
-        /\bTortuga\b.*\blightest, strongest\b/,
+        said("Tortuga", "lightest, strongest"),
         /\b1\.0 kg\b/,
-        /\bTortuga\b[^.]*\b44% lighter\b/,
+        said("Tortuga", "44% lighter"),
       ],
       "tortuga-superlite-daily": [/\bunder the seat\b/i],
       "ula-cicada-22l": [/\bunder an? (?:air)?plane seat\b/i],

@@ -80,7 +80,7 @@ describe("the fabric section", () => {
   it("links the fabric notes, restricts the cross-ply to X and TX styles, and says which models use each fabric", () => {
     withListing((root) => {
       const lede = root.querySelector("#fabric .lede");
-      expect(text(lede)).toMatch(/\bX and TX\b[^.]*\bcross-ply\b/);
+      expect(text(lede)).toMatch(/\bX and TX\b[^.]* (?:add|have|include|use) an? cross-ply\b/);
       const links = [...(lede?.querySelectorAll("a") ?? [])];
       expect(links.map((a) => a.getAttribute("href"))).toEqual([
         "/fabrics/uhmwpe#fibre",
