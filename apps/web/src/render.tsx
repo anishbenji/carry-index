@@ -10,7 +10,7 @@ import { HomePage, LearnPage } from "./HomePage.tsx";
 import type { ContentPage } from "./notes.tsx";
 import { ContentPageView } from "./notes.tsx";
 import { BagPage, ListingPage, NotFoundPage, SiteLayout } from "./pages.tsx";
-import { BACKPACKS_PATH, BAGS_PATH, bagPath, HOME_PATH, LISTING_PATH } from "./routes.ts";
+import { BACKPACKS_PATH, BAGS_PATH, bagPath, HOME_PATH, LISTING_PATH, UHMWPE_PATH } from "./routes.ts";
 import type { BagRank } from "./view.ts";
 
 export type StaticPage =
@@ -29,6 +29,8 @@ export type StaticPage =
       drawingScales?: DrawingScales | undefined;
       references?: PublicCatalogue["references"] | undefined;
       later?: LaterBags | undefined;
+      /** The UHMWPE filter page rather than `/backpacks`. */
+      uhmwpe?: boolean;
     }
   | { kind: "bags"; models: readonly PublicModel[]; brief?: boolean }
   | {
@@ -54,7 +56,7 @@ export function currentPath(page: StaticPage): string | undefined {
   if (page.kind === "home") return HOME_PATH;
   if (page.kind === "learn") return LEARN_PATH;
   if (page.kind === "listing") return LISTING_PATH;
-  if (page.kind === "backpacks") return BACKPACKS_PATH;
+  if (page.kind === "backpacks") return page.uhmwpe ? UHMWPE_PATH : BACKPACKS_PATH;
   if (page.kind === "bags") return BAGS_PATH;
   if (page.kind === "bag") return bagPath(page.model.slug);
   if (page.kind !== "content") return undefined;

@@ -1341,6 +1341,7 @@ describe("liveBuildProblems", () => {
       `${LIVE}/learn`,
       `${LIVE}/uhmwpe-backpacks`,
       `${LIVE}/backpacks`,
+      `${LIVE}/backpacks/uhmwpe`,
       `${LIVE}/bags`,
       `${LIVE}/bags/evergoods-civic-travel-bag-26l`,
       `${LIVE}${DRAWING}`,

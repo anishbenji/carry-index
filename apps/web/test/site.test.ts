@@ -39,6 +39,7 @@ describe("sitePages", () => {
       "bags/test-bag-20l.html",
       "bags.html",
       "backpacks.html",
+      "backpacks/uhmwpe.html",
       "404.html",
     ]);
     expect(pages.map((p) => p.title)).toEqual([
@@ -48,6 +49,7 @@ describe("sitePages", () => {
       'Second Maker Test Bag <20L> & "Co" · Carry Journal',
       "Bags · Carry Journal",
       "Backpacks · Carry Journal",
+      "UHMWPE backpacks · Carry Journal",
       "Page not found · Carry Journal",
     ]);
     expect(new Set(pages.map((p) => p.description)).size).toBe(pages.length);
@@ -473,6 +475,7 @@ describe("assembleSite", () => {
       "bags/test-bag-20l.html",
       "bags.html",
       "backpacks.html",
+      "backpacks/uhmwpe.html",
       "404.html",
       "_headers",
       "_redirects",

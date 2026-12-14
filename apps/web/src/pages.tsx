@@ -144,7 +144,7 @@ export function SiteLayout(props: {
 /** A build's fabric as the listing names it: its listed styles ("ULTRA 400X"), else its fabric class ("UHMWPE"). */
 const buildFabric = (build: PublicModel["builds"][number]): string => fabricGrade(build) || formatFabric(build.fabric);
 
-export function Chart(props: { models: readonly PublicModel[]; backpacks?: boolean }) {
+export function Chart(props: { models: readonly PublicModel[]; backpacks?: boolean; uhmwpe?: boolean | undefined }) {
   const { geometry: g, dots, bars, labels } = chartLayout(props.models);
   const { width, left, right, top, bottom } = CHART_SIZE;
   const { height } = g;
@@ -154,7 +154,7 @@ export function Chart(props: { models: readonly PublicModel[]; backpacks?: boole
       viewBox={`0 0 ${width} ${height}`}
       role="img"
       aria-labelledby="chartT chartD"
-      class={props.backpacks ? "chart bc" : "chart"}
+      class={props.uhmwpe ? "chart bc uc" : props.backpacks ? "chart bc" : "chart"}
       width={width}
       height={height}
     >
@@ -533,6 +533,26 @@ export const FAMILIES = [
   },
 ] as const;
 
+/** The opening of the fabric section (`#fabric`) on both UHMWPE listings. */
+export function UhmwpeIntro() {
+  return (
+    <>
+      <p class="kicker">The material</p>
+      <h2 class="display" id="fabricH">
+        Three UHMWPE fabric families
+      </h2>
+      <p class="lede">
+        The ULTRA grades used in these packs have a woven face of UHMWPE and high-tenacity polyester over a waterproof
+        PET film. X and TX styles add a cross-ply. See the{" "}
+        <a href={`${fabricPath("uhmwpe")}#fibre`}>UHMWPE fibre figures</a>,{" "}
+        <a href={fabricPath("graflyte")}>ALUULA Graflyte</a>,{" "}
+        <a href={`${fabricPath("uhmwpe")}#house`}>ALPAKA Axodyne</a> and <a href={FABRICS_PATH}>fabric construction</a>,
+        and <a href={COMPARE_FABRICS_PATH}>compare ULTRA and Graflyte with X-Pac, ECOPAK, DCF and nylon</a>.
+      </p>
+    </>
+  );
+}
+
 /** The listed packable builds, with their models. */
 const packables = (models: readonly PublicModel[]) =>
   models.filter((m) => m.buildClass === "packable").flatMap((m) => modelSummary(m).versions.map(() => m));
@@ -646,19 +666,7 @@ export function ListingPage(props: {
       </header>
 
       <section id="fabric" class="fabric-strip" aria-labelledby="fabricH">
-        <p class="kicker">The material</p>
-        <h2 class="display" id="fabricH">
-          Three UHMWPE fabric families
-        </h2>
-        <p class="lede">
-          The ULTRA grades used in these packs have a woven face of UHMWPE and high-tenacity polyester over a waterproof
-          PET film. X and TX styles add a cross-ply. See the{" "}
-          <a href={`${fabricPath("uhmwpe")}#fibre`}>UHMWPE fibre figures</a>,{" "}
-          <a href={fabricPath("graflyte")}>ALUULA Graflyte</a>,{" "}
-          <a href={`${fabricPath("uhmwpe")}#house`}>ALPAKA Axodyne</a> and{" "}
-          <a href={FABRICS_PATH}>fabric construction</a>, and{" "}
-          <a href={COMPARE_FABRICS_PATH}>compare ULTRA and Graflyte with X-Pac, ECOPAK, DCF and nylon</a>.
-        </p>
+        <UhmwpeIntro />
         <div class="fabric-grid">
           <For each={FAMILIES}>
             {(f) => {

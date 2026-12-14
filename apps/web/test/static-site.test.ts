@@ -618,7 +618,11 @@ describe("staticSite", () => {
       const body = /<body>([\s\S]*)<\/body>/.exec(html)?.[1] ?? "";
       const hasUnits = usesUnits(body);
       expect(snippet(html), file).toBe(
-        ["uhmwpe-backpacks.html", "backpacks.html"].includes(file) ? listing : hasUnits ? full : theme,
+        ["uhmwpe-backpacks.html", "backpacks.html", "backpacks/uhmwpe.html"].includes(file)
+          ? listing
+          : hasUnits
+            ? full
+            : theme,
       );
       counts[hasUnits ? "full" : "theme"]++;
     }
@@ -713,7 +717,7 @@ describe("staticSite", () => {
     // The eleven fabric notes pages show their date. The listing shows none (owner, 9 Dec 2026) but keeps its data
     // date in the sitemap. Bag, about and sources pages have no date of their own.
     expect(shown.size).toBe(11);
-    const listingUrl = "https://carryjournal.com/uhmwpe-backpacks";
+    const listingUrl = "https://carryjournal.com/backpacks/uhmwpe";
     expect(shown.has(listingUrl)).toBe(false);
     const catalogue = realCatalogue();
     expect(dated.get(listingUrl)).toBe(catalogue.section.updated);

@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import type { PublicModel } from "@cj/schema";
 import type { CardNode } from "../../../packages/deploy/src/card-tree.ts";
 import { checkCard } from "../../../packages/deploy/src/card-tree.ts";
+import { filterModels } from "../src/directory.ts";
 import type { LaterRow } from "../src/scripts/later-cards.ts";
 
 /**
@@ -21,6 +22,10 @@ export const MAX_PUBLISHED = CARDS_IN_HTML;
 
 /** Whether `/backpacks` lists the bag. */
 export const isBackpack = (model: PublicModel): boolean => model.category === "backpack" && model.builds.length > 0;
+
+/** The bags and versions `/backpacks/uhmwpe` lists. */
+export const uhmwpeBackpacks = (models: readonly PublicModel[]): PublicModel[] =>
+  filterModels(models.filter(isBackpack), "?fabric=uhmwpe");
 
 /**
  * The large list's own rules, in the listing sheet only when there is one. With scripts on, and until it is clear that the
