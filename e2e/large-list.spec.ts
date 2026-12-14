@@ -5,12 +5,7 @@ import type { LargeSite } from "./large-list-site.ts";
 import { buildLargeSite } from "./large-list-site.ts";
 import { watch } from "./ready.ts";
 
-/**
- * `/backpacks` with more bags than its HTML holds (ADR-0056 amendment), on a synthetic list of 30 built as the real
- * site is. What the filters do while the later cards are on their way is in `apps/web/test/large-list.test.ts`; here is
- * what only a browser shows.
- */
-// One worker for the file, so each project builds the site once.
+// Keep serial per file so each Playwright project builds the 30-bag site once.
 test.describe.configure({ mode: "default" });
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa", "best-practice"];
 let site: LargeSite;
@@ -26,13 +21,11 @@ const full = (page: Page): Locator => page.locator(".cards > .card[data-model]")
 const shown = (page: Page): Promise<string[]> =>
   cards(page).evaluateAll((all) => all.filter((el) => !(el as HTMLElement).hidden).map((el) => el.id));
 const ready = (page: Page): Promise<void> => expect(page.locator("[data-facets][data-ready]")).toBeVisible();
-/** The room between the list and what follows it. */
 const gapAfterList = (page: Page): Promise<number> =>
   page.evaluate(() => {
     const bottom = document.querySelector(".cards")?.getBoundingClientRect().bottom ?? Number.NaN;
     return Math.round((document.querySelector("#packs + section")?.getBoundingClientRect().top ?? Number.NaN) - bottom);
   });
-/** The slugs of the cards the HTML leaves out. */
 const later = (page: Page): Promise<string[]> => cards(page).evaluateAll((all) => all.slice(20).map((el) => el.id));
 const topOf = (el: Locator): Promise<number> =>
   el.evaluate(
@@ -41,7 +34,6 @@ const topOf = (el: Locator): Promise<number> =>
         requestAnimationFrame(() => requestAnimationFrame(() => done(el.getBoundingClientRect().top))),
       ),
   );
-/** Where it is once the page has stopped moving. */
 const settled = async (el: Locator): Promise<number> => {
   let last = Number.NaN;
   await expect
@@ -86,7 +78,6 @@ test("the built cards are the cards a page that holds them all has", async ({ pa
       }),
     );
   expect(await gapAfterList(page)).toBe(await gapAfterList(wholePage));
-  // Every card drawn and measured, so each scroll box has the state its width gives it.
   for (const each of [page, wholePage]) {
     for (const id of ids) {
       await each.locator(`#${id}`).scrollIntoViewIfNeeded();
@@ -105,7 +96,6 @@ test("the built cards are the cards a page that holds them all has", async ({ pa
   expect(problems).toEqual([]);
 });
 
-// Catches cards that join in metric on a page the reader already reads in imperial.
 test("the cards join in the units the reader has chosen", async ({ page }) => {
   await site.serve(page);
   await page.goto("/backpacks");
@@ -123,8 +113,7 @@ test("the cards join in the units the reader has chosen", async ({ page }) => {
   expect(labels.filter(([text, imperial]) => text !== imperial)).toEqual([]);
 });
 
-// Catches a rule axe knows broken by the short entries, the message or the cards built from data. One scan of a page
-// this long takes seconds, so each state is its own test.
+// One test per state so each axe scan over 30 cards stays within the test timeout.
 for (const failed of [true, false]) {
   test(`no accessibility problem ${failed ? "when a choice could not load the cards" : "once Try again has brought them"}`, async ({
     page,
@@ -170,7 +159,6 @@ test.describe("what the reader is looking at stays still when the cards join", (
       await ready(page);
       await expect.poll(() => served.asked.includes("data")).toBe(true);
       const anchor = page.locator(selector);
-      // When the kept room closes, the first heading on screen is the one that stays.
       await anchor.evaluate(
         (el, block) => el.scrollIntoView({ block, behavior: "instant" }),
         fails ? ("start" as const) : ("center" as const),
@@ -178,11 +166,9 @@ test.describe("what the reader is looking at stays still when the cards join", (
       const before = await settled(anchor);
       const shifted = () => page.evaluate(() => (window as Window & { shifts?: number }).shifts ?? 0);
       const shiftsBefore = await shifted();
-      // Where it is in every frame while the cards join, so a jump put right a frame later fails too.
       await anchor.evaluate((el, was) => {
         const w = window as Window & { moved?: number };
         w.moved = 0;
-        // The words a later bag's entry and its card share are a new element in the card.
         const card = el.closest(".card");
         const watch = (): void => {
           const now = (card?.querySelector("h3") ?? el).getBoundingClientRect().top;
@@ -202,7 +188,6 @@ test.describe("what the reader is looking at stays still when the cards join", (
   }
 });
 
-// Catches the rest fetched against the reader's wish, a button that does not bring them, and a card cut short in print.
 test("with data saver on, a button that does not print brings the rest, and then a print holds every card", {
   tag: "@once",
 }, async ({ page }) => {
@@ -226,7 +211,6 @@ test("with data saver on, a button that does not print brings the rest, and then
   expect(printed).toEqual(Array.from({ length: 30 }, () => true));
 });
 
-// Catches the focus left on a card far above the screen, or the page moving to it.
 test("a reader who loads the cards from the keyboard is on a card they can see", async ({ page }) => {
   const served = await site.serve(page);
   served.answer("data", "fail");
@@ -251,21 +235,19 @@ test("a link to a bag the HTML leaves out opens on its full card", async ({ page
   await site.serve(page);
   await page.goto("/backpacks");
   const id = (await later(page))[6] ?? "";
-  // Another page first, so the next address opens the page rather than moving within it.
+  // Navigate to about:blank first so the next goto is a fresh navigation, not an in-page hash jump.
   await page.goto("about:blank");
   await page.goto(`/backpacks#${id}`);
   await expect(page.locator(`#${id}[data-model]`)).toBeInViewport();
   await expect(page.locator(`#${id} h3`)).toBeInViewport();
 });
 
-// Catches a reader who opened a later bag's page and came back being left somewhere else in the list. The list's
-// script may load before the controls have put the reader back, or after.
 for (const late of [false, true]) {
   test(`a reader who comes back to the list is on the later bag they left${late ? ", with a slow script" : ""}`, async ({
     page,
   }) => {
     const served = await site.serve(page);
-    // Said on the console, as an `evaluate` counts as the reader's own press, which stops the return.
+    // Log via console instead of page.evaluate, which Chromium counts as user input and cancels return.
     await page.addInitScript(() => {
       let returning = false;
       const watch = () => {
@@ -280,7 +262,7 @@ for (const late of [false, true]) {
     await expect(full(page)).toHaveCount(30);
     const left = cards(page).nth(26);
     const top = () => left.locator("h3").evaluate((el) => Math.round(el.getBoundingClientRect().top));
-    // Read down to it: the page keeps no place after a jump past cards it has not drawn.
+    // Scroll down step by step; jumping past undrawn cards skips place-saving.
     await left.locator("h3").evaluate(async (el) => {
       const frame = () => new Promise((done) => requestAnimationFrame(done));
       while (el.getBoundingClientRect().top > innerHeight / 2) {
@@ -294,7 +276,6 @@ for (const late of [false, true]) {
     await page.goto("about:blank");
     if (late) {
       served.hold("script");
-      // The first card's drawings, far above, must not hold back the empty card on screen.
       await page.addInitScript(() => {
         HTMLImageElement.prototype.decode = () => new Promise(() => {});
       });
@@ -304,12 +285,11 @@ for (const late of [false, true]) {
     await back;
     served.release();
     await expect(full(page)).toHaveCount(30, { timeout: 4_000 });
-    // Chromium sometimes restores the place itself, up to 9 px out, and the controls then leave it alone.
+    // Allow <=12 px: Chromium's own scroll restore can land up to 9 px off and controls leave it.
     await expect.poll(async () => Math.abs((await top()) - before)).toBeLessThanOrEqual(12);
   });
 }
 
-// Safari has no scroll anchoring, so there only the page's own scrolling keeps the reader's place.
 test.describe("in a browser without scroll anchoring", () => {
   test.beforeEach(({ page }) =>
     page.addInitScript(() => {
@@ -342,7 +322,6 @@ test.describe("in a browser without scroll anchoring", () => {
 
 test.describe("without scripts", () => {
   test.use({ javaScriptEnabled: false });
-  // Only this synthetic site is built so: the real build refuses a 21st bag until these readers have page 2.
   test("every bag is in the list, the table and the chart, the later ones as links", async ({ page }) => {
     await site.serve(page);
     await page.goto("/backpacks");

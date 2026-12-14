@@ -60,7 +60,6 @@ describe("T3 only allow-listed files upload", () => {
     expect(await problemsFor({})).toEqual([]);
   });
 
-  // The data files of a list too long for its HTML (ADR-0056 amendment): the exact shapes, and nothing else as JSON.
   const index = { build: "0123abcd", rows: [["pack", "fuhmwpe", [["pack-20l", "", "20"]]]] };
   const card = (...inside: unknown[]) => ["li", { class: "card", id: "bag-pack" }, ...inside];
   const cards = [card(["a", { href: "/bags/pack" }, "Pack"], ["img", { src: "/drawings/a/sketch/a.svg", alt: "" }])];
@@ -83,7 +82,6 @@ describe("T3 only allow-listed files upload", () => {
   ])("T3 %s holding %s is refused", async (path, _what, content) => {
     expect(await problemsFor({ [path]: content })).toEqual([{ path, rule: "bad-content" }]);
   });
-  // Catches a card the build never wrote: the browser makes an element for every name in the file it is given.
   test.each([
     ["an element off the list", ["button", { title: "x" }, "x"]],
     ["an attribute off the list", ["p", { onclick: "x()" }]],

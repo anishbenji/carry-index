@@ -133,7 +133,6 @@ for (const width of [1024, 1100, 1280, 1440]) {
       const text = el.querySelector(".card-info");
       const body = el.querySelector(".card-body");
       if (!draw || !text || !body) throw new Error("Missing card columns");
-      // A card with little to say: its measurements alone are shorter than its drawings.
       for (const more of text.querySelectorAll(":scope > :not(.bp), .bp > :not(.card-specs)")) more.remove();
       const panel = draw.getBoundingClientRect();
       const positions = [...draw.querySelectorAll("img")].map((img) => img.getBoundingClientRect().toJSON());

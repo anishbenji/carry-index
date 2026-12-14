@@ -183,14 +183,12 @@ describe("backpack listing", () => {
 describe("what stops a backpack page from shipping", () => {
   const sized = (gzip: number, brotli: number) => ({ measure: () => [gzip, brotli] as const });
 
-  // Catches a limit moved by a byte, or read from one encoding only.
   it("accepts HTML at 35,999 B and stops the build at 36,000 B in either encoding", () => {
     expect(() => checkBackpacksPage(20, "", sized(35_999, 35_999))).not.toThrow();
     expect(() => checkBackpacksPage(20, "", sized(36_000, 35_999))).toThrow(/limit 35999 B/);
     expect(() => checkBackpacksPage(20, "", sized(35_999, 36_000))).toThrow(/limit 35999 B/);
   });
 
-  // Catches the 21st backpack going out before readers without scripts have a second page and a comparison page.
   it("accepts 20 published bags and stops the build at 21", () => {
     expect(() => checkBackpacksPage(20, "", sized(1, 1))).not.toThrow();
     expect(() => checkBackpacksPage(21, "", sized(1, 1))).toThrow(
@@ -198,7 +196,6 @@ describe("what stops a backpack page from shipping", () => {
     );
   });
 
-  // Catches a list that outgrows its page going out without numbered pages.
   it("accepts 30 bags where a test raises the limit, and never 31", () => {
     expect(() => checkBackpacksPage(30, "", { ...sized(1, 1), most: 30 })).not.toThrow();
     expect(() => checkBackpacksPage(31, "", { ...sized(1, 1), most: 40 })).toThrow(/at most 30/);
