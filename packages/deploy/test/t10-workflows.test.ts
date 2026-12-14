@@ -3744,10 +3744,12 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
     ["mixed docs and data", true, { "docs/deploy.md": "x\n", "data/brands.yaml": "y\n" }],
     ["sibling prefix docs-extra", true, { "docs-extra/note.md": "x\n" }],
     ["nested README.md", true, { "packages/deploy/README.md": "x\n" }],
+    ["a site file deleted", true, { "docs/deploy.md": "x\n", "content/note.md": null }],
+    ["a site file moved into docs", true, { "docs/note.md": "a synthetic note\n", "content/note.md": null }],
   ] as const)("site-changes on a pull_request merge with %s sets needed=%s", (_label, expected, files) => {
     const repo = scratchRepo("cj-t10-docs-only-");
     try {
-      repo.commit({ "README.md": "base\n" }, "base");
+      repo.commit({ "README.md": "base\n", "content/note.md": "a synthetic note\n" }, "base");
       repo.git("checkout", "-q", "-b", "pr");
       repo.commit(files, "pr change");
       repo.git("checkout", "-q", "main");
