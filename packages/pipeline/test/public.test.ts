@@ -3325,7 +3325,7 @@ own-source:
     }
   });
 
-  it("checks pitch attribution against the model's maker or collaborator and scopes the CTB26 price exception", () => {
+  it("checks pitch attribution against the model's maker or collaborator and exempts only bare CTB model codes from the currency check", () => {
     const withCollab = runCard((doc) => {
       (doc.model as Record<string, unknown>).collab = "beta-maker";
       ((doc.model as Record<string, unknown>).pitch as Record<string, unknown>).source = "beta-release";
@@ -3348,19 +3348,43 @@ own-source:
       ),
     ).toContain("model.pitch");
 
-    const exactEvergoods =
-      "Evergoods calls it the most advanced version of its travel backpack. The CTB26 layout in a lighter, waterproof ULTRA 200X shell with a white lining, as a limited edition.";
+    for (const ok of [
+      "The CTB20 layout for daily carry.",
+      "The CTB26 layout in ULTRA 200X.",
+      "The CTB35 layout for longer trips.",
+      "The CTB harness carries well.",
+    ]) {
+      expect(
+        runCard((doc) => {
+          ((doc.model as Record<string, unknown>).pitch as Record<string, unknown>).text = ok;
+        }).models[0]?.pitch?.text,
+        ok,
+      ).toBe(ok);
+    }
+
+    const claimText = "Shares the CTB harness with the CTB20, CTB26 and CTB35.";
     expect(
       runCard((doc) => {
-        ((doc.model as Record<string, unknown>).pitch as Record<string, unknown>).text = exactEvergoods;
-      }).models[0]?.pitch?.text,
-    ).toBe(exactEvergoods);
+        doc.claims = [
+          {
+            id: "ctb-claim",
+            kind: "pro",
+            text: claimText,
+            support: "one review",
+            status: "approved",
+            sources: ["alpha-review"],
+          },
+        ];
+      }).models[0]?.claims.for[0]?.text,
+    ).toBe(claimText);
 
     for (const bad of [
       "The CTB26.50 layout in ULTRA 200X.",
+      "The CTB26,50 layout in ULTRA 200X.",
       "The CTB26 USD layout in ULTRA 200X.",
-      `${exactEvergoods.replace("CTB26", "CTB26 $215")}`,
-      "Another pack called CTB26.",
+      "The CTB26 $215 layout in ULTRA 200X.",
+      "The CTB265 layout in ULTRA 200X.",
+      "The XYZ26 layout in ULTRA 200X.",
     ]) {
       expect(
         errorOf(() =>

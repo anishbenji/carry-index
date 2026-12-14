@@ -365,13 +365,13 @@ const CURRENCY_AMOUNT = new RegExp(
 );
 /** Keys whose value is an address or a file path, not prose: a source's archived copy is an address too. */
 const ADDRESS_KEYS: ReadonlySet<string> = new Set(["url", "productUrl", "file", "archived"]);
-/**
- * The owner-approved Evergoods pitch contains the model code "CTB26", which matches `CURRENCY_AMOUNT` as three capitals
- * followed by digits. Scoped strictly to that exact approved string at `pitch.text` so `CTB26.50`, `CTB26 USD` and
- * surrounding prices still fail (task 111, Sol #4).
- */
-const EVERGOODS_APPROVED_PITCH =
-  "Evergoods calls it the most advanced version of its travel backpack. The CTB26 layout in a lighter, waterproof ULTRA 200X shell with a white lining, as a limited edition.";
+// Civic Travel Bag model codes (CTB + litre size) match CURRENCY_AMOUNT as three capitals before digits;
+// CTB is not an ISO 4217 currency code, so exempting these whole words cannot pass a price.
+const MODEL_CODES = ["CTB20", "CTB26", "CTB35"] as const;
+const EXEMPT_MODEL_CODE = new RegExp(
+  `\\b(?:${MODEL_CODES.join("|")})\\b(?![.,]\\d|\\s?(?:\\p{Sc}|(?:${CURRENCY_CODES})\\b))`,
+  "gu",
+);
 
 /**
  * Stops the export when any exported string names the internal name or holds an email address, or when the site's
@@ -393,10 +393,7 @@ function assertPublicText(value: unknown, where: string): void {
           `${where}: ${path}: exported text has a first-person sentence not on the allow-list (it may speak of what the owner owns)`,
         );
       }
-      const priceScan =
-        path === "pitch.text" && node === EVERGOODS_APPROVED_PITCH
-          ? node.replace("The CTB26 layout", "The layout")
-          : node;
+      const priceScan = node.replace(EXEMPT_MODEL_CODE, "");
       if (CURRENCY_AMOUNT.test(priceScan))
         throw new InputError(`${where}: ${path}: exported text holds a currency amount`);
       return;
