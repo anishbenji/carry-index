@@ -75,36 +75,40 @@ function check(found: readonly Line[], context: string) {
   }
 }
 
-test("every width and depth line is as long as the size it states and sits under the body", async ({ page }, info) => {
-  test.setTimeout(120_000);
-  await page.setViewportSize({ width: info.project.name.startsWith("phone") ? 390 : 1280, height: 900 });
-  await page.route("**/drawings/**", (route) => route.abort());
-  const slugs = new Set(Object.keys(DRAWINGS));
-  for (const path of ["/backpacks", "/uhmwpe-backpacks"]) {
-    await gotoReady(page, path);
-    for (const media of ["screen", "print"] as const) {
-      await page.emulateMedia({ media });
-      const found = await page.evaluate(lines, CENTRES);
-      const bags = new Set(found.map((line) => line.slug));
-      if (path === "/backpacks") expect(bags).toEqual(slugs);
-      expect(found).toHaveLength(bags.size * 3);
-      check(found, `${path} ${media}`);
+test(
+  "every width and depth line is as long as the size it states and sits under the body",
+  { tag: "@light" },
+  async ({ page }, info) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width: info.project.name.startsWith("phone") ? 390 : 1280, height: 900 });
+    await page.route("**/drawings/**", (route) => route.abort());
+    const slugs = new Set(Object.keys(DRAWINGS));
+    for (const path of ["/backpacks", "/uhmwpe-backpacks"]) {
+      await gotoReady(page, path);
+      for (const media of ["screen", "print"] as const) {
+        await page.emulateMedia({ media });
+        const found = await page.evaluate(lines, CENTRES);
+        const bags = new Set(found.map((line) => line.slug));
+        if (path === "/backpacks") expect(bags).toEqual(slugs);
+        expect(found).toHaveLength(bags.size * 3);
+        check(found, `${path} ${media}`);
+      }
+      await page.emulateMedia({ media: "screen" });
     }
-    await page.emulateMedia({ media: "screen" });
-  }
-  for (const slug of slugs) {
-    await gotoReady(page, `/bags/${slug}`);
-    const states = oneColumn(page)
-      ? ([
-          [false, ["front", "side"]],
-          [true, ["back"]],
-        ] as const)
-      : ([[null, ["front", "side", "back"]]] as const);
-    for (const [back, views] of states) {
-      if (back !== null) await page.getByRole("checkbox", { name: /Back & ¾ views/ }).setChecked(back);
-      const found = await page.evaluate(lines, CENTRES);
-      expect(found.map((line) => line.view)).toEqual(views);
-      check(found, "bag page");
+    for (const slug of slugs) {
+      await gotoReady(page, `/bags/${slug}`);
+      const states = oneColumn(page)
+        ? ([
+            [false, ["front", "side"]],
+            [true, ["back"]],
+          ] as const)
+        : ([[null, ["front", "side", "back"]]] as const);
+      for (const [back, views] of states) {
+        if (back !== null) await page.getByRole("checkbox", { name: /Back & ¾ views/ }).setChecked(back);
+        const found = await page.evaluate(lines, CENTRES);
+        expect(found.map((line) => line.view)).toEqual(views);
+        check(found, "bag page");
+      }
     }
-  }
-});
+  },
+);

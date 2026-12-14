@@ -40,7 +40,7 @@ for (const [name, path] of [
   });
 }
 
-test("nothing moves as the page loads, with or without a shared link", async ({ page }) => {
+test("nothing moves as the page loads, with or without a shared link", { tag: "@light" }, async ({ page }) => {
   for (const path of ["/bags", SHARED]) {
     await page.goto(path);
     await expect(page.locator("[data-facets][data-ready]")).toBeVisible();
@@ -58,7 +58,7 @@ test("nothing moves as the page loads, with or without a shared link", async ({ 
   }
 });
 
-test("a shared link waits for its button, pressed by click", async ({ page }) => {
+test("a shared link waits for its button, pressed by click", { tag: "@light" }, async ({ page }) => {
   await gotoReady(page, SHARED);
   const all = await rows(page).count();
   await expect(toggle(page)).toBeHidden();
@@ -72,7 +72,9 @@ test("a shared link waits for its button, pressed by click", async ({ page }) =>
   expect(new URL(page.url()).search).toBe("?volume=10-19,20-24&sort=weight-asc");
 });
 
-test("a shared link's button works from the keyboard and keeps the reader's place", async ({ page }) => {
+test("a shared link's button works from the keyboard and keeps the reader's place", { tag: "@light" }, async ({
+  page,
+}) => {
   await gotoReady(page, "/bags?style=travel-pack#bag-ula-dragonfly-36l");
   const row = page.locator("#bag-ula-dragonfly-36l");
   await expect(row).toBeInViewport();
@@ -84,7 +86,7 @@ test("a shared link's button works from the keyboard and keeps the reader's plac
   await expect(row).toBeVisible();
 });
 
-test("applying shared filters keeps an on-screen bag in view", async ({ page }) => {
+test("applying shared filters keeps an on-screen bag in view", { tag: "@light" }, async ({ page }) => {
   await gotoReady(page, "/bags?sort=weight-desc#bag-aer-city-pack-2");
   const row = page.locator("#bag-aer-city-pack-2");
   const button = apply(page);
@@ -99,7 +101,7 @@ test("applying shared filters keeps an on-screen bag in view", async ({ page }) 
   await expect(row).toBeInViewport();
 });
 
-test("links the bag an address names when the filters leave it out", async ({ page }) => {
+test("links the bag an address names when the filters leave it out", { tag: "@once" }, async ({ page }) => {
   await gotoReady(page, "/bags?volume=0-19#bag-ula-dragonfly-36l");
   await apply(page).click();
   const link = page.locator(".dir-count").getByRole("link", { name: /Dragonfly/ });
@@ -108,7 +110,9 @@ test("links the bag an address names when the filters leave it out", async ({ pa
   await expect(page).toHaveURL(/\/bags$/);
 });
 
-test("filters by key, says how many show, and the address brings the choice back", async ({ page }) => {
+test("filters by key, says how many show, and the address brings the choice back", { tag: "@light" }, async ({
+  page,
+}) => {
   await gotoReady(page, "/bags");
   const all = await rows(page).count();
   await toggle(page).focus();
@@ -126,7 +130,11 @@ test("filters by key, says how many show, and the address brings the choice back
   await expect(rows(page)).toHaveCount(shown);
 });
 
-test("the list stands alone when its script fails or scripts are off", async ({ page, browser, baseURL }) => {
+test("the list stands alone when its script fails or scripts are off", { tag: "@light" }, async ({
+  page,
+  browser,
+  baseURL,
+}) => {
   await page.route(/\/assets\/bags-/, (route) => route.abort());
   const failed = page.waitForEvent("requestfailed", (request) => /\/assets\/bags-/.test(request.url()));
   await page.goto(SHARED);
@@ -140,7 +148,7 @@ test("the list stands alone when its script fails or scripts are off", async ({ 
   await context.close();
 });
 
-test("a version's link lands on its row of the bag's page", async ({ page }) => {
+test("a version's link lands on its row of the bag's page", { tag: "@light" }, async ({ page }) => {
   await page.goto("/bags");
   const link = page.locator(".dir li ul a").first();
   await link.click();
@@ -155,7 +163,10 @@ test("every bag in the list has a page", async ({ page, request }) => {
   for (const path of new Set(hrefs)) expect((await request.get(path, { maxRedirects: 0 })).status(), path).toBe(200);
 });
 
-test("the backpack address serves its own listing and keeps shared filters", async ({ page, request }) => {
+test("the backpack address serves its own listing and keeps shared filters", { tag: "@light" }, async ({
+  page,
+  request,
+}) => {
   const response = await request.get("/backpacks?style=travel-pack", { maxRedirects: 0 });
   expect(response.status()).toBe(200);
   expect(response.headers().location).toBeUndefined();
@@ -173,7 +184,9 @@ test("the backpack address serves its own listing and keeps shared filters", asy
   }
 });
 
-test("a backpack filter updates card and comparison rows together from the keyboard", async ({ page }) => {
+test("a backpack filter updates card and comparison rows together from the keyboard", { tag: "@light" }, async ({
+  page,
+}) => {
   const problems = await watch(page);
   await page.goto("/backpacks?volume=20-24#bag-matador-edx");
   const cards = page.locator(".cards .card:not([hidden])");
@@ -208,7 +221,7 @@ test("a backpack filter updates card and comparison rows together from the keybo
   expect(problems).toEqual([]);
 });
 
-test("backpack drawings load if the preferences controls fail", async ({ page }) => {
+test("backpack drawings load if the preferences controls fail", { tag: "@light" }, async ({ page }) => {
   await page.route("**/assets/listing-controls-*.js", (route) => route.abort());
   await page.goto("/backpacks");
   await expect(page.locator("html")).toHaveAttribute("data-js");
@@ -226,7 +239,9 @@ test("backpack drawings load if the preferences controls fail", async ({ page })
   }
 });
 
-test("the backpack comparison shows Weight at 390 px without sideways scrolling", async ({ page }) => {
+test("the backpack comparison shows Weight at 390 px without sideways scrolling", { tag: "@phone-light" }, async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/backpacks#table");
   const table = page.locator(".table-scroll");
@@ -304,7 +319,9 @@ test("volume fields apply on Enter, retain focus, validate and clear with a pres
   expect(problems).toEqual([]);
 });
 
-test("single old and custom shared volume links fill fields; multiple ranges keep separate pills", async ({ page }) => {
+test("single old and custom shared volume links fill fields; multiple ranges keep separate pills", {
+  tag: "@once",
+}, async ({ page }) => {
   for (const range of ["18-26", "18-", "35-39", "50-"]) {
     await gotoReady(page, `/bags?volume=${range}`);
     await apply(page).click();
@@ -322,7 +339,9 @@ test("single old and custom shared volume links fill fields; multiple ranges kee
   expect((await litres(page)).every((l) => (l >= 10 && l < 20) || (l >= 25 && l < 30))).toBe(true);
 });
 
-test("a pointer press on a volume pill survives uncommitted valid and invalid field blur", async ({ page }) => {
+test("a pointer press on a volume pill survives uncommitted valid and invalid field blur", { tag: "@light" }, async ({
+  page,
+}) => {
   await gotoReady(page, "/bags");
   await toggle(page).click();
   const from = page.getByLabel("From", { exact: true });
@@ -348,7 +367,9 @@ test("a pointer press on a volume pill survives uncommitted valid and invalid fi
   }
 });
 
-test("reload clears invalid fields, and sort and blank Enter preserve zero-count shared ranges", async ({ page }) => {
+test("reload clears invalid fields, and sort and blank Enter preserve zero-count shared ranges", {
+  tag: "@light",
+}, async ({ page }) => {
   await gotoReady(page, "/bags");
   await toggle(page).click();
   const from = page.getByLabel("From", { exact: true });

@@ -28,9 +28,9 @@ const figureNames = (page: Page) =>
       imgs.map((img) => /\/fabrics\/figures\/([a-z0-9-]+)\.svg$/.exec(img.getAttribute("src") ?? "")?.[1]),
     );
 
-test("each article shows its figures in order; each loads at its reserved size with no layout shift, and the console stays clean", async ({
-  page,
-}) => {
+test("each article shows its figures in order; each loads at its reserved size with no layout shift, and the console stays clean", {
+  tag: "@light",
+}, async ({ page }) => {
   const problems = watchConsole(page);
   await page.addInitScript(() => {
     const shifts: string[] = [];
@@ -99,7 +99,9 @@ const EAGER: Readonly<Record<string, readonly string[]>> = {
   "/fabrics/dcf": ["dcf-1"],
 };
 
-test("the first figures in an article's first section load at once; every other figure lazily", async ({ page }) => {
+test("the first figures in an article's first section load at once; every other figure lazily", {
+  tag: "@once",
+}, async ({ page }) => {
   for (const [path, names] of Object.entries(FIGURES)) {
     await page.goto(path);
     const loading = await page
@@ -109,7 +111,7 @@ test("the first figures in an article's first section load at once; every other 
   }
 });
 
-test("each laminate figure sits right before its own numbered layer list", async ({ page }) => {
+test("each laminate figure sits right before its own numbered layer list", { tag: "@once" }, async ({ page }) => {
   for (const [path, names] of Object.entries(FIGURES)) {
     if (path === "/fabrics/uhmwpe") continue;
     await page.goto(path);
@@ -120,7 +122,9 @@ test("each laminate figure sits right before its own numbered layer list", async
   }
 });
 
-test("a row of figures sits side by side at desktop width, each keeping its aspect ratio", async ({ page }) => {
+test("a row of figures sits side by side at desktop width, each keeping its aspect ratio", { tag: "@once" }, async ({
+  page,
+}) => {
   const width = page.viewportSize()?.width ?? 0;
   test.skip(width < 1000, "a row of two laminates wraps on a phone, as it should");
   await page.goto("/fabrics/dcf");
@@ -242,9 +246,9 @@ const backgroundOf = (page: Page) =>
 // One test per article to stay within the 30 s per-test timeout under parallel workers.
 for (const by of ["the system setting", "the theme switch"] as const) {
   for (const path of Object.keys(FIGURES)) {
-    test(`figure text on ${path} meets 4.5:1 and lines 3:1 against the page in the theme set by ${by}`, async ({
-      page,
-    }) => {
+    test(`figure text on ${path} meets 4.5:1 and lines 3:1 against the page in the theme set by ${by}`, {
+      tag: "@desktop",
+    }, async ({ page }) => {
       await page.goto(path);
       const systemDark = await page.evaluate(() => matchMedia("(prefers-color-scheme: dark)").matches);
       let dark = systemDark;
