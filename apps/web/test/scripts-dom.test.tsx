@@ -85,10 +85,10 @@ describe("controls DOM layer", () => {
       <button type="button" data-units-set="imperial" aria-pressed="false">Imperial</button>
     </div>
     <main>
-      <span id="w-small" data-unit="g" data-v="340" data-i="12.0\u202foz">340 g</span>
-      <span id="w-large" data-unit="g" data-v="1234" data-i="2.72\u202flb">1 234 g</span>
+      <span id="w-small" data-unit="g" data-i="12.0\u202foz">340 g</span>
+      <span id="w-large" data-unit="g" data-i="2.72\u202flb">1 234 g</span>
       <span id="cap" class="litres">30 L</span>
-      <span id="dim" data-unit="mm" data-v="480" data-i="18.9\u202fin">48 cm</span>
+      <span id="dim" data-unit="mm" data-i="18.9\u202fin">48 cm</span>
     </main>
   </body></html>`;
 

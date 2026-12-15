@@ -349,10 +349,9 @@ describe("ListingPage", () => {
     }
   });
 
-  it("renders metric measurements without duplicating the value in an attribute", () => {
+  it("renders metric weights in grams and volume in litres", () => {
     const { root, done } = listing();
     try {
-      expect(root.querySelector("[data-unit][data-v]")).toBeNull();
       const weights = root.querySelectorAll('.card .specs [data-unit="g"]');
       expect(weights[0]?.textContent).toBe("812\u202fg");
       expect(weights[1]?.textContent).toBe("1\u202f234\u202fg");

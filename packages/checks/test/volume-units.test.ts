@@ -101,7 +101,7 @@ describe("findCubicInches (units rule 5: volume reads in litres in both unit sys
   });
 
   it.each([
-    ['<span data-unit="l" data-v="22" data-i="1343 in3">22 L</span>', "in3"],
+    ['<span data-unit="l" data-i="1343 in3">22 L</span>', "in3"],
     ['<span data-m="1343 in3">22 L</span>', "in3"],
     ['<button aria-label="1343 cu-in">22 L</button>', "cu-in"],
     ["<abbr title='1343 cu ins'>22 L</abbr>", "cu ins"],

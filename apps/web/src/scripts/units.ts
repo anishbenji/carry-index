@@ -29,18 +29,9 @@ export const GRAMS_PER_POUND = 453.59237;
 export const GRAMS_PER_OUNCE = 28.349523125;
 export const MM_PER_INCH = 25.4;
 
-const CANONICAL_NUMBER = /^\d+(?:\.\d+)?$/;
-
 /** Parses a `data-unit` attribute, returning `null` for anything outside `"g" | "mm" | "gpl"`. */
 export function parseUnit(raw: string | null | undefined): MeasureUnit | null {
   return raw === "g" || raw === "mm" || raw === "gpl" ? raw : null;
-}
-
-/** Parses a non-negative finite canonical number string; rejects empty, negative, or non-numeric strings. */
-export function parseCanonicalValue(raw: string | null | undefined): number | null {
-  if (!raw || !CANONICAL_NUMBER.test(raw)) return null;
-  const value = Number(raw);
-  return Number.isFinite(value) && value >= 0 ? value : null;
 }
 
 /** Formats a canonical metric measurement into its imperial text rendering. */

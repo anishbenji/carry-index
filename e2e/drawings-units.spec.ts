@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
 import { cleanDrawing, compactDrawing, gridDrawing, viewBoxSize } from "../apps/web/build/drawings.ts";
 import { DRAWINGS, drawingFile, EXTRA_VIEWS, VIEWS } from "../apps/web/src/drawings.ts";
 import { UNITS_KEY } from "../apps/web/src/scripts/prefs.ts";
-import { formatImperial, parseCanonicalValue, parseUnit } from "../apps/web/src/scripts/units.ts";
+import { formatImperial, parseUnit } from "../apps/web/src/scripts/units.ts";
 
 const REPO = fileURLToPath(new URL("../", import.meta.url));
 const LISTING = "/uhmwpe-backpacks";
@@ -88,8 +88,10 @@ test("a metric page load writes no unit label, and imperial still converts every
     expect(label.metric).toBe(original.text);
     const suffix = { g: "g", mm: "cm", gpl: "g/L" }[unit];
     expect(original.text.endsWith(`\u202f${suffix}`)).toBe(true);
-    const value = parseCanonicalValue(original.text.slice(0, -suffix.length - 1).replaceAll("\u202f", ""));
-    if (value === null) throw new Error(`Invalid metric label ${original.text}`);
+    const digits = original.text.slice(0, -suffix.length - 1).replaceAll("\u202f", "");
+    expect(digits, original.text).toMatch(/^\d+(?:\.\d+)?$/);
+    const value = Number(digits);
+    expect(Number.isFinite(value), original.text).toBe(true);
     expect(label.text, original.text).toBe(label.i);
     if (unit === "gpl") expect(label.i, original.text).toBe(formatImperial("gpl", value));
     if (unit === "g") {

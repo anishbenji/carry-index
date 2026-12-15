@@ -102,7 +102,7 @@ const firstInlineScript = (html: string): string | undefined => {
 };
 
 describe("the two boot snippets", () => {
-  const LABEL = '<span data-unit="g" data-v="340">340 g</span>';
+  const LABEL = '<span data-unit="g">340 g</span>';
   const render = (page: StaticPage) => `<main>${page.kind === "notFound" ? "Not found" : LABEL}</main>`;
   const snippetOf = firstInlineScript;
   const scriptSrc = (policy: string) => /script-src ([^;]*)/.exec(policy)?.[1]?.split(" ") ?? [];

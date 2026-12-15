@@ -304,13 +304,13 @@ fabric family notes) is in `src/pages.tsx`.
   comparison table keeps its sticky model column narrow enough for Weight to show alongside it; it scrolls inside a box at most 75 % of the screen tall, with its header
   row and model column kept in view; a link focused there has a scroll margin that keeps it clear of the header row.
   The box is named by its caption ("UHMWPE backpacks side by side").
-- Measurements carry the scripts slice's markup contract: `data-unit` (`g`, and `gpl` for grams per litre) and
-  `data-v` (and `mm` for dimensions), with the imperial text, worked out at build time, in `data-i`; a volume is a
-  plain `.litres` span with no `data-unit`, since volume reads in litres in both unit systems
-  ([`docs/units.md`](units.md), rule 5); cards and comparison rows share the bag’s `data-model` key. Sorts use the low end for ascending and the high end
-  for descending, with ties in the starting order. Table cells carry `data-sort-value` and, where it differs,
-  `data-sort-max`; an imperial L/lb ascending sort uses the high g/L end and reverses the metric direction. The stylesheet follows the
-  system theme and honours `:root[data-theme="light"|"dark"]`.
+- A measurement span shows metric text and carries its unit in `data-unit` (`g`, `mm` or `gpl` for grams per litre).
+  The build writes its imperial text to `data-i`. Volume stays in litres in both systems, so a plain `.litres` span
+  has no `data-unit` ([`docs/units.md`](units.md), rule 5). Cards and comparison rows share the bag’s `data-model` key.
+  Sorts use the low end for ascending and the high end for descending, with ties in the starting order. A table cell
+  carries `data-sort-value` only when the sort key differs from its text and `data-sort-max` only when the range
+  ends differ. An imperial L/lb ascending sort uses the high g/L end and reverses the metric direction. The stylesheet
+  follows the system theme and honours `:root[data-theme="light"|"dark"]`.
 - Every page, the fabric notes, glossary, about and sources pages included, has the one v29 header: the wordmark, a
   divider and the site nav (Bags, Learn, Journal, About; Sources is in the footer), then the controls: the units switch (a two-part
   segmented control, on the home page, `/bags`, `/backpacks`, the listing and bag pages only) and one theme button that cycles Auto, Light and Dark
