@@ -1,1 +1,0 @@
-No change to the site. The notes on how the public site is built now match the code again: the site nav, the comparison table's Maker column, the scaled drawing views, the script chunks and stylesheets the build keeps, the pages Lighthouse measures and the sitemap test.
