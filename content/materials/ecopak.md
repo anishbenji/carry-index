@@ -29,14 +29,14 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 
 1. [Challenge Sailcloth — About us](https://www.challengesailcloth.com/about-us)
 2. [Challenge Outdoor — FAQ](https://www.challenge-outdoor.com/faq) — undated
-3. [Challenge Outdoor — EPX collection](https://www.challenge-outdoor.com/epx-collection) — undated
-4. [Challenge Outdoor — EPLX collection](https://www.challenge-outdoor.com/eplx-collection) — undated
+3. [Challenge Outdoor — EPX collection](https://www.challengesailcloth.com/epx-collection-outdoor) — undated
+4. [Challenge Outdoor — EPLX collection](https://www.challengesailcloth.com/eplx-collection-door) — undated
 5. [Backpacker — Is Ultra the new Dyneema?](https://www.backpacker.com/gear/is-ultra-the-new-dyneema/) — 25 Apr 2022
 6. [Challenge Outdoor — ECOPAK](https://www.challenge-outdoor.com/ecopak) — undated
 7. [Challenge Outdoor — Sustainability](https://www.challenge-outdoor.com/sustainability) — undated
 8. [Challenge — ECOPAK features sheet (PDF)](https://static1.squarespace.com/static/62018e9b29f2cd0fc23c3a0c/t/6206d8d1a7394424ce0818e4/1644615893252/2021_EcoPak-Features_v8.pdf) — file named 2021
 9. [Extremtextil — ECOPAK EPX200](https://www.extremtextil.de/en/ecopak-epx200-recycling-backpack-laminate-200g-sqm/72449)
-10. [Challenge Outdoor — Hybrid collection](https://www.challenge-outdoor.com/hybrid-collection) — undated
+10. [Challenge Outdoor — Hybrid collection](https://www.challengesailcloth.com/hybrid-collection-outdoor) — undated
 11. [Challenge Outdoor — Media](https://www.challenge-outdoor.com/media)
 12. [The Trek — EcoPak: revolutionising thru-hiking packs](https://thetrek.co/ecopak-revolutionising-thru-hiking-packs-for-a-better-planet/) — 30 Sep 2021
 13. [Miyagi on the Trail — Can I destroy the new Waymark Gear EVLV Ultra backpack?](https://www.youtube.com/watch?v=YU2IoK_FvE4) — premiered 27 Mar 2022

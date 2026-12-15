@@ -949,15 +949,15 @@ challenge-outdoor-ultra-grid:
   last_ok: '2026-11-13'
   opened_by: Search subagent, page opened through WebFetch on 13 Nov 2026; also opened by Claude as a spot-check
 challenge-outdoor-eplx-collection:
-  url: https://www.challenge-outdoor.com/eplx-collection
+  url: https://www.challengesailcloth.com/eplx-collection-door
   kind: maker-other
   publisher: Challenge Outdoor
   title: EcoPak EPLX collection
   published: null
   relays_maker_info: true
   archived: null
-  last_ok: '2026-11-13'
-  opened_by: Search subagent, page opened through WebFetch on 13 Nov 2026
+  last_ok: '2026-12-15'
+  opened_by: Search subagent, page opened through WebFetch on 13 Nov 2026; opened again by Claude on 15 Dec 2026 at its new address
 aluula-composites-technology:
   url: https://aluula.com/technology/
   kind: maker-other
