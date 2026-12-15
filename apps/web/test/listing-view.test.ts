@@ -5,6 +5,7 @@ import {
   cardKeys,
   classRanges,
   externalHref,
+  fabricModels,
   fabricNotePath,
   formatCm,
   formatDate,
@@ -173,6 +174,18 @@ describe("chart and fabric figures", () => {
     expect(usedBy([first, collab, ownBrand], ["Example Laminate"])).toBe(
       'Second Maker × Partner Maker Test Bag <20L> & "Co"; Second Maker Own Bag',
     );
+  });
+});
+
+describe("which bags use a fabric (D115)", () => {
+  const [ultra, laminate] = CATALOGUE.models;
+  if (!ultra || !laminate) throw new Error("fixture has two models");
+
+  it("keeps the models with a build in one of the grades, in their order, and leaves out one with no build", () => {
+    const noBuild = { ...ultra, slug: "no-build", builds: [] };
+    const later = { ...ultra, slug: "later", name: "Later" };
+    expect(fabricModels([laminate, ultra, noBuild, later], ["ULTRA 200X"])).toEqual([ultra, later]);
+    expect(fabricModels([laminate, ultra], ["Nothing"])).toEqual([]);
   });
 });
 

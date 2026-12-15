@@ -237,14 +237,25 @@ export function classRanges(models: readonly PublicModel[]): Partial<Record<Buil
  * when no listed build uses them.
  */
 export function usedBy(models: readonly PublicModel[], styles: readonly string[]): string {
-  const byMaker = new Map<string, string[]>();
-  for (const model of models) {
-    const uses = model.builds.some((build) => build.shellFabrics.some((fabric) => styles.includes(fabric.style)));
-    if (!uses) continue;
-    const maker = makerLine(model);
-    byMaker.set(maker, [...(byMaker.get(maker) ?? []), model.name]);
-  }
-  return [...byMaker].map(([maker, names]) => `${maker} ${joinAnd(names)}`).join("; ");
+  return byMakerLine(fabricModels(models, styles))
+    .map(([maker, group]) => `${maker} ${joinAnd(group.map((model) => model.name))}`)
+    .join("; ");
+}
+
+/**
+ * The models with a build in one of `styles`, in the order given. The one mapping from a model to a fabric: the
+ * "Used by" lines and the fabric pages' lists of bags both read it (D115).
+ */
+export function fabricModels<M extends PublicModel>(models: readonly M[], styles: readonly string[]): M[] {
+  return models.filter((model) =>
+    model.builds.some((build) => build.shellFabrics.some((fabric) => styles.includes(fabric.style))),
+  );
+}
+
+function byMakerLine<M extends PublicModel>(models: readonly M[]): [string, M[]][] {
+  const byMaker = new Map<string, M[]>();
+  for (const model of models) byMaker.set(makerLine(model), [...(byMaker.get(makerLine(model)) ?? []), model]);
+  return [...byMaker];
 }
 
 /**
@@ -284,3 +295,45 @@ export function cardKeys(model: PublicModel) {
     buildClass: model.buildClass,
   };
 }
+
+/**
+ * Each listed grade with a fabric note belongs to a card (D-12). The card links to the note that sources its
+ * claims, and `styles` names the catalogue grades it covers for the "Used by" line. The claim tag separates
+ * `text` from `afterClaim` (docs/writing.md, Claim tags).
+ */
+export const FAMILIES = [
+  {
+    name: "ULTRA 200X / ULTRA 200TX",
+    href: `${fabricPath("ultra")}#x-tx`,
+    text: "200-denier face. ULTRA 200TX adds a 70-denier recycled-polyester ripstop backer. On 23 Oct 2026, Challenge said the backer improves durability and helps hold stitches",
+    afterClaim: ". It listed the same tear and abrasion figures for both.",
+    styles: ["ULTRA 200X", "ULTRA 200TX"],
+  },
+  {
+    name: "ULTRA 400X / ULTRA 400TX",
+    href: fabricPath("ultra"),
+    text: "400-denier face. ULTRA 400TX adds a 70-denier recycled-polyester ripstop backer. On 23 Oct 2026, Challenge said the backer improves durability and helps hold stitches",
+    afterClaim: ". It listed the same tear and abrasion figures for both.",
+    styles: ["ULTRA 400X", "ULTRA 400TX"],
+  },
+  {
+    name: "ALUULA Graflyte",
+    href: `${fabricPath("graflyte")}#numbers`,
+    text: "On 13 Nov 2026, Db Journey described ALUULA Graflyte as a 100% polyethylene monomaterial, UV-resistant, water-resistant and ready to recycle",
+    afterClaim: ". ALUULA’s May 2024 abrasion and tear figures give no test method.",
+    styles: ["ALUULA Graflyte"],
+  },
+  {
+    name: "ALPAKA Axodyne",
+    href: `${fabricPath("uhmwpe")}#house`,
+    text: "ALPAKA describes Axodyne as UHMWPE fibres laid at 0° and 90°, a nylon reinforcing mesh and a TPU film",
+    afterClaim: ".",
+    styles: ["Axodyne"],
+  },
+] as const;
+
+/** The fabric note a card links to, without the section. */
+export const familyPage = (family: { href: string }): string => family.href.split("#", 1)[0] ?? family.href;
+
+/** The cards that link to a fabric note: their grades' bags are the ones it lists (D115). */
+export const pageFamilies = (path: string) => FAMILIES.filter((family) => familyPage(family) === path);
