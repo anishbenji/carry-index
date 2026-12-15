@@ -3,6 +3,7 @@ import type { PublicCatalogue, PublicModel } from "@cj/schema";
 import type { CardNode } from "../../../packages/deploy/src/card-tree.ts";
 import { checkCard } from "../../../packages/deploy/src/card-tree.ts";
 import { filterModels } from "../src/directory.ts";
+import { CARDS_IN_HTML } from "../src/routes.ts";
 import type { LaterRow } from "../src/scripts/later-cards.ts";
 
 /**
@@ -11,13 +12,10 @@ import type { LaterRow } from "../src/scripts/later-cards.ts";
  */
 
 /** The full cards a list's HTML holds; the bags after them come from data. */
-export const CARDS_IN_HTML = 20;
+export { CARDS_IN_HTML };
 /** The most bags one page lists. A longer list needs numbered pages, which are not built yet. */
 export const MAX_ON_PAGE = 30;
-/**
- * The most backpacks the published site may list. Before the 21st, readers without scripts need a second page of full
- * cards and a page with the whole comparison (ADR-0056 amendment, 6); the change that adds those pages raises this.
- */
+/** A list with neither fallback page may publish only the full cards in its HTML. */
 export const MAX_PUBLISHED = CARDS_IN_HTML;
 
 /** Whether `/backpacks` lists the bag. */

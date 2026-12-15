@@ -19,10 +19,19 @@
     },
     "backpacks": {
       "description": "Backpack category listing and its filter pages (ADR-0056)",
-      "pages": ["backpacks.html", "backpacks/uhmwpe.html"],
+      "pages": ["backpacks.html", "backpacks/uhmwpe.html", "backpacks/page/2.html", "backpacks/uhmwpe/page/2.html"],
       "html": "40 kB",
       "failAt": 0.9,
       "fold": { "before": "<ol class=\"cards\"", "html": "14 kB" },
+      "javascript": { "limit": "15 kB", "counts": "before-widget-opens" },
+      "forecast": { "firstViewDrawings": ["drawings/**/*-front.svg", "drawings/**/*-side.svg"] }
+    },
+    "backpack-comparison": {
+      "description": "Full comparison table for a backpack list (ADR-0056)",
+      "pages": ["backpacks/compare.html", "backpacks/uhmwpe/compare.html"],
+      "html": "40 kB",
+      "failAt": 0.9,
+      "fold": { "before": "<section id=\"table\"", "html": "14 kB" },
       "javascript": { "limit": "15 kB", "counts": "before-widget-opens" },
       "forecast": { "firstViewDrawings": ["drawings/**/*-front.svg", "drawings/**/*-side.svg"] }
     },

@@ -346,8 +346,67 @@ test.describe("in a browser without scroll anchoring", () => {
   }
 });
 
+test("a shared page 2 opens the full list at bag 21, or at the bag named in the link", async ({ page }) => {
+  await site.serve(page);
+  await page.goto("/backpacks/page/2", { waitUntil: "commit" });
+  await expect(full(page)).toHaveCount(30);
+  const first = full(page).nth(20);
+  await expect(page).toHaveURL(`/backpacks#${await first.getAttribute("id")}`);
+  await expect(first.locator("h3")).toBeInViewport();
+  const id = await full(page).nth(4).getAttribute("id");
+  await page.goto(`/backpacks/uhmwpe/page/2?fabric=uhmwpe#${id}`, { waitUntil: "commit" });
+  await expect(page).toHaveURL(`/backpacks/uhmwpe?fabric=uhmwpe#${id}`);
+  await expect(page.locator(`#${id} h3`)).toBeInViewport();
+  await ready(page);
+});
+
+// Axe needs script callbacks, so block the site's scripts in the response for the audit.
+test("the second page and comparison are accessible without site scripts", async ({ page }) => {
+  await site.serve(page, { blockScripts: true });
+  for (const part of ["page/2", "compare"]) {
+    const path = `/backpacks/${part}`;
+    await page.goto(path);
+    await expect(page).toHaveURL(path);
+    await expect(page.locator("html")).not.toHaveAttribute("data-js");
+    await axe(page);
+  }
+});
+
+test("page 2 of a narrower list links back to that list by its own name", async ({ page }) => {
+  await site.serve(page, { blockScripts: true });
+  await page.goto("/backpacks/uhmwpe/page/2");
+  await expect(page.getByRole("link", { name: "UHMWPE backpacks on page 1", exact: true })).toHaveAttribute(
+    "href",
+    "/backpacks/uhmwpe",
+  );
+});
+
 test.describe("without scripts", () => {
   test.use({ javaScriptEnabled: false });
+  test("keyboard links reach the remaining full cards, an old bag link and the complete comparison", async ({
+    page,
+  }) => {
+    await site.serve(page);
+    const base = "/backpacks/uhmwpe";
+    await page.goto(base);
+    const ids = await shown(page);
+    expect(ids).toHaveLength(30);
+    const next = page.getByRole("link", { name: /Page 2/ });
+    await next.focus();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(`${base}/page/2`);
+    await expect(full(page)).toHaveCount(10);
+    expect(await shown(page)).toEqual(ids.slice(20));
+    for (const id of ids.slice(0, 20)) {
+      await expect(page.locator(`#${id} a`)).toHaveAttribute("href", `/bags/${id.slice(4)}`);
+    }
+    await page.getByRole("link", { name: "Full comparison table" }).click();
+    await expect(page).toHaveURL(`${base}/compare`);
+    await expect(page.locator(".table-scroll tbody tr[data-model]")).toHaveCount(30);
+    await page.getByRole("link", { name: "Page 1" }).click();
+    await expect(page).toHaveURL(base);
+  });
+
   test("every bag is in the list, the table and the chart, the later ones as links", { tag: "@light" }, async ({
     page,
   }) => {

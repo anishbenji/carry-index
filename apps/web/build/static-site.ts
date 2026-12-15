@@ -45,8 +45,6 @@ export interface StaticSiteOptions {
    * Defaults to empty (the build refuses any non-empty script chunk).
    */
   allowedScripts?: readonly string[];
-  /** The most bags `/backpacks` may list; only the large-list tests' site raises it (`MAX_PUBLISHED`). */
-  maxBackpacks?: number;
   /**
    * `content/materials`, the fabric notes' articles and research notes (`build/notes.ts` reads only the files it
    * names, and fails on a same-site link to a page or anchor the site does not build). Without it the
@@ -480,7 +478,6 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         headers,
         ...(directory ? { directorySrc: `/${directory}` } : {}),
         ...(largeList ? { largeListSrc: `/${largeList}` } : {}),
-        ...(options.maxBackpacks === undefined ? {} : { maxBackpacks: options.maxBackpacks }),
         redirects: shortAddressRules(
           catalogue.models,
           published,

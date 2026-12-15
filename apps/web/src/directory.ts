@@ -1,5 +1,5 @@
 import type { PublicModel } from "@cj/schema";
-import { BAGS_PATH } from "./routes.ts";
+import { BACKPACK_FALLBACKS, BACKPACKS_PATH, BAGS_PATH, UHMWPE_PATH } from "./routes.ts";
 import { parse, passes, range, VOLUME_BANDS } from "./scripts/listing-rules.ts";
 
 /** A bag type's section of `/bags`: its name, and its id there, which is also its short address (ADR-0056). */
@@ -91,13 +91,25 @@ export function shortAddressRules(
   files: readonly string[],
 ): string {
   const live = new Set(directorySections(models).map((section) => section.id));
-  return Object.values(TYPE_SECTIONS)
+  const types = Object.values(TYPE_SECTIONS)
     .filter(({ id }) => !files.includes(`${id}.html`) && (live.has(id) || published.includes(`/${id}`)))
     .flatMap(({ id }) => {
       const to = live.has(id) ? `${BAGS_PATH}#${id}` : BAGS_PATH;
       return [`/${id} ${to} 302\n`, `/${id}/ ${to} 302\n`];
     })
     .join("");
+  // Once a fallback address has shipped, a shorter list must still answer it. Leave the fragment
+  // off a page-2 destination so the browser carries an old bag link through the temporary redirect.
+  let fallbacks = "";
+  for (const base of [BACKPACKS_PATH, UHMWPE_PATH]) {
+    for (const part of BACKPACK_FALLBACKS) {
+      const from = `${base}/${part}`;
+      if (!published.includes(from) || files.includes(`${from.slice(1)}.html`)) continue;
+      const to = part === "compare" ? `${base}#table` : base;
+      fallbacks += `${from} ${to} 302\n${from}/ ${to} 302\n`;
+    }
+  }
+  return types + fallbacks;
 }
 
 /** A listing page's file and the bags it lists, with the versions it lists of each. */
