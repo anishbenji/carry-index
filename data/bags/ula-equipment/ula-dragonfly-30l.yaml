@@ -286,7 +286,6 @@ model:
   - source: carryology-ula-ultra-dragonfly-review
     covers: '30L Ultra Dragonfly in Challenge Ultra 800 (earlier, pre-TX build; 30 oz, US$249.99); Brandon, 2023-01-19. Sibling build. Discloses: Buy links go through an affiliate redirect (ula-equipment.9xrw.net); no disclosure statement or sample source stated in the main content.'
     used_for:
-    - dfly-con-3-c
     - dfly-con-4
   - source: treeline-review-ula-ultra-node-20l-pack-review
     covers: ULA Ultra Node 20L (a different bag)
@@ -308,6 +307,7 @@ model:
     - dfly-pro-2-b
     - dfly-con-1
     - dfly-con-4
+    - dfly-con-3-c
   - source: pack-and-roam-video-ula-dragonfly-30l-review
     covers: '30L Ultra Dragonfly, Ultra 400TX Black Magic; about a month of EDC and work travel; uploaded 2024-12-06. Discloses: Description: affiliate links (incl. Amazon Associate) and a general note that he occasionally receives free gear; in the video he says he picked this one up himself.'
     used_for:
@@ -1066,29 +1066,27 @@ claims:
   wording_note: 'At Anish''s call the owner''s fix is left out, and the line was held until the current pulls were confirmed to be knotted cord. The owner review is from October 2024 and names the ULTRA 800TX build; an r/onebag post reports the same. ULA''s pages list "silent" or "quiet" zipper pulls without naming the material. Checked by Claude on 13 Nov 2026 in the browser: ULA''s three-quarter photo of the 30L Dragonfly Pass Thru, uploaded January 2025 (after the complaint), shows knotted cord pulls on the main zipper. The photos on the Patchless and Ultra listings date from 2022 and 2024, so they do not show it either way. Released on that evidence. 2 Dec 2026, F-6 copy review: reworded from ''The zipper pull cords can come unknotted.''.'
 - id: dfly-con-3-c
   kind: con
-  text: No frame sheet or stays.
+  text: No frame sheet or stays, only thin foam padding in the back.
   voice: reviewers
   support: one review
   scope: design
-  basis: sibling
+  basis: review
   sources:
-  - carryology-ula-ultra-dragonfly-review
-  observed_on: []
-  from_build:
-    label: From a review of the earlier ULTRA 800 version
-    generation: Earlier build, reviewed in January 2023
-    size: Same, 30L
-    fabric: ULTRA 800, the fabric before 800TX
-    assigned: 'yes'
-    found: ULA's current page lists a padded back panel and names no frame sheet, frame or stays.
-    decided: '2026-11-13'
+  - the-mountainborn-video-ula-dragonfly-ultra-30
+  observed_on:
+  - 30l-ultra-dragonfly
   status: approved
   source_notes:
-  - source: carryology-ula-ultra-dragonfly-review
-    version: earlier ULTRA 800 version
-    about: 30L Ultra Dragonfly in Ultra 800 (pre-TX fabric); also steers very light packers elsewhere
+  - source: the-mountainborn-video-ula-dragonfly-ultra-30
+    version: Standard version
+    about: 30L Ultra Dragonfly in ULTRA 400TX, the standard version; a couple of months of use; bought with his own money
+  evidence:
+    status: supported
+    note: 'The Mountainborn, captions: no "frame stays and such" (16:19); "There''s no uh frame sheet or anything like that" (18:36). From 17:46 to 18:17 he calls the thin, very flexible foam in the back a "foam frame sheet" and says it gives little load support. Here a frame sheet means a stiff, normally plastic sheet, and foam in the back is padding (Anish, 15 Dec 2026).'
+    checked: '2026-12-15'
+    method: Captions read by Claude and, separately, by GPT-6.2 Sol on 15 Dec 2026.
   replaces: dfly-con-3
-  wording_note: 'Split out after review: only Carryology, on an earlier build, says this.'
+  wording_note: 'Split out after review: only Carryology, on an earlier build, says this. 15 Dec 2026: reworded from ''No frame sheet or stays.'', which rested on another version of the bag. Anish approved this edit on 15 Dec 2026.'
 computed: []
 legacy:
   verdict: Half the CTB26’s weight for four more litres, if you pack light. Ultra builds run 777 g to 880 g.

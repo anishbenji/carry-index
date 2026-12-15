@@ -299,7 +299,6 @@ model:
   - source: jb-outside-video-matador-x-carryology-edx-backpack-and-sling
     covers: 'FIRST EDX (EDX Series ''Trident'', 2023) 22 L backpack in black Dimension Polyant X-Pac VX07, plus the 2 L sling; video uploaded 2023-07-04. Out-of-the-box walkthrough and first impressions; he ''wore it around'' but has not travelled with it or rain-tested it. Not the Ultra. Discloses: Description: ''This video and description contain affiliate links'' (includes a bit.ly link to the EDX). Spoken: he ''went in and bought the things individually'' after missing the bundle. No gifted sample or sponsorship stated.'
     used_for:
-    - edx-pro-5
     - edx-pro-6
     - edx-con-5
     - edx-con-6
@@ -310,8 +309,9 @@ model:
     covers: 'Anesthetist, 7 Jul 2024, ''Latest Carryology buys ... The Matador is nice''. Three weeks after the EDX Lite drop (17 Jun 2024). Post 821506 on the same page: ''I bought one for me and one for my better half'' (a reply to Graeme''s post 817228, not on this page). The model name is not in the text; it is shown only in photos I could not view. EDX Lite by date and context. Not the Ultra. Discloses: Owner post (bought it himself); no affiliate or sponsorship.'
     used_for: []
   - source: carryology-collaboration-par-matador-x-carryology-edx-ultra-collection-ex
-    covers: 'EDX Ultra release page (Taylor Welden, 30 Jul 2025): backpack 22 L, 520 g, 7.8 x 10.8 x 17.9 in, Challenge Ultra 200TX, full feature list. Used for the version history only. Discloses: Co-maker page (Carryology), not independent.'
-    used_for: []
+    covers: 'EDX Ultra release page (Taylor Welden, 30 Jul 2025): backpack 22 L, 520 g, 7.8 x 10.8 x 17.9 in, Challenge Ultra 200TX, full feature list. Used for the specs, the maker statements, one For point and the version history. Discloses: Co-maker page (Carryology), not independent.'
+    used_for:
+    - edx-pro-5
   - source: carryology-collaboration-par-exclusive-release-matador-x-carryology-edx-s
     covers: 'First EDX (EDX Series) release page, 24 Jun 2023: backpack 22 L, 425.2 g, 7.75 x 10.75 x 17.875 in, X-Pac VX07, full feature list. Used for the version history only. Discloses: Co-maker page, not independent.'
     used_for: []
@@ -321,7 +321,7 @@ model:
   - source: matador-x-carryology-edx-ultra-backpack
     covers: 'EDX Ultra backpack product page. The WebFetch feature list matches s4 word for word (foam-padded shoulder straps, secondary main zipper, internal admin pocket, magnetic laptop sleeve with standoff, expandable magnetic bottle pockets). Version history only. Discloses: Co-maker''s own store page.'
     used_for: []
-  sourcing: The For points and one Against point come from a video review of the first EDX (2023). Also based on Matador's and Carryology's own pages.
+  sourcing: Based on Carryology's and Matador's own pages, plus a video review of the first EDX (2023).
   pitch:
     text: A packable backpack with the structure and organisation of an everyday bag, made to ride inside a bigger bag on trips. The third EDX run, now in ULTRA 200TX.
     basis: ours
@@ -335,7 +335,7 @@ variants:
     url: https://www.carryology.com/projects/matador-x-carryology-edx-ultra-collection-exclusive-release/
     kind: partner-page
     affiliate_url: null
-    note: A limited run made with Carryology, so the card links to Carryology's page. The specs were checked on Matador's page.
+    note: A limited run made with Carryology, so the card links to Carryology's page. The specs were checked on Carryology's page on 15 Dec 2026; the price and the warranty come from Matador's page.
   fabric:
     shell:
     - ultra-200tx
@@ -389,6 +389,19 @@ variants:
     fields:
     - release
     note: Matador marks it a limited edition; no quantity given
+  - date: '2026-12-15'
+    source: carryology-collaboration-par-matador-x-carryology-edx-ultra-collection-ex
+    basis: page
+    method: Page opened by Claude on 15 Dec 2026; GPT-6.2 Sol opened it separately the same day.
+    fields:
+    - name
+    - volume_l
+    - weight_g
+    - dims_cm
+    - laptop
+    - fabric.shell
+    - release
+    note: Matador's page returned 404 on 15 Dec 2026. Only the price and the warranty rest on it; its archived copy of 5 Oct 2025 states both.
   units:
     weight:
       metric:
@@ -462,7 +475,7 @@ features:
   text: Lays flat or packs into its included mesh zipper bag.
   scope: design
   sources:
-  - matador-x-carryology-edx-ultra-backpack
+  - carryology-collaboration-par-matador-x-carryology-edx-ultra-collection-ex
   applies_to:
   - matador-x-carryology-edx-ultra-backpack
   replaces: edx-pro-1
@@ -472,7 +485,7 @@ features:
   text: 'HydraGuard™ weatherproof seam binding, with sealing zips on all external pockets.'
   scope: design
   sources:
-  - matador-x-carryology-edx-ultra-backpack
+  - carryology-collaboration-par-matador-x-carryology-edx-ultra-collection-ex
   applies_to:
   - matador-x-carryology-edx-ultra-backpack
   replaces: edx-pro-3
@@ -494,7 +507,6 @@ features:
   text: 'Magnetic bottle pockets.'
   scope: design
   sources:
-  - matador-x-carryology-edx-ultra-backpack
   - carryology-collaboration-par-matador-x-carryology-edx-ultra-collection-ex
   - carryology-collaboration-par-the-evolution-introducing-the-third-iteratio
   applies_to:
@@ -506,32 +518,24 @@ features:
 claims:
 - id: edx-pro-5
   kind: pro
-  text: Comfortable to wear around.
-  voice: reviewers
-  support: one review
+  text: Foam-padded shoulder straps and a removable sternum strap.
+  support: Carryology's release page
   scope: design
-  basis: sibling
+  basis: unstated
   sources:
-  - jb-outside-video-matador-x-carryology-edx-backpack-and-sling
-  observed_on: []
-  from_build:
-    label: From a video review of the first EDX
-    generation: First EDX (EDX Series, June 2023); the EDX Ultra is the third run (July 2025)
-    size: Same, 22 L
-    fabric: X-Pac VX07
-    found: Carryology's pages list foam-padded shoulder straps and a removable sternum strap for both the first EDX and the Ultra, and the Ultra goes back to the first EDX's mesh back panel. No page gives the strap foam for the Ultra, which is 95 g heavier.
-    decided: '2026-11-17'
+  - carryology-collaboration-par-matador-x-carryology-edx-ultra-collection-ex
+  observed_on:
+  - matador-x-carryology-edx-ultra-backpack
   status: approved
   source_notes:
-  - source: jb-outside-video-matador-x-carryology-edx-backpack-and-sling
-    version: first EDX
-    about: first EDX (EDX Series, 2023) in X-Pac VX07, not the Ultra; out-of-the-box first impressions; he bought it himself, affiliate links
+  - source: carryology-collaboration-par-matador-x-carryology-edx-ultra-collection-ex
+    about: this bag's release page on Carryology, the collaboration partner
   evidence:
     status: supported
-    note: 'Confirmed quotes. JB Outside: "it is comfortable wore it around is very sufficient"'
-    checked: '2026-11-17'
-    method: Research subagent found the sources; a separate checking subagent re-opened each one and confirmed the quotes.
-  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''yes (on the EDX heading)''). research/reviews-2026-11-17/merged/edx.json point 1.'
+    note: 'Carryology''s page for the EDX Ultra lists "Foam-padded shoulder straps for comfort under load" and "Removable sternum strap".'
+    checked: '2026-12-15'
+    method: Page opened by Claude on 15 Dec 2026; GPT-6.2 Sol opened it separately the same day.
+  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''yes (on the EDX heading)''). research/reviews-2026-11-17/merged/edx.json point 1. 15 Dec 2026: reworded from ''Comfortable to wear around.'', which rested on another version of the bag. Anish approved this edit on 15 Dec 2026.'
   added_in: reviews-2026-11-17
 - id: edx-pro-6
   kind: pro

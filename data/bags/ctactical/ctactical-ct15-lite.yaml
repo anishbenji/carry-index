@@ -78,8 +78,7 @@ model:
   reviews:
   - source: ctactical-ct15-plus-ultra200x
     covers: 'CT15 Plus - ULTRA200X (same 2026 generation and same shell fabric as the Lite ULTRA200X; adds the ''Plus'' front section; maker lists it at 28 L and 20.5 cm deep). One Judge.me review by ''Jan K'', dated 04/09/2026, title ''Incredible workmanship''. Discloses: Maker''s own store page. Review marked ''Review collected via store invitation''. The widget header shows a verified checkmark next to the review count; purchase status of this reviewer is not otherwise stated.'
-    used_for:
-    - ct15l-pro-5
+    used_for: []
   - source: the-brooks-review-p-34836
     covers: 'other build: CT21 V3.0 Slick in X-Pac X50 (earlier version, different fabric)'
     used_for: []
@@ -89,12 +88,11 @@ model:
   - source: pk-shiu-video-ctactical-ct15-lite-waxed-canvas
     covers: 'CT15 Lite, Navy Waxed Canvas (Halley Stevensons P400 per video tags), 2026 generation (side-access laptop, internal stretch iPad sleeve, side handle). Title, description and mid-video say Lite (''does not have the extra front compartment''); the narrator calls it ''CT15 Plus'' at the start and the end, and YouTube''s auto-chapters copy that. First-impression packing video in a studio: ''I haven''t taken this outside yet'', ''I haven''t really adjusted it yet''. Uploaded 2026-04-05. Discloses: Description: ''Some bags shown on this channel are personally owned and may be sold after extended real-world testing'', links to his geareg.com bag list. No sponsor, gift or affiliate statement for this video. The cached page also showed ''#AvantLink #1431773'' in the channel blurb (an affiliate network ID), not in this video''s description.'
     used_for:
-    - ct15l-pro-6
     - ct15l-pro-7
   - source: ctactical-ct15-lite-robic-nylon-420d-ripstop
     covers: 'Page title confirmed: ''CT15 Lite - ROBIC® Nylon 420D Ripstop'' (2026 generation Lite, different fabric; listed at $109 regular price). One anonymous Judge.me review dated 04/14/2026, ''Very nice backpack''. Discloses: Maker''s own store page. Anonymous reviewer; ''Review collected via store invitation''.'
     used_for: []
-  sourcing: Based on Ctactical's own pages, an owner review of the CT15 Plus on Ctactical's site, and PK Shiu's first-look video of the waxed canvas CT15 Lite.
+  sourcing: Based on Ctactical's own pages.
   pitch:
     text: The simpler, lighter CT15, for people who pack in pouches. Redesigned for 2026 with a new back panel.
     basis: ours
@@ -285,56 +283,44 @@ features:
 claims:
 - id: ct15l-pro-5
   kind: pro
-  text: Comfortable harness, with a somewhat airy back panel.
-  voice: owners
-  support: one owner review
+  text: The mesh back panel has ventilation grooves.
+  support: Ctactical's product page
   scope: design
-  basis: sibling
+  basis: unstated
   sources:
-  - ctactical-ct15-plus-ultra200x
-  observed_on: []
-  from_build:
-    label: From an owner review of the CT15 Plus - ULTRA200X
-    generation: Same generation
-    size: 28 L against this bag's 22 L
-    fabric: Same, ULTRA200X
-    assigned: 'yes'
-    found: Ctactical describes the same shoulder padding (PU sponge) and back panel (breathable mesh, EVA foam, ventilation grooves) on both pages.
-    decided: '2026-11-13'
+  - ctactical-ct15-lite-ultra200x
+  observed_on:
+  - ct15-lite-ultra200x
   status: approved
   source_notes:
-  - source: ctactical-ct15-plus-ultra200x
-    version: CT15 Plus - ULTRA200X
-    about: CT15 Plus - ULTRA200X; one owner review on the page, undated
-  wording_note: New on 13 Nov 2026. Not on the old page.
-- id: ct15l-pro-6
-  kind: pro
-  text: The inside stretch sleeve fits an iPad Pro with its keyboard case and pencil.
-  voice: reviewers
-  support: one review
-  scope: design
-  basis: sibling
-  sources:
-  - pk-shiu-video-ctactical-ct15-lite-waxed-canvas
-  observed_on: []
-  from_build:
-    label: From a first-look video of the waxed canvas CT15 Lite
-    generation: Same generation (2026 CT15 Lite)
-    size: Same model and size
-    fabric: Waxed canvas
-    found: Ctactical lists the same stretch compartment for an iPad and stylus on the 2026 Lite; the fabric does not change the layout.
-    decided: '2026-11-17'
-  status: approved
-  source_notes:
-  - source: pk-shiu-video-ctactical-ct15-lite-waxed-canvas
-    version: waxed canvas version
-    about: CT15 Lite in waxed canvas (same 2026 design, different fabric); a first-look packing video filmed indoors; no sponsor or gift statement
+  - source: ctactical-ct15-lite-ultra200x
+    about: this bag's own page
   evidence:
     status: supported
-    note: 'Confirmed quotes. PK Shiu: "it''s not even pushing this thing out"'
-    checked: '2026-11-17'
-    method: Research subagent found the sources; a separate checking subagent re-opened each one and confirmed the quotes.
-  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''ok to both''). research/reviews-2026-11-17/merged/ct15l.json point 7.'
+    note: 'Ctactical''s CT15 Lite ULTRA200X page says "breathable mesh padding and ventilation grooves".'
+    checked: '2026-12-15'
+    method: Page opened by Claude on 15 Dec 2026; GPT-6.2 Sol opened it separately the same day.
+  wording_note: 'New on 13 Nov 2026. Not on the old page. 15 Dec 2026: reworded from ''Comfortable harness, with a somewhat airy back panel.'', which rested on another version of the bag. Anish approved this edit on 15 Dec 2026.'
+- id: ct15l-pro-6
+  kind: pro
+  text: The inside stretch sleeve is sized for an 11-inch iPad and a stylus.
+  support: Ctactical's product page
+  scope: design
+  basis: unstated
+  sources:
+  - ctactical-ct15-lite-ultra200x
+  observed_on:
+  - ct15-lite-ultra200x
+  status: approved
+  source_notes:
+  - source: ctactical-ct15-lite-ultra200x
+    about: this bag's own page
+  evidence:
+    status: supported
+    note: 'Ctactical''s CT15 Lite ULTRA200X page names an "integrated organizer for an 11-inch iPad" and an "integrated (stretchable) compartment for an iPad and stylus".'
+    checked: '2026-12-15'
+    method: Page opened by Claude on 15 Dec 2026; GPT-6.2 Sol opened it separately the same day.
+  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''ok to both''). research/reviews-2026-11-17/merged/ct15l.json point 7. 15 Dec 2026: reworded from ''The inside stretch sleeve fits an iPad Pro with its keyboard case and pencil.'', which rested on another version of the bag. Anish approved this edit on 15 Dec 2026.'
   added_in: reviews-2026-11-17
 - id: ct15l-pro-7
   kind: pro
@@ -351,9 +337,9 @@ claims:
     generation: Same generation (2026 CT15 Lite)
     size: Same model and size
     fabric: Waxed canvas
-    found: Ctactical lists the same top quick-access pocket on the 2026 Lite; the fabric does not change the layout.
+    found: 'Ctactical lists the same top quick-access pocket on the 2026 Lite; the fabric does not change the layout. No page gives the pocket''s size on the ULTRA bag, so Anish removed the point on 15 Dec 2026.'
     decided: '2026-11-17'
-  status: approved
+  status: held
   source_notes:
   - source: pk-shiu-video-ctactical-ct15-lite-waxed-canvas
     version: waxed canvas version
