@@ -444,12 +444,21 @@ for (const tag of ["@once", "@phone-light"] as const) {
           await page.goto(origin + path, { waitUntil: "commit" });
           // Not first paint: a held part may be all there is to paint, and the fallback would show it.
           await page.locator(last).last().waitFor({ state: "attached" });
+          // Stop the five-second fallback, so nothing a rule holds back can show by waiting.
+          await page.evaluate(() => {
+            for (const a of document.getAnimations())
+              if (a instanceof CSSAnimation && a.animationName === "show") a.pause();
+          });
           await settled(page);
           expect(await page.locator(".site-footer").count(), `${name}: the rest is held back`).toBe(0);
           if (paintedFirst) {
-            const image = page.locator(paintedFirst);
-            await expect(image, `${name}: the largest image paints at the pause`).toBeVisible();
-            expect(await image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+            const shown = await page
+              .locator(paintedFirst)
+              .evaluate(
+                (img: HTMLImageElement) =>
+                  img.checkVisibility({ visibilityProperty: true }) && img.complete && img.naturalWidth > 0,
+              );
+            expect(shown, `${name}: the largest image paints at the pause`).toBe(true);
           }
           // Every box painted in view, with where it is: a shift under Chrome's 3 px threshold still counts here.
           const painted = await page.evaluateHandle(() =>
