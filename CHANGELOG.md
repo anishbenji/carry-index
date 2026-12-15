@@ -12,6 +12,48 @@ when that release's production deploy step finished. A release that changes noth
 Changes merged since the last release are described in [docs/changes/](docs/changes/), one file per change, until
 the release that deploys them lists them here.
 
+## [2026.12.15.12] - 2026-12-15
+
+Deployed 18:31 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49545871741/attempts/1)).
+
+### Changed
+
+- On the home page, the Matador EDX has straight sides, a rounded top and its side zip, and the Evergoods Civic Travel
+  Bag 26L has a tapered front panel and side pockets.
+- The ULA Dragonfly 30L on the home page has upright sides and a rounded top with no carry loop.
+- The Db Hugger 30L, Tortuga Superlite Daily and Tortuga Superlite Backpack on the home page are drawn at their true
+  width and height.
+
+## [2026.12.15.11] - 2026-12-15
+
+Deployed 18:22 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49544136956/attempts/1)).
+
+No change to the site. Pages are smaller because the HTML repeats fewer values.
+
+## [2026.12.15.10] - 2026-12-15
+
+Deployed 17:37 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49536056871/attempts/1)).
+
+The changelog now lists the releases from 14 Dec (06:31 IST) to 15 Dec.
+
+A content pull request that adds or changes a bag may also add or replace that bag's sharing image.
+
+The build and deploy steps use setup-node 7.2.0 and setup-uv 10.4.2.
+
+The site's packages move to their latest patch releases (Solid, Playwright, Cloudflare types and Vite plugin).
+
+When Backpacks or UHMWPE backpacks lists more than 20 bags, readers with JavaScript off can read the remaining cards on a second page and compare every bag in one table.
+
+Pull requests and pushes to `main` now have to pass the trace-based page speed check, which
+judges load time and blocking time; Lighthouse runs once per page there and judges every other budget, and the
+pull request's base is no longer built for a speed comparison. The live check after a deploy is unchanged.
+
+The code checker Biome was updated to 2.6.10.
+
+### Fixed
+
+- The introduction and specs on backpack lists stay in place as the page loads on a slow connection.
+
 ## [2026.12.15.9] - 2026-12-15
 
 Deployed 15:21 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49511892124/attempts/1)).
@@ -1723,7 +1765,10 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[Unreleased]: https://github.com/anishbenji/carry-index/compare/c1f551d...main
+[Unreleased]: https://github.com/anishbenji/carry-index/compare/dc5dcfe...main
+[2026.12.15.12]: https://github.com/anishbenji/carry-index/compare/d1d25be...dc5dcfe
+[2026.12.15.11]: https://github.com/anishbenji/carry-index/compare/d473994...d1d25be
+[2026.12.15.10]: https://github.com/anishbenji/carry-index/compare/c1f551d...d473994
 [2026.12.15.9]: https://github.com/anishbenji/carry-index/compare/7155e10...c1f551d
 [2026.12.15.8]: https://github.com/anishbenji/carry-index/compare/359b879...7155e10
 [2026.12.15.7]: https://github.com/anishbenji/carry-index/compare/cd75b05...359b879
