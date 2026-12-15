@@ -335,6 +335,9 @@ function follow(doc: Document, focused: Element | null, initial: Element | null,
  *  the page's scroll position. It starts with `#` for `listing.css` (see `boot.ts`). */
 const PLACE = /#place;([\w-]+);(-?\d+\.\d\d);(\d+\.\d\d);$/;
 
+// Firefox and WebKit deliver this event to ancestors only during capture.
+const VISIBILITY_CHANGE = "contentvisibilityautostatechange";
+
 /**
  * Keeps the reader's place in the history entry's own state, and brings them back to it. A new document forgets the
  * heights of skipped cards (`listing.css`), so on a reload, or Back without the back/forward cache, the browser's scroll
@@ -350,9 +353,13 @@ function keepPlace(doc: Document, view: Window): void {
   const markDrawn = (): void => {
     for (const card of doc.querySelectorAll<HTMLElement>("#packs .card")) if (!skipped(card)) drawn.add(card);
   };
-  doc.addEventListener("contentvisibilityautostatechange", (event) => {
-    if (event.target && !(event as ContentVisibilityAutoStateChangeEvent).skipped) drawn.add(event.target);
-  });
+  doc.addEventListener(
+    VISIBILITY_CHANGE,
+    (event) => {
+      if (!(event as ContentVisibilityAutoStateChangeEvent).skipped) drawn.add(event.target as EventTarget);
+    },
+    true,
+  );
   // The cards drawn from the start, read on the first scroll as reading them now could force a layout. Any drawn and
   // skipped again before this script ran are missed, and the browser's own return is kept.
   view.addEventListener("scroll", markDrawn, { once: true });
@@ -469,7 +476,7 @@ function observeScrollBoxes(doc: Document, view: (Window & typeof globalThis) | 
   const sync = () => syncScrollBoxes(doc);
   const observer = new Resize(sync);
   // A card drawn again at the size it had before tells no resize observer.
-  doc.addEventListener("contentvisibilityautostatechange", sync);
+  doc.addEventListener(VISIBILITY_CHANGE, sync, true);
   for (const box of doc.querySelectorAll(SCROLL_BOXES)) {
     observer.observe(box);
     if (box.firstElementChild) observer.observe(box.firstElementChild);

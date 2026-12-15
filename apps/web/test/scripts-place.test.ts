@@ -102,7 +102,7 @@ describe("the reader's place is kept in the history entry", () => {
     expect(history.state).toBe("#place;bag-a;-800.00;500.00;");
   });
 
-  it("is nothing while a card above was never drawn, until it is", () => {
+  it.each([true, false])("tracks a previously skipped card when its event bubbles = %s", (bubbles) => {
     const { doc, history } = listing({ scrollY: 500 });
     const inside = doc.querySelector<HTMLElement>("#bag-a a");
     if (inside) inside.checkVisibility = () => false;
@@ -111,7 +111,7 @@ describe("the reader's place is kept in the history entry", () => {
     const change = (skipped: boolean) =>
       doc
         .querySelector("#bag-a")
-        ?.dispatchEvent(Object.assign(new Event("contentvisibilityautostatechange", { bubbles: true }), { skipped }));
+        ?.dispatchEvent(Object.assign(new Event("contentvisibilityautostatechange", { bubbles }), { skipped }));
     change(true);
     doc.dispatchEvent(new Event("scrollend"));
     expect(history.state).toBeNull();

@@ -808,6 +808,23 @@ th[aria-sort="descending"] .sort-ind::after {
     contain-intrinsic-block-size: auto 772px;
   }
 }
+/* Firefox otherwise subtracts the chart padding from its remembered height when it goes off screen. */
+@supports (-moz-appearance: none) {
+  #map {
+    content-visibility: visible;
+  }
+}
+/* WebKit wraps the imperial introduction one line earlier at 360px. */
+@supports (-webkit-nbsp-mode: space) {
+  @media (width: 360px) {
+    #map {
+      contain-intrinsic-block-size: auto 749px;
+    }
+    .bpacks + #map {
+      contain-intrinsic-block-size: auto 772px;
+    }
+  }
+}
 @media (min-width: 377px) {
   #map {
     contain-intrinsic-block-size: auto 701px;
