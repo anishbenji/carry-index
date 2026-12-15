@@ -865,6 +865,63 @@ describe("evaluatePage", () => {
   });
 });
 
+describe("evaluatePage with one run (pull requests and main, beside the speed check)", () => {
+  const one = (path: string, s: Synthetic = {}): ReturnType<typeof readRun>[] => [readRun(lhr(path, s))];
+  const ONE_RUN = { oneRun: true } as const;
+
+  it("leaves load and blocking time to the speed check, printing them, on text- and image-led pages and the listing", () => {
+    const slow = { afterTtfb: [400], tbt: 120 };
+    const listing = evaluatePage(page("listing"), one("/uhmwpe-backpacks", slow), undefined, ONE_RUN);
+    expect(listing.failures).toEqual([]);
+    expect(listing.lines).toContain(
+      "  not judged here LCP minus TTFB: 400 ms (the speed check judges load and blocking time)",
+    );
+    expect(listing.lines).toContain(
+      "  not judged here total blocking time: 120 ms (the speed check judges load and blocking time)",
+    );
+    const bagRequests = [
+      { url: `${ORIGIN}${IMAGE_PAGE.path}`, resourceType: "Document", networkRequestTime: 0 },
+      { url: SKETCH, resourceType: "Image", networkRequestTime: 10 },
+      { url: FONT, resourceType: "Font", networkRequestTime: 12 },
+    ];
+    const bag = one(IMAGE_PAGE.path, {
+      afterTtfb: [200, 100, 100],
+      tbt: 120,
+      snippet: sketchSnippet,
+      requests: bagRequests,
+    });
+    const image = evaluatePage(IMAGE_PAGE, bag, undefined, ONE_RUN);
+    expect(image.failures).toEqual([]);
+    expect(image.lines).toContain(
+      "  not judged here LCP minus TTFB: 400 ms (the speed check judges load and blocking time)",
+    );
+  });
+
+  it("still fails every other budget on its one run", () => {
+    expect(
+      evaluatePage(page("fabric note"), one("/fabrics/ultra", { serverResponse: 100 }), undefined, ONE_RUN).failures,
+    ).toEqual([
+      "lighthouse: FAIL fabric note (/fabrics/ultra) server response: 100 ms on representative run 1, budget under 100 ms (runs 100 ms)",
+    ]);
+    expect(
+      evaluatePage(page("fabric note"), one("/fabrics/ultra", { cls: 0.0001 }), undefined, ONE_RUN).failures[0],
+    ).toMatch(/cumulative layout shift: 0\.0001/);
+    expect(
+      evaluatePage(page("fabric note"), one("/fabrics/ultra", { renderBlocking: [SCRIPT] }), undefined, ONE_RUN).ok,
+    ).toBe(false);
+    expect(evaluatePage(IMAGE_PAGE, one(IMAGE_PAGE.path), undefined, ONE_RUN).failures.join("\n")).toMatch(
+      /LCP image: runs 1 have no image/,
+    );
+  });
+
+  it("fails when a page has other than one run", () => {
+    const three = [0, 1, 2].map(() => readRun(lhr("/uhmwpe-backpacks")));
+    expect(evaluatePage(page("listing"), three, undefined, ONE_RUN).failures).toEqual([
+      "lighthouse: FAIL listing (/uhmwpe-backpacks): expected 1 run, got 3",
+    ]);
+  });
+});
+
 describe("judgeLiveServerResponse", () => {
   const load = (serverResponse: number, cacheStatus: string | null = "HIT", edgeLocation: string | null = "MAA") => ({
     serverResponse,
@@ -1154,9 +1211,7 @@ describe("liveServerResponseRuleApplies", () => {
         }),
       );
     expect(calls).toEqual([
-      ["ci.yml", '--warn-speed-budgets main --shard="$SHARD"', true, false],
-      ["ci.yml", '--base-site "$base_file" --base-root "$BASE_DIR" --shard="$SHARD"', true, false],
-      ["ci.yml", '--shard="$SHARD"', true, false],
+      ["ci.yml", '--one-run --shard="$SHARD"', true, false],
       [
         "deploy-public.yml",
         '--warn-speed-budgets live --base-url https://carryjournal.com --built lighthouse-artifact/public-site --shard="$SHARD"',
@@ -2450,6 +2505,12 @@ describe("collectArgs", () => {
       expect(args.slice(args.length - flags.length)).toEqual(flags);
     }
     expect(statSync(LIGHTHOUSE_CONFIG).isFile()).toBe(true);
+  });
+
+  it("asks for one run of each page when given one, with the same config", () => {
+    const args = collectArgs(ORIGIN, [], LIGHTHOUSE_PAGES, 1);
+    expect(args.slice(0, 3)).toEqual(["collect", "--no-lighthouserc", "--numberOfRuns=1"]);
+    expect(args).toContain(`--settings.configPath=${LIGHTHOUSE_CONFIG}`);
   });
 
   it("turns Lighthouse's error reporting off as a boolean, so a saved Sentry opt-in is never used", () => {
@@ -3871,6 +3932,29 @@ describe("parseLighthouseArgs", () => {
     const result = parseLighthouseArgs(args);
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.error).toContain("usage: lighthouse.ts");
+  });
+
+  it("accepts --one-run alone or with a shard, local only, and refuses it beside any other mode", () => {
+    expect(parseLighthouseArgs(["--one-run", "--shard=2/4"])).toEqual({
+      ok: true,
+      live: undefined,
+      warnReason: undefined,
+      baseSite: undefined,
+      oneRun: true,
+      shard: { index: 2, total: 4 },
+    });
+    expect(parseLighthouseArgs(["--one-run"])).toMatchObject({ ok: true, oneRun: true });
+    for (const bad of [
+      ["--one-run", "--one-run"],
+      ["--one-run", "--warn-speed-budgets", "main"],
+      ["--warn-speed-budgets", "main", "--one-run"],
+      ["--one-run", "--base-site", "/tmp/a.json"],
+      ["--base-site", "/tmp/a.json", "--one-run"],
+      ["--one-run", "--base-url", "https://example.com", "--built", BUILT],
+      ["--warn-speed-budgets", "live", "--base-url", "https://example.com", "--built", BUILT, "--one-run"],
+    ]) {
+      expect(parseLighthouseArgs(bad).ok, bad.join(" ")).toBe(false);
+    }
   });
 
   it("makes the CLI exit with 2 before loading Playwright on a bad --warn-speed-budgets flag", () => {

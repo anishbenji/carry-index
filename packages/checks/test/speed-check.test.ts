@@ -1,9 +1,10 @@
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { writeFallbackErrorArtifact } from "../src/cli/speed-check.ts";
+import { journalPost, pagesToMeasure } from "../src/lighthouse.ts";
 import type { ShadowRunArtifact } from "../src/shadow.ts";
 import type { TraceEvent } from "../src/speed-check.ts";
 import {
@@ -244,19 +245,35 @@ describe("speed-check trace analysis and evaluation", () => {
     await expect(runSpeedCheck({ baseUrl: "http://127.0.0.1:1", pages: [] })).rejects.toThrow(/empty/i);
   });
 
+  it("measures the built site's first journal post, as Lighthouse does, once the site has one", () => {
+    const site = mkdtempSync(join(tmpdir(), "cj-speed-pages-"));
+    try {
+      const lighthousePaths = pagesToMeasure(false, [], journalPost(site)).map((p) => p.path);
+      expect(resolveSelectedPages(undefined, site).map((p) => p.path)).toEqual(lighthousePaths);
+      mkdirSync(join(site, "journal"));
+      writeFileSync(join(site, "journal", "a-first-post.html"), "<!doctype html><title>post</title>\n");
+      const withPost = resolveSelectedPages(undefined, site);
+      expect(withPost.map((p) => p.path)).toEqual([...lighthousePaths, "/journal/a-first-post"]);
+      expect(withPost.at(-1)).toMatchObject({ lead: "text", listing: false });
+      expect(resolveSelectedPages("/journal/a-first-post", site).map((p) => p.path)).toEqual(["/journal/a-first-post"]);
+    } finally {
+      rmSync(site, { recursive: true, force: true });
+    }
+  });
+
   it("detects cloud, prints reference figures and drift, and avoids noisy 5% per-run AWS alarms", () => {
     expect(detectRunnerCloud("Amazon EC2 m8id.xlarge")).toBe("AWS");
     expect(detectRunnerCloud("Microsoft Corporation Virtual Machine")).toBe("Azure");
     expect(detectRunnerCloud("")).toBe("Other");
 
-    const healthy = formatCalibrationSummary("AWS", 22.1, 16.89);
-    expect(healthy.line).toContain("cloud=AWS");
+    const healthy = formatCalibrationSummary("AWS", 22.1, 16.89, "Intel(R) Xeon(R) 6975P-C");
+    expect(healthy.line).toContain("cloud=AWS cpu=Intel(R) Xeon(R) 6975P-C ");
     expect(healthy.line).toContain("ref 24.01");
     expect(healthy.line).toContain("ref 16.72");
     expect(healthy.line).toContain("-8.0%");
     expect(healthy.warning).toBeUndefined();
 
-    const severe = formatCalibrationSummary("AWS", 20.5, 16.72);
+    const severe = formatCalibrationSummary("AWS", 20.5, 16.72, "Intel(R) Xeon(R) 6975P-C");
     expect(severe.warning).toMatch(/drift/i);
 
     const gh50AwsHealthy = [22.75, 23.27, 24.57, 23.4, 24.2, 22.1, 25.04, 23.08, 22.46, 23.68, 24.01].map((b) => ({

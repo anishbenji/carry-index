@@ -17,6 +17,7 @@ import {
   comparePageWithBase,
   evaluatePage,
   journalPost,
+  LIGHTHOUSE_RUNS,
   lhciEnv,
   liveBuildProblems,
   liveServerResponseRuleApplies,
@@ -60,6 +61,9 @@ import { REPO_ROOT } from "./root.ts";
  *   `loadedRequests`), or the command fails: the result belongs to that build only. Those fetches are the live site's
  *   readiness check, each bounded by `LIVE_REQUEST_TIMEOUT_MS`; before the runs only, a file an edge still serves from
  *   the previous release is asked for again within `LIVE_FRESH_WINDOW_MS`.
+ * - `--one-run`: the sealed build served locally, one run of each page, judged on every budget but LCP minus TTFB and
+ *   total blocking time, which the trace-based speed check judges instead (ci.yml, on pull requests and pushes to
+ *   `main`; docs/adr/amendments/0017-speed-check.md). Taken alone, with at most `--shard`.
  * - `--warn-speed-budgets main|live` or `--base-site <file> [--base-root <dir>]`: downgrades only text-led LCP minus
  *   TTFB and content-page TBT to warnings (all pages for `main`/`live`, or per-page when loaded files, `_redirects`,
  *   config and normalized `_headers` match `<file>`; docs/adr/amendments/0017-speed-budgets-page-by-page.md). With
@@ -161,6 +165,7 @@ if (!parsed.ok) {
 }
 const live = parsed.live;
 const warnReason = parsed.warnReason;
+const oneRun = parsed.live === undefined && parsed.oneRun === true;
 const baseRoot = live === undefined ? parsed.baseRoot : undefined;
 const liveServerResponseRule = liveServerResponseRuleApplies(parsed);
 const photos = readPhotos(REPO_ROOT);
@@ -324,7 +329,7 @@ try {
   console.log("lighthouse: running Lighthouse CI; its output goes to lhci.log in the reports folder");
   // Imported only here: loading Playwright is slow on a cold runner, and a bad argument must exit before it.
   const chrome = process.env.CHROME_PATH?.trim() || (await import("@playwright/test")).chromium.executablePath();
-  await runCollect(work, collectArgs(base, flags, pages), chrome, (proc) => {
+  await runCollect(work, collectArgs(base, flags, pages, oneRun ? 1 : LIGHTHOUSE_RUNS), chrome, (proc) => {
     collect = proc;
   });
   // A server that died during the runs leaves reports of error pages; refuse them.
@@ -374,7 +379,7 @@ try {
     const pageRuns = runs.get(new URL(page.path, base).href) ?? [];
     const mode = speedBudgetMode(page, pageRuns, base, baseSnapshot, headSnapshot, warnReason);
     if (mode.note) console.log(printable(`lighthouse: ${page.name} (${page.path}): ${mode.note}`));
-    const opts = { warnReason: mode.warnReason, live: liveServerResponseRule };
+    const opts = { warnReason: mode.warnReason, live: liveServerResponseRule, oneRun };
     const result = evaluatePage(page, pageRuns, siteDir, opts);
     for (const line of result.lines) console.log(printable(line));
     outcomes.push({

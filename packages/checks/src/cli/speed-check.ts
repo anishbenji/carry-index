@@ -202,8 +202,8 @@ async function main(): Promise<void> {
 
     state.cloud = detectRunnerCloud();
     state.cpuModel = detectProcessorModel();
-    const selectedPages = resolveSelectedPages(values.pages);
     const siteDir = join(REPO_ROOT, "apps", "web", "dist", "client");
+    const selectedPages = resolveSelectedPages(values.pages, siteDir);
 
     let baseUrl = values["base-url"];
     if (!baseUrl) {
@@ -278,8 +278,8 @@ async function main(): Promise<void> {
       );
     }
 
-    const summary = formatCalibrationSummary(result.cloud, result.calBlinkMs, result.calJsMs);
-    console.log(summary.line);
+    const summary = formatCalibrationSummary(result.cloud, result.calBlinkMs, result.calJsMs, state.cpuModel);
+    console.log(sanitizeLine(summary.line));
     if (summary.warning) emitWarning(summary.warning);
     if (result.replacedLoads.length > 0) {
       const desc = result.replacedLoads.map((l) => `${l.path} (round ${l.round})`).join(", ");
