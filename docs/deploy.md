@@ -118,6 +118,11 @@ deploys nothing (see "When nothing changed" below). Five jobs:
    there, list every bundled `assets/` file, page, drawing (`drawings/`) and fabric figure (`fabrics/figures/`) with
    the same SHA-256 as the sealed copy, so a raw SVG copied into the site outside the build's cleaner is refused,
    and name no private module.
+   The allow-list accepts sharing images at `assets/og-<hash>.png`, with 12 lowercase hexadecimal digits.
+   Each must be an opaque 1200 × 630 RGB PNG with only IHDR, IDAT and IEND chunks. The build names these
+   files from the PNG bytes. The gate checks their format and the build graph without pinning individual images.
+   If the build reports a missing or unexpected sharing image, run `bun apps/web/build/make-sharing.ts`
+   and commit the changes under `apps/web/build/sharing/`.
    It then runs the dry run (`wrangler deploy --dry-run` must print exactly "No bindings found.").
    After the dry run it verifies that the sealed files and configuration are intact (`file-changed` otherwise). It then
    **uploads, verifies, then promotes**, so an unchecked version never serves traffic:
