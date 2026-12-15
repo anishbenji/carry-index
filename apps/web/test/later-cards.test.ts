@@ -1,7 +1,7 @@
 import { resolve } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { CARDS_IN_HTML, isBackpack, laterFiles, laterPath, MAX_ON_PAGE, readMarkup } from "../build/later-cards.ts";
-import { assembleSite } from "../build/site.ts";
+import { assembleSite, sitePages } from "../build/site.ts";
 import { loadRenderer } from "../build/static-site.ts";
 import { buildCards } from "../src/scripts/card-tree.ts";
 import { CATALOGUE } from "./fixtures.ts";
@@ -150,6 +150,51 @@ describe("the page of a large list", () => {
     expect(html).toContain("/assets/large-list-abcdefgh.js");
     expect(html).not.toContain("/assets/bags-abcdefgh.js");
     expect(root.querySelectorAll(".table-scroll tbody tr[data-model]")).toHaveLength(count);
+  });
+
+  it("publishes a second page only for the list that needs it, with all versions compared", () => {
+    const { models, drawings } = page(21);
+    // Keep /bags distinct so the backpack list is its own canonical page.
+    const [original] = CATALOGUE.models;
+    if (!original) throw new Error("no fixture");
+    const tote = { ...original, slug: "example-tote", category: "tote" as const };
+    const pages = sitePages({ ...CATALOGUE, models: [...models, tote] }, drawings).filter(
+      ({ page }) => page.kind === "backpacks",
+    );
+    const build = (specs: typeof pages) =>
+      assembleSite({
+        pages: specs,
+        images: new Map([["backpacks.html", { file: "assets/og-123456789abc.png", alt: "Backpacks" }]]),
+        renderBody: render,
+        css: styles,
+        headers: "/*\n  Content-Security-Policy: default-src 'none'\n",
+      }).files;
+    const files = build(pages);
+    expect(files.get("_headers")).toContain("script-src 'none'");
+    expect([...files.keys()].filter((f) => f.endsWith(".html")).sort((a, b) => a.localeCompare(b))).toEqual([
+      "backpacks.html",
+      "backpacks/compare.html",
+      "backpacks/page/2.html",
+      "backpacks/uhmwpe.html",
+    ]);
+    const second = files.get("backpacks/page/2.html") ?? "";
+    expect(cardsOf(second).map(plain)).toEqual(
+      cardsOf(render(page(21)))
+        .slice(20)
+        .map(plain),
+    );
+    const first = files.get("backpacks.html") ?? "";
+    const compare = files.get("backpacks/compare.html") ?? "";
+    expect(parsed(compare).querySelector("table")?.outerHTML).toBe(parsed(first).querySelector("table")?.outerHTML);
+    for (const file of ["backpacks/page/2.html", "backpacks/compare.html"]) {
+      expect(first).toContain(`href="/${file.slice(0, -5)}"`);
+      const fallback = files.get(file);
+      expect(fallback).toContain('<link rel="canonical" href="https://carryjournal.com/backpacks">');
+      expect(fallback).toContain(
+        '<meta property="og:image" content="https://carryjournal.com/assets/og-123456789abc.png">',
+      );
+      expect(() => build(pages.filter((spec) => spec.file !== file))).toThrow(/before the 21st/);
+    }
   });
 
   it("stops the build when a large list has no script for its later cards", () => {

@@ -58,6 +58,18 @@ describe("the short addresses", () => {
     expect(shortAddressRules([], [], [])).toBe("");
   });
 
+  it("keeps published fallback links working when one list shrinks and then grows again", () => {
+    const pages = ["backpacks.html", "backpacks/uhmwpe.html", "backpacks/page/2.html", "backpacks/compare.html"];
+    const published = ["/backpacks/page/2", "/backpacks/uhmwpe/page/2", "/backpacks/uhmwpe/compare"];
+    expect(shortAddressRules([], published, pages)).toBe(
+      "/backpacks/uhmwpe/page/2 /backpacks/uhmwpe 302\n/backpacks/uhmwpe/page/2/ /backpacks/uhmwpe 302\n" +
+        "/backpacks/uhmwpe/compare /backpacks/uhmwpe#table 302\n/backpacks/uhmwpe/compare/ /backpacks/uhmwpe#table 302\n",
+    );
+    expect(
+      shortAddressRules([], published, [...pages, "backpacks/uhmwpe/page/2.html", "backpacks/uhmwpe/compare.html"]),
+    ).toBe("");
+  });
+
   it("give way to a page of the type's own", () => {
     expect(shortAddressRules([tote], ["/totes"], ["totes.html"])).toBe("");
   });
