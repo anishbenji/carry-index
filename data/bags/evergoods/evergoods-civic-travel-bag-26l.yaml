@@ -81,7 +81,6 @@ model:
     covers: 'Pooled CIVIC Travel Bag page (20L/26L/35L, 516 reviews); visible reviews dated 2026-09-07 to 2026-11-15 include 20L, 35L, waxed canvas and X-Pac owners; many truncated. Discloses: Maker''s own review widget (Loox); a few reviews marked Verified; maker sells the bag.'
     used_for:
     - ctb26-pro-1-b
-    - ctb26-pro-3
     - ctb26-con-2
   - source: evergoods-civic-travel-bag-ultra
     covers: 'CIVIC Travel Bag 26L - ULTRA (Black Magic ULTRA 200X, $425); 7 owner reviews shown, dated 2026-09-02 to 2026-11-08; several truncated; Ray R.''s material not clear. Discloses: Maker''s own review widget (Loox); one review marked Verified (Ron L.); maker sells the bag; star ratings not visible in captured text.'
@@ -108,7 +107,6 @@ model:
     used_for:
     - ctb26-pro-1
     - ctb26-pro-6
-    - ctb26-con-7
   - source: mukama-evergoods-civic-travel-bag-26-l-ultra
     covers: 'CTB26 26L ULTRA (Black Magic ULTRA 200X); one Judge.me review by Andrew M. (GB), marked Verified, ''5 days ago'' (about 2026-11-12). Discloses: Retailer selling the bag ($516 incl. US tariffs); review marked Verified; nothing on samples or sponsorship.'
     used_for:
@@ -471,29 +469,25 @@ claims:
   added_in: reviews-2026-11-17
 - id: ctb26-pro-3
   kind: pro
-  text: The handles do not make the bag sag.
-  voice: owners
-  support: one owner review
+  text: An aluminium stay keeps the bag sturdy when carried by the side handle.
+  support: Evergoods' product page
   scope: design
-  basis: sibling
+  basis: unstated
   sources:
-  - evergoods-civic-travel-bag-26l
-  observed_on: []
-  from_build:
-    label: From reviews of the 420D nylon version
-    generation: Same generation
-    size: Same, 26L (the owner names the CTB26)
-    fabric: 420D nylon
-    assigned: 'yes'
-    found: Nothing on the ULTRA page covers it.
-    decided: '2026-11-13'
+  - evergoods-civic-travel-bag-ultra
+  observed_on:
+  - civic-travel-bag-26l-ultra
   status: approved
   source_notes:
-  - source: evergoods-civic-travel-bag-26l
-    version: 420D nylon version
-    about: 420D nylon build, not ULTRA; maker specs plus owner reviews pooled across 20L/26L/35L (514 total, about 40 visible, dated 2026-07 to 2026-11); the owner reviews cited name the CTB26
+  - source: evergoods-civic-travel-bag-ultra
+    about: this bag's own page
+  evidence:
+    status: supported
+    note: 'Evergoods'' ULTRA page lists "Aluminum side stay for sturdy side carry".'
+    checked: '2026-12-15'
+    method: Page opened by Claude on 15 Dec 2026; GPT-6.2 Sol opened it separately the same day.
   replaces: ctb26-pro-3
-  wording_note: One 420D owner. Cross-shopping half names other brands (Tom Bihn, GoRuck, GR2) and is dropped.
+  wording_note: 'One 420D owner. Cross-shopping half names other brands (Tom Bihn, GoRuck, GR2) and is dropped. 15 Dec 2026: reworded from ''The handles do not make the bag sag.'', which rested on another version of the bag. Anish approved this edit on 15 Dec 2026.'
 - id: ctb26-pro-1-b
   kind: pro
   text: Filling one pocket does not eat into the space of the others.
@@ -586,9 +580,9 @@ claims:
     size: Same, 26L (the owners name the CTB26)
     fabric: 420D nylon
     assigned: 'yes'
-    found: No owner review on the ULTRA page mentions breathability; the page captions a photo "Breathable Back Panel".
+    found: 'No owner review on the ULTRA page mentions breathability; the page captions a photo "Breathable Back Panel". No owner review shown on the ULTRA page mentions it, and reviews of the 420D bag disagree, so Anish removed the point on 15 Dec 2026.'
     decided: '2026-11-13'
-  status: approved
+  status: held
   source_notes:
   - source: evergoods-civic-travel-bag-26l
     version: 420D nylon version
@@ -599,34 +593,30 @@ claims:
   kind: con
   text: Can feel big for everyday carry on a smaller frame.
   voice: reviewers
-  support: one review and one owner review
+  support: one review
   scope: design
   basis: sibling
   sources:
-  - rushfaster-reviews-io-evergoods-ctb26
   - danny-packs-video-evergoods-ctb26-revisited
   observed_on: []
   from_build:
-    label: From an X-Pac version review and an owner of an earlier version
-    generation: Same design; both predate the ULTRA build
+    label: From a review of the X-Pac version
+    generation: Same design; predates the ULTRA build
     size: Same, 26L
-    fabric: X-Pac (Danny Packs), not stated (Rushfaster owner)
+    fabric: X-Pac
     found: How big the bag wears comes from its size and shape, which the ULTRA build shares; no ULTRA owner has said it yet.
     decided: '2026-11-17'
   status: approved
   source_notes:
-  - source: rushfaster-reviews-io-evergoods-ctb26
-    version: earlier version
-    about: earlier CTB26 build, fabric not stated (reviews posted before the ULTRA build); verified-buyer reviews on a retailer's review page
   - source: danny-packs-video-evergoods-ctb26-revisited
     version: X-Pac version
     about: X-Pac build (Carryology Phoenix 2 collaboration), same design; affiliate links, no sample statement
   evidence:
     status: supported
-    note: 'Confirmed quotes. Rushfaster: "if they have a smaller frame, and they find it too big"; Danny Packs: "feel maybe a little bit big for EDC depending on your height"'
+    note: 'Confirmed quotes. Danny Packs: "feel maybe a little bit big for EDC depending on your height"'
     checked: '2026-11-17'
     method: Research subagent found the sources; a separate checking subagent re-opened each one and confirmed the quotes.
-  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''yes''). research/reviews-2026-11-17/merged/ctb26.json point 13.'
+  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''yes''). research/reviews-2026-11-17/merged/ctb26.json point 13. 15 Dec 2026: the Rushfaster owner review is no longer cited here, because its page returned 403 that day. Anish approved this edit on 15 Dec 2026.'
   added_in: reviews-2026-11-17
 computed: []
 legacy:

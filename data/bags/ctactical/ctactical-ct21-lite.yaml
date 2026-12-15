@@ -94,7 +94,6 @@ model:
   - source: the-perfect-bag-video-ct21-plus-vs-ct21-lite
     covers: 'CT21 Lite vs CT21 Plus, the ''upgraded CT21'', posted 12 Aug 2026. Lite: single compartment, two front-panel pockets, laptop and tablet sleeves, zippered side pocket and zippered bottle pocket; he measures it 13 x 18.5 x 6.5 in. No fabric is named for the bags shown. He praises the waxed canvas version and its olive, slate and chestnut colours, so the pair shown may be waxed canvas, not ULTRA. Says orange lining on most colours, blue on slate gray and navy. Discloses: Says he paid for both bags and they were not gifted by CTactical. Channel policy: no payments from bag makers; Amazon affiliate links used, including for the leather handles he added'
     used_for:
-    - ct21l-pro-5
     - ct21l-pro-6
   - source: pangolins-with-packs-chuyen-tactical-ct21-v3-backpack-review
     covers: 'CT21 v3 Slick with bottle pockets, ECOPAK EPX240, 21 L (earlier generation); 24 May 2026. Discloses: Sample provided by CT for review; promises honest opinions'
@@ -457,41 +456,39 @@ features:
 claims:
 - id: ct21l-pro-5
   kind: pro
-  text: A deep air channel and plush padding on the back panel, with comfortable straps.
-  voice: reviewers
-  support: one review
+  text: The padded mesh back panel has ventilation channels.
+  support: Ctactical's product pages
   scope: design
-  basis: sibling
+  basis: unstated
   sources:
-  - the-perfect-bag-video-ct21-plus-vs-ct21-lite
-  observed_on: []
-  from_build:
-    label: From a video review of the CT21 Lite; its fabric isn't named
-    generation: Same generation (2026 CT21 Lite)
-    size: Same model and size
-    fabric: Not named in the video
-    found: The reviewer shows the current CT21 Lite; back panel and straps are the same across its fabrics.
-    decided: '2026-11-17'
+  - ctactical-ct21-lite-ultra200x
+  - ctactical-ct21-lite-ultra400x
+  observed_on:
+  - ct21-lite-ultra200x
+  - ct21-lite-ultra400x
   status: approved
   source_notes:
-  - source: the-perfect-bag-video-ct21-plus-vs-ct21-lite
-    version: null
-    about: current CT21 Lite shown beside the Plus; fabric not named (he praises the waxed canvas version); he paid for both bags
+  - source: ctactical-ct21-lite-ultra200x
+    about: this bag's ULTRA200X page
+  - source: ctactical-ct21-lite-ultra400x
+    about: this bag's ULTRA400X page
   evidence:
     status: supported
-    note: 'Confirmed quotes. The Perfect Bag: "Nice deep air channel, lush padding, comfy straps."; The Perfect Bag: "Nice deep air channel, lush padding, comfy straps."'
-    checked: '2026-11-17'
-    method: Research subagent found the sources; a separate checking subagent re-opened each one and confirmed the quotes.
-  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''ok (on the CT21 Lite heading)''). research/reviews-2026-11-17/merged/ct21l.json points 0, 1. 2 Dec 2026, F-6 copy review: reworded from ''Deep air channel and plush padding on the back panel, with comfy straps.''.'
+    note: 'Both Ctactical CT21 Lite ULTRA pages say "breathable mesh padding and ventilation channels".'
+    checked: '2026-12-15'
+    method: Page opened by Claude on 15 Dec 2026; GPT-6.2 Sol opened it separately the same day.
+  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''ok (on the CT21 Lite heading)''). research/reviews-2026-11-17/merged/ct21l.json points 0, 1. 2 Dec 2026, F-6 copy review: reworded from ''Deep air channel and plush padding on the back panel, with comfy straps.''. 15 Dec 2026: reworded from ''A deep air channel and plush padding on the back panel, with comfortable straps.'', which came from a video that does not name the fabric. Anish approved this edit on 15 Dec 2026.'
   added_in: reviews-2026-11-17
 - id: ct21l-pro-6
   kind: pro
   text: A simple layout with 1 main compartment.
   voice: reviewers
-  support: one review
+  support: one review; Ctactical's pages describe the main compartment
   scope: design
   basis: sibling
   sources:
+  - ctactical-ct21-lite-ultra200x
+  - ctactical-ct21-lite-ultra400x
   - the-perfect-bag-video-ct21-plus-vs-ct21-lite
   observed_on: []
   from_build:
@@ -499,17 +496,21 @@ claims:
     generation: Same generation (2026 CT21 Lite)
     size: Same model and size
     fabric: Not named in the video
-    found: The single-compartment layout is what makes it the Lite, whatever the fabric.
+    found: 'The single-compartment layout is what makes it the Lite, whatever the fabric. Ctactical''s two ULTRA pages describe the main compartment. Added 15 Dec 2026, so the point rests on this bag''s own pages first.'
     decided: '2026-11-17'
   status: approved
   source_notes:
+  - source: ctactical-ct21-lite-ultra200x
+    about: this bag's ULTRA200X page; describes the main compartment
+  - source: ctactical-ct21-lite-ultra400x
+    about: this bag's ULTRA400X page; describes the main compartment
   - source: the-perfect-bag-video-ct21-plus-vs-ct21-lite
     version: null
     about: current CT21 Lite shown beside the Plus; fabric not named (he praises the waxed canvas version); he paid for both bags
   evidence:
     status: supported
-    note: 'Confirmed quotes. The Perfect Bag: "then the CT21 light is an excellent bag"'
-    checked: '2026-11-17'
+    note: 'Confirmed quotes. The Perfect Bag: "then the CT21 light is an excellent bag" Ctactical''s ULTRA200X and ULTRA400X pages, read 15 Dec 2026: "The main compartment includes an integrated (stretchable) compartment for an iPad and stylus." The simplicity judgment is the video''s.'
+    checked: '2026-12-15'
     method: Research subagent found the sources; a separate checking subagent re-opened each one and confirmed the quotes.
   wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''ok (on the CT21 Lite heading)''). research/reviews-2026-11-17/merged/ct21l.json point 23. 2 Dec 2026, F-6 copy review: reworded from ''An excellent pick if you want a less fussy, single-compartment bag.''. 2 Dec 2026, settle-r1: reworded from ''Recommended for anyone who wants one main compartment and little fuss.''. 3 Dec 2026, voice-sol r3: reworded from ''Suits a single-compartment, low-fuss carry.''. 3 Dec 2026, voice-sol r15: reworded from ''A good fit if you want one main compartment and a simple layout.''.'
   added_in: reviews-2026-11-17
