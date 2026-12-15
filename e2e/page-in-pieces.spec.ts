@@ -124,6 +124,81 @@ test("every card shows its name, price and drawings once the listing has loaded"
   expect(await page.locator("#packs .card").count()).toBeGreaterThan(0);
 });
 
+const observeShifts = (page: Page) =>
+  page.evaluateHandle(() => {
+    const values: number[] = [];
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) values.push((entry as PerformanceEntry & { value: number }).value);
+    }).observe({ type: "layout-shift", buffered: true });
+    return values;
+  });
+
+test("the backpack introduction and first specs stay still as the HTML arrives", { tag: "@once" }, async ({
+  page,
+  baseURL,
+}) => {
+  if (!baseURL) throw new Error("no base URL");
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const html = await (await page.request.get("/backpacks")).text();
+  const response = Promise.withResolvers<ServerResponse>();
+  const server = createServer((_req, res) => {
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.flushHeaders();
+    response.resolve(res);
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  try {
+    await page.route(
+      (url) => url.origin === origin && url.pathname !== "/backpacks",
+      async (route) => {
+        const { pathname, search } = new URL(route.request().url());
+        await route.fulfill({ response: await route.fetch({ url: new URL(pathname + search, baseURL).href }) });
+      },
+    );
+    await page.goto(`${origin}/backpacks`, { waitUntil: "commit" });
+    const res = await response.promise;
+    let at = 0;
+    const sendThrough = (marker: string) => {
+      const found = html.indexOf(marker, at);
+      expect(found, marker).toBeGreaterThan(at);
+      res.write(html.slice(at, found + marker.length));
+      at = found + marker.length;
+    };
+    const frames = () =>
+      page.evaluate(
+        () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done)))),
+      );
+    // The partial link and the complete link balance the paragraph at different words.
+    sendThrough('<a href="/backpacks/uhmwpe">UH');
+    const link = page.locator(".bhero .thin a");
+    await expect(link).toHaveText("UH");
+    await page.waitForFunction(() => performance.getEntriesByName("first-contentful-paint").length > 0);
+    await frames();
+    const shifts = await observeShifts(page);
+    const cells = page.locator(".card-specs").first().locator(".specs:first-child > div");
+    sendThrough("<div><dt>Weight</dt><dd>");
+    await expect(link).toBeVisible();
+    await expect(link).toHaveText("UHMWPE backpacks");
+    await expect(cells).toHaveCount(2);
+    await frames();
+    expect.soft(await shifts.jsonValue(), "the introduction link").toEqual([]);
+    // The first row grows from two cells to four before the checklist changes its columns.
+    sendThrough("<div><dt>H × W × D</dt>");
+    await expect(cells).toHaveCount(4);
+    await frames();
+    res.end(html.slice(at));
+    await page.waitForLoadState("load");
+    await expect(cells.first()).toBeVisible();
+    await frames();
+    expect(await shifts.jsonValue()).toEqual([]);
+  } finally {
+    await page.unrouteAll({ behavior: "wait" });
+    server.closeAllConnections();
+    server.close();
+  }
+});
+
 for (const [name, marker] of [
   ["height ruler", '<svg class="drawing-space"'],
   ["front placeholder", "<img "],
@@ -162,13 +237,7 @@ for (const [name, marker] of [
       await page.waitForFunction(() => performance.getEntriesByName("first-contentful-paint").length > 0);
       await painted(page);
       await expect(page.locator(".view-side")).toHaveCount(0);
-      const shifts = await page.evaluateHandle(() => {
-        const values: number[] = [];
-        new PerformanceObserver((list) => {
-          for (const entry of list.getEntries()) values.push((entry as PerformanceEntry & { value: number }).value);
-        }).observe({ type: "layout-shift", buffered: true });
-        return values;
-      });
+      const shifts = await observeShifts(page);
       release.resolve();
       await page.waitForLoadState("load");
       await expect(ruler).toBeVisible();
