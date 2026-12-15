@@ -16,6 +16,7 @@ import { listingGeometryCss } from "./drawings.ts";
 import { CARDS_IN_HTML, isBackpack, LATER_CSS, listingSheetBags, uhmwpeBackpacks } from "./later-cards.ts";
 import { loadSite } from "./load-site.ts";
 import { crawlerFiles, pageDates } from "./notes.ts";
+import { sharingCards, sharingImages } from "./sharing.ts";
 import {
   assembleSite,
   CONTENT_JS_BUDGET_BYTES,
@@ -57,6 +58,8 @@ export interface StaticSiteOptions {
    * in `content/journal`, the site has no journal page, menu item or home page line.
    */
   journal?: string;
+  /** Committed sharing PNGs. Omitted for synthetic sites without approved drawings. */
+  sharing?: string;
 }
 
 const HASHED_SCRIPT = /^assets\/([a-z0-9_-]+)-[A-Za-z0-9_-]{8}\.js$/;
@@ -221,6 +224,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
     [resolve(scriptsDir, "large-list.ts"), "large"],
   ]);
   let siteData: ReturnType<typeof loadSite> | undefined;
+  let sharing: ReturnType<typeof sharingImages> | undefined;
   let render: typeof renderBody | undefined;
   let headers = "";
   let published: string[] = [];
@@ -275,6 +279,11 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       }
       siteData = loadSite(options, exportPath);
       const { catalogue } = siteData;
+      if (options.sharing) {
+        const { cards, sources } = sharingCards(options.root, siteData.pages, siteData.drawings.iso);
+        sharing = sharingImages(options.sharing, cards);
+        for (const file of [...sources, ...sharing.sources]) this.addWatchFile(file);
+      }
       // Only a build with a list that needs it makes the large list's script, so no other build ships or changes a file.
       if (options.allowedScripts?.includes("bags") && catalogue.models.filter(isBackpack).length > CARDS_IN_HTML)
         this.emitFile({ type: "chunk", id: resolve(scriptsDir, "large-list.ts"), name: "large-list" });
@@ -461,6 +470,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       const renderPage = render;
       const site = assembleSite({
         pages,
+        ...(sharing ? { images: sharing.images } : {}),
         renderBody: (page) => renderPage(page, journal.posts[0]),
         css,
         ...(homeSheet?.type === "asset" ? { homeCss: text(homeSheet.source) } : {}),
@@ -504,7 +514,8 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         pages.filter((page) => page.canonical === undefined).map((page) => page.file),
         pageDates(catalogue, notes?.articles ?? [], journal.posts),
       );
-      for (const [fileName, source] of [...site.files, ...crawler]) this.emitFile({ type: "asset", fileName, source });
+      for (const [fileName, source] of [...site.files, ...crawler, ...(sharing?.assets ?? [])])
+        this.emitFile({ type: "asset", fileName, source });
     },
   };
 }

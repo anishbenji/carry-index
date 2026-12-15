@@ -1,0 +1,115 @@
+import { createHash } from "node:crypto";
+import { existsSync, lstatSync, realpathSync } from "node:fs";
+import { join } from "node:path";
+import { inputReader } from "../../../packages/deploy/src/repo-read.ts";
+import { readWalkedEntry, walkTree } from "../../../packages/deploy/src/walk.ts";
+import { pagePath } from "../src/content-routes.ts";
+import { formatCapacity, formatGrams, formatRange } from "../src/format.ts";
+import { makerLine } from "../src/listing-view.ts";
+import { modelSummary, poundsOf } from "../src/view.ts";
+import type { PageSpec, SharingImage } from "./site.ts";
+import { escapeHtml } from "./site.ts";
+
+type Lines = readonly [top: string, name: string, line: string];
+const uhmwpe: Lines = ["Bags", "UHMWPE backpacks", "Weights, volumes, fabrics and drawings"];
+const PAGES: Readonly<Record<string, Lines>> = {
+  "/": ["", "Carry Journal", "Bags & kit for EDC and travel"],
+  "/bags": ["", "Bags", "Bags by type and maker, with the volume of each"],
+  "/backpacks": ["Bags", "Backpacks", "Weights, volumes, fabrics and drawings"],
+  "/backpacks/uhmwpe": uhmwpe,
+  "/uhmwpe-backpacks": uhmwpe,
+  "/learn": ["", "Learn", "Fabric notes, a fabric comparison and a glossary"],
+  "/fabrics": ["", "Fabric notes", "Fibre, yarn, weave, coating, laminate, and the tests behind the numbers"],
+  "/fabrics/compare": ["Fabric notes", "Side by side", "Every class in one table, grouped by test method"],
+  "/glossary": ["", "Glossary", "The terms these pages use, in plain words"],
+  "/journal": ["", "Journal", "Notes on the bags and kit I use every day and when I travel"],
+  "/about": ["", "About Carry Journal", ""],
+  "/sources": ["", "Sources and thanks", ""],
+};
+
+function lines({ file, page }: PageSpec): Lines {
+  if (page.kind === "bag") {
+    const { capacity, weight, pounds } = modelSummary(page.model);
+    const litres = formatRange(formatCapacity(capacity[0].value), formatCapacity(capacity[1].value));
+    const grams = formatRange(formatGrams(weight[0].value), formatGrams(weight[1].value));
+    return [makerLine(page.model), page.model.name, `${litres}\n${grams} · ${formatRange(...poundsOf(pounds))}`];
+  }
+  const fixed = PAGES[pagePath(file)];
+  if (fixed) return fixed;
+  if (page.kind === "content") {
+    const content = page.content;
+    if (content.kind === "article") return ["Fabric notes", content.article.title, content.article.subtitle];
+    if (content.kind === "post") return ["Journal", content.post.title, ""];
+  }
+  throw new Error(`${file} has no sharing text`);
+}
+
+function cardHtml([top, name, line]: Lines, bag: boolean, font: string, svg: string) {
+  const size = name.length > (bag ? 16 : 12) ? 80 : 96;
+  const picture = Buffer.from(svg).toString("base64");
+  return `<style>@font-face{font-family:A;src:url(data:font/woff2;base64,${font});font-weight:100 900;font-stretch:62% 125%}
+*{box-sizing:border-box;margin:0}body{width:1200px;height:630px;background:#f3f5f4;color:#182739;font-family:A;position:relative;overflow:hidden}
+.t{position:absolute;left:72px;top:72px;bottom:64px;width:620px;display:flex;flex-direction:column}
+.m{font-size:34px;color:#41536b;font-weight:500}.mid{margin:auto 0}h1{font-size:${size}px;line-height:1.04;font-weight:750;letter-spacing:-.02em;margin:10px 0 22px;text-wrap:balance}
+.l{font-size:${bag ? 44 : 34}px;line-height:1.3;color:${bag ? "#182739" : "#41536b"};font-weight:${bag ? 600 : 450};text-wrap:pretty}
+.s{font-size:30px;font-weight:700;border-left:6px solid #e8501a;padding-left:16px;line-height:1}
+img{position:absolute;right:56px;top:45px;width:420px;height:540px;object-fit:contain}.page .t{width:560px;z-index:1}.page img{width:630px;height:630px;right:-40px;top:0}</style>
+<body class="${bag ? "bag" : "page"}"><div class=t><div class=mid>${top ? `<p class=m>${escapeHtml(top)}</p>` : ""}<h1>${escapeHtml(name)}</h1>${line ? `<p class=l>${escapeHtml(line).replaceAll("\n", "<br>")}</p>` : ""}</div><p class=s>${name === "Carry Journal" ? "carryjournal.com" : "Carry Journal"}</p></div><img src="data:image/svg+xml;base64,${picture}">`;
+}
+
+const hash = (input: string | Uint8Array) => createHash("sha256").update(input).digest("hex").slice(0, 12);
+const redo = "run bun apps/web/build/make-sharing.ts";
+
+interface Card {
+  page: string;
+  name: string;
+  html: string;
+  alt: string;
+}
+
+export function sharingCards(app: string, pages: readonly PageSpec[], iso: ReadonlyMap<string, string>) {
+  const fontPath = "src/fonts/archivo-latin.woff2";
+  const abs = join(app, fontPath);
+  const read = readWalkedEntry({ abs, stat: lstatSync(abs), real: join(realpathSync(app), fontPath) }, 63_000);
+  if (!read.ok) throw new Error("Cannot read the sharing font");
+  const font = Buffer.from(read.bytes).toString("base64");
+  const reader = inputReader(app, "build");
+  const profile = reader.read("bag-site-paper.svg");
+  const cards: Card[] = [];
+  for (const spec of pages) {
+    const { file, page } = spec;
+    if (page.kind === "notFound") continue;
+    const picture = page.kind === "bag" ? iso.get(page.drawing?.iso?.src ?? "") : profile;
+    if (!picture) throw new Error(`${file} needs an approved three-quarter drawing`);
+    const copy = lines(spec);
+    const html = cardHtml(copy, page.kind === "bag", font, picture);
+    const name = `${file.slice(0, -5).replaceAll("/", "-")}-${hash(html)}.png`;
+    const alt = copy.filter(Boolean).join(" · ").replaceAll("\n", " · ");
+    cards.push({ page: file, name, html, alt });
+  }
+  return { cards, sources: [abs, ...reader.files] };
+}
+
+export function sharingImages(folder: string, cards: readonly Card[]) {
+  const entries = existsSync(folder) ? walkTree(folder, {}, { maxEntries: 10_000 }) : [];
+  const remaining = new Map(entries.map((entry) => [entry.path, entry]));
+  const images = new Map<string, SharingImage>();
+  const assets = new Map<string, Uint8Array>();
+  const sources: string[] = [];
+  for (const card of cards) {
+    const entry = remaining.get(card.name);
+    if (entry?.kind !== "file") throw new Error(`missing ${card.name}, ${redo}`);
+    const read = readWalkedEntry(entry, 2 * 1024 * 1024);
+    if (!read.ok) throw new Error(`cannot read ${card.name}, ${redo}`);
+    const file = `assets/og-${hash(read.bytes)}.png`;
+    const existing = assets.get(file);
+    if (existing && Buffer.compare(existing, read.bytes) !== 0)
+      throw new Error(`sharing image hash collision at ${file}`);
+    assets.set(file, read.bytes);
+    images.set(card.page, { file, alt: card.alt });
+    sources.push(entry.abs);
+    remaining.delete(card.name);
+  }
+  if (remaining.size) throw new Error(`unexpected file in sharing/, ${redo}`);
+  return { images, assets, sources };
+}

@@ -32,6 +32,7 @@ export default defineConfig({
     staticSite({
       root: app,
       ...siteInputs(repo),
+      sharing: `${app}build/sharing`,
       headers: `${app}public/_headers`,
       allowedScripts: ["controls", "listing", "bags"],
     }),
