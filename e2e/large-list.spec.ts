@@ -372,6 +372,15 @@ test("the second page and comparison are accessible without site scripts", async
   }
 });
 
+test("page 2 of a narrower list links back to that list by its own name", async ({ page }) => {
+  await site.serve(page, { blockScripts: true });
+  await page.goto("/backpacks/uhmwpe/page/2");
+  await expect(page.getByRole("link", { name: "UHMWPE backpacks on page 1", exact: true })).toHaveAttribute(
+    "href",
+    "/backpacks/uhmwpe",
+  );
+});
+
 test.describe("without scripts", () => {
   test.use({ javaScriptEnabled: false });
   test("keyboard links reach the remaining full cards, an old bag link and the complete comparison", async ({

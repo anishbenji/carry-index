@@ -111,7 +111,7 @@ export function BackpacksPage(props: {
               <For each={models.slice(CARDS_IN_HTML)}>{card}</For>
             </ol>
             <h2 class="display">
-              <a href={base}>Backpacks on page 1</a>
+              <a href={base}>{name} on page 1</a>
             </h2>
             <ul>
               <For each={models.slice(0, CARDS_IN_HTML)}>
