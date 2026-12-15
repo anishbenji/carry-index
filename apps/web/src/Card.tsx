@@ -1054,6 +1054,7 @@ function ListingDrawingPanel(props: {
     <figure class="draw listing-draw" data-scale={drawingBand(props.model)}>
       <Show when={props.drawing} fallback={<p class="no-draw">No drawing yet.</p>}>
         {/* biome-ignore lint/a11y/useSemanticElements: The group contains illustrations, not form controls for a fieldset. */}
+        {/* biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users need to scroll through the drawings even without JavaScript. */}
         <section class="drawing-strip" tabindex="0" aria-label={`Drawings of the ${props.model.name}`} role="group">
           <For each={pairs}>
             {(pair, i) => (
@@ -1280,6 +1281,7 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
           }
         >
           <div class="media-col" data-empty={gallery.empty}>
+            {/* biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users need to scroll the gallery on narrow screens even without JavaScript. */}
             <section class="media" tabindex="0" aria-label="Drawings and photos">
               <DrawingPanel
                 model={model}

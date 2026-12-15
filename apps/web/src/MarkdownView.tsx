@@ -86,6 +86,7 @@ function MarkdownBlock(props: { block: Block; caption: string; id: string }): JS
     }
     case "table":
       return (
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users need to scroll wide tables even without JavaScript.
         <section class="table-wrap" tabindex="0" aria-labelledby={props.id}>
           <table>
             <caption id={props.id} class="sr-only">
