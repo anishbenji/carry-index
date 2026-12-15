@@ -12,10 +12,8 @@ import { redirectsValid } from "./redirects.ts";
  * nothing is skipped quietly. Upper case is allowed only in the eight-character hash of a hashed asset. Adding a
  * row is a never-auto-merge change.
  *
- * Not enabled: Open Graph PNGs (`og/<slug>.png`), until the build re-encodes them without metadata: a compressed
- * `zTXt` or `iTXt` chunk could carry private text past the canary scan. Also not enabled: the hydrated build's `_static/<id>/get<Name>-<hash>.<hash>.txt` row (enabled only for that build,
- * which does not ship on Saturday). Photos never get a row: another Worker serves them, and the build holds only their
- * hashes.
+ * Sharing images must be plain RGB PNGs. Ancillary chunks such as zTXt or iTXt could carry private text past
+ * the canary scan. The hydrated build's data files stay disabled. Photos are served by another Worker.
  */
 
 export interface AllowListRow {
@@ -198,6 +196,11 @@ export const ALLOW_LIST: readonly AllowListRow[] = [
   { kind: "hashed asset", path: /^assets\/[a-z0-9_-]+-[A-Za-z0-9_-]{8}\.(?:js|css)$/, accepts: isUtf8 },
   // The site's one self-hosted font (ADR-0050): a hashed WOFF2 file, binary, pinned to the reviewed file's bytes.
   { kind: "hashed font", path: /^assets\/[a-z0-9_-]+-[A-Za-z0-9_-]{8}\.woff2$/, accepts: isReviewedFont },
+  {
+    kind: "sharing image",
+    path: /^assets\/og-[0-9a-f]{12}\.png$/,
+    accepts: (bytes) => isPlainPng(bytes, { width: 1200, height: 630, alpha: false }),
+  },
   { kind: "drawing", path: /^drawings\/[a-z0-9-]+\/sketch\/[a-z0-9-]+\.svg$/, accepts: isDrawing },
   // The fabric notes' diagrams (content/materials/figures, cleaned by the build as the drawings are).
   { kind: "figure", path: /^fabrics\/figures\/[a-z0-9-]+\.svg$/, accepts: isDrawing },

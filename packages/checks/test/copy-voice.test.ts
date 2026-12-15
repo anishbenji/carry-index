@@ -578,6 +578,12 @@ describe("findProcessVoice: text readers meet in attributes and the page descrip
     expect(phrases(html)).toEqual(["my call", "left out", "When I checked", "I found no"]);
   });
 
+  it("reads sharing image alt text", () => {
+    expect(
+      phrases('<!doctype html><head><meta property="og:image:alt" content="When I checked"></head><body></body>'),
+    ).toEqual(["When I checked"]);
+  });
+
   it("reads placeholder values and the og:description", () => {
     const html =
       '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Example</title>' +
