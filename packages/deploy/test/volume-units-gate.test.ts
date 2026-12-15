@@ -30,6 +30,15 @@ describe("volume units in the deploy gate", () => {
     expect(fake.lines).toContain("gate: bundle scan failed with 1 problem(s); nothing was uploaded");
   });
 
+  test("a sharing image alt in cubic inches stops check", async () => {
+    const build = site({
+      "bags/example.html": '<!doctype html><meta property="og:image:alt" content="Example pack, 1343 cubic inches">',
+    });
+    const fake = fakeIo();
+    expect(await main(["check", build.root], fake.io)).toBe(1);
+    expectReportedPrivately(fake, fake.lines.join("\n"), "bags/example.html", "volume-units", build.root);
+  });
+
   test("a page full of mentions, spelt only in its visible text, is one problem", async () => {
     const build = site({
       "bags/example.html": `<!doctype html><title>Example</title><p>${"1 in<sup>3</sup> ".repeat(100_000)}</p>`,

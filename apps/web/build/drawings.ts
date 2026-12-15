@@ -808,6 +808,8 @@ export function loadDrawings(
   sets: Record<string, DrawingSet>;
   files: Map<string, string>;
   sources: string[];
+  /** Approved three-quarter views before the download grid rounds their paths. */
+  iso: Map<string, string>;
 } {
   // Every code in the body tables must be a mapped drawing set, so no entry is silently never applied.
   const codes = new Set(Object.values(DRAWINGS));
@@ -832,6 +834,7 @@ export function loadDrawings(
     }
   }
   const sets: Record<string, DrawingSet> = {};
+  const iso = new Map<string, string>();
   const files = new Map<string, string>();
   // Every drawing is read through the repository's guarded reader (35 r9); `sources` is what it read.
   const drawings = inputReader(repo, "drawings");
@@ -858,7 +861,9 @@ export function loadDrawings(
         // `<img>` size matters to the page.
         const viewBox = viewBoxOf(cleaned);
         viewBoxes[view] = viewBox;
-        set[view] = { src: drawingAddress(file, text), width: viewBox[2], height: viewBox[3] };
+        const src = drawingAddress(file, text);
+        set[view] = { src, width: viewBox[2], height: viewBox[3] };
+        if (view === "iso") iso.set(src, cleaned);
       } catch (error) {
         // The file and the reason only: no cause chain in a public build log (35 r9).
         throw new Error(`${file}: ${error instanceof Error ? error.message : String(error)}`);
@@ -901,7 +906,7 @@ export function loadDrawings(
       };
     }
   }
-  return { sets, files, sources: [...sources] };
+  return { sets, files, sources: [...sources], iso };
 }
 
 /** Reserve the source aspect before loading, and align rounded widths to the side's actual body base. */

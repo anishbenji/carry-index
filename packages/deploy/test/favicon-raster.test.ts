@@ -98,6 +98,18 @@ const METADATA_CHUNKS: [string, Uint8Array][] = [
   ["iCCP", concat(ascii("synthetic\0\0"), deflateSync(ascii("profile")))],
 ];
 
+describe("sharing images", () => {
+  const path = "assets/og-0123456789ab.png";
+  const card = png(1200, { height: 630 });
+
+  test("only a plain 1200 × 630 RGB card seals", async () => {
+    expect(await problemsFor({ [path]: card })).toEqual([]);
+    expect(await problemsFor({ [path]: png(1200, { height: 600 }) })).toEqual([{ path, rule: "bad-content" }]);
+    const tagged = afterIhdr(card, chunk("tEXt", ascii("Comment\0synthetic note")));
+    expect(await problemsFor({ [path]: tagged })).toEqual([{ path, rule: "bad-content" }]);
+  });
+});
+
 describe("apple-touch-icon.png: a 180 x 180 opaque PNG holding only IHDR, IDAT and IEND, pinned to reviewed bytes", () => {
   const path = "apple-touch-icon.png";
   const shape = { width: 180, height: 180, alpha: false };

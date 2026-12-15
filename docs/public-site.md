@@ -35,7 +35,7 @@ The deployed Worker serves assets with `html_handling: "drop-trailing-slash"` an
 at `/uhmwpe-backpacks`, `/bags/<slug>` and `/fabrics/<id>` (ADR-0023), the forms with a trailing slash redirect there, and an unknown path
 gets `404.html` with status 404. The gate's allow-list (`packages/deploy/src/allow-list.ts`)
 accepts top-level pages, pages under `bags/`, `fabrics/` and `journal/`, `backpacks/uhmwpe.html`, the drawings, the figures under `fabrics/figures/`
-(lower-case kebab-case names, SVG only), plus `robots.txt`, `sitemap.xml` and `.well-known/security.txt`. It also
+(lower-case kebab-case names, SVG only), sharing images under `assets/og-<hash>.png`, plus `robots.txt`, `sitemap.xml` and `.well-known/security.txt`. It also
 has three icon rows, at the site root only: `favicon.svg` (an SVG), `favicon.ico` (a 16 px and a 32 px PNG frame) and
 `apple-touch-icon.png` (180 x 180, opaque); `packages/deploy/src/icons.ts` accepts a PNG only when its chunks are IHDR,
 IDAT and IEND, and both raster icons are pinned to their reviewed SHA-256 bytes in `allow-list.ts` as the self-hosted
@@ -66,11 +66,27 @@ The fabric notes, glossary, about and sources pages carry the shared site header
 `build/journal.ts` turns the text into blocks with the fabric notes' Markdown parser, and `checkLinks` follows a post's links.
 While the folder has no post, no page, menu item, home page line or sitemap entry for it is built.
 
-Every page's head (`documentHtml` in `apps/web/build/site.ts`) carries text-only sharing tags (`og:title`,
-`og:description`, `og:type`, `og:site_name`, `og:locale` `en_GB`, `twitter:card` `summary`; no image) and a
-`theme-color` for each system theme, the stylesheet's page background (it follows the system setting, not the header's
-theme button). Every page but the 404 page also has an absolute canonical link and the same `og:url` on
-`https://carryjournal.com`. `og:type` is `article` on bag pages, fabric notes and journal posts, else `website`.
+## Sharing links
+
+Every page's head (`documentHtml` in `apps/web/build/site.ts`) carries `og:title`, `og:description`, `og:type`,
+`og:site_name`, `og:locale` (`en_GB`) and a `theme-color` for each system theme. The colour follows the system setting
+independently of the header's theme button. Bag pages, fabric notes and journal posts use the type `article`.
+Other pages use `website`.
+
+Every page except the 404 has an absolute canonical link and the same `og:url` on `https://carryjournal.com`.
+Each also has an absolute `og:image` with width, height and alt text, and sets `twitter:card` to
+`summary_large_image`. The 404 keeps a text-only `summary`. The two UHMWPE listings share one image.
+
+When shipping a content change, run `bun apps/web/build/make-sharing.ts` from the repository root and commit the
+changes under `apps/web/build/sharing/`. The script uses the installed Playwright Chromium offline. It draws missing
+1200 × 630 PNGs, checks that the text fits and removes obsolete cards. Bag cards use the approved three-quarter
+drawing, maker, model, litres and weight in both units. Other cards use `apps/web/build/bag-site-paper.svg`.
+
+The script and build share the page list in `build/load-site.ts` and the card definitions in `build/sharing.ts`.
+The first 12 hex digits of the card HTML's SHA-256, including its font, drawing and layout, follow the page name
+in the committed filename. The build checks for missing and extra cards without starting a browser. The served
+filename uses the first 12 hex digits of the PNG's SHA-256, so a changed image gets a new address under the
+one-year immutable cache rule for `/assets/*`.
 
 ## Data
 

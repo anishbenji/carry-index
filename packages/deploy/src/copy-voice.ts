@@ -189,7 +189,7 @@ const BLOCKS = new Set([
 const READ_ATTRIBUTES = ["aria-label", "title", "alt", "placeholder"] as const;
 
 /** Meta tags whose content readers meet: the description in search results and in a shared link's preview. */
-const READ_META = new Set(["description", "og:description"]);
+const READ_META = new Set(["description", "og:description", "og:image:alt"]);
 
 /** Marks a block boundary while the text is collected; a newline in the markup is only white space. */
 const BREAK = "\u0000";
@@ -443,7 +443,7 @@ const INCOMPLETE: PageText = { text: "", idiom: "", claimTags: [], complete: fal
 /**
  * The page's text as a reader gets it, one line per block, with tags, comments, scripts and styles removed, character
  * references decoded and apostrophes and quotes folded. The text of marked citation links is dropped (`isCitation`).
- * The values of `aria-label`, `title`, `alt` and `placeholder` and the meta and `og:` descriptions follow the body
+ * The values of `aria-label`, `title`, `alt` and `placeholder` and the meta descriptions and sharing image alt follow the body
  * text, one line each, collected apart from it so they never split a visible sentence. A page that ends inside a tag,
  * a comment or declaration, a script, style or template, or a citation link, or whose sourced element never closes,
  * is not complete. A sourced block ends a line in both texts; an inline sourced span or a citation title leaves `GAP`

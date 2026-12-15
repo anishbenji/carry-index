@@ -67,7 +67,7 @@ Every public page is prerendered, because the content only changes when the data
 - **Images:** resized at build time (AVIF and WebP, `srcset` and fixed dimensions), never at request time. That keeps Cloudflare Images and its quotas out of the picture. The LCP image loads eagerly with high fetch priority; every other image is lazy.
 - **Fonts:** a system font stack, or one self-hosted subset WOFF2 with `font-display: optional`, so text does not shift, and no preload ([ADR-0050 amendment](../adr/amendments/0050-no-font-preload.md)). No third-party font host.
 - **Security headers:** a Content Security Policy with no `unsafe-inline`, plus HSTS, `X-Content-Type-Options`, `Referrer-Policy` and `Permissions-Policy`, all in `_headers`. The inline theme script and Solid's hydration script need hashes; the spike checks that those hashes are the same on every page. The beacon Worker sets its own headers, because `_headers` does not reach Worker responses.
-- **Search and sharing:** `sitemap.xml`, `robots.txt`, canonical URLs, JSON-LD (`BreadcrumbList`, `ItemList`) and one Open Graph image per bag, all generated at build.
+- **Search and sharing:** `sitemap.xml`, `robots.txt`, canonical URLs, JSON-LD (`BreadcrumbList`, `ItemList`) all generated at build, and one committed sharing image per page except the 404, checked at build.
 
 ## Data pipeline
 
