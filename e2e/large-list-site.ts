@@ -8,7 +8,7 @@ import type { Page } from "@playwright/test";
 export type LaterFile = "index" | "data" | "script";
 
 export interface LargeSite {
-  serve: (page: Page, options?: { whole?: boolean }) => Promise<Served>;
+  serve: (page: Page, options?: { whole?: boolean; blockScripts?: boolean }) => Promise<Served>;
   remove: () => void;
 }
 
@@ -45,7 +45,13 @@ export function buildLargeSite(count: 30): LargeSite {
   );
   return {
     remove: () => rmSync(dir, { recursive: true, force: true }),
-    async serve(page, { whole = false } = {}) {
+    async serve(page, { whole = false, blockScripts = false } = {}) {
+      const responseHeaders = { ...headers };
+      if (blockScripts) {
+        const policy = "Content-Security-Policy";
+        responseHeaders[policy] =
+          headers[policy]?.replace(/script-src [^;]*/, "script-src 'none'") ?? "script-src 'none'";
+      }
       const held = new Map<LaterFile, Promise<void>>();
       const answers = new Map<LaterFile, number | "file" | "fail">();
       let open: (() => void)[] = [];
@@ -62,12 +68,12 @@ export function buildLargeSite(count: 30): LargeSite {
           if (typeof answer === "number") return route.fulfill({ status: answer, headers, body: "" });
         }
         const file =
-          path === "/backpacks"
-            ? join(dir, whole ? "whole.html" : "client/backpacks.html")
-            : join(client, path.slice(1));
+          path === "/backpacks" && whole
+            ? join(dir, "whole.html")
+            : join(client, path.slice(1) + (extname(path) ? "" : ".html"));
         if (!existsSync(file) || extname(file) === "") return route.fulfill({ status: 404, headers, body: "" });
         return route.fulfill({
-          headers: { ...headers, "content-type": TYPES[extname(file)] ?? "application/octet-stream" },
+          headers: { ...responseHeaders, "content-type": TYPES[extname(file)] ?? "application/octet-stream" },
           body: readFileSync(file),
         });
       });

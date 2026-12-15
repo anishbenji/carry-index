@@ -78,7 +78,7 @@ export function sharingCards(app: string, pages: readonly PageSpec[], iso: Reado
   const cards: Card[] = [];
   for (const spec of pages) {
     const { file, page } = spec;
-    if (page.kind === "notFound") continue;
+    if (page.kind === "notFound" || (page.kind === "backpacks" && page.fallback)) continue;
     const picture = page.kind === "bag" ? iso.get(page.drawing?.iso?.src ?? "") : profile;
     if (!picture) throw new Error(`${file} needs an approved three-quarter drawing`);
     const copy = lines(spec);

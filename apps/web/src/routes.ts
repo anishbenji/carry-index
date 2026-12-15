@@ -18,6 +18,11 @@ export const BACKPACKS_FILE = "backpacks.html";
 export const UHMWPE_PATH = "/backpacks/uhmwpe";
 export const UHMWPE_FILE = "backpacks/uhmwpe.html";
 
+export const CARDS_IN_HTML = 20;
+export const BACKPACK_FALLBACKS = ["page/2", "compare"] as const;
+export type BackpackFallback = (typeof BACKPACK_FALLBACKS)[number];
+export const backpackPath = (uhmwpe?: boolean) => (uhmwpe ? UHMWPE_PATH : BACKPACKS_PATH);
+
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /** The slug, after checking it is lowercase kebab-case (the schema's rule), so it can name no other path. */
