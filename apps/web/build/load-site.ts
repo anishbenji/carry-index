@@ -1,0 +1,67 @@
+import { spawnSync } from "node:child_process";
+import { readFileSync, rmSync } from "node:fs";
+import { join } from "node:path";
+import type { PublicCatalogue } from "@cj/schema";
+import { pagePath } from "../src/content-routes.ts";
+import { loadDrawings } from "./drawings.ts";
+import { journalPages, loadJournal } from "./journal.ts";
+import { checkLinks, contentPages, loadContent } from "./notes.ts";
+import { sitePages } from "./site.ts";
+import type { StaticSiteOptions } from "./static-site.ts";
+
+export function siteInputs(repo: string) {
+  return {
+    repo,
+    exporter: join(repo, "packages/pipeline/src/cli/export.ts"),
+    notes: join(repo, "content/materials"),
+    journal: join(repo, "packages/pipeline/src/cli/journal.ts"),
+  };
+}
+
+/** The site and its sharing images use the same catalogue, approved drawings and page list, including aliases. */
+export function loadSite(
+  options: Pick<StaticSiteOptions, "repo" | "exporter" | "notes" | "journal">,
+  exportPath: string,
+) {
+  // A fresh export for every build, beside this build's output folder (N4), read once and removed, so a page can
+  // never be made from a stale, shared or hand-edited file.
+  // The exporter also writes the data files it read, so the build graph's private-path check sees them (35 r9).
+  const inputsPath = `${exportPath}.inputs.json`;
+  const exported = spawnSync("bun", [options.exporter, exportPath, inputsPath], { stdio: "inherit" });
+  if (exported.status !== 0) throw new Error("cj-static-site: the catalogue export failed (see above)");
+  let catalogue: PublicCatalogue;
+  let dataFiles: unknown;
+  try {
+    catalogue = JSON.parse(readFileSync(exportPath, "utf8")) as PublicCatalogue;
+    dataFiles = JSON.parse(readFileSync(inputsPath, "utf8"));
+  } catch {
+    // Its own output, but never print a parser's message or excerpt (35 r9).
+    throw new Error("cj-static-site: the catalogue export's output is not valid JSON");
+  } finally {
+    rmSync(exportPath, { force: true });
+    rmSync(inputsPath, { force: true });
+  }
+  if (!Array.isArray(dataFiles) || !dataFiles.every((file) => typeof file === "string")) {
+    throw new Error("cj-static-site: the catalogue export's list of data files is malformed");
+  }
+  // Only the drawings the validated catalogue approves are read, emitted and shown (35 r8).
+  const drawings = options.repo
+    ? loadDrawings(options.repo, catalogue.models)
+    : { sets: {}, files: new Map(), sources: [] };
+  // The notes are read through the guarded reader from the repository root down (35 r9).
+  const notes = options.notes === undefined ? undefined : loadContent(options.notes, options.repo ?? options.notes);
+  const journal =
+    options.journal !== undefined && options.repo !== undefined
+      ? loadJournal(options.journal, options.repo)
+      : { posts: [], files: [] };
+  const base = sitePages(catalogue, drawings.sets);
+  if (notes)
+    checkLinks(
+      notes.articles,
+      base.map((page) => pagePath(page.file)),
+      journal.posts,
+    );
+  const pages = [...base, ...(notes ? contentPages(notes, catalogue) : []), ...journalPages(journal.posts)];
+  const files = [...(notes?.files ?? []), ...journal.files, ...drawings.sources, ...dataFiles];
+  return { catalogue, drawings, journal, notes, pages, files };
+}

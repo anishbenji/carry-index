@@ -2,6 +2,7 @@ import { fileURLToPath } from "node:url";
 import solid from "@solidjs/vite-plugin";
 import { defineConfig } from "vite";
 import { moduleGraph } from "../../packages/deploy/src/graph-plugin.ts";
+import { siteInputs } from "./build/load-site.ts";
 import { staticSite } from "./build/static-site.ts";
 
 const app = fileURLToPath(new URL(".", import.meta.url).href);
@@ -30,12 +31,9 @@ export default defineConfig({
     moduleGraph({ repoRoot: repo }),
     staticSite({
       root: app,
-      exporter: `${repo}packages/pipeline/src/cli/export.ts`,
+      ...siteInputs(repo),
       headers: `${app}public/_headers`,
-      repo,
       allowedScripts: ["controls", "listing", "bags"],
-      notes: `${repo}content/materials`,
-      journal: `${repo}packages/pipeline/src/cli/journal.ts`,
     }),
   ],
   // packages/deploy (privacy-wall design v2) copies only allow-listed files from the build into the sealed artifact.
