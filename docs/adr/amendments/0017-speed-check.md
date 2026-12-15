@@ -1,8 +1,9 @@
 # Amendment to ADR-0017: trace-based speed check on pull requests and `main`
 
-- **Status:** Proposed (the owner approved options 1a, 2a, 3a and 4a on 2026-12-13). Accepted when the owner merges the
-  pull request that carries it. **Nothing in this amendment is enforced yet:** pull request 1 runs the new speed check
-  in shadow (warnings-only) mode beside today's 3-run Lighthouse check, which keeps deciding until pull request 2 lands.
+- **Status:** Accepted (the owner approved options 1a, 2a, 3a and 4a on 2026-12-13). Pull request 1 ran the new speed
+  check in shadow (warnings-only) mode beside 3-run Lighthouse. Every switch-over mark below was met (checked on
+  15 Dec 2026 against the 64 shadow runs since the missing-paint fix, #207), and pull request 2 switches enforcement
+  over as "What pull request 2 changes" sets out.
 - **Amends:** [ADR-0017](../0017-budgets.md), [its Lighthouse readings amendment](0017-lighthouse-readings.md)
   (Readings 2 and 3), [its two-speed-budgets amendment](0017-two-speed-budgets-warn.md),
   [its per-page amendment](0017-speed-budgets-page-by-page.md), and
@@ -115,9 +116,9 @@ include the full table of runs proving each mark):
 Do not open pull request 2. Remove `.github/workflows/speed-check-shadow.yml` and the shadow runner; today's 3-run
 Lighthouse check stays as it is. Any other approach is a new decision for the owner.
 
-### Exactly what pull request 2 will change (not yet applied)
+### What pull request 2 changes
 
-Once the marks above are met and accepted, pull request 2 will:
+With the marks above met, pull request 2:
 
 1. Move the speed check into `ci.yml` as a required failing check (removing `--warn-only`) on pull requests and pushes
    to `main`, and remove the separate `.github/workflows/speed-check-shadow.yml` workflow.

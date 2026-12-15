@@ -23,8 +23,8 @@ concurrency:
 
 jobs:
   # The site contract's checks run as separate jobs, so "Re-run failed jobs" re-runs only the part that failed (task
-  # 89): static checks, build, the browser-test shards and lighthouse all start at once, each test job building the
-  # site for itself, and the unit tests run in legs of their own. The script contract job below is the one required check over all of them.
+  # 89): static checks, build, the browser-test shards, lighthouse and the speed check all start at once, each test
+  # job building the site for itself, and the unit tests run in legs of their own. The script contract job below is the one required check over all of them.
   static-checks:
     name: static checks
     runs-on: ubuntu-24.04
@@ -274,141 +274,6 @@ jobs:
         with:
           bun-version: 1.4.2
           no-cache: true
-      # On a pull request, build the merge commit's first parent (the base) in its own folder and record its
-      # served files before any code from the pull request is installed or run (ADR-0017 amendment). Keep that built
-      # folder when recording succeeds so the Lighthouse step can serve it for a five-round paired comparison if a
-      # changed page fails a warnable speed budget, and remove it afterwards (if: always()). If HEAD is not a
-      # two-parent merge or the base cannot be installed, built or recorded, remove the folder, record why and leave
-      # the list empty so the two runner-sensitive speed budgets fail as today.
-      - name: Extract and install the pull request's base commit (pull requests only)
-        id: base-install
-        if: steps.site-changes.outputs.needed != 'false'
-        shell: bash
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-        run: |
-          set -euo pipefail
-          if [ "${EVENT_NAME:-}" != pull_request ]; then
-            echo "ok=false" >> "$GITHUB_OUTPUT"
-            echo "reason=not a pull request" >> "$GITHUB_OUTPUT"
-            echo "base-site: skipped (${EVENT_NAME:-unset})"
-            exit 0
-          fi
-          parents=$(git rev-list --parents -n 1 HEAD | wc -w | tr -d ' ')
-          if [ "$parents" != 3 ]; then
-            echo "ok=false" >> "$GITHUB_OUTPUT"
-            echo "reason=HEAD is not a two-parent merge commit" >> "$GITHUB_OUTPUT"
-            echo "base-site: HEAD is not a two-parent merge commit; the two speed budgets will fail as today"
-            exit 0
-          fi
-          base_sha=""
-          if
-            base_sha=$(git rev-parse --verify "HEAD^1^{commit}")
-          then
-            status=0
-          else
-            status=$?
-          fi
-          if [ "$status" != 0 ] || [ -z "$base_sha" ]; then
-            echo "ok=false" >> "$GITHUB_OUTPUT"
-            echo "reason=base commit is unavailable" >> "$GITHUB_OUTPUT"
-            echo "base-site: base commit is unavailable; the two speed budgets will fail as today"
-            exit 0
-          fi
-          base_dir=$(mktemp -d)
-          status=0
-          git archive --format=tar "$base_sha" | tar -x -C "$base_dir" || status=$?
-          if [ "$status" != 0 ]; then
-            rm -rf "$base_dir"
-            echo "ok=false" >> "$GITHUB_OUTPUT"
-            echo "reason=could not extract base commit" >> "$GITHUB_OUTPUT"
-            echo "base-site: could not extract $base_sha (exit $status); the two speed budgets will fail as today"
-            exit 0
-          fi
-          cd "$base_dir"
-          status=0
-          if
-            bun install --frozen-lockfile --ignore-scripts
-          then
-            status=0
-          else
-            status=$?
-          fi
-          if [ "$status" != 0 ]; then
-            rm -rf "$base_dir"
-            echo "ok=false" >> "$GITHUB_OUTPUT"
-            echo "reason=base install failed" >> "$GITHUB_OUTPUT"
-            echo "base-site: install failed on $base_sha (exit $status); the two speed budgets will fail as today"
-            exit 0
-          fi
-          echo "ok=true" >> "$GITHUB_OUTPUT"
-          echo "base_dir=$base_dir" >> "$GITHUB_OUTPUT"
-          echo "base_sha=$base_sha" >> "$GITHUB_OUTPUT"
-          echo "reason=" >> "$GITHUB_OUTPUT"
-          echo "base-site: installed $base_sha"
-      - name: Build and record the pull request's base site (pull requests only)
-        id: base-fingerprint
-        if: steps.site-changes.outputs.needed != 'false'
-        shell: bash
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          BASE_OK: ${{ steps.base-install.outputs.ok }}
-          BASE_DIR: ${{ steps.base-install.outputs.base_dir }}
-          BASE_SHA: ${{ steps.base-install.outputs.base_sha }}
-          BASE_REASON: ${{ steps.base-install.outputs.reason }}
-        run: |
-          set -euo pipefail
-          keep_base=false
-          skip() {
-            echo "base_site=" >> "$GITHUB_OUTPUT"
-            echo "reason=$1" >> "$GITHUB_OUTPUT"
-            if [ -n "${2:-}" ]; then echo "base-site: $2; the two speed budgets will fail as today"; fi
-            exit 0
-          }
-          if [ "${EVENT_NAME:-}" != pull_request ]; then skip "not a pull request"; fi
-          if [ "${BASE_OK:-}" != true ] || [ -z "${BASE_DIR:-}" ] || [ ! -d "${BASE_DIR:-}" ]; then
-            skip "${BASE_REASON:-base checkout unavailable}"
-          fi
-          trap '[ "$keep_base" = true ] || rm -rf "$BASE_DIR"' EXIT
-          cd "$BASE_DIR"
-          if [ ! -f packages/checks/src/cli/site-fingerprint.ts ]; then
-            skip "base commit has no site-fingerprint script" "$BASE_SHA has no packages/checks/src/cli/site-fingerprint.ts"
-          fi
-          status=0
-          if
-            bun run build
-          then
-            status=0
-          else
-            status=$?
-          fi
-          if [ "$status" != 0 ]; then skip "base build failed" "build failed on $BASE_SHA (exit $status)"; fi
-          status=0
-          fp=""
-          if
-            fp=$(node packages/checks/src/cli/site-fingerprint.ts)
-          then
-            status=0
-          else
-            status=$?
-          fi
-          LC_ALL=C
-          bytes=${#fp}
-          if [ "$status" != 0 ] || [ -z "$fp" ]; then
-            skip "base build list failed or empty" "build list failed or empty on $BASE_SHA (exit $status)"
-          fi
-          legacy='^[0-9a-f]{64}$'
-          if [[ "$fp" =~ $legacy ]]; then
-            skip "base commit uses the old whole-site fingerprint format" "$BASE_SHA uses the old whole-site fingerprint format; per-page warnings start once base has the new producer"
-          fi
-          v2='^\{"v":2,.*\}$'
-          if [[ "$fp" == *$'\n'* || "$fp" == *$'\r'* ]] || [ "$bytes" -gt 100000 ] || ! [[ "$fp" =~ $v2 ]]; then
-            skip "base build list malformed or oversized" "build list malformed or oversized on $BASE_SHA ($bytes bytes)"
-          fi
-          printf 'base_site=%s\n' "$fp" >> "$GITHUB_OUTPUT"
-          echo "reason=" >> "$GITHUB_OUTPUT"
-          keep_base=true
-          echo "base-site: $BASE_SHA recorded ($bytes bytes)"
       - name: Install (frozen lockfile, no package scripts)
         if: steps.site-changes.outputs.needed != 'false'
         run: bun install --frozen-lockfile --ignore-scripts
@@ -425,46 +290,103 @@ jobs:
       - name: Install Playwright Chromium
         if: steps.site-changes.outputs.needed != 'false'
         run: bun x playwright install chromium
-      - name: Lighthouse on the sealed build served locally (mobile, representative of 3 runs)
+      # One run on pull requests and pushes to main, judged on every budget but load and blocking time, which the speed
+      # check job judges (docs/adr/amendments/0017-speed-check.md, options 1a, 2a and 3a). The live check in
+      # deploy-public.yml keeps three runs and both budgets.
+      - name: Lighthouse on the sealed build served locally (mobile, 1 run; load and blocking time are the speed check's)
         if: steps.site-changes.outputs.needed != 'false'
         timeout-minutes: 22
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: bun run lighthouse --one-run --shard="$SHARD"
+
+  # The trace-based speed check (docs/adr/amendments/0017-speed-check.md): scaled load time and blocking time on every
+  # measured page, judged on the middle of three loads, failing on any measurement error. Its own job, so it never
+  # shares a runner with Lighthouse. The browser install is the one the shadow trial ran (with system packages, without
+  # Microsoft's package server), since the fixed references 24.01 and 16.72 were measured under it.
+  speed-check:
+    name: speed check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      # Pull requests that change only documents skip the expensive browser and Lighthouse steps (D335). Every other
+      # event, non-merge checkout, empty diff, git error or non-document path fails closed and runs everything.
+      - name: Check for site changes (pull requests only)
+        id: site-changes
         shell: bash
         env:
           EVENT_NAME: ${{ github.event_name }}
-          REF: ${{ github.ref }}
-          BASE_SITE: ${{ steps.base-fingerprint.outputs.base_site }}
-          BASE_DIR: ${{ steps.base-install.outputs.base_dir }}
-          BASE_REASON: ${{ steps.base-fingerprint.outputs.reason }}
-          SHARD: ${{ matrix.shard }}
         run: |
           set -euo pipefail
-          if [ "${EVENT_NAME:-}" = push ] && [ "${REF:-}" = refs/heads/main ]; then
-            echo "lighthouse: push to main; the two speed budgets will warn"
-            bun run lighthouse --warn-speed-budgets main --shard="$SHARD"
-          elif [ "${EVENT_NAME:-}" = pull_request ] && [ -n "${BASE_SITE:-}" ]; then
-            base_file=$(mktemp)
-            trap 'rm -f "$base_file"' EXIT
-            printf '%s\n' "$BASE_SITE" > "$base_file"
-            bun run lighthouse --base-site "$base_file" --base-root "$BASE_DIR" --shard="$SHARD"
-          else
-            if [ "${EVENT_NAME:-}" = pull_request ]; then
-              echo "lighthouse: base could not be compared (${BASE_REASON:-missing or empty base build list}); the two speed budgets will fail as today"
-            else
-              echo "lighthouse: event ${EVENT_NAME:-unset} on ${REF:-unset}; the two speed budgets will fail as today"
+          needed=true
+          if [ "${EVENT_NAME:-}" = pull_request ]; then
+            parents=0
+            if line=$(git rev-list --parents -n 1 HEAD); then
+              parents=$(printf '%s\n' "$line" | wc -w | tr -d ' ')
             fi
-            bun run lighthouse --shard="$SHARD"
+            if [ "$parents" = 3 ]; then
+              changed=0
+              git diff --quiet --no-ext-diff --no-textconv --no-renames HEAD^1 HEAD || changed=$?
+              if [ "$changed" = 1 ]; then
+                site=0
+                git diff --quiet --no-ext-diff --no-textconv --no-renames HEAD^1 HEAD -- . \
+                  ':(top,exclude)docs/' \
+                  ':(top,exclude)CHANGELOG.md' \
+                  ':(top,exclude)AGENTS.md' \
+                  ':(top,exclude)README.md' \
+                  ':(top,exclude)README-data.md' \
+                  ':(top,exclude)LICENSE' \
+                  ':(top,exclude)LICENSE-NOTICE.md' \
+                  ':(top,exclude)SECURITY.md' || site=$?
+                case "$site" in
+                  0) needed=false ;;
+                  1) echo "site changes: non-document path changed" ;;
+                  *) echo "site changes: site diff failed (exit $site), running full checks" ;;
+                esac
+              elif [ "$changed" = 0 ]; then
+                echo "site changes: empty diff, running full checks"
+              else
+                echo "site changes: diff failed (exit $changed), running full checks"
+              fi
+            else
+              echo "site changes: HEAD is not a two-parent merge commit, running full checks"
+            fi
           fi
-      - name: Remove the pull request's base folder
-        id: base-cleanup
-        if: always()
-        shell: bash
-        env:
-          BASE_DIR: ${{ steps.base-install.outputs.base_dir }}
+          echo "needed=$needed" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: steps.site-changes.outputs.needed != 'false'
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        if: steps.site-changes.outputs.needed != 'false'
+        with:
+          bun-version: 1.4.2
+          no-cache: true
+      - name: Install (frozen lockfile, no package scripts)
+        if: steps.site-changes.outputs.needed != 'false'
+        run: bun install --frozen-lockfile --ignore-scripts
+      - name: Build
+        if: steps.site-changes.outputs.needed != 'false'
+        run: bun run build
+      - name: Deploy gate check on the build (checks 1 and 2, seal and scan; spawns nothing)
+        if: steps.site-changes.outputs.needed != 'false'
+        run: node packages/deploy/src/bin.ts check apps/web/dist/client
+      - name: Install Playwright Chromium (with system packages, without Microsoft's package server)
+        if: steps.site-changes.outputs.needed != 'false'
         run: |
-          set -euo pipefail
-          if [ -n "${BASE_DIR:-}" ]; then
-            rm -rf "$BASE_DIR"
-          fi
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list
+          bun x playwright install --with-deps chromium
+      - name: Speed check (scaled load and blocking time, middle of 3 loads)
+        if: steps.site-changes.outputs.needed != 'false'
+        timeout-minutes: 8
+        run: bun run speed-check
 
   # One leg per workspace that has a test script, each on a runner of its own, all at once. Run together on one
   # 4-vCPU runner, the five workspaces' Vitest processes each started a pool of three workers (15 workers and five
@@ -524,7 +446,7 @@ jobs:
   # as passed. T10 checks that it needs every other job except the three that are checks of their own.
   script-contract:
     name: script contract
-    needs: [static-checks, build, browser-tests, lighthouse, unit-tests]
+    needs: [static-checks, build, browser-tests, lighthouse, speed-check, unit-tests]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -545,6 +467,7 @@ jobs:
           JOBS: |
             static checks
             build
+            speed check
           # The unit-tests matrix, written again: T10 checks both equal the workspaces with a test script.
           WORKSPACES: apps/web packages/checks packages/deploy packages/pipeline packages/schema
           # The browser-tests and lighthouse matrices, written again: T10 checks both are the same whole set of shards.
