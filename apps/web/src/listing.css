@@ -801,28 +801,11 @@ th[aria-sort="descending"] .sort-ind::after {
   }
 }
 @media (min-width: 360px) and (max-width: 363.98px) {
-  :where(:root:not([data-units="imperial"])) #map {
+  :root:not([data-units="imperial"]) #map {
     contain-intrinsic-block-size: auto 749px;
   }
-  :where(:root:not([data-units="imperial"]) .bpacks) + #map {
+  :root:not([data-units="imperial"]) .bpacks + #map {
     contain-intrinsic-block-size: auto 772px;
-  }
-}
-/* Firefox otherwise subtracts the chart padding from its remembered height when it goes off screen. */
-@supports (-moz-appearance: none) {
-  #map {
-    content-visibility: visible;
-  }
-}
-/* WebKit wraps the imperial introduction one line earlier at 360px. */
-@supports (-webkit-nbsp-mode: space) {
-  @media (width: 360px) {
-    #map {
-      contain-intrinsic-block-size: auto 749px;
-    }
-    .bpacks + #map {
-      contain-intrinsic-block-size: auto 772px;
-    }
   }
 }
 @media (min-width: 377px) {
@@ -839,6 +822,13 @@ th[aria-sort="descending"] .sort-ind::after {
   }
   :where(.bpacks) + #map {
     contain-intrinsic-block-size: auto 699px;
+  }
+}
+/* Firefox drops the chart's padding from its remembered height. Keep it laid out after first paint so
+   a return to the list measures the same height as the original visit. */
+@supports (-moz-orient: inline) {
+  [data-drawings] #map {
+    content-visibility: visible;
   }
 }
 @media (min-width: 700px) {

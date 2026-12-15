@@ -228,6 +228,25 @@ describe("the scroll boxes", () => {
     }
   });
 
+  it("drop a fitting strip from the tab order when its card reports being drawn without bubbling", () => {
+    const doc = makeDoc('<li class="card"><section class="drawing-strip"></section></li>');
+    const card = doc.querySelector(".card");
+    const strip = doc.querySelector<HTMLElement>(".drawing-strip");
+    if (!card || !strip) throw new Error("Missing drawing strip");
+    let drawn = false;
+    strip.checkVisibility = () => drawn;
+    vi.stubGlobal("innerWidth", 390);
+    try {
+      initThemeControls(doc, { storage: emptyStorage() });
+      expect(strip.tabIndex).toBe(0);
+      drawn = true;
+      card.dispatchEvent(new Event("contentvisibilityautostatechange", { bubbles: false }));
+      expect(strip.hasAttribute("tabindex")).toBe(false);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("count a drawing strip in a skipped card as scrolling without measuring it, until its card is drawn", () => {
     const measured: string[] = [];
     const drawn = new Set(["a"]);

@@ -102,7 +102,7 @@ describe("the reader's place is kept in the history entry", () => {
     expect(history.state).toBe("#place;bag-a;-800.00;500.00;");
   });
 
-  it.each([true, false])("tracks a previously skipped card when its event bubbles = %s", (bubbles) => {
+  it.each([true, false])("is empty until every card above has been drawn (event bubbles = %s)", (bubbles) => {
     const { doc, history } = listing({ scrollY: 500 });
     const inside = doc.querySelector<HTMLElement>("#bag-a a");
     if (inside) inside.checkVisibility = () => false;
