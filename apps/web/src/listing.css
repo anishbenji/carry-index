@@ -880,19 +880,21 @@ th[aria-sort="descending"] .sort-ind::after {
    drawings and switches move the earlier ones. On backpacks the ruler arrives before its placeholder and the side
    view changes the pair’s centre. Keep the strip in layout but out of sight until its caption arrives, even on
    visits without a fragment. The hero's jump links wait until the next section starts, so a link cut mid-text cannot
-   paint on one flex line and wrap onto the next. A page cut off before then shows what did arrive after five seconds. */
+   paint on one flex line and wrap onto the next. The backpack introduction also rebalances its lines as its link
+   arrives, and the spec cells change width until the row and checklist are complete. The version link follows the
+   specs on every backpack card. A page cut off before then shows what did arrive after five seconds. */
 @media screen {
   :root[data-js*="#"] :is(.table-scroll, #packs:not(:has(+ *)) .card):not(:has(+ *)),
-  .bpacks .drawing-strip:first-child:not(:has(+ *)),
+  :is(.bpacks .card-specs, .bpacks .drawing-strip, .bhero p.thin):not(:has(+ *)),
   .hero:not(:has(+ *)) .jump {
     visibility: hidden;
-    animation: table-shown 0s 5s forwards;
+    animation: show 0s 5s forwards;
   }
 }
 :root:is([data-js*="#"]:not([data-js*="#place;bag-"]), :has(:target)) .table-scroll {
   content-visibility: visible;
 }
-@keyframes table-shown {
+@keyframes show {
   to {
     visibility: visible;
   }

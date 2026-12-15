@@ -1618,6 +1618,13 @@
   },
   {
     "file": "page-in-pieces.spec.ts",
+    "title": "the backpack introduction and first specs stay still as the HTML arrives",
+    "tag": "once",
+    "reason": "Sets a 1280 × 900 desktop viewport. The colour scheme changes neither line breaks nor spec columns.",
+    "proof": "Removing the rules shifts the introduction link, the first spec row and the dimensions in desktop-light."
+  },
+  {
+    "file": "page-in-pieces.spec.ts",
     "title": "the first backpack drawing stays stable when HTML pauses after the height ruler",
     "tag": "once",
     "reason": "Sets 1280/1350 px desktop width explicitly; dark changes no chunked layout.",
