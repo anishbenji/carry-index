@@ -261,6 +261,23 @@
     }
   }
 }
+/* A page that arrives in pieces paints what it has, so parts placed by what comes after them wait for it, as on the
+   listing (listing.css): out of sight but in layout, and shown after five seconds if the rest never comes. A site link
+   cut mid-word moves the wordmark, the introduction's links wrap as their words arrive, and every line-up caption shares
+   its row's height with the captions after it. The controls follow the links, the line-up the introduction, and the
+   fabric band the line-up. */
+@media screen {
+  :is(.topnav, .line):not(:has(+ *)),
+  .hero:not(:has(+ *)) :is(.me, .go) {
+    visibility: hidden;
+    animation: show 0s 5s forwards;
+  }
+}
+@keyframes show {
+  to {
+    visibility: visible;
+  }
+}
 .band {
   background: var(--band);
   color: #e8edf2;
