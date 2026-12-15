@@ -29,6 +29,7 @@ import {
   CLASS_NAMES,
   cardKeys,
   classRanges,
+  FAMILIES,
   formatLaptop,
   formatPrice,
   formatPriceRange,
@@ -40,6 +41,9 @@ import {
 } from "./listing-view.ts";
 import { Litres, PerLitre, PerLitreRange, VolumeSpread, Weight, WeightSpread } from "./measures.tsx";
 import { CONTACT_ALIAS } from "./notes.tsx";
+
+export { FAMILIES } from "./listing-view.ts";
+
 import { BACKPACKS_PATH, BAGS_PATH, bagPath, HOME_PATH, LISTING_PATH, UHMWPE_PATH, versionId } from "./routes.ts";
 import { SkipTarget } from "./SkipTarget.tsx";
 import { compareSortValues, distinctOptions } from "./scripts/sort-filter.ts";
@@ -517,42 +521,6 @@ export function Comparison(props: Parameters<typeof ComparisonTable>[0]) {
     </>
   );
 }
-
-/**
- * Each listed grade with a fabric note belongs to a card (D-12). The card links to the note that sources its
- * claims, and `styles` names the catalogue grades it covers for the "Used by" line. The claim tag separates
- * `text` from `afterClaim` (docs/writing.md, Claim tags).
- */
-export const FAMILIES = [
-  {
-    name: "ULTRA 200X / ULTRA 200TX",
-    href: `${fabricPath("ultra")}#x-tx`,
-    text: "200-denier face. ULTRA 200TX adds a 70-denier recycled-polyester ripstop backer. On 23 Oct 2026, Challenge said the backer improves durability and helps hold stitches",
-    afterClaim: ". It listed the same tear and abrasion figures for both.",
-    styles: ["ULTRA 200X", "ULTRA 200TX"],
-  },
-  {
-    name: "ULTRA 400X / ULTRA 400TX",
-    href: fabricPath("ultra"),
-    text: "400-denier face. ULTRA 400TX adds a 70-denier recycled-polyester ripstop backer. On 23 Oct 2026, Challenge said the backer improves durability and helps hold stitches",
-    afterClaim: ". It listed the same tear and abrasion figures for both.",
-    styles: ["ULTRA 400X", "ULTRA 400TX"],
-  },
-  {
-    name: "ALUULA Graflyte",
-    href: `${fabricPath("graflyte")}#numbers`,
-    text: "On 13 Nov 2026, Db Journey described ALUULA Graflyte as a 100% polyethylene monomaterial, UV-resistant, water-resistant and ready to recycle",
-    afterClaim: ". ALUULA’s May 2024 abrasion and tear figures give no test method.",
-    styles: ["ALUULA Graflyte"],
-  },
-  {
-    name: "ALPAKA Axodyne",
-    href: `${fabricPath("uhmwpe")}#house`,
-    text: "ALPAKA describes Axodyne as UHMWPE fibres laid at 0° and 90°, a nylon reinforcing mesh and a TPU film",
-    afterClaim: ".",
-    styles: ["Axodyne"],
-  },
-] as const;
 
 /** The opening of the fabric section (`#fabric`) on both UHMWPE listings. */
 export function UhmwpeIntro() {

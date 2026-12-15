@@ -1,5 +1,5 @@
 import { relative, sep } from "node:path";
-import type { CatalogueExport, PublicCatalogue } from "@cj/schema";
+import type { PublicCatalogue, PublicModel } from "@cj/schema";
 import { inputReader } from "../../../packages/deploy/src/repo-read.ts";
 import {
   ABOUT_FILE,
@@ -22,7 +22,7 @@ import {
   SOURCES_FILE,
   SOURCES_PATH,
 } from "../src/content-routes.ts";
-import { isIsoDate, isoFromDate } from "../src/listing-view.ts";
+import { fabricModels, isIsoDate, isoFromDate, pageFamilies } from "../src/listing-view.ts";
 import type { Block, Inline } from "../src/markdown.ts";
 import { inlineText, parseMarkdown } from "../src/markdown.ts";
 import type { Article, Maker, Post, Sheet } from "../src/notes.tsx";
@@ -477,9 +477,9 @@ const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0
  * Each maker once, by name, with its models by name: all from the export's public fields. A model made with a second
  * maker (`collab`) is listed under both (F-8).
  */
-function makers(catalogue: CatalogueExport): Maker[] {
+function makers(models: readonly PublicModel[]): Maker[] {
   const by = new Map<string, Maker>();
-  for (const model of catalogue.models) {
+  for (const model of models) {
     for (const brand of model.collab === undefined ? [model.brand] : [model.brand, model.collab]) {
       const maker = by.get(brand) ?? { brand, models: [] };
       maker.models.push({ name: model.name, slug: model.slug });
@@ -491,19 +491,44 @@ function makers(catalogue: CatalogueExport): Maker[] {
   return sorted;
 }
 
+/** The notes that list their bags (D115; owner, 15 Dec 2026). */
+const LISTS_BAGS: readonly string[] = [fabricPath("graflyte")];
+
+/**
+ * The bags a fabric note in `LISTS_BAGS` lists, by maker: every model in the export (each has a bag page) with a
+ * build in a grade of a fabric card that links to the note, read through the "Used by" lines' own filter. None
+ * elsewhere, or when no such bag is live.
+ */
+function fabricBags(article: Article, models: readonly PublicModel[]): Maker[] | undefined {
+  if (!LISTS_BAGS.includes(article.sheet.path)) return undefined;
+  const styles = pageFamilies(article.sheet.path).flatMap((family) => family.styles);
+  const bags = makers(fabricModels(models, styles));
+  return bags.length > 0 ? bags : undefined;
+}
+
 /** The pages for every sheet, then about and sources. */
-export function contentPages(content: LoadedContent, catalogue: CatalogueExport): PageSpec[] {
+export function contentPages(
+  content: LoadedContent,
+  catalogue: Pick<PublicCatalogue, "models" | "listing">,
+): PageSpec[] {
   const sheets = SHEETS.map((s) => ({ ...s }));
   const hub = content.articles[0];
   if (!hub) throw new Error("no fabric notes hub");
-  const makerList = makers(catalogue);
+  const makerList = makers(catalogue.models);
   return [
     ...content.articles.map(
       (article): PageSpec => ({
         file: sheetFile(article.sheet),
         title: article.sheet.id === "index" ? `Fabric notes · ${SITE}` : `${article.title} · Fabric notes · ${SITE}`,
         description: `${article.title}: ${article.subtitle}. Fabric notes from Carry Journal, every figure sourced.`,
-        page: { kind: "content", content: { kind: "article", article, sheets } },
+        page: {
+          kind: "content",
+          content: {
+            kind: "article",
+            article: { ...article, bags: fabricBags(article, catalogue.models) },
+            sheets,
+          },
+        },
       }),
     ),
     {

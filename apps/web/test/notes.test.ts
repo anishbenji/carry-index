@@ -687,6 +687,43 @@ describe("contentPages: a model made with a second maker (F-8)", () => {
   });
 });
 
+describe("contentPages: the bags each fabric note lists (D115)", () => {
+  const bagsOn = (pages: ReturnType<typeof contentPages>, file: string) => {
+    const page = pages.find((p) => p.file === file)?.page;
+    return page?.kind === "content" && page.content.kind === "article" ? page.content.article.bags : "no article";
+  };
+  const [ultra, laminate] = CATALOGUE.models;
+  if (!ultra || !laminate) throw new Error("the fixture has two models");
+  const graflyte = (slug: string, name: string) => ({
+    ...laminate,
+    slug,
+    name,
+    builds: laminate.builds.map((build) => ({
+      ...build,
+      shellFabrics: [{ style: "ALUULA Graflyte", family: "ALUULA" }],
+    })),
+  });
+
+  it("lists each bag with a build in Graflyte under its maker on the Graflyte note, and lists no bags elsewhere", () => {
+    // A model with no listed version has nothing in the fabric, so it is not live there (ADR-0056).
+    const noVersion = { ...graflyte("no-version", "No Version"), builds: [] };
+    const models = [ultra, laminate, graflyte("graflyte-bag", "Graflyte Bag"), noVersion];
+    const pages = contentPages(loadContent(contentDir()), { models, listing: models });
+    expect(bagsOn(pages, "fabrics/graflyte.html")).toEqual([
+      { brand: "Second Maker", models: [{ name: "Graflyte Bag", slug: "graflyte-bag" }] },
+    ]);
+    for (const file of ["fabrics.html", "fabrics/nylon.html", "fabrics/uhmwpe.html", "fabrics/ultra.html"]) {
+      expect(bagsOn(pages, file), file).toBeUndefined();
+    }
+    expect(bagsOn(pages, "fabrics/compare.html")).toBeUndefined();
+  });
+
+  it("lists nothing on the Graflyte note while no Graflyte bag is live", () => {
+    const pages = contentPages(loadContent(contentDir()), CATALOGUE);
+    expect(bagsOn(pages, "fabrics/graflyte.html")).toBeUndefined();
+  });
+});
+
 describe("crawlerFiles", () => {
   it("lists every page but the 404 page in sitemap.xml, at absolute URLs, and points robots.txt to it", () => {
     const files = crawlerFiles(["uhmwpe-backpacks.html", "bags/a-b.html", "fabrics/ultra.html", "404.html"]);

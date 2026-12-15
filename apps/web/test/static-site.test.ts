@@ -412,6 +412,30 @@ describe("staticSite", () => {
     expect(unread, "pages copy-check could not read whole; run bun run copy-check locally").toBe(0);
   }, 30_000);
 
+  it("lists the live Graflyte bags on the Graflyte note, and points the UHMWPE note to the UHMWPE backpacks (D115)", async () => {
+    const { sources, generate } = await started();
+    generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
+    const parse = (file: string) => new new Window().DOMParser().parseFromString(sources.get(file) ?? "", "text/html");
+    const graflyte = parse("fabrics/graflyte.html").querySelector("h2#fabric-bags");
+    expect(graflyte?.textContent).toBe("Bags in Graflyte");
+    expect(
+      [...(graflyte?.nextElementSibling?.querySelectorAll("li") ?? [])].map((li) => [
+        li.textContent,
+        [...li.querySelectorAll("a")].map((a) => a.getAttribute("href")),
+      ]),
+    ).toEqual([["Db Journey: Weigh Lighter Hugger 30L", ["/bags/db-weigh-lighter-hugger-30l"]]]);
+    const line = "Every UHMWPE backpack on this site is listed by fabric.";
+    for (const id of ["nylon", "polyester", "x-pac", "ecopak", "uhmwpe", "ultra", "graflyte", "dcf", "compare"]) {
+      const doc = parse(`fabrics/${id}.html`);
+      expect(doc.querySelector("h2#fabric-bags") !== null, id).toBe(id === "graflyte");
+      const said = [...doc.querySelectorAll("p")].filter((p) => p.textContent === line);
+      expect(
+        said.map((p) => p.querySelector("a")?.getAttribute("href")),
+        id,
+      ).toEqual(id === "uhmwpe" ? ["/backpacks/uhmwpe"] : []);
+    }
+  }, 30_000);
+
   it("puts data-quoted only on table cells, the one place the renderer marks a maker's own words (F11)", async () => {
     const { sources, generate } = await started();
     generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });

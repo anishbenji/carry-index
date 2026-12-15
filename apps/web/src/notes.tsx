@@ -1,5 +1,5 @@
 import { For, Show } from "solid-js";
-import { FABRICS_PATH, HUB_SOURCES_ID } from "./content-routes.ts";
+import { FABRICS_PATH, fabricPath, HUB_SOURCES_ID } from "./content-routes.ts";
 import { formatDate, isoFromDate } from "./listing-view.ts";
 import { InlineContent, Markdown } from "./MarkdownView.tsx";
 import type { Block, Inline } from "./markdown.ts";
@@ -50,6 +50,8 @@ export interface Article {
   updated: string;
   prev?: Sheet | undefined;
   next?: Sheet | undefined;
+  /** The live bags made in this fabric, by maker (D115). */
+  bags?: Maker[] | undefined;
 }
 
 export interface Maker {
@@ -94,6 +96,29 @@ function SourceList(props: { sources: readonly Inline[][] }) {
         )}
       </For>
     </ol>
+  );
+}
+
+/** Each maker with its models, linked to their bag pages. */
+function MakerList(props: { makers: readonly Maker[] }) {
+  return (
+    <ul class="makers">
+      <For each={props.makers}>
+        {(maker) => (
+          <li>
+            {maker.brand}:{" "}
+            <For each={maker.models}>
+              {(model, index) => (
+                <>
+                  {index() > 0 ? ", " : ""}
+                  <a href={bagPath(model.slug)}>{model.name}</a>
+                </>
+              )}
+            </For>
+          </li>
+        )}
+      </For>
+    </ul>
   );
 }
 
@@ -143,6 +168,19 @@ function ArticleView(props: { article: Article; sheets: Sheet[] }) {
         </nav>
       </header>
       <Markdown blocks={article.blocks} />
+      <Show when={article.bags}>
+        {(bags) => (
+          <section class="part">
+            <h2 id="fabric-bags">Bags in {article.title}</h2>
+            <MakerList makers={bags()} />
+          </section>
+        )}
+      </Show>
+      <Show when={article.sheet.path === fabricPath("uhmwpe")}>
+        <p>
+          Every <a href={UHMWPE_PATH}>UHMWPE backpack</a> on this site is listed by fabric.
+        </p>
+      </Show>
       <h2 id="sources">Where the numbers come from</h2>
       <Show
         when={ownSources}
@@ -278,23 +316,7 @@ export function ContentPageView(props: { page: ContentPage }) {
         <div class="notes">
           <h1>Sources and thanks</h1>
           <h2>Makers</h2>
-          <ul class="makers">
-            <For each={page.makers}>
-              {(maker) => (
-                <li>
-                  {maker.brand}:{" "}
-                  <For each={maker.models}>
-                    {(model, index) => (
-                      <>
-                        {index() > 0 ? ", " : ""}
-                        <a href={bagPath(model.slug)}>{model.name}</a>
-                      </>
-                    )}
-                  </For>
-                </li>
-              )}
-            </For>
-          </ul>
+          <MakerList makers={page.makers} />
           <h2>Fabric notes</h2>
           <ul class="note-links">
             <For each={page.notes}>
