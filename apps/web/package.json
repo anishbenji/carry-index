@@ -10,13 +10,13 @@
   "dependencies": {
     "@solidjs/meta": "2.0.0",
     "@solidjs/router": "2.0.1",
-    "@solidjs/web": "2.0.4",
-    "solid-js": "2.0.4",
+    "@solidjs/web": "2.0.5",
+    "solid-js": "2.0.5",
     "web-vitals": "6.2.3"
   },
   "devDependencies": {
     "@cj/schema": "workspace:*",
-    "@cloudflare/vite-plugin": "1.70.2",
+    "@cloudflare/vite-plugin": "1.72.1",
     "@solidjs/prerender": "0.3.0",
     "@solidjs/testing-library": "0.8.10",
     "@solidjs/vite-plugin": "3.0.1",
