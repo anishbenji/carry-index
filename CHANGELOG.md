@@ -12,6 +12,240 @@ when that release's production deploy step finished. A release that changes noth
 Changes merged since the last release are described in [docs/changes/](docs/changes/), one file per change, until
 the release that deploys them lists them here.
 
+## [2026.12.15.9] - 2026-12-15
+
+Deployed 15:21 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49511892124/attempts/1)).
+
+### Fixed
+
+- Firefox keeps your place on a backpack list when you reload the page or go back to it.
+
+## [2026.12.15.8] - 2026-12-15
+
+Deployed 15:11 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49510058083/attempts/1)).
+
+### Added
+
+- Shared links now have preview images. A bag’s preview shows its drawing, maker, model, volume and weight in grams and pounds.
+
+## [2026.12.15.7] - 2026-12-15
+
+Deployed 06:02 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49429835885/attempts/1)).
+
+### Changed
+
+- On the fabric pages, the glossary and the sources page, links to Challenge's EPX, EPLX, UltraWeave and Hybrid pages and CORDURA's Classic page go to their new addresses. The EPLX link now opens the page with the figures we list. UltraWeave and Classic also link an archived copy.
+- Links to CORDURA's re/cor page and its Ballistic, Lite and re/cor RPET sheets, Extremtextil's coated CORDURA 500 and X-Pac VX03, and the Association for Contract Textiles' abrasion guidelines go to archived copies.
+- The Dragonfly 30L's point about zip pull cords links one owner review, on ULA's page.
+- The Civic Travel Bag 26L's point about smaller frames links a Rushfaster customer's review of an earlier version, on REVIEWS.io, as well as the video review.
+
+### Removed
+
+- The ULTRA page's sentence about buying UltraWeave direct from Challenge.
+
+## [2026.12.15.6] - 2026-12-15
+
+Deployed 05:52 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49428315457/attempts/1)).
+
+### Changed
+
+- New line drawings for the Tortuga Superlite Backpack: front, side, back and three-quarter views, each redrawn from
+  photos. The bag is drawn without the hip belt, which Tortuga sells separately.
+- The other backpacks' drawings on the list pages are about 13 to 17 % larger on all but the smallest phones.
+
+## [2026.12.15.5] - 2026-12-15
+
+Deployed 05:38 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49426112081/attempts/1)).
+
+The data check and its tests take today's date in Indian time wherever they run.
+
+### Changed
+
+- Eight points on seven bags have new wording and new source links: the Dragonfly 30L's back padding, the EDX's straps, the Civic Travel Bag 26L's side handle, the Travel Pack 4 28L's straps, the City Pack Pro 2 24L's front pocket, the CT21 Lite's back panel, and the CT15 Lite's back panel and inside sleeve. Each links the bag's own page or a review of that bag; the Dragonfly's link names the Standard version.
+- The CT21 Lite's point about its simple layout links Ctactical's pages for the bag first. The Civic Travel Bag 26L's point about smaller frames links one review, of the X-Pac version.
+- The Matador × Carryology EDX's weight, dimensions, laptop size and maker statements link Carryology's page for the bag. The price links Matador's page and its archived copy.
+
+### Removed
+
+- The Travel Pack 4 28L's point "Comfortable straps help with heavy loads."
+- The Civic Travel Bag 26L's point "The back panel could breathe better; some owners report a sweaty back."
+- The CT21 Plus's point "The soft top sunglasses pocket isn't very protective."
+- The CT15 Lite's point "The quick-access pocket has plenty of room for a phone, ID and badges."
+
+## [2026.12.15.4] - 2026-12-15
+
+Deployed 05:03 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49420354565/attempts/1)).
+
+Tests now check rendered claims, facts and sources against made-up bags and the exported catalogue instead of holding copies of real bag content.
+
+CI now splits browser tests into five shards of about equal time, skips browser and Lighthouse steps on document-only pull requests, and checks catalogue dates in Indian time.
+
+### Changed
+
+- Bag pages are about 300 bytes smaller, because each one now carries only its own bag's drawing rules. They look the
+  same, except in some older browsers, where a drawing's height line now stands on the base of the bag.
+
+## [2026.12.15.3] - 2026-12-15
+
+Deployed 03:49 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49406979898/attempts/1)).
+
+Each browser test now runs only in the screen sizes and themes where it can fail differently, and the slow-connection drawing check decides in one run.
+
+### Changed
+
+- A bag's stated height is now the height of its body, without the handle. The front, side and back drawings are scaled to
+  that, and the height line runs from the top of the body to its base.
+
+## [2026.12.15.2] - 2026-12-15
+
+Deployed 01:07 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49374612486/attempts/1)).
+
+The live post-deploy Lighthouse check now fails server response on fewer than two cached loads or any load of 500 ms or more, and warns when fewer than two of three loads answer under 100 ms.
+
+End-to-end tests now wait on explicit page signals, reuse key breakpoint loads and single raster passes, and stop scrolling once every drawing has been checked.
+
+The agent rules now split content work (what the site says, and checking it) from site work (building and shipping it), and say how finished content is handed over.
+
+### Changed
+
+- Eight points on five bags no longer end with the name of another version, because the maker's own page for the bag shows or says the same: the Hugger's missing sternum strap, top pocket and laptop sleeve, the EDX's side zip, the CT15 Plus's laptop sleeve, the CT21 Plus's back pocket and hook-and-loop panel, and the City Pack Pro 2 24L's false bottom. Each point now links that page first.
+
+### Removed
+
+- The Matador × Carryology EDX no longer lists "Hard to stand on its own because the bottom isn't flat", which came from a review of the first EDX; Carryology's photo shows the current one standing upright.
+
+## [2026.12.15.1] - 2026-12-15
+
+Deployed 00:11 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49363139354/attempts/1)).
+
+The build can now make a journal: a page for each post, a list of them at `/journal`, a Journal
+link in the menu and a line on the home page. None of it shows until there is a first post.
+
+Recorded the decision that the live post-deploy check fails server response on uncached loads or answers of 500 ms or more and warns when fewer than two of three loads answer under 100 ms.
+
+### Added
+
+- The Db Weigh Lighter Hugger 30L lists its bottle pockets: none, marked as our assessment, from the maker's photos.
+- The Matador × Carryology EDX page says how the bag opens, marked as our assessment, from Carryology's photos.
+
+### Changed
+
+- The introductions to the Aer City Pack Pro 2 20L and 24L are shorter: how each bag opens, and that the 20L slides over a suitcase handle, are in their specs.
+- The Hugger's point about its missing sternum strap no longer mentions bottle pockets, which now have their own row.
+
+### Removed
+
+- The Tortuga Superlite Daily says once, not twice, that it fits under the seat on most flights.
+
+## [2026.12.14.14] - 2026-12-14
+
+Deployed 22:51 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49346443068/attempts/1)).
+
+Lighthouse checks now run in shards, browser CI jobs install Chromium without apt packages, pre-push and validator test suites run in parallel, and end-to-end runs export the catalogue once.
+
+The browser test for a return to a later bag scrolls down one card at a time and stops with a reason if a card is not drawn.
+
+### Added
+
+- UHMWPE backpacks have a page of their own at `/backpacks/uhmwpe`, with the drawings, chart, filters and comparison
+  table of the backpacks page and an introduction to the fabrics. The backpacks page links to it.
+
+### Changed
+
+- "All backpacks" on bag pages opens `/backpacks`, and the links on the about page and the "Page not found" page open
+  `/backpacks/uhmwpe`.
+
+## [2026.12.14.13] - 2026-12-14
+
+Deployed 21:31 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49328952170/attempts/1)).
+
+Redundant comments have been removed from the test suite.
+
+### Fixed
+
+- The home page's bag drawings are their right size in Firefox, where they covered the introduction and the links.
+
+## [2026.12.14.12] - 2026-12-14
+
+Deployed 20:57 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49321673854/attempts/1)).
+
+No change to the site. Once Backpacks lists more than 20 bags, a reader who comes back to it from another page is on the later bag they left, also when Chrome has put the page back by its own note of where it was.
+
+## [2026.12.14.11] - 2026-12-14
+
+Deployed 18:13 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49288756069/attempts/1)).
+
+No change to the site. Backpacks can hold 20 full cards and add the rest, up to 30 in all, as the page loads. The build refuses a 21st backpack until readers without scripts have a second page of cards and a comparison page.
+
+## [2026.12.14.10] - 2026-12-14
+
+Deployed 17:23 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49279996704/attempts/1)).
+
+Tests no longer pin verbatim wording outside the approved facts list while keeping structural, source-link, attribution, and accessibility checks.
+
+The trial speed check on GitHub's test machines no longer loses a page's main paint when the
+browser leaves the page's start out of its recording. It works the start out from the page's load event, or failing
+that its first paint, and lists each load it did that for.
+
+### Added
+
+- Every bag page has a "Suggest a correction" link below its sources. It opens an email to Carry Journal with the
+  bag's name in the subject.
+
+## [2026.12.14.9] - 2026-12-14
+
+Deployed 15:47 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49263100264/attempts/1)).
+
+The repository README now describes both apps, the tracked folders, setup commands and checks, and where plans and decisions live. The agent notes no longer say the README describes the retired workflow.
+
+GitHub's test machines no longer ask Microsoft's package server for updates before they install
+the test browser. That server refused them on three days running, and nothing the browser needs comes from it.
+
+The notes on how the public site is built now match the code again: the site nav, the comparison table's Maker column, the scaled drawing views, the script chunks and stylesheets the build keeps, the pages Lighthouse measures and the sitemap test.
+
+### Changed
+
+- On wide screens every bag page shows all four drawings at once: front and side, then back and ¾. The button that
+  switched between them is gone there, and the drawing panel ends below the drawings. Phones keep the button.
+
+## [2026.12.14.8] - 2026-12-14
+
+Deployed 14:00 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49244649251/attempts/1)).
+
+### Changed
+
+- New line drawings for the ULA Dragonfly 36L: front, side, back and three-quarter views, each redrawn from the product
+  photos.
+
+## [2026.12.14.7] - 2026-12-14
+
+Deployed 06:43 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49190199431/attempts/1)).
+
+### Changed
+
+- New line drawings for the ULA Dragonfly 30L: front, side, back and three-quarter views, each redrawn from the product
+  photos.
+- The Alpaka Momentum Backpack's side, back and three-quarter drawings now show the mesh on its back padding and
+  shoulder straps.
+- New line drawings for the Aer City Pack 2: front, side, back and three-quarter views, each redrawn from the product
+  photos.
+
+## [2026.12.14.6] - 2026-12-14
+
+Deployed 06:31 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49188709012/attempts/1)).
+
+### Changed
+
+- The height line beside a bag's back view now stands where it does beside the front view, so it no longer runs up past
+  the bag beside the top handle.
+- On wide screens some bags' drawing panels are 2 px taller, so every panel keeps its height when you switch between
+  views.
+
+### Fixed
+
+- On phones, a jump link no longer moves to the next line while a page loads over a slow connection, and the cards no
+  longer move when you skip past the chart before it is drawn.
+
 ## [2026.12.14.5] - 2026-12-14
 
 Deployed 03:57 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49172419319/attempts/1)).
@@ -1489,7 +1723,25 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[Unreleased]: https://github.com/anishbenji/carry-index/compare/7a27eea...main
+[Unreleased]: https://github.com/anishbenji/carry-index/compare/c1f551d...main
+[2026.12.15.9]: https://github.com/anishbenji/carry-index/compare/7155e10...c1f551d
+[2026.12.15.8]: https://github.com/anishbenji/carry-index/compare/359b879...7155e10
+[2026.12.15.7]: https://github.com/anishbenji/carry-index/compare/cd75b05...359b879
+[2026.12.15.6]: https://github.com/anishbenji/carry-index/compare/855fc7b...cd75b05
+[2026.12.15.5]: https://github.com/anishbenji/carry-index/compare/cb78539...855fc7b
+[2026.12.15.4]: https://github.com/anishbenji/carry-index/compare/147605c...cb78539
+[2026.12.15.3]: https://github.com/anishbenji/carry-index/compare/8d37833...147605c
+[2026.12.15.2]: https://github.com/anishbenji/carry-index/compare/546f7c1...8d37833
+[2026.12.15.1]: https://github.com/anishbenji/carry-index/compare/5b2a0b3...546f7c1
+[2026.12.14.14]: https://github.com/anishbenji/carry-index/compare/13951b9...5b2a0b3
+[2026.12.14.13]: https://github.com/anishbenji/carry-index/compare/c7cb1b6...13951b9
+[2026.12.14.12]: https://github.com/anishbenji/carry-index/compare/afa7dd0...c7cb1b6
+[2026.12.14.11]: https://github.com/anishbenji/carry-index/compare/31f45be...afa7dd0
+[2026.12.14.10]: https://github.com/anishbenji/carry-index/compare/6121e2b...31f45be
+[2026.12.14.9]: https://github.com/anishbenji/carry-index/compare/69abccd...6121e2b
+[2026.12.14.8]: https://github.com/anishbenji/carry-index/compare/0a5c1f0...69abccd
+[2026.12.14.7]: https://github.com/anishbenji/carry-index/compare/8d0851f...0a5c1f0
+[2026.12.14.6]: https://github.com/anishbenji/carry-index/compare/7a27eea...8d0851f
 [2026.12.14.5]: https://github.com/anishbenji/carry-index/compare/44e7b96...7a27eea
 [2026.12.14.4]: https://github.com/anishbenji/carry-index/compare/ec869ec...44e7b96
 [2026.12.14.3]: https://github.com/anishbenji/carry-index/compare/99fe6ad...ec869ec
