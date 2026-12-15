@@ -281,8 +281,7 @@ model:
     - dfly-pro-2
   - source: reddit-r-onebag-read-through-ula-dragonfly-review-from-an-extremely-avera
     covers: 30L Dragonfly, fabric not shown on the page; several commenters say the front stretch pocket's zipper opening is too small
-    used_for:
-    - dfly-con-2
+    used_for: []
   - source: carryology-ula-ultra-dragonfly-review
     covers: '30L Ultra Dragonfly in Challenge Ultra 800 (earlier, pre-TX build; 30 oz, US$249.99); Brandon, 2023-01-19. Sibling build. Discloses: Buy links go through an affiliate redirect (ula-equipment.9xrw.net); no disclosure statement or sample source stated in the main content.'
     used_for:
@@ -322,7 +321,7 @@ model:
   - source: iron-heart-forum-903570
     covers: 'Thread page loads at topic 875 page 1885; the quoted post (903505, 2025-07-21) is about a 36L Ultra Dragonfly Pass-Through, Ultra fabric: a different size. Discloses: Owner forum post; no disclosures.'
     used_for: []
-  sourcing: Based on Treeline Review's review of the 30L Ultra Dragonfly, video reviews from The Mountainborn, Pack & Roam and Danny Packs, owner reviews on ULA's site and r/onebag, Nomads Nation's review of the Pass Thru, reviews of earlier versions from Pack Hacker and Carryology, plus ULA's own pages.
+  sourcing: Based on Treeline Review's review of the 30L Ultra Dragonfly, video reviews from The Mountainborn, Pack & Roam and Danny Packs, owner reviews on ULA's site, Nomads Nation's review of the Pass Thru, reviews of earlier versions from Pack Hacker and Carryology, plus ULA's own pages.
   pitch:
     text: A light, tough travel pack that goes from the plane to the trail, sized for weekend trips.
     basis: ours
@@ -1048,22 +1047,19 @@ claims:
   kind: con
   text: The zip pull cords can come unknotted.
   voice: owners
-  support: owner reviews agree
+  support: one owner review
   scope: design
   basis: owner-reports
   sources:
   - ula-ultra-30l-patchless-dragonfly
-  - reddit-r-onebag-read-through-ula-dragonfly-review-from-an-extremely-avera
   observed_on:
   - 30l-patchless-ultra-dragonfly
   status: approved
   source_notes:
   - source: ula-ultra-30l-patchless-dragonfly
     about: same build (reviewer names the 30L Dragonfly ULTRA 800TX)
-  - source: reddit-r-onebag-read-through-ula-dragonfly-review-from-an-extremely-avera
-    about: 30L Dragonfly, fabric not shown; one poster's zipper-pull knots came undone several times, others had no trouble; fixes suggested are flame-sealing and heat-shrink, not split rings
   replaces: dfly-con-2
-  wording_note: 'At Anish''s call the owner''s fix is left out, and the line was held until the current pulls were confirmed to be knotted cord. The owner review is from October 2024 and names the ULTRA 800TX build; an r/onebag post reports the same. ULA''s pages list "silent" or "quiet" zipper pulls without naming the material. Checked by Claude on 13 Nov 2026 in the browser: ULA''s three-quarter photo of the 30L Dragonfly Pass Thru, uploaded January 2025 (after the complaint), shows knotted cord pulls on the main zipper. The photos on the Patchless and Ultra listings date from 2022 and 2024, so they do not show it either way. Released on that evidence. 2 Dec 2026, F-6 copy review: reworded from ''The zipper pull cords can come unknotted.''.'
+  wording_note: 'At Anish''s call the owner''s fix is left out, and the line was held until the current pulls were confirmed to be knotted cord. The owner review is from October 2024 and names the ULTRA 800TX build; an r/onebag post reports the same. ULA''s pages list "silent" or "quiet" zipper pulls without naming the material. Checked by Claude on 13 Nov 2026 in the browser: ULA''s three-quarter photo of the 30L Dragonfly Pass Thru, uploaded January 2025 (after the complaint), shows knotted cord pulls on the main zipper. The photos on the Patchless and Ultra listings date from 2022 and 2024, so they do not show it either way. Released on that evidence. 2 Dec 2026, F-6 copy review: reworded from ''The zipper pull cords can come unknotted.''. 15 Dec 2026: the r/onebag post is no longer cited. The mirror page it was read on returns 502 and the original post is deleted. Anish approved this edit on 15 Dec 2026.'
 - id: dfly-con-3-c
   kind: con
   text: No frame sheet or stays, only thin foam padding in the back.

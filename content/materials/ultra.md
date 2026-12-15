@@ -33,7 +33,7 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 
 1. [Challenge Sailcloth — About us](https://www.challengesailcloth.com/about-us)
 2. [Challenge Outdoor — FAQ](https://www.challenge-outdoor.com/faq) — undated
-3. [Challenge Outdoor — UltraWeave Collection (style specs)](https://www.challenge-outdoor.com/ultraweave-collection) — undated
+3. [Challenge Outdoor — UltraWeave Collection (style specs)](https://www.challengesailcloth.com/ultraweave-collection-outdoor) ([archived copy, May 2025, with the ULTRA 800X and 100 PSA tear and abrasion figures](https://web.archive.org/web/20250516185002/https://www.challenge-outdoor.com/ultraweave-collection)) — undated
 4. [Challenge Outdoor — UltraWeave](https://www.challenge-outdoor.com/ultra-weave) — undated
 5. [Ripstop by the Roll — Challenge ULTRA 800X](https://ripstopbytheroll.com/collections/laminate-composite-fabrics/products/challenge-ultra-800)
 6. [Extremtextil — ULTRA 400 X](https://www.extremtextil.de/en/ultra-400-x-backpack-laminate-with-uhmwpe-178g-sqm/72683)
