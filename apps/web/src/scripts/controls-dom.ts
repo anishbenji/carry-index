@@ -63,9 +63,8 @@ export function applyTheme(root: HTMLElement, choice: ThemeChoice): void {
  * first time it changes) and the imperial text the build wrote into `data-i`, writing a label only when its text
  * changes (a metric page load writes nothing at all: no label, no `data-m`, no root attribute). The imperial text is
  * worked out at build time from the maker's own figures where it prints them (docs/units.md, rule 1), so nothing is
- * converted here and `data-v` is not read (the end-to-end test checks every built one). The boot snippet swaps exactly
- * these spans, and keeps `data-m` as this does, so this can switch back whatever it switched: only a span with `data-m`
- * has ever shown imperial text, so metric restores just those.
+ * converted here. The boot snippet saves the same `data-m` on the same spans. Only spans with `data-m`
+ * have ever shown imperial text, so metric restores just those.
  */
 export function applyUnits(doc: Document, choice: UnitsChoice): void {
   const root = doc.documentElement;

@@ -1,30 +1,14 @@
 import { describe, expect, it } from "vitest";
 import * as units from "../src/scripts/units.ts";
-import {
-  formatImperial,
-  GRAMS_PER_OUNCE,
-  GRAMS_PER_POUND,
-  MM_PER_INCH,
-  parseCanonicalValue,
-  parseUnit,
-} from "../src/scripts/units.ts";
+import { formatImperial, GRAMS_PER_OUNCE, GRAMS_PER_POUND, MM_PER_INCH, parseUnit } from "../src/scripts/units.ts";
 
-describe("unit and value parsing", () => {
+describe("parseUnit", () => {
   it("accepts only g, mm and gpl as canonical units: litres are never converted (units rule 5)", () => {
     expect(parseUnit("g")).toBe("g");
     expect(parseUnit("mm")).toBe("mm");
     expect(parseUnit("gpl")).toBe("gpl");
     for (const bad of [null, undefined, "", "l", "kg", "L", "G", "cm", "in", "oz", "lb"]) {
       expect(parseUnit(bad), String(bad)).toBeNull();
-    }
-  });
-
-  it("parses non-negative finite decimal strings and rejects empty or malformed values", () => {
-    expect(parseCanonicalValue("0")).toBe(0);
-    expect(parseCanonicalValue("520")).toBe(520);
-    expect(parseCanonicalValue("20.5")).toBe(20.5);
-    for (const bad of [null, undefined, "", " ", "-5", "520 g", "1e3", "NaN", "Infinity", ".5", "5."]) {
-      expect(parseCanonicalValue(bad), String(bad)).toBeNull();
     }
   });
 });

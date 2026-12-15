@@ -39,17 +39,17 @@ describe("BOOT_SCRIPT", () => {
   });
 
   it("applies saved theme and imperial units, matching formatImperial across edge cases, and skips what applyUnits skips", () => {
-    const cases: Array<{ unit: MeasureUnit; v: string; metric: string }> = [
-      { unit: "g", v: "0", metric: "0 g" },
-      { unit: "g", v: "340", metric: "340 g" },
-      { unit: "g", v: "453", metric: "453 g" },
-      { unit: "g", v: "454", metric: "454 g" },
-      { unit: "g", v: "520", metric: "520 g" },
-      { unit: "g", v: "1234", metric: "1.23 kg" },
-      { unit: "mm", v: "254", metric: "254 mm" },
-      { unit: "mm", v: "480", metric: "480 mm" },
-      { unit: "gpl", v: "36.4", metric: "36.4 g/L" },
-      { unit: "gpl", v: "17.3", metric: "17.3 g/L" },
+    const cases: Array<{ unit: MeasureUnit; v: number; metric: string }> = [
+      { unit: "g", v: 0, metric: "0 g" },
+      { unit: "g", v: 340, metric: "340 g" },
+      { unit: "g", v: 453, metric: "453 g" },
+      { unit: "g", v: 454, metric: "454 g" },
+      { unit: "g", v: 520, metric: "520 g" },
+      { unit: "g", v: 1234, metric: "1.23 kg" },
+      { unit: "mm", v: 254, metric: "254 mm" },
+      { unit: "mm", v: 480, metric: "480 mm" },
+      { unit: "gpl", v: 36.4, metric: "36.4 g/L" },
+      { unit: "gpl", v: 17.3, metric: "17.3 g/L" },
     ];
 
     const root = document.documentElement;
@@ -57,14 +57,11 @@ describe("BOOT_SCRIPT", () => {
     delete root.dataset.units;
     document.body.innerHTML = [
       ...cases.map(
-        (c, i) =>
-          `<span id="m-${i}" data-unit="${c.unit}" data-v="${c.v}" data-i="${formatImperial(c.unit, Number(c.v))}">${c.metric}</span>`,
+        (c, i) => `<span id="m-${i}" data-unit="${c.unit}" data-i="${formatImperial(c.unit, c.v)}">${c.metric}</span>`,
       ),
-      '<span id="bad-empty" data-unit="g" data-v="" data-i="1.15 lb">520 g</span>',
-      '<span id="bad-text" data-unit="g" data-v="abc" data-i="1.15 lb">520 g</span>',
-      '<span id="bad-unit" data-unit="km" data-v="10" data-i="6.2 mi">10 km</span>',
-      '<span id="empty-i" data-unit="g" data-v="520" data-i="">520 g</span>',
-      '<span id="old-litres" data-unit="l" data-v="30">30 L</span>',
+      '<span id="bad-unit" data-unit="km" data-i="6.2 mi">10 km</span>',
+      '<span id="empty-i" data-unit="g" data-i="">520 g</span>',
+      '<span id="old-litres" data-unit="l">30 L</span>',
     ].join("");
 
     localStorage.clear();
@@ -77,11 +74,9 @@ describe("BOOT_SCRIPT", () => {
     expect(root.dataset.units).toBe("imperial");
     for (const [i, c] of cases.entries()) {
       const el = document.getElementById(`m-${i}`);
-      expect(el?.textContent, `${c.unit}:${c.v}`).toBe(formatImperial(c.unit, Number(c.v)));
+      expect(el?.textContent, `${c.unit}:${c.v}`).toBe(formatImperial(c.unit, c.v));
       expect(el?.dataset.m).toBe(c.metric);
     }
-    expect(document.getElementById("bad-empty")?.textContent).toBe("1.15 lb");
-    expect(document.getElementById("bad-text")?.textContent).toBe("1.15 lb");
     for (const [id, metric] of [
       ["bad-unit", "10 km"],
       ["empty-i", "520 g"],
@@ -95,8 +90,6 @@ describe("BOOT_SCRIPT", () => {
     const afterBoot = swapped();
     applyUnits(document, "metric");
     for (const [i, c] of cases.entries()) expect(document.getElementById(`m-${i}`)?.textContent).toBe(c.metric);
-    expect(document.getElementById("bad-empty")?.textContent).toBe("520 g");
-    expect(document.getElementById("bad-text")?.textContent).toBe("520 g");
     applyUnits(document, "imperial");
     expect(swapped()).toEqual(afterBoot);
 
@@ -118,7 +111,7 @@ describe("BOOT_SCRIPT and the default units (units rule 7)", () => {
   });
 
   const run = (timeZone: string, saved: string | null) => {
-    document.body.innerHTML = '<span id="w" data-unit="g" data-v="520" data-i="1.15 lb">520 g</span> end';
+    document.body.innerHTML = '<span id="w" data-unit="g" data-i="1.15 lb">520 g</span> end';
     localStorage.clear();
     delete document.documentElement.dataset.units;
     if (saved !== null) localStorage.setItem(UNITS_KEY, saved);
@@ -172,7 +165,7 @@ describe("BOOT_SCRIPT's time zone: Temporal first, Intl as the fallback, in step
   };
 
   const firstPaint = (snippet: string, saved: string | null) => {
-    document.body.innerHTML = '<span id="w" data-unit="g" data-v="520" data-i="1.15 lb">520 g</span> end';
+    document.body.innerHTML = '<span id="w" data-unit="g" data-i="1.15 lb">520 g</span> end';
     delete document.documentElement.dataset.units;
     localStorage.clear();
     if (saved !== null) localStorage.setItem(UNITS_KEY, saved);
@@ -269,8 +262,8 @@ describe("BOOT_SCRIPT while the document is still loading", () => {
 
   it("leaves the last label alone until something follows it", () => {
     document.body.innerHTML =
-      '<span id="a" data-unit="g" data-v="340" data-i="12.0\u202foz">340 g</span>' +
-      '<span id="b" data-unit="g" data-v="520" data-i="1.15\u202flb">52</span>';
+      '<span id="a" data-unit="g" data-i="12.0\u202foz">340 g</span>' +
+      '<span id="b" data-unit="g" data-i="1.15\u202flb">52</span>';
     localStorage.setItem(UNITS_KEY, "imperial");
     new Function(BOOT_SCRIPT)();
     const [a, b] = [document.getElementById("a"), document.getElementById("b")];
@@ -279,10 +272,7 @@ describe("BOOT_SCRIPT while the document is still loading", () => {
     expect(b?.dataset.m).toBeUndefined();
 
     if (b) b.textContent = "520 g";
-    document.body.insertAdjacentHTML(
-      "beforeend",
-      '<span id="c" data-unit="mm" data-v="480" data-i="18.9\u202fin">4</span>',
-    );
+    document.body.insertAdjacentHTML("beforeend", '<span id="c" data-unit="mm" data-i="18.9\u202fin">4</span>');
     nextFrame();
     const c = document.getElementById("c");
     expect(b?.textContent).toBe(formatImperial("g", 520));
@@ -317,8 +307,8 @@ describe("BOOT_SCRIPT while the document is still loading", () => {
       state = "loading";
       delete document.documentElement.dataset.units;
       document.body.innerHTML =
-        '<span id="a" data-unit="g" data-v="340" data-i="12.0\u202foz">340 g</span> ' +
-        '<span id="b" data-unit="mm" data-v="480" data-i="18.9\u202fin">480 mm</span>';
+        '<span id="a" data-unit="g" data-i="12.0\u202foz">340 g</span> ' +
+        '<span id="b" data-unit="mm" data-i="18.9\u202fin">480 mm</span>';
       localStorage.setItem(UNITS_KEY, "imperial");
       new Function(snippet)();
       const [a, b] = [document.getElementById("a"), document.getElementById("b")];
@@ -343,7 +333,7 @@ describe("BOOT_SCRIPT while the document is still loading", () => {
   });
 
   it("leaves a label alone while its parent is still open, though the label is the last child", () => {
-    document.body.innerHTML = '<p id="p"><span id="a" data-unit="g" data-v="340" data-i="12.0\u202foz">34</span></p>';
+    document.body.innerHTML = '<p id="p"><span id="a" data-unit="g" data-i="12.0\u202foz">34</span></p>';
     localStorage.setItem(UNITS_KEY, "imperial");
     new Function(BOOT_SCRIPT)();
     expect(document.getElementById("a")?.textContent).toBe("34");
@@ -355,7 +345,7 @@ describe("BOOT_SCRIPT while the document is still loading", () => {
   });
 
   it("swaps the last label when the document is parsed, before any further frame", () => {
-    document.body.innerHTML = '<span id="a" data-unit="g" data-v="340" data-i="12.0 oz">340 g</span>';
+    document.body.innerHTML = '<span id="a" data-unit="g" data-i="12.0 oz">340 g</span>';
     localStorage.setItem(UNITS_KEY, "imperial");
     new Function(BOOT_SCRIPT)();
     const a = document.getElementById("a");
@@ -373,7 +363,7 @@ describe("BOOT_SCRIPT while the document is still loading", () => {
   it("with a controls path, runs that last pass from the controls loader's ready state handler, which still loads it", () => {
     const delays: Array<number | undefined> = [];
     vi.stubGlobal("setTimeout", (_cb: () => void, ms?: number) => delays.push(ms));
-    document.body.innerHTML = '<span id="a" data-unit="mm" data-v="480" data-i="18.9 in">480 mm</span>';
+    document.body.innerHTML = '<span id="a" data-unit="mm" data-i="18.9 in">480 mm</span>';
     localStorage.setItem(UNITS_KEY, "imperial");
     new Function(bootScript("/assets/controls-AbCd_9-z.js"))();
     const a = document.getElementById("a");
@@ -467,7 +457,7 @@ describe("FOOTER_BOOT", () => {
   });
 
   it("applies saved units without rewriting measurement labels", () => {
-    document.body.innerHTML = '<span id="w" data-unit="g" data-v="340">340 g</span>';
+    document.body.innerHTML = '<span id="w" data-unit="g">340 g</span>';
     localStorage.setItem(THEME_KEY, "dark");
     localStorage.setItem(UNITS_KEY, "imperial");
     new Function(FOOTER_BOOT)();

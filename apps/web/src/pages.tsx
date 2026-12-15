@@ -52,7 +52,7 @@ import { listingRanks, listingStats, modelSummary, modelsByLightest, poundsOf, v
  * sheet with a top nav, a hero, the fabric families, the weight-against-volume chart, spec-sheet cards, the
  * comparison table and the references. Rendered once at build time, with no hydration keys and no client script.
  * Every value shown comes from a `Bag` or its model's slug, name and maker: the public surface. Measurements carry
- * `data-unit` and `data-v` (the scripts slice's markup contract); the text is the metric default.
+ * `data-unit` and the imperial text in `data-i`. The text defaults to metric.
  */
 
 const NAV = [
@@ -408,10 +408,21 @@ function ComparisonTable(props: { models: readonly PublicModel[]; caption: strin
             const [weights, rate, prices] = figures;
             const s = modelSummary(model);
             const keys = cardKeys(model);
-            const openings = s.openings
-              .flatMap(({ value }) => value ?? [])
-              .sort((a, b) => compareSortValues(a, b, "asc"));
+            const maker = makerLine(model);
+            const labels = s.openings.map(({ value, versions }) => {
+              const facts = versions.map(openingFact);
+              return {
+                value,
+                unverified: value !== null && facts.some((fact) => !fact.sources.length && !fact.ours),
+                ours: facts.some((fact) => fact.ours),
+              };
+            });
+            const openings = labels.flatMap(({ value }) => value ?? []).sort((a, b) => compareSortValues(a, b, "asc"));
             const firstOpening = openings[0];
+            const plainOpening =
+              labels.length === 1 && firstOpening !== undefined && !labels[0]?.unverified && !labels[0]?.ours;
+            const openingKeys =
+              firstOpening === undefined ? null : ([firstOpening, openings.at(-1) ?? firstOpening] as const);
             return (
               <tr
                 data-model={model.slug}
@@ -424,13 +435,13 @@ function ComparisonTable(props: { models: readonly PublicModel[]; caption: strin
                 data-collab={keys.collab}
                 data-class={keys.buildClass}
               >
-                <th scope="row" class="sticky" data-sort-value={model.name}>
+                <th scope="row" class="sticky" data-sort-value={s.count > 1 ? model.name : undefined}>
                   <a href={bagPath(model.slug)}>{model.name}</a>
                   <Show when={s.count > 1}>
                     <span class="version-count"> {s.count} versions</span>
                   </Show>
                 </th>
-                <td data-sort-value={keys.fabricSort}>{keys.fabricSort}</td>
+                <td>{keys.fabricSort}</td>
                 <td class="num" {...sortRange(keys.capacity)}>
                   <VolumeSpread range={keys.capacity} />
                 </td>
@@ -443,8 +454,8 @@ function ComparisonTable(props: { models: readonly PublicModel[]; caption: strin
                 <td class="num price-cell" data-mark-column="price" {...sortRange(keys.price)}>
                   <PriceFigures prices={prices} priced={s.priced} count={s.count} global={stats.price} />
                 </td>
-                <td data-sort-value={keys.maker}>{makerLine(model)}</td>
-                <td data-sort-value={CLASS_NAMES[model.buildClass]}>{CLASS_NAMES[model.buildClass]}</td>
+                <td data-sort-value={keys.maker === maker ? undefined : keys.maker}>{maker}</td>
+                <td>{CLASS_NAMES[model.buildClass]}</td>
                 <td class="num" {...sortRange(laptopRange(s.laptops))}>
                   <For each={s.laptops}>
                     {({ value, versions }, i) => (
@@ -456,19 +467,14 @@ function ComparisonTable(props: { models: readonly PublicModel[]; caption: strin
                     )}
                   </For>
                 </td>
-                <td {...sortRange(firstOpening === undefined ? null : [firstOpening, openings.at(-1) ?? firstOpening])}>
-                  <For each={s.openings}>
-                    {({ value, versions }, i) => (
+                <td {...(plainOpening ? {} : sortRange(openingKeys))}>
+                  <For each={labels}>
+                    {({ value, unverified, ours }, i) => (
                       <>
                         {i() === 0 ? "" : " / "}
                         {value ?? "–"}
-                        <Unverified
-                          when={
-                            value !== null &&
-                            versions.some((v) => openingFact(v).sources.length === 0 && !openingFact(v).ours)
-                          }
-                        />
-                        <Show when={versions.some((v) => openingFact(v).ours)}>
+                        <Unverified when={unverified} />
+                        <Show when={ours}>
                           <span class="sub"> our assessment</span>
                         </Show>
                       </>

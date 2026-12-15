@@ -2,11 +2,18 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Locator } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { formatGrams } from "../apps/web/src/format.ts";
+import { bagPath, versionPath } from "../apps/web/src/routes.ts";
+import { exportedModels } from "./drawing-catalogue.ts";
 
 async function metricWeight(tag: Locator): Promise<string> {
-  const grams = await tag.getAttribute("data-v");
-  expect(grams).toMatch(/^\d+$/);
-  return formatGrams(Number(grams));
+  const href = await tag.locator("xpath=ancestor::a").getAttribute("href");
+  for (const model of exportedModels()) {
+    const build = model.builds.find(
+      (b) => href === (model.builds.length > 1 ? versionPath(model.slug, b.slug) : bagPath(model.slug)),
+    );
+    if (build) return formatGrams(build.weightGrams);
+  }
+  throw new Error(`No exported build for ${href}`);
 }
 
 test("the home headline keeps whole words at 1280 px with text at 200%", async ({ page }) => {
