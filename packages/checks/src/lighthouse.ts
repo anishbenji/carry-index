@@ -55,6 +55,10 @@ import {
  *
  * On the live photo bag, LCP minus TTFB still fails at 300 ms (docs/adr/amendments/0017-gallery-photos.md).
  *
+ * On pull requests and pushes to `main` (`--one-run`), each page runs once and every budget but LCP minus TTFB and
+ * total blocking time is judged on that run; those two are the trace-based speed check's
+ * (docs/adr/amendments/0017-speed-check.md). The live check keeps three runs and both budgets.
+ *
  * Three readings were made for this gate and accepted by the owner on 3 Dec 2026 (Option A,
  * docs/adr/amendments/0017-lighthouse-readings.md): which requests count as "before LCP" (those the largest paint
  * needs, see `readRun`), LCP minus TTFB as the unthrottled observed breakdown, and the architecture doc's "median run"
@@ -131,6 +135,11 @@ export function shardPages(pages: readonly LighthousePage[], shard: LighthouseSh
 
 /** Runs per page; each check is judged on the representative run (architecture doc, "Quality gates"). */
 export const LIGHTHOUSE_RUNS = 3;
+/**
+ * The two budgets that `--one-run` leaves to the trace-based speed check (`speed-check.ts`), which judges load and
+ * blocking time on pull requests and pushes to `main` (docs/adr/amendments/0017-speed-check.md, options 1a and 2a).
+ */
+export const SPEED_CHECK_METRICS: ReadonlySet<string> = new Set(["LCP minus TTFB", "total blocking time"]);
 /** Paired rounds per page when a changed page fails a warnable speed budget (ADR-0017 amendment). */
 export const COMPARE_ROUNDS = 5;
 /** Margin above the base median before a changed page over budget fails (ADR-0017 amendment). */
@@ -712,6 +721,8 @@ export interface EvaluateOptions {
    * sets it only from `liveServerResponseRuleApplies`.
    */
   live?: boolean;
+  /** One run per page, judged on every budget but `SPEED_CHECK_METRICS`, which are printed and not judged. */
+  oneRun?: boolean;
 }
 
 interface DetailedEvaluation {
@@ -729,9 +740,11 @@ function evaluatePageDetailed(
   siteDir?: string,
   options?: EvaluateOptions,
 ): DetailedEvaluation {
-  if (runs.length !== LIGHTHOUSE_RUNS) {
+  const oneRun = options?.oneRun === true;
+  const expectedRuns = oneRun ? 1 : LIGHTHOUSE_RUNS;
+  if (runs.length !== expectedRuns) {
     const failure = printable(
-      `lighthouse: FAIL ${page.name} (${page.path}): expected ${LIGHTHOUSE_RUNS} runs, got ${runs.length}`,
+      `lighthouse: FAIL ${page.name} (${page.path}): expected ${expectedRuns} run${expectedRuns === 1 ? "" : "s"}, got ${runs.length}`,
     );
     return {
       ok: false,
@@ -757,6 +770,12 @@ function evaluatePageDetailed(
     const values = runs.map(check.value);
     const value = values[representative] as number;
     const runsText = values.map(check.format).join(", ");
+    if (oneRun && SPEED_CHECK_METRICS.has(check.metric)) {
+      lines.push(
+        `  not judged here ${check.metric}: ${check.format(value)} (the speed check judges load and blocking time)`,
+      );
+      continue;
+    }
     if (check.judgeRuns !== undefined) {
       const verdict = check.judgeRuns(runs);
       if (verdict.failures.length === 0 && verdict.warnings.length === 0) {
@@ -1097,7 +1116,10 @@ export function loadBaseSite(filePath: string): ReturnType<typeof parseSiteSnaps
   }
 }
 
-/** Full CLI arguments for `cli/lighthouse.ts`: local default, `--base-site <file> [--base-root <dir>]`, or `--warn-speed-budgets main|live` with optional live flags. */
+/**
+ * Full CLI arguments for `cli/lighthouse.ts`: local default, `--one-run`, `--base-site <file> [--base-root <dir>]`, or
+ * `--warn-speed-budgets main|live` with optional live flags.
+ */
 export type LighthouseArgs =
   | {
       ok: true;
@@ -1105,6 +1127,7 @@ export type LighthouseArgs =
       warnReason: "main" | "live" | undefined;
       baseSite: string | undefined;
       baseRoot?: string;
+      oneRun?: true;
       shard?: LighthouseShard;
     }
   | {
@@ -1134,7 +1157,7 @@ export function liveServerResponseRuleApplies(args: LighthouseArgs): boolean {
 }
 
 const WARN_USAGE =
-  "usage: lighthouse.ts [--base-site <file> [--base-root <dir>] | [--warn-speed-budgets main|live] [--base-url https://<host> --built <built site folder>]] [--shard=<i>/<n>]";
+  "usage: lighthouse.ts [--one-run | --base-site <file> [--base-root <dir>] | [--warn-speed-budgets main|live] [--base-url https://<host> --built <built site folder>]] [--shard=<i>/<n>]";
 
 function parseShardFlag(arg: string): LighthouseShard | undefined {
   const match = /^--shard=([1-9]\d*)\/([1-9]\d*)$/.exec(arg);
@@ -1156,6 +1179,11 @@ export function parseLighthouseArgs(args: readonly string[]): LighthouseArgs {
     rest = args.slice(0, -1);
   }
   const withShard = shard === undefined ? {} : { shard };
+  if (rest[0] === "--one-run") {
+    // Local only and alone: the live check keeps three runs and its timing budgets (deploy-public.yml).
+    if (rest.length !== 1) return { ok: false, error: WARN_USAGE };
+    return { ok: true, live: undefined, warnReason: undefined, baseSite: undefined, oneRun: true, ...withShard };
+  }
   if (rest[0] === "--base-site") {
     const file = rest[1];
     if (!file || file.startsWith("-")) return { ok: false, error: WARN_USAGE };
@@ -1844,7 +1872,7 @@ export function diagnoseCollectFailure(log: string, pages: readonly LighthousePa
 export const LIGHTHOUSE_CONFIG = fileURLToPath(new URL("./lighthouse-config.ts", import.meta.url));
 
 /**
- * `lhci collect`'s arguments: `LIGHTHOUSE_RUNS` runs of each page at `base`, each Lighthouse run with
+ * `lhci collect`'s arguments: `runs` runs (`LIGHTHOUSE_RUNS` unless given) of each page at `base`, each Lighthouse run with
  * `LIGHTHOUSE_CONFIG` (only the gate's categories, and the response bodies hashed) and error reporting off, then
  * `flags`. Lighthouse reads its CLI flag before any config and, when the flag is unset, uses a Sentry opt-in saved on
  * the machine. `--no-settings.…` is how Lighthouse CI passes it as `false`: `--settings.enableErrorReporting=false`
@@ -1859,11 +1887,12 @@ export function collectArgs(
   base: string,
   flags: readonly string[],
   pages: readonly LighthousePage[] = LIGHTHOUSE_PAGES,
+  runs: 1 | typeof LIGHTHOUSE_RUNS = LIGHTHOUSE_RUNS,
 ): string[] {
   return [
     "collect",
     "--no-lighthouserc",
-    `--numberOfRuns=${LIGHTHOUSE_RUNS}`,
+    `--numberOfRuns=${runs}`,
     ...pages.map((page) => `--url=${base}${page.path}`),
     `--settings.configPath=${LIGHTHOUSE_CONFIG}`,
     "--no-settings.enableErrorReporting",
