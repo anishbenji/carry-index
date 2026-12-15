@@ -986,10 +986,18 @@ images decode, any fails, a later card comes within 160 px of the viewport, or a
 fallback covers a stalled download, a cancelled navigation or a failed script. During navigation a late decode
 does not release later drawings on the departing page. Without scripts there is no wait.
 
-**A `/backpacks` with more than 20 bags** ([ADR-0056's amendment](adr/amendments/0056-large-lists.md)) holds 20 full cards
-in its HTML and the card's top row for each bag after them, up to 30. No published list may be that long yet: the build
-refuses a 21st bag until readers without scripts have `/backpacks/page/2` and `/backpacks/compare` (`MAX_PUBLISHED`), so
-only the tests' synthetic site is built this way. `build/later-cards.ts` turns the markup of the other
+**Backpack lists with more than 20 bags** ([ADR-0056](adr/amendments/0056-backpack-fallbacks.md)).
+Each of `/backpacks` and `/backpacks/uhmwpe` holds up to 20 full cards in its HTML and the top row of each remaining
+card, up to 30 bags. Without scripts the list links to `/page/2` and `/compare` under its own address. The second
+page uses the same cards and ranks as the full list, with links to the other bags under their original fragments.
+The comparison has the same rows as the list. Both pages share the parent listing's canonical address and sharing image.
+With scripts a page 2 link opens the list at the named bag or at bag 21, keeping the query.
+
+The build checks for both pages before accepting a 21st bag on either list. As with any new page, add its two addresses to
+`data/published-addresses.json` when the list first crosses 20. Leave them there if it shrinks. The build then sends
+each address back to its own list with a 302 until the pages return.
+
+`build/later-cards.ts` turns the markup of the other
 cards into `assets/later-index-<hash8>.json` (what the filters read) and `assets/later-data-<hash8>.json` (the elements, as a
 tree whose names and addresses `packages/deploy/src/card-tree.ts` lists for the build, the deploy gate and the browser), and
 `src/scripts/large-list.ts` takes the place of `bags.ts` on that page. It is the same filters with `later-cards.ts`, which

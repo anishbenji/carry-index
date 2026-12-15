@@ -5,7 +5,7 @@ import type { PublicCatalogue } from "@cj/schema";
 import solid from "@solidjs/vite-plugin";
 import { build } from "vite";
 import { loadDrawings } from "../../build/drawings.ts";
-import { isBackpack, MAX_ON_PAGE } from "../../build/later-cards.ts";
+import { isBackpack } from "../../build/later-cards.ts";
 import { loadRenderer, staticSite } from "../../build/static-site.ts";
 import { drawingScales } from "../../src/drawing-scale.ts";
 import { BODY_BOXES, BODY_CENTRES, DRAWINGS, SCALED_VIEWS } from "../../src/drawings.ts";
@@ -73,7 +73,6 @@ await build({
       headers: `${app}public/_headers`,
       repo: inputs,
       allowedScripts: ["controls", "listing", "bags"],
-      maxBackpacks: MAX_ON_PAGE,
       notes: `${inputs}content/materials`,
     }),
   ],

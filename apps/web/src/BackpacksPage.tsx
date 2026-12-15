@@ -20,7 +20,8 @@ import {
   RefList,
   UhmwpeIntro,
 } from "./pages.tsx";
-import { BACKPACKS_PATH, UHMWPE_PATH } from "./routes.ts";
+import type { BackpackFallback } from "./routes.ts";
+import { BACKPACKS_PATH, backpackPath, bagPath, CARDS_IN_HTML, UHMWPE_PATH } from "./routes.ts";
 import { listingRanks, listingStats, modelsByLightest } from "./view.ts";
 
 /** The bags whose cards the browser builds from data: those past the first `after`, in the files named `build`. */
@@ -50,6 +51,7 @@ export function BackpacksPage(props: {
   references?: PublicCatalogue["references"] | undefined;
   later?: LaterBags | undefined;
   uhmwpe?: boolean | undefined;
+  fallback?: BackpackFallback;
 }) {
   const models = modelsByLightest(props.models);
   const makerNames = new Set(models.flatMap((model) => [model.brand, model.collab]));
@@ -58,11 +60,79 @@ export function BackpacksPage(props: {
   const ranks = listingRanks(models);
   const inHtml = models.slice(0, props.later?.after);
 
+  const base = backpackPath(props.uhmwpe);
+  const name = props.uhmwpe ? "UHMWPE backpacks" : "Backpacks";
+  const card = (model: PublicModel) => (
+    <Card
+      model={model}
+      drawing={props.drawings[model.slug]}
+      pxPerMm={scales[drawingBand(model)]?.pxPerMm ?? 0}
+      rank={ranks.get(model.slug)}
+      filtered
+    />
+  );
+  const allUhmwpe = models.length > 0 && models.every((m) => m.builds.every((b) => b.fabric === "uhmwpe"));
+  const comparison = () => (
+    <section id="table" aria-labelledby="tableH">
+      <p class="kicker">Every bag</p>
+      <h2 class="display" id="tableH">
+        Full comparison table
+      </h2>
+      <ComparisonKey priced={priced} />
+      <div class="lede range-note">
+        <p>
+          {allUhmwpe ? "Weights and prices cover UHMWPE versions only. " : ""}The lightest version is not always the
+          cheapest.
+        </p>
+      </div>
+      <Comparison models={models} caption={props.uhmwpe ? "UHMWPE backpacks side by side" : "Backpacks side by side"} />
+    </section>
+  );
+  if (props.fallback) {
+    const second = props.fallback === "page/2";
+    return (
+      <>
+        <header class="hero bhero">
+          <h1 class="display">
+            {name} · {second ? "Page 2" : "Comparison"}
+          </h1>
+          <nav class="thin" aria-label="Backpack pages">
+            <a href={base}>Page 1</a> ·{" "}
+            {second ? <a href={`${base}/compare`}>Full comparison table</a> : <a href={`${base}/page/2`}>Page 2</a>}
+          </nav>
+        </header>
+        {second ? (
+          <section id="packs" class="bpacks" aria-labelledby="packsH">
+            <h2 class="display" id="packsH">
+              Specs and reviews
+            </h2>
+            {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role when list-style is none. */}
+            <ol class="cards" role="list" start={CARDS_IN_HTML + 1}>
+              <For each={models.slice(CARDS_IN_HTML)}>{card}</For>
+            </ol>
+            <h2 class="display">
+              <a href={base}>Backpacks on page 1</a>
+            </h2>
+            <ul>
+              <For each={models.slice(0, CARDS_IN_HTML)}>
+                {(model) => (
+                  <li id={`bag-${model.slug}`}>
+                    <a href={bagPath(model.slug)}>{model.name}</a>
+                  </li>
+                )}
+              </For>
+            </ul>
+          </section>
+        ) : (
+          comparison()
+        )}
+      </>
+    );
+  }
   const stats = models.length > 0 ? listingStats(models) : undefined;
   const priceRanges = priceRangesOf(models);
   const classes = BUILD_CLASSES.filter((c) => models.some((m) => m.buildClass === c));
   const ranges = classRanges(models);
-  const allUhmwpe = models.length > 0 && models.every((m) => m.builds.every((b) => b.fabric === "uhmwpe"));
   const fabricCards = FAMILIES.map((f) => ({
     ...f,
     used: usedBy(models, f.styles),
@@ -79,7 +149,7 @@ export function BackpacksPage(props: {
   return (
     <>
       <header class="hero bhero">
-        <h1 class="display">{props.uhmwpe ? "UHMWPE backpacks" : "Backpacks"}</h1>
+        <h1 class="display">{name}</h1>
         <p class="thin">
           <Show
             when={props.uhmwpe}
@@ -117,7 +187,7 @@ export function BackpacksPage(props: {
                 )}
               </For>
             </ul>
-            <Show when={models.length <= 20}>
+            <Show when={models.length <= CARDS_IN_HTML}>
               {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role when list-style is none. */}
               <ul role="list">
                 <For each={models}>
@@ -146,19 +216,22 @@ export function BackpacksPage(props: {
         </p>
         {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role when list-style is none. */}
         <ol class="cards" role="list" data-facet-list="backpacks" data-later={props.later?.build}>
-          <For each={inHtml}>
-            {(model) => (
-              <Card
-                model={model}
-                drawing={props.drawings[model.slug]}
-                pxPerMm={scales[drawingBand(model)]?.pxPerMm ?? 0}
-                rank={ranks.get(model.slug)}
-                filtered
-              />
-            )}
-          </For>
+          <For each={inHtml}>{card}</For>
           <For each={models.slice(inHtml.length)}>{(model) => <LaterCard model={model} />}</For>
         </ol>
+        <Show when={props.later}>
+          <noscript>
+            <nav class="thin" aria-label="Backpack pages">
+              <a href={`${base}/page/2`}>
+                Page 2 ·{" "}
+                {models.length === CARDS_IN_HTML + 1
+                  ? "1 more backpack"
+                  : `${models.length - CARDS_IN_HTML} more backpacks`}
+              </a>{" "}
+              · <a href={`${base}/compare`}>Full comparison table</a>
+            </nav>
+          </noscript>
+        </Show>
       </section>
       <Show when={models.length > 0}>
         <section id="map" aria-labelledby="mapH">
@@ -219,25 +292,7 @@ export function BackpacksPage(props: {
           </div>
         </section>
       </Show>
-      <Show when={models.length > 0}>
-        <section id="table" aria-labelledby="tableH">
-          <p class="kicker">Every bag</p>
-          <h2 class="display" id="tableH">
-            Full comparison table
-          </h2>
-          <ComparisonKey priced={priced} />
-          <div class="lede range-note">
-            <p>
-              {allUhmwpe ? "Weights and prices cover UHMWPE versions only. " : ""}The lightest version is not always the
-              cheapest.
-            </p>
-          </div>
-          <Comparison
-            models={models}
-            caption={props.uhmwpe ? "UHMWPE backpacks side by side" : "Backpacks side by side"}
-          />
-        </section>
-      </Show>
+      <Show when={models.length > 0}>{comparison()}</Show>
       <section id="about" class="about" aria-labelledby="aboutH">
         <h2 class="about-h" id="aboutH">
           About and references

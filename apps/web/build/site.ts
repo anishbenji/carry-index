@@ -10,8 +10,10 @@ import { makerLine } from "../src/listing-view.ts";
 import { photoRules } from "../src/photos.ts";
 import type { StaticPage } from "../src/render.tsx";
 import {
+  BACKPACK_FALLBACKS,
   BACKPACKS_FILE,
   BAGS_FILE,
+  backpackPath,
   bagFile,
   HOME_FILE,
   LISTING_FILE,
@@ -21,7 +23,7 @@ import {
 import { listingRanks } from "../src/view.ts";
 import { checkBackpacksPage } from "./backpack-size.ts";
 import { cspPolicy, hasExternalScripts, inlineHashes, sha256, withCsp } from "./csp.ts";
-import { CARDS_IN_HTML, isBackpack, laterFiles, uhmwpeBackpacks } from "./later-cards.ts";
+import { CARDS_IN_HTML, isBackpack, laterFiles, MAX_ON_PAGE, uhmwpeBackpacks } from "./later-cards.ts";
 
 /**
  * N2 (ADR-0017): the whole site's CSS under 10 KB compressed, read as 10,000 bytes at the levels Cloudflare
@@ -124,7 +126,7 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
     const canonical = main.get(file);
     return canonical === undefined ? {} : { canonical };
   };
-  return [
+  const pages: PageSpec[] = [
     {
       file: HOME_FILE,
       title: SITE,
@@ -181,6 +183,23 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
       page: { kind: "notFound" },
     },
   ];
+  return pages.flatMap((spec) => {
+    const { page } = spec;
+    if (page.kind !== "backpacks" || page.models.length <= CARDS_IN_HTML) return [spec];
+    const name = page.uhmwpe ? "UHMWPE backpacks" : "Backpacks";
+    return [
+      spec,
+      ...BACKPACK_FALLBACKS.map(
+        (fallback): PageSpec => ({
+          file: `${backpackPath(page.uhmwpe).slice(1)}/${fallback}.html`,
+          canonical: spec.canonical ?? spec.file,
+          title: `${name} · ${fallback === "compare" ? "Comparison" : "Page 2"} · ${SITE}`,
+          description: spec.description,
+          page: { ...page, fallback },
+        }),
+      ),
+    ];
+  });
 }
 
 export const escapeHtml = (text: string): string =>
@@ -488,7 +507,7 @@ export function assembleSite(options: {
   headers: string;
   /** `/bags`'s hashed script, in a template there for the controls to insert. */
   directorySrc?: string;
-  /** The most bags `/backpacks` may list; `MAX_PUBLISHED` unless this is a test's site. */
+  /** Isolated render tests may supply a limit without building the rest of the site. */
   maxBackpacks?: number;
   /** The hashed script `/backpacks` takes in its place when some of its cards come from data (`large-list.ts`). */
   largeListSrc?: string;
@@ -656,9 +675,10 @@ export function assembleSite(options: {
     // A script of the page's own stays inert in a template, so it starts only once the controls, after the first paint
     // (ADR-0051), insert it. An `import()` in the controls would count it against every page.
     const large = spec.page.kind === "backpacks" && spec.page.models.length > CARDS_IN_HTML;
-    if (large && directorySrc !== undefined && largeListSrc === undefined)
+    const fallback = spec.page.kind === "backpacks" && spec.page.fallback;
+    if (large && fallback !== "compare" && directorySrc !== undefined && largeListSrc === undefined)
       throw new Error(`${spec.file}: a list of over ${CARDS_IN_HTML} bags needs its own script`);
-    const lateSrc = large ? largeListSrc : directorySrc;
+    const lateSrc = fallback === "compare" ? undefined : large ? largeListSrc : directorySrc;
     const late =
       (spec.page.kind === "bags" || spec.page.kind === "backpacks") && lateSrc !== undefined
         ? `<template><script type="module" src="${lateSrc}"></script></template>`
@@ -683,7 +703,9 @@ export function assembleSite(options: {
                     ? optionalNotes(notes, body)
                     : optionalNotes(lite, body),
       };
-      const image = options.images?.get(spec.file);
+      const image = options.images?.get(
+        fallback && spec.page.kind === "backpacks" ? (spec.page.uhmwpe ? UHMWPE_FILE : BACKPACKS_FILE) : spec.file,
+      );
       if (image) docOptions.image = image;
       const snippet =
         options.listingScript !== undefined && hasListingSurface(body)
@@ -697,13 +719,26 @@ export function assembleSite(options: {
     let body = options.renderBody(spec.page.kind === "home" ? { ...spec.page, backpacks } : spec.page) + late;
     let { html, css } = documentOf(body);
     if (spec.page.kind === "backpacks") {
-      if (large) {
+      if (large && !fallback) {
         const later = laterFiles(body);
         for (const [file, text] of later.files) files.set(file, text);
         body = options.renderBody({ ...spec.page, later: { build: later.build, after: CARDS_IN_HTML } }) + late;
         ({ html, css } = documentOf(body));
       }
-      checkBackpacksPage(spec.page.models.length, html, { file: spec.file, most: options.maxBackpacks });
+      const page = spec.page;
+      const complete = BACKPACK_FALLBACKS.every((part) =>
+        options.pages.some(
+          (other) =>
+            other.file === `${backpackPath(page.uhmwpe).slice(1)}/${part}.html` &&
+            other.page.kind === "backpacks" &&
+            other.page.fallback === part &&
+            other.page.models === page.models,
+        ),
+      );
+      checkBackpacksPage(page.models.length, html, {
+        file: spec.file,
+        most: options.maxBackpacks ?? (complete ? MAX_ON_PAGE : undefined),
+      });
     }
     if (spec.page.kind === "bags" && edgeBytes(html) > DIRECTORY_BRIEF_BYTES) {
       body = options.renderBody({ ...spec.page, brief: true }) + late;

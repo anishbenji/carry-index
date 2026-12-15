@@ -129,10 +129,22 @@ describe("T3 only allow-listed files upload", () => {
     ).toEqual([]);
   });
 
-  test("T3 the UHMWPE filter page is accepted, and any other page under backpacks/ refused", async () => {
+  test("T3 the UHMWPE filter page is accepted, and backpacks/other is refused", async () => {
     expect(await problemsFor({ "backpacks/uhmwpe.html": HTML, "backpacks/other.html": HTML })).toEqual([
       { path: "backpacks/other.html", rule: "no-matching-row" },
     ]);
+  });
+
+  test("T3 only the approved second pages and comparison tables can follow a backpack list", async () => {
+    for (const base of ["backpacks", "backpacks/uhmwpe"]) {
+      expect(
+        await problemsFor({
+          [`${base}/page/2.html`]: HTML,
+          [`${base}/compare.html`]: HTML,
+          [`${base}/page/3.html`]: HTML,
+        }),
+      ).toEqual([{ path: `${base}/page/3.html`, rule: "no-matching-row" }]);
+    }
   });
 
   test("T3 the reviewed WOFF2 font in assets/ is accepted (ADR-0050: one self-hosted font file)", async () => {

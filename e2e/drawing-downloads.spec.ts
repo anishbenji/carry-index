@@ -28,6 +28,7 @@ for (const path of ["/backpacks", "/uhmwpe-backpacks"] as const) {
           return images.map((image) => image.getAttribute("src") ?? "");
         }),
       );
+      await expect(page.locator("[data-facet-list] > .card:not([data-model])")).toHaveCount(0);
       const toBottom = path === "/backpacks" && info.project.name === "desktop-light";
       const metrics = await measureDrawingLoads(page, tracker, { toBottom, decodedAtLoad });
       await info.attach("drawing-downloads", {
