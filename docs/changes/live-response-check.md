@@ -1,1 +1,0 @@
-No change to the site. The live post-deploy Lighthouse check now fails server response on fewer than two cached loads or any load of 500 ms or more, and warns when fewer than two of three loads answer under 100 ms.
