@@ -86,10 +86,10 @@ model:
     - cpp2-con-1
     - cpp2-con-3
     - cpp2-con-4
+    - cpp2-con-5
   - source: pack-hacker-city-pack-pro-2
     covers: 'City Pack Pro 2 24L, 1680D CORDURA ballistic nylon, black; usage timeline covers initial use and 2 weeks; by Kristyne Defever, published 2025-03-10, updated 2026-09-22. Discloses: Reader-supported, may earn affiliate commission; Check Price links are affiliate (awin). Nothing stated about whether the bag was a sample.'
     used_for:
-    - cpp2-con-5
     - cpp2-con-6
   - source: t3-i-tested-5-of-the-best-high-end-edc-backpack
     covers: 'Group test section ''Best for structure'': City Pack Pro 2 24L in EcoPak, brown; author Max Freeman-Mills. Page title now says 6 backpacks (updated 2026-10-19). Discloses: Author says Aer offered to send one to test; site may earn affiliate commission; affiliate links in section.'
@@ -116,7 +116,6 @@ model:
     covers: 'City Pack Pro 2 24L (''2025 version''); fabric not stated in the video, weight given as 2.8-2.9 lb, consistent with the nylon version; daily-use owner; reviewer about 6ft, long torso. Discloses: Owner post: bought it himself from a New York retailer with a 10-15% discount code. No sponsorship or affiliate statement.'
     used_for:
     - cpp2-pro-2
-    - cpp2-con-5
     - cpp2-con-6
   - source: aidil-azeman-video-aer-city-pack-pro-2-x-pac-24l
     covers: 'City Pack Pro 2 24L X-Pac; owner who had just received it and carried it about twice; rode a motorcycle in rain with it. Discloses: Owner post, his first bag review. Nothing on samples or affiliate links.'
@@ -488,36 +487,25 @@ claims:
   wording_note: 'One reviewer, not ''reviewed as''. Adds which zipper: Stranded Variable calls the main one ''genuinely annoying to operate''. 2 Dec 2026, F-6 copy review: reworded from ''Zippers are inconsistent: the main one is annoying to operate, the top, admin and laptop ones smooth.''. 3 Dec 2026, 73 voice-sol r7: reworded from ''The main zip is annoying to operate; the top, admin and laptop zips run smoothly.'' to attribute the dated review directly. 8 Dec 2026, task 92, the owner''s wording: reworded from ''In a 9 Aug 2026 review, Stranded Variable found the main zip awkward to use. The top, admin and laptop zips ran smoothly.'' to compare the zips in one plain line, without the reviewer''s name or the review''s date.'
 - id: cpp2-con-5
   kind: con
-  text: Front pockets get snug once the main compartment is packed.
+  text: 'The front zip pocket''s opening is tight for the space inside.'
   voice: reviewers
-  support: two reviews
+  support: one review
   scope: design
-  basis: sibling
+  basis: review
   sources:
-  - the-z-standard-video-aer-city-pack-pro-2
-  - pack-hacker-city-pack-pro-2
-  observed_on: []
-  from_build:
-    label: From reviews of the 1680D nylon version; one doesn't name its fabric
-    generation: Same generation (City Pack Pro 2)
-    size: Same, 24L
-    fabric: 1680D ballistic nylon (Pack Hacker); not stated (The Z Standard)
-    found: The front pockets share space with the main compartment by layout, which is the same on every fabric build.
-    decided: '2026-11-17'
+  - stranded-variable-review-aer-city-pack-pro-2-24l-ultra
+  observed_on:
+  - city-pack-pro-2-ultra-24l
   status: approved
   source_notes:
-  - source: the-z-standard-video-aer-city-pack-pro-2
-    version: null
-    about: City Pack Pro 2 24L, fabric not stated (weight given matches the nylon build); owner who bought it himself
-  - source: pack-hacker-city-pack-pro-2
-    version: Cordura ballistic nylon version
-    about: 1680D CORDURA ballistic nylon build, not Ultra; affiliate links, sample status not stated
+  - source: stranded-variable-review-aer-city-pack-pro-2-24l-ultra
+    about: same build; about three months of use; bag supplied by Aer
   evidence:
     status: supported
-    note: 'Confirmed quotes. The Z Standard: "this pouch really gets little little snug"; Pack Hacker: "hard to fill all the pockets at once"'
-    checked: '2026-11-17'
-    method: Research subagent found the sources; a separate checking subagent re-opened each one and confirmed the quotes.
-  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''yes''). research/reviews-2026-11-17/merged/cpp2.json point 15.'
+    note: 'Stranded Variable says the front zip pocket''s opening is "too tight for how much volume it actually holds".'
+    checked: '2026-12-15'
+    method: Page opened by Claude on 15 Dec 2026; GPT-6.2 Sol opened it separately the same day.
+  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''yes''). research/reviews-2026-11-17/merged/cpp2.json point 15. 15 Dec 2026: reworded from ''Front pockets get snug once the main compartment is packed.'', which rested on another version of the bag. Anish approved this edit on 15 Dec 2026.'
   added_in: reviews-2026-11-17
 - id: cpp2-con-3
   kind: con
