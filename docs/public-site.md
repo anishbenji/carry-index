@@ -398,8 +398,8 @@ down or outside its viewBox, or on a ¾ view, stops the build; so does a box mea
 four numbers differs, so artwork moved inside a frame of unchanged height counts), with the error "remeasure this
 body box", so a redrawn view must be measured again. So does a scaled view without a box (whether or not the catalogue
 approves that view) or a code in either table that `DRAWINGS` does not map. A view the catalogue refuses is never loaded, so its box
-and factor do nothing. The ¾ views are never measured or moved (drawn in perspective), nor is the
-Superlite back (its hip belt hides the base). The drawing files are not changed. The card's height line is as long as
+and factor do nothing. The ¾ views are never measured or moved (drawn in perspective).
+The drawing files are not changed. The card's height line is as long as
 the published height whatever the front view's factor: a hidden `<svg>` strut of that height sets it. It stands on
 the body's base on the front and the back alike: the build writes each bag's lift (`bodyFoot`) beside its shifts. Each width and
 depth line is as long as the size it states at that same scale, and is centred on the bag's body, not on the image:
