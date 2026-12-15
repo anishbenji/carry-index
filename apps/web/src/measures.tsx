@@ -1,5 +1,5 @@
 import { Show } from "solid-js";
-import { formatCapacity, formatGrams } from "./format.ts";
+import { formatCapacity, formatGrams, formatRange } from "./format.ts";
 import { formatCm } from "./listing-view.ts";
 import { formatImperial } from "./scripts/units.ts";
 import type { Range } from "./view.ts";
@@ -34,19 +34,6 @@ export const Length = (props: { mm: number; converted: boolean; imperial?: strin
     {formatCm(props.mm, props.converted)}
   </span>
 );
-
-/**
- * Two formatted measurements as one range. A shared unit is written once, joined by a closed en dash ("520–1 480 g")
- * or the given word; ends in different units ("12.0 oz – 1.15 lb") keep both, spaced. Ends that read the same (two
- * weights a few grams apart can print the same pounds) are one figure, never "1.76–1.76 lb".
- */
-export function formatRange(low: string, high: string, join = "\u2013"): string {
-  if (low === high) return low;
-  // The unit starts at the first narrow no-break space that no digit follows (one between thousands has a digit).
-  const unit = (text: string) => text.slice(text.search(/\u202f\D/));
-  if (unit(low) === unit(high)) return `${low.slice(0, -unit(low).length)}${join}${high}`;
-  return `${low}${join === "\u2013" ? " \u2013 " : join}${high}`;
-}
 
 /** A range's text in each unit system; CSS shows the copy for the current units, so no script converts it. */
 function Both(props: { metric: string; imperial: string }) {

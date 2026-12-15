@@ -1,6 +1,8 @@
+import { createHash } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { isPlainPng } from "../packages/deploy/src/icons.ts";
 import { POSTS } from "./journal.ts";
 import { gotoReady, watch } from "./ready.ts";
 
@@ -52,7 +54,24 @@ test("sitemap.xml lists home, the listing, every public bag page and every conte
   expect([...new Set(paths)].sort(byCodeUnit)).toEqual(
     [...new Set(["/", "/backpacks/uhmwpe", ...bags, ...CONTENT, ...POSTS])].sort(byCodeUnit),
   );
-  for (const path of paths) expect((await page.request.get(path)).status(), path).toBe(200);
+  // The sitemap omits aliases, but links to those pages also need a preview.
+  const previews = new Map<string, string>();
+  for (const path of new Set([...paths, "/bags", "/backpacks", "/uhmwpe-backpacks"])) {
+    const response = await page.request.get(path);
+    expect(response.status(), path).toBe(200);
+    const images = [...(await response.text()).matchAll(/<meta property="og:image" content="([^"]+)">/g)];
+    expect(images, path).toHaveLength(1);
+    const url = images[0]?.[1] ?? "";
+    expect(url, path).toMatch(/^https:\/\/carryjournal\.com\/assets\/og-[0-9a-f]{12}\.png$/);
+    const image = await page.request.get(url.slice(ORIGIN.length));
+    expect(image.status(), path).toBe(200);
+    const bytes = await image.body();
+    expect(isPlainPng(bytes, { width: 1200, height: 630, alpha: false }), path).toBe(true);
+    const hash = createHash("sha256").update(bytes).digest("hex").slice(0, 12);
+    expect(url, path).toBe(`${ORIGIN}/assets/og-${hash}.png`);
+    previews.set(path, url);
+  }
+  expect(previews.get("/uhmwpe-backpacks")).toBe(previews.get("/backpacks/uhmwpe"));
   const robots = await page.request.get("/robots.txt");
   expect(robots.status()).toBe(200);
   expect(await robots.text()).toContain(`Sitemap: ${ORIGIN}/sitemap.xml`);

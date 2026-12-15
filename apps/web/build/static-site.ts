@@ -1,4 +1,3 @@
-import { spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { isBuiltin } from "node:module";
 import { dirname, join, resolve } from "node:path";
@@ -9,17 +8,15 @@ import type { Plugin } from "vite";
 import { createRunnableDevEnvironment, resolveConfig, version as viteVersion } from "vite";
 import { bagStylesheet, listingStylesheet, maxBuilds } from "../src/build-switch.ts";
 import { chartRules } from "../src/chart.ts";
-import { pagePath } from "../src/content-routes.ts";
 import { shortAddressRules } from "../src/directory.ts";
 import { drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
 import type { renderBody } from "../src/render.tsx";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
-import { listingGeometryCss, loadDrawings } from "./drawings.ts";
-import type { LoadedJournal } from "./journal.ts";
-import { journalPages, loadJournal } from "./journal.ts";
+import { listingGeometryCss } from "./drawings.ts";
 import { CARDS_IN_HTML, isBackpack, LATER_CSS, listingSheetBags, uhmwpeBackpacks } from "./later-cards.ts";
-import type { LoadedContent } from "./notes.ts";
-import { checkLinks, contentPages, crawlerFiles, loadContent, pageDates } from "./notes.ts";
+import { loadSite } from "./load-site.ts";
+import { crawlerFiles, pageDates } from "./notes.ts";
+import { sharingCards, sharingImages } from "./sharing.ts";
 import {
   assembleSite,
   CONTENT_JS_BUDGET_BYTES,
@@ -28,7 +25,6 @@ import {
   LISTING_JS_BUDGET_BYTES,
   SERVED_SHEET_NAMES,
   sheetsDir,
-  sitePages,
   withJournalRules,
 } from "./site.ts";
 
@@ -62,6 +58,8 @@ export interface StaticSiteOptions {
    * in `content/journal`, the site has no journal page, menu item or home page line.
    */
   journal?: string;
+  /** Committed sharing PNGs. Omitted for synthetic sites without approved drawings. */
+  sharing?: string;
 }
 
 const HASHED_SCRIPT = /^assets\/([a-z0-9_-]+)-[A-Za-z0-9_-]{8}\.js$/;
@@ -225,11 +223,9 @@ export function staticSite(options: StaticSiteOptions): Plugin {
     [resolve(scriptsDir, "controls-listing.ts"), "listing"],
     [resolve(scriptsDir, "large-list.ts"), "large"],
   ]);
-  let catalogue: PublicCatalogue | undefined;
-  let drawings: ReturnType<typeof loadDrawings> | undefined;
+  let siteData: ReturnType<typeof loadSite> | undefined;
+  let sharing: ReturnType<typeof sharingImages> | undefined;
   let render: typeof renderBody | undefined;
-  let notes: LoadedContent | undefined;
-  let journal: LoadedJournal = { posts: [], files: [] };
   let headers = "";
   let published: string[] = [];
   let exportPath = "";
@@ -281,49 +277,19 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         this.emitFile({ type: "chunk", id: resolve(scriptsDir, "controls-bag.ts"), name: "controls-bag" });
         this.emitFile({ type: "chunk", id: resolve(scriptsDir, "controls-listing.ts"), name: "listing-controls" });
       }
-      // A fresh export for every build, beside this build's output folder (N4), read once and removed, so a page can
-      // never be made from a stale, shared or hand-edited file.
-      // The exporter also writes the data files it read, so the build graph's private-path check sees them (35 r9).
-      const inputsPath = `${exportPath}.inputs.json`;
-      const exported = spawnSync("bun", [options.exporter, exportPath, inputsPath], { stdio: "inherit" });
-      if (exported.status !== 0) this.error("cj-static-site: the catalogue export failed (see above)");
-      let dataFiles: unknown;
-      try {
-        catalogue = JSON.parse(readFileSync(exportPath, "utf8")) as PublicCatalogue;
-        dataFiles = JSON.parse(readFileSync(inputsPath, "utf8"));
-      } catch {
-        // Its own output, but never print a parser's message or excerpt (35 r9).
-        this.error("cj-static-site: the catalogue export's output is not valid JSON");
-      } finally {
-        rmSync(exportPath, { force: true });
-        rmSync(inputsPath, { force: true });
-      }
-      if (!Array.isArray(dataFiles) || !dataFiles.every((file) => typeof file === "string")) {
-        this.error("cj-static-site: the catalogue export's list of data files is malformed");
+      siteData = loadSite(options, exportPath);
+      const { catalogue } = siteData;
+      if (options.sharing) {
+        const { cards, sources } = sharingCards(options.root, siteData.pages, siteData.drawings.iso);
+        sharing = sharingImages(options.sharing, cards);
+        for (const file of [...sources, ...sharing.sources]) this.addWatchFile(file);
       }
       // Only a build with a list that needs it makes the large list's script, so no other build ships or changes a file.
       if (options.allowedScripts?.includes("bags") && catalogue.models.filter(isBackpack).length > CARDS_IN_HTML)
         this.emitFile({ type: "chunk", id: resolve(scriptsDir, "large-list.ts"), name: "large-list" });
       const loaded = await loadRenderer(options.root);
       render = loaded.render;
-      // Only the drawings the validated catalogue approves are read, emitted and shown (35 r8).
-      drawings = options.repo
-        ? loadDrawings(options.repo, catalogue.models)
-        : { sets: {}, files: new Map(), sources: [] };
-      // The notes are read through the guarded reader from the repository root down (35 r9).
-      notes = options.notes === undefined ? undefined : loadContent(options.notes, options.repo ?? options.notes);
-      if (options.journal !== undefined && options.repo !== undefined)
-        journal = loadJournal(options.journal, options.repo);
-      for (const file of [
-        ...loaded.files,
-        ...(notes?.files ?? []),
-        ...journal.files,
-        options.headers,
-        ...drawings.sources,
-        ...(dataFiles as string[]),
-      ]) {
-        this.addWatchFile(file);
-      }
+      for (const file of [...loaded.files, options.headers, ...siteData.files]) this.addWatchFile(file);
       headers = readFileSync(options.headers, "utf8");
       if (options.repo !== undefined) {
         const addresses = join(options.repo, "data/published-addresses.json");
@@ -335,8 +301,8 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       }
     },
     generateBundle(_output, bundle) {
-      if (!catalogue || !render || !drawings)
-        this.error("cj-static-site: buildStart did not load the catalogue and renderer");
+      if (!siteData || !render) this.error("cj-static-site: buildStart did not load the catalogue and renderer");
+      const { catalogue, drawings, notes, journal, pages } = siteData;
       if (options.notes !== undefined && !notes) this.error("cj-static-site: buildStart did not load the notes");
       const sheets = Object.values(bundle).filter((file) => file.type === "asset" && file.fileName.endsWith(".css"));
       // The shared sheet (`src/styles.css`) and, when built, the bag pages' sheet (`src/bag.css`, entry `styles-bag`),
@@ -466,7 +432,6 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         );
       }
       const [font] = fonts;
-      const base = sitePages(catalogue, drawings.sets);
       // The listing sheet takes the build switch rules, written for as many builds as the listing's largest model has,
       // the drawings' base alignment rules and the listing chart's line angles, all worked out from the same models the
       // listing page draws.
@@ -502,16 +467,10 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         if (large)
           largeListCss = sheet(onBackpacks, chartRules(onBackpacks, [[largeUhmwpe ? onUhmwpe : [], ".uc"]]), LATER_CSS);
       }
-      if (notes)
-        checkLinks(
-          notes.articles,
-          base.map((page) => pagePath(page.file)),
-          journal.posts,
-        );
-      const pages = [...base, ...(notes ? contentPages(notes, catalogue) : []), ...journalPages(journal.posts)];
       const renderPage = render;
       const site = assembleSite({
         pages,
+        ...(sharing ? { images: sharing.images } : {}),
         renderBody: (page) => renderPage(page, journal.posts[0]),
         css,
         ...(homeSheet?.type === "asset" ? { homeCss: text(homeSheet.source) } : {}),
@@ -555,7 +514,8 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         pages.filter((page) => page.canonical === undefined).map((page) => page.file),
         pageDates(catalogue, notes?.articles ?? [], journal.posts),
       );
-      for (const [fileName, source] of [...site.files, ...crawler]) this.emitFile({ type: "asset", fileName, source });
+      for (const [fileName, source] of [...site.files, ...crawler, ...(sharing?.assets ?? [])])
+        this.emitFile({ type: "asset", fileName, source });
     },
   };
 }

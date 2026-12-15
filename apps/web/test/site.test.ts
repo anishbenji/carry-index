@@ -1,10 +1,12 @@
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { brotliCompressSync, constants } from "node:zlib";
 import { render as mount } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
 import { contentPages, loadContent } from "../build/notes.ts";
+import { sharingCards, sharingImages } from "../build/sharing.ts";
 import {
   assembleSite,
   cataloguePath,
@@ -111,10 +113,58 @@ describe("sitePages", () => {
   });
 });
 
+describe("sharing images", () => {
+  const app = join(import.meta.dirname, "..");
+  const iso = { src: "/drawings/x/sketch/x-sketch-iso.svg", width: 100, height: 100 };
+  const [model] = CATALOGUE.models;
+  if (!model) throw new Error("fixture has no model");
+  const bag = (name: string, svg: string) => {
+    const pages = sitePages(
+      { ...CATALOGUE, models: [{ ...model, name }], listing: [] },
+      {
+        [model.slug]: { front: iso, side: iso, iso },
+      },
+    ).filter((p) => p.page.kind === "bag");
+    const { cards } = sharingCards(app, pages, new Map([[iso.src, svg]]));
+    const [card] = cards;
+    if (!card) throw new Error("no bag card");
+    return card;
+  };
+
+  it("needs a new PNG when the bag name or three-quarter drawing changes", () => {
+    const svg = '<svg><path d="M0 0L1 1"/></svg>';
+    const card = bag(model.name, svg);
+    expect(card.name).toMatch(/^bags-example-pack-30l-[a-f0-9]{12}\.png$/);
+    expect(card.alt.replaceAll("\u202f", " ")).toBe(
+      "Example Maker · Example Pack 30L · 30 L · 812–1 234 g · 1.79–2.7 lb",
+    );
+    expect(bag("Example Plus", svg).name).not.toBe(card.name);
+    expect(bag(model.name, '<svg><path d="M0 0L2 2"/></svg>').name).not.toBe(card.name);
+    expect(() => sharingCards(app, sitePages(CATALOGUE), new Map())).toThrow(/three-quarter/);
+  });
+
+  it("stops for a missing or obsolete image with the regeneration command", () => {
+    const folder = mkdtempSync(join(tmpdir(), "cj-sharing-"));
+    try {
+      const card = bag(model.name, "<svg/>");
+      expect(() => sharingImages(folder, [card])).toThrow(/missing.*make-sharing/);
+      writeFileSync(join(folder, card.name), "synthetic");
+      expect(() => sharingImages(folder, [])).toThrow(/unexpected.*make-sharing/);
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
+  });
+});
+
 describe("page heads", () => {
   const content = contentPages(loadContent(join(import.meta.dirname, "../../../content/materials")), CATALOGUE);
   const pages = [...sitePages(CATALOGUE), ...content];
-  const { files } = assembleSite({ pages, renderBody: fakeRender, css: "p{}", headers: HEADERS });
+  const images = new Map(
+    pages
+      .filter((p) => p.file !== "404.html")
+      .map((p) => [p.file, { file: "assets/og-0123456789ab.png", alt: p.title }]),
+  );
+  const { files } = assembleSite({ pages, images, renderBody: fakeRender, css: "p{}", headers: HEADERS });
   const canonicalExceptions: Readonly<Record<string, string>> = { "backpacks.html": "bags.html" };
   const headOf = (file: string): string => /<head>(.*?)<\/head>/s.exec(files.get(file) ?? "")?.[1] ?? "";
   const metas = (head: string, attribute: "name" | "property", key: string): string[] =>
@@ -158,8 +208,11 @@ describe("page heads", () => {
       expect(metas(head, "property", "og:description")).toEqual([escaped(spec.description)]);
       expect(metas(head, "property", "og:site_name")).toEqual(["Carry Journal"]);
       expect(metas(head, "property", "og:locale")).toEqual(["en_GB"]);
-      expect(metas(head, "name", "twitter:card")).toEqual(["summary"]);
-      expect(head).not.toContain("og:image");
+      expect(metas(head, "name", "twitter:card")).toEqual(["summary_large_image"]);
+      expect(metas(head, "property", "og:image")).toEqual(["https://carryjournal.com/assets/og-0123456789ab.png"]);
+      expect(metas(head, "property", "og:image:width")).toEqual(["1200"]);
+      expect(metas(head, "property", "og:image:height")).toEqual(["630"]);
+      expect(metas(head, "property", "og:image:alt")).toEqual([escaped(spec.title)]);
       expect(head).not.toContain("Carry Index");
     },
   );
@@ -168,6 +221,7 @@ describe("page heads", () => {
     const head = headOf("404.html");
     expect(canonicals(head)).toEqual([]);
     expect(head).not.toContain('rel="canonical"');
+    expect(head).not.toContain("og:image");
     expect(metas(head, "property", "og:url")).toEqual([]);
     expect(metas(head, "property", "og:title")).toEqual(["Page not found · Carry Journal"]);
     expect(metas(head, "name", "twitter:card")).toEqual(["summary"]);

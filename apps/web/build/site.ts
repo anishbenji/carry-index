@@ -68,6 +68,11 @@ export function sheetsDir(outDir: string): string {
   return `${outDir.replace(/\/+$/, "")}.sheets`;
 }
 
+export interface SharingImage {
+  file: string;
+  alt: string;
+}
+
 export interface PageSpec {
   file: string;
   title: string;
@@ -178,7 +183,7 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
   ];
 }
 
-const escapeHtml = (text: string): string =>
+export const escapeHtml = (text: string): string =>
   text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 const isArticle = (page: StaticPage): boolean =>
@@ -216,6 +221,7 @@ export function documentHtml(options: {
   file?: string;
   canonical?: string;
   page?: StaticPage;
+  image?: SharingImage;
   title: string;
   description: string;
   body: string;
@@ -238,6 +244,7 @@ export function documentHtml(options: {
       : escapeHtml(`${SITE_ORIGIN}${pagePath(options.canonical ?? options.file)}`);
   const title = escapeHtml(options.title);
   const description = escapeHtml(options.description);
+  const image = url && options.image;
   const head = [
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
@@ -254,7 +261,15 @@ export function documentHtml(options: {
     `<meta property="og:type" content="${options.page && isArticle(options.page) ? "article" : "website"}">`,
     `<meta property="og:site_name" content="${SITE}">`,
     '<meta property="og:locale" content="en_GB">',
-    '<meta name="twitter:card" content="summary">',
+    ...(image
+      ? [
+          `<meta property="og:image" content="${SITE_ORIGIN}/${escapeHtml(image.file)}">`,
+          '<meta property="og:image:width" content="1200">',
+          '<meta property="og:image:height" content="630">',
+          `<meta property="og:image:alt" content="${escapeHtml(image.alt)}">`,
+          '<meta name="twitter:card" content="summary_large_image">',
+        ]
+      : ['<meta name="twitter:card" content="summary">']),
     '<link rel="icon" href="/favicon.ico" sizes="32x32">',
     '<link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">',
     '<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
@@ -481,6 +496,7 @@ export function assembleSite(options: {
   redirects?: string;
   /** Other files to ship as they are, by site path (the cleaned drawings). */
   assets?: ReadonlyMap<string, string>;
+  images?: ReadonlyMap<string, SharingImage>;
   /** The full boot snippet: theme and units (`bootScript` in `src/scripts/boot.ts`). */
   inlineScript?: string;
   /** The footer boot snippet, for pages with only footer units (`footerBootScript`); needs `inlineScript`. */
@@ -667,6 +683,8 @@ export function assembleSite(options: {
                     ? optionalNotes(notes, body)
                     : optionalNotes(lite, body),
       };
+      const image = options.images?.get(spec.file);
+      if (image) docOptions.image = image;
       const snippet =
         options.listingScript !== undefined && hasListingSurface(body)
           ? options.listingScript

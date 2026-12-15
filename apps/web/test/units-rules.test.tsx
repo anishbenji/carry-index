@@ -3,7 +3,8 @@ import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
 import { sitePages } from "../build/site.ts";
-import { formatRange, WeightSpread } from "../src/measures.tsx";
+import { formatRange } from "../src/format.ts";
+import { WeightSpread } from "../src/measures.tsx";
 import { BagPage, ListingPage } from "../src/pages.tsx";
 import { applyUnits } from "../src/scripts/controls-dom.ts";
 import {
