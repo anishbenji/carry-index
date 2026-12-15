@@ -1621,7 +1621,7 @@
     "title": "the backpack introduction and first specs stay still as the HTML arrives",
     "tag": "once",
     "reason": "Sets a 1280 × 900 desktop viewport. The colour scheme changes neither line breaks nor spec columns.",
-    "proof": "Removing the rules for the partial introduction and specs produces two layout shifts in desktop-light."
+    "proof": "Removing the rules shifts the introduction link, the first spec row and the dimensions in desktop-light."
   },
   {
     "file": "page-in-pieces.spec.ts",

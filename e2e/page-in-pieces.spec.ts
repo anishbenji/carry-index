@@ -187,6 +187,17 @@ test("the backpack introduction and first specs stay still as the HTML arrives",
     sendThrough("<div><dt>H × W × D</dt>");
     await expect(cells).toHaveCount(4);
     await frames();
+    // The space after the height can move to another line as the width and depth arrive.
+    const dimensions = cells.nth(3).locator("dd");
+    sendThrough(' ×</span> <span class="nb">');
+    await expect(dimensions).toHaveText(/× $/);
+    await frames();
+    sendThrough(" ×</span> ");
+    await expect(dimensions).toHaveText(/×.*× $/);
+    await frames();
+    sendThrough("</dd></div>");
+    await expect(dimensions).toHaveText(/×.*× \S/);
+    await frames();
     res.end(html.slice(at));
     await page.waitForLoadState("load");
     await expect(cells.first()).toBeVisible();
