@@ -1523,9 +1523,10 @@ describe("checkBodyCentre", () => {
 
 describe("loadDrawings: the body tables must match the drawings", () => {
   it("stops on a view listed as scaled that has no body box, naming it", () => {
-    expect(() =>
-      loadDrawings(REPO, approvals(REPO), BODY_BOXES, { ...SCALED_VIEWS, slite: ["front", "back"] }),
-    ).toThrow(/slite-sketch-back\.svg: .*SCALED_VIEWS.*no body box/);
+    const unboxed = { ...BODY_BOXES, slite: { side: committedBox("slite", "side") } };
+    expect(() => loadDrawings(REPO, approvals(REPO), unboxed, { ...SCALED_VIEWS, slite: ["back"] })).toThrow(
+      /slite-sketch-back\.svg: .*SCALED_VIEWS.*no body box/,
+    );
   });
 
   it("stops on a scaled view without a box even when the catalogue refuses that view, and draws nothing of it", () => {
