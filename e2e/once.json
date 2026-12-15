@@ -1645,6 +1645,20 @@
     "proof": "Expected: drop height reservation so chunked HTML shifts at 412 px -> fails phone-light."
   },
   {
+    "file": "page-in-pieces.spec.ts",
+    "title": "nothing painted on the home page or a bag page moves when its HTML pauses (once)",
+    "tag": "once",
+    "reason": "Sets a 1280 × 900 desktop viewport for the line-up and spec-grid pauses. The colour scheme changes neither caption heights nor spec cell widths.",
+    "proof": "Run 15 Dec 2026 on the build without the home and bag partial-page rules or the heading height: the line-up caption and drawing, the spec sheet heading, and the spec and checklist cells move, failing desktop-light."
+  },
+  {
+    "file": "page-in-pieces.spec.ts",
+    "title": "nothing painted on the home page or a bag page moves when its HTML pauses (phone-light)",
+    "tag": "phone-light",
+    "reason": "Sets a 390 × 844 phone viewport for the pauses that move things only at phone width (header and hero links wrapping, the drawings beside the photos). The colour scheme changes no wrapping or centring.",
+    "proof": "Run 15 Dec 2026 on the build without the home and bag partial-page rules: the wordmark, a hero link, the drawings beside the photos and the pitch's source link move, failing phone-light."
+  },
+  {
     "file": "photos.spec.ts",
     "title": "320–430 px drawing pairs and their dimension lines fit, with no switch height change",
     "tag": "phone-light",

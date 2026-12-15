@@ -81,7 +81,7 @@ for (const [width, height] of [
           }).observe({ type: "layout-shift", buffered: true });
         });
         await page.goto(origin + path, { waitUntil: "commit" });
-        await page.locator(last).waitFor({ state: "attached" });
+        await page.locator(last).last().waitFor({ state: "attached" });
         await page.waitForFunction(() => performance.getEntriesByName("first-contentful-paint").length > 0);
         await painted(page);
         expect(await page.locator(".card-body .specs").count(), `${name}: the rest is held back`).toBe(0);
@@ -348,3 +348,114 @@ test("the listing's jump links stay still at 412 px when HTML pauses mid-link", 
     server.close();
   }
 });
+
+// Where on the home page and the bag pages the HTML can pause and leave a part painted that what follows would move.
+const PAUSES: readonly (readonly [
+  tag: "@once" | "@phone-light",
+  path: string,
+  name: string,
+  after: string,
+  last: string,
+])[] = [
+  ["@once", "/", "the first line-up caption", '<span class="up">', ".line .up"],
+  ["@once", BAG, "the spec sheet's empty heading", 'id="specH">', "#specH"],
+  ["@once", BAG, "the first spec cells", "<div><dt>Weight</dt><dd>", ".specs > div + div dd"],
+  ["@once", BAG, "the first checklist cells", "<dt>Hidden pocket</dt><dd>", ".card-checklist div + div dd"],
+  ["@phone-light", "/", "the start of the wordmark", 'aria-current="page">Ca', ".wordmark"],
+  ["@phone-light", "/", "the start of a hero link", '<a href="/bags">All b', '.go a[href="/bags"]'],
+  ["@phone-light", "/bags/matador-edx", "the drawings beside the photos", '<div class="dviews v-bi">', ".v-bi"],
+  ["@phone-light", BAG, "the start of the pitch's source", '28L">From Aer', ".pitch-by a"],
+];
+
+for (const tag of ["@once", "@phone-light"] as const) {
+  test(`nothing painted on the home page or a bag page moves when its HTML pauses (${tag.slice(1)})`, { tag }, async ({
+    context,
+    baseURL,
+  }) => {
+    if (!baseURL) throw new Error("no base URL");
+    let path = "/";
+    let at = 0;
+    const html = new Map<string, string>();
+    const held: (() => void)[] = [];
+    const server = createServer((_req, res: ServerResponse) => {
+      const page = html.get(path) ?? "";
+      res.setHeader("Content-Type", "text/html; charset=utf-8");
+      res.flushHeaders();
+      res.write(page.slice(0, at));
+      held.push(() => res.end(page.slice(at)));
+    });
+    await new Promise<void>((listening) => server.listen(0, "127.0.0.1", listening));
+    const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    await context.route(
+      (url) => url.origin === origin && url.pathname !== path,
+      async (route) => {
+        const { pathname, search } = new URL(route.request().url());
+        await route.fulfill({ response: await route.fetch({ url: new URL(pathname + search, baseURL).href }) });
+      },
+    );
+    // Images that have arrived are drawn and animations have ended, so only the HTML still to come can move anything.
+    const settled = (page: Page) =>
+      page.evaluate(async () => {
+        // A lazy image loads only once it is laid out near the view; waiting on one that is not would never end.
+        const shown = [...document.images].filter((img) => {
+          const box = img.getBoundingClientRect();
+          const near = box.top < innerHeight && box.left < innerWidth && box.right > 0;
+          return img.loading !== "lazy" || (img.getClientRects().length > 0 && near);
+        });
+        await Promise.all(shown.map((img) => img.decode().catch(() => undefined)));
+        const moving = document
+          .getAnimations()
+          .filter((a) => !(a instanceof CSSAnimation && a.animationName === "show"));
+        await Promise.all(moving.map((a) => a.finished));
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done))));
+      });
+    try {
+      for (const [only, pagePath, name, after, last] of PAUSES) {
+        if (only !== tag) continue;
+        path = pagePath;
+        if (!html.has(path)) html.set(path, await (await context.request.get(path)).text());
+        const found = html.get(path)?.indexOf(after) ?? -1;
+        expect(found, `${name} on ${path}`).toBeGreaterThan(0);
+        at = found + after.length;
+        const page = await context.newPage();
+        try {
+          await page.setViewportSize(tag === "@once" ? { width: 1280, height: 900 } : { width: 390, height: 844 });
+          await page.goto(origin + path, { waitUntil: "commit" });
+          // Not first paint: a held part may be all there is to paint, and the fallback would show it.
+          await page.locator(last).last().waitFor({ state: "attached" });
+          await settled(page);
+          expect(await page.locator(".site-footer").count(), `${name}: the rest is held back`).toBe(0);
+          // Every box painted in view, with where it is: a shift under Chrome's 3 px threshold still counts here.
+          const painted = await page.evaluateHandle(() =>
+            [...document.body.querySelectorAll("*")].flatMap((el) => {
+              const box = el.getBoundingClientRect();
+              const inView = box.bottom > 0 && box.top < innerHeight && (box.width > 0 || box.height > 0);
+              return inView && el.checkVisibility({ visibilityProperty: true })
+                ? [{ el, x: box.left, y: box.top }]
+                : [];
+            }),
+          );
+          for (const sendRest of held.splice(0)) sendRest();
+          await page.waitForLoadState("load");
+          await expect(page.locator(".site-footer")).toBeAttached();
+          await settled(page);
+          const moved = await painted.evaluate((boxes) =>
+            boxes.flatMap(({ el, x, y }) => {
+              const box = el.getBoundingClientRect();
+              const by = [box.left - x, box.top - y].map((d) => Math.round(d * 10) / 10);
+              return by.some((d) => d !== 0) ? [`${el.tagName.toLowerCase()}.${el.classList} by ${by.join(", ")}`] : [];
+            }),
+          );
+          expect.soft(moved, `paused after ${name} on ${path}`).toEqual([]);
+        } finally {
+          for (const sendRest of held.splice(0)) sendRest();
+          await page.close();
+        }
+      }
+    } finally {
+      await context.unrouteAll({ behavior: "ignoreErrors" });
+      server.closeAllConnections();
+      server.close();
+    }
+  });
+}

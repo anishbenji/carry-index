@@ -19,7 +19,9 @@
   padding-top: 0;
   border-top: 0;
 }
+/* A line high even before its words arrive, so its margins never collapse through it and move the section. */
 :is(.spec-sheet, .builds-sec, .bag-refs) h2 {
+  min-height: 1lh;
   font-size: 1.375rem;
   margin-bottom: 1rem;
 }
@@ -133,5 +135,24 @@ div.card .draw .v-bi {
   div.card .vsw,
   div.card .draw .v-bi:not(:has(+ *)) {
     display: none;
+  }
+}
+/* A page that arrives in pieces paints what it has, so parts placed by what comes after them wait for it, as on the
+   listing (listing.css): out of sight but in layout, and shown after five seconds if the rest never comes. The lede's
+   figures and the pitch's source link wrap as their words arrive, the spec cells change width until their row and the
+   checklist are complete, and beside photos on a phone the drawings are centred above a caption that has not yet taken
+   its height. The spec sheet follows the hero, the card's body the pitch, the at-a-glance line the specs, and the
+   caption the drawings. */
+@media screen {
+  :is(.pitch, .card-specs):not(:has(+ *)),
+  .bag-hero:not(:has(+ *)) .lede,
+  .media .dviews:not(:has(~ .fig-cap)) {
+    visibility: hidden;
+    animation: show 0s 5s forwards;
+  }
+}
+@keyframes show {
+  to {
+    visibility: visible;
   }
 }
