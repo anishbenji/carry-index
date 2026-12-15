@@ -110,6 +110,6 @@ export function sharingImages(folder: string, cards: readonly Card[]) {
     sources.push(entry.abs);
     remaining.delete(card.name);
   }
-  if (remaining.size) throw new Error(`unexpected file in sharing/, ${redo}`);
+  if (remaining.size) throw new Error(`unexpected file sharing/${[...remaining.keys()][0]}, ${redo}`);
   return { images, assets, sources };
 }

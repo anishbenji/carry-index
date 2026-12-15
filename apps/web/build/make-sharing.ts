@@ -14,7 +14,7 @@ const obsolete = new Set<string>();
 for (const entry of inputReader(app, "build/sharing").list("")) {
   // Only remove files named by a previous run. An unrelated file needs a human to move it.
   if (entry.kind !== "file" || !/^[a-z0-9-]+-[0-9a-f]{12}\.png$/.test(entry.name))
-    throw new Error("Unexpected entry in build/sharing/. Move it before regenerating cards.");
+    throw new Error(`Unexpected entry build/sharing/${entry.name}. Move it before regenerating cards.`);
   obsolete.add(entry.name);
 }
 const missing = cards.filter((card) => !obsolete.delete(card.name));
