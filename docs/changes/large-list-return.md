@@ -1,1 +1,0 @@
-No change to the site. Once Backpacks lists more than 20 bags, a reader who comes back to it from another page is on the later bag they left, also when Chrome has put the page back by its own note of where it was.
