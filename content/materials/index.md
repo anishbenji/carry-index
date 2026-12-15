@@ -75,7 +75,7 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 42. [US Army GL/PD 10-07 — Cloth, duck, textured nylon](https://ciehub.info/spec/PD/GL-PD-10-07_2009-10-26.pdf) — 26 Oct 2009
 43. [Rockywoods — 500 denier coated CORDURA](https://rockywoods.com/products/500-denier-coated-cordura-nylon-fabric)
 44. [Rockywoods — mil-spec 500 denier coated nylon](https://rockywoods.com/products/mil-spec-500-denier-coated-nylon-fabric-woodland-camo)
-45. [Extremtextil — Cordura 500den coated](https://www.extremtextil.de/en/cordura-500den-coated.html)
+45. [Extremtextil — Cordura 500den coated, archived copy](https://web.archive.org/web/20250126014647/https://www.extremtextil.de/en/cordura-500den-coated.html)
 46. [Ripstop by the Roll — 500D CORDURA MultiCam](https://ripstopbytheroll.com/products/500d-cordura-multicam)
 47. [Sailrite — CORDURA 500D MultiCam](https://www.sailrite.com/Cordura-500D-MultiCam-Original-60-Fabric)
 48. [Shelby Outdoor — Cordura 500D with DWR, PU coated](https://shelbyoutdoor.com/de/p103045/cordura-500d-with-dwr-pu-coated)
@@ -87,20 +87,20 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 54. [Bushwalk FAQ — Silicone vs PU vs acrylic proofing](https://faq.bushwalk.com/FAQ_SiliconeVsPU.htm)
 55. [Patagonia — DWR (durable water repellent)](https://www.patagonia.com/dwr-durable-water-repellent.html)
 56. [Mammut — The DWR dilemma](https://www.mammut.com/uk/en/stories-guides/waterproofing) — Mar 2023
-57. [Challenge Outdoor — EPX collection](https://www.challenge-outdoor.com/epx-collection) — undated
+57. [Challenge Outdoor — EPX collection](https://www.challengesailcloth.com/epx-collection-outdoor) — undated
 58. [SGS — California AB 1817 bans PFAS in apparel and textile products](https://www.sgs.com/en/news/2022/10/safeguards-12022-california-introduces-law-ab-1817-banning-pfas-on-apparel-and-textile-products) — Oct 2022
 59. [Beveridge & Diamond — New EU PFHxA limits take effect amid expanding PFAS rules for apparel and textiles](https://www.bdlaw.com/publications/new-eu-pfhxa-limits-take-effect-amid-expanding-pfas-rules-for-apparel-and-textiles/) — 7 Oct 2026
 60. [ALPAKA — Interview with Dimension-Polyant](https://alpakagear.com/blogs/news/interview-with-dimension-polyant) — 1 Aug 2022
 61. [Wikipedia — Scrim (material)](https://en.wikipedia.org/wiki/Scrim_(material))
 62. [X-Pac — X21](https://www.x-pac.com/product/x21/) — dated 11 Jun 2025
-63. [Challenge Outdoor — UltraWeave Collection (style specs)](https://www.challenge-outdoor.com/ultraweave-collection) — undated
+63. [Challenge Outdoor — UltraWeave Collection (style specs)](https://www.challengesailcloth.com/ultraweave-collection-outdoor) ([archived copy, May 2025, with the ULTRA 800X and 100 PSA tear and abrasion figures](https://web.archive.org/web/20250516185002/https://www.challenge-outdoor.com/ultraweave-collection)) — undated
 64. [Carryology — Challenge Sailcloth: the dawn of Ultra fabrics](https://www.carryology.com/materials/challenge-sailcloth-the-dawn-of-ultra-fabrics/) — 2 Nov 2022
 65. [Tom Bihn — What is X-Pac and why we're excited for it](https://www.tombihn.com/blogs/main/what-is-x-pac-and-why-were-excited-for-it) — 22 Nov 2022
 66. [Tom Bihn — Delamination: what it is and what to do](https://www.tombihn.com/blogs/main/delamination-what-it-is-and-what-to-do) — 6 Feb 2026
 67. [X-Pac — Care Instructions & FAQs](https://www.x-pac.com/care-instructions-faqs/) — page dated 14 Apr 2026
 68. [Challenge Outdoor — Sustainability](https://www.challenge-outdoor.com/sustainability) — undated
 69. [Arc'teryx — Alpha SL 30 Backpack](https://arcteryx.com/be/en/shop/alpha-sl-30-backpack-9660)
-70. [Extremtextil — X-Pac VX03](https://www.extremtextil.de/en/x-pac-vx03-backpack-laminate-140g-sqm/71230.SW)
+70. [Extremtextil — X-Pac VX03, archived copy](https://web.archive.org/web/20260807114025/https://www.extremtextil.de/en/x-pac-vx03-backpack-laminate-140g-sqm/71230.SW)
 71. [SectionHiker — Ultra fabrics for ultralight backpacking gear](https://sectionhiker.com/ultra-fabrics-for-ultralight-backpacking-gear-tents-packs-and-stuff-sacks/) — 2025, updated Jun 2026
 72. [Backpacking Light forum — X-Pac long term usage](https://backpackinglight.com/forums/topic/x-pac-long-term-usage) — 2017, maker and owner posts
 73. [Backpacking Light forum — Ultra 200 delamination after a PCT thru-hike](https://backpackinglight.com/forums/topic/yet-another-story-of-ultra-200-delamination-after-a-pct-thru) — Jan 2023, owner reports
@@ -121,7 +121,7 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 88. [RISE — Abrasion of textiles to SS-EN ISO 12947-2](https://www.ri.se/en/expertise-areas/services/abrasion-of-textiles-according-to-ss-en-iso-12947-2)
 89. [Testex — ASTM D4966 Martindale](https://www.testextextile.com/astm-d4966-abrasion-resistance-american-standard-martindale-method/) — 22 Aug 2025
 90. [ASTM D4157 — abrasion resistance, oscillatory cylinder (abstract)](https://store.astm.org/d4157-13r17.html)
-91. [Association for Contract Textiles — Performance guidelines: abrasion (PDF)](https://csi.nebraska.gov/sites/default/files/ac_abrasion_040519_knit.pdf) — Mar 2019
+91. [Association for Contract Textiles — Performance guidelines: abrasion (PDF), archived copy](https://web.archive.org/web/20220827190443/https://csi.nebraska.gov/sites/default/files/ac_abrasion_040519_knit.pdf) — Mar 2019
 92. [FibreGuard — Abrasion testing: Martindale and Wyzenbeek](https://fibreguard.com/sell/blog/abrasion-testing-for-performance-fabrics-explaining-martindale-and-wyzenbeek) — 7 Feb 2023
 93. [X-Pac — X42](https://www.x-pac.com/product/x42/) — dated 11 Jun 2025
 94. [AATCC TM127 — water resistance: hydrostatic pressure test](https://members.aatcc.org/store/tm127/535/) — full text paywalled

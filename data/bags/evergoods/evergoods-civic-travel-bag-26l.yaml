@@ -79,12 +79,11 @@ model:
   reviews:
   - source: evergoods-civic-travel-bag-26l
     covers: 'Pooled CIVIC Travel Bag page (20L/26L/35L, 516 reviews); visible reviews dated 2026-09-07 to 2026-11-15 include 20L, 35L, waxed canvas and X-Pac owners; many truncated. Discloses: Maker''s own review widget (Loox); a few reviews marked Verified; maker sells the bag.'
-    used_for:
-    - ctb26-pro-1-b
-    - ctb26-con-2
+    used_for: []
   - source: evergoods-civic-travel-bag-ultra
     covers: 'CIVIC Travel Bag 26L - ULTRA (Black Magic ULTRA 200X, $425); 7 owner reviews shown, dated 2026-09-02 to 2026-11-08; several truncated; Ray R.''s material not clear. Discloses: Maker''s own review widget (Loox); one review marked Verified (Ron L.); maker sells the bag; star ratings not visible in captured text.'
     used_for:
+    - ctb26-pro-3
     - ctb26-pro-2
     - ctb26-con-5
     - ctb26-con-6
@@ -107,6 +106,7 @@ model:
     used_for:
     - ctb26-pro-1
     - ctb26-pro-6
+    - ctb26-con-7
   - source: mukama-evergoods-civic-travel-bag-26-l-ultra
     covers: 'CTB26 26L ULTRA (Black Magic ULTRA 200X); one Judge.me review by Andrew M. (GB), marked Verified, ''5 days ago'' (about 2026-11-12). Discloses: Retailer selling the bag ($516 incl. US tariffs); review marked Verified; nothing on samples or sponsorship.'
     used_for:
@@ -121,7 +121,7 @@ model:
     covers: 'CTB26 26L mainline 2023 nylon release (not ULTRA) after 2-3 weeks of use; compared with his Civic Half Zip 26; says the CTB fabric is thinner. Uploaded 2023-05-29. Discloses: Description only says 3 weeks of use; no affiliate links, sample or sponsorship statement.'
     used_for:
     - ctb26-pro-2
-  sourcing: Based on owner reviews on Evergoods' site for both the ULTRA and the 420D nylon versions, owner reviews at Mukama and Rushfaster, reviews of the 420D nylon version from Nomads Nation and Pack Hacker, video reviews from Danny Packs and Ryan Bowman, and Evergoods' own pages.
+  sourcing: Based on owner reviews of the ULTRA version on Evergoods' site, owner reviews at Mukama and Rushfaster, reviews of the 420D nylon version from Nomads Nation and Pack Hacker, video reviews from Danny Packs and Ryan Bowman, and Evergoods' own pages.
   pitch:
     text: Evergoods calls it the most advanced version of its travel backpack. The CTB26 layout in a lighter, waterproof ULTRA 200X shell with a white lining, as a limited edition.
     basis: ours
@@ -593,30 +593,34 @@ claims:
   kind: con
   text: Can feel big for everyday carry on a smaller frame.
   voice: reviewers
-  support: one review
+  support: one review and one owner review
   scope: design
   basis: sibling
   sources:
+  - rushfaster-reviews-io-evergoods-ctb26
   - danny-packs-video-evergoods-ctb26-revisited
   observed_on: []
   from_build:
-    label: From a review of the X-Pac version
-    generation: Same design; predates the ULTRA build
+    label: From an X-Pac version review and an owner of an earlier version
+    generation: Same design; both predate the ULTRA build
     size: Same, 26L
-    fabric: X-Pac
+    fabric: X-Pac (Danny Packs), not stated (Rushfaster owner)
     found: How big the bag wears comes from its size and shape, which the ULTRA build shares; no ULTRA owner has said it yet.
     decided: '2026-11-17'
   status: approved
   source_notes:
+  - source: rushfaster-reviews-io-evergoods-ctb26
+    version: earlier version
+    about: earlier CTB26 build, fabric not stated (reviews posted before the ULTRA build); verified-buyer reviews on a retailer's review page
   - source: danny-packs-video-evergoods-ctb26-revisited
     version: X-Pac version
     about: X-Pac build (Carryology Phoenix 2 collaboration), same design; affiliate links, no sample statement
   evidence:
     status: supported
-    note: 'Confirmed quotes. Danny Packs: "feel maybe a little bit big for EDC depending on your height"'
+    note: 'Confirmed quotes. Rushfaster: "if they have a smaller frame, and they find it too big"; Danny Packs: "feel maybe a little bit big for EDC depending on your height"'
     checked: '2026-11-17'
-    method: Research subagent found the sources; a separate checking subagent re-opened each one and confirmed the quotes.
-  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''yes''). research/reviews-2026-11-17/merged/ctb26.json point 13. 15 Dec 2026: the Rushfaster owner review is no longer cited here, because its page returned 403 that day. Anish approved this edit on 15 Dec 2026.'
+    method: Research subagent found the sources; a separate checking subagent re-opened each one and confirmed the quotes. Claude opened the Rushfaster page again through Firecrawl on 15 Dec 2026.
+  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''yes''). research/reviews-2026-11-17/merged/ctb26.json point 13. 15 Dec 2026: Rushfaster page opened again and the quote confirmed.'
   added_in: reviews-2026-11-17
 computed: []
 legacy:

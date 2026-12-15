@@ -42,14 +42,14 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 13. [DSM — Dyneema SK75 technical brochure (hosted by Pelican Rope)](https://pelicanrope.com/content/PDFs/DyneemaSK75_Tech_Sheet.pdf) — undated
 14. [CAMEO (MFA Boston) — Nylon fiber](https://cameo.mfa.org/wiki/Nylon_fiber)
 15. [Carryology — The fascinating history and science behind backpack textiles](https://www.carryology.com/liking/industry/the-fascinating-history-and-science-behind-backpack-textiles/) — 23 Mar 2026
-16. [CORDURA — Classic fabric](https://cordura.com/classic-fabric)
+16. [CORDURA — Classic fabric](https://cordura.com/classicfabric) ([archived copy of CORDURA Classic, Jul 2026](https://web.archive.org/web/20260719220302/https://cordura.com/classic-fabric))
 17. [Carryology — Ballistic nylon vs CORDURA](https://www.carryology.com/insights/insights-1/ballistic-nylon-vs-cordura-heavy-duty-durable-fabrics/) — 9 Aug 2017
-18. [CORDURA — Ballistic tech sheet (PDF)](https://cordura.com/getmedia/469b3fb0-8e8a-4c16-9d52-f5d1f5fb698d/COR01549_CORDURA_Tech_Sheet_Ballistic_PRINT.pdf) — © 2022
-19. [CORDURA — Lite tech sheet (PDF)](https://cordura.com/getmedia/4f1d0baa-9ec7-493a-aa68-1f1c59b0d890/COR01652_CORDURA_Tech_Sheet_Lite_PRINT.pdf) — © 2022
+18. [CORDURA — Ballistic tech sheet (PDF), archived copy](https://web.archive.org/web/20220816164053/https://cordura.com/getmedia/469b3fb0-8e8a-4c16-9d52-f5d1f5fb698d/COR01549_CORDURA_Tech_Sheet_Ballistic_PRINT.pdf) — © 2022
+19. [CORDURA — Lite tech sheet (PDF), archived copy](https://web.archive.org/web/20230804095630/https://cordura.com/getmedia/4f1d0baa-9ec7-493a-aa68-1f1c59b0d890/COR01652_CORDURA_Tech_Sheet_Lite_PRINT.pdf) — © 2022
 20. [Rockywoods — What is CORDURA fabric](https://rockywoods.com/pages/what-is-cordura%C2%AE-fabric-and-how-durable-is-it)
 21. [Ripstop by the Roll — 210D ROBIC ripstop nylon](https://ripstopbytheroll.com/products/210d-robic-ripstop-nylon)
 22. [Rockywoods — 500 denier coated CORDURA](https://rockywoods.com/products/500-denier-coated-cordura-nylon-fabric)
-23. [Extremtextil — Cordura 500den coated](https://www.extremtextil.de/en/cordura-500den-coated.html)
+23. [Extremtextil — Cordura 500den coated, archived copy](https://web.archive.org/web/20250126014647/https://www.extremtextil.de/en/cordura-500den-coated.html)
 24. [Ripstop by the Roll — 500D CORDURA MultiCam](https://ripstopbytheroll.com/products/500d-cordura-multicam)
 25. [Ennis Fabrics — Cordura 1000](https://ennisfabrics.com/products/cordura-1000)
 26. [Rockywoods — What is 500D Cordura](https://rockywoods.com/blogs/guides/what-is-500d-cordura-and-why-is-it-so-popular)
@@ -58,7 +58,7 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 29. [Milspecmonkey — Materials](https://milspecmonkey.com/index.php/customize/materials)
 30. [CORDURA — FAQ](https://cordura.com/FAQ)
 31. [CORDURA — About](https://cordura.com/about)
-32. [CORDURA — re/cor fabric](https://cordura.com/re-cor-fabric)
+32. [CORDURA — re/cor fabric, archived copy](https://web.archive.org/web/20260830003136/https://cordura.com/re-cor-fabric)
 33. [Wikipedia — Cordura](https://en.wikipedia.org/wiki/Cordura)
 34. [INVISTA — advances CORDURA brand and nylon business](https://www.invista.com/news/invista-advances-cordura-brand-and-nylon-business-to-meet-evolving-customer-needs) — 29 Jul 2025
 35. [CORDURA — home page](https://www.cordura.com/) — © 2026 INVISTA

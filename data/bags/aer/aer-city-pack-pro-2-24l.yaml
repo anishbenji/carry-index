@@ -89,8 +89,7 @@ model:
     - cpp2-con-5
   - source: pack-hacker-city-pack-pro-2
     covers: 'City Pack Pro 2 24L, 1680D CORDURA ballistic nylon, black; usage timeline covers initial use and 2 weeks; by Kristyne Defever, published 2025-03-10, updated 2026-09-22. Discloses: Reader-supported, may earn affiliate commission; Check Price links are affiliate (awin). Nothing stated about whether the bag was a sample.'
-    used_for:
-    - cpp2-con-6
+    used_for: []
   - source: t3-i-tested-5-of-the-best-high-end-edc-backpack
     covers: 'Group test section ''Best for structure'': City Pack Pro 2 24L in EcoPak, brown; author Max Freeman-Mills. Page title now says 6 backpacks (updated 2026-10-19). Discloses: Author says Aer offered to send one to test; site may earn affiliate commission; affiliate links in section.'
     used_for:
@@ -116,7 +115,6 @@ model:
     covers: 'City Pack Pro 2 24L (''2025 version''); fabric not stated in the video, weight given as 2.8-2.9 lb, consistent with the nylon version; daily-use owner; reviewer about 6ft, long torso. Discloses: Owner post: bought it himself from a New York retailer with a 10-15% discount code. No sponsorship or affiliate statement.'
     used_for:
     - cpp2-pro-2
-    - cpp2-con-6
   - source: aidil-azeman-video-aer-city-pack-pro-2-x-pac-24l
     covers: 'City Pack Pro 2 24L X-Pac; owner who had just received it and carried it about twice; rode a motorcycle in rain with it. Discloses: Owner post, his first bag review. Nothing on samples or affiliate links.'
     used_for:
@@ -124,7 +122,7 @@ model:
   - source: rei-aer-city-pack-pro-2-24-l
     covers: 'REI listing for City Pack Pro 2 24L, 1,680-denier CORDURA version; one customer review (Frank78, 5 stars, 1 month ago); item listed as not available/pre-order. Discloses: Retailer customer review; nothing on samples.'
     used_for: []
-  sourcing: Based on Stranded Variable's review of this version, reviews of other City Pack Pro 2 versions from Pack Hacker and T3, four video reviews of other versions, plus Aer's own pages.
+  sourcing: Based on Stranded Variable's review of this version, T3's review of another City Pack Pro 2 version, four video reviews of other versions, plus Aer's own pages.
   pitch:
     text: The largest in Aer's iconic City Pack line, for commuting with a laptop and a full day's kit. It also works as a small travel bag or alongside a suitcase.
     basis: ours

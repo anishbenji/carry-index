@@ -41,7 +41,7 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 13. [Farooq et al. — dyeing UHMWPE fibre, Mehran Univ. Res. J. Eng. Tech. 40(4)](https://publications.muet.edu.pk/index.php/muetrj/article/view/2283) — 2021
 14. [Backpacking Light forum — Bonding to woven UHMWPE fabric](https://backpackinglight.com/forums/topic/bonding-to-woven-uhmwpe-fabric-aka-a-real-pita/) — Jan 2023
 15. [Extremtextil — ULTRA TEN X](https://www.extremtextil.de/en/ultra-ten-x-backpack-laminate-with-uhmwpe-99-sqm/73200)
-16. [Challenge Outdoor — UltraWeave Collection (style specs)](https://www.challenge-outdoor.com/ultraweave-collection) — undated
+16. [Challenge Outdoor — UltraWeave Collection (style specs)](https://www.challengesailcloth.com/ultraweave-collection-outdoor) ([archived copy, May 2025, with the ULTRA 800X and 100 PSA tear and abrasion figures](https://web.archive.org/web/20250516185002/https://www.challenge-outdoor.com/ultraweave-collection)) — undated
 17. [Dyneema — About us](https://www.dyneema.com/experience-more/about-us)
 18. [Dyneema — home page](https://www.dyneema.com/) — ©2025 Avient
 19. [X-Pac — UX10](https://www.x-pac.com/product/ux10/) — dated 20 May 2026
