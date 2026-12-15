@@ -189,8 +189,15 @@
   fill: var(--s);
   stroke-width: 1.75px;
 }
+/* Dark parts the photo shows as solid, such as a buckle's gap or a cord's knot. */
+.up .f {
+  fill: var(--in);
+}
 .line a:hover path {
   stroke: var(--t);
+}
+.line a:hover .f {
+  fill: var(--t);
 }
 .line li:first-child > a > .up:before {
   position: absolute;
