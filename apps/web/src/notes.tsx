@@ -164,6 +164,9 @@ function ArticleView(props: { article: Article; sheets: Sheet[] }) {
         </Show>
         <nav class="toc" aria-label="On this page">
           <For each={article.toc}>{(entry) => <a href={`#${entry.id}`}>{entry.text}</a>}</For>
+          <Show when={article.bags || article.sheet.path === fabricPath("uhmwpe")}>
+            <a href="#fabric-bags">Bags in {article.title}</a>
+          </Show>
           <a href={ownSources ? "#sources" : `${article.sourcesPath}#${HUB_SOURCES_ID}`}>Sources</a>
         </nav>
       </header>
@@ -177,9 +180,12 @@ function ArticleView(props: { article: Article; sheets: Sheet[] }) {
         )}
       </Show>
       <Show when={article.sheet.path === fabricPath("uhmwpe")}>
-        <p>
-          The <a href={UHMWPE_PATH}>UHMWPE backpacks</a> list shows every bag on this site made in these fabrics.
-        </p>
+        <section class="part">
+          <h2 id="fabric-bags">Bags in {article.title}</h2>
+          <p>
+            The <a href={UHMWPE_PATH}>UHMWPE backpacks</a> list shows every bag on this site made in these fabrics.
+          </p>
+        </section>
       </Show>
       <h2 id="sources">Where the numbers come from</h2>
       <Show
