@@ -1085,11 +1085,10 @@ test("on a narrow phone a weight's note leaves the weight column in view, in bot
 
 test("the maker column shows the maker name", { tag: "@light" }, async ({ page }) => {
   await page.goto(LISTING);
-  const maker = page
-    .locator('.table-scroll tbody tr[data-maker="Db Journey"] td[data-sort-value="Db Journey"]')
-    .first();
+  const maker = page.locator('.table-scroll tbody tr[data-maker="Db Journey"] td:nth-child(7)').first();
   await expect(maker).toBeVisible();
   await expect(maker).toHaveText("Db Journey");
+  expect(await maker.getAttribute("data-sort-value")).toBeNull();
 });
 
 test("on a phone, tabbing to a model link under the held header scrolls it clear (WCAG 2.4.11)", {

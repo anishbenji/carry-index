@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { buildSwitchCss } from "../src/build-switch.ts";
 import { fabricNotePath } from "../src/listing-view.ts";
 import { BagPage, FAMILIES, ListingPage } from "../src/pages.tsx";
+import { modelSummary } from "../src/view.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
 function mount(view: () => JSX.Element): { root: HTMLElement; done: () => void } {
@@ -342,10 +343,15 @@ describe("a multi-build card", () => {
         ["2", "50 cm"],
       ]);
       expect(texts(draw?.querySelectorAll(".dw") ?? [])).toEqual(["28 cm30 cm", "13 cm deep20 cm deep", "28 cm30 cm"]);
-      expect(draw?.querySelector('.dh [data-unit="mm"]')?.getAttribute("data-v")).toBe("457");
+      const model = CATALOGUE.models.find((m) => m.slug === "example-pack-30l");
+      if (!model) throw new Error("Missing drawing fixture");
+      const sizes = modelSummary(model).versions.map((build) => build.dimensionsMm);
+      expect(sizes[0]?.height).toBe(457);
+      expect(draw?.querySelector('.dh [data-unit="mm"]')?.getAttribute("data-i")).toBe("18\u202fin");
       const height = Number(draw?.querySelector(".dh svg")?.getAttribute("height"));
-      const widths = [...(draw?.querySelectorAll(".view-front .dw [data-bp]") ?? [])].map((label) => {
-        const mm = Number(label.querySelector("[data-v]")?.getAttribute("data-v"));
+      const widths = [...(draw?.querySelectorAll(".view-front .dw [data-bp]") ?? [])].map((label, index) => {
+        const mm = sizes[index]?.width;
+        if (!mm) throw new Error("Missing fixture width");
         return Number(label.querySelector("svg")?.getAttribute("width")) - (mm * height) / 457;
       });
       expect(widths).toHaveLength(2);

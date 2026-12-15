@@ -32,9 +32,12 @@ test("the comparison table's sort buttons are there before the island loads, and
   await expect(page.locator("#table [data-table-status]")).toHaveText("Sorted by Model, ascending.");
   expect(await sortStates(page)).toEqual([["name", "ascending"]]);
   await expect(page.locator("[data-listing-status]")).toHaveText("");
-  const names = await table
-    .locator("tbody th[scope='row']")
-    .evaluateAll((ths) => ths.map((th) => th.getAttribute("data-sort-value") ?? ""));
+  const rows = table.locator("tbody th[scope='row']");
+  const names = await rows.locator("a").allTextContents();
+  expect(names.length).toBeGreaterThan(1);
+  expect(
+    await rows.evaluateAll((ths) => ths.map((th) => th.getAttribute("data-sort-value") ?? th.textContent)),
+  ).toEqual(names);
   expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
 
   const results = await new AxeBuilder({ page }).include("#table").withTags(AXE_TAGS).analyze();

@@ -2,6 +2,8 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { BODY_BOXES, DRAWINGS } from "../apps/web/src/drawings.ts";
+import { curlyQuotes } from "../apps/web/src/markdown.ts";
+import { exportedModels } from "./drawing-catalogue.ts";
 import { drawingPaint, paintedPixel } from "./drawing-paint.ts";
 import { PHOTO_PAGE, syntheticGallery } from "./photos-fixture.ts";
 import { gotoReady, oneColumn, watch } from "./ready.ts";
@@ -418,14 +420,23 @@ test("every live bag captions drawings by view without repeating its name", { ta
     );
     const selected = page.locator(".bsw input:checked");
     const version = (await selected.count()) ? await selected.inputValue() : "1";
-    const photos = await page.locator(`.photos li[data-pv~="${version}"]`).evaluateAll((tiles) =>
-      tiles.map((tile) => {
-        const caption = tile.querySelector("a")?.dataset.caption;
-        const credit = tile.querySelector("[data-photo-credit]")?.textContent;
-        if (!caption || !credit) throw new Error("Missing photo caption or credit");
-        return `${caption} · ${credit}`;
-      }),
+    const catalogue = exportedModels().find((model) => model.slug === slug)?.photos ?? [];
+    const tiles = await page.locator(`.photos li[data-pv~="${version}"]`).evaluateAll((tiles) =>
+      tiles.map((tile) => ({
+        path: tile.querySelector("a")?.getAttribute("href"),
+        caption: tile.querySelector("a")?.getAttribute("data-caption"),
+        alt: tile.querySelector("img")?.alt,
+        credit: tile.querySelector("[data-photo-credit]")?.textContent,
+      })),
     );
+    const photos = tiles.map((tile) => {
+      const photo = catalogue.find((p) => p.paths.webp_large === tile.path);
+      if (!photo || !tile.credit) throw new Error("Missing photo or credit");
+      const caption = curlyQuotes(photo.viewer_caption);
+      expect(tile.alt).toBe(curlyQuotes(photo.alt));
+      expect(tile.caption).toBe(caption === tile.alt ? null : caption);
+      return `${caption} · ${tile.credit}`;
+    });
     await opening.click();
     const captions = await page.locator(".viewer figcaption").allTextContents();
     expect(captions, slug).toHaveLength(4 + photos.length);

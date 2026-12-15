@@ -1,5 +1,5 @@
 /**
- * Pure unit conversion and formatting for `<span data-unit="g|mm|gpl" data-v="<number>">` measurements, run when the
+ * Pure unit conversion and formatting for `<span data-unit="g|mm|gpl">` measurements, run when the
  * pages are built: each span carries its imperial text in `data-i`, and the boot snippet and controls script only
  * swap the text (docs/units.md). Rule 1 (a maker's own imperial figure, shown as printed) and rule 2 (ours, marked
  * converted) need the publish export's `imperialWeight` and `dimensionsInches`; `formatImperial` converts a metric
@@ -36,7 +36,7 @@ export function parseUnit(raw: string | null | undefined): MeasureUnit | null {
   return raw === "g" || raw === "mm" || raw === "gpl" ? raw : null;
 }
 
-/** Parses a non-negative finite canonical `data-v` number string; rejects empty, negative, or non-numeric strings. */
+/** Parses a non-negative finite canonical number string; rejects empty, negative, or non-numeric strings. */
 export function parseCanonicalValue(raw: string | null | undefined): number | null {
   if (!raw || !CANONICAL_NUMBER.test(raw)) return null;
   const value = Number(raw);

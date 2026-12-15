@@ -6,22 +6,20 @@ import type { Range } from "./view.ts";
 import { formatGramsPerLitre } from "./view.ts";
 
 /*
- * Measurements: one span per number, the canonical value in data-v, the metric text inside and the imperial text in
- * data-i (the scripts slice's markup contract; the boot snippet and controls script swap the two). The imperial text
- * is worked out here, at build time: the maker's own figure where the export carries one (docs/units.md, rule 1),
- * passed in as `imperial`, else a conversion of the metric figure. Volume is the exception: it reads in litres in
- * both unit systems (rule 5), so its span has no data-unit and no data-i.
+ * The boot snippet and controls swap the metric text inside each span with the imperial text in data-i.
+ * Use the maker's own imperial figure when the export carries one (docs/units.md, rule 1), otherwise convert
+ * the metric figure at build time. Volume stays in litres in both systems (rule 5), so it needs neither attribute.
  */
 
 /** A weight in grams; `imperial` is its imperial text when the maker's own figure gives it. */
 export const Weight = (props: { g: number; imperial?: string | undefined }) => (
-  <span data-unit="g" data-v={String(props.g)} data-i={props.imperial ?? formatImperial("g", props.g)}>
+  <span data-unit="g" data-i={props.imperial ?? formatImperial("g", props.g)}>
     {formatGrams(props.g)}
   </span>
 );
 export const Litres = (props: { l: number }) => <span class="litres">{formatCapacity(props.l)}</span>;
 export const PerLitre = (props: { v: number }) => (
-  <span data-unit="gpl" data-v={props.v.toFixed(1)} data-i={formatImperial("gpl", props.v)}>
+  <span data-unit="gpl" data-i={formatImperial("gpl", props.v)}>
     {formatGramsPerLitre(props.v)}
   </span>
 );
@@ -30,7 +28,7 @@ export const PerLitre = (props: { v: number }) => (
  * `imperial` is its imperial text when the maker's own inches give it.
  */
 export const Length = (props: { mm: number; converted: boolean; imperial?: string | undefined }) => (
-  <span data-unit="mm" data-v={String(props.mm)} data-i={props.imperial ?? formatImperial("mm", props.mm)}>
+  <span data-unit="mm" data-i={props.imperial ?? formatImperial("mm", props.mm)}>
     {formatCm(props.mm, props.converted)}
   </span>
 );
@@ -83,7 +81,7 @@ export function ByUnits(props: { metric: string; imperial: string }) {
  * lists the ends the other way round. `sep` is a word to join the ends with in place of the en dash.
  */
 export function PerLitreRange(props: { range: Range; sep?: string }) {
-  // `data-v` carries one decimal; the imperial figure is worked from it, as the scripts work a single one.
+  // Convert the displayed one-decimal endpoints so the two ranges agree.
   const imperial = (v: number) => formatImperial("gpl", Number(v.toFixed(1)));
   return (
     <Show when={props.range[0] !== props.range[1]} fallback={<PerLitre v={props.range[0]} />}>

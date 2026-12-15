@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { BODY_CENTRES, DRAWINGS } from "../apps/web/src/drawings.ts";
+import { formatCm } from "../apps/web/src/listing-view.ts";
+import { modelSummary } from "../apps/web/src/view.ts";
+import { exportedModels } from "./drawing-catalogue.ts";
 import { gotoReady, oneColumn } from "./ready.ts";
 
 const CENTRES = Object.fromEntries(
@@ -9,7 +12,15 @@ const CENTRES = Object.fromEntries(
   ]),
 );
 
-function lines(centres: typeof CENTRES) {
+// A converted label can round to a whole centimetre. The line still uses the exact millimetres.
+const SIZES = Object.fromEntries(
+  exportedModels().map((model) => {
+    const build = modelSummary(model).versions[0];
+    return [model.slug, { mm: build.dimensionsMm, converted: build.converted.dimensions }];
+  }),
+);
+
+function lines({ centres, sizes }: { centres: typeof CENTRES; sizes: typeof SIZES }) {
   return [...document.querySelectorAll(".draw .dw")]
     .filter((rule) => rule.checkVisibility())
     .map((rule) => {
@@ -19,11 +30,13 @@ function lines(centres: typeof CENTRES) {
       const height = draw?.querySelector(".dh");
       const heights = [...(draw?.querySelectorAll(".dh") ?? [])].map((el) => el.getBoundingClientRect().height);
       const line = rule.querySelector(":scope span svg")?.getBoundingClientRect();
-      const text = rule.querySelector("[data-v]");
+      const text = rule.querySelector('[data-unit="mm"]');
       if (!draw || !view || !image || !height || !line || !text) throw Error("Incomplete drawing");
       const name = /-sketch-(\w+)\.svg\?v=[0-9a-f]{6}$/.exec(image.getAttribute("src") ?? "")?.[1] ?? "";
       const slug = rule.closest("[data-model]")?.getAttribute("data-model") ?? location.pathname.split("/").pop() ?? "";
-      const mm = (el: Element | null | undefined) => Number(el?.getAttribute("data-v"));
+      const mm = sizes[slug]?.mm;
+      if (!mm) throw Error(`Missing dimensions for ${slug}`);
+      const length = name === "side" ? mm.depth : mm.width;
       const label = document.createRange();
       label.selectNodeContents(text.parentElement as Element);
       label.setStartBefore(text);
@@ -34,7 +47,7 @@ function lines(centres: typeof CENTRES) {
         .flatMap((el) => {
           const words = document.createRange();
           words.selectNodeContents(el);
-          const value = el.querySelector("[data-v]");
+          const value = el.querySelector('[data-unit="mm"]');
           if (value?.parentElement) {
             words.selectNodeContents(value.parentElement);
             words.setStartBefore(value);
@@ -42,11 +55,13 @@ function lines(centres: typeof CENTRES) {
           const drawn = el.matches(".dh") ? [el] : [...el.querySelectorAll("svg")];
           return [words, ...drawn].map((part) => part.getBoundingClientRect());
         });
-      const scale = Math.max(...heights) / mm(height.querySelector("[data-v]"));
+      const scale = Math.max(...heights) / mm.height;
       return {
         slug,
         view: name,
-        length: line.width - mm(text) * scale,
+        heightText: height.querySelector('[data-unit="mm"]')?.textContent,
+        lengthText: text.textContent,
+        length: line.width - length * scale,
         centre: line.left + line.width / 2 - (box.left + box.width * (centres[slug]?.[name] ?? Number.NaN)),
         label: words.left + words.width / 2 - (line.left + line.width / 2),
         rows: words.height / Number.parseFloat(getComputedStyle(rule).lineHeight),
@@ -67,6 +82,12 @@ type Line = ReturnType<typeof lines>[number];
 function check(found: readonly Line[], context: string) {
   for (const line of found) {
     const at = `${context} ${line.slug} ${line.view}`;
+    const size = SIZES[line.slug];
+    if (!size?.mm) throw Error(`Missing dimensions for ${at}`);
+    expect.soft(line.heightText, at).toBe(formatCm(size.mm.height, size.converted));
+    expect
+      .soft(line.lengthText, at)
+      .toBe(formatCm(line.view === "side" ? size.mm.depth : size.mm.width, size.converted));
     expect.soft(Math.abs(line.length), `${at}: length`).toBeLessThanOrEqual(1);
     expect.soft(Math.abs(line.centre), `${at}: under the body`).toBeLessThanOrEqual(1);
     expect.soft(Math.abs(line.label), `${at}: label under its line`).toBeLessThanOrEqual(1);
@@ -87,7 +108,7 @@ test(
       await gotoReady(page, path);
       for (const media of ["screen", "print"] as const) {
         await page.emulateMedia({ media });
-        const found = await page.evaluate(lines, CENTRES);
+        const found = await page.evaluate(lines, { centres: CENTRES, sizes: SIZES });
         const bags = new Set(found.map((line) => line.slug));
         if (path === "/backpacks") expect(bags).toEqual(slugs);
         expect(found).toHaveLength(bags.size * 3);
@@ -105,7 +126,7 @@ test(
         : ([[null, ["front", "side", "back"]]] as const);
       for (const [back, views] of states) {
         if (back !== null) await page.getByRole("checkbox", { name: /Back & ¾ views/ }).setChecked(back);
-        const found = await page.evaluate(lines, CENTRES);
+        const found = await page.evaluate(lines, { centres: CENTRES, sizes: SIZES });
         expect(found.map((line) => line.view)).toEqual(views);
         check(found, "bag page");
       }

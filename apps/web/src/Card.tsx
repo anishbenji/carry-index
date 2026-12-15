@@ -1293,9 +1293,9 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
               {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role from a list styled with list-style: none (G4). */}
               <ul class="photos" role="list">
                 <For each={gallery.tiles}>
-                  {({ photo, versions, first, note }) => (
+                  {({ photo, alt, caption, versions, first, note }) => (
                     <li class={photoClass(photo.trim)} data-pv={versions} data-first={first}>
-                      <a href={photo.paths.webp_large} data-viewer="" data-caption={curlyQuotes(photo.viewer_caption)}>
+                      <a href={photo.paths.webp_large} data-viewer="" data-caption={caption}>
                         <picture>
                           <source
                             type="image/avif"
@@ -1310,7 +1310,7 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
                             height="640"
                             loading="lazy"
                             decoding="async"
-                            alt={curlyQuotes(photo.alt)}
+                            alt={alt}
                           />
                         </picture>
                         {photo.tile_label ? (
