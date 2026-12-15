@@ -145,17 +145,17 @@ describe("IDIOM_RULES", () => {
 describe("shapeBreaches: the linear-shape guard itself", () => {
   it.each([
     ["a bounded repeat of a group holding a bounded repeat", String.raw`(?:\w{1,20} ){1,20}`],
-    ["a bounded repeat of a bounded repeat", String.raw`(?:.{1,40}){1,40}`],
+    ["a bounded repeat of a bounded repeat", "(?:.{1,40}){1,40}"],
     ["an escaped backslash, then a repeat", String.raw`a\\+b`],
-    ["a group repeated with +", String.raw`(?:ab)+`],
-    ["a group repeated with *", String.raw`(ab)*`],
-    ["a group repeated a fixed number of times", String.raw`(?:ab){2}`],
-    ["two bounded gaps in one branch", String.raw`a.{1,40}b.{1,40}c`],
-    ["two bounded gaps, one inside a group", String.raw`a.{1,40}(?:b[^.]{1,9})c`],
+    ["a group repeated with +", "(?:ab)+"],
+    ["a group repeated with *", "(ab)*"],
+    ["a group repeated a fixed number of times", "(?:ab){2}"],
+    ["two bounded gaps in one branch", "a.{1,40}b.{1,40}c"],
+    ["two bounded gaps, one inside a group", "a.{1,40}(?:b[^.]{1,9})c"],
     ["a star", String.raw`a\w*`],
     ["a plus other than \\s+", String.raw`a\d+`],
-    ["a lazy star", String.raw`a.*?b`],
-    ["an open-ended repeat", String.raw`a.{2,}`],
+    ["a lazy star", "a.*?b"],
+    ["an open-ended repeat", "a.{2,}"],
   ])("refuses %s", (_, source) => {
     expect(shapeBreaches(source)).not.toEqual([]);
   });
@@ -163,11 +163,11 @@ describe("shapeBreaches: the linear-shape guard itself", () => {
   it.each([
     ["an escaped plus", String.raw`a\+b`],
     ["an escaped star and brace", String.raw`a\*\{1,\}`],
-    ["a plus inside a character class", String.raw`a[+*]b`],
+    ["a plus inside a character class", "a[+*]b"],
     ["\\s+", String.raw`\?\s+(?:Yes|No)`],
-    ["an optional group", String.raw`elevat(?:e[sd]?|ing)`],
-    ["one bounded gap in each of two branches", String.raw`a.{1,40}b|c.{1,40}d`],
-    ["one bounded gap in each branch of a group", String.raw`(?:a.{1,9}|b.{1,9})c`],
+    ["an optional group", "elevat(?:e[sd]?|ing)"],
+    ["one bounded gap in each of two branches", "a.{1,40}b|c.{1,40}d"],
+    ["one bounded gap in each branch of a group", "(?:a.{1,9}|b.{1,9})c"],
     ["a fixed count", String.raw`\bUltra\d{3}`],
     ["lookarounds", String.raw`(?<=^|\s)a(?=[.!?;]|$)(?<!b)(?!c)`],
   ])("accepts %s", (_, source) => {

@@ -123,8 +123,8 @@ it("refuses conflicting full hashes before requesting a shared path", async () =
   expect(
     (
       await check(origin, [
-        photo({ sha256: "12345678" + "a".repeat(56) }),
-        photo({ sha256: "12345678" + "b".repeat(56) }),
+        photo({ sha256: `12345678${"a".repeat(56)}` }),
+        photo({ sha256: `12345678${"b".repeat(56)}` }),
       ])
     ).join(),
   ).toContain("conflicting");
