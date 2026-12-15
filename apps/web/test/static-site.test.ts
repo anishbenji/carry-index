@@ -424,7 +424,7 @@ describe("staticSite", () => {
         [...li.querySelectorAll("a")].map((a) => a.getAttribute("href")),
       ]),
     ).toEqual([["Db Journey: Weigh Lighter Hugger 30L", ["/bags/db-weigh-lighter-hugger-30l"]]]);
-    const line = "Every UHMWPE backpack on this site is listed by fabric.";
+    const line = "The UHMWPE backpacks list shows every bag on this site made in these fabrics.";
     for (const id of ["nylon", "polyester", "x-pac", "ecopak", "uhmwpe", "ultra", "graflyte", "dcf", "compare"]) {
       const doc = parse(`fabrics/${id}.html`);
       expect(doc.querySelector("h2#fabric-bags") !== null, id).toBe(id === "graflyte");

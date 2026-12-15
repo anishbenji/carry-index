@@ -178,7 +178,7 @@ function ArticleView(props: { article: Article; sheets: Sheet[] }) {
       </Show>
       <Show when={article.sheet.path === fabricPath("uhmwpe")}>
         <p>
-          Every <a href={UHMWPE_PATH}>UHMWPE backpack</a> on this site is listed by fabric.
+          The <a href={UHMWPE_PATH}>UHMWPE backpacks</a> list shows every bag on this site made in these fabrics.
         </p>
       </Show>
       <h2 id="sources">Where the numbers come from</h2>
