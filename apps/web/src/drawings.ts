@@ -38,8 +38,8 @@ export interface Drawing {
   width: number;
   height: number;
   /**
-   * The body correction (`bodyScale`): how much taller than the shared height this view is drawn so its body matches
-   * the side view's. Absent for a view drawn as is.
+   * How much taller than the published height this view is drawn, so that the side view's body is that height (D325)
+   * and, with the body correction (`bodyScale`), this view's matches it. Absent for a view drawn as is.
    */
   scale?: number;
   /**
@@ -210,16 +210,18 @@ export function checkBodyCentre(
 }
 
 /**
- * The views drawn taller or shorter by their body factor (`bodyScale`), as the owner approved on 29 Nov 2026: 13 views,
- * the 11 that differ from their side view by 2 % or more, plus the CT21 Plus front (1.6 % since its redraw, approved 7 Dec 2026) and
- * the CT15 Lite front (1.9 %; the CT15 Plus front's drawing). Every other boxed view agrees within 2 % and keeps its size.
+ * The views drawn taller or shorter by their body factor (`bodyScale`): every boxed view whose body differs from its
+ * side view's by 1 % or more, so that the height line beside it covers its body (D325). The others keep the side's,
+ * but for the Civic Travel Bag's back, which stays listed at 0.3 %.
  * The City Pack Pro 2's front and back left the list with their redraw of Dec 2026 (0.8 % and 0.4 %).
  * A view listed here must have a box in `BODY_BOXES`, or the build stops.
  */
 export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
-  cicada: ["back"], // 4.1 % since the redraw of Dec 2026.
-  ct15l: ["front"],
-  ct15p: ["front"],
+  cicada: ["front", "back"], // 1.1 % and 4.1 % since the redraw of Dec 2026.
+  cp2: ["front"], // 1.2 %.
+  "cpp2-20": ["back"], // 1.9 %.
+  ct15l: ["front", "back"],
+  ct15p: ["front", "back"],
   ct21l: ["back"],
   ct21p: ["front", "back"],
   ctb26: ["front", "back"],
@@ -228,7 +230,7 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   edx: ["back"], // 5.4 % since the redraw of Dec 2026.
   mmtm: ["back"], // 2.2 %, with the bag on 7 Dec 2026.
   slite: ["front"],
-  slited: ["back"], // 5.0 % since the redraw of Dec 2026.
+  slited: ["front", "back"], // 1.7 % and 5.0 % since the redraw of Dec 2026.
   tp4: ["front"],
 };
 
@@ -318,3 +320,41 @@ export function baseDrop(
 
 export type DrawingSet = Record<(typeof VIEWS)[number], Drawing> &
   Partial<Record<(typeof EXTRA_VIEWS)[number], Drawing>>;
+
+/** In percent of the drawn height: a smaller shift moves a sketch by less than half a pixel, and every page pays for it. */
+const SMALLEST_SHIFT = 0.2;
+
+/**
+ * Where the body's base stands in the front view's image, in percent of its height up from its foot. The back view's
+ * line uses it too, up to 0.65 px off its base: exact rules would cost bytes the fullest bag page doesn't have.
+ */
+export function bodyFoot(slug: string, set: DrawingSet): number {
+  const side = BODY_BOXES[DRAWINGS[slug] ?? ""]?.side;
+  if (!side) return 0;
+  const [top, bottom, [, , , height]] = side;
+  return Math.round(((height - bottom) / (bottom - top) / (set.front.scale ?? 1)) * 1e3) / 10;
+}
+
+/**
+ * One bag page's drawing base alignment and height-line lift, appended after the bag stylesheet. Because a bag page
+ * holds one bag's drawings, its rules need no file-name matching or `:has()` selector: `.dh` is its height lines, and
+ * `.v-fs .im img` and `.v-bi .im img` are its front and back sketches (matching neither the side/¾ views nor the
+ * full-screen viewer).
+ */
+export function bagAlignCss(slug: string, set: DrawingSet | undefined): string {
+  if (!set) return "";
+  const rules: string[] = [];
+  const foot = bodyFoot(slug, set);
+  if (foot >= SMALLEST_SHIFT) rules.push(`.dh{bottom:${foot}%}`);
+  for (const [selector, drawing] of [
+    [".v-fs .im img", set.front],
+    [".v-fs .vw:last-child img", set.side],
+    [".v-bi .im img", set.back],
+    [".v-bi .vw:last-child img", set.iso],
+  ] as const) {
+    const percent = Math.round((drawing?.drop ?? 0) * 1e4) / 100;
+    if (!drawing || Math.abs(percent) < SMALLEST_SHIFT) continue;
+    rules.push(`${selector}{translate:0 ${percent}%}`);
+  }
+  return rules.join("");
+}

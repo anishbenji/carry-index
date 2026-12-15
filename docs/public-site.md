@@ -15,7 +15,7 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 | `/backpacks` | `backpacks.html` | All backpack models and versions, with ranges, filters, cards, a weight and volume chart, fabric families, a comparison table and links to their makers |
 | `/backpacks/uhmwpe` | `backpacks/uhmwpe.html` | The first filter page (ADR-0056): `/backpacks` with only the bags and versions its `?fabric=uhmwpe` link shows (`filterModels` in `src/directory.ts`), and the fabric section's opening from `/uhmwpe-backpacks`. The main address in search of every listing that shows the same bags and versions (`mainListings`): the others name it as canonical and stay out of the sitemap |
 | Other types' short addresses | `_redirects`: `302` to `/bags#<type>` | Made by the build for each type with a bag (`src/directory.ts`); a type in `data/published-addresses.json` with no bag left goes to `/bags`, and a page of the same name replaces the rule |
-| `/bags/<slug>` | `bags/<slug>.html` | One bag: maker, name, a summary line (builds, weight, volume; no count where the one build listed is compared with others), its spec sheet, for a model with more than one build a Versions table with each version’s short name, weight, volume, fabric style, g/L (L/lb in imperial), and price, "Reviews and sources", and a "Suggest a correction" link, an email to the public contact alias with the bag named in the subject (ADR-0033, amended). A version’s row adds a “Sold as” line, on the first row with that name, when the maker’s product name differs from both the bag’s name and the short name. The spec sheet is the full card (`CardContents` in `src/Card.tsx`, shared by `Card` and `BagCard`): price and maker link, drawings with both switches, each build’s specs with their sources, "At a glance", and every For, Against, Notes and "Maker says" point with its source links (under `#reviews`). It differs from the listing’s card in six ways: the pitch includes its source attribution and archived copy; its heading has no maker and no link to the page itself; its drawings are 180 px high, not to the listing’s scale; a build that lists no fabric style names its fabric class; where builds differ in grams per litre, the range across them follows each build’s own figure; and its For, Against, Notes and "Maker says" lists show every point with its source links instead of capping For and Against at three and linking here. A one-build page has no table (F-6, 2 Dec 2026): the card’s heading gives the model name and class, the hero gives the maker’s product name in a “Sold as” line only when it differs from the bag’s name, and Weight says when it is converted (units rule 2). "Reviews and sources" lists the catalogue references that the bag’s own points cite (`bagReferences`), in the reference groups, with titles and archived copies; a maker page the card already links is left out, and so is the section when it is empty |
+| `/bags/<slug>` | `bags/<slug>.html` | One bag: maker, name, a summary line (builds, weight, volume; no count where the one build listed is compared with others), its spec sheet, for a model with more than one build a Versions table with each version’s short name, weight, volume, fabric style, g/L (L/lb in imperial), and price, "Reviews and sources", and a "Suggest a correction" link, an email to the public contact alias with the bag named in the subject (ADR-0033, amended). A version’s row adds a “Sold as” line, on the first row with that name, when the maker’s product name differs from both the bag’s name and the short name. The spec sheet is the full card (`CardContents` in `src/Card.tsx`, shared by `Card` and `BagCard`): price and maker link, drawings with both switches, each build’s specs with their sources, "At a glance", and every For, Against, Notes and "Maker says" point with its source links (under `#reviews`). It differs from the listing’s card in six ways: the pitch includes its source attribution and archived copy; its heading has no maker and no link to the page itself; its drawings’ bodies are 160 px high, not to the listing’s scale; a build that lists no fabric style names its fabric class; where builds differ in grams per litre, the range across them follows each build’s own figure; and its For, Against, Notes and "Maker says" lists show every point with its source links instead of capping For and Against at three and linking here. A one-build page has no table (F-6, 2 Dec 2026): the card’s heading gives the model name and class, the hero gives the maker’s product name in a “Sold as” line only when it differs from the bag’s name, and Weight says when it is converted (units rule 2). "Reviews and sources" lists the catalogue references that the bag’s own points cite (`bagReferences`), in the reference groups, with titles and archived copies; a maker page the card already links is left out, and so is the section when it is empty |
 | `/drawings/<code>/sketch/<code>-sketch-{front,side,back,iso}.svg` | same path | The committed line drawings the cards show (front, side, back and ¾), cleaned and compacted by the build |
 | `/fabrics` | `fabrics.html` | The fabric notes hub, "How to read a fabric" (`content/materials/articles/index.md`); its sources are listed on `/sources` |
 | `/fabrics/<id>` | `fabrics/<id>.html` | One fabric (`nylon`, `polyester`, `x-pac`, `ecopak`, `uhmwpe`, `ultra`, `graflyte`, `dcf`) from `content/materials/articles/<id>.md`, with its sources |
@@ -374,24 +374,24 @@ element, so WebKit applies it).
 A redrawn drawing keeps its path, so every address a page uses ends in `?v=` and the first six hex characters of the
 SHA-256 of the file's served bytes (`drawingAddress` in `build/drawings.ts`, worked out at build time). Changed bytes
 give a new address, so a returning reader never sees the old drawing on the new page; unchanged ones keep their address
-and stay in the cache. The server ignores the query: the plain path still works, and a saved file keeps its name. The
-base alignment rules match the file name without the version, which every bag page would otherwise repeat for every bag.
+and stay in the cache. The server ignores the query: the plain path still works, and a saved file keeps its name.
 `e2e/drawing-cache.spec.ts` checks a reader with the old file in cache. The paths themselves carry no content hash, so
 `public/_headers` gives `/drawings/*` its own cache rule (owner-approved 29 Nov 2026): `Cache-Control: public,
 max-age=86400, stale-while-revalidate=604800`, fresh for a day and then served from cache for up to a week while it
 revalidates. `apps/web/test/static-site.test.ts` checks the built `_headers`
 carries it, that the security headers are unchanged, and that the deploy gate's header check accepts the file.
 
-Every view of a bag is drawn to one height, but the drawings frame the bag differently (a grab handle on top, straps
+A bag's published height is the height of its body, without the handle (D325), so every view is drawn taller than that
+height by what its drawing holds above and below the body. The drawings frame the bag differently (a grab handle on top, straps
 hanging below the base), so the bag's body can take a different share of each view's height and stand at a different
 height. `BODY_BOXES` in `src/drawings.ts` records, in each drawing's own units, where the body sits in every front,
 side and back view (measured 29 Nov 2026, brief 36), with the whole viewBox (all four numbers) each was measured on.
-Two things follow from it. The views in `SCALED_VIEWS`, 16 views of 13 bags the owner approved (11 are 2 % or more off their side view;
-the CT15 Lite, CT15 Plus, CT21 Plus and Travel Pack 4 28L fronts are 1 to 1.8 % off and the CTB26 back 0.3 %), get a factor from `bodyScale`, (side body share) / (view body share), stored on the view as `scale`; the card and
-bag page multiply the drawn height by it, so their body is drawn the side view's height. Every boxed front and back view
+Three things follow from it. Every front, side and back view gets a factor, 1 / (side body share), stored on the view as
+`scale`; the card and bag page multiply the published height by it, so the side view's body is drawn that height. The
+views in `SCALED_VIEWS`, those whose body is 1 % or more off their side view's and the Civic Travel Bag's back, have it multiplied by `bodyScale`, (side
+body share) / (view body share), so their body is drawn the side view's height. Every boxed front and back view
 gets a shift from `baseDrop`, stored as `drop`: the share of its own drawn height it moves so its body base lands on
-the side view's when both stand on one line. The CSP allows no inline style, so the build writes the shifts as rules
-appended to the inlined, hashed listing and bag stylesheets (`baseAlignCss`: `img[src*="…"]{translate:0 N%}`, none for a shift under 0.2%, which is under half a pixel); a translate moves
+the side view's when both stand on one line. The CSP allows no inline style, so the build writes each bag's own shifts and height-line lift as shortened rules appended to its inlined, hashed bag stylesheet (`bagAlignCss`: `.dh{bottom:N%}`, `.v-fs .im img{translate:0 N%}`, `.v-bi .im img{translate:0 N%}`, none for a shift under 0.2%, which is under half a pixel; listing pages carry every bag's alignment in `listingGeometryCss`); a translate moves
 the drawing without moving anything else (no layout shift), and straps may hang into the label gap below. Each
 approved view's box is checked as its drawing loads, whether or not another view is compared with it. A box upside
 down or outside its viewBox, or on a ¾ view, stops the build; so does a box measured on another viewBox (any of the
@@ -400,15 +400,15 @@ body box", so a redrawn view must be measured again. So does a scaled view witho
 approves that view) or a code in either table that `DRAWINGS` does not map. A view the catalogue refuses is never loaded, so its box
 and factor do nothing. The ¾ views are never measured or moved (drawn in perspective), nor is the
 Superlite back (its hip belt hides the base). The drawing files are not changed. The card's height line is as long as
-the published height whatever the front view's factor: a hidden `<svg>` strut of that height sets it. It stands at
-the foot of the image box on the front and the back alike. Each width and
+the published height whatever the front view's factor: a hidden `<svg>` strut of that height sets it. It stands on
+the body's base on the front and the back alike: the build writes each bag's lift (`bodyFoot`) beside its shifts. Each width and
 depth line is as long as the size it states at that same scale, and is centred on the bag's body, not on the image:
 `BODY_CENTRES` in `src/drawings.ts` records the body's middle in each front, side and back view, and the drawing's
 width it was measured on (13 Dec 2026). Side pockets count as body; handles, straps, buckles, zip pulls, bungee cords
 and hip belts do not, and a side view's body runs from the back panel's padding to the front panel. A front, side or
 back view with no middle, or a drawing of another width, stops the build, so a new or redrawn view must have it
 measured. Where the drawn body is wider or narrower than its stated size, the line shows the difference. On the bag page
-the drawings are 180 px high times their factor, and the second of a pair moves to a row of its own where the two do
+the bodies are 160 px high, and the second of a pair moves to a row of its own where the two do
 not fit side by side. `e2e/drawings-scale.spec.ts` checks the rendered result: each card and bag page draws exactly the boxed
 views the build gives that model (from the catalogue export, read by the build's own loader), every boxed view's body
 base on the side view's base line within half a pixel, and each scaled view's body within 1.5 % of the side view's
@@ -660,10 +660,10 @@ The shared sheet comes in two forms: the rules only some fabric notes use (the a
 sit in one block marked `@supports (--note-extras: 1)` in `src/notes.css`, and `build/site.ts` strips that block
 (`withoutNoteExtras`) from the sheet of every page that uses none of them (`needsNoteExtras`): the fabric notes hub,
 about, sources and 404 pages, and the bag and listing sheets, so the hub stays under its 14 kB budget.
-A bag with photos gets its own photo rules after the bag sheet, and no other bag's; a bag without photos gets none. So
-`style-src` gains one hash for each bag with photos, worked out from the same text the page is given (two bags whose rules
+Each bag page gets its own drawing alignment rules (`bagAlignCss`) and photo rules after the bag sheet, and no other bag's; a bag without drawings or photos gets none. So
+`style-src` gains one hash for each distinct bag stylesheet, worked out from the same text the page is given (two bags whose rules
 are the same share one). Cloudflare drops a header line over 2,000 characters and each hash takes 54, so the deploy
-gate's `headers-over-limit` check fails a build with more bags with photos than fit (ADR-0018 amendment, "Changed
+gate's `headers-over-limit` check fails a build with more distinct sheets than fit (ADR-0018 amendment, "Changed
 2026-12-13").
 `build/site.ts` fails the build if any page has an inline style or script whose hash is not in that set, if the set
 holds a hash no page uses, or if a page on a smaller sheet (shared, then bag) has every class, attribute and id of a
@@ -674,7 +674,7 @@ section (the listing's `#map` chart), which a smaller sheet's page may reuse as 
 heading). The notes rules stripped from the bag and listing sheets count with an id alone too, so a `#map` rule
 misplaced in the notes block fails the listing's build. The CSS budget applies to each
 sheet; the listing sheet holds every rule. (ADR-0018 amendment, "Changed 2026-11-28".) The build also writes each
-sheet as pages get it to `dist/client.sheets/` (`listing.css`, `bag.css` with the longest photo rules a bag page has, `notes.css`, `home.css` and `shared.css`, the hub,
+sheet as pages get it to `dist/client.sheets/` (`listing.css`, `bag.css` with the longest drawing and photo rules a bag page has, `notes.css`, `home.css` and `shared.css`, the hub,
 about, sources and 404 pages' sheet), beside the site and never served, where `bun run size` measures each against the
 10 kB whole-site CSS budget, gzip and Brotli, and again at Cloudflare's edge levels.
 
@@ -848,8 +848,9 @@ renders every page and fails on the noun, allowing only the verb phrases it list
   included, range bars as outlines, grid, rays and label leaders in the text colour) and the legend reach 3:1, and all chart text 4.5:1.
 - `bun run test:e2e` (`playwright.config.ts`, `e2e/site.spec.ts`): `e2e/serve.ts` seals the build with the gate's own
   `seal` and `PUBLIC_SITE` config into the system temp folder and serves it with `wrangler dev` on 127.0.0.1:8818.
-  Every test runs in light and dark, at desktop and phone sizes (Chromium), except the few tagged `@once`, which run in
-  desktop light only and are listed with their reason and proof in `e2e/once.json`. The suite checks that every page loads with exactly the boot snippet and the controls module (added by the snippet after the page has loaded and rendered a frame: after the load event, and on Slow 4G after the first and the largest paint; with a sketch held back, before it arrives; on a hidden page, before it is shown), one `h1` and headings
+  Every test runs in light and dark, at desktop and phone sizes (Chromium), unless it carries a setup tag (`@once`
+  for desktop light, `@light` for desktop and phone light, `@desktop` for desktop light and dark, or `@phone-light`
+  for phone light) approved with its reason and proof in `e2e/once.json`; axe tests always run in all four. The suite checks that every page loads with exactly the boot snippet and the controls module (added by the snippet after the page has loaded and rendered a frame: after the load event, and on Slow 4G after the first and the largest paint; with a sketch held back, before it arrives; on a hidden page, before it is shown), one `h1` and headings
   in order, with no console error or CSP violation; on Slow 4G (cold cache), nothing but the page, the font and the page's own images starts before the largest paint (ADR-0051, each list read from that markup alone: none on the listing, the bag's front and side sketches in its sketch figure, which it loads at once, then its lazy gallery photos and, where they show, its lazy back and ¾ sketches, and the figures in the ULTRA note's text), so any script, stylesheet, other image (an eager badge included) or file of another origin fails; the 404 status and page; the `/` redirect (302) and the trailing-slash redirects; the
   security headers and a CSP of hashes and `'self'` only (`script-src` is `'self'` and the three boot snippets' hashes,
   each page's inline script is allowed by one of them, and each is used), with Trusted Types required (a positive
@@ -953,7 +954,9 @@ included, under 14,000 bytes.
 ### Listing drawing columns (D237)
 
 The shared card on `/backpacks` and `/uhmwpe-backpacks` shows every exported view: front, side, back and ¾.
-Views form pairs on desktop, with a lone final view centred. The card grows to the taller column; its text stays
+Views form pairs on desktop, with a lone final view centred. Where a card's
+widest pair leaves no room for its height line, the build moves that card's pairs right of the middle by what the line
+lacks (`pairLead`, `--lead`); every other card's stay centred. The card grows to the taller column; its text stays
 at the top, and desktop drawings have no inner scrolling. On phones the same views form one horizontal snap strip
 at the top of the card, with no vertical scroll. Each strip is a named group with a tab stop. The controls
 remove the tab stop when it fits and restore it on overflow. Portrait printing uses desktop pairs
@@ -1005,6 +1008,9 @@ Tests cover every view/order, a synthetic fifth view, three-view centring, drawi
 bounds, 320–430 px scrolling, scale and ruler agreement, axe, zero layout shift over slow 4G, no-script/control-failure
 fallbacks, and the full 80-model HTML/CSS size fixture. The existing cross-backpack scale assertions remain.
 `e2e/drawing-downloads.spec.ts` holds the updateable full-scroll drawing-byte ceiling: measured SVG payload and
-transferred bytes, each plus 5%. Slow-4G scroll checks retain zero shift. A drawing that is blank
-when it enters view makes the check scroll up to twice more, and fails when it happens again: one miss can be chance.
+transferred bytes, each plus 5%. It runs once per listing at desktop and phone light sizes under 4× CPU throttling and
+Slow 4G, stepping through the page (`desktop-light` `/backpacks` to the bottom) and checking zero layout shift, no
+hidden or broken drawings, and that every drawing arrives on a shared Slow-4G connection (150 ms latency, 200 KB/s)
+before the fixed-clock scroll step (600 px/s) where it first enters view (slow decoding on a real slow phone is not
+timed).
 `e2e/first-card.spec.ts` holds the loading order itself, without timing.

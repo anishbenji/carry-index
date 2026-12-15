@@ -54,7 +54,7 @@ const axe = async (page: Page): Promise<void> => {
   expect(violations.map(({ id, nodes }) => `${id}: ${nodes[0]?.html}`)).toEqual([]);
 };
 
-test("the built cards are the cards a page that holds them all has", async ({ page, context }) => {
+test("the built cards are the cards a page that holds them all has", { tag: "@light" }, async ({ page, context }) => {
   const problems = await watch(page);
   await site.serve(page);
   const wholePage = await context.newPage();
@@ -96,7 +96,7 @@ test("the built cards are the cards a page that holds them all has", async ({ pa
   expect(problems).toEqual([]);
 });
 
-test("the cards join in the units the reader has chosen", async ({ page }) => {
+test("the cards join in the units the reader has chosen", { tag: "@once" }, async ({ page }) => {
   await site.serve(page);
   await page.goto("/backpacks");
   await ready(page);
@@ -142,7 +142,7 @@ test.describe("what the reader is looking at stays still when the cards join", (
     ["below the list", "#table h2"],
     ["on a later bag, though they do not come", ".cards > .card:nth-child(27) h3", true],
   ] as const) {
-    test(where, async ({ page }) => {
+    test(where, { tag: "@light" }, async ({ page }) => {
       await page.addInitScript(() => {
         const w = window as Window & { shifts?: number };
         w.shifts = 0;
@@ -211,7 +211,9 @@ test("with data saver on, a button that does not print brings the rest, and then
   expect(printed).toEqual(Array.from({ length: 30 }, () => true));
 });
 
-test("a reader who loads the cards from the keyboard is on a card they can see", async ({ page }) => {
+test("a reader who loads the cards from the keyboard is on a card they can see", { tag: "@light" }, async ({
+  page,
+}) => {
   const served = await site.serve(page);
   served.answer("data", "fail");
   await page.goto("/backpacks");
@@ -231,7 +233,7 @@ test("a reader who loads the cards from the keyboard is on a card they can see",
   expect(Math.abs(((await tops())[id] ?? Number.NaN) - (before[id] ?? Number.NaN))).toBeLessThanOrEqual(1);
 });
 
-test("a link to a bag the HTML leaves out opens on its full card", async ({ page }) => {
+test("a link to a bag the HTML leaves out opens on its full card", { tag: "@light" }, async ({ page }) => {
   await site.serve(page);
   await page.goto("/backpacks");
   const id = (await later(page))[6] ?? "";
@@ -249,7 +251,7 @@ for (const [how, late, near] of [
 ] as const) {
   test(
     `a reader who comes back to the list is on the later bag they left${how}`,
-    near ? { tag: "@once" } : {},
+    near ? { tag: "@once" } : { tag: "@light" },
     async ({ page }) => {
       const served = await site.serve(page);
       await page.addInitScript(() => {
@@ -326,7 +328,7 @@ test.describe("in a browser without scroll anchoring", () => {
     ["on a later bag when the cards join", ".cards > .card:nth-child(27) h3", "/backpacks"],
     ["below the list when a waiting filter shortens it", "#table h2", "/backpacks?volume=0-24"],
   ] as const) {
-    test(`a reader ${where} stays there`, async ({ page }) => {
+    test(`a reader ${where} stays there`, { tag: "@light" }, async ({ page }) => {
       const served = await site.serve(page);
       served.hold("data");
       await page.goto(address);
@@ -346,7 +348,9 @@ test.describe("in a browser without scroll anchoring", () => {
 
 test.describe("without scripts", () => {
   test.use({ javaScriptEnabled: false });
-  test("every bag is in the list, the table and the chart, the later ones as links", async ({ page }) => {
+  test("every bag is in the list, the table and the chart, the later ones as links", { tag: "@light" }, async ({
+    page,
+  }) => {
     await site.serve(page);
     await page.goto("/backpacks");
     await expect(cards(page)).toHaveCount(30);

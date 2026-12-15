@@ -3,12 +3,13 @@ import type { PublicModel } from "@cj/schema";
 import type { InputReader } from "../../../packages/deploy/src/repo-read.ts";
 import { inputReader, RepoInputError } from "../../../packages/deploy/src/repo-read.ts";
 import type { DrawingScales } from "../src/drawing-scale.ts";
-import { drawingBand, drawingViews, unscaledDrawingHeight, viewSize } from "../src/drawing-scale.ts";
+import { drawingBand, drawingViews, pairLead, unscaledDrawingHeight, viewSize } from "../src/drawing-scale.ts";
 import type { BodyBox, DrawingSet, View, ViewBox } from "../src/drawings.ts";
 import {
   BODY_BOXES,
   BODY_CENTRES,
   baseDrop,
+  bodyFoot,
   bodyScale,
   checkBodyBox,
   checkBodyCentre,
@@ -866,6 +867,9 @@ export function loadDrawings(
     }
     const sideViewBox = viewBoxes.side;
     if (set.front && set.side && sideViewBox) {
+      // The published height is the body's (D325), so the side view is drawn taller by what its frame adds around it.
+      const side = bodyBoxes[code]?.side;
+      const frame = side ? sideViewBox[3] / (side[1] - side[0]) : 1;
       // The body correction (`SCALED_VIEWS`) and the base alignment (`BODY_BOXES`), each set only on a view it changes.
       for (const view of [...VIEWS, ...EXTRA_VIEWS]) {
         const drawing = set[view];
@@ -882,7 +886,7 @@ export function loadDrawings(
           // Checked even where the view is not scaled, so every box in the table is checked against its drawing.
           if (!scaled) bodyScale(boxes, view, viewBox, sideViewBox);
           const drop = Math.round(baseDrop(boxes, view, viewBox, sideViewBox, scale) * 1e4) / 1e4;
-          if (scale !== 1) drawing.scale = scale;
+          if (view !== "iso" && scale * frame !== 1) drawing.scale = scale * frame;
           if (drop !== 0) drawing.drop = drop;
         } catch (error) {
           // The file and the reason only, as for a read error above: no cause chain in a public build log.
@@ -898,33 +902,6 @@ export function loadDrawings(
     }
   }
   return { sets, files, sources: [...sources] };
-}
-
-/** In percent of the drawn height: a smaller shift moves a sketch by less than half a pixel, and every page pays for it. */
-const SMALLEST_SHIFT = 0.2;
-
-/**
- * The base alignment as CSS, appended to the listing and bag pages' inlined (hashed) stylesheet: one rule per view
- * with a `drop` big enough to see, matched by the image's file name, moving it down by that share of its own height with `translate`, which
- * leaves the layout as it is (no layout shift; straps may hang into the label gap below). The CSP allows no inline
- * style, so the build writes the rules here. Sorted by source, so the sheet is the same from build to build.
- */
-export function baseAlignCss(sets: Readonly<Record<string, DrawingSet>>): string {
-  const rules: string[] = [];
-  for (const set of Object.values(sets)) {
-    for (const drawing of [set.front, set.side, set.back, set.iso]) {
-      const percent = Math.round((drawing?.drop ?? 0) * 1e4) / 100;
-      if (!drawing || Math.abs(percent) < SMALLEST_SHIFT) continue;
-      // By file name, which starts with the set's code and so is unique: the folders would repeat it in every rule.
-      // Without the version, which every bag page would repeat for every bag's rule; `*=` because it follows the name.
-      const name = drawing.src.slice(drawing.src.lastIndexOf("/")).replace(/\?.*$/, "");
-      rules.push(`img[src*="${name}"]{translate:0 ${percent}%}`);
-    }
-  }
-  return rules
-    .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
-    .map((rule) => `${rule}\n`)
-    .join("");
 }
 
 /** Reserve the source aspect before loading, and align rounded widths to the side's actual body base. */
@@ -950,7 +927,9 @@ export function listingGeometryCss(
       const boxes = BODY_BOXES[DRAWINGS[model.slug] ?? ""];
       const paintedHeight = (view: DrawingSet["side"]) => (viewSize(view, height).width * view.height) / view.width;
       const sideHeight = paintedHeight(set.side);
-      const declarations = [`--ht:${Math.round(sideHeight * 100) / 100}px`];
+      const declarations = [`--ht:${Math.round(sideHeight * 100) / 100}px`, `--foot:${bodyFoot(model.slug, set)}%`];
+      const lead = pairLead(set, height);
+      if (lead) declarations.push(`--lead:${lead}rem`);
       for (const [key, view] of views) {
         const box = boxes?.[key as View];
         const side = boxes?.side;
@@ -958,7 +937,7 @@ export function listingGeometryCss(
           box && side
             ? baseDrop(boxes, key as View, box[2], side[2], paintedHeight(view) / sideHeight)
             : (view.drop ?? 0);
-        if (drop) declarations.push(`--${viewKey(key)}s:${Math.round(drop * 1e5) / 1e3}%`);
+        if (drop) declarations.push(`--${viewKey(key)}s:${Math.round(drop * 1e4) / 1e2}%`);
         // A back view lowered onto the side's base line hangs below its box; its width line clears the overhang.
         const hang = Math.round(drop * paintedHeight(view));
         if (key === "back" && hang > 0) declarations.push(`--hang:${hang}px`);

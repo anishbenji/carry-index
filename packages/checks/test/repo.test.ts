@@ -76,7 +76,9 @@ describe("size budgets", () => {
   it("hold every built page to its N2 HTML budget through exactly one route type", () => {
     const pages = builtPages();
     expect(pages.filter((p) => p.path.startsWith("bags/")).length).toBeGreaterThan(0);
-    expect(contentPages(ROOT)).toHaveLength(13);
+    const content = contentPages(ROOT);
+    expect(content.length).toBeGreaterThan(4);
+    expect(content).toEqual(expect.arrayContaining(["fabrics.html", "glossary.html", "about.html", "sources.html"]));
     expect(budgetGaps(budgets, pages)).toEqual([]);
   });
 

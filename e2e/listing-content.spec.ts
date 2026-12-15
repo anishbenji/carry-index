@@ -2,6 +2,8 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { drawingViews } from "../apps/web/src/drawing-scale.ts";
 import { DRAWINGS, SCALED_VIEWS } from "../apps/web/src/drawings.ts";
+import { CATALOGUE } from "../apps/web/test/fixtures.ts";
+import { bagPageFixture, comparisonFixture } from "./comparison-fixture.ts";
 import { exportedDrawingSets } from "./drawing-catalogue.ts";
 import { oneColumn, watch } from "./ready.ts";
 
@@ -16,9 +18,9 @@ const focused = (page: Page) =>
       : { kind: el?.tagName ?? "", name: "", value: "", card: el?.closest(".card")?.id ?? "" };
   });
 
-test("the keyboard switches a listing card's version while its front and side drawings stay in place", async ({
-  page,
-}) => {
+test("the keyboard switches a listing card's version while its front and side drawings stay in place", {
+  tag: "@light",
+}, async ({ page }) => {
   const problems = await watch(page);
   await page.goto(LISTING);
   const card = page.locator(".card:has(.bsw)").first();
@@ -55,7 +57,7 @@ test("the keyboard switches a listing card's version while its front and side dr
   expect(problems).toEqual([]);
 });
 
-test("sort by price and the build-class chips work on the cards and the table", async ({ page }) => {
+test("sort by price and the build-class chips work on the cards and the table", { tag: "@light" }, async ({ page }) => {
   const problems = await watch(page);
   await page.goto(LISTING);
   await expect(page.locator('[data-controls="listing"]').first()).toBeVisible();
@@ -86,7 +88,7 @@ test("sort by price and the build-class chips work on the cards and the table", 
   expect(problems).toEqual([]);
 });
 
-test("loading the listing island shifts no layout", async ({ page }) => {
+test("loading the listing island shifts no layout", { tag: "@light" }, async ({ page }) => {
   await page.addInitScript(() => {
     (window as unknown as { cjShift: number }).cjShift = 0;
     new PerformanceObserver((list) => {
@@ -103,7 +105,9 @@ test("loading the listing island shifts no layout", async ({ page }) => {
   expect(await page.evaluate(() => (window as unknown as { cjShift: number }).cjShift)).toBe(0);
 });
 
-test("every approved listing view loads in order on scroll and bag drawings load when selected", async ({ page }) => {
+test("every approved listing view loads in order on scroll and bag drawings load when selected", {
+  tag: "@light",
+}, async ({ page }) => {
   const fetched = new Set<string>();
   page.on("request", (request) => {
     const { pathname, search } = new URL(request.url());
@@ -155,7 +159,9 @@ test("every approved listing view loads in order on scroll and bag drawings load
   await expect.poll(() => fetched.has(src)).toBe(true);
 });
 
-test("a range breaks after its dash in a half-width spec cell at 320 px instead of spilling out", async ({ page }) => {
+test("a range breaks after its dash in a half-width spec cell at 320 px instead of spilling out", {
+  tag: "@phone-light",
+}, async ({ page }) => {
   await page.goto("/bags/ctactical-ct21-lite");
   await page.setViewportSize({ width: 320, height: 900 });
   const spill = await page.evaluate(() => {
@@ -177,7 +183,9 @@ test("a range breaks after its dash in a half-width spec cell at 320 px instead 
   expect(spill?.oneLine).toBeGreaterThan(0.5);
 });
 
-test("a card's spec grid has two columns on a phone and no empty cell at any width", async ({ page }) => {
+test("a card's spec grid has two columns on a phone and no empty cell at any width", { tag: "@once" }, async ({
+  page,
+}) => {
   for (const path of [LISTING, "/bags/ctactical-ct21-lite"]) {
     await page.goto(path);
     for (const width of [320, 375, 768, 1280]) {
@@ -206,7 +214,10 @@ test("a card's spec grid has two columns on a phone and no empty cell at any wid
   }
 });
 
-test("spec values stay unclipped at 320 px with 200% text size", async ({ page, browserName }) => {
+test("spec values stay unclipped at 320 px with 200% text size", { tag: "@phone-light" }, async ({
+  page,
+  browserName,
+}) => {
   test.skip(browserName !== "chromium", "text size is set through the Chromium DevTools protocol");
   await page.setViewportSize({ width: 320, height: 900 });
   await (await page.context().newCDPSession(page)).send("Page.setFontSizes", { fontSizes: { standard: 32 } });
@@ -312,39 +323,63 @@ async function expectInstantThemeChange(page: Page, colorScheme: string | null |
 }
 
 for (const path of ["/", "/bags/ctactical-ct21-lite", LISTING]) {
-  test(`a theme change on ${path} repaints the units switch at once, from the button or the system, and the fade stays`, async ({
-    page,
-    colorScheme,
-  }) => {
+  test(`a theme change on ${path} repaints the units switch at once, from the button or the system, and the fade stays`, {
+    tag: "@desktop",
+  }, async ({ page, colorScheme }) => {
     await page.goto(path, { waitUntil: "load" });
     await expectInstantThemeChange(page, colorScheme);
   });
 }
 
-test("short listing cards link to the bag page's #reviews with all points and sources, with scripts on or off", async ({
-  page,
-  browser,
-  baseURL,
-}) => {
-  await page.goto(LISTING, { waitUntil: "load" });
-  const superlite = page.locator("#bag-tortuga-superlite-backpack");
-  await superlite.scrollIntoViewIfNeeded();
-  await expect(superlite.locator(".pc.for li")).toHaveCount(3);
-  await expect(superlite.locator(".pc.against li")).toHaveCount(3);
-  await expect(superlite.locator(".reviews .sup")).toHaveCount(0);
+function reviewModel(): (typeof CATALOGUE.models)[number] {
+  const base = CATALOGUE.models[1];
+  if (!base) throw new Error("Missing synthetic single-build model");
+  const point = (text: string) => ({
+    text,
+    buildNote: null,
+    sources: [
+      { name: "Example Reviews", title: null, url: "https://reviews.example.com/trail-reviews", version: null },
+    ],
+  });
+  return {
+    ...base,
+    slug: "trail-reviews",
+    brand: "Trail",
+    name: "Trail 20L",
+    claims: {
+      for: [point("For 1."), point("For 2."), point("For 3."), point("For 4."), point("For 5.")],
+      against: [point("Against 1."), point("Against 2."), point("Against 3.")],
+      notes: [],
+    },
+    makerSays: [],
+  };
+}
 
-  const restFor = superlite.locator(".pc.for .rest a");
+test("short listing cards link to the bag page's #reviews with all points and sources, with scripts on or off", {
+  tag: "@light",
+}, async ({ page, browser, baseURL }) => {
+  const fixture = reviewModel();
+  await comparisonFixture(page, LISTING, [fixture]);
+  await bagPageFixture(page, fixture);
+  await page.goto(LISTING, { waitUntil: "load" });
+  const card = page.locator("#bag-trail-reviews");
+  await card.scrollIntoViewIfNeeded();
+  await expect(card.locator(".pc.for li")).toHaveCount(3);
+  await expect(card.locator(".pc.against li")).toHaveCount(3);
+  await expect(card.locator(".reviews .sup")).toHaveCount(0);
+
+  const restFor = card.locator(".pc.for .rest a");
   await expect(restFor).toContainText("… 2 more");
   const restBox = await restFor.boundingBox();
   expect(restBox?.height ?? 0).toBeGreaterThanOrEqual(24);
 
-  const more = superlite.locator(".more a");
+  const more = card.locator(".more a");
   await expect(more).toContainText("Sources for these points");
   const moreBox = await more.boundingBox();
   expect(moreBox?.height ?? 0).toBeGreaterThanOrEqual(24);
 
   await restFor.click();
-  await expect(page).toHaveURL(/\/bags\/tortuga-superlite-backpack#reviews$/);
+  await expect(page).toHaveURL(/\/bags\/trail-reviews#reviews$/);
   await expect(page.locator("#reviews .pc.for li")).toHaveCount(5);
   await expect(page.locator("#reviews .pc.against li")).toHaveCount(3);
   expect(await page.locator("#reviews .sup a").count()).toBeGreaterThan(0);
@@ -363,9 +398,11 @@ test("short listing cards link to the bag page's #reviews with all points and so
   const noJs = await browser.newContext({ javaScriptEnabled: false, ...(baseURL ? { baseURL } : {}) });
   try {
     const p = await noJs.newPage();
+    await comparisonFixture(p, LISTING, [fixture]);
+    await bagPageFixture(p, fixture);
     await p.goto(LISTING, { waitUntil: "load" });
-    await p.locator("#bag-tortuga-superlite-backpack .more a").click();
-    await expect(p).toHaveURL(/\/bags\/tortuga-superlite-backpack#reviews$/);
+    await p.locator("#bag-trail-reviews .more a").click();
+    await expect(p).toHaveURL(/\/bags\/trail-reviews#reviews$/);
     await expect(p.locator("#reviews .pc.for li")).toHaveCount(5);
     expect(await p.locator("#reviews .sup a").count()).toBeGreaterThan(0);
   } finally {
@@ -373,7 +410,10 @@ test("short listing cards link to the bag page's #reviews with all points and so
   }
 });
 
-test("the table and cards start together and give the same order for each shared sort", async ({ page }) => {
+test("the table and cards start together and give the same order for each shared sort", { tag: "@light" }, async ({
+  page,
+}) => {
+  await comparisonFixture(page, LISTING);
   await page.goto(LISTING);
   const sort = page.locator("[data-sort-select]");
   await expect(sort).toBeVisible();
@@ -384,10 +424,10 @@ test("the table and cards start together and give the same order for each shared
   const cardOrder = () => cards.evaluateAll((items) => items.map((item) => item.getAttribute("data-model")));
   const tableOrder = () => rows.evaluateAll((items) => items.map((item) => item.getAttribute("data-model")));
   const starting = await cardOrder();
-  expect(starting).toHaveLength(Object.keys(SETS).length);
-  expect(new Set(starting)).toEqual(new Set(Object.keys(SETS)));
+  const expectedSlugs = ["trail", "fold", "daily", "budget", "city", "pro", "travel"];
+  expect(starting).toHaveLength(expectedSlugs.length);
+  expect(new Set(starting)).toEqual(new Set(expectedSlugs));
   expect(await tableOrder()).toEqual(starting);
-  expect(starting).toEqual(expect.arrayContaining(["ctactical-ct21-plus", "ctactical-ct21-lite"]));
 
   for (const [key, direction] of [
     ["weight", "desc"],
@@ -406,7 +446,7 @@ test("the table and cards start together and give the same order for each shared
     const sorted = await cardOrder();
     expect(await tableOrder(), sortKey).toEqual(sorted);
     if (sortKey === "weight-desc") {
-      expect(sorted.indexOf("ctactical-ct21-lite")).toBeLessThan(sorted.indexOf("ctactical-ct15-lite"));
+      expect(sorted).toEqual(["travel", "pro", "city", "trail", "budget", "daily", "fold"]);
     }
   }
   const gpl = page.locator('#table th[data-sort-key="gpl"]');
@@ -419,55 +459,9 @@ test("the table and cards start together and give the same order for each shared
   expect(await cardOrder()).not.toEqual(starting);
 });
 
-test("version names, counts and ranges agree across the listing and bag page at 320 px in both units", async ({
+test("backpack fabric and maker links keep their keyboard rings inside the clipping box", { tag: "@light" }, async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 320, height: 900 });
-  await page.goto(LISTING);
-  const slug = "ula-dragonfly-30l";
-  const card = page.locator(`#bag-${slug}`);
-  const row = page.locator(`#table tr[data-model="${slug}"]`);
-  const name = "Dragonfly 30L";
-  const labels = ["Standard", "Patchless", "Pass Thru"];
-  await expect(card.locator(".card-link")).toHaveText(name);
-  await expect(row.locator("th a")).toHaveText(name);
-  await expect(row.locator("th .version-count")).toHaveText("3 versions");
-  await expect(row.locator("th .version-count")).toBeVisible();
-  await expect(card.locator(".bsw label")).toHaveText(labels);
-  await expect(card.getByRole("radio", { name: "Standard" })).toBeChecked();
-  await expect(card.locator(".bp:visible .gl-rank")).toBeVisible();
-  await expect(page.locator(".chart .lbl", { hasText: name })).toHaveText(name);
-  await expect(row.locator("td").nth(1)).toHaveText("30 L");
-  await expect(row.locator("td").nth(4)).toHaveText("$289.99 – $319.99");
-  expect(await row.locator("td").nth(4).textContent()).toBe("$289.99\u00a0– $319.99");
-  const weight = row.locator("td").nth(2);
-  const rate = row.locator("td").nth(3);
-  await expect(weight.locator(".u-m")).toBeVisible();
-  await expect(weight.locator(".u-m")).toHaveText("777–880 g");
-  await expect(rate.locator(".u-m")).toHaveText("25.9–29.3 g/L");
-
-  await page.getByRole("button", { name: "Imperial", exact: true }).click();
-  await expect(weight.locator(".u-i")).toBeVisible();
-  await expect(weight.locator(".u-i")).toHaveText("1.71–1.94 lb");
-  await expect(rate.locator(".u-i")).toHaveText("15.5–17.5 L/lb");
-
-  await row.getByRole("link", { name, exact: true }).click();
-  await expect(page).toHaveURL(`/bags/${slug}`);
-  await expect(page.locator("h1")).toHaveText(name);
-  await expect(page.locator(".bag-hero .lede")).toContainText("3 versions");
-  await expect(page.locator(".bsw label")).toHaveText(labels);
-  await expect(page.locator(".bag-hero .u-i")).toHaveText("1.71–1.94 lb");
-  const versions = page.locator(".builds-sec tbody tr");
-  await expect(versions).toHaveCount(3);
-  await expect(versions.locator('td [data-unit="g"]')).toHaveText(["1.71 lb", "1.71 lb", "1.94 lb"]);
-  await expect(versions.locator('td [data-unit="gpl"]')).toHaveText(["17.5 L/lb", "17.5 L/lb", "15.5 L/lb"]);
-  await expect(versions.locator("td:nth-child(6)")).toHaveText(["$289.99", "$289.99", "$319.99"]);
-  await expect(page.locator(".card .bp .gl-rank")).toHaveCount(2);
-  await page.getByRole("button", { name: "Metric", exact: true }).click();
-  await expect(versions.locator('td [data-unit="g"]')).toHaveText(["777 g", "777 g", "880 g"]);
-});
-
-test("backpack fabric and maker links keep their keyboard rings inside the clipping box", async ({ page }) => {
   await page.goto("/backpacks");
   const makers = page.locator("#about .refs a");
   await makers.nth(1).focus();

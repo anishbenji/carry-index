@@ -2330,6 +2330,31 @@ describe("T10 the data validator's messages stay on the runner (Sol security re-
     );
   });
 
+  test("the step passes today's date in Indian time (D340)", () => {
+    const step = validateStep();
+    expect(step.run).toContain('--today "$(TZ=Asia/Kolkata date +%F)"');
+    const dir = tempDir("cj-t10-validate-ist-");
+    try {
+      const temp = join(dir.root, "runner-temp");
+      const bin = join(temp, "validator-venv", "bin");
+      const argsFile = join(dir.root, "args.txt");
+      mkdirSync(bin, { recursive: true });
+      writeFileSync(join(bin, "python"), `#!/bin/sh\nprintf '%s\\n' "$@" > "${argsFile}"\n`, { mode: 0o755 });
+      const result = runStep(step, dir.root, { RUNNER_TEMP: temp });
+      expect(result.status, result.output).toBe(0);
+      const args = readFileSync(argsFile, "utf8").trim().split("\n");
+      const idx = args.indexOf("--today");
+      expect(idx).toBeGreaterThan(-1);
+      const expected = spawnSync("date", ["+%F"], {
+        encoding: "utf8",
+        env: { ...process.env, TZ: "Asia/Kolkata" },
+      }).stdout.trim();
+      expect(args[idx + 1]).toBe(expected);
+    } finally {
+      dir.cleanup();
+    }
+  });
+
   test("a failing validation prints only the error count and the exit status, never a rejected value", () => {
     const stdout = `3 models\n2 errors, 0 warnings -> report\nERROR status: '${address}' is not one of the allowed values\nERROR notes: '${address}' is too long\n`;
     const { status, output, temp } = runValidate(stdout, "", 1);
@@ -2549,6 +2574,7 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
     const steps = lighthouse.steps ?? [];
     expect(steps.map((s) => s.uses?.replace(/@[0-9a-f]{40}$/, "") ?? s.id ?? s.run?.trim())).toEqual([
       "actions/checkout",
+      "site-changes",
       "actions/setup-node",
       "oven-sh/setup-bun",
       "base-install",
@@ -2563,7 +2589,7 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
     const found = steps.filter(runsLighthouse);
     expect(found).toHaveLength(1);
     const step = found[0] as Step;
-    expect(step.if).toBeUndefined();
+    expect(step.if).toBe("steps.site-changes.outputs.needed != 'false'");
     expect(step.uses).toBeUndefined();
     expect(step.env).toStrictEqual({
       EVENT_NAME: expr("github.event_name"),
@@ -3602,23 +3628,39 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
     expect(job("ci.yml", "build").needs).toBeUndefined();
   });
 
+  const SITE_CHANGES_IF = "steps.site-changes.outputs.needed != 'false'";
+  const idShape = (steps: readonly Step[]): (string | undefined)[] =>
+    steps.map((s) => s.uses?.replace(/@[0-9a-f]{40}$/, "") ?? s.id ?? s.run?.trim());
+
   test("the browser-tests job builds, runs the gate's check, then tests what it built, waiting for no other job", () => {
     const body = job("ci.yml", "browser-tests");
     expect(body.needs).toBeUndefined();
     const steps = body.steps ?? [];
-    expect(shape(steps)).toEqual([...SETUP, ...BUILD_AND_CHECK, CHROMIUM, 'bun run test:e2e --shard="$SHARD"']);
-    for (const step of steps) {
-      expect(step.if, `browser-tests ${step.name ?? step.uses ?? ""}`).toBeUndefined();
+    expect(idShape(steps)).toEqual([
+      "actions/checkout",
+      "site-changes",
+      "actions/setup-node",
+      "oven-sh/setup-bun",
+      "bun install --frozen-lockfile --ignore-scripts",
+      ...BUILD_AND_CHECK,
+      CHROMIUM,
+      'bun run test:e2e --shard="$SHARD"',
+    ]);
+    expect(steps[0]?.with).toStrictEqual({ "persist-credentials": false, "fetch-depth": 2 });
+    for (const [index, step] of steps.entries()) {
+      const label = `browser-tests ${step.name ?? step.uses ?? ""}`;
+      if (index < 2) expect(step.if, label).toBeUndefined();
+      else expect(step.if, label).toBe(SITE_CHANGES_IF);
     }
-    expect(steps[0]?.with?.["persist-credentials"]).toBe(false);
   });
 
   test("the lighthouse job records the base build before installing PR code, builds and gate-checks the PR site, then tests what it built", () => {
     const body = job("ci.yml", "lighthouse");
     expect(body.needs).toBeUndefined();
     const steps = body.steps ?? [];
-    expect(steps.map((s) => s.uses?.replace(/@[0-9a-f]{40}$/, "") ?? s.id ?? s.run?.trim())).toEqual([
+    expect(idShape(steps)).toEqual([
       "actions/checkout",
+      "site-changes",
       "actions/setup-node",
       "oven-sh/setup-bun",
       "base-install",
@@ -3647,21 +3689,147 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
       ].join("\n"),
       "base-cleanup",
     ]);
-    for (const step of steps) {
+    for (const [index, step] of steps.entries()) {
+      const label = `lighthouse ${step.name ?? step.uses ?? ""}`;
       if (step.id === "base-cleanup") {
         expect(step.if, "lighthouse base-cleanup").toBe("always()");
+      } else if (index < 2) {
+        expect(step.if, label).toBeUndefined();
       } else {
-        expect(step.if, `lighthouse ${step.name ?? step.uses ?? ""}`).toBeUndefined();
+        expect(step.if, label).toBe(SITE_CHANGES_IF);
       }
     }
-    expect(steps[0]?.with?.["persist-credentials"]).toBe(false);
+    expect(steps[0]?.with).toStrictEqual({ "persist-credentials": false, "fetch-depth": 2 });
+  });
+
+  test("browser-tests and lighthouse share the exact same fail-closed site-changes decision step (D335)", () => {
+    const browserStep = (job("ci.yml", "browser-tests").steps ?? []).find((s) => s.id === "site-changes");
+    const lighthouseStep = (job("ci.yml", "lighthouse").steps ?? []).find((s) => s.id === "site-changes");
+    expect(browserStep).toBeDefined();
+    expect(browserStep).toStrictEqual(lighthouseStep);
+    expect(browserStep?.shell).toBe("bash");
+    expect(browserStep?.env).toStrictEqual({ EVENT_NAME: expr("github.event_name") });
+  });
+
+  function runSiteChanges(
+    repoRoot: string,
+    event: string,
+    path?: string,
+  ): { needed: string | undefined; status: number; output: string } {
+    const step = (job("ci.yml", "browser-tests").steps ?? []).find((s) => s.id === "site-changes");
+    if (!step) throw new Error("missing site-changes step");
+    const out = join(repoRoot, ".site-changes-output");
+    writeFileSync(out, "");
+    const result = runStep(step, repoRoot, { EVENT_NAME: event, GITHUB_OUTPUT: out }, path);
+    const needed = /^needed=(true|false)$/m.exec(readFileSync(out, "utf8"))?.[1];
+    return { needed, ...result };
+  }
+
+  test.each([
+    ["docs only", false, { "docs/deploy.md": "x\n", "docs/changes/note.md": "y\n" }],
+    [
+      "all seven root docs",
+      false,
+      {
+        "CHANGELOG.md": "x\n",
+        "AGENTS.md": "x\n",
+        "README.md": "x\n",
+        "README-data.md": "x\n",
+        LICENSE: "x\n",
+        "LICENSE-NOTICE.md": "x\n",
+        "SECURITY.md": "x\n",
+      },
+    ],
+    ["mixed docs and content", true, { "docs/deploy.md": "x\n", "content/materials/articles/dcf.md": "y\n" }],
+    ["mixed docs and data", true, { "docs/deploy.md": "x\n", "data/brands.yaml": "y\n" }],
+    ["sibling prefix docs-extra", true, { "docs-extra/note.md": "x\n" }],
+    ["nested README.md", true, { "packages/deploy/README.md": "x\n" }],
+    ["a site file deleted", true, { "docs/deploy.md": "x\n", "content/note.md": null }],
+    ["a site file moved into docs", true, { "docs/note.md": "a synthetic note\n", "content/note.md": null }],
+  ] as const)("site-changes on a pull_request merge with %s sets needed=%s", (_label, expected, files) => {
+    const repo = scratchRepo("cj-t10-docs-only-");
+    try {
+      repo.commit({ "README.md": "base\n", "content/note.md": "a synthetic note\n" }, "base");
+      repo.git("checkout", "-q", "-b", "pr");
+      repo.commit(files, "pr change");
+      repo.git("checkout", "-q", "main");
+      repo.git("merge", "-q", "--no-ff", "pr", "-m", "merge pr");
+      const result = runSiteChanges(repo.root, "pull_request");
+      expect(result.status, result.output).toBe(0);
+      expect(result.needed).toBe(String(expected));
+      const scope = {
+        cancelled: false,
+        needsSucceeded: true,
+        context: { "steps.site-changes.outputs.needed": result.needed ?? "" },
+      };
+      for (const name of ["browser-tests", "lighthouse"] as const) {
+        for (const step of (job("ci.yml", name).steps ?? []).slice(2)) {
+          if (step.id === "base-cleanup") continue;
+          expect(evaluate(step.if ?? "", scope), `${name} ${step.name ?? step.uses}`).toBe(expected);
+        }
+      }
+    } finally {
+      repo.cleanup();
+    }
+  });
+
+  test("site-changes fails closed on push, non-merge HEAD, empty diff and git error", () => {
+    const repo = scratchRepo("cj-t10-docs-only-closed-");
+    const stub = tempDir("cj-t10-docs-only-git-");
+    try {
+      repo.commit({ "README.md": "base\n" }, "base");
+      repo.commit({ "docs/deploy.md": "single parent\n" }, "non-merge");
+      const nonMerge = runSiteChanges(repo.root, "pull_request");
+      expect(nonMerge.status, nonMerge.output).toBe(0);
+      expect(nonMerge.needed).toBe("true");
+
+      repo.git("checkout", "-q", "-b", "empty-pr");
+      repo.commit({}, "empty");
+      repo.git("checkout", "-q", "main");
+      repo.git("merge", "-q", "--no-ff", "empty-pr", "-m", "empty merge");
+      const empty = runSiteChanges(repo.root, "pull_request");
+      expect(empty.status, empty.output).toBe(0);
+      expect(empty.needed).toBe("true");
+
+      repo.git("checkout", "-q", "-b", "docs-pr");
+      repo.commit({ "docs/deploy.md": "docs change\n" }, "docs");
+      repo.git("checkout", "-q", "main");
+      repo.git("merge", "-q", "--no-ff", "docs-pr", "-m", "docs merge");
+      const push = runSiteChanges(repo.root, "push");
+      expect(push.status, push.output).toBe(0);
+      expect(push.needed).toBe("true");
+
+      writeFileSync(
+        join(stub.root, "git"),
+        `#!/bin/bash\nif [ "$1" = diff ]; then exit 128; fi\nPATH=\${PATH#*:} exec git "$@"\n`,
+        { mode: 0o755 },
+      );
+      const gitErr = runSiteChanges(repo.root, "pull_request", `${stub.root}:${process.env.PATH ?? ""}`);
+      expect(gitErr.status, gitErr.output).toBe(0);
+      expect(gitErr.needed).toBe("true");
+    } finally {
+      repo.cleanup();
+      stub.cleanup();
+    }
   });
 
   test("each browser-tests shard passes its shard to the end-to-end gate as data", () => {
     const steps = job("ci.yml", "browser-tests").steps ?? [];
     const tests = steps[steps.length - 1];
-    expect(tests?.env).toStrictEqual({ SHARD: expr("matrix.shard") });
+    expect(tests?.env).toStrictEqual({
+      SHARD: expr("matrix.shard"),
+      PWTEST_SHARD_WEIGHTS: "160:168:141:135:89",
+    });
     expect(tests?.run ?? "").not.toMatch(/\$\{\{/);
+  });
+
+  test("every browser-tests shard has a weight above zero, so none passes without running a test", () => {
+    const steps = job("ci.yml", "browser-tests").steps ?? [];
+    const weights = String(steps[steps.length - 1]?.env?.PWTEST_SHARD_WEIGHTS)
+      .split(":")
+      .map(Number);
+    expect(weights).toHaveLength(shards().length);
+    for (const weight of weights) expect(weight).toBeGreaterThan(0);
   });
 
   test("nothing under apps/web/dist is tracked, so each job's build is the only build it tests", () => {

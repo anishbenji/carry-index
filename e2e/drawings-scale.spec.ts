@@ -18,7 +18,7 @@ interface DrawingGeometry {
   rectHeight: number;
 }
 
-test("both listings show every exported view at the same scale", async ({ page }) => {
+test("both listings show every exported view at the same scale", { tag: "@once" }, async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   const measurements: Record<string, DrawingGeometry[]>[] = [];
   for (const path of ["/backpacks", LISTING]) {
@@ -167,11 +167,14 @@ async function checkDrawing(draw: Locator, slug: string, code: string, where: st
   for (const gap of gaps) expect(gap, `${where} ${code} back/3-4 image clears its label`).toBeGreaterThanOrEqual(-0.5);
   const lift = await draw.locator(".v-bi .im").evaluate((im) => {
     const line = im.querySelector(".dh");
-    return line ? im.getBoundingClientRect().bottom - line.getBoundingClientRect().bottom : 0;
+    if (!line) throw Error("Missing the back's height line");
+    return im.getBoundingClientRect().bottom - line.getBoundingClientRect().bottom;
   });
+  const side = frontSide.find((m) => m.view === "side");
+  if (!side) throw Error(`${where} ${code}: no side body box`);
   expect(
-    Math.abs(lift),
-    `${where} ${code}: the back's height line stands at the foot of its image`,
+    Math.abs(lift - side.lift),
+    `${where} ${code}: the back's height line stands on its body's base`,
   ).toBeLessThanOrEqual(1);
   return placed;
 }
@@ -197,9 +200,9 @@ async function beside(draw: Locator, where: string): Promise<number> {
   return Math.round(side.factor * 100) / 100;
 }
 
-test("each illustrated listing card draws its side view beside the front, to the listing's one scale", async ({
-  page,
-}) => {
+test("each illustrated listing card draws its side view beside the front, to the listing's one scale", {
+  tag: "@once",
+}, async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   let placed = 0;
   const scaled: [px: number, mm: number, slug: string][] = [];
@@ -225,16 +228,19 @@ test("each illustrated listing card draws its side view beside the front, to the
     const back = (await measure(draw.locator(".v-bi"), code)).filter((view) => view.view === "back");
     expect(drawn(back), `card ${code}: the boxed back view drawn`).toEqual(boxedViews(slug, ["back"]));
     placed += check(frontSide, back, code, "card");
+    const sideBody = frontSide.find((view) => view.view === "side")?.body ?? 0;
     const ruler = draw.locator(".dh svg").first();
     if (await ruler.count()) {
       const rulerHeight = await ruler.evaluate((el) => el.getBoundingClientRect().height);
-      const sideHeight = await pair.nth(1).evaluate((el) => el.getBoundingClientRect().height);
-      expect(Math.abs(rulerHeight - sideHeight), `${slug}: height ruler follows side scale`).toBeLessThanOrEqual(1);
+      expect(Math.abs(rulerHeight - sideBody), `${slug}: height ruler is the side's body`).toBeLessThanOrEqual(1);
     }
     expect(await beside(draw, `card ${code}`)).toBe(1);
     if ((await draw.locator(".fig-cap > span").first().textContent()) === "Sketch · to scale") {
       const mm = Number(await draw.locator('.dh [data-unit="mm"]').first().getAttribute("data-v"));
-      scaled.push([Number(await pair.nth(1).getAttribute("height")), mm, slug]);
+      const drawn = await pair
+        .nth(1)
+        .evaluate((img) => Number(img.getAttribute("height")) / img.getBoundingClientRect().height);
+      scaled.push([sideBody * drawn, mm, slug]);
     }
   }
   expect(placed).toBeGreaterThan(0);
@@ -245,9 +251,9 @@ test("each illustrated listing card draws its side view beside the front, to the
 });
 
 for (const width of [320, 359, 375, 390, 393, 430]) {
-  test(`at ${width} px each listing card's side view stays beside its front, every card at one factor`, async ({
-    page,
-  }) => {
+  test(`at ${width} px each listing card's side view stays beside its front, every card at one factor`, {
+    tag: "@phone-light",
+  }, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     const factors = new Map<string, number>();
     for (const slug of await cards(page)) {
@@ -310,78 +316,85 @@ test("each bag page's front, side and back views stand their bodies on one base 
 });
 
 for (const path of ["/backpacks", LISTING]) {
-  test(`the back has its own rules and hanging straps clear the width row on ${path}`, async ({ page }, info) => {
-    const phone = info.project.name.startsWith("phone");
-    await page.setViewportSize({ width: phone ? 390 : 1280, height: 900 });
-    await page.goto(path);
-    const dragonfly = page.locator("#bag-ula-dragonfly-30l .drawing-strip");
-    const bodies = await measure(dragonfly, "dfly");
-    expect(drawn(bodies)).toEqual(["back", "front", "side"]);
-    const spread = (values: number[]) => Math.max(...values) - Math.min(...values);
-    if (phone) {
-      expect(spread(bodies.map((m) => m.base))).toBeLessThanOrEqual(1);
-      expect(spread(bodies.map((m) => m.base - m.body))).toBeLessThanOrEqual(1);
-    }
-
-    for (const strip of await page.locator("li.card .drawing-strip").all()) {
-      const geometry = await strip.evaluate((strip) => {
-        const slug = strip.closest("li")?.getAttribute("data-model");
-        const rect = (selector: string) => {
-          const el = strip.querySelector(selector);
-          if (!el) throw Error(`${slug}: missing ${selector}`);
-          return el.getBoundingClientRect();
-        };
-        const images = [...strip.querySelectorAll("img")].map((img) => img.getBoundingClientRect());
-        const lines = [...strip.querySelectorAll(".dim")].filter((line) =>
-          line.checkVisibility({ visibilityProperty: true }),
-        );
-        const widths = lines.filter((line) => line.matches(".dw"));
-        const side = rect(".view-side img");
-        const ruler = rect(".view-back .dh");
-        return {
-          slug,
-          widths: widths.map((line) => line.parentElement?.querySelector(".vlab")?.textContent),
-          row: widths.map((line) => line.getBoundingClientRect().top),
-          heights: lines
-            .filter((line) => line.matches(".dh"))
-            .map((line) => line.closest(".vw")?.querySelector(".vlab")?.textContent),
-          end: ruler.bottom - rect(".view-back .im").bottom,
-          length: ruler.height - side.height,
-          room: rect(".view-front .dh").left - strip.getBoundingClientRect().left,
-          clearance: rect(".view-back .dw").top - rect(".view-back img").bottom,
-          overlaps: lines
-            .filter((line) => {
-              const box = line.getBoundingClientRect();
-              return images.some(
-                (img) => box.left < img.right && box.right > img.left && box.top < img.bottom && box.bottom > img.top,
-              );
-            })
-            .map((line) => line.textContent),
-          iso: rect(".view-iso img").height,
-          footprint: rect(".view-side .dw").bottom - side.top,
-          mean: images.slice(0, 3).reduce((sum, image) => sum + image.height, 0) / 3,
-        };
-      });
-      const label = `${path} ${geometry.slug}`;
-      expect(geometry.widths, label).toEqual(["Front", "Side", "Back"]);
-      expect(geometry.heights, label).toEqual(phone ? ["Front"] : ["Front", "Back"]);
-      expect(geometry.overlaps, label).toEqual([]);
-      expect(geometry.clearance, label).toBeGreaterThanOrEqual(0);
-      expect(geometry.room, `${label}: the height line starts inside the strip`).toBeGreaterThanOrEqual(0);
+  test(
+    `the back has its own rules and hanging straps clear the width row on ${path}`,
+    { tag: "@light" },
+    async ({ page }, info) => {
+      const phone = info.project.name.startsWith("phone");
+      await page.setViewportSize({ width: phone ? 390 : 1280, height: 900 });
+      await page.goto(path);
+      const dragonfly = page.locator("#bag-ula-dragonfly-30l .drawing-strip");
+      const bodies = await measure(dragonfly, "dfly");
+      expect(drawn(bodies)).toEqual(["back", "front", "side"]);
+      const spread = (values: number[]) => Math.max(...values) - Math.min(...values);
       if (phone) {
-        expect(spread(geometry.row), label).toBeLessThanOrEqual(1);
-        expect(Math.abs(geometry.iso - geometry.footprint), label).toBeLessThanOrEqual(1);
-      } else {
-        expect.soft(Math.abs(geometry.end), label).toBeLessThanOrEqual(1);
-        expect(Math.abs(geometry.length), label).toBeLessThanOrEqual(1);
-        expect(Math.abs(geometry.iso - geometry.mean), label).toBeLessThanOrEqual(1);
+        expect(spread(bodies.map((m) => m.base))).toBeLessThanOrEqual(1);
+        expect(spread(bodies.map((m) => m.base - m.body))).toBeLessThanOrEqual(1);
       }
-    }
-  });
+
+      for (const strip of await page.locator("li.card .drawing-strip").all()) {
+        const geometry = await strip.evaluate((strip) => {
+          const slug = strip.closest("li")?.getAttribute("data-model");
+          const rect = (selector: string) => {
+            const el = strip.querySelector(selector);
+            if (!el) throw Error(`${slug}: missing ${selector}`);
+            return el.getBoundingClientRect();
+          };
+          const images = [...strip.querySelectorAll("img")].map((img) => img.getBoundingClientRect());
+          const lines = [...strip.querySelectorAll(".dim")].filter((line) =>
+            line.checkVisibility({ visibilityProperty: true }),
+          );
+          const widths = lines.filter((line) => line.matches(".dw"));
+          const side = rect(".view-side img");
+          const ruler = rect(".view-back .dh");
+          return {
+            slug,
+            widths: widths.map((line) => line.parentElement?.querySelector(".vlab")?.textContent),
+            row: widths.map((line) => line.getBoundingClientRect().top),
+            heights: lines
+              .filter((line) => line.matches(".dh"))
+              .map((line) => line.closest(".vw")?.querySelector(".vlab")?.textContent),
+            lift: rect(".view-back .im").bottom - ruler.bottom,
+            length: ruler.height,
+            room:
+              Math.min(...lines.map((line) => line.getBoundingClientRect().left)) - strip.getBoundingClientRect().left,
+            clearance: rect(".view-back .dw").top - rect(".view-back img").bottom,
+            overlaps: lines
+              .filter((line) => {
+                const box = line.getBoundingClientRect();
+                return images.some(
+                  (img) => box.left < img.right && box.right > img.left && box.top < img.bottom && box.bottom > img.top,
+                );
+              })
+              .map((line) => line.textContent),
+            iso: rect(".view-iso img").height,
+            footprint: rect(".view-side .dw").bottom - side.top,
+            mean: images.slice(0, 3).reduce((sum, image) => sum + image.height, 0) / 3,
+          };
+        });
+        const label = `${path} ${geometry.slug}`;
+        expect(geometry.widths, label).toEqual(["Front", "Side", "Back"]);
+        expect(geometry.heights, label).toEqual(phone ? ["Front"] : ["Front", "Back"]);
+        expect(geometry.overlaps, label).toEqual([]);
+        expect(geometry.clearance, label).toBeGreaterThanOrEqual(0);
+        expect(geometry.room, `${label}: every line starts inside the strip`).toBeGreaterThanOrEqual(0);
+        if (phone) {
+          expect(spread(geometry.row), label).toBeLessThanOrEqual(1);
+          expect(Math.abs(geometry.iso - geometry.footprint), label).toBeLessThanOrEqual(1);
+        } else {
+          const side = (await measure(strip, DRAWINGS[geometry.slug ?? ""] ?? "")).find((m) => m.view === "side");
+          if (!side) throw Error(`${label}: no side body box`);
+          expect.soft(Math.abs(geometry.lift - side.lift), label).toBeLessThanOrEqual(1);
+          expect(Math.abs(geometry.length - side.body), label).toBeLessThanOrEqual(1);
+          expect(Math.abs(geometry.iso - geometry.mean), label).toBeLessThanOrEqual(1);
+        }
+      }
+    },
+  );
 }
 
 for (const path of ["/backpacks", LISTING]) {
-  test(`portrait print keeps four drawings inside each card on ${path}`, async ({ page }) => {
+  test(`portrait print keeps four drawings inside each card on ${path}`, { tag: "@once" }, async ({ page }) => {
     await page.setViewportSize({ width: 718, height: 1000 });
     const [first] = await backpackCards(page, path);
     if (!first?.back) throw Error("Missing first backpack drawing");
@@ -410,7 +423,9 @@ for (const path of ["/backpacks", LISTING]) {
     expect(new Set(boxes)).toEqual(new Set([4]));
   });
   for (const units of ["metric", "imperial"]) {
-    test(`large phone text keeps ${units} labels on one line and bodies aligned on ${path}`, async ({ page }) => {
+    test(`large phone text keeps ${units} labels on one line and bodies aligned on ${path}`, {
+      tag: "@phone-light",
+    }, async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 900 });
       const cdp = await page.context().newCDPSession(page);
       await cdp.send("Page.setFontSizes", { fontSizes: { standard: 32 } });

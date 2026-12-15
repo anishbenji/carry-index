@@ -16,6 +16,13 @@ TRACKED = ['name', 'price', 'release', 'volume_l', 'weight_g', 'dims_cm', 'lapto
 LAUNCH_CRITICAL = ['name', 'price', 'volume_l', 'weight_g', 'dims_cm']
 FRESH_DAYS = {'price': 30}
 FRESH_DEFAULT = 180
+# Records are dated in Indian time, so "today" is India's date wherever this runs: GitHub's runners are on UTC, where
+# the new day starts five and a half hours later.
+IST = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
+
+
+def today_in_india(now=None):
+    return (now or datetime.datetime.now(IST)).astimezone(IST).date()
 
 
 def load(path):
@@ -163,7 +170,7 @@ def _photos_granted(brands, maker):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--today', default=datetime.date.today().isoformat())
+    ap.add_argument('--today', default=today_in_india().isoformat())
     ap.add_argument('--report', default=os.path.join(ROOT, 'reports', 'validation-report.md'))
     args = ap.parse_args()
     today = datetime.date.fromisoformat(args.today)
