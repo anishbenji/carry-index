@@ -3,6 +3,8 @@ import { expect, test } from "@playwright/test";
 import { DRAWING_PAIR_WIDTH, drawingScales } from "../apps/web/src/drawing-scale.ts";
 import type { View } from "../apps/web/src/drawings.ts";
 import { BODY_BOXES, DRAWINGS, SCALED_VIEWS } from "../apps/web/src/drawings.ts";
+import { formatCm } from "../apps/web/src/listing-view.ts";
+import { modelSummary } from "../apps/web/src/view.ts";
 import { exportedDrawingSets, exportedModels } from "./drawing-catalogue.ts";
 import { backpackCards } from "./drawing-scroll.ts";
 
@@ -236,7 +238,12 @@ test("each illustrated listing card draws its side view beside the front, to the
     }
     expect(await beside(draw, `card ${code}`)).toBe(1);
     if ((await draw.locator(".fig-cap > span").first().textContent()) === "Sketch · to scale") {
-      const mm = Number(await draw.locator('.dh [data-unit="mm"]').first().getAttribute("data-v"));
+      const model = MODELS.find((m) => m.slug === slug);
+      if (!model) throw new Error(`Missing model ${slug}`);
+      const build = modelSummary(model).versions[0];
+      const mm = build.dimensionsMm?.height;
+      if (!mm) throw new Error(`Missing height for ${slug}`);
+      await expect(draw.locator('.dh [data-unit="mm"]').first()).toHaveText(formatCm(mm, build.converted.dimensions));
       const drawn = await pair
         .nth(1)
         .evaluate((img) => Number(img.getAttribute("height")) / img.getBoundingClientRect().height);

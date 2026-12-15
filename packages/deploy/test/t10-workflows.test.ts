@@ -1267,10 +1267,7 @@ describe("T10 the gate's private diagnostics never leave the runner (security-so
 
   test("artifact uploads in any workflow name only repository-relative build paths", () => {
     const uploads = allSteps().filter((s) => s.step.uses?.startsWith("actions/upload-artifact@"));
-    expect(uploads.map((s) => `${s.file} ${s.job}`)).toEqual([
-      "deploy-public.yml build",
-      "speed-check-shadow.yml speed-check-shadow",
-    ]);
+    expect(uploads.map((s) => `${s.file} ${s.job}`)).toEqual(["deploy-public.yml build"]);
     for (const { step } of uploads) {
       expect(step.if).toBeUndefined();
       for (const path of withPaths(step)) {
@@ -2540,28 +2537,9 @@ describe("T10 the photo check runs in CI and after a deploy, with no credential 
 });
 
 describe("T10 the Lighthouse gate runs on the sealed build and on the live site, with no credential (P-4)", () => {
-  const LOCAL = 'bun run lighthouse --shard="$SHARD"';
+  const LOCAL = 'bun run lighthouse --one-run --shard="$SHARD"';
   const LIVE =
     'bun run lighthouse --warn-speed-budgets live --base-url https://carryjournal.com --built lighthouse-artifact/public-site --shard="$SHARD"';
-  const LOCAL_STEP = [
-    "set -euo pipefail",
-    `if [ "\${EVENT_NAME:-}" = push ] && [ "\${REF:-}" = refs/heads/main ]; then`,
-    '  echo "lighthouse: push to main; the two speed budgets will warn"',
-    '  bun run lighthouse --warn-speed-budgets main --shard="$SHARD"',
-    `elif [ "\${EVENT_NAME:-}" = pull_request ] && [ -n "\${BASE_SITE:-}" ]; then`,
-    "  base_file=$(mktemp)",
-    `  trap 'rm -f "$base_file"' EXIT`,
-    `  printf '%s\\n' "$BASE_SITE" > "$base_file"`,
-    '  bun run lighthouse --base-site "$base_file" --base-root "$BASE_DIR" --shard="$SHARD"',
-    "else",
-    `  if [ "\${EVENT_NAME:-}" = pull_request ]; then`,
-    `    echo "lighthouse: base could not be compared (\${BASE_REASON:-missing or empty base build list}); the two speed budgets will fail as today"`,
-    "  else",
-    `    echo "lighthouse: event \${EVENT_NAME:-unset} on \${REF:-unset}; the two speed budgets will fail as today"`,
-    "  fi",
-    `  ${LOCAL}`,
-    "fi",
-  ].join("\n");
   const runsLighthouse = (step: Step): boolean => /\blighthouse\b/.test(step.run ?? "");
 
   test("ci.yml's lighthouse job runs sharded across 4 legs on the site it built and gate-checked, with Playwright's Chromium", () => {
@@ -2577,35 +2555,20 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
       "site-changes",
       "actions/setup-node",
       "oven-sh/setup-bun",
-      "base-install",
-      "base-fingerprint",
       "bun install --frozen-lockfile --ignore-scripts",
       "bun run build",
       "node packages/deploy/src/bin.ts check apps/web/dist/client",
       "bun x playwright install chromium",
-      LOCAL_STEP,
-      "base-cleanup",
+      LOCAL,
     ]);
     const found = steps.filter(runsLighthouse);
     expect(found).toHaveLength(1);
     const step = found[0] as Step;
     expect(step.if).toBe("steps.site-changes.outputs.needed != 'false'");
     expect(step.uses).toBeUndefined();
-    expect(step.env).toStrictEqual({
-      EVENT_NAME: expr("github.event_name"),
-      REF: expr("github.ref"),
-      BASE_SITE: expr("steps.base-fingerprint.outputs.base_site"),
-      BASE_DIR: expr("steps.base-install.outputs.base_dir"),
-      BASE_REASON: expr("steps.base-fingerprint.outputs.reason"),
-      SHARD: expr("matrix.shard"),
-    });
-    expect(step.shell).toBe("bash");
+    expect(step.env).toStrictEqual({ SHARD: expr("matrix.shard") });
     expect((step as Step & { "timeout-minutes"?: number })["timeout-minutes"]).toBe(22);
     expect((lighthouse as Job & { "timeout-minutes"?: number })["timeout-minutes"]).toBe(32);
-    const cleanup = steps[steps.length - 1] as Step;
-    expect(cleanup.id).toBe("base-cleanup");
-    expect(cleanup.if).toBe("always()");
-    expect(cleanup.env).toStrictEqual({ BASE_DIR: expr("steps.base-install.outputs.base_dir") });
   });
 
   test("the live lighthouse job runs sharded across 8 legs on the live origin with Chrome's path and the deploy confirmation timestamp in env", () => {
@@ -2801,7 +2764,6 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
     for (const f of FILES) {
       for (const name of Object.keys(f.workflow.jobs)) {
         if ((f.name === "ci.yml" || f.name === "deploy-public.yml") && name === "lighthouse") continue;
-        if (f.name === "speed-check-shadow.yml" && name === "speed-check-shadow") continue;
         const found = (f.workflow.jobs[name]?.steps ?? []).filter(runsLighthouse);
         expect(found, `${f.name} ${name}`).toEqual([]);
       }
@@ -3153,14 +3115,16 @@ const COMMAND_LINES: Record<string, string[]> = {
   "ci.yml lighthouse": [
     "bun install --frozen-lockfile --ignore-scripts",
     "bun run build",
-    "fp=$(node packages/checks/src/cli/site-fingerprint.ts)",
+    "node packages/deploy/src/bin.ts check apps/web/dist/client",
+    "bun x playwright install chromium",
+    'bun run lighthouse --one-run --shard="$SHARD"',
+  ],
+  "ci.yml speed-check": [
     "bun install --frozen-lockfile --ignore-scripts",
     "bun run build",
     "node packages/deploy/src/bin.ts check apps/web/dist/client",
-    "bun x playwright install chromium",
-    'bun run lighthouse --warn-speed-budgets main --shard="$SHARD"',
-    'bun run lighthouse --base-site "$base_file" --base-root "$BASE_DIR" --shard="$SHARD"',
-    'bun run lighthouse --shard="$SHARD"',
+    "bun x playwright install --with-deps chromium",
+    "bun run speed-check",
   ],
   "ci.yml script-contract": [
     'gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" | node -e "$CHECK_LEGS"',
@@ -3189,13 +3153,6 @@ const COMMAND_LINES: Record<string, string[]> = {
   "deploy-public.yml triggers": [
     "bun install --frozen-lockfile --ignore-scripts",
     `node packages/deploy/src/bin.ts triggers "${expr("runner.temp")}/public-site"`,
-  ],
-  "speed-check-shadow.yml speed-check-shadow": [
-    "bun install --frozen-lockfile --ignore-scripts",
-    "bun run build",
-    "node packages/deploy/src/bin.ts check apps/web/dist/client",
-    "bun x playwright install --with-deps chromium",
-    "bun run speed-check --warn-only --with-lighthouse --artifact-out apps/web/dist/speed-check-shadow.json",
   ],
 };
 
@@ -3238,7 +3195,7 @@ function lighthouseShards(): string[] {
   return Array.isArray(listed) ? listed.map(String) : [];
 }
 
-const SINGLE_JOBS = ["static checks", "build"];
+const SINGLE_JOBS = ["static checks", "build", "speed check"];
 
 function passingLegs(): LegJob[] {
   return [
@@ -3348,7 +3305,7 @@ describe("T10 CI runs each workspace's unit tests on a runner of its own, under 
   });
 
   test("the command-line allow-list sees an extra quoted root test run in another job", () => {
-    for (const name of ["static-checks", "build", "browser-tests", "lighthouse"]) {
+    for (const name of ["static-checks", "build", "browser-tests", "lighthouse", "speed-check"]) {
       const steps = [...(job("ci.yml", name).steps ?? []), { run: 'bun run "test"' }];
       expect(COMMAND_LINES[`ci.yml ${name}`], name).toBeDefined();
       expect(commandLines(steps), name).not.toStrictEqual(COMMAND_LINES[`ci.yml ${name}`]);
@@ -3402,7 +3359,7 @@ describe("T10 CI runs each workspace's unit tests on a runner of its own, under 
     const legs = Object.keys(jobs).filter((key) => !NOT_AGGREGATED.has(key));
     expect([aggregate.needs].flat().map(String).sort(byName)).toEqual(legs.sort(byName));
     expect(legs).toEqual(
-      expect.arrayContaining(["static-checks", "build", "browser-tests", "lighthouse", "unit-tests"]),
+      expect.arrayContaining(["static-checks", "build", "browser-tests", "lighthouse", "speed-check", "unit-tests"]),
     );
     expect(unaggregated(jobs, aggregate.needs)).toEqual([]);
     expect(aggregate.if).toBe("always()");
@@ -3654,7 +3611,7 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
     }
   });
 
-  test("the lighthouse job records the base build before installing PR code, builds and gate-checks the PR site, then tests what it built", () => {
+  test("the lighthouse job builds and gate-checks the site, then runs one Lighthouse run of each page in its shard on it", () => {
     const body = job("ci.yml", "lighthouse");
     expect(body.needs).toBeUndefined();
     const steps = body.steps ?? [];
@@ -3663,50 +3620,56 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
       "site-changes",
       "actions/setup-node",
       "oven-sh/setup-bun",
-      "base-install",
-      "base-fingerprint",
       "bun install --frozen-lockfile --ignore-scripts",
       ...BUILD_AND_CHECK,
       CHROMIUM,
-      [
-        "set -euo pipefail",
-        `if [ "\${EVENT_NAME:-}" = push ] && [ "\${REF:-}" = refs/heads/main ]; then`,
-        '  echo "lighthouse: push to main; the two speed budgets will warn"',
-        '  bun run lighthouse --warn-speed-budgets main --shard="$SHARD"',
-        `elif [ "\${EVENT_NAME:-}" = pull_request ] && [ -n "\${BASE_SITE:-}" ]; then`,
-        "  base_file=$(mktemp)",
-        `  trap 'rm -f "$base_file"' EXIT`,
-        `  printf '%s\\n' "$BASE_SITE" > "$base_file"`,
-        '  bun run lighthouse --base-site "$base_file" --base-root "$BASE_DIR" --shard="$SHARD"',
-        "else",
-        `  if [ "\${EVENT_NAME:-}" = pull_request ]; then`,
-        `    echo "lighthouse: base could not be compared (\${BASE_REASON:-missing or empty base build list}); the two speed budgets will fail as today"`,
-        "  else",
-        `    echo "lighthouse: event \${EVENT_NAME:-unset} on \${REF:-unset}; the two speed budgets will fail as today"`,
-        "  fi",
-        '  bun run lighthouse --shard="$SHARD"',
-        "fi",
-      ].join("\n"),
-      "base-cleanup",
+      'bun run lighthouse --one-run --shard="$SHARD"',
     ]);
     for (const [index, step] of steps.entries()) {
       const label = `lighthouse ${step.name ?? step.uses ?? ""}`;
-      if (step.id === "base-cleanup") {
-        expect(step.if, "lighthouse base-cleanup").toBe("always()");
-      } else if (index < 2) {
-        expect(step.if, label).toBeUndefined();
-      } else {
-        expect(step.if, label).toBe(SITE_CHANGES_IF);
-      }
+      if (index < 2) expect(step.if, label).toBeUndefined();
+      else expect(step.if, label).toBe(SITE_CHANGES_IF);
     }
     expect(steps[0]?.with).toStrictEqual({ "persist-credentials": false, "fetch-depth": 2 });
   });
 
-  test("browser-tests and lighthouse share the exact same fail-closed site-changes decision step (D335)", () => {
+  test("the speed check job builds and gate-checks the site, installs the trial's Chromium, then fails on any missed limit", () => {
+    const body = job("ci.yml", "speed-check") as Job & { name?: string; "timeout-minutes"?: number };
+    expect(body.name).toBe("speed check");
+    expect(body.needs).toBeUndefined();
+    expect(body.strategy).toBeUndefined();
+    expect(body.environment).toBeUndefined();
+    expect(body["timeout-minutes"]).toBe(15);
+    expect(paths(body, /\bsecrets\b|\bvars\b|CLOUDFLARE_|github\.token|GITHUB_TOKEN/)).toEqual([]);
+    const steps = body.steps ?? [];
+    expect(idShape(steps)).toEqual([
+      "actions/checkout",
+      "site-changes",
+      "actions/setup-node",
+      "oven-sh/setup-bun",
+      "bun install --frozen-lockfile --ignore-scripts",
+      ...BUILD_AND_CHECK,
+      "sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list\nbun x playwright install --with-deps chromium",
+      "bun run speed-check",
+    ]);
+    for (const [index, step] of steps.entries()) {
+      const label = `speed-check ${step.name ?? step.uses ?? ""}`;
+      if (index < 2) expect(step.if, label).toBeUndefined();
+      else expect(step.if, label).toBe(SITE_CHANGES_IF);
+    }
+    expect(steps[0]?.with).toStrictEqual({ "persist-credentials": false, "fetch-depth": 2 });
+    const check = steps[steps.length - 1] as Step & { "timeout-minutes"?: number };
+    expect(check.env).toBeUndefined();
+    expect(check["timeout-minutes"]).toBe(8);
+  });
+
+  test("browser-tests, lighthouse and the speed check share the exact same fail-closed site-changes decision step (D335)", () => {
     const browserStep = (job("ci.yml", "browser-tests").steps ?? []).find((s) => s.id === "site-changes");
     const lighthouseStep = (job("ci.yml", "lighthouse").steps ?? []).find((s) => s.id === "site-changes");
+    const speedStep = (job("ci.yml", "speed-check").steps ?? []).find((s) => s.id === "site-changes");
     expect(browserStep).toBeDefined();
     expect(browserStep).toStrictEqual(lighthouseStep);
+    expect(browserStep).toStrictEqual(speedStep);
     expect(browserStep?.shell).toBe("bash");
     expect(browserStep?.env).toStrictEqual({ EVENT_NAME: expr("github.event_name") });
   });
@@ -3762,9 +3725,8 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
         needsSucceeded: true,
         context: { "steps.site-changes.outputs.needed": result.needed ?? "" },
       };
-      for (const name of ["browser-tests", "lighthouse"] as const) {
+      for (const name of ["browser-tests", "lighthouse", "speed-check"] as const) {
         for (const step of (job("ci.yml", name).steps ?? []).slice(2)) {
-          if (step.id === "base-cleanup") continue;
           expect(evaluate(step.if ?? "", scope), `${name} ${step.name ?? step.uses}`).toBe(expected);
         }
       }
@@ -3836,404 +3798,5 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
     const tracked = spawnSync("git", ["ls-files", "--", "apps/web/dist"], { cwd: REPO_ROOT, encoding: "utf8" });
     expect(tracked.status).toBe(0);
     expect(tracked.stdout).toBe("");
-  });
-});
-
-describe("T10 ci.yml's lighthouse job enforces the loaded-files page rule (ADR-0017 amendment)", () => {
-  const lhSteps = (): Step[] => job("ci.yml", "lighthouse").steps ?? [];
-  const byId = (id: string): Step => {
-    const found = lhSteps().filter((step) => step.id === id);
-    expect(found, `step id ${id}`).toHaveLength(1);
-    return found[0] as Step;
-  };
-  const lhStep = (): Step => lhSteps().find((step) => /\blighthouse\b/.test(step.run ?? "")) as Step;
-
-  function readOutputs(path: string): Record<string, string | undefined> {
-    if (!existsSync(path)) return {};
-    const out: Record<string, string | undefined> = {};
-    for (const line of readFileSync(path, "utf8").split("\n")) {
-      const idx = line.indexOf("=");
-      if (idx > 0) out[line.slice(0, idx)] = line.slice(idx + 1);
-    }
-    return out;
-  }
-
-  function makeStubBin(root: string): string {
-    const bin = join(root, "stub-bin");
-    mkdirSync(bin, { recursive: true });
-    writeFileSync(
-      join(bin, "bun"),
-      [
-        "#!/bin/bash",
-        'if [ "$1" = "install" ]; then',
-        `  if [ -n "\${STUB_INSTALL_FAIL:-}" ]; then exit 1; fi`,
-        "  exit 0",
-        "fi",
-        'if [ "$1" = "run" ] && [ "$2" = "build" ]; then',
-        `  if [ -n "\${STUB_BUILD_FAIL:-}" ]; then exit 1; fi`,
-        "  exit 0",
-        "fi",
-        'if [ "$1" = "run" ] && [ "$2" = "lighthouse" ]; then',
-        `  printf "%s\\n" "$*" > "\${STUB_LH_ARGS}"`,
-        `  if [ "$3" = "--base-site" ] && [ -n "\${STUB_LH_COPY:-}" ] && [ -f "$4" ]; then`,
-        '    cp "$4" "$STUB_LH_COPY"',
-        "  fi",
-        "  exit 0",
-        "fi",
-        "exit 1",
-        "",
-      ].join("\n"),
-      { mode: 0o755 },
-    );
-    writeFileSync(
-      join(bin, "node"),
-      [
-        "#!/bin/bash",
-        'if [ "$1" = "packages/checks/src/cli/site-fingerprint.ts" ]; then',
-        `  if [ -n "\${STUB_FP_FAIL:-}" ]; then exit 1; fi`,
-        `  printf "%s\\n" "\${STUB_FP_VALUE:-}"`,
-        "  exit 0",
-        "fi",
-        "exit 1",
-        "",
-      ].join("\n"),
-      { mode: 0o755 },
-    );
-    return `${bin}:${process.env.PATH ?? ""}`;
-  }
-
-  function mergeRepo(withBaseScript = true): ReturnType<typeof scratchRepo> {
-    const repo = scratchRepo("cj-t10-lh-merge-");
-    repo.commit(
-      withBaseScript
-        ? { "packages/checks/src/cli/site-fingerprint.ts": "// stub\n", "site.txt": "v1\n" }
-        : { "site.txt": "v1\n" },
-      "base",
-    );
-    repo.git("checkout", "-q", "-b", "pr");
-    repo.commit({ "changelog.txt": "note\n" }, "pr change");
-    repo.git("checkout", "-q", "main");
-    repo.git("merge", "-q", "--no-ff", "pr", "-m", "merge pr");
-    return repo;
-  }
-
-  const SNAP_A = JSON.stringify({
-    v: 2,
-    config: '{"name":"carry-journal"}',
-    headers: "/*\n  X-Content-Type-Options: nosniff\n",
-    redirects: "/ /uhmwpe-backpacks 302\n",
-    files: [["fabrics/ultra.html", "a".repeat(64)]],
-  });
-
-  test("checks out with fetch-depth 2 and records the base build list before installing PR code", () => {
-    const steps = lhSteps();
-    const checkout = steps[0];
-    expect(checkout?.with).toStrictEqual({ "persist-credentials": false, "fetch-depth": 2 });
-    const baseInstall = steps.findIndex((s) => s.id === "base-install");
-    const baseFp = steps.findIndex((s) => s.id === "base-fingerprint");
-    const prInstall = steps.findIndex((s) => s.run?.trim() === "bun install --frozen-lockfile --ignore-scripts");
-    expect(baseInstall).toBeGreaterThan(0);
-    expect(baseFp).toBe(baseInstall + 1);
-    expect(prInstall).toBeGreaterThan(baseFp);
-  });
-
-  test("pull request records base build list, passes it to lighthouse via --base-site and cleans up temp files", () => {
-    const repo = mergeRepo(true);
-    const out = tempDir("cj-t10-lh-out-");
-    try {
-      const path = makeStubBin(out.root);
-      const out1 = join(out.root, "out1");
-      const r1 = runStep(byId("base-install"), repo.root, { EVENT_NAME: "pull_request", GITHUB_OUTPUT: out1 }, path);
-      expect(r1.status).toBe(0);
-      const o1 = readOutputs(out1);
-      expect(o1.ok).toBe("true");
-      expect(o1.base_dir).toBeTruthy();
-
-      const out2 = join(out.root, "out2");
-      const r2 = runStep(
-        byId("base-fingerprint"),
-        repo.root,
-        {
-          EVENT_NAME: "pull_request",
-          BASE_OK: o1.ok ?? "",
-          BASE_DIR: o1.base_dir ?? "",
-          BASE_SHA: o1.base_sha ?? "",
-          BASE_REASON: o1.reason ?? "",
-          GITHUB_OUTPUT: out2,
-          STUB_FP_VALUE: SNAP_A,
-        },
-        path,
-      );
-      expect(r2.status).toBe(0);
-      const o2 = readOutputs(out2);
-      expect(o2.base_site).toBe(SNAP_A);
-      expect(existsSync(o1.base_dir ?? "")).toBe(true);
-
-      const argsFile = join(out.root, "lh-args");
-      const copyFile = join(out.root, "lh-base-copy");
-      const r3 = runStep(
-        lhStep(),
-        repo.root,
-        {
-          EVENT_NAME: "pull_request",
-          REF: "refs/pull/96/merge",
-          BASE_SITE: o2.base_site ?? "",
-          BASE_DIR: o1.base_dir ?? "",
-          BASE_REASON: o2.reason ?? "",
-          SHARD: "2/4",
-          STUB_LH_ARGS: argsFile,
-          STUB_LH_COPY: copyFile,
-        },
-        path,
-      );
-      expect(r3.status).toBe(0);
-      const argsText = readFileSync(argsFile, "utf8").trim();
-      expect(argsText).toMatch(/^run lighthouse --base-site \S+ --base-root \S+ --shard=2\/4$/);
-      const argsParts = argsText.split(" ");
-      const passedPath = argsParts[3] ?? "";
-      const passedRoot = argsParts[5] ?? "";
-      expect(passedRoot).toBe(o1.base_dir);
-      expect(readFileSync(copyFile, "utf8").trim()).toBe(SNAP_A);
-      expect(existsSync(passedPath)).toBe(false);
-
-      const r4 = runStep(byId("base-cleanup"), repo.root, { BASE_DIR: o1.base_dir ?? "" }, path);
-      expect(r4.status).toBe(0);
-      expect(existsSync(o1.base_dir ?? "")).toBe(false);
-    } finally {
-      repo.cleanup();
-      out.cleanup();
-    }
-  });
-
-  test("pull request whose HEAD is not a two-parent merge falls back to fail mode and says why", () => {
-    const repo = scratchRepo("cj-t10-lh-single-");
-    const out = tempDir("cj-t10-lh-single-out-");
-    try {
-      repo.commit({ "a.txt": "1\n" }, "one");
-      repo.commit({ "b.txt": "2\n" }, "two");
-      const path = makeStubBin(out.root);
-      const out1 = join(out.root, "out1");
-      const r1 = runStep(byId("base-install"), repo.root, { EVENT_NAME: "pull_request", GITHUB_OUTPUT: out1 }, path);
-      expect(r1.status).toBe(0);
-      const o1 = readOutputs(out1);
-      expect(o1.ok).toBe("false");
-      expect(o1.reason).toContain("two-parent merge");
-      expect(r1.output).toContain("two-parent merge");
-
-      const out2 = join(out.root, "out2");
-      const r2 = runStep(
-        byId("base-fingerprint"),
-        repo.root,
-        {
-          EVENT_NAME: "pull_request",
-          BASE_OK: o1.ok ?? "",
-          BASE_DIR: "",
-          BASE_SHA: "",
-          BASE_REASON: o1.reason ?? "",
-          GITHUB_OUTPUT: out2,
-        },
-        path,
-      );
-      expect(r2.status).toBe(0);
-      const o2 = readOutputs(out2);
-      expect(o2.base_site).toBe("");
-
-      const argsFile = join(out.root, "lh-args");
-      const r3 = runStep(
-        lhStep(),
-        repo.root,
-        {
-          EVENT_NAME: "pull_request",
-          REF: "refs/pull/96/merge",
-          BASE_SITE: o2.base_site ?? "",
-          BASE_REASON: o2.reason ?? "",
-          SHARD: "1/4",
-          STUB_LH_ARGS: argsFile,
-        },
-        path,
-      );
-      expect(r3.status).toBe(0);
-      expect(readFileSync(argsFile, "utf8").trim()).toBe("run lighthouse --shard=1/4");
-      expect(r3.output).toContain("two-parent merge");
-    } finally {
-      repo.cleanup();
-      out.cleanup();
-    }
-  });
-
-  test.each([
-    ["base has no site-fingerprint script", false, {}, /site-fingerprint/],
-    ["base build fails", true, { STUB_BUILD_FAIL: "1" }, /build failed/],
-    ["base build list fails", true, { STUB_FP_FAIL: "1" }, /failed or empty/],
-    ["base build list is empty", true, { STUB_FP_VALUE: "" }, /failed or empty/],
-    [
-      "base emits old 64-hex whole-site fingerprint",
-      true,
-      { STUB_FP_VALUE: "a".repeat(64) },
-      /old whole-site fingerprint/,
-    ],
-    ["base build list is malformed", true, { STUB_FP_VALUE: "not-json" }, /malformed or oversized/],
-    ["base build list is multiline", true, { STUB_FP_VALUE: `${SNAP_A}\nextra=1` }, /malformed or oversized/],
-    [
-      "base build list is oversized",
-      true,
-      { STUB_FP_VALUE: `{"v":2,"x":"${"a".repeat(100_005)}"}` },
-      /malformed or oversized/,
-    ],
-  ])("pull request falls back to fail mode and says why when %s", (_label, withScript, extraEnv, reasonPattern) => {
-    const repo = mergeRepo(withScript);
-    const out = tempDir("cj-t10-lh-basefail-");
-    try {
-      const path = makeStubBin(out.root);
-      const out1 = join(out.root, "out1");
-      const r1 = runStep(byId("base-install"), repo.root, { EVENT_NAME: "pull_request", GITHUB_OUTPUT: out1 }, path);
-      expect(r1.status).toBe(0);
-      const o1 = readOutputs(out1);
-      const out2 = join(out.root, "out2");
-      const r2 = runStep(
-        byId("base-fingerprint"),
-        repo.root,
-        {
-          EVENT_NAME: "pull_request",
-          BASE_OK: o1.ok ?? "",
-          BASE_DIR: o1.base_dir ?? "",
-          BASE_SHA: o1.base_sha ?? "",
-          BASE_REASON: o1.reason ?? "",
-          GITHUB_OUTPUT: out2,
-          ...extraEnv,
-        },
-        path,
-      );
-      expect(r2.status).toBe(0);
-      expect(readOutputs(out2).base_site).toBe("");
-      expect(readOutputs(out2).reason).toMatch(reasonPattern);
-      expect(r2.output).toContain("will fail as today");
-      expect(existsSync(o1.base_dir ?? "")).toBe(false);
-    } finally {
-      repo.cleanup();
-      out.cleanup();
-    }
-  });
-
-  test("a failed install of the base leaves the job running in fail mode and says why", () => {
-    const repo = mergeRepo(true);
-    const out = tempDir("cj-t10-lh-baseinstall-");
-    try {
-      const path = makeStubBin(out.root);
-      const out1 = join(out.root, "out1");
-      const r1 = runStep(
-        byId("base-install"),
-        repo.root,
-        { EVENT_NAME: "pull_request", GITHUB_OUTPUT: out1, STUB_INSTALL_FAIL: "1" },
-        path,
-      );
-      expect(r1.status).toBe(0);
-      const o1 = readOutputs(out1);
-      expect(o1.ok).toBe("false");
-      expect(o1.reason).toBe("base install failed");
-      expect(r1.output).toContain("will fail as today");
-
-      const out2 = join(out.root, "out2");
-      const r2 = runStep(
-        byId("base-fingerprint"),
-        repo.root,
-        {
-          EVENT_NAME: "pull_request",
-          BASE_OK: o1.ok ?? "",
-          BASE_DIR: o1.base_dir ?? "",
-          BASE_SHA: o1.base_sha ?? "",
-          BASE_REASON: o1.reason ?? "",
-          GITHUB_OUTPUT: out2,
-        },
-        path,
-      );
-      expect(r2.status).toBe(0);
-      expect(readOutputs(out2).base_site).toBe("");
-      expect(readOutputs(out2).reason).toBe("base install failed");
-    } finally {
-      repo.cleanup();
-      out.cleanup();
-    }
-  });
-
-  test("push to main skips base build and passes --warn-speed-budgets main; push to another ref fails closed", () => {
-    const out = tempDir("cj-t10-lh-push-");
-    try {
-      const path = makeStubBin(out.root);
-      const out1 = join(out.root, "out1");
-      const r1 = runStep(byId("base-install"), out.root, { EVENT_NAME: "push", GITHUB_OUTPUT: out1 }, path);
-      expect(r1.status).toBe(0);
-      expect(readOutputs(out1).ok).toBe("false");
-
-      const argsMain = join(out.root, "args-main");
-      const rMain = runStep(
-        lhStep(),
-        out.root,
-        {
-          EVENT_NAME: "push",
-          REF: "refs/heads/main",
-          BASE_SITE: "",
-          BASE_REASON: "",
-          SHARD: "3/4",
-          STUB_LH_ARGS: argsMain,
-        },
-        path,
-      );
-      expect(rMain.status).toBe(0);
-      expect(readFileSync(argsMain, "utf8").trim()).toBe("run lighthouse --warn-speed-budgets main --shard=3/4");
-
-      const argsOther = join(out.root, "args-other");
-      const rOther = runStep(
-        lhStep(),
-        out.root,
-        {
-          EVENT_NAME: "push",
-          REF: "refs/heads/feature",
-          BASE_SITE: "",
-          BASE_REASON: "",
-          SHARD: "4/4",
-          STUB_LH_ARGS: argsOther,
-        },
-        path,
-      );
-      expect(rOther.status).toBe(0);
-      expect(readFileSync(argsOther, "utf8").trim()).toBe("run lighthouse --shard=4/4");
-    } finally {
-      out.cleanup();
-    }
-  });
-});
-
-describe("T10 speed-check-shadow.yml runs warnings-only beside Lighthouse (ADR-0017 amendment)", () => {
-  test("triggers on pull_request and push to main, runs --warn-only with a 90-day artifact, and uses no PR text in shell", () => {
-    const wf = file("speed-check-shadow.yml").workflow;
-    expect(Object.keys(wf.on ?? {}).sort(byName)).toEqual(["pull_request", "push"]);
-    expect(wf.on?.push).toStrictEqual({ branches: ["main"] });
-
-    const shadowJob = job("speed-check-shadow.yml", "speed-check-shadow");
-    expect(shadowJob.environment).toBeUndefined();
-    expect(paths(shadowJob, /\bsecrets\b|\bvars\b|CLOUDFLARE_|github\.token|GITHUB_TOKEN/)).toEqual([]);
-    const steps = shadowJob.steps ?? [];
-    const checkout = steps.find((s) => s.uses?.startsWith("actions/checkout@"));
-    expect(checkout?.with?.["fetch-depth"]).toBe(2);
-    const runStep = steps.find((s) => (s.run ?? "").includes("bun run speed-check"));
-    expect(runStep?.run?.trim()).toBe(
-      "bun run speed-check --warn-only --with-lighthouse --artifact-out apps/web/dist/speed-check-shadow.json",
-    );
-    expect(runStep?.run ?? "").not.toContain("${{");
-    expect(runStep?.env).toStrictEqual({
-      SPEED_CHECK_RUN_ID: expr("github.run_id"),
-      SPEED_CHECK_RUN_ATTEMPT: expr("github.run_attempt"),
-      SPEED_CHECK_HEAD_SHA: expr("github.event.pull_request.head.sha || github.sha"),
-      SPEED_CHECK_BASE_SHA: expr("github.event.pull_request.base.sha"),
-      SPEED_CHECK_EVENT: expr("github.event_name"),
-      SPEED_CHECK_PR: expr("github.event.pull_request.number"),
-    });
-
-    const upload = steps.find((s) => s.uses?.startsWith("actions/upload-artifact@"));
-    expect(upload?.with?.name).toBe(`speed-check-shadow-a${expr("github.run_attempt")}`);
-    expect(upload?.with?.["retention-days"]).toBe(90);
-    expect(upload?.with?.path).toBe("apps/web/dist/speed-check-shadow.json");
-    expect(upload?.with?.["if-no-files-found"]).toBe("warn");
   });
 });

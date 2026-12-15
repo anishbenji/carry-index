@@ -33,8 +33,8 @@ const PREFS = `<div data-controls="prefs" hidden>
   <select data-units-select><option value="metric" selected>Metric</option><option value="imperial">Imperial</option></select>
 </div>`;
 
-const LABELS = `<span id="w" data-unit="g" data-v="340" data-i="12.0 oz">340 g</span>
-  <span id="h" data-unit="mm" data-v="480" data-i="18.9 in">48 cm</span>
+const LABELS = `<span id="w" data-unit="g" data-i="12.0 oz">340 g</span>
+  <span id="h" data-unit="mm" data-i="18.9 in">48 cm</span>
   <p data-bsw-status>Light weighs 340 g.</p>`;
 
 function countValueWrites(select: HTMLSelectElement): () => number {

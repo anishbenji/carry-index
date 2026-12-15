@@ -1,4 +1,5 @@
 import type { PublicModel } from "@cj/schema";
+import { curlyQuotes } from "./markdown.ts";
 
 type Trim = { left: number; right: number };
 
@@ -73,7 +74,16 @@ export function photoGroups(model: PublicModel, builds: readonly { slug: string 
     const suffix = photo.tile_label.split(" · ").slice(1).join(" · ");
     if (suffix && suffix !== "36L shown") throw new Error(`Unrecognised photo note on ${model.slug}`);
     const note = photo.tile_label.endsWith("36L shown") ? "36L shown" : "";
-    return { photo, versions: versions.join(" "), first: first.join(" "), note };
+    const alt = curlyQuotes(photo.alt);
+    const caption = curlyQuotes(photo.viewer_caption);
+    return {
+      photo,
+      alt,
+      caption: caption === alt ? undefined : caption,
+      versions: versions.join(" "),
+      first: first.join(" "),
+      note,
+    };
   });
   const sources = [...credits.values()];
   return {

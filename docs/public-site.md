@@ -304,13 +304,13 @@ fabric family notes) is in `src/pages.tsx`.
   comparison table keeps its sticky model column narrow enough for Weight to show alongside it; it scrolls inside a box at most 75 % of the screen tall, with its header
   row and model column kept in view; a link focused there has a scroll margin that keeps it clear of the header row.
   The box is named by its caption ("UHMWPE backpacks side by side").
-- Measurements carry the scripts slice's markup contract: `data-unit` (`g`, and `gpl` for grams per litre) and
-  `data-v` (and `mm` for dimensions), with the imperial text, worked out at build time, in `data-i`; a volume is a
-  plain `.litres` span with no `data-unit`, since volume reads in litres in both unit systems
-  ([`docs/units.md`](units.md), rule 5); cards and comparison rows share the bag’s `data-model` key. Sorts use the low end for ascending and the high end
-  for descending, with ties in the starting order. Table cells carry `data-sort-value` and, where it differs,
-  `data-sort-max`; an imperial L/lb ascending sort uses the high g/L end and reverses the metric direction. The stylesheet follows the
-  system theme and honours `:root[data-theme="light"|"dark"]`.
+- A measurement span shows metric text and carries its unit in `data-unit` (`g`, `mm` or `gpl` for grams per litre).
+  The build writes its imperial text to `data-i`. Volume stays in litres in both systems, so a plain `.litres` span
+  has no `data-unit` ([`docs/units.md`](units.md), rule 5). Cards and comparison rows share the bag’s `data-model` key.
+  Sorts use the low end for ascending and the high end for descending, with ties in the starting order. A table cell
+  carries `data-sort-value` only when the sort key differs from its text and `data-sort-max` only when the range
+  ends differ. An imperial L/lb ascending sort uses the high g/L end and reverses the metric direction. The stylesheet
+  follows the system theme and honours `:root[data-theme="light"|"dark"]`.
 - Every page, the fabric notes, glossary, about and sources pages included, has the one v29 header: the wordmark, a
   divider and the site nav (Bags, Learn, Journal, About; Sources is in the footer), then the controls: the units switch (a two-part
   segmented control, on the home page, `/bags`, `/backpacks`, the listing and bag pages only) and one theme button that cycles Auto, Light and Dark
@@ -842,7 +842,7 @@ renders every page and fails on the noun, allowing only the verb phrases it list
   more, server response under 100 ms, CLS 0, the blocking-time and LCP minus TTFB budgets, and
   2 or fewer requests before LCP on text-led pages, 3 or fewer on image-led ones. With no argument it serves the
   sealed build on 127.0.0.1:8828 (run `bun run build` first) and fails on every budget; `--warn-speed-budgets main|live` or `--base-site <file> [--base-root <dir>]` downgrades only text-led LCP minus TTFB (under 100 ms) and content-page total blocking time (under 50 ms) to warnings with GitHub annotations (`docs/adr/amendments/0017-two-speed-budgets-warn.md`; per page from what Chromium actually loaded with `--base-site`, `docs/adr/amendments/0017-speed-budgets-page-by-page.md`; and with `--base-root`, a changed page that fails either budget runs five alternating paired rounds against base on 127.0.0.1:8829 and fails only when its median misses the budget and is more than 20 ms above base, `docs/adr/amendments/0017-speed-budgets-compare-base.md`), while every other check keeps failing. With `--base-url https://<host> --built <folder>` it
-  measures that origin, and fails unless the measured pages, the files they name in a `src` and, after the runs, every same-origin file the runs loaded are that built folder's files before and after the runs. CI runs it on the sealed build (warning on those two budgets on pushes to `main`, for unchanged pages, or for changed pages within 20 ms of base in paired comparison, and failing as today otherwise), and `deploy-public.yml` on
+  measures that origin, and fails unless the measured pages, the files they name in a `src` and, after the runs, every same-origin file the runs loaded are that built folder's files before and after the runs. CI runs it on the sealed build with `--one-run` (one run of each page, every budget but LCP minus TTFB and total blocking time, which `bun run speed-check` judges in CI's `speed check` job, `docs/adr/amendments/0017-speed-check.md`), and `deploy-public.yml` on
   `carryjournal.com` once each production deploy step has succeeded, with `--warn-speed-budgets live` (docs/deploy.md, "Lighthouse", which also lists the three readings
   the owner accepted on 3 Dec 2026).
 - `bun run copy-check` (`bun run copy-voice` is the old name for it): every built page's reader text against three

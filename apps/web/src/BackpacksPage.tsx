@@ -250,6 +250,7 @@ export function BackpacksPage(props: {
           </p>
           <section
             class="chart-wrap"
+            // biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users need to scroll the chart on narrow screens even without JavaScript.
             tabindex="0"
             aria-label={props.uhmwpe ? "Weight against volume chart" : "Weight against volume chart for all backpacks"}
           >

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import type { Browser } from "@playwright/test";
 import { chromium } from "@playwright/test";
 import type { LighthousePage } from "./lighthouse.ts";
-import { LIGHTHOUSE_PAGES } from "./lighthouse.ts";
+import { journalPost, LIGHTHOUSE_PAGES, pagesToMeasure } from "./lighthouse.ts";
 
 /**
  * Frozen calibration and budget constants (AWS `ubuntu-24.04` reference `tdur` medians).
@@ -164,11 +164,13 @@ export function formatCalibrationSummary(
   cloud: RunnerCloud,
   calBlinkMs: number,
   calJsMs: number,
+  cpuModel: string,
 ): { line: string; warning?: string } {
   const { refBlinkMs, refJsMs, singleRunAwsWarnPct } = SPEED_CHECK_CONSTANTS;
   const blinkPct = ((calBlinkMs - refBlinkMs) / refBlinkMs) * 100;
   const jsPct = ((calJsMs - refJsMs) / refJsMs) * 100;
-  const line = `speed-check: cloud=${cloud} calLayout=${calBlinkMs}ms (ref ${refBlinkMs}, ${formatSignedPct(blinkPct)}) calScript=${calJsMs}ms (ref ${refJsMs}, ${formatSignedPct(jsPct)})`;
+  // The processor model is part of the reference governance: a 10-run AWS median is only read on one model.
+  const line = `speed-check: cloud=${cloud} cpu=${cpuModel} calLayout=${calBlinkMs}ms (ref ${refBlinkMs}, ${formatSignedPct(blinkPct)}) calScript=${calJsMs}ms (ref ${refJsMs}, ${formatSignedPct(jsPct)})`;
   if (cloud === "AWS" && (Math.abs(blinkPct) > singleRunAwsWarnPct || Math.abs(jsPct) > singleRunAwsWarnPct)) {
     return {
       line,
@@ -206,15 +208,21 @@ export function assertNavigationResponse(
   }
 }
 
-export function resolveSelectedPages(rawPagesCsv?: string): readonly LighthousePage[] {
-  if (rawPagesCsv === undefined) return LIGHTHOUSE_PAGES;
+/**
+ * The pages to measure: by default the local Lighthouse run's (`pagesToMeasure`), the built site's first journal post
+ * included when `siteDir` has one, since `lighthouse --one-run` leaves load and blocking time on every page to this
+ * check. `rawPagesCsv` picks from that same set.
+ */
+export function resolveSelectedPages(rawPagesCsv?: string, siteDir?: string): readonly LighthousePage[] {
+  const all = pagesToMeasure(false, [], siteDir === undefined ? undefined : journalPost(siteDir));
+  if (rawPagesCsv === undefined) return all;
   const paths = rawPagesCsv
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);
   if (paths.length === 0) throw new Error("speed-check: page list is empty");
   return paths.map((path) => {
-    const found = LIGHTHOUSE_PAGES.find((p) => p.path === path);
+    const found = all.find((p) => p.path === path);
     if (!found) throw new Error(`speed-check: unknown page ${path}`);
     return found;
   });

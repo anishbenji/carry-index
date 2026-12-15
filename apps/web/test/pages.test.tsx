@@ -8,6 +8,7 @@ import { HomePage } from "../src/HomePage.tsx";
 import { bagReferences, externalHref } from "../src/listing-view.ts";
 import { BagPage, ListingPage, NotFoundPage, navCurrent, SiteLayout } from "../src/pages.tsx";
 import { SkipTarget } from "../src/SkipTarget.tsx";
+import { initListing } from "../src/scripts/listing-dom.ts";
 import { listingRanks } from "../src/view.ts";
 import { CATALOGUE, FROM_CATALOGUE } from "./fixtures.ts";
 
@@ -208,10 +209,10 @@ const DRAWING = {
 };
 
 describe("ListingPage", () => {
-  const listing = () =>
+  const listing = (models = CATALOGUE.models) =>
     mount(() => (
       <ListingPage
-        models={CATALOGUE.models}
+        models={models}
         section={CATALOGUE.section}
         references={CATALOGUE.references}
         drawings={{ "example-pack-30l": DRAWING }}
@@ -313,14 +314,47 @@ describe("ListingPage", () => {
     }
   });
 
-  it("marks every measurement with its unit and canonical value, the text in metric", () => {
+  it("sorts fabric by the cell text when the table omits the duplicate key", () => {
     const { root, done } = listing();
     try {
-      const weight = root.querySelector('.card .specs [data-unit="g"]');
-      expect(weight?.getAttribute("data-v")).toBe("812");
-      expect(weight?.textContent).toBe("812\u202fg");
-      const kg = root.querySelector('.card .specs [data-unit="g"][data-v="1234"]');
-      expect(kg?.textContent).toBe("1\u202f234\u202fg");
+      const doc = new DOMParser().parseFromString(root.innerHTML, "text/html");
+      initListing(doc);
+      const fabrics = () => [...doc.querySelectorAll("#table tbody td:nth-child(2)")].map(text);
+      expect(fabrics()).toEqual(["ULTRA 200X / ULTRA 400X", "Example Laminate"]);
+      expect(doc.querySelector("#table tbody td:nth-child(2)[data-sort-value]")).toBeNull();
+      doc.querySelector<HTMLButtonElement>('#table [data-sort-key="fabric"] button')?.click();
+      expect(fabrics()).toEqual(["Example Laminate", "ULTRA 200X / ULTRA 400X"]);
+    } finally {
+      done();
+    }
+  });
+
+  it("keeps the sort keys when a collaborator or a verification note adds to the cell text", () => {
+    const models = CATALOGUE.models.map((model) => ({
+      ...model,
+      collab: "Partner Lab",
+      builds: model.builds.map((build) => ({ ...build, opening: "Clamshell", openingSource: null })),
+    }));
+    const { root, done } = listing(models);
+    try {
+      const row = root.querySelector("#table tbody tr");
+      const maker = row?.querySelector("td:nth-child(7)");
+      const opening = row?.querySelector("td:last-child");
+      expect(text(maker)).toBe("Example Maker × Partner Lab");
+      expect(maker?.getAttribute("data-sort-value")).toBe("Example Maker");
+      expect(text(opening)).toBe("Clamshell unverified");
+      expect(opening?.getAttribute("data-sort-value")).toBe("Clamshell");
+    } finally {
+      done();
+    }
+  });
+
+  it("renders metric weights in grams and volume in litres", () => {
+    const { root, done } = listing();
+    try {
+      const weights = root.querySelectorAll('.card .specs [data-unit="g"]');
+      expect(weights[0]?.textContent).toBe("812\u202fg");
+      expect(weights[1]?.textContent).toBe("1\u202f234\u202fg");
       expect(root.textContent).not.toMatch(/\bkg\b/);
       expect(root.querySelector('[data-unit="l"]')).toBeNull();
       expect(root.querySelector(".card .specs .litres")?.textContent).toBe("30\u202fL");
@@ -392,7 +426,8 @@ describe("ListingPage", () => {
           "–",
         ],
       ]);
-      expect(rows.map((tr) => [...tr.children].map((c) => c.getAttribute("data-sort-value")))).toEqual([
+      const sortKey = (cell: Element) => cell.getAttribute("data-sort-value") ?? cell.textContent;
+      expect(rows.map((tr) => [...tr.children].map(sortKey))).toEqual([
         [
           "Example Pack 30L",
           "ULTRA 200X / ULTRA 400X",
@@ -418,6 +453,9 @@ describe("ListingPage", () => {
           "",
         ],
       ]);
+      for (const cell of root.querySelectorAll("#table tbody [data-sort-value]")) {
+        expect(cell.getAttribute("data-sort-value")).not.toBe(cell.textContent);
+      }
       expect(rows.map((tr) => [...tr.children].map((c) => c.getAttribute("data-sort-max")).filter(Boolean))).toEqual([
         ["1234", "41.1", "249", "16"],
         [],
@@ -1326,7 +1364,7 @@ describe("largestView", () => {
     ));
     try {
       const values = (el: Element | null | undefined) =>
-        [...(el?.querySelectorAll('[data-unit="gpl"]') ?? [])].map((s) => s.getAttribute("data-v"));
+        [...(el?.querySelectorAll('[data-unit="gpl"]') ?? [])].map(text);
       const copies = (el: Element | null | undefined, units: "u-m" | "u-i") =>
         [...(el?.querySelectorAll(`.${units}`) ?? [])].map(text);
       const lede = root.querySelector("#map .lede");
@@ -1334,7 +1372,7 @@ describe("largestView", () => {
       expect(copies(lede, "u-i")).toEqual(["11.0 to 16.7 L/lb"]);
       expect(text(lede)).toContain("46.3 g/L");
       const spec = root.querySelector(".card .specs div:nth-child(3) dd");
-      expect(values(spec)).toEqual(["27.1"]);
+      expect(values(spec)).toEqual(["27.1 g/L"]);
     } finally {
       done();
     }

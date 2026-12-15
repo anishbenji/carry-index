@@ -5,10 +5,10 @@ import { UNITS_KEY } from "../src/scripts/prefs.ts";
 import { formatImperial } from "../src/scripts/units.ts";
 
 const LABELS = [
-  `<span id="w" data-unit="g" data-v="520" data-i="${formatImperial("g", 520)}">520 g</span>`,
+  `<span id="w" data-unit="g" data-i="${formatImperial("g", 520)}">520 g</span>`,
   '<span id="c" class="litres">30 L</span>',
-  `<span id="h" data-unit="mm" data-v="480" data-i="${formatImperial("mm", 480)}">48 cm</span>`,
-  `<span id="r" data-unit="gpl" data-v="17.3" data-i="${formatImperial("gpl", 17.3)}">17.3 g/L</span>`,
+  `<span id="h" data-unit="mm" data-i="${formatImperial("mm", 480)}">48 cm</span>`,
+  `<span id="r" data-unit="gpl" data-i="${formatImperial("gpl", 17.3)}">17.3 g/L</span>`,
 ].join("");
 
 function labelTextWrites(run: () => void): number {

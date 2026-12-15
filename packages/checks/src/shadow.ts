@@ -12,14 +12,13 @@ import {
   printable,
   receivedBodyProblems,
   runsByPage,
+  SPEED_CHECK_METRICS,
 } from "./lighthouse.ts";
 import { spawnGroup } from "./process-group.ts";
 import type { SiteSnapshot } from "./site-fingerprint.ts";
 import { isDrawingVersion, isValidServedPath } from "./site-fingerprint.ts";
 import type { PageSpeedResult, RecoveredLoad, ReplacedLoad, RunnerCloud, SpeedCheckResult } from "./speed-check.ts";
 import { SPEED_CHECK_CONSTANTS } from "./speed-check.ts";
-
-const TIMING_METRICS = new Set(["LCP minus TTFB", "total blocking time"]);
 
 export interface ShadowLighthousePage {
   path: string;
@@ -243,7 +242,7 @@ export function evaluateOneRunLighthouse(
     const run = pageRuns[0] as RunMetrics;
     const failures: string[] = [];
     for (const check of checksFor(page, false)) {
-      if (TIMING_METRICS.has(check.metric)) continue;
+      if (SPEED_CHECK_METRICS.has(check.metric)) continue;
       const value = check.value(run);
       if (!check.pass(value)) {
         failures.push(printable(`${check.metric}: ${check.format(value)} (budget ${check.budget})`));

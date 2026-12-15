@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
 import { cleanDrawing, compactDrawing, gridDrawing, viewBoxSize } from "../apps/web/build/drawings.ts";
 import { DRAWINGS, drawingFile, EXTRA_VIEWS, VIEWS } from "../apps/web/src/drawings.ts";
 import { UNITS_KEY } from "../apps/web/src/scripts/prefs.ts";
-import { formatImperial, parseCanonicalValue, parseUnit } from "../apps/web/src/scripts/units.ts";
+import { formatImperial, parseUnit } from "../apps/web/src/scripts/units.ts";
 
 const REPO = fileURLToPath(new URL("../", import.meta.url));
 const LISTING = "/uhmwpe-backpacks";
@@ -53,10 +53,10 @@ async function settled(page: Page): Promise<number> {
 }
 
 const labels = (page: Page) =>
-  page.locator("[data-unit][data-v]").evaluateAll((els) =>
+  page.locator("[data-unit]").evaluateAll((els) =>
     els.map((el) => ({
       unit: el.getAttribute("data-unit"),
-      v: el.getAttribute("data-v"),
+      metric: el.getAttribute("data-m"),
       i: el.getAttribute("data-i"),
       text: el.textContent,
     })),
@@ -82,16 +82,24 @@ test("a metric page load writes no unit label, and imperial still converts every
   expect(imperial.length).toBe(metric.length);
   for (const [i, label] of imperial.entries()) {
     const unit = parseUnit(label.unit ?? undefined);
-    const value = parseCanonicalValue(label.v ?? undefined);
-    if (!unit || value === null || !label.i) throw new Error(`label ${i} has no unit, value or imperial text`);
-    expect(label.text, `${label.unit}:${label.v}`).toBe(label.i);
-    if (unit === "gpl") expect(label.i, `gpl:${label.v}`).toBe(formatImperial("gpl", Number(label.v)));
+    const original = metric[i];
+    if (!unit || !original?.text || !label.i) throw new Error(`label ${i} has no unit, value or imperial text`);
+    expect(label.unit).toBe(original.unit);
+    expect(label.metric).toBe(original.text);
+    const suffix = { g: "g", mm: "cm", gpl: "g/L" }[unit];
+    expect(original.text.endsWith(`\u202f${suffix}`)).toBe(true);
+    const digits = original.text.slice(0, -suffix.length - 1).replaceAll("\u202f", "");
+    expect(digits, original.text).toMatch(/^\d+(?:\.\d+)?$/);
+    const value = Number(digits);
+    expect(Number.isFinite(value), original.text).toBe(true);
+    expect(label.text, original.text).toBe(label.i);
+    if (unit === "gpl") expect(label.i, original.text).toBe(formatImperial("gpl", value));
     if (unit === "g") {
-      expect(label.i, `g:${label.v}`).toMatch(
+      expect(label.i, original.text).toMatch(
         /^(?:\d+\u202flb )?\d+(?:\.\d+)?\u202f(?:oz|lb|g)(?: \(\d+\.\d{2}\u202flb\))?$/,
       );
     }
-    if (unit === "mm") expect(label.i, `mm:${label.v}`).toMatch(/^\d+(?:\.\d{1,2})?\u202fin$/);
+    if (unit === "mm") expect(label.i, original.text).toMatch(/^\d+(?:\.\d{1,2})?\u202fin$/);
   }
   await page.evaluate((key) => localStorage.removeItem(key), UNITS_KEY);
 });

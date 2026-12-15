@@ -1,8 +1,9 @@
 import type { PublicModel } from "@cj/schema";
 import { render } from "@solidjs/web";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { BagCard, Card, cardHrefs } from "../src/Card.tsx";
 import { photoGroups, photoRules, photoSizes } from "../src/photos.ts";
+import { initViewer } from "../src/scripts/viewer.ts";
 import { modelSummary } from "../src/view.ts";
 import { CATALOGUE } from "./fixtures.ts";
 import { PHOTO } from "./photo-fixture.ts";
@@ -28,6 +29,26 @@ it("renders bag-only plain photo links with separate short labels, full captions
   expect(photoRules([model])).toContain(".pw-71");
   dispose();
   disposeListing();
+});
+
+it("omits a caption matching the rendered alt text and shows it in the viewer with credit", () => {
+  const photo = { ...PHOTO, alt: "Maker's pack", viewer_caption: "Maker’s pack" };
+  const model = { ...CATALOGUE.models[0], photos: [photo] } as PublicModel;
+  const doc = document.implementation.createHTMLDocument("gallery");
+  const dispose = render(() => <BagCard model={model} drawing={undefined} />, doc.body);
+  try {
+    const link = doc.querySelector<HTMLAnchorElement>(".photos a[data-viewer]");
+    expect(link?.hasAttribute("data-caption")).toBe(false);
+    expect(link?.querySelector("img")?.alt).toBe("Maker’s pack");
+    vi.spyOn(HTMLDialogElement.prototype, "showModal").mockImplementation(() => {});
+    vi.spyOn(HTMLElement.prototype, "scrollIntoView").mockImplementation(() => {});
+    initViewer(doc);
+    link?.click();
+    expect(doc.querySelector(".viewer figcaption")?.textContent).toBe(`Maker’s pack · ${PHOTO.credit_text}`);
+  } finally {
+    vi.restoreAllMocks();
+    dispose();
+  }
 });
 
 it("does not add an empty gallery or all-photos switch", () => {

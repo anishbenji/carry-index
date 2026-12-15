@@ -3,7 +3,7 @@ import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
 import { sitePages } from "../build/site.ts";
-import { formatRange } from "../src/format.ts";
+import { formatGrams, formatRange } from "../src/format.ts";
 import { WeightSpread } from "../src/measures.tsx";
 import { BagPage, ListingPage } from "../src/pages.tsx";
 import { applyUnits } from "../src/scripts/controls-dom.ts";
@@ -47,9 +47,10 @@ const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g
 const imperial = (root: ParentNode, selector: string) =>
   [...root.querySelectorAll(selector)].map((el) => el.getAttribute("data-i"));
 const pane = (root: ParentNode, grams: number) =>
-  [...root.querySelectorAll(".card .bp")].find((bp) =>
-    bp.querySelector(`.specs [data-unit="g"][data-v="${grams}"]`),
-  ) as HTMLElement;
+  [...root.querySelectorAll(".card .bp")].find((bp) => {
+    const weight = bp.querySelector('.specs [data-unit="g"]');
+    return (weight?.getAttribute("data-m") ?? weight?.textContent) === formatGrams(grams);
+  }) as HTMLElement;
 
 describe("rule 1: the maker's own imperial figure is shown as printed", () => {
   it("shows the maker's ounces with our pounds on the card, and pounds alone in the tables", () => {
