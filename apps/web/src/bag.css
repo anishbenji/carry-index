@@ -139,14 +139,12 @@ div.card .draw .v-bi {
 }
 /* A page that arrives in pieces paints what it has, so parts placed by what comes after them wait for it, as on the
    listing (listing.css): out of sight but in layout, and shown after five seconds if the rest never comes. The lede's
-   figures and the pitch's source link wrap as their words arrive, the spec cells change width until their row and the
-   checklist are complete, and beside photos on a phone the drawings are centred above a caption that has not yet taken
-   its height. The spec sheet follows the hero, the card's body the pitch, the at-a-glance line the specs, and the
-   caption the drawings. */
+   figures and the pitch's source link wrap as their words arrive, and the spec cells change width until their row and
+   the checklist are complete. The spec sheet follows the hero, the card's body the pitch, and the at-a-glance line the
+   specs. */
 @media screen {
   :is(.pitch, .card-specs):not(:has(+ *)),
-  .bag-hero:not(:has(+ *)) .lede,
-  .media .dviews:not(:has(~ .fig-cap)) {
+  .bag-hero:not(:has(+ *)) .lede {
     visibility: hidden;
     animation: show 0s 5s forwards;
   }

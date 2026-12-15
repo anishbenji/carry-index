@@ -147,8 +147,10 @@ div.card .media .draw {
     padding: 0 0.75rem 0.75rem 1.75rem;
     gap: 0.1875rem;
   }
+  /* The caption row keeps the caption's least height before the caption arrives, so the views, centred above it, stay
+     put on a page that arrives in pieces. */
   div.card .media .draw {
-    grid-template-rows: 1fr auto;
+    grid-template-rows: 1fr minmax(2.0625rem, auto);
     min-height: var(--mh, calc(var(--ph) + 2.0625rem));
   }
   div.card .media .draw .dviews {

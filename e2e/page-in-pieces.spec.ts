@@ -349,22 +349,43 @@ test("the listing's jump links stay still at 412 px when HTML pauses mid-link", 
   }
 });
 
-// Where on the home page and the bag pages the HTML can pause and leave a part painted that what follows would move.
+// Where on the home page and the bag pages the HTML can pause and leave a part painted that what follows would move:
+// the last element to wait for, the part that must show once the page is complete, and any image that must already
+// be painted at the pause (the phone's largest element, which no rule may hold back).
 const PAUSES: readonly (readonly [
   tag: "@once" | "@phone-light",
   path: string,
   name: string,
   after: string,
   last: string,
+  shows: string,
+  painted?: string,
 ])[] = [
-  ["@once", "/", "the first line-up caption", '<span class="up">', ".line .up"],
-  ["@once", BAG, "the spec sheet's empty heading", 'id="specH">', "#specH"],
-  ["@once", BAG, "the first spec cells", "<div><dt>Weight</dt><dd>", ".specs > div + div dd"],
-  ["@once", BAG, "the first checklist cells", "<dt>Hidden pocket</dt><dd>", ".card-checklist div + div dd"],
-  ["@phone-light", "/", "the start of the wordmark", 'aria-current="page">Ca', ".wordmark"],
-  ["@phone-light", "/", "the start of a hero link", '<a href="/bags">All b', '.go a[href="/bags"]'],
-  ["@phone-light", "/bags/matador-edx", "the drawings beside the photos", '<div class="dviews v-bi">', ".v-bi"],
-  ["@phone-light", BAG, "the start of the pitch's source", '28L">From Aer', ".pitch-by a"],
+  ["@once", "/", "the first line-up caption", '<span class="up">', ".line .up", ".line"],
+  ["@once", BAG, "the spec sheet's empty heading", 'id="specH">', "#specH", "#specH"],
+  ["@once", BAG, "the lede's weight", '· <span class="litres">', ".lede .litres", ".lede"],
+  ["@once", BAG, "the first spec cells", "<div><dt>Weight</dt><dd>", ".specs > div + div dd", ".card-specs"],
+  [
+    "@once",
+    BAG,
+    "the first checklist cells",
+    "<dt>Hidden pocket</dt><dd>",
+    ".card-checklist div + div dd",
+    ".card-specs",
+  ],
+  ["@phone-light", "/", "the start of the wordmark", 'aria-current="page">Ca', ".wordmark", ".topnav"],
+  ["@phone-light", "/", "the introduction's link", '<p class="me">Hi, <a href="/about">', ".me a", ".me"],
+  ["@phone-light", "/", "the start of a hero link", '<a href="/bags">All b', '.go a[href="/bags"]', ".go"],
+  [
+    "@phone-light",
+    "/bags/matador-edx",
+    "the drawings beside the photos",
+    '<div class="dviews v-bi">',
+    ".v-bi",
+    ".v-fs",
+    '.v-fs img[fetchpriority="high"]',
+  ],
+  ["@phone-light", BAG, "the start of the pitch's source", '28L">From Aer', ".pitch-by a", ".pitch"],
 ];
 
 for (const tag of ["@once", "@phone-light"] as const) {
@@ -410,7 +431,7 @@ for (const tag of ["@once", "@phone-light"] as const) {
         await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done))));
       });
     try {
-      for (const [only, pagePath, name, after, last] of PAUSES) {
+      for (const [only, pagePath, name, after, last, shows, paintedFirst] of PAUSES) {
         if (only !== tag) continue;
         path = pagePath;
         if (!html.has(path)) html.set(path, await (await context.request.get(path)).text());
@@ -425,6 +446,11 @@ for (const tag of ["@once", "@phone-light"] as const) {
           await page.locator(last).last().waitFor({ state: "attached" });
           await settled(page);
           expect(await page.locator(".site-footer").count(), `${name}: the rest is held back`).toBe(0);
+          if (paintedFirst) {
+            const image = page.locator(paintedFirst);
+            await expect(image, `${name}: the largest image paints at the pause`).toBeVisible();
+            expect(await image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+          }
           // Every box painted in view, with where it is: a shift under Chrome's 3 px threshold still counts here.
           const painted = await page.evaluateHandle(() =>
             [...document.body.querySelectorAll("*")].flatMap((el) => {
@@ -438,6 +464,10 @@ for (const tag of ["@once", "@phone-light"] as const) {
           for (const sendRest of held.splice(0)) sendRest();
           await page.waitForLoadState("load");
           await expect(page.locator(".site-footer")).toBeAttached();
+          // Toward a rule that hid it for good (the fallback is five seconds away).
+          await expect(page.locator(shows).first(), `${name}: shown on the complete page`).toBeVisible({
+            timeout: 1000,
+          });
           await settled(page);
           const moved = await painted.evaluate((boxes) =>
             boxes.flatMap(({ el, x, y }) => {
