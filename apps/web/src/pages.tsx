@@ -503,6 +503,7 @@ export function ComparisonKey(props: { priced: boolean }) {
 export function Comparison(props: Parameters<typeof ComparisonTable>[0]) {
   return (
     <>
+      {/* biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users need to scroll the comparison table even without JavaScript. */}
       <section class="table-scroll" tabindex="0" aria-labelledby={TABLE_CAPTION_ID}>
         <ComparisonTable {...props} />
       </section>
@@ -720,7 +721,7 @@ export function ListingPage(props: {
           />
           <ClassRange label={packableLabel(models)} range={ranges.packable} one={packableBuilds(models) === 1} />
         </p>
-        {/* Focusable so a keyboard can scroll the chart on a screen narrower than it. */}
+        {/* biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users need to scroll the chart on narrow screens even without JavaScript. */}
         <section class="chart-wrap" tabindex="0" aria-label="Weight against volume chart">
           <Chart models={models} />
         </section>
@@ -897,7 +898,7 @@ export function BagPage(props: {
           <h2 class="display" id="builds">
             Versions
           </h2>
-          {/* Focusable so a keyboard can scroll the table when a narrow screen makes it wider than the page. */}
+          {/* biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users need to scroll the Versions table on narrow screens even without JavaScript. */}
           <section class="table-wrap" tabindex="0" aria-labelledby="builds-cap">
             <table>
               <caption id="builds-cap" class="sr-only">
