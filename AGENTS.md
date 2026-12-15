@@ -116,8 +116,8 @@ and never rides along with it.
   way round.
 - Content is: files under `drawings/<set>/sketch/`; the set's rows in `apps/web/src/drawings.ts` (`DRAWINGS`,
   `BODY_BOXES`, `BODY_CENTRES`, `SCALED_VIEWS`); bag files in `data/bags/`, new or changed, and their catalogue
-  approval; a bag's sharing image under `apps/web/build/sharing/`; `data/sections/`; fabric notes in `content/`; and the
-  change note.
+  approval; the sharing image `apps/web/build/sharing/bags-<slug>-<hash>.png` of each bag the pull request adds or
+  changes; `data/sections/`; fabric notes in `content/`; and the change note.
 - Content is also a bag's rows in `data/sources.yaml`, `data/brands.yaml` and `data/materials.yaml`, a new bag's line
   in `data/published-addresses.json`, and the bag's entry in the approved bags and versions list in
   `packages/pipeline/test/public.test.ts`. Entries are only added, except that an existing entry may be changed or
