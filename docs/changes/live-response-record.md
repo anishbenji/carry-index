@@ -1,1 +1,0 @@
-No change to the site. Recorded the decision that the live post-deploy check fails server response on uncached loads or answers of 500 ms or more and warns when fewer than two of three loads answer under 100 ms.
