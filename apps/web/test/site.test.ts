@@ -803,14 +803,18 @@ describe("assembleSite, the bag pages' sheet", () => {
     expect(Object.fromEntries(site.served)).toEqual({ notes: shared, shared, bag, listing, home: shared });
   });
 
-  it("gives each bag page only its own photo rules, and the policy exactly the sheets served", () => {
+  it("shares fixed photo-crop rules across bag pages, varying only by presence and version count", () => {
     const wide = { ...PHOTO, trim: { left: 0, right: 0 } };
     for (const photosOf of [[[PHOTO]], [[PHOTO], [PHOTO, wide]]]) {
       const bags = pages.flatMap(({ file, page }) => (page.kind === "bag" ? [{ file, page }] : []));
       const withPhotos = bags.map(({ file, page }, i) => {
         const photos = photosOf[i];
         const model = photos ? { ...page.model, photos } : page.model;
-        return { file, page: { ...page, model }, sheet: bag + photoRules([model]) };
+        return {
+          file,
+          page: { ...page, model },
+          sheet: bag + (model.photos?.length ? bagAlignCss() : "") + photoRules([model]),
+        };
       });
       const sheets = withPhotos.map(({ sheet }) => sheet);
       expect(new Set(sheets).size).toBe(2);
@@ -831,7 +835,7 @@ describe("assembleSite, the bag pages' sheet", () => {
     }
   });
 
-  it("gives each bag page only its own drawing rules and never another bag's, hashed in the policy", () => {
+  it("shares one fixed drawing-alignment sheet across bags with different offsets, adding one policy hash", () => {
     const view = (name: string, drop?: number) => ({
       src: `/drawings/${name}.svg`,
       width: 1,
@@ -865,27 +869,11 @@ describe("assembleSite, the bag pages' sheet", () => {
       headers: HEADERS,
     });
     const styleOf = (file: string) => /<style>([\s\S]*?)<\/style>/.exec(site.files.get(file) ?? "")?.[1] ?? "";
-    const dflyRules = bagAlignCss("ula-dragonfly-30l", drawings["ula-dragonfly-30l"]);
-    const cicadaRules = bagAlignCss("ula-cicada-22l", drawings["ula-cicada-22l"]);
-    expect(dflyRules).toContain(".dh{bottom:4.6%}");
-    expect(dflyRules).toContain(".v-fs .im img{translate:0 -3.34%}");
-    expect(dflyRules).toContain(".v-bi .im img{translate:0 4.76%}");
-    expect(cicadaRules).toContain(".dh{bottom:3.2%}");
-    expect(cicadaRules).toContain(".v-fs .im img{translate:0 -1.55%}");
-    expect(cicadaRules).toContain(".v-bi .im img{translate:0 3.27%}");
-    const dflyStyle = styleOf("bags/ula-dragonfly-30l.html");
-    const cicadaStyle = styleOf("bags/ula-cicada-22l.html");
-    expect(dflyStyle).toBe(bag + dflyRules);
-    expect(cicadaStyle).toBe(bag + cicadaRules);
-    expect(dflyStyle).not.toContain("3.2%");
-    expect(dflyStyle).not.toContain("-1.55%");
-    expect(dflyStyle).not.toContain("3.27%");
-    expect(cicadaStyle).not.toContain("4.6%");
-    expect(cicadaStyle).not.toContain("-3.34%");
-    expect(cicadaStyle).not.toContain("4.76%");
-    const sheets = [bag + dflyRules, bag + cicadaRules];
-    expect(site.policy).toContain(`style-src ${sorted([shared, listing, ...sheets].map(hash)).join(" ")};`);
-    expect(site.served.get("bag")).toBe(sheets.toSorted((a, b) => b.length - a.length)[0]);
+    const sharedBagSheet = bag + bagAlignCss();
+    expect(styleOf("bags/ula-dragonfly-30l.html")).toBe(sharedBagSheet);
+    expect(styleOf("bags/ula-cicada-22l.html")).toBe(sharedBagSheet);
+    expect(site.policy).toContain(`style-src ${sorted([shared, listing, sharedBagSheet].map(hash)).join(" ")};`);
+    expect(site.served.get("bag")).toBe(sharedBagSheet);
   });
 
   it("fails a bag page that uses a rule only the listing sheet has", () => {

@@ -6,7 +6,7 @@ import { checklistRows, specFacts } from "./card-facts.ts";
 import { entryTokens, versionTokens } from "./directory.ts";
 import { drawingBand, drawingViews, listingViewHeight, unscaledDrawingHeight, viewSize } from "./drawing-scale.ts";
 import type { Drawing, DrawingSet } from "./drawings.ts";
-import { BODY_CENTRES, DRAWINGS } from "./drawings.ts";
+import { BODY_CENTRES, bodyFoot, DRAWINGS, dropPercent, shiftClass } from "./drawings.ts";
 import { fabricGrades, formatFabric, formatGrams } from "./format.ts";
 import {
   CLASS_NAMES,
@@ -297,9 +297,11 @@ function View(props: {
   alt: string;
   eager?: "first" | "next" | undefined;
   caption: string;
+  cls?: string | undefined;
 }) {
   const image = (
     <img
+      class={props.cls}
       src={props.drawing.src}
       {...viewSize(props.drawing, props.heightPx)}
       alt={props.alt}
@@ -430,7 +432,9 @@ function DimRule(props: {
   kind: "dh" | "dw";
   line?: BodyLine | undefined;
   strutPx?: number;
+  cls?: string | undefined;
 }) {
+  const cls = () => (props.cls ? `dim ${props.kind} ${props.cls}` : `dim ${props.kind}`);
   return (
     <Show
       when={props.builds.every((b) => b.dimensionsMm !== null)}
@@ -438,7 +442,7 @@ function DimRule(props: {
         <For each={props.builds}>
           {(build, i) => (
             <Show when={build.dimensionsMm}>
-              <span class={`dim ${props.kind}`} data-bp={pane(props.multi, i())} aria-hidden="true">
+              <span class={cls()} data-bp={pane(props.multi, i())} aria-hidden="true">
                 <RuleBody strutPx={props.strutPx}>
                   <LineSpacer line={props.line} side={1} />
                   <DimLabel builds={[build]} multi={false} dim={props.dim} line={props.line} />
@@ -450,7 +454,7 @@ function DimRule(props: {
         </For>
       }
     >
-      <span class={`dim ${props.kind}`} aria-hidden="true">
+      <span class={cls()} aria-hidden="true">
         <RuleBody strutPx={props.strutPx}>
           <LineSpacer line={props.line} side={1} />
           <DimLabel builds={props.builds} multi={props.multi} dim={props.dim} line={props.line} />
@@ -492,9 +496,17 @@ function DrawingPanel(props: {
             <div class="dviews v-fs">
               <div class="vw">
                 <div class="im">
-                  <DimRule builds={props.builds} multi={props.multi} dim="height" kind="dh" strutPx={heightPx} />
+                  <DimRule
+                    builds={props.builds}
+                    multi={props.multi}
+                    dim="height"
+                    kind="dh"
+                    strutPx={heightPx}
+                    cls={shiftClass(bodyFoot(props.model.slug, drawing()))}
+                  />
                   <View
                     drawing={drawing().front}
+                    cls={shiftClass(dropPercent(drawing().front))}
                     caption="Front"
                     heightPx={heightPx}
                     alt={bag ? `Line-art sketch of the ${props.model.name}, front view` : ""}
@@ -515,6 +527,7 @@ function DrawingPanel(props: {
               <div class="vw">
                 <View
                   drawing={drawing().side}
+                  cls={shiftClass(dropPercent(drawing().side))}
                   caption="Side"
                   heightPx={heightPx}
                   alt={bag ? `Line-art sketch of the ${props.model.name}, side view` : ""}
@@ -536,9 +549,17 @@ function DrawingPanel(props: {
               <div class="dviews v-bi">
                 <div class="vw">
                   <div class="im">
-                    <DimRule builds={props.builds} multi={props.multi} dim="height" kind="dh" strutPx={heightPx} />
+                    <DimRule
+                      builds={props.builds}
+                      multi={props.multi}
+                      dim="height"
+                      kind="dh"
+                      strutPx={heightPx}
+                      cls={shiftClass(bodyFoot(props.model.slug, drawing()))}
+                    />
                     <View
                       drawing={drawing().back as Drawing}
+                      cls={shiftClass(dropPercent(drawing().back))}
                       caption="Back"
                       heightPx={heightPx}
                       alt={`Line-art sketch of the ${props.model.name}, back view`}
@@ -558,6 +579,7 @@ function DrawingPanel(props: {
                 <div class="vw">
                   <View
                     drawing={drawing().iso as Drawing}
+                    cls={shiftClass(dropPercent(drawing().iso))}
                     caption="¾"
                     heightPx={isoHeight}
                     alt={`Line-art sketch of the ${props.model.name}, three-quarter view`}
@@ -1321,7 +1343,7 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
               <ul class="photos" role="list">
                 <For each={gallery.tiles}>
                   {({ photo, alt, caption, versions, first, note }) => (
-                    <li class={photoClass(photo.trim)} data-pv={versions} data-first={first}>
+                    <li class={photoClass(photo.trim) || undefined} data-pv={versions} data-first={first}>
                       <a href={photo.paths.webp_large} data-viewer="" data-caption={caption}>
                         <picture>
                           <source

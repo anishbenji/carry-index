@@ -337,26 +337,48 @@ export function bodyFoot(slug: string, set: DrawingSet): number {
   return Math.round(((height - bottom) / (bottom - top) / (set.front.scale ?? 1)) * 1e3) / 10;
 }
 
+const DRAW_DIGIT_CSS = [..."abcd"]
+  .flatMap((place) => Array.from({ length: 9 }, (_, i) => `.g${place}${i + 1}{--g${place}:${i + 1}}`))
+  .join("");
+
+const FIXED_BAG_ALIGN_CSS =
+  ".dh,.dviews img[class]{--v:calc((var(--ga,0)*10 + var(--gb,0) + var(--gc,0)/10 + var(--gd,0)/100)*var(--gm,1)*1%)}" +
+  ".dh{bottom:var(--v)}.dviews img[class]{translate:0 var(--v)}" +
+  DRAW_DIGIT_CSS +
+  ".gm{--gm:-1}";
+
 /**
- * One bag page's drawing base alignment and height-line lift, appended after the bag stylesheet. Because a bag page
- * holds one bag's drawings, its rules need no file-name matching or `:has()` selector: `.dh` is its height lines, and
- * `.v-fs .im img` and `.v-bi .im img` are its front and back sketches (matching neither the side/¾ views nor the
- * full-screen viewer).
+ * Fixed digit-class rules for a bag page's drawing base alignment, height-line lift and photo crops (`.ga*`/`.gb*`
+ * are shared with `photoRules`). Every bag page with drawings or photos carries the same rules so its `<style>` hash
+ * does not vary with the bag's numbers.
  */
-export function bagAlignCss(slug: string, set: DrawingSet | undefined): string {
-  if (!set) return "";
-  const rules: string[] = [];
-  const foot = bodyFoot(slug, set);
-  if (foot >= SMALLEST_SHIFT) rules.push(`.dh{bottom:${foot}%}`);
-  for (const [selector, drawing] of [
-    [".v-fs .im img", set.front],
-    [".v-fs .vw:last-child img", set.side],
-    [".v-bi .im img", set.back],
-    [".v-bi .vw:last-child img", set.iso],
-  ] as const) {
-    const percent = Math.round((drawing?.drop ?? 0) * 1e4) / 100;
-    if (!drawing || Math.abs(percent) < SMALLEST_SHIFT) continue;
-    rules.push(`${selector}{translate:0 ${percent}%}`);
+export function bagAlignCss(): string {
+  return FIXED_BAG_ALIGN_CSS;
+}
+
+/** A view's vertical base drop in percent of its drawn height, rounded to 0.01%. */
+export const dropPercent = (drawing: Drawing | undefined): number => Math.round((drawing?.drop ?? 0) * 1e4) / 100;
+
+/**
+ * Digit classes (`ga` tens, `gb` ones, `gc` tenths, `gd` hundredths, `gm` minus) for a percent shift up to 99.99%.
+ * Zero digits and shifts below `SMALLEST_SHIFT` emit no class; non-finite values or 100% and above stop the build.
+ */
+export function shiftClass(percent: number): string | undefined {
+  if (!Number.isFinite(percent)) {
+    throw new Error(`shift ${percent}% is outside the digit classes (under 100%)`);
   }
-  return rules.join("");
+  if (Math.abs(percent) < SMALLEST_SHIFT) return undefined;
+  const hundredths = Math.round(Math.abs(percent) * 100);
+  if (hundredths >= 10_000) {
+    throw new Error(`shift ${percent}% is outside the digit classes (under 100%)`);
+  }
+  const digits = [
+    Math.floor(hundredths / 1000),
+    Math.floor(hundredths / 100) % 10,
+    Math.floor(hundredths / 10) % 10,
+    hundredths % 10,
+  ];
+  const out = digits.flatMap((d, i) => (d ? [`g${"abcd"[i]}${d}`] : []));
+  if (percent < 0) out.push("gm");
+  return out.join(" ");
 }

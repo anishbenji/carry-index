@@ -2,7 +2,7 @@ import type { PublicModel } from "@cj/schema";
 import { render } from "@solidjs/web";
 import { expect, it, vi } from "vitest";
 import { BagCard, Card, cardHrefs } from "../src/Card.tsx";
-import { photoGroups, photoRules, photoSizes } from "../src/photos.ts";
+import { photoClass, photoGroups, photoRules, photoSizes } from "../src/photos.ts";
 import { initViewer } from "../src/scripts/viewer.ts";
 import { modelSummary } from "../src/view.ts";
 import { CATALOGUE } from "./fixtures.ts";
@@ -26,7 +26,8 @@ it("renders bag-only plain photo links with separate short labels, full captions
   expect(listing.querySelector("picture")).toBeNull();
   expect(cardHrefs(model)).toContain(PHOTO.credit_url);
   expect(bag.querySelector("[style]")).toBeNull();
-  expect(photoRules([model])).toContain(".pw-71");
+  expect(photoRules([model])).toContain(".media li{--pw:calc(");
+  expect(bag.querySelector(".photos li")?.className).toBe(photoClass(PHOTO.trim));
   dispose();
   disposeListing();
 });
@@ -59,12 +60,26 @@ it("does not add an empty gallery or all-photos switch", () => {
   dispose();
 });
 
-it("reserves trim widths and offsets, including an untrimmed photo, through stylesheet rules", () => {
+it("reserves trim widths and offsets through fixed digit classes and rejects out-of-range trims", () => {
   const base = CATALOGUE.models[0] as PublicModel;
   const css = photoRules([{ ...base, photos: [PHOTO, PHOTO, { ...PHOTO, trim: { left: 0, right: 0 } }] }]);
-  expect(css.match(/pw-71/g)).toHaveLength(1);
-  expect(css).toContain("--pw:0.71}");
-  expect(css).toContain(".px-50{--px:50%}");
+  expect(css).toContain(
+    ".media li{--pw:calc(1 - (var(--ga,0)*10 + var(--gb,0))/100);--px:calc((var(--xa,0)*10 + var(--xb,0))*1%)}",
+  );
+  expect(css).toContain(".xa5{--xa:5}");
+  expect(css).toContain(".xa10{--xa:10}");
+  expect(css).toContain(".xb9{--xb:9}");
+  expect(photoClass({ left: 0, right: 0 })).toBe("xa5");
+  expect(photoClass({ left: 100, right: 0 })).toBe("ga1 xa10");
+  expect(photoClass({ left: 0, right: 100 })).toBe("ga1");
+  for (const bad of [
+    { left: 1000, right: 0 },
+    { left: 500, right: 500 },
+    { left: -10, right: 0 },
+    { left: Number.NaN, right: 0 },
+  ]) {
+    expect(() => photoClass(bad), JSON.stringify(bad)).toThrow(/outside the digit classes/);
+  }
   expect(photoSizes()).toContain("min(78vw - 2.15rem, 22rem)");
 });
 
@@ -131,23 +146,22 @@ it("caps independent trim palettes and only reveals more of either photo edge", 
   })) as PublicModel[];
   expect(new Set(photos.map((p) => `${p.trim.left}-${p.trim.right}`)).size).toBe(432);
   const css = photoRules(models);
-  expect(css.match(/--p[wx]:/g)?.length).toBeLessThanOrEqual(171);
+  expect(css.match(/--x[ab]:/g)).toHaveLength(19);
   for (const model of models) {
     const root = document.createElement("div");
     const dispose = render(() => <BagCard model={model} drawing={undefined} />, root);
     const tiles = root.querySelectorAll(".photos li");
     model.photos?.forEach((photo, i) => {
       const classes = tiles[i]?.className ?? "";
-      const width = Number(/\bpw-(\d+)\b/.exec(classes)?.[1]);
-      const position = Number(/\bpx-(\d+)\b/.exec(classes)?.[1]);
+      const digit = (prefix: string) => Number(new RegExp(`\\b${prefix}(\\d+)\\b`).exec(classes)?.[1] ?? 0);
+      const width = 100 - (digit("ga") * 10 + digit("gb"));
+      const position = digit("xa") * 10 + digit("xb");
       expect(width).toBeGreaterThanOrEqual(31);
       expect(width).toBeLessThanOrEqual(100);
       expect(position).toBeGreaterThanOrEqual(0);
       expect(position).toBeLessThanOrEqual(100);
       expect(((100 - width) * position) / 10_000).toBeLessThanOrEqual(photo.trim.left / 1000 + 1e-12);
       expect(((100 - width) * (100 - position)) / 10_000).toBeLessThanOrEqual(photo.trim.right / 1000 + 1e-12);
-      expect(css).toContain(`.pw-${width}{--pw:${width / 100}}`);
-      expect(css).toContain(`.px-${position}{--px:${position}%}`);
     });
     dispose();
   }

@@ -26,12 +26,15 @@ import {
   BODY_CENTRES,
   bagAlignCss,
   baseDrop,
+  bodyFoot,
   bodyScale,
   checkBodyCentre,
   DRAWINGS,
   drawingFile,
+  dropPercent,
   EXTRA_VIEWS,
   SCALED_VIEWS,
+  shiftClass,
   VIEWS,
 } from "../src/drawings.ts";
 
@@ -1590,47 +1593,52 @@ describe("loadDrawings: base alignment", () => {
   });
 });
 
-describe("bagAlignCss", () => {
-  const set = (frontDrop?: number, backDrop?: number) => ({
-    front: {
-      src: "/drawings/x/sketch/x-sketch-front.svg?v=0a1b2c",
-      width: 1,
-      height: 1,
-      ...(frontDrop === undefined ? {} : { drop: frontDrop }),
-    },
-    side: { src: "/drawings/x/sketch/x-sketch-side.svg?v=0a1b2c", width: 1, height: 1 },
-    back: {
-      src: "/drawings/x/sketch/x-sketch-back.svg?v=0a1b2c",
-      width: 1,
-      height: 1,
-      ...(backDrop === undefined ? {} : { drop: backDrop }),
-    },
+describe("bagAlignCss and shiftClass", () => {
+  it("returns one fixed digit-class sheet for every bag page", () => {
+    const css = bagAlignCss();
+    expect(css).toContain(".dh{bottom:var(--v)}.dviews img[class]{translate:0 var(--v)}");
+    expect(css).toContain(".ga1{--ga:1}");
+    expect(css).toContain(".gd9{--gd:9}");
+    expect(css).toContain(".gm{--gm:-1}");
+    expect(css).not.toContain(".ga0");
+    expect(css).not.toContain(".gb0");
+    expect(css).not.toContain(".gc0");
+    expect(css).not.toContain(".gd0");
   });
 
-  it("writes shortened single-bag drawing rules and omits tiny shifts and missing sets", () => {
-    expect(bagAlignCss("x", undefined)).toBe("");
-    expect(bagAlignCss("x", set())).toBe("");
-    expect(bagAlignCss("x", set(0.0019, -0.0019))).toBe("");
-    expect(bagAlignCss("x", set(-0.0334, 0.0476))).toBe(
-      ".v-fs .im img{translate:0 -3.34%}.v-bi .im img{translate:0 4.76%}",
-    );
-    const dragonfly = committedSets()["ula-dragonfly-30l"];
-    expect(bagAlignCss("ula-dragonfly-30l", dragonfly)).toBe(
-      ".dh{bottom:4.1%}.v-fs .im img{translate:0 -3.34%}.v-bi .im img{translate:0 4.76%}",
-    );
+  it("encodes shifts into digit classes and stops out-of-range or non-finite values", () => {
+    expect(shiftClass(0)).toBeUndefined();
+    expect(shiftClass(0.19)).toBeUndefined();
+    expect(shiftClass(-0.19)).toBeUndefined();
+    expect(shiftClass(0.2)).toBe("gc2");
+    expect(shiftClass(-0.2)).toBe("gc2 gm");
+    expect(shiftClass(7.06)).toBe("gb7 gd6");
+    expect(shiftClass(9.47)).toBe("gb9 gc4 gd7");
+    expect(shiftClass(10)).toBe("ga1");
+    expect(shiftClass(99.99)).toBe("ga9 gb9 gc9 gd9");
+    expect(shiftClass(-99.99)).toBe("ga9 gb9 gc9 gd9 gm");
+    for (const bad of [100, -100, 99.995, -99.995, Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]) {
+      expect(() => shiftClass(bad), String(bad)).toThrow(/outside the digit classes/);
+    }
   });
 
-  it("shifts front and back views only, for every committed drawing", () => {
+  it("encodes committed drawings' front/back drops and height-line lifts, leaving side and iso unshifted", () => {
     const sets = committedSets();
-    const rules = Object.entries(sets).map(([slug, drawings]) => bagAlignCss(slug, drawings));
-    for (const css of rules) expect(css).not.toContain(":last-child");
-    expect(bagAlignCss("aer-travel-pack-4-28l", sets["aer-travel-pack-4-28l"])).toMatch(
-      /\.v-bi \.im img\{translate:0 -?[0-9.]+%\}$/,
-    );
-    expect(
-      bagAlignCss("evergoods-civic-travel-bag-26l", sets["evergoods-civic-travel-bag-26l"]),
-      "the Civic Travel Bag's height lines start at its base",
-    ).toContain(".dh{bottom:5.6%}");
+    for (const [slug, drawings] of Object.entries(sets)) {
+      expect(shiftClass(dropPercent(drawings.side)), `${slug} side`).toBeUndefined();
+      expect(shiftClass(dropPercent(drawings.iso)), `${slug} iso`).toBeUndefined();
+      expect(() => shiftClass(bodyFoot(slug, drawings)), `${slug} foot`).not.toThrow();
+      expect(() => shiftClass(dropPercent(drawings.front)), `${slug} front`).not.toThrow();
+      expect(() => shiftClass(dropPercent(drawings.back)), `${slug} back`).not.toThrow();
+    }
+    const dragonfly = sets["ula-dragonfly-30l"];
+    if (!dragonfly) throw new Error("the Dragonfly has no drawing set");
+    expect(shiftClass(bodyFoot("ula-dragonfly-30l", dragonfly))).toBe("gb4 gc1");
+    expect(shiftClass(dropPercent(dragonfly.front))).toBe("gb3 gc3 gd4 gm");
+    expect(shiftClass(dropPercent(dragonfly.back))).toBe("gb4 gc7 gd6");
+    const ctb = sets["evergoods-civic-travel-bag-26l"];
+    if (!ctb) throw new Error("the Civic Travel Bag has no drawing set");
+    expect(shiftClass(bodyFoot("evergoods-civic-travel-bag-26l", ctb))).toBe("gb5 gc6");
   });
 });
 
