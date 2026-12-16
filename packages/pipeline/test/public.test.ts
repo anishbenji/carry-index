@@ -460,6 +460,33 @@ describe("version names and origin", () => {
 });
 
 describe("publicExportFrom: a model and its builds", () => {
+  it("keeps a statement on just its named public version", () => {
+    const data = exported(
+      one(
+        MODEL.replace(
+          "example-pack-30l-light, example-pack-30l-heavy, example-pack-30l-nylon]",
+          "example-pack-30l-light]",
+        ),
+      ),
+    );
+    for (const group of [data.models, data.listing]) {
+      expect(group[0]?.makerSays.map((line) => line.appliesTo)).toEqual([["example-pack-30l-light"]]);
+    }
+  });
+
+  it("omits statements from listings that exclude their only version", () => {
+    const data = exported(
+      one(
+        MODEL.replace("shell: [test-200b, test-400a]", "shell: [test-nylon]").replace(
+          "example-pack-30l-light, example-pack-30l-heavy, example-pack-30l-nylon]",
+          "example-pack-30l-heavy]",
+        ),
+      ),
+    );
+    expect(data.models[0]?.makerSays[0]?.appliesTo).toEqual(["example-pack-30l-heavy"]);
+    expect(data.listing[0]?.makerSays).toEqual([]);
+  });
+
   it("exports a valid model in the expected shape", () => {
     const [model] = exported().models;
     expect(model).toEqual({
@@ -525,6 +552,7 @@ describe("publicExportFrom: a model and its builds", () => {
       },
       makerSays: [
         {
+          appliesTo: ["example-pack-30l-light", "example-pack-30l-heavy"],
           text: "Stands up on its own.",
           sources: [
             { name: "Example Maker", title: null, url: "https://maker.example/products/pack-30l-light" },
@@ -819,12 +847,20 @@ describe("publicExportFrom: malformed input stops the build, naming the file and
       /model-0\.yaml.*features\.0\.applies_to/,
     ],
     [
-      "a maker statement that does not cover every exported build",
+      "a maker statement covering only a comparison version",
+      MODEL.replace(
+        "example-pack-30l-light, example-pack-30l-heavy, example-pack-30l-nylon]",
+        "example-pack-30l-nylon]",
+      ),
+      /model-0\.yaml.*maker statement example-feat-1.*no public build/,
+    ],
+    [
+      "a maker statement naming an unknown build",
       MODEL.replace(
         "applies_to: [example-pack-30l-light, example-pack-30l-heavy, example-pack-30l-nylon]",
-        "applies_to: [example-pack-30l-light, example-pack-30l-nylon]",
+        "applies_to: [example-pack-30l-light, missing-build]",
       ),
-      /model-0\.yaml.*maker statement example-feat-1.*example-pack-30l-heavy/,
+      /model-0\.yaml.*maker statement example-feat-1.*missing-build/,
     ],
   ])("stops on %s", (_name, text, pattern) => {
     expect(errorOf(() => exported(one(text)))).toMatch(pattern);

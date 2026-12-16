@@ -101,7 +101,7 @@ ALPAKA's Momentum campaign describes Axodyne as a laminate of UHMWPE fibres laid
 
 ## For home makers {#myog}
 
-[ULTRA](/fabrics/ultra#myog), X-Pac's [hyperTEC styles](/fabrics/x-pac#myog) and [DCF](/fabrics/dcf#myog) can all be bought by the metre. Graflyte can't, because ALUULA sells only to brand partners [^38], and Dyneema Woven Composite isn't expected at retail before 2027 [^39]. Woven, coated UHMWPE is the one type made mainly for home makers.
+[ULTRA](/fabrics/ultra#myog), X-Pac's [hyperTEC styles](/fabrics/x-pac#myog) and [DCF](/fabrics/dcf#myog) can all be bought by the metre. ALUULA sells Graflyte only through brand partners [^38], and Extremtextil describes Dyneema Woven Composite as developmental [^39]. Woven, coated UHMWPE is the one type made mainly for home makers.
 
 ### Venom, from Ripstop by the Roll
 
@@ -110,7 +110,7 @@ ALPAKA's Momentum campaign describes Axodyne as a laminate of UHMWPE fibres laid
 1. **Woven face** 100-denier UHMWPE yarn, fully woven. [^29]
 2. **TPU coating** TPU on both sides, which makes it weldable. [^29][^30]
 
-The 3.9 oz Venom is woven entirely from 100D UHMWPE yarn and has a TPU coating on both sides. On 23 Oct 2026, the product page gave 132 g/m² and over 3,000 mm hydrostatic head, and the fabric was sold out at $37 a half yard [^29]. Ripstop by the Roll's Oct 2020 Venom data sheet gives these test results [^30]:
+The 3.9 oz Venom is woven entirely from 100D UHMWPE yarn and has a TPU coating on both sides. On 23 Oct 2026, the product page gave 132 g/m² and over 3,000 mm hydrostatic head, and a price of $37 a half yard [^29]. Ripstop by the Roll's Oct 2020 Venom data sheet gives these test results [^30]:
 
 | Property | Method | Value |
 | --- | --- | ---: |

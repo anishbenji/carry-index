@@ -139,6 +139,24 @@ export function initDirectory(doc: Document): void {
       })),
       st ?? { g: [], v: [], o: "" },
     );
+    let pageStatus = "";
+    if (LARGE && later?.pages) {
+      const pages = later.pages;
+      const id = pages.wanted.id;
+      if (id && rows.some((row, i) => row.el.id === id && p.hide[i])) {
+        chosen = { fabric: [], style: [], carry: [], volume: [] };
+        clearFields();
+        pages.wanted.cleared = true;
+        commit();
+        return;
+      }
+      pageStatus = pages.draw(
+        rows,
+        rowOf,
+        p.order.filter((i) => !p.hide[i]),
+        st ? format(st) : "",
+      );
+    }
     const homes = new Map<Element, HTMLElement[]>();
     for (const i of p.order) {
       const el = rows[i]?.el;
@@ -192,9 +210,14 @@ export function initDirectory(doc: Document): void {
     }
     const sorted = sorts.find(([value]) => value !== "" && value === sort);
     const part = st && (st.g.length > 0 || st.v.length > 0) ? `${p.shown} of ` : "";
-    count.textContent = `${part}${total}${sorted ? ` · ${sorted[1]}` : ""}`;
+    count.textContent = `${part}${total}${sorted ? ` · ${sorted[1]}` : ""}${LARGE ? pageStatus : ""}`;
     showAll.hidden = ![p.hide, ...p.vhide].some((hidden) => hidden.includes(true));
     if (instead) instead.hidden = target?.hidden !== true;
+    if (LARGE && later?.pages) {
+      showAll.href = later.pages.address(1);
+      waiting?.drawn();
+      return;
+    }
     const { history, location } = view;
     try {
       history.replaceState(history.state, "", `${location.pathname}${st ? format(st) : ""}${location.hash}`);
@@ -224,6 +247,7 @@ export function initDirectory(doc: Document): void {
   };
   let paint: (() => void) | undefined;
   const change = (): void => {
+    if (LARGE) later?.pages?.reset();
     if (!(LARGE && waiting?.waits())) commit();
     paint?.();
   };
@@ -410,12 +434,22 @@ export function initDirectory(doc: Document): void {
     };
     waiting = waitingView(doc, {
       later,
+      reload() {
+        const st = stateOf(chosen, sort);
+        const pages = later.pages;
+        if (pages)
+          view.location.assign(
+            pages.address(pages.wanted.n) + (st ? format(st) : "") + (pages.wanted.id ? `#${pages.wanted.id}` : ""),
+          );
+      },
       count,
       home: openButton,
       commit: draw,
       current() {
+        const wanted = later.pages?.wanted;
         const now = [chosen, sort, from.value, to.value, typed] as const;
         return () => {
+          if (later.pages && wanted) later.pages.wanted = wanted;
           [chosen, sort, from.value, to.value, typed] = now;
           message();
           paint?.();
@@ -435,17 +469,34 @@ export function initDirectory(doc: Document): void {
             panes: [],
           });
         });
+        if (later.pages) {
+          const current = rows.splice(0, list.children.length);
+          rows.splice(later.pages.offset, 0, ...current);
+        }
         counted = true;
         addGroups?.();
         paint?.();
       },
       joined() {
-        rows.forEach((row, i) => {
-          rows[i] = rowOf(doc.getElementById(row.el.id) ?? row.el);
-        });
+        if (!later.pages)
+          rows.forEach((row, i) => {
+            rows[i] = rowOf(doc.getElementById(row.el.id) ?? row.el);
+          });
         waiting?.joined();
       },
       press: () => waiting?.load(),
     });
+    if (later.pages) {
+      const update = () => {
+        if (!waiting?.waits()) draw();
+      };
+      swap(false);
+      later.pages.start(update, () => {
+        const state = parse(view.location.search);
+        ({ chosen, sort } = chosenIn(state ? format(state) : ""));
+        clearFields();
+        update();
+      });
+    }
   }
 }

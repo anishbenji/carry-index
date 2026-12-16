@@ -28,6 +28,8 @@ describe("the end-to-end suite", () => {
     expect(evidence.suites.map((suite) => suite.file).sort((a, b) => a.localeCompare(b))).toEqual([
       "card-drawings-size.spec.ts",
       "large-list.spec.ts",
+      "numbered-performance.spec.ts",
+      "numbered.spec.ts",
     ]);
   }, 60_000);
 

@@ -51,9 +51,9 @@ model:
     permission: own
   photos:
   - file: "ula-equipment/u-30ldpt-6"
-    caption: "Front pocket with crossed cord"
+    caption: "Front of the Dragonfly Pass-Thru with crossed elastic cord over the mesh pocket"
     versions: ["30l-dragonfly-pass-thru"]
-    alt: "Front pocket with crossed cord"
+    alt: "Front of the Dragonfly Pass-Thru with crossed elastic cord over the mesh pocket"
     credit_text: "ULA Equipment"
     source_page: "https://www.ula-equipment.com/product/30l-dragonfly-pass-thru/"
     widths: [640,1000]
@@ -77,9 +77,9 @@ model:
       avif_large: "8319141f7a6c519e845ac637d4e0e57f222cbffb5a5e8b13a760094e409c38ff"
       webp_large: "7115ac3015548e0617c5342c6581febdf8badec7f6e865ea4885bb8d4dca1ccb"
   - file: "ula-equipment/u-30ldpt-3"
-    caption: "Padded back and straps"
+    caption: "Shoulder straps and padded centre panel below the top handle"
     versions: ["30l-dragonfly-pass-thru"]
-    alt: "Padded back and straps"
+    alt: "Shoulder straps and padded centre panel below the top handle"
     credit_text: "ULA Equipment"
     source_page: "https://www.ula-equipment.com/product/30l-dragonfly-pass-thru/"
     widths: [640,1000]
@@ -90,9 +90,9 @@ model:
       avif_large: "32e1a16b273e89f697b616691aaa3b2348d0c116f292898626339efbedd022bd"
       webp_large: "09403b21652e9e8f5733d65966a484be7974191cc7d5cd4dffbf345376924cb0"
   - file: "ula-equipment/u-30ldpt-4"
-    caption: "Side buckle, straps on right"
+    caption: "Stretch side pocket below a buckled compression strap, with the harness on the right"
     versions: ["30l-dragonfly-pass-thru"]
-    alt: "Side buckle, straps on right"
+    alt: "Stretch side pocket below a buckled compression strap, with the harness on the right"
     credit_text: "ULA Equipment"
     source_page: "https://www.ula-equipment.com/product/30l-dragonfly-pass-thru/"
     widths: [640,1000]
@@ -103,9 +103,9 @@ model:
       avif_large: "a7508a33bd7bd47f07f2c1d2f4cf0e2efed19eec46c9b26f702362858e0fe125"
       webp_large: "64b14b8855ded0ed560091c41f084f825b9f4354d7ca8841ee703ba6cf230afe"
   - file: "ula-equipment/u-30ldpt-7"
-    caption: "Side pocket, straps on left"
+    caption: "Opposite side pocket and compression strap, with the harness on the left"
     versions: ["30l-dragonfly-pass-thru"]
-    alt: "Side pocket, straps on left"
+    alt: "Opposite side pocket and compression strap, with the harness on the left"
     credit_text: "ULA Equipment"
     source_page: "https://www.ula-equipment.com/product/30l-dragonfly-pass-thru/"
     widths: [640,1000]
@@ -116,9 +116,9 @@ model:
       avif_large: "454868471d09ffb0b2a4a85844c1684aa21d2c1ab60988250c93367ed6ba850e"
       webp_large: "deb7276cf6df0690ae66d1432bbba36979b0df2761d2717449305f8af6c8f602"
   - file: "ula-equipment/u-30ldpt-8"
-    caption: "Pass-Thru on a suitcase"
+    caption: "Dragonfly lying across a suitcase with the handle behind the shoulder straps"
     versions: ["30l-dragonfly-pass-thru"]
-    alt: "Pass-Thru on a suitcase"
+    alt: "Dragonfly lying across a suitcase with the handle behind the shoulder straps"
     credit_text: "ULA Equipment"
     source_page: "https://www.ula-equipment.com/product/30l-dragonfly-pass-thru/"
     widths: [640,1000]
@@ -129,9 +129,9 @@ model:
       avif_large: "3c458d30a76773c812c217a801a308faa3ce9594acc17d4452a8bd8d1bbded12"
       webp_large: "3e91c5908a8d568257750d9361eba3a2e2a75bc8d61ada8b553052d5b5750896"
   - file: "ula-equipment/u-30lpud-3"
-    caption: "Patchless front and side pocket"
+    caption: "Patchless Dragonfly at an angle with crossed front cord and a tall side pocket"
     versions: ["30l-patchless-ultra-dragonfly"]
-    alt: "Patchless front and side pocket"
+    alt: "Patchless Dragonfly at an angle with crossed front cord and a tall side pocket"
     credit_text: "ULA Equipment"
     source_page: "https://www.ula-equipment.com/product/ultra-30l-patchless-dragonfly/"
     widths: [640,1000]
@@ -142,9 +142,9 @@ model:
       avif_large: "3f76e65c3260f683e46f801b36429b0f3faa0f549cd11a5c421889c92c609354"
       webp_large: "bc3b72548d8b4c0d9ca9b08e53ebffc85c1a4df82807b67bf13ce1efbb453cc7"
   - file: "ula-equipment/u-30lud-2"
-    caption: "Front patch above crossed cord"
+    caption: "Dragonfly with a rectangular logo patch above the front cord"
     versions: ["30l-ultra-dragonfly"]
-    alt: "Front patch above crossed cord"
+    alt: "Dragonfly with a rectangular logo patch above the front cord"
     credit_text: "ULA Equipment"
     source_page: "https://www.ula-equipment.com/product/ultra-dragonfly/"
     widths: [640,1000]
@@ -155,9 +155,9 @@ model:
       avif_large: "97e6a6f99917d68f83adbba06b4dc2e7504b4f23925cb2eaf1da652abc22cdae"
       webp_large: "ba31a737a37d88ba2359a35da1b52a1479a4b15b6c7ed32c6257eb832abedd96"
   - file: "ula-equipment/u-30lud-5"
-    caption: "Front patch and side pocket"
+    caption: "Dragonfly at an angle showing the logo patch, front cord and side pocket"
     versions: ["30l-ultra-dragonfly"]
-    alt: "Front patch and side pocket"
+    alt: "Dragonfly at an angle showing the logo patch, front cord and side pocket"
     credit_text: "ULA Equipment"
     source_page: "https://www.ula-equipment.com/product/ultra-dragonfly/"
     edits: "Cropped award badge from white margin"
@@ -171,7 +171,7 @@ model:
   - file: "ula-equipment/u-30lpud-6"
     caption: "36L shown"
     versions: ["30l-patchless-ultra-dragonfly","30l-ultra-dragonfly"]
-    alt: "Back and chest buckle"
+    alt: "Dragonfly shoulder straps and chest buckle against the padded back"
     credit_text: "ULA Equipment"
     source_page: "https://www.ula-equipment.com/product/ultra-30l-patchless-dragonfly/"
     widths: [640,1000]
@@ -182,9 +182,9 @@ model:
       avif_large: "bc51579558bbc16a32c3f374f0d10d18f7a7fdb9052733693de682f2f0d6a7d0"
       webp_large: "7b72065ff40b3ddc09dec9280407626e1619a2f37a60cd4320dcadfa9621164d"
   - file: "ula-equipment/u-30lud-1"
-    caption: "Side pocket, straps on left"
+    caption: "Side of the Dragonfly with the harness on the left and a strap above the mesh pocket"
     versions: ["30l-ultra-dragonfly"]
-    alt: "Side pocket, straps on left"
+    alt: "Side of the Dragonfly with the harness on the left and a strap above the mesh pocket"
     credit_text: "ULA Equipment"
     source_page: "https://www.ula-equipment.com/product/ultra-dragonfly/"
     widths: [640,1000]
@@ -195,9 +195,9 @@ model:
       avif_large: "a33ceac1e96e3364c2b148221cbeab990ab26882564660099f650e46e64b3051"
       webp_large: "e02dcf290276cd3ebdbc0319a777f93e90cd2b71c7de30e7f1ca8e44c533ce8e"
   - file: "ula-equipment/u-30lpud-2"
-    caption: "Side pocket, straps on right"
+    caption: "Tall mesh pocket and side strap with the harness on the right"
     versions: ["30l-patchless-ultra-dragonfly","30l-ultra-dragonfly"]
-    alt: "Side pocket, straps on right"
+    alt: "Tall mesh pocket and side strap with the harness on the right"
     credit_text: "ULA Equipment"
     source_page: "https://www.ula-equipment.com/product/ultra-30l-patchless-dragonfly/"
     widths: [640,1000]
@@ -208,9 +208,9 @@ model:
       avif_large: "fade1dd2f06dacef8da92cbf5cfcd9c256ecc97d9d138658a71372505c492b80"
       webp_large: "64debefc062d77d9b6e1a822ea44a53e919f84f944c6308e807634b0e5e525cd"
   - file: "ula-equipment/u-30lpud-4"
-    caption: "Laptop in back sleeve"
+    caption: "Laptop protruding from the sleeve behind the shoulder straps"
     versions: ["30l-patchless-ultra-dragonfly","30l-ultra-dragonfly"]
-    alt: "Laptop in back sleeve"
+    alt: "Laptop protruding from the sleeve behind the shoulder straps"
     credit_text: "ULA Equipment"
     source_page: "https://www.ula-equipment.com/product/ultra-30l-patchless-dragonfly/"
     widths: [640,1000]
@@ -221,9 +221,9 @@ model:
       avif_large: "b791ef5d48d2dfb2e9041bd4af7513f04934f57711676f69a3ff0236d54a0f44"
       webp_large: "08918184c973c0f175d07afaacd4b37e4375972bbe2157619157d8ca6e68dc9d"
   - file: "ula-equipment/u-30lpud-7"
-    caption: "Loop inside zip pocket"
+    caption: "Open zip pocket with a dark loop against the blue-grey lining"
     versions: ["30l-patchless-ultra-dragonfly"]
-    alt: "Loop inside zip pocket"
+    alt: "Open zip pocket with a dark loop against the blue-grey lining"
     credit_text: "ULA Equipment"
     source_page: "https://www.ula-equipment.com/product/ultra-30l-patchless-dragonfly/"
     widths: [640,1000]
@@ -293,7 +293,7 @@ model:
     covers: 36L Ultra Dragonfly (larger size); 48 oz Nalgene and a tripod fit; no hall-of-fame wording
     used_for: []
   - source: nomads-nation-ula-dragonfly
-    covers: '30L Dragonfly, orange/black, fabric not named (spec table: materials vary by batch, e.g. X-Pac, Cordura); generation unclear (mentions 2.3 lb older and 1.7 lb newer models); published 2025-08-29, updated 2026-11-11. Not the Ultra build as far as the page shows: label as another fabric. Discloses: No affiliate disclosure statement in the main content, but ''Best Black Friday Deal''/''Check Best Price'' links (redirects via blog.nomadsnation.com) and affiliate-network links for alternatives; does not say how the bag was obtained. Promotes the author''s own bag brand (Fyro, ''The Bag Brand I Founded'') as the first alternative: a competing commercial interest.'
+    covers: '30L Dragonfly, orange/black, fabric not named (spec table: materials vary by batch, e.g. X-Pac, CORDURA); generation unclear (mentions 2.3 lb older and 1.7 lb newer models); published 2025-08-29, updated 2026-11-11. Not the Ultra build as far as the page shows: label as another fabric. Discloses: No affiliate disclosure statement in the main content, but ''Best Black Friday Deal''/''Check Best Price'' links (redirects via blog.nomadsnation.com) and affiliate-network links for alternatives; does not say how the bag was obtained. Promotes the author''s own bag brand (Fyro, ''The Bag Brand I Founded'') as the first alternative: a competing commercial interest.'
     used_for: []
   - source: danny-packs-video-ula-dragonfly-ultra-30l-review
     covers: '30L Ultra Dragonfly; he says the fabric is Challenge Ultra 400; uploaded 2024-08-14. Discloses: Description has an affiliate disclosure (Amazon Associates and other links). In the video he says he bought the bag himself after a restock; no sponsorship.'
@@ -1040,7 +1040,7 @@ claims:
   - source: pack-hacker-ultra-36l-dragonfly
     about: 36L Ultra Dragonfly (larger size); lists no internal organisation as a con; does not mention the frame
   - source: nomads-nation-ula-dragonfly
-    about: 30L Dragonfly, fabric not named (mentions X-Pac and Cordura batches); says little structure and minimal organisation; page promotes the author's own bag brand
+    about: 30L Dragonfly, fabric not named (mentions X-Pac and CORDURA batches); says little structure and minimal organisation; page promotes the author's own bag brand
   replaces: dfly-con-3
   wording_note: Merged with the organisation line at Anish's call, in the wording shown to him.
 - id: dfly-con-2
@@ -1279,7 +1279,7 @@ legacy:
     - source: pack-hacker-ultra-36l-dragonfly
       about: 36L Ultra Dragonfly (larger size); lists no internal organisation as a con; does not mention the frame
     - source: nomads-nation-ula-dragonfly
-      about: 30L Dragonfly, fabric not named (mentions X-Pac and Cordura batches); says little structure and minimal organisation; page promotes the author's own bag brand
+      about: 30L Dragonfly, fabric not named (mentions X-Pac and CORDURA batches); says little structure and minimal organisation; page promotes the author's own bag brand
     outcome:
     - 'dfly-con-3: reworded.'
     - 'dfly-con-3-b: reworded.'

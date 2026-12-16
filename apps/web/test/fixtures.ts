@@ -150,6 +150,7 @@ const MODELS: PublicModel[] = [
     },
     makerSays: [
       {
+        appliesTo: [HEAVY.slug, LIGHT.slug],
         text: "A frame sheet that comes out.",
         sources: [{ name: "Example Maker", title: null, url: HEAVY.productUrl ?? "" }],
       },

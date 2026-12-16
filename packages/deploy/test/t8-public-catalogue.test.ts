@@ -146,7 +146,7 @@ const model = {
   ],
   drawings: [{ view: "front", file: "drawings/example/sketch/example-sketch-front.svg" }],
   claims: { for: [claim], against: [claim], notes: [claim] },
-  makerSays: [{ text: "Stands up on its own.", sources: [source] }],
+  makerSays: [{ appliesTo: [build.slug], text: "Stands up on its own.", sources: [source] }],
   builds: [build],
 };
 const SAMPLE = {

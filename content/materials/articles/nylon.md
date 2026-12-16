@@ -109,4 +109,4 @@ Easy, by comparison with laminates. Tenacious Tape covers small rips [^58]. GEAR
 
 ## Buying it by the metre {#myog}
 
-Nylon is the easiest of all to find. Ripstop by the Roll sells 500D CORDURA (sold out in every colour on 23 Oct 2026, at $26 a yard) and Robic ripstop in 100D, 210D and 420D [^24][^39]. Extremtextil sells coated CORDURA 500 and Robic [^23][^40]. Rockywoods carries 500D and 1000D CORDURA and 1050D and 1680D ballistic [^22][^26][^27][^28], and Sailrite has 500D including mil-spec [^5][^60].
+Ripstop by the Roll sells 500D CORDURA MultiCam and Robic ripstop in 100D, 210D and 420D [^24][^39]. Extremtextil sells coated CORDURA 500 and Robic [^23][^40]. Rockywoods carries 500D and 1000D CORDURA and 1050D and 1680D ballistic [^22][^26][^27][^28], and Sailrite has 500D including mil-spec [^5][^60].

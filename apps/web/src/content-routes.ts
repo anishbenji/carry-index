@@ -1,4 +1,4 @@
-import { HOME_FILE, HOME_PATH } from "./routes.ts";
+import { BACKPACK_FALLBACK_FILE, HOME_FILE, HOME_PATH } from "./routes.ts";
 
 /**
  * Routes of the fabric notes, glossary, journal, about and sources pages (architecture doc, "Page and route architecture";
@@ -52,7 +52,7 @@ export function figureFile(name: string): string {
 /** A page file's public path: `fabrics/ultra.html` is served at `/fabrics/ultra`. */
 export function pagePath(file: string): string {
   if (file === HOME_FILE) return HOME_PATH;
-  if (!/^(?:(?:[a-z0-9-]+\/)?[a-z0-9-]+|backpacks\/(?:uhmwpe\/)?(?:page\/2|compare))\.html$/.test(file))
+  if (!/^(?:[a-z0-9-]+\/)?[a-z0-9-]+\.html$/.test(file) && !BACKPACK_FALLBACK_FILE.test(file))
     throw new Error(`not a page file: ${JSON.stringify(file)}`);
   return `/${file.slice(0, -".html".length)}`;
 }
