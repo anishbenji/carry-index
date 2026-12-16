@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { isBackpack } from "../apps/web/build/later-cards.ts";
 import { BODY_CENTRES, DRAWINGS } from "../apps/web/src/drawings.ts";
 import { formatCm } from "../apps/web/src/listing-view.ts";
 import { modelSummary } from "../apps/web/src/view.ts";
@@ -65,7 +66,12 @@ function lines({ centres, sizes }: { centres: typeof CENTRES; sizes: typeof SIZE
         centre: line.left + line.width / 2 - (box.left + box.width * (centres[slug]?.[name] ?? Number.NaN)),
         label: words.left + words.width / 2 - (line.left + line.width / 2),
         rows: words.height / Number.parseFloat(getComputedStyle(rule).lineHeight),
-        touching: [...near, ...[...draw.querySelectorAll("img")].map((img) => img.getBoundingClientRect())].filter(
+        touching: [
+          ...near,
+          ...[...draw.querySelectorAll("img")]
+            .filter((img) => img.checkVisibility({ visibilityProperty: true }))
+            .map((img) => img.getBoundingClientRect()),
+        ].filter(
           (r) =>
             r.width > 0 &&
             r.left < words.right + 4 &&
@@ -104,13 +110,20 @@ test(
     await page.setViewportSize({ width: info.project.name.startsWith("phone") ? 390 : 1280, height: 900 });
     await page.route("**/drawings/**", (route) => route.abort());
     const slugs = new Set(Object.keys(DRAWINGS));
+    // The listings show backpacks only; every bag's own page is checked below.
+    const listed = new Set(
+      exportedModels()
+        .filter(isBackpack)
+        .map((model) => model.slug)
+        .filter((slug) => slugs.has(slug)),
+    );
     for (const path of ["/backpacks", "/uhmwpe-backpacks"]) {
       await gotoReady(page, path);
       for (const media of ["screen", "print"] as const) {
         await page.emulateMedia({ media });
         const found = await page.evaluate(lines, { centres: CENTRES, sizes: SIZES });
         const bags = new Set(found.map((line) => line.slug));
-        if (path === "/backpacks") expect(bags).toEqual(slugs);
+        if (path === "/backpacks") expect(bags).toEqual(listed);
         expect(found).toHaveLength(bags.size * 3);
         check(found, `${path} ${media}`);
       }
@@ -118,12 +131,15 @@ test(
     }
     for (const slug of slugs) {
       await gotoReady(page, `/bags/${slug}`);
-      const states = oneColumn(page)
-        ? ([
-            [false, ["front", "side"]],
-            [true, ["back"]],
-          ] as const)
-        : ([[null, ["front", "side", "back"]]] as const);
+      // A wide bag's side and back share its first pair, so all three lines show at once (D395).
+      const wide = await page.locator("div.card .draw").evaluate((el) => el.classList.contains("wide"));
+      const states =
+        oneColumn(page) && !wide
+          ? ([
+              [false, ["front", "side"]],
+              [true, ["back"]],
+            ] as const)
+          : ([[null, ["front", "side", "back"]]] as const);
       for (const [back, views] of states) {
         if (back !== null) await page.getByRole("checkbox", { name: /Back & ¾ views/ }).setChecked(back);
         const found = await page.evaluate(lines, { centres: CENTRES, sizes: SIZES });

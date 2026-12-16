@@ -1,7 +1,8 @@
 import type { PublicModel } from "@cj/schema";
-import { expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { listingGeometryCss } from "../build/drawings.ts";
 import {
+  bagLayout,
   DRAWING_BANDS,
   DRAWING_ISO_GAP,
   DRAWING_MIN_HEIGHT,
@@ -9,11 +10,12 @@ import {
   drawingBand,
   drawingScales,
   drawingViews,
+  isoPresence,
   listingViewHeight,
   pairLead,
   viewSize,
 } from "../src/drawing-scale.ts";
-import type { DrawingSet } from "../src/drawings.ts";
+import type { Drawing, DrawingSet } from "../src/drawings.ts";
 import { BODY_BOXES, DRAWINGS } from "../src/drawings.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
@@ -222,4 +224,58 @@ it("gives a listing's back view its own height-line foot only where the front's 
   expect(backFoot(1, 1.01)).toBeUndefined();
   expect(backFoot(1, 1.25)).toBeLessThanOrEqual(0.5);
   expect(backFoot(1.25, 1)).toBeLessThanOrEqual(0.5);
+});
+
+it("keeps a bag page's two rows at 160 px while the front and side fit the 278 px the narrowest panel leaves them", () => {
+  // At 160 px: the front 1000/800 is 200 px wide, so a side 390 px across (78 px) fills the pair's 278 px exactly.
+  const fits: DrawingSet = {
+    front: { src: "/front.svg", width: 1000, height: 800 },
+    side: { src: "/side.svg", width: 390, height: 800 },
+    back: { src: "/back.svg", width: 600, height: 800, drop: 0.1 },
+    iso: { src: "/iso.svg", width: 1000, height: 1000 },
+  };
+  // The ¾: the back's 160 px less its 10 % drop, 144, plus 28 px for its width line and label; the bag's 160 px where
+  // no size is given.
+  expect(bagLayout(fits, true)).toEqual({ wide: false, height: 160, isoHeight: 172 });
+  expect(bagLayout(fits, false)).toEqual({ wide: false, height: 160, isoHeight: 160 });
+  // A side one pixel wider does not fit.
+  expect(bagLayout({ ...fits, side: { src: "/side.svg", width: 395, height: 800 } }, true).wide).toBe(true);
+});
+
+describe("a wide bag's page (D395)", () => {
+  // Front and back 2:1, side 1:2, ¾ square. Its front (2h) fits 284 px to h = 142; its side and back (h/2 rounded up,
+  // plus 2h) fit 256 px to h = 102 (51 + 204 = 255; at 103, 52 + 206 = 258).
+  const wide: DrawingSet = {
+    front: { src: "/front.svg", width: 1600, height: 800 },
+    side: { src: "/side.svg", width: 400, height: 800 },
+    back: { src: "/back.svg", width: 1600, height: 800 },
+    iso: { src: "/iso.svg", width: 1000, height: 1000 },
+  };
+  const frontArea = 204 * 102;
+
+  it("draws every to-scale view at the height its widest row allows, and the ¾ at 1.1 times the front's area", () => {
+    // 151² = 22,801 is within 1.1 × 20,808 = 22,888.8; 152² = 23,104 is not.
+    expect(bagLayout(wide, true)).toEqual({ wide: true, height: 102, isoHeight: 151 });
+    expect(isoPresence(wide, 102, 151)).toBeCloseTo(22801 / frontArea, 6);
+  });
+
+  it("sizes the ¾ by the same rule with or without the bag's size", () => {
+    expect(bagLayout(wide, false)).toEqual(bagLayout(wide, true));
+  });
+
+  it("measures the areas the drawings' ink spans, not their boxes", () => {
+    // The front's ink spans half its box across: 10,404 px², so the ¾ comes to 106² = 11,236 of 11,444.4.
+    const inked = { ...wide, front: { ...wide.front, ink: [0.5, 1] as const } };
+    expect(bagLayout(inked, true).isoHeight).toBe(106);
+  });
+
+  it("keeps the ¾ within the 288 px its row leaves", () => {
+    // A 5:1 ¾ would come to 67 px high by area; 57 × 5 = 285 px is as wide as it may be.
+    expect(bagLayout({ ...wide, iso: { src: "/iso.svg", width: 5000, height: 1000 } }, true).isoHeight).toBe(57);
+  });
+
+  it("uses a set's own presence where it has one", () => {
+    // 0.4 × 20,808 = 8,323.2: 91² = 8,281.
+    expect(bagLayout({ ...wide, iso: { ...(wide.iso as Drawing), presence: 0.4 } }, true).isoHeight).toBe(91);
+  });
 });

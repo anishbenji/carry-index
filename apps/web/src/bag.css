@@ -105,7 +105,8 @@
 .v-bi .im {
   margin-bottom: 0.625rem;
 }
-.v-bi .dh {
+.v-bi .dh,
+.wide .v-fs > .vw + .vw .dh {
   padding-left: 0.0625rem;
   margin-right: 0.125rem;
 }
@@ -120,6 +121,24 @@
 .spec-sheet .v-bi .vw:last-child img {
   height: auto;
 }
+/* A wide bag's rows (D395): the front on its own, then the side and back, then the ¾. The gap holds the back's height
+   line beside the side, and the side takes the back's strap clearance so their bases stay on one line. */
+.draw.wide .v-fs {
+  flex-wrap: wrap;
+  gap: 0.5rem 1.75rem;
+}
+/* An empty full-width line after the front, so the front's own lines stay as wide as its view. */
+.wide .v-fs::before {
+  content: "";
+  flex-basis: 100%;
+  order: 1;
+}
+.wide .v-fs > .vw + .vw {
+  order: 2;
+}
+.wide .v-fs > .vw + .vw > :first-child {
+  margin-bottom: 0.625rem;
+}
 
 /* One-column bag pages switch between drawing pairs; listing.css keeps all pairs visible in its grid or strip. */
 @media (width < 900px) {
@@ -128,6 +147,20 @@
   }
   .draw:has(.vsw input:checked) .v-bi {
     display: flex;
+  }
+}
+/* A wide bag's ¾ alone is much shorter than its other rows, so the pair not shown keeps its room and the panel keeps its
+   height. Without :has() no switch shows, and every row is shown (card.css). */
+@supports selector(:has(*)) {
+  @media (width < 900px) {
+    .draw.wide .v-bi,
+    .draw.wide:has(.vsw input:checked) .v-fs {
+      display: flex;
+      visibility: hidden;
+    }
+    .draw.wide:has(.vsw input:checked) .v-bi {
+      visibility: visible;
+    }
   }
 }
 @media (min-width: 900px) {

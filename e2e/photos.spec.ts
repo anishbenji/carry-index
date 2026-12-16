@@ -251,21 +251,24 @@ test("every live bag keeps labels and dimensions eight pixels inside the drawing
     for (const width of [320, 360, 380, 390, 430, 1280]) {
       await openAtWidth(page, `/bags/${slug}`, width);
       const draw = page.locator("div.card .draw");
+      // A wide bag's back stands beside its side, and its second pair is the ¾ alone (D395).
+      const wide = await draw.evaluate((el) => el.classList.contains("wide"));
       const context = `${slug} ${width}`;
       const scales: number[] = [];
       const heights: number[] = [];
       const rulers: number[] = [];
       const captions: number[] = [];
       for (const checked of oneColumn(page) ? [false, true] : [false]) {
-        if (oneColumn(page)) await page.getByRole("checkbox", { name: /Back & ¾ views/ }).setChecked(checked);
+        if (oneColumn(page))
+          await page.getByRole("checkbox", { name: wide ? /^¾ view/ : /Back & ¾ views/ }).setChecked(checked);
         const images = draw.locator("img:visible");
         await images.evaluateAll((els) => Promise.all(els.map((el) => (el as HTMLImageElement).decode())));
         await checkLabelClearance(draw, `${context} ${checked}`);
-        for (const pair of await draw.locator(".dviews:visible").all()) {
-          rulers.push(
-            await pair.locator(".dh:visible").evaluateAll((els) => els[0]?.getBoundingClientRect().height ?? 0),
-          );
-        }
+        rulers.push(
+          ...(await draw
+            .locator(".dviews .dh:visible")
+            .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height))),
+        );
         heights.push(await draw.evaluate((el) => el.getBoundingClientRect().height));
         captions.push(
           await draw.evaluate(
@@ -278,17 +281,20 @@ test("every live bag keeps labels and dimensions eight pixels inside the drawing
           )),
         );
       }
-      const back = draw.locator(".v-bi");
+      if (wide && oneColumn(page)) await page.getByRole("checkbox", { name: /^¾ view/ }).setChecked(false);
+      const back = draw.locator(wide ? ".v-fs > .vw:has(.dh) ~ .vw:has(.dh)" : ".v-bi");
       expect(await back.locator(".dim:visible").count(), context).toBe(2);
-      expect(rulers[1], context).toBe(rulers[0]);
+      expect(rulers.length, context).toBeGreaterThanOrEqual(2);
+      expect(new Set(rulers).size, `${context}: every height line one length`).toBe(1);
       const result = await back.evaluate((pair, base) => {
         const images = [...pair.querySelectorAll("img")].map((img) => img.getBoundingClientRect());
         const labels = [...pair.querySelectorAll(".dim, .vlab")].filter((el) => el.checkVisibility());
-        const ruler = pair.querySelector(".vw:first-child .dh")?.getBoundingClientRect();
+        const own = pair.matches(".vw") ? ":scope" : ".vw:first-child";
+        const ruler = pair.querySelector(`${own} .dh`)?.getBoundingClientRect();
         const image = images[0];
-        const width = pair.querySelector(".vw:first-child .dw")?.getBoundingClientRect();
-        const iso = images[1];
-        if (!ruler || !image || !width || !iso) throw Error("Missing back dimensions or perspective view");
+        const width = pair.querySelector(`${own} .dw`)?.getBoundingClientRect();
+        if (!ruler || !image || !width) throw Error("Missing back dimensions");
+        const iso = images[1] ?? image;
         const style = getComputedStyle(pair);
         const zoom = image.width / Number(pair.querySelector("img")?.getAttribute("width"));
         const room =
@@ -317,8 +323,11 @@ test("every live bag keeps labels and dimensions eight pixels inside the drawing
       expect(scales, context).toHaveLength(4);
       const measured = scales.slice(0, 3);
       expect(Math.max(...measured) / Math.min(...measured) - 1, context).toBeLessThan(0.015);
-      expect(Math.abs(result.iso - result.target), context).toBeLessThanOrEqual(2);
-      if (width < 900) expect(result.right, context).toBeGreaterThanOrEqual(8);
+      if (!wide) {
+        // The two-row ¾ stands as tall as the back to its width line, or as its share of the row allows.
+        expect(Math.abs(result.iso - result.target), context).toBeLessThanOrEqual(2);
+        if (width < 900) expect(result.right, context).toBeGreaterThanOrEqual(8);
+      }
     }
   }
 });

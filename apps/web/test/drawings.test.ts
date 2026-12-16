@@ -10,6 +10,7 @@ import {
   compactDrawing,
   drawingAddress,
   gridDrawing,
+  inkExtent,
   isAllowListedName,
   loadDrawings,
   MAX_DRAWING_BYTES,
@@ -795,6 +796,43 @@ describe("loadDrawings without the extra views", () => {
       expect(() => loadDrawings(repo, approved, {}, {}, SYNTHETIC_CENTRES)).toThrow(/side/);
     } finally {
       rmSync(repo, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("ink extents and the ¾'s own presence", () => {
+  it("measures how much of its box a drawing's ink spans from every point of its paths", () => {
+    // Across 10 to 95 of 100 (the curve's control point included), down 5 to 45 of 50.
+    const svg = '<svg viewBox="0 0 100 50"><path d="M10 5L90 5Q95 25 90 45Z"/><path d="M20 10L30 10"/></svg>';
+    expect(inkExtent(svg, [0, 0, 100, 50])).toEqual([0.85, 0.8]);
+    expect(inkExtent('<svg viewBox="0 0 100 50"><path d="M10 5C1 1 2 2 3 3"/></svg>', [0, 0, 100, 50])).toBeUndefined();
+  });
+
+  it("gives every loaded view its ink extent and a listed set's ¾ its own presence", async () => {
+    const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = await import("node:fs");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const root = mkdtempSync(join(tmpdir(), "cj-drawings-ink-"));
+    try {
+      for (const code of Object.values(DRAWINGS)) {
+        mkdirSync(join(root, "drawings", code, "sketch"), { recursive: true });
+        for (const view of ["front", "side", "back", "iso"] as const)
+          writeFileSync(
+            join(root, drawingFile(code, view)),
+            '<svg viewBox="0 0 10 20"><path d="M1 2L9 2L9 18Z"/></svg>',
+          );
+      }
+      const [[slug, code] = ["", ""]] = Object.entries(DRAWINGS);
+      const repo = `${root}/`;
+      const { sets } = loadDrawings(repo, approvals(repo), {}, {}, SYNTHETIC_CENTRES, { [code]: 0.9 });
+      expect(sets[slug]?.front.ink).toEqual([0.8, 0.8]);
+      expect(sets[slug]?.iso?.presence).toBe(0.9);
+      expect(sets[slug]?.back?.presence).toBeUndefined();
+      expect(() => loadDrawings(repo, approvals(repo), {}, {}, SYNTHETIC_CENTRES, { "no-such-set": 1 })).toThrow(
+        /ISO_PRESENCE lists "no-such-set"/,
+      );
+    } finally {
+      rmSync(root, { recursive: true, force: true });
     }
   });
 });

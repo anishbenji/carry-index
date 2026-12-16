@@ -16,6 +16,7 @@ import {
   DRAWINGS,
   drawingFile,
   EXTRA_VIEWS,
+  ISO_PRESENCE,
   SCALED_VIEWS,
   VIEWS,
 } from "../src/drawings.ts";
@@ -760,6 +761,31 @@ export function viewBoxOf(svg: string): ViewBox {
   return [Number(match[1]), Number(match[2]), Number(match[3]), Number(match[4])];
 }
 
+/**
+ * How much of its viewBox a cleaned drawing's ink spans, across and down, as shares rounded to a thousandth: the
+ * extent of every point of every path, a curve's control points included, which hold the curve. Undefined where a path
+ * is not one this build reads (`parsePathData`): the drawing is then taken to fill its box.
+ */
+export function inkExtent(svg: string, viewBox: ViewBox): readonly [number, number] | undefined {
+  const [minX, minY, width, height] = viewBox;
+  let [left, top, right, bottom] = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const match of svg.matchAll(/\sd="([^"]*)"/g)) {
+    const commands = parsePathData(match[1] ?? "", true);
+    if (!commands) return undefined;
+    for (const { args } of commands) {
+      for (let i = 0; i + 1 < args.length; i += 2) {
+        const x = (args[i] ?? 0) / 10;
+        const y = (args[i + 1] ?? 0) / 10;
+        [left, right, top, bottom] = [Math.min(left, x), Math.max(right, x), Math.min(top, y), Math.max(bottom, y)];
+      }
+    }
+  }
+  if (!(right > left && bottom > top)) return undefined;
+  const share = (low: number, high: number, origin: number, size: number) =>
+    Math.round(((Math.min(high, origin + size) - Math.max(low, origin)) / size) * 1000) / 1000;
+  return [share(left, right, minX, width), share(top, bottom, minY, height)];
+}
+
 /** The width and height of the root element's viewBox, for the `<img>` size (no layout shift). */
 export function viewBoxSize(svg: string): { width: number; height: number } {
   const [, , width, height] = viewBoxOf(svg);
@@ -804,6 +830,7 @@ export function loadDrawings(
   bodyBoxes: Readonly<Record<string, Partial<Record<View, BodyBox>>>> = BODY_BOXES,
   scaledViews: Readonly<Record<string, readonly View[]>> = SCALED_VIEWS,
   bodyCentres: typeof BODY_CENTRES = BODY_CENTRES,
+  isoPresence: typeof ISO_PRESENCE = ISO_PRESENCE,
 ): {
   sets: Record<string, DrawingSet>;
   files: Map<string, string>;
@@ -817,6 +844,7 @@ export function loadDrawings(
     ["BODY_BOXES", bodyBoxes],
     ["SCALED_VIEWS", scaledViews],
     ["BODY_CENTRES", bodyCentres],
+    ["ISO_PRESENCE", isoPresence],
   ] as const) {
     for (const code of Object.keys(table)) {
       if (!codes.has(code)) throw new Error(`${name} lists "${code}", which is not a drawing set in DRAWINGS`);
@@ -863,6 +891,10 @@ export function loadDrawings(
         viewBoxes[view] = viewBox;
         const src = drawingAddress(file, text);
         set[view] = { src, width: viewBox[2], height: viewBox[3] };
+        const ink = inkExtent(cleaned, viewBox);
+        if (ink) set[view].ink = ink;
+        const presence = isoPresence[code];
+        if (view === "iso" && presence !== undefined) set[view].presence = presence;
         if (view === "iso") iso.set(src, cleaned);
       } catch (error) {
         // The file and the reason only: no cause chain in a public build log (35 r9).

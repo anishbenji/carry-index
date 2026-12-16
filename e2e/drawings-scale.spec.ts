@@ -162,14 +162,16 @@ function check(pair: Measured[], other: Measured[], code: string, where: string)
 }
 
 async function checkDrawing(draw: Locator, slug: string, code: string, where: string): Promise<number> {
+  // A wide bag's first pair holds its front on one row and its side and back on the next (D395).
+  const wide = await draw.evaluate((el) => el.classList.contains("wide"));
   const frontSide = await measure(draw.locator(".v-fs"), code);
   expect(drawn(frontSide), `${where} ${code}: the boxed front and side views drawn`).toEqual(
-    boxedViews(slug, ["front", "side"]),
+    boxedViews(slug, wide ? ["front", "side", "back"] : ["front", "side"]),
   );
   const toggle = draw.locator(".vsw input");
-  if (await toggle.isVisible()) await toggle.check();
-  const back = (await measure(draw.locator(".v-bi"), code)).filter((m) => m.view === "back");
-  expect(drawn(back), `${where} ${code}: the boxed back view drawn`).toEqual(boxedViews(slug, ["back"]));
+  if (!wide && (await toggle.isVisible())) await toggle.check();
+  const back = wide ? [] : (await measure(draw.locator(".v-bi"), code)).filter((m) => m.view === "back");
+  if (!wide) expect(drawn(back), `${where} ${code}: the boxed back view drawn`).toEqual(boxedViews(slug, ["back"]));
   const placed = check(frontSide, back, code, where);
   const gaps = await draw.locator(".v-bi .vw").evaluateAll((views) =>
     views.map((view) => {
@@ -179,7 +181,7 @@ async function checkDrawing(draw: Locator, slug: string, code: string, where: st
     }),
   );
   for (const gap of gaps) expect(gap, `${where} ${code} back/3-4 image clears its label`).toBeGreaterThanOrEqual(-0.5);
-  const lift = await draw.locator(".v-bi .im").evaluate((im) => {
+  const lift = await draw.locator(wide ? ".v-fs > .vw ~ .vw .im" : ".v-bi .im").evaluate((im) => {
     const line = im.querySelector(".dh");
     if (!line) throw Error("Missing the back's height line");
     return im.getBoundingClientRect().bottom - line.getBoundingClientRect().bottom;
@@ -351,7 +353,7 @@ test("at phone widths a bag page's drawing paints its box to the bottom, a view 
           for (const el of els as HTMLImageElement[]) {
             el.loading = "eager";
             await el.decode().catch(() => undefined);
-            if (!el.checkVisibility()) continue;
+            if (!el.checkVisibility({ visibilityProperty: true })) continue;
             const { width, height } = el.getBoundingClientRect();
             // The attribute width at the element's zoom is what the box would be if no column squeezed it.
             const full = Number(el.getAttribute("width")) * el.currentCSSZoom;

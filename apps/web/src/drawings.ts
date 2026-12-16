@@ -48,6 +48,10 @@ export interface Drawing {
    * base lands on the side view's (negative: up). Absent for a view left where it stands.
    */
   drop?: number;
+  /** How much of its box the drawing's ink spans, across and down, as shares (`inkExtent`). Absent: all of it. */
+  ink?: readonly [width: number, height: number];
+  /** A ¾ view's own presence, from `ISO_PRESENCE`, in place of `WIDE_ISO_PRESENCE`. */
+  presence?: number;
 }
 
 /** A drawing's viewBox, its four numbers as its root `<svg>` gives them. */
@@ -218,6 +222,12 @@ export function checkBodyCentre(
     throw new Error(`the ${view} view's body centre ${centre[0]} must lie within 0-${width}`);
   }
 }
+
+/**
+ * A drawing set whose ¾ the presence rule sizes wrongly, and the presence (`isoPresence`) its ¾ is drawn at instead of
+ * `WIDE_ISO_PRESENCE`, with why. Only a wide bag's ¾ is sized by presence (`bagLayout`).
+ */
+export const ISO_PRESENCE: Readonly<Record<string, number>> = {};
 
 /**
  * The views drawn taller or shorter by their body factor (`bodyScale`): every boxed view whose body differs from its
