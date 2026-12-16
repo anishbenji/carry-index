@@ -576,8 +576,8 @@ export function assembleSite(options: {
   // The sheets given, smallest first, as built (with the note extras) and as pages get them.
   const whole: Partial<Record<SheetName, string>> = { shared: options.css };
   const bagPageRules = (page: Extract<StaticPage, { kind: "bag" }>): string =>
-    bagAlignCss(page.model.slug, page.drawing) + photoRules([page.model]);
-  // Each bag page's own drawing and photo rules, once each and the longest first: "" is a bag with neither.
+    (page.drawing || page.model.photos?.length ? bagAlignCss() : "") + photoRules([page.model]);
+  // Distinct bag-page rule suffixes, longest first: fixed digit rules plus version-pane rules ("" when a bag has neither).
   const bagExtraRules = [
     ...new Set(options.pages.flatMap(({ page }) => (page.kind === "bag" ? [bagPageRules(page)] : []))),
   ].sort((a, b) => b.length - a.length);

@@ -95,3 +95,11 @@ Each bag page's inline stylesheet is the bag sheet, then that bag's own drawing 
 every bag page carried the drawing rules of every bag. `style-src` lists one hash for each distinct bag sheet; the rest
 of the 2026-12-13 change holds. With 18 bags the policy line is about 1,700 of the 2,000 characters Cloudflare allows,
 so about five more bags fit before the gate's `headers-over-limit` check stops the build.
+
+## Changed 2026-12-16: finite bag-page stylesheets (S1)
+
+Each bag page's drawing offsets, height-line lift and photo crops now move into digit classes on its markup, read by one
+fixed set of CSS `calc()` rules (`bagAlignCss` and `photoRules`). Only the photo version-pane rules vary by version
+count, so bag pages share a small, finite set of inline stylesheets (3 across the 18 live bags, down from 17) and
+`style-src` stops growing with each new bag. The policy stays hash-only, with no `'unsafe-inline'`, and its line shrinks
+from 1,757 to 1,001 characters.

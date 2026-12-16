@@ -13,32 +13,40 @@ function tileTrim({ left, right }: Trim): { width: number; position: number } {
   return { width: 100 - Math.floor(removed / 10), position };
 }
 
+const PHOTO_DIGIT_CSS =
+  ".media li{--pw:calc(1 - (var(--ga,0)*10 + var(--gb,0))/100);--px:calc((var(--xa,0)*10 + var(--xb,0))*1%)}" +
+  Array.from({ length: 10 }, (_, i) => `.xa${i + 1}{--xa:${i + 1}}`).join("") +
+  Array.from({ length: 9 }, (_, i) => `.xb${i + 1}{--xb:${i + 1}}`).join("");
+
+/**
+ * Digit classes for a photo tile's crop (`100 - width` in `ga`/`gb`) and horizontal position (`xa`/`xb`, where `xa10`
+ * is 100%). Zero digits emit no class; a crop or position outside the classes stops the build.
+ */
 export function photoClass(trim: Trim): string {
   const { width, position } = tileTrim(trim);
-  return `pw-${width} px-${position}`;
+  const crop = 100 - width;
+  if (
+    !Number.isInteger(crop) ||
+    crop < 0 ||
+    crop > 99 ||
+    !Number.isInteger(position) ||
+    position < 0 ||
+    position > 100
+  ) {
+    throw new Error(`photo crop ${crop} or position ${position} is outside the digit classes`);
+  }
+  const out: string[] = [];
+  if (crop >= 10) out.push(`ga${Math.floor(crop / 10)}`);
+  if (crop % 10) out.push(`gb${crop % 10}`);
+  if (position >= 10) out.push(`xa${Math.floor(position / 10)}`);
+  if (position % 10) out.push(`xb${position % 10}`);
+  return out.join(" ");
 }
 
-/** The rules these bags' photos use; a bag page's sheet takes its own bag's alone. 1% palettes cap them. */
+/** Fixed photo-crop rules (sharing `.ga*`/`.gb*` with `bagAlignCss`) plus version-pane rules for these models. */
 export function photoRules(models: readonly PublicModel[]): string {
-  const widths = new Set<number>();
-  const positions = new Set<number>();
-  for (const model of models)
-    for (const photo of model.photos ?? []) {
-      const { width, position } = tileTrim(photo.trim);
-      widths.add(width);
-      positions.add(position);
-    }
-  return (
-    [...widths]
-      .sort((a, b) => a - b)
-      .map((width) => `.pw-${width}{--pw:${width / 100}}`)
-      .join("") +
-    [...positions]
-      .sort((a, b) => a - b)
-      .map((position) => `.px-${position}{--px:${position}%}`)
-      .join("") +
-    photoPaneRules(models)
-  );
+  if (!models.some((model) => model.photos?.length)) return "";
+  return PHOTO_DIGIT_CSS + photoPaneRules(models);
 }
 
 /**

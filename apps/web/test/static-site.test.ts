@@ -988,16 +988,16 @@ describe("staticSite", () => {
     expect(slotRules.length).toBeGreaterThanOrEqual(5);
     for (const rule of slotRules) expect(rule).toMatch(/^\.chart \.s\d+\{--a-m:-[\d.]+deg;--ai:-[\d.]+deg\}$/);
     const { models } = realCatalogue();
-    expect(models.filter((model) => bagAlignCss(model.slug, sets[model.slug]) !== "").length).toBeGreaterThan(1);
     expect(models).toHaveLength(bagPages.length);
     const bagSheets = models.map((model) => {
       const html = sources.get(`bags/${model.slug}.html`) ?? "";
-      const drawingRules = bagAlignCss(model.slug, sets[model.slug]);
+      const drawingRules = sets[model.slug] || model.photos?.length ? bagAlignCss() : "";
       const servedBag = bagInlined + drawingRules + photoRules([model]);
       expect(html.includes(`<style>${servedBag}</style>`), model.slug).toBe(true);
       expect(html.includes("--a-m:")).toBe(false);
       return servedBag;
     });
+    expect(new Set(bagSheets).size).toBeLessThanOrEqual(9);
     const dir = join(out, "client.sheets");
     expect(readdirSync(dir).sort()).toEqual(["bag.css", "home.css", "listing.css", "notes.css", "shared.css"]);
     expect(readFileSync(join(dir, "bag.css"), "utf8")).toBe(bagSheets.toSorted((a, b) => b.length - a.length)[0]);
