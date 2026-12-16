@@ -438,7 +438,9 @@ describe("T10 the token is only in the gate step's env", () => {
       "jobs.overtaken.steps[2].env.GH_TOKEN",
     ]);
     const previewAllowed = new Set([
+      "jobs.summary.steps[5].env.GH_TOKEN",
       "jobs.preview.steps[4].with.github-token",
+      "jobs.preview.steps[5].env.GH_TOKEN",
       "jobs.preview.steps[6].env.CLOUDFLARE_API_TOKEN",
       "jobs.preview.steps[6].env.CLOUDFLARE_ACCOUNT_ID",
       "jobs.preview.steps[6].env.PREVIEW_SUBDOMAIN",
@@ -481,15 +483,20 @@ describe("T10 the token is only in the gate step's env", () => {
     }
   });
 
-  test("permissions are read-only contents at both levels, script contract, preview and overtaken adding only actions: read; no id-token", () => {
+  test("only the jobs reading runs, artifacts and PRs get additional read permissions; no id-token", () => {
     for (const f of FILES) {
       expect(f.workflow.permissions, f.name).toStrictEqual(READ_ONLY);
       for (const [name, body] of Object.entries(f.workflow.jobs)) {
         const readsActions =
           (f.name === "ci.yml" && name === "script-contract") ||
-          (f.name === "preview.yml" && name === "preview") ||
+          (f.name === "preview.yml" && name === "summary") ||
           (f.name === "deploy-public.yml" && name === "overtaken");
-        const expected = readsActions ? CONTRACT_PERMISSIONS : READ_ONLY;
+        const expected =
+          f.name === "preview.yml" && name === "preview"
+            ? { ...CONTRACT_PERMISSIONS, "pull-requests": "read" }
+            : readsActions
+              ? CONTRACT_PERMISSIONS
+              : READ_ONLY;
         expect(body.permissions, `${f.name} ${name}`).toStrictEqual(expected);
       }
       expect(f.text, f.name).not.toMatch(/id-token/);
@@ -3854,6 +3861,8 @@ test("preview runs main's gate on only the successful owner PR's CI artifact", (
   const preview = job("preview.yml", "preview");
   const summary = job("preview.yml", "summary");
   expect(summary.environment).toBeUndefined();
+  expect(summary.steps?.[5]?.id).toBe("details");
+  expect(summary.steps?.[5]?.env?.GH_TOKEN).toBe(expr("github.token"));
   expect(summary.steps?.[0]?.with).toStrictEqual({ ref: expr("github.sha"), "persist-credentials": false });
   expect(preview.needs).toBe("summary");
   expect(preview.if).toBeUndefined();
@@ -3890,6 +3899,7 @@ test("preview runs main's gate on only the successful owner PR's CI artifact", (
     "run-id": expr("github.event.workflow_run.id"),
   });
   expect(steps[5]?.env).toStrictEqual({
+    GH_TOKEN: expr("github.token"),
     PR: expr("github.event.workflow_run.pull_requests[0].number"),
     HEAD_SHA: expr("github.event.workflow_run.head_sha"),
   });
@@ -3911,26 +3921,32 @@ test("preview runs main's gate on only the successful owner PR's CI artifact", (
   expect(job("preview.yml", "lighthouse").needs).toBe("preview");
 });
 
-test("a closed or superseded PR cannot deploy after approval", () => {
+test("a closed, retargeted or superseded PR cannot deploy after approval", () => {
   const guard = job("preview.yml", "preview").steps?.find((step) => step.id === "current");
   if (!guard) throw new Error("missing live PR guard");
   const dir = tempDir();
   try {
-    writeFileSync(join(dir.root, "curl"), '#!/bin/sh\necho "$REPLY_JSON"\n', { mode: 0o755 });
-    const check = (state: string, sha: string) =>
+    writeFileSync(
+      join(dir.root, "curl"),
+      '#!/bin/sh\ncase "$*" in *"Authorization: Bearer synthetic"*) echo "$REPLY_JSON";; *) exit 1;; esac\n',
+      { mode: 0o755 },
+    );
+    const check = (state: string, sha: string, ref = "main") =>
       runStep(
         guard,
         dir.root,
         {
+          GH_TOKEN: "synthetic",
           PR: "252",
           HEAD_SHA: "a".repeat(40),
           GITHUB_REPOSITORY: "example/repo",
           GITHUB_API_URL: "https://example.com",
-          REPLY_JSON: JSON.stringify({ state, head: { sha }, base: { ref: "main" } }),
+          REPLY_JSON: JSON.stringify({ state, head: { sha }, base: { ref } }),
         },
         `${dir.root}:${process.env.PATH}`,
       ).status;
     expect(check("open", "a".repeat(40))).toBe(0);
+    expect(check("open", "a".repeat(40), "other")).not.toBe(0);
     expect(check("closed", "a".repeat(40))).not.toBe(0);
     expect(check("open", "b".repeat(40))).not.toBe(0);
   } finally {
@@ -3947,7 +3963,11 @@ test("approval identifies one immutable CI artifact and main's redirect baseline
     const summary = join(dir.root, "summary");
     const digest = `sha256:${"a".repeat(64)}`;
     const artifact = { name: "preview-site", id: 42, digest, expired: false };
-    writeFileSync(join(dir.root, "curl"), '#!/bin/sh\necho "$REPLY_JSON"\n', { mode: 0o755 });
+    writeFileSync(
+      join(dir.root, "curl"),
+      '#!/bin/sh\ncase "$*" in *"Authorization: Bearer synthetic"*) echo "$REPLY_JSON";; *) exit 1;; esac\n',
+      { mode: 0o755 },
+    );
     mkdirSync(join(dir.root, "apps/web/dist/client"), { recursive: true });
     const rules = join(dir.root, "apps/web/dist/client/_redirects");
     writeFileSync(rules, "");
@@ -3956,6 +3976,7 @@ test("approval identifies one immutable CI artifact and main's redirect baseline
         details,
         dir.root,
         {
+          GH_TOKEN: "synthetic",
           PR: "252",
           HEAD_SHA: "b".repeat(40),
           CI_RUN: "123",
@@ -4001,6 +4022,29 @@ test("a failed preview Lighthouse collection fails the step", () => {
     expect(
       runStep(step, dir.root, { ORIGIN: "https://example.org", GITHUB_STEP_SUMMARY: join(dir.root, "summary") }).status,
     ).toBe(17);
+  } finally {
+    dir.cleanup();
+  }
+});
+
+test("preview Lighthouse rejects runtime errors and missing scores even when collection exits zero", () => {
+  const step = job("preview.yml", "lighthouse").steps?.find((s) => s.run?.includes("lhci collect"));
+  if (!step) throw new Error("missing preview Lighthouse");
+  const dir = tempDir();
+  try {
+    mkdirSync(join(dir.root, "node_modules/.bin"), { recursive: true });
+    writeFileSync(join(dir.root, "node_modules/.bin/lhci"), "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+    mkdirSync(join(dir.root, ".lighthouseci"));
+    const summary = join(dir.root, "summary");
+    const collect = (report: unknown) => {
+      writeFileSync(join(dir.root, ".lighthouseci/lhr-preview.json"), JSON.stringify(report));
+      return runStep(step, dir.root, { ORIGIN: "https://example.org", GITHUB_STEP_SUMMARY: summary }).status;
+    };
+    const categories = { performance: { score: 0.97 } };
+    expect(collect({ categories, runtimeError: { code: "NO_FCP" } })).not.toBe(0);
+    expect(collect({ categories: { performance: { score: null } } })).not.toBe(0);
+    expect(collect({ categories })).toBe(0);
+    expect(readFileSync(summary, "utf8")).toBe("performance 97\n");
   } finally {
     dir.cleanup();
   }
