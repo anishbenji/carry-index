@@ -888,6 +888,32 @@ describe("assembleSite, the bag pages' sheet", () => {
     );
   });
 
+  it("strips --thin rules from bag pages while keeping them unmarked on home, notes, shared, listing and large-list sheets", () => {
+    const withThin = `${shared}@supports (--thin: 1){.thin{display:block}}`;
+    const bagWithThin = `${bag}@supports (--thin: 1){.thin{display:block}}`;
+    const listingWithThin = `${listing}@supports (--thin: 1){.thin{display:block}}`;
+    const site = assembleSite({
+      pages,
+      renderBody: render,
+      css: withThin,
+      homeCss: withThin,
+      bagCss: bagWithThin,
+      listingCss: listingWithThin,
+      largeListCss: listingWithThin,
+      headers: HEADERS,
+    });
+    const bagHtml = site.files.get(bagFile) ?? "";
+    expect(bagHtml).not.toContain(".thin{display:block}");
+    expect(bagHtml).not.toContain("--thin");
+    expect(site.served.get("bag")).not.toContain(".thin{display:block}");
+    expect(site.served.get("bag")).not.toContain("--thin");
+    for (const name of ["shared", "notes", "home", "listing", "large-list"] as const) {
+      const sheet = site.served.get(name) ?? "";
+      expect(sheet, name).toContain(".thin{display:block}");
+      expect(sheet, name).not.toContain("--thin");
+    }
+  });
+
   it("fails a shared-sheet page that uses a rule only the bag sheet has", () => {
     const misplaced = (page: StaticPage) =>
       page.kind === "notFound" ? '<main><dl class="specs"></dl></main>' : render(page);
@@ -942,7 +968,7 @@ describe("assembleSite, the bag pages' sheet", () => {
     const realShared = `${readSheet("notes.css")} ${readSheet("styles.css")}`;
     const measured = readSheet("measured.css");
     const card = readSheet("card.css");
-    const realBag = `${realShared} ${readSheet("gallery.css")} ${measured} ${card} ${readSheet("bag.css")}`;
+    const realBag = `${realShared} ${measured} ${card} ${readSheet("gallery.css")} ${readSheet("bag.css")}`;
     const realListing = `${realShared} ${measured} ${card} ${readSheet("listing.css")}`;
     return { css: realShared, bagCss: realBag, listingCss: realListing };
   }
@@ -1016,5 +1042,19 @@ describe("assembleSite, the bag pages' sheet", () => {
     });
     expect(renderedNoDraw).toBe(true);
     expect(site.files.get(bagFile)).toContain('class="no-draw"');
+  });
+
+  it("fails a bag page that renders .notes superscripts whose rules were stripped with --notes", () => {
+    expect(() =>
+      assembleSite({
+        ...realSheets(),
+        pages,
+        headers: HEADERS,
+        renderBody: (page) =>
+          page.kind === "bag"
+            ? '<main><div class="notes"><p>Text<sup><a href="#s1">1</a></sup></p></div></main>'
+            : "<main></main>",
+      }),
+    ).toThrow(/is on the bag stylesheet .*\.notes sup \(notes\)/);
   });
 });

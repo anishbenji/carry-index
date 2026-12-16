@@ -229,27 +229,28 @@ select:focus-visible,
   min-width: 7.75rem;
 }
 /* Type. Titles are Archivo at its widest and near its heaviest, as v29 sets them; the subtitle is its condensed cut. */
-h1,
-.thin {
+h1 {
   overflow-wrap: anywhere;
   text-wrap: balance;
-}
-h1 {
   font-stretch: 125%;
   font-weight: 850;
   letter-spacing: -0.015em;
   line-height: 0.96;
   font-size: clamp(2rem, 9vw, 5.25rem);
 }
-.thin {
-  display: block;
-  font-stretch: 72%;
-  font-weight: 300;
-  font-size: clamp(1.25rem, 3.3vw, 2.3rem);
-  letter-spacing: 0;
-  line-height: 1.12;
-  margin-top: 0.75rem;
-  color: var(--dim);
+@supports (--thin: 1) {
+  .thin {
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+    display: block;
+    font-stretch: 72%;
+    font-weight: 300;
+    font-size: clamp(1.25rem, 3.3vw, 2.3rem);
+    letter-spacing: 0;
+    line-height: 1.12;
+    margin-top: 0.75rem;
+    color: var(--dim);
+  }
 }
 .kicker {
   font-size: 0.75rem;
@@ -307,17 +308,6 @@ tbody th[scope="row"] {
   font-weight: inherit;
 }
 
-@media (min-width: 700px) {
-  .sheet {
-    margin-top: 1.75rem;
-  }
-  .inner {
-    padding: 0 3rem 3.5rem;
-  }
-  .hero {
-    padding: 3rem 0 3.5rem;
-  }
-}
 /* A phone's header, tighter so the links share one line at 320 px; visual order matches HTML and Tab order
    (wordmark, links, controls). */
 @media (max-width: 519.98px) {
@@ -442,6 +432,15 @@ a[href^="https:" i]:not([href="https://carryjournal.com" i]):not([href^="https:/
   }
 }
 @media (min-width: 700px) {
+  .sheet {
+    margin-top: 1.75rem;
+  }
+  .inner {
+    padding: 0 3rem 3.5rem;
+  }
+  .hero {
+    padding: 3rem 0 3.5rem;
+  }
   .site-footer {
     grid-template-columns: 1fr auto;
     align-items: center;

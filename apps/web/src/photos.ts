@@ -111,15 +111,14 @@ function photoPaneRules(models: readonly PublicModel[]): string {
   if (!models.some((model) => model.photos?.length)) return "";
   const max = Math.max(...models.filter((model) => model.photos?.length).map((model) => model.builds.length));
   const chosen = (n: number) =>
-    n === 1
-      ? ':is(.card:has(.bsw input[value="1"]:checked),.card:not(:has(.bsw input:checked)))'
-      : `.card:has(.bsw input[value="${n}"]:checked)`;
+    n === 1 ? '.card:not(:has(.bsw input:not([value="1"]):checked))' : `.card:has(.bsw input[value="${n}"]:checked)`;
   const indices = Array.from({ length: max }, (_, i) => i + 1);
   // The drawings need the phone panel's full height, so a photo without a caption grows into its caption's row there.
   return (
     "@supports selector(:has(*)){.media-col [data-pv]{display:none}.photo-label,.photo-caption:not(:has(.photo-note)){display:none}.photo-note{display:inline}" +
     ".media li:not(:has(.photo-note)){--ph:calc(min(78cqw, 22rem) + 2.0625rem)}" +
-    indices.map((n) => `${chosen(n)} [data-pv~="${n}"]{display:var(--pd)}`).join("") +
+    indices.map((n) => `${chosen(n)} [data-pv~="${n}"]`).join(",") +
+    "{display:var(--pd)}" +
     indices.map((n) => `${chosen(n)} .media-col[data-empty~="${n}"]`).join(",") +
     "{--md:block;--mh:0px;--photos:none;--credit:none;--dh:17.75rem}" +
     "@media(min-width:900px){" +

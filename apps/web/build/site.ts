@@ -587,7 +587,9 @@ export function assembleSite(options: {
   const ladder = SHEETS.filter((name) => whole[name] !== undefined);
   const hasHome = options.pages.some(({ page }) => page.kind === "home");
   const withoutPageActions = (css: string) => withoutFlagBlocks(css, "page-actions", "page actions");
-  const ofPage = (css: string) => withoutPageActions(withoutNotes(withoutNoteExtras(css)));
+  const withThin = (css: string, keep: boolean) => withoutFlagBlocks(css, "thin", "thin", keep);
+  const ofPage = (css: string, keepThin = true) =>
+    withThin(withoutPageActions(withoutNotes(withoutNoteExtras(css))), keepThin);
   const homeCss = ofPage(options.homeCss ?? options.css);
   // Like the home page's, a sheet of one page, measured as that page gets it.
   const largeListCss = options.largeListCss === undefined ? undefined : ofPage(options.largeListCss);
@@ -600,13 +602,13 @@ export function assembleSite(options: {
   // What pages are given: the shared sheet with the note extras (pages that use them) or without (the rest), its notes
   // block unmarked, and the bag and listing sheets without the extras or the rest of the notes' rules (those pages use
   // neither; checked below). The budget above is on the whole sheets.
-  const notes = unmarkNotes(options.css);
+  const notes = withThin(unmarkNotes(options.css), true);
   const lite = withoutNoteExtras(notes);
   const served = new Map<string, string>([["notes", notes]]);
   for (const name of ladder) {
-    served.set(name, name === "shared" ? lite : ofPage(whole[name] as string));
+    served.set(name, name === "shared" ? lite : ofPage(whole[name] as string, name !== "bag"));
   }
-  const bagBase = ofPage(options.bagCss ?? "");
+  const bagBase = ofPage(options.bagCss ?? "", false);
   /** The sheet a page gets: its own, else the next larger one given, else the shared one. */
   const sheetOf = (page: StaticPage): SheetName =>
     ladder.find((name) => SHEETS.indexOf(name) >= SHEETS.indexOf(sheetFor(page))) ?? "shared";
