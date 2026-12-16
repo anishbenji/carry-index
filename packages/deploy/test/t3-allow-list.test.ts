@@ -135,15 +135,21 @@ describe("T3 only allow-listed files upload", () => {
     ]);
   });
 
-  test("T3 only the approved second pages and comparison tables can follow a backpack list", async () => {
+  test("T3 only the approved numbered pages and comparison tables can follow a backpack list", async () => {
     for (const base of ["backpacks", "backpacks/uhmwpe"]) {
       expect(
         await problemsFor({
           [`${base}/page/2.html`]: HTML,
           [`${base}/compare.html`]: HTML,
           [`${base}/page/3.html`]: HTML,
+          [`${base}/page/10.html`]: HTML,
+          [`${base}/page/1.html`]: HTML,
+          [`${base}/page/03.html`]: HTML,
         }),
-      ).toEqual([{ path: `${base}/page/3.html`, rule: "no-matching-row" }]);
+      ).toEqual([
+        { path: `${base}/page/03.html`, rule: "no-matching-row" },
+        { path: `${base}/page/1.html`, rule: "no-matching-row" },
+      ]);
     }
   });
 

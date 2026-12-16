@@ -1,0 +1,118 @@
+import type { CardNode } from "../../../../packages/deploy/src/card-tree.ts";
+import { checkCard } from "../../../../packages/deploy/src/card-tree.ts";
+import { CARDS_IN_HTML, MAX_ON_PAGE } from "../routes.ts";
+import { buildCards } from "./card-tree.ts";
+import { applyUnits } from "./controls-dom.ts";
+import { parseUnits } from "./prefs.ts";
+
+export function numberedPages(doc: Document, list: HTMLElement) {
+  const nav = doc.querySelector<HTMLElement>("[data-pages]");
+  const other = doc.querySelector<HTMLElement>("[data-other]");
+  const view = doc.defaultView;
+  if (!nav || !other || !view) return;
+  const links = [...nav.querySelectorAll<HTMLAnchorElement>("a:not(#table)")];
+  const base = links[0]?.pathname ?? "";
+  const page = () => Number(view.location.pathname.split("/page/")[1] || 1);
+  const initial = page();
+  const trees = new Map<HTMLElement, CardNode>();
+  const entries = [...other.querySelectorAll("li")].map((item) => {
+    const el = doc.createElement("li");
+    el.id = item.id;
+    return el;
+  });
+  const address = (n: number) => base + (n > 1 ? `/page/${n}` : "");
+  const heading = doc.getElementById("packsH");
+  const title = doc.querySelector("h1");
+  const name = title?.textContent?.split(" · ")[0];
+  const named = () => (view.location.hash.startsWith("#bag-") ? view.location.hash.slice(1) : "");
+  const reset = () => ({ n: 1, push: false, id: "", cleared: false, status: "Loading…" });
+  const pager = {
+    entries,
+    offset: (initial - 1) * CARDS_IN_HTML,
+    address,
+    wanted: { ...reset(), n: initial },
+    read(cards: readonly unknown[]) {
+      if (cards.length !== entries.length) throw new Error("missing cards");
+      cards.forEach((tree, i) => {
+        checkCard(tree);
+        const el = entries[i];
+        if (!el || el.id !== tree[1].id) throw new Error("unexpected card");
+        for (const [key, value] of Object.entries(tree[1])) el.setAttribute(key, value);
+        trees.set(el, tree);
+      });
+    },
+    start(change: () => void, restore: () => void) {
+      links.forEach((link, i) => {
+        link.addEventListener("click", (event) => {
+          if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.button) return;
+          event.preventDefault();
+          pager.wanted = { ...reset(), n: i + 1, push: true };
+          change();
+        });
+      });
+      const follow = () => {
+        pager.wanted = { ...reset(), n: page(), id: named() };
+        restore();
+      };
+      view.addEventListener("popstate", follow);
+      if ((named() && !list.querySelector(":target")) || view.location.search) follow();
+    },
+    reset() {
+      pager.wanted = { ...reset(), status: doc.activeElement?.id === "cj-sort" ? "Sorting…" : "Filtering…" };
+    },
+    draw<T extends { el: HTMLElement }>(rows: T[], rowOf: (el: HTMLElement) => T, matches: number[], query: string) {
+      const { id, push, cleared } = pager.wanted;
+      const index = matches.findIndex((i) => rows[i]?.el.id === id);
+      const pages = matches.length > MAX_ON_PAGE ? Math.ceil(matches.length / CARDS_IN_HTML) : 1;
+      const n = pages === 1 ? 1 : index >= 0 ? Math.floor(index / CARDS_IN_HTML) + 1 : Math.min(pages, pager.wanted.n);
+      const start = (n - 1) * CARDS_IN_HTML;
+      const visible = matches.slice(start, pages === 1 ? undefined : start + CARDS_IN_HTML);
+      const next: HTMLElement[] = [];
+      for (const i of visible) {
+        const row = rows[i];
+        if (!row) continue;
+        const tree = trees.get(row.el);
+        if (tree) {
+          trees.delete(row.el);
+          const [made] = buildCards(doc, [tree]);
+          if (made) rows[i] = rowOf(made);
+        }
+        next.push(rows[i]?.el ?? row.el);
+      }
+      // Preserve cards that stay visible, including the reader's chosen version and focus.
+      const keep = new Set(next);
+      for (const child of [...list.children]) if (!keep.has(child as HTMLElement)) child.remove();
+      next.forEach((card, i) => {
+        const at = list.children.item(i);
+        if (at !== card) list.insertBefore(card, at);
+      });
+      other.remove();
+      applyUnits(doc, parseUnits(doc.documentElement.dataset.units));
+      links.forEach((link, i) => {
+        link.hidden = i >= pages || pages === 1;
+        link.href = address(i + 1) + query;
+        if (i + 1 === n) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+      });
+      const suffix = pages > 1 ? ` · Page ${n}` : "";
+      if (title) title.textContent = name + suffix;
+      doc.title = doc.title.replace(/ · Page \d+/, "").replace(" · ", `${suffix} · `);
+      const url = address(n) + query + (index >= 0 ? `#${id}` : "");
+      const { history } = view;
+      if (push) history.pushState(null, "", url);
+      else history.replaceState(history.state, "", url);
+      if (index >= 0) doc.getElementById(id)?.scrollIntoView();
+      else if (push && heading) {
+        heading.tabIndex = -1;
+        heading.focus();
+        heading.scrollIntoView();
+      }
+      pager.wanted = { ...reset(), n };
+      doc.dispatchEvent(new view.Event("contentvisibilityautostatechange"));
+      return (
+        (pages > 1 ? ` · Page ${n} of ${pages}` : "") + (cleared ? " · Filters cleared to show this backpack." : "")
+      );
+    },
+  };
+  return pager;
+}

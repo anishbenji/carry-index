@@ -20,12 +20,14 @@ export function waitingView(
   doc: Document,
   {
     later,
+    reload,
     count,
     home,
     current,
     commit,
   }: {
     later: LaterCards;
+    reload: () => void;
     /** The status line. */
     count: HTMLElement;
     /** The control that takes the focus from a button that goes. */
@@ -54,7 +56,9 @@ export function waitingView(
     const wanted = current();
     const mine = ++request;
     failed = false;
-    count.textContent = "Loading…";
+    const status = later.pages?.wanted.status ?? "Loading…";
+    if (count.textContent !== status) count.textContent = status;
+    button.hidden = true;
     void later.need().then((came) => {
       if (mine !== request) return;
       if (came) {
@@ -64,10 +68,12 @@ export function waitingView(
       failed = true;
       shown();
       count.textContent = `${later.waiting} backpacks didn’t load.`;
+      button.textContent = later.stale ? "Reload" : "Try again";
       button.hidden = false;
       button.onclick = () => {
         wanted();
-        load();
+        if (later.stale) reload();
+        else load();
       };
     });
   };
@@ -87,7 +93,7 @@ export function waitingView(
       button.hidden = true;
     },
     joined() {
-      if (failed) commit();
+      if (failed && !later.pages) commit();
     },
   };
 }

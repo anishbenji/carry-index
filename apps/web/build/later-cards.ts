@@ -11,10 +11,9 @@ import type { LaterRow } from "../src/scripts/later-cards.ts";
  * after the first `CARDS_IN_HTML`, turned into data the browser builds the same elements from (`card-tree.ts`).
  */
 
+export { MAX_ON_PAGE } from "../src/routes.ts";
 /** The full cards a list's HTML holds; the bags after them come from data. */
 export { CARDS_IN_HTML };
-/** The most bags one page lists. A longer list needs numbered pages, which are not built yet. */
-export const MAX_ON_PAGE = 30;
 /** A list with neither fallback page may publish only the full cards in its HTML. */
 export const MAX_PUBLISHED = CARDS_IN_HTML;
 
@@ -96,11 +95,11 @@ const attribute = ([, attributes]: CardNode, name: string): string => attributes
 const within = ([, , ...children]: CardNode): CardNode[] =>
   children.flatMap((child) => (typeof child === "string" ? [] : [child, ...within(child)]));
 
-/** The two files for the cards in `html` after the first `CARDS_IN_HTML`. */
-export function laterFiles(html: string): LaterFiles {
+/** The two files for all cards outside the HTML page starting at `start`. */
+export function laterFiles(html: string, start = 0, script = ""): LaterFiles {
   const list = /<ol class="cards"[^>]*>([\s\S]*?)<\/ol>/.exec(html)?.[1];
   if (list === undefined) throw new Error("later cards: the page has no list");
-  const cards = readMarkup(list).slice(CARDS_IN_HTML);
+  const cards = readMarkup(list).filter((_, i) => i < start || i >= start + CARDS_IN_HTML);
   const rows = cards.map((card): LaterRow => {
     const versions = within(card).filter((node) => attribute(node, "data-vol") !== "");
     return [
@@ -114,6 +113,7 @@ export function laterFiles(html: string): LaterFiles {
     ];
   });
   const build = createHash("sha256")
+    .update(script)
     .update(JSON.stringify([rows, cards]))
     .digest("hex")
     .slice(0, 8);

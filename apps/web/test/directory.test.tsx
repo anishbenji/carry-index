@@ -5,8 +5,10 @@ import { afterEach, describe, expect, it } from "vitest";
 import { sharingCards } from "../build/sharing.ts";
 import { assembleSite, edgeBytes, sitePages } from "../build/site.ts";
 import { BagsPage } from "../src/BagsPage.tsx";
+import { pagePath } from "../src/content-routes.ts";
 import { directorySections, filterModels, mainListings, shortAddressRules } from "../src/directory.ts";
 import { BagPage } from "../src/pages.tsx";
+import { backpackFallbacks } from "../src/routes.ts";
 import { initDirectory } from "../src/scripts/directory-dom.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
@@ -154,6 +156,17 @@ describe("the short addresses", () => {
     expect(
       shortAddressRules([], published, [...pages, "backpacks/uhmwpe/page/2.html", "backpacks/uhmwpe/compare.html"]),
     ).toBe("");
+  });
+
+  it.each(["backpacks", "backpacks/uhmwpe"])("retires and restores later pages of %s independently", (base) => {
+    const path = `/${base}/page/4`;
+    const pages = (count: number) => backpackFallbacks(count).map((part) => `${base}/${part}.html`);
+    expect(pages(60).map(pagePath)).toEqual([`/${base}/page/2`, `/${base}/page/3`, `/${base}/compare`]);
+    expect(shortAddressRules([], [path], pages(61))).toBe("");
+    expect(shortAddressRules([], [path], pages(60))).toBe(`${path} /${base} 302\n${path}/ /${base} 302\n`);
+    expect(shortAddressRules([], [path], pages(61))).toBe("");
+    expect(pagePath(`${base}/page/10.html`)).toBe(`/${base}/page/10`);
+    for (const bad of ["1", "0", "03", "-1", "2a"]) expect(() => pagePath(`${base}/page/${bad}.html`)).toThrow();
   });
 
   it("give way to a page of the type's own", () => {

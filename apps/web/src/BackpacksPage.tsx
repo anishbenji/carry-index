@@ -28,7 +28,7 @@ import {
   UhmwpeIntro,
 } from "./pages.tsx";
 import type { BackpackFallback } from "./routes.ts";
-import { BACKPACKS_PATH, backpackPath, bagPath, CARDS_IN_HTML, UHMWPE_PATH } from "./routes.ts";
+import { BACKPACKS_PATH, backpackPath, bagPath, CARDS_IN_HTML, MAX_ON_PAGE, UHMWPE_PATH } from "./routes.ts";
 import { listingRanks, listingStats, modelsByLightest } from "./view.ts";
 
 /** The bags whose cards the browser builds from data: those past the first `after`, in the files named `build`. */
@@ -65,7 +65,10 @@ export function BackpacksPage(props: {
   const scales = props.drawingScales ?? drawingScales(models, props.drawings);
   const priced = singleCurrency(models) !== null;
   const ranks = listingRanks(models);
-  const inHtml = models.slice(0, props.later?.after);
+  const numbered = models.length > MAX_ON_PAGE && props.fallback !== "compare";
+  const current = props.fallback ? Number(props.fallback.slice(5)) : 1;
+  const start = numbered && props.later ? (current - 1) * CARDS_IN_HTML : 0;
+  const inHtml = models.slice(start, props.later && start + props.later.after);
 
   const base = backpackPath(props.uhmwpe);
   const name = props.uhmwpe ? "UHMWPE backpacks" : "Backpacks";
@@ -95,7 +98,7 @@ export function BackpacksPage(props: {
       <Comparison models={models} caption={props.uhmwpe ? "UHMWPE backpacks side by side" : "Backpacks side by side"} />
     </section>
   );
-  if (props.fallback) {
+  if (props.fallback && !numbered) {
     const second = props.fallback === "page/2";
     return (
       <>
@@ -149,14 +152,17 @@ export function BackpacksPage(props: {
     { label: "Specs and reviews", href: "#packs" },
     { label: "Chart", href: "#map" },
     ...(fabricCards.length > 0 ? [{ label: "Fabrics", href: "#fabric" }] : []),
-    { label: "Comparison table", href: "#table" },
+    { label: "Comparison table", href: numbered ? `${base}/compare` : "#table" },
     { label: "References", href: "#about" },
   ];
 
   return (
     <>
       <header class="hero bhero">
-        <h1 class="display">{name}</h1>
+        <h1 class="display">
+          {name}
+          {numbered && ` · Page ${current}`}
+        </h1>
         <p class="thin">
           <Show
             when={props.uhmwpe}
@@ -224,9 +230,34 @@ export function BackpacksPage(props: {
         {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role when list-style is none. */}
         <ol class="cards" role="list" data-facet-list="backpacks" data-later={props.later?.build}>
           <For each={inHtml}>{card}</For>
-          <For each={models.slice(inHtml.length)}>{(model) => <LaterCard model={model} />}</For>
+          <For each={numbered ? [] : models.slice(inHtml.length)}>{(model) => <LaterCard model={model} />}</For>
         </ol>
-        <Show when={props.later}>
+        <Show when={numbered && props.later}>
+          <nav class="thin" aria-label="Backpack pages" data-pages>
+            <For each={Array.from({ length: Math.ceil(models.length / CARDS_IN_HTML) }, (_, i) => i + 1)}>
+              {(n) => (
+                <>
+                  <a href={n === 1 ? base : `${base}/page/${n}`} aria-current={n === current ? "page" : undefined}>
+                    Page {n}
+                  </a>{" "}
+                </>
+              )}
+            </For>
+            <a id="table" href={`${base}/compare`}>
+              Full comparison table
+            </a>
+          </nav>
+          <ul data-other>
+            <For each={models.filter((model) => !inHtml.includes(model))}>
+              {(model) => (
+                <li id={`bag-${model.slug}`}>
+                  <a href={bagPath(model.slug)}>{model.name}</a>
+                </li>
+              )}
+            </For>
+          </ul>
+        </Show>
+        <Show when={!numbered && props.later}>
           <noscript>
             <nav class="thin" aria-label="Backpack pages">
               <a href={`${base}/page/2`}>
@@ -306,7 +337,7 @@ export function BackpacksPage(props: {
           </div>
         </section>
       </Show>
-      <Show when={models.length > 0}>{comparison()}</Show>
+      <Show when={!numbered && models.length > 0}>{comparison()}</Show>
       <section id="about" class="about" aria-labelledby="aboutH">
         <h2 class="about-h" id="aboutH">
           About and references

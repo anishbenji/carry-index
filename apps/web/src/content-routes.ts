@@ -52,7 +52,9 @@ export function figureFile(name: string): string {
 /** A page file's public path: `fabrics/ultra.html` is served at `/fabrics/ultra`. */
 export function pagePath(file: string): string {
   if (file === HOME_FILE) return HOME_PATH;
-  if (!/^(?:(?:[a-z0-9-]+\/)?[a-z0-9-]+|backpacks\/(?:uhmwpe\/)?(?:page\/2|compare))\.html$/.test(file))
+  if (
+    !/^(?:(?:[a-z0-9-]+\/)?[a-z0-9-]+|backpacks\/(?:uhmwpe\/)?(?:page\/(?:[2-9]|[1-9]\d+)|compare))\.html$/.test(file)
+  )
     throw new Error(`not a page file: ${JSON.stringify(file)}`);
   return `/${file.slice(0, -".html".length)}`;
 }

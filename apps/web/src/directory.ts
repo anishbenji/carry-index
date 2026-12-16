@@ -1,6 +1,6 @@
 import type { PublicModel } from "@cj/schema";
 import { fabricNoteId } from "./listing-view.ts";
-import { BACKPACK_FALLBACKS, BACKPACKS_PATH, BAGS_PATH, UHMWPE_PATH } from "./routes.ts";
+import { BACKPACKS_PATH, BAGS_PATH, UHMWPE_PATH } from "./routes.ts";
 import { parse, passes, range, VOLUME_BANDS } from "./scripts/listing-rules.ts";
 
 /** A bag type's section of `/bags`: its name, and its id there, which is also its short address (ADR-0056). */
@@ -104,12 +104,13 @@ export function shortAddressRules(
     })
     .join("");
   // Once a fallback address has shipped, a shorter list must still answer it. Leave the fragment
-  // off a page-2 destination so the browser carries an old bag link through the temporary redirect.
+  // off a numbered page’s destination so the browser carries an old bag link through the temporary redirect.
   let fallbacks = "";
   for (const base of [BACKPACKS_PATH, UHMWPE_PATH]) {
-    for (const part of BACKPACK_FALLBACKS) {
-      const from = `${base}/${part}`;
-      if (!published.includes(from) || files.includes(`${from.slice(1)}.html`)) continue;
+    for (const from of published) {
+      if (!from.startsWith(`${base}/`)) continue;
+      const part = from.slice(base.length + 1);
+      if (!/^(?:page\/(?:[2-9]|[1-9]\d+)|compare)$/.test(part) || files.includes(`${from.slice(1)}.html`)) continue;
       const to = part === "compare" ? `${base}#table` : base;
       fallbacks += `${from} ${to} 302\n${from}/ ${to} 302\n`;
     }

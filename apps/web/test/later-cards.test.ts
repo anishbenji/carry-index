@@ -205,7 +205,7 @@ describe("the page of a large list", () => {
     expect(() => site(21, { maxBackpacks: undefined as never })).toThrow(/before the 21st/);
   });
 
-  it("stops the build at 31 backpacks", () => {
+  it("stops a single-page build at 31 backpacks", () => {
     expect(() => site(31)).toThrow(/at most 30/);
   });
 });
