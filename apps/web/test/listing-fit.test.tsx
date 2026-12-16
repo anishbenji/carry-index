@@ -32,12 +32,14 @@ vi.mock("../src/drawings.ts", async (original) => {
       wide: "wide-set",
       twin: "wide-set",
       edge: "edge-set",
+      low: "low-set",
     },
     LISTING_FIT: {
       "tall-set": { views: 0.9, iso: 1.02 },
       "fits-set": { views: 0.9, iso: 0.7 },
       "wide-set": { views: 0.9, iso: 0.8 },
       "edge-set": { views: 0.921, iso: 1 },
+      "low-set": { views: 0.8, iso: 1.02 },
     },
   };
 });
@@ -139,6 +141,20 @@ describe("a drawing set's listing fit (LISTING_FIT)", () => {
   it("stops the build when a pair is too wide where a filtered page draws another version", () => {
     expect(() => drawingScales([...others, tall], sets, DRAWING_BANDS, {}, [model("short", [600])])).toThrow(
       /drawings of short are \d+ px wide where a listing draws its 600 mm version .* wider than the 307 px column/,
+    );
+  });
+
+  it("sets the scale from the bags without rows alone, and stops when none of them is measured", () => {
+    // An unmeasured bag sets no scale; the row's bag alone would set one, which a row never may.
+    expect(() => drawingScales([model("bare", [null]), model("tall", [400])], { ...sets, bare: narrow })).toThrow(
+      /LISTING_FIT row for tall-set needs a measured bag without a row in backpack:0/,
+    );
+  });
+
+  it("stops the build when a row's smaller views raise the band's phone zoom floor", () => {
+    // Views at 0.8 of the scale draw below the other bags' smallest view, which would enlarge every card on a phone.
+    expect(() => drawingScales([...others, model("low", [500])], { ...sets, low: fitted })).toThrow(
+      /LISTING_FIT rows raise backpack:0's minimum zoom from [\d.]+ to [\d.]+/,
     );
   });
 

@@ -217,8 +217,9 @@ export function unscaledDrawingHeight(set: DrawingSet | undefined): number {
  * One px/mm factor per band, fitted to `models`. `filtered` are the same bags as the filtered listings list them: a page
  * draws each bag's first remaining version at its band's factor, so its pairs are checked there too.
  *
- * A `LISTING_FIT` row never moves a band's factor: the factor with the rows is the same search's result with every row
- * set left out. A row applies only to a bag measured at one height in every version, so every listing draws it alike.
+ * A `LISTING_FIT` row never moves a band's factor or its phone zoom floor: the bags without rows set both, and a row's
+ * bag has to fit them. A row applies only to a bag measured at one height in every version, so every listing draws it
+ * alike.
  */
 export function drawingScales(
   models: readonly PublicModel[],
@@ -250,11 +251,10 @@ export function drawingScales(
       listingPairWidth(entry.model, entry.set, fittedPxPerMm(factor, entry.model));
     const fits = (factor: number, among: readonly Entry[]) =>
       among.every((entry) => width(entry, factor) <= DRAWING_PAIR_WIDTH);
-    const measured = entries.map((entry) => firstHeight(entry.model)).filter((mm) => mm > 0);
-    const top = measured.length ? 1000 / Math.min(...measured) : 0;
     const largest = (among: readonly Entry[]) => {
+      const measured = among.map((entry) => firstHeight(entry.model)).filter((mm) => mm > 0);
       let low = 0;
-      let high = top;
+      let high = measured.length ? 1000 / Math.min(...measured) : 0;
       for (let i = 0; i < 40; i++) {
         const middle = (low + high) / 2;
         if (fits(middle, among)) low = middle;
@@ -264,21 +264,26 @@ export function drawingScales(
     };
     const chosen = overrides[entries[0]?.model.slug ?? ""];
     const fitted = entries.filter((entry) => entry.fit);
+    const plain = entries.filter((entry) => !entry.fit);
+    const codes = fitted.map((entry) => DRAWINGS[entry.model.slug]).join(", ");
     let factor: number;
     if (typeof chosen === "number") {
       if (!Number.isFinite(chosen) || chosen <= 0 || !fits(chosen, entries))
         throw new Error(`Drawing override does not fit ${key}`);
       factor = chosen;
     } else {
-      factor = largest(entries);
-      const without = largest(entries.filter((entry) => !entry.fit));
-      if (factor !== without)
+      if (fitted.length && !plain.some((entry) => firstHeight(entry.model) > 0))
+        throw new Error(
+          `The LISTING_FIT row for ${codes} needs a measured bag without a row in ${key}, whose scale it keeps; ` +
+            "remove the row",
+        );
+      // The bags without rows set the scale alone; a row's bag only has to fit it.
+      factor = largest(plain);
+      const wide = fitted.filter((entry) => width(entry, factor) > DRAWING_PAIR_WIDTH);
+      if (wide.length)
         throw new Error(
           `The LISTING_FIT rows lower ${key}'s scale: at the scale the other bags set, the drawings of ` +
-            fitted
-              .filter((entry) => width(entry, without) > DRAWING_PAIR_WIDTH)
-              .map((entry) => `${entry.model.slug} (${width(entry, without)} px)`)
-              .join(", ") +
+            wide.map((entry) => `${entry.model.slug} (${width(entry, factor)} px)`).join(", ") +
             ` are wider than the ${DRAWING_PAIR_WIDTH} px column; make their rows smaller`,
         );
     }
@@ -290,19 +295,30 @@ export function drawingScales(
             "scale without it; remove the row",
         );
     }
-    const minimum = Math.min(
-      ...entries.flatMap((entry) => {
-        const set = listingSet(entry.model, entry.set);
-        const mm = firstHeight(entry.model);
-        const pxPerMm = fittedPxPerMm(factor, entry.model);
-        // A card falls back to the unscaled size for a measured bag a factor draws at 0 px: below any floor.
-        if (mm > 0 && Math.round(mm * pxPerMm) === 0) return [0];
-        const height = listingDrawHeight(set, mm, pxPerMm);
-        return drawingViews(set).map(([view, drawing]) => listingViewBox(set, view, drawing, height).height);
-      }),
-    );
+    const zoom = (among: readonly Entry[]) => {
+      const minimum = Math.min(
+        ...among.flatMap((entry) => {
+          const set = listingSet(entry.model, entry.set);
+          const mm = firstHeight(entry.model);
+          const pxPerMm = fittedPxPerMm(factor, entry.model);
+          // A card falls back to the unscaled size for a measured bag a factor draws at 0 px: below any floor.
+          if (mm > 0 && Math.round(mm * pxPerMm) === 0) return [0];
+          const height = listingDrawHeight(set, mm, pxPerMm);
+          return drawingViews(set).map(([view, drawing]) => listingViewBox(set, view, drawing, height).height);
+        }),
+      );
+      return { minimum, minimumZoom: Math.ceil((DRAWING_MIN_HEIGHT / minimum) * 1e6) / 1e6 };
+    };
+    const { minimum, minimumZoom } = zoom(entries);
     if (minimum < DRAWING_MIN_HEIGHT) throw new Error(`Drawing scale cannot fit ${key} above its minimum height`);
-    result[key] = { pxPerMm: factor, minimumZoom: Math.ceil((DRAWING_MIN_HEIGHT / minimum) * 1e6) / 1e6 };
+    // The phone strip zooms every card in the band to its smallest view, so a row's views may not set that floor.
+    const others = fitted.length && plain.length ? zoom(plain).minimumZoom : minimumZoom;
+    if (minimumZoom !== others)
+      throw new Error(
+        `The LISTING_FIT rows raise ${key}'s minimum zoom from ${others} to ${minimumZoom}: the views of ${codes} ` +
+          "are smaller than every other bag's; make their rows larger",
+      );
+    result[key] = { pxPerMm: factor, minimumZoom };
   }
   for (const model of listed) {
     const band = drawingBand(model, bands, overrides);

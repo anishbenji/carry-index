@@ -14,7 +14,7 @@ import type { CardNode } from "../../../packages/deploy/src/card-tree.ts";
 import { hasCopyProblem, hasProcessVoice, readerText } from "../../../packages/deploy/src/copy-voice.ts";
 import { checkHeaders } from "../../../packages/deploy/src/headers.ts";
 import { listingGeometryCss, loadDrawings } from "../build/drawings.ts";
-import { CARDS_IN_HTML, laterPath } from "../build/later-cards.ts";
+import { CARDS_IN_HTML, laterPath, MAX_ON_PAGE } from "../build/later-cards.ts";
 import { SECURITY_TXT_EXPIRES } from "../build/notes.ts";
 import { edgeBytes, usesUnits } from "../build/site.ts";
 import { bootSnippetsOverBudget, staticSite } from "../build/static-site.ts";
@@ -239,6 +239,28 @@ function checkListings(
   ] as const) {
     const doc = parse(file);
     const expected = bags.map((m) => m.slug).sort(byName);
+    const builds = (id: string) => bags.find((model) => id === `bag-${model.slug}`)?.builds.length ?? -1;
+    // Past one page, /backpacks keeps its table on /backpacks/compare and its full cards on numbered pages.
+    if (file === "backpacks.html" && bags.length > MAX_ON_PAGE) {
+      const table = parse("backpacks/compare.html").querySelectorAll("#table tbody tr");
+      const rows = [...table].map((el) => el.getAttribute("data-model") ?? "");
+      expect(rows.sort(byName), "backpacks/compare.html #table tbody tr").toEqual(expected);
+      const pages = Array.from({ length: Math.ceil(bags.length / CARDS_IN_HTML) }, (_, i) => ({
+        page: i === 0 ? file : `backpacks/page/${i + 1}.html`,
+        cards: [...parse(i === 0 ? file : `backpacks/page/${i + 1}.html`).querySelectorAll(".cards > li.card")],
+      }));
+      pages.forEach(({ page, cards }, i) => {
+        expect(cards, `${page} cards`).toHaveLength(Math.min(CARDS_IN_HTML, bags.length - i * CARDS_IN_HTML));
+        for (const card of cards) {
+          expect(card.id, `${page} full card`).toBe(`bag-${card.getAttribute("data-model")}`);
+          expect(card.querySelectorAll(".card-info > .bp"), `${page} ${card.id}`).toHaveLength(builds(card.id));
+          if (i > 0 && builds(card.id) > 1) laterVersions++;
+        }
+      });
+      const paged = pages.flatMap(({ cards }) => cards.map((el) => el.id.replace(/^bag-/, "")));
+      expect(paged.sort(byName), `${file} numbered pages`).toEqual(expected);
+      continue;
+    }
     const rows = [...doc.querySelectorAll("#table tbody tr")].map((el) => el.getAttribute("data-model") ?? "");
     expect(rows.sort(byName), `${file} #table tbody tr`).toEqual(expected);
     // A list longer than CARDS_IN_HTML holds its first bags as full cards and each later one as a linked heading.
@@ -253,7 +275,6 @@ function checkListings(
       cards.slice(CARDS_IN_HTML).some((el) => el.hasAttribute("data-model")),
       `${file} later cards`,
     ).toBe(false);
-    const builds = (id: string) => bags.find((model) => id === `bag-${model.slug}`)?.builds.length ?? -1;
     for (const card of full) expect(card.querySelectorAll(".card-info > .bp"), card.id).toHaveLength(builds(card.id));
     // Each later bag's full card comes in the deferred data and on its numbered page, with every version's pane.
     const later = cards.slice(CARDS_IN_HTML);
@@ -354,7 +375,12 @@ describe("staticSite", () => {
     const win = new Window();
     try {
       const parse = (file: string) => new win.DOMParser().parseFromString(sources.get(file) ?? "", "text/html");
-      expect(checkListings(parse, sources, catalogue)).toBeGreaterThan(0);
+      // The synthetic bags, two versions each, come after every real one, so the last of them are later cards.
+      const added = catalogue.models.filter((model) => model.slug.startsWith("synthetic-later-")).length;
+      const backpacks = catalogue.models.filter((model) => model.category === "backpack" && model.builds.length > 0);
+      expect(checkListings(parse, sources, catalogue)).toBeGreaterThanOrEqual(
+        Math.min(added, backpacks.length - CARDS_IN_HTML),
+      );
     } finally {
       win.close();
     }
