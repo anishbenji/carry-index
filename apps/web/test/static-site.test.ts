@@ -553,6 +553,17 @@ describe("staticSite", () => {
     ).toBe(0);
   }, 30_000);
 
+  it("gives each family card the fabric its live builds map to, so the UHMWPE pages show only UHMWPE cards", () => {
+    const builds = realCatalogue().models.flatMap((model) => model.builds);
+    const mismatched = FAMILIES.flatMap((family) =>
+      builds.filter(
+        (build) =>
+          build.shellFabrics.some(({ style }) => family.styles.includes(style)) && build.fabric !== family.fabric,
+      ),
+    ).length;
+    expect(mismatched, "builds whose fabric differs from their family card's fabric in src/listing-view.ts").toBe(0);
+  }, 30_000);
+
   it("marks only quoted citation titles with data-cite, the copy-voice exemption (security review r4 + security-sol P2)", async () => {
     const { sources, generate } = await started();
     generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });

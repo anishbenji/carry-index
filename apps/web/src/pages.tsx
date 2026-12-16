@@ -657,7 +657,7 @@ export function ListingPage(props: {
       <section id="fabric" class="fabric-strip" aria-labelledby="fabricH">
         <UhmwpeIntro />
         <div class="fabric-grid">
-          <For each={FAMILIES}>
+          <For each={FAMILIES.filter((f) => f.fabric === "uhmwpe")}>
             {(f) => {
               const used = usedBy(models, f.styles);
               return (
