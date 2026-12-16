@@ -282,10 +282,12 @@ h2.display {
 .im {
   position: relative;
 }
+/* The box is the width and height attributes; the drawing is fitted into it by its height (viewSize), and a view
+   squeezed by a narrow column keeps its shape. */
 .vw img {
   display: block;
   max-width: 100%;
-  height: auto;
+  object-fit: contain;
   filter: var(--sf);
 }
 .dim {

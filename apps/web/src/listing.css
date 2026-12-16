@@ -1116,7 +1116,6 @@ th[aria-sort="descending"] .sort-ind::after {
 .listing-draw .im > :is(img, .drawing-space) {
   grid-area: 1 / 1;
   aspect-ratio: var(--va);
-  height: auto;
 }
 .listing-draw .view-back .im {
   margin-bottom: var(--drop);

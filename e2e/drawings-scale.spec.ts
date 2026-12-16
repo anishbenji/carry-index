@@ -1,5 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { isBackpack } from "../apps/web/build/later-cards.ts";
 import { DRAWING_PAIR_WIDTH, drawingScales } from "../apps/web/src/drawing-scale.ts";
 import type { View } from "../apps/web/src/drawings.ts";
 import { BODY_BOXES, DRAWINGS, SCALED_VIEWS } from "../apps/web/src/drawings.ts";
@@ -12,7 +13,9 @@ const LISTING = "/uhmwpe-backpacks";
 const MODELS = exportedModels();
 const SETS = exportedDrawingSets();
 const LISTED = exportedListing().map((model) => model.slug);
-const BAND_SCALE = drawingScales(MODELS, SETS)["backpack:0"];
+// The listings show backpacks only, and the build works their scale out over them alone (site.ts, static-site.ts).
+const BACKPACKS = MODELS.filter(isBackpack);
+const BAND_SCALE = drawingScales(BACKPACKS, SETS)["backpack:0"];
 interface DrawingGeometry {
   src: string | null;
   width: number;
@@ -50,8 +53,10 @@ test("both listings show every exported view at the same scale", { tag: "@once" 
           ]),
         ) as Record<string, DrawingGeometry[]>,
     );
-    // /backpacks lists every drawn bag; the UHMWPE listing the catalogue's UHMWPE section, whatever cards it renders.
-    const expected = path === "/backpacks" ? Object.keys(SETS) : LISTED.filter((slug) => slug in SETS);
+    // /backpacks lists every drawn backpack; the UHMWPE listing the catalogue's UHMWPE section, whatever cards it renders.
+    const expected = (path === "/backpacks" ? BACKPACKS.map((model) => model.slug) : LISTED).filter(
+      (slug) => slug in SETS,
+    );
     expect(expected.length, path).toBeGreaterThan(0);
     if (path === LISTING) expect(new Set(Object.keys(drawn)), path).toEqual(new Set(LISTED));
     for (const slug of expected)
@@ -327,6 +332,55 @@ test("each bag page's front, side and back views stand their bodies on one base 
     placed += await checkDrawing(page.locator(".spec-sheet .draw"), slug, code, "bag page");
   }
   expect(placed).toBeGreaterThan(0);
+});
+
+test("at phone widths a bag page's drawing paints its box to the bottom, a view narrowed by its column included", {
+  tag: "@phone-light",
+}, async ({ page }) => {
+  let narrowed = 0;
+  // 380 px is where the Aer City Pack Pro 2 24L's 3/4 lifted under the old CSS; 320 and 390 the Matador EDX's.
+  for (const width of [320, 380, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const slug of Object.keys(DRAWINGS)) {
+      const set = SETS[slug];
+      if (!set) continue;
+      await page.goto(`/bags/${slug}`);
+      const shown = () =>
+        page.locator(".spec-sheet .draw img").evaluateAll(async (els) => {
+          const out = [];
+          for (const el of els as HTMLImageElement[]) {
+            el.loading = "eager";
+            await el.decode().catch(() => undefined);
+            if (!el.checkVisibility()) continue;
+            const { width, height } = el.getBoundingClientRect();
+            // The attribute width at the element's zoom is what the box would be if no column squeezed it.
+            const full = Number(el.getAttribute("width")) * el.currentCSSZoom;
+            out.push({ src: el.getAttribute("src") ?? "", width, height, full });
+          }
+          return out;
+        });
+      const boxes = await shown();
+      // On a phone the views switch shows the back and the 3/4 in place of the front and side.
+      const toggle = page.locator(".spec-sheet .vsw");
+      if (await toggle.count()) {
+        await toggle.click();
+        await expect(page.locator(".spec-sheet .vsw input")).toBeChecked();
+        boxes.push(...(await shown()));
+      }
+      expect(boxes.length, slug).toBe(Object.keys(set).length);
+      for (const box of boxes) {
+        const view = /-sketch-(\w+)\.svg\?v=[0-9a-f]{6}$/.exec(box.src)?.[1] ?? "";
+        const drawing = set[view as keyof typeof set];
+        if (!drawing) throw new Error(`${slug}: no ${view} drawing`);
+        if (box.width < box.full - 1) narrowed++;
+        // object-fit: contain paints the drawing at the smaller of its box's two ratios, centred, so half of what
+        // the box has spare in height lifts the drawing's foot off the box's.
+        const painted = Math.min(box.height, (box.width * drawing.height) / drawing.width);
+        expect((box.height - painted) / 2, `${slug} ${view}: drawing's foot above its box's`).toBeLessThanOrEqual(0.5);
+      }
+    }
+  }
+  expect(narrowed, "a view narrowed by its column").toBeGreaterThan(0);
 });
 
 for (const path of ["/backpacks", LISTING]) {

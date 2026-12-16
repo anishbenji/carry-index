@@ -14,6 +14,7 @@ import {
   viewSize,
 } from "../src/drawing-scale.ts";
 import type { DrawingSet } from "../src/drawings.ts";
+import { BODY_BOXES, DRAWINGS } from "../src/drawings.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
 const base = CATALOGUE.models[0] as PublicModel;
@@ -150,4 +151,75 @@ it("moves a card's pairs only when its height line lacks room, and by no more th
   const sets = { narrow: pair, wide: pair };
   const css = listingGeometryCss(models, sets, drawingScales(models, sets));
   expect(css.match(/[^}]*--lead:[^;}]*/g)).toEqual([expect.stringMatching(/^\[data-model="wide"\].*--lead:0\.6rem$/s)]);
+});
+
+it("fits every view into its box by its height, within half a pixel of the true height, a tall narrow one included", () => {
+  // The Dragonfly 30L front's proportions and body correction, at the heights a listing or bag page asks for.
+  const tall = { src: "/drawings/x/sketch/x-sketch-front.svg", width: 690, height: 1114, scale: 1.1443 };
+  const wide = { src: "/drawings/x/sketch/x-sketch-iso.svg", width: 1200, height: 700, scale: 1 };
+  const off: string[] = [];
+  for (const drawing of [tall, wide])
+    for (let heightPx = 100; heightPx <= 320; heightPx += 0.25) {
+      const { width, height } = viewSize(drawing, heightPx);
+      // The box as the attributes give it; a box a column narrows is checked in the browser (drawings-scale.spec.ts).
+      // object-fit: contain scales the drawing by the smaller of the box's two ratios to it.
+      const painted = Math.min(height, (width * drawing.height) / drawing.width);
+      const spare = width - (painted * drawing.width) / drawing.height;
+      if (Math.abs(painted - heightPx * drawing.scale) > 0.5 || spare >= 1)
+        off.push(`${drawing.width}x${drawing.height} at ${heightPx}`);
+    }
+  expect(off).toEqual([]);
+});
+
+it("hangs every listing height line from the side view's painted height, a tall narrow side included", () => {
+  const narrow: DrawingSet = {
+    front: set.front,
+    side: { src: "/side.svg", width: 690, height: 1114, scale: 1.1443 },
+  };
+  // A tall bag sets the shared factor, so the narrow bag's side is drawn at every height its own size gives.
+  const tallest = model("tallest", "backpack", 500, 40);
+  const sets = { tallest: set, narrow };
+  const off: string[] = [];
+  for (let mm = 380; mm <= 500; mm += 1) {
+    const bag = model("narrow", "backpack", mm, 20);
+    const scales = drawingScales([tallest, bag], sets);
+    const heightPx = Math.round(mm * (scales[drawingBand(bag)]?.pxPerMm ?? 0));
+    const css = listingGeometryCss([bag], sets, scales);
+    const strut = Number(css.match(/--ht:([\d.]+)px/)?.[1]);
+    // The strut is the side view's painted height: its box's height, which the drawing fills.
+    if (strut !== viewSize(narrow.side, heightPx).height || Math.abs(strut - heightPx * 1.1443) > 0.5)
+      off.push(`${mm} mm: ${strut} px`);
+  }
+  expect(off).toEqual([]);
+});
+
+it("gives a listing's back view its own height-line foot only where the front's would set it half a pixel off", () => {
+  // A committed code, so the side's body box is real; the views and their corrections are synthetic.
+  const bag = model("ula-dragonfly-30l", "backpack", 470, 30);
+  const [top, bottom, [, , , boxHeight]] = BODY_BOXES[DRAWINGS["ula-dragonfly-30l"] as string]?.side ?? [
+    0,
+    1,
+    [0, 0, 0, 1],
+  ];
+  const backFoot = (front: number, back: number) => {
+    const drawings = {
+      ...set,
+      front: { ...set.front, scale: front },
+      back: { src: "/back.svg", width: 70, height: 100, scale: back },
+    };
+    const sets = { "ula-dragonfly-30l": drawings };
+    const scales = drawingScales([bag], sets);
+    const css = listingGeometryCss([bag], sets, scales);
+    const rule = css.match(/\.view-back\{--foot:([\d.]+)%\}/g);
+    if (!rule) return undefined;
+    expect(rule).toHaveLength(1);
+    const heightPx = Math.round(470 * (scales[drawingBand(bag)]?.pxPerMm ?? 0));
+    // The line's foot above the back image's, against the side's body base above the side image's foot.
+    const line = (Number(/([\d.]+)%/.exec(rule[0] ?? "")?.[1]) / 100) * viewSize(drawings.back, heightPx).height;
+    return Math.abs(line - (heightPx * (boxHeight - bottom)) / (bottom - top));
+  };
+  expect(backFoot(1, 1)).toBeUndefined();
+  expect(backFoot(1, 1.01)).toBeUndefined();
+  expect(backFoot(1, 1.25)).toBeLessThanOrEqual(0.5);
+  expect(backFoot(1.25, 1)).toBeLessThanOrEqual(0.5);
 });

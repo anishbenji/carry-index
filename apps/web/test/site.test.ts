@@ -84,6 +84,26 @@ describe("sitePages", () => {
     );
   });
 
+  it("builds a bag of a type with no listing even when its drawing could not be listed at the minimum height", () => {
+    const first = CATALOGUE.models[0];
+    const build = first?.builds[0];
+    if (!first || !build) throw new Error("Missing synthetic build");
+    const sling = {
+      ...first,
+      slug: "flat-sling",
+      category: "sling" as const,
+      builds: [{ ...build, slug: "flat-sling-standard", dimensionsMm: { height: 100, width: 900, depth: 60 } }],
+    };
+    const flat = { src: "/drawings/x/sketch/x-sketch-front.svg", width: 900, height: 100 };
+    const drawings = { "flat-sling": { front: flat, side: flat } };
+    expect(() => drawingScales([sling], drawings)).toThrow(/minimum height/);
+    const pages = sitePages({ ...CATALOGUE, models: [...CATALOGUE.models, sling] }, drawings);
+    expect(pages.find((p) => p.file === "bags/flat-sling.html")?.page).toMatchObject({
+      kind: "bag",
+      drawing: drawings["flat-sling"],
+    });
+  });
+
   it("hands each bag page its own drawings and the listing all of them", () => {
     const d = { src: "/drawings/x/sketch/x-sketch-front.svg", width: 1, height: 2 };
     const drawings = { "test-bag-20l": { front: d, side: d } };
@@ -94,7 +114,10 @@ describe("sitePages", () => {
       section: CATALOGUE.section,
       references: CATALOGUE.references,
       drawings,
-      drawingScales: drawingScales(CATALOGUE.models, drawings),
+      drawingScales: drawingScales(
+        CATALOGUE.models.filter((m) => m.category === "backpack"),
+        drawings,
+      ),
     });
     expect(pages[2]?.page).toEqual({ kind: "bag", model: CATALOGUE.models[0], drawing: undefined, ...FROM_CATALOGUE });
     expect(pages[3]?.page).toEqual({
