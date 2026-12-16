@@ -5,12 +5,12 @@ Cotton duck, wax finishes and the two P400 shells
 A pale crease in waxed canvas can tell you where the bag folds. Wax darkens the cotton. As the cloth bends and rubs against itself, some of the wax comes off and the lighter colour underneath shows through. You can work fresh wax into those folds [^1].
 
 - **Cloth:** Cotton duck is a plain weave. Canvas can also be a blend [^2][^3].
-- **Finish:** Halley Stevensons mixes C4X with softer waxes for P400 Alchemy [^4][^5].
+- **Finish:** P400 Alchemy's dressing blends C4X wax with softer waxes [^4][^5].
 - **Weight:** P400 Alchemy weighs 530 g/m² [^4][^5].
 
 ## The cloth {#cloth}
 
-In a plain weave, each yarn crosses over one yarn and under the next [^17]. Cotton duck is a dense example. Numbered duck has specifications for the yarns and the weight of the cloth [^2].
+In a plain weave, each yarn crosses over one yarn and under the next [^16]. Cotton duck is a dense example. Numbered duck has specifications for the yarns and the weight of the cloth [^2].
 
 The word canvas alone tells you little about the fibre. XM Textiles' Canvas-320 has the same over-one, under-one weave, but polyester makes up 65% of the fabric and cotton the other 35% [^3].
 
@@ -30,19 +30,17 @@ EVERGOODS describes the wax as harder and more crystalline than the wax usually 
 
 ## Rain {#rain}
 
-Water can bead on the face of a bag and still get inside. In a long spell of rain, a reviewer saw water bead on GORUCK's X-Pac packs while a little came through the main zip and along a bottom seam *(reviewer)* [^13].
-
-There are separate tests for what happens at the surface and what gets through the cloth. AATCC TM22 sprays water on the face and grades how much of it gets wet. TM127 puts water under pressure against the fabric to see how much pressure it takes to push water through [^14].
+Wax helps rain run off the face of the cloth. In heavy rain, water can still get in through seams and zips [^13].
 
 ## Against coated nylon and X-Pac {#weight}
 
 | Shell fabric | Where the water resistance comes from | Weight | Source |
 | --- | --- | ---: | --- |
 | P400 Alchemy | Wax dressing on cotton | 530 g/m² | [^4][^5] |
-| Ennis Fabrics 1000D CORDURA | Water-repellent face and a polyurethane coating on the back | 329 g/m² | [^15] |
-| X-Pac VX42 | A film behind the 420D nylon face | 297 g/m² | [^16] |
+| Ennis Fabrics 1000D CORDURA | Water-repellent face and a polyurethane coating on the back | 329 g/m² | [^14] |
+| X-Pac VX42 | A film behind the 420D nylon face | 297 g/m² | [^15] |
 
-For each square metre of shell, Alchemy adds 201 g over the [coated nylon](/fabrics/nylon#types) and 233 g over [VX42](/fabrics/x-pac#build) *(my calculation)* [^4][^15][^16].
+For each square metre of shell, Alchemy adds 201 g over the [coated nylon](/fabrics/nylon#types) and 233 g over [VX42](/fabrics/x-pac#build) *(my calculation)* [^4][^14][^15].
 
 ## Wear and care {#care}
 

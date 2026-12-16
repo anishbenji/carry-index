@@ -19,7 +19,7 @@ Thanks to u/strandedvariable for the r/ManyBaggers series on [Nylon](https://www
 
 - See `research/canvas.md` for the dry weight, C4X specifications, test results and ageing questions.
 
-## Sources (17, numbered as on the page)
+## Sources (16, numbered as on the page)
 
 1. [Halley Stevensons, waxed cotton care](https://halleystevensons.co.uk/how-to-care-for-waxed-cotto/)
 2. [National Bureau of Standards, numbered cotton duck specification](https://nvlpubs.nist.gov/nistpubs/Legacy/circ/nbscircular136.pdf)
@@ -33,8 +33,7 @@ Thanks to u/strandedvariable for the r/ManyBaggers series on [Nylon](https://www
 10. [EVERGOODS, CIVIC Travel Bag Waxed Canvas](https://evergoods.us/products/civic-travel-bag-waxed-canvas)
 11. [EVERGOODS, Wax Olive collection](https://evergoods.us/blogs/evergoods-road-to-launch/coming-soon-the-wax-olive-collection)
 12. [Carryology, Griffin II release](https://www.carryology.com/projects/carry-collaborations/evergoods-x-carryology-griffin-ii-exclusive-release/)
-13. [Not Your Average American — GORUCK X-Pac review](https://notyouraverageamerican.com/goruck-x-pac-review-better-for-travel-than-cordura/) — May 2026
-14. [AATCC, standard test methods](https://www.aatcc.org/testing/standards)
-15. [Ennis Fabrics, Cordura 1000](https://ennisfabrics.com/products/cordura-1000)
-16. [Dimension-Polyant, VX42](https://www.x-pac.com/product/vx42/)
-17. [CottonWorks (Cotton Incorporated) — Basic woven fabric designs](https://cottonworks.com/learning-hub/weaving/basic-woven-fabric-designs/) — modified 21 Apr 2025
+13. [Parrott Canvas, Cotton Duck vs Waxed Canvas vs Cordura](https://parrottcanvas.com/blogs/stories-behind-parrott-canvas/cotton-duck-waxed-canvas-or-cordura-bag-materials-guide)
+14. [Ennis Fabrics, Cordura 1000](https://ennisfabrics.com/products/cordura-1000)
+15. [Dimension-Polyant, VX42](https://www.x-pac.com/product/vx42/)
+16. [CottonWorks (Cotton Incorporated) — Basic woven fabric designs](https://cottonworks.com/learning-hub/weaving/basic-woven-fabric-designs/) — modified 21 Apr 2025

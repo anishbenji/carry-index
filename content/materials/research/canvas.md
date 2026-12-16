@@ -20,7 +20,9 @@ Halley Stevensons is the mill identified for both shells. British Millerain is a
 
 ## Water, wear and care
 
-Wax helps repel rain at the surface. AATCC TM22 measures surface wetting under a spray and TM127 measures resistance to water penetration under hydrostatic pressure. A reviewer reported leaks at a zip and a seam on X-Pac packs. [21] Neither named canvas shell has a public result for those tests in the sources reviewed. [4][5][13]
+Parrott Canvas describes rain running off waxed canvas and water getting through seams and zips under heavy exposure. [23]
+
+The GORUCK review [21] concerns X-Pac bags, and the AATCC definitions [13] give no results for either P400 shell. Both remain background only. AATCC TM22 measures surface wetting under a spray and TM127 measures resistance to water penetration under hydrostatic pressure. A reviewer reported leaks at a zip and a seam on X-Pac packs. [21] Neither named canvas shell has a public result for those tests in the sources reviewed. [4][5][13]
 
 Halley makes a durability claim for Alchemy. EVERGOODS reports improved tear resistance against other waxed canvases it tried, with no published comparative figures. Tear and abrasion measure different failure modes. Independent MotoCAP testing found mean abrasion-through times around 1.3 s for the Belstaff Ariel Pro's waxed woven shell and liner sample and 0.61 s for the Mars jacket's waxed cotton, water-resistant layer and mesh stack. These are impact-abrasion results for particular garment assemblies. A motorcycle clothing design guide reports little influence from waxing cotton on abrasion resistance in that context. X-Pac's 1,700-cycle VX42 figure uses the ASTM D3884 rotary-platform method. The garment results cannot establish a pack-shell ranking. [4][5][14–18]
 
@@ -59,3 +61,4 @@ Sources 1 to 20 opened 16 Dec 2026. Sources 21 and 22 come from the X-Pac and fa
 20. [Halley Stevensons, waxed cotton care](https://halleystevensons.co.uk/how-to-care-for-waxed-cotto/)
 21. [Not Your Average American — GORUCK X-Pac review](https://notyouraverageamerican.com/goruck-x-pac-review-better-for-travel-than-cordura/) — May 2026
 22. [CottonWorks (Cotton Incorporated) — Basic woven fabric designs](https://cottonworks.com/learning-hub/weaving/basic-woven-fabric-designs/) — modified 21 Apr 2025
+23. [Parrott Canvas, Cotton Duck vs Waxed Canvas vs Cordura](https://parrottcanvas.com/blogs/stories-behind-parrott-canvas/cotton-duck-waxed-canvas-or-cordura-bag-materials-guide) (opened 16 Dec 2026)
