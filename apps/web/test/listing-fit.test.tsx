@@ -206,10 +206,10 @@ describe("a drawing set's listing fit (LISTING_FIT)", () => {
     }
     const css = listingGeometryCss(models, sets, scales);
     const rule = (slug: string) =>
-      css.match(new RegExp(`\\[data-model="${slug}"\\] \\.listing-draw\\{[^}]*--ht:([\\d.]+)px`));
+      css.match(new RegExp(`\\[data-model="${slug}"\\] \\.draw\\{[^}]*--ht:([\\d.]+)px`));
     expect(Number(rule("tall")?.[1])).toBe(viewSize(fitted.side, at).height);
     // The phone strip draws the ¾ at the row's height too, and every other bag's ¾ as before.
-    expect(css).toContain(`[data-model="tall"] .listing-draw .view-iso .im>:is(img,.drawing-space){height:${iso}px}`);
-    expect(css).not.toMatch(/data-model="(short|mid)"\] \.listing-draw \.view-iso/);
+    expect(css).toContain(`[data-model="tall"] .draw .view-iso .im>:is(img,.drawing-space){height:${iso}px}`);
+    expect(css).not.toMatch(/data-model="(short|mid)"\] \.draw \.view-iso/);
   });
 });
