@@ -136,6 +136,8 @@ Newtons converted from pounds where the source printed pounds (1 lbf = 4.448 N).
 
 ## Trade-offs {#tradeoffs}
 
+By the metre at Extremtextil, which sells all of these, coated CORDURA costs least, ECOPAK and most X-Pac more, DCF more again, and the fabrics with a UHMWPE face, ULTRA and X-Pac hyperTEC, the most: two to three times the price of CORDURA *(my calculation)* [^12][^28][^41][^48][^49][^54].
+
 ### Coated nylon and polyester
 
 SectionHiker found woven nylon quieter than a laminate *(reviewer)* [^34]. On 5 Mar 2025, ULA Equipment said its Robic nylon was easier to repair than ULTRA *(maker claim)* [^44]. Patch tapes are made for it [^45]. But the face soaks up water, and the PU coating eventually goes sticky [^46][^47]. [Nylon](/fabrics/nylon) · [Polyester](/fabrics/polyester)
