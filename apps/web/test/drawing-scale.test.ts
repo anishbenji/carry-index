@@ -14,6 +14,7 @@ import {
   viewSize,
 } from "../src/drawing-scale.ts";
 import type { DrawingSet } from "../src/drawings.ts";
+import { BODY_BOXES, DRAWINGS } from "../src/drawings.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
 const base = CATALOGUE.models[0] as PublicModel;
@@ -160,6 +161,7 @@ it("fits every view into its box by its height, within half a pixel of the true 
   for (const drawing of [tall, wide])
     for (let heightPx = 100; heightPx <= 320; heightPx += 0.25) {
       const { width, height } = viewSize(drawing, heightPx);
+      // The box as the attributes give it; a box a column narrows is checked in the browser (drawings-scale.spec.ts).
       // object-fit: contain scales the drawing by the smaller of the box's two ratios to it.
       const painted = Math.min(height, (width * drawing.height) / drawing.width);
       const spare = width - (painted * drawing.width) / drawing.height;
@@ -194,17 +196,30 @@ it("hangs every listing height line from the side view's painted height, a tall 
 it("gives a listing's back view its own height-line foot only where the front's would set it half a pixel off", () => {
   // A committed code, so the side's body box is real; the views and their corrections are synthetic.
   const bag = model("ula-dragonfly-30l", "backpack", 470, 30);
-  const backRule = (front: number, back: number) => {
-    const sets = {
-      "ula-dragonfly-30l": {
-        ...set,
-        front: { ...set.front, scale: front },
-        back: { src: "/back.svg", width: 70, height: 100, scale: back },
-      },
+  const [top, bottom, [, , , boxHeight]] = BODY_BOXES[DRAWINGS["ula-dragonfly-30l"] as string]?.side ?? [
+    0,
+    1,
+    [0, 0, 0, 1],
+  ];
+  const backFoot = (front: number, back: number) => {
+    const drawings = {
+      ...set,
+      front: { ...set.front, scale: front },
+      back: { src: "/back.svg", width: 70, height: 100, scale: back },
     };
-    return listingGeometryCss([bag], sets, drawingScales([bag], sets)).match(/\.view-back\{--foot:[\d.]+%\}/g);
+    const sets = { "ula-dragonfly-30l": drawings };
+    const scales = drawingScales([bag], sets);
+    const css = listingGeometryCss([bag], sets, scales);
+    const rule = css.match(/\.view-back\{--foot:([\d.]+)%\}/g);
+    if (!rule) return undefined;
+    expect(rule).toHaveLength(1);
+    const heightPx = Math.round(470 * (scales[drawingBand(bag)]?.pxPerMm ?? 0));
+    // The line's foot above the back image's, against the side's body base above the side image's foot.
+    const line = (Number(/([\d.]+)%/.exec(rule[0] ?? "")?.[1]) / 100) * viewSize(drawings.back, heightPx).height;
+    return Math.abs(line - (heightPx * (boxHeight - bottom)) / (bottom - top));
   };
-  expect(backRule(1, 1)).toBeNull();
-  expect(backRule(1, 1.01)).toBeNull();
-  expect(backRule(1, 1.25)).toHaveLength(1);
+  expect(backFoot(1, 1)).toBeUndefined();
+  expect(backFoot(1, 1.01)).toBeUndefined();
+  expect(backFoot(1, 1.25)).toBeLessThanOrEqual(0.5);
+  expect(backFoot(1.25, 1)).toBeLessThanOrEqual(0.5);
 });
