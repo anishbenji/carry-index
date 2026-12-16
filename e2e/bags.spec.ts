@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { exportedModels } from "./drawing-catalogue.ts";
 import { gotoReady, watch } from "./ready.ts";
 
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa", "best-practice"];
@@ -391,4 +392,36 @@ test("reload clears invalid fields, and sort and blank Enter preserve zero-count
   await from.press("Enter");
   await expect(rows(page)).toHaveCount(0);
   expect(new URL(page.url()).search).toBe("?volume=900-910,950-960&sort=weight-asc");
+});
+
+test("the ULTRA note and both listings agree on the bags in each fabric", async ({ page }) => {
+  await page.goto("/fabrics/ultra");
+  await page.locator("#fabric-bags + p a").click();
+  await expect(page).toHaveURL("/bags?fabric=ultra");
+  const listed = page.locator(".dir [data-model]:not([hidden]), #packs .card:not([hidden])");
+  const names = () => listed.evaluateAll((bags) => bags.map((bag) => bag.getAttribute("data-model")).sort());
+  for (const path of ["/bags", "/backpacks"]) {
+    const models = exportedModels().filter((model) => path === "/bags" || model.category === "backpack");
+    const all = models.map((model) => model.slug).sort();
+    for (const id of ["ultra", "graflyte", "uhmwpe"]) {
+      const expected = models
+        .filter((model) =>
+          model.builds.some((build) => {
+            if (id === "uhmwpe") return build.fabric === id;
+            return build.shellFabrics.some(({ family, style }) =>
+              id === "ultra" ? /^ULTRA( |$)/.test(family) : style === "ALUULA Graflyte",
+            );
+          }),
+        )
+        .map((model) => model.slug)
+        .sort();
+      expect(expected.length).toBeGreaterThan(0);
+      const link = `${path}?fabric=${id}`;
+      if (link !== "/bags?fabric=ultra") await page.goto(link);
+      expect(await names()).toEqual(all);
+      await apply(page).click();
+      expect(await names()).toEqual(expected);
+      await expect(page).toHaveURL(link);
+    }
+  }
 });

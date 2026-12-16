@@ -1,4 +1,5 @@
 import type { PublicModel } from "@cj/schema";
+import { fabricNoteId } from "./listing-view.ts";
 import { BACKPACK_FALLBACKS, BACKPACKS_PATH, BAGS_PATH, UHMWPE_PATH } from "./routes.ts";
 import { parse, passes, range, VOLUME_BANDS } from "./scripts/listing-rules.ts";
 
@@ -49,11 +50,15 @@ export function directorySections(
 export const entryTokens = (model: PublicModel): string =>
   [...(model.subStyles ?? []).map((style) => `s${style}`), ...model.carryModes.map((mode) => `c${mode}`)].join(" ");
 
-/** What a filter link matches on one version: its fabric, and its litres as stored. */
-export const versionTokens = (build: PublicModel["builds"][number]) => ({
-  t: `f${build.fabric}`,
-  vol: String(build.capacityLitres),
-});
+/** Keep the original family token even for a version without a named shell grade. */
+export function versionTokens(build: PublicModel["builds"][number]) {
+  const fabrics = new Set<string>([build.fabric]);
+  for (const { style } of build.shellFabrics) {
+    const id = fabricNoteId(style);
+    if (id) fabrics.add(id);
+  }
+  return { t: [...fabrics].map((id) => `f${id}`).join(" "), vol: String(build.capacityLitres) };
+}
 
 /** The bags and versions a filter link leaves showing, by the rules the browser applies to the same link. */
 export function filterModels(models: readonly PublicModel[], link: string): PublicModel[] {

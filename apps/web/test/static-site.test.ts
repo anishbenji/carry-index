@@ -424,10 +424,17 @@ describe("staticSite", () => {
         [...li.querySelectorAll("a")].map((a) => a.getAttribute("href")),
       ]),
     ).toEqual([["Db Journey: Weigh Lighter Hugger 30L", ["/bags/db-weigh-lighter-hugger-30l"]]]);
+    const ultra = parse("fabrics/ultra.html").querySelector("h2#fabric-bags + p");
+    expect(ultra?.textContent).toBe(
+      "Bags in ULTRA by Aer, Carryology, Ctactical, Evergoods, Matador, Tortuga and ULA Equipment.",
+    );
+    expect([...(ultra?.querySelectorAll("a") ?? [])].map((link) => link.getAttribute("href"))).toEqual([
+      "/bags?fabric=ultra",
+    ]);
     const line = "The UHMWPE backpacks list shows every bag on this site made in these fabrics.";
     for (const id of ["nylon", "polyester", "x-pac", "ecopak", "uhmwpe", "ultra", "graflyte", "dcf", "compare"]) {
       const doc = parse(`fabrics/${id}.html`);
-      const listsBags = id === "graflyte" || id === "uhmwpe";
+      const listsBags = id === "graflyte" || id === "uhmwpe" || id === "ultra";
       expect(doc.querySelector("h2#fabric-bags") !== null, id).toBe(listsBags);
       expect(doc.querySelector('nav.toc a[href="#fabric-bags"]') !== null, id).toBe(listsBags);
       const said = [...doc.querySelectorAll("p")].filter((p) => p.textContent === line);
