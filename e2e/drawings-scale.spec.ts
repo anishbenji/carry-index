@@ -5,12 +5,13 @@ import type { View } from "../apps/web/src/drawings.ts";
 import { BODY_BOXES, DRAWINGS, SCALED_VIEWS } from "../apps/web/src/drawings.ts";
 import { formatCm } from "../apps/web/src/listing-view.ts";
 import { modelSummary } from "../apps/web/src/view.ts";
-import { exportedDrawingSets, exportedModels } from "./drawing-catalogue.ts";
+import { exportedDrawingSets, exportedListing, exportedModels } from "./drawing-catalogue.ts";
 import { backpackCards } from "./drawing-scroll.ts";
 
 const LISTING = "/uhmwpe-backpacks";
 const MODELS = exportedModels();
 const SETS = exportedDrawingSets();
+const LISTED = exportedListing().map((model) => model.slug);
 const BAND_SCALE = drawingScales(MODELS, SETS)["backpack:0"];
 interface DrawingGeometry {
   src: string | null;
@@ -49,9 +50,10 @@ test("both listings show every exported view at the same scale", { tag: "@once" 
           ]),
         ) as Record<string, DrawingGeometry[]>,
     );
-    // /backpacks lists every bag; the UHMWPE listing only some, so there each listed card must show its whole set.
-    const expected = path === "/backpacks" ? Object.keys(SETS) : Object.keys(drawn);
+    // /backpacks lists every drawn bag; the UHMWPE listing the catalogue's UHMWPE section, whatever cards it renders.
+    const expected = path === "/backpacks" ? Object.keys(SETS) : LISTED.filter((slug) => slug in SETS);
     expect(expected.length, path).toBeGreaterThan(0);
+    if (path === LISTING) expect(new Set(Object.keys(drawn)), path).toEqual(new Set(LISTED));
     for (const slug of expected)
       expect(drawn[slug], `${path}: ${slug}`).toHaveLength(Object.keys(SETS[slug] ?? {}).length);
     measurements.push(drawn);

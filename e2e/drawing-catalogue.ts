@@ -11,13 +11,15 @@ const REPO = fileURLToPath(new URL("../", import.meta.url));
 
 let cachedPath: string | undefined;
 let cachedModels: readonly PublicModel[] | undefined;
+let cachedListing: readonly PublicModel[] | undefined;
 let cachedSets: ReturnType<typeof loadDrawings>["sets"] | undefined;
 
 function parseModels(raw: string, source: string): readonly PublicModel[] {
-  const parsed = JSON.parse(raw) as { models?: unknown };
+  const parsed = JSON.parse(raw) as { models?: unknown; listing?: unknown };
   if (!Array.isArray(parsed.models)) {
     throw new Error(`${source}: expected a models array`);
   }
+  cachedListing = Array.isArray(parsed.listing) ? (parsed.listing as PublicModel[]) : undefined;
   return parsed.models as PublicModel[];
 }
 
@@ -44,6 +46,13 @@ export function exportedModels(): readonly PublicModel[] {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+}
+
+/** The UHMWPE section's bags and versions, as the catalogue export lists them for `/uhmwpe-backpacks`. */
+export function exportedListing(): readonly PublicModel[] {
+  exportedModels();
+  if (cachedListing === undefined) throw new Error("the catalogue export has no listing");
+  return cachedListing;
 }
 
 export function exportedDrawingSets() {
