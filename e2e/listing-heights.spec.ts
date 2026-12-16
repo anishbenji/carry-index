@@ -9,7 +9,9 @@ const LISTING = "/uhmwpe-backpacks";
 test("jumping to the filters on a 390 px phone keeps them in place once the chart lays out", {
   tag: "@phone-light",
 }, async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 780 });
+  // Safari's viewport on a 390 x 844 phone with its bars showing. Chromium lays out a skipped section once it is
+  // within about one and a half viewports, so a taller viewport can reach #map before the jump and test nothing.
+  await page.setViewportSize({ width: 390, height: 664 });
   await page.goto(LISTING, { waitUntil: "load" });
   await inArchivo(page);
   const filters = page.locator(".listing-controls");
