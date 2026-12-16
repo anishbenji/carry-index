@@ -146,15 +146,13 @@ Spot clean with mild soap and water. No washing machine and no dryer [^14]. Bag 
 
 ### DWR
 
-DP's pages just say "DWR". Retailers list C6 DWR on some stock and fluorocarbon-free C0 on newer styles such as VX21 Ocean Edition, so it depends on the batch [^9][^31].
+DP's pages just say "DWR". Retailers list C6 DWR on some styles and fluorocarbon-free C0 on newer ones such as VX21 Ocean Edition, so it depends on the batch [^9][^31].
 
 ### Heat, sun and delamination
 
 On 23 Oct 2026, DP gave no heat or UV limits for X-Pac [^14]. Like every glued laminate, it can [delaminate](/fabrics#delamination): the face and film come apart. In a 2017 forum post, a pack maker described the waterproof layer breaking down on the X21 panels of a pack it made, with X-PLY fibres pushing through the film *(maker claim)* [^50]. In the same thread, another poster reported a lamination flaw on new fabric *(owner report)* [^50].
 
 ## Buying it by the metre {#myog}
-
-Most X-Pac styles are easy to buy as yardage.
 
 | Style | Ripstop by the Roll USD per half yard | Extremtextil EUR per metre, incl. VAT |
 | --- | ---: | ---: |

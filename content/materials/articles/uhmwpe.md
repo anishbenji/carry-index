@@ -101,7 +101,7 @@ ALPAKA's Momentum campaign describes Axodyne as a laminate of UHMWPE fibres laid
 
 ## For home makers {#myog}
 
-[ULTRA](/fabrics/ultra#myog), X-Pac's [hyperTEC styles](/fabrics/x-pac#myog) and [DCF](/fabrics/dcf#myog) can all be bought by the metre. Graflyte and Dyneema Woven Composite can't: ALUULA sells only to brand partners [^38], and Woven Composite is still a developmental fabric [^39]. Woven, coated UHMWPE is the one type made mainly for home makers.
+[ULTRA](/fabrics/ultra#myog), X-Pac's [hyperTEC styles](/fabrics/x-pac#myog) and [DCF](/fabrics/dcf#myog) can all be bought by the metre. ALUULA sells Graflyte only through brand partners [^38], and Extremtextil describes Dyneema Woven Composite as developmental [^39]. Woven, coated UHMWPE is the one type made mainly for home makers.
 
 ### Venom, from Ripstop by the Roll
 
