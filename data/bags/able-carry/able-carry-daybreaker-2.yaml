@@ -37,7 +37,7 @@ model:
   photos: []
   reviews: []
   pitch:
-    text: A light, full-size daypack with enough structure to hold its shape.
+    text: A light, full-size daypack whose main zip runs down one side.
     basis: ours
     decided: '2026-12-16'
     source: able-carry-daybreaker-2-x-pac-black
@@ -139,12 +139,13 @@ variants:
     frame_sheet: null
     bottle_pockets:
       value:
-        count: 1
-        kind: internal
+        count: 2
+        kind: external
+      words: 1 outside, 1 inside
       basis: page
-      source: able-carry-daybreaker-2-x-pac-black
-      read: '2026-12-16'
-      quote: an internal bottle pocket
+      source: daybreaker-2-veganderlust
+      read: '2026-12-17'
+      quote: Besides the external water bottle pocket, there’s another one inside.
     hidden_pocket: null
     luggage_pass_through: null
 - id: able-carry-daybreaker-2-x-pac-x42
@@ -196,6 +197,12 @@ variants:
     shell: x-pac-x42
     page: able-carry-daybreaker-2-x-pac-olive-green
   warranty: Able Carry covers defects in workmanship for life.
+  notes:
+    weight_g: >-
+      720 g is the X42 figure in the Olive Green page's specifications (US store, read 16 Dec 2026). Other figures
+      for X42: the overview on Able Carry's Black and Olive Green pages says "660g (718g for X42)" (read 16 and 17 Dec
+      2026); Pack Hacker's review gives 718 g (1.58 lb) for X42; Veganderlust's review gives 718 g (1.58 lb) for X-Pac.
+      Kept at 720 g until Able Carry settles the conflict.
   checks:
   - date: '2026-12-16'
     source: able-carry-daybreaker-2-x-pac-olive-green
@@ -228,12 +235,13 @@ variants:
     frame_sheet: null
     bottle_pockets:
       value:
-        count: 1
-        kind: internal
+        count: 2
+        kind: external
+      words: 1 outside, 1 inside
       basis: page
-      source: able-carry-daybreaker-2-x-pac-olive-green
-      read: '2026-12-16'
-      quote: an internal bottle pocket
+      source: daybreaker-2-veganderlust
+      read: '2026-12-17'
+      quote: Besides the external water bottle pocket, there’s another one inside.
     hidden_pocket: null
     luggage_pass_through: null
 features:
@@ -243,20 +251,9 @@ features:
   sources:
   - able-carry-daybreaker-2-x-pac-black
   - able-carry-daybreaker-2-x-pac-olive-green
-  - daybreaker-2-pack-hacker
   applies_to: &id001
   - able-carry-daybreaker-2-x-pac-vx21
   - able-carry-daybreaker-2-x-pac-x42
-  status: approved
-  checked: Copy approved on 16 Dec 2026.
-- id: able-carry-daybreaker-2-shoulder-straps
-  text: The shoulder straps attach below the top edge so the pack rides higher on the back.
-  scope: design
-  sources:
-  - able-carry-daybreaker-2-x-pac-black
-  - able-carry-daybreaker-2-x-pac-olive-green
-  - daybreaker-2-pack-hacker
-  applies_to: *id001
   status: approved
   checked: Copy approved on 16 Dec 2026.
 claims: []

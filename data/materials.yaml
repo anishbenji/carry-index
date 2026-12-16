@@ -639,24 +639,6 @@ x-pac-x42:
     fields:
     - name
     - uhmwpe_role
-recor-1000d:
-  name: re/cor 1000D
-  maker: CORDURA
-  family: nylon
-  uhmwpe_role: none
-  uhmwpe_content:
-    published: false
-  in_uhmwpe_section:
-    decision: not-applicable
-  note: Able Carry lists re/cor 1000D.
-  checks:
-  - date: '2026-12-16'
-    source: able-carry-max-edc-tarmac-black-v
-    basis: page
-    method: Product material name only.
-    fields:
-    - name
-    - uhmwpe_role
 x-pac-x10:
   name: Cotton X-Pac X10
   maker: Dimension-Polyant

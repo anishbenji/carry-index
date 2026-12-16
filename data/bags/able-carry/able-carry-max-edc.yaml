@@ -101,6 +101,11 @@ variants:
   laptop:
     max_in: 16
   warranty: Able Carry covers defects in workmanship for life.
+  notes:
+    laptop: >-
+      16 inches is the current spec on Able Carry's colour pages ("Fits up to 16” Laptops (Max laptop size: H35.5 x
+      W26 x D2.5cm)", read 16 and 17 Dec 2026). Older copy on the shared Max EDC listing, read on 16 Dec 2026, claimed a
+      17-inch fit. Pack Hacker's review fits a 16-inch MacBook Pro.
   checks:
   - date: '2026-12-16'
     source: able-carry-max-edc-tarmac-black-v
@@ -185,22 +190,5 @@ variants:
       quote: On the Max EDC’s opposite side is a zippered water bottle pocket.
     hidden_pocket: null
     luggage_pass_through: null
-features:
-- id: able-carry-max-edc-a-frame
-  text: Webbing runs in an A-frame under the pack and forms attachment loops for bulky gear.
-  scope: design
-  sources:
-  - max-edc-pack-hacker
-  applies_to: &id001
-  - able-carry-max-edc-x-pac-vx21
-  status: approved
-  checked: Copy approved on 16 Dec 2026.
-- id: able-carry-max-edc-bottle-pocket
-  text: The side bottle pocket zips closed, holding the bottle inside the pack's outline.
-  scope: design
-  sources:
-  - max-edc-pack-hacker
-  applies_to: *id001
-  status: approved
-  checked: Copy approved on 16 Dec 2026.
+features: []
 claims: []

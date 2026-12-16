@@ -240,15 +240,14 @@ features:
   status: approved
   checked: Copy approved on 16 Dec 2026.
 - id: dsptch-daypack-bottle
-  text: An inside bottle pocket leaves the side pocket free for a wet umbrella.
+  text: Besides the outside bottle pocket, there is a second one inside the pack.
   scope: design
   sources:
   - dsptch-daypack-x-pac-x10
   - dsptch-daypack-x-pac-x50-tactical
-  - dsptch-daypack-carryology
   applies_to:
   - dsptch-daypack-x-pac-x10
   - dsptch-daypack-x-pac-x50-tactical
   status: approved
-  checked: Copy approved on 16 Dec 2026.
+  checked: Reworded on 17 Dec 2026 to what DSPTCH's pages say ("external and internal water bottle pockets"); the umbrella use came from Carryology's review and is cut.
 claims: []

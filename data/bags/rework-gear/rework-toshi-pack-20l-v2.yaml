@@ -184,24 +184,15 @@ variants:
       read: '2026-12-16'
       quote: Vertical luggage pass-through
 features:
-- id: rework-toshi-pack-20l-v2-standing
-  text: The pack stands up on its own so you can work out of it on the floor beside you.
-  scope: design
-  sources:
-  - toshi20-travel-report
-  - toshi20-x-pac-test
-  applies_to:
-  - rework-toshi-pack-20l-v2-x-pac-x21
-  status: approved
-  checked: Copy approved on 16 Dec 2026.
 - id: rework-toshi-pack-20l-v2-tech
-  text: The rear compartment can take a 13-inch laptop, its stand, a keyboard and a tablet together.
+  text: A padded divider splits the false-bottomed laptop compartment into a slot on each side.
   scope: design
   sources:
-  - toshi20-travel-report
   - rework-gear-toshi-pack-20l-v2
   applies_to:
   - rework-toshi-pack-20l-v2-x-pac-x21
   status: approved
-  checked: Copy approved on 16 Dec 2026.
+  checked: >-
+    Reworded on 17 Dec 2026 to Rework's own spec: "A padded divider in the false-bottomed laptop compartment fits
+    devices up to 16″ on each side".
 claims: []

@@ -192,16 +192,6 @@ variants:
       read: '2026-12-03'
       quote: Rolling luggage handle pass-through
 features:
-- id: matador-18l-personal-item-travel-pack-top-pocket
-  text: The top pocket has an inside zip and an outside zip, so you can reach it with the bag open or shut.
-  scope: design
-  sources:
-  - matador-18l-personal-item-travel-pack-juniper
-  - matador-18l-packing-test
-  applies_to:
-  - matador-18l-personal-item-travel-pack-nylon-420d-recycled
-  status: approved
-  checked: Copy approved on 16 Dec 2026.
 - id: matador-18l-personal-item-travel-pack-handles
   text: Handles on the front, back and sides let you pull the pack out from under the seat whichever way it went in.
   scope: design

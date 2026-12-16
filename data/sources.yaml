@@ -2102,12 +2102,16 @@ x-pac-x42:
   publisher: Dimension-Polyant
   archived: null
   last_ok: null
-daybreaker-2-pack-hacker:
-  url: https://www.packhacker.com/travel-gear/able-carry/daybreaker-2/
+daybreaker-2-veganderlust:
+  url: https://veganderlust.com/able-carry-daybreaker-2-review/
   kind: review
-  publisher: Pack Hacker
+  publisher: Veganderlust
+  title: Honest Able Carry Daybreaker 2 Review
+  published: '2024-08-18'
+  relays_maker_info: false
   archived: null
-  last_ok: '2026-12-16'
+  last_ok: '2026-12-17'
+  opened_by: Page opened through Firecrawl on 17 Dec 2026; the reviewer received the X-Pac VX21 pack free
 able-carry-max-edc-options:
   url: https://ablecarry.com/products/max-edc.js
   kind: maker-page
@@ -2149,7 +2153,7 @@ max-edc-pack-hacker:
   kind: review
   publisher: Pack Hacker
   archived: null
-  last_ok: '2026-12-16'
+  last_ok: '2026-12-17'
 dsptch-daypack-x-pac-x10:
   url: https://www.dsptch.com/products/daypack-navy-cotton-x-pac-x10
   kind: maker-page
@@ -2166,12 +2170,6 @@ x-pac-x50-tactical:
   url: https://www.x-pac.com/product/x50-tactical/
   kind: maker-page
   publisher: Dimension-Polyant
-  archived: null
-  last_ok: '2026-12-16'
-dsptch-daypack-carryology:
-  url: https://www.carryology.com/reviews-2/dsptch-daypack-review/
-  kind: review
-  publisher: Carryology
   archived: null
   last_ok: '2026-12-16'
 matador-18l-personal-item-travel-pack:
@@ -2192,18 +2190,22 @@ matador-18l-personal-item-travel-pack-juniper:
   publisher: Matador
   archived: null
   last_ok: '2026-12-16'
-matador-18l-packing-test:
-  url: https://www.reddit.com/r/ManyBaggers/comments/1vl1thy/matador_18l_personal_item_travel_pack_initial/
-  kind: forum
-  publisher: Reddit
-  archived: null
-  last_ok: '2026-12-16'
 matador-x-pack-hacker-refraction-pro-packable-backpack:
   url: https://www.matadorequipment.com/products/matador-x-pack-hacker
   kind: maker-page
   publisher: Matador
   archived: null
   last_ok: '2026-12-16'
+refraction-pro-pack-hacker-collab:
+  url: https://www.packhacker.com/travel-gear/matador/refraction-pro-packable-backpack/
+  kind: maker-other
+  publisher: Pack Hacker (collaboration partner)
+  title: Matador ReFraction Pro Packable Backpack (Collab)
+  published: '2025-10-21'
+  relays_maker_info: true
+  archived: null
+  last_ok: '2026-12-17'
+  opened_by: Page opened through Firecrawl on 17 Dec 2026
 matador-refraction-pro-gearjunkie:
   url: https://gearjunkie.com/travel/pack-hacker-matador-refraction-pro-packable-backpack
   kind: launch-coverage
@@ -2238,17 +2240,5 @@ rework-gear-toshi-pack-20l-v2-x-pac-black:
   url: https://reworkgear.com/variants/55773160145188.js
   kind: maker-page
   publisher: Rework Gear
-  archived: null
-  last_ok: '2026-12-16'
-toshi20-travel-report:
-  url: https://www.reddit.com/r/ManyBaggers/comments/1xho6vx/rework_toshi_20l_v2_a_few_thoughts_after/
-  kind: forum
-  publisher: Reddit
-  archived: null
-  last_ok: '2026-12-16'
-toshi20-x-pac-test:
-  url: https://www.reddit.com/r/ManyBaggers/comments/1waromk/my_thoughts_testing_the_exciting_v2_of_the_rework/
-  kind: forum
-  publisher: Reddit
   archived: null
   last_ok: '2026-12-16'
