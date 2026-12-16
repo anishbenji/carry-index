@@ -426,7 +426,7 @@ describe("staticSite", () => {
     ).toEqual([["Db Journey: Weigh Lighter Hugger 30L", ["/bags/db-weigh-lighter-hugger-30l"]]]);
     const ultra = parse("fabrics/ultra.html").querySelector("h2#fabric-bags + p");
     expect(ultra?.textContent).toBe(
-      "Bags in ULTRA by Aer, Carryology, Ctactical, Evergoods, Matador, Tortuga and ULA Equipment.",
+      "Aer, Carryology, Ctactical, Evergoods, Matador, Tortuga and ULA Equipment make bags in ULTRA. See every bag in ULTRA.",
     );
     expect([...(ultra?.querySelectorAll("a") ?? [])].map((link) => link.getAttribute("href"))).toEqual([
       "/bags?fabric=ultra",

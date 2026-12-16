@@ -178,7 +178,8 @@ function ArticleView(props: { article: Article; sheets: Sheet[] }) {
           <Show when={article.bags}>{(bags) => <MakerList makers={bags()} />}</Show>
           <Show when={article.makerNames}>
             <p>
-              <a href={fabricListPath(article.sheet.id)}>Bags in {article.title}</a> by {article.makerNames}.
+              {article.makerNames} make bags in {article.title}. See{" "}
+              <a href={fabricListPath(article.sheet.id)}>every bag in {article.title}</a>.
             </p>
           </Show>
         </section>

@@ -50,7 +50,7 @@ export function directorySections(
 export const entryTokens = (model: PublicModel): string =>
   [...(model.subStyles ?? []).map((style) => `s${style}`), ...model.carryModes.map((mode) => `c${mode}`)].join(" ");
 
-/** Keep the original family token even for a version without a named shell grade. */
+/** A version's family token, plus its fabric note id when its shell grade has a note of its own. */
 export function versionTokens(build: PublicModel["builds"][number]) {
   const fabrics = new Set<string>([build.fabric]);
   for (const { style } of build.shellFabrics) {
