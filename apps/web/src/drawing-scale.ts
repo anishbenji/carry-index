@@ -1,5 +1,6 @@
 import type { PublicModel } from "@cj/schema";
-import type { Drawing, DrawingSet } from "./drawings.ts";
+import type { Drawing, DrawingSet, ListingFit } from "./drawings.ts";
+import { DRAWINGS, LISTING_FIT } from "./drawings.ts";
 import { modelSummary } from "./view.ts";
 
 /** Exclusive upper edges in litres; unlisted types also have one band. Owner decision D237. */
@@ -69,6 +70,7 @@ function listingHeight(views: readonly [string, Drawing][], key: string, height:
   const iso = views.find(([view]) => view === "iso")?.[1];
   const scaled = views.filter(([view]) => ["front", "side", "back"].includes(view));
   if (!iso || !scaled.length) return height;
+  if (iso.isoHeight !== undefined) return height * iso.isoHeight;
   const mean = scaled.reduce((sum, [, view]) => sum + viewSize(view, height).height, 0) / scaled.length;
   return (mean * DESKTOP_ISO_HEIGHT) / (iso.scale ?? 1);
 }
@@ -194,15 +196,26 @@ export function unscaledDrawingHeight(set: DrawingSet | undefined): number {
   return height;
 }
 
+/**
+ * One px/mm factor per band, fitted to `models`. `filtered` are the same bags as the filtered listings list them: a page
+ * draws each bag's first remaining version at its band's factor, so its pairs are checked there too.
+ */
 export function drawingScales(
   models: readonly PublicModel[],
   sets: Readonly<Record<string, DrawingSet>>,
   bands: Bands = DRAWING_BANDS,
   overrides: Overrides = DRAWING_OVERRIDES,
+  filtered: readonly PublicModel[] = [],
 ): DrawingScales {
   const groups = new Map<
     string,
-    { model: PublicModel; set: DrawingSet; height: number; views: [string, Drawing][] }[]
+    {
+      model: PublicModel;
+      set: DrawingSet;
+      height: number;
+      views: [string, Drawing][];
+      fit: ListingFit | undefined;
+    }[]
   >();
   for (const model of models) {
     const set = sets[model.slug];
@@ -212,33 +225,56 @@ export function drawingScales(
     group.push({
       model,
       set,
-      height: modelSummary(model).versions[0]?.dimensionsMm?.height ?? 0,
-      views: drawingViews(set),
+      height: firstHeight(model),
+      views: drawingViews(listingSet(model, set)),
+      fit: listingFit(model),
     });
     groups.set(key, group);
   }
   const result: Record<string, { pxPerMm: number; minimumZoom: number }> = {};
   for (const [key, entries] of groups) {
-    const heightAt = (entry: (typeof entries)[number], factor: number) =>
-      entry.height > 0 ? Math.round(entry.height * factor) : unscaledDrawingHeight(entry.set);
-    const fits = (factor: number) =>
-      entries.every((entry) => widestPair(entry.views, heightAt(entry, factor)) <= DRAWING_PAIR_WIDTH);
+    type Entry = (typeof entries)[number];
+    const heightAt = (entry: Entry, factor: number) =>
+      entry.height > 0 ? Math.round(entry.height * factor * (entry.fit?.views ?? 1)) : unscaledDrawingHeight(entry.set);
+    const fits = (factor: number, among: readonly Entry[] = entries) =>
+      among.every((entry) => widestPair(entry.views, heightAt(entry, factor)) <= DRAWING_PAIR_WIDTH);
+    const measured = entries.filter((entry) => entry.height > 0);
+    // One upper bound for every search, so a search without one bag probes the same factors as the band's.
+    const top = measured.length ? 1000 / Math.min(...measured.map((entry) => entry.height)) : 0;
+    const largest = (among: readonly Entry[]) => {
+      let low = 0;
+      let high = top;
+      for (let i = 0; i < 40; i++) {
+        const middle = (low + high) / 2;
+        if (fits(middle, among)) low = middle;
+        else high = middle;
+      }
+      return low;
+    };
     const chosen = overrides[entries[0]?.model.slug ?? ""];
     let factor: number;
     if (typeof chosen === "number") {
       if (!Number.isFinite(chosen) || chosen <= 0 || !fits(chosen))
         throw new Error(`Drawing override does not fit ${key}`);
       factor = chosen;
-    } else {
-      const measured = entries.filter((entry) => entry.height > 0);
-      let low = 0;
-      let high = measured.length ? 1000 / Math.min(...measured.map((entry) => entry.height)) : 0;
-      for (let i = 0; i < 40; i++) {
-        const middle = (low + high) / 2;
-        if (fits(middle)) low = middle;
-        else high = middle;
-      }
-      factor = low;
+    } else factor = largest(entries);
+    for (const entry of measured) {
+      if (!entry.fit) continue;
+      const code = DRAWINGS[entry.model.slug];
+      const plain = Math.round(entry.height * factor);
+      if (widestPair(drawingViews(entry.set), plain) <= DRAWING_PAIR_WIDTH)
+        throw new Error(
+          `The LISTING_FIT row for ${code} changes nothing: ${entry.model.slug} fits ${key}'s scale without it; ` +
+            "remove the row",
+        );
+      if (typeof chosen === "number") continue;
+      const others = largest(entries.filter((other) => other !== entry));
+      if (factor < others)
+        throw new Error(
+          `The drawings of ${entry.model.slug} are ${widestPair(entry.views, heightAt(entry, others))} px wide at ` +
+            `their LISTING_FIT sizes (${code}) at the scale the other bags set in ${key}, wider than the ` +
+            `${DRAWING_PAIR_WIDTH} px column; make its row smaller`,
+        );
     }
     const minimum = Math.min(
       ...entries.flatMap((entry) =>
@@ -250,7 +286,40 @@ export function drawingScales(
     if (minimum < DRAWING_MIN_HEIGHT) throw new Error(`Drawing scale cannot fit ${key} above its minimum height`);
     result[key] = { pxPerMm: factor, minimumZoom: Math.ceil((DRAWING_MIN_HEIGHT / minimum) * 1e6) / 1e6 };
   }
+  for (const model of filtered) {
+    const set = sets[model.slug];
+    const band = drawingBand(model, bands, overrides);
+    const scale = result[band];
+    const mm = firstHeight(model);
+    if (!set || !scale || mm <= 0) continue;
+    const width = widestPair(
+      drawingViews(listingSet(model, set)),
+      Math.round(mm * scale.pxPerMm * (listingFit(model)?.views ?? 1)),
+    );
+    if (width > DRAWING_PAIR_WIDTH)
+      throw new Error(
+        `The drawings of ${model.slug} are ${width} px wide where a listing draws its ${mm} mm version at ${band}'s ` +
+          `scale, wider than the ${DRAWING_PAIR_WIDTH} px column; give its drawing set a LISTING_FIT row, or change it`,
+      );
+  }
   return result;
+}
+
+const firstHeight = (model: PublicModel): number => modelSummary(model).versions[0]?.dimensionsMm?.height ?? 0;
+
+const listingFit = (model: PublicModel): ListingFit | undefined => LISTING_FIT[DRAWINGS[model.slug] ?? ""];
+
+/** The px/mm a listing card draws a bag's views and their dimension lines at: its band's, times its listing fit's share. */
+export function bagPxPerMm(scales: DrawingScales, model: PublicModel): number {
+  return (scales[drawingBand(model)]?.pxPerMm ?? 0) * (listingFit(model)?.views ?? 1);
+}
+
+/** The drawings a listing card draws: for a set in `LISTING_FIT`, its ¾ at the row's share of the views' height. */
+export function listingSet(model: PublicModel, set: DrawingSet): DrawingSet;
+export function listingSet(model: PublicModel, set: DrawingSet | undefined): DrawingSet | undefined;
+export function listingSet(model: PublicModel, set: DrawingSet | undefined): DrawingSet | undefined {
+  const fit = listingFit(model);
+  return fit && set?.iso ? { ...set, iso: { ...set.iso, isoHeight: fit.iso } } : set;
 }
 
 /** A shared zoom floor keeps every bag in a band at one factor, instead of clamping individual views. */
