@@ -12,6 +12,7 @@ const CONTENT = [
   "/fabrics/graflyte",
   "/fabrics/uhmwpe",
   "/fabrics/dcf",
+  "/fabrics/canvas",
   "/fabrics/x-pac",
   "/fabrics/ecopak",
   "/fabrics/nylon",
@@ -233,6 +234,7 @@ test("the fabric notes nav links to every sheet in order, and the hub's sources 
     "/fabrics/ultra",
     "/fabrics/graflyte",
     "/fabrics/dcf",
+    "/fabrics/canvas",
     "/fabrics/compare",
     "/glossary",
   ]);

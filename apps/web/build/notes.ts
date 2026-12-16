@@ -47,9 +47,10 @@ const FABRIC_SHEETS: readonly [string, string][] = [
   ["ultra", "ULTRA"],
   ["graflyte", "Graflyte"],
   ["dcf", "DCF"],
+  ["canvas", "Canvas"],
 ];
 
-/** Every sheet in the mock's order: the hub, the eight fabrics, the comparison and the glossary. */
+/** Every sheet in the mock's order: the hub, each fabric, the comparison and the glossary. */
 export const SHEETS: readonly Sheet[] = [
   { id: "index", path: FABRICS_PATH, label: "Start here" },
   ...FABRIC_SHEETS.map(([id, label]) => ({ id, path: fabricPath(id), label })),
