@@ -85,6 +85,17 @@ jobs:
         run: bun run copy-check
       - name: Deploy gate check on the build (checks 1 and 2, seal and scan; spawns nothing)
         run: node packages/deploy/src/bin.ts check apps/web/dist/client
+      - name: Pass the site and graph to the main-branch preview gate
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor == github.repository_owner && github.base_ref == 'main'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: preview-site
+          path: |
+            apps/web/dist/client
+            apps/web/dist/client.module-graph.json
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 3
       # Read-only GETs from carryjournal.com, with no credential. Compared with the base of a pull request's merge commit,
       # or the commit before a push's; a comparison git cannot make runs the check.
       - name: Photo check (each photo the bag rows list is live, byte for byte; only when rows, permissions or the check change)

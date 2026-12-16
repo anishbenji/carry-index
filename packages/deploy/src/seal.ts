@@ -7,7 +7,7 @@ import type { Problem } from "./problems.ts";
 import type { ReadRefusal, WalkEntry } from "./walk.ts";
 import { byCodeUnit, readWalkedEntry, WalkLimitExceeded, walkTree } from "./walk.ts";
 import type { AssetsOnlyWorker } from "./workers.ts";
-import { emitConfig } from "./workers.ts";
+import { emitConfig, PREVIEW_SITE } from "./workers.ts";
 
 /**
  * The largest file the allow-list copies. PR 8's largest file is a 409 KiB drawing (`slite-sketch-back.svg`,
@@ -60,10 +60,10 @@ export function deployTag(fingerprint: string, wranglerVersion: string): string 
   return createHash("sha256").update(`${fingerprint} wrangler@${wranglerVersion}`).digest("hex").slice(0, 12);
 }
 
-/** A folder outside the checkout holding exactly `wrangler.json` (from the emitter) and `site/` (the copy). */
+/** A folder outside the checkout holding exactly one Wrangler config (from the emitter) and `site/` (the copy). */
 export interface SealedBundle {
   dir: string;
-  /** `<dir>/wrangler.json`. */
+  /** `<dir>/wrangler.json` (preview uses `.jsonc`). */
   configPath: string;
   /** `<dir>/site`. */
   siteDir: string;
@@ -104,6 +104,7 @@ export type SealResult = { ok: true; bundle: SealedBundle } | { ok: false; probl
  */
 export async function seal(siteDir: string, worker: AssetsOnlyWorker, options: SealOptions = {}): Promise<SealResult> {
   const config = emitConfig(worker);
+  const configName = worker.name === PREVIEW_SITE.name ? "wrangler.jsonc" : "wrangler.json";
   const source = resolve(siteDir);
   const maxFiles = Math.min(options.maxFiles ?? MAX_SITE_FILES, MAX_SITE_FILES);
   const maxBytes = Math.min(options.maxTotalBytes ?? MAX_SITE_BYTES, MAX_SITE_BYTES);
@@ -135,7 +136,7 @@ export async function seal(siteDir: string, worker: AssetsOnlyWorker, options: S
   try {
     mkdirSync(siteCopy);
     // "wx": the folder is fresh, so every write creates a new file and never follows anything already there.
-    writeFileSync(join(dir, "wrangler.json"), config, { flag: "wx" });
+    writeFileSync(join(dir, configName), config, { flag: "wx" });
     const manifest: ManifestEntry[] = [];
     let total = 0;
     for (const entry of entries) {
@@ -178,7 +179,7 @@ export async function seal(siteDir: string, worker: AssetsOnlyWorker, options: S
       const unique = new Map(problems.map((p) => [`${p.path}\u0000${p.rule}`, p]));
       return { ok: false, problems: [...unique.values()].sort((a, b) => byCodeUnit(a.path, b.path)) };
     }
-    return { ok: true, bundle: { dir, configPath: join(dir, "wrangler.json"), siteDir: siteCopy, manifest } };
+    return { ok: true, bundle: { dir, configPath: join(dir, configName), siteDir: siteCopy, manifest } };
   } catch (error) {
     rmSync(dir, { recursive: true, force: true });
     throw error;
@@ -189,9 +190,9 @@ export async function seal(siteDir: string, worker: AssetsOnlyWorker, options: S
  * Whether `dir` holds only what the gate and the pinned Wrangler's dry run put there, by name and kind: the config,
  * `site/`, the gate's `home-…` folders and a `.wrangler/` with no file in it (a dry run leaves an empty `tmp/`).
  */
-function onlyExpectedEntries(dir: string): boolean {
+function onlyExpectedEntries(dir: string, configPath: string): boolean {
   return readdirSync(dir, { withFileTypes: true }).every((entry) => {
-    if (entry.name === "wrangler.json") return entry.isFile();
+    if (join(dir, entry.name) === configPath) return entry.isFile();
     if (!entry.isDirectory()) return false;
     if (entry.name === ".wrangler") return walkTree(join(dir, entry.name), {}, { maxEntries: 1 }).length === 0;
     return entry.name === "site" || /^home-[0-9A-Za-z]{6}$/.test(entry.name);
@@ -210,7 +211,7 @@ export function bundleIntact(bundle: SealedBundle, fingerprint: string): boolean
     return result.bytes;
   };
   try {
-    if (!onlyExpectedEntries(bundle.dir)) return false;
+    if (!onlyExpectedEntries(bundle.dir, bundle.configPath)) return false;
     let left = bundle.manifest.reduce((n, file) => n + file.size, 0);
     const manifest = walkTree(bundle.siteDir, {}, { maxEntries: MAX_SITE_FILES }).map((entry) => {
       const bytes = read(entry, left);
