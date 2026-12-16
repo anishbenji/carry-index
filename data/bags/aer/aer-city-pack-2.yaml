@@ -58,12 +58,12 @@ model:
     - cp2-pro-2
     - cp2-note-2
   - source: nomads-nation-aer-city-pack-2-review
-    covers: 'City Pack 2 in 1680D Cordura (other fabric); published 2025-08-02, updated 2026-11-09. Discloses: affiliate links; the author founded Fyro, a competing bag brand, and promotes it on the page.'
+    covers: 'City Pack 2 in 1680D CORDURA (other fabric); published 2025-08-02, updated 2026-11-09. Discloses: affiliate links; the author founded Fyro, a competing bag brand, and promotes it on the page.'
     used_for:
     - cp2-pro-3
     - cp2-note-1
   - source: pack-hacker-city-pack-2
-    covers: 'City Pack 2 in 1680D Cordura (other fabric), two weeks of use; published 2025-03-10, updated 2025-03-12. Discloses: reader-supported with affiliate links; mentions a pre-production sample.'
+    covers: 'City Pack 2 in 1680D CORDURA (other fabric), two weeks of use; published 2025-03-10, updated 2025-03-12. Discloses: reader-supported with affiliate links; mentions a pre-production sample.'
     used_for:
     - cp2-note-1
   - source: aer-city-pack-2-ultra
@@ -71,7 +71,7 @@ model:
     used_for:
     - cp2-pro-1
     - cp2-pro-4
-  sourcing: Based on video reviews of this version from nitpacker and Julia Caban, buyer reviews on Rakuten and Aer's site, reviews of the Cordura version from Nomads Nation and Pack Hacker, plus Aer's own pages.
+  sourcing: Based on video reviews of this version from nitpacker and Julia Caban, buyer reviews on Rakuten and Aer's site, reviews of the CORDURA version from Nomads Nation and Pack Hacker, plus Aer's own pages.
   pitch:
     text: The smallest in Aer's iconic City Pack line, for commuting with a laptop and essentials. Its harness is made for all-day wear, and its full-length admin panel is unique in the line.
     basis: ours
@@ -354,10 +354,10 @@ claims:
   - source: nitpacker-video-aer-city-pack-2-ultra
     about: same build; does not say how the bag was obtained
   - source: nomads-nation-aer-city-pack-2-review
-    version: 1680D Cordura version
-    about: 1680D Cordura, not Ultra; the author founded Fyro, a competing bag brand
+    version: 1680D CORDURA version
+    about: 1680D CORDURA, not Ultra; the author founded Fyro, a competing bag brand
   from_build:
-    label: Also from a review of the 1680D Cordura version
+    label: Also from a review of the 1680D CORDURA version
   evidence:
     status: supported
     note: 'Read live on 9 Dec 2026. nitpacker (Ultra), 17:27: "so well padded", "so far suspended up"; Nomads Nation (1680D Cordura): "a false bottom for shock absorption".'
@@ -427,13 +427,13 @@ claims:
   - source: nitpacker-video-aer-city-pack-2-ultra
     about: same build; does not say how the bag was obtained
   - source: pack-hacker-city-pack-2
-    version: 1680D Cordura version
-    about: 1680D Cordura, not Ultra; affiliate links
+    version: 1680D CORDURA version
+    about: 1680D CORDURA, not Ultra; affiliate links
   - source: nomads-nation-aer-city-pack-2-review
-    version: 1680D Cordura version
-    about: 1680D Cordura, not Ultra; the author founded Fyro, a competing bag brand
+    version: 1680D CORDURA version
+    about: 1680D CORDURA, not Ultra; the author founded Fyro, a competing bag brand
   from_build:
-    label: Also from reviews of the 1680D Cordura version
+    label: Also from reviews of the 1680D CORDURA version
   about: opening
   evidence:
     status: supported

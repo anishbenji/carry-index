@@ -293,7 +293,7 @@ model:
     covers: 36L Ultra Dragonfly (larger size); 48 oz Nalgene and a tripod fit; no hall-of-fame wording
     used_for: []
   - source: nomads-nation-ula-dragonfly
-    covers: '30L Dragonfly, orange/black, fabric not named (spec table: materials vary by batch, e.g. X-Pac, Cordura); generation unclear (mentions 2.3 lb older and 1.7 lb newer models); published 2025-08-29, updated 2026-11-11. Not the Ultra build as far as the page shows: label as another fabric. Discloses: No affiliate disclosure statement in the main content, but ''Best Black Friday Deal''/''Check Best Price'' links (redirects via blog.nomadsnation.com) and affiliate-network links for alternatives; does not say how the bag was obtained. Promotes the author''s own bag brand (Fyro, ''The Bag Brand I Founded'') as the first alternative: a competing commercial interest.'
+    covers: '30L Dragonfly, orange/black, fabric not named (spec table: materials vary by batch, e.g. X-Pac, CORDURA); generation unclear (mentions 2.3 lb older and 1.7 lb newer models); published 2025-08-29, updated 2026-11-11. Not the Ultra build as far as the page shows: label as another fabric. Discloses: No affiliate disclosure statement in the main content, but ''Best Black Friday Deal''/''Check Best Price'' links (redirects via blog.nomadsnation.com) and affiliate-network links for alternatives; does not say how the bag was obtained. Promotes the author''s own bag brand (Fyro, ''The Bag Brand I Founded'') as the first alternative: a competing commercial interest.'
     used_for: []
   - source: danny-packs-video-ula-dragonfly-ultra-30l-review
     covers: '30L Ultra Dragonfly; he says the fabric is Challenge Ultra 400; uploaded 2024-08-14. Discloses: Description has an affiliate disclosure (Amazon Associates and other links). In the video he says he bought the bag himself after a restock; no sponsorship.'
@@ -1040,7 +1040,7 @@ claims:
   - source: pack-hacker-ultra-36l-dragonfly
     about: 36L Ultra Dragonfly (larger size); lists no internal organisation as a con; does not mention the frame
   - source: nomads-nation-ula-dragonfly
-    about: 30L Dragonfly, fabric not named (mentions X-Pac and Cordura batches); says little structure and minimal organisation; page promotes the author's own bag brand
+    about: 30L Dragonfly, fabric not named (mentions X-Pac and CORDURA batches); says little structure and minimal organisation; page promotes the author's own bag brand
   replaces: dfly-con-3
   wording_note: Merged with the organisation line at Anish's call, in the wording shown to him.
 - id: dfly-con-2
@@ -1279,7 +1279,7 @@ legacy:
     - source: pack-hacker-ultra-36l-dragonfly
       about: 36L Ultra Dragonfly (larger size); lists no internal organisation as a con; does not mention the frame
     - source: nomads-nation-ula-dragonfly
-      about: 30L Dragonfly, fabric not named (mentions X-Pac and Cordura batches); says little structure and minimal organisation; page promotes the author's own bag brand
+      about: 30L Dragonfly, fabric not named (mentions X-Pac and CORDURA batches); says little structure and minimal organisation; page promotes the author's own bag brand
     outcome:
     - 'dfly-con-3: reworded.'
     - 'dfly-con-3-b: reworded.'

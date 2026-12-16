@@ -247,8 +247,14 @@ variants:
       quote: 'Exterior Zippers: #10 and #8 YKK RCPU coated zippers'
     max_load: null
     hip_belt:
-      failed: '2026-12-10'
-      source: evergoods-civic-travel-bag-ultra
+      # The 10 Dec 2026 check of the ULTRA page failed to find an explicit statement.
+      # D080 is our assessment. Evergoods shows a belt only on the 35L.
+      value: none
+      basis: ours
+      decided: '2026-12-03'
+      looked_at:
+      - evergoods-civic-travel-bag-ultra
+      - evergoods-civic-travel-bag-26l
     load_lifters: null
     frame_sheet:
       value: true
