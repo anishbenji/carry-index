@@ -156,6 +156,6 @@ Challenge sells ULTRA 100 PSA for patches and seam tape, and UltraTNT™ tape fo
 
 ## Buying it by the metre {#myog}
 
-On 23 Oct 2026, Extremtextil listed VAT-inclusive prices per metre: 100 X €82.90, 200 X €67.90, 400 X €61.90, 800 X €63.90, 100 X PSA €87.90, 80 X €53.90, TEN X €56.90 [^6][^8][^17][^18][^33][^34][^48]. That day, Ripstop by the Roll listed 200X at $30 and 400 at $25 per half yard. The 400 and 800X were sold out [^5][^19][^20].
+On 23 Oct 2026, Extremtextil listed VAT-inclusive prices per metre: 100 X €82.90, 200 X €67.90, 400 X €61.90, 800 X €63.90, 100 X PSA €87.90, 80 X €53.90, TEN X €56.90 [^6][^8][^17][^18][^33][^34][^48]. That day, Ripstop by the Roll listed 200X at $30 and 400 at $25 per half yard [^19][^20].
 
 Buyers' sewing tips: scissors struggle, so they used a snap-off knife or a rotary cutter, and one found a rotary blade dulled after a few cuts; seal edges with a hot knife; one sewer used a #16 needle with Mara 40 thread *(owner report)* [^19][^20]. Back up strap anchors and daisy chains with an extra layer [^13][^34]. ULTRA can't be welded: Challenge's FAQ counts it among the ECOPAK lines, none of which can be welded because there's no TPU film [^2].
