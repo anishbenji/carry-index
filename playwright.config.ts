@@ -20,6 +20,7 @@ const PORT = 8818;
 
 export default defineConfig({
   testDir: "e2e",
+  testIgnore: ["**/evidence/**"],
   globalSetup: "./e2e/global-setup.ts",
   fullyParallel: true,
   forbidOnly: true,

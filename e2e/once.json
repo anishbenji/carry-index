@@ -112,13 +112,6 @@
     "proof": "Expected: persist invalid volume input across reload or drop zero-count shared range -> fails desktop-light and phone-light."
   },
   {
-    "file": "card-drawings-size.spec.ts",
-    "title": "30 synthetic models keep every drawing, the last 10 in data, within the HTML and CSS budgets",
-    "tag": "once",
-    "reason": "Renders and compresses the page in Node. It opens no page and makes no request.",
-    "proof": "Run 13 Dec 2026, large lists: extra CSS for each bag (12,811 bytes against 10,000) failed 3 of 3 in all four setups, with the same figure."
-  },
-  {
     "file": "card-drawings.spec.ts",
     "title": "a sketch without dimensions has four unobstructed views and no rules on /backpacks",
     "tag": "light",
@@ -987,109 +980,11 @@
     "proof": "Expected: lower forced-colors focus ring below 3:1 -> fails desktop-light/dark."
   },
   {
-    "file": "large-list.spec.ts",
-    "title": "the built cards are the cards a page that holds them all has",
-    "tag": "light",
-    "reason": "Compares late-card DOM, gap after list, and unit switches across desktop and phone; dark changes colour only.",
-    "proof": "Expected: omit an attribute or change the gap after .cards when later cards join -> fails desktop-light and phone-light"
-  },
-  {
-    "file": "large-list.spec.ts",
-    "title": "the cards join in the units the reader has chosen",
-    "tag": "once",
-    "reason": "Checks DOM [data-unit][data-i] text on joined cards after switching to imperial; no layout or theme branch.",
-    "proof": "Expected: skip applying saved imperial units when later cards join -> fails desktop-light"
-  },
-  {
-    "file": "large-list.spec.ts",
-    "title": "with data saver on, a button that does not print brings the rest, and then a print holds every card",
-    "tag": "once",
-    "reason": "Counts the files asked for, then what a print holds. Neither, nor what is visible in print, depends on the theme or the size of the screen.",
-    "proof": "Run 13 Dec 2026, large lists: fetching the cards in spite of data saver failed 3 of 3 in all four setups; with no break it passed in all four."
-  },
-  {
-    "file": "large-list.spec.ts",
-    "title": "a reader who loads the cards from the keyboard is on a card they can see",
-    "tag": "light",
-    "reason": "Checks focus visibility and vertical card stability after Enter on [data-later-load] across desktop and phone; dark changes no layout.",
-    "proof": "Expected: drop focus move or shift the focused card when later cards join -> fails desktop-light and phone-light"
-  },
-  {
-    "file": "large-list.spec.ts",
-    "title": "a link to a bag the HTML leaves out opens on its full card",
-    "tag": "light",
-    "reason": "Checks hash navigation into a late card lands in the viewport across desktop and phone; dark changes no layout.",
-    "proof": "Expected: stop scrolling to the late hash target after its card joins -> fails desktop-light and phone-light"
-  },
-  {
-    "file": "large-list.spec.ts",
-    "title": "a reader who comes back to the list is on the later bag they left",
-    "tag": "light",
-    "reason": "Checks Back scroll restoration to a later card across desktop and phone; dark changes no layout.",
-    "proof": "Expected: drop scroll-position restore on Back for a later card -> fails desktop-light and phone-light"
-  },
-  {
-    "file": "large-list.spec.ts",
-    "title": "a reader who comes back to the list is on the later bag they left, with a slow script",
-    "tag": "light",
-    "reason": "Checks Back scroll restoration to a later card with delayed script across desktop and phone; dark changes no layout.",
-    "proof": "Expected: drop scroll-position restore when the controls script arrives late -> fails desktop-light and phone-light"
-  },
-  {
-    "file": "large-list.spec.ts",
-    "title": "a reader who comes back to the list is on the later bag they left, when the browser puts the page near it",
-    "tag": "once",
-    "reason": "Asks whether the controls correct a scroll position 100 px from the kept one. They compare two numbers, whatever the theme or screen size; its two siblings run in desktop and phone light.",
-    "proof": "Run 14 Dec 2026, large-list return: with the controls as they were before the fix it failed 3 of 3 in all four setups (28 px out on desktop, 315 px or more on phone); with the fix it passed 3 of 3 in all four."
-  },
-  {
-    "file": "large-list.spec.ts",
+    "file": "large-list-guard.spec.ts",
     "title": "the published list of 20 or fewer asks for none of it",
     "tag": "once",
     "reason": "Lists the files the page asks for. The page has one HTML and one script for every theme and screen.",
     "proof": "Run 13 Dec 2026, large lists: one extra request for card data failed 3 of 3 in all four setups; with no break it passed in all four."
-  },
-  {
-    "file": "large-list.spec.ts",
-    "title": "what the reader is looking at stays still when the cards join › on a later bag",
-    "tag": "light",
-    "reason": "Checks scroll anchor stability and zero layout shift on a later bag when cards join across desktop and phone; dark changes no layout.",
-    "proof": "Expected: drop scroll anchoring or cause layout shift on a later card as cards join -> fails desktop-light and phone-light"
-  },
-  {
-    "file": "large-list.spec.ts",
-    "title": "what the reader is looking at stays still when the cards join › below the list",
-    "tag": "light",
-    "reason": "Checks #table heading stability and zero layout shift as cards join across desktop and phone; dark changes no layout.",
-    "proof": "Expected: shift #table heading when later cards join -> fails desktop-light and phone-light"
-  },
-  {
-    "file": "large-list.spec.ts",
-    "title": "what the reader is looking at stays still when the cards join › on a later bag, though they do not come",
-    "tag": "light",
-    "reason": "Checks a later bag heading stays still when later-card fetch fails across desktop and phone; dark changes no layout.",
-    "proof": "Expected: shift the viewed card when the later-card fallback button renders -> fails desktop-light and phone-light"
-  },
-  {
-    "file": "large-list.spec.ts",
-    "title": "in a browser without scroll anchoring › a reader on a later bag when the cards join stays there",
-    "tag": "light",
-    "reason": "Checks JS scroll compensation without CSS overflow-anchor across desktop and phone; dark changes no layout.",
-    "proof": "Expected: remove JS scroll compensation when later cards join -> fails desktop-light and phone-light"
-  },
-  {
-    "file": "large-list.spec.ts",
-    "title": "in a browser without scroll anchoring › a reader below the list when a waiting filter shortens it stays there",
-    "tag": "light",
-    "reason": "Checks JS scroll compensation below the list when a queued filter shortens it across desktop and phone; dark changes no layout.",
-    "proof": "Expected: remove JS scroll compensation when a queued filter shortens the list -> fails desktop-light and phone-light"
-  },
-  {
-    "file": "large-list.spec.ts",
-    "title": "without scripts › every bag is in the list, the table and the chart, the later ones as links",
-    "tag": "light",
-    "reason": "Checks no-JS list counts and visible late-card links across desktop and phone; dark changes no layout.",
-    "proof": "Expected: hide late-card links or omit late table rows when scripts are off -> fails desktop-light and phone-light"
   },
   {
     "file": "listing-content.spec.ts",

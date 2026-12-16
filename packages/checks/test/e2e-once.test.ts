@@ -21,6 +21,16 @@ function list(config: string): Listing {
 }
 
 describe("the end-to-end suite", () => {
+  it("lists the synthetic specs only in the evidence suite", () => {
+    const main = list(join(ROOT, "playwright.config.ts"));
+    expect(main.suites.map((suite) => suite.file)).not.toContainEqual(expect.stringMatching(/^evidence\//));
+    const evidence = list(join(ROOT, "e2e/evidence/playwright.config.ts"));
+    expect(evidence.suites.map((suite) => suite.file).sort((a, b) => a.localeCompare(b))).toEqual([
+      "card-drawings-size.spec.ts",
+      "large-list.spec.ts",
+    ]);
+  }, 60_000);
+
   it("runs each test in all four projects, or the projects approved for its setup tag in e2e/once.json", () => {
     const dir = mkdtempSync(join(tmpdir(), "cj-e2e-list-"));
     try {
@@ -29,7 +39,7 @@ describe("the end-to-end suite", () => {
         unfiltered,
         `import config from ${JSON.stringify(join(ROOT, "playwright.config.ts"))};
 const open = ({ grep, grepInvert, testMatch, testIgnore, ...rest }) => rest;
-export default { ...open(config), testDir: ${JSON.stringify(join(ROOT, "e2e"))}, globalSetup: ${JSON.stringify(join(ROOT, "e2e/global-setup.ts"))}, projects: config.projects.map(open) };
+export default { ...open(config), testIgnore: ["**/evidence/**"], testDir: ${JSON.stringify(join(ROOT, "e2e"))}, globalSetup: ${JSON.stringify(join(ROOT, "e2e/global-setup.ts"))}, projects: config.projects.map(open) };
 `,
       );
       const approved = JSON.parse(readFileSync(join(ROOT, "e2e/once.json"), "utf8")) as OnceEntry[];

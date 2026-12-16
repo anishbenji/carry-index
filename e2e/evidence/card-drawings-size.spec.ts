@@ -2,15 +2,15 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 import { expect, test } from "@playwright/test";
-import { listingGeometryCss } from "../apps/web/build/drawings.ts";
-import { laterFiles } from "../apps/web/build/later-cards.ts";
-import { loadRenderer } from "../apps/web/build/static-site.ts";
-import { drawingScaleCss, drawingScales } from "../apps/web/src/drawing-scale.ts";
-import type { DrawingSet } from "../apps/web/src/drawings.ts";
-import { CATALOGUE } from "../apps/web/test/fixtures.ts";
-import type { PublicModel } from "../packages/schema/src/public.ts";
+import { listingGeometryCss } from "../../apps/web/build/drawings.ts";
+import { laterFiles } from "../../apps/web/build/later-cards.ts";
+import { loadRenderer } from "../../apps/web/build/static-site.ts";
+import { drawingScaleCss, drawingScales } from "../../apps/web/src/drawing-scale.ts";
+import type { DrawingSet } from "../../apps/web/src/drawings.ts";
+import { CATALOGUE } from "../../apps/web/test/fixtures.ts";
+import type { PublicModel } from "../../packages/schema/src/public.ts";
 
-const repo = fileURLToPath(new URL("../", import.meta.url));
+const repo = fileURLToPath(new URL("../../", import.meta.url));
 
 test("30 synthetic models keep every drawing, the last 10 in data, within the HTML and CSS budgets", {
   tag: "@once",
@@ -64,12 +64,18 @@ test("30 synthetic models keep every drawing, the last 10 in data, within the HT
   const sources = `${html}${data}`.match(/\/drawings\/synthetic-\d+\/sketch\/\w+\.svg/g);
   expect(new Set(sources).size).toBe(120);
   for (const level of [8, 9]) {
-    expect(gzipSync(html, { level }).length).toBeLessThanOrEqual(35999);
-    expect(gzipSync(css, { level }).length).toBeLessThan(10000);
+    const htmlBytes = gzipSync(html, { level }).length;
+    const cssBytes = gzipSync(css, { level }).length;
+    console.log(`gzip ${level} HTML ${htmlBytes} B, CSS ${cssBytes} B`);
+    expect(htmlBytes).toBeLessThanOrEqual(35999);
+    expect(cssBytes).toBeLessThan(10000);
   }
   for (const quality of [4, 11]) {
     const options = { params: { [constants.BROTLI_PARAM_QUALITY]: quality } };
-    expect(brotliCompressSync(html, options).length).toBeLessThanOrEqual(35999);
-    expect(brotliCompressSync(css, options).length).toBeLessThan(10000);
+    const htmlBytes = brotliCompressSync(html, options).length;
+    const cssBytes = brotliCompressSync(css, options).length;
+    console.log(`Brotli ${quality} HTML ${htmlBytes} B, CSS ${cssBytes} B`);
+    expect(htmlBytes).toBeLessThanOrEqual(35999);
+    expect(cssBytes).toBeLessThan(10000);
   }
 });
