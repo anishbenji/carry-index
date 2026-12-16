@@ -20,8 +20,8 @@ Reviewers should require a fresh run for changes to any of these paths or condit
   `data/bags/**` or `data/materials.yaml`. The synthetic site uses real data and drawings.
 - Any other change under `apps/web/src/` or `apps/web/build/` unless the reviewer can rule out
   an effect on listing pages. When in doubt, require evidence.
-- The published list reaches 21 backpacks. Enable real-site pagination tests before merging.
 
 The numbered-page evidence builds 31, 60 and 61 backpacks once each. It prints the larger gzip
 and Brotli measurements for both lists, every page and each comparison, and counts the header
-rules. Keep these builds in this on-demand suite. The published-site guard still applies at 21.
+rules. Keep these builds in this on-demand suite. The default suite checks the published lists themselves,
+at whatever size they are (`e2e/published-lists.spec.ts`).

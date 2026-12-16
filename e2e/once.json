@@ -980,7 +980,7 @@
     "proof": "Expected: lower forced-colors focus ring below 3:1 -> fails desktop-light/dark."
   },
   {
-    "file": "large-list-guard.spec.ts",
+    "file": "published-lists.spec.ts",
     "title": "the published list of 20 or fewer asks for none of it",
     "tag": "once",
     "reason": "Lists the files the page asks for. The page has one HTML and one script for every theme and screen.",

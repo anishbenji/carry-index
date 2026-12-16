@@ -29,3 +29,7 @@ export async function watch(page: Page): Promise<string[]> {
 }
 
 export const oneColumn = (page: Page) => (page.viewportSize()?.width ?? 0) < 900;
+
+/** Waits for a list's later cards, which the page holds as top rows until its script fills them in, to be full cards. */
+export const laterCardsIn = (page: Page, timeout?: number): Promise<void> =>
+  expect(page.locator("[data-facet-list] > .card:not([data-model])")).toHaveCount(0, timeout ? { timeout } : {});

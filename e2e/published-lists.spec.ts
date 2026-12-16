@@ -1,0 +1,117 @@
+import AxeBuilder from "@axe-core/playwright";
+import type { APIRequestContext, Locator, Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { CARDS_IN_HTML, MAX_ON_PAGE } from "../apps/web/src/routes.ts";
+import { laterCardsIn, watch } from "./ready.ts";
+
+// The published backpack lists, as the real site builds them: a list of more than CARDS_IN_HTML bags holds the rest as
+// top rows that its script fills in, with a second page and a comparison for readers without scripts (ADR-0056, D398).
+// `e2e/evidence/` checks the same on a synthetic site of 30 to 61 bags.
+const LISTS = ["/backpacks", "/backpacks/uhmwpe"] as const;
+const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa", "best-practice"];
+
+async function published(request: APIRequestContext, path: string): Promise<{ html: string; count: number }> {
+  const html = await (await request.get(path)).text();
+  return { html, count: Number(/data-count>(\d+) backpacks?</.exec(html)?.[1]) };
+}
+
+const cards = (page: Page): Locator => page.locator(".cards > .card");
+const full = (page: Page): Locator => page.locator(".cards > .card[data-model]");
+const ids = (list: Locator): Promise<string[]> => list.evaluateAll((all) => all.map((el) => el.id));
+
+test("the published list of 20 or fewer asks for none of it", { tag: "@once" }, async ({ page, request }) => {
+  const small = [];
+  for (const path of LISTS) {
+    const list = await published(request, path);
+    if (list.count <= CARDS_IN_HTML) small.push({ path, ...list });
+  }
+  test.skip(small.length === 0, "every published list is past 20 backpacks");
+  for (const { path, html, count } of small) {
+    expect(html.match(/<li class="card"/g)?.length ?? 0, path).toBe(count);
+    const asked: string[] = [];
+    const listen = (sent: { url: () => string }) => asked.push(new URL(sent.url()).pathname);
+    page.on("request", listen);
+    await page.goto(path);
+    await expect(page.locator("[data-facets][data-ready]")).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    page.off("request", listen);
+    expect(
+      asked.filter((asset) => /later-|large-list|\.json$/.test(asset)),
+      path,
+    ).toEqual([]);
+    await expect(full(page), path).toHaveCount(count);
+  }
+});
+
+for (const path of LISTS) {
+  test.describe(`${path} past 20 backpacks`, () => {
+    let count = 0;
+    test.beforeEach(async ({ request }) => {
+      ({ count } = await published(request, path));
+      test.skip(count <= CARDS_IN_HTML, `${path} lists 20 backpacks or fewer`);
+    });
+
+    test(`every later bag on ${path} becomes a full card in its place, from the list's own files`, async ({ page }) => {
+      const problems = await watch(page);
+      const asked: string[] = [];
+      page.on("request", (sent) => asked.push(new URL(sent.url()).pathname));
+      await page.goto(path);
+      const order = await ids(cards(page));
+      expect(order).toHaveLength(Math.min(count, MAX_ON_PAGE));
+      await laterCardsIn(page);
+      expect(await ids(full(page))).toEqual(order);
+      const files = asked.flatMap((asset) => /^\/assets\/later-(index|data)-[0-9a-f]+\.json$/.exec(asset)?.[1] ?? []);
+      expect(files.sort()).toEqual(["data", "index"]);
+      expect(problems).toEqual([]);
+    });
+
+    test(`a shared ${path}/page/2 link opens the list at bag 21`, async ({ page }) => {
+      await page.goto(`${path}/page/2`, { waitUntil: "commit" });
+      await laterCardsIn(page);
+      const first = full(page).nth(CARDS_IN_HTML);
+      await expect(page).toHaveURL(`${path}#${await first.getAttribute("id")}`);
+      await expect(first.locator("h3")).toBeInViewport();
+    });
+
+    // Axe needs script callbacks, so the site's own scripts are blocked in the response for the audit.
+    test(`${path}'s second page and comparison are accessible without site scripts`, async ({ page }) => {
+      await page.route(
+        (url) => url.pathname === `${path}/page/2` || url.pathname === `${path}/compare`,
+        async (route) => {
+          const response = await route.fetch();
+          const headers = response.headers();
+          const policy = headers["content-security-policy"] ?? "";
+          headers["content-security-policy"] = policy.replace(/script-src [^;]*/, "script-src 'none'");
+          await route.fulfill({ response, headers });
+        },
+      );
+      for (const part of ["page/2", "compare"]) {
+        await page.goto(`${path}/${part}`);
+        await expect(page).toHaveURL(`${path}/${part}`);
+        await expect(page.locator("html")).not.toHaveAttribute("data-js");
+        const { violations } = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
+        expect(violations.map(({ id, nodes }) => `${part} ${id}: ${nodes[0]?.html}`)).toEqual([]);
+      }
+    });
+
+    test.describe("without scripts", () => {
+      test.use({ javaScriptEnabled: false });
+      test(`${path} links its later bags to page 2, which holds them in full, and its comparison to every bag`, async ({
+        page,
+      }) => {
+        await page.goto(path);
+        const later = (await ids(cards(page))).slice(CARDS_IN_HTML);
+        expect(later.length).toBeGreaterThan(0);
+        await expect(full(page)).toHaveCount(CARDS_IN_HTML);
+        for (const id of later) await expect(page.locator(`#${id} h3 a`)).toBeVisible();
+        await expect(page.locator(".table-scroll tbody tr[data-model]")).toHaveCount(count);
+        await page.getByRole("link", { name: /Page 2/ }).click();
+        await expect(page).toHaveURL(`${path}/page/2`);
+        expect((await ids(full(page))).slice(0, later.length)).toEqual(later);
+        await page.getByRole("link", { name: "Full comparison table" }).click();
+        await expect(page).toHaveURL(`${path}/compare`);
+        await expect(page.locator(".table-scroll tbody tr[data-model]")).toHaveCount(count);
+      });
+    });
+  });
+}

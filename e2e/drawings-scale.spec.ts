@@ -5,9 +5,11 @@ import { DRAWING_PAIR_WIDTH, drawingScales } from "../apps/web/src/drawing-scale
 import type { View } from "../apps/web/src/drawings.ts";
 import { BODY_BOXES, DRAWINGS, SCALED_VIEWS } from "../apps/web/src/drawings.ts";
 import { formatCm } from "../apps/web/src/listing-view.ts";
+import { CARDS_IN_HTML } from "../apps/web/src/routes.ts";
 import { modelSummary } from "../apps/web/src/view.ts";
-import { exportedDrawingSets, exportedListing, exportedModels } from "./drawing-catalogue.ts";
+import { exportedDrawingSets, exportedListing, exportedModels, listingFitIsoShare } from "./drawing-catalogue.ts";
 import { backpackCards } from "./drawing-scroll.ts";
+import { laterCardsIn } from "./ready.ts";
 
 const LISTING = "/uhmwpe-backpacks";
 const MODELS = exportedModels();
@@ -443,6 +445,7 @@ for (const path of ["/backpacks", LISTING]) {
           };
         });
         const label = `${path} ${geometry.slug}`;
+        const fit = listingFitIsoShare(geometry.slug ?? "");
         expect(geometry.widths, label).toEqual(["Front", "Side", "Back"]);
         expect(geometry.heights, label).toEqual(phone ? ["Front"] : ["Front", "Back"]);
         expect(geometry.overlaps, label).toEqual([]);
@@ -450,13 +453,14 @@ for (const path of ["/backpacks", LISTING]) {
         expect(geometry.room, `${label}: every line starts inside the strip`).toBeGreaterThanOrEqual(0);
         if (phone) {
           expect(spread(geometry.row), label).toBeLessThanOrEqual(1);
-          expect(Math.abs(geometry.iso - geometry.footprint), label).toBeLessThanOrEqual(1);
+          const iso = fit === undefined ? geometry.footprint : geometry.mean * fit;
+          expect(Math.abs(geometry.iso - iso), label).toBeLessThanOrEqual(1);
         } else {
           const side = (await measure(strip, DRAWINGS[geometry.slug ?? ""] ?? "")).find((m) => m.view === "side");
           if (!side) throw Error(`${label}: no side body box`);
           expect.soft(Math.abs(geometry.lift - side.lift), label).toBeLessThanOrEqual(1);
           expect(Math.abs(geometry.length - side.body), label).toBeLessThanOrEqual(1);
-          expect(Math.abs(geometry.iso - geometry.mean), label).toBeLessThanOrEqual(1);
+          expect(Math.abs(geometry.iso - geometry.mean * (fit ?? 1)), label).toBeLessThanOrEqual(1);
         }
       }
     },
@@ -473,24 +477,34 @@ for (const path of ["/backpacks", LISTING]) {
     await page.locator('[data-controls="prefs"]').first().waitFor();
     if (path === "/backpacks") await expect(page.locator("li.card").nth(1).locator(".draw img").first()).toBeHidden();
     await page.emulateMedia({ media: "print" });
-    const boxes = await page.locator("li.card").evaluateAll((cards) =>
-      cards.map((card) => {
-        const bounds = card.getBoundingClientRect();
-        return [...card.querySelectorAll(".draw img")].filter((img) => {
-          const r = img.getBoundingClientRect();
-          return (
-            r.width > 0 &&
-            r.height > 0 &&
-            r.left >= bounds.left &&
-            r.right <= bounds.right &&
-            r.top >= bounds.top &&
-            r.bottom <= bounds.bottom
-          );
-        }).length;
-      }),
-    );
+    const printed = () =>
+      page.locator("li.card").evaluateAll((cards) =>
+        cards.map((card) => {
+          const bounds = card.getBoundingClientRect();
+          const inside = [...card.querySelectorAll(".draw img")].filter((img) => {
+            const r = img.getBoundingClientRect();
+            return (
+              r.width > 0 &&
+              r.height > 0 &&
+              r.left >= bounds.left &&
+              r.right <= bounds.right &&
+              r.top >= bounds.top &&
+              r.bottom <= bounds.bottom
+            );
+          }).length;
+          return card.hasAttribute("data-model") ? inside : null;
+        }),
+      );
+    const boxes = await printed();
     expect(boxes.length).toBeGreaterThan(1);
-    expect(new Set(boxes)).toEqual(new Set([4]));
+    // Past CARDS_IN_HTML a list holds its later bags as top rows until its script fills them in, after the first card's
+    // drawings or a five-second wait (D398); a print before then holds those top rows.
+    expect(boxes.slice(0, CARDS_IN_HTML)).not.toContain(null);
+    expect(new Set(boxes.filter((count) => count !== null))).toEqual(new Set([4]));
+    if (boxes.includes(null)) {
+      await laterCardsIn(page, 15_000);
+      expect(new Set(await printed())).toEqual(new Set([4]));
+    }
   });
   for (const units of ["metric", "imperial"]) {
     test(`large phone text keeps ${units} labels on one line and bodies aligned on ${path}`, {

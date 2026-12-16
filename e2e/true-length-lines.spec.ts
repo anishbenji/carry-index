@@ -4,7 +4,7 @@ import { BODY_CENTRES, DRAWINGS } from "../apps/web/src/drawings.ts";
 import { formatCm } from "../apps/web/src/listing-view.ts";
 import { modelSummary } from "../apps/web/src/view.ts";
 import { exportedModels } from "./drawing-catalogue.ts";
-import { gotoReady, oneColumn } from "./ready.ts";
+import { gotoReady, laterCardsIn, oneColumn } from "./ready.ts";
 
 const CENTRES = Object.fromEntries(
   Object.entries(DRAWINGS).map(([slug, code]) => [
@@ -119,6 +119,7 @@ test(
     );
     for (const path of ["/backpacks", "/uhmwpe-backpacks"]) {
       await gotoReady(page, path);
+      await laterCardsIn(page);
       for (const media of ["screen", "print"] as const) {
         await page.emulateMedia({ media });
         const found = await page.evaluate(lines, { centres: CENTRES, sizes: SIZES });
