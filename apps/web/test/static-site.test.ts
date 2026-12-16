@@ -154,7 +154,8 @@ function sharedSheet(catalogue: PublicCatalogue) {
   if (uhmwpe.length <= CARDS_IN_HTML)
     for (const model of uhmwpe) if (!placed.has(model.slug)) placed.set(model.slug, model);
   const backpacksOwn = backpacks.length > CARDS_IN_HTML || backpacks.some((model) => !placed.has(model.slug));
-  return { backpacks, placed: [...placed.values()], backpacksOwn };
+  // When /backpacks shares the sheet, its cards show every version, so the sheet's geometry covers them all.
+  return { backpacks, placed: backpacksOwn ? [...placed.values()] : backpacks, backpacksOwn };
 }
 
 /**

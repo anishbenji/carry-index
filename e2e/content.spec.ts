@@ -49,14 +49,11 @@ test("sitemap.xml lists home, the listing, every public bag page and every conte
   const locs = [...(await response.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1] ?? "");
   for (const loc of locs) expect(loc.startsWith(`${ORIGIN}/`), loc).toBe(true);
   const paths = locs.map((loc) => loc.slice(ORIGIN.length));
-  await page.goto("/sources");
-  const bags = await page
-    .locator('main a[href^="/bags/"]')
-    .evaluateAll((links) => links.map((a) => a.getAttribute("href") ?? ""));
-  expect(bags.length).toBeGreaterThan(0);
   // ADR-0056: listings that hold the same bags and versions share one main page, the first of them in this order;
   // the sitemap names only main pages, and each listing's canonical link names its main page.
   const models = exportedModels();
+  const bags = models.map((model) => `/bags/${model.slug}`);
+  expect(bags.length).toBeGreaterThan(0);
   const backpacks = models.filter((model) => model.category === "backpack" && model.builds.length > 0);
   const members = (list: readonly PublicModel[]) =>
     JSON.stringify(list.flatMap((model) => model.builds.map((build) => `${model.slug} ${build.slug}`)).sort());
