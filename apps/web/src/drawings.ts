@@ -17,6 +17,7 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "db-weigh-lighter-hugger-30l": "wlh30",
   "evergoods-civic-travel-bag-26l": "ctb26",
   "matador-edx": "edx",
+  "mission-workshop-meridian-ls": "mission-workshop-meridian-ls",
   "tortuga-superlite-backpack": "slite",
   "tortuga-superlite-daily": "slited",
   "ula-cicada-22l": "cicada",
@@ -117,7 +118,7 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
   },
   dfly: {
     side: [13.5, 886.5, [1483, 247, 691, 927]],
-    front: [132.5, 1106, [317, 52, 690, 1114]],
+    front: [20.5, 994, [317, 164, 690, 1002]],
     back: [98, 879, [416, 1365, 600, 961]],
   },
   dfly36: {
@@ -129,6 +130,11 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     side: [62, 1306, [117, 1670, 961, 1340]],
     front: [69.5, 1269, [132, 213, 910, 1303]],
     back: [34, 1257.5, [1349, 1674, 907, 1389]],
+  },
+  "mission-workshop-meridian-ls": {
+    side: [20.5, 1027, [0, 0, 916, 1079]],
+    front: [19.5, 1025, [0, 0, 768, 1043]],
+    back: [19, 1026, [0, 0, 834, 1086]],
   },
   mmtm: {
     side: [155, 2272, [2121, 2418, 1254, 2300]],
@@ -184,6 +190,7 @@ export const BODY_CENTRES: Readonly<Record<string, Readonly<Record<"front" | "si
   dfly: { front: [355.5, 690], side: [417.5, 691], back: [289.5, 600] },
   dfly36: { front: [544.5, 1086], side: [491, 995], back: [556, 1184] },
   edx: { front: [455, 910], side: [539, 961], back: [453.5, 907] },
+  "mission-workshop-meridian-ls": { front: [395, 768], side: [412, 916], back: [415, 834] },
   mmtm: { front: [721.5, 1444], side: [517, 1254], back: [777.5, 1554] },
   slite: { front: [369, 782], side: [263.5, 717], back: [407.5, 764] },
   slited: { front: [387, 761], side: [632, 900], back: [388, 744] },
@@ -231,6 +238,7 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   dfly: ["front", "back"],
   dfly36: ["back"], // 6.1 % since the redraw of Dec 2026.
   edx: ["back"], // 5.4 % since the redraw of Dec 2026.
+  "mission-workshop-meridian-ls": ["front"], // 3.2 %.
   mmtm: ["back"], // 2.2 %, with the bag on 7 Dec 2026.
   slited: ["front", "back"], // 1.7 % and 5.0 % since the redraw of Dec 2026.
   tp4: ["front"],

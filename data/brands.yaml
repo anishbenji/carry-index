@@ -89,3 +89,9 @@ alpaka:
   image_permission:
     status: not_asked
   country_note: Kickstarter and Kicktraq list ALPAKA in Melbourne (read 17 Nov 2026); no ALPAKA page read says where the company is based. Its Our Quality page says production is overseen in China.
+mission-workshop:
+  name: Mission Workshop
+  site: https://missionworkshop.com
+landspeeder:
+  name: LandSpeeder
+  site: https://landspeeder.com

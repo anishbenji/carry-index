@@ -2030,5 +2030,39 @@ carryology-evergoods-griffin-ii:
   url: https://www.carryology.com/projects/carry-collaborations/evergoods-x-carryology-griffin-ii-exclusive-release/
   kind: maker-other
   publisher: Carryology
+mission-workshop-meridian-ls:
+  url: https://missionworkshop.com/products/meridian-ls
+  kind: maker-page
+  publisher: Mission Workshop
+  archived: null
+  last_ok: '2026-12-16'
+x-pac-vx21:
+  url: https://www.x-pac.com/product/vx21/
+  kind: maker-page
+  publisher: Dimension-Polyant
+  archived: null
+  last_ok: '2026-12-16'
+mission-workshop-meridian-ls-options:
+  url: https://missionworkshop.com/products/meridian-ls.js
+  kind: maker-other
+  publisher: Mission Workshop
+  archived: null
+  last_ok: '2026-12-11'
+mission-workshop-meridian-ls-launch:
+  url: https://milled.com/mission-workshop/new-meridian-ls-mission-workshop-x-landspeeder-z91zZTirn9pjE3bc
+  kind: maker-other
+  publisher: Mission Workshop
+  archived: null
+  last_ok: '2026-12-16'
+mission-workshop-guarantee:
+  url: https://missionworkshop.com/pages/guarantee
+  kind: maker-other
+  publisher: Mission Workshop
+  archived: null
+  last_ok: '2026-12-16'
+landspeeder-meridian-ls:
+  url: https://landspeeder.com/products/meridian-ls
+  kind: maker-page
+  publisher: LandSpeeder
   archived: null
   last_ok: '2026-12-16'

@@ -1633,8 +1633,8 @@ describe("bagAlignCss and shiftClass", () => {
     }
     const dragonfly = sets["ula-dragonfly-30l"];
     if (!dragonfly) throw new Error("the Dragonfly has no drawing set");
-    expect(shiftClass(bodyFoot("ula-dragonfly-30l", dragonfly))).toBe("gb4 gc1");
-    expect(shiftClass(dropPercent(dragonfly.front))).toBe("gb3 gc3 gd4 gm");
+    expect(shiftClass(bodyFoot("ula-dragonfly-30l", dragonfly))).toBe("gb4 gc5");
+    expect(shiftClass(dropPercent(dragonfly.front))).toBe("gb3 gc7 gd1 gm");
     expect(shiftClass(dropPercent(dragonfly.back))).toBe("gb4 gc7 gd6");
     const ctb = sets["evergoods-civic-travel-bag-26l"];
     if (!ctb) throw new Error("the Civic Travel Bag has no drawing set");
