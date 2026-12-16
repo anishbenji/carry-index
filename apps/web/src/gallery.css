@@ -4,6 +4,15 @@
   grid-template-rows: auto auto 1fr;
   grid-template-columns: minmax(0, 1fr);
 }
+/* As the width line (card.css): a view's name may outgrow its view on both sides but never widens it, so a row of views
+   is only as wide as its drawings and the room the build gave them (`bagLayout`). */
+.vlab {
+  align-self: stretch;
+  contain: inline-size;
+  display: flex;
+  justify-content: center;
+  white-space: nowrap;
+}
 .draw .dviews {
   min-width: 0;
   padding-block: 1rem 0.75rem;

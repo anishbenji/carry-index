@@ -936,20 +936,40 @@ describe("assembleSite, the bag pages' sheet", () => {
       const plain = bag + bagAlignCss() + photoRules([narrow]);
       expect(styleOf(site, "bags/wide-sling.html")).toBe(wide);
       expect(styleOf(site, "bags/narrow-pack.html")).toBe(plain);
-      expect(site.served.get("bag")).toBe(plain);
+      expect(site.served.get("bag")).toBe([wide, plain].toSorted((a, b) => b.length - a.length)[0]);
       expect(site.policy).toContain(hash(wide));
       expect(site.policy).toContain(hash(plain));
     });
 
-    it("fail the build on a page that draws one without it", () => {
-      for (const [cls, rule] of [
-        ["wide-bag", /\.draw\.wide-bag \.v-fs/],
-        ["solo", /\.solo \.dviews/],
+    it("fail the build on a page that draws one its sheet does not keep for it", () => {
+      for (const [cls, flag] of [
+        ["wide-bag", "wide-bag"],
+        ["solo", "solo-draw"],
       ] as const) {
         expect(() => assemble((page) => (page.kind === "bag" ? drawn(cls) : render(page)))).toThrow(
-          new RegExp(
-            `bags/narrow-pack\\.html is on the bag stylesheet but matches rules only a larger one has: ${rule.source}`,
-          ),
+          new RegExp(`bags/narrow-pack\\.html draws \\.${cls} but its stylesheet has no --${flag} rules for it`),
+        );
+      }
+    });
+
+    it("fail the build on a page that draws one when the bag sheet has no such block at all", () => {
+      for (const [cls, flag] of [
+        ["wide-bag", "wide-bag"],
+        ["solo", "solo-draw"],
+      ] as const) {
+        expect(() =>
+          assembleSite({
+            pages: sitePages(catalogue, drawings),
+            renderBody: (page) => (page.kind === "bag" ? drawn("wide-bag solo") : render(page)),
+            css: shared,
+            bagCss: blocks.replace(/@supports \(--([\w-]+): 1\)\{[^}]*\}/g, (block, name) =>
+              name === flag ? "" : block,
+            ),
+            listingCss: listing,
+            headers: HEADERS,
+          }),
+        ).toThrow(
+          new RegExp(`bags/wide-sling\\.html draws \\.${cls} but its stylesheet has no --${flag} rules for it`),
         );
       }
     });

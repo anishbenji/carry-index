@@ -9,11 +9,13 @@ import {
   cleanFigure,
   compactDrawing,
   drawingAddress,
+  drawingInk,
   gridDrawing,
   inkExtent,
   isAllowListedName,
   loadDrawings,
   MAX_DRAWING_BYTES,
+  pathInkExtent,
   readSvgFile,
   relativePathData,
   servedDrawing,
@@ -806,6 +808,30 @@ describe("ink extents and the ¾'s own presence", () => {
     const svg = '<svg viewBox="0 0 100 50"><path d="M10 5L90 5Q95 25 90 45Z"/><path d="M20 10L30 10"/></svg>';
     expect(inkExtent(svg, [0, 0, 100, 50])).toEqual([0.85, 0.8]);
     expect(inkExtent('<svg viewBox="0 0 100 50"><path d="M10 5C1 1 2 2 3 3"/></svg>', [0, 0, 100, 50])).toBeUndefined();
+  });
+
+  it("reads the ink extent of a drawing written in relative commands too", () => {
+    // Across 10 to 90 of 100 and down 5 to 45 of 50, the second shape starting from the first's start (10, 5).
+    const svg = '<svg viewBox="0 0 100 50"><path d="m10 5 80 0 0 40z m10 5h10v-2c5 0 6 1 7 2z"/></svg>';
+    expect(inkExtent(svg, [0, 0, 100, 50])).toBeUndefined();
+    expect(pathInkExtent(svg, [0, 0, 100, 50])).toEqual([0.8, 0.8]);
+    expect(pathInkExtent('<svg viewBox="0 0 100 50"><path d="M10 5A5 5 0 0 1 20 20"/></svg>', [0, 0, 100, 50])).toBe(
+      undefined,
+    );
+  });
+
+  it("takes a drawing with a transform or a shape other than a path to fill its box, and stops on ink outside it", () => {
+    const box = [0, 0, 100, 50] as const;
+    const shape = '<path d="M10 5L90 5L90 45Z"/>';
+    expect(drawingInk(`<svg viewBox="0 0 100 50">${shape}</svg>`, box)).toEqual([0.8, 0.8]);
+    expect(drawingInk('<svg viewBox="0 0 100 50"><path d="m10 5 80 0 0 40z"/></svg>', box)).toEqual([0.8, 0.8]);
+    // The same shape moved 100 to the left by a group: its points alone would put it outside the box.
+    const moved = '<path d="M110 5L190 5L190 45Z"/>';
+    expect(drawingInk(`<svg viewBox="0 0 100 50"><g transform="translate(-100 0)">${moved}</g></svg>`, box)).toBe(
+      undefined,
+    );
+    expect(drawingInk(`<svg viewBox="0 0 100 50">${shape}<circle cx="5" cy="5" r="2"/></svg>`, box)).toBeUndefined();
+    expect(() => drawingInk(`<svg viewBox="0 0 100 50">${moved}</svg>`, box)).toThrow(/ink lies outside its viewBox/);
   });
 
   it("gives every loaded view its ink extent and a listed set's ¾ its own presence", async () => {

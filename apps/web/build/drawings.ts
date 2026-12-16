@@ -786,6 +786,72 @@ export function inkExtent(svg: string, viewBox: ViewBox): readonly [number, numb
   return [share(left, right, minX, width), share(top, bottom, minY, height)];
 }
 
+const PATH_ARGS: Readonly<Record<string, number>> = { m: 2, l: 2, h: 1, v: 1, c: 6, s: 4, q: 4, t: 2, z: 0 };
+
+/**
+ * `inkExtent` for a drawing whose paths `parsePathData` refuses, such as one written in relative commands (the Levo
+ * 36L's ¾): the same extent of every point, control points included, read in absolute and relative commands alike.
+ * Undefined for an arc or a path it cannot read.
+ */
+export function pathInkExtent(svg: string, viewBox: ViewBox): readonly [number, number] | undefined {
+  const [minX, minY, width, height] = viewBox;
+  let [left, top, right, bottom] = [Infinity, Infinity, -Infinity, -Infinity];
+  const mark = (x: number, y: number) => {
+    [left, right, top, bottom] = [Math.min(left, x), Math.max(right, x), Math.min(top, y), Math.max(bottom, y)];
+  };
+  for (const match of svg.matchAll(/\sd="([^"]*)"/g)) {
+    const tokens = (match[1] ?? "").match(/[A-Za-z]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g) ?? [];
+    let [x, y, startX, startY] = [0, 0, 0, 0];
+    let i = 0;
+    while (i < tokens.length) {
+      const letter = tokens[i++] ?? "";
+      const lower = letter.toLowerCase();
+      const arity = PATH_ARGS[lower];
+      if (arity === undefined) return undefined;
+      const relative = letter === lower;
+      if (lower === "z") {
+        [x, y] = [startX, startY];
+        continue;
+      }
+      let first = true;
+      do {
+        const args = tokens.slice(i, i + arity).map(Number);
+        if (args.length < arity || args.some(Number.isNaN)) return undefined;
+        i += arity;
+        const [baseX, baseY] = relative ? [x, y] : [0, 0];
+        if (lower === "h") x = baseX + (args[0] ?? 0);
+        else if (lower === "v") y = baseY + (args[0] ?? 0);
+        else {
+          for (let p = 0; p < arity; p += 2) mark(baseX + (args[p] ?? 0), baseY + (args[p + 1] ?? 0));
+          [x, y] = [baseX + (args[arity - 2] ?? 0), baseY + (args[arity - 1] ?? 0)];
+        }
+        mark(x, y);
+        if (lower === "m" && first) [startX, startY] = [x, y];
+        first = false;
+      } while (i < tokens.length && !/[A-Za-z]/.test(tokens[i] ?? ""));
+    }
+  }
+  if (!(right > left && bottom > top)) return undefined;
+  const share = (low: number, high: number, origin: number, size: number) =>
+    Math.round(((Math.min(high, origin + size) - Math.max(low, origin)) / size) * 1000) / 1000;
+  return [share(left, right, minX, width), share(top, bottom, minY, height)];
+}
+
+const PATHS_ONLY: ReadonlySet<string> = new Set(["svg", "title", "path"]);
+
+/**
+ * The ink extent a drawing's page sizes use (`inkExtent`, else `pathInkExtent`). Only for a drawing of paths alone, as
+ * every committed sketch is: a transform, or a shape other than a path, moves or adds ink the paths' points do not
+ * show, so such a drawing is taken to fill its box (undefined). Ink that does not overlap the box stops the build.
+ */
+export function drawingInk(svg: string, viewBox: ViewBox): readonly [number, number] | undefined {
+  if (/\stransform=/.test(svg) || [...svg.matchAll(/<([A-Za-z]+)/g)].some(([, name]) => !PATHS_ONLY.has(name ?? "")))
+    return undefined;
+  const ink = inkExtent(svg, viewBox) ?? pathInkExtent(svg, viewBox);
+  if (ink && !(ink[0] > 0 && ink[1] > 0)) throw new Error("its ink lies outside its viewBox");
+  return ink;
+}
+
 /** The width and height of the root element's viewBox, for the `<img>` size (no layout shift). */
 export function viewBoxSize(svg: string): { width: number; height: number } {
   const [, , width, height] = viewBoxOf(svg);
@@ -891,7 +957,7 @@ export function loadDrawings(
         viewBoxes[view] = viewBox;
         const src = drawingAddress(file, text);
         set[view] = { src, width: viewBox[2], height: viewBox[3] };
-        const ink = inkExtent(cleaned, viewBox);
+        const ink = drawingInk(cleaned, viewBox);
         if (ink) set[view].ink = ink;
         const presence = isoPresence[code];
         if (view === "iso" && presence !== undefined) set[view].presence = presence;

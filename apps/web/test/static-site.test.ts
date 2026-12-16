@@ -1018,10 +1018,13 @@ describe("staticSite", () => {
 
   it("inlines the bag sheet into bag pages and writes every sheet as served beside the output folder (P-8)", async () => {
     const { emitted, sources, generate, out } = await started();
+    // A bag page without photos keeps the sheet's no-photo block (`withBagBlocks`); the others go without it.
+    const plainBag = "p{margin:0}.card{margin:1px}";
+    const soloRules = ".solo .dviews{margin:3px}";
     const bagSheet = {
       type: "asset" as const,
       fileName: "assets/styles-bag-AbCdEfGh.css",
-      source: "p{margin:0}.card{margin:1px}",
+      source: `${plainBag}@supports (--solo-draw: 1){${soloRules}}`,
       names: ["styles-bag.css"],
     };
     const listingSheet = {
@@ -1035,8 +1038,8 @@ describe("staticSite", () => {
     const bagPages = [...sources].filter(([file]) => file.startsWith("bags/")).map(([, html]) => html);
     const bagBuilds = Math.max(...bagPages.map(switchBuilds));
     expect(bagBuilds).toBeGreaterThanOrEqual(2);
-    const bagInlined = bagStylesheet(bagSheet.source, bagBuilds);
-    expect(bagInlined).toBe(`${bagSheet.source}\n${buildSwitchCss(bagBuilds)}`);
+    const bagInlined = bagStylesheet(plainBag, bagBuilds);
+    expect(bagInlined).toBe(`${plainBag}\n${buildSwitchCss(bagBuilds)}`);
     expect(bagInlined).toContain(`.card:has(.bsw input[value="${bagBuilds}"]:checked) .bp[data-bp="${bagBuilds}"]`);
     expect(bagInlined).not.toContain(`[value="${bagBuilds + 1}"]`);
     const listingHtml = sources.get("uhmwpe-backpacks.html") ?? "";
@@ -1051,7 +1054,8 @@ describe("staticSite", () => {
     const bagSheets = models.map((model) => {
       const html = sources.get(`bags/${model.slug}.html`) ?? "";
       const drawingRules = sets[model.slug] || model.photos?.length ? bagAlignCss() : "";
-      const servedBag = bagInlined + drawingRules + photoRules([model]);
+      const sheet = model.photos?.length ? bagInlined : bagStylesheet(plainBag + soloRules, bagBuilds);
+      const servedBag = sheet + drawingRules + photoRules([model]);
       expect(html.includes(`<style>${servedBag}</style>`), model.slug).toBe(true);
       expect(html.includes("--a-m:")).toBe(false);
       return servedBag;
