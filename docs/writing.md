@@ -33,7 +33,7 @@ Reader copy says what was selected and what is true. It never narrates the resea
   references, names), "are below", "are matched below" (or given, shown), "more on these below", "Below are", "the cited
   makers", "cited under" (or here, above, below). State the fact, or link the thing itself.
 
-Write the fact about the source with a date ("Challenge publishes no care guidance", "sold out on 23 Oct 2026"),
+Write the fact about the source with a date ("Challenge publishes no care guidance", "added a 40L size on 23 Oct 2026"),
 or cut the sentence. Reasons and gaps belong in data notes, plans and handoffs. `AGENTS.md` (Reader copy) holds
 the full rule.
 

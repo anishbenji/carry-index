@@ -399,7 +399,7 @@ describe("an archived copy of a source (F-8)", () => {
   });
 
   it("keeps a quoted title that reads like research narration out of the copy-voice check, copy and all", () => {
-    const reviews = ["I couldn't find a lighter bag", "Sold out on 23 October 2026, as when I checked"].map(
+    const reviews = ["I couldn't find a lighter bag", "Relaunched on 23 October 2026, as when I checked"].map(
       (title, i) => ({
         name: "Example Reviews",
         title,
