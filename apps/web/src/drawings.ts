@@ -4,6 +4,8 @@
  * A model with no entry shows no drawing.
  */
 export const DRAWINGS: Readonly<Record<string, string>> = {
+  "able-carry-daybreaker-2": "able-carry-daybreaker-2",
+  "able-carry-max-edc": "able-carry-max-edc",
   "aer-city-pack-2": "cp2",
   "aer-city-pack-pro-2-20l": "cpp2-20",
   "aer-city-pack-pro-2-24l": "cpp2",
@@ -15,9 +17,13 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "ctactical-ct21-lite": "ct21l",
   "ctactical-ct21-plus": "ct21p",
   "db-weigh-lighter-hugger-30l": "wlh30",
+  "dsptch-daypack": "dpx10",
   "evergoods-civic-travel-bag-26l": "ctb26",
+  "matador-18l-personal-item-travel-pack": "matador-18l-personal-item-travel-pack",
   "matador-edx": "edx",
+  "matador-x-pack-hacker-refraction-pro-packable-backpack": "matador-x-pack-hacker-refraction-pro-packable-backpack",
   "mission-workshop-meridian-ls": "mission-workshop-meridian-ls",
+  "rework-toshi-pack-20l-v2": "toshi20",
   "tortuga-superlite-backpack": "slite",
   "tortuga-superlite-daily": "slited",
   "ula-cicada-22l": "cicada",
@@ -75,6 +81,16 @@ export type BodyBox = readonly [top: number, bottom: number, viewBox: ViewBox];
  * edited.
  */
 export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>> = {
+  "able-carry-daybreaker-2": {
+    side: [14, 1018, [0, 0, 500, 1122]],
+    front: [13, 1020, [0, 0, 612, 1032]],
+    back: [14, 1024, [0, 0, 778, 1120]],
+  },
+  "able-carry-max-edc": {
+    side: [44, 1031, [0, 0, 668, 1046]],
+    front: [63, 1070, [0, 0, 716, 1084]],
+    back: [12, 1020, [0, 0, 876, 1032]],
+  },
   cicada: {
     side: [57, 1002, [980, 1234, 782, 1032]],
     front: [56.5, 921, [43, 108, 722, 934]],
@@ -130,10 +146,25 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     front: [57, 1659.5, [566, 156, 1086, 1690]],
     back: [35.5, 1636.5, [518, 2197, 1184, 1792]],
   },
+  dpx10: {
+    side: [106, 905, [1543, 1394, 605, 917]],
+    front: [90, 896, [350, 136, 487, 908]],
+    back: [84, 884, [321, 1414, 539, 927]],
+  },
   edx: {
     side: [62, 1306, [117, 1670, 961, 1340]],
     front: [69.5, 1269, [132, 213, 910, 1303]],
     back: [34, 1257.5, [1349, 1674, 907, 1389]],
+  },
+  "matador-18l-personal-item-travel-pack": {
+    side: [66, 999, [1393, 1356, 663, 1011]],
+    front: [84, 1010, [206, 48, 796, 1058]],
+    back: [90, 1016, [160, 1334, 878, 1123]],
+  },
+  "matador-x-pack-hacker-refraction-pro-packable-backpack": {
+    side: [12, 1268, [1356, 1708, 747, 1366]],
+    front: [13, 1284, [125, 130, 994, 1296]],
+    back: [97, 1369, [178, 1625, 822, 1477]],
   },
   "mission-workshop-meridian-ls": {
     side: [20.5, 1027, [0, 0, 916, 1079]],
@@ -154,6 +185,11 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     side: [68, 1099.5, [1334, 1213, 900, 1108]],
     front: [70.5, 1096.5, [290, -9, 761, 1121]],
     back: [47.5, 1003, [311, 1217, 744, 1078]],
+  },
+  toshi20: {
+    side: [46, 1056, [1380, 1312, 837, 1068]],
+    front: [66, 1090, [210, 44, 774, 1102]],
+    back: [64, 1086, [213, 1281, 771, 1099]],
   },
   tp4: {
     side: [55, 1013.5, [1442, 1242, 739, 1034]],
@@ -182,6 +218,8 @@ export type BodyCentre = readonly [centre: number, width: number];
  * cords and hip belts do not; a side view's body runs from the back panel's padding to the front panel.
  */
 export const BODY_CENTRES: Readonly<Record<string, Readonly<Record<"front" | "side" | "back", BodyCentre>>>> = {
+  "able-carry-daybreaker-2": { front: [299, 612], side: [214, 500], back: [417.5, 778] },
+  "able-carry-max-edc": { front: [358, 716], side: [373, 668], back: [381.5, 876] },
   cicada: { front: [341, 722], side: [291.5, 782], back: [435.5, 850] },
   cp2: { front: [436, 840], side: [280.5, 819], back: [414.5, 854] },
   cpp2: { front: [313, 644], side: [267.5, 710], back: [383.5, 768] },
@@ -193,11 +231,15 @@ export const BODY_CENTRES: Readonly<Record<string, Readonly<Record<"front" | "si
   ctb26: { front: [363, 697], side: [446.5, 681], back: [383, 772] },
   dfly: { front: [355.5, 690], side: [417.5, 691], back: [289.5, 600] },
   dfly36: { front: [544.5, 1086], side: [491, 995], back: [556, 1184] },
+  dpx10: { front: [250, 487], side: [396, 605], back: [285, 539] },
   edx: { front: [455, 910], side: [539, 961], back: [453.5, 907] },
+  "matador-18l-personal-item-travel-pack": { front: [390, 796], side: [311, 663], back: [427, 878] },
+  "matador-x-pack-hacker-refraction-pro-packable-backpack": { front: [474, 994], side: [334, 747], back: [424, 822] },
   "mission-workshop-meridian-ls": { front: [395, 768], side: [412, 916], back: [415, 834] },
   mmtm: { front: [721.5, 1444], side: [517, 1254], back: [777.5, 1554] },
   slite: { front: [369, 782], side: [263.5, 717], back: [407.5, 764] },
   slited: { front: [387, 761], side: [632, 900], back: [388, 744] },
+  toshi20: { front: [390, 774], side: [242, 837], back: [387.5, 771] },
   tp4: { front: [353, 706], side: [234.5, 739], back: [349, 719] },
   "tp4-35": { front: [434.5, 870], side: [285.5, 865], back: [438, 875] },
   wlh30: { front: [338.5, 677], side: [224.5, 730], back: [370, 749] },
@@ -237,6 +279,8 @@ export const ISO_PRESENCE: Readonly<Record<string, number>> = {};
  * A view listed here must have a box in `BODY_BOXES`, or the build stops.
  */
 export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
+  "able-carry-daybreaker-2": ["front"], // 8.3 %.
+  "able-carry-max-edc": ["back"], // 3.4 %.
   cicada: ["front", "back"], // 1.1 % and 4.1 % since the redraw of Dec 2026.
   cp2: ["front"], // 1.2 %.
   "cpp2-20": ["back"], // 1.9 %.
@@ -248,6 +292,8 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   dfly: ["front", "back"],
   dfly36: ["back"], // 6.1 % since the redraw of Dec 2026.
   edx: ["back"], // 5.4 % since the redraw of Dec 2026.
+  "matador-18l-personal-item-travel-pack": ["front", "back"], // 5.4 % and 11.9 %.
+  "matador-x-pack-hacker-refraction-pro-packable-backpack": ["front", "back"], // 6.2 % and 6.8 %.
   "mission-workshop-meridian-ls": ["front"], // 3.2 %.
   mmtm: ["back"], // 2.2 %, with the bag on 7 Dec 2026.
   slited: ["front", "back"], // 1.7 % and 5.0 % since the redraw of Dec 2026.

@@ -95,3 +95,15 @@ mission-workshop:
 landspeeder:
   name: LandSpeeder
   site: https://landspeeder.com
+able-carry:
+  name: Able Carry
+  site: https://ablecarry.com
+dsptch:
+  name: DSPTCH
+  site: https://www.dsptch.com
+pack-hacker:
+  name: Pack Hacker
+  site: https://packhacker.com
+rework-gear:
+  name: Rework Gear
+  site: https://reworkgear.com
