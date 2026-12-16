@@ -193,7 +193,7 @@ variants:
       quote: Rolling luggage handle pass-through
 features:
 - id: matador-18l-personal-item-travel-pack-handles
-  text: Handles on the front, back and sides let you pull the pack out from under the seat whichever way it went in.
+  text: Grab handles sit on the top, sides, front and back.
   scope: design
   sources:
   - matador-18l-personal-item-travel-pack-juniper
