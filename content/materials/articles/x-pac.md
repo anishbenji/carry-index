@@ -154,7 +154,7 @@ On 23 Oct 2026, DP gave no heat or UV limits for X-Pac [^14]. Like every glued l
 
 ## Buying it by the metre {#myog}
 
-Most X-Pac styles are easy to buy as yardage, though plenty of colours were sold out on 23 Oct 2026.
+Most X-Pac styles are easy to buy as yardage.
 
 | Style | Ripstop by the Roll USD per half yard | Extremtextil EUR per metre, incl. VAT |
 | --- | ---: | ---: |
