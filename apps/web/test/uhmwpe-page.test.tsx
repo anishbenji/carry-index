@@ -92,3 +92,9 @@ it("keeps the drawing rules of a UHMWPE bag outside the listing once only the ba
   const bags = listingSheetBags({ models: [plain, mixed, ...others], listing: [plain] });
   expect(bags.map(({ slug }) => slug)).toEqual(["plain", "mixed"]);
 });
+
+it("keeps only the two UHMWPE pages' bags on the shared sheet even for a short list", () => {
+  const sling = { ...plain, slug: "sling", category: "sling" as const };
+  const bags = listingSheetBags({ models: [plain, mixed, nylon, sling], listing: [plain] });
+  expect(bags.map(({ slug }) => slug)).toEqual(["plain", "mixed"]);
+});
