@@ -176,7 +176,7 @@ Fused, single polymer), and "family" only for a maker's range (X-Pac, ECOPAK, UL
 
 A claim that isn't a test result carries one of the six tags the fabric hub defines (`/fabrics#labels`), after the
 claim and before its footnote, such as `*(maker claim)* [^8]`. No other tag is allowed.
-The `/backpacks` fabric cards carry no tag: each card names who makes the claim (D387).
+The fabric cards on the listing pages carry no tag: each card names who makes the claim (D387).
 
 | Tag | Use it for |
 | --- | --- |
