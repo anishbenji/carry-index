@@ -52,12 +52,15 @@ export function waitingView(
   bar.append(button);
   count.after(bar);
 
+  let bagLink: Node | undefined;
   const load = (): void => {
     const wanted = current();
+    const id = later.pages?.wanted.id;
     const mine = ++request;
     failed = false;
     const status = later.pages?.wanted.status ?? "Loading…";
     if (count.textContent !== status) count.textContent = status;
+    bagLink?.parentNode?.removeChild(bagLink);
     button.hidden = true;
     void later.need().then((came) => {
       if (mine !== request) return;
@@ -67,6 +70,10 @@ export function waitingView(
       }
       failed = true;
       shown();
+      if (id) {
+        bagLink = doc.getElementById(id)?.closest("[data-other] li")?.querySelector("a")?.cloneNode(true);
+        if (bagLink) count.after(bagLink);
+      }
       count.textContent = `${later.waiting} backpacks didn’t load.`;
       button.textContent = later.stale ? "Reload" : "Try again";
       button.hidden = false;
@@ -86,6 +93,7 @@ export function waitingView(
     },
     load,
     drawn() {
+      bagLink?.parentNode?.removeChild(bagLink);
       shown = current();
       request++;
       failed = false;

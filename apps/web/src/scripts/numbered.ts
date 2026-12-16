@@ -10,6 +10,7 @@ export function numberedPages(doc: Document, list: HTMLElement) {
   const other = doc.querySelector<HTMLElement>("[data-other]");
   const view = doc.defaultView;
   if (!nav || !other || !view) return;
+  other.hidden = true;
   const links = [...nav.querySelectorAll<HTMLAnchorElement>("a:not(#table)")];
   const base = links[0]?.pathname ?? "";
   const page = () => Number(view.location.pathname.split("/page/")[1] || 1);

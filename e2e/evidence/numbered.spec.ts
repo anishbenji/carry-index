@@ -58,7 +58,7 @@ for (const count of [31, 60, 61] as const) {
           await expect(page.locator("[data-pages] a")).toHaveCount(pages + 1);
           await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
             "href",
-            /^https:\/\/carryjournal.com\/backpacks(\/uhmwpe)?$/,
+            n === 1 ? /^https:\/\/carryjournal.com\/backpacks(\/uhmwpe)?$/ : `https://carryjournal.com${path}`,
           );
         }
         expect(all.size).toBe(count);
@@ -201,4 +201,29 @@ test("mismatched index from a different build cannot replace the current list", 
   await expect(page.getByRole("button", { name: "Reload" })).toBeVisible();
   await expect(page.locator(cards)).toHaveCount(20);
   await expect(page).toHaveURL(/backpacks$/);
+});
+
+test("the pager starts without a second list even before the index arrives", once, async ({ page }) => {
+  const wire = await site.serve(page);
+  wire.hold("index");
+  await page.goto("/backpacks/page/2");
+  await ready(page);
+  await expect(page.locator("[data-other]")).toBeHidden();
+  const current = link(page, 2);
+  await expect(current).toHaveAttribute("aria-current", "page");
+  expect(await current.evaluate((el) => getComputedStyle(el).fontWeight)).not.toBe(
+    await link(page, 1).evaluate((el) => getComputedStyle(el).fontWeight),
+  );
+  wire.release();
+});
+
+test("a failed old fragment still links directly to the bag", once, async ({ page }) => {
+  const wire = await site.serve(page);
+  wire.answer("data", "fail");
+  await page.goto("/backpacks/page/4");
+  const id = await page.locator(cards).first().getAttribute("id");
+  await page.goto(`/backpacks#${id}`);
+  await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
+  await expect(page.locator(`.dir-count a[href="/bags/${id?.slice(4)}"]`)).toBeVisible();
+  await expect(page.locator("[data-other]")).toBeHidden();
 });

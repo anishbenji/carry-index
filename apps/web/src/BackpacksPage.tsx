@@ -13,6 +13,7 @@ import {
   classRanges,
   fabricCardUsage,
   formatPriceRange,
+  makerLine,
   singleCurrency,
 } from "./listing-view.ts";
 import { VolumeSpread, WeightSpread } from "./measures.tsx";
@@ -28,7 +29,15 @@ import {
   UhmwpeIntro,
 } from "./pages.tsx";
 import type { BackpackFallback } from "./routes.ts";
-import { BACKPACKS_PATH, backpackPath, bagPath, CARDS_IN_HTML, MAX_ON_PAGE, UHMWPE_PATH } from "./routes.ts";
+import {
+  BACKPACKS_PATH,
+  backpackPath,
+  bagPath,
+  CARDS_IN_HTML,
+  MAX_ON_PAGE,
+  pageNumber,
+  UHMWPE_PATH,
+} from "./routes.ts";
 import { listingRanks, listingStats, modelsByLightest } from "./view.ts";
 
 /** The bags whose cards the browser builds from data: those past the first `after`, in the files named `build`. */
@@ -66,7 +75,7 @@ export function BackpacksPage(props: {
   const priced = singleCurrency(models) !== null;
   const ranks = listingRanks(models);
   const numbered = models.length > MAX_ON_PAGE && props.fallback !== "compare";
-  const current = props.fallback ? Number(props.fallback.slice(5)) : 1;
+  const current = pageNumber(props.fallback);
   const start = numbered && props.later ? (current - 1) * CARDS_IN_HTML : 0;
   const inHtml = models.slice(start, props.later && start + props.later.after);
 
@@ -233,7 +242,7 @@ export function BackpacksPage(props: {
           <For each={numbered ? [] : models.slice(inHtml.length)}>{(model) => <LaterCard model={model} />}</For>
         </ol>
         <Show when={numbered && props.later}>
-          <nav class="thin" aria-label="Backpack pages" data-pages>
+          <nav aria-label="Backpack pages" data-pages>
             <For each={Array.from({ length: Math.ceil(models.length / CARDS_IN_HTML) }, (_, i) => i + 1)}>
               {(n) => (
                 <>
@@ -247,11 +256,13 @@ export function BackpacksPage(props: {
               Full comparison table
             </a>
           </nav>
-          <ul data-other>
+          <ul data-other aria-label="Backpacks on other pages">
             <For each={models.filter((model) => !inHtml.includes(model))}>
               {(model) => (
                 <li id={`bag-${model.slug}`}>
-                  <a href={bagPath(model.slug)}>{model.name}</a>
+                  <a href={bagPath(model.slug)}>
+                    {makerLine(model)} {model.name}
+                  </a>
                 </li>
               )}
             </For>
