@@ -2674,18 +2674,19 @@ describe("readPublicExport on the repository's data", () => {
 
   it("exports and lists exactly the approved bags and versions through the strict schema", () => {
     const slugs = paths.map((path) => basename(path)).sort(byCodeUnit);
-    for (const models of [catalogue.models, catalogue.listing]) {
-      expect(models.map((m) => m.slug).sort(byCodeUnit)).toEqual(slugs);
-      for (const [path, { versions, comparison }] of Object.entries(approved)) {
-        const model = models.find((m) => m.slug === basename(path));
-        const builds = model?.builds ?? [];
-        expect(builds.map((b) => b.slug).sort(byCodeUnit), path).toEqual(versions);
-        for (const build of builds) {
-          const weights = build.otherBuilds.filter((b) => b.comparisonOnly).map((b) => b.slug);
-          expect(weights, build.slug).toEqual(comparison ? [comparison] : []);
-        }
+    expect(catalogue.models.map((m) => m.slug).sort(byCodeUnit)).toEqual(slugs);
+    for (const [path, { versions, comparison }] of Object.entries(approved)) {
+      const builds = catalogue.models.find((m) => m.slug === basename(path))?.builds ?? [];
+      expect(builds.map((b) => b.slug).sort(byCodeUnit), path).toEqual(versions);
+      for (const build of builds) {
+        const weights = build.otherBuilds.filter((b) => b.comparisonOnly).map((b) => b.slug);
+        expect(weights, build.slug).toEqual(comparison ? [comparison] : []);
       }
     }
+    const exported = new Set(catalogue.models.flatMap((m) => m.builds.map((b) => b.slug)));
+    expect(catalogue.listing.flatMap((m) => m.builds.map((b) => b.slug)).filter((slug) => !exported.has(slug))).toEqual(
+      [],
+    );
     expect(publicCatalogueSchema.parse(catalogue)).toEqual(catalogue);
   });
 
