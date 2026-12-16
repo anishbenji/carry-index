@@ -13,6 +13,7 @@ import { inCi } from "../../../packages/checks/src/ci-log.ts";
 import { hasCopyProblem, hasProcessVoice, readerText } from "../../../packages/deploy/src/copy-voice.ts";
 import { checkHeaders } from "../../../packages/deploy/src/headers.ts";
 import { listingGeometryCss, loadDrawings } from "../build/drawings.ts";
+import { isBackpack, listingSheetBags } from "../build/later-cards.ts";
 import { SECURITY_TXT_EXPIRES } from "../build/notes.ts";
 import { usesUnits } from "../build/site.ts";
 import { bootSnippetsOverBudget, staticSite } from "../build/static-site.ts";
@@ -134,11 +135,13 @@ function realCatalogue(): PublicCatalogue {
   return JSON.parse(exported) as PublicCatalogue;
 }
 
+// The shared listing sheet places only the bags listingSheetBags picks; a bag on /backpacks alone gets its rules in
+// that page's own sheet, so expecting every model here would tie the test to every bag being on every listing.
 function emittedDrawingScaleRules(): string {
   const catalogue = realCatalogue();
   const sets = loadDrawings(repo, catalogue.models).sets;
-  const scales = drawingScales(catalogue.models, sets);
-  return drawingScaleCss(scales) + listingGeometryCss(catalogue.models, sets, scales);
+  const scales = drawingScales(catalogue.models.filter(isBackpack), sets);
+  return drawingScaleCss(scales) + listingGeometryCss(listingSheetBags(catalogue), sets, scales);
 }
 
 function fabricLinks(html: string): string[] {
@@ -1011,7 +1014,22 @@ describe("staticSite", () => {
     });
     expect(new Set(bagSheets).size).toBe(3);
     const dir = join(out, "client.sheets");
-    expect(readdirSync(dir).sort()).toEqual(["bag.css", "home.css", "listing.css", "notes.css", "shared.css"]);
+    // /backpacks takes a sheet of its own once it lists a bag the shared listing sheet leaves out (or outgrows its
+    // HTML); that sheet is then served as large-list.css, and otherwise no such file is written.
+    const backpacksHtml = sources.get("backpacks.html") ?? "";
+    const backpacksStart = backpacksHtml.indexOf("<style>") + "<style>".length;
+    const backpacksInlined = backpacksHtml.slice(backpacksStart, backpacksHtml.indexOf("</style>", backpacksStart));
+    expect(backpacksInlined.length).toBeGreaterThan(0);
+    const ownSheet = backpacksInlined !== listingInlined;
+    expect(readdirSync(dir).sort()).toEqual([
+      "bag.css",
+      "home.css",
+      ...(ownSheet ? ["large-list.css"] : []),
+      "listing.css",
+      "notes.css",
+      "shared.css",
+    ]);
+    if (ownSheet) expect(readFileSync(join(dir, "large-list.css"), "utf8")).toBe(backpacksInlined);
     expect(readFileSync(join(dir, "bag.css"), "utf8")).toBe(bagSheets.toSorted((a, b) => b.length - a.length)[0]);
     expect(readFileSync(join(dir, "listing.css"), "utf8")).toBe(listingInlined);
     expect([...sources.keys()].filter((file) => file.endsWith(".css"))).toEqual([]);

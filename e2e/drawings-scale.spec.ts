@@ -49,12 +49,17 @@ test("both listings show every exported view at the same scale", { tag: "@once" 
           ]),
         ) as Record<string, DrawingGeometry[]>,
     );
-    for (const [slug, set] of Object.entries(SETS))
-      expect(drawn[slug], `${path}: ${slug}`).toHaveLength(Object.keys(set).length);
+    // /backpacks lists every bag; the UHMWPE listing only some, so there each listed card must show its whole set.
+    const expected = path === "/backpacks" ? Object.keys(SETS) : Object.keys(drawn);
+    expect(expected.length, path).toBeGreaterThan(0);
+    for (const slug of expected)
+      expect(drawn[slug], `${path}: ${slug}`).toHaveLength(Object.keys(SETS[slug] ?? {}).length);
     measurements.push(drawn);
   }
-  const [first, second] = measurements;
-  if (!first || !second) throw new Error("Missing listing measurements");
+  const [all, listed] = measurements;
+  if (!all || !listed) throw new Error("Missing listing measurements");
+  const first = Object.fromEntries(Object.entries(all).filter(([slug]) => slug in listed));
+  const second = listed;
   const used = (values: typeof first) =>
     Object.fromEntries(
       Object.entries(values).map(([slug, views]) => [

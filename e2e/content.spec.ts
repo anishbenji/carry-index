@@ -52,8 +52,18 @@ test("sitemap.xml lists home, the listing, every public bag page and every conte
     .locator('main a[href^="/bags/"]')
     .evaluateAll((links) => links.map((a) => a.getAttribute("href") ?? ""));
   expect(bags.length).toBeGreaterThan(0);
+  // Listings that hold the same bags share one canonical page, so which of them the sitemap names depends on the
+  // catalogue; each listing's own canonical link says which.
+  const listings: string[] = [];
+  for (const path of ["/backpacks/uhmwpe", "/uhmwpe-backpacks", "/bags", "/backpacks"]) {
+    const html = await (await page.request.get(path)).text();
+    const canonical = /<link rel="canonical" href="([^"]+)">/.exec(html)?.[1] ?? "";
+    expect(canonical.startsWith(`${ORIGIN}/`), path).toBe(true);
+    listings.push(canonical.slice(ORIGIN.length));
+  }
+  expect(listings[0]).toBe("/backpacks/uhmwpe");
   expect([...new Set(paths)].sort(byCodeUnit)).toEqual(
-    [...new Set(["/", "/backpacks/uhmwpe", ...bags, ...CONTENT, ...POSTS])].sort(byCodeUnit),
+    [...new Set(["/", ...listings, ...bags, ...CONTENT, ...POSTS])].sort(byCodeUnit),
   );
   // The sitemap omits aliases, but links to those pages also need a preview.
   const previews = new Map<string, string>();
