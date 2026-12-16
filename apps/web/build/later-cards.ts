@@ -25,13 +25,11 @@ export const isBackpack = (model: PublicModel): boolean => model.category === "b
 export const uhmwpeBackpacks = (models: readonly PublicModel[]): PublicModel[] =>
   filterModels(models.filter(isBackpack), "?fabric=uhmwpe");
 
-/**
- * The two UHMWPE pages share drawing rules until the filter page needs later cards. It can show a bag the
- * original listing leaves out when another fabric is in its shell.
- */
 export function listingSheetBags({ models, listing }: Pick<PublicCatalogue, "models" | "listing">): PublicModel[] {
   const uhmwpe = uhmwpeBackpacks(models);
   if (uhmwpe.length > CARDS_IN_HTML) return listing;
+  const backpacks = models.filter(isBackpack);
+  if (backpacks.length === uhmwpe.length) return backpacks;
   return [...listing, ...uhmwpe.filter(({ slug }) => !listing.some((listed) => listed.slug === slug))];
 }
 

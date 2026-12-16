@@ -35,6 +35,7 @@ it.each([19, 21, 30, "sling"] as const)(
       expect(shared).not.toContain('data-scale="sling:');
       expect(read("client/backpacks/uhmwpe.html")).toContain(shared);
       const own = "client.sheets/large-list.css";
+      checkSize(root);
       if (sling) {
         expect(existsSync(join(dist, own))).toBe(false);
         expect(first).toContain(shared);
@@ -52,7 +53,6 @@ it.each([19, 21, 30, "sling"] as const)(
         expect(fragments(read("client/backpacks/page/2.html"))).toEqual(fragments(first));
         expect(read("client/backpacks/compare.html")).toContain("<table");
       }
-      checkSize(root);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
