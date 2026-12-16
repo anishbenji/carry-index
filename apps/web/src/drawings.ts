@@ -265,6 +265,8 @@ export const ISO_PRESENCE: Readonly<Record<string, number>> = {};
  * A view listed here must have a box in `BODY_BOXES`, or the build stops.
  */
 export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
+  "aer-day-sling-4-max-ultra": ["front", "back"], // 4.0 % and 1.5 %.
+  "carryology-essentials-sling": ["front"], // 1.0 %.
   cicada: ["front", "back"], // 1.1 % and 4.1 % since the redraw of Dec 2026.
   cp2: ["front"], // 1.2 %.
   "cpp2-20": ["back"], // 1.9 %.
@@ -278,6 +280,8 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   edx: ["back"], // 5.4 % since the redraw of Dec 2026.
   "mission-workshop-meridian-ls": ["front"], // 3.2 %.
   mmtm: ["back"], // 2.2 %, with the bag on 7 Dec 2026.
+  "pioneer-carry-a4u-sling-2-0": ["front", "back"], // 2.1 % and 45.8 %: a strap stands above the back's body.
+  "rework-toshi-sling-6l-v2": ["back"], // 1.5 %.
   slited: ["front", "back"], // 1.7 % and 5.0 % since the redraw of Dec 2026.
   tp4: ["front"],
 };
