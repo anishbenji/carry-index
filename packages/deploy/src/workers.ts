@@ -45,6 +45,11 @@ export const PUBLIC_SITE = {
   preview_urls: false,
 } as const satisfies AssetsOnlyWorker;
 
+export const PREVIEW_SITE = {
+  ...PUBLIC_SITE,
+  name: "carry-journal-preview",
+} as const satisfies AssetsOnlyWorker;
+
 export const BEACON = {
   name: "carry-journal-beacon",
   main: "./beacon.js",

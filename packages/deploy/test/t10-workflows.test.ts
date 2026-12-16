@@ -437,6 +437,15 @@ describe("T10 the token is only in the gate step's env", () => {
       `${trig}.CLOUDFLARE_ACCOUNT_ID`,
       "jobs.overtaken.steps[2].env.GH_TOKEN",
     ]);
+    const previewAllowed = new Set([
+      "jobs.summary.steps[5].env.GH_TOKEN",
+      "jobs.preview.steps[4].with.github-token",
+      "jobs.preview.steps[5].env.GH_TOKEN",
+      "jobs.preview.steps[6].env.CLOUDFLARE_API_TOKEN",
+      "jobs.preview.steps[6].env.CLOUDFLARE_ACCOUNT_ID",
+      "jobs.preview.steps[6].env.PREVIEW_SUBDOMAIN",
+      "jobs.preview.steps[7].env.PREVIEW_SUBDOMAIN",
+    ]);
     const ciAllowed = new Set([`jobs.script-contract.steps[0].env.GH_TOKEN`]);
     for (const f of FILES) {
       const hits = paths(f.workflow, /\bsecrets\b|\bvars\b|CLOUDFLARE_|github\.token|GITHUB_TOKEN/);
@@ -445,36 +454,49 @@ describe("T10 the token is only in the gate step's env", () => {
           ? hits.filter((hit) => !allowed.has(hit))
           : f.name === "ci.yml"
             ? hits.filter((hit) => !ciAllowed.has(hit))
-            : hits;
+            : f.name === "preview.yml"
+              ? hits.filter((hit) => !previewAllowed.has(hit))
+              : hits;
       if (f.name === "deploy-kit.yml") continue;
       expect(outside, f.name).toEqual([]);
     }
   });
 
-  test("the raw text names secrets once per gate step in deploy-public.yml and never in other public workflows", () => {
+  test("the raw text names secrets only in the three production gate steps and one preview gate step", () => {
     for (const f of FILES) {
       if (f.name === "deploy-kit.yml") continue;
       const count = f.text.match(/\bsecrets\b/g)?.length ?? 0;
-      expect(count, f.name).toBe(f.name === "deploy-public.yml" ? 3 : 0);
+      expect(count, f.name).toBe(f.name === "deploy-public.yml" ? 3 : f.name === "preview.yml" ? 1 : 0);
     }
   });
 
-  test("no workflow uses pull_request_target or workflow_run", () => {
+  test("no pull_request_target and only preview may follow completed CI", () => {
     for (const f of FILES) {
       expect(Object.keys(f.workflow.on ?? {}), f.name).not.toContain("pull_request_target");
-      expect(Object.keys(f.workflow.on ?? {}), f.name).not.toContain("workflow_run");
-      expect(f.text, f.name).not.toMatch(/pull_request_target|workflow_run/);
+      expect(f.text, f.name).not.toMatch(/pull_request_target/);
+      if (f.name === "preview.yml") {
+        expect(f.workflow.on).toStrictEqual({ workflow_run: { workflows: ["ci"], types: ["completed"] } });
+      } else {
+        expect(Object.keys(f.workflow.on ?? {}), f.name).not.toContain("workflow_run");
+        expect(f.text, f.name).not.toMatch(/workflow_run/);
+      }
     }
   });
 
-  test("permissions are read-only contents at both levels, script contract and overtaken adding only actions: read; no id-token", () => {
+  test("only the jobs reading runs, artifacts and PRs get additional read permissions; no id-token", () => {
     for (const f of FILES) {
       expect(f.workflow.permissions, f.name).toStrictEqual(READ_ONLY);
       for (const [name, body] of Object.entries(f.workflow.jobs)) {
         const readsActions =
           (f.name === "ci.yml" && name === "script-contract") ||
+          (f.name === "preview.yml" && name === "summary") ||
           (f.name === "deploy-public.yml" && name === "overtaken");
-        const expected = readsActions ? CONTRACT_PERMISSIONS : READ_ONLY;
+        const expected =
+          f.name === "preview.yml" && name === "preview"
+            ? { ...CONTRACT_PERMISSIONS, "pull-requests": "read" }
+            : readsActions
+              ? CONTRACT_PERMISSIONS
+              : READ_ONLY;
         expect(body.permissions, `${f.name} ${name}`).toStrictEqual(expected);
       }
       expect(f.text, f.name).not.toMatch(/id-token/);
@@ -582,7 +604,7 @@ describe("T10 only deploy-kit.yml may name kit-production", () => {
     }
   });
 
-  test("the only environment any public workflow names is public-production, on the deploy job", () => {
+  test("production and preview environments are confined to their own gates", () => {
     const named = FILES.filter((f) => f.name !== "deploy-kit.yml").flatMap((f) =>
       Object.entries(f.workflow.jobs).flatMap(([name, body]) => {
         const env = typeof body.environment === "string" ? body.environment : body.environment?.name;
@@ -592,6 +614,7 @@ describe("T10 only deploy-kit.yml may name kit-production", () => {
     expect(named).toEqual([
       "deploy-public.yml deploy public-production",
       "deploy-public.yml triggers public-production",
+      "preview.yml preview public-preview",
     ]);
   });
 });
@@ -1267,12 +1290,32 @@ describe("T10 the gate's private diagnostics never leave the runner (security-so
 
   test("artifact uploads in any workflow name only repository-relative build paths", () => {
     const uploads = allSteps().filter((s) => s.step.uses?.startsWith("actions/upload-artifact@"));
-    expect(uploads.map((s) => `${s.file} ${s.job}`)).toEqual(["deploy-public.yml build"]);
-    for (const { step } of uploads) {
-      expect(step.if).toBeUndefined();
+    expect(uploads.map((s) => `${s.file} ${s.job}`).sort(byName)).toEqual([
+      "ci.yml build",
+      "deploy-public.yml build",
+      "preview.yml lighthouse",
+    ]);
+    for (const { file, step } of uploads) {
+      if (file === "ci.yml") {
+        expect(step.if).toBe(
+          "github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor == github.repository_owner && github.base_ref == 'main'",
+        );
+        expect(step.with?.name).toBe("preview-site");
+        expect(withPaths(step)).toEqual(["apps/web/dist/client", "apps/web/dist/client.module-graph.json"]);
+      } else if (file === "preview.yml") {
+        expect(step.if).toBe(expr("!cancelled()"));
+        expect(step.with).toStrictEqual({
+          name: "preview-lighthouse",
+          path: ".lighthouseci/lhr-*.json",
+          "include-hidden-files": true,
+          "if-no-files-found": "error",
+          "retention-days": 3,
+        });
+      } else expect(step.if).toBeUndefined();
       for (const path of withPaths(step)) {
         expect(path).not.toMatch(TEMP);
-        expect(path).toMatch(/^apps\/web\/dist\/[\w.-]+$/);
+        if (file === "preview.yml") expect(path).toBe(".lighthouseci/lhr-*.json");
+        else expect(path).toMatch(/^apps\/web\/dist\/[\w.-]+$/);
       }
     }
   });
@@ -1296,7 +1339,7 @@ describe("T10 the gate's private diagnostics never leave the runner (security-so
     }
   });
 
-  test("in a job that runs the gate, only the download and the gate step name the temp folder", () => {
+  test("only the download, gate and preview smoke steps name the temp folder", () => {
     for (const { file: name, job: jobName, body } of gateJobs()) {
       for (const step of body.steps ?? []) {
         const where = `${name} ${jobName} ${step.uses ?? step.name ?? ""}`;
@@ -1305,8 +1348,10 @@ describe("T10 the gate's private diagnostics never leave the runner (security-so
             step.run?.trim() ?? "",
           );
         const isDownload = step.uses?.startsWith("actions/download-artifact@") === true;
-        if (isGate || isDownload) continue;
-        expect(paths(step, TEMP), where).toEqual([]);
+        if (name === "preview.yml" && jobName === "preview" && (step === body.steps?.[6] || step === body.steps?.[7])) {
+          expect(paths(step, TEMP)).toEqual(["run"]);
+        } else if (isGate || isDownload) continue;
+        else expect(paths(step, TEMP), where).toEqual([]);
       }
     }
   });
@@ -3149,6 +3194,13 @@ const COMMAND_LINES: Record<string, string[]> = {
     "bun install --frozen-lockfile --ignore-scripts",
     'bun run lighthouse --warn-speed-budgets live --base-url https://carryjournal.com --built lighthouse-artifact/public-site --shard="$SHARD"',
   ],
+  "preview.yml summary": ["bun install --frozen-lockfile --ignore-scripts", "bun run build"],
+  "preview.yml preview": [
+    "bun install --frozen-lockfile --ignore-scripts",
+    `node packages/deploy/src/bin.ts preview "${expr("runner.temp")}/preview/client"`,
+    `node packages/deploy/src/preview-smoke.ts "${expr("runner.temp")}/preview/client"`,
+  ],
+  "preview.yml lighthouse": ["bun install --frozen-lockfile --ignore-scripts"],
   "deploy-public.yml overtaken": [CHECK_OVERTAKEN],
   "deploy-public.yml triggers": [
     "bun install --frozen-lockfile --ignore-scripts",
@@ -3558,13 +3610,14 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
   const shape = (steps: readonly Step[]): (string | undefined)[] =>
     steps.map((s) => s.uses?.replace(/@[0-9a-f]{40}$/, "") ?? s.run?.trim());
 
-  test("no ci.yml job uploads or downloads an artifact", () => {
+  test("CI has only the build's preview upload and no downloads", () => {
     const steps = allSteps().filter((s) => s.file === "ci.yml");
-    expect(steps.length).toBeGreaterThan(0);
-    for (const { job: name, step } of steps) {
-      expect(step.uses ?? "", name).not.toMatch(/^actions\/(?:upload|download)-artifact@/);
-    }
-    expect(file("ci.yml").text).not.toMatch(/upload-artifact|download-artifact/);
+    expect(
+      steps
+        .filter((s) => /^actions\/(?:upload|download)-artifact@/.test(s.step.uses ?? ""))
+        .map((s) => [s.job, s.step.with?.name]),
+    ).toEqual([["build", "preview-site"]]);
+    expect(file("ci.yml").text.match(/upload-artifact|download-artifact/g)).toEqual(["upload-artifact"]);
   });
 
   test("the static checks job type-checks and lints, and nothing else", () => {
@@ -3572,7 +3625,7 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
     expect(job("ci.yml", "static-checks").needs).toBeUndefined();
   });
 
-  test("the build job keeps every build check and uploads nothing", () => {
+  test("the build job keeps every build check and uploads only after the gate", () => {
     expect(shape(job("ci.yml", "build").steps ?? [])).toEqual([
       ...SETUP,
       "bun run build",
@@ -3580,6 +3633,7 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
       "bun run size",
       "bun run copy-check",
       "node packages/deploy/src/bin.ts check apps/web/dist/client",
+      "actions/upload-artifact",
       photoStep("ci.yml", "build").run?.trim(),
     ]);
     expect(job("ci.yml", "build").needs).toBeUndefined();
@@ -3799,4 +3853,199 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
     expect(tracked.status).toBe(0);
     expect(tracked.stdout).toBe("");
   });
+});
+
+test("preview runs main's gate on only the successful owner PR's CI artifact", () => {
+  const workflow = file("preview.yml").workflow;
+  expect(Object.keys(workflow.jobs).sort(byName)).toEqual(["lighthouse", "preview", "summary"]);
+  const preview = job("preview.yml", "preview");
+  const summary = job("preview.yml", "summary");
+  expect(summary.environment).toBeUndefined();
+  expect(summary.steps?.[5]?.id).toBe("details");
+  expect(summary.steps?.[5]?.env?.GH_TOKEN).toBe(expr("github.token"));
+  expect(summary.steps?.[0]?.with).toStrictEqual({ ref: expr("github.sha"), "persist-credentials": false });
+  expect(preview.needs).toBe("summary");
+  expect(preview.if).toBeUndefined();
+  expect(summary.if?.trim().split(" && ")).toEqual([
+    "github.ref == 'refs/heads/main'",
+    "github.event.workflow_run.event == 'pull_request'",
+    "github.event.workflow_run.path == '.github/workflows/ci.yml'",
+    "github.event.workflow_run.conclusion == 'success'",
+    "github.event.workflow_run.head_repository.full_name == github.repository",
+    "github.event.workflow_run.actor.login == github.repository_owner",
+    "github.event.workflow_run.pull_requests[0].base.ref == 'main'",
+    "github.event.workflow_run.pull_requests[0].head.repo.id == github.event.repository.id",
+    "github.event.workflow_run.pull_requests[0].head.sha == github.event.workflow_run.head_sha",
+  ]);
+  const steps = preview.steps ?? [];
+  expect(steps.map((s) => s.uses?.split("@")[0] ?? s.id ?? "run")).toEqual([
+    "actions/checkout",
+    "actions/setup-node",
+    "oven-sh/setup-bun",
+    "run",
+    "actions/download-artifact",
+    "current",
+    "run",
+    "smoke",
+  ]);
+  expect(steps[0]?.with).toStrictEqual({ ref: expr("github.sha"), "persist-credentials": false });
+  expect(steps[3]?.run).toBe("bun install --frozen-lockfile --ignore-scripts");
+  expect(steps[4]?.with).toStrictEqual({
+    "artifact-ids": expr("needs.summary.outputs.artifact"),
+    "merge-multiple": true,
+    path: `${expr("runner.temp")}/preview`,
+    "digest-mismatch": "error",
+    "github-token": expr("github.token"),
+    "run-id": expr("github.event.workflow_run.id"),
+  });
+  expect(steps[5]?.env).toStrictEqual({
+    GH_TOKEN: expr("github.token"),
+    PR: expr("github.event.workflow_run.pull_requests[0].number"),
+    HEAD_SHA: expr("github.event.workflow_run.head_sha"),
+  });
+  expect(steps[5]?.if).toBeUndefined();
+  expect(steps[5]).not.toHaveProperty("continue-on-error");
+  expect(steps[6]?.run).toBe(`node packages/deploy/src/bin.ts preview "${expr("runner.temp")}/preview/client"`);
+  expect(steps[6]?.env).toStrictEqual({
+    CLOUDFLARE_API_TOKEN: expr("secrets.PREVIEW_API_TOKEN"),
+    CLOUDFLARE_ACCOUNT_ID: expr("vars.PREVIEW_ACCOUNT_ID"),
+    PREVIEW_SUBDOMAIN: expr("vars.PREVIEW_SUBDOMAIN"),
+  });
+  expect(steps[7]?.run?.trim()).toBe(
+    `node packages/deploy/src/preview-smoke.ts "${expr("runner.temp")}/preview/client"\necho "origin=https://carry-journal-preview.$PREVIEW_SUBDOMAIN.workers.dev" >> "$GITHUB_OUTPUT"`,
+  );
+  expect(steps[7]?.env).toStrictEqual({
+    PREVIEW_SUBDOMAIN: expr("vars.PREVIEW_SUBDOMAIN"),
+    MAIN_REDIRECTS: expr("fromJSON(needs.summary.outputs.redirects)"),
+  });
+  expect(job("preview.yml", "lighthouse").needs).toBe("preview");
+});
+
+test("a closed, retargeted or superseded PR cannot deploy after approval", () => {
+  const guard = job("preview.yml", "preview").steps?.find((step) => step.id === "current");
+  if (!guard) throw new Error("missing live PR guard");
+  const dir = tempDir();
+  try {
+    writeFileSync(
+      join(dir.root, "curl"),
+      '#!/bin/sh\ncase "$*" in *"Authorization: Bearer synthetic"*) echo "$REPLY_JSON";; *) exit 1;; esac\n',
+      { mode: 0o755 },
+    );
+    const check = (state: string, sha: string, ref = "main") =>
+      runStep(
+        guard,
+        dir.root,
+        {
+          GH_TOKEN: "synthetic",
+          PR: "252",
+          HEAD_SHA: "a".repeat(40),
+          GITHUB_REPOSITORY: "example/repo",
+          GITHUB_API_URL: "https://example.com",
+          REPLY_JSON: JSON.stringify({ state, head: { sha }, base: { ref } }),
+        },
+        `${dir.root}:${process.env.PATH}`,
+      ).status;
+    expect(check("open", "a".repeat(40))).toBe(0);
+    expect(check("open", "a".repeat(40), "other")).not.toBe(0);
+    expect(check("closed", "a".repeat(40))).not.toBe(0);
+    expect(check("open", "b".repeat(40))).not.toBe(0);
+  } finally {
+    dir.cleanup();
+  }
+});
+
+test("approval identifies one immutable CI artifact and main's redirect baseline", () => {
+  const details = job("preview.yml", "summary").steps?.find((step) => step.id === "details");
+  if (!details) throw new Error("missing preview summary");
+  const dir = tempDir();
+  try {
+    const output = join(dir.root, "output");
+    const summary = join(dir.root, "summary");
+    const digest = `sha256:${"a".repeat(64)}`;
+    const artifact = { name: "preview-site", id: 42, digest, expired: false };
+    writeFileSync(
+      join(dir.root, "curl"),
+      '#!/bin/sh\ncase "$*" in *"Authorization: Bearer synthetic"*) echo "$REPLY_JSON";; *) exit 1;; esac\n',
+      { mode: 0o755 },
+    );
+    mkdirSync(join(dir.root, "apps/web/dist/client"), { recursive: true });
+    const rules = join(dir.root, "apps/web/dist/client/_redirects");
+    writeFileSync(rules, "");
+    const report = (artifacts: unknown[]) =>
+      runStep(
+        details,
+        dir.root,
+        {
+          GH_TOKEN: "synthetic",
+          PR: "252",
+          HEAD_SHA: "b".repeat(40),
+          CI_RUN: "123",
+          GITHUB_API_URL: "https://example.org",
+          GITHUB_SERVER_URL: "https://example.com",
+          GITHUB_REPOSITORY: "example/repo",
+          GITHUB_STEP_SUMMARY: summary,
+          GITHUB_OUTPUT: output,
+          REPLY_JSON: JSON.stringify({ total_count: artifacts.length, artifacts }),
+        },
+        `${dir.root}:${process.env.PATH}`,
+      ).status;
+    expect(report([])).not.toBe(0);
+    expect(report([artifact, artifact])).not.toBe(0);
+    expect(report([{ ...artifact, expired: true }])).not.toBe(0);
+    expect(report([artifact])).toBe(0);
+    const text = readFileSync(summary, "utf8");
+    for (const value of [
+      "#252",
+      "b".repeat(40),
+      "https://example.com/example/repo/actions/runs/123",
+      digest,
+      "Main defines no short-address redirects",
+    ])
+      expect(text).toContain(value);
+    expect(readFileSync(output, "utf8")).toBe('artifact=42\nredirects=""\n');
+    writeFileSync(rules, "/packs /bags 302\n");
+    expect(report([artifact])).toBe(0);
+    expect(readFileSync(output, "utf8")).toContain('redirects="/packs /bags 302\\n"');
+  } finally {
+    dir.cleanup();
+  }
+});
+
+test("a failed preview Lighthouse collection fails the step", () => {
+  const step = job("preview.yml", "lighthouse").steps?.find((s) => s.run?.includes("lhci collect"));
+  if (!step) throw new Error("missing preview Lighthouse");
+  expect(step).not.toHaveProperty("continue-on-error");
+  const dir = tempDir();
+  try {
+    mkdirSync(join(dir.root, "node_modules/.bin"), { recursive: true });
+    writeFileSync(join(dir.root, "node_modules/.bin/lhci"), "#!/bin/sh\nexit 17\n", { mode: 0o755 });
+    expect(
+      runStep(step, dir.root, { ORIGIN: "https://example.org", GITHUB_STEP_SUMMARY: join(dir.root, "summary") }).status,
+    ).toBe(17);
+  } finally {
+    dir.cleanup();
+  }
+});
+
+test("preview Lighthouse rejects runtime errors and missing scores even when collection exits zero", () => {
+  const step = job("preview.yml", "lighthouse").steps?.find((s) => s.run?.includes("lhci collect"));
+  if (!step) throw new Error("missing preview Lighthouse");
+  const dir = tempDir();
+  try {
+    mkdirSync(join(dir.root, "node_modules/.bin"), { recursive: true });
+    writeFileSync(join(dir.root, "node_modules/.bin/lhci"), "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+    mkdirSync(join(dir.root, ".lighthouseci"));
+    const summary = join(dir.root, "summary");
+    const collect = (report: unknown) => {
+      writeFileSync(join(dir.root, ".lighthouseci/lhr-preview.json"), JSON.stringify(report));
+      return runStep(step, dir.root, { ORIGIN: "https://example.org", GITHUB_STEP_SUMMARY: summary }).status;
+    };
+    const categories = { performance: { score: 0.97 } };
+    expect(collect({ categories, runtimeError: { code: "NO_FCP" } })).not.toBe(0);
+    expect(collect({ categories: { performance: { score: null } } })).not.toBe(0);
+    expect(collect({ categories })).toBe(0);
+    expect(readFileSync(summary, "utf8")).toBe("performance 97\n");
+  } finally {
+    dir.cleanup();
+  }
 });
