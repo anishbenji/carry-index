@@ -1895,7 +1895,6 @@ describe("readPublicExport reads data/ and drawings/ only through the guarded re
 });
 
 const approved: Record<string, { versions: string[]; comparison?: string }> = {
-  "able-carry/able-carry-core-sling-plus": { versions: ["able-carry-core-sling-plus-ultra-200x"] },
   "aer/aer-city-pack-2": { versions: ["city-pack-2-ultra"] },
   "aer/aer-city-pack-pro-2-20l": { versions: ["city-pack-pro-2-ultra-20l"] },
   "aer/aer-city-pack-pro-2-24l": {
