@@ -1919,6 +1919,7 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "matador/matador-edx": {
     versions: ["matador-x-carryology-edx-ultra-backpack"],
   },
+  "mission-workshop/mission-workshop-meridian-ls": { versions: ["meridian-ls-28l-vx21"] },
   "tortuga/tortuga-superlite-backpack": { versions: ["superlite-backpack"] },
   "tortuga/tortuga-superlite-daily": { versions: ["superlite-daily"] },
   "ula-equipment/ula-cicada-22l": {

@@ -603,3 +603,22 @@ canvas-p400-wax-c4x:
     basis: page
     method: Public collaboration release page
     fields: [name_as_written]
+x-pac-vx21:
+  name: X-Pac VX21
+  maker: Dimension-Polyant
+  family: X-Pac
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Not sold as a UHMWPE fabric.
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: VX21 is outside the UHMWPE section.
+  note: Dimension-Polyant lists VX21 as 60% nylon and 40% polyester. Mission Workshop names VX21 on the Meridian LS product page.
+  checks:
+  - date: '2026-12-16'
+    source: x-pac-vx21
+    basis: page
+    method: Dimension-Polyant VX21 product page.
+    fields:
+    - note

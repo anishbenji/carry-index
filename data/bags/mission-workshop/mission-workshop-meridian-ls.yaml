@@ -1,0 +1,157 @@
+model:
+  id: mission-workshop-meridian-ls
+  brand: mission-workshop
+  collab: landspeeder
+  label: Meridian LS 28L
+  family: Meridian
+  category: backpack
+  carry_modes: [backpack_straps]
+  use: [edc, travel]
+  build_class: structured
+  drawings:
+  - file: drawings/mission-workshop-meridian-ls/sketch/mission-workshop-meridian-ls-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/mission-workshop-meridian-ls/sketch/mission-workshop-meridian-ls-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/mission-workshop-meridian-ls/sketch/mission-workshop-meridian-ls-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/mission-workshop-meridian-ls/sketch/mission-workshop-meridian-ls-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: A modular pack for daily carry and travel, with room for a Folio on the front and pouches on the sides.
+    basis: ours
+    decided: '2026-12-16'
+    source: mission-workshop-meridian-ls
+variants:
+- id: meridian-ls-28l-vx21
+  name: Meridian LS
+  page: mission-workshop-meridian-ls
+  link:
+    url: https://missionworkshop.com/products/meridian-ls
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell: [x-pac-vx21]
+    shell_as_written: Dimension Polyant VX21 Shell
+    lining: TPU-coated ripstop
+  volume_l: 28
+  weight_g: 1240
+  dims_cm: {h: 48.3, w: 30.5, d: 20.3}
+  as_written:
+    weight: 'Solo Pack Weight : 2.74 lbs / 1.24 kg'
+    dims: 'Exterior Dimensions 19"H x 12"W x 8"D'
+    volume: 'Internal Volume : 28 liters'
+    laptop: Top Entry Laptop Sleeve
+  units:
+    weight:
+      metric: {g: 1240, from: maker}
+      imperial: {lb: 2.74, from: maker}
+    dims:
+      metric: {cm: [48.3, 30.5, 20.3], from: converted}
+      imperial: {in: [19, 12, 8], from: maker}
+  opening: Full clamshell
+  price: {amount: 425, currency: USD, seller: mission-workshop}
+  made_in: USA
+  warranty: Mission Workshop covers defects in materials and workmanship.
+  colourways:
+  - {name: Olive, shell: x-pac-vx21}
+  - {name: Coyote, shell: x-pac-vx21}
+  - {name: Black, shell: x-pac-vx21}
+  notes:
+    weight_g: The weight is for the pack alone.
+  checks:
+  - date: '2026-12-11'
+    source: mission-workshop-meridian-ls
+    basis: page
+    method: Maker product description and specification panel.
+    fields: [opening]
+  - date: '2026-12-16'
+    source: mission-workshop-meridian-ls
+    basis: page
+    method: US product page in the first-wave source check.
+    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, made_in, laptop, price]
+  - date: '2026-12-16'
+    source: landspeeder-meridian-ls
+    basis: page
+    method: LandSpeeder product listing.
+    fields: [volume_l, weight_g, dims_cm, price, colourways, fabric.shell]
+  - date: '2026-12-11'
+    source: mission-workshop-meridian-ls-options
+    note: The US options endpoint returned HTTP 429 on 16 Dec 2026.
+    basis: page
+    method: US product data and VX21 suffixes on the colour codes.
+    fields: [colourways, fabric.shell]
+  - date: '2026-12-16'
+    source: mission-workshop-meridian-ls-launch
+    basis: page
+    method: Mission Workshop launch email archived by Milled.
+    fields: [fabric.lining]
+  - date: '2026-12-16'
+    source: mission-workshop-guarantee
+    basis: page
+    method: Mission Workshop guarantee terms.
+    fields: [warranty]
+  card:
+    opens:
+      value: clamshell
+      words: Full clamshell
+      basis: page
+      source: mission-workshop-meridian-ls
+      read: '2026-12-11'
+      quote: A full clamshell opening
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: mission-workshop-meridian-ls
+      read: '2026-12-11'
+      quote: Luggage Handle Passthrough
+features:
+- id: meridian-ls-laptop
+  text: The laptop sleeve opens at the top.
+  scope: design
+  sources: [mission-workshop-meridian-ls]
+  applies_to: [meridian-ls-28l-vx21]
+  status: approved
+  checked: Mission Workshop product description, 11 Dec 2026. Approved on 16 Dec 2026.
+- id: meridian-ls-modules
+  text: The Folio attaches to the front. Each side takes a LandSpeeder module.
+  scope: design
+  sources: [mission-workshop-meridian-ls]
+  applies_to: [meridian-ls-28l-vx21]
+  status: approved
+  checked: Mission Workshop product description, 11 Dec 2026. Approved on 16 Dec 2026.
+- id: meridian-ls-luggage
+  text: The pack slides over a suitcase handle.
+  scope: design
+  sources: [mission-workshop-meridian-ls]
+  applies_to: [meridian-ls-28l-vx21]
+  status: approved
+  checked: Mission Workshop product description, 11 Dec 2026. Approved on 16 Dec 2026.
+claims: []
