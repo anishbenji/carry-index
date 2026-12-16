@@ -142,11 +142,11 @@ SectionHiker found woven nylon quieter than a laminate *(reviewer)* [^34]. On 5 
 
 ### X-Pac and ECOPAK
 
-VX21 and EPX200 are waterproof fabrics that hold their shape. On 23 Oct 2026, Extremtextil listed VX21 at €38.90 and EPX200 at €33.40 a metre [^48][^49]. They also crinkle, stay stiff, crease for good and, as glued laminates, can delaminate [^28][^50][^51]. [X-Pac](/fabrics/x-pac) · [ECOPAK](/fabrics/ecopak)
+VX21 and EPX200 are waterproof fabrics that hold their shape. Extremtextil sells both by the metre [^48][^49]. They also crinkle, stay stiff, crease for good and, as glued laminates, can delaminate [^28][^50][^51]. [X-Pac](/fabrics/x-pac) · [ECOPAK](/fabrics/ecopak)
 
 ### ULTRA
 
-See the published [warp tear](#tear) and [abrasion](#abrasion) figures. On 23 Oct 2026, Extremtextil listed ULTRA 200X at €67.90 a metre [^13]. ULTRA is stiff and rustles [^34]. High heat can damage its UHMWPE fibre [^52]. On 23 Oct 2026, Challenge listed higher weights than the shops [^11][^13]. [ULTRA](/fabrics/ultra)
+See the published [warp tear](#tear) and [abrasion](#abrasion) figures. Extremtextil sells ULTRA 200X by the metre [^13]. ULTRA is stiff and rustles [^34]. High heat can damage its UHMWPE fibre [^52]. On 23 Oct 2026, Challenge listed higher weights than the shops [^11][^13]. [ULTRA](/fabrics/ultra)
 
 ### DCF
 
