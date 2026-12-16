@@ -12,6 +12,69 @@ when that release's production deploy step finished. A release that changes noth
 Changes merged since the last release are described in [docs/changes/](docs/changes/), one file per change, until
 the release that deploys them lists them here.
 
+## [2026.12.16.9] - 2026-12-16
+
+Deployed 16:26 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49779971900/attempts/1)).
+
+No change to the site. Bag pages now share a fixed set of inline stylesheets so the Content Security Policy header no longer grows with each new bag.
+
+## [2026.12.16.8] - 2026-12-16
+
+Deployed 16:23 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49779534416/attempts/1)).
+
+### Fixed
+
+- The ULTRA note's Pa'lante Packs source now links to an archived copy; the original page no longer exists.
+
+## [2026.12.16.7] - 2026-12-16
+
+Deployed 15:57 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49774912619/attempts/1)).
+
+Test samples and the writing guide's example no longer use stock wording (D374, D377).
+
+### Changed
+
+- Fabric notes no longer list per-metre or per-yard prices; they name the shops and what each sells.
+- The comparison page gives a rough guide to relative fabric costs.
+
+## [2026.12.16.6] - 2026-12-16
+
+Deployed 15:46 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49772662253/attempts/1)).
+
+### Changed
+
+- Removed stock updates and retail forecasts from six fabric notes.
+
+## [2026.12.16.5] - 2026-12-16
+
+Deployed 15:41 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49771841879/attempts/1)).
+
+### Changed
+
+- Photo descriptions for the ULA Cicada 22L and Dragonfly 30L give more detail about pockets, straps and how the bags sit on a suitcase.
+
+## [2026.12.16.4] - 2026-12-16
+
+Deployed 15:26 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49769138194/attempts/1)).
+
+### Fixed
+
+- The ULA Dragonfly 36L now shows the removable logo patch on the Standard version and the luggage sleeve and hidden pocket on the Pass Thru version.
+- A bag with no hip belt now shows a cross in its checklist instead of "No".
+
+## [2026.12.16.3] - 2026-12-16
+
+Deployed 14:39 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49760366273/attempts/1)).
+
+Records release 2026.12.16.2 in the changelog.
+
+A synthetic sling and pouch now test the directory, bag pages and sharing cards.
+
+### Fixed
+
+- The Evergoods CIVIC Travel Bag 26L checklist now shows that it has no hip belt.
+- Review labels now spell CORDURA in capitals.
+
 ## [2026.12.16.2] - 2026-12-16
 
 Deployed 13:09 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49745503494/attempts/1)).
@@ -1804,7 +1867,14 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[Unreleased]: https://github.com/anishbenji/carry-index/compare/be59122...main
+[Unreleased]: https://github.com/anishbenji/carry-index/compare/4da7a01...main
+[2026.12.16.9]: https://github.com/anishbenji/carry-index/compare/61493f1...4da7a01
+[2026.12.16.8]: https://github.com/anishbenji/carry-index/compare/842bd9b...61493f1
+[2026.12.16.7]: https://github.com/anishbenji/carry-index/compare/a0335e3...842bd9b
+[2026.12.16.6]: https://github.com/anishbenji/carry-index/compare/9340a01...a0335e3
+[2026.12.16.5]: https://github.com/anishbenji/carry-index/compare/9ccb84c...9340a01
+[2026.12.16.4]: https://github.com/anishbenji/carry-index/compare/f89f0c3...9ccb84c
+[2026.12.16.3]: https://github.com/anishbenji/carry-index/compare/be59122...f89f0c3
 [2026.12.16.2]: https://github.com/anishbenji/carry-index/compare/da3587f...be59122
 [2026.12.16.1]: https://github.com/anishbenji/carry-index/compare/d638d72...da3587f
 [2026.12.15.13]: https://github.com/anishbenji/carry-index/compare/dc5dcfe...d638d72
