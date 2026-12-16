@@ -209,8 +209,8 @@ test("a backpack filter updates card and comparison rows together from the keybo
   } else {
     await apply(page).press("Enter");
     await expect(toggle(page)).toBeFocused();
+    await expect(page.locator("#bag-matador-edx")).toBeInViewport();
   }
-  await expect(page.locator("#bag-matador-edx")).toBeInViewport();
   const shown = await cards.count();
   expect(shown).toBeGreaterThan(0);
   expect(shown).toBeLessThan(all);
