@@ -76,7 +76,7 @@ for (const action of ["load", "error", "nearby", "jump", "filter", "sort", "fall
         else await expect(list.locator("li").first()).not.toHaveId(first.slice(1));
       } else blocked.resolve();
       // Sorted, a split list may move that card to another page: the card now second waited too.
-      const shown = action === "sort" ? list.locator("li").nth(1).locator(".draw img") : images;
+      const shown = action === "sort" ? list.locator(":scope > li").nth(1).locator(".draw img") : images;
       await expect(shown.first()).toBeVisible();
     } finally {
       blocked.resolve();
