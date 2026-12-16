@@ -399,6 +399,9 @@ export function placeNames(
       ),
     ),
   ];
+  // A leader leaves its dot's reserved box, so placed leaders and placed names are kept apart both ways.
+  const leaders: Box[] = [];
+  const labelBoxes: Box[] = [];
   const order = names
     .map((name, index) => ({ ...name, index }))
     .sort((a, b) => b.text.length - a.text.length || (a.model < b.model ? -1 : 1));
@@ -421,8 +424,18 @@ export function placeNames(
             )
               continue;
             const label: LabelSpec = { text, x, y, anchor: side === 1 ? "start" : "end" };
+            const leader = leaderLine(dot, label);
+            const line = leader && {
+              x: Math.min(leader.x1, leader.x2),
+              y: Math.min(leader.y1, leader.y2),
+              w: Math.abs(leader.x2 - leader.x1),
+              h: Math.abs(leader.y2 - leader.y1),
+            };
+            if (leaders.some((b) => hit(box, b)) || (line && labelBoxes.some((b) => hit(line, b)))) continue;
             occupied.push(box);
-            return { ...label, model, box, leader: leaderLine(dot, label) };
+            labelBoxes.push(box);
+            if (line) leaders.push(line);
+            return { ...label, model, box, leader };
           }
         }
       }

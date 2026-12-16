@@ -161,6 +161,26 @@ describe("placeNames", () => {
     ).toBe(true);
   });
 
+  it("keeps every name clear of the other names' leader lines in a tight cluster", () => {
+    const cluster = Array.from({ length: 6 }, (_, i) => ({ x: 400 + (i % 2) * 6, y: 200 + i * 6, r: 6 }));
+    const named = cluster.map((dot, i) => ({ model: `m${i}`, text: `Example Pack ${"X".repeat(i)}`, dot }));
+    const labels = placeNames(named, cluster, [], geometry);
+    if (!labels) throw new Error("expected the cluster's names placed");
+    const leaders = labels.flatMap((label, i) => (label.leader ? [{ i, ...label.leader }] : []));
+    expect(leaders.length).toBeGreaterThan(1);
+    const crossings = labels.flatMap(({ box }, i) =>
+      leaders.filter(
+        (s) =>
+          s.i !== i &&
+          box.x < Math.max(s.x1, s.x2) &&
+          Math.min(s.x1, s.x2) < box.x + box.w &&
+          box.y < Math.max(s.y1, s.y2) &&
+          Math.min(s.y1, s.y2) < box.y + box.h,
+      ),
+    );
+    expect(crossings).toEqual([]);
+  });
+
   it("reserves the same places for tied names in either listing order", () => {
     const tied = names.map((n) => ({ ...n, text: "Travel Pack", dot: left }));
     const forward = placeNames(tied, [left], [], geometry);
