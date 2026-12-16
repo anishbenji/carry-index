@@ -238,6 +238,7 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   dfly: ["front", "back"],
   dfly36: ["back"], // 6.1 % since the redraw of Dec 2026.
   edx: ["back"], // 5.4 % since the redraw of Dec 2026.
+  "mission-workshop-meridian-ls": ["front"], // 3.2 %.
   mmtm: ["back"], // 2.2 %, with the bag on 7 Dec 2026.
   slited: ["front", "back"], // 1.7 % and 5.0 % since the redraw of Dec 2026.
   tp4: ["front"],
