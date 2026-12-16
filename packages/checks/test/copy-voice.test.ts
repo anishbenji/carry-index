@@ -170,7 +170,7 @@ describe("findProcessVoice: research and selection narration in body text fails"
     ["I cannot locate the patent.", "I cannot locate"],
     ["I found no owner reports.", "I found no"],
     ["I found nothing on noise.", "I found nothing"],
-    ["Most were sold out when I checked.", "when I checked"],
+    ["Most were seam-sealed when I checked.", "when I checked"],
     ["My search wasn't exhaustive.", "My search"],
     ["The list is not exhaustive.", "not exhaustive"],
     ['So treat that as "not found".', 'treat that as "not found'],
@@ -206,7 +206,7 @@ describe("findProcessVoice: research and selection narration in body text fails"
     ["Figures on this page come from data sheets.", "Figures on this page come from"],
     ["I opened each one on 23 Oct 2026.", "I opened each"],
     ["I checked every source again.", "I checked every"],
-    ["It was sold out on 23 October 2026.", "23 October 2026"],
+    ["It was relaunched on 23 October 2026.", "23 October 2026"],
     ["Avient bought it on 1 September 2022.", "1 September 2022"],
     ["Every number was checked against the cited sources.", "Every number was checked against"],
     ["Every figure was checked against its data sheet.", "Every figure was checked against"],
@@ -294,12 +294,12 @@ describe("findProcessVoice: research and selection narration in body text fails"
   });
 
   it("reports the matched phrase and the sentence it sits in, not the whole paragraph", () => {
-    const html = page("<p>Spot clean only. Most were sold out when I checked, at $26 a yard. Prices change.</p>");
+    const html = page("<p>Spot clean only. Most were seam-sealed when I checked, at the hem. Care varies.</p>");
     expect(findProcessVoice(html)).toEqual([
       {
         rule: "when-i-checked",
         phrase: "when I checked",
-        sentence: "Most were sold out when I checked, at $26 a yard.",
+        sentence: "Most were seam-sealed when I checked, at the hem.",
       },
     ]);
   });
@@ -364,7 +364,7 @@ describe("findProcessVoice: research and selection narration in body text fails"
 
   it("leaves plain statements of fact alone", () => {
     const html = page(
-      "<p>Challenge's FAQ gives no care guidance. Most colours were sold out on 23 Oct 2026. Owner reviews agree " +
+      "<p>Challenge's FAQ gives no care guidance. The maker added a 40L size on 23 Oct 2026. Owner reviews agree " +
         "the strap is short. The cleft outline shows. My calculation, not the maker's. Only X is shown in grey. " +
         "The sources are listed below. I opened the bag on 4 May 2026. The figures come from Challenge [^1]. " +
         "Every figure on this page links to one of these. Dates are the page's own where it shows one. " +
