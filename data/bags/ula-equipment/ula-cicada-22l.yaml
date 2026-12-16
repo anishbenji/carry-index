@@ -88,9 +88,9 @@ model:
       avif_large: "5f72c835770f60ef7bac0e601412c8276aa91cdc0a760499f8b3dab551a07958"
       webp_large: "287134b85d8d446c786be78970df2452e4a4e45afb7b95347f007991645660c9"
   - file: "ula-equipment/u-uce-3"
-    caption: "White bottle in the side pocket below a small loop"
+    caption: "White bottle in the mesh side pocket"
     versions: ["ultra-cicada-ewp"]
-    alt: "White bottle in the side pocket below a small loop"
+    alt: "White bottle in the mesh side pocket"
     credit_text: "ULA Equipment"
     source_page: "https://www.ula-equipment.com/product/ultra-cicada-ewp/"
     widths: [640,1000]
@@ -127,9 +127,9 @@ model:
       avif_large: "dfd814addb54352bef6fe9b9eb8951c7e767bded01b6d9a7ceb2b14901452b2c"
       webp_large: "82af68d10c1ed24d2ea6df933109a2386a51035239552ac49dc0c333728a5fd8"
   - file: "ula-equipment/u-uce-6"
-    caption: "Cicada EWP open flat with a dark back sleeve and mesh divider"
+    caption: "Cicada EWP open flat with a dark back sleeve and mesh pockets"
     versions: ["ultra-cicada-ewp"]
-    alt: "Cicada EWP open flat with a dark back sleeve and mesh divider"
+    alt: "Cicada EWP open flat with a dark back sleeve and mesh pockets"
     credit_text: "ULA Equipment"
     source_page: "https://www.ula-equipment.com/product/ultra-cicada-ewp/"
     widths: [640,1000]
@@ -231,9 +231,9 @@ model:
       avif_large: "085762c87a30cbb60fa167e68cfd5058db2a9f683335d5b834c1ea5f33203f08"
       webp_large: "6bdbd9e5010ea5e5f3377d7774a7b6f045040159146d7ed38bfc175279ba8785"
   - file: "ula-equipment/u-uc-6"
-    caption: "Cicada open flat with bottles in both interior side pockets and a mesh divider"
+    caption: "Cicada open flat with bottles in both interior side pockets and mesh pockets"
     versions: ["ultra-cicada"]
-    alt: "Cicada open flat with bottles in both interior side pockets and a mesh divider"
+    alt: "Cicada open flat with bottles in both interior side pockets and mesh pockets"
     credit_text: "ULA Equipment"
     source_page: "https://www.ula-equipment.com/product/ultra-cicada/"
     widths: [640,1000]
