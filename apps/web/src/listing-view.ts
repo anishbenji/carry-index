@@ -366,6 +366,14 @@ export const FAMILIES: readonly {
     styles: [],
     families: ["X-Pac"],
   },
+  {
+    name: "Nylon",
+    ...noteLink("nylon", "#types"),
+    text: "Bag nylon is nylon 6 or nylon 6,6, woven as packcloth, ripstop, CORDURA or ballistic, or as a maker's own fabric. Most have a coating on the back to keep water out.",
+    fabric: "nylon",
+    styles: [],
+    families: ["nylon"],
+  },
 ];
 
 /** D332 sends readers to the full list, even when the card links to a section about one grade. */
