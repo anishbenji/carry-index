@@ -644,6 +644,7 @@ describe("contentPages", () => {
       "fabrics/ultra.html",
       "fabrics/graflyte.html",
       "fabrics/dcf.html",
+      "fabrics/canvas.html",
       "fabrics/compare.html",
       "glossary.html",
       "learn.html",

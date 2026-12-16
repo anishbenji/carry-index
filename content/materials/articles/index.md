@@ -10,9 +10,9 @@ A fabric's construction shapes how it behaves. Textile standards treat coated an
 
 ### Woven and coated
 
-A weave with a PU, TPU or silicone coating on the back. Most nylon and polyester bags, and woven UHMWPE such as Venom.
+A weave with a PU, TPU or silicone coating on the back, or a wax finish through the cloth. Most nylon and polyester bags, woven UHMWPE such as Venom, and waxed cotton canvas.
 
-Read more: [Nylon](/fabrics/nylon), [Polyester](/fabrics/polyester), [Venom](/fabrics/uhmwpe#myog).
+Read more: [Nylon](/fabrics/nylon), [Polyester](/fabrics/polyester), [Venom](/fabrics/uhmwpe#myog), [Canvas](/fabrics/canvas).
 
 ### Laminated
 
