@@ -2,7 +2,7 @@ import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 import type { PublicCatalogue } from "@cj/schema";
 import { pagePath, SITE_ORIGIN } from "../src/content-routes.ts";
 import { mainListings } from "../src/directory.ts";
-import { drawingScales } from "../src/drawing-scale.ts";
+import { bagLayout, drawingScales } from "../src/drawing-scale.ts";
 import type { DrawingSet } from "../src/drawings.ts";
 import { bagAlignCss } from "../src/drawings.ts";
 import { LANDING_DESCRIPTION } from "../src/landing.ts";
@@ -379,6 +379,24 @@ function withoutFlagBlocks(css: string, flag: string, what: string, keepRules = 
 }
 
 /**
+ * Two blocks of the bag sheet only some bag pages use, each inside `@supports (--<flag>: 1) { … }`: a wide bag's three
+ * rows of drawings (`wide-bag`, D395, `src/bag.css`), and the phone zooms of a drawing panel without photos (`solo-draw`,
+ * `src/gallery.css`). A page keeps a block, unmarked, only when it draws one (`bagLayout` says the bag is wide, or the
+ * bag has no photos); every other page's sheet goes without, so the backpack pages near their 14 kB budget do not carry
+ * them. A page that draws one on a sheet without it fails the build (`assembleSite`). Throws on a block that does not
+ * close.
+ */
+export function withBagBlocks(css: string, keep: { wide: boolean; solo: boolean }): string {
+  return BAG_BLOCKS.reduce((sheet, { flag, key }) => withoutFlagBlocks(sheet, flag, flag, keep[key]), css);
+}
+
+/** The bag sheet's optional blocks (`withBagBlocks`): each one's flag, and the class a page that needs it draws. */
+export const BAG_BLOCKS = [
+  { flag: "wide-bag", cls: "wide-bag", key: "wide" },
+  { flag: "solo-draw", cls: "solo", key: "solo" },
+] as const;
+
+/**
  * Whether a page's body uses any of the note extras: an element they style (`figure`, `code`) or one of their classes
  * (`glance`, `note`, `figs`). `src/notes.css` lists the same names beside the block.
  */
@@ -534,6 +552,11 @@ export function assembleSite(options: {
   listingScriptSrc?: string;
   /** The hashed font file the stylesheets name; with it the policy allows same-origin fonts (ADR-0050). */
   fontHref?: string;
+  /**
+   * Tests only: build bag pages without a bag sheet (`bagCss`), on the shared one. A build with bag pages and no bag
+   * sheet stops otherwise, since its pages would draw classes (`BAG_BLOCKS`) no rule of theirs serves.
+   */
+  testWithoutBagSheet?: true;
 }): { files: Map<string, string>; policy: string; served: Map<string, string> } {
   if (options.fontHref !== undefined && !ALLOWED_FONT_HREF.test(options.fontHref)) {
     throw new Error(`fontHref ${JSON.stringify(options.fontHref)} must be a hashed /assets/*.woff2 path`);
@@ -570,6 +593,12 @@ export function assembleSite(options: {
       "the listing",
     );
   }
+  if (
+    options.bagCss === undefined &&
+    !options.testWithoutBagSheet &&
+    options.pages.some(({ page }) => page.kind === "bag")
+  )
+    throw new Error("the site has bag pages but no bag stylesheet (src/bag.css, the styles-bag input)");
   const { directorySrc, largeListSrc } = options;
   for (const [name, src] of Object.entries({ directorySrc, largeListSrc })) {
     if (src !== undefined && !ALLOWED_SCRIPT_SRC.test(src))
@@ -589,8 +618,8 @@ export function assembleSite(options: {
   const hasHome = options.pages.some(({ page }) => page.kind === "home");
   const withoutPageActions = (css: string) => withoutFlagBlocks(css, "page-actions", "page actions");
   const withThin = (css: string, keep: boolean) => withoutFlagBlocks(css, "thin", "thin", keep);
-  const ofPage = (css: string, keepThin = true) =>
-    withThin(withoutPageActions(withoutNotes(withoutNoteExtras(css))), keepThin);
+  const ofPage = (css: string, keepThin = true, keep = { wide: false, solo: false }) =>
+    withBagBlocks(withThin(withoutPageActions(withoutNotes(withoutNoteExtras(css))), keepThin), keep);
   const homeCss = ofPage(options.homeCss ?? options.css);
   // Like the home page's, a sheet of one page, measured as that page gets it.
   const largeListCss = options.largeListCss === undefined ? undefined : ofPage(options.largeListCss);
@@ -606,10 +635,32 @@ export function assembleSite(options: {
   const notes = withThin(unmarkNotes(options.css), true);
   const lite = withoutNoteExtras(notes);
   const served = new Map<string, string>([["notes", notes]]);
-  for (const name of ladder) {
-    served.set(name, name === "shared" ? lite : ofPage(whole[name] as string, name !== "bag"));
-  }
   const bagBase = ofPage(options.bagCss ?? "", false);
+  const blocksOf = (page: StaticPage) => ({
+    wide: page.kind === "bag" && bagLayout(page.drawing, true).wide,
+    solo: page.kind === "bag" && !page.model.photos?.length,
+  });
+  const bagSheetOf = (page: Extract<StaticPage, { kind: "bag" }>) =>
+    ofPage(options.bagCss ?? "", false, blocksOf(page)) + bagPageRules(page);
+  // The bag sheet as the heaviest bag page gets it at the edge (`edgeBytes`, as the size check measures), so the size
+  // check measures the most a bag page carries.
+  const bagSheets = options.pages.flatMap(({ page }) => (page.kind === "bag" ? [bagSheetOf(page)] : []));
+  const heaviestBag = [...new Set(bagSheets)]
+    .map((sheet) => ({ sheet, bytes: edgeBytes(sheet) }))
+    .reduce<{ sheet: string; bytes: number } | undefined>(
+      (most, next) => (most && most.bytes >= next.bytes ? most : next),
+      undefined,
+    );
+  for (const name of ladder) {
+    served.set(
+      name,
+      name === "shared"
+        ? lite
+        : name === "bag" && heaviestBag
+          ? heaviestBag.sheet
+          : ofPage(whole[name] as string, name !== "bag"),
+    );
+  }
   /** The sheet a page gets: its own, else the next larger one given, else the shared one. */
   const sheetOf = (page: StaticPage): SheetName =>
     ladder.find((name) => SHEETS.indexOf(name) >= SHEETS.indexOf(sheetFor(page))) ?? "shared";
@@ -660,9 +711,7 @@ export function assembleSite(options: {
       ...new Set(
         [...served]
           .filter(([name]) => name !== "notes" && name !== "shared")
-          .flatMap(([name, css]) =>
-            name === "bag" && bagExtraRules.length > 0 ? bagExtraRules.map((rules) => bagBase + rules) : [css],
-          )
+          .flatMap(([name, css]) => (name === "bag" && bagSheets.length > 0 ? bagSheets : [css]))
           .map(sha256),
       ),
     ],
@@ -701,7 +750,7 @@ export function assembleSite(options: {
             : ownSheet && largeListCss !== undefined
               ? largeListCss
               : sheet === "bag" && spec.page.kind === "bag"
-                ? bagBase + bagPageRules(spec.page)
+                ? bagSheetOf(spec.page)
                 : sheet !== "shared"
                   ? (served.get(sheet) as string)
                   : needsNoteExtras(body)
@@ -769,6 +818,11 @@ export function assembleSite(options: {
       }
     }
     const pageClasses = classesUsed(body);
+    // Fixed here, not read from the sheets: a bag sheet that lost a block entirely would otherwise pass unseen.
+    for (const { flag, cls } of options.testWithoutBagSheet ? [] : BAG_BLOCKS) {
+      if (pageClasses.has(cls) && !new RegExp(`\\.${cls}(?![\\w-])`).test(css))
+        throw new Error(`${spec.file} draws .${cls} but its stylesheet has no --${flag} rules for it`);
+    }
     const pageAttributes = attributesUsed(body);
     const pageIds = idsUsed(body);
     const candidates =
@@ -787,8 +841,10 @@ export function assembleSite(options: {
                   .map((entry) => ({ ...entry, larger: "notes" }))
               : []),
           ];
+    const kept = spec.page.kind === "bag" ? largerOnlySelectors(bagBase, css).map((entry) => entry.selector) : [];
     const misplaced = candidates.filter(
       (entry) =>
+        !kept.includes(entry.selector) &&
         entry.classes.every((name) => pageClasses.has(name)) &&
         entry.attributes.every((name) => pageAttributes.has(name)) &&
         entry.ids.every((name) => pageIds.has(name)),

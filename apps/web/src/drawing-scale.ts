@@ -105,6 +105,86 @@ export function pairLead(set: DrawingSet, height: number): number {
   return Math.max(0, Math.ceil(((LINE_OVERHANG - spare / 2) / 16) * 10) / 10);
 }
 
+/** The height in CSS pixels of the bag's body in a bag page's drawings, the most `bagLayout` gives a bag. */
+export const BAG_DRAWING_HEIGHT = 160;
+/*
+ * What each row of a bag page's drawings leaves its views in the narrowest panel, 328 px at 16 px text, after its padding
+ * and gaps (gallery.css, bag.css). Those are in rem, so the panel's phone zoom (gallery.css, bag.css) shrinks the
+ * whole panel by as much as larger text widens them, and these widths hold at any text size.
+ */
+/** The front and side side by side: less 2rem and 0.75rem padding and a 0.375rem gap. */
+const PAIR_ROOM = 278;
+/** A wide bag's front on its own row: less 2rem and 0.75rem padding. */
+const FRONT_ROOM = 284;
+/** A wide bag's side and back: less the same padding and the 1.75rem gap that holds the back's height line. */
+const SIDE_BACK_ROOM = 256;
+/** A wide bag's ¾ on its own row: less 1.75rem and 0.75rem padding. */
+const ISO_ROOM = 288;
+
+/**
+ * How large a wide bag's ¾ reads beside its front (D395), as `isoPresence` measures it, unless its set has its own
+ * (`ISO_PRESENCE`, drawings.ts). Owner, 16 Dec 2026: about as big as the bag in the other views, or a little bigger; the
+ * rule and its 1.10 are from the review of 16 Dec 2026, which found that area matched what a reader sees and height did
+ * not.
+ */
+export const WIDE_ISO_PRESENCE = 1.1;
+
+/** The area a view's box covers drawn at `heightPx`. */
+function boxArea(drawing: Drawing, heightPx: number): number {
+  const { width, height } = viewSize(drawing, heightPx);
+  return width * height;
+}
+
+/**
+ * How large the ¾ reads beside the to-scale views: the area of its box over the front's, each as drawn. The boxes stand
+ * for the ink only while the front and ¾ are framed alike, since the optimiser keeps each input viewBox: a padded ¾, or
+ * a raised strap that widens its box, makes the ¾ read small, and ISO_PRESENCE corrects that set. The front, not the
+ * back: a back's straps widen its box with little bag in it.
+ */
+export function isoPresence(set: DrawingSet, heightPx: number, isoHeightPx: number): number {
+  return set.iso ? boxArea(set.iso, isoHeightPx) / boxArea(set.front, heightPx) : 0;
+}
+
+/** How a bag page lays out its drawings: the to-scale views' height, and the height passed to the ¾ (`viewSize`). */
+export interface BagLayout {
+  /**
+   * Three rows (D395): the front, then the side and back on one base line, then the ¾. Otherwise two: the front and
+   * side, then the back and ¾.
+   */
+  wide: boolean;
+  height: number;
+  isoHeight: number;
+}
+
+/**
+ * A bag page's drawing layout. A bag whose front and side fit side by side at `BAG_DRAWING_HEIGHT` keeps two rows at
+ * that height, its ¾ as tall as the back's painted body plus the strap clearance, width line and label (28 px), or as
+ * tall as the bag where no size is given; the ¾ then yields any space the back leaves short (bag.css). A wider bag gets
+ * three rows, at the greatest height to 160 at which its front, and its side and back, fit their rows, so no view is
+ * narrowed; its ¾ is sized so that `isoPresence` comes to its set's presence, as far as its row allows.
+ */
+export function bagLayout(set: DrawingSet | undefined, dims: boolean): BagLayout {
+  const width = (drawing: Drawing | undefined, height: number) => (drawing ? viewSize(drawing, height).width : 0);
+  let height = BAG_DRAWING_HEIGHT;
+  if (!set || width(set.front, height) + width(set.side, height) <= PAIR_ROOM) {
+    const back = set?.back;
+    const isoHeight = back && dims ? Math.round(viewSize(back, height).height * (1 - (back.drop ?? 0))) + 28 : height;
+    return { wide: false, height, isoHeight };
+  }
+  while (
+    height > 1 &&
+    (width(set.front, height) > FRONT_ROOM || width(set.side, height) + width(set.back, height) > SIDE_BACK_ROOM)
+  )
+    height--;
+  let isoHeight = 1;
+  if (set.iso) {
+    const target = set.iso.presence ?? WIDE_ISO_PRESENCE;
+    for (let next = 2; width(set.iso, next) <= ISO_ROOM && isoPresence(set, height, next) <= target; next++)
+      isoHeight = next;
+  }
+  return { wide: true, height, isoHeight };
+}
+
 /** A drawing without measurements still fits its column. */
 export function unscaledDrawingHeight(set: DrawingSet | undefined): number {
   const views = drawingViews(set);

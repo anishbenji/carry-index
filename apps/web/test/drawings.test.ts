@@ -799,6 +799,35 @@ describe("loadDrawings without the extra views", () => {
   });
 });
 
+describe("a ¾ view's own presence", () => {
+  it("gives a listed set's ¾ its own presence and refuses a set it does not know", async () => {
+    const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = await import("node:fs");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const root = mkdtempSync(join(tmpdir(), "cj-drawings-presence-"));
+    try {
+      for (const code of Object.values(DRAWINGS)) {
+        mkdirSync(join(root, "drawings", code, "sketch"), { recursive: true });
+        for (const view of ["front", "side", "back", "iso"] as const)
+          writeFileSync(
+            join(root, drawingFile(code, view)),
+            '<svg viewBox="0 0 10 20"><path d="M1 2L9 2L9 18Z"/></svg>',
+          );
+      }
+      const [[slug, code] = ["", ""]] = Object.entries(DRAWINGS);
+      const repo = `${root}/`;
+      const { sets } = loadDrawings(repo, approvals(repo), {}, {}, SYNTHETIC_CENTRES, { [code]: 0.9 });
+      expect(sets[slug]?.iso?.presence).toBe(0.9);
+      expect(sets[slug]?.back?.presence).toBeUndefined();
+      expect(() => loadDrawings(repo, approvals(repo), {}, {}, SYNTHETIC_CENTRES, { "no-such-set": 1 })).toThrow(
+        /ISO_PRESENCE lists "no-such-set"/,
+      );
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+});
+
 describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)", () => {
   const SVG = '<svg viewBox="0 0 10 20"><path d="M0 0"/></svg>';
   async function fullRepo(): Promise<{ repo: string; done: () => void }> {

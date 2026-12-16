@@ -4,7 +4,14 @@ import { For, Show } from "solid-js";
 import type { ChecklistRow } from "./card-facts.ts";
 import { checklistRows, specFacts } from "./card-facts.ts";
 import { entryTokens, versionTokens } from "./directory.ts";
-import { drawingBand, drawingViews, listingViewHeight, unscaledDrawingHeight, viewSize } from "./drawing-scale.ts";
+import {
+  bagLayout,
+  drawingBand,
+  drawingViews,
+  listingViewHeight,
+  unscaledDrawingHeight,
+  viewSize,
+} from "./drawing-scale.ts";
 import type { Drawing, DrawingSet } from "./drawings.ts";
 import { BODY_CENTRES, bodyFoot, DRAWINGS, dropPercent, shiftClass } from "./drawings.ts";
 import { fabricGrades, formatFabric, formatGrams } from "./format.ts";
@@ -269,18 +276,12 @@ function Claims(props: {
 }
 
 /**
- * The height in CSS pixels of the bag's body in a bag page's drawings. At 160 the front and side views of every bag
- * listed on 14 December 2026 fit side by side on a 390 px phone without shrinking away from their height line.
- */
-const SKETCH_PX = 160;
-
-/**
  * Which of a bag page's front and side views is drawn largest: the page's largest element on a phone (LCP), so it is
  * the one fetched first; the front on a tie.
  */
 export function largestView(drawing: DrawingSet): "front" | "side" {
   const area = (view: Drawing): number => {
-    const { width, height } = viewSize(view, SKETCH_PX);
+    const { width, height } = viewSize(view, bagLayout(drawing, true).height);
     return width * height;
   };
   return area(drawing.side) > area(drawing.front) ? "side" : "front";
@@ -476,20 +477,45 @@ function DrawingPanel(props: {
   const first = props.builds[0] as PublicBuild;
   // Within each listing band, published heights remain comparable across bags.
   const bag = props.pxPerMm === undefined;
+  const dims = first.dimensionsMm !== null;
+  const layout = bagLayout(props.drawing, dims);
   const heightPx =
     Math.round((first.dimensionsMm?.height ?? 0) * (props.pxPerMm ?? 0)) ||
-    (bag ? SKETCH_PX : unscaledDrawingHeight(props.drawing));
+    (bag ? layout.height : unscaledDrawingHeight(props.drawing));
   const eager = (drawing: DrawingSet, view: "front" | "side") =>
     bag ? (largestView(drawing) === view ? "first" : "next") : undefined;
-  const dims = first.dimensionsMm !== null;
   const line = (view: string, drawing: Drawing) =>
     bodyLine(props.model.slug, view, drawing, heightPx, first.dimensionsMm?.height);
   if (!bag) return <ListingDrawingPanel {...props} heightPx={heightPx} />;
-  // Match the painted back plus the strap clearance, width rule and label (28px at the design size).
-  const back = props.drawing?.back;
-  const isoHeight = back && dims ? Math.round(viewSize(back, heightPx).height * (1 - (back.drop ?? 0))) + 28 : heightPx;
+  const backView = (drawing: DrawingSet, back: Drawing) => (
+    <div class="vw">
+      <div class="im">
+        <DimRule
+          builds={props.builds}
+          multi={props.multi}
+          dim="height"
+          kind="dh"
+          strutPx={heightPx}
+          cls={shiftClass(bodyFoot(props.model.slug, drawing, "back"))}
+        />
+        <View
+          drawing={back}
+          cls={shiftClass(dropPercent(back))}
+          caption="Back"
+          heightPx={heightPx}
+          alt={`Line-art sketch of the ${props.model.name}, back view`}
+        />
+      </div>
+      <DimRule builds={props.builds} multi={props.multi} dim="width" kind="dw" line={line("back", back)} />
+      <span class="vlab" aria-hidden="true">
+        Back
+      </span>
+    </div>
+  );
+  // A wide bag's back joins its side, so its second pair is the ¾ alone (D395).
+  const second = (drawing: DrawingSet) => (layout.wide ? drawing.iso : drawing.back && drawing.iso);
   return (
-    <figure class="draw">
+    <figure class={`draw${layout.wide ? " wide-bag" : ""}${props.model.photos?.length ? "" : " solo"}`}>
       <Show when={props.drawing} fallback={<p class="no-draw">No drawing yet.</p>}>
         {(drawing) => (
           <>
@@ -544,44 +570,17 @@ function DrawingPanel(props: {
                   Side
                 </span>
               </div>
+              <Show when={layout.wide && drawing().back}>{(back) => backView(drawing(), back())}</Show>
             </div>
-            <Show when={bag && drawing().back && drawing().iso}>
+            <Show when={second(drawing())}>
               <div class="dviews v-bi">
-                <div class="vw">
-                  <div class="im">
-                    <DimRule
-                      builds={props.builds}
-                      multi={props.multi}
-                      dim="height"
-                      kind="dh"
-                      strutPx={heightPx}
-                      cls={shiftClass(bodyFoot(props.model.slug, drawing(), "back"))}
-                    />
-                    <View
-                      drawing={drawing().back as Drawing}
-                      cls={shiftClass(dropPercent(drawing().back))}
-                      caption="Back"
-                      heightPx={heightPx}
-                      alt={`Line-art sketch of the ${props.model.name}, back view`}
-                    />
-                  </div>
-                  <DimRule
-                    builds={props.builds}
-                    multi={props.multi}
-                    dim="width"
-                    kind="dw"
-                    line={line("back", drawing().back as Drawing)}
-                  />
-                  <span class="vlab" aria-hidden="true">
-                    Back
-                  </span>
-                </div>
+                <Show when={!layout.wide && drawing().back}>{(back) => backView(drawing(), back())}</Show>
                 <div class="vw">
                   <View
                     drawing={drawing().iso as Drawing}
                     cls={shiftClass(dropPercent(drawing().iso))}
                     caption="¾"
-                    heightPx={isoHeight}
+                    heightPx={layout.isoHeight}
                     alt={`Line-art sketch of the ${props.model.name}, three-quarter view`}
                   />
                   <span class="vlab" aria-hidden="true">
@@ -596,10 +595,12 @@ function DrawingPanel(props: {
       <figcaption class="fig-cap">
         {/* What the drawing is, in three words; the fabric is in the Fabric tile, once. */}
         <span>{props.drawing ? (dims ? "Sketch · to scale" : "Sketch") : "Drawing to follow"}</span>
-        <Show when={props.drawing?.back && props.drawing.iso}>
-          <label class="pill vsw" title="Back & ¾ views">
+        <Show when={props.drawing && second(props.drawing)}>
+          <label class="pill vsw" title={layout.wide ? "¾ view" : "Back & ¾ views"}>
             <input type="checkbox" />
-            <span class="sr-only">Back &amp; ¾ views of the {props.model.name}</span>
+            <span class="sr-only">
+              {layout.wide ? "¾ view" : "Back & ¾ views"} of the {props.model.name}
+            </span>
             <svg
               width="16"
               height="16"

@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { drawingViews } from "../apps/web/src/drawing-scale.ts";
+import { bagLayout, drawingViews } from "../apps/web/src/drawing-scale.ts";
 import { DRAWINGS, SCALED_VIEWS } from "../apps/web/src/drawings.ts";
 import { CATALOGUE } from "../apps/web/test/fixtures.ts";
 import { bagPageFixture, comparisonFixture } from "./comparison-fixture.ts";
@@ -134,7 +134,11 @@ test("every approved listing view loads in order on scroll and bag drawings load
     }
   }
 
-  const [slug, code] = Object.entries(DRAWINGS).find(([, set]) => SCALED_VIEWS[set]?.includes("back")) ?? [];
+  // The back waits behind the switch only where it pairs with the ¾; a wide bag's stands beside its side (D395).
+  const [slug, code] =
+    Object.entries(DRAWINGS).find(
+      ([slug, set]) => SCALED_VIEWS[set]?.includes("back") && !bagLayout(SETS[slug], true).wide,
+    ) ?? [];
   if (!slug || !code) throw new Error("Expected a bag with a dimensioned back drawing");
   await page.goto(`/bags/${slug}`);
   const sideSrc = SETS[slug]?.side.src ?? "";

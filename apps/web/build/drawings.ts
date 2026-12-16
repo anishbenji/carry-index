@@ -16,6 +16,7 @@ import {
   DRAWINGS,
   drawingFile,
   EXTRA_VIEWS,
+  ISO_PRESENCE,
   SCALED_VIEWS,
   VIEWS,
 } from "../src/drawings.ts";
@@ -804,6 +805,7 @@ export function loadDrawings(
   bodyBoxes: Readonly<Record<string, Partial<Record<View, BodyBox>>>> = BODY_BOXES,
   scaledViews: Readonly<Record<string, readonly View[]>> = SCALED_VIEWS,
   bodyCentres: typeof BODY_CENTRES = BODY_CENTRES,
+  isoPresence: typeof ISO_PRESENCE = ISO_PRESENCE,
 ): {
   sets: Record<string, DrawingSet>;
   files: Map<string, string>;
@@ -817,6 +819,7 @@ export function loadDrawings(
     ["BODY_BOXES", bodyBoxes],
     ["SCALED_VIEWS", scaledViews],
     ["BODY_CENTRES", bodyCentres],
+    ["ISO_PRESENCE", isoPresence],
   ] as const) {
     for (const code of Object.keys(table)) {
       if (!codes.has(code)) throw new Error(`${name} lists "${code}", which is not a drawing set in DRAWINGS`);
@@ -863,6 +866,8 @@ export function loadDrawings(
         viewBoxes[view] = viewBox;
         const src = drawingAddress(file, text);
         set[view] = { src, width: viewBox[2], height: viewBox[3] };
+        const presence = isoPresence[code];
+        if (view === "iso" && presence !== undefined) set[view].presence = presence;
         if (view === "iso") iso.set(src, cleaned);
       } catch (error) {
         // The file and the reason only: no cause chain in a public build log (35 r9).

@@ -4,6 +4,15 @@
   grid-template-rows: auto auto 1fr;
   grid-template-columns: minmax(0, 1fr);
 }
+/* As the width line (card.css): a view's name may outgrow its view on both sides but never widens it, so a row of views
+   is only as wide as its drawings and the room the build gave them (`bagLayout`). */
+.vlab {
+  align-self: stretch;
+  contain: inline-size;
+  display: flex;
+  justify-content: center;
+  white-space: nowrap;
+}
 .draw .dviews {
   min-width: 0;
   padding-block: 1rem 0.75rem;
@@ -152,7 +161,7 @@
   .media .draw .dviews {
     /* Enlarged dimension labels need the same reserved height in either view. */
     min-height: var(--dh, 12rem);
-    zoom: min(1.04, 92cqw / 328px);
+    zoom: min(1.04, 92cqw / calc(278px + 3.125rem));
   }
 }
 @media (max-width: 409px) {
@@ -168,6 +177,36 @@
 @media (max-width: 349px) {
   .draw .dviews {
     zoom: 0.78;
+  }
+}
+/* The views' boxes are pixels (`bagLayout`), but the panel's padding, gaps and labels and the page's margins are rem,
+   so each phone zoom is also held to the panel's width over the widest row's need, 278px + 3.125rem (328px at 16px
+   text, where nothing changes); a browser that cannot divide lengths keeps the zoom above. Beside photos the photo
+   column is the container (`.media .draw .dviews`). A panel without photos is its own, and only its page keeps this
+   block (`withBagBlocks` in build/site.ts), so the photo pages near their 14 kB budget do not carry it. */
+@supports (--solo-draw: 1) {
+  @media (width < 900px) {
+    .solo {
+      container-type: inline-size;
+    }
+    .solo .dviews {
+      zoom: min(1.04, 100cqw / calc(278px + 3.125rem));
+    }
+  }
+  @media (max-width: 409px) {
+    .solo .dviews {
+      zoom: min(1, 100cqw / calc(278px + 3.125rem));
+    }
+  }
+  @media (max-width: 379px) {
+    .solo .dviews {
+      zoom: min(0.9, 100cqw / calc(278px + 3.125rem));
+    }
+  }
+  @media (max-width: 349px) {
+    .solo .dviews {
+      zoom: min(0.78, 100cqw / calc(278px + 3.125rem));
+    }
   }
 }
 @media (min-width: 900px) {

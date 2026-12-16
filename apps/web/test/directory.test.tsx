@@ -221,6 +221,7 @@ describe("the built page", () => {
   const build = (filler: string) => {
     const bags = sitePages(CATALOGUE).filter((page) => page.file === "bags.html");
     const site = assembleSite({
+      testWithoutBagSheet: true,
       pages: bags,
       renderBody: (page) => `<main>${page.kind === "bags" && page.brief ? "brief" : filler}</main>`,
       css: "p{}",
@@ -260,7 +261,9 @@ describe("the built page", () => {
     );
     expect(() => build("<TEMPLATE><script src=/x.js></script></TEMPLATE>")).toThrow(/<template>/);
     const other = { pages: [], renderBody: () => "", css: "p{}", headers: "" };
-    expect(() => assembleSite({ ...other, directorySrc: "https://example.com/bags.js" })).toThrow(/directorySrc/);
+    expect(() =>
+      assembleSite({ testWithoutBagSheet: true, ...other, directorySrc: "https://example.com/bags.js" }),
+    ).toThrow(/directorySrc/);
   });
 
   it("shows a version list only where there is more than one, linking each on the bag's page", () => {
