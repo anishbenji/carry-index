@@ -129,6 +129,16 @@ export function plan(
   };
 }
 
+/**
+ * The version a bag shows once a filter has run (D359): its first passing version, or -1 when none passes. A bag's
+ * versions are written lightest first, so this is its lightest visible version. The card's switch, the sort, the
+ * table row and the chart's full dot all take it.
+ */
+export const selected = (m: readonly boolean[]): number => m.indexOf(true);
+
+/** The chart's dot radii: the full dot for a bag's selected build, the small one for its others (v29). */
+export const DOT_R = { main: 6, other: 3.2 } as const;
+
 /** A volume value's label: "Under 10 L", "20–24 L", "Above 45 L". */
 export function volumeLabel(value: string): string {
   const [lo = 0, end = 0] = range(value) ?? [];

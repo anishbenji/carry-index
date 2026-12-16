@@ -1,10 +1,11 @@
 import type { PublicModel } from "@cj/schema";
 import { For, Show } from "solid-js";
 import { FacetControls } from "./Controls.tsx";
-import { directorySections, entryTokens, versionTokens, volumePills } from "./directory.ts";
+import { directorySections, entryTokens, splits, versionSortData, versionTokens, volumePills } from "./directory.ts";
 import { cardKeys, makerLine } from "./listing-view.ts";
 import { VolumeSpread, WeightSpread } from "./measures.tsx";
 import { BACKPACKS_PATH, bagPath, versionPath } from "./routes.ts";
+import { formatPounds } from "./scripts/units.ts";
 import { modelSummary, poundsOf, versionName } from "./view.ts";
 
 const ends = (range: readonly [number, number] | null | undefined) => ({
@@ -51,7 +52,12 @@ function Row(props: { model: PublicModel; brief: boolean }) {
             {(build) => {
               const data = versionTokens(build);
               return (
-                <li data-t={data.t} data-vol={data.vol}>
+                <li
+                  data-t={data.t}
+                  data-vol={data.vol}
+                  {...versionSortData(model, build)}
+                  data-lb={splits(model) ? formatPounds(build.imperialWeight) : undefined}
+                >
                   <a href={versionPath(model.slug, build.slug)}>{versionName(build)}</a>
                 </li>
               );

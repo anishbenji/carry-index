@@ -536,7 +536,8 @@ describe("the filters", () => {
     expect(shown()).toEqual(["a18", "b24", "c30", "two"]);
     expect([off(apply()), off(get("[data-facets-open]"))]).toEqual([false, true]);
     apply().click();
-    expect(shown()).toEqual(["two", "a18"]);
+    // "two" sorts by its 18 L version, the one the filter leaves (D359), so it ties with a18 and keeps page order.
+    expect(shown()).toEqual(["a18", "two"]);
     expect([off(apply()), off(get("[data-facets-open]"))]).toEqual([true, false]);
     expect(document.activeElement).toBe(get("[data-facets-open]"));
     expect(get("[data-count]").textContent).toBe("2 of 4 bags · Volume: largest first");

@@ -3,7 +3,7 @@ import type { JSX } from "@solidjs/web";
 import { For, Show } from "solid-js";
 import type { ChecklistRow } from "./card-facts.ts";
 import { checklistRows, specFacts } from "./card-facts.ts";
-import { entryTokens, versionTokens } from "./directory.ts";
+import { entryTokens, versionSortData, versionTokens } from "./directory.ts";
 import { drawingBand, drawingViews, listingViewHeight, unscaledDrawingHeight, viewSize } from "./drawing-scale.ts";
 import type { Drawing, DrawingSet } from "./drawings.ts";
 import { BODY_CENTRES, bodyFoot, DRAWINGS, dropPercent, shiftClass } from "./drawings.ts";
@@ -1304,7 +1304,13 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
             {(build, i) => {
               const data = props.filtered ? versionTokens(build) : undefined;
               return (
-                <label class="pill" data-t={data?.t} data-vol={data?.vol} data-version={data ? build.slug : undefined}>
+                <label
+                  class="pill"
+                  data-t={data?.t}
+                  data-vol={data?.vol}
+                  data-version={data ? build.slug : undefined}
+                  {...(data ? versionSortData(model, build) : {})}
+                >
                   <input
                     type="radio"
                     name={`b-${model.slug}`}

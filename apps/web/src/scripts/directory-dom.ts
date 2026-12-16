@@ -1,9 +1,11 @@
 /**
  * The directory and backpack listing's filters and sort, and the button that applies a shared link's (ADR-0056). Volume pills reuse the build-time markup; the other groups are built from the rows' data.
  */
+
+import { formatCapacity, formatGrams, formatRange } from "../format.ts";
 import { LARGE, laterCards, waitingView } from "./later-off.ts";
 import type { State } from "./listing-rules.ts";
-import { compare, format, parse, passes, plan, read, SORT, volumeLabel } from "./listing-rules.ts";
+import { compare, DOT_R, format, parse, passes, plan, read, SORT, selected, volumeLabel } from "./listing-rules.ts";
 
 const KEYS = ["fabric", "style", "carry", "volume"] as const;
 type Key = (typeof KEYS)[number];
@@ -58,6 +60,27 @@ const stateOf = (chosen: Chosen, sort: string): State | undefined =>
   // `read`, not `parse`, whose length limit is for links: this one is longer than the link it came from.
   read(`?${KEYS.map((key) => `${key}=${chosen[key].join()}`).join("&")}&sort=${sort}`);
 
+interface Row {
+  el: HTMLElement;
+  versions: { el: HTMLElement; slug: string; tokens: string; vol: string }[];
+  jump: HTMLElement | null | undefined;
+  table: HTMLElement | undefined;
+  panes: HTMLElement[];
+  dot?: SVGElement | undefined;
+  facts?: [HTMLElement, ChildNode[]] | null | undefined;
+  /** Which versions showed when the list was last drawn, so the switch moves only when they change. */
+  shown: string;
+  /** The chart dot drawn full size now. */
+  full?: SVGElement | undefined;
+}
+
+/** A version's figure for a sort key of the bag (`SORT`): it has its own weight, price and g/L, and its volume. */
+const VERSION_KEY: Readonly<Record<string, string>> = {
+  weightMax: "weightG",
+  capacityL: "vol",
+  capacityMax: "vol",
+};
+
 /**
  * Wires the directory. A large list's page leaves some cards out (`later-cards.ts`); all that deals with them is under
  * `LARGE`, so the script of a short list is built without it.
@@ -75,14 +98,78 @@ export function initDirectory(doc: Document): void {
 
   const backpacks = list.dataset.facetList === "backpacks";
   const sorts = backpacks ? [WEIGHT_ASC, ...SORTS.filter((option) => option !== WEIGHT_ASC)] : SORTS;
+  // A bag's own row by its slug; a version's row (one a filter can select) by bag and version slug.
   const comparison = new Map<string, HTMLElement>();
   if (backpacks) {
     for (const el of doc.querySelectorAll<HTMLElement>(".table-scroll tbody tr[data-model]")) {
-      if (el.dataset.model) comparison.set(el.dataset.model, el);
+      const { model, v } = el.dataset;
+      if (model) comparison.set(v ? `${model}/${v}` : model, el);
     }
   }
   const chartMarks = backpacks ? [...doc.querySelectorAll<SVGElement>(".chart [data-m]")] : [];
+  const dots = chartMarks.filter((mark) => mark.classList.contains("dot"));
+  /** Gives a chart dot the full size or the small one, about its centre. */
+  const size = (dot: SVGElement, full: boolean): void => {
+    const r = full ? DOT_R.main : DOT_R.other;
+    dot.classList.toggle("dot-2", !full);
+    if (dot.localName === "circle") dot.setAttribute("r", String(r));
+    else
+      for (const [at, length] of [
+        ["x", "width"],
+        ["y", "height"],
+      ] as const) {
+        const centre = Number(dot.getAttribute(at)) + Number(dot.getAttribute(length)) / 2;
+        dot.setAttribute(at, String(Math.round((centre - r) * 10) / 10));
+        dot.setAttribute(length, String(2 * r));
+      }
+  };
   const later = LARGE ? laterCards(doc) : undefined;
+  const span = (className: string, text: string): HTMLSpanElement => {
+    const el = doc.createElement("span");
+    el.className = className;
+    el.textContent = text;
+    return el;
+  };
+  /** A `/bags` row's volume and weight ranges over the versions shown, as the page writes a bag's own. */
+  const ranges = (shown: Row["versions"], weights: boolean): (Node | string)[] => {
+    // The first version with the lowest and with the highest figure, as the page picks a range's ends.
+    const ends = (read: (el: HTMLElement) => number): [HTMLElement, HTMLElement] => {
+      let [low, high] = [shown[0]?.el as HTMLElement, shown[0]?.el as HTMLElement];
+      for (const { el } of shown) {
+        if (read(el) < read(low)) low = el;
+        if (read(el) > read(high)) high = el;
+      }
+      return [low, high];
+    };
+    const both = ([low, high]: [HTMLElement, HTMLElement], text: (el: HTMLElement) => string) =>
+      formatRange(text(low), text(high));
+    const litres = ends((el) => Number(el.dataset.vol));
+    const out: (Node | string)[] = [
+      span(
+        litres[0] === litres[1] ? "litres" : "litres rng",
+        both(litres, (el) => formatCapacity(Number(el.dataset.vol))),
+      ),
+    ];
+    if (weights)
+      out.push(
+        " · ",
+        span(
+          "u-m rng",
+          both(
+            ends((el) => Number(el.dataset.weightG)),
+            (el) => formatGrams(Number(el.dataset.weightG)),
+          ),
+        ),
+        span(
+          "u-i rng",
+          both(
+            ends((el) => Number.parseFloat(el.dataset.lb ?? "")),
+            (el) => el.dataset.lb ?? "",
+          ),
+        ),
+      );
+    return out;
+  };
   const rowOf = (el: HTMLElement) => {
     const inner = [...el.querySelectorAll<HTMLElement>("[data-vol]")];
     const versions = (inner.length > 0 ? inner : [el]).map((part) => ({
@@ -95,7 +182,20 @@ export function initDirectory(doc: Document): void {
     const jump = backpacks ? doc.querySelector(`.jump a[href="#${el.id}"]`)?.closest("li") : undefined;
     const table = model ? comparison.get(model) : undefined;
     const panes = [...el.querySelectorAll<HTMLElement>("[data-bp]")];
-    return { el, versions, jump, table, panes };
+    const own = model ? dots.filter((dot) => dot.dataset.m === model) : [];
+    const facts = el.querySelector<HTMLElement>(".dir-facts");
+    return {
+      el,
+      versions,
+      jump,
+      table,
+      panes,
+      // What the bag shows with every version: its full chart dot and, on `/bags`, its ranges.
+      dot: own.find((dot) => !dot.classList.contains("dot-2")),
+      full: own.find((dot) => !dot.classList.contains("dot-2")),
+      facts: facts && [facts, [...facts.childNodes]],
+      shown: String(versions.map(() => false)),
+    } as Row;
   };
   const rows = [...list.querySelectorAll<HTMLElement>("[data-model]")].map(rowOf);
   // False while `rows` lacks the later bags: nothing can be counted until then.
@@ -132,11 +232,24 @@ export function initDirectory(doc: Document): void {
   const commit = (): void => {
     if (backpacks) delete doc.documentElement.dataset.hold;
     const st = stateOf(chosen, sort);
+    const ms = passing(st);
+    // A bag with some versions hidden sorts by its selected version's own figures; any other by its own.
+    const pick = (m: readonly boolean[], i: number): HTMLElement | undefined => {
+      const own = m.includes(false) ? rows[i]?.versions[selected(m)]?.el : undefined;
+      return own === rows[i]?.el ? undefined : own;
+    };
     const p = plan(
-      passing(st).map((m, i) => ({
-        m,
-        o: (SORT[sort] ?? []).map((name) => rows[i]?.el.dataset[name]).find(Boolean),
-      })),
+      ms.map((m, i) => {
+        const own = pick(m, i);
+        return {
+          m,
+          o: (SORT[sort] ?? [])
+            .map((name) =>
+              own && name !== "maker" ? own.dataset[VERSION_KEY[name] ?? name] : rows[i]?.el.dataset[name],
+            )
+            .find(Boolean),
+        };
+      }),
       st ?? { g: [], v: [], o: "" },
     );
     let pageStatus = "";
@@ -169,17 +282,56 @@ export function initDirectory(doc: Document): void {
       row.el.hidden = p.hide[i] === true;
       if (!row.el.hidden && row.el.dataset.model) visibleModels.add(row.el.dataset.model);
       if (row.jump) row.jump.hidden = row.el.hidden;
-      if (row.table) row.table.hidden = row.el.hidden;
+      const model = row.el.dataset.model;
+      const vhide = p.vhide[i] ?? [];
       row.versions.forEach((version, j) => {
-        const hidden = p.vhide[i]?.[j] === true;
-        if (!row.el.hidden && !hidden && version.slug) visibleVersions.add(`${row.el.dataset.model}/${version.slug}`);
+        const hidden = vhide[j] === true;
+        if (!row.el.hidden && !hidden && version.slug) visibleVersions.add(`${model}/${version.slug}`);
         if (version.el !== row.el) version.el.hidden = hidden;
       });
-      for (const pane of row.panes) pane.hidden = p.vhide[i]?.[Number(pane.dataset.bp) - 1] === true;
-      const checked = row.el.querySelector<HTMLInputElement>(".bsw input:checked");
-      if (!row.el.hidden && checked?.closest("label")?.hidden) {
-        const next = row.el.querySelector<HTMLInputElement>(".bsw label:not([hidden]) input");
-        if (next) next.checked = true;
+      for (const pane of row.panes) pane.hidden = vhide[Number(pane.dataset.bp) - 1] === true;
+      const own = row.el.hidden ? undefined : pick(ms[i] ?? [], i);
+      const chosenVersion = own ? row.versions.find((version) => version.el === own) : undefined;
+      // The switch follows the filter only when the versions it leaves change, so a reader's own pick otherwise stays.
+      if (!row.el.hidden && String(vhide) !== row.shown) {
+        row.shown = String(vhide);
+        const input = (own ?? row.versions[0]?.el)?.querySelector<HTMLInputElement>(":scope > input");
+        if (input) input.checked = true;
+      }
+      if (row.table) {
+        const alone = chosenVersion && comparison.get(`${model}/${chosenVersion.slug}`);
+        row.table.hidden = row.el.hidden || alone !== undefined;
+        for (const version of row.versions) {
+          const tr = comparison.get(`${model}/${version.slug}`);
+          if (tr) tr.hidden = tr !== alone;
+        }
+      }
+      const full =
+        (chosenVersion &&
+          dots.find((dot) => dot.dataset.m === model && dot.dataset.v?.split(" ").includes(chosenVersion.slug))) ||
+        row.dot;
+      if (full && full !== row.full) {
+        if (row.full) size(row.full, false);
+        size(full, true);
+        row.full = full;
+      }
+      if (row.facts) {
+        const [box, whole] = row.facts;
+        if (own)
+          box.replaceChildren(
+            ...ranges(
+              row.versions.filter((_, j) => !vhide[j]),
+              whole.length > 1,
+            ),
+          );
+        else if (box.firstChild !== whole[0]) {
+          box.replaceChildren(...whole);
+          // The units may have switched while these were out of the page.
+          for (const el of box.querySelectorAll<HTMLElement>("[data-unit][data-i]")) {
+            el.dataset.m ??= el.textContent ?? "";
+            el.textContent = (doc.documentElement.dataset.units === "imperial" ? el.dataset.i : el.dataset.m) ?? "";
+          }
+        }
       }
     });
     if (chartMarks.length > 0) {
@@ -467,6 +619,7 @@ export function initDirectory(doc: Document): void {
             jump: undefined,
             table: comparison.get(slug),
             panes: [],
+            shown: String(versions.map(() => false)),
           });
         });
         if (later.pages) {

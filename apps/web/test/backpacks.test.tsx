@@ -169,7 +169,12 @@ describe("backpack listing", () => {
     expect([...document.querySelectorAll("tbody tr:not([hidden])")].map((el) => el.getAttribute("data-model"))).toEqual(
       ["mixed"],
     );
-    expect(document.querySelector("tbody tr[data-model=mixed]")?.textContent).toContain("2 versions");
+    // The table shows the version the filter selects (D359), not the bag's range.
+    const row = document.querySelector("tbody tr[data-model=mixed]:not([hidden])");
+    expect(row?.getAttribute("data-v")).toBe("roomy");
+    expect(row?.textContent).not.toContain("versions");
+    expect(row?.querySelector("td:nth-child(4)")?.textContent).not.toMatch(/400/);
+    expect(row?.querySelector("td:nth-child(4)")?.textContent).toMatch(/700/);
     expect(document.querySelector("#bag-mixed [data-version=light]")?.hasAttribute("hidden")).toBe(true);
     expect(document.querySelector("#bag-mixed [data-version=roomy]")?.hasAttribute("hidden")).toBe(false);
     expect(

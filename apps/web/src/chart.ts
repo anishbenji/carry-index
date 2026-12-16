@@ -1,5 +1,6 @@
 import type { PublicModel } from "@cj/schema";
 import { formatCapacity, formatGrams, NNBSP } from "./format.ts";
+import { DOT_R } from "./scripts/listing-rules.ts";
 import { modelSummary } from "./view.ts";
 
 /**
@@ -295,9 +296,6 @@ export function rangeBars(models: readonly (readonly Point[])[], geometry: Pick<
     });
   });
 }
-
-/** Dot radii: the full dot for a model's lightest build, the small one for its other builds (v29). */
-const DOT_R = { main: 6, other: 3.2 } as const;
 
 export interface Dot {
   x: number;

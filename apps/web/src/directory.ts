@@ -1,7 +1,8 @@
-import type { PublicModel } from "@cj/schema";
+import type { PublicBuild, PublicModel } from "@cj/schema";
 import { fabricNoteId } from "./listing-view.ts";
 import { BACKPACK_FALLBACK_FILE, BAGS_PATH } from "./routes.ts";
 import { parse, passes, range, VOLUME_BANDS } from "./scripts/listing-rules.ts";
+import { modelSummary } from "./view.ts";
 
 /** A bag type's section of `/bags`: its name, and its id there, which is also its short address (ADR-0056). */
 interface TypeSection {
@@ -71,6 +72,42 @@ export function filterModels(models: readonly PublicModel[], link: string): Publ
     });
     return builds.length > 0 ? [{ ...model, builds }] : [];
   });
+}
+
+const filterKey = (build: PublicBuild): string => {
+  const { t, vol } = versionTokens(build);
+  return `${t}|${vol}`;
+};
+
+/**
+ * Whether some filter link shows part of the bag: its versions differ in what a filter reads (fabric or volume). Only
+ * such a bag's versions carry figures of their own, so every other bag's markup is as it was before S4.
+ */
+export const splits = (model: PublicModel): boolean => new Set(model.builds.map(filterKey)).size > 1;
+
+/**
+ * The versions some filter link can select (D359): the lightest of each set of versions a filter cannot tell apart.
+ * A heavier one in a set is never selected, since the lighter passes wherever it does.
+ */
+export function selectableVersions(model: PublicModel): PublicBuild[] {
+  const seen = new Set<string>();
+  return modelSummary(model).versions.filter((build) => !seen.has(filterKey(build)) && seen.add(filterKey(build)));
+}
+
+/** The version a bag shows under a filter link (D359): its lightest passing version, the one the browser selects. */
+export function selectedVersion(model: PublicModel, link: string): PublicBuild | undefined {
+  const [shown] = filterModels([model], link);
+  return shown && modelSummary(shown).versions[0];
+}
+
+/**
+ * A version's own sort figures, named as the bag's are (`cardKeys`), for a bag a filter can split: once a filter
+ * hides some of its versions, the bag sorts by its selected one. Its volume is its `data-vol`.
+ */
+export function versionSortData(model: PublicModel, build: PublicBuild) {
+  return splits(model)
+    ? { "data-weight-g": build.weightGrams, "data-price": build.listPrice?.amount, "data-gpl": build.gramsPerLitre }
+    : {};
 }
 
 /** The initial counts use the same version predicate as the enhanced list. */

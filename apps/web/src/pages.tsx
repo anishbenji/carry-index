@@ -17,7 +17,7 @@ import {
   LEARN_PATH,
   SOURCES_PATH,
 } from "./content-routes.ts";
-import { TYPE_SECTIONS } from "./directory.ts";
+import { selectableVersions, splits, TYPE_SECTIONS } from "./directory.ts";
 import type { DrawingScales } from "./drawing-scale.ts";
 import { drawingBand, drawingScales } from "./drawing-scale.ts";
 import type { DrawingSet } from "./drawings.ts";
@@ -370,7 +370,97 @@ function laptopRange(figures: readonly { value: number | null }[]): [number, num
   return sizes.length ? [Math.min(...sizes), Math.max(...sizes)] : null;
 }
 
-function ComparisonTable(props: { models: readonly PublicModel[]; caption: string }) {
+/**
+ * One bag's row. A `version` row shows that version alone; it stays hidden until a filter selects that version
+ * (D359), and the bag's own row, with every version's figures, stands in for it without scripts.
+ */
+function tableRow(model: PublicModel, stats: ReturnType<typeof comparisonExtrema>, version?: string) {
+  const [weights, rate, prices] = comparisonRow(modelSummary(model));
+  const s = modelSummary(model);
+  const keys = cardKeys(model);
+  const maker = makerLine(model);
+  const labels = s.openings.map(({ value, versions }) => {
+    const facts = versions.map(openingFact);
+    return {
+      value,
+      unverified: value !== null && facts.some((fact) => !fact.sources.length && !fact.ours),
+      ours: facts.some((fact) => fact.ours),
+    };
+  });
+  const openings = labels.flatMap(({ value }) => value ?? []).sort((a, b) => compareSortValues(a, b, "asc"));
+  const firstOpening = openings[0];
+  const plainOpening = labels.length === 1 && firstOpening !== undefined && !labels[0]?.unverified && !labels[0]?.ours;
+  const openingKeys = firstOpening === undefined ? null : ([firstOpening, openings.at(-1) ?? firstOpening] as const);
+  return (
+    <tr
+      hidden={version !== undefined}
+      data-model={model.slug}
+      data-v={version}
+      data-compare={JSON.stringify([
+        weights.map(([grams, pounds]) => [grams, pounds]),
+        rate,
+        prices.map(([amount, currency]) => [amount, currency]),
+      ])}
+      data-maker={keys.maker}
+      data-collab={keys.collab}
+      data-class={keys.buildClass}
+    >
+      <th scope="row" class="sticky" data-sort-value={s.count > 1 ? model.name : undefined}>
+        <a href={bagPath(model.slug)}>{model.name}</a>
+        <Show when={s.count > 1}>
+          <span class="version-count"> {s.count} versions</span>
+        </Show>
+      </th>
+      <td>{keys.fabricSort}</td>
+      <td class="num" {...sortRange(keys.capacity)}>
+        <VolumeSpread range={keys.capacity} />
+      </td>
+      <td class="num" data-mark-column="weight" {...sortRange(keys.weight)}>
+        <WeightFigures weights={weights} global={stats} />
+      </td>
+      <td class="num" data-mark-column="rate" {...sortRange(keys.gramsPerLitre)}>
+        <RateFigures range={rate} global={stats.rate} />
+      </td>
+      <td class="num price-cell" data-mark-column="price" {...sortRange(keys.price)}>
+        <PriceFigures prices={prices} priced={s.priced} count={s.count} global={stats.price} />
+      </td>
+      <td data-sort-value={keys.maker === maker ? undefined : keys.maker}>{maker}</td>
+      <td>{CLASS_NAMES[model.buildClass]}</td>
+      <td class="num" {...sortRange(laptopRange(s.laptops))}>
+        <For each={s.laptops}>
+          {({ value, versions }, i) => (
+            <>
+              {i() === 0 ? "" : " / "}
+              {value === null ? "–" : formatLaptop(value)}
+              <Unverified when={value !== null && versions.some((v) => v.laptopSource === null)} />
+            </>
+          )}
+        </For>
+      </td>
+      <td {...(plainOpening ? {} : sortRange(openingKeys))}>
+        <For each={labels}>
+          {({ value, unverified, ours }, i) => (
+            <>
+              {i() === 0 ? "" : " / "}
+              {value ?? "–"}
+              <Unverified when={unverified} />
+              <Show when={ours}>
+                <span class="sub"> our assessment</span>
+              </Show>
+            </>
+          )}
+        </For>
+      </td>
+    </tr>
+  );
+}
+
+function ComparisonTable(props: {
+  models: readonly PublicModel[];
+  caption: string;
+  /** Whether the page's filters run: only then does a bag a filter can split carry a row per selectable version. */
+  versions?: boolean | undefined;
+}) {
   const rows = props.models.map((model) => ({ model, figures: comparisonRow(modelSummary(model)) }));
   const stats = comparisonExtrema(rows.map(({ figures }) => figures));
   return (
@@ -408,86 +498,16 @@ function ComparisonTable(props: { models: readonly PublicModel[]; caption: strin
       </thead>
       <tbody>
         <For each={rows}>
-          {({ model, figures }) => {
-            const [weights, rate, prices] = figures;
-            const s = modelSummary(model);
-            const keys = cardKeys(model);
-            const maker = makerLine(model);
-            const labels = s.openings.map(({ value, versions }) => {
-              const facts = versions.map(openingFact);
-              return {
-                value,
-                unverified: value !== null && facts.some((fact) => !fact.sources.length && !fact.ours),
-                ours: facts.some((fact) => fact.ours),
-              };
-            });
-            const openings = labels.flatMap(({ value }) => value ?? []).sort((a, b) => compareSortValues(a, b, "asc"));
-            const firstOpening = openings[0];
-            const plainOpening =
-              labels.length === 1 && firstOpening !== undefined && !labels[0]?.unverified && !labels[0]?.ours;
-            const openingKeys =
-              firstOpening === undefined ? null : ([firstOpening, openings.at(-1) ?? firstOpening] as const);
-            return (
-              <tr
-                data-model={model.slug}
-                data-compare={JSON.stringify([
-                  weights.map(([grams, pounds]) => [grams, pounds]),
-                  rate,
-                  prices.map(([amount, currency]) => [amount, currency]),
-                ])}
-                data-maker={keys.maker}
-                data-collab={keys.collab}
-                data-class={keys.buildClass}
-              >
-                <th scope="row" class="sticky" data-sort-value={s.count > 1 ? model.name : undefined}>
-                  <a href={bagPath(model.slug)}>{model.name}</a>
-                  <Show when={s.count > 1}>
-                    <span class="version-count"> {s.count} versions</span>
-                  </Show>
-                </th>
-                <td>{keys.fabricSort}</td>
-                <td class="num" {...sortRange(keys.capacity)}>
-                  <VolumeSpread range={keys.capacity} />
-                </td>
-                <td class="num" data-mark-column="weight" {...sortRange(keys.weight)}>
-                  <WeightFigures weights={weights} global={stats} />
-                </td>
-                <td class="num" data-mark-column="rate" {...sortRange(keys.gramsPerLitre)}>
-                  <RateFigures range={rate} global={stats.rate} />
-                </td>
-                <td class="num price-cell" data-mark-column="price" {...sortRange(keys.price)}>
-                  <PriceFigures prices={prices} priced={s.priced} count={s.count} global={stats.price} />
-                </td>
-                <td data-sort-value={keys.maker === maker ? undefined : keys.maker}>{maker}</td>
-                <td>{CLASS_NAMES[model.buildClass]}</td>
-                <td class="num" {...sortRange(laptopRange(s.laptops))}>
-                  <For each={s.laptops}>
-                    {({ value, versions }, i) => (
-                      <>
-                        {i() === 0 ? "" : " / "}
-                        {value === null ? "–" : formatLaptop(value)}
-                        <Unverified when={value !== null && versions.some((v) => v.laptopSource === null)} />
-                      </>
-                    )}
-                  </For>
-                </td>
-                <td {...(plainOpening ? {} : sortRange(openingKeys))}>
-                  <For each={labels}>
-                    {({ value, unverified, ours }, i) => (
-                      <>
-                        {i() === 0 ? "" : " / "}
-                        {value ?? "–"}
-                        <Unverified when={unverified} />
-                        <Show when={ours}>
-                          <span class="sub"> our assessment</span>
-                        </Show>
-                      </>
-                    )}
-                  </For>
-                </td>
-              </tr>
-            );
-          }}
+          {({ model }) => (
+            <>
+              {tableRow(model, stats)}
+              <Show when={props.versions && splits(model)}>
+                <For each={selectableVersions(model)}>
+                  {(build) => tableRow({ ...model, builds: [build] }, stats, build.slug)}
+                </For>
+              </Show>
+            </>
+          )}
         </For>
       </tbody>
     </table>
