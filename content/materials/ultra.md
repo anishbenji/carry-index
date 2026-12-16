@@ -39,7 +39,7 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 6. [Extremtextil — ULTRA 400 X](https://www.extremtextil.de/en/ultra-400-x-backpack-laminate-with-uhmwpe-178g-sqm/72683)
 7. [Extremtextil — Challenge ULTRA overview](https://www.extremtextil.de/en/challengeultra)
 8. [Extremtextil — ULTRA 200 X](https://www.extremtextil.de/en/ultra-200-x-backpack-laminate-with-uhmwpe-133g-sqm/72682)
-9. [Pa'lante Packs — Ultra Weave specs](https://palantepacks.com/Ultra-Weave-Specs) — undated, first-generation fabric
+9. [Pa'lante Packs — Ultra Weave specs, archived copy](https://web.archive.org/web/20220519194452/https://palantepacks.com/Ultra-Weave-Specs) — undated, first-generation fabric
 10. [Garage Grown Gear — Ultra fabric and ultralight cottage gear](https://www.garagegrowngear.com/blogs/trail-talk/ultra-fabric-ultralight-cottage-gear) — 14 Mar 2022
 11. [Backpacking Light forum — Challenge Ultra new variations: UltraX, UltraTX](https://backpackinglight.com/forums/topic/challenge-ultra-new-variations-ultrax-ultratx/) — Feb–Jun 2023, maker posts
 12. [ULA Equipment — Our Fabrics](https://www.ula-equipment.com/fabric) — modified 2 Jan 2026
