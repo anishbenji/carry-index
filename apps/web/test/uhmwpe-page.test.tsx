@@ -6,6 +6,7 @@ import { sitePages } from "../build/site.ts";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { chartLayout, chartRules, chartSlotCss } from "../src/chart.ts";
 import { initDirectory } from "../src/scripts/directory-dom.ts";
+import { modelSummary } from "../src/view.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
 const base = CATALOGUE.models[0] as PublicModel;
@@ -91,4 +92,17 @@ it("keeps the drawing rules of a UHMWPE bag outside the listing once only the ba
   const others = Array.from({ length: CARDS_IN_HTML }, (_, n) => ({ ...nylon, slug: `nylon-${n}` }));
   const bags = listingSheetBags({ models: [plain, mixed, ...others], listing: [plain] });
   expect(bags.map(({ slug }) => slug)).toEqual(["plain", "mixed"]);
+});
+
+it("keeps only the two UHMWPE pages' bags on the shared sheet even for a short list", () => {
+  const sling = { ...plain, slug: "sling", category: "sling" as const };
+  const bags = listingSheetBags({ models: [plain, mixed, nylon, sling], listing: [plain] });
+  expect(bags.map(({ slug }) => slug)).toEqual(["plain", "mixed"]);
+});
+
+it("uses the lightest version across fabrics for drawing height when /backpacks shares the sheet", () => {
+  const ultra = { ...version("ultra", "uhmwpe", 900), dimensionsMm: { height: 500, width: 300, depth: 200 } };
+  const xpac = { ...version("xpac", "x-pac", 800), dimensionsMm: { height: 420, width: 300, depth: 200 } };
+  const bags = listingSheetBags({ models: [bag("pack", ultra, xpac)], listing: [bag("pack", ultra)] });
+  expect(bags.map((model) => modelSummary(model).versions[0].dimensionsMm?.height)).toEqual([420]);
 });

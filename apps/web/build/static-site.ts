@@ -442,11 +442,11 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         }
         const onBackpacks = catalogue.models.filter(isBackpack);
         const onUhmwpe = uhmwpeBackpacks(catalogue.models);
-        const large = onBackpacks.length > CARDS_IN_HTML;
+        const ownSheet = onBackpacks.length > CARDS_IN_HTML || onBackpacks.length > onUhmwpe.length;
         const largeUhmwpe = onUhmwpe.length > CARDS_IN_HTML;
         const { sets } = drawings;
-        const scales = drawingScales(catalogue.models, sets);
-        const builds = maxBuilds(catalogue.models);
+        const scales = drawingScales(onBackpacks, sets);
+        const builds = maxBuilds(onBackpacks);
         const sheet = (models: PublicCatalogue["listing"], chartCss: string, rules = "") =>
           listingStylesheet(
             text(listingSheet.source),
@@ -454,15 +454,15 @@ export function staticSite(options: StaticSiteOptions): Plugin {
             chartCss,
             builds,
           );
-        // Each listed bag costs the sheet a rule, so a large list has one of its own, with its bags' rules alone.
+        // Each listed bag costs the sheet a rule, so only share while /backpacks fits and adds no bags.
         listingCss = sheet(
           listingSheetBags(catalogue),
           chartRules(catalogue.listing, [
-            [large ? [] : onBackpacks, ".bc"],
+            [ownSheet ? [] : onBackpacks, ".bc"],
             [largeUhmwpe ? [] : onUhmwpe, ".uc"],
           ]),
         );
-        if (large)
+        if (ownSheet)
           largeListCss = sheet(onBackpacks, chartRules(onBackpacks, [[largeUhmwpe ? onUhmwpe : [], ".uc"]]), LATER_CSS);
       }
       const renderPage = render;

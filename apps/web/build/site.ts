@@ -502,7 +502,7 @@ export function assembleSite(options: {
   bagCss?: string;
   /** The listing's stylesheet; without it the listing takes `css`. */
   listingCss?: string;
-  /** The stylesheet of a `/backpacks` with later cards; without it that page takes `listingCss`. */
+  /** The separate sheet for /backpacks and any UHMWPE list with later cards. */
   largeListCss?: string;
   headers: string;
   /** `/bags`'s hashed script, in a template there for the controls to insert. */
@@ -675,6 +675,7 @@ export function assembleSite(options: {
     // A script of the page's own stays inert in a template, so it starts only once the controls, after the first paint
     // (ADR-0051), insert it. An `import()` in the controls would count it against every page.
     const large = spec.page.kind === "backpacks" && spec.page.models.length > CARDS_IN_HTML;
+    const ownSheet = spec.page.kind === "backpacks" && (!spec.page.uhmwpe || large);
     const fallback = spec.page.kind === "backpacks" && spec.page.fallback;
     if (large && fallback !== "compare" && directorySrc !== undefined && largeListSrc === undefined)
       throw new Error(`${spec.file}: a list of over ${CARDS_IN_HTML} bags needs its own script`);
@@ -693,7 +694,7 @@ export function assembleSite(options: {
         css:
           spec.page.kind === "home"
             ? homeCss
-            : large && largeListCss !== undefined
+            : ownSheet && largeListCss !== undefined
               ? largeListCss
               : sheet === "bag" && spec.page.kind === "bag"
                 ? bagBase + bagPageRules(spec.page)
