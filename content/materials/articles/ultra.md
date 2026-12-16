@@ -156,6 +156,6 @@ Challenge sells ULTRA 100 PSA for patches and seam tape, and UltraTNT™ tape fo
 
 ## Buying it by the metre {#myog}
 
-Extremtextil sells 100 X, 200 X, 400 X, 800 X, 100 X PSA, 80 X and TEN X by the metre [^6][^8][^17][^18][^33][^34][^48]. Ripstop by the Roll sells 200X and 400 by the half yard [^19][^20].
+Extremtextil sells ULTRA 100X, ULTRA 200X, ULTRA 400X, ULTRA 800X, ULTRA 100X PSA, ULTRA 80X and ULTRA TEN X by the metre [^6][^8][^17][^18][^33][^34][^48]. Ripstop by the Roll sells ULTRA 200X and ULTRA 400 by the half yard [^19][^20].
 
 Buyers' sewing tips: scissors struggle, so they used a snap-off knife or a rotary cutter, and one found a rotary blade dulled after a few cuts; seal edges with a hot knife; one sewer used a #16 needle with Mara 40 thread *(owner report)* [^19][^20]. Back up strap anchors and daisy chains with an extra layer [^13][^34]. ULTRA can't be welded: Challenge's FAQ counts it among the ECOPAK lines, none of which can be welded because there's no TPU film [^2].
