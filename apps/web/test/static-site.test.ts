@@ -23,7 +23,14 @@ import { GRAMS_PER_POUND, IMPERIAL_RATES } from "../src/chart.ts";
 import { pagePath } from "../src/content-routes.ts";
 import { drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
 import { bagAlignCss, DRAWINGS, drawingFile } from "../src/drawings.ts";
-import { bagReferences, externalHref, formatDate, groupReferences, referenceName } from "../src/listing-view.ts";
+import {
+  bagReferences,
+  covers,
+  externalHref,
+  formatDate,
+  groupReferences,
+  referenceName,
+} from "../src/listing-view.ts";
 import { FAMILIES } from "../src/pages.tsx";
 import { photoRules } from "../src/photos.ts";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
@@ -543,9 +550,10 @@ describe("staticSite", () => {
       .models.filter((model) => model.category === "backpack")
       .flatMap((model) => model.builds);
     expect(builds.length).toBeGreaterThan(0);
-    const covered = new Set<string>(FAMILIES.flatMap((family) => family.styles));
     const missing = builds.filter(
-      (build) => build.shellFabrics.length === 0 || build.shellFabrics.some(({ style }) => !covered.has(style)),
+      (build) =>
+        build.shellFabrics.length === 0 ||
+        build.shellFabrics.some((fabric) => !FAMILIES.some((family) => covers(family, fabric))),
     );
     expect(
       missing.length,
@@ -557,8 +565,7 @@ describe("staticSite", () => {
     const builds = realCatalogue().models.flatMap((model) => model.builds);
     const mismatched = FAMILIES.flatMap((family) =>
       builds.filter(
-        (build) =>
-          build.shellFabrics.some(({ style }) => family.styles.includes(style)) && build.fabric !== family.fabric,
+        (build) => build.shellFabrics.some((fabric) => covers(family, fabric)) && build.fabric !== family.fabric,
       ),
     ).length;
     expect(mismatched, "builds whose fabric differs from their family card's fabric in src/listing-view.ts").toBe(0);

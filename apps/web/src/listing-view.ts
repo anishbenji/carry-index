@@ -240,8 +240,12 @@ export function classRanges(models: readonly PublicModel[]): Partial<Record<Buil
  * brand's own models. Models are not followed by their style: the fabric notes give it (owner, 9 Dec 2026). Empty
  * when no listed build uses them.
  */
-export function usedBy(models: readonly PublicModel[], styles: readonly string[]): string {
-  return makerNames(fabricModels(models, styles));
+export function usedBy(
+  models: readonly PublicModel[],
+  styles: readonly string[],
+  families: readonly string[] = [],
+): string {
+  return makerNames(fabricModels(models, styles, families));
 }
 
 function makerNames(models: readonly PublicModel[]): string {
@@ -251,12 +255,24 @@ function makerNames(models: readonly PublicModel[]): string {
 }
 
 /**
- * The models with a build in one of `styles`, in the order given. Each model counts once even if several builds match.
+ * The models with a shell grade in `styles` or of a family in `families`, in the order given. Each model counts once even if several builds match.
  */
-export function fabricModels<M extends PublicModel>(models: readonly M[], styles: readonly string[]): M[] {
+export function fabricModels<M extends PublicModel>(
+  models: readonly M[],
+  styles: readonly string[],
+  families: readonly string[] = [],
+): M[] {
   return models.filter((model) =>
-    model.builds.some((build) => build.shellFabrics.some((fabric) => styles.includes(fabric.style))),
+    model.builds.some((build) => build.shellFabrics.some((fabric) => covers({ styles, families }, fabric))),
   );
+}
+
+/** Whether a card names the shell grade itself, or its whole family (`data/materials.yaml` `family`). */
+export function covers(
+  card: { styles: readonly string[]; families?: readonly string[] | undefined },
+  fabric: { style: string; family: string },
+): boolean {
+  return card.styles.includes(fabric.style) || (card.families ?? []).includes(fabric.family);
 }
 
 function byMakerLine<M extends PublicModel>(models: readonly M[]): [string, M[]][] {
@@ -307,7 +323,8 @@ const noteLink = (id: string, section = "") => ({ id, href: fabricPath(id) + sec
 
 /**
  * Each listed grade with a fabric note belongs to a card (D-12). The card links to the note that sources its
- * claims, and `styles` names the catalogue grades it covers for the "Used by" line. Cards carry no claim tag: each
+ * claims, and `styles` names the catalogue grades it covers for the "Used by" line, or `families` whole families of
+ * them, so a later grade needs no entry. Cards carry no claim tag: each
  * text names who makes the claim (owner, 16 Dec 2026). `fabric` is the catalogue fabric its grades map to
  * (`data/materials.yaml`), so the UHMWPE pages show only the UHMWPE cards; a static-site test holds it to the builds.
  */
@@ -318,6 +335,7 @@ export const FAMILIES: readonly {
   text: string;
   fabric: Fabric;
   styles: readonly string[];
+  families?: readonly string[];
 }[] = [
   {
     name: "ULTRA X / ULTRA TX",
@@ -345,7 +363,8 @@ export const FAMILIES: readonly {
     ...noteLink("x-pac", "#build"),
     text: "Dimension-Polyant presses a woven face, diagonal X-PLY yarns and a waterproof film into one sheet. The VX grades add a polyester taffeta backer, which X-Pac says helps hold stitches.",
     fabric: "x-pac",
-    styles: ["X-Pac VX21", "X-Pac X21", "X-Pac X42"],
+    styles: [],
+    families: ["X-Pac"],
   },
 ];
 
@@ -357,7 +376,7 @@ export function fabricListPath(id: string): string {
 }
 
 export function fabricCardUsage(models: readonly PublicModel[], card: (typeof FAMILIES)[number]) {
-  const bags = fabricModels(models, card.styles);
+  const bags = fabricModels(models, card.styles, card.families);
   const shown = bags.length > 8 ? bags.slice(0, 6) : bags;
   return { used: makerNames(shown), more: bags.length - shown.length, list: fabricListPath(card.id) };
 }

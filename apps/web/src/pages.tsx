@@ -659,7 +659,7 @@ export function ListingPage(props: {
         <div class="fabric-grid">
           <For each={FAMILIES.filter((f) => f.fabric === "uhmwpe")}>
             {(f) => {
-              const used = usedBy(models, f.styles);
+              const used = usedBy(models, f.styles, f.families);
               return (
                 <div class="fab-card">
                   <h3>
