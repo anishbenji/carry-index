@@ -1640,6 +1640,28 @@ describe("bagAlignCss and shiftClass", () => {
     if (!ctb) throw new Error("the Civic Travel Bag has no drawing set");
     expect(shiftClass(bodyFoot("evergoods-civic-travel-bag-26l", ctb))).toBe("gb5 gc6");
   });
+
+  it("stands the front's and the back's height lines on the side's body base, whatever each view's body correction", () => {
+    const dragonfly = committedSets()["ula-dragonfly-30l"];
+    if (!dragonfly) throw new Error("the Dragonfly has no drawing set");
+    const drawnBack = dragonfly.back;
+    const side = BODY_BOXES[DRAWINGS["ula-dragonfly-30l"] as string]?.side;
+    if (!drawnBack || !side) throw new Error("the Dragonfly has no back view or side box");
+    const [top, bottom, [, , , height]] = side;
+    const heightPx = 170;
+    const base = (heightPx * (height - bottom)) / (bottom - top);
+    for (const [front, back] of [
+      [1.144, 1.159],
+      [1.029, 1.159],
+      [1, 1.25],
+    ] as const) {
+      const set = { ...dragonfly, front: { ...dragonfly.front, scale: front }, back: { ...drawnBack, scale: back } };
+      for (const view of ["front", "back"] as const) {
+        const line = (bodyFoot("ula-dragonfly-30l", set, view) / 100) * heightPx * (set[view]?.scale ?? 1);
+        expect(Math.abs(line - base), `${view} at ${front}/${back}`).toBeLessThanOrEqual(0.1);
+      }
+    }
+  });
 });
 
 describe("SCALED_VIEWS: every boxed view left unscaled agrees with its side view", () => {

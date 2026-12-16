@@ -948,6 +948,10 @@ export function listingGeometryCss(
         if (key === "back" && hang > 0) declarations.push(`--hang:${hang}px`);
       }
       rules.push(`${prefix}{${ratios};${declarations.join(";")}}`);
+      // The back's line stands in the back's image; its own foot only where the front's would set it half a pixel off.
+      const backFoot = set.back ? bodyFoot(model.slug, set, "back") : 0;
+      const off = set.back ? (Math.abs(backFoot - bodyFoot(model.slug, set)) / 100) * paintedHeight(set.back) : 0;
+      if (off >= 0.5) rules.push(`${prefix} .view-back{--foot:${backFoot}%}`);
       for (const [key] of views) {
         if (!["front", "side", "back", "iso"].includes(key))
           rules.push(`${prefix} .view-${key}{--va:var(--${viewKey(key)}a);--vs:var(--${viewKey(key)}s,0%)}`);

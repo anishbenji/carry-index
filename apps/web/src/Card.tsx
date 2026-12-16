@@ -555,7 +555,7 @@ function DrawingPanel(props: {
                       dim="height"
                       kind="dh"
                       strutPx={heightPx}
-                      cls={shiftClass(bodyFoot(props.model.slug, drawing()))}
+                      cls={shiftClass(bodyFoot(props.model.slug, drawing(), "back"))}
                     />
                     <View
                       drawing={drawing().back as Drawing}

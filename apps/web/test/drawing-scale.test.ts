@@ -190,3 +190,21 @@ it("hangs every listing height line from the side view's painted height, a tall 
   }
   expect(off).toEqual([]);
 });
+
+it("gives a listing's back view its own height-line foot only where the front's would set it half a pixel off", () => {
+  // A committed code, so the side's body box is real; the views and their corrections are synthetic.
+  const bag = model("ula-dragonfly-30l", "backpack", 470, 30);
+  const backRule = (front: number, back: number) => {
+    const sets = {
+      "ula-dragonfly-30l": {
+        ...set,
+        front: { ...set.front, scale: front },
+        back: { src: "/back.svg", width: 70, height: 100, scale: back },
+      },
+    };
+    return listingGeometryCss([bag], sets, drawingScales([bag], sets)).match(/\.view-back\{--foot:[\d.]+%\}/g);
+  };
+  expect(backRule(1, 1)).toBeNull();
+  expect(backRule(1, 1.01)).toBeNull();
+  expect(backRule(1, 1.25)).toHaveLength(1);
+});

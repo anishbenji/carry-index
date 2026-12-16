@@ -327,14 +327,14 @@ export type DrawingSet = Record<(typeof VIEWS)[number], Drawing> &
 const SMALLEST_SHIFT = 0.2;
 
 /**
- * Where the body's base stands in the front view's image, in percent of its height up from its foot. The back view's
- * line uses it too, up to 0.65 px off its base: exact rules would cost bytes the fullest bag page doesn't have.
+ * Where the body's base stands in a front or back view's image, in percent of that image's height up from its foot.
+ * The two images differ in height by their body corrections, so each view's line needs its own.
  */
-export function bodyFoot(slug: string, set: DrawingSet): number {
+export function bodyFoot(slug: string, set: DrawingSet, view: "front" | "back" = "front"): number {
   const side = BODY_BOXES[DRAWINGS[slug] ?? ""]?.side;
   if (!side) return 0;
   const [top, bottom, [, , , height]] = side;
-  return Math.round(((height - bottom) / (bottom - top) / (set.front.scale ?? 1)) * 1e3) / 10;
+  return Math.round(((height - bottom) / (bottom - top) / (set[view]?.scale ?? 1)) * 1e3) / 10;
 }
 
 const DRAW_DIGIT_CSS = [..."abcd"]
