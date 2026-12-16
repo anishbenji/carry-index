@@ -875,13 +875,18 @@ describe("staticSite", () => {
     };
     const pages = [...sources].filter(([file]) => file.endsWith(".html"));
     const counts = { full: 0, theme: 0 };
+    const numbered = (list: string) =>
+      Number(/data-count>(\d+) backpacks?</.exec(sources.get(`${list}.html`) ?? "")?.[1]) > MAX_ON_PAGE;
     for (const [file, html] of pages) {
       const body = /<body>([\s\S]*)<\/body>/.exec(html)?.[1] ?? "";
       const hasUnits = usesUnits(body);
+      const fallback = BACKPACK_FALLBACK_FILE.exec(file);
       expect(snippet(html), file).toBe(
-        // A long list's compare page holds its sortable table; its page 2 is plain cards for a page without scripts.
+        // A long list's compare page holds its sortable table. Up to MAX_ON_PAGE bags its page 2 is plain cards for a
+        // page without scripts; past that each numbered page is a list of its own.
         ["uhmwpe-backpacks.html", "backpacks.html", "backpacks/uhmwpe.html"].includes(file) ||
-          BACKPACK_FALLBACK_FILE.exec(file)?.[2] === "compare"
+          fallback?.[2] === "compare" ||
+          (fallback !== null && numbered(fallback[1] ?? ""))
           ? listing
           : hasUnits
             ? full
@@ -1416,7 +1421,11 @@ describe("staticSite", () => {
   it("sorts and marks converted single-weight rows (Tortuga Superlite Daily) accurately on built /backpacks markup", async () => {
     const { sources, generate } = await started();
     generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
-    const html = sources.get("backpacks.html") ?? "";
+    // Past MAX_ON_PAGE bags the table has a page of its own.
+    const html =
+      ["backpacks.html", "backpacks/compare.html"]
+        .map((file) => sources.get(file) ?? "")
+        .find((page) => page.includes('<section id="table"')) ?? "";
     expect(html).toContain('data-model="tortuga-superlite-daily"');
     const win = new Window();
     vi.stubGlobal("Element", win.Element);
