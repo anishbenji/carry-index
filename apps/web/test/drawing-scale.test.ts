@@ -263,12 +263,6 @@ describe("a wide bag's page (D395)", () => {
     expect(bagLayout(wide, false)).toEqual(bagLayout(wide, true));
   });
 
-  it("measures the areas the drawings' ink spans, not their boxes", () => {
-    // The front's ink spans half its box across: 10,404 px², so the ¾ comes to 106² = 11,236 of 11,444.4.
-    const inked = { ...wide, front: { ...wide.front, ink: [0.5, 1] as const } };
-    expect(bagLayout(inked, true).isoHeight).toBe(106);
-  });
-
   it("keeps the ¾ within the 288 px its row leaves", () => {
     // A 5:1 ¾ would come to 67 px high by area; 57 × 5 = 285 px is as wide as it may be.
     expect(bagLayout({ ...wide, iso: { src: "/iso.svg", width: 5000, height: 1000 } }, true).isoHeight).toBe(57);

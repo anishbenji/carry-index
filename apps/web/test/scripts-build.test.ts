@@ -65,6 +65,7 @@ describe("CSP and documentHtml script support", () => {
   it("assembles a site whose boot snippet loads the 'self' module, with _headers that pass deploy checkHeaders", () => {
     const boot = bootScript("/assets/controls-AbCdEf12.js");
     const site = assembleSite({
+      testWithoutBagSheet: true,
       pages: sitePages(CATALOGUE),
       renderBody: fakeRender,
       css: "p{}",
@@ -84,12 +85,25 @@ describe("CSP and documentHtml script support", () => {
   it("refuses a module path that is not hashed and same-origin, or one the boot snippet does not load", () => {
     const base = { pages: sitePages(CATALOGUE), renderBody: fakeRender, css: "p{}", headers: HEADERS };
     const src = "/assets/controls-AbCdEf12.js";
-    expect(() => assembleSite({ ...base, inlineScript: BOOT_SCRIPT, scriptSrc: "https://example.com/a.js" })).toThrow(
-      /hashed/,
-    );
-    expect(() => assembleSite({ ...base, inlineScript: BOOT_SCRIPT, scriptSrc: src })).toThrow(/does not load/);
     expect(() =>
-      assembleSite({ ...base, inlineScript: bootScript(src), themeScript: BOOT_SCRIPT, scriptSrc: src }),
+      assembleSite({
+        testWithoutBagSheet: true,
+        ...base,
+        inlineScript: BOOT_SCRIPT,
+        scriptSrc: "https://example.com/a.js",
+      }),
+    ).toThrow(/hashed/);
+    expect(() =>
+      assembleSite({ testWithoutBagSheet: true, ...base, inlineScript: BOOT_SCRIPT, scriptSrc: src }),
+    ).toThrow(/does not load/);
+    expect(() =>
+      assembleSite({
+        testWithoutBagSheet: true,
+        ...base,
+        inlineScript: bootScript(src),
+        themeScript: BOOT_SCRIPT,
+        scriptSrc: src,
+      }),
     ).toThrow(/does not load/);
   });
 });
@@ -123,6 +137,7 @@ describe("the two boot snippets", () => {
     const full = bootScript(src);
     const theme = footerBootScript(src);
     const site = assembleSite({
+      testWithoutBagSheet: true,
       pages: sitePages(CATALOGUE),
       renderBody: render,
       css: "p{}",
@@ -159,16 +174,23 @@ describe("the two boot snippets", () => {
       themeScriptSrc: themeSrc,
       listingScriptSrc: listingSrc,
     };
-    const site = assembleSite({ ...options, listingScript: listing });
+    const site = assembleSite({ testWithoutBagSheet: true, ...options, listingScript: listing });
     for (const [file, html] of site.files) {
       if (file.endsWith(".html")) expect(snippetOf(html) === listing, file).toBe(file === "uhmwpe-backpacks.html");
     }
     expect(scriptSrc(site.policy)).toContain(hash(listing));
-    expect(() => assembleSite({ ...options, listingScript: BOOT_SCRIPT })).toThrow(
+    expect(() => assembleSite({ testWithoutBagSheet: true, ...options, listingScript: BOOT_SCRIPT })).toThrow(
       /listing's boot snippet does not load/,
     );
     expect(() =>
-      assembleSite({ pages: options.pages, renderBody: render, css: "p{}", headers: HEADERS, listingScript: listing }),
+      assembleSite({
+        testWithoutBagSheet: true,
+        pages: options.pages,
+        renderBody: render,
+        css: "p{}",
+        headers: HEADERS,
+        listingScript: listing,
+      }),
     ).toThrow(/needs the full one/);
   });
 
@@ -187,10 +209,10 @@ describe("the two boot snippets", () => {
       inlineScript: BOOT_SCRIPT,
       themeScript: footerBootScript("/assets/controls-AbCdEf12.js"),
     };
-    expect(() => assembleSite({ ...base, renderBody: () => `<main>${LABEL}</main>` })).toThrow(
-      `hashes no page uses: ${hash(footerBootScript("/assets/controls-AbCdEf12.js"))}`,
-    );
-    expect(() => assembleSite({ ...base, renderBody: () => "<main>Notes</main>" })).toThrow(
+    expect(() =>
+      assembleSite({ testWithoutBagSheet: true, ...base, renderBody: () => `<main>${LABEL}</main>` }),
+    ).toThrow(`hashes no page uses: ${hash(footerBootScript("/assets/controls-AbCdEf12.js"))}`);
+    expect(() => assembleSite({ testWithoutBagSheet: true, ...base, renderBody: () => "<main>Notes</main>" })).toThrow(
       `hashes no page uses: ${hash(BOOT_SCRIPT)}`,
     );
   });
@@ -198,6 +220,7 @@ describe("the two boot snippets", () => {
   it("refuses a footer snippet without the full one", () => {
     expect(() =>
       assembleSite({
+        testWithoutBagSheet: true,
         pages: sitePages(CATALOGUE),
         renderBody: render,
         css: "p{}",
@@ -210,6 +233,7 @@ describe("the two boot snippets", () => {
   it("holds the 1 KB inline snippet budget for the footer snippet too", () => {
     expect(() =>
       assembleSite({
+        testWithoutBagSheet: true,
         pages: sitePages(CATALOGUE),
         renderBody: render,
         css: "p{}",

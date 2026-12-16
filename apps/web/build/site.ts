@@ -552,6 +552,11 @@ export function assembleSite(options: {
   listingScriptSrc?: string;
   /** The hashed font file the stylesheets name; with it the policy allows same-origin fonts (ADR-0050). */
   fontHref?: string;
+  /**
+   * Tests only: build bag pages without a bag sheet (`bagCss`), on the shared one. A build with bag pages and no bag
+   * sheet stops otherwise, since its pages would draw classes (`BAG_BLOCKS`) no rule of theirs serves.
+   */
+  testWithoutBagSheet?: true;
 }): { files: Map<string, string>; policy: string; served: Map<string, string> } {
   if (options.fontHref !== undefined && !ALLOWED_FONT_HREF.test(options.fontHref)) {
     throw new Error(`fontHref ${JSON.stringify(options.fontHref)} must be a hashed /assets/*.woff2 path`);
@@ -588,6 +593,12 @@ export function assembleSite(options: {
       "the listing",
     );
   }
+  if (
+    options.bagCss === undefined &&
+    !options.testWithoutBagSheet &&
+    options.pages.some(({ page }) => page.kind === "bag")
+  )
+    throw new Error("the site has bag pages but no bag stylesheet (src/bag.css, the styles-bag input)");
   const { directorySrc, largeListSrc } = options;
   for (const [name, src] of Object.entries({ directorySrc, largeListSrc })) {
     if (src !== undefined && !ALLOWED_SCRIPT_SRC.test(src))
@@ -631,15 +642,22 @@ export function assembleSite(options: {
   });
   const bagSheetOf = (page: Extract<StaticPage, { kind: "bag" }>) =>
     ofPage(options.bagCss ?? "", false, blocksOf(page)) + bagPageRules(page);
-  // The bag sheet as the heaviest bag page gets it, so the size check measures the most a bag page carries.
+  // The bag sheet as the heaviest bag page gets it at the edge (`edgeBytes`, as the size check measures), so the size
+  // check measures the most a bag page carries.
   const bagSheets = options.pages.flatMap(({ page }) => (page.kind === "bag" ? [bagSheetOf(page)] : []));
+  const heaviestBag = [...new Set(bagSheets)]
+    .map((sheet) => ({ sheet, bytes: edgeBytes(sheet) }))
+    .reduce<{ sheet: string; bytes: number } | undefined>(
+      (most, next) => (most && most.bytes >= next.bytes ? most : next),
+      undefined,
+    );
   for (const name of ladder) {
     served.set(
       name,
       name === "shared"
         ? lite
-        : name === "bag" && bagSheets.length > 0
-          ? (bagSheets.toSorted((a, b) => b.length - a.length)[0] as string)
+        : name === "bag" && heaviestBag
+          ? heaviestBag.sheet
           : ofPage(whole[name] as string, name !== "bag"),
     );
   }
@@ -800,9 +818,8 @@ export function assembleSite(options: {
       }
     }
     const pageClasses = classesUsed(body);
-    // Fixed here, not read from the sheets: a bag sheet that lost a block entirely would otherwise pass unseen. A build
-    // given no bag sheet (a stylesheet-only bundle) has no blocks to keep.
-    for (const { flag, cls } of options.bagCss === undefined ? [] : BAG_BLOCKS) {
+    // Fixed here, not read from the sheets: a bag sheet that lost a block entirely would otherwise pass unseen.
+    for (const { flag, cls } of options.testWithoutBagSheet ? [] : BAG_BLOCKS) {
       if (pageClasses.has(cls) && !new RegExp(`\\.${cls}(?![\\w-])`).test(css))
         throw new Error(`${spec.file} draws .${cls} but its stylesheet has no --${flag} rules for it`);
     }

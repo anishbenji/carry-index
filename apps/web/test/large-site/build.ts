@@ -68,6 +68,7 @@ await build({
   plugins: [
     solid(),
     staticSite({
+      testWithoutBagSheet: true,
       root: app,
       exporter: `${app}test/large-site/export.ts`,
       headers: `${app}public/_headers`,

@@ -109,8 +109,8 @@ export function pairLead(set: DrawingSet, height: number): number {
 export const BAG_DRAWING_HEIGHT = 160;
 /*
  * What each row of a bag page's drawings leaves its views in the narrowest panel, 328 px at 16 px text, after its padding
- * and gaps (gallery.css, bag.css). Those are in rem, so the panel's zoom (`--need`, gallery.css) shrinks the whole panel
- * by as much as larger text widens them, and these widths hold at any text size.
+ * and gaps (gallery.css, bag.css). Those are in rem, so the panel's phone zoom (gallery.css, bag.css) shrinks the
+ * whole panel by as much as larger text widens them, and these widths hold at any text size.
  */
 /** The front and side side by side: less 2rem and 0.75rem padding and a 0.375rem gap. */
 const PAIR_ROOM = 278;
@@ -129,19 +129,20 @@ const ISO_ROOM = 288;
  */
 export const WIDE_ISO_PRESENCE = 1.1;
 
-/** The area a view's ink covers drawn at `heightPx`: its box, less the margins its ink leaves (`ink`). */
-function inkArea(drawing: Drawing, heightPx: number): number {
+/** The area a view's box covers drawn at `heightPx`. */
+function boxArea(drawing: Drawing, heightPx: number): number {
   const { width, height } = viewSize(drawing, heightPx);
-  const [inkWidth, inkHeight] = drawing.ink ?? [1, 1];
-  return width * inkWidth * height * inkHeight;
+  return width * height;
 }
 
 /**
- * How large the ¾ reads beside the to-scale views: the area of its ink's extent over the front's, each as drawn. The
- * front, not the back: a back's straps widen its extent with little bag in it. The one measure the ¾'s size is set by.
+ * How large the ¾ reads beside the to-scale views: the area of its box over the front's, each as drawn. The boxes stand
+ * for the ink: the optimiser crops every drawing to its ink, and a front and ¾ keep the same margin (16 Dec 2026, within
+ * 0.6 % on each sling). The front, not the back: a back's straps widen its box with little bag in it. The one measure
+ * the ¾'s size is set by.
  */
 export function isoPresence(set: DrawingSet, heightPx: number, isoHeightPx: number): number {
-  return set.iso ? inkArea(set.iso, isoHeightPx) / inkArea(set.front, heightPx) : 0;
+  return set.iso ? boxArea(set.iso, isoHeightPx) / boxArea(set.front, heightPx) : 0;
 }
 
 /** How a bag page lays out its drawings: the to-scale views' height, and the height passed to the ¾ (`viewSize`). */

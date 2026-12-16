@@ -9,13 +9,10 @@ import {
   cleanFigure,
   compactDrawing,
   drawingAddress,
-  drawingInk,
   gridDrawing,
-  inkExtent,
   isAllowListedName,
   loadDrawings,
   MAX_DRAWING_BYTES,
-  pathInkExtent,
   readSvgFile,
   relativePathData,
   servedDrawing,
@@ -802,43 +799,12 @@ describe("loadDrawings without the extra views", () => {
   });
 });
 
-describe("ink extents and the ¾'s own presence", () => {
-  it("measures how much of its box a drawing's ink spans from every point of its paths", () => {
-    // Across 10 to 95 of 100 (the curve's control point included), down 5 to 45 of 50.
-    const svg = '<svg viewBox="0 0 100 50"><path d="M10 5L90 5Q95 25 90 45Z"/><path d="M20 10L30 10"/></svg>';
-    expect(inkExtent(svg, [0, 0, 100, 50])).toEqual([0.85, 0.8]);
-    expect(inkExtent('<svg viewBox="0 0 100 50"><path d="M10 5C1 1 2 2 3 3"/></svg>', [0, 0, 100, 50])).toBeUndefined();
-  });
-
-  it("reads the ink extent of a drawing written in relative commands too", () => {
-    // Across 10 to 90 of 100 and down 5 to 45 of 50, the second shape starting from the first's start (10, 5).
-    const svg = '<svg viewBox="0 0 100 50"><path d="m10 5 80 0 0 40z m10 5h10v-2c5 0 6 1 7 2z"/></svg>';
-    expect(inkExtent(svg, [0, 0, 100, 50])).toBeUndefined();
-    expect(pathInkExtent(svg, [0, 0, 100, 50])).toEqual([0.8, 0.8]);
-    expect(pathInkExtent('<svg viewBox="0 0 100 50"><path d="M10 5A5 5 0 0 1 20 20"/></svg>', [0, 0, 100, 50])).toBe(
-      undefined,
-    );
-  });
-
-  it("takes a drawing with a transform or a shape other than a path to fill its box, and stops on ink outside it", () => {
-    const box = [0, 0, 100, 50] as const;
-    const shape = '<path d="M10 5L90 5L90 45Z"/>';
-    expect(drawingInk(`<svg viewBox="0 0 100 50">${shape}</svg>`, box)).toEqual([0.8, 0.8]);
-    expect(drawingInk('<svg viewBox="0 0 100 50"><path d="m10 5 80 0 0 40z"/></svg>', box)).toEqual([0.8, 0.8]);
-    // The same shape moved 100 to the left by a group: its points alone would put it outside the box.
-    const moved = '<path d="M110 5L190 5L190 45Z"/>';
-    expect(drawingInk(`<svg viewBox="0 0 100 50"><g transform="translate(-100 0)">${moved}</g></svg>`, box)).toBe(
-      undefined,
-    );
-    expect(drawingInk(`<svg viewBox="0 0 100 50">${shape}<circle cx="5" cy="5" r="2"/></svg>`, box)).toBeUndefined();
-    expect(() => drawingInk(`<svg viewBox="0 0 100 50">${moved}</svg>`, box)).toThrow(/ink lies outside its viewBox/);
-  });
-
-  it("gives every loaded view its ink extent and a listed set's ¾ its own presence", async () => {
+describe("a ¾ view's own presence", () => {
+  it("gives a listed set's ¾ its own presence and refuses a set it does not know", async () => {
     const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = await import("node:fs");
     const { tmpdir } = await import("node:os");
     const { join } = await import("node:path");
-    const root = mkdtempSync(join(tmpdir(), "cj-drawings-ink-"));
+    const root = mkdtempSync(join(tmpdir(), "cj-drawings-presence-"));
     try {
       for (const code of Object.values(DRAWINGS)) {
         mkdirSync(join(root, "drawings", code, "sketch"), { recursive: true });
@@ -851,7 +817,6 @@ describe("ink extents and the ¾'s own presence", () => {
       const [[slug, code] = ["", ""]] = Object.entries(DRAWINGS);
       const repo = `${root}/`;
       const { sets } = loadDrawings(repo, approvals(repo), {}, {}, SYNTHETIC_CENTRES, { [code]: 0.9 });
-      expect(sets[slug]?.front.ink).toEqual([0.8, 0.8]);
       expect(sets[slug]?.iso?.presence).toBe(0.9);
       expect(sets[slug]?.back?.presence).toBeUndefined();
       expect(() => loadDrawings(repo, approvals(repo), {}, {}, SYNTHETIC_CENTRES, { "no-such-set": 1 })).toThrow(

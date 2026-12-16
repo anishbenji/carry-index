@@ -15,7 +15,7 @@ import { checkHeaders } from "../../../packages/deploy/src/headers.ts";
 import { listingGeometryCss, loadDrawings } from "../build/drawings.ts";
 import { CARDS_IN_HTML } from "../build/later-cards.ts";
 import { SECURITY_TXT_EXPIRES } from "../build/notes.ts";
-import { usesUnits } from "../build/site.ts";
+import { edgeBytes, usesUnits } from "../build/site.ts";
 import { bootSnippetsOverBudget, staticSite } from "../build/static-site.ts";
 import { bagStylesheet, buildSwitchCss } from "../src/build-switch.ts";
 import { cardHrefs } from "../src/Card.tsx";
@@ -63,7 +63,7 @@ function outFolder(): string {
   return out;
 }
 
-async function buildStarted(allowedScripts?: readonly string[]): Promise<Started> {
+async function buildStarted(allowedScripts?: readonly string[], production = false): Promise<Started> {
   const plugin = staticSite({
     root: app,
     exporter: `${repo}packages/pipeline/src/cli/export.ts`,
@@ -71,6 +71,8 @@ async function buildStarted(allowedScripts?: readonly string[]): Promise<Started
     repo,
     ...(allowedScripts ? { allowedScripts } : {}),
     notes: `${repo}content/materials`,
+    // Most of these builds give no bag sheet (a stylesheet-only bundle); the production build never may.
+    ...(production ? {} : { testWithoutBagSheet: true as const }),
   });
   const atStart: Emitted[] = [];
   const context = {
@@ -89,9 +91,9 @@ async function buildStarted(allowedScripts?: readonly string[]): Promise<Started
   return { atStart, configure, generate: (own, bundle) => (plugin.generateBundle as Hook).call(own, {}, bundle) };
 }
 
-async function started(allowedScripts?: readonly string[]) {
-  const key = JSON.stringify(allowedScripts ?? null);
-  const ready = startedPlugins.get(key) ?? buildStarted(allowedScripts);
+async function started(allowedScripts?: readonly string[], production = false) {
+  const key = JSON.stringify([allowedScripts ?? null, production]);
+  const ready = startedPlugins.get(key) ?? buildStarted(allowedScripts, production);
   startedPlugins.set(key, ready);
   const plugin = await ready;
   const out = outFolder();
@@ -211,6 +213,13 @@ describe("staticSite", () => {
     const bundle: Bundle = { [sheet.fileName]: sheet, "assets/main-AbCdEfGh.js": { type: "chunk", code: "go();\n" } };
     expect(() => generate(bundle)).toThrow(/ships no script/);
     expect(emitted).toEqual([]);
+  }, 30_000);
+
+  it("stops a production build whose bundle has no bag sheet while it has bag pages", async () => {
+    const { emitted, generate } = await started(undefined, true);
+    const bundle: Bundle = { [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } };
+    expect(() => generate(bundle)).toThrow(/bag pages but no bag stylesheet/);
+    expect(emitted.filter((file) => file.startsWith("bags/"))).toEqual([]);
   }, 30_000);
 
   it("emits the pages, _headers and _redirects for a stylesheet-only bundle (positive control)", async () => {
@@ -1079,7 +1088,9 @@ describe("staticSite", () => {
       "shared.css",
     ]);
     if (ownSheet) expect(readFileSync(join(dir, "large-list.css"), "utf8")).toBe(backpacksInlined);
-    expect(readFileSync(join(dir, "bag.css"), "utf8")).toBe(bagSheets.toSorted((a, b) => b.length - a.length)[0]);
+    expect(readFileSync(join(dir, "bag.css"), "utf8")).toBe(
+      bagSheets.toSorted((a, b) => edgeBytes(b) - edgeBytes(a))[0],
+    );
     expect(readFileSync(join(dir, "listing.css"), "utf8")).toBe(listingInlined);
     expect([...sources.keys()].filter((file) => file.endsWith(".css"))).toEqual([]);
   }, 30_000);

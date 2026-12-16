@@ -58,6 +58,8 @@ export interface StaticSiteOptions {
   journal?: string;
   /** Committed sharing PNGs. Omitted for synthetic sites without approved drawings. */
   sharing?: string;
+  /** Tests only: a bundle without the bag sheet builds its bag pages on the shared one (`assembleSite`). */
+  testWithoutBagSheet?: true;
 }
 
 const HASHED_SCRIPT = /^assets\/([a-z0-9_-]+)-[A-Za-z0-9_-]{8}\.js$/;
@@ -475,6 +477,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         ...(listingCss === undefined ? {} : { listingCss }),
         ...(largeListCss === undefined ? {} : { largeListCss }),
         ...(bagCss === undefined ? {} : { bagCss }),
+        ...(options.testWithoutBagSheet ? { testWithoutBagSheet: true as const } : {}),
         headers,
         ...(directory ? { directorySrc: `/${directory}` } : {}),
         ...(largeList ? { largeListSrc: `/${largeList}` } : {}),

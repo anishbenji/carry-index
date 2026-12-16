@@ -33,7 +33,7 @@ function staticSiteRepo(files: Record<string, string>): TempDir {
       `import { staticSite } from ${JSON.stringify(STATIC_SITE)};`,
       `const root = \`\${import.meta.dirname}/\`;`,
       `export default { root, logLevel: "silent", plugins: [moduleGraph({ repoRoot: ${JSON.stringify(repo.root)} }),`,
-      `  staticSite({ root, exporter: ${JSON.stringify(join(repo.root, "export.mjs"))}, headers: \`\${root}headers.txt\` })],`,
+      `  staticSite({ testWithoutBagSheet: true, root, exporter: ${JSON.stringify(join(repo.root, "export.mjs"))}, headers: \`\${root}headers.txt\` })],`,
       '  build: { outDir: "dist/client", emptyOutDir: true, rollupOptions: { input: "src/styles.css" } } };',
     ].join("\n"),
     ...files,

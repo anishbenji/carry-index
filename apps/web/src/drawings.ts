@@ -48,8 +48,6 @@ export interface Drawing {
    * base lands on the side view's (negative: up). Absent for a view left where it stands.
    */
   drop?: number;
-  /** How much of its box the drawing's ink spans, across and down, as shares (`inkExtent`). Absent: all of it. */
-  ink?: readonly [width: number, height: number];
   /** A ¾ view's own presence, from `ISO_PRESENCE`, in place of `WIDE_ISO_PRESENCE`. */
   presence?: number;
 }

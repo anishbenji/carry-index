@@ -109,6 +109,7 @@ describe("the page of a large list", () => {
   const styles = "p{}";
   const site = (count: number, scripts: { directorySrc?: string; largeListSrc?: string; maxBackpacks?: number } = {}) =>
     assembleSite({
+      testWithoutBagSheet: true,
       pages: [{ file: "backpacks.html", title: "Backpacks", description: "Backpacks", page: page(count) }],
       renderBody: render,
       css: styles,
@@ -165,6 +166,7 @@ describe("the page of a large list", () => {
     );
     const build = (specs: typeof pages) =>
       assembleSite({
+        testWithoutBagSheet: true,
         pages: specs,
         images: new Map([["backpacks.html", { file: "assets/og-123456789abc.png", alt: "Backpacks" }]]),
         renderBody: render,
@@ -210,6 +212,7 @@ describe("the page of a large list", () => {
       ({ page }) => page.kind === "backpacks" && !page.uhmwpe,
     );
     const files = assembleSite({
+      testWithoutBagSheet: true,
       pages,
       headers: "/*\n  Content-Security-Policy: default-src 'none'\n",
       renderBody: render,
@@ -253,6 +256,7 @@ describe("the page of a large list", () => {
     );
     expect(() =>
       assembleSite({
+        testWithoutBagSheet: true,
         pages,
         headers: "/*\n  Content-Security-Policy: default-src 'none'\n",
         css: styles,

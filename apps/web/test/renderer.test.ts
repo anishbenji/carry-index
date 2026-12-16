@@ -27,7 +27,13 @@ describe("loadRenderer", () => {
 describe("the rendered pages", () => {
   it("carry none of Solid's text marks, which only hydration reads, and keep the text they split (#52)", () => {
     const { render } = compiled;
-    const site = assembleSite({ pages: sitePages(CATALOGUE), renderBody: render, css: "p{}", headers: HEADERS });
+    const site = assembleSite({
+      testWithoutBagSheet: true,
+      pages: sitePages(CATALOGUE),
+      renderBody: render,
+      css: "p{}",
+      headers: HEADERS,
+    });
     const listing = site.files.get("uhmwpe-backpacks.html") ?? "";
     for (const [file, html] of site.files) expect(html, file).not.toContain("<!--");
     expect(listing).toMatch(
@@ -40,7 +46,13 @@ describe("an empty section", () => {
   it("still builds every bag page, and the listing shows its empty state", () => {
     const { render } = compiled;
     const catalogue = { ...CATALOGUE, listing: [] };
-    const site = assembleSite({ pages: sitePages(catalogue), renderBody: render, css: "p{}", headers: HEADERS });
+    const site = assembleSite({
+      testWithoutBagSheet: true,
+      pages: sitePages(catalogue),
+      renderBody: render,
+      css: "p{}",
+      headers: HEADERS,
+    });
     expect(site.files.get("uhmwpe-backpacks.html")).toContain("No backpacks are listed in this section yet.");
     for (const model of CATALOGUE.models) expect(site.files.has(`bags/${model.slug}.html`), model.slug).toBe(true);
   });
@@ -143,6 +155,7 @@ describe("a refused drawing view (35 r8, P1)", () => {
       const { sets, files } = loadDrawings(`${root}/`, catalogue.models, {}, {}, centres);
       const { render } = compiled;
       const site = assembleSite({
+        testWithoutBagSheet: true,
         pages: sitePages(catalogue, sets),
         renderBody: render,
         css: "p{}",

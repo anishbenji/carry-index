@@ -11,6 +11,7 @@ import {
   assembleSite,
   cataloguePath,
   documentHtml,
+  edgeBytes,
   largerOnlySelectors,
   needsNoteExtras,
   PAGE_COLOURS,
@@ -187,7 +188,14 @@ describe("page heads", () => {
       .filter((p) => p.file !== "404.html")
       .map((p) => [p.file, { file: "assets/og-0123456789ab.png", alt: p.title }]),
   );
-  const { files } = assembleSite({ pages, images, renderBody: fakeRender, css: "p{}", headers: HEADERS });
+  const { files } = assembleSite({
+    testWithoutBagSheet: true,
+    pages,
+    images,
+    renderBody: fakeRender,
+    css: "p{}",
+    headers: HEADERS,
+  });
   const canonicalExceptions: Readonly<Record<string, string>> = { "backpacks.html": "bags.html" };
   const headOf = (file: string): string => /<head>(.*?)<\/head>/s.exec(files.get(file) ?? "")?.[1] ?? "";
   const metas = (head: string, attribute: "name" | "property", key: string): string[] =>
@@ -355,6 +363,7 @@ describe("the note extras (rules only some fabric notes use)", () => {
     const pages = [...sitePages(CATALOGUE), plain];
     const seen = new Map<string, number>();
     const site = assembleSite({
+      testWithoutBagSheet: true,
       pages,
       renderBody: (page) => {
         const n = (seen.get(page.kind) ?? 0) + 1;
@@ -462,6 +471,7 @@ describe("the notes' rules (the shared sheet's, which bag pages and the listing 
     }
     expect(() =>
       assembleSite({
+        testWithoutBagSheet: true,
         pages: sitePages(CATALOGUE),
         renderBody: (page) => (page.kind === "notFound" ? '<main><h2 id="map"></h2></main>' : "<main></main>"),
         css: "p{margin:0}",
@@ -520,6 +530,7 @@ describe("assembleSite", () => {
       } as StaticPage,
     };
     const { files } = assembleSite({
+      testWithoutBagSheet: true,
       pages: [...sitePages(CATALOGUE), notes],
       renderBody: () => body,
       css: "p{}",
@@ -534,7 +545,13 @@ describe("assembleSite", () => {
   });
 
   it("writes every page, _redirects and a _headers whose CSP holds the one stylesheet hash shared by all pages", () => {
-    const site = assembleSite({ pages: sitePages(CATALOGUE), renderBody: fakeRender, css: "p{}", headers: HEADERS });
+    const site = assembleSite({
+      testWithoutBagSheet: true,
+      pages: sitePages(CATALOGUE),
+      renderBody: fakeRender,
+      css: "p{}",
+      headers: HEADERS,
+    });
     expect([...site.files.keys()]).toEqual([
       "index.html",
       "uhmwpe-backpacks.html",
@@ -560,10 +577,12 @@ describe("assembleSite", () => {
       page.kind === "home" ? `<main>${page.backpacks}</main>` : fakeRender(page);
     const options = { renderBody, css: "p{}", headers: HEADERS };
     const withoutCategory = pages.filter(({ file }) => file !== "backpacks.html");
-    expect(assembleSite({ ...options, pages: withoutCategory }).files.get("index.html")).toContain(
-      "<main>false</main>",
+    expect(
+      assembleSite({ testWithoutBagSheet: true, ...options, pages: withoutCategory }).files.get("index.html"),
+    ).toContain("<main>false</main>");
+    expect(assembleSite({ testWithoutBagSheet: true, ...options, pages }).files.get("index.html")).toContain(
+      "<main>true</main>",
     );
-    expect(assembleSite({ ...options, pages }).files.get("index.html")).toContain("<main>true</main>");
   });
 
   it("serves the home switch rules without putting them in the shared note sheet", () => {
@@ -586,7 +605,13 @@ describe("assembleSite", () => {
   });
 
   it("preloads the font on no page, and allows same-origin fonts only when the site has one (ADR-0050 amendment)", () => {
-    const options = { pages: sitePages(CATALOGUE), renderBody: fakeRender, css: "p{}", headers: HEADERS };
+    const options = {
+      pages: sitePages(CATALOGUE),
+      renderBody: fakeRender,
+      css: "p{}",
+      headers: HEADERS,
+      testWithoutBagSheet: true as const,
+    };
     const fontHref = "/assets/archivo-latin-AbCd_9-z.woff2";
     const site = assembleSite({ ...options, fontHref });
     for (const [file, html] of site.files) {
@@ -611,13 +636,21 @@ describe("assembleSite", () => {
     '/assets/a-AbCd_9-z.woff2" onload="x',
   ])("refuses a font that is not a hashed same-origin /assets/*.woff2 file: %s", (fontHref) => {
     expect(() =>
-      assembleSite({ pages: sitePages(CATALOGUE), renderBody: fakeRender, css: "p{}", headers: HEADERS, fontHref }),
+      assembleSite({
+        testWithoutBagSheet: true,
+        pages: sitePages(CATALOGUE),
+        renderBody: fakeRender,
+        css: "p{}",
+        headers: HEADERS,
+        fontHref,
+      }),
     ).toThrow(/fontHref/);
   });
 
   it("ships the extra files as given and refuses one that would overwrite a page", () => {
     const assets = new Map([["drawings/x/sketch/x-sketch-front.svg", "<svg/>"]]);
     const site = assembleSite({
+      testWithoutBagSheet: true,
       pages: sitePages(CATALOGUE),
       renderBody: fakeRender,
       css: "p{}",
@@ -628,6 +661,7 @@ describe("assembleSite", () => {
     const clash = new Map([["404.html", "<svg/>"]]);
     expect(() =>
       assembleSite({
+        testWithoutBagSheet: true,
         pages: sitePages(CATALOGUE),
         renderBody: fakeRender,
         css: "p{}",
@@ -640,7 +674,13 @@ describe("assembleSite", () => {
   it("throws when pages would need different hash sets", () => {
     const render = (page: StaticPage) => (page.kind === "notFound" ? "<script>x()</script>" : "<main></main>");
     expect(() =>
-      assembleSite({ pages: sitePages(CATALOGUE), renderBody: render, css: "p{}", headers: HEADERS }),
+      assembleSite({
+        testWithoutBagSheet: true,
+        pages: sitePages(CATALOGUE),
+        renderBody: render,
+        css: "p{}",
+        headers: HEADERS,
+      }),
     ).toThrow(/hash/);
   });
 
@@ -653,9 +693,15 @@ describe("assembleSite", () => {
     }
     const best = brotliCompressSync(css, { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } }).length;
     expect(best).toBeLessThan(10_000);
-    expect(() => assembleSite({ pages: sitePages(CATALOGUE), renderBody: fakeRender, css, headers: HEADERS })).toThrow(
-      /10 KB/,
-    );
+    expect(() =>
+      assembleSite({
+        testWithoutBagSheet: true,
+        pages: sitePages(CATALOGUE),
+        renderBody: fakeRender,
+        css,
+        headers: HEADERS,
+      }),
+    ).toThrow(/10 KB/);
   });
 });
 
@@ -674,6 +720,7 @@ describe("assembleSite with two stylesheets", () => {
 
   it("lists exactly the emitted stylesheets' hashes, one policy for every page", () => {
     const site = assembleSite({
+      testWithoutBagSheet: true,
       pages,
       renderBody: render,
       css: ".hero{}",
@@ -690,6 +737,7 @@ describe("assembleSite with two stylesheets", () => {
     const contentOnly = pages.filter((p) => p.page.kind === "notFound");
     expect(() =>
       assembleSite({
+        testWithoutBagSheet: true,
         pages: contentOnly,
         renderBody: render,
         css: ".hero{}",
@@ -702,14 +750,28 @@ describe("assembleSite with two stylesheets", () => {
   it("refuses a page whose inline stylesheet is not in the site's set", () => {
     const stray = (page: StaticPage) => `<main class="hero"><style>b{}</style>${page.kind}</main>`;
     expect(() =>
-      assembleSite({ pages, renderBody: stray, css: ".hero{}", listingCss: ".hero{}.card{}", headers: HEADERS }),
+      assembleSite({
+        testWithoutBagSheet: true,
+        pages,
+        renderBody: stray,
+        css: ".hero{}",
+        listingCss: ".hero{}.card{}",
+        headers: HEADERS,
+      }),
     ).toThrow(/not in the site's set/);
   });
 
   it("refuses a page on the shared sheet that uses a class only the listing sheet defines", () => {
     const misplaced = (page: StaticPage) => `<main class="${page.kind === "notFound" ? "card" : "hero"}"></main>`;
     expect(() =>
-      assembleSite({ pages, renderBody: misplaced, css: ".hero{}", listingCss: ".hero{}.card{}", headers: HEADERS }),
+      assembleSite({
+        testWithoutBagSheet: true,
+        pages,
+        renderBody: misplaced,
+        css: ".hero{}",
+        listingCss: ".hero{}.card{}",
+        headers: HEADERS,
+      }),
     ).toThrow(/404\.html.*card/);
   });
 });
@@ -717,6 +779,7 @@ describe("assembleSite with two stylesheets", () => {
 it.each(["note-overview", "source-list", "note-code"])("refuses to strip a matched rule in %s", (flag) => {
   expect(() =>
     assembleSite({
+      testWithoutBagSheet: true,
       pages: sitePages(CATALOGUE),
       renderBody: () => '<main><div class="glance contributor-badge">Example</div></main>',
       css: `@supports (--note-extras: 1) {@supports (--${flag}: 1) {.contributor-badge{color:red}}}`,
@@ -786,6 +849,7 @@ describe("assembleSite, a rule only the listing sheet has", () => {
       page.kind === "notFound" ? '<main><section class="table-wrap"></section></main>' : "<main></main>";
     expect(() =>
       assembleSite({
+        testWithoutBagSheet: true,
         pages: sitePages(CATALOGUE),
         renderBody: render,
         css: shared,
@@ -914,12 +978,12 @@ describe("assembleSite, the bag pages' sheet", () => {
     const wideRules = ".draw.wide-bag .v-fs{flex-wrap:wrap}";
     const soloRules = ".solo .dviews{zoom:1}";
     const blocks = `${bag}@supports (--wide-bag: 1){${wideRules}}@supports (--solo-draw: 1){${soloRules}}`;
-    const assemble = (renderBody: (page: StaticPage) => string) =>
+    const assemble = (renderBody: (page: StaticPage) => string, bagCss = blocks) =>
       assembleSite({
         pages: sitePages(catalogue, drawings),
         renderBody,
         css: shared,
-        bagCss: blocks,
+        bagCss,
         listingCss: listing,
         headers: HEADERS,
       });
@@ -936,9 +1000,20 @@ describe("assembleSite, the bag pages' sheet", () => {
       const plain = bag + bagAlignCss() + photoRules([narrow]);
       expect(styleOf(site, "bags/wide-sling.html")).toBe(wide);
       expect(styleOf(site, "bags/narrow-pack.html")).toBe(plain);
-      expect(site.served.get("bag")).toBe([wide, plain].toSorted((a, b) => b.length - a.length)[0]);
+      expect(site.served.get("bag")).toBe([wide, plain].toSorted((a, b) => edgeBytes(b) - edgeBytes(a))[0]);
       expect(site.policy).toContain(hash(wide));
       expect(site.policy).toContain(hash(plain));
+    });
+
+    it("leave the size check the sheet of the page heaviest at the edge, not the longest", () => {
+      // The no-photo block repeats one rule: its page's sheet is the longest, yet the lightest once compressed.
+      const repeated = soloRules.repeat(400);
+      const site = assemble(render, `${bag}@supports (--solo-draw: 1){${repeated}}`);
+      const solo = bag + repeated + bagAlignCss();
+      const photo = bag + bagAlignCss() + photoRules([narrow]);
+      expect(solo.length).toBeGreaterThan(photo.length);
+      expect(edgeBytes(photo)).toBeGreaterThan(edgeBytes(solo));
+      expect(site.served.get("bag")).toBe(photo);
     });
 
     it("fail the build on a page that draws one its sheet does not keep for it", () => {
@@ -973,6 +1048,12 @@ describe("assembleSite, the bag pages' sheet", () => {
         );
       }
     });
+  });
+
+  it("stops a build with bag pages and no bag sheet, unless a test asks for one without", () => {
+    const options = { pages, renderBody: render, css: shared, listingCss: listing, headers: HEADERS };
+    expect(() => assembleSite(options)).toThrow(/bag pages but no bag stylesheet/);
+    expect(() => assembleSite({ ...options, testWithoutBagSheet: true })).not.toThrow();
   });
 
   it("fails a bag page that uses a rule only the listing sheet has", () => {
@@ -1053,7 +1134,14 @@ describe("assembleSite, the bag pages' sheet", () => {
   });
 
   it("gives bag pages the listing sheet when no bag sheet is built", () => {
-    const site = assembleSite({ pages, renderBody: render, css: shared, listingCss: listing, headers: HEADERS });
+    const site = assembleSite({
+      testWithoutBagSheet: true,
+      pages,
+      renderBody: render,
+      css: shared,
+      listingCss: listing,
+      headers: HEADERS,
+    });
     expect(site.files.get(bagFile)).toContain(`<style>${listing}</style>`);
   });
 
