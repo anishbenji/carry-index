@@ -10,10 +10,11 @@ import { Window } from "happy-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { chartReferenceLabelFindings } from "../../../packages/checks/src/chart-labels.ts";
 import { inCi } from "../../../packages/checks/src/ci-log.ts";
+import type { CardNode } from "../../../packages/deploy/src/card-tree.ts";
 import { hasCopyProblem, hasProcessVoice, readerText } from "../../../packages/deploy/src/copy-voice.ts";
 import { checkHeaders } from "../../../packages/deploy/src/headers.ts";
 import { listingGeometryCss, loadDrawings } from "../build/drawings.ts";
-import { CARDS_IN_HTML } from "../build/later-cards.ts";
+import { CARDS_IN_HTML, laterPath } from "../build/later-cards.ts";
 import { SECURITY_TXT_EXPIRES } from "../build/notes.ts";
 import { edgeBytes, usesUnits } from "../build/site.ts";
 import { bootSnippetsOverBudget, staticSite } from "../build/static-site.ts";
@@ -33,6 +34,7 @@ import {
 } from "../src/listing-view.ts";
 import { FAMILIES } from "../src/pages.tsx";
 import { photoRules } from "../src/photos.ts";
+import { BACKPACK_FALLBACK_FILE } from "../src/routes.ts";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
 import { applyUnits } from "../src/scripts/controls-dom.ts";
 import { initListing } from "../src/scripts/listing-dom.ts";
@@ -40,6 +42,7 @@ import { nounUses, wordingReport } from "./noun-uses.ts";
 
 const app = fileURLToPath(new URL("../", import.meta.url));
 const repo = fileURLToPath(new URL("../../../", import.meta.url));
+const REAL_EXPORT = `${repo}packages/pipeline/src/cli/export.ts`;
 const dirs: string[] = [];
 afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
@@ -65,10 +68,15 @@ function outFolder(): string {
   return out;
 }
 
-async function buildStarted(allowedScripts?: readonly string[], production = false): Promise<Started> {
+type StartOptions = { production?: boolean; exporter?: string };
+
+async function buildStarted(
+  allowedScripts?: readonly string[],
+  { production = false, exporter = REAL_EXPORT }: StartOptions = {},
+): Promise<Started> {
   const plugin = staticSite({
     root: app,
-    exporter: `${repo}packages/pipeline/src/cli/export.ts`,
+    exporter,
     headers: `${app}public/_headers`,
     repo,
     ...(allowedScripts ? { allowedScripts } : {}),
@@ -93,9 +101,12 @@ async function buildStarted(allowedScripts?: readonly string[], production = fal
   return { atStart, configure, generate: (own, bundle) => (plugin.generateBundle as Hook).call(own, {}, bundle) };
 }
 
-async function started(allowedScripts?: readonly string[], production = false) {
-  const key = JSON.stringify([allowedScripts ?? null, production]);
-  const ready = startedPlugins.get(key) ?? buildStarted(allowedScripts, production);
+async function started(
+  allowedScripts?: readonly string[],
+  { production = false, exporter = REAL_EXPORT }: StartOptions = {},
+) {
+  const key = JSON.stringify([allowedScripts ?? null, production, exporter]);
+  const ready = startedPlugins.get(key) ?? buildStarted(allowedScripts, { production, exporter });
   startedPlugins.set(key, ready);
   const plugin = await ready;
   const out = outFolder();
@@ -209,6 +220,71 @@ describe("bootSnippetsOverBudget", () => {
   });
 });
 
+type Parse = (file: string) => ReturnType<InstanceType<Window["DOMParser"]>["parseFromString"]>;
+
+/**
+ * Each listing has a table row and card per bag, every version's pane on its full cards, and each later bag's full card
+ * in the deferred data and on its numbered page. Returns how many later cards with more than one version it checked.
+ */
+function checkListings(
+  parse: Parse,
+  sources: ReadonlyMap<string, string>,
+  { models, listing }: Pick<PublicCatalogue, "models" | "listing">,
+): number {
+  const byName = (a: string, b: string) => a.localeCompare(b);
+  let laterVersions = 0;
+  for (const [file, bags] of [
+    ["backpacks.html", models.filter((model) => model.category === "backpack")],
+    ["uhmwpe-backpacks.html", listing],
+  ] as const) {
+    const doc = parse(file);
+    const expected = bags.map((m) => m.slug).sort(byName);
+    const rows = [...doc.querySelectorAll("#table tbody tr")].map((el) => el.getAttribute("data-model") ?? "");
+    expect(rows.sort(byName), `${file} #table tbody tr`).toEqual(expected);
+    // A list longer than CARDS_IN_HTML holds its first bags as full cards and each later one as a linked heading.
+    const cards = [...doc.querySelectorAll(".cards > li.card")];
+    expect(cards.map((el) => el.id.replace(/^bag-/, "")).sort(byName), `${file} cards`).toEqual(expected);
+    const full = cards.slice(0, CARDS_IN_HTML);
+    expect(
+      full.every((el) => el.id === `bag-${el.getAttribute("data-model")}`),
+      `${file} full cards`,
+    ).toBe(true);
+    expect(
+      cards.slice(CARDS_IN_HTML).some((el) => el.hasAttribute("data-model")),
+      `${file} later cards`,
+    ).toBe(false);
+    const builds = (id: string) => bags.find((model) => id === `bag-${model.slug}`)?.builds.length ?? -1;
+    for (const card of full) expect(card.querySelectorAll(".card-info > .bp"), card.id).toHaveLength(builds(card.id));
+    // Each later bag's full card comes in the deferred data and on its numbered page, with every version's pane.
+    const later = cards.slice(CARDS_IN_HTML);
+    if (later.length === 0) continue;
+    const build = doc.querySelector("[data-later]")?.getAttribute("data-later") ?? "";
+    const deferred = (JSON.parse(sources.get(laterPath("data", build)) ?? "{}") as { cards?: CardNode[] }).cards;
+    const panes = (node: CardNode | string): number => {
+      if (typeof node === "string") return 0;
+      const [, attributes, ...children] = node;
+      const inInfo = (attributes.class ?? "").split(" ").includes("card-info");
+      return children.reduce<number>(
+        (sum, child) =>
+          sum +
+          panes(child) +
+          (inInfo && typeof child !== "string" && (child[1].class ?? "").split(" ").includes("bp") ? 1 : 0),
+        0,
+      );
+    };
+    later.forEach((card, i) => {
+      if (builds(card.id) > 1) laterVersions++;
+      const data = deferred?.find(([, attributes]) => attributes.id === card.id);
+      expect(data && panes(data), `${file} deferred ${card.id}`).toBe(builds(card.id));
+      const page = file.replace(/\.html$/, `/page/${Math.floor(i / CARDS_IN_HTML) + 2}.html`);
+      const own = parse(page).getElementById(card.id);
+      expect(own?.getAttribute("data-model"), `${page} ${card.id}`).toBe(card.id.slice(4));
+      expect(own?.querySelectorAll(".card-info > .bp"), `${page} ${card.id}`).toHaveLength(builds(card.id));
+    });
+  }
+  return laterVersions;
+}
+
 describe("staticSite", () => {
   it("refuses a bundle with any script chunk: the site ships no script (N2 JavaScript budgets)", async () => {
     const { emitted, generate } = await started();
@@ -218,7 +294,7 @@ describe("staticSite", () => {
   }, 30_000);
 
   it("stops a production build whose bundle has no bag sheet while it has bag pages", async () => {
-    const { emitted, generate } = await started(undefined, true);
+    const { emitted, generate } = await started(undefined, { production: true });
     const bundle: Bundle = { [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } };
     expect(() => generate(bundle)).toThrow(/bag pages but no bag stylesheet/);
     expect(emitted.filter((file) => file.startsWith("bags/"))).toEqual([]);
@@ -256,23 +332,7 @@ describe("staticSite", () => {
     const win = new Window();
     try {
       const parse = (file: string) => new win.DOMParser().parseFromString(sources.get(file) ?? "", "text/html");
-      for (const [file, bags] of [
-        ["backpacks.html", models.filter((model) => model.category === "backpack")],
-        ["uhmwpe-backpacks.html", listing],
-      ] as const) {
-        const doc = parse(file);
-        const expected = bags.map((m) => m.slug).sort(byName);
-        for (const selector of [".cards > li.card", "#table tbody tr"]) {
-          const names = [...doc.querySelectorAll(selector)]
-            .map((el) => el.getAttribute("data-model") ?? "")
-            .sort(byName);
-          expect(names, `${file} ${selector}`).toEqual(expected);
-        }
-        for (const bag of bags) {
-          const card = doc.getElementById(`bag-${bag.slug}`);
-          expect(card?.querySelectorAll(".card-info > .bp"), bag.slug).toHaveLength(bag.builds.length);
-        }
-      }
+      checkListings(parse, sources, { models, listing });
       for (const { slug, builds } of models) {
         const doc = parse(`bags/${slug}.html`);
         const versions = [...doc.querySelectorAll("tr[id^='v-']")].map((row) => row.id).sort(byName);
@@ -283,6 +343,22 @@ describe("staticSite", () => {
       win.close();
     }
   }, 30_000);
+
+  it("puts every version's pane on each later bag's deferred and numbered-page card", async () => {
+    const exporter = `${app}test/later-export.ts`;
+    const { sources, generate } = await started(undefined, { exporter });
+    generate({ [sheet.fileName]: sheet });
+    const catFile = join(outFolder(), "later.catalogue.json");
+    execFileSync("bun", [exporter, catFile], { cwd: repo });
+    const catalogue = JSON.parse(readFileSync(catFile, "utf8")) as PublicCatalogue;
+    const win = new Window();
+    try {
+      const parse = (file: string) => new win.DOMParser().parseFromString(sources.get(file) ?? "", "text/html");
+      expect(checkListings(parse, sources, catalogue)).toBeGreaterThan(0);
+    } finally {
+      win.close();
+    }
+  }, 60_000);
 
   it("renders every exported bag's claims, pitch and fact sources in the right version pane", async () => {
     const { sources, generate } = await started();
@@ -772,7 +848,9 @@ describe("staticSite", () => {
       const body = /<body>([\s\S]*)<\/body>/.exec(html)?.[1] ?? "";
       const hasUnits = usesUnits(body);
       expect(snippet(html), file).toBe(
-        ["uhmwpe-backpacks.html", "backpacks.html", "backpacks/uhmwpe.html"].includes(file)
+        // A long list's compare page holds its sortable table; its page 2 is plain cards for a page without scripts.
+        ["uhmwpe-backpacks.html", "backpacks.html", "backpacks/uhmwpe.html"].includes(file) ||
+          BACKPACK_FALLBACK_FILE.exec(file)?.[2] === "compare"
           ? listing
           : hasUnits
             ? full
