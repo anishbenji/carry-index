@@ -920,7 +920,13 @@ describe("BagPage", () => {
     if (!model || !other) throw new Error("fixture has two models");
     const launch = { name: "Example News", title: "A launch story", url: "https://news.example.com/launch" };
     const archived = "https://web.archive.org/web/20261101000000/https://news.example.com/launch";
-    const launched = { ...model, makerSays: [...model.makerSays, { text: "New in 2026.", sources: [launch] }] };
+    const launched = {
+      ...model,
+      makerSays: [
+        ...model.makerSays,
+        { appliesTo: model.builds.map((b) => b.slug), text: "New in 2026.", sources: [launch] },
+      ],
+    };
     const references = {
       ...CATALOGUE.references,
       launchCoverage: [{ ...launch, archived, kind: "launch-coverage" as const }],

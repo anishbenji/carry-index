@@ -873,8 +873,8 @@ features:
   - ula-36l-ultra-dragonfly
   applies_to:
   - 36l-ultra-dragonfly
-  status: draft
-  checked: 'Feature list, read 3 Dec 2026: "Velcro/Removable 2″ x 3″ Logo Patch"; the description says "2" x 3" Velcro/removable ULA logo patch". One verified owner on the same page calls the patch unremovable; EveryDayGearz swapped it for another. Drafted 3 Dec 2026; Anish approved this wording on 3 Dec 2026; kept as a draft because the card shows a statement once for every version and this one fits a single version.'
+  status: approved
+  checked: 'Feature list, read 3 Dec 2026: "Velcro/Removable 2″ x 3″ Logo Patch"; the description says "2" x 3" Velcro/removable ULA logo patch". One verified owner on the same page calls the patch unremovable; EveryDayGearz swapped it for another. Drafted 3 Dec 2026; Anish approved this wording on 3 Dec 2026.'
 - id: dfly36-feat-7
   text: A luggage pass-through sleeve, and a hidden 8 x 9 in pocket for valuables such as a passport.
   scope: design
@@ -882,8 +882,8 @@ features:
   - ula-36l-dragonfly-pass-thru
   applies_to:
   - 36l-dragonfly-pass-thru
-  status: draft
-  checked: 'Pass Thru page, read 3 Dec 2026: "adds a luggage passthru sleeve and hidden 8” x 9” passport pocket" and "the hidden 8" x 9" pass-through pocket provides hidden storage for valuables like passports"; feature list "Pass-Through Sleeve", "Pass-Through Pocket"; dimensions "PASSPORT POCKET: 8″ x 9″". The page does not say where on the bag the pocket sits. Drafted 3 Dec 2026; Anish approved this wording on 3 Dec 2026; kept as a draft because the card shows a statement once for every version and this one fits a single version.'
+  status: approved
+  checked: 'Pass Thru page, read 3 Dec 2026: "adds a luggage passthru sleeve and hidden 8” x 9” passport pocket" and "the hidden 8" x 9" pass-through pocket provides hidden storage for valuables like passports"; feature list "Pass-Through Sleeve", "Pass-Through Pocket"; dimensions "PASSPORT POCKET: 8″ x 9″". The page does not say where on the bag the pocket sits. Drafted 3 Dec 2026; Anish approved this wording on 3 Dec 2026.'
 claims:
 - id: dfly36-pro-1
   kind: pro
