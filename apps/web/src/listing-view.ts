@@ -345,7 +345,7 @@ export const FAMILIES: readonly {
     ...noteLink("x-pac", "#build"),
     text: "Dimension-Polyant presses a woven face, diagonal X-PLY yarns and a waterproof film into one sheet. The VX grades add a polyester taffeta backer, which X-Pac says helps hold stitches.",
     fabric: "x-pac",
-    styles: ["X-Pac VX21"],
+    styles: ["X-Pac VX21", "X-Pac X21", "X-Pac X42"],
   },
 ];
 
