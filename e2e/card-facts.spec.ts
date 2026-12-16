@@ -59,3 +59,49 @@ test("the pitch appears once and keeps its printed figures when units change", a
   const overflow = await bagPitch.evaluate((el) => el.scrollWidth - el.clientWidth);
   expect(overflow).toBeLessThanOrEqual(1);
 });
+
+for (const javaScriptEnabled of [true, false]) {
+  test.describe(`version facts with scripts ${javaScriptEnabled ? "on" : "off"}`, () => {
+    test.use({ javaScriptEnabled });
+
+    test("the Dragonfly 36L shows only the selected version’s statements and sources", async ({ page }) => {
+      for (const path of ["/bags/ula-dragonfly-36l", "/uhmwpe-backpacks"]) {
+        await page.goto(path);
+        const bag = path.startsWith("/bags/");
+        const card = page.locator(bag ? ".spec-sheet > .card" : "#bag-ula-dragonfly-36l");
+        const lines = card.locator(".maker-says li");
+        const patch = lines.filter({ hasText: "removable 2 x 3 in ULA logo patch" });
+        const sleeve = lines.filter({ hasText: "luggage pass-through sleeve" });
+        for (const version of ["Standard", "Pass Thru", "Patchless", "Standard"]) {
+          await card.locator(".bsw label").filter({ hasText: version }).click();
+          await expect(patch).toBeVisible({ visible: version === "Standard" });
+          await expect(sleeve).toBeVisible({ visible: version === "Pass Thru" });
+          await expect(lines.filter({ hasText: "hydration bladder" })).toBeVisible();
+        }
+        if (bag) {
+          await expect(patch.locator("a.ext")).toHaveAttribute(
+            "href",
+            "https://www.ula-equipment.com/product/ultra-36-dragonfly/",
+          );
+          await expect(sleeve.locator("a.ext")).toHaveAttribute(
+            "href",
+            "https://www.ula-equipment.com/product/36l-dragonfly-pass-thru/",
+          );
+        }
+      }
+    });
+
+    test("Civic 26L hip belt has a visible cross and a spoken answer", async ({ page }) => {
+      for (const path of ["/bags/evergoods-civic-travel-bag-26l", "/uhmwpe-backpacks"]) {
+        await page.goto(path);
+        const card = page.locator(
+          path.startsWith("/bags/") ? ".spec-sheet > .card" : "#bag-evergoods-civic-travel-bag-26l",
+        );
+        const belt = card.locator(".card-checklist div").filter({ hasText: "Hip belt" }).locator("dd");
+        await expect(belt.locator('[aria-hidden="true"]')).toHaveText("✕");
+        await expect(belt.locator(".sr-only")).toHaveText("No");
+        await expect(belt).toContainText("our assessment");
+      }
+    });
+  });
+}

@@ -221,14 +221,14 @@ describe("staticSite", () => {
         }
         for (const bag of bags) {
           const card = doc.getElementById(`bag-${bag.slug}`);
-          expect(card?.querySelectorAll(".bp"), bag.slug).toHaveLength(bag.builds.length);
+          expect(card?.querySelectorAll(".card-info > .bp"), bag.slug).toHaveLength(bag.builds.length);
         }
       }
       for (const { slug, builds } of models) {
         const doc = parse(`bags/${slug}.html`);
         const versions = [...doc.querySelectorAll("tr[id^='v-']")].map((row) => row.id).sort(byName);
         expect(versions, slug).toEqual(builds.length > 1 ? builds.map((b) => `v-${b.slug}`).sort(byName) : []);
-        expect(doc.querySelectorAll(".spec-sheet .bp"), slug).toHaveLength(builds.length);
+        expect(doc.querySelectorAll(".spec-sheet .card-info > .bp"), slug).toHaveLength(builds.length);
       }
     } finally {
       win.close();
@@ -271,7 +271,6 @@ describe("staticSite", () => {
           [".pc.for li", model.claims.for],
           [".pc.against li", model.claims.against],
           [".pc.good li", model.claims.notes],
-          [".maker-says li", model.makerSays],
         ] as const) {
           const items = [...card.querySelectorAll(sel)];
           expect(items, `${model.slug} ${sel}`).toHaveLength(lines.length);
@@ -288,6 +287,19 @@ describe("staticSite", () => {
           const bp = multi
             ? card.querySelector(`input[type="radio"][data-version="v-${build.slug}"]`)?.getAttribute("value")
             : null;
+          const statements = model.makerSays.filter((line) => line.appliesTo.includes(build.slug));
+          const items = [...card.querySelectorAll(".maker-says li")].filter((item) => {
+            const scope = item.closest("[data-bp]");
+            return !scope || scope.getAttribute("data-bp") === bp;
+          });
+          expect(items, build.slug).toHaveLength(statements.length);
+          for (const [i, line] of statements.entries()) {
+            const item = items[i];
+            expect(item ? stripText(item, ".sup") : "", build.slug).toBe(normText(line.text));
+            expect(hrefsIn(item?.querySelector(".sup") ?? null), build.slug).toEqual(
+              expect.arrayContaining(line.sources.flatMap(urlsOf)),
+            );
+          }
           const pane = multi ? (bp ? card.querySelector(`.bp[data-bp="${bp}"]`) : null) : card.querySelector(".bp");
           if (!pane) throw new Error(`Missing pane for ${model.slug}/${build.slug}`);
           const rowsIn = (sel: string) =>

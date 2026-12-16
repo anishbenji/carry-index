@@ -639,7 +639,10 @@ function Checklist(props: { rows: readonly ChecklistRow[]; subject: string; bag:
           <div>
             <dt>{row.label}</dt>
             <dd>
-              {row.text}
+              <Show when={row.absent} fallback={row.text}>
+                <span aria-hidden="true">✕</span>
+                <span class="sr-only">{row.text}</span>
+              </Show>
               <Show when={row.source} fallback={<span class="sub"> our assessment</span>}>
                 {(source) => (
                   <Per source={source()} what={row.label.toLowerCase()} build={props.subject} credit={props.bag} />
@@ -1199,6 +1202,30 @@ export function BagCard(props: CardProps) {
   );
 }
 
+function statementSections(statements: PublicModel["makerSays"], builds: readonly PublicBuild[]) {
+  const versions = builds.map((build, i) => ({
+    bp: String(i + 1),
+    lines: statements.filter((line) => line.appliesTo.includes(build.slug)),
+  }));
+  // Switch the heading too when a version has no statements.
+  if (versions.some((group) => !group.lines.length)) {
+    return versions
+      .filter((group) => group.lines.length)
+      .map((group) => ({
+        bp: group.bp,
+        lines: group.lines.map((said) => ({ said, bp: undefined })),
+      }));
+  }
+  // Share common lines and their citations across all panes.
+  const lines = statements.flatMap((said) => {
+    const panes = versions.filter((group) => group.lines.includes(said));
+    const targets: (string | undefined)[] =
+      panes.length === builds.length ? [undefined] : panes.map((group) => group.bp);
+    return targets.map((bp) => ({ said, bp }));
+  });
+  return [{ bp: undefined, lines }];
+}
+
 /** What both cards hold. `pxPerMm`, the listing's drawing scale, is given on the listing only. */
 function CardContents(props: CardProps & { pxPerMm?: number }) {
   const bag = props.pxPerMm === undefined;
@@ -1208,6 +1235,7 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
   const multi = summary.count > 1;
   const gallery = photoGroups(model, builds);
   const claims = model.claims;
+  const makerSections = statementSections(model.makerSays, builds);
   const lines = pointLines(model);
   const pages = bag ? sourcePageNumbers(lines.flatMap((line) => line.sources)) : new Map<string, number>();
   const forClaims = bag ? claims.for : claims.for.slice(0, CARD_POINTS_CAP);
@@ -1438,26 +1466,28 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
                   <Claims claims={claims.notes} subject={model.name} pages={pages} sources={bag} />
                 </div>
               </Show>
-              <Show when={model.makerSays.length > 0}>
-                <div class="maker-says">
-                  <h4>Maker says</h4>
-                  {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role from a list styled with list-style: none (G4). */}
-                  <ul class="claims" role="list">
-                    <For each={model.makerSays}>
-                      {(said) => (
-                        <li>
-                          {curlyQuotes(said.text)}
-                          <Show when={bag}>
-                            <span class="sup">
-                              <Sources sources={said.sources} subject={model.name} pages={pages} />
-                            </span>
-                          </Show>
-                        </li>
-                      )}
-                    </For>
-                  </ul>
-                </div>
-              </Show>
+              <For each={makerSections}>
+                {({ bp: section, lines }) => (
+                  <div class={section ? "maker-says bp" : "maker-says"} data-bp={section}>
+                    <h4>Maker says</h4>
+                    {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role from a list styled with list-style: none (G4). */}
+                    <ul class="claims" role="list">
+                      <For each={lines}>
+                        {({ said, bp }) => (
+                          <li class={bp ? "bp" : undefined} data-bp={bp}>
+                            {curlyQuotes(said.text)}
+                            <Show when={bag}>
+                              <span class="sup">
+                                <Sources sources={said.sources} subject={model.name} pages={pages} />
+                              </span>
+                            </Show>
+                          </li>
+                        )}
+                      </For>
+                    </ul>
+                  </div>
+                )}
+              </For>
               <Show when={!bag}>
                 <p class="more">
                   <a href={reviewsHref}>

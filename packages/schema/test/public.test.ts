@@ -69,7 +69,7 @@ const model: PublicModel = {
   buildClass: "ultralight",
   drawings: [{ view: "front", file: "drawings/example/sketch/example-sketch-front.svg" }],
   claims: { for: [claim], against: [], notes: [] },
-  makerSays: [{ text: "Stands up on its own.", sources: [source] }],
+  makerSays: [{ appliesTo: [build.slug], text: "Stands up on its own.", sources: [source] }],
   builds: [build],
 };
 
@@ -226,11 +226,16 @@ describe("publicCatalogueSchema", () => {
       ],
       [
         "a maker statement source with a version",
-        { makerSays: [{ text: "x", sources: [{ ...source, version: "first version" }] }] },
+        { makerSays: [{ appliesTo: [build.slug], text: "x", sources: [{ ...source, version: "first version" }] }] },
       ],
       ["a claim with an unknown key", { claims: { ...model.claims, for: [{ ...claim, wordingNote: "x" }] } }],
       ["a claim group outside the three", { claims: { ...model.claims, held: [] } }],
-      ["a maker statement with no source", { makerSays: [{ text: "x", sources: [] }] }],
+      ["a maker statement with no source", { makerSays: [{ appliesTo: [build.slug], text: "x", sources: [] }] }],
+      ["a statement with no versions", { makerSays: [{ text: "x", sources: [source], appliesTo: [] }] }],
+      [
+        "a statement with a malformed version",
+        { makerSays: [{ text: "x", sources: [source], appliesTo: ["Other model"] }] },
+      ],
       ["a model with no build", { builds: [] }],
       ["an unknown key", { unexpected: [] }],
     ])("rejects %s", (_name, patch) => {
@@ -322,7 +327,9 @@ describe("publicCatalogueSchema", () => {
           {
             ...model,
             claims: { for: [claimed], against: [], notes: [] },
-            makerSays: [{ text: "Stands up on its own.", sources: [{ ...sourced, archived: copy }] }],
+            makerSays: [
+              { appliesTo: [build.slug], text: "Stands up on its own.", sources: [{ ...sourced, archived: copy }] },
+            ],
             builds: [
               {
                 ...build,
