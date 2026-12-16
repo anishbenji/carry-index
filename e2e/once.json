@@ -2154,5 +2154,12 @@
     "tag": "once",
     "reason": "Compares which cards and versions two pages show, and follows two links. Every theme and screen gets the same HTML and the same filter script.",
     "proof": "Run 14 Dec 2026, UHMWPE page: one bag left off the page failed 3 of 3 in all four setups; with no break it passed 3 of 3 in all four."
+  },
+  {
+    "file": "drawings-scale.spec.ts",
+    "title": "at phone widths a bag page's drawing paints its box to the bottom, a view narrowed by its column included",
+    "tag": "phone-light",
+    "reason": "Sets 320, 380 and 390 px phone widths explicitly; dark changes colour only.",
+    "proof": "Expected: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light (Matador EDX 3/4 foot 10.1 px above its box at 390)."
   }
 ]

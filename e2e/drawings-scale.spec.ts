@@ -334,12 +334,13 @@ test("each bag page's front, side and back views stand their bodies on one base 
   expect(placed).toBeGreaterThan(0);
 });
 
-for (const width of [320, 390])
-  test(`at ${width} px a bag page's drawing paints its box to the bottom, a view narrowed by its column included`, {
-    tag: "@phone-light",
-  }, async ({ page }) => {
+test("at phone widths a bag page's drawing paints its box to the bottom, a view narrowed by its column included", {
+  tag: "@phone-light",
+}, async ({ page }) => {
+  let narrowed = 0;
+  // 380 px is where the Aer City Pack Pro 2 24L's 3/4 lifted under the old CSS; 320 and 390 the Matador EDX's.
+  for (const width of [320, 380, 390]) {
     await page.setViewportSize({ width, height: 900 });
-    let narrowed = 0;
     for (const slug of Object.keys(DRAWINGS)) {
       const set = SETS[slug];
       if (!set) continue;
@@ -352,7 +353,9 @@ for (const width of [320, 390])
             await el.decode().catch(() => undefined);
             if (!el.checkVisibility()) continue;
             const { width, height } = el.getBoundingClientRect();
-            out.push({ src: el.getAttribute("src") ?? "", width, height, attr: Number(el.getAttribute("width")) });
+            // The attribute width at the element's zoom is what the box would be if no column squeezed it.
+            const full = Number(el.getAttribute("width")) * el.currentCSSZoom;
+            out.push({ src: el.getAttribute("src") ?? "", width, height, full });
           }
           return out;
         });
@@ -369,15 +372,16 @@ for (const width of [320, 390])
         const view = /-sketch-(\w+)\.svg\?v=[0-9a-f]{6}$/.exec(box.src)?.[1] ?? "";
         const drawing = set[view as keyof typeof set];
         if (!drawing) throw new Error(`${slug}: no ${view} drawing`);
-        if (box.width < box.attr - 1) narrowed++;
+        if (box.width < box.full - 1) narrowed++;
         // object-fit: contain paints the drawing at the smaller of its box's two ratios, centred, so half of what
         // the box has spare in height lifts the drawing's foot off the box's.
         const painted = Math.min(box.height, (box.width * drawing.height) / drawing.width);
         expect((box.height - painted) / 2, `${slug} ${view}: drawing's foot above its box's`).toBeLessThanOrEqual(0.5);
       }
     }
-    if (width === 320) expect(narrowed, "a view narrowed by its column").toBeGreaterThan(0);
-  });
+  }
+  expect(narrowed, "a view narrowed by its column").toBeGreaterThan(0);
+});
 
 for (const path of ["/backpacks", LISTING]) {
   test(
