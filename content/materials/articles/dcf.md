@@ -114,4 +114,4 @@ Extremtextil's advice: keep stitches at least 3 mm long so the needle holes don'
 
 ## Buying it by the metre {#myog}
 
-Extremtextil sells 0.55 to 1.6 (not 1.3) and Hybrid 3.2 and 3.8, at €41.90 to €61.90 a metre [^7][^32]. Dutchware has 0.55 to 1.6 and Hybrid 3.2 and 5.9 by the half yard [^35]. Ripstop by the Roll uses the older Dyneema grade names [^38].
+Extremtextil sells DCF 0.55, 0.66, 0.75, 0.96 and 1.6 and Hybrid 3.2 and 3.8 by the metre [^7][^32]. Dutchware has 0.55 to 1.6 and Hybrid 3.2 and 5.9 by the half yard [^35]. Ripstop by the Roll uses the older Dyneema grade names [^38].

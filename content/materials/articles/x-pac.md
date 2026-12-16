@@ -154,18 +154,6 @@ On 23 Oct 2026, DP gave no heat or UV limits for X-Pac [^14]. Like every glued l
 
 ## Buying it by the metre {#myog}
 
-| Style | Ripstop by the Roll USD per half yard | Extremtextil EUR per metre, incl. VAT |
-| --- | ---: | ---: |
-| X21 | 12.75 | — |
-| VX21 | 16.50 | 38.90 |
-| X42 | 16.75 | — |
-| VX42 | 18.00 | 45.90 |
-| RX30 | 17.00 | 39.90 |
-| UX10 | 26.25 | 59.90 |
-| UX10 sT | — | 69.90 |
-| UX20 sT | 36.00 | 74.90 |
-| UVX40 | 39.00 | — |
-
-Prices from [^9][^51][^52][^53] and [^54]. A dash means there was no price listed for that shop and style on 23 Oct 2026. Prices change; check before you plan a project around them.
+Ripstop by the Roll sells X21, VX21, X42, VX42, RX30, UX10, UX20 sT and UVX40 by the half yard [^9][^51][^52][^53]. Extremtextil sells VX21, VX42, RX30, UX10, UX10 sT and UX20 sT by the metre [^54].
 
 Buyers say VX21 sews on a home machine up to 4 layers *(owner report)* [^47]. On the light UX styles, Extremtextil advises backing strap anchors and daisy chains with an extra layer *(retailer)* [^38]. One buyer found glued lap joints on VX42 held less well than hoped and blamed the slick face *(owner report)* [^52].

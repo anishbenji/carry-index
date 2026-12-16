@@ -112,7 +112,7 @@ A recycled-laminate project with North Sails shut down in early 2020. Walcoff re
 
 ### Two generations {#generations}
 
-The first ULTRA (100, 200, 400 and 800), sold around 2021–22, had the woven face on a 0.5 mil RUV™ film with no cross-ply, at 99 to 288 g/m² [^7]. The X styles followed in 2023 with the black cross-ply and a thicker 0.75 mil film [^11][^21]. Mountain Laurel Designs' Ron Bell described the change on a forum: more reinforcement against diagonal stretch, a thicker laminate and a different glue bond *(maker claim)* [^11]. Extremtextil listed the first-generation styles as discontinued on 23 Oct 2026 [^7]. Older reviews and field reports are often about the first generation. The TX styles, with a polyester ripstop backer added inside, arrived alongside the X styles [^11]. On 23 Oct 2026, Challenge's [style specs](#numbers) listed ULTRA 800TX at 415 g/m² and called it ULTRA 800X with a 70-denier ripstop backer [^3].
+The first ULTRA (100, 200, 400 and 800), sold around 2021–22, had the woven face on a 0.5 mil RUV™ film with no cross-ply, at 99 to 288 g/m² [^7]. The X styles followed in 2023 with the black cross-ply and a thicker 0.75 mil film [^11][^21]. Mountain Laurel Designs' Ron Bell described the change on a forum: more reinforcement against diagonal stretch, a thicker laminate and a different glue bond *(maker claim)* [^11]. Extremtextil identifies those first-generation styles as no longer manufactured [^7]. Older reviews and field reports are often about the first generation. The TX styles, with a polyester ripstop backer added inside, arrived alongside the X styles [^11]. On 23 Oct 2026, Challenge's [style specs](#numbers) listed ULTRA 800TX at 415 g/m² and called it ULTRA 800X with a 70-denier ripstop backer [^3].
 
 ## Field reports {#field}
 
@@ -156,6 +156,6 @@ Challenge sells ULTRA 100 PSA for patches and seam tape, and UltraTNT™ tape fo
 
 ## Buying it by the metre {#myog}
 
-On 23 Oct 2026, Extremtextil listed VAT-inclusive prices per metre: 100 X €82.90, 200 X €67.90, 400 X €61.90, 800 X €63.90, 100 X PSA €87.90, 80 X €53.90, TEN X €56.90 [^6][^8][^17][^18][^33][^34][^48]. That day, Ripstop by the Roll listed 200X at $30 and 400 at $25 per half yard [^19][^20].
+Extremtextil sells ULTRA 100X, ULTRA 200X, ULTRA 400X, ULTRA 800X, ULTRA 100X PSA, ULTRA 80X and ULTRA TEN X by the metre [^6][^8][^17][^18][^33][^34][^48]. Ripstop by the Roll sells ULTRA 200X and ULTRA 400 by the half yard [^19][^20].
 
 Buyers' sewing tips: scissors struggle, so they used a snap-off knife or a rotary cutter, and one found a rotary blade dulled after a few cuts; seal edges with a hot knife; one sewer used a #16 needle with Mara 40 thread *(owner report)* [^19][^20]. Back up strap anchors and daisy chains with an extra layer [^13][^34]. ULTRA can't be welded: Challenge's FAQ counts it among the ECOPAK lines, none of which can be welded because there's no TPU film [^2].

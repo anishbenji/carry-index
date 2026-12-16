@@ -136,17 +136,19 @@ Newtons converted from pounds where the source printed pounds (1 lbf = 4.448 N).
 
 ## Trade-offs {#tradeoffs}
 
+In Extremtextil's per-metre listings, coated 500D CORDURA is at the low end, ECOPAK and most X-Pac cost more, and DCF generally sits between those and the dearest, ULTRA and X-Pac hyperTEC *(my calculation)* [^12][^28][^41][^48][^49][^53][^54].
+
 ### Coated nylon and polyester
 
 SectionHiker found woven nylon quieter than a laminate *(reviewer)* [^34]. On 5 Mar 2025, ULA Equipment said its Robic nylon was easier to repair than ULTRA *(maker claim)* [^44]. Patch tapes are made for it [^45]. But the face soaks up water, and the PU coating eventually goes sticky [^46][^47]. [Nylon](/fabrics/nylon) · [Polyester](/fabrics/polyester)
 
 ### X-Pac and ECOPAK
 
-VX21 and EPX200 are waterproof fabrics that hold their shape. On 23 Oct 2026, Extremtextil listed VX21 at €38.90 and EPX200 at €33.40 a metre [^48][^49]. They also crinkle, stay stiff, crease for good and, as glued laminates, can delaminate [^28][^50][^51]. [X-Pac](/fabrics/x-pac) · [ECOPAK](/fabrics/ecopak)
+VX21 and EPX200 are waterproof fabrics that hold their shape. Extremtextil sells both by the metre [^48][^49]. They also crinkle, stay stiff, crease for good and, as glued laminates, can delaminate [^28][^50][^51]. [X-Pac](/fabrics/x-pac) · [ECOPAK](/fabrics/ecopak)
 
 ### ULTRA
 
-See the published [warp tear](#tear) and [abrasion](#abrasion) figures. On 23 Oct 2026, Extremtextil listed ULTRA 200X at €67.90 a metre [^13]. ULTRA is stiff and rustles [^34]. High heat can damage its UHMWPE fibre [^52]. On 23 Oct 2026, Challenge listed higher weights than the shops [^11][^13]. [ULTRA](/fabrics/ultra)
+See the published [warp tear](#tear) and [abrasion](#abrasion) figures. Extremtextil sells ULTRA 200X by the metre [^13]. ULTRA is stiff and rustles [^34]. High heat can damage its UHMWPE fibre [^52]. On 23 Oct 2026, Challenge listed higher weights than the shops [^11][^13]. [ULTRA](/fabrics/ultra)
 
 ### DCF
 

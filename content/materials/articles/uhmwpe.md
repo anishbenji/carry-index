@@ -110,7 +110,7 @@ ALPAKA's Momentum campaign describes Axodyne as a laminate of UHMWPE fibres laid
 1. **Woven face** 100-denier UHMWPE yarn, fully woven. [^29]
 2. **TPU coating** TPU on both sides, which makes it weldable. [^29][^30]
 
-The 3.9 oz Venom is woven entirely from 100D UHMWPE yarn and has a TPU coating on both sides. On 23 Oct 2026, the product page gave 132 g/m² and over 3,000 mm hydrostatic head, and a price of $37 a half yard [^29]. Ripstop by the Roll's Oct 2020 Venom data sheet gives these test results [^30]:
+The 3.9 oz Venom is woven entirely from 100D UHMWPE yarn and has a TPU coating on both sides. Ripstop by the Roll sells it by the half yard. On 23 Oct 2026, its product page gave a weight of 132 g/m² and a hydrostatic head of over 3,000 mm [^29]. Ripstop by the Roll's Oct 2020 Venom data sheet gives these test results [^30]:
 
 | Property | Method | Value |
 | --- | --- | ---: |
@@ -125,4 +125,4 @@ Venom uses different test methods from Challenge ULTRA and DP's X-Pac, so their 
 
 The TPU makes it heat-weldable, with care over temperature. Don't iron it; wipe it clean [^29][^30]. Buyers say it sews easily but defeats scissors and rotary cutters (a fresh razor works), seams can pull on the slick yarn, and it wrinkles heavily *(owner report)* [^29]. One owner's abraded offcut lost its coating while the fibres stayed whole *(owner report)* [^40].
 
-Two newer Venom fabrics blend UHMWPE with other yarns. **Venom 200 HPU** is 57% UHMWPE and 43% solution-dyed polyester, about 145 g/m², with a PU back, $19 a half yard [^41]. **210D Venom Gridstop ECO** is recycled nylon with a UHMWPE grid; the UHMWPE is 13% of the fabric [^32].
+Two newer Venom fabrics blend UHMWPE with other yarns. **Venom 200 HPU** is 57% UHMWPE and 43% solution-dyed polyester, about 145 g/m², with a PU back. Ripstop by the Roll sells it by the half yard [^41]. **210D Venom Gridstop ECO** is recycled nylon with a UHMWPE grid; the UHMWPE is 13% of the fabric [^32].
