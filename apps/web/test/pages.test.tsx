@@ -708,7 +708,6 @@ describe("ListingPage", () => {
       ]);
       expect([...root.querySelectorAll(".fab-card h3 a")].map((a) => a.getAttribute("href"))).toEqual([
         "/fabrics/ultra#x-tx",
-        "/fabrics/ultra",
         "/fabrics/graflyte#numbers",
         "/fabrics/uhmwpe#house",
       ]);

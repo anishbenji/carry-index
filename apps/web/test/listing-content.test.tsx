@@ -94,8 +94,7 @@ describe("the fabric section", () => {
           text(c.querySelector(".used")),
         ]),
       ).toEqual([
-        ["ULTRA 200X / ULTRA 200TX", "Used by: Example Maker Example Pack 30L"],
-        ["ULTRA 400X / ULTRA 400TX", "Used by: Example Maker Example Pack 30L"],
+        ["ULTRA X / ULTRA TX", "Used by: Example Maker Example Pack 30L"],
         ["ALUULA Graflyte", undefined],
         ["ALPAKA Axodyne", undefined],
       ]);
@@ -110,8 +109,7 @@ describe("the fabric section", () => {
         text(em),
       ]);
       expect(tags).toEqual([
-        ["ULTRA 200X / ULTRA 200TX", "(maker claim)"],
-        ["ULTRA 400X / ULTRA 400TX", "(maker claim)"],
+        ["ULTRA X / ULTRA TX", "(maker claim)"],
         ["ALUULA Graflyte", "(maker claim)"],
         ["ALPAKA Axodyne", "(maker claim)"],
       ]);
@@ -155,10 +153,7 @@ describe("the fabric section", () => {
       for (const grade of shown) {
         if (fabricNotePath(grade)) expect(covered.has(grade), grade).toBe(true);
       }
-      expect(texts(root.querySelectorAll(".fab-card .used"))).toEqual([
-        "Used by: Example Maker Example Pack 30L",
-        "Used by: Example Maker Example Pack 30L",
-      ]);
+      expect(texts(root.querySelectorAll(".fab-card .used"))).toEqual(["Used by: Example Maker Example Pack 30L"]);
     } finally {
       done();
     }

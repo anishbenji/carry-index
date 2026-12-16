@@ -1,1 +1,5 @@
-No change to the site. /backpacks has an X-Pac fabric card, shown once a listed bag uses an X-Pac grade, and the UHMWPE pages show only the UHMWPE fabric cards. Chart names now stay clear of other bags' leader lines. The listing-sheet, served-sheet, sitemap and listing-drawing tests now follow which bags each listing holds.
+/backpacks has an X-Pac fabric card, shown once a listed bag uses an X-Pac grade, and the UHMWPE pages show only the UHMWPE fabric cards. Chart names stay clear of other bags' leader lines.
+
+### Changed
+
+- The two ULTRA fabric cards are now one, ULTRA X / ULTRA TX, covering the 200- and 400-denier grades.

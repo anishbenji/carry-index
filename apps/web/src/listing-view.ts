@@ -321,20 +321,12 @@ export const FAMILIES: readonly {
   styles: readonly string[];
 }[] = [
   {
-    name: "ULTRA 200X / ULTRA 200TX",
+    name: "ULTRA X / ULTRA TX",
     ...noteLink("ultra", "#x-tx"),
-    text: "200-denier face. ULTRA 200TX adds a 70-denier recycled-polyester ripstop backer. On 23 Oct 2026, Challenge said the backer improves durability and helps hold stitches",
-    afterClaim: ". It listed the same tear and abrasion figures for both.",
+    text: "200- or 400-denier face. The TX grades add a 70-denier recycled-polyester ripstop backer. On 23 Oct 2026, Challenge said the backer improves durability and helps hold stitches",
+    afterClaim: ". It listed the same tear and abrasion figures for the X and TX grade at each weight.",
     fabric: "uhmwpe",
-    styles: ["ULTRA 200X", "ULTRA 200TX"],
-  },
-  {
-    name: "ULTRA 400X / ULTRA 400TX",
-    ...noteLink("ultra"),
-    text: "400-denier face. ULTRA 400TX adds a 70-denier recycled-polyester ripstop backer. On 23 Oct 2026, Challenge said the backer improves durability and helps hold stitches",
-    afterClaim: ". It listed the same tear and abrasion figures for both.",
-    fabric: "uhmwpe",
-    styles: ["ULTRA 400X", "ULTRA 400TX"],
+    styles: ["ULTRA 200X", "ULTRA 200TX", "ULTRA 400X", "ULTRA 400TX"],
   },
   {
     name: "ALUULA Graflyte",
