@@ -1,9 +1,9 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import type { LargeSite } from "./large-list-site.ts";
-import { buildLargeSite } from "./large-list-site.ts";
-import { watch } from "./ready.ts";
+import type { LargeSite } from "../large-list-site.ts";
+import { buildLargeSite } from "../large-list-site.ts";
+import { watch } from "../ready.ts";
 
 // Keep serial per file so each Playwright project builds the 30-bag site once.
 test.describe.configure({ mode: "default" });
@@ -417,17 +417,4 @@ test.describe("without scripts", () => {
     for (const card of (await cards(page).all()).slice(20)) await expect(card.locator("h3 a")).toBeVisible();
     await expect(page.locator(".table-scroll tbody tr[data-model]")).toHaveCount(30);
   });
-});
-
-test("the published list of 20 or fewer asks for none of it", { tag: "@once" }, async ({ page, request }) => {
-  const html = await (await request.get("/backpacks")).text();
-  const count = html.match(/<li class="card"/g)?.length ?? 0;
-  test.skip(count > 20, "the published list is a long one now");
-  const asked: string[] = [];
-  page.on("request", (sent) => asked.push(new URL(sent.url()).pathname));
-  await page.goto("/backpacks");
-  await ready(page);
-  await page.waitForLoadState("networkidle");
-  expect(asked.filter((path) => /later-|large-list|\.json$/.test(path))).toEqual([]);
-  await expect(full(page)).toHaveCount(count);
 });

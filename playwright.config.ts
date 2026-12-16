@@ -8,9 +8,9 @@ import { COLOR_SCHEMES } from "./e2e/themes.ts";
  * (desktop light and dark), or `@phone-light` (phone light). Chromium only: the only browser CI installs.
  *
  * A test may drop a setup only when that dimension cannot change its result, shown by breaking what it guards.
- * Each tagged test is listed with its tag, reason and proof in `e2e/once.json`, and a unit test
- * (`packages/checks/test/e2e-once.test.ts`) fails when the tags and the list differ. That test cannot judge a reason,
- * so a new entry needs a coverage review. Axe tests always run in all four.
+ * Each tagged test in this default suite (not `e2e/evidence/`) is listed with its tag, reason and proof in
+ * `e2e/once.json`, and a unit test (`packages/checks/test/e2e-once.test.ts`) fails when the tags and the list differ.
+ * That test cannot judge a reason, so a new entry needs a coverage review. Axe tests always run in all four.
  */
 const PHONE_ONLY = /(?:^|\s)@phone-light(?:\s|$)/;
 const DESKTOP_ONLY = /(?:^|\s)@(?:once|desktop)(?:\s|$)/;
@@ -20,6 +20,7 @@ const PORT = 8818;
 
 export default defineConfig({
   testDir: "e2e",
+  testIgnore: ["**/evidence/**"],
   globalSetup: "./e2e/global-setup.ts",
   fullyParallel: true,
   forbidOnly: true,

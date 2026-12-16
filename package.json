@@ -15,6 +15,7 @@
     "lint": "biome ci --error-on-warnings . && node packages/checks/src/cli/imports.ts",
     "test": "bun run --filter '*' test",
     "build": "bun run --filter '*' build",
+    "evidence:large-list": "playwright test -c e2e/evidence/playwright.config.ts",
     "test:e2e": "bun packages/checks/src/cli/e2e.ts",
     "lighthouse": "bun packages/checks/src/cli/lighthouse.ts",
     "speed-check": "bun packages/checks/src/cli/speed-check.ts",
