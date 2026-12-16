@@ -340,7 +340,7 @@ export const FAMILIES: readonly {
   {
     name: "ULTRA X / ULTRA TX",
     ...noteLink("ultra", "#x-tx"),
-    text: "200- or 400-denier face. The TX grades add a 70-denier recycled-polyester ripstop backer. On 23 Oct 2026, Challenge said the backer improves durability and helps hold stitches. It listed the same tear and abrasion figures for the X and TX grade at each weight.",
+    text: "200- or 400-denier face. The TX grades add a 70-denier recycled-polyester ripstop backer. On 23 Oct 2026, Challenge said the backer improves durability and helps hold stitches. It listed the same tear and abrasion figures for 200X and 200TX, and for 400X and 400TX.",
     fabric: "uhmwpe",
     styles: ["ULTRA 200X", "ULTRA 200TX", "ULTRA 400X", "ULTRA 400TX"],
   },
@@ -361,7 +361,7 @@ export const FAMILIES: readonly {
   {
     name: "X-Pac",
     ...noteLink("x-pac", "#build"),
-    text: "Dimension-Polyant presses a woven face, diagonal X-PLY yarns and a waterproof film into one sheet. The VX grades add a polyester taffeta backer, which X-Pac says helps hold stitches.",
+    text: "Standard X-Pac grades such as X21, X42, X50 and VX21 are a woven face, diagonal X-PLY yarns and a waterproof film pressed into one sheet. VX21 adds a polyester taffeta backer, which X-Pac says helps hold stitches.",
     fabric: "x-pac",
     styles: [],
     families: ["X-Pac"],
