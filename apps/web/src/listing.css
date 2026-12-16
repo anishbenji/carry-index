@@ -750,7 +750,9 @@ th[aria-sort="descending"] .sort-ind::after {
    The chart (from about 1,900 px down on a phone) is skipped the same way, so the first paint does not lay out its SVG
    (#52, LCP). Its scroll box sits on the section's edge, so it takes a gutter wider than a focus ring reaches (2 px,
    offset 2 px), and its top rule is drawn inside the gutter so it stays the width of the other sections' rules. Its
-   height here is the content height, without the section's padding and rule. */
+   height here is the content height, without the section's padding and rule, for a chart of the standard 470 px. A chart
+   grown to fit more names adds its extra height (`--cx`, `chartSlotCss`): exactly below 900 px, where it is drawn at its
+   860 px viewBox width, and scaled by its mean drawn width over 860 above. */
 #packs .card,
 #map {
   content-visibility: auto;
@@ -761,7 +763,7 @@ th[aria-sort="descending"] .sort-ind::after {
   overflow: hidden;
   border-top-color: transparent;
   background: linear-gradient(var(--l), var(--l)) 0.375rem 0 / calc(100% - 0.75rem) 1px no-repeat border-box;
-  contain-intrinsic-block-size: auto 823px;
+  contain-intrinsic-block-size: auto calc(823px + var(--cx, 0px));
 }
 #packs .card {
   contain-intrinsic-block-size: auto 2043px;
@@ -770,11 +772,11 @@ th[aria-sort="descending"] .sort-ind::after {
 @media (min-width: 360px) {
   @supports (--uhmwpe-list: 1) {
     #map {
-      contain-intrinsic-block-size: auto 724px;
+      contain-intrinsic-block-size: auto calc(724px + var(--cx, 0px));
     }
   }
   :where(.bpacks) + #map {
-    contain-intrinsic-block-size: auto 747px;
+    contain-intrinsic-block-size: auto calc(747px + var(--cx, 0px));
   }
   #packs .card {
     contain-intrinsic-block-size: auto 1947px;
@@ -783,31 +785,31 @@ th[aria-sort="descending"] .sort-ind::after {
 @media (min-width: 360px) and (max-width: 363.98px) {
   @supports (--uhmwpe-list: 1) {
     :root:not([data-units="imperial"]) #map {
-      contain-intrinsic-block-size: auto 749px;
+      contain-intrinsic-block-size: auto calc(749px + var(--cx, 0px));
     }
   }
   :root:not([data-units="imperial"]) .bpacks + #map {
-    contain-intrinsic-block-size: auto 772px;
+    contain-intrinsic-block-size: auto calc(772px + var(--cx, 0px));
   }
 }
 @media (min-width: 377px) {
   @supports (--uhmwpe-list: 1) {
     #map {
-      contain-intrinsic-block-size: auto 701px;
+      contain-intrinsic-block-size: auto calc(701px + var(--cx, 0px));
     }
   }
   :where(.bpacks) + #map {
-    contain-intrinsic-block-size: auto 724px;
+    contain-intrinsic-block-size: auto calc(724px + var(--cx, 0px));
   }
 }
 @media (min-width: 421px) {
   @supports (--uhmwpe-list: 1) {
     #map {
-      contain-intrinsic-block-size: auto 676px;
+      contain-intrinsic-block-size: auto calc(676px + var(--cx, 0px));
     }
   }
   :where(.bpacks) + #map {
-    contain-intrinsic-block-size: auto 699px;
+    contain-intrinsic-block-size: auto calc(699px + var(--cx, 0px));
   }
 }
 /* Firefox drops the chart's padding from its remembered height. Keep it laid out after first paint so
@@ -1153,7 +1155,7 @@ th[aria-sort="descending"] .sort-ind::after {
     padding: 3.5rem 3rem;
   }
   #map {
-    contain-intrinsic-block-size: auto 712px;
+    contain-intrinsic-block-size: auto calc(712px + var(--cx, 0px));
   }
   #packs .card {
     contain-intrinsic-block-size: auto 1608px;
@@ -1161,7 +1163,7 @@ th[aria-sort="descending"] .sort-ind::after {
 }
 @media (min-width: 900px) {
   #map {
-    contain-intrinsic-block-size: auto 745px;
+    contain-intrinsic-block-size: auto calc(745px + var(--cx, 0px) * 1.07);
   }
   #packs .card {
     contain-intrinsic-block-size: auto 1398px;
@@ -1186,6 +1188,6 @@ th[aria-sort="descending"] .sort-ind::after {
     contain-intrinsic-block-size: auto 1131px;
   }
   #map {
-    contain-intrinsic-block-size: auto 830px;
+    contain-intrinsic-block-size: auto calc(830px + var(--cx, 0px) * 1.22);
   }
 }

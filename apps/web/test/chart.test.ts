@@ -352,6 +352,12 @@ describe("chartGeometry, slot angles (F-4)", () => {
     const first = g.slots[0];
     expect(css).toContain(`.chart .s0{--a-m:${first?.angle.metric}deg;--ai:${first?.angle.imperial}deg}`);
   });
+
+  it("tells #map how much taller than the standard 470 a grown chart is, and a scoped chart always", () => {
+    expect(chartSlotCss(g)).not.toContain("--cx");
+    expect(chartSlotCss(chartGeometry(points, 534)).split("\n").at(-1)).toBe("#map:has(.chart){--cx:64px}");
+    expect(chartSlotCss(g, ".bc").split("\n").at(-1)).toBe("#map:has(.bc){--cx:0px}");
+  });
 });
 
 describe("chartPoints", () => {
