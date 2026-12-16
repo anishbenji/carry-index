@@ -263,8 +263,9 @@ export interface ListingFit {
 /**
  * Drawing sets whose back and ¾ pair would otherwise lower their band's shared listing scale, each with its owner-approved
  * fit (17 Dec 2026): on every listing, phone strip included, its front, side and back are drawn at `views` times the
- * band's scale, their dimension lines with them, and its ¾ at `iso` times their height. The build stops on a row whose
- * set would still lower the scale, or that its set does not need (`drawingScales`).
+ * band's scale, their dimension lines with them, and its ¾ at `iso` times their height. A row applies only to a bag
+ * measured at one height in every version. The build stops on a row for any other bag, on rows that still lower the
+ * scale, and on a row its set does not need (`drawingScales`).
  */
 export const LISTING_FIT: Readonly<Record<string, ListingFit>> = {};
 

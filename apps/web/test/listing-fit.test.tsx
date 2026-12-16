@@ -9,6 +9,7 @@ import {
   DRAWING_ISO_GAP,
   DRAWING_PAIR_WIDTH,
   drawingScales,
+  listingDrawHeight,
   listingSet,
   listingViewHeight,
   viewSize,
@@ -17,16 +18,26 @@ import type { Drawing, DrawingSet } from "../src/drawings.ts";
 import { ListingPage } from "../src/pages.tsx";
 import { CATALOGUE } from "./fixtures.ts";
 
-// Synthetic sets in the two tables: "tall" has a row; "fits" has a row it does not need.
+// Synthetic sets in the two tables: "tall" has a row; "fits" has a row it does not need; "wide" one too small.
 vi.mock("../src/drawings.ts", async (original) => {
   const tables = await original<typeof import("../src/drawings.ts")>();
   return {
     ...tables,
-    DRAWINGS: { ...tables.DRAWINGS, tall: "tall-set", fits: "fits-set", wide: "wide-set" },
+    DRAWINGS: {
+      ...tables.DRAWINGS,
+      tall: "tall-set",
+      uneven: "tall-set",
+      unmeasured: "tall-set",
+      fits: "fits-set",
+      wide: "wide-set",
+      twin: "wide-set",
+      edge: "edge-set",
+    },
     LISTING_FIT: {
       "tall-set": { views: 0.9, iso: 1.02 },
       "fits-set": { views: 0.9, iso: 0.7 },
       "wide-set": { views: 0.9, iso: 0.8 },
+      "edge-set": { views: 0.921, iso: 1 },
     },
   };
 });
@@ -34,7 +45,7 @@ vi.mock("../src/drawings.ts", async (original) => {
 const base = CATALOGUE.models[0] as PublicModel;
 const baseBuild = base.builds[0];
 if (!baseBuild) throw new Error("Missing synthetic build");
-const model = (slug: string, heights: readonly number[]): PublicModel => ({
+const model = (slug: string, heights: readonly (number | null)[]): PublicModel => ({
   ...base,
   slug,
   category: "backpack",
@@ -43,7 +54,7 @@ const model = (slug: string, heights: readonly number[]): PublicModel => ({
     slug: `${slug}-${i}`,
     weightGrams: 500 + 100 * i,
     capacityLitres: 30,
-    dimensionsMm: { height, width: 300, depth: 200 },
+    dimensionsMm: height === null ? null : { height, width: 300, depth: 200 },
   })),
 });
 const view = (width: number): Drawing => ({ src: "/drawings/x/sketch/x-sketch-front.svg", width, height: 100 });
@@ -83,14 +94,51 @@ describe("a drawing set's listing fit (LISTING_FIT)", () => {
 
   it("stops the build when a row's sizes would still lower the scale the other bags set", () => {
     expect(() => drawingScales([...others, model("wide", [500])], sets)).toThrow(
-      /drawings of wide are \d+ px wide at their LISTING_FIT sizes .* wider than the 307 px column/,
+      /LISTING_FIT rows lower backpack:0's scale: at the scale the other bags set, the drawings of wide \(\d+ px\) are wider than the 307 px column/,
     );
   });
 
+  it("stops the build when two bags with rows lower the scale together", () => {
+    expect(() =>
+      drawingScales([...others, model("wide", [500]), model("twin", [500])], { ...sets, twin: wideBack }),
+    ).toThrow(/LISTING_FIT rows lower backpack:0's scale: .* drawings of wide \(\d+ px\), twin \(\d+ px\) are wider/);
+  });
+
+  it("stops the build for a row on a bag whose versions are not all measured at one height", () => {
+    const set = { ...sets, uneven: fitted, unmeasured: fitted };
+    expect(() => drawingScales([...others, model("uneven", [500, 560])], set)).toThrow(
+      /LISTING_FIT row for tall-set can't apply to uneven: .* measured and drawn at one height/,
+    );
+    expect(() => drawingScales([...others, model("unmeasured", [500, null])], set)).toThrow(
+      /LISTING_FIT row for tall-set can't apply to unmeasured/,
+    );
+    expect(() => drawingScales([...others, model("unmeasured", [null])], set)).toThrow(
+      /LISTING_FIT row for tall-set can't apply to unmeasured/,
+    );
+  });
+
+  it("checks each pair at the whole pixels a card draws it at", () => {
+    // A back and ¾ each as wide as tall, 8 px apart: 149 px draws 306 px wide, 150 px draws 308.
+    const square = { src: "/drawings/x/sketch/x-sketch-back.svg", width: 100, height: 100 };
+    const edgeSet: DrawingSet = { front: view(50), side: view(40), back: square, iso: square };
+    const edge = model("edge", [400]);
+    // At this factor 400 mm × (factor × 0.921) rounds to 150 px, though (400 mm × factor) × 0.921 rounds to 149.
+    const factor = 0.4058089033659066;
+    const listed = listingSet(edge, edgeSet);
+    expect(listingDrawHeight(listed, 400, factor * 0.921)).toBe(150);
+    expect(() => drawingScales([edge], { edge: edgeSet }, DRAWING_BANDS, { edge: factor })).toThrow(
+      /Drawing override does not fit/,
+    );
+    const lower = factor * (1 - 2 ** -40);
+    expect(listingDrawHeight(listed, 400, lower * 0.921)).toBe(149);
+    expect(
+      drawingScales([edge], { edge: edgeSet }, DRAWING_BANDS, { edge: lower })["backpack:override:edge"]?.pxPerMm,
+    ).toBe(lower);
+  });
+
   it("stops the build when a pair is too wide where a filtered page draws another version", () => {
-    const filtered = model("tall", [600]);
-    expect(() => drawingScales([...others, tall], sets, DRAWING_BANDS, {}, [filtered])).toThrow(
-      /drawings of tall are \d+ px wide where a listing draws its 600 mm version .* wider than the 307 px column/,
+    expect(() => drawingScales([...others, tall], sets, DRAWING_BANDS, {}, [model("short", [600])])).toThrow(
+      /drawings of short are \d+ px wide where a listing draws its 600 mm version .* wider than the 307 px column/,
     );
   });
 

@@ -115,9 +115,10 @@ and never rides along with it.
 - Separate branches and pull requests: content is never mixed into a feature, refactor or restructure, or the other
   way round.
 - Content is: files under `drawings/<set>/sketch/`; the set's rows in `apps/web/src/drawings.ts` (`DRAWINGS`,
-  `BODY_BOXES`, `BODY_CENTRES`, `SCALED_VIEWS`); bag files in `data/bags/`, new or changed, and their catalogue
-  approval; the sharing image `apps/web/build/sharing/bags-<slug>-<hash>.png` of each bag the pull request adds or
-  changes; `data/sections/`; fabric notes in `content/`; and the change note.
+  `BODY_BOXES`, `BODY_CENTRES`, `SCALED_VIEWS`, `LISTING_FIT`; a `LISTING_FIT` row needs the owner's OK); bag files
+  in `data/bags/`, new or changed, and their catalogue approval; the sharing image
+  `apps/web/build/sharing/bags-<slug>-<hash>.png` of each bag the pull request adds or changes; `data/sections/`;
+  fabric notes in `content/`; and the change note.
 - Content is also a bag's rows in `data/sources.yaml`, `data/brands.yaml` and `data/materials.yaml`, a new bag's line
   in `data/published-addresses.json` and, for a type's first live bag, its short address there (`/<type id>` from
   `TYPE_SECTIONS` in `apps/web/src/directory.ts`; approved by ADR-0056 with that bag), and the bag's entry in the
@@ -128,7 +129,7 @@ and never rides along with it.
 - A pull request that touches anything else (components, build code, schema, budgets, CI) is not a content one: split
   that part out.
 - The full local check suite still runs and must pass. Review covers what changed for readers: before and after renders
-  of each view and of the bag's sharing image, sizes and ink difference, and body boxes, with any `SCALED_VIEWS` change flagged for the owner. Each
+  of each view and of the bag's sharing image, sizes and ink difference, and body boxes, with any `SCALED_VIEWS` or `LISTING_FIT` change flagged for the owner. Each
   claim and figure is checked against its source link, and reader copy against `docs/writing.md`, by a reviewer from
   another model family than its author. The content director arranges that check before handover, and it counts while the
   content files are unchanged; both reviewers of the final commit still check everything else. There is no design or

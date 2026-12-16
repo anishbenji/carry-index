@@ -6,9 +6,10 @@ import type { DrawingScales } from "../src/drawing-scale.ts";
 import {
   bagPxPerMm,
   drawingViews,
+  listingDrawHeight,
   listingSet,
+  listingViewBox,
   pairLead,
-  unscaledDrawingHeight,
   viewSize,
 } from "../src/drawing-scale.ts";
 import type { BodyBox, DrawingSet, View, ViewBox } from "../src/drawings.ts";
@@ -944,8 +945,7 @@ export function listingGeometryCss(
       const prefix = `[data-model="${model.slug}"] .draw`;
       const views = drawingViews(set);
       const factor = bagPxPerMm(scales, model);
-      const height =
-        Math.round((modelSummary(model).versions[0]?.dimensionsMm?.height ?? 0) * factor) || unscaledDrawingHeight(set);
+      const height = listingDrawHeight(set, modelSummary(model).versions[0]?.dimensionsMm?.height ?? 0, factor);
       const rules: string[] = [];
       const boxes = BODY_BOXES[DRAWINGS[model.slug] ?? ""];
       const paintedHeight = (view: DrawingSet["side"]) => viewSize(view, height).height;
@@ -979,7 +979,7 @@ export function listingGeometryCss(
       if (off >= 0.5) rules.push(`${prefix} .view-back{--foot:${backFoot}%}`);
       // On the phone strip a fitted ¾ keeps the row's height, standing on the views' base line, not on their width lines.
       if (set.iso?.isoHeight !== undefined) {
-        const iso = viewSize(set.iso, height * set.iso.isoHeight).height;
+        const iso = listingViewBox(set, "iso", set.iso, height).height;
         rules.push(
           `@media screen and (max-width:899px){${prefix} .view-iso .im>:is(img,.drawing-space){height:${iso}px}` +
             `${prefix} .view-iso .im{margin-bottom:calc(var(--r) + var(--drop))}}`,

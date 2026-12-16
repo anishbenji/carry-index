@@ -8,8 +8,9 @@ import {
   bagLayout,
   drawingBand,
   drawingViews,
+  listingDrawHeight,
+  listingViewBox,
   listingViewHeight,
-  unscaledDrawingHeight,
   viewSize,
 } from "./drawing-scale.ts";
 import type { Drawing, DrawingSet } from "./drawings.ts";
@@ -484,9 +485,9 @@ function DrawingPanel(props: {
   const bag = props.pxPerMm === undefined;
   const dims = first.dimensionsMm !== null;
   const layout = bagLayout(props.drawing, dims);
-  const heightPx =
-    Math.round((first.dimensionsMm?.height ?? 0) * (props.pxPerMm ?? 0)) ||
-    (bag ? layout.height : unscaledDrawingHeight(props.drawing));
+  const heightPx = bag
+    ? layout.height
+    : listingDrawHeight(props.drawing, first.dimensionsMm?.height ?? 0, props.pxPerMm ?? 0);
   const eager = (drawing: DrawingSet, view: "front" | "side") =>
     bag ? (largestView(drawing) === view ? "first" : "next") : undefined;
   const line = (view: string, drawing: Drawing) =>
@@ -1108,7 +1109,7 @@ function ListingDrawingPanel(props: {
                           />
                         </Show>
                         {(() => {
-                          const size = viewSize(drawing, listingViewHeight(props.drawing, key, props.heightPx));
+                          const size = listingViewBox(props.drawing, key, drawing, props.heightPx);
                           return (
                             <svg
                               class="drawing-space"
