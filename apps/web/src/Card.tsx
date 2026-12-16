@@ -515,7 +515,7 @@ function DrawingPanel(props: {
   // A wide bag's back joins its side, so its second pair is the ¾ alone (D395).
   const second = (drawing: DrawingSet) => (layout.wide ? drawing.iso : drawing.back && drawing.iso);
   return (
-    <figure class={layout.wide ? "draw wide" : "draw"}>
+    <figure class={`draw${layout.wide ? " wide-bag" : ""}${props.model.photos?.length ? "" : " solo"}`}>
       <Show when={props.drawing} fallback={<p class="no-draw">No drawing yet.</p>}>
         {(drawing) => (
           <>

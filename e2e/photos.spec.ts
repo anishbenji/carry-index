@@ -252,7 +252,7 @@ test("every live bag keeps labels and dimensions eight pixels inside the drawing
       await openAtWidth(page, `/bags/${slug}`, width);
       const draw = page.locator("div.card .draw");
       // A wide bag's back stands beside its side, and its second pair is the ¾ alone (D395).
-      const wide = await draw.evaluate((el) => el.classList.contains("wide"));
+      const wide = await draw.evaluate((el) => el.classList.contains("wide-bag"));
       const context = `${slug} ${width}`;
       const scales: number[] = [];
       const heights: number[] = [];

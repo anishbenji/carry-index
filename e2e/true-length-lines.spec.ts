@@ -132,7 +132,7 @@ test(
     for (const slug of slugs) {
       await gotoReady(page, `/bags/${slug}`);
       // A wide bag's side and back share its first pair, so all three lines show at once (D395).
-      const wide = await page.locator("div.card .draw").evaluate((el) => el.classList.contains("wide"));
+      const wide = await page.locator("div.card .draw").evaluate((el) => el.classList.contains("wide-bag"));
       const states =
         oneColumn(page) && !wide
           ? ([

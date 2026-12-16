@@ -899,6 +899,62 @@ describe("assembleSite, the bag pages' sheet", () => {
     expect(site.served.get("bag")).toBe(sharedBagSheet);
   });
 
+  describe("the bag sheet's blocks for a wide bag and for a panel without photos", () => {
+    const view = (name: string, width: number, height: number) => ({ src: `/drawings/${name}.svg`, width, height });
+    const models = CATALOGUE.models.map((model, i) =>
+      i === 0 ? { ...model, slug: "wide-sling" } : { ...model, slug: "narrow-pack", photos: [PHOTO] },
+    );
+    const narrow = models[1] as (typeof models)[number];
+    const catalogue = { ...CATALOGUE, models, listing: models };
+    // At 160px a 1:1 front and side take 320px side by side, over the 278px a pair has; 1:2 views take 160px.
+    const drawings = {
+      "wide-sling": { front: view("w-front", 1, 1), side: view("w-side", 1, 1) },
+      "narrow-pack": { front: view("n-front", 1, 2), side: view("n-side", 1, 2) },
+    };
+    const wideRules = ".draw.wide-bag .v-fs{flex-wrap:wrap}";
+    const soloRules = ".solo .dviews{zoom:1}";
+    const blocks = `${bag}@supports (--wide-bag: 1){${wideRules}}@supports (--solo-draw: 1){${soloRules}}`;
+    const assemble = (renderBody: (page: StaticPage) => string) =>
+      assembleSite({
+        pages: sitePages(catalogue, drawings),
+        renderBody,
+        css: shared,
+        bagCss: blocks,
+        listingCss: listing,
+        headers: HEADERS,
+      });
+    const styleOf = (site: ReturnType<typeof assemble>, file: string) =>
+      /<style>([\s\S]*?)<\/style>/.exec(site.files.get(file) ?? "")?.[1] ?? "";
+    const drawn = (cls: string) =>
+      `<main><figure class="draw ${cls}"><div class="v-fs"></div><div class="dviews"></div></figure></main>`;
+
+    it("go, unmarked, only to the pages that draw them, and into the policy", () => {
+      const site = assemble((page) =>
+        page.kind === "bag" ? drawn(page.model.slug === "wide-sling" ? "wide-bag solo" : "") : render(page),
+      );
+      const wide = bag + wideRules + soloRules + bagAlignCss();
+      const plain = bag + bagAlignCss() + photoRules([narrow]);
+      expect(styleOf(site, "bags/wide-sling.html")).toBe(wide);
+      expect(styleOf(site, "bags/narrow-pack.html")).toBe(plain);
+      expect(site.served.get("bag")).toBe(plain);
+      expect(site.policy).toContain(hash(wide));
+      expect(site.policy).toContain(hash(plain));
+    });
+
+    it("fail the build on a page that draws one without it", () => {
+      for (const [cls, rule] of [
+        ["wide-bag", /\.draw\.wide-bag \.v-fs/],
+        ["solo", /\.solo \.dviews/],
+      ] as const) {
+        expect(() => assemble((page) => (page.kind === "bag" ? drawn(cls) : render(page)))).toThrow(
+          new RegExp(
+            `bags/narrow-pack\\.html is on the bag stylesheet but matches rules only a larger one has: ${rule.source}`,
+          ),
+        );
+      }
+    });
+  });
+
   it("fails a bag page that uses a rule only the listing sheet has", () => {
     const misplaced = (page: StaticPage) =>
       page.kind === "bag" ? '<main><svg class="chart"><circle class="dot"/></svg></main>' : render(page);

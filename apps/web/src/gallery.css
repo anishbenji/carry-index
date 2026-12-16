@@ -1,14 +1,8 @@
 /* Bag-only geometry leaves the listing's dimensioned drawings untouched. */
-/* The drawings' boxes are pixels (`bagLayout`) but the rows' padding, gaps and labels, and the page's margins, are rem,
-   so larger text would narrow a view inside its box. `--need` is the widest row at zoom 1: 328px at 16px text. */
 .draw {
-  --need: max(328px, 278px + 3.125rem);
   display: grid;
   grid-template-rows: auto auto 1fr;
   grid-template-columns: minmax(0, 1fr);
-}
-.draw.wide {
-  --need: max(328px, 284px + 2.75rem, 256px + 4.5rem, 288px + 2.5rem);
 }
 .draw .dviews {
   min-width: 0;
@@ -158,7 +152,7 @@
   .media .draw .dviews {
     /* Enlarged dimension labels need the same reserved height in either view. */
     min-height: var(--dh, 12rem);
-    zoom: min(1.04, 92cqw / 328px);
+    zoom: min(1.04, 92cqw / calc(278px + 3.125rem));
   }
 }
 @media (max-width: 409px) {
@@ -176,33 +170,33 @@
     zoom: 0.78;
   }
 }
-/* Each phone zoom above is also held to what fits the panel (`--need`): at 16px text that is never less, so nothing
-   changes there. A panel without photos is its own container; one beside photos takes 92% of the photo column's. */
-@supports (zoom: calc(1px / 1px)) {
+/* The views' boxes are pixels (`bagLayout`), but the panel's padding, gaps and labels and the page's margins are rem,
+   so each phone zoom is also held to the panel's width over the widest row's need, 278px + 3.125rem (328px at 16px
+   text, where nothing changes); a browser that cannot divide lengths keeps the zoom above. Beside photos the photo
+   column is the container (`.media .draw .dviews`). A panel without photos is its own, and only its page keeps this
+   block (`withBagBlocks` in build/site.ts), so the photo pages near their 14 kB budget do not carry it. */
+@supports (--solo-draw: 1) {
   @media (width < 900px) {
-    .card-body > .draw:not(.listing-draw) {
+    .solo {
       container-type: inline-size;
     }
-    .draw .dviews {
-      zoom: min(1.04, 100cqw / var(--need));
-    }
-    .media .draw .dviews {
-      zoom: min(1.04, 92cqw / var(--need));
+    .solo .dviews {
+      zoom: min(1.04, 100cqw / calc(278px + 3.125rem));
     }
   }
   @media (max-width: 409px) {
-    .draw .dviews {
-      zoom: min(1, 100cqw / var(--need));
+    .solo .dviews {
+      zoom: min(1, 100cqw / calc(278px + 3.125rem));
     }
   }
   @media (max-width: 379px) {
-    .draw .dviews {
-      zoom: min(0.9, 100cqw / var(--need));
+    .solo .dviews {
+      zoom: min(0.9, 100cqw / calc(278px + 3.125rem));
     }
   }
   @media (max-width: 349px) {
-    .draw .dviews {
-      zoom: min(0.78, 100cqw / var(--need));
+    .solo .dviews {
+      zoom: min(0.78, 100cqw / calc(278px + 3.125rem));
     }
   }
 }

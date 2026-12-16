@@ -42,7 +42,7 @@ for (const root of [16, 20, 32]) {
         await gotoReady(page, `/bags/${slug}`);
         await expect(page.locator("html")).toHaveCSS("font-size", `${root}px`);
         const draw = page.locator("div.card .draw");
-        const wide = await draw.evaluate((el) => el.classList.contains("wide"));
+        const wide = await draw.evaluate((el) => el.classList.contains("wide-bag"));
         const switchable = oneColumn(page) && (await page.locator(".draw .vsw input").count()) > 0;
         for (const checked of switchable ? [false, true] : [false]) {
           if (switchable) await page.locator(".draw .vsw input").setChecked(checked);

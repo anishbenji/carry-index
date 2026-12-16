@@ -163,7 +163,7 @@ function check(pair: Measured[], other: Measured[], code: string, where: string)
 
 async function checkDrawing(draw: Locator, slug: string, code: string, where: string): Promise<number> {
   // A wide bag's first pair holds its front on one row and its side and back on the next (D395).
-  const wide = await draw.evaluate((el) => el.classList.contains("wide"));
+  const wide = await draw.evaluate((el) => el.classList.contains("wide-bag"));
   const frontSide = await measure(draw.locator(".v-fs"), code);
   expect(drawn(frontSide), `${where} ${code}: the boxed front and side views drawn`).toEqual(
     boxedViews(slug, wide ? ["front", "side", "back"] : ["front", "side"]),
