@@ -127,21 +127,28 @@ variants:
     hidden_pocket: null
     luggage_pass_through: null
 features:
-- id: aer-day-sling-4-max-front-divider
-  text: The diagonal divider keeps cables and snacks on separate sides of the front pocket.
-  scope: design
-  sources:
-  - aer-max-pack-hacker
-  - aer-max-ultra-owner
-  applies_to: &id001
-  - aer-day-sling-4-max-ultra-400x
-  status: approved
 - id: aer-day-sling-4-max-tablet-sleeve
-  text: An 11-inch tablet fits in the padded sleeve, and the pocketing stays minimal and well thought out.
+  text: The padded pocket fits tablets up to 11 inches.
   scope: design
   sources:
   - aer-day-sling-4-max-ultra
-  - aer-max-pack-hacker
-  applies_to: *id001
+  applies_to:
+  - aer-day-sling-4-max-ultra-400x
   status: approved
-claims: []
+claims:
+- id: aer-day-sling-4-max-front-divider
+  kind: note
+  text: A divider splits the front pocket into 2 sections. (reviewer)
+  voice: reviewers
+  support: one review
+  scope: design
+  basis: review
+  sources:
+  - aer-max-pack-hacker
+  from_build:
+    label: From a review of the CORDURA ballistic nylon version
+  source_notes:
+  - source: aer-max-pack-hacker
+    about: Pack Hacker tested the 1680D CORDURA ballistic nylon version.
+    version: CORDURA ballistic nylon version
+  status: approved

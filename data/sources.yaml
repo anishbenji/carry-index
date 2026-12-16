@@ -2086,6 +2086,12 @@ pioneer-carry-a4u-sling-2-0:
   publisher: Pioneer Carry
   archived: null
   last_ok: '2026-12-16'
+pioneer-carry-a4u-comparison:
+  url: https://pioneercarry.com/pages/a4u-sling-2-0
+  kind: maker-page
+  publisher: Pioneer Carry
+  archived: null
+  last_ok: '2026-12-17'
 pioneer-carry-service:
   url: https://pioneercarry.com/pages/customer-service
   kind: maker-other
@@ -2157,9 +2163,9 @@ core-plus-maker:
 core-plus-monopolis:
   url: https://monopolis-sai.com/ablecarry-coresling-plus/
   kind: review
-  publisher: Monopolis
+  publisher: MoNomad
   archived: null
-  last_ok: '2026-12-16'
+  last_ok: '2026-12-17'
 
 rework-gear-toshi-sling-6l-v2:
   url: https://reworkgear.com/products/toshi-sling-6l-v2

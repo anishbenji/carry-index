@@ -147,22 +147,28 @@ variants:
     hidden_pocket: null
     luggage_pass_through: null
 features:
-- id: rework-toshi-sling-6l-v2-stowable-straps
-  text: The straps underneath carry a jacket or umbrella, then tuck into a magnetic pocket when not in use.
+- id: rework-toshi-sling-6l-v2-pocketing
+  text: Suspended pockets keep small items above bulkier gear.
   scope: design
   sources:
   - rework-gear-toshi-sling-6l-v2
-  - toshi-sling-v2-pack-hacker
-  - toshi-sling-v2-owner
-  applies_to: &id001
+  applies_to:
   - rework-toshi-sling-6l-v2-x-pac-x21
   status: approved
-- id: rework-toshi-sling-6l-v2-pocketing
-  text: Smart pocketing keeps things organised and makes full use of the space in the sling.
+claims:
+- id: rework-toshi-sling-6l-v2-stowable-straps
+  kind: note
+  text: The bottom straps hold a tripod or umbrella and tuck into a magnetic pocket. (reviewer)
+  voice: reviewers
+  support: one review
   scope: design
+  basis: review
   sources:
-  - rework-gear-toshi-sling-6l-v2
   - toshi-sling-v2-pack-hacker
-  applies_to: *id001
+  from_build:
+    label: From a review of the 840D nylon version
+  source_notes:
+  - source: toshi-sling-v2-pack-hacker
+    about: Pack Hacker tested the 840D nylon version.
+    version: 840D nylon version
   status: approved
-claims: []
