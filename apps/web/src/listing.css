@@ -361,6 +361,22 @@ tbody tr[hidden] {
   gap: 0.5rem;
   max-width: 100%;
 }
+.control-field label {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.cv.deciding-grams {
+  letter-spacing: 0;
+  text-transform: none;
+}
+/* Sections: the page's own, not the scroll boxes nested in them. */
+main > section {
+  padding: 2.75rem 0;
+  border-top: 1px solid var(--l);
+}
 .control-field select,
 .volume-fields input {
   max-width: 100%;
@@ -656,6 +672,9 @@ th[aria-sort="descending"] .sort-ind::after {
   }
 }
 @media (min-width: 700px) {
+  main > section {
+    padding: 3.5rem 0;
+  }
   .fabric-strip {
     margin: 0 -3rem;
     padding: 3.5rem 3rem;
@@ -1060,6 +1079,9 @@ th[aria-sort="descending"] .sort-ind::after {
    overhang (`--hang`, from the build) where its body stands on the side's base line, so hanging straps clear the
    line and the label. On the desktop the back pairs with the ¾, which reserves the same space to share its base. */
 .listing-draw {
+  padding: 1.25rem 0.75rem 0.625rem;
+  display: flex;
+  flex-direction: column;
   justify-content: flex-start;
   container-type: inline-size;
   align-self: stretch;
@@ -1130,9 +1152,16 @@ th[aria-sort="descending"] .sort-ind::after {
   --vs: var(--is, 0%);
 }
 .listing-draw .fig-cap {
+  flex-wrap: wrap;
+  align-items: baseline;
   margin-top: 0;
-  padding-top: 0.25rem;
+  padding: 0.25rem 0.25rem 0;
   border-top: 0;
+}
+.listing-draw .fig-cap::after {
+  content: "";
+  flex-basis: 100%;
+  order: 1;
 }
 .listing-draw .vw img,
 .listing-draw .drawing-space,
@@ -1194,6 +1223,9 @@ th[aria-sort="descending"] .sort-ind::after {
   outline-offset: -2px;
 }
 @media (min-width: 900px) {
+  .listing-draw {
+    border-bottom: none;
+  }
   /* A lone view has room for its line, so it stays in the middle. */
   .listing-draw .vw:only-child {
     margin: 0;

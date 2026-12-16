@@ -1,14 +1,13 @@
 /* Preserve the bag sheet cascade; the listing imports only the shared card rules. */
 @import "./styles.css";
-@import "./gallery.css";
 @import "./card.css";
+@import "./gallery.css";
 
 /* The bag page: a short hero, the spec sheet, the builds and the sources, close together under small titles. */
 .spec-sheet,
 .builds-sec,
 .bag-refs {
   padding: 0 0 2.5rem;
-  border-top: 0;
 }
 .bag-refs {
   font-size: 0.8125rem;
@@ -99,7 +98,7 @@
 }
 
 /* Leave the hanging straps above the width line. */
-div.card .draw .v-bi {
+.draw .v-bi {
   flex-wrap: nowrap;
   line-height: 1.1;
 }
@@ -128,12 +127,12 @@ div.card .draw .v-bi {
   }
 }
 @media (min-width: 900px) {
-  div.card .draw .v-bi {
+  .draw .v-bi {
     border-top: 1px solid var(--l);
   }
   /* The pair is left out until the bar after it arrives, as the front and side pair is (card.css). */
-  div.card .vsw,
-  div.card .draw .v-bi:not(:has(+ *)) {
+  .vsw,
+  .draw .v-bi:not(:has(+ *)) {
     display: none;
   }
 }

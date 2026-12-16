@@ -28,11 +28,6 @@ h2.display {
   font-size: clamp(1.5rem, 4.4vw, 2.5rem);
   margin-bottom: 0.75rem;
 }
-/* Sections: the page's own, not the scroll boxes nested in them. */
-main > section {
-  padding: 2.75rem 0;
-  border-top: 1px solid var(--l);
-}
 @media (prefers-reduced-motion: no-preference) {
   .pill {
     transition:
@@ -53,7 +48,6 @@ main > section {
 .maker-says h4,
 .vlab,
 .fig-cap,
-.control-field label,
 .unv,
 .cv,
 .back a {
@@ -62,10 +56,6 @@ main > section {
   letter-spacing: 0.09em;
   text-transform: uppercase;
   color: var(--dim);
-}
-.cv.deciding-grams {
-  letter-spacing: 0;
-  text-transform: none;
 }
 .card {
   border: 1px solid var(--ed);
@@ -83,10 +73,6 @@ main > section {
     repeating-linear-gradient(0deg, transparent 0 19px, var(--f) 19px 20px),
     repeating-linear-gradient(90deg, transparent 0 19px, var(--f) 19px 20px);
   border-bottom: 1px solid var(--l);
-  padding: 1.25rem 0.75rem 0.625rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
 }
 .no-draw {
   color: var(--dim);
@@ -97,20 +83,11 @@ main > section {
 /* The caption identifies the drawing; bag pages place their icon switch in the same row. */
 .fig-cap {
   display: flex;
-  flex-wrap: wrap;
   justify-content: space-between;
-  align-items: baseline;
   gap: 0.5rem 0.75rem;
-  margin-top: 1rem;
-  padding: 0.625rem 0.25rem 0;
   border-top: 1px solid var(--l);
   font-weight: 600;
   letter-spacing: 0.06em;
-}
-.fig-cap::after {
-  content: "";
-  flex-basis: 100%;
-  order: 1;
 }
 .card-info {
   padding: 1.25rem min(1.25rem, 20px);
@@ -215,7 +192,6 @@ main > section {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.625rem 0.5rem;
-  margin: 0;
   padding: 0.75rem 1.25rem;
   border: 0;
   border-bottom: 1px solid var(--l);
@@ -254,7 +230,6 @@ main > section {
   left: -1px;
   width: calc(100% + 2px);
   height: calc(100% + 2px);
-  margin: 0;
   border-radius: 999px;
   cursor: pointer;
 }
@@ -266,10 +241,6 @@ main > section {
   background: var(--in);
   border-color: var(--in);
   color: var(--s);
-}
-/* The drawings sit at the top of their column. */
-.draw:has(.dviews) {
-  justify-content: flex-start;
 }
 /* Where the card's heading, price and drawings sit depends on all of their parts, so a page that arrives in pieces
    would paint the first part and then move it. Each is left out until what always follows it has arrived (a box that is
@@ -372,20 +343,6 @@ main > section {
 }
 .card-checklist {
   margin-block-start: 0.5rem;
-}
-@media (min-width: 1100px) {
-  .card-specs:has(.card-checklist) {
-    display: grid;
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    align-items: start;
-    gap: 0.5rem;
-  }
-  .card-specs .card-checklist {
-    margin-block-start: 0;
-  }
-  .card-info .card-specs:has(.card-checklist) .specs > div:not(.wide) {
-    flex-basis: max(calc(50% - 1px), 7rem);
-  }
 }
 :where(.bp) .specs > div {
   min-width: 0;
@@ -503,9 +460,6 @@ ul.refs {
   break-inside: avoid;
 }
 @media (min-width: 700px) {
-  main > section {
-    padding: 3.5rem 0;
-  }
   .pros {
     grid-template-columns: 1fr 1fr;
   }
@@ -515,13 +469,24 @@ ul.refs {
     grid-template-columns: 23.5rem 1fr;
   }
   .draw {
-    border-bottom: none;
     border-right: 1px solid var(--l);
   }
 }
 @media (min-width: 1100px) {
+  .card-specs:has(.card-checklist) {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+    gap: 0.5rem;
+  }
+  .card-specs .card-checklist {
+    margin-block-start: 0;
+  }
   .card-info .specs > div {
     flex-basis: max(calc(25% - 1px), 7rem);
+  }
+  .card-info .card-specs:has(.card-checklist) .specs > div:not(.wide) {
+    flex-basis: max(calc(50% - 1px), 7rem);
   }
   .card-info .specs > .w2 {
     flex-basis: calc(50% - 1px);
