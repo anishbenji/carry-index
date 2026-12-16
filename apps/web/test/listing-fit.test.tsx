@@ -10,6 +10,7 @@ import {
   DRAWING_PAIR_WIDTH,
   drawingScales,
   listingDrawHeight,
+  listingPairWidth,
   listingSet,
   listingViewHeight,
   viewSize,
@@ -119,23 +120,36 @@ describe("a drawing set's listing fit (LISTING_FIT)", () => {
     );
   });
 
+  // A back and ¾ each as wide as tall, 8 px apart: 149 px draws 306 px wide, 150 px draws 308.
+  const square = { src: "/drawings/x/sketch/x-sketch-back.svg", width: 100, height: 100 };
+  const edgeSet: DrawingSet = { front: view(50), side: view(40), back: square, iso: square };
+  const edge = model("edge", [400]);
+
   it("checks each pair at the whole pixels a card draws it at", () => {
-    // A back and ¾ each as wide as tall, 8 px apart: 149 px draws 306 px wide, 150 px draws 308.
-    const square = { src: "/drawings/x/sketch/x-sketch-back.svg", width: 100, height: 100 };
-    const edgeSet: DrawingSet = { front: view(50), side: view(40), back: square, iso: square };
-    const edge = model("edge", [400]);
     // At this factor 400 mm × (factor × 0.921) rounds to 150 px, though (400 mm × factor) × 0.921 rounds to 149.
     const factor = 0.4058089033659066;
-    const listed = listingSet(edge, edgeSet);
-    expect(listingDrawHeight(listed, 400, factor * 0.921)).toBe(150);
-    expect(() => drawingScales([edge], { edge: edgeSet }, DRAWING_BANDS, { edge: factor })).toThrow(
-      /Drawing override does not fit/,
+    for (const [pxPerMm, height, pair] of [
+      [factor, 150, 308],
+      [factor * (1 - 2 ** -40), 149, 306],
+    ] as const) {
+      const scales = { "backpack:0": { pxPerMm, minimumZoom: 1 } };
+      expect(listingDrawHeight(listingSet(edge, edgeSet), 400, bagPxPerMm(scales, edge))).toBe(height);
+      expect(listingPairWidth(edge, edgeSet, bagPxPerMm(scales, edge))).toBe(pair);
+      const root = document.createElement("div");
+      const dispose = render(
+        () => <BackpacksPage models={[edge]} drawings={{ edge: edgeSet }} drawingScales={scales} />,
+        root,
+      );
+      const width = (key: string) => Number(root.querySelector(`.view-${key} img`)?.getAttribute("width"));
+      expect(width("back") + DRAWING_ISO_GAP + width("iso")).toBe(pair);
+      dispose();
+    }
+  });
+
+  it("stops the build for a row on a bag in a band with a numeric override", () => {
+    expect(() => drawingScales([edge], { edge: edgeSet }, DRAWING_BANDS, { edge: 0.4 })).toThrow(
+      /LISTING_FIT row for edge-set can't apply in backpack:override:edge: its band has a numeric override/,
     );
-    const lower = factor * (1 - 2 ** -40);
-    expect(listingDrawHeight(listed, 400, lower * 0.921)).toBe(149);
-    expect(
-      drawingScales([edge], { edge: edgeSet }, DRAWING_BANDS, { edge: lower })["backpack:override:edge"]?.pxPerMm,
-    ).toBe(lower);
   });
 
   it("stops the build when a pair is too wide where a filtered page draws another version", () => {

@@ -266,17 +266,23 @@ export function drawingScales(
     const fitted = entries.filter((entry) => entry.fit);
     const plain = entries.filter((entry) => !entry.fit);
     const codes = fitted.map((entry) => DRAWINGS[entry.model.slug]).join(", ");
+    // A row keeps the scale and zoom floor the measured bags without rows set, so it needs a band that has them.
+    if (fitted.length && typeof chosen === "number")
+      throw new Error(
+        `The LISTING_FIT row for ${codes} can't apply in ${key}: its band has a numeric override, with no other bag ` +
+          "whose scale it keeps; remove the row or the override",
+      );
+    if (fitted.length && !plain.some((entry) => firstHeight(entry.model) > 0))
+      throw new Error(
+        `The LISTING_FIT row for ${codes} needs a measured bag without a row in ${key}, whose scale it keeps; ` +
+          "remove the row",
+      );
     let factor: number;
     if (typeof chosen === "number") {
       if (!Number.isFinite(chosen) || chosen <= 0 || !fits(chosen, entries))
         throw new Error(`Drawing override does not fit ${key}`);
       factor = chosen;
     } else {
-      if (fitted.length && !plain.some((entry) => firstHeight(entry.model) > 0))
-        throw new Error(
-          `The LISTING_FIT row for ${codes} needs a measured bag without a row in ${key}, whose scale it keeps; ` +
-            "remove the row",
-        );
       // The bags without rows set the scale alone; a row's bag only has to fit it.
       factor = largest(plain);
       const wide = fitted.filter((entry) => width(entry, factor) > DRAWING_PAIR_WIDTH);
@@ -312,7 +318,7 @@ export function drawingScales(
     const { minimum, minimumZoom } = zoom(entries);
     if (minimum < DRAWING_MIN_HEIGHT) throw new Error(`Drawing scale cannot fit ${key} above its minimum height`);
     // The phone strip zooms every card in the band to its smallest view, so a row's views may not set that floor.
-    const others = fitted.length && plain.length ? zoom(plain).minimumZoom : minimumZoom;
+    const others = fitted.length ? zoom(plain).minimumZoom : minimumZoom;
     if (minimumZoom !== others)
       throw new Error(
         `The LISTING_FIT rows raise ${key}'s minimum zoom from ${others} to ${minimumZoom}: the views of ${codes} ` +
@@ -337,7 +343,7 @@ export function drawingScales(
 }
 
 /** The widest pair a listing card draws for a bag's first version at `pxPerMm`, in the card's whole pixels. */
-function listingPairWidth(model: PublicModel, set: DrawingSet | undefined, pxPerMm: number): number {
+export function listingPairWidth(model: PublicModel, set: DrawingSet | undefined, pxPerMm: number): number {
   const listed = listingSet(model, set);
   return widestPair(drawingViews(listed), listingDrawHeight(listed, firstHeight(model), pxPerMm));
 }

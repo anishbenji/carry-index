@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { PublicCatalogue } from "@cj/schema";
+import type { PublicCatalogue, PublicModel } from "@cj/schema";
 import { Window } from "happy-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { chartReferenceLabelFindings } from "../../../packages/checks/src/chart-labels.ts";
@@ -375,11 +375,17 @@ describe("staticSite", () => {
     const win = new Window();
     try {
       const parse = (file: string) => new win.DOMParser().parseFromString(sources.get(file) ?? "", "text/html");
-      // The synthetic bags, two versions each, come after every real one, so the last of them are later cards.
+      // From the real export alone: while it has no bag after the full cards, a few synthetic two-version bags,
+      // heavier than every real one, so the last of them are later cards.
+      const backpack = (model: PublicModel) => model.category === "backpack" && model.builds.length > 0;
+      const real = realCatalogue().models.filter(backpack).length;
+      const expected = real > CARDS_IN_HTML ? 0 : Math.max(3, CARDS_IN_HTML + 2 - real);
       const added = catalogue.models.filter((model) => model.slug.startsWith("synthetic-later-")).length;
-      const backpacks = catalogue.models.filter((model) => model.category === "backpack" && model.builds.length > 0);
-      expect(checkListings(parse, sources, catalogue)).toBeGreaterThanOrEqual(
-        Math.min(added, backpacks.length - CARDS_IN_HTML),
+      expect(added, "synthetic bags").toBe(expected);
+      const total = real + expected;
+      expect(total, "backpacks").toBeGreaterThan(CARDS_IN_HTML);
+      expect(checkListings(parse, sources, catalogue), "later cards with more than one version").toBeGreaterThanOrEqual(
+        Math.max(1, Math.min(expected, total - CARDS_IN_HTML)),
       );
     } finally {
       win.close();
