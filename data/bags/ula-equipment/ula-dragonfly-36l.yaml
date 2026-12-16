@@ -90,9 +90,9 @@ model:
       avif_large: "d7033599fe1c9699181649250d119c3dc93d56d19bc6005fe26d489eeead05ea"
       webp_large: "5339d25790a651efb5fe04575d3fb1746f02e4840432fe4738afa0f530ec312d"
   - file: "ula-equipment/u-36ldpt-7"
-    caption: "Opposite side of the Pass-Thru with the harness on the right and a buckled strap above the pocket"
+    caption: "Pass-Thru side with a buckled strap above the pocket"
     versions: ["36l-dragonfly-pass-thru"]
-    alt: "Opposite side of the Pass-Thru with the harness on the right and a buckled strap above the pocket"
+    alt: "Pass-Thru side with a buckled strap above the pocket"
     credit_text: "ULA Equipment"
     source_page: "https://www.ula-equipment.com/product/36l-dragonfly-pass-thru/"
     widths: [640,1000]
@@ -103,9 +103,9 @@ model:
       avif_large: "36f8af12694662d3af6ec5ee7c427e7349fde255835fb159fc6881d0ea2c1746"
       webp_large: "d2716af389b3ddca2e1a8ab13c75e341e88f37fbc03ef8629659f03553aa9ce1"
   - file: "ula-equipment/u-36ldpt-4"
-    caption: "Dragonfly resting sideways on a suitcase with the handle through the back panel"
+    caption: "Dragonfly on a suitcase, handle through the back panel"
     versions: ["36l-dragonfly-pass-thru"]
-    alt: "Dragonfly resting sideways on a suitcase with the handle through the back panel"
+    alt: "Dragonfly on a suitcase, handle through the back panel"
     credit_text: "ULA Equipment"
     source_page: "https://www.ula-equipment.com/product/36l-dragonfly-pass-thru/"
     widths: [640,1000]
@@ -116,9 +116,9 @@ model:
       avif_large: "c5aa8ab58a93ac165a11733f6e1aa3ed52c18bf2d33a895476cca666dba03402"
       webp_large: "468b763263d461b8b1c9a74cd5ddb3448c55d3efb82a7d978eb3582db85f6db8"
   - file: "ula-equipment/u-36ldpt-5"
-    caption: "A slim brown item tucked into the sleeve between the back panel and the bag"
+    caption: "A slim item in the back-panel sleeve"
     versions: ["36l-dragonfly-pass-thru"]
-    alt: "A slim brown item tucked into the sleeve between the back panel and the bag"
+    alt: "A slim item in the back-panel sleeve"
     credit_text: "ULA Equipment"
     source_page: "https://www.ula-equipment.com/product/36l-dragonfly-pass-thru/"
     widths: [640,1000]
@@ -155,9 +155,9 @@ model:
       avif_large: "67d63a533dcd762ffae3329768c938407f45a6d20dd301d5fe2dd716030122c8"
       webp_large: "fdbe8492deced98555b03735b14c601a645d3c8d8d72a3e7bd8c553dc33066ae"
   - file: "ula-equipment/u-36lud-6"
-    caption: "Dragonfly turned to show the front patch, compression buckle and tall side pocket"
+    caption: "Front patch, compression buckle and side pocket"
     versions: ["36l-ultra-dragonfly"]
-    alt: "Dragonfly turned to show the front patch, compression buckle and tall side pocket"
+    alt: "Front patch, compression buckle and side pocket"
     credit_text: "ULA Equipment"
     source_page: "https://www.ula-equipment.com/product/ultra-36-dragonfly/"
     widths: [640,1000]
@@ -168,9 +168,9 @@ model:
       avif_large: "b39ad680d9d8e053337c67f8b6cb3893f54e9124c7a518eeed48977c375c4451"
       webp_large: "7e09de4613ad036a14083dd4bfb02e7a1dae9c0754b652b5da78303057703908"
   - file: "ula-equipment/u-30lpud-6"
-    caption: "Dragonfly shoulder straps and chest buckle against the padded back"
+    caption: "Shoulder straps and chest buckle"
     versions: ["36l-patchless-ultra-dragonfly","36l-ultra-dragonfly"]
-    alt: "Dragonfly shoulder straps and chest buckle against the padded back"
+    alt: "Shoulder straps and chest buckle"
     credit_text: "ULA Equipment"
     source_page: "https://www.ula-equipment.com/product/ultra-36l-patchless-dragonfly/"
     widths: [640,1000]
@@ -207,9 +207,9 @@ model:
       avif_large: "5b9757d54a8df752ca272d090c4f705c89cf3a58dc8b412c2a68c8dc6403df68"
       webp_large: "c9ce9f1a902df385f0f6152b4c5da7c2d5d8efd2682514c18196a3cc9669e9f6"
   - file: "ula-equipment/u-36lud-3"
-    caption: "Close view of the ribbed top handle above the zip"
+    caption: "Ribbed top handle above the zip"
     versions: ["36l-ultra-dragonfly"]
-    alt: "Close view of the ribbed top handle above the zip"
+    alt: "Ribbed top handle above the zip"
     credit_text: "ULA Equipment"
     source_page: "https://www.ula-equipment.com/product/ultra-36-dragonfly/"
     widths: [640,1000]
@@ -220,9 +220,9 @@ model:
       avif_large: "e55b87c5cd162f8af05f0d16cf2dbe978a9666f34d0fba8d5271b1fd0a2ee5ec"
       webp_large: "d8381da3b4f2b9b4cd59b7c3f554a7a6e7bbd49ddb467f638a75a0a5cfdecf78"
   - file: "ula-equipment/u-30lpud-7"
-    caption: "Open zip pocket with a dark loop against the blue-grey lining"
+    caption: "Open zip pocket with a dark loop inside"
     versions: ["36l-patchless-ultra-dragonfly","36l-ultra-dragonfly"]
-    alt: "Open zip pocket with a dark loop against the blue-grey lining"
+    alt: "Open zip pocket with a dark loop inside"
     credit_text: "ULA Equipment"
     source_page: "https://www.ula-equipment.com/product/ultra-36l-patchless-dragonfly/"
     widths: [640,1000]
