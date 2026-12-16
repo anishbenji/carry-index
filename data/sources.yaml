@@ -2066,3 +2066,146 @@ landspeeder-meridian-ls:
   publisher: LandSpeeder
   archived: null
   last_ok: '2026-12-16'
+
+carryology-essentials-sling:
+  url: https://bellroy.com/products/carryology-essentials-sling
+  kind: maker-page
+  publisher: Bellroy
+  archived: null
+  last_ok: '2026-12-16'
+carryology-essentials-article:
+  url: https://www.carryology.com/projects/carry-collaborations/bellroy-x-carryology-essentials-sling/
+  kind: maker-other
+  publisher: Carryology
+  archived: null
+  last_ok: '2026-12-16'
+
+pioneer-carry-a4u-sling-2-0:
+  url: https://pioneercarry.com/products/a4u-sling
+  kind: maker-page
+  publisher: Pioneer Carry
+  archived: null
+  last_ok: '2026-12-16'
+pioneer-carry-service:
+  url: https://pioneercarry.com/pages/customer-service
+  kind: maker-other
+  publisher: Pioneer Carry
+  archived: null
+  last_ok: '2026-12-16'
+a4u-visionswell:
+  url: https://www.youtube.com/watch?v=3SMEIDM5250
+  kind: video
+  publisher: visionswell
+  archived: null
+  last_ok: '2026-12-16'
+
+aer-warranty:
+  url: https://aersf.com/pages/warranty
+  kind: maker-other
+  publisher: Aer
+  archived: null
+  last_ok: '2026-12-16'
+aer-day-sling-4-max-ultra:
+  url: https://aersf.com/products/day-sling-4-max-ultra
+  kind: maker-page
+  publisher: Aer
+  archived: null
+  last_ok: '2026-12-16'
+aer-day-sling-4-max-ultra-options:
+  url: https://aersf.com/products/day-sling-4-max-ultra.js
+  kind: maker-page
+  publisher: Aer
+  archived: null
+  last_ok: '2026-12-16'
+aer-max-pack-hacker:
+  url: https://www.packhacker.com/travel-gear/aer/day-sling-4-max/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-16'
+aer-max-ultra-owner:
+  url: https://www.reddit.com/r/AerSF/comments/1usn0mf/took_the_aer_day_sling_4_max_ultra_on_a_travel/
+  kind: forum
+  publisher: Reddit r/AerSF
+  archived: null
+  last_ok: '2026-12-16'
+
+able-carry-core-sling-plus-options:
+  url: https://ablecarry.com/products/core-sling-plus.js
+  kind: maker-page
+  publisher: Able Carry
+  archived: null
+  last_ok: '2026-12-16'
+able-carry-core-sling-plus-ultra-black:
+  url: https://ablecarry.com/products/core-sling-plus-ultra-black
+  kind: maker-page
+  publisher: Able Carry
+  archived: null
+  last_ok: '2026-12-16'
+able-carry-core-sling-plus-ultra-panda:
+  url: https://ablecarry.com/products/core-sling-plus-ultra-panda
+  kind: maker-page
+  publisher: Able Carry
+  archived: null
+  last_ok: '2026-12-16'
+core-plus-maker:
+  url: https://ablecarry.com/products/core-sling-plus
+  kind: maker-page
+  publisher: Able Carry
+  archived: null
+  last_ok: '2026-12-16'
+core-plus-monopolis:
+  url: https://monopolis-sai.com/ablecarry-coresling-plus/
+  kind: review
+  publisher: Monopolis
+  archived: null
+  last_ok: '2026-12-16'
+
+rework-gear-toshi-sling-6l-v2:
+  url: https://reworkgear.com/products/toshi-sling-6l-v2
+  kind: maker-page
+  publisher: Rework Gear
+  archived: null
+  last_ok: '2026-12-16'
+rework-gear-toshi-sling-6l-v2-options:
+  url: https://reworkgear.com/products/toshi-sling-6l-v2.js
+  kind: maker-page
+  publisher: Rework Gear
+  archived: null
+  last_ok: '2026-12-16'
+rework-gear-warranty:
+  url: https://reworkgear.com/pages/warranty
+  kind: maker-other
+  publisher: Rework Gear
+  archived: null
+  last_ok: '2026-12-16'
+rework-gear-faqs:
+  url: https://reworkgear.com/pages/faqs
+  kind: maker-other
+  publisher: Rework Gear
+  archived: null
+  last_ok: '2026-12-16'
+x-pac-x21:
+  url: https://www.x-pac.com/product/x21/
+  kind: maker-page
+  publisher: Dimension-Polyant
+  archived: null
+  last_ok: null
+x-pac-x42:
+  url: https://www.x-pac.com/product/x42/
+  kind: maker-page
+  publisher: Dimension-Polyant
+  archived: null
+  last_ok: null
+toshi-sling-v2-pack-hacker:
+  url: https://www.packhacker.com/travel-gear/rework-gear/toshi-sling-v2-6l/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-16'
+toshi-sling-v2-owner:
+  url: https://www.reddit.com/r/ManyBaggers/comments/1xovm3h/rework_toshi_6l_v2_vs_aer_day_sling_3_max_xpac_i/
+  kind: forum
+  publisher: Reddit r/ManyBaggers
+  archived: null
+  last_ok: '2026-12-16'

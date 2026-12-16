@@ -1,0 +1,147 @@
+model:
+  id: aer-day-sling-4-max
+  brand: aer
+  label: Day Sling 4 Max
+  family: Day Sling
+  category: sling
+  carry_modes: [shoulder]
+  use:
+  - edc
+  - travel
+  build_class: structured
+  drawings:
+  - file: drawings/aer-day-sling-4-max-ultra/sketch/aer-day-sling-4-max-ultra-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: aer-day-sling-4-max-ultra-400x
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-day-sling-4-max-ultra/sketch/aer-day-sling-4-max-ultra-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: aer-day-sling-4-max-ultra-400x
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-day-sling-4-max-ultra/sketch/aer-day-sling-4-max-ultra-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: aer-day-sling-4-max-ultra-400x
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-day-sling-4-max-ultra/sketch/aer-day-sling-4-max-ultra-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: aer-day-sling-4-max-ultra-400x
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "A roomy sling that works as a travel bag and as a larger everyday carry."
+    basis: ours
+    decided: '2026-12-16'
+    source: aer-day-sling-4-max-ultra
+variants:
+- id: aer-day-sling-4-max-ultra-400x
+  name: Day Sling 4 Max ULTRA 400X
+  page: aer-day-sling-4-max-ultra
+  link:
+    url: https://aersf.com/products/day-sling-4-max-ultra
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - ultra-400x
+    shell_as_written: Ultra400X exterior by Challenge Sailcloth
+  volume_l: 6
+  weight_g: 458
+  dims_cm:
+    h: 21.5
+    w: 30.5
+    d: 10
+  units:
+    weight:
+      metric:
+        g: 458
+        from: converted
+      imperial:
+        lb: 1.01
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 21.5
+        - 30.5
+        - 10
+        from: maker
+      imperial:
+        in:
+        - 8.5
+        - 12
+        - 4
+        from: maker
+  price:
+    amount: 135
+    currency: USD
+    seller: aer
+  colourways:
+  - name: Ultra
+    shell: ultra-400x
+    page: aer-day-sling-4-max-ultra
+  warranty: Aer covers manufacturing defects for life.
+  checks:
+  - date: '2026-12-16'
+    source: aer-day-sling-4-max-ultra
+    basis: page
+    method: Product specifications and options in the US listing.
+    fields:
+    - name
+    - volume_l
+    - weight_g
+    - dims_cm
+    - fabric.shell
+    - colourways
+  - date: '2026-12-16'
+    source: aer-day-sling-4-max-ultra-options
+    basis: page
+    method: US product options and regular prices.
+    fields:
+    - price
+    - colourways
+  - date: '2026-12-16'
+    source: aer-warranty
+    basis: page
+    method: Maker warranty terms.
+    fields:
+    - warranty
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: aer-day-sling-4-max-front-divider
+  text: The diagonal divider keeps cables and snacks on separate sides of the front pocket.
+  scope: design
+  sources:
+  - aer-max-pack-hacker
+  - aer-max-ultra-owner
+  applies_to: &id001
+  - aer-day-sling-4-max-ultra-400x
+  status: approved
+- id: aer-day-sling-4-max-tablet-sleeve
+  text: An 11-inch tablet fits in the padded sleeve, and the pocketing stays minimal and well thought out.
+  scope: design
+  sources:
+  - aer-day-sling-4-max-ultra
+  - aer-max-pack-hacker
+  applies_to: *id001
+  status: approved
+claims: []

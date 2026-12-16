@@ -1,0 +1,168 @@
+model:
+  id: rework-toshi-sling-6l-v2
+  brand: rework-gear
+  label: Toshi Sling 6L V2
+  family: Toshi
+  category: sling
+  carry_modes: [shoulder]
+  use:
+  - edc
+  build_class: structured
+  drawings:
+  - file: drawings/rework-toshi-sling-6l-v2/sketch/rework-toshi-sling-6l-v2-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: rework-toshi-sling-6l-v2-x-pac-x21
+    credit: Carry Journal
+    permission: own
+  - file: drawings/rework-toshi-sling-6l-v2/sketch/rework-toshi-sling-6l-v2-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: rework-toshi-sling-6l-v2-x-pac-x21
+    credit: Carry Journal
+    permission: own
+  - file: drawings/rework-toshi-sling-6l-v2/sketch/rework-toshi-sling-6l-v2-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: rework-toshi-sling-6l-v2-x-pac-x21
+    credit: Carry Journal
+    permission: own
+  - file: drawings/rework-toshi-sling-6l-v2/sketch/rework-toshi-sling-6l-v2-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: rework-toshi-sling-6l-v2-x-pac-x21
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "A roomy everyday sling that holds an 11-inch iPad and wears close and flat across the body."
+    basis: ours
+    decided: '2026-12-16'
+    source: rework-gear-toshi-sling-6l-v2
+variants:
+- id: rework-toshi-sling-6l-v2-x-pac-x21
+  name: Toshi Sling 6L V2 X-Pac X21/X42
+  page: rework-gear-toshi-sling-6l-v2
+  link:
+    url: https://reworkgear.com/products/toshi-sling-6l-v2
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - x-pac-x21
+    base: X-Pac X42
+    base_material: x-pac-x42
+    shell_as_written: X-Pac X21/X42 (bottom panel only)
+    lining: Curry 210-denier PU-coated ripstop nylon
+  volume_l: 6
+  weight_g: 460
+  dims_cm:
+    h: 20
+    w: 29
+    d: 10
+  units:
+    weight:
+      metric:
+        g: 460
+        from: maker
+      imperial:
+        lb: 1
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 20
+        - 29
+        - 10
+        from: maker
+      imperial:
+        in:
+        - 8
+        - 11.5
+        - 4
+        from: maker
+  price:
+    amount: 124
+    currency: USD
+    seller: rework-gear
+  colourways:
+  - name: Black
+    shell: x-pac-x21
+    page: rework-gear-toshi-sling-6l-v2
+  notes:
+    fabric: X-Pac X21 body with an X-Pac X42 bottom panel.
+    weight_g: The weight includes the compression straps.
+  warranty: Rework Gear offers a limited lifetime warranty for defects and functional failures. It excludes
+    long-term delamination.
+  made_in: Vietnam
+  checks:
+  - date: '2026-12-16'
+    source: rework-gear-toshi-sling-6l-v2
+    basis: page
+    method: US listing. Unlabelled dimensions interpreted as H × W × D.
+    fields:
+    - name
+    - volume_l
+    - weight_g
+    - dims_cm
+    - fabric.shell
+    - fabric.base
+    - colourways
+  - date: '2026-12-16'
+    source: rework-gear-toshi-sling-6l-v2-options
+    basis: page
+    method: US option X-Pac Black, variant 55995102134564.
+    fields:
+    - price
+    - colourways
+  - date: '2026-12-16'
+    source: rework-gear-warranty
+    basis: page
+    method: Maker warranty terms.
+    fields:
+    - warranty
+  - date: '2026-12-16'
+    source: rework-gear-faqs
+    basis: page
+    method: Maker FAQ on production.
+    fields:
+    - made_in
+  - date: '2026-12-03'
+    source: rework-gear-toshi-sling-6l-v2
+    basis: page
+    method: Saved materials panel for each version.
+    fields:
+    - fabric.lining
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: rework-toshi-sling-6l-v2-stowable-straps
+  text: The straps underneath carry a jacket or umbrella, then tuck into a magnetic pocket when not in use.
+  scope: design
+  sources:
+  - rework-gear-toshi-sling-6l-v2
+  - toshi-sling-v2-pack-hacker
+  - toshi-sling-v2-owner
+  applies_to: &id001
+  - rework-toshi-sling-6l-v2-x-pac-x21
+  status: approved
+- id: rework-toshi-sling-6l-v2-pocketing
+  text: Smart pocketing keeps things organised and makes full use of the space in the sling.
+  scope: design
+  sources:
+  - rework-gear-toshi-sling-6l-v2
+  - toshi-sling-v2-pack-hacker
+  applies_to: *id001
+  status: approved
+claims: []

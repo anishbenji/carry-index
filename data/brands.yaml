@@ -95,3 +95,19 @@ mission-workshop:
 landspeeder:
   name: LandSpeeder
   site: https://landspeeder.com
+
+bellroy:
+  name: Bellroy
+  site: https://bellroy.com
+
+pioneer-carry:
+  name: Pioneer Carry
+  site: https://pioneercarry.com
+
+able-carry:
+  name: Able Carry
+  site: https://ablecarry.com
+
+rework-gear:
+  name: Rework Gear
+  site: https://reworkgear.com

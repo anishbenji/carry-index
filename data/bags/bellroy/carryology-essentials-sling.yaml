@@ -1,0 +1,152 @@
+model:
+  id: carryology-essentials-sling
+  brand: bellroy
+  collab: carryology
+  label: Essentials Sling
+  family: Essentials Sling
+  category: sling
+  carry_modes: [shoulder]
+  use:
+    - edc
+  build_class: structured
+  drawings:
+  - file: drawings/carryology-essentials-sling/sketch/carryology-essentials-sling-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: carryology-essentials-sling-baida-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/carryology-essentials-sling/sketch/carryology-essentials-sling-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: carryology-essentials-sling-baida-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/carryology-essentials-sling/sketch/carryology-essentials-sling-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: carryology-essentials-sling-baida-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/carryology-essentials-sling/sketch/carryology-essentials-sling-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: carryology-essentials-sling-baida-nylon
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "A Carryology collaboration that combines features and materials from Bellroy's Lite and Venture slings."
+    basis: ours
+    decided: '2026-12-16'
+    source: carryology-essentials-sling
+variants:
+  - id: carryology-essentials-sling-baida-nylon
+    name: Carryology Essentials Sling
+    page: carryology-essentials-sling
+    link:
+      url: https://bellroy.com/products/carryology-essentials-sling
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - baida-nylon
+      shell_as_written: Baida Nylon
+    volume_l: 4
+    weight_g: 360
+    dims_cm:
+      h: 20
+      w: 30
+      d: 10
+    as_written:
+      weight: 12.7oz
+      dims: "Dimensions: 200 x 300 x 100mm"
+    units:
+      weight:
+        metric:
+          g: 360
+          from: maker
+        imperial:
+          lb: 0.79
+          shown: 12.7 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 20
+            - 30
+            - 10
+          from: maker
+        imperial:
+          in:
+            - 7.9
+            - 11.8
+            - 3.9
+          from: maker
+    price:
+      amount: 129
+      currency: USD
+      seller: bellroy
+    warranty: Bellroy covers faults in materials and workmanship for 6 years.
+    colourways:
+      - name: Black Ash
+        shell: baida-nylon
+      - name: Fog
+        shell: baida-nylon
+    checks:
+      - date: '2026-12-16'
+        source: carryology-essentials-sling
+        basis: page
+        method: Maker listing and specifications, first-wave check.
+        fields:
+          - name
+          - fabric.shell
+      - date: '2026-12-16'
+        source: carryology-essentials-article
+        basis: page
+        method: Unlabelled dimensions interpreted as H × W × D.
+        fields:
+          - weight_g
+          - dims_cm
+          - volume_l
+          - warranty
+      - date: '2026-12-03'
+        source: carryology-essentials-sling
+        basis: page
+        method: Saved Bellroy US listing, including inches, ounces and six-year terms.
+        fields:
+          - price
+          - dims_cm
+          - weight_g
+          - warranty
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: carryology-essentials-sling-gusset
+    text: A Baida nylon body with a flexible Dura Lite Nylon gusset.
+    scope: design
+    sources:
+      - carryology-essentials-article
+    applies_to:
+      - carryology-essentials-sling-baida-nylon
+    status: approved
+  - id: carryology-essentials-sling-rear-pocket
+    text: A padded zip pocket on the outside sits against your body, with a zip pull that locks in place.
+    scope: design
+    sources:
+      - carryology-essentials-article
+    applies_to:
+      - carryology-essentials-sling-baida-nylon
+    status: approved
+claims: []
