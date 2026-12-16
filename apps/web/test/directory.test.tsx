@@ -1,9 +1,12 @@
+import { join } from "node:path";
 import type { PublicModel } from "@cj/schema";
 import { render } from "@solidjs/web";
 import { afterEach, describe, expect, it } from "vitest";
+import { sharingCards } from "../build/sharing.ts";
 import { assembleSite, edgeBytes, sitePages } from "../build/site.ts";
 import { BagsPage } from "../src/BagsPage.tsx";
 import { directorySections, filterModels, mainListings, shortAddressRules } from "../src/directory.ts";
+import { BagPage } from "../src/pages.tsx";
 import { initDirectory } from "../src/scripts/directory-dom.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
@@ -19,6 +22,89 @@ const bag = (slug: string, litres: PublicModel["builds"][number]["capacityLitres
     builds: [{ ...LIGHT, slug: `${slug}-build`, capacityLitres: litres }],
     ...more,
   }) as PublicModel;
+
+function smallBag(
+  model: Pick<PublicModel, "category" | "name" | "subStyles" | "carryModes">,
+  capacityLitres: number,
+  weightGrams: number,
+  pounds: number,
+): PublicModel {
+  const [build] = SMALL.builds;
+  if (!build) throw new Error("missing single-build fixture");
+  const slug = model.name.toLowerCase();
+  return {
+    ...SMALL,
+    ...model,
+    slug,
+    builds: [
+      {
+        ...build,
+        slug,
+        name: model.name,
+        capacityLitres,
+        weightGrams,
+        gramsPerLitre: weightGrams / capacityLitres,
+        imperialWeight: { pounds, converted: true, asPrinted: null },
+        productUrl: `https://example.com/${slug}`,
+        priceSource: null,
+        listPrice: null,
+        dimensionsMm: null,
+        dimensionsInches: null,
+      },
+    ],
+  };
+}
+
+const smallBags = [
+  smallBag({ category: "sling", name: "Arc", subStyles: ["edc-sling"], carryModes: ["shoulder"] }, 3, 300, 0.66),
+  smallBag({ category: "pouch", name: "Zip", subStyles: ["tech-pouch"], carryModes: [] }, 0.7, 70, 0.15),
+];
+
+describe("the first sling and pouch", () => {
+  it("redirects both short addresses to the matching sections", () => {
+    expect(shortAddressRules(smallBags, [], ["bags.html"])).toBe(
+      "/slings /bags#slings 302\n/slings/ /bags#slings 302\n/pouches /bags#pouches 302\n/pouches/ /bags#pouches 302\n",
+    );
+  });
+
+  it.each([
+    ["arc", "Arc", "slings", "3 L", "300 g", "0.66 lb"],
+    ["zip", "Zip", "pouches", "0.7 L", "70 g", "0.15 lb"],
+  ])("shows %s on its own page and sharing card", (slug, name, type, capacity, weight, pounds) => {
+    const iso = { src: "/drawing.svg", width: 100, height: 100 };
+    const pages = sitePages(
+      { ...CATALOGUE, models: smallBags, listing: [] },
+      { [slug]: { front: iso, side: iso, iso } },
+    );
+    const spec = pages.find(({ file }) => file === `bags/${slug}.html`);
+    if (spec?.page.kind !== "bag") throw new Error(`missing bag page for ${slug}`);
+    const page = spec.page;
+    const root = document.createElement("div");
+    const dispose = render(
+      () => <BagPage model={page.model} drawing={page.drawing} references={page.references} />,
+      root,
+    );
+    try {
+      expect(root.querySelector("h1")?.textContent).toBe(name);
+      const lede = root.querySelector(".lede")?.textContent?.replaceAll("\u202f", " ");
+      expect(lede).toContain(capacity);
+      expect(lede).toContain(weight);
+      expect(root.querySelector(".back a")?.getAttribute("href")).toBe(`/${type}`);
+      expect(root.querySelector(".back a")?.textContent).toBe(`All ${type}`);
+      expect(root.textContent).not.toMatch(/hip belt|load lifters|frame sheet/i);
+    } finally {
+      dispose();
+    }
+    const { cards } = sharingCards(
+      join(import.meta.dirname, ".."),
+      [spec],
+      new Map([[iso.src, '<svg><path d="M0 0L1 1"/></svg>']]),
+    );
+    expect(cards[0]?.alt.replaceAll("\u202f", " ")).toBe(
+      `Second Maker · ${name} · ${capacity} · ${weight} · ${pounds}`,
+    );
+  });
+});
 
 function markup(models: readonly PublicModel[]): string {
   const root = document.createElement("div");
@@ -417,6 +503,14 @@ describe("the filters", () => {
     expect(shown()).toEqual(["b24"]);
     expect(pill("20–24").getAttribute("aria-pressed")).toBe("true");
     expect(document.querySelector('[data-volume="10-19"]')?.getAttribute("aria-pressed")).toBe("false");
+  });
+
+  it("applies a shared EDC sling filter across types", () => {
+    open("?style=edc-sling", [PACK, ...smallBags]);
+    expect(get("#slings a").getAttribute("href")).toBe("/bags/arc");
+    expect(get("#pouches a").getAttribute("href")).toBe("/bags/zip");
+    apply().click();
+    expect(shown()).toEqual(["arc"]);
   });
 
   it("leave the list as built until a shared link is applied", () => {
