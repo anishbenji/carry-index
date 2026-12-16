@@ -1195,7 +1195,7 @@ describe("assembleSite, the bag pages' sheet", () => {
       const box = document.createElement("div");
       const dispose = mount(() => BagPage({ ...page, drawing: undefined }), box);
       try {
-        return box.innerHTML.replace(/<!--[\s\S]*?-->/g, "");
+        return withoutComments(box);
       } finally {
         dispose();
       }
@@ -1316,7 +1316,7 @@ describe("assembleSite, the bag pages' sheet", () => {
         return document.createElement("main");
       }, box);
       try {
-        return box.innerHTML.replace(/<!--[\s\S]*?-->/g, "");
+        return withoutComments(box);
       } finally {
         dispose();
       }
@@ -1344,3 +1344,12 @@ describe("assembleSite, the bag pages' sheet", () => {
     expect(style).toMatch(/\.no-draw\s*\{/);
   });
 });
+
+/** The element's markup without Solid's comment markers; removing nodes, not text, so no partial marker survives. */
+function withoutComments(root: Element): string {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_COMMENT);
+  const comments: Node[] = [];
+  while (walker.nextNode()) comments.push(walker.currentNode);
+  for (const comment of comments) comment.parentNode?.removeChild(comment);
+  return root.innerHTML;
+}
