@@ -232,7 +232,7 @@ describe("staticSite", () => {
     expect(emitted).toContain(".well-known/security.txt");
   }, 30_000);
 
-  it("emits one page, card and table row per exported bag, with its versions", async () => {
+  it("emits one page per exported bag, a card and table row per backpack, with its versions", async () => {
     const { emitted, sources, generate } = await started();
     generate({ [sheet.fileName]: sheet });
     const { models, listing } = realCatalogue();
@@ -246,7 +246,7 @@ describe("staticSite", () => {
     try {
       const parse = (file: string) => new win.DOMParser().parseFromString(sources.get(file) ?? "", "text/html");
       for (const [file, bags] of [
-        ["backpacks.html", models],
+        ["backpacks.html", models.filter((model) => model.category === "backpack")],
         ["uhmwpe-backpacks.html", listing],
       ] as const) {
         const doc = parse(file);
