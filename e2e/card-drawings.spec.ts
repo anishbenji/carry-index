@@ -292,8 +292,10 @@ for (const width of [1280, 390])
         await page.route("**/*", (route) =>
           route.request().resourceType() === "script" ? route.abort() : route.continue(),
         );
-      if (javaScriptEnabled) await gotoReady(page, "/backpacks#bag-matador-edx");
-      else await page.goto("/backpacks#bag-matador-edx");
+      if (javaScriptEnabled) {
+        await gotoReady(page, "/backpacks#bag-matador-edx");
+        await laterCardsIn(page);
+      } else await page.goto("/backpacks#bag-matador-edx");
       const card = page.locator("#bag-matador-edx"),
         strip = card.locator(".drawing-strip");
       await card.scrollIntoViewIfNeeded();
