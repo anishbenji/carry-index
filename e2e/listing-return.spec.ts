@@ -58,15 +58,15 @@ const controlsRun = async (page: Page): Promise<number> => {
 
 const readTo = (page: Page, nth: number) =>
   page.evaluate(async (nth) => {
-    const frame = () => new Promise((r) => requestAnimationFrame(r));
-    const card = [...document.querySelectorAll("#packs .card:not([hidden])")][nth];
-    for (let i = 0; card && i < 200 && card.getBoundingClientRect().top > 150; i++) {
-      scrollBy(0, 500);
-      await frame();
-      await frame();
+    const card = document.querySelectorAll("#packs .card:not([hidden])")[nth];
+    if (!card) throw new Error(`Missing visible card at index ${nth}`);
+    // Each step must let Chromium draw the intervening cards before the next scroll.
+    while (card.getBoundingClientRect().top > 150) {
+      const y = scrollY;
+      scrollBy({ top: 500, behavior: "instant" });
+      if (scrollY <= y) throw new Error(`Scroll stopped at ${y} before reaching ${card.id}`);
+      await new Promise<void>((done) => document.addEventListener("scrollend", () => done(), { once: true }));
     }
-    await frame();
-    await frame();
   }, nth);
 
 async function leaveAndReturn(page: Page, how: "Back" | "reload"): Promise<number> {
