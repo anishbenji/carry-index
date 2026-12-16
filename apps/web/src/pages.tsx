@@ -44,7 +44,7 @@ import { CONTACT_ALIAS } from "./notes.tsx";
 
 export { FAMILIES } from "./listing-view.ts";
 
-import { BACKPACKS_PATH, BAGS_PATH, bagPath, HOME_PATH, LISTING_PATH, UHMWPE_PATH, versionId } from "./routes.ts";
+import { BAGS_PATH, bagPath, HOME_PATH, LISTING_PATH, UHMWPE_PATH, versionId } from "./routes.ts";
 import { SkipTarget } from "./SkipTarget.tsx";
 import { compareSortValues, distinctOptions } from "./scripts/sort-filter.ts";
 import { formatPounds } from "./scripts/units.ts";
@@ -841,6 +841,7 @@ export function BagPage(props: {
   references: PublicCatalogue["references"];
   rank?: BagRank | undefined;
 }) {
+  const section = TYPE_SECTIONS[props.model.category];
   const s = modelSummary(props.model);
   const n = s.count;
   // With one version listed, the card may still compare it with others of the same bag: "1 version" would contradict it.
@@ -948,7 +949,7 @@ export function BagPage(props: {
         </a>
       </p>
       <p class="back">
-        <a href={BACKPACKS_PATH}>All backpacks</a>
+        <a href={`/${section.id}`}>All {section.name.toLowerCase()}</a>
       </p>
     </>
   );
