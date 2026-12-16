@@ -22,7 +22,7 @@ function staticSiteRepo(files: Record<string, string>): TempDir {
       'import { mkdirSync, writeFileSync } from "node:fs";',
       'import { dirname } from "node:path";',
       "mkdirSync(dirname(process.argv[2]), { recursive: true });",
-      "writeFileSync(process.argv[2], '{\"models\":[],\"listing\":[]}');",
+      'writeFileSync(process.argv[2], \'{"models":[],"listing":[]}\');',
       "writeFileSync(process.argv[3], '[]');",
       "",
     ].join("\n"),
