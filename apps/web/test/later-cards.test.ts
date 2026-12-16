@@ -3,7 +3,9 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { CARDS_IN_HTML, isBackpack, laterFiles, laterPath, MAX_ON_PAGE, readMarkup } from "../build/later-cards.ts";
 import { assembleSite, sitePages } from "../build/site.ts";
 import { loadRenderer } from "../build/static-site.ts";
+import { backpackFallbacks } from "../src/routes.ts";
 import { buildCards } from "../src/scripts/card-tree.ts";
+import { numberedPages } from "../src/scripts/numbered.ts";
 import { CATALOGUE } from "./fixtures.ts";
 import { largeDrawings, largeList } from "./large.ts";
 
@@ -189,11 +191,121 @@ describe("the page of a large list", () => {
     for (const file of ["backpacks/page/2.html", "backpacks/compare.html"]) {
       expect(first).toContain(`href="/${file.slice(0, -5)}"`);
       const fallback = files.get(file);
-      expect(fallback).toContain('<link rel="canonical" href="https://carryjournal.com/backpacks">');
+      const path = file.endsWith("compare.html") ? "/backpacks" : "/backpacks/page/2";
+      expect(fallback).toContain(`<link rel="canonical" href="https://carryjournal.com${path}">`);
       expect(fallback).toContain(
         '<meta property="og:image" content="https://carryjournal.com/assets/og-123456789abc.png">',
       );
       expect(() => build(pages.filter((spec) => spec.file !== file))).toThrow(/before the 21st/);
+    }
+  });
+
+  it.each([
+    [31, [20, 11]],
+    [61, [20, 20, 20, 1]],
+  ] as const)("partitions %i backpacks between HTML and later data", (count, sizes) => {
+    const fixture = page(count);
+    const { models, drawings } = fixture;
+    const pages = sitePages({ ...CATALOGUE, models }, drawings).filter(
+      ({ page }) => page.kind === "backpacks" && !page.uhmwpe,
+    );
+    const files = assembleSite({
+      pages,
+      headers: "/*\n  Content-Security-Policy: default-src 'none'\n",
+      renderBody: render,
+      css: styles,
+    }).files;
+    const whole = render(fixture);
+    const ids = models.map((model) => model.slug);
+    expect(backpackFallbacks(count)).toEqual([...sizes.slice(1).map((_, i) => `page/${i + 2}`), "compare"]);
+    sizes.forEach((size, i) => {
+      const start = i * 20;
+      const path = i === 0 ? "backpacks" : `backpacks/page/${i + 1}`;
+      const html = files.get(`${path}.html`) ?? "";
+      const root = parsed(html);
+      expect([...root.querySelectorAll(".cards > .card")].map((el) => el.getAttribute("data-model"))).toEqual(
+        ids.slice(start, start + size),
+      );
+      const away = ids.filter((_, j) => j < start || j >= start + size);
+      const later = laterFiles(whole, start);
+      const index = laterPath("index", later.build);
+      expect(files.get(index)).toEqual(later.files.get(index));
+      expect(JSON.parse(files.get(index) ?? "").rows.map(([slug]: string[]) => slug)).toEqual(away);
+      expect(
+        JSON.parse(files.get(laterPath("data", later.build)) ?? "").cards.map(
+          ([, attrs]: [string, Record<string, string>]) => attrs["data-model"],
+        ),
+      ).toEqual(away);
+      if (i > 0) expect(html).toContain(`<link rel="canonical" href="https://carryjournal.com/${path}">`);
+      expect(root.querySelector("[data-other]")?.getAttribute("aria-label")).toBe("Backpacks on other pages");
+      expect([...root.querySelectorAll("[data-pages] a:not(#table)")].map((el) => el.textContent?.trim())).toEqual(
+        sizes.map((_, n) => `Page ${n + 1}`),
+      );
+      expect(root.querySelector("[data-pages] [aria-current=page]")?.textContent?.trim()).toBe(`Page ${i + 1}`);
+      expect(root.querySelector("[data-other] a")?.textContent).toContain(models[i === 0 ? 20 : 0]?.brand);
+    });
+  });
+
+  it("rejects a final page missing its only full card", () => {
+    const { models, drawings } = page(61);
+    const pages = sitePages({ ...CATALOGUE, models }, drawings).filter(
+      ({ page }) => page.kind === "backpacks" && !page.uhmwpe,
+    );
+    expect(() =>
+      assembleSite({
+        pages,
+        headers: "/*\n  Content-Security-Policy: default-src 'none'\n",
+        css: styles,
+        renderBody(spec) {
+          const html = render(spec);
+          return spec.kind === "backpacks" && spec.fallback === "page/4" && spec.later
+            ? html.replace('<li class="card"', '<li class="missing"')
+            : html;
+        },
+      }),
+    ).toThrow(/page\/4.html: expected 1 full cards, got 0/);
+  });
+
+  it("hides off-page links immediately, clamps pages and locates bag fragments in match order", () => {
+    document.body.innerHTML =
+      '<ol></ol><nav data-pages><a href="/backpacks">Page 1</a></nav><ul data-other><li id="bag-away"></li></ul>';
+    const list = document.querySelector("ol");
+    if (!list) throw new Error("missing list");
+    const pager = numberedPages(document, list);
+    if (!pager) throw new Error("missing pager");
+    try {
+      expect(document.querySelector<HTMLElement>("[data-other]")?.hidden).toBe(true);
+      const rows = Array.from({ length: 61 }, (_, i) => {
+        const el = document.createElement("li");
+        el.id = `bag-${i + 1}`;
+        return { el };
+      });
+      const draw = (count: number, id = "") => {
+        pager.wanted = { ...pager.wanted, n: 4, id };
+        pager.draw(
+          rows,
+          (el) => ({ el }),
+          rows
+            .slice(0, count)
+            .map((_, i) => i)
+            .reverse(),
+          "",
+        );
+        return [...list.children].map((el) => el.id);
+      };
+      expect(draw(30)).toHaveLength(30);
+      expect(location.pathname).toBe("/backpacks");
+      expect(draw(31)).toEqual(Array.from({ length: 11 }, (_, i) => `bag-${11 - i}`));
+      expect(location.pathname).toBe("/backpacks/page/2");
+      expect(draw(61, "bag-42").at(-1)).toBe("bag-42");
+      expect(location.pathname).toBe("/backpacks");
+      expect(draw(61, "bag-41")[0]).toBe("bag-41");
+      expect(location.pathname).toBe("/backpacks/page/2");
+      expect(draw(61, "bag-1")).toEqual(["bag-1"]);
+      expect(location.pathname).toBe("/backpacks/page/4");
+    } finally {
+      document.body.replaceChildren();
+      history.replaceState(null, "", "/");
     }
   });
 
@@ -205,7 +317,7 @@ describe("the page of a large list", () => {
     expect(() => site(21, { maxBackpacks: undefined as never })).toThrow(/before the 21st/);
   });
 
-  it("stops the build at 31 backpacks", () => {
+  it("stops a single-page build at 31 backpacks", () => {
     expect(() => site(31)).toThrow(/at most 30/);
   });
 });
