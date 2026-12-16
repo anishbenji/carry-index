@@ -5,7 +5,7 @@ model:
   label: Meridian LS 28L
   family: Meridian
   category: backpack
-  carry_modes: [backpack_straps]
+  carry_modes: [backpack_straps, hand]
   use: [edc, travel]
   build_class: structured
   drawings:
