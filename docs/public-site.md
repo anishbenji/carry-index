@@ -407,7 +407,7 @@ Three things follow from it. Every front, side and back view gets a factor, 1 / 
 views in `SCALED_VIEWS`, those whose body is 1 % or more off their side view's and the Civic Travel Bag's back, have it multiplied by `bodyScale`, (side
 body share) / (view body share), so their body is drawn the side view's height. Every boxed front and back view
 gets a shift from `baseDrop`, stored as `drop`: the share of its own drawn height it moves so its body base lands on
-the side view's when both stand on one line. The CSP allows no inline style, so the build writes each bag's own shifts and height-line lift as shortened rules appended to its inlined, hashed bag stylesheet (`bagAlignCss`: `.dh{bottom:N%}`, `.v-fs .im img{translate:0 N%}`, `.v-bi .im img{translate:0 N%}`, none for a shift under 0.2%, which is under half a pixel; listing pages carry every bag's alignment in `listingGeometryCss`); a translate moves
+the side view's when both stand on one line. The CSP allows no inline style, so each bag's shifts and height-line lift are digit classes on its markup (`shiftClass`: `ga` tens to `gd` hundredths, `gm` minus; none for a shift under 0.2%, which is under half a pixel), read by one fixed set of `calc()` rules (`bagAlignCss`) that every bag page with drawings or photos carries; listing pages carry every bag's alignment in `listingGeometryCss`; a translate moves
 the drawing without moving anything else (no layout shift), and straps may hang into the label gap below. Each
 approved view's box is checked as its drawing loads, whether or not another view is compared with it. A box upside
 down or outside its viewBox, or on a ¾ view, stops the build; so does a box measured on another viewBox (any of the
@@ -676,11 +676,12 @@ The shared sheet comes in two forms: the rules only some fabric notes use (the a
 sit in one block marked `@supports (--note-extras: 1)` in `src/notes.css`, and `build/site.ts` strips that block
 (`withoutNoteExtras`) from the sheet of every page that uses none of them (`needsNoteExtras`): the fabric notes hub,
 about, sources and 404 pages, and the bag and listing sheets, so the hub stays under its 14 kB budget.
-Each bag page gets its own drawing alignment rules (`bagAlignCss`) and photo rules after the bag sheet, and no other bag's; a bag without drawings or photos gets none. So
-`style-src` gains one hash for each distinct bag stylesheet, worked out from the same text the page is given (two bags whose rules
-are the same share one). Cloudflare drops a header line over 2,000 characters and each hash takes 54, so the deploy
-gate's `headers-over-limit` check fails a build with more distinct sheets than fit (ADR-0018 amendment, "Changed
-2026-12-13").
+Every bag page with drawings or photos carries the same fixed alignment rules (`bagAlignCss`) and photo rules
+(`photoRules`) after the bag sheet; a bag without drawings or photos gets none. Bag stylesheets therefore differ only by
+whether the bag has drawings or photos and by its photos' version-pane count, so `style-src` holds a small, fixed number
+of bag-sheet hashes (3 for the 18 live bags) rather than one per bag. Cloudflare drops a header line over 2,000
+characters and each hash takes 54; the deploy gate's `headers-over-limit` check still fails a build whose line does not
+fit (ADR-0018 amendment).
 `build/site.ts` fails the build if any page has an inline style or script whose hash is not in that set, if the set
 holds a hash no page uses, or if a page on a smaller sheet (shared, then bag) has every class, attribute and id of a
 selector in a rule only a larger sheet has (it would lose that rule; the check found `.table-wrap`'s overflow rule,
@@ -939,7 +940,7 @@ Real Android/iPhone zoom and Back, and assistive technology hand-checks, remain 
 images. They cover plain links, credit backlinks, slide order, keyboard navigation, inactive-slide inertness, focus
 return, DPR 3 image selection, maximum captions at 200% text, and axe with the viewer open. All 18 live bag pages
 keep drawing labels and measurements at least 8 px inside the drawing area at 320, 360, 390 and 430 px in both view
-states; the breakpoint checks also hold switch height constant. `photos.ts` converts validated per-mille trims to independent width and position palettes in 1% steps. Widening after position quantization guarantees neither retained edge moves inward; the shared palette is capped at 171 rules. Caption-fitting minimum widths reserve phone tiles before load without inline style attributes; enlarged text can wrap without ellipsis. Photo rows and maker images are separate
+states; the breakpoint checks also hold switch height constant. `photos.ts` converts validated per-mille trims to width and position digit classes in 1% steps, read by fixed rules: the `.ga`/`.gb` digits from `bagAlignCss` and 19 position rules. Widening after position quantization guarantees neither retained edge moves inward. Caption-fitting minimum widths reserve phone tiles before load without inline style attributes; enlarged text can wrap without ellipsis. Photo rows and maker images are separate
 content imports; an empty gallery adds no photo strip.
 
 The live Lighthouse run judges the first bag page with photos by its text: it warns from 100 ms and fails from 300 ms

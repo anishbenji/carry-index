@@ -1009,7 +1009,7 @@ describe("staticSite", () => {
       expect(html.includes("--a-m:")).toBe(false);
       return servedBag;
     });
-    expect(new Set(bagSheets).size).toBeLessThanOrEqual(9);
+    expect(new Set(bagSheets).size).toBe(3);
     const dir = join(out, "client.sheets");
     expect(readdirSync(dir).sort()).toEqual(["bag.css", "home.css", "listing.css", "notes.css", "shared.css"]);
     expect(readFileSync(join(dir, "bag.css"), "utf8")).toBe(bagSheets.toSorted((a, b) => b.length - a.length)[0]);

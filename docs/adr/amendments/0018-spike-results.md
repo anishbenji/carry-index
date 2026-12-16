@@ -99,7 +99,7 @@ so about five more bags fit before the gate's `headers-over-limit` check stops t
 ## Changed 2026-12-16: finite bag-page stylesheets (S1)
 
 Each bag page's drawing offsets, height-line lift and photo crops now move into digit classes on its markup, read by one
-fixed set of CSS `calc()` rules (`bagAlignCss` and `photoRules`). Only the photo version-pane rules vary by version
-count, so bag pages share a small, finite set of inline stylesheets (3 across the 18 live bags, down from 17) and
+fixed set of CSS `calc()` rules (`bagAlignCss` and `photoRules`). Bag sheets differ only by whether a bag has drawings or
+photos and by its photos' version-pane count, so bag pages share a small, finite set of inline stylesheets (3 across the 18 live bags, down from 17) and
 `style-src` stops growing with each new bag. The policy stays hash-only, with no `'unsafe-inline'`, and its line shrinks
 from 1,757 to 1,001 characters.
