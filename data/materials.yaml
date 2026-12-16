@@ -531,3 +531,70 @@ axodyne:
     fields:
     - uhmwpe_content
   note: ALPAKA's own name for the fabric; the mill is not stated.
+canvas-p400-alchemy:
+  name: P400 Alchemy Waxed Canvas
+  maker: Halley Stevensons
+  family: canvas
+  fibre: 100% BCI cotton
+  construction: Densely woven cotton with a finish made from C4X and softer waxes
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: The mill specifies a cotton base cloth and wax finish.
+    source: https://halleystevensons.co.uk/products/original/p400-alchemy/
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Waxed cotton shell.
+  note: The mill and CTactical list 530 g/m² (15.6 oz/yd² converted). The mill lists a 1,520 mm roll width. CTactical names it on the CT15 and CT21 Lite and Plus waxed builds.
+  checks:
+  - date: '2026-12-16'
+    source: halley-stevensons-p400-alchemy
+    basis: page
+    method: Public mill page
+    fields: [name_as_written, fibre, construction, note]
+  - date: '2026-12-16'
+    source: ctactical-ct15-lite-waxed-canvas
+    basis: page
+    method: Public bag maker page
+    fields: [name_as_written, note]
+  - date: '2026-12-16'
+    source: ctactical-ct15-plus-waxed-canvas
+    basis: page
+    method: Public bag maker page
+    fields: [name_as_written, note]
+  - date: '2026-12-16'
+    source: ctactical-ct21-lite-waxed-canvas
+    basis: page
+    method: Public bag maker page
+    fields: [name_as_written, note]
+  - date: '2026-12-16'
+    source: ctactical-ct21-plus-waxed-canvas
+    basis: page
+    method: Public bag maker page
+    fields: [name_as_written, note]
+canvas-p400-wax-c4x:
+  name: P400 Wax C4X
+  maker: Halley Stevensons with EVERGOODS
+  family: canvas
+  fibre: cotton
+  construction: Custom woven cotton shell with a hard crystalline wax finish
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: EVERGOODS specifies a cotton base cloth and wax finish.
+    source: https://evergoods.us/products/civic-travel-bag-waxed-canvas
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Waxed cotton shell.
+  note: EVERGOODS names it on the Waxed Tan and Waxed Olive CTB26.
+  checks:
+  - date: '2026-12-16'
+    source: evergoods-civic-travel-bag-waxed-canvas
+    basis: page
+    method: Public bag maker page
+    fields: [name_as_written, fibre, construction, note]
+  - date: '2026-12-16'
+    source: evergoods-wax-olive-collection
+    basis: page
+    method: Public bag maker page
+    fields: [name_as_written, note]
