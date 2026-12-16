@@ -1,6 +1,7 @@
 import type { ClaimSourceRef, PublicCatalogue, PublicModel, SourceRef } from "@cj/schema";
 import { fabricPath } from "./content-routes.ts";
 import { formatFabric, NNBSP } from "./format.ts";
+import { BAGS_PATH, UHMWPE_PATH } from "./routes.ts";
 import { modelSummary, valuesOf } from "./view.ts";
 
 /** A reference-list entry: a cited page with its kind (`data/sources.yaml`). */
@@ -99,14 +100,17 @@ export function externalHref(url: string): string {
   return parsed.href;
 }
 
-/**
- * The fabric note that covers a grade: every ULTRA style is on `/fabrics/ultra`, Graflyte on `/fabrics/graflyte`. A
- * grade with no note of its own has none, and is shown as plain text.
- */
-export function fabricNotePath(style: string): string | undefined {
-  if (/^ultra\b/i.test(style)) return fabricPath("ultra");
-  if (/\bgraflyte\b/i.test(style)) return fabricPath("graflyte");
+/** Grades with a note of their own, distinct from the version's broader fabric family. */
+export function fabricNoteId(style: string): string | undefined {
+  if (/^ultra\b/i.test(style)) return "ultra";
+  if (/\bgraflyte\b/i.test(style)) return "graflyte";
+  if (/\b(?:dcf|dyneema composite fabric)\b/i.test(style)) return "dcf";
   return undefined;
+}
+
+export function fabricNotePath(style: string): string | undefined {
+  const id = fabricNoteId(style);
+  return id && fabricPath(id);
 }
 
 /**
@@ -237,14 +241,17 @@ export function classRanges(models: readonly PublicModel[]): Partial<Record<Buil
  * when no listed build uses them.
  */
 export function usedBy(models: readonly PublicModel[], styles: readonly string[]): string {
-  return byMakerLine(fabricModels(models, styles))
+  return makerNames(fabricModels(models, styles));
+}
+
+function makerNames(models: readonly PublicModel[]): string {
+  return byMakerLine(models)
     .map(([maker, group]) => `${maker} ${joinAnd(group.map((model) => model.name))}`)
     .join("; ");
 }
 
 /**
- * The models with a build in one of `styles`, in the order given. The one mapping from a model to a fabric: the
- * "Used by" lines and the fabric pages' lists of bags both read it (D115).
+ * The models with a build in one of `styles`, in the order given. Each model counts once even if several builds match.
  */
 export function fabricModels<M extends PublicModel>(models: readonly M[], styles: readonly string[]): M[] {
   return models.filter((model) =>
@@ -296,6 +303,8 @@ export function cardKeys(model: PublicModel) {
   };
 }
 
+const noteLink = (id: string, section = "") => ({ id, href: fabricPath(id) + section });
+
 /**
  * Each listed grade with a fabric note belongs to a card (D-12). The card links to the note that sources its
  * claims, and `styles` names the catalogue grades it covers for the "Used by" line. The claim tag separates
@@ -304,36 +313,43 @@ export function cardKeys(model: PublicModel) {
 export const FAMILIES = [
   {
     name: "ULTRA 200X / ULTRA 200TX",
-    href: `${fabricPath("ultra")}#x-tx`,
+    ...noteLink("ultra", "#x-tx"),
     text: "200-denier face. ULTRA 200TX adds a 70-denier recycled-polyester ripstop backer. On 23 Oct 2026, Challenge said the backer improves durability and helps hold stitches",
     afterClaim: ". It listed the same tear and abrasion figures for both.",
     styles: ["ULTRA 200X", "ULTRA 200TX"],
   },
   {
     name: "ULTRA 400X / ULTRA 400TX",
-    href: fabricPath("ultra"),
+    ...noteLink("ultra"),
     text: "400-denier face. ULTRA 400TX adds a 70-denier recycled-polyester ripstop backer. On 23 Oct 2026, Challenge said the backer improves durability and helps hold stitches",
     afterClaim: ". It listed the same tear and abrasion figures for both.",
     styles: ["ULTRA 400X", "ULTRA 400TX"],
   },
   {
     name: "ALUULA Graflyte",
-    href: `${fabricPath("graflyte")}#numbers`,
+    ...noteLink("graflyte", "#numbers"),
     text: "On 13 Nov 2026, Db Journey described ALUULA Graflyte as a 100% polyethylene monomaterial, UV-resistant, water-resistant and ready to recycle",
     afterClaim: ". ALUULA’s May 2024 abrasion and tear figures give no test method.",
     styles: ["ALUULA Graflyte"],
   },
   {
     name: "ALPAKA Axodyne",
-    href: `${fabricPath("uhmwpe")}#house`,
+    ...noteLink("uhmwpe", "#house"),
     text: "ALPAKA describes Axodyne as UHMWPE fibres laid at 0° and 90°, a nylon reinforcing mesh and a TPU film",
     afterClaim: ".",
     styles: ["Axodyne"],
   },
 ] as const;
 
-/** The fabric note a card links to, without the section. */
-export const familyPage = (family: { href: string }): string => family.href.split("#", 1)[0] ?? family.href;
+/** D332 sends readers to the full list, even when the card links to a section about one grade. */
+export function fabricListPath(id: string): string {
+  if (id === "graflyte") return `${fabricPath(id)}#fabric-bags`;
+  if (id === "uhmwpe") return UHMWPE_PATH;
+  return `${BAGS_PATH}?fabric=${id}`;
+}
 
-/** The cards that link to a fabric note: their grades' bags are the ones it lists (D115). */
-export const pageFamilies = (path: string) => FAMILIES.filter((family) => familyPage(family) === path);
+export function fabricCardUsage(models: readonly PublicModel[], card: (typeof FAMILIES)[number]) {
+  const bags = fabricModels(models, card.styles);
+  const shown = bags.length > 8 ? bags.slice(0, 6) : bags;
+  return { used: makerNames(shown), more: bags.length - shown.length, list: fabricListPath(card.id) };
+}

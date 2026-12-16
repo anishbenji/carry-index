@@ -24,7 +24,13 @@ const SORTS: readonly (readonly [string, string])[] = [
 ];
 const LINK_SORTS = new Set(["price-asc", "gpl-asc"]);
 
-const NAMES: Readonly<Record<string, string>> = { uhmwpe: "UHMWPE", ecopak: "EcoPak", "x-pac": "X-Pac" };
+const NAMES: Readonly<Record<string, string>> = {
+  uhmwpe: "UHMWPE",
+  ultra: "ULTRA",
+  dcf: "DCF",
+  ecopak: "EcoPak",
+  "x-pac": "X-Pac",
+};
 
 function label(key: Key, value: string): string {
   if (key === "volume") return volumeLabel(value);

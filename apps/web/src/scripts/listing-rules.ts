@@ -6,7 +6,8 @@
  * ranges `lo-hi` or `lo-` (0 to 999, lo ≤ hi, `hi` meaning up to but not including hi + 1); `sort` holds one key of
  * `SORT`. Values within a key match any, keys combine, and a malformed value is dropped without dropping the rest.
  *
- * Data form: `data-t` holds tokens prefixed by their key's first letter (`sdaypack chand fuhmwpe`), `data-vol` a
+ * Data form: `data-t` holds tokens prefixed by their key's first letter (`sdaypack chand fuhmwpe fultra`). A shell
+ * can match both a family note and a specific fabric note. `data-vol` holds a
  * version's litres as stored: `22`, `24.5`, `60-125` (expanding) or `31,46.5,62` (sizes).
  */
 

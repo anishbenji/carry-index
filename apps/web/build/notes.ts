@@ -22,7 +22,8 @@ import {
   SOURCES_FILE,
   SOURCES_PATH,
 } from "../src/content-routes.ts";
-import { fabricModels, isIsoDate, isoFromDate, pageFamilies } from "../src/listing-view.ts";
+import { filterModels } from "../src/directory.ts";
+import { isIsoDate, isoFromDate, joinAnd } from "../src/listing-view.ts";
 import type { Block, Inline } from "../src/markdown.ts";
 import { inlineText, parseMarkdown } from "../src/markdown.ts";
 import type { Article, Maker, Post, Sheet } from "../src/notes.tsx";
@@ -491,19 +492,12 @@ function makers(models: readonly PublicModel[]): Maker[] {
   return sorted;
 }
 
-/** The notes that list their bags (D115; owner, 15 Dec 2026). */
-const LISTS_BAGS: readonly string[] = [fabricPath("graflyte")];
-
-/**
- * The bags a fabric note in `LISTS_BAGS` lists, by maker: every model in the export (each has a bag page) with a
- * build in a grade of a fabric card that links to the note, read through the "Used by" lines' own filter. None
- * elsewhere, or when no such bag is live.
- */
-function fabricBags(article: Article, models: readonly PublicModel[]): Maker[] | undefined {
-  if (!LISTS_BAGS.includes(article.sheet.path)) return undefined;
-  const styles = pageFamilies(article.sheet.path).flatMap((family) => family.styles);
-  const bags = makers(fabricModels(models, styles));
-  return bags.length > 0 ? bags : undefined;
+function fabricBags(article: Article, models: readonly PublicModel[]): Pick<Article, "bags" | "makerNames"> {
+  const id = article.sheet.id;
+  if (id !== "graflyte" && id !== "ultra") return {};
+  const bags = makers(filterModels(models, `?fabric=${id}`));
+  if (!bags.length) return {};
+  return id === "ultra" ? { makerNames: joinAnd(bags.map((maker) => maker.brand)) } : { bags };
 }
 
 /** The pages for every sheet, then about and sources. */
@@ -525,7 +519,7 @@ export function contentPages(
           kind: "content",
           content: {
             kind: "article",
-            article: { ...article, bags: fabricBags(article, catalogue.models) },
+            article: { ...article, ...fabricBags(article, catalogue.models) },
             sheets,
           },
         },

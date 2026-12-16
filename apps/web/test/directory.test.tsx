@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { sharingCards } from "../build/sharing.ts";
 import { assembleSite, edgeBytes, sitePages } from "../build/site.ts";
 import { BagsPage } from "../src/BagsPage.tsx";
-import { directorySections, mainListings, shortAddressRules } from "../src/directory.ts";
+import { directorySections, filterModels, mainListings, shortAddressRules } from "../src/directory.ts";
 import { BagPage } from "../src/pages.tsx";
 import { initDirectory } from "../src/scripts/directory-dom.ts";
 import { CATALOGUE } from "./fixtures.ts";
@@ -305,6 +305,45 @@ describe("the filters", () => {
     input("to").value = to;
     input("to").dispatchEvent(new Event("change"));
   };
+
+  it("keeps each original fabric URL and both sub-styles, and matches notes per version", () => {
+    const families = ["uhmwpe", "ecopak", "x-pac", "nylon", "polyester"] as const;
+    const versions = families.map((fabric) => ({ ...LIGHT, slug: fabric, fabric, shellFabrics: [] }));
+    const shells = ["ULTRA 200TX", "ALUULA Graflyte", "Axodyne", "DCF", "UltraGrid"].map((style, i) => ({
+      ...HEAVY,
+      slug: `shell-${i}`,
+      shellFabrics: [{ style, family: style }],
+    }));
+    const mixed = bag("mixed", 30, {
+      subStyles: ["daypack", "travel-pack"],
+      carryModes: ["hand"],
+      builds: [...versions, ...shells],
+    });
+    const matches = (query: string) => filterModels([mixed], query).flatMap((model) => model.builds.map((b) => b.slug));
+    for (const family of families) {
+      expect(matches(`?fabric=${family}`)).toEqual(
+        family === "uhmwpe" ? [family, ...shells.map((b) => b.slug)] : [family],
+      );
+    }
+    expect(matches("?fabric=ultra&style=daypack&carry=hand&volume=30-34")).toEqual(["shell-0"]);
+    expect(matches("?fabric=ultra,graflyte&style=travel-pack")).toEqual(["shell-0", "shell-1"]);
+    expect(matches("?fabric=dcf")).toEqual(["shell-3"]);
+    expect(matches("?fabric=ultra&volume=0-19")).toEqual([]);
+  });
+
+  it("applies the ULTRA link only to matching versions and keeps the family available", () => {
+    const other = { ...HEAVY, shellFabrics: [{ style: "Axodyne", family: "Axodyne" }] };
+    open("?fabric=ultra", [bag("mixed", 0, { builds: [LIGHT, other] }), bag("plain", 0, { builds: [other] })]);
+    apply().click();
+    expect(shown()).toEqual(["mixed"]);
+    expect(
+      [...document.querySelectorAll("#bag-mixed li[data-vol]:not([hidden]) > a")].map((a) => a.getAttribute("href")),
+    ).toEqual([`/bags/mixed#v-${LIGHT.slug}`]);
+    get("[data-facets-open]").click();
+    expect(pill("ULTRA").getAttribute("aria-pressed")).toBe("true");
+    pill("UHMWPE").click();
+    expect(shown()).toEqual(["mixed", "plain"]);
+  });
 
   it("keeps one empty live message rendered before and after validation", () => {
     open("");

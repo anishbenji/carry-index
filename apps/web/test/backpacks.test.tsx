@@ -47,6 +47,35 @@ afterEach(() => {
 });
 
 describe("backpack listing", () => {
+  it.each([
+    ["ULTRA 200X", "/bags?fabric=ultra"],
+    ["ALUULA Graflyte", "/fabrics/graflyte#fabric-bags"],
+    ["Axodyne", "/backpacks/uhmwpe"],
+  ])("shows eight bags, then six and the full list for %s", (style, path) => {
+    const bags = Array.from({ length: 9 }, (_, i) => ({
+      ...base,
+      slug: `bag-${i}`,
+      name: `Pack ${i}`,
+      builds: base.builds.map((version) => ({
+        ...version,
+        slug: `v-${i}-${version.slug}`,
+        shellFabrics: [{ style, family: style }],
+      })),
+    }));
+    for (const count of [8, 9]) {
+      const dispose = render(() => <BackpacksPage models={bags.slice(0, count)} drawings={{}} uhmwpe />, document.body);
+      const line = document.querySelector(".fab-card .used");
+      expect(line?.textContent.match(/Pack \d/g)).toEqual(bags.slice(0, count === 8 ? 8 : 6).map((bag) => bag.name));
+      const link = line?.querySelector("a");
+      if (count === 8) expect(link).toBeNull();
+      else {
+        expect(link?.textContent).toBe("and 3 more");
+        expect(link?.getAttribute("href")).toBe(path);
+      }
+      dispose();
+    }
+  });
+
   it("grows a dense chart until all 30 full names fit", () => {
     const dense = Array.from({ length: 30 }, (_, i) => ({
       ...base,

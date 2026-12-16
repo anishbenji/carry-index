@@ -135,6 +135,7 @@ describe("support lines", () => {
       expect(fabricNotePath(style), style).toBe("/fabrics/ultra");
     }
     expect(fabricNotePath("ALUULA Graflyte")).toBe("/fabrics/graflyte");
+    for (const style of ["DCF", "Dyneema Composite Fabric"]) expect(fabricNotePath(style), style).toBe("/fabrics/dcf");
     for (const style of ["Example Laminate", "Ultrasuede", "X-Pac VX21", ""]) {
       expect(fabricNotePath(style), style).toBeUndefined();
     }

@@ -7,7 +7,14 @@ import { volumePills } from "./directory.ts";
 import type { DrawingScales } from "./drawing-scale.ts";
 import { drawingBand, drawingScales } from "./drawing-scale.ts";
 import type { DrawingSet } from "./drawings.ts";
-import { BUILD_CLASSES, CLASS_NAMES, classRanges, formatPriceRange, singleCurrency, usedBy } from "./listing-view.ts";
+import {
+  BUILD_CLASSES,
+  CLASS_NAMES,
+  classRanges,
+  fabricCardUsage,
+  formatPriceRange,
+  singleCurrency,
+} from "./listing-view.ts";
 import { VolumeSpread, WeightSpread } from "./measures.tsx";
 import {
   Chart,
@@ -135,7 +142,7 @@ export function BackpacksPage(props: {
   const ranges = classRanges(models);
   const fabricCards = FAMILIES.map((f) => ({
     ...f,
-    used: usedBy(models, f.styles),
+    ...fabricCardUsage(models, f),
   })).filter((f) => f.used !== "");
 
   const sectionLinks = [
@@ -286,7 +293,13 @@ export function BackpacksPage(props: {
                     {f.text} <em>(maker claim)</em>
                     {f.afterClaim}
                   </p>
-                  <p class="used">Used by: {f.used}</p>
+                  <p class="used">
+                    Used by: {f.used}
+                    <Show when={f.more > 0}>
+                      {" "}
+                      <a href={f.list}>and {f.more} more</a>
+                    </Show>
+                  </p>
                 </div>
               )}
             </For>
