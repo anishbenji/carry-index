@@ -273,13 +273,11 @@ h1 {
   margin-top: 1rem;
 }
 /* Tables. */
-@supports (--table-wrap: 1) {
-  .table-wrap {
-    /* Positioned, so the visually hidden mark notes inside are clipped by this box, not the page's. */
-    position: relative;
-    overflow-x: auto;
-    margin-top: 1.25rem;
-  }
+.table-wrap {
+  /* Positioned, so the visually hidden mark notes inside are clipped by this box, not the page's. */
+  position: relative;
+  overflow-x: auto;
+  margin-top: 1.25rem;
 }
 table {
   border-collapse: collapse;

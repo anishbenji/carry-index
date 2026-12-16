@@ -981,10 +981,10 @@ th[aria-sort="descending"] .sort-ind::after {
 @media screen {
   :root[data-js]:is(:has([data-controls="prefs"][hidden]), [data-hold]) [data-facet-list] {
     --show: none;
-    animation: bds 0s 5s forwards;
+    animation: backpack-drawings-shown 0s 5s forwards;
   }
 }
-@keyframes bds {
+@keyframes backpack-drawings-shown {
   to {
     --show: block;
   }

@@ -630,13 +630,12 @@ export function assembleSite(options: {
     flags: readonly (readonly [string, boolean])[] = [],
   ) =>
     withFlags(withBagBlocks(withThin(withoutPageActions(withoutNotes(withoutNoteExtras(css))), keepThin), keep), flags);
-  const homeCss = ofPage(options.homeCss ?? options.css, true, { wide: false, solo: false }, [["table-wrap", false]]);
+  const homeCss = ofPage(options.homeCss ?? options.css);
   // Like the home page's, a sheet of one page, measured as that page gets it.
   const largeListCss =
     options.largeListCss === undefined
       ? undefined
       : ofPage(options.largeListCss, true, { wide: false, solo: false }, [
-          ["table-wrap", false],
           ["dir", false],
           ["uhmwpe-list", false],
         ]);
@@ -649,22 +648,20 @@ export function assembleSite(options: {
   // What pages are given: the shared sheet with the note extras (pages that use them) or without (the rest), its notes
   // block unmarked, and the bag and listing sheets without the extras or the rest of the notes' rules (those pages use
   // neither; checked below). The budget above is on the whole sheets.
-  const notes = withFlags(withThin(unmarkNotes(options.css), true), [["table-wrap", true]]);
+  const notes = withThin(unmarkNotes(options.css), true);
   const lite = withoutNoteExtras(notes);
   const served = new Map<string, string>([["notes", notes]]);
-  const bagFlags = [["table-wrap", true]] as const;
   const listingFlags = [
-    ["table-wrap", false],
     ["dir", true],
     ["uhmwpe-list", true],
   ] as const;
-  const bagBase = ofPage(options.bagCss ?? "", false, { wide: false, solo: false }, bagFlags);
+  const bagBase = ofPage(options.bagCss ?? "", false);
   const blocksOf = (page: StaticPage) => ({
     wide: page.kind === "bag" && bagLayout(page.drawing, true).wide,
     solo: page.kind === "bag" && !page.model.photos?.length,
   });
   const bagSheetOf = (page: Extract<StaticPage, { kind: "bag" }>) =>
-    ofPage(options.bagCss ?? "", false, blocksOf(page), bagFlags) + bagPageRules(page);
+    ofPage(options.bagCss ?? "", false, blocksOf(page)) + bagPageRules(page);
   // The bag sheet as the heaviest bag page gets it at the edge (`edgeBytes`, as the size check measures), so the size
   // check measures the most a bag page carries.
   const bagSheets = options.pages.flatMap(({ page }) => (page.kind === "bag" ? [bagSheetOf(page)] : []));
@@ -685,7 +682,7 @@ export function assembleSite(options: {
               whole[name] as string,
               name !== "bag",
               { wide: false, solo: false },
-              name === "bag" ? bagFlags : listingFlags,
+              name === "bag" ? [] : listingFlags,
             ),
     );
   }
