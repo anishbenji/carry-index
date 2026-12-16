@@ -1062,14 +1062,16 @@ function modelOf(
   for (const feature of data.features ?? []) {
     if (feature.status !== "approved") continue;
     const where = `${path}: maker statement ${feature.id}`;
-    // A statement is shown once for the whole model, so it must hold for every build the model exports.
-    const uncovered = builds.filter((b) => !feature.applies_to.includes(b.slug)).map((b) => b.slug);
-    if (uncovered.length > 0) throw new InputError(`${where}: applies_to does not cover build ${uncovered.join(", ")}`);
+    const unknown = feature.applies_to.filter((id) => !data.variants.some((v) => v.id === id));
+    if (unknown.length) throw new InputError(`${where}: applies_to names unknown build ${unknown.join(", ")}`);
+    // Comparison variants have no selectable pane.
+    const appliesTo = builds.filter((b) => feature.applies_to.includes(b.slug)).map((b) => b.slug);
+    if (!appliesTo.length) throw new InputError(`${where}: applies_to covers no public build`);
     const sources = [...new Set(feature.sources)].map((id) => ctx.ref(id, where));
     const text = ctx.text(feature.text, path, `features[${feature.id}].text`);
     if (text === null) continue;
     for (const source of sources) if (source.kind === "launch-coverage") ctx.cited.set(source.url, source);
-    makerSays.push({ text, sources: sources.map(publicRef) });
+    makerSays.push({ text, appliesTo, sources: sources.map(publicRef) });
   }
   const views = new Set<string>();
   const drawings = (data.model.drawings ?? [])
@@ -1164,7 +1166,11 @@ export function publicExportFrom(input: PublicInput, onWithheld: (w: Withheld) =
   const listedSlugs = new Set(listed.map((b) => b.slug));
   const listing = base.listing.map((m) => {
     const model = bySlug.get(m.slug) as PublicModel;
-    return { ...model, builds: model.builds.filter((b) => listedSlugs.has(b.slug)) };
+    const makerSays = model.makerSays.flatMap((line) => {
+      const appliesTo = line.appliesTo.filter((id) => listedSlugs.has(id));
+      return appliesTo.length ? [{ ...line, appliesTo }] : [];
+    });
+    return { ...model, makerSays, builds: model.builds.filter((b) => listedSlugs.has(b.slug)) };
   });
 
   const ranges = new Map<string, { currency: string; min: number; max: number }>();

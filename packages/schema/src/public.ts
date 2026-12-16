@@ -360,7 +360,11 @@ const publicModel = z.strictObject({
     notes: z.array(claim).max(30),
   }),
   /** Approved maker statements ("Maker says"). */
-  makerSays: z.array(z.strictObject({ text, sources: z.array(sourceRef).min(1).max(20) })).max(30),
+  makerSays: z
+    .array(
+      z.strictObject({ text, appliesTo: z.array(slug).min(1).max(20), sources: z.array(sourceRef).min(1).max(20) }),
+    )
+    .max(30),
   builds: z.array(publicBuild).min(1).max(20),
 });
 

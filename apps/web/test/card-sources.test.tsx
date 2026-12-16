@@ -25,7 +25,7 @@ const MODEL: PublicModel = {
     against: [claim([THREE])],
     notes: [claim([ONE])],
   },
-  makerSays: [{ text: "Another synthetic line.", sources: [ONE, ONE, TWO] }],
+  makerSays: [{ appliesTo: base.builds.map((b) => b.slug), text: "Another synthetic line.", sources: [ONE, ONE, TWO] }],
 };
 
 function withBagCard(run: (lists: HTMLElement[]) => void) {
@@ -41,6 +41,23 @@ function withBagCard(run: (lists: HTMLElement[]) => void) {
 const links = (list: Element | undefined) => [...(list?.querySelectorAll("a") ?? [])];
 
 describe("a bag-page card's source list", () => {
+  it("switches the whole maker section when only one version has statements", () => {
+    const model = {
+      ...MODEL,
+      makerSays: [{ appliesTo: ["example-pack-30l-heavy"], text: "Heavy only.", sources: [ONE] }],
+    };
+    const root = document.createElement("div");
+    const dispose = render(() => <BagCard model={model} drawing={undefined} />, root);
+    try {
+      const sections = root.querySelectorAll(".maker-says");
+      expect(sections).toHaveLength(1);
+      expect(sections[0]?.getAttribute("data-bp")).toBe("2");
+      expect(sections[0]?.textContent).toContain("Heavy only.");
+    } finally {
+      dispose();
+    }
+  });
+
   it("groups a publisher's pages under its name, with numbered links, and keeps every page", () => {
     withBagCard(([first]) => {
       expect(first?.textContent).toBe("Example Maker (2 pages) 1 2, Example Reviews, Example Shop (2 pages) 4 5");
@@ -122,7 +139,7 @@ describe("a listing card's short points", () => {
         against: [said("Against 1."), said("Against 2."), said("Against 3."), said("Against 4.")],
         notes: [said("Note 1.")],
       },
-      makerSays: [{ text: "Maker line.", sources: [ONE] }],
+      makerSays: [{ appliesTo: base.builds.map((b) => b.slug), text: "Maker line.", sources: [ONE] }],
     };
     const root = document.createElement("div");
     const dispose = render(() => <Card model={model} drawing={undefined} pxPerMm={0.4} />, root);
@@ -230,7 +247,9 @@ describe("a card's claim text", () => {
         against: [said(`Pack Hacker's tester called it "bulky".`)],
         notes: [said(`It sat close to the tester's back.`)],
       },
-      makerSays: [{ text: `ULA Equipment's "Robic" nylon.`, sources: [ONE] }],
+      makerSays: [
+        { appliesTo: base.builds.map((b) => b.slug), text: `ULA Equipment's "Robic" nylon.`, sources: [ONE] },
+      ],
     };
     const root = document.createElement("div");
     const dispose = render(() => <Card model={model} drawing={undefined} pxPerMm={0.4} />, root);
