@@ -12,6 +12,7 @@ import { CATALOGUE } from "./fixtures.ts";
 
 const base = CATALOGUE.models[0] as PublicModel;
 const STYLES = { uhmwpe: "ULTRA 400X", "x-pac": "X-Pac VX21", nylon: "CORDURA 500D" } as const;
+const FAMILIES_OF = { uhmwpe: "ULTRA X", "x-pac": "X-Pac", nylon: "nylon" } as const;
 
 const version = (
   slug: string,
@@ -23,7 +24,7 @@ const version = (
   slug,
   shortName: slug,
   fabric,
-  shellFabrics: [{ style: STYLES[fabric], family: STYLES[fabric] }],
+  shellFabrics: [{ style: STYLES[fabric], family: FAMILIES_OF[fabric] }],
   weightGrams,
   capacityLitres: 25,
   gramsPerLitre: weightGrams / 25,
