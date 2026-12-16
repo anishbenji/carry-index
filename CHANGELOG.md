@@ -12,6 +12,25 @@ when that release's production deploy step finished. A release that changes noth
 Changes merged since the last release are described in [docs/changes/](docs/changes/), one file per change, until
 the release that deploys them lists them here.
 
+## [2026.12.16.2] - 2026-12-16
+
+Deployed 13:09 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49745503494/attempts/1)).
+
+Records releases 2026.12.15.13 and 2026.12.16.1 in the changelog.
+
+The backpack list now gets its own stylesheet when it includes bags outside the UHMWPE lists.
+
+If a listing-return test stalls while waiting for a frame or a scroll, it now reports the step, scroll position, page visibility and focus, and the target card’s position when applicable.
+
+Reviewers now check the 30-bag listing on demand. Every pull request still checks the published list and fails if it grows past 20 backpacks.
+
+Check pull requests on a separate preview Worker before merge.
+
+### Added
+
+- Filter bags and backpacks by ULTRA or Graflyte, or choose UHMWPE for the whole family.
+- The ULTRA note names the makers and links to their bags. Fabric cards with more than eight bags link to the full list.
+
 ## [2026.12.16.1] - 2026-12-16
 
 Deployed 05:50 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49682330028/attempts/1)).
@@ -1785,7 +1804,8 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[Unreleased]: https://github.com/anishbenji/carry-index/compare/da3587f...main
+[Unreleased]: https://github.com/anishbenji/carry-index/compare/be59122...main
+[2026.12.16.2]: https://github.com/anishbenji/carry-index/compare/da3587f...be59122
 [2026.12.16.1]: https://github.com/anishbenji/carry-index/compare/d638d72...da3587f
 [2026.12.15.13]: https://github.com/anishbenji/carry-index/compare/dc5dcfe...d638d72
 [2026.12.15.12]: https://github.com/anishbenji/carry-index/compare/d1d25be...dc5dcfe
