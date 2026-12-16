@@ -90,9 +90,9 @@ model:
       avif_large: "d7033599fe1c9699181649250d119c3dc93d56d19bc6005fe26d489eeead05ea"
       webp_large: "5339d25790a651efb5fe04575d3fb1746f02e4840432fe4738afa0f530ec312d"
   - file: "ula-equipment/u-36ldpt-7"
-    caption: "Pass-Thru side with a buckled strap above the pocket"
+    caption: "Side pocket, straps on right"
     versions: ["36l-dragonfly-pass-thru"]
-    alt: "Pass-Thru side with a buckled strap above the pocket"
+    alt: "Side pocket, straps on right"
     credit_text: "ULA Equipment"
     source_page: "https://www.ula-equipment.com/product/36l-dragonfly-pass-thru/"
     widths: [640,1000]
@@ -103,9 +103,9 @@ model:
       avif_large: "36f8af12694662d3af6ec5ee7c427e7349fde255835fb159fc6881d0ea2c1746"
       webp_large: "d2716af389b3ddca2e1a8ab13c75e341e88f37fbc03ef8629659f03553aa9ce1"
   - file: "ula-equipment/u-36ldpt-4"
-    caption: "Dragonfly on a suitcase, handle through the back panel"
+    caption: "Pass-Thru on a suitcase"
     versions: ["36l-dragonfly-pass-thru"]
-    alt: "Dragonfly on a suitcase, handle through the back panel"
+    alt: "Pass-Thru on a suitcase"
     credit_text: "ULA Equipment"
     source_page: "https://www.ula-equipment.com/product/36l-dragonfly-pass-thru/"
     widths: [640,1000]
@@ -116,9 +116,9 @@ model:
       avif_large: "c5aa8ab58a93ac165a11733f6e1aa3ed52c18bf2d33a895476cca666dba03402"
       webp_large: "468b763263d461b8b1c9a74cd5ddb3448c55d3efb82a7d978eb3582db85f6db8"
   - file: "ula-equipment/u-36ldpt-5"
-    caption: "A slim item in the back-panel sleeve"
+    caption: "Open sleeve behind strap"
     versions: ["36l-dragonfly-pass-thru"]
-    alt: "A slim item in the back-panel sleeve"
+    alt: "Open sleeve behind strap"
     credit_text: "ULA Equipment"
     source_page: "https://www.ula-equipment.com/product/36l-dragonfly-pass-thru/"
     widths: [640,1000]
