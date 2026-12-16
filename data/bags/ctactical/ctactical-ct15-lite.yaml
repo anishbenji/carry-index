@@ -83,7 +83,7 @@ model:
     covers: 'other build: CT21 V3.0 Slick in X-Pac X50 (earlier version, different fabric)'
     used_for: []
   - source: nomads-nation-ctactical-ct21-v3-review
-    covers: 'other build: CT21 V3 in 500D Cordura (earlier version, different fabric)'
+    covers: 'other build: CT21 V3 in 500D CORDURA (earlier version, different fabric)'
     used_for: []
   - source: pk-shiu-video-ctactical-ct15-lite-waxed-canvas
     covers: 'CT15 Lite, Navy Waxed Canvas (Halley Stevensons P400 per video tags), 2026 generation (side-access laptop, internal stretch iPad sleeve, side handle). Title, description and mid-video say Lite (''does not have the extra front compartment''); the narrator calls it ''CT15 Plus'' at the start and the end, and YouTube''s auto-chapters copy that. First-impression packing video in a studio: ''I haven''t taken this outside yet'', ''I haven''t really adjusted it yet''. Uploaded 2026-04-05. Discloses: Description: ''Some bags shown on this channel are personally owned and may be sold after extended real-world testing'', links to his geareg.com bag list. No sponsor, gift or affiliate statement for this video. The cached page also showed ''#AvantLink #1431773'' in the channel blurb (an affiliate network ID), not in this video''s description.'
@@ -504,7 +504,7 @@ legacy:
     - source: the-brooks-review-p-34836
       about: 'other build: CT21 V3.0 Slick in X-Pac X50 (earlier version, different fabric)'
     - source: nomads-nation-ctactical-ct21-v3-review
-      about: 'other build: CT21 V3 in 500D Cordura (earlier version, different fabric)'
+      about: 'other build: CT21 V3 in 500D CORDURA (earlier version, different fabric)'
     outcome:
     - 'ct15l-con-3: not carried over. The model now has a review list and a sourcing line instead.'
   - id: ct15l-con-4

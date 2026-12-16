@@ -104,11 +104,11 @@ model:
     covers: 'City Pack Pro 2 24L, base 1680D nylon, black; about a month of use; reviewer also shows his first-generation City Pack Pro Ultra for comparison only. Discloses: Description: provided by Aer for review, not shown to Aer before release, none of the links are affiliate links. Spoken: Aer sent the bag.'
     used_for: []
   - source: john-scott-video-aer-city-pack-pro-2-review
-    covers: 'City Pack Pro 2 24L, 1680D Cordura ballistic nylon; two months daily use, three trips. Notes that only the Ultra and X-Pac versions have AquaGuard zippers throughout. Discloses: Spoken: Aer sent the bag for review, no money changed hands, Aer does not see the video first. Description has Aer links and bhpho.to / geni.us short links (affiliate status not stated).'
+    covers: 'City Pack Pro 2 24L, 1680D CORDURA ballistic nylon; two months daily use, three trips. Notes that only the Ultra and X-Pac versions have AquaGuard zippers throughout. Discloses: Spoken: Aer sent the bag for review, no money changed hands, Aer does not see the video first. Description has Aer links and bhpho.to / geni.us short links (affiliate status not stated).'
     used_for:
     - cpp2-pro-1
   - source: gearbywomen-video-aer-city-pack-pro-2-24l-review
-    covers: 'City Pack Pro 2 24L, Cordura ballistic nylon, black; pack-out, fit check (reviewer 5ft 6), EasyJet sizer test, short water test; no stated use period. Discloses: Asks viewers to buy via channel links (go.gearbywomen.com), says it helps the channel. Description: some content may include free products from brands; not stated for this bag.'
+    covers: 'City Pack Pro 2 24L, CORDURA ballistic nylon, black; pack-out, fit check (reviewer 5ft 6), EasyJet sizer test, short water test; no stated use period. Discloses: Asks viewers to buy via channel links (go.gearbywomen.com), says it helps the channel. Description: some content may include free products from brands; not stated for this bag.'
     used_for:
     - cpp2-pro-1
   - source: the-z-standard-video-aer-city-pack-pro-2
@@ -349,18 +349,18 @@ claims:
   - source: stranded-variable-review-aer-city-pack-pro-2-24l-ultra
     about: same build; about three months of use; bag supplied by Aer
   - source: john-scott-video-aer-city-pack-pro-2-review
-    version: Cordura ballistic nylon version
-    about: 1680D Cordura ballistic nylon build, not Ultra; two months of daily use; bag sent by Aer, no payment
+    version: CORDURA ballistic nylon version
+    about: 1680D CORDURA ballistic nylon build, not Ultra; two months of daily use; bag sent by Aer, no payment
   - source: gearbywomen-video-aer-city-pack-pro-2-24l-review
-    version: Cordura ballistic nylon version
-    about: Cordura ballistic nylon build, not Ultra; channel purchase links, says some products are sent free by brands
+    version: CORDURA ballistic nylon version
+    about: CORDURA ballistic nylon build, not Ultra; channel purchase links, says some products are sent free by brands
   other_builds:
   - source: pack-hacker-city-pack-pro-2
     about: 24L; fabric tested not stated, weight quoted is the ballistic nylon one, so apparently not Ultra (updated 2026-09-22)
   replaces: cpp2-pro-1
   wording_note: 'One Stranded Variable review of this build. ''Zero issues across a dozen packs'' has no source; ranking against Able Carry left out. 17 Nov 2026: support widened with John Scott, GearByWomen (research/reviews-2026-11-17/merged/cpp2.json point 0); was ''one review''. John Scott (1680D Cordura ballistic nylon, loads of 30 to 35 lb, two months) and GearByWomen (Cordura ballistic nylon) both call it very comfortable. Build label ''Also from video reviews of the Cordura ballistic nylon build'' added because the new sources cover other builds. Reworded the same day from ''Comfort rated very good after about three months of daily carry.'' to ''Comfortable to carry.''. Anish accepted this wording on 17 Nov 2026 (''ok''), so that the line says only what all its sources back.'
   from_build:
-    label: Also from video reviews of the Cordura ballistic nylon version
+    label: Also from video reviews of the CORDURA ballistic nylon version
     decided: '2026-11-17'
 - id: cpp2-pro-2
   kind: pro
@@ -426,7 +426,7 @@ claims:
     about: same build; about three months of use; bag supplied by Aer
   other_builds:
   - source: aer-city-pack-pro-2-24l
-    about: 1680D Cordura version, same size
+    about: 1680D CORDURA version, same size
   replaces: cpp2-pro-4
   wording_note: 'Split from pro-4: Stranded Variable''s scale read 1.1 kg against the 1.17 kg spec. 2 Dec 2026, F-6 copy review: reworded from ''Weighed 1.1 kg in testing, close to the listed 1.17 kg (2.57 lb).''. 2 Dec 2026, settle-r1: ''1.17 kg'' restored, so both figures use one metric unit.'
 - id: cpp2-pro-5
@@ -672,7 +672,7 @@ legacy:
     - source: aer-city-pack-pro-2-ultra-24l
       about: same build; no customer reviews visible on the page
     - source: aer-city-pack-pro-2-24l
-      about: 1680D Cordura version, same size
+      about: 1680D CORDURA version, same size
     outcome:
     - 'cpp2-pro-4: computed from data. Built. Weight against the 1680D CORDURA build, from the two records (tools/summary_lines.py).'
     - 'cpp2-pro-4-b: reworded.'
