@@ -94,26 +94,25 @@ describe("the fabric section", () => {
           text(c.querySelector(".used")),
         ]),
       ).toEqual([
-        ["ULTRA 200X / ULTRA 200TX", "Used by: Example Maker Example Pack 30L"],
-        ["ULTRA 400X / ULTRA 400TX", "Used by: Example Maker Example Pack 30L"],
+        ["ULTRA X / ULTRA TX", "Used by: Example Maker Example Pack 30L"],
         ["ALUULA Graflyte", undefined],
         ["ALPAKA Axodyne", undefined],
       ]);
     });
   });
 
-  it("marks each fabric card's maker claim and carries a packs lede", () => {
+  it("gives each fabric card whole sentences with no claim tag, and carries a packs lede", () => {
     withListing((root) => {
       expect(text(root.querySelector("#packs .lede"))?.length).toBeGreaterThan(0);
-      const tags = [...root.querySelectorAll(".fab-card em")].map((em) => [
-        text(em.closest(".fab-card")?.querySelector("h3")),
-        text(em),
+      const cards = [...root.querySelectorAll(".fab-card")].map((card) => [
+        text(card.querySelector("h3")),
+        card.querySelectorAll("em, i").length,
+        /^\S.*\.$/.test(text(card.querySelector("p")) ?? ""),
       ]);
-      expect(tags).toEqual([
-        ["ULTRA 200X / ULTRA 200TX", "(maker claim)"],
-        ["ULTRA 400X / ULTRA 400TX", "(maker claim)"],
-        ["ALUULA Graflyte", "(maker claim)"],
-        ["ALPAKA Axodyne", "(maker claim)"],
+      expect(cards).toEqual([
+        ["ULTRA X / ULTRA TX", 0, true],
+        ["ALUULA Graflyte", 0, true],
+        ["ALPAKA Axodyne", 0, true],
       ]);
     });
   });
@@ -155,10 +154,7 @@ describe("the fabric section", () => {
       for (const grade of shown) {
         if (fabricNotePath(grade)) expect(covered.has(grade), grade).toBe(true);
       }
-      expect(texts(root.querySelectorAll(".fab-card .used"))).toEqual([
-        "Used by: Example Maker Example Pack 30L",
-        "Used by: Example Maker Example Pack 30L",
-      ]);
+      expect(texts(root.querySelectorAll(".fab-card .used"))).toEqual(["Used by: Example Maker Example Pack 30L"]);
     } finally {
       done();
     }

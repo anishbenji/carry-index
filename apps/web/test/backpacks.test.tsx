@@ -76,6 +76,30 @@ describe("backpack listing", () => {
     }
   });
 
+  it("gives an X-Pac bag the X-Pac card on /backpacks, beside the UHMWPE bags' cards", () => {
+    const shelled = (slug: string, style: string, family: string, fabric: PublicBuild["fabric"]): PublicModel => ({
+      ...base,
+      slug,
+      name: slug,
+      builds: [{ ...build, slug: `${slug}-v`, fabric, shellFabrics: [{ style, family }] }],
+    });
+    // A grade no card names: the X-Pac card covers the whole family.
+    const bags = [
+      shelled("ultra-pack", "ULTRA 200X", "ULTRA X", "uhmwpe"),
+      shelled("xpac-pack", "X-Pac X99", "X-Pac", "x-pac"),
+    ];
+    const dispose = render(() => <BackpacksPage models={bags} drawings={{}} />, document.body);
+    const cards = [...document.querySelectorAll(".fab-card")].map((card) => [
+      card.querySelector("h3 a")?.getAttribute("href"),
+      card.querySelector(".used")?.textContent.includes("xpac-pack"),
+    ]);
+    expect(cards).toEqual([
+      ["/fabrics/ultra#x-tx", false],
+      ["/fabrics/x-pac#build", true],
+    ]);
+    dispose();
+  });
+
   it("grows a dense chart until all 30 full names fit", () => {
     const dense = Array.from({ length: 30 }, (_, i) => ({
       ...base,

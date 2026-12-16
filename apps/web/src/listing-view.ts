@@ -1,4 +1,4 @@
-import type { ClaimSourceRef, PublicCatalogue, PublicModel, SourceRef } from "@cj/schema";
+import type { ClaimSourceRef, Fabric, PublicCatalogue, PublicModel, SourceRef } from "@cj/schema";
 import { fabricPath } from "./content-routes.ts";
 import { formatFabric, NNBSP } from "./format.ts";
 import { BAGS_PATH, UHMWPE_PATH } from "./routes.ts";
@@ -240,8 +240,12 @@ export function classRanges(models: readonly PublicModel[]): Partial<Record<Buil
  * brand's own models. Models are not followed by their style: the fabric notes give it (owner, 9 Dec 2026). Empty
  * when no listed build uses them.
  */
-export function usedBy(models: readonly PublicModel[], styles: readonly string[]): string {
-  return makerNames(fabricModels(models, styles));
+export function usedBy(
+  models: readonly PublicModel[],
+  styles: readonly string[],
+  families: readonly string[] = [],
+): string {
+  return makerNames(fabricModels(models, styles, families));
 }
 
 function makerNames(models: readonly PublicModel[]): string {
@@ -251,12 +255,24 @@ function makerNames(models: readonly PublicModel[]): string {
 }
 
 /**
- * The models with a build in one of `styles`, in the order given. Each model counts once even if several builds match.
+ * The models with a shell grade in `styles` or of a family in `families`, in the order given. Each model counts once even if several builds match.
  */
-export function fabricModels<M extends PublicModel>(models: readonly M[], styles: readonly string[]): M[] {
+export function fabricModels<M extends PublicModel>(
+  models: readonly M[],
+  styles: readonly string[],
+  families: readonly string[] = [],
+): M[] {
   return models.filter((model) =>
-    model.builds.some((build) => build.shellFabrics.some((fabric) => styles.includes(fabric.style))),
+    model.builds.some((build) => build.shellFabrics.some((fabric) => covers({ styles, families }, fabric))),
   );
+}
+
+/** Whether a card names the shell grade itself, or its whole family (`data/materials.yaml` `family`). */
+export function covers(
+  card: { styles: readonly string[]; families?: readonly string[] | undefined },
+  fabric: { style: string; family: string },
+): boolean {
+  return card.styles.includes(fabric.style) || (card.families ?? []).includes(fabric.family);
 }
 
 function byMakerLine<M extends PublicModel>(models: readonly M[]): [string, M[]][] {
@@ -307,39 +323,50 @@ const noteLink = (id: string, section = "") => ({ id, href: fabricPath(id) + sec
 
 /**
  * Each listed grade with a fabric note belongs to a card (D-12). The card links to the note that sources its
- * claims, and `styles` names the catalogue grades it covers for the "Used by" line. The claim tag separates
- * `text` from `afterClaim` (docs/writing.md, Claim tags).
+ * claims, and `styles` names the catalogue grades it covers for the "Used by" line, or `families` whole families of
+ * them, so a later grade needs no entry. Cards carry no claim tag: each
+ * text names who makes the claim (owner, 16 Dec 2026). `fabric` is the catalogue fabric its grades map to
+ * (`data/materials.yaml`), so the UHMWPE pages show only the UHMWPE cards; a static-site test holds it to the builds.
  */
-export const FAMILIES = [
+export const FAMILIES: readonly {
+  name: string;
+  id: string;
+  href: string;
+  text: string;
+  fabric: Fabric;
+  styles: readonly string[];
+  families?: readonly string[];
+}[] = [
   {
-    name: "ULTRA 200X / ULTRA 200TX",
+    name: "ULTRA X / ULTRA TX",
     ...noteLink("ultra", "#x-tx"),
-    text: "200-denier face. ULTRA 200TX adds a 70-denier recycled-polyester ripstop backer. On 23 Oct 2026, Challenge said the backer improves durability and helps hold stitches",
-    afterClaim: ". It listed the same tear and abrasion figures for both.",
-    styles: ["ULTRA 200X", "ULTRA 200TX"],
-  },
-  {
-    name: "ULTRA 400X / ULTRA 400TX",
-    ...noteLink("ultra"),
-    text: "400-denier face. ULTRA 400TX adds a 70-denier recycled-polyester ripstop backer. On 23 Oct 2026, Challenge said the backer improves durability and helps hold stitches",
-    afterClaim: ". It listed the same tear and abrasion figures for both.",
-    styles: ["ULTRA 400X", "ULTRA 400TX"],
+    text: "200- or 400-denier face. The TX grades add a 70-denier recycled-polyester ripstop backer. On 23 Oct 2026, Challenge said the backer improves durability and helps hold stitches. It listed the same tear and abrasion figures for ULTRA 200X and ULTRA 200TX, and for ULTRA 400X and ULTRA 400TX.",
+    fabric: "uhmwpe",
+    styles: ["ULTRA 200X", "ULTRA 200TX", "ULTRA 400X", "ULTRA 400TX"],
   },
   {
     name: "ALUULA Graflyte",
     ...noteLink("graflyte", "#numbers"),
-    text: "On 13 Nov 2026, Db Journey described ALUULA Graflyte as a 100% polyethylene monomaterial, UV-resistant, water-resistant and ready to recycle",
-    afterClaim: ". ALUULA’s May 2024 abrasion and tear figures give no test method.",
+    text: "On 13 Nov 2026, Db Journey described ALUULA Graflyte as a 100% polyethylene monomaterial, UV-resistant, water-resistant and ready to recycle. ALUULA’s May 2024 abrasion and tear figures give no test method.",
+    fabric: "uhmwpe",
     styles: ["ALUULA Graflyte"],
   },
   {
     name: "ALPAKA Axodyne",
     ...noteLink("uhmwpe", "#house"),
-    text: "ALPAKA describes Axodyne as UHMWPE fibres laid at 0° and 90°, a nylon reinforcing mesh and a TPU film",
-    afterClaim: ".",
+    text: "ALPAKA describes Axodyne as UHMWPE fibres laid at 0° and 90°, a nylon reinforcing mesh and a TPU film.",
+    fabric: "uhmwpe",
     styles: ["Axodyne"],
   },
-] as const;
+  {
+    name: "X-Pac",
+    ...noteLink("x-pac", "#build"),
+    text: "Standard X-Pac grades such as X21, X42, X50 and VX21 are a woven face, diagonal X-PLY yarns and a waterproof film pressed into one sheet. VX21 adds a polyester taffeta backer, which X-Pac says helps hold stitches.",
+    fabric: "x-pac",
+    styles: [],
+    families: ["X-Pac"],
+  },
+];
 
 /** D332 sends readers to the full list, even when the card links to a section about one grade. */
 export function fabricListPath(id: string): string {
@@ -349,7 +376,7 @@ export function fabricListPath(id: string): string {
 }
 
 export function fabricCardUsage(models: readonly PublicModel[], card: (typeof FAMILIES)[number]) {
-  const bags = fabricModels(models, card.styles);
+  const bags = fabricModels(models, card.styles, card.families);
   const shown = bags.length > 8 ? bags.slice(0, 6) : bags;
   return { used: makerNames(shown), more: bags.length - shown.length, list: fabricListPath(card.id) };
 }

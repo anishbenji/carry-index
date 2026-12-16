@@ -657,9 +657,9 @@ export function ListingPage(props: {
       <section id="fabric" class="fabric-strip" aria-labelledby="fabricH">
         <UhmwpeIntro />
         <div class="fabric-grid">
-          <For each={FAMILIES}>
+          <For each={FAMILIES.filter((f) => f.fabric === "uhmwpe")}>
             {(f) => {
-              const used = usedBy(models, f.styles);
+              const used = usedBy(models, f.styles, f.families);
               return (
                 <div class="fab-card">
                   <h3>
@@ -667,10 +667,7 @@ export function ListingPage(props: {
                       {f.name}
                     </a>
                   </h3>
-                  <p>
-                    {f.text} <em>(maker claim)</em>
-                    {f.afterClaim}
-                  </p>
+                  <p>{f.text}</p>
                   <Show when={used !== ""}>
                     <p class="used">Used by: {used}</p>
                   </Show>

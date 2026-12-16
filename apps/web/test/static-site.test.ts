@@ -13,16 +13,24 @@ import { inCi } from "../../../packages/checks/src/ci-log.ts";
 import { hasCopyProblem, hasProcessVoice, readerText } from "../../../packages/deploy/src/copy-voice.ts";
 import { checkHeaders } from "../../../packages/deploy/src/headers.ts";
 import { listingGeometryCss, loadDrawings } from "../build/drawings.ts";
+import { CARDS_IN_HTML } from "../build/later-cards.ts";
 import { SECURITY_TXT_EXPIRES } from "../build/notes.ts";
 import { usesUnits } from "../build/site.ts";
 import { bootSnippetsOverBudget, staticSite } from "../build/static-site.ts";
-import { bagStylesheet, buildSwitchCss, listingStylesheet } from "../src/build-switch.ts";
+import { bagStylesheet, buildSwitchCss } from "../src/build-switch.ts";
 import { cardHrefs } from "../src/Card.tsx";
 import { GRAMS_PER_POUND, IMPERIAL_RATES } from "../src/chart.ts";
 import { pagePath } from "../src/content-routes.ts";
 import { drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
 import { bagAlignCss, DRAWINGS, drawingFile } from "../src/drawings.ts";
-import { bagReferences, externalHref, formatDate, groupReferences, referenceName } from "../src/listing-view.ts";
+import {
+  bagReferences,
+  covers,
+  externalHref,
+  formatDate,
+  groupReferences,
+  referenceName,
+} from "../src/listing-view.ts";
 import { FAMILIES } from "../src/pages.tsx";
 import { photoRules } from "../src/photos.ts";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
@@ -134,11 +142,41 @@ function realCatalogue(): PublicCatalogue {
   return JSON.parse(exported) as PublicCatalogue;
 }
 
-function emittedDrawingScaleRules(): string {
+// The pages that share the listing sheet (ADR-0056): /uhmwpe-backpacks, and /backpacks/uhmwpe while its cards fit its
+// HTML. /backpacks shares it only while it lists no other bag and fits; otherwise it takes its own sheet. Worked out
+// from catalogue membership, not from the build's own helpers.
+function sharedSheet(catalogue: PublicCatalogue) {
+  const backpacks = catalogue.models.filter((model) => model.category === "backpack" && model.builds.length > 0);
+  const uhmwpe = backpacks
+    .map((model) => ({ ...model, builds: model.builds.filter((build) => build.fabric === "uhmwpe") }))
+    .filter((model) => model.builds.length > 0);
+  const placed = new Map(catalogue.listing.map((model) => [model.slug, model]));
+  if (uhmwpe.length <= CARDS_IN_HTML)
+    for (const model of uhmwpe) if (!placed.has(model.slug)) placed.set(model.slug, model);
+  const backpacksOwn = backpacks.length > CARDS_IN_HTML || backpacks.some((model) => !placed.has(model.slug));
+  // When /backpacks shares the sheet, its cards show every version, so the sheet's geometry covers them all.
+  return { backpacks, placed: backpacksOwn ? [...placed.values()] : backpacks, backpacksOwn };
+}
+
+/**
+ * Checks the shared sheet's head: the source, the build switch, the band scales and one geometry block for each bag
+ * `sharedSheet` places, in any order, and none for another bag. Returns where the chart rules start.
+ */
+function expectSharedHead(inlined: string, source: string, builds: number): number {
   const catalogue = realCatalogue();
   const sets = loadDrawings(repo, catalogue.models).sets;
-  const scales = drawingScales(catalogue.models, sets);
-  return drawingScaleCss(scales) + listingGeometryCss(catalogue.models, sets, scales);
+  const { backpacks, placed } = sharedSheet(catalogue);
+  const scales = drawingScales(backpacks, sets);
+  const start = `${source}\n${buildSwitchCss(builds)}${drawingScaleCss(scales)}`;
+  expect(inlined.startsWith(start)).toBe(true);
+  const blocks = placed.map((model) => listingGeometryCss([model], sets, scales));
+  const end = start.length + blocks.reduce((sum, block) => sum + block.length, 0);
+  const geometry = inlined.slice(start.length, end);
+  expect(blocks.filter((block) => !geometry.includes(block)).length, "placed bags missing from the sheet").toBe(0);
+  const slugs = new Set(placed.map((model) => model.slug));
+  const others = [...geometry.matchAll(/\[data-model="([^"]+)"\]/g)].filter((m) => !slugs.has(m[1] ?? ""));
+  expect(others.length, "bags the shared sheet should not place").toBe(0);
+  return end;
 }
 
 function fabricLinks(html: string): string[] {
@@ -540,14 +578,25 @@ describe("staticSite", () => {
       .models.filter((model) => model.category === "backpack")
       .flatMap((model) => model.builds);
     expect(builds.length).toBeGreaterThan(0);
-    const covered = new Set<string>(FAMILIES.flatMap((family) => family.styles));
     const missing = builds.filter(
-      (build) => build.shellFabrics.length === 0 || build.shellFabrics.some(({ style }) => !covered.has(style)),
+      (build) =>
+        build.shellFabrics.length === 0 ||
+        build.shellFabrics.some((fabric) => !FAMILIES.some((family) => covers(family, fabric))),
     );
     expect(
       missing.length,
       "Every live backpack build needs shell fabrics with matching styles in FAMILIES in src/pages.tsx",
     ).toBe(0);
+  }, 30_000);
+
+  it("gives each family card the fabric its live builds map to, so the UHMWPE pages show only UHMWPE cards", () => {
+    const builds = realCatalogue().models.flatMap((model) => model.builds);
+    const mismatched = FAMILIES.flatMap((family) =>
+      builds.filter(
+        (build) => build.shellFabrics.some((fabric) => covers(family, fabric)) && build.fabric !== family.fabric,
+      ),
+    ).length;
+    expect(mismatched, "builds whose fabric differs from their family card's fabric in src/listing-view.ts").toBe(0);
   }, 30_000);
 
   it("marks only quoted citation titles with data-cite, the copy-voice exemption (security review r4 + security-sol P2)", async () => {
@@ -832,15 +881,14 @@ describe("staticSite", () => {
     const inlined = listingHtml.slice(styleStart, listingHtml.indexOf("</style>", styleStart));
     const builds = switchBuilds(listingHtml);
     expect(builds).toBeGreaterThanOrEqual(2);
-    const head = listingStylesheet(listingSheet.source, emittedDrawingScaleRules(), "", builds);
-    expect(inlined.startsWith(head)).toBe(true);
+    const headEnd = expectSharedHead(inlined, listingSheet.source, builds);
     expect(inlined).toContain(`.card:has(.bsw input[value="${builds}"]:checked) .bp[data-bp="${builds}"]`);
     expect(inlined).not.toContain(`[value="${builds + 1}"]`);
     const slots = [...listingHtml.matchAll(/<g class="r\d+ s(\d+)[^"]*"/g)].map((m) => m[1]);
     expect(slots.length).toBeGreaterThanOrEqual(5);
     for (const slot of slots)
       expect(inlined).toMatch(new RegExp(`\\.chart \\.s${slot}\\{--a-m:-[\\d.]+deg;--ai:-[\\d.]+deg\\}`));
-    expect(inlined.slice(head.length).trim().split("\n")).toHaveLength(slots.length);
+    expect(inlined.slice(headEnd).trim().split("\n")).toHaveLength(slots.length);
     for (const [file, html] of sources) {
       if (file.startsWith("bags/")) expect(html.includes(`<style>${inlined}</style>`), file).toBe(true);
     }
@@ -994,9 +1042,8 @@ describe("staticSite", () => {
     const listingHtml = sources.get("uhmwpe-backpacks.html") ?? "";
     const styleStart = listingHtml.indexOf("<style>") + "<style>".length;
     const listingInlined = listingHtml.slice(styleStart, listingHtml.indexOf("</style>", styleStart));
-    const head = listingStylesheet(listingSheet.source, emittedDrawingScaleRules(), "", switchBuilds(listingHtml));
-    expect(listingInlined.startsWith(head)).toBe(true);
-    const slotRules = listingInlined.slice(head.length).trim().split("\n");
+    const headEnd = expectSharedHead(listingInlined, listingSheet.source, switchBuilds(listingHtml));
+    const slotRules = listingInlined.slice(headEnd).trim().split("\n");
     expect(slotRules.length).toBeGreaterThanOrEqual(5);
     for (const rule of slotRules) expect(rule).toMatch(/^\.chart \.s\d+\{--a-m:-[\d.]+deg;--ai:-[\d.]+deg\}$/);
     const { models } = realCatalogue();
@@ -1011,7 +1058,23 @@ describe("staticSite", () => {
     });
     expect(new Set(bagSheets).size).toBe(3);
     const dir = join(out, "client.sheets");
-    expect(readdirSync(dir).sort()).toEqual(["bag.css", "home.css", "listing.css", "notes.css", "shared.css"]);
+    // /backpacks takes a sheet of its own once it lists a bag the shared listing sheet leaves out (or outgrows its
+    // HTML); that sheet is then served as large-list.css, and otherwise no such file is written.
+    const ownSheet = sharedSheet(realCatalogue()).backpacksOwn;
+    const backpacksHtml = sources.get("backpacks.html") ?? "";
+    const backpacksStart = backpacksHtml.indexOf("<style>") + "<style>".length;
+    const backpacksInlined = backpacksHtml.slice(backpacksStart, backpacksHtml.indexOf("</style>", backpacksStart));
+    expect(backpacksInlined.length).toBeGreaterThan(0);
+    expect(backpacksInlined === listingInlined, "/backpacks inlines the shared sheet").toBe(!ownSheet);
+    expect(readdirSync(dir).sort()).toEqual([
+      "bag.css",
+      "home.css",
+      ...(ownSheet ? ["large-list.css"] : []),
+      "listing.css",
+      "notes.css",
+      "shared.css",
+    ]);
+    if (ownSheet) expect(readFileSync(join(dir, "large-list.css"), "utf8")).toBe(backpacksInlined);
     expect(readFileSync(join(dir, "bag.css"), "utf8")).toBe(bagSheets.toSorted((a, b) => b.length - a.length)[0]);
     expect(readFileSync(join(dir, "listing.css"), "utf8")).toBe(listingInlined);
     expect([...sources.keys()].filter((file) => file.endsWith(".css"))).toEqual([]);

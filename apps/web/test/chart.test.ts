@@ -116,6 +116,24 @@ describe("chartGeometry", () => {
   });
 });
 
+/**
+ * Each name box a leader of another name touches, sampled along the painted line (1 unit wide), independent of the
+ * placement code's own clipping.
+ */
+function leaderTouches(labels: NonNullable<ReturnType<typeof placeNames>>): [number, number][] {
+  return labels.flatMap(({ box }, i) =>
+    labels.flatMap(({ leader }, j): [number, number][] => {
+      if (j === i || !leader) return [];
+      const touching = Array.from({ length: 101 }, (_, k) => k / 100).some((t) => {
+        const x = leader.x1 + (leader.x2 - leader.x1) * t;
+        const y = leader.y1 + (leader.y2 - leader.y1) * t;
+        return x > box.x - 0.5 && x < box.x + box.w + 0.5 && y > box.y - 0.5 && y < box.y + box.h + 0.5;
+      });
+      return touching ? [[i, j]] : [];
+    }),
+  );
+}
+
 describe("placeNames", () => {
   const geometry = chartGeometry(points);
   const left = { x: 75, y: 140, r: 6 };
@@ -159,6 +177,47 @@ describe("placeNames", () => {
         byDot.box.y + byDot.box.h <= small.y - small.r ||
         byDot.box.y >= small.y + small.r,
     ).toBe(true);
+  });
+
+  it("keeps every name clear of the other names' leader lines in a tight cluster", () => {
+    const named = (
+      [
+        ["Pack XXXXXXX", 471, 309],
+        ["Pack XXXXXX", 471, 320],
+        ["Pack XXX", 471, 310],
+        ["Pack XXXX", 465, 316],
+      ] as const
+    ).map(([text, x, y], i) => ({ model: `m${i}`, text, dot: { x, y, r: 6 } }));
+    const cluster = named.map((n) => n.dot);
+    const labels = placeNames(named, cluster, [], geometry);
+    if (!labels) throw new Error("expected the cluster's names placed");
+    expect(labels.filter((label) => label.leader).length).toBeGreaterThan(1);
+    expect(leaderTouches(labels)).toEqual([]);
+  });
+
+  it("places a name beside another bag's leader when it clears the drawn line, not just the line's box", () => {
+    const named = (
+      [
+        ["Pack XXX", 328, 309],
+        ["Pack XXXXX", 328, 313],
+        ["Pack ", 329, 291],
+        ["Pack ", 327, 304],
+      ] as const
+    ).map(([text, x, y], i) => ({ model: `m${i}`, text, dot: { x, y, r: 6 } }));
+    const labels = placeNames(
+      named,
+      named.map((n) => n.dot),
+      [],
+      geometry,
+    );
+    if (!labels) throw new Error("expected the names placed");
+    expect(labels.map((l) => [l.x, l.y])).toEqual([
+      [315, 313],
+      [341, 317],
+      [342, 295],
+      [314, 290],
+    ]);
+    expect(leaderTouches(labels)).toEqual([]);
   });
 
   it("reserves the same places for tied names in either listing order", () => {

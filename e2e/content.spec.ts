@@ -3,6 +3,8 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { isPlainPng } from "../packages/deploy/src/icons.ts";
+import type { PublicModel } from "../packages/schema/src/public.ts";
+import { exportedListing, exportedModels } from "./drawing-catalogue.ts";
 import { POSTS } from "./journal.ts";
 import { gotoReady, watch } from "./ready.ts";
 
@@ -47,13 +49,36 @@ test("sitemap.xml lists home, the listing, every public bag page and every conte
   const locs = [...(await response.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1] ?? "");
   for (const loc of locs) expect(loc.startsWith(`${ORIGIN}/`), loc).toBe(true);
   const paths = locs.map((loc) => loc.slice(ORIGIN.length));
-  await page.goto("/sources");
-  const bags = await page
-    .locator('main a[href^="/bags/"]')
-    .evaluateAll((links) => links.map((a) => a.getAttribute("href") ?? ""));
+  // ADR-0056: listings that hold the same bags and versions share one main page, the first of them in this order;
+  // the sitemap names only main pages, and each listing's canonical link names its main page.
+  const models = exportedModels();
+  const bags = models.map((model) => `/bags/${model.slug}`);
   expect(bags.length).toBeGreaterThan(0);
+  const backpacks = models.filter((model) => model.category === "backpack" && model.builds.length > 0);
+  const members = (list: readonly PublicModel[]) =>
+    JSON.stringify(list.flatMap((model) => model.builds.map((build) => `${model.slug} ${build.slug}`)).sort());
+  const uhmwpe = backpacks
+    .map((model) => ({ ...model, builds: model.builds.filter((build) => build.fabric === "uhmwpe") }))
+    .filter((model) => model.builds.length > 0);
+  const mains = new Map<string, string>();
+  const canonical = new Map<string, string>();
+  for (const [path, list] of [
+    ["/backpacks/uhmwpe", uhmwpe],
+    ["/uhmwpe-backpacks", exportedListing()],
+    ["/bags", models.filter((model) => model.builds.length > 0)],
+    ["/backpacks", backpacks],
+  ] as const) {
+    const key = members(list);
+    if (!mains.has(key)) mains.set(key, path);
+    canonical.set(path, mains.get(key) ?? path);
+  }
+  for (const [path, main] of canonical) {
+    const html = await (await page.request.get(path)).text();
+    expect(/<link rel="canonical" href="([^"]+)">/.exec(html)?.[1], path).toBe(`${ORIGIN}${main}`);
+  }
+  const listings = [...mains.values()];
   expect([...new Set(paths)].sort(byCodeUnit)).toEqual(
-    [...new Set(["/", "/backpacks/uhmwpe", ...bags, ...CONTENT, ...POSTS])].sort(byCodeUnit),
+    [...new Set(["/", ...listings, ...bags, ...CONTENT, ...POSTS])].sort(byCodeUnit),
   );
   // The sitemap omits aliases, but links to those pages also need a preview.
   const previews = new Map<string, string>();
