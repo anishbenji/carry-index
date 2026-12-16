@@ -375,11 +375,10 @@ describe("staticSite", () => {
     const win = new Window();
     try {
       const parse = (file: string) => new win.DOMParser().parseFromString(sources.get(file) ?? "", "text/html");
-      // From the real export alone: while it has no bag after the full cards, a few synthetic two-version bags,
-      // heavier than every real one, so the last of them are later cards.
+      // The real export and a few synthetic two-version bags, heavier than every real one, so they are later cards.
       const backpack = (model: PublicModel) => model.category === "backpack" && model.builds.length > 0;
       const real = realCatalogue().models.filter(backpack).length;
-      const expected = real > CARDS_IN_HTML ? 0 : Math.max(3, CARDS_IN_HTML + 2 - real);
+      const expected = Math.max(3, CARDS_IN_HTML + 2 - real);
       const added = catalogue.models.filter((model) => model.slug.startsWith("synthetic-later-")).length;
       expect(added, "synthetic bags").toBe(expected);
       const total = real + expected;

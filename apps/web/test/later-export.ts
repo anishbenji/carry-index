@@ -1,4 +1,4 @@
-// The real export with synthetic two-version backpacks added while it has none after /backpacks' full cards.
+// The real export with synthetic two-version backpacks added after /backpacks' full cards, however many real ones it has.
 import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -19,8 +19,8 @@ const first = from?.builds[0];
 if (!from || !first) throw new Error("no published backpack to copy");
 // Heavier than every real bag, so they come last in a listing, lightest first, and after its full cards.
 const heaviest = Math.max(...catalogue.models.flatMap(({ builds }) => builds.map(({ weightGrams }) => weightGrams)));
-// A few past the full cards and well within one page (MAX_ON_PAGE); a list already past its full cards stays as it is.
-const added = backpacks.length > CARDS_IN_HTML ? 0 : Math.max(3, CARDS_IN_HTML + 2 - backpacks.length);
+// At least a few, and enough to reach past the full cards.
+const added = Math.max(3, CARDS_IN_HTML + 2 - backpacks.length);
 for (let n = 1; n <= added; n++) {
   const slug = `synthetic-later-${n}`;
   const versions = ["a", "b"].map((key, i) => ({
