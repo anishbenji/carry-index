@@ -151,3 +151,42 @@ it("moves a card's pairs only when its height line lacks room, and by no more th
   const css = listingGeometryCss(models, sets, drawingScales(models, sets));
   expect(css.match(/[^}]*--lead:[^;}]*/g)).toEqual([expect.stringMatching(/^\[data-model="wide"\].*--lead:0\.6rem$/s)]);
 });
+
+it("fits every view into its box by its height, within half a pixel of the true height, a tall narrow one included", () => {
+  // The Dragonfly 30L front's proportions and body correction, at the heights a listing or bag page asks for.
+  const tall = { src: "/drawings/x/sketch/x-sketch-front.svg", width: 690, height: 1114, scale: 1.1443 };
+  const wide = { src: "/drawings/x/sketch/x-sketch-iso.svg", width: 1200, height: 700, scale: 1 };
+  const off: string[] = [];
+  for (const drawing of [tall, wide])
+    for (let heightPx = 100; heightPx <= 320; heightPx += 0.25) {
+      const { width, height } = viewSize(drawing, heightPx);
+      // object-fit: contain scales the drawing by the smaller of the box's two ratios to it.
+      const painted = Math.min(height, (width * drawing.height) / drawing.width);
+      const spare = width - (painted * drawing.width) / drawing.height;
+      if (Math.abs(painted - heightPx * drawing.scale) > 0.5 || spare >= 1)
+        off.push(`${drawing.width}x${drawing.height} at ${heightPx}`);
+    }
+  expect(off).toEqual([]);
+});
+
+it("hangs every listing height line from the side view's painted height, a tall narrow side included", () => {
+  const narrow: DrawingSet = {
+    front: set.front,
+    side: { src: "/side.svg", width: 690, height: 1114, scale: 1.1443 },
+  };
+  // A tall bag sets the shared factor, so the narrow bag's side is drawn at every height its own size gives.
+  const tallest = model("tallest", "backpack", 500, 40);
+  const sets = { tallest: set, narrow };
+  const off: string[] = [];
+  for (let mm = 380; mm <= 500; mm += 1) {
+    const bag = model("narrow", "backpack", mm, 20);
+    const scales = drawingScales([tallest, bag], sets);
+    const heightPx = Math.round(mm * (scales[drawingBand(bag)]?.pxPerMm ?? 0));
+    const css = listingGeometryCss([bag], sets, scales);
+    const strut = Number(css.match(/--ht:([\d.]+)px/)?.[1]);
+    // The strut is the side view's painted height: its box's height, which the drawing fills.
+    if (strut !== viewSize(narrow.side, heightPx).height || Math.abs(strut - heightPx * 1.1443) > 0.5)
+      off.push(`${mm} mm: ${strut} px`);
+  }
+  expect(off).toEqual([]);
+});

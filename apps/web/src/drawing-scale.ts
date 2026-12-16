@@ -47,12 +47,15 @@ export function drawingViews(set: DrawingSet | undefined): [string, Drawing][] {
 }
 
 /**
- * All cards and rulers use the same rounded geometry, including each drawing's body correction. The width is rounded
- * once, from the exact height: the browser paints the height from it, and a second rounding would show beside the ruler.
+ * All cards and rulers use the same rounded geometry, including each drawing's body correction. The box is a whole
+ * number of pixels, so layout never moves by a fraction of one; the drawing is fitted into it by its height
+ * (`object-fit: contain`, card.css), which lands every body within half a pixel of its true height. The width is
+ * rounded up so the height always binds: fitted by a rounded width, a tall, narrow view's height moved by up to half a
+ * pixel times its height over width (0.8 px for a 0.62 view), enough to set bodies a pixel apart.
  */
 export function viewSize(drawing: Drawing, heightPx: number): { width: number; height: number } {
-  const height = heightPx * (drawing.scale ?? 1);
-  return { width: Math.round((height * drawing.width) / drawing.height), height: Math.round(height) };
+  const height = Math.round(heightPx * (drawing.scale ?? 1));
+  return { width: Math.ceil((height * drawing.width) / drawing.height - 1e-9), height };
 }
 
 /**
@@ -66,14 +69,8 @@ function listingHeight(views: readonly [string, Drawing][], key: string, height:
   const iso = views.find(([view]) => view === "iso")?.[1];
   const scaled = views.filter(([view]) => ["front", "side", "back"].includes(view));
   if (!iso || !scaled.length) return height;
-  const mean =
-    scaled.reduce((sum, [, view]) => sum + (viewSize(view, height).width * view.height) / view.width, 0) /
-    scaled.length;
-  // Rounded down to a whole width, but never losing more than a pixel of height: one width step is about 1.2 px of
-  // height, so the frame is painted from 1 px under the target to about 0.2 px over it. This bounds the frame only: the
-  // ink fills more of a ¾ view's frame than of the others'.
-  const width = Math.ceil((mean * DESKTOP_ISO_HEIGHT - 1) * (iso.width / iso.height));
-  return (width * iso.height) / iso.width / (iso.scale ?? 1);
+  const mean = scaled.reduce((sum, [, view]) => sum + viewSize(view, height).height, 0) / scaled.length;
+  return (mean * DESKTOP_ISO_HEIGHT) / (iso.scale ?? 1);
 }
 
 /** Desktop perspective matches the other views’ mean visual height. The phone strip sets its height in CSS. */
@@ -166,8 +163,7 @@ export function drawingScales(
     const minimum = Math.min(
       ...entries.flatMap((entry) =>
         entry.views.map(
-          ([key, view]) =>
-            (viewSize(view, listingHeight(entry.views, key, heightAt(entry, factor))).width * view.height) / view.width,
+          ([key, view]) => viewSize(view, listingHeight(entry.views, key, heightAt(entry, factor))).height,
         ),
       ),
     );

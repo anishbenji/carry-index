@@ -930,7 +930,7 @@ export function listingGeometryCss(
         Math.round((modelSummary(model).versions[0]?.dimensionsMm?.height ?? 0) * factor) || unscaledDrawingHeight(set);
       const rules: string[] = [];
       const boxes = BODY_BOXES[DRAWINGS[model.slug] ?? ""];
-      const paintedHeight = (view: DrawingSet["side"]) => (viewSize(view, height).width * view.height) / view.width;
+      const paintedHeight = (view: DrawingSet["side"]) => viewSize(view, height).height;
       const sideHeight = paintedHeight(set.side);
       const declarations = [`--ht:${Math.round(sideHeight * 100) / 100}px`, `--foot:${bodyFoot(model.slug, set)}%`];
       const lead = pairLead(set, height);
