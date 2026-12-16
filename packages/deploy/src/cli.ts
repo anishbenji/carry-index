@@ -19,6 +19,7 @@ import {
 import { copyCheckProblems } from "./copy-voice.ts";
 import { checkModuleGraph } from "./graph-check.ts";
 import { checkHeaders } from "./headers.ts";
+import { previewNoindex } from "./preview-smoke.ts";
 import type { CheckResult, Problem, Rule } from "./problems.ts";
 import { redirectProblems } from "./redirects.ts";
 import type { RunOptions, Spawn, SpawnResult } from "./runner.ts";
@@ -242,6 +243,11 @@ async function run(argv: readonly string[], io: CliIo): Promise<number> {
       return 1;
     }
 
+    if (worker === PREVIEW_SITE && !previewNoindex(bundle.siteDir, io.env.PREVIEW_SUBDOMAIN)) {
+      io.log("gate: preview requires exact noindex on all six pages; nothing was uploaded");
+      return 1;
+    }
+
     const api = { accountId, apiToken, fetch: io.fetch };
     const fingerprint = bundleFingerprint(bundle);
     const tag = deployTag(fingerprint, io.wranglerVersion);
@@ -301,11 +307,12 @@ async function compareWithLive(io: CliIo, tag: string, api: ApiOptions): Promise
 async function liveDifferences(tag: string, api: ApiOptions): Promise<readonly Problem[]> {
   const path = PUBLIC_SITE.name;
   const before = await activeDeployment(PUBLIC_SITE, api);
-  if (!before.ok) return [before.missing ? { path, rule: "worker-missing" } : deploymentReadProblem(before.status)];
+  if (!before.ok)
+    return [before.missing ? { path, rule: "worker-missing" } : deploymentReadProblem(before.status, PUBLIC_SITE.name)];
   const live = soleVersion(before);
   if (!live) return [{ path, rule: "live-version-not-sole" }];
   const tagged = await versionTag(PUBLIC_SITE, api, live);
-  if (!tagged.ok && "status" in tagged) return [deploymentReadProblem(tagged.status)];
+  if (!tagged.ok && "status" in tagged) return [deploymentReadProblem(tagged.status, PUBLIC_SITE.name)];
   if (!tagged.ok && "untagged" in tagged) return [{ path, rule: "live-version-untagged" }];
   if (!tagged.ok || tagged.tag !== tag) return [{ path, rule: "live-version-not-sealed" }];
   for (const check of [
@@ -319,7 +326,7 @@ async function liveDifferences(tag: string, api: ApiOptions): Promise<readonly P
   }
   // Last, so a rollback or a deployment by hand during the reads above is not missed.
   const still = await activeDeployment(PUBLIC_SITE, api);
-  if (!still.ok) return [deploymentReadProblem(still.status)];
+  if (!still.ok) return [deploymentReadProblem(still.status, PUBLIC_SITE.name)];
   // An empty id proves nothing.
   return still.id && still.id === before.id && soleVersion(still) === live
     ? []
@@ -346,7 +353,7 @@ async function applyTriggers(
   const before = await activeDeployment(PUBLIC_SITE, api);
   if (!before.ok && before.missing) return workerMissing(io);
   if (!before.ok) {
-    logProblems(io, [deploymentReadProblem(before.status)]);
+    logProblems(io, [deploymentReadProblem(before.status, PUBLIC_SITE.name)]);
     io.log("gate: could not read the active deployment; workers.dev was not changed");
     return 1;
   }
@@ -390,7 +397,7 @@ async function applyTriggers(
           "placeholder?); workers.dev was not changed. Run deploy-public first, then apply_triggers",
       );
     } else {
-      logProblems(io, [deploymentReadProblem(tagged.status)]);
+      logProblems(io, [deploymentReadProblem(tagged.status, PUBLIC_SITE.name)]);
       io.log(`gate: could not read version ${live}'s tag; workers.dev was not changed`);
     }
     return 1;
@@ -399,7 +406,7 @@ async function applyTriggers(
   // Compare and swap: the deployment checked above must still be the active one immediately before the write.
   const still = await activeDeployment(PUBLIC_SITE, api);
   if (!still.ok) {
-    logProblems(io, [deploymentReadProblem(still.status)]);
+    logProblems(io, [deploymentReadProblem(still.status, PUBLIC_SITE.name)]);
     io.log("gate: could not re-read the active deployment; workers.dev was not changed");
     return 1;
   }
@@ -423,7 +430,7 @@ async function applyTriggers(
 }
 
 /** The problem for an unreadable active deployment, with the HTTP status when the reply had one. */
-function deploymentReadProblem(status: number | undefined, name: string = PUBLIC_SITE.name): Problem {
+function deploymentReadProblem(status: number | undefined, name: string): Problem {
   // A malformed 200 has no status worth printing (Problem.status: "not 200"), as apiError in check3.ts (Neon N13).
   return status === undefined || status === 200
     ? { path: name, rule: "live-api-error" }

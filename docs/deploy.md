@@ -323,19 +323,30 @@ read it. Only approve public material. This workflow starts after it lands on `m
 1. Create `carry-journal-preview` in Cloudflare with a harmless placeholder, no bindings, routes or custom
    domains. Enable workers.dev, disable Preview URLs and leave production alone. Create a separate account
    API token with Workers Editor scoped to this Worker alone.
-2. Create the GitHub environment `public-preview`. Restrict deployments to the branch `main` and require
+2. Keep preview in a separate Cloudflare account or verify isolation before adding the token to GitHub.
+   In the same account, confirm that a read of `GET /accounts/{account_id}/workers/scripts/carry-journal/subdomain`
+   with the preview token returns **403**. Stop on any other response and correct the scope or move preview
+   to a separate account. Never put the token in a log or the repository.
+3. Create the GitHub environment `public-preview`. Restrict deployments to the branch `main` and require
    owner review. Set its secret `PREVIEW_API_TOKEN` and variables `PREVIEW_ACCOUNT_ID` (32 hex characters)
    and `PREVIEW_SUBDOMAIN` (just the account label between the Worker name and `.workers.dev`).
    The gate step alone gets the first two as `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
-3. Before approval, verify the triggering CI run, current PR head and intended public content. The
+4. Before approval, compare the PR number, head SHA, CI run link and artifact digest in the run summary
+   with the intended public content. The summary job builds main's redirect rules and identifies one
+   unexpired artifact through the public GitHub API. It has no environment or deployment credentials. The
    `workflow_run` job requires successful owner-triggered PR CI from this repository targeting `main`.
    It checks out the event's main commit, installs from main's frozen lockfile and downloads only that
-   run's `preview-site` into runner temp. The PR's site and sibling module graph are inputs. Main's
-   `bin.ts preview` seals and scans the site, emits its own `wrangler.jsonc`, checks the graph and runs
-   the same dry run, upload, verification, promotion and rollback checks as production.
-4. The credential-free smoke step compares six pages byte for byte and checks all seven security headers,
+   run's `preview-site` by the summarized artifact ID into runner temp. Immediately before the gate, it
+   checks the PR is still open against main at the approved head. The site and graph are inputs. Main's
+   `bin.ts preview` seals and scans the site, emits its own `wrangler.jsonc`, checks the graph and requires
+   exactly one `X-Robots-Tag: noindex` for each of the six preview URLs before starting Wrangler.
+   Both Workers use the same dry run, upload, verification, promotion and rollback checks.
+5. The credential-free smoke step compares six pages byte for byte and checks all seven security headers,
    exact `X-Robots-Tag: noindex`, every redirect with a query, `/bags#backpacks` and a past-end 404.
-   A separate runner collects one Lighthouse run on `/backpacks`. Review the preview result before merging.
+   Every short-address rule from main must still be present. The summary says when main has none.
+   A separate runner collects one Lighthouse run on `/backpacks`, prints scores in the summary and keeps
+   the JSON report as `preview-lighthouse` for three days. Collection errors and missing reports fail the job.
+   Review the preview result before merging.
    A smoke failure leaves the preview in place. If noindex fails, disable its workers.dev address and
    refer the failure to the owner (ADR-0045).
 

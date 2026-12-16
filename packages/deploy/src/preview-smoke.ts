@@ -9,6 +9,29 @@ import { redirectsValid } from "./redirects.ts";
 import { PREVIEW_SITE } from "./workers.ts";
 
 const pages = ["/", "/bags", "/backpacks", "/backpacks/uhmwpe", "/bags/aer-city-pack-2", "/fabrics/ultra"];
+export function previewNoindex(dir: string, subdomain: string | undefined): boolean {
+  if (!subdomain || !/^[a-z0-9-]+$/.test(subdomain)) return false;
+  const rules = readFileSync(join(dir, "_headers"), "utf8");
+  const origin = `https://${PREVIEW_SITE.name}.${subdomain}.workers.dev`;
+  return pages.every((path) => {
+    const values = headerValues(rules, origin + path, "x-robots-tag");
+    return values.length === 1 && values[0] === "noindex";
+  });
+}
+
+function redirectRules(text: string): string[] {
+  if (!redirectsValid(text)) throw new Error("invalid redirects");
+  return text
+    .split("\n")
+    .map((line) =>
+      line
+        .trim()
+        .replace(/\s+#.*$/, "")
+        .replace(/\s+/g, " "),
+    )
+    .filter((rule) => rule && !rule.startsWith("#"));
+}
+
 type Read = (url: URL) => Promise<Response>;
 
 // Local workerd needs the workers.dev Host header to exercise the host-scoped noindex rule.
@@ -37,10 +60,13 @@ function request(url: URL, port?: number): Promise<Response> {
   });
 }
 
-export async function smoke(dir: string, origin: string, read: Read): Promise<number> {
+export async function smoke(dir: string, origin: string, read: Read, mainRedirects: string): Promise<number> {
   const rules = readFileSync(join(dir, "_headers"), "utf8");
   const redirects = readFileSync(join(dir, "_redirects"), "utf8");
-  if (!redirectsValid(redirects)) throw new Error("invalid redirects");
+  const rulesToCheck = redirectRules(redirects);
+  const present = new Set(rulesToCheck);
+  if (redirectRules(mainRedirects).some((rule) => !present.has(rule)))
+    throw new Error("missing short-address redirect from main");
   for (const path of pages) {
     const url = new URL(path, origin);
     const response = await read(url);
@@ -59,9 +85,7 @@ export async function smoke(dir: string, origin: string, read: Read): Promise<nu
   }
 
   let count = 0;
-  for (const line of redirects.split("\n")) {
-    const rule = line.trim().replace(/\s+#.*$/, "");
-    if (!rule || rule.startsWith("#")) continue;
+  for (const rule of rulesToCheck) {
     const [from = "", to = "", status] = rule.split(/\s+/);
     const url = new URL(from, origin);
     const target = new URL(to, origin);
@@ -90,10 +114,12 @@ if (import.meta.main) {
     throw new Error("expected site directory and PREVIEW_SUBDOMAIN or local port");
   }
   const origin = `https://${PREVIEW_SITE.name}.${subdomain}.workers.dev`;
+  const mainRedirects = local ? "" : process.env.MAIN_REDIRECTS;
+  if (mainRedirects === undefined) throw new Error("missing main redirect baseline");
   const deadline = Date.now() + 90_000;
   for (;;) {
     try {
-      const count = await smoke(dir, origin, (url) => request(url, Number(local)));
+      const count = await smoke(dir, origin, (url) => request(url, Number(local)), mainRedirects);
       console.log(`Preview passed on ${origin} (six pages, noindex, ${count} redirects, fragment, past-end 404)`);
       break;
     } catch (error) {

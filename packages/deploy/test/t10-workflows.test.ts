@@ -439,9 +439,10 @@ describe("T10 the token is only in the gate step's env", () => {
     ]);
     const previewAllowed = new Set([
       "jobs.preview.steps[4].with.github-token",
-      "jobs.preview.steps[5].env.CLOUDFLARE_API_TOKEN",
-      "jobs.preview.steps[5].env.CLOUDFLARE_ACCOUNT_ID",
+      "jobs.preview.steps[6].env.CLOUDFLARE_API_TOKEN",
+      "jobs.preview.steps[6].env.CLOUDFLARE_ACCOUNT_ID",
       "jobs.preview.steps[6].env.PREVIEW_SUBDOMAIN",
+      "jobs.preview.steps[7].env.PREVIEW_SUBDOMAIN",
     ]);
     const ciAllowed = new Set([`jobs.script-contract.steps[0].env.GH_TOKEN`]);
     for (const f of FILES) {
@@ -1282,7 +1283,11 @@ describe("T10 the gate's private diagnostics never leave the runner (security-so
 
   test("artifact uploads in any workflow name only repository-relative build paths", () => {
     const uploads = allSteps().filter((s) => s.step.uses?.startsWith("actions/upload-artifact@"));
-    expect(uploads.map((s) => `${s.file} ${s.job}`).sort(byName)).toEqual(["ci.yml build", "deploy-public.yml build"]);
+    expect(uploads.map((s) => `${s.file} ${s.job}`).sort(byName)).toEqual([
+      "ci.yml build",
+      "deploy-public.yml build",
+      "preview.yml lighthouse",
+    ]);
     for (const { file, step } of uploads) {
       if (file === "ci.yml") {
         expect(step.if).toBe(
@@ -1290,10 +1295,20 @@ describe("T10 the gate's private diagnostics never leave the runner (security-so
         );
         expect(step.with?.name).toBe("preview-site");
         expect(withPaths(step)).toEqual(["apps/web/dist/client", "apps/web/dist/client.module-graph.json"]);
+      } else if (file === "preview.yml") {
+        expect(step.if).toBe(expr("!cancelled()"));
+        expect(step.with).toStrictEqual({
+          name: "preview-lighthouse",
+          path: ".lighthouseci/lhr-*.json",
+          "include-hidden-files": true,
+          "if-no-files-found": "error",
+          "retention-days": 3,
+        });
       } else expect(step.if).toBeUndefined();
       for (const path of withPaths(step)) {
         expect(path).not.toMatch(TEMP);
-        expect(path).toMatch(/^apps\/web\/dist\/[\w.-]+$/);
+        if (file === "preview.yml") expect(path).toBe(".lighthouseci/lhr-*.json");
+        else expect(path).toMatch(/^apps\/web\/dist\/[\w.-]+$/);
       }
     }
   });
@@ -1326,7 +1341,7 @@ describe("T10 the gate's private diagnostics never leave the runner (security-so
             step.run?.trim() ?? "",
           );
         const isDownload = step.uses?.startsWith("actions/download-artifact@") === true;
-        if (name === "preview.yml" && jobName === "preview" && (step === body.steps?.[5] || step === body.steps?.[6])) {
+        if (name === "preview.yml" && jobName === "preview" && (step === body.steps?.[6] || step === body.steps?.[7])) {
           expect(paths(step, TEMP)).toEqual(["run"]);
         } else if (isGate || isDownload) continue;
         else expect(paths(step, TEMP), where).toEqual([]);
@@ -3172,6 +3187,7 @@ const COMMAND_LINES: Record<string, string[]> = {
     "bun install --frozen-lockfile --ignore-scripts",
     'bun run lighthouse --warn-speed-budgets live --base-url https://carryjournal.com --built lighthouse-artifact/public-site --shard="$SHARD"',
   ],
+  "preview.yml summary": ["bun install --frozen-lockfile --ignore-scripts", "bun run build"],
   "preview.yml preview": [
     "bun install --frozen-lockfile --ignore-scripts",
     `node packages/deploy/src/bin.ts preview "${expr("runner.temp")}/preview/client"`,
@@ -3834,9 +3850,14 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
 
 test("preview runs main's gate on only the successful owner PR's CI artifact", () => {
   const workflow = file("preview.yml").workflow;
-  expect(Object.keys(workflow.jobs).sort(byName)).toEqual(["lighthouse", "preview"]);
+  expect(Object.keys(workflow.jobs).sort(byName)).toEqual(["lighthouse", "preview", "summary"]);
   const preview = job("preview.yml", "preview");
-  expect(preview.if?.trim().split(" && ")).toEqual([
+  const summary = job("preview.yml", "summary");
+  expect(summary.environment).toBeUndefined();
+  expect(summary.steps?.[0]?.with).toStrictEqual({ ref: expr("github.sha"), "persist-credentials": false });
+  expect(preview.needs).toBe("summary");
+  expect(preview.if).toBeUndefined();
+  expect(summary.if?.trim().split(" && ")).toEqual([
     "github.ref == 'refs/heads/main'",
     "github.event.workflow_run.event == 'pull_request'",
     "github.event.workflow_run.path == '.github/workflows/ci.yml'",
@@ -3854,26 +3875,133 @@ test("preview runs main's gate on only the successful owner PR's CI artifact", (
     "oven-sh/setup-bun",
     "run",
     "actions/download-artifact",
+    "current",
     "run",
     "smoke",
   ]);
   expect(steps[0]?.with).toStrictEqual({ ref: expr("github.sha"), "persist-credentials": false });
   expect(steps[3]?.run).toBe("bun install --frozen-lockfile --ignore-scripts");
   expect(steps[4]?.with).toStrictEqual({
-    name: "preview-site",
+    "artifact-ids": expr("needs.summary.outputs.artifact"),
+    "merge-multiple": true,
     path: `${expr("runner.temp")}/preview`,
     "digest-mismatch": "error",
     "github-token": expr("github.token"),
     "run-id": expr("github.event.workflow_run.id"),
   });
-  expect(steps[5]?.run).toBe(`node packages/deploy/src/bin.ts preview "${expr("runner.temp")}/preview/client"`);
   expect(steps[5]?.env).toStrictEqual({
+    PR: expr("github.event.workflow_run.pull_requests[0].number"),
+    HEAD_SHA: expr("github.event.workflow_run.head_sha"),
+  });
+  expect(steps[5]?.if).toBeUndefined();
+  expect(steps[5]).not.toHaveProperty("continue-on-error");
+  expect(steps[6]?.run).toBe(`node packages/deploy/src/bin.ts preview "${expr("runner.temp")}/preview/client"`);
+  expect(steps[6]?.env).toStrictEqual({
     CLOUDFLARE_API_TOKEN: expr("secrets.PREVIEW_API_TOKEN"),
     CLOUDFLARE_ACCOUNT_ID: expr("vars.PREVIEW_ACCOUNT_ID"),
+    PREVIEW_SUBDOMAIN: expr("vars.PREVIEW_SUBDOMAIN"),
   });
-  expect(steps[6]?.run?.trim()).toBe(
+  expect(steps[7]?.run?.trim()).toBe(
     `node packages/deploy/src/preview-smoke.ts "${expr("runner.temp")}/preview/client"\necho "origin=https://carry-journal-preview.$PREVIEW_SUBDOMAIN.workers.dev" >> "$GITHUB_OUTPUT"`,
   );
-  expect(steps[6]?.env).toStrictEqual({ PREVIEW_SUBDOMAIN: expr("vars.PREVIEW_SUBDOMAIN") });
+  expect(steps[7]?.env).toStrictEqual({
+    PREVIEW_SUBDOMAIN: expr("vars.PREVIEW_SUBDOMAIN"),
+    MAIN_REDIRECTS: expr("fromJSON(needs.summary.outputs.redirects)"),
+  });
   expect(job("preview.yml", "lighthouse").needs).toBe("preview");
+});
+
+test("a closed or superseded PR cannot deploy after approval", () => {
+  const guard = job("preview.yml", "preview").steps?.find((step) => step.id === "current");
+  if (!guard) throw new Error("missing live PR guard");
+  const dir = tempDir();
+  try {
+    writeFileSync(join(dir.root, "curl"), '#!/bin/sh\necho "$REPLY_JSON"\n', { mode: 0o755 });
+    const check = (state: string, sha: string) =>
+      runStep(
+        guard,
+        dir.root,
+        {
+          PR: "252",
+          HEAD_SHA: "a".repeat(40),
+          GITHUB_REPOSITORY: "example/repo",
+          GITHUB_API_URL: "https://example.com",
+          REPLY_JSON: JSON.stringify({ state, head: { sha }, base: { ref: "main" } }),
+        },
+        `${dir.root}:${process.env.PATH}`,
+      ).status;
+    expect(check("open", "a".repeat(40))).toBe(0);
+    expect(check("closed", "a".repeat(40))).not.toBe(0);
+    expect(check("open", "b".repeat(40))).not.toBe(0);
+  } finally {
+    dir.cleanup();
+  }
+});
+
+test("approval identifies one immutable CI artifact and main's redirect baseline", () => {
+  const details = job("preview.yml", "summary").steps?.find((step) => step.id === "details");
+  if (!details) throw new Error("missing preview summary");
+  const dir = tempDir();
+  try {
+    const output = join(dir.root, "output");
+    const summary = join(dir.root, "summary");
+    const digest = `sha256:${"a".repeat(64)}`;
+    const artifact = { name: "preview-site", id: 42, digest, expired: false };
+    writeFileSync(join(dir.root, "curl"), '#!/bin/sh\necho "$REPLY_JSON"\n', { mode: 0o755 });
+    mkdirSync(join(dir.root, "apps/web/dist/client"), { recursive: true });
+    const rules = join(dir.root, "apps/web/dist/client/_redirects");
+    writeFileSync(rules, "");
+    const report = (artifacts: unknown[]) =>
+      runStep(
+        details,
+        dir.root,
+        {
+          PR: "252",
+          HEAD_SHA: "b".repeat(40),
+          CI_RUN: "123",
+          GITHUB_API_URL: "https://example.org",
+          GITHUB_SERVER_URL: "https://example.com",
+          GITHUB_REPOSITORY: "example/repo",
+          GITHUB_STEP_SUMMARY: summary,
+          GITHUB_OUTPUT: output,
+          REPLY_JSON: JSON.stringify({ total_count: artifacts.length, artifacts }),
+        },
+        `${dir.root}:${process.env.PATH}`,
+      ).status;
+    expect(report([])).not.toBe(0);
+    expect(report([artifact, artifact])).not.toBe(0);
+    expect(report([{ ...artifact, expired: true }])).not.toBe(0);
+    expect(report([artifact])).toBe(0);
+    const text = readFileSync(summary, "utf8");
+    for (const value of [
+      "#252",
+      "b".repeat(40),
+      "https://example.com/example/repo/actions/runs/123",
+      digest,
+      "Main defines no short-address redirects",
+    ])
+      expect(text).toContain(value);
+    expect(readFileSync(output, "utf8")).toBe('artifact=42\nredirects=""\n');
+    writeFileSync(rules, "/packs /bags 302\n");
+    expect(report([artifact])).toBe(0);
+    expect(readFileSync(output, "utf8")).toContain('redirects="/packs /bags 302\\n"');
+  } finally {
+    dir.cleanup();
+  }
+});
+
+test("a failed preview Lighthouse collection fails the step", () => {
+  const step = job("preview.yml", "lighthouse").steps?.find((s) => s.run?.includes("lhci collect"));
+  if (!step) throw new Error("missing preview Lighthouse");
+  expect(step).not.toHaveProperty("continue-on-error");
+  const dir = tempDir();
+  try {
+    mkdirSync(join(dir.root, "node_modules/.bin"), { recursive: true });
+    writeFileSync(join(dir.root, "node_modules/.bin/lhci"), "#!/bin/sh\nexit 17\n", { mode: 0o755 });
+    expect(
+      runStep(step, dir.root, { ORIGIN: "https://example.org", GITHUB_STEP_SUMMARY: join(dir.root, "summary") }).status,
+    ).toBe(17);
+  } finally {
+    dir.cleanup();
+  }
 });
