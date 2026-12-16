@@ -3,7 +3,9 @@ model:
   brand: pioneer-carry
   label: A4U Sling 2.0
   family: A4U Sling
-  category: sling
+  category: crossbody
+  sub_styles: [sacoche]
+  category_reason: Pioneer names it a sling; it is a flat top-zip sacoche, ruled crossbody in docs/bag-types.md.
   carry_modes: [shoulder]
   use:
     - edc
