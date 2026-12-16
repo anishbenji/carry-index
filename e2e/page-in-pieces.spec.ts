@@ -8,7 +8,7 @@ const BAG = "/bags/aer-travel-pack-4-28l";
 
 const CUTS: readonly (readonly [name: string, after: RegExp, last: string, bag?: string])[] = [
   ["the price", /class="price">[^<]*<\/span><\/span>/, ".buy .price"],
-  ["the height line", /<span class="dim dh"[^>]*>/, ".v-fs .dh"],
+  ["the height line", /<span class="dim dh[^"]*"[^>]*>/, ".v-fs .dh"],
   ["the front drawing", /<img [^>]*-front\.svg\?v=[0-9a-f]{6}"[^>]*>/, '.v-fs img[src*="-front.svg?v="]'],
   ["the front view", /<span class="vlab"[^>]*>Front<\/span><\/div>/, ".v-fs .vw:first-child .vlab"],
   ["the side drawing", /<img [^>]*-side\.svg\?v=[0-9a-f]{6}"[^>]*>/, '.v-fs img[src*="-side.svg?v="]'],
