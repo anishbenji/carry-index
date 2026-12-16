@@ -12,6 +12,26 @@ when that release's production deploy step finished. A release that changes noth
 Changes merged since the last release are described in [docs/changes/](docs/changes/), one file per change, until
 the release that deploys them lists them here.
 
+## [2026.12.16.1] - 2026-12-16
+
+Deployed 05:50 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49682330028/attempts/1)).
+
+### Fixed
+
+- The home page's bag line-up and links, and a bag page's specs, description and drawings beside the photos,
+  stay in place as the page loads on a slow connection.
+
+## [2026.12.15.13] - 2026-12-15
+
+Deployed 22:34 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49597153985/attempts/1)).
+
+The release notes for 2026.12.15.10 to 2026.12.15.12 move into the changelog.
+
+### Added
+
+- The Graflyte fabric note lists the bags made in Graflyte, by maker, each linked to its page.
+- The UHMWPE fabric note links to the UHMWPE backpacks.
+
 ## [2026.12.15.12] - 2026-12-15
 
 Deployed 18:31 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49545871741/attempts/1)).
@@ -1765,7 +1785,9 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[Unreleased]: https://github.com/anishbenji/carry-index/compare/dc5dcfe...main
+[Unreleased]: https://github.com/anishbenji/carry-index/compare/da3587f...main
+[2026.12.16.1]: https://github.com/anishbenji/carry-index/compare/d638d72...da3587f
+[2026.12.15.13]: https://github.com/anishbenji/carry-index/compare/dc5dcfe...d638d72
 [2026.12.15.12]: https://github.com/anishbenji/carry-index/compare/d1d25be...dc5dcfe
 [2026.12.15.11]: https://github.com/anishbenji/carry-index/compare/d473994...d1d25be
 [2026.12.15.10]: https://github.com/anishbenji/carry-index/compare/c1f551d...d473994
