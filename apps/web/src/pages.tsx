@@ -22,7 +22,7 @@ import type { DrawingScales } from "./drawing-scale.ts";
 import { drawingBand, drawingScales } from "./drawing-scale.ts";
 import type { DrawingSet } from "./drawings.ts";
 
-import { fabricGrade, formatFabric } from "./format.ts";
+import { fabricGrade, formatCapacity, formatFabric, formatRange } from "./format.ts";
 import {
   BUILD_CLASSES,
   bagReferences,
@@ -161,6 +161,12 @@ export function Chart(props: { models: readonly PublicModel[]; backpacks?: boole
   const { width, left, right, top, bottom } = CHART_SIZE;
   const { height } = g;
   const leaders = labels.flatMap(({ model, leader }) => (leader ? [{ ...leader, model }] : []));
+  const multiVersion = new Set(props.models.filter((m) => m.builds.length > 1).map((m) => m.slug));
+  const plotW = width - right - left;
+  const plotH = height - bottom - top;
+  const yGridM = g.yTicks.map((t) => `M${left} ${t.at}h${plotW}`).join("");
+  const yGridI = g.yTicksLb.map((t) => `M${left} ${t.at}h${plotW}`).join("");
+  const xGrid = g.xTicks.map((t) => `M${t.at} ${top}v${plotH}`).join("");
   return (
     <svg
       viewBox={`0 0 ${width} ${height}`}
@@ -177,36 +183,34 @@ export function Chart(props: { models: readonly PublicModel[]; backpacks?: boole
         of one model share a mark where their volume and weight match. The comparison table has one row per bag. Each
         bag’s page lists its versions.
       </desc>
-      <For each={g.yTicks}>
-        {(t) => (
-          <>
-            <line class="grid u-m" x1={left} y1={t.at} x2={width - right} y2={t.at} />
-            <text class="tick u-m" x={left - 8} y={t.at + 4} text-anchor="end">
+      <path class="grid u-m" d={yGridM} />
+      <path class="grid u-i" d={yGridI} />
+      <path class="grid" d={xGrid} />
+      <g text-anchor="end" transform={`translate(${left - 8})`}>
+        <For each={g.yTicks}>
+          {(t) => (
+            <text class="tick u-m" y={t.at + 4}>
               {t.label}
             </text>
-          </>
-        )}
-      </For>
-      <For each={g.yTicksLb}>
-        {(t) => (
-          <>
-            <line class="grid u-i" x1={left} y1={t.at} x2={width - right} y2={t.at} />
-            <text class="tick u-i" x={left - 8} y={t.at + 4} text-anchor="end">
+          )}
+        </For>
+        <For each={g.yTicksLb}>
+          {(t) => (
+            <text class="tick u-i" y={t.at + 4}>
               {t.label}
             </text>
-          </>
-        )}
-      </For>
-      <For each={g.xTicks}>
-        {(t) => (
-          <>
-            <line class="grid" x1={t.at} y1={top} x2={t.at} y2={height - bottom} />
-            <text class="tick" x={t.at} y={height - bottom + 18} text-anchor="middle">
+          )}
+        </For>
+      </g>
+      <g text-anchor="middle" transform={`translate(0 ${height - bottom + 18})`}>
+        <For each={g.xTicks}>
+          {(t) => (
+            <text class="tick" x={t.at}>
               {t.label}
             </text>
-          </>
-        )}
-      </For>
+          )}
+        </For>
+      </g>
       {/* The plot box, for the density lines. A line's clip is set on its translated group, so the box is given
           relative to the origin. */}
       <clipPath id="chartPlot">
@@ -222,14 +226,24 @@ export function Chart(props: { models: readonly PublicModel[]; backpacks?: boole
             </g>
             <Show when={s.metric}>
               {(r) => (
-                <text class="ray-l u-m" x={r().lx} y={r().ly} text-anchor={r().anchor}>
+                <text
+                  class="ray-l u-m"
+                  x={r().lx}
+                  y={r().ly}
+                  text-anchor={r().anchor === "start" ? undefined : r().anchor}
+                >
                   {r().label}
                 </text>
               )}
             </Show>
             <Show when={s.imperial}>
               {(r) => (
-                <text class="ray-l u-i" x={r().lx} y={r().ly} text-anchor={r().anchor}>
+                <text
+                  class="ray-l u-i"
+                  x={r().lx}
+                  y={r().ly}
+                  text-anchor={r().anchor === "start" ? undefined : r().anchor}
+                >
                   {r().label}
                 </text>
               )}
@@ -265,6 +279,7 @@ export function Chart(props: { models: readonly PublicModel[]; backpacks?: boole
         {(d) => {
           const className = `${d.r >= 6 ? "dot" : "dot dot-2"} c-${d.c}`;
           const corner = (at: number) => Math.round((at - d.r) * 10) / 10;
+          const version = props.backpacks && multiVersion.has(d.model) ? d.v : undefined;
           return d.c === "ultralight" ? (
             <rect
               class={className}
@@ -273,23 +288,22 @@ export function Chart(props: { models: readonly PublicModel[]; backpacks?: boole
               width={2 * d.r}
               height={2 * d.r}
               data-m={d.model}
-              data-v={props.backpacks ? d.v : undefined}
+              data-v={version}
             />
           ) : (
-            <circle
-              class={className}
-              cx={d.x}
-              cy={d.y}
-              r={d.r}
-              data-m={d.model}
-              data-v={props.backpacks ? d.v : undefined}
-            />
+            <circle class={className} cx={d.x} cy={d.y} r={d.r} data-m={d.model} data-v={version} />
           );
         }}
       </For>
       <For each={labels}>
         {(label) => (
-          <text class="lbl" x={label.x} y={label.y} text-anchor={label.anchor} data-m={label.model}>
+          <text
+            class="lbl"
+            x={label.x}
+            y={label.y}
+            text-anchor={label.anchor === "start" ? undefined : label.anchor}
+            data-m={label.model}
+          >
             {label.text}
           </text>
         )}
@@ -370,9 +384,22 @@ function laptopRange(figures: readonly { value: number | null }[]): [number, num
   return sizes.length ? [Math.min(...sizes), Math.max(...sizes)] : null;
 }
 
-function ComparisonTable(props: { models: readonly PublicModel[]; caption: string }) {
+function ComparisonTable(props: { models: readonly PublicModel[]; caption: string; backpacks?: boolean }) {
   const rows = props.models.map((model) => ({ model, figures: comparisonRow(modelSummary(model)) }));
   const stats = comparisonExtrema(rows.map(({ figures }) => figures));
+  const currencies = [...new Set(rows.flatMap(({ figures: [, , prices] }) => prices.map(([, currency]) => currency)))];
+  // A deciding-grams note can appear under a filter only for a gram weight shared by two builds with different pounds.
+  const poundsByGrams = new Map<number, number>();
+  const possibleTies = new Set<number>();
+  for (const {
+    figures: [weights],
+  } of rows) {
+    for (const [grams, pounds] of weights) {
+      const seen = poundsByGrams.get(grams);
+      if (seen === undefined) poundsByGrams.set(grams, pounds);
+      else if (seen !== pounds) possibleTies.add(grams);
+    }
+  }
   return (
     <table data-sortable="">
       <caption id={TABLE_CAPTION_ID} class="sr-only">
@@ -427,17 +454,26 @@ function ComparisonTable(props: { models: readonly PublicModel[]; caption: strin
               labels.length === 1 && firstOpening !== undefined && !labels[0]?.unverified && !labels[0]?.ours;
             const openingKeys =
               firstOpening === undefined ? null : ([firstOpening, openings.at(-1) ?? firstOpening] as const);
+            const compact = props.backpacks === true;
+            const compareData = JSON.stringify([
+              weights.map(([grams, pounds]) => (possibleTies.has(grams) ? [grams, pounds] : [grams])),
+              rate[0] === rate[1] ? [rate[0]] : rate,
+              prices.map(([amount, currency]) => {
+                const idx = currencies.indexOf(currency);
+                return idx === 0 ? [amount] : [amount, idx];
+              }),
+            ]);
+            const capText =
+              keys.capacity[0] === keys.capacity[1]
+                ? formatCapacity(keys.capacity[0])
+                : formatRange(formatCapacity(keys.capacity[0]), formatCapacity(keys.capacity[1]));
             return (
               <tr
                 data-model={model.slug}
-                data-compare={JSON.stringify([
-                  weights.map(([grams, pounds]) => [grams, pounds]),
-                  rate,
-                  prices.map(([amount, currency]) => [amount, currency]),
-                ])}
-                data-maker={keys.maker}
-                data-collab={keys.collab}
-                data-class={keys.buildClass}
+                data-c={compareData}
+                data-maker={compact ? undefined : keys.maker}
+                data-collab={compact ? undefined : keys.collab}
+                data-class={compact ? undefined : keys.buildClass}
               >
                 <th scope="row" class="sticky" data-sort-value={s.count > 1 ? model.name : undefined}>
                   <a href={bagPath(model.slug)}>{model.name}</a>
@@ -446,21 +482,21 @@ function ComparisonTable(props: { models: readonly PublicModel[]; caption: strin
                   </Show>
                 </th>
                 <td>{keys.fabricSort}</td>
-                <td class="num" {...sortRange(keys.capacity)}>
-                  <VolumeSpread range={keys.capacity} />
+                <td class="num" {...(compact ? {} : sortRange(keys.capacity))}>
+                  {compact ? capText : <VolumeSpread range={keys.capacity} />}
                 </td>
-                <td class="num" data-mark-column="weight" {...sortRange(keys.weight)}>
-                  <WeightFigures weights={weights} global={stats} />
+                <td class="num" {...(compact ? {} : sortRange(keys.weight))}>
+                  <WeightFigures weights={weights} global={stats} possibleTies={possibleTies} />
                 </td>
-                <td class="num" data-mark-column="rate" {...sortRange(keys.gramsPerLitre)}>
+                <td class="num" {...(compact ? {} : sortRange(keys.gramsPerLitre))}>
                   <RateFigures range={rate} global={stats.rate} />
                 </td>
-                <td class="num price-cell" data-mark-column="price" {...sortRange(keys.price)}>
+                <td class="num price-cell" {...sortRange(keys.price)}>
                   <PriceFigures prices={prices} priced={s.priced} count={s.count} global={stats.price} />
                 </td>
                 <td data-sort-value={keys.maker === maker ? undefined : keys.maker}>{maker}</td>
                 <td>{CLASS_NAMES[model.buildClass]}</td>
-                <td class="num" {...sortRange(laptopRange(s.laptops))}>
+                <td class="num" {...(compact ? {} : sortRange(laptopRange(s.laptops)))}>
                   <For each={s.laptops}>
                     {({ value, versions }, i) => (
                       <>

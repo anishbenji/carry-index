@@ -344,17 +344,26 @@ function DimLabel(props: {
     <For each={same ? props.builds.slice(0, 1) : props.builds}>
       {(build, i) => (
         <Show when={build.dimensionsMm}>
-          {(dims) => (
-            <span data-bp={same ? undefined : pane(props.multi, i())}>
-              <LineStrut line={props.line} mm={dims()[props.dim]} />
-              <Length
-                mm={dims()[props.dim]}
-                converted={build.converted.dimensions}
-                imperial={inchesOf(build, props.dim)}
-              />
-              {props.dim === "depth" ? " deep" : undefined}
-            </span>
-          )}
+          {(dims) => {
+            const length = (
+              <>
+                <Length
+                  mm={dims()[props.dim]}
+                  converted={build.converted.dimensions}
+                  imperial={inchesOf(build, props.dim)}
+                />
+                {props.dim === "depth" ? " deep" : undefined}
+              </>
+            );
+            return same && !props.line ? (
+              length
+            ) : (
+              <span data-bp={same ? undefined : pane(props.multi, i())}>
+                <LineStrut line={props.line} mm={dims()[props.dim]} />
+                {length}
+              </span>
+            );
+          }}
         </Show>
       )}
     </For>
@@ -384,11 +393,7 @@ function bodyLine(
 
 /** The line itself, as long as the size it states (the CSP allows no inline style). */
 function LineStrut(props: { line: BodyLine | undefined; mm: number }) {
-  return (
-    <Show when={props.line}>
-      {(line) => <svg width={Math.round(props.mm * line().pxPerMm * 10) / 10} height="0" aria-hidden="true" />}
-    </Show>
-  );
+  return <Show when={props.line}>{(line) => <svg width={Math.round(props.mm * line().pxPerMm * 10) / 10} />}</Show>;
 }
 
 /** The line and its label are centred together, so a spacer on one side moves them by half its width. */
@@ -396,7 +401,7 @@ function LineSpacer(props: { line: BodyLine | undefined; side: 1 | -1 }) {
   const width = () => Math.round((props.line?.shiftPx ?? 0) * 2 * props.side);
   return (
     <Show when={width() > 0}>
-      <svg width={width()} height="0" aria-hidden="true" />
+      <svg width={width()} />
     </Show>
   );
 }
@@ -412,7 +417,7 @@ function RuleBody(props: { strutPx: number | undefined; children: JSX.Element })
       {(px) => (
         <span>
           <span>{props.children}</span>
-          <svg width="1" height={px()} aria-hidden="true" />
+          <svg height={px()} aria-hidden="true" />
         </span>
       )}
     </Show>
@@ -1019,8 +1024,8 @@ function Glance(props: { build: PublicBuild; rank?: BagRank | undefined }) {
   );
 }
 
-/** The card's data attributes carry the same sort values as the comparison table. */
-function cardAttributes(model: PublicModel) {
+/** The card's data attributes carry the sort keys its listing script reads (filtered lists use `data-t` instead of fabric/class/collab). */
+function cardAttributes(model: PublicModel, filtered?: boolean) {
   const keys = cardKeys(model);
   return {
     "data-model": model.slug,
@@ -1029,12 +1034,16 @@ function cardAttributes(model: PublicModel) {
     "data-capacity-l": keys.capacity[0],
     "data-capacity-max": keys.capacity[0] === keys.capacity[1] ? undefined : keys.capacity[1],
     "data-maker": keys.maker,
-    "data-collab": keys.collab,
-    "data-fabric": keys.fabric,
-    "data-fabric-sort": keys.fabricSort,
+    ...(filtered
+      ? {}
+      : {
+          "data-collab": keys.collab,
+          "data-fabric": keys.fabric,
+          "data-fabric-sort": keys.fabricSort,
+          "data-class": keys.buildClass,
+        }),
     "data-price": keys.price?.[0],
     "data-gpl": keys.gramsPerLitre[0],
-    "data-class": keys.buildClass,
   };
 }
 
@@ -1055,7 +1064,7 @@ export function Card(props: CardProps & { pxPerMm: number }) {
     <li
       class="card"
       id={`bag-${model.slug}`}
-      {...cardAttributes(model)}
+      {...cardAttributes(model, props.filtered)}
       data-t={props.filtered ? [entryTokens(model), tokens?.t].filter(Boolean).join(" ") : undefined}
       data-vol={props.filtered ? tokens?.vol : undefined}
       data-version={props.filtered ? only?.slug : undefined}
@@ -1098,12 +1107,17 @@ function ListingDrawingPanel(props: {
                             strutPx={props.heightPx}
                           />
                         </Show>
-                        <svg
-                          class="drawing-space"
-                          {...viewSize(drawing, listingViewHeight(props.drawing, key, props.heightPx))}
-                          viewBox={`0 0 ${drawing.width} ${drawing.height}`}
-                          aria-hidden="true"
-                        />
+                        {(() => {
+                          const size = viewSize(drawing, listingViewHeight(props.drawing, key, props.heightPx));
+                          return (
+                            <svg
+                              class="drawing-space"
+                              viewBox={key === "iso" ? `0 0 ${size.width} ${size.height}` : undefined}
+                              {...size}
+                              aria-hidden="true"
+                            />
+                          );
+                        })()}
                         <View
                           drawing={drawing}
                           heightPx={listingViewHeight(props.drawing, key, props.heightPx)}
@@ -1200,19 +1214,17 @@ function CardHead(props: { model: PublicModel; bag?: boolean }) {
 function CardHeading(props: { model: PublicModel; bag?: boolean }) {
   const model = props.model;
   return (
-    <div>
-      <h3>
-        <span class="brand">
-          {props.bag ? "" : `${makerLine(model)} · `}
-          {CLASS_NAMES[model.buildClass]}
-        </span>{" "}
-        <Show when={!props.bag} fallback={model.name}>
-          <a class="card-link" href={bagPath(model.slug)}>
-            {model.name}
-          </a>
-        </Show>
-      </h3>
-    </div>
+    <h3>
+      <span class="brand">
+        {props.bag ? "" : `${makerLine(model)} · `}
+        {CLASS_NAMES[model.buildClass]}
+      </span>{" "}
+      <Show when={!props.bag} fallback={model.name}>
+        <a class="card-link" href={bagPath(model.slug)}>
+          {model.name}
+        </a>
+      </Show>
+    </h3>
   );
 }
 

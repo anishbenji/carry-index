@@ -1,38 +1,52 @@
 import type { ComparisonInputs } from "../comparison-marks.ts";
 import { comparisonExtrema, markGlyph, markLabel, marksFor, primaryMark } from "../comparison-marks.ts";
 
-type MarkColumn = "weight" | "rate" | "price";
+/** Metric numbers in a table cell or figure, ignoring thousand separators. */
+export const metricNums = (el: Element): string[] => {
+  const unit = el.querySelector<HTMLElement>("[data-unit]");
+  return (
+    ((unit ? (unit.dataset.m ?? unit.textContent) : (el.querySelector(".u-m:not(.cv)") ?? el).textContent) ?? "")
+      .replace(/[\u202f,]/g, "")
+      .match(/\d+(?:\.\d+)?/g) ?? []
+  );
+};
 
 /** Only the marks and their dependent notes change. The server renders every measurement. */
 export function updateComparisonMarks(table: HTMLTableElement): void {
-  const rows = [...table.querySelectorAll<HTMLTableRowElement>("tbody tr[data-compare]:not([hidden])")];
-  const extrema = comparisonExtrema(rows.map((row) => JSON.parse(row.dataset.compare as string) as ComparisonInputs));
+  const rows = [...table.querySelectorAll<HTMLTableRowElement>("tbody tr[data-c]:not([hidden])")];
+  const extrema = comparisonExtrema(rows.map((row) => JSON.parse(row.dataset.c as string) as ComparisonInputs));
+  const ranges = [extrema.weight, extrema.rate, extrema.price] as const;
   const doc = table.ownerDocument;
   const key = doc.querySelector("[data-mark-price-key]");
   if (key) {
     (key.firstChild as Node).textContent = extrema.price ? ", " : " and ";
     (key.lastChild as Node).textContent = extrema.price ? " and Price" : "";
   }
+  const span = (cls: string, text: string) => {
+    const el = doc.createElement("span");
+    el.className = cls;
+    el.textContent = text;
+    return el;
+  };
 
   for (const row of rows) {
-    for (const cell of row.querySelectorAll<HTMLElement>("[data-mark-column]")) {
-      const range = extrema[cell.dataset.markColumn as MarkColumn];
-      for (const figure of cell.querySelectorAll<HTMLElement>("[data-mark-values]")) {
-        const marks = marksFor((figure.dataset.markValues as string).split(",").map(Number), range);
+    for (let i = 0; i < 3; i++) {
+      const cell = row.children[i + 3];
+      if (!cell) continue;
+      for (const figure of cell.querySelectorAll<HTMLElement>(".figure")) {
+        const values = (figure.dataset.markValues ? figure.dataset.markValues.split(",") : metricNums(figure)).map(
+          Number,
+        );
+        const marks = marksFor(values, ranges[i]);
         const primary = primaryMark(marks);
         figure.className = primary ? `figure ${primary}` : "figure";
         for (const node of figure.querySelectorAll(".mk, .vh")) node.remove();
         const before = figure.firstChild;
         for (const mark of marks) {
-          const glyph = doc.createElement("span");
-          glyph.className = primary === mark ? "mk" : `mk ${mark}`;
+          const glyph = span(primary === mark ? "mk" : `mk ${mark}`, markGlyph(mark));
           glyph.ariaHidden = "true";
-          glyph.textContent = markGlyph(mark);
           figure.insertBefore(glyph, before);
-          const label = doc.createElement("span");
-          label.className = "vh";
-          label.textContent = markLabel(mark);
-          figure.append(label);
+          figure.append(span("vh", markLabel(mark)));
         }
         figure.closest("[data-mark-interior]")?.toggleAttribute("hidden", !primary);
 
