@@ -422,11 +422,12 @@ export function usesUnits(body: string): boolean {
 }
 
 /**
- * Whether a page's body holds what the listing island works on: the list of builds or a sortable table. Only such a
- * page takes the listing's boot snippet, which loads `listing-controls`.
+ * Whether a page's body holds a listing: the list of builds, the backpack cards or a sortable table. Only such a page
+ * takes the listing's boot snippet, which loads `listing-controls`: it fetches the first card's drawings first. A page of
+ * backpack cards past 30 bags has no table: the comparison has a page of its own.
  */
 export function hasListingSurface(body: string): boolean {
-  return /\sdata-list="builds"|<table\s[^>]*\bdata-sortable\b/.test(body);
+  return /\sdata-list="builds"|\sdata-facet-list="backpacks"|<table\s[^>]*\bdata-sortable\b/.test(body);
 }
 
 export interface LargerSheetSelector {
