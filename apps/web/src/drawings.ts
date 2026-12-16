@@ -118,7 +118,7 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
   },
   dfly: {
     side: [13.5, 886.5, [1483, 247, 691, 927]],
-    front: [132.5, 1106, [317, 52, 690, 1114]],
+    front: [20.5, 994, [317, 164, 690, 1002]],
     back: [98, 879, [416, 1365, 600, 961]],
   },
   dfly36: {
