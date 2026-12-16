@@ -102,7 +102,7 @@ export function sayBuild(input: HTMLInputElement): void {
     return el?.parentElement?.querySelector(".unv") ? `${value} unverified` : value;
   };
   const name = input.closest("label")?.textContent?.trim();
-  const weight = figure(pane(".bp")?.querySelector('[data-unit="g"]'));
+  const weight = figure(pane(".card-info > .bp")?.querySelector('[data-unit="g"]'));
   const price = figure(pane(".buy")?.querySelector(".price"));
   const parts: string[] = [];
   if (name && weight) parts.push(`${name} weighs ${weight}.`);

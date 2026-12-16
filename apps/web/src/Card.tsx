@@ -1216,7 +1216,6 @@ function statementSections(statements: PublicModel["makerSays"], builds: readonl
         lines: group.lines.map((said) => ({ said, bp: undefined })),
       }));
   }
-  // Share common lines and their citations across all panes.
   const lines = statements.flatMap((said) => {
     const panes = versions.filter((group) => group.lines.includes(said));
     const targets: (string | undefined)[] =
