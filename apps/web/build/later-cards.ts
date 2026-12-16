@@ -43,7 +43,8 @@ export const LATER_CSS =
   "@media screen{[data-js] [data-later]>.card:not([data-model]){contain:size}}@media print{[data-later-load]{display:none}}.sheet::before{overflow-anchor:none}.dir-count .controls{margin:-.75rem 0}" +
   "[data-pages]{display:flex;flex-wrap:wrap;align-items:center;margin:1rem 0;border-block:1px solid var(--l);padding:.5rem 0}" +
   "[data-pages] a{padding:.5rem .75rem;border-inline-start:1px solid var(--l)}[data-pages] a:first-child,[data-pages] #table{border:0}" +
-  "[data-pages] [aria-current]{font-weight:750;text-decoration:none;background:var(--f)}[data-pages] #table{margin-left:auto}";
+  "[data-pages] [aria-current]{font-weight:750;text-decoration:none;background:var(--f)}[data-pages] #table{margin-left:auto}" +
+  "[data-js] [data-other]{display:none}";
 
 const VOID = new Set(["img", "input", "br"]);
 const ENTITIES: Readonly<Record<string, string>> = { amp: "&", lt: "<", gt: ">", quot: '"' };

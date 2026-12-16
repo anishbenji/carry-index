@@ -238,6 +238,10 @@ describe("the page of a large list", () => {
       ).toEqual(away);
       if (i > 0) expect(html).toContain(`<link rel="canonical" href="https://carryjournal.com/${path}">`);
       expect(root.querySelector("[data-other]")?.getAttribute("aria-label")).toBe("Backpacks on other pages");
+      expect([...root.querySelectorAll("[data-pages] a:not(#table)")].map((el) => el.textContent?.trim())).toEqual(
+        sizes.map((_, n) => `Page ${n + 1}`),
+      );
+      expect(root.querySelector("[data-pages] [aria-current=page]")?.textContent?.trim()).toBe(`Page ${i + 1}`);
       expect(root.querySelector("[data-other] a")?.textContent).toContain(models[i === 0 ? 20 : 0]?.brand);
     });
   });
