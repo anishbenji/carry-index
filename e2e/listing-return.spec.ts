@@ -7,8 +7,14 @@ test.use({ launchOptions: { args: ["--font-render-hinting=none"] } });
 const LISTING = "/uhmwpe-backpacks";
 const ABOUT = "/about";
 
-const frames = (page: Page) =>
-  page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+declare global {
+  interface Window {
+    listingStep<T>(step: string, wait: Promise<T>, card?: Element, trackScroll?: boolean): Promise<T>;
+    listingFrames(step: string, count: number): Promise<void>;
+  }
+}
+
+const frames = (page: Page, step: string) => page.evaluate((step) => window.listingFrames(step, 2), step);
 
 async function place(page: Page): Promise<{ id: string; top: number; y: number }> {
   let kept = { id: "", top: Number.NaN, y: Number.NaN };
@@ -33,6 +39,43 @@ async function open(page: Page, width: number, height = width < 700 ? 780 : 900)
   await page.goto(ABOUT, { waitUntil: "load" });
   await page.evaluate(() => document.fonts.load("400 16px Archivo"));
   await page.addInitScript(() => {
+    window.listingStep = async (step, wait, card, trackScroll) => {
+      const timeout = Promise.withResolvers<never>();
+      const stalled = () =>
+        new Error(
+          `${step} stalled for 2 s: scrollY=${scrollY}` +
+            (card ? `, ${card.id} top=${card.getBoundingClientRect().top}` : "") +
+            `, visibilityState=${document.visibilityState}, hasFocus=${document.hasFocus()}`,
+        );
+      const fail = () => timeout.reject(stalled());
+      let timer = window.setTimeout(fail, 2000);
+      const arm = () => {
+        clearTimeout(timer);
+        timer = window.setTimeout(fail, 2000);
+      };
+      // A single continuous gesture can take longer than two seconds while still moving.
+      if (trackScroll) document.addEventListener("scroll", arm);
+      try {
+        return await Promise.race([wait, timeout.promise]);
+      } finally {
+        clearTimeout(timer);
+        document.removeEventListener("scroll", arm);
+      }
+    };
+    window.listingFrames = (step, count) =>
+      window.listingStep(
+        step,
+        new Promise<void>((done) => {
+          const frame = () => (count-- > 0 ? requestAnimationFrame(frame) : done());
+          frame();
+        }),
+      );
+    const report = (error: Error) => console.error(error.message);
+    // The boot script waits for a frame before importing controls on a visible page.
+    addEventListener("load", () => {
+      if (!document.hidden && document.querySelector('[data-controls="prefs"][hidden]'))
+        window.listingFrames("controlsRun before import", 1).catch(report);
+    });
     const shifts: number[] = [];
     Object.assign(window, { shifts });
     new PerformanceObserver((list) => {
@@ -41,9 +84,7 @@ async function open(page: Page, width: number, height = width < 700 ? 780 : 900)
     new MutationObserver((_, observer) => {
       if (!document.querySelector('[data-controls="prefs"]:not([hidden])')) return;
       observer.disconnect();
-      let left = 6;
-      const frame = () => (left-- > 0 ? requestAnimationFrame(frame) : console.log("controls ran", scrollY));
-      frame();
+      window.listingFrames("controlsRun (6 frames)", 6).then(() => console.log("controls ran", scrollY), report);
     }).observe(document, { subtree: true, attributes: true, attributeFilter: ["hidden"] });
   });
   const ran = controlsRun(page);
@@ -52,7 +93,8 @@ async function open(page: Page, width: number, height = width < 700 ? 780 : 900)
 }
 
 const controlsRun = async (page: Page): Promise<number> => {
-  const message = await page.waitForEvent("console", (found) => found.text().startsWith("controls ran"));
+  const message = await page.waitForEvent("console", (found) => /^(controls ran|controlsRun )/.test(found.text()));
+  if (message.type() === "error") throw new Error(message.text());
   return Number(message.text().split(" ").at(-1));
 };
 
@@ -60,12 +102,16 @@ const readTo = (page: Page, nth: number) =>
   page.evaluate(async (nth) => {
     const card = document.querySelectorAll("#packs .card:not([hidden])")[nth];
     if (!card) throw new Error(`Missing visible card at index ${nth}`);
-    // Each step must let Chromium draw the intervening cards before the next scroll.
+    let step = 0;
     while (card.getBoundingClientRect().top > 150) {
       const y = scrollY;
       scrollBy({ top: 500, behavior: "instant" });
       if (scrollY <= y) throw new Error(`Scroll stopped at ${y} before reaching ${card.id}`);
-      await new Promise<void>((done) => document.addEventListener("scrollend", () => done(), { once: true }));
+      await window.listingStep(
+        `readTo scrollend step ${++step}`,
+        new Promise<void>((done) => document.addEventListener("scrollend", () => done(), { once: true })),
+        card,
+      );
     }
   }, nth);
 
@@ -109,12 +155,12 @@ const ways = {
   "a unit switch": async (page: Page) => {
     await readTo(page, 15);
     await page.evaluate(() => document.querySelector<HTMLElement>('[data-units-set="imperial"]')?.click());
-    await frames(page);
+    await frames(page, "after unit switch");
   },
   "a resize": async (page: Page, width: number) => {
     await readTo(page, 15);
     await page.setViewportSize({ width: width < 700 ? 700 : 900, height: 800 });
-    await frames(page);
+    await frames(page, "after resize");
   },
   "a filter": async (page: Page) => {
     await page.locator("[data-filter-class]").first().click();
@@ -152,10 +198,10 @@ for (const width of [390, 1280]) {
     await readTo(page, 12);
     const before = await place(page);
     await page.evaluate(() => document.querySelector<HTMLElement>('.jump a[href="#table"]')?.click());
-    await frames(page);
+    await frames(page, "after jump to #table");
     for (let i = 0; i < 4; i++) {
       await page.evaluate(() => scrollBy(0, -500));
-      await frames(page);
+      await frames(page, `after jump scroll ${i + 1}`);
     }
     const after = await place(page);
     expect(Math.abs(after.y - before.y)).toBeGreaterThan(500);
@@ -268,7 +314,7 @@ for (const [width, height] of [
     const release = await holdControls(page);
     const ran = controlsRun(page);
     await page.goto(LISTING, { waitUntil: "load" });
-    await frames(page);
+    await frames(page, "before releasing controls");
     release();
     await ran;
     // Wait 400 ms so the 200 ms post-controls place-save timer has already fired.
@@ -278,11 +324,19 @@ for (const [width, height] of [
       return Math.round((card?.getBoundingClientRect().top ?? 0) + scrollY);
     });
     const session = await page.context().newCDPSession(page);
-    const ends = page.evaluate(
-      () => new Promise<number>((done) => addEventListener("scrollend", () => done(scrollY), { once: true })),
+    const ends = page.evaluate(() =>
+      window.listingStep(
+        "unbroken scrollend",
+        new Promise<number>((done) => addEventListener("scrollend", () => done(scrollY), { once: true })),
+        document.querySelectorAll("#packs .card")[10],
+        true,
+      ),
     );
-    await session.send("Input.synthesizeScrollGesture", { x: 200, y: 400, yDistance: -top, speed: 8000 });
-    expect(await ends, "the first scroll to end is the whole one").toBeGreaterThan(top * 0.9);
+    const [end] = await Promise.all([
+      ends,
+      session.send("Input.synthesizeScrollGesture", { x: 200, y: 400, yDistance: -top, speed: 8000 }),
+    ]);
+    expect(end, "the first scroll to end is the whole one").toBeGreaterThan(top * 0.9);
     const left = await place(page);
     expect(left.id).toMatch(/^bag-/);
     await leaveAndReturn(page, "Back");

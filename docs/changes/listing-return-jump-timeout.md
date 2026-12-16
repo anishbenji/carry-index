@@ -1,1 +1,1 @@
-No change to the site. The browser tests for returning to a backpack list now wait for each scroll to finish as they move down the list.
+No change to the site. If a listing-return test stalls while waiting for a frame or a scroll, it now reports the step, scroll position, page visibility and focus, and the target card’s position when applicable.
