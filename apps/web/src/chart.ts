@@ -381,6 +381,33 @@ interface Box {
 
 const hit = (a: Box, b: Box): boolean => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
+/** Half the leader's 1-unit stroke (listing.css), so a name clears the painted line, not just its centre. */
+const LEADER_CLEARANCE = 0.5;
+
+/** Whether the segment passes through the box grown by `pad` on every side (Liang–Barsky clipping). */
+export function segmentHits(s: Segment, b: Box, pad = LEADER_CLEARANCE): boolean {
+  const dx = s.x2 - s.x1;
+  const dy = s.y2 - s.y1;
+  let enter = 0;
+  let leave = 1;
+  for (const [p, q] of [
+    [-dx, s.x1 - (b.x - pad)],
+    [dx, b.x + b.w + pad - s.x1],
+    [-dy, s.y1 - (b.y - pad)],
+    [dy, b.y + b.h + pad - s.y1],
+  ] as const) {
+    if (p === 0) {
+      if (q <= 0) return false;
+      continue;
+    }
+    const t = q / p;
+    if (p < 0) enter = Math.max(enter, t);
+    else leave = Math.min(leave, t);
+    if (enter >= leave) return false;
+  }
+  return true;
+}
+
 /** Reserve the wider names first, with a stable tie break independent of listing order.
  * Both sets of ray captions need clearance because changing units never moves the bags. */
 export function placeNames(
@@ -400,7 +427,7 @@ export function placeNames(
     ),
   ];
   // A leader leaves its dot's reserved box, so placed leaders and placed names are kept apart both ways.
-  const leaders: Box[] = [];
+  const leaders: Segment[] = [];
   const labelBoxes: Box[] = [];
   const order = names
     .map((name, index) => ({ ...name, index }))
@@ -425,16 +452,14 @@ export function placeNames(
               continue;
             const label: LabelSpec = { text, x, y, anchor: side === 1 ? "start" : "end" };
             const leader = leaderLine(dot, label);
-            const line = leader && {
-              x: Math.min(leader.x1, leader.x2),
-              y: Math.min(leader.y1, leader.y2),
-              w: Math.abs(leader.x2 - leader.x1),
-              h: Math.abs(leader.y2 - leader.y1),
-            };
-            if (leaders.some((b) => hit(box, b)) || (line && labelBoxes.some((b) => hit(line, b)))) continue;
+            if (
+              leaders.some((line) => segmentHits(line, box)) ||
+              (leader && labelBoxes.some((other) => segmentHits(leader, other)))
+            )
+              continue;
             occupied.push(box);
             labelBoxes.push(box);
-            if (line) leaders.push(line);
+            if (leader) leaders.push(leader);
             return { ...label, model, box, leader };
           }
         }
