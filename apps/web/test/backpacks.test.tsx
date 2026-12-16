@@ -5,7 +5,9 @@ import { checkBackpacksPage } from "../build/backpack-size.ts";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { chartGeometry, chartLayout, chartPoints, chartSlotCss } from "../src/chart.ts";
 import { Chart } from "../src/pages.tsx";
+import { applyUnits } from "../src/scripts/controls-dom.ts";
 import { initDirectory } from "../src/scripts/directory-dom.ts";
+import { initListing } from "../src/scripts/listing-dom.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
 const base = CATALOGUE.models[0] as PublicModel;
@@ -222,6 +224,154 @@ describe("backpack listing", () => {
       "Weights and prices cover UHMWPE versions only.",
     );
     clear();
+  });
+
+  it("sorts compact table columns and recomputes marks and deciding-grams notes across units", () => {
+    const tied = [
+      {
+        ...base,
+        slug: "pack-a",
+        name: "Pack A",
+        builds: [
+          {
+            ...build,
+            slug: "a-v1",
+            capacityLitres: 20,
+            weightGrams: 520,
+            gramsPerLitre: 26,
+            imperialWeight: { pounds: 1.13, asPrinted: null, converted: false },
+            listPrice: { amount: 200, currency: "USD" },
+            laptopInches: 14,
+            opening: "Top-loading",
+            openingSource: null,
+          },
+        ],
+      },
+      {
+        ...base,
+        slug: "pack-b",
+        name: "Pack B",
+        builds: [
+          {
+            ...build,
+            slug: "b-v1",
+            capacityLitres: 30,
+            weightGrams: 520,
+            gramsPerLitre: 17.3,
+            imperialWeight: { pounds: 1.15, asPrinted: null, converted: true },
+            listPrice: { amount: 350, currency: "USD" },
+            laptopInches: 16,
+            opening: "Clamshell",
+          },
+        ],
+      },
+      {
+        ...base,
+        slug: "pack-c",
+        name: "Pack C",
+        builds: [
+          {
+            ...build,
+            slug: "c-v1",
+            capacityLitres: 25,
+            weightGrams: 900,
+            gramsPerLitre: 36,
+            imperialWeight: { pounds: 1.98, asPrinted: null, converted: true },
+            listPrice: null,
+            laptopInches: null,
+            opening: null,
+          },
+        ],
+      },
+    ] satisfies PublicModel[];
+    const dispose = render(() => <BackpacksPage models={tied} drawings={{}} />, document.body);
+    initListing(document);
+    const slugs = () => [...document.querySelectorAll("#table tbody tr")].map((tr) => tr.getAttribute("data-model"));
+    const clickSort = (key: string) =>
+      document.querySelector<HTMLButtonElement>(`#table th[data-sort-key="${key}"] button`)?.click();
+
+    // Verify sorting without redundant data-sort-value attributes in imperial too.
+    applyUnits(document, "imperial");
+    clickSort("capacity");
+    expect(slugs()).toEqual(["pack-a", "pack-c", "pack-b"]);
+    clickSort("capacity");
+    expect(slugs()).toEqual(["pack-b", "pack-c", "pack-a"]);
+    clickSort("price");
+    expect(slugs()).toEqual(["pack-a", "pack-b", "pack-c"]);
+    clickSort("laptop");
+    expect(slugs()).toEqual(["pack-a", "pack-b", "pack-c"]);
+    clickSort("opening");
+    expect(slugs()).toEqual(["pack-b", "pack-a", "pack-c"]);
+    clickSort("gpl");
+    expect(slugs()).toEqual(["pack-c", "pack-a", "pack-b"]);
+    clickSort("gpl");
+    expect(slugs()).toEqual(["pack-b", "pack-a", "pack-c"]);
+    applyUnits(document, "metric");
+    clickSort("weight");
+    expect(slugs()).toEqual(["pack-a", "pack-b", "pack-c"]);
+    applyUnits(document, "imperial");
+
+    // Initially pack-a and pack-b tie at 520 g with different pounds (1.13 vs 1.15), so both carry deciding-grams notes.
+    expect(document.querySelectorAll("#table .deciding-grams")).toHaveLength(2);
+    // Hide pack-a so pack-b is no longer tied; marks and deciding-grams update.
+    const rowA = document.querySelector<HTMLElement>('#table tbody tr[data-model="pack-a"]');
+    if (rowA) rowA.hidden = true;
+    document.querySelector("#table table")?.dispatchEvent(new Event("comparison-filter", { bubbles: true }));
+    expect(document.querySelectorAll("#table tbody tr:not([hidden]) .deciding-grams")).toHaveLength(0);
+    // Restore pack-a; deciding-grams notes return.
+    if (rowA) rowA.hidden = false;
+    document.querySelector("#table table")?.dispatchEvent(new Event("comparison-filter", { bubbles: true }));
+    expect(document.querySelectorAll("#table .deciding-grams")).toHaveLength(2);
+    applyUnits(document, "metric");
+    dispose();
+  });
+
+  it("sorts and marks prices that differ only below displayed precision (e.g. KWD 19.991 vs 19.994)", () => {
+    const kwdBags = [
+      {
+        ...base,
+        slug: "kwd-high",
+        name: "KWD High",
+        builds: [
+          {
+            ...build,
+            slug: "kwd-high-v1",
+            listPrice: { amount: 19.994, currency: "KWD" },
+          },
+        ],
+      },
+      {
+        ...base,
+        slug: "kwd-low",
+        name: "KWD Low",
+        builds: [
+          {
+            ...build,
+            slug: "kwd-low-v1",
+            listPrice: { amount: 19.991, currency: "KWD" },
+          },
+        ],
+      },
+    ] satisfies PublicModel[];
+    const doc = document.implementation.createHTMLDocument();
+    const dispose = render(() => <BackpacksPage models={kwdBags} drawings={{}} />, doc.body);
+    initListing(doc);
+    const slugs = () => [...doc.querySelectorAll("#table tbody tr")].map((tr) => tr.getAttribute("data-model"));
+    const priceBtn = doc.querySelector<HTMLButtonElement>('#table th[data-sort-key="price"] button');
+    expect(priceBtn).not.toBeNull();
+
+    // Both print "KWD 19.99", yet exact values still sort and mark cleanly.
+    priceBtn?.click();
+    expect(slugs()).toEqual(["kwd-low", "kwd-high"]);
+    priceBtn?.click();
+    expect(slugs()).toEqual(["kwd-high", "kwd-low"]);
+
+    doc.querySelector("#table table")?.dispatchEvent(new Event("comparison-filter", { bubbles: true }));
+    const lowPrice = doc.querySelector('#table tbody tr[data-model="kwd-low"] td.price-cell');
+    const highPrice = doc.querySelector('#table tbody tr[data-model="kwd-high"] td.price-cell');
+    expect(lowPrice?.querySelector(".figure.best .mk")?.textContent).toBe("●");
+    expect(highPrice?.querySelector(".figure.worst .mk")?.textContent).toBe("○");
+    dispose();
   });
 
   it.each([20, 21])("keeps the card anchors at %i models and limits the hero jumps", (count) => {

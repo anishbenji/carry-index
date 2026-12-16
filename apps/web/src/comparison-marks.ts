@@ -16,9 +16,9 @@ export type ComparisonRow = readonly [weights: Weights, rate: Range, prices: rea
 
 /** The numeric figures and currencies needed to rerank a row in the browser. */
 export type ComparisonInputs = readonly [
-  weights: readonly (readonly [grams: number, pounds: number, ...unknown[]])[],
-  rate: Range,
-  prices: readonly (readonly [amount: number, currency: string, ...unknown[]])[],
+  weights: readonly (readonly [grams: number, pounds?: number, ...unknown[]])[],
+  rate: readonly number[],
+  prices: readonly (readonly [amount: number, currency?: string | number, ...unknown[]])[],
 ];
 
 export interface Figure {
@@ -44,7 +44,7 @@ export function marksFor(values: readonly number[], range?: Range): Mark[] {
 
 /** Extrema use whole-row ranges, even where one version made the row match the filter. */
 export function comparisonExtrema(rows: readonly ComparisonInputs[]) {
-  const poundsAtWeight = new Map<number, number>();
+  const poundsAtWeight = new Map<number, number | undefined>();
   const tied = new Set<number>();
   const prices = rows.flatMap(([, , prices]) => prices);
   const currencies = new Set(prices.map(([, currency]) => currency));

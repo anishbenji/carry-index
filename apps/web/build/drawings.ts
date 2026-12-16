@@ -914,7 +914,7 @@ export function loadDrawings(
   return { sets, files, sources: [...sources], iso };
 }
 
-/** Reserve the source aspect before loading, and align rounded widths to the side's actual body base. */
+/** Reserve the perspective aspect before loading, and align rounded widths to the side's actual body base. */
 export function listingGeometryCss(
   models: readonly PublicModel[],
   sets: Readonly<Record<string, DrawingSet>>,
@@ -925,11 +925,8 @@ export function listingGeometryCss(
     .flatMap((model) => {
       const set = sets[model.slug];
       if (!set) return [];
-      const prefix = `[data-model="${model.slug}"] .listing-draw`;
+      const prefix = `[data-model="${model.slug}"] .draw`;
       const views = drawingViews(set);
-      const ratios = views
-        .map(([key, view]) => `--${viewKey(key)}a:${Math.round((view.width / view.height) * 1e4) / 1e4}`)
-        .join(";");
       const factor = scales[drawingBand(model)]?.pxPerMm ?? 0;
       const height =
         Math.round((modelSummary(model).versions[0]?.dimensionsMm?.height ?? 0) * factor) || unscaledDrawingHeight(set);
@@ -937,7 +934,14 @@ export function listingGeometryCss(
       const boxes = BODY_BOXES[DRAWINGS[model.slug] ?? ""];
       const paintedHeight = (view: DrawingSet["side"]) => viewSize(view, height).height;
       const sideHeight = paintedHeight(set.side);
-      const declarations = [`--ht:${Math.round(sideHeight * 100) / 100}px`, `--foot:${bodyFoot(model.slug, set)}%`];
+      const declarations: string[] = [];
+      for (const [key, view] of views) {
+        // Front, side, back and iso carry their aspect ratio on the element (width/height, plus viewBox on iso's
+        // spacer); only custom extra views need an explicit aspect ratio in CSS.
+        if (!["front", "side", "back", "iso"].includes(key))
+          declarations.push(`--${viewKey(key)}a:${Math.round((view.width / view.height) * 1e4) / 1e4}`);
+      }
+      declarations.push(`--ht:${Math.round(sideHeight * 100) / 100}px`, `--foot:${bodyFoot(model.slug, set)}%`);
       const lead = pairLead(set, height);
       if (lead) declarations.push(`--lead:${lead}rem`);
       for (const [key, view] of views) {
@@ -952,7 +956,7 @@ export function listingGeometryCss(
         const hang = Math.round(drop * paintedHeight(view));
         if (key === "back" && hang > 0) declarations.push(`--hang:${hang}px`);
       }
-      rules.push(`${prefix}{${ratios};${declarations.join(";")}}`);
+      rules.push(`${prefix}{${declarations.join(";")}}`);
       // The back's line stands in the back's image; its own foot only where the front's would set it half a pixel off.
       const backFoot = set.back ? bodyFoot(model.slug, set, "back") : 0;
       const off = set.back ? (Math.abs(backFoot - bodyFoot(model.slug, set)) / 100) * paintedHeight(set.back) : 0;

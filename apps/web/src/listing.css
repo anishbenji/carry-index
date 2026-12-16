@@ -23,112 +23,76 @@
   --u: rgb(112, 83, 166);
 }
 .chart .r60 {
-  --y: rgb(178, 58, 40);
+  --y: var(--r60, rgb(178, 58, 40));
 }
 .chart .r55 {
-  --y: rgb(188, 80, 48);
+  --y: var(--r55, rgb(188, 80, 48));
 }
 .chart .r50 {
-  --y: rgb(196, 108, 55);
+  --y: var(--r50, rgb(196, 108, 55));
 }
 .chart .r45 {
-  --y: rgb(193, 133, 60);
+  --y: var(--r45, rgb(193, 133, 60));
 }
 .chart .r40 {
-  --y: rgb(164, 142, 59);
+  --y: var(--r40, rgb(164, 142, 59));
 }
 .chart .r35 {
-  --y: rgb(124, 156, 77);
+  --y: var(--r35, rgb(124, 156, 77));
 }
 .chart .r30 {
-  --y: rgb(92, 148, 90);
+  --y: var(--r30, rgb(92, 148, 90));
 }
 .chart .r25 {
-  --y: rgb(63, 143, 99);
+  --y: var(--r25, rgb(63, 143, 99));
 }
 .chart .r20 {
-  --y: rgb(46, 138, 112);
+  --y: var(--r20, rgb(46, 138, 112));
 }
 .chart .r15 {
-  --y: rgb(27, 131, 120);
+  --y: var(--r15, rgb(27, 131, 120));
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --ro: 0.8;
-    .chart .r60 {
-      --y: rgb(232, 112, 92);
-    }
-    .chart .r55 {
-      --y: rgb(236, 129, 96);
-    }
-    .chart .r50 {
-      --y: rgb(238, 148, 102);
-    }
-    .chart .r45 {
-      --y: rgb(232, 168, 99);
-    }
-    .chart .r40 {
-      --y: rgb(217, 188, 99);
-    }
-    .chart .r35 {
-      --y: rgb(169, 198, 111);
-    }
-    .chart .r30 {
-      --y: rgb(134, 194, 127);
-    }
-    .chart .r25 {
-      --y: rgb(103, 188, 140);
-    }
-    .chart .r20 {
-      --y: rgb(82, 183, 154);
-    }
-    .chart .r15 {
-      --y: rgb(69, 176, 164);
-    }
+    --r60: rgb(232, 112, 92);
+    --r55: rgb(236, 129, 96);
+    --r50: rgb(238, 148, 102);
+    --r45: rgb(232, 168, 99);
+    --r40: rgb(217, 188, 99);
+    --r35: rgb(169, 198, 111);
+    --r30: rgb(134, 194, 127);
+    --r25: rgb(103, 188, 140);
+    --r20: rgb(82, 183, 154);
+    --r15: rgb(69, 176, 164);
     --fabric: #070a0e;
     --u: rgb(179, 154, 230);
   }
 }
 :root[data-theme="dark"] {
-  .chart .r60 {
-    --y: rgb(232, 112, 92);
-  }
-  .chart .r55 {
-    --y: rgb(236, 129, 96);
-  }
-  .chart .r50 {
-    --y: rgb(238, 148, 102);
-  }
-  .chart .r45 {
-    --y: rgb(232, 168, 99);
-  }
-  .chart .r40 {
-    --y: rgb(217, 188, 99);
-  }
-  .chart .r35 {
-    --y: rgb(169, 198, 111);
-  }
-  .chart .r30 {
-    --y: rgb(134, 194, 127);
-  }
-  .chart .r25 {
-    --y: rgb(103, 188, 140);
-  }
-  .chart .r20 {
-    --y: rgb(82, 183, 154);
-  }
-  .chart .r15 {
-    --y: rgb(69, 176, 164);
-  }
   --ro: 0.8;
+  --r60: rgb(232, 112, 92);
+  --r55: rgb(236, 129, 96);
+  --r50: rgb(238, 148, 102);
+  --r45: rgb(232, 168, 99);
+  --r40: rgb(217, 188, 99);
+  --r35: rgb(169, 198, 111);
+  --r30: rgb(134, 194, 127);
+  --r25: rgb(103, 188, 140);
+  --r20: rgb(82, 183, 154);
+  --r15: rgb(69, 176, 164);
   --fabric: #070a0e;
   --u: rgb(179, 154, 230);
 }
 
-.control-reset[hidden],
 [data-model][hidden],
 tbody tr[hidden] {
   display: none;
+}
+@supports (--uhmwpe-list: 1) {
+  .control-reset[hidden] {
+    display: none;
+  }
 }
 
 /* The hero: counts and jump links. */
@@ -145,12 +109,9 @@ tbody tr[hidden] {
   font-weight: 600;
   background: var(--s);
 }
-.jump ul,
-.dir ul {
+.jump ul {
   list-style: none;
   padding: 0;
-}
-.jump ul {
   display: flex;
   flex-wrap: wrap;
   gap: 0 1rem;
@@ -235,6 +196,7 @@ tbody tr[hidden] {
   height: auto;
 }
 .chart .grid {
+  fill: none;
   stroke: var(--f);
 }
 /* The left and bottom axes; the top and right edges are the last grid lines. */
@@ -391,13 +353,15 @@ main > section {
   border-radius: 0;
   cursor: pointer;
 }
-.listing-status {
-  flex: 1 1 12rem;
-  /* One line kept for the announcement, so the island filling it moves nothing below (CLS 0). */
-  min-height: 1.55em;
-  font-size: 0.8125rem;
-  color: var(--dim);
-  text-align: right;
+@supports (--uhmwpe-list: 1) {
+  .listing-status {
+    flex: 1 1 12rem;
+    /* One line kept for the announcement, so the island filling it moves nothing below (CLS 0). */
+    min-height: 1.55em;
+    font-size: 0.8125rem;
+    color: var(--dim);
+    text-align: right;
+  }
 }
 /* The directory (`/bags`): its filters, the count and the rows. The two buttons share one place, so swapping them moves
    nothing. */
@@ -416,7 +380,7 @@ main > section {
   gap: 1rem;
   flex: 1 0 100%;
 }
-:is(.facets, .dir, .dir-count, .jump) [hidden],
+:is(.facets, .dir-count, .jump) [hidden],
 .facets[hidden] {
   display: none;
 }
@@ -459,31 +423,40 @@ main > section {
   margin-top: 1.25rem;
   color: var(--dim);
 }
-.dir section {
-  margin-top: 2.5rem;
-}
-.dir section > ul > li {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0 1.5rem;
-  padding: 0.625rem 0;
-  border-top: 1px solid var(--l);
-}
-.dir-facts {
-  font-variant-numeric: tabular-nums;
-  color: var(--dim);
-}
-.dir li ul {
-  display: flex;
-  flex-wrap: wrap;
-  flex: 1 0 100%;
-  gap: 0 1rem;
-  font-size: 0.8125rem;
-}
-.dir a {
-  display: inline-block;
-  padding: 0.125rem 0;
+@supports (--dir: 1) {
+  .dir ul {
+    list-style: none;
+    padding: 0;
+  }
+  .dir [hidden] {
+    display: none;
+  }
+  .dir section {
+    margin-top: 2.5rem;
+  }
+  .dir section > ul > li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 1.5rem;
+    padding: 0.625rem 0;
+    border-top: 1px solid var(--l);
+  }
+  .dir-facts {
+    font-variant-numeric: tabular-nums;
+    color: var(--dim);
+  }
+  .dir li ul {
+    display: flex;
+    flex-wrap: wrap;
+    flex: 1 0 100%;
+    gap: 0 1rem;
+    font-size: 0.8125rem;
+  }
+  .dir a {
+    display: inline-block;
+    padding: 0.125rem 0;
+  }
 }
 /* A sort button and its plain-text twin take the same room, so revealing the button moves nothing. */
 .sort-btn,
@@ -671,20 +644,6 @@ th[aria-sort="descending"] .sort-ind::after {
     max-width: 65ch;
   }
 }
-@media (min-width: 700px) {
-  main > section {
-    padding: 3.5rem 0;
-  }
-  .fabric-strip {
-    margin: 0 -3rem;
-    padding: 3.5rem 3rem;
-  }
-}
-@media (min-width: 1100px) {
-  .fabric-grid {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
 /* The comparison table on a phone: a narrow model column, tighter cells, so the weight shows beside it, and a box no
    taller than the screen that scrolls both ways under a header row that stays put. Screen only: print gets the whole
    table. */
@@ -809,8 +768,10 @@ th[aria-sort="descending"] .sort-ind::after {
   overflow: hidden;
 }
 @media (min-width: 360px) {
-  #map {
-    contain-intrinsic-block-size: auto 724px;
+  @supports (--uhmwpe-list: 1) {
+    #map {
+      contain-intrinsic-block-size: auto 724px;
+    }
   }
   :where(.bpacks) + #map {
     contain-intrinsic-block-size: auto 747px;
@@ -820,24 +781,30 @@ th[aria-sort="descending"] .sort-ind::after {
   }
 }
 @media (min-width: 360px) and (max-width: 363.98px) {
-  :root:not([data-units="imperial"]) #map {
-    contain-intrinsic-block-size: auto 749px;
+  @supports (--uhmwpe-list: 1) {
+    :root:not([data-units="imperial"]) #map {
+      contain-intrinsic-block-size: auto 749px;
+    }
   }
   :root:not([data-units="imperial"]) .bpacks + #map {
     contain-intrinsic-block-size: auto 772px;
   }
 }
 @media (min-width: 377px) {
-  #map {
-    contain-intrinsic-block-size: auto 701px;
+  @supports (--uhmwpe-list: 1) {
+    #map {
+      contain-intrinsic-block-size: auto 701px;
+    }
   }
   :where(.bpacks) + #map {
     contain-intrinsic-block-size: auto 724px;
   }
 }
 @media (min-width: 421px) {
-  #map {
-    contain-intrinsic-block-size: auto 676px;
+  @supports (--uhmwpe-list: 1) {
+    #map {
+      contain-intrinsic-block-size: auto 676px;
+    }
   }
   :where(.bpacks) + #map {
     contain-intrinsic-block-size: auto 699px;
@@ -848,33 +815,6 @@ th[aria-sort="descending"] .sort-ind::after {
 @supports (-moz-orient: inline) {
   [data-drawings] #map {
     content-visibility: visible;
-  }
-}
-@media (min-width: 700px) {
-  #map {
-    contain-intrinsic-block-size: auto 712px;
-  }
-  #packs .card {
-    contain-intrinsic-block-size: auto 1608px;
-  }
-}
-@media (min-width: 900px) {
-  #map {
-    contain-intrinsic-block-size: auto 745px;
-  }
-  #packs .card {
-    contain-intrinsic-block-size: auto 1398px;
-  }
-}
-@media (min-width: 1100px) {
-  #packs .card {
-    contain-intrinsic-block-size: auto 1150px;
-  }
-  :root[data-units="imperial"] #packs .card {
-    contain-intrinsic-block-size: auto 1131px;
-  }
-  #map {
-    contain-intrinsic-block-size: auto 830px;
   }
 }
 /* Keep the last visible card laid out beside the table: scrolling straight to the table, as by dragging the scroll bar, would otherwise
@@ -1041,25 +981,17 @@ th[aria-sort="descending"] .sort-ind::after {
 @media screen {
   :root[data-js]:is(:has([data-controls="prefs"][hidden]), [data-hold]) [data-facet-list] {
     --show: none;
-    animation: backpack-drawings-shown 0s 5s forwards;
+    animation: bds 0s 5s forwards;
   }
 }
-@keyframes backpack-drawings-shown {
+@keyframes bds {
   to {
     --show: block;
   }
 }
-[data-facet-list] .compact-versions {
-  margin: 0;
-  padding: 1rem 1rem 1rem 2rem;
-}
-:where([data-facet-list] .compact-versions) .sub {
-  display: inline;
-}
 
 /* Every pair shares the band's scale; only phone drawings scroll inside the card. */
-.listing-info,
-:where(.compact-versions) {
+.listing-info {
   align-self: start;
 }
 .bhero,
@@ -1115,7 +1047,6 @@ th[aria-sort="descending"] .sort-ind::after {
 }
 .listing-draw .im > :is(img, .drawing-space) {
   grid-area: 1 / 1;
-  aspect-ratio: var(--va);
 }
 .listing-draw .view-back .im {
   margin-bottom: var(--drop);
@@ -1134,21 +1065,13 @@ th[aria-sort="descending"] .sort-ind::after {
   border-width: calc(1px / var(--z, 1));
 }
 .view-front {
-  --va: var(--fa);
   --vs: var(--fs, 0%);
 }
-.view-side {
-  --va: var(--sa);
-  --vs: var(--ss, 0%);
-}
 .view-back {
-  --va: var(--ba);
   --vs: var(--bs, 0%);
 }
 .view-iso {
   margin-inline-start: var(--ig, 8px);
-  --va: var(--ia);
-  --vs: var(--is, 0%);
 }
 .listing-draw .fig-cap {
   flex-wrap: wrap;
@@ -1221,7 +1144,28 @@ th[aria-sort="descending"] .sort-ind::after {
   outline: 2px solid var(--a);
   outline-offset: -2px;
 }
+@media (min-width: 700px) {
+  main > section {
+    padding: 3.5rem 0;
+  }
+  .fabric-strip {
+    margin: 0 -3rem;
+    padding: 3.5rem 3rem;
+  }
+  #map {
+    contain-intrinsic-block-size: auto 712px;
+  }
+  #packs .card {
+    contain-intrinsic-block-size: auto 1608px;
+  }
+}
 @media (min-width: 900px) {
+  #map {
+    contain-intrinsic-block-size: auto 745px;
+  }
+  #packs .card {
+    contain-intrinsic-block-size: auto 1398px;
+  }
   .listing-draw {
     border-bottom: none;
   }
@@ -1229,5 +1173,19 @@ th[aria-sort="descending"] .sort-ind::after {
   .listing-draw .vw:only-child {
     margin: 0;
     translate: calc(-1 * var(--lead));
+  }
+}
+@media (min-width: 1100px) {
+  .fabric-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  #packs .card {
+    contain-intrinsic-block-size: auto 1150px;
+  }
+  :root[data-units="imperial"] #packs .card {
+    contain-intrinsic-block-size: auto 1131px;
+  }
+  #map {
+    contain-intrinsic-block-size: auto 830px;
   }
 }

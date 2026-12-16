@@ -3,6 +3,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { brotliCompressSync, constants } from "node:zlib";
+import type { PublicModel } from "@cj/schema";
 import { render as mount } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
 import { contentPages, loadContent } from "../build/notes.ts";
@@ -20,6 +21,7 @@ import {
   withoutNoteExtras,
   withoutNotes,
 } from "../build/site.ts";
+import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { drawingScales } from "../src/drawing-scale.ts";
 import { bagAlignCss } from "../src/drawings.ts";
 import { BagPage } from "../src/pages.tsx";
@@ -1193,7 +1195,7 @@ describe("assembleSite, the bag pages' sheet", () => {
       const box = document.createElement("div");
       const dispose = mount(() => BagPage({ ...page, drawing: undefined }), box);
       try {
-        return box.innerHTML;
+        return box.innerHTML.replace(/<!--[\s\S]*?-->/g, "");
       } finally {
         dispose();
       }
@@ -1243,5 +1245,102 @@ describe("assembleSite, the bag pages' sheet", () => {
             : "<main></main>",
       }),
     ).toThrow(/is on the bag stylesheet .*\.notes sup \(notes\)/);
+  });
+
+  it("leaves backpack listing markup intact without regex rewriting", () => {
+    const site = assembleSite({
+      ...realSheets(),
+      pages,
+      headers: HEADERS,
+      renderBody: (page) =>
+        page.kind === "backpacks"
+          ? '<main><img src="/a.svg" alt="x /> y" /><svg viewBox="0 0 10 10"><path d="M0 0"><title>A</title></path></svg></main>'
+          : "<main></main>",
+    });
+    const html = site.files.get("backpacks.html") ?? "";
+    expect(html).toContain('alt="x /> y"');
+    expect(html).toContain('<path d="M0 0"><title>A</title></path>');
+  });
+
+  it("keeps later CSS overrides after earlier base rules on the large-list stylesheet", () => {
+    const sheets = realSheets();
+    const css =
+      "@media (forced-colors:active){.a{color:CanvasText}}.chart .ray{stroke:#b23a28}@media (forced-colors:active){.chart .ray{stroke:CanvasText}}";
+    const site = assembleSite({
+      ...sheets,
+      largeListCss: css,
+      pages,
+      headers: HEADERS,
+      renderBody: () => "<main></main>",
+    });
+    const html = site.files.get("backpacks.html") ?? "";
+    const style = html.slice(html.indexOf("<style>") + 7, html.indexOf("</style>"));
+    const baseAt = style.indexOf(".chart .ray{stroke:#b23a28}");
+    const overrideAt = style.indexOf(".chart .ray{stroke:CanvasText}");
+    expect(baseAt).toBeGreaterThan(-1);
+    expect(overrideAt).toBeGreaterThan(baseAt);
+  });
+
+  it("keeps .no-draw on /backpacks even when only a 21st card in later JSON data lacks a drawing", () => {
+    const sheets = realSheets();
+    const baseModel = CATALOGUE.models[0] as PublicModel;
+    const many = Array.from({ length: 21 }, (_, i) => {
+      const n = String(i + 1).padStart(2, "0");
+      return {
+        ...baseModel,
+        slug: `pack-${n}`,
+        name: `Pack ${n}`,
+        builds: baseModel.builds.map((b, j) => ({ ...b, slug: `pack-${n}-b-${j}`, weightGrams: 500 + i * 10 + j })),
+      };
+    });
+    const drawings = Object.fromEntries(
+      many.slice(0, 20).map((m) => [
+        m.slug,
+        {
+          front: { src: "/drawings/a/sketch/a-front.svg", width: 100, height: 150, scale: 1 },
+          side: { src: "/drawings/a/sketch/a-side.svg", width: 70, height: 150, scale: 1 },
+        },
+      ]),
+    );
+    const backpacksPage: StaticPage = {
+      kind: "backpacks",
+      models: many,
+      drawings,
+      references: CATALOGUE.references,
+      drawingScales: {},
+    };
+    const renderReal = (page: StaticPage): string => {
+      const box = document.createElement("div");
+      const dispose = mount(() => {
+        if (page.kind === "backpacks") return BackpacksPage(page);
+        return document.createElement("main");
+      }, box);
+      try {
+        return box.innerHTML.replace(/<!--[\s\S]*?-->/g, "");
+      } finally {
+        dispose();
+      }
+    };
+    const site = assembleSite({
+      ...sheets,
+      largeListCss: sheets.listingCss,
+      pages: [
+        { file: "backpacks.html", title: "Backpacks", description: "Backpacks", page: backpacksPage },
+        ...pages.filter((p) => p.file !== "backpacks.html"),
+      ],
+      headers: HEADERS,
+      directorySrc: "/assets/bags-abcdefgh.js",
+      largeListSrc: "/assets/large-list-abcdefgh.js",
+      maxBackpacks: 30,
+      renderBody: (page) => (page.kind === "backpacks" ? `<main>${renderReal(page)}</main>` : "<main></main>"),
+    });
+    const html = site.files.get("backpacks.html") ?? "";
+    const style = html.slice(html.indexOf("<style>") + 7, html.indexOf("</style>"));
+    const body = html.slice(html.indexOf("</style>") + 8);
+    // Card 21 (the only card without a drawing) lives in later JSON data, not in the initial HTML body.
+    expect(body).not.toContain('class="no-draw"');
+    const laterData = [...site.files.entries()].find(([f]) => f.startsWith("assets/later-data-"))?.[1] ?? "";
+    expect(laterData).toContain("no-draw");
+    expect(style).toMatch(/\.no-draw\s*\{/);
   });
 });

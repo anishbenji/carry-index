@@ -34,6 +34,8 @@ import {
 import { FAMILIES } from "../src/pages.tsx";
 import { photoRules } from "../src/photos.ts";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
+import { applyUnits } from "../src/scripts/controls-dom.ts";
+import { initListing } from "../src/scripts/listing-dom.ts";
 import { nounUses, wordingReport } from "./noun-uses.ts";
 
 const app = fileURLToPath(new URL("../", import.meta.url));
@@ -1300,5 +1302,66 @@ describe("staticSite", () => {
     const unread = texts.filter((page) => page.text === "").map((page) => page.file);
     const uses = texts.flatMap(({ file, text }) => nounUses(text).map((use) => ({ file, use })));
     expect(uses.length + unread.length, wordingReport(uses, unread, inCi(process.env))).toBe(0);
+  }, 30_000);
+
+  it("sorts and marks converted single-weight rows (Tortuga Superlite Daily) accurately on built /backpacks markup", async () => {
+    const { sources, generate } = await started();
+    generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
+    const html = sources.get("backpacks.html") ?? "";
+    expect(html).toContain('data-model="tortuga-superlite-daily"');
+    const win = new Window();
+    vi.stubGlobal("Element", win.Element);
+    vi.stubGlobal("HTMLElement", win.HTMLElement);
+    try {
+      const doc = new win.DOMParser().parseFromString(html, "text/html") as unknown as Document;
+      initListing(doc);
+      const slugs = () => [...doc.querySelectorAll("#table tbody tr")].map((tr) => tr.getAttribute("data-model"));
+      const weightBtn = doc.querySelector<HTMLButtonElement>('#table th[data-sort-key="weight"] button');
+      expect(weightBtn).not.toBeNull();
+
+      // Weight starts sorted ascending: 1st click sorts descending (17th), 2nd click sorts ascending (3rd).
+      expect(slugs().indexOf("tortuga-superlite-daily")).toBe(2);
+      weightBtn?.click();
+      expect(slugs().indexOf("tortuga-superlite-daily")).toBe(16);
+      weightBtn?.click();
+      expect(slugs().indexOf("tortuga-superlite-daily")).toBe(2);
+
+      // Imperial mode keeps the same metric sort order.
+      applyUnits(doc, "imperial");
+      weightBtn?.click();
+      expect(slugs().indexOf("tortuga-superlite-daily")).toBe(16);
+      weightBtn?.click();
+      expect(slugs().indexOf("tortuga-superlite-daily")).toBe(2);
+      applyUnits(doc, "metric");
+
+      // Filter down to only Db (520 g) and Tortuga Superlite Daily (680 g): Tortuga gets the weakest-weight mark.
+      for (const row of doc.querySelectorAll<HTMLTableRowElement>("#table tbody tr")) {
+        const slug = row.getAttribute("data-model");
+        row.hidden = slug !== "db-weigh-lighter-hugger-30l" && slug !== "tortuga-superlite-daily";
+      }
+      doc.querySelector("#table table")?.dispatchEvent(new win.Event("comparison-filter", { bubbles: true }) as never);
+      const dbWeight = doc.querySelector('#table tbody tr[data-model="db-weigh-lighter-hugger-30l"] td:nth-child(4)');
+      const tortugaWeight = doc.querySelector('#table tbody tr[data-model="tortuga-superlite-daily"] td:nth-child(4)');
+      expect(dbWeight?.querySelector(".figure.best .mk")?.textContent).toBe("●");
+      expect(tortugaWeight?.querySelector(".figure.worst .mk")?.textContent).toBe("○");
+    } finally {
+      vi.unstubAllGlobals();
+      win.close();
+    }
+  }, 30_000);
+
+  it("keeps full drawing shift precision including sub-0.2% corrections (Db back -0.15%)", async () => {
+    const { sources, generate } = await started();
+    const listingSheet = {
+      type: "asset" as const,
+      fileName: "assets/styles-listing-AbCdEfGh.css",
+      source: "p{margin:0}.card{margin:1px}.chart{margin:2px}",
+      names: ["styles-listing.css"],
+    };
+    generate({ [sheet.fileName]: sheet, [listingSheet.fileName]: listingSheet });
+    const html = sources.get("backpacks.html") ?? "";
+    const style = html.slice(html.indexOf("<style>") + 7, html.indexOf("</style>"));
+    expect(style).toContain('[data-model="db-weigh-lighter-hugger-30l"] .draw{');
+    expect(style).toMatch(/\[data-model="db-weigh-lighter-hugger-30l"\] \.draw\{[^}]*--bs:-0\.15%/);
   }, 30_000);
 });

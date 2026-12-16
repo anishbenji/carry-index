@@ -49,8 +49,7 @@ h2.display {
 .vlab,
 .fig-cap,
 .unv,
-.cv,
-.back a {
+.cv {
   font-size: 0.6875rem;
   font-weight: 700;
   letter-spacing: 0.09em;
@@ -317,6 +316,9 @@ h2.display {
 .dh > span > * {
   grid-area: 1 / 1;
 }
+.dh svg {
+  width: 1px;
+}
 /* A width or depth line is as long as its `svg`, which the label may outgrow on both sides; neither widens the view. */
 .dw {
   align-self: stretch;
@@ -329,6 +331,7 @@ h2.display {
 }
 .dw svg {
   flex: none;
+  height: 0;
 }
 .dw span svg {
   display: block;
@@ -359,19 +362,11 @@ h2.display {
 .specs > .wide {
   flex-basis: 100%;
 }
-.sub,
-.sub-i,
-.sup,
-.sold-as,
-.version-alias {
+.sub {
+  display: block;
   font-size: 0.75rem;
   font-weight: 500;
   color: var(--dim);
-}
-.sub,
-.sup,
-.version-alias {
-  display: block;
 }
 /* "unverified": a figure no check covers, said in words. */
 .unv {

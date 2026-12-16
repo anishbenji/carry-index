@@ -13,7 +13,7 @@ import { drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
 import type { renderBody } from "../src/render.tsx";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
 import { listingGeometryCss } from "./drawings.ts";
-import { CARDS_IN_HTML, isBackpack, LATER_CSS, listingSheetBags, uhmwpeBackpacks } from "./later-cards.ts";
+import { CARDS_IN_HTML, isBackpack, laterCss, listingSheetBags, uhmwpeBackpacks } from "./later-cards.ts";
 import { loadSite } from "./load-site.ts";
 import { crawlerFiles, pageDates } from "./notes.ts";
 import { sharingCards, sharingImages } from "./sharing.ts";
@@ -465,7 +465,11 @@ export function staticSite(options: StaticSiteOptions): Plugin {
           ]),
         );
         if (ownSheet)
-          largeListCss = sheet(onBackpacks, chartRules(onBackpacks, [[largeUhmwpe ? onUhmwpe : [], ".uc"]]), LATER_CSS);
+          largeListCss = sheet(
+            onBackpacks,
+            chartRules(onBackpacks, [[largeUhmwpe ? onUhmwpe : [], ".uc"]]),
+            laterCss(onBackpacks.length),
+          );
       }
       const renderPage = render;
       const site = assembleSite({

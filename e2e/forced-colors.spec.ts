@@ -173,7 +173,10 @@ test("forced colours keep the chart's marks and legend visible on the contrast t
             expect(mark.paint, `${what} grid colour`).toBe(canvasText);
             expect(mark.dash, `${what} grid dash`).not.toBe("none");
           }
-          if (selector === ray) expect(Number.parseFloat(mark.opacity), `${what} ray opacity`).toBe(1);
+          if (selector === ray) {
+            expect(Number.parseFloat(mark.opacity), `${what} ray opacity`).toBe(1);
+            expect(mark.paint, `${what} ray colour`).toBe(canvasText);
+          }
           const [r, g, b, a] = channels(mark.paint);
           const alpha = a * Number.parseFloat(mark.po) * Number.parseFloat(mark.opacity);
           const colour = over(`rgba(${r}, ${g}, ${b}, ${alpha})`, canvas);
@@ -192,6 +195,14 @@ test("forced colours keep the chart's marks and legend visible on the contrast t
     }
     const ring = await style(page.locator(".lg.c-packable"), "border-top-color", "::before");
     expect(contrast(ring, canvas), `${theme}: packable swatch`).toBeGreaterThanOrEqual(3);
+
+    // /backpacks uses its own large-list stylesheet; verify forced-colors chart ray override stays active there too.
+    await open(page, "/backpacks", theme);
+    const bpRays = await page
+      .locator(".chart > g:not(.no-m) .ray")
+      .evaluateAll((els) => els.map((el) => getComputedStyle(el).stroke));
+    expect(bpRays.length, `${theme}: /backpacks rays drawn`).toBeGreaterThan(0);
+    for (const paint of bpRays) expect(paint, `${theme}: /backpacks ray colour`).toBe(canvasText);
   }
 });
 

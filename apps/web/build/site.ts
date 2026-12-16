@@ -618,11 +618,28 @@ export function assembleSite(options: {
   const hasHome = options.pages.some(({ page }) => page.kind === "home");
   const withoutPageActions = (css: string) => withoutFlagBlocks(css, "page-actions", "page actions");
   const withThin = (css: string, keep: boolean) => withoutFlagBlocks(css, "thin", "thin", keep);
-  const ofPage = (css: string, keepThin = true, keep = { wide: false, solo: false }) =>
-    withBagBlocks(withThin(withoutPageActions(withoutNotes(withoutNoteExtras(css))), keepThin), keep);
-  const homeCss = ofPage(options.homeCss ?? options.css);
+  const withFlags = (css: string, flags: readonly (readonly [string, boolean])[]) => {
+    let out = css;
+    for (const [flag, keep] of flags) out = withoutFlagBlocks(out, flag, flag, keep);
+    return out;
+  };
+  const ofPage = (
+    css: string,
+    keepThin = true,
+    keep = { wide: false, solo: false },
+    flags: readonly (readonly [string, boolean])[] = [],
+  ) =>
+    withFlags(withBagBlocks(withThin(withoutPageActions(withoutNotes(withoutNoteExtras(css))), keepThin), keep), flags);
+  const homeCss = ofPage(options.homeCss ?? options.css, true, { wide: false, solo: false }, [["table-wrap", false]]);
   // Like the home page's, a sheet of one page, measured as that page gets it.
-  const largeListCss = options.largeListCss === undefined ? undefined : ofPage(options.largeListCss);
+  const largeListCss =
+    options.largeListCss === undefined
+      ? undefined
+      : ofPage(options.largeListCss, true, { wide: false, solo: false }, [
+          ["table-wrap", false],
+          ["dir", false],
+          ["uhmwpe-list", false],
+        ]);
   for (const sheet of [...Object.values(whole), ...(hasHome ? [homeCss] : []), largeListCss ?? ""]) {
     const cssBytes = edgeBytes(sheet);
     if (cssBytes > CSS_BUDGET_BYTES) {
@@ -632,16 +649,22 @@ export function assembleSite(options: {
   // What pages are given: the shared sheet with the note extras (pages that use them) or without (the rest), its notes
   // block unmarked, and the bag and listing sheets without the extras or the rest of the notes' rules (those pages use
   // neither; checked below). The budget above is on the whole sheets.
-  const notes = withThin(unmarkNotes(options.css), true);
+  const notes = withFlags(withThin(unmarkNotes(options.css), true), [["table-wrap", true]]);
   const lite = withoutNoteExtras(notes);
   const served = new Map<string, string>([["notes", notes]]);
-  const bagBase = ofPage(options.bagCss ?? "", false);
+  const bagFlags = [["table-wrap", true]] as const;
+  const listingFlags = [
+    ["table-wrap", false],
+    ["dir", true],
+    ["uhmwpe-list", true],
+  ] as const;
+  const bagBase = ofPage(options.bagCss ?? "", false, { wide: false, solo: false }, bagFlags);
   const blocksOf = (page: StaticPage) => ({
     wide: page.kind === "bag" && bagLayout(page.drawing, true).wide,
     solo: page.kind === "bag" && !page.model.photos?.length,
   });
   const bagSheetOf = (page: Extract<StaticPage, { kind: "bag" }>) =>
-    ofPage(options.bagCss ?? "", false, blocksOf(page)) + bagPageRules(page);
+    ofPage(options.bagCss ?? "", false, blocksOf(page), bagFlags) + bagPageRules(page);
   // The bag sheet as the heaviest bag page gets it at the edge (`edgeBytes`, as the size check measures), so the size
   // check measures the most a bag page carries.
   const bagSheets = options.pages.flatMap(({ page }) => (page.kind === "bag" ? [bagSheetOf(page)] : []));
@@ -658,7 +681,12 @@ export function assembleSite(options: {
         ? lite
         : name === "bag" && heaviestBag
           ? heaviestBag.sheet
-          : ofPage(whole[name] as string, name !== "bag"),
+          : ofPage(
+              whole[name] as string,
+              name !== "bag",
+              { wide: false, solo: false },
+              name === "bag" ? bagFlags : listingFlags,
+            ),
     );
   }
   /** The sheet a page gets: its own, else the next larger one given, else the shared one. */

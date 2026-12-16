@@ -28,7 +28,7 @@ export function maxBuilds(models: readonly { builds: readonly unknown[] }[]): nu
 }
 
 export function buildSwitchCss(max: number = MAX_BUILDS): string {
-  const hide = `.card [data-bp]:not([data-bp="1"]),\n.card:has(.bsw input:not([value="1"]):checked) [data-bp="1"] {\n  display: none;\n}`;
+  const hide = `.card [data-bp]:not([data-bp="1"]),.card:has(.bsw input:not([value="1"]):checked) [data-bp="1"] {display: none;}`;
   // With one build at most there is no switch, and a rule with no selector would be invalid.
   const shows =
     max < 2
@@ -38,12 +38,12 @@ export function buildSwitchCss(max: number = MAX_BUILDS): string {
           for (let n = 2; n <= max; n++) {
             selectors.push(`.card:has(.bsw input[value="${n}"]:checked) ${part.selector}[data-bp="${n}"]`);
           }
-          return `${selectors.join(",\n")} {\n  display: ${part.display};\n}`;
+          return `${selectors.join(",")}{display: ${part.display};}`;
         });
   // When a browser lacks `:has()`, the hiding selector above is dropped so every build shows; keep at most one
   // absolutely positioned height rule visible so rotated labels never overlap (35 r19 Claude, P3).
-  const noHas = `@supports not selector(:has(*)) {\n  .dh[data-bp] ~ .dh[data-bp] {\n    display: none;\n  }\n}`;
-  return `${[hide, ...shows, noHas].join("\n")}\n`;
+  const noHas = `@supports not selector(:has(*)){.dh[data-bp] ~ .dh[data-bp]{display:none;}}`;
+  return `${[hide, ...shows, noHas].join("")}`;
 }
 
 /**

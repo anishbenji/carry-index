@@ -104,7 +104,11 @@ export function BackpacksPage(props: {
           cheapest.
         </p>
       </div>
-      <Comparison models={models} caption={props.uhmwpe ? "UHMWPE backpacks side by side" : "Backpacks side by side"} />
+      <Comparison
+        models={models}
+        caption={props.uhmwpe ? "UHMWPE backpacks side by side" : "Backpacks side by side"}
+        backpacks
+      />
     </section>
   );
   if (props.fallback && !numbered) {

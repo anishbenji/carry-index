@@ -1,4 +1,4 @@
-import { updateComparisonMarks } from "./comparison-marks-dom.ts";
+import { metricNums, updateComparisonMarks } from "./comparison-marks-dom.ts";
 import type { BuildCardData, SortDirection } from "./sort-filter.ts";
 import {
   distinctOptions,
@@ -16,23 +16,19 @@ interface CardEntry extends BuildCardData {
 const mountedDocs = new WeakSet<Document>();
 
 function parseOptionalNumber(raw: string | undefined): number | null {
-  if (!raw || raw.trim() === "") return null;
-  const n = Number(raw);
+  const n = raw?.trim() ? Number(raw) : Number.NaN;
   return Number.isFinite(n) ? n : null;
 }
 
 function populateSelect(select: HTMLSelectElement | null, values: readonly string[]): void {
   if (!select) return;
   const existing = new Set([...select.options].map((opt) => opt.value));
-  const fragment = select.ownerDocument.createDocumentFragment();
   for (const value of values) {
     if (existing.has(value)) continue;
     const option = select.ownerDocument.createElement("option");
-    option.value = value;
-    option.textContent = value;
-    fragment.append(option);
+    option.value = option.textContent = value;
+    select.append(option);
   }
-  select.append(fragment);
 }
 
 /**
@@ -53,11 +49,6 @@ function ensureTableStatus(doc: Document, table: HTMLTableElement): HTMLElement 
   return status;
 }
 
-function tableBodyRows(table: HTMLTableElement) {
-  const tbody = table.querySelector("tbody");
-  return { tbody, rows: [...(tbody?.querySelectorAll<HTMLTableRowElement>(":scope > tr") ?? [])] };
-}
-
 /** The units the page shows now. */
 const units = (doc: Document): string => doc.documentElement.dataset.units ?? "metric";
 
@@ -67,8 +58,9 @@ function enhanceTable(
   resorts: (() => void)[],
   triggers: Map<HTMLTableCellElement, () => void>,
 ): void {
-  const { tbody, rows } = tableBodyRows(table);
+  const tbody = table.querySelector("tbody");
   if (!tbody) return;
+  const rows = [...tbody.children] as HTMLTableRowElement[];
   const headers = [...table.querySelectorAll<HTMLTableCellElement>("thead th")];
   const sortable = headers.filter((th) => th.dataset.sortKey);
   if (!sortable.length) return;
@@ -87,7 +79,7 @@ function enhanceTable(
       button.append(...th.childNodes);
       const indicator = doc.createElement("span");
       indicator.className = "sort-ind";
-      indicator.setAttribute("aria-hidden", "true");
+      indicator.ariaHidden = "true";
       button.append(indicator);
       th.append(button);
     }
@@ -117,13 +109,13 @@ function enhanceTable(
       const sorted = sortTableRows(
         rows,
         (row) => {
-          const cell = row.querySelectorAll<HTMLElement>(":scope > td, :scope > th")[index];
+          const cell = row.children[index] as HTMLElement | undefined;
           if (!cell) return null;
-          return (
-            (metricDirection === "desc" ? cell.dataset.sortMax : undefined) ??
-            cell.dataset.sortValue ??
-            cell.textContent
-          );
+          const desc = metricDirection === "desc";
+          const val = (desc ? cell.dataset.sortMax : undefined) ?? cell.dataset.sortValue;
+          if (val !== undefined || !cell.classList.contains("num")) return val ?? cell.textContent;
+          const nums = metricNums(cell);
+          return (desc ? nums.at(-1) : nums[0]) ?? "";
         },
         metricDirection,
       );
@@ -138,15 +130,16 @@ function enhanceTable(
     resorts.push(() => {
       const state = th.getAttribute("aria-sort");
       const now = units(doc);
-      if (th.dataset.sortImperial !== "inverse" || (state !== "ascending" && state !== "descending")) {
-        sortedIn = now;
-        return;
+      if (
+        th.dataset.sortImperial === "inverse" &&
+        (state === "ascending" || state === "descending") &&
+        now !== sortedIn
+      ) {
+        const flipped = state === "ascending" ? "descending" : "ascending";
+        th.setAttribute("aria-sort", flipped);
+        announce(flipped);
       }
-      if (now === sortedIn) return;
       sortedIn = now;
-      const flipped = state === "ascending" ? "descending" : "ascending";
-      th.setAttribute("aria-sort", flipped);
-      announce(flipped);
     });
 
     // On the cell, not the button: a click whose press landed on the cell before the island mounted and whose
@@ -170,7 +163,8 @@ export function initListing(doc: Document, pendingTrigger?: EventTarget | null):
     el.dataset.ready = "";
   }
 
-  const list = doc.querySelector<HTMLElement>('[data-list="builds"]');
+  const q = <T extends Element>(selector: string) => doc.querySelector<T>(selector);
+  const list = q<HTMLElement>('[data-list="builds"]');
   const tables = [...doc.querySelectorAll<HTMLTableElement>("table[data-sortable]")];
   const tableTriggers = new Map<HTMLTableCellElement, () => void>();
   const resorts: (() => void)[] = [];
@@ -209,21 +203,21 @@ export function initListing(doc: Document, pendingTrigger?: EventTarget | null):
         weightMax: parseOptionalNumber(data.weightMax),
         capacityLitres: parseOptionalNumber(data.capacityL),
         capacityMax: parseOptionalNumber(data.capacityMax),
-        ...(data.fabricSort === undefined ? {} : { fabricSort: data.fabricSort }),
+        fabricSort: data.fabricSort,
         price: parseOptionalNumber(data.price),
         gramsPerLitre: parseOptionalNumber(data.gpl),
       };
     });
 
-    const sortSelect = doc.querySelector<HTMLSelectElement>("[data-sort-select]");
-    const makerSelect = doc.querySelector<HTMLSelectElement>("[data-filter-maker]");
-    const fabricSelect = doc.querySelector<HTMLSelectElement>("[data-filter-fabric]");
-    const resetBtn = doc.querySelector<HTMLButtonElement>("[data-filter-reset]");
+    const sortSelect = q<HTMLSelectElement>("[data-sort-select]");
+    const makerSelect = q<HTMLSelectElement>("[data-filter-maker]");
+    const fabricSelect = q<HTMLSelectElement>("[data-filter-fabric]");
+    const resetBtn = q<HTMLButtonElement>("[data-filter-reset]");
     // The build-class chips: toggle buttons (aria-pressed); none pressed shows every class.
     const classChips = [...doc.querySelectorAll<HTMLButtonElement>("[data-filter-class]")];
-    const chosenClasses = (): string[] =>
-      classChips.filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => b.dataset.filterClass ?? "");
-    const statusEl = doc.querySelector<HTMLElement>("[data-listing-status]");
+    const isPressed = (el: Element): boolean => el.getAttribute("aria-pressed") === "true";
+    const chosenClasses = (): string[] => classChips.filter(isPressed).map((b) => b.dataset.filterClass ?? "");
+    const statusEl = q<HTMLElement>("[data-listing-status]");
 
     const { makers, fabrics } = distinctOptions(cards);
     populateSelect(makerSelect, makers);
@@ -259,8 +253,7 @@ export function initListing(doc: Document, pendingTrigger?: EventTarget | null):
 
       // Cards and rows share the bag key, independent of the currently open version.
       for (const table of tables) {
-        const { rows } = tableBodyRows(table);
-        for (const row of rows) {
+        for (const row of (table.querySelector("tbody")?.children ?? []) as Iterable<HTMLTableRowElement>) {
           const data = row.dataset;
           const card = data.model && cardBySlug.get(data.model);
           if (card) row.hidden = card.el.hidden;
@@ -275,7 +268,7 @@ export function initListing(doc: Document, pendingTrigger?: EventTarget | null):
         const signature = filtering ? JSON.stringify(filter) : "";
         if (signature !== markedFilter) {
           markedFilter = signature;
-          const table = doc.querySelector<HTMLTableElement>("#table table");
+          const table = q<HTMLTableElement>("#table table");
           if (table) updateComparisonMarks(table);
         }
       }
@@ -285,12 +278,9 @@ export function initListing(doc: Document, pendingTrigger?: EventTarget | null):
 
     const onChange = (): void => apply();
     for (const select of [sortSelect, makerSelect, fabricSelect]) select?.addEventListener("change", onChange);
-    const toggleChip = (chip: HTMLButtonElement): void => {
-      chip.setAttribute("aria-pressed", String(chip.getAttribute("aria-pressed") !== "true"));
-    };
     for (const chip of classChips) {
       chip.addEventListener("click", () => {
-        toggleChip(chip);
+        chip.setAttribute("aria-pressed", String(!isPressed(chip)));
         apply();
       });
     }

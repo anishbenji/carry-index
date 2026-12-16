@@ -42,19 +42,21 @@ export function comparisonRow(summary: BagSummary): ComparisonRow {
   ];
 }
 
-function FigureNotes(props: { figure: Figure }) {
+function FigureNotes(props: { figure: Figure; possibleTies?: ReadonlySet<number> | undefined }) {
+  const candidates = () =>
+    (props.figure.imperialGrams ?? []).filter((g) => !props.possibleTies || props.possibleTies.has(g));
   return (
     <>
       <Show when={props.figure.converted}>
         <span class="cv"> converted</span>
       </Show>
-      <For each={props.figure.imperialGrams ?? []}>
+      <For each={candidates()}>
         {(grams) => {
-          const note = ` (${formatGrams(grams)} each)`;
-          const shown = props.figure.decidingGrams?.includes(grams);
+          const tied = props.figure.decidingGrams?.includes(grams) ?? false;
+          const text = ` (${formatGrams(grams)} each)`;
           return (
-            <span class={shown ? "cv deciding-grams" : undefined} data-deciding-grams={grams} data-mark-text={note}>
-              {shown ? note : ""}
+            <span class={tied ? "cv deciding-grams" : undefined} data-deciding-grams={grams} data-mark-text={text}>
+              {tied ? text : ""}
             </span>
           );
         }}
@@ -65,10 +67,18 @@ function FigureNotes(props: { figure: Figure }) {
   );
 }
 
-function FigureValue(props: { figure: Figure; children: JSX.Element }) {
+function FigureValue(props: {
+  figure: Figure;
+  markValues?: boolean | undefined;
+  possibleTies?: ReadonlySet<number> | undefined;
+  children: JSX.Element;
+}) {
   const primary = () => primaryMark(props.figure.marks);
   return (
-    <span class={`figure ${primary()}`.trimEnd()} data-mark-values={props.figure.values.join(",")}>
+    <span
+      class={`figure ${primary()}`.trimEnd()}
+      data-mark-values={props.markValues ? props.figure.values.join(",") : undefined}
+    >
       <For each={props.figure.marks}>
         {(mark) => (
           <span class={mark === primary() ? "mk" : `mk ${mark}`} aria-hidden="true">
@@ -77,16 +87,24 @@ function FigureValue(props: { figure: Figure; children: JSX.Element }) {
         )}
       </For>
       {props.children}
-      <FigureNotes figure={props.figure} />
+      <FigureNotes figure={props.figure} possibleTies={props.possibleTies} />
     </span>
   );
 }
 
-function Figures(props: { figures: readonly Figure[]; join?: string }) {
+function Figures(props: {
+  figures: readonly Figure[];
+  join?: string;
+  markValues?: boolean | undefined;
+  possibleTies?: ReadonlySet<number> | undefined;
+}) {
   const join = () => props.join ?? figureJoin(props.figures);
   const first = props.figures[0];
   const variableJoin =
-    props.figures.length > 1 && first?.imperialGrams?.length && !first.converted && !first.unverified;
+    props.figures.length > 1 &&
+    Boolean(first?.imperialGrams?.some((g) => !props.possibleTies || props.possibleTies.has(g))) &&
+    !first?.converted &&
+    !first?.unverified;
   return (
     <For each={props.figures}>
       {(figure, i) => {
@@ -94,7 +112,7 @@ function Figures(props: { figures: readonly Figure[]; join?: string }) {
         return (
           <>
             {i() === 0 ? "" : variableJoin ? <span data-mark-join>{join()}</span> : join()}
-            <FigureValue figure={figure}>
+            <FigureValue figure={figure} markValues={props.markValues} possibleTies={props.possibleTies}>
               {variableJoin && i() === 0 ? (
                 <>
                   {compact}
@@ -113,20 +131,27 @@ function Figures(props: { figures: readonly Figure[]; join?: string }) {
   );
 }
 
-export function WeightFigures(props: { weights: ComparisonRow[0]; global: ReturnType<typeof comparisonExtrema> }) {
+export function WeightFigures(props: {
+  weights: ComparisonRow[0];
+  global: ReturnType<typeof comparisonExtrema>;
+  possibleTies?: ReadonlySet<number> | undefined;
+}) {
   const { metric, imperial, interior } = weightFigures(props.weights, props.global);
   const [first] = metric;
   const [pounds] = imperial;
   if (metric.length === 1 && imperial.length === 1 && first && pounds) {
+    const hasTie = pounds.imperialGrams?.some((g) => !props.possibleTies || props.possibleTies.has(g)) ?? false;
     return (
       <FigureValue figure={{ ...first, converted: false }}>
         <Weight g={props.weights[0][0]} imperial={pounds.text} />
         <Show when={first.converted}>
           <span class="cv u-m"> converted</span>
         </Show>
-        <span class="u-i">
-          <FigureNotes figure={{ ...pounds, marks: [], unverified: false }} />
-        </span>
+        <Show when={pounds.converted || hasTie}>
+          <span class="u-i">
+            <FigureNotes figure={{ ...pounds, marks: [], unverified: false }} possibleTies={props.possibleTies} />
+          </span>
+        </Show>
       </FigureValue>
     );
   }
@@ -136,12 +161,14 @@ export function WeightFigures(props: { weights: ComparisonRow[0]; global: Return
         <Figures figures={metric} />
       </span>
       <span class="u-i">
-        <Figures figures={imperial} />
+        <Figures figures={imperial} markValues possibleTies={props.possibleTies} />
         <For each={interior}>
           {(figure) => (
             <span data-mark-interior hidden={figure.marks.length === 0}>
               {", "}
-              <FigureValue figure={figure}>{figure.text}</FigureValue>
+              <FigureValue figure={figure} markValues possibleTies={props.possibleTies}>
+                {figure.text}
+              </FigureValue>
             </span>
           )}
         </For>
@@ -153,9 +180,11 @@ export function WeightFigures(props: { weights: ComparisonRow[0]; global: Return
 export function RateFigures(props: { range: Range; global: Range }) {
   const { metric, imperial } = rateFigures(props.range, props.global);
   const [first] = metric;
+  const exact =
+    Number(props.range[0].toFixed(1)) === props.range[0] && Number(props.range[1].toFixed(1)) === props.range[1];
   if (first && props.range[0] === props.range[1]) {
     return (
-      <FigureValue figure={first}>
+      <FigureValue figure={first} markValues={!exact}>
         <PerLitre v={props.range[0]} />
       </FigureValue>
     );
@@ -163,10 +192,10 @@ export function RateFigures(props: { range: Range; global: Range }) {
   return (
     <>
       <span class="u-m">
-        <Figures figures={metric} />
+        <Figures figures={metric} markValues={!exact} />
       </span>
       <span class="u-i">
-        <Figures figures={imperial} />
+        <Figures figures={imperial} markValues />
       </span>
     </>
   );
@@ -183,7 +212,7 @@ export function PriceFigures(props: {
   return (
     <>
       <Show when={figures.length > 0} fallback="–">
-        <Figures figures={figures} join={currencies.size === 1 ? "\u00a0– " : " / "} />
+        <Figures figures={figures} join={currencies.size === 1 ? "\u00a0– " : " / "} markValues />
       </Show>
       <Show when={props.count > 1 && props.priced < props.count}>
         <span class="cv priced">

@@ -27,7 +27,7 @@ export interface BuildCardData {
   /** The maker the model was made with (`data-collab`), when it has one: the maker filter matches it as well. */
   collab?: string | undefined;
   fabric: string;
-  fabricSort?: string;
+  fabricSort?: string | undefined;
   /** The list price, in the one currency the listing's prices share (`data-price`); null or absent when not listed. */
   price?: number | null;
   /** Grams per litre (`data-gpl`); null or absent when unknown. */
@@ -43,15 +43,15 @@ export interface BuildFilter {
   classes?: readonly string[];
 }
 
-const SORT_LABELS: Readonly<Record<BuildSortKey, string>> = {
-  "weight-asc": "lightest first",
-  "weight-desc": "heaviest first",
-  "capacity-asc": "smallest volume first",
-  "capacity-desc": "largest volume first",
-  "price-asc": "lowest price first",
-  "gpl-asc": "lowest grams per litre first",
-  "maker-asc": "maker A to Z",
-  "fabric-asc": "fabric A to Z",
+const SORTS: Readonly<Record<BuildSortKey, readonly [string, (card: BuildCardData) => number | string | null]>> = {
+  "weight-asc": ["lightest first", (c) => c.weightGrams],
+  "weight-desc": ["heaviest first", (c) => c.weightMax ?? c.weightGrams],
+  "capacity-asc": ["smallest volume first", (c) => c.capacityLitres],
+  "capacity-desc": ["largest volume first", (c) => c.capacityMax ?? c.capacityLitres],
+  "price-asc": ["lowest price first", (c) => c.price ?? null],
+  "gpl-asc": ["lowest grams per litre first", (c) => c.gramsPerLitre ?? null],
+  "maker-asc": ["maker A to Z", (c) => c.maker],
+  "fabric-asc": ["fabric A to Z", (c) => c.fabricSort ?? c.fabric],
 };
 
 const DECIMAL_NUMBER = /^-?\d+(?:\.\d+)?$/;
@@ -62,38 +62,12 @@ const byText = (a: string, b: string): number => byCodeUnit(a.toLowerCase(), b.t
 
 /** Parses a listing sort key, defaulting malformed or unknown values to `"weight-asc"`. */
 export function parseSortKey(raw: string | null | undefined): BuildSortKey {
-  return raw && Object.hasOwn(SORT_LABELS, raw) ? (raw as BuildSortKey) : "weight-asc";
-}
-
-function cardSortValue(card: BuildCardData, key: BuildSortKey): number | string | null {
-  switch (key) {
-    case "weight-asc":
-      return card.weightGrams;
-    case "weight-desc":
-      return card.weightMax ?? card.weightGrams;
-    case "capacity-asc":
-      return card.capacityLitres;
-    case "capacity-desc":
-      return card.capacityMax ?? card.capacityLitres;
-    case "price-asc":
-      return card.price ?? null;
-    case "gpl-asc":
-      return card.gramsPerLitre ?? null;
-    case "maker-asc":
-      return card.maker;
-    case "fabric-asc":
-      return card.fabricSort ?? card.fabric;
-  }
+  return raw && Object.hasOwn(SORTS, raw) ? (raw as BuildSortKey) : "weight-asc";
 }
 
 export function compareBuildCards(a: BuildCardData, b: BuildCardData, key: BuildSortKey): number {
-  const av = cardSortValue(a, key);
-  const bv = cardSortValue(b, key);
-  return compareSortValues(
-    av === null ? null : String(av),
-    bv === null ? null : String(bv),
-    key.endsWith("-desc") ? "desc" : "asc",
-  );
+  const get = SORTS[key][1];
+  return compareSortValues(String(get(a) ?? ""), String(get(b) ?? ""), key.endsWith("-desc") ? "desc" : "asc");
 }
 
 /**
@@ -105,11 +79,12 @@ export function matchesBuildFilter(
   card: Pick<BuildCardData, "maker" | "collab" | "fabric" | "buildClass">,
   filter: BuildFilter,
 ): boolean {
-  if (filter.maker !== "" && card.maker !== filter.maker && card.collab !== filter.maker) return false;
-  if (filter.fabric !== "" && card.fabric !== filter.fabric) return false;
-  const classes = filter.classes ?? [];
-  if (classes.length > 0 && !classes.includes(card.buildClass ?? "")) return false;
-  return true;
+  const { maker, fabric, classes } = filter;
+  return (
+    (!maker || card.maker === maker || card.collab === maker) &&
+    (!fabric || card.fabric === fabric) &&
+    (!classes?.length || classes.includes(card.buildClass ?? ""))
+  );
 }
 
 /** Sorted distinct non-empty makers (brands and the makers models were made with) and fabrics from the listing cards. */
@@ -138,10 +113,7 @@ export function filterAndSortBuilds<T extends BuildCardData>(
 ): { visible: T[]; hidden: T[] } {
   const visible: T[] = [];
   const hidden: T[] = [];
-  for (const card of cards) {
-    if (matchesBuildFilter(card, filter)) visible.push(card);
-    else hidden.push(card);
-  }
+  for (const card of cards) (matchesBuildFilter(card, filter) ? visible : hidden).push(card);
   visible.sort((a, b) => compareBuildCards(a, b, sortKey));
   return { visible, hidden };
 }
@@ -154,7 +126,7 @@ export function formatListingStatus(
   noun: "backpacks" | "packs" = "backpacks",
 ): string {
   if (shown === 0) return `No ${noun} match the selected filters.`;
-  return `Showing ${shown} of ${total} ${noun}, ${SORT_LABELS[sortKey]}.`;
+  return `Showing ${shown} of ${total} ${noun}, ${SORTS[sortKey][0]}.`;
 }
 
 /**
@@ -164,15 +136,8 @@ export function formatListingStatus(
 export function compareSortValues(a: string | null, b: string | null, direction: SortDirection): number {
   const va = a?.trim() ?? "";
   const vb = b?.trim() ?? "";
-  if (va === "" && vb === "") return 0;
-  if (va === "") return 1;
-  if (vb === "") return -1;
-  let cmp: number;
-  if (DECIMAL_NUMBER.test(va) && DECIMAL_NUMBER.test(vb)) {
-    cmp = Number(va) - Number(vb);
-  } else {
-    cmp = byText(va, vb);
-  }
+  if (!va || !vb) return va === vb ? 0 : va ? -1 : 1;
+  const cmp = DECIMAL_NUMBER.test(va) && DECIMAL_NUMBER.test(vb) ? Number(va) - Number(vb) : byText(va, vb);
   return direction === "asc" ? cmp : -cmp;
 }
 
@@ -182,8 +147,5 @@ export function sortTableRows<T>(
   readValue: (row: T) => string | null,
   direction: SortDirection,
 ): T[] {
-  return rows
-    .map((row) => ({ row, value: readValue(row) }))
-    .sort((a, b) => compareSortValues(a.value, b.value, direction))
-    .map((entry) => entry.row);
+  return [...rows].sort((a, b) => compareSortValues(readValue(a), readValue(b), direction));
 }
