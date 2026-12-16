@@ -7,6 +7,7 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "carryology-essentials-sling": "carryology-essentials-sling",
   "pioneer-carry-a4u-sling-2-0": "pioneer-carry-a4u-sling-2-0",
   "aer-day-sling-4-max": "aer-day-sling-4-max-ultra",
+  "able-carry-core-sling-plus": "able-carry-core-sling-plus",
   "rework-toshi-sling-6l-v2": "rework-toshi-sling-6l-v2",
   "aer-city-pack-2": "cp2",
   "aer-city-pack-pro-2-20l": "cpp2-20",
@@ -93,6 +94,11 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     front: [61, 644, [144, 45, 919, 656]],
     side: [51, 642, [1507, 960, 578, 693]],
     back: [58, 643, [41, 959, 1122, 696]],
+  },
+  "able-carry-core-sling-plus": {
+    front: [13, 932, [0, 0, 1354, 944]],
+    side: [13, 914, [0, 0, 474, 926]],
+    back: [13.5, 807, [0, 0, 1364, 821]],
   },
   "rework-toshi-sling-6l-v2": {
     front: [13, 837, [0, 0, 1306, 858]],
@@ -209,6 +215,7 @@ export const BODY_CENTRES: Readonly<Record<string, Readonly<Record<"front" | "si
   "carryology-essentials-sling": { front: [800, 1552], side: [334.5, 864], back: [753, 1514] },
   "pioneer-carry-a4u-sling-2-0": { front: [533.5, 1042], side: [141, 244], back: [506, 983] },
   "aer-day-sling-4-max-ultra": { front: [456, 919], side: [189, 578], back: [555, 1122] },
+  "able-carry-core-sling-plus": { front: [673, 1354], side: [228, 474], back: [698.5, 1364] },
   "rework-toshi-sling-6l-v2": { front: [653, 1306], side: [255.5, 512], back: [594, 1262] },
   cicada: { front: [341, 722], side: [291.5, 782], back: [435.5, 850] },
   cp2: { front: [436, 840], side: [280.5, 819], back: [414.5, 854] },
