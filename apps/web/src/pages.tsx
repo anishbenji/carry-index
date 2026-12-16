@@ -667,10 +667,7 @@ export function ListingPage(props: {
                       {f.name}
                     </a>
                   </h3>
-                  <p>
-                    {f.text} <em>(maker claim)</em>
-                    {f.afterClaim}
-                  </p>
+                  <p>{f.text}</p>
                   <Show when={used !== ""}>
                     <p class="used">Used by: {used}</p>
                   </Show>

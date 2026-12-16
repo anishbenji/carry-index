@@ -307,8 +307,8 @@ const noteLink = (id: string, section = "") => ({ id, href: fabricPath(id) + sec
 
 /**
  * Each listed grade with a fabric note belongs to a card (D-12). The card links to the note that sources its
- * claims, and `styles` names the catalogue grades it covers for the "Used by" line. The claim tag separates
- * `text` from `afterClaim` (docs/writing.md, Claim tags). `fabric` is the catalogue fabric its grades map to
+ * claims, and `styles` names the catalogue grades it covers for the "Used by" line. Cards carry no claim tag: each
+ * text names who makes the claim (owner, 16 Dec 2026). `fabric` is the catalogue fabric its grades map to
  * (`data/materials.yaml`), so the UHMWPE pages show only the UHMWPE cards; a static-site test holds it to the builds.
  */
 export const FAMILIES: readonly {
@@ -316,39 +316,34 @@ export const FAMILIES: readonly {
   id: string;
   href: string;
   text: string;
-  afterClaim: string;
   fabric: Fabric;
   styles: readonly string[];
 }[] = [
   {
     name: "ULTRA X / ULTRA TX",
     ...noteLink("ultra", "#x-tx"),
-    text: "200- or 400-denier face. The TX grades add a 70-denier recycled-polyester ripstop backer. On 23 Oct 2026, Challenge said the backer improves durability and helps hold stitches",
-    afterClaim: ". It listed the same tear and abrasion figures for the X and TX grade at each weight.",
+    text: "200- or 400-denier face. The TX grades add a 70-denier recycled-polyester ripstop backer. On 23 Oct 2026, Challenge said the backer improves durability and helps hold stitches. It listed the same tear and abrasion figures for the X and TX grade at each weight.",
     fabric: "uhmwpe",
     styles: ["ULTRA 200X", "ULTRA 200TX", "ULTRA 400X", "ULTRA 400TX"],
   },
   {
     name: "ALUULA Graflyte",
     ...noteLink("graflyte", "#numbers"),
-    text: "On 13 Nov 2026, Db Journey described ALUULA Graflyte as a 100% polyethylene monomaterial, UV-resistant, water-resistant and ready to recycle",
-    afterClaim: ". ALUULA’s May 2024 abrasion and tear figures give no test method.",
+    text: "On 13 Nov 2026, Db Journey described ALUULA Graflyte as a 100% polyethylene monomaterial, UV-resistant, water-resistant and ready to recycle. ALUULA’s May 2024 abrasion and tear figures give no test method.",
     fabric: "uhmwpe",
     styles: ["ALUULA Graflyte"],
   },
   {
     name: "ALPAKA Axodyne",
     ...noteLink("uhmwpe", "#house"),
-    text: "ALPAKA describes Axodyne as UHMWPE fibres laid at 0° and 90°, a nylon reinforcing mesh and a TPU film",
-    afterClaim: ".",
+    text: "ALPAKA describes Axodyne as UHMWPE fibres laid at 0° and 90°, a nylon reinforcing mesh and a TPU film.",
     fabric: "uhmwpe",
     styles: ["Axodyne"],
   },
   {
     name: "X-Pac",
     ...noteLink("x-pac", "#build"),
-    text: "Dimension-Polyant presses a woven face, diagonal X-PLY yarns and a waterproof film into one sheet. The VX grades add a polyester taffeta backer, which X-Pac says helps hold stitches",
-    afterClaim: ".",
+    text: "Dimension-Polyant presses a woven face, diagonal X-PLY yarns and a waterproof film into one sheet. The VX grades add a polyester taffeta backer, which X-Pac says helps hold stitches.",
     fabric: "x-pac",
     styles: ["X-Pac VX21"],
   },

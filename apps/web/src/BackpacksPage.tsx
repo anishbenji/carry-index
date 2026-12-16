@@ -331,10 +331,7 @@ export function BackpacksPage(props: {
                       {f.name}
                     </a>
                   </h3>
-                  <p>
-                    {f.text} <em>(maker claim)</em>
-                    {f.afterClaim}
-                  </p>
+                  <p>{f.text}</p>
                   <p class="used">
                     Used by: {f.used}
                     <Show when={f.more > 0}>

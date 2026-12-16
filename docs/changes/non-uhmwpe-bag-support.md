@@ -3,3 +3,4 @@
 ### Changed
 
 - The two ULTRA fabric cards are now one, ULTRA X / ULTRA TX, covering the 200- and 400-denier grades.
+- The fabric cards on the backpack pages no longer carry a "(maker claim)" tag; each card names who makes the claim.
