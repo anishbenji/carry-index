@@ -719,10 +719,18 @@ th[aria-sort="descending"] .sort-ind::after {
   }
 }
 
+/* A range parts after its dash only where the narrowest phones need the room (below). */
+.table-scroll wbr {
+  display: none;
+}
 @media screen and (max-width: 339.98px) {
-  /* Wider fallback glyphs need room through Weight even before Archivo is available. */
+  /* Wider fallback glyphs need room through Weight even before Archivo is available. A range ("1 390–1 440 g") is the
+     widest weight, and the Fabric column takes its longest word, a maker's capitals ("MANDARIN") included. */
   .table-scroll table {
     font-size: 0.75rem;
+  }
+  .table-scroll wbr {
+    display: inline;
   }
   .table-scroll :is(th, td) {
     padding-inline: 0.0625rem;
