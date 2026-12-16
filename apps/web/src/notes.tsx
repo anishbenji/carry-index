@@ -1,6 +1,6 @@
 import { For, Show } from "solid-js";
 import { FABRICS_PATH, fabricPath, HUB_SOURCES_ID } from "./content-routes.ts";
-import { formatDate, isoFromDate } from "./listing-view.ts";
+import { fabricListPath, formatDate, isoFromDate } from "./listing-view.ts";
 import { InlineContent, Markdown } from "./MarkdownView.tsx";
 import type { Block, Inline } from "./markdown.ts";
 import { curlyQuotes } from "./markdown.ts";
@@ -52,6 +52,7 @@ export interface Article {
   next?: Sheet | undefined;
   /** The live bags made in this fabric, by maker (D115). */
   bags?: Maker[] | undefined;
+  makerNames?: string;
 }
 
 export interface Maker {
@@ -164,20 +165,24 @@ function ArticleView(props: { article: Article; sheets: Sheet[] }) {
         </Show>
         <nav class="toc" aria-label="On this page">
           <For each={article.toc}>{(entry) => <a href={`#${entry.id}`}>{entry.text}</a>}</For>
-          <Show when={article.bags || article.sheet.path === fabricPath("uhmwpe")}>
+          <Show when={article.bags || article.makerNames || article.sheet.path === fabricPath("uhmwpe")}>
             <a href="#fabric-bags">Bags in {article.title}</a>
           </Show>
           <a href={ownSources ? "#sources" : `${article.sourcesPath}#${HUB_SOURCES_ID}`}>Sources</a>
         </nav>
       </header>
       <Markdown blocks={article.blocks} />
-      <Show when={article.bags}>
-        {(bags) => (
-          <section class="part">
-            <h2 id="fabric-bags">Bags in {article.title}</h2>
-            <MakerList makers={bags()} />
-          </section>
-        )}
+      <Show when={article.bags || article.makerNames}>
+        <section class="part">
+          <h2 id="fabric-bags">Bags in {article.title}</h2>
+          <Show when={article.bags}>{(bags) => <MakerList makers={bags()} />}</Show>
+          <Show when={article.makerNames}>
+            <p>
+              {article.makerNames} make bags in {article.title}. See{" "}
+              <a href={fabricListPath(article.sheet.id)}>every bag in {article.title}</a>.
+            </p>
+          </Show>
+        </section>
       </Show>
       <Show when={article.sheet.path === fabricPath("uhmwpe")}>
         <section class="part">
