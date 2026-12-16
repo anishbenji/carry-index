@@ -23,6 +23,12 @@ export const isBackpack = (model: PublicModel): boolean => model.category === "b
 export const uhmwpeBackpacks = (models: readonly PublicModel[]): PublicModel[] =>
   filterModels(models.filter(isBackpack), "?fabric=uhmwpe");
 
+/** The bags the filtered listings draw, each with only the versions it lists (`drawingScales` checks their pairs). */
+export const filteredListings = ({ models, listing }: Pick<PublicCatalogue, "models" | "listing">): PublicModel[] => [
+  ...uhmwpeBackpacks(models),
+  ...listing,
+];
+
 export function listingSheetBags({ models, listing }: Pick<PublicCatalogue, "models" | "listing">): PublicModel[] {
   const uhmwpe = uhmwpeBackpacks(models);
   if (uhmwpe.length > CARDS_IN_HTML) return listing;

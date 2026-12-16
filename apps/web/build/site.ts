@@ -2,7 +2,7 @@ import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 import type { PublicCatalogue } from "@cj/schema";
 import { pagePath, SITE_ORIGIN } from "../src/content-routes.ts";
 import { mainListings } from "../src/directory.ts";
-import { bagLayout, drawingScales } from "../src/drawing-scale.ts";
+import { bagLayout, DRAWING_BANDS, DRAWING_OVERRIDES, drawingScales } from "../src/drawing-scale.ts";
 import type { DrawingSet } from "../src/drawings.ts";
 import { bagAlignCss } from "../src/drawings.ts";
 import { LANDING_DESCRIPTION } from "../src/landing.ts";
@@ -24,7 +24,14 @@ import {
 import { listingRanks } from "../src/view.ts";
 import { checkBackpacksPage } from "./backpack-size.ts";
 import { cspPolicy, hasExternalScripts, inlineHashes, sha256, withCsp } from "./csp.ts";
-import { CARDS_IN_HTML, isBackpack, laterFiles, MAX_ON_PAGE, uhmwpeBackpacks } from "./later-cards.ts";
+import {
+  CARDS_IN_HTML,
+  filteredListings,
+  isBackpack,
+  laterFiles,
+  MAX_ON_PAGE,
+  uhmwpeBackpacks,
+} from "./later-cards.ts";
 
 /**
  * N2 (ADR-0017): the whole site's CSS under 10 KB compressed, read as 10,000 bytes at the levels Cloudflare
@@ -115,7 +122,7 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
   });
   const backpacks = catalogue.models.filter(isBackpack);
   // Only backpack listings draw to a shared scale; a type with no listing must not hold the build to its minimum.
-  const scales = drawingScales(backpacks, drawings);
+  const scales = drawingScales(backpacks, drawings, DRAWING_BANDS, DRAWING_OVERRIDES, filteredListings(catalogue));
   const uhmwpe = uhmwpeBackpacks(catalogue.models);
   // The UHMWPE filter page comes first wherever listings match (ADR-0056, point 5).
   const main = mainListings([

@@ -19,7 +19,7 @@ import {
 } from "./content-routes.ts";
 import { TYPE_SECTIONS } from "./directory.ts";
 import type { DrawingScales } from "./drawing-scale.ts";
-import { drawingBand, drawingScales } from "./drawing-scale.ts";
+import { bagPxPerMm, drawingScales, listingSet } from "./drawing-scale.ts";
 import type { DrawingSet } from "./drawings.ts";
 
 import { fabricGrade, formatCapacity, formatFabric, formatRange } from "./format.ts";
@@ -759,8 +759,8 @@ export function ListingPage(props: {
             {(model) => (
               <Card
                 model={model}
-                drawing={props.drawings[model.slug]}
-                pxPerMm={scales[drawingBand(model)]?.pxPerMm ?? 0}
+                drawing={listingSet(model, props.drawings[model.slug])}
+                pxPerMm={bagPxPerMm(scales, model)}
                 rank={ranks.get(model.slug)}
               />
             )}

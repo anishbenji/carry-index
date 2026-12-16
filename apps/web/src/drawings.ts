@@ -50,6 +50,8 @@ export interface Drawing {
   drop?: number;
   /** A ¾ view's own presence, from `ISO_PRESENCE`, in place of `WIDE_ISO_PRESENCE`. */
   presence?: number;
+  /** A listing ¾'s height as a multiple of the views' (`LISTING_FIT`, through `listingSet`), in place of their mean. */
+  isoHeight?: number;
 }
 
 /** A drawing's viewBox, its four numbers as its root `<svg>` gives them. */
@@ -251,6 +253,21 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   slited: ["front", "back"], // 1.7 % and 5.0 % since the redraw of Dec 2026.
   tp4: ["front"],
 };
+
+/** A listing fit: the share of its band's scale its views are drawn at, and its ¾'s height over theirs. */
+export interface ListingFit {
+  readonly views: number;
+  readonly iso: number;
+}
+
+/**
+ * Drawing sets whose back and ¾ pair would otherwise lower their band's shared listing scale, each with its owner-approved
+ * fit (17 Dec 2026): on every listing, phone strip included, its front, side and back are drawn at `views` times the
+ * band's scale, their dimension lines with them, and its ¾ at `iso` times their height. A row applies only to a bag
+ * measured at one height in every version. The build stops on a row for any other bag, on rows that still lower the
+ * scale or raise its phone zoom floor, and on a row its set does not need (`drawingScales`).
+ */
+export const LISTING_FIT: Readonly<Record<string, ListingFit>> = {};
 
 /**
  * The body box `b` of the `name` view, after checking it against the drawing's `viewBox`: measured on that very viewBox,

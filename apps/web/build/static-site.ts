@@ -9,11 +9,18 @@ import { createRunnableDevEnvironment, resolveConfig, version as viteVersion } f
 import { bagStylesheet, listingStylesheet, maxBuilds } from "../src/build-switch.ts";
 import { chartRules } from "../src/chart.ts";
 import { shortAddressRules } from "../src/directory.ts";
-import { drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
+import { DRAWING_BANDS, DRAWING_OVERRIDES, drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
 import type { renderBody } from "../src/render.tsx";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
 import { listingGeometryCss } from "./drawings.ts";
-import { CARDS_IN_HTML, isBackpack, laterCss, listingSheetBags, uhmwpeBackpacks } from "./later-cards.ts";
+import {
+  CARDS_IN_HTML,
+  filteredListings,
+  isBackpack,
+  laterCss,
+  listingSheetBags,
+  uhmwpeBackpacks,
+} from "./later-cards.ts";
 import { loadSite } from "./load-site.ts";
 import { crawlerFiles, pageDates } from "./notes.ts";
 import { sharingCards, sharingImages } from "./sharing.ts";
@@ -447,7 +454,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         const ownSheet = onBackpacks.length > CARDS_IN_HTML || onBackpacks.length > onUhmwpe.length;
         const largeUhmwpe = onUhmwpe.length > CARDS_IN_HTML;
         const { sets } = drawings;
-        const scales = drawingScales(onBackpacks, sets);
+        const scales = drawingScales(onBackpacks, sets, DRAWING_BANDS, DRAWING_OVERRIDES, filteredListings(catalogue));
         const builds = maxBuilds(onBackpacks);
         const sheet = (models: PublicCatalogue["listing"], chartCss: string, rules = "") =>
           listingStylesheet(

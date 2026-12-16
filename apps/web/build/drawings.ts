@@ -3,7 +3,15 @@ import type { PublicModel } from "@cj/schema";
 import type { InputReader } from "../../../packages/deploy/src/repo-read.ts";
 import { inputReader, RepoInputError } from "../../../packages/deploy/src/repo-read.ts";
 import type { DrawingScales } from "../src/drawing-scale.ts";
-import { drawingBand, drawingViews, pairLead, unscaledDrawingHeight, viewSize } from "../src/drawing-scale.ts";
+import {
+  bagPxPerMm,
+  drawingViews,
+  listingDrawHeight,
+  listingSet,
+  listingViewBox,
+  pairLead,
+  viewSize,
+} from "../src/drawing-scale.ts";
 import type { BodyBox, DrawingSet, View, ViewBox } from "../src/drawings.ts";
 import {
   BODY_BOXES,
@@ -17,6 +25,7 @@ import {
   drawingFile,
   EXTRA_VIEWS,
   ISO_PRESENCE,
+  LISTING_FIT,
   SCALED_VIEWS,
   VIEWS,
 } from "../src/drawings.ts";
@@ -806,6 +815,7 @@ export function loadDrawings(
   scaledViews: Readonly<Record<string, readonly View[]>> = SCALED_VIEWS,
   bodyCentres: typeof BODY_CENTRES = BODY_CENTRES,
   isoPresence: typeof ISO_PRESENCE = ISO_PRESENCE,
+  listingFit: typeof LISTING_FIT = LISTING_FIT,
 ): {
   sets: Record<string, DrawingSet>;
   files: Map<string, string>;
@@ -820,10 +830,17 @@ export function loadDrawings(
     ["SCALED_VIEWS", scaledViews],
     ["BODY_CENTRES", bodyCentres],
     ["ISO_PRESENCE", isoPresence],
+    ["LISTING_FIT", listingFit],
   ] as const) {
     for (const code of Object.keys(table)) {
       if (!codes.has(code)) throw new Error(`${name} lists "${code}", which is not a drawing set in DRAWINGS`);
     }
+  }
+  for (const [code, { views, iso }] of Object.entries(listingFit)) {
+    if (!(views > 0 && views <= 1 && iso > 0 && Number.isFinite(iso)))
+      throw new Error(
+        `the LISTING_FIT row for ${code} must draw its views at a share of the scale (0 to 1) and its ¾ above 0`,
+      );
   }
   // Without its middles a set's width and depth lines would sit under the sketch, straps and all.
   for (const code of codes) if (!bodyCentres[code]) throw new Error(`the drawing set "${code}" is not in BODY_CENTRES`);
@@ -923,13 +940,12 @@ export function listingGeometryCss(
   const viewKey = (key: string) => (["front", "side", "back", "iso"].includes(key) ? key[0] : key);
   return models
     .flatMap((model) => {
-      const set = sets[model.slug];
+      const set = listingSet(model, sets[model.slug]);
       if (!set) return [];
       const prefix = `[data-model="${model.slug}"] .draw`;
       const views = drawingViews(set);
-      const factor = scales[drawingBand(model)]?.pxPerMm ?? 0;
-      const height =
-        Math.round((modelSummary(model).versions[0]?.dimensionsMm?.height ?? 0) * factor) || unscaledDrawingHeight(set);
+      const factor = bagPxPerMm(scales, model);
+      const height = listingDrawHeight(set, modelSummary(model).versions[0]?.dimensionsMm?.height ?? 0, factor);
       const rules: string[] = [];
       const boxes = BODY_BOXES[DRAWINGS[model.slug] ?? ""];
       const paintedHeight = (view: DrawingSet["side"]) => viewSize(view, height).height;
@@ -961,6 +977,14 @@ export function listingGeometryCss(
       const backFoot = set.back ? bodyFoot(model.slug, set, "back") : 0;
       const off = set.back ? (Math.abs(backFoot - bodyFoot(model.slug, set)) / 100) * paintedHeight(set.back) : 0;
       if (off >= 0.5) rules.push(`${prefix} .view-back{--foot:${backFoot}%}`);
+      // On the phone strip a fitted ¾ keeps the row's height, standing on the views' base line, not on their width lines.
+      if (set.iso?.isoHeight !== undefined) {
+        const iso = listingViewBox(set, "iso", set.iso, height).height;
+        rules.push(
+          `@media screen and (max-width:899px){${prefix} .view-iso .im>:is(img,.drawing-space){height:${iso}px}` +
+            `${prefix} .view-iso .im{margin-bottom:calc(var(--r) + var(--drop))}}`,
+        );
+      }
       for (const [key] of views) {
         if (!["front", "side", "back", "iso"].includes(key))
           rules.push(`${prefix} .view-${key}{--va:var(--${viewKey(key)}a);--vs:var(--${viewKey(key)}s,0%)}`);

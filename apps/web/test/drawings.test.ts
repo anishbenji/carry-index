@@ -33,6 +33,7 @@ import {
   drawingFile,
   dropPercent,
   EXTRA_VIEWS,
+  ISO_PRESENCE,
   SCALED_VIEWS,
   shiftClass,
   VIEWS,
@@ -1586,6 +1587,20 @@ describe("loadDrawings: the body tables must match the drawings", () => {
     expect(() => loadDrawings(REPO, approvals(REPO), BODY_BOXES, { ...SCALED_VIEWS, nope: ["front"] })).toThrow(
       /SCALED_VIEWS.*nope.*DRAWINGS/,
     );
+  });
+
+  it("stops on a listing fit for a set that is not mapped, or with sizes that are not shares", () => {
+    const load = (fit: Record<string, { views: number; iso: number }>) => () =>
+      loadDrawings(REPO, approvals(REPO), BODY_BOXES, SCALED_VIEWS, BODY_CENTRES, ISO_PRESENCE, fit);
+    expect(load({ nope: { views: 0.9, iso: 1 } })).toThrow(/LISTING_FIT.*nope.*DRAWINGS/);
+    expect(load({ mmtm: { views: 0.9, iso: 1 } })).not.toThrow();
+    for (const bad of [
+      { views: 0, iso: 1 },
+      { views: 1.1, iso: 1 },
+      { views: 0.9, iso: 0 },
+      { views: Number.NaN, iso: 1 },
+    ])
+      expect(load({ mmtm: bad })).toThrow(/LISTING_FIT row for mmtm/);
   });
 
   it("stops on a drawing set whose body middles were never measured", () => {
