@@ -136,3 +136,30 @@ for (const root of [16, 32]) {
     }
   });
 }
+
+test("a wide bag's ¾ viewer, opened on a desktop and closed in a phone-width window, gives focus to a control shown", {
+  tag: "@once",
+}, async ({ page }) => {
+  await wideFixture(page);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await gotoReady(page, PATH);
+  await page.locator(".draw .v-bi a[data-viewer]").click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  // Below 900 px the switch shows the front, side and back, so the ¾ that opened the viewer is hidden.
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  // The dialog's close event, which moves focus, fires a task after it hides.
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const el = document.activeElement as HTMLElement | null;
+        return {
+          inDialog: Boolean(el?.closest("dialog")),
+          shown: Boolean(el && el !== document.body && el.checkVisibility({ visibilityProperty: true })),
+        };
+      }),
+    )
+    .toEqual({ inDialog: false, shown: true });
+});

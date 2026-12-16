@@ -93,7 +93,9 @@ export function initViewer(doc: Document): void {
       });
     dialog.onclose = () => {
       clearTimeout(settle);
-      const focus = opener.checkVisibility() ? opener : doc.querySelector<HTMLInputElement>(".bsw input:checked");
+      const focus = opener.checkVisibility({ visibilityProperty: true })
+        ? opener
+        : doc.querySelector<HTMLInputElement>(".bsw input:checked");
       focus?.focus({ preventScroll: true });
     };
     dialog.onkeydown = (e) => {

@@ -2196,5 +2196,12 @@
     "tag": "once",
     "reason": "Sets 320 and 390 px widths and the text size itself; dark changes colour only.",
     "proof": "Expected: drop the .vlab rule from gallery.css -> fails desktop-light at 32 px text (side and back on two rows)."
+  },
+  {
+    "file": "bag-wide-layout.spec.ts",
+    "title": "a wide bag's ¾ viewer, opened on a desktop and closed in a phone-width window, gives focus to a control shown",
+    "tag": "once",
+    "reason": "Sets the 1280 and 390 px widths itself to cross the 900 px switch; dark changes colour only.",
+    "proof": "Expected: let viewer.ts count a visibility-hidden opener as shown -> fails desktop-light (focus stays in the closed dialog)."
   }
 ]

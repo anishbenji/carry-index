@@ -137,9 +137,9 @@ function boxArea(drawing: Drawing, heightPx: number): number {
 
 /**
  * How large the ¾ reads beside the to-scale views: the area of its box over the front's, each as drawn. The boxes stand
- * for the ink: the optimiser crops every drawing to its ink, and a front and ¾ keep the same margin (16 Dec 2026, within
- * 0.6 % on each sling). The front, not the back: a back's straps widen its box with little bag in it. The one measure
- * the ¾'s size is set by.
+ * for the ink only while the front and ¾ are framed alike, since the optimiser keeps each input viewBox: a padded ¾, or
+ * a raised strap that widens its box, makes the ¾ read small, and ISO_PRESENCE corrects that set. The front, not the
+ * back: a back's straps widen its box with little bag in it.
  */
 export function isoPresence(set: DrawingSet, heightPx: number, isoHeightPx: number): number {
   return set.iso ? boxArea(set.iso, isoHeightPx) / boxArea(set.front, heightPx) : 0;
