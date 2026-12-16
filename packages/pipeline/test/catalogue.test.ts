@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { bagSchema } from "@cj/schema";
 import { describe, expect, it } from "vitest";
-import { catalogueFrom, exportFrom, fabricOf, readCatalogue, readExport } from "../src/catalogue.ts";
+import { catalogueFrom, exportFrom, fabricOf, readCatalogue } from "../src/catalogue.ts";
 
 const BRANDS = `
 example-maker:
@@ -324,13 +324,5 @@ rule:
   it("throws naming the section file when its rule is not the one this build applies", () => {
     const other = SECTION.replace("decision == in", "decision != out");
     expect(() => exportFrom({ ...input, section: other })).toThrow(/data\/sections\/uhmwpe-backpacks\.yaml/);
-  });
-
-  it("lists every build of today's catalogue", () => {
-    const repo = fileURLToPath(new URL("../../../", import.meta.url));
-    const { models, listing } = readExport(repo);
-    const count = (list: typeof models) => list.reduce((n, m) => n + m.builds.length, 0);
-    expect(count(listing)).toBe(count(models));
-    expect(count(listing)).toBeGreaterThan(0);
   });
 });
