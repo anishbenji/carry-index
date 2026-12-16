@@ -4,33 +4,33 @@ Cotton duck, wax finishes and the two P400 shells
 
 A pale crease in waxed canvas can tell you where the bag folds. Wax darkens the cotton. As the cloth bends and rubs against itself, some of the wax comes off and the lighter colour underneath shows through. You can work fresh wax into those folds [^1].
 
-- **Cloth:** Cotton duck is a plain weave. Canvas can also be a blend [^2][^3].
+- **Cloth:** Numbered cotton duck is a plain weave. Canvas can also be a blend [^2][^3].
 - **Finish:** P400 Alchemy's dressing blends C4X wax with softer waxes [^4][^5].
 - **Weight:** P400 Alchemy weighs 530 g/m² [^4][^5].
 
 ## The cloth {#cloth}
 
-In a plain weave, each yarn crosses over one yarn and under the next [^16]. Cotton duck is a dense example. Numbered duck has specifications for the yarns and the weight of the cloth [^2].
+In a plain weave, each yarn crosses over one yarn and under the next [^16]. Numbered cotton duck is woven this way, to set specifications for the yarns and the weight of the cloth [^2].
 
 The word canvas alone tells you little about the fibre. XM Textiles' Canvas-320 has the same over-one, under-one weave, but polyester makes up 65% of the fabric and cotton the other 35% [^3].
 
-Waxed canvas has a dressing that helps rain run off the cloth. The recipe varies. British Millerain uses a petroleum-based wax for its traditional waxed cotton. Even within its Chera range, the finished cotton cloth runs from 190 to 500 g/m² [^6].
+Waxed canvas has a wax dressing, and the recipe varies. British Millerain uses a petroleum-based wax for its traditional waxed cotton. Even within its Chera range, the finished cotton cloth runs from 190 to 500 g/m² [^6].
 
 ## Two P400 shells {#p400}
 
 ### CTactical P400 Alchemy
 
-The waxed canvas versions of the CT15 Lite, CT15 Plus, CT21 Lite and CT21 Plus use Halley Stevensons P400 Alchemy [^5][^7][^8][^9]. The mill starts with 100% cotton. CTactical describes the cloth as slightly firm and warm to the touch [^4][^5].
+The waxed canvas versions of the CT15 Lite, CT15 Plus, CT21 Lite and CT21 Plus use Halley Stevensons P400 Alchemy [^5][^7][^8][^9]. The mill starts with 100% cotton. CTactical describes the cloth as slightly firm and warm to the touch *(maker claim)* [^4][^5].
 
 ### EVERGOODS P400 Wax C4X
 
 EVERGOODS worked with the same Scottish mill on P400 Wax C4X for the CIVIC Travel Bag. The 26 L pack uses it in Waxed Tan, Waxed Olive and the Griffin II edition [^10][^11][^12].
 
-EVERGOODS describes the wax as harder and more crystalline than the wax usually used on clothing. It also says the weave resisted tearing better than the other waxed canvases it tried *(maker claim)* [^10].
+EVERGOODS describes the wax as harder and more crystalline than the wax usually used on clothing, and says the weave resisted tearing better than the other waxed canvases it tried *(maker claim)* [^10].
 
 ## Rain {#rain}
 
-Wax helps rain run off the face of the cloth. In heavy rain, water can still get in through seams and zips [^13].
+Wax helps rain bead and run off the cloth. Parrott Canvas says water can still get into waxed canvas bags through seams and zips in heavy rain *(maker claim)* [^13].
 
 ## Against coated nylon and X-Pac {#weight}
 
@@ -38,7 +38,7 @@ Wax helps rain run off the face of the cloth. In heavy rain, water can still get
 | --- | --- | ---: | --- |
 | P400 Alchemy | Wax dressing on cotton | 530 g/m² | [^4][^5] |
 | Ennis Fabrics 1000D CORDURA | Water-repellent face and a polyurethane coating on the back | 329 g/m² | [^14] |
-| X-Pac VX42 | A film behind the 420D nylon face | 297 g/m² | [^15] |
+| X-Pac VX42 | Water-repellent face and a polyester film behind the 420D nylon | 297 g/m² | [^15] |
 
 For each square metre of shell, Alchemy adds 201 g over the [coated nylon](/fabrics/nylon#types) and 233 g over [VX42](/fabrics/x-pac#build) *(my calculation)* [^4][^14][^15].
 

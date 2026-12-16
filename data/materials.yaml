@@ -586,7 +586,7 @@ canvas-p400-wax-c4x:
   in_uhmwpe_section:
     decision: not-applicable
     reasons: Waxed cotton shell.
-  note: EVERGOODS names it on the Waxed Tan and Waxed Olive CTB26.
+  note: EVERGOODS names it on the Waxed Tan and Waxed Olive CTB26 and the Griffin II edition.
   checks:
   - date: '2026-12-16'
     source: evergoods-civic-travel-bag-waxed-canvas
@@ -597,4 +597,9 @@ canvas-p400-wax-c4x:
     source: evergoods-wax-olive-collection
     basis: page
     method: Public bag maker page
+    fields: [name_as_written, note]
+  - date: '2026-12-16'
+    source: carryology-evergoods-griffin-ii
+    basis: page
+    method: Public collaboration release page
     fields: [name_as_written, note]
