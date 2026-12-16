@@ -80,7 +80,7 @@ export async function syntheticGallery(
     const css = /<style>([\s\S]*?)<\/style>/.exec(html)?.[1];
     if (!css) throw new Error("Missing built stylesheet");
     const baseCss = slug === "aer-city-pack-2" ? css : css.replace(/\.dh\{bottom:[^}]+\}$/, "");
-    const drawingCss = slug === "aer-city-pack-2" ? "" : bagAlignCss(model.slug, drawing);
+    const drawingCss = slug === "aer-city-pack-2" ? "" : bagAlignCss();
     const styled = (baseCss + drawingCss + photoRules([model])).replaceAll(
       ":has(",
       options.withoutHas ? ":unavailable-has(" : ":has(",
