@@ -248,7 +248,7 @@ variants:
     max_load: null
     hip_belt:
       # The 10 Dec 2026 check of the ULTRA page failed to find an explicit statement.
-      # D080 is our assessment. Evergoods shows a belt only on the 35L.
+      # D080 is our assessment. The shared Civic page lists "a stowable hip belt" as a 35L-only change from the 20L and 26L.
       value: none
       basis: ours
       decided: '2026-12-03'
