@@ -136,7 +136,7 @@ Newtons converted from pounds where the source printed pounds (1 lbf = 4.448 N).
 
 ## Trade-offs {#tradeoffs}
 
-By the metre at Extremtextil, which sells all of these, coated CORDURA costs least, ECOPAK and most X-Pac more, DCF more again, and the fabrics with a UHMWPE face, ULTRA and X-Pac hyperTEC, the most: two to three times the price of CORDURA *(my calculation)* [^12][^28][^41][^48][^49][^54].
+In Extremtextil's per-metre listings, coated 500D CORDURA is at the low end, ECOPAK and most X-Pac cost more, and DCF generally sits between those and the dearest, ULTRA and X-Pac hyperTEC *(my calculation)* [^12][^28][^41][^48][^49][^53][^54].
 
 ### Coated nylon and polyester
 
