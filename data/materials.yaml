@@ -620,5 +620,4 @@ x-pac-vx21:
     source: x-pac-vx21
     basis: page
     method: Dimension-Polyant VX21 product page.
-    fields:
-    - note
+    fields: [name_as_written, uhmwpe_role, uhmwpe_content]
