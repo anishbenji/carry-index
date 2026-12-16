@@ -4,6 +4,17 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadDrawings } from "../apps/web/build/drawings.ts";
+import { isBackpack } from "../apps/web/build/later-cards.ts";
+import {
+  bagPxPerMm,
+  drawingScales,
+  drawingViews,
+  listingDrawHeight,
+  listingSet,
+  listingViewBox,
+} from "../apps/web/src/drawing-scale.ts";
+import { DRAWINGS, LISTING_FIT } from "../apps/web/src/drawings.ts";
+import { modelSummary } from "../apps/web/src/view.ts";
 import type { PublicModel } from "../packages/schema/src/public.ts";
 
 export const CATALOGUE_ENV = "CJ_E2E_CATALOGUE";
@@ -59,4 +70,23 @@ export function exportedDrawingSets() {
   const models = exportedModels();
   if (cachedSets === undefined) cachedSets = loadDrawings(REPO, [...models]).sets;
   return cachedSets;
+}
+
+/**
+ * For a bag whose drawing set has an owner-approved `LISTING_FIT` row (D399): its listing ¾'s height over the mean of
+ * its front, side and back, as the build sizes them on every listing, phone strip included. Undefined for every other
+ * bag, whose ¾ the listings size to that mean on a desktop and to the side's footprint on a phone.
+ */
+export function listingFitIsoShare(slug: string): number | undefined {
+  if (!LISTING_FIT[DRAWINGS[slug] ?? ""]) return undefined;
+  const models = exportedModels();
+  const model = models.find((each) => each.slug === slug);
+  const sets = exportedDrawingSets();
+  const set = model && listingSet(model, sets[slug]);
+  if (!model || !set?.iso) throw new Error(`${slug}: a listing fit for a bag with no ¾ drawing`);
+  const mm = modelSummary(model).versions[0]?.dimensionsMm?.height ?? 0;
+  const height = listingDrawHeight(set, mm, bagPxPerMm(drawingScales(models.filter(isBackpack), sets), model));
+  const views = drawingViews(set).filter(([view]) => view !== "iso");
+  const mean = views.reduce((sum, [view, drawing]) => sum + listingViewBox(set, view, drawing, height).height, 0);
+  return listingViewBox(set, "iso", set.iso, height).height / (mean / views.length);
 }

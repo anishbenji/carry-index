@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { listingFitIsoShare } from "./drawing-catalogue.ts";
 import { gotoReady } from "./ready.ts";
 
 for (const width of [1280, 390])
@@ -53,7 +54,8 @@ for (const width of [1280, 390])
       expect(values.captionGap).toBeGreaterThanOrEqual(0);
       expect(values.captionGap).toBeLessThanOrEqual(12);
       const mean = values.inkHeights.slice(0, 3).reduce((sum, height) => sum + height, 0) / 3;
-      const target = width === 390 ? values.sideWithRule : mean;
+      const fit = listingFitIsoShare((await card.getAttribute("data-model")) ?? "");
+      const target = fit !== undefined ? mean * fit : width === 390 ? values.sideWithRule : mean;
       expect((values.inkHeights[3] ?? 0) / target).toBeGreaterThanOrEqual(0.95);
       expect((values.inkHeights[3] ?? 0) / target).toBeLessThanOrEqual(1.05);
       expect(values.fits).toBe(true);
