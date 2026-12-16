@@ -114,7 +114,8 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
     };
   });
   const backpacks = catalogue.models.filter(isBackpack);
-  const scales = drawingScales(catalogue.models, drawings);
+  // Only backpack listings draw to a shared scale; a type with no listing must not hold the build to its minimum.
+  const scales = drawingScales(backpacks, drawings);
   const uhmwpe = uhmwpeBackpacks(catalogue.models);
   // The UHMWPE filter page comes first wherever listings match (ADR-0056, point 5).
   const main = mainListings([
