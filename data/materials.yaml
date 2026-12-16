@@ -551,27 +551,27 @@ canvas-p400-alchemy:
     source: halley-stevensons-p400-alchemy
     basis: page
     method: Public mill page
-    fields: [name_as_written, fibre, construction, note]
+    fields: [name_as_written, uhmwpe_role, uhmwpe_content]
   - date: '2026-12-16'
     source: ctactical-ct15-lite-waxed-canvas
     basis: page
     method: Public bag maker page
-    fields: [name_as_written, note]
+    fields: [name_as_written]
   - date: '2026-12-16'
     source: ctactical-ct15-plus-waxed-canvas
     basis: page
     method: Public bag maker page
-    fields: [name_as_written, note]
+    fields: [name_as_written]
   - date: '2026-12-16'
     source: ctactical-ct21-lite-waxed-canvas
     basis: page
     method: Public bag maker page
-    fields: [name_as_written, note]
+    fields: [name_as_written]
   - date: '2026-12-16'
     source: ctactical-ct21-plus-waxed-canvas
     basis: page
     method: Public bag maker page
-    fields: [name_as_written, note]
+    fields: [name_as_written]
 canvas-p400-wax-c4x:
   name: P400 Wax C4X
   maker: Halley Stevensons with EVERGOODS
@@ -592,14 +592,14 @@ canvas-p400-wax-c4x:
     source: evergoods-civic-travel-bag-waxed-canvas
     basis: page
     method: Public bag maker page
-    fields: [name_as_written, fibre, construction, note]
+    fields: [name_as_written, uhmwpe_role, uhmwpe_content]
   - date: '2026-12-16'
     source: evergoods-wax-olive-collection
     basis: page
     method: Public bag maker page
-    fields: [name_as_written, note]
+    fields: [name_as_written]
   - date: '2026-12-16'
     source: carryology-evergoods-griffin-ii
     basis: page
     method: Public collaboration release page
-    fields: [name_as_written, note]
+    fields: [name_as_written]
