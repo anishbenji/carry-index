@@ -35,21 +35,28 @@ import {
   unknownExports,
 } from "./surface.ts";
 import { volumeUnitProblems } from "./volume-units.ts";
-import { PUBLIC_SITE } from "./workers.ts";
+import type { AssetsOnlyWorker } from "./workers.ts";
+import { PREVIEW_SITE, PUBLIC_SITE } from "./workers.ts";
 
-export type GateCommand = "check" | "compare" | "deploy" | "triggers";
+export type GateCommand = "check" | "compare" | "deploy" | "preview" | "triggers";
 
 export type CliArgs = { ok: true; command: GateCommand; siteDir: string } | { ok: false; reason: string };
 
 /**
- * Accepts exactly `check`, `compare`, `deploy` or `triggers` and a site folder. Every other argument, flag or extra
+ * Accepts exactly `check`, `compare`, `deploy`, `preview` or `triggers` and a site folder. Every other argument, flag or extra
  * positional is refused: nothing reaches Wrangler's command line from outside the gate.
  */
 export function parseCliArgs(argv: readonly string[]): CliArgs {
   if (argv.length !== 2) return { ok: false, reason: "expected exactly a command and a site folder" };
   const [command, siteDir] = argv;
-  if (command !== "check" && command !== "compare" && command !== "deploy" && command !== "triggers") {
-    return { ok: false, reason: "the command must be check, compare, deploy or triggers" };
+  if (
+    command !== "check" &&
+    command !== "compare" &&
+    command !== "deploy" &&
+    command !== "preview" &&
+    command !== "triggers"
+  ) {
+    return { ok: false, reason: "the command must be check, compare, deploy, preview or triggers" };
   }
   if (siteDir === undefined || siteDir === "" || siteDir.startsWith("-")) {
     return { ok: false, reason: "the site folder must be a path, not a flag" };
@@ -57,7 +64,7 @@ export function parseCliArgs(argv: readonly string[]): CliArgs {
   return { ok: true, command, siteDir };
 }
 
-const USAGE = "usage: check <siteDir> | compare <siteDir> | deploy <siteDir> | triggers <siteDir>";
+const USAGE = "usage: check <siteDir> | compare <siteDir> | deploy <siteDir> | preview <siteDir> | triggers <siteDir>";
 
 const SNAPSHOT = fileURLToPath(new URL("../public-surface.json", import.meta.url));
 
@@ -199,7 +206,8 @@ async function run(argv: readonly string[], io: CliIo): Promise<number> {
     return 1;
   }
 
-  const sealed = await seal(args.siteDir, PUBLIC_SITE);
+  const worker = args.command === "preview" ? PREVIEW_SITE : PUBLIC_SITE;
+  const sealed = await seal(args.siteDir, worker);
   if (!sealed.ok) {
     logFileProblems(io, sealed.problems);
     io.log(`gate: seal failed with ${sealed.problems.length} problem(s); nothing was uploaded`);
@@ -244,8 +252,8 @@ async function run(argv: readonly string[], io: CliIo): Promise<number> {
     logWranglerCodes(io, dryRun);
     const before =
       dryRun.exitCode === 0
-        ? checkDryRun(PUBLIC_SITE, `${dryRun.stdout}\n${dryRun.stderr}`)
-        : { ok: false, problems: [{ path: PUBLIC_SITE.name, rule: "dry-run-output" } as const] };
+        ? checkDryRun(worker, `${dryRun.stdout}\n${dryRun.stderr}`)
+        : { ok: false, problems: [{ path: worker.name, rule: "dry-run-output" } as const] };
     if (!before.ok) {
       logProblems(io, before.problems);
       io.log("gate: check 3 failed before upload; nothing was uploaded");
@@ -254,13 +262,13 @@ async function run(argv: readonly string[], io: CliIo): Promise<number> {
 
     // Before any later Wrangler call, the sealed files and configuration must be intact after the dry run.
     if (!bundleIntact(bundle, fingerprint)) {
-      logProblems(io, [{ path: PUBLIC_SITE.name, rule: "file-changed" }]);
+      logProblems(io, [{ path: worker.name, rule: "file-changed" }]);
       io.log("gate: the sealed files or config are not intact after the dry run; nothing was uploaded or changed");
       return 1;
     }
 
     if (args.command === "triggers") return await applyTriggers(io, bundle, tag, options, api);
-    return await uploadVerifyPromote(io, bundle, options, api);
+    return await uploadVerifyPromote(io, bundle, options, api, worker);
   } finally {
     rmSync(bundle.dir, { recursive: true, force: true });
   }
@@ -415,8 +423,7 @@ async function applyTriggers(
 }
 
 /** The problem for an unreadable active deployment, with the HTTP status when the reply had one. */
-function deploymentReadProblem(status: number | undefined): Problem {
-  const name = PUBLIC_SITE.name;
+function deploymentReadProblem(status: number | undefined, name: string = PUBLIC_SITE.name): Problem {
   // A malformed 200 has no status worth printing (Problem.status: "not 200"), as apiError in check3.ts (Neon N13).
   return status === undefined || status === 200
     ? { path: name, rule: "live-api-error" }
@@ -496,14 +503,19 @@ async function confirmed(io: CliIo, check: () => Promise<PendingResult>): Promis
  * showing something else is pending (retried) and, when the retries run out, `unconverged`; an unreadable reply
  * keeps its HTTP status.
  */
-function convergedLive(api: ApiOptions, expected: string, unconverged: Rule): () => Promise<PendingResult> {
+function convergedLive(
+  worker: AssetsOnlyWorker,
+  api: ApiOptions,
+  expected: string,
+  unconverged: Rule,
+): () => Promise<PendingResult> {
   return async () => {
-    const active = await activeDeployment(PUBLIC_SITE, api);
-    if (!active.ok) return { ok: false, problems: [deploymentReadProblem(active.status)] };
+    const active = await activeDeployment(worker, api);
+    if (!active.ok) return { ok: false, problems: [deploymentReadProblem(active.status, worker.name)] };
     if (soleVersion(active) !== expected) {
-      return { ok: false, pending: true, problems: [{ path: PUBLIC_SITE.name, rule: unconverged }] };
+      return { ok: false, pending: true, problems: [{ path: worker.name, rule: unconverged }] };
     }
-    return checkLive(PUBLIC_SITE, api);
+    return checkLive(worker, api);
   };
 }
 
@@ -528,24 +540,31 @@ async function uploadVerifyPromote(
   bundle: SealedBundle,
   options: RunOptions,
   api: ApiOptions,
+  worker: AssetsOnlyWorker,
 ): Promise<number> {
-  const name = PUBLIC_SITE.name;
-  const before = await activeDeployment(PUBLIC_SITE, api);
-  if (!before.ok && before.missing) return workerMissing(io);
+  const name = worker.name;
+  const before = await activeDeployment(worker, api);
+  if (!before.ok && before.missing) {
+    if (worker === PUBLIC_SITE) return workerMissing(io);
+    logProblems(io, [{ path: name, rule: "worker-missing" }]);
+    return 1;
+  }
   if (!before.ok) {
-    logProblems(io, [deploymentReadProblem(before.status)]);
+    logProblems(io, [deploymentReadProblem(before.status, name)]);
     io.log("gate: could not read the active deployment; nothing was uploaded");
     return 1;
   }
   // Preview URLs on would serve even a version the gate then refuses, so they must be off before any upload.
   // Workers.dev may be off (the first deploy, S5-5) or on; preview URLs must be off either way.
-  const subdomain = await confirmed(io, () => checkSubdomain(PUBLIC_SITE, api, true));
+  const subdomain = await confirmed(io, () => checkSubdomain(worker, api, worker === PUBLIC_SITE));
   if (!subdomain.ok) {
     logProblems(io, subdomain.problems);
     io.log(
       onlyApiErrors(subdomain)
         ? "gate: could not read the workers.dev and preview-URL settings; nothing was uploaded"
-        : "gate: preview URLs are on (they must be off); turn them off in the dashboard, or, once this build is " +
+        : worker === PREVIEW_SITE
+          ? "gate: preview requires workers.dev on and Preview URLs off; nothing was uploaded"
+          : "gate: preview URLs are on (they must be off); turn them off in the dashboard, or, once this build is " +
             "live, run deploy-public with apply_triggers. Nothing was uploaded",
     );
     return 1;
@@ -562,7 +581,7 @@ async function uploadVerifyPromote(
     return 1;
   }
 
-  const checked = await confirmed(io, () => checkVersion(PUBLIC_SITE, api, version));
+  const checked = await confirmed(io, () => checkVersion(worker, api, version));
   if (!checked.ok) {
     logProblems(io, checked.problems);
     io.log(
@@ -574,9 +593,9 @@ async function uploadVerifyPromote(
   }
 
   // Compare and swap: the active deployment is re-read immediately before the write, and must be the one read first.
-  const still = await activeDeployment(PUBLIC_SITE, api);
+  const still = await activeDeployment(worker, api);
   if (!still.ok) {
-    logProblems(io, [deploymentReadProblem(still.status)]);
+    logProblems(io, [deploymentReadProblem(still.status, name)]);
     io.log(`gate: could not re-read the active deployment; version ${version} was not promoted`);
     return 1;
   }
@@ -591,7 +610,7 @@ async function uploadVerifyPromote(
   logWranglerCodes(io, promote);
   io.log(`gate: wrangler versions deploy ${version}@100% exited with ${promote.exitCode}`);
 
-  const live = await confirmed(io, convergedLive(api, version, "deployment-changed"));
+  const live = await confirmed(io, convergedLive(worker, api, version, "deployment-changed"));
   if (live.ok) {
     const confirmedAt = new Date().toISOString();
     io.log(`gate: version ${version} is live and shows the expected bindings (${confirmedAt})`);
@@ -628,9 +647,9 @@ async function uploadVerifyPromote(
     );
     return 1;
   }
-  const active = await activeDeployment(PUBLIC_SITE, api);
+  const active = await activeDeployment(worker, api);
   if (!active.ok) {
-    logProblems(io, [deploymentReadProblem(active.status)]);
+    logProblems(io, [deploymentReadProblem(active.status, worker.name)]);
     io.log("gate: could not read the active deployment; not rolling back. Check the live Worker now");
     return 1;
   }
@@ -639,17 +658,16 @@ async function uploadVerifyPromote(
     io.log(`gate: version ${version} is not the active one; not rolling back. Check the live Worker now`);
     return 1;
   }
-  const target =
-    previous && (await confirmed(io, () => checkVersion(PUBLIC_SITE, api, previous))).ok ? previous : undefined;
+  const target = previous && (await confirmed(io, () => checkVersion(worker, api, previous))).ok ? previous : undefined;
   if (!target) {
     logProblems(io, [{ path: name, rule: "live-after-rollback" }]);
     io.log("gate: no verified previous version to return to; the live Worker needs attention now");
     return 1;
   }
   // Compare and swap again: someone may have deployed while the target was verified; their deployment wins.
-  const current = await activeDeployment(PUBLIC_SITE, api);
+  const current = await activeDeployment(worker, api);
   if (!current.ok) {
-    logProblems(io, [deploymentReadProblem(current.status)]);
+    logProblems(io, [deploymentReadProblem(current.status, name)]);
     io.log("gate: could not re-read the active deployment; not rolling back. Check the live Worker now");
     return 1;
   }
@@ -661,7 +679,7 @@ async function uploadVerifyPromote(
   const rollback = await runWrangler(bundle, "rollback", options, target);
   logWranglerCodes(io, rollback);
   io.log(`gate: wrangler rollback to ${target} exited with ${rollback.exitCode}`);
-  const after = await confirmed(io, convergedLive(api, target, "live-after-rollback"));
+  const after = await confirmed(io, convergedLive(worker, api, target, "live-after-rollback"));
   if (after.ok) io.log(`gate: rollback confirmed: version ${target} is live and shows the expected bindings`);
   else {
     // Each problem with its HTTP status, as after a promotion (N5b); never a reply's body.

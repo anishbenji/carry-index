@@ -437,6 +437,12 @@ describe("T10 the token is only in the gate step's env", () => {
       `${trig}.CLOUDFLARE_ACCOUNT_ID`,
       "jobs.overtaken.steps[2].env.GH_TOKEN",
     ]);
+    const previewAllowed = new Set([
+      "jobs.preview.steps[4].with.github-token",
+      "jobs.preview.steps[5].env.CLOUDFLARE_API_TOKEN",
+      "jobs.preview.steps[5].env.CLOUDFLARE_ACCOUNT_ID",
+      "jobs.preview.steps[6].env.PREVIEW_SUBDOMAIN",
+    ]);
     const ciAllowed = new Set([`jobs.script-contract.steps[0].env.GH_TOKEN`]);
     for (const f of FILES) {
       const hits = paths(f.workflow, /\bsecrets\b|\bvars\b|CLOUDFLARE_|github\.token|GITHUB_TOKEN/);
@@ -445,34 +451,42 @@ describe("T10 the token is only in the gate step's env", () => {
           ? hits.filter((hit) => !allowed.has(hit))
           : f.name === "ci.yml"
             ? hits.filter((hit) => !ciAllowed.has(hit))
-            : hits;
+            : f.name === "preview.yml"
+              ? hits.filter((hit) => !previewAllowed.has(hit))
+              : hits;
       if (f.name === "deploy-kit.yml") continue;
       expect(outside, f.name).toEqual([]);
     }
   });
 
-  test("the raw text names secrets once per gate step in deploy-public.yml and never in other public workflows", () => {
+  test("the raw text names secrets only in the three production gate steps and one preview gate step", () => {
     for (const f of FILES) {
       if (f.name === "deploy-kit.yml") continue;
       const count = f.text.match(/\bsecrets\b/g)?.length ?? 0;
-      expect(count, f.name).toBe(f.name === "deploy-public.yml" ? 3 : 0);
+      expect(count, f.name).toBe(f.name === "deploy-public.yml" ? 3 : f.name === "preview.yml" ? 1 : 0);
     }
   });
 
-  test("no workflow uses pull_request_target or workflow_run", () => {
+  test("no pull_request_target and only preview may follow completed CI", () => {
     for (const f of FILES) {
       expect(Object.keys(f.workflow.on ?? {}), f.name).not.toContain("pull_request_target");
-      expect(Object.keys(f.workflow.on ?? {}), f.name).not.toContain("workflow_run");
-      expect(f.text, f.name).not.toMatch(/pull_request_target|workflow_run/);
+      expect(f.text, f.name).not.toMatch(/pull_request_target/);
+      if (f.name === "preview.yml") {
+        expect(f.workflow.on).toStrictEqual({ workflow_run: { workflows: ["ci"], types: ["completed"] } });
+      } else {
+        expect(Object.keys(f.workflow.on ?? {}), f.name).not.toContain("workflow_run");
+        expect(f.text, f.name).not.toMatch(/workflow_run/);
+      }
     }
   });
 
-  test("permissions are read-only contents at both levels, script contract and overtaken adding only actions: read; no id-token", () => {
+  test("permissions are read-only contents at both levels, script contract, preview and overtaken adding only actions: read; no id-token", () => {
     for (const f of FILES) {
       expect(f.workflow.permissions, f.name).toStrictEqual(READ_ONLY);
       for (const [name, body] of Object.entries(f.workflow.jobs)) {
         const readsActions =
           (f.name === "ci.yml" && name === "script-contract") ||
+          (f.name === "preview.yml" && name === "preview") ||
           (f.name === "deploy-public.yml" && name === "overtaken");
         const expected = readsActions ? CONTRACT_PERMISSIONS : READ_ONLY;
         expect(body.permissions, `${f.name} ${name}`).toStrictEqual(expected);
@@ -582,7 +596,7 @@ describe("T10 only deploy-kit.yml may name kit-production", () => {
     }
   });
 
-  test("the only environment any public workflow names is public-production, on the deploy job", () => {
+  test("production and preview environments are confined to their own gates", () => {
     const named = FILES.filter((f) => f.name !== "deploy-kit.yml").flatMap((f) =>
       Object.entries(f.workflow.jobs).flatMap(([name, body]) => {
         const env = typeof body.environment === "string" ? body.environment : body.environment?.name;
@@ -592,6 +606,7 @@ describe("T10 only deploy-kit.yml may name kit-production", () => {
     expect(named).toEqual([
       "deploy-public.yml deploy public-production",
       "deploy-public.yml triggers public-production",
+      "preview.yml preview public-preview",
     ]);
   });
 });
@@ -1267,9 +1282,15 @@ describe("T10 the gate's private diagnostics never leave the runner (security-so
 
   test("artifact uploads in any workflow name only repository-relative build paths", () => {
     const uploads = allSteps().filter((s) => s.step.uses?.startsWith("actions/upload-artifact@"));
-    expect(uploads.map((s) => `${s.file} ${s.job}`)).toEqual(["deploy-public.yml build"]);
-    for (const { step } of uploads) {
-      expect(step.if).toBeUndefined();
+    expect(uploads.map((s) => `${s.file} ${s.job}`).sort(byName)).toEqual(["ci.yml build", "deploy-public.yml build"]);
+    for (const { file, step } of uploads) {
+      if (file === "ci.yml") {
+        expect(step.if).toBe(
+          "github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor == github.repository_owner && github.base_ref == 'main'",
+        );
+        expect(step.with?.name).toBe("preview-site");
+        expect(withPaths(step)).toEqual(["apps/web/dist/client", "apps/web/dist/client.module-graph.json"]);
+      } else expect(step.if).toBeUndefined();
       for (const path of withPaths(step)) {
         expect(path).not.toMatch(TEMP);
         expect(path).toMatch(/^apps\/web\/dist\/[\w.-]+$/);
@@ -1296,7 +1317,7 @@ describe("T10 the gate's private diagnostics never leave the runner (security-so
     }
   });
 
-  test("in a job that runs the gate, only the download and the gate step name the temp folder", () => {
+  test("only the download, gate and preview smoke steps name the temp folder", () => {
     for (const { file: name, job: jobName, body } of gateJobs()) {
       for (const step of body.steps ?? []) {
         const where = `${name} ${jobName} ${step.uses ?? step.name ?? ""}`;
@@ -1305,8 +1326,10 @@ describe("T10 the gate's private diagnostics never leave the runner (security-so
             step.run?.trim() ?? "",
           );
         const isDownload = step.uses?.startsWith("actions/download-artifact@") === true;
-        if (isGate || isDownload) continue;
-        expect(paths(step, TEMP), where).toEqual([]);
+        if (name === "preview.yml" && jobName === "preview" && (step === body.steps?.[5] || step === body.steps?.[6])) {
+          expect(paths(step, TEMP)).toEqual(["run"]);
+        } else if (isGate || isDownload) continue;
+        else expect(paths(step, TEMP), where).toEqual([]);
       }
     }
   });
@@ -3149,6 +3172,12 @@ const COMMAND_LINES: Record<string, string[]> = {
     "bun install --frozen-lockfile --ignore-scripts",
     'bun run lighthouse --warn-speed-budgets live --base-url https://carryjournal.com --built lighthouse-artifact/public-site --shard="$SHARD"',
   ],
+  "preview.yml preview": [
+    "bun install --frozen-lockfile --ignore-scripts",
+    `node packages/deploy/src/bin.ts preview "${expr("runner.temp")}/preview/client"`,
+    `node packages/deploy/src/preview-smoke.ts "${expr("runner.temp")}/preview/client"`,
+  ],
+  "preview.yml lighthouse": ["bun install --frozen-lockfile --ignore-scripts"],
   "deploy-public.yml overtaken": [CHECK_OVERTAKEN],
   "deploy-public.yml triggers": [
     "bun install --frozen-lockfile --ignore-scripts",
@@ -3558,13 +3587,14 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
   const shape = (steps: readonly Step[]): (string | undefined)[] =>
     steps.map((s) => s.uses?.replace(/@[0-9a-f]{40}$/, "") ?? s.run?.trim());
 
-  test("no ci.yml job uploads or downloads an artifact", () => {
+  test("CI has only the build's preview upload and no downloads", () => {
     const steps = allSteps().filter((s) => s.file === "ci.yml");
-    expect(steps.length).toBeGreaterThan(0);
-    for (const { job: name, step } of steps) {
-      expect(step.uses ?? "", name).not.toMatch(/^actions\/(?:upload|download)-artifact@/);
-    }
-    expect(file("ci.yml").text).not.toMatch(/upload-artifact|download-artifact/);
+    expect(
+      steps
+        .filter((s) => /^actions\/(?:upload|download)-artifact@/.test(s.step.uses ?? ""))
+        .map((s) => [s.job, s.step.with?.name]),
+    ).toEqual([["build", "preview-site"]]);
+    expect(file("ci.yml").text.match(/upload-artifact|download-artifact/g)).toEqual(["upload-artifact"]);
   });
 
   test("the static checks job type-checks and lints, and nothing else", () => {
@@ -3572,7 +3602,7 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
     expect(job("ci.yml", "static-checks").needs).toBeUndefined();
   });
 
-  test("the build job keeps every build check and uploads nothing", () => {
+  test("the build job keeps every build check and uploads only after the gate", () => {
     expect(shape(job("ci.yml", "build").steps ?? [])).toEqual([
       ...SETUP,
       "bun run build",
@@ -3580,6 +3610,7 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
       "bun run size",
       "bun run copy-check",
       "node packages/deploy/src/bin.ts check apps/web/dist/client",
+      "actions/upload-artifact",
       photoStep("ci.yml", "build").run?.trim(),
     ]);
     expect(job("ci.yml", "build").needs).toBeUndefined();
@@ -3799,4 +3830,50 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
     expect(tracked.status).toBe(0);
     expect(tracked.stdout).toBe("");
   });
+});
+
+test("preview runs main's gate on only the successful owner PR's CI artifact", () => {
+  const workflow = file("preview.yml").workflow;
+  expect(Object.keys(workflow.jobs).sort(byName)).toEqual(["lighthouse", "preview"]);
+  const preview = job("preview.yml", "preview");
+  expect(preview.if?.trim().split(" && ")).toEqual([
+    "github.ref == 'refs/heads/main'",
+    "github.event.workflow_run.event == 'pull_request'",
+    "github.event.workflow_run.path == '.github/workflows/ci.yml'",
+    "github.event.workflow_run.conclusion == 'success'",
+    "github.event.workflow_run.head_repository.full_name == github.repository",
+    "github.event.workflow_run.actor.login == github.repository_owner",
+    "github.event.workflow_run.pull_requests[0].base.ref == 'main'",
+    "github.event.workflow_run.pull_requests[0].head.repo.id == github.event.repository.id",
+    "github.event.workflow_run.pull_requests[0].head.sha == github.event.workflow_run.head_sha",
+  ]);
+  const steps = preview.steps ?? [];
+  expect(steps.map((s) => s.uses?.split("@")[0] ?? s.id ?? "run")).toEqual([
+    "actions/checkout",
+    "actions/setup-node",
+    "oven-sh/setup-bun",
+    "run",
+    "actions/download-artifact",
+    "run",
+    "smoke",
+  ]);
+  expect(steps[0]?.with).toStrictEqual({ ref: expr("github.sha"), "persist-credentials": false });
+  expect(steps[3]?.run).toBe("bun install --frozen-lockfile --ignore-scripts");
+  expect(steps[4]?.with).toStrictEqual({
+    name: "preview-site",
+    path: `${expr("runner.temp")}/preview`,
+    "digest-mismatch": "error",
+    "github-token": expr("github.token"),
+    "run-id": expr("github.event.workflow_run.id"),
+  });
+  expect(steps[5]?.run).toBe(`node packages/deploy/src/bin.ts preview "${expr("runner.temp")}/preview/client"`);
+  expect(steps[5]?.env).toStrictEqual({
+    CLOUDFLARE_API_TOKEN: expr("secrets.PREVIEW_API_TOKEN"),
+    CLOUDFLARE_ACCOUNT_ID: expr("vars.PREVIEW_ACCOUNT_ID"),
+  });
+  expect(steps[6]?.run?.trim()).toBe(
+    `node packages/deploy/src/preview-smoke.ts "${expr("runner.temp")}/preview/client"\necho "origin=https://carry-journal-preview.$PREVIEW_SUBDOMAIN.workers.dev" >> "$GITHUB_OUTPUT"`,
+  );
+  expect(steps[6]?.env).toStrictEqual({ PREVIEW_SUBDOMAIN: expr("vars.PREVIEW_SUBDOMAIN") });
+  expect(job("preview.yml", "lighthouse").needs).toBe("preview");
 });

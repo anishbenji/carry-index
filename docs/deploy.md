@@ -20,7 +20,7 @@ in branch protection:
 |---|---|
 | `script contract` | Nothing of its own: it passes only when every job below it in this table passed: `static checks`, `build`, each `browser tests` shard, each `lighthouse` shard, `speed check` and every `unit tests` leg. It runs even when one of them failed, was cancelled or was skipped (`if: always()`), because a required check that is skipped counts as passed. It reads each needed job's result (`NEEDS: ${{ toJSON(needs) }}`), and because a matrix's own result can read `success` when a leg was cancelled before any runner picked it up (GitHub community discussion 211624), it also reads this run attempt's jobs (`gh api …/actions/runs/<id>/attempts/<n>/jobs`) and fails unless each expected job and leg is listed once and concluded `success`, with no other `unit tests (…)`, `browser tests (…)` or `lighthouse (…)` job. That list includes the jobs a re-run of failed jobs carried over from an earlier attempt. For that, and only in this job, it has `actions: read` beside `contents: read`, and its one step gets the run's own token (`GH_TOKEN: ${{ github.token }}`); it checks out no code. T10 fails if a job is added to `ci.yml` without being added to its `needs`, unless it is one of the three below it that are deliberately separate |
 | `static checks` | The frozen install, then `typecheck` and `lint` |
-| `build` | The frozen install, then `build`, `wall`, `size`, `copy-check` (counts only) and the gate's `check` on the build (`node packages/deploy/src/bin.ts check apps/web/dist/client`), and, when bag rows, `data/brands.yaml` or the check itself changed (or the change cannot be read), the photo check (`bun run photo-check`, under "`deploy`" below). It uploads nothing |
+| `build` | The frozen install, then `build`, `wall`, `size`, `copy-check` (counts only) and the gate's `check` on the build (`node packages/deploy/src/bin.ts check apps/web/dist/client`), and, when bag rows, `data/brands.yaml` or the check itself changed (or the change cannot be read), the photo check (`bun run photo-check`, under "`deploy`" below). For owner-triggered same-repository PRs to `main`, it uploads the site and graph for preview |
 | `browser tests (<i>/<n>)` | One Playwright shard per runner (`1/5` to `5/5`). `PWTEST_SHARD_WEIGHTS` on its end-to-end step sets each shard's share of the tests, so the five take about equal time; every test still runs in exactly one shard. Checks out with `fetch-depth: 2` and skips the remaining steps on a pull request whose merge diff changes only documents (`docs/` and the seven root documentation files; `main` and any diff error fail closed and run everything). Otherwise runs the frozen install, its own `build` and the gate's `check` on it, Playwright Chromium (`bun x playwright install chromium`, no apt packages), then `bun run test:e2e --shard=<i>/<n>` on the site it just built. `test:e2e` takes no other argument, and at most 16 shards (`1 <= i <= n <= 16`). Together the shards run the whole suite once |
 | `lighthouse (<i>/<n>)` | Four Lighthouse shards (`1/4` to `4/4`). Checks out with `fetch-depth: 2` and uses the same fail-closed document-only pull-request skip as `browser tests`. Otherwise runs the frozen install, its own `build`, the gate's `check`, installs Playwright Chromium (`bun x playwright install chromium`), then `lighthouse --one-run --shard=<i>/<n>` on the sealed build served locally: one run of each page, every budget judged on it except LCP minus TTFB and total blocking time, which `speed check` judges instead (on pull requests and pushes to `main` alike; see "Lighthouse" below). Together the four shards measure every page once |
 | `speed check` | The trace-based page speed check ([ADR-0017 speed-check amendment](adr/amendments/0017-speed-check.md)). Checks out with `fetch-depth: 2` and uses the same fail-closed document-only pull-request skip as `browser tests`. Otherwise runs the frozen install, its own `build`, the gate's `check`, installs Playwright Chromium with its system packages and without Microsoft's package server (as the shadow trial ran it, since the fixed references were measured under it), then `bun run speed-check`: scaled load time and blocking time on every page Lighthouse measures locally (the built site's first journal post included once there is one), judged on the middle of three loads, and any measurement error fails. Each run prints the cloud, processor and both reference timings with their percent deltas, warning when one AWS run is more than 12% off; the 10-run AWS median is worked out from these logs |
@@ -310,10 +310,38 @@ serialises the gate's own runs only: a promotion from the dashboard while a run 
 with `deployment-changed` (see `packages/deploy/README.md`, "Concurrent deployments"). Do not promote by hand
 while `deploy-public` runs.
 
-Every action in both files is pinned by its full commit SHA with the version in a comment, and only the approved
+Every action in these workflows is pinned by its full commit SHA with the version in a comment, and only the approved
 actions are used (`actions/checkout`, `actions/setup-node`, `oven-sh/setup-bun`, `astral-sh/setup-uv`,
-`actions/upload-artifact`, `actions/download-artifact`). Every job's permissions are `contents: read`. Checkout never
+`actions/upload-artifact`, `actions/download-artifact`). Jobs have `contents: read`, with `actions: read` for run or artifact lookups. Checkout never
 keeps the repository token in the working copy. To update an action, change the SHA and the comment together.
+
+### `.github/workflows/preview.yml` and owner setup
+
+The shared `carry-journal-preview` Worker serves one PR at a time. Anyone with its workers.dev URL can
+read it. Only approve public material. This workflow starts after it lands on `main`.
+
+1. Create `carry-journal-preview` in Cloudflare with a harmless placeholder, no bindings, routes or custom
+   domains. Enable workers.dev, disable Preview URLs and leave production alone. Create a separate account
+   API token with Workers Editor scoped to this Worker alone.
+2. Create the GitHub environment `public-preview`. Restrict deployments to the branch `main` and require
+   owner review. Set its secret `PREVIEW_API_TOKEN` and variables `PREVIEW_ACCOUNT_ID` (32 hex characters)
+   and `PREVIEW_SUBDOMAIN` (just the account label between the Worker name and `.workers.dev`).
+   The gate step alone gets the first two as `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+3. Before approval, verify the triggering CI run, current PR head and intended public content. The
+   `workflow_run` job requires successful owner-triggered PR CI from this repository targeting `main`.
+   It checks out the event's main commit, installs from main's frozen lockfile and downloads only that
+   run's `preview-site` into runner temp. The PR's site and sibling module graph are inputs. Main's
+   `bin.ts preview` seals and scans the site, emits its own `wrangler.jsonc`, checks the graph and runs
+   the same dry run, upload, verification, promotion and rollback checks as production.
+4. The credential-free smoke step compares six pages byte for byte and checks all seven security headers,
+   exact `X-Robots-Tag: noindex`, every redirect with a query, `/bags#backpacks` and a past-end 404.
+   A separate runner collects one Lighthouse run on `/backpacks`. Review the preview result before merging.
+   A smoke failure leaves the preview in place. If noindex fails, disable its workers.dev address and
+   refer the failure to the owner (ADR-0045).
+
+Locally run `bun run build`, then `bun e2e/serve.ts 8912` and, in another shell,
+`node packages/deploy/src/preview-smoke.ts apps/web/dist/client 8912`. The port selects loopback with
+a workers.dev Host header. No Cloudflare credentials are needed.
 
 ## Pre-push hook (on the Mac)
 

@@ -20,7 +20,8 @@ are untrusted at this boundary.
 
 | Jobs | Reads and writes |
 | --- | --- |
-| CI `static checks`, `build`, `browser tests`, `lighthouse`, `unit tests`, `data validator`, `secret scan`, `dependency audit` | `contents: read`. They check out without persisting credentials and write their outputs on their own runners. The browser shards and Lighthouse build locally. No CI job uploads or downloads an artifact. |
+| CI `static checks`, `build`, `browser tests`, `lighthouse`, `unit tests`, `data validator`, `secret scan`, `dependency audit` | `contents: read`. They check out without persisting credentials and write their outputs on their own runners. The browser shards and Lighthouse build locally. For owner-triggered PRs from this repository to main, only `build` uploads the checked site and graph as `preview-site`. |
+| [Preview](../.github/workflows/preview.yml) | Main's workflow accepts successful owner-triggered PR CI only, checks head repository and SHA, and downloads by run ID with `actions: read`. Only main's gate gets the preview-only credential in `public-preview`. A separate runner with `contents: read` loads the site in Chrome. |
 | CI `script contract` | `contents: read` and `actions: read`. Its one step gets the run's `github.token` as `GH_TOKEN` to read this attempt's job results. It checks out no code and requires each expected job and leg to succeed exactly once, with no extra matrix legs. |
 | `deploy-public` `build` and `lighthouse` | `contents: read`, without a production environment. `build` uploads only the gate-checked site and its sibling module-graph report as `public-site`. `lighthouse` checks the live site against the same run's artifact. |
 | `deploy-public` `deploy` and `triggers` | `contents: read`. Only on `main`, at its checked tip before writing, in `public-production`. `CLOUDFLARE_API_TOKEN` and the variable `CLOUDFLARE_ACCOUNT_ID` reach only `compare`, `deploy` and `triggers` gate steps. `compare` reads Cloudflare. `deploy` and `triggers` can write the public Worker. The `deploy` job passes `deployed` and `same` flags to live Lighthouse. |
@@ -48,8 +49,9 @@ and token isolation, branch protection, fork-run approval and the `public-produc
 CI sees commits after a push. On `main`, `deploy-public` starts independently of CI, rebuilds the site and runs its
 own gate checks. Pins fix which code runs. Review still judges that code, and the validator's indirect Python
 dependencies resolve at run time. The required checks are `script contract`, `data validator` and `secret scan`.
-`dependency audit` reports advisories separately. Edge-only behavior is first checked after merge under the
-Release 1 preview decision.
+`dependency audit` reports advisories separately. An artifact digest verifies transport. The PR controls both the pages and graph, so
+the owner checks the source and run before approving publication. Preview checks workers.dev behavior.
+Production promotion and the custom domain still need post-merge verification.
 [Owner setup](deploy.md#setup-only-the-owner-can-do), [deploy workflow](../.github/workflows/deploy-public.yml),
 [dependency updates](deploy.md#dependency-updates), [ADR-0047 amendment](adr/amendments/0047-package-versions.md),
 [ADR-0049](adr/0049-privacy-wall-seal.md), [ADR-0045 amendment](adr/amendments/0045-no-edge-previews.md)
