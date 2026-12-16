@@ -19,7 +19,7 @@
     },
     "backpacks": {
       "description": "Backpack category listing and its filter pages (ADR-0056)",
-      "pages": ["backpacks.html", "backpacks/uhmwpe.html", "backpacks/page/2.html", "backpacks/uhmwpe/page/2.html"],
+      "pages": ["backpacks.html", "backpacks/uhmwpe.html", "backpacks/page/*.html", "backpacks/uhmwpe/page/*.html"],
       "html": "40 kB",
       "failAt": 0.9,
       "fold": { "before": "<ol class=\"cards\"", "html": "14 kB" },

@@ -8,6 +8,7 @@ import type { Page } from "@playwright/test";
 export type LaterFile = "index" | "data" | "script";
 
 export interface LargeSite {
+  client: string;
   serve: (page: Page, options?: { whole?: boolean; blockScripts?: boolean }) => Promise<Served>;
   remove: () => void;
 }
@@ -27,7 +28,7 @@ const TYPES: Readonly<Record<string, string>> = {
   ".woff2": "font/woff2",
 };
 
-export function buildLargeSite(count: 30): LargeSite {
+export function buildLargeSite(count: 30 | 31 | 60 | 61 | 80): LargeSite {
   const dir = mkdtempSync(join(tmpdir(), `cj-large-${count}-`));
   const script = fileURLToPath(new URL("../apps/web/test/large-site/build.ts", import.meta.url));
   const built = spawnSync("bun", [script, String(count), dir], { encoding: "utf8", timeout: 90_000 });
@@ -44,6 +45,7 @@ export function buildLargeSite(count: 30): LargeSite {
       }),
   );
   return {
+    client,
     remove: () => rmSync(dir, { recursive: true, force: true }),
     async serve(page, { whole = false, blockScripts = false } = {}) {
       const responseHeaders = { ...headers };

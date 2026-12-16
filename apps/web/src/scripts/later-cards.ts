@@ -1,10 +1,10 @@
 /**
- * The cards a large list leaves out of its HTML (ADR-0056 amendment): a short entry stands in for each until its data is
- * here, then becomes the full card in place. The filters (`directory-dom.ts`) decide what the list shows; this only
- * fetches, builds and fills in, and never moves what the reader is looking at.
+ * On a single page the missing cards replace their short entries in place. Numbered lists keep the trees
+ * until a card is first shown. Both share the same in-flight index and data requests.
  */
 import { buildCards } from "./card-tree.ts";
 import { applyUnits } from "./controls-dom.ts";
+import { numberedPages } from "./numbered.ts";
 import { parseUnits } from "./prefs.ts";
 
 /** A bag as the filters read it before its card is built: slug, its tokens, and per version slug, tokens, volume. */
@@ -15,13 +15,15 @@ export type LaterRow = readonly [
 ];
 
 export interface LaterCards {
+  pages: ReturnType<typeof numberedPages>;
+  readonly stale: boolean;
   /** How many bags are still without their card. */
   readonly waiting: number;
   /** Starts the background download; with data saver on, only offers the cards. */
   start(on: {
     /** The bags still to come, once the filters can count them. */
     index: (entries: HTMLElement[], rows: readonly LaterRow[]) => void;
-    /** Every card is in the list. */
+    /** Every card is available. */
     joined: () => void;
     /** The reader pressed the load button. */
     press: () => void;
@@ -46,7 +48,9 @@ export function laterCards(doc: Document): LaterCards | undefined {
   const view = doc.defaultView;
   const build = list?.dataset.later;
   if (!list || !view || !build) return undefined;
-  const entries = [...list.querySelectorAll<HTMLElement>(".card:not([data-model])")];
+  const pages = numberedPages(doc, list);
+  let stale = false;
+  const entries = pages?.entries ?? [...list.querySelectorAll<HTMLElement>(".card:not([data-model])")];
   const root = doc.documentElement;
   let on: Parameters<LaterCards["start"]>[0] | undefined;
   let waiting = entries.length;
@@ -54,7 +58,10 @@ export function laterCards(doc: Document): LaterCards | undefined {
   const read = async <T>(kind: "index" | "data"): Promise<T> => {
     const response = await fetch(`/assets/later-${kind}-${build}.json`, { priority: "low" });
     const file = response.ok ? ((await response.json()) as { build?: string }) : undefined;
-    if (file?.build !== build) throw new Error(`no later ${kind}`);
+    if (file?.build !== build) {
+      stale = !!pages && (response.ok || response.status === 404 || response.status === 410);
+      throw new Error(`no later ${kind}`);
+    }
     return file as T;
   };
 
@@ -105,6 +112,14 @@ export function laterCards(doc: Document): LaterCards | undefined {
   button.textContent = `Load ${waiting} more cards`;
 
   const fill = ({ cards }: { cards: readonly unknown[] }): void => {
+    if (pages) {
+      pages.read(cards);
+      if (doc.activeElement === button) doc.querySelector<HTMLElement>("[data-facets-open]")?.focus();
+      waiting = 0;
+      offer.hidden = true;
+      on?.joined();
+      return;
+    }
     // Made in a document of its own, so no drawing is requested before its card is in the page.
     const made = buildCards(doc.implementation.createHTMLDocument(), cards);
     const pressed = doc.activeElement === button;
@@ -148,7 +163,11 @@ export function laterCards(doc: Document): LaterCards | undefined {
   let counted: Promise<void> | undefined;
   const index = (): Promise<void> => {
     counted ??= read<{ rows: readonly LaterRow[] }>("index")
-      .then(({ rows }) => on?.index(entries, rows))
+      .then(({ rows }) => {
+        if (pages && (rows.length !== entries.length || rows.some(([slug], i) => entries[i]?.id !== `bag-${slug}`)))
+          throw new Error("unexpected backpack index");
+        on?.index(entries, rows);
+      })
       .catch((error) => {
         counted = undefined;
         throw error;
@@ -170,6 +189,10 @@ export function laterCards(doc: Document): LaterCards | undefined {
   };
 
   return {
+    pages,
+    get stale() {
+      return stale;
+    },
     get waiting() {
       return waiting;
     },
@@ -183,7 +206,7 @@ export function laterCards(doc: Document): LaterCards | undefined {
           await new Promise((resolve) => view.requestAnimationFrame(resolve));
         const { connection } = view.navigator as Navigator & { connection?: { saveData?: boolean } };
         if (connection?.saveData) {
-          count();
+          if (!pages) count();
           offerLoad();
           return;
         }
@@ -198,8 +221,8 @@ export function laterCards(doc: Document): LaterCards | undefined {
         await load().catch(() => {});
       })();
     },
-    still: (change) => void still(change, []),
-    count,
+    still: (change) => (pages ? change() : void still(change, [])),
+    count: pages ? () => {} : count,
     async need() {
       // Said on the button too: the status line is some screens above it.
       button.textContent = "Loading…";
@@ -210,7 +233,8 @@ export function laterCards(doc: Document): LaterCards | undefined {
         ),
         pause(WAIT_MS).then(() => false),
       ]);
-      if (!came) button.textContent = `${waiting} backpacks didn’t load. Try again`;
+      if (!came && pages) offer.hidden = true;
+      else if (!came) button.textContent = `${waiting} backpacks didn’t load. Try again`;
       return came;
     },
   };

@@ -21,3 +21,7 @@ Reviewers should require a fresh run for changes to any of these paths or condit
 - Any other change under `apps/web/src/` or `apps/web/build/` unless the reviewer can rule out
   an effect on listing pages. When in doubt, require evidence.
 - The published list reaches 21 backpacks. Enable real-site pagination tests before merging.
+
+The numbered-page evidence builds 31, 60 and 61 backpacks once each. It prints the larger gzip
+and Brotli measurements for both lists, every page and each comparison, and counts the header
+rules. Keep these builds in this on-demand suite. The published-site guard still applies at 21.

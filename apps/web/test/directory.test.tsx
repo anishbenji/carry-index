@@ -2,11 +2,14 @@ import { join } from "node:path";
 import type { PublicModel } from "@cj/schema";
 import { render } from "@solidjs/web";
 import { afterEach, describe, expect, it } from "vitest";
+import { BACKPACK_FALLBACK_FILE as deployFallback } from "../../../packages/deploy/src/allow-list.ts";
 import { sharingCards } from "../build/sharing.ts";
 import { assembleSite, edgeBytes, sitePages } from "../build/site.ts";
 import { BagsPage } from "../src/BagsPage.tsx";
+import { pagePath } from "../src/content-routes.ts";
 import { directorySections, filterModels, mainListings, shortAddressRules } from "../src/directory.ts";
 import { BagPage } from "../src/pages.tsx";
+import { BACKPACK_FALLBACK_FILE, backpackFallbacks } from "../src/routes.ts";
 import { initDirectory } from "../src/scripts/directory-dom.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
@@ -135,6 +138,10 @@ describe("the sections", () => {
 describe("the short addresses", () => {
   const tote = bag("t", 10, { category: "tote" });
 
+  it("accepts exactly the same backpack page names as the deploy gate", () => {
+    expect(BACKPACK_FALLBACK_FILE).toEqual(deployFallback);
+  });
+
   it("lead to a type's section while it has a bag, with and without a trailing slash", () => {
     expect(shortAddressRules([tote], [], ["bags.html"])).toBe("/totes /bags#totes 302\n/totes/ /bags#totes 302\n");
   });
@@ -154,6 +161,17 @@ describe("the short addresses", () => {
     expect(
       shortAddressRules([], published, [...pages, "backpacks/uhmwpe/page/2.html", "backpacks/uhmwpe/compare.html"]),
     ).toBe("");
+  });
+
+  it.each(["backpacks", "backpacks/uhmwpe"])("retires and restores later pages of %s independently", (base) => {
+    const path = `/${base}/page/4`;
+    const pages = (count: number) => backpackFallbacks(count).map((part) => `${base}/${part}.html`);
+    expect(pages(60).map(pagePath)).toEqual([`/${base}/page/2`, `/${base}/page/3`, `/${base}/compare`]);
+    expect(shortAddressRules([], [path], pages(61))).toBe("");
+    expect(shortAddressRules([], [path], pages(60))).toBe(`${path} /${base} 302\n${path}/ /${base} 302\n`);
+    expect(shortAddressRules([], [path], pages(61))).toBe("");
+    expect(pagePath(`${base}/page/10.html`)).toBe(`/${base}/page/10`);
+    for (const bad of ["1", "0", "03", "-1", "2a"]) expect(() => pagePath(`${base}/page/${bad}.html`)).toThrow();
   });
 
   it("give way to a page of the type's own", () => {

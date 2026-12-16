@@ -189,10 +189,13 @@ function canonicalJson(bytes: Uint8Array): Uint8Array {
   return new TextEncoder().encode(JSON.stringify(json(bytes)?.value));
 }
 
+// The deploy gate cannot depend on the web app. The directory tests keep these two expressions identical.
+export const BACKPACK_FALLBACK_FILE = /^(backpacks(?:\/uhmwpe)?)\/(page\/(?:[2-9]|[1-9]\d+)|compare)\.html$/;
+
 export const ALLOW_LIST: readonly AllowListRow[] = [
   { kind: "page", path: /^(?:(?:bags|fabrics)\/)?[a-z0-9-]+\.html$/, accepts: isPage },
   { kind: "page", path: /^backpacks\/uhmwpe\.html$/, accepts: isPage },
-  { kind: "page", path: /^backpacks\/(?:uhmwpe\/)?(?:page\/2|compare)\.html$/, accepts: isPage },
+  { kind: "page", path: BACKPACK_FALLBACK_FILE, accepts: isPage },
   { kind: "page", path: /^journal\/[a-z0-9-]+\.html$/, accepts: isPage },
   { kind: "hashed asset", path: /^assets\/[a-z0-9_-]+-[A-Za-z0-9_-]{8}\.(?:js|css)$/, accepts: isUtf8 },
   // The site's one self-hosted font (ADR-0050): a hashed WOFF2 file, binary, pinned to the reviewed file's bytes.

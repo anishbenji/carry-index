@@ -10,14 +10,15 @@ import { makerLine } from "../src/listing-view.ts";
 import { photoRules } from "../src/photos.ts";
 import type { StaticPage } from "../src/render.tsx";
 import {
-  BACKPACK_FALLBACKS,
   BACKPACKS_FILE,
   BAGS_FILE,
+  backpackFallbacks,
   backpackPath,
   bagFile,
   HOME_FILE,
   LISTING_FILE,
   NOT_FOUND_FILE,
+  pageNumber,
   UHMWPE_FILE,
 } from "../src/routes.ts";
 import { listingRanks } from "../src/view.ts";
@@ -189,11 +190,11 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
     const name = page.uhmwpe ? "UHMWPE backpacks" : "Backpacks";
     return [
       spec,
-      ...BACKPACK_FALLBACKS.map(
+      ...backpackFallbacks(page.models.length).map(
         (fallback): PageSpec => ({
           file: `${backpackPath(page.uhmwpe).slice(1)}/${fallback}.html`,
-          canonical: spec.canonical ?? spec.file,
-          title: `${name} · ${fallback === "compare" ? "Comparison" : "Page 2"} · ${SITE}`,
+          ...(fallback === "compare" ? { canonical: spec.canonical ?? spec.file } : {}),
+          title: `${name} · ${fallback === "compare" ? "Comparison" : `Page ${pageNumber(fallback)}`} · ${SITE}`,
           description: spec.description,
           page: { ...page, fallback },
         }),
@@ -720,14 +721,15 @@ export function assembleSite(options: {
     let body = options.renderBody(spec.page.kind === "home" ? { ...spec.page, backpacks } : spec.page) + late;
     let { html, css } = documentOf(body);
     if (spec.page.kind === "backpacks") {
-      if (large && !fallback) {
-        const later = laterFiles(body);
+      const offset = (pageNumber(spec.page.fallback) - 1) * CARDS_IN_HTML;
+      if (large && (!fallback || (fallback !== "compare" && spec.page.models.length > MAX_ON_PAGE))) {
+        const later = laterFiles(body, offset, late);
         for (const [file, text] of later.files) files.set(file, text);
         body = options.renderBody({ ...spec.page, later: { build: later.build, after: CARDS_IN_HTML } }) + late;
         ({ html, css } = documentOf(body));
       }
       const page = spec.page;
-      const complete = BACKPACK_FALLBACKS.every((part) =>
+      const complete = backpackFallbacks(page.models.length).every((part) =>
         options.pages.some(
           (other) =>
             other.file === `${backpackPath(page.uhmwpe).slice(1)}/${part}.html` &&
@@ -736,7 +738,13 @@ export function assembleSite(options: {
             other.page.models === page.models,
         ),
       );
-      checkBackpacksPage(page.models.length, html, {
+      let count = page.models.length;
+      if (complete && count > MAX_ON_PAGE) {
+        const expected = fallback === "compare" ? 0 : Math.min(count - offset, CARDS_IN_HTML);
+        count = body.match(/<li class="card"/g)?.length ?? 0;
+        if (count !== expected) throw new Error(`${spec.file}: expected ${expected} full cards, got ${count}`);
+      }
+      checkBackpacksPage(count, html, {
         file: spec.file,
         most: options.maxBackpacks ?? (complete ? MAX_ON_PAGE : undefined),
       });

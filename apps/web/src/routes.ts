@@ -19,8 +19,20 @@ export const UHMWPE_PATH = "/backpacks/uhmwpe";
 export const UHMWPE_FILE = "backpacks/uhmwpe.html";
 
 export const CARDS_IN_HTML = 20;
-export const BACKPACK_FALLBACKS = ["page/2", "compare"] as const;
-export type BackpackFallback = (typeof BACKPACK_FALLBACKS)[number];
+export const MAX_ON_PAGE = 30;
+/** The list and suffix captured here also drive redirects when a published page disappears. */
+export const BACKPACK_FALLBACK_FILE = /^(backpacks(?:\/uhmwpe)?)\/(page\/(?:[2-9]|[1-9]\d+)|compare)\.html$/;
+export type BackpackFallback = `page/${number}` | "compare";
+export const pageNumber = (fallback?: BackpackFallback): number =>
+  fallback && fallback !== "compare" ? Number(fallback.slice(5)) : 1;
+
+export function backpackFallbacks(count: number): BackpackFallback[] {
+  if (count <= CARDS_IN_HTML) return [];
+  return [
+    ...Array.from({ length: Math.ceil(count / CARDS_IN_HTML) - 1 }, (_, i) => `page/${i + 2}` as const),
+    "compare",
+  ];
+}
 export const backpackPath = (uhmwpe?: boolean) => (uhmwpe ? UHMWPE_PATH : BACKPACKS_PATH);
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
