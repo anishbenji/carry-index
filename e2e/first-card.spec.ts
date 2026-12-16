@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { backpackCards, measureDrawingLoads } from "./drawing-scroll.ts";
-import { gotoReady } from "./ready.ts";
+import { gotoReady, paged } from "./ready.ts";
 
 async function drawingPair(page: Page, filter = false) {
   const [lead, ...rest] = await backpackCards(page);
@@ -33,7 +33,11 @@ for (const action of ["load", "error", "nearby", "jump", "filter", "sort", "fall
       if (action === "error") await route.abort();
       else await route.continue();
     });
-    const query = action === "filter" ? `?volume=${litres}-${litres}` : action === "sort" ? "?sort=weight-desc" : "";
+    // A list split into pages applies a shared address's filter or sort as it loads, so there the reader makes the
+    // choice in the panel instead of applying a shared one.
+    const chosen = action === "filter" || action === "sort";
+    const shared = chosen && !(await paged(page.request, "/backpacks"));
+    const query = !shared ? "" : action === "filter" ? `?volume=${litres}-${litres}` : "?sort=weight-desc";
     await gotoReady(page, `/backpacks${query}`);
     const list = page.locator("[data-facet-list]");
     const images = page.locator(next);
@@ -58,8 +62,16 @@ for (const action of ["load", "error", "nearby", "jump", "filter", "sort", "fall
           if (!card) throw Error("Missing later card");
           scrollBy(0, card.getBoundingClientRect().top - (nearby ? innerHeight + 50 : 0));
         }, action === "nearby");
-      } else if (query) {
-        await page.locator("[data-facets-apply]").click();
+      } else if (chosen) {
+        if (shared) await page.locator("[data-facets-apply]").click();
+        else {
+          await page.locator("[data-facets-open]").click();
+          if (action === "filter") {
+            await page.locator("#volume-from").fill(String(litres));
+            await page.locator("#volume-to").fill(String(litres));
+          } else await page.getByLabel("Sort", { exact: true }).selectOption("weight-desc");
+          await page.locator("#volume-to").press("Enter");
+        }
         if (action === "filter") await expect(page.locator(first)).toBeHidden();
         else await expect(list.locator("li").first()).not.toHaveId(first.slice(1));
       } else blocked.resolve();
@@ -106,7 +118,9 @@ test.describe("without scripts", () => {
 test("a clipped perspective starts without a sideways swipe before the fallback", { tag: "@phone-light" }, async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 390, height: 900 });
+  // At 390 px a first card with a narrow front, side and back leaves a few pixels of its ¾ in the strip; at 320 px,
+  // the narrowest width the site supports, the ¾ starts past the strip's edge.
+  await page.setViewportSize({ width: 320, height: 900 });
   const { first, next, isoPath } = await drawingPair(page);
   await page.route(isoPath, async (route) => {
     await page.waitForFunction(

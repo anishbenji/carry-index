@@ -4,7 +4,7 @@ import { BODY_CENTRES, DRAWINGS } from "../apps/web/src/drawings.ts";
 import { formatCm } from "../apps/web/src/listing-view.ts";
 import { modelSummary } from "../apps/web/src/view.ts";
 import { exportedModels } from "./drawing-catalogue.ts";
-import { gotoReady, laterCardsIn, oneColumn } from "./ready.ts";
+import { cardPages, gotoReady, laterCardsIn, oneColumn } from "./ready.ts";
 
 const CENTRES = Object.fromEntries(
   Object.entries(DRAWINGS).map(([slug, code]) => [
@@ -117,18 +117,22 @@ test(
         .map((model) => model.slug)
         .filter((slug) => slugs.has(slug)),
     );
-    for (const path of ["/backpacks", "/uhmwpe-backpacks"]) {
-      await gotoReady(page, path);
-      await laterCardsIn(page);
-      for (const media of ["screen", "print"] as const) {
-        await page.emulateMedia({ media });
-        const found = await page.evaluate(lines, { centres: CENTRES, sizes: SIZES });
-        const bags = new Set(found.map((line) => line.slug));
-        if (path === "/backpacks") expect(bags).toEqual(listed);
-        expect(found).toHaveLength(bags.size * 3);
-        check(found, `${path} ${media}`);
+    for (const listing of ["/backpacks", "/uhmwpe-backpacks"]) {
+      const shown = { screen: new Set<string>(), print: new Set<string>() };
+      for (const path of await cardPages(page.request, listing)) {
+        await gotoReady(page, path);
+        await laterCardsIn(page);
+        for (const media of ["screen", "print"] as const) {
+          await page.emulateMedia({ media });
+          const found = await page.evaluate(lines, { centres: CENTRES, sizes: SIZES });
+          const bags = new Set(found.map((line) => line.slug));
+          for (const slug of bags) shown[media].add(slug);
+          expect(found).toHaveLength(bags.size * 3);
+          check(found, `${path} ${media}`);
+        }
+        await page.emulateMedia({ media: "screen" });
       }
-      await page.emulateMedia({ media: "screen" });
+      if (listing === "/backpacks") for (const bags of Object.values(shown)) expect(bags).toEqual(listed);
     }
     for (const slug of slugs) {
       await gotoReady(page, `/bags/${slug}`);

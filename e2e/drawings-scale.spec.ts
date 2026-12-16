@@ -9,7 +9,7 @@ import { CARDS_IN_HTML } from "../apps/web/src/routes.ts";
 import { modelSummary } from "../apps/web/src/view.ts";
 import { exportedDrawingSets, exportedListing, exportedModels, listingFitIsoShare } from "./drawing-catalogue.ts";
 import { backpackCards } from "./drawing-scroll.ts";
-import { laterCardsIn } from "./ready.ts";
+import { cardPages, laterCardsIn } from "./ready.ts";
 
 const LISTING = "/uhmwpe-backpacks";
 const MODELS = exportedModels();
@@ -30,31 +30,38 @@ test("both listings show every exported view at the same scale", { tag: "@once" 
   await page.setViewportSize({ width: 1280, height: 900 });
   const measurements: Record<string, DrawingGeometry[]>[] = [];
   for (const path of ["/backpacks", LISTING]) {
-    await page.goto(path);
-    const cards = page.locator("li.card");
-    await cards.locator(".draw img").evaluateAll(async (images) => {
-      await document.fonts.ready;
-      for (const image of images) {
-        const img = image as HTMLImageElement;
-        img.loading = "eager";
-        await img.decode();
-      }
-    });
-    const drawn = await cards.evaluateAll(
-      (cards) =>
-        Object.fromEntries(
-          cards.map((card) => [
-            card.getAttribute("data-model"),
-            [...card.querySelectorAll(".draw img")].map((img) => ({
-              src: img.getAttribute("src"),
-              width: parseFloat(getComputedStyle(img).width) * parseFloat(getComputedStyle(img).zoom),
-              height: parseFloat(getComputedStyle(img).height) * parseFloat(getComputedStyle(img).zoom),
-              rectWidth: img.getBoundingClientRect().width,
-              rectHeight: img.getBoundingClientRect().height,
-            })),
-          ]),
-        ) as Record<string, DrawingGeometry[]>,
-    );
+    const drawn: Record<string, DrawingGeometry[]> = {};
+    for (const address of await cardPages(page.request, path)) {
+      await page.goto(address);
+      await laterCardsIn(page);
+      const cards = page.locator("li.card");
+      await cards.locator(".draw img").evaluateAll(async (images) => {
+        await document.fonts.ready;
+        for (const image of images) {
+          const img = image as HTMLImageElement;
+          img.loading = "eager";
+          await img.decode();
+        }
+      });
+      Object.assign(
+        drawn,
+        await cards.evaluateAll(
+          (cards) =>
+            Object.fromEntries(
+              cards.map((card) => [
+                card.getAttribute("data-model"),
+                [...card.querySelectorAll(".draw img")].map((img) => ({
+                  src: img.getAttribute("src"),
+                  width: parseFloat(getComputedStyle(img).width) * parseFloat(getComputedStyle(img).zoom),
+                  height: parseFloat(getComputedStyle(img).height) * parseFloat(getComputedStyle(img).zoom),
+                  rectWidth: img.getBoundingClientRect().width,
+                  rectHeight: img.getBoundingClientRect().height,
+                })),
+              ]),
+            ) as Record<string, DrawingGeometry[]>,
+        ),
+      );
+    }
     // /backpacks lists every drawn backpack; the UHMWPE listing the catalogue's UHMWPE section, whatever cards it renders.
     const expected = (path === "/backpacks" ? BACKPACKS.map((model) => model.slug) : LISTED).filter(
       (slug) => slug in SETS,
@@ -394,75 +401,84 @@ for (const path of ["/backpacks", LISTING]) {
     async ({ page }, info) => {
       const phone = info.project.name.startsWith("phone");
       await page.setViewportSize({ width: phone ? 390 : 1280, height: 900 });
-      await page.goto(path);
-      const dragonfly = page.locator("#bag-ula-dragonfly-30l .drawing-strip");
-      const bodies = await measure(dragonfly, "dfly");
-      expect(drawn(bodies)).toEqual(["back", "front", "side"]);
       const spread = (values: number[]) => Math.max(...values) - Math.min(...values);
-      if (phone) {
-        expect(spread(bodies.map((m) => m.base))).toBeLessThanOrEqual(1);
-        expect(spread(bodies.map((m) => m.base - m.body))).toBeLessThanOrEqual(1);
-      }
-
-      for (const strip of await page.locator("li.card .drawing-strip").all()) {
-        const geometry = await strip.evaluate((strip) => {
-          const slug = strip.closest("li")?.getAttribute("data-model");
-          const rect = (selector: string) => {
-            const el = strip.querySelector(selector);
-            if (!el) throw Error(`${slug}: missing ${selector}`);
-            return el.getBoundingClientRect();
-          };
-          const images = [...strip.querySelectorAll("img")].map((img) => img.getBoundingClientRect());
-          const lines = [...strip.querySelectorAll(".dim")].filter((line) =>
-            line.checkVisibility({ visibilityProperty: true }),
-          );
-          const widths = lines.filter((line) => line.matches(".dw"));
-          const side = rect(".view-side img");
-          const ruler = rect(".view-back .dh");
-          return {
-            slug,
-            widths: widths.map((line) => line.parentElement?.querySelector(".vlab")?.textContent),
-            row: widths.map((line) => line.getBoundingClientRect().top),
-            heights: lines
-              .filter((line) => line.matches(".dh"))
-              .map((line) => line.closest(".vw")?.querySelector(".vlab")?.textContent),
-            lift: rect(".view-back .im").bottom - ruler.bottom,
-            length: ruler.height,
-            room:
-              Math.min(...lines.map((line) => line.getBoundingClientRect().left)) - strip.getBoundingClientRect().left,
-            clearance: rect(".view-back .dw").top - rect(".view-back img").bottom,
-            overlaps: lines
-              .filter((line) => {
-                const box = line.getBoundingClientRect();
-                return images.some(
-                  (img) => box.left < img.right && box.right > img.left && box.top < img.bottom && box.bottom > img.top,
-                );
-              })
-              .map((line) => line.textContent),
-            iso: rect(".view-iso img").height,
-            footprint: rect(".view-side .dw").bottom - side.top,
-            mean: images.slice(0, 3).reduce((sum, image) => sum + image.height, 0) / 3,
-          };
-        });
-        const label = `${path} ${geometry.slug}`;
-        const fit = listingFitIsoShare(geometry.slug ?? "");
-        expect(geometry.widths, label).toEqual(["Front", "Side", "Back"]);
-        expect(geometry.heights, label).toEqual(phone ? ["Front"] : ["Front", "Back"]);
-        expect(geometry.overlaps, label).toEqual([]);
-        expect(geometry.clearance, label).toBeGreaterThanOrEqual(0);
-        expect(geometry.room, `${label}: every line starts inside the strip`).toBeGreaterThanOrEqual(0);
-        if (phone) {
-          expect(spread(geometry.row), label).toBeLessThanOrEqual(1);
-          const iso = fit === undefined ? geometry.footprint : geometry.mean * fit;
-          expect(Math.abs(geometry.iso - iso), label).toBeLessThanOrEqual(1);
-        } else {
-          const side = (await measure(strip, DRAWINGS[geometry.slug ?? ""] ?? "")).find((m) => m.view === "side");
-          if (!side) throw Error(`${label}: no side body box`);
-          expect.soft(Math.abs(geometry.lift - side.lift), label).toBeLessThanOrEqual(1);
-          expect(Math.abs(geometry.length - side.body), label).toBeLessThanOrEqual(1);
-          expect(Math.abs(geometry.iso - geometry.mean * (fit ?? 1)), label).toBeLessThanOrEqual(1);
+      let dragonflies = 0;
+      for (const address of await cardPages(page.request, path)) {
+        await page.goto(address);
+        await laterCardsIn(page);
+        const dragonfly = page.locator("#bag-ula-dragonfly-30l .drawing-strip");
+        if ((await dragonfly.count()) > 0) {
+          dragonflies++;
+          const bodies = await measure(dragonfly, "dfly");
+          expect(drawn(bodies)).toEqual(["back", "front", "side"]);
+          if (phone) {
+            expect(spread(bodies.map((m) => m.base))).toBeLessThanOrEqual(1);
+            expect(spread(bodies.map((m) => m.base - m.body))).toBeLessThanOrEqual(1);
+          }
+        }
+        for (const strip of await page.locator("li.card .drawing-strip").all()) {
+          const geometry = await strip.evaluate((strip) => {
+            const slug = strip.closest("li")?.getAttribute("data-model");
+            const rect = (selector: string) => {
+              const el = strip.querySelector(selector);
+              if (!el) throw Error(`${slug}: missing ${selector}`);
+              return el.getBoundingClientRect();
+            };
+            const images = [...strip.querySelectorAll("img")].map((img) => img.getBoundingClientRect());
+            const lines = [...strip.querySelectorAll(".dim")].filter((line) =>
+              line.checkVisibility({ visibilityProperty: true }),
+            );
+            const widths = lines.filter((line) => line.matches(".dw"));
+            const side = rect(".view-side img");
+            const ruler = rect(".view-back .dh");
+            return {
+              slug,
+              widths: widths.map((line) => line.parentElement?.querySelector(".vlab")?.textContent),
+              row: widths.map((line) => line.getBoundingClientRect().top),
+              heights: lines
+                .filter((line) => line.matches(".dh"))
+                .map((line) => line.closest(".vw")?.querySelector(".vlab")?.textContent),
+              lift: rect(".view-back .im").bottom - ruler.bottom,
+              length: ruler.height,
+              room:
+                Math.min(...lines.map((line) => line.getBoundingClientRect().left)) -
+                strip.getBoundingClientRect().left,
+              clearance: rect(".view-back .dw").top - rect(".view-back img").bottom,
+              overlaps: lines
+                .filter((line) => {
+                  const box = line.getBoundingClientRect();
+                  return images.some(
+                    (img) =>
+                      box.left < img.right && box.right > img.left && box.top < img.bottom && box.bottom > img.top,
+                  );
+                })
+                .map((line) => line.textContent),
+              iso: rect(".view-iso img").height,
+              footprint: rect(".view-side .dw").bottom - side.top,
+              mean: images.slice(0, 3).reduce((sum, image) => sum + image.height, 0) / 3,
+            };
+          });
+          const label = `${address} ${geometry.slug}`;
+          const fit = listingFitIsoShare(geometry.slug ?? "");
+          expect(geometry.widths, label).toEqual(["Front", "Side", "Back"]);
+          expect(geometry.heights, label).toEqual(phone ? ["Front"] : ["Front", "Back"]);
+          expect(geometry.overlaps, label).toEqual([]);
+          expect(geometry.clearance, label).toBeGreaterThanOrEqual(0);
+          expect(geometry.room, `${label}: every line starts inside the strip`).toBeGreaterThanOrEqual(0);
+          if (phone) {
+            expect(spread(geometry.row), label).toBeLessThanOrEqual(1);
+            const iso = fit === undefined ? geometry.footprint : geometry.mean * fit;
+            expect(Math.abs(geometry.iso - iso), label).toBeLessThanOrEqual(1);
+          } else {
+            const side = (await measure(strip, DRAWINGS[geometry.slug ?? ""] ?? "")).find((m) => m.view === "side");
+            if (!side) throw Error(`${label}: no side body box`);
+            expect.soft(Math.abs(geometry.lift - side.lift), label).toBeLessThanOrEqual(1);
+            expect(Math.abs(geometry.length - side.body), label).toBeLessThanOrEqual(1);
+            expect(Math.abs(geometry.iso - geometry.mean * (fit ?? 1)), label).toBeLessThanOrEqual(1);
+          }
         }
       }
+      expect(dragonflies, path).toBe(1);
     },
   );
 }
@@ -504,6 +520,10 @@ for (const path of ["/backpacks", LISTING]) {
     if (boxes.includes(null)) {
       await laterCardsIn(page, 15_000);
       expect(new Set(await printed())).toEqual(new Set([4]));
+    }
+    for (const address of (await cardPages(page.request, path)).slice(1)) {
+      await page.goto(address);
+      expect(new Set(await printed()), address).toEqual(new Set([4]));
     }
   });
   for (const units of ["metric", "imperial"]) {

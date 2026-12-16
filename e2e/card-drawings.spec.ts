@@ -10,7 +10,7 @@ import { loadRenderer } from "../apps/web/build/static-site.ts";
 import { drawingScaleCss, drawingScales } from "../apps/web/src/drawing-scale.ts";
 import type { DrawingSet } from "../apps/web/src/drawings.ts";
 import { CATALOGUE } from "../apps/web/test/fixtures.ts";
-import { gotoReady } from "./ready.ts";
+import { cardPages, gotoReady, laterCardsIn } from "./ready.ts";
 
 const REPO = fileURLToPath(new URL("../", import.meta.url));
 const syntheticViews: DrawingSet = {
@@ -538,17 +538,20 @@ for (const path of ["/backpacks", "/uhmwpe-backpacks"])
     const cdp = await page.context().newCDPSession(page);
     await cdp.send("Page.enable");
     await cdp.send("Page.setFontSizes", { fontSizes: { standard: 9 } });
-    await gotoReady(page, path);
-    await expect(page.locator("html")).toHaveCSS("font-size", "9px");
-    const cards = page.locator("li.card:has(.drawing-strip)");
-    expect(await cards.count()).toBeGreaterThan(0);
-    for (const card of await cards.all()) {
-      await card.scrollIntoViewIfNeeded();
-      const past = await card.locator(".draw").evaluate((column) => {
-        const box = column.getBoundingClientRect();
-        return [...column.querySelectorAll(".im")].map((el) => el.getBoundingClientRect().right - box.right);
-      });
-      expect(past.length).toBeGreaterThan(0);
-      for (const distance of past) expect(distance).toBeLessThanOrEqual(0.5);
+    for (const address of await cardPages(page.request, path)) {
+      await gotoReady(page, address);
+      await laterCardsIn(page);
+      await expect(page.locator("html")).toHaveCSS("font-size", "9px");
+      const cards = page.locator("li.card:has(.drawing-strip)");
+      expect(await cards.count()).toBeGreaterThan(0);
+      for (const card of await cards.all()) {
+        await card.scrollIntoViewIfNeeded();
+        const past = await card.locator(".draw").evaluate((column) => {
+          const box = column.getBoundingClientRect();
+          return [...column.querySelectorAll(".im")].map((el) => el.getBoundingClientRect().right - box.right);
+        });
+        expect(past.length).toBeGreaterThan(0);
+        for (const distance of past) expect(distance).toBeLessThanOrEqual(0.5);
+      }
     }
   });

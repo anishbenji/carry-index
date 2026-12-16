@@ -6,7 +6,8 @@ import { laterCardsIn, watch } from "./ready.ts";
 
 // The published backpack lists, as the real site builds them: a list of more than CARDS_IN_HTML bags holds the rest as
 // top rows that its script fills in, with a second page and a comparison for readers without scripts (ADR-0056, D398).
-// `e2e/evidence/` checks the same on a synthetic site of 30 to 61 bags.
+// Past MAX_ON_PAGE bags each numbered page holds CARDS_IN_HTML full cards and links the others, and the comparison has
+// a page of its own. `e2e/evidence/` checks the same on a synthetic site of 30 to 61 bags.
 const LISTS = ["/backpacks", "/backpacks/uhmwpe"] as const;
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa", "best-practice"];
 
@@ -14,6 +15,14 @@ async function published(request: APIRequestContext, path: string): Promise<{ ht
   const html = await (await request.get(path)).text();
   return { html, count: Number(/data-count>(\d+) backpacks?</.exec(html)?.[1]) };
 }
+
+/** The ids of the bags a numbered list's first page links on to, in the list's order. */
+const others = (html: string): string[] =>
+  [...(/<ul data-other[^>]*>(.*?)<\/ul>/s.exec(html)?.[1] ?? "").matchAll(/<li id="([^"]+)"/g)].map(
+    (found) => found[1] ?? "",
+  );
+const pageLink = (page: Page, n: number): Locator =>
+  page.locator("[data-pages]").getByText(`Page ${n}`, { exact: true });
 
 const cards = (page: Page): Locator => page.locator(".cards > .card");
 const full = (page: Page): Locator => page.locator(".cards > .card[data-model]");
@@ -46,10 +55,14 @@ test("the published list of 20 or fewer asks for none of it", { tag: "@once" }, 
 for (const path of LISTS) {
   test.describe(`${path} past 20 backpacks`, () => {
     let count = 0;
+    let later: string[] = [];
     test.beforeEach(async ({ request }) => {
-      ({ count } = await published(request, path));
+      let html: string;
+      ({ html, count } = await published(request, path));
       test.skip(count <= CARDS_IN_HTML, `${path} lists 20 backpacks or fewer`);
+      later = others(html);
     });
+    const split = () => count > MAX_ON_PAGE;
 
     test(`every later bag on ${path} becomes a full card in its place, from the list's own files`, async ({ page }) => {
       const problems = await watch(page);
@@ -57,9 +70,19 @@ for (const path of LISTS) {
       page.on("request", (sent) => asked.push(new URL(sent.url()).pathname));
       await page.goto(path);
       const order = await ids(cards(page));
-      expect(order).toHaveLength(Math.min(count, MAX_ON_PAGE));
-      await laterCardsIn(page);
-      expect(await ids(full(page))).toEqual(order);
+      if (split()) {
+        expect(order).toHaveLength(CARDS_IN_HTML);
+        expect(later).toHaveLength(count - CARDS_IN_HTML);
+        expect(await ids(full(page))).toEqual(order);
+        await pageLink(page, 2).click();
+        await expect(page).toHaveURL(`${path}/page/2`);
+        await expect(full(page)).toHaveCount(Math.min(CARDS_IN_HTML, later.length));
+        expect(await ids(cards(page))).toEqual(later.slice(0, CARDS_IN_HTML));
+      } else {
+        expect(order).toHaveLength(count);
+        await laterCardsIn(page);
+        expect(await ids(full(page))).toEqual(order);
+      }
       const files = asked.flatMap((asset) => /^\/assets\/later-(index|data)-[0-9a-f]+\.json$/.exec(asset)?.[1] ?? []);
       expect(files.sort()).toEqual(["data", "index"]);
       expect(problems).toEqual([]);
@@ -68,6 +91,11 @@ for (const path of LISTS) {
     test(`a shared ${path}/page/2 link opens the list at bag 21`, async ({ page }) => {
       await page.goto(`${path}/page/2`, { waitUntil: "commit" });
       await laterCardsIn(page);
+      if (split()) {
+        await expect(page).toHaveURL(`${path}/page/2`);
+        await expect(full(page).first()).toHaveId(later[0] ?? "");
+        return;
+      }
       const first = full(page).nth(CARDS_IN_HTML);
       await expect(page).toHaveURL(`${path}#${await first.getAttribute("id")}`);
       await expect(first.locator("h3")).toBeInViewport();
@@ -100,14 +128,15 @@ for (const path of LISTS) {
         page,
       }) => {
         await page.goto(path);
-        const later = (await ids(cards(page))).slice(CARDS_IN_HTML);
-        expect(later.length).toBeGreaterThan(0);
         await expect(full(page)).toHaveCount(CARDS_IN_HTML);
-        for (const id of later) await expect(page.locator(`#${id} h3 a`)).toBeVisible();
-        await expect(page.locator(".table-scroll tbody tr[data-model]")).toHaveCount(count);
+        const rest = split() ? later : (await ids(cards(page))).slice(CARDS_IN_HTML);
+        expect(rest.length).toBeGreaterThan(0);
+        for (const id of rest) await expect(page.locator(`#${id} ${split() ? "" : "h3 "}a`)).toBeVisible();
+        if (!split()) await expect(page.locator(".table-scroll tbody tr[data-model]")).toHaveCount(count);
         await page.getByRole("link", { name: /Page 2/ }).click();
         await expect(page).toHaveURL(`${path}/page/2`);
-        expect((await ids(full(page))).slice(0, later.length)).toEqual(later);
+        const second = rest.slice(0, CARDS_IN_HTML);
+        expect((await ids(full(page))).slice(0, second.length)).toEqual(second);
         await page.getByRole("link", { name: "Full comparison table" }).click();
         await expect(page).toHaveURL(`${path}/compare`);
         await expect(page.locator(".table-scroll tbody tr[data-model]")).toHaveCount(count);

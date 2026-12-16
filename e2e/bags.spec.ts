@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { exportedModels } from "./drawing-catalogue.ts";
-import { gotoReady, laterCardsIn, watch } from "./ready.ts";
+import { comparisonOf, gotoReady, laterCardsIn, listCount, paged, watch } from "./ready.ts";
 
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa", "best-practice"];
 const SHARED = "/bags?volume=10-19,20-24&sort=weight-asc";
@@ -168,6 +168,7 @@ test("the backpack address serves its own listing and keeps shared filters", { t
   page,
   request,
 }) => {
+  const split = await paged(request, "/backpacks");
   const response = await request.get("/backpacks?style=travel-pack", { maxRedirects: 0 });
   expect(response.status()).toBe(200);
   expect(response.headers().location).toBeUndefined();
@@ -181,7 +182,8 @@ test("the backpack address serves its own listing and keeps shared filters", { t
     const url = new URL(page.url());
     expect(url.pathname + url.search, alias).toBe("/backpacks?style=travel-pack");
     await expect(page.getByRole("heading", { name: "Backpacks", exact: true })).toBeVisible();
-    await expect(apply(page)).toBeVisible();
+    if (split) await expect(page.locator("[data-count]")).toHaveText(/^\d+ of \d+ backpacks$/);
+    else await expect(apply(page)).toBeVisible();
   }
 });
 
@@ -189,27 +191,39 @@ test("a backpack filter updates card and comparison rows together from the keybo
   page,
 }) => {
   const problems = await watch(page);
-  await page.goto("/backpacks?volume=20-24#bag-matador-edx");
+  // A list split into pages has no table beside its cards, and takes a shared filter without an Apply step.
+  const split = await paged(page.request, "/backpacks");
+  await page.goto(`/backpacks${split ? "" : "?volume=20-24"}#bag-matador-edx`);
   const cards = page.locator(".cards .card:not([hidden])");
   const comparison = page.locator("tbody tr:not([hidden])");
-  const all = await cards.count();
-  await expect(comparison).toHaveCount(all);
+  const all = split ? await listCount(page.request, "/backpacks") : await cards.count();
+  if (!split) await expect(comparison).toHaveCount(all);
   await expect(page.locator("#bag-matador-edx")).toBeInViewport();
   await laterCardsIn(page);
-  await apply(page).press("Enter");
-  await expect(toggle(page)).toBeFocused();
+  if (split) {
+    await toggle(page).press("Enter");
+    await page.locator("#volume-from").fill("20");
+    await page.locator("#volume-to").fill("24");
+    await page.locator("#volume-to").press("Enter");
+    await expect(page.locator("[data-count]")).toHaveText(/ of /);
+  } else {
+    await apply(page).press("Enter");
+    await expect(toggle(page)).toBeFocused();
+  }
   await expect(page.locator("#bag-matador-edx")).toBeInViewport();
   const shown = await cards.count();
   expect(shown).toBeGreaterThan(0);
   expect(shown).toBeLessThan(all);
-  await expect(comparison).toHaveCount(shown);
-  await expect(comparison.first()).toBeVisible();
-  const excludedRows = await page.locator("tbody tr[hidden]").all();
-  expect(excludedRows).toHaveLength(all - shown);
-  for (const row of excludedRows) await expect(row).toBeHidden();
-  const modelIds = (elements: Element[]) =>
-    elements.map((el) => el.getAttribute("data-model") ?? "").sort((a, b) => a.localeCompare(b));
-  expect(await comparison.evaluateAll(modelIds)).toEqual(await cards.evaluateAll(modelIds));
+  if (!split) {
+    await expect(comparison).toHaveCount(shown);
+    await expect(comparison.first()).toBeVisible();
+    const excludedRows = await page.locator("tbody tr[hidden]").all();
+    expect(excludedRows).toHaveLength(all - shown);
+    for (const row of excludedRows) await expect(row).toBeHidden();
+    const modelIds = (elements: Element[]) =>
+      elements.map((el) => el.getAttribute("data-model") ?? "").sort((a, b) => a.localeCompare(b));
+    expect(await comparison.evaluateAll(modelIds)).toEqual(await cards.evaluateAll(modelIds));
+  }
   const volumes = await cards.evaluateAll((entries) =>
     entries.flatMap((entry) =>
       [entry, ...entry.querySelectorAll("[data-vol]:not([hidden])")]
@@ -245,7 +259,7 @@ test("the backpack comparison shows Weight at 390 px without sideways scrolling"
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/backpacks#table");
+  await page.goto(`${await comparisonOf(page.request, "/backpacks")}#table`);
   const table = page.locator(".table-scroll");
   const weight = table.locator('th[data-sort-key="weight"]');
   await table.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
@@ -402,6 +416,7 @@ test("the ULTRA note and both listings agree on the bags in each fabric", async 
   const listed = page.locator(".dir [data-model]:not([hidden]), #packs .card:not([hidden])");
   const names = () => listed.evaluateAll((bags) => bags.map((bag) => bag.getAttribute("data-model")).sort());
   for (const path of ["/bags", "/backpacks"]) {
+    const split = await paged(page.request, path);
     const models = exportedModels().filter((model) => path === "/bags" || model.category === "backpack");
     const all = models.map((model) => model.slug).sort();
     for (const id of ["ultra", "graflyte", "uhmwpe"]) {
@@ -420,9 +435,11 @@ test("the ULTRA note and both listings agree on the bags in each fabric", async 
       const link = `${path}?fabric=${id}`;
       if (link !== "/bags?fabric=ultra") await page.goto(link);
       await laterCardsIn(page);
-      expect(await names()).toEqual(all);
-      await apply(page).click();
-      expect(await names()).toEqual(expected);
+      if (!split) {
+        expect(await names()).toEqual(all);
+        await apply(page).click();
+      }
+      await expect.poll(names).toEqual(expected);
       await expect(page).toHaveURL(link);
     }
   }

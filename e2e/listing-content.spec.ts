@@ -5,7 +5,7 @@ import { DRAWINGS, SCALED_VIEWS } from "../apps/web/src/drawings.ts";
 import { CATALOGUE } from "../apps/web/test/fixtures.ts";
 import { bagPageFixture, comparisonFixture } from "./comparison-fixture.ts";
 import { exportedDrawingSets } from "./drawing-catalogue.ts";
-import { oneColumn, watch } from "./ready.ts";
+import { cardPages, oneColumn, watch } from "./ready.ts";
 
 const LISTING = "/uhmwpe-backpacks";
 const SETS = exportedDrawingSets();
@@ -113,7 +113,7 @@ test("every approved listing view loads in order on scroll and bag drawings load
     const { pathname, search } = new URL(request.url());
     fetched.add(pathname + search);
   });
-  for (const path of [LISTING, "/backpacks"]) {
+  for (const path of [LISTING, ...(await cardPages(page.request, "/backpacks"))]) {
     await page.goto(path);
     const cards = page.locator("#packs .card");
     expect(await cards.count()).toBeGreaterThan(0);
