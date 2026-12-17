@@ -92,11 +92,18 @@ export const LIGHTHOUSE_PAGES: readonly LighthousePage[] = [
  * the first bag page with photos, when there is one and it is not among them. Only there: a build served locally has
  * none of the photos its pages name.
  */
-export function pagesToMeasure(live: boolean, photos: readonly Photo[], post?: string): readonly LighthousePage[] {
-  const fixed: readonly LighthousePage[] =
+export function pagesToMeasure(
+  live: boolean,
+  photos: readonly Photo[],
+  post?: string,
+  siteDir?: string,
+): readonly LighthousePage[] {
+  const fixed: LighthousePage[] =
     post === undefined
-      ? LIGHTHOUSE_PAGES
+      ? [...LIGHTHOUSE_PAGES]
       : [...LIGHTHOUSE_PAGES, { name: "journal post", path: post, lead: "text", listing: false }];
+  if (siteDir && existsSync(join(siteDir, "slings.html")))
+    fixed.push({ name: "slings", path: "/slings", lead: "text", listing: true });
   const path = `/bags/${photos[0]?.bag}`;
   if (!live || photos.length === 0) return fixed;
   if (fixed.some((page) => page.path === path)) {

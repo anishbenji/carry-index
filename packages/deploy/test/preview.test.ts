@@ -113,3 +113,60 @@ test.each(["pass", "header", "noindex", "stale", "fragment", "query", "location"
     }
   },
 );
+
+test.each(["pass", "missing", "alias", "query", "unrelated", "slash", "status", "target", "stale"])(
+  "combined listing transition %s",
+  async (fault) => {
+    const aliases = ["/crossbodies", "/crossbodies/"];
+    const baseline = ["slings", "crossbodies"]
+      .flatMap((name) => ["", "/"].map((slash) => `/${name}${slash} /bags#${name} 302\n`))
+      .join("");
+    const site = minimalSite({
+      _redirects: aliases
+        .slice(0, fault === "alias" ? 1 : 2)
+        .map((path) => `${path} /slings#type=crossbody 302\n`)
+        .join(""),
+    });
+    try {
+      const body = '<main id="backpacks"></main>';
+      for (const path of [
+        "index",
+        "bags",
+        "backpacks",
+        "backpacks/uhmwpe",
+        "bags/aer-city-pack-2",
+        "fabrics/ultra",
+        ...(fault === "missing" ? [] : ["slings"]),
+      ])
+        writeTree(site.root, { [`${path}.html`]: body });
+      const run = smoke(
+        site.root,
+        "https://example.com",
+        async (url) => {
+          if (url.pathname === "/slings/")
+            return new Response(null, {
+              status: 308,
+              headers: { location: "/slings" + (fault === "slash" ? "" : url.search) },
+            });
+          if (aliases.includes(url.pathname))
+            return new Response(null, {
+              status: fault === "status" ? 301 : 302,
+              headers: {
+                location: `/slings${fault === "query" ? "" : url.search}#type=${fault === "target" ? "sling" : "crossbody"}`,
+              },
+            });
+          if (url.pathname === "/backpacks/page/2") return new Response(null, { status: 404 });
+          const headers = new Headers({ "x-robots-tag": "noindex" });
+          for (const line of MINIMAL_HEADERS.split("\n").filter((line) => line.startsWith("  ")))
+            headers.set(line.slice(2, line.indexOf(":")), line.slice(line.indexOf(":") + 2));
+          return new Response(fault === "stale" && url.pathname === "/slings" ? "old" : body, { headers });
+        },
+        baseline + (fault === "unrelated" ? "/other /bags#other 302\n" : ""),
+      );
+      if (fault === "pass") expect(await run).toBe(2);
+      else await expect(run).rejects.toThrow();
+    } finally {
+      site.cleanup();
+    }
+  },
+);
