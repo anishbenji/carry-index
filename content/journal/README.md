@@ -20,6 +20,8 @@ To add a post:
 
 1. Add its file. Its date is the day readers see. No build waits for that day: merging the file publishes the post.
 2. Add its address to `data/published-addresses.json`, and `/journal` with the first post.
-3. Add its note in `docs/changes/`.
+3. Make its sharing image: run `bun apps/web/build/make-sharing.ts` and commit the `apps/web/build/sharing/journal-*.png`
+   files it adds (with the first post, `/journal`'s too). The build stops on a page with no sharing image.
+4. Add its note in `docs/changes/`.
 
 Until there is a post, the site has no `/journal` page, menu item or home page line.
