@@ -587,6 +587,39 @@ describe("ListingPage", () => {
     }
   });
 
+  it("names the Almond Oak Travel Backpack V2 with its maker on the chart only", () => {
+    const [first, ...rest] = CATALOGUE.models as [PublicModel, ...PublicModel[]];
+    const model = { ...first, slug: "almond-oak-25l-v2", name: "Travel Backpack V2 25L" };
+    const listing = mount(() => (
+      <ListingPage
+        models={[model, ...rest]}
+        section={CATALOGUE.section}
+        references={CATALOGUE.references}
+        drawings={{}}
+      />
+    ));
+    try {
+      const { root } = listing;
+      expect(text(root.querySelector('#map svg text.lbl[data-m="almond-oak-25l-v2"]'))).toBe(
+        "Almond Oak Travel Backpack V2",
+      );
+      expect(text(root.querySelector(`#packs #bag-almond-oak-25l-v2`))).toContain("Travel Backpack V2 25L");
+      expect(text(root.querySelector('#table th a[href$="/almond-oak-25l-v2"]'))).toBe("Travel Backpack V2 25L");
+      const outsideChart = [...root.querySelectorAll("section")].filter((s) => !s.closest("#map"));
+      expect(outsideChart.length).toBeGreaterThan(1);
+      expect(outsideChart.some((s) => text(s)?.includes("Almond Oak Travel Backpack V2"))).toBe(false);
+    } finally {
+      listing.done();
+    }
+    const page = mount(() => <BagPage model={model} drawing={undefined} references={CATALOGUE.references} />);
+    try {
+      expect(text(page.root.querySelector("h1"))).toBe("Travel Backpack V2 25L");
+      expect(text(page.root)).not.toContain("Almond Oak Travel Backpack V2");
+    } finally {
+      page.done();
+    }
+  });
+
   it("leaves out only a maker's page whose every link the bag page's card already renders; every link it drops is on the card", () => {
     const [first] = CATALOGUE.models as [PublicModel, ...PublicModel[]];
     const page = (p: string) => `https://www.example.com/${p}`;
