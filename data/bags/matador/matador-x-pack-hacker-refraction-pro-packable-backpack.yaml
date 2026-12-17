@@ -1,0 +1,174 @@
+model:
+  id: matador-x-pack-hacker-refraction-pro-packable-backpack
+  brand: matador
+  label: ReFraction Pro Packable Backpack
+  family: ReFraction
+  category: backpack
+  carry_modes: [backpack_straps, hand]
+  use:
+  - travel
+  build_class: packable
+  drawings:
+  - file: drawings/matador-x-pack-hacker-refraction-pro-packable-backpack/sketch/matador-x-pack-hacker-refraction-pro-packable-backpack-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/matador-x-pack-hacker-refraction-pro-packable-backpack/sketch/matador-x-pack-hacker-refraction-pro-packable-backpack-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/matador-x-pack-hacker-refraction-pro-packable-backpack/sketch/matador-x-pack-hacker-refraction-pro-packable-backpack-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/matador-x-pack-hacker-refraction-pro-packable-backpack/sketch/matador-x-pack-hacker-refraction-pro-packable-backpack-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: A Pack Hacker collaboration that reworks Matador's packable ReFraction to carry a laptop.
+    basis: ours
+    decided: '2026-12-16'
+    source: matador-x-pack-hacker-refraction-pro-packable-backpack
+  collab: pack-hacker
+variants:
+- id: matador-x-pack-hacker-refraction-pro-packable-backpack-nylon-100d-recycled
+  name: Matador x Pack Hacker ReFraction Pro Packable Backpack
+  page: matador-x-pack-hacker-refraction-pro-packable-backpack
+  link:
+    url: https://www.matadorequipment.com/products/matador-x-pack-hacker
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - nylon-100d-recycled
+    shell_as_written: 100D recycled nylon
+  volume_l: 16
+  weight_g: 283
+  dims_cm:
+    h: 40.1
+    w: 24.9
+    d: 17.8
+  units:
+    weight:
+      metric:
+        g: 283
+        from: maker
+      imperial:
+        lb: 0.63
+        shown: 10 oz
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 40.1
+        - 24.9
+        - 17.8
+        from: maker
+      imperial:
+        in:
+        - 15.8
+        - 9.8
+        - 7
+        from: maker
+  laptop:
+    max_in: 15
+  price:
+    amount: 85
+    currency: USD
+    seller: matador
+  colourways:
+  - name: Black with teal accents
+    shell: nylon-100d-recycled
+    page: matador-x-pack-hacker-refraction-pro-packable-backpack
+  warranty: Matador offers a 3-year Total-Protection Warranty.
+  checks:
+  - date: '2026-12-16'
+    source: matador-x-pack-hacker-refraction-pro-packable-backpack
+    basis: page
+    method: Unpacked dimensions, H × W × D inferred. Gallery colour and FAQ warranty.
+    fields:
+    - name
+    - volume_l
+    - weight_g
+    - dims_cm
+    - fabric.shell
+    - price
+    - colourways
+    - laptop
+    - warranty
+  as_written:
+    weight: 10oz (283g)
+    dims: 15.8 x 9.8 x 7in (40.1 x 24.9 x 17.8cm)
+  card:
+    opens: null
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: matador-x-pack-hacker-refraction-pro-packable-backpack
+      read: '2026-12-16'
+      quote: A dedicated externally accessed laptop sleeve
+    laptop_fits: null
+    zips:
+    - words: '#5 YKK® sealing zippers'
+      basis: page
+      source: matador-x-pack-hacker-refraction-pro-packable-backpack
+      read: '2026-12-03'
+      quote: '#5 YKK® sealing zippers'
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 2
+        kind: stretch
+      basis: page
+      source: matador-x-pack-hacker-refraction-pro-packable-backpack
+      read: '2026-12-03'
+      quote: Dual stretch water bottle pockets
+    hidden_pocket:
+      value: true
+      words: for a tracker
+      basis: page
+      source: matador-x-pack-hacker-refraction-pro-packable-backpack
+      read: '2026-12-16'
+      quote: hidden location-tracker pocket
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: matador-x-pack-hacker-refraction-pro-packable-backpack
+      read: '2026-12-03'
+      quote: Configures for rolling luggage handle pass through
+features:
+- id: matador-x-pack-hacker-refraction-pro-packable-backpack-sleeve
+  text: A 15-inch laptop slides into its own sleeve from the outside, with the main compartment zipped shut.
+  scope: design
+  sources:
+  - matador-x-pack-hacker-refraction-pro-packable-backpack
+  - refraction-pro-pack-hacker-collab
+  applies_to:
+  - matador-x-pack-hacker-refraction-pro-packable-backpack-nylon-100d-recycled
+  status: approved
+  checked: Copy approved on 16 Dec 2026.
+- id: matador-x-pack-hacker-refraction-pro-packable-backpack-organiser
+  text: The front organiser has mesh slots for a passport and a zipped pocket for cables that doubles as the packing pouch.
+  scope: design
+  sources:
+  - matador-x-pack-hacker-refraction-pro-packable-backpack
+  - refraction-pro-pack-hacker-collab
+  applies_to:
+  - matador-x-pack-hacker-refraction-pro-packable-backpack-nylon-100d-recycled
+  status: approved
+  checked: Copy approved on 16 Dec 2026.
+claims: []

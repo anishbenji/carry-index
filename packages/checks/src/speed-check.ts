@@ -214,7 +214,7 @@ export function assertNavigationResponse(
  * check. `rawPagesCsv` picks from that same set.
  */
 export function resolveSelectedPages(rawPagesCsv?: string, siteDir?: string): readonly LighthousePage[] {
-  const all = pagesToMeasure(false, [], siteDir === undefined ? undefined : journalPost(siteDir));
+  const all = pagesToMeasure(false, [], siteDir === undefined ? undefined : journalPost(siteDir), siteDir);
   if (rawPagesCsv === undefined) return all;
   const paths = rawPagesCsv
     .split(",")

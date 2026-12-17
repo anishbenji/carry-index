@@ -149,3 +149,4 @@ in [`docs/spike/results.md`](../spike/results.md). Each amendment now applies to
 | [Amends 0056](amendments/0056-journal-list.md) | `/journal` lists every journal post, newest first, from the first post on | Accepted when the owner merges the pull request that carries it |
 | [0057](0057-two-sub-styles.md) | One or two sub-styles per bag, the main one first; a second needs published evidence or the owner's decision. Supersedes 0055 decision 2 and part of 10 | Accepted when the owner merges the pull request that carries it |
 | [0059](0059-photo-storage.md) | Photos live in a private repository and their own assets-only Worker at `/photos/*`; this repository holds only names, credits and hashes; no real Kit Watch data in the account until it is kept apart from the deploy tokens | Proposed |
+| [0060](0060-combined-types.md) | Slings and crossbodies share `/slings`. Amends 0056 | Accepted when the owner merges the pull request that carries it |

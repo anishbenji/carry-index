@@ -173,6 +173,7 @@ const allPages = pagesToMeasure(
   live !== undefined,
   photos,
   journalPost(parsed.live === undefined ? LOCAL_BUILT : parsed.built),
+  parsed.live === undefined ? LOCAL_BUILT : parsed.built,
 );
 let pages = allPages;
 if (parsed.shard !== undefined) {

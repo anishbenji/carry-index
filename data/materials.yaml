@@ -734,3 +734,71 @@ nylon-420d-recycled:
   in_uhmwpe_section:
     decision: not-applicable
     reasons: 420D recycled nylon is outside the UHMWPE section.
+  checks:
+  - date: '2026-12-16'
+    source: matador-18l-personal-item-travel-pack
+    basis: page
+    method: Maker material specification.
+    fields:
+    - name
+    - uhmwpe_role
+x-pac-x10:
+  name: Cotton X-Pac X10
+  maker: Dimension-Polyant
+  family: X-Pac
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+  - date: '2026-12-16'
+    source: dsptch-daypack-x-pac-x10
+    basis: page
+    method: Maker material specification.
+    fields:
+    - name
+    - uhmwpe_role
+  note: A cotton duck face with a polyester film backing.
+x-pac-x50-tactical:
+  name: X-Pac X50 Tactical
+  maker: Dimension-Polyant
+  family: X-Pac
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+  - date: '2026-12-16'
+    source: dsptch-daypack-x-pac-x50-tactical
+    basis: page
+    method: Maker material specification.
+    fields:
+    - name
+    - uhmwpe_role
+  - date: '2026-12-16'
+    source: x-pac-x50-tactical
+    basis: page
+    method: Dimension-Polyant technical specification for the nylon face and aramid reinforcement.
+    fields:
+    - name
+    - uhmwpe_role
+  note: A 500D Cordura nylon face with aramid reinforcement.
+nylon-100d-recycled:
+  name: 100D recycled nylon
+  maker: Mill not stated
+  family: nylon
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+  - date: '2026-12-16'
+    source: matador-x-pack-hacker-refraction-pro-packable-backpack
+    basis: page
+    method: Maker material specification.
+    fields:
+    - name
+    - uhmwpe_role

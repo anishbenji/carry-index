@@ -1032,11 +1032,14 @@ function cardAttributes(model: PublicModel, filtered?: boolean) {
     "data-model": model.slug,
     "data-weight-g": keys.weight[0],
     "data-weight-max": keys.weight[0] === keys.weight[1] ? undefined : keys.weight[1],
-    "data-capacity-l": keys.capacity[0],
+    "data-capacity-l":
+      filtered && model.builds.length === 1 && typeof model.builds[0]?.capacityLitres === "number"
+        ? undefined
+        : keys.capacity[0],
     "data-capacity-max": keys.capacity[0] === keys.capacity[1] ? undefined : keys.capacity[1],
-    "data-maker": keys.maker,
+    "data-maker": filtered ? undefined : keys.maker,
     ...(filtered
-      ? {}
+      ? { "data-fabric-sort": keys.fabricSort }
       : {
           "data-collab": keys.collab,
           "data-fabric": keys.fabric,

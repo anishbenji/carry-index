@@ -1611,19 +1611,19 @@ describe("staticSite", () => {
       const weightBtn = doc.querySelector<HTMLButtonElement>('#table th[data-sort-key="weight"] button');
       expect(weightBtn).not.toBeNull();
 
-      // Weight starts sorted ascending: 1st click sorts descending (24th), 2nd click sorts ascending (3rd).
-      expect(slugs().indexOf("tortuga-superlite-daily")).toBe(2);
+      // Weight starts sorted ascending: 1st click sorts descending (29th), 2nd click sorts ascending (4th again).
+      expect(slugs().indexOf("tortuga-superlite-daily")).toBe(3);
       weightBtn?.click();
-      expect(slugs().indexOf("tortuga-superlite-daily")).toBe(23);
+      expect(slugs().indexOf("tortuga-superlite-daily")).toBe(28);
       weightBtn?.click();
-      expect(slugs().indexOf("tortuga-superlite-daily")).toBe(2);
+      expect(slugs().indexOf("tortuga-superlite-daily")).toBe(3);
 
       // Imperial mode keeps the same metric sort order.
       applyUnits(doc, "imperial");
       weightBtn?.click();
-      expect(slugs().indexOf("tortuga-superlite-daily")).toBe(23);
+      expect(slugs().indexOf("tortuga-superlite-daily")).toBe(28);
       weightBtn?.click();
-      expect(slugs().indexOf("tortuga-superlite-daily")).toBe(2);
+      expect(slugs().indexOf("tortuga-superlite-daily")).toBe(3);
       applyUnits(doc, "metric");
 
       // Filter down to only Db (520 g) and Tortuga Superlite Daily (680 g): Tortuga gets the weakest-weight mark.

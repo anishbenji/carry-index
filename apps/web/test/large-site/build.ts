@@ -87,7 +87,7 @@ const whole = render({
   kind: "backpacks",
   models,
   drawings: sets,
-  drawingScales: drawingScales(catalogue.models, sets),
+  drawingScales: drawingScales(models, sets),
   references: catalogue.references,
 });
 const LIST = /<ol class="cards"[\s\S]*?<\/ol>/;

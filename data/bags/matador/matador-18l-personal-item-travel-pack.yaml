@@ -1,0 +1,204 @@
+model:
+  id: matador-18l-personal-item-travel-pack
+  brand: matador
+  label: 18L Personal Item Travel Pack
+  family: Personal Item Travel Pack
+  category: backpack
+  carry_modes: [backpack_straps, hand]
+  use:
+  - travel
+  - edc
+  build_class: structured
+  drawings:
+  - file: drawings/matador-18l-personal-item-travel-pack/sketch/matador-18l-personal-item-travel-pack-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/matador-18l-personal-item-travel-pack/sketch/matador-18l-personal-item-travel-pack-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/matador-18l-personal-item-travel-pack/sketch/matador-18l-personal-item-travel-pack-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/matador-18l-personal-item-travel-pack/sketch/matador-18l-personal-item-travel-pack-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: An underseat pack for short trips, with a separate place for a laptop and pockets for the small things you need in transit.
+    basis: ours
+    decided: '2026-12-16'
+    source: matador-18l-personal-item-travel-pack-juniper
+variants:
+- id: matador-18l-personal-item-travel-pack-nylon-420d-recycled
+  name: 18L Personal Item Travel Pack
+  page: matador-18l-personal-item-travel-pack
+  link:
+    url: https://www.matadorequipment.com/products/18l-personal-item-travel-pack-garnet
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - nylon-420d-recycled
+    shell_as_written: 420D recycled nylon
+  volume_l: 18
+  weight_g: 823
+  dims_cm:
+    h: 40
+    w: 30
+    d: 15
+  units:
+    weight:
+      metric:
+        g: 823
+        from: maker
+      imperial:
+        lb: 1.81
+        shown: 1 lb 13 oz
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 40
+        - 30
+        - 15
+        from: maker
+      imperial:
+        in:
+        - 15.7
+        - 11.8
+        - 5.9
+        from: maker
+  laptop:
+    max_in: 16
+  price:
+    amount: 149
+    currency: USD
+    seller: matador
+  colourways:
+  - name: Black
+    shell: nylon-420d-recycled
+    page: matador-18l-personal-item-travel-pack-black
+  - name: Juniper
+    shell: nylon-420d-recycled
+    page: matador-18l-personal-item-travel-pack-juniper
+  - name: Garnet
+    shell: nylon-420d-recycled
+    page: matador-18l-personal-item-travel-pack
+  warranty: Matador covers defects in materials and workmanship for 2 years.
+  checks:
+  - date: '2026-12-16'
+    source: matador-18l-personal-item-travel-pack
+    basis: page
+    method: Garnet specifications with H × W × D inferred. Warranty in the product FAQ.
+    fields:
+    - name
+    - volume_l
+    - weight_g
+    - dims_cm
+    - fabric.shell
+    - price
+    - colourways
+    - laptop
+    - warranty
+  - date: '2026-12-16'
+    source: matador-18l-personal-item-travel-pack-black
+    basis: page
+    method: Colour listing and specifications.
+    fields:
+    - colourways
+    - price
+    - volume_l
+    - dims_cm
+    - weight_g
+    - fabric.shell
+    - laptop
+  - date: '2026-12-16'
+    source: matador-18l-personal-item-travel-pack-juniper
+    basis: page
+    method: Colour listing and specifications.
+    fields:
+    - colourways
+    - price
+    - volume_l
+    - dims_cm
+    - weight_g
+    - fabric.shell
+    - laptop
+  as_written:
+    weight: 1lb 13oz (823g)
+    dims: 15.7 x 11.8 x 5.9in (40 x 30 x 15cm)
+  card:
+    opens:
+      value: clamshell
+      words: Top-loading and full clamshell
+      basis: page
+      source: matador-18l-personal-item-travel-pack
+      read: '2026-12-03'
+      quote: top-loading + full clamshell access
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: matador-18l-personal-item-travel-pack
+      read: '2026-12-16'
+      quote: The pack includes a padded laptop compartment
+    laptop_fits: null
+    zips:
+    - words: '#8 and #5 DuraGlide™ sealing zippers (exterior)'
+      basis: page
+      source: matador-18l-personal-item-travel-pack
+      read: '2026-12-03'
+      quote: '#8 and #5 DuraGlide™ sealing zippers (exterior)'
+    - words: '#5 YKK® zippers (interior)'
+      basis: page
+      source: matador-18l-personal-item-travel-pack
+      read: '2026-12-03'
+      quote: '#5 YKK® zippers (interior)'
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 1
+        kind: external
+      basis: page
+      source: matador-18l-personal-item-travel-pack
+      read: '2026-12-03'
+      quote: External water bottle pocket
+    hidden_pocket:
+      value: true
+      words: RFID-blocking
+      basis: page
+      source: matador-18l-personal-item-travel-pack
+      read: '2026-12-03'
+      quote: RFID-blocking hidden Smuggler’s Pocket™
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: matador-18l-personal-item-travel-pack
+      read: '2026-12-03'
+      quote: Rolling luggage handle pass-through
+features:
+- id: matador-18l-personal-item-travel-pack-handles
+  text: Grab handles sit on the top, sides, front and back.
+  scope: design
+  sources:
+  - matador-18l-personal-item-travel-pack-juniper
+  applies_to:
+  - matador-18l-personal-item-travel-pack-nylon-420d-recycled
+  status: approved
+  checked: Copy approved on 16 Dec 2026.
+claims: []

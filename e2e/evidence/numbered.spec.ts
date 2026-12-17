@@ -37,7 +37,8 @@ for (const count of [31, 60, 61] as const) {
           expect(Math.max(bytes.gzip, bytes.brotli)).toBeLessThanOrEqual(35999);
           const fold = compressed(html.split(n > pages ? '<section id="table"' : '<ol class="cards"')[0] ?? "");
           expect(Math.max(fold.gzip, fold.brotli)).toBeLessThanOrEqual(14000);
-          await page.goto(path);
+          await page.goto(`${path}?maker=example-maker-a&build=structured`);
+          await expect(page.locator("[data-facets]")).toBeHidden();
           if (n > pages) {
             await expect(page.locator(".table-scroll tbody tr[data-model]")).toHaveCount(count);
             break;
@@ -226,4 +227,24 @@ test("a failed old fragment still links directly to the bag", once, async ({ pag
   await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
   await expect(page.locator(`.dir-count a[href="/bags/${id?.slice(4)}"]`)).toBeVisible();
   await expect(page.locator("[data-other]")).toBeHidden();
+});
+
+test("reset follows a later maker's named bag back to its numbered page", once, async ({ page }) => {
+  await site.serve(page);
+  await page.goto("/backpacks/page/3");
+  const later = page.locator('.cards .card[id^="bag-synthetic-pack-"]').first();
+  const id = await later.getAttribute("id");
+  const maker = (await later.getAttribute("data-t"))
+    ?.split(" ")
+    .find((t) => t.startsWith("m"))
+    ?.slice(1);
+  expect(maker).toBeTruthy();
+  await page.goto(`/backpacks?maker=${maker},stale&build=unknown#${id}`);
+  await expect(page.locator("[data-count]")).toContainText(" of 61 backpacks");
+  await expect(page.locator(`.cards #${id}`)).toBeVisible();
+  await page.locator("[data-facets-open]").click();
+  await expect(page.getByRole("group", { name: "Maker", exact: true }).locator("[aria-pressed=true]")).toHaveCount(1);
+  await page.getByRole("button", { name: "Reset filters" }).press("Enter");
+  await expect(page).toHaveURL(new RegExp(`/backpacks/page/3#${id}$`));
+  await expect(page.locator(`.cards #${id}`)).toBeVisible();
 });

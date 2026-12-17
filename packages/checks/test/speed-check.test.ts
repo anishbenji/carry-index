@@ -255,6 +255,8 @@ describe("speed-check trace analysis and evaluation", () => {
       const withPost = resolveSelectedPages(undefined, site);
       expect(withPost.map((p) => p.path)).toEqual([...lighthousePaths, "/journal/a-first-post"]);
       expect(withPost.at(-1)).toMatchObject({ lead: "text", listing: false });
+      writeFileSync(join(site, "slings.html"), "");
+      expect(resolveSelectedPages("/slings", site).map((p) => p.path)).toEqual(["/slings"]);
       expect(resolveSelectedPages("/journal/a-first-post", site).map((p) => p.path)).toEqual(["/journal/a-first-post"]);
     } finally {
       rmSync(site, { recursive: true, force: true });

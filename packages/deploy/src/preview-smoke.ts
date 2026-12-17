@@ -9,11 +9,14 @@ import { redirectsValid } from "./redirects.ts";
 import { PREVIEW_SITE } from "./workers.ts";
 
 const pages = ["/", "/bags", "/backpacks", "/backpacks/uhmwpe", "/bags/aer-city-pack-2", "/fabrics/ultra"];
+function builtPages(dir: string) {
+  return existsSync(join(dir, "slings.html")) ? [...pages, "/slings"] : pages;
+}
 export function previewNoindex(dir: string, subdomain: string | undefined): boolean {
   if (!subdomain || !/^[a-z0-9-]+$/.test(subdomain)) return false;
   const rules = readFileSync(join(dir, "_headers"), "utf8");
   const origin = `https://${PREVIEW_SITE.name}.${subdomain}.workers.dev`;
-  return pages.every((path) => {
+  return builtPages(dir).every((path) => {
     const values = headerValues(rules, origin + path, "x-robots-tag");
     return values.length === 1 && values[0] === "noindex";
   });
@@ -65,9 +68,27 @@ export async function smoke(dir: string, origin: string, read: Read, mainRedirec
   const redirects = readFileSync(join(dir, "_redirects"), "utf8");
   const rulesToCheck = redirectRules(redirects);
   const present = new Set(rulesToCheck);
-  if (redirectRules(mainRedirects).some((rule) => !present.has(rule)))
+  const retired = new Set<string>();
+  if (builtPages(dir).includes("/slings")) {
+    for (const slash of ["", "/"]) {
+      retired.add(`/slings${slash} /bags#slings 302`);
+      retired.add(`/crossbodies${slash} /bags#crossbodies 302`);
+      if (
+        !present.has(`/crossbodies${slash} /slings#type=crossbody 302`) ||
+        rulesToCheck.some((rule) => rule.startsWith(`/slings${slash} `))
+      )
+        throw new Error("invalid combined listing redirects");
+    }
+    const url = new URL("/slings/?preview=1&check=2", origin);
+    const reply = await read(url);
+    const location = reply.headers.get("location");
+    url.pathname = "/slings";
+    if (reply.status !== 307 || !location || new URL(location, origin).href !== url.href)
+      throw new Error("invalid listing slash redirect");
+  } else if (rulesToCheck.some((rule) => rule.includes(" /slings#type="))) throw new Error("missing combined listing");
+  if (redirectRules(mainRedirects).some((rule) => !present.has(rule) && !retired.has(rule)))
     throw new Error("missing short-address redirect from main");
-  for (const path of pages) {
+  for (const path of builtPages(dir)) {
     const url = new URL(path, origin);
     const response = await read(url);
     const file = join(dir, path === "/" ? "index.html" : `${path}.html`);
@@ -120,7 +141,9 @@ if (import.meta.main) {
   for (;;) {
     try {
       const count = await smoke(dir, origin, (url) => request(url, Number(local)), mainRedirects);
-      console.log(`Preview passed on ${origin} (six pages, noindex, ${count} redirects, fragment, past-end 404)`);
+      console.log(
+        `Preview passed on ${origin} (${builtPages(dir).length} pages, noindex, ${count} redirects, fragment, past-end 404)`,
+      );
       break;
     } catch (error) {
       if (local || Date.now() >= deadline) throw error;
