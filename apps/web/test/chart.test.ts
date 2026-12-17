@@ -305,10 +305,13 @@ describe("chartLayout in a crowded band", () => {
   const base = CATALOGUE.models[0];
   const build = base?.builds[0];
   if (!base || !build) throw new Error("Missing fixture");
-  const bags = (rows: typeof CROWDED_BAND, packable?: string) =>
+  const bags = (rows: typeof CROWDED_BAND, packable?: string, ultralight?: string) =>
     rows.map(([name, slug, builds]) => ({
       ...base,
+      // The real band's marks are all structured (filled dots); the fixture's base model is ultralight.
+      buildClass: "structured" as const,
       ...(slug === packable ? { buildClass: "packable" as const } : {}),
+      ...(slug === ultralight ? { buildClass: "ultralight" as const } : {}),
       name,
       slug,
       builds: builds.map(([capacityLitres, weightGrams], i) => ({
@@ -377,6 +380,14 @@ describe("chartLayout in a crowded band", () => {
       const dy = leader.y2 - leader.y1;
       for (const d of dots) {
         if (source.x === d.x && source.y === d.y) continue;
+        if (d.c === "ultralight") {
+          // A square: its painted outline is the box grown by half the 2-unit stroke.
+          expect(
+            segmentHits(leader, { x: d.x - d.r - 1, y: d.y - d.r - 1, w: 2 * d.r + 2, h: 2 * d.r + 2 }, 0),
+            `${model} crosses ${d.model}`,
+          ).toBe(false);
+          continue;
+        }
         const t = Math.max(0, Math.min(1, ((d.x - leader.x1) * dx + (d.y - leader.y1) * dy) / (dx * dx + dy * dy)));
         // Clear of the painted outline: half of listing.css's stroke lies outside the radius (3 units for a packable
         // ring, 2 for the others).
@@ -395,6 +406,12 @@ describe("chartLayout in a crowded band", () => {
   // bag-04's dot sits 2.2 units above bag-20's, the closest pair in the band.
   it("keeps leaders off the painted stroke of a packable ring overlapping their own dot", () => {
     expectPlacedClear(bags(CROWDED_BAND, "bag-20"));
+  });
+
+  it("keeps leaders off the painted outline of an ultralight square overlapping their own dot", () => {
+    const layout = chartLayout(bags(CROWDED_BAND, undefined, "bag-04"));
+    expectLeadersOffOutlines(layout);
+    expect([0, CROWDED_BAND.length]).toContain(layout.labels.length);
   });
 
   it("keeps the table rather than run a leader across a packable ring", () => {

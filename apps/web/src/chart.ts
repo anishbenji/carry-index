@@ -522,10 +522,16 @@ export function placeNames(
         .map((d) => ({
           x: d.x,
           y: d.y,
+          square: d.c === "ultralight",
           clear: d.r + DOT_STROKE[d.c === "packable" ? "packable" : "usual"] / 2,
         }));
+      // An ultralight mark is a square, so its outline is a box, not a circle.
+      const crosses = (leader: Segment, d: (typeof outlines)[number]) =>
+        d.square
+          ? segmentHits(leader, { x: d.x - d.clear, y: d.y - d.clear, w: 2 * d.clear, h: 2 * d.clear }, 0)
+          : fromSegment(leader, d) <= d.clear;
       const blocked = (leader: Segment) =>
-        obstacles.some((b) => segmentHits(leader, b)) || outlines.some((d) => fromSegment(leader, d) <= d.clear);
+        obstacles.some((b) => segmentHits(leader, b)) || outlines.some((d) => crosses(leader, d));
       // Prefer a start within 8 units of the centre. Overlapping marks may need a larger gap.
       for (const limit of crowded ? [0.9] : [0.9, 5])
         for (const { x, y, anchor } of candidates(
