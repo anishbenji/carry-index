@@ -9,11 +9,10 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 
 | Route | File in `apps/web/dist/client` | Shows |
 | --- | --- | --- |
-| `/uhmwpe-backpacks` | `uhmwpe-backpacks.html` | The UHMWPE section, laid out as the approved v29 mock: hero with a one-line intro, range pills (volume, weight, price; no catalogue counts, owner 1 Dec 2026) and the jump nav (section links to the chart, the specs, drawings and reviews, the comparison table and the references, then one link per card); the fabric families with their "Used by" lines; the weight-against-volume chart with its build-class lede (each class's grams-per-litre range; a class of one build, today the packable EDX, is named), colours and legend; one card per model (price and maker link, four dimensioned drawings, spec grid with sources, "At a glance" with "Compared with the rest of its versions", For, Against — each capped at three points with a "… N more" link to the bag's page when more exist — Notes and "Maker says" without source links, a line linking to the bag's page for their sources, and a build switch for multi-build models); the full comparison table with one row per bag; and the about text with Makers and a note that reviews, videos and owner posts are linked on each bag's page |
 | `/` | `index.html` | The home page |
 | `/bags` | `bags.html` | Every bag by type then maker, each with its volume, weight and versions (`src/BagsPage.tsx`, ADR-0056). Past 30,000 B its rows drop the weight. While it lists the same versions as `/backpacks/uhmwpe`, its canonical link names that page and the sitemap leaves it out |
 | `/backpacks` | `backpacks.html` | All backpack models and versions, with ranges, filters, cards, a weight and volume chart, fabric families, a comparison table and links to their makers |
-| `/backpacks/uhmwpe` | `backpacks/uhmwpe.html` | The first filter page (ADR-0056): `/backpacks` with only the bags and versions its `?fabric=uhmwpe` link shows (`filterModels` in `src/directory.ts`), and the fabric section's opening from `/uhmwpe-backpacks`. The main address in search of every listing that shows the same bags and versions (`mainListings`): the others name it as canonical and stay out of the sitemap |
+| `/backpacks/uhmwpe` | `backpacks/uhmwpe.html` | The first filter page (ADR-0056): `/backpacks` with only the bags and versions its `?fabric=uhmwpe` link shows (`filterModels` in `src/directory.ts`), and an introduction to UHMWPE fabrics. The main address in search of every listing that shows the same bags and versions (`mainListings`): the others name it as canonical and stay out of the sitemap |
 | Other types' short addresses | `_redirects`: `302` to `/bags#<type>` | Made by the build for each type with a bag (`src/directory.ts`); a type in `data/published-addresses.json` with no bag left goes to `/bags`, and a page of the same name replaces the rule |
 | `/bags/<slug>` | `bags/<slug>.html` | One bag: maker, name, a summary line (builds, weight, volume; no count where the one build listed is compared with others), its spec sheet, for a model with more than one build a Versions table with each version’s short name, weight, volume, fabric style, g/L (L/lb in imperial), and price, "Reviews and sources", and a "Suggest a correction" link, an email to the public contact alias with the bag named in the subject (ADR-0033, amended). A version’s row adds a “Sold as” line, on the first row with that name, when the maker’s product name differs from both the bag’s name and the short name. The spec sheet is the full card (`CardContents` in `src/Card.tsx`, shared by `Card` and `BagCard`): price and maker link, drawings with both switches, each build’s specs with their sources, "At a glance", and every For, Against, Notes and "Maker says" point with its source links (under `#reviews`). It differs from the listing’s card in six ways: the pitch includes its source attribution and archived copy; its heading has no maker and no link to the page itself; its drawings’ bodies are 160 px high, not to the listing’s scale; a build that lists no fabric style names its fabric class; where builds differ in grams per litre, the range across them follows each build’s own figure; and its For, Against, Notes and "Maker says" lists show every point with its source links instead of capping For and Against at three and linking here. A one-build page has no table (F-6, 2 Dec 2026): the card’s heading gives the model name and class, the hero gives the maker’s product name in a “Sold as” line only when it differs from the bag’s name, and Weight says when it is converted (units rule 2). "Reviews and sources" lists the catalogue references that the bag’s own points cite (`bagReferences`), in the reference groups, with titles and archived copies; a maker page the card already links is left out, and so is the section when it is empty |
 | `/drawings/<code>/sketch/<code>-sketch-{front,side,back,iso}.svg` | same path | The committed line drawings the cards show (front, side, back and ¾), cleaned and compacted by the build |
@@ -31,8 +30,8 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 | any other path | `404.html` | "Page not found", with a link to `/backpacks/uhmwpe` |
 
 The deployed Worker serves assets with `html_handling: "drop-trailing-slash"` and `not_found_handling: "404-page"`
-(`packages/deploy/src/workers.ts`), so `uhmwpe-backpacks.html`, `bags/<slug>.html` and `fabrics/<id>.html` are served
-at `/uhmwpe-backpacks`, `/bags/<slug>` and `/fabrics/<id>` (ADR-0023), the forms with a trailing slash redirect there, and an unknown path
+(`packages/deploy/src/workers.ts`), so `backpacks/uhmwpe.html`, `bags/<slug>.html` and `fabrics/<id>.html` are served
+at `/backpacks/uhmwpe`, `/bags/<slug>` and `/fabrics/<id>` (ADR-0023), the forms with a trailing slash redirect there, and an unknown path
 gets `404.html` with status 404. The gate's allow-list (`packages/deploy/src/allow-list.ts`)
 accepts top-level pages, pages under `bags/`, `fabrics/` and `journal/`, `backpacks/uhmwpe.html`, the drawings, the figures under `fabrics/figures/`
 (lower-case kebab-case names, SVG only), sharing images under `assets/og-<hash>.png`, plus `robots.txt`, `sitemap.xml` and `.well-known/security.txt`. It also
@@ -75,7 +74,7 @@ Other pages use `website`.
 
 Every page except the 404 has an absolute canonical link and the same `og:url` on `https://carryjournal.com`.
 Each also has an absolute `og:image` with width, height and alt text, and sets `twitter:card` to
-`summary_large_image`. The 404 keeps a text-only `summary`. The two UHMWPE listings share one image.
+`summary_large_image`. The 404 keeps a text-only `summary`.
 
 When shipping a content change, run `bun apps/web/build/make-sharing.ts` from the repository root and commit the
 changes under `apps/web/build/sharing/`. The script uses the installed Playwright Chromium offline. It draws missing
@@ -91,8 +90,8 @@ one-year immutable cache rule for `/assets/*`.
 ## Data
 
 Pages show only the public surface (`packages/deploy/public-surface.json`). The export is a `PublicCatalogue`
-(`publicCatalogueSchema` in `packages/schema/src/public.ts`, strict at every level). The listing (`ListingPage`)
-renders the section, the listed `PublicModel`s as short cards (at most three For and three Against points each, without
+(`publicCatalogueSchema` in `packages/schema/src/public.ts`, strict at every level). The listing (`BackpacksPage`)
+renders the matching `PublicModel`s as short cards (at most three For and three Against points each, without
 inline sources) and the makers list; each bag page (`BagPage`) renders its `PublicModel` in full with every build, all
 points and sources, the cited references, and the bag’s rank from `listingRanks`. The rank comes from each listed bag’s
 lightest version, with the deciding grams in imperial when tied bags’ pound figures differ.
@@ -103,11 +102,11 @@ lightest version, with the deciding grams in imperial when tied bags’ pound fi
    that fails, naming it. A build's fabric is the listed fabric its shell materials belong to (a UHMWPE fibre is
    `uhmwpe`; otherwise the material's family). Builds marked `record: comparison` are left out, as README-data
    says they are listed nowhere.
-2. It applies the section rule in `data/sections/uhmwpe-backpacks.yaml` for the listing (G2): a build is listed
+2. It applies the section rule in `data/sections/uhmwpe-backpacks.yaml` for the exported ranks (G2): a build is listed
    when its model's category is the rule's and every shell material has `in_uhmwpe_section.decision: in`. The rule
    text is matched as written, so a changed rule stops the build until the code applies it. Bag pages keep every
-   build. The decision only filters; no page shows it, so the public surface is unchanged. A section that lists no
-   build still builds: the listing shows an empty state and every bag page is built as usual.
+   build. The decision only filters; no page shows it, so the public surface is unchanged. The UHMWPE page uses the backpack fabric filter.
+   An empty selection still builds every bag page.
 3. `src/public.ts` (`readPublicExport`) adds, from `data/` only: per build, the list price and currency, the
    product URL, height, width and depth in whole millimetres (from `dims_cm`; a value that is not whole millimetres
    stops the build), the fabric as the maker names it and its listed styles and families (`data/materials.yaml`),
@@ -801,8 +800,8 @@ renders every page and fails on the noun, allowing only the verb phrases it list
   home, item (`/bags/<slug>` for bags and `/gear/<slug>` for anything that is not a bag, ADR-0056), learn notes,
   glossary and hubs, and
   `/sources`, `/about` and the 404 page, each 14 KB of HTML with CSS and 8 KB of JavaScript; category listings and
-  collections (today `/uhmwpe-backpacks`), 40 KB of HTML with everything before the first lazily laid-out section
-  (`<section id="map"`) in 14 KB, and 15 KB of JavaScript before a widget opens. A listing or collection fails at 90% of
+  collections, 40 KB of HTML with the opening portion in 14 KB (through the start of the cards on
+  `/backpacks` and `/backpacks/uhmwpe`), and 15 KB of JavaScript before a widget opens. A listing or collection fails at 90% of
   its HTML budget (36,000 B fails, 35,999 B passes), every other page above 100%. A page's JavaScript is its inline
   scripts, the scripts it names (a `src`, a script preload, an import in an inline script, a root-relative `.js` path
   in its markup), each resolved against the page's folder, and their static imports, resolved against their own;
@@ -970,7 +969,7 @@ included, under 14,000 bytes.
 
 ### Listing drawing columns (D237)
 
-The shared card on `/backpacks` and `/uhmwpe-backpacks` shows every exported view: front, side, back and ¾.
+The shared card on `/backpacks` and `/backpacks/uhmwpe` shows every exported view: front, side, back and ¾.
 Views form pairs on desktop, with a lone final view centred. Where a card's
 widest pair leaves no room for its height line, the build moves that card's pairs right of the middle by what the line
 lacks (`pairLead`, `--lead`); every other card's stay centred. The card grows to the taller column; its text stays

@@ -45,7 +45,7 @@ import { CONTACT_ALIAS } from "./notes.tsx";
 
 export { FAMILIES } from "./listing-view.ts";
 
-import { BAGS_PATH, bagPath, HOME_PATH, LISTING_PATH, UHMWPE_PATH, versionId } from "./routes.ts";
+import { BAGS_PATH, bagPath, HOME_PATH, UHMWPE_PATH, versionId } from "./routes.ts";
 import { SkipTarget } from "./SkipTarget.tsx";
 import { compareSortValues, distinctOptions } from "./scripts/sort-filter.ts";
 import { formatPounds } from "./scripts/units.ts";
@@ -90,12 +90,7 @@ export function navCurrent(current: string | undefined, href: string): "page" | 
   }
   if (current.startsWith(`${JOURNAL_PATH}/`)) return href === JOURNAL_PATH ? "true" : undefined;
   if (current === SOURCES_PATH) return href === ABOUT_PATH ? "true" : undefined;
-  if (
-    current === LISTING_PATH ||
-    current.startsWith(`${BAGS_PATH}/`) ||
-    current.startsWith("/backpacks/") ||
-    BAG_SECTION_PATHS.has(current)
-  )
+  if (current.startsWith(`${BAGS_PATH}/`) || current.startsWith("/backpacks/") || BAG_SECTION_PATHS.has(current))
     return href === BAGS_PATH ? "true" : undefined;
   return undefined;
 }

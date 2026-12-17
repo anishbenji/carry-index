@@ -78,7 +78,10 @@ test.each(["pass", "header", "noindex", "stale", "fragment", "query", "location"
   "preview smoke %s",
   async (fault) => {
     const body = fault === "fragment" ? "<main></main>" : '<main id="backpacks"></main>';
-    const site = minimalSite({ _redirects: "/packs /bags#backpacks 302\n/packs/ /bags#backpacks 302\n" });
+    const site = minimalSite({
+      _redirects:
+        "/packs /bags#backpacks 302\n/packs/ /bags#backpacks 302\n/uhmwpe-backpacks /backpacks/uhmwpe 301\n/uhmwpe-backpacks/ /backpacks/uhmwpe 301\n",
+    });
     const paths = ["/", "/bags", "/backpacks", "/backpacks/uhmwpe", "/bags/aer-city-pack-2", "/fabrics/ultra"];
     const seen: string[] = [];
     for (const path of paths) writeTree(site.root, { [path === "/" ? "index.html" : `${path.slice(1)}.html`]: body });
@@ -88,6 +91,10 @@ test.each(["pass", "header", "noindex", "stale", "fragment", "query", "location"
         "https://example.com",
         async (url) => {
           seen.push(url.pathname);
+          if (url.pathname.startsWith("/uhmwpe-backpacks")) {
+            expect(url.search).toBe("?preview=1&check=2");
+            return new Response(null, { status: 301, headers: { location: `/backpacks/uhmwpe${url.search}` } });
+          }
           if (url.pathname.startsWith("/packs")) {
             const query = fault === "query" ? "" : url.search;
             const hash = fault === "location" && url.pathname === "/packs/" ? "" : "#backpacks";
@@ -105,8 +112,15 @@ test.each(["pass", "header", "noindex", "stale", "fragment", "query", "location"
         fault === "missing rule" ? "/packs /bags#backpacks 302\n/another /bags 302\n" : "/packs /bags#backpacks 302\n",
       );
       if (fault === "pass") {
-        expect(await run).toBe(2);
-        expect(seen).toEqual([...paths, "/packs", "/packs/", "/backpacks/page/2"]);
+        expect(await run).toBe(4);
+        expect(seen).toEqual([
+          ...paths,
+          "/packs",
+          "/packs/",
+          "/uhmwpe-backpacks",
+          "/uhmwpe-backpacks/",
+          "/backpacks/page/2",
+        ]);
       } else await expect(run).rejects.toThrow();
     } finally {
       site.cleanup();

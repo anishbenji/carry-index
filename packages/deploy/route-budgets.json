@@ -9,8 +9,8 @@
       "javascript": { "limit": "8 kB", "counts": "widget-code-included" }
     },
     "listing": {
-      "description": "Category listing (ADR-0053 decision 2); /uhmwpe-backpacks until it becomes a collection",
-      "pages": ["uhmwpe-backpacks.html", "other-bags.html"],
+      "description": "Category listing (ADR-0053 decision 2)",
+      "pages": ["other-bags.html"],
       "html": "40 kB",
       "failAt": 0.9,
       "fold": { "before": "<section id=\"map\"", "html": "14 kB" },

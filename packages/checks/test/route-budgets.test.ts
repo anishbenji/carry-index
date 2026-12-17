@@ -452,7 +452,7 @@ describe("matchRouteTypes", () => {
   it("gives today's and the restructure's pages their route types", () => {
     const pages = [
       "index.html",
-      "uhmwpe-backpacks.html",
+      "other-bags.html",
       "bags.html",
       "backpacks/page/2.html",
       "backpacks/page/3.html",
@@ -479,7 +479,7 @@ describe("matchRouteTypes", () => {
     expect(problems).toEqual([]);
     expect(Object.fromEntries(types)).toEqual({
       "index.html": "home",
-      "uhmwpe-backpacks.html": "listing",
+      "other-bags.html": "listing",
       "bags.html": "directory",
       "backpacks/page/2.html": "backpacks",
       "backpacks/page/3.html": "backpacks",
@@ -576,10 +576,10 @@ describe("forecastLine", () => {
       `<ol><li data-model="alpha-pack"><img src="/drawings/alpha/sketch/alpha-sketch-front.svg"></li></ol>` +
         `<section id="map">chart</section>`,
     );
-    const result = evaluateRouteBudgets(site({ "uhmwpe-backpacks.html": html, ...CAPPED }));
+    const result = evaluateRouteBudgets(site({ "other-bags.html": html, ...CAPPED }));
     expect(result.ok).toBe(false);
     expect(result.lines).toContain(
-      "forecast: uhmwpe-backpacks.html: a drawing the page shows, /drawings/alpha/sketch/alpha-sketch-front.svg, is not in the built site: FAIL",
+      "forecast: other-bags.html: a drawing the page shows, /drawings/alpha/sketch/alpha-sketch-front.svg, is not in the built site: FAIL",
     );
   });
 });

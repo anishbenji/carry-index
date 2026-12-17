@@ -465,9 +465,9 @@ push with `--no-verify`.
 
 `bun run lighthouse` (`packages/checks/src/cli/lighthouse.ts`, budgets in `packages/checks/src/lighthouse.ts`)
 runs Lighthouse CI (`@lhci/cli`, Lighthouse 13) with its default mobile profile: a phone screen, simulated slow 4G
-(150 ms round trip, 1.6 Mbps) and 4x CPU slowdown. It measures four pages three times each, the listing
-(`/uhmwpe-backpacks`, text-led), the directory (`/bags`, text-led), one bag page (`/bags/evergoods-civic-travel-bag-26l`, text-led) and one fabric note
-(`/fabrics/ultra`, text-led), and judges every measure of a page on one run of its three, the representative run
+(150 ms round trip, 1.6 Mbps) and 4x CPU slowdown. It measures the home page, Learn, the backpack listings (including the UHMWPE page
+`/backpacks/uhmwpe`, text-led), the directory (`/bags`, text-led), one bag page (`/bags/evergoods-civic-travel-bag-26l`, text-led) and one fabric note
+(`/fabrics/ultra`, text-led) three times each, and judges every measure of a page on one run of its three, the representative run
 Lighthouse CI picks: the run nearest the median first contentful paint and the median time to interactive (gate
 reading 3, below). The other runs' values are printed beside it. `deploy-public`'s live check (after a deploy and on
 the daily run) judges server response alone on all three runs instead: the command applies that rule only when given

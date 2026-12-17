@@ -146,7 +146,7 @@ describe("the two boot snippets", () => {
       themeScript: theme,
       scriptSrc: src,
     });
-    expect(snippetOf(site.files.get("uhmwpe-backpacks.html") ?? "")).toBe(full);
+    expect(snippetOf(site.files.get("backpacks/uhmwpe.html") ?? "")).toBe(full);
     const bag = [...site.files.keys()].find((file) => file.startsWith("bags/")) ?? "";
     expect(snippetOf(site.files.get(bag) ?? ""), bag).toBe(full);
     expect(snippetOf(site.files.get("404.html") ?? "")).toBe(theme);
@@ -165,7 +165,9 @@ describe("the two boot snippets", () => {
     const options = {
       pages: sitePages(CATALOGUE),
       renderBody: (page: StaticPage) =>
-        page.kind === "listing" ? `<main>${LABEL}<table data-sortable=""></table></main>` : render(page),
+        page.kind === "backpacks" && page.uhmwpe
+          ? `<main>${LABEL}<table data-sortable=""></table></main>`
+          : render(page),
       css: "p{}",
       headers: HEADERS,
       inlineScript: bootScript(src),
@@ -176,7 +178,7 @@ describe("the two boot snippets", () => {
     };
     const site = assembleSite({ testWithoutBagSheet: true, ...options, listingScript: listing });
     for (const [file, html] of site.files) {
-      if (file.endsWith(".html")) expect(snippetOf(html) === listing, file).toBe(file === "uhmwpe-backpacks.html");
+      if (file.endsWith(".html")) expect(snippetOf(html) === listing, file).toBe(file === "backpacks/uhmwpe.html");
     }
     expect(scriptSrc(site.policy)).toContain(hash(listing));
     expect(() => assembleSite({ testWithoutBagSheet: true, ...options, listingScript: BOOT_SCRIPT })).toThrow(

@@ -20,7 +20,7 @@ function fixtureBuild(extra: Record<string, string> = {}): TempDir {
   writeTree(dir.root, {
     "404.html": "<!doctype html><title>Not found</title>",
     _headers: MINIMAL_HEADERS,
-    "uhmwpe-backpacks.html": `<!doctype html><title>Listing</title><li data-key="example">${PUBLIC_MARKER}MODEL-LABEL</li>`,
+    "backpacks/uhmwpe.html": `<!doctype html><title>Listing</title><li data-key="example">${PUBLIC_MARKER}MODEL-LABEL</li>`,
     "bags/example-pack-30.html": `<!doctype html><h1>${PUBLIC_MARKER}MODEL-LABEL</h1><p>${PUBLIC_MARKER}VARIANT-NAME</p>`,
     "data/fit/example-pack-30.json": JSON.stringify({
       slug: "example-pack-30",
@@ -57,10 +57,10 @@ describe("T9 check 2: the canary", () => {
   test.each([
     ["plain", "bags/example-pack-30.html", `<!doctype html><p>${canary}</p>`],
     ["JSON-escaped", "data/fit/example-pack-30.json", `{"note":"${jsonEscaped(canary)}"}`],
-    ["URL-encoded", "uhmwpe-backpacks.html", `<!doctype html><a href="/search?q=${percentEncoded(canary)}">x</a>`],
+    ["URL-encoded", "backpacks/uhmwpe.html", `<!doctype html><a href="/search?q=${percentEncoded(canary)}">x</a>`],
     [
       "URL-encoded, hyphens only",
-      "uhmwpe-backpacks.html",
+      "backpacks/uhmwpe.html",
       `<!doctype html><a href="/q?n=${canary.replaceAll("-", "%2D")}">x</a>`,
     ],
     ["HTML decimal entities", "bags/example-pack-30.html", `<!doctype html><p>${htmlEntities(canary, false)}</p>`],

@@ -50,7 +50,7 @@ describe("size budgets", () => {
   function builtPages(root: string = ROOT): { path: string; budget: number }[] {
     return sourcePages(root).map((path) => ({
       path,
-      budget: path === "uhmwpe-backpacks.html" ? LISTING_BUDGET : CONTENT_BUDGET,
+      budget: path === "backpacks/uhmwpe.html" ? LISTING_BUDGET : CONTENT_BUDGET,
     }));
   }
 
@@ -110,7 +110,7 @@ describe("size budgets", () => {
         writeFileSync(join(root, file), text);
       }
       expect(builtPages(root).map((p) => p.path)).toEqual([
-        "uhmwpe-backpacks.html",
+        "backpacks/uhmwpe.html",
         "bags/example-pack-30l.html",
         "404.html",
       ]);

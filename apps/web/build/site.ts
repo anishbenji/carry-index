@@ -16,7 +16,6 @@ import {
   backpackPath,
   bagFile,
   HOME_FILE,
-  LISTING_FILE,
   NOT_FOUND_FILE,
   pageNumber,
   UHMWPE_FILE,
@@ -24,14 +23,7 @@ import {
 import { listingRanks } from "../src/view.ts";
 import { checkBackpacksPage } from "./backpack-size.ts";
 import { cspPolicy, hasExternalScripts, inlineHashes, sha256, withCsp } from "./csp.ts";
-import {
-  CARDS_IN_HTML,
-  filteredListings,
-  isBackpack,
-  laterFiles,
-  MAX_ON_PAGE,
-  uhmwpeBackpacks,
-} from "./later-cards.ts";
+import { CARDS_IN_HTML, isBackpack, laterFiles, MAX_ON_PAGE, uhmwpeBackpacks } from "./later-cards.ts";
 
 /**
  * N2 (ADR-0017): the whole site's CSS under 10 KB compressed, read as 10,000 bytes at the levels Cloudflare
@@ -120,14 +112,13 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
       },
     };
   });
+  const uhmwpe = uhmwpeBackpacks(catalogue.models);
   const backpacks = catalogue.models.filter(isBackpack);
   // Only backpack listings draw to a shared scale; a type with no listing must not hold the build to its minimum.
-  const scales = drawingScales(backpacks, drawings, DRAWING_BANDS, DRAWING_OVERRIDES, filteredListings(catalogue));
-  const uhmwpe = uhmwpeBackpacks(catalogue.models);
+  const scales = drawingScales(backpacks, drawings, DRAWING_BANDS, DRAWING_OVERRIDES, uhmwpe);
   // The UHMWPE filter page comes first wherever listings match (ADR-0056, point 5).
   const main = mainListings([
     { file: UHMWPE_FILE, models: uhmwpe },
-    { file: LISTING_FILE, models: catalogue.listing ?? [] },
     { file: BAGS_FILE, models: catalogue.models },
     { file: BACKPACKS_FILE, models: backpacks },
   ]);
@@ -141,21 +132,6 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
       title: SITE,
       description: LANDING_DESCRIPTION,
       page: { kind: "home", models: catalogue.models, backpacks: false },
-    },
-    {
-      file: LISTING_FILE,
-      title: `UHMWPE backpacks · ${SITE}`,
-      description: "EDC and travel backpacks in UHMWPE fabrics, with each version’s weight, volume and fabric.",
-      // The section's builds only (G2); every build still has its bag page.
-      page: {
-        kind: "listing",
-        models: catalogue.listing,
-        section: catalogue.section,
-        references: catalogue.references,
-        drawings,
-        drawingScales: scales,
-      },
-      ...canonicalFor(LISTING_FILE),
     },
     ...bags,
     {
@@ -320,11 +296,7 @@ export const SERVED_SHEET_NAMES = ["notes", "home", ...SHEETS, "large-list"] as 
 
 /** Which inline stylesheet a page takes: the listing and the directory the listing's, a bag page the bag sheet, every other the shared one. */
 export const sheetFor = (page: StaticPage): SheetName =>
-  page.kind === "listing" || page.kind === "bags" || page.kind === "backpacks"
-    ? "listing"
-    : page.kind === "bag"
-      ? "bag"
-      : "shared";
+  page.kind === "bags" || page.kind === "backpacks" ? "listing" : page.kind === "bag" ? "bag" : "shared";
 
 /** A sheet's rules as "selector{declarations}", at-rule preludes dropped, comments removed. */
 const rulesOf = (css: string): string[] =>
