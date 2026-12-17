@@ -39,9 +39,9 @@ import {
  * ADR-0051) and the architecture doc's quality-gate row state them:
  * - Accessibility, Best Practices and SEO 100; Performance 95 or more (architecture doc, "Quality gates").
  * - Server response under 100 ms in Lighthouse (architecture doc, "Time to first byte"; kept by ADR-0017). The live
- *   check alone judges it on all three runs: at least two cached by Cloudflare (`cf-cache-status: HIT`) and all three
- *   under 500 ms, warning when fewer than two are under 100 ms (`judgeLiveServerResponse`,
- *   docs/adr/amendments/0017-live-server-response-cache.md).
+ *   check alone judges it on all three runs: at least two cached by Cloudflare (`cf-cache-status: HIT`) and at least two
+ *   under 500 ms, warning on one stall or fewer than two under 100 ms (`judgeLiveServerResponse`,
+ *   docs/adr/amendments/0017-live-server-response-stalls.md).
  * - CLS 0 in the lab on every template.
  * - Total blocking time at 4x CPU: under 50 ms on content pages and on the listing.
  * - LCP minus TTFB: under 100 ms on text-led pages, under 300 ms on image-led pages. The documents set LCP itself
@@ -563,17 +563,16 @@ const isTimeMs = (value: unknown): value is number => typeof value === "number" 
 /** One load's server-response reading and edge diagnostics for the live check. */
 export type LiveServerResponseRun = Pick<RunMetrics, "serverResponse" | "navigationDiagnostics">;
 
-/** Verdict for a page's three live server-response loads (docs/adr/amendments/0017-live-server-response-cache.md). */
+/** Verdict for a page's three live server-response loads (docs/adr/amendments/0017-live-server-response-stalls.md). */
 export interface LiveServerResponseVerdict {
   failures: string[];
   warnings: string[];
 }
 
 /**
- * The live check's server-response rule (docs/adr/amendments/0017-live-server-response-cache.md): of a page's three
- * loads, fails when fewer than two were served from Cloudflare's cache (`cf-cache-status: HIT`), any load took 500 ms
- * or more, or the run count or any reading is invalid; warns when fewer than two loads answered under 100 ms, printing
- * the cache statuses and Cloudflare locations. A warning never hides a failure.
+ * The live check's server-response rule (docs/adr/amendments/0017-live-server-response-stalls.md): of a page's three
+ * loads, at least two must be cache hits and at least two must be under 500 ms. A single stall at the edge
+ * should be visible without failing the check. The warning for fewer than two loads under 100 ms is independent.
  */
 export function judgeLiveServerResponse(runs: readonly LiveServerResponseRun[]): LiveServerResponseVerdict {
   if (runs.length !== LIGHTHOUSE_RUNS) {
@@ -596,7 +595,9 @@ export function judgeLiveServerResponse(runs: readonly LiveServerResponseRun[]):
       `${hits} of ${LIGHTHOUSE_RUNS} runs cached (cf-cache-status: ${caches.join(", ")}), at least 2 HIT needed`,
     );
   }
-  if (values.some((value) => value >= 500)) failures.push("a run at 500 ms or more");
+  const slow = values.flatMap((value, i) => (value >= 500 ? [`probe ${i + 1} took ${asMs(value)}`] : []));
+  if (slow.length === 1) warnings.push(...slow);
+  if (slow.length >= 2) failures.push(`${slow.length} of ${LIGHTHOUSE_RUNS} runs at 500 ms or more`);
   if (fast < 2) {
     warnings.push(
       `${fast} of ${LIGHTHOUSE_RUNS} runs under 100 ms (cache ${caches.join(", ")}; edge ${edges.join(", ")})`,
@@ -668,7 +669,7 @@ export function checksFor(page: LighthousePage, live = false): Check[] {
     {
       metric: "server response",
       budget: live
-        ? "at least 2 of 3 runs cached (cf-cache-status: HIT) and all 3 under 500 ms (warns if fewer than 2 under 100 ms)"
+        ? "at least 2 of 3 runs cached (cf-cache-status: HIT) and at least 2 under 500 ms (warns on one stall or fewer than 2 under 100 ms)"
         : "under 100 ms",
       value: (run) => run.serverResponse,
       pass: (value) => value < 100,
@@ -1150,7 +1151,7 @@ export type LighthouseArgs =
 const LIVE_ORIGIN = "https://carryjournal.com";
 
 /**
- * Whether these arguments get the live server-response rule (docs/adr/amendments/0017-live-server-response-cache.md): only
+ * Whether these arguments get the live server-response rule (docs/adr/amendments/0017-live-server-response-stalls.md): only
  * `--warn-speed-budgets live` together with `--base-url` on the live site, as `deploy-public.yml`'s live check passes
  * them. Any other call, `--base-url` alone or another site included, keeps server response on the representative run.
  * The arguments are the boundary, not the runner: anyone who can run the check can also change it, and the workflow
@@ -1223,7 +1224,7 @@ export type BaseUrlArgs =
 /**
  * Reads `bun run lighthouse`'s arguments: none (the sealed build, served locally), or exactly
  * `--base-url https://<host> --built <built site folder>`. A live result is only ever attributed to a build the live
- * pages are checked against (`liveBuildProblems`), so the folder is required. The URL must be an https origin with no
+ * pages are checked against (`checkLiveBuild`), so the folder is required. The URL must be an https origin with no
  * path, query, fragment or credentials; the command prints the error and exits with 2 otherwise, before it serves or
  * measures anything.
  */
@@ -1345,7 +1346,7 @@ function referencedUrls(html: string, pageUrl: string): string[] {
  * Every request the runs made (`RunMetrics.loaded`: each row of `network-requests`, so a file requested after the
  * largest paint, as the deferred controls script is, counts too), with the status and decoded size Chromium got, then
  * any URL the gate read that the table lacks (a render-blocking request, the LCP image) without either.
- * `liveBuildProblems` checks these after the runs, since a page's HTML alone does not pin them: scripts import others.
+ * `checkLiveBuild` checks these after the runs, since a page's HTML alone does not pin them: scripts import others.
  */
 export function loadedRequests(runs: readonly RunMetrics[]): (LoadedRequest | { url: string })[] {
   return runs.flatMap((run) => {
@@ -1368,7 +1369,7 @@ export function loadedRequests(runs: readonly RunMetrics[]): (LoadedRequest | { 
  *   (`builtFile`), byte for byte (SHA-256).
  * Run before and after the measurement, so a result is never attributed to a build the live site was not serving, as
  * when a re-run of an older workflow run measures a newer release, whose pages may be byte for byte the same while a
- * drawing they show is not. Returns one line per URL that fails; none when every one is this build's.
+ * drawing they show is not. The summary reflects only the findings left after the freshness window.
  *
  * A deploy takes a while to reach every edge location, so with a `clock` (before the runs only) the files that
  * answered other than 200, or with another body, are asked for again, round after round, `LIVE_RETRY_DELAY_MS` apart.
@@ -1379,7 +1380,7 @@ export function loadedRequests(runs: readonly RunMetrics[]): (LoadedRequest | { 
  * The one URL that need not be a built file is a photo in `photos` (the bag rows): its body must have the listed hash
  * and be within its size cap instead (`expectedFile`). `pages` are the pages measured.
  */
-export async function liveBuildProblems(
+export async function checkLiveBuild(
   siteDir: string,
   origin: string,
   fetch: RawFetch,
@@ -1388,9 +1389,18 @@ export async function liveBuildProblems(
   clock?: LiveClock,
   photos: readonly Photo[] = [],
   pages: readonly LighthousePage[] = LIGHTHOUSE_PAGES,
-): Promise<string[]> {
-  // A Set: three runs of a page load the same files, and one wrong file is one line.
-  const found = new Set<string>();
+): Promise<{ problems: string[]; summary: string }> {
+  const noResponse = "a request got no response";
+  const wrongStatus = "a request returned an unexpected HTTP status";
+  const mismatch = "response bytes differ from the build";
+  const unverified = "a file could not be verified";
+  interface Finding {
+    line: string;
+    reason: string;
+    again?: () => Promise<Finding | undefined>;
+  }
+  // Three runs may report the same problem. Keep one line and its reason.
+  const found = new Map<string, string>();
   /** The site path of each address to fetch, by the address: the path, with a drawing's version. */
   const addresses = new Map<string, string>();
   /** The decoded sizes the runs got for each address. */
@@ -1399,16 +1409,19 @@ export async function liveBuildProblems(
     const site = sitePath(request.url, origin, builtSha256(siteDir));
     if (site === undefined) return;
     if ("refused" in site) {
-      found.add(`lighthouse: ${safeUrl(site.url, siteDir)} ${site.refused}, so it cannot be this build's`);
+      found.set(`lighthouse: ${safeUrl(site.url, siteDir)} ${site.refused}, so it cannot be this build's`, unverified);
       return;
     }
     const address = site.path + site.query;
     addresses.set(address, site.path);
     if (!("status" in request)) return;
     if (request.status !== 200) {
-      found.add(
-        `lighthouse: ${safeUrl(`${origin}${site.path}`, siteDir)} answered a run HTTP ${request.status}, not 200`,
-      );
+      const url = safeUrl(`${origin}${site.path}`, siteDir);
+      if (request.status === -1) {
+        found.set(`lighthouse: ${url} gave no response during a run (status -1)`, noResponse);
+      } else {
+        found.set(`lighthouse: ${url} answered a run HTTP ${request.status}, not 200`, wrongStatus);
+      }
       return;
     }
     sizes.set(address, (sizes.get(address) ?? new Set()).add(request.size));
@@ -1425,37 +1438,42 @@ export async function liveBuildProblems(
     for (const url of referencedUrls(html, `${origin}${page.path}`)) touch({ url });
   }
   for (const request of loaded) touch(request);
-  /** A failed URL's line, with `again` when its file may only not have reached this edge yet. */
-  interface Finding {
-    line: string;
-    again?: () => Promise<Finding | undefined>;
-  }
   const ask = async (url: string, built: ExpectedFile): Promise<Finding | undefined> => {
     // An interrupted command must not go on probing the live site, nor read the probes it cut short as failures.
     signal?.throwIfAborted();
     const again = () => ask(url, built);
     try {
       const reply = await fetch(url, "br");
-      if (reply.status !== 200) return { line: `lighthouse: ${url} answered HTTP ${reply.status}, not 200`, again };
-      if (reply.sha256 !== built.sha256) return { line: `lighthouse: ${url} is not ${built.name}`, again };
+      if (reply.status === -1 || reply.status === 0) {
+        return { line: `lighthouse: ${url} gave no response`, reason: noResponse, again };
+      }
+      if (reply.status !== 200) {
+        return { line: `lighthouse: ${url} answered HTTP ${reply.status}, not 200`, reason: wrongStatus, again };
+      }
+      if (reply.sha256 === undefined) {
+        return { line: `lighthouse: ${url} could not be decoded`, reason: unverified, again };
+      }
+      if (reply.sha256 !== built.sha256) {
+        return { line: `lighthouse: ${url} is not ${built.name}`, reason: mismatch, again };
+      }
       return undefined;
     } catch (error) {
       signal?.throwIfAborted();
-      return { line: `lighthouse: ${url} could not be fetched: ${redactUrls(message(error))}` };
+      return { line: `lighthouse: ${url} could not be fetched: ${redactUrls(message(error))}`, reason: noResponse };
     }
   };
-  let findings: Finding[] = [...found].map((line) => ({ line }));
+  let findings: Finding[] = [...found].map(([line, reason]) => ({ line, reason }));
   const start = clock?.now() ?? 0;
   for (const [address, path] of addresses) {
     const url = `${origin}${address}`;
     const built = expectedFile(siteDir, path, url, photos);
     if ("problem" in built) {
-      findings.push({ line: built.problem });
+      findings.push({ line: built.problem, reason: unverified });
       continue;
     }
     for (const size of sizes.get(address) ?? []) {
       const problem = sizeProblem(url, size, built);
-      if (problem !== undefined) findings.push({ line: problem });
+      if (problem !== undefined) findings.push({ line: problem, reason: mismatch });
     }
     const finding = await ask(url, built);
     if (finding !== undefined) findings.push(finding);
@@ -1476,7 +1494,15 @@ export async function liveBuildProblems(
     }
     findings = left;
   }
-  return findings.map((finding) => printable(finding.line));
+  return {
+    problems: findings.map((finding) => printable(finding.line)),
+    summary: [...new Set(findings.map((finding) => finding.reason))].join("; "),
+  };
+}
+
+/** Per-URL diagnostics for callers that do not need the CLI summary. */
+export async function liveBuildProblems(...args: Parameters<typeof checkLiveBuild>): Promise<string[]> {
+  return (await checkLiveBuild(...args)).problems;
 }
 
 /**

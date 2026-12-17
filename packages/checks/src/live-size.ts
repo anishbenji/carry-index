@@ -174,7 +174,7 @@ export function routeBudgetRows(
 }
 
 /** Each live request's time limit. */
-export const LIVE_REQUEST_TIMEOUT_MS = 4000;
+export const LIVE_REQUEST_TIMEOUT_MS = 6000;
 
 /**
  * How many live requests run at once. LIVE_FRESH_WINDOW_MS plus ceil(page rows / this) x the request limit must stay

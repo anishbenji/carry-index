@@ -178,7 +178,7 @@ deploys nothing (see "When nothing changed" below). Five jobs:
      encoding, if a page is over its budget, arrives with no `content-encoding` (the edge's compression rule stopped
      applying) or in another encoding, never serves the built file, or cannot be fetched (a failed or timed-out
      request is not retried).
-   - **Time.** Eight requests run at once (`LIVE_CONCURRENCY`), each with 4 seconds to finish
+   - **Time.** Eight requests run at once (`LIVE_CONCURRENCY`), each with 6 seconds to finish
      (`LIVE_REQUEST_TIMEOUT_MS`), and lines print in row order. The step stops after 4 minutes.
 
    It does not roll back: a red run is the signal, and the build stays live. `bun run size` measures the built files at
@@ -227,10 +227,11 @@ deploys nothing (see "When nothing changed" below). Five jobs:
    speed budgets (text-led LCP minus TTFB under 100 ms and content-page total blocking time under 50 ms) warning instead of
    failing ([ADR-0017 two-speed-budgets amendment](adr/amendments/0017-two-speed-budgets-warn.md)), except that the
    page with photos fails from 300 ms ([gallery photos amendment](adr/amendments/0017-gallery-photos.md)), and server
-   response judged on all three runs, failing on fewer than two cached loads (`cf-cache-status: HIT`) or any load of
-   500 ms or more and warning when fewer than two loads answer under 100 ms
-   ([live server-response cache amendment](adr/amendments/0017-live-server-response-cache.md)), while every other
-   budget and build-identity check still fails. Just before and just after
+   response judged on all three runs, failing on fewer than two cached loads (`cf-cache-status: HIT`) or fewer than two
+   loads under 500 ms. One load of 500 ms or more triggers a warning with its probe number and time.
+   Fewer than two loads under 100 ms also trigger a warning
+   ([live server-response amendment](adr/amendments/0017-live-server-response-stalls.md)). Every other
+   budget and build-identity check still fails on a violation. Just before and just after
    the runs, each of those four live pages and each file their built HTML names in a `src` (the bag page's
    drawings), and after the runs every same-origin request the runs made, before or after the largest paint (the
    deferred controls script among them), must answer 200 with its built file from that artifact, or the step fails
@@ -472,7 +473,7 @@ Lighthouse CI picks: the run nearest the median first contentful paint and the m
 reading 3, below). The other runs' values are printed beside it. `deploy-public`'s live check (after a deploy and on
 the daily run) judges server response alone on all three runs instead: the command applies that rule only when given
 `--warn-speed-budgets live` and `--base-url https://carryjournal.com` together
-([live server-response cache amendment](adr/amendments/0017-live-server-response-cache.md)). Every call, local and pull request
+([live server-response amendment](adr/amendments/0017-live-server-response-stalls.md)). Every call, local and pull request
 included, refuses a run whose report is a copy of another, also when its keys are written in another order.
 
 On pull requests and pushes to `main`, CI's `lighthouse` job passes `--one-run`: each page runs once, every budget
@@ -495,7 +496,7 @@ have no effect on build verification or pull-request and `main` verdicts, and co
 |---|---|---|
 | Accessibility, Best Practices, SEO | 100 | architecture doc, "Quality gates" |
 | Performance | 95 or more (100 stays the target) | architecture doc, "Quality gates"; ADR-0017 |
-| Server response | under 100 ms (Lighthouse's `server-response-time`, as observed); in the live check, at least 2 of the 3 runs cached (`cf-cache-status: HIT`) and all 3 under 500 ms, warning when fewer than 2 are under 100 ms | architecture doc, "Time to first byte": "Server response under 100 ms in Lighthouse", kept by ADR-0017; the live rule by the [live server-response cache amendment](adr/amendments/0017-live-server-response-cache.md) |
+| Server response | under 100 ms (Lighthouse's `server-response-time`, as observed); in the live check, at least 2 of the 3 runs cached (`cf-cache-status: HIT`) and at least 2 under 500 ms, warning on a single stall or fewer than 2 loads under 100 ms | architecture doc, "Time to first byte": "Server response under 100 ms in Lighthouse", kept by ADR-0017; the live rule by the [live server-response amendment](adr/amendments/0017-live-server-response-stalls.md) |
 | Cumulative layout shift | 0 | ADR-0017: "CLS 0 in the lab on every template" |
 | Total blocking time | under 50 ms on content pages and on the listing | ADR-0017: "total blocking time at 4x CPU 0 ms on content pages and under 50 ms on the listing", the content-page number changed to under 50 ms by the [content blocking-time amendment](adr/amendments/0017-content-blocking-time.md); on pull requests and pushes to `main` the `speed check` judges blocking time instead ([speed-check amendment](adr/amendments/0017-speed-check.md)); content-page blocking time warns on live deploys ([amendment](adr/amendments/0017-two-speed-budgets-warn.md), [per-page amendment](adr/amendments/0017-speed-budgets-page-by-page.md), [base-comparison amendment](adr/amendments/0017-speed-budgets-compare-base.md)) |
 | LCP minus TTFB | under 100 ms on text-led pages, under 300 ms on image-led pages | ADR-0017: "LCP minus TTFB under 100 ms on text-led and 300 ms on image-led pages"; measured unthrottled (gate reading 2, below); on pull requests and pushes to `main` the `speed check` judges load time instead ([speed-check amendment](adr/amendments/0017-speed-check.md)); text-led 100 ms warns on live deploys ([amendment](adr/amendments/0017-two-speed-budgets-warn.md), [per-page amendment](adr/amendments/0017-speed-budgets-page-by-page.md), [base-comparison amendment](adr/amendments/0017-speed-budgets-compare-base.md)) |
@@ -541,7 +542,7 @@ exits; it waits at most 60 seconds in all for the server's first answer, however
 each file its built HTML names in a `src` is that built folder's file just before and just after the runs, and every
 same-origin request the runs made, before or after the largest paint, is just after (each fetched at exactly the URL
 Chromium asked for: a same-origin request with a query string fails the check, and so does one that got other than
-200, or other than its built file's size, in the run). Those fetches, each stopped after 4 seconds, are its only wait for
+200, or other than its built file's size, in the run). Those fetches, each stopped after 6 seconds, are its only wait for
 the live site: before the runs, files that do not answer 200 with the built file yet (an edge can serve the previous
 release's copy for a few seconds after a deploy) are asked for again every 5 seconds, with no repeat request starting
 more than 90 seconds after the first (`LIVE_FRESH_WINDOW_MS`), and one that still differs fails the check; after the

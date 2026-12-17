@@ -10,6 +10,7 @@ import {
   COMPARE_BASE_PORT,
   COMPARE_DEADLINE_MS,
   COMPARE_ROUNDS,
+  checkLiveBuild,
   chromeFlags,
   collectArgs,
   collectFailureLines,
@@ -19,7 +20,6 @@ import {
   journalPost,
   LIGHTHOUSE_RUNS,
   lhciEnv,
-  liveBuildProblems,
   liveServerResponseRuleApplies,
   loadBaseSite,
   loadedRequests,
@@ -49,7 +49,7 @@ import { REPO_ROOT } from "./root.ts";
  * runs of each page in `pagesToMeasure`, every check judged on each page's representative run (`../lighthouse.ts`
  * has the budgets). With `--warn-speed-budgets live` and `--base-url` together, as `deploy-public.yml` passes them,
  * server response alone is judged on all three runs instead (`liveServerResponseRuleApplies`,
- * docs/adr/amendments/0017-live-server-response-cache.md); `--base-url` alone keeps it on the representative run.
+ * docs/adr/amendments/0017-live-server-response-stalls.md); `--base-url` alone keeps it on the representative run.
  *
  * - No argument: serves the built site sealed by the deploy gate (`e2e/serve.ts`, run `bun run build` first) on
  *   127.0.0.1 and measures that. Nothing leaves this machine. Port 8828 must be free: the command stops at once if
@@ -57,7 +57,7 @@ import { REPO_ROOT } from "./root.ts";
  * - `--base-url https://<host> --built <folder>`: measures the live site at that origin instead (the deploy workflow,
  *   after a deploy). Just before the runs, each measured page and each file its built HTML names in a `src` must be
  *   that built folder's file; just after, those again and every same-origin request the runs made, before or after
- *   the largest paint, with no query string but a drawing's own version, a 200 and the built file's size in the run (`liveBuildProblems`,
+ *   the largest paint, with no query string but a drawing's own version, a 200 and the built file's size in the run (`checkLiveBuild`,
  *   `loadedRequests`), or the command fails: the result belongs to that build only. Those fetches are the live site's
  *   readiness check, each bounded by `LIVE_REQUEST_TIMEOUT_MS`; before the runs only, a file an edge still serves from
  *   the previous release is asked for again within `LIVE_FRESH_WINDOW_MS`.
@@ -221,19 +221,28 @@ for (const signal of ["SIGINT", "SIGTERM"] as const) {
 
 /**
  * Fails unless the live site serves the build named with `--built`, pages and `loaded` files alike; `when` says which
- * side of the runs this is. With a `clock` it waits for files that are not the build's yet (`liveBuildProblems`).
+ * side of the runs this is. With a `clock` it waits for files that are not the build's yet (`checkLiveBuild`).
  */
 async function requireLiveBuild(
   when: string,
-  loaded: Parameters<typeof liveBuildProblems>[3] = [],
+  loaded: Parameters<typeof checkLiveBuild>[3] = [],
   clock?: LiveClock,
 ): Promise<void> {
   if (!parsed.ok || parsed.live === undefined) return;
   const fetch = rawFetch(LIVE_REQUEST_TIMEOUT_MS, undefined, undefined, stop.signal);
-  const problems = await liveBuildProblems(parsed.built, parsed.live, fetch, loaded, stop.signal, clock, photos, pages);
+  const { problems, summary } = await checkLiveBuild(
+    parsed.built,
+    parsed.live,
+    fetch,
+    loaded,
+    stop.signal,
+    clock,
+    photos,
+    pages,
+  );
   if (problems.length === 0) return;
   for (const problem of problems) console.error(printable(problem));
-  throw new Error(`the live site is not the build in ${parsed.built} ${when}, so this result is not that build's`);
+  throw new Error(`live check against ${parsed.built} failed ${when}: ${summary}`);
 }
 
 /** Waits up to `seconds` in all for `target` to answer `url` with 200; throws as soon as it exits. */
