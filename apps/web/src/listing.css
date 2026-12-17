@@ -726,6 +726,12 @@ th[aria-sort="descending"] .sort-ind::after {
     display: none;
   }
 }
+/* With a wide fallback font, Model, Fabric, Volume and Weight sit at their longest words by 340 px. */
+@media screen and (max-width: 359.98px) {
+  .table-scroll :is(th, td) {
+    padding-inline: 0.1875rem;
+  }
+}
 @media screen and (max-width: 339.98px) {
   /* Wider fallback glyphs need room through Weight even before Archivo is available. The Fabric column takes its
      longest word, a maker's capitals ("MANDARIN") included. */
