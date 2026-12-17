@@ -765,8 +765,9 @@ wait for any running or queued deploys to finish before changing traffic. A new 
 
 4. Use the original `public-site` artifact from the restored release's `deploy-public` run (kept for three
    days). An old build can fail the `security.txt` expiry check. In a clean checkout of the restored commit,
-   with GitHub CLI signed in and Chrome available, substitute the run ID from the Actions URL. Check each
-   command succeeds.
+   with GitHub CLI signed in, substitute the run ID from the Actions URL. Before running Lighthouse, set
+   `CHROME_PATH` to the Chrome executable or install Playwright's Chromium with `bunx playwright install chromium`.
+   Lighthouse does not discover system Chrome automatically. Check each command succeeds.
 
    ```sh
    run_id='<restored release run ID>'
@@ -813,9 +814,10 @@ UUID from the gate's `wrangler versions deploy` line, including its tag and bind
 
 - If the previous good version still serves 100% and the upload checks out, re-run the current `main` deploy
   once Cloudflare is healthy. If the error recurs or the state is unclear, stop and investigate.
-- If the new version serves 100% and passes the live checks, leave it in place. If it is serving a confirmed
-  regression, [roll back](#rolling-the-public-worker-back-by-hand). An error code alone cannot establish which
-  version is live.
+- If the new version may be serving traffic despite the promotion error, manually run the live size, photo
+  and Lighthouse checks in [step 4 above](#rolling-the-public-worker-back-by-hand) using the failed run's
+  commit and `public-site` artifact. Leave it live only if it serves 100% and all three checks pass.
+  For a confirmed regression, [roll back](#rolling-the-public-worker-back-by-hand).
 
 **Re-running.** Where a row below says re-run: re-run only the newest `deploy-public` run; otherwise run the
 workflow again from `main` (**Actions → deploy-public → Run workflow**, on `main`). A re-run keeps its run's

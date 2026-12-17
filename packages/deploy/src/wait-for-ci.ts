@@ -40,7 +40,11 @@ export async function waitForCi(repo: string, sha: string, get = github): Promis
   const path = `repos/${repo}/actions/workflows/ci.yml/runs?event=push&branch=main&head_sha=${sha}`;
   const run = z.object({
     id: z.int().positive(),
-    path: z.string().refine((value) => value.split("@", 1)[0] === ".github/workflows/ci.yml"),
+    path: z.enum([
+      ".github/workflows/ci.yml",
+      ".github/workflows/ci.yml@main",
+      ".github/workflows/ci.yml@refs/heads/main",
+    ]),
     head_branch: z.literal("main"),
     head_sha: z.literal(sha),
     event: z.literal("push"),
