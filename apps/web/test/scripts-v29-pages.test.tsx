@@ -47,7 +47,7 @@ describe("UHMWPE backpack filters and table", () => {
     expect(visible(root.querySelectorAll("#table tbody tr")).map((tr) => tr.getAttribute("data-model"))).toEqual([
       "test-bag-20l",
     ]);
-    expect(status?.textContent).toBe("1 of 2 backpacks");
+    expect(status?.textContent).toBe("1 of 2 backpacks · Weight: lightest first");
   });
 
   it("leaves the cards in place, and focus where it is, when the order does not change", () => {
@@ -113,7 +113,7 @@ describe("the backpack maker filter on a model made with a second maker (F-8)", 
       expect(rows, pick).toEqual(["example-pack-30l"]);
       expect(card?.querySelectorAll(".bsw input")).toHaveLength(2);
       expect(reset?.hidden, pick).toBe(false);
-      expect(root.querySelector("[data-count]")?.textContent, pick).toBe("1 of 2 backpacks");
+      expect(root.querySelector("[data-count]")?.textContent, pick).toBe("1 of 2 backpacks · Weight: lightest first");
       dispose?.();
       dispose = undefined;
     }

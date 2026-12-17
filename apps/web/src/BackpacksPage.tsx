@@ -243,8 +243,9 @@ export function BackpacksPage(props: {
             fabrics={new Set(models.map((m) => cardKeys(m).fabricSort)).size > 1}
           />
         </Show>
-        <p class="dir-count">
-          <span role="status" data-count>
+        {/* Without scripts, the old controls' bookmarks lead to the start of the full list (ADR-0056). */}
+        <p class="dir-count" id={props.uhmwpe ? "cj-filter-maker" : undefined}>
+          <span id={props.uhmwpe ? "cj-sort" : undefined} role="status" data-count>
             {models.length === 1 ? "1 backpack" : `${models.length} backpacks`}
           </span>
         </p>

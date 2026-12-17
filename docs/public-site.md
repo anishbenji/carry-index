@@ -595,38 +595,30 @@ contract shared with the v29 page templates:
   - `controls-listing.ts` → `assets/listing-controls-<hash8>.js` (the listing): runs `initListingControls` — bag-page
     controls plus return-to-your-bag scroll restoration (`keepPlace`) and the first-interaction loader that dynamically
     imports the listing island.
-- **Listing island (`apps/web/src/scripts/listing.ts` → `assets/listing-<hash8>.js`)**: loaded lazily on first
-  interaction with the listing controls or the comparison table, from `listing-controls`. Reorders real DOM elements (only when the order
-  changes, putting focus back on a moved card's link) in `[data-list="builds"]`, sorts by weight, volume, price
-  (`data-price`, offered only when every listed price is in one currency) and grams per litre (`data-gpl`), filters by
-  `data-maker` or `data-collab` (a model made with a second maker is found under either), `data-fabric` and the
-  build-class chips (`data-filter-class` toggle buttons with `aria-pressed`, none
-  pressed showing every class; cards and table rows by `data-class`),
-  announces result counts via `role="status"` (`aria-live="polite"`; v29's cards are one per model, `data-model`,
-  so it counts packs) when a control changes (mounting announces nothing unless a control was changed before it, and
-  marks the controls `data-ready`), and wires column sorting on `<table data-sortable>`. The comparison table ships its
+- **Listing island (`apps/web/src/scripts/listing.ts` → `assets/listing-<hash8>.js`)** loads on first interaction
+  with the comparison table or when filters change its rows. It wires column sorting on `<table data-sortable>` and updates the comparison marks
+  after filtering. The comparison table ships its
   sort buttons in the HTML, `hidden`: the controls script reveals them, and until it does (or if it never loads) each
   header shows its plain-text twin at the same size,
   with `aria-sort="ascending"` on Weight at build time and on no other column; a sort moves `aria-sort` to the column
   sorted and says it in the table's own hidden status line (`[data-table-status]`, after `.table-scroll`), never in the
-  filter bar's. A build-class chip clicked while the island loads is toggled at once,
-  each click counting, and the island starts from the chips as they stand; the last header clicked meanwhile is
-  sorted once it mounts. A header sorts on a click on its cell as well as its button; because the sort buttons ship in
-  the static HTML and are revealed by `controls-listing.ts` (the `listing-controls` chunk), focusing or clicking a header button — or `.table-scroll` while it
-  scrolls — starts the listing island load. A column
+  filter bar's. Focusing or clicking a header button or the scrollable `.table-scroll` starts the import.
+  The last header clicked during loading sorts once the island mounts. Both the header cell and its button
+  accept clicks. A column
   marked `data-sort-imperial="inverse"` (grams per litre, shown as litres per pound) sorts the other way round in
   imperial, so the order matches the arrow; when the units switch with it active, the rows stay (units rule 3) and
   its arrow and announcement turn round. If the
   import fails (a deploy can remove the hashed chunk an open page expects), the page reloads once, remembered in
-  `sessionStorage`; if that fails too, or the reload cannot be remembered, the listing controls are hidden.
-- **Directory script (`apps/web/src/scripts/bags.ts` → `assets/bags-<hash8>.js`)**: `/bags` only, so no other page's
-  script budget counts it. Its tag waits inert in a `<template>` that the controls insert, so it too loads after the first
-  paint (ADR-0051). It reuses the build-time volume pills, builds the style, carry and fabric filters and the sort
+  `sessionStorage`; if that fails too, or the reload cannot be remembered, the table sort buttons are hidden.
+- **Directory and backpack filters** share `apps/web/src/scripts/directory-dom.ts`. The controls activate a
+  `<template>` after the first paint (ADR-0051). Short lists load `assets/bags-<hash8>.js` and larger backpack
+  lists load `assets/large-list-<hash8>.js`. The script works on `.dir` or `[data-facet-list="backpacks"]`.
+  It reuses the build-time volume pills, builds the style, carry and fabric filters and the sort
   from the rows' data, and writes the choice to the address, as
   `?style=…&carry=…&fabric=…&volume=20-24&sort=weight-asc`, a comma between a key's values. `volume` is whole litres,
   both ends included and fractions kept with the litre they start in (`20-24` is 20 up to but not 25; `50-` has no upper
-  end). `src/scripts/listing-rules.ts` holds the parsing, matching and sorting. A page opened with such an address
-  shows the whole list and a button that applies it. The Volume group has From and To number fields in litres in
+  end). `src/scripts/listing-rules.ts` holds the parsing, matching and sorting. Short lists offer Apply shared filters and sort.
+  Numbered backpack lists apply shared choices on arrival. The Volume group has From and To number fields in litres in
   both unit systems: whole numbers from 0 to 999, blank From meaning 0 and blank To open-ended. Change or Enter
   applies the range; invalid bounds leave the last applied list and address intact, with a message described by both
   fields. Typing replaces the pressed volume pills; pressing a pill clears the fields. The ready-made bands are
@@ -642,11 +634,15 @@ contract shared with the v29 page templates:
 
 Every page carries `<PrefsControls />` in its header. The theme button appears everywhere, and Home, the bag
 directory, bag pages and the listing also carry the units switch. The inline boot snippet (full on pages with
-measurements, footer elsewhere) loads the page's controls module after the first paint. The listing adds
-`<ListingControls />` above the cards, with every
-maker and fabric option rendered at build time from the cards' own values (the island only wires the handlers). The
-fabric filter and the fabric sort are left out while the cards carry one fabric or none (today every listed build is
-`uhmwpe`), since they would change nothing. `e2e/scripts.spec.ts` also checks the built scripts against
+measurements, footer elsewhere) loads the page's controls module after the first paint. The directory and backpack lists
+render `<FacetControls />` above the results. Opening Filter and sort builds the panel from the list data.
+Backpack filters match `data-t` tokens on cards and versions, including either maker of a collaboration and
+the kind of pack. Buttons use `aria-pressed`. The sort includes price for comparable currencies, grams per litre
+and fabric when fabric labels differ. A reorder preserves focus on a moved card link. The `[data-count]`
+status starts with the total and announces the filtered count and order, including lightest first by default
+on backpacks. Old `#cj-filter-maker` and `#cj-sort` links open the UHMWPE panel at the requested field.
+A link with pending shared choices leads to Apply. Without scripts, the bookmarks reach the full list.
+`e2e/scripts.spec.ts` also checks the built scripts against
 contract fixture HTML under the same CSP.
 
 ### Stylesheets

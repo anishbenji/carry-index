@@ -246,8 +246,12 @@ export function initDirectory(doc: Document): void {
       const jump = doc.querySelector(`.jump a[href="#${group.id}"]`)?.closest("li");
       if (jump) jump.hidden = group.hidden;
     }
-    const sorted = sort && sorts.find(([value]) => sortValue(value) === sort);
     const part = st && (st.g.length > 0 || st.v.length > 0) ? `${p.shown} of ` : "";
+    const sorted = sort
+      ? sorts.find(([value]) => sortValue(value) === sort)
+      : backpacks && part
+        ? WEIGHT_ASC
+        : undefined;
     count.textContent = `${part}${total}${sorted ? ` · ${sorted[1]}` : ""}${LARGE ? pageStatus : ""}`;
     showAll.hidden = ![p.hide, ...p.vhide].some((hidden) => hidden.includes(true));
     if (instead) instead.hidden = target?.hidden !== true;
@@ -322,6 +326,11 @@ export function initDirectory(doc: Document): void {
   let addGroups: (() => void) | undefined;
   /** Fills the panel: a fieldset of pills per key, then the sort. Returns what brings it up to date. */
   const build = (): (() => void) => {
+    // Transfer the no-script bookmark targets to the controls as the panel is built.
+    if (count.id === "cj-sort") {
+      count.removeAttribute("id");
+      count.parentElement?.removeAttribute("id");
+    }
     const groupOf = (key: Key) => {
       const letter = key.charAt(0);
       const stored = rows.flatMap((row) => row.versions.flatMap((version) => version.tokens.split(" ")));
@@ -333,6 +342,7 @@ export function initDirectory(doc: Document): void {
       ]);
       const box = key === "volume" ? volumeBox : doc.createElement("fieldset");
       box.className = "control-group";
+      if (backpacks && (key === "maker" || key === "fabric")) box.id = `cj-filter-${key}`;
       if (key !== "volume") {
         const legend = doc.createElement("legend");
         legend.textContent = LEGENDS[key];
@@ -556,5 +566,22 @@ export function initDirectory(doc: Document): void {
         update();
       });
     }
+  }
+
+  if (backpacks) {
+    // Old bookmarks can arrive before the panel and its fields exist. Leave shared choices pending until Apply.
+    const followField = () => {
+      const id = view.location.hash.slice(1);
+      if (id !== "cj-filter-maker" && id !== "cj-filter-fabric" && id !== "cj-sort") return;
+      if (openButton.classList.contains("off")) {
+        applyButton.scrollIntoView();
+        return;
+      }
+      setOpen(true);
+      const field = doc.getElementById(id);
+      (field && !field.hidden ? field : openButton).scrollIntoView();
+    };
+    followField();
+    view.addEventListener("hashchange", followField);
   }
 }
