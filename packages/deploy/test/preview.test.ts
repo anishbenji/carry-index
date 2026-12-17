@@ -114,7 +114,7 @@ test.each(["pass", "header", "noindex", "stale", "fragment", "query", "location"
   },
 );
 
-test.each(["pass", "missing", "alias", "query", "unrelated", "slash", "status", "target", "stale"])(
+test.each(["pass", "missing", "alias", "query", "unrelated", "slash", "slash-status", "status", "target", "stale"])(
   "combined listing transition %s",
   async (fault) => {
     const aliases = ["/crossbodies", "/crossbodies/"];
@@ -145,8 +145,8 @@ test.each(["pass", "missing", "alias", "query", "unrelated", "slash", "status", 
         async (url) => {
           if (url.pathname === "/slings/")
             return new Response(null, {
-              status: 308,
-              headers: { location: "/slings" + (fault === "slash" ? "" : url.search) },
+              status: fault === "slash-status" ? 308 : 307,
+              headers: { location: `/slings${fault === "slash" ? "" : url.search}` },
             });
           if (aliases.includes(url.pathname))
             return new Response(null, {

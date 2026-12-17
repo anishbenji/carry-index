@@ -83,7 +83,7 @@ export async function smoke(dir: string, origin: string, read: Read, mainRedirec
     const reply = await read(url);
     const location = reply.headers.get("location");
     url.pathname = "/slings";
-    if (![301, 308].includes(reply.status) || !location || new URL(location, origin).href !== url.href)
+    if (reply.status !== 307 || !location || new URL(location, origin).href !== url.href)
       throw new Error("invalid listing slash redirect");
   } else if (rulesToCheck.some((rule) => rule.includes(" /slings#type="))) throw new Error("missing combined listing");
   if (redirectRules(mainRedirects).some((rule) => !present.has(rule) && !retired.has(rule)))
