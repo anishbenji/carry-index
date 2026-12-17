@@ -222,7 +222,7 @@ tbody tr[hidden] {
 :root[data-units="imperial"] .chart .ray {
   transform: rotate(var(--ai));
 }
-/* A slot with no line in the unit showing (metric has ten, imperial nine) fades out where it sits. The fade runs on
+/* A slot with no line in the unit showing (metric has eleven, imperial nine) fades out where it sits. The fade runs on
    stroke-opacity so that `opacity` keeps only the theme's --ro and a theme switch does not animate it. */
 :root:not([data-units="imperial"]) .chart .no-m .ray,
 :root[data-units="imperial"] .chart .no-i .ray {

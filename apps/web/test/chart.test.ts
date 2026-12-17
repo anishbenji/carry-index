@@ -284,7 +284,7 @@ describe("chartGeometry, round reference values in each unit (F-3)", () => {
   });
 });
 
-describe("chartGeometry, lines above 60 g/L (D415)", () => {
+describe("chartGeometry, lines above 60 g/L (D417)", () => {
   // Backpacks as listed on 17 Dec 2026: three builds at 60.0, 61.0 and 62.6 g/L, with the lightest near 17 g/L.
   const heavy = chartGeometry([
     { x: 16, y: 960 },
@@ -313,6 +313,29 @@ describe("chartGeometry, lines above 60 g/L (D415)", () => {
     expect(sixtyFive?.imperial).toBeNull();
     expect(sixty?.imperial?.rate).toBe(7);
     expect(sixtyFive?.angle.imperial).toBe(sixty?.angle.imperial);
+  });
+
+  it("keeps every line caption clear of every dot, in either unit, at the grown height too", () => {
+    // The Errant Pro X-Pac 30L sits just under the 65 g/L line's top end on /backpacks (534 units high).
+    const bags = [
+      { x: 16, y: 960 },
+      { x: 31, y: 1940 },
+      { x: 36, y: 880 },
+      { x: 30, y: 520 },
+    ];
+    for (const height of [470, 534]) {
+      const g = chartGeometry(bags, height);
+      const dots = bags.map((p) => ({ x: g.x(p.x) - 8, y: g.y(p.y) - 8, w: 16, h: 16 }));
+      for (const unit of ["metric", "imperial"] as const) {
+        for (const r of linesOf(g, unit)) {
+          const box = { x: r.lx - (r.anchor === "end" ? 55 : 0), y: r.ly - 14, w: 55, h: 19 };
+          for (const d of dots) {
+            const clear = box.x >= d.x + d.w || d.x >= box.x + box.w || box.y >= d.y + d.h || d.y >= box.y + box.h;
+            expect(clear, `${r.label} at height ${height}`).toBe(true);
+          }
+        }
+      }
+    }
   });
 
   it("keeps neighbouring lines at least 3 g/L apart in either unit", () => {
