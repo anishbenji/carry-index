@@ -266,21 +266,29 @@ function checkListings(
       const pages = Array.from({ length: Math.ceil(bags.length / CARDS_IN_HTML) }, (_, i) => {
         const page = i === 0 ? file : `backpacks/page/${i + 1}.html`;
         const html = parse(page);
-        return { page, cards: [...html.querySelectorAll(".cards > li.card")], deferred: deferredOf(html) };
+        return {
+          page,
+          cards: [...html.querySelectorAll(".cards > li.card")],
+          other: [...html.querySelectorAll("[data-other] > li")].map((el) => el.id),
+          deferred: deferredOf(html),
+        };
       });
-      pages.forEach(({ page, cards, deferred }, i) => {
+      pages.forEach(({ page, cards, other, deferred }, i) => {
         expect(cards, `${page} cards`).toHaveLength(Math.min(CARDS_IN_HTML, bags.length - i * CARDS_IN_HTML));
         for (const card of cards) {
           expect(card.id, `${page} full card`).toBe(`bag-${card.getAttribute("data-model")}`);
           expect(card.querySelectorAll(".card-info > .bp"), `${page} ${card.id}`).toHaveLength(builds(card.id));
           if (i > 0 && builds(card.id) > 1) laterVersions++;
         }
-        // Its deferred data holds every other page's card, each with every version's pane.
+        // Its links to the other pages' bags name every bag it leaves out, and its deferred data holds their cards in
+        // the same order, each with every version's pane.
         const here = new Set(cards.map((card) => card.id));
         const others = expected.map((slug) => `bag-${slug}`).filter((id) => !here.has(id));
-        expect(deferred?.map(([, attributes]) => attributes.id ?? "").sort(byName), `${page} deferred cards`).toEqual(
-          others,
-        );
+        expect([...other].sort(byName), `${page} [data-other]`).toEqual(others);
+        expect(
+          deferred?.map(([, attributes]) => attributes.id ?? ""),
+          `${page} deferred cards`,
+        ).toEqual(other);
         for (const data of deferred ?? []) {
           const id = data[1].id ?? "";
           expect(panes(data), `${page} deferred ${id}`).toBe(builds(id));
