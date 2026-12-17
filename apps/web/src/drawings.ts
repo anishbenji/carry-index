@@ -195,8 +195,8 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
   },
   "matador-18l-personal-item-travel-pack": {
     side: [66, 999, [1393, 1356, 663, 1011]],
-    front: [84, 1010, [206, 48, 796, 1058]],
-    back: [90, 1016, [160, 1334, 878, 1123]],
+    front: [84, 1010, [206, 48, 796, 1047]],
+    back: [90, 1016, [160, 1334, 878, 1112]],
   },
   "matador-x-pack-hacker-refraction-pro-packable-backpack": {
     side: [12, 1268, [1356, 1708, 747, 1366]],
@@ -381,7 +381,7 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   edx: ["back"], // 5.4 % since the redraw of Dec 2026.
   levo36: ["back"], // 3.2 %.
   "matador-24l-adventure-pack": ["front", "back"], // 3.1 % and 4.8 %.
-  "matador-18l-personal-item-travel-pack": ["front", "back"], // 5.4 % and 11.9 %.
+  "matador-18l-personal-item-travel-pack": ["front", "back"], // 4.3 % and 10.8 %.
   "matador-x-pack-hacker-refraction-pro-packable-backpack": ["front", "back"], // 6.2 % and 6.8 %.
   "mission-workshop-meridian-ls": ["front"], // 3.2 %.
   mmtm: ["back"], // 2.2 %, with the bag on 7 Dec 2026.
