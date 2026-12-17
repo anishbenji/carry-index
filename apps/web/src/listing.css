@@ -802,7 +802,9 @@ th[aria-sort="descending"] .sort-ind::after {
    visits without a fragment. The hero's jump links wait until the next section starts, so a link cut mid-text cannot
    paint on one flex line and wrap onto the next. The backpack and fabric introductions also rebalance their lines as a
    link arrives, and the spec cells change width until the row and checklist are complete. The version link follows the
-   specs on every backpack card. A page cut off before then shows what did arrive after five seconds. */
+   specs on every backpack card. A page cut off before then shows what did arrive after five seconds. The fabric
+   introduction is followed by an empty hidden span: Chromium can keep it hidden while the grid after it is still
+   arriving, and a sibling already closed shows it at once. */
 @media screen {
   :root[data-js*="#"] :is(.table-scroll, #packs:not(:has(+ *)) .card):not(:has(+ *)),
   :is(.bpacks .card-specs, .bpacks .drawing-strip, .bhero p.thin, .fabric-strip .lede):not(:has(+ *)),

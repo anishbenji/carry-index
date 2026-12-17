@@ -389,18 +389,17 @@ const PAUSES: readonly (readonly [
   [
     "@once",
     "/uhmwpe-backpacks",
-    "the fabric introduction's last link",
-    '<a href="/fabrics/compare">compare ULTRA and Graflyt',
-    '.fabric-strip .lede a[href="/fabrics/compare"]',
+    "the fabric introduction's third link",
+    "ALPAKA Axodyne</a> and ",
+    '.fabric-strip .lede a[href="/fabrics/uhmwpe#house"]',
     ".fabric-strip .lede",
   ],
 ];
 
 for (const tag of ["@once", "@phone-light"] as const) {
-  test(`nothing painted on the home page or a bag page moves when its HTML pauses (${tag.slice(1)})`, { tag }, async ({
-    context,
-    baseURL,
-  }) => {
+  test(`nothing painted on the home page, a bag page or a listing moves when its HTML pauses (${tag.slice(1)})`, {
+    tag,
+  }, async ({ context, baseURL }) => {
     if (!baseURL) throw new Error("no base URL");
     let path = "/";
     let at = 0;
@@ -506,3 +505,102 @@ for (const tag of ["@once", "@phone-light"] as const) {
     }
   });
 }
+
+test("the fabric introduction on each backpack listing stays still and shows while the fabric cards arrive", {
+  tag: "@once",
+}, async ({ context, baseURL }) => {
+  if (!baseURL) throw new Error("no base URL");
+  let path = "";
+  let response = Promise.withResolvers<ServerResponse>();
+  const server = createServer((req, res: ServerResponse) => {
+    // A page being closed can request its last images here unrouted; only the listing itself is held.
+    if (req.url?.split("?")[0] !== path) return void res.writeHead(404).end();
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.flushHeaders();
+    response.resolve(res);
+  });
+  await new Promise<void>((listening) => server.listen(0, "127.0.0.1", listening));
+  const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  await context.route(
+    (url) => url.origin === origin && url.pathname !== path,
+    async (route) => {
+      const { pathname, search } = new URL(route.request().url());
+      await route.fulfill({ response: await route.fetch({ url: new URL(pathname + search, baseURL).href }) });
+    },
+  );
+  const frames = (page: Page) =>
+    page.evaluate(
+      () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done)))),
+    );
+  try {
+    for (const [listing, inLede] of [
+      ["/uhmwpe-backpacks", "ALPAKA Axodyne</a> and "],
+      ["/backpacks/uhmwpe", "ALPAKA Axodyne</a> and "],
+      ["/backpacks", "fabric construction</a> and "],
+    ] as const) {
+      path = listing;
+      const html = await (await context.request.get(listing)).text();
+      for (const width of [1280, 1350]) {
+        const name = `${listing} at ${width} px`;
+        response = Promise.withResolvers();
+        const page = await context.newPage();
+        let res: ServerResponse | undefined;
+        try {
+          await page.setViewportSize({ width, height: 900 });
+          await page.addInitScript(() => {
+            const shifts: string[] = [];
+            Object.assign(window, { shifts });
+            new PerformanceObserver((list) => {
+              for (const entry of list.getEntries()) {
+                const { value, sources } = entry as PerformanceEntry & {
+                  value: number;
+                  sources: { node: Node | null }[];
+                };
+                shifts.push(
+                  `${value}: ${sources.map(({ node }) => node?.textContent?.trim().slice(0, 40)).join(" | ")}`,
+                );
+              }
+            }).observe({ type: "layout-shift", buffered: true });
+          });
+          await page.goto(origin + listing, { waitUntil: "commit" });
+          res = await response.promise;
+          let at = 0;
+          const sendThrough = (marker: string) => {
+            const found = html.indexOf(marker, at);
+            expect(found, `${name}: ${marker}`).toBeGreaterThan(at);
+            res?.write(html.slice(at, found + marker.length));
+            at = found + marker.length;
+          };
+          // `text-wrap: pretty` balances the part that has arrived at other words than the whole paragraph.
+          sendThrough(inLede);
+          const lede = page.locator(".fabric-strip .lede");
+          await lede.waitFor({ state: "attached" });
+          await page.waitForFunction(() => performance.getEntriesByName("first-contentful-paint").length > 0);
+          // Stop the five-second fallback, so the introduction can show only because what follows it has arrived.
+          await page.evaluate(() => {
+            for (const a of document.getAnimations())
+              if (a instanceof CSSAnimation && a.animationName === "show") a.pause();
+          });
+          await frames(page);
+          // Into the second card, so the fabric grid is still open.
+          sendThrough('<div class="fab-card">');
+          sendThrough('<div class="fab-card">');
+          await expect(page.locator(".fabric-grid .fab-card")).toHaveCount(2);
+          await expect(lede, `${name}: shown while the fabric cards arrive`).toBeVisible({ timeout: 1000 });
+          res.end(html.slice(at));
+          await page.waitForLoadState("load");
+          await frames(page);
+          const shifts = await page.evaluate(() => (window as unknown as { shifts: string[] }).shifts);
+          expect.soft(shifts, name).toEqual([]);
+        } finally {
+          res?.end();
+          await page.close();
+        }
+      }
+    }
+  } finally {
+    await context.unrouteAll({ behavior: "ignoreErrors" });
+    server.closeAllConnections();
+    server.close();
+  }
+});

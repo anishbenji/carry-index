@@ -326,6 +326,8 @@ export function BackpacksPage(props: {
               <a href={COMPARE_FABRICS_PATH}>compare backpack fabrics</a>.
             </p>
           </Show>
+          {/* Shows the finished introduction while the grid is still arriving (listing.css). */}
+          <span hidden />
           <div class="fabric-grid">
             <For each={fabricCards}>
               {(f) => (

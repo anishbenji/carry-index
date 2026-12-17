@@ -1604,14 +1604,21 @@
   },
   {
     "file": "page-in-pieces.spec.ts",
-    "title": "nothing painted on the home page or a bag page moves when its HTML pauses (once)",
+    "title": "nothing painted on the home page, a bag page or a listing moves when its HTML pauses (once)",
     "tag": "once",
-    "reason": "Sets a 1280 × 900 desktop viewport for the line-up and spec-grid pauses. The colour scheme changes neither caption heights nor spec cell widths.",
-    "proof": "Run 15 Dec 2026 on the build without the home and bag partial-page rules or the heading height: the line-up caption and drawing, the spec sheet heading, the lede's figures, and the spec and checklist cells move, failing desktop-light."
+    "reason": "Sets a 1280 × 900 desktop viewport for the line-up, spec-grid and fabric-introduction pauses. The colour scheme changes neither caption heights, spec cell widths nor line breaks.",
+    "proof": "Run 15 Dec 2026 on the build without the home and bag partial-page rules or the heading height: the line-up caption and drawing, the spec sheet heading, the lede's figures, and the spec and checklist cells move, failing desktop-light. Run 17 Dec 2026 without the fabric introduction in the partial-page rule: its links move when the paragraph completes, failing desktop-light."
   },
   {
     "file": "page-in-pieces.spec.ts",
-    "title": "nothing painted on the home page or a bag page moves when its HTML pauses (phone-light)",
+    "title": "the fabric introduction on each backpack listing stays still and shows while the fabric cards arrive",
+    "tag": "once",
+    "reason": "Sets 1280 and 1350 px desktop viewports, where the introduction is in view. The colour scheme changes no line breaks or visibility.",
+    "proof": "Run 17 Dec 2026: without the fabric introduction in the partial-page rule its words shift when the paragraph completes; without the hidden span after it, it stays hidden while the grid arrives. Both fail desktop-light."
+  },
+  {
+    "file": "page-in-pieces.spec.ts",
+    "title": "nothing painted on the home page, a bag page or a listing moves when its HTML pauses (phone-light)",
     "tag": "phone-light",
     "reason": "Sets a 390 × 844 phone viewport for the pauses that move things only at phone width (header and hero links wrapping, the drawings beside the photos). The colour scheme changes no wrapping or centring.",
     "proof": "Run 15 Dec 2026 on the build without the home and bag partial-page rules: the wordmark, the introduction's link, a hero link, the drawings beside the photos and the pitch's source link move, failing phone-light. Hiding the drawings beside the photos until their caption arrives fails the check that the largest image paints at the pause."
