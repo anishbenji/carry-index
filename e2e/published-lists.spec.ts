@@ -74,10 +74,13 @@ for (const path of LISTS) {
         expect(order).toHaveLength(CARDS_IN_HTML);
         expect(later).toHaveLength(count - CARDS_IN_HTML);
         expect(await ids(full(page))).toEqual(order);
-        await pageLink(page, 2).click();
-        await expect(page).toHaveURL(`${path}/page/2`);
-        await expect(full(page)).toHaveCount(Math.min(CARDS_IN_HTML, later.length));
-        expect(await ids(cards(page))).toEqual(later.slice(0, CARDS_IN_HTML));
+        for (let n = 2; n <= Math.ceil(count / CARDS_IN_HTML); n++) {
+          const here = later.slice((n - 2) * CARDS_IN_HTML, (n - 1) * CARDS_IN_HTML);
+          await pageLink(page, n).click();
+          await expect(page).toHaveURL(`${path}/page/${n}`);
+          await expect(full(page)).toHaveCount(here.length);
+          expect(await ids(cards(page))).toEqual(here);
+        }
       } else {
         expect(order).toHaveLength(count);
         await laterCardsIn(page);
