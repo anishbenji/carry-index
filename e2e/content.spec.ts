@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { backpackFallbacks } from "../apps/web/src/routes.ts";
 import { isPlainPng } from "../packages/deploy/src/icons.ts";
 import type { PublicModel } from "../packages/schema/src/public.ts";
 import { exportedListing, exportedModels } from "./drawing-catalogue.ts";
@@ -76,9 +77,22 @@ test("sitemap.xml lists home, the listing, every public bag page and every conte
     const html = await (await page.request.get(path)).text();
     expect(/<link rel="canonical" href="([^"]+)">/.exec(html)?.[1], path).toBe(`${ORIGIN}${main}`);
   }
+  // A list past CARDS_IN_HTML bags has numbered pages, each its own canonical page, and a comparison under its list's.
+  const numbered: string[] = [];
+  for (const [path, list] of [
+    ["/backpacks", backpacks],
+    ["/backpacks/uhmwpe", uhmwpe],
+  ] as const) {
+    for (const fallback of backpackFallbacks(list.length)) {
+      const html = await (await page.request.get(`${path}/${fallback}`)).text();
+      const self = fallback === "compare" ? (canonical.get(path) ?? path) : `${path}/${fallback}`;
+      expect(/<link rel="canonical" href="([^"]+)">/.exec(html)?.[1], `${path}/${fallback}`).toBe(`${ORIGIN}${self}`);
+      if (fallback !== "compare") numbered.push(self);
+    }
+  }
   const listings = [...mains.values()];
   expect([...new Set(paths)].sort(byCodeUnit)).toEqual(
-    [...new Set(["/", ...listings, ...bags, ...CONTENT, ...POSTS])].sort(byCodeUnit),
+    [...new Set(["/", ...listings, ...numbered, ...bags, ...CONTENT, ...POSTS])].sort(byCodeUnit),
   );
   // The sitemap omits aliases, but links to those pages also need a preview.
   const previews = new Map<string, string>();

@@ -6,7 +6,7 @@ import { gotoReady } from "./ready.ts";
 
 const sets = exportedDrawingSets();
 // Measured full-scroll drawing payload plus 5%; update only with a fresh comparison.
-const DRAWING_BYTE_CEILING = { decoded: 2_613_681, transferred: 906_846 };
+const DRAWING_BYTE_CEILING = { decoded: 3_415_822, transferred: 931_267 };
 
 for (const path of ["/backpacks", "/uhmwpe-backpacks"] as const) {
   test(

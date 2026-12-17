@@ -8,7 +8,7 @@ import { loadDrawings } from "../../build/drawings.ts";
 import { isBackpack } from "../../build/later-cards.ts";
 import { loadRenderer, staticSite } from "../../build/static-site.ts";
 import { drawingScales } from "../../src/drawing-scale.ts";
-import { BODY_BOXES, BODY_CENTRES, DRAWINGS, SCALED_VIEWS } from "../../src/drawings.ts";
+import { BODY_BOXES, BODY_CENTRES, DRAWINGS, LISTING_FIT, SCALED_VIEWS } from "../../src/drawings.ts";
 import viteConfig from "../../vite.config.ts";
 import { syntheticCode, syntheticSlug } from "./names.ts";
 
@@ -55,6 +55,8 @@ for (let n = originals.length + 1; n <= Number(count); n++) {
   if (centres) own(BODY_CENTRES)[copy] = centres;
   const scaled = SCALED_VIEWS[code];
   if (scaled) own(SCALED_VIEWS)[copy] = scaled;
+  const fit = LISTING_FIT[code];
+  if (fit) own(LISTING_FIT)[copy] = fit;
 }
 if (Object.keys(DRAWINGS).length <= published) throw new Error("no synthetic drawings");
 

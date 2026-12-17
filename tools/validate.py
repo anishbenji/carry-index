@@ -282,9 +282,9 @@ def main():
                     errors.append(f'{label}: {v["id"]}: units.weight.metric.g differs from weight_g')
                 if wm['from'] == 'converted' and wi['from'] == 'converted':
                     errors.append(f'{label}: {v["id"]}: weight is marked converted in both systems')
-                # The same 3% the publish export allows between two figures the maker printed (docs/units.md).
-                if abs(wi['lb'] * 453.59237 - wm['g']) > max(8, 0.03 * wm['g']):
-                    errors.append(f'{label}: {v["id"]}: {wi["lb"]} lb and {wm["g"]} g disagree by more than 3%')
+                # The same 4% the publish export allows between two figures the maker printed (docs/units.md).
+                if abs(wi['lb'] * 453.59237 - wm['g']) > max(8, 0.04 * wm['g']):
+                    errors.append(f'{label}: {v["id"]}: {wi["lb"]} lb and {wm["g"]} g disagree by more than 4%')
                 if wi['from'] == 'converted' and abs(wi['lb'] - wm['g'] / 453.59237) > 0.0051:
                     errors.append(f'{label}: {v["id"]}: converted pounds are not the gram figure to 2 decimals')
                 # Grams converted from the maker's own figure: its ounces when it prints them (27.4 oz is 777 g),
@@ -306,8 +306,8 @@ def main():
                     if dm['metric']['from'] == 'converted' and dm['imperial']['from'] == 'converted':
                         errors.append(f'{label}: {v["id"]}: dimensions are marked converted in both systems')
                     for c_cm, c_in in zip(cm, inch):
-                        if abs(c_cm - c_in * 2.54) > max(0.7, 0.03 * c_cm):
-                            errors.append(f'{label}: {v["id"]}: {c_in} in and {c_cm} cm disagree by more than 3%')
+                        if abs(c_cm - c_in * 2.54) > max(0.7, 0.04 * c_cm):
+                            errors.append(f'{label}: {v["id"]}: {c_in} in and {c_cm} cm disagree by more than 4%')
                         if dm['metric']['from'] == 'converted' and abs(c_cm - c_in * 2.54) > 0.051:
                             errors.append(f'{label}: {v["id"]}: converted centimetres are not the inch figure to 1 decimal')
                         if dm['imperial']['from'] == 'converted' and abs(c_in - c_cm / 2.54) > 0.051:

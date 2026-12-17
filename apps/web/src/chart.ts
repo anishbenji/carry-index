@@ -215,11 +215,17 @@ export function chartGeometry(points: readonly Point[], height: number = CHART_S
  * rules rotate each line by `--a-m`, or `--ai` under `:root[data-units="imperial"]`, and transition between them. The
  * site's Content Security Policy allows no inline `style` attribute, so the build appends these rules to the listing
  * stylesheet, which is inlined and hashed (`listingStylesheet`).
+ *
+ * Each chart also states its viewBox's ratio (`aspect-ratio`), grown height included: the listing sheet skips the chart
+ * until it nears the viewport, and a skipped SVG has no intrinsic size of its own.
  */
-export function chartSlotCss(geometry: Pick<ChartGeometry, "slots">, scope = ".chart"): string {
-  return geometry.slots
-    .map((slot) => `${scope} .s${slot.index}{--a-m:${slot.angle.metric}deg;--ai:${slot.angle.imperial}deg}`)
-    .join("\n");
+export function chartSlotCss(geometry: Pick<ChartGeometry, "slots" | "height">, scope = ".chart"): string {
+  return [
+    `${scope}{aspect-ratio:${CHART_SIZE.width}/${geometry.height}}`,
+    ...geometry.slots.map(
+      (slot) => `${scope} .s${slot.index}{--a-m:${slot.angle.metric}deg;--ai:${slot.angle.imperial}deg}`,
+    ),
+  ].join("\n");
 }
 
 /**

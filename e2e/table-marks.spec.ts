@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { comparisonFixture } from "./comparison-fixture.ts";
-import { gotoReady } from "./ready.ts";
+import { gotoReady, paged } from "./ready.ts";
 
 const LISTING = "/uhmwpe-backpacks";
 
@@ -71,7 +71,11 @@ test("UHMWPE comparison marks follow the maker filter and return when it is clea
 });
 
 test("an empty comparison leaves Price out of the key in both units", { tag: "@once" }, async ({ page }) => {
-  await page.goto("/backpacks?volume=99-99");
+  // A list split into pages keeps its table on a page of its own, without filters: use a list that keeps it.
+  let list = "";
+  for (const path of ["/backpacks", "/backpacks/uhmwpe"]) if (!list && !(await paged(page.request, path))) list = path;
+  expect(list, "a backpack list with its table beside its filters").not.toBe("");
+  await page.goto(`${list}?volume=99-99`);
   await page.locator('[data-units-set="metric"]').click();
   const key = page.locator("#table p.lede").first();
   const opts = { useInnerText: true };

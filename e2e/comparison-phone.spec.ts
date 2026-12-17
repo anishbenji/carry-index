@@ -1,20 +1,24 @@
 import { expect, test } from "@playwright/test";
-import { gotoReady } from "./ready.ts";
+import { comparisonOf, gotoReady } from "./ready.ts";
 
 for (const path of ["/uhmwpe-backpacks", "/backpacks"]) {
   for (const [width, fallback] of [
     [320, false],
     [320, true],
+    [340, true],
     [360, false],
+    [360, true],
     [390, false],
+    [390, true],
     [430, false],
+    [430, true],
   ] as const) {
     test(`${path} comparison keeps its phone columns readable at ${width} px${fallback ? " with a wide fallback font" : ""}`, {
       tag: "@phone-light",
     }, async ({ page }) => {
       await page.setViewportSize({ width, height: 844 });
       if (fallback) await page.route("**/assets/*.woff2", (route) => route.abort());
-      await gotoReady(page, path);
+      await gotoReady(page, await comparisonOf(page.request, path));
       const table = page.locator(".table-scroll");
       if (fallback)
         await table.evaluate((box: HTMLElement) => {
@@ -93,14 +97,22 @@ test("a compact card shows only the current unit system’s conversion note", as
   await page.locator('[data-units-set="metric"]').click();
   await expect(metric).toBeVisible();
   await expect(imperial).toBeHidden();
-  const key = page.locator("#table > p.lede");
-  await expect(key).toHaveText("In the Weight, g/L and Price columns, ● marks the best figure and ○ the weakest.", {
-    useInnerText: true,
-  });
   await page.locator('[data-units-set="imperial"]').click();
   await expect(metric).toBeHidden();
   await expect(imperial).toBeVisible();
-  await expect(key).toHaveText("In the Weight, L/lb and Price columns, ● marks the best figure and ○ the weakest.", {
-    useInnerText: true,
-  });
+  const table = await comparisonOf(page.request, "/backpacks");
+  if (table !== "/backpacks") await gotoReady(page, table);
+  const key = page.locator("#table > p.lede");
+  for (const [units, ratio] of [
+    ["metric", "g/L"],
+    ["imperial", "L/lb"],
+  ]) {
+    await page.locator(`[data-units-set="${units}"]`).click();
+    await expect(key).toHaveText(
+      `In the Weight, ${ratio} and Price columns, ● marks the best figure and ○ the weakest.`,
+      {
+        useInnerText: true,
+      },
+    );
+  }
 });
