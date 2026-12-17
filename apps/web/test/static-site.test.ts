@@ -248,11 +248,17 @@ function expectMarksApart(models: PublicModel[], preset?: "compact") {
   for (const a of dots)
     for (const b of dots) {
       if (a.model >= b.model) continue;
-      const reach = extent(a) + extent(b) - 1e-6;
+      const [ea, eb] = [extent(a), extent(b)];
+      const [dx, dy] = [Math.abs(a.x - b.x), Math.abs(a.y - b.y)];
+      const [squareA, squareB] = [a.c === "ultralight", b.c === "ultralight"];
+      // A dot is a circle and an ultralight mark a square, each grown by half its stroke.
+      const [box, round] = squareA ? [ea, eb] : [eb, ea];
       const covered =
-        a.c === "ultralight" || b.c === "ultralight"
-          ? Math.abs(a.x - b.x) < reach && Math.abs(a.y - b.y) < reach
-          : Math.hypot(a.x - b.x, a.y - b.y) < reach;
+        squareA && squareB
+          ? dx < ea + eb - 1e-6 && dy < ea + eb - 1e-6
+          : squareA || squareB
+            ? Math.hypot(Math.max(dx - box, 0), Math.max(dy - box, 0)) < round - 1e-6
+            : Math.hypot(dx, dy) < ea + eb - 1e-6;
       expect(covered, `${a.model} covers ${b.model}`).toBe(false);
     }
 }
