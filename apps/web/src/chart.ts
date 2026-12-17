@@ -19,14 +19,20 @@ export const CHART_SIZE = { width: 860, height: 470, left: 62, right: 24, top: 2
  * runs it over every page the web app builds, in `test/static-site.test.ts`. It is not part of the deploy gate.)
  *
  * Litres per pound is the reciprocal of grams per litre, so even L/lb steps would bunch on the light side; v29's
- * ladder widens as the values grow. Lines are slots, as in v29: slot i is the i-th line in whichever unit is showing,
- * and keeps the colour of the i-th metric line (`--y`, red for heavy to teal for light) in both units.
+ * ladder widens as the values grow. Lines are slots, as in v29: a slot holds one line in each unit, and keeps the
+ * colour of its metric line (`--y`, red for heavy to teal for light) in both units.
  */
 // Neighbouring lines stay at least 3 g/L apart in either list (x L/lb is `GRAMS_PER_POUND` / x in g/L).
-/** Grams per litre, densest first: v29's `G_RATES`. */
-export const METRIC_RATES = [60, 55, 50, 45, 40, 35, 30, 25, 20, 15] as const;
-/** Litres per pound, densest first: v29's `LB_RATES`. Metric has one more slot; in imperial it sits on the last line. */
+/** Grams per litre, densest first: v29's `G_RATES`, with 65 and 70 above them for the bags past 60 (D415). */
+export const METRIC_RATES = [70, 65, 60, 55, 50, 45, 40, 35, 30, 25, 20, 15] as const;
+/**
+ * Litres per pound, densest first: v29's `LB_RATES`, paired with the metric lines from 60 g/L down. 7 L/lb (64.8 g/L)
+ * already sits above every listed bag, so the 70 and 65 g/L slots have no imperial line and rest, hidden, on the
+ * first; the 15 g/L slot has none either and rests on the last.
+ */
 export const IMPERIAL_RATES = [7, 8, 9, 10, 11, 12, 15, 20, 30] as const;
+/** The slot of `IMPERIAL_RATES[0]`: the 60 g/L line's. */
+export const IMPERIAL_FROM_SLOT = 2;
 const X_STEP = 5;
 export const GRAMS_PER_POUND = 453.59237;
 const LB_STEP = 0.5;
@@ -171,11 +177,11 @@ export function chartGeometry(points: readonly Point[], height: number = CHART_S
       anchor: throughTop && !before ? "start" : "end",
     };
   };
-  const imperialGpl = IMPERIAL_RATES.map((lpl) => GRAMS_PER_POUND / lpl);
-  const lastImperial = imperialGpl[imperialGpl.length - 1] as number;
   const slots = METRIC_RATES.flatMap((rate, index): Slot[] => {
-    const lpl = IMPERIAL_RATES[index];
-    const imperialAt = imperialGpl[index] ?? lastImperial;
+    const lpl = IMPERIAL_RATES[index - IMPERIAL_FROM_SLOT];
+    const restsOn =
+      index < IMPERIAL_FROM_SLOT ? IMPERIAL_RATES[0] : (IMPERIAL_RATES[IMPERIAL_RATES.length - 1] as number);
+    const imperialAt = GRAMS_PER_POUND / (lpl ?? restsOn);
     const metric = line(rate, rate, `${rate}${NNBSP}g/L`);
     const imperial = lpl === undefined ? null : line(lpl, imperialAt, `${lpl}${NNBSP}L/lb`);
     // A slot with no line inside the plot in either unit is left out.
