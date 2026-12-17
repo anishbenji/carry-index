@@ -18,8 +18,14 @@
       "forecast": { "firstViewDrawings": ["drawings/**/*-front.svg", "drawings/**/*-side.svg"] }
     },
     "backpacks": {
-      "description": "Backpack category listing and its filter pages (ADR-0056)",
-      "pages": ["backpacks.html", "backpacks/uhmwpe.html", "backpacks/page/*.html", "backpacks/uhmwpe/page/*.html"],
+      "description": "Backpack listings and combined type listings (ADR-0056, ADR-0060)",
+      "pages": [
+        "slings.html",
+        "backpacks.html",
+        "backpacks/uhmwpe.html",
+        "backpacks/page/*.html",
+        "backpacks/uhmwpe/page/*.html"
+      ],
       "html": "40 kB",
       "failAt": 0.9,
       "fold": { "before": "<ol class=\"cards\"", "html": "14 kB" },

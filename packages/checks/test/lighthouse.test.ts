@@ -2441,6 +2441,15 @@ describe("pagesToMeasure", () => {
     const site = mkdtempSync(join(tmpdir(), "cj-journal-site-"));
     try {
       expect(pagesToMeasure(false, [], journalPost(site))).toEqual(LIGHTHOUSE_PAGES);
+      expect(pagesToMeasure(true, [], undefined, site)).toEqual(LIGHTHOUSE_PAGES);
+      writeFileSync(join(site, "slings.html"), "");
+      for (const live of [true, false])
+        expect(pagesToMeasure(live, [], undefined, site).at(-1)).toEqual({
+          name: "slings",
+          path: "/slings",
+          lead: "text",
+          listing: true,
+        });
       mkdirSync(join(site, "journal"));
       writeFileSync(join(site, "journal", "example-post.html"), "");
       const pages = pagesToMeasure(false, [], journalPost(site));
