@@ -3,6 +3,7 @@
 import type { PublicBuild, PublicModel } from "@cj/schema";
 import { For, Show } from "solid-js";
 import { ABOUT_PATH, COMPARE_FABRICS_PATH, FABRICS_PATH, fabricPath, GLOSSARY_PATH } from "./content-routes.ts";
+import { TYPE_SECTIONS, typePath } from "./directory.ts";
 import { NNBSP } from "./format.ts";
 import { LANDING_DESCRIPTION, landingLineup } from "./landing.ts";
 import { formatDate } from "./listing-view.ts";
@@ -174,7 +175,12 @@ function FabricDiagram(props: { index: number }) {
   );
 }
 
-export function HomePage(props: { models: readonly PublicModel[]; backpacks: boolean; latest?: Post | undefined }) {
+export function HomePage(props: {
+  models: readonly PublicModel[];
+  backpacks: boolean;
+  slings?: boolean;
+  latest?: Post | undefined;
+}) {
   return (
     <>
       <header class="hero">
@@ -199,6 +205,9 @@ export function HomePage(props: { models: readonly PublicModel[]; backpacks: boo
             <a class="primary" href={BACKPACKS_PATH}>
               Backpacks, lightest first
             </a>
+          </Show>
+          <Show when={props.slings}>
+            <a href={typePath(TYPE_SECTIONS.sling)}>Slings</a>
           </Show>
           <a href={BAGS_PATH}>All bags</a>
           <a href={FABRICS_PATH}>Fabric guide</a>

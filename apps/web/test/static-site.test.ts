@@ -34,6 +34,7 @@ import {
   segmentHits,
 } from "../src/chart.ts";
 import { pagePath } from "../src/content-routes.ts";
+import { TYPE_SECTIONS, typeIsLive } from "../src/directory.ts";
 import { drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
 import { bagAlignCss, DRAWINGS, drawingFile } from "../src/drawings.ts";
 import {
@@ -715,6 +716,24 @@ describe("staticSite", () => {
     expect(breaking, "pages that break a copy-check rule; run bun run copy-check locally").toBe(0);
     const unread = pages.filter((page) => readerText(sources.get(page) ?? "") === "").length;
     expect(unread, "pages copy-check could not read whole; run bun run copy-check locally").toBe(0);
+  }, 30_000);
+
+  it("links the live slings at /slings from the home page and every footer, and leaves their /bags heading plain", async () => {
+    const { sources, generate } = await started();
+    generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
+    const parse = (file: string) => new new Window().DOMParser().parseFromString(sources.get(file) ?? "", "text/html");
+    expect(typeIsLive(realCatalogue().models, TYPE_SECTIONS.sling)).toBe(true);
+    const home = parse("index.html");
+    expect(home.querySelector('.go a[href="/slings"]')?.textContent).toBe("Slings");
+    for (const file of ["index.html", "bags.html", "about.html", "fabrics/ultra.html"]) {
+      const doc = parse(file);
+      expect(doc.querySelectorAll('nav[aria-label="Footer"] a[href="/slings"]').length, file).toBe(1);
+      expect(doc.querySelectorAll('nav[aria-label="Site"] a[href="/slings"]').length, file).toBe(0);
+    }
+    const bags = parse("bags.html");
+    expect(bags.querySelector("#backpacks-h a")?.getAttribute("href")).toBe("/backpacks");
+    expect(bags.querySelector("#slings-h")?.textContent).toBe("Slings");
+    expect(bags.querySelector("#slings-h a")).toBeNull();
   }, 30_000);
 
   it("lists the live Graflyte bags on the Graflyte note, and points the UHMWPE note to the UHMWPE backpacks (D115)", async () => {
