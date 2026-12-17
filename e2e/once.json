@@ -1086,6 +1086,13 @@
   },
   {
     "file": "listing-content.spec.ts",
+    "title": "the fabric cards fill each row evenly: up to four in one row on a desktop, two a row from 520 px",
+    "tag": "once",
+    "reason": "Sets 800, 1280 and 1600 px viewports itself on the three backpack listings. The colour scheme changes no card widths or wrapping.",
+    "proof": "Run 17 Dec 2026 on origin/main: /uhmwpe-backpacks and /backpacks/uhmwpe at 1280 and 1600 px put two cards on the first row and leave 551 px of it empty, failing desktop-light."
+  },
+  {
+    "file": "listing-content.spec.ts",
     "title": "spec values stay unclipped at 320 px with 200% text size",
     "tag": "phone-light",
     "reason": "Sets 320x900 phone width only.",

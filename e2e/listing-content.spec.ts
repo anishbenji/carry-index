@@ -218,6 +218,37 @@ test("a card's spec grid has two columns on a phone and no empty cell at any wid
   }
 });
 
+test("the fabric cards fill each row evenly: up to four in one row on a desktop, two a row from 520 px", {
+  tag: "@once",
+}, async ({ page }) => {
+  for (const path of [LISTING, "/backpacks/uhmwpe", "/backpacks"]) {
+    await page.goto(path);
+    for (const width of [800, 1280, 1600]) {
+      await page.setViewportSize({ width, height: 900 });
+      const rows = await page.locator(".fabric-grid").evaluate((grid) => {
+        const byTop = new Map<number, DOMRect[]>();
+        for (const card of grid.children) {
+          const box = card.getBoundingClientRect();
+          byTop.set(Math.round(box.top), [...(byTop.get(Math.round(box.top)) ?? []), box]);
+        }
+        const gap = Number.parseFloat(getComputedStyle(grid).columnGap);
+        return [...byTop.values()].map((cards) => ({
+          cards: cards.length,
+          uncovered: grid.clientWidth - cards.reduce((sum, box) => sum + box.width, 0) - (cards.length - 1) * gap,
+          unequal: Math.max(...cards.map((box) => box.width)) - Math.min(...cards.map((box) => box.width)),
+        }));
+      });
+      const count = rows.reduce((sum, row) => sum + row.cards, 0);
+      const perRow = width < 1100 ? 2 : count <= 4 ? count : 3;
+      const name = `${path} at ${width} px`;
+      expect.soft(rows.map((row) => row.cards).slice(0, -1), name).toEqual(rows.slice(0, -1).map(() => perRow));
+      expect.soft(rows.at(-1)?.cards, name).toBeLessThanOrEqual(perRow);
+      expect.soft(Math.max(...rows.map((row) => Math.abs(row.uncovered))), `${name}: no empty track`).toBeLessThan(1.5);
+      expect.soft(Math.max(...rows.map((row) => row.unequal)), `${name}: equal widths in a row`).toBeLessThan(1.5);
+    }
+  }
+});
+
 test("spec values stay unclipped at 320 px with 200% text size", { tag: "@phone-light" }, async ({
   page,
   browserName,
