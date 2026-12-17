@@ -29,7 +29,7 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 - Taber wheel, load and end point for X-Pac, ECOPAK and ULTRA abrasion figures are not published.
 - No source found that measures laminate crinkle or noise.
 
-## Sources (110, numbered as on the page)
+## Sources (109, numbered as on the page)
 
 1. [ASTM D751-26 — coated fabrics (abstract)](https://store.astm.org/d0751-26.html)
 2. [BSI — BS EN ISO 12947-2:2016, Martindale specimen breakdown](https://knowledge.bsigroup.com/products/textiles-determination-of-the-abrasion-resistance-of-fabrics-by-the-martindale-method-determination-of-specimen-breakdown)
@@ -140,4 +140,3 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 107. [Backpacking Light — Arc'teryx Alpha SL 30 technical analysis](https://backpackinglight.com/advances-materials-manufacturing-ultralight-backpacks-arcteryx-alpha-sl-30-technical/) — 10 May 2025
 108. [Cotton Incorporated, Textile Yarns](https://cottonworks.com/wp-content/uploads/2017/11/Textile_Yarns.pdf)
 109. [US Department of Commerce, CS28-46, §15 and table 2](https://nvlpubs.nist.gov/nistpubs/Legacy/CS/cs28-46.pdf)
-110. [Halley Stevensons, waxed cotton care](https://halleystevensons.co.uk/how-to-care-for-waxed-cotto/)

@@ -56,7 +56,7 @@ Fabric weight per area. One oz/yd² is 33.9 g/m² [^7].
 
 ### Ounce weight {#g-ounce}
 
-The weight of a square yard of cloth in ounces. The label "10 oz duck" means 10 oz/yd² [^72].
+Fabric weight in ounces per square yard. "10 oz duck" can be a nominal weight [^72].
 
 ### Canvas {#g-canvas}
 
@@ -138,7 +138,7 @@ Breakdown by water. Ester-type PU is more vulnerable than ether-type; in lab tes
 
 ### Wax finish {#g-wax}
 
-A dressing worked into the cloth. You can renew it where the cotton feels dry [^73].
+A wax dressing worked into the cloth. See [canvas](/fabrics/canvas).
 
 ### DWR {#g-dwr}
 

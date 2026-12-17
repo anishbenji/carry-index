@@ -120,7 +120,7 @@ X-Pac, ECOPAK and ULTRA are rated at around 13.8 bar, above rain pressure *(make
 | **Woven and coated** | | | | | |
 | CORDURA 500D, PU (one shop's listing) | 240 | 100 / 80 N min (ISO 13937-2 trouser) | >300,000 rubs (Martindale 12 kPa) *(retailer)* | >1,000 mm (ISO 811) | [^43] |
 | Venom 3.9 oz UHMWPE, TPU | 130–132 | 86 / 125+ N (Elmendorf D1424) | 10,000+ rubs (Martindale D4966) | 3,000+ mm (AATCC 127) | [^26][^27] |
-| P400 Alchemy, waxed cotton | 530 | not published | not published | not published | [^58] |
+| P400 Alchemy, waxed cotton | 530 | — | — | — | [^58] |
 | **Laminated** | | | | | |
 | X-Pac VX21 | 210 | 108.5 / 76.5 N (method not stated) | 500 cycles ("ASTM 3884") | 13.8+ bar (method not stated) | [^4] |
 | X-Pac UX20 sT | 161 | 533 / 480 N (D2261 per Extremtextil) | not published | 13.8+ bar (method not stated) | [^2][^30] |
@@ -146,7 +146,7 @@ SectionHiker found woven nylon quieter than a laminate *(reviewer)* [^34]. On 5 
 
 ### Waxed canvas
 
-You can renew the wax where the bag creases [^59]. The cloth can be heavy. A square metre of Halley Stevensons P400 Alchemy weighs 530 g against 297 g for X-Pac VX42 [^58][^6]. [Canvas](/fabrics/canvas)
+A square metre of Halley Stevensons P400 Alchemy weighs 530 g against 297 g for X-Pac VX42 [^58][^6]. [Canvas](/fabrics/canvas)
 
 ### X-Pac and ECOPAK
 

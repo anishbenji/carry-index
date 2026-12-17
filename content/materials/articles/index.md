@@ -88,7 +88,7 @@ Weaves with long floats and fewer crossings wear faster. In one lab study, plain
 
 Fabric weight is grams per square metre (g/m², or gsm). US sheets use oz/yd²; one oz/yd² is 33.9 g/m² [^40].
 
-Duck comes by weight (10 oz/yd²) or number. Lower numbers mean heavier duck [^109].
+Duck is sold by weight or by number. In numbered duck, No. 8 is heavier than No. 10 [^109].
 
 For plain weave, a textile lecturer gives this formula for estimating weight, here in denier [^41]:
 
@@ -130,7 +130,7 @@ Silicone soaks into the weave instead of sitting on top, doesn't go sticky, and 
 
 ### Wax
 
-You can rub fresh wax into creases in cotton canvas [^110].
+Waxed cotton can be rewaxed. See [canvas](/fabrics/canvas).
 
 ### DWR and PFAS
 
