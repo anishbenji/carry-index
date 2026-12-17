@@ -326,7 +326,7 @@ export function Chart(props: { models: readonly PublicModel[]; backpacks?: boole
         {chart}
       </section>
       <Show when={!labels.length}>
-        <table>
+        <table class="chart-table">
           <caption>{caption}</caption>
           <thead>
             <tr>

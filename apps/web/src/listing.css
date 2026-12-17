@@ -192,6 +192,10 @@ tbody tr[hidden] {
   margin-top: 1.5rem;
   overflow-x: auto;
 }
+/* A model name with no break points would otherwise set the table's width and scroll the whole page on a phone. */
+.chart-table th[scope="row"] {
+  overflow-wrap: anywhere;
+}
 .chart {
   display: block;
   width: 100%;

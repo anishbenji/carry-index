@@ -4,6 +4,7 @@ import {
   CHART_SIZE,
   chartGeometry,
   chartLayout,
+  chartName,
   chartPoints,
   chartSlotCss,
   GRAMS_PER_POUND,
@@ -193,6 +194,12 @@ describe("chartLayout near distinct dots", () => {
       ]),
     );
     expectClearLeaders(layout);
+  });
+});
+
+describe("chartName", () => {
+  it("keeps the model's own name for a slug that matches an inherited object property", () => {
+    expect(chartName({ slug: "constructor", name: "Pack 1" })).toBe("Pack 1");
   });
 });
 

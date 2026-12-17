@@ -14,11 +14,10 @@ export const CHART_SIZE = { width: 860, height: 470, left: 62, right: 24, top: 2
  * Chart names that differ from the model's name, by model id. The owner's choice: the chart names no maker, so a
  * generic model name needs its maker here; the page heading, cards and table already show the maker beside it.
  */
-const CHART_NAMES: Readonly<Record<string, string>> = {
-  "almond-oak-25l-v2": "Almond Oak Travel Backpack V2",
-};
+const CHART_NAMES: ReadonlyMap<string, string> = new Map([["almond-oak-25l-v2", "Almond Oak Travel Backpack V2"]]);
 
-export const chartName = (model: Pick<PublicModel, "slug" | "name">): string => CHART_NAMES[model.slug] ?? model.name;
+export const chartName = (model: Pick<PublicModel, "slug" | "name">): string =>
+  CHART_NAMES.get(model.slug) ?? model.name;
 
 /*
  * The density lines' reference values. Every reference value a reader sees on a chart (gridlines, tick labels and the
