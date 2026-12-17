@@ -1,6 +1,11 @@
 import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 import { afterEach, describe, expect, it } from "vitest";
-import { evaluateEachFileSizes, evaluateEdgeSizes } from "../src/edge.ts";
+import {
+  BROTLI_EDGE_MARGIN_BYTES,
+  evaluateAssetCoverage,
+  evaluateEachFileSizes,
+  evaluateEdgeSizes,
+} from "../src/edge.ts";
 import { makeTree } from "./helpers.ts";
 
 let cleanups: Array<() => void> = [];
@@ -118,5 +123,159 @@ describe("evaluateEachFileSizes", () => {
     const t = makeTree({ "package.json": JSON.stringify({ "size-limit": [] }) });
     cleanups.push(t.cleanup);
     expect(evaluateEachFileSizes(t.root)).toEqual({ ok: true, lines: ["each-file size: no rows"] });
+  });
+});
+
+describe("Brotli edge safety margin", () => {
+  let seed = 7;
+  const brotliHeavier = Array.from({ length: 3000 }, () => {
+    seed = (seed * 1103515245 + 12345) % 2 ** 31;
+    return "abcdefghijklmnop"[seed % 16];
+  }).join("");
+  const rawGzip = Math.max(gzipSync(brotliHeavier, { level: 8 }).length, gzipSync(brotliHeavier, { level: 9 }).length);
+  const rawBrotli4 = brotliCompressSync(brotliHeavier, { params: { [constants.BROTLI_PARAM_QUALITY]: 4 } }).length;
+  const rawBrotli = Math.max(
+    rawBrotli4,
+    brotliCompressSync(brotliHeavier, { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } }).length,
+  );
+
+  it("holds evaluateEdgeSizes to Brotli plus the per-file edge margin and fails a missing glob in a multi-glob row", () => {
+    expect(BROTLI_EDGE_MARGIN_BYTES).toBeGreaterThanOrEqual(92);
+    expect(rawBrotli4).toBeGreaterThan(rawGzip);
+
+    const single = (limit: number) => {
+      const t = makeTree({
+        "package.json": JSON.stringify({
+          "size-limit": [{ path: "apps/web/dist/client.sheets/large-list.css", brotli: true, limit: `${limit} B` }],
+        }),
+        "apps/web/dist/client.sheets/large-list.css": brotliHeavier,
+      });
+      cleanups.push(t.cleanup);
+      return t.root;
+    };
+
+    const withMargin = rawBrotli4 + BROTLI_EDGE_MARGIN_BYTES;
+    expect(evaluateEdgeSizes(single(withMargin)).ok).toBe(true);
+    const over = evaluateEdgeSizes(single(withMargin - 1));
+    expect(over.ok).toBe(false);
+    expect(over.lines.join("\n")).toContain(`+${BROTLI_EDGE_MARGIN_BYTES} B margin`);
+
+    const pair = (limit: number) => {
+      const t = makeTree({
+        "package.json": JSON.stringify({
+          "size-limit": [
+            {
+              path: ["apps/web/dist/client/assets/a.js", "apps/web/dist/client/assets/b.js"],
+              brotli: true,
+              limit: `${limit} B`,
+            },
+          ],
+        }),
+        "apps/web/dist/client/assets/a.js": brotliHeavier,
+        "apps/web/dist/client/assets/b.js": brotliHeavier,
+      });
+      cleanups.push(t.cleanup);
+      return t.root;
+    };
+
+    expect(evaluateEdgeSizes(pair(2 * withMargin)).ok).toBe(true);
+    expect(evaluateEdgeSizes(pair(2 * withMargin - 1)).ok).toBe(false);
+
+    const missingSecond = makeTree({
+      "package.json": JSON.stringify({
+        "size-limit": [
+          {
+            path: ["apps/web/dist/client/assets/a.js", "apps/web/dist/client/assets/missing-*.js"],
+            brotli: true,
+            limit: "1 MB",
+          },
+        ],
+      }),
+      "apps/web/dist/client/assets/a.js": brotliHeavier,
+    });
+    cleanups.push(missingSecond.cleanup);
+    const missing = evaluateEdgeSizes(missingSecond.root);
+    expect(missing.ok).toBe(false);
+    expect(missing.lines.join("\n")).toContain("apps/web/dist/client/assets/missing-*.js matches no file");
+  });
+
+  it("holds evaluateEachFileSizes to Brotli plus the edge margin", () => {
+    expect(rawBrotli).toBeGreaterThan(rawGzip);
+    const tree = (limit: number) => {
+      const t = makeTree({
+        "package.json": JSON.stringify({
+          "size-limit": [],
+          "size-limit-each-file": [
+            { name: "each", path: "apps/web/dist/client/drawings/**/*.svg", limit: `${limit} B` },
+          ],
+        }),
+        "apps/web/dist/client/drawings/a/a.svg": brotliHeavier,
+      });
+      cleanups.push(t.cleanup);
+      return t.root;
+    };
+    const withMargin = rawBrotli + BROTLI_EDGE_MARGIN_BYTES;
+    expect(evaluateEachFileSizes(tree(withMargin)).ok).toBe(true);
+    expect(evaluateEachFileSizes(tree(withMargin - 1)).ok).toBe(false);
+  });
+});
+
+describe("evaluateAssetCoverage", () => {
+  it("passes when every built stylesheet and script is covered in both gzip and Brotli", () => {
+    const t = makeTree({
+      "package.json": JSON.stringify({
+        "size-limit": [
+          { path: "apps/web/dist/client.sheets/large-list.css", gzip: true, limit: "10 kB" },
+          { path: "apps/web/dist/client.sheets/large-list.css", brotli: true, limit: "10 kB" },
+          {
+            path: ["apps/web/dist/client/assets/listing-controls-*.js", "apps/web/dist/client/assets/large-list-*.js"],
+            gzip: true,
+            limit: "14 kB",
+          },
+          {
+            path: ["apps/web/dist/client/assets/listing-controls-*.js", "apps/web/dist/client/assets/large-list-*.js"],
+            brotli: true,
+            limit: "14 kB",
+          },
+        ],
+        "size-limit-each-file": [{ path: "apps/web/dist/client.sheets/slings.css", limit: "10 kB" }],
+      }),
+      "apps/web/dist/client.sheets/large-list.css": "body{}",
+      "apps/web/dist/client.sheets/slings.css": "body{}",
+      "apps/web/dist/client/assets/listing-controls-12345678.js": "export const a=1;",
+      "apps/web/dist/client/assets/large-list-12345678.js": "export const b=2;",
+    });
+    cleanups.push(t.cleanup);
+    const result = evaluateAssetCoverage(t.root);
+    expect(result.ok).toBe(true);
+    expect(result.lines.join("\n")).toContain("4 built stylesheet(s) and script(s) covered");
+  });
+
+  it("fails naming any built stylesheet or script left out of gzip or Brotli checks", () => {
+    const t = makeTree({
+      "package.json": JSON.stringify({
+        "size-limit": [
+          { path: "apps/web/dist/client.sheets/listing.css", gzip: true, limit: "10 kB" },
+          { path: "apps/web/dist/client.sheets/listing.css", brotli: true, limit: "10 kB" },
+          { path: "apps/web/dist/client.sheets/slings.css", gzip: true, limit: "10 kB" },
+        ],
+      }),
+      "apps/web/dist/client.sheets/listing.css": "body{}",
+      "apps/web/dist/client.sheets/large-list.css": "body{}",
+      "apps/web/dist/client.sheets/slings.css": "body{}",
+      "apps/web/dist/client/assets/large-list-12345678.js": "export const b=2;",
+    });
+    cleanups.push(t.cleanup);
+    const result = evaluateAssetCoverage(t.root);
+    expect(result.ok).toBe(false);
+    const out = result.lines.join("\n");
+    expect(out).toContain(
+      "apps/web/dist/client.sheets/large-list.css: not covered by size-limit (gzip and Brotli): FAIL",
+    );
+    expect(out).toContain("apps/web/dist/client.sheets/slings.css: not covered by size-limit (Brotli): FAIL");
+    expect(out).toContain(
+      "apps/web/dist/client/assets/large-list-12345678.js: not covered by size-limit (gzip and Brotli): FAIL",
+    );
+    expect(out).not.toContain("apps/web/dist/client.sheets/listing.css");
   });
 });

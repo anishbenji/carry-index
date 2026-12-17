@@ -3,6 +3,7 @@ import { join, matchesGlob, posix } from "node:path";
 import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 import type { RouteBudgets, RouteType } from "../../deploy/src/route-budgets.ts";
 import { parseRouteBudgets, ROUTE_BUDGETS_FILE } from "../../deploy/src/route-budgets.ts";
+import { BROTLI_EDGE_MARGIN_BYTES } from "./edge.ts";
 import { listFiles } from "./files.ts";
 
 /**
@@ -26,14 +27,17 @@ export interface RouteResult {
 
 /**
  * The size of `bytes` at the larger of size-limit's level and the edge's, per encoding: gzip 9 and 8, Brotli 11 and 4
- * (Cloudflare recompresses at gzip 8 or Brotli 4, see edge.ts). Either may be the larger, so both are taken.
+ * (Cloudflare recompresses at gzip 8 or Brotli 4, see edge.ts), plus `BROTLI_EDGE_MARGIN_BYTES` on Brotli so local
+ * checks do not pass a page that exceeds its budget on Cloudflare's live edge. Either level may be the larger, so both
+ * are taken.
  */
 export function compressed(bytes: Uint8Array | string): Compressed {
   const brotli = (quality: number) =>
     brotliCompressSync(bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: quality } }).length;
   return {
     gzip: Math.max(gzipSync(bytes, { level: 9 }).length, gzipSync(bytes, { level: 8 }).length),
-    brotli: Math.max(brotli(11), brotli(4)),
+    // Cloudflare serves Brotli 30-92 B larger than local node:zlib quality-4 output; see BROTLI_EDGE_MARGIN_BYTES.
+    brotli: Math.max(brotli(11), brotli(4)) + BROTLI_EDGE_MARGIN_BYTES,
   };
 }
 
