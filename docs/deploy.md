@@ -637,12 +637,10 @@ request holds nothing else, and needs:
    request.
 3. **The live version, noted before merging.** Write down the ID of the version that is live and known to be good, and
    the Worker's routes and custom domains.
-4. **A revert, ready before merging.** If the deploy goes wrong, merge the revert before the next `deploy-public` run
-   (a push to `main`, or the daily run at 04:17 UTC). A rollback by hand lasts only until that run, which deploys `main`
-   again ("When nothing changed", above), so if the revert is late, the owner disables the `deploy-public` workflow until
-   it is ready, then enables it again and merges. If the site can wait, the revert alone brings back the earlier
-   Wrangler's build. Neither a revert nor a rollback undoes a changed script setting, route or domain: put those right
-   by hand ("When a deploy fails", below).
+4. **A revert, ready before merging.** If the site can wait, merging the revert brings back the earlier
+   Wrangler's build. For an immediate [rollback by hand](#rolling-the-public-worker-back-by-hand), keep
+   `deploy-public` disabled through the merge and follow the restart steps below. Check script settings, routes
+   and domains separately and correct any changes by hand.
 5. **A last look.** Afterwards, the expected version serves 100% of the traffic, the routes and domains are as noted,
    and preview URLs are off.
 
@@ -756,28 +754,39 @@ wait for any running or queued deploys to finish before changing traffic. A new 
    ./node_modules/.bin/wrangler deployments status --name carry-journal
    ```
 
-3. The first command below sends all traffic to that existing version immediately. Confirm the status shows
-   that UUID alone at 100%. Check the routes, custom domains and script settings in Cloudflare, including
-   preview URLs off. A version rollback leaves these settings in place.
+3. Roll back to the verified UUID and confirm the prompt for `carry-journal`. Use `rollback` because
+   `versions deploy` can also sync script settings from a local config. Confirm the status shows only the
+   restored UUID at 100%. Check routes, custom domains and script settings separately, including preview URLs off.
 
    ```sh
-   ./node_modules/.bin/wrangler versions deploy --name carry-journal --version-id "$version_id" --percentage 100
+   ./node_modules/.bin/wrangler rollback "$version_id" --name carry-journal
    ./node_modules/.bin/wrangler deployments status --name carry-journal
    ```
 
-4. In a clean checkout of **the restored release's commit**, build its pages and run the live checks with
-   Chrome available. Check each command succeeds. A mismatch means the rollback is still unconfirmed.
+4. Use the original `public-site` artifact from the restored release's `deploy-public` run (kept for three
+   days). An old build can fail the `security.txt` expiry check. In a clean checkout of the restored commit,
+   with GitHub CLI signed in and Chrome available, substitute the run ID from the Actions URL. Check each
+   command succeeds.
 
    ```sh
+   run_id='<restored release run ID>'
+   artifact=$(mktemp -d)
+   gh run download "$run_id" --name public-site --dir "$artifact"
    bun install --frozen-lockfile --ignore-scripts
-   bun run build
-   node packages/checks/src/cli/live-size.ts apps/web/dist/client
+   node packages/checks/src/cli/live-size.ts "$artifact/public-site"
    bun run photo-check
-   bun run lighthouse --warn-speed-budgets live --base-url https://carryjournal.com --built apps/web/dist/client
+   bun run lighthouse --warn-speed-budgets live --base-url https://carryjournal.com --built "$artifact/public-site"
    ```
 
-Keep deploys disabled until a fix or revert is ready. Re-enable the workflow just before merging the correction
-and confirm the new push passes CI and deploys.
+   If the artifact has expired, repeat `deployments status` and confirm the verified UUID alone has 100%.
+   On carryjournal.com, check the pages affected by the bad release against the restored commit. Look for
+   specific text or images unique to that release and confirm the regression is gone. This is a spot check.
+   If the UUID, page content or any live check disagrees, keep deploys disabled and investigate.
+
+Keep `deploy-public` disabled until the fix or revert **is at the tip of main** and its push CI has passed.
+A scheduled run could otherwise restore the bad commit, which already passed CI. Re-enable the workflow, then
+choose **Actions → deploy-public → Run workflow** on `main` with **apply_triggers** off. Confirm the run uses
+the corrected SHA and passes the gate and live checks.
 
 ## When a deploy fails
 
@@ -796,6 +805,17 @@ deleted with it at the end of the job: no workflow uploads, caches or prints it 
 paths, build and run the same `check` on your own machine (`bun run build`, then
 `node packages/deploy/src/bin.ts check apps/web/dist/client`); there the file is in the system temp folder.
 Only `_headers`, `_redirects` and the site folder itself (`.`) are printed by name.
+
+**Cloudflare API error 10013 during promotion (#246).** The cause is unconfirmed. Before any retry, check
+[Cloudflare Status](https://www.cloudflarestatus.com/) for Workers incidents. Use `deployments status` and
+`versions view` as [above](#rolling-the-public-worker-back-by-hand) to check traffic and inspect the uploaded
+UUID from the gate's `wrangler versions deploy` line, including its tag and bindings.
+
+- If the previous good version still serves 100% and the upload checks out, re-run the current `main` deploy
+  once Cloudflare is healthy. If the error recurs or the state is unclear, stop and investigate.
+- If the new version serves 100% and passes the live checks, leave it in place. If it is serving a confirmed
+  regression, [roll back](#rolling-the-public-worker-back-by-hand). An error code alone cannot establish which
+  version is live.
 
 **Re-running.** Where a row below says re-run: re-run only the newest `deploy-public` run; otherwise run the
 workflow again from `main` (**Actions → deploy-public → Run workflow**, on `main`). A re-run keeps its run's

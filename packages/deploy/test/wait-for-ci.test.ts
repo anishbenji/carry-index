@@ -1,5 +1,9 @@
+import { spawnSync } from "node:child_process";
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { waitForCi } from "../src/wait-for-ci.ts";
+import { REPO_ROOT, tempDir } from "./helpers.ts";
 
 const SHA = "a".repeat(40);
 const REPO = "synthetic-owner/synthetic-repo";
@@ -30,6 +34,11 @@ describe("deploy-public waits for push CI", () => {
     );
   });
 
+  test.each(["main", "refs/heads/main"])("accepts a CI path with ref suffix @%s", async (ref) => {
+    const get = async () => listing({ ...SUCCESS, path: `${SUCCESS.path}@${ref}` });
+    await expect(waitForCi(REPO, SHA, get)).resolves.toBe(42);
+  });
+
   test("waits through delayed listing, queueing and execution", async () => {
     const get = vi
       .fn(async () => listing(SUCCESS))
@@ -57,6 +66,7 @@ describe("deploy-public waits for push CI", () => {
     listing({ ...SUCCESS, head_branch: "other" }),
     listing({ ...SUCCESS, event: "pull_request" }),
     listing({ ...SUCCESS, path: ".github/workflows/other.yml" }),
+    listing({ ...SUCCESS, path: ".github/workflows/other.yml@main" }),
     listing(SUCCESS, { ...SUCCESS, id: 43, conclusion: "failure" }),
     { total_count: 2, workflow_runs: [SUCCESS] },
     {},
@@ -98,5 +108,34 @@ describe("deploy-public waits for push CI", () => {
     const get = vi.fn(async () => listing(SUCCESS));
     for (const sha of ["", SHA.slice(0, 8)]) await expect(waitForCi(REPO, sha, get)).rejects.toThrow("GITHUB_SHA");
     expect(get).not.toHaveBeenCalled();
+  });
+});
+
+describe("public CI wait logs", () => {
+  test.each([
+    ["echo synthetic-detail >&2; exit 1", "GitHub CI request failed"],
+    ["echo synthetic-detail", "invalid JSON from GitHub"],
+    [
+      `echo '${JSON.stringify(listing({ ...SUCCESS, conclusion: "synthetic-detail" }))}'`,
+      `CI run 42 for ${SHA} concluded unknown`,
+    ],
+    [
+      `echo '${JSON.stringify(listing({ ...SUCCESS, conclusion: "cancelled" }))}'`,
+      `CI run 42 for ${SHA} concluded cancelled`,
+    ],
+  ])("prints only the safe diagnostic for %s", (command, message) => {
+    const dir = tempDir();
+    try {
+      writeFileSync(join(dir.root, "gh"), `#!/bin/sh\n${command}\n`, { mode: 0o755 });
+      const result = spawnSync(process.execPath, [join(REPO_ROOT, "packages/deploy/src/wait-for-ci.ts")], {
+        env: { PATH: dir.root, GITHUB_REPOSITORY: REPO, GITHUB_SHA: SHA },
+        encoding: "utf8",
+      });
+      expect(result.status).toBe(1);
+      expect(result.stdout).toBe("");
+      expect(result.stderr).toBe(`deploy-public: ${message}\n`);
+    } finally {
+      dir.cleanup();
+    }
   });
 });
