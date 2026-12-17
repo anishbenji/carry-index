@@ -6,34 +6,6 @@ test.use({ launchOptions: { args: ["--font-render-hinting=none"] } });
 
 const LISTING = "/uhmwpe-backpacks";
 
-test("jumping to the filters on a 390 px phone keeps them in place once the chart lays out", {
-  tag: "@phone-light",
-}, async ({ page }) => {
-  // Safari's viewport on a 390 x 844 phone with its bars showing. Chromium lays out a skipped section once it is
-  // within about one and a half viewports, so a taller viewport can reach #map before the jump and test nothing.
-  await page.setViewportSize({ width: 390, height: 664 });
-  await page.goto(LISTING, { waitUntil: "load" });
-  await inArchivo(page);
-  const filters = page.locator(".listing-controls");
-  await page.locator('.jump a[href="#packs"]').click({ trial: true });
-  expect(await laidOut(page, "#map"), "#map is skipped at first").toBe(false);
-  const { beforeY, chart } = await filters.evaluate((el) => {
-    document.querySelector<HTMLElement>('.jump a[href="#packs"]')?.click();
-    const map = document.querySelector("#map");
-    return {
-      beforeY: el.getBoundingClientRect().top + window.scrollY,
-      chart: map && getComputedStyle(map).contentVisibility,
-    };
-  });
-  expect(chart, "the jump turns #map's skipping off").toBe("visible");
-  await expect(page).toHaveURL(/#packs$/);
-  await page.locator("#map").scrollIntoViewIfNeeded();
-  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-  expect(await laidOut(page, "#map")).toBe(true);
-  const afterY = await filters.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
-  expect(Math.abs(afterY - beforeY)).toBeLessThanOrEqual(1);
-});
-
 // Archivo is font-display: optional; warm it so reserved heights match webfont metrics, not fallback.
 const inArchivo = (page: Page) =>
   page.evaluate(async () => {
@@ -305,59 +277,5 @@ for (const width of [390, 700, 1100, 1280]) {
     await expect(page).toHaveURL(/#about$/);
     expect(await headingSettles(page, "#about")).toBe("settled");
     expect(await laidOut(page, ".table-scroll"), ".table-scroll is laid out by the jump").toBe(true);
-  });
-}
-
-// Each side of every band where #map's reserve changes (listing.css), and common screens.
-const MAP_WIDTHS = {
-  phones: {
-    tag: "@phone-light",
-    widths: [320, 340, 359, 360, 363, 364, 375, 376, 377, 384, 390, 393, 402, 412, 414, 420, 421, 428, 430, 440],
-  },
-  "wider screens": { tag: "@once", widths: [600, 617, 618, 700, 768, 900, 1000, 1035, 1036, 1100, 1180, 1280, 1440] },
-} as const;
-
-for (const [where, { tag, widths }] of Object.entries(MAP_WIDTHS)) {
-  test(`#map's reserved height stays within 3 px of its drawn height on ${where}`, { tag }, async ({ page }) => {
-    const off: string[] = [];
-    for (const units of ["metric", "imperial"] as const) {
-      for (const path of [LISTING, "/backpacks"]) {
-        await page.setViewportSize({ width: widths[0], height: 900 });
-        await page.goto(path, { waitUntil: "load" });
-        if (units === "imperial") {
-          await page.evaluate(() => localStorage.setItem("cj-units", "imperial"));
-          await page.goto(path, { waitUntil: "load" });
-        }
-        expect(await page.locator("html").getAttribute("data-units")).toBe(units === "imperial" ? "imperial" : null);
-        await inArchivo(page);
-
-        for (const width of widths) {
-          await page.setViewportSize({ width, height: 900 });
-          const { contentVisibility, reserved, drawn } = await page.evaluate(() => {
-            const map = document.querySelector<HTMLElement>("#map");
-            if (!map) throw new Error("Missing #map");
-            const style = getComputedStyle(map);
-            const contentVisibility = style.contentVisibility;
-            const match = /([0-9.]+)px/.exec(style.containIntrinsicBlockSize);
-            if (!match) throw new Error(`Unexpected contain-intrinsic-block-size: ${style.containIntrinsicBlockSize}`);
-            const reserved = Number.parseFloat(match[1] ?? "0");
-            map.style.contentVisibility = "visible";
-            const chrome =
-              Number.parseFloat(style.paddingTop) +
-              Number.parseFloat(style.paddingBottom) +
-              Number.parseFloat(style.borderTopWidth) +
-              Number.parseFloat(style.borderBottomWidth);
-            const drawn = map.getBoundingClientRect().height - chrome;
-            map.style.removeProperty("content-visibility");
-            return { contentVisibility, reserved, drawn };
-          });
-          expect(contentVisibility, `${path} (${units}) at ${width} px`).toBe("auto");
-          if (Math.abs(drawn - reserved) > 3) {
-            off.push(`${path} (${units}) at ${width} px: reserved ${reserved} px, drawn ${drawn.toFixed(1)} px`);
-          }
-        }
-      }
-    }
-    expect(off, "#map height differences beyond 3 px").toEqual([]);
   });
 }

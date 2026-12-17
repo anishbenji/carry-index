@@ -215,19 +215,11 @@ export function chartGeometry(points: readonly Point[], height: number = CHART_S
  * rules rotate each line by `--a-m`, or `--ai` under `:root[data-units="imperial"]`, and transition between them. The
  * site's Content Security Policy allows no inline `style` attribute, so the build appends these rules to the listing
  * stylesheet, which is inlined and hashed (`listingStylesheet`).
- *
- * A chart grown past `CHART_SIZE.height` to fit its names also tells `#map` how much taller its viewBox is (`--cx`, a
- * number, as the section's reserved height scales it by the chart's drawn width: listing.css). A scoped chart always
- * says, as it may follow a taller one.
  */
-export function chartSlotCss(geometry: Pick<ChartGeometry, "slots" | "height">, scope = ".chart"): string {
-  const extra = geometry.height - CHART_SIZE.height;
-  return [
-    ...geometry.slots.map(
-      (slot) => `${scope} .s${slot.index}{--a-m:${slot.angle.metric}deg;--ai:${slot.angle.imperial}deg}`,
-    ),
-    ...(extra > 0 || scope !== ".chart" ? [`#map:has(${scope}){--cx:${extra}}`] : []),
-  ].join("\n");
+export function chartSlotCss(geometry: Pick<ChartGeometry, "slots">, scope = ".chart"): string {
+  return geometry.slots
+    .map((slot) => `${scope} .s${slot.index}{--a-m:${slot.angle.metric}deg;--ai:${slot.angle.imperial}deg}`)
+    .join("\n");
 }
 
 /**

@@ -253,7 +253,6 @@ const visibleRayLabels = (page: Page) =>
       texts.filter((t) => getComputedStyle(t).opacity === "1").map((t) => t.textContent?.trim() ?? ""),
     );
 
-// #map uses content-visibility: auto; scroll it into view and wait a frame so transitions start.
 async function showChart(page: Page): Promise<void> {
   await page.locator("#map").scrollIntoViewIfNeeded();
   await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
