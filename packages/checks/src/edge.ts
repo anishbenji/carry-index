@@ -19,7 +19,7 @@ const BROTLI_QUALITY = 4;
 export const BROTLI_EDGE_MARGIN_BYTES = 100;
 
 const BUILT_SHEETS_DIR = "apps/web/dist/client.sheets";
-const BUILT_ASSETS_DIR = "apps/web/dist/client/assets";
+const BUILT_CLIENT_DIR = "apps/web/dist/client";
 
 export interface EdgeResult {
   ok: boolean;
@@ -157,9 +157,9 @@ export function evaluateEachFileSizes(root: string): EdgeResult {
 }
 
 /**
- * Ensures every built stylesheet in `apps/web/dist/client.sheets` and every built script in
- * `apps/web/dist/client/assets` is covered in both gzip and Brotli by root `package.json` `size-limit` or
- * `size-limit-each-file` rows, so a new sheet or chunk cannot slip past `bun run size` unmeasured.
+ * Ensures every built stylesheet in `apps/web/dist/client.sheets` and every stylesheet or script anywhere under
+ * `apps/web/dist/client` is covered in both gzip and Brotli by root `package.json` `size-limit` or
+ * `size-limit-each-file` rows, so a new sheet or script cannot slip past `bun run size` unmeasured.
  */
 export function evaluateAssetCoverage(root: string): EdgeResult {
   const pkg: unknown = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
@@ -205,7 +205,7 @@ export function evaluateAssetCoverage(root: string): EdgeResult {
   }
   const built = [
     ...listFiles(root, BUILT_SHEETS_DIR, (name) => name.endsWith(".css")),
-    ...listFiles(root, BUILT_ASSETS_DIR, (name) => /\.m?js$/.test(name)),
+    ...listFiles(root, BUILT_CLIENT_DIR, (name) => /\.(?:css|m?js)$/.test(name)),
   ];
   const lines: string[] = [];
   let ok = true;

@@ -278,4 +278,43 @@ describe("evaluateAssetCoverage", () => {
     );
     expect(out).not.toContain("apps/web/dist/client.sheets/listing.css");
   });
+
+  it("fails on a stylesheet emitted into apps/web/dist/client/assets/", () => {
+    const t = makeTree({
+      "package.json": JSON.stringify({
+        "size-limit": [
+          { path: "apps/web/dist/client.sheets/shared.css", gzip: true, limit: "10 kB" },
+          { path: "apps/web/dist/client.sheets/shared.css", brotli: true, limit: "10 kB" },
+        ],
+      }),
+      "apps/web/dist/client.sheets/shared.css": "body{}",
+      "apps/web/dist/client/assets/extra-12345678.css": "body{}",
+    });
+    cleanups.push(t.cleanup);
+    const result = evaluateAssetCoverage(t.root);
+    expect(result.ok).toBe(false);
+    expect(result.lines.join("\n")).toContain(
+      "apps/web/dist/client/assets/extra-12345678.css: not covered by size-limit (gzip and Brotli): FAIL",
+    );
+  });
+
+  it("fails on a script placed anywhere under apps/web/dist/client/ outside assets/", () => {
+    const t = makeTree({
+      "package.json": JSON.stringify({
+        "size-limit": [
+          { path: "apps/web/dist/client/assets/controls-*.js", gzip: true, limit: "7 kB" },
+          { path: "apps/web/dist/client/assets/controls-*.js", brotli: true, limit: "7 kB" },
+        ],
+      }),
+      "apps/web/dist/client/assets/controls-12345678.js": "export const a=1;",
+      "apps/web/dist/client/sw.js": "self.addEventListener('fetch',()=>{});",
+      "apps/web/dist/client/nested/helper.mjs": "export const b=2;",
+    });
+    cleanups.push(t.cleanup);
+    const result = evaluateAssetCoverage(t.root);
+    expect(result.ok).toBe(false);
+    const out = result.lines.join("\n");
+    expect(out).toContain("apps/web/dist/client/sw.js: not covered by size-limit (gzip and Brotli): FAIL");
+    expect(out).toContain("apps/web/dist/client/nested/helper.mjs: not covered by size-limit (gzip and Brotli): FAIL");
+  });
 });
