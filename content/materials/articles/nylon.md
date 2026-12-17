@@ -89,7 +89,7 @@ ULA sells most of its packs in both fabrics. A commenter on ULA's post gives the
 
 ### Feel
 
-AJT CORDURA feels like canvas, collects a little dust and lint in its pile, and looks casual. Ballistic is smooth and glossy [^17]. A PU back coat stiffens either slightly [^15]. Both are far quieter than a laminate; one reviewer calls ULTRA "not silent like soft nylon" [^52], and an X-Pac pack review mentions the fabric being a bit noisy at first [^53].
+AJT CORDURA feels like [canvas](/fabrics/canvas), collects a little dust and lint in its pile, and looks casual. Ballistic is smooth and glossy [^17]. A PU back coat stiffens either slightly [^15]. Both are far quieter than a laminate; one reviewer calls ULTRA "not silent like soft nylon" [^52], and an X-Pac pack review mentions the fabric being a bit noisy at first [^53].
 
 ### Wet
 

@@ -1,13 +1,17 @@
+import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import type { RayLine } from "../src/chart.ts";
+import type { RayLine, Segment } from "../src/chart.ts";
 import {
   CHART_SIZE,
+  captionBox,
   chartGeometry,
   chartLayout,
   chartName,
   chartPoints,
   chartSlotCss,
+  dotBox,
   GRAMS_PER_POUND,
+  hit,
   IMPERIAL_FROM_SLOT,
   IMPERIAL_RATES,
   leaderLine,
@@ -15,6 +19,7 @@ import {
   modelDots,
   placeNames,
   rangeBars,
+  segmentHits,
 } from "../src/chart.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
@@ -194,6 +199,258 @@ describe("chartLayout near distinct dots", () => {
       ]),
     );
     expectClearLeaders(layout);
+  });
+});
+
+/**
+ * A crowded band: 32 bags at real listing points (litres, grams of each build), under synthetic slugs and synthetic
+ * names of the same width class letter by letter, so the placement sees what the real listing gave it. The last
+ * column marks the six bags beyond the 26 the usual passes already place; with all 32, every usual pass fails.
+ */
+const CROWDED_BAND: [name: string, slug: string, builds: [number, number][], added: boolean][] = [
+  ["mamaaaam Baaaaaaa Baa", "bag-08", [[22, 700]], false],
+  [
+    "Baaaaaaaaa B Baa",
+    "bag-00",
+    [
+      [25, 720],
+      [25, 720],
+    ],
+    true,
+  ],
+  ["maa Baa", "bag-01", [[26, 1550]], true],
+  ["Blaa Baaa B", "bag-02", [[16, 960]], false],
+  ["Blaa Baaa Baa B Baa", "bag-03", [[20, 1120]], false],
+  ["Blaa Baaa Baa B Baa", "bag-04", [[24, 1170]], false],
+  ["Baaaal Baaa B Baa", "bag-05", [[28, 1480]], false],
+  ["Baaaal Baaa B Baa", "bag-06", [[35, 1610]], false],
+  ["Blmaaa Baa Baaaal Baaaaaaa Ba", "bag-07", [[25, 975]], false],
+  ["Baaaaa Baa Baaaa Baa", "bag-09", [[31, 1940]], false],
+  ["Baaa Blaa", "bag-10", [[22, 1180]], false],
+  ["Baaa Blaa", "bag-11", [[28, 1440]], false],
+  [
+    "Baaa Blaa",
+    "bag-12",
+    [
+      [27, 1150],
+      [27, 1190],
+    ],
+    false,
+  ],
+  [
+    "Baaa Blaa",
+    "bag-13",
+    [
+      [33, 1390],
+      [33, 1440],
+    ],
+    false,
+  ],
+  [
+    "Baaaaaa",
+    "bag-15",
+    [
+      [22, 1332],
+      [22, 1503],
+    ],
+    true,
+  ],
+  ["malaa Blaaaaa Baaaaa Baa", "bag-14", [[30, 520]], false],
+  ["Blala Baaaal Baa Baa", "bag-16", [[26, 1459]], false],
+  ["Baaa Baa", "bag-17", [[36, 1100]], false],
+  ["Baaaa Baa", "bag-18", [[22, 1200]], false],
+  ["Baa Baaaaaal laam Baaaal Baaa", "bag-19", [[18, 823]], true],
+  ["Baa Baaaaaaaa Baaa", "bag-20", [[24, 1163]], false],
+  ["Baa", "bag-21", [[22, 520]], false],
+  ["Baaaaaalaa Baa Baaaaala Baaaaaaa", "bag-22", [[16, 283]], true],
+  ["maalalaa Ba Baa", "bag-23", [[28, 1240]], false],
+  ["Baaaa Baaa Baa", "bag-24", [[25, 1220]], false],
+  ["Baaal Baaa Baa Ba", "bag-25", [[20, 1050]], true],
+  ["Baaal Baaa Baa Ba", "bag-26", [[25, 1140]], false],
+  ["Baaaallaa Baaaaaaa", "bag-27", [[34, 1000]], false],
+  ["Baaaallaa Balla", "bag-28", [[20, 680]], false],
+  [
+    "Blaaaa Baa",
+    "bag-29",
+    [
+      [22, 800],
+      [22, 800],
+      [22, 800],
+    ],
+    false,
+  ],
+  [
+    "Baaaaaala Baa",
+    "bag-30",
+    [
+      [30, 777],
+      [30, 777],
+      [30, 880],
+    ],
+    false,
+  ],
+  [
+    "Baaaaaala Baa",
+    "bag-31",
+    [
+      [36, 879],
+      [36, 879],
+      [36, 956],
+    ],
+    false,
+  ],
+];
+
+describe("chartLayout in a crowded band", () => {
+  const base = CATALOGUE.models[0];
+  const build = base?.builds[0];
+  if (!base || !build) throw new Error("Missing fixture");
+  const bags = (rows: typeof CROWDED_BAND, packable?: string, ultralight?: string) =>
+    rows.map(([name, slug, builds]) => ({
+      ...base,
+      // The real band's marks are all structured (filled dots); the fixture's base model is ultralight.
+      buildClass: "structured" as const,
+      ...(slug === packable ? { buildClass: "packable" as const } : {}),
+      ...(slug === ultralight ? { buildClass: "ultralight" as const } : {}),
+      name,
+      slug,
+      builds: builds.map(([capacityLitres, weightGrams], i) => ({
+        ...build,
+        slug: `${slug}-${i}`,
+        capacityLitres,
+        weightGrams,
+      })),
+    }));
+  const all = bags(CROWDED_BAND);
+  const usual = bags(CROWDED_BAND.filter(([, , , added]) => !added));
+
+  /** The rules the static-site test holds the real listings to (`checkChartLabels`), on synthetic bags. */
+  function expectPlacedClear(models: ReturnType<typeof bags>) {
+    const { labels, dots, geometry } = chartLayout(models);
+    const { left, width, right, top, bottom } = CHART_SIZE;
+    expect(labels.map((l) => l.text)).toEqual(models.map((m) => m.name));
+    expect(chartLayout(models.toReversed()).labels.reverse()).toEqual(labels);
+    const straddles = (a: Segment, b: Segment) => {
+      const side = (x: number, y: number) => (x - a.x1) * (a.y2 - a.y1) - (y - a.y1) * (a.x2 - a.x1);
+      return side(b.x1, b.y1) * side(b.x2, b.y2) < 0;
+    };
+    const detached: string[] = [];
+    for (const { box, model, leader } of labels) {
+      const distance = (x: number, y: number) =>
+        Math.hypot(Math.max(box.x - x, x - box.x - box.w, 0), Math.max(box.y - y, y - box.y - box.h, 0));
+      expect(box.x, model).toBeGreaterThan(left);
+      expect(box.y, model).toBeGreaterThan(top);
+      expect(box.x + box.w, model).toBeLessThan(width - right);
+      expect(box.y + box.h, model).toBeLessThan(geometry.height - bottom);
+      for (const { box: b } of labels) if (b !== box) expect(hit(box, b), model).toBe(false);
+      for (const dot of dots) expect(distance(dot.x, dot.y), model).toBeGreaterThan(dot.r);
+      expect(
+        dots.some((d) => hit(box, dotBox(d.x, d.y, d.r))),
+        model,
+      ).toBe(false);
+      for (const slot of geometry.slots) {
+        for (const ray of [slot.metric, slot.imperial]) {
+          if (ray) expect(hit(box, captionBox(ray)), model).toBe(false);
+          if (ray && leader) expect(segmentHits(leader, captionBox(ray)), model).toBe(false);
+        }
+      }
+      if (leader)
+        for (const other of labels)
+          if (other.leader)
+            expect(straddles(leader, other.leader) && straddles(other.leader, leader), model).toBe(false);
+      const main = dots.find((d) => d.model === model);
+      if (!main) throw new Error(`Missing dot for ${model}`);
+      if (
+        distance(main.x, main.y) > 16 &&
+        (!leader || Math.hypot(leader.x1 - main.x, leader.y1 - main.y) > 8 || distance(leader.x2, leader.y2) > 8)
+      )
+        detached.push(model);
+    }
+    expect(detached).toEqual([]);
+    expect(leaderTouches(labels)).toEqual([]);
+    expectLeadersOffOutlines(chartLayout(models));
+  }
+
+  function expectLeadersOffOutlines({ labels, dots }: ReturnType<typeof chartLayout>) {
+    for (const { leader, model } of labels) {
+      if (!leader) continue;
+      const source = dots.find((d) => d.model === model);
+      if (!source) throw new Error("Missing source dot");
+      const dx = leader.x2 - leader.x1;
+      const dy = leader.y2 - leader.y1;
+      for (const d of dots) {
+        if (source.x === d.x && source.y === d.y) continue;
+        if (d.c === "ultralight") {
+          // A square: its painted outline is the box grown by half the 2-unit stroke.
+          expect(
+            segmentHits(leader, { x: d.x - d.r - 1, y: d.y - d.r - 1, w: 2 * d.r + 2, h: 2 * d.r + 2 }, 0),
+            `${model} crosses ${d.model}`,
+          ).toBe(false);
+          continue;
+        }
+        const t = Math.max(0, Math.min(1, ((d.x - leader.x1) * dx + (d.y - leader.y1) * dy) / (dx * dx + dy * dy)));
+        // Clear of the painted outline: half of listing.css's stroke lies outside the radius (3 units for a packable
+        // ring, 2 for the others).
+        expect(
+          Math.hypot(leader.x1 + t * dx - d.x, leader.y1 + t * dy - d.y),
+          `${model} crosses ${d.model}`,
+        ).toBeGreaterThan(d.r + (d.c === "packable" ? 1.5 : 1));
+      }
+    }
+  }
+
+  it("keeps every name on the chart, clear of dots, captions and other names", () => {
+    expectPlacedClear(all);
+  });
+
+  // bag-04's dot sits 2.2 units above bag-20's, the closest pair in the band.
+  it("keeps leaders off the painted stroke of a packable ring overlapping their own dot", () => {
+    expectPlacedClear(bags(CROWDED_BAND, "bag-20"));
+  });
+
+  it("keeps leaders off the painted outline of an ultralight square overlapping their own dot", () => {
+    const layout = chartLayout(bags(CROWDED_BAND, undefined, "bag-04"));
+    expectLeadersOffOutlines(layout);
+    expect([0, CROWDED_BAND.length]).toContain(layout.labels.length);
+  });
+
+  it("keeps the table rather than run a leader across a packable ring", () => {
+    // With bag-04 a ring, bag-20's name has no route clear of it, so the chart places all names or none.
+    const layout = chartLayout(bags(CROWDED_BAND, "bag-04"));
+    expectLeadersOffOutlines(layout);
+    expect([0, CROWDED_BAND.length]).toContain(layout.labels.length);
+  });
+
+  it("leaves a chart the usual passes can place exactly as they placed it", () => {
+    expectPlacedClear(usual);
+    // The layout these 26 bags had before the crowded round existed.
+    const digest = createHash("sha256")
+      .update(JSON.stringify(chartLayout(usual).labels))
+      .digest("hex");
+    expect(digest).toBe("1f5398bed0f5badf8d69e90d7f867eba101d594104e897cbafb0340d0ef95b50");
+  });
+});
+
+describe("chartLayout, a chart the edge-in fallback places", () => {
+  const base = CATALOGUE.models[0];
+  const build = base?.builds[0];
+  if (!base || !build) throw new Error("Missing fixture");
+  // static-site.test.ts's 48 clustered names; the digests are the layouts from before the crowded round existed.
+  it.each([
+    [79, "5bd92d944ed046ae5edbef0c174199924fb293781cb8191dcdec41b91e6a0870"],
+    [0, "26a5e2976ab6ca755c81409ab69d898fbb3401f4fa286f21e67bbb30d9720517"],
+  ])("keeps the layout of 48 clustered names with a weight step of %i g", (step, digest) => {
+    const models = Array.from({ length: 48 }, (_, i) => ({
+      ...base,
+      slug: `model-${i}`,
+      name: `Example Pack ${i}`,
+      builds: [
+        { ...build, slug: `version-${i}`, capacityLitres: 20 + (i % 11), weightGrams: 1100 + ((i * step) % 401) },
+      ],
+    }));
+    const { labels } = chartLayout(models);
+    expect(labels).toHaveLength(48);
+    expect(createHash("sha256").update(JSON.stringify(labels)).digest("hex")).toBe(digest);
   });
 });
 
