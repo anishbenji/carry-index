@@ -98,8 +98,10 @@ export function listingViewBox(
   return viewSize(drawing, listingViewHeight(set, key, heightPx));
 }
 
-function widestPair(views: readonly [string, Drawing][], height: number): number {
+export const stackedViews = (model: PublicModel) => model.category === "sling" || model.category === "crossbody";
+function widestPair(views: readonly [string, Drawing][], height: number, stacked = false): number {
   const set = Object.fromEntries(views) as DrawingSet;
+  if (stacked) return Math.max(0, ...views.map(([key, view]) => listingViewBox(set, key, view, height).width));
   let max = 0;
   for (let i = 0; i < views.length; i += 2)
     max = Math.max(
@@ -119,8 +121,8 @@ const LINE_OVERHANG = 9.25;
  * How far right of the middle a card's pairs stand on the desktop, so that its height lines start in the strip: 0 where
  * they already do, else what the widest pair's line lacks, in rem, rounded up to a tenth.
  */
-export function pairLead(set: DrawingSet, height: number): number {
-  const spare = DRAWING_PAIR_WIDTH - widestPair(drawingViews(set), height);
+export function pairLead(set: DrawingSet, height: number, stacked = false): number {
+  const spare = DRAWING_PAIR_WIDTH - widestPair(drawingViews(set), height, stacked);
   return Math.max(0, Math.ceil(((LINE_OVERHANG - spare / 2) / 16) * 10) / 10);
 }
 
@@ -227,6 +229,7 @@ export function drawingScales(
   bands: Bands = DRAWING_BANDS,
   overrides: Overrides = DRAWING_OVERRIDES,
   filtered: readonly PublicModel[] = [],
+  scale: import("./routes.ts").TypeGroup["drawingScale"] = "bands",
 ): DrawingScales {
   const listed = [...models, ...filtered].filter((model) => sets[model.slug]);
   for (const model of listed) {
@@ -241,7 +244,9 @@ export function drawingScales(
   for (const model of models) {
     const set = sets[model.slug];
     if (!set) continue;
-    const key = drawingBand(model, bands, overrides);
+    if (scale === "common" && overrides[model.slug] !== undefined)
+      throw new Error(`Drawing override for ${model.slug} conflicts with a common scale`);
+    const key = scale === "common" ? "common" : drawingBand(model, bands, overrides);
     groups.set(key, [...(groups.get(key) ?? []), { model, set, fit: listingFit(model) }]);
   }
   const result: Record<string, { pxPerMm: number; minimumZoom: number }> = {};
@@ -324,7 +329,9 @@ export function drawingScales(
         `The LISTING_FIT rows raise ${key}'s minimum zoom from ${others} to ${minimumZoom}: the views of ${codes} ` +
           "are smaller than every other bag's; make their rows larger",
       );
-    result[key] = { pxPerMm: factor, minimumZoom };
+    // A common scale also shares the phone zoom floor. Keep the band keys the cards and rulers use.
+    const fittedScale = { pxPerMm: factor, minimumZoom };
+    for (const { model } of entries) result[drawingBand(model, bands, overrides)] = fittedScale;
   }
   for (const model of listed) {
     const band = drawingBand(model, bands, overrides);
@@ -345,7 +352,7 @@ export function drawingScales(
 /** The widest pair a listing card draws for a bag's first version at `pxPerMm`, in the card's whole pixels. */
 export function listingPairWidth(model: PublicModel, set: DrawingSet | undefined, pxPerMm: number): number {
   const listed = listingSet(model, set);
-  return widestPair(drawingViews(listed), listingDrawHeight(listed, firstHeight(model), pxPerMm));
+  return widestPair(drawingViews(listed), listingDrawHeight(listed, firstHeight(model), pxPerMm), stackedViews(model));
 }
 
 /** A listing fit's share of the band's factor, as one expression for the cards and the checks. */

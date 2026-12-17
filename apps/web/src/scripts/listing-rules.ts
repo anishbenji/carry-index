@@ -45,12 +45,14 @@ export function range(value: string): [number, number] | undefined {
 }
 
 /** The state a query string holds, or undefined when no key has a valid value. */
-export function parse(search: string): State | undefined {
-  return search.length > MAX_SEARCH ? undefined : read(search);
+export function parse(search: string, types: readonly string[] = [], fragment = ""): State | undefined {
+  const safe = search.length > MAX_SEARCH ? "" : search;
+  const type = types.find((value) => fragment === `#type=${value}`) ?? new URLSearchParams(safe).get("type");
+  return read(safe, type && types.includes(type) ? type : "");
 }
 
 /** `parse` without its length limit, for a query this site wrote. */
-export function read(search: string): State | undefined {
+export function read(search: string, type = ""): State | undefined {
   const query = new URLSearchParams(search);
   const values = (key: string): string[] => [...new Set((query.get(key) ?? "").split(","))];
   const g = ["fabric", "style", "carry"]
@@ -60,6 +62,7 @@ export function read(search: string): State | undefined {
         .map((token) => key.charAt(0) + token),
     )
     .filter((group) => group.length > 0);
+  if (type) g.unshift([`t${type}`]);
   const v = values("volume").flatMap((value) => {
     const found = range(value);
     return found ? [found] : [];
@@ -71,7 +74,7 @@ export function read(search: string): State | undefined {
 
 /** The query string for a state; `parse(format(s))` equals `s`. */
 export function format(st: State): string {
-  const keys: Record<string, string> = { f: "fabric", s: "style", c: "carry" };
+  const keys: Record<string, string> = { t: "type", f: "fabric", s: "style", c: "carry" };
   const parts = [
     ...st.g.map((group) => `${keys[group[0]?.charAt(0) ?? ""]}=${group.map((token) => token.slice(1)).join()}`),
     ...(st.v.length > 0

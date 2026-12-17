@@ -34,6 +34,8 @@ function lines({ file, page }: PageSpec): Lines {
     const grams = formatRange(formatGrams(weight[0].value), formatGrams(weight[1].value));
     return [makerLine(page.model), page.model.name, `${litres}\n${grams} · ${formatRange(...poundsOf(pounds))}`];
   }
+  if (page.kind === "backpacks" && page.group)
+    return ["Bags", page.group.title, "Weights, volumes, fabrics and drawings"];
   const fixed = PAGES[pagePath(file)];
   if (fixed) return fixed;
   if (page.kind === "content") {

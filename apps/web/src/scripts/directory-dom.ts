@@ -7,7 +7,7 @@ import { compare, format, parse, passes, plan, read, SORT, volumeLabel } from ".
 
 const KEYS = ["fabric", "style", "carry", "volume"] as const;
 type Key = (typeof KEYS)[number];
-type Chosen = Record<Key, readonly string[]>;
+type Chosen = Record<Key, readonly string[]> & { type?: string };
 
 const LEGENDS: Readonly<Record<Key, string>> = { fabric: "Fabric", style: "Style", carry: "Carry", volume: "Volume" };
 
@@ -49,14 +49,20 @@ function chosenIn(search: string): { chosen: Chosen; sort: string } {
   const query = new URLSearchParams(search);
   const of = (key: Key) => inOrder(key, (query.get(key) ?? "").split(",").filter(Boolean));
   return {
-    chosen: { fabric: of("fabric"), style: of("style"), carry: of("carry"), volume: of("volume") },
+    chosen: {
+      type: query.get("type") ?? "",
+      fabric: of("fabric"),
+      style: of("style"),
+      carry: of("carry"),
+      volume: of("volume"),
+    },
     sort: query.get("sort") ?? "",
   };
 }
 
 const stateOf = (chosen: Chosen, sort: string): State | undefined =>
   // `read`, not `parse`, whose length limit is for links: this one is longer than the link it came from.
-  read(`?${KEYS.map((key) => `${key}=${chosen[key].join()}`).join("&")}&sort=${sort}`);
+  read(`?${KEYS.map((key) => `${key}=${chosen[key].join()}`).join("&")}&sort=${sort}`, chosen.type);
 
 /**
  * Wires the directory. A large list's page leaves some cards out (`later-cards.ts`); all that deals with them is under
@@ -104,7 +110,10 @@ export function initDirectory(doc: Document): void {
     rows.map((row) => row.versions.map((version) => !st || passes(st, version.tokens, version.vol)));
   const matching = (chosen: Chosen): number => passing(stateOf(chosen, "")).filter((m) => m.includes(true)).length;
 
-  const valid = parse(view.location.search);
+  const typeField = panel.querySelector<HTMLSelectElement>("#cj-type");
+  const types = list.dataset.types?.split(" ") ?? [];
+  const fragment = types.some((t) => view.location.hash === `#type=${t}`) ? view.location.hash : "";
+  const valid = parse(view.location.search, types, fragment);
   const linked = chosenIn(valid ? format(valid) : "");
   let chosen: Chosen = { fabric: [], style: [], carry: [], volume: [] };
   let sort = "";
@@ -220,7 +229,11 @@ export function initDirectory(doc: Document): void {
     }
     const { history, location } = view;
     try {
-      history.replaceState(history.state, "", `${location.pathname}${st ? format(st) : ""}${location.hash}`);
+      history.replaceState(
+        history.state,
+        "",
+        `${location.pathname}${st ? format(st) : ""}${fragment && location.hash === fragment ? "" : location.hash}`,
+      );
     } catch {
       // Safari refuses a burst of address changes; the list is right and the next change writes the address.
     }
@@ -400,15 +413,22 @@ export function initDirectory(doc: Document): void {
     applyButton.classList.toggle("off", !shared);
     openButton.classList.toggle("off", shared);
   };
-  applyButton.addEventListener("click", () => {
-    const top = view.scrollY;
-    const reading = target && onScreen(target);
+  typeField?.addEventListener("change", () => {
+    chosen = { ...chosen, type: typeField.value };
+    change();
+  });
+  const restore = () => {
     ({ chosen, sort } = linked);
     clearFields();
     if (chosen.volume.length === 1) {
       [from.value = "", to.value = ""] = (chosen.volume[0] ?? "").split("-");
       typed = true;
     }
+  };
+  applyButton.addEventListener("click", () => {
+    const top = view.scrollY;
+    const reading = target && onScreen(target);
+    restore();
     swap(false);
     setOpen(true);
     if (LARGE && waiting?.waits()) {
@@ -425,7 +445,11 @@ export function initDirectory(doc: Document): void {
   clearFields();
   bar.hidden = false;
   bar.dataset.ready = "";
-  if (valid) swap(true);
+  if (typeField) typeField.value = linked.chosen.type ?? "";
+  if (linked.chosen.type) {
+    restore();
+    commit();
+  } else if (valid) swap(true);
 
   if (LARGE && later) {
     const draw = (): void => {

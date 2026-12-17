@@ -7,7 +7,7 @@ import solid from "@solidjs/vite-plugin";
 import type { Plugin } from "vite";
 import { createRunnableDevEnvironment, resolveConfig, version as viteVersion } from "vite";
 import { bagStylesheet, listingStylesheet, maxBuilds } from "../src/build-switch.ts";
-import { chartRules } from "../src/chart.ts";
+import { chartLayout, chartRules, chartSlotCss } from "../src/chart.ts";
 import { shortAddressRules } from "../src/directory.ts";
 import { DRAWING_BANDS, DRAWING_OVERRIDES, drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
 import type { renderBody } from "../src/render.tsx";
@@ -444,6 +444,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       // listing page draws.
       let listingCss: string | undefined;
       let largeListCss: string | undefined;
+      const combinedCss = new Map<string, string>();
       if (listingSheet?.type === "asset") {
         const makers = catalogue.references?.makers;
         if (!Array.isArray(makers)) {
@@ -455,6 +456,19 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         const largeUhmwpe = onUhmwpe.length > CARDS_IN_HTML;
         const { sets } = drawings;
         const scales = drawingScales(onBackpacks, sets, DRAWING_BANDS, DRAWING_OVERRIDES, filteredListings(catalogue));
+        for (const { file, page } of pages) {
+          if (page.kind !== "backpacks" || !page.group || !page.drawingScales) continue;
+          const scale = page.drawingScales;
+          combinedCss.set(
+            file,
+            listingStylesheet(
+              text(listingSheet.source),
+              drawingScaleCss(scale) + listingGeometryCss(page.models, sets, scale),
+              chartSlotCss(chartLayout(page.models, page.group.chart).geometry),
+              maxBuilds(page.models),
+            ),
+          );
+        }
         const builds = maxBuilds(onBackpacks);
         const sheet = (models: PublicCatalogue["listing"], chartCss: string, rules = "") =>
           listingStylesheet(
@@ -480,6 +494,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       }
       const renderPage = render;
       const site = assembleSite({
+        combinedCss,
         pages,
         ...(sharing ? { images: sharing.images } : {}),
         renderBody: (page) => renderPage(page, journal.posts[0]),

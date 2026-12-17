@@ -157,8 +157,13 @@ export function SiteLayout(props: {
 /** A build's fabric as the listing names it: its listed styles ("ULTRA 400X"), else its fabric class ("UHMWPE"). */
 const buildFabric = (build: PublicModel["builds"][number]): string => fabricGrade(build) || formatFabric(build.fabric);
 
-export function Chart(props: { models: readonly PublicModel[]; backpacks?: boolean; uhmwpe?: boolean | undefined }) {
-  const { geometry: g, dots, bars, labels } = chartLayout(props.models);
+export function Chart(props: {
+  preset?: import("./routes.ts").TypeGroup["chart"] | undefined;
+  models: readonly PublicModel[];
+  backpacks?: boolean;
+  uhmwpe?: boolean | undefined;
+}) {
+  const { geometry: g, dots, bars, labels } = chartLayout(props.models, props.preset);
   const { width, left, right, top, bottom } = CHART_SIZE;
   const { height } = g;
   const leaders = labels.flatMap(({ model, leader }) => (leader ? [{ ...leader, model }] : []));
@@ -318,7 +323,7 @@ export function Chart(props: { models: readonly PublicModel[]; backpacks?: boole
         // biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users need to scroll the chart on narrow screens even without JavaScript.
         tabindex="0"
         aria-label={
-          props.backpacks && !props.uhmwpe
+          props.backpacks && !props.uhmwpe && !props.preset
             ? "Weight against volume chart for all backpacks"
             : "Weight against volume chart"
         }

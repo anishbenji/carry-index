@@ -672,3 +672,18 @@ describe("modelDots", () => {
     expect(dots.map((d) => d.r)).toEqual([6, 3.2]);
   });
 });
+
+it("draws compact reference lines in both units with litre ticks", () => {
+  const geometry = chartGeometry(
+    [
+      { x: 2.5, y: 227 },
+      { x: 6, y: 550 },
+    ],
+    undefined,
+    "compact",
+  );
+  expect(geometry.xTicks.map((t) => t.value)).toEqual([2, 3, 4, 5, 6, 7]);
+  expect(linesOf(geometry, "metric").map((l) => l.rate)).toEqual([130, 120, 110, 100, 90, 80, 70]);
+  expect(linesOf(geometry, "imperial").map((l) => l.rate)).toEqual([3, 4, 5, 6, 7]);
+  expect(chartSlotCss(geometry)).toContain(".s6");
+});

@@ -139,17 +139,26 @@ function poundTicks([low, high]: Range, at: (grams: number) => number): Tick[] {
   return out;
 }
 
-export function chartGeometry(points: readonly Point[], height: number = CHART_SIZE.height): ChartGeometry {
+export function chartGeometry(
+  points: readonly Point[],
+  height: number = CHART_SIZE.height,
+  preset: import("./routes.ts").TypeGroup["chart"] = "standard",
+): ChartGeometry {
   if (points.length === 0) throw new Error("chartGeometry: no points to draw");
   const { width, left, right, top, bottom } = CHART_SIZE;
+  const compact = preset === "compact";
+  const xStep = compact ? 1 : X_STEP;
+  const yStep = compact ? 100 : Y_STEP;
+  const metricRates = compact ? [130, 120, 110, 100, 90, 80, 70] : METRIC_RATES;
+  const imperialRates = compact ? [3, 4, 5, 6, 7] : IMPERIAL_RATES;
   const dx = niceRange(
     points.map((p) => p.x),
-    X_STEP,
+    xStep,
     0.5,
   );
   const dy = niceRange(
     points.map((p) => p.y),
-    Y_STEP,
+    yStep,
     50,
   );
   const pxPerLitre = (width - left - right) / (dx[1] - dx[0]);
@@ -195,10 +204,10 @@ export function chartGeometry(points: readonly Point[], height: number = CHART_S
       (end.x + 3 + label.length * CHAR_WIDTH > width || dotBoxes.some((dot) => hit(captionBox(inside), dot)));
     return before ? ray(true) : inside;
   };
-  const slots = METRIC_RATES.flatMap((rate, index): Slot[] => {
-    const lpl = IMPERIAL_RATES[index - IMPERIAL_FROM_SLOT];
+  const slots = metricRates.flatMap((rate, index): Slot[] => {
+    const lpl = imperialRates[index - IMPERIAL_FROM_SLOT];
     const restsOn =
-      index < IMPERIAL_FROM_SLOT ? IMPERIAL_RATES[0] : (IMPERIAL_RATES[IMPERIAL_RATES.length - 1] as number);
+      index < IMPERIAL_FROM_SLOT ? (imperialRates[0] as number) : (imperialRates[imperialRates.length - 1] as number);
     const imperialAt = GRAMS_PER_POUND / (lpl ?? restsOn);
     const metric = line(rate, rate, `${rate}${NNBSP}g/L`);
     const imperial = lpl === undefined ? null : line(lpl, imperialAt, `${lpl}${NNBSP}L/lb`);
@@ -207,7 +216,7 @@ export function chartGeometry(points: readonly Point[], height: number = CHART_S
     return [
       {
         index,
-        className: `r${rate}`,
+        className: `r${compact ? (METRIC_RATES[index] ?? rate) : rate}`,
         metric,
         imperial,
         angle: { metric: angleOf(rate), imperial: angleOf(imperialAt) },
@@ -219,8 +228,8 @@ export function chartGeometry(points: readonly Point[], height: number = CHART_S
     domain: { x: dx, y: dy },
     x,
     y,
-    xTicks: ticks(dx, X_STEP, x, formatCapacity),
-    yTicks: ticks(dy, Y_STEP, y, formatGrams),
+    xTicks: ticks(dx, xStep, x, formatCapacity),
+    yTicks: ticks(dy, yStep, y, formatGrams),
     yTicksLb: poundTicks(dy, y),
     origin,
     rayLength,
@@ -624,12 +633,12 @@ function* candidates(dot: Dot, nearby: number, outwardRows: number): Generator<O
 }
 
 /** The SVG and its CSS angles must use the same geometry. */
-export function chartLayout(models: readonly PublicModel[]) {
+export function chartLayout(models: readonly PublicModel[], preset?: import("./routes.ts").TypeGroup["chart"]) {
   const point = (build: PublicModel["builds"][number]) => ({ x: build.capacityLitres, y: build.weightGrams });
   const points = chartPoints(models);
   const { top, bottom } = CHART_SIZE;
   const initialHeight = Math.max(CHART_SIZE.height, top + bottom + 18 * models.length);
-  const g = chartGeometry(points, initialHeight);
+  const g = chartGeometry(points, initialHeight, preset);
   // Each model's lightest build gets the full dot; its other builds a smaller, lighter one, one per point (v29).
   // Dots and range bars carry the model's build class (`c-<class>`), which the stylesheet colours.
   const dots = models.flatMap((model) => {

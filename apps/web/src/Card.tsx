@@ -11,6 +11,7 @@ import {
   listingDrawHeight,
   listingViewBox,
   listingViewHeight,
+  stackedViews,
   viewSize,
 } from "./drawing-scale.ts";
 import type { Drawing, DrawingSet } from "./drawings.ts";
@@ -1054,6 +1055,7 @@ interface CardProps {
   rank?: BagRank | undefined;
   /** On a list with the version filters: the card carries what they match on, and links each version. */
   filtered?: boolean;
+  combined?: boolean;
 }
 
 /** A model's card on the listing: a list item the jump links, sort and filters find, its name a link to the bag's page. */
@@ -1066,7 +1068,11 @@ export function Card(props: CardProps & { pxPerMm: number }) {
       class="card"
       id={`bag-${model.slug}`}
       {...cardAttributes(model, props.filtered)}
-      data-t={props.filtered ? [entryTokens(model), tokens?.t].filter(Boolean).join(" ") : undefined}
+      data-t={
+        props.filtered
+          ? [props.combined ? `t${model.category}` : "", entryTokens(model), tokens?.t].filter(Boolean).join(" ")
+          : undefined
+      }
       data-vol={props.filtered ? tokens?.vol : undefined}
       data-version={props.filtered ? only?.slug : undefined}
     >
@@ -1085,7 +1091,9 @@ function ListingDrawingPanel(props: {
 }) {
   const labels: Readonly<Record<string, string>> = { front: "Front", side: "Side", back: "Back", iso: "¾" };
   const views = drawingViews(props.drawing);
-  const pairs = Array.from({ length: Math.ceil(views.length / 2) }, (_, i) => views.slice(i * 2, i * 2 + 2));
+  const pairs = stackedViews(props.model)
+    ? views.map((view) => [view])
+    : Array.from({ length: Math.ceil(views.length / 2) }, (_, i) => views.slice(i * 2, i * 2 + 2));
   return (
     <figure class="draw listing-draw" data-scale={drawingBand(props.model)}>
       <Show when={props.drawing} fallback={<p class="no-draw">No drawing yet.</p>}>

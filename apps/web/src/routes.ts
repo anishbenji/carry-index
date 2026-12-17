@@ -1,3 +1,16 @@
+import type { PublicModel } from "@cj/schema";
+
+type Category = PublicModel["category"];
+export interface TypeGroup {
+  types: readonly [Category, Category, ...Category[]];
+  title: string;
+  chart: "compact" | "standard";
+  drawingScale: "common" | "bands";
+}
+export const TYPE_GROUPS: readonly TypeGroup[] = [
+  { types: ["sling", "crossbody"], title: "Slings and crossbodies", chart: "compact", drawingScale: "common" },
+];
+
 /**
  * The public site's routes for this slice (ADR-0023). The deployed Worker serves assets with `html_handling:
  * "drop-trailing-slash"` (packages/deploy/src/workers.ts), so `uhmwpe-backpacks.html` is served at

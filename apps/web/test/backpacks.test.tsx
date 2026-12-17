@@ -3,8 +3,8 @@ import { render } from "@solidjs/web";
 import { afterEach, describe, expect, it } from "vitest";
 import { checkBackpacksPage } from "../build/backpack-size.ts";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
-
 import { GRAMS_PER_POUND } from "../src/chart.ts";
+import { combinedListings } from "../src/directory.ts";
 import { Chart } from "../src/pages.tsx";
 import { applyUnits } from "../src/scripts/controls-dom.ts";
 import { initDirectory } from "../src/scripts/directory-dom.ts";
@@ -434,4 +434,17 @@ describe("what stops a backpack page from shipping", () => {
     expect(() => checkBackpacksPage(30, "", { ...sized(1, 1), most: 30 })).not.toThrow();
     expect(() => checkBackpacksPage(31, "", { ...sized(1, 1), most: 40 })).toThrow(/at most 30/);
   });
+});
+
+it("omits Type when the alias has no live bags", () => {
+  const members: PublicModel[] = [{ ...models[0], category: "sling" }];
+  const group = combinedListings(members)[0];
+  if (!group) throw new Error("missing listing");
+  history.replaceState(null, "", "/slings?type=crossbody#type=crossbody");
+  const dispose = render(() => <BackpacksPage group={group} models={members} drawings={{}} />, document.body);
+  initDirectory(document);
+  expect(document.querySelector("#cj-type")).toBeNull();
+  expect(document.querySelectorAll(".card:not([hidden])")).toHaveLength(1);
+  expect(document.querySelector("[data-facets-apply]")?.classList.contains("off")).toBe(true);
+  dispose();
 });

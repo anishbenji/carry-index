@@ -191,10 +191,10 @@ function sharedSheet(catalogue: PublicCatalogue) {
   return { backpacks, placed: backpacksOwn ? [...placed.values()] : backpacks, backpacksOwn };
 }
 
-function checkChartLabels(models: PublicModel[]) {
-  const { labels, dots, geometry } = chartLayout(models);
+function checkChartLabels(models: PublicModel[], preset?: "compact") {
+  const { labels, dots, geometry } = chartLayout(models, preset);
   const { left, width, right, top, bottom } = CHART_SIZE;
-  expect(chartLayout(models.toReversed()).labels.reverse()).toEqual(labels);
+  expect(chartLayout(models.toReversed(), preset).labels.reverse()).toEqual(labels);
   expect(labels.map((l) => l.text)).toEqual(models.map(chartName));
   const straddles = (a: Segment, b: Segment) => {
     const side = (x: number, y: number) => (x - a.x1) * (a.y2 - a.y1) - (y - a.y1) * (a.x2 - a.x1);
@@ -246,6 +246,10 @@ it("keeps real backpack names clear of other labels and dots and connected to th
 
 it("keeps full chart names on the published sling and UHMWPE listings", () => {
   const catalogue = realCatalogue();
+  checkChartLabels(
+    catalogue.models.filter((m) => ["sling", "crossbody"].includes(m.category) && m.builds.length > 0),
+    "compact",
+  );
   checkChartLabels(catalogue.models.filter((m) => m.category === "sling" && m.builds.length > 0));
   checkChartLabels(
     sharedSheet(catalogue)
@@ -1021,7 +1025,7 @@ describe("staticSite", () => {
       expect(snippet(html), file).toBe(
         // A long list's compare page holds its sortable table. Up to MAX_ON_PAGE bags its page 2 is plain cards for a
         // page without scripts; past that each numbered page is a list of its own.
-        ["uhmwpe-backpacks.html", "backpacks.html", "backpacks/uhmwpe.html"].includes(file) ||
+        ["uhmwpe-backpacks.html", "backpacks.html", "backpacks/uhmwpe.html", "slings.html"].includes(file) ||
           fallback?.[2] === "compare" ||
           (fallback !== null && numbered(fallback[1] ?? ""))
           ? listing
@@ -1342,7 +1346,17 @@ describe("staticSite", () => {
       "listing.css",
       "notes.css",
       "shared.css",
+      "slings.css",
     ]);
+    const slings = sources.get("slings.html") ?? "";
+    expect(slings).toContain('<link rel="canonical" href="https://carryjournal.com/slings">');
+    expect(slings).toContain(`<style>${readFileSync(join(dir, "slings.css"), "utf8")}</style>`);
+    expect(slings).toContain(".chart .s6{");
+    expect(slings).not.toContain(".chart .s7{");
+    expect(sources.get("sitemap.xml")?.match(/<loc>https:\/\/carryjournal\.com\/slings<\/loc>/g)).toHaveLength(1);
+    expect(sources.get("_redirects")).toContain(
+      "/crossbodies /slings#type=crossbody 302\n/crossbodies/ /slings#type=crossbody 302",
+    );
     if (ownSheet) expect(readFileSync(join(dir, "large-list.css"), "utf8")).toBe(backpacksInlined);
     expect(readFileSync(join(dir, "bag.css"), "utf8")).toBe(
       bagSheets.toSorted((a, b) => edgeBytes(b) - edgeBytes(a))[0],
