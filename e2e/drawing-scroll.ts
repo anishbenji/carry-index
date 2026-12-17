@@ -10,7 +10,7 @@ export async function backpackCards(page: Page, path = "/backpacks") {
       const src = (view: string) => card.querySelector(`.view-${view} img`)?.getAttribute("src");
       return {
         id: card.id,
-        litres: Math.floor(Number(card.getAttribute("data-capacity-l"))),
+        litres: Math.floor(Number(card.getAttribute("data-capacity-l") ?? card.getAttribute("data-vol"))),
         back: src("back"),
         iso: src("iso"),
         front: src("front"),
