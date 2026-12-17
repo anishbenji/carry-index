@@ -621,3 +621,66 @@ x-pac-vx21:
     basis: page
     method: Dimension-Polyant VX21 product page.
     fields: [name_as_written, uhmwpe_role, uhmwpe_content]
+
+baida-nylon:
+  name: Baida Nylon
+  maker: Bellroy
+  family: nylon
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Bellroy identifies the shell as Baida Nylon.
+    source: https://bellroy.com/our-materials
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Baida Nylon is outside the UHMWPE section.
+
+baby-ballistic-640d:
+  name: Baby Ballistic 640D
+  maker: Pioneer Carry
+  family: nylon
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Pioneer describes Baby Ballistic as a high-density nylon Oxford weave.
+    source: https://pioneercarry.com/pages/materials
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Baby Ballistic 640D is outside the UHMWPE section.
+
+x-pac-x21:
+  name: X-Pac X21
+  maker: Dimension-Polyant
+  family: X-Pac
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  note: A nylon face and polyester film backing.
+  checks:
+  - date: '2026-12-16'
+    source: x-pac-x21
+    basis: page
+    method: Dimension-Polyant technical page.
+    fields:
+    - name
+    - uhmwpe_role
+x-pac-x42:
+  name: X-Pac X42
+  maker: Dimension-Polyant
+  family: X-Pac
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  note: A nylon face and polyester film backing.
+  checks:
+  - date: '2026-12-16'
+    source: x-pac-x42
+    basis: page
+    method: Dimension-Polyant technical page.
+    fields:
+    - name
+    - uhmwpe_role

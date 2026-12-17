@@ -1,0 +1,162 @@
+model:
+  id: pioneer-carry-a4u-sling-2-0
+  brand: pioneer-carry
+  label: A4U Sling 2.0
+  family: A4U Sling
+  category: crossbody
+  sub_styles: [sacoche]
+  category_reason: Pioneer names it a sling; it is a flat top-zip sacoche, ruled crossbody in docs/bag-types.md.
+  carry_modes: [shoulder]
+  use:
+    - edc
+    - travel
+  build_class: structured
+  drawings:
+  - file: drawings/pioneer-carry-a4u-sling-2-0/sketch/pioneer-carry-a4u-sling-2-0-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: pioneer-carry-a4u-sling-2-0-baby-ballistic-640d
+    credit: Carry Journal
+    permission: own
+  - file: drawings/pioneer-carry-a4u-sling-2-0/sketch/pioneer-carry-a4u-sling-2-0-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: pioneer-carry-a4u-sling-2-0-baby-ballistic-640d
+    credit: Carry Journal
+    permission: own
+  - file: drawings/pioneer-carry-a4u-sling-2-0/sketch/pioneer-carry-a4u-sling-2-0-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: pioneer-carry-a4u-sling-2-0-baby-ballistic-640d
+    credit: Carry Journal
+    permission: own
+  - file: drawings/pioneer-carry-a4u-sling-2-0/sketch/pioneer-carry-a4u-sling-2-0-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: pioneer-carry-a4u-sling-2-0-baby-ballistic-640d
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "A flat, sacoche-style sling in Pioneer's Baby Ballistic 640D nylon."
+    basis: ours
+    decided: '2026-12-16'
+    source: pioneer-carry-a4u-sling-2-0
+variants:
+  - id: pioneer-carry-a4u-sling-2-0-baby-ballistic-640d
+    name: A4U Sling 2.0
+    page: pioneer-carry-a4u-sling-2-0
+    link:
+      url: https://pioneercarry.com/products/a4u-sling
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - baby-ballistic-640d
+      shell_as_written: 640 Baby Ballistic™ Nylon
+      lining: 3XD and 100% HD nylon twill
+    volume_l: 2.5
+    weight_g: 227
+    dims_cm:
+      h: 21.6
+      w: 30.5
+      d: 7.6
+    as_written:
+      weight: 8 oz
+      dims: '12" x 8.5" x 3"'
+    units:
+      weight:
+        metric:
+          g: 227
+          from: converted
+        imperial:
+          lb: 0.5
+          shown: 8 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 21.6
+            - 30.5
+            - 7.6
+          from: converted
+        imperial:
+          in:
+            - 8.5
+            - 12
+            - 3
+          from: maker
+    price:
+      amount: 139
+      currency: USD
+      seller: pioneer-carry
+    warranty: Pioneer Carry covers the original owner’s sling against manufacturing defects in materials and workmanship for up to 3 years.
+    colourways:
+      - name: Black
+        shell: baby-ballistic-640d
+      - name: Navy
+        shell: baby-ballistic-640d
+      - name: Forest
+        shell: baby-ballistic-640d
+    notes:
+      dims_cm: >-
+        The A4U 2.0 column at https://pioneercarry.com/pages/a4u-sling-2-0 gives the whole bag
+        as 12 × 8.5 × 3 in (W × H × D). At https://pioneercarry.com/products/a4u-sling the
+        general specs give 12.5 × 8 × 2.5–3.5 in, while “New 2.0 dims” gives a 12 in opening
+        and width, 8 in height and 2 in depth for the main compartment only.
+    checks:
+      - date: '2026-12-16'
+        source: pioneer-carry-a4u-sling-2-0
+        basis: page
+        method: Maker listing and specifications, first-wave check.
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - fabric.shell
+          - fabric.lining
+          - price
+          - colourways
+      - date: '2026-12-17'
+        source: pioneer-carry-a4u-comparison
+        basis: page
+        method: Dimensions row in the A4U 2.0 column of the 1.0 vs 2.0 table.
+        fields:
+          - dims_cm
+      - date: '2026-12-16'
+        source: pioneer-carry-service
+        basis: page
+        method: Supplementary maker evidence, first-wave check.
+        fields:
+          - warranty
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: pioneer-carry-a4u-sling-2-0-fit
+    text: Current regular-size iPads fit inside.
+    scope: design
+    sources:
+      - pioneer-carry-a4u-sling-2-0
+    applies_to:
+      - pioneer-carry-a4u-sling-2-0-baby-ballistic-640d
+    status: approved
+  - id: pioneer-carry-a4u-sling-2-0-front-pockets
+    text: The front has 2 separate zip pockets.
+    scope: design
+    sources:
+      - pioneer-carry-a4u-sling-2-0
+    applies_to:
+      - pioneer-carry-a4u-sling-2-0-baby-ballistic-640d
+    status: approved
+claims: []

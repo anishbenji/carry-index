@@ -1895,15 +1895,18 @@ describe("readPublicExport reads data/ and drawings/ only through the guarded re
 });
 
 const approved: Record<string, { versions: string[]; comparison?: string }> = {
+  "able-carry/able-carry-core-sling-plus": { versions: ["able-carry-core-sling-plus-ultra-200x"] },
   "aer/aer-city-pack-2": { versions: ["city-pack-2-ultra"] },
   "aer/aer-city-pack-pro-2-20l": { versions: ["city-pack-pro-2-ultra-20l"] },
   "aer/aer-city-pack-pro-2-24l": {
     versions: ["city-pack-pro-2-ultra-24l"],
     comparison: "city-pack-pro-2-24l",
   },
+  "aer/aer-day-sling-4-max": { versions: ["aer-day-sling-4-max-ultra-400x"] },
   "aer/aer-travel-pack-4-28l": { versions: ["travel-pack-4-ultra-28l"], comparison: "travel-pack-4-28l" },
   "aer/aer-travel-pack-4-35l": { versions: ["travel-pack-4-ultra-35l"] },
   "alpaka/alpaka-momentum-backpack": { versions: ["momentum-backpack"] },
+  "bellroy/carryology-essentials-sling": { versions: ["carryology-essentials-sling-baida-nylon"] },
   "ctactical/ctactical-ct15-lite": { versions: ["ct15-lite-ultra200x"] },
   "ctactical/ctactical-ct15-plus": { versions: ["ct15-plus-ultra200x"] },
   "ctactical/ctactical-ct21-lite": { versions: ["ct21-lite-ultra200x", "ct21-lite-ultra400x"] },
@@ -1920,6 +1923,8 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
     versions: ["matador-x-carryology-edx-ultra-backpack"],
   },
   "mission-workshop/mission-workshop-meridian-ls": { versions: ["meridian-ls-28l-vx21"] },
+  "pioneer-carry/pioneer-carry-a4u-sling-2-0": { versions: ["pioneer-carry-a4u-sling-2-0-baby-ballistic-640d"] },
+  "rework-gear/rework-toshi-sling-6l-v2": { versions: ["rework-toshi-sling-6l-v2-x-pac-x21"] },
   "tortuga/tortuga-superlite-backpack": { versions: ["superlite-backpack"] },
   "tortuga/tortuga-superlite-daily": { versions: ["superlite-daily"] },
   "ula-equipment/ula-cicada-22l": {
