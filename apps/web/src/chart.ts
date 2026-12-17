@@ -363,6 +363,37 @@ export function modelDots(main: Point, others: readonly Point[], geometry: Pick<
   return dots;
 }
 
+type Mark = Dot & { model: string; c?: PublicModel["buildClass"] };
+
+/** Half a mark's painted width: its radius and the half of its stroke that lies outside it. */
+const markExtent = (d: Mark) => d.r + DOT_STROKE[d.c === "packable" ? "packable" : "usual"] / 2;
+
+/**
+ * The pairs of bags' marks that cover each other, each with how far both move sideways, half each way: just far
+ * enough that both show whole, outline included. The left one stays left; at one volume the lighter bag goes left (the
+ * slug breaks a tie). Only a lone pair moves. Three or more marks at one place keep their places, and `placeNames` fans
+ * their names out.
+ */
+function overlappingPairs(marks: readonly Mark[]): { left: Mark; right: Mark; half: number }[] {
+  const overlap = (a: Mark, b: Mark) => {
+    const reach = markExtent(a) + markExtent(b);
+    const dy = Math.abs(a.y - b.y);
+    if (dy >= reach) return 0;
+    // An ultralight mark is a square, so its outline needs the whole reach across.
+    const across = a.c === "ultralight" || b.c === "ultralight" ? reach : Math.sqrt(reach * reach - dy * dy);
+    return Math.max(0, across - Math.abs(a.x - b.x));
+  };
+  const sorted = [...marks].sort((a, b) => a.x - b.x || b.y - a.y || (a.model < b.model ? -1 : 1));
+  const partners = sorted.map((a) => sorted.filter((b) => b.model !== a.model && overlap(a, b) > 0));
+  return sorted.flatMap((left, i) => {
+    const [right] = partners[i] ?? [];
+    if (!right || sorted.indexOf(right) < i || partners[i]?.length !== 1) return [];
+    if (partners[sorted.indexOf(right)]?.length !== 1) return [];
+    // Rounded up to the chart's tenth of a unit, so the rounding never leaves the outlines overlapping.
+    return [{ left, right, half: Math.ceil((overlap(left, right) / 2) * 10 - 1e-9) / 10 }];
+  });
+}
+
 /** A leader's usual length, and the clear space it keeps from the dot's outline and from the label. */
 const LEADER = { length: 10, fromDot: 1, toLabel: 2, maxGap: 9 } as const;
 
@@ -690,7 +721,7 @@ export function chartLayout(models: readonly PublicModel[], preset?: import("./r
   const g = chartGeometry(points, initialHeight, preset);
   // Each model's lightest build gets the full dot; its other builds a smaller, lighter one, one per point (v29).
   // Dots and range bars carry the model's build class (`c-<class>`), which the stylesheet colours.
-  const dots = models.flatMap((model) => {
+  const marks = models.flatMap((model) => {
     const versions = modelSummary(model).versions;
     const [first, ...other] = versions;
     return modelDots(point(first), other.map(point), g).map((dot) => {
@@ -701,6 +732,16 @@ export function chartLayout(models: readonly PublicModel[], preset?: import("./r
       return { ...dot, model: model.slug, v, c: model.buildClass };
     });
   });
+  // Marks that cover each other move apart sideways, and a bag's range bar moves with its marks at that volume.
+  const pairs = overlappingPairs(marks);
+  const shifts = new Map(
+    pairs.flatMap(({ left, right, half }) => [
+      [`${left.model}@${left.x}`, -half],
+      [`${right.model}@${right.x}`, half],
+    ]),
+  );
+  const shift = (model: string, x: number) => shifts.get(`${model}@${x}`) ?? 0;
+  const dots = marks.map((dot) => ({ ...dot, x: round1(dot.x + shift(dot.model, dot.x)) }));
   const bars = models.flatMap((model) => {
     const versions = modelSummary(model).versions;
     return rangeBars([versions.map(point)], g).map((bar) => {
@@ -712,16 +753,14 @@ export function chartLayout(models: readonly PublicModel[], preset?: import("./r
             .join(" "),
         )
         .join("|");
-      return { ...bar, model: model.slug, v, c: model.buildClass };
+      const x = round1(bar.x + shift(model.slug, g.x(bar.litres)));
+      return { ...bar, x, model: model.slug, v, c: model.buildClass };
     });
   });
   const names = models.map((model) => {
-    const first = modelSummary(model).versions[0];
-    return {
-      model: model.slug,
-      text: chartName(model),
-      dot: { x: g.x(first.capacityLitres), y: g.y(first.weightGrams), r: DOT_R.main },
-    };
+    // A model's first dot is its main one, where it now sits.
+    const { x, y, r } = dots.find((dot) => dot.model === model.slug) as Dot;
+    return { model: model.slug, text: chartName(model), dot: { x, y, r } };
   });
   return { geometry: g, dots, bars, labels: placeNames(names, dots, bars, g) ?? [] };
 }

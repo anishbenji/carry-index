@@ -241,22 +241,40 @@ function checkChartLabels(models: PublicModel[], preset?: "compact") {
   expect(detached).toEqual([]);
 }
 
+/** No two bags' marks cover each other, painted outline included: an overlapping pair is moved apart sideways. */
+function expectMarksApart(models: PublicModel[], preset?: "compact") {
+  const { dots } = chartLayout(models, preset);
+  const extent = (d: (typeof dots)[number]) => d.r + (d.c === "packable" ? 1.5 : 1);
+  for (const a of dots)
+    for (const b of dots) {
+      if (a.model >= b.model) continue;
+      const reach = extent(a) + extent(b) - 1e-6;
+      const covered =
+        a.c === "ultralight" || b.c === "ultralight"
+          ? Math.abs(a.x - b.x) < reach && Math.abs(a.y - b.y) < reach
+          : Math.hypot(a.x - b.x, a.y - b.y) < reach;
+      expect(covered, `${a.model} covers ${b.model}`).toBe(false);
+    }
+}
+
 it("keeps real backpack names clear of other labels and dots and connected to their own dots", () => {
   checkChartLabels(sharedSheet(realCatalogue()).backpacks);
+  expectMarksApart(sharedSheet(realCatalogue()).backpacks);
 });
 
 it("keeps full chart names on the published sling and UHMWPE listings", () => {
   const catalogue = realCatalogue();
-  checkChartLabels(
-    catalogue.models.filter((m) => ["sling", "crossbody"].includes(m.category) && m.builds.length > 0),
-    "compact",
-  );
-  checkChartLabels(catalogue.models.filter((m) => m.category === "sling" && m.builds.length > 0));
-  checkChartLabels(
-    sharedSheet(catalogue)
-      .backpacks.map((m) => ({ ...m, builds: m.builds.filter((b) => b.fabric === "uhmwpe") }))
-      .filter((m) => m.builds.length > 0),
-  );
+  const slings = catalogue.models.filter((m) => ["sling", "crossbody"].includes(m.category) && m.builds.length > 0);
+  const slingsOnly = catalogue.models.filter((m) => m.category === "sling" && m.builds.length > 0);
+  const uhmwpe = sharedSheet(catalogue)
+    .backpacks.map((m) => ({ ...m, builds: m.builds.filter((b) => b.fabric === "uhmwpe") }))
+    .filter((m) => m.builds.length > 0);
+  checkChartLabels(slings, "compact");
+  checkChartLabels(slingsOnly);
+  checkChartLabels(uhmwpe);
+  expectMarksApart(slings, "compact");
+  expectMarksApart(slingsOnly);
+  expectMarksApart(uhmwpe);
 });
 
 it("charts the real Almond Oak Travel Backpack V2 under its maker's name and keeps its own name elsewhere", () => {

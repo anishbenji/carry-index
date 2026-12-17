@@ -421,13 +421,14 @@ describe("chartLayout in a crowded band", () => {
     expect([0, CROWDED_BAND.length]).toContain(layout.labels.length);
   });
 
-  it("leaves a chart the usual passes can place exactly as they placed it", () => {
+  it("keeps the 26 bags' layout with their three overlapping pairs moved apart", () => {
     expectPlacedClear(usual);
-    // The layout these 26 bags had before the crowded round existed.
+    // Moved apart, the pairs leave the usual passes no room, so the crowded round places these 26. The 48-name digests
+    // below still hold layouts from before the crowded round.
     const digest = createHash("sha256")
       .update(JSON.stringify(chartLayout(usual).labels))
       .digest("hex");
-    expect(digest).toBe("1f5398bed0f5badf8d69e90d7f867eba101d594104e897cbafb0340d0ef95b50");
+    expect(digest).toBe("c30e0a7563839f29e689ff68bbeb728da802c2a44cee49263e9f3a3e777f3edd");
   });
 });
 
@@ -451,6 +452,84 @@ describe("chartLayout, a chart the edge-in fallback places", () => {
     const { labels } = chartLayout(models);
     expect(labels).toHaveLength(48);
     expect(createHash("sha256").update(JSON.stringify(labels)).digest("hex")).toBe(digest);
+  });
+});
+
+describe("chartLayout, two bags' marks at one point", () => {
+  const base = CATALOGUE.models[0];
+  const build = base?.builds[0];
+  if (!base || !build) throw new Error("Missing fixture");
+  type BuildClass = (typeof base)["buildClass"];
+  const pair = (one: BuildClass, two: BuildClass, grams: [number, number] = [458, 458]) =>
+    [
+      ["Example Sling One", "pack-a", one, grams[0]],
+      ["Example Sling Two", "pack-b", two, grams[1]],
+      ["Example Pack Far", "pack-c", "structured", 1400],
+    ].map(([name, slug, buildClass, weightGrams]) => ({
+      ...base,
+      name: name as string,
+      slug: slug as string,
+      buildClass: buildClass as BuildClass,
+      builds: [
+        {
+          ...build,
+          slug: `${slug}-0`,
+          capacityLitres: slug === "pack-c" ? 30 : 22,
+          weightGrams: weightGrams as number,
+        },
+      ],
+    }));
+  /** Half the painted mark's width: the radius plus the half of listing.css's stroke that lies outside it. */
+  const extent = (d: { r: number; c: BuildClass }) => d.r + (d.c === "packable" ? 1.5 : 1);
+
+  it.each([
+    ["two dots", "structured", "structured", [458, 458]],
+    ["a dot and a ring", "structured", "packable", [458, 458]],
+    ["a square and a dot", "ultralight", "structured", [458, 458]],
+    ["two dots at 458 and 460 g", "structured", "structured", [458, 460]],
+  ] as const)("moves %s apart sideways until both marks show whole, each name beside its own", (_, one, two, grams) => {
+    const models = pair(one, two, [...grams]);
+    const { dots, labels, geometry: g } = chartLayout(models);
+    const a = dots.find((d) => d.model === "pack-a");
+    const b = dots.find((d) => d.model === "pack-b");
+    if (!a || !b) throw new Error("Missing dot");
+    // Sideways only, in opposite directions about the shared volume, by no more than the marks need.
+    expect(a.y).toBe(g.y(grams[0]));
+    expect(b.y).toBe(g.y(grams[1]));
+    expect(a.x).toBeLessThan(g.x(22));
+    expect(b.x).toBeGreaterThan(g.x(22));
+    expect(Math.abs(g.x(22) - a.x - (b.x - g.x(22)))).toBeLessThanOrEqual(0.1);
+    const reach = extent(a) + extent(b);
+    expect(b.x - a.x).toBeLessThanOrEqual(reach + 0.2);
+    // Fully visible, painted outline included: a square's outline is a box, so it needs the whole reach across.
+    if (a.c === "ultralight" || b.c === "ultralight") expect(b.x - a.x).toBeGreaterThanOrEqual(reach);
+    else expect(Math.hypot(b.x - a.x, b.y - a.y)).toBeGreaterThanOrEqual(reach);
+    // The far bag keeps its place.
+    const far = dots.find((d) => d.model === "pack-c");
+    expect(far && [far.x, far.y]).toEqual([g.x(30), g.y(1400)]);
+    // Each name is placed against its own dot where it now sits: nearer its own dot than the other one.
+    expect(labels.map((l) => l.model)).toEqual(["pack-a", "pack-b", "pack-c"]);
+    for (const [own, other] of [
+      [a, b],
+      [b, a],
+    ] as const) {
+      const label = labels.find((l) => l.model === own.model);
+      if (!label) throw new Error("Missing label");
+      const near = (d: { x: number; y: number }) => {
+        const { box, leader } = label;
+        const from = leader ? { x: leader.x1, y: leader.y1 } : null;
+        const toBox = Math.hypot(
+          Math.max(box.x - d.x, d.x - box.x - box.w, 0),
+          Math.max(box.y - d.y, d.y - box.y - box.h, 0),
+        );
+        return from ? Math.hypot(from.x - d.x, from.y - d.y) : toBox;
+      };
+      expect(near(own), own.model).toBeLessThan(near(other));
+      if (label.leader)
+        expect(Math.hypot(label.leader.x1 - own.x, label.leader.y1 - own.y)).toBeLessThanOrEqual(own.r + 2);
+    }
+    // The same places in either listing order.
+    expect(chartLayout(models.toReversed()).dots.toReversed()).toEqual(dots);
   });
 });
 

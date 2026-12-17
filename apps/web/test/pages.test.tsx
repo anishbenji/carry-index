@@ -672,7 +672,10 @@ describe("ListingPage", () => {
         ["same-point-a", "6"],
         ["same-point-b", "6"],
       ]);
-      expect(new Set(dots.map((d) => `${d.getAttribute("cx")},${d.getAttribute("cy")}`)).size).toBe(1);
+      // Moved apart sideways, half each way, until both dots show whole: radius 6 and half the 2-unit stroke each.
+      expect(new Set(dots.map((d) => d.getAttribute("cy"))).size).toBe(1);
+      const [a, b] = dots.map((d) => Number(d.getAttribute("cx")));
+      expect((b ?? 0) - (a ?? 0)).toBe(14);
     } finally {
       done();
     }
