@@ -17,7 +17,7 @@ import {
   LEARN_PATH,
   SOURCES_PATH,
 } from "./content-routes.ts";
-import { TYPE_SECTIONS } from "./directory.ts";
+import { TYPE_SECTIONS, typePath } from "./directory.ts";
 import type { DrawingScales } from "./drawing-scale.ts";
 import { bagPxPerMm, drawingScales, listingSet } from "./drawing-scale.ts";
 import type { DrawingSet } from "./drawings.ts";
@@ -70,6 +70,15 @@ const NAV = [
 /** The menu's links: Journal only once there is a post, as the page doesn't exist before. */
 const navLinks = (journal: boolean | undefined) => NAV.filter(({ href }) => journal || href !== JOURNAL_PATH);
 
+/**
+ * The footer's links: the menu's, with Slings after Bags while there is a sling to show. The header has no room for
+ * it: a fifth link wraps a tablet's header (744 px) onto a second row.
+ */
+const footerLinks = (journal: boolean | undefined, slings: boolean | undefined) =>
+  navLinks(journal).flatMap((item) =>
+    slings && item.href === BAGS_PATH ? [item, { label: "Slings", href: typePath(TYPE_SECTIONS.sling) }] : [item],
+  );
+
 const BAG_SECTION_PATHS = new Set(Object.values(TYPE_SECTIONS).map(({ id }) => `/${id}`));
 
 /** The page itself is marked "page". A deeper page marks its parent section "true". */
@@ -91,11 +100,11 @@ export function navCurrent(current: string | undefined, href: string): "page" | 
   return undefined;
 }
 
-function SiteFooter(props: { journal: boolean | undefined }) {
+function SiteFooter(props: { journal: boolean | undefined; slings: boolean | undefined }) {
   return (
     <footer class="site-footer">
       <nav aria-label="Footer">
-        <For each={navLinks(props.journal)}>{(item) => <a href={item.href}>{item.label}</a>}</For>
+        <For each={footerLinks(props.journal, props.slings)}>{(item) => <a href={item.href}>{item.label}</a>}</For>
         <a href={SOURCES_PATH}>Sources</a>
       </nav>
       <p>
@@ -116,6 +125,8 @@ export function SiteLayout(props: {
   home?: boolean;
   /** Whether the site has a journal post. */
   journal?: boolean;
+  /** Whether `/bags` has slings to show. */
+  slings?: boolean;
   /** "page": the page places its own `SkipTarget` (after its own repeated navigation); else it opens <main>. */
   skipTarget?: "start" | "page";
   children: JSX.Element;
@@ -148,7 +159,7 @@ export function SiteLayout(props: {
           </Show>
           {props.children}
         </main>
-        <SiteFooter journal={props.journal} />
+        <SiteFooter journal={props.journal} slings={props.slings} />
       </div>
     </div>
   );

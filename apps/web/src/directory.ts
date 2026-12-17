@@ -29,6 +29,9 @@ export const TYPE_SECTIONS: Readonly<Record<PublicModel["category"], TypeSection
   "laptop-sleeve": { id: "laptop-sleeves", name: "Laptop sleeves" },
 };
 
+/** A type's short address (ADR-0056): `/bags#<id>` until the type has a page of its own, then that page. */
+export const typePath = (section: TypeSection): string => `/${section.id}`;
+
 const byText = (a: string, b: string): number => {
   const [x, y] = [a.toLowerCase(), b.toLowerCase()];
   return x < y ? -1 : x > y ? 1 : 0;
@@ -45,6 +48,10 @@ export function directorySections(
     return first ? [{ ...section, models: [first, ...rest] }] : [];
   });
 }
+
+/** Whether `/bags` has a section for the type, so a link to its short address never lands on nothing. */
+export const typeIsLive = (models: readonly PublicModel[], section: TypeSection): boolean =>
+  directorySections(models).some(({ id }) => id === section.id);
 
 /** The tokens a filter link matches on the bag as a whole (`scripts/listing-rules.ts`): its sub-styles and carry modes. */
 export const entryTokens = (model: PublicModel): string =>
