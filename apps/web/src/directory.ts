@@ -1,7 +1,7 @@
 import type { PublicModel } from "@cj/schema";
 import { fabricNoteId } from "./listing-view.ts";
 import { BACKPACK_FALLBACK_FILE, BAGS_PATH } from "./routes.ts";
-import { parse, passes, range, VOLUME_BANDS } from "./scripts/listing-rules.ts";
+import { makerId, parse, passes, range, VOLUME_BANDS } from "./scripts/listing-rules.ts";
 
 /** A bag type's section of `/bags`: its name, and its id there, which is also its short address (ADR-0056). */
 interface TypeSection {
@@ -53,9 +53,26 @@ export function directorySections(
 export const typeIsLive = (models: readonly PublicModel[], section: TypeSection): boolean =>
   directorySections(models).some(({ id }) => id === section.id);
 
-/** The tokens a filter link matches on the bag as a whole (`scripts/listing-rules.ts`): its sub-styles and carry modes. */
+const makersOf = (model: PublicModel) => (model.collab === undefined ? [model.brand] : [model.brand, model.collab]);
+
+export function makerLabels(models: readonly PublicModel[]) {
+  const labels: Record<string, string> = {};
+  for (const name of models.flatMap(makersOf)) {
+    const id = makerId(name);
+    if (Object.hasOwn(labels, id) && labels[id] !== name) throw new Error(`Conflicting maker ID: ${id}`);
+    labels[id] = name;
+  }
+  return labels;
+}
+
+/** The tokens a filter link matches on the bag as a whole. */
 export const entryTokens = (model: PublicModel): string =>
-  [...(model.subStyles ?? []).map((style) => `s${style}`), ...model.carryModes.map((mode) => `c${mode}`)].join(" ");
+  [
+    ...makersOf(model).map((name) => `m${makerId(name)}`),
+    `b${model.buildClass}`,
+    ...(model.subStyles ?? []).map((style) => `s${style}`),
+    ...model.carryModes.map((mode) => `c${mode}`),
+  ].join(" ");
 
 /** A version's family token, plus its fabric note id when its shell grade has a note of its own. */
 export function versionTokens(build: PublicModel["builds"][number]) {
@@ -69,7 +86,8 @@ export function versionTokens(build: PublicModel["builds"][number]) {
 
 /** The bags and versions a filter link leaves showing, by the rules the browser applies to the same link. */
 export function filterModels(models: readonly PublicModel[], link: string): PublicModel[] {
-  const state = parse(link);
+  const state = parse(link, makerLabels(models));
+  if (!state && parse(link)) return [...models];
   if (!state) throw new Error(`not a filter link: ${link}`);
   return models.flatMap((model) => {
     const builds = model.builds.filter((build) => {

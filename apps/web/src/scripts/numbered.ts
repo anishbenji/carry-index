@@ -58,8 +58,12 @@ export function numberedPages(doc: Document, list: HTMLElement) {
       view.addEventListener("popstate", follow);
       if ((named() && !list.querySelector(":target")) || view.location.search) follow();
     },
-    reset() {
-      pager.wanted = { ...reset(), status: doc.activeElement?.id === "cj-sort" ? "Sorting…" : "Filtering…" };
+    reset(keepTarget = false) {
+      pager.wanted = {
+        ...reset(),
+        id: keepTarget ? named() : "",
+        status: doc.activeElement?.id === "cj-sort" ? "Sorting…" : "Filtering…",
+      };
     },
     draw<T extends { el: HTMLElement }>(rows: T[], rowOf: (el: HTMLElement) => T, matches: number[], query: string) {
       const { id, push, cleared } = pager.wanted;
