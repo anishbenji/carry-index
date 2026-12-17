@@ -122,6 +122,7 @@ test("forced colours keep the chart's marks and legend visible on the contrast t
   page,
 }) => {
   await page.emulateMedia({ forcedColors: "active" });
+  // #map uses content-visibility: auto; scroll it into view and wait a frame before awaiting transitions.
   const settle = async () => {
     await page.locator("#map").scrollIntoViewIfNeeded();
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));

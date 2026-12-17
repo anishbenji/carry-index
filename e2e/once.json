@@ -1135,6 +1135,13 @@
   },
   {
     "file": "listing-heights.spec.ts",
+    "title": "jumping to the filters on a 390 px phone keeps them in place once the chart lays out",
+    "tag": "phone-light",
+    "reason": "Sets phone width <=440 px only.",
+    "proof": "Expected: drop #map reserved height so #filters shifts at 390 px -> fails phone-light."
+  },
+  {
+    "file": "listing-heights.spec.ts",
     "title": "a first jump to #table at 320 px (metric) lands on its heading and stays there",
     "tag": "phone-light",
     "reason": "Sets phone width <=440 px only.",
@@ -1293,6 +1300,20 @@
     "tag": "once",
     "reason": "Sets explicit desktop/multi-width (>=700 px or TABLE_RANGE_EDGES); dark changes no layout.",
     "proof": "Expected: mis-reserve system-font height so #about jump fails to settle (1280 px) -> fails desktop-light."
+  },
+  {
+    "file": "listing-heights.spec.ts",
+    "title": "#map's reserved height stays within 3 px of its drawn height on phones",
+    "tag": "phone-light",
+    "reason": "Sets phone width <=440 px only.",
+    "proof": "Expected: change #map reserved height >3 px from drawn height on phones -> fails phone-light."
+  },
+  {
+    "file": "listing-heights.spec.ts",
+    "title": "#map's reserved height stays within 3 px of its drawn height on wider screens",
+    "tag": "once",
+    "reason": "Sets 600-1440 px widths explicitly; dark changes no layout.",
+    "proof": "Expected: drop the chart's width scaling from #map's reserved height -> fails desktop-light at 1100 px."
   },
   {
     "file": "listing-return.spec.ts",
