@@ -265,7 +265,8 @@ describe("the sort buttons and status lines once the island mounts (A-4, A-9)", 
   it("says nothing when the island mounts, and marks the controls ready", () => {
     const { root, doc } = listing();
     const count = root.querySelector('[role="status"][data-count]');
-    expect(count?.textContent).toBe("2 backpacks");
+    if (!count) throw new Error("Missing filter status");
+    expect(count.textContent).toBe("2 backpacks");
     const observer = new MutationObserver(() => {});
     observer.observe(count, { childList: true, subtree: true, characterData: true });
     openPanel(doc);

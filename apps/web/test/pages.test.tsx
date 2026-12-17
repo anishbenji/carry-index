@@ -1252,6 +1252,7 @@ describe("body corrections on the drawings", () => {
     ));
     try {
       const card = root.querySelector("ol.cards > li");
+      if (!card) throw new Error("Missing listing card");
       expect(card.querySelector(".dh svg")?.getAttribute("height")).toBe(
         card.querySelector(".draw img")?.getAttribute("height"),
       );

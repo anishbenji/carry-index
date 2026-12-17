@@ -130,6 +130,9 @@ export function initDirectory(doc: Document): void {
   const matching = (chosen: Chosen): number => passing(stateOf(chosen, "")).filter((m) => m.includes(true)).length;
 
   const linked = restore();
+  // The directory's default order and its explicit maker sort share an option.
+  const sortValue = (value: string) =>
+    value === "" && (backpacks || linked.sort === "maker-asc") ? "maker-asc" : value;
   const empty = chosenIn("").chosen;
   let chosen = empty;
   let sort = "";
@@ -243,7 +246,7 @@ export function initDirectory(doc: Document): void {
       const jump = doc.querySelector(`.jump a[href="#${group.id}"]`)?.closest("li");
       if (jump) jump.hidden = group.hidden;
     }
-    const sorted = sorts.find(([value]) => value !== "" && value === sort);
+    const sorted = sort && sorts.find(([value]) => sortValue(value) === sort);
     const part = st && (st.g.length > 0 || st.v.length > 0) ? `${p.shown} of ` : "";
     count.textContent = `${part}${total}${sorted ? ` · ${sorted[1]}` : ""}${LARGE ? pageStatus : ""}`;
     showAll.hidden = ![p.hide, ...p.vhide].some((hidden) => hidden.includes(true));
@@ -387,9 +390,8 @@ export function initDirectory(doc: Document): void {
         !(backpacks && (value === "gpl-asc" || panel.hasAttribute("data-priced")))
       )
         continue;
-      // The directory's default order and its explicit maker sort share an option.
       const option = doc.createElement("option");
-      option.value = value === "" && (backpacks || linked.sort === "maker-asc") ? "maker-asc" : value;
+      option.value = sortValue(value);
       option.textContent = text;
       select.append(option);
     }
