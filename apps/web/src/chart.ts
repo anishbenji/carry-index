@@ -827,7 +827,8 @@ export function chartLayout(
     const names = models.map((model) => {
       // A model's first dot is its main one, where it now sits.
       const { x, y, r } = dots.find((dot) => dot.model === model.slug) as Dot;
-      // Until D416, pin placement to full-name widths and order, reserving more for longer chart names.
+      // Place by the full name's width, then draw the shorter chart name at the same anchor. Placing by the
+      // short widths changes the search order and left /backpacks with 0 of 32 names. Until the chart rework (D416).
       const text = chartName(model);
       return { model: model.slug, text: text.length < model.name.length ? model.name : text, dot: { x, y, r } };
     });
