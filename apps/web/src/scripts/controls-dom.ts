@@ -429,7 +429,6 @@ function keepPlace(doc: Document, view: Window): void {
       if (pending && packs) {
         packs.style.visibility = "";
         doc.documentElement.style.overflowAnchor = "";
-        pending = false;
         markDrawn();
         soon();
       }
@@ -443,7 +442,9 @@ function keepPlace(doc: Document, view: Window): void {
           (!dataset.w && doc.querySelector("[data-later]"))) &&
         (doc.activeElement ?? doc.body) === doc.body &&
         !view.navigator.userActivation?.hasBeenActive &&
-        !dataset.t;
+        !dataset.t &&
+        !(pending && dataset.w);
+      pending = false;
       if (el && untouched) view.scrollBy({ top: el.getBoundingClientRect().top - Number(top), behavior: "instant" });
       // Drawn once, the cards keep their heights when they skip again. Those on screen stay as they are: Chromium
       // counts a box that turns back to `auto` there as a layout shift.

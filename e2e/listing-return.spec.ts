@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Page, Route } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 
 // Disable font hinting so Linux headless Chromium wraps text at subpixel widths like macOS/phones.
@@ -166,6 +166,44 @@ test("Back from a backpack keeps the reader's place in a shared volume range", a
   await expectBackAt(page, left);
   await expect(page.locator("#volume-from")).toHaveValue("20");
   await expect(page.locator("#volume-to")).toHaveValue("24");
+});
+
+test("a wheel scroll near the saved offset wins while Back waits for filtered cards", async ({ page }) => {
+  await open(page, 390, 844, "/backpacks?volume=20-24");
+  const count = page.locator("[data-count]");
+  await expect(count).toHaveText(/^\d+ of \d+ backpacks/);
+  await readTo(page, 3);
+  const left = await place(page);
+  expect(left.id).toMatch(/^bag-/);
+  await page.goto(ABOUT);
+  await page.setViewportSize({ width: 900, height: 800 });
+  const held = Promise.withResolvers<Route>();
+  await page.route("**/assets/later-data-*.json", held.resolve);
+  // Polling the page before restoration ends would count as user activation and mask the wheel check.
+  await page.addInitScript(() => {
+    addEventListener("scrollend", () => {
+      if (!document.documentElement.dataset.w) return;
+      console.log("wheel ended", scrollY);
+      new MutationObserver((_, observer) => {
+        if (document.documentElement.dataset.js !== "1") return;
+        observer.disconnect();
+        console.log("restore ended");
+      }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-js"] });
+    });
+  });
+  const ran = controlsRun(page);
+  await page.goBack();
+  const data = await held.promise;
+  const scrolled = page.waitForEvent("console", (message) => message.text().startsWith("wheel ended "));
+  await page.mouse.wheel(0, left.y + 1 - (await ran));
+  const y = Number((await scrolled).text().split(" ").at(-1));
+  expect(y).toBe(left.y + 1);
+  const restored = page.waitForEvent("console", (message) => message.text() === "restore ended");
+  await data.continue();
+  await restored;
+  await expect(count).toHaveText(/^\d+ of \d+ backpacks/);
+  await expect(page.locator("html")).toHaveAttribute("data-js", "1");
+  expect(await page.evaluate(() => scrollY)).toBe(y);
 });
 
 const ways = {
