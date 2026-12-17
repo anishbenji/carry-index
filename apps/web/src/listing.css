@@ -240,7 +240,7 @@ tbody tr[hidden] {
   font-weight: 600;
 }
 .chart .leader {
-  stroke: var(--l);
+  stroke: var(--dim);
   stroke-width: 1;
 }
 .chart .vbar {

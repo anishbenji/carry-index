@@ -409,11 +409,11 @@ test("a page loaded in imperial draws the lines in place, with no transition", {
   await expectLinesIn(page, "imperial");
 });
 
-for (const route of [LISTING, "/backpacks"]) {
+for (const route of [LISTING, "/backpacks", "/backpacks/uhmwpe"]) {
   test(`${route} keeps every full bag name clear of marks, and its lines unbroken`, async ({ page, isMobile }) => {
     await page.setViewportSize(isMobile ? { width: 390, height: 844 } : { width: 1280, height: 800 });
     // A list split into pages shows some of its bags on each, takes a shared filter as it loads and charts them all.
-    const split = route === "/backpacks" && (await paged(page.request, route));
+    const split = route !== LISTING && (await paged(page.request, route));
     const total = split ? await listCount(page.request, route) : 0;
     await gotoReady(page, route === "/backpacks" ? "/backpacks?volume=20-24" : route);
     await page.evaluate(() => document.fonts.ready);
@@ -425,6 +425,8 @@ for (const route of [LISTING, "/backpacks"]) {
         const issues: string[] = [];
         if (!cards.length || (total || cards.length) !== labels.length) issues.push("label count");
         const bounds = (svg as SVGSVGElement).viewBox.baseVal;
+        const axes = [...svg.querySelectorAll<SVGLineElement>("line.ax")].map((line) => line.getBBox());
+        const leaders = [...svg.querySelectorAll<SVGLineElement>("line.leader")];
         const obstacles = [...svg.querySelectorAll<SVGGraphicsElement>(".dot,.vbar,.leader,.ax,text")].filter(
           (el) => getComputedStyle(el).visibility === "visible",
         );
@@ -443,9 +445,33 @@ for (const route of [LISTING, "/backpacks"]) {
           const label = labels.find((el) => card.id === `bag-${el.dataset.m}`);
           if (!name || !label || label.textContent !== name || label.querySelector("title") || name.includes("…")) {
             issues.push(`missing or cut ${name}`);
-            continue;
           }
+        }
+        for (const label of labels) {
+          const name = label.textContent;
           const b = DOMRect.fromRect(label.getBBox());
+          if (
+            b.left < Math.min(...axes.map((a) => a.x)) ||
+            b.top < Math.min(...axes.map((a) => a.y)) ||
+            b.right > Math.max(...axes.map((a) => a.x + a.width)) ||
+            b.bottom > Math.max(...axes.map((a) => a.y + a.height))
+          )
+            issues.push(`${name} outside plot`);
+          const dot = svg.querySelector<SVGGraphicsElement>(`.dot:not(.dot-2)[data-m="${label.dataset.m}"]`)?.getBBox();
+          if (!dot) throw new Error(`Missing dot for ${name}`);
+          const x = dot.x + dot.width / 2;
+          const y = dot.y + dot.height / 2;
+          const gap = (px: number, py: number) =>
+            Math.hypot(Math.max(b.left - px, px - b.right, 0), Math.max(b.top - py, py - b.bottom, 0));
+          if (
+            gap(x, y) > 16 &&
+            !leaders.some(
+              (l) =>
+                Math.hypot(l.x1.baseVal.value - x, l.y1.baseVal.value - y) <= 8 &&
+                gap(l.x2.baseVal.value, l.y2.baseVal.value) <= 10,
+            )
+          )
+            issues.push(`${name} detached from dot`);
           if (!b.width || !b.height || b.x < 0 || b.y < 0 || b.right > bounds.width || b.bottom > bounds.height)
             issues.push(`${name} outside chart`);
           const halo = getComputedStyle(label);

@@ -20,7 +20,16 @@ import { edgeBytes, usesUnits } from "../build/site.ts";
 import { bootSnippetsOverBudget, staticSite } from "../build/static-site.ts";
 import { bagStylesheet, buildSwitchCss } from "../src/build-switch.ts";
 import { cardHrefs } from "../src/Card.tsx";
-import { GRAMS_PER_POUND, IMPERIAL_FROM_SLOT, IMPERIAL_RATES } from "../src/chart.ts";
+import {
+  CHART_SIZE,
+  captionBox,
+  chartLayout,
+  dotBox,
+  GRAMS_PER_POUND,
+  hit,
+  IMPERIAL_FROM_SLOT,
+  IMPERIAL_RATES,
+} from "../src/chart.ts";
 import { pagePath } from "../src/content-routes.ts";
 import { drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
 import { bagAlignCss, DRAWINGS, drawingFile } from "../src/drawings.ts";
@@ -178,6 +187,66 @@ function sharedSheet(catalogue: PublicCatalogue) {
   // When /backpacks shares the sheet, its cards show every version, so the sheet's geometry covers them all.
   return { backpacks, placed: backpacksOwn ? [...placed.values()] : backpacks, backpacksOwn };
 }
+
+function checkChartLabels(models: PublicModel[]) {
+  const { labels, dots, geometry } = chartLayout(models);
+  const { left, width, right, top, bottom } = CHART_SIZE;
+  expect(chartLayout(models.toReversed()).labels.reverse()).toEqual(labels);
+  expect(labels.map((l) => l.text)).toEqual(models.map((m) => m.name));
+  const detached: string[] = [];
+  for (const { box, text, model, leader } of labels) {
+    const distance = (x: number, y: number) =>
+      Math.hypot(Math.max(box.x - x, x - box.x - box.w, 0), Math.max(box.y - y, y - box.y - box.h, 0));
+    expect(box.x, text).toBeGreaterThan(left);
+    expect(box.y, text).toBeGreaterThan(top);
+    expect(box.x + box.w, text).toBeLessThan(width - right);
+    expect(box.y + box.h, text).toBeLessThan(geometry.height - bottom);
+    for (const { box: b } of labels) {
+      if (b !== box)
+        expect(box.x >= b.x + b.w || b.x >= box.x + box.w || box.y >= b.y + b.h || b.y >= box.y + box.h, text).toBe(
+          true,
+        );
+    }
+    for (const dot of dots) expect(distance(dot.x, dot.y), text).toBeGreaterThan(dot.r);
+    expect(
+      dots.some((d) => hit(box, dotBox(d.x, d.y, d.r))),
+      text,
+    ).toBe(false);
+    for (const slot of geometry.slots) {
+      for (const ray of [slot.metric, slot.imperial]) {
+        if (ray) expect(hit(box, captionBox(ray)), text).toBe(false);
+      }
+    }
+    const main = dots.find((d) => d.model === model);
+    if (!main) throw new Error(`Missing dot for ${text}`);
+    if (
+      distance(main.x, main.y) > 16 &&
+      (!leader || Math.hypot(leader.x1 - main.x, leader.y1 - main.y) > 8 || distance(leader.x2, leader.y2) > 8)
+    )
+      detached.push(text);
+  }
+  expect(detached).toEqual([]);
+}
+
+it("keeps real backpack names clear of other labels and dots and connected to their own dots", () => {
+  checkChartLabels(sharedSheet(realCatalogue()).backpacks);
+});
+
+it.each([79, 0])("keeps 48 clustered names clear and connected with a weight step of %i g", (step) => {
+  const [base] = sharedSheet(realCatalogue()).backpacks;
+  const build = base?.builds[0];
+  if (!base || !build) throw new Error("Missing backpack fixture");
+  checkChartLabels(
+    Array.from({ length: 48 }, (_, i) => ({
+      ...base,
+      slug: `model-${i}`,
+      name: `Example Pack ${i}`,
+      builds: [
+        { ...build, slug: `version-${i}`, capacityLitres: 20 + (i % 11), weightGrams: 1100 + ((i * step) % 401) },
+      ],
+    })),
+  );
+});
 
 /**
  * Checks the shared sheet's head: the source, the build switch, the band scales and one geometry block for each bag
