@@ -12,6 +12,237 @@ when that release's production deploy step finished. A release that changes noth
 Changes merged since the last release are described in [docs/changes/](docs/changes/), one file per change, until
 the release that deploys them lists them here.
 
+## [2026.12.17.17] - 2026-12-17
+
+Deployed 21:02 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50089430690/attempts/1)).
+
+### Added
+
+- Compare slings and crossbodies by weight, volume and fabric. Choose a type to share a filtered list.
+
+### Fixed
+
+- On the weight-against-volume charts, two bags at nearly the same volume and weight sit side by side, so neither mark hides the other.
+
+## [2026.12.17.16] - 2026-12-17
+
+Deployed 20:26 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50081325028/attempts/1)).
+
+### Changed
+
+- Old links to UHMWPE backpacks now open [the UHMWPE backpack list](/backpacks/uhmwpe).
+- The ULTRA fabric card names every backpack that uses it.
+- Backpack lists say when the front and side drawings share one height scale.
+
+## [2026.12.17.15] - 2026-12-17
+
+Deployed 18:30 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50058535731/attempts/1)).
+
+### Added
+
+- On both backpack lists, filter by one or more makers and by kind of pack. Reset filters keeps your sort order.
+- Sort backpacks by price, grams per litre or fabric name.
+
+## [2026.12.17.14] - 2026-12-17
+
+Deployed 17:21 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50045981862/attempts/1)).
+
+Preview and performance checks cover the combined listing when present.
+
+### Added
+
+- Six backpacks with measurements and four drawings each: the Able Carry Daybreaker 2 25L and Max EDC, the DSPTCH
+  Daypack, the Matador 18L Personal Item Travel Pack, the Matador x Pack Hacker ReFraction Pro Packable Backpack and the
+  Rework Toshi Pack 20L V2.
+
+## [2026.12.17.13] - 2026-12-17
+
+Deployed 16:22 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50035714453/attempts/1)).
+
+### Added
+
+- A Slings link on the home page and in the footer, leading to the slings on the bags page.
+
+### Fixed
+
+- Backpack names stay on the weight and volume chart when many bags sit close together in one area.
+
+## [2026.12.17.12] - 2026-12-17
+
+Deployed 15:37 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50027715567/attempts/1)).
+
+### Changed
+
+- The fabric guide explains cotton canvas, duck numbers and wax finishes. You can compare the weight of waxed canvas with coated nylon and X-Pac.
+
+## [2026.12.17.11] - 2026-12-17
+
+Deployed 14:44 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50018192416/attempts/1)).
+
+### Added
+
+- The home page's list of what bags are made of has Canvas under "Woven and coated", linking to its fabric note.
+- The Learn page links each fabric note, from nylon to canvas, under Fabric notes.
+
+## [2026.12.17.10] - 2026-12-17
+
+Deployed 14:25 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50014826748/attempts/1)).
+
+### Changed
+
+- The weight and volume chart on the backpacks page names the Almond Oak bag "Almond Oak Travel Backpack V2". Its page, card and table row keep the name "Travel Backpack V2 25L".
+
+### Fixed
+
+- Backpack names sit closer to their dots on the weight and volume chart. Short lines connect names to dots where space is tight.
+- When names would overlap, a table below the chart lists each bag’s volume and weight.
+
+## [2026.12.17.9] - 2026-12-17
+
+Deployed 13:44 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50007938830/attempts/1)).
+
+### Changed
+
+- The weight-against-volume chart on the backpack pages draws a 65 g/L density line above the heaviest backpacks. In
+  imperial, the 7 L/lb line already sits above them.
+
+## [2026.12.17.8] - 2026-12-17
+
+Deployed 13:22 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50004384177/attempts/1)).
+
+### Fixed
+
+- On a wide screen, the fabric cards on the backpack listings now share their row evenly, with no empty space beside them.
+
+## [2026.12.17.7] - 2026-12-17
+
+Deployed 13:01 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50001269782/attempts/1)).
+
+### Fixed
+
+- The Core Sling Plus page now describes the UltraStretch pocket and links to Able Carry’s description of the fabric.
+- The Bellroy × Carryology Essentials Sling page now says that the slider on the rear pocket zip locks in place.
+
+## [2026.12.17.6] - 2026-12-17
+
+Deployed 12:53 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50000051376/attempts/1)).
+
+### Added
+
+- Seven backpacks with measurements and four drawings each, including the Fyro Levo 36L and Tenax 22L, Pioneer Carry Panda Pack, Boundary Supply Errant Pro X-Pac 30L, Almond Oak 25L V2, Matador 24L Adventure Pack and Rework Toshi Pack 25L V2.
+- On backpack listing cards, the Fyro Levo 36L drawings are slightly smaller so the back and ¾ views fit side by side.
+  The ¾ view is scaled to look the same size as the front.
+
+## [2026.12.17.5] - 2026-12-17
+
+Deployed 12:44 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49998794637/attempts/1)).
+
+The live size check after each deploy now asks for eight pages at once instead of four. With
+the first-wave backpacks (108 live size requests), a round in which every reply is slow takes 56 seconds instead of
+108, so a second round still starts inside the 90-second window and the run stays inside the step's 4 minutes.
+
+### Fixed
+
+- The fabric introduction on the backpack listings no longer jumps while a slow connection is still loading it.
+
+## [2026.12.17.4] - 2026-12-17
+
+Deployed 11:07 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49985061808/attempts/1)).
+
+The data validator now accepts two figures a maker prints (pounds and grams, inches and
+centimetres) up to 3% apart, the same limit the publish step and `docs/units.md` already use.
+
+### Fixed
+
+- The page no longer moves when the weight against volume chart comes into view, at any screen width, including on a
+  list long enough to make the chart taller.
+- On a phone, a weight range in the comparison can run onto a second line after its dash when the table needs the
+  room, so the Weight column stays in view beside Model, Fabric and Volume.
+- On a backpack list split into numbered pages, the first card's drawings load before the others, as they do on a
+  shorter list.
+
+## [2026.12.17.3] - 2026-12-17
+
+Deployed 04:02 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49921630919/attempts/1)).
+
+### Added
+
+- Backpack pages show a Nylon fabric card when a listed bag is nylon.
+- Four slings and one crossbody now have specs and four drawings each. They are the Bellroy Carryology Essentials Sling, Pioneer Carry A4U Sling 2.0, Aer Day Sling 4 Max, Able Carry Core Sling Plus and Rework Gear Toshi Sling 6L V2.
+
+### Changed
+
+- A bag whose back and ¾ drawings are too wide for the shared drawing scale can be drawn a little smaller on the
+  backpack pages, with its ¾ drawing sized to match its other drawings, so the other bags' drawings keep their size. Its
+  dimension lines match its drawings.
+
+## [2026.12.17.2] - 2026-12-17
+
+Deployed 02:43 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49906062841/attempts/1)).
+
+No change to the site. Backpack listing pages use less data to load.
+
+## [2026.12.17.1] - 2026-12-17
+
+Deployed 01:40 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49893346736/attempts/1)).
+
+### Fixed
+
+- With larger text on a phone, a bag page's drawings now shrink together to fit the panel, so no view is squeezed out
+  of scale.
+
+## [2026.12.16.14] - 2026-12-16
+
+Deployed 22:57 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49859088999/attempts/1)).
+
+A build test now expects cards and table rows on /backpacks for backpacks only, so bags of other types can be imported.
+
+### Added
+
+- The Mission Workshop Meridian LS 28L in X-Pac VX21, with measurements and 4 line drawings.
+
+### Changed
+
+- The ULA Dragonfly 30L front drawing no longer carries empty space above the bag.
+
+## [2026.12.16.13] - 2026-12-16
+
+Deployed 22:16 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49850045650/attempts/1)).
+
+### Fixed
+
+- Every drawing on the bag and backpack pages is drawn within half a pixel of its true height, so the front, side and back bodies line up and stand on one base line, tall narrow drawings included.
+- The back view's height line stands on the bag's base line wherever the back is drawn at a different scale from the front.
+
+## [2026.12.16.12] - 2026-12-16
+
+Deployed 19:10 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49809901299/attempts/1)).
+
+/backpacks has an X-Pac fabric card, shown once a listed bag uses an X-Pac grade, and the UHMWPE pages show only the UHMWPE fabric cards. Chart names stay clear of other bags' leader lines.
+
+### Changed
+
+- The two ULTRA fabric cards are now one, ULTRA X / ULTRA TX, covering the 200- and 400-denier grades.
+- The fabric cards on the backpack pages no longer carry a "(maker claim)" tag; each card names who makes the claim.
+
+## [2026.12.16.11] - 2026-12-16
+
+Deployed 18:00 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49796736913/attempts/1)).
+
+No change to the site. Bag pages use less data to load.
+
+## [2026.12.16.10] - 2026-12-16
+
+Deployed 17:50 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49794998733/attempts/1)).
+
+Folds the change notes of releases 2026.12.16.3 to 2026.12.16.9 into CHANGELOG.md.
+
+Tests no longer assume every catalogue bag is in the UHMWPE listing.
+
+### Added
+
+- A fabric note on canvas and waxed canvas covers the two P400 shells, how they wear and how to rewax them.
+
 ## [2026.12.16.9] - 2026-12-16
 
 Deployed 16:26 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/49779971900/attempts/1)).
@@ -1867,7 +2098,29 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[Unreleased]: https://github.com/anishbenji/carry-index/compare/4da7a01...main
+[Unreleased]: https://github.com/anishbenji/carry-index/compare/48b6e04...main
+[2026.12.17.17]: https://github.com/anishbenji/carry-index/compare/a51e262...48b6e04
+[2026.12.17.16]: https://github.com/anishbenji/carry-index/compare/99ce246...a51e262
+[2026.12.17.15]: https://github.com/anishbenji/carry-index/compare/056fc75...99ce246
+[2026.12.17.14]: https://github.com/anishbenji/carry-index/compare/3339f4f...056fc75
+[2026.12.17.13]: https://github.com/anishbenji/carry-index/compare/84a53ea...3339f4f
+[2026.12.17.12]: https://github.com/anishbenji/carry-index/compare/2d48f63...84a53ea
+[2026.12.17.11]: https://github.com/anishbenji/carry-index/compare/67c70a7...2d48f63
+[2026.12.17.10]: https://github.com/anishbenji/carry-index/compare/6a7874d...67c70a7
+[2026.12.17.9]: https://github.com/anishbenji/carry-index/compare/9a5f22e...6a7874d
+[2026.12.17.8]: https://github.com/anishbenji/carry-index/compare/4c3ea88...9a5f22e
+[2026.12.17.7]: https://github.com/anishbenji/carry-index/compare/054dadd...4c3ea88
+[2026.12.17.6]: https://github.com/anishbenji/carry-index/compare/008851c...054dadd
+[2026.12.17.5]: https://github.com/anishbenji/carry-index/compare/9cd32ca...008851c
+[2026.12.17.4]: https://github.com/anishbenji/carry-index/compare/f8c87fd...9cd32ca
+[2026.12.17.3]: https://github.com/anishbenji/carry-index/compare/5f60167...f8c87fd
+[2026.12.17.2]: https://github.com/anishbenji/carry-index/compare/d321ace...5f60167
+[2026.12.17.1]: https://github.com/anishbenji/carry-index/compare/7244d95...d321ace
+[2026.12.16.14]: https://github.com/anishbenji/carry-index/compare/4073079...7244d95
+[2026.12.16.13]: https://github.com/anishbenji/carry-index/compare/d48e5da...4073079
+[2026.12.16.12]: https://github.com/anishbenji/carry-index/compare/13f482d...d48e5da
+[2026.12.16.11]: https://github.com/anishbenji/carry-index/compare/c6767ec...13f482d
+[2026.12.16.10]: https://github.com/anishbenji/carry-index/compare/4da7a01...c6767ec
 [2026.12.16.9]: https://github.com/anishbenji/carry-index/compare/61493f1...4da7a01
 [2026.12.16.8]: https://github.com/anishbenji/carry-index/compare/842bd9b...61493f1
 [2026.12.16.7]: https://github.com/anishbenji/carry-index/compare/a0335e3...842bd9b
