@@ -349,9 +349,9 @@ test("the listing's jump links stay still at 412 px when HTML pauses mid-link", 
   }
 });
 
-// Where on the home page and the bag pages the HTML can pause and leave a part painted that what follows would move:
-// the last element to wait for, the part that must show once the page is complete, and any image that must already
-// be painted at the pause (the phone's largest element, which no rule may hold back).
+// Where on the home page, the bag pages and the UHMWPE listing the HTML can pause and leave a part painted that what
+// follows would move: the last element to wait for, the part that must show once the page is complete, and any image
+// that must already be painted at the pause (the phone's largest element, which no rule may hold back).
 const PAUSES: readonly (readonly [
   tag: "@once" | "@phone-light",
   path: string,
@@ -386,6 +386,14 @@ const PAUSES: readonly (readonly [
     '.v-fs img[fetchpriority="high"]',
   ],
   ["@phone-light", BAG, "the start of the pitch's source", '28L">From Aer', ".pitch-by a", ".pitch"],
+  [
+    "@once",
+    "/uhmwpe-backpacks",
+    "the fabric introduction's last link",
+    '<a href="/fabrics/compare">compare ULTRA and Graflyt',
+    '.fabric-strip .lede a[href="/fabrics/compare"]',
+    ".fabric-strip .lede",
+  ],
 ];
 
 for (const tag of ["@once", "@phone-light"] as const) {
