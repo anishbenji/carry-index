@@ -136,6 +136,12 @@ const sheet = { type: "asset" as const, fileName: "assets/styles-AbCdEfGh.css", 
 const switchBuilds = (html: string): number =>
   Math.max(1, ...[...html.matchAll(/<input[^>]*\bvalue="(\d+)"/g)].map((m) => Number(m[1])));
 
+/** The listing chart's viewBox width and height, as `width/height`. */
+function chartViewBox(html: string): string {
+  const [, width, height] = html.match(/<svg viewBox="0 0 (\d+) (\d+)"[^>]*class="chart"/) ?? [];
+  return `${width}/${height}`;
+}
+
 function emittedDrawingSets(emitted: readonly string[]): ReturnType<typeof loadDrawings>["sets"] {
   const view = { front: "front", side: "side", back: "back", iso: "three-quarter" } as const;
   const approved = Object.entries(DRAWINGS).map(([slug, code]) => ({
@@ -1037,7 +1043,9 @@ describe("staticSite", () => {
     expect(slots.length).toBeGreaterThanOrEqual(5);
     for (const slot of slots)
       expect(inlined).toMatch(new RegExp(`\\.chart \\.s${slot}\\{--a-m:-[\\d.]+deg;--ai:-[\\d.]+deg\\}`));
-    expect(inlined.slice(headEnd).trim().split("\n")).toHaveLength(slots.length);
+    const [ratio, ...slotRules] = inlined.slice(headEnd).trim().split("\n");
+    expect(ratio).toBe(`.chart{aspect-ratio:${chartViewBox(listingHtml)}}`);
+    expect(slotRules).toHaveLength(slots.length);
     for (const [file, html] of sources) {
       if (file.startsWith("bags/")) expect(html.includes(`<style>${inlined}</style>`), file).toBe(true);
     }
@@ -1195,7 +1203,8 @@ describe("staticSite", () => {
     const styleStart = listingHtml.indexOf("<style>") + "<style>".length;
     const listingInlined = listingHtml.slice(styleStart, listingHtml.indexOf("</style>", styleStart));
     const headEnd = expectSharedHead(listingInlined, listingSheet.source, switchBuilds(listingHtml));
-    const slotRules = listingInlined.slice(headEnd).trim().split("\n");
+    const [ratio, ...slotRules] = listingInlined.slice(headEnd).trim().split("\n");
+    expect(ratio).toBe(`.chart{aspect-ratio:${chartViewBox(listingHtml)}}`);
     expect(slotRules.length).toBeGreaterThanOrEqual(5);
     for (const rule of slotRules) expect(rule).toMatch(/^\.chart \.s\d+\{--a-m:-[\d.]+deg;--ai:-[\d.]+deg\}$/);
     const { models } = realCatalogue();
