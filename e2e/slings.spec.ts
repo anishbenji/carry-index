@@ -114,15 +114,17 @@ test("each card paints its four views with rulers and a reachable final view", a
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
 
-for (const width of [320, 390, 1280]) {
-  test(`shared Type keeps #map in place at ${width}px when controls arrive after paint`, async ({ page }) => {
+for (const { width, hash } of [320, 390, 1280].flatMap((width) =>
+  ["#map", "#%6dap"].map((hash) => ({ width, hash })),
+)) {
+  test(`shared Type keeps ${hash} in place at ${width}px when controls arrive after paint`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     const gate = Promise.withResolvers<void>();
     await page.route("**/listing-controls-*.js", async (route) => {
       await gate.promise;
       await route.continue();
     });
-    await page.goto("/slings?type=sling#map", { waitUntil: "domcontentloaded" });
+    await page.goto(`/slings?type=sling${hash}`, { waitUntil: "domcontentloaded" });
     const section = page.locator("#map");
     await expect(section).toBeInViewport();
     const before = await section.evaluate(async (el) => {
@@ -144,7 +146,7 @@ for (const width of [320, 390, 1280]) {
     });
     gate.resolve();
     await expect(page.locator(".cards .card:visible")).toHaveCount(4);
-    await expect(page).toHaveURL("/slings?type=sling#map");
+    await expect(page).toHaveURL(`/slings?type=sling${hash}`);
     const after = await section.evaluate(async (el) => {
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       return {

@@ -128,8 +128,14 @@ export function initDirectory(doc: Document): void {
     count.after(link);
     return link;
   };
+  let id = view.location.hash.slice(1);
+  try {
+    id = decodeURIComponent(id);
+  } catch {
+    // A malformed escape can still name a literal id.
+  }
+  const anchor = doc.getElementById(id);
   // The bag an address ending in `#bag-…` names, whose own page is linked while the list leaves it out.
-  const anchor = doc.getElementById(view.location.hash.slice(1));
   const target = anchor?.closest<HTMLElement>(LARGE ? ".card" : "[data-model]");
   const targetLink = target?.querySelector("a");
   const instead = targetLink && beside(targetLink.textContent ?? "", targetLink.href);
