@@ -27,6 +27,7 @@ import {
   pagesToMeasure,
   parseLighthouseArgs,
   printable,
+  receivedBodyFailure,
   receivedBodyProblems,
   redactUrls,
   runsByPage,
@@ -369,7 +370,7 @@ try {
   const siteDir = live === undefined ? LOCAL_BUILT : parsed.built;
   const bodyProblems = receivedBodyProblems(siteDir, base, allRuns, photos);
   for (const problem of bodyProblems) console.error(printable(problem));
-  if (bodyProblems.length > 0) throw new Error("a run received a response that is not this build's file");
+  if (bodyProblems.length > 0) throw new Error(receivedBodyFailure(allRuns));
   const headLoaded = baseSnapshot ? await siteSnapshot(siteDir) : undefined;
   const headSnapshot = headLoaded?.ok ? headLoaded.snapshot : undefined;
   if (headLoaded && !headLoaded.ok) {

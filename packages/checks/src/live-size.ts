@@ -363,6 +363,16 @@ function bodyHash(body: Buffer, contentEncoding: string | undefined, maxBytes: n
   }
 }
 
+/** Headers arrived, so a failed body read still has an observed HTTP status. */
+export class IncompleteResponseError extends Error {
+  readonly status: number;
+
+  constructor(status: number, cause: Error) {
+    super(cause.message, { cause });
+    this.status = status;
+  }
+}
+
 /**
  * A `RawFetch` over Node's own HTTP client, which neither decodes the body nor follows redirects, so the bytes it
  * counts are the bytes the edge sent (it decodes a copy only to hash it). It sends `Accept-Encoding` with the one encoding asked for. A reply that has not
@@ -382,11 +392,14 @@ export function rawFetch(
         reject(signal.reason);
         return;
       }
+      let status: number | undefined;
+      const fail = (error: Error) => reject(status === undefined ? error : new IncompleteResponseError(status, error));
       const send = url.startsWith("http:") ? httpRequest : httpsRequest;
       const req = send(
         url,
         { method: "GET", headers: { "accept-encoding": encoding, "user-agent": "carry-journal-live-size-check" } },
         (res) => {
+          status = res.statusCode;
           let bytes = 0;
           const chunks: Buffer[] = [];
           res.on("data", (chunk: Buffer) => {
@@ -398,7 +411,7 @@ export function rawFetch(
             const large = new Error(`the reply is over ${maxBytes} B`);
             cancel();
             // Rejects first, as the deadline does below.
-            reject(large);
+            fail(large);
             req.destroy(large);
           });
           res.on("end", () => {
@@ -414,7 +427,7 @@ export function rawFetch(
           });
           res.on("error", (error) => {
             cancel();
-            reject(error);
+            fail(error);
           });
         },
       );
@@ -422,7 +435,7 @@ export function rawFetch(
         signal?.removeEventListener("abort", onAbort);
         const late = new Error(`no complete reply within ${timeoutMs} ms`);
         // Rejects first: once a reply has started, destroying the request surfaces as the reply's own "aborted".
-        reject(late);
+        fail(late);
         req.destroy(late);
       }, timeoutMs);
       const onAbort = (): void => {
@@ -437,7 +450,7 @@ export function rawFetch(
       };
       req.on("error", (error) => {
         cancel();
-        reject(error);
+        fail(error);
       });
       req.end();
     });

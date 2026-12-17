@@ -19,7 +19,7 @@ import {
   utcTimestamp,
 } from "./lighthouse-audit.ts";
 import type { LiveClock, RawFetch } from "./live-size.ts";
-import { LIVE_FRESH_WINDOW_MS, LIVE_RETRY_DELAY_MS } from "./live-size.ts";
+import { IncompleteResponseError, LIVE_FRESH_WINDOW_MS, LIVE_RETRY_DELAY_MS } from "./live-size.ts";
 import type { SiteSnapshot, WarnReason } from "./site-fingerprint.ts";
 import {
   isDrawingVersion,
@@ -1408,22 +1408,23 @@ export async function checkLiveBuild(
   const touch = (request: LoadedRequest | { url: string }): void => {
     const site = sitePath(request.url, origin, builtSha256(siteDir));
     if (site === undefined) return;
-    if ("refused" in site) {
-      found.set(`lighthouse: ${safeUrl(site.url, siteDir)} ${site.refused}, so it cannot be this build's`, unverified);
-      return;
-    }
-    const address = site.path + site.query;
-    addresses.set(address, site.path);
-    if (!("status" in request)) return;
-    if (request.status !== 200) {
-      const url = safeUrl(`${origin}${site.path}`, siteDir);
+    const failed = "status" in request && request.status !== 200;
+    if (failed) {
+      const url = safeUrl(request.url, siteDir);
       if (request.status === -1) {
         found.set(`lighthouse: ${url} gave no response during a run (status -1)`, noResponse);
       } else {
         found.set(`lighthouse: ${url} answered a run HTTP ${request.status}, not 200`, wrongStatus);
       }
+    }
+    if ("refused" in site) {
+      const suffix = failed ? "" : ", so it cannot be this build's";
+      found.set(`lighthouse: ${safeUrl(site.url, siteDir)} ${site.refused}${suffix}`, unverified);
       return;
     }
+    const address = site.path + site.query;
+    addresses.set(address, site.path);
+    if (!("status" in request) || failed) return;
     sizes.set(address, (sizes.get(address) ?? new Set()).add(request.size));
   };
   for (const page of pages) {
@@ -1459,6 +1460,12 @@ export async function checkLiveBuild(
       return undefined;
     } catch (error) {
       signal?.throwIfAborted();
+      if (error instanceof IncompleteResponseError) {
+        return {
+          line: `lighthouse: ${url} answered HTTP ${error.status} but the body was incomplete: ${redactUrls(error.message)}`,
+          reason: error.status === 200 ? unverified : wrongStatus,
+        };
+      }
       return { line: `lighthouse: ${url} could not be fetched: ${redactUrls(message(error))}`, reason: noResponse };
     }
   };
@@ -1503,6 +1510,12 @@ export async function checkLiveBuild(
 /** Per-URL diagnostics for callers that do not need the CLI summary. */
 export async function liveBuildProblems(...args: Parameters<typeof checkLiveBuild>): Promise<string[]> {
   return (await checkLiveBuild(...args)).problems;
+}
+
+/** The per-file diagnostics identify verified byte differences. A missing body or header proves no such difference. */
+export function receivedBodyFailure(runs: readonly RunMetrics[]): string {
+  if (runs.some((run) => run.robotsTxt.status === null)) return "Lighthouse got no response for robots.txt";
+  return "Lighthouse could not verify the responses against the build";
 }
 
 /**
@@ -1576,6 +1589,8 @@ export function receivedBodyProblems(
     else if (run.robotsTxt.status !== 200) {
       const answered = run.robotsTxt.status === null ? "no response" : `HTTP ${run.robotsTxt.status}`;
       found.add(`lighthouse: a run's SEO score read a robots.txt that answered ${answered}, not 200`);
+    } else if (run.robotsTxt.sha256 === null) {
+      found.add("lighthouse: a run's SEO score read a robots.txt whose body could not be verified");
     } else if (run.robotsTxt.sha256 !== robots.sha256) {
       found.add(`lighthouse: a run's SEO score read a robots.txt that is not the built file ${robots.file}`);
     }

@@ -1,9 +1,9 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { once } from "node:events";
+import { EventEmitter, once } from "node:events";
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
-import type { IncomingMessage, ServerResponse } from "node:http";
-import { createServer } from "node:http";
+import type { ClientRequest, IncomingMessage, ServerResponse } from "node:http";
+import { createServer, request } from "node:http";
 import { createRequire } from "node:module";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -48,6 +48,7 @@ import {
   parseLighthouseArgs,
   printable,
   readRun,
+  receivedBodyFailure,
   receivedBodyProblems,
   redactUrls,
   representativeRun,
@@ -72,9 +73,20 @@ import lighthouseConfig, {
   WITHOUT_WORKERS,
 } from "../src/lighthouse-config.ts";
 import type { LiveEncoding, RawResponse } from "../src/live-size.ts";
-import { LIVE_FRESH_WINDOW_MS, LIVE_REQUEST_TIMEOUT_MS, LIVE_RETRY_DELAY_MS, liveClock } from "../src/live-size.ts";
+import {
+  LIVE_FRESH_WINDOW_MS,
+  LIVE_REQUEST_TIMEOUT_MS,
+  LIVE_RETRY_DELAY_MS,
+  liveClock,
+  rawFetch,
+} from "../src/live-size.ts";
 import type { SiteSnapshot } from "../src/site-fingerprint.ts";
 import { MAX_BASE_SITE_BYTES, serializeSiteSnapshot } from "../src/site-fingerprint.ts";
+
+vi.mock("node:http", async (importOriginal) => {
+  const http = await importOriginal<typeof import("node:http")>();
+  return { ...http, request: vi.fn(http.request) };
+});
 
 const ORIGIN = "http://127.0.0.1:8828";
 const FONT = `${ORIGIN}/assets/archivo-latin-abc123.woff2`;
@@ -1505,6 +1517,47 @@ describe("liveBuildProblems", () => {
     };
   }
 
+  it("reports a missing response independently of a refused drawing version", async () => {
+    const dir = builtSiteWithDrawing();
+    const asked: string[] = [];
+    const url = `${LIVE}${DRAWING}`;
+    const result = await checkLiveBuild(dir, LIVE, servedFrom(dir, {}, asked), [
+      { url: `${url}?v=0a1b2c`, status: -1, size: 0 },
+    ]);
+    expect(result.problems).toEqual([
+      `lighthouse: ${url} gave no response during a run (status -1)`,
+      `lighthouse: ${url} carries a query string, which no file of this build is served under`,
+    ]);
+    expect(result.summary).toBe("a request got no response; a file could not be verified");
+    expect(asked.some((address) => address.includes("?"))).toBe(false);
+  });
+
+  it.each([
+    [200, "a file could not be verified"],
+    [503, "a request returned an unexpected HTTP status"],
+  ] as const)("keeps HTTP %i when the body stalls after headers", async (statusCode, summary) => {
+    vi.mocked(request).mockImplementationOnce((_url, _options, onResponse) => {
+      const response = Object.assign(new EventEmitter(), { statusCode }) as IncomingMessage;
+      return Object.assign(new EventEmitter() as ClientRequest, {
+        end: () => onResponse?.(response),
+        destroy: vi.fn(),
+      });
+    });
+    let expire = () => {};
+    const fetch = rawFetch(LIVE_REQUEST_TIMEOUT_MS, (fire) => {
+      expire = fire;
+      return () => {};
+    });
+    const result = checkLiveBuild(builtSite(), ORIGIN, fetch, [{ url: `${ORIGIN}/` }], undefined, undefined, [], []);
+    expire();
+    expect(await result).toEqual({
+      problems: [
+        `lighthouse: ${ORIGIN}/ answered HTTP ${statusCode} but the body was incomplete: no complete reply within 6000 ms`,
+      ],
+      summary,
+    });
+  });
+
   it("fails when every page is this build's but a drawing a page shows is a newer release's", async () => {
     const dir = builtSiteWithDrawing();
     const newer = servedFrom(dir, { [DRAWING]: '<svg viewBox="0 0 10 10"><path d="M0 0h9"/></svg>' });
@@ -2290,6 +2343,27 @@ describe("receivedBodyProblems", () => {
     expect(carried(["ExampleBot: nosnippet, noarchive"])).toEqual([changed]);
     expect(carried(["noarchive, ExampleBot: nosnippet", "noindex"])).toEqual([changed]);
     expect(carried(["noarchive"])).toEqual([changed]);
+  });
+
+  it("reports no response when only Lighthouse's robots.txt request timed out", () => {
+    const dir = built();
+    const run = bagRun(dir);
+    run.robotsTxt = { status: null, sha256: null };
+    const runs = [bagRun(dir), run, bagRun(dir)];
+    expect(receivedBodyProblems(dir, ORIGIN, runs)).toEqual([
+      "lighthouse: a run's SEO score read a robots.txt that answered no response, not 200",
+    ]);
+    expect(receivedBodyFailure(runs)).toBe("Lighthouse got no response for robots.txt");
+  });
+
+  it("does not claim a mismatch when robots.txt has no digest", () => {
+    const dir = built();
+    const run = bagRun(dir);
+    run.robotsTxt = { status: 200, sha256: null };
+    expect(receivedBodyProblems(dir, ORIGIN, [run])).toEqual([
+      "lighthouse: a run's SEO score read a robots.txt whose body could not be verified",
+    ]);
+    expect(receivedBodyFailure([run])).toBe("Lighthouse could not verify the responses against the build");
   });
 
   it("fails a run whose SEO score read a robots.txt other than the built one, or one that did not answer 200", () => {
