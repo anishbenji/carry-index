@@ -305,9 +305,10 @@ describe("chartLayout in a crowded band", () => {
   const base = CATALOGUE.models[0];
   const build = base?.builds[0];
   if (!base || !build) throw new Error("Missing fixture");
-  const bags = (rows: typeof CROWDED_BAND) =>
+  const bags = (rows: typeof CROWDED_BAND, packable?: string) =>
     rows.map(([name, slug, builds]) => ({
       ...base,
+      ...(slug === packable ? { buildClass: "packable" as const } : {}),
       name,
       slug,
       builds: builds.map(([capacityLitres, weightGrams], i) => ({
@@ -364,6 +365,10 @@ describe("chartLayout in a crowded band", () => {
     }
     expect(detached).toEqual([]);
     expect(leaderTouches(labels)).toEqual([]);
+    expectLeadersOffOutlines(chartLayout(models));
+  }
+
+  function expectLeadersOffOutlines({ labels, dots }: ReturnType<typeof chartLayout>) {
     for (const { leader, model } of labels) {
       if (!leader) continue;
       const source = dots.find((d) => d.model === model);
@@ -373,16 +378,30 @@ describe("chartLayout in a crowded band", () => {
       for (const d of dots) {
         if (source.x === d.x && source.y === d.y) continue;
         const t = Math.max(0, Math.min(1, ((d.x - leader.x1) * dx + (d.y - leader.y1) * dy) / (dx * dx + dy * dy)));
+        // Clear of the painted outline: half of listing.css's stroke lies outside the radius (3 units for a packable
+        // ring, 2 for the others).
         expect(
           Math.hypot(leader.x1 + t * dx - d.x, leader.y1 + t * dy - d.y),
           `${model} crosses ${d.model}`,
-        ).toBeGreaterThan(d.r);
+        ).toBeGreaterThan(d.r + (d.c === "packable" ? 1.5 : 1));
       }
     }
   }
 
   it("keeps every name on the chart, clear of dots, captions and other names", () => {
     expectPlacedClear(all);
+  });
+
+  // bag-04's dot sits 2.2 units above bag-20's, the closest pair in the band.
+  it("keeps leaders off the painted stroke of a packable ring overlapping their own dot", () => {
+    expectPlacedClear(bags(CROWDED_BAND, "bag-20"));
+  });
+
+  it("keeps the table rather than run a leader across a packable ring", () => {
+    // With bag-04 a ring, bag-20's name has no route clear of it, so the chart places all names or none.
+    const layout = chartLayout(bags(CROWDED_BAND, "bag-04"));
+    expectLeadersOffOutlines(layout);
+    expect([0, CROWDED_BAND.length]).toContain(layout.labels.length);
   });
 
   it("leaves a chart the usual passes can place exactly as they placed it", () => {
@@ -392,6 +411,29 @@ describe("chartLayout in a crowded band", () => {
       .update(JSON.stringify(chartLayout(usual).labels))
       .digest("hex");
     expect(digest).toBe("1f5398bed0f5badf8d69e90d7f867eba101d594104e897cbafb0340d0ef95b50");
+  });
+});
+
+describe("chartLayout, a chart the edge-in fallback places", () => {
+  const base = CATALOGUE.models[0];
+  const build = base?.builds[0];
+  if (!base || !build) throw new Error("Missing fixture");
+  // static-site.test.ts's 48 clustered names; the digests are the layouts from before the crowded round existed.
+  it.each([
+    [79, "5bd92d944ed046ae5edbef0c174199924fb293781cb8191dcdec41b91e6a0870"],
+    [0, "26a5e2976ab6ca755c81409ab69d898fbb3401f4fa286f21e67bbb30d9720517"],
+  ])("keeps the layout of 48 clustered names with a weight step of %i g", (step, digest) => {
+    const models = Array.from({ length: 48 }, (_, i) => ({
+      ...base,
+      slug: `model-${i}`,
+      name: `Example Pack ${i}`,
+      builds: [
+        { ...build, slug: `version-${i}`, capacityLitres: 20 + (i % 11), weightGrams: 1100 + ((i * step) % 401) },
+      ],
+    }));
+    const { labels } = chartLayout(models);
+    expect(labels).toHaveLength(48);
+    expect(createHash("sha256").update(JSON.stringify(labels)).digest("hex")).toBe(digest);
   });
 });
 

@@ -328,6 +328,8 @@ export function rangeBars(models: readonly (readonly Point[])[], geometry: Pick<
 
 /** Dot radii: the full dot for a model's lightest build, the small one for its other builds (v29). */
 const DOT_R = { main: 6, other: 3.2 } as const;
+/** listing.css's dot stroke widths: half of each lies outside the radius. */
+const DOT_STROKE = { usual: 2, packable: 3 } as const;
 
 export interface Dot {
   x: number;
@@ -452,6 +454,14 @@ export function segmentHits(s: Segment, b: Box, pad = LEADER_CLEARANCE): boolean
   return true;
 }
 
+/** The distance from a point to the nearest point of the segment. */
+function fromSegment(s: Segment, p: { x: number; y: number }): number {
+  const dx = s.x2 - s.x1;
+  const dy = s.y2 - s.y1;
+  const t = Math.max(0, Math.min(1, ((p.x - s.x1) * dx + (p.y - s.y1) * dy) / (dx * dx + dy * dy)));
+  return Math.hypot(s.x1 + t * dx - p.x, s.y1 + t * dy - p.y);
+}
+
 /** In the first line's coordinate system its stroke is a horizontal box. */
 function leadersTouch(a: Segment, b: Segment) {
   const dx = a.x2 - a.x1,
@@ -469,7 +479,7 @@ function leadersTouch(a: Segment, b: Segment) {
  * Both sets of ray captions need clearance because changing units never moves the bags. */
 export function placeNames(
   names: readonly { model: string; text: string; dot: Dot }[],
-  dots: readonly Dot[],
+  dots: readonly (Dot & { c?: PublicModel["buildClass"] })[],
   bars: readonly RangeBar[],
   { slots, height }: Pick<ChartGeometry, "slots" | "height">,
 ) {
@@ -499,16 +509,23 @@ export function placeNames(
       // Include the halo and leave room for bold capitals in the fallback font.
       const w =
         Math.ceil([...text].reduce((sum, c) => sum + (/[ ilI]/.test(c) ? 5 : /[WMmw]/.test(c) ? 13 : 9.2), 0)) + 6;
-      // A dot overlapping this one leaves no room for the usual margin: in the crowded round a leader need only
-      // clear its painted disc.
+      // A dot overlapping this one leaves no room for the usual margin: in the crowded round a leader's centre line
+      // need only stay outside its painted outline, stroke included. The page draws dots over leaders, so the
+      // leader's own half-unit stroke runs under that outline, never across it.
+      const overlaps = (d: Dot) => crowded && Math.hypot(d.x - dot.x, d.y - dot.y) <= dot.r;
       const obstacles = [
         ...captions,
-        ...dots.flatMap((d) => {
-          if (d.x === dot.x && d.y === dot.y) return [];
-          const overlapping = crowded && Math.hypot(d.x - dot.x, d.y - dot.y) <= dot.r;
-          return [overlapping ? { x: d.x - d.r, y: d.y - d.r, w: 2 * d.r, h: 2 * d.r } : dotBox(d.x, d.y, d.r)];
-        }),
+        ...dots.flatMap((d) => ((d.x === dot.x && d.y === dot.y) || overlaps(d) ? [] : [dotBox(d.x, d.y, d.r)])),
       ];
+      const outlines = dots
+        .filter((d) => overlaps(d) && (d.x !== dot.x || d.y !== dot.y))
+        .map((d) => ({
+          x: d.x,
+          y: d.y,
+          clear: d.r + DOT_STROKE[d.c === "packable" ? "packable" : "usual"] / 2,
+        }));
+      const blocked = (leader: Segment) =>
+        obstacles.some((b) => segmentHits(leader, b)) || outlines.some((d) => fromSegment(leader, d) <= d.clear);
       // Prefer a start within 8 units of the centre. Overlapping marks may need a larger gap.
       for (const limit of crowded ? [0.9] : [0.9, 5])
         for (const { x, y, anchor } of candidates(
@@ -542,14 +559,14 @@ export function placeNames(
               leader.x1 = round1(dot.x + side * (3 - count * 2));
               leader.y1 = round1(dot.y + sign * 7);
             }
-            if (obstacles.some((b) => segmentHits(leader, b))) {
+            if (blocked(leader)) {
               const dx = leader.x2 - leader.x1,
                 dy = leader.y2 - leader.y1;
               const len = Math.hypot(dx, dy);
               if (len <= limit + 1) continue;
               leader.x1 = round1(leader.x1 + (limit * dx) / len);
               leader.y1 = round1(leader.y1 + (limit * dy) / len);
-              if (obstacles.some((b) => segmentHits(leader, b))) continue;
+              if (blocked(leader)) continue;
             }
             if (boxes.some((b) => segmentHits(leader, b)) || leaders.some((line) => leadersTouch(line, leader)))
               continue;
@@ -601,16 +618,16 @@ export function placeNames(
     }
   };
   passes();
-  // Only when every usual pass fails, so a chart they can place keeps its layout. A crowded band needs the names
-  // with the most dots around them placed first and room looked for farther out.
-  if (!best) {
-    order.sort((a, b) => b.crowd - a.crowd || b.text.length - a.text.length || (a.model < b.model ? -1 : 1));
-    passes(true);
-  }
   if (!best && order.some((n) => n.nearby > 3)) {
     // When several crowded points share a row, fill from the edges in, leaving space for the inner leaders.
     order.sort((a, b) => Math.abs(b.dot.x - PLOT_CENTRE) - Math.abs(a.dot.x - PLOT_CENTRE));
-    return arrange(true);
+    best = arrange(true);
+  }
+  // Only when the usual passes and the edge-in pass all fail, so a chart they can place keeps its layout. A crowded
+  // band needs the names with the most dots around them placed first and room looked for farther out.
+  if (!best) {
+    order.sort((a, b) => b.crowd - a.crowd || b.text.length - a.text.length || (a.model < b.model ? -1 : 1));
+    passes(true);
   }
   return best;
 }
