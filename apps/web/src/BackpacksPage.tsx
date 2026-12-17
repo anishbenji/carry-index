@@ -7,6 +7,7 @@ import { volumePills } from "./directory.ts";
 import type { DrawingScales } from "./drawing-scale.ts";
 import { bagPxPerMm, drawingScales, listingSet } from "./drawing-scale.ts";
 import type { DrawingSet } from "./drawings.ts";
+import { fabricGrid } from "./fabric-grid.ts";
 import {
   BUILD_CLASSES,
   CLASS_NAMES,
@@ -160,6 +161,7 @@ export function BackpacksPage(props: {
     ...f,
     ...fabricCardUsage(models, f),
   })).filter((f) => f.used !== "");
+  const fabrics = fabricGrid(fabricCards.length);
 
   const sectionLinks = [
     { label: "Specs and reviews", href: "#packs" },
@@ -301,14 +303,7 @@ export function BackpacksPage(props: {
             />
             <ClassRange label={packableLabel(models)} range={ranges.packable} one={packableBuilds(models) === 1} />
           </p>
-          <section
-            class="chart-wrap"
-            // biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users need to scroll the chart on narrow screens even without JavaScript.
-            tabindex="0"
-            aria-label={props.uhmwpe ? "Weight against volume chart" : "Weight against volume chart for all backpacks"}
-          >
-            <Chart models={models} backpacks uhmwpe={props.uhmwpe} />
-          </section>
+          <Chart models={models} backpacks uhmwpe={props.uhmwpe} />
           <p class="legend">
             <For each={classes}>{(c) => <span class={`lg c-${c}`}>{CLASS_NAMES[c]}</span>}</For>
           </p>
@@ -326,10 +321,12 @@ export function BackpacksPage(props: {
               <a href={COMPARE_FABRICS_PATH}>compare backpack fabrics</a>.
             </p>
           </Show>
-          <div class="fabric-grid">
+          {/* Shows the finished introduction while the grid is still arriving (listing.css). */}
+          <span hidden />
+          <div class={fabrics.grid}>
             <For each={fabricCards}>
-              {(f) => (
-                <div class="fab-card">
+              {(f, i) => (
+                <div class={fabrics.card(i())}>
                   <h3>
                     <a class="fab-link" href={f.href}>
                       {f.name}

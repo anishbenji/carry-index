@@ -16,6 +16,7 @@ import {
   SECURITY_TXT_EXPIRES,
   SHEETS,
 } from "../build/notes.ts";
+import { pagePath } from "../src/content-routes.ts";
 import type { Block } from "../src/markdown.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
@@ -653,6 +654,20 @@ describe("contentPages", () => {
     ]);
     expect(new Set(pages.map((p) => p.title)).size).toBe(pages.length);
     expect(new Set(pages.map((p) => p.description)).size).toBe(pages.length);
+  });
+
+  it("lists every fabric note page on Learn, by its title, in sheet order", () => {
+    const learn = pages.find((p) => p.file === "learn.html")?.page;
+    const notes = pages.flatMap((p) =>
+      p.page.kind === "content" &&
+      p.page.content.kind === "article" &&
+      /^fabrics\/[a-z0-9-]+\.html$/.test(p.file) &&
+      p.file !== "fabrics/compare.html"
+        ? [{ title: p.page.content.article.title, path: pagePath(p.file) }]
+        : [],
+    );
+    expect(notes).toContainEqual({ title: "Synthetic canvas", path: "/fabrics/canvas" });
+    expect(learn?.kind === "learn" && learn.fabrics).toEqual(notes);
   });
 
   it("lists the hub's sources on the sources page", () => {

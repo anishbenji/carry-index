@@ -1,0 +1,211 @@
+model:
+  id: matador-24l-adventure-pack
+  brand: matador
+  label: 24L Adventure Pack
+  family: Adventure Pack
+  category: backpack
+  carry_modes: [backpack_straps, hand]
+  use:
+    - edc
+    - travel
+    - outdoor
+  build_class: structured
+  drawings:
+  - file: drawings/matador-24l-adventure-pack/sketch/matador-24l-adventure-pack-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/matador-24l-adventure-pack/sketch/matador-24l-adventure-pack-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/matador-24l-adventure-pack/sketch/matador-24l-adventure-pack-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/matador-24l-adventure-pack/sketch/matador-24l-adventure-pack-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: A 24 L backpack for commuting, short trips and day hikes.
+    basis: ours
+    decided: '2026-12-16'
+    source: matador-24l-adventure-pack
+variants:
+- id: matador-24l-adventure-pack-nylon-420d-recycled
+  name: 24L Adventure Pack
+  page: matador-24l-adventure-pack
+  link:
+    url: https://www.matadorequipment.com/products/24l-adventure-pack
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+      - nylon-420d-recycled
+    shell_as_written: 420D recycled nylon
+  volume_l: 24
+  weight_g: 1163
+  dims_cm:
+    h: 50
+    w: 33
+    d: 23
+  as_written:
+    weight: 2lb 9oz (1163g)
+    dims: 19.5 x 13 x 9in (50 x 33 x 23cm)
+  units:
+    weight:
+      metric:
+        g: 1163
+        from: maker
+      imperial:
+        lb: 2.56
+        shown: 2 lb 9 oz
+        from: maker
+    dims:
+      metric:
+        cm:
+          - 50
+          - 33
+          - 23
+        from: maker
+      imperial:
+        in:
+          - 19.5
+          - 13
+          - 9
+        from: maker
+  laptop:
+    max_in: 16
+  opening: Top and clamshell access
+  price:
+    amount: 199
+    currency: USD
+    seller: matador
+  warranty: Matador offers a 2-year warranty.
+  colourways:
+    - name: Juniper
+      shell: nylon-420d-recycled
+    - name: Black
+      shell: nylon-420d-recycled
+    - name: Garnet
+      shell: nylon-420d-recycled
+  checks:
+    - date: '2026-12-16'
+      source: matador-24l-adventure-pack
+      basis: page
+      method: Bare pack. Unlabelled dimensions interpreted as H × W × D.
+      fields:
+        - name
+        - volume_l
+        - weight_g
+        - dims_cm
+        - fabric.shell
+        - price
+        - colourways
+        - laptop
+        - opening
+        - warranty
+    - date: '2026-12-16'
+      source: matador-adventure-juniper
+      basis: page
+      method: Supplementary maker evidence, first-wave check.
+      fields:
+        - price
+        - colourways
+        - fabric.shell
+    - date: '2026-12-16'
+      source: matador-adventure-garnet
+      basis: page
+      method: Supplementary maker evidence, first-wave check.
+      fields:
+        - price
+        - colourways
+        - fabric.shell
+  card:
+    opens:
+      value: clamshell
+      words: Top-loading and clamshell
+      basis: page
+      source: matador-adventure-juniper
+      read: '2026-12-03'
+      quote: top-loading + clamshell access
+    laptop_access:
+      value: inside_main
+      basis: page
+      source: matador-24l-pack-hacker
+      read: '2026-12-16'
+      quote: top-loading access to the compartment, with a good view of the well-padded, elevated 16-inch laptop sleeve.
+    laptop_fits: null
+    zips:
+    - words: '#8 and #5 DuraGlide™ sealing zippers (exterior)'
+      basis: page
+      source: matador-adventure-juniper
+      read: '2026-12-03'
+      quote: '#8 and #5 DuraGlide™ sealing zippers (exterior)'
+    - words: '#5 YKK® zippers (interior)'
+      basis: page
+      source: matador-adventure-juniper
+      read: '2026-12-03'
+      quote: '#5 YKK® zippers (interior)'
+    max_load: null
+    hip_belt:
+      value: included
+      words: removable
+      basis: page
+      source: matador-adventure-juniper
+      read: '2026-12-03'
+      quote: Stabilizing hip belt (removable)
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 2
+        kind: external
+      basis: page
+      source: matador-adventure-juniper
+      read: '2026-12-03'
+      quote: Dual external water bottle pockets
+    hidden_pocket:
+      value: true
+      words: RFID-blocking
+      basis: page
+      source: matador-adventure-juniper
+      read: '2026-12-03'
+      quote: RFID-blocking hidden Smuggler’s Pocket™
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: matador-adventure-juniper
+      read: '2026-12-03'
+      quote: Rolling luggage handle pass-through
+features:
+  - id: matador-24l-adventure-pack-access
+    text: The main compartment opens from the top or like a suitcase.
+    scope: design
+    sources:
+      - matador-24l-adventure-pack
+    applies_to:
+      - matador-24l-adventure-pack-nylon-420d-recycled
+    status: approved
+    checked: Matador specifies top loading and a full clamshell opening (17 Dec 2026).
+  - id: matador-24l-adventure-pack-sleeve
+    text: The laptop sleeve also holds a hydration bladder. The hose runs out of sight through the shoulder strap.
+    scope: design
+    sources:
+      - matador-24l-adventure-pack
+    applies_to:
+      - matador-24l-adventure-pack-nylon-420d-recycled
+    status: approved
+    checked: Copy approved on 16 Dec 2026.
+claims: []

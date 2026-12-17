@@ -20,7 +20,19 @@ import { edgeBytes, usesUnits } from "../build/site.ts";
 import { bootSnippetsOverBudget, staticSite } from "../build/static-site.ts";
 import { bagStylesheet, buildSwitchCss } from "../src/build-switch.ts";
 import { cardHrefs } from "../src/Card.tsx";
-import { GRAMS_PER_POUND, IMPERIAL_RATES } from "../src/chart.ts";
+import type { Segment } from "../src/chart.ts";
+import {
+  CHART_SIZE,
+  captionBox,
+  chartLayout,
+  chartName,
+  dotBox,
+  GRAMS_PER_POUND,
+  hit,
+  IMPERIAL_FROM_SLOT,
+  IMPERIAL_RATES,
+  segmentHits,
+} from "../src/chart.ts";
 import { pagePath } from "../src/content-routes.ts";
 import { drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
 import { bagAlignCss, DRAWINGS, drawingFile } from "../src/drawings.ts";
@@ -136,6 +148,12 @@ const sheet = { type: "asset" as const, fileName: "assets/styles-AbCdEfGh.css", 
 const switchBuilds = (html: string): number =>
   Math.max(1, ...[...html.matchAll(/<input[^>]*\bvalue="(\d+)"/g)].map((m) => Number(m[1])));
 
+/** The listing chart's viewBox width and height, as `width/height`. */
+function chartViewBox(html: string): string {
+  const [, width, height] = html.match(/<svg viewBox="0 0 (\d+) (\d+)"[^>]*class="chart"/) ?? [];
+  return `${width}/${height}`;
+}
+
 function emittedDrawingSets(emitted: readonly string[]): ReturnType<typeof loadDrawings>["sets"] {
   const view = { front: "front", side: "side", back: "back", iso: "three-quarter" } as const;
   const approved = Object.entries(DRAWINGS).map(([slug, code]) => ({
@@ -172,6 +190,93 @@ function sharedSheet(catalogue: PublicCatalogue) {
   // When /backpacks shares the sheet, its cards show every version, so the sheet's geometry covers them all.
   return { backpacks, placed: backpacksOwn ? [...placed.values()] : backpacks, backpacksOwn };
 }
+
+function checkChartLabels(models: PublicModel[]) {
+  const { labels, dots, geometry } = chartLayout(models);
+  const { left, width, right, top, bottom } = CHART_SIZE;
+  expect(chartLayout(models.toReversed()).labels.reverse()).toEqual(labels);
+  expect(labels.map((l) => l.text)).toEqual(models.map(chartName));
+  const straddles = (a: Segment, b: Segment) => {
+    const side = (x: number, y: number) => (x - a.x1) * (a.y2 - a.y1) - (y - a.y1) * (a.x2 - a.x1);
+    return side(b.x1, b.y1) * side(b.x2, b.y2) < 0;
+  };
+  const detached: string[] = [];
+  for (const { box, text, model, leader } of labels) {
+    const distance = (x: number, y: number) =>
+      Math.hypot(Math.max(box.x - x, x - box.x - box.w, 0), Math.max(box.y - y, y - box.y - box.h, 0));
+    expect(box.x, text).toBeGreaterThan(left);
+    expect(box.y, text).toBeGreaterThan(top);
+    expect(box.x + box.w, text).toBeLessThan(width - right);
+    expect(box.y + box.h, text).toBeLessThan(geometry.height - bottom);
+    for (const { box: b } of labels) {
+      if (b !== box)
+        expect(box.x >= b.x + b.w || b.x >= box.x + box.w || box.y >= b.y + b.h || b.y >= box.y + box.h, text).toBe(
+          true,
+        );
+    }
+    for (const dot of dots) expect(distance(dot.x, dot.y), text).toBeGreaterThan(dot.r);
+    expect(
+      dots.some((d) => hit(box, dotBox(d.x, d.y, d.r))),
+      text,
+    ).toBe(false);
+    for (const slot of geometry.slots) {
+      for (const ray of [slot.metric, slot.imperial]) {
+        if (ray) expect(hit(box, captionBox(ray)), text).toBe(false);
+        if (ray && leader) expect(segmentHits(leader, captionBox(ray)), text).toBe(false);
+      }
+    }
+    if (leader)
+      for (const other of labels) {
+        if (other.leader) expect(straddles(leader, other.leader) && straddles(other.leader, leader), text).toBe(false);
+      }
+    const main = dots.find((d) => d.model === model);
+    if (!main) throw new Error(`Missing dot for ${text}`);
+    if (
+      distance(main.x, main.y) > 16 &&
+      (!leader || Math.hypot(leader.x1 - main.x, leader.y1 - main.y) > 8 || distance(leader.x2, leader.y2) > 8)
+    )
+      detached.push(text);
+  }
+  expect(detached).toEqual([]);
+}
+
+it("keeps real backpack names clear of other labels and dots and connected to their own dots", () => {
+  checkChartLabels(sharedSheet(realCatalogue()).backpacks);
+});
+
+it("keeps full chart names on the published sling and UHMWPE listings", () => {
+  const catalogue = realCatalogue();
+  checkChartLabels(catalogue.models.filter((m) => m.category === "sling" && m.builds.length > 0));
+  checkChartLabels(
+    sharedSheet(catalogue)
+      .backpacks.map((m) => ({ ...m, builds: m.builds.filter((b) => b.fabric === "uhmwpe") }))
+      .filter((m) => m.builds.length > 0),
+  );
+});
+
+it("charts the real Almond Oak Travel Backpack V2 under its maker's name and keeps its own name elsewhere", () => {
+  const { backpacks } = sharedSheet(realCatalogue());
+  const model = backpacks.find((m) => m.slug === "almond-oak-25l-v2");
+  expect(model?.name).toBe("Travel Backpack V2 25L");
+  const label = chartLayout(backpacks).labels.find((l) => l.model === "almond-oak-25l-v2");
+  expect(label?.text).toBe("Almond Oak Travel Backpack V2");
+});
+
+it.each([79, 0])("keeps 48 clustered names clear and connected with a weight step of %i g", (step) => {
+  const [base] = sharedSheet(realCatalogue()).backpacks;
+  const build = base?.builds[0];
+  if (!base || !build) throw new Error("Missing backpack fixture");
+  checkChartLabels(
+    Array.from({ length: 48 }, (_, i) => ({
+      ...base,
+      slug: `model-${i}`,
+      name: `Example Pack ${i}`,
+      builds: [
+        { ...build, slug: `version-${i}`, capacityLitres: 20 + (i % 11), weightGrams: 1100 + ((i * step) % 401) },
+      ],
+    })),
+  );
+});
 
 /**
  * Checks the shared sheet's head: the source, the build switch, the band scales and one geometry block for each bag
@@ -233,6 +338,24 @@ function checkListings(
 ): number {
   const byName = (a: string, b: string) => a.localeCompare(b);
   let laterVersions = 0;
+  // The version panes in a card's markup as the deferred data holds it.
+  const panes = (node: CardNode | string): number => {
+    if (typeof node === "string") return 0;
+    const [, attributes, ...children] = node;
+    const inInfo = (attributes.class ?? "").split(" ").includes("card-info");
+    return children.reduce<number>(
+      (sum, child) =>
+        sum +
+        panes(child) +
+        (inInfo && typeof child !== "string" && (child[1].class ?? "").split(" ").includes("bp") ? 1 : 0),
+      0,
+    );
+  };
+  // The cards a page's deferred data holds: every card its HTML leaves out.
+  const deferredOf = (doc: ReturnType<Parse>): CardNode[] | undefined => {
+    const build = doc.querySelector("[data-later]")?.getAttribute("data-later") ?? "";
+    return (JSON.parse(sources.get(laterPath("data", build)) ?? "{}") as { cards?: CardNode[] }).cards;
+  };
   for (const [file, bags] of [
     ["backpacks.html", models.filter((model) => model.category === "backpack")],
     ["uhmwpe-backpacks.html", listing],
@@ -245,16 +368,35 @@ function checkListings(
       const table = parse("backpacks/compare.html").querySelectorAll("#table tbody tr");
       const rows = [...table].map((el) => el.getAttribute("data-model") ?? "");
       expect(rows.sort(byName), "backpacks/compare.html #table tbody tr").toEqual(expected);
-      const pages = Array.from({ length: Math.ceil(bags.length / CARDS_IN_HTML) }, (_, i) => ({
-        page: i === 0 ? file : `backpacks/page/${i + 1}.html`,
-        cards: [...parse(i === 0 ? file : `backpacks/page/${i + 1}.html`).querySelectorAll(".cards > li.card")],
-      }));
-      pages.forEach(({ page, cards }, i) => {
+      const pages = Array.from({ length: Math.ceil(bags.length / CARDS_IN_HTML) }, (_, i) => {
+        const page = i === 0 ? file : `backpacks/page/${i + 1}.html`;
+        const html = parse(page);
+        return {
+          page,
+          cards: [...html.querySelectorAll(".cards > li.card")],
+          other: [...html.querySelectorAll("[data-other] > li")].map((el) => el.id),
+          deferred: deferredOf(html),
+        };
+      });
+      pages.forEach(({ page, cards, other, deferred }, i) => {
         expect(cards, `${page} cards`).toHaveLength(Math.min(CARDS_IN_HTML, bags.length - i * CARDS_IN_HTML));
         for (const card of cards) {
           expect(card.id, `${page} full card`).toBe(`bag-${card.getAttribute("data-model")}`);
           expect(card.querySelectorAll(".card-info > .bp"), `${page} ${card.id}`).toHaveLength(builds(card.id));
           if (i > 0 && builds(card.id) > 1) laterVersions++;
+        }
+        // Its links to the other pages' bags name every bag it leaves out, and its deferred data holds their cards in
+        // the same order, each with every version's pane.
+        const here = new Set(cards.map((card) => card.id));
+        const others = expected.map((slug) => `bag-${slug}`).filter((id) => !here.has(id));
+        expect([...other].sort(byName), `${page} [data-other]`).toEqual(others);
+        expect(
+          deferred?.map(([, attributes]) => attributes.id ?? ""),
+          `${page} deferred cards`,
+        ).toEqual(other);
+        for (const data of deferred ?? []) {
+          const id = data[1].id ?? "";
+          expect(panes(data), `${page} deferred ${id}`).toBe(builds(id));
         }
       });
       const paged = pages.flatMap(({ cards }) => cards.map((el) => el.id.replace(/^bag-/, "")));
@@ -279,20 +421,7 @@ function checkListings(
     // Each later bag's full card comes in the deferred data and on its numbered page, with every version's pane.
     const later = cards.slice(CARDS_IN_HTML);
     if (later.length === 0) continue;
-    const build = doc.querySelector("[data-later]")?.getAttribute("data-later") ?? "";
-    const deferred = (JSON.parse(sources.get(laterPath("data", build)) ?? "{}") as { cards?: CardNode[] }).cards;
-    const panes = (node: CardNode | string): number => {
-      if (typeof node === "string") return 0;
-      const [, attributes, ...children] = node;
-      const inInfo = (attributes.class ?? "").split(" ").includes("card-info");
-      return children.reduce<number>(
-        (sum, child) =>
-          sum +
-          panes(child) +
-          (inInfo && typeof child !== "string" && (child[1].class ?? "").split(" ").includes("bp") ? 1 : 0),
-        0,
-      );
-    };
+    const deferred = deferredOf(doc);
     later.forEach((card, i) => {
       if (builds(card.id) > 1) laterVersions++;
       const data = deferred?.find(([, attributes]) => attributes.id === card.id);
@@ -365,32 +494,39 @@ describe("staticSite", () => {
     }
   }, 30_000);
 
-  it("puts every version's pane on each later bag's deferred and numbered-page card", async () => {
-    const exporter = `${app}test/later-export.ts`;
-    const { sources, generate } = await started(undefined, { exporter });
-    generate({ [sheet.fileName]: sheet });
-    const catFile = join(outFolder(), "later.catalogue.json");
-    execFileSync("bun", [exporter, catFile], { cwd: repo });
-    const catalogue = JSON.parse(readFileSync(catFile, "utf8")) as PublicCatalogue;
-    const win = new Window();
-    try {
-      const parse = (file: string) => new win.DOMParser().parseFromString(sources.get(file) ?? "", "text/html");
-      // From the real export alone: while it has no bag after the full cards, a few synthetic two-version bags,
-      // heavier than every real one, so the last of them are later cards.
-      const backpack = (model: PublicModel) => model.category === "backpack" && model.builds.length > 0;
-      const real = realCatalogue().models.filter(backpack).length;
-      const expected = real > CARDS_IN_HTML ? 0 : Math.max(3, CARDS_IN_HTML + 2 - real);
-      const added = catalogue.models.filter((model) => model.slug.startsWith("synthetic-later-")).length;
-      expect(added, "synthetic bags").toBe(expected);
-      const total = real + expected;
-      expect(total, "backpacks").toBeGreaterThan(CARDS_IN_HTML);
-      expect(checkListings(parse, sources, catalogue), "later cards with more than one version").toBeGreaterThanOrEqual(
-        Math.max(1, Math.min(expected, total - CARDS_IN_HTML)),
-      );
-    } finally {
-      win.close();
-    }
-  }, 60_000);
+  it.each([
+    ["deferred", "later-export.ts", CARDS_IN_HTML + 2],
+    ["numbered-page", "numbered-export.ts", MAX_ON_PAGE + 2],
+  ])(
+    "puts every version's pane on each later bag's %s card",
+    async (_kind, file, target) => {
+      const exporter = `${app}test/${file}`;
+      const { sources, generate } = await started(undefined, { exporter });
+      generate({ [sheet.fileName]: sheet });
+      const catFile = join(outFolder(), "later.catalogue.json");
+      execFileSync("bun", [exporter, catFile], { cwd: repo });
+      const catalogue = JSON.parse(readFileSync(catFile, "utf8")) as PublicCatalogue;
+      const win = new Window();
+      try {
+        const parse = (file: string) => new win.DOMParser().parseFromString(sources.get(file) ?? "", "text/html");
+        // The real export and a few synthetic two-version bags, heavier than every real one, so they are later cards.
+        const backpack = (model: PublicModel) => model.category === "backpack" && model.builds.length > 0;
+        const real = realCatalogue().models.filter(backpack).length;
+        const expected = Math.max(3, target - real);
+        const added = catalogue.models.filter((model) => model.slug.startsWith("synthetic-later-")).length;
+        expect(added, "synthetic bags").toBe(expected);
+        const total = real + expected;
+        expect(total, "backpacks").toBeGreaterThan(CARDS_IN_HTML);
+        expect(
+          checkListings(parse, sources, catalogue),
+          "later cards with more than one version",
+        ).toBeGreaterThanOrEqual(Math.max(1, Math.min(expected, total - CARDS_IN_HTML)));
+      } finally {
+        win.close();
+      }
+    },
+    60_000,
+  );
 
   it("renders every exported bag's claims, pitch and fact sources in the right version pane", async () => {
     const { sources, generate } = await started();
@@ -595,7 +731,7 @@ describe("staticSite", () => {
     ).toEqual([["Db Journey: Weigh Lighter Hugger 30L", ["/bags/db-weigh-lighter-hugger-30l"]]]);
     const ultra = parse("fabrics/ultra.html").querySelector("h2#fabric-bags + p");
     expect(ultra?.textContent).toBe(
-      "Aer, Carryology, Ctactical, Evergoods, Matador, Tortuga and ULA Equipment make bags in ULTRA. See every bag in ULTRA.",
+      "Able Carry, Aer, Carryology, Ctactical, Evergoods, Matador, Tortuga and ULA Equipment make bags in ULTRA. See every bag in ULTRA.",
     );
     expect([...(ultra?.querySelectorAll("a") ?? [])].map((link) => link.getAttribute("href"))).toEqual([
       "/bags?fabric=ultra",
@@ -876,13 +1012,18 @@ describe("staticSite", () => {
     };
     const pages = [...sources].filter(([file]) => file.endsWith(".html"));
     const counts = { full: 0, theme: 0 };
+    const numbered = (list: string) =>
+      Number(/data-count>(\d+) backpacks?</.exec(sources.get(`${list}.html`) ?? "")?.[1]) > MAX_ON_PAGE;
     for (const [file, html] of pages) {
       const body = /<body>([\s\S]*)<\/body>/.exec(html)?.[1] ?? "";
       const hasUnits = usesUnits(body);
+      const fallback = BACKPACK_FALLBACK_FILE.exec(file);
       expect(snippet(html), file).toBe(
-        // A long list's compare page holds its sortable table; its page 2 is plain cards for a page without scripts.
+        // A long list's compare page holds its sortable table. Up to MAX_ON_PAGE bags its page 2 is plain cards for a
+        // page without scripts; past that each numbered page is a list of its own.
         ["uhmwpe-backpacks.html", "backpacks.html", "backpacks/uhmwpe.html"].includes(file) ||
-          BACKPACK_FALLBACK_FILE.exec(file)?.[2] === "compare"
+          fallback?.[2] === "compare" ||
+          (fallback !== null && numbered(fallback[1] ?? ""))
           ? listing
           : hasUnits
             ? full
@@ -1009,7 +1150,9 @@ describe("staticSite", () => {
     expect(slots.length).toBeGreaterThanOrEqual(5);
     for (const slot of slots)
       expect(inlined).toMatch(new RegExp(`\\.chart \\.s${slot}\\{--a-m:-[\\d.]+deg;--ai:-[\\d.]+deg\\}`));
-    expect(inlined.slice(headEnd).trim().split("\n")).toHaveLength(slots.length);
+    const [ratio, ...slotRules] = inlined.slice(headEnd).trim().split("\n");
+    expect(ratio).toBe(`.chart{aspect-ratio:${chartViewBox(listingHtml)}}`);
+    expect(slotRules).toHaveLength(slots.length);
     for (const [file, html] of sources) {
       if (file.startsWith("bags/")) expect(html.includes(`<style>${inlined}</style>`), file).toBe(true);
     }
@@ -1074,8 +1217,8 @@ describe("staticSite", () => {
       const [, metric = "", index = ""] = /^(\d+) s(\d+)/.exec(part) ?? [];
       const litresPerPound =
         /class="ray-l u-i"[^>]*>(\d+)\u202fL\/lb</.exec(part)?.[1] ??
-        IMPERIAL_RATES[Number(index)] ??
-        IMPERIAL_RATES[IMPERIAL_RATES.length - 1];
+        IMPERIAL_RATES[Number(index) - IMPERIAL_FROM_SLOT] ??
+        (Number(index) < IMPERIAL_FROM_SLOT ? IMPERIAL_RATES[0] : IMPERIAL_RATES[IMPERIAL_RATES.length - 1]);
       const rule = new RegExp(`\\.chart \\.s${index}\\{--a-m:(-[\\d.]+)deg;--ai:(-[\\d.]+)deg\\}`).exec(style);
       expect(rule, `slot ${index} has its angle rule`).not.toBeNull();
       expect(Math.abs(Number(rule?.[1]) - angle(Number(metric))), `slot ${index} metric angle`).toBeLessThan(0.01);
@@ -1167,7 +1310,8 @@ describe("staticSite", () => {
     const styleStart = listingHtml.indexOf("<style>") + "<style>".length;
     const listingInlined = listingHtml.slice(styleStart, listingHtml.indexOf("</style>", styleStart));
     const headEnd = expectSharedHead(listingInlined, listingSheet.source, switchBuilds(listingHtml));
-    const slotRules = listingInlined.slice(headEnd).trim().split("\n");
+    const [ratio, ...slotRules] = listingInlined.slice(headEnd).trim().split("\n");
+    expect(ratio).toBe(`.chart{aspect-ratio:${chartViewBox(listingHtml)}}`);
     expect(slotRules.length).toBeGreaterThanOrEqual(5);
     for (const rule of slotRules) expect(rule).toMatch(/^\.chart \.s\d+\{--a-m:-[\d.]+deg;--ai:-[\d.]+deg\}$/);
     const { models } = realCatalogue();
@@ -1417,7 +1561,11 @@ describe("staticSite", () => {
   it("sorts and marks converted single-weight rows (Tortuga Superlite Daily) accurately on built /backpacks markup", async () => {
     const { sources, generate } = await started();
     generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
-    const html = sources.get("backpacks.html") ?? "";
+    // Past MAX_ON_PAGE bags the table has a page of its own.
+    const html =
+      ["backpacks.html", "backpacks/compare.html"]
+        .map((file) => sources.get(file) ?? "")
+        .find((page) => page.includes('<section id="table"')) ?? "";
     expect(html).toContain('data-model="tortuga-superlite-daily"');
     const win = new Window();
     vi.stubGlobal("Element", win.Element);
@@ -1429,17 +1577,17 @@ describe("staticSite", () => {
       const weightBtn = doc.querySelector<HTMLButtonElement>('#table th[data-sort-key="weight"] button');
       expect(weightBtn).not.toBeNull();
 
-      // Weight starts sorted ascending: 1st click sorts descending (22nd), 2nd click sorts ascending (4th).
-      expect(slugs().indexOf("tortuga-superlite-daily")).toBe(3);
+      // Weight starts sorted ascending: 1st click sorts descending (24th), 2nd click sorts ascending (3rd).
+      expect(slugs().indexOf("tortuga-superlite-daily")).toBe(2);
       weightBtn?.click();
-      expect(slugs().indexOf("tortuga-superlite-daily")).toBe(21);
+      expect(slugs().indexOf("tortuga-superlite-daily")).toBe(23);
       weightBtn?.click();
       expect(slugs().indexOf("tortuga-superlite-daily")).toBe(3);
 
       // Imperial mode keeps the same metric sort order.
       applyUnits(doc, "imperial");
       weightBtn?.click();
-      expect(slugs().indexOf("tortuga-superlite-daily")).toBe(21);
+      expect(slugs().indexOf("tortuga-superlite-daily")).toBe(23);
       weightBtn?.click();
       expect(slugs().indexOf("tortuga-superlite-daily")).toBe(3);
       applyUnits(doc, "metric");

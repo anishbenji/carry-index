@@ -123,6 +123,7 @@ const FABRICS = [
     links: [
       ["Nylon", "nylon"],
       ["Polyester", "polyester"],
+      ["Canvas", "canvas"],
     ],
   },
   {
@@ -231,13 +232,28 @@ export function HomePage(props: { models: readonly PublicModel[]; backpacks: boo
   );
 }
 
-export function LearnPage() {
+/** A fabric note's page, as the Learn page links it. */
+export interface FabricNoteLink {
+  title: string;
+  path: string;
+}
+
+export function LearnPage(props: { fabrics: readonly FabricNoteLink[] }) {
   return (
     <section class="hero learn">
       <h1>Learn</h1>
       <ul>
         <li>
           <a href={FABRICS_PATH}>Fabric notes</a>
+          <ul>
+            <For each={props.fabrics}>
+              {(fabric) => (
+                <li>
+                  <a href={fabric.path}>{fabric.title}</a>
+                </li>
+              )}
+            </For>
+          </ul>
         </li>
         <li>
           <a href={COMPARE_FABRICS_PATH}>Compare fabrics</a>

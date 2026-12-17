@@ -4,7 +4,7 @@ import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
 import { cardHrefs, largestView } from "../src/Card.tsx";
 import { CHART_SIZE } from "../src/chart.ts";
-import { HomePage } from "../src/HomePage.tsx";
+import { HomePage, LearnPage } from "../src/HomePage.tsx";
 import { bagReferences, externalHref } from "../src/listing-view.ts";
 import { BagPage, ListingPage, NotFoundPage, navCurrent, SiteLayout } from "../src/pages.tsx";
 import { SkipTarget } from "../src/SkipTarget.tsx";
@@ -80,6 +80,47 @@ describe("HomePage drawing approval", () => {
       expect(root.querySelector('.line a[href^="/bags/"]')?.getAttribute("href")).toBe(
         "/bags/ctactical-ct21-lite#v-ct21-lite-ultra200x",
       );
+    } finally {
+      done();
+    }
+  });
+});
+
+describe("HomePage fabric list", () => {
+  it("lists Canvas with nylon and polyester under Woven and coated, linking to its fabric note", () => {
+    const { root, done } = mount(() => <HomePage models={[]} backpacks={false} />);
+    try {
+      const group = [...root.querySelectorAll(".band li")].find(
+        (li) => text(li.querySelector("h3")) === "Woven and coated",
+      );
+      expect([...(group?.querySelectorAll("a") ?? [])].map((a) => [text(a), a.getAttribute("href")])).toEqual([
+        ["Nylon", "/fabrics/nylon"],
+        ["Polyester", "/fabrics/polyester"],
+        ["Canvas", "/fabrics/canvas"],
+      ]);
+    } finally {
+      done();
+    }
+  });
+});
+
+describe("LearnPage", () => {
+  it("lists each fabric note it is given under Fabric notes, in order", () => {
+    const fabrics = [
+      { title: "Nylon", path: "/fabrics/nylon" },
+      { title: "Canvas and waxed canvas", path: "/fabrics/canvas" },
+    ];
+    const { root, done } = mount(() => <LearnPage fabrics={fabrics} />);
+    try {
+      const notes = [...root.querySelectorAll(".learn > ul > li")].find(
+        (li) => text(li.querySelector(":scope > a")) === "Fabric notes",
+      );
+      expect(
+        [...(notes?.querySelectorAll(":scope > ul > li > a") ?? [])].map((a) => ({
+          title: text(a),
+          path: a.getAttribute("href"),
+        })),
+      ).toEqual(fabrics);
     } finally {
       done();
     }
@@ -494,15 +535,16 @@ describe("ListingPage", () => {
       const svg = root.querySelector("#map svg");
       const groups = [...(svg?.querySelectorAll("g[class^='r']") ?? [])];
       expect(groups.map((g) => g.getAttribute("class"))).toEqual([
-        "r60 s0",
-        "r55 s1",
-        "r50 s2",
-        "r45 s3",
-        "r40 s4",
-        "r35 s5",
-        "r30 s6",
-        "r25 s7",
-        "r20 s8 no-i",
+        "r65 s0 no-i",
+        "r60 s1",
+        "r55 s2",
+        "r50 s3",
+        "r45 s4",
+        "r40 s5",
+        "r35 s6",
+        "r30 s7",
+        "r25 s8",
+        "r20 s9 no-i",
       ]);
       for (const g of groups) {
         expect(g.querySelectorAll("line.ray")).toHaveLength(1);
@@ -583,6 +625,39 @@ describe("ListingPage", () => {
       expect(new Set(dots.map((d) => `${d.getAttribute("cx")},${d.getAttribute("cy")}`)).size).toBe(1);
     } finally {
       done();
+    }
+  });
+
+  it("names the Almond Oak Travel Backpack V2 with its maker on the chart only", () => {
+    const [first, ...rest] = CATALOGUE.models as [PublicModel, ...PublicModel[]];
+    const model = { ...first, slug: "almond-oak-25l-v2", name: "Travel Backpack V2 25L" };
+    const listing = mount(() => (
+      <ListingPage
+        models={[model, ...rest]}
+        section={CATALOGUE.section}
+        references={CATALOGUE.references}
+        drawings={{}}
+      />
+    ));
+    try {
+      const { root } = listing;
+      expect(text(root.querySelector('#map svg text.lbl[data-m="almond-oak-25l-v2"]'))).toBe(
+        "Almond Oak Travel Backpack V2",
+      );
+      expect(text(root.querySelector(`#packs #bag-almond-oak-25l-v2`))).toContain("Travel Backpack V2 25L");
+      expect(text(root.querySelector('#table th a[href$="/almond-oak-25l-v2"]'))).toBe("Travel Backpack V2 25L");
+      const outsideChart = [...root.querySelectorAll("section")].filter((s) => !s.closest("#map"));
+      expect(outsideChart.length).toBeGreaterThan(1);
+      expect(outsideChart.some((s) => text(s)?.includes("Almond Oak Travel Backpack V2"))).toBe(false);
+    } finally {
+      listing.done();
+    }
+    const page = mount(() => <BagPage model={model} drawing={undefined} references={CATALOGUE.references} />);
+    try {
+      expect(text(page.root.querySelector("h1"))).toBe("Travel Backpack V2 25L");
+      expect(text(page.root)).not.toContain("Almond Oak Travel Backpack V2");
+    } finally {
+      page.done();
     }
   });
 

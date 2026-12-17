@@ -6,6 +6,7 @@ import { BagsPage } from "./BagsPage.tsx";
 import { ABOUT_PATH, JOURNAL_PATH, LEARN_PATH, SOURCES_PATH } from "./content-routes.ts";
 import type { DrawingScales } from "./drawing-scale.ts";
 import type { DrawingSet } from "./drawings.ts";
+import type { FabricNoteLink } from "./HomePage.tsx";
 import { HomePage, LearnPage } from "./HomePage.tsx";
 import type { ContentPage, Post } from "./notes.tsx";
 import { ContentPageView } from "./notes.tsx";
@@ -43,7 +44,7 @@ export type StaticPage =
       rank?: BagRank | undefined;
     }
   | { kind: "home"; models: readonly PublicModel[]; backpacks: boolean }
-  | { kind: "learn" }
+  | { kind: "learn"; fabrics: readonly FabricNoteLink[] }
   | { kind: "notFound" }
   | { kind: "content"; content: ContentPage };
 
@@ -110,7 +111,7 @@ export function renderBody(page: StaticPage, latest?: Post): string {
         ) : page.kind === "home" ? (
           <HomePage models={page.models} backpacks={page.backpacks} latest={latest} />
         ) : page.kind === "learn" ? (
-          <LearnPage />
+          <LearnPage fabrics={page.fabrics} />
         ) : page.kind === "content" ? (
           <ContentPageView page={page.content} />
         ) : (

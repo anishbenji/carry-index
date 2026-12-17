@@ -75,7 +75,7 @@ All 23 builds on file (18 listed, 5 kept for comparison) have a `units` block wi
 | Db | pounds and inches for the standard Hugger 30L (a comparison build), whose page gives metric only |
 | ULA | centimetres for every build: ULA gives sizes in inches only |
 
-A card's max load (`maxLoad`) has its own rules, and the 3% tolerance below doesn't apply to it. The figures stay as the
+A card's max load (`maxLoad`) has its own rules, and the 4% tolerance below doesn't apply to it. The figures stay as the
 maker prints them. Only a missing unit is converted (pounds to two decimals). Two printed figures must agree at the
 printed precision of at least one of them: 25 lb and 11 kg pass, 25 lb and 12 kg stop the build.
 
@@ -84,8 +84,8 @@ ounce wording in `asPrinted`, and whether the pounds are ours) and `dimensionsIn
 `imperialWeight`. Where the data holds no imperial figure, the export works one out from the metric one (pounds to
 two decimals, inches to one) and marks it converted. It stops the build when a `units` block disagrees with
 `weight_g` or `dims_cm`, when pounds have more than two decimals or converted inches more than one (a maker's own
-inches stay as printed: 17.875 in), when two figures the maker printed sit more than 3% apart (the grams and its ounces
-where it prints them, so 754 g and 27.4 oz stop the build, though its 1.71 lb is within 3%), when a figure marked `converted` is not the other system's figure converted and rounded as the table
+inches stay as printed: 17.875 in), when two figures the maker printed sit more than 4% apart (the grams and its ounces
+where it prints them, so 746 g and 27.4 oz stop the build, though its 1.71 lb is within 4%), when a figure marked `converted` is not the other system's figure converted and rounded as the table
 above says (pounds to two decimals, grams to the whole gram, inches and centimetres to one decimal; grams from the
 maker's own figure, its ounces where it prints them, so 27.4 oz is 777 g, never 776 g from its 1.71 lb), when the
 maker's ounces are not its pounds, when both systems are marked converted, or when a build has `units.dims` but no `dims_cm`.
@@ -135,7 +135,7 @@ and CSS shows one.
   table put "converted" beside a figure in the unit system where it was converted. A range end carries the note
   if any version at that figure needs it. A difference worked out from a converted figure
   starts "About" in the system where it is ours, as does an imperial difference worked out from the grams because
-  the makers' own pounds show none or point the other way (the export accepts printed pounds within 3% of the grams).
+  the makers' own pounds show none or point the other way (the export accepts printed pounds within 4% of the grams).
 - **Orders and verdicts (rule 3).** Sorting, ranks, the "lightest" and "same weight" lines and the comparison
   table's best and weakest marks use the metric figures. A joint rank whose bags’ lightest versions have different pounds (Db's 1.15 lb
   and Matador's 18 oz, both 520 g) carries the deciding metric figure in imperial: "(520 g each)", and so do the

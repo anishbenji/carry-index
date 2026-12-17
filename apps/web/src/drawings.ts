@@ -4,6 +4,11 @@
  * A model with no entry shows no drawing.
  */
 export const DRAWINGS: Readonly<Record<string, string>> = {
+  "carryology-essentials-sling": "carryology-essentials-sling",
+  "pioneer-carry-a4u-sling-2-0": "pioneer-carry-a4u-sling-2-0",
+  "aer-day-sling-4-max": "aer-day-sling-4-max-ultra",
+  "able-carry-core-sling-plus": "able-carry-core-sling-plus",
+  "rework-toshi-sling-6l-v2": "rework-toshi-sling-6l-v2",
   "able-carry-daybreaker-2": "able-carry-daybreaker-2",
   "able-carry-max-edc": "able-carry-max-edc",
   "aer-city-pack-2": "cp2",
@@ -21,6 +26,13 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "evergoods-civic-travel-bag-26l": "ctb26",
   "matador-18l-personal-item-travel-pack": "matador-18l-personal-item-travel-pack",
   "matador-edx": "edx",
+  "fyro-levo-36l": "levo36",
+  "pioneer-carry-panda-pack": "pioneer-carry-panda-pack",
+  "boundary-supply-errant-pro-x-pac-30l": "boundary-supply-errant-pro-x-pac-30l",
+  "almond-oak-25l-v2": "ao25v2",
+  "matador-24l-adventure-pack": "matador-24l-adventure-pack",
+  "rework-toshi-pack-25l-v2": "toshi25",
+  "fyro-tenax-22l": "fyro-tenax-22l",
   "matador-x-pack-hacker-refraction-pro-packable-backpack": "matador-x-pack-hacker-refraction-pro-packable-backpack",
   "mission-workshop-meridian-ls": "mission-workshop-meridian-ls",
   "rework-toshi-pack-20l-v2": "toshi20",
@@ -81,6 +93,31 @@ export type BodyBox = readonly [top: number, bottom: number, viewBox: ViewBox];
  * edited.
  */
 export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>> = {
+  "carryology-essentials-sling": {
+    front: [14.5, 763.5, [0, 0, 1552, 776]],
+    side: [13.5, 1137, [0, 0, 864, 1152]],
+    back: [14.5, 759, [0, 0, 1514, 770]],
+  },
+  "pioneer-carry-a4u-sling-2-0": {
+    front: [24, 547, [77, 156, 1042, 559]],
+    side: [12.5, 541.5, [1631, 1048, 244, 554]],
+    back: [267, 796, [111, 795, 983, 808]],
+  },
+  "aer-day-sling-4-max-ultra": {
+    front: [61, 644, [144, 45, 919, 656]],
+    side: [51, 642, [1507, 960, 578, 693]],
+    back: [58, 643, [41, 959, 1122, 696]],
+  },
+  "able-carry-core-sling-plus": {
+    front: [13, 932, [0, 0, 1354, 944]],
+    side: [13, 914, [0, 0, 474, 926]],
+    back: [13.5, 807, [0, 0, 1364, 821]],
+  },
+  "rework-toshi-sling-6l-v2": {
+    front: [13, 837, [0, 0, 1306, 858]],
+    side: [12.5, 835, [0, 0, 512, 848]],
+    back: [13.5, 783.5, [0, 0, 1262, 806]],
+  },
   "able-carry-daybreaker-2": {
     side: [14, 1018, [0, 0, 500, 1122]],
     front: [13, 1020, [0, 0, 612, 1032]],
@@ -206,6 +243,41 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     front: [11.5, 1017, [322, 158, 677, 1028]],
     back: [9.5, 1013.5, [289, 1278, 749, 1024]],
   },
+  levo36: {
+    front: [47.5, 604.0, [683, 48, 455, 630]],
+    side: [44.0, 583.0, [1328, 699, 420, 613]],
+    back: [41.5, 589.5, [665, 699, 470, 603]],
+  },
+  "pioneer-carry-panda-pack": {
+    front: [82.0, 1030.5, [193, 52, 813, 1043]],
+    side: [73.0, 1019.5, [1464, 1229, 671, 1033]],
+    back: [83.0, 1029.5, [164, 1219, 873, 1042]],
+  },
+  "boundary-supply-errant-pro-x-pac-30l": {
+    front: [71.0, 1017.0, [0, 0, 728, 1030]],
+    side: [49.0, 1021.0, [0, 0, 714, 1052]],
+    back: [61.0, 1027.0, [0, 0, 706, 1056]],
+  },
+  ao25v2: {
+    front: [61.0, 892.0, [290, 130, 635, 904]],
+    side: [30.0, 855.0, [1406, 1211, 772, 887]],
+    back: [20.0, 837.0, [230, 0, 584, 850]],
+  },
+  "matador-24l-adventure-pack": {
+    front: [49.0, 1021.0, [251, 84, 734, 1043]],
+    side: [20.0, 991.0, [1414, 1211, 676, 1075]],
+    back: [42.0, 1035.5, [278, 1168, 666, 1047]],
+  },
+  toshi25: {
+    front: [29.0, 1819.0, [486, 184, 1291, 1848]],
+    side: [42.0, 1752.0, [2467, 2180, 1255, 1785]],
+    back: [78.0, 1777.0, [502, 2156, 1260, 1806]],
+  },
+  "fyro-tenax-22l": {
+    front: [42.0, 1049.5, [0, 0, 780, 1062]],
+    side: [12.5, 1023.0, [0, 0, 740, 1046]],
+    back: [12.5, 1017.0, [0, 0, 768, 1052]],
+  },
 };
 
 /** Where a view's width or depth line is centred: `[centre, width]`, the body's middle and the viewBox's width it was
@@ -218,6 +290,11 @@ export type BodyCentre = readonly [centre: number, width: number];
  * cords and hip belts do not; a side view's body runs from the back panel's padding to the front panel.
  */
 export const BODY_CENTRES: Readonly<Record<string, Readonly<Record<"front" | "side" | "back", BodyCentre>>>> = {
+  "carryology-essentials-sling": { front: [800, 1552], side: [334.5, 864], back: [753, 1514] },
+  "pioneer-carry-a4u-sling-2-0": { front: [533.5, 1042], side: [141, 244], back: [506, 983] },
+  "aer-day-sling-4-max-ultra": { front: [456, 919], side: [189, 578], back: [555, 1122] },
+  "able-carry-core-sling-plus": { front: [673, 1354], side: [228, 474], back: [698.5, 1364] },
+  "rework-toshi-sling-6l-v2": { front: [653, 1306], side: [255.5, 512], back: [594, 1262] },
   "able-carry-daybreaker-2": { front: [299, 612], side: [214, 500], back: [417.5, 778] },
   "able-carry-max-edc": { front: [358, 716], side: [373, 668], back: [381.5, 876] },
   cicada: { front: [341, 722], side: [291.5, 782], back: [435.5, 850] },
@@ -243,6 +320,13 @@ export const BODY_CENTRES: Readonly<Record<string, Readonly<Record<"front" | "si
   tp4: { front: [353, 706], side: [234.5, 739], back: [349, 719] },
   "tp4-35": { front: [434.5, 870], side: [285.5, 865], back: [438, 875] },
   wlh30: { front: [338.5, 677], side: [224.5, 730], back: [370, 749] },
+  levo36: { front: [218.0, 455], side: [156.0, 420], back: [240.0, 470] },
+  "pioneer-carry-panda-pack": { front: [406.5, 813], side: [375.0, 671], back: [436.0, 873] },
+  "boundary-supply-errant-pro-x-pac-30l": { front: [363.0, 728], side: [247.0, 714], back: [351.0, 706] },
+  ao25v2: { front: [321.0, 635], side: [255.0, 772], back: [291.5, 584] },
+  "matador-24l-adventure-pack": { front: [357.0, 734], side: [222.0, 676], back: [333.0, 666] },
+  toshi25: { front: [646.0, 1291], side: [445.0, 1255], back: [630.0, 1260] },
+  "fyro-tenax-22l": { front: [357.0, 780], side: [465.0, 740], back: [398.0, 768] },
 };
 
 /**
@@ -279,6 +363,9 @@ export const ISO_PRESENCE: Readonly<Record<string, number>> = {};
  * A view listed here must have a box in `BODY_BOXES`, or the build stops.
  */
 export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
+  "aer-day-sling-4-max-ultra": ["front", "back"], // 4.0 % and 1.5 %.
+  ao25v2: ["back"], // 3.2 %.
+  "carryology-essentials-sling": ["front"], // 1.0 %.
   "able-carry-daybreaker-2": ["front"], // 8.3 %.
   "able-carry-max-edc": ["back"], // 3.4 %.
   cicada: ["front", "back"], // 1.1 % and 4.1 % since the redraw of Dec 2026.
@@ -292,10 +379,14 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   dfly: ["front", "back"],
   dfly36: ["back"], // 6.1 % since the redraw of Dec 2026.
   edx: ["back"], // 5.4 % since the redraw of Dec 2026.
+  levo36: ["back"], // 3.2 %.
+  "matador-24l-adventure-pack": ["front", "back"], // 3.1 % and 4.8 %.
   "matador-18l-personal-item-travel-pack": ["front", "back"], // 5.4 % and 11.9 %.
   "matador-x-pack-hacker-refraction-pro-packable-backpack": ["front", "back"], // 6.2 % and 6.8 %.
   "mission-workshop-meridian-ls": ["front"], // 3.2 %.
   mmtm: ["back"], // 2.2 %, with the bag on 7 Dec 2026.
+  "pioneer-carry-a4u-sling-2-0": ["front", "back"], // 2.1 % and 45.8 %: a strap stands above the back's body.
+  "rework-toshi-sling-6l-v2": ["back"], // 1.5 %.
   slited: ["front", "back"], // 1.7 % and 5.0 % since the redraw of Dec 2026.
   tp4: ["front"],
 };
@@ -313,7 +404,10 @@ export interface ListingFit {
  * measured at one height in every version. The build stops on a row for any other bag, on rows that still lower the
  * scale or raise its phone zoom floor, and on a row its set does not need (`drawingScales`).
  */
-export const LISTING_FIT: Readonly<Record<string, ListingFit>> = {};
+export const LISTING_FIT: Readonly<Record<string, ListingFit>> = {
+  // D399: the ¾ with the front's ink area (1.00×); the views shrunk until the back and ¾ fill the 307 px pair.
+  levo36: { views: 0.914, iso: 1.08 },
+};
 
 /**
  * The body box `b` of the `name` view, after checking it against the drawing's `viewBox`: measured on that very viewBox,

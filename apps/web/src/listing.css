@@ -22,6 +22,9 @@
   --fabric: #12161c;
   --u: rgb(112, 83, 166);
 }
+.chart .r65 {
+  --y: var(--r65, rgb(150, 36, 52));
+}
 .chart .r60 {
   --y: var(--r60, rgb(178, 58, 40));
 }
@@ -55,6 +58,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --ro: 0.8;
+    --r65: rgb(230, 102, 128);
     --r60: rgb(232, 112, 92);
     --r55: rgb(236, 129, 96);
     --r50: rgb(238, 148, 102);
@@ -71,6 +75,7 @@
 }
 :root[data-theme="dark"] {
   --ro: 0.8;
+  --r65: rgb(230, 102, 128);
   --r60: rgb(232, 112, 92);
   --r55: rgb(236, 129, 96);
   --r50: rgb(238, 148, 102);
@@ -187,6 +192,10 @@ tbody tr[hidden] {
   margin-top: 1.5rem;
   overflow-x: auto;
 }
+/* A model name with no break points would otherwise set the table's width and scroll the whole page on a phone. */
+.chart-table th[scope="row"] {
+  overflow-wrap: anywhere;
+}
 .chart {
   display: block;
   width: 100%;
@@ -217,7 +226,7 @@ tbody tr[hidden] {
 :root[data-units="imperial"] .chart .ray {
   transform: rotate(var(--ai));
 }
-/* A slot with no line in the unit showing (metric has ten, imperial nine) fades out where it sits. The fade runs on
+/* A slot with no line in the unit showing (metric has eleven, imperial nine) fades out where it sits. The fade runs on
    stroke-opacity so that `opacity` keeps only the theme's --ro and a theme switch does not animate it. */
 :root:not([data-units="imperial"]) .chart .no-m .ray,
 :root[data-units="imperial"] .chart .no-i .ray {
@@ -235,7 +244,7 @@ tbody tr[hidden] {
   font-weight: 600;
 }
 .chart .leader {
-  stroke: var(--l);
+  stroke: var(--dim);
   stroke-width: 1;
 }
 .chart .vbar {
@@ -632,15 +641,16 @@ th[aria-sort="descending"] .sort-ind::after {
 .about-p + .about-p {
   margin-top: 0.625rem;
 }
+/* The build sets the columns and marks the cards that end the grid (fabric-grid.ts), so no card moves while the rest of
+   the HTML arrives. Text in a card that takes a wider share is held to a readable measure. */
 @media (min-width: 520px) {
   .fabric-grid {
     grid-template-columns: repeat(2, 1fr);
   }
-  /* An odd card left alone on the last row takes the whole row, its text held to a readable measure. */
-  .fab-card:last-child:nth-child(odd) {
+  .fab-alone2 {
     grid-column: 1 / -1;
   }
-  .fab-card:last-child:nth-child(odd) p {
+  .fab-card p {
     max-width: 65ch;
   }
 }
@@ -719,8 +729,22 @@ th[aria-sort="descending"] .sort-ind::after {
   }
 }
 
+/* A range ("1 390–1 440 g", the widest weight) may part after its dash in the phone layout, where a wide fallback font
+   needs the room to keep Weight in view before Archivo arrives; the table parts it only when it does not fit whole. */
+@media screen and (min-width: 700px) {
+  .table-scroll wbr {
+    display: none;
+  }
+}
+/* With a wide fallback font, Model, Fabric, Volume and Weight sit at their longest words by 340 px. */
+@media screen and (max-width: 359.98px) {
+  .table-scroll :is(th, td) {
+    padding-inline: 0.1875rem;
+  }
+}
 @media screen and (max-width: 339.98px) {
-  /* Wider fallback glyphs need room through Weight even before Archivo is available. */
+  /* Wider fallback glyphs need room through Weight even before Archivo is available. The Fabric column takes its
+     longest word, a maker's capitals ("MANDARIN") included. */
   .table-scroll table {
     font-size: 0.75rem;
   }
@@ -748,73 +772,20 @@ th[aria-sort="descending"] .sort-ind::after {
    Lighthouse's axe fails both as overlapping targets (#52); axe counts what lies wholly outside a box with
    `overflow: hidden` as off screen. A browser without the property draws everything at once.
    The chart (from about 1,900 px down on a phone) is skipped the same way, so the first paint does not lay out its SVG
-   (#52, LCP). Its scroll box sits on the section's edge, so it takes a gutter wider than a focus ring reaches (2 px,
-   offset 2 px), and its top rule is drawn inside the gutter so it stays the width of the other sections' rules. Its
-   height here is the content height, without the section's padding and rule. */
+   (#52, LCP), but only the chart itself: the text around it is always laid out. Skipped, an SVG has no intrinsic size,
+   so it keeps its drawn height by its viewBox's ratio, which the build writes for each chart (`chartSlotCss`): at
+   every width its skipped and drawn heights are the same. */
 #packs .card,
-#map {
+.chart {
   content-visibility: auto;
-}
-#map {
-  margin-inline: -0.375rem;
-  padding-inline: 0.375rem;
-  overflow: hidden;
-  border-top-color: transparent;
-  background: linear-gradient(var(--l), var(--l)) 0.375rem 0 / calc(100% - 0.75rem) 1px no-repeat border-box;
-  contain-intrinsic-block-size: auto 823px;
 }
 #packs .card {
   contain-intrinsic-block-size: auto 2043px;
   overflow: hidden;
 }
 @media (min-width: 360px) {
-  @supports (--uhmwpe-list: 1) {
-    #map {
-      contain-intrinsic-block-size: auto 724px;
-    }
-  }
-  :where(.bpacks) + #map {
-    contain-intrinsic-block-size: auto 747px;
-  }
   #packs .card {
     contain-intrinsic-block-size: auto 1947px;
-  }
-}
-@media (min-width: 360px) and (max-width: 363.98px) {
-  @supports (--uhmwpe-list: 1) {
-    :root:not([data-units="imperial"]) #map {
-      contain-intrinsic-block-size: auto 749px;
-    }
-  }
-  :root:not([data-units="imperial"]) .bpacks + #map {
-    contain-intrinsic-block-size: auto 772px;
-  }
-}
-@media (min-width: 377px) {
-  @supports (--uhmwpe-list: 1) {
-    #map {
-      contain-intrinsic-block-size: auto 701px;
-    }
-  }
-  :where(.bpacks) + #map {
-    contain-intrinsic-block-size: auto 724px;
-  }
-}
-@media (min-width: 421px) {
-  @supports (--uhmwpe-list: 1) {
-    #map {
-      contain-intrinsic-block-size: auto 676px;
-    }
-  }
-  :where(.bpacks) + #map {
-    contain-intrinsic-block-size: auto 699px;
-  }
-}
-/* Firefox drops the chart's padding from its remembered height. Keep it laid out after first paint so
-   a return to the list measures the same height as the original visit. */
-@supports (-moz-orient: inline) {
-  [data-drawings] #map {
-    content-visibility: visible;
   }
 }
 /* Keep the last visible card laid out beside the table: scrolling straight to the table, as by dragging the scroll bar, would otherwise
@@ -830,7 +801,7 @@ th[aria-sort="descending"] .sort-ind::after {
    browser paints before the section it is to show has arrived, and laying out only then would move what it painted. A
    return to a place further down the page does too, until the controls have put the reader back (`keepPlace` in
    `controls-dom.ts`); one to a card leaves out the table below it, which takes time to lay out and moves nothing. */
-:root:is([data-js*="#"], :has(:target)) :is(#packs .card, #map) {
+:root:is([data-js*="#"], :has(:target)) :is(#packs .card, .chart) {
   content-visibility: visible;
 }
 /* On such a visit the table shows once all of it has arrived: a row that arrives late can widen a column and move the
@@ -839,12 +810,14 @@ th[aria-sort="descending"] .sort-ind::after {
    drawings and switches move the earlier ones. On backpacks the ruler arrives before its placeholder and the side
    view changes the pair’s centre. Keep the strip in layout but out of sight until its caption arrives, even on
    visits without a fragment. The hero's jump links wait until the next section starts, so a link cut mid-text cannot
-   paint on one flex line and wrap onto the next. The backpack introduction also rebalances its lines as its link
-   arrives, and the spec cells change width until the row and checklist are complete. The version link follows the
-   specs on every backpack card. A page cut off before then shows what did arrive after five seconds. */
+   paint on one flex line and wrap onto the next. The backpack and fabric introductions also rebalance their lines as a
+   link arrives, and the spec cells change width until the row and checklist are complete. The version link follows the
+   specs on every backpack card. A page cut off before then shows what did arrive after five seconds. The fabric
+   introduction is followed by an empty hidden span: Chromium can keep it hidden while the grid after it is still
+   arriving, and a sibling already closed shows it at once. */
 @media screen {
   :root[data-js*="#"] :is(.table-scroll, #packs:not(:has(+ *)) .card):not(:has(+ *)),
-  :is(.bpacks .card-specs, .bpacks .drawing-strip, .bhero p.thin):not(:has(+ *)),
+  :is(.bpacks .card-specs, .bpacks .drawing-strip, .bhero p.thin, .fabric-strip .lede):not(:has(+ *)),
   .hero:not(:has(+ *)) .jump {
     visibility: hidden;
     animation: show 0s 5s forwards;
@@ -862,16 +835,11 @@ th[aria-sort="descending"] .sort-ind::after {
   .chart {
     min-width: 0;
   }
-  #map,
+  .chart,
   #packs .card,
   .table-scroll {
     content-visibility: visible;
     overflow: visible;
-  }
-  #map {
-    margin-inline: 0;
-    padding-inline: 0;
-    border-top-color: var(--l);
   }
 }
 .bc .dimmed:not(.lbl) {
@@ -1152,17 +1120,11 @@ th[aria-sort="descending"] .sort-ind::after {
     margin: 0 -3rem;
     padding: 3.5rem 3rem;
   }
-  #map {
-    contain-intrinsic-block-size: auto 712px;
-  }
   #packs .card {
     contain-intrinsic-block-size: auto 1608px;
   }
 }
 @media (min-width: 900px) {
-  #map {
-    contain-intrinsic-block-size: auto 745px;
-  }
   #packs .card {
     contain-intrinsic-block-size: auto 1398px;
   }
@@ -1176,16 +1138,26 @@ th[aria-sort="descending"] .sort-ind::after {
   }
 }
 @media (min-width: 1100px) {
-  .fabric-grid {
+  .fab-c4 {
     grid-template-columns: repeat(4, 1fr);
+  }
+  /* Six tracks, two to a card, so two cards on the last row can share it evenly. */
+  .fab-c3 {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .fab-c3 > * {
+    grid-column: span 2;
+  }
+  .fab-c3 > .fab-pair3 {
+    grid-column: span 3;
+  }
+  .fab-c3 > .fab-alone3 {
+    grid-column: 1 / -1;
   }
   #packs .card {
     contain-intrinsic-block-size: auto 1150px;
   }
   :root[data-units="imperial"] #packs .card {
     contain-intrinsic-block-size: auto 1131px;
-  }
-  #map {
-    contain-intrinsic-block-size: auto 830px;
   }
 }

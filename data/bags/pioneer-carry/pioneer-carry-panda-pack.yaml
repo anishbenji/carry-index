@@ -1,0 +1,188 @@
+model:
+  id: pioneer-carry-panda-pack
+  brand: pioneer-carry
+  label: Panda Pack 25L
+  family: Panda Pack
+  category: backpack
+  carry_modes: [backpack_straps, hand]
+  use:
+    - travel
+    - edc
+  build_class: structured
+  drawings:
+  - file: drawings/pioneer-carry-panda-pack/sketch/pioneer-carry-panda-pack-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/pioneer-carry-panda-pack/sketch/pioneer-carry-panda-pack-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/pioneer-carry-panda-pack/sketch/pioneer-carry-panda-pack-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/pioneer-carry-panda-pack/sketch/pioneer-carry-panda-pack-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: A backpack made with Pioneer Carry's custom Mandarin 840 ballistic nylon.
+    basis: ours
+    decided: '2026-12-16'
+    source: pioneer-carry-panda-pack
+variants:
+  - id: pioneer-carry-panda-pack-mandarin-840
+    name: Panda Pack
+    page: pioneer-carry-panda-pack
+    link:
+      url: https://pioneercarry.com/products/panda-pack
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - mandarin-840
+      shell_as_written: MANDARIN 840™
+      lining: 3XD nylon ripstop
+    volume_l: 25
+    weight_g: 1220
+    dims_cm:
+      h: 44.5
+      w: 29.2
+      d: 20.3
+    as_written:
+      weight: 2.7 lbs / 1.22 kg
+      dims: 'H:17.5" x D: 8" x W: 11.5"(15" including side pockets)'
+    units:
+      weight:
+        metric:
+          g: 1220
+          from: maker
+        imperial:
+          lb: 2.7
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 44.5
+            - 29.2
+            - 20.3
+          from: converted
+        imperial:
+          in:
+            - 17.5
+            - 11.5
+            - 8
+          from: maker
+    price:
+      amount: 395
+      currency: USD
+      seller: pioneer-carry
+    warranty: Pioneer Carry covers defects in materials and workmanship for the life of the pack.
+    colourways:
+      - name: Black
+        shell: mandarin-840
+      - name: Navy
+        shell: mandarin-840
+      - name: Forest
+        shell: mandarin-840
+    notes:
+      dims_cm: The pack measures 381 mm across the side pockets.
+    checks:
+      - date: '2026-12-16'
+        source: pioneer-compare-backpacks
+        basis: page
+        method: Panda Pack lining in the maker comparison.
+        fields:
+          - fabric.lining
+      - date: '2026-12-16'
+        source: pioneer-carry-panda-pack
+        basis: page
+        method: Maker listing and specifications, first-wave check.
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - price
+          - colourways
+          - warranty
+    card:
+      opens:
+        value: clamshell_flat
+        words: Flat clamshell
+        basis: page
+        source: panda-all-the-wallets
+        read: '2026-12-16'
+        quote: opened flat like a clamshell
+      laptop_access:
+        value: own_compartment
+        basis: page
+        source: panda-all-the-wallets
+        read: '2026-12-16'
+        quote: Dedicated rear compartment with a suspended sleeve, fits up to a 16” MacBook Pro
+      laptop_fits:
+        value:
+          inches: 16
+          device: MacBook Pro
+        basis: page
+        source: panda-all-the-wallets
+        read: '2026-12-16'
+        quote: Dedicated rear compartment with a suspended sleeve, fits up to a 16” MacBook Pro
+      zips:
+      - words: YKK VISLON® zips
+        basis: page
+        source: pioneer-carry-panda-pack
+        read: '2026-12-03'
+        quote: Large custom-sculpted YKK VISLON® zippers
+      max_load: null
+      hip_belt:
+        value: none
+        basis: page
+        source: panda-all-the-wallets
+        read: '2026-12-16'
+        quote: no load lifters and no hip belt
+      load_lifters:
+        value: false
+        basis: page
+        source: panda-all-the-wallets
+        read: '2026-12-16'
+        quote: no load lifters and no hip belt
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 2
+          kind: external_access
+        basis: page
+        source: panda-all-the-wallets
+        read: '2026-12-16'
+        quote: the two smaller side pockets
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: pioneer-carry-panda-pack
+        read: '2026-12-03'
+        quote: Heavy duty luggage strap on back panel
+features:
+  - id: pioneer-carry-panda-pack-zips
+    text: The large-tooth YKK VISLON zips run smoothly.
+    scope: design
+    sources:
+      - panda-hardware
+    applies_to:
+      - pioneer-carry-panda-pack-mandarin-840
+    status: approved
+    checked: Pioneer describes the large teeth and smooth action under Premium Zips (17 Dec 2026).
+claims: []

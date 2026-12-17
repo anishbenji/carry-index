@@ -413,7 +413,7 @@ function keepPlace(doc: Document, view: Window): void {
       if (el && untouched) view.scrollBy({ top: el.getBoundingClientRect().top - Number(top), behavior: "instant" });
       // Drawn once, the cards keep their heights when they skip again. Those on screen stay as they are: Chromium
       // counts a box that turns back to `auto` there as a layout shift.
-      for (const box of doc.querySelectorAll<HTMLElement>("#packs .card, #map, .table-scroll")) {
+      for (const box of doc.querySelectorAll<HTMLElement>("#packs .card, .chart, .table-scroll")) {
         const { top, bottom } = box.getBoundingClientRect();
         if (top < view.innerHeight && bottom > 0) box.style.contentVisibility = "visible";
       }

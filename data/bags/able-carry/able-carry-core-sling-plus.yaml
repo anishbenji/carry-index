@@ -1,0 +1,155 @@
+model:
+  id: able-carry-core-sling-plus
+  brand: able-carry
+  label: Core Sling Plus
+  family: Core Sling
+  category: sling
+  carry_modes: [shoulder]
+  use:
+  - edc
+  build_class: structured
+  drawings:
+  - file: drawings/able-carry-core-sling-plus/sketch/able-carry-core-sling-plus-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: able-carry-core-sling-plus-ultra-200x
+    credit: Carry Journal
+    permission: own
+  - file: drawings/able-carry-core-sling-plus/sketch/able-carry-core-sling-plus-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: able-carry-core-sling-plus-ultra-200x
+    credit: Carry Journal
+    permission: own
+  - file: drawings/able-carry-core-sling-plus/sketch/able-carry-core-sling-plus-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: able-carry-core-sling-plus-ultra-200x
+    credit: Carry Journal
+    permission: own
+  - file: drawings/able-carry-core-sling-plus/sketch/able-carry-core-sling-plus-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: able-carry-core-sling-plus-ultra-200x
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "A crossbody tablet sling in ULTRA laminate."
+    basis: ours
+    decided: '2026-12-16'
+    source: able-carry-core-sling-plus-ultra-black
+variants:
+- id: able-carry-core-sling-plus-ultra-200x
+  name: Core Sling Plus ULTRA 200X
+  page: able-carry-core-sling-plus-ultra-black
+  link:
+    url: https://ablecarry.com/products/core-sling-plus-ultra-black
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - ultra-200x
+    shell_as_written: UltraWeave 200x
+  volume_l: 4.5
+  weight_g: 550
+  dims_cm:
+    h: 22
+    w: 31
+    d: 10
+  units:
+    weight:
+      metric:
+        g: 550
+        from: maker
+      imperial:
+        lb: 1.21
+        from: maker
+        shown: 19.4 oz
+    dims:
+      metric:
+        cm:
+        - 22
+        - 31
+        - 10
+        from: maker
+      imperial:
+        in:
+        - 8.7
+        - 12.2
+        - 3.9
+        from: maker
+  price:
+    amount: 198
+    currency: USD
+    seller: able-carry
+  colourways:
+  - name: Black
+    shell: ultra-200x
+    page: able-carry-core-sling-plus-ultra-black
+  - name: Panda
+    shell: ultra-200x
+    page: able-carry-core-sling-plus-ultra-panda
+  warranty: Able Carry offers a lifetime guarantee.
+  checks:
+  - date: '2026-12-16'
+    source: able-carry-core-sling-plus-ultra-black
+    basis: page
+    method: US listing. Unlabelled dimensions interpreted as W × H × D.
+    fields:
+    - name
+    - volume_l
+    - weight_g
+    - dims_cm
+    - fabric.shell
+    - colourways
+    - warranty
+  - date: '2026-12-16'
+    source: able-carry-core-sling-plus-ultra-panda
+    basis: page
+    method: US listing. Unlabelled dimensions interpreted as W × H × D.
+    fields:
+    - name
+    - volume_l
+    - weight_g
+    - dims_cm
+    - fabric.shell
+    - colourways
+    - warranty
+  - date: '2026-12-16'
+    source: able-carry-core-sling-plus-options
+    basis: page
+    method: US product options and regular prices.
+    fields:
+    - price
+    - colourways
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: able-carry-core-sling-plus-ipad
+  text: An 11-inch iPad fits with its case and Pencil.
+  scope: design
+  sources:
+  - core-plus-maker
+  applies_to: &id001
+  - able-carry-core-sling-plus-ultra-200x
+  status: approved
+- id: able-carry-core-sling-plus-stretch-pocket
+  text: One pocket is made of UltraStretch, an elastic fabric reinforced with Ultra-PE fibres.
+  scope: design
+  sources:
+  - core-plus-maker
+  applies_to: *id001
+  status: approved
+claims: []

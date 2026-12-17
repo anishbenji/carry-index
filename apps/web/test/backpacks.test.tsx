@@ -3,7 +3,8 @@ import { render } from "@solidjs/web";
 import { afterEach, describe, expect, it } from "vitest";
 import { checkBackpacksPage } from "../build/backpack-size.ts";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
-import { chartGeometry, chartLayout, chartPoints, chartSlotCss } from "../src/chart.ts";
+
+import { GRAMS_PER_POUND } from "../src/chart.ts";
 import { Chart } from "../src/pages.tsx";
 import { applyUnits } from "../src/scripts/controls-dom.ts";
 import { initDirectory } from "../src/scripts/directory-dom.ts";
@@ -102,22 +103,52 @@ describe("backpack listing", () => {
     dispose();
   });
 
-  it("grows a dense chart until all 30 full names fit", () => {
-    const dense = Array.from({ length: 30 }, (_, i) => ({
+  it("lists the measurements outside the plot when a cluster blocks leaders at the rate captions", () => {
+    const points = [
+      [44, 1580],
+      [43.5, 1880],
+      [43.5, 1860],
+      [43.5, 1900],
+      [44, 1830],
+      [12, 400],
+    ] as const;
+    const cluster = points.map(([capacityLitres, weightGrams], i) => ({
       ...base,
-      slug: `model-${i}`,
-      name: `Example Travel Backpack Pro ${i}`,
-      builds: [{ ...build, slug: `version-${i}`, capacityLitres: 20 + (i % 6), weightGrams: 700 + 20 * (i % 10) }],
+      slug: `pack-${i}`,
+      name: `Example Pack ${i}`,
+      builds: [
+        {
+          ...build,
+          capacityLitres,
+          weightGrams,
+          imperialWeight: { pounds: weightGrams / GRAMS_PER_POUND, asPrinted: null, converted: true },
+        },
+      ],
     }));
-    const dispose = render(() => <Chart models={dense} backpacks />, document.body);
-    const svg = document.querySelector("svg.chart");
-    const height = Number(svg?.getAttribute("height"));
-    expect(height).toBeGreaterThan(606);
-    expect(svg?.getAttribute("viewBox")).toBe(`0 0 860 ${height}`);
-    const css = chartSlotCss(chartLayout(dense.toReversed()).geometry);
-    expect(css).toBe(chartSlotCss(chartGeometry(chartPoints(dense), height)));
-    expect(css).not.toBe(chartSlotCss(chartGeometry(chartPoints(dense), 606)));
-    expect([...document.querySelectorAll(".lbl")].map((el) => el.textContent)).toEqual(dense.map((m) => m.name));
+    const dispose = render(() => <Chart models={cluster} backpacks />, document.body);
+    const table = document.querySelector(".chart-wrap + table");
+    expect(table?.querySelector("caption")?.textContent).toBe("Volume and weight of each bag’s lightest version");
+    expect(document.querySelector("#chartD")?.textContent).toContain(
+      "Volume and weight of each bag’s lightest version",
+    );
+    expect(document.querySelectorAll(".lbl")).toHaveLength(0);
+    const rows = [...document.querySelectorAll("tbody tr")];
+    expect(rows).toHaveLength(cluster.length);
+    for (const [i, model] of cluster.entries()) {
+      const row = rows[i];
+      expect(row?.querySelector("th")?.textContent).toBe(model.name);
+      expect(row?.querySelector(".litres")?.textContent).toContain(String(model.builds[0]?.capacityLitres));
+      expect(row?.querySelector('[data-unit="g"]')?.textContent?.replace(/\D/g, "")).toBe(
+        String(model.builds[0]?.weightGrams),
+      );
+    }
+    applyUnits(document, "imperial");
+    for (const [i, [, grams]] of points.entries()) {
+      expect(rows[i]?.querySelector('[data-unit="g"]')?.textContent).toBe(
+        `${(grams / GRAMS_PER_POUND).toFixed(2)}\u202flb`,
+      );
+    }
+    applyUnits(document, "metric");
     dispose();
   });
 
