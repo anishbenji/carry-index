@@ -142,7 +142,7 @@ features:
       - carryology-essentials-sling-baida-nylon
     status: approved
   - id: carryology-essentials-sling-rear-pocket
-    text: A padded zip pocket on the outside sits against your body, with a zip pull that locks in place.
+    text: The padded rear pocket sits against your body. Its zip slider locks in place.
     scope: design
     sources:
       - carryology-essentials-article

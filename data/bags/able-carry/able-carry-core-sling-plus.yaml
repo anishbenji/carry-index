@@ -141,17 +141,15 @@ features:
   text: An 11-inch iPad fits with its case and Pencil.
   scope: design
   sources:
-  - able-carry-core-sling-plus-ultra-black
   - core-plus-maker
   applies_to: &id001
   - able-carry-core-sling-plus-ultra-200x
   status: approved
 - id: able-carry-core-sling-plus-stretch-pocket
-  text: The UltraStretch front pocket expands for bulky extras and pulls flat again when empty.
+  text: One pocket is made of UltraStretch, an elastic fabric reinforced with Ultra-PE fibres.
   scope: design
   sources:
   - core-plus-maker
-  - core-plus-monopolis
   applies_to: *id001
   status: approved
 claims: []
