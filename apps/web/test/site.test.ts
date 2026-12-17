@@ -62,6 +62,7 @@ describe("sitePages", () => {
       kind: "backpacks",
       uhmwpe: true,
       models: CATALOGUE.models.slice(0, 1),
+      graflyte: [],
       references: CATALOGUE.references,
       drawings: {},
       drawingScales: {},
@@ -113,6 +114,7 @@ describe("sitePages", () => {
       kind: "backpacks",
       uhmwpe: true,
       models: CATALOGUE.models.slice(0, 1),
+      graflyte: [],
       references: CATALOGUE.references,
       drawings,
       drawingScales: drawingScales(
