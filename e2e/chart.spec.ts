@@ -7,6 +7,7 @@ const LISTING = "/uhmwpe-backpacks";
 
 const RAYS: Record<ColorScheme, Record<number, string>> = {
   light: {
+    65: "rgb(150, 36, 52)",
     60: "rgb(178, 58, 40)",
     55: "rgb(188, 80, 48)",
     50: "rgb(196, 108, 55)",
@@ -19,6 +20,7 @@ const RAYS: Record<ColorScheme, Record<number, string>> = {
     15: "rgb(27, 131, 120)",
   },
   dark: {
+    65: "rgb(230, 102, 128)",
     60: "rgb(232, 112, 92)",
     55: "rgb(236, 129, 96)",
     50: "rgb(238, 148, 102)",
@@ -133,7 +135,7 @@ const axes = (page: Page) =>
 
 async function expectChartIn(page: Page, scheme: ColorScheme): Promise<void> {
   const drawn = await rays(page);
-  expect(drawn.map((r) => r.rate)).toEqual([60, 55, 50, 45, 40, 35, 30, 25, 20, 15]);
+  expect(drawn.map((r) => r.rate)).toEqual([65, 60, 55, 50, 45, 40, 35, 30, 25, 20, 15]);
   for (const ray of drawn) {
     expect(ray, `${ray.rate} g/L`).toEqual({
       rate: ray.rate,
@@ -147,7 +149,7 @@ async function expectChartIn(page: Page, scheme: ColorScheme): Promise<void> {
     expect(contrast(painted, channels(ray.background)), `${ray.rate} g/L as painted`).toBeGreaterThanOrEqual(3);
   }
   const contrasts = await textContrasts(page);
-  expect(contrasts.filter((t) => t.ray)).toHaveLength(19);
+  expect(contrasts.filter((t) => t.ray)).toHaveLength(20);
   for (const t of contrasts) expect(t.ratio, `"${t.text}" against the chart background`).toBeGreaterThanOrEqual(4.5);
   const models = contrasts.filter((t) => t.model);
   expect(models.length).toBeGreaterThan(0);
@@ -310,6 +312,7 @@ test("pressing Imperial turns each line to its round L/lb rate and Metric turns 
   await page.goto(LISTING);
   await expectLinesIn(page, "metric");
   expect(await visibleRayLabels(page)).toEqual([
+    "65\u202fg/L",
     "60\u202fg/L",
     "55\u202fg/L",
     "50\u202fg/L",

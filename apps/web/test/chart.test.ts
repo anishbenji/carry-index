@@ -6,6 +6,7 @@ import {
   chartPoints,
   chartSlotCss,
   GRAMS_PER_POUND,
+  IMPERIAL_FROM_SLOT,
   IMPERIAL_RATES,
   leaderLine,
   METRIC_RATES,
@@ -270,15 +271,79 @@ const PLOTS: readonly (readonly { x: number; y: number }[])[] = [
 ];
 
 describe("chartGeometry, round reference values in each unit (F-3)", () => {
-  it("gives metric ten slots and imperial nine, the tenth on the last imperial line with no line of its own", () => {
+  it("gives metric eleven slots and imperial nine, the first on the first imperial line and the last on the last", () => {
     const g = chartGeometry([
       { x: 5, y: 60 },
       { x: 60, y: 3000 },
     ]);
     expect(g.slots.map((s) => s.metric?.rate)).toEqual([...METRIC_RATES]);
-    expect(g.slots.map((s) => s.imperial?.rate)).toEqual([...IMPERIAL_RATES, undefined]);
-    expect(g.slots[9]?.angle.imperial).toBe(g.slots[8]?.angle.imperial);
+    expect(g.slots.map((s) => s.imperial?.rate)).toEqual([undefined, ...IMPERIAL_RATES, undefined]);
+    expect(g.slots[0]?.angle.imperial).toBe(g.slots[1]?.angle.imperial);
+    expect(g.slots[10]?.angle.imperial).toBe(g.slots[9]?.angle.imperial);
     expect(g.slots.map((s) => s.className)).toEqual(METRIC_RATES.map((rate) => `r${rate}`));
+  });
+});
+
+describe("chartGeometry, lines above 60 g/L (D417)", () => {
+  // Backpacks as listed on 17 Dec 2026: three builds at 60.0, 61.0 and 62.6 g/L, with the lightest near 17 g/L.
+  const heavy = chartGeometry([
+    { x: 16, y: 960 },
+    { x: 20, y: 1220 },
+    { x: 31, y: 1940 },
+    { x: 30, y: 520 },
+  ]);
+
+  it("draws 65 g/L above the heaviest bags when the plot reaches it, in its own colour", () => {
+    expect(linesOf(heavy, "metric").map((r) => r.rate)).toEqual([65, 60, 55, 50, 45, 40, 35, 30, 25, 20, 15]);
+    expect(heavy.slots.slice(0, 2).map((s) => s.className)).toEqual(["r65", "r60"]);
+  });
+
+  it("does not draw it where the plot stays below it", () => {
+    const light = chartGeometry([
+      { x: 31, y: 600 },
+      { x: 38, y: 1100 },
+    ]);
+    const rates = linesOf(light, "metric").map((r) => r.rate);
+    expect(rates).not.toContain(65);
+  });
+
+  it("adds no imperial line: 7 L/lb (64.8 g/L) already sits above every bag, and the new slot rests on it", () => {
+    expect(linesOf(heavy, "imperial").map((r) => r.rate)).toEqual([7, 8, 9, 10, 11, 12, 15, 20, 30]);
+    const [sixtyFive, sixty] = heavy.slots;
+    expect(sixtyFive?.imperial).toBeNull();
+    expect(sixty?.imperial?.rate).toBe(7);
+    expect(sixtyFive?.angle.imperial).toBe(sixty?.angle.imperial);
+  });
+
+  it("keeps every line caption clear of every dot, in either unit, at the grown height too", () => {
+    // The Errant Pro X-Pac 30L sits just under the 65 g/L line's top end on /backpacks (534 units high).
+    const bags = [
+      { x: 16, y: 960 },
+      { x: 31, y: 1940 },
+      { x: 36, y: 880 },
+      { x: 30, y: 520 },
+    ];
+    for (const height of [470, 534]) {
+      const g = chartGeometry(bags, height);
+      const dots = bags.map((p) => ({ x: g.x(p.x) - 8, y: g.y(p.y) - 8, w: 16, h: 16 }));
+      for (const unit of ["metric", "imperial"] as const) {
+        for (const r of linesOf(g, unit)) {
+          const box = { x: r.lx - (r.anchor === "end" ? 55 : 0), y: r.ly - 14, w: 55, h: 19 };
+          for (const d of dots) {
+            const clear = box.x >= d.x + d.w || d.x >= box.x + box.w || box.y >= d.y + d.h || d.y >= box.y + box.h;
+            expect(clear, `${r.label} at height ${height}`).toBe(true);
+          }
+        }
+      }
+    }
+  });
+
+  it("keeps neighbouring lines at least 3 g/L apart in either unit", () => {
+    for (const unit of ["metric", "imperial"] as const) {
+      const gpl = linesOf(heavy, unit).map((r) => r.gramsPerLitre);
+      for (let i = 1; i < gpl.length; i++)
+        expect((gpl[i - 1] as number) - (gpl[i] as number)).toBeGreaterThanOrEqual(3);
+    }
   });
 });
 
@@ -296,8 +361,9 @@ describe("chartGeometry, slot angles (F-4)", () => {
   it("gives each slot, in each unit, the angle of its rate in screen space", () => {
     for (const slot of g.slots) {
       const metricGpl = METRIC_RATES[slot.index] as number;
-      const imperialGpl =
-        GRAMS_PER_POUND / (IMPERIAL_RATES[slot.index] ?? IMPERIAL_RATES[IMPERIAL_RATES.length - 1] ?? 1);
+      const restsOn =
+        slot.index < IMPERIAL_FROM_SLOT ? IMPERIAL_RATES[0] : (IMPERIAL_RATES[IMPERIAL_RATES.length - 1] as number);
+      const imperialGpl = GRAMS_PER_POUND / (IMPERIAL_RATES[slot.index - IMPERIAL_FROM_SLOT] ?? restsOn);
       for (const [angle, gpl] of [
         [slot.angle.metric, metricGpl],
         [slot.angle.imperial, imperialGpl],
@@ -374,9 +440,10 @@ describe("chartGeometry, density rays", () => {
   const litresAt = (px: number) =>
     g.domain.x[0] + ((px - left) / (width - left - right)) * (g.domain.x[1] - g.domain.x[0]);
 
-  it("draws ten metric rays, 60 down to 15 g/L in fives, each with its own class", () => {
-    expect(linesOf(g, "metric").map((r) => r.rate)).toEqual([60, 55, 50, 45, 40, 35, 30, 25, 20, 15]);
+  it("draws eleven metric rays, 65 down to 15 g/L in fives, each with its own class", () => {
+    expect(linesOf(g, "metric").map((r) => r.rate)).toEqual([65, 60, 55, 50, 45, 40, 35, 30, 25, 20, 15]);
     expect(g.slots.map((r) => r.className)).toEqual([
+      "r65",
       "r60",
       "r55",
       "r50",

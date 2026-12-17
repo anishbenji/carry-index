@@ -20,7 +20,7 @@ import { edgeBytes, usesUnits } from "../build/site.ts";
 import { bootSnippetsOverBudget, staticSite } from "../build/static-site.ts";
 import { bagStylesheet, buildSwitchCss } from "../src/build-switch.ts";
 import { cardHrefs } from "../src/Card.tsx";
-import { GRAMS_PER_POUND, IMPERIAL_RATES } from "../src/chart.ts";
+import { GRAMS_PER_POUND, IMPERIAL_FROM_SLOT, IMPERIAL_RATES } from "../src/chart.ts";
 import { pagePath } from "../src/content-routes.ts";
 import { drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
 import { bagAlignCss, DRAWINGS, drawingFile } from "../src/drawings.ts";
@@ -1118,8 +1118,8 @@ describe("staticSite", () => {
       const [, metric = "", index = ""] = /^(\d+) s(\d+)/.exec(part) ?? [];
       const litresPerPound =
         /class="ray-l u-i"[^>]*>(\d+)\u202fL\/lb</.exec(part)?.[1] ??
-        IMPERIAL_RATES[Number(index)] ??
-        IMPERIAL_RATES[IMPERIAL_RATES.length - 1];
+        IMPERIAL_RATES[Number(index) - IMPERIAL_FROM_SLOT] ??
+        (Number(index) < IMPERIAL_FROM_SLOT ? IMPERIAL_RATES[0] : IMPERIAL_RATES[IMPERIAL_RATES.length - 1]);
       const rule = new RegExp(`\\.chart \\.s${index}\\{--a-m:(-[\\d.]+)deg;--ai:(-[\\d.]+)deg\\}`).exec(style);
       expect(rule, `slot ${index} has its angle rule`).not.toBeNull();
       expect(Math.abs(Number(rule?.[1]) - angle(Number(metric))), `slot ${index} metric angle`).toBeLessThan(0.01);

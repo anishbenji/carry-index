@@ -19,14 +19,21 @@ export const CHART_SIZE = { width: 860, height: 470, left: 62, right: 24, top: 2
  * runs it over every page the web app builds, in `test/static-site.test.ts`. It is not part of the deploy gate.)
  *
  * Litres per pound is the reciprocal of grams per litre, so even L/lb steps would bunch on the light side; v29's
- * ladder widens as the values grow. Lines are slots, as in v29: slot i is the i-th line in whichever unit is showing,
- * and keeps the colour of the i-th metric line (`--y`, red for heavy to teal for light) in both units.
+ * ladder widens as the values grow. Lines are slots, as in v29: a slot holds a metric line and, where the two lists
+ * pair up, an imperial one, and keeps the colour of its metric line (`--y`, red for heavy to teal for light) in both
+ * units.
  */
 // Neighbouring lines stay at least 3 g/L apart in either list (x L/lb is `GRAMS_PER_POUND` / x in g/L).
-/** Grams per litre, densest first: v29's `G_RATES`. */
-export const METRIC_RATES = [60, 55, 50, 45, 40, 35, 30, 25, 20, 15] as const;
-/** Litres per pound, densest first: v29's `LB_RATES`. Metric has one more slot; in imperial it sits on the last line. */
+/** Grams per litre, densest first: v29's `G_RATES`, with 65 above them for the bags past 60 (D417). */
+export const METRIC_RATES = [65, 60, 55, 50, 45, 40, 35, 30, 25, 20, 15] as const;
+/**
+ * Litres per pound, densest first: v29's `LB_RATES`, paired with the metric lines from 60 g/L down. 7 L/lb (64.8 g/L)
+ * already sits above every listed bag, so the 65 g/L slot has no imperial line and rests, hidden, on the first; the
+ * 15 g/L slot has none either and rests on the last.
+ */
 export const IMPERIAL_RATES = [7, 8, 9, 10, 11, 12, 15, 20, 30] as const;
+/** The slot of `IMPERIAL_RATES[0]`: the 60 g/L line's. */
+export const IMPERIAL_FROM_SLOT = 1;
 const X_STEP = 5;
 export const GRAMS_PER_POUND = 453.59237;
 const LB_STEP = 0.5;
@@ -147,6 +154,8 @@ export function chartGeometry(points: readonly Point[], height: number = CHART_S
     [width - right, height - bottom],
   ] as const;
   const rayLength = Math.ceil(Math.max(...corners.map(([cx, cy]) => Math.hypot(cx - origin.x, cy - origin.y))));
+  // Every point's box at the full dot size, so a caption clears whichever dot is drawn there.
+  const dotBoxes = points.map((p) => dotBox(x(p.x), y(p.y), DOT_R.main));
   const angleOf = (gramsPerLitre: number) =>
     round2((-Math.atan((gramsPerLitre * pxPerGram) / pxPerLitre) * 180) / Math.PI);
   const line = (rate: number, gramsPerLitre: number, label: string): RayLine | null => {
@@ -156,9 +165,7 @@ export function chartGeometry(points: readonly Point[], height: number = CHART_S
     if (x1 >= x2) return null;
     const throughTop = x2 < dx[1];
     const end = { x: x(x2), y: y(gramsPerLitre * x2) };
-    // A top label with no room after the line's end goes before it, in the top margin, clear of the line.
-    const before = throughTop && end.x + 3 + label.length * CHAR_WIDTH > width;
-    return {
+    const ray = (before: boolean): RayLine => ({
       rate,
       gramsPerLitre,
       label,
@@ -169,13 +176,20 @@ export function chartGeometry(points: readonly Point[], height: number = CHART_S
       lx: throughTop ? round1(end.x + (before ? -3 : 3)) : round1(width - right - 4),
       ly: throughTop ? top + (before ? -5 : 11) : round1(end.y - 5),
       anchor: throughTop && !before ? "start" : "end",
-    };
+    });
+    // A top label with no room after the line's end, or that would cover a dot there, goes before it, in the top
+    // margin, clear of the line and of every dot.
+    const inside = ray(false);
+    const before =
+      throughTop &&
+      (end.x + 3 + label.length * CHAR_WIDTH > width || dotBoxes.some((dot) => hit(captionBox(inside), dot)));
+    return before ? ray(true) : inside;
   };
-  const imperialGpl = IMPERIAL_RATES.map((lpl) => GRAMS_PER_POUND / lpl);
-  const lastImperial = imperialGpl[imperialGpl.length - 1] as number;
   const slots = METRIC_RATES.flatMap((rate, index): Slot[] => {
-    const lpl = IMPERIAL_RATES[index];
-    const imperialAt = imperialGpl[index] ?? lastImperial;
+    const lpl = IMPERIAL_RATES[index - IMPERIAL_FROM_SLOT];
+    const restsOn =
+      index < IMPERIAL_FROM_SLOT ? IMPERIAL_RATES[0] : (IMPERIAL_RATES[IMPERIAL_RATES.length - 1] as number);
+    const imperialAt = GRAMS_PER_POUND / (lpl ?? restsOn);
     const metric = line(rate, rate, `${rate}${NNBSP}g/L`);
     const imperial = lpl === undefined ? null : line(lpl, imperialAt, `${lpl}${NNBSP}L/lb`);
     // A slot with no line inside the plot in either unit is left out.
@@ -378,14 +392,31 @@ export interface LabelSpec {
   anchor: "start" | "end";
 }
 
-interface Box {
+export interface Box {
   x: number;
   y: number;
   w: number;
   h: number;
 }
 
-const hit = (a: Box, b: Box): boolean => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+/** The room a density line's caption takes, with a margin, whichever side of its point it is anchored. */
+export const captionBox = (r: Pick<RayLine, "lx" | "ly" | "anchor">): Box => ({
+  x: r.lx - (r.anchor === "end" ? 55 : 0),
+  y: r.ly - 14,
+  w: 55,
+  h: 19,
+});
+
+/** The room a dot takes, with 2 units clear around it. */
+export const dotBox = (x: number, y: number, r: number): Box => ({
+  x: x - r - 2,
+  y: y - r - 2,
+  w: 2 * r + 4,
+  h: 2 * r + 4,
+});
+
+export const hit = (a: Box, b: Box): boolean =>
+  a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
 /** Half the leader's 1-unit stroke (listing.css), so a name clears the painted line, not just its centre. */
 const LEADER_CLEARANCE = 0.5;
@@ -424,13 +455,9 @@ export function placeNames(
 ) {
   const { width, left, right, top, bottom } = CHART_SIZE;
   const occupied: Box[] = [
-    ...dots.map(({ x, y, r }) => ({ x: x - r - 2, y: y - r - 2, w: 2 * r + 4, h: 2 * r + 4 })),
+    ...dots.map(({ x, y, r }) => dotBox(x, y, r)),
     ...bars.map(({ x, y, width, height }) => ({ x, y, w: width, h: height })),
-    ...slots.flatMap((s) =>
-      [s.metric, s.imperial].flatMap((r) =>
-        r ? [{ x: r.lx - (r.anchor === "end" ? 55 : 0), y: r.ly - 14, w: 55, h: 19 }] : [],
-      ),
-    ),
+    ...slots.flatMap((s) => [s.metric, s.imperial].flatMap((r) => (r ? [captionBox(r)] : []))),
   ];
   // A leader leaves its dot's reserved box, so placed leaders and placed names are kept apart both ways.
   const leaders: Segment[] = [];

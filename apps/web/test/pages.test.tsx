@@ -494,15 +494,16 @@ describe("ListingPage", () => {
       const svg = root.querySelector("#map svg");
       const groups = [...(svg?.querySelectorAll("g[class^='r']") ?? [])];
       expect(groups.map((g) => g.getAttribute("class"))).toEqual([
-        "r60 s0",
-        "r55 s1",
-        "r50 s2",
-        "r45 s3",
-        "r40 s4",
-        "r35 s5",
-        "r30 s6",
-        "r25 s7",
-        "r20 s8 no-i",
+        "r65 s0 no-i",
+        "r60 s1",
+        "r55 s2",
+        "r50 s3",
+        "r45 s4",
+        "r40 s5",
+        "r35 s6",
+        "r30 s7",
+        "r25 s8",
+        "r20 s9 no-i",
       ]);
       for (const g of groups) {
         expect(g.querySelectorAll("line.ray")).toHaveLength(1);
