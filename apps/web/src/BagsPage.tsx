@@ -1,10 +1,10 @@
 import type { PublicModel } from "@cj/schema";
 import { For, Show } from "solid-js";
 import { FacetControls } from "./Controls.tsx";
-import { directorySections, entryTokens, versionTokens, volumePills } from "./directory.ts";
+import { directorySections, entryTokens, typePath, versionTokens, volumePills } from "./directory.ts";
 import { cardKeys, makerLine } from "./listing-view.ts";
 import { VolumeSpread, WeightSpread } from "./measures.tsx";
-import { BACKPACKS_PATH, bagPath, versionPath } from "./routes.ts";
+import { bagPath, versionPath } from "./routes.ts";
 import { modelSummary, poundsOf, versionName } from "./view.ts";
 
 const ends = (range: readonly [number, number] | null | undefined) => ({
@@ -63,8 +63,16 @@ function Row(props: { model: PublicModel; brief: boolean }) {
   );
 }
 
-/** `/bags`: every bag in text, a section per type, by maker then model (ADR-0056). `brief` drops the weights. */
-export function BagsPage(props: { models: readonly PublicModel[]; brief?: boolean | undefined }) {
+/**
+ * `/bags`: every bag in text, a section per type, by maker then model (ADR-0056). `brief` drops the weights. A section's
+ * heading links to its type's page only when `typePages` names it: a type without a page has `/bags#<id>` as its short
+ * address, so a link there would only come back.
+ */
+export function BagsPage(props: {
+  models: readonly PublicModel[];
+  brief?: boolean | undefined;
+  typePages?: readonly string[] | undefined;
+}) {
   const sections = directorySections(props.models);
   const total = sections.reduce((sum, section) => sum + section.models.length, 0);
   return (
@@ -98,7 +106,7 @@ export function BagsPage(props: { models: readonly PublicModel[]; brief?: boolea
           {(section) => (
             <section id={section.id} aria-labelledby={`${section.id}-h`} data-group>
               <h2 class="display" id={`${section.id}-h`}>
-                {section.id === "backpacks" ? <a href={BACKPACKS_PATH}>{section.name}</a> : section.name}
+                {props.typePages?.includes(section.id) ? <a href={typePath(section)}>{section.name}</a> : section.name}
               </h2>
               {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role from a list styled with list-style: none (G4). */}
               <ul role="list">

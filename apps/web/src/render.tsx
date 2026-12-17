@@ -35,7 +35,7 @@ export type StaticPage =
       uhmwpe?: boolean;
       fallback?: BackpackFallback;
     }
-  | { kind: "bags"; models: readonly PublicModel[]; brief?: boolean }
+  | { kind: "bags"; models: readonly PublicModel[]; brief?: boolean; typePages?: readonly string[] }
   | {
       kind: "bag";
       model: PublicModel;
@@ -77,8 +77,11 @@ export function currentPath(page: StaticPage): string | undefined {
  */
 const TEXT_MARK = /<!--!\$-->/g;
 
-/** `latest` is the newest journal post, if there is one: the home page names it and every page's menu has Journal. */
-export function renderBody(page: StaticPage, latest?: Post): string {
+/**
+ * `latest` is the newest journal post, if there is one: the home page names it and every page's menu has Journal.
+ * `slings`: `/bags` has slings to show, so the footer menu and the home page link to them.
+ */
+export function renderBody(page: StaticPage, latest?: Post, slings?: boolean): string {
   return renderToString(
     () => (
       <SiteLayout
@@ -92,6 +95,7 @@ export function renderBody(page: StaticPage, latest?: Post): string {
         }
         home={page.kind === "home"}
         journal={latest !== undefined}
+        slings={slings === true}
         skipTarget={page.kind === "content" && page.content.kind === "article" ? "page" : "start"}
       >
         {page.kind === "listing" ? (
@@ -105,11 +109,11 @@ export function renderBody(page: StaticPage, latest?: Post): string {
         ) : page.kind === "backpacks" ? (
           <BackpacksPage {...page} />
         ) : page.kind === "bags" ? (
-          <BagsPage models={page.models} brief={page.brief} />
+          <BagsPage models={page.models} brief={page.brief} typePages={page.typePages} />
         ) : page.kind === "bag" ? (
           <BagPage model={page.model} drawing={page.drawing} references={page.references} rank={page.rank} />
         ) : page.kind === "home" ? (
-          <HomePage models={page.models} backpacks={page.backpacks} latest={latest} />
+          <HomePage models={page.models} backpacks={page.backpacks} slings={slings === true} latest={latest} />
         ) : page.kind === "learn" ? (
           <LearnPage fabrics={page.fabrics} />
         ) : page.kind === "content" ? (

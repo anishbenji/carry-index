@@ -104,6 +104,31 @@ describe("HomePage fabric list", () => {
   });
 });
 
+describe("HomePage links", () => {
+  const go = (slings?: { slings: boolean }) => {
+    const { root, done } = mount(() => <HomePage models={[]} backpacks={true} {...slings} />);
+    try {
+      return [...root.querySelectorAll(".go a")].map((a) => [text(a), a.getAttribute("href")]);
+    } finally {
+      done();
+    }
+  };
+
+  it("links Slings at its short address after the backpacks while there are slings to show", () => {
+    expect(go({ slings: true })).toEqual([
+      ["Backpacks, lightest first", "/backpacks"],
+      ["Slings", "/slings"],
+      ["All bags", "/bags"],
+      ["Fabric guide", "/fabrics"],
+    ]);
+  });
+
+  it("has no Slings link without slings to show", () => {
+    expect(go({ slings: false }).map(([, href]) => href)).not.toContain("/slings");
+    expect(go().map(([, href]) => href)).not.toContain("/slings");
+  });
+});
+
 describe("LearnPage", () => {
   it("lists each fabric note it is given under Fabric notes, in order", () => {
     const fabrics = [
@@ -159,6 +184,31 @@ describe("SiteLayout", () => {
     } finally {
       done();
     }
+  });
+
+  it("lists Slings after Bags in the footer only while there are slings to show, and never in the menu", () => {
+    const hrefs = (slings: boolean) => {
+      const { root, done } = mount(() => (
+        <SiteLayout slings={slings}>
+          <p>content</p>
+        </SiteLayout>
+      ));
+      try {
+        return ["Site", "Footer"].map((nav) =>
+          [...root.querySelectorAll(`nav[aria-label="${nav}"] a:not(.wordmark)`)].map((a) => a.getAttribute("href")),
+        );
+      } finally {
+        done();
+      }
+    };
+    expect(hrefs(true)).toEqual([
+      ["/bags", "/learn", "/about"],
+      ["/bags", "/slings", "/learn", "/about", "/sources"],
+    ]);
+    expect(hrefs(false)).toEqual([
+      ["/bags", "/learn", "/about"],
+      ["/bags", "/learn", "/about", "/sources"],
+    ]);
   });
 
   it("marks one nav link per page: its own, or its section on a fabric note, the glossary and a bag page", () => {
