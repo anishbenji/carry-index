@@ -440,13 +440,16 @@ function markPositions(marks: readonly Mark[], [low, high]: readonly [number, nu
     const [p, q] = [now(left), now(right)];
     // Rounded up to the chart's tenth of a unit, so the rounding never leaves the outlines overlapping.
     const half = Math.ceil(((clearAcross(p, q) - (q.x - p.x)) / 2) * 10 - 1e-9) / 10;
-    const edges = [p.x - half - markExtent(p), q.x + half + markExtent(q)] as const;
-    const inward = Math.max(0, low - edges[0]) + Math.min(0, high - edges[1]);
+    // Either mark's outline can be the outermost: a ring is wider than a small dot.
+    const span = (x: number, mark: Mark) => [x - markExtent(mark), x + markExtent(mark)];
+    const edges = [...span(p.x - half, p), ...span(q.x + half, q)];
+    const inward = Math.max(0, low - Math.min(...edges)) + Math.min(0, high - Math.max(...edges));
     const nudge = (Math.sign(inward) * Math.ceil(Math.abs(inward) * 10 - 1e-9)) / 10;
     const moved = [round1(p.x - half + nudge), round1(q.x + half + nudge)] as const;
     const [was, wasRight] = [xs[left] as number, xs[right] as number];
     [xs[left], xs[right]] = moved;
-    if (touching(left).length || touching(right).length) [xs[left], xs[right]] = [was, wasRight];
+    const outside = [...span(moved[0], p), ...span(moved[1], q)].some((x) => x < low - 1e-9 || x > high + 1e-9);
+    if (outside || touching(left).length || touching(right).length) [xs[left], xs[right]] = [was, wasRight];
   }
   return xs;
 }

@@ -601,6 +601,42 @@ describe("chartLayout, moving overlapping marks apart safely", () => {
       ),
     );
 
+  it.each([
+    // A small dot (a bag's other build, not its lightest) beside a packable ring, whose painted outline is the wider:
+    // the small dot sits left at the left edge, right at the right edge, so the ring is not the outermost centre.
+    ["left", 5.5, [200, 150, 100], [400, 300, 200]],
+    ["right", 99.5, [400, 300, 200], [200, 150, 100]],
+  ] as const)(
+    "keeps a small dot and a ring at the plot's %s edge inside the plot",
+    (_, litres, smallSize, ringSize) => {
+      const size = ([height, width, depth]: readonly [number, number, number]) => ({ height, width, depth });
+      const far = litres < 50 ? 99 : 5;
+      const models = bags([
+        [
+          "pack-a",
+          [
+            [far, 850],
+            [litres, 923, size(smallSize)],
+          ],
+        ],
+        ["pack-b", [[litres, 900, size(ringSize)]], "packable"],
+        ["pack-c", [[50, 1500]]],
+      ]);
+      const layout = chartLayout(models);
+      const small = layout.dots.find((d) => d.model === "pack-a" && d.r < 6);
+      const ring = layout.dots.find((d) => d.model === "pack-b");
+      if (!small || !ring) throw new Error("Missing dot");
+      // The two marks start overlapping, so the rule is in play.
+      const g = layout.geometry;
+      expect(Math.abs(g.y(923) - g.y(900))).toBeLessThan(extent(small) + extent(ring));
+      for (const d of layout.dots) {
+        expect(d.x - extent(d), d.model).toBeGreaterThanOrEqual(CHART_SIZE.left);
+        expect(d.x + extent(d), d.model).toBeLessThanOrEqual(CHART_SIZE.width - CHART_SIZE.right);
+      }
+      expect(covers(small, ring)).toBe(false);
+    },
+  );
+
   it("moves a pair at the plot's left edge inward, so both marks stay inside the plot", () => {
     const models = bags([
       ["pack-a", [[5.5, 900]]],
