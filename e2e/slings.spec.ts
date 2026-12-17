@@ -33,6 +33,10 @@ test("direct Type links, keyboard reset and ordinary anchors", async ({ page }) 
   await page.goto("/slings?type=sling#packs");
   await expect(page.locator(".cards .card:visible")).toHaveCount(4);
   await expect(page).toHaveURL("/slings?type=sling#packs");
+  await expect(page.locator("#packs")).toBeInViewport();
+  expect(await page.locator("#packs").evaluate((el) => Math.abs(el.getBoundingClientRect().top))).toBeLessThanOrEqual(
+    1,
+  );
   await page.getByRole("button", { name: "Filter and sort", exact: true }).click();
   const type = page.getByLabel("Type", { exact: true });
   await expect(type).toHaveValue("sling");
@@ -109,3 +113,47 @@ test("each card paints its four views with rulers and a reachable final view", a
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
+
+for (const width of [320, 390, 1280]) {
+  test(`shared Type keeps #map in place at ${width}px when controls arrive after paint`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const gate = Promise.withResolvers<void>();
+    await page.route("**/listing-controls-*.js", async (route) => {
+      await gate.promise;
+      await route.continue();
+    });
+    await page.goto("/slings?type=sling#map", { waitUntil: "domcontentloaded" });
+    const section = page.locator("#map");
+    await expect(section).toBeInViewport();
+    const before = await section.evaluate(async (el) => {
+      await document.fonts.ready;
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      let shift = 0;
+      const record = (entries: PerformanceEntry[]) => {
+        for (const entry of entries) shift += (entry as PerformanceEntry & { value: number }).value;
+      };
+      const observer = new PerformanceObserver((list) => record(list.getEntries()));
+      observer.observe({ type: "layout-shift" });
+      Object.assign(window, {
+        readShift: () => {
+          record(observer.takeRecords());
+          return shift;
+        },
+      });
+      return el.getBoundingClientRect().top;
+    });
+    gate.resolve();
+    await expect(page.locator(".cards .card:visible")).toHaveCount(4);
+    await expect(page).toHaveURL("/slings?type=sling#map");
+    const after = await section.evaluate(async (el) => {
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      return {
+        top: el.getBoundingClientRect().top,
+        shift: (window as unknown as { readShift: () => number }).readShift(),
+      };
+    });
+    expect.soft(Math.abs(after.top - before)).toBeLessThanOrEqual(1);
+    expect(after.shift).toBe(0);
+    await expect(section).toBeInViewport();
+  });
+}

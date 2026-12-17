@@ -86,7 +86,7 @@ export interface RayLine {
  */
 export interface Slot {
   index: number;
-  /** The colour class, `r<metric rate>`, the same in both units. */
+  /** The slot’s colour class in both units. Compact charts reuse the colour ramp by position. */
   className: `r${number}`;
   metric: RayLine | null;
   imperial: RayLine | null;

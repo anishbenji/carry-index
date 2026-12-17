@@ -257,7 +257,7 @@ export function BackpacksPage(props: {
           // biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role when list-style is none.
           role="list"
           data-facet-list="backpacks"
-          data-types={types?.map((type) => type.value).join(" ")}
+          data-types={types && types.length > 1 ? types.map((type) => type.value).join(" ") : undefined}
           data-later={props.later?.build}
         >
           <For each={inHtml}>{card}</For>

@@ -1,6 +1,7 @@
 import type { PublicModel } from "@cj/schema";
 import type { Drawing, DrawingSet, ListingFit } from "./drawings.ts";
 import { DRAWINGS, LISTING_FIT } from "./drawings.ts";
+import { TYPE_GROUPS } from "./routes.ts";
 import { modelSummary } from "./view.ts";
 
 /** Exclusive upper edges in litres; unlisted types also have one band. Owner decision D237. */
@@ -98,7 +99,9 @@ export function listingViewBox(
   return viewSize(drawing, listingViewHeight(set, key, heightPx));
 }
 
-export const stackedViews = (model: PublicModel) => model.category === "sling" || model.category === "crossbody";
+export const stackedViews = (model: PublicModel, groups = TYPE_GROUPS) =>
+  groups.some((group) => group.drawingScale === "common" && group.types.includes(model.category));
+
 function widestPair(views: readonly [string, Drawing][], height: number, stacked = false): number {
   const set = Object.fromEntries(views) as DrawingSet;
   if (stacked) return Math.max(0, ...views.map(([key, view]) => listingViewBox(set, key, view, height).width));

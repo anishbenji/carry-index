@@ -436,14 +436,15 @@ describe("what stops a backpack page from shipping", () => {
   });
 });
 
-it("omits Type when the alias has no live bags", () => {
+it.each(["crossbody", "sling"])("omits Type and ignores %s when the alias has no live bags", (type) => {
   const members: PublicModel[] = [{ ...models[0], category: "sling" }];
   const group = combinedListings(members)[0];
   if (!group) throw new Error("missing listing");
-  history.replaceState(null, "", "/slings?type=crossbody#type=crossbody");
+  history.replaceState(null, "", `/slings?type=${type}#type=${type}`);
   const dispose = render(() => <BackpacksPage group={group} models={members} drawings={{}} />, document.body);
   initDirectory(document);
   expect(document.querySelector("#cj-type")).toBeNull();
+  expect(document.querySelector("[data-count]")?.textContent).toBe("1 bag");
   expect(document.querySelectorAll(".card:not([hidden])")).toHaveLength(1);
   expect(document.querySelector("[data-facets-apply]")?.classList.contains("off")).toBe(true);
   dispose();

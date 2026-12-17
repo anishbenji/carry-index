@@ -13,10 +13,12 @@ import {
   isoPresence,
   listingViewHeight,
   pairLead,
+  stackedViews,
   viewSize,
 } from "../src/drawing-scale.ts";
 import type { Drawing, DrawingSet } from "../src/drawings.ts";
 import { BODY_BOXES, DRAWINGS } from "../src/drawings.ts";
+import { TYPE_GROUPS } from "../src/routes.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
 const base = CATALOGUE.models[0] as PublicModel;
@@ -297,4 +299,11 @@ it("shares the fitted scale and phone floor across all sling bands and the cross
   expect(values[0]?.pxPerMm).toBeGreaterThan(0);
   expect(new Set(values).size).toBe(1);
   expect(() => drawingScales(members, sets, DRAWING_BANDS, { flat: 1 }, [], "common")).toThrow(/override/);
+});
+
+it("stacks views for a second common-scale group only while it shares a scale", () => {
+  const tote = model("canvas", "tote", 240, 15);
+  const second = { types: ["tote", "duffel"], title: "Travel", chart: "standard", drawingScale: "common" } as const;
+  expect(stackedViews(tote, [...TYPE_GROUPS, second])).toBe(true);
+  expect(stackedViews(tote, [...TYPE_GROUPS, { ...second, drawingScale: "bands" }])).toBe(false);
 });

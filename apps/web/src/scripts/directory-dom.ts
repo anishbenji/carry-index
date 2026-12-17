@@ -129,9 +129,8 @@ export function initDirectory(doc: Document): void {
     return link;
   };
   // The bag an address ending in `#bag-…` names, whose own page is linked while the list leaves it out.
-  const target = doc
-    .getElementById(view.location.hash.slice(1))
-    ?.closest<HTMLElement>(LARGE ? ".card" : "[data-model]");
+  const anchor = doc.getElementById(view.location.hash.slice(1));
+  const target = anchor?.closest<HTMLElement>(LARGE ? ".card" : "[data-model]");
   const targetLink = target?.querySelector("a");
   const instead = targetLink && beside(targetLink.textContent ?? "", targetLink.href);
   const showAll = beside("Show all", view.location.pathname);
@@ -443,12 +442,16 @@ export function initDirectory(doc: Document): void {
   });
 
   clearFields();
+  // The browser can reach a fragment before the controls load. Keep its position across the first filter.
+  const top = linked.chosen.type && anchor && onScreen(anchor) ? anchor.getBoundingClientRect().top : undefined;
   bar.hidden = false;
   bar.dataset.ready = "";
   if (typeField) typeField.value = linked.chosen.type ?? "";
   if (linked.chosen.type) {
     restore();
     commit();
+    if (top !== undefined && anchor?.getClientRects().length)
+      view.scrollBy({ top: anchor.getBoundingClientRect().top - top, behavior: "instant" });
   } else if (valid) swap(true);
 
   if (LARGE && later) {

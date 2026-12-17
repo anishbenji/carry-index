@@ -1,7 +1,7 @@
 import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 import type { PublicCatalogue } from "@cj/schema";
 import { pagePath, SITE_ORIGIN } from "../src/content-routes.ts";
-import { combinedListings, mainListings } from "../src/directory.ts";
+import { combinedListings, mainListings, TYPE_SECTIONS } from "../src/directory.ts";
 import { bagLayout, DRAWING_BANDS, DRAWING_OVERRIDES, drawingScales } from "../src/drawing-scale.ts";
 import type { DrawingSet } from "../src/drawings.ts";
 import { bagAlignCss } from "../src/drawings.ts";
@@ -19,6 +19,7 @@ import {
   LISTING_FILE,
   NOT_FOUND_FILE,
   pageNumber,
+  TYPE_GROUPS,
   UHMWPE_FILE,
 } from "../src/routes.ts";
 import { listingRanks } from "../src/view.ts";
@@ -338,7 +339,13 @@ export const SHEETS = ["shared", "bag", "listing"] as const;
 export type SheetName = (typeof SHEETS)[number];
 
 /** Every stylesheet file the build writes into `<outDir>.sheets/<name>.css` (`notes` is `shared` with note extras). */
-export const SERVED_SHEET_NAMES = ["notes", "home", ...SHEETS, "large-list", "slings"] as const;
+export const SERVED_SHEET_NAMES = [
+  "notes",
+  "home",
+  ...SHEETS,
+  "large-list",
+  ...TYPE_GROUPS.map((group) => TYPE_SECTIONS[group.types[0]].id),
+] as const;
 
 /** Which inline stylesheet a page takes: the listing and the directory the listing's, a bag page the bag sheet, every other the shared one. */
 export const sheetFor = (page: StaticPage): SheetName =>
