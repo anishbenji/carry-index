@@ -21,7 +21,7 @@ async function drawingPair(page: Page, filter = false) {
 for (const action of ["load", "error", "nearby", "jump", "filter", "sort", "fallback"]) {
   test(`later backpack drawings wait for the first card until ${action}`, { tag: "@light" }, async ({ page }, info) => {
     await page.setViewportSize({ width: info.project.name.startsWith("phone") ? 390 : 1280, height: 900 });
-    const { first, next, backPath, isoPath, nextPath, litres } = await drawingPair(page, action === "filter");
+    const { first, target, next, backPath, isoPath, nextPath, litres } = await drawingPair(page, action === "filter");
     const blocked = Promise.withResolvers<void>();
     const later: string[] = [];
     page.on("request", (request) => {
@@ -75,8 +75,9 @@ for (const action of ["load", "error", "nearby", "jump", "filter", "sort", "fall
         if (action === "filter") await expect(page.locator(first)).toBeHidden();
         else await expect(list.locator("li").first()).not.toHaveId(first.slice(1));
       } else blocked.resolve();
-      // Sorted, a split list may move that card to another page: the card now second waited too.
-      const shown = action === "sort" ? list.locator(":scope > li").nth(1).locator(".draw img") : images;
+      // Sorted, a list split into pages may move that card to another page: then the card now second waited too.
+      const moved = action === "sort" && (await page.locator(target).count()) === 0;
+      const shown = moved ? list.locator(":scope > li").nth(1).locator(".draw img") : images;
       await expect(shown.first()).toBeVisible();
     } finally {
       blocked.resolve();
