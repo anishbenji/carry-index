@@ -1,6 +1,7 @@
 import type { PublicModel } from "@cj/schema";
 import { fabricNoteId } from "./listing-view.ts";
-import { BACKPACK_FALLBACK_FILE, BAGS_PATH, UHMWPE_PATH } from "./routes.ts";
+import type { TypeGroup } from "./routes.ts";
+import { BACKPACK_FALLBACK_FILE, BAGS_PATH, CARDS_IN_HTML, TYPE_GROUPS, UHMWPE_PATH } from "./routes.ts";
 import { makerId, parse, passes, range, VOLUME_BANDS } from "./scripts/listing-rules.ts";
 
 /** A bag type's section of `/bags`: its name, and its id there, which is also its short address (ADR-0056). */
@@ -31,6 +32,23 @@ export const TYPE_SECTIONS: Readonly<Record<PublicModel["category"], TypeSection
 
 /** A type's short address (ADR-0056): `/bags#<id>` until the type has a page of its own, then that page. */
 export const typePath = (section: TypeSection): string => `/${section.id}`;
+
+export function combinedListings(models: readonly PublicModel[], groups: readonly TypeGroup[] = TYPE_GROUPS) {
+  const taken = new Set<PublicModel["category"]>(["backpack"]);
+  return groups.flatMap((group) => {
+    for (const type of group.types) {
+      if (taken.has(type)) throw new Error(`Two listings claim ${type}`);
+      taken.add(type);
+    }
+    const first = group.types[0];
+    const members = models.filter((m) => m.builds.length && group.types.includes(m.category));
+    if (!members.some((m) => m.category === first)) return [];
+    if (members.length > CARDS_IN_HTML) throw new Error(`${first} listing exceeds ${CARDS_IN_HTML} cards`);
+    const id = TYPE_SECTIONS[first].id;
+    return [{ ...group, path: typePath(TYPE_SECTIONS[first]), file: `${id}.html`, models: members }];
+  });
+}
+export type CombinedListing = ReturnType<typeof combinedListings>[number];
 
 const byText = (a: string, b: string): number => {
   const [x, y] = [a.toLowerCase(), b.toLowerCase()];
@@ -86,7 +104,7 @@ export function versionTokens(build: PublicModel["builds"][number]) {
 
 /** The bags and versions a filter link leaves showing, by the rules the browser applies to the same link. */
 export function filterModels(models: readonly PublicModel[], link: string): PublicModel[] {
-  const state = parse(link, makerLabels(models));
+  const state = parse(link, [], "", makerLabels(models));
   if (!state && parse(link)) return [...models];
   if (!state) throw new Error(`not a filter link: ${link}`);
   return models.flatMap((model) => {
@@ -121,10 +139,17 @@ export function shortAddressRules(
   files: readonly string[],
 ): string {
   const live = new Set(directorySections(models).map((section) => section.id));
+  const aliases = new Map<string, string>();
+  for (const group of combinedListings(models)) {
+    if (files.includes(group.file))
+      for (const type of group.types.slice(1)) aliases.set(TYPE_SECTIONS[type].id, `${group.path}#type=${type}`);
+  }
   const types = Object.values(TYPE_SECTIONS)
-    .filter(({ id }) => !files.includes(`${id}.html`) && (live.has(id) || published.includes(`/${id}`)))
+    .filter(
+      ({ id }) => !files.includes(`${id}.html`) && (aliases.has(id) || live.has(id) || published.includes(`/${id}`)),
+    )
     .flatMap(({ id }) => {
-      const to = live.has(id) ? `${BAGS_PATH}#${id}` : BAGS_PATH;
+      const to = aliases.get(id) ?? (live.has(id) ? `${BAGS_PATH}#${id}` : BAGS_PATH);
       return [`/${id} ${to} 302\n`, `/${id}/ ${to} 302\n`];
     })
     .join("");

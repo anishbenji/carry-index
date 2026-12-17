@@ -107,3 +107,19 @@ it("labels bands and other ranges", () => {
     "16 L",
   ]);
 });
+
+it("puts a live Type first, giving the exact fragment precedence", () => {
+  const types = ["sling", "crossbody"];
+  const query = "?style=sacoche&type=sling&sort=weight-desc";
+  for (const [fragment, type] of [
+    ["#type=crossbody", "crossbody"],
+    ["#type=crossbody-more", "sling"],
+    ["#map", "sling"],
+  ] as const) {
+    const state = parse(query, types, fragment);
+    expect(state && format(state)).toBe(`?type=${type}&style=sacoche&sort=weight-desc`);
+    expect(state && passes(state, `t${type} ssacoche`, "3")).toBe(true);
+  }
+  expect(parse("?type=crossbody", ["sling"])).toBeUndefined();
+  expect(parse("?type=sling")).toBeUndefined();
+});

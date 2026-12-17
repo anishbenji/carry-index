@@ -417,6 +417,8 @@ for (const route of [LISTING, "/backpacks"]) {
     const split = await paged(page.request, route);
     const total = split ? await listCount(page.request, route) : 0;
     await gotoReady(page, route === "/backpacks" ? "/backpacks?volume=20-24" : route);
+    // The shared volume filter replaces cards. Wait for it before reading card names across two browser calls.
+    if (split && route === "/backpacks") await expect(page.locator(".chart .lbl.dimmed").first()).toBeAttached();
     await page.evaluate(() => document.fonts.ready);
     const check = async () => {
       await settle(page);

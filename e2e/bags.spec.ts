@@ -411,7 +411,11 @@ test("reload clears invalid fields, and sort and blank Enter preserve zero-count
 
 test("the ULTRA note and both listings agree on the bags in each fabric", async ({ page }) => {
   await page.goto("/fabrics/ultra");
-  await page.locator("#fabric-bags + p a").click();
+  // Nearby content-visibility sections replace their estimated heights as the link comes into view.
+  const ultra = page.locator("#fabric-bags + p a");
+  await ultra.scrollIntoViewIfNeeded();
+  await expect(ultra).toBeInViewport();
+  await ultra.click();
   await expect(page).toHaveURL("/bags?fabric=ultra");
   const listed = page.locator(".dir [data-model]:not([hidden]), #packs .card:not([hidden])");
   const names = () => listed.evaluateAll((bags) => bags.map((bag) => bag.getAttribute("data-model")).sort());

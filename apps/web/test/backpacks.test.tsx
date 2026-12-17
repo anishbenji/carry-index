@@ -3,9 +3,8 @@ import { render } from "@solidjs/web";
 import { afterEach, describe, expect, it } from "vitest";
 import { checkBackpacksPage } from "../build/backpack-size.ts";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
-
 import { GRAMS_PER_POUND } from "../src/chart.ts";
-import { filterModels, makerLabels } from "../src/directory.ts";
+import { combinedListings, filterModels, makerLabels } from "../src/directory.ts";
 import { Chart } from "../src/pages.tsx";
 import { applyUnits } from "../src/scripts/controls-dom.ts";
 import { initDirectory } from "../src/scripts/directory-dom.ts";
@@ -581,4 +580,45 @@ describe("what stops a backpack page from shipping", () => {
     expect(() => checkBackpacksPage(30, "", { ...sized(1, 1), most: 30 })).not.toThrow();
     expect(() => checkBackpacksPage(31, "", { ...sized(1, 1), most: 40 })).toThrow(/at most 30/);
   });
+});
+
+it.each(["crossbody", "sling"])("omits Type and ignores %s when the alias has no live bags", (type) => {
+  const members: PublicModel[] = [{ ...models[0], category: "sling" }];
+  const group = combinedListings(members)[0];
+  if (!group) throw new Error("missing listing");
+  history.replaceState(null, "", `/slings?type=${type}#type=${type}`);
+  const dispose = render(() => <BackpacksPage group={group} models={members} drawings={{}} />, document.body);
+  initDirectory(document);
+  expect(document.querySelector("#cj-type")).toBeNull();
+  expect(document.querySelector("[data-count]")?.textContent).toBe("1 bag");
+  expect(document.querySelectorAll(".card:not([hidden])")).toHaveLength(1);
+  expect(document.querySelector("[data-facets-apply]")?.classList.contains("off")).toBe(true);
+  dispose();
+});
+
+it("keeps Type and maker order on combined listings without the backpack-only controls", () => {
+  const members: PublicModel[] = [
+    { ...models[0], category: "sling", brand: "Zulu" },
+    { ...models[1], category: "crossbody", brand: "Alpha" },
+  ];
+  const group = combinedListings(members)[0];
+  if (!group) throw new Error("missing listing");
+  history.replaceState(null, "", "/slings?maker=alpha&build=structured&sort=fabric-asc#type=sling");
+  const dispose = render(() => <BackpacksPage group={group} models={members} drawings={{}} />, document.body);
+  initDirectory(document);
+  expect(location.search).toBe("?type=sling");
+  expect(document.querySelector(".card:not([hidden])")?.id).toBe("bag-mixed");
+  document.querySelector<HTMLButtonElement>("[data-facets-open]")?.click();
+  const panel = document.querySelector("#facets");
+  expect(panel?.textContent).not.toMatch(/Kind of pack|Reset filters|Price:|Fabric: A|Grams per litre:/);
+  expect([...document.querySelectorAll("#facets legend")].map((el) => el.textContent)).not.toContain("Maker");
+  const type = document.querySelector<HTMLSelectElement>("#cj-type");
+  const sort = document.querySelector<HTMLSelectElement>("#cj-sort");
+  if (!type || !sort) throw new Error("missing controls");
+  type.value = "";
+  type.dispatchEvent(new Event("change"));
+  sort.value = "maker-asc";
+  sort.dispatchEvent(new Event("change"));
+  expect([...document.querySelectorAll(".card:not([hidden])")].map((el) => el.id)).toEqual(["bag-other", "bag-mixed"]);
+  dispose();
 });

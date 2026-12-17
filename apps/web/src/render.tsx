@@ -18,6 +18,7 @@ import type { BagRank } from "./view.ts";
 export type StaticPage =
   | {
       kind: "backpacks";
+      group?: import("./directory.ts").CombinedListing;
       models: readonly PublicModel[];
       graflyte?: readonly PublicModel[];
       drawings: Readonly<Record<string, DrawingSet>>;
@@ -51,7 +52,8 @@ export type StaticPage =
 export function currentPath(page: StaticPage): string | undefined {
   if (page.kind === "home") return HOME_PATH;
   if (page.kind === "learn") return LEARN_PATH;
-  if (page.kind === "backpacks") return backpackPath(page.uhmwpe) + (page.fallback ? `/${page.fallback}` : "");
+  if (page.kind === "backpacks")
+    return page.group?.path ?? backpackPath(page.uhmwpe) + (page.fallback ? `/${page.fallback}` : "");
   if (page.kind === "bags") return BAGS_PATH;
   if (page.kind === "bag") return bagPath(page.model.slug);
   if (page.kind !== "content") return undefined;

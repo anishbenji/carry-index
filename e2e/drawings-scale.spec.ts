@@ -417,6 +417,8 @@ for (const path of ["/backpacks", LISTING]) {
           }
         }
         for (const strip of await page.locator("li.card .drawing-strip").all()) {
+          // A numbered page already has full cards while the first drawing still holds the later images back.
+          await expect(strip.locator(".view-side img")).toBeVisible();
           const geometry = await strip.evaluate((strip) => {
             const slug = strip.closest("li")?.getAttribute("data-model");
             const rect = (selector: string) => {

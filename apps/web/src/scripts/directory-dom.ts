@@ -19,7 +19,7 @@ import {
 const COMMON = ["fabric", "style", "carry", "volume"] as const;
 const PACK_KEYS = ["maker", "build", ...COMMON] as const;
 type Key = (typeof PACK_KEYS)[number];
-type Chosen = Record<Key, readonly string[]>;
+type Chosen = Record<Key, readonly string[]> & { type: string };
 
 const LEGENDS: Readonly<Record<Key, string>> = {
   maker: "Maker",
@@ -70,6 +70,7 @@ function chosenIn(search: string): { chosen: Chosen; sort: string } {
   const of = (key: Key) => inOrder(key, (query.get(key) ?? "").split(",").filter(Boolean));
   return {
     chosen: {
+      type: query.get("type") ?? "",
       maker: of("maker"),
       build: of("build"),
       fabric: of("fabric"),
@@ -83,7 +84,7 @@ function chosenIn(search: string): { chosen: Chosen; sort: string } {
 
 const stateOf = (chosen: Chosen, sort: string): State | undefined =>
   // `read`, not `parse`, whose length limit is for links: this one is longer than the link it came from.
-  read(`?${PACK_KEYS.map((key) => `${key}=${chosen[key].join()}`).join("&")}&sort=${sort}`);
+  read(`?${PACK_KEYS.map((key) => `${key}=${chosen[key].join()}`).join("&")}&sort=${sort}`, chosen.type);
 
 /**
  * Wires the directory. A large list's page leaves some cards out (`later-cards.ts`); all that deals with them is under
@@ -101,12 +102,16 @@ export function initDirectory(doc: Document): void {
   if (!view || !list || !openButton || !applyButton || !panel || !count) return;
 
   const backpacks = list.dataset.facetList === "backpacks";
-  const KEYS = backpacks ? PACK_KEYS : COMMON;
+  const packControls = backpacks && !panel.hasAttribute("data-combined");
+  const typeField = panel.querySelector<HTMLSelectElement>("#cj-type");
+  const types = list.dataset.types?.split(" ") ?? [];
+  const fragment = types.some((t) => view.location.hash === `#type=${t}`) ? view.location.hash : "";
+  const KEYS = packControls ? PACK_KEYS : COMMON;
   const makers: Record<string, string> | null = backpacks
     ? Object.fromEntries((JSON.parse(panel.dataset.makers ?? "[]") as string[]).map((name) => [makerId(name), name]))
     : null;
-  const restore = () => {
-    const state = parse(view.location.search, makers);
+  const readLink = () => {
+    const state = parse(view.location.search, types, fragment, packControls ? makers : null);
     if (state?.o === "fabric-asc" && !panel.hasAttribute("data-fabrics")) state.o = "";
     return chosenIn(state ? format(state) : "");
   };
@@ -140,7 +145,7 @@ export function initDirectory(doc: Document): void {
     rows.map((row) => row.versions.map((version) => !st || passes(st, version.tokens, version.vol)));
   const matching = (chosen: Chosen): number => passing(stateOf(chosen, "")).filter((m) => m.includes(true)).length;
 
-  const linked = restore();
+  const linked = readLink();
   // The directory's default order and its explicit maker sort share an option.
   const sortValue = (value: string) =>
     value === "" && (backpacks || linked.sort === "maker-asc") ? "maker-asc" : value;
@@ -160,10 +165,15 @@ export function initDirectory(doc: Document): void {
     count.after(link);
     return link;
   };
+  let id = view.location.hash.slice(1);
+  try {
+    id = decodeURIComponent(id);
+  } catch {
+    // A malformed escape can still name a literal id.
+  }
+  const anchor = doc.getElementById(id);
   // The bag an address ending in `#bag-…` names, whose own page is linked while the list leaves it out.
-  const target = doc
-    .getElementById(view.location.hash.slice(1))
-    ?.closest<HTMLElement>(LARGE ? ".card" : "[data-model]");
+  const target = anchor?.closest<HTMLElement>(LARGE ? ".card" : "[data-model]");
   const targetLink = target?.querySelector("a");
   const instead = targetLink && beside(targetLink.textContent ?? "", targetLink.href);
   const showAll = beside("Show all", view.location.pathname);
@@ -266,7 +276,7 @@ export function initDirectory(doc: Document): void {
     const part = st && (st.g.length > 0 || st.v.length > 0) ? `${p.shown} of ` : "";
     const sorted = sort
       ? sorts.find(([value]) => sortValue(value) === sort)
-      : backpacks && part
+      : packControls && part
         ? WEIGHT_ASC
         : undefined;
     count.textContent = `${part}${total}${sorted ? ` · ${sorted[1]}` : ""}${LARGE ? pageStatus : ""}`;
@@ -279,7 +289,11 @@ export function initDirectory(doc: Document): void {
     }
     const { history, location } = view;
     try {
-      history.replaceState(history.state, "", `${location.pathname}${st ? format(st) : ""}${location.hash}`);
+      history.replaceState(
+        history.state,
+        "",
+        `${location.pathname}${st ? format(st) : ""}${fragment && location.hash === fragment ? "" : location.hash}`,
+      );
     } catch {
       // Safari refuses a burst of address changes; the list is right and the next change writes the address.
     }
@@ -414,7 +428,7 @@ export function initDirectory(doc: Document): void {
       if (
         LINK_SORTS.has(value) &&
         value !== linked.sort &&
-        !(backpacks && (value === "gpl-asc" || panel.hasAttribute("data-priced")))
+        !(packControls && (value === "gpl-asc" || panel.hasAttribute("data-priced")))
       )
         continue;
       const option = doc.createElement("option");
@@ -437,7 +451,7 @@ export function initDirectory(doc: Document): void {
       (groups.find((group) => group.key === "maker")?.pills.find(({ pill }) => !pill.hidden)?.pill ?? select).focus();
     });
     panel.append(...groups.map(({ box }) => box), field);
-    if (backpacks) field.append(reset);
+    if (packControls) field.append(reset);
     if (LARGE && !counted)
       addGroups = () => {
         const added = KEYS.filter((key) => key !== "volume").map(groupOf);
@@ -486,15 +500,22 @@ export function initDirectory(doc: Document): void {
     applyButton.classList.toggle("off", !shared);
     openButton.classList.toggle("off", shared);
   };
-  applyButton.addEventListener("click", () => {
-    const top = view.scrollY;
-    const reading = target && onScreen(target);
+  typeField?.addEventListener("change", () => {
+    chosen = { ...chosen, type: typeField.value };
+    change();
+  });
+  const restore = () => {
     ({ chosen, sort } = linked);
     clearFields();
     if (chosen.volume.length === 1) {
       [from.value = "", to.value = ""] = (chosen.volume[0] ?? "").split("-");
       typed = true;
     }
+  };
+  applyButton.addEventListener("click", () => {
+    const top = view.scrollY;
+    const reading = target && onScreen(target);
+    restore();
     swap(false);
     setOpen(true);
     if (LARGE && waiting?.waits()) {
@@ -509,9 +530,17 @@ export function initDirectory(doc: Document): void {
   });
 
   clearFields();
+  // The browser can reach a fragment before the controls load. Keep its position across the first filter.
+  const top = linked.chosen.type && anchor && onScreen(anchor) ? anchor.getBoundingClientRect().top : undefined;
   bar.hidden = false;
   bar.dataset.ready = "";
-  if (stateOf(linked.chosen, linked.sort)) swap(true);
+  if (typeField) typeField.value = linked.chosen.type;
+  if (linked.chosen.type) {
+    restore();
+    commit();
+    if (top !== undefined && anchor?.getClientRects().length)
+      view.scrollBy({ top: anchor.getBoundingClientRect().top - top, behavior: "instant" });
+  } else if (stateOf(linked.chosen, linked.sort)) swap(true);
 
   if (LARGE && later) {
     const draw = (): void => {
@@ -578,7 +607,7 @@ export function initDirectory(doc: Document): void {
       };
       swap(false);
       later.pages.start(update, () => {
-        ({ chosen, sort } = restore());
+        ({ chosen, sort } = readLink());
         clearFields();
         update();
       });

@@ -13,10 +13,12 @@ import {
   isoPresence,
   listingViewHeight,
   pairLead,
+  stackedViews,
   viewSize,
 } from "../src/drawing-scale.ts";
 import type { Drawing, DrawingSet } from "../src/drawings.ts";
 import { BODY_BOXES, DRAWINGS } from "../src/drawings.ts";
+import { TYPE_GROUPS } from "../src/routes.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
 const base = CATALOGUE.models[0] as PublicModel;
@@ -272,4 +274,36 @@ describe("a wide bag's page (D395)", () => {
     // 0.4 × 20,808 = 8,323.2: 91² = 8,281.
     expect(bagLayout({ ...wide, iso: { ...(wide.iso as Drawing), presence: 0.4 } }, true).isoHeight).toBe(91);
   });
+});
+
+it("fits each wide sling view separately while keeping the same backpack pair gate", () => {
+  const wide = { ...set, front: { ...set.front, width: 210 }, side: { ...set.side, width: 95 } };
+  const sling = model("wide", "sling", 150, 4);
+  const scales = drawingScales([sling], { wide });
+  const factor = scales[drawingBand(sling)]?.pxPerMm ?? 0;
+  expect(viewSize(wide.front, 150 * factor).width).toBeLessThanOrEqual(DRAWING_PAIR_WIDTH);
+  expect(viewSize(wide.side, 150 * factor).height).toBeGreaterThanOrEqual(DRAWING_MIN_HEIGHT);
+  expect(() => drawingScales([{ ...sling, category: "backpack" }], { wide })).toThrow(/minimum height/);
+});
+
+it("shares the fitted scale and phone floor across all sling bands and the crossbody", () => {
+  const members = [
+    model("small", "sling", 140, 2.5),
+    model("middle", "sling", 150, 4),
+    model("large", "sling", 160, 6),
+    model("flat", "crossbody", 170, 3),
+  ];
+  const sets = Object.fromEntries(members.map((m) => [m.slug, set]));
+  const scales = drawingScales(members, sets, DRAWING_BANDS, {}, [], "common");
+  const values = members.map((m) => scales[drawingBand(m)]);
+  expect(values[0]?.pxPerMm).toBeGreaterThan(0);
+  expect(new Set(values).size).toBe(1);
+  expect(() => drawingScales(members, sets, DRAWING_BANDS, { flat: 1 }, [], "common")).toThrow(/override/);
+});
+
+it("stacks views for a second common-scale group only while it shares a scale", () => {
+  const tote = model("canvas", "tote", 240, 15);
+  const second = { types: ["tote", "duffel"], title: "Travel", chart: "standard", drawingScale: "common" } as const;
+  expect(stackedViews(tote, [...TYPE_GROUPS, second])).toBe(true);
+  expect(stackedViews(tote, [...TYPE_GROUPS, { ...second, drawingScale: "bands" }])).toBe(false);
 });

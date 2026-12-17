@@ -2,7 +2,7 @@
  * The rules of a shared listing link (ADR-0056): which query values count, which versions match them, and the order.
  * Pure functions over plain data, with no DOM, so every listing reads a link the same way.
  *
- * Link form: `maker`, `build`, `fabric`, `style` and `carry` hold comma-joined lowercase tokens; `volume` holds comma-joined whole-litre
+ * Link form: `type` holds one live type. `maker`, `build`, `fabric`, `style` and `carry` hold comma-joined lowercase tokens; `volume` holds comma-joined whole-litre
  * ranges `lo-hi` or `lo-` (0 to 999, lo ≤ hi, `hi` meaning up to but not including hi + 1); `sort` holds one key of
  * `SORT`. Values within a key match any, keys combine, and a malformed value is dropped without dropping the rest.
  *
@@ -58,16 +58,25 @@ export function range(value: string): [number, number] | undefined {
   return [+lo, hi ? +hi + 1 : Number.POSITIVE_INFINITY];
 }
 
+type Makers = Readonly<Record<string, string>> | null;
+
 /** The state a query string holds, or undefined when no key has a valid value. */
-export function parse(search: string, makers?: Readonly<Record<string, string>> | null): State | undefined {
-  return search.length > MAX_SEARCH ? undefined : read(search, makers);
+export function parse(
+  search: string,
+  types: readonly string[] = [],
+  fragment = "",
+  makers?: Makers,
+): State | undefined {
+  const safe = search.length > MAX_SEARCH ? "" : search;
+  const type = types.find((value) => fragment === `#type=${value}`) ?? new URLSearchParams(safe).get("type");
+  return read(safe, type && types.includes(type) ? type : "", makers);
 }
 
 /** `parse` without its length limit, for a query this site wrote. */
-export function read(search: string, makers?: Readonly<Record<string, string>> | null): State | undefined {
+export function read(search: string, type = "", makers?: Makers): State | undefined {
   const query = new URLSearchParams(search);
   const values = (key: string): string[] => [...new Set((query.get(key) ?? "").split(","))];
-  // A null map denotes the directory, which has no backpack-only controls.
+  // A null map disables backpack-only controls on the directory and combined listings.
   const g = ["maker", "build", "fabric", "style", "carry"]
     .map((key) =>
       values(key)
@@ -80,6 +89,7 @@ export function read(search: string, makers?: Readonly<Record<string, string>> |
         .map((token) => key.charAt(0) + token),
     )
     .filter((group) => group.length > 0);
+  if (type) g.unshift([`t${type}`]);
   const v = values("volume").flatMap((value) => {
     const found = range(value);
     return found ? [found] : [];
@@ -91,7 +101,7 @@ export function read(search: string, makers?: Readonly<Record<string, string>> |
 
 /** The query string for a state; `parse(format(s))` equals `s`. */
 export function format(st: State): string {
-  const keys: Record<string, string> = { m: "maker", b: "build", f: "fabric", s: "style", c: "carry" };
+  const keys: Record<string, string> = { t: "type", m: "maker", b: "build", f: "fabric", s: "style", c: "carry" };
   const parts = [
     ...st.g.map((group) => `${keys[group[0]?.charAt(0) ?? ""]}=${group.map((token) => token.slice(1)).join()}`),
     ...(st.v.length > 0

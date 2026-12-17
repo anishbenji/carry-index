@@ -3,7 +3,7 @@ import { For, Show } from "solid-js";
 import { Card, LaterCard } from "./Card.tsx";
 import { FacetControls } from "./Controls.tsx";
 import { COMPARE_FABRICS_PATH, FABRICS_PATH } from "./content-routes.ts";
-import { makerLabels, volumePills } from "./directory.ts";
+import { makerLabels, TYPE_SECTIONS, volumePills } from "./directory.ts";
 import type { DrawingScales } from "./drawing-scale.ts";
 import { bagPxPerMm, drawingScales, listingSet } from "./drawing-scale.ts";
 import type { DrawingSet } from "./drawings.ts";
@@ -72,10 +72,15 @@ export function BackpacksPage(props: {
   later?: LaterBags | undefined;
   uhmwpe?: boolean | undefined;
   fallback?: BackpackFallback;
+  group?: import("./directory.ts").CombinedListing;
 }) {
   const models = modelsByLightest(props.models);
+  const types = props.group?.types
+    .filter((type) => models.some((m) => m.category === type))
+    .map((value) => ({ value, label: TYPE_SECTIONS[value].name }));
   const makerNames = new Set(models.flatMap((model) => [model.brand, model.collab]));
-  const scales = props.drawingScales ?? drawingScales(models, props.drawings);
+  const scales =
+    props.drawingScales ?? drawingScales(models, props.drawings, undefined, undefined, [], props.group?.drawingScale);
   const priced = singleCurrency(models) !== null;
   const ranks = listingRanks(models);
   const numbered = models.length > MAX_ON_PAGE && props.fallback !== "compare";
@@ -105,14 +110,15 @@ export function BackpacksPage(props: {
     );
   };
 
-  const base = backpackPath(props.uhmwpe);
-  const name = props.uhmwpe ? "UHMWPE backpacks" : "Backpacks";
+  const base = props.group?.path ?? backpackPath(props.uhmwpe);
+  const name = props.group?.title ?? (props.uhmwpe ? "UHMWPE backpacks" : "Backpacks");
   const card = (model: PublicModel) => (
     <Card
       model={model}
       drawing={listingSet(model, props.drawings[model.slug])}
       pxPerMm={bagPxPerMm(scales, model)}
       rank={ranks.get(model.slug)}
+      combined={!!props.group}
       filtered
     />
   );
@@ -130,11 +136,7 @@ export function BackpacksPage(props: {
           cheapest.
         </p>
       </div>
-      <Comparison
-        models={models}
-        caption={props.uhmwpe ? "UHMWPE backpacks side by side" : "Backpacks side by side"}
-        backpacks
-      />
+      <Comparison models={models} caption={`${name} side by side`} backpacks />
     </section>
   );
   if (props.fallback && !numbered) {
@@ -205,18 +207,22 @@ export function BackpacksPage(props: {
           {numbered && ` · Page ${current}`}
         </h1>
         <p class="thin">
-          <Show
-            when={props.uhmwpe}
-            fallback={
-              <>
-                EDC and travel backpacks, compared by published weight, volume and fabric. See{" "}
-                <a href={UHMWPE_PATH}>UHMWPE backpacks</a>.
-              </>
-            }
-          >
-            EDC and travel backpacks in UHMWPE fabrics, compared by published weight, volume and fabric. See{" "}
-            <a href={BACKPACKS_PATH}>all backpacks</a>.
-          </Show>
+          {props.group ? (
+            "Weight, volume and fabric for each version."
+          ) : (
+            <Show
+              when={props.uhmwpe}
+              fallback={
+                <>
+                  EDC and travel backpacks, compared by published weight, volume and fabric. See{" "}
+                  <a href={UHMWPE_PATH}>UHMWPE backpacks</a>.
+                </>
+              }
+            >
+              EDC and travel backpacks in UHMWPE fabrics, compared by published weight, volume and fabric. See{" "}
+              <a href={BACKPACKS_PATH}>all backpacks</a>.
+            </Show>
+          )}
         </p>
         {stats && (
           <p class="hero-facts">
@@ -230,7 +236,7 @@ export function BackpacksPage(props: {
           </p>
         )}
         <Show when={models.length > 0}>
-          <nav class="jump" aria-label="Jump to a section or backpack">
+          <nav class="jump" aria-label={props.group ? "Jump to a section or bag" : "Jump to a section or backpack"}>
             {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role when list-style is none. */}
             <ul class="jump-sections" role="list">
               <For each={sectionLinks}>
@@ -263,20 +269,31 @@ export function BackpacksPage(props: {
         {scaleNote(numbered ? groups.slice(start, start + inHtml.length) : groups, true)}
         <Show when={models.length > 0}>
           <FacetControls
+            types={types}
             volumes={volumePills(models)}
             makers={makerLabels(models)}
-            priced={priced}
-            fabrics={new Set(models.map((m) => cardKeys(m).fabricSort)).size > 1}
+            priced={!props.group && priced}
+            fabrics={!props.group && new Set(models.map((m) => cardKeys(m).fabricSort)).size > 1}
           />
         </Show>
         {/* Without scripts, the old controls' bookmarks lead to the start of the full list (ADR-0056). */}
         <p class="dir-count" id={props.uhmwpe ? "cj-filter-maker" : undefined}>
           <span id={props.uhmwpe ? "cj-sort" : undefined} role="status" data-count>
-            {models.length === 1 ? "1 backpack" : `${models.length} backpacks`}
+            {props.group
+              ? `${models.length} ${models.length === 1 ? "bag" : "bags"}`
+              : models.length === 1
+                ? "1 backpack"
+                : `${models.length} backpacks`}
           </span>
         </p>
-        {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role when list-style is none. */}
-        <ol class="cards" role="list" data-facet-list="backpacks" data-later={props.later?.build}>
+        <ol
+          class="cards"
+          // biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role when list-style is none.
+          role="list"
+          data-facet-list="backpacks"
+          data-types={types && types.length > 1 ? types.map((type) => type.value).join(" ") : undefined}
+          data-later={props.later?.build}
+        >
           <For each={inHtml}>{card}</For>
           <For each={numbered ? [] : models.slice(inHtml.length)}>{(model) => <LaterCard model={model} />}</For>
         </ol>
@@ -323,20 +340,22 @@ export function BackpacksPage(props: {
       </section>
       <Show when={models.length > 0}>
         <section id="map" aria-labelledby="mapH">
-          <p class="kicker">Where each pack sits</p>
+          <p class="kicker">Where each {props.group ? "bag" : "pack"} sits</p>
           <h2 class="display" id="mapH">
-            {props.uhmwpe ? "Weight against volume" : "Weight against volume (all backpacks)"}
+            {props.group || props.uhmwpe ? "Weight against volume" : "Weight against volume (all backpacks)"}
           </h2>
-          <p class="lede">
-            <ClassRange label="Ultralight packs" range={ranges.ultralight} />
-            <ClassRange
-              label="Structured packs"
-              range={ranges.structured}
-              tail=" Frames, padding and heavier zips add weight."
-            />
-            <ClassRange label={packableLabel(models)} range={ranges.packable} one={packableBuilds(models) === 1} />
-          </p>
-          <Chart models={models} backpacks uhmwpe={props.uhmwpe} />
+          {!props.group && (
+            <p class="lede">
+              <ClassRange label="Ultralight packs" range={ranges.ultralight} />
+              <ClassRange
+                label="Structured packs"
+                range={ranges.structured}
+                tail=" Frames, padding and heavier zips add weight."
+              />
+              <ClassRange label={packableLabel(models)} range={ranges.packable} one={packableBuilds(models) === 1} />
+            </p>
+          )}
+          <Chart preset={props.group?.chart} models={models} backpacks uhmwpe={props.uhmwpe} />
           <p class="legend">
             <For each={classes}>{(c) => <span class={`lg c-${c}`}>{CLASS_NAMES[c]}</span>}</For>
           </p>
@@ -347,7 +366,7 @@ export function BackpacksPage(props: {
           <Show when={!props.uhmwpe} fallback={<UhmwpeIntro />}>
             <p class="kicker">The materials</p>
             <h2 class="display" id="fabricH">
-              Fabrics in these backpacks
+              Fabrics in these {props.group ? "bags" : "backpacks"}
             </h2>
             <p class="lede">
               See <a href={FABRICS_PATH}>fabric construction</a> and{" "}

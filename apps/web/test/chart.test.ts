@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import type { RayLine, Segment } from "../src/chart.ts";
 import {
+  CHART_NAMES,
   CHART_SIZE,
   captionBox,
   chartGeometry,
@@ -17,6 +18,7 @@ import {
   leaderLine,
   METRIC_RATES,
   modelDots,
+  PAIR_SIDES,
   placeNames,
   rangeBars,
   segmentHits,
@@ -323,6 +325,15 @@ describe("chartLayout in a crowded band", () => {
     }));
   const all = bags(CROWDED_BAND);
   const usual = bags(CROWDED_BAND.filter(([, , , added]) => !added));
+  /**
+   * A synthetic third bag at bag-04's and bag-20's point: three marks at one place never move apart, so the two keep
+   * overlapping and the leaders must keep off each other's painted outline.
+   */
+  const grouped: typeof CROWDED_BAND = [...CROWDED_BAND, ["Baa", "bag-32", [[24, 1166]], true]];
+  function expectStillOverlapping({ dots, geometry: g }: ReturnType<typeof chartLayout>) {
+    for (const slug of ["bag-04", "bag-20", "bag-32"])
+      expect(dots.find((d) => d.model === slug)?.x, slug).toBe(g.x(24));
+  }
 
   /** The rules the static-site test holds the real listings to (`checkChartLabels`), on synthetic bags. */
   function expectPlacedClear(models: ReturnType<typeof bags>) {
@@ -403,31 +414,50 @@ describe("chartLayout in a crowded band", () => {
     expectPlacedClear(all);
   });
 
+  it("keeps every mark at its measured position when splitting would lose names", () => {
+    const sides = [{ left: "bag-04", right: "bag-20", note: "This order leaves no room for all 32 names." }];
+    const { labels, dots, geometry } = chartLayout(all, undefined, sides);
+    expect(labels.map((l) => l.text)).toEqual(all.map((m) => m.name));
+    for (const model of all)
+      for (const build of model.builds)
+        expect(dots).toContainEqual(
+          expect.objectContaining({
+            model: model.slug,
+            x: geometry.x(build.capacityLitres),
+            y: geometry.y(build.weightGrams),
+          }),
+        );
+  });
+
   // bag-04's dot sits 2.2 units above bag-20's, the closest pair in the band.
   it("keeps leaders off the painted stroke of a packable ring overlapping their own dot", () => {
-    expectPlacedClear(bags(CROWDED_BAND, "bag-20"));
+    expectStillOverlapping(chartLayout(bags(grouped, "bag-20")));
+    expectPlacedClear(bags(grouped, "bag-20"));
   });
 
   it("keeps leaders off the painted outline of an ultralight square overlapping their own dot", () => {
-    const layout = chartLayout(bags(CROWDED_BAND, undefined, "bag-04"));
+    const layout = chartLayout(bags(grouped, undefined, "bag-04"));
+    expectStillOverlapping(layout);
     expectLeadersOffOutlines(layout);
-    expect([0, CROWDED_BAND.length]).toContain(layout.labels.length);
+    expect([0, grouped.length]).toContain(layout.labels.length);
   });
 
   it("keeps the table rather than run a leader across a packable ring", () => {
     // With bag-04 a ring, bag-20's name has no route clear of it, so the chart places all names or none.
-    const layout = chartLayout(bags(CROWDED_BAND, "bag-04"));
+    const layout = chartLayout(bags(grouped, "bag-04"));
+    expectStillOverlapping(layout);
     expectLeadersOffOutlines(layout);
-    expect([0, CROWDED_BAND.length]).toContain(layout.labels.length);
+    expect([0, grouped.length]).toContain(layout.labels.length);
   });
 
-  it("leaves a chart the usual passes can place exactly as they placed it", () => {
+  it("keeps the 26 bags' layout with their three overlapping pairs moved apart", () => {
     expectPlacedClear(usual);
-    // The layout these 26 bags had before the crowded round existed.
+    // Moved apart, the pairs leave the usual passes no room, so the crowded round places these 26. The 48-name digests
+    // below still hold layouts from before the crowded round.
     const digest = createHash("sha256")
       .update(JSON.stringify(chartLayout(usual).labels))
       .digest("hex");
-    expect(digest).toBe("1f5398bed0f5badf8d69e90d7f867eba101d594104e897cbafb0340d0ef95b50");
+    expect(digest).toBe("c30e0a7563839f29e689ff68bbeb728da802c2a44cee49263e9f3a3e777f3edd");
   });
 });
 
@@ -454,7 +484,336 @@ describe("chartLayout, a chart the edge-in fallback places", () => {
   });
 });
 
+describe("chartLayout, two bags' marks at one point", () => {
+  const base = CATALOGUE.models[0];
+  const build = base?.builds[0];
+  if (!base || !build) throw new Error("Missing fixture");
+  type BuildClass = (typeof base)["buildClass"];
+  type Size = (typeof build)["dimensionsMm"];
+  const same = build.dimensionsMm;
+  const bigger = { height: 215, width: 305, depth: 100 };
+  const smaller = { height: 200, width: 290, depth: 100 };
+  const pair = (one: BuildClass, two: BuildClass, grams: readonly [number, number], sizes: readonly [Size, Size]) =>
+    [
+      ["Example Sling One", "pack-a", one, grams[0], sizes[0]],
+      ["Example Sling Two", "pack-b", two, grams[1], sizes[1]],
+      ["Example Pack Far", "pack-c", "structured", 1400, same],
+    ].map(([name, slug, buildClass, weightGrams, dimensionsMm]) => ({
+      ...base,
+      name: name as string,
+      slug: slug as string,
+      buildClass: buildClass as BuildClass,
+      builds: [
+        {
+          ...build,
+          slug: `${slug}-0`,
+          capacityLitres: slug === "pack-c" ? 30 : 22,
+          weightGrams: weightGrams as number,
+          dimensionsMm: dimensionsMm as Size,
+        },
+      ],
+    }));
+  /** Half the painted mark's width: the radius plus the half of listing.css's stroke that lies outside it. */
+  const extent = (d: { r: number; c: BuildClass }) => d.r + (d.c === "packable" ? 1.5 : 1);
+
+  it.each([
+    ["two dots", "structured", "structured", [458, 458], [same, same], "pack-a"],
+    ["a dot and a ring", "structured", "packable", [458, 458], [same, same], "pack-a"],
+    ["a square and a dot", "ultralight", "structured", [458, 458], [same, same], "pack-a"],
+    ["two dots at 458 and 460 g", "structured", "structured", [458, 460], [same, same], "pack-a"],
+    // The smaller bag by outer size (height x width x depth) goes left, even when it is the heavier one.
+    ["the smaller bag left of the bigger", "structured", "structured", [458, 458], [bigger, smaller], "pack-b"],
+    ["the smaller, heavier bag left", "structured", "structured", [458, 460], [bigger, smaller], "pack-b"],
+    // Without both sizes, or with equal ones, the lighter bag goes left, then the slug decides.
+    ["the lighter bag left when one size is missing", "structured", "structured", [458, 460], [bigger, null], "pack-a"],
+    ["the lighter bag left at equal sizes", "structured", "structured", [460, 458], [same, same], "pack-b"],
+  ] as const)(
+    "%s: moves both apart sideways until their marks show whole, each name beside its own",
+    (_, one, two, grams, sizes, leftModel) => {
+      const models = pair(one, two, grams, sizes);
+      const { dots, labels, geometry: g } = chartLayout(models);
+      const a = dots.find((d) => d.model === "pack-a");
+      const b = dots.find((d) => d.model === "pack-b");
+      if (!a || !b) throw new Error("Missing dot");
+      // Sideways only, in opposite directions about the shared volume, by no more than the marks need.
+      expect(a.y).toBe(g.y(grams[0]));
+      expect(b.y).toBe(g.y(grams[1]));
+      const [left, right] = leftModel === "pack-a" ? [a, b] : [b, a];
+      expect(left.x).toBeLessThan(g.x(22));
+      expect(right.x).toBeGreaterThan(g.x(22));
+      expect(Math.abs(g.x(22) - left.x - (right.x - g.x(22)))).toBeLessThanOrEqual(0.1);
+      const reach = extent(a) + extent(b);
+      expect(right.x - left.x).toBeLessThanOrEqual(reach + 0.2);
+      // Fully visible, painted outline included: a square's outline is a box, so it needs the whole reach across.
+      if (a.c === "ultralight" || b.c === "ultralight") expect(right.x - left.x).toBeGreaterThanOrEqual(reach);
+      else expect(Math.hypot(b.x - a.x, b.y - a.y)).toBeGreaterThanOrEqual(reach);
+      // The far bag keeps its place.
+      const far = dots.find((d) => d.model === "pack-c");
+      expect(far && [far.x, far.y]).toEqual([g.x(30), g.y(1400)]);
+      // Each name is placed against its own dot where it now sits: nearer its own dot than the other one.
+      expect(labels.map((l) => l.model)).toEqual(["pack-a", "pack-b", "pack-c"]);
+      for (const [own, other] of [
+        [a, b],
+        [b, a],
+      ] as const) {
+        const label = labels.find((l) => l.model === own.model);
+        if (!label) throw new Error("Missing label");
+        const near = (d: { x: number; y: number }) => {
+          const { box, leader } = label;
+          const from = leader ? { x: leader.x1, y: leader.y1 } : null;
+          const toBox = Math.hypot(
+            Math.max(box.x - d.x, d.x - box.x - box.w, 0),
+            Math.max(box.y - d.y, d.y - box.y - box.h, 0),
+          );
+          return from ? Math.hypot(from.x - d.x, from.y - d.y) : toBox;
+        };
+        expect(near(own), own.model).toBeLessThan(near(other));
+        if (label.leader)
+          expect(Math.hypot(label.leader.x1 - own.x, label.leader.y1 - own.y)).toBeLessThanOrEqual(own.r + 2);
+      }
+      // The same places in either listing order.
+      expect(chartLayout(models.toReversed()).dots.toReversed()).toEqual(dots);
+    },
+  );
+});
+
+describe("chartLayout, moving overlapping marks apart safely", () => {
+  const base = CATALOGUE.models[0];
+  const build = base?.builds[0];
+  if (!base || !build) throw new Error("Missing fixture");
+  type BuildClass = (typeof base)["buildClass"];
+  type Size = (typeof build)["dimensionsMm"];
+  type Bag = [slug: string, builds: [litres: number, grams: number, size?: Size][], buildClass?: BuildClass];
+  const bags = (rows: Bag[]) =>
+    rows.map(([slug, builds, buildClass = "structured"]) => ({
+      ...base,
+      name: `Example ${slug}`,
+      slug,
+      buildClass,
+      builds: builds.map(([capacityLitres, weightGrams, size], i) => ({
+        ...build,
+        slug: `${slug}-${i}`,
+        capacityLitres,
+        weightGrams,
+        dimensionsMm: size === undefined ? build.dimensionsMm : size,
+      })),
+    }));
+  type Placed = ReturnType<typeof chartLayout>["dots"][number];
+  const extent = (d: Placed) => d.r + (d.c === "packable" ? 1.5 : 1);
+  /** Whether two marks' painted shapes overlap: a circle, or an ultralight square, grown by half its stroke. */
+  const covers = (a: Placed, b: Placed) => {
+    const [ea, eb] = [extent(a), extent(b)];
+    const [dx, dy] = [Math.abs(a.x - b.x), Math.abs(a.y - b.y)];
+    const [sa, sb] = [a.c === "ultralight", b.c === "ultralight"];
+    if (sa && sb) return dx < ea + eb - 1e-6 && dy < ea + eb - 1e-6;
+    if (!sa && !sb) return Math.hypot(dx, dy) < ea + eb - 1e-6;
+    const [box, round] = sa ? [ea, eb] : [eb, ea];
+    return Math.hypot(Math.max(dx - box, 0), Math.max(dy - box, 0)) < round - 1e-6;
+  };
+  const unmoved = ({ dots, geometry: g }: ReturnType<typeof chartLayout>, models: ReturnType<typeof bags>) =>
+    models.flatMap((m) =>
+      m.builds.map((b) =>
+        dots.some((d) => d.model === m.slug && d.x === g.x(b.capacityLitres) && d.y === g.y(b.weightGrams)),
+      ),
+    );
+
+  it.each([
+    // A small dot (a bag's other build, not its lightest) beside a packable ring, whose painted outline is the wider:
+    // the small dot sits left at the left edge, right at the right edge, so the ring is not the outermost centre.
+    ["left", 5.5, [200, 150, 100], [400, 300, 200]],
+    ["right", 99.5, [400, 300, 200], [200, 150, 100]],
+  ] as const)(
+    "keeps a small dot and a ring at the plot's %s edge inside the plot",
+    (_, litres, smallSize, ringSize) => {
+      const size = ([height, width, depth]: readonly [number, number, number]) => ({ height, width, depth });
+      const far = litres < 50 ? 99 : 5;
+      const models = bags([
+        [
+          "pack-a",
+          [
+            [far, 850],
+            [litres, 923, size(smallSize)],
+          ],
+        ],
+        ["pack-b", [[litres, 900, size(ringSize)]], "packable"],
+        ["pack-c", [[50, 1500]]],
+      ]);
+      const layout = chartLayout(models);
+      const small = layout.dots.find((d) => d.model === "pack-a" && d.r < 6);
+      const ring = layout.dots.find((d) => d.model === "pack-b");
+      if (!small || !ring) throw new Error("Missing dot");
+      // The two marks start overlapping, so the rule is in play.
+      const g = layout.geometry;
+      expect(Math.abs(g.y(923) - g.y(900))).toBeLessThan(extent(small) + extent(ring));
+      for (const d of layout.dots) {
+        expect(d.x - extent(d), d.model).toBeGreaterThanOrEqual(CHART_SIZE.left);
+        expect(d.x + extent(d), d.model).toBeLessThanOrEqual(CHART_SIZE.width - CHART_SIZE.right);
+      }
+      expect(covers(small, ring)).toBe(false);
+    },
+  );
+
+  it("moves a pair at the plot's left edge inward, so both marks stay inside the plot", () => {
+    const models = bags([
+      ["pack-a", [[5.5, 900]]],
+      ["pack-b", [[5.5, 900]]],
+      ["pack-c", [[45, 1400]]],
+    ]);
+    const layout = chartLayout(models);
+    const [a, b] = ["pack-a", "pack-b"].map((slug) => layout.dots.find((d) => d.model === slug));
+    if (!a || !b) throw new Error("Missing dot");
+    for (const d of layout.dots) {
+      expect(d.x - extent(d), d.model).toBeGreaterThanOrEqual(CHART_SIZE.left);
+      expect(d.x + extent(d), d.model).toBeLessThanOrEqual(CHART_SIZE.width - CHART_SIZE.right);
+    }
+    expect(covers(a, b)).toBe(false);
+    expect(Math.abs(a.x - b.x)).toBeLessThanOrEqual(extent(a) + extent(b) + 0.2);
+  });
+
+  it("leaves a pair in place when moving it apart would cover a third bag's mark", () => {
+    const models = bags([
+      ["pack-a", [[22, 900]]],
+      ["pack-b", [[22, 900]]],
+      ["pack-c", [[22.3, 900]]],
+      ["pack-d", [[30, 1400]]],
+    ]);
+    const layout = chartLayout(models);
+    expect(unmoved(layout, models)).toEqual([true, true, true, true]);
+  });
+
+  it("moves no mark of a bag whose marks at one volume cover two other bags, so its marks keep to their bar", () => {
+    const big = { height: 500, width: 330, depth: 230 };
+    const small = { height: 400, width: 250, depth: 150 };
+    const models = bags([
+      [
+        "pack-a",
+        [
+          [22, 900, big],
+          [22, 1300, small],
+        ],
+      ],
+      ["pack-b", [[22, 900, small]]],
+      ["pack-c", [[22, 1300, big]]],
+      ["pack-d", [[30, 1500]]],
+    ]);
+    const layout = chartLayout(models);
+    expect(unmoved(layout, models)).toEqual([true, true, true, true, true]);
+    const bar = layout.bars.find((b) => b.model === "pack-a");
+    expect(bar && bar.x + bar.width / 2).toBe(layout.geometry.x(22));
+  });
+
+  it("leaves a pair in place when moving it apart would cover another build of either bag", () => {
+    const models = bags([
+      [
+        "pack-a",
+        [
+          [21.7, 900],
+          [22, 900],
+        ],
+      ],
+      ["pack-b", [[22, 900]]],
+      ["pack-c", [[30, 1400]]],
+    ]);
+    expect(unmoved(chartLayout(models), models)).toEqual([true, true, true, true]);
+  });
+
+  it("leaves a pair in place where one bag has another build at that volume", () => {
+    // Only pack-a's heavier, bigger build covers pack-b's mark.
+    const models = bags([
+      [
+        "pack-a",
+        [
+          [22, 900, { height: 400, width: 250, depth: 150 }],
+          [22, 1300, { height: 500, width: 330, depth: 230 }],
+        ],
+      ],
+      ["pack-b", [[22, 1300, { height: 450, width: 300, depth: 200 }]]],
+      ["pack-c", [[30, 1500]]],
+    ]);
+    const layout = chartLayout(models);
+    expect(unmoved(layout, models)).toEqual([true, true, true, true]);
+    const bar = layout.bars.find((b) => b.model === "pack-a");
+    expect(bar && bar.x + bar.width / 2).toBe(layout.geometry.x(22));
+  });
+
+  it("moves a dot and a square apart only as far as their real shapes need", () => {
+    // About 10 units apart in height: the square's corner leaves the dot room to sit nearer than a box's width.
+    const models = bags([
+      ["pack-a", [[22, 900]], "ultralight"],
+      ["pack-b", [[22, 920]]],
+      ["pack-c", [[30, 1400]]],
+    ]);
+    const { dots } = chartLayout(models);
+    const [a, b] = ["pack-a", "pack-b"].map((slug) => dots.find((d) => d.model === slug));
+    if (!a || !b) throw new Error("Missing dot");
+    expect(Math.abs(a.y - b.y)).toBeGreaterThan(extent(a));
+    expect(covers(a, b)).toBe(false);
+    const corner = Math.abs(a.y - b.y) - extent(a);
+    const needed = extent(a) + Math.sqrt(extent(b) ** 2 - corner ** 2);
+    expect(Math.abs(a.x - b.x)).toBeLessThanOrEqual(needed + 0.2);
+  });
+
+  describe("PAIR_SIDES", () => {
+    const models = bags([
+      ["pack-a", [[22, 900, { height: 500, width: 330, depth: 230 }]]],
+      ["pack-b", [[22, 900, { height: 400, width: 250, depth: 150 }]]],
+      ["pack-c", [[30, 1400]]],
+    ]);
+    const sideOf = (layout: ReturnType<typeof chartLayout>) => {
+      const [a, b] = ["pack-a", "pack-b"].map((slug) => layout.dots.find((d) => d.model === slug));
+      if (!a || !b) throw new Error("Missing dot");
+      return a.x < b.x ? ["pack-a", "pack-b"] : ["pack-b", "pack-a"];
+    };
+
+    it("ships empty: the outer size rule decides every pair", () => {
+      expect(PAIR_SIDES).toEqual([]);
+      expect(sideOf(chartLayout(models))).toEqual(["pack-b", "pack-a"]);
+    });
+
+    it("puts an entry's left bag on the left, against the outer size rule", () => {
+      const sides = [{ left: "pack-a", right: "pack-b", note: "Synthetic: the first bag reads smaller in person." }];
+      expect(sideOf(chartLayout(models, undefined, sides))).toEqual(["pack-a", "pack-b"]);
+    });
+
+    it("changes nothing for an entry naming a pair whose marks no longer overlap", () => {
+      const sides = [{ left: "pack-c", right: "pack-a", note: "Synthetic: a pair that has since moved apart." }];
+      const { dots, bars, labels } = chartLayout(models, undefined, sides);
+      expect({ dots, bars, labels }).toEqual(
+        (({ dots, bars, labels }) => ({ dots, bars, labels }))(chartLayout(models)),
+      );
+    });
+
+    it("stops the build on an entry with no note, one bag on both sides, or a pair listed twice", () => {
+      for (const sides of [
+        [{ left: "pack-a", right: "pack-b", note: " " }],
+        [{ left: "pack-a", right: "pack-a", note: "Synthetic." }],
+        [
+          { left: "pack-a", right: "pack-b", note: "Synthetic." },
+          { left: "pack-b", right: "pack-a", note: "Synthetic." },
+        ],
+      ])
+        expect(() => chartLayout(models, undefined, sides)).toThrow(/PAIR_SIDES/);
+    });
+  });
+});
+
 describe("chartName", () => {
+  it("pins the owner-approved chart names", () => {
+    expect(Object.fromEntries(CHART_NAMES)).toEqual({
+      "able-carry-daybreaker-2": "Daybreaker 2",
+      "almond-oak-25l-v2": "Almond Oak Travel Backpack V2",
+      "alpaka-momentum-backpack": "Momentum",
+      "boundary-supply-errant-pro-x-pac-30l": "ERRANT PRO",
+      "db-weigh-lighter-hugger-30l": "Weigh Lighter Hugger",
+      "fyro-tenax-22l": "Tenax",
+      "matador-18l-personal-item-travel-pack": "18L Personal Item",
+      "matador-x-pack-hacker-refraction-pro-packable-backpack": "ReFraction Pro",
+      "mission-workshop-meridian-ls": "Meridian LS",
+      "pioneer-carry-panda-pack": "Panda Pack",
+      "ula-cicada-22l": "Cicada",
+    });
+  });
+
   it("keeps the model's own name for a slug that matches an inherited object property", () => {
     expect(chartName({ slug: "constructor", name: "Pack 1" })).toBe("Pack 1");
   });
@@ -928,4 +1287,19 @@ describe("modelDots", () => {
     );
     expect(dots.map((d) => d.r)).toEqual([6, 3.2]);
   });
+});
+
+it("draws compact reference lines in both units with litre ticks", () => {
+  const geometry = chartGeometry(
+    [
+      { x: 2.5, y: 227 },
+      { x: 6, y: 550 },
+    ],
+    undefined,
+    "compact",
+  );
+  expect(geometry.xTicks.map((t) => t.value)).toEqual([2, 3, 4, 5, 6, 7]);
+  expect(linesOf(geometry, "metric").map((l) => l.rate)).toEqual([130, 120, 110, 100, 90, 80, 70]);
+  expect(linesOf(geometry, "imperial").map((l) => l.rate)).toEqual([3, 4, 5, 6, 7]);
+  expect(chartSlotCss(geometry)).toContain(".s6");
 });

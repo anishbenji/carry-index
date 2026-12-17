@@ -71,6 +71,8 @@ for (const path of LISTS) {
       await page.goto(path);
       const order = await ids(cards(page));
       if (split()) {
+        // Before the pager attaches, a click follows the HTML fallback and never requests the card data.
+        await expect(page.locator("[data-facets][data-ready]")).toBeVisible();
         expect(order).toHaveLength(CARDS_IN_HTML);
         expect(later).toHaveLength(count - CARDS_IN_HTML);
         expect(await ids(full(page))).toEqual(order);

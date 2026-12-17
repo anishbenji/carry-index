@@ -14,7 +14,19 @@ export const CHART_SIZE = { width: 860, height: 470, left: 62, right: 24, top: 2
  * Chart names that differ from the model's name, by model id. The owner's choice: the chart names no maker, so a
  * generic model name needs its maker here; the page heading, cards and table already show the maker beside it.
  */
-const CHART_NAMES: ReadonlyMap<string, string> = new Map([["almond-oak-25l-v2", "Almond Oak Travel Backpack V2"]]);
+export const CHART_NAMES: ReadonlyMap<string, string> = new Map([
+  ["matador-18l-personal-item-travel-pack", "18L Personal Item"],
+  ["ula-cicada-22l", "Cicada"],
+  ["able-carry-daybreaker-2", "Daybreaker 2"],
+  ["boundary-supply-errant-pro-x-pac-30l", "ERRANT PRO"],
+  ["mission-workshop-meridian-ls", "Meridian LS"],
+  ["alpaka-momentum-backpack", "Momentum"],
+  ["pioneer-carry-panda-pack", "Panda Pack"],
+  ["fyro-tenax-22l", "Tenax"],
+  ["db-weigh-lighter-hugger-30l", "Weigh Lighter Hugger"],
+  ["almond-oak-25l-v2", "Almond Oak Travel Backpack V2"],
+  ["matador-x-pack-hacker-refraction-pro-packable-backpack", "ReFraction Pro"],
+]);
 
 export const chartName = (model: Pick<PublicModel, "slug" | "name">): string =>
   CHART_NAMES.get(model.slug) ?? model.name;
@@ -86,7 +98,7 @@ export interface RayLine {
  */
 export interface Slot {
   index: number;
-  /** The colour class, `r<metric rate>`, the same in both units. */
+  /** The slot’s colour class in both units. Compact charts reuse the colour ramp by position. */
   className: `r${number}`;
   metric: RayLine | null;
   imperial: RayLine | null;
@@ -139,17 +151,26 @@ function poundTicks([low, high]: Range, at: (grams: number) => number): Tick[] {
   return out;
 }
 
-export function chartGeometry(points: readonly Point[], height: number = CHART_SIZE.height): ChartGeometry {
+export function chartGeometry(
+  points: readonly Point[],
+  height: number = CHART_SIZE.height,
+  preset: import("./routes.ts").TypeGroup["chart"] = "standard",
+): ChartGeometry {
   if (points.length === 0) throw new Error("chartGeometry: no points to draw");
   const { width, left, right, top, bottom } = CHART_SIZE;
+  const compact = preset === "compact";
+  const xStep = compact ? 1 : X_STEP;
+  const yStep = compact ? 100 : Y_STEP;
+  const metricRates = compact ? [130, 120, 110, 100, 90, 80, 70] : METRIC_RATES;
+  const imperialRates = compact ? [3, 4, 5, 6, 7] : IMPERIAL_RATES;
   const dx = niceRange(
     points.map((p) => p.x),
-    X_STEP,
+    xStep,
     0.5,
   );
   const dy = niceRange(
     points.map((p) => p.y),
-    Y_STEP,
+    yStep,
     50,
   );
   const pxPerLitre = (width - left - right) / (dx[1] - dx[0]);
@@ -195,10 +216,10 @@ export function chartGeometry(points: readonly Point[], height: number = CHART_S
       (end.x + 3 + label.length * CHAR_WIDTH > width || dotBoxes.some((dot) => hit(captionBox(inside), dot)));
     return before ? ray(true) : inside;
   };
-  const slots = METRIC_RATES.flatMap((rate, index): Slot[] => {
-    const lpl = IMPERIAL_RATES[index - IMPERIAL_FROM_SLOT];
+  const slots = metricRates.flatMap((rate, index): Slot[] => {
+    const lpl = imperialRates[index - IMPERIAL_FROM_SLOT];
     const restsOn =
-      index < IMPERIAL_FROM_SLOT ? IMPERIAL_RATES[0] : (IMPERIAL_RATES[IMPERIAL_RATES.length - 1] as number);
+      index < IMPERIAL_FROM_SLOT ? (imperialRates[0] as number) : (imperialRates[imperialRates.length - 1] as number);
     const imperialAt = GRAMS_PER_POUND / (lpl ?? restsOn);
     const metric = line(rate, rate, `${rate}${NNBSP}g/L`);
     const imperial = lpl === undefined ? null : line(lpl, imperialAt, `${lpl}${NNBSP}L/lb`);
@@ -207,7 +228,7 @@ export function chartGeometry(points: readonly Point[], height: number = CHART_S
     return [
       {
         index,
-        className: `r${rate}`,
+        className: `r${compact ? (METRIC_RATES[index] ?? rate) : rate}`,
         metric,
         imperial,
         angle: { metric: angleOf(rate), imperial: angleOf(imperialAt) },
@@ -219,8 +240,8 @@ export function chartGeometry(points: readonly Point[], height: number = CHART_S
     domain: { x: dx, y: dy },
     x,
     y,
-    xTicks: ticks(dx, X_STEP, x, formatCapacity),
-    yTicks: ticks(dy, Y_STEP, y, formatGrams),
+    xTicks: ticks(dx, xStep, x, formatCapacity),
+    yTicks: ticks(dy, yStep, y, formatGrams),
     yTicksLb: poundTicks(dy, y),
     origin,
     rayLength,
@@ -352,6 +373,97 @@ export function modelDots(main: Point, others: readonly Point[], geometry: Pick<
     dots.push({ x: geometry.x(build.x), y: geometry.y(build.y), r: DOT_R.other });
   }
   return dots;
+}
+
+/** `size`: the outer size of the mark's build, height x width x depth in mm³, where the maker lists it. */
+type Mark = Dot & { model: string; c?: PublicModel["buildClass"]; size?: number | undefined };
+
+/** Half a mark's painted width: its radius and the half of its stroke that lies outside it. */
+const markExtent = (d: Mark) => d.r + DOT_STROKE[d.c === "packable" ? "packable" : "usual"] / 2;
+
+/**
+ * How far apart two marks' centres must sit across for their painted shapes not to overlap at their heights: a dot is
+ * a circle, an ultralight mark a square, each grown by half its stroke. 0 when they clear each other at any distance.
+ */
+function clearAcross(a: Mark, b: Mark): number {
+  const [ea, eb] = [markExtent(a), markExtent(b)];
+  const dy = Math.abs(a.y - b.y);
+  const [squareA, squareB] = [a.c === "ultralight", b.c === "ultralight"];
+  if (squareA && squareB) return dy < ea + eb ? ea + eb : 0;
+  if (!squareA && !squareB) return dy < ea + eb ? Math.sqrt((ea + eb) ** 2 - dy ** 2) : 0;
+  // A dot beside a square meets one of its sides within the square's height, and a corner above or below it.
+  const [box, round] = squareA ? [ea, eb] : [eb, ea];
+  const corner = Math.max(0, dy - box);
+  return corner < round ? box + Math.sqrt(round ** 2 - corner ** 2) : 0;
+}
+
+const covers = (a: Mark, b: Mark) => Math.abs(a.x - b.x) < clearAcross(a, b) - 1e-9;
+
+/**
+ * Which side each bag of a pair takes where the owner has decided against the outer size rule (`markPositions`), with the
+ * reason in `note`, which is never shown. A pair whose marks no longer cover each other leaves its entry unused.
+ */
+export interface PairSide {
+  left: string;
+  right: string;
+  note: string;
+}
+
+export const PAIR_SIDES: readonly PairSide[] = [];
+
+/**
+ * Where each mark is drawn across. Two marks that cover each other move apart sideways, half each way, just far enough
+ * that both show whole, outline included, in the plain case only: they cover no other mark, each is its bag's only mark
+ * at its volume (so no range bar joins it), and once moved, inward from the plot's edge where they need to be, neither
+ * covers any other mark. Every other mark stays where it is, and `placeNames` fans the names out. The left mark stays
+ * left; at one volume a `PAIR_SIDES` entry decides, else the smaller build by outer size (height x width x depth) goes
+ * left, so the chart reads as the bags feel; where a size is missing or both match, the lighter goes left, then the slug.
+ */
+function markPositions(marks: readonly Mark[], [low, high]: readonly [number, number], sides: readonly PairSide[]) {
+  const pairKey = (a: string, b: string) => (a < b ? `${a} ${b}` : `${b} ${a}`);
+  const named = new Set<string>();
+  for (const { left, right, note } of sides) {
+    if (left === right || !note.trim() || named.has(pairKey(left, right)))
+      throw new Error(`PAIR_SIDES: ${left} and ${right} need two different bags, a note and a single entry`);
+    named.add(pairKey(left, right));
+  }
+  const xs = marks.map((mark) => mark.x);
+  const now = (i: number) => ({ ...(marks[i] as Mark), x: xs[i] as number });
+  const alone = (mark: Mark) => marks.filter((m) => m.model === mark.model && m.x === mark.x).length === 1;
+  const order = marks
+    .map((_, i) => i)
+    .sort((i, j) => {
+      const [a, b] = [marks[i] as Mark, marks[j] as Mark];
+      return a.x - b.x || b.y - a.y || (a.model < b.model ? -1 : 1);
+    });
+  const touching = (i: number) => order.filter((j) => j !== i && covers(now(i), now(j)));
+  for (const i of order) {
+    const [j] = touching(i);
+    if (j === undefined || order.indexOf(j) < order.indexOf(i) || touching(i).length !== 1) continue;
+    if (touching(j).length !== 1 || !alone(marks[i] as Mark) || !alone(marks[j] as Mark)) continue;
+    let [left, right] = [i, j];
+    const [a, b] = [marks[i] as Mark, marks[j] as Mark];
+    if (a.model === b.model) continue;
+    if (a.x === b.x) {
+      const chosen = sides.find((side) => pairKey(side.left, side.right) === pairKey(a.model, b.model));
+      const swap = chosen ? chosen.left === b.model : a.size !== undefined && b.size !== undefined && a.size > b.size;
+      if (swap) [left, right] = [j, i];
+    }
+    const [p, q] = [now(left), now(right)];
+    // Rounded up to the chart's tenth of a unit, so the rounding never leaves the outlines overlapping.
+    const half = Math.ceil(((clearAcross(p, q) - (q.x - p.x)) / 2) * 10 - 1e-9) / 10;
+    // Either mark's outline can be the outermost: a ring is wider than a small dot.
+    const span = (x: number, mark: Mark) => [x - markExtent(mark), x + markExtent(mark)];
+    const edges = [...span(p.x - half, p), ...span(q.x + half, q)];
+    const inward = Math.max(0, low - Math.min(...edges)) + Math.min(0, high - Math.max(...edges));
+    const nudge = (Math.sign(inward) * Math.ceil(Math.abs(inward) * 10 - 1e-9)) / 10;
+    const moved = [round1(p.x - half + nudge), round1(q.x + half + nudge)] as const;
+    const [was, wasRight] = [xs[left] as number, xs[right] as number];
+    [xs[left], xs[right]] = moved;
+    const outside = [...span(moved[0], p), ...span(moved[1], q)].some((x) => x < low - 1e-9 || x > high + 1e-9);
+    if (outside || touching(left).length || touching(right).length) [xs[left], xs[right]] = [was, wasRight];
+  }
+  return xs;
 }
 
 /** A leader's usual length, and the clear space it keeps from the dot's outline and from the label. */
@@ -673,25 +785,30 @@ function* candidates(dot: Dot, nearby: number, outwardRows: number, reach: numbe
 }
 
 /** The SVG and its CSS angles must use the same geometry. */
-export function chartLayout(models: readonly PublicModel[]) {
+export function chartLayout(
+  models: readonly PublicModel[],
+  preset?: import("./routes.ts").TypeGroup["chart"],
+  sides: readonly PairSide[] = PAIR_SIDES,
+) {
   const point = (build: PublicModel["builds"][number]) => ({ x: build.capacityLitres, y: build.weightGrams });
   const points = chartPoints(models);
   const { top, bottom } = CHART_SIZE;
   const initialHeight = Math.max(CHART_SIZE.height, top + bottom + 18 * models.length);
-  const g = chartGeometry(points, initialHeight);
+  const g = chartGeometry(points, initialHeight, preset);
   // Each model's lightest build gets the full dot; its other builds a smaller, lighter one, one per point (v29).
   // Dots and range bars carry the model's build class (`c-<class>`), which the stylesheet colours.
-  const dots = models.flatMap((model) => {
+  const marks = models.flatMap((model) => {
     const versions = modelSummary(model).versions;
     const [first, ...other] = versions;
     return modelDots(point(first), other.map(point), g).map((dot) => {
-      const v = versions
-        .filter((b) => g.x(b.capacityLitres) === dot.x && g.y(b.weightGrams) === dot.y)
-        .map((b) => b.slug)
-        .join(" ");
-      return { ...dot, model: model.slug, v, c: model.buildClass };
+      const here = versions.filter((b) => g.x(b.capacityLitres) === dot.x && g.y(b.weightGrams) === dot.y);
+      const v = here.map((b) => b.slug).join(" ");
+      const mm = here.find((b) => b.dimensionsMm)?.dimensionsMm;
+      const size = mm ? mm.height * mm.width * mm.depth : undefined;
+      return { ...dot, model: model.slug, v, c: model.buildClass, size };
     });
   });
+  const xs = markPositions(marks, [CHART_SIZE.left, CHART_SIZE.width - CHART_SIZE.right], sides);
   const bars = models.flatMap((model) => {
     const versions = modelSummary(model).versions;
     return rangeBars([versions.map(point)], g).map((bar) => {
@@ -706,13 +823,22 @@ export function chartLayout(models: readonly PublicModel[]) {
       return { ...bar, model: model.slug, v, c: model.buildClass };
     });
   });
-  const names = models.map((model) => {
-    const first = modelSummary(model).versions[0];
-    return {
-      model: model.slug,
-      text: chartName(model),
-      dot: { x: g.x(first.capacityLitres), y: g.y(first.weightGrams), r: DOT_R.main },
-    };
-  });
-  return { geometry: g, dots, bars, labels: placeNames(names, dots, bars, g) ?? [] };
+  const layout = (dots: typeof marks) => {
+    const names = models.map((model) => {
+      // A model's first dot is its main one, where it now sits.
+      const { x, y, r } = dots.find((dot) => dot.model === model.slug) as Dot;
+      // Place by the full name's width, then draw the shorter chart name at the same anchor. Placing by the
+      // short widths changes the search order and left /backpacks with 0 of 32 names. Until the chart rework (D416).
+      const text = chartName(model);
+      return { model: model.slug, text: text.length < model.name.length ? model.name : text, dot: { x, y, r } };
+    });
+    const labels = placeNames(names, dots, bars, g) ?? [];
+    for (const label of labels) label.text = CHART_NAMES.get(label.model) ?? label.text;
+    return { geometry: g, dots, bars, labels };
+  };
+  const split = layout(marks.map((dot, i) => ({ ...dot, x: xs[i] as number })));
+  // Splitting a pair must never cost a name. A complete chart already wins any tie.
+  if (split.labels.length === models.length || marks.every((dot, i) => dot.x === xs[i])) return split;
+  const original = layout(marks);
+  return original.labels.length > split.labels.length ? original : split;
 }

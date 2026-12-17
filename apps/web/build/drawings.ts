@@ -10,6 +10,7 @@ import {
   listingSet,
   listingViewBox,
   pairLead,
+  stackedViews,
   viewSize,
 } from "../src/drawing-scale.ts";
 import type { BodyBox, DrawingSet, View, ViewBox } from "../src/drawings.ts";
@@ -958,7 +959,7 @@ export function listingGeometryCss(
           declarations.push(`--${viewKey(key)}a:${Math.round((view.width / view.height) * 1e4) / 1e4}`);
       }
       declarations.push(`--ht:${Math.round(sideHeight * 100) / 100}px`, `--foot:${bodyFoot(model.slug, set)}%`);
-      const lead = pairLead(set, height);
+      const lead = pairLead(set, height, stackedViews(model));
       if (lead) declarations.push(`--lead:${lead}rem`);
       for (const [key, view] of views) {
         const box = boxes?.[key as View];

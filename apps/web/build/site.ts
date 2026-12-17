@@ -1,7 +1,7 @@
 import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 import type { PublicCatalogue } from "@cj/schema";
 import { pagePath, SITE_ORIGIN } from "../src/content-routes.ts";
-import { filterModels, mainListings, TYPE_SECTIONS } from "../src/directory.ts";
+import { combinedListings, filterModels, mainListings, TYPE_SECTIONS } from "../src/directory.ts";
 import { bagLayout, DRAWING_BANDS, DRAWING_OVERRIDES, drawingScales } from "../src/drawing-scale.ts";
 import type { DrawingSet } from "../src/drawings.ts";
 import { bagAlignCss } from "../src/drawings.ts";
@@ -18,6 +18,7 @@ import {
   HOME_FILE,
   NOT_FOUND_FILE,
   pageNumber,
+  TYPE_GROUPS,
   UHMWPE_FILE,
 } from "../src/routes.ts";
 import { listingRanks } from "../src/view.ts";
@@ -128,6 +129,28 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
     return canonical === undefined ? {} : { canonical };
   };
   const pages: PageSpec[] = [
+    ...combinedListings(catalogue.models).map(
+      (group): PageSpec => ({
+        file: group.file,
+        title: `${group.title} · ${SITE}`,
+        description: `${group.title}, compared by weight, volume and fabric.`,
+        page: {
+          kind: "backpacks",
+          group,
+          models: group.models,
+          references: catalogue.references,
+          drawings,
+          drawingScales: drawingScales(
+            group.models,
+            drawings,
+            DRAWING_BANDS,
+            DRAWING_OVERRIDES,
+            [],
+            group.drawingScale,
+          ),
+        },
+      }),
+    ),
     {
       file: HOME_FILE,
       title: SITE,
@@ -301,7 +324,13 @@ export const SHEETS = ["shared", "bag", "listing"] as const;
 export type SheetName = (typeof SHEETS)[number];
 
 /** Every stylesheet file the build writes into `<outDir>.sheets/<name>.css` (`notes` is `shared` with note extras). */
-export const SERVED_SHEET_NAMES = ["notes", "home", ...SHEETS, "large-list"] as const;
+export const SERVED_SHEET_NAMES = [
+  "notes",
+  "home",
+  ...SHEETS,
+  "large-list",
+  ...TYPE_GROUPS.map((group) => TYPE_SECTIONS[group.types[0]].id),
+] as const;
 
 /** Which inline stylesheet a page takes: the listing and the directory the listing's, a bag page the bag sheet, every other the shared one. */
 export const sheetFor = (page: StaticPage): SheetName =>
@@ -513,6 +542,7 @@ export function assembleSite(options: {
   listingCss?: string;
   /** The separate sheet for /backpacks and any UHMWPE list with later cards. */
   largeListCss?: string;
+  combinedCss?: ReadonlyMap<string, string>;
   headers: string;
   /** `/bags`'s hashed script, in a template there for the controls to insert. */
   directorySrc?: string;
@@ -625,7 +655,15 @@ export function assembleSite(options: {
     options.largeListCss === undefined
       ? undefined
       : ofPage(options.largeListCss, true, { wide: false, solo: false }, [["dir", false]]);
-  for (const sheet of [...Object.values(whole), ...(hasHome ? [homeCss] : []), largeListCss ?? ""]) {
+  const combined = new Map<string, string>();
+  for (const [file, css] of options.combinedCss ?? [])
+    combined.set(file, ofPage(css, true, { wide: false, solo: false }, [["dir", false]]));
+  for (const sheet of [
+    ...combined.values(),
+    ...Object.values(whole),
+    ...(hasHome ? [homeCss] : []),
+    largeListCss ?? "",
+  ]) {
     const cssBytes = edgeBytes(sheet);
     if (cssBytes > CSS_BUDGET_BYTES) {
       throw new Error(`the stylesheet is ${cssBytes} B at edge compression, over the 10 KB whole-site CSS budget (N2)`);
@@ -695,6 +733,7 @@ export function assembleSite(options: {
       ],
     ]),
   );
+  for (const [file, css] of combined) served.set(file.slice(0, -5), css);
   if (hasHome) served.set("home", homeCss);
   if (largeListCss !== undefined) served.set("large-list", largeListCss);
   // Shared documents take only the optional note rules matched by their rendered markup.
@@ -758,15 +797,16 @@ export function assembleSite(options: {
         css:
           spec.page.kind === "home"
             ? homeCss
-            : ownSheet && largeListCss !== undefined
-              ? largeListCss
-              : sheet === "bag" && spec.page.kind === "bag"
-                ? bagSheetOf(spec.page)
-                : sheet !== "shared"
-                  ? (served.get(sheet) as string)
-                  : needsNoteExtras(body)
-                    ? optionalNotes(notes, body)
-                    : optionalNotes(lite, body),
+            : (combined.get(spec.file) ??
+              (ownSheet && largeListCss !== undefined
+                ? largeListCss
+                : sheet === "bag" && spec.page.kind === "bag"
+                  ? bagSheetOf(spec.page)
+                  : sheet !== "shared"
+                    ? (served.get(sheet) as string)
+                    : needsNoteExtras(body)
+                      ? optionalNotes(notes, body)
+                      : optionalNotes(lite, body))),
       };
       const image = options.images?.get(
         fallback && spec.page.kind === "backpacks" ? (spec.page.uhmwpe ? UHMWPE_FILE : BACKPACKS_FILE) : spec.file,

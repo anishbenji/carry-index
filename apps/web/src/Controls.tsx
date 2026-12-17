@@ -38,6 +38,7 @@ export function PrefsControls(props: { units?: boolean }) {
  * `/bags`'s sort and filters. Volume pills are rendered at build time; the script fills the other groups from the rows. The button for a shared link shares its place, so showing it moves nothing.
  */
 export function FacetControls(props: {
+  types?: readonly { value: string; label: string }[] | undefined;
   makers?: Record<string, string>;
   priced?: boolean;
   fabrics?: boolean;
@@ -57,10 +58,20 @@ export function FacetControls(props: {
         class="facets"
         id="facets"
         hidden
+        data-combined={props.types ? "" : undefined}
         data-makers={props.makers && JSON.stringify(Object.values(props.makers))}
         data-priced={props.priced ? "" : undefined}
         data-fabrics={props.fabrics ? "" : undefined}
       >
+        {props.types && props.types.length > 1 && (
+          <div class="control-field">
+            <label for="cj-type">Type</label>
+            <select id="cj-type">
+              <option value="">All</option>
+              <For each={props.types}>{(type) => <option value={type.value}>{type.label}</option>}</For>
+            </select>
+          </div>
+        )}
         <fieldset class="control-group" data-volume-group>
           <legend>Volume (L)</legend>
           <div class="volume-fields">

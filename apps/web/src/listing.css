@@ -378,6 +378,13 @@ main > section {
 .facets[hidden] {
   display: none;
 }
+/* A shared Type can hide a whole row of jump links after the browser has reached the chart.
+   Keep that space at the end so the list above the chart does not shift as the cards disappear. */
+:where(.bhero:has(+ .bpacks [data-types])) .jump [hidden] {
+  display: block;
+  visibility: hidden;
+  order: 1;
+}
 .volume-fields {
   display: flex;
   flex-wrap: wrap;

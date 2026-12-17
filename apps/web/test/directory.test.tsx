@@ -8,6 +8,7 @@ import { assembleSite, DIRECTORY_BRIEF_BYTES, edgeBytes, sitePages } from "../bu
 import { BagsPage } from "../src/BagsPage.tsx";
 import { pagePath } from "../src/content-routes.ts";
 import {
+  combinedListings,
   directorySections,
   filterModels,
   mainListings,
@@ -763,4 +764,22 @@ describe("the filters", () => {
     pill("Travel pack").click();
     expect([...document.querySelectorAll<HTMLElement>(".dir-count a")].every((link) => link.hidden)).toBe(true);
   });
+});
+
+it("keeps combined addresses disjoint and refuses a 21st card", () => {
+  const sling = bag("small", 3, { category: "sling" });
+  const tote = bag("canvas", 8, { category: "tote" });
+  const groups = [
+    { types: ["sling", "crossbody"], title: "Small", chart: "compact", drawingScale: "common" },
+    { types: ["tote", "duffel"], title: "Large", chart: "standard", drawingScale: "bands" },
+  ] as const;
+  expect(combinedListings([sling, tote], groups).map((g) => g.path)).toEqual(["/slings", "/totes"]);
+  expect(() => combinedListings([], [...groups, groups[0]])).toThrow(/claim sling/);
+  expect(combinedListings([bag("cross", 4, { category: "crossbody" })])).toEqual([]);
+  const twenty = Array.from({ length: 20 }, (_, i) => ({ ...sling, slug: `sling-${i}` }));
+  expect(combinedListings(twenty)[0]?.models).toHaveLength(20);
+  expect(() => sitePages({ ...CATALOGUE, models: [...twenty, sling] })).toThrow(/20 cards/);
+  expect(shortAddressRules([sling], [], ["slings.html"])).toBe(
+    "/crossbodies /slings#type=crossbody 302\n/crossbodies/ /slings#type=crossbody 302\n",
+  );
 });
