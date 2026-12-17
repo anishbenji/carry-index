@@ -533,7 +533,7 @@ test("the fabric introduction on each backpack listing stays still and shows whi
       () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done)))),
     );
   try {
-    // The introduction follows the cards. Use a tall viewport to include it in layout shift measurements.
+    // The introduction follows the cards. Open its fragment to measure shifts in view.
     for (const [listing, inLede, widths, onScreen] of [
       ["/backpacks/uhmwpe", "ALPAKA Axodyne</a> and ", [1280, 1350], true],
       ["/backpacks", "fabric construction</a> and ", [1280], false],
@@ -546,7 +546,7 @@ test("the fabric introduction on each backpack listing stays still and shows whi
         const page = await context.newPage();
         let res: ServerResponse | undefined;
         try {
-          await page.setViewportSize({ width, height: onScreen ? 30000 : 900 });
+          await page.setViewportSize({ width, height: 900 });
           await page.addInitScript(() => {
             const shifts: string[] = [];
             Object.assign(window, { shifts });
@@ -562,7 +562,7 @@ test("the fabric introduction on each backpack listing stays still and shows whi
               }
             }).observe({ type: "layout-shift", buffered: true });
           });
-          await page.goto(origin + listing, { waitUntil: "commit" });
+          await page.goto(origin + listing + (onScreen ? "#fabric" : ""), { waitUntil: "commit" });
           res = await response.promise;
           let at = 0;
           const sendThrough = (marker: string) => {
@@ -641,13 +641,12 @@ test("the fabric cards painted while the rest of the grid arrives stay in place"
         await route.fulfill({ response: await route.fetch({ url: new URL(pathname + search, baseURL).href }) });
       },
     );
-    // Tall enough that the cards are in view, where Chromium counts a shift.
-    await page.setViewportSize({ width: 1280, height: 30000 });
+    await page.setViewportSize({ width: 1280, height: 1150 });
     const frames = () =>
       page.evaluate(
         () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done)))),
       );
-    await page.goto(`${origin}/backpacks/uhmwpe`, { waitUntil: "commit" });
+    await page.goto(`${origin}/backpacks/uhmwpe#fabric`, { waitUntil: "commit" });
     const cards = page.locator(".fabric-grid > *");
     await expect(cards).toHaveCount(2);
     await page.waitForFunction(() => performance.getEntriesByName("first-contentful-paint").length > 0);

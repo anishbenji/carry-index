@@ -29,7 +29,7 @@ describe("the rendered pages", () => {
     const { render } = compiled;
     const site = assembleSite({
       testWithoutBagSheet: true,
-      pages: sitePages(CATALOGUE),
+      pages: sitePages({ ...CATALOGUE, models: CATALOGUE.listing }),
       renderBody: render,
       css: "p{}",
       headers: HEADERS,

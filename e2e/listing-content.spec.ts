@@ -442,7 +442,7 @@ test("short listing cards link to the bag page's #reviews with all points and so
   const restBox = await restFor.boundingBox();
   expect(restBox?.height ?? 0).toBeGreaterThanOrEqual(24);
 
-  const more = card.locator(".more a");
+  const more = card.locator('.more a[href$="#reviews"]');
   await expect(more).toContainText("Sources for these points");
   const moreBox = await more.boundingBox();
   expect(moreBox?.height ?? 0).toBeGreaterThanOrEqual(24);
@@ -470,7 +470,7 @@ test("short listing cards link to the bag page's #reviews with all points and so
     await comparisonFixture(p, LISTING, [fixture]);
     await bagPageFixture(p, fixture);
     await p.goto(LISTING, { waitUntil: "load" });
-    await p.locator("#bag-trail-reviews .more a").click();
+    await p.locator('#bag-trail-reviews .more a[href$="#reviews"]').click();
     await expect(p).toHaveURL(/\/bags\/trail-reviews#reviews$/);
     await expect(p.locator("#reviews .pc.for li")).toHaveCount(5);
     expect(await p.locator("#reviews .sup a").count()).toBeGreaterThan(0);

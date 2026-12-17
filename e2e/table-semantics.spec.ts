@@ -18,7 +18,9 @@ test("the comparison table's sort buttons are there before the island loads, and
 }) => {
   const requested: string[] = [];
   page.on("request", (request) => requested.push(new URL(request.url()).pathname));
-  await page.goto(LEGACY, { waitUntil: "load" });
+  await page.goto(LISTING, { waitUntil: "load" });
+  const count = await page.locator("[data-count]").textContent();
+  if (!count) throw new Error("Missing backpack count");
   const table = page.locator("#table table");
   const model = table.getByRole("button", { name: "Model", exact: true });
   await expect(model).toBeVisible();
@@ -32,7 +34,7 @@ test("the comparison table's sort buttons are there before the island loads, and
   await page.keyboard.press("Enter");
   await expect(page.locator("#table [data-table-status]")).toHaveText("Sorted by Model, ascending.");
   expect(await sortStates(page)).toEqual([["name", "ascending"]]);
-  await expect(page.locator("[data-listing-status]")).toHaveText("");
+  await expect(page.locator("[data-count]")).toHaveText(count);
   const rows = table.locator("tbody th[scope='row']");
   const names = await rows.locator("a").allTextContents();
   expect(names.length).toBeGreaterThan(1);

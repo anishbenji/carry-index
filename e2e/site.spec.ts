@@ -57,7 +57,7 @@ function expectHeadingsInOrder(levels: number[]): void {
   for (let i = 1; i < levels.length; i++) expect(levels[i] ?? 0).toBeLessThanOrEqual((levels[i - 1] ?? 0) + 1);
 }
 
-test("the listing and every bag page load with only the boot snippet and controls module, one h1, headings in order and no console problem", {
+test("the listing and every bag page load with only their boot and control scripts, one h1, headings in order and no console problem", {
   tag: "@once",
 }, async ({ page }) => {
   const problems = await watch(page);
@@ -68,10 +68,14 @@ test("the listing and every bag page load with only the boot snippet and control
     expect(path).toMatch(/^\/(?:backpacks\/uhmwpe|bags\/[a-z0-9]+(?:-[a-z0-9]+)*)$/);
     const response = await page.goto(path);
     expect(response?.status(), path).toBe(200);
+    const facets = path === LISTING ? [expect.stringMatching(/^\/assets\/bags-[A-Za-z0-9_-]{8}\.js$/)] : [];
     await expect
       .poll(() => scriptFilesOf(page), { message: path })
-      .toEqual([expect.stringMatching(new RegExp(`^${controlsFor(path).source}`))]);
-    expect(await scriptsOf(page), path).toEqual([{ src: null, type: null }]);
+      .toEqual([expect.stringMatching(new RegExp(`^${controlsFor(path).source}`)), ...facets]);
+    expect(await scriptsOf(page), path).toEqual([
+      { src: null, type: null },
+      ...facets.map((src) => ({ src, type: "module" })),
+    ]);
     expectHeadingsInOrder(await headingLevels(page));
     titles.add(await page.title());
   }
@@ -1086,7 +1090,9 @@ test("on a narrow phone a weight's note leaves the weight column in view, in bot
 
 test("the maker column shows the maker name", { tag: "@light" }, async ({ page }) => {
   await page.goto(LISTING);
-  const maker = page.locator('.table-scroll tbody tr[data-maker="Db Journey"] td:nth-child(7)').first();
+  const maker = page
+    .locator('.table-scroll tbody tr[data-model="db-weigh-lighter-hugger-30l"] td:nth-child(7)')
+    .first();
   await expect(maker).toBeVisible();
   await expect(maker).toHaveText("Db Journey");
   expect(await maker.getAttribute("data-sort-value")).toBeNull();
@@ -1240,7 +1246,17 @@ test("pages are complete with scripts off", { tag: "@once" }, async ({ browser, 
     for (const path of [LISTING, ONE_BUILD_BAG]) {
       await page.goto(path);
       await off.goto(new URL(path, page.url()).href);
-      expect(await off.locator("main").textContent(), path).toBe(await page.locator("main").textContent());
+      const plain = await off.locator("main").textContent();
+      if (path === LISTING) {
+        await expect(page.locator("[data-facets][data-ready]")).toBeVisible();
+        const showAll = page.locator(".dir-count a");
+        await expect(showAll).toHaveText("Show all");
+        await expect(showAll).toBeHidden();
+        await expect(showAll).toHaveAttribute("href", LISTING);
+        const count = await off.locator("[data-count]").textContent();
+        if (!count) throw new Error("Missing backpack count");
+        expect(await page.locator("main").textContent(), path).toBe(plain?.replace(count, `${count}Show all`));
+      } else expect(await page.locator("main").textContent(), path).toBe(plain);
     }
   } finally {
     await context.close();

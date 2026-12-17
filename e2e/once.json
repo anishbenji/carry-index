@@ -655,7 +655,7 @@
     "title": "both listings show every exported view at the same scale",
     "tag": "once",
     "reason": "Sets 1280x900 desktop width explicitly; dark changes no geometry.",
-    "proof": "Expected: mismatch scale factor across /backpacks and /uhmwpe-backpacks -> fails desktop-light."
+    "proof": "Expected: mismatch scale factor across /backpacks and /backpacks/uhmwpe -> fails desktop-light."
   },
   {
     "file": "drawings-scale.spec.ts",
@@ -1620,7 +1620,7 @@
     "file": "page-in-pieces.spec.ts",
     "title": "the fabric introduction on each backpack listing stays still and shows while the fabric cards arrive",
     "tag": "once",
-    "reason": "Uses fixed desktop widths of 1280 and 1350 px. A tall viewport includes the UHMWPE introduction when measuring shifts. Colour scheme does not change the line breaks.",
+    "reason": "Uses fixed desktop widths of 1280 and 1350 px. The UHMWPE fabric fragment brings the introduction into view for shift measurements. Colour scheme does not change the line breaks.",
     "proof": "Run 17 Dec 2026: without the fabric introduction in the partial-page rule, it shows at the cut on all three listings and its words shift on /uhmwpe-backpacks at 1280 and 1350 px; without the hidden span after it, it stays hidden on /uhmwpe-backpacks while the cards arrive. Each fails desktop-light."
   },
   {
@@ -1863,7 +1863,7 @@
   },
   {
     "file": "site.spec.ts",
-    "title": "the listing and every bag page load with only the boot snippet and controls module, one h1, headings in order and no console problem",
+    "title": "the listing and every bag page load with only their boot and control scripts, one h1, headings in order and no console problem",
     "tag": "once",
     "reason": "Non-layout HTML/script/console check: checks script tags, h1/heading order & console errors; no viewport/theme rule.",
     "proof": "Expected: add extra script, duplicate h1 or console error on listing/bag -> fails desktop-light."

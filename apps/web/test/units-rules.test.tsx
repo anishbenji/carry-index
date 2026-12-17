@@ -167,7 +167,7 @@ describe("rule 2: only what is missing is converted, and it is marked converted 
         expect(text(cell?.querySelector(".u-i .worst"))).toBe("○2.72 lb converted (weakest)");
         expect(text(cell?.querySelector(".u-i .worst .cv"))).toBe("converted");
         expect(cell?.querySelector(".u-m .cv")).toBeNull();
-        expect(cell?.getAttribute("data-sort-max")).toBe("1234");
+        expect(cell && metricNums(cell).at(-1)).toBe("1234");
         expect(cell?.querySelector(".u-i .best .cv")).toBeNull();
       } finally {
         done();
