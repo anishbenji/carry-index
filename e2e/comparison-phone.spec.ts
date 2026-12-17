@@ -5,9 +5,13 @@ for (const path of ["/uhmwpe-backpacks", "/backpacks"]) {
   for (const [width, fallback] of [
     [320, false],
     [320, true],
+    [340, true],
     [360, false],
+    [360, true],
     [390, false],
+    [390, true],
     [430, false],
+    [430, true],
   ] as const) {
     test(`${path} comparison keeps its phone columns readable at ${width} px${fallback ? " with a wide fallback font" : ""}`, {
       tag: "@phone-light",

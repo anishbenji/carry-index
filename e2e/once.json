@@ -449,7 +449,21 @@
   },
   {
     "file": "comparison-phone.spec.ts",
+    "title": "/uhmwpe-backpacks comparison keeps its phone columns readable at 340 px with a wide fallback font",
+    "tag": "phone-light",
+    "reason": "Sets phone width 320-430x844 only.",
+    "proof": "Expected: break comparison cell word-wrap or overflow-x at phone width -> fails phone-light."
+  },
+  {
+    "file": "comparison-phone.spec.ts",
     "title": "/uhmwpe-backpacks comparison keeps its phone columns readable at 360 px",
+    "tag": "phone-light",
+    "reason": "Sets phone width 320-430x844 only.",
+    "proof": "Expected: break comparison cell word-wrap or overflow-x at phone width -> fails phone-light."
+  },
+  {
+    "file": "comparison-phone.spec.ts",
+    "title": "/uhmwpe-backpacks comparison keeps its phone columns readable at 360 px with a wide fallback font",
     "tag": "phone-light",
     "reason": "Sets phone width 320-430x844 only.",
     "proof": "Expected: break comparison cell word-wrap or overflow-x at phone width -> fails phone-light."
@@ -463,7 +477,21 @@
   },
   {
     "file": "comparison-phone.spec.ts",
+    "title": "/uhmwpe-backpacks comparison keeps its phone columns readable at 390 px with a wide fallback font",
+    "tag": "phone-light",
+    "reason": "Sets phone width 320-430x844 only.",
+    "proof": "Expected: break comparison cell word-wrap or overflow-x at phone width -> fails phone-light."
+  },
+  {
+    "file": "comparison-phone.spec.ts",
     "title": "/uhmwpe-backpacks comparison keeps its phone columns readable at 430 px",
+    "tag": "phone-light",
+    "reason": "Sets phone width 320-430x844 only.",
+    "proof": "Expected: break comparison cell word-wrap or overflow-x at phone width -> fails phone-light."
+  },
+  {
+    "file": "comparison-phone.spec.ts",
+    "title": "/uhmwpe-backpacks comparison keeps its phone columns readable at 430 px with a wide fallback font",
     "tag": "phone-light",
     "reason": "Sets phone width 320-430x844 only.",
     "proof": "Expected: break comparison cell word-wrap or overflow-x at phone width -> fails phone-light."
@@ -484,7 +512,21 @@
   },
   {
     "file": "comparison-phone.spec.ts",
+    "title": "/backpacks comparison keeps its phone columns readable at 340 px with a wide fallback font",
+    "tag": "phone-light",
+    "reason": "Sets phone width 320-430x844 only.",
+    "proof": "Expected: break comparison cell word-wrap or overflow-x at phone width -> fails phone-light."
+  },
+  {
+    "file": "comparison-phone.spec.ts",
     "title": "/backpacks comparison keeps its phone columns readable at 360 px",
+    "tag": "phone-light",
+    "reason": "Sets phone width 320-430x844 only.",
+    "proof": "Expected: break comparison cell word-wrap or overflow-x at phone width -> fails phone-light."
+  },
+  {
+    "file": "comparison-phone.spec.ts",
+    "title": "/backpacks comparison keeps its phone columns readable at 360 px with a wide fallback font",
     "tag": "phone-light",
     "reason": "Sets phone width 320-430x844 only.",
     "proof": "Expected: break comparison cell word-wrap or overflow-x at phone width -> fails phone-light."
@@ -498,7 +540,21 @@
   },
   {
     "file": "comparison-phone.spec.ts",
+    "title": "/backpacks comparison keeps its phone columns readable at 390 px with a wide fallback font",
+    "tag": "phone-light",
+    "reason": "Sets phone width 320-430x844 only.",
+    "proof": "Expected: break comparison cell word-wrap or overflow-x at phone width -> fails phone-light."
+  },
+  {
+    "file": "comparison-phone.spec.ts",
     "title": "/backpacks comparison keeps its phone columns readable at 430 px",
+    "tag": "phone-light",
+    "reason": "Sets phone width 320-430x844 only.",
+    "proof": "Expected: break comparison cell word-wrap or overflow-x at phone width -> fails phone-light."
+  },
+  {
+    "file": "comparison-phone.spec.ts",
+    "title": "/backpacks comparison keeps its phone columns readable at 430 px with a wide fallback font",
     "tag": "phone-light",
     "reason": "Sets phone width 320-430x844 only.",
     "proof": "Expected: break comparison cell word-wrap or overflow-x at phone width -> fails phone-light."
