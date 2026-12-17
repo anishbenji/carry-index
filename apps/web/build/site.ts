@@ -800,6 +800,9 @@ export function assembleSite(options: {
   // Every page's boot snippet loads the controls module from the site's origin.
   let usesSelfScripts = options.scriptSrc !== undefined;
   const backpacks = options.pages.some(({ file }) => file === BACKPACKS_FILE);
+  const typePages = Object.values(TYPE_SECTIONS)
+    .map(({ id }) => id)
+    .filter((id) => options.pages.some(({ file }) => file === `${id}.html`));
   for (const spec of options.pages) {
     if (files.has(spec.file)) throw new Error(`two pages write ${spec.file}`);
     const sheet = sheetOf(spec.page);
@@ -849,7 +852,13 @@ export function assembleSite(options: {
       if (snippet !== undefined) docOptions.inlineScript = snippet;
       return { html: documentHtml(docOptions), css: docOptions.css };
     };
-    let body = options.renderBody(spec.page.kind === "home" ? { ...spec.page, backpacks } : spec.page) + late;
+    const page: StaticPage =
+      spec.page.kind === "home"
+        ? { ...spec.page, backpacks }
+        : spec.page.kind === "bags"
+          ? { ...spec.page, typePages }
+          : spec.page;
+    let body = options.renderBody(page) + late;
     let { html, css } = documentOf(body);
     if (spec.page.kind === "backpacks") {
       const offset = (pageNumber(spec.page.fallback) - 1) * CARDS_IN_HTML;
@@ -880,8 +889,8 @@ export function assembleSite(options: {
         most: options.maxBackpacks ?? (complete ? MAX_ON_PAGE : undefined),
       });
     }
-    if (spec.page.kind === "bags" && edgeBytes(html) > DIRECTORY_BRIEF_BYTES) {
-      body = options.renderBody({ ...spec.page, brief: true }) + late;
+    if (page.kind === "bags" && edgeBytes(html) > DIRECTORY_BRIEF_BYTES) {
+      body = options.renderBody({ ...page, brief: true }) + late;
       ({ html, css } = documentOf(body));
     }
     if (sheet === "shared") actualStyles.add(sha256(css));

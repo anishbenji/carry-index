@@ -30,6 +30,9 @@ export const TYPE_SECTIONS: Readonly<Record<PublicModel["category"], TypeSection
   "laptop-sleeve": { id: "laptop-sleeves", name: "Laptop sleeves" },
 };
 
+/** A type's short address (ADR-0056): `/bags#<id>` until the type has a page of its own, then that page. */
+export const typePath = (section: TypeSection): string => `/${section.id}`;
+
 export function combinedListings(models: readonly PublicModel[], groups: readonly TypeGroup[] = TYPE_GROUPS) {
   const taken = new Set<PublicModel["category"]>(["backpack"]);
   return groups.flatMap((group) => {
@@ -42,7 +45,7 @@ export function combinedListings(models: readonly PublicModel[], groups: readonl
     if (!members.some((m) => m.category === first)) return [];
     if (members.length > CARDS_IN_HTML) throw new Error(`${first} listing exceeds ${CARDS_IN_HTML} cards`);
     const id = TYPE_SECTIONS[first].id;
-    return [{ ...group, path: `/${id}`, file: `${id}.html`, models: members }];
+    return [{ ...group, path: typePath(TYPE_SECTIONS[first]), file: `${id}.html`, models: members }];
   });
 }
 export type CombinedListing = ReturnType<typeof combinedListings>[number];
@@ -63,6 +66,10 @@ export function directorySections(
     return first ? [{ ...section, models: [first, ...rest] }] : [];
   });
 }
+
+/** Whether `/bags` has a section for the type, so a link to its short address never lands on nothing. */
+export const typeIsLive = (models: readonly PublicModel[], section: TypeSection): boolean =>
+  directorySections(models).some(({ id }) => id === section.id);
 
 /** The tokens a filter link matches on the bag as a whole (`scripts/listing-rules.ts`): its sub-styles and carry modes. */
 export const entryTokens = (model: PublicModel): string =>

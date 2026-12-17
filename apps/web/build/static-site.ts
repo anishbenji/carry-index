@@ -8,7 +8,7 @@ import type { Plugin } from "vite";
 import { createRunnableDevEnvironment, resolveConfig, version as viteVersion } from "vite";
 import { bagStylesheet, listingStylesheet, maxBuilds } from "../src/build-switch.ts";
 import { chartLayout, chartRules, chartSlotCss } from "../src/chart.ts";
-import { shortAddressRules } from "../src/directory.ts";
+import { shortAddressRules, TYPE_SECTIONS, typeIsLive } from "../src/directory.ts";
 import { DRAWING_BANDS, DRAWING_OVERRIDES, drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
 import type { renderBody } from "../src/render.tsx";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
@@ -493,11 +493,12 @@ export function staticSite(options: StaticSiteOptions): Plugin {
           );
       }
       const renderPage = render;
+      const slings = typeIsLive(catalogue.models, TYPE_SECTIONS.sling);
       const site = assembleSite({
         combinedCss,
         pages,
         ...(sharing ? { images: sharing.images } : {}),
-        renderBody: (page) => renderPage(page, journal.posts[0]),
+        renderBody: (page) => renderPage(page, journal.posts[0], slings),
         css,
         ...(homeSheet?.type === "asset" ? { homeCss: text(homeSheet.source) } : {}),
         ...(listingCss === undefined ? {} : { listingCss }),

@@ -4,7 +4,7 @@ import { render } from "@solidjs/web";
 import { afterEach, describe, expect, it } from "vitest";
 import { BACKPACK_FALLBACK_FILE as deployFallback } from "../../../packages/deploy/src/allow-list.ts";
 import { sharingCards } from "../build/sharing.ts";
-import { assembleSite, edgeBytes, sitePages } from "../build/site.ts";
+import { assembleSite, DIRECTORY_BRIEF_BYTES, edgeBytes, sitePages } from "../build/site.ts";
 import { BagsPage } from "../src/BagsPage.tsx";
 import { pagePath } from "../src/content-routes.ts";
 import {
@@ -13,6 +13,8 @@ import {
   filterModels,
   mainListings,
   shortAddressRules,
+  TYPE_SECTIONS,
+  typeIsLive,
 } from "../src/directory.ts";
 import { BagPage } from "../src/pages.tsx";
 import { BACKPACK_FALLBACK_FILE, backpackFallbacks } from "../src/routes.ts";
@@ -115,9 +117,9 @@ describe("the first sling and pouch", () => {
   });
 });
 
-function markup(models: readonly PublicModel[]): string {
+function markup(models: readonly PublicModel[], typePages?: readonly string[]): string {
   const root = document.createElement("div");
-  const dispose = render(() => <BagsPage models={models} />, root);
+  const dispose = render(() => <BagsPage models={models} typePages={typePages} />, root);
   const html = root.innerHTML;
   dispose();
   return html;
@@ -138,6 +140,38 @@ describe("the sections", () => {
       ["totes", ["tote-a"]],
     ]);
     expect(directorySections([])).toEqual([]);
+  });
+});
+
+describe("the slings links", () => {
+  const [ARC] = smallBags as [PublicModel];
+
+  it("count slings as live only while one has a version to show", () => {
+    expect(typeIsLive([PACK, ARC], TYPE_SECTIONS.sling)).toBe(true);
+    expect(typeIsLive([PACK, { ...ARC, builds: [] }], TYPE_SECTIONS.sling)).toBe(false);
+    expect(typeIsLive([PACK], TYPE_SECTIONS.sling)).toBe(false);
+  });
+
+  it("link a section heading to its type's page only for a type the site gives a page", () => {
+    const headings = (typePages?: readonly string[]) => {
+      const doc = new DOMParser().parseFromString(markup([PACK, ARC], typePages), "text/html");
+      return [...doc.querySelectorAll(".dir h2")].map((h2) => [
+        h2.textContent,
+        h2.querySelector("a")?.getAttribute("href") ?? null,
+      ]);
+    };
+    expect(headings(["backpacks"])).toEqual([
+      ["Backpacks", "/backpacks"],
+      ["Slings", null],
+    ]);
+    expect(headings(["backpacks", "slings"])).toEqual([
+      ["Backpacks", "/backpacks"],
+      ["Slings", "/slings"],
+    ]);
+    expect(headings()).toEqual([
+      ["Backpacks", null],
+      ["Slings", null],
+    ]);
   });
 });
 
@@ -280,6 +314,31 @@ describe("the built page", () => {
     expect(new Set(hrefs)).toEqual(new Set(PACK.builds.map((build) => `/bags/${PACK.slug}#v-${build.slug}`)));
     expect(doc.querySelector("[data-count]")?.textContent).toBe("2 bags");
     expect(doc.querySelector(".jump")).toBeNull();
+  });
+
+  it("give /bags the types whose pages the site writes, in the brief version too", () => {
+    const seen: (readonly string[] | undefined)[] = [];
+    const typePagesOf = (files: readonly string[], filler = "") => {
+      seen.length = 0;
+      assembleSite({
+        testWithoutBagSheet: true,
+        pages: sitePages(CATALOGUE).filter((page) => files.includes(page.file)),
+        renderBody: (page) => {
+          if (page.kind === "bags") seen.push(page.typePages);
+          return `<main>${page.kind === "bags" && !page.brief ? filler : ""}</main>`;
+        },
+        css: "p{}",
+        headers: "/*\n  Content-Security-Policy: default-src 'none'\n",
+        directorySrc: "/assets/bags-abcdefgh.js",
+      });
+      return [...seen];
+    };
+    expect(typePagesOf(["bags.html", "backpacks.html"])).toEqual([["backpacks"]]);
+    expect(typePagesOf(["bags.html"])).toEqual([[]]);
+    expect(typePagesOf(["bags.html", "backpacks.html"], noise(DIRECTORY_BRIEF_BYTES * 2))).toEqual([
+      ["backpacks"],
+      ["backpacks"],
+    ]);
   });
 });
 
