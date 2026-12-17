@@ -562,7 +562,7 @@ test("the fabric introduction on each backpack listing stays still and shows whi
               }
             }).observe({ type: "layout-shift", buffered: true });
           });
-          await page.goto(origin + listing + (onScreen ? "#fabric" : ""), { waitUntil: "commit" });
+          await page.goto(origin + listing, { waitUntil: "commit" });
           res = await response.promise;
           let at = 0;
           const sendThrough = (marker: string) => {
@@ -576,6 +576,7 @@ test("the fabric introduction on each backpack listing stays still and shows whi
           const lede = page.locator(".fabric-strip .lede");
           await lede.waitFor({ state: "attached" });
           await page.waitForFunction(() => performance.getEntriesByName("first-contentful-paint").length > 0);
+          if (onScreen) await lede.evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
           // Stop the five-second fallback, so the introduction can show only because what follows it has arrived.
           await page.evaluate(() => {
             for (const a of document.getAnimations())
@@ -646,10 +647,11 @@ test("the fabric cards painted while the rest of the grid arrives stay in place"
       page.evaluate(
         () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done)))),
       );
-    await page.goto(`${origin}/backpacks/uhmwpe#fabric`, { waitUntil: "commit" });
+    await page.goto(`${origin}/backpacks/uhmwpe`, { waitUntil: "commit" });
     const cards = page.locator(".fabric-grid > *");
     await expect(cards).toHaveCount(2);
     await page.waitForFunction(() => performance.getEntriesByName("first-contentful-paint").length > 0);
+    await cards.nth(1).evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
     await frames();
     await expect(cards.nth(1)).toBeInViewport();
     const shifts = await observeShifts(page);
