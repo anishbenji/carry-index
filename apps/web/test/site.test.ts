@@ -491,7 +491,7 @@ describe("assembleSite", () => {
     const { files } = assembleSite({
       pages: [
         ...sitePages(CATALOGUE),
-        { file: "learn.html", title: "Learn", description: "Learn", page: { kind: "learn" } },
+        { file: "learn.html", title: "Learn", description: "Learn", page: { kind: "learn", fabrics: [] } },
       ],
       renderBody: (page) =>
         page.kind === "learn"

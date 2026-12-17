@@ -50,6 +50,8 @@ const FABRIC_SHEETS: readonly [string, string][] = [
   ["canvas", "Canvas"],
 ];
 
+const FABRIC_IDS: ReadonlySet<string> = new Set(FABRIC_SHEETS.map(([id]) => id));
+
 /** Every sheet in the mock's order: the hub, each fabric, the comparison and the glossary. */
 export const SHEETS: readonly Sheet[] = [
   { id: "index", path: FABRICS_PATH, label: "Start here" },
@@ -530,7 +532,12 @@ export function contentPages(
       file: LEARN_FILE,
       title: "Learn · Carry Journal",
       description: "Fabric notes, a fabric comparison and a glossary of bag terms.",
-      page: { kind: "learn" },
+      page: {
+        kind: "learn",
+        fabrics: content.articles
+          .filter((a) => FABRIC_IDS.has(a.sheet.id))
+          .map((a) => ({ title: a.title, path: a.sheet.path })),
+      },
     },
     {
       file: ABOUT_FILE,

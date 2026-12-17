@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { inputReader, RepoInputError } from "../../../packages/deploy/src/repo-read.ts";
-import { checkLinks, loadContent, SHEETS } from "../build/notes.ts";
+import { checkLinks, contentPages, loadContent, SHEETS } from "../build/notes.ts";
 import { inlineText } from "../src/markdown.ts";
 import { FAMILIES } from "../src/pages.tsx";
 
@@ -29,6 +29,24 @@ describe("the listing's fabric family cards", () => {
       return !sections.has(path) || (anchor !== undefined && !sections.get(path)?.has(anchor));
     }).length;
     expect(broken, "family cards linking to a missing note or section").toBe(0);
+  });
+});
+
+describe("the Learn page", () => {
+  it("links every committed fabric note by its title, canvas included", () => {
+    const content = loadContent(`${repo}content/materials`, repo);
+    const loaded = content.articles;
+    const learn = contentPages(content, { models: [], listing: [] }).find((p) => p.file === "learn.html")?.page;
+    const fabrics = learn?.kind === "learn" ? learn.fabrics : [];
+    const notes = loaded.filter((a) => /^\/fabrics\/(?!compare$)[a-z0-9-]+$/.test(a.sheet.path));
+    const same =
+      fabrics.length === notes.length &&
+      notes.every((a, i) => fabrics[i]?.path === a.sheet.path && fabrics[i]?.title === a.title);
+    expect(same, "Learn lists each fabric note page, in order, by its title").toBe(true);
+    expect(
+      fabrics.some((f) => f.path === "/fabrics/canvas"),
+      "Learn links the canvas note",
+    ).toBe(true);
   });
 });
 
