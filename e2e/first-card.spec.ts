@@ -36,7 +36,8 @@ for (const action of ["load", "error", "nearby", "jump", "filter", "sort", "fall
     // A list split into pages applies a shared address's filter or sort as it loads, so there the reader makes the
     // choice in the panel instead of applying a shared one.
     const chosen = action === "filter" || action === "sort";
-    const shared = chosen && !(await paged(page.request, "/backpacks"));
+    const split = chosen && (await paged(page.request, "/backpacks"));
+    const shared = chosen && !split;
     const query = !shared ? "" : action === "filter" ? `?volume=${litres}-${litres}` : "?sort=weight-desc";
     await gotoReady(page, `/backpacks${query}`);
     const list = page.locator("[data-facet-list]");
@@ -76,7 +77,7 @@ for (const action of ["load", "error", "nearby", "jump", "filter", "sort", "fall
         else await expect(list.locator("li").first()).not.toHaveId(first.slice(1));
       } else blocked.resolve();
       // Sorted, a list split into pages may move that card to another page: then the card now second waited too.
-      const moved = action === "sort" && (await page.locator(target).count()) === 0;
+      const moved = action === "sort" && split && (await page.locator(target).count()) === 0;
       const shown = moved ? list.locator(":scope > li").nth(1).locator(".draw img") : images;
       await expect(shown.first()).toBeVisible();
     } finally {
