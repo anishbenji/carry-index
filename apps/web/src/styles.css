@@ -374,6 +374,7 @@ a[href^="https:" i]:not([href="https://carryjournal.com" i]):not([href^="https:/
   margin-left: 0.2em;
   font-size: 0.9em;
 }
+.notes sup span,
 .sr-only,
 .skip:not(:focus) {
   position: absolute;

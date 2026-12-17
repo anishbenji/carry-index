@@ -236,9 +236,17 @@ function InlineNode(props: { inline: Inline; cite: boolean }): JSX.Element {
             {(n, index) => (
               <>
                 {index() > 0 ? "," : ""}
-                <a href={`${inline.base ?? ""}#src-${n}`} aria-label={`source ${n}`}>
-                  {n}
-                </a>
+                {/* The hub has over a hundred links. A hidden prefix names each link without repeating its number. */}
+                {inline.base ? (
+                  <a href={`${inline.base}#src-${n}`}>
+                    <span>source </span>
+                    {n}
+                  </a>
+                ) : (
+                  <a href={`#src-${n}`} aria-label={`source ${n}`}>
+                    {n}
+                  </a>
+                )}
               </>
             )}
           </For>
