@@ -19,6 +19,7 @@ export type StaticPage =
   | {
       kind: "backpacks";
       models: readonly PublicModel[];
+      graflyte?: readonly PublicModel[];
       drawings: Readonly<Record<string, DrawingSet>>;
       drawingScales?: DrawingScales | undefined;
       references?: PublicCatalogue["references"] | undefined;

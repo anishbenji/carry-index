@@ -197,6 +197,7 @@ describe("a drawing set's listing fit (LISTING_FIT)", () => {
     ]) {
       const root = document.createElement("div");
       const dispose = render(page, root);
+      expect(root.textContent).not.toContain("share one height scale");
       const card = root.querySelector('[data-model="tall"]');
       expect(card?.querySelector(".view-front img")?.getAttribute("height")).toBe(String(at));
       const widths = [...(card?.querySelectorAll(".view-front .dw svg") ?? [])].map((svg) => svg.getAttribute("width"));

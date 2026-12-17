@@ -3,7 +3,18 @@
  */
 import { LARGE, laterCards, waitingView } from "./later-off.ts";
 import type { State } from "./listing-rules.ts";
-import { compare, format, makerId, parse, passes, plan, read, SORT, volumeLabel } from "./listing-rules.ts";
+import {
+  compare,
+  format,
+  makerId,
+  parse,
+  passes,
+  plan,
+  read,
+  SORT,
+  sharedScale,
+  volumeLabel,
+} from "./listing-rules.ts";
 
 const COMMON = ["fabric", "style", "carry", "volume"] as const;
 const PACK_KEYS = ["maker", "build", ...COMMON] as const;
@@ -138,6 +149,8 @@ export function initDirectory(doc: Document): void {
   let sort = "";
   let markedFilter = "";
 
+  const note = doc.querySelector<HTMLElement>("[data-scales]");
+  const scales = note?.dataset.scales?.split(" ").map(Number);
   const total = count.textContent ?? "";
   const beside = (text: string, href: string): HTMLAnchorElement => {
     const link = doc.createElement("a");
@@ -220,6 +233,10 @@ export function initDirectory(doc: Document): void {
         if (next) next.checked = true;
       }
     });
+    if (note && scales && scales.length === rows.length) {
+      if (!note.textContent && note.dataset.note) note.textContent = note.dataset.note;
+      note.hidden = !sharedScale(scales.filter((_, i) => !p.hide[i] && rows[i]?.el.parentElement === list));
+    }
     if (chartMarks.length > 0) {
       for (const mark of chartMarks) {
         // A dot needs one matching version. A bar needs one at each end, with endpoints separated by |.

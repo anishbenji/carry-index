@@ -1,7 +1,7 @@
 import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 import type { PublicCatalogue } from "@cj/schema";
 import { pagePath, SITE_ORIGIN } from "../src/content-routes.ts";
-import { mainListings, TYPE_SECTIONS } from "../src/directory.ts";
+import { filterModels, mainListings, TYPE_SECTIONS } from "../src/directory.ts";
 import { bagLayout, DRAWING_BANDS, DRAWING_OVERRIDES, drawingScales } from "../src/drawing-scale.ts";
 import type { DrawingSet } from "../src/drawings.ts";
 import { bagAlignCss } from "../src/drawings.ts";
@@ -114,6 +114,7 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
   });
   const uhmwpe = uhmwpeBackpacks(catalogue.models);
   const backpacks = catalogue.models.filter(isBackpack);
+  const graflyte = filterModels(catalogue.models, "?fabric=graflyte");
   // Only backpack listings draw to a shared scale; a type with no listing must not hold the build to its minimum.
   const scales = drawingScales(backpacks, drawings, DRAWING_BANDS, DRAWING_OVERRIDES, uhmwpe);
   // The UHMWPE filter page comes first wherever listings match (ADR-0056, point 5).
@@ -145,7 +146,14 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
       file: BACKPACKS_FILE,
       title: `Backpacks · ${SITE}`,
       description: "Backpack weights, volumes, fabrics and drawings.",
-      page: { kind: "backpacks", models: backpacks, references: catalogue.references, drawings, drawingScales: scales },
+      page: {
+        kind: "backpacks",
+        models: backpacks,
+        graflyte,
+        references: catalogue.references,
+        drawings,
+        drawingScales: scales,
+      },
       ...canonicalFor(BACKPACKS_FILE),
     },
     {
@@ -156,6 +164,7 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
         kind: "backpacks",
         uhmwpe: true,
         models: uhmwpe,
+        graflyte,
         references: catalogue.references,
         drawings,
         drawingScales: scales,

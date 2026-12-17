@@ -60,6 +60,15 @@ describe("backpack listing", () => {
       builds: models[1].builds.map((b) => ({ ...b, gramsPerLitre: 25 })),
     },
   ];
+  it.each([true, false])("explains the shared height scale under the cards heading (UHMWPE %s)", (uhmwpe) => {
+    const drawings = { mixed: { front, side }, other: { front, side } };
+    const dispose = render(() => <BackpacksPage models={models} drawings={drawings} uhmwpe={uhmwpe} />, document.body);
+    expect(document.querySelector("#packsH + p")?.textContent).toBe(
+      "The front and side drawings share one height scale across all cards; read the dimension labels for width and depth.",
+    );
+    dispose();
+  });
+
   it("offers sorts for comparable prices and different fabric labels", () => {
     const mount = (bags: PublicModel[]) => {
       const dispose = render(() => <BackpacksPage models={bags} drawings={{}} />, document.body);
@@ -173,10 +182,10 @@ describe("backpack listing", () => {
     dispose();
   });
   it.each([
-    ["ULTRA 200X", "/bags?fabric=ultra"],
+    ["ULTRA 200X", ""],
     ["ALUULA Graflyte", "/fabrics/graflyte#fabric-bags"],
-    ["Axodyne", "/backpacks/uhmwpe"],
-  ])("shows eight bags, then six and the full list for %s", (style, path) => {
+    ["Axodyne", ""],
+  ])("names every %s bag unless a static page lists exactly those bags", (style, path) => {
     const bags = Array.from({ length: 9 }, (_, i) => ({
       ...base,
       slug: `bag-${i}`,
@@ -187,12 +196,28 @@ describe("backpack listing", () => {
         shellFabrics: [{ style, family: style }],
       })),
     }));
-    for (const count of [8, 9]) {
-      const dispose = render(() => <BackpacksPage models={bags.slice(0, count)} drawings={{}} uhmwpe />, document.body);
+    for (const [count, listed] of [
+      [8, 8],
+      [9, 9],
+      [9, 8],
+    ] as const) {
+      const dispose = render(
+        () => (
+          <BackpacksPage
+            models={bags.slice(0, count)}
+            graflyte={bags.slice(0, listed).map((bag) => ({ ...bag }))}
+            drawings={{}}
+            uhmwpe
+          />
+        ),
+        document.body,
+      );
       const line = document.querySelector(".fab-card .used");
-      expect(line?.textContent.match(/Pack \d/g)).toEqual(bags.slice(0, count === 8 ? 8 : 6).map((bag) => bag.name));
+      expect(line?.textContent.match(/Pack \d/g)).toEqual(
+        bags.slice(0, listed === 9 && path ? 6 : count).map((bag) => bag.name),
+      );
       const link = line?.querySelector("a");
-      if (count === 8) expect(link).toBeNull();
+      if (listed !== 9 || !path) expect(link).toBeNull();
       else {
         expect(link?.textContent).toBe("and 3 more");
         expect(link?.getAttribute("href")).toBe(path);
