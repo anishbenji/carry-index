@@ -22,6 +22,13 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "db-weigh-lighter-hugger-30l": "wlh30",
   "evergoods-civic-travel-bag-26l": "ctb26",
   "matador-edx": "edx",
+  "fyro-levo-36l": "levo36",
+  "pioneer-carry-panda-pack": "pioneer-carry-panda-pack",
+  "boundary-supply-errant-pro-x-pac-30l": "boundary-supply-errant-pro-x-pac-30l",
+  "almond-oak-25l-v2": "ao25v2",
+  "matador-24l-adventure-pack": "matador-24l-adventure-pack",
+  "rework-toshi-pack-25l-v2": "toshi25",
+  "fyro-tenax-22l": "fyro-tenax-22l",
   "mission-workshop-meridian-ls": "mission-workshop-meridian-ls",
   "tortuga-superlite-backpack": "slite",
   "tortuga-superlite-daily": "slited",
@@ -200,6 +207,41 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     front: [11.5, 1017, [322, 158, 677, 1028]],
     back: [9.5, 1013.5, [289, 1278, 749, 1024]],
   },
+  levo36: {
+    front: [47.5, 604.0, [683, 48, 455, 630]],
+    side: [44.0, 583.0, [1328, 699, 420, 613]],
+    back: [41.5, 589.5, [665, 699, 470, 603]],
+  },
+  "pioneer-carry-panda-pack": {
+    front: [82.0, 1030.5, [193, 52, 813, 1043]],
+    side: [73.0, 1019.5, [1464, 1229, 671, 1033]],
+    back: [83.0, 1029.5, [164, 1219, 873, 1042]],
+  },
+  "boundary-supply-errant-pro-x-pac-30l": {
+    front: [71.0, 1017.0, [0, 0, 728, 1030]],
+    side: [49.0, 1021.0, [0, 0, 714, 1052]],
+    back: [61.0, 1027.0, [0, 0, 706, 1056]],
+  },
+  ao25v2: {
+    front: [61.0, 892.0, [290, 130, 635, 904]],
+    side: [30.0, 855.0, [1406, 1211, 772, 887]],
+    back: [20.0, 837.0, [230, 0, 584, 850]],
+  },
+  "matador-24l-adventure-pack": {
+    front: [49.0, 1021.0, [251, 84, 734, 1043]],
+    side: [20.0, 991.0, [1414, 1211, 676, 1075]],
+    back: [42.0, 1035.5, [278, 1168, 666, 1047]],
+  },
+  toshi25: {
+    front: [29.0, 1819.0, [486, 184, 1291, 1848]],
+    side: [42.0, 1752.0, [2467, 2180, 1255, 1785]],
+    back: [78.0, 1777.0, [502, 2156, 1260, 1806]],
+  },
+  "fyro-tenax-22l": {
+    front: [42.0, 1049.5, [0, 0, 780, 1062]],
+    side: [12.5, 1023.0, [0, 0, 740, 1046]],
+    back: [12.5, 1017.0, [0, 0, 768, 1052]],
+  },
 };
 
 /** Where a view's width or depth line is centred: `[centre, width]`, the body's middle and the viewBox's width it was
@@ -236,6 +278,13 @@ export const BODY_CENTRES: Readonly<Record<string, Readonly<Record<"front" | "si
   tp4: { front: [353, 706], side: [234.5, 739], back: [349, 719] },
   "tp4-35": { front: [434.5, 870], side: [285.5, 865], back: [438, 875] },
   wlh30: { front: [338.5, 677], side: [224.5, 730], back: [370, 749] },
+  levo36: { front: [218.0, 455], side: [156.0, 420], back: [240.0, 470] },
+  "pioneer-carry-panda-pack": { front: [406.5, 813], side: [375.0, 671], back: [436.0, 873] },
+  "boundary-supply-errant-pro-x-pac-30l": { front: [363.0, 728], side: [247.0, 714], back: [351.0, 706] },
+  ao25v2: { front: [321.0, 635], side: [255.0, 772], back: [291.5, 584] },
+  "matador-24l-adventure-pack": { front: [357.0, 734], side: [222.0, 676], back: [333.0, 666] },
+  toshi25: { front: [646.0, 1291], side: [445.0, 1255], back: [630.0, 1260] },
+  "fyro-tenax-22l": { front: [357.0, 780], side: [465.0, 740], back: [398.0, 768] },
 };
 
 /**
@@ -273,6 +322,7 @@ export const ISO_PRESENCE: Readonly<Record<string, number>> = {};
  */
 export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   "aer-day-sling-4-max-ultra": ["front", "back"], // 4.0 % and 1.5 %.
+  ao25v2: ["back"], // 3.2 %.
   "carryology-essentials-sling": ["front"], // 1.0 %.
   cicada: ["front", "back"], // 1.1 % and 4.1 % since the redraw of Dec 2026.
   cp2: ["front"], // 1.2 %.
@@ -285,6 +335,8 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   dfly: ["front", "back"],
   dfly36: ["back"], // 6.1 % since the redraw of Dec 2026.
   edx: ["back"], // 5.4 % since the redraw of Dec 2026.
+  levo36: ["back"], // 3.2 %.
+  "matador-24l-adventure-pack": ["front", "back"], // 3.1 % and 4.8 %.
   "mission-workshop-meridian-ls": ["front"], // 3.2 %.
   mmtm: ["back"], // 2.2 %, with the bag on 7 Dec 2026.
   "pioneer-carry-a4u-sling-2-0": ["front", "back"], // 2.1 % and 45.8 %: a strap stands above the back's body.
@@ -306,7 +358,10 @@ export interface ListingFit {
  * measured at one height in every version. The build stops on a row for any other bag, on rows that still lower the
  * scale or raise its phone zoom floor, and on a row its set does not need (`drawingScales`).
  */
-export const LISTING_FIT: Readonly<Record<string, ListingFit>> = {};
+export const LISTING_FIT: Readonly<Record<string, ListingFit>> = {
+  // D399: the ¾ with the front's ink area (1.00×); the views shrunk until the back and ¾ fill the 307 px pair.
+  levo36: { views: 0.914, iso: 1.08 },
+};
 
 /**
  * The body box `b` of the `name` view, after checking it against the drawing's `viewBox`: measured on that very viewBox,

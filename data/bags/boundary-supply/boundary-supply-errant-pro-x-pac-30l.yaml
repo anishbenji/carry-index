@@ -1,0 +1,189 @@
+model:
+  id: boundary-supply-errant-pro-x-pac-30l
+  brand: boundary-supply
+  label: ERRANT PRO X-Pac 30L
+  family: Errant Pro
+  category: backpack
+  carry_modes: [backpack_straps, hand]
+  use:
+    - edc
+    - travel
+  build_class: structured
+  drawings:
+  - file: drawings/boundary-supply-errant-pro-x-pac-30l/sketch/boundary-supply-errant-pro-x-pac-30l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/boundary-supply-errant-pro-x-pac-30l/sketch/boundary-supply-errant-pro-x-pac-30l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/boundary-supply-errant-pro-x-pac-30l/sketch/boundary-supply-errant-pro-x-pac-30l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/boundary-supply-errant-pro-x-pac-30l/sketch/boundary-supply-errant-pro-x-pac-30l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: An X-Pac work and travel pack with a magnetic top flap and a full zip opening for packing it flat.
+    basis: ours
+    decided: '2026-12-16'
+    source: boundary-supply-errant-pro-x-pac-30l
+variants:
+  - id: boundary-supply-errant-pro-x-pac-30l-x-pac-vx07-ripstop
+    name: ERRANT PRO X-Pac Backpack - 30L
+    page: boundary-supply-errant-pro-x-pac-30l
+    link:
+      url: https://www.boundarysupply.com/products/errant-pro-x-pac
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - x-pac-grade-not-stated
+      shell_as_written: X-Pac
+    volume_l: 31
+    weight_g: 1940
+    dims_cm:
+      h: 52
+      w: 33
+      d: 20
+    as_written:
+      weight: 4.29 lbs. / 1.94 kg
+      dims: 13W x 20.5H x 7.9D" / 33W x 52H x 20D cm
+      volume: "Capacity: 31 L"
+    units:
+      weight:
+        metric:
+          g: 1940
+          from: maker
+        imperial:
+          lb: 4.29
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 52
+            - 33
+            - 20
+          from: maker
+        imperial:
+          in:
+            - 20.5
+            - 13
+            - 7.9
+          from: maker
+    laptop:
+      max_in: 17
+    opening: Clamshell and side zip
+    price:
+      amount: 499
+      currency: USD
+      seller: boundary-supply
+    colourways:
+      - name: Jet Black
+        shell: x-pac-grade-not-stated
+      - name: Olive
+        shell: x-pac-grade-not-stated
+      - name: White
+        shell: x-pac-grade-not-stated
+    notes:
+      fabric.shell: Boundary Supply labels Jet Black VX07 Ripstop but names VX21 in both the description and the features. The Olive and White options give no grade. Only X-Pac is confirmed for all three.
+    checks:
+      - date: '2026-12-16'
+        source: boundary-supply-errant-pro-x-pac-30l
+        basis: page
+        method: Maker listing and specifications, first-wave check.
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - price
+          - colourways
+          - laptop
+          - opening
+    card:
+      opens:
+        value: clamshell
+        words: Clamshell
+        basis: page
+        source: boundary-supply-errant-pro-x-pac-30l
+        read: '2026-12-10'
+        quote: Clamshell-style opening
+      laptop_access: null
+      laptop_fits: null
+      zips:
+      - words: 'YKK® WR #10 main zip'
+        basis: page
+        source: boundary-supply-errant-pro-x-pac-30l
+        read: '2026-12-10'
+        quote: 'Clamshell-style opening with YKK® WR #10 zipper'
+      - words: Quick Rip divider zip
+        basis: page
+        source: boundary-supply-errant-pro-x-pac-30l
+        read: '2026-12-10'
+        quote: Interior divider panel with Quick Rip zipper
+      max_load: null
+      hip_belt:
+        value: included
+        words: removable
+        basis: page
+        source: boundary-supply-errant-pro-x-pac-30l
+        read: '2026-12-10'
+        quote: removable waist belt
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: external
+        basis: page
+        source: boundary-supply-errant-pro-x-pac-30l
+        read: '2026-12-10'
+        quote: Expandable side pocket fits a 22oz bottle or tripod
+      hidden_pocket:
+        value: true
+        words: RFID-blocking passport pocket
+        basis: page
+        source: boundary-supply-errant-pro-x-pac-30l
+        read: '2026-12-10'
+        quote: Hidden RFID-blocking pocket for your passport
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: boundary-supply-errant-pro-x-pac-30l
+        read: '2026-12-10'
+        quote: Luggage pass-through for easy travel
+features:
+  - id: boundary-supply-errant-pro-x-pac-30l-side
+    text: A large side zip opens into the main compartment.
+    scope: design
+    sources:
+      - boundary-supply-errant-pro-x-pac-30l
+    applies_to:
+      - boundary-supply-errant-pro-x-pac-30l-x-pac-vx07-ripstop
+    status: approved
+    checked: Boundary lists side access to the main compartment (17 Dec 2026).
+  - id: boundary-supply-errant-pro-x-pac-30l-divider
+    text: The internal divider has a Quick Rip zip.
+    scope: design
+    sources:
+      - boundary-supply-errant-pro-x-pac-30l
+    applies_to:
+      - boundary-supply-errant-pro-x-pac-30l-x-pac-vx07-ripstop
+    status: approved
+    checked: Boundary specifies a Quick Rip zip on the divider (17 Dec 2026).
+claims: []

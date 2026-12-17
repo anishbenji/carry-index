@@ -1,0 +1,180 @@
+model:
+  id: fyro-levo-36l
+  brand: fyro
+  label: Levo 36L
+  family: Levo
+  category: backpack
+  carry_modes: [backpack_straps, hand]
+  use:
+    - travel
+  build_class: structured
+  drawings:
+  - file: drawings/levo36/sketch/levo36-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/levo36/sketch/levo36-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/levo36/sketch/levo36-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/levo36/sketch/levo36-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: A light, full-size and full-featured carry-on backpack.
+    basis: ours
+    decided: '2026-12-16'
+    source: fyro-levo-36l
+variants:
+  - id: fyro-levo-36l-carbonlite-330d-kodra
+    name: Fyro Levo Travel Backpack
+    page: fyro-levo-36l
+    link:
+      url: https://fyro.co/products/fyro-levo-backpack
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - carbonlite-330d-kodra
+      shell_as_written: CarbonLite™ Fabric (330D Kodra Poly-Carbonate Nylon)
+      lining: 100D Honeycomb Ripstop
+    volume_l: 36
+    weight_g: 1100
+    dims_cm:
+      h: 53
+      w: 35
+      d: 21
+    as_written:
+      weight: 2.5 lbs // 1.1 kg
+      dims: 20.5” H x 14” W x 8.5” D // 53 H x 35 W x 21 D cm
+    units:
+      weight:
+        metric:
+          g: 1100
+          from: maker
+        imperial:
+          lb: 2.5
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 53
+            - 35
+            - 21
+          from: maker
+        imperial:
+          in:
+            - 20.5
+            - 14
+            - 8.5
+          from: maker
+    laptop:
+      max_in: 17
+    price:
+      amount: 295
+      currency: USD
+      seller: fyro
+    warranty: Fyro gives the original owner lifetime cover for manufacturing defects with proof of purchase.
+    colourways:
+      - name: Iron
+        shell: carbonlite-330d-kodra
+      - name: Sage
+        shell: carbonlite-330d-kodra
+    notes:
+      weight_g: Fyro prints 1.1 kg and 2.5 lb, 3.09% apart; both are kept as printed (owner, 17 Dec 2026).
+    checks:
+      - date: '2026-12-16'
+        source: fyro-levo-36l
+        basis: page
+        method: Maker listing and specifications, first-wave check.
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - fabric.lining
+          - laptop
+      - date: '2026-12-16'
+        source: fyro-warranty
+        basis: page
+        method: Supplementary maker evidence, first-wave check.
+        fields:
+          - warranty
+      - date: '2026-12-16'
+        source: fyro-levo-options
+        basis: page
+        method: Supplementary maker evidence, first-wave check.
+        fields:
+          - price
+          - colourways
+    card:
+      opens: null
+      laptop_access:
+        value: own_compartment
+        basis: page
+        source: fyro-levo-36l
+        read: '2026-12-03'
+        quote: Levo’s TechBay™ gives your laptop a padded compartment
+      laptop_fits: null
+      zips:
+      - words: YKK Zippers
+        basis: page
+        source: fyro-levo-36l
+        read: '2026-12-03'
+        quote: YKK Zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: external
+        basis: page
+        source: fyro-levo-36l
+        read: '2026-12-03'
+        quote: A tall, gusseted side pocket fits real bottles securely
+      hidden_pocket:
+        value: true
+        words: on the back
+        basis: page
+        source: fyro-levo-36l
+        read: '2026-12-03'
+        quote: Hidden Back Pocket
+      luggage_pass_through: null
+features:
+  - id: fyro-levo-36l-tech
+    text: The pack holds a tablet and a laptop up to 17 inches. The laptop compartment has 5 layers of padding.
+    scope: design
+    sources:
+      - fyro-levo-36l
+    applies_to:
+      - fyro-levo-36l-carbonlite-330d-kodra
+    status: approved
+    checked: Fyro lists the 36 L device sizes and describes the TechBay padding (17 Dec 2026).
+  - id: fyro-levo-36l-comfort
+    text: The shoulder straps have soft padding that moulds to your shoulders. The back panel uses double-bonded Lycra.
+    scope: design
+    sources:
+      - fyro-levo-36l
+    applies_to:
+      - fyro-levo-36l-carbonlite-330d-kodra
+    status: approved
+    checked: Fyro describes the shoulder lining and back panel separately (17 Dec 2026).
+claims: []
