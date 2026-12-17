@@ -5,7 +5,7 @@ import { ArchivedCopy, BagCard, Card, cardHrefs, ExtLink, Unverified } from "./C
 import { comparisonRow, PriceFigures, RateFigures, WeightFigures } from "./ComparisonFigures.tsx";
 import { ListingControls, PrefsControls } from "./Controls.tsx";
 import { openingFact } from "./card-facts.ts";
-import { CHART_SIZE, chartLayout } from "./chart.ts";
+import { CHART_SIZE, chartLayout, chartName } from "./chart.ts";
 import { comparisonExtrema } from "./comparison-marks.ts";
 import {
   ABOUT_PATH,
@@ -321,7 +321,7 @@ export function Chart(props: { models: readonly PublicModel[]; backpacks?: boole
             const build = modelSummary(model).versions[0];
             return (
               <li>
-                {model.name}, <Litres l={build.capacityLitres} />,{" "}
+                {chartName(model)}, <Litres l={build.capacityLitres} />,{" "}
                 <Weight g={build.weightGrams} imperial={formatPounds(build.imperialWeight)} />
                 <ConvertedWeight build={build} />
               </li>

@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { chartName } from "../apps/web/src/chart.ts";
 import { cardPages, gotoReady, listCount, paged } from "./ready.ts";
 import type { ColorScheme } from "./themes.ts";
 
@@ -419,11 +420,21 @@ for (const route of [LISTING, "/backpacks", "/backpacks/uhmwpe"]) {
     await page.evaluate(() => document.fonts.ready);
     const check = async () => {
       await settle(page);
-      const problems = await page.locator("svg.chart").evaluate((svg, total) => {
+      // The chart may name a bag differently from its card (`chartName`), so each label is checked against that name.
+      const cards = await page
+        .locator(".cards .card")
+        .evaluateAll((all) => all.map((card) => [card.id, card.querySelector(".card-link")?.textContent?.trim()]));
+      const given = {
+        total,
+        names: Object.fromEntries(
+          cards.map(([id = "", name]) => [id, name && chartName({ slug: id.replace(/^bag-/, ""), name })]),
+        ),
+      };
+      const problems = await page.locator("svg.chart").evaluate((svg, given) => {
         const labels = [...svg.querySelectorAll<SVGTextElement>("text.lbl")];
         const cards = [...document.querySelectorAll(".cards .card")];
         const issues: string[] = [];
-        if (!cards.length || (total || cards.length) !== labels.length) issues.push("label count");
+        if (!cards.length || (given.total || cards.length) !== labels.length) issues.push("label count");
         const bounds = (svg as SVGSVGElement).viewBox.baseVal;
         const axes = [...svg.querySelectorAll<SVGLineElement>("line.ax")].map((line) => line.getBBox());
         const leaders = [...svg.querySelectorAll<SVGLineElement>("line.leader")];
@@ -443,7 +454,8 @@ for (const route of [LISTING, "/backpacks", "/backpacks/uhmwpe"]) {
         for (const card of cards) {
           const name = card.querySelector(".card-link")?.textContent?.trim();
           const label = labels.find((el) => card.id === `bag-${el.dataset.m}`);
-          if (!name || !label || label.textContent !== name || label.querySelector("title") || name.includes("…")) {
+          const charted = given.names[card.id];
+          if (!name || !label || label.textContent !== charted || label.querySelector("title") || name.includes("…")) {
             issues.push(`missing or cut ${name}`);
           }
         }
@@ -486,7 +498,7 @@ for (const route of [LISTING, "/backpacks", "/backpacks/uhmwpe"]) {
           }
         }
         return issues;
-      }, total);
+      }, given);
       expect(problems).toEqual([]);
     };
     await check();

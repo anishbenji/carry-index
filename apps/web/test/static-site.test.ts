@@ -24,6 +24,7 @@ import {
   CHART_SIZE,
   captionBox,
   chartLayout,
+  chartName,
   dotBox,
   GRAMS_PER_POUND,
   hit,
@@ -192,7 +193,7 @@ function checkChartLabels(models: PublicModel[]) {
   const { labels, dots, geometry } = chartLayout(models);
   const { left, width, right, top, bottom } = CHART_SIZE;
   expect(chartLayout(models.toReversed()).labels.reverse()).toEqual(labels);
-  expect(labels.map((l) => l.text)).toEqual(models.map((m) => m.name));
+  expect(labels.map((l) => l.text)).toEqual(models.map(chartName));
   const detached: string[] = [];
   for (const { box, text, model, leader } of labels) {
     const distance = (x: number, y: number) =>
@@ -230,6 +231,14 @@ function checkChartLabels(models: PublicModel[]) {
 
 it("keeps real backpack names clear of other labels and dots and connected to their own dots", () => {
   checkChartLabels(sharedSheet(realCatalogue()).backpacks);
+});
+
+it("charts the real Almond Oak Travel Backpack V2 under its maker's name and keeps its own name elsewhere", () => {
+  const { backpacks } = sharedSheet(realCatalogue());
+  const model = backpacks.find((m) => m.slug === "almond-oak-25l-v2");
+  expect(model?.name).toBe("Travel Backpack V2 25L");
+  const label = chartLayout(backpacks).labels.find((l) => l.model === "almond-oak-25l-v2");
+  expect(label?.text).toBe("Almond Oak Travel Backpack V2");
 });
 
 it.each([79, 0])("keeps 48 clustered names clear and connected with a weight step of %i g", (step) => {

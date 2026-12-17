@@ -10,6 +10,16 @@ import { modelSummary, modelsByLightest } from "./view.ts";
 
 export const CHART_SIZE = { width: 860, height: 470, left: 62, right: 24, top: 20, bottom: 46 } as const;
 
+/**
+ * Chart names that differ from the model's name, by model id. The owner's choice: the chart names no maker, so a
+ * generic model name needs its maker here; the page heading, cards and table already show the maker beside it.
+ */
+const CHART_NAMES: Readonly<Record<string, string>> = {
+  "almond-oak-25l-v2": "Almond Oak Travel Backpack V2",
+};
+
+export const chartName = (model: Pick<PublicModel, "slug" | "name">): string => CHART_NAMES[model.slug] ?? model.name;
+
 /*
  * The density lines' reference values. Every reference value a reader sees on a chart (gridlines, tick labels and the
  * density lines) is a round number in the unit shown. A value is never converted from the other unit and printed with
@@ -631,7 +641,7 @@ export function chartLayout(models: readonly PublicModel[]) {
       const first = modelSummary(model).versions[0];
       return {
         model: model.slug,
-        text: model.name,
+        text: chartName(model),
         dot: { x: g.x(first.capacityLitres), y: g.y(first.weightGrams), r: DOT_R.main },
       };
     });
