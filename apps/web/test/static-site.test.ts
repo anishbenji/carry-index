@@ -1478,17 +1478,17 @@ describe("staticSite", () => {
       const weightBtn = doc.querySelector<HTMLButtonElement>('#table th[data-sort-key="weight"] button');
       expect(weightBtn).not.toBeNull();
 
-      // Weight starts sorted ascending: 1st click sorts descending (17th), 2nd click sorts ascending (3rd).
+      // Weight starts sorted ascending: 1st click sorts descending (24th), 2nd click sorts ascending (3rd).
       expect(slugs().indexOf("tortuga-superlite-daily")).toBe(2);
       weightBtn?.click();
-      expect(slugs().indexOf("tortuga-superlite-daily")).toBe(16);
+      expect(slugs().indexOf("tortuga-superlite-daily")).toBe(23);
       weightBtn?.click();
       expect(slugs().indexOf("tortuga-superlite-daily")).toBe(2);
 
       // Imperial mode keeps the same metric sort order.
       applyUnits(doc, "imperial");
       weightBtn?.click();
-      expect(slugs().indexOf("tortuga-superlite-daily")).toBe(16);
+      expect(slugs().indexOf("tortuga-superlite-daily")).toBe(23);
       weightBtn?.click();
       expect(slugs().indexOf("tortuga-superlite-daily")).toBe(2);
       applyUnits(doc, "metric");

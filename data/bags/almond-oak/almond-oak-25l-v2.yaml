@@ -1,0 +1,185 @@
+model:
+  id: almond-oak-25l-v2
+  brand: almond-oak
+  label: Travel Backpack V2 25L
+  family: Travel Bag
+  category: backpack
+  carry_modes: [backpack_straps, hand]
+  use:
+    - travel
+  build_class: structured
+  drawings:
+  - file: drawings/ao25v2/sketch/ao25v2-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/ao25v2/sketch/ao25v2-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/ao25v2/sketch/ao25v2-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/ao25v2/sketch/ao25v2-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: An expandable 25–30 L backpack for one-bag travel.
+    basis: ours
+    decided: '2026-12-16'
+    source: almond-oak-25l-v2
+variants:
+  - id: almond-oak-25l-v2-nylon-420d-recycled
+    name: "V2: 25 + 5L Travel Bag"
+    page: almond-oak-25l-v2
+    link:
+      url: https://www.almondoak.com/products/travelbag
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - nylon-420d-recycled
+      shell_as_written: 420D recycled nylon
+      lining: 228T recycled nylon
+    volume_l: 25
+    weight_g: 975
+    dims_cm:
+      h: 43
+      w: 33
+      d: 18
+    as_written:
+      dims: 17 × 13 × 7 in unexpanded 17 × 13 × 9 in expanded
+      weight: 975 g (2.1 lb)
+      volume: 25L, expandable to 30L
+    units:
+      weight:
+        metric:
+          g: 975
+          from: maker
+        imperial:
+          lb: 2.1
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 43
+            - 33
+            - 18
+          from: maker
+        imperial:
+          in:
+            - 17
+            - 13
+            - 7
+          from: maker
+    laptop:
+      max_in: 16
+      type: MacBook Pro
+    price:
+      amount: 174
+      currency: USD
+      seller: almond-oak
+    warranty: The limited warranty covers manufacturing defects for 3 years from delivery.
+    colourways: []
+    notes:
+      volume_l: The pack expands to 30 L.
+      dims_cm: Depth increases to about 230 mm when expanded.
+    checks:
+      - date: '2026-12-16'
+        source: almond-oak-25l-v2
+        basis: page
+        method: Maker listing and specifications, first-wave check.
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - price
+          - fabric.lining
+          - laptop
+      - date: '2026-12-16'
+        source: almond-oak-warranty
+        basis: page
+        method: Supplementary maker evidence, first-wave check.
+        fields:
+          - warranty
+    card:
+      opens: null
+      laptop_access:
+        value: own_compartment
+        basis: page
+        source: almond-oak-25l-v2
+        read: '2026-12-16'
+        quote: Laptop compartment Fits up to a 16″ MacBook Pro
+      laptop_fits:
+        value:
+          inches: 16
+          device: MacBook Pro
+        basis: page
+        source: almond-oak-25l-v2
+        read: '2026-12-03'
+        quote: Fits up to a 16″ MacBook Pro
+      zips:
+      - words: 'YKK® #8 Stretch main zip'
+        basis: page
+        source: almond-oak-25l-v2
+        read: '2026-12-16'
+        quote: 'Main zipper YKK® #8 Stretch'
+      - words: 'YKK® #5 DynaPel® laptop zip'
+        basis: page
+        source: almond-oak-25l-v2
+        read: '2026-12-16'
+        quote: 'Laptop zipper YKK® #5 DynaPel®'
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 2
+          kind: stretch
+        basis: page
+        source: almond-oak-filmphotography
+        read: '2026-12-16'
+        quote: the V2 now has two elastic side pockets.
+      hidden_pocket:
+        value: true
+        words: passport pocket
+        basis: page
+        source: almond-oak-25l-v2
+        read: '2026-12-03'
+        quote: hidden passport pocket
+      luggage_pass_through: null
+features:
+  - id: almond-oak-25l-v2-main-zip
+    text: The flexible main zip stretches when the bag is packed tight.
+    scope: design
+    sources:
+      - almond-oak-25l-v2
+    applies_to:
+      - almond-oak-25l-v2-nylon-420d-recycled
+    status: approved
+    checked: Copy approved on 16 Dec 2026.
+  - id: almond-oak-25l-v2-laptop
+    text: The suspended laptop compartment has a water-repellent YKK DynaPel zip and holds a 16-inch MacBook Pro.
+    scope: design
+    sources:
+      - almond-oak-25l-v2
+    applies_to:
+      - almond-oak-25l-v2-nylon-420d-recycled
+    status: approved
+    checked: Copy approved on 16 Dec 2026.
+claims: []
