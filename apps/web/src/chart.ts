@@ -487,21 +487,36 @@ export function placeNames(
       ...name,
       index,
       nearby: names.filter((n) => Math.hypot(n.dot.x - name.dot.x, n.dot.y - name.dot.y) <= 2 * name.dot.r).length,
+      crowd: dots.filter((d) => Math.hypot(d.x - name.dot.x, d.y - name.dot.y) <= CROWDED.radius).length,
     }))
     .sort((a, b) => b.text.length - a.text.length || (a.model < b.model ? -1 : 1));
 
   let worst = 0;
-  const arrange = (outward = false) => {
+  const arrange = (outward = false, crowded = false) => {
     const leaders: Segment[] = [];
     const boxes: Box[] = [];
     const place = ({ model, text, dot, nearby }: (typeof order)[number]) => {
       // Include the halo and leave room for bold capitals in the fallback font.
       const w =
         Math.ceil([...text].reduce((sum, c) => sum + (/[ ilI]/.test(c) ? 5 : /[WMmw]/.test(c) ? 13 : 9.2), 0)) + 6;
-      const obstacles = [...captions, ...dotBoxes.filter((_, i) => dots[i]?.x !== dot.x || dots[i].y !== dot.y)];
+      // A dot overlapping this one leaves no room for the usual margin: in the crowded round a leader need only
+      // clear its painted disc.
+      const obstacles = [
+        ...captions,
+        ...dots.flatMap((d) => {
+          if (d.x === dot.x && d.y === dot.y) return [];
+          const overlapping = crowded && Math.hypot(d.x - dot.x, d.y - dot.y) <= dot.r;
+          return [overlapping ? { x: d.x - d.r, y: d.y - d.r, w: 2 * d.r, h: 2 * d.r } : dotBox(d.x, d.y, d.r)];
+        }),
+      ];
       // Prefer a start within 8 units of the centre. Overlapping marks may need a larger gap.
-      for (const limit of [0.9, 5])
-        for (const { x, y, anchor } of candidates(dot, nearby, outward ? names.length : 0)) {
+      for (const limit of crowded ? [0.9] : [0.9, 5])
+        for (const { x, y, anchor } of candidates(
+          dot,
+          nearby,
+          outward ? names.length : 0,
+          crowded ? CROWDED.reach : 72,
+        )) {
           const inset = anchor === "middle" ? w / 2 : anchor === "start" ? 3 : w - 3;
           const box = { x: round1(x - inset), y: round1(y - 15), w, h: 21 };
           if (
@@ -560,28 +575,37 @@ export function placeNames(
   // on the next pass, retaining the layout with the shortest worst leader.
   let best: ReturnType<typeof arrange> = null;
   let shortest = Infinity;
-  for (let pass = 0; pass < 16; pass++) {
-    const layout = arrange();
-    if (layout) {
-      let longest = 0;
-      for (const { index } of order) {
-        const l = layout[index]?.leader;
-        if (!l) continue;
-        const length = Math.hypot(l.x2 - l.x1, l.y2 - l.y1);
-        if (length > longest) {
-          longest = length;
-          worst = index;
+  const passes = (crowded = false) => {
+    for (let pass = 0; pass < 16; pass++) {
+      const layout = arrange(false, crowded);
+      if (layout) {
+        let longest = 0;
+        for (const { index } of order) {
+          const l = layout[index]?.leader;
+          if (!l) continue;
+          const length = Math.hypot(l.x2 - l.x1, l.y2 - l.y1);
+          if (length > longest) {
+            longest = length;
+            worst = index;
+          }
         }
+        if (longest < shortest) {
+          best = layout;
+          shortest = longest;
+        }
+        if (longest <= LEADER.length + 0.1) break;
       }
-      if (longest < shortest) {
-        best = layout;
-        shortest = longest;
-      }
-      if (longest <= LEADER.length + 0.1) break;
+      const at = order.findIndex((n) => n.index === worst);
+      if (at === 0) break;
+      order.unshift(...order.splice(at, 1));
     }
-    const at = order.findIndex((n) => n.index === worst);
-    if (at === 0) break;
-    order.unshift(...order.splice(at, 1));
+  };
+  passes();
+  // Only when every usual pass fails, so a chart they can place keeps its layout. A crowded band needs the names
+  // with the most dots around them placed first and room looked for farther out.
+  if (!best) {
+    order.sort((a, b) => b.crowd - a.crowd || b.text.length - a.text.length || (a.model < b.model ? -1 : 1));
+    passes(true);
   }
   if (!best && order.some((n) => n.nearby > 3)) {
     // When several crowded points share a row, fill from the edges in, leaving space for the inner leaders.
@@ -591,10 +615,12 @@ export function placeNames(
   return best;
 }
 
+const CROWDED = { radius: 60, reach: 120 } as const;
+
 const PLOT_CENTRE = (CHART_SIZE.left + CHART_SIZE.width - CHART_SIZE.right) / 2;
 
 /** Try either side, diagonals and directly above/below, expanding outwards in six-unit steps. */
-function* candidates(dot: Dot, nearby: number, outwardRows: number): Generator<Omit<LabelSpec, "text">> {
+function* candidates(dot: Dot, nearby: number, outwardRows: number, reach: number): Generator<Omit<LabelSpec, "text">> {
   const offsets = (dy: number) => (dy === 0 ? [0] : [-dy, dy]);
   if (nearby > 3) {
     // Fan out from overlapping dots. Leave a gutter wide enough for the outer lines to clear the inner names.
@@ -608,7 +634,7 @@ function* candidates(dot: Dot, nearby: number, outwardRows: number): Generator<O
       }
     }
   }
-  for (let radius = 0; radius <= 72; radius += 6) {
+  for (let radius = 0; radius <= reach; radius += 6) {
     if (radius >= 24) {
       for (const dy of [-radius, radius]) yield { x: dot.x, y: round1(dot.y + 4 + dy), anchor: "middle" };
     }
