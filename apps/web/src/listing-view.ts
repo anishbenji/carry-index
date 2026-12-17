@@ -383,8 +383,17 @@ export function fabricListPath(id: string): string {
   return `${BAGS_PATH}?fabric=${id}`;
 }
 
-export function fabricCardUsage(models: readonly PublicModel[], card: (typeof FAMILIES)[number]) {
+export function fabricCardUsage(
+  models: readonly PublicModel[],
+  card: (typeof FAMILIES)[number],
+  graflyte: readonly PublicModel[] = [],
+) {
   const bags = fabricModels(models, card.styles, card.families);
-  const shown = bags.length > 8 ? bags.slice(0, 6) : bags;
+  // Only the Graflyte note lists individual bags without scripts. It can include other bag types.
+  const exact =
+    card.id === "graflyte" &&
+    bags.length === graflyte.length &&
+    bags.every((bag) => graflyte.some((listed) => listed.slug === bag.slug));
+  const shown = exact && bags.length > 8 ? bags.slice(0, 6) : bags;
   return { used: makerNames(shown), more: bags.length - shown.length, list: fabricListPath(card.id) };
 }

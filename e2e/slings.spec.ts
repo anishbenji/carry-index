@@ -33,6 +33,7 @@ test("direct Type links, keyboard reset and ordinary anchors", async ({ page }) 
   await page.goto("/slings?type=sling#packs");
   await expect(page.locator(".cards .card:visible")).toHaveCount(4);
   await expect(page).toHaveURL("/slings?type=sling#packs");
+  await expect(page.locator("[data-count]")).toHaveText("4 of 5 bags");
   await expect(page.locator("#packs")).toBeInViewport();
   expect(await page.locator("#packs").evaluate((el) => Math.abs(el.getBoundingClientRect().top))).toBeLessThanOrEqual(
     1,

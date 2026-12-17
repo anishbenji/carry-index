@@ -4,8 +4,9 @@ import type { PublicBuild, PublicModel } from "@cj/schema";
 import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
+import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { buildSwitchCss, listingStylesheet, MAX_BUILDS, maxBuilds } from "../src/build-switch.ts";
-import { BagPage, ListingPage } from "../src/pages.tsx";
+import { BagPage } from "../src/pages.tsx";
 import { CATALOGUE, FROM_CATALOGUE } from "./fixtures.ts";
 
 // happy-dom gives import.meta.url no file path; Vitest runs from apps/web.
@@ -28,7 +29,7 @@ const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g
 
 function withModels<T>(models: readonly PublicModel[], run: (root: HTMLElement) => T): T {
   const { root, done } = mount(() => (
-    <ListingPage models={models} section={CATALOGUE.section} references={CATALOGUE.references} drawings={{}} />
+    <BackpacksPage uhmwpe models={models} references={CATALOGUE.references} drawings={{}} />
   ));
   try {
     return run(root);

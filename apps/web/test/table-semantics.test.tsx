@@ -3,13 +3,16 @@ import { resolve } from "node:path";
 import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
 import { afterEach, describe, expect, it } from "vitest";
+import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { Markdown } from "../src/MarkdownView.tsx";
 import type { Block } from "../src/markdown.ts";
 import { parseMarkdown } from "../src/markdown.ts";
-import { BagPage, ListingPage } from "../src/pages.tsx";
+import { BagPage } from "../src/pages.tsx";
 import { applyUnits, initListingControls } from "../src/scripts/controls-dom.ts";
+import { initDirectory } from "../src/scripts/directory-dom.ts";
 import { initListing } from "../src/scripts/listing-dom.ts";
 import { CATALOGUE, FROM_CATALOGUE } from "./fixtures.ts";
+import { openPanel } from "./pack-panel.ts";
 
 // happy-dom gives import.meta.url no file path; Vitest runs from apps/web.
 const css = (name: string) => readFileSync(resolve(process.cwd(), "src", name), "utf8");
@@ -23,21 +26,23 @@ const headText = (th: Element) => text(th.querySelector(".sort-txt") ?? th);
 
 let dispose: (() => void) | undefined;
 afterEach(() => {
+  history.replaceState(null, "", "/");
   dispose?.();
   dispose = undefined;
 });
 
 function mount(view: () => JSX.Element): { root: HTMLElement; doc: Document } {
-  const doc = document.implementation.createHTMLDocument("page");
+  const doc = document.implementation.createHTMLDocument("listing");
+  Object.defineProperty(doc, "defaultView", { value: window, configurable: true });
   dispose = render(view, doc.body);
   return { root: doc.body, doc };
 }
 
 const listing = () =>
   mount(() => (
-    <ListingPage
+    <BackpacksPage
+      uhmwpe
       models={CATALOGUE.models}
-      section={CATALOGUE.section}
       references={CATALOGUE.references}
       drawings={{
         "example-pack-30l": {
@@ -225,12 +230,7 @@ describe("the build switch's status line (A-8)", () => {
       ),
     };
     const { root, doc } = mount(() => (
-      <ListingPage
-        models={[unverifiedModel, single]}
-        section={CATALOGUE.section}
-        references={CATALOGUE.references}
-        drawings={{}}
-      />
+      <BackpacksPage uhmwpe models={[unverifiedModel, single]} references={CATALOGUE.references} drawings={{}} />
     ));
     initListingControls(doc, { storage: null, session: null });
     const radio = root.querySelector<HTMLInputElement>('#bag-example-pack-30l .bsw input[value="2"]');
@@ -264,23 +264,35 @@ describe("the sort buttons and status lines once the island mounts (A-4, A-9)", 
 
   it("says nothing when the island mounts, and marks the controls ready", () => {
     const { root, doc } = listing();
+    const count = root.querySelector('[role="status"][data-count]');
+    if (!count) throw new Error("Missing filter status");
+    expect(count.textContent).toBe("2 backpacks");
+    const observer = new MutationObserver(() => {});
+    observer.observe(count, { childList: true, subtree: true, characterData: true });
+    openPanel(doc);
     initListing(doc);
-    expect(root.querySelector("[data-listing-status]")?.textContent).toBe("");
-    expect(root.querySelector('[data-controls="listing"]')?.hasAttribute("data-ready")).toBe(true);
-    const sort = root.querySelector<HTMLSelectElement>("[data-sort-select]");
+    expect(observer.takeRecords()).toEqual([]);
+    observer.disconnect();
+    expect(count.textContent).toBe("2 backpacks");
+    expect(root.querySelector("[data-facets]")?.hasAttribute("data-ready")).toBe(true);
+    const sort = root.querySelector<HTMLSelectElement>("#cj-sort");
     if (!sort) throw new Error("no sort select");
     sort.value = "weight-desc";
     sort.dispatchEvent(new Event("change", { bubbles: true }));
-    expect(root.querySelector("[data-listing-status]")?.textContent).toBe("Showing 2 of 2 packs, heaviest first.");
+    expect(root.querySelector("[role=status][data-count]")?.textContent).toBe("2 backpacks · Weight: heaviest first");
   });
 
-  it("does announce a sort chosen before the island mounted", () => {
+  it("announces a shared sort only after Apply", () => {
+    history.replaceState(null, "", "/backpacks/uhmwpe?sort=price-asc");
     const { root, doc } = listing();
-    const sort = root.querySelector<HTMLSelectElement>("[data-sort-select]");
-    if (!sort) throw new Error("no sort select");
-    sort.value = "weight-desc";
-    initListing(doc);
-    expect(root.querySelector("[data-listing-status]")?.textContent).toBe("Showing 2 of 2 packs, heaviest first.");
+    const order = () => [...root.querySelectorAll(".cards > li")].map((el) => el.getAttribute("data-model"));
+    const count = root.querySelector('[role="status"][data-count]');
+    initDirectory(doc);
+    expect(order()).toEqual(["example-pack-30l", "test-bag-20l"]);
+    expect(count?.textContent).toBe("2 backpacks");
+    root.querySelector<HTMLButtonElement>("[data-facets-apply]")?.click();
+    expect(order()).toEqual(["test-bag-20l", "example-pack-30l"]);
+    expect(count?.textContent).toBe("2 backpacks · Price: lowest first");
   });
 
   it("writes a table sort to the table's own status line, leaving the filter bar's alone", () => {
@@ -288,7 +300,7 @@ describe("the sort buttons and status lines once the island mounts (A-4, A-9)", 
     initListing(doc);
     root.querySelector<HTMLButtonElement>('#table th[data-sort-key="name"] button')?.click();
     expect(root.querySelector("[data-table-status]")?.textContent).toBe("Sorted by Model, ascending.");
-    expect(root.querySelector("[data-listing-status]")?.textContent).toBe("");
+    expect(root.querySelector("[role=status][data-count]")?.textContent).toBe("2 backpacks");
   });
 });
 

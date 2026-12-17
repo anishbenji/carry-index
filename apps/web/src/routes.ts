@@ -13,11 +13,9 @@ export const TYPE_GROUPS: readonly TypeGroup[] = [
 
 /**
  * The public site's routes for this slice (ADR-0023). The deployed Worker serves assets with `html_handling:
- * "drop-trailing-slash"` (packages/deploy/src/workers.ts), so `uhmwpe-backpacks.html` is served at
- * `/uhmwpe-backpacks` and `bags/<slug>.html` at `/bags/<slug>`; the gate's allow-list accepts exactly these names.
+ * "drop-trailing-slash"` (packages/deploy/src/workers.ts), so `backpacks/uhmwpe.html` is served at
+ * `/backpacks/uhmwpe` and `bags/<slug>.html` at `/bags/<slug>`; the gate's allow-list accepts exactly these names.
  */
-export const LISTING_PATH = "/uhmwpe-backpacks";
-export const LISTING_FILE = "uhmwpe-backpacks.html";
 export const NOT_FOUND_FILE = "404.html";
 /** The directory of every bag (ADR-0056). */
 export const BAGS_PATH = "/bags";

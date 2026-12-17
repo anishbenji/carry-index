@@ -11,13 +11,11 @@ import type { PageSpec, SharingImage } from "./site.ts";
 import { escapeHtml } from "./site.ts";
 
 type Lines = readonly [top: string, name: string, line: string];
-const uhmwpe: Lines = ["Bags", "UHMWPE backpacks", "Weights, volumes, fabrics and drawings"];
 const PAGES: Readonly<Record<string, Lines>> = {
   "/": ["", "Carry Journal", "Bags & kit for EDC and travel"],
   "/bags": ["", "Bags", "Bags by type and maker, with the volume of each"],
   "/backpacks": ["Bags", "Backpacks", "Weights, volumes, fabrics and drawings"],
-  "/backpacks/uhmwpe": uhmwpe,
-  "/uhmwpe-backpacks": uhmwpe,
+  "/backpacks/uhmwpe": ["Bags", "UHMWPE backpacks", "Weights, volumes, fabrics and drawings"],
   "/learn": ["", "Learn", "Fabric notes, a fabric comparison and a glossary"],
   "/fabrics": ["", "Fabric notes", "Fibre, yarn, weave, coating, laminate, and the tests behind the numbers"],
   "/fabrics/compare": ["Fabric notes", "Side by side", "Every class in one table, grouped by test method"],

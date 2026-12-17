@@ -1,9 +1,10 @@
 import type { PublicBuild, PublicModel } from "@cj/schema";
 import { render } from "@solidjs/web";
 import { expect, it } from "vitest";
-import { ListingPage } from "../src/pages.tsx";
+import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { initListing } from "../src/scripts/listing-dom.ts";
 import { CATALOGUE } from "./fixtures.ts";
+import { openPanel } from "./pack-panel.ts";
 
 const [base, single] = CATALOGUE.models as [PublicModel, PublicModel];
 const build = base.builds[0] as PublicBuild;
@@ -12,7 +13,7 @@ const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g
 function listing(models: PublicModel[], verify: (doc: Document) => void) {
   const doc = document.implementation.createHTMLDocument("range examples");
   const dispose = render(
-    () => <ListingPage models={models} section={CATALOGUE.section} references={CATALOGUE.references} drawings={{}} />,
+    () => <BackpacksPage uhmwpe models={models} references={CATALOGUE.references} drawings={{}} />,
     doc.body,
   );
   try {
@@ -153,9 +154,16 @@ it("returns to the starting order on tied fabric keys after a different sort", (
       },
     ],
   };
-  listing([other, first], (doc) => {
+  const third = {
+    ...single,
+    slug: "third",
+    builds: [version("third", 1000, 2.2, { shellFabrics: [{ style: "X-Pac", family: "X-Pac" }] })],
+  };
+  listing([other, first, third], (doc) => {
+    Object.defineProperty(doc, "defaultView", { value: window });
+    openPanel(doc);
     initListing(doc);
-    const select = doc.querySelector<HTMLSelectElement>("[data-sort-select]") as HTMLSelectElement;
+    const select = doc.querySelector<HTMLSelectElement>("#cj-sort") as HTMLSelectElement;
     const table = doc.querySelector('th[data-sort-key="fabric"] button') as HTMLButtonElement;
     const slugs = (selector: string) => [...doc.querySelectorAll(selector)].map((el) => el.getAttribute("data-model"));
     const choose = (value: string) => {
@@ -164,11 +172,11 @@ it("returns to the starting order on tied fabric keys after a different sort", (
     };
     choose("weight-desc");
     (doc.querySelector('th[data-sort-key="weight"] button') as HTMLButtonElement).click();
-    expect(slugs(".cards > li")).toEqual([other.slug, first.slug]);
-    expect(slugs("#table tbody tr")).toEqual([other.slug, first.slug]);
+    expect(slugs(".cards > li")).toEqual([third.slug, other.slug, first.slug]);
+    expect(slugs("#table tbody tr")).toEqual([third.slug, other.slug, first.slug]);
     choose("fabric-asc");
     table.click();
-    expect(slugs(".cards > li")).toEqual([first.slug, other.slug]);
-    expect(slugs("#table tbody tr")).toEqual([first.slug, other.slug]);
+    expect(slugs(".cards > li")).toEqual([first.slug, other.slug, third.slug]);
+    expect(slugs("#table tbody tr")).toEqual([first.slug, other.slug, third.slug]);
   });
 });

@@ -206,7 +206,7 @@ describe("liveTargets", () => {
     expect(problems).toEqual([]);
     expect(rows).toBe(files.length * 2);
     expect(targets).toHaveLength(rows);
-    expect(targets).toContainEqual({ path: "/uhmwpe-backpacks", encoding: "br", limit: 35999, sha256 });
+    expect(targets).toContainEqual({ path: "/backpacks/uhmwpe", encoding: "br", limit: 35999, sha256 });
     expect(targets).toContainEqual({ path: "/bags/ula-cicada-22l", encoding: "gzip", limit: 14000, sha256 });
     expect(targets).toContainEqual({ path: "/fabrics/ultra", encoding: "gzip", limit: 14000, sha256 });
     expect(targets).toContainEqual({ path: NOT_FOUND_PROBE, status: 404, encoding: "br", limit: 14000, sha256 });
@@ -259,13 +259,13 @@ describe("routeBudgetRows", () => {
   });
 
   it("fails the listing live at exactly 36,000 B and passes it at 35,999 B", async () => {
-    const folder = site("uhmwpe-backpacks.html", "404.html");
+    const folder = site("backpacks/uhmwpe.html", "404.html");
     const { pkg, problems } = routeBudgetRows(repoBudgets(), folder);
     expect(problems).toEqual([]);
-    const listingOnly = { "size-limit": pkg["size-limit"].filter((row) => row.path.endsWith("uhmwpe-backpacks.html")) };
+    const listingOnly = { "size-limit": pkg["size-limit"].filter((row) => row.path.endsWith("backpacks/uhmwpe.html")) };
     const at = async (bytes: number) => {
       const { fetch } = stub((_url, encoding) => ok(bytes, encoding));
-      return evaluateLiveSizes(listingOnly, site("uhmwpe-backpacks.html"), ORIGIN, fetch, () => {}, fakeClock());
+      return evaluateLiveSizes(listingOnly, site("backpacks/uhmwpe.html"), ORIGIN, fetch, () => {}, fakeClock());
     };
     expect((await at(36_000)).ok).toBe(false);
     expect((await at(35_999)).ok).toBe(true);

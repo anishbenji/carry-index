@@ -109,7 +109,7 @@ for (const [width, height] of [
 test("every card shows its name, price and drawings once the listing has loaded", { tag: "@light" }, async ({
   page,
 }) => {
-  await page.goto("/uhmwpe-backpacks", { waitUntil: "load" });
+  await page.goto("/backpacks/uhmwpe", { waitUntil: "load" });
   const without = await page.locator("#packs .card").evaluateAll((cards) =>
     cards.flatMap((card) =>
       [".card-head > :first-child", ".buy", ".v-fs"]
@@ -278,7 +278,7 @@ test("the listing's jump links stay still at 412 px when HTML pauses mid-link", 
     ["Momentum Backpack 22L", "Mome", "#bag-alpaka-momentum-backpack"],
     ["City Pack Pro 2 20L", "City Pac", "#bag-aer-city-pack-pro-2-20l"],
   ];
-  const response = await context.request.get("/uhmwpe-backpacks");
+  const response = await context.request.get("/backpacks/uhmwpe");
   const html = await response.text();
   const nav = html.indexOf('<nav class="jump"');
   expect(nav, "the listing's jump navigation").toBeGreaterThan(0);
@@ -294,7 +294,7 @@ test("the listing's jump links stay still at 412 px when HTML pauses mid-link", 
   await new Promise<void>((listening) => server.listen(0, "127.0.0.1", listening));
   const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   await context.route(
-    (url) => url.origin === origin && url.pathname !== "/uhmwpe-backpacks",
+    (url) => url.origin === origin && url.pathname !== "/backpacks/uhmwpe",
     async (route) => {
       const { pathname, search } = new URL(route.request().url());
       await route.fulfill({ response: await route.fetch({ url: new URL(pathname + search, baseURL).href }) });
@@ -325,7 +325,7 @@ test("the listing's jump links stay still at 412 px when HTML pauses mid-link", 
         }).observe({ type: "layout-shift", buffered: true });
       });
       try {
-        await page.goto(`${origin}/uhmwpe-backpacks`, { waitUntil: "commit" });
+        await page.goto(`${origin}/backpacks/uhmwpe`, { waitUntil: "commit" });
         await page.locator(`.jump a[href="${href}"]`).waitFor({ state: "attached" });
         await page.waitForFunction(() => performance.getEntriesByName("first-contentful-paint").length > 0);
         await twoFrames(page);
@@ -388,7 +388,7 @@ const PAUSES: readonly (readonly [
   ["@phone-light", BAG, "the start of the pitch's source", '28L">From Aer', ".pitch-by a", ".pitch"],
   [
     "@once",
-    "/uhmwpe-backpacks",
+    "/backpacks/uhmwpe",
     "the fabric introduction's third link",
     "ALPAKA Axodyne</a> and ",
     '.fabric-strip .lede a[href="/fabrics/uhmwpe#house"]',
@@ -533,10 +533,9 @@ test("the fabric introduction on each backpack listing stays still and shows whi
       () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done)))),
     );
   try {
-    // Layout shifts count only on screen, and only /uhmwpe-backpacks has the introduction there at the cut.
+    // The introduction follows the cards. Open its fragment to measure shifts in view.
     for (const [listing, inLede, widths, onScreen] of [
-      ["/uhmwpe-backpacks", "ALPAKA Axodyne</a> and ", [1280, 1350], true],
-      ["/backpacks/uhmwpe", "ALPAKA Axodyne</a> and ", [1280], false],
+      ["/backpacks/uhmwpe", "ALPAKA Axodyne</a> and ", [1280, 1350], true],
       ["/backpacks", "fabric construction</a> and ", [1280], false],
     ] as const) {
       path = listing;
@@ -577,6 +576,7 @@ test("the fabric introduction on each backpack listing stays still and shows whi
           const lede = page.locator(".fabric-strip .lede");
           await lede.waitFor({ state: "attached" });
           await page.waitForFunction(() => performance.getEntriesByName("first-contentful-paint").length > 0);
+          if (onScreen) await lede.evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
           // Stop the five-second fallback, so the introduction can show only because what follows it has arrived.
           await page.evaluate(() => {
             for (const a of document.getAnimations())
@@ -619,7 +619,7 @@ test("the fabric cards painted while the rest of the grid arrives stay in place"
   baseURL,
 }) => {
   if (!baseURL) throw new Error("no base URL");
-  const html = await (await page.request.get("/uhmwpe-backpacks")).text();
+  const html = await (await page.request.get("/backpacks/uhmwpe")).text();
   const grid = html.indexOf('<div class="fabric-grid');
   const second = html.indexOf('<div class="fab-card', html.indexOf('<div class="fab-card', grid) + 1);
   const cut = html.indexOf('<div class="fab-card', second + 1);
@@ -627,7 +627,7 @@ test("the fabric cards painted while the rest of the grid arrives stay in place"
   expect(cut, "a third fabric card").toBeGreaterThan(second);
   const release = Promise.withResolvers<void>();
   const server = createServer((req, res: ServerResponse) => {
-    if (req.url?.split("?")[0] !== "/uhmwpe-backpacks") return void res.writeHead(404).end();
+    if (req.url?.split("?")[0] !== "/backpacks/uhmwpe") return void res.writeHead(404).end();
     res.setHeader("Content-Type", "text/html; charset=utf-8");
     res.write(html.slice(0, cut));
     void release.promise.then(() => res.end(html.slice(cut)));
@@ -636,22 +636,22 @@ test("the fabric cards painted while the rest of the grid arrives stay in place"
   const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   try {
     await page.route(
-      (url) => url.origin === origin && url.pathname !== "/uhmwpe-backpacks",
+      (url) => url.origin === origin && url.pathname !== "/backpacks/uhmwpe",
       async (route) => {
         const { pathname, search } = new URL(route.request().url());
         await route.fulfill({ response: await route.fetch({ url: new URL(pathname + search, baseURL).href }) });
       },
     );
-    // Tall enough that the cards are in view, where Chromium counts a shift.
     await page.setViewportSize({ width: 1280, height: 1150 });
     const frames = () =>
       page.evaluate(
         () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done)))),
       );
-    await page.goto(`${origin}/uhmwpe-backpacks`, { waitUntil: "commit" });
+    await page.goto(`${origin}/backpacks/uhmwpe`, { waitUntil: "commit" });
     const cards = page.locator(".fabric-grid > *");
     await expect(cards).toHaveCount(2);
     await page.waitForFunction(() => performance.getEntriesByName("first-contentful-paint").length > 0);
+    await cards.nth(1).evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
     await frames();
     await expect(cards.nth(1)).toBeInViewport();
     const shifts = await observeShifts(page);

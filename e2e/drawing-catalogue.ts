@@ -59,7 +59,7 @@ export function exportedModels(): readonly PublicModel[] {
   }
 }
 
-/** The UHMWPE section's bags and versions, as the catalogue export lists them for `/uhmwpe-backpacks`. */
+/** The UHMWPE section's bags and versions, as the catalogue export lists them for `/backpacks/uhmwpe`. */
 export function exportedListing(): readonly PublicModel[] {
   exportedModels();
   if (cachedListing === undefined) throw new Error("the catalogue export has no listing");

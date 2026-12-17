@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
 import { backpackFallbacks } from "../apps/web/src/routes.ts";
 import { isPlainPng } from "../packages/deploy/src/icons.ts";
 import type { PublicModel } from "../packages/schema/src/public.ts";
-import { exportedListing, exportedModels } from "./drawing-catalogue.ts";
+import { exportedModels } from "./drawing-catalogue.ts";
 import { POSTS } from "./journal.ts";
 import { gotoReady, watch } from "./ready.ts";
 
@@ -65,7 +65,6 @@ test("sitemap.xml lists home, the listing, every public bag page and every conte
   const canonical = new Map<string, string>();
   for (const [path, list] of [
     ["/backpacks/uhmwpe", uhmwpe],
-    ["/uhmwpe-backpacks", exportedListing()],
     ["/bags", models.filter((model) => model.builds.length > 0)],
     ["/backpacks", backpacks],
   ] as const) {
@@ -99,8 +98,7 @@ test("sitemap.xml lists home, the listing, every public bag page and every conte
     [...new Set(["/", ...listings, ...numbered, ...bags, ...CONTENT, ...POSTS])].sort(byCodeUnit),
   );
   // The sitemap omits aliases, but links to those pages also need a preview.
-  const previews = new Map<string, string>();
-  for (const path of new Set([...paths, "/bags", "/backpacks", "/uhmwpe-backpacks"])) {
+  for (const path of new Set([...paths, "/bags", "/backpacks"])) {
     const response = await page.request.get(path);
     expect(response.status(), path).toBe(200);
     const images = [...(await response.text()).matchAll(/<meta property="og:image" content="([^"]+)">/g)];
@@ -113,9 +111,7 @@ test("sitemap.xml lists home, the listing, every public bag page and every conte
     expect(isPlainPng(bytes, { width: 1200, height: 630, alpha: false }), path).toBe(true);
     const hash = createHash("sha256").update(bytes).digest("hex").slice(0, 12);
     expect(url, path).toBe(`${ORIGIN}/assets/og-${hash}.png`);
-    previews.set(path, url);
   }
-  expect(previews.get("/uhmwpe-backpacks")).toBe(previews.get("/backpacks/uhmwpe"));
   const robots = await page.request.get("/robots.txt");
   expect(robots.status()).toBe(200);
   expect(await robots.text()).toContain(`Sitemap: ${ORIGIN}/sitemap.xml`);

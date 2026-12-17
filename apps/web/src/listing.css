@@ -94,11 +94,6 @@
 tbody tr[hidden] {
   display: none;
 }
-@supports (--uhmwpe-list: 1) {
-  .control-reset[hidden] {
-    display: none;
-  }
-}
 
 /* The hero: counts and jump links. */
 .hero-facts {
@@ -361,16 +356,6 @@ main > section {
   border: 1px solid var(--ed);
   border-radius: 0;
   cursor: pointer;
-}
-@supports (--uhmwpe-list: 1) {
-  .listing-status {
-    flex: 1 1 12rem;
-    /* One line kept for the announcement, so the island filling it moves nothing below (CLS 0). */
-    min-height: 1.55em;
-    font-size: 0.8125rem;
-    color: var(--dim);
-    text-align: right;
-  }
 }
 /* The directory (`/bags`): its filters, the count and the rows. The two buttons share one place, so swapping them moves
    nothing. */

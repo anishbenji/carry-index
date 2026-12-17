@@ -3,10 +3,13 @@ import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
 import { hasProcessVoice } from "../../../packages/deploy/src/copy-voice.ts";
+import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { BagCard } from "../src/Card.tsx";
-import { BagPage, ListingPage } from "../src/pages.tsx";
-import { distinctOptions, matchesBuildFilter } from "../src/scripts/sort-filter.ts";
+import { entryTokens, makerLabels } from "../src/directory.ts";
+import { BagPage } from "../src/pages.tsx";
+import { passes, read } from "../src/scripts/listing-rules.ts";
 import { CATALOGUE, FROM_CATALOGUE } from "./fixtures.ts";
+import { choices, openPanel } from "./pack-panel.ts";
 
 const SNAPSHOT = "https://web.archive.org/web/20261201093000/";
 const HEAVY_PAGE = "https://www.example.com/products/heavy";
@@ -79,9 +82,7 @@ function expectLabelsResolveOnce(root: HTMLElement): void {
 }
 
 function withListing<T>(run: (root: HTMLElement) => T): T {
-  const { root, done } = mount(() => (
-    <ListingPage models={LISTING} section={CATALOGUE.section} references={REFERENCES} drawings={{}} />
-  ));
+  const { root, done } = mount(() => <BackpacksPage uhmwpe models={LISTING} references={REFERENCES} drawings={{}} />);
   try {
     return run(root);
   } finally {
@@ -107,23 +108,29 @@ describe("a model made with a second maker (F-8)", () => {
   it("keeps its own brand as the sort key and lets the maker filter find it under either maker", () => {
     withListing((root) => {
       const card = root.querySelector<HTMLElement>("#bag-test-bag-20l");
-      expect(card?.dataset.maker).toBe("Second Maker");
-      expect(card?.dataset.collab).toBe("Partner Maker");
-      expect(root.querySelector<HTMLElement>("#bag-example-pack-30l")?.hasAttribute("data-collab")).toBe(false);
-      const row = root.querySelector<HTMLElement>('tr[data-model="test-bag-20l"]');
-      expect(row?.dataset.maker).toBe("Second Maker");
-      expect(row?.dataset.collab).toBe("Partner Maker");
-      const options = [...root.querySelectorAll("[data-filter-maker] option")].map(text);
-      expect(options).toEqual(["All makers", "Example Maker", "Partner Maker", "Second Maker"]);
+      expect(card?.dataset.t?.split(" ").filter((t) => t.startsWith("m"))).toEqual(["msecond-maker", "mpartner-maker"]);
+      expect(
+        root
+          .querySelector<HTMLElement>("#bag-example-pack-30l")
+          ?.dataset.t?.split(" ")
+          .filter((t) => t.startsWith("m")),
+      ).toEqual(["mexample-maker"]);
+      const row = root.querySelector('tr[data-model="test-bag-20l"]');
+      expect(row?.children[6]?.getAttribute("data-sort-value")).toBe("Second Maker");
+      expect(text(row?.children[6])).toBe("Second Maker × Partner Maker");
+      openPanel(document);
+      expect(choices(root, "Maker").map(text)).toEqual(["Example Maker (1)", "Partner Maker (1)", "Second Maker (1)"]);
     });
-    const card = { model: "b", weightGrams: 1, capacityLitres: 1, maker: "Second Maker", fabric: "X-Pac" };
-    const made = { ...card, collab: "Partner Maker" };
-    for (const maker of ["Second Maker", "Partner Maker"]) {
-      expect(matchesBuildFilter(made, { maker, fabric: "" }), maker).toBe(true);
-    }
-    expect(matchesBuildFilter(made, { maker: "Example Maker", fabric: "" })).toBe(false);
-    expect(matchesBuildFilter(card, { maker: "Partner Maker", fabric: "" })).toBe(false);
-    expect(distinctOptions([made]).makers).toEqual(["Partner Maker", "Second Maker"]);
+    const matches = (model: PublicModel, maker: string) => {
+      const state = read(`?maker=${maker}`);
+      if (!state) throw Error("Missing maker");
+      return passes(state, entryTokens(model), "");
+    };
+    expect(matches(SECOND, "second-maker")).toBe(true);
+    expect(matches(SECOND, "partner-maker")).toBe(true);
+    expect(matches(SECOND, "example-maker")).toBe(false);
+    expect(matches(second, "partner-maker")).toBe(false);
+    expect(Object.values(makerLabels([SECOND])).sort()).toEqual(["Partner Maker", "Second Maker"]);
   });
 
   it("reads 'Second Maker × Partner Maker' as the maker line on its bag page", () => {

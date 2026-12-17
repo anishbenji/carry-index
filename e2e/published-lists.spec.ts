@@ -149,3 +149,16 @@ for (const path of LISTS) {
     });
   });
 }
+
+test("the scale note follows the drawings on numbered pages", async ({ page }) => {
+  await page.goto("/backpacks/page/2");
+  const note = page.getByText("The front and side drawings share one height scale", { exact: false });
+  await expect(note).toBeVisible();
+  await pageLink(page, 1).click();
+  await expect(page.locator("#bag-fyro-levo-36l.card")).toBeVisible();
+  await expect(note).toBeHidden();
+  await page.reload();
+  await expect(note).toBeHidden();
+  await pageLink(page, 2).click();
+  await expect(note).toBeVisible();
+});

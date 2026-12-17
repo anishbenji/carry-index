@@ -29,12 +29,12 @@ describe("the rendered pages", () => {
     const { render } = compiled;
     const site = assembleSite({
       testWithoutBagSheet: true,
-      pages: sitePages(CATALOGUE),
+      pages: sitePages({ ...CATALOGUE, models: CATALOGUE.listing }),
       renderBody: render,
       css: "p{}",
       headers: HEADERS,
     });
-    const listing = site.files.get("uhmwpe-backpacks.html") ?? "";
+    const listing = site.files.get("backpacks.html") ?? "";
     for (const [file, html] of site.files) expect(html, file).not.toContain("<!--");
     expect(listing).toMatch(
       /<p class="lede"> Ultralight packs sit at <span[^>]*>[^<]*<\/span>\. Structured packs sit at <span[^>]*>[^<]*<\/span>\. Frames, padding and heavier zips add weight\.<\/p>/,
@@ -45,7 +45,13 @@ describe("the rendered pages", () => {
 describe("an empty section", () => {
   it("still builds every bag page, and the listing shows its empty state", () => {
     const { render } = compiled;
-    const catalogue = { ...CATALOGUE, listing: [] };
+    const catalogue = {
+      ...CATALOGUE,
+      models: CATALOGUE.models.map((model) => ({
+        ...model,
+        builds: model.builds.map((build) => ({ ...build, fabric: "nylon" as const })),
+      })),
+    };
     const site = assembleSite({
       testWithoutBagSheet: true,
       pages: sitePages(catalogue),
@@ -53,7 +59,7 @@ describe("an empty section", () => {
       css: "p{}",
       headers: HEADERS,
     });
-    expect(site.files.get("uhmwpe-backpacks.html")).toContain("No backpacks are listed in this section yet.");
+    expect(site.files.get("backpacks/uhmwpe.html")).toContain("0 backpacks");
     for (const model of CATALOGUE.models) expect(site.files.has(`bags/${model.slug}.html`), model.slug).toBe(true);
   });
 });

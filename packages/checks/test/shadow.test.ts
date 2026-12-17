@@ -16,7 +16,7 @@ function makeSnapshot(): SiteSnapshot {
     files: new Map<string, string>([
       ["index.html", hash("a")],
       ["learn.html", hash("b")],
-      ["uhmwpe-backpacks.html", hash("c")],
+      ["backpacks/uhmwpe.html", hash("c")],
       ["backpacks.html", hash("d")],
       ["bags.html", hash("e")],
       ["bags/evergoods-civic-travel-bag-26l.html", hash("f")],
@@ -50,7 +50,7 @@ describe("shadow collector helpers", () => {
         calJsMs: 16.5,
         calSamples: [{ blinkMs: 24.5, jsMs: 16.5 }],
         pages: [],
-        replacedLoads: [{ path: "/uhmwpe-backpacks", round: 1 }],
+        replacedLoads: [{ path: "/backpacks/uhmwpe", round: 1 }],
         recoveredLoads: [{ path: "/learn", round: 2, from: "load event" }],
       },
       errors: [],
@@ -67,7 +67,7 @@ describe("shadow collector helpers", () => {
     expect(artifact.refJsMs).toBe(SPEED_CHECK_CONSTANTS.refJsMs);
     expect(artifact.blinkDiffPct).toBe(2.04);
     expect(artifact.jsDiffPct).toBe(-1.32);
-    expect(artifact.replacedLoads).toEqual([{ path: "/uhmwpe-backpacks", round: 1 }]);
+    expect(artifact.replacedLoads).toEqual([{ path: "/backpacks/uhmwpe", round: 1 }]);
     expect(artifact.recoveredLoads).toEqual([{ path: "/learn", round: 2, from: "load event" }]);
     expect(artifact.ok).toBe(true);
   });

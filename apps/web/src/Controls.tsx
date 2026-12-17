@@ -1,6 +1,6 @@
 /**
  * Build-time Solid 2 control markup rendered with `hidden` so pages with scripts disabled show no dead controls
- * (`contract-v29-scripts.md`). Revealed and wired at runtime by `src/scripts/controls.ts` and `src/scripts/listing.ts`.
+ * (`contract-v29-scripts.md`). Wired at runtime by `controls-dom.ts` and `directory-dom.ts`.
  */
 
 import { For, Show } from "solid-js";
@@ -103,77 +103,6 @@ export function FacetControls(props: {
           </For>
         </fieldset>
       </div>
-    </section>
-  );
-}
-
-/**
- * The sort and filter controls; the filters list `makers` and `fabrics` at build time, so they work at first open.
- * With one fabric or none, the fabric filter and the fabric sort would change nothing, so they are left out. `price`
- * adds the price sort (only when every listed price is in one currency), `gramsPerLitre` the grams-per-litre sort,
- * and `classes` one toggle chip per build class (none pressed shows every class).
- */
-export function ListingControls(props: {
-  makers?: readonly string[];
-  fabrics?: readonly string[];
-  price?: boolean;
-  gramsPerLitre?: boolean;
-  classes?: readonly { value: string; label: string }[];
-}) {
-  const byFabric = () => props.fabrics === undefined || props.fabrics.length > 1;
-  return (
-    <section class="controls listing-controls" data-controls="listing" aria-label="Sort and filter backpacks" hidden>
-      <div class="control-field">
-        <label for="cj-sort">Sort</label>
-        <select id="cj-sort" data-sort-select>
-          <option value="weight-asc">Weight: lightest first</option>
-          <option value="weight-desc">Weight: heaviest first</option>
-          <option value="capacity-asc">Volume: smallest first</option>
-          <option value="capacity-desc">Volume: largest first</option>
-          <Show when={props.price === true}>
-            <option value="price-asc">Price: lowest first</option>
-          </Show>
-          <Show when={props.gramsPerLitre === true}>
-            <option value="gpl-asc">Grams per litre: lowest first</option>
-          </Show>
-          <option value="maker-asc">Maker: A to Z</option>
-          <Show when={byFabric()}>
-            <option value="fabric-asc">Fabric: A to Z</option>
-          </Show>
-        </select>
-      </div>
-      <div class="control-field">
-        <label for="cj-filter-maker">Maker</label>
-        <select id="cj-filter-maker" data-filter-maker>
-          <option value="">All makers</option>
-          <For each={props.makers ?? []}>{(maker) => <option value={maker}>{maker}</option>}</For>
-        </select>
-      </div>
-      <Show when={byFabric()}>
-        <div class="control-field">
-          <label for="cj-filter-fabric">Fabric</label>
-          <select id="cj-filter-fabric" data-filter-fabric>
-            <option value="">All fabrics</option>
-            <For each={props.fabrics ?? []}>{(fabric) => <option value={fabric}>{fabric}</option>}</For>
-          </select>
-        </div>
-      </Show>
-      <Show when={(props.classes ?? []).length > 1}>
-        <fieldset class="control-group class-chips">
-          <legend class="sr-only">Kind of pack</legend>
-          <For each={props.classes ?? []}>
-            {(c) => (
-              <button type="button" data-filter-class={c.value} aria-pressed="false">
-                {c.label}
-              </button>
-            )}
-          </For>
-        </fieldset>
-      </Show>
-      <button type="button" class="control-reset" data-filter-reset hidden>
-        Reset filters
-      </button>
-      <p class="listing-status" role="status" aria-live="polite" data-listing-status />
     </section>
   );
 }

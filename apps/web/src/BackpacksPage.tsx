@@ -40,7 +40,8 @@ import {
   pageNumber,
   UHMWPE_PATH,
 } from "./routes.ts";
-import { listingRanks, listingStats, modelsByLightest } from "./view.ts";
+import { sharedScale } from "./scripts/listing-rules.ts";
+import { listingRanks, listingStats, modelSummary, modelsByLightest } from "./view.ts";
 
 /** The bags whose cards the browser builds from data: those past the first `after`, in the files named `build`. */
 export interface LaterBags {
@@ -64,6 +65,7 @@ function priceRangesOf(models: readonly PublicModel[]): { currency: string; min:
 
 export function BackpacksPage(props: {
   models: readonly PublicModel[];
+  graflyte?: readonly PublicModel[];
   drawings: Readonly<Record<string, DrawingSet>>;
   drawingScales?: DrawingScales | undefined;
   references?: PublicCatalogue["references"] | undefined;
@@ -85,6 +87,28 @@ export function BackpacksPage(props: {
   const current = pageNumber(props.fallback);
   const start = numbered && props.later ? (current - 1) * CARDS_IN_HTML : 0;
   const inHtml = models.slice(start, props.later && start + props.later.after);
+
+  // Use the actual card factor, including individual fit adjustments. Zero means no measured drawing.
+  const factors = models.map((model) =>
+    props.drawings[model.slug] && modelSummary(model).versions[0]?.dimensionsMm?.height ? bagPxPerMm(scales, model) : 0,
+  );
+  const distinct = [...new Set([0, ...factors])];
+  const groups = factors.map((factor) => distinct.indexOf(factor));
+  const scaleNote = (page: number[], interactive = false) => {
+    const shared = sharedScale(page);
+    if (!shared && !interactive) return null;
+    const text =
+      "The front and side drawings share one height scale across all cards; read the dimension labels for width and depth.";
+    return (
+      <p
+        hidden={!shared}
+        data-scales={interactive ? groups.join(" ") : undefined}
+        data-note={shared ? undefined : text}
+      >
+        {shared ? text : ""}
+      </p>
+    );
+  };
 
   const base = props.group?.path ?? backpackPath(props.uhmwpe);
   const name = props.group?.title ?? (props.uhmwpe ? "UHMWPE backpacks" : "Backpacks");
@@ -133,6 +157,7 @@ export function BackpacksPage(props: {
             <h2 class="display" id="packsH">
               Specs and reviews
             </h2>
+            {scaleNote(groups.slice(CARDS_IN_HTML))}
             {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role when list-style is none. */}
             <ol class="cards" role="list" start={CARDS_IN_HTML + 1}>
               <For each={models.slice(CARDS_IN_HTML)}>{card}</For>
@@ -162,7 +187,7 @@ export function BackpacksPage(props: {
   const ranges = classRanges(models);
   const fabricCards = FAMILIES.map((f) => ({
     ...f,
-    ...fabricCardUsage(models, f),
+    ...fabricCardUsage(models, f, props.graflyte),
   })).filter((f) => f.used !== "");
   const fabrics = fabricGrid(fabricCards.length);
 
@@ -241,6 +266,7 @@ export function BackpacksPage(props: {
         <h2 class="display" id="packsH">
           Specs and reviews
         </h2>
+        {scaleNote(numbered ? groups.slice(start, start + inHtml.length) : groups, true)}
         <Show when={models.length > 0}>
           <FacetControls
             types={types}
@@ -250,8 +276,9 @@ export function BackpacksPage(props: {
             fabrics={!props.group && new Set(models.map((m) => cardKeys(m).fabricSort)).size > 1}
           />
         </Show>
-        <p class="dir-count">
-          <span role="status" data-count>
+        {/* Without scripts, the old controls' bookmarks lead to the start of the full list (ADR-0056). */}
+        <p class="dir-count" id={props.uhmwpe ? "cj-filter-maker" : undefined}>
+          <span id={props.uhmwpe ? "cj-sort" : undefined} role="status" data-count>
             {props.group
               ? `${models.length} ${models.length === 1 ? "bag" : "bags"}`
               : models.length === 1

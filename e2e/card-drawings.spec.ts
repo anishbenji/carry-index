@@ -38,7 +38,7 @@ async function fixture(page: Page, count = 4, path = "/backpacks", measured = tr
   const body = render(
     path === "/backpacks"
       ? { kind: "backpacks", ...props }
-      : { kind: "listing", ...props, section: CATALOGUE.section, references: CATALOGUE.references },
+      : { kind: "backpacks", ...props, uhmwpe: true, references: CATALOGUE.references },
   );
   await page.route("**/drawings/synthetic/**", (route) => {
     const drawing = Object.values(syntheticViews).find((view) => route.request().url().endsWith(view.src));
@@ -66,7 +66,7 @@ async function fixture(page: Page, count = 4, path = "/backpacks", measured = tr
   });
 }
 
-for (const path of ["/backpacks", "/uhmwpe-backpacks"]) {
+for (const path of ["/backpacks", "/backpacks/uhmwpe"]) {
   test(
     `a sketch without dimensions has four unobstructed views and no rules on ${path}`,
     { tag: "@light" },
@@ -385,7 +385,7 @@ for (const width of [1280, 390])
     });
   }
 
-for (const path of ["/backpacks", "/uhmwpe-backpacks"]) {
+for (const path of ["/backpacks", "/backpacks/uhmwpe"]) {
   test(`drawing strips are measured only once drawn, and are tab stops only while they scroll, on ${path}`, {
     tag: "@once",
   }, async ({ page }) => {
@@ -532,7 +532,7 @@ for (const path of ["/backpacks", "/uhmwpe-backpacks"]) {
   });
 }
 
-for (const path of ["/backpacks", "/uhmwpe-backpacks"])
+for (const path of ["/backpacks", "/backpacks/uhmwpe"])
   test(`at a very small text size the drawings on a wide ${path} stay inside their column`, { tag: "@once" }, async ({
     page,
   }) => {

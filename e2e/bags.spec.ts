@@ -182,7 +182,7 @@ test("the backpack address serves its own listing and keeps shared filters", { t
     const url = new URL(page.url());
     expect(url.pathname + url.search, alias).toBe("/backpacks?style=travel-pack");
     await expect(page.getByRole("heading", { name: "Backpacks", exact: true })).toBeVisible();
-    if (split) await expect(page.locator("[data-count]")).toHaveText(/^\d+ of \d+ backpacks$/);
+    if (split) await expect(page.locator("[data-count]")).toHaveText(/^\d+ of \d+ backpacks · Weight: lightest first$/);
     else await expect(apply(page)).toBeVisible();
   }
 });
@@ -233,7 +233,7 @@ test("a backpack filter updates card and comparison rows together from the keybo
   );
   expect(volumes.length).toBeGreaterThanOrEqual(shown);
   expect(volumes.every((volume) => volume >= 20 && volume < 25)).toBe(true);
-  await expect(page.locator("[data-count]")).toHaveText(`${shown} of ${all} backpacks`);
+  await expect(page.locator("[data-count]")).toHaveText(`${shown} of ${all} backpacks · Weight: lightest first`);
   expect(problems).toEqual([]);
 });
 
@@ -411,7 +411,11 @@ test("reload clears invalid fields, and sort and blank Enter preserve zero-count
 
 test("the ULTRA note and both listings agree on the bags in each fabric", async ({ page }) => {
   await page.goto("/fabrics/ultra");
-  await page.locator("#fabric-bags + p a").click();
+  // Nearby content-visibility sections replace their estimated heights as the link comes into view.
+  const ultra = page.locator("#fabric-bags + p a");
+  await ultra.scrollIntoViewIfNeeded();
+  await expect(ultra).toBeInViewport();
+  await ultra.click();
   await expect(page).toHaveURL("/bags?fabric=ultra");
   const listed = page.locator(".dir [data-model]:not([hidden]), #packs .card:not([hidden])");
   const names = () => listed.evaluateAll((bags) => bags.map((bag) => bag.getAttribute("data-model")).sort());

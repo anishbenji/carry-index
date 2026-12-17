@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { initListingControls } from "../src/scripts/controls-dom.ts";
 import { initListing } from "../src/scripts/listing-dom.ts";
 import type { StorageLike } from "../src/scripts/prefs.ts";
+import { facetFixture } from "./facet-fixture.ts";
+import { choices, openPanel } from "./pack-panel.ts";
 
 function memoryStorage(): StorageLike {
   const data = new Map<string, string>();
@@ -17,17 +19,10 @@ function memoryStorage(): StorageLike {
 }
 
 const LISTING_HTML = `<!DOCTYPE html><html><body>
-  <section data-controls="listing" hidden>
-    <select data-sort-select><option value="weight-asc">Lightest</option></select>
-    <fieldset>
-      <button type="button" data-filter-class="frameless" aria-pressed="false">Frameless</button>
-      <button type="button" data-filter-class="framed" aria-pressed="false">Framed</button>
-    </fieldset>
-    <p data-listing-status></p>
-  </section>
-  <ul data-list="builds">
-    <li data-model="a" data-weight-g="500" data-capacity-l="20" data-class="frameless">A</li>
-    <li data-model="b" data-weight-g="700" data-capacity-l="30" data-class="framed">B</li>
+  ${facetFixture([], 2)}
+  <ul data-facet-list="backpacks">
+    <li data-model="a" data-weight-g="500" data-vol="20" data-t="bultralight">A</li>
+    <li data-model="b" data-weight-g="700" data-vol="30" data-t="bstructured">B</li>
   </ul>
   <section class="table-scroll" tabindex="0">
     <table data-sortable><thead><tr><th data-sort-key="weight">Weight</th></tr></thead>
@@ -35,7 +30,18 @@ const LISTING_HTML = `<!DOCTYPE html><html><body>
   </section>
 </body></html>`;
 
-const makeDoc = () => new DOMParser().parseFromString(LISTING_HTML, "text/html");
+const makeDoc = () => {
+  const doc = new DOMParser().parseFromString(LISTING_HTML, "text/html");
+  Object.defineProperty(doc, "defaultView", { value: window });
+  history.replaceState(null, "", "/backpacks/uhmwpe");
+  openPanel(doc);
+  return doc;
+};
+const kind = (doc: Document, name: string) => {
+  const button = choices(doc, "Kind of pack").find((b) => b.textContent?.startsWith(name));
+  if (!button) throw Error(name);
+  return button;
+};
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 function deferred<T>() {
@@ -49,7 +55,7 @@ function deferred<T>() {
 const weights = (doc: Document) =>
   [...doc.querySelectorAll("tbody td")].map((td) => td.getAttribute("data-sort-value"));
 
-describe("a build-class chip clicked as the first interaction, before the island loads", () => {
+describe("a build-class chip clicked while the table loads", () => {
   it("toggles the chip and filters the listing on that first click", async () => {
     const doc = makeDoc();
     const pending = deferred<{ initListing: typeof initListing }>();
@@ -58,7 +64,8 @@ describe("a build-class chip clicked as the first interaction, before the island
       session: memoryStorage(),
       loadListing: () => pending.promise,
     });
-    const chip = doc.querySelector<HTMLElement>('[data-filter-class="framed"]') as HTMLElement;
+    doc.querySelector(".table-scroll")?.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
+    const chip = kind(doc, "Structured");
     chip.dispatchEvent(new Event("pointerdown", { bubbles: true }));
     chip.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     pending.resolve({ initListing });
@@ -85,7 +92,8 @@ describe("every click while the island loads counts, not only the last (r19, P3)
       el.dispatchEvent(new Event("pointerdown", { bubbles: true }));
       el.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     };
-    const chip = (name: string) => doc.querySelector(`[data-filter-class="${name}"]`) as HTMLElement;
+    doc.querySelector(".table-scroll")?.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
+    const chip = (name: string) => kind(doc, name);
     const shown = () => [...doc.querySelectorAll<HTMLElement>("[data-model]")].filter((li) => !li.hidden).length;
     const mount = async () => {
       pending.resolve({ initListing });
@@ -96,38 +104,38 @@ describe("every click while the island loads counts, not only the last (r19, P3)
 
   it("keeps both chips selected when two different chips are clicked before it mounts", async () => {
     const { click, chip, shown, mount } = start();
-    click(chip("framed"));
-    click(chip("frameless"));
-    expect(chip("framed").getAttribute("aria-pressed")).toBe("true");
-    expect(chip("frameless").getAttribute("aria-pressed")).toBe("true");
+    click(chip("Structured"));
+    click(chip("Ultralight"));
+    expect(chip("Structured").getAttribute("aria-pressed")).toBe("true");
+    expect(chip("Ultralight").getAttribute("aria-pressed")).toBe("true");
     await mount();
-    expect(chip("framed").getAttribute("aria-pressed")).toBe("true");
-    expect(chip("frameless").getAttribute("aria-pressed")).toBe("true");
+    expect(chip("Structured").getAttribute("aria-pressed")).toBe("true");
+    expect(chip("Ultralight").getAttribute("aria-pressed")).toBe("true");
     expect(shown()).toBe(2);
-    chip("framed").click();
-    expect(chip("framed").getAttribute("aria-pressed")).toBe("false");
-    expect(chip("frameless").getAttribute("aria-pressed")).toBe("true");
+    chip("Structured").click();
+    expect(chip("Structured").getAttribute("aria-pressed")).toBe("false");
+    expect(chip("Ultralight").getAttribute("aria-pressed")).toBe("true");
     expect(shown()).toBe(1);
   });
 
   it("leaves a chip clicked twice before it mounts unselected", async () => {
     const { click, chip, shown, mount } = start();
-    click(chip("framed"));
-    click(chip("framed"));
-    expect(chip("framed").getAttribute("aria-pressed")).toBe("false");
+    click(chip("Structured"));
+    click(chip("Structured"));
+    expect(chip("Structured").getAttribute("aria-pressed")).toBe("false");
     await mount();
-    expect(chip("framed").getAttribute("aria-pressed")).toBe("false");
-    expect(chip("frameless").getAttribute("aria-pressed")).toBe("false");
+    expect(chip("Structured").getAttribute("aria-pressed")).toBe("false");
+    expect(chip("Ultralight").getAttribute("aria-pressed")).toBe("false");
     expect(shown()).toBe(2);
   });
 
   it("keeps a chip and then a header clicked before it mounts: the filter and the sort", async () => {
     const { doc, click, chip, mount } = start();
-    click(chip("framed"));
+    click(chip("Structured"));
     const th = doc.querySelector("th[data-sort-key]") as HTMLElement;
     click(th);
     await mount();
-    expect(chip("framed").getAttribute("aria-pressed")).toBe("true");
+    expect(chip("Structured").getAttribute("aria-pressed")).toBe("true");
     expect(doc.querySelector<HTMLElement>('[data-model="a"]')?.hidden).toBe(true);
     expect(doc.querySelector<HTMLElement>('[data-model="b"]')?.hidden).toBe(false);
     expect(th.getAttribute("aria-sort")).toBe("ascending");
@@ -138,9 +146,9 @@ describe("every click while the island loads counts, not only the last (r19, P3)
     const { doc, click, chip, mount } = start();
     const th = doc.querySelector("th[data-sort-key]") as HTMLElement;
     click(th);
-    click(chip("framed"));
+    click(chip("Structured"));
     await mount();
-    expect(chip("framed").getAttribute("aria-pressed")).toBe("true");
+    expect(chip("Structured").getAttribute("aria-pressed")).toBe("true");
     expect(doc.querySelector<HTMLElement>('[data-model="a"]')?.hidden).toBe(true);
     expect(th.getAttribute("aria-sort")).toBe("ascending");
   });

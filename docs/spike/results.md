@@ -244,7 +244,7 @@ PR 7's 35,275 B, because of the review fixes; builds of the same source varied b
 127.0.0.1`; sizes deterministic, timings the median of 5).** Kept for the record; PR 8's table above supersedes it
 for the comparison.
 
-| Measure | Listing `/uhmwpe-backpacks` | Bag `/bags/ula-dragonfly-30l` | N2 budget (ADR-0017) |
+| Measure | Listing `/backpacks/uhmwpe` | Bag `/bags/ula-dragonfly-30l` | N2 budget (ADR-0017) |
 |---|---|---|---|
 | JS files loaded | 1 (client entry) | 1 (client entry) | |
 | JS, brotli q11 | 35,275 B | 35,275 B | listing < 15 KB; content < 8 KB |
@@ -264,7 +264,7 @@ Commands (from the PR 7 doc):
 ```sh
 heavy-run.sh "ci-spike-hydrated measure" node scripts/measure-hydrated.mjs http://127.0.0.1:8799
 CHROME_PATH="<Playwright's Chromium>" heavy-run.sh "ci-spike-hydrated lighthouse" \
-  lhci collect --url=http://127.0.0.1:8799/uhmwpe-backpacks \
+  lhci collect --url=http://127.0.0.1:8799/backpacks/uhmwpe \
   --url=http://127.0.0.1:8799/bags/ula-dragonfly-30l --numberOfRuns=5
 bunx size-limit
 ```

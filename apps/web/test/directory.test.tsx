@@ -182,6 +182,12 @@ describe("the short addresses", () => {
     expect(BACKPACK_FALLBACK_FILE).toEqual(deployFallback);
   });
 
+  it("permanently redirects both published UHMWPE addresses to the filter page", () => {
+    expect(shortAddressRules([], ["/uhmwpe-backpacks"], ["backpacks/uhmwpe.html"])).toBe(
+      "/uhmwpe-backpacks /backpacks/uhmwpe 301\n/uhmwpe-backpacks/ /backpacks/uhmwpe 301\n",
+    );
+  });
+
   it("lead to a type's section while it has a bag, with and without a trailing slash", () => {
     expect(shortAddressRules([tote], [], ["bags.html"])).toBe("/totes /bags#totes 302\n/totes/ /bags#totes 302\n");
   });
@@ -251,8 +257,8 @@ describe("a listing that shows the same bags as another", () => {
   });
 
   it("is /bags while every bag is on the UHMWPE listing, and its canonical link says so", () => {
-    const same = sitePages({ ...CATALOGUE, listing: CATALOGUE.models });
-    expect(same.find((page) => page.file === "bags.html")?.canonical).toBe("uhmwpe-backpacks.html");
+    const same = sitePages({ ...CATALOGUE, models: CATALOGUE.models.slice(0, 1) });
+    expect(same.find((page) => page.file === "bags.html")?.canonical).toBe("backpacks/uhmwpe.html");
     expect(sitePages(CATALOGUE).find((page) => page.file === "bags.html")?.canonical).toBeUndefined();
   });
 });

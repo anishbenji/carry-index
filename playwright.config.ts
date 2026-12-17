@@ -43,7 +43,7 @@ export default defineConfig({
   ]),
   webServer: {
     command: `bun e2e/serve.ts ${PORT}`,
-    url: `http://127.0.0.1:${PORT}/uhmwpe-backpacks`,
+    url: `http://127.0.0.1:${PORT}/backpacks/uhmwpe`,
     reuseExistingServer: false,
     timeout: 60_000,
     // Playwright kills the server outright by default, before e2e/serve.ts can delete its sealed folder.

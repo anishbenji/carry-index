@@ -43,7 +43,7 @@ export function contentPages(root: string): string[] {
 
 export function sourcePages(root: string): string[] {
   const models = readCatalogue(root).map((model) => model.slug);
-  return ["uhmwpe-backpacks.html", ...models.map((id) => `bags/${id}.html`), ...contentPages(root), "404.html"];
+  return ["backpacks/uhmwpe.html", ...models.map((id) => `bags/${id}.html`), ...contentPages(root), "404.html"];
 }
 
 export function unboundedQuantifiers(source: string): string[] {

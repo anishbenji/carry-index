@@ -167,3 +167,8 @@ export function volumeLabel(value: string): string {
   if (lo === 0) return `Under ${end} L`;
   return `${lo === end - 1 ? lo : `${lo}–${end - 1}`} L`;
 }
+
+/** Scale group zero is reserved for cards without measured drawings. */
+export function sharedScale(groups: readonly number[]): boolean {
+  return groups.length > 1 && !!groups[0] && groups.every((group) => group === groups[0]);
+}

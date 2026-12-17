@@ -1,7 +1,7 @@
 import type { PublicModel } from "@cj/schema";
 import { fabricNoteId } from "./listing-view.ts";
 import type { TypeGroup } from "./routes.ts";
-import { BACKPACK_FALLBACK_FILE, BAGS_PATH, CARDS_IN_HTML, TYPE_GROUPS } from "./routes.ts";
+import { BACKPACK_FALLBACK_FILE, BAGS_PATH, CARDS_IN_HTML, TYPE_GROUPS, UHMWPE_PATH } from "./routes.ts";
 import { makerId, parse, passes, range, VOLUME_BANDS } from "./scripts/listing-rules.ts";
 
 /** A bag type's section of `/bags`: its name, and its id there, which is also its short address (ADR-0056). */
@@ -131,7 +131,7 @@ export function volumePills(models: readonly PublicModel[]) {
 /**
  * The `_redirects` rules of the types' short addresses: temporary, to the type's section while it has a bag, and to
  * `/bags` once it has none but `published` (`data/published-addresses.json`) still promises the address. A type with a
- * page of its own (`files`) has no rule. Cloudflare carries the query over.
+ * page of its own (`files`) has no rule. The retired UHMWPE address moves permanently. Cloudflare carries the query over.
  */
 export function shortAddressRules(
   models: readonly PublicModel[],
@@ -157,6 +157,10 @@ export function shortAddressRules(
   // off a numbered page’s destination so the browser carries an old bag link through the temporary redirect.
   let fallbacks = "";
   for (const from of published) {
+    if (from === "/uhmwpe-backpacks") {
+      fallbacks += `${from} ${UHMWPE_PATH} 301\n${from}/ ${UHMWPE_PATH} 301\n`;
+      continue;
+    }
     const file = `${from.slice(1)}.html`;
     const match = BACKPACK_FALLBACK_FILE.exec(file);
     if (!from.startsWith("/") || !match || files.includes(file)) continue;

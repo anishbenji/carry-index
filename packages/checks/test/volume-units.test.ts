@@ -238,7 +238,7 @@ describe("checkBuiltPagesForCubicInches (every built page, run by `bun run size`
 
   it("passes when no built page names cubic inches, says how many it read, and writes no diagnostics file", () => {
     const root = tree({
-      "apps/web/dist/client/uhmwpe-backpacks.html": page("<p>15 L to 28 L</p>"),
+      "apps/web/dist/client/backpacks/uhmwpe.html": page("<p>15 L to 28 L</p>"),
       "apps/web/dist/client/bags/a.html": page('<p>18.9 in tall · <span title="30 L">30 L</span></p>'),
     });
     const result = local(root);
@@ -249,7 +249,7 @@ describe("checkBuiltPagesForCubicInches (every built page, run by `bun run size`
 
   it("fails a planted cu in on any built page by an opaque reference; the page, line and phrase go to the private file", () => {
     const root = tree({
-      "apps/web/dist/client/uhmwpe-backpacks.html": page("<p>15 L</p>"),
+      "apps/web/dist/client/backpacks/uhmwpe.html": page("<p>15 L</p>"),
       "apps/web/dist/client/about.html": page('<p>ok</p>\n<span data-i="1831 cu in">30 L</span>'),
     });
     const result = local(root);
@@ -274,7 +274,7 @@ describe("checkBuiltPagesForCubicInches (every built page, run by `bun run size`
   it("prints in CI only the count and a fixed hint: no page name, page text or control character", () => {
     const marker = "A private sentence that must not reach a log";
     const root = tree({
-      "apps/web/dist/client/uhmwpe-backpacks.html": page("<p>15 L</p>"),
+      "apps/web/dist/client/backpacks/uhmwpe.html": page("<p>15 L</p>"),
       "apps/web/dist/client/secret-page.html": page(`<p>${marker} \u001b[2J\u202e 1831 cu in</p>`),
     });
     const ci = checkBuiltPagesForCubicInches(root, { ci: true });
@@ -301,7 +301,7 @@ describe("checkBuiltPagesForCubicInches (every built page, run by `bun run size`
   it("keeps the text beside a cubic-inch mention off the terminal on a local run, and in the owner-only file", () => {
     const canary = "CANARY-ORDER-REF-0000";
     const root = tree({
-      "apps/web/dist/client/uhmwpe-backpacks.html": page("<p>15 L</p>"),
+      "apps/web/dist/client/backpacks/uhmwpe.html": page("<p>15 L</p>"),
       "apps/web/dist/client/bags/b.html": page(`<p>Order ${canary}: 1343 cubic in of room</p>`),
     });
     const run = local(root);
@@ -323,7 +323,7 @@ describe("checkBuiltPagesForCubicInches (every built page, run by `bun run size`
 
   it("refuses a built page that is a link, without reading or printing what it points to", () => {
     const outside = tree({ "elsewhere/notes.html": page("<p>A private note outside the build 1343 cu in</p>") });
-    const root = tree({ "apps/web/dist/client/uhmwpe-backpacks.html": page("<p>15 L</p>") });
+    const root = tree({ "apps/web/dist/client/backpacks/uhmwpe.html": page("<p>15 L</p>") });
     symlinkSync(join(outside, "elsewhere/notes.html"), join(root, "apps/web/dist/client/linked.html"));
     for (const ci of [false, true]) {
       const result = ci ? { ...checkBuiltPagesForCubicInches(root, { ci }), temp: "" } : local(root);
@@ -344,7 +344,7 @@ describe("checkBuiltPagesForCubicInches (every built page, run by `bun run size`
 
   it("refuses a built page over the per-file size cap, unread", () => {
     const root = tree({
-      "apps/web/dist/client/uhmwpe-backpacks.html": page("<p>15 L</p>"),
+      "apps/web/dist/client/backpacks/uhmwpe.html": page("<p>15 L</p>"),
       "apps/web/dist/client/huge.html": page(`<p>${"x".repeat(MAX_FILE_BYTES)}</p>`),
     });
     const result = local(root);

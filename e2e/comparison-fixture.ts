@@ -40,9 +40,7 @@ function comparisonModels(): typeof CATALOGUE.models {
 export async function comparisonFixture(page: Page, path: string, models = comparisonModels()) {
   const { render } = await loadRenderer(fileURLToPath(new URL("../apps/web/", import.meta.url)));
   const props = { models, drawings: {}, references: CATALOGUE.references };
-  const body = render(
-    path === "/backpacks" ? { kind: "backpacks", ...props } : { kind: "listing", ...props, section: CATALOGUE.section },
-  );
+  const body = render({ kind: "backpacks", ...props, uhmwpe: path !== "/backpacks" });
   await page.route(`**${path}*`, async (route) => {
     const response = await route.fetch();
     const html = (await response.text()).replace(/<body>[\s\S]*?(?=<template>|<\/body>)/, () => `<body>${body}`);

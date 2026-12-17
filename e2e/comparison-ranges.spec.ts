@@ -41,7 +41,7 @@ test("at 320 px, endpoint annotations and mixed currencies follow the figures in
     builds: [a, b, { ...b, slug: "test-unpriced", shortName: "Unpriced", listPrice: null }],
   };
   const model2 = { ...other, builds: [{ ...(other.builds[0] as PublicBuild), weightGrams: 801 }] };
-  const path = "/uhmwpe-backpacks";
+  const path = "/backpacks/uhmwpe";
   await page.setViewportSize({ width: 320, height: 900 });
   await comparisonFixture(page, path, [model, model2]);
   await gotoReady(page, path);
@@ -76,8 +76,8 @@ test("the comparison table keeps the deciding grams in lowercase on a wide scree
   page,
 }) => {
   await page.setViewportSize({ width: 1000, height: 900 });
-  await comparisonFixture(page, "/uhmwpe-backpacks");
-  await gotoReady(page, "/uhmwpe-backpacks");
+  await comparisonFixture(page, "/backpacks/uhmwpe");
+  await gotoReady(page, "/backpacks/uhmwpe");
   await page.getByRole("button", { name: "Imperial", exact: true }).click();
   const note = page.locator("#table tr[data-model=fold] .u-i").getByText("(520 g each)", { exact: true });
   await expect(note).toBeVisible();
