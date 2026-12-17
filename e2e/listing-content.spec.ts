@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { bagLayout, drawingViews } from "../apps/web/src/drawing-scale.ts";
 import { DRAWINGS, SCALED_VIEWS } from "../apps/web/src/drawings.ts";
+import { fabricGrid } from "../apps/web/src/fabric-grid.ts";
 import { CATALOGUE } from "../apps/web/test/fixtures.ts";
 import { bagPageFixture, comparisonFixture } from "./comparison-fixture.ts";
 import { exportedDrawingSets } from "./drawing-catalogue.ts";
@@ -221,8 +222,34 @@ test("a card's spec grid has two columns on a phone and no empty cell at any wid
 test("the fabric cards fill each row evenly: up to four in one row on a desktop, two a row from 520 px", {
   tag: "@once",
 }, async ({ page }) => {
-  for (const path of [LISTING, "/backpacks/uhmwpe", "/backpacks"]) {
+  // The live listings, then counts no listing has yet, built on one listing with the classes the build would give them.
+  for (const [path, count] of [
+    [LISTING, undefined],
+    ["/backpacks/uhmwpe", undefined],
+    ["/backpacks", undefined],
+    [LISTING, 5],
+    [LISTING, 6],
+    [LISTING, 7],
+  ] as const) {
     await page.goto(path);
+    if (count) {
+      const classes = fabricGrid(count);
+      await page.locator(".fabric-grid").evaluate(
+        (grid, { gridClass, cardClasses }) => {
+          const first = grid.firstElementChild;
+          if (!first) throw new Error("no fabric card");
+          grid.replaceChildren(
+            ...cardClasses.map((cardClass) => {
+              const card = first.cloneNode(true) as Element;
+              card.setAttribute("class", cardClass);
+              return card;
+            }),
+          );
+          grid.setAttribute("class", gridClass);
+        },
+        { gridClass: classes.grid, cardClasses: Array.from({ length: count }, (_, i) => classes.card(i)) },
+      );
+    }
     for (const width of [800, 1280, 1600]) {
       await page.setViewportSize({ width, height: 900 });
       const rows = await page.locator(".fabric-grid").evaluate((grid) => {
@@ -238,11 +265,18 @@ test("the fabric cards fill each row evenly: up to four in one row on a desktop,
           unequal: Math.max(...cards.map((box) => box.width)) - Math.min(...cards.map((box) => box.width)),
         }));
       });
-      const count = rows.reduce((sum, row) => sum + row.cards, 0);
-      const perRow = width < 1100 ? 2 : count <= 4 ? count : 3;
-      const name = `${path} at ${width} px`;
-      expect.soft(rows.map((row) => row.cards).slice(0, -1), name).toEqual(rows.slice(0, -1).map(() => perRow));
-      expect.soft(rows.at(-1)?.cards, name).toBeLessThanOrEqual(perRow);
+      const cards = rows.reduce((sum, row) => sum + row.cards, 0);
+      const perRow = width < 1100 ? 2 : cards <= 4 ? cards : 3;
+      const split = Array.from({ length: Math.ceil(cards / perRow) }, (_, row) =>
+        Math.min(perRow, cards - row * perRow),
+      );
+      const name = `${path}${count ? ` with ${count} cards` : ""} at ${width} px`;
+      expect
+        .soft(
+          rows.map((row) => row.cards),
+          name,
+        )
+        .toEqual(split);
       expect.soft(Math.max(...rows.map((row) => Math.abs(row.uncovered))), `${name}: no empty track`).toBeLessThan(1.5);
       expect.soft(Math.max(...rows.map((row) => row.unequal)), `${name}: equal widths in a row`).toBeLessThan(1.5);
     }

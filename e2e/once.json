@@ -1088,8 +1088,8 @@
     "file": "listing-content.spec.ts",
     "title": "the fabric cards fill each row evenly: up to four in one row on a desktop, two a row from 520 px",
     "tag": "once",
-    "reason": "Sets 800, 1280 and 1600 px viewports itself on the three backpack listings. The colour scheme changes no card widths or wrapping.",
-    "proof": "Run 17 Dec 2026 on origin/main: /uhmwpe-backpacks and /backpacks/uhmwpe at 1280 and 1600 px put two cards on the first row and leave 551 px of it empty, failing desktop-light."
+    "reason": "Sets 800, 1280 and 1600 px viewports itself on the three backpack listings, and on grids of 5, 6 and 7 cards built with the build's classes. The colour scheme changes no card widths or wrapping.",
+    "proof": "Run 17 Dec 2026 on origin/main: /uhmwpe-backpacks and /backpacks/uhmwpe at 1280 and 1600 px put two cards on the first row and leave 551 px of it empty. Without the rule for two cards on a last row of three, the 5-card grid leaves 367 px empty at 1280 and 1600 px. Both fail desktop-light."
   },
   {
     "file": "listing-content.spec.ts",
@@ -1622,6 +1622,13 @@
     "tag": "once",
     "reason": "Sets desktop viewports: 1280 and 1350 px on /uhmwpe-backpacks, where the introduction is on screen at the cut and its layout shifts are measured, and 1280 px on /backpacks/uhmwpe and /backpacks, which check only that it is hidden at the cut and shown while the cards arrive. The colour scheme changes no line breaks or visibility.",
     "proof": "Run 17 Dec 2026: without the fabric introduction in the partial-page rule, it shows at the cut on all three listings and its words shift on /uhmwpe-backpacks at 1280 and 1350 px; without the hidden span after it, it stays hidden on /uhmwpe-backpacks while the cards arrive. Each fails desktop-light."
+  },
+  {
+    "file": "page-in-pieces.spec.ts",
+    "title": "the fabric cards painted while the rest of the grid arrives stay in place",
+    "tag": "once",
+    "reason": "Sets a 1280 × 1150 desktop viewport, where the fabric grid has three columns and its cards are in view. The colour scheme changes no columns.",
+    "proof": "Run 17 Dec 2026 on da684d5e (a wrapping flex row): the third card's arrival moves the second card left, a layout shift of 0.029, failing desktop-light."
   },
   {
     "file": "page-in-pieces.spec.ts",
