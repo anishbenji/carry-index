@@ -374,7 +374,11 @@ a[href^="https:" i]:not([href="https://carryjournal.com" i]):not([href^="https:/
   margin-left: 0.2em;
   font-size: 0.9em;
 }
-.notes sup span,
+/* The hub links to /sources. A generated prefix names each link without adding searchable or copyable text. */
+.notes sup a[href^="/"]::before {
+  content: "source ";
+}
+.notes sup a[href^="/"]::before,
 .sr-only,
 .skip:not(:focus) {
   position: absolute;

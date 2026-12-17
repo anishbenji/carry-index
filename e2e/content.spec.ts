@@ -277,6 +277,11 @@ test("the fabric notes nav links to every sheet in order, and the hub's sources 
     "/fabrics/compare",
     "/glossary",
   ]);
+  // Hidden text in each citation pollutes find-in-page and copied passages.
+  const citations = page.locator("main sup");
+  await expect(citations.first()).toHaveText("1,2");
+  for (const text of await citations.allTextContents()) expect(text).toMatch(/^\d+(,\d+)*$/);
+  await expect(citations.first().getByRole("link").first()).toHaveAccessibleName("source 1");
   const refs = await page.locator("main sup a").evaluateAll((links) => links.map((a) => a.getAttribute("href")));
   expect(refs.length).toBeGreaterThan(0);
   for (const href of refs) expect(href).toMatch(/^\/sources#src-\d+$/);
