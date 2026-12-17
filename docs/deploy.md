@@ -91,7 +91,22 @@ push CI keep their existing jobs and cancellation rules.
 
 Runs on every push to `main`, once a day at 04:17 UTC (so `/performance` stays current, decision #17), and by hand
 (**Actions → deploy-public → Run workflow**, on `main`). A push or a daily run whose build already is the live site
-deploys nothing (see "When nothing changed" below). Five jobs:
+deploys nothing (see "When nothing changed" below).
+
+**Waiting for CI.** Both `deploy` and `triggers` run `node packages/deploy/src/wait-for-ci.ts` after the artifact
+download, before any Cloudflare step. Each attempt checks for one successful `ci.yml` **push** run on `main`
+for the exact `GITHUB_SHA`. A pull request check cannot qualify. Scheduled runs, manual runs and re-runs can use
+a completed push run, even if it finished before the deploy started. Only the wait step in each job receives
+`GH_TOKEN` from the job token, with `actions: read` for the lookup.
+
+The script polls every 15 seconds for up to 15 minutes. Of the 20 main push runs through `73c2d902`, the 17
+successful runs took 3m01s to 5m26s from creation to final update. The limit leaves room for queueing and slower
+checks. Each request has at most 30 seconds and the step stops after 16 minutes. A missing or unfinished run
+at the deadline, an API error, an ambiguous result or any conclusion except success stops the job. This includes
+CI cancelled by a newer push, before the stale commit check can run. Check the push run in Actions. Once CI
+passes, re-run the failed job if the commit is still the tip of `main`. Otherwise check the newer push.
+
+The workflow has five jobs.
 
 1. **`build`** has no environment and no credentials. It installs with `--ignore-scripts` and runs
    `bun run build`. The build's Vite config writes a build-graph report beside the output folder
@@ -104,7 +119,7 @@ deploys nothing (see "When nothing changed" below). Five jobs:
 2. **`deploy`** needs `build` and runs only when the ref is `main`, in the environment `public-production`. It
    checks out the same commit, installs with `--ignore-scripts`, downloads `public-site` into the run temp folder
    (the folder and its report side by side; the download fails if the artifact's digest does not match what was
-   uploaded), compares the build with the live site (`id: compare`, skipped on manual runs), then reads the tip of
+   uploaded), waits for CI, compares the build with the live site (`id: compare`, skipped on manual runs), then reads the tip of
    `main` with `git ls-remote`. An unreadable, empty or malformed tip, or a malformed run commit ID, fails the step.
    A valid tip that differs from the run's commit sets `stale=true` and skips the gate and live size check. At the
    tip, the gate step (`id: deploy`) runs unless the comparison said "same". The job uses the artifact built by
@@ -715,6 +730,55 @@ first use with no branch rule.
 Scheduled workflows run only from the default branch, and GitHub turns them off in a public repository after 60
 days with no activity; re-enable it on the Actions tab if that happens.
 
+## Rolling the public Worker back by hand
+
+**Owner only. This procedure has not been exercised yet.** Use an authenticated Wrangler sign-in to the
+Cloudflare account that owns `carry-journal`, with permission to deploy it. Run these commands from the repo
+root with the pinned Wrangler (4.168.0). Keep the output private. Disable `deploy-public` in Actions and
+wait for any running or queued deploys to finish before changing traffic. A new run could put the bad build back.
+
+1. Record the current version and list the last ten deployments.
+
+   ```sh
+   ./node_modules/.bin/wrangler deployments status --name carry-journal
+   ./node_modules/.bin/wrangler deployments list --name carry-journal
+   ```
+
+2. Under `Version(s)`, take the UUID beside `(100%)` for the last known good deployment. Match it to the
+   `gate: version … is live and shows the expected bindings` line in that release's successful `deploy-public`
+   log and note the commit SHA. Use the version UUID, never the deployment ID or tag. Replace the placeholder
+   below and check the version's tag and bindings. Stop if the target is uncertain, an unexpected binding
+   appears or the active deployment changed.
+
+   ```sh
+   version_id='<verified version UUID>'
+   ./node_modules/.bin/wrangler versions view "$version_id" --name carry-journal
+   ./node_modules/.bin/wrangler deployments status --name carry-journal
+   ```
+
+3. The first command below sends all traffic to that existing version immediately. Confirm the status shows
+   that UUID alone at 100%. Check the routes, custom domains and script settings in Cloudflare, including
+   preview URLs off. A version rollback leaves these settings in place.
+
+   ```sh
+   ./node_modules/.bin/wrangler versions deploy --name carry-journal --version-id "$version_id" --percentage 100
+   ./node_modules/.bin/wrangler deployments status --name carry-journal
+   ```
+
+4. In a clean checkout of **the restored release's commit**, build its pages and run the live checks with
+   Chrome available. Check each command succeeds. A mismatch means the rollback is still unconfirmed.
+
+   ```sh
+   bun install --frozen-lockfile --ignore-scripts
+   bun run build
+   node packages/checks/src/cli/live-size.ts apps/web/dist/client
+   bun run photo-check
+   bun run lighthouse --warn-speed-budgets live --base-url https://carryjournal.com --built apps/web/dist/client
+   ```
+
+Keep deploys disabled until a fix or revert is ready. Re-enable the workflow just before merging the correction
+and confirm the new push passes CI and deploys.
+
 ## When a deploy fails
 
 The gate prints one line per problem, naming a rule and where it applies (never a file's contents or a
@@ -780,7 +844,7 @@ so it makes no release: run the workflow by hand with **apply_triggers** off ins
 | `deployment-changed: "carry-journal"`, then `another deployment was made while the rollback target was checked; not rolling back over it` | The gate was about to roll back, but someone deployed in the meantime; their deployment wins | Check what is active in the dashboard and whether it is clean, then re-run |
 | `could not read the active deployment; not rolling back` or `could not re-read the active deployment; not rolling back` | One of the two single reads before a rollback failed (`live-api-error`, with the reply's HTTP status when there was one); nothing was rolled back | Check the live Worker in the dashboard now, as in the row above |
 | `wrangler rollback to … exited with 0`, then `rollback confirmed: version … is live and shows the expected bindings` | The promoted version showed a binding that its checked version did not (a change after promotion). The gate went back to the verified previous version | Nothing is wrong live. Remove the extra binding in the dashboard, then re-run |
-| `live-after-rollback`, with `no verified previous version to return to` or `the live Worker still does not match after the rollback` | The live Worker is wrong and the gate could not fix it: there was no previous version (the first deploy), the previous one is not clean itself, or the rollback did not take: after the rollback, the previous version was not the active one alone at 100% with clean settings within the confirmation's reads (5 while converging, at most 7 in all). The lines before `live-after-rollback` give each problem found, `live-api-error` ones with the reply's HTTP status (N5b) | Act now: roll back by hand to the last good version in the dashboard, or remove the extra binding; then re-run |
+| `live-after-rollback`, with `no verified previous version to return to` or `the live Worker still does not match after the rollback` | The live Worker is wrong and the gate could not fix it: there was no previous version (the first deploy), the previous one is not clean itself, or the rollback did not take: after the rollback, the previous version was not the active one alone at 100% with clean settings within the confirmation's reads (5 while converging, at most 7 in all). The lines before `live-after-rollback` give each problem found, `live-api-error` ones with the reply's HTTP status (N5b) | [Roll back to the last good version](#rolling-the-public-worker-back-by-hand) now, or remove the extra binding and re-run |
 | `could not read the active deployment; workers.dev was not changed` (triggers job) | The deployments API failed before the triggers deploy (`live-api-error`, with its status) | As `live-api-error` above. Nothing changed |
 | `live-version-not-sole: "carry-journal"`, then `the active deployment is not one version at 100%; workers.dev was not changed. Run deploy-public first, then apply_triggers` (triggers job) | The active deployment splits traffic between versions (a gradual deployment made in the dashboard), so there is no single sealed build to turn workers.dev on for. Nothing changed | Run `deploy-public` (it promotes this build to 100%), then **apply_triggers** on the same commit |
 | `live-version-untagged: "carry-journal"`, then `version … has no workers/tag, so it was not uploaded by deploy-public (a dashboard placeholder?); workers.dev was not changed` (triggers job) | The live version carries no tag, so the gate did not upload it: usually the dashboard placeholder, because **apply_triggers** ran before the first deploy, or a version uploaded by hand. Never upload a version by hand: only `deploy-public` uploads, so that every live version passed the gate. Nothing changed | Run `deploy-public` first, then **apply_triggers** on the same commit (setup step 4) |
@@ -795,10 +859,11 @@ so it makes no release: run the workflow by hand with **apply_triggers** off ins
 
 The gate changes the live Worker only by promoting a version it has just checked, or by rolling back to a
 previous version it has checked; an API error never leads to a change. Every API read stops after 60 seconds
-(30 for the reply, 30 for its body) and every Wrangler run after 10 minutes. The deploy job's 97-minute limit
-covers its worst case, the compare step's seven reads (420 seconds), then the rollback path: four Wrangler runs (dry run, upload, promote, rollback), the single
+(30 for the reply, 30 for its body) and every Wrangler run after 10 minutes. The deploy and triggers jobs each reserve
+16 minutes for the CI wait. The deploy job's 116-minute limit also covers the compare step's seven reads (420 seconds), then the rollback path: four Wrangler runs (dry run, upload, promote, rollback), the single
 reads, the confirmations with their retries, and up to 7 reads after each of the two writes (626 seconds each at
-worst), about 4,810 seconds (80 minutes), then the live size check's 4 minutes, plus five minutes for setup. The triggers job's 45-minute limit covers its worst case with one active
+worst), about 4,810 seconds (80 minutes), then 4 minutes for live sizes, 3 for photos and 5 for setup.
+The triggers job's 61-minute limit also covers its worst case with one active
 version: about 1,584 seconds of reads and `wrangler triggers deploy`, two more single reads for S5-5 (the live
 version's tag and the compare-and-swap read, 120 seconds) and the 10-minute dry run, about 2,304 seconds
 (38 minutes), plus five minutes for setup. T10 computes both sums from the gate's limits and fails if a job's
