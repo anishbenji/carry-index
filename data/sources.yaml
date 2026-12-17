@@ -2360,3 +2360,149 @@ tenax-nomads-nation:
   publisher: Nomads Nation
   archived: null
   last_ok: '2026-12-17'
+able-carry-daybreaker-2-options:
+  url: https://ablecarry.com/products/daybreaker-2.js
+  kind: maker-page
+  publisher: Able Carry
+  archived: null
+  last_ok: '2026-12-16'
+able-carry-daybreaker-2-x-pac-black:
+  url: https://ablecarry.com/products/daybreaker-2-x-pac-black
+  kind: maker-page
+  publisher: Able Carry
+  archived: null
+  last_ok: '2026-12-16'
+able-carry-daybreaker-2-x-pac-coyote-brown:
+  url: https://ablecarry.com/products/daybreaker-2-x-pac-coyote-brown
+  kind: maker-page
+  publisher: Able Carry
+  archived: null
+  last_ok: '2026-12-16'
+able-carry-daybreaker-2-x-pac-olive-green:
+  url: https://ablecarry.com/products/daybreaker-2-x-pac-olive-green
+  kind: maker-page
+  publisher: Able Carry
+  archived: null
+  last_ok: '2026-12-16'
+able-carry-daybreaker-2:
+  url: https://ablecarry.com/products/daybreaker-2
+  kind: maker-page
+  publisher: Able Carry
+  archived: null
+  last_ok: '2026-12-16'
+daybreaker-2-veganderlust:
+  url: https://veganderlust.com/able-carry-daybreaker-2-review/
+  kind: review
+  publisher: Veganderlust
+  title: Honest Able Carry Daybreaker 2 Review
+  published: '2024-08-18'
+  relays_maker_info: false
+  archived: null
+  last_ok: '2026-12-17'
+  opened_by: Page opened through Firecrawl on 17 Dec 2026; the reviewer received the X-Pac VX21 pack free
+able-carry-max-edc-options:
+  url: https://ablecarry.com/products/max-edc.js
+  kind: maker-page
+  publisher: Able Carry
+  archived: null
+  last_ok: '2026-12-16'
+able-carry-max-edc-tarmac-black-v:
+  url: https://ablecarry.com/products/max-edc-tarmac-black-v
+  kind: maker-page
+  publisher: Able Carry
+  archived: null
+  last_ok: '2026-12-16'
+able-carry-max-edc-desert-brown:
+  url: https://ablecarry.com/products/max-edc-desert-brown
+  kind: maker-page
+  publisher: Able Carry
+  archived: null
+  last_ok: '2026-12-16'
+able-carry-max-edc-ocean-blue:
+  url: https://ablecarry.com/products/max-edc-ocean-blue
+  kind: maker-page
+  publisher: Able Carry
+  archived: null
+  last_ok: '2026-12-16'
+able-carry-max-edc-earthgreen:
+  url: https://ablecarry.com/products/max-edc-earthgreen
+  kind: maker-page
+  publisher: Able Carry
+  archived: https://web.archive.org/web/20261212222103/https://ablecarry.com/products/max-edc-earthgreen
+  last_ok: null
+able-carry-max-edc:
+  url: https://ablecarry.com/products/max-edc
+  kind: maker-page
+  publisher: Able Carry
+  archived: null
+  last_ok: '2026-12-16'
+max-edc-pack-hacker:
+  url: https://www.packhacker.com/travel-gear/able-carry/max-edc/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-17'
+dsptch-daypack-x-pac-x10:
+  url: https://www.dsptch.com/products/daypack-navy-cotton-x-pac-x10
+  kind: maker-page
+  publisher: DSPTCH
+  archived: null
+  last_ok: '2026-12-16'
+dsptch-daypack-x-pac-x50-tactical:
+  url: https://www.dsptch.com/products/daypack-rnd-edition-x-pac-x50-tactical-light-army
+  kind: maker-page
+  publisher: DSPTCH
+  archived: null
+  last_ok: '2026-12-16'
+x-pac-x50-tactical:
+  url: https://www.x-pac.com/product/x50-tactical/
+  kind: maker-page
+  publisher: Dimension-Polyant
+  archived: null
+  last_ok: '2026-12-16'
+matador-18l-personal-item-travel-pack:
+  url: https://www.matadorequipment.com/products/18l-personal-item-travel-pack-garnet
+  kind: maker-page
+  publisher: Matador
+  archived: null
+  last_ok: '2026-12-16'
+matador-18l-personal-item-travel-pack-black:
+  url: https://www.matadorequipment.com/products/18l-personal-item-travel-pack
+  kind: maker-page
+  publisher: Matador
+  archived: null
+  last_ok: '2026-12-16'
+matador-18l-personal-item-travel-pack-juniper:
+  url: https://www.matadorequipment.com/products/18l-personal-item-travel-pack-juniper
+  kind: maker-page
+  publisher: Matador
+  archived: null
+  last_ok: '2026-12-16'
+matador-x-pack-hacker-refraction-pro-packable-backpack:
+  url: https://www.matadorequipment.com/products/matador-x-pack-hacker
+  kind: maker-page
+  publisher: Matador
+  archived: null
+  last_ok: '2026-12-16'
+refraction-pro-pack-hacker-collab:
+  url: https://www.packhacker.com/travel-gear/matador/refraction-pro-packable-backpack/
+  kind: maker-other
+  publisher: Pack Hacker (collaboration partner)
+  title: Matador ReFraction Pro Packable Backpack (Collab)
+  published: '2025-10-21'
+  relays_maker_info: true
+  archived: null
+  last_ok: '2026-12-17'
+  opened_by: Page opened through Firecrawl on 17 Dec 2026
+rework-gear-toshi-pack-20l-v2:
+  url: https://reworkgear.com/products/toshi-pack-20l-v2
+  kind: maker-page
+  publisher: Rework Gear
+  archived: null
+  last_ok: '2026-12-16'
+rework-gear-toshi-pack-20l-v2-x-pac-black:
+  url: https://reworkgear.com/variants/55773160145188.js
+  kind: maker-page
+  publisher: Rework Gear
+  archived: null
+  last_ok: '2026-12-16'
