@@ -150,6 +150,24 @@ async function expectBackAt(page: Page, left: { id: string; top: number }): Prom
   expect(await page.evaluate(() => (window as unknown as { shifts: number[] }).shifts)).toEqual([]);
 }
 
+test("Back from a backpack keeps the reader's place in a shared volume range", async ({ page }) => {
+  await open(page, 390, 844, "/backpacks?volume=20-24");
+  const count = page.locator("[data-count]");
+  await expect(count).toHaveText(/^\d+ of \d+ backpacks/);
+  await readTo(page, 8);
+  const left = await place(page);
+  expect(left.id).toMatch(/^bag-/);
+  await page.locator(`#${left.id} a.card-link`).evaluate((link: HTMLElement) => link.click());
+  await page.waitForURL("**/bags/**");
+  const ran = controlsRun(page);
+  await page.goBack();
+  await ran;
+  await expect(count).toHaveText(/^\d+ of \d+ backpacks/);
+  await expectBackAt(page, left);
+  await expect(page.locator("#volume-from")).toHaveValue("20");
+  await expect(page.locator("#volume-to")).toHaveValue("24");
+});
+
 const ways = {
   reading: (page: Page) => readTo(page, 15),
   "a unit switch": async (page: Page) => {
