@@ -1462,7 +1462,7 @@ export async function checkLiveBuild(
       signal?.throwIfAborted();
       if (error instanceof IncompleteResponseError) {
         return {
-          line: `lighthouse: ${url} answered HTTP ${error.status} but the body was incomplete: ${redactUrls(error.message)}`,
+          line: `lighthouse: ${safeUrl(url, siteDir)} answered HTTP ${error.status} but the body was incomplete: ${redactUrls(error.message)}`,
           reason: error.status === 200 ? unverified : wrongStatus,
         };
       }
@@ -1512,9 +1512,11 @@ export async function liveBuildProblems(...args: Parameters<typeof checkLiveBuil
   return (await checkLiveBuild(...args)).problems;
 }
 
+const ROBOTS_UNVERIFIED = "robots.txt could not be verified";
+
 /** The per-file diagnostics identify verified byte differences. A missing body or header proves no such difference. */
 export function receivedBodyFailure(runs: readonly RunMetrics[]): string {
-  if (runs.some((run) => run.robotsTxt.status === null)) return "Lighthouse got no response for robots.txt";
+  if (runs.some((run) => run.robotsTxt.status === null)) return ROBOTS_UNVERIFIED;
   return "Lighthouse could not verify the responses against the build";
 }
 
@@ -1586,9 +1588,9 @@ export function receivedBodyProblems(
       }
     }
     if ("problem" in robots) found.add(robots.problem);
+    else if (run.robotsTxt.status === null) found.add(`lighthouse: ${ROBOTS_UNVERIFIED}`);
     else if (run.robotsTxt.status !== 200) {
-      const answered = run.robotsTxt.status === null ? "no response" : `HTTP ${run.robotsTxt.status}`;
-      found.add(`lighthouse: a run's SEO score read a robots.txt that answered ${answered}, not 200`);
+      found.add(`lighthouse: a run's SEO score read a robots.txt that answered HTTP ${run.robotsTxt.status}, not 200`);
     } else if (run.robotsTxt.sha256 === null) {
       found.add("lighthouse: a run's SEO score read a robots.txt whose body could not be verified");
     } else if (run.robotsTxt.sha256 !== robots.sha256) {

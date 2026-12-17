@@ -74,6 +74,7 @@ import lighthouseConfig, {
 } from "../src/lighthouse-config.ts";
 import type { LiveEncoding, RawResponse } from "../src/live-size.ts";
 import {
+  IncompleteResponseError,
   LIVE_FRESH_WINDOW_MS,
   LIVE_REQUEST_TIMEOUT_MS,
   LIVE_RETRY_DELAY_MS,
@@ -1532,6 +1533,16 @@ describe("liveBuildProblems", () => {
     expect(asked.some((address) => address.includes("?"))).toBe(false);
   });
 
+  it("fetches a versioned drawing but omits its query from a stalled-body error", async () => {
+    const url = `${LIVE}${DRAWING}?v=${hash(drawingBody).slice(0, 6)}`;
+    const fetch = vi.fn().mockRejectedValue(new IncompleteResponseError(200, new Error("timed out")));
+    const result = await checkLiveBuild(builtSiteWithDrawing(), LIVE, fetch, [{ url }], undefined, undefined, [], []);
+    expect(fetch).toHaveBeenCalledExactlyOnceWith(url, "br");
+    expect(result.problems).toEqual([
+      `lighthouse: ${LIVE}${DRAWING} answered HTTP 200 but the body was incomplete: timed out`,
+    ]);
+  });
+
   it.each([
     [200, "a file could not be verified"],
     [503, "a request returned an unexpected HTTP status"],
@@ -2345,15 +2356,13 @@ describe("receivedBodyProblems", () => {
     expect(carried(["noarchive"])).toEqual([changed]);
   });
 
-  it("reports no response when only Lighthouse's robots.txt request timed out", () => {
+  it("reports an unverifiable robots.txt when Lighthouse recorded a null status", () => {
     const dir = built();
     const run = bagRun(dir);
     run.robotsTxt = { status: null, sha256: null };
     const runs = [bagRun(dir), run, bagRun(dir)];
-    expect(receivedBodyProblems(dir, ORIGIN, runs)).toEqual([
-      "lighthouse: a run's SEO score read a robots.txt that answered no response, not 200",
-    ]);
-    expect(receivedBodyFailure(runs)).toBe("Lighthouse got no response for robots.txt");
+    expect(receivedBodyFailure(runs)).toBe("robots.txt could not be verified");
+    expect(receivedBodyProblems(dir, ORIGIN, runs)).toEqual(["lighthouse: robots.txt could not be verified"]);
   });
 
   it("does not claim a mismatch when robots.txt has no digest", () => {
@@ -2379,7 +2388,7 @@ describe("receivedBodyProblems", () => {
     unfetched.robotsTxt = { status: null, sha256: null };
     expect(receivedBodyProblems(dir, ORIGIN, [missing, unfetched])).toEqual([
       "lighthouse: a run's SEO score read a robots.txt that answered HTTP 404, not 200",
-      "lighthouse: a run's SEO score read a robots.txt that answered no response, not 200",
+      "lighthouse: robots.txt could not be verified",
     ]);
     rmSync(join(dir, "robots.txt"));
     expect(receivedBodyProblems(dir, ORIGIN, [bagRun(dir)])).toEqual([

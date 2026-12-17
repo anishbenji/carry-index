@@ -508,7 +508,7 @@ try {
         const baseBodyProblems = receivedBodyProblems(baseBuilt, baseOrigin, baseCompareAll, basePhotos);
         for (const problem of [...prBodyProblems, ...baseBodyProblems]) console.error(printable(problem));
         if (prBodyProblems.length > 0 || baseBodyProblems.length > 0) {
-          throw new Error("a comparison run received a response that is not its build's file");
+          throw new Error(receivedBodyFailure([...prCompareAll, ...baseCompareAll]));
         }
         if (remainingMs() <= 0) throw new Error("comparison timed out after 15 minutes");
 
