@@ -58,7 +58,7 @@ On 23 Oct 2026, DP's FAQ and X4 article gave no key to its style codes [^10][^14
 
 And the exceptions, which is why I wouldn't lean on the pattern too hard [^6][^20][^27][^28][^29][^30]:
 
-- X11 has a 10 oz cotton-duck face, not 110D.
+- X11 has a 10 oz [cotton-duck](/fabrics/canvas) face [^6].
 - X51 is 500D one way and 1000D the other. RX36 is 300 by 600D.
 - On LS styles the number is the backer's denier.
 - UVX40's "40" matches its 40% Ultra-PE content.

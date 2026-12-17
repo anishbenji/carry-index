@@ -12,7 +12,7 @@ Thanks to u/strandedvariable for the r/ManyBaggers series on [Nylon](https://www
 
 An independent fact-check on 23 Oct 2026 compared every number and claim on this page with its cited source. Report: `factcheck/hub-compare-glossary.md`. Every WRONG, UNSUPPORTED, UNSOURCED, MISCITED and ARITHMETIC row was fixed, and most PARTLY rows; the few minor PARTLY rows left as written are listed in the project doc.
 
-## Sources (67, numbered as on the page)
+## Sources (73, numbered as on the page)
 
 1. [Pratt Textile Resource Library — Wovens](https://textileresearchlab.pratt.edu/construction/wovens)
 2. [CottonWorks (Cotton Incorporated) — Basic woven fabric designs](https://cottonworks.com/learning-hub/weaving/basic-woven-fabric-designs/) — modified 21 Apr 2025
@@ -81,3 +81,9 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 65. [Challenge Outdoor — Hybrid collection](https://www.challengesailcloth.com/hybrid-collection-outdoor) — undated
 66. [Challenge Outdoor — EPLX collection](https://www.challengesailcloth.com/eplx-collection-door) — undated
 67. [Challenge Outdoor — Sustainability](https://www.challenge-outdoor.com/sustainability) — undated
+68. [Cotton Incorporated, Textile Yarns](https://cottonworks.com/wp-content/uploads/2017/11/Textile_Yarns.pdf)
+69. [National Bureau of Standards, numbered cotton duck specification](https://nvlpubs.nist.gov/nistpubs/Legacy/circ/nbscircular136.pdf)
+70. [XM Textiles, Canvas-320 technical sheet](https://tytextiles.com/upload/file/1597032771.pdf)
+71. [US Department of Commerce, CS28-46, table 2](https://nvlpubs.nist.gov/nistpubs/Legacy/CS/cs28-46.pdf)
+72. [Dharma Trading Co., Cotton Duck 10oz](https://www.dharmatrading.com/collections/heavy-weight-cottons-canvas/products/cotton-duck-10oz)
+73. [Halley Stevensons, waxed cotton care](https://halleystevensons.co.uk/how-to-care-for-waxed-cotto/)

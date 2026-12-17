@@ -20,7 +20,7 @@ Thanks to u/strandedvariable for the r/ManyBaggers series on [Nylon](https://www
 
 An independent fact-check on 23 Oct 2026 compared every number and claim on this page with its cited source. Report: `factcheck/hub-compare-glossary.md`. Every WRONG, UNSUPPORTED, UNSOURCED, MISCITED and ARITHMETIC row was fixed, and most PARTLY rows; the few minor PARTLY rows left as written are listed in the project doc.
 
-## Sources (57, numbered as on the page)
+## Sources (59, numbered as on the page)
 
 1. [X-Pac — UX10](https://www.x-pac.com/product/ux10/) — dated 20 May 2026
 2. [X-Pac — UX20 sT](https://www.x-pac.com/product/ux20-st/) — dated 20 May 2026
@@ -79,3 +79,5 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 55. [The Inertia — A new, game-changing fabric is set to hit the outdoors market](https://www.theinertia.com/gear/game-changing-fabric-outdoors-market-recyclable/) — 18 Jan 2024
 56. [Garage Grown Gear — Is ALUULA's new Graflyte the ultralight fabric of the future?](https://garagegrowngear.com/blogs/gear-gab/aluula-graflyte-weaving-a-new-future-for-ultralight-fabric) — 18 Dec 2024
 57. [ALUULA — Investor presentation (p. 13)](https://aluula.com/wp-content/uploads/2024/06/Investor-Deck-2024-May-2024.pdf) — May 2024
+58. [Halley Stevensons, P400 Alchemy](https://halleystevensons.co.uk/products/original/p400-alchemy/)
+59. [Halley Stevensons, waxed cotton care](https://halleystevensons.co.uk/how-to-care-for-waxed-cotto/)

@@ -36,7 +36,9 @@ Read more: [Graflyte](/fabrics/graflyte).
 
 ## Fibres {#fibre}
 
-Three polymers make almost every bag fabric on this site. Nylon is a polyamide, sold as nylon 6 or nylon 6,6, named for the six carbons in their building blocks [^5]. Polyester in bags is PET, the same plastic as drink bottles and the film in laminates [^6][^7]. UHMWPE is polyethylene with extremely long chains [^8]. Nylon and polyester are melt-spun: melted, pushed through tiny holes and drawn out [^9]. UHMWPE is gel-spun, from a solution [^10].
+Spun yarn uses short fibres (staples) such as cotton. Filament yarn uses continuous strands [^108].
+
+Nylon is a polyamide, sold as nylon 6 or nylon 6,6, named for the six carbons in their building blocks [^5]. Polyester in bags is PET, the same plastic as drink bottles and the film in laminates [^6][^7]. UHMWPE is polyethylene with extremely long chains [^8]. Nylon and polyester are melt-spun: melted, pushed through tiny holes and drawn out [^9]. UHMWPE is gel-spun, from a solution [^10].
 
 | Fibre | Density g/cm³ | Water uptake in normal air | Melts at | Source |
 | --- | ---: | ---: | ---: | --- |
@@ -49,7 +51,7 @@ Water uptake is "moisture regain", measured at about 65% relative humidity. You'
 
 ## Denier {#denier}
 
-The "D" in 420D is denier: the weight in grams of 9,000 metres of yarn. The metric alternative is tex, grams per 1,000 metres, or decitex per 10,000. One tex is nine denier, or ten decitex [^19][^20]. The name comes from the denier, an old French coin [^21][^22]. One secondary source traces the odd 9,000 m to old French and Italian silk counts, which weighed a fixed length of silk in coin-weights [^23].
+In 420D, D stands for denier, grams per 9,000 metres of yarn. The metric alternative is tex, grams per 1,000 metres, or decitex per 10,000. One tex is nine denier, or ten decitex [^19][^20]. The name comes from the denier, an old French coin [^21][^22]. One secondary source traces the odd 9,000 m to old French and Italian silk counts, which weighed a fixed length of silk in coin-weights [^23].
 
 Denier is weight per length, not thickness. A denser fibre packs the same weight into a thinner yarn, so the same denier gives a different thickness in each fibre:
 
@@ -65,7 +67,7 @@ The diameters come from a fibre maker's formula, d = 11.89 × √(denier ÷ dens
 
 Warp yarns run along the roll; weft (or fill) yarns run across it [^25]. How they cross sets stiffness, snagging, tear and abrasion.
 
-- **Plain:** over one, under one. It has the most crossings, so it's stable and resists snagging, but it's stiffer [^26].
+- **Plain:** over one, under one. It has the most crossings, so it's stable and resists snagging, but it's stiffer [^26]. Cotton duck is one example [^109].
 - **Basket:** yarns travel in pairs or groups, which makes it less stable than plain weave [^25][^26]. "Oxford" is usually described as a 2×1 basket, sometimes 2×2, and in bags the word is used loosely [^26][^27].
 - **Ripstop:** a plain weave with a grid of stronger yarns, typically every 5–8 mm. Sometimes the grid is two or three fine yarns woven together instead of one thick one [^28]. Grids can be tighter: Ripstop by the Roll's 210D Robic uses 3 mm [^29]. The raised grid is the first thing to scuff [^30].
 - **Twill:** floats offset from row to row, making diagonal lines [^26].
@@ -84,7 +86,11 @@ Weaves with long floats and fewer crossings wear faster. In one lab study, plain
 
 ## Fabric weight {#weight}
 
-Fabric weight is grams per square metre (g/m², or gsm). US sheets use oz/yd²; one oz/yd² is 33.9 g/m² [^40]. For a plain weave you can estimate it from the construction, using a textile lecturer's formula in its denier form [^41]:
+Fabric weight is grams per square metre (g/m², or gsm). US sheets use oz/yd²; one oz/yd² is 33.9 g/m² [^40].
+
+Duck comes by weight (10 oz/yd²) or number. Lower numbers mean heavier duck [^109].
+
+For plain weave, a textile lecturer gives this formula for estimating weight, here in denier [^41]:
 
 g/m² = \[ warp yarns per cm × warp denier × (1 + warp crimp) + weft yarns per cm × weft denier × (1 + weft crimp) \] ÷ 90
 
@@ -121,6 +127,10 @@ Thermoplastic polyurethane softens with heat, so it can be welded with an iron, 
 ### Silicone
 
 Silicone soaks into the weave instead of sitting on top, doesn't go sticky, and can raise tear strength. Only silicone sticks to silicone, though, so ordinary seam tape and sealers won't work [^53][^54].
+
+### Wax
+
+You can rub fresh wax into creases in cotton canvas [^110].
 
 ### DWR and PFAS
 

@@ -6,6 +6,14 @@ A bag fabric is described by its fibre, yarn and weave, the coatings and layers 
 
 ## Yarn and weave {#yarn}
 
+### Cotton {#g-cotton}
+
+A natural fibre. Its short lengths are called staples [^68].
+
+### Spun yarn, staple yarn {#g-spun}
+
+Short fibres twisted together. Filament yarn uses continuous strands [^68].
+
 ### Warp {#g-warp}
 
 Yarns running lengthwise along the roll [^1].
@@ -45,6 +53,18 @@ Moisture regain is water uptake in normal air, measured at 65% relative humidity
 ### g/m², oz/yd² {#g-gsm}
 
 Fabric weight per area. One oz/yd² is 33.9 g/m² [^7].
+
+### Ounce weight {#g-ounce}
+
+The weight of a square yard of cloth in ounces. The label "10 oz duck" means 10 oz/yd² [^72].
+
+### Canvas {#g-canvas}
+
+A plain-weave cloth that can be cotton or a blend such as polyester and cotton [^69][^70]. See [canvas](/fabrics/canvas).
+
+### Duck {#g-duck}
+
+A tightly woven canvas. In numbered cotton duck, No. 8 is heavier than No. 10 [^69][^71].
 
 ### Plain weave {#g-plain}
 
@@ -115,6 +135,10 @@ Silicone-coated nylon. Only silicone sticks to it [^19].
 ### Hydrolysis {#g-hydrolysis}
 
 Breakdown by water. Ester-type PU is more vulnerable than ether-type; in lab tests on coated fabric it showed as softening, cracking and blistering [^20]. On bags it shows as a sticky, flaking inside [^17].
+
+### Wax finish {#g-wax}
+
+A dressing worked into the cloth. You can renew it where the cotton feels dry [^73].
 
 ### DWR {#g-dwr}
 
