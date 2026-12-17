@@ -303,14 +303,7 @@ export function BackpacksPage(props: {
             />
             <ClassRange label={packableLabel(models)} range={ranges.packable} one={packableBuilds(models) === 1} />
           </p>
-          <section
-            class="chart-wrap"
-            // biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users need to scroll the chart on narrow screens even without JavaScript.
-            tabindex="0"
-            aria-label={props.uhmwpe ? "Weight against volume chart" : "Weight against volume chart for all backpacks"}
-          >
-            <Chart models={models} backpacks uhmwpe={props.uhmwpe} />
-          </section>
+          <Chart models={models} backpacks uhmwpe={props.uhmwpe} />
           <p class="legend">
             <For each={classes}>{(c) => <span class={`lg c-${c}`}>{CLASS_NAMES[c]}</span>}</For>
           </p>

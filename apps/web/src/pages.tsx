@@ -158,7 +158,7 @@ export function SiteLayout(props: {
 const buildFabric = (build: PublicModel["builds"][number]): string => fabricGrade(build) || formatFabric(build.fabric);
 
 export function Chart(props: { models: readonly PublicModel[]; backpacks?: boolean; uhmwpe?: boolean | undefined }) {
-  const { geometry: g, dots, bars, labels, key } = chartLayout(props.models);
+  const { geometry: g, dots, bars, labels } = chartLayout(props.models);
   const { width, left, right, top, bottom } = CHART_SIZE;
   const { height } = g;
   const leaders = labels.flatMap(({ model, leader }) => (leader ? [{ ...leader, model }] : []));
@@ -168,6 +168,7 @@ export function Chart(props: { models: readonly PublicModel[]; backpacks?: boole
   const yGridM = g.yTicks.map((t) => `M${left} ${t.at}h${plotW}`).join("");
   const yGridI = g.yTicksLb.map((t) => `M${left} ${t.at}h${plotW}`).join("");
   const xGrid = g.xTicks.map((t) => `M${t.at} ${top}v${plotH}`).join("");
+  const caption = "Volume and weight of each bag’s lightest version";
   const chart = (
     <svg
       viewBox={`0 0 ${width} ${height}`}
@@ -181,8 +182,9 @@ export function Chart(props: { models: readonly PublicModel[]; backpacks?: boole
       <desc id="chartD">
         One mark per point, volume across and weight up, its shape and colour by kind of pack as the legend below shows
         (structured a filled dot, ultralight a square, packable a ring), with lines of equal grams per litre. Versions
-        of one model share a mark where their volume and weight match. The comparison table has one row per bag. Each
-        bag’s page lists its versions.
+        of one model share a mark where their volume and weight match.{" "}
+        {labels.length ? "The comparison table has one row per bag." : `See the table “${caption}”.`} Each bag’s page
+        lists its versions.
       </desc>
       <path class="grid u-m" d={yGridM} />
       <path class="grid u-i" d={yGridI} />
@@ -270,9 +272,7 @@ export function Chart(props: { models: readonly PublicModel[]; backpacks?: boole
         )}
       </For>
       <For each={leaders}>
-        {(l) => (
-          <line class="leader" x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} data-m={props.backpacks ? l.model : undefined} />
-        )}
+        {(l) => <line class="leader" x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} data-m={l.model} />}
       </For>
       {/* Class by shape as well as colour (WCAG 1.4.1): structured a filled dot, ultralight a square on the same
           centre and size, packable a ring; a model's other builds take the smaller size (`dot-2`). */}
@@ -311,24 +311,51 @@ export function Chart(props: { models: readonly PublicModel[]; backpacks?: boole
       </For>
     </svg>
   );
-  if (!key.length) return chart;
   return (
     <>
-      {chart}
-      <ol>
-        <For each={key}>
-          {(model) => {
-            const build = modelSummary(model).versions[0];
-            return (
-              <li>
-                {chartName(model)}, <Litres l={build.capacityLitres} />,{" "}
-                <Weight g={build.weightGrams} imperial={formatPounds(build.imperialWeight)} />
-                <ConvertedWeight build={build} />
-              </li>
-            );
-          }}
-        </For>
-      </ol>
+      <section
+        class="chart-wrap"
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users need to scroll the chart on narrow screens even without JavaScript.
+        tabindex="0"
+        aria-label={
+          props.backpacks && !props.uhmwpe
+            ? "Weight against volume chart for all backpacks"
+            : "Weight against volume chart"
+        }
+      >
+        {chart}
+      </section>
+      <Show when={!labels.length}>
+        <table>
+          <caption>{caption}</caption>
+          <thead>
+            <tr>
+              <th scope="col">Bag</th>
+              <th scope="col">Volume</th>
+              <th scope="col">Weight</th>
+            </tr>
+          </thead>
+          <tbody>
+            <For each={props.models}>
+              {(model) => {
+                const build = modelSummary(model).versions[0];
+                return (
+                  <tr>
+                    <th scope="row">{chartName(model)}</th>
+                    <td>
+                      <Litres l={build.capacityLitres} />
+                    </td>
+                    <td>
+                      <Weight g={build.weightGrams} imperial={formatPounds(build.imperialWeight)} />
+                      <ConvertedWeight build={build} />
+                    </td>
+                  </tr>
+                );
+              }}
+            </For>
+          </tbody>
+        </table>
+      </Show>
     </>
   );
 }
@@ -753,10 +780,7 @@ export function ListingPage(props: {
           />
           <ClassRange label={packableLabel(models)} range={ranges.packable} one={packableBuilds(models) === 1} />
         </p>
-        {/* biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users need to scroll the chart on narrow screens even without JavaScript. */}
-        <section class="chart-wrap" tabindex="0" aria-label="Weight against volume chart">
-          <Chart models={models} />
-        </section>
+        <Chart models={models} />
         <p class="legend">
           <For each={classes}>{(c) => <span class={`lg c-${c}`}>{CLASS_NAMES[c]}</span>}</For>
         </p>

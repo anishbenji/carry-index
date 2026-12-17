@@ -1,6 +1,6 @@
 import type { PublicModel } from "@cj/schema";
 import { formatCapacity, formatGrams, NNBSP } from "./format.ts";
-import { modelSummary, modelsByLightest } from "./view.ts";
+import { modelSummary } from "./view.ts";
 
 /**
  * The "Weight against volume" chart's geometry, worked out at build time so the page draws it as plain SVG with no
@@ -453,6 +453,19 @@ export function segmentHits(s: Segment, b: Box, pad = LEADER_CLEARANCE): boolean
   return true;
 }
 
+/** In the first line's coordinate system its stroke is a horizontal box. */
+function leadersTouch(a: Segment, b: Segment) {
+  const dx = a.x2 - a.x1,
+    dy = a.y2 - a.y1;
+  const length = Math.hypot(dx, dy);
+  const along = (x: number, y: number) => ((x - a.x1) * dx + (y - a.y1) * dy) / length;
+  const across = (x: number, y: number) => ((y - a.y1) * dx - (x - a.x1) * dy) / length;
+  return segmentHits(
+    { x1: along(b.x1, b.y1), y1: across(b.x1, b.y1), x2: along(b.x2, b.y2), y2: across(b.x2, b.y2) },
+    { x: 0, y: -LEADER_CLEARANCE, w: length, h: 2 * LEADER_CLEARANCE },
+  );
+}
+
 /** Reserve the wider names first, with a stable tie break independent of listing order.
  * Both sets of ray captions need clearance because changing units never moves the bags. */
 export function placeNames(
@@ -460,19 +473,19 @@ export function placeNames(
   dots: readonly Dot[],
   bars: readonly RangeBar[],
   { slots, height }: Pick<ChartGeometry, "slots" | "height">,
-  keyed = false,
 ) {
   const { width, left, right, top, bottom } = CHART_SIZE;
-  const occupied: Box[] = [
-    ...dots.map(({ x, y, r }) => dotBox(x, y, r)),
+  const captions = slots.flatMap((s) => [s.metric, s.imperial].flatMap((r) => (r ? [captionBox(r)] : [])));
+  const dotBoxes = dots.map(({ x, y, r }) => dotBox(x, y, r));
+  const occupied = [
+    ...captions,
+    ...dotBoxes,
     ...bars.map(({ x, y, width, height }) => ({ x, y, w: width, h: height })),
-    ...slots.flatMap((s) => [s.metric, s.imperial].flatMap((r) => (r ? [captionBox(r)] : []))),
   ];
 
   const order = names
     .map((name, index) => ({
       ...name,
-      text: keyed ? String(index + 1) : name.text,
       index,
       nearby: names.filter((n) => Math.hypot(n.dot.x - name.dot.x, n.dot.y - name.dot.y) <= 2 * name.dot.r).length,
     }))
@@ -486,43 +499,57 @@ export function placeNames(
       // Include the halo and leave room for bold capitals in the fallback font.
       const w =
         Math.ceil([...text].reduce((sum, c) => sum + (/[ ilI]/.test(c) ? 5 : /[WMmw]/.test(c) ? 13 : 9.2), 0)) + 6;
-      for (const { x, y, anchor } of candidates(dot, nearby, outward ? names.length : 0)) {
-        const inset = anchor === "middle" ? w / 2 : anchor === "start" ? 3 : w - 3;
-        const box = { x: round1(x - inset), y: round1(y - 15), w, h: 21 };
-        if (
-          box.x <= left ||
-          box.y <= top ||
-          box.x + w >= width - right ||
-          box.y + box.h >= height - bottom ||
-          occupied.some((b) => hit(box, b)) ||
-          boxes.some((b) => hit(box, b)) ||
-          leaders.some((line) => segmentHits(line, box))
-        )
-          continue;
-        const label = { text, x, y, anchor };
-        const leader = leaderLine(dot, label);
-        if (
-          leader &&
-          (boxes.some((b) => segmentHits(leader, b)) ||
-            dots.some(
-              (d) =>
-                (d.x !== dot.x || d.y !== dot.y) &&
-                segmentHits(leader, { x: d.x - d.r, y: d.y - d.r, w: 2 * d.r, h: 2 * d.r }),
-            ))
-        )
-          continue;
-        boxes.push(box);
-        if (leader) leaders.push(leader);
-        return { ...label, model, box, leader };
-      }
+      const obstacles = [...captions, ...dotBoxes.filter((_, i) => dots[i]?.x !== dot.x || dots[i].y !== dot.y)];
+      // Prefer a start within 8 units of the centre. Overlapping marks may need a larger gap.
+      for (const limit of [0.9, 5])
+        for (const { x, y, anchor } of candidates(dot, nearby, outward ? names.length : 0)) {
+          const inset = anchor === "middle" ? w / 2 : anchor === "start" ? 3 : w - 3;
+          const box = { x: round1(x - inset), y: round1(y - 15), w, h: 21 };
+          if (
+            box.x <= left ||
+            box.y <= top ||
+            box.x + w >= width - right ||
+            box.y + box.h >= height - bottom ||
+            occupied.some((b) => hit(box, b)) ||
+            boxes.some((b) => hit(box, b)) ||
+            leaders.some((line) => segmentHits(line, box))
+          )
+            continue;
+          const label = { text, x, y, anchor };
+          const leader = leaderLine(dot, label);
+          if (leader) {
+            // Separate the starts of lines fanning out from the same point.
+            if (outward && Math.abs(y - dot.y) > 22) {
+              const side = x > dot.x ? 1 : -1;
+              const sign = y > dot.y ? 1 : -1;
+              const count = leaders.filter(
+                (l) => Math.abs(l.x1 - dot.x) < 8 && Math.abs(l.y1 - dot.y) < 8 && (l.y1 - dot.y) * sign > 0,
+              ).length;
+              leader.x1 = round1(dot.x + side * (3 - count * 2));
+              leader.y1 = round1(dot.y + sign * 7);
+            }
+            if (obstacles.some((b) => segmentHits(leader, b))) {
+              const dx = leader.x2 - leader.x1,
+                dy = leader.y2 - leader.y1;
+              const len = Math.hypot(dx, dy);
+              if (len <= limit + 1) continue;
+              leader.x1 = round1(leader.x1 + (limit * dx) / len);
+              leader.y1 = round1(leader.y1 + (limit * dy) / len);
+              if (obstacles.some((b) => segmentHits(leader, b))) continue;
+            }
+            if (boxes.some((b) => segmentHits(leader, b)) || leaders.some((line) => leadersTouch(line, leader)))
+              continue;
+          }
+          boxes.push(box);
+          if (leader) leaders.push(leader);
+          return { ...label, model, box, leader };
+        }
       return null;
     };
     const placed: NonNullable<ReturnType<typeof place>>[] = [];
     for (const name of order) {
       const label = place(name);
       if (!label) {
-        // A fully surrounded point may have no safe route out. Its key row still gives its exact coordinates.
-        if (keyed) continue;
         worst = name.index;
         return null;
       }
@@ -530,7 +557,6 @@ export function placeNames(
     }
     return placed;
   };
-  if (keyed) return arrange()?.filter(Boolean) ?? [];
   // A short name can be boxed in by earlier placements. Give the most displaced name first choice
   // on the next pass, retaining the layout with the shortest worst leader.
   let best: ReturnType<typeof arrange> = null;
@@ -573,11 +599,11 @@ function* candidates(dot: Dot, nearby: number, outwardRows: number): Generator<O
   const offsets = (dy: number) => (dy === 0 ? [0] : [-dy, dy]);
   if (nearby > 3) {
     // Fan out from overlapping dots. Leave a gutter wide enough for the outer lines to clear the inner names.
-    const dx = Math.max(outwardRows ? 36 : 18, nearby * 4);
+    const dx = Math.max(outwardRows ? 60 : 18, nearby * 4);
     const sideOut = dot.x < PLOT_CENTRE ? -1 : 1;
     const sides = outwardRows ? [sideOut] : [sideOut, -sideOut];
     for (let row = 0; row <= (outwardRows || nearby); row++) {
-      for (const dy of offsets(row * 30)) {
+      for (const dy of offsets(row * (outwardRows ? 22 : 30))) {
         for (const side of sides)
           yield { x: round1(dot.x + side * dx), y: round1(dot.y + 4 + dy), anchor: side > 0 ? "start" : "end" };
       }
@@ -598,62 +624,47 @@ function* candidates(dot: Dot, nearby: number, outwardRows: number): Generator<O
   }
 }
 
-/** The SVG and its CSS angles must use the same successful layout, even after a retry. */
+/** The SVG and its CSS angles must use the same geometry. */
 export function chartLayout(models: readonly PublicModel[]) {
   const point = (build: PublicModel["builds"][number]) => ({ x: build.capacityLitres, y: build.weightGrams });
   const points = chartPoints(models);
   const { top, bottom } = CHART_SIZE;
   const initialHeight = Math.max(CHART_SIZE.height, top + bottom + 18 * models.length);
-  const marksAt = (height: number) => {
-    const g = chartGeometry(points, height);
-    // Each model's lightest build gets the full dot; its other builds a smaller, lighter one, one per point (v29).
-    // Dots and range bars carry the model's build class (`c-<class>`), which the stylesheet colours.
-    const dots = models.flatMap((model) => {
-      const versions = modelSummary(model).versions;
-      const [first, ...other] = versions;
-      return modelDots(point(first), other.map(point), g).map((dot) => {
-        const v = versions
-          .filter((b) => g.x(b.capacityLitres) === dot.x && g.y(b.weightGrams) === dot.y)
-          .map((b) => b.slug)
-          .join(" ");
-        return { ...dot, model: model.slug, v, c: model.buildClass };
-      });
+  const g = chartGeometry(points, initialHeight);
+  // Each model's lightest build gets the full dot; its other builds a smaller, lighter one, one per point (v29).
+  // Dots and range bars carry the model's build class (`c-<class>`), which the stylesheet colours.
+  const dots = models.flatMap((model) => {
+    const versions = modelSummary(model).versions;
+    const [first, ...other] = versions;
+    return modelDots(point(first), other.map(point), g).map((dot) => {
+      const v = versions
+        .filter((b) => g.x(b.capacityLitres) === dot.x && g.y(b.weightGrams) === dot.y)
+        .map((b) => b.slug)
+        .join(" ");
+      return { ...dot, model: model.slug, v, c: model.buildClass };
     });
-    const bars = models.flatMap((model) => {
-      const versions = modelSummary(model).versions;
-      return rangeBars([versions.map(point)], g).map((bar) => {
-        const v = [bar.lightestGrams, bar.heaviestGrams]
-          .map((grams) =>
-            versions
-              .filter((b) => b.capacityLitres === bar.litres && b.weightGrams === grams)
-              .map((b) => b.slug)
-              .join(" "),
-          )
-          .join("|");
-        return { ...bar, model: model.slug, v, c: model.buildClass };
-      });
+  });
+  const bars = models.flatMap((model) => {
+    const versions = modelSummary(model).versions;
+    return rangeBars([versions.map(point)], g).map((bar) => {
+      const v = [bar.lightestGrams, bar.heaviestGrams]
+        .map((grams) =>
+          versions
+            .filter((b) => b.capacityLitres === bar.litres && b.weightGrams === grams)
+            .map((b) => b.slug)
+            .join(" "),
+        )
+        .join("|");
+      return { ...bar, model: model.slug, v, c: model.buildClass };
     });
-    return { geometry: g, dots, bars };
-  };
-  const initial = marksAt(initialHeight);
-  const names = (items: readonly PublicModel[], g: ChartGeometry) =>
-    items.map((model) => {
-      const first = modelSummary(model).versions[0];
-      return {
-        model: model.slug,
-        text: chartName(model),
-        dot: { x: g.x(first.capacityLitres), y: g.y(first.weightGrams), r: DOT_R.main },
-      };
-    });
-  for (let attempt = 0; attempt < 4; attempt++) {
-    const marks = attempt === 0 ? initial : marksAt(initialHeight * 2 ** attempt);
-    const { geometry, dots, bars } = marks;
-    const labels = placeNames(names(models, geometry), dots, bars, geometry);
-    if (labels) return { ...marks, labels, key: [] };
-  }
-  // Extra height cannot separate a horizontal row of overlapping dots or fit a name wider than the plot.
-  const key = modelsByLightest(models);
-  const { geometry, dots, bars } = initial;
-  const labels = placeNames(names(key, geometry), dots, bars, geometry, true);
-  return { ...initial, labels: labels ?? [], key };
+  });
+  const names = models.map((model) => {
+    const first = modelSummary(model).versions[0];
+    return {
+      model: model.slug,
+      text: chartName(model),
+      dot: { x: g.x(first.capacityLitres), y: g.y(first.weightGrams), r: DOT_R.main },
+    };
+  });
+  return { geometry: g, dots, bars, labels: placeNames(names, dots, bars, g) ?? [] };
 }

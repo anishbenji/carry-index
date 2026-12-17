@@ -184,31 +184,6 @@ describe("chartLayout near distinct dots", () => {
     expectClearLeaders(layout);
   });
 
-  it("keeps a surrounded point in the key without sending a line through its neighbours", () => {
-    const models = bags([
-      [24, 1100],
-      [24.3, 1100],
-      [23.7, 1100],
-      [24, 1130],
-      [24, 1070],
-      [15, 400],
-      [45, 2300],
-    ]);
-    const layout = chartLayout(models.map((model) => ({ ...model, name: "Wide ".repeat(30) + model.name })));
-    expect(layout.key.map((m) => m.slug)).toEqual([
-      "pack-5",
-      "pack-4",
-      "pack-0",
-      "pack-1",
-      "pack-2",
-      "pack-3",
-      "pack-6",
-    ]);
-    expect(layout.labels.some((l) => l.model === "pack-0")).toBe(false);
-    for (const label of layout.labels) expect(layout.key[Number(label.text) - 1]?.slug).toBe(label.model);
-    expectClearLeaders(layout);
-  });
-
   it("starts and ends leaders clear of even the closest neighbouring dot", () => {
     const layout = chartLayout(
       bags([

@@ -20,6 +20,7 @@ import { edgeBytes, usesUnits } from "../build/site.ts";
 import { bootSnippetsOverBudget, staticSite } from "../build/static-site.ts";
 import { bagStylesheet, buildSwitchCss } from "../src/build-switch.ts";
 import { cardHrefs } from "../src/Card.tsx";
+import type { Segment } from "../src/chart.ts";
 import {
   CHART_SIZE,
   captionBox,
@@ -30,6 +31,7 @@ import {
   hit,
   IMPERIAL_FROM_SLOT,
   IMPERIAL_RATES,
+  segmentHits,
 } from "../src/chart.ts";
 import { pagePath } from "../src/content-routes.ts";
 import { drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
@@ -194,6 +196,10 @@ function checkChartLabels(models: PublicModel[]) {
   const { left, width, right, top, bottom } = CHART_SIZE;
   expect(chartLayout(models.toReversed()).labels.reverse()).toEqual(labels);
   expect(labels.map((l) => l.text)).toEqual(models.map(chartName));
+  const straddles = (a: Segment, b: Segment) => {
+    const side = (x: number, y: number) => (x - a.x1) * (a.y2 - a.y1) - (y - a.y1) * (a.x2 - a.x1);
+    return side(b.x1, b.y1) * side(b.x2, b.y2) < 0;
+  };
   const detached: string[] = [];
   for (const { box, text, model, leader } of labels) {
     const distance = (x: number, y: number) =>
@@ -216,8 +222,13 @@ function checkChartLabels(models: PublicModel[]) {
     for (const slot of geometry.slots) {
       for (const ray of [slot.metric, slot.imperial]) {
         if (ray) expect(hit(box, captionBox(ray)), text).toBe(false);
+        if (ray && leader) expect(segmentHits(leader, captionBox(ray)), text).toBe(false);
       }
     }
+    if (leader)
+      for (const other of labels) {
+        if (other.leader) expect(straddles(leader, other.leader) && straddles(other.leader, leader), text).toBe(false);
+      }
     const main = dots.find((d) => d.model === model);
     if (!main) throw new Error(`Missing dot for ${text}`);
     if (
@@ -231,6 +242,16 @@ function checkChartLabels(models: PublicModel[]) {
 
 it("keeps real backpack names clear of other labels and dots and connected to their own dots", () => {
   checkChartLabels(sharedSheet(realCatalogue()).backpacks);
+});
+
+it("keeps full chart names on the published sling and UHMWPE listings", () => {
+  const catalogue = realCatalogue();
+  checkChartLabels(catalogue.models.filter((m) => m.category === "sling" && m.builds.length > 0));
+  checkChartLabels(
+    sharedSheet(catalogue)
+      .backpacks.map((m) => ({ ...m, builds: m.builds.filter((b) => b.fabric === "uhmwpe") }))
+      .filter((m) => m.builds.length > 0),
+  );
 });
 
 it("charts the real Almond Oak Travel Backpack V2 under its maker's name and keeps its own name elsewhere", () => {

@@ -479,6 +479,7 @@ for (const route of [LISTING, "/backpacks", "/backpacks/uhmwpe"]) {
             gap(x, y) > 16 &&
             !leaders.some(
               (l) =>
+                l.dataset.m === label.dataset.m &&
                 Math.hypot(l.x1.baseVal.value - x, l.y1.baseVal.value - y) <= 8 &&
                 gap(l.x2.baseVal.value, l.y2.baseVal.value) <= 10,
             )
