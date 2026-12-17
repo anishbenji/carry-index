@@ -17,8 +17,9 @@ const count = Number(process.env.LARGE_LIST_COUNT);
 // at least one synthetic copy so the copied drawings are built too: a real catalogue that large leaves its last
 // backpacks out.
 const real = catalogue.models.filter(({ category, builds }) => category === "backpack" && builds.length > 0);
-const published = real.slice(0, count - 1);
-const left = new Set(real.slice(count - 1).map(({ slug }) => slug));
+// Both routes need the requested count, including after the catalogue adds other fabrics.
+const published = real.filter((m) => m.builds.some((b) => b.fabric === "uhmwpe")).slice(0, count - 1);
+const left = new Set(real.filter((m) => !published.includes(m)).map(({ slug }) => slug));
 catalogue.models = catalogue.models.filter(({ slug }) => !left.has(slug));
 catalogue.listing = catalogue.listing.filter(({ slug }) => !left.has(slug));
 for (let n = published.length + 1; n <= count; n++) {

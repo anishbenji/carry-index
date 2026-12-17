@@ -3,13 +3,21 @@
  */
 import { LARGE, laterCards, waitingView } from "./later-off.ts";
 import type { State } from "./listing-rules.ts";
-import { compare, format, parse, passes, plan, read, SORT, volumeLabel } from "./listing-rules.ts";
+import { compare, format, makerId, parse, passes, plan, read, SORT, volumeLabel } from "./listing-rules.ts";
 
-const KEYS = ["fabric", "style", "carry", "volume"] as const;
-type Key = (typeof KEYS)[number];
-type Chosen = Record<Key, readonly string[]> & { type?: string };
+const COMMON = ["fabric", "style", "carry", "volume"] as const;
+const PACK_KEYS = ["maker", "build", ...COMMON] as const;
+type Key = (typeof PACK_KEYS)[number];
+type Chosen = Record<Key, readonly string[]> & { type: string };
 
-const LEGENDS: Readonly<Record<Key, string>> = { fabric: "Fabric", style: "Style", carry: "Carry", volume: "Volume" };
+const LEGENDS: Readonly<Record<Key, string>> = {
+  maker: "Maker",
+  build: "Kind of pack",
+  fabric: "Fabric",
+  style: "Style",
+  carry: "Carry",
+  volume: "Volume",
+};
 
 /** The sorts offered; a link can ask for any key of `SORT`, and the others are offered while one does. */
 const WEIGHT_ASC = ["weight-asc", "Weight: lightest first"] as const;
@@ -20,6 +28,7 @@ const SORTS: readonly (readonly [string, string])[] = [
   ["capacity-asc", "Volume: smallest first"],
   ["capacity-desc", "Volume: largest first"],
   ["price-asc", "Price: lowest first"],
+  ["fabric-asc", "Fabric: A to Z"],
   ["gpl-asc", "Grams per litre: lowest first"],
 ];
 const LINK_SORTS = new Set(["price-asc", "gpl-asc"]);
@@ -51,6 +60,8 @@ function chosenIn(search: string): { chosen: Chosen; sort: string } {
   return {
     chosen: {
       type: query.get("type") ?? "",
+      maker: of("maker"),
+      build: of("build"),
       fabric: of("fabric"),
       style: of("style"),
       carry: of("carry"),
@@ -62,7 +73,7 @@ function chosenIn(search: string): { chosen: Chosen; sort: string } {
 
 const stateOf = (chosen: Chosen, sort: string): State | undefined =>
   // `read`, not `parse`, whose length limit is for links: this one is longer than the link it came from.
-  read(`?${KEYS.map((key) => `${key}=${chosen[key].join()}`).join("&")}&sort=${sort}`, chosen.type);
+  read(`?${PACK_KEYS.map((key) => `${key}=${chosen[key].join()}`).join("&")}&sort=${sort}`, chosen.type);
 
 /**
  * Wires the directory. A large list's page leaves some cards out (`later-cards.ts`); all that deals with them is under
@@ -80,6 +91,19 @@ export function initDirectory(doc: Document): void {
   if (!view || !list || !openButton || !applyButton || !panel || !count) return;
 
   const backpacks = list.dataset.facetList === "backpacks";
+  const packControls = backpacks && !panel.hasAttribute("data-combined");
+  const typeField = panel.querySelector<HTMLSelectElement>("#cj-type");
+  const types = list.dataset.types?.split(" ") ?? [];
+  const fragment = types.some((t) => view.location.hash === `#type=${t}`) ? view.location.hash : "";
+  const KEYS = packControls ? PACK_KEYS : COMMON;
+  const makers: Record<string, string> | null = backpacks
+    ? Object.fromEntries((JSON.parse(panel.dataset.makers ?? "[]") as string[]).map((name) => [makerId(name), name]))
+    : null;
+  const readLink = () => {
+    const state = parse(view.location.search, types, fragment, packControls ? makers : null);
+    if (state?.o === "fabric-asc" && !panel.hasAttribute("data-fabrics")) state.o = "";
+    return chosenIn(state ? format(state) : "");
+  };
   const sorts = backpacks ? [WEIGHT_ASC, ...SORTS.filter((option) => option !== WEIGHT_ASC)] : SORTS;
   const comparison = new Map<string, HTMLElement>();
   if (backpacks) {
@@ -110,12 +134,9 @@ export function initDirectory(doc: Document): void {
     rows.map((row) => row.versions.map((version) => !st || passes(st, version.tokens, version.vol)));
   const matching = (chosen: Chosen): number => passing(stateOf(chosen, "")).filter((m) => m.includes(true)).length;
 
-  const typeField = panel.querySelector<HTMLSelectElement>("#cj-type");
-  const types = list.dataset.types?.split(" ") ?? [];
-  const fragment = types.some((t) => view.location.hash === `#type=${t}`) ? view.location.hash : "";
-  const valid = parse(view.location.search, types, fragment);
-  const linked = chosenIn(valid ? format(valid) : "");
-  let chosen: Chosen = { fabric: [], style: [], carry: [], volume: [] };
+  const linked = readLink();
+  const empty = chosenIn("").chosen;
+  let chosen = empty;
   let sort = "";
   let markedFilter = "";
 
@@ -149,7 +170,10 @@ export function initDirectory(doc: Document): void {
     const p = plan(
       passing(st).map((m, i) => ({
         m,
-        o: (SORT[sort] ?? []).map((name) => rows[i]?.el.dataset[name]).find(Boolean),
+        o:
+          makers && sort === "maker-asc"
+            ? makers[rows[i]?.versions[0]?.tokens.split(" ")[0]?.slice(1) ?? ""]
+            : (SORT[sort] ?? []).map((name) => rows[i]?.el.dataset[name]).find(Boolean),
       })),
       st ?? { g: [], v: [], o: "" },
     );
@@ -158,7 +182,7 @@ export function initDirectory(doc: Document): void {
       const pages = later.pages;
       const id = pages.wanted.id;
       if (id && rows.some((row, i) => row.el.id === id && p.hide[i])) {
-        chosen = { fabric: [], style: [], carry: [], volume: [] };
+        chosen = empty;
         clearFields();
         pages.wanted.cleared = true;
         commit();
@@ -253,6 +277,7 @@ export function initDirectory(doc: Document): void {
   let typed = false;
   const message = (text = ""): void => {
     error.textContent = text;
+    if (text) paint?.();
     for (const input of [from, to]) {
       if (text) input.setAttribute("aria-invalid", "true");
       else input.removeAttribute("aria-invalid");
@@ -264,8 +289,8 @@ export function initDirectory(doc: Document): void {
     message();
   };
   let paint: (() => void) | undefined;
-  const change = (): void => {
-    if (LARGE) later?.pages?.reset();
+  const change = (keepTarget = false): void => {
+    if (LARGE) later?.pages?.reset(keepTarget);
     if (!(LARGE && waiting?.waits())) commit();
     paint?.();
   };
@@ -280,7 +305,10 @@ export function initDirectory(doc: Document): void {
       return;
     }
     message();
-    if (!from.value && !to.value && !typed) return;
+    if (!from.value && !to.value && !typed) {
+      paint?.();
+      return;
+    }
     typed = !!(from.value || to.value);
     chosen = { ...chosen, volume: typed ? [`${from.value || 0}-${to.value}`] : [] };
     change();
@@ -359,7 +387,13 @@ export function initDirectory(doc: Document): void {
     const select = doc.createElement("select");
     select.id = "cj-sort";
     for (const [value, text] of sorts) {
-      if (LINK_SORTS.has(value) && value !== linked.sort) continue;
+      if (value === "fabric-asc" && (!backpacks || !panel.hasAttribute("data-fabrics"))) continue;
+      if (
+        LINK_SORTS.has(value) &&
+        value !== linked.sort &&
+        !(packControls && (value === "gpl-asc" || panel.hasAttribute("data-priced")))
+      )
+        continue;
       // The directory's default order and its explicit maker sort share an option.
       const option = doc.createElement("option");
       option.value = value === "" && (backpacks || linked.sort === "maker-asc") ? "maker-asc" : value;
@@ -371,7 +405,17 @@ export function initDirectory(doc: Document): void {
       change();
     });
     field.append(name, select);
+    const reset = doc.createElement("button");
+    reset.type = "button";
+    reset.textContent = "Reset filters";
+    reset.addEventListener("click", () => {
+      chosen = empty;
+      clearFields();
+      change(true);
+      (groups.find((group) => group.key === "maker")?.pills.find(({ pill }) => !pill.hidden)?.pill ?? select).focus();
+    });
     panel.append(...groups.map(({ box }) => box), field);
+    if (packControls) field.append(reset);
     if (LARGE && !counted)
       addGroups = () => {
         const added = KEYS.filter((key) => key !== "volume").map(groupOf);
@@ -380,6 +424,7 @@ export function initDirectory(doc: Document): void {
       };
 
     return () => {
+      reset.hidden = !error.textContent && !KEYS.some((key) => chosen[key].length);
       for (const { key, box, pills } of groups) {
         const all = matching({ ...chosen, [key]: [] });
         const found = pills.map(({ value }) => matching({ ...chosen, [key]: [value] }));
@@ -387,7 +432,8 @@ export function initDirectory(doc: Document): void {
         const useful = found.filter((n) => n > 0).length > 1 && found.some((n) => n > 0 && n < all);
         pills.forEach(({ value, pill }, i) => {
           const pressed = chosen[key].includes(value) && !(key === "volume" && typed);
-          if (!LARGE || counted) pill.textContent = `${label(key, value)} (${found[i]})`;
+          if (!LARGE || counted)
+            pill.textContent = `${key === "maker" ? makers?.[value] : label(key, value)} (${found[i]})`;
           pill.setAttribute("aria-pressed", String(pressed));
           if (LARGE && !counted) return;
           pill.hidden = !pressed && !(useful && found[i] !== 0);
@@ -452,13 +498,13 @@ export function initDirectory(doc: Document): void {
   const top = linked.chosen.type && anchor && onScreen(anchor) ? anchor.getBoundingClientRect().top : undefined;
   bar.hidden = false;
   bar.dataset.ready = "";
-  if (typeField) typeField.value = linked.chosen.type ?? "";
+  if (typeField) typeField.value = linked.chosen.type;
   if (linked.chosen.type) {
     restore();
     commit();
     if (top !== undefined && anchor?.getClientRects().length)
       view.scrollBy({ top: anchor.getBoundingClientRect().top - top, behavior: "instant" });
-  } else if (valid) swap(true);
+  } else if (stateOf(linked.chosen, linked.sort)) swap(true);
 
   if (LARGE && later) {
     const draw = (): void => {
@@ -525,8 +571,7 @@ export function initDirectory(doc: Document): void {
       };
       swap(false);
       later.pages.start(update, () => {
-        const state = parse(view.location.search);
-        ({ chosen, sort } = chosenIn(state ? format(state) : ""));
+        ({ chosen, sort } = readLink());
         clearFields();
         update();
       });

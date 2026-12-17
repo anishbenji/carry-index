@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { checkBackpacksPage } from "../build/backpack-size.ts";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { GRAMS_PER_POUND } from "../src/chart.ts";
-import { combinedListings } from "../src/directory.ts";
+import { combinedListings, filterModels, makerLabels } from "../src/directory.ts";
 import { Chart } from "../src/pages.tsx";
 import { applyUnits } from "../src/scripts/controls-dom.ts";
 import { initDirectory } from "../src/scripts/directory-dom.ts";
@@ -50,6 +50,127 @@ afterEach(() => {
 });
 
 describe("backpack listing", () => {
+  const packs: PublicModel[] = [
+    { ...models[0], brand: "Able Carry", collab: "Carryology", buildClass: "structured" },
+    {
+      ...models[1],
+      brand: "ALPAKA",
+      buildClass: "packable",
+      builds: models[1].builds.map((b) => ({ ...b, gramsPerLitre: 25 })),
+    },
+  ];
+  it("offers sorts for comparable prices and different fabric labels", () => {
+    const mount = (bags: PublicModel[]) => {
+      const dispose = render(() => <BackpacksPage models={bags} drawings={{}} />, document.body);
+      initDirectory(document);
+      document.querySelector<HTMLButtonElement>("[data-facets-open]")?.click();
+      return dispose;
+    };
+    const options = () => [...document.querySelectorAll<HTMLOptionElement>("#cj-sort option")].map((o) => o.value);
+    const dispose = mount([
+      {
+        ...(packs[0] as PublicModel),
+        builds: [{ ...build, weightGrams: 300, listPrice: { currency: "USD", amount: 500 } }],
+      },
+      {
+        ...models[1],
+        builds: [{ ...build, weightGrams: 600, shellFabrics: [{ style: "ALUULA Graflyte", family: "ALUULA" }] }],
+      },
+    ]);
+    expect(options()).toEqual(expect.arrayContaining(["price-asc", "fabric-asc", "gpl-asc"]));
+    const select = document.querySelector<HTMLSelectElement>("#cj-sort");
+    if (!select) throw Error();
+    for (const value of ["price-asc", "weight-asc", "fabric-asc"]) {
+      select.value = value;
+      select.dispatchEvent(new Event("change"));
+      expect(document.querySelector(".card")?.id).toBe(value === "weight-asc" ? "bag-mixed" : "bag-other");
+    }
+    dispose();
+    history.replaceState(null, "", "/backpacks");
+    const close = mount([{ ...base, builds: [{ ...build, listPrice: null }] }]);
+    expect(options()).not.toContain("price-asc");
+    expect(options()).not.toContain("fabric-asc");
+    expect(options()).toContain("gpl-asc");
+    close();
+  });
+  it("sorts single-version cards by primary maker and volume with multiple makers and kinds selected", () => {
+    const bags = [
+      {
+        ...models[0],
+        brand: "Zulu",
+        collab: "Able Carry",
+        buildClass: "structured" as const,
+        builds: [{ ...build, capacityLitres: 30, weightGrams: 400 }],
+      },
+      { ...models[1], brand: "Bravo", buildClass: "packable" as const },
+    ];
+    const query = "?maker=able-carry,bravo&build=structured,packable&sort=maker-asc";
+    history.replaceState(null, "", `/backpacks${query}`);
+    const dispose = render(() => <BackpacksPage models={bags} drawings={{}} />, document.body);
+    initDirectory(document);
+    document.querySelector<HTMLButtonElement>("[data-facets-apply]")?.click();
+    const shown = () => [...document.querySelectorAll(".card:not([hidden])")].map((el) => el.id);
+    expect(shown()).toEqual(["bag-other", "bag-mixed"]);
+    expect(location.search).toBe("?maker=able-carry,bravo&build=packable,structured&sort=maker-asc");
+    const select = document.querySelector<HTMLSelectElement>("#cj-sort");
+    if (!select) throw Error();
+    select.value = "capacity-desc";
+    select.dispatchEvent(new Event("change"));
+    expect(shown()).toEqual(["bag-mixed", "bag-other"]);
+    dispose();
+  });
+  it("pins maker links and rejects ambiguous or unusable names", () => {
+    expect(makerLabels(packs)).toEqual({ "able-carry": "Able Carry", carryology: "Carryology", alpaka: "ALPAKA" });
+    for (const brand of ["Able-Carry", "!!!", "a".repeat(41)])
+      expect(() => makerLabels([...packs, { ...base, brand }])).toThrow();
+  });
+  it("matches collaborators and kinds across groups, and resets fields without losing sort", () => {
+    const query = "?maker=carryology,alpaka,stale&build=structured,unknown&sort=gpl-asc";
+    history.replaceState(null, "", `/backpacks${query}`);
+    const dispose = render(() => <BackpacksPage models={packs} drawings={{}} />, document.body);
+    initDirectory(document);
+    const click = (selector: string) => document.querySelector<HTMLButtonElement>(selector)?.click();
+    click("[data-facets-apply]");
+    expect(location.search).toBe("?maker=alpaka,carryology&build=structured&sort=gpl-asc");
+    const shown = () =>
+      [...document.querySelectorAll<HTMLElement>(".card:not([hidden])")].map((el) => el.dataset.model);
+    expect(shown()).toEqual(["mixed"]);
+    expect(shown()).toEqual(filterModels(packs, query).map((m) => m.slug));
+    expect([...document.querySelectorAll(".facets legend")].map((el) => el.textContent)).toEqual(
+      expect.arrayContaining(["Maker", "Kind of pack"]),
+    );
+    const button = (text: string) =>
+      [...document.querySelectorAll<HTMLButtonElement>(".facets button")].find((b) => b.textContent?.startsWith(text));
+    expect(button("ALPAKA (0)")?.getAttribute("aria-pressed")).toBe("true");
+    button("Carryology")?.click();
+    expect(button("Structured (0)")?.hidden).toBe(false);
+    button("Structured")?.click();
+    expect(shown()).toEqual(["other"]);
+    const from = document.querySelector<HTMLInputElement>("#volume-from");
+    if (!from) throw Error();
+    from.value = "1000";
+    from.dispatchEvent(new Event("change"));
+    expect(from.getAttribute("aria-invalid")).toBe("true");
+    button("Reset filters")?.click();
+    expect([from.value, from.hasAttribute("aria-invalid"), location.search]).toEqual(["", false, "?sort=gpl-asc"]);
+    expect(shown()).toEqual(["other", "mixed"]);
+    expect(document.activeElement).toBe(button("Able Carry"));
+    dispose();
+  });
+  it("resets a range matching every bag and focuses Sort when Maker is redundant", () => {
+    history.replaceState(null, "", "/backpacks?volume=0-99");
+    const dispose = render(() => <BackpacksPage models={models} drawings={{}} />, document.body);
+    initDirectory(document);
+    document.querySelector<HTMLButtonElement>("[data-facets-apply]")?.click();
+    const reset = [...document.querySelectorAll<HTMLButtonElement>(".facets button")].find(
+      (b) => b.textContent === "Reset filters",
+    );
+    expect(reset?.hidden).toBe(false);
+    reset?.click();
+    expect(document.activeElement?.id).toBe("cj-sort");
+    expect(location.search).toBe("");
+    dispose();
+  });
   it.each([
     ["ULTRA 200X", "/bags?fabric=ultra"],
     ["ALUULA Graflyte", "/fabrics/graflyte#fabric-bags"],
@@ -447,5 +568,32 @@ it.each(["crossbody", "sling"])("omits Type and ignores %s when the alias has no
   expect(document.querySelector("[data-count]")?.textContent).toBe("1 bag");
   expect(document.querySelectorAll(".card:not([hidden])")).toHaveLength(1);
   expect(document.querySelector("[data-facets-apply]")?.classList.contains("off")).toBe(true);
+  dispose();
+});
+
+it("keeps Type and maker order on combined listings without the backpack-only controls", () => {
+  const members: PublicModel[] = [
+    { ...models[0], category: "sling", brand: "Zulu" },
+    { ...models[1], category: "crossbody", brand: "Alpha" },
+  ];
+  const group = combinedListings(members)[0];
+  if (!group) throw new Error("missing listing");
+  history.replaceState(null, "", "/slings?maker=alpha&build=structured&sort=fabric-asc#type=sling");
+  const dispose = render(() => <BackpacksPage group={group} models={members} drawings={{}} />, document.body);
+  initDirectory(document);
+  expect(location.search).toBe("?type=sling");
+  expect(document.querySelector(".card:not([hidden])")?.id).toBe("bag-mixed");
+  document.querySelector<HTMLButtonElement>("[data-facets-open]")?.click();
+  const panel = document.querySelector("#facets");
+  expect(panel?.textContent).not.toMatch(/Kind of pack|Reset filters|Price:|Fabric: A|Grams per litre:/);
+  expect([...document.querySelectorAll("#facets legend")].map((el) => el.textContent)).not.toContain("Maker");
+  const type = document.querySelector<HTMLSelectElement>("#cj-type");
+  const sort = document.querySelector<HTMLSelectElement>("#cj-sort");
+  if (!type || !sort) throw new Error("missing controls");
+  type.value = "";
+  type.dispatchEvent(new Event("change"));
+  sort.value = "maker-asc";
+  sort.dispatchEvent(new Event("change"));
+  expect([...document.querySelectorAll(".card:not([hidden])")].map((el) => el.id)).toEqual(["bag-other", "bag-mixed"]);
   dispose();
 });

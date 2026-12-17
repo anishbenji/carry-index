@@ -3,7 +3,7 @@ import { For, Show } from "solid-js";
 import { Card, LaterCard } from "./Card.tsx";
 import { FacetControls } from "./Controls.tsx";
 import { COMPARE_FABRICS_PATH, FABRICS_PATH } from "./content-routes.ts";
-import { TYPE_SECTIONS, volumePills } from "./directory.ts";
+import { makerLabels, TYPE_SECTIONS, volumePills } from "./directory.ts";
 import type { DrawingScales } from "./drawing-scale.ts";
 import { bagPxPerMm, drawingScales, listingSet } from "./drawing-scale.ts";
 import type { DrawingSet } from "./drawings.ts";
@@ -11,6 +11,7 @@ import { fabricGrid } from "./fabric-grid.ts";
 import {
   BUILD_CLASSES,
   CLASS_NAMES,
+  cardKeys,
   classRanges,
   fabricCardUsage,
   formatPriceRange,
@@ -241,7 +242,13 @@ export function BackpacksPage(props: {
           Specs and reviews
         </h2>
         <Show when={models.length > 0}>
-          <FacetControls types={types} volumes={volumePills(models)} />
+          <FacetControls
+            types={types}
+            volumes={volumePills(models)}
+            makers={makerLabels(models)}
+            priced={!props.group && priced}
+            fabrics={!props.group && new Set(models.map((m) => cardKeys(m).fabricSort)).size > 1}
+          />
         </Show>
         <p class="dir-count">
           <span role="status" data-count>

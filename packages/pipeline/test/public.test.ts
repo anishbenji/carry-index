@@ -1896,6 +1896,10 @@ describe("readPublicExport reads data/ and drawings/ only through the guarded re
 
 const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "able-carry/able-carry-core-sling-plus": { versions: ["able-carry-core-sling-plus-ultra-200x"] },
+  "able-carry/able-carry-daybreaker-2": {
+    versions: ["able-carry-daybreaker-2-x-pac-vx21", "able-carry-daybreaker-2-x-pac-x42"],
+  },
+  "able-carry/able-carry-max-edc": { versions: ["able-carry-max-edc-x-pac-vx21"] },
   "aer/aer-city-pack-2": { versions: ["city-pack-2-ultra"] },
   "aer/aer-city-pack-pro-2-20l": { versions: ["city-pack-pro-2-ultra-20l"] },
   "aer/aer-city-pack-pro-2-24l": {
@@ -1915,9 +1919,13 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
     versions: ["weigh-lighter-hugger-backpack-30l-weigh-darker"],
     comparison: "hugger-backpack-30l-oatmilk",
   },
+  "dsptch/dsptch-daypack": { versions: ["dsptch-daypack-x-pac-x10", "dsptch-daypack-x-pac-x50-tactical"] },
   "evergoods/evergoods-civic-travel-bag-26l": {
     versions: ["civic-travel-bag-26l-ultra"],
     comparison: "civic-travel-bag-26l",
+  },
+  "matador/matador-18l-personal-item-travel-pack": {
+    versions: ["matador-18l-personal-item-travel-pack-nylon-420d-recycled"],
   },
   "matador/matador-edx": {
     versions: ["matador-x-carryology-edx-ultra-backpack"],
@@ -1934,6 +1942,10 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "mission-workshop/mission-workshop-meridian-ls": { versions: ["meridian-ls-28l-vx21"] },
   "pioneer-carry/pioneer-carry-a4u-sling-2-0": { versions: ["pioneer-carry-a4u-sling-2-0-baby-ballistic-640d"] },
   "rework-gear/rework-toshi-sling-6l-v2": { versions: ["rework-toshi-sling-6l-v2-x-pac-x21"] },
+  "matador/matador-x-pack-hacker-refraction-pro-packable-backpack": {
+    versions: ["matador-x-pack-hacker-refraction-pro-packable-backpack-nylon-100d-recycled"],
+  },
+  "rework-gear/rework-toshi-pack-20l-v2": { versions: ["rework-toshi-pack-20l-v2-x-pac-x21"] },
   "tortuga/tortuga-superlite-backpack": { versions: ["superlite-backpack"] },
   "tortuga/tortuga-superlite-daily": { versions: ["superlite-daily"] },
   "ula-equipment/ula-cicada-22l": {

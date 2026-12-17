@@ -23,6 +23,7 @@ describe("parse and format", () => {
 
   it("round trip every key, every band, a range that is no band, and a sort alone", () => {
     const queries = [
+      "?maker=able-carry,mission-workshop,ula-equipment&build=structured,packable&volume=20-34&sort=fabric-asc",
       ...VOLUME_BANDS.map((band) => `?volume=${band}`),
       ...Object.keys(SORT).map((key) => `?sort=${key}`),
       "?fabric=uhmwpe,x-pac&style=daypack&carry=backpack_straps,hand&volume=0-0,16-23,20-24,50-&sort=weight-desc",

@@ -2,7 +2,7 @@
  * The rules of a shared listing link (ADR-0056): which query values count, which versions match them, and the order.
  * Pure functions over plain data, with no DOM, so every listing reads a link the same way.
  *
- * Link form: `fabric`, `style` and `carry` hold comma-joined lowercase tokens; `volume` holds comma-joined whole-litre
+ * Link form: `type` holds one live type. `maker`, `build`, `fabric`, `style` and `carry` hold comma-joined lowercase tokens; `volume` holds comma-joined whole-litre
  * ranges `lo-hi` or `lo-` (0 to 999, lo ≤ hi, `hi` meaning up to but not including hi + 1); `sort` holds one key of
  * `SORT`. Values within a key match any, keys combine, and a malformed value is dropped without dropping the rest.
  *
@@ -22,12 +22,26 @@ export interface State {
 export const SORT: Readonly<Record<string, readonly string[]>> = {
   "weight-asc": ["weightG"],
   "weight-desc": ["weightMax", "weightG"],
-  "capacity-asc": ["capacityL"],
-  "capacity-desc": ["capacityMax", "capacityL"],
+  "capacity-asc": ["capacityL", "vol"],
+  "capacity-desc": ["capacityMax", "capacityL", "vol"],
   "price-asc": ["price"],
   "gpl-asc": ["gpl"],
   "maker-asc": ["maker"],
+  "fabric-asc": ["fabricSort"],
 };
+
+/** Keep a maker's published ID here if its label changes. */
+const overrides = new Map<string, string>();
+export function makerId(name: string) {
+  const id =
+    overrides.get(name) ??
+    name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
+  if (!id || id.length > 40) throw new Error(`Invalid maker ID for ${name}`);
+  return id;
+}
 
 /** The volume bands offered, as link values in ascending order. */
 export const VOLUME_BANDS = ["0-9", "10-19", "20-24", "25-29", "30-34", "35-45", "46-"] as const;
@@ -44,21 +58,34 @@ export function range(value: string): [number, number] | undefined {
   return [+lo, hi ? +hi + 1 : Number.POSITIVE_INFINITY];
 }
 
+type Makers = Readonly<Record<string, string>> | null;
+
 /** The state a query string holds, or undefined when no key has a valid value. */
-export function parse(search: string, types: readonly string[] = [], fragment = ""): State | undefined {
+export function parse(
+  search: string,
+  types: readonly string[] = [],
+  fragment = "",
+  makers?: Makers,
+): State | undefined {
   const safe = search.length > MAX_SEARCH ? "" : search;
   const type = types.find((value) => fragment === `#type=${value}`) ?? new URLSearchParams(safe).get("type");
-  return read(safe, type && types.includes(type) ? type : "");
+  return read(safe, type && types.includes(type) ? type : "", makers);
 }
 
 /** `parse` without its length limit, for a query this site wrote. */
-export function read(search: string, type = ""): State | undefined {
+export function read(search: string, type = "", makers?: Makers): State | undefined {
   const query = new URLSearchParams(search);
   const values = (key: string): string[] => [...new Set((query.get(key) ?? "").split(","))];
-  const g = ["fabric", "style", "carry"]
+  // A null map disables backpack-only controls on the directory and combined listings.
+  const g = ["maker", "build", "fabric", "style", "carry"]
     .map((key) =>
       values(key)
-        .filter((token) => TOKEN.test(token))
+        .filter(
+          (token) =>
+            TOKEN.test(token) &&
+            (key !== "maker" || makers === undefined || (makers && Object.hasOwn(makers, token))) &&
+            (key !== "build" || (makers !== null && ["structured", "packable", "ultralight"].includes(token))),
+        )
         .map((token) => key.charAt(0) + token),
     )
     .filter((group) => group.length > 0);
@@ -68,13 +95,13 @@ export function read(search: string, type = ""): State | undefined {
     return found ? [found] : [];
   });
   const sort = query.get("sort") ?? "";
-  const o = Object.hasOwn(SORT, sort) ? sort : "";
+  const o = Object.hasOwn(SORT, sort) && (makers !== null || sort !== "fabric-asc") ? sort : "";
   return g.length > 0 || v.length > 0 || o ? { g, v, o } : undefined;
 }
 
 /** The query string for a state; `parse(format(s))` equals `s`. */
 export function format(st: State): string {
-  const keys: Record<string, string> = { t: "type", f: "fabric", s: "style", c: "carry" };
+  const keys: Record<string, string> = { t: "type", m: "maker", b: "build", f: "fabric", s: "style", c: "carry" };
   const parts = [
     ...st.g.map((group) => `${keys[group[0]?.charAt(0) ?? ""]}=${group.map((token) => token.slice(1)).join()}`),
     ...(st.v.length > 0

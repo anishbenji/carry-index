@@ -1,0 +1,257 @@
+model:
+  id: able-carry-daybreaker-2
+  brand: able-carry
+  label: Daybreaker 2 25L
+  family: Daybreaker
+  category: backpack
+  carry_modes: [backpack_straps, hand]
+  use:
+  - edc
+  - outdoor
+  build_class: ultralight
+  drawings:
+  - file: drawings/able-carry-daybreaker-2/sketch/able-carry-daybreaker-2-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/able-carry-daybreaker-2/sketch/able-carry-daybreaker-2-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/able-carry-daybreaker-2/sketch/able-carry-daybreaker-2-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/able-carry-daybreaker-2/sketch/able-carry-daybreaker-2-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: A light, full-size daypack whose main zip runs down one side.
+    basis: ours
+    decided: '2026-12-16'
+    source: able-carry-daybreaker-2-x-pac-black
+variants:
+- id: able-carry-daybreaker-2-x-pac-vx21
+  short_name: X-Pac VX21
+  name: Daybreaker 2 25L X-Pac VX21
+  page: able-carry-daybreaker-2-x-pac-black
+  link:
+    url: https://ablecarry.com/products/daybreaker-2-x-pac-black
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - x-pac-vx21
+    shell_as_written: X-Pac VX21
+    lining: Grey 210-denier ripstop nylon
+  volume_l: 25
+  weight_g: 720
+  dims_cm:
+    h: 50
+    w: 26
+    d: 19
+  units:
+    weight:
+      metric:
+        g: 720
+        from: maker
+      imperial:
+        lb: 1.6
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 50
+        - 26
+        - 19
+        from: maker
+      imperial:
+        in:
+        - 19.7
+        - 10.2
+        - 7.5
+        from: maker
+  price:
+    amount: 188
+    currency: USD
+    seller: able-carry
+  colourways:
+  - name: Black
+    shell: x-pac-vx21
+    page: able-carry-daybreaker-2-x-pac-black
+  - name: Coyote Brown
+    shell: x-pac-vx21
+    page: able-carry-daybreaker-2-x-pac-coyote-brown
+  warranty: Able Carry covers defects in workmanship for life.
+  checks:
+  - date: '2026-12-16'
+    source: able-carry-daybreaker-2-x-pac-black
+    basis: page
+    method: Product specifications and options in the US listing.
+    fields:
+    - name
+    - volume_l
+    - weight_g
+    - dims_cm
+    - fabric.shell
+    - colourways
+    - fabric.lining
+    - warranty
+  - date: '2026-12-16'
+    source: able-carry-daybreaker-2-x-pac-coyote-brown
+    basis: page
+    method: Product specifications and options in the US listing.
+    fields:
+    - name
+    - volume_l
+    - weight_g
+    - dims_cm
+    - fabric.shell
+    - colourways
+    - fabric.lining
+    - warranty
+  - date: '2026-12-16'
+    source: able-carry-daybreaker-2-options
+    basis: page
+    method: US product options and regular prices.
+    fields:
+    - price
+    - colourways
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 1
+        kind: external
+      basis: page
+      source: daybreaker-2-veganderlust
+      read: '2026-12-17'
+      quote: Besides the external water bottle pocket, there’s another one inside.
+    hidden_pocket: null
+    luggage_pass_through: null
+- id: able-carry-daybreaker-2-x-pac-x42
+  short_name: X-Pac X42
+  name: Daybreaker 2 25L X-Pac X42
+  page: able-carry-daybreaker-2-x-pac-olive-green
+  link:
+    url: https://ablecarry.com/products/daybreaker-2-x-pac-olive-green
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - x-pac-x42
+    shell_as_written: X-Pac X42
+    lining: Grey 210-denier ripstop nylon
+  volume_l: 25
+  weight_g: 720
+  dims_cm:
+    h: 50
+    w: 26
+    d: 19
+  units:
+    weight:
+      metric:
+        g: 720
+        from: maker
+      imperial:
+        lb: 1.6
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 50
+        - 26
+        - 19
+        from: maker
+      imperial:
+        in:
+        - 19.7
+        - 10.2
+        - 7.5
+        from: maker
+  price:
+    amount: 188
+    currency: USD
+    seller: able-carry
+  colourways:
+  - name: Olive Green
+    shell: x-pac-x42
+    page: able-carry-daybreaker-2-x-pac-olive-green
+  warranty: Able Carry covers defects in workmanship for life.
+  notes:
+    weight_g: >-
+      720 g is the X42 figure in the Olive Green page's specifications (US store, read 16 Dec 2026). Other figures
+      for X42: the overview on Able Carry's Black and Olive Green pages says "660g (718g for X42)" (read 16 and 17 Dec
+      2026); Pack Hacker's review gives 718 g (1.58 lb) for X42; Veganderlust's review gives 718 g (1.58 lb) for X-Pac.
+      Kept at 720 g until Able Carry settles the conflict.
+  checks:
+  - date: '2026-12-16'
+    source: able-carry-daybreaker-2-x-pac-olive-green
+    basis: page
+    method: Product specifications and options in the US listing.
+    fields:
+    - name
+    - volume_l
+    - weight_g
+    - dims_cm
+    - fabric.shell
+    - colourways
+    - fabric.lining
+    - warranty
+  - date: '2026-12-16'
+    source: able-carry-daybreaker-2-options
+    basis: page
+    method: US product options and regular prices.
+    fields:
+    - price
+    - colourways
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 1
+        kind: external
+      basis: page
+      source: daybreaker-2-veganderlust
+      read: '2026-12-17'
+      quote: Besides the external water bottle pocket, there’s another one inside.
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: able-carry-daybreaker-2-side-zip
+  text: The main zip drops down one side so gear at the base is within reach.
+  scope: design
+  sources:
+  - able-carry-daybreaker-2-x-pac-black
+  - able-carry-daybreaker-2-x-pac-olive-green
+  applies_to: &id001
+  - able-carry-daybreaker-2-x-pac-vx21
+  - able-carry-daybreaker-2-x-pac-x42
+  status: approved
+  checked: Copy approved on 16 Dec 2026.
+claims: []

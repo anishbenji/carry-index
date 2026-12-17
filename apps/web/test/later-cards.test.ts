@@ -66,6 +66,8 @@ describe("cards as data", () => {
         const own = inner.length > 0 ? inner : [card];
         expect(rows[i]?.[0]).toBe(card.getAttribute("data-model"));
         expect(rows[i]?.[1]).toBe(card.getAttribute("data-t"));
+        expect(rows[i]?.[1]).toMatch(/mexample-maker-[a-z] b(structured|packable|ultralight)/);
+        expect(card.getAttribute("data-fabric-sort")).toBeTruthy();
         expect(rows[i]?.[2]).toEqual(
           own.map((el) => [
             el.getAttribute("data-version"),

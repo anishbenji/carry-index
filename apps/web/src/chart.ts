@@ -14,7 +14,19 @@ export const CHART_SIZE = { width: 860, height: 470, left: 62, right: 24, top: 2
  * Chart names that differ from the model's name, by model id. The owner's choice: the chart names no maker, so a
  * generic model name needs its maker here; the page heading, cards and table already show the maker beside it.
  */
-const CHART_NAMES: ReadonlyMap<string, string> = new Map([["almond-oak-25l-v2", "Almond Oak Travel Backpack V2"]]);
+export const CHART_NAMES: ReadonlyMap<string, string> = new Map([
+  ["matador-18l-personal-item-travel-pack", "18L Personal Item"],
+  ["ula-cicada-22l", "Cicada"],
+  ["able-carry-daybreaker-2", "Daybreaker 2"],
+  ["boundary-supply-errant-pro-x-pac-30l", "ERRANT PRO"],
+  ["mission-workshop-meridian-ls", "Meridian LS"],
+  ["alpaka-momentum-backpack", "Momentum"],
+  ["pioneer-carry-panda-pack", "Panda Pack"],
+  ["fyro-tenax-22l", "Tenax"],
+  ["db-weigh-lighter-hugger-30l", "Weigh Lighter Hugger"],
+  ["almond-oak-25l-v2", "Almond Oak Travel Backpack V2"],
+  ["matador-x-pack-hacker-refraction-pro-packable-backpack", "ReFraction Pro"],
+]);
 
 export const chartName = (model: Pick<PublicModel, "slug" | "name">): string =>
   CHART_NAMES.get(model.slug) ?? model.name;
@@ -797,7 +809,6 @@ export function chartLayout(
     });
   });
   const xs = markPositions(marks, [CHART_SIZE.left, CHART_SIZE.width - CHART_SIZE.right], sides);
-  const dots = marks.map((dot, i) => ({ ...dot, x: xs[i] as number }));
   const bars = models.flatMap((model) => {
     const versions = modelSummary(model).versions;
     return rangeBars([versions.map(point)], g).map((bar) => {
@@ -812,10 +823,21 @@ export function chartLayout(
       return { ...bar, model: model.slug, v, c: model.buildClass };
     });
   });
-  const names = models.map((model) => {
-    // A model's first dot is its main one, where it now sits.
-    const { x, y, r } = dots.find((dot) => dot.model === model.slug) as Dot;
-    return { model: model.slug, text: chartName(model), dot: { x, y, r } };
-  });
-  return { geometry: g, dots, bars, labels: placeNames(names, dots, bars, g) ?? [] };
+  const layout = (dots: typeof marks) => {
+    const names = models.map((model) => {
+      // A model's first dot is its main one, where it now sits.
+      const { x, y, r } = dots.find((dot) => dot.model === model.slug) as Dot;
+      // Until D416, pin placement to full-name widths and order, reserving more for longer chart names.
+      const text = chartName(model);
+      return { model: model.slug, text: text.length < model.name.length ? model.name : text, dot: { x, y, r } };
+    });
+    const labels = placeNames(names, dots, bars, g) ?? [];
+    for (const label of labels) label.text = CHART_NAMES.get(label.model) ?? label.text;
+    return { geometry: g, dots, bars, labels };
+  };
+  const split = layout(marks.map((dot, i) => ({ ...dot, x: xs[i] as number })));
+  // Splitting a pair must never cost a name. A complete chart already wins any tie.
+  if (split.labels.length === models.length || marks.every((dot, i) => dot.x === xs[i])) return split;
+  const original = layout(marks);
+  return original.labels.length > split.labels.length ? original : split;
 }

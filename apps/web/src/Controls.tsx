@@ -39,6 +39,9 @@ export function PrefsControls(props: { units?: boolean }) {
  */
 export function FacetControls(props: {
   types?: readonly { value: string; label: string }[] | undefined;
+  makers?: Record<string, string>;
+  priced?: boolean;
+  fabrics?: boolean;
   volumes: readonly { value: string; count: number }[];
 }) {
   return (
@@ -51,7 +54,15 @@ export function FacetControls(props: {
           Apply shared filters and sort
         </button>
       </div>
-      <div class="facets" id="facets" hidden>
+      <div
+        class="facets"
+        id="facets"
+        hidden
+        data-combined={props.types ? "" : undefined}
+        data-makers={props.makers && JSON.stringify(Object.values(props.makers))}
+        data-priced={props.priced ? "" : undefined}
+        data-fabrics={props.fabrics ? "" : undefined}
+      >
         {props.types && props.types.length > 1 && (
           <div class="control-field">
             <label for="cj-type">Type</label>

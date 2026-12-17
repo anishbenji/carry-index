@@ -612,7 +612,15 @@ describe("the filters", () => {
   });
 
   it("offer no shared state for a query that chooses nothing", () => {
-    for (const query of ["", "?utm=x", "?volume=x", "?sort=constructor"]) {
+    for (const query of [
+      "",
+      "?utm=x",
+      "?volume=x",
+      "?sort=constructor",
+      "?maker=x",
+      "?build=packable",
+      "?sort=fabric-asc",
+    ]) {
       open(query);
       expect([off(apply()), off(get("[data-facets-open]"))], query).toEqual([true, false]);
     }
@@ -715,6 +723,17 @@ describe("the filters", () => {
   });
 
   it("offer a sort a link asks for, and go back to the page's order", () => {
+    open("?maker=x&build=packable&sort=capacity-desc");
+    apply().click();
+    expect(location.search).toBe("?sort=capacity-desc");
+    expect(shown()).toEqual(["c30", "two", "b24", "a18"]);
+    expect([...document.querySelectorAll("select option")].map((o) => o.getAttribute("value"))).toEqual([
+      "",
+      "weight-asc",
+      "weight-desc",
+      "capacity-asc",
+      "capacity-desc",
+    ]);
     open("?sort=price-asc");
     apply().click();
     const select = get("select") as HTMLSelectElement;

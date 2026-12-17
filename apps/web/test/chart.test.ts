@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import type { RayLine, Segment } from "../src/chart.ts";
 import {
+  CHART_NAMES,
   CHART_SIZE,
   captionBox,
   chartGeometry,
@@ -413,6 +414,21 @@ describe("chartLayout in a crowded band", () => {
     expectPlacedClear(all);
   });
 
+  it("keeps every mark at its measured position when splitting would lose names", () => {
+    const sides = [{ left: "bag-04", right: "bag-20", note: "This order leaves no room for all 32 names." }];
+    const { labels, dots, geometry } = chartLayout(all, undefined, sides);
+    expect(labels.map((l) => l.text)).toEqual(all.map((m) => m.name));
+    for (const model of all)
+      for (const build of model.builds)
+        expect(dots).toContainEqual(
+          expect.objectContaining({
+            model: model.slug,
+            x: geometry.x(build.capacityLitres),
+            y: geometry.y(build.weightGrams),
+          }),
+        );
+  });
+
   // bag-04's dot sits 2.2 units above bag-20's, the closest pair in the band.
   it("keeps leaders off the painted stroke of a packable ring overlapping their own dot", () => {
     expectStillOverlapping(chartLayout(bags(grouped, "bag-20")));
@@ -782,6 +798,22 @@ describe("chartLayout, moving overlapping marks apart safely", () => {
 });
 
 describe("chartName", () => {
+  it("pins the owner-approved chart names", () => {
+    expect(Object.fromEntries(CHART_NAMES)).toEqual({
+      "able-carry-daybreaker-2": "Daybreaker 2",
+      "almond-oak-25l-v2": "Almond Oak Travel Backpack V2",
+      "alpaka-momentum-backpack": "Momentum",
+      "boundary-supply-errant-pro-x-pac-30l": "ERRANT PRO",
+      "db-weigh-lighter-hugger-30l": "Weigh Lighter Hugger",
+      "fyro-tenax-22l": "Tenax",
+      "matador-18l-personal-item-travel-pack": "18L Personal Item",
+      "matador-x-pack-hacker-refraction-pro-packable-backpack": "ReFraction Pro",
+      "mission-workshop-meridian-ls": "Meridian LS",
+      "pioneer-carry-panda-pack": "Panda Pack",
+      "ula-cicada-22l": "Cicada",
+    });
+  });
+
   it("keeps the model's own name for a slug that matches an inherited object property", () => {
     expect(chartName({ slug: "constructor", name: "Pack 1" })).toBe("Pack 1");
   });
