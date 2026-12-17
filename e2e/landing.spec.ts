@@ -77,7 +77,7 @@ test("the home line-up stays at one scale and switches weight without changing v
   await expect(page.getByRole("heading", { name: "Learn" })).toBeVisible();
   await expect(page.locator(".foot-i")).toBeVisible();
   await expect(page.locator(".foot-m")).toBeHidden();
-  await expect(page.getByRole("main").getByRole("link")).toHaveCount(3);
+  await expect(page.getByRole("main").getByRole("link")).toHaveCount(12);
 });
 
 test.describe("home with scripts off", () => {

@@ -4,7 +4,7 @@ import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
 import { cardHrefs, largestView } from "../src/Card.tsx";
 import { CHART_SIZE } from "../src/chart.ts";
-import { HomePage } from "../src/HomePage.tsx";
+import { HomePage, LearnPage } from "../src/HomePage.tsx";
 import { bagReferences, externalHref } from "../src/listing-view.ts";
 import { BagPage, ListingPage, NotFoundPage, navCurrent, SiteLayout } from "../src/pages.tsx";
 import { SkipTarget } from "../src/SkipTarget.tsx";
@@ -80,6 +80,47 @@ describe("HomePage drawing approval", () => {
       expect(root.querySelector('.line a[href^="/bags/"]')?.getAttribute("href")).toBe(
         "/bags/ctactical-ct21-lite#v-ct21-lite-ultra200x",
       );
+    } finally {
+      done();
+    }
+  });
+});
+
+describe("HomePage fabric list", () => {
+  it("lists Canvas with nylon and polyester under Woven and coated, linking to its fabric note", () => {
+    const { root, done } = mount(() => <HomePage models={[]} backpacks={false} />);
+    try {
+      const group = [...root.querySelectorAll(".band li")].find(
+        (li) => text(li.querySelector("h3")) === "Woven and coated",
+      );
+      expect([...(group?.querySelectorAll("a") ?? [])].map((a) => [text(a), a.getAttribute("href")])).toEqual([
+        ["Nylon", "/fabrics/nylon"],
+        ["Polyester", "/fabrics/polyester"],
+        ["Canvas", "/fabrics/canvas"],
+      ]);
+    } finally {
+      done();
+    }
+  });
+});
+
+describe("LearnPage", () => {
+  it("lists each fabric note it is given under Fabric notes, in order", () => {
+    const fabrics = [
+      { title: "Nylon", path: "/fabrics/nylon" },
+      { title: "Canvas and waxed canvas", path: "/fabrics/canvas" },
+    ];
+    const { root, done } = mount(() => <LearnPage fabrics={fabrics} />);
+    try {
+      const notes = [...root.querySelectorAll(".learn > ul > li")].find(
+        (li) => text(li.querySelector(":scope > a")) === "Fabric notes",
+      );
+      expect(
+        [...(notes?.querySelectorAll(":scope > ul > li > a") ?? [])].map((a) => ({
+          title: text(a),
+          path: a.getAttribute("href"),
+        })),
+      ).toEqual(fabrics);
     } finally {
       done();
     }
