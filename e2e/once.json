@@ -1613,8 +1613,8 @@
     "file": "page-in-pieces.spec.ts",
     "title": "the fabric introduction on each backpack listing stays still and shows while the fabric cards arrive",
     "tag": "once",
-    "reason": "Sets 1280 and 1350 px desktop viewports, where the introduction is in view. The colour scheme changes no line breaks or visibility.",
-    "proof": "Run 17 Dec 2026: without the fabric introduction in the partial-page rule its words shift when the paragraph completes; without the hidden span after it, it stays hidden while the grid arrives. Both fail desktop-light."
+    "reason": "Sets desktop viewports: 1280 and 1350 px on /uhmwpe-backpacks, where the introduction is on screen at the cut and its layout shifts are measured, and 1280 px on /backpacks/uhmwpe and /backpacks, which check only that it is hidden at the cut and shown while the cards arrive. The colour scheme changes no line breaks or visibility.",
+    "proof": "Run 17 Dec 2026: without the fabric introduction in the partial-page rule, it shows at the cut on all three listings and its words shift on /uhmwpe-backpacks at 1280 and 1350 px; without the hidden span after it, it stays hidden on /uhmwpe-backpacks while the cards arrive. Each fails desktop-light."
   },
   {
     "file": "page-in-pieces.spec.ts",

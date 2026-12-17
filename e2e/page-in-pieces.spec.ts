@@ -533,14 +533,15 @@ test("the fabric introduction on each backpack listing stays still and shows whi
       () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done)))),
     );
   try {
-    for (const [listing, inLede] of [
-      ["/uhmwpe-backpacks", "ALPAKA Axodyne</a> and "],
-      ["/backpacks/uhmwpe", "ALPAKA Axodyne</a> and "],
-      ["/backpacks", "fabric construction</a> and "],
+    // Layout shifts count only on screen, and only /uhmwpe-backpacks has the introduction there at the cut.
+    for (const [listing, inLede, widths, onScreen] of [
+      ["/uhmwpe-backpacks", "ALPAKA Axodyne</a> and ", [1280, 1350], true],
+      ["/backpacks/uhmwpe", "ALPAKA Axodyne</a> and ", [1280], false],
+      ["/backpacks", "fabric construction</a> and ", [1280], false],
     ] as const) {
       path = listing;
       const html = await (await context.request.get(listing)).text();
-      for (const width of [1280, 1350]) {
+      for (const width of widths) {
         const name = `${listing} at ${width} px`;
         response = Promise.withResolvers();
         const page = await context.newPage();
@@ -582,16 +583,24 @@ test("the fabric introduction on each backpack listing stays still and shows whi
               if (a instanceof CSSAnimation && a.animationName === "show") a.pause();
           });
           await frames(page);
+          await expect.soft(lede, `${name}: hidden until it is complete`).toBeHidden({ timeout: 1000 });
+          if (onScreen)
+            expect(
+              await lede.evaluate((el) => el.getBoundingClientRect().top < innerHeight),
+              `${name}: on screen`,
+            ).toBe(true);
           // Into the second card, so the fabric grid is still open.
           sendThrough('<div class="fab-card">');
           sendThrough('<div class="fab-card">');
           await expect(page.locator(".fabric-grid .fab-card")).toHaveCount(2);
-          await expect(lede, `${name}: shown while the fabric cards arrive`).toBeVisible({ timeout: 1000 });
+          await expect.soft(lede, `${name}: shown while the fabric cards arrive`).toBeVisible({ timeout: 1000 });
           res.end(html.slice(at));
           await page.waitForLoadState("load");
           await frames(page);
-          const shifts = await page.evaluate(() => (window as unknown as { shifts: string[] }).shifts);
-          expect.soft(shifts, name).toEqual([]);
+          if (onScreen) {
+            const shifts = await page.evaluate(() => (window as unknown as { shifts: string[] }).shifts);
+            expect.soft(shifts, name).toEqual([]);
+          }
         } finally {
           res?.end();
           await page.close();
