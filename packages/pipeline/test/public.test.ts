@@ -1061,12 +1061,12 @@ describe("publicExportFrom: imperial figures (docs/units.md, rules 1 and 2)", ()
         `        g: ${grams}\n        from: maker\n      imperial:\n        lb: 1.71\n        shown: 27.4 oz\n`,
       );
     expect(MODEL).toContain("  weight_g: 812\n");
-    expect(light(input({}, [at(755), SECOND]))?.imperialWeight).toEqual({
+    expect(light(input({}, [at(747), SECOND]))?.imperialWeight).toEqual({
       pounds: 1.71,
       asPrinted: "27.4 oz",
       converted: false,
     });
-    expect(errorOf(() => light(input({}, [at(754), SECOND])))).toMatch(
+    expect(errorOf(() => light(input({}, [at(746), SECOND])))).toMatch(
       /example-pack-30l-light.*units\.weight\.imperial\.shown is far from weight_g/,
     );
   });
