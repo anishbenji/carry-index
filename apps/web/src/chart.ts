@@ -328,6 +328,8 @@ export function rangeBars(models: readonly (readonly Point[])[], geometry: Pick<
 
 /** Dot radii: the full dot for a model's lightest build, the small one for its other builds (v29). */
 const DOT_R = { main: 6, other: 3.2 } as const;
+/** listing.css's dot stroke widths: half of each lies outside the radius. */
+const DOT_STROKE = { usual: 2, packable: 3 } as const;
 
 export interface Dot {
   x: number;
@@ -452,6 +454,14 @@ export function segmentHits(s: Segment, b: Box, pad = LEADER_CLEARANCE): boolean
   return true;
 }
 
+/** The distance from a point to the nearest point of the segment. */
+function fromSegment(s: Segment, p: { x: number; y: number }): number {
+  const dx = s.x2 - s.x1;
+  const dy = s.y2 - s.y1;
+  const t = Math.max(0, Math.min(1, ((p.x - s.x1) * dx + (p.y - s.y1) * dy) / (dx * dx + dy * dy)));
+  return Math.hypot(s.x1 + t * dx - p.x, s.y1 + t * dy - p.y);
+}
+
 /** In the first line's coordinate system its stroke is a horizontal box. */
 function leadersTouch(a: Segment, b: Segment) {
   const dx = a.x2 - a.x1,
@@ -469,7 +479,7 @@ function leadersTouch(a: Segment, b: Segment) {
  * Both sets of ray captions need clearance because changing units never moves the bags. */
 export function placeNames(
   names: readonly { model: string; text: string; dot: Dot }[],
-  dots: readonly Dot[],
+  dots: readonly (Dot & { c?: PublicModel["buildClass"] })[],
   bars: readonly RangeBar[],
   { slots, height }: Pick<ChartGeometry, "slots" | "height">,
 ) {
@@ -487,21 +497,49 @@ export function placeNames(
       ...name,
       index,
       nearby: names.filter((n) => Math.hypot(n.dot.x - name.dot.x, n.dot.y - name.dot.y) <= 2 * name.dot.r).length,
+      crowd: dots.filter((d) => Math.hypot(d.x - name.dot.x, d.y - name.dot.y) <= CROWDED.radius).length,
     }))
     .sort((a, b) => b.text.length - a.text.length || (a.model < b.model ? -1 : 1));
 
   let worst = 0;
-  const arrange = (outward = false) => {
+  const arrange = (outward = false, crowded = false) => {
     const leaders: Segment[] = [];
     const boxes: Box[] = [];
     const place = ({ model, text, dot, nearby }: (typeof order)[number]) => {
       // Include the halo and leave room for bold capitals in the fallback font.
       const w =
         Math.ceil([...text].reduce((sum, c) => sum + (/[ ilI]/.test(c) ? 5 : /[WMmw]/.test(c) ? 13 : 9.2), 0)) + 6;
-      const obstacles = [...captions, ...dotBoxes.filter((_, i) => dots[i]?.x !== dot.x || dots[i].y !== dot.y)];
+      // A dot overlapping this one leaves no room for the usual margin: in the crowded round a leader's centre line
+      // need only stay outside its painted outline, stroke included. The page draws dots over leaders, so the
+      // leader's own half-unit stroke runs under that outline, never across it.
+      const overlaps = (d: Dot) => crowded && Math.hypot(d.x - dot.x, d.y - dot.y) <= dot.r;
+      const obstacles = [
+        ...captions,
+        ...dots.flatMap((d) => ((d.x === dot.x && d.y === dot.y) || overlaps(d) ? [] : [dotBox(d.x, d.y, d.r)])),
+      ];
+      const outlines = dots
+        .filter((d) => overlaps(d) && (d.x !== dot.x || d.y !== dot.y))
+        .map((d) => ({
+          x: d.x,
+          y: d.y,
+          square: d.c === "ultralight",
+          clear: d.r + DOT_STROKE[d.c === "packable" ? "packable" : "usual"] / 2,
+        }));
+      // An ultralight mark is a square, so its outline is a box, not a circle.
+      const crosses = (leader: Segment, d: (typeof outlines)[number]) =>
+        d.square
+          ? segmentHits(leader, { x: d.x - d.clear, y: d.y - d.clear, w: 2 * d.clear, h: 2 * d.clear }, 0)
+          : fromSegment(leader, d) <= d.clear;
+      const blocked = (leader: Segment) =>
+        obstacles.some((b) => segmentHits(leader, b)) || outlines.some((d) => crosses(leader, d));
       // Prefer a start within 8 units of the centre. Overlapping marks may need a larger gap.
-      for (const limit of [0.9, 5])
-        for (const { x, y, anchor } of candidates(dot, nearby, outward ? names.length : 0)) {
+      for (const limit of crowded ? [0.9] : [0.9, 5])
+        for (const { x, y, anchor } of candidates(
+          dot,
+          nearby,
+          outward ? names.length : 0,
+          crowded ? CROWDED.reach : 72,
+        )) {
           const inset = anchor === "middle" ? w / 2 : anchor === "start" ? 3 : w - 3;
           const box = { x: round1(x - inset), y: round1(y - 15), w, h: 21 };
           if (
@@ -527,14 +565,14 @@ export function placeNames(
               leader.x1 = round1(dot.x + side * (3 - count * 2));
               leader.y1 = round1(dot.y + sign * 7);
             }
-            if (obstacles.some((b) => segmentHits(leader, b))) {
+            if (blocked(leader)) {
               const dx = leader.x2 - leader.x1,
                 dy = leader.y2 - leader.y1;
               const len = Math.hypot(dx, dy);
               if (len <= limit + 1) continue;
               leader.x1 = round1(leader.x1 + (limit * dx) / len);
               leader.y1 = round1(leader.y1 + (limit * dy) / len);
-              if (obstacles.some((b) => segmentHits(leader, b))) continue;
+              if (blocked(leader)) continue;
             }
             if (boxes.some((b) => segmentHits(leader, b)) || leaders.some((line) => leadersTouch(line, leader)))
               continue;
@@ -560,41 +598,52 @@ export function placeNames(
   // on the next pass, retaining the layout with the shortest worst leader.
   let best: ReturnType<typeof arrange> = null;
   let shortest = Infinity;
-  for (let pass = 0; pass < 16; pass++) {
-    const layout = arrange();
-    if (layout) {
-      let longest = 0;
-      for (const { index } of order) {
-        const l = layout[index]?.leader;
-        if (!l) continue;
-        const length = Math.hypot(l.x2 - l.x1, l.y2 - l.y1);
-        if (length > longest) {
-          longest = length;
-          worst = index;
+  const passes = (crowded = false) => {
+    for (let pass = 0; pass < 16; pass++) {
+      const layout = arrange(false, crowded);
+      if (layout) {
+        let longest = 0;
+        for (const { index } of order) {
+          const l = layout[index]?.leader;
+          if (!l) continue;
+          const length = Math.hypot(l.x2 - l.x1, l.y2 - l.y1);
+          if (length > longest) {
+            longest = length;
+            worst = index;
+          }
         }
+        if (longest < shortest) {
+          best = layout;
+          shortest = longest;
+        }
+        if (longest <= LEADER.length + 0.1) break;
       }
-      if (longest < shortest) {
-        best = layout;
-        shortest = longest;
-      }
-      if (longest <= LEADER.length + 0.1) break;
+      const at = order.findIndex((n) => n.index === worst);
+      if (at === 0) break;
+      order.unshift(...order.splice(at, 1));
     }
-    const at = order.findIndex((n) => n.index === worst);
-    if (at === 0) break;
-    order.unshift(...order.splice(at, 1));
-  }
+  };
+  passes();
   if (!best && order.some((n) => n.nearby > 3)) {
     // When several crowded points share a row, fill from the edges in, leaving space for the inner leaders.
     order.sort((a, b) => Math.abs(b.dot.x - PLOT_CENTRE) - Math.abs(a.dot.x - PLOT_CENTRE));
-    return arrange(true);
+    best = arrange(true);
+  }
+  // Only when the usual passes and the edge-in pass all fail, so a chart they can place keeps its layout. A crowded
+  // band needs the names with the most dots around them placed first and room looked for farther out.
+  if (!best) {
+    order.sort((a, b) => b.crowd - a.crowd || b.text.length - a.text.length || (a.model < b.model ? -1 : 1));
+    passes(true);
   }
   return best;
 }
 
+const CROWDED = { radius: 60, reach: 120 } as const;
+
 const PLOT_CENTRE = (CHART_SIZE.left + CHART_SIZE.width - CHART_SIZE.right) / 2;
 
 /** Try either side, diagonals and directly above/below, expanding outwards in six-unit steps. */
-function* candidates(dot: Dot, nearby: number, outwardRows: number): Generator<Omit<LabelSpec, "text">> {
+function* candidates(dot: Dot, nearby: number, outwardRows: number, reach: number): Generator<Omit<LabelSpec, "text">> {
   const offsets = (dy: number) => (dy === 0 ? [0] : [-dy, dy]);
   if (nearby > 3) {
     // Fan out from overlapping dots. Leave a gutter wide enough for the outer lines to clear the inner names.
@@ -608,7 +657,7 @@ function* candidates(dot: Dot, nearby: number, outwardRows: number): Generator<O
       }
     }
   }
-  for (let radius = 0; radius <= 72; radius += 6) {
+  for (let radius = 0; radius <= reach; radius += 6) {
     if (radius >= 24) {
       for (const dy of [-radius, radius]) yield { x: dot.x, y: round1(dot.y + 4 + dy), anchor: "middle" };
     }
