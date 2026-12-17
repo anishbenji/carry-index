@@ -10,8 +10,7 @@ export async function gotoReady(page: Page, path: string): Promise<Response | nu
   if (path.startsWith("/bags") && !path.startsWith("/bags/")) {
     await expect(page.locator("[data-facets][data-ready]")).toBeVisible();
   }
-  if (path === LISTING || path === "/uhmwpe-backpacks")
-    await expect(page.locator('[data-controls="listing"]').first()).toBeVisible();
+  if (path === LISTING) await expect(page.locator('[data-controls="listing"]').first()).toBeVisible();
   return response;
 }
 

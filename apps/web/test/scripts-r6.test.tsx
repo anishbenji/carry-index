@@ -23,8 +23,7 @@ function memoryStorage(initial: Record<string, string> = {}): StorageLike & { da
 }
 
 const LISTING_HTML = `<!DOCTYPE html><html><body>
-  <section data-controls="listing" hidden><select data-sort-select><option value="weight-asc">Lightest</option></select></section>
-  <table data-sortable><thead><tr><th data-sort-key="weight">Weight</th></tr></thead>
+  <table data-sortable><thead><tr><th data-sort-key="weight"><button data-controls="listing" hidden>Weight</button></th></tr></thead>
   <tbody><tr data-model="a"><td data-sort-value="500">500 g</td></tr></tbody></table>
 </body></html>`;
 
@@ -44,7 +43,7 @@ describe("a listing island chunk that fails to load (a deploy replaced it)", () 
       reload,
       loadListing: () => Promise.reject(new Error("chunk gone")),
     });
-    doc.querySelector("select")?.dispatchEvent(new Event("focusin", { bubbles: true }));
+    doc.querySelector("button")?.dispatchEvent(new Event("focusin", { bubbles: true }));
     await flush();
     expect(reload).toHaveBeenCalledTimes(1);
     expect(session.data.get(ISLAND_RELOAD_KEY)).toBe("1");
@@ -61,7 +60,7 @@ describe("a listing island chunk that fails to load (a deploy replaced it)", () 
     });
     const controls = doc.querySelector<HTMLElement>('[data-controls="listing"]');
     expect(controls?.hidden).toBe(false);
-    doc.querySelector("select")?.dispatchEvent(new Event("focusin", { bubbles: true }));
+    doc.querySelector("button")?.dispatchEvent(new Event("focusin", { bubbles: true }));
     await flush();
     expect(reload).not.toHaveBeenCalled();
     expect(controls?.hidden).toBe(true);
@@ -75,7 +74,7 @@ describe("a listing island chunk that fails to load (a deploy replaced it)", () 
       session,
       loadListing: async () => ({ initListing: vi.fn() }),
     });
-    doc.querySelector("select")?.dispatchEvent(new Event("focusin", { bubbles: true }));
+    doc.querySelector("button")?.dispatchEvent(new Event("focusin", { bubbles: true }));
     await flush();
     expect(session.data.has(ISLAND_RELOAD_KEY)).toBe(false);
   });
@@ -89,7 +88,7 @@ describe("a listing island chunk that fails to load (a deploy replaced it)", () 
       reload,
       loadListing: () => Promise.reject(new Error("chunk gone")),
     });
-    doc.querySelector("select")?.dispatchEvent(new Event("focusin", { bubbles: true }));
+    doc.querySelector("button")?.dispatchEvent(new Event("focusin", { bubbles: true }));
     await flush();
     expect(reload).not.toHaveBeenCalled();
     expect(doc.querySelector<HTMLElement>('[data-controls="listing"]')?.hidden).toBe(true);

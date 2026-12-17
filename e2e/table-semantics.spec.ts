@@ -3,10 +3,9 @@ import { expect, test } from "@playwright/test";
 import { gotoReady } from "./ready.ts";
 
 const LISTING = "/backpacks/uhmwpe";
-const LEGACY = "/uhmwpe-backpacks";
 const COMPARE = "/fabrics/compare";
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa", "best-practice"];
-const READY = "[data-controls='listing'][data-ready]";
+const READY = "[data-facets][data-ready]";
 
 const sortStates = (page: import("@playwright/test").Page) =>
   page
@@ -113,13 +112,16 @@ test("a blocked controls script leaves the headers as plain text, not dead butto
 });
 
 test("loading the island says nothing; choosing a sort does", { tag: "@once" }, async ({ page }) => {
-  await gotoReady(page, LEGACY);
-  const sort = page.locator("[data-sort-select]");
+  await gotoReady(page, LISTING);
+  await page.locator("[data-facets-open]").click();
+  const sort = page.locator("#cj-sort");
   await sort.focus();
   await expect(page.locator(READY).first()).toBeAttached();
-  await expect(page.locator("[data-listing-status]")).toHaveText("");
+  await expect(page.locator("[role=status][data-count]")).toHaveText(
+    `${await page.locator(".cards > li").count()} backpacks`,
+  );
   await sort.selectOption("weight-desc");
-  await expect(page.locator("[data-listing-status]")).toContainText("heaviest first.");
+  await expect(page.locator("[role=status][data-count]")).toContainText("Weight: heaviest first");
   await expect(page.locator("#table [data-table-status]")).toHaveText("");
 });
 

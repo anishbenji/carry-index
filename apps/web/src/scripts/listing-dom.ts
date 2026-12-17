@@ -1,35 +1,8 @@
 import { metricNums, updateComparisonMarks } from "./comparison-marks-dom.ts";
-import type { BuildCardData, SortDirection } from "./sort-filter.ts";
-import {
-  distinctOptions,
-  filterAndSortBuilds,
-  formatListingStatus,
-  matchesBuildFilter,
-  parseSortKey,
-  sortTableRows,
-} from "./sort-filter.ts";
-
-interface CardEntry extends BuildCardData {
-  el: HTMLElement;
-}
+import type { SortDirection } from "./sort-filter.ts";
+import { sortTableRows } from "./sort-filter.ts";
 
 const mountedDocs = new WeakSet<Document>();
-
-function parseOptionalNumber(raw: string | undefined): number | null {
-  const n = raw?.trim() ? Number(raw) : Number.NaN;
-  return Number.isFinite(n) ? n : null;
-}
-
-function populateSelect(select: HTMLSelectElement | null, values: readonly string[]): void {
-  if (!select) return;
-  const existing = new Set([...select.options].map((opt) => opt.value));
-  for (const value of values) {
-    if (existing.has(value)) continue;
-    const option = select.ownerDocument.createElement("option");
-    option.value = option.textContent = value;
-    select.append(option);
-  }
-}
 
 /**
  * The table's own status line, which says each sort: the page's `[data-table-status]` (the listing renders one after
@@ -149,10 +122,7 @@ function enhanceTable(
   }
 }
 
-/**
- * Enhances listing cards (`[data-list="builds"]`) with sort, maker/fabric filter and build-class chip controls, and enhances every
- * `<table data-sortable>` with keyboard-accessible column sorting.
- */
+/** Enhances every sortable table with keyboard-accessible column sorting. */
 export function initListing(doc: Document, pendingTrigger?: EventTarget | null): void {
   if (mountedDocs.has(doc)) return;
   mountedDocs.add(doc);
@@ -163,19 +133,16 @@ export function initListing(doc: Document, pendingTrigger?: EventTarget | null):
     el.dataset.ready = "";
   }
 
-  const q = <T extends Element>(selector: string) => doc.querySelector<T>(selector);
-  const list = q<HTMLElement>('[data-list="builds"]');
   const tables = [...doc.querySelectorAll<HTMLTableElement>("table[data-sortable]")];
   const tableTriggers = new Map<HTMLTableCellElement, () => void>();
   const resorts: (() => void)[] = [];
   for (const table of tables) {
     enhanceTable(doc, table, resorts, tableTriggers);
-    if (!list) {
-      const refresh = () => updateComparisonMarks(table);
-      table.addEventListener("comparison-filter", refresh);
-      // A backpack filter can be what loaded this island.
-      if (table.hasAttribute("data-mark-filtered")) refresh();
-    }
+
+    const refresh = () => updateComparisonMarks(table);
+    table.addEventListener("comparison-filter", refresh);
+    // A backpack filter can be what loaded this island.
+    if (table.hasAttribute("data-mark-filtered")) refresh();
   }
   // When the units switch, turn round the arrow and announcement of an active column whose direction depends on them;
   // the rows stay where they are (units rule 3).
@@ -184,116 +151,6 @@ export function initListing(doc: Document, pendingTrigger?: EventTarget | null):
     new Observer(() => {
       for (const resort of resorts) resort();
     }).observe(doc.documentElement, { attributes: true, attributeFilter: ["data-units"] });
-  }
-
-  if (list) {
-    const facets = ({ maker, collab, fabric, class: buildClass }: DOMStringMap) => ({
-      maker: maker?.trim() ?? "",
-      collab: collab?.trim(),
-      fabric: fabric?.trim() ?? "",
-      buildClass: buildClass?.trim() ?? "",
-    });
-    const cards: CardEntry[] = [...list.querySelectorAll<HTMLElement>("[data-model]")].map((el) => {
-      const data = el.dataset;
-      return {
-        el,
-        ...facets(data),
-        model: data.model ?? "",
-        weightGrams: parseOptionalNumber(data.weightG),
-        weightMax: parseOptionalNumber(data.weightMax),
-        capacityLitres: parseOptionalNumber(data.capacityL),
-        capacityMax: parseOptionalNumber(data.capacityMax),
-        fabricSort: data.fabricSort,
-        price: parseOptionalNumber(data.price),
-        gramsPerLitre: parseOptionalNumber(data.gpl),
-      };
-    });
-
-    const sortSelect = q<HTMLSelectElement>("[data-sort-select]");
-    const makerSelect = q<HTMLSelectElement>("[data-filter-maker]");
-    const fabricSelect = q<HTMLSelectElement>("[data-filter-fabric]");
-    const resetBtn = q<HTMLButtonElement>("[data-filter-reset]");
-    // The build-class chips: toggle buttons (aria-pressed); none pressed shows every class.
-    const classChips = [...doc.querySelectorAll<HTMLButtonElement>("[data-filter-class]")];
-    const isPressed = (el: Element): boolean => el.getAttribute("aria-pressed") === "true";
-    const chosenClasses = (): string[] => classChips.filter(isPressed).map((b) => b.dataset.filterClass ?? "");
-    const statusEl = q<HTMLElement>("[data-listing-status]");
-
-    const { makers, fabrics } = distinctOptions(cards);
-    populateSelect(makerSelect, makers);
-    populateSelect(fabricSelect, fabrics);
-
-    const cardBySlug = new Map(cards.map((c) => [c.model, c]));
-
-    // Whether anything was chosen before the island mounted (a select changed, a chip pressed): only then does the
-    // first pass say the result. Otherwise it would announce the page as it already is, unprompted.
-    const defaultSort = [...(sortSelect?.options ?? [])].find((o) => o.defaultSelected) ?? sortSelect?.options[0];
-    let markedFilter = "";
-    const apply = (initial = false): void => {
-      const sortKey = parseSortKey(sortSelect?.value);
-      const filter = {
-        maker: makerSelect?.value ?? "",
-        fabric: fabricSelect?.value ?? "",
-        classes: chosenClasses(),
-      };
-      const { visible, hidden } = filterAndSortBuilds(cards, filter, sortKey);
-      for (const item of visible) item.el.hidden = false;
-      for (const item of hidden) item.el.hidden = true;
-      // Move cards only when the order changes, and put focus back if a moved card held it: moving a node blurs it,
-      // which would drop a keyboard user back to the top of the page.
-      const order = [...visible, ...hidden].map((item) => item.el);
-      const current = [...list.children].filter((el) => order.includes(el as HTMLElement));
-      if (order.some((el, i) => current[i] !== el)) {
-        const active = doc.activeElement;
-        list.append(...order);
-        if (active instanceof HTMLElement && active !== doc.activeElement && list.contains(active)) {
-          active.focus({ preventScroll: true });
-        }
-      }
-
-      // Cards and rows share the bag key, independent of the currently open version.
-      for (const table of tables) {
-        for (const row of (table.querySelector("tbody")?.children ?? []) as Iterable<HTMLTableRowElement>) {
-          const data = row.dataset;
-          const card = data.model && cardBySlug.get(data.model);
-          if (card) row.hidden = card.el.hidden;
-          else if (data.maker !== undefined || data.fabric !== undefined)
-            row.hidden = !matchesBuildFilter(facets(data), filter);
-        }
-      }
-
-      const filtering = filter.maker !== "" || filter.fabric !== "" || filter.classes.length > 0;
-      if (resetBtn) resetBtn.hidden = !filtering;
-      if (filtering || markedFilter) {
-        const signature = filtering ? JSON.stringify(filter) : "";
-        if (signature !== markedFilter) {
-          markedFilter = signature;
-          const table = q<HTMLTableElement>("#table table");
-          if (table) updateComparisonMarks(table);
-        }
-      }
-      if (statusEl && (!initial || filtering || (defaultSort && sortSelect?.value !== defaultSort.value)))
-        statusEl.textContent = formatListingStatus(visible.length, cards.length, sortKey, "packs");
-    };
-
-    const onChange = (): void => apply();
-    for (const select of [sortSelect, makerSelect, fabricSelect]) select?.addEventListener("change", onChange);
-    for (const chip of classChips) {
-      chip.addEventListener("click", () => {
-        chip.setAttribute("aria-pressed", String(!isPressed(chip)));
-        apply();
-      });
-    }
-    resetBtn?.addEventListener("click", () => {
-      if (makerSelect) makerSelect.value = "";
-      if (fabricSelect) fabricSelect.value = "";
-      for (const chip of classChips) chip.setAttribute("aria-pressed", "false");
-      apply();
-      (makerSelect ?? sortSelect)?.focus();
-    });
-
-    // Chips clicked before the island finished loading were toggled as they were clicked: apply reads them as they are.
-    apply(true);
   }
 
   // If the visitor clicked a sortable table header before the island finished loading, run that sort now.

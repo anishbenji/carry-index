@@ -394,12 +394,12 @@ export function usesUnits(body: string): boolean {
 }
 
 /**
- * Whether a page's body holds a listing: the list of builds, the backpack cards or a sortable table. Only such a page
+ * Whether a page's body holds a listing of backpack cards or a sortable table. Only such a page
  * takes the listing's boot snippet, which loads `listing-controls`: it fetches the first card's drawings first. A page of
  * backpack cards past 30 bags has no table: the comparison has a page of its own.
  */
 export function hasListingSurface(body: string): boolean {
-  return /\sdata-list="builds"|\sdata-facet-list="backpacks"|<table\s[^>]*\bdata-sortable\b/.test(body);
+  return /\sdata-facet-list="backpacks"|<table\s[^>]*\bdata-sortable\b/.test(body);
 }
 
 export interface LargerSheetSelector {
@@ -615,10 +615,7 @@ export function assembleSite(options: {
   const largeListCss =
     options.largeListCss === undefined
       ? undefined
-      : ofPage(options.largeListCss, true, { wide: false, solo: false }, [
-          ["dir", false],
-          ["uhmwpe-list", false],
-        ]);
+      : ofPage(options.largeListCss, true, { wide: false, solo: false }, [["dir", false]]);
   for (const sheet of [...Object.values(whole), ...(hasHome ? [homeCss] : []), largeListCss ?? ""]) {
     const cssBytes = edgeBytes(sheet);
     if (cssBytes > CSS_BUDGET_BYTES) {
@@ -631,10 +628,7 @@ export function assembleSite(options: {
   const notes = withThin(unmarkNotes(options.css), true);
   const lite = withoutNoteExtras(notes);
   const served = new Map<string, string>([["notes", notes]]);
-  const listingFlags = [
-    ["dir", true],
-    ["uhmwpe-list", true],
-  ] as const;
+  const listingFlags = [["dir", true]] as const;
   const bagBase = ofPage(options.bagCss ?? "", false);
   const blocksOf = (page: StaticPage) => ({
     wide: page.kind === "bag" && bagLayout(page.drawing, true).wide,

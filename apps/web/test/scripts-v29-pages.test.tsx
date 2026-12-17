@@ -1,24 +1,28 @@
 import type { PublicModel } from "@cj/schema";
 import { render } from "@solidjs/web";
 import { afterEach, describe, expect, it } from "vitest";
-import { BagPage, ListingPage, SiteLayout } from "../src/pages.tsx";
+import { BackpacksPage } from "../src/BackpacksPage.tsx";
+import { BagPage, SiteLayout } from "../src/pages.tsx";
 import { BOOT_SCRIPT } from "../src/scripts/boot.ts";
 import { applyUnits } from "../src/scripts/controls-dom.ts";
 import { initListing } from "../src/scripts/listing-dom.ts";
 import { UNITS_KEY } from "../src/scripts/prefs.ts";
 import { CATALOGUE, FROM_CATALOGUE } from "./fixtures.ts";
+import { choices, openPanel } from "./pack-panel.ts";
 
 let dispose: (() => void) | undefined;
 afterEach(() => {
   dispose?.();
+  history.replaceState(null, "", "/");
   dispose = undefined;
 });
 
 function mountListing(models: readonly PublicModel[] = CATALOGUE.models): { root: HTMLElement; doc: Document } {
   const doc = document.implementation.createHTMLDocument("listing");
+  Object.defineProperty(doc, "defaultView", { value: window, configurable: true });
   const root = doc.body;
   dispose = render(
-    () => <ListingPage models={models} section={CATALOGUE.section} references={CATALOGUE.references} drawings={{}} />,
+    () => <BackpacksPage uhmwpe models={models} references={CATALOGUE.references} drawings={{}} />,
     root,
   );
   return { root, doc };
@@ -26,26 +30,24 @@ function mountListing(models: readonly PublicModel[] = CATALOGUE.models): { root
 
 const visible = (els: Iterable<Element>) => [...els].filter((el) => !(el as HTMLElement).hidden);
 
-describe("the listing island on the v29 listing", () => {
+describe("UHMWPE backpack filters and table", () => {
   it("counts model cards as packs and filters the cards and every table row of a maker, not only its lightest build", () => {
     const { root, doc } = mountListing();
+    openPanel(doc);
     initListing(doc);
-    const status = root.querySelector("[data-listing-status]");
-    expect(status?.textContent).toBe("");
+    const status = root.querySelector("[data-count]");
+    expect(status?.textContent).toBe("2 backpacks");
 
-    const maker = root.querySelector<HTMLSelectElement>("[data-filter-maker]");
-    if (!maker) throw new Error("no maker filter");
-    expect([...maker.options].map((o) => o.value)).toEqual(["", "Example Maker", "Second Maker"]);
-    maker.value = "Second Maker";
-    maker.dispatchEvent(new Event("change", { bubbles: true }));
-
-    expect(visible(root.querySelectorAll("[data-list] > li")).map((li) => li.getAttribute("data-model"))).toEqual([
-      "test-bag-20l",
-    ]);
+    const makers = choices(root, "Maker");
+    expect(makers.map((b) => b.textContent)).toEqual(["Example Maker (1)", "Second Maker (1)"]);
+    makers[1]?.click();
+    expect(visible(root.querySelectorAll("[data-facet-list] > li")).map((li) => li.getAttribute("data-model"))).toEqual(
+      ["test-bag-20l"],
+    );
     expect(visible(root.querySelectorAll("#table tbody tr")).map((tr) => tr.getAttribute("data-model"))).toEqual([
       "test-bag-20l",
     ]);
-    expect(status?.textContent).toBe("Showing 1 of 2 packs, lightest first.");
+    expect(status?.textContent).toBe("1 of 2 backpacks");
   });
 
   it("leaves the cards in place, and focus where it is, when the order does not change", () => {
@@ -53,27 +55,30 @@ describe("the listing island on the v29 listing", () => {
     const link = root.querySelector<HTMLAnchorElement>(".card-link");
     link?.focus();
     expect(doc.activeElement).toBe(link);
-    const before = [...root.querySelectorAll("[data-list] > li")];
+    const before = [...root.querySelectorAll("[data-facet-list] > li")];
+    openPanel(doc);
     initListing(doc);
-    expect([...root.querySelectorAll("[data-list] > li")]).toEqual(before);
+    expect([...root.querySelectorAll("[data-facet-list] > li")]).toEqual(before);
     expect(doc.activeElement).toBe(link);
   });
 
   it("keeps focus on a card link when sorting moves the cards", () => {
     const { root, doc } = mountListing();
+    openPanel(doc);
     initListing(doc);
     const link = root.querySelector<HTMLAnchorElement>(".card-link");
     link?.focus();
-    const sort = root.querySelector<HTMLSelectElement>("[data-sort-select]");
+    const sort = root.querySelector<HTMLSelectElement>("#cj-sort");
     if (!sort) throw new Error("no sort select");
     sort.value = "price-asc";
     sort.dispatchEvent(new Event("change", { bubbles: true }));
-    expect(root.querySelector("[data-list] > li")?.getAttribute("data-model")).toBe("test-bag-20l");
+    expect(root.querySelector("[data-facet-list] > li")?.getAttribute("data-model")).toBe("test-bag-20l");
     expect(doc.activeElement).toBe(link);
   });
 
   it("makes table headers sort buttons without losing the per-unit labels, and names the sort in words", () => {
     const { root, doc } = mountListing();
+    openPanel(doc);
     initListing(doc);
     const head = root.querySelector<HTMLElement>('#table th[data-sort-key="gpl"]');
     const button = head?.querySelector("button");
@@ -84,47 +89,44 @@ describe("the listing island on the v29 listing", () => {
   });
 });
 
-describe("the listing island's maker filter on a model made with a second maker (F-8)", () => {
+describe("the backpack maker filter on a model made with a second maker (F-8)", () => {
   it("finds the bag's card and row, under either of its makers", () => {
     const [first, second] = CATALOGUE.models as [PublicModel, PublicModel];
     const collab: PublicModel = { ...first, collab: "Partner Maker" };
     for (const pick of ["Partner Maker", "Example Maker"]) {
       const { root, doc } = mountListing([collab, second]);
+      openPanel(doc);
       initListing(doc);
-      const reset = root.querySelector<HTMLButtonElement>("[data-filter-reset]");
+      const reset = [...root.querySelectorAll("button")].find((b) => b.textContent === "Reset filters");
       expect(reset?.hidden, pick).toBe(true);
-      const maker = root.querySelector<HTMLSelectElement>("[data-filter-maker]");
-      if (!maker) throw new Error("no maker filter");
-      expect([...maker.options].map((o) => o.value)).toEqual(["", "Example Maker", "Partner Maker", "Second Maker"]);
-      maker.value = pick;
-      maker.dispatchEvent(new Event("change", { bubbles: true }));
-
+      const makers = choices(root, "Maker");
+      expect(makers.map((b) => b.textContent)).toEqual(["Example Maker (1)", "Partner Maker (1)", "Second Maker (1)"]);
+      makers.find((b) => b.textContent === `${pick} (1)`)?.click();
       expect(
-        visible(root.querySelectorAll("[data-list] > li")).map((li) => li.getAttribute("data-model")),
+        visible(root.querySelectorAll("[data-facet-list] > li")).map((li) => li.getAttribute("data-model")),
         pick,
       ).toEqual(["example-pack-30l"]);
-      const card = root.querySelector<HTMLElement>('[data-list] > li[data-model="example-pack-30l"]');
+      const card = root.querySelector<HTMLElement>('[data-facet-list] > li[data-model="example-pack-30l"]');
       expect(card?.dataset.model).toBe("example-pack-30l");
-      expect(card?.dataset.collab).toBe("Partner Maker");
+      expect(card?.dataset.t?.split(" ")).toContain("mpartner-maker");
       const rows = visible(root.querySelectorAll("#table tbody tr")).map((tr) => tr.getAttribute("data-model"));
       expect(rows, pick).toEqual(["example-pack-30l"]);
       expect(card?.querySelectorAll(".bsw input")).toHaveLength(2);
       expect(reset?.hidden, pick).toBe(false);
-      expect(root.querySelector("[data-listing-status]")?.textContent, pick).toBe(
-        "Showing 1 of 2 packs, lightest first.",
-      );
+      expect(root.querySelector("[data-count]")?.textContent, pick).toBe("1 of 2 backpacks");
       dispose?.();
       dispose = undefined;
     }
   });
 });
 
-describe("the listing island's price sort and build-class chips (listing content slice)", () => {
+describe("the backpack price sort and build-class chips (listing content slice)", () => {
   it("sorts the cards by price and grams per litre, and filters cards and table rows by the pressed class chips", () => {
     const { root, doc } = mountListing();
+    openPanel(doc);
     initListing(doc);
-    const order = () => [...root.querySelectorAll("[data-list] > li")].map((li) => li.getAttribute("data-model"));
-    const sort = root.querySelector<HTMLSelectElement>("[data-sort-select]");
+    const order = () => [...root.querySelectorAll("[data-facet-list] > li")].map((li) => li.getAttribute("data-model"));
+    const sort = root.querySelector<HTMLSelectElement>("#cj-sort");
     if (!sort) throw new Error("no sort select");
     sort.value = "price-asc";
     sort.dispatchEvent(new Event("change", { bubbles: true }));
@@ -132,23 +134,23 @@ describe("the listing island's price sort and build-class chips (listing content
     sort.value = "gpl-asc";
     sort.dispatchEvent(new Event("change", { bubbles: true }));
     expect(order()).toEqual(["example-pack-30l", "test-bag-20l"]);
-    const status = root.querySelector("[data-listing-status]");
-    expect(status?.textContent).toBe("Showing 2 of 2 packs, lowest grams per litre first.");
+    const status = root.querySelector("[data-count]");
+    expect(status?.textContent).toBe("2 backpacks · Grams per litre: lowest first");
 
-    const chip = root.querySelector<HTMLButtonElement>('[data-filter-class="structured"]');
+    const chip = choices(root, "Kind of pack").find((b) => b.textContent === "Structured (1)");
     chip?.click();
     expect(chip?.getAttribute("aria-pressed")).toBe("true");
-    expect(visible(root.querySelectorAll("[data-list] > li")).map((li) => li.getAttribute("data-model"))).toEqual([
-      "test-bag-20l",
-    ]);
+    expect(visible(root.querySelectorAll("[data-facet-list] > li")).map((li) => li.getAttribute("data-model"))).toEqual(
+      ["test-bag-20l"],
+    );
     expect(visible(root.querySelectorAll("#table tbody tr")).map((tr) => tr.getAttribute("data-model"))).toEqual([
       "test-bag-20l",
     ]);
-    const reset = root.querySelector<HTMLButtonElement>("[data-filter-reset]");
+    const reset = [...root.querySelectorAll("button")].find((b) => b.textContent === "Reset filters");
     expect(reset?.hidden).toBe(false);
     reset?.click();
     expect(chip?.getAttribute("aria-pressed")).toBe("false");
-    expect(visible(root.querySelectorAll("[data-list] > li"))).toHaveLength(2);
+    expect(visible(root.querySelectorAll("[data-facet-list] > li"))).toHaveLength(2);
     expect(visible(root.querySelectorAll("#table tbody tr"))).toHaveLength(2);
   });
 });
@@ -188,14 +190,7 @@ describe("volume stays in litres in imperial", () => {
   const volumes = (root: ParentNode) => [...root.querySelectorAll(".litres")].map((el) => el.textContent);
 
   const pages = {
-    listing: () => (
-      <ListingPage
-        models={CATALOGUE.models}
-        section={CATALOGUE.section}
-        references={CATALOGUE.references}
-        drawings={{}}
-      />
-    ),
+    listing: () => <BackpacksPage uhmwpe models={CATALOGUE.models} references={CATALOGUE.references} drawings={{}} />,
     "bag page": () => <BagPage model={CATALOGUE.models[0] as PublicModel} drawing={undefined} {...FROM_CATALOGUE} />,
   };
 

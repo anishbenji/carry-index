@@ -7,6 +7,7 @@ import { expect, test } from "@playwright/test";
 import { cspPolicy, inlineHashes } from "../apps/web/build/csp.ts";
 import { bootScript } from "../apps/web/src/scripts/boot.ts";
 import { THEME_KEY, UNITS_KEY } from "../apps/web/src/scripts/prefs.ts";
+import { facetFixture } from "../apps/web/test/facet-fixture.ts";
 
 const REPO = fileURLToPath(new URL("../", import.meta.url));
 const DIST = join(REPO, "apps/web/dist/client");
@@ -58,22 +59,10 @@ function buildListingFixture(css: string, listingControlsAsset: string): string 
   <header class="site"><a class="home" href="/fixture-listing">Carry Journal</a>${PREFS_CONTROLS_HTML}</header>
   <main id="main">
     <h1>Backpacks</h1>
-    <section class="controls listing-controls" data-controls="listing" aria-label="Sort and filter backpacks" hidden>
-      <div class="control-field"><label for="cj-sort">Sort</label><select id="cj-sort" data-sort-select>
-        <option value="weight-asc">Weight: lightest first</option>
-        <option value="weight-desc">Weight: heaviest first</option>
-        <option value="capacity-asc">Volume: smallest first</option>
-        <option value="capacity-desc">Volume: largest first</option>
-        <option value="maker-asc">Maker: A to Z</option>
-        <option value="fabric-asc">Fabric: A to Z</option>
-      </select></div>
-      <div class="control-field"><label for="cj-filter-maker">Maker</label><select id="cj-filter-maker" data-filter-maker><option value="">All makers</option></select></div>
-      <div class="control-field"><label for="cj-filter-fabric">Fabric</label><select id="cj-filter-fabric" data-filter-fabric><option value="">All fabrics</option></select></div>
-      <button type="button" class="control-reset" data-filter-reset hidden>Reset filters</button>
-      <p class="listing-status" role="status" aria-live="polite" data-listing-status></p>
-    </section>
-    <ol class="cards" data-list="builds" role="list">
-      <li class="card" data-model="feather-18" data-weight-g="340" data-capacity-l="18" data-maker="Alpha Packs" data-fabric="UHMWPE">
+    ${facetFixture(["Alpha Packs", "Beta Gear", "Gamma Works"], 4)}
+    <script type="module" src="/assets/${findAsset("bags")}"></script>
+    <ol class="cards" data-facet-list="backpacks" role="list">
+      <li class="card" data-model="feather-18" data-weight-g="340" data-vol="18" data-t="malpha-packs fuhmwpe">
         <h2><a href="/fixture-bag">Alpha Feather 18</a></h2>
         <dl>
           <div><dt>Weight</dt><dd><span data-unit="g" data-i="12.0 oz">340 g</span></dd></div>
@@ -81,7 +70,7 @@ function buildListingFixture(css: string, listingControlsAsset: string): string 
           <div><dt>Height</dt><dd><span data-unit="mm" data-i="17.3 in">440 mm</span></dd></div>
         </dl>
       </li>
-      <li class="card" data-model="day-24" data-weight-g="520" data-capacity-l="24" data-maker="Beta Gear" data-fabric="X-Pac">
+      <li class="card" data-model="day-24" data-weight-g="520" data-vol="24" data-t="mbeta-gear fx-pac">
         <h2><a href="/fixture-bag">Beta Day 24</a></h2>
         <dl>
           <div><dt>Weight</dt><dd><span data-unit="g" data-i="1.15 lb">520 g</span></dd></div>
@@ -89,7 +78,7 @@ function buildListingFixture(css: string, listingControlsAsset: string): string 
           <div><dt>Height</dt><dd><span data-unit="mm" data-i="18.9 in">480 mm</span></dd></div>
         </dl>
       </li>
-      <li class="card" data-model="trail-30" data-weight-g="812" data-capacity-l="30" data-maker="Alpha Packs" data-fabric="UHMWPE">
+      <li class="card" data-model="trail-30" data-weight-g="812" data-vol="30" data-t="malpha-packs fuhmwpe">
         <h2><a href="/fixture-bag">Alpha Trail 30</a></h2>
         <dl>
           <div><dt>Weight</dt><dd><span data-unit="g" data-i="1.79 lb">812 g</span></dd></div>
@@ -97,7 +86,7 @@ function buildListingFixture(css: string, listingControlsAsset: string): string 
           <div><dt>Height</dt><dd><span data-unit="mm" data-i="20.1 in">510 mm</span></dd></div>
         </dl>
       </li>
-      <li class="card" data-model="haul-35" data-weight-g="1234" data-capacity-l="35" data-maker="Gamma Works" data-fabric="EcoPak">
+      <li class="card" data-model="haul-35" data-weight-g="1234" data-vol="35" data-t="mgamma-works fecopak">
         <h2><a href="/fixture-bag">Gamma Haul 35</a></h2>
         <dl>
           <div><dt>Weight</dt><dd><span data-unit="g" data-i="2.72 lb">1.23 kg</span></dd></div>
@@ -107,12 +96,12 @@ function buildListingFixture(css: string, listingControlsAsset: string): string 
       </li>
     </ol>
     <h2 id="compare-heading">Comparison</h2>
-    <section class="table-wrap" aria-labelledby="compare-heading" tabindex="0">
+    <section class="table-scroll" aria-labelledby="compare-heading" tabindex="0">
       <table data-sortable>
         <thead>
           <tr>
             <th scope="col" data-sort-key="name">Build</th>
-            <th scope="col" data-sort-key="weight">Weight</th>
+            <th scope="col" data-sort-key="weight"><button data-controls="listing" hidden>Weight</button></th>
             <th scope="col" data-sort-key="capacity">Capacity</th>
             <th scope="col" data-sort-key="fabric">Fabric</th>
           </tr>
@@ -167,7 +156,12 @@ function buildFixture(): FixtureServer {
     ["/fixture-listing", listingHtml],
     ["/fixture-bag", contentHtml],
   ]);
-  const assets = new Set([`/assets/${bagControlsAsset}`, `/assets/${listingControlsAsset}`, `/assets/${listingAsset}`]);
+  const assets = new Set([
+    `/assets/${findAsset("bags")}`,
+    `/assets/${bagControlsAsset}`,
+    `/assets/${listingControlsAsset}`,
+    `/assets/${listingAsset}`,
+  ]);
   return {
     origin: FIXTURE_ORIGIN,
     bagControlsAsset,
@@ -249,8 +243,10 @@ test("controls stay hidden with scripts off and reveal with zero CSP or console 
     const off = await noJsContext.newPage();
     await off.goto(`${fixture.origin}/fixture-listing`);
     await expect(off.locator('[data-controls="prefs"]')).toBeHidden();
-    await expect(off.locator('[data-controls="listing"]')).toBeHidden();
-    await expect(off.locator('[data-list="builds"] [data-model="feather-18"] [data-unit="g"]')).toHaveText("340 g");
+    await expect(off.locator("[data-facets]")).toBeHidden();
+    await expect(off.locator('[data-facet-list="backpacks"] [data-model="feather-18"] [data-unit="g"]')).toHaveText(
+      "340 g",
+    );
   } finally {
     await noJsContext.close();
   }
@@ -258,7 +254,7 @@ test("controls stay hidden with scripts off and reveal with zero CSP or console 
   const problems = await watchErrors(page);
   await page.goto(`${fixture.origin}/fixture-listing`);
   await expect(page.locator('[data-controls="prefs"]')).toBeVisible();
-  await expect(page.locator('[data-controls="listing"]')).toBeVisible();
+  await expect(page.locator("[data-facets]")).toBeVisible();
   expect(problems).toEqual([]);
 });
 
@@ -391,31 +387,35 @@ test("listing island stays unloaded on content pages and sorts/filters cards and
   expect(requested).not.toContain(`/assets/${fixture.listingAsset}`);
 
   await page.goto(`${fixture.origin}/fixture-listing`, { waitUntil: "load" });
-  await expect(page.locator('[data-controls="listing"]')).toBeVisible();
-  await page.locator("[data-sort-select]").focus();
+  await expect(page.locator("[data-facets]")).toBeVisible();
+  await page.locator("[data-facets-open]").click();
+  await page.locator("#cj-sort").focus();
+  await page.locator("th[data-sort-key=weight] button").focus();
   await expect(page.locator("[data-controls='listing'][data-ready]").first()).toBeAttached();
-  await expect(page.locator("[data-listing-status]")).toHaveText("");
+  await expect(page.locator("[role=status][data-count]")).toHaveText("4 backpacks");
   expect(requested).toContain(`/assets/${fixture.listingAsset}`);
 
-  await page.locator("[data-sort-select]").selectOption("weight-desc");
-  await expect(page.locator("[data-listing-status]")).toHaveText("Showing 4 of 4 packs, heaviest first.");
+  await page.locator("#cj-sort").selectOption("weight-desc");
+  await expect(page.locator("[role=status][data-count]")).toHaveText("4 backpacks · Weight: heaviest first");
   const cardOrder = await page
-    .locator('[data-list="builds"] [data-model]')
+    .locator('[data-facet-list="backpacks"] [data-model]')
     .evaluateAll((els) => els.map((el) => el.getAttribute("data-model")));
   expect(cardOrder).toEqual(["haul-35", "trail-30", "day-24", "feather-18"]);
 
-  await page.locator("[data-filter-maker]").selectOption("Alpha Packs");
-  await expect(page.locator("[data-listing-status]")).toHaveText("Showing 2 of 4 packs, heaviest first.");
-  await expect(page.locator('[data-list="builds"] [data-model]:visible')).toHaveCount(2);
+  await page.getByRole("button", { name: "Alpha Packs (2)" }).click();
+  await expect(page.locator("[role=status][data-count]")).toHaveText("2 of 4 backpacks · Weight: heaviest first");
+  await expect(page.locator('[data-facet-list="backpacks"] [data-model]:visible')).toHaveCount(2);
   await expect(page.locator("table[data-sortable] tbody tr:visible")).toHaveCount(2);
-  await expect(page.locator("[data-filter-reset]")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Reset filters" })).toBeVisible();
 
-  await page.locator("[data-filter-fabric]").selectOption("EcoPak");
-  await expect(page.locator("[data-listing-status]")).toHaveText("No packs match the selected filters.");
-  await expect(page.locator('[data-list="builds"] [data-model]:visible')).toHaveCount(0);
+  await expect(page.locator("#facets button").filter({ hasText: "EcoPak (0)" })).toBeHidden();
+  await page.goto(`${fixture.origin}/fixture-listing?maker=alpha-packs&fabric=ecopak&sort=weight-desc`);
+  await page.getByRole("button", { name: "Apply shared filters and sort" }).click();
+  await expect(page.locator("[role=status][data-count]")).toHaveText("0 of 4 backpacks · Weight: heaviest first");
+  await expect(page.locator('[data-facet-list="backpacks"] [data-model]:visible')).toHaveCount(0);
 
-  await page.locator("[data-filter-reset]").click();
-  await expect(page.locator('[data-list="builds"] [data-model]:visible')).toHaveCount(4);
+  await page.getByRole("button", { name: "Reset filters" }).click();
+  await expect(page.locator('[data-facet-list="backpacks"] [data-model]:visible')).toHaveCount(4);
 
   const weightHeader = page.locator('th[data-sort-key="weight"]');
   await weightHeader.locator("button").click();
@@ -440,8 +440,10 @@ test("controls are keyboard operable, respect reduced motion, fit 320 px, and pa
   const problems = await watchErrors(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(`${fixture.origin}/fixture-listing`, { waitUntil: "load" });
-  await expect(page.locator('[data-controls="listing"]')).toBeVisible();
-  await page.locator("[data-sort-select]").focus();
+  await expect(page.locator("[data-facets]")).toBeVisible();
+  await page.locator("[data-facets-open]").click();
+  await page.locator("#cj-sort").focus();
+  await page.locator("th[data-sort-key=weight] button").focus();
   await expect(page.locator("[data-controls='listing'][data-ready]").first()).toBeAttached();
 
   const transitionDuration = await page

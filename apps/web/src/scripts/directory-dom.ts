@@ -190,7 +190,14 @@ export function initDirectory(doc: Document): void {
       const el = rows[i]?.el;
       if (el?.parentElement) homes.set(el.parentElement, [...(homes.get(el.parentElement) ?? []), el]);
     }
-    for (const [home, els] of homes) if (els.some((el, i) => home.children[i] !== el)) home.append(...els);
+    for (const [home, els] of homes) {
+      if (!els.some((el, i) => home.children[i] !== el)) continue;
+      // Moving a card can blur the link a keyboard reader was on.
+      const active = doc.activeElement;
+      home.append(...els);
+      if (active instanceof HTMLElement && active !== doc.activeElement && home.contains(active))
+        active.focus({ preventScroll: true });
+    }
     const visibleModels = new Set<string>();
     const visibleVersions = new Set<string>();
     rows.forEach((row, i) => {

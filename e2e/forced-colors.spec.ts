@@ -3,7 +3,6 @@ import { expect, test } from "@playwright/test";
 import { drawingPaint } from "./drawing-paint.ts";
 
 const LISTING = "/backpacks/uhmwpe";
-const LEGACY = "/uhmwpe-backpacks";
 const BAG = "/bags/aer-travel-pack-4-28l";
 const NOTE = "/fabrics/dcf";
 const SITE_THEMES = ["light", "dark"] as const;
@@ -80,14 +79,17 @@ test("forced colours keep pressed toggles and checked pills distinct from the ot
   const viewport = page.viewportSize();
   for (const theme of SITE_THEMES) {
     if (viewport) await page.setViewportSize(viewport);
-    await open(page, LEGACY, theme);
+    await open(page, LISTING, theme);
     await expectStateShown(
       page.locator('[data-units-set="metric"]'),
       page.locator('[data-units-set="imperial"]'),
       `${theme}: units switch`,
     );
 
-    const chips = page.locator("[data-filter-class]");
+    await page.locator("[data-facets-open]").click();
+    const chips = page
+      .getByRole("group", { name: "Kind of pack" })
+      .getByRole("button", { name: /^(Structured|Ultralight)/ });
     await chips.first().click();
     await expectStateShown(chips.first(), chips.nth(1), `${theme}: class chip`);
     await chips.first().click();
@@ -234,8 +236,11 @@ test("forced colours mark pressed toggles and checked pills by shape when Highli
   const viewport = page.viewportSize();
   for (const theme of SITE_THEMES) {
     if (viewport) await page.setViewportSize(viewport);
-    await open(page, LEGACY, theme);
-    const chips = page.locator("[data-filter-class]");
+    await open(page, LISTING, theme);
+    await page.locator("[data-facets-open]").click();
+    const chips = page
+      .getByRole("group", { name: "Kind of pack" })
+      .getByRole("button", { name: /^(Structured|Ultralight)/ });
     await chips.first().click();
     await expect(page.locator(".card").filter({ visible: false }).first()).toBeAttached();
     const shown = await page.locator(".card:visible:has(.bsw)").evaluateAll((els) => els.map((el) => el.id));
@@ -311,10 +316,11 @@ test("a pressed toggle keeps its label at AA contrast against its fill under the
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto(LEGACY);
+  await page.goto(LISTING);
   const metric = page.locator('[data-units-set="metric"]');
   await expect(metric).toBeVisible();
-  const chip = page.locator("[data-filter-class]").first();
+  await page.locator("[data-facets-open]").click();
+  const chip = page.getByRole("button", { name: /^Structured \(/ });
   await chip.click();
   for (const toggle of [metric, chip]) {
     await expect(toggle).toHaveAttribute("aria-pressed", "true");

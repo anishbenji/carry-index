@@ -9,7 +9,6 @@ import { exportedDrawingSets } from "./drawing-catalogue.ts";
 import { cardPages, oneColumn, watch } from "./ready.ts";
 
 const LISTING = "/backpacks/uhmwpe";
-const LEGACY = "/uhmwpe-backpacks";
 const SETS = exportedDrawingSets();
 
 const focused = (page: Page) =>
@@ -61,32 +60,39 @@ test("the keyboard switches a listing card's version while its front and side dr
 
 test("sort by price and the build-class chips work on the cards and the table", { tag: "@light" }, async ({ page }) => {
   const problems = await watch(page);
-  await page.goto(LEGACY);
-  await expect(page.locator('[data-controls="listing"]').first()).toBeVisible();
-  const sort = page.locator("[data-sort-select]");
+  await page.goto(LISTING);
+  await expect(page.locator("[data-facets]").first()).toBeVisible();
+  await page.locator("[data-facets-open]").click();
+  const sort = page.locator("#cj-sort");
   await sort.focus();
-  await expect(page.locator("[data-controls='listing'][data-ready]").first()).toBeAttached();
+  await expect(page.locator("[data-facets][data-ready]").first()).toBeAttached();
   await sort.selectOption("price-asc");
   const prices = await page
-    .locator("[data-list='builds'] > li:not([hidden])")
+    .locator("[data-facet-list] > li:not([hidden])")
     .evaluateAll((cards) => cards.map((c) => Number(c.getAttribute("data-price"))));
   expect(prices.length).toBeGreaterThan(1);
   expect(prices).toEqual([...prices].sort((a, b) => a - b));
 
-  const chip = page.locator("[data-filter-class]").first();
-  const cls = (await chip.getAttribute("data-filter-class")) ?? "";
+  const chip = page.getByRole("button", { name: /^Structured \(/ });
+  const cls = "structured";
   await chip.click();
   await expect(chip).toHaveAttribute("aria-pressed", "true");
-  const shown = await page
-    .locator("[data-list='builds'] > li:not([hidden])")
-    .evaluateAll((cards) => cards.map((c) => c.getAttribute("data-class")));
+  const shown = await page.locator("[data-facet-list] > li:not([hidden])").evaluateAll((cards) =>
+    cards.map((c) =>
+      c
+        .getAttribute("data-t")
+        ?.split(" ")
+        .find((t) => t.startsWith("b"))
+        ?.slice(1),
+    ),
+  );
   expect(shown.length).toBeGreaterThan(0);
   expect(new Set(shown)).toEqual(new Set([cls]));
   const rows = await page
     .locator("#table tbody tr:not([hidden])")
-    .evaluateAll((trs) => trs.map((tr) => tr.getAttribute("data-class")));
+    .evaluateAll((trs) => trs.map((tr) => tr.children[7]?.textContent?.toLowerCase()));
   expect(new Set(rows)).toEqual(new Set([cls]));
-  await expect(page.locator("[data-listing-status]")).toContainText(`Showing ${shown.length} of`);
+  await expect(page.locator("[role=status][data-count]")).toContainText(`${shown.length} of`);
   expect(problems).toEqual([]);
 });
 
@@ -99,10 +105,12 @@ test("loading the listing island shifts no layout", { tag: "@light" }, async ({ 
       }
     }).observe({ type: "layout-shift", buffered: true });
   });
-  await page.goto(LEGACY, { waitUntil: "load" });
-  await expect(page.locator('[data-controls="listing"]').first()).toBeVisible();
-  await page.locator("[data-sort-select]").focus();
-  await expect(page.locator("[data-controls='listing'][data-ready]").first()).toBeAttached();
+  await page.goto(LISTING, { waitUntil: "load" });
+  await expect(page.locator("[data-facets][data-ready]")).toBeVisible();
+  const button = page.locator("#table .sort-btn").first();
+  await expect(button).toBeVisible();
+  await button.focus();
+  await expect(button).toHaveAttribute("data-ready", "");
   await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   expect(await page.evaluate(() => (window as unknown as { cjShift: number }).cjShift)).toBe(0);
 });
@@ -482,12 +490,13 @@ test("short listing cards link to the bag page's #reviews with all points and so
 test("the table and cards start together and give the same order for each shared sort", { tag: "@light" }, async ({
   page,
 }) => {
-  await comparisonFixture(page, LEGACY);
-  await page.goto(LEGACY);
-  const sort = page.locator("[data-sort-select]");
+  await comparisonFixture(page, LISTING);
+  await page.goto(LISTING);
+  await page.locator("[data-facets-open]").click();
+  const sort = page.locator("#cj-sort");
   await expect(sort).toBeVisible();
   await sort.focus();
-  await expect(page.locator('[data-controls="listing"][data-ready]').first()).toBeAttached();
+  await expect(page.locator("[data-facets][data-ready]").first()).toBeAttached();
   const cards = page.locator(".cards > li[data-model]");
   const rows = page.locator("#table tbody tr[data-model]");
   const cardOrder = () => cards.evaluateAll((items) => items.map((item) => item.getAttribute("data-model")));

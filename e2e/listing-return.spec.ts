@@ -5,7 +5,6 @@ import { expect, test } from "@playwright/test";
 test.use({ launchOptions: { args: ["--font-render-hinting=none"] } });
 
 const LISTING = "/backpacks/uhmwpe";
-const LEGACY = "/uhmwpe-backpacks";
 const ABOUT = "/about";
 
 declare global {
@@ -164,13 +163,15 @@ const ways = {
     await frames(page, "after resize");
   },
   "a filter": async (page: Page) => {
-    await page.locator("[data-filter-class]").first().click();
+    await page.locator("[data-facets-open]").click();
+    await page.getByRole("button", { name: /^Ultralight \(/ }).click();
     await expect(page.locator("#packs .card[hidden]").first()).toBeAttached();
     await readTo(page, 3);
   },
   "a sort": async (page: Page) => {
     const first = await page.locator("#packs .card").first().getAttribute("id");
-    await page.locator("[data-sort-select]").selectOption("weight-desc");
+    await page.locator("[data-facets-open]").click();
+    await page.locator("#cj-sort").selectOption("weight-desc");
     await expect(page.locator("#packs .card").first()).not.toHaveAttribute("id", first ?? "");
     await readTo(page, 8);
   },
@@ -182,7 +183,7 @@ for (const width of [390, 1280]) {
       test(`${how} at ${width} px after ${way} returns to the card left, and shifts nothing`, {
         tag: width < 700 ? "@phone-light" : "@once",
       }, async ({ page }) => {
-        await open(page, width, undefined, way === "a filter" || way === "a sort" ? LEGACY : LISTING);
+        await open(page, width);
         await go(page, width);
         const left = await place(page);
         expect(left.id).toMatch(/^bag-/);

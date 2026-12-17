@@ -1,3 +1,3 @@
 ### Changed
 
-- The old UHMWPE backpacks address now leads to [UHMWPE backpacks](/backpacks/uhmwpe).
+- Old links to UHMWPE backpacks now open [the UHMWPE backpack list](/backpacks/uhmwpe).
