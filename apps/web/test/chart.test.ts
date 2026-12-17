@@ -460,12 +460,16 @@ describe("chartLayout, two bags' marks at one point", () => {
   const build = base?.builds[0];
   if (!base || !build) throw new Error("Missing fixture");
   type BuildClass = (typeof base)["buildClass"];
-  const pair = (one: BuildClass, two: BuildClass, grams: [number, number] = [458, 458]) =>
+  type Size = (typeof build)["dimensionsMm"];
+  const same = build.dimensionsMm;
+  const bigger = { height: 215, width: 305, depth: 100 };
+  const smaller = { height: 200, width: 290, depth: 100 };
+  const pair = (one: BuildClass, two: BuildClass, grams: readonly [number, number], sizes: readonly [Size, Size]) =>
     [
-      ["Example Sling One", "pack-a", one, grams[0]],
-      ["Example Sling Two", "pack-b", two, grams[1]],
-      ["Example Pack Far", "pack-c", "structured", 1400],
-    ].map(([name, slug, buildClass, weightGrams]) => ({
+      ["Example Sling One", "pack-a", one, grams[0], sizes[0]],
+      ["Example Sling Two", "pack-b", two, grams[1], sizes[1]],
+      ["Example Pack Far", "pack-c", "structured", 1400, same],
+    ].map(([name, slug, buildClass, weightGrams, dimensionsMm]) => ({
       ...base,
       name: name as string,
       slug: slug as string,
@@ -476,6 +480,7 @@ describe("chartLayout, two bags' marks at one point", () => {
           slug: `${slug}-0`,
           capacityLitres: slug === "pack-c" ? 30 : 22,
           weightGrams: weightGrams as number,
+          dimensionsMm: dimensionsMm as Size,
         },
       ],
     }));
@@ -483,54 +488,64 @@ describe("chartLayout, two bags' marks at one point", () => {
   const extent = (d: { r: number; c: BuildClass }) => d.r + (d.c === "packable" ? 1.5 : 1);
 
   it.each([
-    ["two dots", "structured", "structured", [458, 458]],
-    ["a dot and a ring", "structured", "packable", [458, 458]],
-    ["a square and a dot", "ultralight", "structured", [458, 458]],
-    ["two dots at 458 and 460 g", "structured", "structured", [458, 460]],
-  ] as const)("moves %s apart sideways until both marks show whole, each name beside its own", (_, one, two, grams) => {
-    const models = pair(one, two, [...grams]);
-    const { dots, labels, geometry: g } = chartLayout(models);
-    const a = dots.find((d) => d.model === "pack-a");
-    const b = dots.find((d) => d.model === "pack-b");
-    if (!a || !b) throw new Error("Missing dot");
-    // Sideways only, in opposite directions about the shared volume, by no more than the marks need.
-    expect(a.y).toBe(g.y(grams[0]));
-    expect(b.y).toBe(g.y(grams[1]));
-    expect(a.x).toBeLessThan(g.x(22));
-    expect(b.x).toBeGreaterThan(g.x(22));
-    expect(Math.abs(g.x(22) - a.x - (b.x - g.x(22)))).toBeLessThanOrEqual(0.1);
-    const reach = extent(a) + extent(b);
-    expect(b.x - a.x).toBeLessThanOrEqual(reach + 0.2);
-    // Fully visible, painted outline included: a square's outline is a box, so it needs the whole reach across.
-    if (a.c === "ultralight" || b.c === "ultralight") expect(b.x - a.x).toBeGreaterThanOrEqual(reach);
-    else expect(Math.hypot(b.x - a.x, b.y - a.y)).toBeGreaterThanOrEqual(reach);
-    // The far bag keeps its place.
-    const far = dots.find((d) => d.model === "pack-c");
-    expect(far && [far.x, far.y]).toEqual([g.x(30), g.y(1400)]);
-    // Each name is placed against its own dot where it now sits: nearer its own dot than the other one.
-    expect(labels.map((l) => l.model)).toEqual(["pack-a", "pack-b", "pack-c"]);
-    for (const [own, other] of [
-      [a, b],
-      [b, a],
-    ] as const) {
-      const label = labels.find((l) => l.model === own.model);
-      if (!label) throw new Error("Missing label");
-      const near = (d: { x: number; y: number }) => {
-        const { box, leader } = label;
-        const from = leader ? { x: leader.x1, y: leader.y1 } : null;
-        const toBox = Math.hypot(
-          Math.max(box.x - d.x, d.x - box.x - box.w, 0),
-          Math.max(box.y - d.y, d.y - box.y - box.h, 0),
-        );
-        return from ? Math.hypot(from.x - d.x, from.y - d.y) : toBox;
-      };
-      expect(near(own), own.model).toBeLessThan(near(other));
-      if (label.leader)
-        expect(Math.hypot(label.leader.x1 - own.x, label.leader.y1 - own.y)).toBeLessThanOrEqual(own.r + 2);
-    }
-    // The same places in either listing order.
-    expect(chartLayout(models.toReversed()).dots.toReversed()).toEqual(dots);
-  });
+    ["two dots", "structured", "structured", [458, 458], [same, same], "pack-a"],
+    ["a dot and a ring", "structured", "packable", [458, 458], [same, same], "pack-a"],
+    ["a square and a dot", "ultralight", "structured", [458, 458], [same, same], "pack-a"],
+    ["two dots at 458 and 460 g", "structured", "structured", [458, 460], [same, same], "pack-a"],
+    // The smaller bag by outer size (height x width x depth) goes left, even when it is the heavier one.
+    ["the smaller bag left of the bigger", "structured", "structured", [458, 458], [bigger, smaller], "pack-b"],
+    ["the smaller, heavier bag left", "structured", "structured", [458, 460], [bigger, smaller], "pack-b"],
+    // Without both sizes, or with equal ones, the lighter bag goes left, then the slug decides.
+    ["the lighter bag left when one size is missing", "structured", "structured", [458, 460], [bigger, null], "pack-a"],
+    ["the lighter bag left at equal sizes", "structured", "structured", [460, 458], [same, same], "pack-b"],
+  ] as const)(
+    "%s: moves both apart sideways until their marks show whole, each name beside its own",
+    (_, one, two, grams, sizes, leftModel) => {
+      const models = pair(one, two, grams, sizes);
+      const { dots, labels, geometry: g } = chartLayout(models);
+      const a = dots.find((d) => d.model === "pack-a");
+      const b = dots.find((d) => d.model === "pack-b");
+      if (!a || !b) throw new Error("Missing dot");
+      // Sideways only, in opposite directions about the shared volume, by no more than the marks need.
+      expect(a.y).toBe(g.y(grams[0]));
+      expect(b.y).toBe(g.y(grams[1]));
+      const [left, right] = leftModel === "pack-a" ? [a, b] : [b, a];
+      expect(left.x).toBeLessThan(g.x(22));
+      expect(right.x).toBeGreaterThan(g.x(22));
+      expect(Math.abs(g.x(22) - left.x - (right.x - g.x(22)))).toBeLessThanOrEqual(0.1);
+      const reach = extent(a) + extent(b);
+      expect(right.x - left.x).toBeLessThanOrEqual(reach + 0.2);
+      // Fully visible, painted outline included: a square's outline is a box, so it needs the whole reach across.
+      if (a.c === "ultralight" || b.c === "ultralight") expect(right.x - left.x).toBeGreaterThanOrEqual(reach);
+      else expect(Math.hypot(b.x - a.x, b.y - a.y)).toBeGreaterThanOrEqual(reach);
+      // The far bag keeps its place.
+      const far = dots.find((d) => d.model === "pack-c");
+      expect(far && [far.x, far.y]).toEqual([g.x(30), g.y(1400)]);
+      // Each name is placed against its own dot where it now sits: nearer its own dot than the other one.
+      expect(labels.map((l) => l.model)).toEqual(["pack-a", "pack-b", "pack-c"]);
+      for (const [own, other] of [
+        [a, b],
+        [b, a],
+      ] as const) {
+        const label = labels.find((l) => l.model === own.model);
+        if (!label) throw new Error("Missing label");
+        const near = (d: { x: number; y: number }) => {
+          const { box, leader } = label;
+          const from = leader ? { x: leader.x1, y: leader.y1 } : null;
+          const toBox = Math.hypot(
+            Math.max(box.x - d.x, d.x - box.x - box.w, 0),
+            Math.max(box.y - d.y, d.y - box.y - box.h, 0),
+          );
+          return from ? Math.hypot(from.x - d.x, from.y - d.y) : toBox;
+        };
+        expect(near(own), own.model).toBeLessThan(near(other));
+        if (label.leader)
+          expect(Math.hypot(label.leader.x1 - own.x, label.leader.y1 - own.y)).toBeLessThanOrEqual(own.r + 2);
+      }
+      // The same places in either listing order.
+      expect(chartLayout(models.toReversed()).dots.toReversed()).toEqual(dots);
+    },
+  );
 });
 
 describe("chartName", () => {

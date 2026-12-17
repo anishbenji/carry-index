@@ -363,16 +363,18 @@ export function modelDots(main: Point, others: readonly Point[], geometry: Pick<
   return dots;
 }
 
-type Mark = Dot & { model: string; c?: PublicModel["buildClass"] };
+/** `size`: the outer size of the mark's build, height x width x depth in mm³, where the maker lists it. */
+type Mark = Dot & { model: string; c?: PublicModel["buildClass"]; size?: number | undefined };
 
 /** Half a mark's painted width: its radius and the half of its stroke that lies outside it. */
 const markExtent = (d: Mark) => d.r + DOT_STROKE[d.c === "packable" ? "packable" : "usual"] / 2;
 
 /**
  * The pairs of bags' marks that cover each other, each with how far both move sideways, half each way: just far
- * enough that both show whole, outline included. The left one stays left; at one volume the lighter bag goes left (the
- * slug breaks a tie). Only a lone pair moves. Three or more marks at one place keep their places, and `placeNames` fans
- * their names out.
+ * enough that both show whole, outline included. The left one stays left; at one volume the smaller bag by outer size
+ * (height x width x depth) goes left, so the chart reads as the bags feel. Where a size is missing or both match, the
+ * lighter bag goes left, then the slug decides. Only a lone pair moves. Three or more marks at one place keep their
+ * places, and `placeNames` fans their names out.
  */
 function overlappingPairs(marks: readonly Mark[]): { left: Mark; right: Mark; half: number }[] {
   const overlap = (a: Mark, b: Mark) => {
@@ -390,7 +392,9 @@ function overlappingPairs(marks: readonly Mark[]): { left: Mark; right: Mark; ha
     if (!right || sorted.indexOf(right) < i || partners[i]?.length !== 1) return [];
     if (partners[sorted.indexOf(right)]?.length !== 1) return [];
     // Rounded up to the chart's tenth of a unit, so the rounding never leaves the outlines overlapping.
-    return [{ left, right, half: Math.ceil((overlap(left, right) / 2) * 10 - 1e-9) / 10 }];
+    const half = Math.ceil((overlap(left, right) / 2) * 10 - 1e-9) / 10;
+    const swap = left.x === right.x && left.size !== undefined && right.size !== undefined && left.size > right.size;
+    return [swap ? { left: right, right: left, half } : { left, right, half }];
   });
 }
 
@@ -725,11 +729,11 @@ export function chartLayout(models: readonly PublicModel[], preset?: import("./r
     const versions = modelSummary(model).versions;
     const [first, ...other] = versions;
     return modelDots(point(first), other.map(point), g).map((dot) => {
-      const v = versions
-        .filter((b) => g.x(b.capacityLitres) === dot.x && g.y(b.weightGrams) === dot.y)
-        .map((b) => b.slug)
-        .join(" ");
-      return { ...dot, model: model.slug, v, c: model.buildClass };
+      const here = versions.filter((b) => g.x(b.capacityLitres) === dot.x && g.y(b.weightGrams) === dot.y);
+      const v = here.map((b) => b.slug).join(" ");
+      const mm = here.find((b) => b.dimensionsMm)?.dimensionsMm;
+      const size = mm ? mm.height * mm.width * mm.depth : undefined;
+      return { ...dot, model: model.slug, v, c: model.buildClass, size };
     });
   });
   // Marks that cover each other move apart sideways, and a bag's range bar moves with its marks at that volume.
