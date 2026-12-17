@@ -233,6 +233,24 @@ function checkListings(
 ): number {
   const byName = (a: string, b: string) => a.localeCompare(b);
   let laterVersions = 0;
+  // The version panes in a card's markup as the deferred data holds it.
+  const panes = (node: CardNode | string): number => {
+    if (typeof node === "string") return 0;
+    const [, attributes, ...children] = node;
+    const inInfo = (attributes.class ?? "").split(" ").includes("card-info");
+    return children.reduce<number>(
+      (sum, child) =>
+        sum +
+        panes(child) +
+        (inInfo && typeof child !== "string" && (child[1].class ?? "").split(" ").includes("bp") ? 1 : 0),
+      0,
+    );
+  };
+  // The cards a page's deferred data holds: every card its HTML leaves out.
+  const deferredOf = (doc: ReturnType<Parse>): CardNode[] | undefined => {
+    const build = doc.querySelector("[data-later]")?.getAttribute("data-later") ?? "";
+    return (JSON.parse(sources.get(laterPath("data", build)) ?? "{}") as { cards?: CardNode[] }).cards;
+  };
   for (const [file, bags] of [
     ["backpacks.html", models.filter((model) => model.category === "backpack")],
     ["uhmwpe-backpacks.html", listing],
@@ -245,16 +263,27 @@ function checkListings(
       const table = parse("backpacks/compare.html").querySelectorAll("#table tbody tr");
       const rows = [...table].map((el) => el.getAttribute("data-model") ?? "");
       expect(rows.sort(byName), "backpacks/compare.html #table tbody tr").toEqual(expected);
-      const pages = Array.from({ length: Math.ceil(bags.length / CARDS_IN_HTML) }, (_, i) => ({
-        page: i === 0 ? file : `backpacks/page/${i + 1}.html`,
-        cards: [...parse(i === 0 ? file : `backpacks/page/${i + 1}.html`).querySelectorAll(".cards > li.card")],
-      }));
-      pages.forEach(({ page, cards }, i) => {
+      const pages = Array.from({ length: Math.ceil(bags.length / CARDS_IN_HTML) }, (_, i) => {
+        const page = i === 0 ? file : `backpacks/page/${i + 1}.html`;
+        const html = parse(page);
+        return { page, cards: [...html.querySelectorAll(".cards > li.card")], deferred: deferredOf(html) };
+      });
+      pages.forEach(({ page, cards, deferred }, i) => {
         expect(cards, `${page} cards`).toHaveLength(Math.min(CARDS_IN_HTML, bags.length - i * CARDS_IN_HTML));
         for (const card of cards) {
           expect(card.id, `${page} full card`).toBe(`bag-${card.getAttribute("data-model")}`);
           expect(card.querySelectorAll(".card-info > .bp"), `${page} ${card.id}`).toHaveLength(builds(card.id));
           if (i > 0 && builds(card.id) > 1) laterVersions++;
+        }
+        // Its deferred data holds every other page's card, each with every version's pane.
+        const here = new Set(cards.map((card) => card.id));
+        const others = expected.map((slug) => `bag-${slug}`).filter((id) => !here.has(id));
+        expect(deferred?.map(([, attributes]) => attributes.id ?? "").sort(byName), `${page} deferred cards`).toEqual(
+          others,
+        );
+        for (const data of deferred ?? []) {
+          const id = data[1].id ?? "";
+          expect(panes(data), `${page} deferred ${id}`).toBe(builds(id));
         }
       });
       const paged = pages.flatMap(({ cards }) => cards.map((el) => el.id.replace(/^bag-/, "")));
@@ -279,20 +308,7 @@ function checkListings(
     // Each later bag's full card comes in the deferred data and on its numbered page, with every version's pane.
     const later = cards.slice(CARDS_IN_HTML);
     if (later.length === 0) continue;
-    const build = doc.querySelector("[data-later]")?.getAttribute("data-later") ?? "";
-    const deferred = (JSON.parse(sources.get(laterPath("data", build)) ?? "{}") as { cards?: CardNode[] }).cards;
-    const panes = (node: CardNode | string): number => {
-      if (typeof node === "string") return 0;
-      const [, attributes, ...children] = node;
-      const inInfo = (attributes.class ?? "").split(" ").includes("card-info");
-      return children.reduce<number>(
-        (sum, child) =>
-          sum +
-          panes(child) +
-          (inInfo && typeof child !== "string" && (child[1].class ?? "").split(" ").includes("bp") ? 1 : 0),
-        0,
-      );
-    };
+    const deferred = deferredOf(doc);
     later.forEach((card, i) => {
       if (builds(card.id) > 1) laterVersions++;
       const data = deferred?.find(([, attributes]) => attributes.id === card.id);
