@@ -398,31 +398,36 @@ describe("staticSite", () => {
   it.each([
     ["deferred", "later-export.ts", CARDS_IN_HTML + 2],
     ["numbered-page", "numbered-export.ts", MAX_ON_PAGE + 2],
-  ])("puts every version's pane on each later bag's %s card", async (_kind, file, target) => {
-    const exporter = `${app}test/${file}`;
-    const { sources, generate } = await started(undefined, { exporter });
-    generate({ [sheet.fileName]: sheet });
-    const catFile = join(outFolder(), "later.catalogue.json");
-    execFileSync("bun", [exporter, catFile], { cwd: repo });
-    const catalogue = JSON.parse(readFileSync(catFile, "utf8")) as PublicCatalogue;
-    const win = new Window();
-    try {
-      const parse = (file: string) => new win.DOMParser().parseFromString(sources.get(file) ?? "", "text/html");
-      // The real export and a few synthetic two-version bags, heavier than every real one, so they are later cards.
-      const backpack = (model: PublicModel) => model.category === "backpack" && model.builds.length > 0;
-      const real = realCatalogue().models.filter(backpack).length;
-      const expected = Math.max(3, target - real);
-      const added = catalogue.models.filter((model) => model.slug.startsWith("synthetic-later-")).length;
-      expect(added, "synthetic bags").toBe(expected);
-      const total = real + expected;
-      expect(total, "backpacks").toBeGreaterThan(CARDS_IN_HTML);
-      expect(checkListings(parse, sources, catalogue), "later cards with more than one version").toBeGreaterThanOrEqual(
-        Math.max(1, Math.min(expected, total - CARDS_IN_HTML)),
-      );
-    } finally {
-      win.close();
-    }
-  }, 60_000);
+  ])(
+    "puts every version's pane on each later bag's %s card",
+    async (_kind, file, target) => {
+      const exporter = `${app}test/${file}`;
+      const { sources, generate } = await started(undefined, { exporter });
+      generate({ [sheet.fileName]: sheet });
+      const catFile = join(outFolder(), "later.catalogue.json");
+      execFileSync("bun", [exporter, catFile], { cwd: repo });
+      const catalogue = JSON.parse(readFileSync(catFile, "utf8")) as PublicCatalogue;
+      const win = new Window();
+      try {
+        const parse = (file: string) => new win.DOMParser().parseFromString(sources.get(file) ?? "", "text/html");
+        // The real export and a few synthetic two-version bags, heavier than every real one, so they are later cards.
+        const backpack = (model: PublicModel) => model.category === "backpack" && model.builds.length > 0;
+        const real = realCatalogue().models.filter(backpack).length;
+        const expected = Math.max(3, target - real);
+        const added = catalogue.models.filter((model) => model.slug.startsWith("synthetic-later-")).length;
+        expect(added, "synthetic bags").toBe(expected);
+        const total = real + expected;
+        expect(total, "backpacks").toBeGreaterThan(CARDS_IN_HTML);
+        expect(
+          checkListings(parse, sources, catalogue),
+          "later cards with more than one version",
+        ).toBeGreaterThanOrEqual(Math.max(1, Math.min(expected, total - CARDS_IN_HTML)));
+      } finally {
+        win.close();
+      }
+    },
+    60_000,
+  );
 
   it("renders every exported bag's claims, pitch and fact sources in the right version pane", async () => {
     const { sources, generate } = await started();
