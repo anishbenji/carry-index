@@ -23,16 +23,16 @@ export const CHART_SIZE = { width: 860, height: 470, left: 62, right: 24, top: 2
  * colour of its metric line (`--y`, red for heavy to teal for light) in both units.
  */
 // Neighbouring lines stay at least 3 g/L apart in either list (x L/lb is `GRAMS_PER_POUND` / x in g/L).
-/** Grams per litre, densest first: v29's `G_RATES`, with 65 and 70 above them for the bags past 60 (D415). */
-export const METRIC_RATES = [70, 65, 60, 55, 50, 45, 40, 35, 30, 25, 20, 15] as const;
+/** Grams per litre, densest first: v29's `G_RATES`, with 65 above them for the bags past 60 (D415). */
+export const METRIC_RATES = [65, 60, 55, 50, 45, 40, 35, 30, 25, 20, 15] as const;
 /**
  * Litres per pound, densest first: v29's `LB_RATES`, paired with the metric lines from 60 g/L down. 7 L/lb (64.8 g/L)
- * already sits above every listed bag, so the 70 and 65 g/L slots have no imperial line and rest, hidden, on the
- * first; the 15 g/L slot has none either and rests on the last.
+ * already sits above every listed bag, so the 65 g/L slot has no imperial line and rests, hidden, on the first; the
+ * 15 g/L slot has none either and rests on the last.
  */
 export const IMPERIAL_RATES = [7, 8, 9, 10, 11, 12, 15, 20, 30] as const;
 /** The slot of `IMPERIAL_RATES[0]`: the 60 g/L line's. */
-export const IMPERIAL_FROM_SLOT = 2;
+export const IMPERIAL_FROM_SLOT = 1;
 const X_STEP = 5;
 export const GRAMS_PER_POUND = 453.59237;
 const LB_STEP = 0.5;
