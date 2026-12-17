@@ -308,49 +308,56 @@ for (const width of [390, 700, 1100, 1280]) {
   });
 }
 
-const MAP_PHONE_WIDTHS = [360, 375, 384, 390, 393, 402, 412, 414, 428, 430, 440] as const;
+// Each side of every band where #map's reserve changes (listing.css), and common screens.
+const MAP_WIDTHS = {
+  phones: {
+    tag: "@phone-light",
+    widths: [320, 340, 359, 360, 363, 364, 375, 376, 377, 384, 390, 393, 402, 412, 414, 420, 421, 428, 430, 440],
+  },
+  "wider screens": { tag: "@once", widths: [600, 617, 618, 700, 768, 900, 1000, 1035, 1036, 1100, 1180, 1280, 1440] },
+} as const;
 
-test("#map's reserved height stays within 3 px of its drawn height on phones", { tag: "@phone-light" }, async ({
-  page,
-}) => {
-  const off: string[] = [];
-  for (const units of ["metric", "imperial"] as const) {
-    for (const path of [LISTING, "/backpacks"]) {
-      await page.setViewportSize({ width: MAP_PHONE_WIDTHS[0], height: 900 });
-      await page.goto(path, { waitUntil: "load" });
-      if (units === "imperial") {
-        await page.evaluate(() => localStorage.setItem("cj-units", "imperial"));
+for (const [where, { tag, widths }] of Object.entries(MAP_WIDTHS)) {
+  test(`#map's reserved height stays within 3 px of its drawn height on ${where}`, { tag }, async ({ page }) => {
+    const off: string[] = [];
+    for (const units of ["metric", "imperial"] as const) {
+      for (const path of [LISTING, "/backpacks"]) {
+        await page.setViewportSize({ width: widths[0], height: 900 });
         await page.goto(path, { waitUntil: "load" });
-      }
-      expect(await page.locator("html").getAttribute("data-units")).toBe(units === "imperial" ? "imperial" : null);
-      await inArchivo(page);
+        if (units === "imperial") {
+          await page.evaluate(() => localStorage.setItem("cj-units", "imperial"));
+          await page.goto(path, { waitUntil: "load" });
+        }
+        expect(await page.locator("html").getAttribute("data-units")).toBe(units === "imperial" ? "imperial" : null);
+        await inArchivo(page);
 
-      for (const width of MAP_PHONE_WIDTHS) {
-        await page.setViewportSize({ width, height: 900 });
-        const { contentVisibility, reserved, drawn } = await page.evaluate(() => {
-          const map = document.querySelector<HTMLElement>("#map");
-          if (!map) throw new Error("Missing #map");
-          const style = getComputedStyle(map);
-          const contentVisibility = style.contentVisibility;
-          const match = /([0-9.]+)px/.exec(style.containIntrinsicBlockSize);
-          if (!match) throw new Error(`Unexpected contain-intrinsic-block-size: ${style.containIntrinsicBlockSize}`);
-          const reserved = Number.parseFloat(match[1] ?? "0");
-          map.style.contentVisibility = "visible";
-          const chrome =
-            Number.parseFloat(style.paddingTop) +
-            Number.parseFloat(style.paddingBottom) +
-            Number.parseFloat(style.borderTopWidth) +
-            Number.parseFloat(style.borderBottomWidth);
-          const drawn = map.getBoundingClientRect().height - chrome;
-          map.style.removeProperty("content-visibility");
-          return { contentVisibility, reserved, drawn };
-        });
-        expect(contentVisibility, `${path} (${units}) at ${width} px`).toBe("auto");
-        if (Math.abs(drawn - reserved) > 3) {
-          off.push(`${path} (${units}) at ${width} px: reserved ${reserved} px, drawn ${drawn.toFixed(1)} px`);
+        for (const width of widths) {
+          await page.setViewportSize({ width, height: 900 });
+          const { contentVisibility, reserved, drawn } = await page.evaluate(() => {
+            const map = document.querySelector<HTMLElement>("#map");
+            if (!map) throw new Error("Missing #map");
+            const style = getComputedStyle(map);
+            const contentVisibility = style.contentVisibility;
+            const match = /([0-9.]+)px/.exec(style.containIntrinsicBlockSize);
+            if (!match) throw new Error(`Unexpected contain-intrinsic-block-size: ${style.containIntrinsicBlockSize}`);
+            const reserved = Number.parseFloat(match[1] ?? "0");
+            map.style.contentVisibility = "visible";
+            const chrome =
+              Number.parseFloat(style.paddingTop) +
+              Number.parseFloat(style.paddingBottom) +
+              Number.parseFloat(style.borderTopWidth) +
+              Number.parseFloat(style.borderBottomWidth);
+            const drawn = map.getBoundingClientRect().height - chrome;
+            map.style.removeProperty("content-visibility");
+            return { contentVisibility, reserved, drawn };
+          });
+          expect(contentVisibility, `${path} (${units}) at ${width} px`).toBe("auto");
+          if (Math.abs(drawn - reserved) > 3) {
+            off.push(`${path} (${units}) at ${width} px: reserved ${reserved} px, drawn ${drawn.toFixed(1)} px`);
+          }
         }
       }
     }
-  }
-  expect(off, "#map height differences beyond 3 px").toEqual([]);
-});
+    expect(off, "#map height differences beyond 3 px").toEqual([]);
+  });
+}

@@ -1253,6 +1253,13 @@
     "proof": "Expected: change #map reserved height >3 px from drawn height on phones -> fails phone-light."
   },
   {
+    "file": "listing-heights.spec.ts",
+    "title": "#map's reserved height stays within 3 px of its drawn height on wider screens",
+    "tag": "once",
+    "reason": "Sets 600-1440 px widths explicitly; dark changes no layout.",
+    "proof": "Expected: drop the chart's width scaling from #map's reserved height -> fails desktop-light at 1100 px."
+  },
+  {
     "file": "listing-return.spec.ts",
     "title": "Back at 390 px after reading returns to the card left, and shifts nothing",
     "tag": "phone-light",
