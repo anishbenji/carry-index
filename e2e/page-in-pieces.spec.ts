@@ -613,3 +613,57 @@ test("the fabric introduction on each backpack listing stays still and shows whi
     server.close();
   }
 });
+
+test("the fabric cards painted while the rest of the grid arrives stay in place", { tag: "@once" }, async ({
+  page,
+  baseURL,
+}) => {
+  if (!baseURL) throw new Error("no base URL");
+  const html = await (await page.request.get("/uhmwpe-backpacks")).text();
+  const grid = html.indexOf('<div class="fabric-grid');
+  const second = html.indexOf('<div class="fab-card', html.indexOf('<div class="fab-card', grid) + 1);
+  const cut = html.indexOf('<div class="fab-card', second + 1);
+  expect(grid, "the fabric grid").toBeGreaterThan(0);
+  expect(cut, "a third fabric card").toBeGreaterThan(second);
+  const release = Promise.withResolvers<void>();
+  const server = createServer((req, res: ServerResponse) => {
+    if (req.url?.split("?")[0] !== "/uhmwpe-backpacks") return void res.writeHead(404).end();
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.write(html.slice(0, cut));
+    void release.promise.then(() => res.end(html.slice(cut)));
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  try {
+    await page.route(
+      (url) => url.origin === origin && url.pathname !== "/uhmwpe-backpacks",
+      async (route) => {
+        const { pathname, search } = new URL(route.request().url());
+        await route.fulfill({ response: await route.fetch({ url: new URL(pathname + search, baseURL).href }) });
+      },
+    );
+    // Tall enough that the cards are in view, where Chromium counts a shift.
+    await page.setViewportSize({ width: 1280, height: 1150 });
+    const frames = () =>
+      page.evaluate(
+        () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done)))),
+      );
+    await page.goto(`${origin}/uhmwpe-backpacks`, { waitUntil: "commit" });
+    const cards = page.locator(".fabric-grid > *");
+    await expect(cards).toHaveCount(2);
+    await page.waitForFunction(() => performance.getEntriesByName("first-contentful-paint").length > 0);
+    await frames();
+    await expect(cards.nth(1)).toBeInViewport();
+    const shifts = await observeShifts(page);
+    release.resolve();
+    await page.waitForLoadState("load");
+    await expect(cards).toHaveCount(3);
+    await frames();
+    expect(await shifts.jsonValue()).toEqual([]);
+  } finally {
+    release.resolve();
+    await page.unrouteAll({ behavior: "wait" });
+    server.closeAllConnections();
+    server.close();
+  }
+});

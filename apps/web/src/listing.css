@@ -637,15 +637,16 @@ th[aria-sort="descending"] .sort-ind::after {
 .about-p + .about-p {
   margin-top: 0.625rem;
 }
+/* The build sets the columns and marks the cards that end the grid (fabric-grid.ts), so no card moves while the rest of
+   the HTML arrives. Text in a card that takes a wider share is held to a readable measure. */
 @media (min-width: 520px) {
   .fabric-grid {
     grid-template-columns: repeat(2, 1fr);
   }
-  /* An odd card left alone on the last row takes the whole row, its text held to a readable measure. */
-  .fab-card:last-child:nth-child(odd) {
+  .fab-alone2 {
     grid-column: 1 / -1;
   }
-  .fab-card:last-child:nth-child(odd) p {
+  .fab-card p {
     max-width: 65ch;
   }
 }
@@ -1133,8 +1134,21 @@ th[aria-sort="descending"] .sort-ind::after {
   }
 }
 @media (min-width: 1100px) {
-  .fabric-grid {
+  .fab-c4 {
     grid-template-columns: repeat(4, 1fr);
+  }
+  /* Six tracks, two to a card, so two cards on the last row can share it evenly. */
+  .fab-c3 {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .fab-c3 > * {
+    grid-column: span 2;
+  }
+  .fab-c3 > .fab-pair3 {
+    grid-column: span 3;
+  }
+  .fab-c3 > .fab-alone3 {
+    grid-column: 1 / -1;
   }
   #packs .card {
     contain-intrinsic-block-size: auto 1150px;

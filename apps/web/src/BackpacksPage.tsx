@@ -7,6 +7,7 @@ import { volumePills } from "./directory.ts";
 import type { DrawingScales } from "./drawing-scale.ts";
 import { bagPxPerMm, drawingScales, listingSet } from "./drawing-scale.ts";
 import type { DrawingSet } from "./drawings.ts";
+import { fabricGrid } from "./fabric-grid.ts";
 import {
   BUILD_CLASSES,
   CLASS_NAMES,
@@ -160,6 +161,7 @@ export function BackpacksPage(props: {
     ...f,
     ...fabricCardUsage(models, f),
   })).filter((f) => f.used !== "");
+  const fabrics = fabricGrid(fabricCards.length);
 
   const sectionLinks = [
     { label: "Specs and reviews", href: "#packs" },
@@ -328,10 +330,10 @@ export function BackpacksPage(props: {
           </Show>
           {/* Shows the finished introduction while the grid is still arriving (listing.css). */}
           <span hidden />
-          <div class="fabric-grid">
+          <div class={fabrics.grid}>
             <For each={fabricCards}>
-              {(f) => (
-                <div class="fab-card">
+              {(f, i) => (
+                <div class={fabrics.card(i())}>
                   <h3>
                     <a class="fab-link" href={f.href}>
                       {f.name}

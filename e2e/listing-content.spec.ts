@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { bagLayout, drawingViews } from "../apps/web/src/drawing-scale.ts";
 import { DRAWINGS, SCALED_VIEWS } from "../apps/web/src/drawings.ts";
+import { fabricGrid } from "../apps/web/src/fabric-grid.ts";
 import { CATALOGUE } from "../apps/web/test/fixtures.ts";
 import { bagPageFixture, comparisonFixture } from "./comparison-fixture.ts";
 import { exportedDrawingSets } from "./drawing-catalogue.ts";
@@ -214,6 +215,70 @@ test("a card's spec grid has two columns on a phone and no empty cell at any wid
       if (width <= 375) expect(Math.max(...rows.map((row) => row.cells)), `${width} px`).toBe(2);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(overflow, `${width} px`).toBeLessThanOrEqual(0);
+    }
+  }
+});
+
+test("the fabric cards fill each row evenly: up to four in one row on a desktop, two a row from 520 px", {
+  tag: "@once",
+}, async ({ page }) => {
+  // The live listings, then counts no listing has yet, built on one listing with the classes the build would give them.
+  for (const [path, count] of [
+    [LISTING, undefined],
+    ["/backpacks/uhmwpe", undefined],
+    ["/backpacks", undefined],
+    [LISTING, 5],
+    [LISTING, 6],
+    [LISTING, 7],
+  ] as const) {
+    await page.goto(path);
+    if (count) {
+      const classes = fabricGrid(count);
+      await page.locator(".fabric-grid").evaluate(
+        (grid, { gridClass, cardClasses }) => {
+          const first = grid.firstElementChild;
+          if (!first) throw new Error("no fabric card");
+          grid.replaceChildren(
+            ...cardClasses.map((cardClass) => {
+              const card = first.cloneNode(true) as Element;
+              card.setAttribute("class", cardClass);
+              return card;
+            }),
+          );
+          grid.setAttribute("class", gridClass);
+        },
+        { gridClass: classes.grid, cardClasses: Array.from({ length: count }, (_, i) => classes.card(i)) },
+      );
+    }
+    for (const width of [800, 1280, 1600]) {
+      await page.setViewportSize({ width, height: 900 });
+      const rows = await page.locator(".fabric-grid").evaluate((grid) => {
+        const byTop = new Map<number, DOMRect[]>();
+        for (const card of grid.children) {
+          const box = card.getBoundingClientRect();
+          byTop.set(Math.round(box.top), [...(byTop.get(Math.round(box.top)) ?? []), box]);
+        }
+        const gap = Number.parseFloat(getComputedStyle(grid).columnGap);
+        return [...byTop.values()].map((cards) => ({
+          cards: cards.length,
+          uncovered: grid.clientWidth - cards.reduce((sum, box) => sum + box.width, 0) - (cards.length - 1) * gap,
+          unequal: Math.max(...cards.map((box) => box.width)) - Math.min(...cards.map((box) => box.width)),
+        }));
+      });
+      const cards = rows.reduce((sum, row) => sum + row.cards, 0);
+      const perRow = width < 1100 ? 2 : cards <= 4 ? cards : 3;
+      const split = Array.from({ length: Math.ceil(cards / perRow) }, (_, row) =>
+        Math.min(perRow, cards - row * perRow),
+      );
+      const name = `${path}${count ? ` with ${count} cards` : ""} at ${width} px`;
+      expect
+        .soft(
+          rows.map((row) => row.cards),
+          name,
+        )
+        .toEqual(split);
+      expect.soft(Math.max(...rows.map((row) => Math.abs(row.uncovered))), `${name}: no empty track`).toBeLessThan(1.5);
+      expect.soft(Math.max(...rows.map((row) => row.unequal)), `${name}: equal widths in a row`).toBeLessThan(1.5);
     }
   }
 });

@@ -21,6 +21,7 @@ import { TYPE_SECTIONS } from "./directory.ts";
 import type { DrawingScales } from "./drawing-scale.ts";
 import { bagPxPerMm, drawingScales, listingSet } from "./drawing-scale.ts";
 import type { DrawingSet } from "./drawings.ts";
+import { fabricGrid } from "./fabric-grid.ts";
 
 import { fabricGrade, formatCapacity, formatFabric, formatRange } from "./format.ts";
 import {
@@ -672,6 +673,8 @@ export function ListingPage(props: {
   const currency = singleCurrency(models);
   const classes = BUILD_CLASSES.filter((c) => models.some((m) => m.buildClass === c));
   const ranges = classRanges(models);
+  const uhmwpeFamilies = FAMILIES.filter((f) => f.fabric === "uhmwpe");
+  const fabrics = fabricGrid(uhmwpeFamilies.length);
   return (
     <>
       <header class="hero">
@@ -714,12 +717,12 @@ export function ListingPage(props: {
         <UhmwpeIntro />
         {/* Shows the finished introduction while the grid is still arriving (listing.css). */}
         <span hidden />
-        <div class="fabric-grid">
-          <For each={FAMILIES.filter((f) => f.fabric === "uhmwpe")}>
-            {(f) => {
+        <div class={fabrics.grid}>
+          <For each={uhmwpeFamilies}>
+            {(f, i) => {
               const used = usedBy(models, f.styles, f.families);
               return (
-                <div class="fab-card">
+                <div class={fabrics.card(i())}>
                   <h3>
                     <a class="fab-link" href={f.href}>
                       {f.name}
