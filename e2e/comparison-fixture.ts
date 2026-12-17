@@ -41,7 +41,9 @@ export async function comparisonFixture(page: Page, path: string, models = compa
   const { render } = await loadRenderer(fileURLToPath(new URL("../apps/web/", import.meta.url)));
   const props = { models, drawings: {}, references: CATALOGUE.references };
   const body = render(
-    path === "/backpacks" ? { kind: "backpacks", ...props } : { kind: "listing", ...props, section: CATALOGUE.section },
+    path === "/uhmwpe-backpacks"
+      ? { kind: "listing", ...props, section: CATALOGUE.section }
+      : { kind: "backpacks", ...props, uhmwpe: path === "/backpacks/uhmwpe" },
   );
   await page.route(`**${path}*`, async (route) => {
     const response = await route.fetch();

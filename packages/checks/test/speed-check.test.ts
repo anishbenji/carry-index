@@ -238,9 +238,9 @@ describe("speed-check trace analysis and evaluation", () => {
     expect(() => resolveSelectedPages("")).toThrow(/empty/i);
     expect(() => resolveSelectedPages(" , ")).toThrow(/empty/i);
     expect(() => resolveSelectedPages("/does-not-exist")).toThrow(/unknown page/i);
-    expect(resolveSelectedPages("/backpacks,/uhmwpe-backpacks").map((p) => p.path)).toEqual([
+    expect(resolveSelectedPages("/backpacks,/backpacks/uhmwpe").map((p) => p.path)).toEqual([
       "/backpacks",
-      "/uhmwpe-backpacks",
+      "/backpacks/uhmwpe",
     ]);
     await expect(runSpeedCheck({ baseUrl: "http://127.0.0.1:1", pages: [] })).rejects.toThrow(/empty/i);
   });
@@ -290,9 +290,9 @@ describe("speed-check trace analysis and evaluation", () => {
     const replaced: Array<{ path: string; round: number }> = [];
     const reported: Array<Array<{ path: string; round: number }>> = [];
     let calls = 0;
-    const miss = () => new MissingLcpError("http://127.0.0.1:8828/uhmwpe-backpacks");
+    const miss = () => new MissingLcpError("http://127.0.0.1:8828/backpacks/uhmwpe");
     const ok = await measureWithSingleLcpRetry(
-      "/uhmwpe-backpacks",
+      "/backpacks/uhmwpe",
       1,
       replaced,
       async () => (++calls === 1 ? Promise.reject(miss()) : "reading"),
@@ -300,21 +300,21 @@ describe("speed-check trace analysis and evaluation", () => {
     );
     expect(ok).toBe("reading");
     expect(calls).toBe(2);
-    expect(replaced).toEqual([{ path: "/uhmwpe-backpacks", round: 1 }]);
-    expect(reported).toEqual([[{ path: "/uhmwpe-backpacks", round: 1 }]]);
+    expect(replaced).toEqual([{ path: "/backpacks/uhmwpe", round: 1 }]);
+    expect(reported).toEqual([[{ path: "/backpacks/uhmwpe", round: 1 }]]);
 
     const both: Array<{ path: string; round: number }> = [];
     const beforeFail: Array<Array<{ path: string; round: number }>> = [];
     await expect(
       measureWithSingleLcpRetry(
-        "/uhmwpe-backpacks",
+        "/backpacks/uhmwpe",
         1,
         both,
         () => Promise.reject(miss()),
         () => beforeFail.push([...both]),
       ),
     ).rejects.toThrow(MissingLcpError);
-    expect(beforeFail).toEqual([[{ path: "/uhmwpe-backpacks", round: 1 }]]);
+    expect(beforeFail).toEqual([[{ path: "/backpacks/uhmwpe", round: 1 }]]);
 
     await expect(
       measureWithSingleLcpRetry(
@@ -436,7 +436,7 @@ describe("speed-check trace analysis and evaluation", () => {
           cloud: "AWS",
           cpuModel: "Intel Xeon 6975P-C",
           calibration: { calBlinkMs: 24.1, calJsMs: 16.7 },
-          replacedLoads: [{ path: "/uhmwpe-backpacks", round: 1 }],
+          replacedLoads: [{ path: "/backpacks/uhmwpe", round: 1 }],
           recoveredLoads: [{ path: "/learn", round: 2, from: "load event" }],
         },
         "no largest contentful paint recorded",
@@ -454,7 +454,7 @@ describe("speed-check trace analysis and evaluation", () => {
         cloud: "AWS",
         b: 24.1,
         j: 16.7,
-        r: [{ path: "/uhmwpe-backpacks", round: 1 }],
+        r: [{ path: "/backpacks/uhmwpe", round: 1 }],
         s: [{ path: "/learn", round: 2, from: "load event" }],
       });
     } finally {

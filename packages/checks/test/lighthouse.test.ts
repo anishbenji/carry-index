@@ -715,9 +715,9 @@ describe("evaluatePage", () => {
   });
 
   it("allows the listing under 50 ms of blocking time, but not 50", () => {
-    expect(evaluatePage(page("listing"), three("/uhmwpe-backpacks", { tbt: 49 })).ok).toBe(true);
-    expect(evaluatePage(page("listing"), three("/uhmwpe-backpacks", { tbt: 50 })).failures[0]).toMatch(
-      /listing \(\/uhmwpe-backpacks\) total blocking time: 50 ms on representative run 1/,
+    expect(evaluatePage(page("UHMWPE filter"), three("/backpacks/uhmwpe", { tbt: 49 })).ok).toBe(true);
+    expect(evaluatePage(page("UHMWPE filter"), three("/backpacks/uhmwpe", { tbt: 50 })).failures[0]).toMatch(
+      /UHMWPE filter \(\/backpacks\/uhmwpe\) total blocking time: 50 ms on representative run 1/,
     );
   });
 
@@ -749,10 +749,10 @@ describe("evaluatePage", () => {
   });
 
   it("allows LCP minus TTFB under 100 ms on text-led pages and under 300 ms on image-led ones", () => {
-    expect(evaluatePage(page("listing"), three("/uhmwpe-backpacks", { afterTtfb: [100] })).failures).toEqual([
-      "lighthouse: FAIL listing (/uhmwpe-backpacks) LCP minus TTFB: 100 ms on representative run 1, budget under 100 ms (runs 100 ms, 100 ms, 100 ms)",
+    expect(evaluatePage(page("UHMWPE filter"), three("/backpacks/uhmwpe", { afterTtfb: [100] })).failures).toEqual([
+      "lighthouse: FAIL UHMWPE filter (/backpacks/uhmwpe) LCP minus TTFB: 100 ms on representative run 1, budget under 100 ms (runs 100 ms, 100 ms, 100 ms)",
     ]);
-    expect(evaluatePage(page("listing"), three("/uhmwpe-backpacks", { afterTtfb: [99] })).ok).toBe(true);
+    expect(evaluatePage(page("UHMWPE filter"), three("/backpacks/uhmwpe", { afterTtfb: [99] })).ok).toBe(true);
     const bagRequests = [
       { url: `${ORIGIN}/bags/evergoods-civic-travel-bag-26l`, resourceType: "Document", networkRequestTime: 0 },
       { url: SKETCH, resourceType: "Image", networkRequestTime: 10 },
@@ -860,8 +860,8 @@ describe("evaluatePage", () => {
   });
 
   it("fails when a page has other than three runs", () => {
-    const result = evaluatePage(page("listing"), three("/uhmwpe-backpacks").slice(0, 2));
-    expect(result.failures).toEqual(["lighthouse: FAIL listing (/uhmwpe-backpacks): expected 3 runs, got 2"]);
+    const result = evaluatePage(page("UHMWPE filter"), three("/backpacks/uhmwpe").slice(0, 2));
+    expect(result.failures).toEqual(["lighthouse: FAIL UHMWPE filter (/backpacks/uhmwpe): expected 3 runs, got 2"]);
   });
 });
 
@@ -871,7 +871,7 @@ describe("evaluatePage with one run (pull requests and main, beside the speed ch
 
   it("leaves load and blocking time to the speed check, printing them, on text- and image-led pages and the listing", () => {
     const slow = { afterTtfb: [400], tbt: 120 };
-    const listing = evaluatePage(page("listing"), one("/uhmwpe-backpacks", slow), undefined, ONE_RUN);
+    const listing = evaluatePage(page("UHMWPE filter"), one("/backpacks/uhmwpe", slow), undefined, ONE_RUN);
     expect(listing.failures).toEqual([]);
     expect(listing.lines).toContain(
       "  not judged here LCP minus TTFB: 400 ms (the speed check judges load and blocking time)",
@@ -915,9 +915,9 @@ describe("evaluatePage with one run (pull requests and main, beside the speed ch
   });
 
   it("fails when a page has other than one run", () => {
-    const three = [0, 1, 2].map(() => readRun(lhr("/uhmwpe-backpacks")));
-    expect(evaluatePage(page("listing"), three, undefined, ONE_RUN).failures).toEqual([
-      "lighthouse: FAIL listing (/uhmwpe-backpacks): expected 1 run, got 3",
+    const three = [0, 1, 2].map(() => readRun(lhr("/backpacks/uhmwpe")));
+    expect(evaluatePage(page("UHMWPE filter"), three, undefined, ONE_RUN).failures).toEqual([
+      "lighthouse: FAIL UHMWPE filter (/backpacks/uhmwpe): expected 1 run, got 3",
     ]);
   });
 });
@@ -1055,23 +1055,27 @@ describe("evaluatePage in the live check", () => {
     "at least 2 of 3 runs cached (cf-cache-status: HIT) and all 3 under 500 ms (warns if fewer than 2 under 100 ms)";
 
   it("passes one slow cached answer on the representative run, printing all three", () => {
-    const result = evaluatePage(page("listing"), runs("/uhmwpe-backpacks", [138, 50, 60]), undefined, { live: true });
+    const result = evaluatePage(page("UHMWPE filter"), runs("/backpacks/uhmwpe", [138, 50, 60]), undefined, {
+      live: true,
+    });
     expect(result.failures).toEqual([]);
     expect(result.warnings).toEqual([]);
     expect(result.lines).toContain(`  pass server response: runs 138 ms, 50 ms, 60 ms (budget ${BUDGET})`);
   });
 
   it("says in the page heading that server response alone is judged on all three runs", () => {
-    const result = evaluatePage(page("listing"), runs("/uhmwpe-backpacks", [138, 50, 60]), undefined, { live: true });
+    const result = evaluatePage(page("UHMWPE filter"), runs("/backpacks/uhmwpe", [138, 50, 60]), undefined, {
+      live: true,
+    });
     expect(result.lines[0]).toBe(
-      "lighthouse: listing (/uhmwpe-backpacks), text-led, server response judged on all 3 runs, every other budget on run 1 of 3, the representative run (nearest the median first contentful paint and time to interactive)",
+      "lighthouse: UHMWPE filter (/backpacks/uhmwpe), text-led, server response judged on all 3 runs, every other budget on run 1 of 3, the representative run (nearest the median first contentful paint and time to interactive)",
     );
   });
 
   it("warns and passes on two slow cached answers, printing times, cache results and edge locations", () => {
     const result = evaluatePage(
-      page("listing"),
-      runs("/uhmwpe-backpacks", [53, 112, 135], {}, [
+      page("UHMWPE filter"),
+      runs("/backpacks/uhmwpe", [53, 112, 135], {}, [
         { ...DIAGNOSTICS, edgeLocation: "IAD" },
         { ...DIAGNOSTICS, edgeLocation: "ARN" },
         { ...DIAGNOSTICS, edgeLocation: "IAD" },
@@ -1082,21 +1086,21 @@ describe("evaluatePage in the live check", () => {
     expect(result.ok).toBe(true);
     expect(result.failures).toEqual([]);
     expect(result.warnings).toEqual([
-      `lighthouse: WARN listing (/uhmwpe-backpacks) server response: 1 of 3 runs under 100 ms (cache HIT, HIT, HIT; edge IAD, ARN, IAD), budget ${BUDGET} (runs 53 ms, 112 ms, 135 ms)`,
+      `lighthouse: WARN UHMWPE filter (/backpacks/uhmwpe) server response: 1 of 3 runs under 100 ms (cache HIT, HIT, HIT; edge IAD, ARN, IAD), budget ${BUDGET} (runs 53 ms, 112 ms, 135 ms)`,
     ]);
   });
 
   it("fails when fewer than two loads are cached, printing all three cache results", () => {
     const result = evaluatePage(
-      page("listing"),
-      runs("/uhmwpe-backpacks", [40, 50, 60], {}, [DIAGNOSTICS, { ...DIAGNOSTICS, cacheStatus: "MISS" }, undefined]),
+      page("UHMWPE filter"),
+      runs("/backpacks/uhmwpe", [40, 50, 60], {}, [DIAGNOSTICS, { ...DIAGNOSTICS, cacheStatus: "MISS" }, undefined]),
       undefined,
       { live: true },
     );
     expect(result.ok).toBe(false);
     expect(result.warnings).toEqual([]);
     expect(result.failures).toEqual([
-      `lighthouse: FAIL listing (/uhmwpe-backpacks) server response: 1 of 3 runs cached (cf-cache-status: HIT, MISS, unavailable), at least 2 HIT needed, budget ${BUDGET} (runs 40 ms, 50 ms, 60 ms)`,
+      `lighthouse: FAIL UHMWPE filter (/backpacks/uhmwpe) server response: 1 of 3 runs cached (cf-cache-status: HIT, MISS, unavailable), at least 2 HIT needed, budget ${BUDGET} (runs 40 ms, 50 ms, 60 ms)`,
     ]);
   });
 
@@ -1113,13 +1117,15 @@ describe("evaluatePage in the live check", () => {
   });
 
   it("fails and warns together when a page has both a 500 ms answer and fewer than two loads under 100 ms", () => {
-    const result = evaluatePage(page("listing"), runs("/uhmwpe-backpacks", [120, 500, 60]), undefined, { live: true });
+    const result = evaluatePage(page("UHMWPE filter"), runs("/backpacks/uhmwpe", [120, 500, 60]), undefined, {
+      live: true,
+    });
     expect(result.ok).toBe(false);
     expect(result.failures).toEqual([
-      `lighthouse: FAIL listing (/uhmwpe-backpacks) server response: a run at 500 ms or more, budget ${BUDGET} (runs 120 ms, 500 ms, 60 ms)`,
+      `lighthouse: FAIL UHMWPE filter (/backpacks/uhmwpe) server response: a run at 500 ms or more, budget ${BUDGET} (runs 120 ms, 500 ms, 60 ms)`,
     ]);
     expect(result.warnings).toEqual([
-      `lighthouse: WARN listing (/uhmwpe-backpacks) server response: 1 of 3 runs under 100 ms (cache HIT, HIT, HIT; edge MAA, MAA, MAA), budget ${BUDGET} (runs 120 ms, 500 ms, 60 ms)`,
+      `lighthouse: WARN UHMWPE filter (/backpacks/uhmwpe) server response: 1 of 3 runs under 100 ms (cache HIT, HIT, HIT; edge MAA, MAA, MAA), budget ${BUDGET} (runs 120 ms, 500 ms, 60 ms)`,
     ]);
   });
 
@@ -1131,8 +1137,8 @@ describe("evaluatePage in the live check", () => {
   });
 
   it("fails a page missing from the run", () => {
-    expect(evaluatePage(page("listing"), [], undefined, { live: true }).failures).toEqual([
-      "lighthouse: FAIL listing (/uhmwpe-backpacks): expected 3 runs, got 0",
+    expect(evaluatePage(page("UHMWPE filter"), [], undefined, { live: true }).failures).toEqual([
+      "lighthouse: FAIL UHMWPE filter (/backpacks/uhmwpe): expected 3 runs, got 0",
     ]);
   });
 
@@ -1146,18 +1152,19 @@ describe("evaluatePage in the live check", () => {
   });
 
   it("leaves the pull-request and local check on the representative run, failing at 100 ms", () => {
-    expect(evaluatePage(page("listing"), runs("/uhmwpe-backpacks", [53, 112, 135])).ok).toBe(true);
-    expect(evaluatePage(page("listing"), runs("/uhmwpe-backpacks", [53, 112, 135]), undefined, {}).ok).toBe(true);
+    expect(evaluatePage(page("UHMWPE filter"), runs("/backpacks/uhmwpe", [53, 112, 135])).ok).toBe(true);
+    expect(evaluatePage(page("UHMWPE filter"), runs("/backpacks/uhmwpe", [53, 112, 135]), undefined, {}).ok).toBe(true);
     expect(
-      evaluatePage(page("listing"), runs("/uhmwpe-backpacks", [100, 50, 60]), undefined, { warnReason: "main" })
+      evaluatePage(page("UHMWPE filter"), runs("/backpacks/uhmwpe", [100, 50, 60]), undefined, { warnReason: "main" })
         .failures,
     ).toEqual([
-      "lighthouse: FAIL listing (/uhmwpe-backpacks) server response: 100 ms on representative run 1, budget under 100 ms (runs 100 ms, 50 ms, 60 ms)",
+      "lighthouse: FAIL UHMWPE filter (/backpacks/uhmwpe) server response: 100 ms on representative run 1, budget under 100 ms (runs 100 ms, 50 ms, 60 ms)",
     ]);
     expect(
-      evaluatePage(page("listing"), runs("/uhmwpe-backpacks", [138, 50, 60]), undefined, { live: false }).failures,
+      evaluatePage(page("UHMWPE filter"), runs("/backpacks/uhmwpe", [138, 50, 60]), undefined, { live: false })
+        .failures,
     ).toEqual([
-      "lighthouse: FAIL listing (/uhmwpe-backpacks) server response: 138 ms on representative run 1, budget under 100 ms (runs 138 ms, 50 ms, 60 ms)",
+      "lighthouse: FAIL UHMWPE filter (/backpacks/uhmwpe) server response: 138 ms on representative run 1, budget under 100 ms (runs 138 ms, 50 ms, 60 ms)",
     ]);
   });
 });
@@ -1498,7 +1505,7 @@ describe("liveBuildProblems", () => {
     writeFileSync(join(dir, "favicon.svg"), "<svg/>");
     const asked: string[] = [];
     const loaded = [
-      `${LIVE}/uhmwpe-backpacks`,
+      `${LIVE}/backpacks/uhmwpe`,
       `${LIVE}${DRAWING}`,
       `${LIVE}${DRAWING}#side`,
       `${LIVE}/favicon.svg`,
@@ -1509,7 +1516,6 @@ describe("liveBuildProblems", () => {
     expect(asked).toEqual([
       `${LIVE}/`,
       `${LIVE}/learn`,
-      `${LIVE}/uhmwpe-backpacks`,
       `${LIVE}/backpacks`,
       `${LIVE}/backpacks/uhmwpe`,
       `${LIVE}/bags`,
@@ -1721,7 +1727,7 @@ describe("liveBuildProblems on what the runs loaded", () => {
     for (const dir of folders) rmSync(dir, { recursive: true, force: true });
   });
   const hash = (text: string): string => createHash("sha256").update(text).digest("hex");
-  const listing = page("listing").path;
+  const listing = page("UHMWPE filter").path;
   const CONTROLS = "/assets/controls-abcd1234.js";
   const controlsBody = "export const controls = 1;";
   function built(): string {
@@ -3400,7 +3406,7 @@ describe("diagnostics name what the measured site controls with its control char
     expect(leaks(cut)).toEqual([]);
     expect(cut).toContain(`https://example.com${WITHHELD_PATH}`);
     expect(redactUrls("no url here")).toBe("no url here");
-    expect(redactUrls(`on ${ORIGIN}/uhmwpe-backpacks failed`)).toBe(`on ${ORIGIN}/uhmwpe-backpacks failed`);
+    expect(redactUrls(`on ${ORIGIN}/backpacks/uhmwpe failed`)).toBe(`on ${ORIGIN}/backpacks/uhmwpe failed`);
   });
 
   it("never shows a redirect target, its path, credentials, query or fragment", () => {
@@ -3714,7 +3720,7 @@ describe("evaluatePage warn mode for the two runner-sensitive speed budgets", ()
   it.each(["identical-to-base", "main", "live"] as const)(
     "warns on text-led LCP minus TTFB (>= 100 ms) and content-page TBT (>= 50 ms) in %s warn mode",
     (warnReason) => {
-      const listing = evaluatePage(page("listing"), three("/uhmwpe-backpacks", { afterTtfb: [145] }), undefined, {
+      const listing = evaluatePage(page("UHMWPE filter"), three("/backpacks/uhmwpe", { afterTtfb: [145] }), undefined, {
         warnReason,
       });
       expect(listing.ok).toBe(true);
@@ -3791,11 +3797,13 @@ describe("evaluatePage warn mode for the two runner-sensitive speed budgets", ()
   it.each(["identical-to-base", "main", "live"] as const)(
     "still fails the listing at 50 ms of blocking time in %s warn mode",
     (warnReason) => {
-      const result = evaluatePage(page("listing"), three("/uhmwpe-backpacks", { tbt: 50 }), undefined, { warnReason });
+      const result = evaluatePage(page("UHMWPE filter"), three("/backpacks/uhmwpe", { tbt: 50 }), undefined, {
+        warnReason,
+      });
       expect(result.ok).toBe(false);
       expect(result.warnings).toEqual([]);
       expect(result.failures).toEqual([
-        "lighthouse: FAIL listing (/uhmwpe-backpacks) total blocking time: 50 ms on representative run 1, budget under 50 ms (runs 50 ms, 50 ms, 50 ms)",
+        "lighthouse: FAIL UHMWPE filter (/backpacks/uhmwpe) total blocking time: 50 ms on representative run 1, budget under 50 ms (runs 50 ms, 50 ms, 50 ms)",
       ]);
     },
   );
@@ -3810,7 +3818,9 @@ describe("evaluatePage warn mode for the two runner-sensitive speed budgets", ()
 
   it("still fails every other check in warn mode: scores, CLS, server response, requests before LCP, image-led LCP, listing TBT and wrong run count", () => {
     const warn = { warnReason: "identical-to-base" as const };
-    expect(evaluatePage(page("listing"), three("/uhmwpe-backpacks", { tbt: 50 }), undefined, warn).ok).toBe(false);
+    expect(evaluatePage(page("UHMWPE filter"), three("/backpacks/uhmwpe", { tbt: 50 }), undefined, warn).ok).toBe(
+      false,
+    );
     const slowBag = three("/bags/evergoods-civic-travel-bag-26l", {
       afterTtfb: [100, 100, 100],
       snippet: sketchSnippet,
@@ -4091,7 +4101,7 @@ describe("pageUnchangedFromBase and loadBaseSite", () => {
   ): SiteSnapshot => ({
     config: overrides.config ?? '{"name":"carry-journal"}',
     headers: "headers" in overrides ? (overrides.headers ?? null) : BASE_HEADERS,
-    redirects: "redirects" in overrides ? (overrides.redirects ?? null) : "/ /uhmwpe-backpacks 302\n",
+    redirects: "redirects" in overrides ? (overrides.redirects ?? null) : "/ /backpacks/uhmwpe 302\n",
     files: overrides.files ?? baseFiles(),
   });
 
@@ -4340,7 +4350,7 @@ describe("pageUnchangedFromBase and loadBaseSite", () => {
   });
 
   it("counts every page as changed when _redirects is missing, blank or serves a file at another address, even on both sides", () => {
-    for (const redirects of [null, "\n", "/ /uhmwpe-backpacks 302\n/favicon.svg /fabrics/figures/ultra-1.svg 200\n"]) {
+    for (const redirects of [null, "\n", "/ /backpacks/uhmwpe 302\n/favicon.svg /fabrics/figures/ultra-1.svg 200\n"]) {
       const snap = makeSnap({ redirects });
       const runs = [0, 1, 2].map(() => makeUltraRun(snap.files));
       expect(pageUnchangedFromBase(page("fabric note"), runs, ORIGIN, snap, snap).unchanged, String(redirects)).toBe(
@@ -4362,7 +4372,7 @@ describe("pageUnchangedFromBase and loadBaseSite", () => {
   });
 
   it("reads no rewrite into a comment in _redirects", () => {
-    const snap = makeSnap({ redirects: "# the target should return HTTP 200\n/ /uhmwpe-backpacks 302\n" });
+    const snap = makeSnap({ redirects: "# the target should return HTTP 200\n/ /backpacks/uhmwpe 302\n" });
     const runs = [0, 1, 2].map(() => makeUltraRun(snap.files));
     expect(pageUnchangedFromBase(page("fabric note"), runs, ORIGIN, snap, snap)).toEqual({ unchanged: true });
   });
@@ -4527,7 +4537,7 @@ describe("paired speed-budget comparison against base (ADR-0017 amendment)", () 
     expect(res.failures).toHaveLength(1);
     expect(res.failures[0]).toContain("cumulative layout shift");
 
-    const listing = page("listing");
+    const listing = page("UHMWPE filter");
     const listingFirst = three(listing.path, { afterTtfb: [120], tbt: 55 });
     const listingPr = makeCompareRuns(listing.path, [80, 82, 85, 86, 88], "afterTtfb");
     const listingBase = makeCompareRuns(listing.path, [80, 82, 85, 86, 88], "afterTtfb");

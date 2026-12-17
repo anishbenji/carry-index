@@ -4,7 +4,8 @@ import { expect, test } from "@playwright/test";
 import { comparisonFixture } from "./comparison-fixture.ts";
 import { gotoReady, paged } from "./ready.ts";
 
-const LISTING = "/uhmwpe-backpacks";
+const LISTING = "/backpacks/uhmwpe";
+const LEGACY = "/uhmwpe-backpacks";
 
 async function markedRows(page: Page) {
   return page.locator("#table tbody tr:not([hidden])").evaluateAll((rows) =>
@@ -53,8 +54,8 @@ test("backpack comparison marks follow the volume filter and return when it is c
 test("UHMWPE comparison marks follow the maker filter and return when it is cleared", { tag: "@light" }, async ({
   page,
 }) => {
-  await comparisonFixture(page, LISTING);
-  await gotoReady(page, LISTING);
+  await comparisonFixture(page, LEGACY);
+  await gotoReady(page, LEGACY);
   await expect.poll(() => markedRows(page)).toEqual(wholeListing);
   const maker = page.locator("[data-filter-maker]");
   await maker.focus();
@@ -108,8 +109,8 @@ test("an empty comparison leaves Price out of the key in both units", { tag: "@o
 test("filtering a tied gram weight updates its imperial note, suffix and range dash", { tag: "@light" }, async ({
   page,
 }) => {
-  await comparisonFixture(page, LISTING);
-  await gotoReady(page, LISTING);
+  await comparisonFixture(page, LEGACY);
+  await gotoReady(page, LEGACY);
   await page.locator('[data-units-set="imperial"]').click();
   const row = page.locator('tr[data-model="trail"]');
   const note = row.locator(".deciding-grams");

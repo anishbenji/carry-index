@@ -4,7 +4,8 @@ import { expect, test } from "@playwright/test";
 // Disable font hinting so Linux headless Chromium wraps text at subpixel widths like macOS/phones.
 test.use({ launchOptions: { args: ["--font-render-hinting=none"] } });
 
-const LISTING = "/uhmwpe-backpacks";
+const LISTING = "/backpacks/uhmwpe";
+const LEGACY = "/uhmwpe-backpacks";
 
 test("jumping to the filters on a 390 px phone keeps them in place once the chart lays out", {
   tag: "@phone-light",
@@ -143,7 +144,7 @@ test("the last card shown is laid out at 320 px, also after a filter moves hidde
   tag: "@phone-light",
 }, async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 900 });
-  await page.goto(LISTING, { waitUntil: "load" });
+  await page.goto(LEGACY, { waitUntil: "load" });
   await inArchivo(page);
   expect(await laidOut(page, "#packs .card")).toBe(true);
   await page.locator("[data-filter-class]").first().click();

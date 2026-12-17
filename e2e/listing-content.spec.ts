@@ -8,7 +8,8 @@ import { bagPageFixture, comparisonFixture } from "./comparison-fixture.ts";
 import { exportedDrawingSets } from "./drawing-catalogue.ts";
 import { cardPages, oneColumn, watch } from "./ready.ts";
 
-const LISTING = "/uhmwpe-backpacks";
+const LISTING = "/backpacks/uhmwpe";
+const LEGACY = "/uhmwpe-backpacks";
 const SETS = exportedDrawingSets();
 
 const focused = (page: Page) =>
@@ -60,7 +61,7 @@ test("the keyboard switches a listing card's version while its front and side dr
 
 test("sort by price and the build-class chips work on the cards and the table", { tag: "@light" }, async ({ page }) => {
   const problems = await watch(page);
-  await page.goto(LISTING);
+  await page.goto(LEGACY);
   await expect(page.locator('[data-controls="listing"]').first()).toBeVisible();
   const sort = page.locator("[data-sort-select]");
   await sort.focus();
@@ -98,7 +99,7 @@ test("loading the listing island shifts no layout", { tag: "@light" }, async ({ 
       }
     }).observe({ type: "layout-shift", buffered: true });
   });
-  await page.goto(LISTING, { waitUntil: "load" });
+  await page.goto(LEGACY, { waitUntil: "load" });
   await expect(page.locator('[data-controls="listing"]').first()).toBeVisible();
   await page.locator("[data-sort-select]").focus();
   await expect(page.locator("[data-controls='listing'][data-ready]").first()).toBeAttached();
@@ -225,7 +226,6 @@ test("the fabric cards fill each row evenly: up to four in one row on a desktop,
   // The live listings, then counts no listing has yet, built on one listing with the classes the build would give them.
   for (const [path, count] of [
     [LISTING, undefined],
-    ["/backpacks/uhmwpe", undefined],
     ["/backpacks", undefined],
     [LISTING, 5],
     [LISTING, 6],
@@ -482,8 +482,8 @@ test("short listing cards link to the bag page's #reviews with all points and so
 test("the table and cards start together and give the same order for each shared sort", { tag: "@light" }, async ({
   page,
 }) => {
-  await comparisonFixture(page, LISTING);
-  await page.goto(LISTING);
+  await comparisonFixture(page, LEGACY);
+  await page.goto(LEGACY);
   const sort = page.locator("[data-sort-select]");
   await expect(sort).toBeVisible();
   await sort.focus();

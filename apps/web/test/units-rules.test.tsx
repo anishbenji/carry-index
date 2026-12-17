@@ -3,9 +3,11 @@ import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
 import { sitePages } from "../build/site.ts";
+import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { formatGrams, formatRange } from "../src/format.ts";
 import { WeightSpread } from "../src/measures.tsx";
-import { BagPage, ListingPage } from "../src/pages.tsx";
+import { BagPage } from "../src/pages.tsx";
+import { metricNums } from "../src/scripts/comparison-marks-dom.ts";
 import { applyUnits } from "../src/scripts/controls-dom.ts";
 import {
   differenceFromGrams,
@@ -33,14 +35,7 @@ function mount(view: () => JSX.Element): { root: HTMLElement; done: () => void }
 }
 
 const listing = () =>
-  mount(() => (
-    <ListingPage
-      models={CATALOGUE.models}
-      section={CATALOGUE.section}
-      references={CATALOGUE.references}
-      drawings={{}}
-    />
-  ));
+  mount(() => <BackpacksPage uhmwpe models={CATALOGUE.models} references={CATALOGUE.references} drawings={{}} />);
 const bagPage = (i: number) =>
   mount(() => <BagPage model={CATALOGUE.models[i] as PublicModel} drawing={undefined} {...FROM_CATALOGUE} />);
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, " ").trim();
@@ -58,7 +53,7 @@ describe("rule 1: the maker's own imperial figure is shown as printed", () => {
     try {
       expect(imperial(pane(root, 812), '.specs [data-unit="g"]')).toEqual(["28.6\u202foz (1.79\u202flb)"]);
       expect(imperial(pane(root, 812), '.gl-line [data-unit="g"]')).toEqual(["28.6\u202foz (1.79\u202flb)"]);
-      const weight = root.querySelector('#table tr[data-model="example-pack-30l"] td[data-sort-max="1234"] .u-i');
+      const weight = root.querySelector('#table tr[data-model="example-pack-30l"] td:nth-child(4) .u-i');
       expect(text(weight)).toBe("●1.79 (best)–○2.7 lb (weakest)");
       expect(text(weight)).not.toContain("oz");
       expect(imperial(pane(root, 1234), '.specs [data-unit="g"]')).toEqual(["2.7\u202flb"]);
@@ -146,8 +141,8 @@ describe("rule 2: only what is missing is converted, and it is marked converted 
         const cell = weightCell(root.querySelector('#table tr[data-model="test-bag-20l"]'));
         expect(text(cell?.querySelector(".cv.u-m"))).toBe("converted");
         expect(cell?.querySelector(".cv.u-i")).toBeNull();
-        expect(cell?.getAttribute("data-sort-value")).toBe("950");
-        expect(root.querySelector('#table tr[data-model="example-pack-30l"] td[data-sort-max="1234"] .cv')).toBeNull();
+        expect(cell && metricNums(cell)).toEqual(["950"]);
+        expect(root.querySelector('#table tr[data-model="example-pack-30l"] td:nth-child(4) .cv')).toBeNull();
       } finally {
         done();
       }
@@ -165,15 +160,10 @@ describe("rule 2: only what is missing is converted, and it is marked converted 
 
     it("marks pounds converted from the maker's grams in imperial only, in the comparison table and on the bag page", () => {
       const { root, done } = mount(() => (
-        <ListingPage
-          models={oursInPounds}
-          section={CATALOGUE.section}
-          references={CATALOGUE.references}
-          drawings={{}}
-        />
+        <BackpacksPage uhmwpe models={oursInPounds} references={CATALOGUE.references} drawings={{}} />
       ));
       try {
-        const cell = root.querySelector('#table tr[data-model="example-pack-30l"] td[data-sort-max="1234"]');
+        const cell = root.querySelector('#table tr[data-model="example-pack-30l"] td:nth-child(4)');
         expect(text(cell?.querySelector(".u-i .worst"))).toBe("○2.72 lb converted (weakest)");
         expect(text(cell?.querySelector(".u-i .worst .cv"))).toBe("converted");
         expect(cell?.querySelector(".u-m .cv")).toBeNull();
@@ -314,12 +304,7 @@ describe("the rounding table", () => {
           },
     );
     const { root, done } = mount(() => (
-      <ListingPage
-        models={[{ ...first, builds }, ...rest]}
-        section={CATALOGUE.section}
-        references={CATALOGUE.references}
-        drawings={{}}
-      />
+      <BackpacksPage uhmwpe models={[{ ...first, builds }, ...rest]} references={CATALOGUE.references} drawings={{}} />
     ));
     try {
       const heavy = [...pane(root, 812).querySelectorAll(".gl-o")].find((p) => p.textContent?.includes("Heavy"));
@@ -330,7 +315,7 @@ describe("the rounding table", () => {
       ]);
       applyUnits(document, "imperial");
       expect(text(heavy)).toBe("3.6 oz lighter than Heavy (27.4 oz (1.71 lb) against 31 oz (1.94 lb))");
-      const weight = root.querySelector('#table tr[data-model="example-pack-30l"] td[data-sort-max="1234"] .u-i');
+      const weight = root.querySelector('#table tr[data-model="example-pack-30l"] td:nth-child(4) .u-i');
       expect(text(weight)).toBe("●1.71 (best)–○2.7 lb (weakest)");
       expect(text(weight)).not.toContain("oz");
     } finally {
@@ -350,13 +335,13 @@ describe("rule 3: a verdict from the grams reads the same in both systems", () =
     };
     const models = [first, { ...second, builds: [tiedSingle] }];
     const { root, done } = mount(() => (
-      <ListingPage models={models} section={CATALOGUE.section} references={CATALOGUE.references} drawings={{}} />
+      <BackpacksPage uhmwpe models={models} references={CATALOGUE.references} drawings={{}} />
     ));
     try {
       const rank = root.querySelector("#bag-test-bag-20l .gl-rank");
       expect(text(rank?.querySelector(".u-i"))).toBe("(812 g each)");
       expect(rank?.querySelector(".u-m")).toBeNull();
-      const cells = [...root.querySelectorAll('table td[data-sort-value="812"]')];
+      const cells = [...root.querySelectorAll("table tbody td:nth-child(4)")];
       expect(cells.map((td) => td.querySelector(".best") !== null)).toEqual([true, true]);
       expect(text(cells[0]?.querySelector(".u-i .best"))).toContain("1.79");
       expect(imperial(cells[1] as Element, '[data-unit="g"]')[0]).toBe("1.8\u202flb");
@@ -409,9 +394,7 @@ describe("rule 3: a verdict from the grams reads the same in both systems", () =
         : { ...b, otherBuilds: b.otherBuilds.map((o) => (o.slug === slug ? { ...o, ...change } : o)) },
     );
     const models = [{ ...first, builds }, ...rest];
-    return mount(() => (
-      <ListingPage models={models} section={CATALOGUE.section} references={CATALOGUE.references} drawings={{}} />
-    ));
+    return mount(() => <BackpacksPage uhmwpe models={models} references={CATALOGUE.references} drawings={{}} />);
   };
   const line = (root: ParentNode, name: string) =>
     [...pane(root, 812).querySelectorAll(".gl-o")].find((p) => p.textContent?.includes(name));
@@ -496,9 +479,7 @@ describe("the difference between two builds", () => {
           },
     );
     const models = [{ ...first, builds }, ...rest];
-    return mount(() => (
-      <ListingPage models={models} section={CATALOGUE.section} references={CATALOGUE.references} drawings={{}} />
-    ));
+    return mount(() => <BackpacksPage uhmwpe models={models} references={CATALOGUE.references} drawings={{}} />);
   };
   const line = (root: ParentNode, name: string) =>
     [...pane(root, 812).querySelectorAll(".gl-o")].find((p) => p.textContent?.includes(name));
@@ -701,9 +682,9 @@ describe("the drawing's size labels", () => {
       converted: { weight: false, dimensions: converted[i] ?? false },
     }));
     const { root, done } = mount(() => (
-      <ListingPage
+      <BackpacksPage
+        uhmwpe
         models={[{ ...model, builds }]}
-        section={CATALOGUE.section}
         references={CATALOGUE.references}
         drawings={{ [model.slug]: DRAWING }}
       />

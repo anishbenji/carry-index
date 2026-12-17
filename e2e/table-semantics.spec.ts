@@ -2,7 +2,8 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { gotoReady } from "./ready.ts";
 
-const LISTING = "/uhmwpe-backpacks";
+const LISTING = "/backpacks/uhmwpe";
+const LEGACY = "/uhmwpe-backpacks";
 const COMPARE = "/fabrics/compare";
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa", "best-practice"];
 const READY = "[data-controls='listing'][data-ready]";
@@ -17,7 +18,7 @@ test("the comparison table's sort buttons are there before the island loads, and
 }) => {
   const requested: string[] = [];
   page.on("request", (request) => requested.push(new URL(request.url()).pathname));
-  await page.goto(LISTING, { waitUntil: "load" });
+  await page.goto(LEGACY, { waitUntil: "load" });
   const table = page.locator("#table table");
   const model = table.getByRole("button", { name: "Model", exact: true });
   await expect(model).toBeVisible();
@@ -110,7 +111,7 @@ test("a blocked controls script leaves the headers as plain text, not dead butto
 });
 
 test("loading the island says nothing; choosing a sort does", { tag: "@once" }, async ({ page }) => {
-  await gotoReady(page, LISTING);
+  await gotoReady(page, LEGACY);
   const sort = page.locator("[data-sort-select]");
   await sort.focus();
   await expect(page.locator(READY).first()).toBeAttached();

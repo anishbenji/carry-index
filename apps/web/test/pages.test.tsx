@@ -155,7 +155,7 @@ describe("LearnPage", () => {
 describe("SiteLayout", () => {
   it("marks the current section in the nav", () => {
     const { root, done } = mount(() => (
-      <SiteLayout current="/uhmwpe-backpacks">
+      <SiteLayout current="/backpacks/uhmwpe">
         <p>content</p>
       </SiteLayout>
     ));
@@ -233,7 +233,7 @@ describe("SiteLayout", () => {
     }
     expect(marked("/about")).toEqual([["/about", "page"]]);
     expect(marked("/sources")).toEqual([["/about", "true"]]);
-    for (const bag of ["/uhmwpe-backpacks", "/backpacks", "/backpacks/uhmwpe", "/totes", "/bags/example-pack-30l"]) {
+    for (const bag of ["/backpacks", "/backpacks/uhmwpe", "/totes", "/bags/example-pack-30l"]) {
       expect(marked(bag), bag).toEqual([["/bags", "true"]]);
     }
     expect(marked(undefined)).toEqual([]);

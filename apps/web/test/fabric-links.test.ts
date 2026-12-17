@@ -60,7 +60,7 @@ describe("the committed fabric notes (35 r12, P1)", () => {
       .map((quoted) => JSON.parse(quoted) as string);
     let broken = false;
     try {
-      checkLinks(loaded, ["/uhmwpe-backpacks", ...bags]);
+      checkLinks(loaded, ["/backpacks/uhmwpe", ...bags]);
     } catch {
       broken = true;
     }

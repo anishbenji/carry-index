@@ -120,7 +120,7 @@
   },
   {
     "file": "card-drawings.spec.ts",
-    "title": "a sketch without dimensions has four unobstructed views and no rules on /uhmwpe-backpacks",
+    "title": "a sketch without dimensions has four unobstructed views and no rules on /backpacks/uhmwpe",
     "tag": "light",
     "reason": "Branches width on phone (390) vs desktop (1280); dark changes no layout.",
     "proof": "Expected: render .dim rule on undated sketch or obstruct view -> fails desktop-light and phone-light."
@@ -204,28 +204,28 @@
   },
   {
     "file": "card-drawings.spec.ts",
-    "title": "drawing strips are measured only once drawn, and are tab stops only while they scroll, on /uhmwpe-backpacks",
+    "title": "drawing strips are measured only once drawn, and are tab stops only while they scroll, on /backpacks/uhmwpe",
     "tag": "once",
     "reason": "Explicitly resizes 1280<->390 px inside test; dark changes no layout.",
     "proof": "Expected: set tabindex=0 on non-scrolling strip or measure before draw -> fails desktop-light."
   },
   {
     "file": "card-drawings.spec.ts",
-    "title": "a drawing strip drawn again at the same size has the right tab stop on /uhmwpe-backpacks",
+    "title": "a drawing strip drawn again at the same size has the right tab stop on /backpacks/uhmwpe",
     "tag": "once",
     "reason": "Explicitly resizes 390<->1280<->390 px inside test; dark changes no layout.",
     "proof": "Expected: skip ResizeObserver tabindex update on redraw -> fails desktop-light."
   },
   {
     "file": "card-drawings.spec.ts",
-    "title": "a card still arriving on a visit to a bag waits on screen, not in print, on /uhmwpe-backpacks",
+    "title": "a card still arriving on a visit to a bag waits on screen, not in print, on /backpacks/uhmwpe",
     "tag": "light",
     "reason": "No own width; checks partial-HTML card visibility & @media print on project viewport; dark adds no layout.",
     "proof": "Expected: remove 5s visibility animation delay or @media print visibility:visible -> fails desktop-light and phone-light."
   },
   {
     "file": "card-drawings.spec.ts",
-    "title": "tabbing quickly through a wide /uhmwpe-backpacks never stops on a drawing strip",
+    "title": "tabbing quickly through a wide /backpacks/uhmwpe never stops on a drawing strip",
     "tag": "once",
     "reason": "Sets 1280x900 desktop width explicitly; dark changes no layout.",
     "proof": "Expected: leave tabindex=0 on wide .drawing-strip -> fails desktop-light."
@@ -239,7 +239,7 @@
   },
   {
     "file": "card-drawings.spec.ts",
-    "title": "at a very small text size the drawings on a wide /uhmwpe-backpacks stay inside their column",
+    "title": "at a very small text size the drawings on a wide /backpacks/uhmwpe stay inside their column",
     "tag": "once",
     "reason": "Sets 1280x900 desktop width explicitly; dark changes no layout.",
     "proof": "Expected: let drawing column overflow at 9px root font-size -> fails desktop-light."
@@ -386,21 +386,21 @@
   },
   {
     "file": "cold-section-links.spec.ts",
-    "title": "the content below the phone header on /uhmwpe-backpacks has room for late navigation links",
+    "title": "the content below the phone header on /backpacks/uhmwpe has room for late navigation links",
     "tag": "phone-light",
     "reason": "Sets 412x900 phone width only.",
     "proof": "Expected: drop reserved height for late phone nav links -> fails phone-light."
   },
   {
     "file": "cold-section-links.spec.ts",
-    "title": "a partly delivered wordmark on /uhmwpe-backpacks is already in place at 1280 px",
+    "title": "a partly delivered wordmark on /backpacks/uhmwpe is already in place at 1280 px",
     "tag": "once",
     "reason": "Sets 1280/1350x900 desktop width explicitly; dark changes no layout.",
     "proof": "Expected: shift wordmark y-position when nav links stream in -> fails desktop-light."
   },
   {
     "file": "cold-section-links.spec.ts",
-    "title": "a partly delivered wordmark on /uhmwpe-backpacks is already in place at 1350 px",
+    "title": "a partly delivered wordmark on /backpacks/uhmwpe is already in place at 1350 px",
     "tag": "once",
     "reason": "Sets 1280/1350x900 desktop width explicitly; dark changes no layout.",
     "proof": "Expected: shift wordmark y-position when nav links stream in -> fails desktop-light."
@@ -435,63 +435,63 @@
   },
   {
     "file": "comparison-phone.spec.ts",
-    "title": "/uhmwpe-backpacks comparison keeps its phone columns readable at 320 px",
+    "title": "/backpacks/uhmwpe comparison keeps its phone columns readable at 320 px",
     "tag": "phone-light",
     "reason": "Sets phone width 320-430x844 only.",
     "proof": "Expected: break comparison cell word-wrap or overflow-x at phone width -> fails phone-light."
   },
   {
     "file": "comparison-phone.spec.ts",
-    "title": "/uhmwpe-backpacks comparison keeps its phone columns readable at 320 px with a wide fallback font",
+    "title": "/backpacks/uhmwpe comparison keeps its phone columns readable at 320 px with a wide fallback font",
     "tag": "phone-light",
     "reason": "Sets phone width 320-430x844 only.",
     "proof": "Expected: break comparison cell word-wrap or overflow-x at phone width -> fails phone-light."
   },
   {
     "file": "comparison-phone.spec.ts",
-    "title": "/uhmwpe-backpacks comparison keeps its phone columns readable at 340 px with a wide fallback font",
+    "title": "/backpacks/uhmwpe comparison keeps its phone columns readable at 340 px with a wide fallback font",
     "tag": "phone-light",
     "reason": "Sets phone width 320-430x844 only.",
     "proof": "Expected: break comparison cell word-wrap or overflow-x at phone width -> fails phone-light."
   },
   {
     "file": "comparison-phone.spec.ts",
-    "title": "/uhmwpe-backpacks comparison keeps its phone columns readable at 360 px",
+    "title": "/backpacks/uhmwpe comparison keeps its phone columns readable at 360 px",
     "tag": "phone-light",
     "reason": "Sets phone width 320-430x844 only.",
     "proof": "Expected: break comparison cell word-wrap or overflow-x at phone width -> fails phone-light."
   },
   {
     "file": "comparison-phone.spec.ts",
-    "title": "/uhmwpe-backpacks comparison keeps its phone columns readable at 360 px with a wide fallback font",
+    "title": "/backpacks/uhmwpe comparison keeps its phone columns readable at 360 px with a wide fallback font",
     "tag": "phone-light",
     "reason": "Sets phone width 320-430x844 only.",
     "proof": "Expected: break comparison cell word-wrap or overflow-x at phone width -> fails phone-light."
   },
   {
     "file": "comparison-phone.spec.ts",
-    "title": "/uhmwpe-backpacks comparison keeps its phone columns readable at 390 px",
+    "title": "/backpacks/uhmwpe comparison keeps its phone columns readable at 390 px",
     "tag": "phone-light",
     "reason": "Sets phone width 320-430x844 only.",
     "proof": "Expected: break comparison cell word-wrap or overflow-x at phone width -> fails phone-light."
   },
   {
     "file": "comparison-phone.spec.ts",
-    "title": "/uhmwpe-backpacks comparison keeps its phone columns readable at 390 px with a wide fallback font",
+    "title": "/backpacks/uhmwpe comparison keeps its phone columns readable at 390 px with a wide fallback font",
     "tag": "phone-light",
     "reason": "Sets phone width 320-430x844 only.",
     "proof": "Expected: break comparison cell word-wrap or overflow-x at phone width -> fails phone-light."
   },
   {
     "file": "comparison-phone.spec.ts",
-    "title": "/uhmwpe-backpacks comparison keeps its phone columns readable at 430 px",
+    "title": "/backpacks/uhmwpe comparison keeps its phone columns readable at 430 px",
     "tag": "phone-light",
     "reason": "Sets phone width 320-430x844 only.",
     "proof": "Expected: break comparison cell word-wrap or overflow-x at phone width -> fails phone-light."
   },
   {
     "file": "comparison-phone.spec.ts",
-    "title": "/uhmwpe-backpacks comparison keeps its phone columns readable at 430 px with a wide fallback font",
+    "title": "/backpacks/uhmwpe comparison keeps its phone columns readable at 430 px with a wide fallback font",
     "tag": "phone-light",
     "reason": "Sets phone width 320-430x844 only.",
     "proof": "Expected: break comparison cell word-wrap or overflow-x at phone width -> fails phone-light."
@@ -631,7 +631,7 @@
   },
   {
     "file": "drawing-downloads.spec.ts",
-    "title": "slow 4G lazy drawings stay ready, stable and within their byte budget on /uhmwpe-backpacks",
+    "title": "slow 4G lazy drawings stay ready, stable and within their byte budget on /backpacks/uhmwpe",
     "tag": "light",
     "reason": "Fixed-clock shared Slow-4G arrival check across desktop and phone; dark changes no layout or network.",
     "proof": "Run 15 Dec 2026: holding later cards in controls-listing.ts until .draw reaches 0 px failed desktop-light (-0.22 s) and phone-light (-0.26 s) in one run; unit tests also prove late request, slow response and competing cards."
@@ -715,7 +715,7 @@
   },
   {
     "file": "drawings-scale.spec.ts",
-    "title": "the back has its own rules and hanging straps clear the width row on /uhmwpe-backpacks",
+    "title": "the back has its own rules and hanging straps clear the width row on /backpacks/uhmwpe",
     "tag": "light",
     "reason": "Branches width on phone (390) vs desktop (1280); dark changes no geometry.",
     "proof": "Expected: overlap hanging straps with width ruler -> fails desktop-light and phone-light."
@@ -743,21 +743,21 @@
   },
   {
     "file": "drawings-scale.spec.ts",
-    "title": "portrait print keeps four drawings inside each card on /uhmwpe-backpacks",
+    "title": "portrait print keeps four drawings inside each card on /backpacks/uhmwpe",
     "tag": "once",
     "reason": "Sets 718x1000 portrait print media explicitly; dark changes no print layout.",
     "proof": "Expected: overflow card drawing box in portrait print media -> fails desktop-light."
   },
   {
     "file": "drawings-scale.spec.ts",
-    "title": "large phone text keeps metric labels on one line and bodies aligned on /uhmwpe-backpacks",
+    "title": "large phone text keeps metric labels on one line and bodies aligned on /backpacks/uhmwpe",
     "tag": "phone-light",
     "reason": "Sets 390x900 phone width + large text only.",
     "proof": "Expected: wrap metric/imperial ruler label onto 2 lines at 390 px large text -> fails phone-light."
   },
   {
     "file": "drawings-scale.spec.ts",
-    "title": "large phone text keeps imperial labels on one line and bodies aligned on /uhmwpe-backpacks",
+    "title": "large phone text keeps imperial labels on one line and bodies aligned on /backpacks/uhmwpe",
     "tag": "phone-light",
     "reason": "Sets 390x900 phone width + large text only.",
     "proof": "Expected: wrap metric/imperial ruler label onto 2 lines at 390 px large text -> fails phone-light."
@@ -1114,7 +1114,7 @@
   },
   {
     "file": "listing-content.spec.ts",
-    "title": "a theme change on /uhmwpe-backpacks repaints the units switch at once, from the button or the system, and the fade stays",
+    "title": "a theme change on /backpacks/uhmwpe repaints the units switch at once, from the button or the system, and the fade stays",
     "tag": "desktop",
     "reason": "Non-layout colour-repaint check: checks instant backgroundColor change & transition on theme toggle; no width rule.",
     "proof": "Expected: add transition delay on theme change or drop fade -> fails desktop-light/dark."
@@ -1620,7 +1620,7 @@
     "file": "page-in-pieces.spec.ts",
     "title": "the fabric introduction on each backpack listing stays still and shows while the fabric cards arrive",
     "tag": "once",
-    "reason": "Sets desktop viewports: 1280 and 1350 px on /uhmwpe-backpacks, where the introduction is on screen at the cut and its layout shifts are measured, and 1280 px on /backpacks/uhmwpe and /backpacks, which check only that it is hidden at the cut and shown while the cards arrive. The colour scheme changes no line breaks or visibility.",
+    "reason": "Uses fixed desktop widths of 1280 and 1350 px. A tall viewport includes the UHMWPE introduction when measuring shifts. Colour scheme does not change the line breaks.",
     "proof": "Run 17 Dec 2026: without the fabric introduction in the partial-page rule, it shows at the cut on all three listings and its words shift on /uhmwpe-backpacks at 1280 and 1350 px; without the hidden span after it, it stays hidden on /uhmwpe-backpacks while the cards arrive. Each fails desktop-light."
   },
   {
@@ -1989,7 +1989,7 @@
   },
   {
     "file": "site.spec.ts",
-    "title": "the listing's jump nav links to its four sections, and each exists",
+    "title": "the listing's jump nav links to its five sections, and each exists",
     "tag": "once",
     "reason": "Non-layout HTML link check: checks jump-nav hrefs match existing section IDs; no viewport/theme rule.",
     "proof": "Expected: break jump-nav anchor target on listing -> fails desktop-light."
@@ -2157,7 +2157,7 @@
   },
   {
     "file": "table-marks.spec.ts",
-    "title": "without JavaScript › /uhmwpe-backpacks still renders marks across the whole listing",
+    "title": "without JavaScript › /backpacks/uhmwpe still renders marks across the whole listing",
     "tag": "once",
     "reason": "Non-layout HTML class check: verifies static initial comparison marks with JS off; no viewport/theme rule.",
     "proof": "Expected: drop static comparison marks on initial no-JS render -> fails desktop-light."

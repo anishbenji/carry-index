@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { bagFile, bagPath, HOME_FILE, HOME_PATH, LISTING_FILE, LISTING_PATH, NOT_FOUND_FILE } from "../src/routes.ts";
+import { bagFile, bagPath, HOME_FILE, HOME_PATH, NOT_FOUND_FILE, UHMWPE_FILE, UHMWPE_PATH } from "../src/routes.ts";
 
 describe("routes", () => {
-  it("serves the listing at /uhmwpe-backpacks (ADR-0023) and the 404 page from 404.html", () => {
-    expect(LISTING_PATH).toBe("/uhmwpe-backpacks");
-    expect(LISTING_FILE).toBe("uhmwpe-backpacks.html");
+  it("serves the listing at /backpacks/uhmwpe (ADR-0056) and the 404 page from 404.html", () => {
+    expect(UHMWPE_PATH).toBe("/backpacks/uhmwpe");
+    expect(UHMWPE_FILE).toBe("backpacks/uhmwpe.html");
     expect(NOT_FOUND_FILE).toBe("404.html");
   });
 

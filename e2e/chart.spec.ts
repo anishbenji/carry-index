@@ -4,7 +4,7 @@ import { chartName } from "../apps/web/src/chart.ts";
 import { cardPages, gotoReady, listCount, paged } from "./ready.ts";
 import type { ColorScheme } from "./themes.ts";
 
-const LISTING = "/uhmwpe-backpacks";
+const LISTING = "/backpacks/uhmwpe";
 
 const RAYS: Record<ColorScheme, Record<number, string>> = {
   light: {
@@ -410,11 +410,11 @@ test("a page loaded in imperial draws the lines in place, with no transition", {
   await expectLinesIn(page, "imperial");
 });
 
-for (const route of [LISTING, "/backpacks", "/backpacks/uhmwpe"]) {
+for (const route of [LISTING, "/backpacks"]) {
   test(`${route} keeps every full bag name clear of marks, and its lines unbroken`, async ({ page, isMobile }) => {
     await page.setViewportSize(isMobile ? { width: 390, height: 844 } : { width: 1280, height: 800 });
     // A list split into pages shows some of its bags on each, takes a shared filter as it loads and charts them all.
-    const split = route !== LISTING && (await paged(page.request, route));
+    const split = await paged(page.request, route);
     const total = split ? await listCount(page.request, route) : 0;
     await gotoReady(page, route === "/backpacks" ? "/backpacks?volume=20-24" : route);
     await page.evaluate(() => document.fonts.ready);

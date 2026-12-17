@@ -11,7 +11,7 @@ import { exportedDrawingSets, exportedListing, exportedModels, listingFitIsoShar
 import { backpackCards } from "./drawing-scroll.ts";
 import { cardPages, laterCardsIn } from "./ready.ts";
 
-const LISTING = "/uhmwpe-backpacks";
+const LISTING = "/backpacks/uhmwpe";
 const MODELS = exportedModels();
 const SETS = exportedDrawingSets();
 const LISTED = exportedListing().map((model) => model.slug);

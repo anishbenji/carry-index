@@ -4,7 +4,8 @@ import { expect, test } from "@playwright/test";
 // Disable font hinting so Linux headless Chromium wraps text at subpixel widths like macOS/phones.
 test.use({ launchOptions: { args: ["--font-render-hinting=none"] } });
 
-const LISTING = "/uhmwpe-backpacks";
+const LISTING = "/backpacks/uhmwpe";
+const LEGACY = "/uhmwpe-backpacks";
 const ABOUT = "/about";
 
 declare global {
@@ -34,7 +35,7 @@ async function place(page: Page): Promise<{ id: string; top: number; y: number }
   return kept;
 }
 
-async function open(page: Page, width: number, height = width < 700 ? 780 : 900): Promise<void> {
+async function open(page: Page, width: number, height = width < 700 ? 780 : 900, path = LISTING): Promise<void> {
   await page.setViewportSize({ width, height });
   await page.goto(ABOUT, { waitUntil: "load" });
   await page.evaluate(() => document.fonts.load("400 16px Archivo"));
@@ -88,7 +89,7 @@ async function open(page: Page, width: number, height = width < 700 ? 780 : 900)
     }).observe(document, { subtree: true, attributes: true, attributeFilter: ["hidden"] });
   });
   const ran = controlsRun(page);
-  await page.goto(LISTING, { waitUntil: "load" });
+  await page.goto(path, { waitUntil: "load" });
   await ran;
 }
 
@@ -181,7 +182,7 @@ for (const width of [390, 1280]) {
       test(`${how} at ${width} px after ${way} returns to the card left, and shifts nothing`, {
         tag: width < 700 ? "@phone-light" : "@once",
       }, async ({ page }) => {
-        await open(page, width);
+        await open(page, width, undefined, way === "a filter" || way === "a sort" ? LEGACY : LISTING);
         await go(page, width);
         const left = await place(page);
         expect(left.id).toMatch(/^bag-/);

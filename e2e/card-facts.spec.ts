@@ -31,10 +31,10 @@ function pitchModel(): (typeof CATALOGUE.models)[number] {
 
 test("the pitch appears once and keeps its printed figures when units change", async ({ page }) => {
   const fixture = pitchModel();
-  await comparisonFixture(page, "/uhmwpe-backpacks", [fixture]);
+  await comparisonFixture(page, "/backpacks/uhmwpe", [fixture]);
   await bagPageFixture(page, fixture);
   await page.setViewportSize({ width: 320, height: 900 });
-  await page.goto("/uhmwpe-backpacks");
+  await page.goto("/backpacks/uhmwpe");
   const model = page.locator("#bag-trail-pitch");
   const pitch = model.locator(".pitch");
   await expect(pitch).toHaveCount(1);
@@ -65,7 +65,7 @@ for (const javaScriptEnabled of [true, false]) {
     test.use({ javaScriptEnabled });
 
     test("the Dragonfly 36L shows only the selected version’s statements and sources", async ({ page }) => {
-      for (const path of ["/bags/ula-dragonfly-36l", "/uhmwpe-backpacks"]) {
+      for (const path of ["/bags/ula-dragonfly-36l", "/backpacks/uhmwpe"]) {
         await page.goto(path);
         const bag = path.startsWith("/bags/");
         const card = page.locator(bag ? ".spec-sheet > .card" : "#bag-ula-dragonfly-36l");
@@ -92,7 +92,7 @@ for (const javaScriptEnabled of [true, false]) {
     });
 
     test("Civic 26L hip belt has a visible cross and a spoken answer", async ({ page }) => {
-      for (const path of ["/bags/evergoods-civic-travel-bag-26l", "/uhmwpe-backpacks"]) {
+      for (const path of ["/bags/evergoods-civic-travel-bag-26l", "/backpacks/uhmwpe"]) {
         await page.goto(path);
         const card = page.locator(
           path.startsWith("/bags/") ? ".spec-sheet > .card" : "#bag-evergoods-civic-travel-bag-26l",

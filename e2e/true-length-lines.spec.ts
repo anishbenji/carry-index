@@ -117,7 +117,7 @@ test(
         .map((model) => model.slug)
         .filter((slug) => slugs.has(slug)),
     );
-    for (const listing of ["/backpacks", "/uhmwpe-backpacks"]) {
+    for (const listing of ["/backpacks", "/backpacks/uhmwpe"]) {
       const shown = { screen: new Set<string>(), print: new Set<string>() };
       for (const path of await cardPages(page.request, listing)) {
         await gotoReady(page, path);

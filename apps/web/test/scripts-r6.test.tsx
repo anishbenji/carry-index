@@ -1,6 +1,8 @@
 import { render } from "@solidjs/web";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ListingPage } from "../src/pages.tsx";
+import { BackpacksPage } from "../src/BackpacksPage.tsx";
+import { metricNums } from "../src/scripts/comparison-marks-dom.ts";
+
 import { applyUnits, ISLAND_RELOAD_KEY, initListingControls } from "../src/scripts/controls-dom.ts";
 import { initListing } from "../src/scripts/listing-dom.ts";
 import type { StorageLike } from "../src/scripts/prefs.ts";
@@ -104,22 +106,15 @@ describe("sorting by weight per volume in imperial", () => {
   it("sorts litres per pound in the shown direction, and keeps the rows in place when the units switch", async () => {
     const doc = document.implementation.createHTMLDocument("listing");
     dispose = render(
-      () => (
-        <ListingPage
-          models={CATALOGUE.models}
-          section={CATALOGUE.section}
-          references={CATALOGUE.references}
-          drawings={{}}
-        />
-      ),
+      () => <BackpacksPage uhmwpe models={CATALOGUE.models} references={CATALOGUE.references} drawings={{}} />,
       doc.body,
     );
     initListing(doc);
     const rates = () =>
-      [...doc.querySelectorAll("#table tbody td:nth-child(5)")].map((cell) => [
-        Number(cell.getAttribute("data-sort-value")),
-        Number(cell.getAttribute("data-sort-max") ?? cell.getAttribute("data-sort-value")),
-      ]);
+      [...doc.querySelectorAll("#table tbody td:nth-child(5)")].map((cell) => {
+        const nums = metricNums(cell).map(Number);
+        return [nums[0], nums.at(-1)];
+      });
     const head = doc.querySelector<HTMLElement>('#table th[data-sort-key="gpl"]');
     const status = doc.querySelector("[data-table-status]");
 

@@ -25,9 +25,9 @@ interface FixtureServer {
 }
 
 function builtCss(): string {
-  const html = readFileSync(join(DIST, "uhmwpe-backpacks.html"), "utf8");
+  const html = readFileSync(join(DIST, "backpacks/uhmwpe.html"), "utf8");
   const match = /<style>([\s\S]*?)<\/style>/i.exec(html);
-  if (!match?.[1]) throw new Error("could not extract inlined CSS from built uhmwpe-backpacks.html");
+  if (!match?.[1]) throw new Error("could not extract inlined CSS from built backpacks/uhmwpe.html");
   return match[1];
 }
 

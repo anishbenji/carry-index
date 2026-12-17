@@ -8,7 +8,7 @@ import { exportedDrawingSets } from "./drawing-catalogue.ts";
 import { MENU } from "./journal.ts";
 import { gotoReady, oneColumn, watch } from "./ready.ts";
 
-const LISTING = "/uhmwpe-backpacks";
+const LISTING = "/backpacks/uhmwpe";
 
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa", "best-practice"];
 
@@ -65,7 +65,7 @@ test("the listing and every bag page load with only the boot snippet and control
   expect(bags.length).toBeGreaterThan(0);
   const titles = new Set<string>();
   for (const path of [LISTING, ...bags]) {
-    expect(path).toMatch(/^\/(?:uhmwpe-backpacks|bags\/[a-z0-9]+(?:-[a-z0-9]+)*)$/);
+    expect(path).toMatch(/^\/(?:backpacks\/uhmwpe|bags\/[a-z0-9]+(?:-[a-z0-9]+)*)$/);
     const response = await page.goto(path);
     expect(response?.status(), path).toBe(200);
     await expect
@@ -512,7 +512,7 @@ test("a page opened hidden requests the controls module before it is shown", { t
   expect(await page.evaluate(() => document.hidden)).toBe(true);
   await page.evaluate(() => (window as unknown as { cjShow: () => void }).cjShow());
   await expect(page.locator('[data-controls="listing"]').first()).toBeVisible();
-  await page.locator("[data-sort-select]").focus();
+  await page.locator("#table .sort-btn").first().focus();
   await expect(page.locator("[data-controls='listing'][data-ready]").first()).toBeAttached();
 });
 
@@ -891,12 +891,13 @@ test("after a click on text inside main, Tab carries on from there, not from the
   expect(where).toBe("after the heading");
 });
 
-test("the listing's jump nav links to its four sections, and each exists", { tag: "@once" }, async ({ page }) => {
+test("the listing's jump nav links to its five sections, and each exists", { tag: "@once" }, async ({ page }) => {
   await page.goto(LISTING);
   const nav = page.getByRole("navigation", { name: "Jump to a section or backpack" });
   for (const [name, id] of [
     ["Chart", "map"],
-    ["Specs, drawings and reviews", "packs"],
+    ["Specs and reviews", "packs"],
+    ["Fabrics", "fabric"],
     ["Comparison table", "table"],
     ["References", "about"],
   ] as const) {
@@ -914,7 +915,7 @@ test("the listing island loads only after interaction, and only on the listing",
   // Time for a wrongly eager request to show.
   await page.waitForTimeout(500);
   expect(requested.filter((p) => /^\/assets\/listing-[A-Za-z0-9_-]{8}\.js$/.test(p))).toEqual([]);
-  await page.locator("[data-sort-select]").focus();
+  await page.locator("#table .sort-btn").first().focus();
   await expect(page.locator("[data-controls='listing'][data-ready]").first()).toBeAttached();
   expect(requested.filter((p) => /^\/assets\/listing-[A-Za-z0-9_-]{8}\.js$/.test(p))).toHaveLength(1);
 });
@@ -1266,7 +1267,7 @@ test("the listing, a bag page and a fabric note log no error and no CSP violatio
     const response = await gotoReady(page, path);
     expect(response?.status(), path).toBe(200);
     if (path === LISTING) {
-      await page.locator("[data-sort-select]").focus();
+      await page.locator("#table .sort-btn").first().focus();
       await expect(page.locator("[data-controls='listing'][data-ready]").first()).toBeAttached();
     }
   }

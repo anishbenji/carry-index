@@ -16,7 +16,7 @@ import {
   viewSize,
 } from "../src/drawing-scale.ts";
 import type { Drawing, DrawingSet } from "../src/drawings.ts";
-import { ListingPage } from "../src/pages.tsx";
+
 import { CATALOGUE } from "./fixtures.ts";
 
 // Synthetic sets in the two tables: "tall" has a row; "fits" has a row it does not need; "wide" one too small.
@@ -186,9 +186,9 @@ describe("a drawing set's listing fit (LISTING_FIT)", () => {
     for (const page of [
       () => <BackpacksPage models={models} drawings={sets} drawingScales={scales} />,
       () => (
-        <ListingPage
+        <BackpacksPage
+          uhmwpe
           models={models}
-          section={CATALOGUE.section}
           references={CATALOGUE.references}
           drawings={sets}
           drawingScales={scales}

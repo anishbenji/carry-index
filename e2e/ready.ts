@@ -2,7 +2,7 @@ import type { APIRequestContext, Page, Response } from "@playwright/test";
 import { expect } from "@playwright/test";
 import { backpackFallbacks, MAX_ON_PAGE } from "../apps/web/src/routes.ts";
 
-const LISTING = "/uhmwpe-backpacks";
+const LISTING = "/backpacks/uhmwpe";
 
 export async function gotoReady(page: Page, path: string): Promise<Response | null> {
   const response = await page.goto(path);
@@ -10,7 +10,8 @@ export async function gotoReady(page: Page, path: string): Promise<Response | nu
   if (path.startsWith("/bags") && !path.startsWith("/bags/")) {
     await expect(page.locator("[data-facets][data-ready]")).toBeVisible();
   }
-  if (path === LISTING) await expect(page.locator('[data-controls="listing"]').first()).toBeVisible();
+  if (path === LISTING || path === "/uhmwpe-backpacks")
+    await expect(page.locator('[data-controls="listing"]').first()).toBeVisible();
   return response;
 }
 
