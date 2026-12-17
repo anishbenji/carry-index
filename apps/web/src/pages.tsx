@@ -157,7 +157,7 @@ export function SiteLayout(props: {
 const buildFabric = (build: PublicModel["builds"][number]): string => fabricGrade(build) || formatFabric(build.fabric);
 
 export function Chart(props: { models: readonly PublicModel[]; backpacks?: boolean; uhmwpe?: boolean | undefined }) {
-  const { geometry: g, dots, bars, labels } = chartLayout(props.models);
+  const { geometry: g, dots, bars, labels, key } = chartLayout(props.models);
   const { width, left, right, top, bottom } = CHART_SIZE;
   const { height } = g;
   const leaders = labels.flatMap(({ model, leader }) => (leader ? [{ ...leader, model }] : []));
@@ -167,7 +167,7 @@ export function Chart(props: { models: readonly PublicModel[]; backpacks?: boole
   const yGridM = g.yTicks.map((t) => `M${left} ${t.at}h${plotW}`).join("");
   const yGridI = g.yTicksLb.map((t) => `M${left} ${t.at}h${plotW}`).join("");
   const xGrid = g.xTicks.map((t) => `M${t.at} ${top}v${plotH}`).join("");
-  return (
+  const chart = (
     <svg
       viewBox={`0 0 ${width} ${height}`}
       role="img"
@@ -309,6 +309,26 @@ export function Chart(props: { models: readonly PublicModel[]; backpacks?: boole
         )}
       </For>
     </svg>
+  );
+  if (!key.length) return chart;
+  return (
+    <>
+      {chart}
+      <ol>
+        <For each={key}>
+          {(model) => {
+            const build = modelSummary(model).versions[0];
+            return (
+              <li>
+                {model.name}, <Litres l={build.capacityLitres} />,{" "}
+                <Weight g={build.weightGrams} imperial={formatPounds(build.imperialWeight)} />
+                <ConvertedWeight build={build} />
+              </li>
+            );
+          }}
+        </For>
+      </ol>
+    </>
   );
 }
 

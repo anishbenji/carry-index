@@ -1,6 +1,6 @@
 import type { PublicModel } from "@cj/schema";
 import { formatCapacity, formatGrams, NNBSP } from "./format.ts";
-import { modelSummary } from "./view.ts";
+import { modelSummary, modelsByLightest } from "./view.ts";
 
 /**
  * The "Weight against volume" chart's geometry, worked out at build time so the page draws it as plain SVG with no
@@ -63,7 +63,8 @@ export interface RayLine {
   y1: number;
   x2: number;
   y2: number;
-  /** Where the label goes: past the top end of a line that leaves through the top, else inside the right edge. */
+  /** A caption sits just inside the right edge or past the top end of a line. If there is no room past the top
+   * end, it sits before that end in the top margin. */
   lx: number;
   ly: number;
   anchor: "start" | "end";
@@ -449,6 +450,7 @@ export function placeNames(
   dots: readonly Dot[],
   bars: readonly RangeBar[],
   { slots, height }: Pick<ChartGeometry, "slots" | "height">,
+  keyed = false,
 ) {
   const { width, left, right, top, bottom } = CHART_SIZE;
   const occupied: Box[] = [
@@ -460,8 +462,9 @@ export function placeNames(
   const order = names
     .map((name, index) => ({
       ...name,
+      text: keyed ? String(index + 1) : name.text,
       index,
-      shared: names.filter((n) => n.dot.x === name.dot.x && n.dot.y === name.dot.y).length,
+      nearby: names.filter((n) => Math.hypot(n.dot.x - name.dot.x, n.dot.y - name.dot.y) <= 2 * name.dot.r).length,
     }))
     .sort((a, b) => b.text.length - a.text.length || (a.model < b.model ? -1 : 1));
 
@@ -469,11 +472,11 @@ export function placeNames(
   const arrange = (outward = false) => {
     const leaders: Segment[] = [];
     const boxes: Box[] = [];
-    const place = ({ model, text, dot, shared }: (typeof order)[number]) => {
+    const place = ({ model, text, dot, nearby }: (typeof order)[number]) => {
       // Include the halo and leave room for bold capitals in the fallback font.
       const w =
         Math.ceil([...text].reduce((sum, c) => sum + (/[ ilI]/.test(c) ? 5 : /[WMmw]/.test(c) ? 13 : 9.2), 0)) + 6;
-      for (const { x, y, anchor } of candidates(dot, shared, outward ? names.length : 0)) {
+      for (const { x, y, anchor } of candidates(dot, nearby, outward ? names.length : 0)) {
         const inset = anchor === "middle" ? w / 2 : anchor === "start" ? 3 : w - 3;
         const box = { x: round1(x - inset), y: round1(y - 15), w, h: 21 };
         if (
@@ -493,7 +496,7 @@ export function placeNames(
           (boxes.some((b) => segmentHits(leader, b)) ||
             dots.some(
               (d) =>
-                Math.hypot(d.x - dot.x, d.y - dot.y) > dot.r &&
+                (d.x !== dot.x || d.y !== dot.y) &&
                 segmentHits(leader, { x: d.x - d.r, y: d.y - d.r, w: 2 * d.r, h: 2 * d.r }),
             ))
         )
@@ -508,6 +511,8 @@ export function placeNames(
     for (const name of order) {
       const label = place(name);
       if (!label) {
+        // A fully surrounded point may have no safe route out. Its key row still gives its exact coordinates.
+        if (keyed) continue;
         worst = name.index;
         return null;
       }
@@ -515,6 +520,7 @@ export function placeNames(
     }
     return placed;
   };
+  if (keyed) return arrange()?.filter(Boolean) ?? [];
   // A short name can be boxed in by earlier placements. Give the most displaced name first choice
   // on the next pass, retaining the layout with the shortest worst leader.
   let best: ReturnType<typeof arrange> = null;
@@ -542,7 +548,7 @@ export function placeNames(
     if (at === 0) break;
     order.unshift(...order.splice(at, 1));
   }
-  if (!best && order.some((n) => n.shared > 3)) {
+  if (!best && order.some((n) => n.nearby > 3)) {
     // When several crowded points share a row, fill from the edges in, leaving space for the inner leaders.
     order.sort((a, b) => Math.abs(b.dot.x - PLOT_CENTRE) - Math.abs(a.dot.x - PLOT_CENTRE));
     return arrange(true);
@@ -553,13 +559,14 @@ export function placeNames(
 const PLOT_CENTRE = (CHART_SIZE.left + CHART_SIZE.width - CHART_SIZE.right) / 2;
 
 /** Try either side, diagonals and directly above/below, expanding outwards in six-unit steps. */
-function* candidates(dot: Dot, shared: number, outwardRows: number): Generator<Omit<LabelSpec, "text">> {
+function* candidates(dot: Dot, nearby: number, outwardRows: number): Generator<Omit<LabelSpec, "text">> {
   const offsets = (dy: number) => (dy === 0 ? [0] : [-dy, dy]);
-  if (shared > 3) {
-    // Fan out from a shared point. Leave a gutter wide enough for the outer lines to clear the inner names.
-    const dx = Math.max(36, shared * 5);
-    const sides = outwardRows ? [dot.x < PLOT_CENTRE ? -1 : 1] : [1, -1];
-    for (let row = 0; row <= (outwardRows || shared); row++) {
+  if (nearby > 3) {
+    // Fan out from overlapping dots. Leave a gutter wide enough for the outer lines to clear the inner names.
+    const dx = Math.max(outwardRows ? 36 : 18, nearby * 4);
+    const sideOut = dot.x < PLOT_CENTRE ? -1 : 1;
+    const sides = outwardRows ? [sideOut] : [sideOut, -sideOut];
+    for (let row = 0; row <= (outwardRows || nearby); row++) {
       for (const dy of offsets(row * 30)) {
         for (const side of sides)
           yield { x: round1(dot.x + side * dx), y: round1(dot.y + 4 + dy), anchor: side > 0 ? "start" : "end" };
@@ -586,9 +593,8 @@ export function chartLayout(models: readonly PublicModel[]) {
   const point = (build: PublicModel["builds"][number]) => ({ x: build.capacityLitres, y: build.weightGrams });
   const points = chartPoints(models);
   const { top, bottom } = CHART_SIZE;
-  let height = Math.max(CHART_SIZE.height, top + bottom + 18 * models.length);
-  // A name wider than the available space beside its dot cannot be rescued by unlimited vertical growth.
-  for (let attempt = 0; attempt < 4; attempt++) {
+  const initialHeight = Math.max(CHART_SIZE.height, top + bottom + 18 * models.length);
+  const marksAt = (height: number) => {
     const g = chartGeometry(points, height);
     // Each model's lightest build gets the full dot; its other builds a smaller, lighter one, one per point (v29).
     // Dots and range bars carry the model's build class (`c-<class>`), which the stylesheet colours.
@@ -617,21 +623,27 @@ export function chartLayout(models: readonly PublicModel[]) {
         return { ...bar, model: model.slug, v, c: model.buildClass };
       });
     });
-    const labels = placeNames(
-      models.map((model) => {
-        const first = modelSummary(model).versions[0];
-        return {
-          model: model.slug,
-          text: model.name,
-          dot: { x: g.x(first.capacityLitres), y: g.y(first.weightGrams), r: DOT_R.main },
-        };
-      }),
-      dots,
-      bars,
-      g,
-    );
-    if (labels) return { geometry: g, dots, bars, labels };
-    height *= 2;
+    return { geometry: g, dots, bars };
+  };
+  const initial = marksAt(initialHeight);
+  const names = (items: readonly PublicModel[], g: ChartGeometry) =>
+    items.map((model) => {
+      const first = modelSummary(model).versions[0];
+      return {
+        model: model.slug,
+        text: model.name,
+        dot: { x: g.x(first.capacityLitres), y: g.y(first.weightGrams), r: DOT_R.main },
+      };
+    });
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const marks = attempt === 0 ? initial : marksAt(initialHeight * 2 ** attempt);
+    const { geometry, dots, bars } = marks;
+    const labels = placeNames(names(models, geometry), dots, bars, geometry);
+    if (labels) return { ...marks, labels, key: [] };
   }
-  throw new Error("No room for full chart names after increasing the plot height");
+  // Extra height cannot separate a horizontal row of overlapping dots or fit a name wider than the plot.
+  const key = modelsByLightest(models);
+  const { geometry, dots, bars } = initial;
+  const labels = placeNames(names(key, geometry), dots, bars, geometry, true);
+  return { ...initial, labels: labels ?? [], key };
 }

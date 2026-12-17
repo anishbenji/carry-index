@@ -3,6 +3,7 @@ import type { RayLine } from "../src/chart.ts";
 import {
   CHART_SIZE,
   chartGeometry,
+  chartLayout,
   chartPoints,
   chartSlotCss,
   GRAMS_PER_POUND,
@@ -134,6 +135,91 @@ function leaderTouches(labels: NonNullable<ReturnType<typeof placeNames>>): [num
     }),
   );
 }
+
+describe("chartLayout near distinct dots", () => {
+  function bags(points: [number, number][]) {
+    const base = CATALOGUE.models[0];
+    const build = base?.builds[0];
+    if (!base || !build) throw new Error("Missing fixture");
+    return points.map(([capacityLitres, weightGrams], i) => ({
+      ...base,
+      name: `Example Pack ${i}`,
+      slug: `pack-${i}`,
+      builds: [{ ...build, capacityLitres, weightGrams }],
+    }));
+  }
+
+  function expectClearLeaders({ labels, dots }: ReturnType<typeof chartLayout>) {
+    expect(labels.some((l) => l.leader)).toBe(true);
+    for (const { leader, model } of labels) {
+      if (!leader) continue;
+      const { x1, y1, x2, y2 } = leader;
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const source = dots.find((d) => d.model === model);
+      if (!source) throw new Error("Missing source dot");
+      for (const d of dots) {
+        if (source.x === d.x && source.y === d.y) continue;
+        // Project the centre onto the finite segment, including both endpoints.
+        const t = Math.max(0, Math.min(1, ((d.x - x1) * dx + (d.y - y1) * dy) / (dx * dx + dy * dy)));
+        expect(Math.hypot(x1 + t * dx - d.x, y1 + t * dy - d.y), `${model} crosses ${d.model}`).toBeGreaterThan(d.r);
+      }
+    }
+  }
+
+  it("fits five distinct dots in one tight row without growing the chart", () => {
+    const models = bags([
+      [24, 1100],
+      [24.1, 1100],
+      [24.2, 1100],
+      [24.3, 1100],
+      [24.4, 1100],
+      [15, 400],
+      [45, 2300],
+    ]);
+    const layout = chartLayout(models);
+    expect(layout.geometry.height).toBe(CHART_SIZE.height);
+    expect(layout.labels.map((l) => l.text)).toEqual(models.map((m) => m.name));
+    expect(leaderTouches(layout.labels)).toEqual([]);
+    expectClearLeaders(layout);
+  });
+
+  it("keeps a surrounded point in the key without sending a line through its neighbours", () => {
+    const models = bags([
+      [24, 1100],
+      [24.3, 1100],
+      [23.7, 1100],
+      [24, 1130],
+      [24, 1070],
+      [15, 400],
+      [45, 2300],
+    ]);
+    const layout = chartLayout(models.map((model) => ({ ...model, name: "Wide ".repeat(30) + model.name })));
+    expect(layout.key.map((m) => m.slug)).toEqual([
+      "pack-5",
+      "pack-4",
+      "pack-0",
+      "pack-1",
+      "pack-2",
+      "pack-3",
+      "pack-6",
+    ]);
+    expect(layout.labels.some((l) => l.model === "pack-0")).toBe(false);
+    for (const label of layout.labels) expect(layout.key[Number(label.text) - 1]?.slug).toBe(label.model);
+    expectClearLeaders(layout);
+  });
+
+  it("starts and ends leaders clear of even the closest neighbouring dot", () => {
+    const layout = chartLayout(
+      bags([
+        [24, 1100],
+        [24.1, 1100],
+        [40, 1800],
+      ]),
+    );
+    expectClearLeaders(layout);
+  });
+});
 
 describe("placeNames", () => {
   const geometry = chartGeometry(points);

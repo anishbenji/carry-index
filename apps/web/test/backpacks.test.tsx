@@ -102,6 +102,19 @@ describe("backpack listing", () => {
     dispose();
   });
 
+  it("keys names wider than the plot to their dots and keeps the full names and measurements beside the chart", () => {
+    const name = "Extra Long Backpack ".repeat(6).trim();
+    const dispose = render(() => <Chart models={[{ ...base, name, builds: [build] }]} backpacks />, document.body);
+    const chart = document.querySelector("svg.chart");
+    expect(chart?.getAttribute("height")).toBe("470");
+    expect(chart?.querySelector(".lbl")?.textContent).toBe("1");
+    const row = document.querySelector("ol li");
+    expect(row?.textContent).toContain(name);
+    expect(row?.querySelector(".litres")?.textContent).toContain(String(build.capacityLitres));
+    expect(row?.querySelector('[data-unit="g"]')?.textContent?.replace(/\D/g, "")).toBe(String(build.weightGrams));
+    dispose();
+  });
+
   it("grows a dense chart until all 30 full names fit", () => {
     const dense = Array.from({ length: 30 }, (_, i) => ({
       ...base,
