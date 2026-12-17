@@ -349,9 +349,9 @@ test("the listing's jump links stay still at 412 px when HTML pauses mid-link", 
   }
 });
 
-// Where on the home page and the bag pages the HTML can pause and leave a part painted that what follows would move:
-// the last element to wait for, the part that must show once the page is complete, and any image that must already
-// be painted at the pause (the phone's largest element, which no rule may hold back).
+// Where on the home page, the bag pages and the UHMWPE listing the HTML can pause and leave a part painted that what
+// follows would move: the last element to wait for, the part that must show once the page is complete, and any image
+// that must already be painted at the pause (the phone's largest element, which no rule may hold back).
 const PAUSES: readonly (readonly [
   tag: "@once" | "@phone-light",
   path: string,
@@ -386,13 +386,20 @@ const PAUSES: readonly (readonly [
     '.v-fs img[fetchpriority="high"]',
   ],
   ["@phone-light", BAG, "the start of the pitch's source", '28L">From Aer', ".pitch-by a", ".pitch"],
+  [
+    "@once",
+    "/uhmwpe-backpacks",
+    "the fabric introduction's third link",
+    "ALPAKA Axodyne</a> and ",
+    '.fabric-strip .lede a[href="/fabrics/uhmwpe#house"]',
+    ".fabric-strip .lede",
+  ],
 ];
 
 for (const tag of ["@once", "@phone-light"] as const) {
-  test(`nothing painted on the home page or a bag page moves when its HTML pauses (${tag.slice(1)})`, { tag }, async ({
-    context,
-    baseURL,
-  }) => {
+  test(`nothing painted on the home page, a bag page or a listing moves when its HTML pauses (${tag.slice(1)})`, {
+    tag,
+  }, async ({ context, baseURL }) => {
     if (!baseURL) throw new Error("no base URL");
     let path = "/";
     let at = 0;
@@ -498,3 +505,111 @@ for (const tag of ["@once", "@phone-light"] as const) {
     }
   });
 }
+
+test("the fabric introduction on each backpack listing stays still and shows while the fabric cards arrive", {
+  tag: "@once",
+}, async ({ context, baseURL }) => {
+  if (!baseURL) throw new Error("no base URL");
+  let path = "";
+  let response = Promise.withResolvers<ServerResponse>();
+  const server = createServer((req, res: ServerResponse) => {
+    // A page being closed can request its last images here unrouted; only the listing itself is held.
+    if (req.url?.split("?")[0] !== path) return void res.writeHead(404).end();
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.flushHeaders();
+    response.resolve(res);
+  });
+  await new Promise<void>((listening) => server.listen(0, "127.0.0.1", listening));
+  const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  await context.route(
+    (url) => url.origin === origin && url.pathname !== path,
+    async (route) => {
+      const { pathname, search } = new URL(route.request().url());
+      await route.fulfill({ response: await route.fetch({ url: new URL(pathname + search, baseURL).href }) });
+    },
+  );
+  const frames = (page: Page) =>
+    page.evaluate(
+      () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done)))),
+    );
+  try {
+    // Layout shifts count only on screen, and only /uhmwpe-backpacks has the introduction there at the cut.
+    for (const [listing, inLede, widths, onScreen] of [
+      ["/uhmwpe-backpacks", "ALPAKA Axodyne</a> and ", [1280, 1350], true],
+      ["/backpacks/uhmwpe", "ALPAKA Axodyne</a> and ", [1280], false],
+      ["/backpacks", "fabric construction</a> and ", [1280], false],
+    ] as const) {
+      path = listing;
+      const html = await (await context.request.get(listing)).text();
+      for (const width of widths) {
+        const name = `${listing} at ${width} px`;
+        response = Promise.withResolvers();
+        const page = await context.newPage();
+        let res: ServerResponse | undefined;
+        try {
+          await page.setViewportSize({ width, height: 900 });
+          await page.addInitScript(() => {
+            const shifts: string[] = [];
+            Object.assign(window, { shifts });
+            new PerformanceObserver((list) => {
+              for (const entry of list.getEntries()) {
+                const { value, sources } = entry as PerformanceEntry & {
+                  value: number;
+                  sources: { node: Node | null }[];
+                };
+                shifts.push(
+                  `${value}: ${sources.map(({ node }) => node?.textContent?.trim().slice(0, 40)).join(" | ")}`,
+                );
+              }
+            }).observe({ type: "layout-shift", buffered: true });
+          });
+          await page.goto(origin + listing, { waitUntil: "commit" });
+          res = await response.promise;
+          let at = 0;
+          const sendThrough = (marker: string) => {
+            const found = html.indexOf(marker, at);
+            expect(found, `${name}: ${marker}`).toBeGreaterThan(at);
+            res?.write(html.slice(at, found + marker.length));
+            at = found + marker.length;
+          };
+          // `text-wrap: pretty` balances the part that has arrived at other words than the whole paragraph.
+          sendThrough(inLede);
+          const lede = page.locator(".fabric-strip .lede");
+          await lede.waitFor({ state: "attached" });
+          await page.waitForFunction(() => performance.getEntriesByName("first-contentful-paint").length > 0);
+          // Stop the five-second fallback, so the introduction can show only because what follows it has arrived.
+          await page.evaluate(() => {
+            for (const a of document.getAnimations())
+              if (a instanceof CSSAnimation && a.animationName === "show") a.pause();
+          });
+          await frames(page);
+          await expect.soft(lede, `${name}: hidden until it is complete`).toBeHidden({ timeout: 1000 });
+          if (onScreen)
+            expect(
+              await lede.evaluate((el) => el.getBoundingClientRect().top < innerHeight),
+              `${name}: on screen`,
+            ).toBe(true);
+          // Into the second card, so the fabric grid is still open.
+          sendThrough('<div class="fab-card">');
+          sendThrough('<div class="fab-card">');
+          await expect(page.locator(".fabric-grid .fab-card")).toHaveCount(2);
+          await expect.soft(lede, `${name}: shown while the fabric cards arrive`).toBeVisible({ timeout: 1000 });
+          res.end(html.slice(at));
+          await page.waitForLoadState("load");
+          await frames(page);
+          if (onScreen) {
+            const shifts = await page.evaluate(() => (window as unknown as { shifts: string[] }).shifts);
+            expect.soft(shifts, name).toEqual([]);
+          }
+        } finally {
+          res?.end();
+          await page.close();
+        }
+      }
+    }
+  } finally {
+    await context.unrouteAll({ behavior: "ignoreErrors" });
+    server.closeAllConnections();
+    server.close();
+  }
+});

@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { gotoReady } from "./ready.ts";
+import { cardPages, gotoReady, listCount, paged } from "./ready.ts";
 import type { ColorScheme } from "./themes.ts";
 
 const LISTING = "/uhmwpe-backpacks";
@@ -253,7 +253,7 @@ const visibleRayLabels = (page: Page) =>
       texts.filter((t) => getComputedStyle(t).opacity === "1").map((t) => t.textContent?.trim() ?? ""),
     );
 
-// #map uses content-visibility: auto; scroll it into view and wait a frame so transitions start.
+// The chart uses content-visibility: auto; scroll it into view and wait a frame so transitions start.
 async function showChart(page: Page): Promise<void> {
   await page.locator("#map").scrollIntoViewIfNeeded();
   await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
@@ -409,15 +409,18 @@ test("a page loaded in imperial draws the lines in place, with no transition", {
 for (const route of [LISTING, "/backpacks"]) {
   test(`${route} keeps every full bag name clear of marks, and its lines unbroken`, async ({ page, isMobile }) => {
     await page.setViewportSize(isMobile ? { width: 390, height: 844 } : { width: 1280, height: 800 });
+    // A list split into pages shows some of its bags on each, takes a shared filter as it loads and charts them all.
+    const split = route === "/backpacks" && (await paged(page.request, route));
+    const total = split ? await listCount(page.request, route) : 0;
     await gotoReady(page, route === "/backpacks" ? "/backpacks?volume=20-24" : route);
     await page.evaluate(() => document.fonts.ready);
     const check = async () => {
       await settle(page);
-      const problems = await page.locator("svg.chart").evaluate((svg) => {
+      const problems = await page.locator("svg.chart").evaluate((svg, total) => {
         const labels = [...svg.querySelectorAll<SVGTextElement>("text.lbl")];
         const cards = [...document.querySelectorAll(".cards .card")];
         const issues: string[] = [];
-        if (!cards.length || cards.length !== labels.length) issues.push("label count");
+        if (!cards.length || (total || cards.length) !== labels.length) issues.push("label count");
         const bounds = (svg as SVGSVGElement).viewBox.baseVal;
         const obstacles = [...svg.querySelectorAll<SVGGraphicsElement>(".dot,.vbar,.leader,.ax,text")].filter(
           (el) => getComputedStyle(el).visibility === "visible",
@@ -454,18 +457,23 @@ for (const route of [LISTING, "/backpacks"]) {
           }
         }
         return issues;
-      });
+      }, total);
       expect(problems).toEqual([]);
     };
     await check();
     await page.locator('[data-units-set="imperial"]').click();
     await check();
     if (route === "/backpacks") {
-      await page.getByRole("button", { name: "Apply shared filters and sort" }).click();
+      if (!split) await page.getByRole("button", { name: "Apply shared filters and sort" }).click();
       await expect(page.locator(".chart .lbl.dimmed").first()).toBeAttached();
       await check();
       await page.locator('[data-units-set="metric"]').click();
       await check();
     }
+    if (split)
+      for (const address of await cardPages(page.request, route)) {
+        await gotoReady(page, address);
+        await check();
+      }
   });
 }

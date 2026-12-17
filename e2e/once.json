@@ -449,7 +449,21 @@
   },
   {
     "file": "comparison-phone.spec.ts",
+    "title": "/uhmwpe-backpacks comparison keeps its phone columns readable at 340 px with a wide fallback font",
+    "tag": "phone-light",
+    "reason": "Sets phone width 320-430x844 only.",
+    "proof": "Expected: break comparison cell word-wrap or overflow-x at phone width -> fails phone-light."
+  },
+  {
+    "file": "comparison-phone.spec.ts",
     "title": "/uhmwpe-backpacks comparison keeps its phone columns readable at 360 px",
+    "tag": "phone-light",
+    "reason": "Sets phone width 320-430x844 only.",
+    "proof": "Expected: break comparison cell word-wrap or overflow-x at phone width -> fails phone-light."
+  },
+  {
+    "file": "comparison-phone.spec.ts",
+    "title": "/uhmwpe-backpacks comparison keeps its phone columns readable at 360 px with a wide fallback font",
     "tag": "phone-light",
     "reason": "Sets phone width 320-430x844 only.",
     "proof": "Expected: break comparison cell word-wrap or overflow-x at phone width -> fails phone-light."
@@ -463,7 +477,21 @@
   },
   {
     "file": "comparison-phone.spec.ts",
+    "title": "/uhmwpe-backpacks comparison keeps its phone columns readable at 390 px with a wide fallback font",
+    "tag": "phone-light",
+    "reason": "Sets phone width 320-430x844 only.",
+    "proof": "Expected: break comparison cell word-wrap or overflow-x at phone width -> fails phone-light."
+  },
+  {
+    "file": "comparison-phone.spec.ts",
     "title": "/uhmwpe-backpacks comparison keeps its phone columns readable at 430 px",
+    "tag": "phone-light",
+    "reason": "Sets phone width 320-430x844 only.",
+    "proof": "Expected: break comparison cell word-wrap or overflow-x at phone width -> fails phone-light."
+  },
+  {
+    "file": "comparison-phone.spec.ts",
+    "title": "/uhmwpe-backpacks comparison keeps its phone columns readable at 430 px with a wide fallback font",
     "tag": "phone-light",
     "reason": "Sets phone width 320-430x844 only.",
     "proof": "Expected: break comparison cell word-wrap or overflow-x at phone width -> fails phone-light."
@@ -484,7 +512,21 @@
   },
   {
     "file": "comparison-phone.spec.ts",
+    "title": "/backpacks comparison keeps its phone columns readable at 340 px with a wide fallback font",
+    "tag": "phone-light",
+    "reason": "Sets phone width 320-430x844 only.",
+    "proof": "Expected: break comparison cell word-wrap or overflow-x at phone width -> fails phone-light."
+  },
+  {
+    "file": "comparison-phone.spec.ts",
     "title": "/backpacks comparison keeps its phone columns readable at 360 px",
+    "tag": "phone-light",
+    "reason": "Sets phone width 320-430x844 only.",
+    "proof": "Expected: break comparison cell word-wrap or overflow-x at phone width -> fails phone-light."
+  },
+  {
+    "file": "comparison-phone.spec.ts",
+    "title": "/backpacks comparison keeps its phone columns readable at 360 px with a wide fallback font",
     "tag": "phone-light",
     "reason": "Sets phone width 320-430x844 only.",
     "proof": "Expected: break comparison cell word-wrap or overflow-x at phone width -> fails phone-light."
@@ -498,7 +540,21 @@
   },
   {
     "file": "comparison-phone.spec.ts",
+    "title": "/backpacks comparison keeps its phone columns readable at 390 px with a wide fallback font",
+    "tag": "phone-light",
+    "reason": "Sets phone width 320-430x844 only.",
+    "proof": "Expected: break comparison cell word-wrap or overflow-x at phone width -> fails phone-light."
+  },
+  {
+    "file": "comparison-phone.spec.ts",
     "title": "/backpacks comparison keeps its phone columns readable at 430 px",
+    "tag": "phone-light",
+    "reason": "Sets phone width 320-430x844 only.",
+    "proof": "Expected: break comparison cell word-wrap or overflow-x at phone width -> fails phone-light."
+  },
+  {
+    "file": "comparison-phone.spec.ts",
+    "title": "/backpacks comparison keeps its phone columns readable at 430 px with a wide fallback font",
     "tag": "phone-light",
     "reason": "Sets phone width 320-430x844 only.",
     "proof": "Expected: break comparison cell word-wrap or overflow-x at phone width -> fails phone-light."
@@ -980,7 +1036,7 @@
     "proof": "Expected: lower forced-colors focus ring below 3:1 -> fails desktop-light/dark."
   },
   {
-    "file": "large-list-guard.spec.ts",
+    "file": "published-lists.spec.ts",
     "title": "the published list of 20 or fewer asks for none of it",
     "tag": "once",
     "reason": "Lists the files the page asks for. The page has one HTML and one script for every theme and screen.",
@@ -1082,7 +1138,21 @@
     "title": "jumping to the filters on a 390 px phone keeps them in place once the chart lays out",
     "tag": "phone-light",
     "reason": "Sets phone width <=440 px only.",
-    "proof": "Expected: drop #map reserved height so #filters shifts at 390 px -> fails phone-light."
+    "proof": "Expected: drop .chart from the jump rule that turns skipping off -> fails phone-light."
+  },
+  {
+    "file": "chart-height.spec.ts",
+    "title": "the chart's height is the same skipped and drawn, with no scroll bar gutter",
+    "tag": "once",
+    "reason": "Sets 320-1440 px widths and the scroll bar gutter explicitly; dark changes no layout.",
+    "proof": "Expected: drop the chart's aspect-ratio -> skipped height 0 px -> fails desktop-light."
+  },
+  {
+    "file": "chart-height.spec.ts",
+    "title": "the chart's height is the same skipped and drawn, with a classic scroll bar",
+    "tag": "once",
+    "reason": "Sets 320-1440 px widths and the scroll bar gutter explicitly; dark changes no layout.",
+    "proof": "Expected: drop the chart's aspect-ratio -> skipped height 0 px -> fails desktop-light."
   },
   {
     "file": "listing-heights.spec.ts",
@@ -1244,13 +1314,6 @@
     "tag": "once",
     "reason": "Sets explicit desktop/multi-width (>=700 px or TABLE_RANGE_EDGES); dark changes no layout.",
     "proof": "Expected: mis-reserve system-font height so #about jump fails to settle (1280 px) -> fails desktop-light."
-  },
-  {
-    "file": "listing-heights.spec.ts",
-    "title": "#map's reserved height stays within 3 px of its drawn height on phones",
-    "tag": "phone-light",
-    "reason": "Sets phone width <=440 px only.",
-    "proof": "Expected: change #map reserved height >3 px from drawn height on phones -> fails phone-light."
   },
   {
     "file": "listing-return.spec.ts",
@@ -1541,14 +1604,21 @@
   },
   {
     "file": "page-in-pieces.spec.ts",
-    "title": "nothing painted on the home page or a bag page moves when its HTML pauses (once)",
+    "title": "nothing painted on the home page, a bag page or a listing moves when its HTML pauses (once)",
     "tag": "once",
-    "reason": "Sets a 1280 × 900 desktop viewport for the line-up and spec-grid pauses. The colour scheme changes neither caption heights nor spec cell widths.",
-    "proof": "Run 15 Dec 2026 on the build without the home and bag partial-page rules or the heading height: the line-up caption and drawing, the spec sheet heading, the lede's figures, and the spec and checklist cells move, failing desktop-light."
+    "reason": "Sets a 1280 × 900 desktop viewport for the line-up, spec-grid and fabric-introduction pauses. The colour scheme changes neither caption heights, spec cell widths nor line breaks.",
+    "proof": "Run 15 Dec 2026 on the build without the home and bag partial-page rules or the heading height: the line-up caption and drawing, the spec sheet heading, the lede's figures, and the spec and checklist cells move, failing desktop-light. Run 17 Dec 2026 without the fabric introduction in the partial-page rule: its links move when the paragraph completes, failing desktop-light."
   },
   {
     "file": "page-in-pieces.spec.ts",
-    "title": "nothing painted on the home page or a bag page moves when its HTML pauses (phone-light)",
+    "title": "the fabric introduction on each backpack listing stays still and shows while the fabric cards arrive",
+    "tag": "once",
+    "reason": "Sets desktop viewports: 1280 and 1350 px on /uhmwpe-backpacks, where the introduction is on screen at the cut and its layout shifts are measured, and 1280 px on /backpacks/uhmwpe and /backpacks, which check only that it is hidden at the cut and shown while the cards arrive. The colour scheme changes no line breaks or visibility.",
+    "proof": "Run 17 Dec 2026: without the fabric introduction in the partial-page rule, it shows at the cut on all three listings and its words shift on /uhmwpe-backpacks at 1280 and 1350 px; without the hidden span after it, it stays hidden on /uhmwpe-backpacks while the cards arrive. Each fails desktop-light."
+  },
+  {
+    "file": "page-in-pieces.spec.ts",
+    "title": "nothing painted on the home page, a bag page or a listing moves when its HTML pauses (phone-light)",
     "tag": "phone-light",
     "reason": "Sets a 390 × 844 phone viewport for the pauses that move things only at phone width (header and hero links wrapping, the drawings beside the photos). The colour scheme changes no wrapping or centring.",
     "proof": "Run 15 Dec 2026 on the build without the home and bag partial-page rules: the wordmark, the introduction's link, a hero link, the drawings beside the photos and the pitch's source link move, failing phone-light. Hiding the drawings beside the photos until their caption arrives fails the check that the largest image paints at the pause."

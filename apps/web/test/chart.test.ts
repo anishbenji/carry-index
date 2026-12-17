@@ -348,9 +348,14 @@ describe("chartGeometry, slot angles (F-4)", () => {
 
   it("writes each slot's two angles as one stylesheet rule", () => {
     const css = chartSlotCss(g);
-    expect(css.split("\n")).toHaveLength(g.slots.length);
+    expect(css.split("\n").filter((rule) => rule.includes("--a-m"))).toHaveLength(g.slots.length);
     const first = g.slots[0];
     expect(css).toContain(`.chart .s0{--a-m:${first?.angle.metric}deg;--ai:${first?.angle.imperial}deg}`);
+  });
+
+  it("states each chart's viewBox ratio, its grown height included", () => {
+    expect(chartSlotCss(g).split("\n")[0]).toBe(".chart{aspect-ratio:860/470}");
+    expect(chartSlotCss(chartGeometry(points, 534), ".bc").split("\n")[0]).toBe(".bc{aspect-ratio:860/534}");
   });
 });
 

@@ -12,8 +12,15 @@ const exported = spawnSync("bun", [`${root}packages/pipeline/src/cli/export.ts`,
 if (exported.status !== 0) process.exit(1);
 const [out = ""] = args;
 const catalogue = JSON.parse(readFileSync(out, "utf8")) as PublicCatalogue;
-const published = catalogue.models.filter(({ category, builds }) => category === "backpack" && builds.length > 0);
 const count = Number(process.env.LARGE_LIST_COUNT);
+// Each count is a list size the evidence needs exactly (30 the most one page holds, 31 the fewest numbered pages), with
+// at least one synthetic copy so the copied drawings are built too: a real catalogue that large leaves its last
+// backpacks out.
+const real = catalogue.models.filter(({ category, builds }) => category === "backpack" && builds.length > 0);
+const published = real.slice(0, count - 1);
+const left = new Set(real.slice(count - 1).map(({ slug }) => slug));
+catalogue.models = catalogue.models.filter(({ slug }) => !left.has(slug));
+catalogue.listing = catalogue.listing.filter(({ slug }) => !left.has(slug));
 for (let n = published.length + 1; n <= count; n++) {
   const from = published[(n * 5) % published.length];
   if (!from) throw new Error("no published backpack to copy");

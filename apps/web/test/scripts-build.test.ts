@@ -194,8 +194,11 @@ describe("the two boot snippets", () => {
     ).toThrow(/needs the full one/);
   });
 
-  it("tells a page with a listing by its list of builds or its sortable table", () => {
+  it("tells a page with a listing by its list of builds, its backpack cards or its sortable table", () => {
     expect(hasListingSurface('<ol class="cards" data-list="builds">')).toBe(true);
+    // Past 30 bags a page of backpack cards has no table of its own: the comparison has a page to itself.
+    expect(hasListingSurface('<ol class="cards" role="list" data-facet-list="backpacks">')).toBe(true);
+    expect(hasListingSurface("<p>data-facet-list=&quot;backpacks&quot;</p>")).toBe(false);
     expect(hasListingSurface('<table class="t" data-sortable="">')).toBe(true);
     expect(hasListingSurface("<table><tr><td>data-sortable</td></tr></table>")).toBe(false);
     expect(hasListingSurface('<ol data-list="other">')).toBe(false);

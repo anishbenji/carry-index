@@ -692,6 +692,8 @@ export function ListingPage(props: {
 
       <section id="fabric" class="fabric-strip" aria-labelledby="fabricH">
         <UhmwpeIntro />
+        {/* Shows the finished introduction while the grid is still arriving (listing.css). */}
+        <span hidden />
         <div class="fabric-grid">
           <For each={FAMILIES.filter((f) => f.fabric === "uhmwpe")}>
             {(f) => {

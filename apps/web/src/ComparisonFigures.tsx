@@ -112,6 +112,7 @@ function Figures(props: {
         return (
           <>
             {i() === 0 ? "" : variableJoin ? <span data-mark-join>{join()}</span> : join()}
+            {i() > 0 && (variableJoin || join() === "–") ? <wbr /> : ""}
             <FigureValue figure={figure} markValues={props.markValues} possibleTies={props.possibleTies}>
               {variableJoin && i() === 0 ? (
                 <>

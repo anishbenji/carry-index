@@ -684,3 +684,53 @@ x-pac-x42:
     fields:
     - name
     - uhmwpe_role
+
+carbonlite-330d-kodra:
+  name: CarbonLite 330D Kodra
+  maker: Fyro
+  family: nylon
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Fyro describes CarbonLite as polycarbonate-coated Kodra nylon.
+    source: https://fyro.co/products/fyro-levo-backpack
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: CarbonLite 330D Kodra is outside the UHMWPE section.
+mandarin-840:
+  name: MANDARIN 840
+  maker: Pioneer Carry
+  family: nylon
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Pioneer specifies 100% high-density nylon in a two-layer dobby weave.
+    source: https://pioneercarry.com/pages/materials
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: MANDARIN 840 is outside the UHMWPE section.
+x-pac-vx07-ripstop:
+  name: X-Pac VX07 Ripstop
+  maker: Dimension-Polyant
+  family: X-Pac
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Dimension-Polyant specifies 38% nylon and 62% polyester.
+    source: https://www.x-pac.com/product/vx07-ripstop/
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: X-Pac VX07 Ripstop is outside the UHMWPE section.
+nylon-420d-recycled:
+  name: 420D recycled nylon
+  maker: Mill not stated
+  family: nylon
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Almond Oak and Matador both specify 420D recycled nylon.
+    source: https://www.almondoak.com/products/travelbag
+  note: Matador also specifies this fabric class at https://www.matadorequipment.com/products/24l-adventure-pack
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: 420D recycled nylon is outside the UHMWPE section.

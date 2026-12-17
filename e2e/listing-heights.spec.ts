@@ -9,27 +9,27 @@ const LISTING = "/uhmwpe-backpacks";
 test("jumping to the filters on a 390 px phone keeps them in place once the chart lays out", {
   tag: "@phone-light",
 }, async ({ page }) => {
-  // Safari's viewport on a 390 x 844 phone with its bars showing. Chromium lays out a skipped section once it is
-  // within about one and a half viewports, so a taller viewport can reach #map before the jump and test nothing.
+  // Safari's viewport on a 390 x 844 phone with its bars showing. Chromium lays out a skipped box once it is within
+  // about one and a half viewports, so a taller viewport can reach the chart before the jump and test nothing.
   await page.setViewportSize({ width: 390, height: 664 });
   await page.goto(LISTING, { waitUntil: "load" });
   await inArchivo(page);
   const filters = page.locator(".listing-controls");
   await page.locator('.jump a[href="#packs"]').click({ trial: true });
-  expect(await laidOut(page, "#map"), "#map is skipped at first").toBe(false);
+  expect(await laidOut(page, ".chart > g"), "the chart is skipped at first").toBe(false);
   const { beforeY, chart } = await filters.evaluate((el) => {
     document.querySelector<HTMLElement>('.jump a[href="#packs"]')?.click();
-    const map = document.querySelector("#map");
+    const svg = document.querySelector(".chart");
     return {
       beforeY: el.getBoundingClientRect().top + window.scrollY,
-      chart: map && getComputedStyle(map).contentVisibility,
+      chart: svg && getComputedStyle(svg).contentVisibility,
     };
   });
-  expect(chart, "the jump turns #map's skipping off").toBe("visible");
+  expect(chart, "the jump turns the chart's skipping off").toBe("visible");
   await expect(page).toHaveURL(/#packs$/);
   await page.locator("#map").scrollIntoViewIfNeeded();
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-  expect(await laidOut(page, "#map")).toBe(true);
+  expect(await laidOut(page, ".chart > g")).toBe(true);
   const afterY = await filters.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
   expect(Math.abs(afterY - beforeY)).toBeLessThanOrEqual(1);
 });
@@ -307,50 +307,3 @@ for (const width of [390, 700, 1100, 1280]) {
     expect(await laidOut(page, ".table-scroll"), ".table-scroll is laid out by the jump").toBe(true);
   });
 }
-
-const MAP_PHONE_WIDTHS = [360, 375, 384, 390, 393, 402, 412, 414, 428, 430, 440] as const;
-
-test("#map's reserved height stays within 3 px of its drawn height on phones", { tag: "@phone-light" }, async ({
-  page,
-}) => {
-  const off: string[] = [];
-  for (const units of ["metric", "imperial"] as const) {
-    for (const path of [LISTING, "/backpacks"]) {
-      await page.setViewportSize({ width: MAP_PHONE_WIDTHS[0], height: 900 });
-      await page.goto(path, { waitUntil: "load" });
-      if (units === "imperial") {
-        await page.evaluate(() => localStorage.setItem("cj-units", "imperial"));
-        await page.goto(path, { waitUntil: "load" });
-      }
-      expect(await page.locator("html").getAttribute("data-units")).toBe(units === "imperial" ? "imperial" : null);
-      await inArchivo(page);
-
-      for (const width of MAP_PHONE_WIDTHS) {
-        await page.setViewportSize({ width, height: 900 });
-        const { contentVisibility, reserved, drawn } = await page.evaluate(() => {
-          const map = document.querySelector<HTMLElement>("#map");
-          if (!map) throw new Error("Missing #map");
-          const style = getComputedStyle(map);
-          const contentVisibility = style.contentVisibility;
-          const match = /([0-9.]+)px/.exec(style.containIntrinsicBlockSize);
-          if (!match) throw new Error(`Unexpected contain-intrinsic-block-size: ${style.containIntrinsicBlockSize}`);
-          const reserved = Number.parseFloat(match[1] ?? "0");
-          map.style.contentVisibility = "visible";
-          const chrome =
-            Number.parseFloat(style.paddingTop) +
-            Number.parseFloat(style.paddingBottom) +
-            Number.parseFloat(style.borderTopWidth) +
-            Number.parseFloat(style.borderBottomWidth);
-          const drawn = map.getBoundingClientRect().height - chrome;
-          map.style.removeProperty("content-visibility");
-          return { contentVisibility, reserved, drawn };
-        });
-        expect(contentVisibility, `${path} (${units}) at ${width} px`).toBe("auto");
-        if (Math.abs(drawn - reserved) > 3) {
-          off.push(`${path} (${units}) at ${width} px: reserved ${reserved} px, drawn ${drawn.toFixed(1)} px`);
-        }
-      }
-    }
-  }
-  expect(off, "#map height differences beyond 3 px").toEqual([]);
-});

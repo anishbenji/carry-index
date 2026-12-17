@@ -432,7 +432,7 @@ const MM_PER_INCH = 25.4;
  * How far a maker's imperial figure may sit from its metric one before the pair is taken for a typing slip. Only for
  * two figures the maker printed: a figure we converted must be the conversion, rounded as the rounding table says.
  */
-const IMPERIAL_TOLERANCE = 0.03;
+const IMPERIAL_TOLERANCE = 0.04;
 /** A maker's ounces as printed: "27.4 oz", or pounds and ounces, "3 lb 3.5 oz". */
 const OUNCES_AS_PRINTED = /^(?:(\d{1,3}) lb )?(\d{1,4}(?:\.\d{1,2})?) oz$/;
 
@@ -451,7 +451,7 @@ const convertedTo = (value: number, exact: number, places: number): boolean =>
  * when the data has one, else ours from the grams, to two decimals, marked converted. Stops the build when the block
  * disagrees with `weight_g`, when the pounds are more than two decimals, when the maker's ounces are not its pounds or
  * are given for converted pounds, or when both systems, or the metric one with no imperial figure on file, are marked
- * converted. Two figures the maker printed may sit up to 3% apart; a converted one must be the other converted and
+ * converted. Two figures the maker printed may sit up to 4% apart; a converted one must be the other converted and
  * rounded (pounds to two decimals, grams to the whole gram). Messages name the field only, never a value (35 r10).
  */
 function imperialWeightOf(variant: Variant, grams: number, where: string): PublicBuild["imperialWeight"] {

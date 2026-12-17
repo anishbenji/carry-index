@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { gotoReady, watch } from "./ready.ts";
+import { gotoReady, paged, watch } from "./ready.ts";
 
 const UHMWPE = "/backpacks/uhmwpe";
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa", "best-practice"];
@@ -33,7 +33,9 @@ test("the UHMWPE page lists what its filter link shows, and each page links to t
   tag: "@once",
 }, async ({ page, browser, baseURL }) => {
   await page.goto("/backpacks?fabric=uhmwpe");
-  await page.getByRole("button", { name: "Apply shared filters and sort" }).click();
+  // A list split into pages takes a shared filter as it loads.
+  if (await paged(page.request, "/backpacks")) await expect(page.locator("[data-count]")).toHaveText(/ of /);
+  else await page.getByRole("button", { name: "Apply shared filters and sort" }).click();
   const filtered = await shown(page);
   expect(filtered.length).toBeGreaterThan(0);
   await page.getByRole("link", { name: "UHMWPE backpacks", exact: true }).click();
