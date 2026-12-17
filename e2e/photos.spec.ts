@@ -366,7 +366,7 @@ test("maximum captions reflow at 200 percent text with reachable credits", async
 });
 
 test("non-bag pages carry no gallery or viewer CSS", { tag: "@once" }, async ({ page }) => {
-  for (const path of ["/bags", "/uhmwpe-backpacks", "/about", "/fabrics/ultra"]) {
+  for (const path of ["/bags", "/backpacks/uhmwpe", "/about", "/fabrics/ultra"]) {
     await gotoReady(page, path);
     const css = await page.locator("style").allTextContents();
     expect(css.join(""), path).not.toMatch(/\.viewer|\.media-col|\.photo-caption/);

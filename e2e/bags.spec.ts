@@ -182,7 +182,7 @@ test("the backpack address serves its own listing and keeps shared filters", { t
     const url = new URL(page.url());
     expect(url.pathname + url.search, alias).toBe("/backpacks?style=travel-pack");
     await expect(page.getByRole("heading", { name: "Backpacks", exact: true })).toBeVisible();
-    if (split) await expect(page.locator("[data-count]")).toHaveText(/^\d+ of \d+ backpacks$/);
+    if (split) await expect(page.locator("[data-count]")).toHaveText(/^\d+ of \d+ backpacks · Weight: lightest first$/);
     else await expect(apply(page)).toBeVisible();
   }
 });
@@ -233,7 +233,7 @@ test("a backpack filter updates card and comparison rows together from the keybo
   );
   expect(volumes.length).toBeGreaterThanOrEqual(shown);
   expect(volumes.every((volume) => volume >= 20 && volume < 25)).toBe(true);
-  await expect(page.locator("[data-count]")).toHaveText(`${shown} of ${all} backpacks`);
+  await expect(page.locator("[data-count]")).toHaveText(`${shown} of ${all} backpacks · Weight: lightest first`);
   expect(problems).toEqual([]);
 });
 

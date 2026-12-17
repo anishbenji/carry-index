@@ -146,7 +146,7 @@ describe("the two boot snippets", () => {
       themeScript: theme,
       scriptSrc: src,
     });
-    expect(snippetOf(site.files.get("uhmwpe-backpacks.html") ?? "")).toBe(full);
+    expect(snippetOf(site.files.get("backpacks/uhmwpe.html") ?? "")).toBe(full);
     const bag = [...site.files.keys()].find((file) => file.startsWith("bags/")) ?? "";
     expect(snippetOf(site.files.get(bag) ?? ""), bag).toBe(full);
     expect(snippetOf(site.files.get("404.html") ?? "")).toBe(theme);
@@ -165,7 +165,9 @@ describe("the two boot snippets", () => {
     const options = {
       pages: sitePages(CATALOGUE),
       renderBody: (page: StaticPage) =>
-        page.kind === "listing" ? `<main>${LABEL}<table data-sortable=""></table></main>` : render(page),
+        page.kind === "backpacks" && page.uhmwpe
+          ? `<main>${LABEL}<table data-sortable=""></table></main>`
+          : render(page),
       css: "p{}",
       headers: HEADERS,
       inlineScript: bootScript(src),
@@ -176,7 +178,7 @@ describe("the two boot snippets", () => {
     };
     const site = assembleSite({ testWithoutBagSheet: true, ...options, listingScript: listing });
     for (const [file, html] of site.files) {
-      if (file.endsWith(".html")) expect(snippetOf(html) === listing, file).toBe(file === "uhmwpe-backpacks.html");
+      if (file.endsWith(".html")) expect(snippetOf(html) === listing, file).toBe(file === "backpacks/uhmwpe.html");
     }
     expect(scriptSrc(site.policy)).toContain(hash(listing));
     expect(() => assembleSite({ testWithoutBagSheet: true, ...options, listingScript: BOOT_SCRIPT })).toThrow(
@@ -194,8 +196,7 @@ describe("the two boot snippets", () => {
     ).toThrow(/needs the full one/);
   });
 
-  it("tells a page with a listing by its list of builds, its backpack cards or its sortable table", () => {
-    expect(hasListingSurface('<ol class="cards" data-list="builds">')).toBe(true);
+  it("tells a page with a listing by its backpack cards or its sortable table", () => {
     // Past 30 bags a page of backpack cards has no table of its own: the comparison has a page to itself.
     expect(hasListingSurface('<ol class="cards" role="list" data-facet-list="backpacks">')).toBe(true);
     expect(hasListingSurface("<p>data-facet-list=&quot;backpacks&quot;</p>")).toBe(false);

@@ -27,7 +27,7 @@ import { isIsoDate, isoFromDate, joinAnd } from "../src/listing-view.ts";
 import type { Block, Inline } from "../src/markdown.ts";
 import { inlineText, parseMarkdown } from "../src/markdown.ts";
 import type { Article, Maker, Post, Sheet } from "../src/notes.tsx";
-import { LISTING_FILE, NOT_FOUND_FILE, UHMWPE_FILE } from "../src/routes.ts";
+import { NOT_FOUND_FILE, UHMWPE_FILE } from "../src/routes.ts";
 import { cleanFigure, readSvgFile } from "./drawings.ts";
 import type { PageSpec } from "./site.ts";
 
@@ -599,7 +599,7 @@ const SECURITY_TXT = [
 ].join("\n");
 
 /**
- * The date the data gives each page, by file, as `YYYY-MM-DD`: the section's `updated` for the two UHMWPE listings and each
+ * The date the data gives each page, by file, as `YYYY-MM-DD`: the section's `updated` for the UHMWPE listing and each
  * research note's written date for its fabric page, the dates those pages show, and a journal post's own. The export
  * carries no date for a bag page (only the day each source was checked), and none is on file for about or sources, so those have none.
  */
@@ -611,7 +611,7 @@ export function pageDates(
   const dates = new Map<string, string>();
   // The build-graph tests' stub export has no section (`packages/deploy`): no date, so no `lastmod`.
   const listing = catalogue.section?.updated;
-  if (listing !== undefined) for (const file of [LISTING_FILE, UHMWPE_FILE]) dates.set(file, listing);
+  if (listing !== undefined) dates.set(UHMWPE_FILE, listing);
   for (const article of articles) dates.set(sheetFile(article.sheet), isoFromDate(article.updated));
   // The list changes when a post is added, so it has its newest post's date.
   if (posts[0]) dates.set(JOURNAL_FILE, posts[0].date);

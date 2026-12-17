@@ -40,7 +40,6 @@ describe("sitePages", () => {
     const pages = sitePages(CATALOGUE);
     expect(pages.map((p) => p.file)).toEqual([
       "index.html",
-      "uhmwpe-backpacks.html",
       "bags/example-pack-30l.html",
       "bags/test-bag-20l.html",
       "bags.html",
@@ -50,7 +49,6 @@ describe("sitePages", () => {
     ]);
     expect(pages.map((p) => p.title)).toEqual([
       "Carry Journal",
-      "UHMWPE backpacks · Carry Journal",
       "Example Maker Example Pack 30L · Carry Journal",
       'Second Maker Test Bag <20L> & "Co" · Carry Journal',
       "Bags · Carry Journal",
@@ -59,11 +57,12 @@ describe("sitePages", () => {
       "Page not found · Carry Journal",
     ]);
     expect(new Set(pages.map((p) => p.description)).size).toBe(pages.length);
-    expect(pages[2]?.page).toEqual({ kind: "bag", model: CATALOGUE.models[0], drawing: undefined, ...FROM_CATALOGUE });
-    expect(pages[1]?.page).toEqual({
-      kind: "listing",
-      models: CATALOGUE.listing,
-      section: CATALOGUE.section,
+    expect(pages[1]?.page).toEqual({ kind: "bag", model: CATALOGUE.models[0], drawing: undefined, ...FROM_CATALOGUE });
+    expect(pages[5]?.page).toEqual({
+      kind: "backpacks",
+      uhmwpe: true,
+      models: CATALOGUE.models.slice(0, 1),
+      graflyte: [],
       references: CATALOGUE.references,
       drawings: {},
       drawingScales: {},
@@ -80,7 +79,7 @@ describe("sitePages", () => {
     const [model] = CATALOGUE.models;
     if (!model) throw new Error("fixture has no model");
     const collab = { ...CATALOGUE, models: [{ ...model, collab: "Partner Co" }] };
-    const page = sitePages(collab)[2];
+    const page = sitePages(collab)[1];
     expect(page?.title).toBe("Example Maker × Partner Co Example Pack 30L · Carry Journal");
     expect(page?.description).toBe(
       "Weight, volume and fabric of every version of the Example Maker × Partner Co Example Pack 30L.",
@@ -111,10 +110,11 @@ describe("sitePages", () => {
     const d = { src: "/drawings/x/sketch/x-sketch-front.svg", width: 1, height: 2 };
     const drawings = { "test-bag-20l": { front: d, side: d } };
     const pages = sitePages(CATALOGUE, drawings);
-    expect(pages[1]?.page).toEqual({
-      kind: "listing",
-      models: CATALOGUE.listing,
-      section: CATALOGUE.section,
+    expect(pages[5]?.page).toEqual({
+      kind: "backpacks",
+      uhmwpe: true,
+      models: CATALOGUE.models.slice(0, 1),
+      graflyte: [],
       references: CATALOGUE.references,
       drawings,
       drawingScales: drawingScales(
@@ -122,8 +122,8 @@ describe("sitePages", () => {
         drawings,
       ),
     });
-    expect(pages[2]?.page).toEqual({ kind: "bag", model: CATALOGUE.models[0], drawing: undefined, ...FROM_CATALOGUE });
-    expect(pages[3]?.page).toEqual({
+    expect(pages[1]?.page).toEqual({ kind: "bag", model: CATALOGUE.models[0], drawing: undefined, ...FROM_CATALOGUE });
+    expect(pages[2]?.page).toEqual({
       kind: "bag",
       model: CATALOGUE.models[1],
       drawing: drawings["test-bag-20l"],
@@ -216,7 +216,7 @@ describe("page heads", () => {
   it.each([
     ["index.html", "website"],
     ["learn.html", "website"],
-    ["uhmwpe-backpacks.html", "website"],
+    ["backpacks/uhmwpe.html", "website"],
     ["about.html", "website"],
     ["sources.html", "website"],
     ["404.html", "website"],
@@ -379,7 +379,7 @@ describe("the note extras (rules only some fabric notes use)", () => {
     const styleOf = (file: string) => /<style>([\s\S]*?)<\/style>/.exec(site.files.get(file) ?? "")?.[1];
     expect(styleOf("404.html")).toBe(css);
     expect(styleOf("about.html")).toBe("p{margin:0}");
-    expect(styleOf("uhmwpe-backpacks.html")).toBe("p{margin:0}.card{margin:1px}");
+    expect(styleOf("backpacks/uhmwpe.html")).toBe("p{margin:0}.card{margin:1px}");
     expect(styleOf("bags/test-bag-20l.html")).toBe("p{margin:0}.card{margin:1px}");
     expect(site.policy).toContain(
       `style-src ${[hash(css), hash("p{margin:0}"), hash("p{margin:0}.card{margin:1px}")].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)).join(" ")}`,
@@ -423,12 +423,12 @@ describe("the notes' rules (the shared sheet's, which bag pages and the listing 
     expect(styleOf("404.html")).toBe(`.num{text-align:right}${rules}${EXTRAS}`);
     expect(styleOf("about.html")).toBe(`.num{text-align:right}${rules}`);
     expect(styleOf("bags/test-bag-20l.html")).toBe(".num{text-align:right}.specs{margin:0}");
-    expect(styleOf("uhmwpe-backpacks.html")).toBe(".num{text-align:right}.specs{margin:0}.card{margin:1px}");
+    expect(styleOf("backpacks/uhmwpe.html")).toBe(".num{text-align:right}.specs{margin:0}.card{margin:1px}");
   });
 
   it("fails a bag page or the listing that would match a rule its sheet lost", () => {
     const css = `p{margin:0}${NOTES}`;
-    for (const kind of ["bag", "listing"] as const) {
+    for (const kind of ["bag", "backpacks"] as const) {
       const render = (page: StaticPage) =>
         page.kind === kind ? '<main><nav class="sheet-nav"></nav></main>' : `<main>${page.kind}</main>`;
       expect(() =>
@@ -446,7 +446,7 @@ describe("the notes' rules (the shared sheet's, which bag pages and the listing 
 
   it("fails a bag page or the listing whose id matches an id-only rule misplaced in the notes block", () => {
     const css = "p{margin:0}@supports (--notes: 1) {#map{height:20rem}}";
-    for (const kind of ["bag", "listing"] as const) {
+    for (const kind of ["bag", "backpacks"] as const) {
       const render = (page: StaticPage) =>
         page.kind === kind ? '<main><div id="map"></div></main>' : `<main>${page.kind}</main>`;
       expect(() =>
@@ -556,7 +556,6 @@ describe("assembleSite", () => {
     });
     expect([...site.files.keys()]).toEqual([
       "index.html",
-      "uhmwpe-backpacks.html",
       "bags/example-pack-30l.html",
       "bags/test-bag-20l.html",
       "bags.html",
@@ -599,7 +598,7 @@ describe("assembleSite", () => {
       listingCss: css + measured,
       headers: HEADERS,
     });
-    for (const file of ["index.html", "uhmwpe-backpacks.html", "bags/example-pack-30l.html"]) {
+    for (const file of ["index.html", "backpacks/uhmwpe.html", "bags/example-pack-30l.html"]) {
       expect(site.files.get(file), file).toContain(`<style>${css}${measured}</style>`);
     }
     expect(site.files.get("404.html")).toContain(`<style>${css}</style>`);
@@ -731,7 +730,7 @@ describe("assembleSite with two stylesheets", () => {
     });
     expect(site.policy).toContain(`style-src ${sorted([hash(".hero{}"), hash(".hero{}.card{}")]).join(" ")};`);
     expect(site.files.get("404.html")).toContain("<style>.hero{}</style>");
-    expect(site.files.get("uhmwpe-backpacks.html")).toContain("<style>.hero{}.card{}</style>");
+    expect(site.files.get("backpacks/uhmwpe.html")).toContain("<style>.hero{}.card{}</style>");
     expect(site.files.get("bags/test-bag-20l.html")).toContain("<style>.hero{}.card{}</style>");
   });
 
@@ -870,7 +869,7 @@ describe("assembleSite, the bag pages' sheet", () => {
   const pages = sitePages(CATALOGUE);
   const bagFile = pages.find((p) => p.page.kind === "bag")?.file ?? "";
   const render = (page: StaticPage) =>
-    page.kind === "listing"
+    page.kind === "backpacks"
       ? '<main class="card-head"><svg class="chart"><circle class="dot"/></svg></main>'
       : page.kind === "bag"
         ? '<main><dl class="specs"></dl></main>'
@@ -886,7 +885,7 @@ describe("assembleSite, the bag pages' sheet", () => {
       headers: HEADERS,
     });
     expect(site.files.get(bagFile)).toContain(`<style>${bag}</style>`);
-    expect(site.files.get("uhmwpe-backpacks.html")).toContain(`<style>${listing}</style>`);
+    expect(site.files.get("backpacks/uhmwpe.html")).toContain(`<style>${listing}</style>`);
     expect(site.files.get("404.html")).toContain(`<style>${shared}</style>`);
     expect(site.policy).toContain(`style-src ${sorted([hash(shared), hash(bag), hash(listing)]).join(" ")};`);
     expect(Object.fromEntries(site.served)).toEqual({ notes: shared, shared, bag, listing, home: shared });
@@ -1218,8 +1217,7 @@ describe("assembleSite, the bag pages' sheet", () => {
           if (html.includes('class="no-draw"')) renderedNoDraw = true;
           return `<main>${html}</main>`;
         }
-        if (page.kind === "listing" || page.kind === "bags" || page.kind === "home" || page.kind === "backpacks")
-          return "<main></main>";
+        if (page.kind === "bags" || page.kind === "home" || page.kind === "backpacks") return "<main></main>";
         if (firstShared) {
           firstShared = false;
           return "<main></main>";

@@ -543,7 +543,7 @@ function wireUnitsAndBuilds(
 
 function mountListingSurface(doc: Document, view: (Window & typeof globalThis) | null, options: ControlsOptions): void {
   // Only load the listing island on pages that actually carry listing cards or a sortable table.
-  const hasListingSurface = doc.querySelector('[data-list="builds"], table[data-sortable]') !== null;
+  const hasListingSurface = doc.querySelector('[data-facet-list="backpacks"], table[data-sortable]') !== null;
   if (!hasListingSurface) return;
 
   const listingControls = () => doc.querySelectorAll<HTMLElement>('[data-controls="listing"]');
@@ -599,11 +599,7 @@ function mountListingSurface(doc: Document, view: (Window & typeof globalThis) |
     // The sort buttons ship in the static HTML and are revealed by controls; focusing or clicking a header button
     // or `.table-scroll` (while it scrolls) starts the listing island load.
     if (!target?.closest('[data-controls="listing"], table[data-sortable], .table-scroll')) return;
-    if (event.type === "click") {
-      const chip = target.closest("[data-filter-class]");
-      if (chip) press(chip, chip.getAttribute("aria-pressed") !== "true");
-      else if (target.closest("th[data-sort-key]")) pendingTrigger = target;
-    }
+    if (event.type === "click" && target.closest("th[data-sort-key]")) pendingTrigger = target;
     triggerLoad();
   };
 

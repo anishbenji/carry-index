@@ -1,9 +1,9 @@
 import type { PublicCatalogue, PublicModel } from "@cj/schema";
 import type { JSX } from "@solidjs/web";
 import { createMemo, For, Show } from "solid-js";
-import { ArchivedCopy, BagCard, Card, cardHrefs, ExtLink, Unverified } from "./Card.tsx";
+import { ArchivedCopy, BagCard, cardHrefs, ExtLink, Unverified } from "./Card.tsx";
 import { comparisonRow, PriceFigures, RateFigures, WeightFigures } from "./ComparisonFigures.tsx";
-import { ListingControls, PrefsControls } from "./Controls.tsx";
+import { PrefsControls } from "./Controls.tsx";
 import { openingFact } from "./card-facts.ts";
 import { CHART_SIZE, chartLayout, chartName } from "./chart.ts";
 import { comparisonExtrema } from "./comparison-marks.ts";
@@ -18,39 +18,30 @@ import {
   SOURCES_PATH,
 } from "./content-routes.ts";
 import { TYPE_SECTIONS, typePath } from "./directory.ts";
-import type { DrawingScales } from "./drawing-scale.ts";
-import { bagPxPerMm, drawingScales, listingSet } from "./drawing-scale.ts";
 import type { DrawingSet } from "./drawings.ts";
-import { fabricGrid } from "./fabric-grid.ts";
 
 import { fabricGrade, formatCapacity, formatFabric, formatRange } from "./format.ts";
 import {
-  BUILD_CLASSES,
   bagReferences,
   CLASS_NAMES,
   cardKeys,
-  classRanges,
-  FAMILIES,
   formatLaptop,
   formatPrice,
-  formatPriceRange,
   groupReferences,
   makerLine,
   referenceName,
-  singleCurrency,
-  usedBy,
 } from "./listing-view.ts";
 import { Litres, PerLitre, PerLitreRange, VolumeSpread, Weight, WeightSpread } from "./measures.tsx";
 import { CONTACT_ALIAS } from "./notes.tsx";
 
 export { FAMILIES } from "./listing-view.ts";
 
-import { BAGS_PATH, bagPath, HOME_PATH, LISTING_PATH, UHMWPE_PATH, versionId } from "./routes.ts";
+import { BAGS_PATH, bagPath, HOME_PATH, UHMWPE_PATH, versionId } from "./routes.ts";
 import { SkipTarget } from "./SkipTarget.tsx";
-import { compareSortValues, distinctOptions } from "./scripts/sort-filter.ts";
+import { compareSortValues } from "./scripts/sort-filter.ts";
 import { formatPounds } from "./scripts/units.ts";
 import type { BagRank } from "./view.ts";
-import { listingRanks, listingStats, modelSummary, modelsByLightest, poundsOf, valuesOf, versionName } from "./view.ts";
+import { modelSummary, poundsOf, valuesOf, versionName } from "./view.ts";
 
 /**
  * The public pages of the static-first build (ADR-0015, spike PR 8), laid out as the approved v29 mock: a drawing
@@ -90,12 +81,7 @@ export function navCurrent(current: string | undefined, href: string): "page" | 
   }
   if (current.startsWith(`${JOURNAL_PATH}/`)) return href === JOURNAL_PATH ? "true" : undefined;
   if (current === SOURCES_PATH) return href === ABOUT_PATH ? "true" : undefined;
-  if (
-    current === LISTING_PATH ||
-    current.startsWith(`${BAGS_PATH}/`) ||
-    current.startsWith("/backpacks/") ||
-    BAG_SECTION_PATHS.has(current)
-  )
+  if (current.startsWith(`${BAGS_PATH}/`) || current.startsWith("/backpacks/") || BAG_SECTION_PATHS.has(current))
     return href === BAGS_PATH ? "true" : undefined;
   return undefined;
 }
@@ -673,195 +659,6 @@ export function ClassRange(props: {
         </>
       )}
     </Show>
-  );
-}
-
-/** The listing's sections the jump nav links to, in page order. */
-const SECTIONS = [
-  { label: "Chart", href: "#map" },
-  { label: "Specs, drawings and reviews", href: "#packs" },
-  { label: "Comparison table", href: "#table" },
-  { label: "References", href: "#about" },
-] as const;
-
-export function ListingPage(props: {
-  models: readonly PublicModel[];
-  section: PublicCatalogue["section"];
-  references: PublicCatalogue["references"];
-  drawings: Readonly<Record<string, DrawingSet>>;
-  drawingScales?: DrawingScales | undefined;
-}) {
-  const models = modelsByLightest(props.models);
-  const scales = props.drawingScales ?? drawingScales(models, props.drawings);
-  const section = props.section;
-  // A section that lists no builds still builds: the hero says so, and nothing below it is worked out from an empty
-  // set (ranges, chart geometry), so every bag page builds as usual.
-  if (models.length === 0) {
-    return (
-      <header class="hero">
-        <h1 class="display">UHMWPE backpacks</h1>
-        <p class="thin">My running list of EDC and travel packs in Challenge ULTRA and ALUULA Graflyte.</p>
-        <p class="lede empty">No backpacks are listed in this section yet.</p>
-      </header>
-    );
-  }
-  const stats = listingStats(models);
-  const ranks = listingRanks(props.models);
-  const keys = models.map(cardKeys);
-  const currency = singleCurrency(models);
-  const classes = BUILD_CLASSES.filter((c) => models.some((m) => m.buildClass === c));
-  const ranges = classRanges(models);
-  const uhmwpeFamilies = FAMILIES.filter((f) => f.fabric === "uhmwpe");
-  const fabrics = fabricGrid(uhmwpeFamilies.length);
-  return (
-    <>
-      <header class="hero">
-        <h1 class="display">UHMWPE backpacks</h1>
-        <p class="thin">My running list of EDC and travel packs in Challenge ULTRA and ALUULA Graflyte.</p>
-        <p class="hero-facts">
-          <span class="chip">
-            <VolumeSpread range={stats.capacity} />
-          </span>
-          <span class="chip">
-            <WeightSpread grams={stats.weight} pounds={stats.pounds} />
-          </span>
-          <For each={section.priceRanges}>{(range) => <span class="chip">{formatPriceRange(range)}</span>}</For>
-        </p>
-        <nav class="jump" aria-label="Jump to a section or backpack">
-          {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role from a list styled with list-style: none (G4). */}
-          <ul class="jump-sections" role="list">
-            <For each={SECTIONS}>
-              {(section) => (
-                <li>
-                  <a href={section.href}>{section.label}</a>
-                </li>
-              )}
-            </For>
-          </ul>
-          {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role from a list styled with list-style: none (G4). */}
-          <ul role="list">
-            <For each={models}>
-              {(model) => (
-                <li>
-                  <a href={`#bag-${model.slug}`}>{model.name}</a>
-                </li>
-              )}
-            </For>
-          </ul>
-        </nav>
-      </header>
-
-      <section id="fabric" class="fabric-strip" aria-labelledby="fabricH">
-        <UhmwpeIntro />
-        {/* Shows the finished introduction while the grid is still arriving (listing.css). */}
-        <span hidden />
-        <div class={fabrics.grid}>
-          <For each={uhmwpeFamilies}>
-            {(f, i) => {
-              const used = usedBy(models, f.styles, f.families);
-              return (
-                <div class={fabrics.card(i())}>
-                  <h3>
-                    <a class="fab-link" href={f.href}>
-                      {f.name}
-                    </a>
-                  </h3>
-                  <p>{f.text}</p>
-                  <Show when={used !== ""}>
-                    <p class="used">Used by: {used}</p>
-                  </Show>
-                </div>
-              );
-            }}
-          </For>
-        </div>
-      </section>
-
-      <section id="map" aria-labelledby="mapH">
-        <p class="kicker">Where each pack sits</p>
-        <h2 class="display" id="mapH">
-          Weight against volume
-        </h2>
-        <p class="lede">
-          <ClassRange label="Ultralight packs" range={ranges.ultralight} />
-          <ClassRange
-            label="Structured packs"
-            range={ranges.structured}
-            tail=" Frames, padding and heavier zips add weight."
-          />
-          <ClassRange label={packableLabel(models)} range={ranges.packable} one={packableBuilds(models) === 1} />
-        </p>
-        <Chart models={models} />
-        <p class="legend">
-          <For each={classes}>{(c) => <span class={`lg c-${c}`}>{CLASS_NAMES[c]}</span>}</For>
-        </p>
-      </section>
-
-      <section id="packs" aria-labelledby="packsH">
-        <p class="kicker">The packs</p>
-        <h2 class="display" id="packsH">
-          Specs, drawings and reviews
-        </h2>
-        <p class="lede">
-          The front and side drawings share one height scale across all cards; read the dimension labels for width and
-          depth.
-        </p>
-        <ListingControls
-          {...distinctOptions(keys)}
-          price={currency !== null}
-          gramsPerLitre
-          classes={classes.map((c) => ({ value: c, label: CLASS_NAMES[c] }))}
-        />
-        {/* role="list": Safari drops the list role from a list styled with list-style: none (G4). */}
-        {/* biome-ignore lint/a11y/noRedundantRoles: the role is not redundant in Safari, see above. */}
-        <ol class="cards" role="list" data-list="builds">
-          <For each={models}>
-            {(model) => (
-              <Card
-                model={model}
-                drawing={listingSet(model, props.drawings[model.slug])}
-                pxPerMm={bagPxPerMm(scales, model)}
-                rank={ranks.get(model.slug)}
-              />
-            )}
-          </For>
-        </ol>
-      </section>
-
-      <section id="table" aria-labelledby="tableH">
-        <p class="kicker">Every bag</p>
-        <h2 class="display" id="tableH">
-          Full comparison table
-        </h2>
-        <ComparisonKey priced={currency !== null} />
-        <p class="lede range-note">
-          Weights and prices cover UHMWPE versions only. The lightest version is not always the cheapest.
-        </p>
-        {/* Focusable so a keyboard can scroll the table when a narrow screen makes it wider than the page; the
-            controls script takes it out of the tab order while it does not scroll. The status line sits after the box
-            (not inside it, where `.sr-only` would add scrollable height to it) and says each sort. */}
-        <Comparison models={models} caption="UHMWPE backpacks side by side" />
-      </section>
-
-      <section id="about" class="about" aria-labelledby="aboutH">
-        <h2 class="about-h" id="aboutH">
-          About and references
-        </h2>
-        <p class="about-p">
-          Carry Journal is a hobby site. I’m grateful to the makers, reviewers and owners who shared their work.
-        </p>
-        <p class="about-p">
-          Where a maker gives a weight or a size in one unit system only, the other is worked out here; on the cards,
-          converted sizes are rounded to the whole centimetre.
-        </p>
-        <p class="about-p">Reviews, videos and owner posts are linked on each bag’s page.</p>
-        <RefList
-          id="ref-makers"
-          title="Makers"
-          items={props.references.makers.map((m) => ({ name: m.name, title: null, url: m.url }))}
-        />
-      </section>
-    </>
   );
 }
 

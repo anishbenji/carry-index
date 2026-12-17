@@ -1,7 +1,8 @@
 import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
 import { describe, expect, it, vi } from "vitest";
-import { ListingControls, PrefsControls } from "../src/Controls.tsx";
+import { BackpacksPage } from "../src/BackpacksPage.tsx";
+import { PrefsControls } from "../src/Controls.tsx";
 import {
   followSheetNav,
   initBagControls,
@@ -11,6 +12,9 @@ import {
 import { initListing } from "../src/scripts/listing-dom.ts";
 import type { StorageLike } from "../src/scripts/prefs.ts";
 import { THEME_KEY, UNITS_KEY } from "../src/scripts/prefs.ts";
+import { facetFixture } from "./facet-fixture.ts";
+import { CATALOGUE } from "./fixtures.ts";
+import { choices, openPanel } from "./pack-panel.ts";
 
 function memoryStorage(initial: Record<string, string> = {}): StorageLike & { data: Map<string, string> } {
   const data = new Map<string, string>(Object.entries(initial));
@@ -48,16 +52,16 @@ function mountSolid(view: () => JSX.Element): { root: HTMLElement; done: () => v
 }
 
 describe("Solid control components", () => {
-  it("render PrefsControls and ListingControls hidden by default with labels and ARIA attributes", () => {
+  it("render preferences and backpack filters hidden by default with labels and ARIA attributes", () => {
     const { root, done } = mountSolid(() => (
       <>
         <PrefsControls />
-        <ListingControls />
+        <BackpacksPage uhmwpe models={CATALOGUE.models} drawings={{}} />
       </>
     ));
     try {
       const prefs = root.querySelector<HTMLElement>('[data-controls="prefs"]');
-      const listing = root.querySelector<HTMLElement>('[data-controls="listing"]');
+      const listing = root.querySelector<HTMLElement>("[data-facets]");
       expect(prefs?.hasAttribute("hidden")).toBe(true);
       expect(listing?.hasAttribute("hidden")).toBe(true);
       expect(prefs?.querySelectorAll("button[data-theme-cycle]")).toHaveLength(1);
@@ -65,10 +69,14 @@ describe("Solid control components", () => {
       expect(prefs?.querySelector("[data-theme-cycle] [data-theme-label]")?.textContent).toBe("Auto");
       expect(prefs?.querySelector("[data-theme-status]")?.getAttribute("role")).toBe("status");
       expect(prefs?.querySelectorAll("[data-units-set]")).toHaveLength(2);
+      openPanel(document);
       expect(listing?.querySelector("label[for='cj-sort']")).not.toBeNull();
-      expect(listing?.querySelector("label[for='cj-filter-maker']")).not.toBeNull();
-      expect(listing?.querySelector("label[for='cj-filter-fabric']")).not.toBeNull();
-      expect(listing?.querySelector("[role='status']")?.getAttribute("aria-live")).toBe("polite");
+      expect(choices(root, "Maker")).toHaveLength(2);
+      expect(choices(root, "Fabric")).toHaveLength(3);
+      const count = root.querySelector("[data-count]");
+      expect(count?.getAttribute("role")).toBe("status");
+      // The status role is implicitly polite unless aria-live overrides it.
+      expect(count?.getAttribute("aria-live") ?? "polite").toBe("polite");
     } finally {
       done();
     }
@@ -193,12 +201,7 @@ describe("controls DOM layer", () => {
 
   it("lazily loads the listing island on idle or first interaction", async () => {
     const doc = makeDoc(`<!DOCTYPE html><html><body>
-      <section data-controls="listing" hidden>
-        <select data-sort-select><option value="weight-asc">Lightest</option></select>
-      </section>
-      <ol data-list="builds">
-        <li data-model="a" data-weight-g="500" data-capacity-l="20" data-maker="Alpha" data-fabric="UHMWPE">A</li>
-      </ol>
+      <table data-sortable><thead><tr><th data-sort-key="weight"><button data-controls="listing" hidden>Weight</button></th></tr></thead></table>
     </body></html>`);
     let idleCallback: (() => void) | undefined;
     const loadListing = vi.fn(async () => ({ initListing }));
@@ -221,24 +224,13 @@ describe("controls DOM layer", () => {
 
 describe("listing DOM island", () => {
   const LISTING_HTML = `<!DOCTYPE html><html lang="en"><body>
-    <section data-controls="listing" hidden>
-      <select data-sort-select>
-        <option value="weight-asc">Lightest</option>
-        <option value="weight-desc">Heaviest</option>
-        <option value="capacity-desc">Largest</option>
-        <option value="maker-asc">Maker</option>
-      </select>
-      <select data-filter-maker><option value="">All</option></select>
-      <select data-filter-fabric><option value="">All</option></select>
-      <button type="button" data-filter-reset hidden>Reset</button>
-      <p role="status" aria-live="polite" data-listing-status></p>
-    </section>
-    <ol data-list="builds">
-      <li data-model="alpha-light" data-weight-g="520" data-capacity-l="22" data-maker="Alpha" data-fabric="UHMWPE">Alpha Light</li>
-      <li data-model="beta-mid" data-weight-g="812" data-capacity-l="30" data-maker="Beta" data-fabric="X-Pac">Beta Mid</li>
-      <li data-model="alpha-heavy" data-weight-g="1234" data-capacity-l="35" data-maker="Alpha" data-fabric="UHMWPE">Alpha Heavy</li>
+    ${facetFixture(["Alpha", "Beta"], 3)}
+    <ol data-facet-list="backpacks">
+      <li data-model="alpha-light" data-weight-g="520" data-vol="22" data-t="malpha fuhmwpe">Alpha Light</li>
+      <li data-model="beta-mid" data-weight-g="812" data-vol="30" data-t="mbeta fx-pac">Beta Mid</li>
+      <li data-model="alpha-heavy" data-weight-g="1234" data-vol="35" data-t="malpha fuhmwpe">Alpha Heavy</li>
     </ol>
-    <table data-sortable>
+    <div class="table-scroll"><table data-sortable>
       <thead>
         <tr>
           <th data-sort-key="name">Build</th>
@@ -250,40 +242,39 @@ describe("listing DOM island", () => {
         <tr data-model="alpha-light"><td data-sort-value="Alpha Light">Alpha Light</td><td data-sort-value="520">520 g</td></tr>
         <tr data-model="beta-mid"><td data-sort-value="Beta Mid">Beta Mid</td><td data-sort-value="812">812 g</td></tr>
       </tbody>
-    </table>
+    </table></div>
   </body></html>`;
 
   it("populates maker/fabric filters, reorders real DOM cards, syncs table visibility, and sorts sortable columns", () => {
     const doc = makeDoc(LISTING_HTML);
     initListing(doc);
 
-    const sort = doc.querySelector<HTMLSelectElement>("[data-sort-select]");
-    const maker = doc.querySelector<HTMLSelectElement>("[data-filter-maker]");
-    const fabric = doc.querySelector<HTMLSelectElement>("[data-filter-fabric]");
-    const reset = doc.querySelector<HTMLButtonElement>("[data-filter-reset]");
-    const status = doc.querySelector<HTMLElement>("[data-listing-status]");
-    if (!sort || !maker || !fabric || !reset || !status) throw new Error("missing controls");
-
-    expect([...maker.options].map((o) => o.value)).toEqual(["", "Alpha", "Beta"]);
-    expect([...fabric.options].map((o) => o.value)).toEqual(["", "UHMWPE", "X-Pac"]);
-    expect(status.textContent).toBe("");
+    Object.defineProperty(doc, "defaultView", { value: window });
+    openPanel(doc);
+    const sort = doc.querySelector<HTMLSelectElement>("#cj-sort");
+    const maker = choices(doc, "Maker");
+    const reset = [...doc.querySelectorAll("button")].find((b) => b.textContent === "Reset filters");
+    const status = doc.querySelector("[data-count]");
+    if (!sort || !reset || !status) throw Error("missing controls");
+    expect(maker.map((b) => b.textContent)).toEqual(["Alpha (2)", "Beta (1)"]);
+    expect(choices(doc, "Fabric").map((b) => b.textContent)).toEqual(["UHMWPE (2)", "X-Pac (1)"]);
+    expect(status.textContent).toBe("3 backpacks");
 
     sort.value = "weight-desc";
     sort.dispatchEvent(new Event("change"));
-    const orderDesc = [...doc.querySelectorAll<HTMLElement>('[data-list="builds"] [data-model]')].map(
+    const orderDesc = [...doc.querySelectorAll<HTMLElement>('[data-facet-list="backpacks"] [data-model]')].map(
       (el) => el.dataset.model,
     );
     expect(orderDesc).toEqual(["alpha-heavy", "beta-mid", "alpha-light"]);
-    expect(status.textContent).toBe("Showing 3 of 3 packs, heaviest first.");
+    expect(status.textContent).toBe("3 backpacks · Weight: heaviest first");
 
-    maker.value = "Alpha";
-    maker.dispatchEvent(new Event("change"));
-    const visibleCards = [...doc.querySelectorAll<HTMLElement>('[data-list="builds"] [data-model]')]
+    maker[0]?.click();
+    const visibleCards = [...doc.querySelectorAll<HTMLElement>('[data-facet-list="backpacks"] [data-model]')]
       .filter((el) => !el.hidden)
       .map((el) => el.dataset.model);
     expect(visibleCards).toEqual(["alpha-heavy", "alpha-light"]);
     expect(reset.hidden).toBe(false);
-    expect(status.textContent).toBe("Showing 2 of 3 packs, heaviest first.");
+    expect(status.textContent).toBe("2 of 3 backpacks · Weight: heaviest first");
 
     const visibleRows = [...doc.querySelectorAll<HTMLTableRowElement>("table[data-sortable] tbody tr")]
       .filter((r) => !r.hidden)
@@ -292,7 +283,7 @@ describe("listing DOM island", () => {
 
     reset.click();
     expect(reset.hidden).toBe(true);
-    expect(status.textContent).toBe("Showing 3 of 3 packs, heaviest first.");
+    expect(status.textContent).toBe("3 backpacks · Weight: heaviest first");
 
     const weightBtn = doc.querySelector<HTMLButtonElement>('th[data-sort-key="weight"] button');
     expect(weightBtn).not.toBeNull();
@@ -302,7 +293,7 @@ describe("listing DOM island", () => {
       [...doc.querySelectorAll<HTMLTableRowElement>("table[data-sortable] tbody tr")].map((r) => r.dataset.model),
     ).toEqual(["alpha-light", "beta-mid", "alpha-heavy"]);
     expect(doc.querySelector("[data-table-status]")?.textContent).toBe("Sorted by Weight, ascending.");
-    expect(status.textContent).toBe("Showing 3 of 3 packs, heaviest first.");
+    expect(status.textContent).toBe("3 backpacks · Weight: heaviest first");
 
     weightBtn?.click();
     expect(doc.querySelector('th[data-sort-key="weight"]')?.getAttribute("aria-sort")).toBe("descending");
@@ -310,7 +301,7 @@ describe("listing DOM island", () => {
       [...doc.querySelectorAll<HTMLTableRowElement>("table[data-sortable] tbody tr")].map((r) => r.dataset.model),
     ).toEqual(["alpha-heavy", "beta-mid", "alpha-light"]);
     expect(doc.querySelector("[data-table-status]")?.textContent).toBe("Sorted by Weight, descending.");
-    expect(status.textContent).toBe("Showing 3 of 3 packs, heaviest first.");
+    expect(status.textContent).toBe("3 backpacks · Weight: heaviest first");
   });
 });
 

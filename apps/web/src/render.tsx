@@ -10,23 +10,16 @@ import type { FabricNoteLink } from "./HomePage.tsx";
 import { HomePage, LearnPage } from "./HomePage.tsx";
 import type { ContentPage, Post } from "./notes.tsx";
 import { ContentPageView } from "./notes.tsx";
-import { BagPage, ListingPage, NotFoundPage, SiteLayout } from "./pages.tsx";
+import { BagPage, NotFoundPage, SiteLayout } from "./pages.tsx";
 import type { BackpackFallback } from "./routes.ts";
-import { BAGS_PATH, backpackPath, bagPath, HOME_PATH, LISTING_PATH } from "./routes.ts";
+import { BAGS_PATH, backpackPath, bagPath, HOME_PATH } from "./routes.ts";
 import type { BagRank } from "./view.ts";
 
 export type StaticPage =
   | {
-      kind: "listing";
-      models: readonly PublicModel[];
-      section: PublicCatalogue["section"];
-      references: PublicCatalogue["references"];
-      drawings: Readonly<Record<string, DrawingSet>>;
-      drawingScales?: DrawingScales | undefined;
-    }
-  | {
       kind: "backpacks";
       models: readonly PublicModel[];
+      graflyte?: readonly PublicModel[];
       drawings: Readonly<Record<string, DrawingSet>>;
       drawingScales?: DrawingScales | undefined;
       references?: PublicCatalogue["references"] | undefined;
@@ -58,7 +51,6 @@ export type StaticPage =
 export function currentPath(page: StaticPage): string | undefined {
   if (page.kind === "home") return HOME_PATH;
   if (page.kind === "learn") return LEARN_PATH;
-  if (page.kind === "listing") return LISTING_PATH;
   if (page.kind === "backpacks") return backpackPath(page.uhmwpe) + (page.fallback ? `/${page.fallback}` : "");
   if (page.kind === "bags") return BAGS_PATH;
   if (page.kind === "bag") return bagPath(page.model.slug);
@@ -86,27 +78,13 @@ export function renderBody(page: StaticPage, latest?: Post, slings?: boolean): s
     () => (
       <SiteLayout
         current={currentPath(page)}
-        units={
-          page.kind === "home" ||
-          page.kind === "listing" ||
-          page.kind === "backpacks" ||
-          page.kind === "bags" ||
-          page.kind === "bag"
-        }
+        units={page.kind === "home" || page.kind === "backpacks" || page.kind === "bags" || page.kind === "bag"}
         home={page.kind === "home"}
         journal={latest !== undefined}
         slings={slings === true}
         skipTarget={page.kind === "content" && page.content.kind === "article" ? "page" : "start"}
       >
-        {page.kind === "listing" ? (
-          <ListingPage
-            models={page.models}
-            section={page.section}
-            references={page.references}
-            drawings={page.drawings}
-            drawingScales={page.drawingScales}
-          />
-        ) : page.kind === "backpacks" ? (
+        {page.kind === "backpacks" ? (
           <BackpacksPage {...page} />
         ) : page.kind === "bags" ? (
           <BagsPage models={page.models} brief={page.brief} typePages={page.typePages} />

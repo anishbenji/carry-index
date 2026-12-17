@@ -1,11 +1,13 @@
 import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
+import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { buildSwitchCss } from "../src/build-switch.ts";
 import { fabricNotePath } from "../src/listing-view.ts";
-import { BagPage, FAMILIES, ListingPage } from "../src/pages.tsx";
+import { BagPage, FAMILIES } from "../src/pages.tsx";
 import { modelSummary } from "../src/view.ts";
 import { CATALOGUE } from "./fixtures.ts";
+import { allFamilies, choices, openPanel } from "./pack-panel.ts";
 
 function mount(view: () => JSX.Element): { root: HTMLElement; done: () => void } {
   const root = document.createElement("div");
@@ -35,14 +37,13 @@ const FULL_SET = {
   iso: VIEW("expk", "iso"),
 };
 
-function withListing<T>(run: (root: HTMLElement) => T, drawings = { "example-pack-30l": FULL_SET }): T {
+function withListing<T>(
+  run: (root: HTMLElement) => T,
+  drawings = { "example-pack-30l": FULL_SET },
+  models = CATALOGUE.models,
+): T {
   const { root, done } = mount(() => (
-    <ListingPage
-      models={CATALOGUE.models}
-      section={CATALOGUE.section}
-      references={CATALOGUE.references}
-      drawings={drawings}
-    />
+    <BackpacksPage uhmwpe models={models} references={CATALOGUE.references} drawings={drawings} />
   ));
   try {
     return run(root);
@@ -61,8 +62,9 @@ describe("the hero", () => {
       expect(hero?.querySelector(".intro")).toBeNull();
       const jumps = [...(hero?.querySelectorAll(".jump a") ?? [])];
       expect(jumps.map((a) => [a.getAttribute("href"), a.textContent])).toEqual([
+        ["#packs", "Specs and reviews"],
         ["#map", "Chart"],
-        ["#packs", "Specs, drawings and reviews"],
+        ["#fabric", "Fabrics"],
         ["#table", "Comparison table"],
         ["#about", "References"],
         ["#bag-example-pack-30l", expect.any(String)],
@@ -76,45 +78,53 @@ describe("the hero", () => {
 
 describe("the fabric section", () => {
   it("links the fabric notes, restricts the cross-ply to X and TX styles, and says which models use each fabric", () => {
-    withListing((root) => {
-      const lede = root.querySelector("#fabric .lede");
-      expect(text(lede)).toContain("X and TX styles add a cross-ply");
-      const links = [...(lede?.querySelectorAll("a") ?? [])];
-      expect(links.map((a) => a.getAttribute("href"))).toEqual([
-        "/fabrics/uhmwpe#fibre",
-        "/fabrics/graflyte",
-        "/fabrics/uhmwpe#house",
-        "/fabrics",
-        "/fabrics/compare",
-      ]);
-      for (const a of links) expect(text(a)?.length).toBeGreaterThan(0);
-      expect(
-        [...root.querySelectorAll(".fab-card")].map((c) => [
-          text(c.querySelector("h3")),
-          text(c.querySelector(".used")),
-        ]),
-      ).toEqual([
-        ["ULTRA X / ULTRA TX", "Used by: Example Maker Example Pack 30L"],
-        ["ALUULA Graflyte", undefined],
-        ["ALPAKA Axodyne", undefined],
-      ]);
-    });
+    withListing(
+      (root) => {
+        const lede = root.querySelector("#fabric .lede");
+        expect(text(lede)).toContain("X and TX styles add a cross-ply");
+        const links = [...(lede?.querySelectorAll("a") ?? [])];
+        expect(links.map((a) => a.getAttribute("href"))).toEqual([
+          "/fabrics/uhmwpe#fibre",
+          "/fabrics/graflyte",
+          "/fabrics/uhmwpe#house",
+          "/fabrics",
+          "/fabrics/compare",
+        ]);
+        for (const a of links) expect(text(a)?.length).toBeGreaterThan(0);
+        expect(
+          [...root.querySelectorAll(".fab-card")].map((c) => [
+            text(c.querySelector("h3")),
+            text(c.querySelector(".used")),
+          ]),
+        ).toEqual([
+          ["ULTRA X / ULTRA TX", "Used by: Example Maker Example Pack 30L"],
+          ["ALUULA Graflyte", 'Used by: Example Maker Example Pack 30L; Second Maker Test Bag <20L> & "Co"'],
+          ["ALPAKA Axodyne", 'Used by: Example Maker Example Pack 30L; Second Maker Test Bag <20L> & "Co"'],
+        ]);
+      },
+      undefined,
+      allFamilies,
+    );
   });
 
-  it("gives each fabric card whole sentences with no claim tag, and carries a packs lede", () => {
-    withListing((root) => {
-      expect(text(root.querySelector("#packs .lede"))?.length).toBeGreaterThan(0);
-      const cards = [...root.querySelectorAll(".fab-card")].map((card) => [
-        text(card.querySelector("h3")),
-        card.querySelectorAll("em, i").length,
-        /^\S.*\.$/.test(text(card.querySelector("p")) ?? ""),
-      ]);
-      expect(cards).toEqual([
-        ["ULTRA X / ULTRA TX", 0, true],
-        ["ALUULA Graflyte", 0, true],
-        ["ALPAKA Axodyne", 0, true],
-      ]);
-    });
+  it("gives each fabric card whole sentences with no claim tag, and carries a pack count", () => {
+    withListing(
+      (root) => {
+        expect(text(root.querySelector("#packs [data-count]"))).toBe("2 backpacks");
+        const cards = [...root.querySelectorAll(".fab-card")].map((card) => [
+          text(card.querySelector("h3")),
+          card.querySelectorAll("em, i").length,
+          /^\S.*\.$/.test(text(card.querySelector("p")) ?? ""),
+        ]);
+        expect(cards).toEqual([
+          ["ULTRA X / ULTRA TX", 0, true],
+          ["ALUULA Graflyte", 0, true],
+          ["ALPAKA Axodyne", 0, true],
+        ]);
+      },
+      undefined,
+      allFamilies,
+    );
   });
 
   it("gives every linked fabric grade a bag card names a family card (D-12)", () => {
@@ -134,12 +144,7 @@ describe("the fabric section", () => {
     ];
     const mixed = { ...first, builds: first.builds.map((b, i) => ({ ...b, shellFabrics: grades[i % 2] ?? [] })) };
     const { root, done } = mount(() => (
-      <ListingPage
-        models={[mixed, ...rest]}
-        section={CATALOGUE.section}
-        references={CATALOGUE.references}
-        drawings={{}}
-      />
+      <BackpacksPage uhmwpe models={[mixed, ...rest]} references={CATALOGUE.references} drawings={{}} />
     ));
     try {
       const shown = new Set(
@@ -241,7 +246,7 @@ describe("a multi-build card", () => {
       expect(texts(c?.querySelectorAll(".pc.good li") ?? [])).toEqual(["Sold in two colours."]);
       expect(texts(c?.querySelectorAll(".maker-says li") ?? [])).toEqual(["A frame sheet that comes out."]);
       expect(c?.querySelectorAll(".reviews .sup")).toHaveLength(0);
-      expect(c?.querySelector(".more a")?.getAttribute("href")).toBe("/bags/example-pack-30l#reviews");
+      expect(c?.querySelector(".reviews .more a")?.getAttribute("href")).toBe("/bags/example-pack-30l#reviews");
     });
     const [first] = CATALOGUE.models;
     if (!first) throw new Error("fixture has no model");
@@ -377,9 +382,9 @@ describe("the drawing's dimension rules follow the chosen build (r19, P3)", () =
   });
   const rules = (model: typeof multi) => {
     const { root, done } = mount(() => (
-      <ListingPage
+      <BackpacksPage
+        uhmwpe
         models={[model, single]}
-        section={CATALOGUE.section}
         references={CATALOGUE.references}
         drawings={{ "example-pack-30l": FULL_SET }}
       />
@@ -498,19 +503,16 @@ describe("outbound links", () => {
 describe("the listing controls", () => {
   it("offer the price and grams-per-litre sorts and one chip per build class present, all hidden until the script runs", () => {
     withListing((root) => {
-      const controls = root.querySelector<HTMLElement>('[data-controls="listing"]');
+      const controls = root.querySelector<HTMLElement>("[data-facets]");
       expect(controls?.hidden).toBe(true);
-      const sorts = [...root.querySelectorAll("[data-sort-select] option")].map((o) => o.getAttribute("value"));
+      openPanel(document);
+      const sorts = [...root.querySelectorAll("#cj-sort option")].map((o) => o.getAttribute("value"));
       expect(sorts).toEqual(expect.arrayContaining(["weight-asc", "capacity-asc", "price-asc", "gpl-asc"]));
       expect(
-        [...root.querySelectorAll("[data-filter-class]")].map((b) => [
-          b.getAttribute("data-filter-class"),
-          b.getAttribute("aria-pressed"),
-          b.textContent,
-        ]),
+        choices(root, "Kind of pack").map((b) => [b.hidden, b.getAttribute("aria-pressed"), b.textContent]),
       ).toEqual([
-        ["structured", "false", "Structured"],
-        ["ultralight", "false", "Ultralight"],
+        [false, "false", "Structured (1)"],
+        [false, "false", "Ultralight (1)"],
       ]);
     });
   });
@@ -520,10 +522,11 @@ describe("the listing controls", () => {
     if (!a || !b) throw new Error("fixture has two models");
     const euro = { ...b, builds: b.builds.map((x) => ({ ...x, listPrice: { amount: 99, currency: "EUR" } })) };
     const { root, done } = mount(() => (
-      <ListingPage models={[a, euro]} section={CATALOGUE.section} references={CATALOGUE.references} drawings={{}} />
+      <BackpacksPage uhmwpe models={[a, euro]} references={CATALOGUE.references} drawings={{}} />
     ));
     try {
-      expect(root.querySelector('[data-sort-select] option[value="price-asc"]')).toBeNull();
+      openPanel(document);
+      expect(root.querySelector('#cj-sort option[value="price-asc"]')).toBeNull();
       expect(root.querySelector("#table td.best:nth-child(6), #table td.worst:nth-child(6)")).toBeNull();
       const numHeads = [...root.querySelectorAll("#table thead th.num")].map((th) =>
         text(th.querySelector(".sort-txt") ?? th),
@@ -560,12 +563,7 @@ describe("converted figures", () => {
       })),
     };
     const { root, done } = mount(() => (
-      <ListingPage
-        models={[converted, ...rest]}
-        section={CATALOGUE.section}
-        references={CATALOGUE.references}
-        drawings={{}}
-      />
+      <BackpacksPage uhmwpe models={[converted, ...rest]} references={CATALOGUE.references} drawings={{}} />
     ));
     try {
       const spec = (term: string) =>

@@ -13,14 +13,7 @@ import { DRAWING_BANDS, DRAWING_OVERRIDES, drawingScaleCss, drawingScales } from
 import type { renderBody } from "../src/render.tsx";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
 import { listingGeometryCss } from "./drawings.ts";
-import {
-  CARDS_IN_HTML,
-  filteredListings,
-  isBackpack,
-  laterCss,
-  listingSheetBags,
-  uhmwpeBackpacks,
-} from "./later-cards.ts";
+import { CARDS_IN_HTML, isBackpack, laterCss, listingSheetBags, uhmwpeBackpacks } from "./later-cards.ts";
 import { loadSite } from "./load-site.ts";
 import { crawlerFiles, pageDates } from "./notes.ts";
 import { sharingCards, sharingImages } from "./sharing.ts";
@@ -454,7 +447,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         const ownSheet = onBackpacks.length > CARDS_IN_HTML || onBackpacks.length > onUhmwpe.length;
         const largeUhmwpe = onUhmwpe.length > CARDS_IN_HTML;
         const { sets } = drawings;
-        const scales = drawingScales(onBackpacks, sets, DRAWING_BANDS, DRAWING_OVERRIDES, filteredListings(catalogue));
+        const scales = drawingScales(onBackpacks, sets, DRAWING_BANDS, DRAWING_OVERRIDES, onUhmwpe);
         const builds = maxBuilds(onBackpacks);
         const sheet = (models: PublicCatalogue["listing"], chartCss: string, rules = "") =>
           listingStylesheet(
@@ -466,10 +459,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         // Each listed bag costs the sheet a rule, so only share while /backpacks fits and adds no bags.
         listingCss = sheet(
           listingSheetBags(catalogue),
-          chartRules(catalogue.listing, [
-            [ownSheet ? [] : onBackpacks, ".bc"],
-            [largeUhmwpe ? [] : onUhmwpe, ".uc"],
-          ]),
+          chartRules(ownSheet ? (largeUhmwpe ? [] : onUhmwpe) : onBackpacks, [[ownSheet ? [] : onUhmwpe, ".uc"]]),
         );
         if (ownSheet)
           largeListCss = sheet(

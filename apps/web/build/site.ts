@@ -1,7 +1,7 @@
 import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 import type { PublicCatalogue } from "@cj/schema";
 import { pagePath, SITE_ORIGIN } from "../src/content-routes.ts";
-import { mainListings, TYPE_SECTIONS } from "../src/directory.ts";
+import { filterModels, mainListings, TYPE_SECTIONS } from "../src/directory.ts";
 import { bagLayout, DRAWING_BANDS, DRAWING_OVERRIDES, drawingScales } from "../src/drawing-scale.ts";
 import type { DrawingSet } from "../src/drawings.ts";
 import { bagAlignCss } from "../src/drawings.ts";
@@ -16,7 +16,6 @@ import {
   backpackPath,
   bagFile,
   HOME_FILE,
-  LISTING_FILE,
   NOT_FOUND_FILE,
   pageNumber,
   UHMWPE_FILE,
@@ -24,14 +23,7 @@ import {
 import { listingRanks } from "../src/view.ts";
 import { checkBackpacksPage } from "./backpack-size.ts";
 import { cspPolicy, hasExternalScripts, inlineHashes, sha256, withCsp } from "./csp.ts";
-import {
-  CARDS_IN_HTML,
-  filteredListings,
-  isBackpack,
-  laterFiles,
-  MAX_ON_PAGE,
-  uhmwpeBackpacks,
-} from "./later-cards.ts";
+import { CARDS_IN_HTML, isBackpack, laterFiles, MAX_ON_PAGE, uhmwpeBackpacks } from "./later-cards.ts";
 
 /**
  * N2 (ADR-0017): the whole site's CSS under 10 KB compressed, read as 10,000 bytes at the levels Cloudflare
@@ -120,14 +112,14 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
       },
     };
   });
-  const backpacks = catalogue.models.filter(isBackpack);
-  // Only backpack listings draw to a shared scale; a type with no listing must not hold the build to its minimum.
-  const scales = drawingScales(backpacks, drawings, DRAWING_BANDS, DRAWING_OVERRIDES, filteredListings(catalogue));
   const uhmwpe = uhmwpeBackpacks(catalogue.models);
+  const backpacks = catalogue.models.filter(isBackpack);
+  const graflyte = filterModels(catalogue.models, "?fabric=graflyte");
+  // Only backpack listings draw to a shared scale; a type with no listing must not hold the build to its minimum.
+  const scales = drawingScales(backpacks, drawings, DRAWING_BANDS, DRAWING_OVERRIDES, uhmwpe);
   // The UHMWPE filter page comes first wherever listings match (ADR-0056, point 5).
   const main = mainListings([
     { file: UHMWPE_FILE, models: uhmwpe },
-    { file: LISTING_FILE, models: catalogue.listing ?? [] },
     { file: BAGS_FILE, models: catalogue.models },
     { file: BACKPACKS_FILE, models: backpacks },
   ]);
@@ -142,21 +134,6 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
       description: LANDING_DESCRIPTION,
       page: { kind: "home", models: catalogue.models, backpacks: false },
     },
-    {
-      file: LISTING_FILE,
-      title: `UHMWPE backpacks · ${SITE}`,
-      description: "EDC and travel backpacks in UHMWPE fabrics, with each version’s weight, volume and fabric.",
-      // The section's builds only (G2); every build still has its bag page.
-      page: {
-        kind: "listing",
-        models: catalogue.listing,
-        section: catalogue.section,
-        references: catalogue.references,
-        drawings,
-        drawingScales: scales,
-      },
-      ...canonicalFor(LISTING_FILE),
-    },
     ...bags,
     {
       file: BAGS_FILE,
@@ -169,7 +146,14 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
       file: BACKPACKS_FILE,
       title: `Backpacks · ${SITE}`,
       description: "Backpack weights, volumes, fabrics and drawings.",
-      page: { kind: "backpacks", models: backpacks, references: catalogue.references, drawings, drawingScales: scales },
+      page: {
+        kind: "backpacks",
+        models: backpacks,
+        graflyte,
+        references: catalogue.references,
+        drawings,
+        drawingScales: scales,
+      },
       ...canonicalFor(BACKPACKS_FILE),
     },
     {
@@ -180,6 +164,7 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
         kind: "backpacks",
         uhmwpe: true,
         models: uhmwpe,
+        graflyte,
         references: catalogue.references,
         drawings,
         drawingScales: scales,
@@ -320,11 +305,7 @@ export const SERVED_SHEET_NAMES = ["notes", "home", ...SHEETS, "large-list"] as 
 
 /** Which inline stylesheet a page takes: the listing and the directory the listing's, a bag page the bag sheet, every other the shared one. */
 export const sheetFor = (page: StaticPage): SheetName =>
-  page.kind === "listing" || page.kind === "bags" || page.kind === "backpacks"
-    ? "listing"
-    : page.kind === "bag"
-      ? "bag"
-      : "shared";
+  page.kind === "bags" || page.kind === "backpacks" ? "listing" : page.kind === "bag" ? "bag" : "shared";
 
 /** A sheet's rules as "selector{declarations}", at-rule preludes dropped, comments removed. */
 const rulesOf = (css: string): string[] =>
@@ -422,12 +403,12 @@ export function usesUnits(body: string): boolean {
 }
 
 /**
- * Whether a page's body holds a listing: the list of builds, the backpack cards or a sortable table. Only such a page
+ * Whether a page's body holds a listing of backpack cards or a sortable table. Only such a page
  * takes the listing's boot snippet, which loads `listing-controls`: it fetches the first card's drawings first. A page of
  * backpack cards past 30 bags has no table: the comparison has a page of its own.
  */
 export function hasListingSurface(body: string): boolean {
-  return /\sdata-list="builds"|\sdata-facet-list="backpacks"|<table\s[^>]*\bdata-sortable\b/.test(body);
+  return /\sdata-facet-list="backpacks"|<table\s[^>]*\bdata-sortable\b/.test(body);
 }
 
 export interface LargerSheetSelector {
@@ -643,10 +624,7 @@ export function assembleSite(options: {
   const largeListCss =
     options.largeListCss === undefined
       ? undefined
-      : ofPage(options.largeListCss, true, { wide: false, solo: false }, [
-          ["dir", false],
-          ["uhmwpe-list", false],
-        ]);
+      : ofPage(options.largeListCss, true, { wide: false, solo: false }, [["dir", false]]);
   for (const sheet of [...Object.values(whole), ...(hasHome ? [homeCss] : []), largeListCss ?? ""]) {
     const cssBytes = edgeBytes(sheet);
     if (cssBytes > CSS_BUDGET_BYTES) {
@@ -659,10 +637,7 @@ export function assembleSite(options: {
   const notes = withThin(unmarkNotes(options.css), true);
   const lite = withoutNoteExtras(notes);
   const served = new Map<string, string>([["notes", notes]]);
-  const listingFlags = [
-    ["dir", true],
-    ["uhmwpe-list", true],
-  ] as const;
+  const listingFlags = [["dir", true]] as const;
   const bagBase = ofPage(options.bagCss ?? "", false);
   const blocksOf = (page: StaticPage) => ({
     wide: page.kind === "bag" && bagLayout(page.drawing, true).wide,

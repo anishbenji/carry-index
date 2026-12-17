@@ -16,7 +16,7 @@ function listing(
   } = {},
 ) {
   const doc = new DOMParser().parseFromString(
-    `<!DOCTYPE html><html><body><main><section id="packs" data-list="builds">
+    `<!DOCTYPE html><html><body><main><section id="packs" data-facet-list="backpacks">
       <article class="card" id="bag-a"><a href="/a">A</a></article><article class="card" id="bag-b"></article>
     </section></main></body></html>`,
     "text/html",

@@ -3,7 +3,18 @@
  */
 import { LARGE, laterCards, waitingView } from "./later-off.ts";
 import type { State } from "./listing-rules.ts";
-import { compare, format, makerId, parse, passes, plan, read, SORT, volumeLabel } from "./listing-rules.ts";
+import {
+  compare,
+  format,
+  makerId,
+  parse,
+  passes,
+  plan,
+  read,
+  SORT,
+  sharedScale,
+  volumeLabel,
+} from "./listing-rules.ts";
 
 const COMMON = ["fabric", "style", "carry", "volume"] as const;
 const PACK_KEYS = ["maker", "build", ...COMMON] as const;
@@ -130,11 +141,16 @@ export function initDirectory(doc: Document): void {
   const matching = (chosen: Chosen): number => passing(stateOf(chosen, "")).filter((m) => m.includes(true)).length;
 
   const linked = restore();
+  // The directory's default order and its explicit maker sort share an option.
+  const sortValue = (value: string) =>
+    value === "" && (backpacks || linked.sort === "maker-asc") ? "maker-asc" : value;
   const empty = chosenIn("").chosen;
   let chosen = empty;
   let sort = "";
   let markedFilter = "";
 
+  const note = doc.querySelector<HTMLElement>("[data-scales]");
+  const scales = note?.dataset.scales?.split(" ").map(Number);
   const total = count.textContent ?? "";
   const beside = (text: string, href: string): HTMLAnchorElement => {
     const link = doc.createElement("a");
@@ -190,7 +206,14 @@ export function initDirectory(doc: Document): void {
       const el = rows[i]?.el;
       if (el?.parentElement) homes.set(el.parentElement, [...(homes.get(el.parentElement) ?? []), el]);
     }
-    for (const [home, els] of homes) if (els.some((el, i) => home.children[i] !== el)) home.append(...els);
+    for (const [home, els] of homes) {
+      if (!els.some((el, i) => home.children[i] !== el)) continue;
+      // Moving a card can blur the link a keyboard reader was on.
+      const active = doc.activeElement;
+      home.append(...els);
+      if (active instanceof HTMLElement && active !== doc.activeElement && home.contains(active))
+        active.focus({ preventScroll: true });
+    }
     const visibleModels = new Set<string>();
     const visibleVersions = new Set<string>();
     rows.forEach((row, i) => {
@@ -210,6 +233,10 @@ export function initDirectory(doc: Document): void {
         if (next) next.checked = true;
       }
     });
+    if (note && scales && scales.length === rows.length) {
+      if (!note.textContent && note.dataset.note) note.textContent = note.dataset.note;
+      note.hidden = !sharedScale(scales.filter((_, i) => !p.hide[i] && rows[i]?.el.parentElement === list));
+    }
     if (chartMarks.length > 0) {
       for (const mark of chartMarks) {
         // A dot needs one matching version. A bar needs one at each end, with endpoints separated by |.
@@ -236,8 +263,12 @@ export function initDirectory(doc: Document): void {
       const jump = doc.querySelector(`.jump a[href="#${group.id}"]`)?.closest("li");
       if (jump) jump.hidden = group.hidden;
     }
-    const sorted = sorts.find(([value]) => value !== "" && value === sort);
     const part = st && (st.g.length > 0 || st.v.length > 0) ? `${p.shown} of ` : "";
+    const sorted = sort
+      ? sorts.find(([value]) => sortValue(value) === sort)
+      : backpacks && part
+        ? WEIGHT_ASC
+        : undefined;
     count.textContent = `${part}${total}${sorted ? ` · ${sorted[1]}` : ""}${LARGE ? pageStatus : ""}`;
     showAll.hidden = ![p.hide, ...p.vhide].some((hidden) => hidden.includes(true));
     if (instead) instead.hidden = target?.hidden !== true;
@@ -312,6 +343,11 @@ export function initDirectory(doc: Document): void {
   let addGroups: (() => void) | undefined;
   /** Fills the panel: a fieldset of pills per key, then the sort. Returns what brings it up to date. */
   const build = (): (() => void) => {
+    // Transfer the no-script bookmark targets to the controls as the panel is built.
+    if (count.id === "cj-sort") {
+      count.removeAttribute("id");
+      count.parentElement?.removeAttribute("id");
+    }
     const groupOf = (key: Key) => {
       const letter = key.charAt(0);
       const stored = rows.flatMap((row) => row.versions.flatMap((version) => version.tokens.split(" ")));
@@ -323,6 +359,7 @@ export function initDirectory(doc: Document): void {
       ]);
       const box = key === "volume" ? volumeBox : doc.createElement("fieldset");
       box.className = "control-group";
+      if (backpacks && (key === "maker" || key === "fabric")) box.id = `cj-filter-${key}`;
       if (key !== "volume") {
         const legend = doc.createElement("legend");
         legend.textContent = LEGENDS[key];
@@ -380,9 +417,8 @@ export function initDirectory(doc: Document): void {
         !(backpacks && (value === "gpl-asc" || panel.hasAttribute("data-priced")))
       )
         continue;
-      // The directory's default order and its explicit maker sort share an option.
       const option = doc.createElement("option");
-      option.value = value === "" && (backpacks || linked.sort === "maker-asc") ? "maker-asc" : value;
+      option.value = sortValue(value);
       option.textContent = text;
       select.append(option);
     }
@@ -547,5 +583,22 @@ export function initDirectory(doc: Document): void {
         update();
       });
     }
+  }
+
+  if (backpacks) {
+    // Old bookmarks can arrive before the panel and its fields exist. Leave shared choices pending until Apply.
+    const followField = () => {
+      const id = view.location.hash.slice(1);
+      if (id !== "cj-filter-maker" && id !== "cj-filter-fabric" && id !== "cj-sort") return;
+      if (openButton.classList.contains("off")) {
+        applyButton.scrollIntoView();
+        return;
+      }
+      setOpen(true);
+      const field = doc.getElementById(id);
+      (field && !field.hidden ? field : openButton).scrollIntoView();
+    };
+    followField();
+    view.addEventListener("hashchange", followField);
   }
 }

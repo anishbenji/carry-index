@@ -42,7 +42,7 @@ function shortAddresses(root: string): string[] {
 function pageCoverage(manifest: readonly ManifestEntry[], report: unknown): string[] {
   const problems: string[] = [];
   const pages = manifest.filter((entry) => entry.path.endsWith(".html"));
-  if (!pages.some((entry) => entry.path === "uhmwpe-backpacks.html")) problems.push("no listing page");
+  if (!pages.some((entry) => entry.path === "backpacks/uhmwpe.html")) problems.push("no listing page");
   if (!pages.some((entry) => entry.path.startsWith("bags/"))) problems.push("no bag page");
   const outputs = (report as { outputs?: { path: string; sha256: string }[] } | null)?.outputs ?? [];
   const listed = new Map(outputs.map((output) => [output.path, output.sha256]));
@@ -58,7 +58,7 @@ describe("the positive control's precondition (owner decision #22)", () => {
   const sha = (c: string) => c.repeat(64);
   const entry = (path: string, sha256: string): ManifestEntry => ({ path, size: 1, sha256 });
   const manifest = [
-    entry("uhmwpe-backpacks.html", sha("a")),
+    entry("backpacks/uhmwpe.html", sha("a")),
     entry("bags/x.html", sha("b")),
     entry("404.html", sha("c")),
   ];

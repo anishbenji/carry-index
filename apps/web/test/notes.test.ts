@@ -487,7 +487,7 @@ describe("checkLinks", () => {
   const { articles } = loadContent(contentDir());
 
   it("accepts links to known pages and anchors, including sources", () => {
-    expect(() => checkLinks(articles, ["/uhmwpe-backpacks", "/bags/example-pack-30l"])).not.toThrow();
+    expect(() => checkLinks(articles, ["/backpacks/uhmwpe", "/bags/example-pack-30l"])).not.toThrow();
   });
 
   it("refuses a link to the hub's sources on the hub itself, where they are not listed", () => {
@@ -742,12 +742,12 @@ describe("contentPages: the bags each fabric note lists (D115)", () => {
 
 describe("crawlerFiles", () => {
   it("lists every page but the 404 page in sitemap.xml, at absolute URLs, and points robots.txt to it", () => {
-    const files = crawlerFiles(["uhmwpe-backpacks.html", "bags/a-b.html", "fabrics/ultra.html", "404.html"]);
+    const files = crawlerFiles(["backpacks/uhmwpe.html", "bags/a-b.html", "fabrics/ultra.html", "404.html"]);
     expect(files.get("sitemap.xml")).toBe(
       [
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-        "<url><loc>https://carryjournal.com/uhmwpe-backpacks</loc></url>",
+        "<url><loc>https://carryjournal.com/backpacks/uhmwpe</loc></url>",
         "<url><loc>https://carryjournal.com/bags/a-b</loc></url>",
         "<url><loc>https://carryjournal.com/fabrics/ultra</loc></url>",
         "</urlset>",
@@ -771,14 +771,14 @@ describe("crawlerFiles", () => {
 
   it("adds lastmod to exactly the pages given a date", () => {
     const files = crawlerFiles(
-      ["uhmwpe-backpacks.html", "bags/a-b.html", "fabrics/ultra.html", "404.html"],
+      ["backpacks/uhmwpe.html", "bags/a-b.html", "fabrics/ultra.html", "404.html"],
       new Map([
-        ["uhmwpe-backpacks.html", "2000-01-02"],
+        ["backpacks/uhmwpe.html", "2000-01-02"],
         ["fabrics/ultra.html", "2000-03-04"],
       ]),
     );
     expect(files.get("sitemap.xml")?.split("\n").slice(2, -2)).toEqual([
-      "<url><loc>https://carryjournal.com/uhmwpe-backpacks</loc><lastmod>2000-01-02</lastmod></url>",
+      "<url><loc>https://carryjournal.com/backpacks/uhmwpe</loc><lastmod>2000-01-02</lastmod></url>",
       "<url><loc>https://carryjournal.com/bags/a-b</loc></url>",
       "<url><loc>https://carryjournal.com/fabrics/ultra</loc><lastmod>2000-03-04</lastmod></url>",
     ]);
@@ -795,7 +795,7 @@ describe("crawlerFiles", () => {
   });
 
   it("writes .well-known/security.txt (RFC 9116) with its fields in order, both contacts in order of preference and the fixed Expires date", () => {
-    expect(crawlerFiles(["uhmwpe-backpacks.html"]).get(".well-known/security.txt")).toBe(
+    expect(crawlerFiles(["backpacks/uhmwpe.html"]).get(".well-known/security.txt")).toBe(
       [
         "Contact: https://github.com/anishbenji/carry-index/security/advisories/new",
         "Contact: mailto:hello@carryjournal.com",
@@ -830,12 +830,12 @@ describe("crawlerFiles", () => {
       new Date(expires),
       Number.NaN,
     ]) {
-      expect(() => crawlerFiles(["uhmwpe-backpacks.html"], new Map(), now), String(now)).toThrow(
+      expect(() => crawlerFiles(["backpacks/uhmwpe.html"], new Map(), now), String(now)).toThrow(
         /security\.txt.*SECURITY_TXT_EXPIRES/,
       );
     }
     for (const now of [expires - 60 * day, expires - 61 * day, new Date(expires - 61 * day)]) {
-      expect(crawlerFiles(["uhmwpe-backpacks.html"], new Map(), now).get(".well-known/security.txt")).toContain(
+      expect(crawlerFiles(["backpacks/uhmwpe.html"], new Map(), now).get(".well-known/security.txt")).toContain(
         `Expires: ${SECURITY_TXT_EXPIRES}\n`,
       );
     }
@@ -844,21 +844,20 @@ describe("crawlerFiles", () => {
   it("writes the same bytes whatever the clock reads, as long as Expires is far enough ahead", () => {
     const expires = Date.parse(SECURITY_TXT_EXPIRES);
     const day = 86_400_000;
-    expect(crawlerFiles(["uhmwpe-backpacks.html"], new Map(), expires - 61 * day)).toEqual(
-      crawlerFiles(["uhmwpe-backpacks.html"], new Map(), expires - 300 * day),
+    expect(crawlerFiles(["backpacks/uhmwpe.html"], new Map(), expires - 61 * day)).toEqual(
+      crawlerFiles(["backpacks/uhmwpe.html"], new Map(), expires - 300 * day),
     );
   });
 });
 
 describe("pageDates", () => {
-  it("dates both UHMWPE listings from the section and each note from its research note, and no other page", () => {
+  it("dates the UHMWPE listing from the section and each note from its research note, and no other page", () => {
     const note = noteFromMarkdown("/fabrics/example", NOTE);
     const article = articleFromMarkdown(sheet, ARTICLE, note);
     const hub = SHEETS[0];
     if (!hub) throw new Error("no hub sheet");
     const dates = pageDates(CATALOGUE, [{ ...article, sheet: hub, updated: "3 Feb 2000" }, article]);
     expect([...dates]).toEqual([
-      ["uhmwpe-backpacks.html", CATALOGUE.section.updated],
       ["backpacks/uhmwpe.html", CATALOGUE.section.updated],
       ["fabrics.html", "2000-02-03"],
       ["fabrics/ultra.html", "2000-01-01"],
@@ -870,10 +869,7 @@ describe("pageDates", () => {
     expect([...pageDates(stub, [])]).toEqual([]);
   });
 
-  it("dates the listings alone in a build without notes", () => {
-    expect([...pageDates(CATALOGUE, [])]).toEqual([
-      ["uhmwpe-backpacks.html", CATALOGUE.section.updated],
-      ["backpacks/uhmwpe.html", CATALOGUE.section.updated],
-    ]);
+  it("dates the listing alone in a build without notes", () => {
+    expect([...pageDates(CATALOGUE, [])]).toEqual([["backpacks/uhmwpe.html", CATALOGUE.section.updated]]);
   });
 });

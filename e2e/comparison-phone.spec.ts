@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { comparisonOf, gotoReady } from "./ready.ts";
 
-for (const path of ["/uhmwpe-backpacks", "/backpacks"]) {
+for (const path of ["/backpacks/uhmwpe", "/backpacks"]) {
   for (const [width, fallback] of [
     [320, false],
     [320, true],

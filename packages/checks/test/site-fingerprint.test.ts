@@ -34,7 +34,7 @@ function makeSite(overrides: Readonly<Record<string, string | null>> = {}): stri
     "index.html": "<!doctype html><title>Home</title>",
     "fabrics/ultra.html": "<!doctype html><title>ULTRA</title>",
     _headers: "/*\n  X-Content-Type-Options: nosniff\n",
-    _redirects: "/ /uhmwpe-backpacks 302\n",
+    _redirects: "/ /backpacks/uhmwpe 302\n",
     "robots.txt": "User-agent: *\nAllow: /\n",
     ...overrides,
   };
@@ -103,7 +103,7 @@ describe("the sealed site's fingerprint", () => {
       { label: "added page", dir: makeSite({ "about.html": "<!doctype html><title>About</title>" }) },
       { label: "removed page", dir: makeSite({ "fabrics/ultra.html": null }) },
       { label: "_headers", dir: makeSite({ _headers: "/*\n  X-Frame-Options: DENY\n" }) },
-      { label: "_redirects", dir: makeSite({ _redirects: "/ /uhmwpe-backpacks 301\n" }) },
+      { label: "_redirects", dir: makeSite({ _redirects: "/ /backpacks/uhmwpe 301\n" }) },
       { label: "robots.txt", dir: makeSite({ "robots.txt": "User-agent: *\nDisallow: /\n" }) },
       { label: "serving config", dir: makeSite(), worker: { ...PUBLIC_SITE, compatibility_date: "2026-12-01" } },
       { label: "workers_dev", dir: makeSite(), worker: { ...PUBLIC_SITE, workers_dev: false } },
@@ -153,7 +153,7 @@ describe("siteSnapshot, serialization, parsing and header normalization", () => 
     if (!result.ok) return;
     expect(result.snapshot.config).toBe(emitConfig(PUBLIC_SITE));
     expect(result.snapshot.headers).toBe(CSP_HEADERS);
-    expect(result.snapshot.redirects).toBe("/ /uhmwpe-backpacks 302\n");
+    expect(result.snapshot.redirects).toBe("/ /backpacks/uhmwpe 302\n");
     expect([...result.snapshot.files.keys()]).toEqual(["fabrics/ultra.html", "index.html", "robots.txt"]);
     for (const hash of result.snapshot.files.values()) expect(hash).toMatch(/^[0-9a-f]{64}$/);
 

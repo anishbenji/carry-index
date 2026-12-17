@@ -57,12 +57,12 @@ describe("redirectProblems", () => {
   });
 
   test.each([
-    ["today's rule", "/ /uhmwpe-backpacks 302\n"],
+    ["a home redirect", "/ /backpacks/uhmwpe 302\n"],
     ["a target with a query and fragment", "/old /about?x=1#y 301\n"],
     ["comments, blank lines and CRLF", "# moved\r\n\r\n/old\t/about  301 # why\r\n"],
     ["an empty file", ""],
   ])("accepts %s", (_, text) => {
-    expect(redirectProblems(text, [...FILES, "uhmwpe-backpacks.html"])).toEqual([]);
+    expect(redirectProblems(text, [...FILES, "backpacks/uhmwpe.html"])).toEqual([]);
   });
 });
 

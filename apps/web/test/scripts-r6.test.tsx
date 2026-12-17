@@ -1,6 +1,8 @@
 import { render } from "@solidjs/web";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ListingPage } from "../src/pages.tsx";
+import { BackpacksPage } from "../src/BackpacksPage.tsx";
+import { metricNums } from "../src/scripts/comparison-marks-dom.ts";
+
 import { applyUnits, ISLAND_RELOAD_KEY, initListingControls } from "../src/scripts/controls-dom.ts";
 import { initListing } from "../src/scripts/listing-dom.ts";
 import type { StorageLike } from "../src/scripts/prefs.ts";
@@ -21,8 +23,7 @@ function memoryStorage(initial: Record<string, string> = {}): StorageLike & { da
 }
 
 const LISTING_HTML = `<!DOCTYPE html><html><body>
-  <section data-controls="listing" hidden><select data-sort-select><option value="weight-asc">Lightest</option></select></section>
-  <table data-sortable><thead><tr><th data-sort-key="weight">Weight</th></tr></thead>
+  <table data-sortable><thead><tr><th data-sort-key="weight"><button data-controls="listing" hidden>Weight</button></th></tr></thead>
   <tbody><tr data-model="a"><td data-sort-value="500">500 g</td></tr></tbody></table>
 </body></html>`;
 
@@ -42,7 +43,7 @@ describe("a listing island chunk that fails to load (a deploy replaced it)", () 
       reload,
       loadListing: () => Promise.reject(new Error("chunk gone")),
     });
-    doc.querySelector("select")?.dispatchEvent(new Event("focusin", { bubbles: true }));
+    doc.querySelector("button")?.dispatchEvent(new Event("focusin", { bubbles: true }));
     await flush();
     expect(reload).toHaveBeenCalledTimes(1);
     expect(session.data.get(ISLAND_RELOAD_KEY)).toBe("1");
@@ -59,7 +60,7 @@ describe("a listing island chunk that fails to load (a deploy replaced it)", () 
     });
     const controls = doc.querySelector<HTMLElement>('[data-controls="listing"]');
     expect(controls?.hidden).toBe(false);
-    doc.querySelector("select")?.dispatchEvent(new Event("focusin", { bubbles: true }));
+    doc.querySelector("button")?.dispatchEvent(new Event("focusin", { bubbles: true }));
     await flush();
     expect(reload).not.toHaveBeenCalled();
     expect(controls?.hidden).toBe(true);
@@ -73,7 +74,7 @@ describe("a listing island chunk that fails to load (a deploy replaced it)", () 
       session,
       loadListing: async () => ({ initListing: vi.fn() }),
     });
-    doc.querySelector("select")?.dispatchEvent(new Event("focusin", { bubbles: true }));
+    doc.querySelector("button")?.dispatchEvent(new Event("focusin", { bubbles: true }));
     await flush();
     expect(session.data.has(ISLAND_RELOAD_KEY)).toBe(false);
   });
@@ -87,7 +88,7 @@ describe("a listing island chunk that fails to load (a deploy replaced it)", () 
       reload,
       loadListing: () => Promise.reject(new Error("chunk gone")),
     });
-    doc.querySelector("select")?.dispatchEvent(new Event("focusin", { bubbles: true }));
+    doc.querySelector("button")?.dispatchEvent(new Event("focusin", { bubbles: true }));
     await flush();
     expect(reload).not.toHaveBeenCalled();
     expect(doc.querySelector<HTMLElement>('[data-controls="listing"]')?.hidden).toBe(true);
@@ -104,22 +105,15 @@ describe("sorting by weight per volume in imperial", () => {
   it("sorts litres per pound in the shown direction, and keeps the rows in place when the units switch", async () => {
     const doc = document.implementation.createHTMLDocument("listing");
     dispose = render(
-      () => (
-        <ListingPage
-          models={CATALOGUE.models}
-          section={CATALOGUE.section}
-          references={CATALOGUE.references}
-          drawings={{}}
-        />
-      ),
+      () => <BackpacksPage uhmwpe models={CATALOGUE.models} references={CATALOGUE.references} drawings={{}} />,
       doc.body,
     );
     initListing(doc);
     const rates = () =>
-      [...doc.querySelectorAll("#table tbody td:nth-child(5)")].map((cell) => [
-        Number(cell.getAttribute("data-sort-value")),
-        Number(cell.getAttribute("data-sort-max") ?? cell.getAttribute("data-sort-value")),
-      ]);
+      [...doc.querySelectorAll("#table tbody td:nth-child(5)")].map((cell) => {
+        const nums = metricNums(cell).map(Number);
+        return [nums[0], nums.at(-1)];
+      });
     const head = doc.querySelector<HTMLElement>('#table th[data-sort-key="gpl"]');
     const status = doc.querySelector("[data-table-status]");
 

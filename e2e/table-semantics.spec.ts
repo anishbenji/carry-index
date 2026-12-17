@@ -2,10 +2,10 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { gotoReady } from "./ready.ts";
 
-const LISTING = "/uhmwpe-backpacks";
+const LISTING = "/backpacks/uhmwpe";
 const COMPARE = "/fabrics/compare";
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa", "best-practice"];
-const READY = "[data-controls='listing'][data-ready]";
+const READY = "[data-facets][data-ready]";
 
 const sortStates = (page: import("@playwright/test").Page) =>
   page
@@ -18,6 +18,8 @@ test("the comparison table's sort buttons are there before the island loads, and
   const requested: string[] = [];
   page.on("request", (request) => requested.push(new URL(request.url()).pathname));
   await page.goto(LISTING, { waitUntil: "load" });
+  const count = await page.locator("[data-count]").textContent();
+  if (!count) throw new Error("Missing backpack count");
   const table = page.locator("#table table");
   const model = table.getByRole("button", { name: "Model", exact: true });
   await expect(model).toBeVisible();
@@ -31,7 +33,7 @@ test("the comparison table's sort buttons are there before the island loads, and
   await page.keyboard.press("Enter");
   await expect(page.locator("#table [data-table-status]")).toHaveText("Sorted by Model, ascending.");
   expect(await sortStates(page)).toEqual([["name", "ascending"]]);
-  await expect(page.locator("[data-listing-status]")).toHaveText("");
+  await expect(page.locator("[data-count]")).toHaveText(count);
   const rows = table.locator("tbody th[scope='row']");
   const names = await rows.locator("a").allTextContents();
   expect(names.length).toBeGreaterThan(1);
@@ -111,12 +113,15 @@ test("a blocked controls script leaves the headers as plain text, not dead butto
 
 test("loading the island says nothing; choosing a sort does", { tag: "@once" }, async ({ page }) => {
   await gotoReady(page, LISTING);
-  const sort = page.locator("[data-sort-select]");
+  await page.locator("[data-facets-open]").click();
+  const sort = page.locator("#cj-sort");
   await sort.focus();
   await expect(page.locator(READY).first()).toBeAttached();
-  await expect(page.locator("[data-listing-status]")).toHaveText("");
+  await expect(page.locator("[role=status][data-count]")).toHaveText(
+    `${await page.locator(".cards > li").count()} backpacks`,
+  );
   await sort.selectOption("weight-desc");
-  await expect(page.locator("[data-listing-status]")).toContainText("heaviest first.");
+  await expect(page.locator("[role=status][data-count]")).toContainText("Weight: heaviest first");
   await expect(page.locator("#table [data-table-status]")).toHaveText("");
 });
 

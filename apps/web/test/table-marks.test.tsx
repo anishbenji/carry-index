@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
-import { ListingPage } from "../src/pages.tsx";
+import { BackpacksPage } from "../src/BackpacksPage.tsx";
+
 import { CATALOGUE } from "./fixtures.ts";
 
 const APP = resolve(import.meta.dirname, "..");
@@ -14,14 +15,7 @@ function withListing(check: (root: HTMLElement) => void): void {
   const root = document.createElement("div");
   document.body.append(root);
   const dispose = render(
-    () => (
-      <ListingPage
-        models={CATALOGUE.models}
-        section={CATALOGUE.section}
-        references={CATALOGUE.references}
-        drawings={{}}
-      />
-    ),
+    () => <BackpacksPage uhmwpe models={CATALOGUE.models} references={CATALOGUE.references} drawings={{}} />,
     root,
   );
   try {

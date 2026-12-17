@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 // Disable font hinting so Linux headless Chromium wraps text at subpixel widths like macOS/phones.
 test.use({ launchOptions: { args: ["--font-render-hinting=none"] } });
 
-const LISTING = "/uhmwpe-backpacks";
+const LISTING = "/backpacks/uhmwpe";
 const ABOUT = "/about";
 
 declare global {
@@ -34,7 +34,7 @@ async function place(page: Page): Promise<{ id: string; top: number; y: number }
   return kept;
 }
 
-async function open(page: Page, width: number, height = width < 700 ? 780 : 900): Promise<void> {
+async function open(page: Page, width: number, height = width < 700 ? 780 : 900, path = LISTING): Promise<void> {
   await page.setViewportSize({ width, height });
   await page.goto(ABOUT, { waitUntil: "load" });
   await page.evaluate(() => document.fonts.load("400 16px Archivo"));
@@ -88,7 +88,7 @@ async function open(page: Page, width: number, height = width < 700 ? 780 : 900)
     }).observe(document, { subtree: true, attributes: true, attributeFilter: ["hidden"] });
   });
   const ran = controlsRun(page);
-  await page.goto(LISTING, { waitUntil: "load" });
+  await page.goto(path, { waitUntil: "load" });
   await ran;
 }
 
@@ -163,13 +163,15 @@ const ways = {
     await frames(page, "after resize");
   },
   "a filter": async (page: Page) => {
-    await page.locator("[data-filter-class]").first().click();
+    await page.locator("[data-facets-open]").click();
+    await page.getByRole("button", { name: /^Ultralight \(/ }).click();
     await expect(page.locator("#packs .card[hidden]").first()).toBeAttached();
     await readTo(page, 3);
   },
   "a sort": async (page: Page) => {
     const first = await page.locator("#packs .card").first().getAttribute("id");
-    await page.locator("[data-sort-select]").selectOption("weight-desc");
+    await page.locator("[data-facets-open]").click();
+    await page.locator("#cj-sort").selectOption("weight-desc");
     await expect(page.locator("#packs .card").first()).not.toHaveAttribute("id", first ?? "");
     await readTo(page, 8);
   },

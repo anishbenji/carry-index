@@ -2,7 +2,7 @@ import type { APIRequestContext, Page, Response } from "@playwright/test";
 import { expect } from "@playwright/test";
 import { backpackFallbacks, MAX_ON_PAGE } from "../apps/web/src/routes.ts";
 
-const LISTING = "/uhmwpe-backpacks";
+const LISTING = "/backpacks/uhmwpe";
 
 export async function gotoReady(page: Page, path: string): Promise<Response | null> {
   const response = await page.goto(path);

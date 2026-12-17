@@ -151,7 +151,7 @@ const switchBuilds = (html: string): number =>
 
 /** The listing chart's viewBox width and height, as `width/height`. */
 function chartViewBox(html: string): string {
-  const [, width, height] = html.match(/<svg viewBox="0 0 (\d+) (\d+)"[^>]*class="chart"/) ?? [];
+  const [, width, height] = html.match(/<svg viewBox="0 0 (\d+) (\d+)"[^>]*class="chart bc uc"/) ?? [];
   return `${width}/${height}`;
 }
 
@@ -176,7 +176,7 @@ function realCatalogue(): PublicCatalogue {
   return JSON.parse(exported) as PublicCatalogue;
 }
 
-// The pages that share the listing sheet (ADR-0056): /uhmwpe-backpacks, and /backpacks/uhmwpe while its cards fit its
+// The pages that share the listing sheet (ADR-0056): /backpacks/uhmwpe while its cards fit its
 // HTML. /backpacks shares it only while it lists no other bag and fits; otherwise it takes its own sheet. Worked out
 // from catalogue membership, not from the build's own helpers.
 function sharedSheet(catalogue: PublicCatalogue) {
@@ -184,7 +184,7 @@ function sharedSheet(catalogue: PublicCatalogue) {
   const uhmwpe = backpacks
     .map((model) => ({ ...model, builds: model.builds.filter((build) => build.fabric === "uhmwpe") }))
     .filter((model) => model.builds.length > 0);
-  const placed = new Map(catalogue.listing.map((model) => [model.slug, model]));
+  const placed = new Map<string, PublicModel>();
   if (uhmwpe.length <= CARDS_IN_HTML)
     for (const model of uhmwpe) if (!placed.has(model.slug)) placed.set(model.slug, model);
   const backpacksOwn = backpacks.length > CARDS_IN_HTML || backpacks.some((model) => !placed.has(model.slug));
@@ -335,7 +335,7 @@ type Parse = (file: string) => ReturnType<InstanceType<Window["DOMParser"]>["par
 function checkListings(
   parse: Parse,
   sources: ReadonlyMap<string, string>,
-  { models, listing }: Pick<PublicCatalogue, "models" | "listing">,
+  { models }: Pick<PublicCatalogue, "models">,
 ): number {
   const byName = (a: string, b: string) => a.localeCompare(b);
   let laterVersions = 0;
@@ -359,18 +359,25 @@ function checkListings(
   };
   for (const [file, bags] of [
     ["backpacks.html", models.filter((model) => model.category === "backpack")],
-    ["uhmwpe-backpacks.html", listing],
+    [
+      "backpacks/uhmwpe.html",
+      models
+        .filter((m) => m.category === "backpack")
+        .map((m) => ({ ...m, builds: m.builds.filter((b) => b.fabric === "uhmwpe") }))
+        .filter((m) => m.builds.length > 0),
+    ],
   ] as const) {
     const doc = parse(file);
     const expected = bags.map((m) => m.slug).sort(byName);
     const builds = (id: string) => bags.find((model) => id === `bag-${model.slug}`)?.builds.length ?? -1;
-    // Past one page, /backpacks keeps its table on /backpacks/compare and its full cards on numbered pages.
-    if (file === "backpacks.html" && bags.length > MAX_ON_PAGE) {
-      const table = parse("backpacks/compare.html").querySelectorAll("#table tbody tr");
+    // Past one page, each list keeps its table on its own /compare page and its full cards on numbered pages.
+    if (bags.length > MAX_ON_PAGE) {
+      const base = file.slice(0, -5);
+      const table = parse(`${base}/compare.html`).querySelectorAll("#table tbody tr");
       const rows = [...table].map((el) => el.getAttribute("data-model") ?? "");
-      expect(rows.sort(byName), "backpacks/compare.html #table tbody tr").toEqual(expected);
+      expect(rows.sort(byName), `${base}/compare.html #table tbody tr`).toEqual(expected);
       const pages = Array.from({ length: Math.ceil(bags.length / CARDS_IN_HTML) }, (_, i) => {
-        const page = i === 0 ? file : `backpacks/page/${i + 1}.html`;
+        const page = i === 0 ? file : `${base}/page/${i + 1}.html`;
         const html = parse(page);
         return {
           page,
@@ -452,15 +459,18 @@ describe("staticSite", () => {
   }, 30_000);
 
   it("emits the pages, _headers and _redirects for a stylesheet-only bundle (positive control)", async () => {
-    const { emitted, generate } = await started();
+    const { emitted, sources, generate } = await started();
     const bundle: Bundle = { [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } };
     generate(bundle);
     expect(Object.keys(bundle)).toEqual([]);
     expect(emitted).toContain("index.html");
-    expect(emitted).toContain("uhmwpe-backpacks.html");
+    expect(emitted).toContain("backpacks/uhmwpe.html");
     expect(emitted).toContain("404.html");
     expect(emitted).toContain("_headers");
     expect(emitted).toContain("_redirects");
+    expect(sources.get("_redirects")?.split("\n")).toEqual(
+      expect.arrayContaining(["/uhmwpe-backpacks /backpacks/uhmwpe 301", "/uhmwpe-backpacks/ /backpacks/uhmwpe 301"]),
+    );
     for (const file of ["fabrics.html", "fabrics/ultra.html", "fabrics/compare.html", "glossary.html", "about.html"]) {
       expect(emitted).toContain(file);
     }
@@ -473,7 +483,7 @@ describe("staticSite", () => {
   it("emits one page per exported bag, a card and table row per backpack, with its versions", async () => {
     const { emitted, sources, generate } = await started();
     generate({ [sheet.fileName]: sheet });
-    const { models, listing } = realCatalogue();
+    const { models } = realCatalogue();
     const byName = (a: string, b: string) => a.localeCompare(b);
     const slugs = models.map((m) => m.slug).sort(byName);
     expect(emitted.filter((file) => file.startsWith("bags/")).sort(byName)).toEqual(
@@ -483,7 +493,7 @@ describe("staticSite", () => {
     const win = new Window();
     try {
       const parse = (file: string) => new win.DOMParser().parseFromString(sources.get(file) ?? "", "text/html");
-      checkListings(parse, sources, { models, listing });
+      checkListings(parse, sources, { models });
       for (const { slug, builds } of models) {
         const doc = parse(`bags/${slug}.html`);
         const versions = [...doc.querySelectorAll("tr[id^='v-']")].map((row) => row.id).sort(byName);
@@ -670,7 +680,7 @@ describe("staticSite", () => {
           }
         }
       }
-      const listing = parse("uhmwpe-backpacks.html");
+      const listing = parse("backpacks/uhmwpe.html");
       for (const model of catalogue.listing) {
         const card = listing.querySelector(`#packs #bag-${model.slug}`);
         if (!card) throw new Error(`Missing listing card for ${model.slug}`);
@@ -704,10 +714,10 @@ describe("staticSite", () => {
     const { sources, generate } = await started();
     generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
     const pages = [...sources.keys()].filter((file) => file.endsWith(".html"));
-    for (const page of ["uhmwpe-backpacks.html", "about.html", "fabrics/graflyte.html", "fabrics/x-pac.html"]) {
+    for (const page of ["backpacks/uhmwpe.html", "about.html", "fabrics/graflyte.html", "fabrics/x-pac.html"]) {
       expect(pages).toContain(page);
     }
-    expect((sources.get("uhmwpe-backpacks.html") ?? "").includes('<p class="thin">'), "the listing's subtitle").toBe(
+    expect((sources.get("backpacks/uhmwpe.html") ?? "").includes('<p class="thin">'), "the listing's subtitle").toBe(
       true,
     );
     const failing = pages.filter((page) => hasProcessVoice(sources.get(page) ?? "")).length;
@@ -839,7 +849,7 @@ describe("staticSite", () => {
   it("puts every fabric grade a listing card links to a fabric note in one of the listing's family cards (D-12)", async () => {
     const { sources, generate } = await started();
     generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
-    const linked = new Set(fabricLinks(sources.get("uhmwpe-backpacks.html") ?? ""));
+    const linked = new Set(fabricLinks(sources.get("backpacks/uhmwpe.html") ?? ""));
     expect(linked.size).toBeGreaterThan(0);
     const covered = new Set<string>(FAMILIES.flatMap((f) => f.styles));
     // Assert a count with a fixed message so failures never print grade text to public CI logs.
@@ -887,7 +897,7 @@ describe("staticSite", () => {
     const sourceList = links(within(sources.get("fabrics/x-pac.html") ?? "", '<ol class="srclist">', "</ol>"));
     expect(sourceList.length).toBeGreaterThan(0);
     expect(sourceList.some(cited)).toBe(false);
-    const listing = sources.get("uhmwpe-backpacks.html") ?? "";
+    const listing = sources.get("backpacks/uhmwpe.html") ?? "";
     const refLinks = listing
       .split('<ul class="refs"')
       .slice(1)
@@ -916,12 +926,17 @@ describe("staticSite", () => {
   it("lists the exported makers in order, each model under every maker it has, and counts no makers or brands (F-8)", async () => {
     const { emitted, sources, generate } = await started();
     generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
-    const listing = sources.get("uhmwpe-backpacks.html") ?? "";
+    const listing = sources.get("backpacks/uhmwpe.html") ?? "";
     const makersList = /<h3>Makers<\/h3>\s*<ul[^>]*>(.*?)<\/ul>/s.exec(listing)?.[1] ?? "";
     const makers = [...makersList.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map((m) => [m[2], m[1]]);
     // Assert booleans with fixed messages so failures never print built page text to public CI logs.
     const catalogue = realCatalogue();
-    const expectedMakers = catalogue.references.makers;
+    const listedMakers = new Set(
+      catalogue.models
+        .filter((m) => m.category === "backpack" && m.builds.some((b) => b.fabric === "uhmwpe"))
+        .flatMap((m) => [m.brand, m.collab]),
+    );
+    const expectedMakers = catalogue.references.makers.filter((m) => listedMakers.has(m.name));
     expect(
       makers.length === expectedMakers.length &&
         makers.every(
@@ -953,7 +968,7 @@ describe("staticSite", () => {
       bySource.close();
     }
     const cataloguePages = emitted.filter((f) =>
-      /^(?:uhmwpe-backpacks|about|sources|404|bags\/[a-z0-9-]+)\.html$/.test(f),
+      /^(?:backpacks\/uhmwpe|about|sources|404|bags\/[a-z0-9-]+)\.html$/.test(f),
     );
     expect(cataloguePages.length).toBeGreaterThan(10);
     for (const file of cataloguePages) {
@@ -990,7 +1005,7 @@ describe("staticSite", () => {
       new Set([controls, bagControls, listingControls, "assets/listing-AbCdEfGh.js"]),
     );
     for (const [page, expected] of [
-      ["uhmwpe-backpacks.html", listing],
+      ["backpacks/uhmwpe.html", listing],
       ["index.html", full],
       ["404.html", theme],
     ] as const) {
@@ -1040,7 +1055,7 @@ describe("staticSite", () => {
       expect(snippet(html), file).toBe(
         // A long list's compare page holds its sortable table. Up to MAX_ON_PAGE bags its page 2 is plain cards for a
         // page without scripts; past that each numbered page is a list of its own.
-        ["uhmwpe-backpacks.html", "backpacks.html", "backpacks/uhmwpe.html"].includes(file) ||
+        ["backpacks.html", "backpacks/uhmwpe.html"].includes(file) ||
           fallback?.[2] === "compare" ||
           (fallback !== null && numbered(fallback[1] ?? ""))
           ? listing
@@ -1052,7 +1067,7 @@ describe("staticSite", () => {
     }
     expect(counts.full).toBeGreaterThan(0);
     expect(counts.theme).toBeGreaterThan(0);
-    expect(snippet(sources.get("uhmwpe-backpacks.html") ?? "")).toBe(listing);
+    expect(snippet(sources.get("backpacks/uhmwpe.html") ?? "")).toBe(listing);
     const bagFile = pages.find(([file]) => file.startsWith("bags/"))?.[0];
     expect(bagFile).toBeDefined();
     expect(snippet(sources.get(bagFile ?? "") ?? "")).toBe(full);
@@ -1075,7 +1090,7 @@ describe("staticSite", () => {
     const bundle: Bundle = { [sheet.fileName]: sheet, [font]: { type: "asset", fileName: font, source: "wOF2" } };
     generate(bundle);
     expect(Object.keys(bundle)).toEqual([font]);
-    for (const page of ["uhmwpe-backpacks.html", "fabrics/ultra.html", "404.html"]) {
+    for (const page of ["backpacks/uhmwpe.html", "fabrics/ultra.html", "404.html"]) {
       expect(sources.get(page), page).toContain("<style>");
       expect(sources.get(page), page).not.toContain("preload");
     }
@@ -1157,7 +1172,7 @@ describe("staticSite", () => {
       names: ["styles-listing.css"],
     };
     generate({ [sheet.fileName]: sheet, [listingSheet.fileName]: listingSheet });
-    const listingHtml = sources.get("uhmwpe-backpacks.html") ?? "";
+    const listingHtml = sources.get("backpacks/uhmwpe.html") ?? "";
     const styleStart = listingHtml.indexOf("<style>") + "<style>".length;
     const inlined = listingHtml.slice(styleStart, listingHtml.indexOf("</style>", styleStart));
     const builds = switchBuilds(listingHtml);
@@ -1188,7 +1203,7 @@ describe("staticSite", () => {
     // Assert counts/booleans with fixed messages so failures never print page text to public CI logs.
     const failing = pages.filter(([, html]) => chartReferenceLabelFindings(html).length > 0).length;
     expect(failing, "built pages with a chart label that shows a converted value").toBe(0);
-    const listing = sources.get("uhmwpe-backpacks.html") ?? "";
+    const listing = sources.get("backpacks/uhmwpe.html") ?? "";
     const halfPound = /(<text class="tick u-i"[^>]*>)\d+\.5\u202flb(<\/text>)/.exec(listing);
     expect(halfPound !== null, "the listing chart has a half-pound tick").toBe(true);
     const off = listing.replace(halfPound?.[0] ?? "", `${halfPound?.[1]}1.3\u202flb${halfPound?.[2]}`);
@@ -1204,8 +1219,8 @@ describe("staticSite", () => {
       names: ["styles-listing.css"],
     };
     generate({ [sheet.fileName]: sheet, [listingSheet.fileName]: listingSheet });
-    const html = sources.get("uhmwpe-backpacks.html") ?? "";
-    const svgStart = html.indexOf('class="chart"');
+    const html = sources.get("backpacks/uhmwpe.html") ?? "";
+    const svgStart = html.indexOf('class="chart bc uc"');
     expect(svgStart).toBeGreaterThan(-1);
     const svg = html.slice(svgStart, html.indexOf("</svg>", svgStart));
     const attr = (attributes: string, name: string) => new RegExp(`\\s${name}="([^"]*)"`).exec(attributes)?.[1] ?? "";
@@ -1325,7 +1340,7 @@ describe("staticSite", () => {
     expect(bagInlined).toBe(`${plainBag}\n${buildSwitchCss(bagBuilds)}`);
     expect(bagInlined).toContain(`.card:has(.bsw input[value="${bagBuilds}"]:checked) .bp[data-bp="${bagBuilds}"]`);
     expect(bagInlined).not.toContain(`[value="${bagBuilds + 1}"]`);
-    const listingHtml = sources.get("uhmwpe-backpacks.html") ?? "";
+    const listingHtml = sources.get("backpacks/uhmwpe.html") ?? "";
     const styleStart = listingHtml.indexOf("<style>") + "<style>".length;
     const listingInlined = listingHtml.slice(styleStart, listingHtml.indexOf("</style>", styleStart));
     const headEnd = expectSharedHead(listingInlined, listingSheet.source, switchBuilds(listingHtml));
@@ -1393,7 +1408,7 @@ describe("staticSite", () => {
         win.close();
       }
     };
-    const listingHtml = sources.get("uhmwpe-backpacks.html") ?? "";
+    const listingHtml = sources.get("backpacks/uhmwpe.html") ?? "";
     const listingGroups = groups(listingHtml);
     expect(listingGroups.map((g) => g.title)).toEqual(["Makers"]);
     const reviewed = raw.listing.filter(
@@ -1456,7 +1471,7 @@ describe("staticSite", () => {
   it("caps listing-card points at three per side with a bag-page link on overflow and no inline source links", async () => {
     const { sources, generate } = await started();
     generate({ [sheet.fileName]: sheet });
-    const html = sources.get("uhmwpe-backpacks.html") ?? "";
+    const html = sources.get("backpacks/uhmwpe.html") ?? "";
     const { listing } = realCatalogue();
     const win = new Window();
     try {
@@ -1569,7 +1584,7 @@ describe("staticSite", () => {
     generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
     const pages = [...sources].filter(([file]) => file.endsWith(".html"));
     expect(pages.some(([file]) => file.startsWith("bags/"))).toBe(true);
-    for (const file of ["uhmwpe-backpacks.html", "about.html", "fabrics/ultra.html"])
+    for (const file of ["backpacks/uhmwpe.html", "about.html", "fabrics/ultra.html"])
       expect(sources.has(file), file).toBe(true);
     const texts = pages.map(([file, html]) => ({ file, text: readerText(html) }));
     const unread = texts.filter((page) => page.text === "").map((page) => page.file);

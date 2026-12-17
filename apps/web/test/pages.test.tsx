@@ -2,15 +2,18 @@ import type { PublicBuild, PublicModel } from "@cj/schema";
 import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
+import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { cardHrefs, largestView } from "../src/Card.tsx";
 import { CHART_SIZE } from "../src/chart.ts";
 import { HomePage, LearnPage } from "../src/HomePage.tsx";
 import { bagReferences, externalHref } from "../src/listing-view.ts";
-import { BagPage, ListingPage, NotFoundPage, navCurrent, SiteLayout } from "../src/pages.tsx";
+import { BagPage, NotFoundPage, navCurrent, SiteLayout } from "../src/pages.tsx";
 import { SkipTarget } from "../src/SkipTarget.tsx";
+import { metricNums } from "../src/scripts/comparison-marks-dom.ts";
 import { initListing } from "../src/scripts/listing-dom.ts";
 import { listingRanks } from "../src/view.ts";
 import { CATALOGUE, FROM_CATALOGUE } from "./fixtures.ts";
+import { allFamilies, choices, openPanel } from "./pack-panel.ts";
 
 function mount(view: () => JSX.Element): { root: HTMLElement; done: () => void } {
   const root = document.createElement("div");
@@ -155,7 +158,7 @@ describe("LearnPage", () => {
 describe("SiteLayout", () => {
   it("marks the current section in the nav", () => {
     const { root, done } = mount(() => (
-      <SiteLayout current="/uhmwpe-backpacks">
+      <SiteLayout current="/backpacks/uhmwpe">
         <p>content</p>
       </SiteLayout>
     ));
@@ -233,7 +236,7 @@ describe("SiteLayout", () => {
     }
     expect(marked("/about")).toEqual([["/about", "page"]]);
     expect(marked("/sources")).toEqual([["/about", "true"]]);
-    for (const bag of ["/uhmwpe-backpacks", "/backpacks", "/backpacks/uhmwpe", "/totes", "/bags/example-pack-30l"]) {
+    for (const bag of ["/backpacks", "/backpacks/uhmwpe", "/totes", "/bags/example-pack-30l"]) {
       expect(marked(bag), bag).toEqual([["/bags", "true"]]);
     }
     expect(marked(undefined)).toEqual([]);
@@ -299,12 +302,12 @@ const DRAWING = {
   side: { src: "/drawings/expk/sketch/expk-sketch-side.svg", width: 120, height: 400 },
 };
 
-describe("ListingPage", () => {
+describe("UHMWPE backpacks", () => {
   const listing = (models = CATALOGUE.models) =>
     mount(() => (
-      <ListingPage
+      <BackpacksPage
+        uhmwpe
         models={models}
-        section={CATALOGUE.section}
         references={CATALOGUE.references}
         drawings={{ "example-pack-30l": DRAWING }}
       />
@@ -328,13 +331,13 @@ describe("ListingPage", () => {
     }
   });
 
-  it("puts the sections in v29's order, headings in order", () => {
-    const { root, done } = listing();
+  it("puts the sections in listing order, headings in order", () => {
+    const { root, done } = listing(allFamilies);
     try {
       expect([...root.querySelectorAll("h2")].map(text)).toEqual([
-        "Three UHMWPE fabric families",
+        "Specs and reviews",
         "Weight against volume",
-        "Specs, drawings and reviews",
+        "Three UHMWPE fabric families",
         "Full comparison table",
         "About and references",
       ]);
@@ -353,7 +356,7 @@ describe("ListingPage", () => {
     const { root, done } = listing();
     try {
       const list = root.querySelector("ol.cards");
-      expect(list?.getAttribute("data-list")).toBe("builds");
+      expect(list?.getAttribute("data-facet-list")).toBe("backpacks");
       const cards = [...root.querySelectorAll("ol.cards > li")];
       expect(cards.map((li) => text(li.querySelector("h3 a")))).toEqual(["Example Pack 30L", 'Test Bag <20L> & "Co"']);
       expect(cards.map((li) => li.querySelector("h3 a")?.getAttribute("href"))).toEqual([
@@ -370,12 +373,10 @@ describe("ListingPage", () => {
         weightMax: "1234",
         weightG: "812",
         capacityL: "30",
-        maker: "Example Maker",
-        fabric: "UHMWPE",
+        t: "mexample-maker bultralight sdaypack cbackpack_straps chand",
         fabricSort: "ULTRA 200X / ULTRA 400X",
         price: "199",
         gpl: "27.1",
-        class: "ultralight",
       });
       expect([...(first.querySelector(".specs")?.querySelectorAll("dt, dd") ?? [])].map(text)).toEqual([
         "Volume",
@@ -396,6 +397,10 @@ describe("ListingPage", () => {
         "Testland",
         "Price checked",
         "14 Nov 2026",
+      ]);
+      expect([...first.querySelectorAll("[data-vol]")].map((el) => el.getAttribute("data-t"))).toEqual([
+        "fuhmwpe fultra",
+        "fuhmwpe fultra",
       ]);
       expect(first.querySelectorAll(".specs")).toHaveLength(2);
       expect(text(first.querySelector(".bsw legend"))).toBe("2 versions of the Example Pack 30L");
@@ -517,7 +522,9 @@ describe("ListingPage", () => {
           "–",
         ],
       ]);
-      const sortKey = (cell: Element) => cell.getAttribute("data-sort-value") ?? cell.textContent;
+      const sortKey = (cell: Element) =>
+        cell.getAttribute("data-sort-value") ??
+        (cell.classList.contains("num") ? (metricNums(cell)[0] ?? "") : cell.textContent);
       expect(rows.map((tr) => [...tr.children].map(sortKey))).toEqual([
         [
           "Example Pack 30L",
@@ -547,11 +554,18 @@ describe("ListingPage", () => {
       for (const cell of root.querySelectorAll("#table tbody [data-sort-value]")) {
         expect(cell.getAttribute("data-sort-value")).not.toBe(cell.textContent);
       }
-      expect(rows.map((tr) => [...tr.children].map((c) => c.getAttribute("data-sort-max")).filter(Boolean))).toEqual([
-        ["1234", "41.1", "249", "16"],
-        [],
-      ]);
-      expect(rows.map((tr) => tr.getAttribute("data-class"))).toEqual(["ultralight", "structured"]);
+      expect(
+        rows.map((tr) =>
+          [...tr.children]
+            .map(
+              (c) =>
+                c.getAttribute("data-sort-max") ??
+                (c.classList.contains("num") && metricNums(c).length > 1 ? metricNums(c).at(-1) : null),
+            )
+            .filter(Boolean),
+        ),
+      ).toEqual([["1234", "41.1", "249", "16"], []]);
+      expect(rows.map((tr) => text(tr.children[7])?.toLowerCase())).toEqual(["ultralight", "structured"]);
       expect(rows[0]?.querySelector("th a")?.getAttribute("href")).toBe("/bags/example-pack-30l");
     } finally {
       done();
@@ -664,7 +678,7 @@ describe("ListingPage", () => {
       },
     ];
     const { root, done } = mount(() => (
-      <ListingPage models={models} section={CATALOGUE.section} references={CATALOGUE.references} drawings={{}} />
+      <BackpacksPage uhmwpe models={models} references={CATALOGUE.references} drawings={{}} />
     ));
     try {
       const dots = [...root.querySelectorAll("#map svg circle.dot")];
@@ -682,12 +696,7 @@ describe("ListingPage", () => {
     const [first, ...rest] = CATALOGUE.models as [PublicModel, ...PublicModel[]];
     const model = { ...first, slug: "almond-oak-25l-v2", name: "Travel Backpack V2 25L" };
     const listing = mount(() => (
-      <ListingPage
-        models={[model, ...rest]}
-        section={CATALOGUE.section}
-        references={CATALOGUE.references}
-        drawings={{}}
-      />
+      <BackpacksPage uhmwpe models={[model, ...rest]} references={CATALOGUE.references} drawings={{}} />
     ));
     try {
       const { root } = listing;
@@ -824,7 +833,7 @@ describe("ListingPage", () => {
   });
 
   it("lists the makers in the listing references, points to each bag's page for reviews, and gives every list its role (G4)", () => {
-    const { root, done } = listing();
+    const { root, done } = listing(allFamilies);
     try {
       expect([...root.querySelectorAll("#about h3")].map(text)).toEqual(["Makers"]);
       expect([...root.querySelectorAll("#about .about-p")].map(text).filter(Boolean).length).toBeGreaterThan(0);
@@ -955,9 +964,9 @@ describe("BagPage", () => {
       />
     ));
     const listing = mount(() => (
-      <ListingPage
+      <BackpacksPage
+        uhmwpe
         models={CATALOGUE.models}
-        section={CATALOGUE.section}
         references={CATALOGUE.references}
         drawings={{ "example-pack-30l": DRAWING }}
       />
@@ -1006,7 +1015,7 @@ describe("BagPage", () => {
         ["https://www.example.com/products/heavy", "Example Maker on the Example Pack 30L"],
       ]);
       expect(onListing?.querySelectorAll(".reviews a.ext")).toHaveLength(0);
-      expect(onListing?.querySelector(".more a")?.getAttribute("href")).toBe(`/bags/${model.slug}#reviews`);
+      expect(onListing?.querySelector(".reviews .more a")?.getAttribute("href")).toBe(`/bags/${model.slug}#reviews`);
       expect(onBag?.querySelectorAll("#reviews .claims li")).toHaveLength(
         onBag?.querySelectorAll(".claims li").length ?? 0,
       );
@@ -1179,9 +1188,9 @@ describe("body corrections on the drawings", () => {
 
   it("draws a corrected listing view taller by its factor, the side unchanged, and keeps the height line at the published height", () => {
     const { root, done } = mount(() => (
-      <ListingPage
+      <BackpacksPage
+        uhmwpe
         models={CATALOGUE.models}
-        section={CATALOGUE.section}
         references={CATALOGUE.references}
         drawings={{ "example-pack-30l": SCALED }}
       />
@@ -1210,9 +1219,9 @@ describe("body corrections on the drawings", () => {
       ),
     };
     const { root, done } = mount(() => (
-      <ListingPage
+      <BackpacksPage
+        uhmwpe
         models={[partial, ...others]}
-        section={CATALOGUE.section}
         references={CATALOGUE.references}
         drawings={{ "example-pack-30l": SCALED }}
       />
@@ -1234,17 +1243,18 @@ describe("body corrections on the drawings", () => {
 
   it("keeps an uncorrected card's height line at the drawing's height", () => {
     const { root, done } = mount(() => (
-      <ListingPage
+      <BackpacksPage
+        uhmwpe
         models={CATALOGUE.models}
-        section={CATALOGUE.section}
         references={CATALOGUE.references}
         drawings={{ "example-pack-30l": DRAWING }}
       />
     ));
     try {
       const card = root.querySelector("ol.cards > li");
-      expect(card?.querySelector(".dh svg")?.getAttribute("height")).toBe(
-        card?.querySelector(".draw img")?.getAttribute("height"),
+      if (!card) throw new Error("Missing listing card");
+      expect(card.querySelector(".dh svg")?.getAttribute("height")).toBe(
+        card.querySelector(".draw img")?.getAttribute("height"),
       );
     } finally {
       done();
@@ -1289,9 +1299,9 @@ describe("NotFoundPage", () => {
 describe("review round 5", () => {
   it("lazy-loads the listing cards' sketches but not the bag page's, whose largest view on a phone is fetched first (LCP)", () => {
     const listing = mount(() => (
-      <ListingPage
+      <BackpacksPage
+        uhmwpe
         models={CATALOGUE.models}
-        section={CATALOGUE.section}
         references={CATALOGUE.references}
         drawings={{ "example-pack-30l": DRAWING }}
       />
@@ -1399,21 +1409,30 @@ describe("largestView", () => {
     expect(largestView({ front, side: { ...side, scale: 0.9 } })).toBe("front");
   });
 
-  it("renders every maker and fabric filter option in the static HTML, as the island would list them", () => {
+  it("offers every maker and fabric with its pack count when the UHMWPE filter panel opens", () => {
+    const previous = location.href;
+    history.replaceState(null, "", "/backpacks/uhmwpe");
     const { root, done } = mount(() => (
-      <ListingPage
-        models={CATALOGUE.models}
-        section={CATALOGUE.section}
-        references={CATALOGUE.references}
-        drawings={{}}
-      />
+      <BackpacksPage uhmwpe models={CATALOGUE.models} references={CATALOGUE.references} drawings={{}} />
     ));
     try {
-      const values = (sel: string) => [...root.querySelectorAll(`${sel} option`)].map((o) => o.getAttribute("value"));
-      expect(values("[data-filter-maker]")).toEqual(["", "Example Maker", "Second Maker"]);
-      expect(values("[data-filter-fabric]")).toEqual(["", "UHMWPE", "X-Pac"]);
+      openPanel(document);
+      expect(root.querySelector<HTMLDivElement>("#facets")?.hidden).toBe(false);
+      const options = (label: string) => {
+        return choices(root, label).map((button) => [text(button), button.hidden]);
+      };
+      expect(options("Maker")).toEqual([
+        ["Example Maker (1)", false],
+        ["Second Maker (1)", false],
+      ]);
+      expect(options("Fabric")).toEqual([
+        ["UHMWPE (1)", false],
+        ["ULTRA (1)", false],
+        ["X-Pac (1)", false],
+      ]);
     } finally {
       done();
+      history.replaceState(null, "", previous);
     }
   });
 
@@ -1459,7 +1478,7 @@ describe("largestView", () => {
   it("names the one packable build in the chart lede, and gives a range when there are several", () => {
     const lede = (models: typeof CATALOGUE.models): string => {
       const { root, done } = mount(() => (
-        <ListingPage models={models} section={CATALOGUE.section} references={CATALOGUE.references} drawings={{}} />
+        <BackpacksPage uhmwpe models={models} references={CATALOGUE.references} drawings={{}} />
       ));
       try {
         return text(root.querySelector("#map .lede")) ?? "";
@@ -1485,12 +1504,7 @@ describe("largestView", () => {
 
   it("orders a grams-per-litre range low to high in each unit system (litres per pound runs the other way)", () => {
     const { root, done } = mount(() => (
-      <ListingPage
-        models={CATALOGUE.models}
-        section={CATALOGUE.section}
-        references={CATALOGUE.references}
-        drawings={{}}
-      />
+      <BackpacksPage uhmwpe models={CATALOGUE.models} references={CATALOGUE.references} drawings={{}} />
     ));
     try {
       const values = (el: Element | null | undefined) =>
@@ -1512,28 +1526,25 @@ describe("largestView", () => {
 describe("review round 6, listing", () => {
   it("shows the fabric filter and fabric sort only when the cards have more than one fabric", () => {
     const two = mount(() => (
-      <ListingPage
-        models={CATALOGUE.models}
-        section={CATALOGUE.section}
-        references={CATALOGUE.references}
-        drawings={{}}
-      />
+      <BackpacksPage uhmwpe models={CATALOGUE.models} references={CATALOGUE.references} drawings={{}} />
     ));
     try {
-      expect(two.root.querySelector("[data-filter-fabric]")).not.toBeNull();
-      expect(two.root.querySelector('[data-sort-select] option[value="fabric-asc"]')).not.toBeNull();
+      openPanel(document);
+      expect(choices(two.root, "Fabric").filter((b) => !b.hidden)).toHaveLength(3);
+      expect(two.root.querySelector('#cj-sort option[value="fabric-asc"]')).not.toBeNull();
     } finally {
       two.done();
     }
     const uhmwpeOnly = CATALOGUE.models.filter((m) => m.builds.every((b) => b.fabric === "uhmwpe"));
     expect(uhmwpeOnly.length).toBeGreaterThan(0);
     const one = mount(() => (
-      <ListingPage models={uhmwpeOnly} section={CATALOGUE.section} references={CATALOGUE.references} drawings={{}} />
+      <BackpacksPage uhmwpe models={uhmwpeOnly} references={CATALOGUE.references} drawings={{}} />
     ));
     try {
-      expect(one.root.querySelector("[data-filter-fabric]")).toBeNull();
-      expect(one.root.querySelector('[data-sort-select] option[value="fabric-asc"]')).toBeNull();
-      expect(one.root.querySelector("[data-filter-maker]")).not.toBeNull();
+      openPanel(document);
+      expect(choices(one.root, "Fabric").filter((b) => !b.hidden)).toHaveLength(0);
+      expect(one.root.querySelector('#cj-sort option[value="fabric-asc"]')).toBeNull();
+      expect(choices(one.root, "Maker").map(text)).toEqual(["Example Maker (1)"]);
     } finally {
       one.done();
     }
@@ -1541,12 +1552,12 @@ describe("review round 6, listing", () => {
 
   it("renders an empty state, with no ranges, chart, cards or table, when the section lists no builds", () => {
     const { root, done } = mount(() => (
-      <ListingPage models={[]} section={CATALOGUE.section} references={CATALOGUE.references} drawings={{}} />
+      <BackpacksPage uhmwpe models={[]} references={CATALOGUE.references} drawings={{}} />
     ));
     try {
       expect(text(root.querySelector("h1"))).toBe("UHMWPE backpacks");
-      expect(text(root.querySelector(".empty"))).toBe("No backpacks are listed in this section yet.");
-      expect(root.querySelector("#map, #packs, #table, .chip, [data-controls='listing']")).toBeNull();
+      expect(text(root.querySelector("#packs [role=status]"))).toBe("0 backpacks");
+      expect(root.querySelector("#map, #packs .card, #table, .chip, [data-facets]")).toBeNull();
     } finally {
       done();
     }

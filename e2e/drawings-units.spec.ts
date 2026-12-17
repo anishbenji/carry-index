@@ -8,7 +8,7 @@ import { UNITS_KEY } from "../apps/web/src/scripts/prefs.ts";
 import { formatImperial, parseUnit } from "../apps/web/src/scripts/units.ts";
 
 const REPO = fileURLToPath(new URL("../", import.meta.url));
-const LISTING = "/uhmwpe-backpacks";
+const LISTING = "/backpacks/uhmwpe";
 const BAG = "/bags/aer-travel-pack-4-28l";
 const MULTI_BAG = "/bags/ula-dragonfly-30l";
 const COMPACTED_TODAY = new Set([

@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { MENU } from "./journal.ts";
 
-const LISTING = "/uhmwpe-backpacks";
+const LISTING = "/backpacks/uhmwpe";
 
 async function slow4g(page: Page): Promise<void> {
   const cdp = await page.context().newCDPSession(page);
