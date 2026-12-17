@@ -650,6 +650,40 @@ describe("chartLayout, moving overlapping marks apart safely", () => {
     expect(bar && bar.x + bar.width / 2).toBe(layout.geometry.x(22));
   });
 
+  it("leaves a pair in place when moving it apart would cover another build of either bag", () => {
+    const models = bags([
+      [
+        "pack-a",
+        [
+          [21.7, 900],
+          [22, 900],
+        ],
+      ],
+      ["pack-b", [[22, 900]]],
+      ["pack-c", [[30, 1400]]],
+    ]);
+    expect(unmoved(chartLayout(models), models)).toEqual([true, true, true, true]);
+  });
+
+  it("leaves a pair in place where one bag has another build at that volume", () => {
+    // Only pack-a's heavier, bigger build covers pack-b's mark.
+    const models = bags([
+      [
+        "pack-a",
+        [
+          [22, 900, { height: 400, width: 250, depth: 150 }],
+          [22, 1300, { height: 500, width: 330, depth: 230 }],
+        ],
+      ],
+      ["pack-b", [[22, 1300, { height: 450, width: 300, depth: 200 }]]],
+      ["pack-c", [[30, 1500]]],
+    ]);
+    const layout = chartLayout(models);
+    expect(unmoved(layout, models)).toEqual([true, true, true, true]);
+    const bar = layout.bars.find((b) => b.model === "pack-a");
+    expect(bar && bar.x + bar.width / 2).toBe(layout.geometry.x(22));
+  });
+
   it("moves a dot and a square apart only as far as their real shapes need", () => {
     // About 10 units apart in height: the square's corner leaves the dot room to sit nearer than a box's width.
     const models = bags([

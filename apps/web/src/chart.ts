@@ -385,10 +385,10 @@ function clearAcross(a: Mark, b: Mark): number {
   return corner < round ? box + Math.sqrt(round ** 2 - corner ** 2) : 0;
 }
 
-const covers = (a: Mark, b: Mark) => a.model !== b.model && Math.abs(a.x - b.x) < clearAcross(a, b) - 1e-9;
+const covers = (a: Mark, b: Mark) => Math.abs(a.x - b.x) < clearAcross(a, b) - 1e-9;
 
 /**
- * Which side each bag of a pair takes where the owner has decided against the outer size rule (`markShifts`), with the
+ * Which side each bag of a pair takes where the owner has decided against the outer size rule (`markPositions`), with the
  * reason in `note`, which is never shown. A pair whose marks no longer cover each other leaves its entry unused.
  */
 export interface PairSide {
@@ -400,19 +400,14 @@ export interface PairSide {
 export const PAIR_SIDES: readonly PairSide[] = [];
 
 /**
- * How far each bag's marks at one volume move sideways, keyed `model@x` with the x before moving, so that two bags'
- * marks that covered each other both show whole, outline included: half each way, just far enough. A bag's marks at
- * one volume move together, with the range bar between them. The left bag stays left; at one volume a `PAIR_SIDES`
- * entry decides, else the smaller bag by outer size (height x width x depth) goes left, so the chart reads as the bags
- * feel; where a size is missing or both match, the lighter bag goes left, then the slug decides. A pair at the plot's
- * edge moves inward until both marks are inside it. Only a lone pair moves, and only where moving covers no other
- * mark; otherwise the marks keep their places and `placeNames` fans their names out.
+ * Where each mark is drawn across. Two marks that cover each other move apart sideways, half each way, just far enough
+ * that both show whole, outline included, in the plain case only: they cover no other mark, each is its bag's only mark
+ * at its volume (so no range bar joins it), and once moved, inward from the plot's edge where they need to be, neither
+ * covers any other mark. Every other mark stays where it is, and `placeNames` fans the names out. The left mark stays
+ * left; at one volume a `PAIR_SIDES` entry decides, else the smaller build by outer size (height x width x depth) goes
+ * left, so the chart reads as the bags feel; where a size is missing or both match, the lighter goes left, then the slug.
  */
-function markShifts(
-  marks: readonly Mark[],
-  [low, high]: readonly [number, number],
-  sides: readonly PairSide[],
-): Map<string, number> {
+function markPositions(marks: readonly Mark[], [low, high]: readonly [number, number], sides: readonly PairSide[]) {
   const pairKey = (a: string, b: string) => (a < b ? `${a} ${b}` : `${b} ${a}`);
   const named = new Set<string>();
   for (const { left, right, note } of sides) {
@@ -420,54 +415,40 @@ function markShifts(
       throw new Error(`PAIR_SIDES: ${left} and ${right} need two different bags, a note and a single entry`);
     named.add(pairKey(left, right));
   }
-  const columns = new Map<string, Mark[]>();
-  for (const mark of marks) {
-    const key = `${mark.model}@${mark.x}`;
-    columns.set(key, [...(columns.get(key) ?? []), mark]);
-  }
-  const marksOf = (key: string) => columns.get(key) ?? [];
-  // A bag's first mark at a volume stands for its marks there: its main dot where that is one of them.
-  const lead = (key: string) => marksOf(key)[0] as Mark;
-  const keys = [...columns.keys()].sort((p, q) => {
-    const [a, b] = [lead(p), lead(q)];
-    return a.x - b.x || b.y - a.y || (a.model < b.model ? -1 : 1);
-  });
-  const partners = new Map(
-    keys.map((key) => [
-      key,
-      keys.filter((other) => marksOf(key).some((a) => marksOf(other).some((b) => covers(a, b)))),
-    ]),
-  );
-  const shifts = new Map<string, number>();
-  const at = (mark: Mark, key: string) => ({ ...mark, x: mark.x + (shifts.get(key) ?? 0) });
-  keys.forEach((key, i) => {
-    const [other] = partners.get(key) ?? [];
-    if (!other || keys.indexOf(other) < i || partners.get(key)?.length !== 1 || partners.get(other)?.length !== 1)
-      return;
-    let [left, right] = [key, other];
-    const [a, b] = [lead(left), lead(right)];
+  const xs = marks.map((mark) => mark.x);
+  const now = (i: number) => ({ ...(marks[i] as Mark), x: xs[i] as number });
+  const alone = (mark: Mark) => marks.filter((m) => m.model === mark.model && m.x === mark.x).length === 1;
+  const order = marks
+    .map((_, i) => i)
+    .sort((i, j) => {
+      const [a, b] = [marks[i] as Mark, marks[j] as Mark];
+      return a.x - b.x || b.y - a.y || (a.model < b.model ? -1 : 1);
+    });
+  const touching = (i: number) => order.filter((j) => j !== i && covers(now(i), now(j)));
+  for (const i of order) {
+    const [j] = touching(i);
+    if (j === undefined || order.indexOf(j) < order.indexOf(i) || touching(i).length !== 1) continue;
+    if (touching(j).length !== 1 || !alone(marks[i] as Mark) || !alone(marks[j] as Mark)) continue;
+    let [left, right] = [i, j];
+    const [a, b] = [marks[i] as Mark, marks[j] as Mark];
+    if (a.model === b.model) continue;
     if (a.x === b.x) {
       const chosen = sides.find((side) => pairKey(side.left, side.right) === pairKey(a.model, b.model));
       const swap = chosen ? chosen.left === b.model : a.size !== undefined && b.size !== undefined && a.size > b.size;
-      if (swap) [left, right] = [right, left];
+      if (swap) [left, right] = [j, i];
     }
-    const dx = lead(right).x - lead(left).x;
-    const need = Math.max(...marksOf(left).flatMap((p) => marksOf(right).map((q) => clearAcross(p, q)))) - dx;
+    const [p, q] = [now(left), now(right)];
     // Rounded up to the chart's tenth of a unit, so the rounding never leaves the outlines overlapping.
-    const half = Math.ceil((need / 2) * 10 - 1e-9) / 10;
-    const moved = [left, right].flatMap((k, side) =>
-      marksOf(k).map((mark) => ({ ...mark, x: mark.x + (side ? half : -half) })),
-    );
-    const edges = moved.flatMap((mark) => [mark.x - markExtent(mark), mark.x + markExtent(mark)]);
-    const inward = Math.max(0, low - Math.min(...edges)) + Math.min(0, high - Math.max(...edges));
+    const half = Math.ceil(((clearAcross(p, q) - (q.x - p.x)) / 2) * 10 - 1e-9) / 10;
+    const edges = [p.x - half - markExtent(p), q.x + half + markExtent(q)] as const;
+    const inward = Math.max(0, low - edges[0]) + Math.min(0, high - edges[1]);
     const nudge = (Math.sign(inward) * Math.ceil(Math.abs(inward) * 10 - 1e-9)) / 10;
-    for (const mark of moved) mark.x = round1(mark.x + nudge);
-    const others = keys.filter((k) => k !== left && k !== right).flatMap((k) => marksOf(k).map((mark) => at(mark, k)));
-    if (moved.some((mark) => others.some((o) => covers(mark, o)))) return;
-    shifts.set(left, round1(nudge - half));
-    shifts.set(right, round1(nudge + half));
-  });
-  return shifts;
+    const moved = [round1(p.x - half + nudge), round1(q.x + half + nudge)] as const;
+    const [was, wasRight] = [xs[left] as number, xs[right] as number];
+    [xs[left], xs[right]] = moved;
+    if (touching(left).length || touching(right).length) [xs[left], xs[right]] = [was, wasRight];
+  }
+  return xs;
 }
 
 /** A leader's usual length, and the clear space it keeps from the dot's outline and from the label. */
@@ -812,10 +793,8 @@ export function chartLayout(
       return { ...dot, model: model.slug, v, c: model.buildClass, size };
     });
   });
-  // Marks that cover each other move apart sideways, and a bag's range bar moves with its marks at that volume.
-  const shifts = markShifts(marks, [CHART_SIZE.left, CHART_SIZE.width - CHART_SIZE.right], sides);
-  const shift = (model: string, x: number) => shifts.get(`${model}@${x}`) ?? 0;
-  const dots = marks.map((dot) => ({ ...dot, x: round1(dot.x + shift(dot.model, dot.x)) }));
+  const xs = markPositions(marks, [CHART_SIZE.left, CHART_SIZE.width - CHART_SIZE.right], sides);
+  const dots = marks.map((dot, i) => ({ ...dot, x: xs[i] as number }));
   const bars = models.flatMap((model) => {
     const versions = modelSummary(model).versions;
     return rangeBars([versions.map(point)], g).map((bar) => {
@@ -827,8 +806,7 @@ export function chartLayout(
             .join(" "),
         )
         .join("|");
-      const x = round1(bar.x + shift(model.slug, g.x(bar.litres)));
-      return { ...bar, x, model: model.slug, v, c: model.buildClass };
+      return { ...bar, model: model.slug, v, c: model.buildClass };
     });
   });
   const names = models.map((model) => {
