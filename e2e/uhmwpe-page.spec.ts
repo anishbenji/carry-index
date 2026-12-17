@@ -78,3 +78,18 @@ test.describe("without JavaScript", () => {
     }
   });
 });
+
+test("the scale note hides with no matching backpacks and returns with the full list", async ({ page }) => {
+  await page.goto(`${UHMWPE}?volume=998-999`);
+  const note = page.getByText("The front and side drawings share one height scale", { exact: false });
+  const cards = page.locator("#packs .card:visible");
+  await expect(note).toBeVisible();
+  const total = await cards.count();
+  expect(total).toBeGreaterThan(1);
+  await page.getByRole("button", { name: "Apply shared filters and sort" }).click();
+  await expect(cards).toHaveCount(0);
+  await expect(note).toBeHidden();
+  await page.getByRole("button", { name: "Reset filters" }).click();
+  await expect(cards).toHaveCount(total);
+  await expect(note).toBeVisible();
+});

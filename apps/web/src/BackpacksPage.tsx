@@ -91,13 +91,15 @@ export function BackpacksPage(props: {
   const groups = factors.map((factor) => distinct.indexOf(factor));
   const scaleNote = (page: number[], interactive = false) => {
     const shared = sharedScale(page);
-    const dynamic =
-      interactive && !sharedScale(groups) && groups.some((group, i) => group && groups.indexOf(group) !== i);
-    if (!shared && !dynamic) return null;
+    if (!shared && !interactive) return null;
     const text =
       "The front and side drawings share one height scale across all cards; read the dimension labels for width and depth.";
     return (
-      <p hidden={!shared} data-scales={dynamic ? groups.join(" ") : undefined} data-note={shared ? undefined : text}>
+      <p
+        hidden={!shared}
+        data-scales={interactive ? groups.join(" ") : undefined}
+        data-note={shared ? undefined : text}
+      >
         {shared ? text : ""}
       </p>
     );
