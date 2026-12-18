@@ -317,7 +317,7 @@ const publicModel = z.strictObject({
    */
   collab: label.optional(),
   photos: z.array(publicPhoto).max(100).optional(),
-  /** The maker's pitch in the site's approved words, linked to the maker's page (no date: `decided` stays in `data/`). */
+  /** The pitch in the site's approved words, linked to the source it cites (no date: `decided` stays in `data/`). */
   pitch: z
     .strictObject({
       text: z

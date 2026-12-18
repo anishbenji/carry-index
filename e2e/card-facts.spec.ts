@@ -20,6 +20,7 @@ function pitchModel(): (typeof CATALOGUE.models)[number] {
         ...build,
         slug: "trail-20l",
         name: "Trail 20L",
+        productUrl: PITCH_URL,
         weightGrams: 520,
         weightSource: { name: "Trail", url: PITCH_URL, checked: "2026-12-01" },
         converted: { weight: false, dimensions: false },

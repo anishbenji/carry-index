@@ -434,13 +434,16 @@ it("shows the pitch on both cards, with its source and archived copy on the bag 
   }
 });
 
+// On the same host as the fixture model's product link.
+const productPage = "https://second.example.org/test-bag";
+
 it("uses the Evergoods product-page attribution on bag pages", () => {
   const base = CATALOGUE.models[1];
   if (!base) throw new Error("fixture model missing");
   const model: PublicModel = {
     ...base,
     brand: "Evergoods",
-    pitch: { text: "A travel bag.", source: { ...source, name: "Evergoods" } },
+    pitch: { text: "A travel bag.", source: { ...source, name: "Evergoods", url: productPage } },
   };
   const root = document.createElement("div");
   const dispose = render(() => <BagCard model={model} drawing={undefined} />, root);
@@ -452,16 +455,17 @@ it("uses the Evergoods product-page attribution on bag pages", () => {
 });
 
 it.each([
-  ["Example Maker", "From Example Maker’s product page"],
+  ["Example Maker", "From Example Maker’s product page", productPage],
   ["Example Journal (collaboration partner)", "From Example Journal"],
   ["Evergoods", "From Evergoods"],
-])("attributes a pitch from %s according to its publisher", (publisher, expected) => {
+  ["Example Maker", "From Example Maker", "https://campaigns.example.org/example-bag"],
+])("attributes a pitch from %s as “%s”", (publisher, expected, url = source.url) => {
   const base = CATALOGUE.models[1];
   if (!base) throw new Error("fixture model missing");
   const model: PublicModel = {
     ...base,
     brand: "Example Maker",
-    pitch: { text: "A travel bag.", source: { ...source, name: publisher } },
+    pitch: { text: "A travel bag.", source: { ...source, name: publisher, url } },
   };
   const root = document.createElement("div");
   const dispose = render(() => <BagCard model={model} drawing={undefined} />, root);

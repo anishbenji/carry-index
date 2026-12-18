@@ -3159,12 +3159,6 @@ own-source:
           (doc.model as Record<string, unknown>).pitch = { failed: "2026-12-08", source: "own-source" };
         },
       ],
-      [
-        "failed pitch with another maker's source",
-        (doc: Record<string, unknown>) => {
-          (doc.model as Record<string, unknown>).pitch = { failed: "2026-12-08", source: "gamma-pack" };
-        },
-      ],
     ] as const) {
       expect(
         errorOf(() => runCard(mutate)),
@@ -3193,7 +3187,7 @@ own-source:
     expect(run("alpha-pack-v2")).toContain("card.load_lifters: source is another version's page");
   });
 
-  it("names the file and field when a pitch's maker has a malformed site", () => {
+  it("names the file and field when a maker has a malformed site", () => {
     const brands = CARD_BRANDS.replaceAll("https://", "");
     expect(brands).not.toBe(CARD_BRANDS);
     expect(
@@ -3389,29 +3383,17 @@ own-source:
     }
   });
 
-  it("checks pitch attribution against the model's maker or collaborator and matches only real currency codes before or after numbers", () => {
-    const withCollab = runCard((doc) => {
-      (doc.model as Record<string, unknown>).collab = "beta-maker";
-      ((doc.model as Record<string, unknown>).pitch as Record<string, unknown>).source = "beta-release";
+  it("credits a pitch to the source it cites, whoever published it", () => {
+    const { models } = runCard((doc) => {
+      ((doc.model as Record<string, unknown>).pitch as Record<string, unknown>).source = "alpha-review";
     });
-    expect(withCollab.models[0]?.pitch?.source.url).toBe("https://beta.example.org/projects/alpha-x-beta");
+    expect(models[0]?.pitch?.source).toMatchObject({
+      name: "Example Reviews",
+      url: "https://reviews.example.com/alpha-pack-v1",
+    });
+  });
 
-    expect(
-      errorOf(() =>
-        runCard((doc) => {
-          ((doc.model as Record<string, unknown>).pitch as Record<string, unknown>).source = "gamma-pack";
-        }),
-      ),
-    ).toContain("model.pitch");
-
-    expect(
-      errorOf(() =>
-        runCard((doc) => {
-          ((doc.model as Record<string, unknown>).pitch as Record<string, unknown>).source = "alpha-review";
-        }),
-      ),
-    ).toContain("model.pitch");
-
+  it("matches only real currency codes before or after numbers in a pitch", () => {
     for (const ok of [
       "The CTB26 layout in ULTRA 200X.",
       "The CTB20 layout for daily carry.",
