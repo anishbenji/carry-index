@@ -440,6 +440,7 @@ it("exports a fifth packed drawing only with ownership and a matching file", () 
 it("publishes only a single owned, labelled open drawing", () => {
   const file = "drawings/example/sketch/example-sketch-open.svg";
   const row = `  - file: ${file}
+    kind: drawing
     view: open
     permission: own
 `;
@@ -451,6 +452,8 @@ it("publishes only a single owned, labelled open drawing", () => {
   for (const bad of [
     row,
     valid.replace("own", "none"),
+    valid.replace("kind: drawing", "kind: photo"),
+    valid.replace("    kind: drawing\n", ""),
     valid.replace("Tech compartment", "<bad>"),
     valid.replace("Tech compartment", "x".repeat(25)),
     valid.replace("view: open", "view: packed"),
@@ -1899,7 +1902,7 @@ describe("readPublicExport reads data/ and drawings/ only through the guarded re
       const path = join(root, "data/bags/example/example-pack-30l.yaml");
       const extra = MODEL.replace("sketch-side.svg", `sketch-${view}.svg`).replace(
         "view: side",
-        view === "open" ? "label: Pocket\n    view: open" : "view: packed",
+        view === "open" ? "kind: drawing\n    label: Pocket\n    view: open" : "view: packed",
       );
       writeFileSync(path, extra);
       expect([...approvedUnscaledFiles(root)]).toEqual([`drawings/example/sketch/example-sketch-${view}.svg`]);

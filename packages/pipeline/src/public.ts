@@ -222,7 +222,17 @@ const modelFile = z.object({
     carry_modes: modelSchema.shape.carryModes,
     build_class: z.enum(["structured", "ultralight", "packable"]),
     drawings: z
-      .array(z.object({ file: z.string(), view: z.string(), permission: z.string(), label: z.string().optional() }))
+      .array(
+        z
+          .object({
+            file: z.string(),
+            kind: z.string().optional(),
+            view: z.string(),
+            permission: z.string(),
+            label: z.string().optional(),
+          })
+          .refine((row) => row.view !== "open" || row.kind === "drawing"),
+      )
       .optional(),
     sourcing: z.string().min(1).optional(),
     photos: z.array(z.unknown()).max(100).optional(),
