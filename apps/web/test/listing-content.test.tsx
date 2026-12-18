@@ -217,7 +217,7 @@ describe("a multi-build card", () => {
       expect(texts(light?.querySelectorAll("h4, p") ?? [])).toEqual([
         "At a glance",
         "30 L · 812 g · 27.1 g/L · $199",
-        "Lightest bag listed",
+        "Lightest UHMWPE backpack listed",
         "Compared with the rest of its versions",
         "422 g lighter than Heavy (812 g against 1 234 g)",
         "About the same weight as the nylon version (812 g, converted from the maker’s pounds)",
@@ -468,7 +468,7 @@ describe("a single-build card with missing fields", () => {
       expect(c?.querySelector(".specs div:nth-child(2) dd .unv")?.closest(".u-m")).toBeNull();
       expect(texts(c?.querySelectorAll(".ataglance p") ?? [])).toEqual([
         "20.5 L · 950 g unverified · 46.3 g/L · $150.50",
-        "2nd lightest bag listed",
+        "2nd lightest UHMWPE backpack listed",
       ]);
       expect(c?.querySelector(".sourcing, .pros, .pc, .maker-says")).toBeNull();
       expect(text(c?.querySelector(".fig-cap span"))).toBe("Drawing to follow");

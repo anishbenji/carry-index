@@ -1348,11 +1348,9 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
           const host = hostOf(pitch().source.url);
           const onMakerSite = builds.some((build) => build.productUrl && hostOf(build.productUrl) === host);
           const attribution =
-            publisher === model.brand && onMakerSite
-              ? publisher === "Evergoods"
-                ? "From the Evergoods product page"
-                : `From ${publisher}’s product page`
-              : `From ${publisher.replace(/\s*\([^)]*\)/g, "").trim()}`;
+            publisher === "Evergoods" && publisher === model.brand && onMakerSite
+              ? "From the Evergoods product page"
+              : `From ${publisher}`;
           const linkName = `${attribution} for the ${name}`;
           return (
             <p class="pitch">

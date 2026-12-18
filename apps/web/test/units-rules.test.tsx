@@ -325,6 +325,34 @@ describe("the rounding table", () => {
 });
 
 describe("rule 3: a verdict from the grams reads the same in both systems", () => {
+  it("counts a lighter non-UHMWPE backpack on the main list and bag pages only", () => {
+    const [first, second] = CATALOGUE.models;
+    if (!first || !second) throw new Error("fixture models");
+    const tied = [first, { ...first, slug: "tied-pack" }];
+    const lighter = { ...second, builds: second.builds.map((build) => ({ ...build, weightGrams: 500 })) };
+    const pages = sitePages({ ...CATALOGUE, models: [...tied, lighter], listing: tied });
+    for (const file of ["backpacks.html", "backpacks/uhmwpe.html"]) {
+      const page = pages.find((p) => p.file === file)?.page;
+      if (page?.kind !== "backpacks") throw new Error(file);
+      const { root, done } = mount(() => <BackpacksPage {...page} />);
+      try {
+        const rank = (slug: string) => text(root.querySelector(`#bag-${slug} .gl-rank`));
+        expect(rank(lighter.slug)).toBe(page.uhmwpe ? undefined : "Lightest backpack listed");
+        for (const { slug } of tied) {
+          expect(rank(slug)).toBe(
+            page.uhmwpe ? "Joint lightest UHMWPE backpack listed" : "Joint 2nd lightest backpack listed",
+          );
+          if (!page.uhmwpe) {
+            const bag = pages.find((p) => p.file === `bags/${slug}.html`)?.page;
+            expect(bag?.kind === "bag" && bag.rank?.line).toBe(rank(slug));
+          }
+        }
+      } finally {
+        done();
+      }
+    }
+  });
+
   it("gives a joint rank the deciding metric figure in imperial when the tied builds' own pounds differ", () => {
     const [first, second] = CATALOGUE.models;
     if (!first || !second) throw new Error("fixture models");
@@ -356,12 +384,19 @@ describe("rule 3: a verdict from the grams reads the same in both systems", () =
     if (page?.kind !== "bag") throw new Error("no bag page");
     const bag = mount(() => <BagPage {...page} />);
     try {
-      expect(text(bag.root.querySelector(".gl-rank"))).toBe("Joint lightest bag listed (812 g each)");
+      expect(text(bag.root.querySelector(".gl-rank"))).toBe("Joint lightest backpack listed (812 g each)");
       expect(text(bag.root.querySelector(".gl-rank .u-i"))).toBe("(812 g each)");
     } finally {
       bag.done();
     }
-    const unlisted = sitePages({ ...CATALOGUE, models, listing: models.slice(1) }).map((p) => p.page);
+    const unlisted = sitePages({
+      ...CATALOGUE,
+      models: [{ ...first, category: "sling" }, ...models.slice(1)],
+      listing: models.slice(1),
+    }).map((p) => p.page);
+    expect(unlisted.find((page) => page.kind === "bag" && page.model.slug === first.slug)).toMatchObject({
+      rank: undefined,
+    });
     expect(unlisted.flatMap((p) => (p.kind === "bag" ? [p.rank?.decidingGrams ?? 0] : []))).toEqual([0, 0]);
     const plain = listing();
     try {

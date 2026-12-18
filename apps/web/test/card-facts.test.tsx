@@ -455,16 +455,18 @@ it("uses the Evergoods product-page attribution on bag pages", () => {
 });
 
 it.each([
-  ["Example Maker", "From Example Maker’s product page", productPage],
-  ["Example Journal (collaboration partner)", "From Example Journal"],
+  ["Example Maker", "From Example Maker", productPage],
+  ["Example Journal (collaboration partner)", "From Example Journal (collaboration partner)"],
   ["Evergoods", "From Evergoods"],
+  ["Evergoods", "From Evergoods", "https://campaigns.example.org/pack", "Evergoods"],
+  ["ALPAKA on Kickstarter", "From ALPAKA on Kickstarter"],
   ["Example Maker", "From Example Maker", "https://campaigns.example.org/example-bag"],
-])("attributes a pitch from %s as “%s”", (publisher, expected, url = source.url) => {
+])("attributes a pitch from %s as “%s”", (publisher, expected, url = source.url, brand = "Example Maker") => {
   const base = CATALOGUE.models[1];
   if (!base) throw new Error("fixture model missing");
   const model: PublicModel = {
     ...base,
-    brand: "Example Maker",
+    brand,
     pitch: { text: "A travel bag.", source: { ...source, name: publisher, url } },
   };
   const root = document.createElement("div");

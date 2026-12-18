@@ -91,7 +91,8 @@ export interface PageSpec {
  */
 export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<string, DrawingSet>> = {}): PageSpec[] {
   const slugs = new Set<string>();
-  const ranks = listingRanks(catalogue.listing ?? []);
+  const backpacks = catalogue.models.filter(isBackpack);
+  const ranks = listingRanks(backpacks);
   const listed = new Map((catalogue.listing ?? []).map((model) => [model.slug, model]));
   const bags = catalogue.models.map((record): PageSpec => {
     const selection = listed.get(record.slug);
@@ -114,7 +115,6 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
     };
   });
   const uhmwpe = uhmwpeBackpacks(catalogue.models);
-  const backpacks = catalogue.models.filter(isBackpack);
   const graflyte = filterModels(catalogue.models, "?fabric=graflyte");
   // Only backpack listings draw to a shared scale; a type with no listing must not hold the build to its minimum.
   const scales = drawingScales(backpacks, drawings, DRAWING_BANDS, DRAWING_OVERRIDES, uhmwpe);

@@ -209,5 +209,5 @@ export const CATALOGUE: PublicCatalogue = {
 
 export const FROM_CATALOGUE = {
   references: CATALOGUE.references,
-  rank: listingRanks(CATALOGUE.listing).get("example-pack-30l"),
+  rank: listingRanks(CATALOGUE.models).get("example-pack-30l"),
 };

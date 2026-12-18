@@ -1671,35 +1671,48 @@ describe("staticSite", () => {
     try {
       const doc = new win.DOMParser().parseFromString(html, "text/html") as unknown as Document;
       initListing(doc);
-      const slugs = () => [...doc.querySelectorAll("#table tbody tr")].map((tr) => tr.getAttribute("data-model"));
+      const weights = realCatalogue()
+        .models.filter((model) => model.category === "backpack" && model.builds.length)
+        .map(({ slug, name, builds }) => {
+          const grams = builds.map((build) => build.weightGrams);
+          return { slug, name, low: Math.min(...grams), high: Math.max(...grams) };
+        });
+      // Descending compares the heaviest version. Equal maxima retain the initial row order.
+      const ascending = weights.sort(
+        (a, b) => a.low - b.low || (a.name < b.name ? -1 : a.name > b.name ? 1 : a.slug.localeCompare(b.slug)),
+      );
+      const descending = [...ascending].sort((a, b) => b.high - a.high);
+      const rows = () => [...doc.querySelectorAll<HTMLTableRowElement>("#table tbody tr")];
+      const visible = () =>
+        rows()
+          .filter((row) => !row.hidden)
+          .map((row) => row.dataset.model);
       const weightBtn = doc.querySelector<HTMLButtonElement>('#table th[data-sort-key="weight"] button');
       expect(weightBtn).not.toBeNull();
-
-      // Weight starts sorted ascending: 1st click sorts descending (29th), 2nd click sorts ascending (5th again).
-      expect(slugs().indexOf("tortuga-superlite-daily")).toBe(4);
-      weightBtn?.click();
-      expect(slugs().indexOf("tortuga-superlite-daily")).toBe(28);
-      weightBtn?.click();
-      expect(slugs().indexOf("tortuga-superlite-daily")).toBe(4);
-
-      // Imperial mode keeps the same metric sort order.
-      applyUnits(doc, "imperial");
-      weightBtn?.click();
-      expect(slugs().indexOf("tortuga-superlite-daily")).toBe(28);
-      weightBtn?.click();
-      expect(slugs().indexOf("tortuga-superlite-daily")).toBe(4);
-      applyUnits(doc, "metric");
-
-      // Filter down to only Db (520 g) and Tortuga Superlite Daily (680 g): Tortuga gets the weakest-weight mark.
-      for (const row of doc.querySelectorAll<HTMLTableRowElement>("#table tbody tr")) {
-        const slug = row.getAttribute("data-model");
-        row.hidden = slug !== "db-weigh-lighter-hugger-30l" && slug !== "tortuga-superlite-daily";
+      const pair = ["db-weigh-lighter-hugger-30l", "tortuga-superlite-daily"];
+      const filter = (active: boolean) => {
+        for (const row of rows()) row.hidden = active && !pair.includes(row.dataset.model ?? "");
+        doc
+          .querySelector("#table table")
+          ?.dispatchEvent(new win.Event("comparison-filter", { bubbles: true }) as never);
+      };
+      for (const unit of ["metric", "imperial"] as const) {
+        applyUnits(doc, unit);
+        expect(visible()).toEqual(ascending.map((row) => row.slug));
+        weightBtn?.click();
+        expect(visible()).toEqual(descending.map((row) => row.slug));
+        weightBtn?.click();
+        expect(visible()).toEqual(ascending.map((row) => row.slug));
+        filter(true);
+        expect(visible()).toEqual(pair);
+        const dbWeight = doc.querySelector('#table tbody tr[data-model="db-weigh-lighter-hugger-30l"] td:nth-child(4)');
+        const tortugaWeight = doc.querySelector(
+          '#table tbody tr[data-model="tortuga-superlite-daily"] td:nth-child(4)',
+        );
+        expect(dbWeight?.querySelector(".figure.best .mk")?.textContent).toBe("●");
+        expect(tortugaWeight?.querySelector(".figure.worst .mk")?.textContent).toBe("○");
+        filter(false);
       }
-      doc.querySelector("#table table")?.dispatchEvent(new win.Event("comparison-filter", { bubbles: true }) as never);
-      const dbWeight = doc.querySelector('#table tbody tr[data-model="db-weigh-lighter-hugger-30l"] td:nth-child(4)');
-      const tortugaWeight = doc.querySelector('#table tbody tr[data-model="tortuga-superlite-daily"] td:nth-child(4)');
-      expect(dbWeight?.querySelector(".figure.best .mk")?.textContent).toBe("●");
-      expect(tortugaWeight?.querySelector(".figure.worst .mk")?.textContent).toBe("○");
     } finally {
       vi.unstubAllGlobals();
       win.close();
