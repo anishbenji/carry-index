@@ -9,8 +9,8 @@ The files stay in the private repository.
 
 Upload publishes the files. Before upload the owner approves one list in the private pull request
 showing each picture, its bag and version, final alt text and caption, and the four files with full
-SHA-256 hashes. Immediately before upload check that `carry-journal/` holds exactly
-those files and the ones approved earlier.
+SHA-256 hashes. Immediately before upload check that `carry-journal/` holds every
+one of those files and, besides them, only approved files the site still uses.
 Verify the hashes of the served files against that list. The public content pull request must match
 the same list and only the owner may merge it.
 
