@@ -80,9 +80,9 @@ def resolve(variant):
 
 def check_lengths(variant, where, errors):
     def check_pair(cm, inches, field):
-        # Printed pairs follow the export's 4% bound and half a tenth of an inch for rounding.
+        # The same 4% the publish export allows between two figures the maker printed (docs/units.md).
         if not (0.1 <= cm <= 500 and 0 < inches <= 100 and abs(cm - round(cm, 1)) < 1e-9
-                and abs(inches * 2.54 - cm) <= 0.04 * cm and abs(inches - cm / 2.54) <= 0.05 + 1e-9):
+                and abs(inches * 2.54 - cm) <= 0.04 * cm):
             errors.append(f'{where}: invalid or inconsistent {field} lengths')
 
     packed = variant.get('packed', {})

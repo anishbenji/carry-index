@@ -43,9 +43,15 @@ class PackedFiguresTest(unittest.TestCase):
             with self.subTest(fields=fields):
                 self.assertFalse(VARIANT.is_valid(dict(BUILD, **fields)))
 
+    def test_inches_rounded_to_a_quarter(self):
+        size = {'dims_cm': {'h': 22, 'w': 30, 'd': 10}, 'dims_in': {'h': 8.75, 'w': 11.75, 'd': 4}}
+        errors = []
+        validate.check_lengths(dict(BUILD, packed=size), 'example-pack', errors)
+        self.assertEqual(errors, [])
+
     def test_disagreement_and_reversed_range(self):
         for fields in [{'packed': dict(SIZE, dims_in={'h': 6.5, 'w': 8.9, 'd': 2.8})},
-                       {'shoulder_strap': {'cm': [74, 140], 'in': [29.1, 54.1]}},
+                       {'shoulder_strap': {'cm': [74, 140], 'in': [29.1, 52.1]}},
                        {'shoulder_strap': {'cm': [140, 74], 'in': [55.1, 29.1]}}]:
             with self.subTest(fields=fields):
                 errors = []

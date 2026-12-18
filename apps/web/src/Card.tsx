@@ -796,9 +796,10 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
             <dd>
               <ByUnits
                 metric={`${formatGrams(weight().grams)} with the cord`}
-                imperial={`${formatPounds({ ...weight(), asPrinted: null })} with the cord (converted)`}
+                imperial={`${formatPounds({ ...weight(), asPrinted: null })} with the cord`}
               />
-              <Per source={weight().source} what="packed weight" build={props.subject} credit />
+              <Per source={weight().source} what="packed weight" build={props.subject} credit />{" "}
+              <span class="sub u-i">converted from the maker’s grams</span>
             </dd>
           </div>
         )}

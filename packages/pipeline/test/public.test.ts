@@ -1367,6 +1367,7 @@ describe("packed figures", () => {
   it.each([
     ["{h: 15, w: 21, d: 6}", "{h: 5.9, w: 8.3, d: 2.4}"],
     ["{h: 15, w: 18, d: 6.5}", "{h: 5.9, w: 7.1, d: 2.6}"],
+    ["{h: 22, w: 30, d: 10}", "{h: 8.75, w: 11.75, d: 4}"],
   ])("accepts the printed packed size %s without a weight", (cm, inches) => {
     const build = lightOf(record(`  packed: {dims_cm: ${cm}, dims_in: ${inches}}\n`, ["packed.dims_cm"]));
     expect(build?.packedSize).toBeDefined();
@@ -1409,7 +1410,7 @@ describe("packed figures", () => {
     ["470", "0"],
     ["470", "470.5"],
     [", in: [29.1, 55.1]", ""],
-    ["55.1", "54.1"],
+    ["55.1", "52.1"],
     ["cm: [74, 140], in: [29.1, 55.1]", "cm: [140, 74], in: [55.1, 29.1]"],
   ])("rejects bad packed figures even without a public check (%s)", (from, to) => {
     expect(() => lightOf(record(figures.replace(from, to), ["weight_g"]))).toThrow(/packed|shoulder_strap/);

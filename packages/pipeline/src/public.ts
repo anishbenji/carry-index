@@ -475,9 +475,7 @@ const near = (value: number, target: number): boolean => Math.abs(value - target
 const convertedTo = (value: number, exact: number, places: number): boolean =>
   Math.abs(value - exact) <= 0.5 * 10 ** -places + 1e-9;
 
-function printedPair(cm: number, inches: number): boolean {
-  return near(inches * MM_PER_INCH, cm * 10) && convertedTo(inches, (cm * 10) / MM_PER_INCH, 1);
-}
+const printedPair = (cm: number, inches: number): boolean => near(inches * MM_PER_INCH, cm * 10);
 
 /**
  * The build's weight in pounds (docs/units.md, rules 1 and 2). The maker's own figure from `units.weight.imperial`

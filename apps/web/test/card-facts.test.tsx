@@ -501,7 +501,7 @@ it("shows packed figures and their credits only on the bag, with pounds marked c
     expect(listing.innerHTML).not.toMatch(/Packed|Shoulder strap|example.org\/features/);
     for (const [label, metric, imperial] of [
       ["Packed, H × W × D", "16.5 × 22.5 × 6.5 cm", "6.5 × 8.9 × 2.6 in"],
-      ["Packed weight", "470 g with the cord", "1.04 lb with the cord (converted)"],
+      ["Packed weight", "470 g with the cord", "1.04 lb with the cord"],
       ["Shoulder strap", "74–140 cm", "29.1–55.1 in"],
     ] as const) {
       const dd = [...bag.querySelectorAll(".specs dt")].find((dt) => dt.textContent === label)?.nextElementSibling;
@@ -512,6 +512,9 @@ it("shows packed figures and their credits only on the bag, with pounds marked c
         source.archived,
       ]);
     }
+    expect([...bag.querySelectorAll(".specs .sub.u-i")].map((el) => el.textContent)).toContain(
+      "converted from the maker’s grams",
+    );
     for (const href of [source.url, source.archived])
       expect(cardHrefs(model).filter((h) => h === href)).toHaveLength(3);
   } finally {

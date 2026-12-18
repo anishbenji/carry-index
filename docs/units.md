@@ -106,12 +106,11 @@ shoulder_strap:
 ```
 
 Packed dimensions and strap lengths need both sets of positive figures as printed. Centimetres must give whole
-millimetres. Each inch figure must agree with the centimetres to within half a tenth of an inch and the 4% limit
-for printed pairs. Both strap ranges run from the shorter length to the longer one.
+millimetres. Each inch figure must agree with the centimetres within the 4% limit for printed pairs. Both strap ranges run from the shorter length to the longer one.
 
 The packed weight includes the cord. Record whole grams only, from 3 g (the smallest weight that rounds to a
 positive number of pounds) to 100,000 g. The export converts grams to pounds to two decimal places. The switch
-changes “470 g with the cord” to “1.04 lb with the cord (converted)”.
+changes “470 g with the cord” to “1.04 lb with the cord”, marked “converted from the maker’s grams”.
 
 The public checks name `packed.dims_cm` (both sizes), `packed.weight_with_cord_g` and `shoulder_strap` (both
 ranges) independently. These figures appear only on the bag page. Weight per litre, airline fit, sorting, filters,
