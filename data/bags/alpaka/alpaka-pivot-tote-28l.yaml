@@ -1,0 +1,239 @@
+model:
+  id: alpaka-pivot-tote-28l
+  brand: alpaka
+  label: Pivot Tote 28L
+  family: Pivot
+  category: tote
+  carry_modes:
+    - hand
+    - shoulder
+  use:
+    - edc
+    - travel
+  build_class: packable
+  drawings:
+    - file: drawings/alpaka-pivot-tote-28l/sketch/alpaka-pivot-tote-28l-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+    - file: drawings/alpaka-pivot-tote-28l/sketch/alpaka-pivot-tote-28l-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+    - file: drawings/alpaka-pivot-tote-28l/sketch/alpaka-pivot-tote-28l-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+    - file: drawings/alpaka-pivot-tote-28l/sketch/alpaka-pivot-tote-28l-sketch-side.svg
+      kind: drawing
+      view: side
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+  photos: []
+  reviews:
+    - source: nomads-nation-video-alpaka-pivot
+      covers: Pivot Tote 28L, video first look (2026-12-16). Kickstarter-period collection coverage. Early samples, individual fabric and production status unconfirmed. Affiliate links; general free-gear disclosure. Sample or sponsorship for this video unverified. Nomads Nation’s founder also founded Fyro, a competing bag brand. The Short and first look count together.
+      used_for:
+        - pivot-tote-28l-handles
+    - source: pack-hacker-video-alpaka-pivot
+      covers: Pivot Tote 28L, video first look (2026-12-16). Kickstarter-period collection coverage. Early samples, individual fabric and production status unconfirmed. Affiliate links and Amazon Associates disclosed. Sample and sponsorship unverified.
+      used_for: []
+    - source: pack-hacker-alpaka-pivot-tote-28l
+      covers: "Pivot Tote 28L, written initial usage, read 18 Dec 2026. Same voice as the Pack Hacker video. Pack Hacker discloses that it may earn affiliate commission. Sample provenance and sponsorship are unverified."
+      used_for: []
+    - source: visionswell-video-alpaka-pivot
+      covers: Pivot Tote 28L, video first look (2026-12-16). Kickstarter-period collection coverage. Early samples, individual fabric and production status unconfirmed. Affiliate commissions and ALPAKA discount link. General free-gear disclosure. Sample and sponsorship for this video unverified.
+      used_for: []
+    - source: outen-the-lights-video-alpaka-pivot
+      covers: Pivot Tote 28L, video first look (2026-12-16). Kickstarter-period collection coverage. Early samples, individual fabric and production status unconfirmed. The video description includes a tracked Kickstarter link and an ALPAKA discount link. Commission terms, sample and sponsorship unverified.
+      used_for: []
+    - source: nomads-nation-short-alpaka-pivot
+      covers: Pivot Tote 28L, video Short (2026-12-16). Kickstarter-period collection coverage. Early samples, individual fabric and production status unconfirmed. No disclosure in Short description. Collection long video discloses affiliate links and general free gear. Nomads Nation’s founder also founded Fyro, a competing bag brand. The Short and first look count together.
+      used_for: []
+  sourcing: ALPAKA’s Kickstarter campaign and early coverage from Nomads Nation, Pack Hacker, visionswell and outen the lights.
+  pitch:
+    text: A sling on the way to the market, a tote for the groceries on the way home.
+    basis: ours
+    decided: '2026-12-18'
+    source: alpaka-pivot-kickstarter
+variants:
+  - id: pivot-tote-28l
+    name: Pivot Tote 28L
+    page: alpaka-pivot-kickstarter
+    link:
+      url: https://www.kickstarter.com/projects/alpaka/alpaka-pivot-packable-travel-bags-that-become-a-sling
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - nylon-210d-ripstop
+      shell_as_written: 210D RIPSTOP NYLON
+    volume_l: 28
+    weight_g: 340
+    dims_cm:
+      h: 44
+      w: 35
+      d: 17
+    packed:
+      dims_cm:
+        h: 15
+        w: 18
+        d: 6.5
+      dims_in:
+        h: 5.9
+        w: 7.1
+        d: 2.6
+      weight_with_cord_g: 425
+    as_written:
+      weight: 340G
+      dims: 44cm x 35cm x 17cm
+      volume: 28L
+      laptop: Tote mode fits a 16" MacBook, groceries, and essentials.(We recommend using a protective sleeve for laptops.)
+    units:
+      weight:
+        metric:
+          g: 340
+          from: maker
+        imperial:
+          lb: 0.75
+          from: converted
+      dims:
+        metric:
+          cm:
+            - 44
+            - 35
+            - 17
+          from: maker
+        imperial:
+          in:
+            - 17.3
+            - 13.8
+            - 6.7
+          from: maker
+    laptop:
+      max_in: 16
+      type: MacBook
+    price:
+      amount: 75
+      currency: USD
+      seller: alpaka
+    release: pre-launch
+    colourways:
+      - name: Black
+        shell: nylon-210d-ripstop
+    notes:
+      weight_g: "Unpacked without the cord."
+      carry_modes: The supplied cord is for the packed sling.
+    checks:
+      - date: '2026-12-18'
+        source: alpaka-pivot-kickstarter
+        basis: page
+        method: ALPAKA Kickstarter story and specification graphics ks-43 and ks-45.
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - packed.dims_cm
+          - packed.weight_with_cord_g
+          - fabric.shell
+          - colourways
+          - laptop
+        note: Campaign specifications. Pack Hacker lists 2.2 in packed depth. ALPAKA prints 2.6 in. Pack Hacker lists 0.74 lb (0.3 kg) without stating whether the cord is included. ALPAKA lists 340 g unpacked without the cord and 425 g packed with it.
+      - date: '2026-12-18'
+        source: alpaka-pivot-kickstarter
+        basis: page
+        method: ALPAKA Kickstarter rewards page, opened in a browser.
+        fields:
+          - price
+        note: "Kickstarter Special Single, one bag, US$75, no quantity limit shown. Super Early Bird Single is US$59, limited to 500. Shipping is charged after the campaign. ALPAKA's estimated MSRP is US$89. Anish, 18 Dec 2026: 'You can include the KS price for now'. Replace with the retail price when ALPAKA sells the bag."
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: YKK weather-resistant zips
+          basis: page
+          source: alpaka-pivot-kickstarter
+          read: '2026-12-18'
+          quote: YKK WEATHER-RESISTANT ZIPPERS
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 0
+          kind: none
+        basis: page
+        source: alpaka-pivot-kickstarter
+        read: '2026-12-18'
+        quote: WATER BOTTLE POCKETS ×
+      hidden_pocket:
+        value: true
+        basis: page
+        source: alpaka-pivot-kickstarter
+        read: '2026-12-18'
+        quote: Front hidden zipper pocket
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: alpaka-pivot-kickstarter
+        read: '2026-12-18'
+        quote: LUGGAGE PASS-THROUGH ✓
+features:
+  - id: pivot-tote-28l-kickstarter
+    text: The price shown is for ALPAKA’s Kickstarter, 16 Dec 2026 to 15 Jan 2027. ALPAKA estimates delivery in April 2027.
+    scope: design
+    sources:
+      - alpaka-pivot-kickstarter
+    applies_to:
+      - pivot-tote-28l
+    status: approved
+    checked: 'ALPAKA Kickstarter, opened in a browser 18 Dec 2026. Updates page, "Project launches / December 16, 2026". Campaign page, "reaches its goal by Fri, January 15 2027 7:00 PM UTC +05:30"; reward delivery "Apr 2027".'
+  - id: pivot-tote-28l-sling
+    text: The tote folds into its own pocket to make a sling with a detachable cord strap.
+    scope: design
+    sources:
+      - alpaka-pivot-kickstarter
+    applies_to:
+      - pivot-tote-28l
+    status: approved
+    checked: ALPAKA Kickstarter, 18 Dec 2026. Paraphrase. See campaign story and ks-45.
+  - id: pivot-tote-28l-sleeve
+    text: ALPAKA recommends a protective sleeve for a laptop.
+    scope: design
+    sources:
+      - alpaka-pivot-kickstarter
+    applies_to:
+      - pivot-tote-28l
+    status: approved
+    checked: ALPAKA Kickstarter, 18 Dec 2026. Paraphrase. See campaign story.
+claims:
+  - id: pivot-tote-28l-handles
+    kind: pro
+    text: Nomads Nation liked the smooth handle webbing on its Kickstarter sample.
+    voice: reviewers
+    support: Nomads Nation, tote section
+    scope: design
+    basis: review
+    sources:
+      - nomads-nation-video-alpaka-pivot
+    observed_on:
+      - pivot-tote-28l
+    status: approved
+    source_notes:
+      - source: nomads-nation-video-alpaka-pivot
+        about: Pivot Tote 28L, video first look (2026-12-16). Kickstarter-period collection coverage. Early samples, individual fabric and production status unconfirmed. Affiliate links; general free-gear disclosure. Sample or sponsorship for this video unverified. Nomads Nation’s founder also founded Fyro, a competing bag brand. The Short and first look count together.
+    evidence:
+      status: supported
+      checked: '2026-12-18'
+      method: English automatic captions, 05:38–05:44.
+      note: Very high quality nylon webbing for the handles, silky smooth seatbelt material.

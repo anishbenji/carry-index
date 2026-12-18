@@ -1,0 +1,234 @@
+model:
+  id: alpaka-pivot-duffel-28l
+  brand: alpaka
+  label: Pivot Duffel 28L
+  family: Pivot
+  category: duffel
+  sub_styles:
+    - packable-duffel
+  carry_modes:
+    - hand
+    - shoulder
+  use:
+    - travel
+  build_class: packable
+  drawings:
+    - file: drawings/alpaka-pivot-duffel-28l/sketch/alpaka-pivot-duffel-28l-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+    - file: drawings/alpaka-pivot-duffel-28l/sketch/alpaka-pivot-duffel-28l-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+    - file: drawings/alpaka-pivot-duffel-28l/sketch/alpaka-pivot-duffel-28l-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+    - file: drawings/alpaka-pivot-duffel-28l/sketch/alpaka-pivot-duffel-28l-sketch-side.svg
+      kind: drawing
+      view: side
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+  photos: []
+  reviews:
+    - source: nomads-nation-video-alpaka-pivot
+      covers: Pivot Duffel 28L, video first look (2026-12-16). Kickstarter-period collection coverage. Early samples, individual fabric and production status unconfirmed. Affiliate links; general free-gear disclosure. Sample or sponsorship for this video unverified. Nomads Nation’s founder also founded Fyro, a competing bag brand. The Short and first look count together.
+      used_for:
+        - pivot-duffel-28l-interior
+    - source: pack-hacker-video-alpaka-pivot
+      covers: Pivot Duffel 28L, video first look (2026-12-16). Kickstarter-period collection coverage. Early samples, individual fabric and production status unconfirmed. Affiliate links and Amazon Associates disclosed. Sample and sponsorship unverified.
+      used_for: []
+    - source: pack-hacker-alpaka-pivot-duffel-28l
+      covers: Pivot Duffel 28L, written initial usage, read 18 Dec 2026. Pack Hacker discloses that it may earn affiliate commission. Sample provenance and sponsorship are unverified. Same publisher as the video.
+      used_for: []
+    - source: visionswell-video-alpaka-pivot
+      covers: Pivot Duffel 28L, video first look (2026-12-16). Kickstarter-period collection coverage. Early samples, individual fabric and production status unconfirmed. Affiliate commissions and ALPAKA discount link. General free-gear disclosure. Sample and sponsorship for this video unverified.
+      used_for: []
+    - source: outen-the-lights-video-alpaka-pivot
+      covers: Pivot Duffel 28L, video first look (2026-12-16). Kickstarter-period collection coverage. Early samples, individual fabric and production status unconfirmed. The video description includes a tracked Kickstarter link and an ALPAKA discount link. Commission terms, sample and sponsorship unverified.
+      used_for: []
+    - source: nomads-nation-short-alpaka-pivot
+      covers: Pivot Duffel 28L, video Short (2026-12-16). Kickstarter-period collection coverage. Early samples, individual fabric and production status unconfirmed. No disclosure in Short description. Collection long video discloses affiliate links and general free gear. Nomads Nation’s founder also founded Fyro, a competing bag brand. The Short and first look count together.
+      used_for: []
+  sourcing: ALPAKA’s Kickstarter campaign and early coverage from Nomads Nation, Pack Hacker, visionswell and outen the lights.
+  pitch:
+    text: A small sling that unfolds into a travel or gym duffel.
+    basis: ours
+    decided: '2026-12-18'
+    source: alpaka-pivot-kickstarter
+variants:
+  - id: pivot-duffel-28l
+    name: Pivot Duffel 28L
+    page: alpaka-pivot-kickstarter
+    link:
+      url: https://www.kickstarter.com/projects/alpaka/alpaka-pivot-packable-travel-bags-that-become-a-sling
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - nylon-210d-ripstop
+      shell_as_written: 210D RIPSTOP NYLON
+    volume_l: 28
+    weight_g: 385
+    dims_cm:
+      h: 27.5
+      w: 54
+      d: 18
+    packed:
+      dims_cm:
+        h: 16.5
+        w: 22.5
+        d: 6.5
+      dims_in:
+        h: 6.5
+        w: 8.9
+        d: 2.6
+      weight_with_cord_g: 470
+    shoulder_strap:
+      cm:
+        - 74
+        - 140
+      in:
+        - 29.1
+        - 55.1
+    as_written:
+      weight: 385G
+      dims: 27.5cm x 54cm x 18cm
+      volume: 28L
+    units:
+      weight:
+        metric:
+          g: 385
+          from: maker
+        imperial:
+          lb: 0.85
+          from: converted
+      dims:
+        metric:
+          cm:
+            - 27.5
+            - 54
+            - 18
+          from: maker
+        imperial:
+          in:
+            - 10.8
+            - 21.3
+            - 7.1
+          from: maker
+    price:
+      amount: 75
+      currency: USD
+      seller: alpaka
+    release: pre-launch
+    colourways:
+      - name: Black
+        shell: nylon-210d-ripstop
+    notes:
+      weight_g: "Unpacked without the cord."
+      carry_modes: The supplied cord is for the packed sling.
+    checks:
+      - date: '2026-12-18'
+        source: alpaka-pivot-kickstarter
+        basis: page
+        method: ALPAKA Kickstarter story and specification graphics ks-41 and ks-45.
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - packed.dims_cm
+          - packed.weight_with_cord_g
+          - shoulder_strap
+          - fabric.shell
+          - colourways
+        note: "Campaign specifications. Pack Hacker lists 10.8 × 21.3 × 7.1 in expanded and 6.5 × 8.9 × 2.6 in packed, matching ALPAKA’s inch figures. Its expanded metric size is 27.4 × 54.1 × 18 cm. It lists 0.78 lb (0.4 kg) and gives no cord basis. ALPAKA lists 27.5 × 54 × 18 cm and 385 g unpacked without the cord."
+      - date: '2026-12-18'
+        source: alpaka-pivot-kickstarter
+        basis: page
+        method: ALPAKA Kickstarter rewards page, opened in a browser.
+        fields:
+          - price
+        note: "Kickstarter Special Single, one bag, US$75, no quantity limit shown. Super Early Bird Single is US$59, limited to 500. Shipping is charged after the campaign. ALPAKA's estimated MSRP is US$89. Anish, 18 Dec 2026: 'You can include the KS price for now'. Replace with the retail price when ALPAKA sells the bag."
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: YKK weather-resistant zips
+          basis: page
+          source: alpaka-pivot-kickstarter
+          read: '2026-12-18'
+          quote: YKK WEATHER-RESISTANT ZIPPERS
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 0
+          kind: none
+        basis: page
+        source: alpaka-pivot-kickstarter
+        read: '2026-12-18'
+        quote: WATER BOTTLE POCKETS ×
+      hidden_pocket:
+        value: true
+        basis: page
+        source: alpaka-pivot-kickstarter
+        read: '2026-12-18'
+        quote: Rear hidden zipper pocket
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: alpaka-pivot-kickstarter
+        read: '2026-12-18'
+        quote: LUGGAGE PASS-THROUGH ✓
+features:
+  - id: pivot-duffel-28l-kickstarter
+    text: The price shown is for ALPAKA’s Kickstarter, 16 Dec 2026 to 15 Jan 2027. ALPAKA estimates delivery in April 2027.
+    scope: design
+    sources:
+      - alpaka-pivot-kickstarter
+    applies_to:
+      - pivot-duffel-28l
+    status: approved
+    checked: 'ALPAKA Kickstarter, opened in a browser 18 Dec 2026. Updates page, "Project launches / December 16, 2026". Campaign page, "reaches its goal by Fri, January 15 2027 7:00 PM UTC +05:30"; reward delivery "Apr 2027".'
+  - id: pivot-duffel-28l-sling
+    text: The duffel folds into its own pocket to make a sling with a detachable cord strap.
+    scope: design
+    sources:
+      - alpaka-pivot-kickstarter
+    applies_to:
+      - pivot-duffel-28l
+    status: approved
+    checked: ALPAKA Kickstarter, 18 Dec 2026. Paraphrase. See campaign story and ks-45.
+claims:
+  - id: pivot-duffel-28l-interior
+    kind: con
+    text: Nomads Nation found the main compartment of its Kickstarter sample a little dark.
+    voice: reviewers
+    support: Nomads Nation, duffel section
+    scope: design
+    basis: review
+    sources:
+      - nomads-nation-video-alpaka-pivot
+    observed_on:
+      - pivot-duffel-28l
+    status: approved
+    source_notes:
+      - source: nomads-nation-video-alpaka-pivot
+        about: Pivot Duffel 28L, video first look (2026-12-16). Kickstarter-period collection coverage. Early samples, individual fabric and production status unconfirmed. Affiliate links; general free-gear disclosure. Sample or sponsorship for this video unverified. Nomads Nation’s founder also founded Fyro, a competing bag brand. The Short and first look count together.
+    evidence:
+      status: supported
+      checked: '2026-12-18'
+      method: English automatic captions, 04:16–04:21.
+      note: And then a big old compartment. It's a little dark in there,

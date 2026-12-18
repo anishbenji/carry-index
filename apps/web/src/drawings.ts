@@ -11,6 +11,9 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "rework-toshi-sling-6l-v2": "rework-toshi-sling-6l-v2",
   "able-carry-daybreaker-2": "able-carry-daybreaker-2",
   "able-carry-max-edc": "able-carry-max-edc",
+  "alpaka-pivot-backpack-18l": "alpaka-pivot-backpack-18l",
+  "alpaka-pivot-duffel-28l": "alpaka-pivot-duffel-28l",
+  "alpaka-pivot-tote-28l": "alpaka-pivot-tote-28l",
   "aer-city-pack-2": "cp2",
   "aer-city-pack-pro-2-20l": "cpp2-20",
   "aer-city-pack-pro-2-24l": "cpp2",
@@ -127,6 +130,21 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     side: [44, 1031, [0, 0, 668, 1046]],
     front: [63, 1070, [0, 0, 716, 1084]],
     back: [12, 1020, [0, 0, 876, 1032]],
+  },
+  "alpaka-pivot-backpack-18l": {
+    side: [87.5, 1091.5, [0, 0, 498, 1113]],
+    front: [20, 1031.5, [0, 0, 718, 1044]],
+    back: [103.5, 1107, [0, 0, 737, 1132]],
+  },
+  "alpaka-pivot-duffel-28l": {
+    side: [19.5, 555.5, [0, 0, 526, 567]],
+    front: [22.5, 550, [0, 0, 1100, 561]],
+    back: [31, 554, [0, 0, 1134, 566]],
+  },
+  "alpaka-pivot-tote-28l": {
+    side: [20, 1023.5, [0, 0, 718, 1044]],
+    front: [26, 1029.5, [0, 0, 892, 1050]],
+    back: [38, 1041, [0, 0, 897, 1062]],
   },
   cicada: {
     side: [57, 1002, [980, 1234, 782, 1032]],
@@ -297,6 +315,9 @@ export const BODY_CENTRES: Readonly<Record<string, Readonly<Record<"front" | "si
   "rework-toshi-sling-6l-v2": { front: [653, 1306], side: [255.5, 512], back: [594, 1262] },
   "able-carry-daybreaker-2": { front: [299, 612], side: [214, 500], back: [417.5, 778] },
   "able-carry-max-edc": { front: [358, 716], side: [373, 668], back: [381.5, 876] },
+  "alpaka-pivot-backpack-18l": { front: [357.5, 718], side: [262, 498], back: [354, 737] },
+  "alpaka-pivot-duffel-28l": { front: [559, 1100], side: [251, 526], back: [571.5, 1134] },
+  "alpaka-pivot-tote-28l": { front: [455.5, 892], side: [364.5, 718], back: [436, 897] },
   cicada: { front: [341, 722], side: [291.5, 782], back: [435.5, 850] },
   cp2: { front: [436, 840], side: [280.5, 819], back: [414.5, 854] },
   cpp2: { front: [313, 644], side: [267.5, 710], back: [383.5, 768] },
@@ -368,6 +389,9 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   "carryology-essentials-sling": ["front"], // 1.0 %.
   "able-carry-daybreaker-2": ["front"], // 8.3 %.
   "able-carry-max-edc": ["back"], // 3.4 %.
+  "alpaka-pivot-backpack-18l": ["front", "back"], // 6.9 % and 1.8 %.
+  "alpaka-pivot-duffel-28l": ["back"], // 2.3 %.
+  "alpaka-pivot-tote-28l": ["back"], // 1.8 %.
   cicada: ["front", "back"], // 1.1 % and 4.1 % since the redraw of Dec 2026.
   cp2: ["front"], // 1.2 %.
   "cpp2-20": ["back"], // 1.9 %.

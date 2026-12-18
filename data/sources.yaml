@@ -2506,3 +2506,62 @@ rework-gear-toshi-pack-20l-v2-x-pac-black:
   publisher: Rework Gear
   archived: null
   last_ok: '2026-12-16'
+alpaka-pivot-kickstarter:
+  url: https://www.kickstarter.com/projects/alpaka/alpaka-pivot-packable-travel-bags-that-become-a-sling
+  kind: maker-page
+  publisher: ALPAKA on Kickstarter
+  archived: null
+  last_ok: '2026-12-18'
+nomads-nation-video-alpaka-pivot:
+  url: https://www.youtube.com/watch?v=osQsEinPOBo
+  kind: video
+  publisher: Nomads Nation
+  published: '2026-12-16'
+  archived: null
+  last_ok: '2026-12-18'
+pack-hacker-video-alpaka-pivot:
+  url: https://www.youtube.com/watch?v=_nNi6c2yg_M
+  kind: video
+  publisher: Pack Hacker Reviews
+  published: '2026-12-16'
+  archived: null
+  last_ok: '2026-12-18'
+pack-hacker-alpaka-pivot-backpack-18l:
+  url: https://www.packhacker.com/travel-gear/alpaka/pivot-backpack-18l/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-18'
+visionswell-video-alpaka-pivot:
+  url: https://www.youtube.com/watch?v=cvwUsJt9AE8
+  kind: video
+  publisher: visionswell
+  published: '2026-12-16'
+  archived: null
+  last_ok: '2026-12-18'
+outen-the-lights-video-alpaka-pivot:
+  url: https://www.youtube.com/watch?v=IwowHph2dUA
+  kind: video
+  publisher: outen the lights
+  published: '2026-12-16'
+  archived: null
+  last_ok: '2026-12-18'
+nomads-nation-short-alpaka-pivot:
+  url: https://www.youtube.com/watch?v=WEIbzEgEdF0
+  kind: video
+  publisher: Nomads Nation
+  published: '2026-12-16'
+  archived: null
+  last_ok: '2026-12-18'
+pack-hacker-alpaka-pivot-duffel-28l:
+  url: https://www.packhacker.com/travel-gear/alpaka/pivot-duffel-28l/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-18'
+pack-hacker-alpaka-pivot-tote-28l:
+  url: https://www.packhacker.com/travel-gear/alpaka/pivot-tote-28l/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-18'

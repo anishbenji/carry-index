@@ -17,6 +17,9 @@
   "/bags/aer-travel-pack-4-35l",
   "/bags/almond-oak-25l-v2",
   "/bags/alpaka-momentum-backpack",
+  "/bags/alpaka-pivot-backpack-18l",
+  "/bags/alpaka-pivot-duffel-28l",
+  "/bags/alpaka-pivot-tote-28l",
   "/bags/boundary-supply-errant-pro-x-pac-30l",
   "/bags/carryology-essentials-sling",
   "/bags/ctactical-ct15-lite",
@@ -44,6 +47,7 @@
   "/bags/ula-dragonfly-30l",
   "/bags/ula-dragonfly-36l",
   "/crossbodies",
+  "/duffels",
   "/fabrics",
   "/fabrics/canvas",
   "/fabrics/compare",
@@ -61,5 +65,6 @@
   "/learn",
   "/slings",
   "/sources",
+  "/totes",
   "/uhmwpe-backpacks"
 ]
