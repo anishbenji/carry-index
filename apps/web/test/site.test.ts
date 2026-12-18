@@ -6,6 +6,7 @@ import { brotliCompressSync, constants } from "node:zlib";
 import type { PublicModel } from "@cj/schema";
 import { render as mount } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
+import { journalPages, postOf } from "../build/journal.ts";
 import { contentPages, loadContent } from "../build/notes.ts";
 import { sharingCards, sharingImages } from "../build/sharing.ts";
 import {
@@ -170,6 +171,23 @@ describe("sharing images", () => {
     expect(bag("Example Plus", svg).name).not.toBe(card.name);
     expect(bag(model.name, '<svg><path d="M0 0L2 2"/></svg>').name).not.toBe(card.name);
     expect(() => sharingCards(app, sitePages(CATALOGUE), new Map())).toThrow(/three-quarter/);
+  });
+
+  it("shows the first bag a post links to, and the site's drawing on a post that links to none", () => {
+    const svg = '<svg id="linked"/>';
+    const post = (body: string) =>
+      journalPages([postOf({ slug: "a-post", title: "A post", date: "2026-01-02", description: "About.", body })]);
+    const picture = (body: string) => {
+      const pages = [
+        ...sitePages({ ...CATALOGUE, models: [model], listing: [] }, { [model.slug]: { front: iso, side: iso, iso } }),
+        ...post(body),
+      ];
+      const { cards } = sharingCards(app, pages, new Map([[iso.src, svg]]));
+      const html = cards.find((card) => card.page === "journal/a-post.html")?.html;
+      return Buffer.from(html?.match(/<img src="data:image\/svg\+xml;base64,([^"]+)/)?.[1] ?? "", "base64").toString();
+    };
+    expect(picture(`See [fabrics](/fabrics), then **[this bag](/bags/${model.slug}#v-x)**.`)).toBe(svg);
+    expect(picture("See [fabrics](/fabrics).")).toBe(readFileSync(join(app, "build/bag-site-paper.svg"), "utf8"));
   });
 
   it("stops for a missing or obsolete image with the regeneration command", () => {
