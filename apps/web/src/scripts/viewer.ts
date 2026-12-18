@@ -62,6 +62,8 @@ export function initViewer(doc: Document): void {
     // After this event the browser may scroll the page, even to the version named in the address.
     requestAnimationFrame(giveBack);
   });
+  const root = doc.documentElement;
+  doc.addEventListener("keydown", () => root.removeAttribute("data-tapped"), true);
   const build = () => {
     dialog = make("dialog", doc.body);
     dialog.className = "viewer";
@@ -131,6 +133,8 @@ export function initViewer(doc: Document): void {
       if (e.button !== 0 || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       e.preventDefault();
       if (pushed) return;
+      // Safari draws the keyboard outline on focus a script moves, even after a tap. Enter's click has no detail.
+      root.toggleAttribute("data-tapped", e.detail > 0);
       const version = doc.defaultView?.CSS.supports("selector(:has(*))")
         ? (doc.querySelector<HTMLInputElement>(".bsw input:checked")?.value ?? "1")
         : "all";
