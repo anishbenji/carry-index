@@ -1,6 +1,7 @@
 # Amendment to ADR-0017: the live server-response check judges caching and stalls, and warns on slow answers
 
 - **Status:** Accepted when the owner merges the pull request that carries this record.
+- **Replaced in part by:** [the 18 Dec stall rule](0017-live-server-response-stalls.md). One stall now warns.
 - **Amends:** the [9 Dec live server-response amendment](0017-live-server-response.md) to
   [ADR-0017](../0017-budgets.md), for one budget in one place: server response in `deploy-public`'s live check (after a
   deploy and on the daily run). Pull requests, `main`'s local build, every other live budget, the three loads, the

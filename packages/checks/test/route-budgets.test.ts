@@ -1,8 +1,10 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { brotliCompressSync, constants } from "node:zlib";
 import { afterEach, describe, expect, it } from "vitest";
 import { parseRouteBudgets, ROUTE_BUDGETS_FILE } from "../../deploy/src/route-budgets.ts";
+import { BROTLI_EDGE_MARGIN_BYTES } from "../src/edge.ts";
 import {
   compressed,
   evaluateRouteBudgets,
@@ -614,5 +616,28 @@ describe("the committed route budgets", () => {
     const cap = (pattern: string) => files.find((row) => row.files.includes(pattern))?.limit;
     expect(cap("fabrics/figures/*.svg")).toBeLessThanOrEqual(2_400);
     expect(cap("drawings/**/*.svg")).toBeLessThanOrEqual(74_500);
+  });
+});
+
+describe("Brotli edge safety margin in route budgets", () => {
+  it("fails a page whose raw local Brotli is under budget when the edge margin pushes it over", () => {
+    let seed = 13;
+    const text = Array.from({ length: 3000 }, () => {
+      seed = (seed * 1103515245 + 12345) % 2 ** 31;
+      return "abcdefghijklmnop"[seed % 16];
+    }).join("");
+    const html = page(`<p>${text}</p>`);
+    const rawBrotli = Math.max(
+      brotliCompressSync(html, { params: { [constants.BROTLI_PARAM_QUALITY]: 4 } }).length,
+      brotliCompressSync(html, { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } }).length,
+    );
+    const size = compressed(html);
+    expect(BROTLI_EDGE_MARGIN_BYTES).toBeGreaterThanOrEqual(92);
+    expect(size.brotli).toBe(rawBrotli + BROTLI_EDGE_MARGIN_BYTES);
+    expect(size.brotli).toBeGreaterThan(size.gzip);
+
+    const limitAboveRaw = rawBrotli + BROTLI_EDGE_MARGIN_BYTES - 1;
+    expect(evaluateRouteBudgets(site({ "a.html": html }, budgetsWith({ html: `${limitAboveRaw} B` }))).ok).toBe(false);
+    expect(evaluateRouteBudgets(site({ "a.html": html }, budgetsWith({ html: `${size.brotli} B` }))).ok).toBe(true);
   });
 });

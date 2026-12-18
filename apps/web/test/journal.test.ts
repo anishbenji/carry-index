@@ -86,8 +86,9 @@ describe("journal pages", () => {
 
 describe("withJournalRules", () => {
   it("keeps the menu's extra rules only when there is a post", () => {
-    const css = "a{gap:0}@supports (--journal: 1) {@media (min-width:1px){.topnav{gap:1px}}}b{gap:0}";
-    expect(withJournalRules(css, false)).toBe("a{gap:0}b{gap:0}");
+    const css =
+      "a{gap:0}@supports (--no-journal: 1) {.topnav{gap:2px}}@supports (--journal: 1) {@media (min-width:1px){.topnav{gap:1px}}}b{gap:0}";
+    expect(withJournalRules(css, false)).toBe("a{gap:0}.topnav{gap:2px}b{gap:0}");
     expect(withJournalRules(css, true)).toBe("a{gap:0}@media (min-width:1px){.topnav{gap:1px}}b{gap:0}");
   });
 });

@@ -14,7 +14,7 @@
 #   lighthouse  once the gate step has put the build live, or the daily run found it live already (even if the live
 #               size check then failed), with no credential and no environment: Lighthouse on the live listing, bag page and fabric note, against
 #               the same budgets as ci.yml (server response judged on all three runs, docs/adr/amendments/
-#               0017-live-server-response-cache.md), counted only if those pages are this run's build just before and just
+#               0017-live-server-response-stalls.md), counted only if those pages are this run's build just before and just
 #               after the runs.
 #   triggers    once, after the first deploy, on a manual run with apply_triggers on the same commit, instead of
 #               deploy: the gate turns workers.dev on and preview URLs off (wrangler triggers deploy) only if the live
@@ -103,10 +103,12 @@ jobs:
     # while the deployment converges, two more on API errors, Neon N5 and N12): about 4,810 s, or 80 minutes. Before
     # it, the compare step's seven single reads (420 s); after it, the live size check (240 s) and the photo check
     # (180 s); plus up to five minutes of setup: 5,950 s.
-    timeout-minutes: 100
+    # Reserve another 16 minutes for push CI, including a minute beyond the script deadline.
+    timeout-minutes: 116
     environment: public-production
     permissions:
       contents: read
+      actions: read
     # "true" once the gate step has succeeded: the build is live, and the run is a release (AGENTS.md, "Changelog"),
     # whatever the live size check after it finds. "same" is "true" when the compare step found the build live already
     # and the commit was still the tip of main: a stale run must not hold the queue for Lighthouse.
@@ -146,6 +148,12 @@ jobs:
           name: public-site
           path: live-size-artifact
           digest-mismatch: error
+      # A re-run of failed jobs can reuse a successful build, so each job that writes checks CI for itself.
+      - name: Wait for push CI on this commit
+        timeout-minutes: 16
+        run: node packages/deploy/src/wait-for-ci.ts
+        env:
+          GH_TOKEN: ${{ github.token }}
       # Read-only (ADR-0049 amendment): writes same=true only when the live site is this build and in order. Any doubt
       # writes nothing and passes, so the gate step below runs. Before the tip-of-main guard, so that check stays right
       # before the deploy. A manual run skips the comparison and reaches the gate if it is still at the tip.
@@ -189,7 +197,7 @@ jobs:
       # (the deploy takes a while to reach every edge location), asked again for up to LIVE_FRESH_WINDOW_MS (90 s);
       # then each is held to its size row's budget. Fails on a page over budget, uncompressed, never the built file or
       # not 200 within the window, unreachable, or with no size row. No token, no rollback: a red run only.
-      # LIVE_CONCURRENCY (8) requests run at once, each limited to LIVE_REQUEST_TIMEOUT_MS (4 s); a test holds the
+      # LIVE_CONCURRENCY (8) requests run at once, each limited to LIVE_REQUEST_TIMEOUT_MS (6 s); a test holds the
       # worst case inside this step's 4 minutes.
       - name: Live size check (every page as the edge serves it, against its size budget)
         if: steps.tip.outputs.stale != 'true'
@@ -289,10 +297,12 @@ jobs:
     # wrangler triggers deploy at its 10-minute limit, sum to about 1,584 s (60 + 186 + 366 + 600 + 186 + 186);
     # S5-5 adds two single reads (the live version's tag, then the active deployment again), 120 s; the dry run's
     # 10-minute limit comes on top: about 2,304 s, or 38.4 minutes, plus up to five minutes of setup.
-    timeout-minutes: 45
+    # Reserve the same 16 minutes for push CI as in deploy.
+    timeout-minutes: 61
     environment: public-production
     permissions:
       contents: read
+      actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -315,6 +325,11 @@ jobs:
           name: public-site
           path: ${{ runner.temp }}
           digest-mismatch: error
+      - name: Wait for push CI on this commit
+        timeout-minutes: 16
+        run: node packages/deploy/src/wait-for-ci.ts
+        env:
+          GH_TOKEN: ${{ github.token }}
       # A re-run keeps its run's commit (and, for failed jobs, its artifact), so re-running an older run would put an
       # older commit back live. Stop unless this run's commit is still the tip of main (security review r2, C2-2).
       # Environment variables only; the public repository is read without a token.

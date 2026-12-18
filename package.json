@@ -101,6 +101,24 @@
       "limit": "14 kB"
     },
     {
+      "name": "apps/web large-list JS assets combined, gzip (listing-controls plus large-list island and <1 KB inline boot snippet under 15 KB listing budget, ADR-0017)",
+      "path": [
+        "apps/web/dist/client/assets/listing-controls-*.js",
+        "apps/web/dist/client/assets/large-list-*.js"
+      ],
+      "gzip": true,
+      "limit": "14 kB"
+    },
+    {
+      "name": "apps/web large-list JS assets combined, Brotli (listing-controls plus large-list island and <1 KB inline boot snippet under 15 KB listing budget, ADR-0017)",
+      "path": [
+        "apps/web/dist/client/assets/listing-controls-*.js",
+        "apps/web/dist/client/assets/large-list-*.js"
+      ],
+      "brotli": true,
+      "limit": "14 kB"
+    },
+    {
       "name": "apps/web brand font: the one self-hosted WOFF2 file, uncompressed (ADR-0050: Archivo, Latin subset, weight and width axes, 62,312 B when added; the limit sits just above it)",
       "path": "apps/web/dist/client/assets/*.woff2",
       "gzip": false,
@@ -128,6 +146,30 @@
     {
       "name": "apps/web CSS served to the listing's sheet (shared, bag and listing rules, with the build switch rules), Brotli (N2 whole-site CSS under 10 KB, read per page template as the build inlines it, ADR-0017; written beside the site, not served)",
       "path": "apps/web/dist/client.sheets/listing.css",
+      "brotli": true,
+      "limit": "10 kB"
+    },
+    {
+      "name": "apps/web CSS served to the large-list backpacks sheet, gzip (N2 whole-site CSS under 10 KB, ADR-0017 and ADR-0056 large-lists amendment; written beside the site, not served)",
+      "path": "apps/web/dist/client.sheets/large-list.css",
+      "gzip": true,
+      "limit": "10 kB"
+    },
+    {
+      "name": "apps/web CSS served to the large-list backpacks sheet, Brotli (N2 whole-site CSS under 10 KB, ADR-0017 and ADR-0056 large-lists amendment; written beside the site, not served)",
+      "path": "apps/web/dist/client.sheets/large-list.css",
+      "brotli": true,
+      "limit": "10 kB"
+    },
+    {
+      "name": "apps/web CSS served to the slings listing sheet, gzip (N2 whole-site CSS under 10 KB, ADR-0017 and ADR-0060; written beside the site, not served)",
+      "path": "apps/web/dist/client.sheets/slings.css",
+      "gzip": true,
+      "limit": "10 kB"
+    },
+    {
+      "name": "apps/web CSS served to the slings listing sheet, Brotli (N2 whole-site CSS under 10 KB, ADR-0017 and ADR-0060; written beside the site, not served)",
+      "path": "apps/web/dist/client.sheets/slings.css",
       "brotli": true,
       "limit": "10 kB"
     },

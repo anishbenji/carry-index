@@ -153,12 +153,12 @@ function ArticleView(props: { article: Article; sheets: Sheet[] }) {
           <dl class="glance">
             <For each={article.glance}>
               {(item) => (
-                <div>
+                <>
                   <dt>{item.term}</dt>
                   <dd>
                     <InlineContent content={item.value} />
                   </dd>
-                </div>
+                </>
               )}
             </For>
           </dl>

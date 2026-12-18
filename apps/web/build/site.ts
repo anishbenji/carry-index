@@ -238,7 +238,8 @@ function compactNoteBody(body: string): string {
     .replace(
       /<\/p>(?=<(?:h[1-6]|div|p|ul|ol|dl|nav|table|figure|section|blockquote)[ >]|<\/(?:section|header|div|footer)>)/g,
       "",
-    );
+    )
+    .replace(/(<t[dh](?:\s[^>]*?)?)\sdata-quoted=""/g, "$1 data-quoted");
 }
 
 /**
@@ -374,7 +375,7 @@ export function unmarkNotes(css: string): string {
 
 /** The sheet with the rules a menu with Journal needs (`src/styles.css`) when the site has a post, else without them. */
 export function withJournalRules(css: string, journal: boolean): string {
-  return withoutFlagBlocks(css, "journal", "journal", journal);
+  return withoutFlagBlocks(withoutFlagBlocks(css, "journal", "journal", journal), "no-journal", "no-journal", !journal);
 }
 
 /**
@@ -741,6 +742,7 @@ export function assembleSite(options: {
     const classes = classesUsed(body);
     for (const [flag, keep] of [
       ["note-overview", ["note-links", "sources-count", "makers"].some((name) => classes.has(name))],
+      ["note-plain", !classes.has("article")],
       ["source-list", classes.has("srclist")],
       ["note-code", /<code[\s>]/.test(body)],
       ["page-actions", classes.has("learn") || classes.has("nf")],
@@ -893,8 +895,16 @@ export function assembleSite(options: {
             ...(lacks.get(sheet) ?? []),
             ...(sheet === "shared"
               ? largerOnlySelectors(css, needsNoteExtras(body) ? notes : lite)
-                  // The selector matcher ignores element types, so check for a code element before flagging this rule.
-                  .filter((entry) => entry.selector !== ".notes code" || /<code[\s>]/.test(body))
+                  // The selector matcher ignores element types and combinators, so check these rules' exact shapes.
+                  .filter((entry) => {
+                    // Compared without spaces around combinators, so minified and source CSS give the same answer.
+                    const shape = entry.selector.replace(/[ \t\n\r\f]*([>+~])[ \t\n\r\f]*/g, "$1");
+                    return (
+                      (shape !== ".notes code" || /<code[\s>]/.test(body)) &&
+                      (shape !== ".notes>h1" || !pageClasses.has("article")) &&
+                      (shape !== ".notes h1+p:not(.lede)" || !pageClasses.has("article"))
+                    );
+                  })
                   .map((entry) => ({ ...entry, larger: "notes" }))
               : []),
           ];

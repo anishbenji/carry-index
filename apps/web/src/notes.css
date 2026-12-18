@@ -59,8 +59,13 @@
   .notes h1 {
     font-size: clamp(2rem, 6.4vw, 3.5rem);
   }
-  .notes > h1 {
-    margin: 2.25rem 0 1.25rem;
+  @supports (--note-plain: 1) {
+    .notes > h1 {
+      margin: 2.25rem 0 1.25rem;
+    }
+    .notes h1 + p:not(.lede) {
+      color: var(--dim);
+    }
   }
   .notes .thin {
     font-size: clamp(1.25rem, 2.6vw, 1.75rem);
@@ -106,8 +111,7 @@
       color: var(--t);
     }
   }
-  .credit,
-  .notes h1 + p:not(.lede) {
+  .credit {
     color: var(--dim);
   }
   .notes .lede {
@@ -173,7 +177,7 @@
     text-align: right;
   }
   /* The reset zeroes margins; the notes' prose blocks get their spacing back. */
-  .notes :is(p, ul, ol, table, blockquote) {
+  .notes :is(p, ul, ol, table) {
     margin-block: 0.75em;
   }
   /* The source list, last on a page, is laid out only as it nears the viewport, so the first paint skips its long
@@ -259,9 +263,6 @@
     padding: 0.875rem 1rem;
     border: 1px solid var(--l);
     font-size: 0.875rem;
-  }
-  .glance div {
-    display: contents;
   }
   .glance dt {
     font-size: 0.6875rem;
