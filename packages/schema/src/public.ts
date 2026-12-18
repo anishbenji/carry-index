@@ -189,6 +189,7 @@ const publicBuild = bagSchema.extend({
   shortName,
   /** The maker's product page (for one build, the partner's page that sells it). */
   productUrl: httpsUrl.nullable(),
+  discontinued: z.strictObject({ lastSeen: isoDate, archived: archivedUrl }).optional(),
   /** The list price as the maker lists it, in its currency. */
   listPrice: z.strictObject({ amount: z.number().positive().max(100_000), currency }).nullable(),
   dimensionsMm: z.strictObject({ height: wholeMm, width: wholeMm, depth: wholeMm }).nullable(),

@@ -162,6 +162,20 @@ const model = {
   makerSays: [{ appliesTo: [build.slug], text: "Stands up on its own.", sources: [source] }],
   builds: [build],
 };
+const former = {
+  ...model,
+  slug: "former-pack",
+  builds: [
+    {
+      ...build,
+      slug: "former-pack",
+      listPrice: null,
+      priceSource: null,
+      productUrl: null,
+      discontinued: { archived, lastSeen: "2026-12-01" },
+    },
+  ],
+};
 const SAMPLE = {
   section: {
     id: "example-section",
@@ -171,8 +185,8 @@ const SAMPLE = {
     intro: { scope: "Example packs." },
     priceRanges: [{ currency: "USD", min: 215, max: 425 }],
   },
-  models: [model],
-  listing: [model],
+  models: [model, former],
+  listing: [model, former],
   references: {
     makers: [{ name: "Example Maker", url: "https://maker.example.com" }],
     reviews: [{ ...source, kind: "maker-page" }],

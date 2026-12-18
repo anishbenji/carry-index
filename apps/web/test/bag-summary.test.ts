@@ -1,6 +1,6 @@
 import type { PublicModel } from "@cj/schema";
 import { expect, it } from "vitest";
-import { modelSummary, rankBags } from "../src/view.ts";
+import { listingRanks, modelSummary, rankBags } from "../src/view.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
 const model = CATALOGUE.models[0] as PublicModel;
@@ -141,4 +141,22 @@ it("ranks 2,000 bags with heavy ties faster than the one-pass reference", () => 
     reference = Math.min(reference, cpu(naive));
   }
   expect(sorted).toBeLessThan(reference);
+});
+
+it("counts discontinued versions in weight ranks without a price range", () => {
+  const builds = model.builds.map((build) => ({
+    ...build,
+    productUrl: null,
+    listPrice: null,
+    priceSource: null,
+    discontinued: {
+      archived: "https://web.archive.org/web/20230924065313/https://example.com/pack",
+      lastSeen: "2023-09-24",
+    },
+  }));
+  const former = { ...model, builds };
+  expect(modelSummary(former)).toMatchObject({ count: builds.length, priced: 0, prices: [] });
+  expect(listingRanks([former, ...CATALOGUE.models.slice(1)]).get(model.slug)).toEqual(
+    listingRanks(CATALOGUE.models).get(model.slug),
+  );
 });

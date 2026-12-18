@@ -177,3 +177,21 @@ describe("a refused drawing view (35 r8, P1)", () => {
     }
   });
 });
+
+it("labels a discontinued bag once in the directory, even with two versions", () => {
+  const model = CATALOGUE.models[0];
+  if (!model) throw Error("missing fixture");
+  const builds = model.builds.map((build) => ({
+    ...build,
+    productUrl: null,
+    listPrice: null,
+    priceSource: null,
+    discontinued: {
+      archived: "https://web.archive.org/web/20230924065313/https://example.com/pack",
+      lastSeen: "2023-09-24",
+    },
+  }));
+  const html = compiled.render({ kind: "bags", models: [{ ...model, builds }] });
+  expect(html.match(/Discontinued/g)).toHaveLength(1);
+  expect(html).not.toContain("data-price=");
+});

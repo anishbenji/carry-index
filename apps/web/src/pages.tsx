@@ -542,7 +542,12 @@ function ComparisonTable(props: { models: readonly PublicModel[]; caption: strin
                   <RateFigures range={rate} global={stats.rate} />
                 </td>
                 <td class="num price-cell" {...sortRange(keys.price)}>
-                  <PriceFigures prices={prices} priced={s.priced} count={s.count} global={stats.price} />
+                  <Show
+                    when={s.versions[0]?.discontinued}
+                    fallback={<PriceFigures prices={prices} priced={s.priced} count={s.count} global={stats.price} />}
+                  >
+                    Discontinued
+                  </Show>
                 </td>
                 <td data-sort-value={keys.maker === maker ? undefined : keys.maker}>{maker}</td>
                 <td>{CLASS_NAMES[model.buildClass]}</td>

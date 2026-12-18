@@ -174,7 +174,8 @@ const variantShape = z.object({
   short_name: buildSchema.shape.shortName,
   page: idSchema.optional(),
   colourways: z.array(z.object({ page: idSchema.optional() })).optional(),
-  record: z.literal("comparison").optional(),
+  record: z.enum(["full", "comparison"]).optional(),
+  discontinued: z.literal(true).optional(),
   card: cardShape.optional(),
   link: z.object({ url: z.string() }).nullable().optional(),
   price: z.object({ amount: z.number().positive(), currency: z.string() }).nullable().optional(),
@@ -263,7 +264,7 @@ type Sources = z.infer<typeof sourcesFile>;
  */
 const archivedFragment = z.string().regex(/^[^#]*(?:#\S*)?$/);
 /** A Wayback Machine snapshot address up to the archived page's own URL. */
-const SNAPSHOT_PREFIX = /^https:\/\/web\.archive\.org\/web\/\d{14}\//;
+const SNAPSHOT_PREFIX = /^https:\/\/web\.archive\.org\/web\/(\d{8})\d{6}\//;
 
 /**
  * Something the export left out, for the owner to decide on: a sentence about what the owner owns (`ownership`), or
@@ -910,7 +911,14 @@ function buildOf(
       throw new InputError(`${where}: check basis and source kind disagree`);
     }
   }
-  const price = variant.price ?? undefined;
+  let discontinued: PublicBuild["discontinued"];
+  if (variant.discontinued) {
+    if (!variant.page) throw new InputError(`${where}: missing archived product page`);
+    const archived = ctx.ref(variant.page, where).url;
+    const day = SNAPSHOT_PREFIX.exec(archived)?.[1] ?? "";
+    discontinued = { archived, lastSeen: `${day.slice(0, 4)}-${day.slice(4, 6)}-${day.slice(6)}` };
+  }
+  const price = discontinued ? undefined : (variant.price ?? undefined);
   if (price && Math.abs(price.amount * 100 - Math.round(price.amount * 100)) > 1e-6) {
     throw new InputError(`${where}: price.amount has more than two decimals`);
   }
@@ -952,7 +960,8 @@ function buildOf(
   const build: PublicBuild = {
     ...bag,
     ...(variant.short_name === undefined ? {} : { shortName: variant.short_name }),
-    productUrl: published(variant.link?.url, `${where}: link.url`) ?? null,
+    ...(discontinued && { discontinued }),
+    productUrl: discontinued ? null : (published(variant.link?.url, `${where}: link.url`) ?? null),
     listPrice: price && priced ? { amount: price.amount, currency: price.currency } : null,
     dimensionsMm,
     ...(cm &&

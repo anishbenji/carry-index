@@ -38,6 +38,7 @@ function Row(props: { model: PublicModel; brief: boolean }) {
         {makerLine(model)} {model.name}
       </a>
       <span class="dir-facts">
+        <Show when={s.versions[0]?.discontinued}>Discontinued · </Show>
         <VolumeSpread range={keys.capacity} />
         <Show when={!props.brief}>
           {" · "}

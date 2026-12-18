@@ -296,7 +296,7 @@ export function ContentPageView(props: { page: ContentPage }) {
           <h2>{curlyQuotes("How it's checked")}</h2>
           <p>
             {curlyQuotes(
-              "Specs and prices come from each maker's own store unless the card names another source, and every card gives the date its price was checked. For and Against points come from reviews and owner reports, each linked on the bag's page to where it was said.",
+              "Specs and prices come from each maker's own store unless the card names another source, and each card with a price gives the date it was checked. For and Against points come from reviews and owner reports, each linked on the bag's page to where it was said.",
             )}
           </p>
           <h2>Independence</h2>
