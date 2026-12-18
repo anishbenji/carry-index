@@ -118,6 +118,8 @@ it("renders sourced checklist values in both cards and credits in the bag's vers
     ["Hip belt", "Included · removable"],
   ]);
   for (const [pockets, expected] of [
+    [{ count: 0, kind: "none" as const }, "None"],
+    [{ count: 2, kind: "external_and_internal" as const }, "1 external, 1 internal"],
     [{ count: 2, kind: "stretch" as const }, "2 · stretch"],
     [{ count: 1, kind: "internal" as const }, "1 · internal"],
     [{ count: 1, kind: "internal_stretch" as const, form: "fold_away" as const }, "1 · internal stretch · fold-away"],
