@@ -48,6 +48,7 @@ model:
 variants:
   - id: scarters-terminal-backpack-v1-nylon-1680d
     name: Terminal
+    discontinued: true
     page: scarters-terminal-backpack-v1-2023
     fabric:
       shell:
