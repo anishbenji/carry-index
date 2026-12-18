@@ -53,7 +53,8 @@ export const EXTRA_VIEWS = ["back", "iso"] as const;
 export type View = (typeof VIEWS)[number] | (typeof EXTRA_VIEWS)[number];
 
 /** The drawing's path in the repository and in the site, which are the same (the gate's drawing row). */
-export const drawingFile = (code: string, view: View): string => `drawings/${code}/sketch/${code}-sketch-${view}.svg`;
+export const drawingFile = (code: string, view: View | "packed"): string =>
+  `drawings/${code}/sketch/${code}-sketch-${view}.svg`;
 
 export interface Drawing {
   src: string;
@@ -518,7 +519,7 @@ export function baseDrop(
 }
 
 export type DrawingSet = Record<(typeof VIEWS)[number], Drawing> &
-  Partial<Record<(typeof EXTRA_VIEWS)[number], Drawing>>;
+  Partial<Record<(typeof EXTRA_VIEWS)[number] | "packed", Drawing>>;
 
 /** In percent of the drawn height: a smaller shift moves a sketch by less than half a pixel, and every page pays for it. */
 const SMALLEST_SHIFT = 0.2;

@@ -244,10 +244,12 @@ test("every live bag keeps labels and dimensions eight pixels inside the drawing
   page,
 }) => {
   test.setTimeout(120_000);
+  const models = exportedModels();
   for (const [slug, code] of Object.entries(DRAWINGS)) {
     // A back view with no box is drawn at the side view's size, so its body's base is taken to stand where the side's does.
     const body = BODY_BOXES[code]?.back ?? BODY_BOXES[code]?.side;
     if (!body) throw Error(`${slug}: no body box`);
+    const packed = models.find((model) => model.slug === slug)?.drawings.some((d) => d.view === "packed");
     for (const width of [320, 360, 380, 390, 430, 1280]) {
       await openAtWidth(page, `/bags/${slug}`, width);
       const draw = page.locator("div.card .draw");
@@ -261,7 +263,8 @@ test("every live bag keeps labels and dimensions eight pixels inside the drawing
       for (const checked of oneColumn(page) ? [false, true] : [false]) {
         if (oneColumn(page))
           await page.getByRole("checkbox", { name: wide ? /^¾ view/ : /Back & ¾ views/ }).setChecked(checked);
-        const images = draw.locator("img:visible");
+        const images = draw.locator(".dviews img:visible");
+        await expect(draw.locator("img:visible"), context).toHaveCount((await images.count()) + (packed ? 1 : 0));
         await images.evaluateAll((els) => Promise.all(els.map((el) => (el as HTMLImageElement).decode())));
         await checkLabelClearance(draw, `${context} ${checked}`);
         rulers.push(
@@ -431,7 +434,8 @@ test("every live bag captions drawings by view without repeating its name", { ta
     );
     const selected = page.locator(".bsw input:checked");
     const version = (await selected.count()) ? await selected.inputValue() : "1";
-    const catalogue = exportedModels().find((model) => model.slug === slug)?.photos ?? [];
+    const model = exportedModels().find((model) => model.slug === slug);
+    const catalogue = model?.photos ?? [];
     const tiles = await page.locator(`.photos li[data-pv~="${version}"]`).evaluateAll((tiles) =>
       tiles.map((tile) => ({
         path: tile.querySelector("a")?.getAttribute("href"),
@@ -450,12 +454,14 @@ test("every live bag captions drawings by view without repeating its name", { ta
     });
     await opening.click();
     const captions = await page.locator(".viewer figcaption").allTextContents();
-    expect(captions, slug).toHaveLength(4 + photos.length);
-    const drawings = captions.slice(0, 4);
-    expect(drawings, slug).toEqual(["Front", "Side", "Back", "¾"]);
+    const expected = ["Front", "Side", "Back", "¾"];
+    if (model?.drawings.some((d) => d.view === "packed")) expected.push("Packed");
+    expect(captions, slug).toHaveLength(expected.length + photos.length);
+    const drawings = captions.slice(0, expected.length);
+    expect(drawings, slug).toEqual(expected);
     for (const caption of drawings) expect(caption, slug).not.toContain(name);
-    expect(captions.slice(4), slug).toEqual(photos);
-    await expect(page.locator(".viewer [role=status]")).toHaveText(`1 of ${4 + photos.length}: Front`);
+    expect(captions.slice(expected.length), slug).toEqual(photos);
+    await expect(page.locator(".viewer [role=status]")).toHaveText(`1 of ${expected.length + photos.length}: Front`);
   }
 });
 

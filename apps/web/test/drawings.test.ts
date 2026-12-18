@@ -1,6 +1,11 @@
 // @vitest-environment node
+
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync, readSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, readSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import type { PublicCatalogue } from "@cj/schema";
 import { describe, expect, it } from "vitest";
 import { inputReader } from "../../../packages/deploy/src/repo-read.ts";
 import { sheetDrawings } from "../../../tools/drawings/compare-cli.ts";
@@ -748,13 +753,22 @@ describe("drawingAddress", () => {
 });
 
 describe("loadDrawings", () => {
+  const dir = mkdtempSync(join(tmpdir(), "cj-drawing-export-"));
+  let catalogue: PublicCatalogue;
+  try {
+    const file = join(dir, "catalogue.json");
+    execFileSync("bun", [join(REPO, "packages/pipeline/src/cli/export.ts"), file]);
+    catalogue = JSON.parse(readFileSync(file, "utf8"));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
   it.each(Object.entries(DRAWINGS).map(([slug, code]) => ({ slug, code })))(
     "loads the front, side, back and ¾ views of mapped bag $slug from the repository, cleaned, with their sizes",
     ({ slug, code }) => {
-      const { sets, files } = loadDrawings(
-        REPO,
-        approvals(REPO).filter((model) => model.slug === slug),
-      );
+      const packed = drawingFile(code, "packed");
+      const models = catalogue.models.filter((model) => model.slug === slug);
+      const approved = models[0]?.drawings.some((d) => d.view === "packed" && d.file === packed);
+      const { sets, files } = loadDrawings(REPO, models);
       expect(Object.keys(sets)).toEqual([slug]);
       const set = sets[slug];
       const address = (view: View) => servedAddress(files, drawingFile(code, view));
@@ -763,7 +777,8 @@ describe("loadDrawings", () => {
       expect(set?.front.width).toBeGreaterThan(0);
       expect(set?.back?.src).toBe(address("back"));
       expect(set?.iso?.src).toBe(address("iso"));
-      expect(files.size).toBe(4);
+      expect(files.size).toBe(approved ? 5 : 4);
+      if (approved) expect(set?.packed?.src).toBe(servedAddress(files, packed));
       for (const [name, text] of files) {
         expect(name).toMatch(/^drawings\/[a-z0-9-]+\/sketch\/[a-z0-9-]+\.svg$/);
         expect(text.startsWith("<svg")).toBe(true);
@@ -844,6 +859,33 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
     return { repo: `${root}/`, done: () => rmSync(root, { recursive: true, force: true }) };
   }
   const [[slug, code] = ["", ""]] = Object.entries(DRAWINGS);
+
+  it("loads packed only with approval for the exact file, without a scale", async () => {
+    const { repo, done } = await fullRepo();
+    try {
+      const file = drawingFile(code, "packed");
+      const { writeFileSync } = await import("node:fs");
+      writeFileSync(repo + file, SVG);
+      const [model] = approvals(repo);
+      if (!model) throw new Error("missing fixture");
+      const load = (path: string) =>
+        loadDrawings(
+          repo,
+          [{ slug, drawings: [...model.drawings, { view: "packed", file: path }] }],
+          {},
+          {},
+          SYNTHETIC_CENTRES,
+        );
+      expect(loadDrawings(repo, [model], {}, {}, SYNTHETIC_CENTRES).files.has(file)).toBe(false);
+      const wrong = "drawings/other/sketch/other-sketch-packed.svg";
+      expect(() => load(wrong)).toThrow(`${slug}: expected ${file}, got ${wrong}`);
+      const { sets, files } = load(file);
+      expect(sets[slug]?.packed).toEqual({ src: servedAddress(files, file), width: 10, height: 20 });
+      expect(files.size).toBe(5);
+    } finally {
+      done();
+    }
+  });
 
   it("assembles every mapped bag's set from its own files when the build loads them all in one call", async () => {
     const { repo, done } = await fullRepo();

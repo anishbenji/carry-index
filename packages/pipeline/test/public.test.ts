@@ -10,6 +10,7 @@ import { RepoInputError } from "../../deploy/src/repo-read.ts";
 import { byCodeUnit } from "../src/catalogue.ts";
 import type { PublicInput, Withheld } from "../src/public.ts";
 import {
+  approvedPackedFiles,
   EDITORIAL_SENTENCES,
   gramsPerLitre,
   hasEmail,
@@ -416,6 +417,26 @@ const input = (patch: Partial<PublicInput> = {}, models: string[] = [MODEL, SECO
 });
 const one = (text: string) => input({}, [text]);
 const exported = (value: PublicInput = input()) => publicExportFrom(value);
+it("exports a fifth packed drawing only with ownership and a matching file", () => {
+  const file = "drawings/example/sketch/example-sketch-packed.svg";
+  const model = MODEL.replace("    permission: none", "    permission: own").replace(
+    "  photos:",
+    `  - file: ${file}
+    view: packed
+    permission: own
+  photos:`,
+  );
+  const drawings = new Set([...DRAWINGS, "drawings/example/sketch/example-sketch-side.svg", file]);
+  const views = (text: string, files = drawings) => exported(input({ drawings: files }, [text])).models[0]?.drawings;
+  expect(views(model)).toHaveLength(5);
+  expect(views(model)?.at(-1)).toEqual({ view: "packed", file });
+  expect(views(model.replace("view: packed\n    permission: own", "view: packed\n    permission: none"))).toHaveLength(
+    4,
+  );
+  drawings.delete(file);
+  expect(() => views(model)).toThrow(`example-pack-30l: missing packed drawing ${file}`);
+});
+
 const errorOf = (run: () => unknown): string => {
   try {
     run();
@@ -1849,6 +1870,20 @@ describe("readPublicExport reads data/ and drawings/ only through the guarded re
     }
     return "";
   };
+
+  it("keeps a missing packed approval visible to redraw tools", () => {
+    const { root, done } = synthetic();
+    try {
+      const path = join(root, "data/bags/example/example-pack-30l.yaml");
+      const packed = MODEL.replace("sketch-side.svg", "sketch-packed.svg").replace("view: side", "view: packed");
+      writeFileSync(path, packed);
+      expect([...approvedPackedFiles(root)]).toEqual(["drawings/example/sketch/example-sketch-packed.svg"]);
+      writeFileSync(path, packed.replace("view: packed\n    permission: own", "view: packed\n    permission: none"));
+      expect(approvedPackedFiles(root).size).toBe(0);
+    } finally {
+      done();
+    }
+  });
 
   it("exports from a synthetic repository (positive control)", () => {
     const { root, done } = synthetic();

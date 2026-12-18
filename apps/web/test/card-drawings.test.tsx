@@ -18,6 +18,27 @@ const drawing = {
   iso: { src: "/drawings/synthetic/sketch/iso.svg", width: 90, height: 100 },
 } satisfies DrawingSet;
 
+it("keeps the packed viewer row outside the scale caption and off listing cards", () => {
+  const set = { ...drawing, packed: { src: "/packed.svg", width: 200, height: 120 } };
+  const root = document.createElement("div");
+  const dispose = render(
+    () => (
+      <>
+        <Card model={model} drawing={set} pxPerMm={0.4} />
+        <BagCard model={model} drawing={set} />
+      </>
+    ),
+    root,
+  );
+  const links = root.querySelectorAll('a[data-viewer][href="/packed.svg"]');
+  expect(links).toHaveLength(1);
+  const figure = links[0]?.closest("figure");
+  expect(figure?.querySelector("figcaption")?.textContent).toBe("Packed");
+  expect(figure?.previousElementSibling?.querySelector(".fig-cap")?.textContent).toContain("Sketch · to scale");
+  expect(root.querySelectorAll('img[src="/packed.svg"]')).toHaveLength(1);
+  dispose();
+});
+
 it.each([false, true])(
   "renders every available view, ordered and reserved, on a listing card with version filters=%s",
   (filtered) => {
