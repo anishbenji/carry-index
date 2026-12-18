@@ -39,6 +39,7 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "matador-x-pack-hacker-refraction-pro-packable-backpack": "matador-x-pack-hacker-refraction-pro-packable-backpack",
   "mission-workshop-meridian-ls": "mission-workshop-meridian-ls",
   "rework-toshi-pack-20l-v2": "toshi20",
+  "scarters-terminal-backpack-v1": "scarters-terminal-backpack",
   "tortuga-superlite-backpack": "slite",
   "tortuga-superlite-daily": "slited",
   "ula-cicada-22l": "cicada",
@@ -232,6 +233,11 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     front: [157, 2258, [222, 91, 1444, 2285]],
     back: [200, 2272, [166, 2418, 1554, 2300]],
   },
+  "scarters-terminal-backpack": {
+    side: [78.5, 1060.5, [1483, 1357, 632, 1087]],
+    front: [91, 1073, [198, 74, 804, 1086]],
+    back: [82, 1061, [75, 1354, 1051, 1116]],
+  },
   slite: {
     side: [34.5, 897.5, [1385, 1276, 717, 898]],
     front: [47.5, 1091.5, [257, 87, 782, 1092]],
@@ -336,6 +342,7 @@ export const BODY_CENTRES: Readonly<Record<string, Readonly<Record<"front" | "si
   "matador-x-pack-hacker-refraction-pro-packable-backpack": { front: [474, 994], side: [334, 747], back: [424, 822] },
   "mission-workshop-meridian-ls": { front: [395, 768], side: [412, 916], back: [415, 834] },
   mmtm: { front: [721.5, 1444], side: [517, 1254], back: [777.5, 1554] },
+  "scarters-terminal-backpack": { front: [401.75, 804], side: [407, 632], back: [521.5, 1051] },
   slite: { front: [369, 782], side: [263.5, 717], back: [407.5, 764] },
   slited: { front: [387, 761], side: [632, 900], back: [388, 744] },
   toshi20: { front: [390, 774], side: [242, 837], back: [387.5, 771] },
@@ -412,6 +419,7 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   mmtm: ["back"], // 2.2 %, with the bag on 7 Dec 2026.
   "pioneer-carry-a4u-sling-2-0": ["front", "back"], // 2.1 % and 45.8 %: a strap stands above the back's body.
   "rework-toshi-sling-6l-v2": ["back"], // 1.5 %.
+  "scarters-terminal-backpack": ["back"], // 3.0 %.
   slited: ["front", "back"], // 1.7 % and 5.0 % since the redraw of Dec 2026.
   tp4: ["front"],
 };
