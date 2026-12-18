@@ -12,6 +12,69 @@ when that release's production deploy step finished. A release that changes noth
 Changes merged since the last release are described in [docs/changes/](docs/changes/), one file per change, until
 the release that deploys them lists them here.
 
+## [2026.12.19.2] - 2026-12-19
+
+Deployed 01:00 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50370862186/attempts/1)).
+
+### Changed
+
+- The Able Carry Daybreaker 2 now shows both its bottle pockets: 1 external, 1 internal.
+
+## [2026.12.19.1] - 2026-12-19
+
+Deployed 00:38 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50367027259/attempts/1)).
+
+Bag cards can now show one external and one internal bottle pocket together.
+
+A browser test now waits for the photo viewer to finish closing before it opens another address.
+
+### Changed
+
+- The About page clarifies that each card with a price gives the date it was checked.
+
+## [2026.12.18.13] - 2026-12-18
+
+Deployed 23:00 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50349218081/attempts/1)).
+
+Bag pages can show an approved drawing of the bag packed in a separate row below the scale drawings.
+
+The check of live page sizes after a deploy now asks again for a page whose reply timed out, for up to 90 seconds, instead of failing at once.
+
+### Added
+
+- A drawing of each ALPAKA Pivot bag packed into its sling, and a For point on the Pivot Duffel 28L about its materials.
+
+### Changed
+
+- Pitch credits now show the publisher’s full name.
+- Backpack pages now show the same weight rank as the Backpacks list. The UHMWPE list ranks UHMWPE backpacks separately, and the Slings list shows no rank.
+
+## [2026.12.18.12] - 2026-12-18
+
+Deployed 21:36 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50332997567/attempts/1)).
+
+Bag pages now support packed size, packed weight with the cord and shoulder strap length in both unit systems.
+
+The chart test checks whether a line that joins a name to its dot crosses the area of another name.
+
+### Added
+
+- Three ALPAKA bags that fold into their own sling: the Pivot Backpack 18L, the Pivot Duffel 28L and the Pivot Tote 28L, each with four line drawings, its packed size and weight, and a link to its Kickstarter page.
+
+## [2026.12.18.11] - 2026-12-18
+
+Deployed 19:26 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50308821645/attempts/1)).
+
+The changelog records the 18 December fixes made after the launch.
+
+The browser test for scrolling after Back now reads the scroll position from the backpack list, even when the previous page finishes loading late.
+
+A bag's one-line description can cite any public source on file, credited by that source's own name.
+
+### Fixed
+
+- On an iPhone, opening or closing a full-screen photo by tapping no longer draws an orange box around it.
+
 ## [2026.12.18.10] - 2026-12-18
 
 Deployed 15:47 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50273613421/attempts/1)).
@@ -2188,7 +2251,12 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[Unreleased]: https://github.com/anishbenji/carry-index/compare/f6c3380...main
+[Unreleased]: https://github.com/anishbenji/carry-index/compare/db5bbe6...main
+[2026.12.19.2]: https://github.com/anishbenji/carry-index/compare/dab99e5...db5bbe6
+[2026.12.19.1]: https://github.com/anishbenji/carry-index/compare/c148f60...dab99e5
+[2026.12.18.13]: https://github.com/anishbenji/carry-index/compare/1d1db93...c148f60
+[2026.12.18.12]: https://github.com/anishbenji/carry-index/compare/efe6f8e...1d1db93
+[2026.12.18.11]: https://github.com/anishbenji/carry-index/compare/f6c3380...efe6f8e
 [2026.12.18.10]: https://github.com/anishbenji/carry-index/compare/ba26645...f6c3380
 [2026.12.18.9]: https://github.com/anishbenji/carry-index/compare/e78d702...ba26645
 [2026.12.18.8]: https://github.com/anishbenji/carry-index/compare/debb090...e78d702
