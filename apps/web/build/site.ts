@@ -239,7 +239,7 @@ function compactNoteBody(body: string): string {
       /<\/p>(?=<(?:h[1-6]|div|p|ul|ol|dl|nav|table|figure|section|blockquote)[ >]|<\/(?:section|header|div|footer)>)/g,
       "",
     )
-    .replace(/(<t[dh]\s[^>]*?)\sdata-quoted=""/g, "$1 data-quoted");
+    .replace(/(<t[dh](?:\s[^>]*?)?)\sdata-quoted=""/g, "$1 data-quoted");
 }
 
 /**
@@ -910,7 +910,7 @@ export function assembleSite(options: {
                   // The selector matcher ignores element types and combinators, so check these rules' exact shapes.
                   .filter((entry) => {
                     // Compared without spaces around combinators, so minified and source CSS give the same answer.
-                    const shape = entry.selector.replace(/\s*([>+~])\s*/g, "$1");
+                    const shape = entry.selector.replace(/[ \t\n\r\f]*([>+~])[ \t\n\r\f]*/g, "$1");
                     return (
                       (shape !== ".notes code" || /<code[\s>]/.test(body)) &&
                       (!shape.startsWith(".notes sup a[href^=") || hasHubRefs(body)) &&

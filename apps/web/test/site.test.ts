@@ -552,7 +552,7 @@ describe("assembleSite", () => {
   it("shortens data-quoted only on table cells, never in a fabric note's text", () => {
     const body =
       '<main><p><code>&lt;td data-quoted=""&gt;</code> td data-quoted=""</p>' +
-      '<table><tbody><tr><td class="q" data-quoted="">A</td></tr></tbody></table></main>';
+      '<table><tbody><tr><td class="q" data-quoted="">A</td><td data-quoted="">B</td></tr></tbody></table></main>';
     const notes = {
       file: "fabrics.html",
       title: "Notes",
@@ -569,6 +569,7 @@ describe("assembleSite", () => {
     const html = files.get("fabrics.html") ?? "";
     expect(html).toContain('<code>&lt;td data-quoted=""&gt;</code> td data-quoted=""');
     expect(html).toContain('<td class="q" data-quoted>A');
+    expect(html).toContain("<td data-quoted>B");
   });
 
   it("checks the notes-only heading rules the same way in source and minified CSS", () => {
@@ -595,6 +596,17 @@ describe("assembleSite", () => {
         rules,
       ).not.toThrow();
     }
+    expect(
+      () =>
+        assembleSite({
+          testWithoutBagSheet: true,
+          pages: [...sitePages(CATALOGUE), notes],
+          renderBody: (page) => (page === notes.page ? body : `<main>${page.kind}</main>`),
+          css: "p{margin:0}@supports (--notes:1){.notes h2{margin:0}@supports (--note-plain:1){.notes >\u00a0h1{margin:0}}}",
+          headers: HEADERS,
+        }),
+      "a no-break space is part of the type name, not a combinator space",
+    ).toThrow(/matches rules only a larger one has/);
   });
 
   it("writes every page, _redirects and a _headers whose CSP holds the one stylesheet hash shared by all pages", () => {
