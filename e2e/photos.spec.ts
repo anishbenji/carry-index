@@ -760,9 +760,12 @@ test("version pills filter photos, credits and viewer, including a shared photo 
     "Photos: Synthetic source 2; Synthetic source 3; Synthetic source 6",
     { useInnerText: true },
   );
+  // Closing leaves the viewer's history entry a moment later; opening it or another address before then is undone.
+  const viewerLeft = () => expect.poll(() => page.evaluate(() => window.navigation.canGoForward)).toBe(true);
   await visible.locator("a[data-viewer]").first().click();
   await expect(page.locator(".viewer-count")).toHaveText("5 of 7");
   await page.getByRole("button", { name: "Close", exact: true }).click();
+  await viewerLeft();
   await page.getByRole("radio", { name: "Empty", exact: true }).check();
   await expect(visible).toHaveCount(0);
   await expect(page.locator(".gallery-credit")).not.toBeVisible();
@@ -775,6 +778,7 @@ test("version pills filter photos, credits and viewer, including a shared photo 
   await page.locator(".v-fs a[data-viewer]").first().click();
   await expect(page.locator(".viewer-count")).toHaveText("1 of 4");
   await page.getByRole("button", { name: "Close", exact: true }).click();
+  await viewerLeft();
   await page.goto(`${PHOTO_PAGE}#v-${model.builds.find((b) => b.shortName === "Heavy")?.slug}`);
   await expect(page.getByRole("radio", { name: "Heavy", exact: true })).toBeChecked();
   await page.reload();
