@@ -1094,7 +1094,7 @@
       }
     },
     "pitch": {
-      "description": "Maker's pitch in the site's approved words, linked to the maker's page, or a failed check without text.",
+      "description": "Pitch in the site's approved words, linked to the source it cites, or a failed check, which is never published.",
       "oneOf": [
         {
           "type": "object",

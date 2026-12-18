@@ -1298,8 +1298,11 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
       <Show when={model.pitch}>
         {(pitch) => {
           const publisher = pitch().source.name;
+          // The maker can publish elsewhere too, such as a crowdfunding campaign.
+          const host = hostOf(pitch().source.url);
+          const onMakerSite = builds.some((build) => build.productUrl && hostOf(build.productUrl) === host);
           const attribution =
-            publisher === model.brand
+            publisher === model.brand && onMakerSite
               ? publisher === "Evergoods"
                 ? "From the Evergoods product page"
                 : `From ${publisher}’s product page`
