@@ -19,6 +19,12 @@ it("preserves modified links and lazily builds one modal with ordered slides and
     this.open = true;
   });
   vi.spyOn(HTMLElement.prototype, "scrollIntoView").mockImplementation(() => {});
+  vi.spyOn(HTMLElement.prototype, "checkVisibility").mockReturnValue(true);
+  vi.spyOn(window.history, "back").mockImplementation(() => {});
+  vi.spyOn(window, "requestAnimationFrame").mockImplementation((run) => {
+    run(0);
+    return 0;
+  });
   initViewer(document);
   const links = document.querySelectorAll<HTMLAnchorElement>("a[data-viewer]");
   const photo = links[1] as HTMLAnchorElement;
@@ -41,9 +47,11 @@ it("preserves modified links and lazily builds one modal with ordered slides and
   const alt = new KeyboardEvent("keydown", { key: "ArrowLeft", altKey: true, cancelable: true, bubbles: true });
   dialog.dispatchEvent(alt);
   expect(alt.defaultPrevented).toBe(false);
-  dialog.dispatchEvent(new Event("close"));
+  dialog.close();
+  window.dispatchEvent(new PopStateEvent("popstate"));
   expect(document.activeElement).toBe(photo);
   (links[0] as HTMLAnchorElement).click();
+  expect(show, "the viewer opens again").toHaveBeenCalledTimes(2);
   expect(document.querySelectorAll("dialog")).toHaveLength(1);
 });
 
