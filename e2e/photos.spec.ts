@@ -390,6 +390,8 @@ test("contrast themes preserve photos in the strip, grid and viewer", { tag: "@d
         await page.locator(".viewer li:not([inert]) img").evaluate((el) => getComputedStyle(el).mixBlendMode),
       ).toBe("normal");
       await page.getByRole("button", { name: "Close", exact: true }).click();
+      // Closing leaves the viewer's history entry a moment later; a page load before then is cancelled.
+      await expect.poll(() => page.evaluate(() => window.navigation.canGoForward)).toBe(true);
     }
   }
 });
@@ -627,12 +629,12 @@ test("Back closes only the viewer, and after any close one Back returns to the s
   await page.goBack();
   await expect(dialog).not.toBeVisible();
   await expect(opening).toBeFocused();
-  expect(await held(page)).toEqual({ ...before, length: before.length + 1 });
+  await expect.poll(() => held(page)).toEqual({ ...before, length: before.length + 1 });
   await expect(page.getByRole("radio", { name: "Heavy", exact: true })).toBeChecked();
 
   await page.goForward();
   await expect(dialog).not.toBeVisible();
-  expect(await held(page)).toEqual({ ...before, length: before.length + 1 });
+  await expect.poll(() => held(page)).toEqual({ ...before, length: before.length + 1 });
   await page.goBack();
 
   for (const close of ["Close", "Escape", "Close"]) {
@@ -643,26 +645,12 @@ test("Back closes only the viewer, and after any close one Back returns to the s
     else await dialog.getByRole("button", { name: "Close", exact: true }).click();
     await closed;
     await expect(dialog).not.toBeVisible();
-    expect(await held(page)).toEqual({ ...before, length: before.length + 1 });
+    await expect.poll(() => held(page)).toEqual({ ...before, length: before.length + 1 });
   }
   await page.goBack();
   await expect(page).toHaveURL(/\/bags$/);
   await expect.poll(async () => Math.abs((await page.evaluate(() => scrollY)) - listed)).toBeLessThanOrEqual(2);
   expect(problems).toEqual([]);
-});
-
-test("after a reload with the viewer open, one Back returns to the list", { tag: "@once" }, async ({ page }) => {
-  await syntheticGallery(page);
-  await gotoReady(page, "/bags");
-  await gotoReady(page, PHOTO_PAGE);
-  await photoLink(page, 1).click();
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await page.reload();
-  await expect(page.locator('[data-controls="prefs"]').first()).toBeVisible();
-  await expect(page.getByRole("dialog")).toHaveCount(0);
-  await expect.poll(() => page.evaluate(() => window.navigation.canGoForward)).toBe(true);
-  await page.goBack();
-  await expect(page).toHaveURL(/\/bags$/);
 });
 
 test("closing returns to the last photo viewed, and the photo that was opened leaves the page still", {
@@ -696,8 +684,10 @@ test("closing returns to the last photo viewed, and the photo that was opened le
 
   await opening.click();
   await page.keyboard.press("Home");
-  for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowRight");
-  await expect(dialog.locator(".viewer-count")).toHaveText("4 of 12");
+  for (const n of [2, 3, 4]) {
+    await page.keyboard.press("ArrowRight");
+    await expect(dialog.locator(".viewer-count")).toHaveText(`${n} of 12`);
+  }
   await page.goBack();
   const drawing = page.locator(".draw a[data-viewer]").nth(3);
   await expect(drawing).toBeFocused();

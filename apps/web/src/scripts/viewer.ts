@@ -2,10 +2,7 @@
 export function initViewer(doc: Document): void {
   const allLinks = [...doc.querySelectorAll<HTMLAnchorElement>(".draw a[data-viewer], .media a[data-viewer]")];
   if (!allLinks.length || typeof HTMLDialogElement.prototype.showModal !== "function") return;
-  // A reload, or a return from a credit's site, lands on the entry of a viewer that is no longer open.
-  // The mark is the entry's own key, as a `#` link copies it to the next entry.
-  const entry = window.navigation?.currentEntry;
-  if (entry && entry.getState() === entry.key) history.back();
+  /** The open viewer has a history entry, so Back closes it. It stays true until a close has left that entry. */
   let pushed = false;
   let openedAt = 0;
   let links = allLinks;
@@ -133,6 +130,7 @@ export function initViewer(doc: Document): void {
     link.addEventListener("click", (e) => {
       if (e.button !== 0 || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       e.preventDefault();
+      if (pushed) return;
       const version = doc.defaultView?.CSS.supports("selector(:has(*))")
         ? (doc.querySelector<HTMLInputElement>(".bsw input:checked")?.value ?? "1")
         : "all";
@@ -152,7 +150,6 @@ export function initViewer(doc: Document): void {
       opener.focus({ preventScroll: true });
       dialog?.showModal();
       history.pushState(history.state, "");
-      window.navigation?.updateCurrentEntry({ state: navigation.currentEntry?.key });
       pushed = true;
       openedAt = window.scrollY;
       at = -1;

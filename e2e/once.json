@@ -1779,13 +1779,6 @@
   },
   {
     "file": "photos.spec.ts",
-    "title": "after a reload with the viewer open, one Back returns to the list",
-    "tag": "once",
-    "reason": "History entries after a reload; width and colour do not change them.",
-    "proof": "Run 18 Dec 2026 on the build without the mark on the viewer's history entry: fails desktop-light."
-  },
-  {
-    "file": "photos.spec.ts",
     "title": "closing returns to the last photo viewed, and the photo that was opened leaves the page still",
     "tag": "light",
     "reason": "Focus and scroll place; no colour is read. The strip scrolls sideways on phones and the grid down the page on desktop.",

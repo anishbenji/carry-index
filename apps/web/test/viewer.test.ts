@@ -160,6 +160,9 @@ it("keeps one history entry while open and hands focus to the last photo viewed,
 
   dialog.close();
   expect(back).toHaveBeenCalledOnce();
+  links[1]?.click();
+  expect(dialog.open, "a press before the close has left its entry opens nothing").toBe(false);
+  expect(push).toHaveBeenCalledOnce();
   strip.scrollLeft = 0;
   strip.dispatchEvent(new Event("scrollend"));
   view.dispatchEvent(new PopStateEvent("popstate"));
