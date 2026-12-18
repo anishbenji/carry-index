@@ -80,6 +80,33 @@ const httpsUrl = referencesSchema.shape.makers.element.shape.url;
 const referenceKind = referencesSchema.shape.reviews.element.shape.kind;
 const archivedUrl = referencesSchema.shape.reviews.element.shape.archived.unwrap();
 
+const centimetres = z
+  .number()
+  .min(0.1)
+  .max(500)
+  .refine((cm) => decimals(cm, 1));
+const printedInches = buildSchema.shape.packedSize.unwrap().shape.inches.shape.height;
+const packedShape = z
+  .strictObject({
+    dims_cm: z.strictObject({ h: centimetres, w: centimetres, d: centimetres }).optional(),
+    dims_in: z.strictObject({ h: printedInches, w: printedInches, d: printedInches }).optional(),
+    weight_with_cord_g: buildSchema.shape.packedWeight.unwrap().shape.grams.optional(),
+  })
+  .refine(({ dims_cm: cm, dims_in: inches, weight_with_cord_g: grams }) => {
+    if (!cm || !inches) return !cm && !inches && grams !== undefined;
+    return (["h", "w", "d"] as const).every((axis) => printedPair(cm[axis], inches[axis]));
+  }, "packed size needs matching centimetres and inches");
+const strapShape = z
+  .strictObject({
+    cm: z.tuple([centimetres, centimetres]),
+    in: z.tuple([printedInches, printedInches]),
+  })
+  .refine(
+    ({ cm, in: inches }) =>
+      cm[0] < cm[1] && inches[0] < inches[1] && printedPair(cm[0], inches[0]) && printedPair(cm[1], inches[1]),
+    "shoulder_strap needs increasing, matching lengths",
+  );
+
 /**
  * Card facts (task 111, Route B): every value says whether a public page about this version states it (`basis: page`,
  * with `source`, `read`, `quote`) or it is our own dated call (`basis: ours`, with `decided` and optional
@@ -171,6 +198,8 @@ const variantShape = z.object({
       }),
     )
     .optional(),
+  packed: packedShape.optional(),
+  shoulder_strap: strapShape.optional(),
   units: unitsShape.optional(),
   weight_g: z.number().nullable().optional(),
 });
@@ -445,6 +474,10 @@ const near = (value: number, target: number): boolean => Math.abs(value - target
  */
 const convertedTo = (value: number, exact: number, places: number): boolean =>
   Math.abs(value - exact) <= 0.5 * 10 ** -places + 1e-9;
+
+function printedPair(cm: number, inches: number): boolean {
+  return near(inches * MM_PER_INCH, cm * 10) && convertedTo(inches, (cm * 10) / MM_PER_INCH, 1);
+}
 
 /**
  * The build's weight in pounds (docs/units.md, rules 1 and 2). The maker's own figure from `units.weight.imperial`
@@ -911,6 +944,11 @@ function buildOf(
     ctx.withheld({ file: file.path, field: `variants[${variant.id}].price`, reason: "no-source" });
   }
   const measured = sourced("dims_cm", dims !== undefined);
+  const { dims_cm: cm, dims_in: inches, weight_with_cord_g: grams } = variant.packed ?? {};
+  const strap = variant.shoulder_strap;
+  const sizeSource = checked(sourced("packed.dims_cm", cm !== undefined));
+  const cordSource = checked(sourced("packed.weight_with_cord_g", grams !== undefined));
+  const strapSource = checked(sourced("shoulder_strap", strap !== undefined));
   const made = sourced("made_in", Boolean(variant.made_in));
   const opens = sourced("opening", Boolean(variant.opening));
   const laptop = sourced("laptop", variant.laptop?.max_in !== undefined);
@@ -927,6 +965,33 @@ function buildOf(
     productUrl: published(variant.link?.url, `${where}: link.url`) ?? null,
     listPrice: price && priced ? { amount: price.amount, currency: price.currency } : null,
     dimensionsMm,
+    ...(cm &&
+      inches &&
+      sizeSource && {
+        packedSize: {
+          mm: {
+            height: millimetres(cm.h, `${where}: packed.dims_cm.h`),
+            width: millimetres(cm.w, `${where}: packed.dims_cm.w`),
+            depth: millimetres(cm.d, `${where}: packed.dims_cm.d`),
+          },
+          inches: { height: inches.h, width: inches.w, depth: inches.d },
+          source: sizeSource,
+        },
+      }),
+    ...(grams !== undefined &&
+      cordSource && {
+        packedWeight: { grams, pounds: round(grams / GRAMS_PER_POUND, 2), converted: true, source: cordSource },
+      }),
+    ...(strap &&
+      strapSource && {
+        shoulderStrap: {
+          minMm: millimetres(strap.cm[0], `${where}: shoulder_strap.cm[0]`),
+          maxMm: millimetres(strap.cm[1], `${where}: shoulder_strap.cm[1]`),
+          minInches: strap.in[0],
+          maxInches: strap.in[1],
+          source: strapSource,
+        },
+      }),
     fabricAsNamed: ctx.text(
       variant.fabric?.shell_as_written,
       file.path,

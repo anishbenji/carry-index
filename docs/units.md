@@ -90,6 +90,33 @@ above says (pounds to two decimals, grams to the whole gram, inches and centimet
 maker's own figure, its ounces where it prints them, so 27.4 oz is 777 g, never 776 g from its 1.71 lb), when the
 maker's ounces are not its pounds, when both systems are marked converted, or when a build has `units.dims` but no `dims_cm`.
 
+### Packed size, weight and strap length
+
+A build can give any of these three figures. The bag page shows each one with its own source. This example
+includes all three.
+
+```yaml
+packed:
+  dims_cm: {h: 16.5, w: 22.5, d: 6.5}
+  dims_in: {h: 6.5, w: 8.9, d: 2.6}
+  weight_with_cord_g: 470
+shoulder_strap:
+  cm: [74, 140]
+  in: [29.1, 55.1]
+```
+
+Packed dimensions and strap lengths need both sets of positive figures as printed. Centimetres must give whole
+millimetres. Each inch figure must agree with the centimetres to within half a tenth of an inch and the 4% limit
+for printed pairs. Both strap ranges run from the shorter length to the longer one.
+
+The packed weight includes the cord. Record whole grams only, from 3 g (the smallest weight that rounds to a
+positive number of pounds) to 100,000 g. The export converts grams to pounds to two decimal places. The switch
+changes “470 g with the cord” to “1.04 lb with the cord (converted)”.
+
+The public checks name `packed.dims_cm` (both sizes), `packed.weight_with_cord_g` and `shoulder_strap` (both
+ranges) independently. These figures appear only on the bag page. Weight per litre, airline fit, sorting, filters,
+charts and drawing scale still use the ordinary figures.
+
 ## Airlines
 
 `data/airlines/airlines.json` holds each airline's limits in centimetres and kilograms (`d`, `l` and `kg` per piece,

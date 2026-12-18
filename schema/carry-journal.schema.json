@@ -55,6 +55,9 @@
               "volume_l",
               "weight_g",
               "dims_cm",
+              "packed.dims_cm",
+              "packed.weight_with_cord_g",
+              "shoulder_strap",
               "laptop",
               "opening",
               "fabric.shell",
@@ -1128,6 +1131,22 @@
         }
       ]
     },
+    "packedDimensions": {
+      "type": "object",
+      "required": ["h", "w", "d"],
+      "additionalProperties": false,
+      "properties": {
+        "h": { "type": "number", "exclusiveMinimum": 0 },
+        "w": { "type": "number", "exclusiveMinimum": 0 },
+        "d": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "strapRange": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": { "type": "number", "exclusiveMinimum": 0 }
+    },
     "variant": {
       "type": "object",
       "required": [
@@ -1211,6 +1230,29 @@
             "d": {
               "type": "number"
             }
+          }
+        },
+        "packed": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "dependentRequired": {
+            "dims_cm": ["dims_in"],
+            "dims_in": ["dims_cm"]
+          },
+          "properties": {
+            "dims_cm": { "$ref": "#/$defs/packedDimensions" },
+            "dims_in": { "$ref": "#/$defs/packedDimensions" },
+            "weight_with_cord_g": { "type": "integer", "minimum": 3, "maximum": 100000 }
+          }
+        },
+        "shoulder_strap": {
+          "type": "object",
+          "required": ["cm", "in"],
+          "additionalProperties": false,
+          "properties": {
+            "cm": { "$ref": "#/$defs/strapRange" },
+            "in": { "$ref": "#/$defs/strapRange" }
           }
         },
         "as_written": {

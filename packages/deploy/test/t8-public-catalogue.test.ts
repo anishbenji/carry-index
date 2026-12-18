@@ -19,6 +19,12 @@ const claim = {
   buildNote: "Also from the nylon build",
   sources: [{ ...source, version: "nylon version" }],
 };
+const campaign = {
+  name: "Example Maker",
+  url: "https://maker.example.com/campaign",
+  checked: "2026-12-15",
+  archived: "https://web.archive.org/web/20261215113000/https://maker.example.com/campaign",
+};
 const build = {
   slug: "example-pack-30l",
   name: "Example Pack 30L",
@@ -30,6 +36,13 @@ const build = {
   productUrl: "https://maker.example.com/p",
   listPrice: { amount: 249.99, currency: "USD" },
   dimensionsMm: { height: 457, width: 279, depth: 127 },
+  packedSize: {
+    mm: { height: 165, width: 225, depth: 65 },
+    inches: { height: 6.5, width: 8.9, depth: 2.6 },
+    source: campaign,
+  },
+  packedWeight: { grams: 470, pounds: 1.04, converted: true, source: campaign },
+  shoulderStrap: { minMm: 740, maxMm: 1400, minInches: 29.1, maxInches: 55.1, source: campaign },
   fabricAsNamed: "TEST 400A",
   shellFabrics: [{ style: "TEST 400A", family: "TEST A" }],
   opening: "Front-loading",

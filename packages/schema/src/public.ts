@@ -184,6 +184,32 @@ const publicBuild = bagSchema.extend({
   /** The list price as the maker lists it, in its currency. */
   listPrice: z.strictObject({ amount: z.number().positive().max(100_000), currency }).nullable(),
   dimensionsMm: z.strictObject({ height: wholeMm, width: wholeMm, depth: wholeMm }).nullable(),
+  /** Bag-page figures have independent checks and never enter comparisons. */
+  packedSize: z
+    .strictObject({
+      mm: z.strictObject({ height: wholeMm, width: wholeMm, depth: wholeMm }),
+      inches: z.strictObject({ height: inches, width: inches, depth: inches }),
+      source: checkedSource,
+    })
+    .optional(),
+  packedWeight: z
+    .strictObject({
+      // Below 3 g the two-decimal conversion would give 0.00 lb.
+      grams: z.int().min(3).max(100_000),
+      pounds: imperialWeight.shape.pounds,
+      converted: z.literal(true),
+      source: checkedSource,
+    })
+    .optional(),
+  shoulderStrap: z
+    .strictObject({
+      minMm: wholeMm,
+      maxMm: wholeMm,
+      minInches: inches,
+      maxInches: inches,
+      source: checkedSource,
+    })
+    .optional(),
   /** The shell fabric as the maker writes it. */
   fabricAsNamed: text.nullable(),
   /** The shell's listed fabrics (`data/materials.yaml`): the style (`ULTRA 400X`) and its family (`ULTRA X`). */

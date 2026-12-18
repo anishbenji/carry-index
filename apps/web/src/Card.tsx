@@ -145,6 +145,9 @@ export function cardHrefs(model: PublicModel): string[] {
     const facts = specFacts(b);
     const shown = [b.weightSource, b.dimensionsMm && b.dimensionsSource, ...facts.opening.sources];
     const extras = [
+      b.packedSize?.source,
+      b.packedWeight?.source,
+      b.shoulderStrap?.source,
       facts.laptopAccess?.source,
       facts.laptopFits?.source,
       ...facts.zips.map(({ source }) => source),
@@ -768,6 +771,48 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
                 {" "}
                 <span class="sub u-i">converted from the maker’s centimetres</span>
               </Show>
+            </dd>
+          </div>
+        )}
+      </Show>
+      <Show when={props.bag && b.packedSize}>
+        {(size) => (
+          <div class="wide">
+            <dt>Packed, H × W × D</dt>
+            <dd>
+              <ByUnits
+                metric={`${size().mm.height / 10} × ${size().mm.width / 10} × ${formatCm(size().mm.depth, false)}`}
+                imperial={`${size().inches.height} × ${size().inches.width} × ${formatInches(size().inches.depth, false)}`}
+              />
+              <Per source={size().source} what="packed size" build={props.subject} credit />
+            </dd>
+          </div>
+        )}
+      </Show>
+      <Show when={props.bag && b.packedWeight}>
+        {(weight) => (
+          <div class="wide">
+            <dt>Packed weight</dt>
+            <dd>
+              <ByUnits
+                metric={`${formatGrams(weight().grams)} with the cord`}
+                imperial={`${formatPounds({ ...weight(), asPrinted: null })} with the cord (converted)`}
+              />
+              <Per source={weight().source} what="packed weight" build={props.subject} credit />
+            </dd>
+          </div>
+        )}
+      </Show>
+      <Show when={props.bag && b.shoulderStrap}>
+        {(strap) => (
+          <div>
+            <dt>Shoulder strap</dt>
+            <dd>
+              <ByUnits
+                metric={`${strap().minMm / 10}–${formatCm(strap().maxMm, false)}`}
+                imperial={`${strap().minInches}–${formatInches(strap().maxInches, false)}`}
+              />
+              <Per source={strap().source} what="shoulder strap" build={props.subject} credit />
             </dd>
           </div>
         )}
