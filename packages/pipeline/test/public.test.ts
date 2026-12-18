@@ -2842,13 +2842,20 @@ describe("readPublicExport on the repository's data", () => {
     expect(publicCatalogueSchema.parse(catalogue)).toEqual(catalogue);
   });
 
-  it("gives every build a list price, a product URL and a checked date", () => {
+  it("gives every build on sale a list price and a product URL, and every build a checked date", () => {
     const missing = builds.flatMap((b) => [
-      ...(b.listPrice ? [] : [`${b.slug}: price`]),
-      ...(b.productUrl ? [] : [`${b.slug}: product URL`]),
+      ...(b.listPrice || b.discontinued ? [] : [`${b.slug}: price`]),
+      ...(b.productUrl || b.discontinued ? [] : [`${b.slug}: product URL`]),
       ...(b.weightSource ? [] : [`${b.slug}: checked date`]),
     ]);
     expect(missing).toEqual([]);
+  });
+
+  it("gives every discontinued build an archived page and a last-seen date, with no price or product URL", () => {
+    const wrong = builds.flatMap(({ slug, discontinued, listPrice, productUrl }) =>
+      discontinued && (!discontinued.archived || !discontinued.lastSeen || listPrice || productUrl) ? [slug] : [],
+    );
+    expect(wrong).toEqual([]);
   });
 
   it("leaves out only the section's selection and research sentences", () => {
