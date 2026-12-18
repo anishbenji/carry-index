@@ -862,16 +862,16 @@ export function loadDrawings(
   const sources = drawings.files;
   const approved = new Map(models.map((model) => [model.slug, model.drawings]));
   // The catalogue's name for each view (`publicModel.drawings[].view`); the build's `iso` is the three-quarter view.
-  const catalogueView = { front: "front", side: "side", back: "back", iso: "three-quarter" } as const;
+  const catalogueView = { front: "front", side: "side", back: "back", iso: "three-quarter", packed: "packed" } as const;
   for (const [slug, code] of Object.entries(DRAWINGS)) {
     const listed = approved.get(slug) ?? [];
-    const isApproved = (view: (typeof VIEWS)[number] | (typeof EXTRA_VIEWS)[number]) =>
+    const isApproved = (view: keyof typeof catalogueView) =>
       listed.some((d) => d.view === catalogueView[view] && d.file === drawingFile(code, view));
     if (!VIEWS.every(isApproved)) continue;
     const set: Partial<DrawingSet> = {};
     // Each loaded view's cleaned viewBox, which its body box must have been measured on.
     const viewBoxes: Partial<Record<View, ViewBox>> = {};
-    for (const view of [...VIEWS, ...EXTRA_VIEWS]) {
+    for (const view of [...VIEWS, ...EXTRA_VIEWS, "packed"] as const) {
       if (!isApproved(view)) continue;
       const file = drawingFile(code, view);
       let text: string;
@@ -881,7 +881,7 @@ export function loadDrawings(
         // The committed drawing's, not the served grid's: the body boxes are measured on it, and only the shape of the
         // `<img>` size matters to the page.
         const viewBox = viewBoxOf(cleaned);
-        viewBoxes[view] = viewBox;
+        if (view !== "packed") viewBoxes[view] = viewBox;
         const src = drawingAddress(file, text);
         set[view] = { src, width: viewBox[2], height: viewBox[3] };
         const presence = isoPresence[code];
@@ -926,6 +926,7 @@ export function loadDrawings(
         side: set.side,
         ...(set.back ? { back: set.back } : {}),
         ...(set.iso ? { iso: set.iso } : {}),
+        ...(set.packed ? { packed: set.packed } : {}),
       };
     }
   }

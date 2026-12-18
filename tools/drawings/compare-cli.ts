@@ -8,9 +8,11 @@
  */
 import { join } from "node:path";
 import { cleanDrawing, servedDrawing, viewBoxSize } from "../../apps/web/build/drawings.ts";
+import { drawingFile } from "../../apps/web/src/drawings.ts";
 import { REPO_ROOT } from "../../packages/checks/src/cli/root.ts";
+import { approvedPackedFiles } from "../../packages/pipeline/src/public.ts";
 import { inkDifference } from "./optimise.ts";
-import { readSketch, SERVED_VIEWS, setArguments, sketchName } from "./sketches.ts";
+import { readSketch, setArguments, sketchName, sketchViews } from "./sketches.ts";
 
 /**
  * The height in CSS pixels of the tallest bag's drawing on a listing card. Every set is compared at twice this, whatever
@@ -59,6 +61,8 @@ if (import.meta.main) {
   const [sheet, replacedFolder] = rest;
   if (!sheet) throw new Error(`usage: bun tools/drawings/${usage}`);
 
+  const out = join(REPO_ROOT, "drawings", set, "sketch");
+  const views = sketchViews(set, folder, out, approvedPackedFiles(REPO_ROOT).has(drawingFile(set, "packed")));
   const { chromium } = await import("@playwright/test");
   const browser = await chromium.launch();
   try {
@@ -85,10 +89,10 @@ if (import.meta.main) {
       );
 
     const rows: string[] = [];
-    for (const view of SERVED_VIEWS) {
+    for (const view of views) {
       const name = sketchName(set, view);
       const signedOff = readSketch(folder, name);
-      const committed = readSketch(join(REPO_ROOT, "drawings", set, "sketch"), name);
+      const committed = readSketch(out, name);
       if (signedOff === undefined || committed === undefined) throw new Error(`${name}: missing`);
       const drawings = sheetDrawings(
         signedOff,

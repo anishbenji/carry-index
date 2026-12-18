@@ -431,7 +431,8 @@ test("every live bag captions drawings by view without repeating its name", { ta
     );
     const selected = page.locator(".bsw input:checked");
     const version = (await selected.count()) ? await selected.inputValue() : "1";
-    const catalogue = exportedModels().find((model) => model.slug === slug)?.photos ?? [];
+    const model = exportedModels().find((model) => model.slug === slug);
+    const catalogue = model?.photos ?? [];
     const tiles = await page.locator(`.photos li[data-pv~="${version}"]`).evaluateAll((tiles) =>
       tiles.map((tile) => ({
         path: tile.querySelector("a")?.getAttribute("href"),
@@ -450,12 +451,14 @@ test("every live bag captions drawings by view without repeating its name", { ta
     });
     await opening.click();
     const captions = await page.locator(".viewer figcaption").allTextContents();
-    expect(captions, slug).toHaveLength(4 + photos.length);
-    const drawings = captions.slice(0, 4);
-    expect(drawings, slug).toEqual(["Front", "Side", "Back", "¾"]);
+    const expected = ["Front", "Side", "Back", "¾"];
+    if (model?.drawings.some((d) => d.view === "packed")) expected.push("Packed");
+    expect(captions, slug).toHaveLength(expected.length + photos.length);
+    const drawings = captions.slice(0, expected.length);
+    expect(drawings, slug).toEqual(expected);
     for (const caption of drawings) expect(caption, slug).not.toContain(name);
-    expect(captions.slice(4), slug).toEqual(photos);
-    await expect(page.locator(".viewer [role=status]")).toHaveText(`1 of ${4 + photos.length}: Front`);
+    expect(captions.slice(expected.length), slug).toEqual(photos);
+    await expect(page.locator(".viewer [role=status]")).toHaveText(`1 of ${expected.length + photos.length}: Front`);
   }
 });
 

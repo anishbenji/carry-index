@@ -243,6 +243,24 @@ describe("optimiseSet", () => {
     Object.fromEntries(readdirSync(out).map((name) => [name, readFileSync(join(out, name), "utf8")]));
   const optimised = simplifyDrawing(view, 0.3);
 
+  it.each(["input", "output", "approval"])("stops before replacing anything when only %s has packed", (side) => {
+    const name = sketchName("abc", "packed");
+    if (side !== "approval") writeFileSync(join(side === "input" ? folder : out, name), view);
+    const before = contents();
+    expect(() => optimiseSet("abc", folder, out, () => 10000, side === "approval")).toThrow(/packed/);
+    expect(contents()).toEqual(before);
+  });
+
+  it("applies the same size gate to packed and writes all five together", () => {
+    const name = sketchName("abc", "packed");
+    for (const dir of [folder, out]) writeFileSync(join(dir, name), view);
+    const before = contents();
+    expect(optimiseSet("abc", folder, out, (key) => (key === name ? 10 : 10000)).fits).toBe(false);
+    expect(contents()).toEqual(before);
+    expect(optimiseSet("abc", folder, out, () => 10000).fits).toBe(true);
+    expect(contents()).toEqual(Object.fromEntries([...VIEWS, name].map((key) => [key, optimised])));
+  });
+
   it("writes the four views and the sheet", () => {
     writeFileSync(join(folder, SHEET), view);
     expect(optimiseSet("abc", folder, out, () => 10_000).fits).toBe(true);

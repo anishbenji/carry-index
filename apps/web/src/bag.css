@@ -236,3 +236,16 @@
     visibility: visible;
   }
 }
+
+@supports (--packed-panel: 1) {
+  .draw.packed-panel {
+    grid-template-rows: auto auto;
+  }
+  .packed-panel > figure {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .packed-panel > figure:last-child .vw {
+    margin: 1rem auto;
+  }
+}

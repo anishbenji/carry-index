@@ -5,6 +5,7 @@ import type { ChecklistRow } from "./card-facts.ts";
 import { checklistRows, specFacts } from "./card-facts.ts";
 import { entryTokens, versionTokens } from "./directory.ts";
 import {
+  BAG_DRAWING_HEIGHT,
   bagLayout,
   drawingBand,
   drawingViews,
@@ -524,8 +525,10 @@ function DrawingPanel(props: {
   );
   // A wide bag's back joins its side, so its second pair is the ¾ alone (D395).
   const second = (drawing: DrawingSet) => (layout.wide ? drawing.iso : drawing.back && drawing.iso);
-  return (
-    <figure class={`draw${layout.wide ? " wide-bag" : ""}${props.model.photos?.length ? "" : " solo"}`}>
+  const packed = props.drawing?.packed;
+  const panel = `draw${layout.wide ? " wide-bag" : ""}${props.model.photos?.length ? "" : " solo"}`;
+  const views = (
+    <figure class={packed ? undefined : panel}>
       <Show when={props.drawing} fallback={<p class="no-draw">No drawing yet.</p>}>
         {(drawing) => (
           <>
@@ -626,6 +629,25 @@ function DrawingPanel(props: {
         </Show>
       </figcaption>
     </figure>
+  );
+  if (!packed) return views;
+  return (
+    <div class={`${panel} packed-panel`}>
+      {views}
+      <figure>
+        <div class="vw">
+          <View
+            drawing={packed}
+            heightPx={Math.min(BAG_DRAWING_HEIGHT, Math.floor((240 * packed.height) / packed.width))}
+            alt={`Line-art sketch of the ${props.model.name}, packed view`}
+            caption="Packed"
+          />
+        </div>
+        <figcaption class="fig-cap">
+          <span>Packed</span>
+        </figcaption>
+      </figure>
+    </div>
   );
 }
 

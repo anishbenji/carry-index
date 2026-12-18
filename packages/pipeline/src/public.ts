@@ -243,6 +243,17 @@ const modelFile = z.object({
     .optional(),
   features: z.array(lineShape.extend({ applies_to: z.array(idSchema).min(1) })).optional(),
 });
+/** Approvals before the export filters out missing files. A redraw must preserve even a missing approved view. */
+export function approvedPackedFiles(root: string): Set<string> {
+  return new Set(
+    readInput(root).models.flatMap(({ path, text }) =>
+      (parseFile(modelFile, path, text).model.drawings ?? [])
+        .filter((d) => d.permission === "own" && d.view === "packed")
+        .map((d) => d.file),
+    ),
+  );
+}
+
 type ModelFile = z.infer<typeof modelFile>;
 type Sources = z.infer<typeof sourcesFile>;
 
