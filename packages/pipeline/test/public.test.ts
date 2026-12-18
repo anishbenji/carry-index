@@ -3725,3 +3725,8 @@ it.each(["", "  record: full\n"])(
     expect(catalogue.section.priceRanges).toEqual([]);
   },
 );
+
+it("refuses the reserved photo folder as a brand in the public export", () => {
+  const brands = `${BRANDS}\ncarry-journal: {name: Sample, site: https://example.org}`;
+  expect(() => publicExportFrom(input({ brands }))).toThrow(/brands.yaml/);
+});

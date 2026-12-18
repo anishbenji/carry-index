@@ -270,6 +270,8 @@ def main():
             if any(version not in {v['id'] for v in b['variants'] if v.get('record') != 'comparison'} for version in photo['versions']):
                 errors.append(f'{label}: model.photos/{i}: versions must belong to this bag')
             maker = photo['file'].split('/')[0]
+            if maker == 'carry-journal':
+                continue
             if maker == 'carryology' and not re.match(r'^https://(?:www\.)?carryology\.com(?:/|$)', photo.get('credit_url', '')):
                 errors.append(f'{label}: model.photos/{i}: Carryology credit_url backlink required')
             if maker not in (m['brand'], m.get('collab')):

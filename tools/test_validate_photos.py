@@ -1,4 +1,4 @@
-"""A bag's photos: tools/validate.py accepts one only with its hashes and text, from a maker that granted permission.
+"""A bag's photos: tools/validate.py accepts one only with its hashes and text, from the owner or a maker that granted permission.
 
 Run: uv run --no-project --python 3.12 --with-requirements tools/validate-requirements.txt python -m unittest tools/test_validate_photos.py
 """
@@ -60,12 +60,39 @@ class ValidatorPhotosTest(unittest.TestCase):
 
         self.edit(os.path.join(root, 'data', 'brands.yaml'), grant)
         self.edit(os.path.join(root, BAG), add)
+        return self.run_validator(root)
+
+    def run_validator(self, root):
         return subprocess.run([sys.executable, os.path.join(root, 'tools', 'validate.py'),
                                '--report', os.path.join(root, 'report.md')], capture_output=True, text=True)
 
     def assert_refused(self, result, text):
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertIn(text, result.stdout + result.stderr)
+
+    def test_own_photos(self):
+        own = {**PHOTO, 'file': 'carry-journal/sample', 'credit_text': 'Carry Journal'}
+        del own['source_page']
+        permissions = {'matador': 'refused'}
+        for patch in ({}, {'edits': 'Cropped', 'credit_text': 'Carry Journal, edited'}):
+            with self.subTest(patch):
+                result = self.validate({**own, **patch}, permissions)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        links = [{key: url} for key in ('source_page', 'credit_url') for url in (None, '', 'https://example.org/photo')]
+        for patch in links + [{'credit_text': 'Example Maker'}, {'credit_text': 'Carry Journal, edited'}, {'edits': 'Cropped'}]:
+            with self.subTest(patch):
+                self.assert_refused(self.validate({**own, **patch}, permissions), 'schema: model/photos/')
+        self.assert_refused(self.validate({**own, 'versions': ['other']}, permissions), 'versions must belong')
+
+    def test_reserved_brand_id(self):
+        root = self.copy_repo()
+        self.edit(os.path.join(root, 'data', 'brands.yaml'), lambda brands: brands.update({
+            'carry-journal': {'name': 'Sample', 'site': 'https://example.org'}}))
+        self.assert_refused(self.run_validator(root), 'brands.yaml: schema:')
+
+    def test_carryology_needs_a_backlink_even_with_permission(self):
+        self.assert_refused(self.validate({**PHOTO, 'file': 'carryology/sample'}, {'carryology': 'granted'}),
+                            'Carryology credit_url backlink required')
 
     def test_trim_field_bounds_in_the_json_schema(self):
         with open(os.path.join(REPO, 'schema', 'carry-journal.schema.json'), encoding='utf-8') as f:
@@ -119,6 +146,8 @@ class ValidatorPhotosTest(unittest.TestCase):
             'no alt': without('alt'),
             'no credit': without('credit_text'),
             'no source': without('source_page'),
+            'null source': {**PHOTO, 'source_page': None},
+            'null credit link': {**PHOTO, 'credit_url': None},
             'no hashes': without('sha256'),
             'one hash': {**PHOTO, 'sha256': {'avif': 'a1b2c3d4' * 8}},
             'upper-case hash': {**PHOTO, 'sha256': {**PHOTO['sha256'], 'avif': 'A' * 64}},

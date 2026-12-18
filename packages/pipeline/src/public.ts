@@ -6,7 +6,7 @@ import { publicUrl } from "../../schema/src/public-url.ts";
 import type { CatalogueInput } from "./catalogue.ts";
 import { byCodeUnit, dataReader, exportFrom, readInput, SECTION_PATH, uniqueBuildIds } from "./catalogue.ts";
 import { entryOf, InputError, idSchema, keyByLength, readYaml, zodProblems } from "./input-errors.ts";
-import { galleryOf } from "./photos.ts";
+import { brandIdSchema, galleryOf } from "./photos.ts";
 
 /*
  * The full public catalogue export (`publicCatalogueSchema`): the listing and bag pages' content, from `data/` only.
@@ -24,7 +24,7 @@ const MATERIALS_PATH = "data/materials.yaml";
 const SOURCES_PATH = "data/sources.yaml";
 
 const brandsFile = z.record(
-  idSchema,
+  brandIdSchema,
   z.object({
     name: z.string().min(1),
     site: z.string().min(1),

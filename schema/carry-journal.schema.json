@@ -137,25 +137,32 @@
     },
     "photo": {
       "type": "object",
-      "description": "Four hash-named files, at 640 and up to 1600 pixels, from a permitted maker.",
+      "description": "Four hash-named files, at 640 and up to 1600 pixels, from a permitted maker or the owner.",
       "required": [
         "file",
         "alt",
         "credit_text",
-        "source_page",
         "sha256",
         "caption",
         "versions",
         "widths",
         "trim"
       ],
+      "if": { "properties": { "file": { "pattern": "^carry-journal/" } } },
+      "then": {
+        "properties": { "source_page": false, "credit_url": false },
+        "if": { "required": ["edits"] },
+        "then": { "properties": { "credit_text": { "const": "Carry Journal, edited" } } },
+        "else": { "properties": { "credit_text": { "const": "Carry Journal" } } }
+      },
+      "else": { "required": ["source_page"] },
       "additionalProperties": false,
       "properties": {
         "file": {
           "type": "string",
           "maxLength": 120,
           "pattern": "^[a-z0-9]+(-[a-z0-9]+)*/[a-z0-9]+(-[a-z0-9]+)*$",
-          "description": "The maker's id (the model's brand or collab) and the photo's name."
+          "description": "The model's brand or collab id, or carry-journal for the owner's photos, followed by the photo's name."
         },
         "alt": {
           "$ref": "#/$defs/cardQuote"
@@ -2486,6 +2493,7 @@
     },
     "brandsFile": {
       "type": "object",
+      "properties": { "carry-journal": false },
       "additionalProperties": {
         "type": "object",
         "required": [

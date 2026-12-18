@@ -1,12 +1,15 @@
 import { publicCatalogueSchema } from "@cj/schema";
 import { z } from "zod";
-import { entryOf, InputError, zodProblems } from "./input-errors.ts";
+import { entryOf, InputError, idSchema, zodProblems } from "./input-errors.ts";
 
 /*
  * The photos a bag shows, from its `model.photos` rows. The files are not in this repository: a Worker of their own
- * serves them under `/photos/`, and this repository holds only each file's hash. Publishing a photo needs its maker's
- * recorded permission (ADR-0013), so an ungranted one stops the build here.
+ * serves them under `/photos/`, and this repository holds only each file's hash. Only the owner's own photos need
+ * no maker permission (ADR-0013).
  */
+
+const OWN_FOLDER = "carry-journal";
+export const brandIdSchema = idSchema.refine((id) => id !== OWN_FOLDER);
 
 /** The formats every photo is served in, and the most bytes a file of each may have. */
 export const PHOTO_FORMATS = {
@@ -53,7 +56,7 @@ const photoRow = z.strictObject({
   widths: z.tuple([z.literal(640), z.int().min(641).max(1600)]),
   credit_text: line(120),
   credit_url: url.optional(),
-  source_page: url,
+  source_page: url.optional(),
   view: z.enum(["front", "back", "side", "three-quarter", "detail", "unknown"]).optional(),
   edits: line(120).optional(),
   sha256: z.strictObject({ avif: sha256, webp: sha256, avif_large: sha256, webp_large: sha256 }),
@@ -71,8 +74,7 @@ const isOldRecord = (row: unknown): boolean =>
 
 /**
  * The canonical gallery of one model, with version labels merged at its first occurrence. Throws, naming `path` and the row's number, on a row that is
- * malformed, sits in the folder of a maker other than the model's `brand` or `collab`, or whose maker has not granted
- * permission.
+ * malformed or lacks permission under ADR-0013.
  */
 export function galleryOf(
   path: string,
@@ -89,15 +91,23 @@ export function galleryOf(
     if (!result.success) throw new InputError(`${where}: ${zodProblems(result.error, photoRow)}`);
     const row = result.data;
     const maker = row.file.split("/")[0] ?? "";
-    if (maker !== model.brand && maker !== model.collab)
-      throw new InputError(`${where}: file: not in the folder of the model's brand or collab`);
-    if (entryOf(brands, maker)?.image_permission?.status !== "granted")
-      throw new InputError(`${where}: its maker's image_permission is not granted in data/brands.yaml`);
-    if (
-      maker === "carryology" &&
-      (row.credit_url === undefined || !/^(?:www\.)?carryology\.com$/.test(new URL(row.credit_url).hostname))
-    )
-      throw new InputError(`${where}: Carryology credit_url backlink required`);
+    if (maker === OWN_FOLDER) {
+      if ("source_page" in row || "credit_url" in row)
+        throw new InputError(`${where}: omit source_page and credit_url for the owner's photos`);
+      const credit = row.edits === undefined ? "Carry Journal" : "Carry Journal, edited";
+      if (row.credit_text !== credit) throw new InputError(`${where}: credit_text must be ${credit}`);
+    } else {
+      if (row.source_page === undefined) throw new InputError(`${where}: source_page required`);
+      if (maker !== model.brand && maker !== model.collab)
+        throw new InputError(`${where}: file: not in the folder of the model's brand or collab`);
+      if (entryOf(brands, maker)?.image_permission?.status !== "granted")
+        throw new InputError(`${where}: its maker's image_permission is not granted in data/brands.yaml`);
+      if (
+        maker === "carryology" &&
+        (row.credit_url === undefined || !/^(?:www\.)?carryology\.com$/.test(new URL(row.credit_url).hostname))
+      )
+        throw new InputError(`${where}: Carryology credit_url backlink required`);
+    }
     if (
       new Set(row.versions).size !== row.versions.length ||
       row.versions.some((slug) => !versions.some((v) => v.slug === slug))
