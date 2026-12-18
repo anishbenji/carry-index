@@ -10,7 +10,7 @@ a recorded grant from the brand or collaborator that supplied them.
 The folder identifies the photographer to the build, so the owner checks authorship before upload.
 The owner approves one list in the private pull request showing each picture, its bag and version,
 final alt text and caption, and all four files with full SHA-256 hashes. Just before upload the reserved
-folder must contain every file on this list and, besides them, only approved files the site still uses.
+folder must contain exactly the files on this list plus every approved file the site still uses.
 Check the served hashes against the list. Only the owner merges the matching public content pull request.
 
 Uploading publishes the photo. To withdraw it, remove every use from public `main` and the live site
