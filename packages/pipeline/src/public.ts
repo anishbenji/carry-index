@@ -150,7 +150,6 @@ const variantShape = z.object({
   record: z.literal("comparison").optional(),
   card: cardShape.optional(),
   link: z.object({ url: z.string() }).nullable().optional(),
-  release: z.enum(["regular", "limited", "pre-launch"]).optional(),
   price: z.object({ amount: z.number().positive(), currency: z.string() }).nullable().optional(),
   dims_cm: z
     .object({ h: z.number().positive(), w: z.number().positive(), d: z.number().positive() })
@@ -839,40 +838,11 @@ function makerSite(id: string, site: string | undefined): string {
   return url.data;
 }
 
-const hostOf = (url: string): string => new URL(url).hostname.toLowerCase().replace(/^www\./, "");
-const sameMakerHost = (sourceUrl: string, siteUrl: string): boolean => {
-  const source = hostOf(sourceUrl);
-  const site = hostOf(siteUrl);
-  return source === site || source.endsWith(`.${site}`);
-};
-
-/**
- * The maker's pitch, linked to a maker page belonging to this model's brand or collaborator; failed checks omit it.
- * A bag still on a crowdfunding campaign has no page on the maker's site, so while every version is `pre-launch` the
- * pitch may cite the maker's campaign page instead: the one page all of them are sold from.
- */
-function pitchOf(
-  ctx: Context,
-  brands: z.infer<typeof brandsFile>,
-  { path, data }: { path: string; data: ModelFile },
-): PublicModel["pitch"] {
+/** The pitch with the source it cites, credited by that source's own name; a failed check omits it. */
+function pitchOf(ctx: Context, { path, data }: { path: string; data: ModelFile }): PublicModel["pitch"] {
   const { pitch } = data.model;
   if (!pitch) return undefined;
-  const where = `${path}: model.pitch`;
-  const ref = ctx.ref(pitch.source, where);
-  if (ref.kind !== "maker-page" && ref.kind !== "maker-other") {
-    throw new InputError(`${where}: source is not a maker page`);
-  }
-  const makerIds = data.model.collab === undefined ? [data.model.brand] : [data.model.brand, data.model.collab];
-  const makerSites = makerIds
-    .map((id) => [id, entryOf(brands, id)] as const)
-    .flatMap(([id, brand]) => (brand === undefined ? [] : [makerSite(id, brand.site)]));
-  const campaignPage =
-    ref.kind === "maker-page" &&
-    data.variants.every((variant) => variant.release === "pre-launch" && variant.link?.url === ref.url);
-  if (!campaignPage && !makerSites.some((site) => sameMakerHost(ref.url, site))) {
-    throw new InputError(`${where}: source does not belong to the model's maker or collaborator`);
-  }
+  const ref = ctx.ref(pitch.source, `${path}: model.pitch`);
   if ("failed" in pitch) return undefined;
   return { text: pitch.text, source: publicRef(ref) };
 }
@@ -1085,7 +1055,7 @@ function modelOf(
   const drawings = (data.model.drawings ?? [])
     .filter((d) => d.permission === "own" && drawingFiles.has(d.file) && !views.has(d.view) && views.add(d.view))
     .map((d) => ({ view: d.view, file: d.file }));
-  const pitch = pitchOf(ctx, brands, file);
+  const pitch = pitchOf(ctx, file);
   const photos = galleryOf(
     path,
     { ...data.model, photos: data.model.photos },
