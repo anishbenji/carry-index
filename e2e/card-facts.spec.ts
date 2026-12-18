@@ -51,11 +51,8 @@ test("the pitch appears once and keeps its printed figures when units change", a
   await model.locator(".card-link").click();
   const bagPitch = page.locator(".spec-sheet .pitch");
   await expect(bagPitch).toHaveCount(1);
-  await expect(bagPitch.getByRole("link", { name: /^From Trail’s product page for/ })).toHaveCount(1);
-  await expect(bagPitch.getByRole("link", { name: /^From Trail’s product page for/ })).toHaveAttribute(
-    "href",
-    PITCH_URL,
-  );
+  await expect(bagPitch.getByRole("link", { name: /^From Trail for/ })).toHaveCount(1);
+  await expect(bagPitch.getByRole("link", { name: /^From Trail for/ })).toHaveAttribute("href", PITCH_URL);
   await expect(bagPitch).toContainText("520 g");
   const overflow = await bagPitch.evaluate((el) => el.scrollWidth - el.clientWidth);
   expect(overflow).toBeLessThanOrEqual(1);
@@ -106,3 +103,29 @@ for (const javaScriptEnabled of [true, false]) {
     });
   });
 }
+
+test("a discontinued pack links both cards to the offer and credits its earlier pitch separately", async ({ page }) => {
+  const model = pitchModel();
+  const archived = `https://web.archive.org/web/20230924065313/${PITCH_URL}`;
+  const earlier = `https://web.archive.org/web/20220926065313/${PITCH_URL}`;
+  if (!model.pitch) throw Error("missing pitch");
+  model.pitch.source.url = earlier;
+  model.builds = model.builds.map((build) => ({
+    ...build,
+    productUrl: null,
+    listPrice: null,
+    priceSource: null,
+    discontinued: { archived, lastSeen: "2023-09-24" },
+  }));
+  await comparisonFixture(page, "/backpacks", [model]);
+  await bagPageFixture(page, model);
+  for (const path of ["/backpacks", "/bags/trail-pitch"]) {
+    await page.goto(path);
+    const buy = page.locator(".buy");
+    await expect(buy).toContainText("Discontinued");
+    await expect(buy.locator(".price")).toHaveCount(0);
+    await expect(buy.getByRole("link", { name: "Archived product page: Trail 20L" })).toHaveAttribute("href", archived);
+    await expect(buy.getByText("Last seen for sale 24 Sep 2023")).toHaveCount(path === "/backpacks" ? 0 : 1);
+  }
+  await expect(page.locator(".pitch-by a")).toHaveAttribute("href", earlier);
+});

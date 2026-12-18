@@ -165,7 +165,15 @@ const card = z.strictObject({
   bottlePockets: wordedFact(
     z.strictObject({
       count: z.int().min(0).max(6),
-      kind: z.enum(["stretch", "internal", "internal_stretch", "external", "external_access", "none"]),
+      kind: z.enum([
+        "stretch",
+        "internal",
+        "internal_stretch",
+        "external",
+        "external_access",
+        "external_and_internal",
+        "none",
+      ]),
       form: z.enum(["zip_expandable", "fold_away"]).optional(),
     }),
   ),
@@ -181,6 +189,7 @@ const publicBuild = bagSchema.extend({
   shortName,
   /** The maker's product page (for one build, the partner's page that sells it). */
   productUrl: httpsUrl.nullable(),
+  discontinued: z.strictObject({ lastSeen: isoDate, archived: archivedUrl }).optional(),
   /** The list price as the maker lists it, in its currency. */
   listPrice: z.strictObject({ amount: z.number().positive().max(100_000), currency }).nullable(),
   dimensionsMm: z.strictObject({ height: wholeMm, width: wholeMm, depth: wholeMm }).nullable(),

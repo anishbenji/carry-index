@@ -174,7 +174,8 @@ const variantShape = z.object({
   short_name: buildSchema.shape.shortName,
   page: idSchema.optional(),
   colourways: z.array(z.object({ page: idSchema.optional() })).optional(),
-  record: z.literal("comparison").optional(),
+  record: z.enum(["full", "comparison"]).optional(),
+  discontinued: z.literal(true).optional(),
   card: cardShape.optional(),
   link: z.object({ url: z.string() }).nullable().optional(),
   price: z.object({ amount: z.number().positive(), currency: z.string() }).nullable().optional(),
@@ -263,7 +264,7 @@ type Sources = z.infer<typeof sourcesFile>;
  */
 const archivedFragment = z.string().regex(/^[^#]*(?:#\S*)?$/);
 /** A Wayback Machine snapshot address up to the archived page's own URL. */
-const SNAPSHOT_PREFIX = /^https:\/\/web\.archive\.org\/web\/\d{14}\//;
+const SNAPSHOT_PREFIX = /^https:\/\/web\.archive\.org\/web\/(\d{8})\d{6}\//;
 
 /**
  * Something the export left out, for the owner to decide on: a sentence about what the owner owns (`ownership`), or
@@ -766,7 +767,7 @@ function cardOf(ctx: Context, variant: Variant, where: string): PublicBuild["car
   const resolveWorded = <T, U = T>(
     field: string,
     entry: CardFact<T>,
-    isNo: (value: T) => boolean,
+    forbidsWords: (value: T) => boolean,
     convert: (value: T) => U,
   ): {
     value: U;
@@ -778,7 +779,7 @@ function cardOf(ctx: Context, variant: Variant, where: string): PublicBuild["car
       ctx.ref(entry.source, `${where}: card.${field}`);
       return null;
     }
-    if (isNo(entry.value) && entry.words !== undefined) stopAt(field, 'a "no" has no words to show');
+    if (forbidsWords(entry.value) && entry.words !== undefined) stopAt(field, "this value cannot carry words");
     if (entry.basis === "page") {
       return {
         value: convert(entry.value),
@@ -856,9 +857,12 @@ function cardOf(ctx: Context, variant: Variant, where: string): PublicBuild["car
     bottlePockets: resolveWorded(
       "bottle_pockets",
       card.bottle_pockets,
-      (v) => v.kind === "none" || v.count === 0,
+      (v) => v.kind === "none" || v.count === 0 || v.kind === "external_and_internal",
       (v) => {
         if ((v.kind === "none") !== (v.count === 0)) stopAt("bottle_pockets", "count and kind disagree");
+        if (v.kind === "external_and_internal" && (v.count !== 2 || v.form !== undefined)) {
+          stopAt("bottle_pockets", "external_and_internal requires count 2 and no form");
+        }
         if (v.kind === "none" && v.form !== undefined) stopAt("bottle_pockets", 'a "none" entry cannot carry a form');
         return v;
       },
@@ -907,7 +911,14 @@ function buildOf(
       throw new InputError(`${where}: check basis and source kind disagree`);
     }
   }
-  const price = variant.price ?? undefined;
+  let discontinued: PublicBuild["discontinued"];
+  if (variant.discontinued) {
+    if (!variant.page) throw new InputError(`${where}: missing archived product page`);
+    const archived = ctx.ref(variant.page, where).url;
+    const day = SNAPSHOT_PREFIX.exec(archived)?.[1] ?? "";
+    discontinued = { archived, lastSeen: `${day.slice(0, 4)}-${day.slice(4, 6)}-${day.slice(6)}` };
+  }
+  const price = discontinued ? undefined : (variant.price ?? undefined);
   if (price && Math.abs(price.amount * 100 - Math.round(price.amount * 100)) > 1e-6) {
     throw new InputError(`${where}: price.amount has more than two decimals`);
   }
@@ -949,7 +960,8 @@ function buildOf(
   const build: PublicBuild = {
     ...bag,
     ...(variant.short_name === undefined ? {} : { shortName: variant.short_name }),
-    productUrl: published(variant.link?.url, `${where}: link.url`) ?? null,
+    ...(discontinued && { discontinued }),
+    productUrl: discontinued ? null : (published(variant.link?.url, `${where}: link.url`) ?? null),
     listPrice: price && priced ? { amount: price.amount, currency: price.currency } : null,
     dimensionsMm,
     ...(cm &&

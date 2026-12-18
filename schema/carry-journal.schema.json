@@ -385,6 +385,7 @@
             "internal_stretch",
             "external",
             "external_access",
+            "external_and_internal",
             "none"
           ]
         },
@@ -1169,6 +1170,9 @@
         "page": {
           "$ref": "#/$defs/id",
           "description": "Source id of this variant's own product page."
+        },
+        "discontinued": {
+          "const": true
         },
         "fabric": {
           "type": "object",

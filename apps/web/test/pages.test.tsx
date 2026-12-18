@@ -968,7 +968,6 @@ describe("BagPage", () => {
     ));
     const listing = mount(() => (
       <BackpacksPage
-        uhmwpe
         models={CATALOGUE.models}
         references={CATALOGUE.references}
         drawings={{ "example-pack-30l": DRAWING }}

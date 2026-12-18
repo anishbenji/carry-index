@@ -277,7 +277,12 @@ def main():
             elif not _photos_granted(brands, maker):
                 errors.append(f'{label}: model.photos/{i}: the image_permission of "{maker}" is not granted in brands.yaml')
         _validate_pitch(label, m, sources, today, errors)
+        for v in b['variants']:
+            if v.get('discontinued') and v.get('record') == 'comparison':
+                errors.append(f'{label}: {v["id"]}: comparison builds cannot be discontinued')
         listed = [v for v in b['variants'] if v.get('record') != 'comparison']
+        if len({v.get('discontinued', False) for v in listed}) > 1:
+            errors.append(f'{label}: cannot mix current and discontinued versions')
         short_names = set()
         for v in b['variants']:
             raw_name = v.get('short_name')
@@ -344,7 +349,17 @@ def main():
             for mid in fab['shell'] + [fab[k] for k in ('lining_material', 'base_material') if k in fab]:
                 if mid not in materials:
                     errors.append(f'{label}: {v["id"]}: material "{mid}" is not in materials.yaml')
-            if v.get('record') != 'comparison' and 'link' not in v:
+            if v.get('discontinued'):
+                page = sources.get(v['page'], {})
+                if page.get('kind') not in ('maker-page', 'retailer') or not re.fullmatch(
+                        r'https://web\.archive\.org/web/[0-9]{14}/https://\S+', page.get('url') or ''):
+                    errors.append(f'{label}: {v["id"]}: expected a dated Wayback maker-page or retailer page')
+                for field in ('price', 'link'):
+                    if field in v:
+                        errors.append(f'{label}: {v["id"]}: discontinued versions must have no {field}')
+                if any('price' in c['fields'] for c in v['checks']):
+                    errors.append(f'{label}: {v["id"]}: discontinued versions must have no price check')
+            elif v.get('record') != 'comparison' and 'link' not in v:
                 errors.append(f'{label}: {v["id"]}: no link out')
             if v.get('price') and v['price']['seller'] not in brands:
                 errors.append(f'{label}: {v["id"]}: price.seller "{v["price"]["seller"]}" is not in brands.yaml')
@@ -430,6 +445,8 @@ def main():
             verified_total += len(ver)
             unverified_total += len(unv)
             for f in ([] if v.get('record') == 'comparison' else LAUNCH_CRITICAL):
+                if f == 'price' and v.get('discontinued'):
+                    continue
                 if get(v, f) is None:
                     errors.append(f'{label}: {v["id"]}: missing launch-critical field {f}')
                 elif prov.get(f) is None:

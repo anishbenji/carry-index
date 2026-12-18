@@ -129,7 +129,7 @@ interface RankedBag {
 }
 
 /** A bag shares its position with other bags whose lightest versions match its own. */
-export function rankBags(bags: readonly RankedBag[]): Map<string, BagRank> {
+export function rankBags(bags: readonly RankedBag[], noun = "bag"): Map<string, BagRank> {
   if (!bags.every(({ low, high }) => Number.isFinite(low) && Number.isFinite(high))) {
     throw new Error("a bag’s weight range needs finite figures");
   }
@@ -152,7 +152,7 @@ export function rankBags(bags: readonly RankedBag[]): Map<string, BagRank> {
         position,
         of: bags.length,
         weightGrams: bag.low,
-        line: bags.length === 1 ? "The only bag listed" : `${phrase} bag listed`,
+        line: `${bags.length === 1 ? "The only" : phrase} ${noun} listed`,
         ...(joint && pounds.size > 1 ? { decidingGrams: bag.low } : {}),
       });
     }
@@ -161,11 +161,11 @@ export function rankBags(bags: readonly RankedBag[]): Map<string, BagRank> {
   return ranks;
 }
 
-const ranks = new WeakMap<readonly PublicModel[], Map<string, BagRank>>();
+const ranks = new WeakMap<readonly PublicModel[], { noun: string; ranked: Map<string, BagRank> }>();
 
-export function listingRanks(models: readonly PublicModel[]): ReadonlyMap<string, BagRank> {
+export function listingRanks(models: readonly PublicModel[], noun = "backpack"): ReadonlyMap<string, BagRank> {
   const cached = ranks.get(models);
-  if (cached) return cached;
+  if (cached?.noun === noun) return cached.ranked;
   const ranked = rankBags(
     models
       .filter((model) => model.builds.length > 0)
@@ -178,7 +178,8 @@ export function listingRanks(models: readonly PublicModel[]): ReadonlyMap<string
           poundsAtLow: low.versions.map((b) => b.imperialWeight.pounds),
         };
       }),
+    noun,
   );
-  ranks.set(models, ranked);
+  ranks.set(models, { noun, ranked });
   return ranked;
 }

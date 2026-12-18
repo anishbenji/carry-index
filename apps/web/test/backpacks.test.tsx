@@ -608,6 +608,8 @@ it("keeps Type and maker order on combined listings without the backpack-only co
   initDirectory(document);
   expect(location.search).toBe("?type=sling");
   expect(document.querySelector(".card:not([hidden])")?.id).toBe("bag-mixed");
+  expect(document.querySelector(".gl-line")).not.toBeNull();
+  expect(document.querySelector(".gl-rank")).toBeNull();
   document.querySelector<HTMLButtonElement>("[data-facets-open]")?.click();
   const panel = document.querySelector("#facets");
   expect(panel?.textContent).not.toMatch(/Kind of pack|Reset filters|Price:|Fabric: A|Grams per litre:/);

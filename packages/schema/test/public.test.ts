@@ -910,3 +910,20 @@ it("bounds and closes every public photo field", () => {
     expect(schema.safeParse([bad]).success).toBe(false);
   expect(schema.safeParse(Array(101).fill(p)).success).toBe(false);
 });
+
+it("requires a real calendar day and a safe replay for a discontinued build", () => {
+  const schema = publicCatalogueSchema.shape.models.element.shape.builds.element;
+  const archived = "https://web.archive.org/web/20230924230000/https://example.com/pack";
+  const accepts = (lastSeen: string, url = archived) =>
+    schema.safeParse({
+      ...build,
+      listPrice: null,
+      priceSource: null,
+      productUrl: null,
+      discontinued: { lastSeen, archived: url },
+    }).success;
+  expect(accepts("2023-09-24")).toBe(true);
+  expect(accepts("2023-02-29")).toBe(false);
+  expect(accepts("2023-09-24", archived.replace("https://example", "http://example"))).toBe(false);
+  expect(accepts("2023-09-24", `${archived}/../../other`)).toBe(false);
+});
