@@ -38,7 +38,9 @@ async function open(page: Page, width: number, height = width < 700 ? 780 : 900,
   await page.setViewportSize({ width, height });
   await page.goto(ABOUT, { waitUntil: "load" });
   await page.evaluate(() => document.fonts.load("400 16px Archivo"));
-  await page.addInitScript(() => {
+  await page.addInitScript((listingPath) => {
+    // While Back is loading, the page we are leaving can still report its own controls and scroll position.
+    if (location.pathname !== listingPath) return;
     window.listingStep = async (step, wait, card, trackScroll) => {
       const timeout = Promise.withResolvers<never>();
       const stalled = () =>
@@ -86,7 +88,7 @@ async function open(page: Page, width: number, height = width < 700 ? 780 : 900,
       observer.disconnect();
       window.listingFrames("controlsRun (6 frames)", 6).then(() => console.log("controls ran", scrollY), report);
     }).observe(document, { subtree: true, attributes: true, attributeFilter: ["hidden"] });
-  });
+  }, new URL(path, page.url()).pathname);
   const ran = controlsRun(page);
   await page.goto(path, { waitUntil: "load" });
   await ran;
