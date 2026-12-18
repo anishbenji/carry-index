@@ -362,7 +362,9 @@ function keepPlace(doc: Document, view: Window): void {
   // The cards drawn from the start, read on the first scroll as reading them now could force a layout. Any drawn and
   // skipped again before this script ran are missed, and the browser's own return is kept.
   view.addEventListener("scroll", markDrawn, { once: true });
+  let pending = false;
   const save = (): void => {
+    if (pending) return;
     const held: unknown = history.state;
     if (held !== null && !(typeof held === "string" && held.search(PLACE) === 0)) return;
     const y = view.scrollY;
@@ -393,12 +395,43 @@ function keepPlace(doc: Document, view: Window): void {
   const js = dataset.js ?? "";
   const at = js.indexOf("#place;");
   if (at < 0) return;
-  markDrawn();
   const [, id = "", top, y] = PLACE.exec(js) ?? [];
-  const el = doc.getElementById(id);
+  // Numbered lists replace the other-page links with filtered cards asynchronously. WebKit can
+  // otherwise anchor to a card in the unfiltered list, and scrollend can save that wrong place.
+  const other = doc.querySelector("[data-other]");
+  const packs = other?.parentElement;
+  if (packs && view.location.search) {
+    pending = true;
+    doc.documentElement.style.overflowAnchor = "none";
+    const observer = new MutationObserver(() => {
+      if (other.isConnected) return;
+      // The heading and count also change height. Reveal the new list at its final position.
+      if (doc.activeElement === doc.body && !dataset.t && !dataset.w) packs.style.visibility = "hidden";
+      ready();
+    });
+    observer.observe(packs, { childList: true });
+    // A failed script or data request must still release the full layout.
+    const timeout = setTimeout(ready, 10_000);
+    function ready() {
+      observer.disconnect();
+      clearTimeout(timeout);
+      view.requestAnimationFrame(restore);
+    }
+  } else {
+    markDrawn();
+    view.requestAnimationFrame(restore);
+  }
+
   // Two frames on: a page loaded in the background draws its cards, which is what keeps their heights, in the first.
-  view.requestAnimationFrame(() =>
+  function restore() {
     view.requestAnimationFrame(() => {
+      const el = pending && other?.isConnected ? null : doc.getElementById(id);
+      if (pending && packs) {
+        packs.style.visibility = "";
+        doc.documentElement.style.overflowAnchor = "";
+        markDrawn();
+        soon();
+      }
       // Only where the browser itself put the page, and only before the reader has pressed or focused anything: moving
       // the page under a press, or away from the focus, would be worse than the wrong place. A finger still down is not
       // yet an activation, so the boot snippet marks a touch.
@@ -409,7 +442,9 @@ function keepPlace(doc: Document, view: Window): void {
           (!dataset.w && doc.querySelector("[data-later]"))) &&
         (doc.activeElement ?? doc.body) === doc.body &&
         !view.navigator.userActivation?.hasBeenActive &&
-        !dataset.t;
+        !dataset.t &&
+        !(pending && dataset.w);
+      pending = false;
       if (el && untouched) view.scrollBy({ top: el.getBoundingClientRect().top - Number(top), behavior: "instant" });
       // Drawn once, the cards keep their heights when they skip again. Those on screen stay as they are: Chromium
       // counts a box that turns back to `auto` there as a layout shift.
@@ -418,8 +453,8 @@ function keepPlace(doc: Document, view: Window): void {
         if (top < view.innerHeight && bottom > 0) box.style.contentVisibility = "visible";
       }
       dataset.js = js.slice(0, at);
-    }),
-  );
+    });
+  }
 }
 
 function setupTheme(doc: Document, storage: StorageLike | null) {

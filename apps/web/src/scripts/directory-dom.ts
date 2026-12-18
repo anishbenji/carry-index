@@ -504,8 +504,8 @@ export function initDirectory(doc: Document): void {
     chosen = { ...chosen, type: typeField.value };
     change();
   });
-  const restore = () => {
-    ({ chosen, sort } = linked);
+  const restore = (link = linked) => {
+    ({ chosen, sort } = link);
     clearFields();
     if (chosen.volume.length === 1) {
       [from.value = "", to.value = ""] = (chosen.volume[0] ?? "").split("-");
@@ -607,8 +607,7 @@ export function initDirectory(doc: Document): void {
       };
       swap(false);
       later.pages.start(update, () => {
-        ({ chosen, sort } = readLink());
-        clearFields();
+        restore(readLink());
         update();
       });
     }
