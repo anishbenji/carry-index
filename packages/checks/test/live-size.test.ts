@@ -13,6 +13,8 @@ import type { LiveClock, LiveEncoding, RawFetch, RawResponse } from "../src/live
 import {
   evaluateLiveRouteSizes,
   evaluateLiveSizes,
+  IncompleteResponseError,
+  LateReplyError,
   LIVE_CONCURRENCY,
   LIVE_FRESH_WINDOW_MS,
   LIVE_REQUEST_TIMEOUT_MS,
@@ -414,6 +416,42 @@ describe("evaluateLiveSizes", () => {
     ]);
   });
 
+  it("asks again for a page that timed out, before or after its headers, then judges that reply", async () => {
+    const late = new LateReplyError(LIVE_REQUEST_TIMEOUT_MS);
+    const first = new Map<string, Error>([
+      ["gzip", late],
+      ["br", new IncompleteResponseError(200, late)],
+    ]);
+    const { fetch, asked } = stub((_url, encoding) => {
+      const error = first.get(encoding);
+      first.delete(encoding);
+      return error ?? ok(encoding === "br" ? 14001 : 13000, encoding);
+    });
+    const clock = fakeClock();
+    expect(await evaluate(fetch, clock)).toEqual({
+      ok: false,
+      lines: [
+        "live size: /a gzip: 13000 B, limit 14000 B: pass",
+        "live size: /a br: 14001 B, limit 14000 B: FAIL (over budget)",
+      ],
+    });
+    expect(asked).toHaveLength(4);
+    expect(clock.slept).toEqual([LIVE_RETRY_DELAY_MS]);
+  });
+
+  it("fails a page that keeps timing out until the window ends", async () => {
+    const { fetch } = stub((_url, encoding) =>
+      encoding === "gzip" ? new LateReplyError(LIVE_REQUEST_TIMEOUT_MS) : ok(10, "br"),
+    );
+    expect(await evaluate(fetch)).toEqual({
+      ok: false,
+      lines: [
+        "live size: /a gzip: FAIL (not the deployed build after 90 s: no complete reply within 6000 ms), limit 14000 B",
+        "live size: /a br: 10 B, limit 14000 B: pass",
+      ],
+    });
+  });
+
   it("keeps the set number of requests in flight and reports in row order, whatever order replies come in", async () => {
     const names = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"];
     const many = {
@@ -615,6 +653,8 @@ describe("rawFetch", () => {
     expect(delay).toBe(50);
     fire();
     await expect(reply).rejects.toThrow("no complete reply within 50 ms");
+    const error: unknown = await reply.catch((reason) => reason);
+    expect(error instanceof IncompleteResponseError ? error.cause : error).toBeInstanceOf(LateReplyError);
   });
 });
 

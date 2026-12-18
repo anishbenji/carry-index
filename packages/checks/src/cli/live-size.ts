@@ -8,7 +8,7 @@ import { REPO_ROOT } from "./root.ts";
  * read-only GETs of every page on the public site (docs/deploy.md). No token, no write. Each page's budget is its route
  * type's in packages/deploy/route-budgets.json; a budget file that does not parse fails before anything is fetched. Its
  * one argument is the built site folder the gate deployed (default: apps/web/dist/client); a live page is measured only once its body is that
- * folder's file, asked again for up to LIVE_FRESH_WINDOW_MS. LIVE_CONCURRENCY requests run at once, each with
+ * folder's file, asked again, as is a page that timed out, for up to LIVE_FRESH_WINDOW_MS. LIVE_CONCURRENCY requests run at once, each with
  * LIVE_REQUEST_TIMEOUT_MS to finish, so the whole check stays inside the step's limit even if every reply is stale
  * and slow (a test holds this), and lines print in row order as they become known.
  */
