@@ -244,10 +244,12 @@ test("every live bag keeps labels and dimensions eight pixels inside the drawing
   page,
 }) => {
   test.setTimeout(120_000);
+  const models = exportedModels();
   for (const [slug, code] of Object.entries(DRAWINGS)) {
     // A back view with no box is drawn at the side view's size, so its body's base is taken to stand where the side's does.
     const body = BODY_BOXES[code]?.back ?? BODY_BOXES[code]?.side;
     if (!body) throw Error(`${slug}: no body box`);
+    const packed = models.find((model) => model.slug === slug)?.drawings.some((d) => d.view === "packed");
     for (const width of [320, 360, 380, 390, 430, 1280]) {
       await openAtWidth(page, `/bags/${slug}`, width);
       const draw = page.locator("div.card .draw");
@@ -262,6 +264,7 @@ test("every live bag keeps labels and dimensions eight pixels inside the drawing
         if (oneColumn(page))
           await page.getByRole("checkbox", { name: wide ? /^¾ view/ : /Back & ¾ views/ }).setChecked(checked);
         const images = draw.locator(".dviews img:visible");
+        await expect(draw.locator("img:visible"), context).toHaveCount((await images.count()) + (packed ? 1 : 0));
         await images.evaluateAll((els) => Promise.all(els.map((el) => (el as HTMLImageElement).decode())));
         await checkLabelClearance(draw, `${context} ${checked}`);
         rulers.push(
