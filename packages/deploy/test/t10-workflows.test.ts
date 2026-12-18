@@ -28,6 +28,8 @@ const GATE_DEPLOY = /^node packages\/deploy\/src\/bin\.ts deploy "?\$\{\{ runner
 
 const GATE_COMPARE = `node packages/deploy/src/bin.ts compare "\${{ runner.temp }}/public-site"`;
 
+const CI_WAIT_MINUTES = 16;
+const WAIT_FOR_CI = "node packages/deploy/src/wait-for-ci.ts";
 const CHECK_OVERTAKEN = "node packages/deploy/src/overtaken.ts";
 
 interface Step {
@@ -402,6 +404,19 @@ describe("T10 the build job never sees a credential", () => {
   });
 });
 
+describe("T10 both production jobs require successful push CI on every attempt", () => {
+  test.each(["deploy", "triggers"])("%s waits unconditionally before the first gate command and tip check", (name) => {
+    const steps = job("deploy-public.yml", name).steps ?? [];
+    const index = name === "deploy" ? compareStepIndex() - 1 : triggersStepIndex() - 2;
+    expect(steps[index]).toStrictEqual({
+      name: "Wait for push CI on this commit",
+      "timeout-minutes": CI_WAIT_MINUTES,
+      run: WAIT_FOR_CI,
+      env: { GH_TOKEN: expr("github.token") },
+    });
+  });
+});
+
 describe("T10 the token is only in the gate step's env", () => {
   test("the deploy job runs only on main, in environment public-production, and not on an apply_triggers run", () => {
     const deploy = job("deploy-public.yml", "deploy");
@@ -435,6 +450,8 @@ describe("T10 the token is only in the gate step's env", () => {
       `${gate}.CLOUDFLARE_ACCOUNT_ID`,
       `${trig}.CLOUDFLARE_API_TOKEN`,
       `${trig}.CLOUDFLARE_ACCOUNT_ID`,
+      "jobs.deploy.steps[6].env.GH_TOKEN",
+      "jobs.triggers.steps[5].env.GH_TOKEN",
       "jobs.overtaken.steps[2].env.GH_TOKEN",
     ]);
     const previewAllowed = new Set([
@@ -490,7 +507,7 @@ describe("T10 the token is only in the gate step's env", () => {
         const readsActions =
           (f.name === "ci.yml" && name === "script-contract") ||
           (f.name === "preview.yml" && name === "summary") ||
-          (f.name === "deploy-public.yml" && name === "overtaken");
+          (f.name === "deploy-public.yml" && ["deploy", "triggers", "overtaken"].includes(name));
         const expected =
           f.name === "preview.yml" && name === "preview"
             ? { ...CONTRACT_PERMISSIONS, "pull-requests": "read" }
@@ -1736,13 +1753,15 @@ PATH=\${PATH#*:} exec git "$@"
 });
 
 describe("T10 the triggers job outlasts the gate's own worst case (independent review r2, C2-6)", () => {
-  test("timeout-minutes is 45, above the gate's worst case with one active version plus the job's setup", () => {
+  test("timeout-minutes reserves 45 minutes beyond the CI wait, above the gate's worst case with one active version plus the job's setup", () => {
     const triggers = job("deploy-public.yml", "triggers") as Job & { "timeout-minutes"?: number };
     // Worst case: 60 s API reads (3 tries + 2/4 s backoff = 186 s, 2-call = 366 s), 600 s Wrangler cap, 5 min setup.
     const worstSeconds = 60 + 186 + 366 + 600 + 186 + 186 + 60 + 60 + 600;
     const setupSeconds = 300;
-    expect(triggers["timeout-minutes"]).toBe(45);
-    expect((triggers["timeout-minutes"] ?? 0) * 60).toBeGreaterThanOrEqual(worstSeconds + setupSeconds);
+    expect(triggers["timeout-minutes"]).toBe(45 + CI_WAIT_MINUTES);
+    expect(((triggers["timeout-minutes"] ?? 0) - CI_WAIT_MINUTES) * 60).toBeGreaterThanOrEqual(
+      worstSeconds + setupSeconds,
+    );
   });
 });
 
@@ -2192,7 +2211,7 @@ describe("T10 a text file named as an image or font in a pull request's commits 
 });
 
 describe("T10 the deploy job outlasts the gate's own worst case (after Neon N5 and N12)", () => {
-  test("timeout-minutes is 100, above the gate's worst case on the rollback path plus the job's setup", () => {
+  test("timeout-minutes reserves 100 minutes beyond the CI wait, above the gate's worst case on the rollback path plus the job's setup", () => {
     const deploy = job("deploy-public.yml", "deploy") as Job & { "timeout-minutes"?: number };
     // Worst-case rollback path: 60 s API reads (3 tries, 2/4 s backoff), 5 convergence tries (2/4/6/8 s), 600 s Wrangler cap.
     const read = 60;
@@ -2219,8 +2238,10 @@ describe("T10 the deploy job outlasts the gate's own worst case (after Neon N5 a
     expect(converged).toBe(626);
     expect(worstSeconds).toBe(4810);
     const compareSeconds = 7 * read;
-    expect(deploy["timeout-minutes"]).toBe(100);
-    expect((deploy["timeout-minutes"] ?? 0) * 60).toBeGreaterThanOrEqual(compareSeconds + worstSeconds + setupSeconds);
+    expect(deploy["timeout-minutes"]).toBe(100 + CI_WAIT_MINUTES);
+    expect(((deploy["timeout-minutes"] ?? 0) - CI_WAIT_MINUTES) * 60).toBeGreaterThanOrEqual(
+      compareSeconds + worstSeconds + setupSeconds,
+    );
   });
 });
 
@@ -2477,14 +2498,14 @@ describe("T10 the live size check runs after a successful deploy, with nothing t
     }
   });
 
-  test("the deploy job's 100 minutes cover compare, the gate's worst case, the setup, this check's 4 minutes and the photo check's 3", () => {
+  test("the deploy job's 100 minutes beyond the CI wait cover compare, the gate's worst case, the setup, this check's 4 minutes and the photo check's 3", () => {
     const deploy = job("deploy-public.yml", "deploy") as Job & { "timeout-minutes"?: number };
     const compareSeconds = 7 * 60;
     const gateWorstSeconds = 4810;
     const setupSeconds = 300;
     const liveCheckSeconds = 4 * 60;
     const photoCheckSeconds = 3 * 60;
-    expect((deploy["timeout-minutes"] ?? 0) * 60).toBeGreaterThanOrEqual(
+    expect(((deploy["timeout-minutes"] ?? 0) - CI_WAIT_MINUTES) * 60).toBeGreaterThanOrEqual(
       compareSeconds + gateWorstSeconds + setupSeconds + liveCheckSeconds + photoCheckSeconds,
     );
   });
@@ -3185,6 +3206,7 @@ const COMMAND_LINES: Record<string, string[]> = {
   ],
   "deploy-public.yml deploy": [
     "bun install --frozen-lockfile --ignore-scripts",
+    WAIT_FOR_CI,
     GATE_COMPARE,
     `node packages/deploy/src/bin.ts deploy "${expr("runner.temp")}/public-site"`,
     "node packages/checks/src/cli/live-size.ts live-size-artifact/public-site",
@@ -3204,6 +3226,7 @@ const COMMAND_LINES: Record<string, string[]> = {
   "deploy-public.yml overtaken": [CHECK_OVERTAKEN],
   "deploy-public.yml triggers": [
     "bun install --frozen-lockfile --ignore-scripts",
+    WAIT_FOR_CI,
     `node packages/deploy/src/bin.ts triggers "${expr("runner.temp")}/public-site"`,
   ],
 };
