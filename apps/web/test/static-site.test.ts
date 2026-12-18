@@ -316,6 +316,15 @@ it("charts the real Almond Oak Travel Backpack V2 under its maker's name and kee
   expect(label?.text).toBe("Almond Oak Travel Backpack V2");
 });
 
+it("keeps every backpack name when one more bag joins the crowded middle of the chart", () => {
+  const { backpacks } = sharedSheet(realCatalogue());
+  const [base] = backpacks;
+  const build = base?.builds[0];
+  if (!base || !build) throw new Error("Missing backpack fixture");
+  const added = { ...build, slug: "example-version", capacityLitres: 26.6, weightGrams: 1300 };
+  checkChartLabels([...backpacks, { ...base, slug: "example-pack", name: "Example Carry Bag", builds: [added] }]);
+});
+
 it.each([79, 0])("keeps 48 clustered names clear and connected with a weight step of %i g", (step) => {
   const [base] = sharedSheet(realCatalogue()).backpacks;
   const build = base?.builds[0];

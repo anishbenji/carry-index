@@ -594,6 +594,7 @@ export function placeNames(
   dots: readonly (Dot & { c?: PublicModel["buildClass"] })[],
   bars: readonly RangeBar[],
   { slots, height }: Pick<ChartGeometry, "slots" | "height">,
+  search: { reach: number; passes: number } = CROWDED.usual,
 ) {
   const { width, left, right, top, bottom } = CHART_SIZE;
   const captions = slots.flatMap((s) => [s.metric, s.imperial].flatMap((r) => (r ? [captionBox(r)] : [])));
@@ -650,7 +651,7 @@ export function placeNames(
           dot,
           nearby,
           outward ? names.length : 0,
-          crowded ? CROWDED.reach : 72,
+          crowded ? search.reach : 72,
         )) {
           const inset = anchor === "middle" ? w / 2 : anchor === "start" ? 3 : w - 3;
           const box = { x: round1(x - inset), y: round1(y - 15), w, h: 21 };
@@ -711,7 +712,8 @@ export function placeNames(
   let best: ReturnType<typeof arrange> = null;
   let shortest = Infinity;
   const passes = (crowded = false) => {
-    for (let pass = 0; pass < 16; pass++) {
+    // Past the usual 16 passes, the first complete layout will do.
+    for (let pass = 0; pass < 16 || (crowded && !best && pass < search.passes); pass++) {
       const layout = arrange(false, crowded);
       if (layout) {
         let longest = 0;
@@ -750,7 +752,11 @@ export function placeNames(
   return best;
 }
 
-const CROWDED = { radius: 60, reach: 120 } as const;
+const CROWDED = {
+  radius: 60,
+  usual: { reach: 120, passes: 16 },
+  last: { reach: 180, passes: 64 },
+} as const;
 
 const PLOT_CENTRE = (CHART_SIZE.left + CHART_SIZE.width - CHART_SIZE.right) / 2;
 
@@ -823,7 +829,7 @@ export function chartLayout(
       return { ...bar, model: model.slug, v, c: model.buildClass };
     });
   });
-  const layout = (dots: typeof marks) => {
+  const layout = (dots: typeof marks, search?: { reach: number; passes: number }) => {
     const names = models.map((model) => {
       // A model's first dot is its main one, where it now sits.
       const { x, y, r } = dots.find((dot) => dot.model === model.slug) as Dot;
@@ -832,13 +838,16 @@ export function chartLayout(
       const text = chartName(model);
       return { model: model.slug, text: text.length < model.name.length ? model.name : text, dot: { x, y, r } };
     });
-    const labels = placeNames(names, dots, bars, g) ?? [];
+    const labels = placeNames(names, dots, bars, g, search) ?? [];
     for (const label of labels) label.text = CHART_NAMES.get(label.model) ?? label.text;
     return { geometry: g, dots, bars, labels };
   };
   const split = layout(marks.map((dot, i) => ({ ...dot, x: xs[i] as number })));
   // Splitting a pair must never cost a name. A complete chart already wins any tie.
-  if (split.labels.length === models.length || marks.every((dot, i) => dot.x === xs[i])) return split;
-  const original = layout(marks);
-  return original.labels.length > split.labels.length ? original : split;
+  if (split.labels.length === models.length) return split;
+  const original = marks.every((dot, i) => dot.x === xs[i]) ? split : layout(marks);
+  if (original.labels.length) return original;
+  // One more bag in a crowded band can use up the usual search, which then shows no names at all. Only then look
+  // longer and farther out, so a chart the usual search can place keeps its layout.
+  return layout(marks, CROWDED.last);
 }
