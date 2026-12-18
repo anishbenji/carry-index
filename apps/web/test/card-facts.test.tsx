@@ -434,7 +434,7 @@ it("shows the pitch on both cards, with its source and archived copy on the bag 
   }
 });
 
-// On the same host as the fixture model's product link.
+// The fixture model's product link.
 const productPage = "https://second.example.org/test-bag";
 
 it("uses the Evergoods product-page attribution on bag pages", () => {
@@ -459,6 +459,7 @@ it.each([
   ["Example Journal (collaboration partner)", "From Example Journal (collaboration partner)"],
   ["Evergoods", "From Evergoods"],
   ["Evergoods", "From Evergoods", "https://campaigns.example.org/pack", "Evergoods"],
+  ["Evergoods", "From Evergoods", "https://second.example.org/blogs/launch", "Evergoods"],
   ["ALPAKA on Kickstarter", "From ALPAKA on Kickstarter"],
   ["Example Maker", "From Example Maker", "https://campaigns.example.org/example-bag"],
 ])("attributes a pitch from %s as “%s”", (publisher, expected, url = source.url, brand = "Example Maker") => {
