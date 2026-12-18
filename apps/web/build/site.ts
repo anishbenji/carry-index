@@ -397,20 +397,19 @@ function withoutFlagBlocks(css: string, flag: string, what: string, keepRules = 
 }
 
 /**
- * Two blocks of the bag sheet only some bag pages use, each inside `@supports (--<flag>: 1) { … }`: a wide bag's three
- * rows of drawings (`wide-bag`, D395, `src/bag.css`), and the phone zooms of a drawing panel without photos (`solo-draw`,
- * `src/gallery.css`). A page keeps a block, unmarked, only when it draws one (`bagLayout` says the bag is wide, or the
- * bag has no photos); every other page's sheet goes without, so the backpack pages near their 14 kB budget do not carry
+ * Bag pages keep only the blocks they need for a wide bag, a packed drawing or phone zoom without photos.
+ * Each block sits inside `@supports (--<flag>: 1) { … }` so pages near their 14 kB budget do not carry all of
  * them. A page that draws one on a sheet without it fails the build (`assembleSite`). Throws on a block that does not
  * close.
  */
-export function withBagBlocks(css: string, keep: { wide: boolean; solo: boolean }): string {
-  return BAG_BLOCKS.reduce((sheet, { flag, key }) => withoutFlagBlocks(sheet, flag, flag, keep[key]), css);
+export function withBagBlocks(css: string, keep: { wide: boolean; solo: boolean; packed?: boolean }): string {
+  return BAG_BLOCKS.reduce((sheet, { flag, key }) => withoutFlagBlocks(sheet, flag, flag, keep[key] ?? false), css);
 }
 
 /** The bag sheet's optional blocks (`withBagBlocks`): each one's flag, and the class a page that needs it draws. */
 export const BAG_BLOCKS = [
   { flag: "wide-bag", cls: "wide-bag", key: "wide" },
+  { flag: "packed-panel", cls: "packed-panel", key: "packed" },
   { flag: "solo-draw", cls: "solo", key: "solo" },
 ] as const;
 
@@ -680,6 +679,7 @@ export function assembleSite(options: {
   const bagBase = ofPage(options.bagCss ?? "", false);
   const blocksOf = (page: StaticPage) => ({
     wide: page.kind === "bag" && bagLayout(page.drawing, true).wide,
+    packed: page.kind === "bag" && !!page.drawing?.packed,
     solo: page.kind === "bag" && !page.model.photos?.length,
   });
   const bagSheetOf = (page: Extract<StaticPage, { kind: "bag" }>) =>

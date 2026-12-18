@@ -5,12 +5,22 @@ import { EXTRA_VIEWS, VIEWS } from "../../apps/web/src/drawings.ts";
 import type { Fit } from "./optimise.ts";
 import { fitDrawing, TOLERANCES } from "./optimise.ts";
 
-/** The views the site serves; a set must have all four. */
+/** The four required views. Packed is optional and has no scale. */
 export const SERVED_VIEWS = [...VIEWS, ...EXTRA_VIEWS] as const;
-/** Kept with the set when the handoff has them, never served: a fifth view, and the sheet of all views (""). */
+/** Kept with the set when the handoff has them, never served: extra views and the sheet of all views (""). */
 export const UNSERVED_VIEWS = ["open", "interior", ""] as const;
 
 export const sketchName = (set: string, view: string): string => `${set}-sketch${view && `-${view}`}.svg`;
+
+/** A first import can create packed, but a redraw must never silently drop it. */
+export function sketchViews(set: string, folder: string, out: string, approved: boolean) {
+  const name = sketchName(set, "packed");
+  const input = existsSync(join(folder, name));
+  const output = existsSync(join(out, name));
+  if (!approved && !input && !output) return SERVED_VIEWS;
+  if (!input) throw new Error(`${name}: not in ${folder}`);
+  return [...SERVED_VIEWS, "packed"];
+}
 
 /** The file's text, or undefined when there is none. Throws, before reading, on a file larger than the build takes. */
 export function readSketch(folder: string, name: string): string | undefined {
@@ -46,15 +56,17 @@ export function optimiseSet(
   folder: string,
   out: string,
   limitOf: (name: string) => number,
+  packedApproved = false,
 ): { fits: boolean; report: string[] } {
-  for (const name of [...SERVED_VIEWS, ...UNSERVED_VIEWS].map((view) => sketchName(set, view))) {
+  const views = sketchViews(set, folder, out, packedApproved);
+  for (const name of [...views, ...UNSERVED_VIEWS].map((view) => sketchName(set, view))) {
     if (isSameFile(join(folder, name), join(out, name)))
       throw new Error(`${name}: ${out} holds the signed-off file itself`);
   }
   const written = new Map<string, string>();
   const report: string[] = [];
   let over = false;
-  for (const view of SERVED_VIEWS) {
+  for (const view of views) {
     const name = sketchName(set, view);
     const svg = readSketch(folder, name);
     if (svg === undefined) throw new Error(`${name}: not in ${folder}`);

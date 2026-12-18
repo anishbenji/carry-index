@@ -243,6 +243,17 @@ const modelFile = z.object({
     .optional(),
   features: z.array(lineShape.extend({ applies_to: z.array(idSchema).min(1) })).optional(),
 });
+/** Approvals before the export filters out missing files. A redraw must preserve even a missing approved view. */
+export function approvedPackedFiles(root: string): Set<string> {
+  return new Set(
+    readInput(root).models.flatMap(({ path, text }) =>
+      (parseFile(modelFile, path, text).model.drawings ?? [])
+        .filter((d) => d.permission === "own" && d.view === "packed")
+        .map((d) => d.file),
+    ),
+  );
+}
+
 type ModelFile = z.infer<typeof modelFile>;
 type Sources = z.infer<typeof sourcesFile>;
 
@@ -1114,8 +1125,13 @@ function modelOf(
     for (const source of sources) if (source.kind === "launch-coverage") ctx.cited.set(source.url, source);
     makerSays.push({ text, appliesTo, sources: sources.map(publicRef) });
   }
+  const declared = data.model.drawings ?? [];
+  for (const d of declared) {
+    if (d.view === "packed" && d.permission === "own" && !drawingFiles.has(d.file))
+      throw new InputError(`${base.slug}: missing packed drawing ${d.file}`);
+  }
   const views = new Set<string>();
-  const drawings = (data.model.drawings ?? [])
+  const drawings = declared
     .filter((d) => d.permission === "own" && drawingFiles.has(d.file) && !views.has(d.view) && views.add(d.view))
     .map((d) => ({ view: d.view, file: d.file }));
   const pitch = pitchOf(ctx, file);

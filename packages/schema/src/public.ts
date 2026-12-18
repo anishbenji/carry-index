@@ -372,14 +372,14 @@ const publicModel = z.strictObject({
   drawings: z
     .array(
       z.strictObject({
-        view: z.enum(["front", "side", "back", "three-quarter"]),
+        view: z.enum(["front", "side", "back", "three-quarter", "packed"]),
         file: z
           .string()
           .max(200)
           .regex(/^drawings\/[a-z0-9]+(?:-[a-z0-9]+)*\/sketch\/[a-z0-9]+(?:-[a-z0-9]+)*\.svg$/),
       }),
     )
-    .max(4),
+    .max(5),
   claims: z.strictObject({
     for: z.array(claim).max(30),
     against: z.array(claim).max(30),

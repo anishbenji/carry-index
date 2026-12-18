@@ -860,18 +860,26 @@ export function loadDrawings(
   // Every drawing is read through the repository's guarded reader (35 r9); `sources` is what it read.
   const drawings = inputReader(repo, "drawings");
   const sources = drawings.files;
+  for (const { slug, drawings } of models) {
+    const packed = drawings.find((d) => d.view === "packed");
+    if (!packed) continue;
+    const code = DRAWINGS[slug];
+    if (!code) throw new Error(`${slug}: no drawing set for ${packed.file}`);
+    const expected = drawingFile(code, "packed");
+    if (packed.file !== expected) throw new Error(`${slug}: expected ${expected}, got ${packed.file}`);
+  }
   const approved = new Map(models.map((model) => [model.slug, model.drawings]));
   // The catalogue's name for each view (`publicModel.drawings[].view`); the build's `iso` is the three-quarter view.
-  const catalogueView = { front: "front", side: "side", back: "back", iso: "three-quarter" } as const;
+  const catalogueView = { front: "front", side: "side", back: "back", iso: "three-quarter", packed: "packed" } as const;
   for (const [slug, code] of Object.entries(DRAWINGS)) {
     const listed = approved.get(slug) ?? [];
-    const isApproved = (view: (typeof VIEWS)[number] | (typeof EXTRA_VIEWS)[number]) =>
+    const isApproved = (view: keyof typeof catalogueView) =>
       listed.some((d) => d.view === catalogueView[view] && d.file === drawingFile(code, view));
     if (!VIEWS.every(isApproved)) continue;
     const set: Partial<DrawingSet> = {};
     // Each loaded view's cleaned viewBox, which its body box must have been measured on.
     const viewBoxes: Partial<Record<View, ViewBox>> = {};
-    for (const view of [...VIEWS, ...EXTRA_VIEWS]) {
+    for (const view of [...VIEWS, ...EXTRA_VIEWS, "packed"] as const) {
       if (!isApproved(view)) continue;
       const file = drawingFile(code, view);
       let text: string;
@@ -881,7 +889,7 @@ export function loadDrawings(
         // The committed drawing's, not the served grid's: the body boxes are measured on it, and only the shape of the
         // `<img>` size matters to the page.
         const viewBox = viewBoxOf(cleaned);
-        viewBoxes[view] = viewBox;
+        if (view !== "packed") viewBoxes[view] = viewBox;
         const src = drawingAddress(file, text);
         set[view] = { src, width: viewBox[2], height: viewBox[3] };
         const presence = isoPresence[code];
@@ -926,6 +934,7 @@ export function loadDrawings(
         side: set.side,
         ...(set.back ? { back: set.back } : {}),
         ...(set.iso ? { iso: set.iso } : {}),
+        ...(set.packed ? { packed: set.packed } : {}),
       };
     }
   }

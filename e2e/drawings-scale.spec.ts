@@ -14,6 +14,7 @@ import { cardPages, laterCardsIn } from "./ready.ts";
 const LISTING = "/backpacks/uhmwpe";
 const MODELS = exportedModels();
 const SETS = exportedDrawingSets();
+const unpackedCount = (slug: string) => Object.keys(SETS[slug] ?? {}).filter((view) => view !== "packed").length;
 const LISTED = exportedListing().map((model) => model.slug);
 // The listings show backpacks only, and the build works their scale out over them alone (site.ts, static-site.ts).
 const BACKPACKS = MODELS.filter(isBackpack);
@@ -68,8 +69,7 @@ test("both listings show every exported view at the same scale", { tag: "@once" 
     );
     expect(expected.length, path).toBeGreaterThan(0);
     if (path === LISTING) expect(new Set(Object.keys(drawn)), path).toEqual(new Set(LISTED));
-    for (const slug of expected)
-      expect(drawn[slug], `${path}: ${slug}`).toHaveLength(Object.keys(SETS[slug] ?? {}).length);
+    for (const slug of expected) expect(drawn[slug], `${path}: ${slug}`).toHaveLength(unpackedCount(slug));
     measurements.push(drawn);
   }
   const [all, listed] = measurements;
@@ -237,7 +237,7 @@ test("each illustrated listing card draws its side view beside the front, to the
     expect(SETS[slug], `${slug}: a drawing code with no drawing set`).toBeTruthy();
     const draw = page.locator(`#bag-${slug} .draw`);
     const images = draw.locator("img");
-    await expect(images).toHaveCount(Object.keys(SETS[slug] ?? {}).length);
+    await expect(images).toHaveCount(unpackedCount(slug));
     const pair = draw.locator(".v-fs img");
     await expect(pair.first()).toHaveAttribute("src", SETS[slug]?.front.src ?? "");
     await expect(pair.nth(1)).toHaveAttribute("src", SETS[slug]?.side.src ?? "");
@@ -357,7 +357,7 @@ test("at phone widths a bag page's drawing paints its box to the bottom, a view 
       if (!set) continue;
       await page.goto(`/bags/${slug}`);
       const shown = () =>
-        page.locator(".spec-sheet .draw img").evaluateAll(async (els) => {
+        page.locator(".spec-sheet .draw img:not([src*='-sketch-packed.svg'])").evaluateAll(async (els) => {
           const out = [];
           for (const el of els as HTMLImageElement[]) {
             el.loading = "eager";
@@ -370,15 +370,19 @@ test("at phone widths a bag page's drawing paints its box to the bottom, a view 
           }
           return out;
         });
+      const packed = page.locator(".spec-sheet .draw img[src*='-sketch-packed.svg']");
+      await expect(packed).toHaveCount(set.packed ? 1 : 0);
+      if (set.packed) await expect(packed).toBeVisible();
       const boxes = await shown();
       // On a phone the views switch shows the back and the 3/4 in place of the front and side.
       const toggle = page.locator(".spec-sheet .vsw");
       if (await toggle.count()) {
         await toggle.click();
         await expect(page.locator(".spec-sheet .vsw input")).toBeChecked();
+        if (set.packed) await expect(packed).toBeVisible();
         boxes.push(...(await shown()));
       }
-      expect(boxes.length, slug).toBe(Object.keys(set).length);
+      expect(boxes.length, slug).toBe(unpackedCount(slug));
       for (const box of boxes) {
         const view = /-sketch-(\w+)\.svg\?v=[0-9a-f]{6}$/.exec(box.src)?.[1] ?? "";
         const drawing = set[view as keyof typeof set];
