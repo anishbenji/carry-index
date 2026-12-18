@@ -649,16 +649,7 @@ export function assembleSite(options: {
     keep = { wide: false, solo: false },
     flags: readonly (readonly [string, boolean])[] = [],
   ) =>
-    withFlags(
-      withBagBlocks(
-        withThin(
-          withoutFlagBlocks(withoutPageActions(withoutNotes(withoutNoteExtras(css))), "hub-refs", "hub refs"),
-          keepThin,
-        ),
-        keep,
-      ),
-      flags,
-    );
+    withFlags(withBagBlocks(withThin(withoutPageActions(withoutNotes(withoutNoteExtras(css))), keepThin), keep), flags);
   const homeCss = ofPage(options.homeCss ?? options.css);
   // Like the home page's, a sheet of one page, measured as that page gets it.
   const largeListCss =
@@ -747,12 +738,9 @@ export function assembleSite(options: {
   if (hasHome) served.set("home", homeCss);
   if (largeListCss !== undefined) served.set("large-list", largeListCss);
   // Shared documents take only the optional note rules matched by their rendered markup.
-  const hasHubRefs = (body: string) =>
-    [...body.matchAll(/<sup\b[^>]*>([\s\S]*?)<\/sup>/g)].some(([, inner = ""]) => /<a\b[^>]*\shref="\//.test(inner));
   const optionalNotes = (css: string, body: string) => {
     const classes = classesUsed(body);
     for (const [flag, keep] of [
-      ["hub-refs", hasHubRefs(body)],
       ["note-overview", ["note-links", "sources-count", "makers"].some((name) => classes.has(name))],
       ["note-plain", !classes.has("article")],
       ["source-list", classes.has("srclist")],
@@ -913,7 +901,6 @@ export function assembleSite(options: {
                     const shape = entry.selector.replace(/[ \t\n\r\f]*([>+~])[ \t\n\r\f]*/g, "$1");
                     return (
                       (shape !== ".notes code" || /<code[\s>]/.test(body)) &&
-                      (!shape.startsWith(".notes sup a[href^=") || hasHubRefs(body)) &&
                       (shape !== ".notes>h1" || !pageClasses.has("article")) &&
                       (shape !== ".notes h1+p:not(.lede)" || !pageClasses.has("article"))
                     );

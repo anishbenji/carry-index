@@ -11,7 +11,7 @@ import * as inputs from "../build/load-site.ts";
 import config from "../vite.config.ts";
 
 // Cloudflare's edge Brotli output varies by ~80 B; keep at least 150 B under the 14,000 B learn budget.
-const ULTRA_EDGE_MARGIN_LIMIT = 13_850;
+const EDGE_MARGIN_LIMIT = 13_850;
 
 const root = join(import.meta.dirname, "..");
 let dir = "";
@@ -57,11 +57,20 @@ it("keeps /fabrics within the learn budget with Journal in both menus", () => {
   expect(Math.max(gzip, brotli)).toBeLessThanOrEqual(largestPassingSize(learn));
 });
 
+it("keeps /fabrics at most 13,850 B in gzip and Brotli with Journal in both menus", () => {
+  const html = readFileSync(join(outDir, "fabrics.html"), "utf8");
+  expect(html.match(/href="\/journal"/g)).toHaveLength(2);
+  const { gzip, brotli } = compressed(html);
+  // compressed() already adds the edge margin to Brotli; the limit is on the built bytes.
+  const built = brotli - BROTLI_EDGE_MARGIN_BYTES;
+  expect(Math.max(gzip, built), `gzip ${gzip} B, built brotli ${built} B`).toBeLessThanOrEqual(EDGE_MARGIN_LIMIT);
+});
+
 it("keeps /fabrics/ultra at most 13,850 B in gzip and Brotli with Journal in both menus", () => {
   const html = readFileSync(join(outDir, "fabrics/ultra.html"), "utf8");
   expect(html.match(/href="\/journal"/g)).toHaveLength(2);
   const { gzip, brotli } = compressed(html);
   // compressed() already adds the edge margin to Brotli; the limit is on the built bytes.
   const built = brotli - BROTLI_EDGE_MARGIN_BYTES;
-  expect(Math.max(gzip, built), `gzip ${gzip} B, built brotli ${built} B`).toBeLessThanOrEqual(ULTRA_EDGE_MARGIN_LIMIT);
+  expect(Math.max(gzip, built), `gzip ${gzip} B, built brotli ${built} B`).toBeLessThanOrEqual(EDGE_MARGIN_LIMIT);
 });
