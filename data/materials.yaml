@@ -802,3 +802,19 @@ nylon-100d-recycled:
     fields:
     - name
     - uhmwpe_role
+nylon-210d-ripstop:
+  name: 210D ripstop nylon
+  maker: Mill not stated
+  family: nylon
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+    - date: '2026-12-18'
+      source: alpaka-pivot-kickstarter
+      basis: page
+      method: ALPAKA Kickstarter graphics ks-39, ks-41 and ks-43 all specify 210D RIPSTOP NYLON IN BLACK.
+      fields:
+        - name
