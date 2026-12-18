@@ -82,7 +82,7 @@ export function BackpacksPage(props: {
   const scales =
     props.drawingScales ?? drawingScales(models, props.drawings, undefined, undefined, [], props.group?.drawingScale);
   const priced = singleCurrency(models) !== null;
-  const ranks = listingRanks(models);
+  const ranks = props.group ? undefined : listingRanks(models, props.uhmwpe ? "UHMWPE backpack" : "backpack");
   const numbered = models.length > MAX_ON_PAGE && props.fallback !== "compare";
   const current = pageNumber(props.fallback);
   const start = numbered && props.later ? (current - 1) * CARDS_IN_HTML : 0;
@@ -117,7 +117,7 @@ export function BackpacksPage(props: {
       model={model}
       drawing={listingSet(model, props.drawings[model.slug])}
       pxPerMm={bagPxPerMm(scales, model)}
-      rank={ranks.get(model.slug)}
+      rank={ranks?.get(model.slug)}
       combined={!!props.group}
       filtered
     />

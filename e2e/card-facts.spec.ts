@@ -51,11 +51,8 @@ test("the pitch appears once and keeps its printed figures when units change", a
   await model.locator(".card-link").click();
   const bagPitch = page.locator(".spec-sheet .pitch");
   await expect(bagPitch).toHaveCount(1);
-  await expect(bagPitch.getByRole("link", { name: /^From Trail’s product page for/ })).toHaveCount(1);
-  await expect(bagPitch.getByRole("link", { name: /^From Trail’s product page for/ })).toHaveAttribute(
-    "href",
-    PITCH_URL,
-  );
+  await expect(bagPitch.getByRole("link", { name: /^From Trail for/ })).toHaveCount(1);
+  await expect(bagPitch.getByRole("link", { name: /^From Trail for/ })).toHaveAttribute("href", PITCH_URL);
   await expect(bagPitch).toContainText("520 g");
   const overflow = await bagPitch.evaluate((el) => el.scrollWidth - el.clientWidth);
   expect(overflow).toBeLessThanOrEqual(1);
