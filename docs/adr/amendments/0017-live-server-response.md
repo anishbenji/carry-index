@@ -2,9 +2,8 @@
 
 - **Status:** Proposed (the owner approved the plan on 2026-12-09). Accepted when the owner merges the pull request
   that carries it.
-- **Replaced in part by:** [the 14 Dec live server-response cache amendment](0017-live-server-response-cache.md) (the
-  live check now fails on fewer than two cached loads or any answer of 500 ms or more, and warns when fewer than two
-  loads are under 100 ms).
+- **Replaced in part by:** [the 14 Dec cache rule](0017-live-server-response-cache.md) and
+  [the 18 Dec stall rule](0017-live-server-response-stalls.md).
 - **Amends:** reading 3 of the [Lighthouse readings amendment](0017-lighthouse-readings.md) to
   [ADR-0017](../0017-budgets.md), for one budget in one place: server response (the architecture doc's "Server
   response under 100 ms in Lighthouse") in `deploy-public`'s live check (after a deploy and on the daily run). Every

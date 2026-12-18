@@ -14,7 +14,7 @@
 #   lighthouse  once the gate step has put the build live, or the daily run found it live already (even if the live
 #               size check then failed), with no credential and no environment: Lighthouse on the live listing, bag page and fabric note, against
 #               the same budgets as ci.yml (server response judged on all three runs, docs/adr/amendments/
-#               0017-live-server-response-cache.md), counted only if those pages are this run's build just before and just
+#               0017-live-server-response-stalls.md), counted only if those pages are this run's build just before and just
 #               after the runs.
 #   triggers    once, after the first deploy, on a manual run with apply_triggers on the same commit, instead of
 #               deploy: the gate turns workers.dev on and preview URLs off (wrangler triggers deploy) only if the live
@@ -197,7 +197,7 @@ jobs:
       # (the deploy takes a while to reach every edge location), asked again for up to LIVE_FRESH_WINDOW_MS (90 s);
       # then each is held to its size row's budget. Fails on a page over budget, uncompressed, never the built file or
       # not 200 within the window, unreachable, or with no size row. No token, no rollback: a red run only.
-      # LIVE_CONCURRENCY (8) requests run at once, each limited to LIVE_REQUEST_TIMEOUT_MS (4 s); a test holds the
+      # LIVE_CONCURRENCY (8) requests run at once, each limited to LIVE_REQUEST_TIMEOUT_MS (6 s); a test holds the
       # worst case inside this step's 4 minutes.
       - name: Live size check (every page as the edge serves it, against its size budget)
         if: steps.tip.outputs.stale != 'true'

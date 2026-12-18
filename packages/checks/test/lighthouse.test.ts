@@ -1,9 +1,9 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { once } from "node:events";
+import { EventEmitter, once } from "node:events";
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
-import type { IncomingMessage, ServerResponse } from "node:http";
-import { createServer } from "node:http";
+import type { ClientRequest, IncomingMessage, ServerResponse } from "node:http";
+import { createServer, request } from "node:http";
 import { createRequire } from "node:module";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -21,6 +21,7 @@ import {
   baseUrlFromArgs,
   builtPageExists,
   COMPARE_ROUNDS,
+  checkLiveBuild,
   chromeFlags,
   collectArgs,
   collectFailureLines,
@@ -47,6 +48,7 @@ import {
   parseLighthouseArgs,
   printable,
   readRun,
+  receivedBodyFailure,
   receivedBodyProblems,
   redactUrls,
   representativeRun,
@@ -71,9 +73,21 @@ import lighthouseConfig, {
   WITHOUT_WORKERS,
 } from "../src/lighthouse-config.ts";
 import type { LiveEncoding, RawResponse } from "../src/live-size.ts";
-import { LIVE_FRESH_WINDOW_MS, LIVE_REQUEST_TIMEOUT_MS, LIVE_RETRY_DELAY_MS, liveClock } from "../src/live-size.ts";
+import {
+  IncompleteResponseError,
+  LIVE_FRESH_WINDOW_MS,
+  LIVE_REQUEST_TIMEOUT_MS,
+  LIVE_RETRY_DELAY_MS,
+  liveClock,
+  rawFetch,
+} from "../src/live-size.ts";
 import type { SiteSnapshot } from "../src/site-fingerprint.ts";
 import { MAX_BASE_SITE_BYTES, serializeSiteSnapshot } from "../src/site-fingerprint.ts";
+
+vi.mock("node:http", async (importOriginal) => {
+  const http = await importOriginal<typeof import("node:http")>();
+  return { ...http, request: vi.fn(http.request) };
+});
 
 const ORIGIN = "http://127.0.0.1:8828";
 const FONT = `${ORIGIN}/assets/archivo-latin-abc123.woff2`;
@@ -977,20 +991,33 @@ describe("judgeLiveServerResponse", () => {
       { failures: [], warnings: ["0 of 3 runs under 100 ms (cache HIT, HIT, HIT; edge MAA, MAA, MAA)"] },
     ],
     [
-      "one cached load at exactly 500 ms fails",
+      "one cached load at exactly 500 ms warns and passes",
       [load(53), load(60), load(500)],
-      { failures: ["a run at 500 ms or more"], warnings: [] },
+      { failures: [], warnings: ["probe 3 took 500 ms"] },
     ],
     [
-      "one cached load of 2,036 ms fails",
+      "one cached load of 2,036 ms warns and passes",
       [load(53), load(60), load(2036)],
-      { failures: ["a run at 500 ms or more"], warnings: [] },
+      { failures: [], warnings: ["probe 3 took 2036 ms"] },
     ],
     [
-      "slow cached loads with a 500 ms stall both fail and warn",
+      "a valid reading at the request timeout counts as slow",
+      [load(LIVE_REQUEST_TIMEOUT_MS), load(60), load(53)],
+      { failures: [], warnings: ["probe 1 took 6000 ms"] },
+    ],
+    [
+      "three stalls fail",
+      [load(500), load(600), load(700)],
+      {
+        failures: ["3 of 3 runs at 500 ms or more"],
+        warnings: ["0 of 3 runs under 100 ms (cache HIT, HIT, HIT; edge MAA, MAA, MAA)"],
+      },
+    ],
+    [
+      "two cached loads over 500 ms fail and warn",
       [load(600, "HIT", "IAD"), load(700, "HIT", "IAD"), load(80, "HIT", "IAD")],
       {
-        failures: ["a run at 500 ms or more"],
+        failures: ["2 of 3 runs at 500 ms or more"],
         warnings: ["1 of 3 runs under 100 ms (cache HIT, HIT, HIT; edge IAD, IAD, IAD)"],
       },
     ],
@@ -1052,7 +1079,7 @@ describe("evaluatePage in the live check", () => {
       return readRun(diagnostics[i] === undefined ? base : withNavigationDiagnostics(base, diagnostics[i]));
     });
   const BUDGET =
-    "at least 2 of 3 runs cached (cf-cache-status: HIT) and all 3 under 500 ms (warns if fewer than 2 under 100 ms)";
+    "at least 2 of 3 runs cached (cf-cache-status: HIT) and at least 2 under 500 ms (warns on one stall or fewer than 2 under 100 ms)";
 
   it("passes one slow cached answer on the representative run, printing all three", () => {
     const result = evaluatePage(page("UHMWPE filter"), runs("/backpacks/uhmwpe", [138, 50, 60]), undefined, {
@@ -1104,28 +1131,35 @@ describe("evaluatePage in the live check", () => {
     ]);
   });
 
-  it("fails an answer of 500 ms or more on a run other than the representative one", () => {
+  it("warns and passes for one stall outside the representative run", () => {
     const result = evaluatePage(
       IMAGE_PAGE,
-      runs("/bags/evergoods-civic-travel-bag-26l", [40, 2036, 60], { snippet: sketchSnippet }),
+      runs(IMAGE_PAGE.path, [40, 2036, 60], {
+        snippet: sketchSnippet,
+        requests: [
+          { url: `${ORIGIN}${IMAGE_PAGE.path}`, resourceType: "Document", networkRequestTime: 0 },
+          { url: SKETCH, resourceType: "Image", networkRequestTime: 10 },
+          { url: FONT, resourceType: "Font", networkRequestTime: 12 },
+        ],
+      }),
       undefined,
       { live: true },
     );
-    expect(result.failures.filter((line) => line.includes("server response"))).toEqual([
-      `lighthouse: FAIL bag page (/bags/evergoods-civic-travel-bag-26l) server response: a run at 500 ms or more, budget ${BUDGET} (runs 40 ms, 2036 ms, 60 ms)`,
+    expect(result.ok).toBe(true);
+    expect(result.failures).toEqual([]);
+    expect(result.warnings).toEqual([
+      `lighthouse: WARN bag page (/bags/evergoods-civic-travel-bag-26l) server response: probe 2 took 2036 ms, budget ${BUDGET} (runs 40 ms, 2036 ms, 60 ms)`,
     ]);
   });
 
-  it("fails and warns together when a page has both a 500 ms answer and fewer than two loads under 100 ms", () => {
+  it("passes with both warnings when a page has both a 500 ms answer and fewer than two loads under 100 ms", () => {
     const result = evaluatePage(page("UHMWPE filter"), runs("/backpacks/uhmwpe", [120, 500, 60]), undefined, {
       live: true,
     });
-    expect(result.ok).toBe(false);
-    expect(result.failures).toEqual([
-      `lighthouse: FAIL UHMWPE filter (/backpacks/uhmwpe) server response: a run at 500 ms or more, budget ${BUDGET} (runs 120 ms, 500 ms, 60 ms)`,
-    ]);
+    expect(result.ok).toBe(true);
+    expect(result.failures).toEqual([]);
     expect(result.warnings).toEqual([
-      `lighthouse: WARN UHMWPE filter (/backpacks/uhmwpe) server response: 1 of 3 runs under 100 ms (cache HIT, HIT, HIT; edge MAA, MAA, MAA), budget ${BUDGET} (runs 120 ms, 500 ms, 60 ms)`,
+      `lighthouse: WARN UHMWPE filter (/backpacks/uhmwpe) server response: probe 2 took 500 ms; 1 of 3 runs under 100 ms (cache HIT, HIT, HIT; edge MAA, MAA, MAA), budget ${BUDGET} (runs 120 ms, 500 ms, 60 ms)`,
     ]);
   });
 
@@ -1484,6 +1518,57 @@ describe("liveBuildProblems", () => {
     };
   }
 
+  it("reports a missing response independently of a refused drawing version", async () => {
+    const dir = builtSiteWithDrawing();
+    const asked: string[] = [];
+    const url = `${LIVE}${DRAWING}`;
+    const result = await checkLiveBuild(dir, LIVE, servedFrom(dir, {}, asked), [
+      { url: `${url}?v=0a1b2c`, status: -1, size: 0 },
+    ]);
+    expect(result.problems).toEqual([
+      `lighthouse: ${url} gave no response during a run (status -1)`,
+      `lighthouse: ${url} carries a query string, which no file of this build is served under`,
+    ]);
+    expect(result.summary).toBe("a request got no response; a file could not be verified");
+    expect(asked.some((address) => address.includes("?"))).toBe(false);
+  });
+
+  it("fetches a versioned drawing but omits its query from a stalled-body error", async () => {
+    const url = `${LIVE}${DRAWING}?v=${hash(drawingBody).slice(0, 6)}`;
+    const fetch = vi.fn().mockRejectedValue(new IncompleteResponseError(200, new Error("timed out")));
+    const result = await checkLiveBuild(builtSiteWithDrawing(), LIVE, fetch, [{ url }], undefined, undefined, [], []);
+    expect(fetch).toHaveBeenCalledExactlyOnceWith(url, "br");
+    expect(result.problems).toEqual([
+      `lighthouse: ${LIVE}${DRAWING} answered HTTP 200 but the body was incomplete: timed out`,
+    ]);
+  });
+
+  it.each([
+    [200, "a file could not be verified"],
+    [503, "a request returned an unexpected HTTP status"],
+  ] as const)("keeps HTTP %i when the body stalls after headers", async (statusCode, summary) => {
+    vi.mocked(request).mockImplementationOnce((_url, _options, onResponse) => {
+      const response = Object.assign(new EventEmitter(), { statusCode }) as IncomingMessage;
+      return Object.assign(new EventEmitter() as ClientRequest, {
+        end: () => onResponse?.(response),
+        destroy: vi.fn(),
+      });
+    });
+    let expire = () => {};
+    const fetch = rawFetch(LIVE_REQUEST_TIMEOUT_MS, (fire) => {
+      expire = fire;
+      return () => {};
+    });
+    const result = checkLiveBuild(builtSite(), ORIGIN, fetch, [{ url: `${ORIGIN}/` }], undefined, undefined, [], []);
+    expire();
+    expect(await result).toEqual({
+      problems: [
+        `lighthouse: ${ORIGIN}/ answered HTTP ${statusCode} but the body was incomplete: no complete reply within 6000 ms`,
+      ],
+      summary,
+    });
+  });
+
   it("fails when every page is this build's but a drawing a page shows is a newer release's", async () => {
     const dir = builtSiteWithDrawing();
     const newer = servedFrom(dir, { [DRAWING]: '<svg viewBox="0 0 10 10"><path d="M0 0h9"/></svg>' });
@@ -1595,6 +1680,25 @@ describe("liveBuildProblems", () => {
       expect(performance.now() - start).toBe(2 * LIVE_RETRY_DELAY_MS);
       expect(drawings(asked)).toBe(3);
       expect(asked).toHaveLength(LIGHTHOUSE_PAGES.length + 3);
+    });
+
+    it("reports only the final timeout when a stale file stops responding", async () => {
+      const dir = builtSiteWithDrawing();
+      const stale = servedFrom(dir, { [DRAWING]: STALE });
+      let attempts = 0;
+      const fetch = async (url: string, encoding: LiveEncoding): Promise<RawResponse> => {
+        if (url.endsWith(DRAWING)) attempts += 1;
+        if (attempts < 2) return stale(url, encoding);
+        await new Promise((resolve) => setTimeout(resolve, LIVE_REQUEST_TIMEOUT_MS));
+        throw new Error(`no complete reply within ${LIVE_REQUEST_TIMEOUT_MS} ms`);
+      };
+      const result = checkLiveBuild(dir, LIVE, fetch, [], undefined, liveClock);
+      await vi.runAllTimersAsync();
+      expect(await result).toEqual({
+        problems: [`lighthouse: ${LIVE}${DRAWING} could not be fetched: no complete reply within 6000 ms`],
+        summary: "a request got no response",
+      });
+      expect(attempts).toBe(2);
     });
 
     it("waits for a new file an edge does not have yet (a 404)", async () => {
@@ -1817,8 +1921,56 @@ describe("liveBuildProblems on what the runs loaded", () => {
     for (const statusCode of [404, -1]) {
       const run = listingRun(dir, { statusCode });
       expect(await liveBuildProblems(dir, ORIGIN, origin(dir), loadedRequests([run, run]))).toEqual([
-        `lighthouse: ${ORIGIN}${CONTROLS} answered a run HTTP ${statusCode}, not 200`,
+        statusCode === -1
+          ? `lighthouse: ${ORIGIN}${CONTROLS} gave no response during a run (status -1)`
+          : `lighthouse: ${ORIGIN}${CONTROLS} answered a run HTTP ${statusCode}, not 200`,
       ]);
+    }
+  });
+
+  it.each([
+    [-1, "a request got no response"],
+    [503, "a request returned an unexpected HTTP status"],
+  ] as const)("reports the run's status %i even when the live file now matches", async (statusCode, summary) => {
+    const dir = built();
+    const run = listingRun(dir, { statusCode });
+    const result = await checkLiveBuild(dir, ORIGIN, origin(dir), loadedRequests([run]));
+    expect(result.problems).toHaveLength(1);
+    expect(result.summary).toBe(summary);
+  });
+
+  it("reports a network failure without claiming a build mismatch", async () => {
+    const down = async (): Promise<RawResponse> => {
+      throw new Error("connection refused");
+    };
+    const result = await checkLiveBuild(built(), ORIGIN, down);
+    expect(result.problems).toHaveLength(LIGHTHOUSE_PAGES.length);
+    expect(result.summary).toBe("a request got no response");
+  });
+
+  it("distinguishes a failed HTTP probe from an unreadable body", async () => {
+    const dir = built();
+    const reply = { contentEncoding: "br", bytes: 10, sha256: undefined };
+    const down = await checkLiveBuild(dir, ORIGIN, async () => ({ ...reply, status: -1 }));
+    expect(down.summary).toBe("a request got no response");
+    const missing = await checkLiveBuild(dir, ORIGIN, async () => ({ ...reply, status: 404 }));
+    expect(missing.summary).toBe("a request returned an unexpected HTTP status");
+    const unreadable = await checkLiveBuild(dir, ORIGIN, async () => ({ ...reply, status: 200 }));
+    expect(unreadable.summary).toBe("a file could not be verified");
+    expect(unreadable.problems).toHaveLength(LIGHTHOUSE_PAGES.length);
+  });
+
+  it("reports a verified mismatch for a different digest or decoded size", async () => {
+    const dir = built();
+    const changed = origin(dir, { [CONTROLS]: "export const controls = 2;" });
+    const run = listingRun(dir);
+    const larger = listingRun(dir, { resourceSize: controlsBody.length + 1 });
+    for (const result of [
+      await checkLiveBuild(dir, ORIGIN, changed, loadedRequests([run])),
+      await checkLiveBuild(dir, ORIGIN, origin(dir), loadedRequests([larger])),
+    ]) {
+      expect(result.problems).toHaveLength(1);
+      expect(result.summary).toBe("response bytes differ from the build");
     }
   });
 
@@ -1960,7 +2112,8 @@ describe("receivedBodyProblems", () => {
       const dir = built();
       const verify = async (diagnostics?: unknown) => {
         const bodies = mismatch ? { [DRAWING]: driftedBody } : {};
-        const runs = [20, 99.999, mismatch ? 500 : 499.999].map((reading) => bagRun(dir, bodies, diagnostics, reading));
+        const readings = mismatch ? [20, 500, 500] : [20, 99.999, 499.999];
+        const runs = readings.map((reading) => bagRun(dir, bodies, diagnostics, reading));
         return {
           liveBuild: await liveBuildProblems(dir, ORIGIN, probes(dir), loadedRequests(runs)),
           body: receivedBodyProblems(dir, ORIGIN, runs),
@@ -2203,6 +2356,25 @@ describe("receivedBodyProblems", () => {
     expect(carried(["noarchive"])).toEqual([changed]);
   });
 
+  it("reports an unverifiable robots.txt when Lighthouse recorded a null status", () => {
+    const dir = built();
+    const run = bagRun(dir);
+    run.robotsTxt = { status: null, sha256: null };
+    const runs = [bagRun(dir), run, bagRun(dir)];
+    expect(receivedBodyFailure(runs)).toBe("robots.txt could not be verified");
+    expect(receivedBodyProblems(dir, ORIGIN, runs)).toEqual(["lighthouse: robots.txt could not be verified"]);
+  });
+
+  it("does not claim a mismatch when robots.txt has no digest", () => {
+    const dir = built();
+    const run = bagRun(dir);
+    run.robotsTxt = { status: 200, sha256: null };
+    expect(receivedBodyProblems(dir, ORIGIN, [run])).toEqual([
+      "lighthouse: a run's SEO score read a robots.txt whose body could not be verified",
+    ]);
+    expect(receivedBodyFailure([run])).toBe("Lighthouse could not verify the responses against the build");
+  });
+
   it("fails a run whose SEO score read a robots.txt other than the built one, or one that did not answer 200", () => {
     const dir = built();
     const changed = bagRun(dir);
@@ -2216,7 +2388,7 @@ describe("receivedBodyProblems", () => {
     unfetched.robotsTxt = { status: null, sha256: null };
     expect(receivedBodyProblems(dir, ORIGIN, [missing, unfetched])).toEqual([
       "lighthouse: a run's SEO score read a robots.txt that answered HTTP 404, not 200",
-      "lighthouse: a run's SEO score read a robots.txt that answered no response, not 200",
+      "lighthouse: robots.txt could not be verified",
     ]);
     rmSync(join(dir, "robots.txt"));
     expect(receivedBodyProblems(dir, ORIGIN, [bagRun(dir)])).toEqual([
