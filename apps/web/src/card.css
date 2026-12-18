@@ -67,7 +67,8 @@ h2.display {
 .card-body > * {
   min-width: 0;
 }
-.draw {
+.draw,
+.media > figure {
   background:
     repeating-linear-gradient(0deg, transparent 0 19px, var(--f) 19px 20px),
     repeating-linear-gradient(90deg, transparent 0 19px, var(--f) 19px 20px);

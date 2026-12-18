@@ -15,8 +15,8 @@ import { approvedUnscaledFiles } from "../../packages/pipeline/src/public.ts";
 import { limitFor } from "./optimise.ts";
 import { optimiseSet, setArguments, UNSCALED_VIEWS } from "./sketches.ts";
 
-const approved = approvedUnscaledFiles(REPO_ROOT);
 const { set, folder } = setArguments(process.argv.slice(2), "optimise-cli.ts <set> <signed-off sketch folder>");
+const approved = approvedUnscaledFiles(REPO_ROOT);
 const rows = JSON.parse(readFileSync(join(REPO_ROOT, "package.json"), "utf8"))["size-limit-each-file"];
 const { fits, report } = optimiseSet(
   set,

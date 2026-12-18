@@ -60,6 +60,11 @@ class PackedFiguresTest(unittest.TestCase):
 
 
 class DrawingTest(unittest.TestCase):
+    def test_open_and_packed_are_mutually_exclusive(self):
+        errors = []
+        validate.check_drawings({'drawings': [{'view': 'open'}, {'view': 'packed'}]}, 'sample', errors)
+        self.assertEqual(errors, ['sample: only one unscaled drawing allowed'])
+
     def test_open_label_belongs_only_to_drawings(self):
         rows = DEFS['bagFile']['properties']['model']['properties']['drawings']
         drawings = Draft202012Validator({'$defs': DEFS, **rows})

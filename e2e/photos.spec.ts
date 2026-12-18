@@ -1006,6 +1006,11 @@ for (const extra of ["open", "packed"] as const) {
         await gotoReady(page, PHOTO_PAGE);
         const link = page.locator(".unscaled-panel a[data-viewer]").last();
         const media = page.locator(".media");
+        if (count) {
+          const panel = media.locator(".unscaled-panel");
+          await expect(panel).toHaveCSS("background-image", /repeating-linear-gradient/);
+          await expect(panel).toHaveCSS(width < 900 ? "border-left-width" : "border-bottom-width", "1px");
+        }
         if (count && width < 900) {
           const geometry = await media.evaluate((el) => {
             const photo = el.querySelector("li:not([hidden]) img");

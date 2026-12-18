@@ -57,10 +57,10 @@ function imageSource(svg: string): { src: string; width: number; height: number 
 }
 
 if (import.meta.main) {
-  const approved = approvedUnscaledFiles(REPO_ROOT);
   const { set, folder, rest } = setArguments(process.argv.slice(2), usage);
   const [sheet, replacedFolder] = rest;
   if (!sheet) throw new Error(`usage: bun tools/drawings/${usage}`);
+  const approved = approvedUnscaledFiles(REPO_ROOT);
 
   const out = join(REPO_ROOT, "drawings", set, "sketch");
   const views = sketchViews(

@@ -243,6 +243,13 @@ describe("optimiseSet", () => {
     Object.fromEntries(readdirSync(out).map((name) => [name, readFileSync(join(out, name), "utf8")]));
   const optimised = simplifyDrawing(view, 0.3);
 
+  it("refuses a set with both open and packed drawings before writing", () => {
+    const before = contents();
+    for (const extra of ["open", "packed"]) writeFileSync(join(folder, sketchName("abc", extra)), view);
+    expect(() => optimiseSet("abc", folder, out, () => 10000)).toThrow("only one unscaled drawing allowed");
+    expect(contents()).toEqual(before);
+  });
+
   for (const extra of ["open", "packed"] as const) {
     it(`${extra}: writes five views when only the signed-off input has the extra view`, () => {
       const name = sketchName("abc", extra);
