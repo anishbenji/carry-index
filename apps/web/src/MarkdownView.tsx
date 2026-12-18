@@ -236,9 +236,7 @@ function InlineNode(props: { inline: Inline; cite: boolean }): JSX.Element {
             {(n, index) => (
               <>
                 {index() > 0 ? "," : ""}
-                <a href={`${inline.base ?? ""}#src-${n}`} aria-label={inline.base ? undefined : `source ${n}`}>
-                  {n}
-                </a>
+                <a href={`${inline.base ?? ""}#src-${n}`}>{n}</a>
               </>
             )}
           </For>

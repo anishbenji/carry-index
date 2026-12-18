@@ -286,7 +286,12 @@ test("the fabric notes nav links to every sheet in order, and the hub's sources 
   expect(refs.length).toBeGreaterThan(0);
   for (const href of refs) expect(href).toMatch(/^\/sources#src-\d+$/);
   await page.goto("/fabrics/ultra");
+  const ultraCitations = page.locator("main sup");
+  for (const text of await ultraCitations.allTextContents()) expect(text).toMatch(/^\d+(,\d+)*$/);
+  const firstOwn = ultraCitations.first().getByRole("link").first();
+  await expect(firstOwn).toHaveAccessibleName(`source ${await firstOwn.textContent()}`);
   const own = await page.locator("main sup a").evaluateAll((links) => links.map((a) => a.getAttribute("href")));
+  expect(own.length).toBeGreaterThan(0);
   for (const href of own) expect(href).toMatch(/^#src-\d+$/);
 });
 
