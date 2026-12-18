@@ -37,6 +37,12 @@ model:
       shows_variant: null
       credit: Carry Journal
       permission: own
+    - file: drawings/alpaka-pivot-duffel-28l/sketch/alpaka-pivot-duffel-28l-sketch-packed.svg
+      kind: drawing
+      view: packed
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
   photos: []
   reviews:
     - source: nomads-nation-video-alpaka-pivot
@@ -48,7 +54,8 @@ model:
       used_for: []
     - source: pack-hacker-alpaka-pivot-duffel-28l
       covers: Pivot Duffel 28L, written initial usage, read 18 Dec 2026. Pack Hacker discloses that it may earn affiliate commission. Sample provenance and sponsorship are unverified. Same publisher as the video.
-      used_for: []
+      used_for:
+        - pivot-duffel-28l-materials
     - source: visionswell-video-alpaka-pivot
       covers: Pivot Duffel 28L, video first look (2026-12-16). Kickstarter-period collection coverage. Early samples, individual fabric and production status unconfirmed. Affiliate commissions and ALPAKA discount link. General free-gear disclosure. Sample and sponsorship for this video unverified.
       used_for: []
@@ -212,6 +219,26 @@ features:
     status: approved
     checked: ALPAKA Kickstarter, 18 Dec 2026. Paraphrase. See campaign story and ks-45.
 claims:
+  - id: pivot-duffel-28l-materials
+    kind: pro
+    text: Pack Hacker found its materials rugged for a packable bag.
+    voice: reviewers
+    support: Pack Hacker, Initial Usage
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-alpaka-pivot-duffel-28l
+    observed_on:
+      - pivot-duffel-28l
+    status: approved
+    source_notes:
+      - source: pack-hacker-alpaka-pivot-duffel-28l
+        about: Pivot Duffel 28L, written initial usage, read 18 Dec 2026. Pack Hacker discloses that it may earn affiliate commission. Sample provenance and sponsorship are unverified.
+    evidence:
+      status: supported
+      checked: '2026-12-18'
+      method: Page read, Initial Usage section.
+      note: Despite being packable, the materials feel rugged
   - id: pivot-duffel-28l-interior
     kind: con
     text: Nomads Nation found the main compartment of its Kickstarter sample a little dark.
