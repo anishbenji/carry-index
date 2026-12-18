@@ -217,7 +217,7 @@ export const liveClock: LiveClock = {
     }),
 };
 
-/** A target's verdict: final, or `stale` (why the reply is not the deployed build) when it is worth asking again. */
+/** A target's verdict: final, or `stale` (why there is no reply from the deployed build) when it is worth asking again. */
 type Verdict = { ok: boolean; line: string } | { stale: string };
 
 const where = ({ path, encoding }: LiveTarget): string => `live size: ${path} ${encoding}`;
@@ -234,6 +234,8 @@ async function checkTarget(target: LiveTarget, origin: string, fetch: RawFetch):
   try {
     reply = await fetch(`${origin}${path}`, encoding);
   } catch (error) {
+    const cause = error instanceof IncompleteResponseError ? error.cause : error;
+    if (cause instanceof LateReplyError) return { stale: cause.message };
     return failed(target, `request failed: ${error instanceof Error ? error.message : String(error)}`);
   }
   const expected = target.status ?? 200;
@@ -257,7 +259,7 @@ async function checkTarget(target: LiveTarget, origin: string, fetch: RawFetch):
 
 /**
  * Fetches every page of the built site at `siteDir` from `origin`, `LIVE_CONCURRENCY` at a time, and holds each to its
- * budget. Pages that are not yet the deployed build are asked for again, round after round, until
+ * budget. Pages that are not yet the deployed build, or whose reply timed out, are asked for again, round after round, until
  * `LIVE_FRESH_WINDOW_MS` is spent; then they fail. Every target is checked even after one fails, so a red run lists
  * every page that is over or broken. Lines come in row order, and `onLine` hears each as soon as it and every line
  * before it are known, so a run that is killed part-way still shows the pages it reached. Fails without fetching
@@ -363,6 +365,13 @@ function bodyHash(body: Buffer, contentEncoding: string | undefined, maxBytes: n
   }
 }
 
+/** The reply did not finish in time. One slow request says little about the page, so it is asked for again. */
+export class LateReplyError extends Error {
+  constructor(timeoutMs: number) {
+    super(`no complete reply within ${timeoutMs} ms`);
+  }
+}
+
 /** Headers arrived, so a failed body read still has an observed HTTP status. */
 export class IncompleteResponseError extends Error {
   readonly status: number;
@@ -433,7 +442,7 @@ export function rawFetch(
       );
       const cancelTimer = setTimer(() => {
         signal?.removeEventListener("abort", onAbort);
-        const late = new Error(`no complete reply within ${timeoutMs} ms`);
+        const late = new LateReplyError(timeoutMs);
         // Rejects first: once a reply has started, destroying the request surfaces as the reply's own "aborted".
         fail(late);
         req.destroy(late);
