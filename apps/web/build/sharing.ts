@@ -6,7 +6,9 @@ import { readWalkedEntry, walkTree } from "../../../packages/deploy/src/walk.ts"
 import { pagePath } from "../src/content-routes.ts";
 import { formatCapacity, formatGrams, formatRange } from "../src/format.ts";
 import { makerLine } from "../src/listing-view.ts";
+import { bagPath } from "../src/routes.ts";
 import { modelSummary, poundsOf } from "../src/view.ts";
+import { blockInlines, inlines } from "./notes.ts";
 import type { PageSpec, SharingImage } from "./site.ts";
 import { escapeHtml } from "./site.ts";
 
@@ -44,7 +46,7 @@ function lines({ file, page }: PageSpec): Lines {
   throw new Error(`${file} has no sharing text`);
 }
 
-function cardHtml([top, name, line]: Lines, bag: boolean, font: string, svg: string) {
+function cardHtml([top, name, line]: Lines, bag: boolean, font: string, svg: string, linked = false) {
   const size = name.length > (bag ? 16 : 12) ? 80 : 96;
   const picture = Buffer.from(svg).toString("base64");
   return `<style>@font-face{font-family:A;src:url(data:font/woff2;base64,${font});font-weight:100 900;font-stretch:62% 125%}
@@ -53,7 +55,7 @@ function cardHtml([top, name, line]: Lines, bag: boolean, font: string, svg: str
 .m{font-size:34px;color:#41536b;font-weight:500}.mid{margin:auto 0}h1{font-size:${size}px;line-height:1.04;font-weight:750;letter-spacing:-.02em;margin:10px 0 22px;text-wrap:balance}
 .l{font-size:${bag ? 44 : 34}px;line-height:1.3;color:${bag ? "#182739" : "#41536b"};font-weight:${bag ? 600 : 450};text-wrap:pretty}
 .s{font-size:30px;font-weight:700;border-left:6px solid #e8501a;padding-left:16px;line-height:1}
-img{position:absolute;right:56px;top:45px;width:420px;height:540px;object-fit:contain}.page .t{width:560px;z-index:1}.page img{width:630px;height:630px;right:-40px;top:0}</style>
+img{position:absolute;right:56px;top:45px;width:420px;height:540px;object-fit:contain}.page .t{width:560px;z-index:1}.page img{width:630px;height:630px;right:-40px;top:0}${linked ? ".page img{width:490px;height:540px;right:56px;top:45px}" : ""}</style>
 <body class="${bag ? "bag" : "page"}"><div class=t><div class=mid>${top ? `<p class=m>${escapeHtml(top)}</p>` : ""}<h1>${escapeHtml(name)}</h1>${line ? `<p class=l>${escapeHtml(line).replaceAll("\n", "<br>")}</p>` : ""}</div><p class=s>${name === "Carry Journal" ? "carryjournal.com" : "Carry Journal"}</p></div><img src="data:image/svg+xml;base64,${picture}">`;
 }
 
@@ -67,6 +69,16 @@ interface Card {
   alt: string;
 }
 
+/** The three-quarter drawing of the first bag a post links to; none when it links to no bag. */
+function linkedBag(page: PageSpec["page"], isoOf: ReadonlyMap<string, string | undefined>): string | undefined {
+  if (page.kind !== "content" || page.content.kind !== "post") return;
+  for (const content of page.content.post.blocks.flatMap(blockInlines))
+    for (const inline of inlines(content)) {
+      const svg = inline.kind === "link" && isoOf.get(inline.href.replace(/#.*/, ""));
+      if (svg) return svg;
+    }
+}
+
 export function sharingCards(app: string, pages: readonly PageSpec[], iso: ReadonlyMap<string, string>) {
   const fontPath = "src/fonts/archivo-latin.woff2";
   const abs = join(app, fontPath);
@@ -76,13 +88,19 @@ export function sharingCards(app: string, pages: readonly PageSpec[], iso: Reado
   const reader = inputReader(app, "build");
   const profile = reader.read("bag-site-paper.svg");
   const cards: Card[] = [];
+  const isoOf = new Map(
+    pages.flatMap(({ page }) =>
+      page.kind === "bag" ? [[bagPath(page.model.slug), iso.get(page.drawing?.iso?.src ?? "")] as const] : [],
+    ),
+  );
   for (const spec of pages) {
     const { file, page } = spec;
     if (page.kind === "notFound" || (page.kind === "backpacks" && page.fallback)) continue;
-    const picture = page.kind === "bag" ? iso.get(page.drawing?.iso?.src ?? "") : profile;
+    const linked = linkedBag(page, isoOf);
+    const picture = page.kind === "bag" ? isoOf.get(bagPath(page.model.slug)) : (linked ?? profile);
     if (!picture) throw new Error(`${file} needs an approved three-quarter drawing`);
     const copy = lines(spec);
-    const html = cardHtml(copy, page.kind === "bag", font, picture);
+    const html = cardHtml(copy, page.kind === "bag", font, picture, linked !== undefined);
     const name = `${file.slice(0, -5).replaceAll("/", "-")}-${hash(html)}.png`;
     const alt = copy.filter(Boolean).join(" · ").replaceAll("\n", " · ");
     cards.push({ page: file, name, html, alt });

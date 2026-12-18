@@ -12,6 +12,68 @@ when that release's production deploy step finished. A release that changes noth
 Changes merged since the last release are described in [docs/changes/](docs/changes/), one file per change, until
 the release that deploys them lists them here.
 
+## [2026.12.18.7] - 2026-12-18
+
+Deployed 14:34 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50261216588/attempts/2)).
+
+### Added
+
+- The journal opens with its first post, "What I look for in a sling". The menu has a Journal link, and the home page shows the latest post.
+
+## [2026.12.18.6] - 2026-12-18
+
+Deployed 13:03 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50248449797/attempts/1)).
+
+### Added
+
+- The bag lists have an Axodyne button in the fabric filter, for the ALPAKA Momentum.
+
+## [2026.12.18.5] - 2026-12-18
+
+Deployed 09:08 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50218015788/attempts/1)).
+
+### Fixed
+
+- Screen readers name each source link on the fabric notes page as "source" and its number again.
+
+## [2026.12.18.4] - 2026-12-18
+
+Deployed 08:59 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50216814793/attempts/1)).
+
+### Changed
+
+- The introduction to the fabric notes page is shorter.
+
+## [2026.12.18.3] - 2026-12-18
+
+Deployed 07:39 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50206388951/attempts/1)).
+
+No change to the site. The size check now covers every built stylesheet and script and adds a 100-byte Brotli margin to match live edge compression.
+
+Fabric note pages drop unused stylesheet rules and redundant markup so the ULTRA page keeps room under its page size limit.
+
+## [2026.12.18.2] - 2026-12-18
+
+Deployed 06:52 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50199783837/attempts/1)).
+
+Each public deployment now waits for the checks on its exact commit to pass.
+The deployment guide explains how the owner can restore a previous version.
+
+The live speed check now warns when one of three loads takes 500 ms or more and fails
+when two or more do. Lighthouse reports missing responses, unexpected HTTP statuses and file differences separately.
+
+### Fixed
+
+- Going Back from a backpack now returns you to the same spot in the list and keeps your volume range in the filter fields.
+
+## [2026.12.18.1] - 2026-12-18
+
+Deployed 02:09 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50152225795/attempts/1)).
+
+No change to the site. Records releases 2026.12.16.10 to 2026.12.17.17 in the changelog.
+
+The fabric notes index uses less space for source links so the Journal menu fits within the page size limit.
+
 ## [2026.12.17.17] - 2026-12-17
 
 Deployed 21:02 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50089430690/attempts/1)).
@@ -2098,7 +2160,14 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[Unreleased]: https://github.com/anishbenji/carry-index/compare/48b6e04...main
+[Unreleased]: https://github.com/anishbenji/carry-index/compare/debb090...main
+[2026.12.18.7]: https://github.com/anishbenji/carry-index/compare/94e7f3f...debb090
+[2026.12.18.6]: https://github.com/anishbenji/carry-index/compare/3ead9fe...94e7f3f
+[2026.12.18.5]: https://github.com/anishbenji/carry-index/compare/6212263...3ead9fe
+[2026.12.18.4]: https://github.com/anishbenji/carry-index/compare/ef71535...6212263
+[2026.12.18.3]: https://github.com/anishbenji/carry-index/compare/eee1ac4...ef71535
+[2026.12.18.2]: https://github.com/anishbenji/carry-index/compare/73c2d90...eee1ac4
+[2026.12.18.1]: https://github.com/anishbenji/carry-index/compare/48b6e04...73c2d90
 [2026.12.17.17]: https://github.com/anishbenji/carry-index/compare/a51e262...48b6e04
 [2026.12.17.16]: https://github.com/anishbenji/carry-index/compare/99ce246...a51e262
 [2026.12.17.15]: https://github.com/anishbenji/carry-index/compare/056fc75...99ce246
