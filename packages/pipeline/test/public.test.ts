@@ -3249,6 +3249,29 @@ own-source:
     expect(badComparison).toContain("card.bottle_pockets");
   });
 
+  it("exports exactly one external and one internal bottle pocket without modifiers", () => {
+    const value = { count: 2, kind: "external_and_internal" };
+    const fact = { value, basis: "ours", decided: "2026-12-03" };
+    const result = runCard((doc) => {
+      cardOf(doc).bottle_pockets = fact;
+    });
+    expect(result.models[0]?.builds[0]?.card?.bottlePockets).toEqual({ value, words: null, source: null });
+    for (const invalid of [
+      { value: { ...value, count: 1 } },
+      { value: { ...value, count: 3 } },
+      { value: { ...value, form: "fold_away" } },
+      { value: { ...value, form: "zip_expandable" } },
+      { words: "stretch" },
+    ]) {
+      const message = errorOf(() =>
+        runCard((doc) => {
+          cardOf(doc).bottle_pockets = { ...fact, ...invalid };
+        }),
+      );
+      expect(message).toContain("card.bottle_pockets");
+    }
+  });
+
   it("keeps failed checks on record without exporting a value, and still checks their sources", () => {
     const ok = runCard((doc) => {
       cardOf(doc).opens = { failed: "2026-12-08", source: "alpha-pack-v1" };
@@ -3591,6 +3614,7 @@ own-source:
       json.$defs.cardBottlePocketsValue as { properties: Record<"kind" | "form", { enum: string[] }> }
     ).properties;
     const zodBottle = cardSchema.bottlePockets.unwrap().shape.value.shape;
+    expect(jsonBottle.kind.enum).toContain("external_and_internal");
     expect(jsonBottle.kind.enum).toEqual(zodBottle.kind.options);
     expect(jsonBottle.form.enum).toEqual(zodBottle.form.unwrap().options);
   });

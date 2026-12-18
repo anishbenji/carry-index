@@ -385,6 +385,7 @@
             "internal_stretch",
             "external",
             "external_access",
+            "external_and_internal",
             "none"
           ]
         },

@@ -767,7 +767,7 @@ function cardOf(ctx: Context, variant: Variant, where: string): PublicBuild["car
   const resolveWorded = <T, U = T>(
     field: string,
     entry: CardFact<T>,
-    isNo: (value: T) => boolean,
+    forbidsWords: (value: T) => boolean,
     convert: (value: T) => U,
   ): {
     value: U;
@@ -779,7 +779,7 @@ function cardOf(ctx: Context, variant: Variant, where: string): PublicBuild["car
       ctx.ref(entry.source, `${where}: card.${field}`);
       return null;
     }
-    if (isNo(entry.value) && entry.words !== undefined) stopAt(field, 'a "no" has no words to show');
+    if (forbidsWords(entry.value) && entry.words !== undefined) stopAt(field, "this value cannot carry words");
     if (entry.basis === "page") {
       return {
         value: convert(entry.value),
@@ -857,9 +857,12 @@ function cardOf(ctx: Context, variant: Variant, where: string): PublicBuild["car
     bottlePockets: resolveWorded(
       "bottle_pockets",
       card.bottle_pockets,
-      (v) => v.kind === "none" || v.count === 0,
+      (v) => v.kind === "none" || v.count === 0 || v.kind === "external_and_internal",
       (v) => {
         if ((v.kind === "none") !== (v.count === 0)) stopAt("bottle_pockets", "count and kind disagree");
+        if (v.kind === "external_and_internal" && (v.count !== 2 || v.form !== undefined)) {
+          stopAt("bottle_pockets", "external_and_internal requires count 2 and no form");
+        }
         if (v.kind === "none" && v.form !== undefined) stopAt("bottle_pockets", 'a "none" entry cannot carry a form');
         return v;
       },

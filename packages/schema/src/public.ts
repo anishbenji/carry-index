@@ -165,7 +165,15 @@ const card = z.strictObject({
   bottlePockets: wordedFact(
     z.strictObject({
       count: z.int().min(0).max(6),
-      kind: z.enum(["stretch", "internal", "internal_stretch", "external", "external_access", "none"]),
+      kind: z.enum([
+        "stretch",
+        "internal",
+        "internal_stretch",
+        "external",
+        "external_access",
+        "external_and_internal",
+        "none",
+      ]),
       form: z.enum(["zip_expandable", "fold_away"]).optional(),
     }),
   ),
