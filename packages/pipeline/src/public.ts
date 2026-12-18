@@ -150,6 +150,7 @@ const variantShape = z.object({
   record: z.literal("comparison").optional(),
   card: cardShape.optional(),
   link: z.object({ url: z.string() }).nullable().optional(),
+  release: z.enum(["regular", "limited", "pre-launch"]).optional(),
   price: z.object({ amount: z.number().positive(), currency: z.string() }).nullable().optional(),
   dims_cm: z
     .object({ h: z.number().positive(), w: z.number().positive(), d: z.number().positive() })
@@ -845,7 +846,11 @@ const sameMakerHost = (sourceUrl: string, siteUrl: string): boolean => {
   return source === site || source.endsWith(`.${site}`);
 };
 
-/** The maker's pitch, linked to a maker page belonging to this model's brand or collaborator; failed checks omit it. */
+/**
+ * The maker's pitch, linked to a maker page belonging to this model's brand or collaborator; failed checks omit it.
+ * A bag still on a crowdfunding campaign has no page on the maker's site, so while every version is `pre-launch` the
+ * pitch may cite the maker's campaign page instead: the one page all of them are sold from.
+ */
 function pitchOf(
   ctx: Context,
   brands: z.infer<typeof brandsFile>,
@@ -862,7 +867,10 @@ function pitchOf(
   const makerSites = makerIds
     .map((id) => [id, entryOf(brands, id)] as const)
     .flatMap(([id, brand]) => (brand === undefined ? [] : [makerSite(id, brand.site)]));
-  if (!makerSites.some((site) => sameMakerHost(ref.url, site))) {
+  const campaignPage =
+    ref.kind === "maker-page" &&
+    data.variants.every((variant) => variant.release === "pre-launch" && variant.link?.url === ref.url);
+  if (!campaignPage && !makerSites.some((site) => sameMakerHost(ref.url, site))) {
     throw new InputError(`${where}: source does not belong to the model's maker or collaborator`);
   }
   if ("failed" in pitch) return undefined;

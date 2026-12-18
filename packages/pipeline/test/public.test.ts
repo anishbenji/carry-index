@@ -3389,6 +3389,35 @@ own-source:
     }
   });
 
+  it("lets a pitch cite another host only as every version's own product link before launch", () => {
+    const campaign = "https://gamma.example.net/products/other-pack";
+    type Case = { release?: string; url?: string; source?: string; second?: Record<string, unknown> };
+    const pitchFrom = ({ release = "pre-launch", url = campaign, source = "gamma-pack", second }: Case) =>
+      runCard((doc) => {
+        ((doc.model as Record<string, unknown>).pitch as Record<string, unknown>).source = source;
+        for (const variant of doc.variants as Record<string, unknown>[]) {
+          variant.release = release;
+          variant.link = { url, kind: "product-page" };
+        }
+        Object.assign((doc.variants as Record<string, unknown>[]).at(-1) as object, second);
+      }).models[0]?.pitch?.source.url;
+
+    expect(pitchFrom({})).toBe(campaign);
+    const refused: Record<string, Case> = {
+      "on sale": { release: "regular" },
+      "another product link": { url: `${campaign}-2` },
+      "another kind of maker source": { url: "https://beta.example.org/projects/alpha-x-beta", source: "beta-release" },
+      "one version on sale": { second: { release: "regular" } },
+      "one version with no release": { second: { release: undefined } },
+      "one version with another link": { second: { link: { url: "https://alpha.example.com/products/pack-v2" } } },
+    };
+    for (const [label, change] of Object.entries(refused))
+      expect(
+        errorOf(() => pitchFrom(change)),
+        label,
+      ).toContain("model.pitch");
+  });
+
   it("checks pitch attribution against the model's maker or collaborator and matches only real currency codes before or after numbers", () => {
     const withCollab = runCard((doc) => {
       (doc.model as Record<string, unknown>).collab = "beta-maker";
