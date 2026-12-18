@@ -2308,5 +2308,40 @@
     "tag": "once",
     "reason": "Sets the 1280 and 390 px widths itself to cross the 900 px switch; dark changes colour only.",
     "proof": "Expected: let viewer.ts count a visibility-hidden opener as shown -> fails desktop-light (focus stays in the closed dialog)."
+  },
+  {
+    "file": "controls-steady.spec.ts",
+    "title": "the units switch shows a saved choice before its script runs",
+    "tag": "once",
+    "reason": "Compares the switch with itself before and after the script, in normal and forced colours; width and theme change neither rule.",
+    "proof": "Fill the switch from aria-pressed alone -> fails desktop-light (Metric is filled until the script runs)."
+  },
+  {
+    "file": "controls-steady.spec.ts",
+    "title": "/backpacks: a filter stays under the finger that presses it",
+    "tag": "phone-light",
+    "reason": "Sets 390 x 844 itself, the width the fault was reported at; dark changes colour only.",
+    "proof": "Drop the scroll that holds the pressed control, or put Volume after Maker -> fails phone-light."
+  },
+  {
+    "file": "controls-steady.spec.ts",
+    "title": "/backpacks/uhmwpe: a filter stays under the finger that presses it",
+    "tag": "phone-light",
+    "reason": "Sets 390 x 844 itself, the width the fault was reported at; dark changes colour only.",
+    "proof": "Drop the scroll that holds the pressed control, or put Volume after Maker -> fails phone-light."
+  },
+  {
+    "file": "controls-steady.spec.ts",
+    "title": "/bags: a filter stays under the finger that presses it",
+    "tag": "phone-light",
+    "reason": "Sets 390 x 844 itself, the width the fault was reported at; dark changes colour only.",
+    "proof": "Put Volume last again -> fails phone-light."
+  },
+  {
+    "file": "controls-steady.spec.ts",
+    "title": "a filter pressed while the later cards load stays put, and their arrival leaves a reader who scrolled on alone",
+    "tag": "phone-light",
+    "reason": "Sets 390 x 844 itself, the width the fault was reported at; dark changes colour only.",
+    "proof": "Redraw the panel without holding the pressed control while the later cards load, or hold it when it is off screen -> fails phone-light."
   }
 ]

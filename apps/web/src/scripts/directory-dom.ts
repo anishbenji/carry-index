@@ -16,8 +16,10 @@ import {
   volumeLabel,
 } from "./listing-rules.ts";
 
-const COMMON = ["fabric", "style", "carry", "volume"] as const;
-const PACK_KEYS = ["maker", "build", ...COMMON] as const;
+// The panel's order. Volume leads: it is in the page from the start and never hides, while the other groups arrive with
+// the later cards and shrink as choices narrow them, which would move it if they came first.
+const COMMON = ["fabric", "style", "carry"] as const;
+const PACK_KEYS = ["volume", "maker", "build", ...COMMON] as const;
 type Key = (typeof PACK_KEYS)[number];
 type Chosen = Record<Key, readonly string[]> & { type: string };
 
@@ -106,7 +108,7 @@ export function initDirectory(doc: Document): void {
   const typeField = panel.querySelector<HTMLSelectElement>("#cj-type");
   const types = list.dataset.types?.split(" ") ?? [];
   const fragment = types.some((t) => view.location.hash === `#type=${t}`) ? view.location.hash : "";
-  const KEYS = packControls ? PACK_KEYS : COMMON;
+  const KEYS = packControls ? PACK_KEYS : (["volume", ...COMMON] as const);
   const makers: Record<string, string> | null = backpacks
     ? Object.fromEntries((JSON.parse(panel.dataset.makers ?? "[]") as string[]).map((name) => [makerId(name), name]))
     : null;
@@ -320,10 +322,24 @@ export function initDirectory(doc: Document): void {
     message();
   };
   let paint: (() => void) | undefined;
+  /** Redraws with the control in use held still: the title, the scale note and the jump links above the panel change
+   *  with the list, and so do the panel's own groups. A control scrolled off screen is no longer in use. */
+  const hold = (redraw: () => void): void => {
+    const used = panel.contains(doc.activeElement) ? doc.activeElement : null;
+    const { top, bottom } = used?.getBoundingClientRect() ?? { top: 0, bottom: 0 };
+    redraw();
+    if (bottom > 0 && top < view.innerHeight && used?.getClientRects().length)
+      view.scrollBy({ top: used.getBoundingClientRect().top - top, behavior: "instant" });
+  };
+  const draw = (): void =>
+    hold(() => {
+      commit();
+      paint?.();
+    });
   const change = (keepTarget = false): void => {
     if (LARGE) later?.pages?.reset(keepTarget);
-    if (!(LARGE && waiting?.waits())) commit();
-    paint?.();
+    if (LARGE && waiting?.waits()) hold(() => paint?.());
+    else draw();
   };
 
   const applyRange = (): void => {
@@ -455,8 +471,8 @@ export function initDirectory(doc: Document): void {
     if (LARGE && !counted)
       addGroups = () => {
         const added = KEYS.filter((key) => key !== "volume").map(groupOf);
-        groups.unshift(...added);
-        volumeBox.before(...added.map(({ box }) => box));
+        groups.push(...added);
+        volumeBox.after(...added.map(({ box }) => box));
       };
 
     return () => {
@@ -543,10 +559,6 @@ export function initDirectory(doc: Document): void {
   } else if (stateOf(linked.chosen, linked.sort)) swap(true);
 
   if (LARGE && later) {
-    const draw = (): void => {
-      commit();
-      paint?.();
-    };
     waiting = waitingView(doc, {
       later,
       reload() {
