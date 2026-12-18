@@ -41,9 +41,9 @@ model:
   photos: []
   reviews: []
   pitch:
-    text: A smart backpack with outside pockets that keep their own space and a tech compartment that opens flat.
+    text: A smart backpack with pockets that stand out from the body and a tech compartment that opens flat.
     basis: ours
-    decided: '2026-12-16'
+    decided: '2026-12-19'
     source: scarters-terminal-backpack-v1-2022
 variants:
   - id: scarters-terminal-backpack-v1-nylon-1680d
@@ -146,7 +146,7 @@ variants:
         quote: It has an easy to slip-on strap at the rear that fits snug over your trolley suitcase handle
 features:
   - id: scarters-terminal-backpack-v1-sling
-    text: Pack your phone and wallet in the detachable waist bag on the front and leave the backpack at the hotel.
+    text: The front pocket comes off and becomes a waist sling.
     scope: design
     sources: &both
       - scarters-terminal-backpack-v1-2023
