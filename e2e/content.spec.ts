@@ -319,6 +319,35 @@ test("the fabric notes nav links to every sheet in order, and the hub's sources 
   }
 });
 
+// Playwright's own name check computes the name in the page, so it passes for a citation inside a section that
+// `content-visibility: auto` skipped, where Chromium's native tree, which screen readers read, leaves out generated
+// text and once named such links by their number alone. Only the native tree at a phone viewport, with nothing
+// scrolled into view, shows the difference.
+test("every citation on the fabric notes hub is named 'source N' in Chromium's native accessibility tree", {
+  tag: "@once",
+}, async ({ baseURL }) => {
+  const browser = await chromium.launch({ args: ["--force-renderer-accessibility"] });
+  try {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const page = await context.newPage();
+    await page.goto(new URL("/fabrics", baseURL).href);
+    const count = await page.locator("main sup a").count();
+    expect(count).toBeGreaterThan(0);
+    const cdp = await context.newCDPSession(page);
+    const { nodes } = await cdp.send("Accessibility.getFullAXTree");
+    const links = nodes.flatMap((node) => {
+      const url = node.properties?.find((prop) => prop.name === "url")?.value?.value;
+      const number = typeof url === "string" ? /\/sources#src-(\d+)$/.exec(url)?.[1] : undefined;
+      return node.role?.value === "link" && number ? [{ name: String(node.name?.value ?? ""), number }] : [];
+    });
+    expect(links).toHaveLength(count);
+    const misnamed = links.filter(({ name, number }) => name !== `source ${number}`);
+    expect(misnamed).toEqual([]);
+  } finally {
+    await browser.close();
+  }
+});
+
 for (const path of CONTENT) {
   test(`axe finds no WCAG 2.2 AA or best-practice violation on ${path}`, async ({ page }) => {
     await gotoReady(page, path);
