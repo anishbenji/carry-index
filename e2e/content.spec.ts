@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
-import { expect, test } from "@playwright/test";
+import { chromium, expect, test } from "@playwright/test";
 import { backpackFallbacks } from "../apps/web/src/routes.ts";
 import { isPlainPng } from "../packages/deploy/src/icons.ts";
 import type { PublicModel } from "../packages/schema/src/public.ts";
@@ -258,6 +258,7 @@ test("every same-site link on the content pages resolves, to an element when it 
 
 test("the fabric notes nav links to every sheet in order, and the hub's sources are on the sources page", async ({
   page,
+  browserName,
 }) => {
   await page.goto("/fabrics");
   const hrefs = await page
@@ -286,8 +287,36 @@ test("the fabric notes nav links to every sheet in order, and the hub's sources 
   expect(refs.length).toBeGreaterThan(0);
   for (const href of refs) expect(href).toMatch(/^\/sources#src-\d+$/);
   await page.goto("/fabrics/ultra");
+  const ultraCitations = page.locator("main sup");
+  for (const text of await ultraCitations.allTextContents()) expect(text).toMatch(/^\d+(,\d+)*$/);
   const own = await page.locator("main sup a").evaluateAll((links) => links.map((a) => a.getAttribute("href")));
+  expect(own.length).toBeGreaterThan(0);
   for (const href of own) expect(href).toMatch(/^#src-\d+$/);
+  // Read Chromium's native accessibility tree at a phone viewport without scrolling so content-visibility: auto
+  // off-screen citations cannot pass Playwright's AccName fallback while losing their "source " prefix natively.
+  if (browserName === "chromium") {
+    const axBrowser = await chromium.launch({ args: ["--force-renderer-accessibility"] });
+    try {
+      const axContext = await axBrowser.newContext({ viewport: { width: 390, height: 844 } });
+      const axPage = await axContext.newPage();
+      await axPage.goto(page.url());
+      const cdp = await axContext.newCDPSession(axPage);
+      const { nodes } = await cdp.send("Accessibility.getFullAXTree");
+      const axOwn = nodes.flatMap((node) => {
+        if (node.role?.value !== "link") return [];
+        const url = node.properties?.find((prop) => prop.name === "url")?.value?.value;
+        if (typeof url !== "string" || !/#src-\d+$/.test(url)) return [];
+        return [{ url, name: String(node.name?.value ?? "") }];
+      });
+      expect(axOwn).toHaveLength(own.length);
+      for (const { url, name } of axOwn) {
+        const num = /#src-(\d+)$/.exec(url)?.[1];
+        expect(name, url).toBe(`source ${num}`);
+      }
+    } finally {
+      await axBrowser.close();
+    }
+  }
 });
 
 for (const path of CONTENT) {

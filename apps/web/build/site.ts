@@ -238,7 +238,8 @@ function compactNoteBody(body: string): string {
     .replace(
       /<\/p>(?=<(?:h[1-6]|div|p|ul|ol|dl|nav|table|figure|section|blockquote)[ >]|<\/(?:section|header|div|footer)>)/g,
       "",
-    );
+    )
+    .replace(/(<t[dh](?:\s[^>]*?)?)\sdata-quoted=""/g, "$1 data-quoted");
 }
 
 /**
@@ -374,7 +375,7 @@ export function unmarkNotes(css: string): string {
 
 /** The sheet with the rules a menu with Journal needs (`src/styles.css`) when the site has a post, else without them. */
 export function withJournalRules(css: string, journal: boolean): string {
-  return withoutFlagBlocks(css, "journal", "journal", journal);
+  return withoutFlagBlocks(withoutFlagBlocks(css, "journal", "journal", journal), "no-journal", "no-journal", !journal);
 }
 
 /**
@@ -648,7 +649,16 @@ export function assembleSite(options: {
     keep = { wide: false, solo: false },
     flags: readonly (readonly [string, boolean])[] = [],
   ) =>
-    withFlags(withBagBlocks(withThin(withoutPageActions(withoutNotes(withoutNoteExtras(css))), keepThin), keep), flags);
+    withFlags(
+      withBagBlocks(
+        withThin(
+          withoutFlagBlocks(withoutPageActions(withoutNotes(withoutNoteExtras(css))), "hub-refs", "hub refs"),
+          keepThin,
+        ),
+        keep,
+      ),
+      flags,
+    );
   const homeCss = ofPage(options.homeCss ?? options.css);
   // Like the home page's, a sheet of one page, measured as that page gets it.
   const largeListCss =
@@ -737,10 +747,14 @@ export function assembleSite(options: {
   if (hasHome) served.set("home", homeCss);
   if (largeListCss !== undefined) served.set("large-list", largeListCss);
   // Shared documents take only the optional note rules matched by their rendered markup.
+  const hasHubRefs = (body: string) =>
+    [...body.matchAll(/<sup\b[^>]*>([\s\S]*?)<\/sup>/g)].some(([, inner = ""]) => /<a\b[^>]*\shref="\//.test(inner));
   const optionalNotes = (css: string, body: string) => {
     const classes = classesUsed(body);
     for (const [flag, keep] of [
+      ["hub-refs", hasHubRefs(body)],
       ["note-overview", ["note-links", "sources-count", "makers"].some((name) => classes.has(name))],
+      ["note-plain", !classes.has("article")],
       ["source-list", classes.has("srclist")],
       ["note-code", /<code[\s>]/.test(body)],
       ["page-actions", classes.has("learn") || classes.has("nf")],
@@ -893,8 +907,17 @@ export function assembleSite(options: {
             ...(lacks.get(sheet) ?? []),
             ...(sheet === "shared"
               ? largerOnlySelectors(css, needsNoteExtras(body) ? notes : lite)
-                  // The selector matcher ignores element types, so check for a code element before flagging this rule.
-                  .filter((entry) => entry.selector !== ".notes code" || /<code[\s>]/.test(body))
+                  // The selector matcher ignores element types and combinators, so check these rules' exact shapes.
+                  .filter((entry) => {
+                    // Compared without spaces around combinators, so minified and source CSS give the same answer.
+                    const shape = entry.selector.replace(/[ \t\n\r\f]*([>+~])[ \t\n\r\f]*/g, "$1");
+                    return (
+                      (shape !== ".notes code" || /<code[\s>]/.test(body)) &&
+                      (!shape.startsWith(".notes sup a[href^=") || hasHubRefs(body)) &&
+                      (shape !== ".notes>h1" || !pageClasses.has("article")) &&
+                      (shape !== ".notes h1+p:not(.lede)" || !pageClasses.has("article"))
+                    );
+                  })
                   .map((entry) => ({ ...entry, larger: "notes" }))
               : []),
           ];
