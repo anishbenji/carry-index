@@ -12,6 +12,34 @@ when that release's production deploy step finished. A release that changes noth
 Changes merged since the last release are described in [docs/changes/](docs/changes/), one file per change, until
 the release that deploys them lists them here.
 
+## [2026.12.18.10] - 2026-12-18
+
+Deployed 15:47 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50273613421/attempts/1)).
+
+### Fixed
+
+- Going Back while a photo fills the screen now closes the photo and keeps you on the bag's page.
+- Closing a full-screen photo now returns you to the last photo you viewed, not the one you opened first.
+
+## [2026.12.18.9] - 2026-12-18
+
+Deployed 15:28 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50270710550/attempts/1)).
+
+### Fixed
+
+- If you read the site in imperial units, the units switch at the top shows Imperial as soon as a page opens, instead of showing Metric for a moment first.
+- Choosing a filter on the backpack lists and the list of all bags no longer moves the button you pressed out from under your finger. The volume filter now comes first among the filter buttons.
+
+## [2026.12.18.8] - 2026-12-18
+
+Deployed 15:16 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50268406635/attempts/1)).
+
+The changelog records the releases up to the launch on 18 December.
+
+### Changed
+
+- A shared link to a journal post shows the first bag the post links to. "What I look for in a sling" shows a sling.
+
 ## [2026.12.18.7] - 2026-12-18
 
 Deployed 14:34 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50261216588/attempts/2)).
@@ -2160,7 +2188,10 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[Unreleased]: https://github.com/anishbenji/carry-index/compare/debb090...main
+[Unreleased]: https://github.com/anishbenji/carry-index/compare/f6c3380...main
+[2026.12.18.10]: https://github.com/anishbenji/carry-index/compare/ba26645...f6c3380
+[2026.12.18.9]: https://github.com/anishbenji/carry-index/compare/e78d702...ba26645
+[2026.12.18.8]: https://github.com/anishbenji/carry-index/compare/debb090...e78d702
 [2026.12.18.7]: https://github.com/anishbenji/carry-index/compare/94e7f3f...debb090
 [2026.12.18.6]: https://github.com/anishbenji/carry-index/compare/3ead9fe...94e7f3f
 [2026.12.18.5]: https://github.com/anishbenji/carry-index/compare/6212263...3ead9fe
