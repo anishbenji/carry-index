@@ -322,19 +322,23 @@ export function initDirectory(doc: Document): void {
     message();
   };
   let paint: (() => void) | undefined;
-  /** Draws the list and the panel with the control in use held still: the title, the scale note and the jump links
-   *  above the panel change with the list. */
-  const draw = (): void => {
+  /** Redraws with the control in use held still: the title, the scale note and the jump links above the panel change
+   *  with the list, and so do the panel's own groups. A control scrolled off screen is no longer in use. */
+  const hold = (redraw: () => void): void => {
     const used = panel.contains(doc.activeElement) ? doc.activeElement : null;
-    const top = used?.getBoundingClientRect().top ?? 0;
-    commit();
-    paint?.();
-    if (used?.getClientRects().length)
+    const { top, bottom } = used?.getBoundingClientRect() ?? { top: 0, bottom: 0 };
+    redraw();
+    if (bottom > 0 && top < view.innerHeight && used?.getClientRects().length)
       view.scrollBy({ top: used.getBoundingClientRect().top - top, behavior: "instant" });
   };
+  const draw = (): void =>
+    hold(() => {
+      commit();
+      paint?.();
+    });
   const change = (keepTarget = false): void => {
     if (LARGE) later?.pages?.reset(keepTarget);
-    if (LARGE && waiting?.waits()) paint?.();
+    if (LARGE && waiting?.waits()) hold(() => paint?.());
     else draw();
   };
 

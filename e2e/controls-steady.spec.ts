@@ -1,4 +1,4 @@
-import type { Locator, Page } from "@playwright/test";
+import type { Locator, Page, Route } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { laterCardsIn } from "./ready.ts";
 
@@ -63,3 +63,28 @@ for (const path of ["/backpacks", "/backpacks/uhmwpe", "/bags"]) {
     expect(await movedBy(page, style.first()), "style").toBeLessThanOrEqual(1);
   });
 }
+
+test("a filter pressed while the later cards load stays put, and their arrival leaves a reader who scrolled on alone", {
+  tag: "@phone-light",
+}, async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const held = Promise.withResolvers<Route>();
+  await page.route("**/assets/later-data-*.json", held.resolve);
+  await page.goto("/backpacks");
+  // Only the page's own scrolling counts here, not the browser's.
+  await page.evaluate(() => document.documentElement.style.setProperty("overflow-anchor", "none"));
+  await page.locator("[data-facets-open]").click();
+  const daypack = page.getByRole("button", { name: /^Daypack \(/ });
+  await daypack.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  const before = await top(daypack);
+  await daypack.click();
+  await expect(daypack).toHaveAttribute("aria-pressed", "true");
+  expect(Math.abs((await top(daypack)) - before), "while loading").toBeLessThanOrEqual(1);
+
+  await page.evaluate(() => scrollBy({ top: 1000, behavior: "instant" }));
+  const place = await page.evaluate(() => scrollY);
+  await (await held.promise).continue();
+  await laterCardsIn(page);
+  await expect(page.locator("[data-count]")).toHaveText(/^\d+ of /);
+  expect(await page.evaluate(() => scrollY), "after they arrive").toBe(place);
+});

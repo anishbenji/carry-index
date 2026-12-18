@@ -2322,5 +2322,12 @@
     "tag": "phone-light",
     "reason": "Sets 390 x 844 itself, the width the fault was reported at; dark changes colour only.",
     "proof": "Put Volume last again -> fails phone-light."
+  },
+  {
+    "file": "controls-steady.spec.ts",
+    "title": "a filter pressed while the later cards load stays put, and their arrival leaves a reader who scrolled on alone",
+    "tag": "phone-light",
+    "reason": "Sets 390 x 844 itself, the width the fault was reported at; dark changes colour only.",
+    "proof": "Redraw the panel without holding the pressed control while the later cards load, or hold it when it is off screen -> fails phone-light."
   }
 ]
