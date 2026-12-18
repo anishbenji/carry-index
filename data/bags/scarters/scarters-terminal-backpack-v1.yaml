@@ -1,0 +1,162 @@
+model:
+  id: scarters-terminal-backpack-v1
+  brand: scarters
+  label: Terminal Backpack
+  family: Terminal
+  category: backpack
+  sub_styles:
+    - daypack
+  carry_modes:
+    - backpack_straps
+    - hand
+  use:
+    - edc
+    - travel
+  build_class: structured
+  drawings:
+    - file: drawings/scarters-terminal-backpack/sketch/scarters-terminal-backpack-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+    - file: drawings/scarters-terminal-backpack/sketch/scarters-terminal-backpack-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+    - file: drawings/scarters-terminal-backpack/sketch/scarters-terminal-backpack-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+    - file: drawings/scarters-terminal-backpack/sketch/scarters-terminal-backpack-sketch-side.svg
+      kind: drawing
+      view: side
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: A smart backpack with outside pockets that keep their own space and a tech compartment that opens flat.
+    basis: ours
+    decided: '2026-12-16'
+    source: scarters-terminal-backpack-v1-2022
+variants:
+  - id: scarters-terminal-backpack-v1-nylon-1680d
+    name: Terminal
+    page: scarters-terminal-backpack-v1-2023
+    fabric:
+      shell:
+        - nylon-1680d
+      shell_as_written: Water-Resistant 1680 Denier Anti-Abrasive Nylon Fabric
+    volume_l: 26.6
+    weight_g: 1300
+    dims_cm:
+      h: 45.5
+      w: 32.5
+      d: 18
+    as_written:
+      weight: 1.3 kg
+      dims: H 45.5 cm W 32.5 cm D 18 cm
+    units:
+      weight:
+        metric:
+          g: 1300
+          from: maker
+        imperial:
+          lb: 2.87
+          from: converted
+      dims:
+        metric:
+          cm:
+            - 45.5
+            - 32.5
+            - 18
+          from: maker
+        imperial:
+          in:
+            - 17.9
+            - 12.8
+            - 7.1
+          from: converted
+    laptop:
+      max_in: 15.6
+    colourways:
+      - name: Blue
+        shell: nylon-1680d
+        page: scarters-terminal-backpack-v1-2023
+    warranty: Scarters offered a 14-month manufacturing warranty.
+    checks:
+      - date: '2026-12-18'
+        source: scarters-terminal-backpack-v1-2023
+        basis: page
+        method: Archived maker page, 24 September 2023. The last capture found with the original on sale. The next, 4 March 2024, sells the T2 at the same address.
+        fields: &specs
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - colourways
+          - laptop
+      - date: '2026-12-18'
+        source: scarters-terminal-backpack-v1-2022
+        basis: page
+        method: Archived maker page, 26 September 2022. The same specifications, and the warranty.
+        fields:
+          - warranty
+      - date: '2026-12-16'
+        source: scarters-terminal-backpack-v1-2021
+        basis: page
+        method: Archived maker specification, 27 November 2021.
+        fields: *specs
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: external
+        basis: page
+        source: scarters-terminal-backpack-v1-2023
+        read: '2026-12-18'
+        quote: The sides have one pocket each to keep a phone and a bottle respectively.
+      hidden_pocket:
+        value: true
+        basis: page
+        source: scarters-terminal-backpack-v1-2022
+        read: '2026-12-18'
+        quote: the rear has a secret pocket
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: scarters-terminal-backpack-v1-2023
+        read: '2026-12-18'
+        quote: It has an easy to slip-on strap at the rear that fits snug over your trolley suitcase handle
+features:
+  - id: scarters-terminal-backpack-v1-sling
+    text: Pack your phone and wallet in the detachable waist bag on the front and leave the backpack at the hotel.
+    scope: design
+    sources: &both
+      - scarters-terminal-backpack-v1-2023
+      - scarters-terminal-backpack-v1-2022
+    applies_to: &only
+      - scarters-terminal-backpack-v1-nylon-1680d
+    status: approved
+  - id: scarters-terminal-backpack-v1-usb
+    text: Run a cable from the outside USB port to your phone in the side pocket while your power bank stays inside.
+    scope: design
+    sources: *both
+    applies_to: *only
+    status: approved
+claims: []
