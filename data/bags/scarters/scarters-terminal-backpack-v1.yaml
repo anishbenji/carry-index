@@ -41,7 +41,7 @@ model:
   photos: []
   reviews: []
   pitch:
-    text: A smart backpack with pockets that stand out from the body and a tech compartment that opens flat.
+    text: A smart backpack with raised outside pockets and a tech compartment that opens flat.
     basis: ours
     decided: '2026-12-19'
     source: scarters-terminal-backpack-v1-2022
