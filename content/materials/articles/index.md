@@ -2,7 +2,7 @@
 
 Fibre, yarn, weave, coating, laminate, and the tests behind the numbers
 
-A bag fabric is a stack of choices: the fibre, how thick the yarn is, how it's woven, what goes on the back. Spec sheets put numbers on some of those choices and say nothing about others. Fabric figures depend on the [test](#tests) used to measure them.
+A bag fabric is a stack of choices: the fibre, how thick the yarn is, how it's woven, what goes on the back. Fabric figures depend on the [test](#tests) used to measure them.
 
 ## The fabric classes {#map}
 
@@ -47,7 +47,7 @@ Nylon is a polyamide, sold as nylon 6 or nylon 6,6, named for the six carbons in
 | Polyester (PET) | 1.38 | 0.4–0.8% | about 254 °C | [^11][^12][^15] |
 | UHMWPE | 0.97–0.975 | none | 144–152 °C | [^16][^17][^18] |
 
-Water uptake is "moisture regain", measured at about 65% relative humidity. You'll see nylon quoted at "up to 10%". That's the polymer soaked to saturation in water: 8.5% for nylon 6,6 and 9–10% for nylon 6, by resin data sheets [^13][^14]. In ordinary air it's about half that.
+Water uptake is "moisture regain", measured at about 65% relative humidity. You'll see nylon quoted at "up to 10%". That's the polymer soaked to saturation in water: 8.5% for nylon 6,6 and 9–10% for nylon 6, by resin data sheets [^13][^14].
 
 ## Denier {#denier}
 
@@ -61,11 +61,11 @@ Denier is weight per length, not thickness. A denser fibre packs the same weight
 | Polyester | 1.38 | 147 µm |
 | UHMWPE | 0.97 | 175 µm |
 
-The diameters come from a fibre maker's formula, d = 11.89 × √(denier ÷ density) µm [^24]. It treats the yarn as one solid strand. Real yarns are fatter, because the filaments don't pack solid [^19], but the ratios hold. At the same denier a polyester yarn is about 9% thinner than nylon, and UHMWPE about 9% fatter. A 400-denier UHMWPE yarn is about as thick as a 470-denier nylon one *(my calculation)*. So denier alone can't rank fabrics of different fibres.
+The diameters come from a fibre maker's formula, d = 11.89 × √(denier ÷ density) µm [^24]. It treats the yarn as one solid strand. Real yarns are fatter, because the filaments don't pack solid [^19], but the ratios hold. A 400-denier UHMWPE yarn is about as thick as a 470-denier nylon one *(my calculation)*. So denier alone can't rank fabrics of different fibres.
 
 ## Weaves {#weave}
 
-Warp yarns run along the roll; weft (or fill) yarns run across it [^25]. How they cross sets stiffness, snagging, tear and abrasion.
+Warp yarns run along the roll; weft (or fill) yarns run across it [^25].
 
 - **Plain:** over one, under one. It has the most crossings, so it's stable and resists snagging, but it's stiffer [^26]. Cotton duck is one example [^109].
 - **Basket:** yarns travel in pairs or groups, which makes it less stable than plain weave [^25][^26]. "Oxford" is usually described as a 2×1 basket, sometimes 2×2, and in bags the word is used loosely [^26][^27].
@@ -74,7 +74,7 @@ Warp yarns run along the roll; weft (or fill) yarns run across it [^25]. How the
 
 ### Tear and abrasion pull in opposite directions
 
-A tear concentrates force on the few yarns at its tip. When yarns can bunch together and share that load, the fabric resists tearing better. Basket and twill weaves can take more force to tear than plain weave because several yarns share the load [^31][^32].
+A tear concentrates force on the few yarns at its tip. Basket and twill weaves can take more force to tear than plain weave because several yarns share the load [^31][^32].
 
 Weaves with long floats and fewer crossings wear faster. In one lab study, plain weave lost less to the abradant than twill and satin when rubbed along the warp [^33]. Carryology reports that smooth ballistic nylon takes more force to tear than textured CORDURA and scuffs more readily [^34][^35].
 
@@ -109,7 +109,7 @@ The US Army's specification for 500D textured nylon duck asks for at least 48 by
 
 On 23 Oct 2026, a shop listed 500D CORDURA at 240 g/m² with PU making up 4% of the weight, or about 10 g/m² *(my calculation)* [^48].
 
-At 12 × 12 yarns per cm, 500D yarn weighs about 133 g/m² before crimp *(my calculation)*. The coated 500D CORDURA examples weigh 220–271 g/m².
+At 12 × 12 yarns per cm, 500D yarn weighs about 133 g/m² before crimp *(my calculation)*.
 
 ## Coatings and finishes {#coatings}
 
@@ -166,7 +166,7 @@ Glue. On 23 Oct 2026, DP described a "cross-linking sailcloth adhesive system" w
 
 - **Washing machines and dryers.** X-Pac forbids both, and Extremtextil says machine washing or tumbling causes delamination [^67][^70].
 - **Creasing in the same place.** Film wear shows first at edges and hard creases, so roll the fabric rather than folding it on one line *(reviewer)* [^71].
-- **Heat.** On 23 Oct 2026, DP and Challenge gave no heat limit for their pack laminates. Tom Bihn warns that heat weakens the bond of PU coatings, which is a fair caution for any glued fabric [^66].
+- **Heat.** On 23 Oct 2026, DP and Challenge gave no heat limit for their pack laminates. Tom Bihn warns that heat weakens the bond of PU coatings [^66].
 
 ### Reported cases
 
