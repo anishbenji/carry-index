@@ -6,12 +6,6 @@
   padding: 0;
   border: 0;
 }
-/* A pressed toggle (the units switch, the class chips) is filled. */
-.control-group button[aria-pressed="true"] {
-  background: var(--in);
-  color: var(--s);
-  border-color: var(--in);
-}
 /* The units switch: two parts of one pill (they may still wrap, at 200% text on the narrowest phone). */
 .seg {
   gap: 0;
@@ -22,6 +16,18 @@
 }
 .seg button:first-of-type {
   border-radius: 999px 0 0 999px;
+}
+/* A pressed toggle (the units switch, the class chips) is filled. The units switch reads the page's units, which the
+   boot snippet sets before the first paint: its aria-pressed follows only once the controls load. */
+.control-group
+  button:is(
+    [aria-pressed="true"]:not([data-units-set]),
+    :root:not([data-units="imperial"]) [data-units-set="metric"],
+    :root[data-units="imperial"] [data-units-set="imperial"]
+  ) {
+  background: var(--in);
+  color: var(--s);
+  border-color: var(--in);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -41,7 +47,12 @@
 }
 /* A pressed toggle uses the contrast theme’s highlight and keeps a visible focus ring. */
 @media (forced-colors: active) {
-  .control-group button[aria-pressed="true"] {
+  .control-group
+    button:is(
+      [aria-pressed="true"]:not([data-units-set]),
+      :root:not([data-units="imperial"]) [data-units-set="metric"],
+      :root[data-units="imperial"] [data-units-set="imperial"]
+    ) {
     forced-color-adjust: none;
     background: Highlight;
     color: HighlightText;
@@ -51,7 +62,12 @@
       inset 0 0 0 3px ButtonText;
   }
   /* forced-color-adjust is inherited, so the focus ring inside would keep the site's orange: use the theme's. */
-  .control-group button[aria-pressed="true"]:focus-visible {
+  .control-group
+    button:is(
+      [aria-pressed="true"]:not([data-units-set]),
+      :root:not([data-units="imperial"]) [data-units-set="metric"],
+      :root[data-units="imperial"] [data-units-set="imperial"]
+    ):focus-visible {
     outline-color: CanvasText;
   }
 }
