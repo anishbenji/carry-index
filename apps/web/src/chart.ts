@@ -712,7 +712,8 @@ export function placeNames(
   let best: ReturnType<typeof arrange> = null;
   let shortest = Infinity;
   const passes = (crowded = false) => {
-    for (let pass = 0; pass < (crowded ? search.passes : 16); pass++) {
+    // Past the usual 16 passes, the first complete layout will do.
+    for (let pass = 0; pass < 16 || (crowded && !best && pass < search.passes); pass++) {
       const layout = arrange(false, crowded);
       if (layout) {
         let longest = 0;
@@ -841,14 +842,12 @@ export function chartLayout(
     for (const label of labels) label.text = CHART_NAMES.get(label.model) ?? label.text;
     return { geometry: g, dots, bars, labels };
   };
-  const apart = marks.map((dot, i) => ({ ...dot, x: xs[i] as number }));
-  const split = layout(apart);
+  const split = layout(marks.map((dot, i) => ({ ...dot, x: xs[i] as number })));
   // Splitting a pair must never cost a name. A complete chart already wins any tie.
   if (split.labels.length === models.length) return split;
-  const original = layout(marks);
+  const original = marks.every((dot, i) => dot.x === xs[i]) ? split : layout(marks);
   if (original.labels.length) return original;
   // One more bag in a crowded band can use up the usual search, which then shows no names at all. Only then look
   // longer and farther out, so a chart the usual search can place keeps its layout.
-  const longer = layout(marks, CROWDED.last);
-  return longer.labels.length ? longer : layout(apart, CROWDED.last);
+  return layout(marks, CROWDED.last);
 }
