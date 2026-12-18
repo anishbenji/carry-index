@@ -5,21 +5,26 @@ import { EXTRA_VIEWS, VIEWS } from "../../apps/web/src/drawings.ts";
 import type { Fit } from "./optimise.ts";
 import { fitDrawing, TOLERANCES } from "./optimise.ts";
 
-/** The four required views. Packed is optional and has no scale. */
+/** The four required views. Unscaled views are optional. */
 export const SERVED_VIEWS = [...VIEWS, ...EXTRA_VIEWS] as const;
 /** Kept with the set when the handoff has them, never served: extra views and the sheet of all views (""). */
-export const UNSERVED_VIEWS = ["open", "interior", ""] as const;
+export const UNSERVED_VIEWS = ["interior", ""] as const;
 
 export const sketchName = (set: string, view: string): string => `${set}-sketch${view && `-${view}`}.svg`;
 
-/** A first import can create packed, but a redraw must never silently drop it. */
-export function sketchViews(set: string, folder: string, out: string, approved: boolean) {
-  const name = sketchName(set, "packed");
-  const input = existsSync(join(folder, name));
-  const output = existsSync(join(out, name));
-  if (!approved && !input && !output) return SERVED_VIEWS;
-  if (!input) throw new Error(`${name}: not in ${folder}`);
-  return [...SERVED_VIEWS, "packed"];
+export const UNSCALED_VIEWS = ["packed", "open"] as const;
+type UnscaledView = (typeof UNSCALED_VIEWS)[number];
+
+/** A redraw must preserve even a missing approved file. */
+export function sketchViews(set: string, folder: string, out: string, approved: readonly UnscaledView[]) {
+  const extras = UNSCALED_VIEWS.filter((view) => {
+    const name = sketchName(set, view);
+    if (existsSync(join(folder, name))) return true;
+    if (approved.includes(view) || existsSync(join(out, name))) throw new Error(`${name}: not in ${folder}`);
+    return false;
+  });
+  if (extras.length > 1) throw new Error(`${set}: only one unscaled drawing allowed`);
+  return [...SERVED_VIEWS, ...extras];
 }
 
 /** The file's text, or undefined when there is none. Throws, before reading, on a file larger than the build takes. */
@@ -56,9 +61,9 @@ export function optimiseSet(
   folder: string,
   out: string,
   limitOf: (name: string) => number,
-  packedApproved = false,
+  approved: readonly UnscaledView[] = [],
 ): { fits: boolean; report: string[] } {
-  const views = sketchViews(set, folder, out, packedApproved);
+  const views = sketchViews(set, folder, out, approved);
   for (const name of [...views, ...UNSERVED_VIEWS].map((view) => sketchName(set, view))) {
     if (isSameFile(join(folder, name), join(out, name)))
       throw new Error(`${name}: ${out} holds the signed-off file itself`);

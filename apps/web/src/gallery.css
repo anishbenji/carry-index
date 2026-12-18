@@ -388,6 +388,30 @@
   --pb: #f3ede2;
   --pm: multiply;
 }
+@supports (--unscaled-panel: 1) {
+  .media > .unscaled-panel {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    flex: 0 0 92%;
+    scroll-snap-align: start;
+  }
+  .media > .unscaled-panel .vw {
+    place-self: center;
+    margin-block: 1rem;
+  }
+  .media > .unscaled-panel .fig-cap {
+    align-items: center;
+    min-height: 2.0625rem;
+    padding: 0.25rem 0.75rem;
+    background: var(--s);
+  }
+  @media (width < 900px) {
+    .media > .unscaled-panel img {
+      max-height: calc(var(--ph) - 2rem);
+    }
+  }
+}
+
 /* Older engines show every drawing pair instead of overlaying the grid's two alternatives. */
 @supports not selector(:has(*)) {
   .draw,

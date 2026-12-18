@@ -2,7 +2,6 @@ import { createHash } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import type { CDPSession, Page, Request } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { drawingViews } from "../apps/web/src/drawing-scale.ts";
 import { readPhotos } from "../packages/pipeline/src/catalogue.ts";
 import { exportedDrawingSets } from "./drawing-catalogue.ts";
 import { MENU } from "./journal.ts";
@@ -267,7 +266,7 @@ test("nothing but the page, the font and the page's own images starts before the
     }, controlsFor(path).source);
   const origin = new URL(page.url()).origin;
   const drawingAddresses = Object.values(exportedDrawingSets()).flatMap((views) =>
-    drawingViews(views).map(([, drawing]) => drawing.src),
+    Object.values(views).map((drawing) => drawing.src),
   );
   for (const { path, images } of pages) {
     await page.goto(path);

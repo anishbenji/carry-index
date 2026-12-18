@@ -145,7 +145,7 @@ export function initViewer(doc: Document): void {
       selection = version;
       links = allLinks.filter(
         (item) =>
-          item.closest(".draw") ||
+          item.closest(".draw,.unscaled-panel") ||
           version === "all" ||
           item.closest<HTMLElement>("li")?.dataset.pv?.split(" ").includes(version),
       );

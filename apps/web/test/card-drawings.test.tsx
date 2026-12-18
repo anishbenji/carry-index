@@ -18,26 +18,32 @@ const drawing = {
   iso: { src: "/drawings/synthetic/sketch/iso.svg", width: 90, height: 100 },
 } satisfies DrawingSet;
 
-it("keeps the packed viewer row outside the scale caption and off listing cards", () => {
-  const set = { ...drawing, packed: { src: "/packed.svg", width: 200, height: 120 } };
-  const root = document.createElement("div");
-  const dispose = render(
-    () => (
-      <>
-        <Card model={model} drawing={set} pxPerMm={0.4} />
-        <BagCard model={model} drawing={set} />
-      </>
-    ),
-    root,
-  );
-  const links = root.querySelectorAll('a[data-viewer][href="/packed.svg"]');
-  expect(links).toHaveLength(1);
-  const figure = links[0]?.closest("figure");
-  expect(figure?.querySelector("figcaption")?.textContent).toBe("Packed");
-  expect(figure?.previousElementSibling?.querySelector(".fig-cap")?.textContent).toContain("Sketch · to scale");
-  expect(root.querySelectorAll('img[src="/packed.svg"]')).toHaveLength(1);
-  dispose();
-});
+it.each(["packed", "open"] as const)(
+  "keeps the %s viewer row outside the scale caption and off listing cards",
+  (view) => {
+    const label = view === "open" ? "Tech compartment" : "Packed";
+    const bag = { ...model, drawings: [{ view, file: "/extra.svg", ...(view === "open" ? { label } : {}) }] };
+    const set = { ...drawing, [view]: { src: "/extra.svg", width: 200, height: 120 } };
+    const root = document.createElement("div");
+    const dispose = render(
+      () => (
+        <>
+          <Card model={bag} drawing={set} pxPerMm={0.4} />
+          <BagCard model={bag} drawing={set} />
+        </>
+      ),
+      root,
+    );
+    const links = root.querySelectorAll('a[data-viewer][href="/extra.svg"]');
+    expect(links).toHaveLength(1);
+    const figure = links[0]?.closest("figure");
+    expect(figure?.querySelector("figcaption")?.textContent).toBe(label);
+    if (view === "open") expect(links[0]?.querySelector("img")?.alt).toContain(label);
+    expect(figure?.previousElementSibling?.querySelector(".fig-cap")?.textContent).toContain("Sketch · to scale");
+    expect(root.querySelectorAll('img[src="/extra.svg"]')).toHaveLength(1);
+    dispose();
+  },
+);
 
 it.each([false, true])(
   "renders every available view, ordered and reserved, on a listing card with version filters=%s",

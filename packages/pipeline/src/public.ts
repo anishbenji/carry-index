@@ -221,7 +221,9 @@ const modelFile = z.object({
     sub_styles: modelSchema.shape.subStyles,
     carry_modes: modelSchema.shape.carryModes,
     build_class: z.enum(["structured", "ultralight", "packable"]),
-    drawings: z.array(z.object({ file: z.string(), view: z.string(), permission: z.string() })).optional(),
+    drawings: z
+      .array(z.object({ file: z.string(), view: z.string(), permission: z.string(), label: z.string().optional() }))
+      .optional(),
     sourcing: z.string().min(1).optional(),
     photos: z.array(z.unknown()).max(100).optional(),
   }),
@@ -245,11 +247,11 @@ const modelFile = z.object({
   features: z.array(lineShape.extend({ applies_to: z.array(idSchema).min(1) })).optional(),
 });
 /** Approvals before the export filters out missing files. A redraw must preserve even a missing approved view. */
-export function approvedPackedFiles(root: string): Set<string> {
+export function approvedUnscaledFiles(root: string): Set<string> {
   return new Set(
     readInput(root).models.flatMap(({ path, text }) =>
       (parseFile(modelFile, path, text).model.drawings ?? [])
-        .filter((d) => d.permission === "own" && d.view === "packed")
+        .filter((d) => d.permission === "own" && (d.view === "packed" || d.view === "open"))
         .map((d) => d.file),
     ),
   );
@@ -1138,14 +1140,19 @@ function modelOf(
     makerSays.push({ text, appliesTo, sources: sources.map(publicRef) });
   }
   const declared = data.model.drawings ?? [];
+  if (declared.filter((d) => d.view === "open" || d.view === "packed").length > 1)
+    throw new InputError(`${base.slug}: only one unscaled drawing allowed`);
   for (const d of declared) {
-    if (d.view === "packed" && d.permission === "own" && !drawingFiles.has(d.file))
-      throw new InputError(`${base.slug}: missing packed drawing ${d.file}`);
+    if ((d.view === "open") !== (d.label !== undefined))
+      throw new InputError(`${base.slug}: only open drawings require a label`);
+    if (d.view === "open" && d.permission !== "own") throw new InputError(`${base.slug}: open drawing must be owned`);
+    if ((d.view === "packed" || d.view === "open") && d.permission === "own" && !drawingFiles.has(d.file))
+      throw new InputError(`${base.slug}: missing ${d.view} drawing ${d.file}`);
   }
   const views = new Set<string>();
   const drawings = declared
     .filter((d) => d.permission === "own" && drawingFiles.has(d.file) && !views.has(d.view) && views.add(d.view))
-    .map((d) => ({ view: d.view, file: d.file }));
+    .map((d) => ({ view: d.view, file: d.file, ...(d.label === undefined ? {} : { label: d.label }) }));
   const pitch = pitchOf(ctx, file);
   const photos = galleryOf(
     path,

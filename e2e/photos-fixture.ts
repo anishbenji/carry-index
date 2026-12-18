@@ -8,6 +8,7 @@ import { photoRules } from "../apps/web/src/photos.ts";
 import { modelSummary } from "../apps/web/src/view.ts";
 import { CATALOGUE } from "../apps/web/test/fixtures.ts";
 import { PHOTO } from "../apps/web/test/photo-fixture.ts";
+import type { PublicModel } from "../packages/schema/src/public.ts";
 
 export const PHOTO_PAGE = "/bags/aer-city-pack-2";
 const REPO = fileURLToPath(new URL("../", import.meta.url));
@@ -19,7 +20,13 @@ export async function syntheticGallery(
   page: Page,
   slug = "aer-city-pack-2",
   trim?: typeof PHOTO.trim,
-  options: { withoutHas?: boolean; labels?: readonly string[]; splitVersions?: boolean; count?: number } = {},
+  options: {
+    extra?: "open" | "packed";
+    withoutHas?: boolean;
+    labels?: readonly string[];
+    splitVersions?: boolean;
+    count?: number;
+  } = {},
 ) {
   const code = DRAWINGS[slug];
   if (!code) throw new Error("Missing drawing set");
@@ -28,7 +35,7 @@ export async function syntheticGallery(
   const versions = modelSummary(base).versions;
   const second = versions[1];
   if (!second) throw new Error("Missing second synthetic version");
-  const model = {
+  const model: PublicModel = {
     ...base,
     slug,
     builds: options.splitVersions
@@ -68,14 +75,26 @@ export async function syntheticGallery(
   };
   const { render } = await loadRenderer(`${REPO}apps/web/`);
   const drawing = loadDrawings(REPO, [model]).sets[model.slug];
+  if (drawing && options.extra) {
+    const view = options.extra;
+    const file = `/drawings/synthetic/sketch/synthetic-sketch-${view}.svg`;
+    drawing[view] = { src: file, width: 330, height: 510 };
+    model.drawings.push({ view, file, ...(view === "open" ? { label: "Tech compartment" } : {}) });
+    const sketch =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 510"><g stroke="black" stroke-width="4" fill="none"><rect x="40" y="36" width="250" height="310" rx="36"/><path d="M110 36V14H220V36M60 310V89Q60 56 90 56H240Q270 56 270 89V310ZM80 300V134H250V300M80 177H250M140 177V208H190V177M40 312L15 465Q15 493 43 493H287Q315 493 315 465L290 312M60 348L40 470H290L270 348M55 385H275M64 397H263"/></g></svg>';
+    await page.route(`**${file}`, (route) => route.fulfill({ contentType: "image/svg+xml", body: sketch }));
+  }
   const body = render({ kind: "bag", model, drawing, references: CATALOGUE.references });
-  const files = new Set(model.photos.flatMap((photo) => Object.values(photo.paths)));
+  const files = new Set((model.photos ?? []).flatMap((photo) => Object.values(photo.paths)));
   await page.route(
     (url) => files.has(url.pathname),
     (route) => route.fulfill({ status: 200, contentType: "image/svg+xml", body: SYNTHETIC_PHOTO }),
   );
   await page.route(`**${PHOTO_PAGE}`, async (route) => {
-    const response = await route.fetch();
+    // Pivot's built sheet retains the conditional unscaled panel rules.
+    const response = await route.fetch(
+      options.extra ? { url: new URL("/bags/alpaka-pivot-backpack-18l", route.request().url()).href } : {},
+    );
     let html = (await response.text()).replace(/<body>[\s\S]*<\/body>/, () => `<body>${body}</body>`);
     const css = /<style>([\s\S]*?)<\/style>/.exec(html)?.[1];
     if (!css) throw new Error("Missing built stylesheet");

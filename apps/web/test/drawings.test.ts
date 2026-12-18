@@ -25,6 +25,7 @@ import {
   viewBoxSize,
 } from "../build/drawings.ts";
 import { edgeBytes } from "../build/site.ts";
+import { drawingViews } from "../src/drawing-scale.ts";
 import type { BodyBox, View, ViewBox } from "../src/drawings.ts";
 import {
   BODY_BOXES,
@@ -765,9 +766,9 @@ describe("loadDrawings", () => {
   it.each(Object.entries(DRAWINGS).map(([slug, code]) => ({ slug, code })))(
     "loads the front, side, back and ¾ views of mapped bag $slug from the repository, cleaned, with their sizes",
     ({ slug, code }) => {
-      const packed = drawingFile(code, "packed");
       const models = catalogue.models.filter((model) => model.slug === slug);
-      const approved = models[0]?.drawings.some((d) => d.view === "packed" && d.file === packed);
+      const extra = models[0]?.drawings.find((d) => d.view === "packed" || d.view === "open")?.view;
+      const approved = extra === "packed" || extra === "open";
       const { sets, files } = loadDrawings(REPO, models);
       expect(Object.keys(sets)).toEqual([slug]);
       const set = sets[slug];
@@ -778,7 +779,7 @@ describe("loadDrawings", () => {
       expect(set?.back?.src).toBe(address("back"));
       expect(set?.iso?.src).toBe(address("iso"));
       expect(files.size).toBe(approved ? 5 : 4);
-      if (approved) expect(set?.packed?.src).toBe(servedAddress(files, packed));
+      if (approved) expect(set?.[extra]?.src).toBe(servedAddress(files, drawingFile(code, extra)));
       for (const [name, text] of files) {
         expect(name).toMatch(/^drawings\/[a-z0-9-]+\/sketch\/[a-z0-9-]+\.svg$/);
         expect(text.startsWith("<svg")).toBe(true);
@@ -860,32 +861,61 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
   }
   const [[slug, code] = ["", ""]] = Object.entries(DRAWINGS);
 
-  it("loads packed only with approval for the exact file, without a scale", async () => {
-    const { repo, done } = await fullRepo();
-    try {
-      const file = drawingFile(code, "packed");
-      const { writeFileSync } = await import("node:fs");
-      writeFileSync(repo + file, SVG);
-      const [model] = approvals(repo);
-      if (!model) throw new Error("missing fixture");
-      const load = (path: string) =>
-        loadDrawings(
-          repo,
-          [{ slug, drawings: [...model.drawings, { view: "packed", file: path }] }],
-          {},
-          {},
-          SYNTHETIC_CENTRES,
-        );
-      expect(loadDrawings(repo, [model], {}, {}, SYNTHETIC_CENTRES).files.has(file)).toBe(false);
-      const wrong = "drawings/other/sketch/other-sketch-packed.svg";
-      expect(() => load(wrong)).toThrow(`${slug}: expected ${file}, got ${wrong}`);
-      const { sets, files } = load(file);
-      expect(sets[slug]?.packed).toEqual({ src: servedAddress(files, file), width: 10, height: 20 });
-      expect(files.size).toBe(5);
-    } finally {
-      done();
-    }
-  });
+  it.each(["packed", "open"] as const)(
+    "loads %s only with approval for the exact file, without a scale",
+    async (view) => {
+      const { repo, done } = await fullRepo();
+      try {
+        const file = drawingFile(code, view);
+        const { writeFileSync } = await import("node:fs");
+        writeFileSync(repo + file, SVG);
+        const [model] = approvals(repo);
+        if (!model) throw new Error("missing fixture");
+        const load = (path: string) =>
+          loadDrawings(
+            repo,
+            [
+              {
+                slug,
+                drawings: [...model.drawings, { view, file: path, ...(view === "open" ? { label: "Pocket" } : {}) }],
+              },
+            ],
+            {},
+            {},
+            SYNTHETIC_CENTRES,
+          );
+        const without = loadDrawings(repo, [model], {}, {}, SYNTHETIC_CENTRES);
+        expect(without.files.has(file)).toBe(false);
+        const wrong = drawingFile("other", view);
+        expect(() => load(wrong)).toThrow(`${slug}: expected ${file}, got ${wrong}`);
+        expect(() =>
+          loadDrawings(
+            repo,
+            [
+              {
+                slug,
+                drawings: [
+                  ...model.drawings,
+                  { view: "open", file: drawingFile(code, "open"), label: "Pocket" },
+                  { view: "packed", file: drawingFile(code, "packed") },
+                ],
+              },
+            ],
+            {},
+            {},
+            SYNTHETIC_CENTRES,
+          ),
+        ).toThrow(/unscaled/);
+        const { sets, files, iso } = load(file);
+        expect(iso).toEqual(without.iso);
+        expect(drawingViews(sets[slug])).toEqual(drawingViews(without.sets[slug]));
+        expect(sets[slug]?.[view]).toEqual({ src: servedAddress(files, file), width: 10, height: 20 });
+        expect(files.size).toBe(5);
+      } finally {
+        done();
+      }
+    },
+  );
 
   it("assembles every mapped bag's set from its own files when the build loads them all in one call", async () => {
     const { repo, done } = await fullRepo();

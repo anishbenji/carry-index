@@ -811,7 +811,7 @@ export function readSvgFile(
  */
 export function loadDrawings(
   repo: string,
-  models: readonly { slug: string; drawings: readonly { view: string; file: string }[] }[],
+  models: readonly { slug: string; drawings: readonly { view: string; file: string; label?: string | undefined }[] }[],
   bodyBoxes: Readonly<Record<string, Partial<Record<View, BodyBox>>>> = BODY_BOXES,
   scaledViews: Readonly<Record<string, readonly View[]>> = SCALED_VIEWS,
   bodyCentres: typeof BODY_CENTRES = BODY_CENTRES,
@@ -861,16 +861,25 @@ export function loadDrawings(
   const drawings = inputReader(repo, "drawings");
   const sources = drawings.files;
   for (const { slug, drawings } of models) {
-    const packed = drawings.find((d) => d.view === "packed");
-    if (!packed) continue;
+    const extras = drawings.filter((d) => d.view === "packed" || d.view === "open");
+    if (extras.length > 1) throw new Error(`${slug}: only one unscaled drawing allowed`);
+    const extra = extras[0];
+    if (!extra || (extra.view !== "packed" && extra.view !== "open")) continue;
     const code = DRAWINGS[slug];
-    if (!code) throw new Error(`${slug}: no drawing set for ${packed.file}`);
-    const expected = drawingFile(code, "packed");
-    if (packed.file !== expected) throw new Error(`${slug}: expected ${expected}, got ${packed.file}`);
+    if (!code) throw new Error(`${slug}: no drawing set for ${extra.file}`);
+    const expected = drawingFile(code, extra.view);
+    if (extra.file !== expected) throw new Error(`${slug}: expected ${expected}, got ${extra.file}`);
   }
   const approved = new Map(models.map((model) => [model.slug, model.drawings]));
   // The catalogue's name for each view (`publicModel.drawings[].view`); the build's `iso` is the three-quarter view.
-  const catalogueView = { front: "front", side: "side", back: "back", iso: "three-quarter", packed: "packed" } as const;
+  const catalogueView = {
+    front: "front",
+    side: "side",
+    back: "back",
+    iso: "three-quarter",
+    packed: "packed",
+    open: "open",
+  } as const;
   for (const [slug, code] of Object.entries(DRAWINGS)) {
     const listed = approved.get(slug) ?? [];
     const isApproved = (view: keyof typeof catalogueView) =>
@@ -879,7 +888,7 @@ export function loadDrawings(
     const set: Partial<DrawingSet> = {};
     // Each loaded view's cleaned viewBox, which its body box must have been measured on.
     const viewBoxes: Partial<Record<View, ViewBox>> = {};
-    for (const view of [...VIEWS, ...EXTRA_VIEWS, "packed"] as const) {
+    for (const view of [...VIEWS, ...EXTRA_VIEWS, "packed", "open"] as const) {
       if (!isApproved(view)) continue;
       const file = drawingFile(code, view);
       let text: string;
@@ -889,7 +898,7 @@ export function loadDrawings(
         // The committed drawing's, not the served grid's: the body boxes are measured on it, and only the shape of the
         // `<img>` size matters to the page.
         const viewBox = viewBoxOf(cleaned);
-        if (view !== "packed") viewBoxes[view] = viewBox;
+        if (view !== "packed" && view !== "open") viewBoxes[view] = viewBox;
         const src = drawingAddress(file, text);
         set[view] = { src, width: viewBox[2], height: viewBox[3] };
         const presence = isoPresence[code];
@@ -934,6 +943,7 @@ export function loadDrawings(
         side: set.side,
         ...(set.back ? { back: set.back } : {}),
         ...(set.iso ? { iso: set.iso } : {}),
+        ...(set.open ? { open: set.open } : {}),
         ...(set.packed ? { packed: set.packed } : {}),
       };
     }

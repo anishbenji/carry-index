@@ -256,6 +256,8 @@ def main():
         if m['id'] in model_ids:
             errors.append(f'{label}: duplicate model id {m["id"]}')
         model_ids.add(m['id'])
+        if sum(d.get('view') in ('packed', 'open') for d in m.get('drawings', [])) > 1:
+            errors.append(f'{label}: only one unscaled drawing allowed')
         for key in ('brand', 'collab'):
             if key in m and m[key] not in brands:
                 errors.append(f'{label}: model.{key} "{m[key]}" is not in brands.yaml')
