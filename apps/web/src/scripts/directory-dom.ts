@@ -72,7 +72,7 @@ function chosenIn(search: string): { chosen: Chosen; sort: string } {
   const of = (key: Key) => inOrder(key, (query.get(key) ?? "").split(",").filter(Boolean));
   return {
     chosen: {
-      type: query.get("type") ?? "",
+      type: LARGE ? "" : (query.get("type") ?? ""),
       maker: of("maker"),
       build: of("build"),
       fabric: of("fabric"),
@@ -86,7 +86,7 @@ function chosenIn(search: string): { chosen: Chosen; sort: string } {
 
 const stateOf = (chosen: Chosen, sort: string): State | undefined =>
   // `read`, not `parse`, whose length limit is for links: this one is longer than the link it came from.
-  read(`?${PACK_KEYS.map((key) => `${key}=${chosen[key].join()}`).join("&")}&sort=${sort}`, chosen.type);
+  read(`?${PACK_KEYS.map((key) => `${key}=${chosen[key].join()}`).join("&")}&sort=${sort}`, LARGE ? "" : chosen.type);
 
 /**
  * Wires the directory. A large list's page leaves some cards out (`later-cards.ts`); all that deals with them is under
@@ -103,11 +103,12 @@ export function initDirectory(doc: Document): void {
   const count = doc.querySelector<HTMLElement>("[data-count]");
   if (!view || !list || !openButton || !applyButton || !panel || !count) return;
 
-  const backpacks = list.dataset.facetList === "backpacks";
-  const packControls = backpacks && !panel.hasAttribute("data-combined");
-  const typeField = panel.querySelector<HTMLSelectElement>("#cj-type");
-  const types = list.dataset.types?.split(" ") ?? [];
-  const fragment = types.some((t) => view.location.hash === `#type=${t}`) ? view.location.hash : "";
+  // Combined listings cap at CARDS_IN_HTML (`combinedListings`), so a large list is always a backpack listing.
+  const backpacks = LARGE || list.dataset.facetList === "backpacks";
+  const packControls = LARGE || (backpacks && !panel.hasAttribute("data-combined"));
+  const typeField = LARGE ? null : panel.querySelector<HTMLSelectElement>("#cj-type");
+  const types = LARGE ? [] : (list.dataset.types?.split(" ") ?? []);
+  const fragment = LARGE ? "" : types.some((t) => view.location.hash === `#type=${t}`) ? view.location.hash : "";
   const KEYS = packControls ? PACK_KEYS : (["volume", ...COMMON] as const);
   const makers: Record<string, string> | null = backpacks
     ? Object.fromEntries((JSON.parse(panel.dataset.makers ?? "[]") as string[]).map((name) => [makerId(name), name]))
@@ -270,10 +271,12 @@ export function initDirectory(doc: Document): void {
         }
       }
     }
-    for (const group of list.querySelectorAll<HTMLElement>("[data-group]")) {
-      group.hidden = !group.querySelector("[data-model]:not([hidden])");
-      const jump = doc.querySelector(`.jump a[href="#${group.id}"]`)?.closest("li");
-      if (jump) jump.hidden = group.hidden;
+    if (!LARGE) {
+      for (const group of list.querySelectorAll<HTMLElement>("[data-group]")) {
+        group.hidden = !group.querySelector("[data-model]:not([hidden])");
+        const jump = doc.querySelector(`.jump a[href="#${group.id}"]`)?.closest("li");
+        if (jump) jump.hidden = group.hidden;
+      }
     }
     const part = st && (st.g.length > 0 || st.v.length > 0) ? `${p.shown} of ` : "";
     const sorted = sort
@@ -516,10 +519,11 @@ export function initDirectory(doc: Document): void {
     applyButton.classList.toggle("off", !shared);
     openButton.classList.toggle("off", shared);
   };
-  typeField?.addEventListener("change", () => {
-    chosen = { ...chosen, type: typeField.value };
-    change();
-  });
+  if (!LARGE)
+    typeField?.addEventListener("change", () => {
+      chosen = { ...chosen, type: typeField.value };
+      change();
+    });
   const restore = (link = linked) => {
     ({ chosen, sort } = link);
     clearFields();
@@ -547,11 +551,12 @@ export function initDirectory(doc: Document): void {
 
   clearFields();
   // The browser can reach a fragment before the controls load. Keep its position across the first filter.
-  const top = linked.chosen.type && anchor && onScreen(anchor) ? anchor.getBoundingClientRect().top : undefined;
+  const top =
+    !LARGE && linked.chosen.type && anchor && onScreen(anchor) ? anchor.getBoundingClientRect().top : undefined;
   bar.hidden = false;
   bar.dataset.ready = "";
-  if (typeField) typeField.value = linked.chosen.type;
-  if (linked.chosen.type) {
+  if (!LARGE && typeField) typeField.value = linked.chosen.type;
+  if (!LARGE && linked.chosen.type) {
     restore();
     commit();
     if (top !== undefined && anchor?.getClientRects().length)
