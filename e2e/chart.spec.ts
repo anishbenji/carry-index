@@ -495,8 +495,14 @@ for (const route of [LISTING, "/backpacks"]) {
             issues.push(`${name} has no halo`);
           for (const other of obstacles) {
             if (other === label) continue;
-            const a = DOMRect.fromRect(other.getBBox());
-            if (b.left < a.right && a.left < b.right && b.top < a.bottom && a.top < b.bottom)
+            // The box around a slanted leader is mostly empty, so a leader is followed point by point instead.
+            const boxes = other.matches(".leader")
+              ? Array.from({ length: Math.ceil((other as SVGLineElement).getTotalLength()) + 1 }, (_, at) => {
+                  const p = (other as SVGLineElement).getPointAtLength(at);
+                  return new DOMRect(p.x, p.y);
+                })
+              : [DOMRect.fromRect(other.getBBox())];
+            if (boxes.some((a) => b.left < a.right && a.left < b.right && b.top < a.bottom && a.top < b.bottom))
               issues.push(`${name} overlaps ${other.outerHTML}`);
           }
         }
