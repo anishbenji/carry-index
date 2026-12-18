@@ -139,8 +139,8 @@ variants:
     frame_sheet: null
     bottle_pockets:
       value:
-        count: 1
-        kind: external
+        count: 2
+        kind: external_and_internal
       basis: page
       source: daybreaker-2-veganderlust
       read: '2026-12-17'
@@ -234,8 +234,8 @@ variants:
     frame_sheet: null
     bottle_pockets:
       value:
-        count: 1
-        kind: external
+        count: 2
+        kind: external_and_internal
       basis: page
       source: daybreaker-2-veganderlust
       read: '2026-12-17'
