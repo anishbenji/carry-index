@@ -43,11 +43,11 @@ export function checklistRows(build: PublicBuild): ChecklistRow[] {
   add("Hip belt", card.hipBelt, (value) => BELT[value]);
   add("Load lifters", card.loadLifters, yesNo);
   add("Frame sheet", card.frameSheet, yesNo);
-  add("Bottle pockets", card.bottlePockets, (pockets) =>
-    pockets.count === 0
-      ? "None"
-      : [pockets.count, POCKET[pockets.kind], pockets.form && FORM[pockets.form]].filter(Boolean).join(" · "),
-  );
+  add("Bottle pockets", card.bottlePockets, (pockets) => {
+    if (pockets.count === 0) return "None";
+    if (pockets.kind === "external_and_internal") return "1 external, 1 internal";
+    return [pockets.count, POCKET[pockets.kind], pockets.form && FORM[pockets.form]].filter(Boolean).join(" · ");
+  });
   add("Hidden pocket", card.hiddenPocket, yesNo);
   add("Luggage pass-through", card.luggagePassThrough, yesNo);
   return rows;
