@@ -519,11 +519,10 @@ export function initDirectory(doc: Document): void {
     applyButton.classList.toggle("off", !shared);
     openButton.classList.toggle("off", shared);
   };
-  if (!LARGE)
-    typeField?.addEventListener("change", () => {
-      chosen = { ...chosen, type: typeField.value };
-      change();
-    });
+  typeField?.addEventListener("change", () => {
+    chosen = { ...chosen, type: typeField.value };
+    change();
+  });
   const restore = (link = linked) => {
     ({ chosen, sort } = link);
     clearFields();
@@ -555,7 +554,7 @@ export function initDirectory(doc: Document): void {
     !LARGE && linked.chosen.type && anchor && onScreen(anchor) ? anchor.getBoundingClientRect().top : undefined;
   bar.hidden = false;
   bar.dataset.ready = "";
-  if (!LARGE && typeField) typeField.value = linked.chosen.type;
+  if (typeField) typeField.value = linked.chosen.type;
   if (!LARGE && linked.chosen.type) {
     restore();
     commit();
