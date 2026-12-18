@@ -1772,6 +1772,20 @@
   },
   {
     "file": "photos.spec.ts",
+    "title": "Back closes only the viewer, and after any close one Back returns to the same place in the list",
+    "tag": "light",
+    "reason": "History and scroll place; no colour is read. The strip and the grid lay photos out differently, so both widths run.",
+    "proof": "Run 18 Dec 2026 on the build without the viewer's history entry: fails desktop-light and phone-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "closing returns to the last photo viewed, and the photo that was opened leaves the page still",
+    "tag": "light",
+    "reason": "Focus and scroll place; no colour is read. The strip scrolls sideways on phones and the grid down the page on desktop.",
+    "proof": "Run 18 Dec 2026 on the build that focuses the photo that was opened: fails desktop-light and phone-light."
+  },
+  {
+    "file": "photos.spec.ts",
     "title": "version pills filter photos, credits and viewer, including a shared photo and an empty version",
     "tag": "once",
     "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",

@@ -2,6 +2,9 @@
 export function initViewer(doc: Document): void {
   const allLinks = [...doc.querySelectorAll<HTMLAnchorElement>(".draw a[data-viewer], .media a[data-viewer]")];
   if (!allLinks.length || typeof HTMLDialogElement.prototype.showModal !== "function") return;
+  /** The open viewer has a history entry, so Back closes it. It stays true until a close has left that entry. */
+  let pushed = false;
+  let openedAt = 0;
   let links = allLinks;
   let selection = "";
   let dialog: HTMLDialogElement | undefined;
@@ -17,6 +20,8 @@ export function initViewer(doc: Document): void {
     return el;
   };
   const moved = () => {
+    // Closing sends the strip to its start, which is not the last photo viewed.
+    if (!dialog?.open) return;
     const i = Math.max(0, Math.min(links.length - 1, Math.round(strip.scrollLeft / (strip.clientWidth || 1))));
     target = i;
     activate(i);
@@ -39,6 +44,24 @@ export function initViewer(doc: Document): void {
     strip.children[i]?.scrollIntoView({ behavior: instant ? "instant" : "auto", block: "nearest", inline: "start" });
     if (instant) activate(i);
   };
+  const visible = (link: Element) => link.checkVisibility({ visibilityProperty: true });
+  const giveBack = () => {
+    window.scrollTo(0, openedAt);
+    const last = links[at] ?? opener;
+    // The view switch or "All photos" may hide the photo.
+    if (!visible(last)) doc.querySelector<HTMLElement>(`${last.closest(".draw") ? ".vsw" : ".morep"} input`)?.click();
+    const focus = [last, opener].find(visible) ?? doc.querySelector<HTMLInputElement>(".bsw input:checked");
+    focus?.focus({ preventScroll: true });
+    if (focus === last && last !== opener)
+      last.scrollIntoView({ behavior: "instant", block: "nearest", inline: "nearest" });
+  };
+  window.addEventListener("popstate", () => {
+    if (!pushed) return;
+    pushed = false;
+    dialog?.close();
+    // After this event the browser may scroll the page, even to the version named in the address.
+    requestAnimationFrame(giveBack);
+  });
   const build = () => {
     dialog = make("dialog", doc.body);
     dialog.className = "viewer";
@@ -93,10 +116,7 @@ export function initViewer(doc: Document): void {
       });
     dialog.onclose = () => {
       clearTimeout(settle);
-      const focus = opener.checkVisibility({ visibilityProperty: true })
-        ? opener
-        : doc.querySelector<HTMLInputElement>(".bsw input:checked");
-      focus?.focus({ preventScroll: true });
+      if (pushed) history.back();
     };
     dialog.onkeydown = (e) => {
       if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -110,6 +130,7 @@ export function initViewer(doc: Document): void {
     link.addEventListener("click", (e) => {
       if (e.button !== 0 || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       e.preventDefault();
+      if (pushed) return;
       const version = doc.defaultView?.CSS.supports("selector(:has(*))")
         ? (doc.querySelector<HTMLInputElement>(".bsw input:checked")?.value ?? "1")
         : "all";
@@ -128,6 +149,9 @@ export function initViewer(doc: Document): void {
       opener = link;
       opener.focus({ preventScroll: true });
       dialog?.showModal();
+      history.pushState(history.state, "");
+      pushed = true;
+      openedAt = window.scrollY;
       at = -1;
       show(links.indexOf(link), true);
     });
