@@ -549,6 +549,54 @@ describe("assembleSite", () => {
     expect(files.get("index.html")).toContain(body);
   });
 
+  it("shortens data-quoted only on table cells, never in a fabric note's text", () => {
+    const body =
+      '<main><p><code>&lt;td data-quoted=""&gt;</code> td data-quoted=""</p>' +
+      '<table><tbody><tr><td class="q" data-quoted="">A</td></tr></tbody></table></main>';
+    const notes = {
+      file: "fabrics.html",
+      title: "Notes",
+      description: "Notes",
+      page: { kind: "content", content: { kind: "article" } } as StaticPage,
+    };
+    const { files } = assembleSite({
+      testWithoutBagSheet: true,
+      pages: [...sitePages(CATALOGUE), notes],
+      renderBody: () => body,
+      css: "p{}",
+      headers: HEADERS,
+    });
+    const html = files.get("fabrics.html") ?? "";
+    expect(html).toContain('<code>&lt;td data-quoted=""&gt;</code> td data-quoted=""');
+    expect(html).toContain('<td class="q" data-quoted>A');
+  });
+
+  it("checks the notes-only heading rules the same way in source and minified CSS", () => {
+    const notes = {
+      file: "fabrics/ultra.html",
+      title: "Notes",
+      description: "Notes",
+      page: { kind: "content", content: { kind: "article" } } as StaticPage,
+    };
+    const body = '<main class="notes article"><h1>Title</h1><p class="lede">Lede</p></main>';
+    for (const rules of [
+      ".notes > h1{margin:0}.notes h1 + p:not(.lede){margin:0}",
+      ".notes>h1{margin:0}.notes h1+p:not(.lede){margin:0}",
+    ]) {
+      expect(
+        () =>
+          assembleSite({
+            testWithoutBagSheet: true,
+            pages: [...sitePages(CATALOGUE), notes],
+            renderBody: (page) => (page === notes.page ? body : `<main>${page.kind}</main>`),
+            css: `p{margin:0}@supports (--notes:1){.notes h2{margin:0}@supports (--note-plain:1){${rules}}}`,
+            headers: HEADERS,
+          }),
+        rules,
+      ).not.toThrow();
+    }
+  });
+
   it("writes every page, _redirects and a _headers whose CSP holds the one stylesheet hash shared by all pages", () => {
     const site = assembleSite({
       testWithoutBagSheet: true,

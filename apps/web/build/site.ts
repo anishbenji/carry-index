@@ -239,7 +239,7 @@ function compactNoteBody(body: string): string {
       /<\/p>(?=<(?:h[1-6]|div|p|ul|ol|dl|nav|table|figure|section|blockquote)[ >]|<\/(?:section|header|div|footer)>)/g,
       "",
     )
-    .replace(/\sdata-quoted=""/g, " data-quoted");
+    .replace(/(<t[dh]\s[^>]*?)\sdata-quoted=""/g, "$1 data-quoted");
 }
 
 /**
@@ -908,13 +908,16 @@ export function assembleSite(options: {
             ...(sheet === "shared"
               ? largerOnlySelectors(css, needsNoteExtras(body) ? notes : lite)
                   // The selector matcher ignores element types and combinators, so check these rules' exact shapes.
-                  .filter(
-                    (entry) =>
-                      (entry.selector !== ".notes code" || /<code[\s>]/.test(body)) &&
-                      (!entry.selector.startsWith(".notes sup a[href^=") || hasHubRefs(body)) &&
-                      (entry.selector !== ".notes>h1" || !pageClasses.has("article")) &&
-                      (entry.selector !== ".notes h1+p:not(.lede)" || !pageClasses.has("article")),
-                  )
+                  .filter((entry) => {
+                    // Compared without spaces around combinators, so minified and source CSS give the same answer.
+                    const shape = entry.selector.replace(/\s*([>+~])\s*/g, "$1");
+                    return (
+                      (shape !== ".notes code" || /<code[\s>]/.test(body)) &&
+                      (!shape.startsWith(".notes sup a[href^=") || hasHubRefs(body)) &&
+                      (shape !== ".notes>h1" || !pageClasses.has("article")) &&
+                      (shape !== ".notes h1+p:not(.lede)" || !pageClasses.has("article"))
+                    );
+                  })
                   .map((entry) => ({ ...entry, larger: "notes" }))
               : []),
           ];
