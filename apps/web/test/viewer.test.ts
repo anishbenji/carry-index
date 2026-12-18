@@ -131,3 +131,46 @@ it("settles swipes and arrows without scrollend support", () => {
     vi.useRealTimers();
   }
 });
+
+it("keeps one history entry while open and hands focus to the last photo viewed, not the strip's closed position", () => {
+  Object.defineProperty(HTMLElement.prototype, "onscrollend", { value: null, configurable: true });
+  document.body.innerHTML = `<h1>Example</h1><div class="draw">${["Front", "Side", "Back"]
+    .map((view) => `<a data-viewer href="/${view}.svg"><img alt="${view}" src="/${view}.svg"></a>`)
+    .join("")}</div>`;
+  vi.spyOn(HTMLDialogElement.prototype, "showModal").mockImplementation(function (this: HTMLDialogElement) {
+    this.open = true;
+  });
+  vi.spyOn(HTMLElement.prototype, "checkVisibility").mockReturnValue(true);
+  const view = document.defaultView as Window;
+  vi.spyOn(view, "requestAnimationFrame").mockImplementation((run) => {
+    run(0);
+    return 0;
+  });
+  const scroll = vi.spyOn(HTMLElement.prototype, "scrollIntoView").mockImplementation(() => {});
+  const push = vi.spyOn(view.history, "pushState");
+  const back = vi.spyOn(view.history, "back").mockImplementation(() => {});
+  view.history.replaceState("#place;kept", "");
+  initViewer(document);
+  const links = document.querySelectorAll<HTMLAnchorElement>("a[data-viewer]");
+  links[0]?.click();
+  expect(push).toHaveBeenCalledExactlyOnceWith("#place;kept", "");
+  const dialog = document.querySelector("dialog") as HTMLDialogElement;
+  const strip = dialog.querySelector("ul") as HTMLUListElement;
+  dialog.dispatchEvent(new KeyboardEvent("keydown", { key: "End", bubbles: true }));
+
+  dialog.close();
+  expect(back).toHaveBeenCalledOnce();
+  strip.scrollLeft = 0;
+  strip.dispatchEvent(new Event("scrollend"));
+  view.dispatchEvent(new PopStateEvent("popstate"));
+  expect(document.activeElement).toBe(links[2]);
+  expect(scroll.mock.contexts.at(-1)).toBe(links[2]);
+
+  links[1]?.click();
+  scroll.mockClear();
+  view.dispatchEvent(new PopStateEvent("popstate"));
+  expect(dialog.open).toBe(false);
+  expect(back, "Back has already left the viewer's entry").toHaveBeenCalledOnce();
+  expect(document.activeElement).toBe(links[1]);
+  expect(scroll, "the photo that was opened leaves the page still").not.toHaveBeenCalled();
+});

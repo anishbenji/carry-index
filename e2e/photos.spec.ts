@@ -66,7 +66,7 @@ test("gallery keeps its space and captions, opens ordered slides and restores ke
   await expect(dialog.getByRole("status")).toContainText("12 of 12");
   await page.keyboard.press("Escape");
   await expect(dialog).not.toBeVisible();
-  await expect(opening).toBeFocused();
+  await expect(page.locator(".media li a[data-viewer]").last()).toBeFocused();
   await opening.click();
   await dialog.getByRole("button", { name: "Close", exact: true }).click();
   await expect(opening).toBeFocused();
@@ -599,6 +599,109 @@ test("four quick viewer arrows reach slide five and End announces only its desti
   const messages = await page.evaluate(() => (window as Window & { announcements?: string[] }).announcements);
   expect(messages).toHaveLength(1);
   expect(messages?.[0]).toContain("12 of 12");
+});
+
+const photoLink = (page: Page, n: number) => page.locator(".photos a[data-viewer]").nth(n - 1);
+const held = (page: Page) =>
+  page.evaluate(() => ({ url: location.href, state: history.state, y: scrollY, length: history.length }));
+
+test("Back closes only the viewer, and after any close one Back returns to the same place in the list", {
+  tag: "@light",
+}, async ({ page }) => {
+  const problems = await watch(page);
+  await syntheticGallery(page, "aer-city-pack-2", undefined, { splitVersions: true });
+  await gotoReady(page, "/bags");
+  const card = page.locator(`a[href="${PHOTO_PAGE}"]`).first();
+  await card.scrollIntoViewIfNeeded();
+  const listed = await page.evaluate(() => scrollY);
+  await card.click();
+  await expect(page.locator('[data-controls="prefs"]').first()).toBeVisible();
+  await page.getByRole("radio", { name: "Heavy", exact: true }).check();
+  const opening = page.locator(".photos li:visible a[data-viewer]").first();
+  await opening.scrollIntoViewIfNeeded();
+  const before = await held(page);
+  const dialog = page.getByRole("dialog");
+
+  await opening.click();
+  await expect(dialog).toBeVisible();
+  await page.goBack();
+  await expect(dialog).not.toBeVisible();
+  await expect(opening).toBeFocused();
+  expect(await held(page)).toEqual({ ...before, length: before.length + 1 });
+  await expect(page.getByRole("radio", { name: "Heavy", exact: true })).toBeChecked();
+
+  await page.goForward();
+  await expect(dialog).not.toBeVisible();
+  expect(await held(page)).toEqual({ ...before, length: before.length + 1 });
+  await page.goBack();
+
+  for (const close of ["Close", "Escape", "Close"]) {
+    await opening.click();
+    await expect(dialog).toBeVisible();
+    const closed = page.evaluate(() => new Promise((done) => addEventListener("popstate", done, { once: true })));
+    if (close === "Escape") await page.keyboard.press("Escape");
+    else await dialog.getByRole("button", { name: "Close", exact: true }).click();
+    await closed;
+    await expect(dialog).not.toBeVisible();
+    expect(await held(page)).toEqual({ ...before, length: before.length + 1 });
+  }
+  await page.goBack();
+  await expect(page).toHaveURL(/\/bags$/);
+  await expect.poll(async () => Math.abs((await page.evaluate(() => scrollY)) - listed)).toBeLessThanOrEqual(2);
+  expect(problems).toEqual([]);
+});
+
+test("after a reload with the viewer open, one Back returns to the list", { tag: "@once" }, async ({ page }) => {
+  await syntheticGallery(page);
+  await gotoReady(page, "/bags");
+  await gotoReady(page, PHOTO_PAGE);
+  await photoLink(page, 1).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.reload();
+  await expect(page.locator('[data-controls="prefs"]').first()).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => window.navigation.canGoForward)).toBe(true);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/bags$/);
+});
+
+test("closing returns to the last photo viewed, and the photo that was opened leaves the page still", {
+  tag: "@light",
+}, async ({ page }) => {
+  await syntheticGallery(page);
+  await gotoReady(page, PHOTO_PAGE);
+  const dialog = page.getByRole("dialog");
+  const places = () => page.evaluate(() => ({ y: scrollY, strip: document.querySelector(".media")?.scrollLeft }));
+  const opening = photoLink(page, 1);
+  await opening.scrollIntoViewIfNeeded();
+  const still = await places();
+  await opening.click();
+  await expect(dialog).toBeVisible();
+  await page.goBack();
+  await expect(opening).toBeFocused();
+  expect(await places()).toEqual(still);
+
+  for (const back of [true, false]) {
+    await opening.click();
+    await page.keyboard.press("End");
+    await expect(dialog.locator(".viewer-count")).toHaveText("12 of 12");
+    if (back) await page.goBack();
+    else await dialog.getByRole("button", { name: "Close", exact: true }).click();
+    await expect(dialog).not.toBeVisible();
+    await expect(photoLink(page, 8)).toBeFocused();
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    await expect(photoLink(page, 8)).toBeInViewport({ ratio: 0.9 });
+    await opening.scrollIntoViewIfNeeded();
+  }
+
+  await opening.click();
+  await page.keyboard.press("Home");
+  for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowRight");
+  await expect(dialog.locator(".viewer-count")).toHaveText("4 of 12");
+  await page.goBack();
+  const drawing = page.locator(".draw a[data-viewer]").nth(3);
+  await expect(drawing).toBeFocused();
+  await expect(drawing).toBeInViewport({ ratio: 0.9 });
 });
 
 test("version pills filter photos, credits and viewer, including a shared photo and an empty version", {
