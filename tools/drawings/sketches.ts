@@ -12,13 +12,13 @@ export const UNSERVED_VIEWS = ["open", "interior", ""] as const;
 
 export const sketchName = (set: string, view: string): string => `${set}-sketch${view && `-${view}`}.svg`;
 
-/** A packed redraw needs both files before either tool can replace any output. */
+/** A first import can create packed, but a redraw must never silently drop it. */
 export function sketchViews(set: string, folder: string, out: string, approved: boolean) {
   const name = sketchName(set, "packed");
   const input = existsSync(join(folder, name));
   const output = existsSync(join(out, name));
   if (!approved && !input && !output) return SERVED_VIEWS;
-  if (!input || !output) throw new Error(`${name}: not in ${input ? out : folder}`);
+  if (!input) throw new Error(`${name}: not in ${folder}`);
   return [...SERVED_VIEWS, "packed"];
 }
 

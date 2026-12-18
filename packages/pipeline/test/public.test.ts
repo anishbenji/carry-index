@@ -417,6 +417,15 @@ const input = (patch: Partial<PublicInput> = {}, models: string[] = [MODEL, SECO
 });
 const one = (text: string) => input({}, [text]);
 const exported = (value: PublicInput = input()) => publicExportFrom(value);
+it("rejects duplicate public drawing views, including packed", () => {
+  const schema = publicCatalogueSchema.shape.models.element.shape.drawings;
+  for (const view of ["front", "side", "back", "three-quarter", "packed"]) {
+    const row = { view, file: "drawings/example/sketch/example-sketch-front.svg" };
+    expect(schema.safeParse([row]).success).toBe(true);
+    expect(schema.safeParse([row, row]).success).toBe(false);
+  }
+});
+
 it("exports a fifth packed drawing only with ownership and a matching file", () => {
   const file = "drawings/example/sketch/example-sketch-packed.svg";
   const model = MODEL.replace("    permission: none", "    permission: own").replace(
@@ -434,7 +443,7 @@ it("exports a fifth packed drawing only with ownership and a matching file", () 
     4,
   );
   drawings.delete(file);
-  expect(views(model)).toHaveLength(4);
+  expect(() => views(model)).toThrow(`example-pack-30l: missing packed drawing ${file}`);
 });
 
 const errorOf = (run: () => unknown): string => {

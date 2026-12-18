@@ -226,7 +226,7 @@ test("nothing but the page, the font and the page's own images starts before the
   ] as const;
   const allowedImages = (kind: (typeof pages)[number]["images"]) =>
     page.evaluate((kind) => {
-      const selector = { none: "", sketches: "main figure.draw > .v-fs img", figures: "main figure > img" }[kind];
+      const selector = { none: "", sketches: "main .draw .v-fs img", figures: "main figure > img" }[kind];
       if (selector === "") return [];
       return [...document.querySelectorAll<HTMLImageElement>(selector)]
         .filter((img) => kind === "figures" || img.loading !== "lazy")
@@ -341,7 +341,7 @@ test("nothing but the page, the font and the page's own images starts before the
       expectAllowed(path, images, allowed);
       if (images === "sketches") {
         const gallery = await page.evaluate(() => {
-          const views = [...document.querySelectorAll("main figure.draw > .v-fs img")];
+          const views = [...document.querySelectorAll("main .draw .v-fs img")];
           return [...document.querySelectorAll<HTMLImageElement>("main .media .photos li picture img")].map((img) => ({
             url: img.currentSrc || img.src,
             loading: img.loading,
@@ -350,8 +350,8 @@ test("nothing but the page, the font and the page's own images starts before the
         });
         const own = photos.filter((photo) => `/bags/${photo.bag}` === path).map((photo) => photo.path);
         const lazyViews = await page.evaluate(() => {
-          const views = [...document.querySelectorAll("main figure.draw > .v-fs img")];
-          return [...document.querySelectorAll<HTMLImageElement>("main figure.draw > .v-bi img")].map((img) => ({
+          const views = [...document.querySelectorAll("main .draw .v-fs img")];
+          return [...document.querySelectorAll<HTMLImageElement>("main .draw .v-bi img")].map((img) => ({
             url: img.src,
             loading: img.loading,
             shown: img.checkVisibility(),
@@ -393,7 +393,7 @@ test("the Slow 4G check reads the final largest paint: a lazy image that paints 
   page,
 }) => {
   await page.goto(ONE_BUILD_BAG);
-  const front = await page.locator("main figure.draw > .v-fs img").first().getAttribute("src");
+  const front = await page.locator("main .draw .v-fs img").first().getAttribute("src");
   const sketch = await page.request.get(front ?? "");
   expect(sketch.status()).toBe(200);
   const body = await sketch.body();

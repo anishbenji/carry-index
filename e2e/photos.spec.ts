@@ -261,7 +261,7 @@ test("every live bag keeps labels and dimensions eight pixels inside the drawing
       for (const checked of oneColumn(page) ? [false, true] : [false]) {
         if (oneColumn(page))
           await page.getByRole("checkbox", { name: wide ? /^¾ view/ : /Back & ¾ views/ }).setChecked(checked);
-        const images = draw.locator("img:visible");
+        const images = draw.locator(".dviews img:visible");
         await images.evaluateAll((els) => Promise.all(els.map((el) => (el as HTMLImageElement).decode())));
         await checkLabelClearance(draw, `${context} ${checked}`);
         rulers.push(

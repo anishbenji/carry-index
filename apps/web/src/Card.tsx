@@ -5,7 +5,6 @@ import type { ChecklistRow } from "./card-facts.ts";
 import { checklistRows, specFacts } from "./card-facts.ts";
 import { entryTokens, versionTokens } from "./directory.ts";
 import {
-  BAG_DRAWING_HEIGHT,
   bagLayout,
   drawingBand,
   drawingViews,
@@ -638,7 +637,7 @@ function DrawingPanel(props: {
         <div class="vw">
           <View
             drawing={packed}
-            heightPx={Math.min(BAG_DRAWING_HEIGHT, Math.floor((240 * packed.height) / packed.width))}
+            heightPx={Math.min(240, Math.floor((240 * packed.height) / packed.width))}
             alt={`Line-art sketch of the ${props.model.name}, packed view`}
             caption="Packed"
           />

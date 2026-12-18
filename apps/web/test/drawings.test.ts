@@ -876,7 +876,9 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
           {},
           SYNTHETIC_CENTRES,
         );
-      expect(load("other.svg").files.has(file)).toBe(false);
+      expect(loadDrawings(repo, [model], {}, {}, SYNTHETIC_CENTRES).files.has(file)).toBe(false);
+      const wrong = "drawings/other/sketch/other-sketch-packed.svg";
+      expect(() => load(wrong)).toThrow(`${slug}: expected ${file}, got ${wrong}`);
       const { sets, files } = load(file);
       expect(sets[slug]?.packed).toEqual({ src: servedAddress(files, file), width: 10, height: 20 });
       expect(files.size).toBe(5);

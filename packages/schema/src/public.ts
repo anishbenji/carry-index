@@ -379,7 +379,8 @@ const publicModel = z.strictObject({
           .regex(/^drawings\/[a-z0-9]+(?:-[a-z0-9]+)*\/sketch\/[a-z0-9]+(?:-[a-z0-9]+)*\.svg$/),
       }),
     )
-    .max(5),
+    .max(5)
+    .refine((rows) => new Set(rows.map((row) => row.view)).size === rows.length),
   claims: z.strictObject({
     for: z.array(claim).max(30),
     against: z.array(claim).max(30),

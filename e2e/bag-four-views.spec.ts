@@ -35,6 +35,7 @@ test("every desktop bag page stacks its four drawings with no switch, and the pa
           expect(apart, `${where}: drawings ${i + 1} and ${i + j + 2} are apart`).toBe(true);
         }
       }
+      await expect(draw.locator(".fig-cap"), where).toHaveCount(packed ? 2 : 1);
       const below = await draw.evaluate((panel) => {
         const bar = [...panel.querySelectorAll(".fig-cap")].at(-1);
         if (!bar) throw new Error("Missing drawing bar");

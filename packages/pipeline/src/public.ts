@@ -1125,8 +1125,13 @@ function modelOf(
     for (const source of sources) if (source.kind === "launch-coverage") ctx.cited.set(source.url, source);
     makerSays.push({ text, appliesTo, sources: sources.map(publicRef) });
   }
+  const declared = data.model.drawings ?? [];
+  for (const d of declared) {
+    if (d.view === "packed" && d.permission === "own" && !drawingFiles.has(d.file))
+      throw new InputError(`${base.slug}: missing packed drawing ${d.file}`);
+  }
   const views = new Set<string>();
-  const drawings = (data.model.drawings ?? [])
+  const drawings = declared
     .filter((d) => d.permission === "own" && drawingFiles.has(d.file) && !views.has(d.view) && views.add(d.view))
     .map((d) => ({ view: d.view, file: d.file }));
   const pitch = pitchOf(ctx, file);

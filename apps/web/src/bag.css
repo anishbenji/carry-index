@@ -245,6 +245,12 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
   }
+  @media (width < 900px) {
+    .media .packed-panel > figure:first-child {
+      grid-template-rows: 1fr minmax(2.0625rem, auto);
+      min-height: var(--mh, calc(var(--ph) + 2.0625rem));
+    }
+  }
   .packed-panel > figure:last-child .vw {
     margin: 1rem auto;
   }

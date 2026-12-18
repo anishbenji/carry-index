@@ -860,6 +860,14 @@ export function loadDrawings(
   // Every drawing is read through the repository's guarded reader (35 r9); `sources` is what it read.
   const drawings = inputReader(repo, "drawings");
   const sources = drawings.files;
+  for (const { slug, drawings } of models) {
+    const packed = drawings.find((d) => d.view === "packed");
+    if (!packed) continue;
+    const code = DRAWINGS[slug];
+    if (!code) throw new Error(`${slug}: no drawing set for ${packed.file}`);
+    const expected = drawingFile(code, "packed");
+    if (packed.file !== expected) throw new Error(`${slug}: expected ${expected}, got ${packed.file}`);
+  }
   const approved = new Map(models.map((model) => [model.slug, model.drawings]));
   // The catalogue's name for each view (`publicModel.drawings[].view`); the build's `iso` is the three-quarter view.
   const catalogueView = { front: "front", side: "side", back: "back", iso: "three-quarter", packed: "packed" } as const;
