@@ -477,3 +477,52 @@ it.each([
     dispose();
   }
 });
+
+it("shows packed figures and their credits only on the bag, with pounds marked converted", () => {
+  const base = CATALOGUE.models[1];
+  const b = base?.builds[0];
+  if (!base || !b) throw new Error("No single-build fixture");
+  const model: PublicModel = {
+    ...base,
+    builds: [
+      {
+        ...b,
+        packedSize: {
+          mm: { height: 165, width: 225, depth: 65 },
+          inches: { height: 6.5, width: 8.9, depth: 2.6 },
+          source,
+        },
+        packedWeight: { grams: 470, pounds: 1.04, converted: true, source },
+        shoulderStrap: { minMm: 740, maxMm: 1400, minInches: 29.1, maxInches: 55.1, source },
+      },
+    ],
+  };
+  const listing = document.createElement("div");
+  const bag = document.createElement("div");
+  const disposeListing = render(() => <Card model={model} drawing={undefined} pxPerMm={0.4} />, listing);
+  const disposeBag = render(() => <BagCard model={model} drawing={undefined} />, bag);
+  try {
+    expect(listing.innerHTML).not.toMatch(/Packed|Shoulder strap|example.org\/features/);
+    for (const [label, metric, imperial] of [
+      ["Packed, H × W × D", "16.5 × 22.5 × 6.5 cm", "6.5 × 8.9 × 2.6 in"],
+      ["Packed weight", "470 g with the cord", "1.04 lb with the cord"],
+      ["Shoulder strap", "74–140 cm", "29.1–55.1 in"],
+    ] as const) {
+      const dd = [...bag.querySelectorAll(".specs dt")].find((dt) => dt.textContent === label)?.nextElementSibling;
+      expect(dd?.querySelector(".u-m")?.textContent?.replace(/\s/g, " ")).toBe(metric);
+      expect(dd?.querySelector(".u-i")?.textContent?.replace(/\s/g, " ")).toBe(imperial);
+      expect([...(dd?.querySelectorAll("a") ?? [])].map((a) => a.getAttribute("href"))).toEqual([
+        source.url,
+        source.archived,
+      ]);
+    }
+    expect([...bag.querySelectorAll(".specs .sub.u-i")].map((el) => el.textContent)).toContain(
+      "converted from the maker’s grams",
+    );
+    for (const href of [source.url, source.archived])
+      expect(cardHrefs(model).filter((h) => h === href)).toHaveLength(3);
+  } finally {
+    disposeBag();
+    disposeListing();
+  }
+});

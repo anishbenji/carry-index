@@ -1,0 +1,59 @@
+"""Optional figures on a synthetic version, checked before publication."""
+
+import json
+import sys
+import unittest
+from pathlib import Path
+
+from jsonschema import Draft202012Validator
+
+sys.path.insert(0, str(Path(__file__).parent))
+import validate  # noqa: E402
+
+DEFS = json.loads((Path(validate.ROOT) / 'schema/carry-journal.schema.json').read_text())['$defs']
+VARIANT = Draft202012Validator({'$defs': DEFS, '$ref': '#/$defs/variant'})
+SIZE = {'dims_cm': {'h': 16.5, 'w': 22.5, 'd': 6.5}, 'dims_in': {'h': 6.5, 'w': 8.9, 'd': 2.6}}
+STRAP = {'cm': [74, 140], 'in': [29.1, 55.1]}
+CHECK = {'date': '2026-12-15', 'source': 'example-campaign', 'basis': 'page',
+         'fields': ['packed.dims_cm', 'shoulder_strap']}
+BUILD = {'id': 'example-pack', 'name': 'Example pack', 'page': 'example-campaign',
+         'fabric': {'shell': ['example-nylon']}, 'checks': [CHECK]}
+
+
+class PackedFiguresTest(unittest.TestCase):
+    def test_independent_checks(self):
+        build = dict(BUILD, packed=dict(SIZE, weight_with_cord_g=470), shoulder_strap=STRAP)
+        VARIANT.validate(build)
+        self.assertEqual(validate.resolve(build), {'name': None, 'fabric.shell': None, 'packed.dims_cm': CHECK,
+                                                   'packed.weight_with_cord_g': None, 'shoulder_strap': CHECK})
+        errors = []
+        validate.check_lengths(build, 'example-pack', errors)
+        self.assertEqual(errors, [])
+
+    def test_private_reading_does_not_verify_a_packed_weight(self):
+        check = dict(CHECK, fields=['packed.weight_with_cord_g'], source='sample-own', basis='own')
+        build = dict(BUILD, packed={'weight_with_cord_g': 470}, checks=[check])
+        VARIANT.validate(build)
+        self.assertIsNone(validate.resolve(build)['packed.weight_with_cord_g'])
+
+    def test_incomplete_or_nonpositive(self):
+        for fields in [{'packed': {'dims_in': SIZE['dims_in']}}, {'packed': {'weight_with_cord_g': 0}},
+                       {'packed': dict(SIZE, dims_cm={'h': 15, 'w': 0, 'd': 6})},
+                       {'shoulder_strap': {'cm': [74, 140]}}, {'shoulder_strap': dict(STRAP, cm=[0, 140])}]:
+            with self.subTest(fields=fields):
+                self.assertFalse(VARIANT.is_valid(dict(BUILD, **fields)))
+
+    def test_inches_rounded_to_a_quarter(self):
+        size = {'dims_cm': {'h': 22, 'w': 30, 'd': 10}, 'dims_in': {'h': 8.75, 'w': 11.75, 'd': 4}}
+        errors = []
+        validate.check_lengths(dict(BUILD, packed=size), 'example-pack', errors)
+        self.assertEqual(errors, [])
+
+    def test_disagreement_and_reversed_range(self):
+        for fields in [{'packed': dict(SIZE, dims_in={'h': 6.5, 'w': 8.9, 'd': 2.8})},
+                       {'shoulder_strap': {'cm': [74, 140], 'in': [29.1, 52.1]}},
+                       {'shoulder_strap': {'cm': [140, 74], 'in': [55.1, 29.1]}}]:
+            with self.subTest(fields=fields):
+                errors = []
+                validate.check_lengths(dict(BUILD, **fields), 'example-pack', errors)
+                self.assertTrue(errors)

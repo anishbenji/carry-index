@@ -11,8 +11,9 @@ from jsonschema import Draft202012Validator
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 DATA = os.path.join(ROOT, 'data')
+EXTRA_FIGURES = ['packed.dims_cm', 'packed.weight_with_cord_g', 'shoulder_strap']
 TRACKED = ['name', 'price', 'release', 'volume_l', 'weight_g', 'dims_cm', 'laptop', 'opening',
-           'fabric.shell', 'fabric.lining', 'fabric.base', 'made_in', 'warranty', 'colourways']
+           'fabric.shell', 'fabric.lining', 'fabric.base', 'made_in', 'warranty', 'colourways'] + EXTRA_FIGURES
 LAUNCH_CRITICAL = ['name', 'price', 'volume_l', 'weight_g', 'dims_cm']
 FRESH_DAYS = {'price': 30}
 FRESH_DEFAULT = 180
@@ -71,8 +72,29 @@ def resolve(variant):
         if get(variant, f) is None:
             continue
         hits = [c for c in variant.get('checks', []) if f in c['fields']]
+        if f in EXTRA_FIGURES:
+            hits = [c for c in hits if c['basis'] != 'own']
         out[f] = max(hits, key=lambda c: c['date']) if hits else None
     return out
+
+
+def check_lengths(variant, where, errors):
+    def check_pair(cm, inches, field):
+        # The same 4% the publish export allows between two figures the maker printed (docs/units.md).
+        if not (0.1 <= cm <= 500 and 0 < inches <= 100 and abs(cm - round(cm, 1)) < 1e-9
+                and abs(inches * 2.54 - cm) <= 0.04 * cm):
+            errors.append(f'{where}: invalid or inconsistent {field} lengths')
+
+    packed = variant.get('packed', {})
+    if 'dims_cm' in packed:
+        for axis in 'hwd':
+            check_pair(packed['dims_cm'][axis], packed['dims_in'][axis], f'packed.{axis}')
+    strap = variant.get('shoulder_strap')
+    if strap:
+        if any(ends[0] >= ends[1] for ends in strap.values()):
+            errors.append(f'{where}: shoulder_strap ends must increase')
+        for cm, inches in zip(strap['cm'], strap['in']):
+            check_pair(cm, inches, 'shoulder_strap')
 
 
 def schema_error(e):
@@ -272,6 +294,7 @@ def main():
             errors.append(f'{label}: made_in differs between listed versions')
         model_tokens[m['id']] = [m['label']] + [v['name'] for v in b['variants']]
         for v in b['variants']:
+            check_lengths(v, f'{label}: {v["id"]}', errors)
             # units: both systems on file, and each "converted" figure agrees with the figure it was worked out from
             un = v.get('units')
             if not un:

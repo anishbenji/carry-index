@@ -55,6 +55,10 @@ test-nylon:
 `;
 
 const SOURCES = `
+example-campaign:
+  url: https://maker.example.com/campaign
+  kind: maker-page
+  publisher: Example Maker
 maker-pack-30l-light:
   url: https://maker.example/products/pack-30l-light
   kind: maker-page
@@ -1329,6 +1333,89 @@ describe("derived values", () => {
 const FIRST_CHECK = "    fields: [name, price, volume_l, weight_g, dims_cm, opening, laptop]\n";
 const withChecks = (extra: string) => MODEL.replace(FIRST_CHECK, `${FIRST_CHECK}${extra}`);
 const lightOf = (text: string) => exported(one(text)).models[0]?.builds[0];
+
+describe("packed figures", () => {
+  const figures = `  packed:
+    dims_cm: {h: 16.5, w: 22.5, d: 6.5}
+    dims_in: {h: 6.5, w: 8.9, d: 2.6}
+    weight_with_cord_g: 470
+  shoulder_strap: {cm: [74, 140], in: [29.1, 55.1]}
+`;
+  const fields = ["packed.dims_cm", "packed.weight_with_cord_g", "shoulder_strap"];
+  const record = (values: string, checked = fields) =>
+    withChecks(`  - date: '2026-12-15'
+    source: example-campaign
+    basis: page
+    fields: [${checked.join(", ")}]
+`).replace("  weight_g: 812", `${values}  weight_g: 812`);
+
+  it("keeps both printed sizes and lengths, converts only packed pounds and leaves the ordinary figures alone", () => {
+    const build = lightOf(record(figures));
+    const source = { name: "Example Maker", checked: "2026-12-15", url: "https://maker.example.com/campaign" };
+    expect(build).toEqual({
+      ...lightOf(MODEL),
+      packedSize: {
+        mm: { height: 165, width: 225, depth: 65 },
+        inches: { height: 6.5, width: 8.9, depth: 2.6 },
+        source,
+      },
+      packedWeight: { grams: 470, pounds: 1.04, converted: true, source },
+      shoulderStrap: { minMm: 740, maxMm: 1400, minInches: 29.1, maxInches: 55.1, source },
+    });
+  });
+
+  it.each([
+    ["{h: 15, w: 21, d: 6}", "{h: 5.9, w: 8.3, d: 2.4}"],
+    ["{h: 15, w: 18, d: 6.5}", "{h: 5.9, w: 7.1, d: 2.6}"],
+    ["{h: 22, w: 30, d: 10}", "{h: 8.75, w: 11.75, d: 4}"],
+  ])("accepts the printed packed size %s without a weight", (cm, inches) => {
+    const build = lightOf(record(`  packed: {dims_cm: ${cm}, dims_in: ${inches}}\n`, ["packed.dims_cm"]));
+    expect(build?.packedSize).toBeDefined();
+    expect(build?.packedWeight).toBeUndefined();
+  });
+
+  it("accepts a packed weight alone", () => {
+    const build = lightOf(record("  packed: {weight_with_cord_g: 499}\n", ["packed.weight_with_cord_g"]));
+    expect(build?.packedWeight?.pounds).toBe(1.1);
+    expect(build?.packedSize).toBeUndefined();
+  });
+
+  it.each([
+    ["packed.dims_cm", "packedSize"],
+    ["packed.weight_with_cord_g", "packedWeight"],
+    ["shoulder_strap", "shoulderStrap"],
+  ])("withholds and reports only %s when its only check is private", (field, key) => {
+    const text = record(
+      figures,
+      fields.filter((f) => f !== field),
+    ).replace("[made_in, opening]", `[made_in, opening, ${field}]`);
+    const withheld: Withheld[] = [];
+    const build = publicExportFrom(one(text), (w) => withheld.push(w)).models[0]?.builds[0];
+    const expected = { ...lightOf(record(figures)) };
+    Reflect.deleteProperty(expected, key);
+    expect(build).toStrictEqual(expected);
+    expect(withheld).toContainEqual({
+      file: "data/bags/x/model-0.yaml",
+      field: `variants[example-pack-30l-light].${field}`,
+      reason: "no-source",
+    });
+  });
+
+  it.each([
+    ["    dims_in: {h: 6.5, w: 8.9, d: 2.6}\n", ""],
+    ["d: 2.6", "d: 2.8"],
+    ["h: 16.5", "h: 0"],
+    ["h: 16.5", "h: 16.51"],
+    ["74, 140", "0, 140"],
+    ["470", "0"],
+    ["470", "470.5"],
+    [", in: [29.1, 55.1]", ""],
+    ["55.1", "52.1"],
+    ["cm: [74, 140], in: [29.1, 55.1]", "cm: [140, 74], in: [55.1, 29.1]"],
+  ])("rejects bad packed figures even without a public check (%s)", (from, to) => {
+    expect(() => lightOf(record(figures.replace(from, to), ["weight_g"]))).toThrow(/packed|shoulder_strap/);
+  });
+});
 
 describe("publicExportFrom: which check a source comes from (round 2, I1)", () => {
   it("takes the spec source from the latest-dated check covering weight_g, not the first in the file", () => {
