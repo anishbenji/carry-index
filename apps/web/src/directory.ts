@@ -92,11 +92,12 @@ export const entryTokens = (model: PublicModel): string =>
     ...model.carryModes.map((mode) => `c${mode}`),
   ].join(" ");
 
-/** A version's family token, plus its fabric note id when its shell grade has a note of its own. */
+/** A version's family token, plus a token for each shell grade that has a filter of its own. */
 export function versionTokens(build: PublicModel["builds"][number]) {
   const fabrics = new Set<string>([build.fabric]);
   for (const { style } of build.shellFabrics) {
-    const id = fabricNoteId(style);
+    // Axodyne has no fabric note of its own, only a section of the UHMWPE one.
+    const id = style === "Axodyne" ? "axodyne" : fabricNoteId(style);
     if (id) fabrics.add(id);
   }
   return { t: [...fabrics].map((id) => `f${id}`).join(" "), vol: String(build.capacityLitres) };

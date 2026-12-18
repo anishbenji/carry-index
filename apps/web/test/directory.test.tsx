@@ -419,6 +419,7 @@ describe("the filters", () => {
     }
     expect(matches("?fabric=ultra&style=daypack&carry=hand&volume=30-34")).toEqual(["shell-0"]);
     expect(matches("?fabric=ultra,graflyte&style=travel-pack")).toEqual(["shell-0", "shell-1"]);
+    expect(matches("?fabric=axodyne")).toEqual(["shell-2"]);
     expect(matches("?fabric=dcf")).toEqual(["shell-3"]);
     expect(matches("?fabric=ultra&volume=0-19")).toEqual([]);
   });
