@@ -139,8 +139,8 @@ variants:
     frame_sheet: null
     bottle_pockets:
       value:
-        count: 1
-        kind: external
+        count: 2
+        kind: external_and_internal
       basis: page
       source: daybreaker-2-veganderlust
       read: '2026-12-17'
@@ -202,6 +202,10 @@ variants:
       for X42: the overview on Able Carry's Black and Olive Green pages says "660g (718g for X42)" (read 16 and 17 Dec
       2026); Pack Hacker's review gives 718 g (1.58 lb) for X42; Veganderlust's review gives 718 g (1.58 lb) for X-Pac.
       Kept at 720 g until Able Carry settles the conflict.
+    bottle_pockets: >-
+      The Olive Green page's text names the internal bottle pocket. Its first photo (Daybreaker2_X-Pac_OliveGreen02) shows
+      an open-top pocket on one side. Veganderlust's review of the VX21 calls the matching pocket a water bottle pocket.
+      Able Carry's page read 18 Dec 2026, the review 17 Dec 2026; no review of an X42 bag was found.
   checks:
   - date: '2026-12-16'
     source: able-carry-daybreaker-2-x-pac-olive-green
@@ -234,12 +238,12 @@ variants:
     frame_sheet: null
     bottle_pockets:
       value:
-        count: 1
-        kind: external
+        count: 2
+        kind: external_and_internal
       basis: page
-      source: daybreaker-2-veganderlust
-      read: '2026-12-17'
-      quote: Besides the external water bottle pocket, there’s another one inside.
+      source: able-carry-daybreaker-2-x-pac-olive-green
+      read: '2026-12-18'
+      quote: adds a full length zip, an internal bottle pocket, internal and back cushions
     hidden_pocket: null
     luggage_pass_through: null
 features:
