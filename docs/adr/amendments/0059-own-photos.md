@@ -9,10 +9,12 @@ The files stay in the private repository.
 
 Upload publishes the files. Before upload the owner approves one list in the private pull request
 showing each picture, its bag and version, final alt text and caption, and the four files with full
-SHA-256 hashes. Immediately before upload check that `carry-journal/` holds exactly those files.
+SHA-256 hashes. Immediately before upload check that `carry-journal/` holds exactly
+those files and the ones approved earlier.
 Verify the hashes of the served files against that list. The public content pull request must match
 the same list and only the owner may merge it.
 
 Remove every use of a withdrawn photo from public `main` and the live site before deleting the files
-from the photo host. ADR-0059 still allows immediate removal if permission is withdrawn in an emergency.
+from the photo host. The emergency exception in ADR-0059 also
+covers an urgent removal of the owner's photo.
 Copies others have saved may remain.
