@@ -185,3 +185,26 @@ it("keeps one history entry while open and hands focus to the last photo viewed,
   expect(document.activeElement).toBe(links[1]);
   expect(scroll, "the photo that was opened leaves the page still").not.toHaveBeenCalled();
 });
+
+it("marks a viewer opened by tap until a key is pressed, so Safari draws no keyboard outline", () => {
+  document.body.innerHTML =
+    '<h1>Example</h1><div class="draw"><a data-viewer href="/front.svg"><img alt="Front" src="/front.svg"></a></div>';
+  vi.spyOn(HTMLDialogElement.prototype, "showModal").mockImplementation(function (this: HTMLDialogElement) {
+    this.open = true;
+  });
+  vi.spyOn(HTMLElement.prototype, "scrollIntoView").mockImplementation(() => {});
+  vi.spyOn(HTMLElement.prototype, "checkVisibility").mockReturnValue(true);
+  vi.spyOn(window.history, "back").mockImplementation(() => {});
+  initViewer(document);
+  const link = document.querySelector("a[data-viewer]") as HTMLAnchorElement;
+  const press = (detail: number) =>
+    link.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail }));
+  const root = document.documentElement;
+  press(1);
+  expect(root.hasAttribute("data-tapped")).toBe(true);
+  document.querySelector("dialog")?.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true }));
+  expect(root.hasAttribute("data-tapped")).toBe(false);
+  window.dispatchEvent(new PopStateEvent("popstate"));
+  press(0);
+  expect(root.hasAttribute("data-tapped"), "Enter on a photo keeps the outline").toBe(false);
+});

@@ -318,6 +318,9 @@
 .viewer ul:focus-visible {
   outline-offset: -3px;
 }
+[data-tapped] :is(.viewer ul, [data-viewer]):focus-visible {
+  outline: 0;
+}
 .viewer li {
   flex: 0 0 100%;
   scroll-snap-align: start;
