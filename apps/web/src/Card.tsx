@@ -141,7 +141,7 @@ export function cardHrefs(model: PublicModel): string[] {
   const hrefs = lines.flatMap((l) => l.sources.flatMap((s) => [s.url, archivedCopyOf(l.sources, s.url)]));
   if (model.pitch) hrefs.push(model.pitch.source.url, model.pitch.source.archived);
   for (const b of modelSummary(model).versions) {
-    hrefs.push(b.productUrl ?? undefined);
+    hrefs.push(b.productUrl ?? undefined, b.discontinued?.archived);
     const facts = specFacts(b);
     const shown = [b.weightSource, b.dimensionsMm && b.dimensionsSource, ...facts.opening.sources];
     const extras = [
@@ -1264,8 +1264,21 @@ function CardHead(props: { model: PublicModel; bag?: boolean }) {
       <CardHeading model={model} bag={props.bag ?? false} />
       <For each={builds}>
         {(build, i) => (
-          <Show when={build.listPrice || build.productUrl}>
+          <Show when={build.listPrice || build.productUrl || build.discontinued}>
             <div class="buy" data-bp={pane(multi, i())}>
+              <Show when={build.discontinued}>
+                {(offer) => (
+                  <>
+                    <span>Discontinued</span>
+                    <Show when={props.bag}>
+                      <span>Last seen for sale {formatDate(offer().lastSeen)}</span>
+                    </Show>
+                    <ExtLink href={offer().archived} name={`Archived product page: ${subjectOf(build)}`}>
+                      Archived product page
+                    </ExtLink>
+                  </>
+                )}
+              </Show>
               <Show when={build.listPrice}>
                 {(price) => (
                   <span>

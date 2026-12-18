@@ -73,7 +73,7 @@ const modelFile = z.object({
       z.object({
         id: idSchema,
         name: z.string(),
-        record: z.literal("comparison").optional(),
+        record: z.enum(["full", "comparison"]).optional(),
         fabric: z.object({ shell: z.array(idSchema) }).optional(),
         volume_l: z.number().nullable().optional(),
         weight_g: z.number().nullable().optional(),

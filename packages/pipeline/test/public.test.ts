@@ -3672,3 +3672,25 @@ it("exports permitted canonical photos with version labels, caption and credit o
   data.model.photos = [{ ...photo, caption: "Synthetic pack", versions: ["example-pack-30l-light"] }];
   expect(run().models[0]?.photos?.[0]?.tile_label).toBe("");
 });
+
+it.each(["", "  record: full\n"])(
+  "uses the offer's UTC capture day and suppresses even leftover shop fields (%s)",
+  (record) => {
+    const archived = "https://web.archive.org/web/20230924230000/https://example.com/pack";
+    const sources = SOURCES.replace("https://maker.example.com/campaign", archived);
+    const text = MODEL.replaceAll(
+      / {2}short_name: (Light|Heavy)/g,
+      `${record}  discontinued: true\n  page: example-campaign\n  short_name: $1`,
+    );
+    const catalogue = publicExportFrom(input({ sources }, [text]));
+    for (const models of [catalogue.models, catalogue.listing]) {
+      expect(models[0]?.builds[0]).toMatchObject({
+        discontinued: { lastSeen: "2023-09-24", archived },
+        listPrice: null,
+        productUrl: null,
+        priceSource: null,
+      });
+    }
+    expect(catalogue.section.priceRanges).toEqual([]);
+  },
+);

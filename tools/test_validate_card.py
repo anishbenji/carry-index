@@ -70,6 +70,42 @@ class ValidatorCardTest(unittest.TestCase):
             doc['synthetic-own'] = {'kind': 'own', 'publisher': 'Synthetic'}
         self.edit_yaml(SOURCES, add)
 
+    def test_discontinued_offer(self):
+        replay = 'https://web.archive.org/web/20230924230000/https://example.com/pack'
+        for case, message in [
+                ('omitted', None), ('full', None), ('comparison', 'comparison builds cannot be discontinued'),
+                ('mixed', 'cannot mix current and discontinued'), ('live', 'Wayback'), ('review', 'maker-page'),
+                ('price', 'no price'), ('link', 'no link'), ('check', 'price check'),
+                ('missing-link', 'no link out'), ('missing-price', 'missing launch-critical field price')]:
+            with self.subTest(case=case):
+                self.reset()
+                def change(doc):
+                    v, other = doc['variants']
+                    if case.startswith('missing-'):
+                        del v[case[8:]]
+                        return
+                    v.update(discontinued=True, page='former-offer')
+                    if case == 'full':
+                        v['record'] = 'full'
+                    if case == 'comparison':
+                        other['discontinued'] = True
+                    if case == 'mixed':
+                        other['record'] = 'full'
+                    if case != 'link':
+                        del v['link']
+                    if case != 'price':
+                        del v['price']
+                    if case != 'check':
+                        v['checks'][0]['fields'].remove('price')
+                self.edit_yaml(EVERGOODS, change)
+                source = {'publisher': 'Example', 'kind': {'review': 'review', 'full': 'retailer'}.get(case, 'maker-page'),
+                          'url': 'https://example.com/pack' if case == 'live' else replay}
+                self.edit_yaml(SOURCES, lambda doc: doc.update({'former-offer': source}))
+                result = self.run_validator()
+                self.assertEqual(result.returncode, int(message is not None), result.stdout + result.stderr)
+                if message:
+                    self.assertIn(message, result.stdout + result.stderr)
+
     def test_catalogue_as_committed_passes(self):
         result = self.run_validator()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

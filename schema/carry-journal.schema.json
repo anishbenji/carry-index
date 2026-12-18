@@ -1170,6 +1170,9 @@
           "$ref": "#/$defs/id",
           "description": "Source id of this variant's own product page."
         },
+        "discontinued": {
+          "const": true
+        },
         "fabric": {
           "type": "object",
           "required": [

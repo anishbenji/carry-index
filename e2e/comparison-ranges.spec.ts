@@ -83,3 +83,35 @@ test("the comparison table keeps the deciding grams in lowercase on a wide scree
   await expect(note).toBeVisible();
   await expect(note).toHaveCSS("text-transform", "none");
 });
+
+test("a discontinued model keeps its comparison row with no sortable price", async ({ page }) => {
+  const [current, old] = CATALOGUE.models as [PublicModel, PublicModel];
+  const discontinued = {
+    lastSeen: "2023-09-24",
+    archived: "https://web.archive.org/web/20230924230000/https://example.com/pack",
+  };
+  const builds = old.builds.map((build) => ({
+    ...build,
+    discontinued,
+    productUrl: null,
+    priceSource: null,
+    listPrice: null,
+  }));
+  await comparisonFixture(page, "/backpacks", [current, { ...old, builds }]);
+  await gotoReady(page, "/backpacks");
+  const rows = page.locator("#table tbody tr[data-model]");
+  await expect(rows).toHaveCount(2);
+  const price = page.locator(`#table tr[data-model="${old.slug}"] .price-cell`);
+  await expect(price).toHaveText("Discontinued");
+  expect(await price.getAttribute("data-sort-value")).toBeFalsy();
+  const sort = page.locator('#table th[data-sort-key="price"] button');
+  for (const direction of ["ascending", "descending"]) {
+    await sort.press("Enter");
+    await expect(page.locator('#table th[data-sort-key="price"]')).toHaveAttribute("aria-sort", direction);
+    await expect(rows.last()).toHaveAttribute("data-model", old.slug);
+  }
+  await page.locator("[data-facets-open]").click();
+  await page.getByRole("button", { name: /^Structured \(/ }).click();
+  await expect(page.locator("#table tbody tr[data-model]:not([hidden])")).toHaveCount(1);
+  await expect(price).toHaveText("Discontinued");
+});
