@@ -68,6 +68,7 @@ model:
 variants:
 - id: travel-pack-4-ultra-35l
   name: Travel Pack 4 Ultra 35L
+  short_name: Ultra
   page: aer-travel-pack-4-ultra-35l
   link:
     url: https://aersf.com/products/travel-pack-4-ultra-35l
@@ -104,6 +105,11 @@ variants:
     made_in: Rushfaster lists China for this Ultra build.
     release: Not recorded. Aer's page prints no release, limited or pre-order wording.
   checks:
+  - date: '2026-12-19'
+    source: aer-travel-pack-4-ultra-35l
+    basis: page
+    method: Maker product page, price and stock read again
+    fields: [price]
   - date: '2026-12-08'
     source: rushfaster-aer-travel-pack-4-ultra-35l
     basis: page
@@ -221,6 +227,204 @@ variants:
       source: aer-travel-pack-4-ultra-35l
       read: '2026-12-07'
       quote: Luggage handle pass-through
+- id: travel-pack-4-35l
+  name: Travel Pack 4 35L
+  short_name: CORDURA
+  page: aer-travel-pack-4-35l
+  link:
+    url: https://aersf.com/products/travel-pack-4-35l
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+      - cordura-1680d-ballistic-nylon
+    shell_as_written: 1680D CORDURA® ballistic nylon
+    lining: Lightweight bluesign-approved nylon ripstop
+  volume_l: 35
+  weight_g: 1770
+  dims_cm:
+    h: 54.5
+    w: 34
+    d: 23
+  as_written:
+    weight: 3.9 lb (US), 1.77 kg (UK)
+  price:
+    amount: 259
+    currency: USD
+    seller: aer
+  colourways:
+    - name: Black
+    - name: Navy
+    - name: Olive
+  made_in: China
+  checks:
+    - date: '2026-12-19'
+      source: aer-travel-pack-4-35l
+      basis: page
+      method: Maker product page, price and stock read again
+      fields: [price]
+    - date: '2026-12-16'
+      source: aer-travel-pack-4-35l-uk
+      basis: page
+      method: Aer UK metric specification
+      fields: [weight_g]
+    - date: '2026-12-16'
+      source: aer-travel-pack-4-35l
+      basis: page
+      method: Maker product page
+      fields:
+        - name
+        - volume_l
+        - weight_g
+        - dims_cm
+        - fabric.shell
+        - fabric.lining
+        - colourways
+        - price
+    - date: '2026-12-16'
+      source: rushfaster-aer-travel-pack-4-35l
+      basis: page
+      method: Retailer product specification
+      fields:
+        - made_in
+  units:
+    weight:
+      metric:
+        g: 1770
+        from: maker
+      imperial:
+        lb: 3.9
+        from: maker
+    dims:
+      metric:
+        cm:
+          - 54.5
+          - 34
+          - 23
+        from: maker
+      imperial:
+        in:
+          - 21.5
+          - 13.5
+          - 9
+        from: maker
+  card:
+    opens:
+      value: clamshell_flat
+      words: Lay-flat main compartment
+      basis: ours
+      decided: '2026-12-16'
+      looked_at:
+        - aer-travel-pack-4-35l
+        - aer-travel-pack-4-ultra-35l
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+- id: travel-pack-4-x-pac-35l
+  name: Travel Pack 4 X-Pac 35L
+  short_name: X-Pac
+  page: aer-travel-pack-4-x-pac-35l
+  link:
+    url: https://aersf.com/products/travel-pack-4-x-pac-35l
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+      - x-pac-vx42
+    shell_as_written: VX-42 X-Pac™
+    lining: bluesign-approved nylon ripstop
+  volume_l: 35
+  weight_g: 1700
+  dims_cm:
+    h: 54.5
+    w: 34
+    d: 23
+  as_written:
+    weight: 3.75 lb (US), 1.7 kg (UK)
+  price:
+    amount: 289
+    currency: USD
+    seller: aer
+  colourways:
+    - name: X-Pac
+  made_in: China
+  checks:
+    - date: '2026-12-19'
+      source: aer-travel-pack-4-x-pac-35l
+      basis: page
+      method: Maker product page, price and stock read again
+      fields: [price]
+    - date: '2026-12-16'
+      source: aer-travel-pack-4-x-pac-35l-uk
+      basis: page
+      method: Aer UK metric specification
+      fields: [weight_g]
+    - date: '2026-12-16'
+      source: aer-travel-pack-4-x-pac-35l
+      basis: page
+      method: Maker product page
+      fields:
+        - name
+        - volume_l
+        - weight_g
+        - dims_cm
+        - fabric.shell
+        - fabric.lining
+        - colourways
+        - price
+    - date: '2026-12-16'
+      source: rushfaster-aer-travel-pack-4-x-pac-35l
+      basis: page
+      method: Retailer product specification
+      fields:
+        - made_in
+  units:
+    weight:
+      metric:
+        g: 1700
+        from: maker
+      imperial:
+        lb: 3.75
+        from: maker
+    dims:
+      metric:
+        cm:
+          - 54.5
+          - 34
+          - 23
+        from: maker
+      imperial:
+        in:
+          - 21.5
+          - 13.5
+          - 9
+        from: maker
+  card:
+    opens:
+      value: clamshell_flat
+      words: Lay-flat main compartment
+      basis: ours
+      decided: '2026-12-16'
+      looked_at:
+        - aer-travel-pack-4-x-pac-35l
+        - aer-travel-pack-4-ultra-35l
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
 features:
 - id: tp435-feat-2
   text: 'Quick-access front and top pockets.'
@@ -266,10 +470,13 @@ claims:
   status: approved
   source_notes:
   - source: pack-hacker-travel-pack-4-35l
+    version: Ultra version
     about: same build; pre-production sample, two weeks of use; affiliate links
   - source: created-by-today-hey-video-aer-travel-pack-4-ultra-35l
+    version: Ultra version
     about: same build; three weeks of travel; affiliate links
   - source: aer-travel-pack-4-ultra-35l
+    version: Ultra version
     about: same build; owner reviews on Aer's own page, counted once
   evidence:
     status: supported
@@ -294,10 +501,13 @@ claims:
   status: approved
   source_notes:
   - source: pack-hacker-travel-pack-4-35l
+    version: Ultra version
     about: same build; pre-production sample, two weeks of use; affiliate links
   - source: created-by-today-hey-video-aer-travel-pack-4-ultra-35l
+    version: Ultra version
     about: same build; three weeks of travel; affiliate links
   - source: aer-travel-pack-4-ultra-35l
+    version: Ultra version
     about: same build; owner reviews on Aer's own page, counted once
   evidence:
     status: supported
@@ -321,8 +531,10 @@ claims:
   status: approved
   source_notes:
   - source: pack-hacker-travel-pack-4-35l
+    version: Ultra version
     about: same build; pre-production sample, two weeks of use; affiliate links
   - source: created-by-today-hey-video-aer-travel-pack-4-ultra-35l
+    version: Ultra version
     about: same build; three weeks of travel; affiliate links
   evidence:
     status: supported
@@ -345,6 +557,7 @@ claims:
   status: draft
   source_notes:
   - source: aer-travel-pack-4-ultra-35l
+    version: Ultra version
     about: same build; owner reviews on Aer's own page, counted once
   evidence:
     status: supported
@@ -367,6 +580,7 @@ claims:
   status: draft
   source_notes:
   - source: pack-hacker-travel-pack-4-35l
+    version: Ultra version
     about: same build; pre-production sample, two weeks of use; affiliate links
   evidence:
     status: supported
@@ -389,6 +603,7 @@ claims:
   status: approved
   source_notes:
   - source: pack-hacker-travel-pack-4-35l
+    version: Ultra version
     about: same build; pre-production sample, two weeks of use; affiliate links
   evidence:
     status: supported
@@ -411,6 +626,7 @@ claims:
   status: approved
   source_notes:
   - source: aer-travel-pack-4-ultra-35l
+    version: Ultra version
     about: same build; owner reviews on Aer's own page, counted once
   evidence:
     status: supported
@@ -433,6 +649,7 @@ claims:
   status: draft
   source_notes:
   - source: pack-hacker-travel-pack-4-35l
+    version: Ultra version
     about: same build; pre-production sample, two weeks of use; affiliate links
   about: fabric.shell
   evidence:

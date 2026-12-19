@@ -2069,15 +2069,19 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
     versions: ["able-carry-daybreaker-2-x-pac-vx21", "able-carry-daybreaker-2-x-pac-x42"],
   },
   "able-carry/able-carry-max-edc": { versions: ["able-carry-max-edc-x-pac-vx21"] },
-  "aer/aer-city-pack-2": { versions: ["city-pack-2-ultra"] },
+  "aer/aer-city-pack-2": { versions: ["city-pack-2", "city-pack-2-ultra", "city-pack-2-x-pac"] },
   "aer/aer-city-pack-pro-2-20l": { versions: ["city-pack-pro-2-ultra-20l"] },
   "aer/aer-city-pack-pro-2-24l": {
     versions: ["city-pack-pro-2-ultra-24l"],
     comparison: "city-pack-pro-2-24l",
   },
   "aer/aer-day-sling-4-max": { versions: ["aer-day-sling-4-max-ultra-400x"] },
-  "aer/aer-travel-pack-4-28l": { versions: ["travel-pack-4-ultra-28l"], comparison: "travel-pack-4-28l" },
-  "aer/aer-travel-pack-4-35l": { versions: ["travel-pack-4-ultra-35l"] },
+  "aer/aer-travel-pack-4-28l": {
+    versions: ["travel-pack-4-28l", "travel-pack-4-ultra-28l", "travel-pack-4-x-pac-28l"],
+  },
+  "aer/aer-travel-pack-4-35l": {
+    versions: ["travel-pack-4-35l", "travel-pack-4-ultra-35l", "travel-pack-4-x-pac-35l"],
+  },
   "alpaka/alpaka-momentum-backpack": { versions: ["momentum-backpack"] },
   "alpaka/alpaka-momentum-duffel": { versions: ["momentum-duffel"] },
   "alpaka/alpaka-momentum-sling": { versions: ["momentum-sling"] },

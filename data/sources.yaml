@@ -18,7 +18,7 @@ aer-travel-pack-4-ultra-28l:
   kind: maker-page
   publisher: Aer
   archived: null
-  last_ok: '2026-12-10'
+  last_ok: '2026-12-19'
 ula-ultra-cicada:
   url: https://www.ula-equipment.com/product/ultra-cicada/
   kind: maker-page
@@ -253,15 +253,15 @@ aer-travel-pack-4-28l:
   published: null
   relays_maker_info: true
   archived: null
-  last_ok: '2026-11-13'
-  opened_by: Search subagent, page opened through WebFetch on 13 Nov 2026
+  last_ok: '2026-12-19'
+  opened_by: Product page review, 16 Dec 2026
 aer-travel-pack-4-ultra-35l:
   url: https://aersf.com/products/travel-pack-4-ultra-35l
   kind: maker-page
   publisher: Aer
   title: Travel Pack 4 Ultra 35L
   archived: null
-  last_ok: '2026-12-10'
+  last_ok: '2026-12-19'
   opened_by: Claude through Firecrawl (live scrape) on 7 Dec 2026; first read on 17 Nov 2026 by a research subagent and Claude, with the owner reviews
 rushfaster-aer-travel-pack-4-ultra-35l:
   url: https://rushfaster.com.au/products/aer-travel-pack-4-ultra-35l
@@ -306,8 +306,8 @@ rushfaster-aer-travel-pack-4-xpac-28l:
   published: null
   relays_maker_info: true
   archived: null
-  last_ok: '2026-11-13'
-  opened_by: Search subagent, page opened through WebFetch on 13 Nov 2026
+  last_ok: '2026-12-16'
+  opened_by: Product page review, 16 Dec 2026
 pack-hacker-travel-pack-4-28l:
   url: https://www.packhacker.com/travel-gear/aer/travel-pack-4-28l/
   kind: review
@@ -1436,7 +1436,7 @@ aer-city-pack-2-ultra:
   publisher: Aer
   title: City Pack 2 Ultra
   archived: null
-  last_ok: '2026-12-10'
+  last_ok: '2026-12-19'
   opened_by: Claude through Firecrawl (live scrape) on 7 and 8 Dec 2026; first read on 17 Nov 2026 by a research subagent and Claude, with the owner reviews
 rococo-aer-city-pack-2-ultra:
   url: https://roco2web.com/products/21168
@@ -2012,6 +2012,66 @@ tortuga-superlite-hip-belt:
   archived: null
   last_ok: '2026-12-10'
   opened_by: Public accessory product page read on 10 Dec 2026
+rushfaster-aer-city-pack-2:
+  url: https://rushfaster.com.au/products/aer-city-pack-2
+  kind: retailer
+  publisher: Rushfaster
+  archived: null
+  last_ok: '2026-12-16'
+aer-city-pack-2:
+  url: https://aersf.com/products/city-pack-2
+  kind: maker-page
+  publisher: Aer
+  archived: null
+  last_ok: '2026-12-19'
+rushfaster-aer-city-pack-2-x-pac:
+  url: https://rushfaster.com.au/products/aer-city-pack-2-x-pac
+  kind: retailer
+  publisher: Rushfaster
+  archived: null
+  last_ok: '2026-12-16'
+aer-city-pack-2-x-pac:
+  url: https://aersf.com/products/city-pack-2-x-pac
+  kind: maker-page
+  publisher: Aer
+  archived: null
+  last_ok: '2026-12-19'
+rushfaster-aer-travel-pack-4-28l:
+  url: https://rushfaster.com.au/products/aer-travel-pack-4-28l
+  kind: retailer
+  publisher: Rushfaster
+  archived: null
+  last_ok: '2026-12-16'
+aer-travel-pack-4-x-pac-28l:
+  url: https://aersf.com/products/travel-pack-4-x-pac-28l
+  kind: maker-page
+  publisher: Aer
+  archived: null
+  last_ok: '2026-12-19'
+rushfaster-aer-travel-pack-4-35l:
+  url: https://rushfaster.com.au/products/aer-travel-pack-4-35l
+  kind: retailer
+  publisher: Rushfaster
+  archived: null
+  last_ok: '2026-12-16'
+aer-travel-pack-4-35l:
+  url: https://aersf.com/products/travel-pack-4-35l
+  kind: maker-page
+  publisher: Aer
+  archived: null
+  last_ok: '2026-12-19'
+rushfaster-aer-travel-pack-4-x-pac-35l:
+  url: https://rushfaster.com.au/products/aer-travel-pack-4-xpac-35l
+  kind: retailer
+  publisher: Rushfaster
+  archived: null
+  last_ok: '2026-12-16'
+aer-travel-pack-4-x-pac-35l:
+  url: https://aersf.com/products/travel-pack-4-x-pac-35l
+  kind: maker-page
+  publisher: Aer
+  archived: null
+  last_ok: '2026-12-19'
 halley-stevensons-p400-alchemy:
   url: https://halleystevensons.co.uk/products/original/p400-alchemy/
   kind: maker-page
@@ -2040,6 +2100,42 @@ ctactical-ct21-plus-waxed-canvas:
   url: https://ctactical.com/products/ct21-plus-waxed-canvas
   kind: maker-page
   publisher: CTactical
+  archived: null
+  last_ok: '2026-12-16'
+aer-city-pack-2-uk:
+  url: https://aersf.co.uk/products/city-pack-2
+  kind: maker-page
+  publisher: Aer
+  archived: null
+  last_ok: '2026-12-16'
+aer-city-pack-2-x-pac-uk:
+  url: https://aersf.co.uk/products/city-pack-2-x-pac
+  kind: maker-page
+  publisher: Aer
+  archived: null
+  last_ok: '2026-12-16'
+aer-travel-pack-4-28l-uk:
+  url: https://aersf.co.uk/products/travel-pack-4-28l
+  kind: maker-page
+  publisher: Aer
+  archived: null
+  last_ok: '2026-12-16'
+aer-travel-pack-4-x-pac-28l-uk:
+  url: https://aersf.co.uk/products/travel-pack-4-x-pac-28l
+  kind: maker-page
+  publisher: Aer
+  archived: null
+  last_ok: '2026-12-16'
+aer-travel-pack-4-35l-uk:
+  url: https://aersf.co.uk/products/travel-pack-4-35l
+  kind: maker-page
+  publisher: Aer
+  archived: null
+  last_ok: '2026-12-16'
+aer-travel-pack-4-x-pac-35l-uk:
+  url: https://aersf.co.uk/products/travel-pack-4-x-pac-35l
+  kind: maker-page
+  publisher: Aer
   archived: null
   last_ok: '2026-12-16'
 evergoods-civic-travel-bag-waxed-canvas:
@@ -2669,3 +2765,9 @@ scarters-terminal-backpack-t2-sage:
   publisher: Scarters
   archived: null
   last_ok: '2026-12-19'
+x-pac-vx42-fabric:
+  url: https://www.x-pac.com/product/vx42/
+  kind: maker-page
+  publisher: Dimension-Polyant
+  archived: null
+  last_ok: '2026-12-16'

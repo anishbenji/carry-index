@@ -80,6 +80,7 @@ model:
 variants:
 - id: city-pack-2-ultra
   name: City Pack 2 Ultra
+  short_name: Ultra
   page: aer-city-pack-2-ultra
   link:
     url: https://aersf.com/products/city-pack-2-ultra
@@ -130,6 +131,11 @@ variants:
       Reviewers describe a zip that runs about two-thirds to three-quarters of the way down the main compartment
       (cp2-note-1).
   checks:
+  - date: '2026-12-19'
+    source: aer-city-pack-2-ultra
+    basis: page
+    method: Maker product page, price and stock read again
+    fields: [price]
   - date: '2026-12-08'
     source: rococo-aer-city-pack-2-ultra
     basis: page
@@ -230,6 +236,204 @@ variants:
       source: aer-city-pack-2-ultra
       read: '2026-12-07'
       quote: Luggage handle pass-through
+- id: city-pack-2
+  name: City Pack 2
+  short_name: CORDURA
+  page: aer-city-pack-2
+  link:
+    url: https://aersf.com/products/city-pack-2
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+      - cordura-1680d-ballistic-nylon
+    shell_as_written: 1680D CORDURA® ballistic nylon
+    lining: Lightweight bluesign-approved nylon ripstop
+  volume_l: 16
+  weight_g: 1100
+  dims_cm:
+    h: 46
+    w: 30
+    d: 14
+  as_written:
+    weight: 2.45 lb (US), 1.1 kg (UK)
+  price:
+    amount: 149
+    currency: USD
+    seller: aer
+  colourways:
+    - name: Black
+    - name: Navy
+    - name: Olive
+  made_in: China
+  checks:
+    - date: '2026-12-19'
+      source: aer-city-pack-2
+      basis: page
+      method: Maker product page, price and stock read again
+      fields: [price]
+    - date: '2026-12-16'
+      source: aer-city-pack-2-uk
+      basis: page
+      method: Aer UK metric specification
+      fields: [weight_g]
+    - date: '2026-12-16'
+      source: aer-city-pack-2
+      basis: page
+      method: Maker product page
+      fields:
+        - name
+        - volume_l
+        - weight_g
+        - dims_cm
+        - fabric.shell
+        - fabric.lining
+        - colourways
+        - price
+    - date: '2026-12-16'
+      source: rushfaster-aer-city-pack-2
+      basis: page
+      method: Retailer product specification
+      fields:
+        - made_in
+  units:
+    weight:
+      metric:
+        g: 1100
+        from: maker
+      imperial:
+        lb: 2.45
+        from: maker
+    dims:
+      metric:
+        cm:
+          - 46
+          - 30
+          - 14
+        from: maker
+      imperial:
+        in:
+          - 18
+          - 12
+          - 5.5
+        from: maker
+  card:
+    opens:
+      value: clamshell_partial
+      words: Partial clamshell zip
+      basis: ours
+      decided: '2026-12-16'
+      looked_at:
+        - aer-city-pack-2
+        - aer-city-pack-2-ultra
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+- id: city-pack-2-x-pac
+  name: City Pack 2 X-Pac
+  short_name: X-Pac
+  page: aer-city-pack-2-x-pac
+  link:
+    url: https://aersf.com/products/city-pack-2-x-pac
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+      - x-pac-vx42
+    shell_as_written: VX-42 X-Pac™
+    lining: High-visibility bluesign-approved nylon ripstop
+  volume_l: 16
+  weight_g: 1000
+  dims_cm:
+    h: 46
+    w: 30
+    d: 14
+  as_written:
+    weight: 2.28 lb (US), 1 kg (UK)
+  price:
+    amount: 179
+    currency: USD
+    seller: aer
+  colourways:
+    - name: X-Pac
+  made_in: China
+  checks:
+    - date: '2026-12-19'
+      source: aer-city-pack-2-x-pac
+      basis: page
+      method: Maker product page, price and stock read again
+      fields: [price]
+    - date: '2026-12-16'
+      source: aer-city-pack-2-x-pac-uk
+      basis: page
+      method: Aer UK metric specification
+      fields: [weight_g]
+    - date: '2026-12-16'
+      source: aer-city-pack-2-x-pac
+      basis: page
+      method: Maker product page
+      fields:
+        - name
+        - volume_l
+        - weight_g
+        - dims_cm
+        - fabric.shell
+        - fabric.lining
+        - colourways
+        - price
+    - date: '2026-12-16'
+      source: rushfaster-aer-city-pack-2-x-pac
+      basis: page
+      method: Retailer product specification
+      fields:
+        - made_in
+  units:
+    weight:
+      metric:
+        g: 1000
+        from: maker
+      imperial:
+        lb: 2.20
+        from: converted
+    dims:
+      metric:
+        cm:
+          - 46
+          - 30
+          - 14
+        from: maker
+      imperial:
+        in:
+          - 18
+          - 12
+          - 5.5
+        from: maker
+  card:
+    opens:
+      value: clamshell_partial
+      words: Partial clamshell zip
+      basis: ours
+      decided: '2026-12-16'
+      looked_at:
+        - aer-city-pack-2-x-pac
+        - aer-city-pack-2-ultra
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
 features:
 - id: cp2-feat-1
   text: A padded, suspended laptop pocket with a soft lining.
@@ -275,10 +479,13 @@ claims:
   status: draft
   source_notes:
   - source: julia-caban-video-aer-city-pack-2-ultra
+    version: Ultra version
     about: same build; bought by the reviewer; affiliate links
   - source: rakuten-aer-city-pack-2-ultra-reviews
+    version: Ultra version
     about: same build; buyer reviews on a Japanese retailer's page, counted once
   - source: aer-city-pack-2-ultra
+    version: Ultra version
     about: same build; owner reviews on Aer's own page, counted once
   evidence:
     status: supported
@@ -302,8 +509,10 @@ claims:
   status: approved
   source_notes:
   - source: nitpacker-video-aer-city-pack-2-ultra
+    version: Ultra version
     about: same build; does not say how the bag was obtained
   - source: aer-city-pack-2-ultra
+    version: Ultra version
     about: same build; owner reviews on Aer's own page, counted once
   evidence:
     status: supported
@@ -327,8 +536,10 @@ claims:
   status: approved
   source_notes:
   - source: nitpacker-video-aer-city-pack-2-ultra
+    version: Ultra version
     about: same build; does not say how the bag was obtained
   - source: rakuten-aer-city-pack-2-ultra-reviews
+    version: Ultra version
     about: same build; buyer reviews on a Japanese retailer's page, counted once
   evidence:
     status: supported
@@ -352,6 +563,7 @@ claims:
   status: approved
   source_notes:
   - source: nitpacker-video-aer-city-pack-2-ultra
+    version: Ultra version
     about: same build; does not say how the bag was obtained
   - source: nomads-nation-aer-city-pack-2-review
     version: 1680D CORDURA version
@@ -379,6 +591,7 @@ claims:
   status: approved
   source_notes:
   - source: nitpacker-video-aer-city-pack-2-ultra
+    version: Ultra version
     about: same build; does not say how the bag was obtained
   evidence:
     status: supported
@@ -401,6 +614,7 @@ claims:
   status: approved
   source_notes:
   - source: nitpacker-video-aer-city-pack-2-ultra
+    version: Ultra version
     about: same build; does not say how the bag was obtained
   evidence:
     status: supported
@@ -425,6 +639,7 @@ claims:
   status: approved
   source_notes:
   - source: nitpacker-video-aer-city-pack-2-ultra
+    version: Ultra version
     about: same build; does not say how the bag was obtained
   - source: pack-hacker-city-pack-2
     version: 1680D CORDURA version
@@ -457,8 +672,10 @@ claims:
   status: approved
   source_notes:
   - source: nitpacker-video-aer-city-pack-2-ultra
+    version: Ultra version
     about: same build; does not say how the bag was obtained
   - source: rakuten-aer-city-pack-2-ultra-reviews
+    version: Ultra version
     about: same build; buyer reviews on a Japanese retailer's page, counted once
   about: fabric.shell
   evidence:
