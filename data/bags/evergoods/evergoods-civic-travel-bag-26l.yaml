@@ -618,7 +618,6 @@ variants:
   laptop:
     max_in: 16
     type: padded, suspended pocket
-  opening: Panel-load clamshell
   price:
     amount: 389
     currency: USD
@@ -630,7 +629,7 @@ variants:
       source: evergoods-civic-travel-bag-26l-waxed-canvas
       basis: page
       method: Maker product page, its features and gallery read for this version
-      fields: [laptop, opening, price]
+      fields: [laptop, price]
     - date: '2026-12-16'
       source: evergoods-backpacks
       basis: page
