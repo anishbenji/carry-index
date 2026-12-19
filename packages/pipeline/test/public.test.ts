@@ -2082,6 +2082,7 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "alpaka/alpaka-pivot-backpack-18l": { versions: ["pivot-backpack-18l"] },
   "alpaka/alpaka-pivot-duffel-28l": { versions: ["pivot-duffel-28l"] },
   "alpaka/alpaka-pivot-tote-28l": { versions: ["pivot-tote-28l"] },
+  "scarters/scarters-terminal-backpack-t2": { versions: ["scarters-terminal-backpack-t2-nylon"] },
   "scarters/scarters-terminal-backpack-v1": { versions: ["scarters-terminal-backpack-v1-nylon-1680d"] },
   "bellroy/carryology-essentials-sling": { versions: ["carryology-essentials-sling-baida-nylon"] },
   "ctactical/ctactical-ct15-lite": { versions: ["ct15-lite-ultra200x"] },

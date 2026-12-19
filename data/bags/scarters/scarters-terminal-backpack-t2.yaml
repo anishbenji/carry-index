@@ -1,0 +1,194 @@
+model:
+  id: scarters-terminal-backpack-t2
+  brand: scarters
+  label: Terminal T2 Backpack
+  family: Terminal
+  category: backpack
+  carry_modes:
+    - backpack_straps
+    - hand
+  use:
+    - edc
+    - travel
+  build_class: structured
+  drawings:
+    - file: drawings/scarters-terminal-backpack-t2/sketch/scarters-terminal-backpack-t2-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: scarters-terminal-backpack-t2-nylon
+      credit: Carry Journal
+      permission: own
+    - file: drawings/scarters-terminal-backpack-t2/sketch/scarters-terminal-backpack-t2-sketch-side.svg
+      kind: drawing
+      view: side
+      shows_variant: scarters-terminal-backpack-t2-nylon
+      credit: Carry Journal
+      permission: own
+    - file: drawings/scarters-terminal-backpack-t2/sketch/scarters-terminal-backpack-t2-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: scarters-terminal-backpack-t2-nylon
+      credit: Carry Journal
+      permission: own
+    - file: drawings/scarters-terminal-backpack-t2/sketch/scarters-terminal-backpack-t2-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: scarters-terminal-backpack-t2-nylon
+      credit: Carry Journal
+      permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: A travel backpack with a flip-open organiser for small accessories.
+    basis: ours
+    decided: '2026-12-19'
+    source: scarters-terminal-backpack-t2-sand
+variants:
+  - id: scarters-terminal-backpack-t2-nylon
+    name: Terminal T2 Backpack
+    page: scarters-terminal-backpack-t2-sand
+    link:
+      url: https://scarters.com/products/terminal-t2-backpack-sand
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - everlast-nylon
+      shell_as_written: Everlast™ Nylon & Mindful™ Microfibre
+    volume_l: 24
+    weight_g: 1300
+    dims_cm:
+      h: 46
+      w: 33
+      d: 18
+    units:
+      weight:
+        metric:
+          g: 1300
+          from: maker
+        imperial:
+          lb: 2.87
+          from: converted
+      dims:
+        metric:
+          cm:
+            - 46
+            - 33
+            - 18
+          from: maker
+        imperial:
+          in:
+            - 18.1
+            - 13
+            - 7.1
+          from: converted
+    laptop:
+      max_in: 15.6
+    price:
+      amount: 15990
+      currency: INR
+      seller: scarters
+    warranty: Up to 24 months.
+    colourways:
+      - name: Deep Blue
+        shell: everlast-nylon
+        page: scarters-terminal-backpack-t2-deep-blue
+      - name: Midnight Black
+        shell: everlast-nylon
+        page: scarters-terminal-backpack-t2-midnight-black
+      - name: Sand
+        shell: everlast-nylon
+        page: scarters-terminal-backpack-t2-sand
+      - name: Sage
+        shell: everlast-nylon
+        page: scarters-terminal-backpack-t2-sage
+    checks:
+      - date: '2026-12-19'
+        source: scarters-terminal-backpack-t2-deep-blue
+        basis: page
+        method: India listing for Deep Blue.
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - colourways
+          - laptop
+          - price
+          - warranty
+      - date: '2026-12-19'
+        source: scarters-terminal-backpack-t2-midnight-black
+        basis: page
+        method: India listing for Midnight Black.
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - colourways
+          - laptop
+          - price
+          - warranty
+      - date: '2026-12-19'
+        source: scarters-terminal-backpack-t2-sand
+        basis: page
+        method: India listing for Sand.
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - colourways
+          - laptop
+          - price
+          - warranty
+      - date: '2026-12-19'
+        source: scarters-terminal-backpack-t2-sage
+        basis: page
+        method: India listing for Sage.
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - colourways
+          - laptop
+          - price
+          - warranty
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket:
+        value: true
+        basis: page
+        source: scarters-terminal-backpack-t2-midnight-black
+        read: '2026-12-19'
+        quote: Hidden security pockets for valuables
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: scarters-terminal-backpack-t2-midnight-black
+        read: '2026-12-19'
+        quote: Suitcase slot
+features:
+  - id: scarters-terminal-backpack-t2-key-card-slot
+    text: A slot in the shoulder strap holds a key card.
+    scope: design
+    sources:
+      - scarters-terminal-backpack-t2-sage
+      - scarters-terminal-backpack-t2-deep-blue
+    applies_to:
+      - scarters-terminal-backpack-t2-nylon
+    status: approved
+claims: []

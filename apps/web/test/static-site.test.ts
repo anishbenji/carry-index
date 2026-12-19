@@ -281,7 +281,6 @@ it("keeps real backpack names clear of other labels and dots and connected to th
   }
   expect(overlappingPairs(backpacks)).toEqual([
     "aer-city-pack-pro-2-24l / matador-24l-adventure-pack",
-    "aer-travel-pack-4-28l / ctactical-ct15-plus",
     "ctactical-ct15-lite / fyro-tenax-22l",
   ]);
 });

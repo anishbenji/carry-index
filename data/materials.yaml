@@ -869,3 +869,20 @@ polyester-840d-recycled:
       fields:
         - name
         - uhmwpe_role
+everlast-nylon:
+  name: Everlast Nylon
+  maker: Scarters
+  family: nylon
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+    - date: '2026-12-19'
+      source: scarters-terminal-backpack-t2-sand
+      basis: page
+      method: Maker listing. The denier and mill are not given. The listing calls the fabric nylon and does not mention UHMWPE, so uhmwpe_role none is our inference.
+      fields:
+        - name
+        - uhmwpe_role
