@@ -1089,7 +1089,8 @@ function modelOf(
     if (names.has(key)) throw new InputError(`${path}: build ${variant.id}: short_name is repeated`);
     names.add(key);
   }
-  const countries = new Set(listedVariants.map((variant) => variant.made_in ?? null));
+  // A version whose country no source states is shown without one, so only known countries can disagree.
+  const countries = new Set(listedVariants.flatMap((variant) => variant.made_in ?? []));
   if (countries.size > 1) throw new InputError(`${path}: made_in differs between listed versions`);
   // Validate comparison builds' cards too if present, so an invalid card never slips past the export unchecked.
   for (const variant of data.variants) {

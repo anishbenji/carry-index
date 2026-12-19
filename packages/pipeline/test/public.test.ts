@@ -498,9 +498,10 @@ describe("version names and origin", () => {
     expect(errorOf(() => exported(one(different)))).toMatch(/made_in/);
   });
 
-  it.each(["", "  made_in: null\n"])("rejects one unknown country among listed versions (%j)", (unknown) => {
+  it.each(["", "  made_in: null\n"])("exports one unknown country beside a known one (%j)", (unknown) => {
     const mixed = MODEL.replace("  short_name: Heavy\n  made_in: Testland\n", `  short_name: Heavy\n${unknown}`);
-    expect(errorOf(() => exported(one(mixed)))).toMatch(/made_in differs between listed versions/);
+    const countries = exported(one(mixed)).models[0]?.builds.map((build) => build.madeIn?.country ?? null);
+    expect(countries).toEqual(["Testland", null]);
   });
 
   it("accepts missing and null countries together when all listed versions have unknown origin", () => {

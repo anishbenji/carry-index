@@ -302,7 +302,7 @@ def main():
                 if short_name in short_names:
                     errors.append(f'{label}: {v["id"]}: short_name is repeated')
                 short_names.add(short_name)
-        countries = {v.get('made_in') for v in listed}
+        countries = {v['made_in'] for v in listed if v.get('made_in')}
         if len(countries) > 1:
             errors.append(f'{label}: made_in differs between listed versions')
         model_tokens[m['id']] = [m['label']] + [v['name'] for v in b['variants']]
