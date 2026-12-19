@@ -852,6 +852,11 @@ describe("publicExportFrom: malformed input stops the build, naming the file and
       /model-0\.yaml.*variants\.0\.price\.currency/,
     ],
     [
+      "a malformed currency before exchange-rate lookup",
+      MODEL.replace("currency: USD", "currency: CJ-CANARY-currency"),
+      /model-0\.yaml.*variants\.0\.price\.currency/,
+    ],
+    [
       "a price in part cents",
       MODEL.replace("amount: 249.99", "amount: 249.999"),
       /model-0\.yaml.*example-pack-30l-light.*price\.amount/,

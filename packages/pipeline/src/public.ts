@@ -178,7 +178,10 @@ const variantShape = z.object({
   discontinued: z.literal(true).optional(),
   card: cardShape.optional(),
   link: z.object({ url: z.string() }).nullable().optional(),
-  price: z.object({ amount: z.number().positive(), currency: z.string() }).nullable().optional(),
+  price: z
+    .object({ amount: z.number().positive(), currency: z.string().regex(/^[A-Z]{3}$/) })
+    .nullable()
+    .optional(),
   dims_cm: z
     .object({ h: z.number().positive(), w: z.number().positive(), d: z.number().positive() })
     .nullable()
