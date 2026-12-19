@@ -1,5 +1,5 @@
 import type { Bag, PublicBuild, PublicCatalogue, PublicClaim, PublicModel, ReferenceRef, SourceRef } from "@cj/schema";
-import { publicCatalogueSchema } from "@cj/schema";
+import { exchangeRatesSchema, publicCatalogueSchema } from "@cj/schema";
 import { z } from "zod";
 import { inputReader } from "../../deploy/src/repo-read.ts";
 import { publicUrl } from "../../schema/src/public-url.ts";
@@ -178,7 +178,10 @@ const variantShape = z.object({
   discontinued: z.literal(true).optional(),
   card: cardShape.optional(),
   link: z.object({ url: z.string() }).nullable().optional(),
-  price: z.object({ amount: z.number().positive(), currency: z.string() }).nullable().optional(),
+  price: z
+    .object({ amount: z.number().positive(), currency: z.string().regex(/^[A-Z]{3}$/) })
+    .nullable()
+    .optional(),
   dims_cm: z
     .object({ h: z.number().positive(), w: z.number().positive(), d: z.number().positive() })
     .nullable()
@@ -291,6 +294,7 @@ export interface Withheld {
 export interface PublicInput extends CatalogueInput {
   section: string;
   sources: string;
+  rates?: string;
   /** The drawing files that exist (`drawings/<set>/sketch/<name>.svg`); a declared drawing not here is left out. */
   drawings: ReadonlySet<string>;
 }
@@ -620,6 +624,7 @@ class Context {
   readonly versionPages = new Set<string>();
   constructor(
     readonly sources: Sources,
+    readonly rates: z.infer<typeof exchangeRatesSchema>,
     readonly withheld: (w: Withheld) => void,
   ) {}
 
@@ -953,6 +958,9 @@ function buildOf(
   if (price !== undefined && !priced) {
     ctx.withheld({ file: file.path, field: `variants[${variant.id}].price`, reason: "no-source" });
   }
+  const rate = price && price.currency !== "USD" ? entryOf(ctx.rates, price.currency) : undefined;
+  if (price && price.currency !== "USD" && !rate)
+    throw new InputError(`${where}: missing exchange rate for ${price.currency}`);
   const measured = sourced("dims_cm", dims !== undefined);
   const { dims_cm: cm, dims_in: inches, weight_with_cord_g: grams } = variant.packed ?? {};
   const strap = variant.shoulder_strap;
@@ -974,7 +982,14 @@ function buildOf(
     ...(variant.short_name === undefined ? {} : { shortName: variant.short_name }),
     ...(discontinued && { discontinued }),
     productUrl: discontinued ? null : (published(variant.link?.url, `${where}: link.url`) ?? null),
-    listPrice: price && priced ? { amount: price.amount, currency: price.currency } : null,
+    listPrice:
+      price && priced
+        ? {
+            amount: price.amount,
+            currency: price.currency,
+            ...(rate && { rate: { perUsd: rate.perUsd, date: rate.date } }),
+          }
+        : null,
     dimensionsMm,
     ...(cm &&
       inches &&
@@ -1221,7 +1236,8 @@ export function publicExportFrom(input: PublicInput, onWithheld: (w: Withheld) =
   const materials = parseFile(materialsFile, MATERIALS_PATH, input.materials);
   const sources = parseFile(sourcesFile, SOURCES_PATH, input.sources);
   const section = parseFile(sectionFile, SECTION_PATH, input.section);
-  const ctx = new Context(sources, onWithheld);
+  const rates = parseFile(exchangeRatesSchema, "data/exchange-rates.yaml", input.rates ?? "{}");
+  const ctx = new Context(sources, rates, onWithheld);
 
   const scope = ctx.text(section.scope_note, SECTION_PATH, "scope_note");
   if (scope === null) throw new InputError(`${SECTION_PATH}: scope_note: nothing is left once ownership is left out`);
@@ -1359,6 +1375,9 @@ export function readPublicExport(
     ...readInput(root, data),
     section: data.read(SECTION_PATH.slice("data/".length)),
     sources: data.read(SOURCES_PATH.slice("data/".length)),
+    ...(data.list("").some((entry) => entry.name === "exchange-rates.yaml") && {
+      rates: data.read("exchange-rates.yaml"),
+    }),
     drawings: drawingFiles(root),
   };
   files?.(data.files);

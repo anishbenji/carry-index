@@ -1,4 +1,4 @@
-import type { ClaimSourceRef, Fabric, PublicCatalogue, PublicModel, SourceRef } from "@cj/schema";
+import type { ClaimSourceRef, Fabric, PublicBuild, PublicCatalogue, PublicModel, SourceRef } from "@cj/schema";
 import { fabricPath } from "./content-routes.ts";
 import { formatFabric, NNBSP } from "./format.ts";
 import { BAGS_PATH, UHMWPE_PATH } from "./routes.ts";
@@ -21,21 +21,35 @@ export const CLASS_NAMES: Readonly<Record<BuildClass, string>> = {
   packable: "Packable",
 };
 
+type Price = NonNullable<PublicBuild["listPrice"]>;
+
+function dollarAmount(price: Price) {
+  return price.rate ? Math.round(price.amount / price.rate.perUsd / 10) * 10 : price.amount;
+}
+
+export function sortPrice(price: Price | null, mixed: boolean) {
+  if (!price) return null;
+  return mixed ? dollarAmount(price) : price.amount;
+}
+
 /** A list price as the maker lists it: "$289", "$349.99"; whole amounts drop the cents. */
-export function formatPrice(price: { amount: number; currency: string }): string {
+export function formatPrice(price: Price): string {
   const whole = Number.isInteger(price.amount);
-  return new Intl.NumberFormat("en-US", {
+  const listed = new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: price.currency,
     minimumFractionDigits: whole ? 0 : 2,
     maximumFractionDigits: whole ? 0 : 2,
   }).format(price.amount);
+  return price.rate ? `${listed} (about ${formatPrice({ amount: dollarAmount(price), currency: "USD" })})` : listed;
 }
 
 /** A price range in one currency: "$215 – $425", or one price when both ends match. */
-export function formatPriceRange(range: { currency: string; min: number; max: number }): string {
-  const low = formatPrice({ amount: range.min, currency: range.currency });
-  return range.min === range.max ? low : `${low} – ${formatPrice({ amount: range.max, currency: range.currency })}`;
+export function formatPriceRange(range: { currency: string; min: number; max: number; rate?: Price["rate"] }): string {
+  const low = formatPrice({ amount: range.min, currency: range.currency, rate: range.rate });
+  return range.min === range.max
+    ? low
+    : `${low} – ${formatPrice({ amount: range.max, currency: range.currency, rate: range.rate })}`;
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -303,9 +317,9 @@ export function singleCurrency(models: readonly PublicModel[]): string | null {
 }
 
 /** Both sort surfaces read the same range ends and text keys. */
-export function cardKeys(model: PublicModel) {
+export function cardKeys(model: PublicModel, mixed = false) {
   const summary = modelSummary(model);
-  const price = summary.prices.length === 1 ? summary.prices[0]?.range : undefined;
+  const prices = summary.versions.flatMap((b) => sortPrice(b.listPrice, mixed) ?? []);
   return {
     weight: valuesOf(summary.weight),
     capacity: valuesOf(summary.capacity),
@@ -313,7 +327,7 @@ export function cardKeys(model: PublicModel) {
     collab: model.collab,
     fabric: formatFabric(summary.versions[0].fabric),
     fabricSort: summary.fabrics.map(({ value }) => value).join(" / "),
-    price: price ? valuesOf(price) : null,
+    price: prices.length ? ([Math.min(...prices), Math.max(...prices)] as const) : null,
     gramsPerLitre: valuesOf(summary.gramsPerLitre),
     buildClass: model.buildClass,
   };

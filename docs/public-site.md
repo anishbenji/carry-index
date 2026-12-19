@@ -108,8 +108,8 @@ lightest version, with the deciding grams in imperial when tied bags’ pound fi
    text is matched as written, so a changed rule stops the build until the code applies it. Bag pages keep every
    build. The decision only filters; no page shows it, so the public surface is unchanged. The UHMWPE page uses the backpack fabric filter.
    An empty selection still builds every bag page.
-3. `src/public.ts` (`readPublicExport`) adds, from `data/` only: per build, the list price and currency, the
-   product URL, height, width and depth in whole millimetres (from `dims_cm`; a value that is not whole millimetres
+3. `src/public.ts` (`readPublicExport`) adds, from `data/` only: per build, the list price and currency,
+   the exchange rate (currency units per US dollar) and its date for non-USD prices, the product URL, height, width and depth in whole millimetres (from `dims_cm`; a value that is not whole millimetres
    stops the build), the fabric as the maker names it and its listed styles and families (`data/materials.yaml`),
    opening, laptop size in inches, country of manufacture with the page that states it and the date it was checked, the page and date each of
    the weight, the price, the dimensions, the opening and the laptop size was checked (`weightSource`,
@@ -641,8 +641,10 @@ directory, bag pages and the listing also carry the units switch. The inline boo
 measurements, footer elsewhere) loads the page's controls module after the first paint. The directory and backpack lists
 render `<FacetControls />` above the results. Opening Filter and sort builds the panel from the list data.
 Backpack filters match `data-t` tokens on cards and versions, including either maker of a collaboration and
-the kind of pack. Buttons use `aria-pressed`. The sort includes price for comparable currencies, grams per litre
-and fabric when fabric labels differ. A reorder preserves focus on a moved card link. The `[data-count]`
+the kind of pack. Buttons use `aria-pressed`. The sort includes price, grams per litre
+and fabric when fabric labels differ. Lists in one currency sort by exact price. Mixed lists sort by exact USD
+prices and the displayed dollar estimates for other currencies, even after filtering. Comparison marks use
+exact prices in the visible rows. When those rows mix currencies, only USD prices qualify. A reorder preserves focus on a moved card link. The `[data-count]`
 status starts with the total and announces the filtered count and order, including lightest first by default
 on backpacks. Old `#cj-filter-maker` and `#cj-sort` links open the UHMWPE panel at the requested field.
 A link with pending shared choices leads to Apply. Without scripts, the bookmarks reach the full list.

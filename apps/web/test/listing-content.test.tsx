@@ -5,6 +5,7 @@ import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { buildSwitchCss } from "../src/build-switch.ts";
 import { fabricNotePath } from "../src/listing-view.ts";
 import { BagPage, FAMILIES } from "../src/pages.tsx";
+import { initListing } from "../src/scripts/listing-dom.ts";
 import { modelSummary } from "../src/view.ts";
 import { CATALOGUE } from "./fixtures.ts";
 import { allFamilies, choices, openPanel } from "./pack-panel.ts";
@@ -517,16 +518,29 @@ describe("the listing controls", () => {
     });
   });
 
-  it("leaves out the price sort when the listed prices are in more than one currency", () => {
+  it("sorts mixed currencies by the displayed dollar figure in both directions", () => {
     const [a, b] = CATALOGUE.models;
     if (!a || !b) throw new Error("fixture has two models");
-    const euro = { ...b, builds: b.builds.map((x) => ({ ...x, listPrice: { amount: 99, currency: "EUR" } })) };
+    const usd = { ...a, builds: a.builds.slice(0, 1) };
+    const euro = {
+      ...b,
+      builds: b.builds.map((x) => ({
+        ...x,
+        listPrice: {
+          amount: 230,
+          currency: "EUR",
+          rate: { perUsd: 0.9, date: "2026-11-01" },
+        },
+      })),
+    };
     const { root, done } = mount(() => (
-      <BackpacksPage uhmwpe models={[a, euro]} references={CATALOGUE.references} drawings={{}} />
+      <BackpacksPage uhmwpe models={[usd, euro]} references={CATALOGUE.references} drawings={{}} />
     ));
     try {
       openPanel(document);
-      expect(root.querySelector('#cj-sort option[value="price-asc"]')).toBeNull();
+      expect(root.querySelector('#cj-sort option[value="price-asc"]')).not.toBeNull();
+      expect(text(root.querySelector(`tr[data-model="${euro.slug}"] .price-cell`))).toBe("€230 (about $260)");
+      expect(root.querySelector(".price-cell .mk")).toBeNull();
       expect(root.querySelector("#table td.best:nth-child(6), #table td.worst:nth-child(6)")).toBeNull();
       const numHeads = [...root.querySelectorAll("#table thead th.num")].map((th) =>
         text(th.querySelector(".sort-txt") ?? th),
@@ -536,7 +550,13 @@ describe("the listing controls", () => {
         (th) => text(th.querySelector(".sort-txt") ?? th) === "Price",
       );
       expect(price).toBeDefined();
-      expect(price?.hasAttribute("data-sort-key")).toBe(false);
+      expect(price?.getAttribute("data-sort-key")).toBe("price");
+      initListing(document);
+      const order = () => [...root.querySelectorAll("#table tbody tr")].map((row) => row.getAttribute("data-model"));
+      price?.querySelector("button")?.click();
+      expect(order()).toEqual([usd.slug, euro.slug]);
+      price?.querySelector("button")?.click();
+      expect(order()).toEqual([euro.slug, usd.slug]);
     } finally {
       done();
     }

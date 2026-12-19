@@ -387,6 +387,12 @@ h2.display {
   font-size: 1rem;
   font-weight: 700;
 }
+/* Move the whole price to the next line unless even a full line is too narrow at text zoom. */
+.gl-line .nb {
+  display: inline-block;
+  max-width: 100%;
+  white-space: normal;
+}
 .gl-rank,
 .gl-o {
   color: var(--dim);

@@ -32,7 +32,8 @@ export function comparisonRow(summary: BagSummary): ComparisonRow {
   ];
   const prices = summary.prices.flatMap(({ currency, range, values }) =>
     [...new Set(summary.prices.length === 1 ? range : values)].map(
-      ({ value, versions }) => [value, currency, versions.some((build) => build.priceSource === null)] as const,
+      ({ value, versions }) =>
+        [value, currency, versions.some((build) => build.priceSource === null), versions[0]?.listPrice?.rate] as const,
     ),
   );
   return [
@@ -204,16 +205,17 @@ export function RateFigures(props: { range: Range; global: Range }) {
 
 export function PriceFigures(props: {
   prices: ComparisonRow[2];
+  mixed: boolean;
   priced: number;
   count: number;
   global?: Range | undefined;
 }) {
-  const figures = priceFigures(props.prices, props.global, (amount, currency) => formatPrice({ amount, currency }));
+  const figures = priceFigures(props.prices, props.global, props.mixed, formatPrice);
   const currencies = new Set(props.prices.map(([, currency]) => currency));
   return (
     <>
       <Show when={figures.length > 0} fallback="–">
-        <Figures figures={figures} join={currencies.size === 1 ? "\u00a0– " : " / "} markValues />
+        <Figures figures={figures} join={currencies.size === 1 ? "\u00a0– " : " / "} />
       </Show>
       <Show when={props.count > 1 && props.priced < props.count}>
         <span class="cv priced">

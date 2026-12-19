@@ -3,7 +3,7 @@ import { For, Show } from "solid-js";
 import { FacetControls } from "./Controls.tsx";
 import { directorySections, entryTokens, typePath, versionTokens, volumePills } from "./directory.ts";
 import { groupThousands } from "./format.ts";
-import { cardKeys, makerLine } from "./listing-view.ts";
+import { cardKeys, makerLine, singleCurrency, sortPrice } from "./listing-view.ts";
 import { VolumeSpread, WeightSpread } from "./measures.tsx";
 import { bagPath, versionPath } from "./routes.ts";
 import { formatPounds } from "./scripts/units.ts";
@@ -16,10 +16,10 @@ const ends = (range: readonly [number, number] | null | undefined) => ({
 });
 
 /** One bag of the directory. Its data attributes are what links and the facets filter and sort by. */
-function Row(props: { model: PublicModel; brief: boolean }) {
+function Row(props: { model: PublicModel; mixed: boolean; brief: boolean }) {
   const model = props.model;
   const s = modelSummary(model);
-  const keys = cardKeys(model);
+  const keys = cardKeys(model, props.mixed);
   const weight = ends(keys.weight);
   const capacity = ends(keys.capacity);
   const only = s.count === 1 ? versionTokens(s.versions[0]) : undefined;
@@ -35,7 +35,7 @@ function Row(props: { model: PublicModel; brief: boolean }) {
                   b.slug,
                   b.weightGrams,
                   b.capacityLitres,
-                  s.prices.length === 1 ? (b.listPrice?.amount ?? "") : "",
+                  sortPrice(b.listPrice, props.mixed) ?? "",
                   b.gramsPerLitre,
                   b.imperialWeight.pounds,
                   formatPounds(b.imperialWeight).split(" ")[0] ?? "",
@@ -95,6 +95,7 @@ export function BagsPage(props: {
   brief?: boolean | undefined;
   typePages?: readonly string[] | undefined;
 }) {
+  const mixed = singleCurrency(props.models) === null;
   const sections = directorySections(props.models);
   const total = sections.reduce((sum, section) => sum + section.models.length, 0);
   return (
@@ -132,7 +133,9 @@ export function BagsPage(props: {
               </h2>
               {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role from a list styled with list-style: none (G4). */}
               <ul role="list">
-                <For each={section.models}>{(model) => <Row model={model} brief={props.brief === true} />}</For>
+                <For each={section.models}>
+                  {(model) => <Row mixed={mixed} model={model} brief={props.brief === true} />}
+                </For>
               </ul>
             </section>
           )}

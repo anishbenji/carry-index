@@ -70,6 +70,8 @@ const label = z.string().min(1).max(200);
 const text = z.string().min(1).max(2000);
 /** An ISO 4217 code as the maker lists it (`USD`). */
 const currency = z.string().regex(/^[A-Z]{3}$/);
+const exchangeRate = z.strictObject({ perUsd: z.number().positive(), date: isoDate });
+export const exchangeRatesSchema = z.partialRecord(z.enum(["INR"]), exchangeRate.extend({ source: httpsUrl }));
 const wholeMm = z.int().positive().max(5000);
 
 /**
@@ -191,7 +193,9 @@ const publicBuild = bagSchema.extend({
   productUrl: httpsUrl.nullable(),
   discontinued: z.strictObject({ lastSeen: isoDate, archived: archivedUrl }).optional(),
   /** The list price as the maker lists it, in its currency. */
-  listPrice: z.strictObject({ amount: z.number().positive().max(100_000), currency }).nullable(),
+  listPrice: z
+    .strictObject({ amount: z.number().positive().max(100_000), currency, rate: exchangeRate.optional() })
+    .nullable(),
   dimensionsMm: z.strictObject({ height: wholeMm, width: wholeMm, depth: wholeMm }).nullable(),
   /** Bag-page figures have independent checks and never enter comparisons. */
   packedSize: z
