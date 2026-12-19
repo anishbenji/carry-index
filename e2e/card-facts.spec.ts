@@ -95,9 +95,11 @@ for (const javaScriptEnabled of [true, false]) {
         const card = page.locator(
           path.startsWith("/bags/") ? ".spec-sheet > .card" : "#bag-evergoods-civic-travel-bag-26l",
         );
-        const belts = card.locator(".card-checklist div").filter({ hasText: "Hip belt" }).locator("dd");
-        expect(await belts.count()).toBeGreaterThan(0);
-        for (const belt of await belts.all()) {
+        const panels = card.locator(".card-info > .bp");
+        expect(await panels.count()).toBeGreaterThan(0);
+        for (const panel of await panels.all()) {
+          const belt = panel.locator(".card-checklist div").filter({ hasText: "Hip belt" }).locator("dd");
+          await expect(belt).toHaveCount(1);
           await expect(belt.locator('[aria-hidden="true"]')).toHaveText("✕");
           await expect(belt.locator(".sr-only")).toHaveText("No");
           await expect(belt).toContainText("our assessment");
