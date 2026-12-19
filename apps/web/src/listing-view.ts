@@ -396,6 +396,14 @@ export const FAMILIES: readonly {
     styles: [],
     families: ["nylon"],
   },
+  {
+    name: "Canvas",
+    ...noteLink("canvas", "#p400"),
+    text: "The waxed canvas packs use Halley Stevensons P400, a cotton cloth with a wax dressing. CTactical uses P400 Alchemy. EVERGOODS uses P400 Wax C4X, and describes its wax as harder and more crystalline than the wax usually used on clothing.",
+    fabric: "canvas",
+    styles: [],
+    families: ["canvas"],
+  },
 ];
 
 /** D332 sends readers to the full list, even when the card links to a section about one grade. */
