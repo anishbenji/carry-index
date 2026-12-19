@@ -545,7 +545,7 @@ const shownVersion = async (page: Page) => {
   return {
     price: await card.locator(".price:visible").textContent(),
     link: await card.locator(".buy:visible a").getAttribute("href"),
-    weight: await card.locator('.bp:visible .specs [data-unit="g"]').first().textContent(),
+    weight: await card.locator('.bp:visible .specs [data-unit="g"]:visible').first().textContent(),
   };
 };
 

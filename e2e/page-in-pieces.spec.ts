@@ -356,7 +356,7 @@ const PAUSES: readonly (readonly [
   tag: "@once" | "@phone-light",
   path: string,
   name: string,
-  after: string,
+  after: string | RegExp,
   last: string,
   shows: string,
   painted?: string,
@@ -364,7 +364,14 @@ const PAUSES: readonly (readonly [
   ["@once", "/", "the first line-up caption", '<span class="up">', ".line .up", ".line"],
   ["@once", BAG, "the spec sheet's empty heading", 'id="specH">', "#specH", "#specH"],
   ["@once", BAG, "the lede's weight", '· <span class="litres">', ".lede .litres", ".lede"],
-  ["@once", BAG, "the first spec cells", "<div><dt>Weight</dt><dd>", ".specs > div + div dd", ".card-specs"],
+  [
+    "@once",
+    BAG,
+    "the first spec cells",
+    /<div><dt>Weight<\/dt><dd(?: data-bp="1")?>/,
+    ".specs > div + div dd",
+    ".card-specs",
+  ],
   [
     "@once",
     BAG,
@@ -442,9 +449,11 @@ for (const tag of ["@once", "@phone-light"] as const) {
         if (only !== tag) continue;
         path = pagePath;
         if (!html.has(path)) html.set(path, await (await context.request.get(path)).text());
-        const found = html.get(path)?.indexOf(after) ?? -1;
+        const source = html.get(path) ?? "";
+        const marker = typeof after === "string" ? after : after.exec(source)?.[0];
+        const found = marker ? source.indexOf(marker) : -1;
         expect(found, `${name} on ${path}`).toBeGreaterThan(0);
-        at = found + after.length;
+        at = found + (marker?.length ?? 0);
         const page = await context.newPage();
         try {
           await page.setViewportSize(tag === "@once" ? { width: 1280, height: 900 } : { width: 390, height: 844 });

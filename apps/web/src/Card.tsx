@@ -702,9 +702,8 @@ function Per(props: { source: PublicBuild["weightSource"]; what: string; build: 
     <Show when={props.source} fallback={<Unverified when />}>
       {(src) => (
         <Show when={props.credit}>
-          {" "}
           <span class="sub">
-            per{" "}
+            {" per "}
             <ExtLink href={src().url} name={sourceCreditName(src(), props.what, props.build)}>
               {src().name}
             </ExtLink>
@@ -988,9 +987,8 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
             <dd>
               {made().country}
               <Show when={props.bag}>
-                {" "}
                 <span class="sub">
-                  per{" "}
+                  {" per "}
                   <ExtLink href={made().source.url} name={madeInLinkName(made(), props.subject)}>
                     {made().source.name}
                   </ExtLink>

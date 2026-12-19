@@ -26,6 +26,7 @@ import { listingRanks } from "../src/view.ts";
 import { checkBackpacksPage } from "./backpack-size.ts";
 import { cspPolicy, hasExternalScripts, inlineHashes, sha256, withCsp } from "./csp.ts";
 import { CARDS_IN_HTML, isBackpack, laterFiles, MAX_ON_PAGE, uhmwpeBackpacks } from "./later-cards.ts";
+import { shareBagSpecs } from "./shared-specs.ts";
 
 /**
  * N2 (ADR-0017): the whole site's CSS under 10 KB compressed, read as 10,000 bytes at the levels Cloudflare
@@ -895,6 +896,17 @@ export function assembleSite(options: {
           : spec.page;
     let body = ((page.kind === "bag" && bagBodies.get(page)) || options.renderBody(page)) + late;
     let { html, css } = documentOf(body);
+    if (page.kind === "bag" && page.model.builds.length > 1) {
+      const shared = shareBagSpecs(body, page.model.builds.length);
+      // Repetition sometimes compresses better than extra version markers.
+      if (shared !== body) {
+        const candidate = documentOf(shared).html;
+        if (edgeBytes(candidate) < edgeBytes(html)) {
+          body = shared;
+          html = candidate;
+        }
+      }
+    }
     if (spec.page.kind === "backpacks") {
       const offset = (pageNumber(spec.page.fallback) - 1) * CARDS_IN_HTML;
       if (large && (!fallback || (fallback !== "compare" && spec.page.models.length > MAX_ON_PAGE))) {
