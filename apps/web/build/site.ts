@@ -41,17 +41,27 @@ const ALLOWED_SCRIPT_SRC = /^\/assets\/[a-z0-9_-]+-[A-Za-z0-9_-]{8}\.js$/;
 /** The site's one font file (ADR-0050): a hashed same-origin WOFF2 under `/assets/`, so the immutable cache rule applies. */
 const ALLOWED_FONT_HREF = /^\/assets\/[a-z0-9_-]+-[A-Za-z0-9_-]{8}\.woff2$/;
 
-// A page may hold one template, and only in this shape: the comparison table's rows for single versions.
-// Comments mark Solid's empty text boundaries, and its two renderers write a row's attributes in different orders.
-const VERSION_TEXT = `(?:[^<]|<!---->|</span>|<span(?: (?:class|aria-hidden|data-unit|data-i|data-mark-values|data-deciding-grams|data-mark-text)="[^"<]*")+>)*`;
-const VERSION_DATA = String.raw`(?: data-c="[\d.,[\]]+")?`;
-const VERSION_ROW = String.raw`<tr${VERSION_DATA} data-model="([a-z0-9-]+)" data-version="[a-z0-9-]+"${VERSION_DATA}><th scope="row" class="sticky" data-sort-value="[^"<]*"><a href="/bags/\1">[^<]*</a>${VERSION_TEXT}</th>(?:<td(?: class="num(?: price-cell)?")?(?: data-sort-value(?:="[^"<]*")?)?>${VERSION_TEXT}</td>){9}</tr>`;
-const VERSION_ROWS = new RegExp(`^(?:${VERSION_ROW}|<!---->)+$`);
-
+// Only the comparison renderer may add inert content. Reduce its single-version cells to a fixed row shape.
 export function validVersionRows(body: string): boolean {
   const rest = body.replace(
     /<\/table><template data-vrows(?:="")?><table><tbody>(.*?)<\/tbody><\/table><\/template>/s,
-    (whole, rows: string) => (VERSION_ROWS.test(rows) ? "" : whole),
+    (whole, rows: string) => {
+      // Solid's DOM renderer leaves empty text boundaries and writes static attributes first.
+      let cells = rows
+        .replaceAll("<!---->", "")
+        .replace(/<tr (data-c="[\d.,[\]]+") (data-model="[a-z0-9-]+" data-version="[a-z0-9-]+")>/g, "<tr $2 $1>");
+      // A deciding-grams note sits inside the imperial wrapper inside the figure.
+      for (let depth = 0; depth < 3; depth++) {
+        cells = cells.replace(
+          /<span(?: (?:class|aria-hidden|data-unit|data-i|data-mark-values|data-deciding-grams|data-mark-text)="[^"<]*")+>(?:[^<]|<>)*<\/span>/g,
+          "<>",
+        );
+      }
+      const header =
+        /<tr data-model="([a-z0-9-]+)" data-version="[a-z0-9-]+" data-c="[\d.,[\]]+"><th scope="row" class="sticky" data-sort-value="[^"<]*"><a href="\/bags\/\1">[^<]*<\/a><><\/th>/;
+      const cell = /<td(?: class="num(?: price-cell)?")?(?: data-sort-value(?:="[^"<]*")?)?>(?:[^<]|<>)*<\/td>/;
+      return new RegExp(`^(?:${header.source}(?:${cell.source}){9}</tr>)+$`).test(cells) ? "" : whole;
+    },
   );
   return !/<template\b/i.test(rest);
 }
