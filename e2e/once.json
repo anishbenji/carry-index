@@ -995,10 +995,10 @@
   },
   {
     "file": "first-card.spec.ts",
-    "title": "a fresh backpacks visit defers the last card layout until the drawing signal",
+    "title": "the last backpack card is laid out with or without the drawing signal",
     "tag": "light",
     "reason": "Uses project viewport height & scroll gating; dark changes no layout/gating.",
-    "proof": "Expected: drop content-visibility:auto deferral before data-drawings=1 -> fails desktop-light and phone-light."
+    "proof": "Run 19 Dec 2026 with the listing.css of 24071157, which skips the last card until data-drawings=1 -> fails desktop-light and phone-light."
   },
   {
     "file": "first-card.spec.ts",
@@ -1632,7 +1632,14 @@
   },
   {
     "file": "page-in-pieces.spec.ts",
-    "title": "the fabric cards painted while the rest of the grid arrives stay in place",
+    "title": "at 700 px the fabric cards painted while the rest of the grid arrives stay in place",
+    "tag": "once",
+    "reason": "Sets a 700 × 1150 viewport, where the last bag card is taller than its reserved height. The colour scheme changes no heights.",
+    "proof": "Run 19 Dec 2026 on 24071157 (the last card skipped until the drawings are ready): drawing the last card moves the chart and the fabric notes, a layout shift of 0.126, failing desktop-light."
+  },
+  {
+    "file": "page-in-pieces.spec.ts",
+    "title": "at 1280 px the fabric cards painted while the rest of the grid arrives stay in place",
     "tag": "once",
     "reason": "Sets a 1280 × 1150 desktop viewport, where the fabric grid has three columns and its cards are in view. The colour scheme changes no columns.",
     "proof": "Run 17 Dec 2026 on da684d5e (a wrapping flex row): the third card's arrival moves the second card left, a layout shift of 0.029, failing desktop-light."

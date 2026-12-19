@@ -782,9 +782,9 @@ th[aria-sort="descending"] .sort-ind::after {
 }
 /* Keep the last visible card laid out beside the table: scrolling straight to the table, as by dragging the scroll bar, would otherwise
    draw it just after landing, and the difference from the mean card could move the table's heading. Filtering moves the
-   hidden cards to the end. On a fresh backpacks visit the chart and fabric notes separate the cards from the table.
-   Leave the last card offscreen until the postpaint drawing signal. Section links and returns still lay out in full. */
-#packs:not([data-js]:not([data-drawings]) .bpacks) .card:nth-last-child(1 of :not([hidden])) {
+   hidden cards to the end. On the backpack lists the chart and fabric notes follow the cards, and a last card drawn late
+   would move those instead. */
+#packs .card:nth-last-child(1 of :not([hidden])) {
   content-visibility: visible;
 }
 /* A jump link lays the whole page out before the browser scrolls, so its heading lands in place and stays there,

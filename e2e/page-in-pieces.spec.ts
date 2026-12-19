@@ -94,7 +94,7 @@ for (const [width, height] of [
         expect.soft(shifts, `cut after ${name}`).toEqual([]);
         if (before !== undefined) expect.soft(await headingTop(page), `the heading, cut after ${name}`).toBe(before);
         await expect(page.locator(".card-head h3")).toBeVisible();
-        await expect(page.locator(".card-head .buy")).toBeVisible();
+        await expect(page.locator(".card-head .buy:visible")).toHaveCount(1);
         await expect(page.locator(".dviews.v-fs")).toBeVisible();
         await page.close();
       }
@@ -614,56 +614,58 @@ test("the fabric introduction on each backpack listing stays still and shows whi
   }
 });
 
-test("the fabric cards painted while the rest of the grid arrives stay in place", { tag: "@once" }, async ({
-  page,
-  baseURL,
-}) => {
-  if (!baseURL) throw new Error("no base URL");
-  const html = await (await page.request.get("/backpacks/uhmwpe")).text();
-  const grid = html.indexOf('<div class="fabric-grid');
-  const second = html.indexOf('<div class="fab-card', html.indexOf('<div class="fab-card', grid) + 1);
-  const cut = html.indexOf('<div class="fab-card', second + 1);
-  expect(grid, "the fabric grid").toBeGreaterThan(0);
-  expect(cut, "a third fabric card").toBeGreaterThan(second);
-  const release = Promise.withResolvers<void>();
-  const server = createServer((req, res: ServerResponse) => {
-    if (req.url?.split("?")[0] !== "/backpacks/uhmwpe") return void res.writeHead(404).end();
-    res.setHeader("Content-Type", "text/html; charset=utf-8");
-    res.write(html.slice(0, cut));
-    void release.promise.then(() => res.end(html.slice(cut)));
-  });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-  try {
-    await page.route(
-      (url) => url.origin === origin && url.pathname !== "/backpacks/uhmwpe",
-      async (route) => {
-        const { pathname, search } = new URL(route.request().url());
-        await route.fulfill({ response: await route.fetch({ url: new URL(pathname + search, baseURL).href }) });
-      },
-    );
-    await page.setViewportSize({ width: 1280, height: 1150 });
-    const frames = () =>
-      page.evaluate(
-        () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done)))),
+// At 700 px the last bag card is taller than its reserved height, so drawing it late would move the notes.
+for (const width of [700, 1280]) {
+  test(`at ${width} px the fabric cards painted while the rest of the grid arrives stay in place`, {
+    tag: "@once",
+  }, async ({ page, baseURL }) => {
+    if (!baseURL) throw new Error("no base URL");
+    const html = await (await page.request.get("/backpacks/uhmwpe")).text();
+    const grid = html.indexOf('<div class="fabric-grid');
+    const second = html.indexOf('<div class="fab-card', html.indexOf('<div class="fab-card', grid) + 1);
+    const cut = html.indexOf('<div class="fab-card', second + 1);
+    expect(grid, "the fabric grid").toBeGreaterThan(0);
+    expect(cut, "a third fabric card").toBeGreaterThan(second);
+    const release = Promise.withResolvers<void>();
+    const server = createServer((req, res: ServerResponse) => {
+      if (req.url?.split("?")[0] !== "/backpacks/uhmwpe") return void res.writeHead(404).end();
+      res.setHeader("Content-Type", "text/html; charset=utf-8");
+      res.write(html.slice(0, cut));
+      void release.promise.then(() => res.end(html.slice(cut)));
+    });
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    try {
+      await page.route(
+        (url) => url.origin === origin && url.pathname !== "/backpacks/uhmwpe",
+        async (route) => {
+          const { pathname, search } = new URL(route.request().url());
+          await route.fulfill({ response: await route.fetch({ url: new URL(pathname + search, baseURL).href }) });
+        },
       );
-    await page.goto(`${origin}/backpacks/uhmwpe`, { waitUntil: "commit" });
-    const cards = page.locator(".fabric-grid > *");
-    await expect(cards).toHaveCount(2);
-    await page.waitForFunction(() => performance.getEntriesByName("first-contentful-paint").length > 0);
-    await cards.nth(1).evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
-    await frames();
-    await expect(cards.nth(1)).toBeInViewport();
-    const shifts = await observeShifts(page);
-    release.resolve();
-    await page.waitForLoadState("load");
-    await expect(cards).toHaveCount(3);
-    await frames();
-    expect(await shifts.jsonValue()).toEqual([]);
-  } finally {
-    release.resolve();
-    await page.unrouteAll({ behavior: "wait" });
-    server.closeAllConnections();
-    server.close();
-  }
-});
+      await page.setViewportSize({ width, height: 1150 });
+      const frames = () =>
+        page.evaluate(
+          () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done)))),
+        );
+      await page.goto(`${origin}/backpacks/uhmwpe`, { waitUntil: "commit" });
+      const cards = page.locator(".fabric-grid > *");
+      await expect(cards).toHaveCount(2);
+      await page.waitForFunction(() => performance.getEntriesByName("first-contentful-paint").length > 0);
+      await cards.nth(1).evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
+      await frames();
+      await expect(cards.nth(1)).toBeInViewport();
+      const shifts = await observeShifts(page);
+      release.resolve();
+      await page.waitForLoadState("load");
+      await expect(cards).toHaveCount(3);
+      await frames();
+      expect(await shifts.jsonValue()).toEqual([]);
+    } finally {
+      release.resolve();
+      await page.unrouteAll({ behavior: "wait" });
+      server.closeAllConnections();
+      server.close();
+    }
+  });
+}
