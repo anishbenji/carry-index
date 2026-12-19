@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { airlinesSchema, commentsSchema } from "../../schema/src/airlines.ts";
 import { bind, evidence } from "../src/airline-data.ts";
 
@@ -90,11 +90,12 @@ it("allows fresh dates and keeps undated figures only as unverified text", () =>
     0,
   ]);
 });
-it("names the airline when evidence changes, a decision expires or coverage differs", () => {
+it("names the airline when evidence changes or coverage differs", () => {
   const units = a.co.units;
   if (!units) throw Error("missing units");
   for (const patch of [
     { quote: "changed" },
+    { co: { ...a.co, units: { ...units, printed: { ...units.printed, d: null } } } },
     { ckg: 7 },
     { co: { ...a.co, l: 114 } },
     { co: { ...a.co, units: { ...units, lb: 22 } } },
@@ -102,8 +103,36 @@ it("names the airline when evidence changes, a decision expires or coverage diff
   ]) {
     expect(() => bind([{ ...a, ...patch }], [c], today)).toThrow(/Sample Air/);
   }
-  expect(() => bind([a], [c], "2027-02-02")).toThrow(/Sample Air/);
   expect(() => bind([a], [], today)).toThrow(/Sample Air/);
   expect(() => bind([a], [c, c], today)).toThrow(/Sample Air/);
   expect(() => bind([], [c], today)).toThrow(/Sample Air/);
+});
+
+it("accepts a page confirmation with unchanged figures, quote and printed units", () => {
+  const units = a.co.units;
+  if (!units) throw Error("missing units");
+  const page = { ...a, v: today, co: { ...a.co, units: { ...units, read: today, from: "page" as const } } };
+  expect(bind([page], [c], today)).toEqual(bind([{ ...a, v: today }], [c], today));
+});
+
+it("reports both changed airlines with their new evidence in one error", () => {
+  const first = { ...a, quote: "revised" };
+  const other = { ...a, n: "Second Air" };
+  const second = { ...other, ckg: 10 };
+  const comments = [c, { ...c, airline: other.n, evidence: evidence(other) }];
+  expect(() => bind([first, second], comments, today)).toThrow(
+    new RegExp(`Sample Air.*${evidence(first)}\\nSecond Air.*${evidence(second)}`),
+  );
+});
+
+it("warns once on the expiry date and still builds both pieces", () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  try {
+    const before = bind([a], [c], "2027-02-01");
+    expect(warn).not.toHaveBeenCalled();
+    expect(bind([a], [c], "2027-02-02")).toEqual(before);
+    expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringMatching(/Sample Air.*2027-02-02/));
+  } finally {
+    warn.mockRestore();
+  }
 });

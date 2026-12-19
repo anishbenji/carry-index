@@ -11,9 +11,9 @@ import { writeAtomically } from "./write.ts";
 
 const digest = (text: string) => createHash("sha256").update(text).digest("hex");
 
-// Zod emits fields in schema order. A fresh check or unit read alone leaves the decision valid.
+// Zod emits fields in schema order. Dates and how the checker read the units can change on confirmation.
 export function evidence(a: Airline) {
-  return digest(JSON.stringify(a, (key, value) => (["v", "read", "seed"].includes(key) ? undefined : value)));
+  return digest(JSON.stringify(a, (key, value) => (["v", "read", "seed", "from"].includes(key) ? undefined : value)));
 }
 
 function parse<T>(file: string, text: string, schema: z.ZodType<T>) {
@@ -35,17 +35,22 @@ export function bind(airlines: Airline[], comments: AirlineComment[], today: str
     if (byName.has(c.airline)) throw new InputError(`${c.airline}: duplicate airline comment`);
     byName.set(c.airline, c);
   }
+  const changes: string[] = [];
   const rows = airlines.map((a) => {
     const c = byName.get(a.n);
     if (!c) throw new InputError(`${a.n}: missing comment or duplicate airline`);
     byName.delete(a.n);
-    if (evidence(a) !== c.evidence)
-      throw new InputError(`${a.n}: quote, scope, source, limits or units changed. Review the airline comments.`);
+    const current = evidence(a);
+    if (current !== c.evidence) changes.push(`${a.n} (checked ${c.checked ?? "undated"}): ${current}`);
     if (c.expires && today >= c.expires)
-      throw new InputError(`${a.n}: review expired airline comments for ${c.expires}`);
+      console.warn(`${a.n}: airline comments expired on ${c.expires}. Review the limits and comments.`);
     return [a.n, a.src, a.v, a.r, pieceRow(a, c, "co"), pieceRow(a, c, "pi")] as const;
   });
   for (const name of byName.keys()) throw new InputError(`${name}: comment has no airline`);
+  if (changes.length)
+    throw new InputError(
+      `Review changed airline quotes, scope, sources, limits or units before updating digests:\n${changes.join("\n")}`,
+    );
   return rows;
 }
 

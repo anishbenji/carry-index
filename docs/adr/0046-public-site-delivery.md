@@ -64,9 +64,9 @@ The files share the site's immutable asset cache policy. Neither requires a Work
 The pipeline stages the files beside the catalogue export until the controls and deploy allow-list ship.
 It compares each reviewed comment in `data/airline-comments.json` with the checker record by airline name.
 The recorded check date documents the review. The evidence digest covers the parsed record except its
-check, unit-read and seed dates. To renew a comment, review the changed source, scope, figures and units,
-then record the check date and the digest returned by `evidence` in `packages/pipeline/src/airline-data.ts`.
-An expired condition requires review. A changed check date alone does not.
+check, unit-read and seed dates and whether the units came from a quote or a page. The build reports all
+changed digests together. Review the changed evidence and comments before recording the new digest and
+check date. An expired condition prints a review warning and the build continues.
 
 Dated metric figures count even when a fare, aircraft or route qualifies them. Comments describe those
 conditions. An undated record contributes only to No data and shows earlier figures for reference.

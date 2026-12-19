@@ -2,7 +2,7 @@
   {
     "airline": "Aegean Airlines",
     "checked": "2026-11-15",
-    "evidence": "b4c365cf26e8f2daac5759b8216be03e8217412b8984d68e6ab06183b24a7e7e",
+    "evidence": "0276e060259d703335d24b2326b75441d54b24e76107961434086fb34b0af0fc",
     "co": {
       "size": "Airbus only",
       "weight": ""
@@ -15,7 +15,7 @@
   {
     "airline": "Aer Lingus",
     "checked": "2026-11-13",
-    "evidence": "881b3416d260e61b9b81c3b6cde232cfb129aba4a4a96baa19b0780f66facfda",
+    "evidence": "1820cac1dc7a4b8150e334a1d18cb253705dcad233fea56e134cb7464fe3f6f6",
     "co": {
       "size": "",
       "weight": ""
@@ -54,7 +54,7 @@
   {
     "airline": "Aeromexico",
     "checked": null,
-    "evidence": "eecbd4d8a8409ab841bac51a2678f63b1c86c3faa631e6883752ddc498f6135b",
+    "evidence": "9fe05be7404ed885ab67276807ffb95aacf44b713cb37aa482bdf24a8a744797",
     "co": {
       "size": "",
       "weight": "Classic or Flex · Basic 10 kg shared"
@@ -67,7 +67,7 @@
   {
     "airline": "Air Arabia",
     "checked": "2026-11-10",
-    "evidence": "9221b28a0e8a711a0b8db3ac1112e8d3734551427491ff1f98ca48a7f3d80447",
+    "evidence": "842a4dc304d8a6c602d6ebb5f8c58d7fa2f64600180e10ac863ff3f3face8e8e",
     "co": {
       "size": "",
       "weight": ""
@@ -80,7 +80,7 @@
   {
     "airline": "Air Asia",
     "checked": "2026-11-10",
-    "evidence": "9c89cd6eca099482fb44f5be625ed4369b0180f3821e29fc96b0b5118abb9daa",
+    "evidence": "4046fb76f5ed610e6983e6e7ee9fb3bf76aa29144938680e43eee5b39fa07f7c",
     "co": {
       "size": "standard allowance",
       "weight": ""
@@ -93,7 +93,7 @@
   {
     "airline": "Air Astana",
     "checked": "2026-11-13",
-    "evidence": "ddfaa4985f1ceac85aeb93cfdc32bcad4206b5ac100e4f8df8e748c45d217d93",
+    "evidence": "40b523200538c5a7452d8811de7a85fd7661a361fc8ef743b187d5c496fee9de",
     "co": {
       "size": "Economy",
       "weight": ""
@@ -106,7 +106,7 @@
   {
     "airline": "Air Baltic",
     "checked": "2026-11-10",
-    "evidence": "3d0dc9e0879f56509fb7893defe09a7f1817236844bb300a932c2999383f6b5a",
+    "evidence": "4b368a6ea8e57a2dd265909d8d3afe08a47062e1411f6083b01e894f97b19a55",
     "co": {
       "size": "not on MINI",
       "weight": ""
@@ -119,7 +119,7 @@
   {
     "airline": "Air Busan",
     "checked": "2026-11-13",
-    "evidence": "a4e0d4e96c5bfe11e51793af53cff77e12962ae35a9efc3de8f58425641c98fd",
+    "evidence": "57dec18ab7144f10377b56bbbd55aa73c160be46f9ee05219eb41b7e6a90b4b4",
     "co": {
       "size": "one cabin bag",
       "weight": ""
@@ -132,7 +132,7 @@
   {
     "airline": "Air Canada",
     "checked": "2026-11-10",
-    "evidence": "73182ade9b8351d1f70b69af5175d008e62407231062b853de2beb3aa5be1f55",
+    "evidence": "5b5523fd78db0b804f77f06200a3b49897aecb21606c8ab35bd4a2ab64514b9d",
     "co": {
       "size": "",
       "weight": ""
@@ -145,7 +145,7 @@
   {
     "airline": "Air Caraibes",
     "checked": "2026-11-15",
-    "evidence": "5f83e9a15ce29a41d8261708029d4ab55deefd8505fcd8b7daea3b36fba36991",
+    "evidence": "9d2f5f0b9b5112d9705ec4fa1ad6fade674773f0f2b168f6f0732e8c9c7187ba",
     "co": {
       "size": "transatlantic",
       "weight": ""
@@ -158,7 +158,7 @@
   {
     "airline": "Air China",
     "checked": "2026-11-13",
-    "evidence": "13ab50feb183ab6adf3dff9606a824cc8f5e6150cd4bd81164f25b3df60b8c3b",
+    "evidence": "41b2fc05032550c3ba77df116dfd97264a667cd37333e6d37ecb1798d44afc9c",
     "co": {
       "size": "",
       "weight": "Economy"
@@ -171,7 +171,7 @@
   {
     "airline": "Air Europa",
     "checked": "2026-11-10",
-    "evidence": "a872e9402f179eb810a7162518f9c0b3b03c08a66d061645019dcd84a289e14e",
+    "evidence": "576202a592528ec78a51d8527eab5211718e679a1a890ba9ef5c93ed493ff3af",
     "co": {
       "size": "",
       "weight": ""
@@ -184,7 +184,7 @@
   {
     "airline": "Air France",
     "checked": "2026-11-10",
-    "evidence": "32f67b1246da550a56ba3382d34f92e2e76f3d5c9e82f107ef8d5d0c202b88ad",
+    "evidence": "b4c3bbc30590971b915d5805b5f51220618e888413c8bce090cfcff79e588034",
     "co": {
       "size": "fare dependent",
       "weight": "Economy · Business and La Première 18 kg shared"
@@ -197,7 +197,7 @@
   {
     "airline": "Air India",
     "checked": "2026-11-15",
-    "evidence": "94472166355c656bcd22422710da9718e9db4d5aa3301e9ac643bea5b363488f",
+    "evidence": "abc8e1bde96c9ae213b60c957c89de7daf9197759931a91eb49de22a0034afef",
     "co": {
       "size": "printed units disagree",
       "weight": "Economy"
@@ -210,7 +210,7 @@
   {
     "airline": "Air India Express",
     "checked": "2026-11-02",
-    "evidence": "a559d8ef14639fb676031ee8e940b9613cc0488ce3d4075582b2c1ac40492592",
+    "evidence": "6a1097388635a05de047d5517e9a4ad325e928c4e1a7af3dfda4c5ba927d41a6",
     "co": {
       "size": "one bag only",
       "weight": "Xtra Carry-on raises the limit to 12 kg"
@@ -223,7 +223,7 @@
   {
     "airline": "Air Macau",
     "checked": "2026-11-10",
-    "evidence": "4ae1519019d335af2eb09e2c62710b49b9b00da2befcaceef39d761d57204c5a",
+    "evidence": "c974a62e4f015d2b12f3cfd591308d0c861b2ff0187a91e47ab04839b3af57a9",
     "co": {
       "size": "",
       "weight": ""
@@ -236,7 +236,7 @@
   {
     "airline": "Air Mauritius",
     "checked": "2026-11-14",
-    "evidence": "0a45971e0b952b50298c297733c0cefd70ba4ac6c9615918846f544821ef454a",
+    "evidence": "b8b84e7e010becc2f4c77fc96a9d3d878c29f89f0550b6b23f9106c9eb8a271b",
     "co": {
       "size": "except Rodrigues",
       "weight": "Economy · Rodrigues 5 kg"
@@ -249,7 +249,7 @@
   {
     "airline": "Air New Zealand",
     "checked": "2026-11-13",
-    "evidence": "2d1a5d49f65aeaaa26fcf44e939631de0bdb30bf68c50f9b7fd695ebfadd243d",
+    "evidence": "4a9f1696d524ca2aead2dd5a636cf92a54f8bb8d1d6903682a7ace7fa0982701",
     "co": {
       "size": "except Q300",
       "weight": ""
@@ -262,7 +262,7 @@
   {
     "airline": "Air Niugini",
     "checked": "2026-11-13",
-    "evidence": "a48ecaafbe5a370806efaccc7f2bcc3bcf14895274b013b467ad68c6458e23b3",
+    "evidence": "d01d37af02dfd3801cfd8b0404f1b30284cd54b53cf2cb8735cd2d489d02758f",
     "co": {
       "size": "check combined size",
       "weight": "Economy or Standard"
@@ -275,7 +275,7 @@
   {
     "airline": "Air Nostrum",
     "checked": "2026-11-10",
-    "evidence": "03e367add283a3e7a8ed760ab828f13b73aa83ab2a25e6d4313a487f3a73ecd4",
+    "evidence": "69563519a6526ea941aa7e28e1fd03998c040686e27bfc17aaa2bbe00dc2f1d5",
     "co": {
       "size": "",
       "weight": ""
@@ -288,7 +288,7 @@
   {
     "airline": "Air Premia",
     "checked": "2026-11-13",
-    "evidence": "c3e3925f30cd93484c982b08da7a31313790b3435505380f743eb7fd382a66e8",
+    "evidence": "d8d70275bc78013ff679de6773e591a140f7c815f8f09bacc27a7e3e49c58a08",
     "co": {
       "size": "Economy",
       "weight": "Wide Premium allows two 10 kg bags"
@@ -301,7 +301,7 @@
   {
     "airline": "Air Serbia",
     "checked": "2026-11-13",
-    "evidence": "97cbd301239b2ea8892f43e9b93c3c664dee196f0ad9589a6b8bc598d9e58b91",
+    "evidence": "0754037bc8a9e91736c23b03df831ac2cd5118218ee14f0acee4486382f84d06",
     "co": {
       "size": "",
       "weight": ""
@@ -314,7 +314,7 @@
   {
     "airline": "Air Seychelles",
     "checked": "2026-11-13",
-    "evidence": "c4e529bdcc3b2ea037751aa37f84acde4b11a7c41ead8141b7e0415db350efb8",
+    "evidence": "b90311f55308d02c7a09b117fd3e314e410c1cdd37ea52822be338236bc4dc9d",
     "co": {
       "size": "regional flights",
       "weight": ""
@@ -327,7 +327,7 @@
   {
     "airline": "Air Tahiti",
     "checked": "2026-11-13",
-    "evidence": "82143c1ae1d3058284e3c9df8e4d24c153746adb7495fa500aa11b1cd0998776",
+    "evidence": "8e5a33dc11e9d60abb497fb6460e48998ec64a3a7bec4b0f7342db68747cf78f",
     "co": {
       "size": "Eco · French Polynesia",
       "weight": "Premium 10 kg"
@@ -340,7 +340,7 @@
   {
     "airline": "Air Transat",
     "checked": "2026-11-15",
-    "evidence": "8f5f74067f191fe17ba517abd03eff739b786f5e48b1ee7f3a7936fba49053cc",
+    "evidence": "2b6861bebb033b34167307baa524b2b5622350a5b1f8476d27ffb7da2c496f67",
     "co": {
       "size": "",
       "weight": ""
@@ -353,7 +353,7 @@
   {
     "airline": "AirAsiaX",
     "checked": "2026-11-10",
-    "evidence": "2d26df0dbc0fc88ef693d6068073a578dfa633a5a78b5627a55030851e710258",
+    "evidence": "0b2378d757f1134e5a6f01103bb98f91de8a8e7d89886272dbdb2973987781ee",
     "co": {
       "size": "",
       "weight": ""
@@ -366,7 +366,7 @@
   {
     "airline": "Aircalin",
     "checked": "2026-11-10",
-    "evidence": "2f0924fc6b65a0113d5de1416401b7bedf10c7a61e23076f04dcbbdc1e377caa",
+    "evidence": "9f9c9ee557df9e2273e12954f870bb79840d846ae3384544cc278c1ee6d3e122",
     "co": {
       "size": "check ticket",
       "weight": ""
@@ -379,7 +379,7 @@
   {
     "airline": "Airlink",
     "checked": "2026-11-13",
-    "evidence": "6232dd4daf4f549d75ce68846165528bae0a9bf38a6d567e24c327b3637aff3a",
+    "evidence": "be28cbeda496e8236a6b77ca4a67a045cec32beec6902d38cc472fa874a057cb",
     "co": {
       "size": "",
       "weight": ""
@@ -392,7 +392,7 @@
   {
     "airline": "AJet",
     "checked": "2026-11-13",
-    "evidence": "73321bdbb758bd66d8d624b653ab8a1cb0fd14d634b0ca02bb2025061e0607f2",
+    "evidence": "ceb87e9bd71585fbec045d6dfcee0389199364feff03d00f7a403fbce3eac617",
     "co": {
       "size": "not on International Basic",
       "weight": ""
@@ -405,7 +405,7 @@
   {
     "airline": "Akasa Air",
     "checked": "2026-11-13",
-    "evidence": "5a279de70d9bc8fef041cd19893203f7523182f25ca7873acf775c2470583275",
+    "evidence": "f48a4e498ca300e912002b29303199afbea078d25be6b244ad92952ec380731f",
     "co": {
       "size": "",
       "weight": ""
@@ -418,7 +418,7 @@
   {
     "airline": "Alaska Airlines",
     "checked": "2026-11-15",
-    "evidence": "acb466c99fcfa256f1ce16a5dca0d570a238548e402bd09279e71bffcedbc4c4",
+    "evidence": "6af8e9428bf0cdaea21ff52e5ef9fe87ed8f3121a6b55b17c69f752aa5ffa94b",
     "co": {
       "size": "check linear alternative",
       "weight": ""
@@ -431,7 +431,7 @@
   {
     "airline": "Allegiant Air",
     "checked": "2026-11-15",
-    "evidence": "c2ed298c0cbf687ee9bb431acbcda12ae9c3e717cd1b27693d30679cddb1676e",
+    "evidence": "6616df06aa496339da39b28990164d4a980d77699ec3da5d6b1aaac06a72e557",
     "co": {
       "size": "check fare",
       "weight": ""
@@ -444,7 +444,7 @@
   {
     "airline": "Alliance Air",
     "checked": "2026-11-13",
-    "evidence": "588e3abaa4e089dda01667b513a1cfc5c05a5773d3b2f30c7dbd56b33ca4d237",
+    "evidence": "d933f36deb09c48c88788579a28daeee046de06588fe33ea403e9bcba398a24c",
     "co": {
       "size": "laptop counts too",
       "weight": "Charges apply above 5 kg"
@@ -457,7 +457,7 @@
   {
     "airline": "American Airlines",
     "checked": "2026-11-15",
-    "evidence": "75d8f70f13960ae7462e204a8c418250956d51091bc411326a72a1251bdc2583",
+    "evidence": "ea3365ce36a7cb8fa3d5f208589b2bb20c131e4657517de429367135e3fd217c",
     "co": {
       "size": "Main Cabin · check regional flights",
       "weight": ""
@@ -470,7 +470,7 @@
   {
     "airline": "ANA",
     "checked": "2026-11-10",
-    "evidence": "98cf83e6a1c20cbb922905dc6aa2e4cd5e2f165c1b8e72d1ecef61752ff5cb81",
+    "evidence": "1692470ae78744e8fc899b01a66061c3762c0b9ba61136635df88d4cf9f62b77",
     "co": {
       "size": "",
       "weight": ""
@@ -483,7 +483,7 @@
   {
     "airline": "Arajet",
     "checked": "2026-11-13",
-    "evidence": "1f6556122866b769f0ca5540d30e8f6b63981aed655c058f9c9c78a2525b7a25",
+    "evidence": "953d8123db7151e86522385f957b87eb60d7499f945428f2599d45190bbccc44",
     "co": {
       "size": "paid on Basic",
       "weight": ""
@@ -496,7 +496,7 @@
   {
     "airline": "Asiana Airlines",
     "checked": "2026-11-13",
-    "evidence": "9955c75997cd9000125ac9b42336860f89bce3cbdf89378e644f5241ab53f936",
+    "evidence": "7517ac74247b5743513ae4923dc4b5b61ebf70240e5147ad81f3da506be82961",
     "co": {
       "size": "",
       "weight": ""
@@ -509,7 +509,7 @@
   {
     "airline": "Austrian",
     "checked": "2026-11-10",
-    "evidence": "e46c37a0cd421229870a0ae4cc32c136ee4e22506ab7ffb7c03078a6744b3b27",
+    "evidence": "4b39e2ab56b2fabd49bcfdefd3699c35305db6fea62df07f8b2c16f4fb2ab516",
     "co": {
       "size": "short or medium haul · not Basic",
       "weight": ""
@@ -522,7 +522,7 @@
   {
     "airline": "Avelo Airlines",
     "checked": "2026-11-14",
-    "evidence": "a660116982c8c48b1348b5d46dad4165a45e51335c8c4df7043a22bf10288689",
+    "evidence": "6e60147704f6ea714cfc85fe7eb86f6b65bf9c54275bd7f7ef49d14439eec3b1",
     "co": {
       "size": "paid bag",
       "weight": ""
@@ -535,7 +535,7 @@
   {
     "airline": "Avianca",
     "checked": "2026-11-13",
-    "evidence": "31378b40f7502d21b4e8f8a1428e7f6729487d9dbd07258faac39de899eb2f2c",
+    "evidence": "004c7c8d88201e83de94efcf01cb2727b8df50799f8a39a1c2f38b3456b3fa86",
     "co": {
       "size": "not on Basic",
       "weight": ""
@@ -548,7 +548,7 @@
   {
     "airline": "Azerbaijan Airlines",
     "checked": "2026-11-10",
-    "evidence": "aeb3e1a0a0480b2378bc932aac4f00954c0fdb577b452174ae63f68047ffd955",
+    "evidence": "4ee5e322380ee2580fd8c3d9e6ee3e044e044dd0695bd117a9a2d76862bebda6",
     "co": {
       "size": "",
       "weight": ""
@@ -561,7 +561,7 @@
   {
     "airline": "Azul",
     "checked": "2026-11-13",
-    "evidence": "d2460e223dcf9c6335af167dd78b4eb71628bebe1d6b6519329419446aad4861",
+    "evidence": "5e33e0fa328c7083576700bb59cef2ab208543cf74105c147f205d9506d410de",
     "co": {
       "size": "",
       "weight": ""
@@ -574,7 +574,7 @@
   {
     "airline": "Bahamasair",
     "checked": "2026-11-10",
-    "evidence": "57aa093cb556a426a238806f0c05fdd139793365bb3e25f9f1ea2d4825caede1",
+    "evidence": "20324bb464f26b1ca0b5036aa2e20e766b59808c393b86accccefcdb461b8585",
     "co": {
       "size": "under seat",
       "weight": ""
@@ -587,7 +587,7 @@
   {
     "airline": "Bangkok Airways",
     "checked": "2026-11-13",
-    "evidence": "8b382e7f9a28a088b10844bde8ba2f44107ed204405f283e5f8e67af76f297a5",
+    "evidence": "507143719607c3c91e097b782f58772cad132f28f5bde9f29d00f633c100804b",
     "co": {
       "size": "Airbus 319/320 only",
       "weight": ""
@@ -600,7 +600,7 @@
   {
     "airline": "Batik Air",
     "checked": "2026-11-15",
-    "evidence": "1217e23585ff6ab456459dc642f59e8e2d24ee8fd66dd2834459b6b986f8a257",
+    "evidence": "b41553467d9a94aee402036c8b667017a2198d0ec7a2ccd6f5a782951c87799b",
     "co": {
       "size": "",
       "weight": ""
@@ -613,7 +613,7 @@
   {
     "airline": "Belavia",
     "checked": "2026-11-13",
-    "evidence": "91948d8d80bea0425250fad37026f0c1fc600e2d786e74c624b14bcbe97aa201",
+    "evidence": "61eb62c90b8b5f35fd6f3d72b29c2b6ed567a6f9ca3ab483ec2fb30c06c73461",
     "co": {
       "size": "",
       "weight": ""
@@ -626,7 +626,7 @@
   {
     "airline": "Biman Bangladesh",
     "checked": "2026-11-13",
-    "evidence": "0f821113de53dc7f8d750de3bf562ccd85dc0dc8d705e0fe7b58faa25e1524c9",
+    "evidence": "8d644b63028fb5d0bbed361a99f24b6635c5c6c7f7ee3a40849a3a57ad926b98",
     "co": {
       "size": "Economy",
       "weight": ""
@@ -652,7 +652,7 @@
   {
     "airline": "Breeze Airways",
     "checked": "2026-11-15",
-    "evidence": "0b527104cd6e2444157d797db0e00ff64000135530056fd9a60c4ffaed2061cd",
+    "evidence": "59e5398a5a4cd7e0e893b9fb8a60cf62a1368b0d16a6a1b17cc577d53f314d59",
     "co": {
       "size": "check fare",
       "weight": ""
@@ -665,7 +665,7 @@
   {
     "airline": "British Airways",
     "checked": "2026-11-10",
-    "evidence": "aecf215747b30bbadbe39a774a8c084ca67fffc7ca0973e0b5cde57708d7dd89",
+    "evidence": "c32099a0a2aee28b307a7b4ceb34f17e26896c0230cc3201886f31df560c93d5",
     "co": {
       "size": "",
       "weight": ""
@@ -678,7 +678,7 @@
   {
     "airline": "Brussels Airlines",
     "checked": "2026-11-10",
-    "evidence": "259927002a2cc3786fb33279ffad59c20c4c000587547b09291706a399a9f802",
+    "evidence": "821fb7b1c287aa5b11d017327afb8caf2636862fd1abc24c74231c971424c878",
     "co": {
       "size": "short or medium haul · not Basic",
       "weight": ""
@@ -691,7 +691,7 @@
   {
     "airline": "Bulgaria Air",
     "checked": "2026-11-10",
-    "evidence": "6d73c477748d012db65d4245efa4c438dad5e15937b590fd09764143ede0c3f9",
+    "evidence": "014c0bedc8c53452114e60fe83c5986735dc4c9e14dadb22727d328213497f3b",
     "co": {
       "size": "",
       "weight": ""
@@ -704,7 +704,7 @@
   {
     "airline": "Cambodia Angkor Air",
     "checked": "2026-11-10",
-    "evidence": "a5cc863296c857db6fc7f9c228c666e4235eab1224d8bcd138bf2c583fc939e7",
+    "evidence": "09d1e0e8ddfa9cf1e36ddce82676b3493cd58a70e06e0d4ba9adaa3fd44849c7",
     "co": {
       "size": "international",
       "weight": ""
@@ -717,7 +717,7 @@
   {
     "airline": "Caribbean Airlines",
     "checked": "2026-11-15",
-    "evidence": "2845f66180756ab1e277d9cf15d05fdd3d8f515f85aa027928fa2848283862ce",
+    "evidence": "dfd5af07c90f83d6cf59ecb274f342b0fb2c97e86ea47a45171bcfa7bcfbb4d5",
     "co": {
       "size": "",
       "weight": ""
@@ -730,7 +730,7 @@
   {
     "airline": "Cathay Pacific",
     "checked": "2026-11-15",
-    "evidence": "13c2f4f9acf9261a670cddf563a5863468e819b9f52828a11488de4611f9b6a2",
+    "evidence": "cbc3c807cfcf95dcb6c47f054e5f475cd2f56e9f9524403b3f643049646e9ce0",
     "co": {
       "size": "use calculator",
       "weight": "Allowance varies by cabin and membership tier"
@@ -743,7 +743,7 @@
   {
     "airline": "Cayman Airways",
     "checked": "2026-11-15",
-    "evidence": "cd80d96d9ebc2066dac82138804bd2e63cf4d3cb9d0364487b5869f38c4e4281",
+    "evidence": "7a0149ffd470e53f1db1ed9a3659600627a0246f9e51fd0f4d510c4d386b404d",
     "co": {
       "size": "international jet",
       "weight": ""
@@ -756,7 +756,7 @@
   {
     "airline": "Cebu Pacific",
     "checked": "2026-11-15",
-    "evidence": "647299ac8693fa40750c5c38590722afda8489908844a8a4ed80348899fb4ff8",
+    "evidence": "a293a7d6caf2b2b512dfd24ee200e33e7f4a6c9aedc1c2cd1d122dba52f661e8",
     "co": {
       "size": "Cebu Pacific 5J",
       "weight": ""
@@ -769,7 +769,7 @@
   {
     "airline": "China Airlines",
     "checked": "2026-11-15",
-    "evidence": "00368c269981cdcbd55743ebcd2453de648f88f875946f134fd67606616d2439",
+    "evidence": "31843e8635daabe070b196a3d1e156083f0749cbfdcd88c68fb31a5e7726c800",
     "co": {
       "size": "",
       "weight": ""
@@ -782,7 +782,7 @@
   {
     "airline": "China Eastern",
     "checked": "2026-11-15",
-    "evidence": "277b238470f0c4d72de598652c0b92ad7c08eb04aa1b69baf4da41f65e3d4d18",
+    "evidence": "68776e8b1a685f192ef6ad80b29b1764a2abe34a7742a4f12e3ae199b029c656",
     "co": {
       "size": "",
       "weight": "Economy"
@@ -795,7 +795,7 @@
   {
     "airline": "China Southern Airlines",
     "checked": "2026-11-15",
-    "evidence": "cd4248458c1aca14830f87e077d19402dd574659561c1ab2790d9ae233875c36",
+    "evidence": "44ed1a8d867f21e1d899401912a048a5041a461d713ee84153a400f9f8f630f0",
     "co": {
       "size": "",
       "weight": ""
@@ -808,7 +808,7 @@
   {
     "airline": "Citilink",
     "checked": "2026-11-13",
-    "evidence": "15cece6dd170cc3f9a6530a7e0a61d0d09537ac3e765524af01f4a3d219f7969",
+    "evidence": "395f640d018ded49bcaf8996183af04ce3aba70caa1780eed327942a59fe85a2",
     "co": {
       "size": "ATR 72-600: 41 × 34 × 17 cm, 92 cm total",
       "weight": ""
@@ -821,7 +821,7 @@
   {
     "airline": "Condor",
     "checked": "2026-11-10",
-    "evidence": "2da37329bd0d597fbf9e35f78f64655ccdd6677ede5037a09f0946038adb9b6d",
+    "evidence": "d4321e0a1edb2a7a047726edd3211bb9c99cbf4eaf9a0c50f7a86f2b7c44d343",
     "co": {
       "size": "Economy Light · check route",
       "weight": ""
@@ -834,7 +834,7 @@
   {
     "airline": "Conviasa",
     "checked": "2026-11-10",
-    "evidence": "1ec231c6a8b74d659be6470b86c0d20231f8a811fe29e3f1604b3199aefd94a5",
+    "evidence": "8a5382c3a795a0a12770e98bd203efa5482b7c121f1fb5af5735e0050aec536b",
     "co": {
       "size": "check aircraft · Airbus A340 allows 8 kg",
       "weight": ""
@@ -847,7 +847,7 @@
   {
     "airline": "Copa Airlines",
     "checked": "2026-11-13",
-    "evidence": "ca49ba9f2977594b53c2f1a4714c7cbefc0b96318e52ba97c07615039e1c9912",
+    "evidence": "31025c616d11cef89f6cd0bc50298032d1ed9527fcf2036e984cb8ad4e1d9d4e",
     "co": {
       "size": "",
       "weight": ""
@@ -860,7 +860,7 @@
   {
     "airline": "Corendon Airlines",
     "checked": "2026-11-13",
-    "evidence": "39d8203b31d5410df67ad244ebed47605da9a8ebd5afa73de74190e0d66db53d",
+    "evidence": "c7c2f8879315e97d1f343b2295139a1221e30502f911a27af7c9631ff92a6758",
     "co": {
       "size": "paid on PROMO/LITE",
       "weight": ""
@@ -873,7 +873,7 @@
   {
     "airline": "Croatia Air",
     "checked": "2026-11-10",
-    "evidence": "24caeedce2152dc72482876284a73c71e4228d28aaf49c3dc5275b2c2832b15a",
+    "evidence": "91f85d7a9d908c17b8d9bc6bb3c32ec4c25413cc97a2ff80760d4a20ce0387dd",
     "co": {
       "size": "standard bag",
       "weight": ""
@@ -886,7 +886,7 @@
   {
     "airline": "Delta Airlines",
     "checked": "2026-11-10",
-    "evidence": "e67e60b863759ef9a6082dbfb9716440c87486ff0addeecdd3442cbd253a9b7f",
+    "evidence": "9f7c672ddc8ee6c954b48a4348d140f3bc26f07fcfbbb9fb25fc2fc58b19a117",
     "co": {
       "size": "check Connection flights",
       "weight": ""
@@ -899,7 +899,7 @@
   {
     "airline": "Discover Airlines",
     "checked": "2026-11-15",
-    "evidence": "d4b885bfd3f89e17cdaaa22a1f509053b37a857f80fb399749325878ef0e4ad8",
+    "evidence": "f6cdf658d35a4cefb45221f97e0bc8b7b28fd5e25ecd0b2cb6f5f236ef750d5b",
     "co": {
       "size": "standard bag",
       "weight": ""
@@ -912,7 +912,7 @@
   {
     "airline": "Drukair",
     "checked": "2026-11-15",
-    "evidence": "3de71ed4832fc13e09f8b937b58531627a4042469b0d828fa9352bac2e7bcea6",
+    "evidence": "50bc35f3bba34a597910f41af11c3e07a6bca18633a9b83fd4637a6f453dab7e",
     "co": {
       "size": "printed units disagree",
       "weight": "Economy · Business 7 kg"
@@ -925,7 +925,7 @@
   {
     "airline": "easyJet",
     "checked": "2026-11-10",
-    "evidence": "54115a86b6f1f838c4b97b611b8d30d78eb04d83943252d0e25958755a629a74",
+    "evidence": "2ad35e036b27219befa287ffa619db00ae35c3a48351177acee72eea7b0f625c",
     "co": {
       "size": "paid or bundled",
       "weight": ""
@@ -938,7 +938,7 @@
   {
     "airline": "Edelweiss",
     "checked": "2026-11-13",
-    "evidence": "970bcc55283ff93255b2f99827a56021e5de4dce4b43e7f3961f341c3c30ae6a",
+    "evidence": "cbe518de79818dbcda5e562f7aac409ffdf5cf53903ae5d23906999e4e36b5ab",
     "co": {
       "size": "Economy",
       "weight": ""
@@ -951,7 +951,7 @@
   {
     "airline": "EgyptAir",
     "checked": "2026-11-13",
-    "evidence": "84b7939842465ddee8841c9d5d0ff5af8aecaf32556715a7da4a629c19ae564d",
+    "evidence": "eb55fc731f852eedef19b4039a9bcfc8d9fcb33df4b20df5ab274ec0538c5969",
     "co": {
       "size": "Economy",
       "weight": ""
@@ -964,7 +964,7 @@
   {
     "airline": "EL AL",
     "checked": "2026-11-15",
-    "evidence": "2d1feca8b0e53abbc4082228d859e279b9c5c53653060048af6bfa44fe47134b",
+    "evidence": "cdbb82711a0ae9969af302676175b9649d829a8d332824b6ffeb7c38e17a3a72",
     "co": {
       "size": "Classic",
       "weight": ""
@@ -977,9 +977,9 @@
   {
     "airline": "Emirates",
     "checked": "2026-11-10",
-    "evidence": "e6ed4819a40f61eb9cb6087263c214235f185cc169c28e6fbbe37481d140baf2",
+    "evidence": "966b6c53d5f2986f2b861972e6b670fcdcf92d686ee2a0acef5963ee5fa970d0",
     "co": {
-      "size": "except from India or Brazil",
+      "size": "from India · 115 cm total",
       "weight": "Economy · Brazil 10 kg"
     },
     "pi": {
@@ -990,7 +990,7 @@
   {
     "airline": "Enter Air",
     "checked": "2026-11-13",
-    "evidence": "0625dbfcda7dd2555a13844837ed7ca0c5c9a16b9df128c0934daa217210ad68",
+    "evidence": "9afa5157abd39dced9eff075bda28bc18afbfb3ef357b3435b1fdd31ad7d9ef1",
     "co": {
       "size": "",
       "weight": ""
@@ -1003,7 +1003,7 @@
   {
     "airline": "Ethiopian Airlines",
     "checked": "2026-11-10",
-    "evidence": "6c5a001b61db0b92964d00a0e0374240f3e4a710ffcafea54dac6ec5895939e4",
+    "evidence": "e46ed22b52cc7cc6b12e7eac08125a68ffb12271a85fa1e4162f945ce9d8f9fe",
     "co": {
       "size": "",
       "weight": ""
@@ -1016,7 +1016,7 @@
   {
     "airline": "Etihad Airways",
     "checked": "2026-11-10",
-    "evidence": "eabb06144f681d0cd3cb68304d599735c081e4e7c4b857aef106ca4b9aabaec1",
+    "evidence": "bce610a0a459e0781ae7252c5d2d65fb86c6554a8bb70098c07bce6bc15c704e",
     "co": {
       "size": "one bag only",
       "weight": ""
@@ -1029,7 +1029,7 @@
   {
     "airline": "Eurowings",
     "checked": "2026-11-10",
-    "evidence": "5210a6d5db35b3eaf36964a8d7bbf72cbbfef9b015d7426a91d1fb2c387dfb7f",
+    "evidence": "da4bf33abad5e4b3b3f59b4376f7309e6a6414173a6cfef829851d569d708b9f",
     "co": {
       "size": "paid on BASIC",
       "weight": ""
@@ -1042,7 +1042,7 @@
   {
     "airline": "EVA Air",
     "checked": "2026-11-10",
-    "evidence": "33e9c7779fc381937d53ca1d7bf615d97b9b30e0abbf1c71e6f5f7212627dbc4",
+    "evidence": "4054834e2ae6cf17d5a9d1ffbbabdec7cba7d5d7c4dbd9d96e8b2790fc6ac185",
     "co": {
       "size": "115 cm total or the side limits",
       "weight": "Economy"
@@ -1055,7 +1055,7 @@
   {
     "airline": "Fiji Airways",
     "checked": "2026-11-13",
-    "evidence": "c0358182816d2940415f610d5760f47173cd02898777ed8daf6998a4878e9c5b",
+    "evidence": "892e84349795940dd27c9bd051e85d2bb054e04869601c69ac98966ad546503a",
     "co": {
       "size": "Economy",
       "weight": ""
@@ -1068,7 +1068,7 @@
   {
     "airline": "Finnair",
     "checked": "2026-11-10",
-    "evidence": "d30ed26eab5002cd08e5268244e423177c41cb86902f751350b0063acb76cdbb",
+    "evidence": "fa543ffd0c01840a90f92f915f8f346db6ea0b381b67265d9fa76af356201256",
     "co": {
       "size": "not on Superlight",
       "weight": "Business Flex 12 kg shared · check Superlight separately"
@@ -1081,7 +1081,7 @@
   {
     "airline": "Flair Airlines",
     "checked": "2026-11-13",
-    "evidence": "5777de5104dc51d41d64e512b6b040a28469d51e519626f4f942b0f0c04071ec",
+    "evidence": "99ad2975ad9b90a404211b6692548163aafdba320f615b75b864a661c4430515",
     "co": {
       "size": "paid or bundled",
       "weight": ""
@@ -1094,7 +1094,7 @@
   {
     "airline": "Fly91",
     "checked": "2026-11-15",
-    "evidence": "65dba4c3972ace00670b54f535d9e443f633f8d46bcb65ab21bb9abb8bd3bfd7",
+    "evidence": "81365ce220cd6faf02653050d20d91c44f1936f2586c28f6fc7b497b20dab8fd",
     "co": {
       "size": "",
       "weight": ""
@@ -1107,7 +1107,7 @@
   {
     "airline": "flyadeal",
     "checked": "2026-11-13",
-    "evidence": "72bdc38c07d1341b565a37b0abfb2d006fb76d91f37b88e38ecd2e457d4edbc1",
+    "evidence": "44ccae1291bc1a7385991adda4789d877e897af773e0bad85603c2bc49482c43",
     "co": {
       "size": "",
       "weight": ""
@@ -1120,7 +1120,7 @@
   {
     "airline": "flydubai",
     "checked": "2026-11-10",
-    "evidence": "372e06577a1f8044d7145cc7689c69affc06406b3f48fe1c6bc8bffd51738702",
+    "evidence": "0effa97fd6442e426363c327d468f5639566fe6c24ffbbdf44c3802132f2fb45",
     "co": {
       "size": "personal item counts too",
       "weight": ""
@@ -1133,7 +1133,7 @@
   {
     "airline": "flynas",
     "checked": "2026-11-13",
-    "evidence": "d5e188ba73688aef4ec221f54dc17915ef8335d02cb1fde83b1252fb63267edb",
+    "evidence": "dd5a6b6620f98cdae5f6385b476500ecc441a628152183db400cfe9fa0fbebb4",
     "co": {
       "size": "check fare",
       "weight": ""
@@ -1146,7 +1146,7 @@
   {
     "airline": "FlySafair",
     "checked": "2026-11-16",
-    "evidence": "5db7c1b2d2a2956084618d1ff6a0a585215e8d9ee2aae0869a289c993e11c2ab",
+    "evidence": "5aca11e25854f17d021a2d70d286358f31c8e8102bfc0b4b096d6ef62573131a",
     "co": {
       "size": "includes Lite",
       "weight": ""
@@ -1159,7 +1159,7 @@
   {
     "airline": "Frontier Airlines",
     "checked": "2026-11-13",
-    "evidence": "ed62554e5b6013c57a35172e96929db8c0cdcf2214789d2dff48bb367b3b579f",
+    "evidence": "816be61923d50af2c58924f45e8fe92f1d228d126bf66989db15d9573cf0cbf5",
     "co": {
       "size": "paid bag",
       "weight": ""
@@ -1172,7 +1172,7 @@
   {
     "airline": "Garuda Indonesia",
     "checked": "2026-11-15",
-    "evidence": "9be0f0d6eba2c70601b95756491c4343d42943dbe2e63ba67c4427b7605d152d",
+    "evidence": "8e684bca107fe01deb19aded77c60bdd144a8ef4350d62cb01e760d3e279aa74",
     "co": {
       "size": "",
       "weight": ""
@@ -1185,7 +1185,7 @@
   {
     "airline": "GOL Linhas Aéreas",
     "checked": "2026-11-15",
-    "evidence": "ef103eb87e7a519e2c4f9b5dd21e1fb6b861598ff253a6f46eef6a6f67ccf955",
+    "evidence": "21ce24af636068c4cf51360e93e7b9d51b78bbb7badeafae9faf40b803b7b9af",
     "co": {
       "size": "not on Basic · issued from 14 Oct 2025",
       "weight": ""
@@ -1211,7 +1211,7 @@
   {
     "airline": "Hainan Airlines",
     "checked": "2026-11-13",
-    "evidence": "02b9303f9a4e1b2df9d92686604c614a0078b6813bdc49757e5bf0d113fbb537",
+    "evidence": "18515a95c949372ac47d25a61e56d1efa37ad4a9cda44b0a0dda2fe11dc2761f",
     "co": {
       "size": "domestic only",
       "weight": ""
@@ -1224,7 +1224,7 @@
   {
     "airline": "Hawaiian Airlines",
     "checked": "2026-11-15",
-    "evidence": "05af416ff93e773c926ea0c6e1f9d6f5321ce5f87ba4c00a41b75072f61da9e2",
+    "evidence": "ad57b9838af069406e9e9b4cef3a187d14c1f30a2dc3f41d92683927e43a8c7b",
     "co": {
       "size": "check linear alternative · printed weight differs",
       "weight": ""
@@ -1237,7 +1237,7 @@
   {
     "airline": "HKExpress",
     "checked": "2026-11-10",
-    "evidence": "4102a6f5abb2aa23abc16b734d135959b47b5dc9a4cb1b3a926a8efcaf69230d",
+    "evidence": "75feb744bbe5580029af355448d5e3816e766ada8b03ff3ff3efcf589d38502b",
     "co": {
       "size": "check fare",
       "weight": ""
@@ -1250,7 +1250,7 @@
   {
     "airline": "Hong Kong Airlines",
     "checked": "2026-11-10",
-    "evidence": "c925aba6ff8769169fb3982bb4099c9cec6be2ae2e443d7b8df7f3ec862c8e1a",
+    "evidence": "c1895ba48c84568c4498c335a5b2a215ff57e5d76ba1b893cdb92bc79c07ab82",
     "co": {
       "size": "check ticket class",
       "weight": ""
@@ -1263,7 +1263,7 @@
   {
     "airline": "Horizon Airlines",
     "checked": "2026-11-15",
-    "evidence": "355087269f9c1a1a962483aa7e8dfb1fd1e6063add8790335564b7782f4e91ea",
+    "evidence": "33ef9b67d66328b0e43343372fe13f0ef557b301dcef500c42858f9458b01251",
     "co": {
       "size": "planeside service",
       "weight": ""
@@ -1276,7 +1276,7 @@
   {
     "airline": "Iberia",
     "checked": "2026-11-10",
-    "evidence": "ea479953139db89eea9bff9b39539f6a7a9ad3bd7ea9ab16c2cd2abf37ff0022",
+    "evidence": "e29a5459f936657b96094418c3363797fd8b976b15085ca293740fd2fc821701",
     "co": {
       "size": "",
       "weight": ""
@@ -1289,7 +1289,7 @@
   {
     "airline": "Iberia Express",
     "checked": "2026-11-16",
-    "evidence": "e3e5517b9077a0d6a2b622761a784089d52b7953eb94cd272eae341f7177c9fd",
+    "evidence": "1ea340c13dc270cde8ed05ffe42858fcfb68d8c150979574f70ca918e93be327",
     "co": {
       "size": "except Heathrow",
       "weight": ""
@@ -1302,7 +1302,7 @@
   {
     "airline": "Icelandair",
     "checked": "2026-11-15",
-    "evidence": "36bd71c9181151331724b6b7e48fe84b4a66882b9f73a4a42ad96705ee1d27e5",
+    "evidence": "bdee6fd43c90a5fd697d9cd25173a1672c509fabf83e9be4f42b8ae631650370",
     "co": {
       "size": "",
       "weight": ""
@@ -1315,7 +1315,7 @@
   {
     "airline": "IndiGo",
     "checked": "2026-11-15",
-    "evidence": "70126b2e8dde3bcdacc16dd151f984ca901f28974acd20fde5eb921d9158ae89",
+    "evidence": "53c5a42835483c5563c2fab653fc81c70cdcd16627e4d49f07fc465bbfd685da",
     "co": {
       "size": "",
       "weight": ""
@@ -1341,7 +1341,7 @@
   {
     "airline": "ITA Airways",
     "checked": "2026-11-15",
-    "evidence": "a21136eb81bbae1ae3ddcacd377729f4147405f36150e9ad13ec5244d461fe3a",
+    "evidence": "e22fcf2dcfecba6eb54139d8ae894e0ab835b74c022f392e0fa8e2e4919b5173",
     "co": {
       "size": "",
       "weight": ""
@@ -1354,7 +1354,7 @@
   {
     "airline": "Japan Airlines",
     "checked": "2026-11-02",
-    "evidence": "c13f7f7475977d8a932e2d1de88d925e0d0c9e4449b0ecbbda7731168846f720",
+    "evidence": "85e1780af1320b19dbe31dd1a6fe5292a0270e9be23f49541bd526e94f361368",
     "co": {
       "size": "international",
       "weight": ""
@@ -1367,7 +1367,7 @@
   {
     "airline": "Jazeera Airways",
     "checked": "2026-11-16",
-    "evidence": "55e2dd15171df8fd0d46d2a11bf649f21b571e41206e2435407a60a88afef071",
+    "evidence": "7ef9f649323d7a4da08f83864d649f96f367f401979fde8663d49a7ce3956a65",
     "co": {
       "size": "Economy",
       "weight": "Economy · Business 15 kg shared"
@@ -1380,7 +1380,7 @@
   {
     "airline": "Jeju Air",
     "checked": "2026-11-13",
-    "evidence": "81b756d2039a35a37583efcfb9e69a115df4dabc524049351ae72be2ee66bb3f",
+    "evidence": "2145205c9256d3b9f6b1a20d1e292c663e40135be3fff2ec72ac39200b7739b0",
     "co": {
       "size": "",
       "weight": ""
@@ -1393,7 +1393,7 @@
   {
     "airline": "Jet2",
     "checked": "2026-11-15",
-    "evidence": "9062f91e2c86511b9c45c5febd48da38b7d0b2dc984bb192a5691818ac1c1297",
+    "evidence": "3ebbfd2c83d3ff87d6a21f163920ea5dbdc8efee545b6f4c672a9c9d4435e5fd",
     "co": {
       "size": "",
       "weight": ""
@@ -1406,7 +1406,7 @@
   {
     "airline": "jetBlue",
     "checked": "2026-11-15",
-    "evidence": "3b6a811d7f579034d04f134d164a3eced32c36aae4e8c3161e811427322f4b56",
+    "evidence": "4e4b6c13a0c3fa92f24e70b99e2371ab08cccd3dd1d82a207e01d96c2658bbc8",
     "co": {
       "size": "",
       "weight": ""
@@ -1419,7 +1419,7 @@
   {
     "airline": "JetSMART",
     "checked": "2026-11-13",
-    "evidence": "814e583f9325057c14fafb6a39f09b068a964d8e26e581b9d996143c69031d48",
+    "evidence": "be82ddd33b4b2e46069a7c89553ecf25dcd96053be78b40abaf926ea66247fbf",
     "co": {
       "size": "paid bag",
       "weight": ""
@@ -1432,7 +1432,7 @@
   {
     "airline": "Jetstar",
     "checked": "2026-11-10",
-    "evidence": "c56d095a471e124b2f340c37679225107ea5bb712d130f6b8b411342198f27a4",
+    "evidence": "7f23923f75559a644e616127419462cffeaec6ec9c3958ddf2461d785093e34b",
     "co": {
       "size": "Starter · JQ changes 2 Feb 2027",
       "weight": "Starter · 14 kg with bundle or add-on"
@@ -1446,7 +1446,7 @@
   {
     "airline": "Jin Air",
     "checked": "2026-11-13",
-    "evidence": "446aa5eb93304f6aab85111ebd8e7eb3c4f99a0fd9348562befdbd890c70ef7e",
+    "evidence": "53df9c8208d0ddc54f32d7b0af87025f4344e4c6b380b737383647a2e18b8df1",
     "co": {
       "size": "",
       "weight": ""
@@ -1459,7 +1459,7 @@
   {
     "airline": "Juneyao Airlines",
     "checked": "2026-11-15",
-    "evidence": "36e499ceceb7cec727079a9692789a627d61aea191fb181b4ebb3328ef77fa72",
+    "evidence": "5afbc64d0840f05e51d7edceca383f07d4a31fd53d7c3aae30573f9f3e7d29fd",
     "co": {
       "size": "",
       "weight": ""
@@ -1472,7 +1472,7 @@
   {
     "airline": "Kenya Airways",
     "checked": "2026-11-13",
-    "evidence": "1f78ff911f202d066166fc2167e4264d6f3c780b60035e81bbf4bfa642551ab5",
+    "evidence": "2691b37ea75bb904561679e44244ca2c843b0156101707d3d932bd3f7e80adfa",
     "co": {
       "size": "check class, route and accessory allowance",
       "weight": ""
@@ -1485,7 +1485,7 @@
   {
     "airline": "KLM",
     "checked": "2026-11-10",
-    "evidence": "8476b7d84faa13481301e07d61bb1eebbeb9480f4f4a671f9a2e08d90559c2a8",
+    "evidence": "61acb72d84dde3e4d68783f208717273227d4e5fe5dc49c8ee0c8fbe349832b8",
     "co": {
       "size": "",
       "weight": "Economy · Business 18 kg shared"
@@ -1498,7 +1498,7 @@
   {
     "airline": "KM Malta Airlines",
     "checked": "2026-11-10",
-    "evidence": "0826073c0877885cd7c7778e349326c4ff7fa48caf9bd4fd21e351788adac292",
+    "evidence": "39e75c0d73ec407d04ed277821b382b4d168776b6b7831b0af10124bfb40905b",
     "co": {
       "size": "Economy",
       "weight": ""
@@ -1511,7 +1511,7 @@
   {
     "airline": "Korean Air",
     "checked": "2026-11-02",
-    "evidence": "e0472954f9a9667e6ab3fb8eb878e6d09ecb218e9997cc487d24457061e2e995",
+    "evidence": "b14b2f6916c1674999fd910cff05d6b6ba75347d3d73a2635c36e4de00d9ede2",
     "co": {
       "size": "115 cm total or the side limits",
       "weight": "First or Prestige 18 kg for two bags"
@@ -1524,7 +1524,7 @@
   {
     "airline": "Kuwait Airways",
     "checked": "2026-11-13",
-    "evidence": "4e357a8ed4fab3fd01d5225b5400246cc3a2052ce22e492113c5736fe4427391",
+    "evidence": "57e55a5420f858a3d1862061ccf2ccb437762bd85d431171e28be68ac0fb3979",
     "co": {
       "size": "Royal, First and Business allow 11 kg",
       "weight": ""
@@ -1537,7 +1537,7 @@
   {
     "airline": "LATAM Airlines",
     "checked": "2026-11-13",
-    "evidence": "b2b278fd3a8462c0c95ce07b806ab4e59031c6eb08d069f3813974b2b552df63",
+    "evidence": "ed0acd9372d5c1f15b959f7136c21de842222ff98d566d9dc56408c123a0c551",
     "co": {
       "size": "Light, Full or Standard",
       "weight": "Premium 16 kg"
@@ -1550,7 +1550,7 @@
   {
     "airline": "Liat Air",
     "checked": "2026-11-15",
-    "evidence": "43cd89558e512d86c25e8b8c3c54c735edc4c0afb98b51a61ec24567202d1616",
+    "evidence": "9c85434707e51ce8c29ceb6e5493ef5f226ad52d861f0aba004ee249cfbe0ce0",
     "co": {
       "size": "",
       "weight": ""
@@ -1563,7 +1563,7 @@
   {
     "airline": "Lion Air",
     "checked": "2026-11-15",
-    "evidence": "a25bf5ead66eb0343625f78cdd794ff4f0a15ffc28ecf4f760873b8f953fbe3b",
+    "evidence": "9862834d2a89540706dac4271cf54ba9ccf35f61d7c66ad9254940026eabaf1d",
     "co": {
       "size": "Boeing or Airbus",
       "weight": ""
@@ -1576,7 +1576,7 @@
   {
     "airline": "Loganair",
     "checked": "2026-11-17",
-    "evidence": "812173b216c93d93e0cec9af5dc9ac1990f34803ebf0bb76f1673157dc8359a8",
+    "evidence": "5223a7fe2517cbf28db4150d3aa47bcfe3812915dc9268c0ccd587e3e2713b58",
     "co": {
       "size": "Fly Flex",
       "weight": ""
@@ -1589,7 +1589,7 @@
   {
     "airline": "LOT",
     "checked": "2026-11-10",
-    "evidence": "d98c22eabbf5a69ec159c6ecccadeb65f7d499b4355f94fae3dec2c74469cd02",
+    "evidence": "e6f6ab813ec803ca0a68e7f503d5ef0b304e5ee3f7ab4905625240826a26bf6c",
     "co": {
       "size": "sides may vary up to 118 cm total",
       "weight": ""
@@ -1602,7 +1602,7 @@
   {
     "airline": "Lufthansa",
     "checked": "2026-11-10",
-    "evidence": "c4de28cf836519948182cec5802f89cec81e1e29647562880f60359787c981ec",
+    "evidence": "b977648f47310a5130eaea689c8dcc76a1b809f99a3da90020a47ebc37280655",
     "co": {
       "size": "short or medium haul · not Basic",
       "weight": ""
@@ -1615,7 +1615,7 @@
   {
     "airline": "Luxair",
     "checked": "2026-11-10",
-    "evidence": "308bc5de58c70b324fc7b7566ba437ecfbc72d68bbf09d3a44985534567e1e8d",
+    "evidence": "29e21fb2d9a7a02cce761789cfe7b6c3f889465b3f1eaaa11c7d37edabda233e",
     "co": {
       "size": "",
       "weight": ""
@@ -1628,7 +1628,7 @@
   {
     "airline": "Mahan Air",
     "checked": "2026-11-10",
-    "evidence": "3c5a16e65d90e1a079d961a00f764f6c4c03932ff82543aa90d121602d72eb16",
+    "evidence": "87fe096002eea1f4c77d6a638c5a4822f465719282455a84ad33f5b085eb5ce8",
     "co": {
       "size": "",
       "weight": ""
@@ -1641,7 +1641,7 @@
   {
     "airline": "Malaysia Airlines",
     "checked": "2026-11-10",
-    "evidence": "2b8b63fdea06ef70e4930bed67c8fc4729104017984bd28cbb784a3d036e563d",
+    "evidence": "3835f1e376e5e6fff394f2cbb15ce45485de5cda71e62843a102082e2dd0784e",
     "co": {
       "size": "",
       "weight": "Economy"
@@ -1654,7 +1654,7 @@
   {
     "airline": "Middle East Airlines",
     "checked": "2026-11-15",
-    "evidence": "7b0ba4af9dfd4cef657e051d0b531b968072f4d213c59d3a4f9690660663c758",
+    "evidence": "6917cb7e26607bb603aff87a0f50f1d2d533468fe341a884748c07073ea1d20d",
     "co": {
       "size": "except Düsseldorf or Copenhagen",
       "weight": ""
@@ -1667,20 +1667,20 @@
   {
     "airline": "Mokulele Airlines",
     "checked": "2026-11-13",
-    "evidence": "4f712fee73771f37e2ef5f36e6bdb06c87ef0782951ff84ceb8e848acc03aad6",
+    "evidence": "5a3f330d9d0d448e27c714fb48509a5ac2d69edaf8cccf334c171fddf981e773",
     "co": {
       "size": "the airline lists these figures for the personal item",
-      "weight": ""
+      "weight": "the airline lists these figures for the personal item"
     },
     "pi": {
-      "size": "see carry-on note",
+      "size": "the airline lists 15 × 12 × 10 in and 15 lb for personal items",
       "weight": ""
     }
   },
   {
     "airline": "Nepal Airlines",
     "checked": "2026-11-17",
-    "evidence": "5fee8df2aec8a39471a5147489d3b6596e703a40346884dd2b3b413d80ff03e2",
+    "evidence": "d4f7d8483dd7b8baff067103a0f6a73cc0b5c9c370f9bc8e1fd111a0e2972df7",
     "co": {
       "size": "",
       "weight": "Economy · Business 10 kg"
@@ -1693,7 +1693,7 @@
   {
     "airline": "NokAir",
     "checked": "2026-11-15",
-    "evidence": "4c0360048427d770a1a302643f1b5c89daea84378e98bb4fddc0d8b07fbe84db",
+    "evidence": "7427183c4196f638f0f974d5f7e76e912417fe7aaa10c2efd13ef692829bf2e9",
     "co": {
       "size": "",
       "weight": ""
@@ -1706,7 +1706,7 @@
   {
     "airline": "Norse Atlantic Airways",
     "checked": "2026-11-13",
-    "evidence": "70aaa2db0af40713f3dc27f7668cbe862b4321a1b0f2dc12a1ecaaab68190f25",
+    "evidence": "656aa7aa8078582fe329c431ae0725911ae16a8f37f5a4791340ff28e70feb2a",
     "co": {
       "size": "Economy",
       "weight": "Premium 15 kg"
@@ -1719,7 +1719,7 @@
   {
     "airline": "Norwegian",
     "checked": "2026-11-10",
-    "evidence": "76c10cb2816144af2165c97751114fad9c9fa05e9b109b1044b45fd2f6d56498",
+    "evidence": "140b1b2471541f615e80d47ab3b4b7d89cd2df3e0fcdd38de07a622f17e0fd75",
     "co": {
       "size": "LowFare+",
       "weight": ""
@@ -1732,7 +1732,7 @@
   {
     "airline": "Oman Air",
     "checked": "2026-11-10",
-    "evidence": "5e3deaa502b0eebf6d28a9bf0f20863f8fc5e4a04e0dda7655c3b9b687c9e42f",
+    "evidence": "1f1dab33376343c679504df5b94e2fef4ff1bbf2201d0b6d192a5a2bd810f78f",
     "co": {
       "size": "Economy",
       "weight": ""
@@ -1745,7 +1745,7 @@
   {
     "airline": "Pakistan International Airlines",
     "checked": "2026-11-13",
-    "evidence": "5722ec8a3128b0b7abac1603b2241e58a33ee1afdb2dae59f4f28f5dda7d41fc",
+    "evidence": "99af3082a2d43a5e36dd13cc723474f6ae4f8ae443f47720365a647bc30b191a",
     "co": {
       "size": "",
       "weight": "Economy"
@@ -1758,7 +1758,7 @@
   {
     "airline": "Peach",
     "checked": "2026-11-13",
-    "evidence": "5433c26e0cf2c6f6e4d3ccf4e8796e74c670bc24ba85c4a0e23ca116045ad636",
+    "evidence": "4acff214b6eeca3a5569e495d9fd82830ca1fcda47fe6f1768cbbcf447fc2288",
     "co": {
       "size": "strict total",
       "weight": ""
@@ -1772,7 +1772,7 @@
   {
     "airline": "Pegasus Airlines",
     "checked": "2026-11-17",
-    "evidence": "dfb1ee7ec62e40a88ce00c216bf4eaa4d1e28d775de5a872e80eb27c765d69ea",
+    "evidence": "cb12a92dab37d015f4f3499fd860576e2ecfb2af5fa3730d5ef089dc4f869894",
     "co": {
       "size": "international or Cyprus · paid or bundled",
       "weight": ""
@@ -1785,7 +1785,7 @@
   {
     "airline": "Philippine Airlines",
     "checked": "2026-11-13",
-    "evidence": "30005f96965017a1b94b29d1474b2f14a783b5deca644de444368812fe7d6e36",
+    "evidence": "b334baedb2b64f575593ad0a710f1f8c7e20889ec6e4e19153f39df5d9662d9f",
     "co": {
       "size": "",
       "weight": ""
@@ -1798,7 +1798,7 @@
   {
     "airline": "Porter Airlines",
     "checked": "2026-11-13",
-    "evidence": "a48186d76651d6af97c33373d2d511aedd032417f89f2760261d626c6966a505",
+    "evidence": "8c6cadffaea61cf19a0b063e0b1a92831688a65b5f3e574ff56b01321a0ecc4a",
     "co": {
       "size": "",
       "weight": ""
@@ -1811,7 +1811,7 @@
   {
     "airline": "Qantas",
     "checked": "2026-11-10",
-    "evidence": "8f3786ba2972e7e6f3753bb767aa6b13c9b4432de8f50847d81774525db4ad0a",
+    "evidence": "a2ca7f253aa896098aabc0434f9e843d445d32ee502b3dc9881cde5234ed251a",
     "co": {
       "size": "international",
       "weight": ""
@@ -1824,7 +1824,7 @@
   {
     "airline": "Qatar Airways",
     "checked": "2026-11-10",
-    "evidence": "1a5034e9580873701b5bbdedef5e7c019bb327d5ab2d358bffd85f68aa416e08",
+    "evidence": "44eb3d25b2d2aa5814f73db5f90fc90205dc739874e1cab2074bf408666086c1",
     "co": {
       "size": "except Brazil",
       "weight": "Economy · Business and First 15 kg shared"
@@ -1837,7 +1837,7 @@
   {
     "airline": "Rex",
     "checked": "2026-11-15",
-    "evidence": "4b87fd79a4870db4fb14ee1b673968a56208716a47aec2078c8b8675ebaf5aa8",
+    "evidence": "40510f29683d222e6bded3d8c70f7c2fd5edc5c11bcb5db2dc58a088707c754e",
     "co": {
       "size": "",
       "weight": ""
@@ -1850,7 +1850,7 @@
   {
     "airline": "Riyadh Air",
     "checked": "2026-11-13",
-    "evidence": "1293a0886a9839e29cc70c205d3fad393d46beab3c34326f7043e46980458f67",
+    "evidence": "0a923c059968a71ffee83156f9a51331a8a2fe19cc0e17212b0ad58517cf589a",
     "co": {
       "size": "Economy",
       "weight": ""
@@ -1863,7 +1863,7 @@
   {
     "airline": "Royal Air Maroc",
     "checked": "2026-11-10",
-    "evidence": "ad9a328577a39737c03d0db29e8945fde8534e8c571cc46e4fe32c39b9fe742b",
+    "evidence": "d184e501b730aad4ca76bd8fbd16ee3b44d3f76f792b5716d5f279c7c2ede80f",
     "co": {
       "size": "",
       "weight": ""
@@ -1876,7 +1876,7 @@
   {
     "airline": "Royal Brunei Airlines",
     "checked": "2026-11-10",
-    "evidence": "a79dcdb7849bfc88eac974d19e1c0e6e1cfd10fa12a42ecfe34216020cdf15f3",
+    "evidence": "276c9850ea45a509f06970818c4f8564ee09a8bf9a904d59dea67d2ce3fdd920",
     "co": {
       "size": "Business",
       "weight": "per bag · 12 kg combined"
@@ -1889,7 +1889,7 @@
   {
     "airline": "Royal Jordanian",
     "checked": "2026-11-10",
-    "evidence": "f93638941b8a386ce1eb7bd50177dcbce88a861d4f91d313a5baae5b24f1301d",
+    "evidence": "47c229d6adf56965baafc134f679b346e787f5d1c25510908e5e7b20cb77a9a6",
     "co": {
       "size": "one bag",
       "weight": ""
@@ -1902,7 +1902,7 @@
   {
     "airline": "RwandAir",
     "checked": null,
-    "evidence": "b8b31ab925c4779e6d6e31e6616b9c74a418e0169c731d22de27cfbcf9d9962e",
+    "evidence": "4d7fe72205e0dee50ba5aa4241d9485444bd5ce390e4aaa506f75672d319bc34",
     "co": {
       "size": "",
       "weight": "Johannesburg 7 kg shared"
@@ -1915,7 +1915,7 @@
   {
     "airline": "Ryanair",
     "checked": "2026-11-10",
-    "evidence": "6eb0242fe1536dd3dd0054f559efb4d52e271d07a115d05844cf9755e30d9db9",
+    "evidence": "d1c257fdea2c60f0f3ccf32d1db1dc827a6afd1442c026ff927dd5a7ca8becf7",
     "co": {
       "size": "Priority or paid bag",
       "weight": ""
@@ -1928,7 +1928,7 @@
   {
     "airline": "S7",
     "checked": "2026-11-15",
-    "evidence": "cb2c829f8b842e81959f05ecb96d255a68a4dc04b1c29a5673f43dbd26fa6506",
+    "evidence": "4fc619c391abcf697cdad97a1171076aff70542a15b6cac3dfb005bdb08894ea",
     "co": {
       "size": "",
       "weight": ""
@@ -1941,7 +1941,7 @@
   {
     "airline": "SalamAir",
     "checked": "2026-11-17",
-    "evidence": "dcf988574d3988d4d412401133454c7b2fdd040af80c7a2275426606c55c7b57",
+    "evidence": "a416ec424bacd47805a79870ec9084dbe43506df4df69ca8262c694fb7e35d24",
     "co": {
       "size": "paid trolley bag",
       "weight": ""
@@ -1954,7 +1954,7 @@
   {
     "airline": "SAS",
     "checked": "2026-11-10",
-    "evidence": "dd9c66d26fb09f9b530468748ab33b3a1b7ffda6a5cf20385e54fea258c1d6d2",
+    "evidence": "65c1766cdb2625b770600ab8b7cb8315f17004afe30cac95f5282c005a6acab1",
     "co": {
       "size": "",
       "weight": ""
@@ -1967,7 +1967,7 @@
   {
     "airline": "Saudia",
     "checked": "2026-11-02",
-    "evidence": "da9b7f42f8f7eab1708e76e9b21c99237744ae5fdba603298941c5a3588fe965",
+    "evidence": "39fd2e58b0339a247b86760161224c748b701e7a32e6230836a2c342a60e539e",
     "co": {
       "size": "Guest · except from US or Canada",
       "weight": ""
@@ -1980,7 +1980,7 @@
   {
     "airline": "Scoot",
     "checked": "2026-11-10",
-    "evidence": "742dceac9197b7abb6f58b54cc38df19e78be205d19c818637c8bafee83b96bf",
+    "evidence": "1b0c12e7792b7d16906b4b44277edf9a10bdfb6fdabca0180b38ef22af681e5d",
     "co": {
       "size": "Economy",
       "weight": "ScootPlus 15 kg shared"
@@ -1993,7 +1993,7 @@
   {
     "airline": "Shandong Airlines",
     "checked": "2026-11-15",
-    "evidence": "5702658818468342d58ee8e5cdeea0def806547a34404d87b08ed278603714c7",
+    "evidence": "1362c85790b2622307c827c9878e440a24542a0a8c6e0507dfc9da8e29be1780",
     "co": {
       "size": "",
       "weight": ""
@@ -2006,7 +2006,7 @@
   {
     "airline": "Sichuan Airlines",
     "checked": "2026-11-13",
-    "evidence": "3f20677be9ffdb5dfacd268050a775d6215c1e313a9fd87dcd5b5d865662e9bf",
+    "evidence": "2f5c685d3a31e25552e4c3343a4c01c3e97dcf4031d2f5d6e1beb3c368602ddf",
     "co": {
       "size": "Economy",
       "weight": ""
@@ -2019,7 +2019,7 @@
   {
     "airline": "Singapore Airlines",
     "checked": "2026-11-10",
-    "evidence": "88b5ed318e7fab835e3a5254288eac77351bac572b4facbdbe487881d855b14a",
+    "evidence": "19a8768639f8818ee0f67ae555feacb34bd8da136ea637a4655a82683c3a6f73",
     "co": {
       "size": "one cabin bag",
       "weight": ""
@@ -2032,7 +2032,7 @@
   {
     "airline": "Sky Airline",
     "checked": "2026-11-10",
-    "evidence": "405fc8b324f01071778143fa8626d3d0db7791a65008db960a33b7097621660c",
+    "evidence": "245a5d65be7f73fc81c21b6a03aa90e17985750c1ec394e7d30ccdfd657981a8",
     "co": {
       "size": "check fare",
       "weight": ""
@@ -2045,7 +2045,7 @@
   {
     "airline": "Skymark Airlines",
     "checked": "2026-11-10",
-    "evidence": "1cf1cd8f24cfae4e000f5a81ccf0cf330d64cf6a9dd41878b1e67bc2f374fbd6",
+    "evidence": "22190945984e9d4cb256b641f32b4a5f335ae04558a042daa81b40d87b187f73",
     "co": {
       "size": "",
       "weight": ""
@@ -2058,7 +2058,7 @@
   {
     "airline": "Smartwings",
     "checked": "2026-11-13",
-    "evidence": "0789ec04cf07a13146139f88f05b8a39bcf365d09305d915d352ba8dcbdcf4d3",
+    "evidence": "f1b739d204219c2b80dc7d61d83b006251e7b1cb1e53a1d5178728005a3021b3",
     "co": {
       "size": "Economy",
       "weight": ""
@@ -2071,7 +2071,7 @@
   {
     "airline": "South African Airways",
     "checked": "2026-11-15",
-    "evidence": "8fab25351efc56d9a2949a6cb0992bbc80690f5f249e213e76bbb48111586e4f",
+    "evidence": "348cd64593592c125f83d35b91861898fddc92ccf4fa05c4d72fd14e54aec1dc",
     "co": {
       "size": "",
       "weight": ""
@@ -2084,7 +2084,7 @@
   {
     "airline": "Southwest",
     "checked": "2026-11-10",
-    "evidence": "57949dcfe6bd147a6be8ab1687e259f51f3cbd553ddbbe9595ed95dc4ff63973",
+    "evidence": "5597a662ab7d4836db4c887a21d5199b7fde0cae3d6d113c7219e69ebabce42f",
     "co": {
       "size": "check start date",
       "weight": ""
@@ -2097,7 +2097,7 @@
   {
     "airline": "SpiceJet",
     "checked": "2026-11-13",
-    "evidence": "4ec819893d22ef959925115f6ba03ef74cdce64d7c7eaa26db7691e08638beea",
+    "evidence": "fed39e13de5a30045a775e6bc5df040f0c0b897357c38bacc3d7c00b0ded712f",
     "co": {
       "size": "Boeing only",
       "weight": ""
@@ -2110,7 +2110,7 @@
   {
     "airline": "Spring Airlines",
     "checked": "2026-11-15",
-    "evidence": "934c010d6f9c84ecbfed13b3153410a943f076b047957263a50c0f7a37baf29c",
+    "evidence": "b758768a0193998fa4ed5111dc4649d971d9ec88efd019fd737e478846567312",
     "co": {
       "size": "standard fare",
       "weight": ""
@@ -2123,7 +2123,7 @@
   {
     "airline": "SriLankan Airlines",
     "checked": "2026-11-15",
-    "evidence": "d79e81445d28dced9a23c50ccdb0b82110705e60dd8d335dc04809a596d3fa18",
+    "evidence": "fc80cdb31424f56e93a6e746cffd2724148f7f09c2076af970331b6c04497c54",
     "co": {
       "size": "Economy",
       "weight": ""
@@ -2136,7 +2136,7 @@
   {
     "airline": "STARLUX Airlines",
     "checked": "2026-11-18",
-    "evidence": "4e4190682415b4fee7b3a64272185d5f8016b93bb60f23c931bbec12250c2631",
+    "evidence": "df8d1851411ab1212578669173a12b19c5baf84aef8df20f9204696b8a558cef",
     "co": {
       "size": "Economy",
       "weight": "Economy · Business 10 kg per bag, 14 kg total"
@@ -2149,7 +2149,7 @@
   {
     "airline": "Sun Country Airlines",
     "checked": "2026-11-15",
-    "evidence": "4754ce771c21a1f606caa14664661780141a2d0dcec2ff68b76828ab160dce9a",
+    "evidence": "991cbc417ac8fe3d7d1ef6aba3fe4a9fc3fe8f95b537c7709fe529e0635164af",
     "co": {
       "size": "check fare",
       "weight": ""
@@ -2162,7 +2162,7 @@
   {
     "airline": "SunExpress Airlines",
     "checked": "2026-11-13",
-    "evidence": "0e7db09d4f746a41abce7f7d172bef3295a83cb466755e3ea7bea814a3dd3216",
+    "evidence": "2fd32717f8c71b0183392807f778ebbba5555e8460c2a9da7ac5317e29dfc2a5",
     "co": {
       "size": "paid on SunLight",
       "weight": ""
@@ -2175,7 +2175,7 @@
   {
     "airline": "SWISS",
     "checked": "2026-11-10",
-    "evidence": "0c99ad0e7636e9f3508f72cc506ee5a8c6fc69f12bd610050803c33fe8efa0cb",
+    "evidence": "46aaaba3655d1c9db4b7608b3adfdf543b3fb1a8e2f650cece71a969f6950353",
     "co": {
       "size": "short or medium haul · not Basic",
       "weight": ""
@@ -2188,7 +2188,7 @@
   {
     "airline": "TAAG",
     "checked": "2026-11-15",
-    "evidence": "de7f28d4218966cd775593f08857efd41d7eff4b61f8e696ba5a5010be8a7a2e",
+    "evidence": "565eb7e44a5c154f385db8851b26ef9ac885f3ca9c55e72ebd86689307ca86cd",
     "co": {
       "size": "",
       "weight": ""
@@ -2201,7 +2201,7 @@
   {
     "airline": "TAP Portugal",
     "checked": "2026-11-10",
-    "evidence": "123c2804a4254832ce483cbb6e2912f535ebac3b921aa96254ead24de61da62c",
+    "evidence": "438d5aa9595957a4bd55af0e8e23e57cf6a46231ddb67e4f6ed7023b2b769601",
     "co": {
       "size": "",
       "weight": ""
@@ -2214,7 +2214,7 @@
   {
     "airline": "TAROM",
     "checked": "2026-11-15",
-    "evidence": "1a16d5122b508fba65e231d37f36e9a6b971d4a2c9926858bc3d1760bb3f4196",
+    "evidence": "75535f7a04117161ad60952ef2202e928386f8b6f2cac7c474c54436a84baecd",
     "co": {
       "size": "Boeing only",
       "weight": ""
@@ -2240,7 +2240,7 @@
   {
     "airline": "Thai Lion Air",
     "checked": "2026-11-13",
-    "evidence": "7b8bc592291c61c52d12b9b5f23e9cb70b1f39efd0e1bbd6db3dd43144b5411f",
+    "evidence": "e0daa9ddbe8fdb369ef63c02eeeaa60ac23bcc91fb2e9c879172ee577b04b161",
     "co": {
       "size": "two items total",
       "weight": ""
@@ -2253,7 +2253,7 @@
   {
     "airline": "Tianjin Airlines",
     "checked": "2026-11-15",
-    "evidence": "436de6339d5fdb2f1d8e82aaea56ec211c756a3c8385c973fa8ae8f6ca9693e4",
+    "evidence": "923b018bb8310e7c3c070b2770deb1d4aa53f7d1692c4808fcd737fee03a4db5",
     "co": {
       "size": "international or regional · excludes wheels",
       "weight": ""
@@ -2266,7 +2266,7 @@
   {
     "airline": "Tigerair Taiwan",
     "checked": "2026-11-18",
-    "evidence": "4f19f7db8100c80144a60401df6098bcec4390d0fbe593fc32dd378805520beb",
+    "evidence": "4e56ec1fac094351b71aa8066d235d85aebe84d97b1e31a2c5efc8515d2dd670",
     "co": {
       "size": "",
       "weight": ""
@@ -2279,7 +2279,7 @@
   {
     "airline": "Transavia Airlines",
     "checked": "2026-11-15",
-    "evidence": "95b664c9ecb8a60375118c9b6303d25f4e5637efec5de970a94f8459d7f67893",
+    "evidence": "0d1a59794400c00cf9d40c092dc6376baf4faa0e10168ef9e624590234cb42ef",
     "co": {
       "size": "check fare",
       "weight": ""
@@ -2292,7 +2292,7 @@
   {
     "airline": "Trinity Airways",
     "checked": "2026-11-13",
-    "evidence": "5b84f67e1e1b8a0b47840b77da722fa1ca871ad312f1b1d87c2b8ce880c22e63",
+    "evidence": "ae47f39f7e961a5a8febc9df29c3d54ee019ba7b7a12e963983ead2acf45ae3b",
     "co": {
       "size": "Economy",
       "weight": ""
@@ -2305,7 +2305,7 @@
   {
     "airline": "TUI",
     "checked": "2026-11-10",
-    "evidence": "02095a77c6bb2e8eec663d931f15411491f93eac9560917a70a81ca010d010e6",
+    "evidence": "f17111a7a021b3880a7b3cef8f529e87a8e0da637d499f40317cdc0de8091b0a",
     "co": {
       "size": "",
       "weight": ""
@@ -2318,7 +2318,7 @@
   {
     "airline": "Tunisair",
     "checked": "2026-11-15",
-    "evidence": "787acedad3e6a95dbc0bc5d4987ede563843c367cacbc01f7d7d94ea89b827af",
+    "evidence": "cd20fb6a2ffed5ab91b1f9309909bd4a544ef4e30a75b7dc3b1595df5d6f294c",
     "co": {
       "size": "",
       "weight": ""
@@ -2331,7 +2331,7 @@
   {
     "airline": "Turkish Airlines",
     "checked": "2026-11-02",
-    "evidence": "d56adc16e36e17a46338589d31c556c82c22ebc35ee7845822cec618ee2d1f22",
+    "evidence": "5ebee9ed988eca92e85328586e98b785fc1a6b099fea0d904252867c5979f347",
     "co": {
       "size": "Economy",
       "weight": ""
@@ -2344,7 +2344,7 @@
   {
     "airline": "Turkmenistan Airlines",
     "checked": "2026-11-15",
-    "evidence": "1d85cd11fbf98620630e7e8d741e9b0a2249b598037eb869de8ab91dcde9bb2a",
+    "evidence": "b3083fda56ad0decb68ca8ad743225928a3578f15395138c4691b9145c1fc55d",
     "co": {
       "size": "",
       "weight": ""
@@ -2357,7 +2357,7 @@
   {
     "airline": "United Airlines",
     "checked": "2026-11-15",
-    "evidence": "0d34bd7df7fea0a0c2615f0f4dbe35015a45fa6a290b1f65f47087c064b0e38a",
+    "evidence": "2d010a77b7308375798c5610449d902b2a5ade1a15030419a0a66b526673d9e8",
     "co": {
       "size": "standard Economy only",
       "weight": ""
@@ -2370,7 +2370,7 @@
   {
     "airline": "US-Bangla Airlines",
     "checked": "2026-11-18",
-    "evidence": "b259ffaec2181a6d6f4c196264b1102b3c965179b404a394b8801fbfe4d065f8",
+    "evidence": "e09599c601a7ecaa462263f570c4a9ac0eefb0f16ec88d5c41d617bd99307609",
     "co": {
       "size": "Boeing 737-800 only",
       "weight": ""
@@ -2383,7 +2383,7 @@
   {
     "airline": "uTair Airlines",
     "checked": "2026-11-15",
-    "evidence": "3efe8daee7f65dce8cb4ca5d147ec5d369b1e23798b90b917e93bc0a11545d49",
+    "evidence": "36590312d738c75693f821870dca83c60fefd4aac7d1f287bcd0b320330aab47",
     "co": {
       "size": "Minimum or Optimum",
       "weight": ""
@@ -2396,7 +2396,7 @@
   {
     "airline": "Uzbekistan Airways",
     "checked": "2026-11-15",
-    "evidence": "a21ac2096348ab693f34269829d2a87e5817c3c65fcaa757ca09496c774716fa",
+    "evidence": "0015bc9900dad9edefc9370292f7867354e99212a54808d68e2f3a709afc18ed",
     "co": {
       "size": "",
       "weight": ""
@@ -2409,7 +2409,7 @@
   {
     "airline": "VietJet Air",
     "checked": "2026-11-10",
-    "evidence": "6ae65260d9da30585c63dc3075ff4ee0e16d36f0c1bcace06429b3aa95582905",
+    "evidence": "0c0627e03733fe362c0fc0a57092587998ac97c76d34443aacc162c48d6dd714",
     "co": {
       "size": "weight varies by fare and route",
       "weight": "Varies by fare and route"
@@ -2422,7 +2422,7 @@
   {
     "airline": "Vietnam Airlines",
     "checked": "2026-11-15",
-    "evidence": "b64ea773c5c762a92d0a852aaf4dd83bbac4d006ca05922e834df2e8b83ed1b7",
+    "evidence": "cd87877c255e4cb6a72b526bf3e64c035bcc64954f7af975f88580da340db016",
     "co": {
       "size": "check route",
       "weight": "Economy or Premium Economy · other routes"
@@ -2435,7 +2435,7 @@
   {
     "airline": "Virgin Atlantic",
     "checked": "2026-11-10",
-    "evidence": "44d7bc634bf84e7d6c03bb218cb3ffb31ec414ea811379e28e0b25073d9e45fb",
+    "evidence": "dcc92ecde1ec1ec3c7a5a2d2659c2dd091d7f9a3d0adf7ae143232f20f6added",
     "co": {
       "size": "Economy",
       "weight": ""
@@ -2448,7 +2448,7 @@
   {
     "airline": "Virgin Australia",
     "checked": "2026-11-13",
-    "evidence": "f8ef215ac8cb2cf57a0c709bbd7145d6a9d6da289fbde86f5685255c6c3f3fb2",
+    "evidence": "7863c7bb3de78cc8078193f5b578b2fc101bcf98581bc3c053803787679b0456",
     "co": {
       "size": "Economy",
       "weight": "Economy · Business 14 kg for two small bags"
@@ -2461,7 +2461,7 @@
   {
     "airline": "Viva",
     "checked": "2026-11-13",
-    "evidence": "2115e1752b62b01c5562787b0bdc13206c8db11428a0731085a1792f97566fd7",
+    "evidence": "2b0d33ca700ab1e68c46707b09d5c463f88cd5c4e52c48234265009c6899d26a",
     "co": {
       "size": "Switch",
       "weight": ""
@@ -2474,7 +2474,7 @@
   {
     "airline": "Volaris",
     "checked": "2026-11-15",
-    "evidence": "1440378ceb21b9441ac68e4ddea86d1c2bac0911cb621cad02e59891e69a7900",
+    "evidence": "0bdf089f1e00d4affb43fb736ff2e825f470c65084227c7040cca876a3ef136a",
     "co": {
       "size": "combined cap applies",
       "weight": ""
@@ -2487,7 +2487,7 @@
   {
     "airline": "Volotea",
     "checked": "2026-11-15",
-    "evidence": "1e7eba9b238d7f1d1c0d1361fc3071f82ec9ef38a41b24b37541b3def867ebca",
+    "evidence": "fb0db38ab60d0afc9633bc9046e1ae536972e8abb26f6f78d41b8247af1eb48d",
     "co": {
       "size": "check fare",
       "weight": ""
@@ -2500,7 +2500,7 @@
   {
     "airline": "Vueling",
     "checked": "2026-11-13",
-    "evidence": "bcddb719bdb1e7d722da323f374145090e73c79e7c6cf27cc7a881d27be920cf",
+    "evidence": "72a7c2b95e0db6cbd71c081ac96db2e2997d297a759d9806ff567eac1ac17f19",
     "co": {
       "size": "service, seat or bundle required",
       "weight": ""
@@ -2513,7 +2513,7 @@
   {
     "airline": "WestJet",
     "checked": "2026-11-10",
-    "evidence": "d0252746b495c46c5c901e656f33511db9cb77de26275a2a54e746a93b4e1547",
+    "evidence": "baba8d0dcb47a6d5d53314f0f9f27869f3c62a16e0433a184dd904ccfe729a67",
     "co": {
       "size": "check fare",
       "weight": ""
@@ -2526,7 +2526,7 @@
   {
     "airline": "Widerøe",
     "checked": "2026-11-13",
-    "evidence": "6c942c54805c1c59497303a9ea024691669077e0378c3dd9b3c96ad6e7b9b90a",
+    "evidence": "90dd917ddc20a4092998972a7adf6aca2a16b3b564bf3b290b7e1a0df8504a97",
     "co": {
       "size": "paid on Mini",
       "weight": ""
@@ -2539,7 +2539,7 @@
   {
     "airline": "Wizz Air",
     "checked": "2026-11-10",
-    "evidence": "2cdb41d8ff5053dcf31377c0f526f7813780471d02b52a561f37186d6efb81d6",
+    "evidence": "c5d6d9c9614b10caf945c461cdce2ae683e7b325d16bcd1a12f01a7bdd5653ce",
     "co": {
       "size": "WIZZ Priority",
       "weight": ""
@@ -2552,7 +2552,7 @@
   {
     "airline": "Xiamen",
     "checked": "2026-11-15",
-    "evidence": "3909dc9edc26cba88f9ed0b7b62aa05948aa69f30447e06067d1414002a9a648",
+    "evidence": "23247839befaa0aae6c8e7c10287d9fe1065ad7580936a72f4cfa35fdf379668",
     "co": {
       "size": "",
       "weight": ""
@@ -2565,7 +2565,7 @@
   {
     "airline": "ZIPAIR",
     "checked": "2026-11-13",
-    "evidence": "91d86129d742b5e7a3236f982988ce1e34f0de6ddbaee45ade5861f07834d84e",
+    "evidence": "e01cf64e59a3a7d16fc347cc8ecdae62a87d5d2fad44ad674af42b4a21c69c43",
     "co": {
       "size": "standard allowance",
       "weight": ""
