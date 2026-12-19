@@ -2071,10 +2071,16 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   },
   "able-carry/able-carry-max-edc": { versions: ["able-carry-max-edc-x-pac-vx21"] },
   "aer/aer-city-pack-2": { versions: ["city-pack-2", "city-pack-2-ultra", "city-pack-2-x-pac"] },
-  "aer/aer-city-pack-pro-2-20l": { versions: ["city-pack-pro-2-ultra-20l"] },
+  "aer/aer-city-pack-pro-2-20l": {
+    versions: ["city-pack-pro-2-20l", "city-pack-pro-2-ultra-20l", "city-pack-pro-2-x-pac-20l"],
+  },
   "aer/aer-city-pack-pro-2-24l": {
-    versions: ["city-pack-pro-2-ultra-24l"],
-    comparison: "city-pack-pro-2-24l",
+    versions: [
+      "city-pack-pro-2-24l",
+      "city-pack-pro-2-ecopak-24l",
+      "city-pack-pro-2-ultra-24l",
+      "city-pack-pro-2-x-pac-24l",
+    ],
   },
   "aer/aer-day-sling-4-max": { versions: ["aer-day-sling-4-max-ultra-400x"] },
   "aer/aer-travel-pack-4-28l": {

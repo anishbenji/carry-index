@@ -84,6 +84,7 @@ model:
 variants:
 - id: city-pack-pro-2-ultra-20l
   name: City Pack Pro 2 Ultra 20L
+  short_name: Ultra
   page: aer-city-pack-pro-2-ultra-20l
   link:
     url: https://aersf.com/products/city-pack-pro-2-ultra-20l
@@ -120,6 +121,11 @@ variants:
     made_in: Rushfaster lists China for this Ultra build.
     release: Not recorded. Aer's page prints no release, limited or pre-order wording.
   checks:
+  - date: '2026-12-19'
+    source: aer-city-pack-pro-2-ultra-20l
+    basis: page
+    method: Maker product page, price and stock read again
+    fields: [price]
   - date: '2026-12-08'
     source: rushfaster-aer-city-pack-pro-2-ultra-20l
     basis: page
@@ -221,6 +227,204 @@ variants:
       source: aer-city-pack-pro-2-ultra-20l
       read: '2026-12-07'
       quote: Luggage handle pass-through
+- id: city-pack-pro-2-20l
+  name: City Pack Pro 2 20L
+  short_name: CORDURA
+  page: aer-city-pack-pro-2-20l
+  link:
+    url: https://aersf.com/products/city-pack-pro-2-20l
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+      - cordura-1680d-ballistic-nylon
+    shell_as_written: 1680D CORDURA® ballistic nylon
+    lining: Lightweight bluesign-approved nylon ripstop
+  volume_l: 20
+  weight_g: 1240
+  dims_cm:
+    h: 44.5
+    w: 30.5
+    d: 18
+  as_written:
+    weight: 2.74 lb (US), 1.24 kg (UK) and 2.73 lb (UK)
+  price:
+    amount: 199
+    currency: USD
+    seller: aer
+  colourways:
+    - name: Black
+    - name: Navy
+    - name: Olive
+  made_in: China
+  checks:
+    - date: '2026-12-19'
+      source: aer-city-pack-pro-2-20l
+      basis: page
+      method: Maker product page, price and stock read again
+      fields: [price]
+    - date: '2026-12-16'
+      source: aer-city-pack-pro-2-20l-uk
+      basis: page
+      method: Aer UK metric specification
+      fields: [weight_g]
+    - date: '2026-12-16'
+      source: aer-city-pack-pro-2-20l
+      basis: page
+      method: Maker product page
+      fields:
+        - name
+        - volume_l
+        - weight_g
+        - dims_cm
+        - fabric.shell
+        - fabric.lining
+        - colourways
+        - price
+    - date: '2026-12-16'
+      source: rushfaster-aer-city-pack-pro-2-20l
+      basis: page
+      method: Retailer product specification
+      fields:
+        - made_in
+  units:
+    weight:
+      metric:
+        g: 1240
+        from: maker
+      imperial:
+        lb: 2.74
+        from: maker
+    dims:
+      metric:
+        cm:
+          - 44.5
+          - 30.5
+          - 18
+        from: maker
+      imperial:
+        in:
+          - 17.5
+          - 12
+          - 7
+        from: maker
+  card:
+    opens:
+      value: clamshell_flat
+      words: Lay-flat main compartment
+      basis: ours
+      decided: '2026-12-16'
+      looked_at:
+        - aer-city-pack-pro-2-20l
+        - aer-city-pack-pro-2-ultra-20l
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+- id: city-pack-pro-2-x-pac-20l
+  name: City Pack Pro 2 X-Pac 20L
+  short_name: X-Pac
+  page: aer-city-pack-pro-2-x-pac-20l
+  link:
+    url: https://aersf.com/products/city-pack-pro-2-x-pac-20l
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+      - x-pac-vx42
+    shell_as_written: VX-42 X-Pac™
+    lining: High-visibility bluesign-approved nylon ripstop
+  volume_l: 20
+  weight_g: 1190
+  dims_cm:
+    h: 44.5
+    w: 30.5
+    d: 18
+  as_written:
+    weight: 2.64 lb (US), 1.19 kg (UK)
+  price:
+    amount: 229
+    currency: USD
+    seller: aer
+  colourways:
+    - name: X-Pac
+  made_in: China
+  checks:
+    - date: '2026-12-19'
+      source: aer-city-pack-pro-2-x-pac-20l
+      basis: page
+      method: Maker product page, price and stock read again
+      fields: [price]
+    - date: '2026-12-16'
+      source: aer-city-pack-pro-2-x-pac-20l-uk
+      basis: page
+      method: Aer UK metric specification
+      fields: [weight_g]
+    - date: '2026-12-16'
+      source: aer-city-pack-pro-2-x-pac-20l
+      basis: page
+      method: Maker product page
+      fields:
+        - name
+        - volume_l
+        - weight_g
+        - dims_cm
+        - fabric.shell
+        - fabric.lining
+        - colourways
+        - price
+    - date: '2026-12-16'
+      source: rushfaster-aer-city-pack-pro-2-x-pac-20l
+      basis: page
+      method: Retailer product specification
+      fields:
+        - made_in
+  units:
+    weight:
+      metric:
+        g: 1190
+        from: maker
+      imperial:
+        lb: 2.64
+        from: maker
+    dims:
+      metric:
+        cm:
+          - 44.5
+          - 30.5
+          - 18
+        from: maker
+      imperial:
+        in:
+          - 17.5
+          - 12
+          - 7
+        from: maker
+  card:
+    opens:
+      value: clamshell_flat
+      words: Lay-flat main compartment
+      basis: ours
+      decided: '2026-12-16'
+      looked_at:
+        - aer-city-pack-pro-2-x-pac-20l
+        - aer-city-pack-pro-2-ultra-20l
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
 features:
 - id: cpp220-feat-1
   text: A padded, suspended laptop pocket with a soft lining.
@@ -267,6 +471,7 @@ claims:
   status: approved
   source_notes:
   - source: danny-packs-video-aer-city-pack-pro-2-ultra-20l
+    version: Ultra version
     about: same build; Aer supplied the bag; affiliate links
   - source: john-scott-video-aer-city-pack-pro-2-20l
     version: X-Pac version
@@ -275,6 +480,7 @@ claims:
     version: 1680D CORDURA version
     about: 20L with the 1680D CORDURA figures; the author founded Fyro, a competing bag brand
   - source: aer-city-pack-pro-2-ultra-20l
+    version: Ultra version
     about: same build; owner reviews on Aer's own page, counted once
   from_build:
     label: Also from reviews of the 20L X-Pac and 1680D CORDURA versions
@@ -302,6 +508,7 @@ claims:
   status: approved
   source_notes:
   - source: danny-packs-video-aer-city-pack-pro-2-ultra-20l
+    version: Ultra version
     about: same build; Aer supplied the bag; affiliate links
   - source: john-scott-video-aer-city-pack-pro-2-20l
     version: X-Pac version
@@ -339,6 +546,7 @@ claims:
   status: approved
   source_notes:
   - source: danny-packs-video-aer-city-pack-pro-2-ultra-20l
+    version: Ultra version
     about: same build; Aer supplied the bag; affiliate links
   - source: john-scott-video-aer-city-pack-pro-2-20l
     version: X-Pac version
@@ -350,6 +558,7 @@ claims:
     version: 1680D CORDURA version
     about: 20L, read as 1680D CORDURA from its weight; affiliate links
   - source: aer-city-pack-pro-2-ultra-20l
+    version: Ultra version
     about: same build; owner reviews on Aer's own page, counted once
   from_build:
     label: Also from reviews of the 20L X-Pac and 1680D CORDURA versions
@@ -375,6 +584,7 @@ claims:
   status: approved
   source_notes:
   - source: danny-packs-video-aer-city-pack-pro-2-ultra-20l
+    version: Ultra version
     about: same build; Aer supplied the bag; affiliate links
   - source: nomads-nation-aer-city-pack-pro-2-20l-review
     version: 1680D CORDURA version
@@ -410,6 +620,7 @@ claims:
     version: 1680D CORDURA version
     about: 20L with the 1680D CORDURA figures; the author founded Fyro, a competing bag brand
   - source: aer-city-pack-pro-2-ultra-20l
+    version: Ultra version
     about: same build; owner reviews on Aer's own page, counted once
   from_build:
     label: Also from reviews of the 20L X-Pac and 1680D CORDURA versions
