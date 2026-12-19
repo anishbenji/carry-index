@@ -614,7 +614,7 @@ test("the fabric introduction on each backpack listing stays still and shows whi
   }
 });
 
-// 700 px: the cards are tallest for their reserved height there, so a last card drawn late moves the notes most.
+// At 700 px the last bag card is taller than its reserved height, so drawing it late would move the notes.
 for (const width of [700, 1280]) {
   test(`at ${width} px the fabric cards painted while the rest of the grid arrives stay in place`, {
     tag: "@once",

@@ -1634,8 +1634,8 @@
     "file": "page-in-pieces.spec.ts",
     "title": "at 700 px the fabric cards painted while the rest of the grid arrives stay in place",
     "tag": "once",
-    "reason": "Sets a 700 × 1150 viewport, where the last bag card differs most from its reserved height. The colour scheme changes no heights.",
-    "proof": "Run 19 Dec 2026 on 24071157 (no separate reserve for the last card): drawing the last card moves the chart and the fabric notes, a layout shift of 0.126, failing desktop-light."
+    "reason": "Sets a 700 × 1150 viewport, where the last bag card is taller than its reserved height. The colour scheme changes no heights.",
+    "proof": "Run 19 Dec 2026 on 24071157 (the last card skipped until the drawings are ready): drawing the last card moves the chart and the fabric notes, a layout shift of 0.126, failing desktop-light."
   },
   {
     "file": "page-in-pieces.spec.ts",
