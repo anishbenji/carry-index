@@ -2605,3 +2605,15 @@ mokobara-briefcase:
   publisher: Mokobara
   archived: null
   last_ok: '2026-12-19'
+tomtoc-explorer-t21-s:
+  url: https://www.tomtoc.com/products/explorer-t21-sling-bag-s
+  kind: maker-page
+  publisher: tomtoc
+  archived: null
+  last_ok: '2026-12-19'
+tomtoc-explorer-t21-s-x-pac:
+  url: https://www.tomtoc.com/products/explorer-t21-x-pac-sling-bag-s
+  kind: maker-page
+  publisher: tomtoc
+  archived: null
+  last_ok: '2026-12-19'
