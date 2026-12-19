@@ -1303,3 +1303,16 @@ it("draws compact reference lines in both units with litre ticks", () => {
   expect(linesOf(geometry, "imperial").map((l) => l.rate)).toEqual([3, 4, 5, 6, 7]);
   expect(chartSlotCss(geometry)).toContain(".s6");
 });
+
+it("lays a list out again when its order, a bag, the preset or the pair sides change", () => {
+  const [a, b] = CATALOGUE.models;
+  if (!a || !b) throw new Error("needs two bags");
+  const before = chartLayout([a, b]);
+  expect(chartLayout([a, b])).toBe(before);
+  const heavier = { ...b, builds: b.builds.map((build) => ({ ...build, weightGrams: build.weightGrams + 400 })) };
+  expect(chartLayout([a, heavier]).dots).not.toEqual(before.dots);
+  expect(chartLayout([a]).dots).toHaveLength(before.dots.filter((dot) => dot.model === a.slug).length);
+  expect(chartLayout([a, b], "compact").geometry).not.toEqual(before.geometry);
+  expect(chartLayout([a, b], undefined, [])).not.toBe(before);
+  expect(chartLayout([a, b])).toEqual(before);
+});

@@ -799,12 +799,43 @@ function* candidates(
   }
 }
 
-/** The SVG and its CSS angles must use the same geometry. */
+type Preset = import("./routes.ts").TypeGroup["chart"];
+
+const layouts = new WeakMap<
+  PublicModel,
+  {
+    models: readonly PublicModel[];
+    preset: Preset | undefined;
+    sides: readonly PairSide[];
+    layout: ReturnType<typeof layOut>;
+  }
+>();
+
+/**
+ * The SVG and its CSS angles must use the same geometry. A long list's pages each draw the same chart several times,
+ * and placing its names is most of the work of building them, so the last layout of a list is kept.
+ */
 export function chartLayout(
   models: readonly PublicModel[],
-  preset?: import("./routes.ts").TypeGroup["chart"],
+  preset?: Preset,
   sides: readonly PairSide[] = PAIR_SIDES,
-) {
+): ReturnType<typeof layOut> {
+  // Each render sorts its models into a new array, so compare the models, not the array.
+  const [first] = models;
+  const kept = first && layouts.get(first);
+  if (
+    kept?.preset === preset &&
+    kept?.sides === sides &&
+    kept.models.length === models.length &&
+    kept.models.every((model, i) => model === models[i])
+  )
+    return kept.layout;
+  const layout = layOut(models, preset, sides);
+  if (first) layouts.set(first, { models: [...models], preset, sides, layout });
+  return layout;
+}
+
+function layOut(models: readonly PublicModel[], preset: Preset | undefined, sides: readonly PairSide[]) {
   const point = (build: PublicModel["builds"][number]) => ({ x: build.capacityLitres, y: build.weightGrams });
   const points = chartPoints(models);
   const { top, bottom } = CHART_SIZE;
