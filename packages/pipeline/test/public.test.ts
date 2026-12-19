@@ -3801,3 +3801,19 @@ it("refuses the reserved photo folder as a brand in the public export", () => {
   const brands = `${BRANDS}\ncarry-journal: {name: Sample, site: https://example.org}`;
   expect(() => publicExportFrom(input({ brands }))).toThrow(/brands.yaml/);
 });
+
+it("limits claims to selectable versions and projects them onto the listing", () => {
+  const scoped = (ids: string) => MODEL.replace("  kind: con\n", `  kind: con\n  applies_to: [${ids}]\n`);
+  const heavy = "example-pack-30l-heavy";
+  const light = "example-pack-30l-light";
+  for (const ids of ["", "missing", `${heavy}, ${heavy}`, `${heavy}, ${light}`, "example-pack-30l-nylon"]) {
+    expect(() => exported(one(scoped(ids)))).toThrow(/applies_to/);
+  }
+  const data = exported(one(scoped(heavy).replace("shell: [test-200b, test-400a]", "shell: [test-nylon]")));
+  expect(data.models[0]?.claims.against[0]?.appliesTo).toEqual([heavy]);
+  expect(data.listing[0]?.claims.against).toEqual([]);
+  expect(
+    exported(one(scoped(light).replace("shell: [test-200b, test-400a]", "shell: [test-nylon]"))).listing[0]?.claims
+      .against[0],
+  ).not.toHaveProperty("appliesTo");
+});

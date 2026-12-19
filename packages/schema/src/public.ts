@@ -292,6 +292,7 @@ const claimSource = sourceRef.extend({ version: label.nullable() });
  * here, as the deploy gate refuses any callback check in a public schema (`schema-rewrite`).
  */
 const claim = z.strictObject({
+  appliesTo: z.array(slug).min(1).max(19).optional(),
   text,
   /** Which build the reviews covered, when not the listed one ("Also from a review of the X-Pac X50 build"). */
   buildNote: label.nullable(),

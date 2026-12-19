@@ -1,3 +1,4 @@
+import type { PublicBuild, PublicModel } from "@cj/schema";
 /**
  * Each bag page gets one switch rule per version. Listings use the largest version count on the page.
  * The schema caps that count at MAX_BUILDS. Each rule costs a :has() match before first paint.
@@ -13,18 +14,20 @@ export function maxBuilds(models: readonly { builds: readonly unknown[] }[]): nu
   return Math.max(1, ...models.map((model) => model.builds.length));
 }
 
-export function buildSwitchCss(max: number = MAX_BUILDS): string {
+export function buildSwitchCss(max: number = MAX_BUILDS, switchReferences = false): string {
   if (max < 2) return "";
   const hide = Array.from({ length: max }, (_, i) => {
     const n = i + 1;
     return n === 1
-      ? '.card:not(:has(.bsw input:not([value="1"]):checked)) [data-bp]:not([data-bp~="1"])'
+      ? `.card:not(:has(.bsw input:not([value="1"]):checked)) [data-bp]:not([data-bp~="1"])`
       : `.card:has(.bsw input[value="${n}"]:checked) [data-bp]:not([data-bp~="${n}"])`;
   }).join(",");
   // When a browser lacks `:has()`, every build shows; keep at most one absolutely positioned height rule visible so
   // rotated labels never overlap (35 r19 Claude, P3).
   const noHas = `@supports not selector(:has(*)){.dh[data-bp] ~ .dh[data-bp]{display:none;}}`;
-  return `@supports selector(:has(*)){${hide}{display:none;}}${noHas}`;
+  // The reference list sits outside the bag card. Keep the card selectors shared with the listing.
+  const refs = switchReferences ? `,${hide.replaceAll(".card:", "body:")}` : "";
+  return `@supports selector(:has(*)){${hide}${refs}{display:none;}}${noHas}`;
 }
 
 /**
@@ -41,6 +44,31 @@ export function listingStylesheet(css: string, drawingRules = "", chartCss = "",
  * The bag pages' shared stylesheet as inlined: the processed `src/bag.css` and the build switch rules for up to `builds`
  * builds (the number of versions on this page). Each page's own rules follow it (`assembleSite`).
  */
-export function bagStylesheet(css: string, builds = MAX_BUILDS): string {
-  return `${css}\n${buildSwitchCss(builds)}`;
+export function bagStylesheet(css: string, builds = MAX_BUILDS, switchReferences = false): string {
+  return `${css}\n${buildSwitchCss(builds, switchReferences)}`;
+}
+
+export function hasScopedClaims(model: PublicModel) {
+  return Object.values(model.claims).some((lines) => lines.some((line) => line.appliesTo));
+}
+
+/** The switch uses one-based positions in display order. Unmarked elements are shared. */
+export function paneList(builds: readonly PublicBuild[], visible: (build: PublicBuild, index: number) => boolean) {
+  const panes = builds.flatMap((build, i) => (visible(build, i) ? [i + 1] : []));
+  return panes.length === builds.length ? undefined : panes.join(" ");
+}
+
+export function applies(line: { appliesTo?: string[] | undefined }, build: PublicBuild) {
+  return !line.appliesTo || line.appliesTo.includes(build.slug);
+}
+
+export function hasScopedSources(model: PublicModel) {
+  if (!hasScopedClaims(model)) return false;
+  const lines = [...Object.values(model.claims).flat(), ...model.makerSays];
+  const shared = new Set(
+    lines
+      .filter((line) => !line.appliesTo || line.appliesTo.length === model.builds.length)
+      .flatMap((line) => line.sources.map((source) => source.url)),
+  );
+  return lines.some((line) => line.sources.some((source) => !shared.has(source.url)));
 }

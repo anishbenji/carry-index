@@ -2,6 +2,7 @@ import type { Bag, PublicBuild, PublicCatalogue, PublicClaim, PublicModel, Refer
 import { exchangeRatesSchema, publicCatalogueSchema } from "@cj/schema";
 import { z } from "zod";
 import { inputReader } from "../../deploy/src/repo-read.ts";
+import { claimVersionsSchema } from "../../schema/src/claim-versions.ts";
 import { publicUrl } from "../../schema/src/public-url.ts";
 import type { CatalogueInput } from "./catalogue.ts";
 import { byCodeUnit, dataReader, exportFrom, readInput, SECTION_PATH, uniqueBuildIds } from "./catalogue.ts";
@@ -245,6 +246,7 @@ const modelFile = z.object({
     .array(
       lineShape.extend({
         kind: z.enum(["pro", "con", "note"]),
+        applies_to: z.array(idSchema).min(1).optional(),
         support: z.string().min(1),
         from_build: z.object({ label: z.string().min(1).optional() }).optional(),
         /**
@@ -1100,10 +1102,15 @@ function modelOf(
     }
   }
   const claims: PublicModel["claims"] = { for: [], against: [], notes: [] };
+  const versionScope = claimVersionsSchema(builds.map((b) => b.slug));
   const group = { pro: claims.for, con: claims.against, note: claims.notes } as const;
   for (const line of data.claims ?? []) {
-    if (line.status !== "approved") continue;
     const where = `${path}: claim ${line.id}`;
+    const idsForClaim = line.applies_to;
+    if (idsForClaim && !versionScope.safeParse(idsForClaim).success) {
+      throw new InputError(`${where}: applies_to must name distinct public versions of this bag, fewer than all`);
+    }
+    if (line.status !== "approved") continue;
     const ids = [...new Set(line.sources)];
     const sources = ids.map((id) => ctx.ref(id, where));
     const text = ctx.text(line.text, path, `claims[${line.id}].text`);
@@ -1144,6 +1151,7 @@ function modelOf(
       );
     }
     const claim: PublicClaim = {
+      ...(idsForClaim && { appliesTo: idsForClaim }),
       text,
       buildNote,
       sources: sources.map((source, i) => ({ ...publicRef(source), version: versions.get(ids[i] ?? "") ?? null })),
@@ -1273,7 +1281,21 @@ export function publicExportFrom(input: PublicInput, onWithheld: (w: Withheld) =
       const appliesTo = line.appliesTo.filter((id) => listedSlugs.has(id));
       return appliesTo.length ? [{ ...line, appliesTo }] : [];
     });
-    return { ...model, makerSays, builds: model.builds.filter((b) => listedSlugs.has(b.slug)) };
+    const builds = model.builds.filter((b) => listedSlugs.has(b.slug));
+    const project = (lines: PublicClaim[]) =>
+      lines.flatMap((line) => {
+        if (!line.appliesTo) return [line];
+        const { appliesTo, ...shared } = line;
+        const selected = appliesTo.filter((id) => listedSlugs.has(id));
+        if (!selected.length) return [];
+        return selected.length === builds.length ? [shared] : [{ ...shared, appliesTo: selected }];
+      });
+    const claims = {
+      for: project(model.claims.for),
+      against: project(model.claims.against),
+      notes: project(model.claims.notes),
+    };
+    return { ...model, claims, makerSays, builds };
   });
 
   const ranges = new Map<string, { currency: string; min: number; max: number }>();

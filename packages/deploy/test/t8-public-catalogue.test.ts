@@ -131,6 +131,7 @@ const build = {
     },
   ],
 };
+const scopedClaim = { ...claim, appliesTo: [build.slug] };
 const model = {
   slug: "example-pack-30l",
   name: "Example Pack 30L",
@@ -165,13 +166,14 @@ const model = {
     { view: "front", file: "drawings/example/sketch/example-sketch-front.svg" },
     { view: "open", file: "drawings/example/sketch/example-sketch-open.svg", label: "Pocket" },
   ],
-  claims: { for: [claim], against: [claim], notes: [claim] },
+  claims: { for: [scopedClaim], against: [scopedClaim], notes: [scopedClaim] },
   makerSays: [{ appliesTo: [build.slug], text: "Stands up on its own.", sources: [source] }],
-  builds: [build],
+  builds: [build, { ...build, slug: "example-pack-second" }],
 };
 const former = {
   ...model,
   slug: "former-pack",
+  claims: { for: [claim], against: [claim], notes: [claim] },
   builds: [
     {
       ...build,

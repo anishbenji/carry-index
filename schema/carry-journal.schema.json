@@ -1626,6 +1626,15 @@
             "$ref": "#/$defs/id"
           }
         },
+        "applies_to": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "description": "A proper subset of this bag's selectable versions. Omit for all versions."
+        },
         "observed_on": {
           "type": "array",
           "items": {

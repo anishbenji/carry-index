@@ -66,6 +66,14 @@ class ValidatorVersionsTest(unittest.TestCase):
         result = self.validate(bag)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+    def test_claim_versions(self):
+        for ids in ('ct21-lite-ultra200x', '', 'missing', 'ct21-lite-ultra200x, ct21-lite-ultra200x',
+                    'ct21-lite-ultra200x, ct21-lite-ultra400x'):
+            with self.subTest(ids=ids):
+                result = self.validate(self.bag.replace('  kind: pro\n', f'  kind: pro\n  applies_to: [{ids}]\n', 1))
+                self.assertEqual(result.returncode, 0 if ids == 'ct21-lite-ultra200x' else 1,
+                                 result.stdout + result.stderr)
+
 
 if __name__ == '__main__':
     unittest.main()

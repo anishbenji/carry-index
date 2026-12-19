@@ -266,3 +266,32 @@ describe("a card's claim text", () => {
     }
   });
 });
+
+it("switches empty sides, citations, the third card point and its remaining count", () => {
+  const heavy = { ...claim([ONE]), appliesTo: ["example-pack-30l-heavy"] };
+  const shared = claim([TWO]);
+  const model = {
+    ...MODEL,
+    claims: { for: [heavy, shared, shared, { ...shared, text: "Fourth" }], against: [heavy], notes: [] },
+  };
+  const root = document.createElement("div");
+  const dispose = render(
+    () => (
+      <>
+        <Card model={model} drawing={undefined} pxPerMm={0.4} />
+        <BagCard model={model} drawing={undefined} />
+      </>
+    ),
+    root,
+  );
+  try {
+    const [card, bag] = root.querySelectorAll(".reviews");
+    expect(card?.querySelector(".against")?.getAttribute("data-bp")).toBe("2");
+    expect(card?.querySelector(".rest")?.getAttribute("data-bp")).toBe("2");
+    expect(card?.querySelector('.for li[data-bp="1"]')?.textContent).toContain("Fourth");
+    expect(bag?.querySelector('.for li[data-bp="2"] a')?.getAttribute("href")).toBe(ONE.url);
+    expect(bag?.querySelectorAll(".for li")).toHaveLength(4);
+  } finally {
+    dispose();
+  }
+});

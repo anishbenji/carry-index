@@ -990,6 +990,35 @@ describe("assembleSite, the bag pages' sheet", () => {
     expect(Object.fromEntries(site.served)).toEqual({ notes: shared, shared, bag, listing, home: shared });
   });
 
+  it("retains listing switch selectors when a bag also switches an exclusive source outside its card", () => {
+    const model = CATALOGUE.models[0];
+    if (!model) throw new Error("missing fixture");
+    const scoped = {
+      ...model,
+      makerSays: [],
+      claims: {
+        for: [],
+        notes: [],
+        against: model.claims.for.map((line) => ({ ...line, appliesTo: ["example-pack-30l-heavy"] })),
+      },
+    };
+    const site = assembleSite({
+      pages: sitePages({ ...CATALOGUE, models: [scoped] }),
+      perBagSwitch: true,
+      renderBody: (page) =>
+        page.kind === "bag"
+          ? '<main><div class="card"><div class="bsw"><input value="2"></div><p data-bp="2"></p></div></main>'
+          : render(page),
+      css: shared,
+      bagCss: `${bag}.bsw{margin:0}`,
+      listingCss: bagStylesheet(listing, 2),
+      headers: HEADERS,
+    });
+    const html = site.files.get(`bags/${model.slug}.html`);
+    expect(html).toContain('.card:has(.bsw input[value="2"]:checked)');
+    expect(html).toContain('body:has(.bsw input[value="2"]:checked)');
+  });
+
   it("shares fixed photo-crop rules across bag pages, varying only by presence and version count", () => {
     const wide = { ...PHOTO, trim: { left: 0, right: 0 } };
     for (const photosOf of [[[PHOTO]], [[PHOTO], [PHOTO, wide]]]) {

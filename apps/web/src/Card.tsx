@@ -1,6 +1,7 @@
 import type { ClaimSourceRef, PublicBuild, PublicClaim, PublicModel, SourceRef } from "@cj/schema";
 import type { JSX } from "@solidjs/web";
 import { For, Show } from "solid-js";
+import { applies, hasScopedClaims, paneList } from "./build-switch.ts";
 import type { ChecklistRow } from "./card-facts.ts";
 import { checklistRows, specFacts } from "./card-facts.ts";
 import { entryTokens, versionTokens } from "./directory.ts";
@@ -258,8 +259,26 @@ export const pointLines = (model: PublicModel) => [
 /** At most this many For and Against points show on a listing card; the rest sit on the bag's page. */
 export const CARD_POINTS_CAP = 3;
 
+function claimSection(claims: PublicClaim[], builds: readonly PublicBuild[], limit = Infinity) {
+  const counts = builds.map(() => 0);
+  const lines = claims.flatMap((claim) => {
+    const bp = paneList(builds, (build, i) => {
+      if (!applies(claim, build)) return false;
+      const count = (counts[i] ?? 0) + 1;
+      counts[i] = count;
+      return count <= limit;
+    });
+    return bp === "" ? [] : [{ claim, bp }];
+  });
+  const more = [...new Set(counts.filter((n) => n > limit))].map((n) => ({
+    count: n - limit,
+    bp: paneList(builds, (_, i) => counts[i] === n),
+  }));
+  return { lines, more, bp: paneList(builds, (_, i) => Boolean(counts[i])) };
+}
+
 function Claims(props: {
-  claims: readonly PublicClaim[];
+  claims: ReturnType<typeof claimSection>["lines"];
   subject: string;
   pages: ReadonlyMap<string, number>;
   sources: boolean;
@@ -268,8 +287,8 @@ function Claims(props: {
     // biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role from a list styled with list-style: none (G4).
     <ul class="claims" role="list">
       <For each={props.claims}>
-        {(claim) => (
-          <li>
+        {({ claim, bp }) => (
+          <li data-bp={bp}>
             {curlyQuotes(claim.text)}
             <Show when={props.sources} fallback={pointVersion(claim)}>
               <span class="sup">
@@ -1387,7 +1406,7 @@ export function BagCard(props: CardProps) {
 function statementSections(statements: PublicModel["makerSays"], builds: readonly PublicBuild[]) {
   const versions = builds.map((build, i) => ({
     bp: String(i + 1),
-    lines: statements.filter((line) => line.appliesTo.includes(build.slug)),
+    lines: statements.filter((line) => applies(line, build)),
   }));
   // Switch the heading too when a version has no statements.
   if (versions.some((group) => !group.lines.length)) {
@@ -1419,10 +1438,13 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
   const makerSections = statementSections(model.makerSays, builds);
   const lines = pointLines(model);
   const pages = bag ? sourcePageNumbers(lines.flatMap((line) => line.sources)) : new Map<string, number>();
-  const forClaims = bag ? claims.for : claims.for.slice(0, CARD_POINTS_CAP);
-  const againstClaims = bag ? claims.against : claims.against.slice(0, CARD_POINTS_CAP);
-  const moreFor = bag ? 0 : Math.max(0, claims.for.length - CARD_POINTS_CAP);
-  const moreAgainst = bag ? 0 : Math.max(0, claims.against.length - CARD_POINTS_CAP);
+  const limit = bag ? Infinity : CARD_POINTS_CAP;
+  const forClaims = claimSection(claims.for, builds, limit);
+  const againstClaims = claimSection(claims.against, builds, limit);
+  const notes = claimSection(claims.notes, builds);
+  const pros = [...claims.for, ...claims.against];
+  const visibleIn = (points: typeof lines) =>
+    !hasScopedClaims(model) ? undefined : paneList(builds, (build) => points.some((line) => applies(line, build)));
   const reviewsHref = `${bagPath(model.slug)}#reviews`;
   const perLitre = valuesOf(summary.gramsPerLitre);
   const name = model.name;
@@ -1603,49 +1625,53 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
           </For>
           <Show when={lines.length > 0}>
             {/* A bag page's `#reviews`: the points and their sources. */}
-            <div class="reviews" id={bag ? "reviews" : undefined}>
+            <div class="reviews" data-bp={visibleIn(lines)} id={bag ? "reviews" : undefined}>
               <Show when={claims.for.length > 0 || claims.against.length > 0}>
-                <div class="pros">
+                <div class="pros" data-bp={visibleIn(pros)}>
                   <Show when={claims.for.length > 0}>
-                    <div class="pc for">
+                    <div class="pc for" data-bp={forClaims.bp}>
                       <h4>For</h4>
-                      <Claims claims={forClaims} subject={model.name} pages={pages} sources={bag} />
-                      <Show when={moreFor > 0}>
-                        <p class="rest">
-                          <a href={reviewsHref}>
-                            … {moreFor} more
-                            <span class="sr-only">
-                              {" "}
-                              {moreFor === 1 ? "point" : "points"} for the {model.name}
-                            </span>
-                          </a>
-                        </p>
-                      </Show>
+                      <Claims claims={forClaims.lines} subject={model.name} pages={pages} sources={bag} />
+                      <For each={forClaims.more}>
+                        {({ count, bp }) => (
+                          <p class="rest" data-bp={bp}>
+                            <a href={reviewsHref}>
+                              … {count} more
+                              <span class="sr-only">
+                                {" "}
+                                {count === 1 ? "point" : "points"} for the {model.name}
+                              </span>
+                            </a>
+                          </p>
+                        )}
+                      </For>
                     </div>
                   </Show>
                   <Show when={claims.against.length > 0}>
-                    <div class="pc against">
+                    <div class="pc against" data-bp={againstClaims.bp}>
                       <h4>Against</h4>
-                      <Claims claims={againstClaims} subject={model.name} pages={pages} sources={bag} />
-                      <Show when={moreAgainst > 0}>
-                        <p class="rest">
-                          <a href={reviewsHref}>
-                            … {moreAgainst} more
-                            <span class="sr-only">
-                              {" "}
-                              {moreAgainst === 1 ? "point" : "points"} against the {model.name}
-                            </span>
-                          </a>
-                        </p>
-                      </Show>
+                      <Claims claims={againstClaims.lines} subject={model.name} pages={pages} sources={bag} />
+                      <For each={againstClaims.more}>
+                        {({ count, bp }) => (
+                          <p class="rest" data-bp={bp}>
+                            <a href={reviewsHref}>
+                              … {count} more
+                              <span class="sr-only">
+                                {" "}
+                                {count === 1 ? "point" : "points"} against the {model.name}
+                              </span>
+                            </a>
+                          </p>
+                        )}
+                      </For>
                     </div>
                   </Show>
                 </div>
               </Show>
               <Show when={claims.notes.length > 0}>
-                <div class="pc good">
+                <div class="pc good" data-bp={notes.bp}>
                   <h4>Notes</h4>
-                  <Claims claims={claims.notes} subject={model.name} pages={pages} sources={bag} />
+                  <Claims claims={notes.lines} subject={model.name} pages={pages} sources={bag} />
                 </div>
               </Show>
               <For each={makerSections}>

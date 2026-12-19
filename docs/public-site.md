@@ -155,7 +155,11 @@ lightest version, with the deciding grams in imperial when tied bags’ pound fi
    model's sourcing line. Never read: `migration`, `legacy`,
    wording and evidence notes, review disclosures (`covers`), photos and media, sellers, affiliate links, the
    owner's notes, and lines or statements not `status: approved`. A source of kind `own` is never cited. A maker
-   statement must cover (`applies_to`) every build its model exports, or the export stops. A line with a build note
+   statement requires `applies_to` and must cover at least one selectable version. A claim (For, Against or Notes)
+   may use `applies_to` to name distinct selectable version ids on this bag, at least one and fewer than all.
+   Omit it for a shared point. `observed_on` records where reviewers saw the point and never controls visibility.
+   Listing cards count and cap points after selecting a version. A narrower listing drops points with no matching
+   version and treats points covering its entire selection as shared. A line with a build note
    (`from_build`) must name a `version` on at least one of its source notes, and a `version` must be on a note for one
    of the line's own sources, or the export stops.
    The ownership filter fails closed: any sentence of the site's own text with a first-person word (I, me, my,
