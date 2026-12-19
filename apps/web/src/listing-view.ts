@@ -381,6 +381,14 @@ export const FAMILIES: readonly {
     families: ["X-Pac"],
   },
   {
+    name: "ECOPAK",
+    ...noteLink("ecopak", "#build"),
+    text: "Challenge Outdoor’s recycled-polyester laminates. Standard grades have a woven face, diagonal CrossPly yarns and a film bonded into one sheet. EPX grades add a ripstop backer on the inside, and EPLX grades leave the film bare.",
+    fabric: "ecopak",
+    styles: [],
+    families: ["ECOPAK"],
+  },
+  {
     name: "Nylon",
     ...noteLink("nylon", "#types"),
     text: "Bag nylon is nylon 6 or nylon 6,6, woven as packcloth, ripstop, CORDURA or ballistic, or as a maker's own fabric. Most have a coating on the back to keep water out.",
