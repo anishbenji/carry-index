@@ -186,7 +186,7 @@ it("marks shared photos, first-four positions, credits and an empty version for 
   } as PublicModel;
   const root = document.createElement("div");
   const dispose = render(() => <BagCard model={model} drawing={undefined} />, root);
-  expect([...root.querySelectorAll(".photos li")].map((el) => el.getAttribute("data-pv"))).toEqual([
+  expect([...root.querySelectorAll(".photos li")].map((el) => el.getAttribute("data-bp"))).toEqual([
     "1",
     "2",
     "1 2",
@@ -196,19 +196,19 @@ it("marks shared photos, first-four positions, credits and an empty version for 
     "1",
     "1",
   ]);
-  expect([...root.querySelectorAll(".photos li")].map((el) => el.getAttribute("data-first"))).toEqual([
+  expect([...root.querySelectorAll(".photos li")].map((el) => el.getAttribute("data-o"))).toEqual([
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
     "1",
-    "2",
-    "1 2",
     "1",
-    "1",
-    "2",
-    "",
-    "",
   ]);
   expect(root.querySelector(".media-col")?.getAttribute("data-empty")).toBe("3");
-  expect(root.querySelector(".morep")?.getAttribute("data-pv")).toBe("1");
-  expect(root.querySelectorAll(".gallery-credit > [data-pv]")).toHaveLength(8);
+  expect(root.querySelector(".morep")?.getAttribute("data-bp")).toBe("1");
+  expect(root.querySelectorAll(".gallery-credit > [data-bp]")).toHaveLength(8);
   expect(root.querySelector(".photo-note")?.textContent).toBe("36L shown");
   expect(root.querySelector('input[value="2"]')?.getAttribute("data-version")).toBe(`v-${second.slug}`);
   dispose();

@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import type { Page } from "@playwright/test";
 import { loadDrawings } from "../apps/web/build/drawings.ts";
 import { loadRenderer } from "../apps/web/build/static-site.ts";
+import { buildSwitchCss } from "../apps/web/src/build-switch.ts";
 import { DRAWINGS } from "../apps/web/src/drawings.ts";
 import { photoRules } from "../apps/web/src/photos.ts";
 import { modelSummary } from "../apps/web/src/view.ts";
@@ -91,14 +92,20 @@ export async function syntheticGallery(
     (route) => route.fulfill({ status: 200, contentType: "image/svg+xml", body: SYNTHETIC_PHOTO }),
   );
   await page.route(`**${PHOTO_PAGE}`, async (route) => {
-    // Pivot's built sheet retains the conditional unscaled panel rules.
-    const response = await route.fetch(
-      options.extra ? { url: new URL("/bags/alpaka-pivot-backpack-18l", route.request().url()).href } : {},
-    );
+    // The host page must retain the same gallery and unscaled drawing blocks as this fixture.
+    const host = options.extra
+      ? options.count === 0
+        ? "alpaka-pivot-backpack-18l"
+        : "scarters-terminal-backpack-v1"
+      : "ula-dragonfly-30l";
+    const response = await route.fetch({ url: new URL(`/bags/${host}`, route.request().url()).href });
     let html = (await response.text()).replace(/<body>[\s\S]*<\/body>/, () => `<body>${body}</body>`);
     const css = /<style>([\s\S]*?)<\/style>/.exec(html)?.[1];
     if (!css) throw new Error("Missing built stylesheet");
-    const styled = (css + photoRules([model])).replaceAll(":has(", options.withoutHas ? ":unavailable-has(" : ":has(");
+    const styled = (css + buildSwitchCss(model.builds.length) + photoRules([model])).replaceAll(
+      ":has(",
+      options.withoutHas ? ":unavailable-has(" : ":has(",
+    );
     html = html.replace(css, styled);
     const hash = createHash("sha256").update(styled).digest("base64");
     const headers = response.headers();

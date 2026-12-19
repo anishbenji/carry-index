@@ -12,7 +12,7 @@ afterEach(() => {
 
 it("preserves modified links and lazily builds one modal with ordered slides and active-only credits", () => {
   document.body.innerHTML =
-    '<h1>Example</h1><div class="draw"><a data-viewer href="/front.svg"><img alt="Front" src="/front.svg"></a></div><div class="media"><ul><li data-pv="1"><a data-viewer data-caption="Pocket open" href="/large.webp"><picture><img alt="Pocket" src="/small.webp"></picture></a><span data-photo-credit><a href="https://example.org/review">Example Review</a></span></li></ul></div>';
+    '<h1>Example</h1><div class="draw"><a data-viewer href="/front.svg"><img alt="Front" src="/front.svg"></a></div><div class="media"><ul><li data-bp="1"><a data-viewer data-caption="Pocket open" href="/large.webp"><picture><img alt="Pocket" src="/small.webp"></picture></a><span data-photo-credit><a href="https://example.org/review">Example Review</a></span></li></ul></div>';
   const show = vi.spyOn(HTMLDialogElement.prototype, "showModal").mockImplementation(function (
     this: HTMLDialogElement,
   ) {

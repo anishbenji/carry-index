@@ -23,6 +23,7 @@ import {
   withoutNotes,
 } from "../build/site.ts";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
+import { bagStylesheet } from "../src/build-switch.ts";
 import { drawingScales } from "../src/drawing-scale.ts";
 import { bagAlignCss } from "../src/drawings.ts";
 import { BagPage } from "../src/pages.tsx";
@@ -982,12 +983,14 @@ describe("assembleSite, the bag pages' sheet", () => {
         return {
           file,
           page: { ...page, model },
-          sheet: bag + (model.photos?.length ? bagAlignCss() : "") + photoRules([model]),
+          sheet:
+            bagStylesheet(bag, model.builds.length) + (model.photos?.length ? bagAlignCss() : "") + photoRules([model]),
         };
       });
       const sheets = withPhotos.map(({ sheet }) => sheet);
       expect(new Set(sheets).size).toBe(2);
       const site = assembleSite({
+        perBagSwitch: true,
         pages: pages.map((spec) => ({
           ...spec,
           page: withPhotos.find((b) => b.file === spec.file)?.page ?? spec.page,
@@ -1000,7 +1003,7 @@ describe("assembleSite, the bag pages' sheet", () => {
       });
       for (const { file, sheet } of withPhotos) expect(site.files.get(file)).toContain(`<style>${sheet}</style>`);
       expect(site.policy).toContain(`style-src ${sorted([shared, listing, ...sheets].map(hash)).join(" ")};`);
-      expect(site.served.get("bag")).toBe(sheets.toSorted((a, b) => b.length - a.length)[0]);
+      expect(site.served.get("bag")).toBe(sheets.toSorted((a, b) => edgeBytes(b) - edgeBytes(a))[0]);
     }
   });
 

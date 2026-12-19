@@ -157,7 +157,7 @@ export function initViewer(doc: Document, loadStyle?: (signal: AbortSignal) => P
         (item) =>
           item.closest(".draw,.unscaled-panel") ||
           version === "all" ||
-          item.closest<HTMLElement>("li")?.dataset.pv?.split(" ").includes(version),
+          item.closest<HTMLElement>("li")?.dataset.bp?.split(" ").includes(version),
       );
       target = links.indexOf(link);
       if (loadStyle) {

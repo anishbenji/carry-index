@@ -6,7 +6,7 @@ import type { PublicCatalogue } from "@cj/schema";
 import solid from "@solidjs/vite-plugin";
 import type { Plugin } from "vite";
 import { createRunnableDevEnvironment, resolveConfig, version as viteVersion } from "vite";
-import { bagStylesheet, listingStylesheet, maxBuilds } from "../src/build-switch.ts";
+import { listingStylesheet, maxBuilds } from "../src/build-switch.ts";
 import { chartLayout, chartRules, chartSlotCss } from "../src/chart.ts";
 import { shortAddressRules, TYPE_SECTIONS, typeIsLive } from "../src/directory.ts";
 import { DRAWING_BANDS, DRAWING_OVERRIDES, drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
@@ -376,10 +376,9 @@ export function staticSite(options: StaticSiteOptions): Plugin {
           journal.posts.length > 0,
         );
       const css = text(sheet.source);
-      // The bag sheet takes the build switch rules here; each bag page appends its own drawing and photo rules in
-      // `assembleSite`. The listing sheet is finished below, once the listing's chart models are known.
-      const bagCss =
-        bagSheet?.type === "asset" ? bagStylesheet(text(bagSheet.source), maxBuilds(catalogue.models)) : undefined;
+      // Each bag page appends its own build-switch, drawing and photo rules in `assembleSite`.
+      // The listing sheet is finished below, once the listing's chart models are known.
+      const bagCss = bagSheet?.type === "asset" ? text(bagSheet.source) : undefined;
       const allowed = new Set(options.allowedScripts ?? []);
       if (allowed.has("controls")) {
         allowed.add("bag-controls");
@@ -554,7 +553,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         ...(homeSheet?.type === "asset" ? { homeCss: text(homeSheet.source) } : {}),
         ...(listingCss === undefined ? {} : { listingCss }),
         ...(largeListCss === undefined ? {} : { largeListCss }),
-        ...(bagCss === undefined ? {} : { bagCss }),
+        ...(bagCss === undefined ? {} : { bagCss, perBagSwitch: true }),
         ...(options.testWithoutBagSheet ? { testWithoutBagSheet: true as const } : {}),
         headers,
         ...(directory ? { directorySrc: `/${directory}` } : {}),

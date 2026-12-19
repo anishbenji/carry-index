@@ -1,5 +1,6 @@
 import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 import type { PublicCatalogue } from "@cj/schema";
+import { bagStylesheet } from "../src/build-switch.ts";
 import { pagePath, SITE_ORIGIN } from "../src/content-routes.ts";
 import { combinedListings, filterModels, mainListings, TYPE_SECTIONS } from "../src/directory.ts";
 import { bagLayout, DRAWING_BANDS, DRAWING_OVERRIDES, drawingScales } from "../src/drawing-scale.ts";
@@ -427,7 +428,10 @@ function withoutFlagBlocks(css: string, flag: string, what: string, keepRules = 
  * them. A page that draws one on a sheet without it fails the build (`assembleSite`). Throws on a block that does not
  * close.
  */
-export function withBagBlocks(css: string, keep: { wide: boolean; solo: boolean; unscaled?: boolean }): string {
+export function withBagBlocks(
+  css: string,
+  keep: { wide: boolean; solo: boolean; unscaled?: boolean; photos?: boolean },
+): string {
   return BAG_BLOCKS.reduce((sheet, { flag, key }) => withoutFlagBlocks(sheet, flag, flag, keep[key] ?? false), css);
 }
 
@@ -435,6 +439,7 @@ export function withBagBlocks(css: string, keep: { wide: boolean; solo: boolean;
 export const BAG_BLOCKS = [
   { flag: "wide-bag", cls: "wide-bag", key: "wide" },
   { flag: "unscaled-panel", cls: "unscaled-panel", key: "unscaled" },
+  { flag: "bag-photos", cls: "media-col", key: "photos" },
   { flag: "solo-draw", cls: "solo", key: "solo" },
 ] as const;
 
@@ -563,6 +568,7 @@ export function assembleSite(options: {
   homeCss?: string;
   /** The bag pages' stylesheet; without it they take `listingCss`, or `css`. */
   bagCss?: string;
+  perBagSwitch?: boolean;
   /** The listing's stylesheet; without it the listing takes `css`. */
   listingCss?: string;
   /** The separate sheet for /backpacks and any UHMWPE list with later cards. */
@@ -665,7 +671,9 @@ export function assembleSite(options: {
   // The sheets given, smallest first, as built (with the note extras) and as pages get them.
   const whole: Partial<Record<SheetName, string>> = { shared: options.css };
   const bagPageRules = (page: Extract<StaticPage, { kind: "bag" }>): string =>
-    (page.drawing || page.model.photos?.length ? bagAlignCss() : "") + photoRules([page.model]);
+    (options.perBagSwitch ? bagStylesheet("", page.model.builds.length) : "") +
+    (page.drawing || page.model.photos?.length ? bagAlignCss() : "") +
+    photoRules([page.model]);
   // Distinct bag-page rule suffixes, longest first: fixed digit rules plus version-pane rules ("" when a bag has neither).
   const bagExtraRules = [
     ...new Set(options.pages.flatMap(({ page }) => (page.kind === "bag" ? [bagPageRules(page)] : []))),
@@ -681,13 +689,23 @@ export function assembleSite(options: {
     for (const [flag, keep] of flags) out = withoutFlagBlocks(out, flag, flag, keep);
     return out;
   };
+  const cardFlags = (multi = true, noDraw = true, unverified = true) =>
+    [
+      ["multi-build", multi],
+      ["no-draw", noDraw],
+      ["unv", unverified],
+    ] as const;
   const ofPage = (
     css: string,
     keepThin = true,
     keep = { wide: false, solo: false },
     flags: readonly (readonly [string, boolean])[] = [],
+    features: ReturnType<typeof cardFlags> = cardFlags(),
   ) =>
-    withFlags(withBagBlocks(withThin(withoutPageActions(withoutNotes(withoutNoteExtras(css))), keepThin), keep), flags);
+    withFlags(withBagBlocks(withThin(withoutPageActions(withoutNotes(withoutNoteExtras(css))), keepThin), keep), [
+      ...features,
+      ...flags,
+    ]);
   const homeCss = ofPage(options.homeCss ?? options.css);
   // Like the home page's, a sheet of one page, measured as that page gets it.
   const largeListCss =
@@ -711,18 +729,25 @@ export function assembleSite(options: {
   // What pages are given: the shared sheet with the note extras (pages that use them) or without (the rest), its notes
   // block unmarked, and the bag and listing sheets without the extras or the rest of the notes' rules (those pages use
   // neither; checked below). The budget above is on the whole sheets.
-  const notes = withThin(unmarkNotes(options.css), true);
+  const notes = withFlags(withThin(unmarkNotes(options.css), true), cardFlags());
   const lite = withoutNoteExtras(notes);
   const served = new Map<string, string>([["notes", notes]]);
   const listingFlags = [["dir", true]] as const;
-  const bagBase = ofPage(options.bagCss ?? "", false);
-  const blocksOf = (page: StaticPage) => ({
-    wide: page.kind === "bag" && bagLayout(page.drawing, true).wide,
-    unscaled: page.kind === "bag" && !!(page.drawing?.packed || page.drawing?.open),
-    solo: page.kind === "bag" && !page.model.photos?.length,
-  });
-  const bagSheetOf = (page: Extract<StaticPage, { kind: "bag" }>) =>
-    ofPage(options.bagCss ?? "", false, blocksOf(page)) + bagPageRules(page);
+  const bagBase = ofPage(options.bagCss ?? "", false, undefined, [], cardFlags(false, false, false));
+  const bagBodies = new Map(
+    options.pages.flatMap(({ page }) => (page.kind === "bag" ? [[page, options.renderBody(page)] as const] : [])),
+  );
+  const bagSheetOf = (page: Extract<StaticPage, { kind: "bag" }>) => {
+    const classes = classesUsed(bagBodies.get(page) ?? "");
+    const flags = cardFlags(page.model.builds.length > 1, classes.has("no-draw"), classes.has("unv"));
+    const blocks = {
+      wide: bagLayout(page.drawing, true).wide,
+      unscaled: !!(page.drawing?.packed || page.drawing?.open),
+      photos: !!page.model.photos?.length || classes.has("media-col"),
+      solo: !page.model.photos?.length,
+    };
+    return ofPage(options.bagCss ?? "", false, blocks, [], flags) + bagPageRules(page);
+  };
   // The bag sheet as the heaviest bag page gets it at the edge (`edgeBytes`, as the size check measures), so the size
   // check measures the most a bag page carries.
   const bagSheets = options.pages.flatMap(({ page }) => (page.kind === "bag" ? [bagSheetOf(page)] : []));
@@ -868,7 +893,7 @@ export function assembleSite(options: {
         : spec.page.kind === "bags"
           ? { ...spec.page, typePages }
           : spec.page;
-    let body = options.renderBody(page) + late;
+    let body = ((page.kind === "bag" && bagBodies.get(page)) || options.renderBody(page)) + late;
     let { html, css } = documentOf(body);
     if (spec.page.kind === "backpacks") {
       const offset = (pageNumber(spec.page.fallback) - 1) * CARDS_IN_HTML;
@@ -948,8 +973,14 @@ export function assembleSite(options: {
               : []),
           ];
     const kept = spec.page.kind === "bag" ? largerOnlySelectors(bagBase, css).map((entry) => entry.selector) : [];
+    // Larger sheets include switches for radio values this page may not offer.
+    const hasRadio = (selector: string) => {
+      const value = /\.bsw input\[value="(\d+)"\]:checked/.exec(selector)?.[1];
+      return !value || body.includes(`value="${value}"`);
+    };
     const misplaced = candidates.filter(
       (entry) =>
+        hasRadio(entry.selector) &&
         !kept.includes(entry.selector) &&
         entry.classes.every((name) => pageClasses.has(name)) &&
         entry.attributes.every((name) => pageAttributes.has(name)) &&
