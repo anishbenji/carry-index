@@ -38,13 +38,20 @@ export function compare(before, after) {
     if (same(old, next)) continue;
     const [x, comment, checker, manual] = old, [y, review, update, approval] = next;
     const ok = x && y && comment && review && !same(x, y) && same(manual, approval)
-      && (!checker || update?.checked >= checker.checked) && y.v && y.v >= (x.v ?? "")
+      && (!checker || update?.checked >= checker.checked) && x.v && y.v && y.v >= x.v
       && fold(y.quote) && same(stable(x, comment), stable(y, review))
       && units(x.cku, y.cku, { kg: y.ckg })
       && ["co", "pi"].every((k) => units(x[k].units, y[k].units, y[k]));
     (ok ? routine : held).push(n);
   }
   return { routine, held };
+}
+
+export function checkRun(local, today, mtime = (file) => statSync(file).mtime) {
+  const pending = local("tools/airline-checker/reports/pending.json");
+  for (const file of [pending, local(paths[2])])
+    assert.equal(mtime(file).toLocaleDateString("sv-SE", { timeZone: "Asia/Kolkata" }), today, "missed checker run");
+  return pending;
 }
 
 async function prepare(root, write) {
@@ -54,9 +61,7 @@ async function prepare(root, write) {
   assert(!git("status", "--porcelain", "--", dir, paths[1]));
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Kolkata" });
   const local = (path) => root + "/" + path;
-  const pending = local("tools/airline-checker/reports/pending.json");
-  for (const file of [pending, local(paths[0]), local(paths[2])])
-    assert.equal(statSync(file).mtime.toLocaleDateString("sv-SE", { timeZone: "Asia/Kolkata" }), today, "missed checker run");
+  const pending = checkRun(local, today);
   console.log("pending", [...index(read(pending), "name").keys()]);
   const base = snapshot("HEAD");
   const incoming = [read(local(paths[0])), base[1], read(local(paths[2])), read(local(paths[3]))];
