@@ -147,10 +147,6 @@ export function initViewer(doc: Document, loadStyle?: (signal: AbortSignal) => P
   for (const link of allLinks)
     link.addEventListener("click", async (e) => {
       if (e.button !== 0 || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-      if (loading && e.detail <= 1) {
-        abandon();
-        return;
-      }
       e.preventDefault();
       if (pushed || loading) return;
       // Safari draws the keyboard outline on focus a script moves, even after a tap. Enter's click has no detail.
@@ -172,10 +168,11 @@ export function initViewer(doc: Document, loadStyle?: (signal: AbortSignal) => P
         // Keep quick arrow presses while the first open waits for CSS.
         const request = new AbortController();
         loading = request;
-        const timeout = setTimeout(() => request.abort(), 4000);
+        const timeout = setTimeout(() => request.abort(), 3000);
         doc.addEventListener("keydown", navigate);
         doc.addEventListener("click", leaving);
         window.addEventListener("popstate", abandon);
+        window.addEventListener("pagehide", abandon);
         try {
           await loadStyle(request.signal);
           loadStyle = undefined;
@@ -186,6 +183,7 @@ export function initViewer(doc: Document, loadStyle?: (signal: AbortSignal) => P
           doc.removeEventListener("keydown", navigate);
           doc.removeEventListener("click", leaving);
           window.removeEventListener("popstate", abandon);
+          window.removeEventListener("pagehide", abandon);
           loading = undefined;
         }
         if (target < 0 || !visible(link) || version !== currentVersion()) return;

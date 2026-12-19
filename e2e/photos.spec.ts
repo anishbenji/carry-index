@@ -1098,33 +1098,42 @@ test("viewer opens only after its first stylesheet request and reuses the sheet"
   expect(requests).toBe(1);
 });
 
-test("a second tap during a stalled viewer request follows its own link and Back allows retry", async ({ page }) => {
-  const gate = Promise.withResolvers<void>();
-  const requested = Promise.withResolvers<void>();
-  await page.route(
-    "**/assets/viewer-*.css",
-    async (route) => {
-      requested.resolve();
-      await gate.promise;
-      await route.abort();
-    },
-    { times: 1 },
-  );
-  const path = "/bags/ula-dragonfly-30l";
-  await gotoReady(page, path);
-  const drawing = page.locator(".draw a[data-viewer]:visible").first();
-  const photo = page.locator(".photos a[data-viewer]:visible").first();
-  const href = await photo.evaluate((a: HTMLAnchorElement) => a.href);
-  try {
-    await drawing.click();
-    await requested.promise;
-    await photo.click();
-    await expect(page).toHaveURL(href);
-  } finally {
-    gate.resolve();
-  }
-  await page.goBack();
-  await expect(page).toHaveURL(path);
-  await drawing.click();
-  await expect(page.getByRole("dialog")).toBeVisible();
-});
+for (const action of ["tap", "Enter", "Back"] as const) {
+  test(`pending viewer handles ${action} during the first request`, async ({ page, hasTouch }) => {
+    const gate = Promise.withResolvers<void>();
+    const requested = Promise.withResolvers<void>();
+    await page.route(
+      "**/assets/viewer-*.css",
+      async (route) => {
+        requested.resolve();
+        await gate.promise;
+        if (action === "Back") await route.abort();
+        else await route.continue();
+      },
+      { times: 1 },
+    );
+    const path = "/bags/ula-dragonfly-30l";
+    if (action === "Back") await page.goto("/about");
+    await gotoReady(page, path);
+    const photo = page.locator(".photos a[data-viewer]:visible").first();
+    const activate = () => (action === "Enter" ? photo.press("Enter") : hasTouch ? photo.tap() : photo.click());
+    try {
+      await activate();
+      await requested.promise;
+      if (action === "Back") {
+        await page.goBack({ waitUntil: "commit" });
+        await expect(page).toHaveURL("/about");
+        await page.goForward({ waitUntil: "commit" });
+        await expect(page.locator('[data-controls="prefs"]').first()).toBeVisible();
+      }
+      await activate();
+      await expect(page).toHaveURL(path);
+    } finally {
+      gate.resolve();
+    }
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await expect(page).toHaveURL(path);
+    await page.keyboard.press("Escape");
+    await expect(photo).toBeFocused();
+  });
+}
