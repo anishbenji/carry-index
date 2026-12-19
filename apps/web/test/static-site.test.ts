@@ -1492,7 +1492,11 @@ describe("staticSite", () => {
       expect(html.includes("--a-m:")).toBe(false);
       return servedBag;
     });
-    expect(new Set(bagSheets).size).toBe(3);
+    // Photo rules are shared by version count, so bags with photos and the same number of versions share one sheet.
+    const sheetKinds = models.map((m) =>
+      m.photos?.length ? `photos-${m.builds.length}` : sets[m.slug] ? "drawing" : "plain",
+    );
+    expect(new Set(bagSheets).size).toBe(new Set(sheetKinds).size);
     const dir = join(out, "client.sheets");
     // /backpacks takes a sheet of its own once it lists a bag the shared listing sheet leaves out (or outgrows its
     // HTML); that sheet is then served as large-list.css, and otherwise no such file is written.
