@@ -1,0 +1,1 @@
+No change to the site. The browser tests no longer rely on the Matador EDX having one version: the checks that need a bag with one version and its own photos now open the Tortuga Superlite Backpack, and the size checks on the UHMWPE listing read the versions that listing shows.

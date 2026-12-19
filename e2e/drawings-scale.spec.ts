@@ -7,6 +7,7 @@ import { BODY_BOXES, DRAWINGS, SCALED_VIEWS } from "../apps/web/src/drawings.ts"
 import { formatCm } from "../apps/web/src/listing-view.ts";
 import { CARDS_IN_HTML } from "../apps/web/src/routes.ts";
 import { modelSummary } from "../apps/web/src/view.ts";
+import type { PublicModel } from "../packages/schema/src/public.ts";
 import { exportedDrawingSets, exportedListing, exportedModels, listingFitIsoShare } from "./drawing-catalogue.ts";
 import { backpackCards } from "./drawing-scroll.ts";
 import { cardPages, laterCardsIn } from "./ready.ts";
@@ -16,10 +17,17 @@ const MODELS = exportedModels();
 const SETS = exportedDrawingSets();
 const scaledCount = (slug: string) =>
   Object.keys(SETS[slug] ?? {}).filter((view) => view !== "packed" && view !== "open").length;
-const LISTED = exportedListing().map((model) => model.slug);
+const LISTED_MODELS = exportedListing();
+const LISTED = LISTED_MODELS.map((model) => model.slug);
 // The listings show backpacks only, and the build works their scale out over them alone (site.ts, static-site.ts).
 const BACKPACKS = MODELS.filter(isBackpack);
 const BAND_SCALE = drawingScales(BACKPACKS, SETS)["backpack:0"];
+const openingHeight = (models: readonly PublicModel[], slug: string): number => {
+  const model = models.find((m) => m.slug === slug);
+  const height = model && modelSummary(model).versions[0].dimensionsMm?.height;
+  if (!height) throw new Error(`Missing height for ${slug}`);
+  return height;
+};
 interface DrawingGeometry {
   src: string | null;
   width: number;
@@ -77,21 +85,33 @@ test("both listings show every exported view at the same scale", { tag: "@once" 
   if (!all || !listed) throw new Error("Missing listing measurements");
   const first = Object.fromEntries(Object.entries(all).filter(([slug]) => slug in listed));
   const second = listed;
+  expect(new Set(Object.keys(first))).toEqual(new Set(Object.keys(second)));
+  // A bag can open on a taller version on one listing than on the other. One scale then means sizes in the ratio of the
+  // two heights, each rounded to a pixel; a bag that opens on the same height must match exactly.
+  const heightRatio = (slug: string) =>
+    slug in SETS ? openingHeight(BACKPACKS, slug) / openingHeight(LISTED_MODELS, slug) : 1;
   const used = (values: typeof first) =>
     Object.fromEntries(
-      Object.entries(values).map(([slug, views]) => [
-        slug,
-        views.map(({ src, width, height }) => ({ src, width, height })),
-      ]),
+      Object.entries(values)
+        .filter(([slug]) => heightRatio(slug) === 1)
+        .map(([slug, views]) => [slug, views.map(({ src, width, height }) => ({ src, width, height }))]),
     );
+  expect(Object.keys(used(first)).length).toBeGreaterThan(0);
   expect(used(first)).toEqual(used(second));
-  for (const [slug, views] of Object.entries(first))
+  for (const [slug, views] of Object.entries(first)) {
+    const ratio = heightRatio(slug);
+    const slack = ratio === 1 ? 0.01 : 1;
+    expect(
+      views.map((view) => view.src),
+      `${slug}: the same views`,
+    ).toEqual(second[slug]?.map((view) => view.src));
     for (const [index, view] of views.entries()) {
       const other = second[slug]?.[index];
       if (!other) throw new Error("Missing matching view");
-      expect(Math.abs(view.rectWidth - other.rectWidth), `${slug}: rendered width`).toBeLessThanOrEqual(0.01);
-      expect(Math.abs(view.rectHeight - other.rectHeight), `${slug}: rendered height`).toBeLessThanOrEqual(0.01);
+      for (const side of ["width", "height", "rectWidth", "rectHeight"] as const)
+        expect(Math.abs(view[side] - other[side] * ratio), `${slug}: ${side}`).toBeLessThanOrEqual(slack);
     }
+  }
 });
 
 function boxedViews(slug: string, views: readonly View[]): View[] {
@@ -262,7 +282,8 @@ test("each illustrated listing card draws its side view beside the front, to the
     }
     expect(await beside(draw, `card ${code}`)).toBe(1);
     if ((await draw.locator(".fig-cap > span").first().textContent()) === "Sketch · to scale") {
-      const model = MODELS.find((m) => m.slug === slug);
+      // This listing holds only a bag's UHMWPE versions, so the card opens on the first of those.
+      const model = LISTED_MODELS.find((m) => m.slug === slug);
       if (!model) throw new Error(`Missing model ${slug}`);
       const build = modelSummary(model).versions[0];
       const mm = build.dimensionsMm?.height;
