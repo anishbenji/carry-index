@@ -208,3 +208,73 @@ it("marks a viewer opened by tap until a key is pressed, so Safari draws no keyb
   press(0);
   expect(root.hasAttribute("data-tapped"), "Enter on a photo keeps the outline").toBe(false);
 });
+
+function pendingOpen(detail = 0) {
+  document.body.innerHTML =
+    '<div class="bsw"><input type="radio" value="2"></div><div class="draw"><a data-viewer href="#front"><img alt="Front"></a><a data-viewer href="#side"><img alt="Side"></a></div>';
+  vi.spyOn(window.CSS, "supports").mockReturnValue(true);
+  vi.spyOn(HTMLElement.prototype, "checkVisibility").mockReturnValue(true);
+  const assign = vi.spyOn(window.location, "assign").mockImplementation(() => {});
+  let fail!: () => void;
+  const load = vi.fn(
+    (signal: AbortSignal) =>
+      new Promise<void>((_, reject) => {
+        fail = () => reject(new Error("unavailable"));
+        signal?.addEventListener("abort", fail);
+      }),
+  );
+  initViewer(document, load);
+  const [front, side] = document.querySelectorAll("a");
+  if (!front || !side) throw Error("Missing links");
+  front.dispatchEvent(new MouseEvent("click", { detail, bubbles: true, cancelable: true }));
+  return { front, side, load, assign, fail: () => fail() };
+}
+
+it("aborts stalled viewer styles after three seconds, follows the link and allows retry", async () => {
+  vi.useFakeTimers();
+  try {
+    const { front, load, assign, fail } = pendingOpen();
+    await vi.advanceTimersByTimeAsync(2999);
+    expect(assign).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(assign).toHaveBeenCalledWith(front.href);
+    front.click();
+    expect(load).toHaveBeenCalledTimes(2);
+    fail();
+    await Promise.resolve();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it.each([1, 0])("keeps the first link on repeated activation with detail %i", async (detail) => {
+  const { front, side, load, assign, fail } = pendingOpen(detail);
+  for (const link of [front, side]) {
+    expect(link.dispatchEvent(new MouseEvent("click", { detail, bubbles: true, cancelable: true }))).toBe(false);
+  }
+  expect(load).toHaveBeenCalledOnce();
+  fail();
+  await Promise.resolve();
+  expect(assign).toHaveBeenCalledWith(front.href);
+});
+
+it.each(["pagehide", "popstate"])("abandons a pending open on %s and allows a fresh request", async (event) => {
+  const { front, load, assign, fail } = pendingOpen();
+  window.dispatchEvent(new Event(event));
+  await Promise.resolve();
+  expect(load.mock.calls[0]?.[0].aborted).toBe(true);
+  expect(assign).not.toHaveBeenCalled();
+  front.click();
+  expect(load).toHaveBeenCalledTimes(2);
+  fail();
+  await Promise.resolve();
+});
+
+it.each(["Escape", "version change"])("does not follow a failed viewer link after %s", async (action) => {
+  const { assign, fail } = pendingOpen();
+  if (action === "Escape") document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+  else document.querySelector("input")?.click();
+  fail();
+  await Promise.resolve();
+  expect(assign).not.toHaveBeenCalled();
+});

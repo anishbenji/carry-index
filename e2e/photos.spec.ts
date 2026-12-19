@@ -461,6 +461,7 @@ test("every live bag captions drawings by view without repeating its name", { ta
       return `${caption} · ${tile.credit}`;
     });
     await opening.click();
+    await page.getByRole("dialog").waitFor();
     const captions = await page.locator(".viewer figcaption").allTextContents();
     const expected = ["Front", "Side", "Back", "¾"];
     if (model?.drawings.some((d) => d.view === "packed")) expected.push("Packed");
@@ -863,7 +864,7 @@ test("version links select their native radio before delayed controls and fetch 
   const gate = new Promise<void>((resolve) => {
     release = resolve;
   });
-  await page.route("**/assets/controls-bag-*.js", async (route) => {
+  await page.route("**/assets/bag-controls-*.js", async (route) => {
     await gate;
     await route.continue();
   });
@@ -1051,4 +1052,88 @@ for (const extra of ["open", "packed"] as const) {
       }
     });
   }
+}
+
+test("viewer waits for verified styles and follows the image link on a digest mismatch", async ({ page }) => {
+  let requests = 0;
+  await page.route("**/assets/viewer-*.css", async (route) => {
+    requests++;
+    await route.fulfill({ contentType: "text/css", body: ".viewer { display: none }" });
+  });
+  await gotoReady(page, "/bags/ula-dragonfly-30l");
+  expect(requests).toBe(0);
+  const link = page.locator(".photos a[data-viewer]:visible").first();
+  const href = await link.evaluate((a: HTMLAnchorElement) => a.href);
+  await link.click();
+  await expect(page).toHaveURL(href);
+  expect(requests).toBe(1);
+});
+
+test("viewer opens only after its first stylesheet request and reuses the sheet", async ({ page }) => {
+  const gate = Promise.withResolvers<void>();
+  const requested = Promise.withResolvers<void>();
+  let requests = 0;
+  await page.route("**/assets/viewer-*.css", async (route) => {
+    requests++;
+    requested.resolve();
+    await gate.promise;
+    await route.continue();
+  });
+  await gotoReady(page, "/bags/ula-dragonfly-30l");
+  const link = page.locator(".photos a[data-viewer]:visible").first();
+  const dialog = page.getByRole("dialog");
+  try {
+    expect(requests).toBe(0);
+    await link.click();
+    await requested.promise;
+    await expect(dialog).toHaveCount(0);
+  } finally {
+    gate.resolve();
+  }
+  await expect(dialog).toHaveCSS("display", "grid");
+  await page.keyboard.press("Escape");
+  await expect(link).toBeFocused();
+  await link.click();
+  await expect(dialog).toBeVisible();
+  expect(requests).toBe(1);
+});
+
+for (const action of ["tap", "Enter", "Back"] as const) {
+  test(`pending viewer handles ${action} during the first request`, async ({ page, hasTouch }) => {
+    const gate = Promise.withResolvers<void>();
+    const requested = Promise.withResolvers<void>();
+    await page.route(
+      "**/assets/viewer-*.css",
+      async (route) => {
+        requested.resolve();
+        await gate.promise;
+        if (action === "Back") await route.abort();
+        else await route.continue();
+      },
+      { times: 1 },
+    );
+    const path = "/bags/ula-dragonfly-30l";
+    if (action === "Back") await page.goto("/about");
+    await gotoReady(page, path);
+    const photo = page.locator(".photos a[data-viewer]:visible").first();
+    const activate = () => (action === "Enter" ? photo.press("Enter") : hasTouch ? photo.tap() : photo.click());
+    try {
+      await activate();
+      await requested.promise;
+      if (action === "Back") {
+        await page.goBack({ waitUntil: "commit" });
+        await expect(page).toHaveURL("/about");
+        await page.goForward({ waitUntil: "commit" });
+        await expect(page.locator('[data-controls="prefs"]').first()).toBeVisible();
+      }
+      await activate();
+      await expect(page).toHaveURL(path);
+    } finally {
+      gate.resolve();
+    }
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await expect(page).toHaveURL(path);
+    await page.keyboard.press("Escape");
+    await expect(photo).toBeFocused();
+  });
 }

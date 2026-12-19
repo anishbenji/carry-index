@@ -59,6 +59,18 @@
       "limit": "7 kB"
     },
     {
+      "name": "apps/web bag controls script, gzip (content-page JS plus <1 KB inline boot snippet under 8 KB, ADR-0017)",
+      "path": "apps/web/dist/client/assets/bag-controls-*.js",
+      "gzip": true,
+      "limit": "7 kB"
+    },
+    {
+      "name": "apps/web bag controls script, Brotli (content-page JS plus <1 KB inline boot snippet under 8 KB, ADR-0017)",
+      "path": "apps/web/dist/client/assets/bag-controls-*.js",
+      "brotli": true,
+      "limit": "7 kB"
+    },
+    {
       "name": "apps/web listing sort/filter island, gzip (lazy island, under 7 KB so listing total stays under 15 KB, ADR-0017)",
       "path": "apps/web/dist/client/assets/listing-*.js",
       "gzip": true,
@@ -174,14 +186,20 @@
       "limit": "10 kB"
     },
     {
-      "name": "apps/web CSS served to a bag page's sheet (shared and bag rules), gzip (N2 whole-site CSS under 10 KB, read per page template as the build inlines it, ADR-0017; written beside the site, not served)",
-      "path": "apps/web/dist/client.sheets/bag.css",
+      "name": "apps/web CSS served to a bag page's sheet (shared, bag and viewer rules), gzip",
+      "path": [
+        "apps/web/dist/client.sheets/bag.css",
+        "apps/web/dist/client/assets/viewer-*.css"
+      ],
       "gzip": true,
       "limit": "10 kB"
     },
     {
-      "name": "apps/web CSS served to a bag page's sheet (shared and bag rules), Brotli (N2 whole-site CSS under 10 KB, read per page template as the build inlines it, ADR-0017; written beside the site, not served)",
-      "path": "apps/web/dist/client.sheets/bag.css",
+      "name": "apps/web CSS served to a bag page's sheet (shared, bag and viewer rules), Brotli",
+      "path": [
+        "apps/web/dist/client.sheets/bag.css",
+        "apps/web/dist/client/assets/viewer-*.css"
+      ],
       "brotli": true,
       "limit": "10 kB"
     },

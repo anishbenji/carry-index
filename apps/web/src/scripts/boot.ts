@@ -6,7 +6,7 @@ import { US_TIME_ZONE } from "./prefs.ts";
  *
  * The snippets share parts so their theme and loader logic cannot drift:
  * - `bootScript(controlsPath?)` (`BOOT_SCRIPT` with no path), the full snippet (theme and units), on every page that
- *   renders a unit label (`usesUnits` in `build/site.ts`): bag pages and `/bags` load `controls-bag`, and the listing
+ *   renders a unit label (`usesUnits` in `build/site.ts`): bag pages and `/bags` load `bag-controls`, and the listing
  *   (`hasListingSurface`) loads `listing-controls`.
  * - `footerBootScript(controlsPath)` applies the saved choice on pages with only the footer label. The lightweight controls
  *   module applies the time-zone default when the reader has not chosen a unit.
@@ -98,7 +98,7 @@ const TAIL = "}catch{}}";
 function composeBoot(mode: "measurements" | "footer", controlsPath?: string): string {
   const swapsText = mode === "measurements";
   const hasPath = controlsPath !== undefined;
-  const bag = swapsText && controlsPath?.includes("/controls-bag-");
+  const bag = swapsText && controlsPath?.includes("/bag-controls-");
   const listing = controlsPath?.includes("/listing-controls-");
   if (hasPath && !SCRIPT_PATH.test(controlsPath)) {
     throw new Error(`the controls path ${JSON.stringify(controlsPath)} must be a hashed /assets/*.js file`);

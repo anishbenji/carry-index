@@ -1,5 +1,5 @@
 /** The native dialog owns modal focus, system close requests and browser pinch zoom. */
-export function initViewer(doc: Document): void {
+export function initViewer(doc: Document, loadStyle?: (signal: AbortSignal) => Promise<void>): void {
   const allLinks = [...doc.querySelectorAll<HTMLAnchorElement>(".draw a[data-viewer], .media a[data-viewer]")];
   if (!allLinks.length || typeof HTMLDialogElement.prototype.showModal !== "function") return;
   /** The open viewer has a history entry, so Back closes it. It stays true until a close has left that entry. */
@@ -67,6 +67,7 @@ export function initViewer(doc: Document): void {
   const build = () => {
     dialog = make("dialog", doc.body);
     dialog.className = "viewer";
+    dialog.onkeydown = navigate;
     dialog.setAttribute("aria-label", `Drawings and photos: ${doc.querySelector("h1")?.textContent ?? "Bag"}`);
     const bar = make("div", dialog);
     const button = (text: string, name: string, run: () => void) => {
@@ -120,24 +121,37 @@ export function initViewer(doc: Document): void {
       clearTimeout(settle);
       if (pushed) history.back();
     };
-    dialog.onkeydown = (e) => {
-      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-      const index = { ArrowLeft: target - 1, ArrowRight: target + 1, Home: 0, End: links.length - 1 }[e.key];
-      if (index === undefined) return;
-      e.preventDefault();
-      show(index, e.key === "Home" || e.key === "End");
-    };
+  };
+  const currentVersion = () =>
+    doc.defaultView?.CSS.supports("selector(:has(*))")
+      ? (doc.querySelector<HTMLInputElement>(".bsw input:checked")?.value ?? "1")
+      : "all";
+  let loading: AbortController | undefined;
+  const abandon = () => {
+    target = -1;
+    loading?.abort();
+  };
+  const leaving = (e: MouseEvent) => {
+    if (!e.defaultPrevented && e.target instanceof Element && e.target.closest("a[href]")) abandon();
+  };
+  const navigate = (e: KeyboardEvent) => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (loading && e.key === "Escape") abandon();
+    if (loading && e.target instanceof HTMLInputElement) return;
+    const index = { ArrowLeft: target - 1, ArrowRight: target + 1, Home: 0, End: links.length - 1 }[e.key];
+    if (index === undefined || target < 0) return;
+    e.preventDefault();
+    if (!loading) show(index, e.key === "Home" || e.key === "End");
+    else if (index >= 0 && index < links.length) target = index;
   };
   for (const link of allLinks)
-    link.addEventListener("click", (e) => {
+    link.addEventListener("click", async (e) => {
       if (e.button !== 0 || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       e.preventDefault();
-      if (pushed) return;
+      if (pushed || loading) return;
       // Safari draws the keyboard outline on focus a script moves, even after a tap. Enter's click has no detail.
       root.toggleAttribute("data-tapped", e.detail > 0);
-      const version = doc.defaultView?.CSS.supports("selector(:has(*))")
-        ? (doc.querySelector<HTMLInputElement>(".bsw input:checked")?.value ?? "1")
-        : "all";
+      const version = currentVersion();
       if (dialog && version !== selection) {
         dialog.remove();
         dialog = undefined;
@@ -149,6 +163,35 @@ export function initViewer(doc: Document): void {
           version === "all" ||
           item.closest<HTMLElement>("li")?.dataset.pv?.split(" ").includes(version),
       );
+      target = links.indexOf(link);
+      if (loadStyle) {
+        // Keep quick arrow presses while the first open waits for CSS.
+        const request = new AbortController();
+        loading = request;
+        const timeout = setTimeout(() => request.abort(), 3000);
+        doc.addEventListener("keydown", navigate);
+        doc.addEventListener("click", leaving);
+        window.addEventListener("popstate", abandon);
+        window.addEventListener("pagehide", abandon);
+        try {
+          await loadStyle(request.signal);
+          loadStyle = undefined;
+        } catch {
+          // Keep the loader for the next tap after Back.
+        } finally {
+          clearTimeout(timeout);
+          doc.removeEventListener("keydown", navigate);
+          doc.removeEventListener("click", leaving);
+          window.removeEventListener("popstate", abandon);
+          window.removeEventListener("pagehide", abandon);
+          loading = undefined;
+        }
+        if (target < 0 || !visible(link) || version !== currentVersion()) return;
+        if (loadStyle) {
+          window.location.assign(link.href);
+          return;
+        }
+      }
       if (!dialog) build();
       opener = link;
       opener.focus({ preventScroll: true });
@@ -157,6 +200,6 @@ export function initViewer(doc: Document): void {
       pushed = true;
       openedAt = window.scrollY;
       at = -1;
-      show(links.indexOf(link), true);
+      show(target, true);
     });
 }
