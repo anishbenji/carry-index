@@ -835,3 +835,20 @@ nylon-1680d:
       fields:
         - name
         - uhmwpe_role
+nylon-unspecified:
+  name: Nylon
+  maker: Mill not stated
+  family: nylon
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+    - date: '2026-12-04'
+      source: mokobara-briefcase
+      basis: page
+      method: Maker listing. The denier is not given.
+      fields:
+        - name
+        - uhmwpe_role

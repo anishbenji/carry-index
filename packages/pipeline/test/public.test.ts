@@ -2084,6 +2084,7 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "matador/matador-edx": {
     versions: ["matador-x-carryology-edx-ultra-backpack"],
   },
+  "mokobara/mokobara-briefcase": { versions: ["mokobara-briefcase-nylon"] },
   "fyro/fyro-levo-36l": { versions: ["fyro-levo-36l-carbonlite-330d-kodra"] },
   "pioneer-carry/pioneer-carry-panda-pack": { versions: ["pioneer-carry-panda-pack-mandarin-840"] },
   "boundary-supply/boundary-supply-errant-pro-x-pac-30l": {
