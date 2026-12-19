@@ -240,6 +240,7 @@ variants:
       - cordura-1680d-ballistic-nylon
     shell_as_written: 1680D CORDURA® ballistic nylon
     lining: Lightweight bluesign-approved nylon ripstop
+    other: YKK® zippers, Duraflex® hardware
   volume_l: 20
   weight_g: 1240
   dims_cm:
@@ -250,6 +251,8 @@ variants:
     weight: 2.74 lb (US), 1.24 kg (UK) and 2.73 lb (UK)
   laptop:
     max_in: 16
+    type: padded, suspended pocket
+  opening: Lay-flat main compartment
   price:
     amount: 199
     currency: USD
@@ -260,6 +263,11 @@ variants:
     - name: Olive
   made_in: China
   checks:
+    - date: '2026-12-19'
+      source: aer-city-pack-pro-2-20l
+      basis: page
+      method: Maker product page, shared features read for this version
+      fields: [laptop, opening]
     - date: '2026-12-19'
       source: aer-city-pack-pro-2-20l
       basis: page
@@ -314,21 +322,48 @@ variants:
     opens:
       value: clamshell_flat
       words: Lay-flat main compartment
-      basis: ours
-      decided: '2026-12-16'
-      looked_at:
-        - aer-city-pack-pro-2-20l
-        - aer-city-pack-pro-2-ultra-20l
-    laptop_access: null
+      basis: page
+      source: aer-city-pack-pro-2-20l
+      read: '2026-12-19'
+      quote: 'Lay-flat main compartment for easy packing'
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: aer-city-pack-pro-2-20l
+      read: '2026-12-19'
+      quote: 'Padded, suspended laptop pocket with soft lining'
     laptop_fits: null
-    zips: []
+    zips:
+    - words: YKK® zippers
+      basis: page
+      source: aer-city-pack-pro-2-20l
+      read: '2026-12-19'
+      quote: YKK® zippers
     max_load: null
     hip_belt: null
     load_lifters: null
     frame_sheet: null
-    bottle_pockets: null
-    hidden_pocket: null
-    luggage_pass_through: null
+    bottle_pockets:
+      value:
+        count: 1
+        kind: external
+      basis: page
+      source: aer-city-pack-pro-2-20l
+      read: '2026-12-19'
+      quote: 'Exterior water bottle pocket'
+    hidden_pocket:
+      value: true
+      words: tracker
+      basis: page
+      source: aer-city-pack-pro-2-20l
+      read: '2026-12-19'
+      quote: 'Hidden smart tracker pocket'
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: aer-city-pack-pro-2-20l
+      read: '2026-12-19'
+      quote: 'Luggage handle pass-through'
 - id: city-pack-pro-2-x-pac-20l
   name: City Pack Pro 2 X-Pac 20L
   short_name: X-Pac
@@ -342,6 +377,7 @@ variants:
       - x-pac-vx42
     shell_as_written: VX-42 X-Pac™
     lining: High-visibility bluesign-approved nylon ripstop
+    other: YKK® waterproof zippers, Duraflex® hardware
   volume_l: 20
   weight_g: 1190
   dims_cm:
@@ -352,6 +388,8 @@ variants:
     weight: 2.64 lb (US), 1.19 kg (UK)
   laptop:
     max_in: 16
+    type: padded, suspended pocket
+  opening: Lay-flat main compartment
   price:
     amount: 229
     currency: USD
@@ -360,6 +398,11 @@ variants:
     - name: X-Pac
   made_in: China
   checks:
+    - date: '2026-12-19'
+      source: aer-city-pack-pro-2-x-pac-20l
+      basis: page
+      method: Maker product page, shared features read for this version
+      fields: [laptop, opening]
     - date: '2026-12-19'
       source: aer-city-pack-pro-2-x-pac-20l
       basis: page
@@ -414,21 +457,48 @@ variants:
     opens:
       value: clamshell_flat
       words: Lay-flat main compartment
-      basis: ours
-      decided: '2026-12-16'
-      looked_at:
-        - aer-city-pack-pro-2-x-pac-20l
-        - aer-city-pack-pro-2-ultra-20l
-    laptop_access: null
+      basis: page
+      source: aer-city-pack-pro-2-x-pac-20l
+      read: '2026-12-19'
+      quote: 'Lay-flat main compartment for easy packing'
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: aer-city-pack-pro-2-x-pac-20l
+      read: '2026-12-19'
+      quote: 'Padded, suspended laptop pocket with soft lining'
     laptop_fits: null
-    zips: []
+    zips:
+    - words: YKK® waterproof zippers
+      basis: page
+      source: aer-city-pack-pro-2-x-pac-20l
+      read: '2026-12-19'
+      quote: YKK® waterproof zippers
     max_load: null
     hip_belt: null
     load_lifters: null
     frame_sheet: null
-    bottle_pockets: null
-    hidden_pocket: null
-    luggage_pass_through: null
+    bottle_pockets:
+      value:
+        count: 1
+        kind: external
+      basis: page
+      source: aer-city-pack-pro-2-x-pac-20l
+      read: '2026-12-19'
+      quote: 'Exterior water bottle pocket'
+    hidden_pocket:
+      value: true
+      words: tracker
+      basis: page
+      source: aer-city-pack-pro-2-x-pac-20l
+      read: '2026-12-19'
+      quote: 'Hidden smart tracker pocket'
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: aer-city-pack-pro-2-x-pac-20l
+      read: '2026-12-19'
+      quote: 'Luggage handle pass-through'
 features:
 - id: cpp220-feat-1
   text: A padded, suspended laptop pocket with a soft lining.

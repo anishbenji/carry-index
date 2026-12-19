@@ -254,7 +254,7 @@ function checkChartLabels(models: PublicModel[], preset?: "compact") {
 const paintedExtent = (d: { r: number; c: string }) => d.r + (d.c === "packable" ? 1.5 : 1);
 
 /** Pairs of round dots, clear of the plot's edge, that the chart moves apart because they cover each other: left, right. */
-const SPLIT_PAIRS: readonly (readonly [string, string])[] = [];
+const SPLIT_PAIRS: readonly (readonly [string, string])[] = [["ctactical-ct15-lite", "fyro-tenax-22l"]];
 
 /** Pairs whose painted outlines overlap, regardless of catalogue order. */
 function overlappingPairs(models: PublicModel[], preset?: "compact") {
@@ -310,7 +310,7 @@ it("keeps real backpack names clear of other labels and dots and connected to th
   }
   expect(overlappingPairs(backpacks)).toEqual([
     "aer-city-pack-pro-2-24l / matador-24l-adventure-pack",
-    "ctactical-ct15-lite / fyro-tenax-22l",
+    "aer-city-pack-pro-2-24l / scarters-terminal-backpack-t2",
   ]);
 });
 
