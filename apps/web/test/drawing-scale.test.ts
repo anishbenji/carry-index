@@ -8,8 +8,10 @@ import {
   DRAWING_MIN_HEIGHT,
   DRAWING_PAIR_WIDTH,
   drawingBand,
+  drawingMinHeight,
   drawingScales,
   drawingViews,
+  hangRoom,
   isoPresence,
   listingViewHeight,
   pairLead,
@@ -88,6 +90,49 @@ it("uses the measured 122px minimum without breaking the shared factor", () => {
   expect(scale.minimumZoom).toBeLessThanOrEqual(1);
   const minimumNominal = Math.round(400 * scale.pxPerMm);
   expect(minimumNominal * scale.minimumZoom).toBeGreaterThanOrEqual(122);
+});
+
+it("gives slings a 100px minimum and every other category the backpacks' 122px", () => {
+  expect(drawingMinHeight("sling")).toBe(100);
+  for (const category of ["backpack", "crossbody", "duffel", "tote"] as const)
+    expect(drawingMinHeight(category), category).toBe(122);
+});
+
+it("fits a 150 mm sling at the slings' shared scale, which a 150 mm crossbody is still too short for", () => {
+  const wide = { ...set, front: { ...set.front, width: 210 } };
+  const tall = model("tall", "sling", 200, 8);
+  const short = model("short", "sling", 150, 3);
+  const sets = { tall: wide, short: set };
+  const scales = drawingScales([tall, short], sets, DRAWING_BANDS, {}, [], "common");
+  const scale = scales[drawingBand(short)];
+  if (!scale) throw new Error("Missing scale");
+  expect(scales[drawingBand(tall)]).toBe(scale);
+  const height = Math.round(150 * scale.pxPerMm);
+  expect(height).toBeGreaterThanOrEqual(100);
+  expect(height).toBeLessThan(122);
+  expect(height * scale.minimumZoom).toBeGreaterThanOrEqual(100);
+  expect(scale.minimumZoom).toBeLessThanOrEqual(1);
+  const crossbody = { ...short, category: "crossbody" } as const;
+  expect(() => drawingScales([tall, crossbody], sets, DRAWING_BANDS, {}, [], "common")).toThrow(/minimum height/);
+});
+
+it("holds a shared phone zoom floor to each category's own minimum", () => {
+  const members = [model("sling", "sling", 170, 3), model("flat", "crossbody", 180, 3)];
+  const sets = { sling: set, flat: set };
+  const scale = drawingScales(members, sets, DRAWING_BANDS, {}, [], "common")["crossbody:0"];
+  if (!scale) throw new Error("Missing scale");
+  expect(Math.round(180 * scale.pxPerMm) * scale.minimumZoom).toBeGreaterThanOrEqual(122);
+  expect(Math.round(170 * scale.pxPerMm) * scale.minimumZoom).toBeLessThan(122);
+});
+
+it("makes room below a row only where a view hangs past the clearance its width line already has", () => {
+  const view = (drop?: number): Drawing => ({ src: "/v.svg", width: 100, height: 100, ...(drop ? { drop } : {}) });
+  expect(hangRoom([view(), view(-0.2)], 100, 10)).toBe(0);
+  expect(hangRoom([view(), view(0.14)], 100, 10)).toBe(0);
+  expect(hangRoom([view(), view(0.04)], 100, 0)).toBe(0);
+  expect(hangRoom([view(), view(0.384)], 100, 10)).toBe(29);
+  expect(hangRoom([view(0.384)], 100, 0)).toBe(39);
+  expect(hangRoom([undefined, { ...view(0.3), scale: 2 }], 100, 10)).toBe(50);
 });
 
 it("uses the owner's sling bands and accepts a named-band or explicit-factor override", () => {

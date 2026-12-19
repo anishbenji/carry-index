@@ -8,6 +8,7 @@ import {
   bagLayout,
   drawingBand,
   drawingViews,
+  hangRoom,
   listingDrawHeight,
   listingViewBox,
   listingViewHeight,
@@ -397,6 +398,15 @@ function bodyLine(
   };
 }
 
+/** Room under a drawing for what hangs below its row's bodies (`hangRoom`). */
+function HangRoom(props: { px: number }) {
+  return (
+    <Show when={props.px > 0}>
+      <svg width="1" height={props.px} aria-hidden="true" />
+    </Show>
+  );
+}
+
 /** The line itself, as long as the size it states (the CSP allows no inline style). */
 function LineStrut(props: { line: BodyLine | undefined; mm: number }) {
   return <Show when={props.line}>{(line) => <svg width={Math.round(props.mm * line().pxPerMm * 10) / 10} />}</Show>;
@@ -498,6 +508,11 @@ function DrawingPanel(props: {
   const line = (view: string, drawing: Drawing) =>
     bodyLine(props.model.slug, view, drawing, heightPx, first.dimensionsMm?.height);
   if (!bag) return <ListingDrawingPanel {...props} heightPx={heightPx} />;
+  // The back's row keeps 0.625rem above its width line already (bag.css); the front's keeps none.
+  const frontRoom = (drawing: DrawingSet) =>
+    hangRoom(layout.wide ? [drawing.front] : [drawing.front, drawing.side], heightPx, 0);
+  const backRoom = (drawing: DrawingSet) =>
+    hangRoom(layout.wide ? [drawing.side, drawing.back] : [drawing.back], heightPx, 10);
   const backView = (drawing: DrawingSet, back: Drawing) => (
     <div class="vw">
       <div class="im">
@@ -517,6 +532,7 @@ function DrawingPanel(props: {
           alt={`Line-art sketch of the ${props.model.name}, back view`}
         />
       </div>
+      <HangRoom px={backRoom(drawing)} />
       <DimRule builds={props.builds} multi={props.multi} dim="width" kind="dw" line={line("back", back)} />
       <span class="vlab" aria-hidden="true">
         Back
@@ -553,6 +569,7 @@ function DrawingPanel(props: {
                     eager={eager(drawing(), "front")}
                   />
                 </div>
+                <HangRoom px={frontRoom(drawing())} />
                 <DimRule
                   builds={props.builds}
                   multi={props.multi}
@@ -573,6 +590,7 @@ function DrawingPanel(props: {
                   alt={bag ? `Line-art sketch of the ${props.model.name}, side view` : ""}
                   eager={eager(drawing(), "side")}
                 />
+                <HangRoom px={layout.wide ? backRoom(drawing()) : frontRoom(drawing())} />
                 <DimRule
                   builds={props.builds}
                   multi={props.multi}
