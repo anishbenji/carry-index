@@ -995,7 +995,7 @@
   },
   {
     "file": "first-card.spec.ts",
-    "title": "a fresh backpacks visit lays out the last card before the drawing signal",
+    "title": "the last backpack card is laid out with or without the drawing signal",
     "tag": "light",
     "reason": "Uses project viewport height & scroll gating; dark changes no layout/gating.",
     "proof": "Run 19 Dec 2026 with the listing.css of 24071157, which skips the last card until data-drawings=1 -> fails desktop-light and phone-light."

@@ -189,27 +189,12 @@ test("a page brought back from memory shows the later cards' drawings at once", 
   expect(shown).toBe(true);
 });
 
-test("a fresh backpacks visit lays out the last card before the drawing signal", { tag: "@light" }, async ({
-  page,
-}) => {
-  const font = Promise.withResolvers<void>();
-  await page.route("**/*.woff2", async (route) => {
-    await font.promise;
-    await route.continue();
-  });
-  const last = page.locator("[data-facet-list] > .card").last();
-  try {
-    await page.goto("/backpacks", { waitUntil: "domcontentloaded" });
-    // Read together, without a retry: waiting would let the signal arrive first.
-    expect(
-      await last.evaluate((card) => [
-        document.documentElement.hasAttribute("data-drawings"),
-        getComputedStyle(card).contentVisibility,
-      ]),
-    ).toEqual([false, "visible"]);
-  } finally {
-    font.resolve();
-  }
+test("the last backpack card is laid out with or without the drawing signal", { tag: "@light" }, async ({ page }) => {
+  await gotoReady(page, "/backpacks");
   await expect(page.locator("html")).toHaveAttribute("data-drawings", "1");
+  const last = page.locator("[data-facet-list] > .card").last();
   await expect(last).toHaveCSS("content-visibility", "visible");
+  // Take the signal away rather than racing it: the page is then styled as it is before the signal arrives.
+  await page.evaluate(() => document.documentElement.removeAttribute("data-drawings"));
+  expect(await last.evaluate((card) => getComputedStyle(card).contentVisibility)).toBe("visible");
 });
