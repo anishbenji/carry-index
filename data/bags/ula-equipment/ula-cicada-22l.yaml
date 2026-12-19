@@ -446,10 +446,7 @@ variants:
     dims: 18" x 11" x 5"
     volume: 1,342 cu in | 22 L
     laptop: 15.5" x 10"
-  laptop:
-    max_in: 15.5
-    type: sleeve
-    shown: Sleeve 15.5 × 10 in
+  # ULA gives the sleeve as 15.5 × 10 in, which is not a screen size; it rates no laptop size.
   made_in: USA
   opening: Front-loading
   price:
@@ -618,10 +615,7 @@ variants:
     dims: 18" x 11" x 5"
     volume: 1,342 cu in | 22 L
     laptop: 15.5" x 10"
-  laptop:
-    max_in: 15.5
-    type: sleeve
-    shown: Sleeve 15.5 × 10 in
+  # ULA gives the sleeve as 15.5 × 10 in, which is not a screen size; it rates no laptop size.
   made_in: USA
   opening: Front-loading
   price:
@@ -777,10 +771,7 @@ variants:
     dims: 18" x 11" x 5"
     volume: 1,342 cu in | 22 L
     laptop: 15.5" x 10"
-  laptop:
-    max_in: 15.5
-    type: sleeve
-    shown: Sleeve 15.5 × 10 in
+  # ULA gives the sleeve as 15.5 × 10 in, which is not a screen size; it rates no laptop size.
   made_in: USA
   opening: Front-loading
   price:
