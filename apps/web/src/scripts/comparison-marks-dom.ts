@@ -14,7 +14,8 @@ export const metricNums = (el: Element): string[] => {
 /** Only the marks and their dependent notes change. The server renders every measurement. */
 export function updateComparisonMarks(table: HTMLTableElement): void {
   const rows = [...table.querySelectorAll<HTMLTableRowElement>("tbody tr[data-c]:not([hidden])")];
-  const extrema = comparisonExtrema(rows.map((row) => JSON.parse(row.dataset.c as string) as ComparisonInputs));
+  const inputs = rows.map((row) => JSON.parse(row.dataset.c as string) as ComparisonInputs);
+  const extrema = comparisonExtrema(inputs);
   const ranges = [extrema.weight, extrema.rate, extrema.price] as const;
   const doc = table.ownerDocument;
   const key = doc.querySelector("[data-mark-price-key]");
@@ -29,15 +30,17 @@ export function updateComparisonMarks(table: HTMLTableElement): void {
     return el;
   };
 
-  for (const row of rows) {
+  for (const [r, row] of rows.entries()) {
     for (let i = 0; i < 3; i++) {
       const cell = row.children[i + 3];
       if (!cell) continue;
-      for (const figure of cell.querySelectorAll<HTMLElement>(".figure")) {
-        const values = (figure.dataset.markValues ? figure.dataset.markValues.split(",") : metricNums(figure)).map(
-          Number,
-        );
-        const marks = extrema.mixed && figure.hasAttribute("data-foreign") ? [] : marksFor(values, ranges[i]);
+      for (const [j, figure] of cell.querySelectorAll<HTMLElement>(".figure").entries()) {
+        // Price figures follow the row order, including after a version swap.
+        const price = i === 2 ? inputs[r]?.[2][j] : undefined;
+        const values = price
+          ? [price[0]]
+          : (figure.dataset.markValues ? figure.dataset.markValues.split(",") : metricNums(figure)).map(Number);
+        const marks = extrema.mixed && price?.[1] ? [] : marksFor(values, ranges[i]);
         const primary = primaryMark(marks);
         figure.className = primary ? `figure ${primary}` : "figure";
         for (const node of figure.querySelectorAll(".mk, .vh")) node.remove();

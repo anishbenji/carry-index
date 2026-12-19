@@ -108,8 +108,8 @@ lightest version, with the deciding grams in imperial when tied bags’ pound fi
    text is matched as written, so a changed rule stops the build until the code applies it. Bag pages keep every
    build. The decision only filters; no page shows it, so the public surface is unchanged. The UHMWPE page uses the backpack fabric filter.
    An empty selection still builds every bag page.
-3. `src/public.ts` (`readPublicExport`) adds, from `data/` only: per build, the list price and currency, the
-   product URL, height, width and depth in whole millimetres (from `dims_cm`; a value that is not whole millimetres
+3. `src/public.ts` (`readPublicExport`) adds, from `data/` only: per build, the list price and currency,
+   the exchange rate (currency units per US dollar) and its date for non-USD prices, the product URL, height, width and depth in whole millimetres (from `dims_cm`; a value that is not whole millimetres
    stops the build), the fabric as the maker names it and its listed styles and families (`data/materials.yaml`),
    opening, laptop size in inches, country of manufacture with the page that states it and the date it was checked, the page and date each of
    the weight, the price, the dimensions, the opening and the laptop size was checked (`weightSource`,

@@ -529,7 +529,7 @@ describe("the listing controls", () => {
         listPrice: {
           amount: 230,
           currency: "EUR",
-          rate: { perUsd: 0.9, date: "2026-11-01", source: "https://example.com/rates" },
+          rate: { perUsd: 0.9, date: "2026-11-01" },
         },
       })),
     };

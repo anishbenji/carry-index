@@ -1019,9 +1019,15 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
                   {hostOf(src().url)}
                 </ExtLink>
                 <ArchivedCopy href={src().archived} name={priceSourceLinkName(src().url, props.subject)} />{" "}
-                <span class="sub-i">· price checked {formatDate(src().checked)}</span>
+                <span class="sub-i">
+                  · price checked <span class="nb">{formatDate(src().checked)}</span>
+                </span>
                 <Show when={b.listPrice?.rate}>
-                  {(rate) => <span class="sub-i"> · USD estimate at the {formatDate(rate().date)} rate</span>}
+                  {(rate) => (
+                    <span class="sub">
+                      USD estimate at the <span class="nb">{formatDate(rate().date)}</span> rate
+                    </span>
+                  )}
                 </Show>
               </dd>
             </Show>
@@ -1053,7 +1059,7 @@ function Glance(props: { build: PublicBuild; rank?: BagRank | undefined }) {
           {(price) => (
             <>
               {" "}
-              · {formatPrice(price())}
+              · <span class="nb">{formatPrice(price())}</span>
               <Unverified when={b.priceSource === null} />
             </>
           )}

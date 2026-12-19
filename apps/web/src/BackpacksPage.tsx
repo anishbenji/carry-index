@@ -24,6 +24,7 @@ import {
   ClassRange,
   Comparison,
   ComparisonKey,
+  comparisonData,
   FAMILIES,
   packableBuilds,
   packableLabel,
@@ -128,24 +129,25 @@ export function BackpacksPage(props: {
     />
   );
   const allUhmwpe = models.length > 0 && models.every((m) => m.builds.every((b) => b.fabric === "uhmwpe"));
-  const comparison = () => (
-    <section id="table" aria-labelledby="tableH">
-      <p class="kicker">Every bag</p>
-      <h2 class="display" id="tableH">
-        Full comparison table
-      </h2>
-      <ComparisonKey
-        priced={!mixed || models.flatMap((m) => m.builds).filter((b) => b.listPrice?.currency === "USD").length > 1}
-      />
-      <div class="lede range-note">
-        <p>
-          {allUhmwpe ? "Weights and prices cover UHMWPE versions only. " : ""}The lightest version is not always the
-          cheapest.
-        </p>
-      </div>
-      <Comparison models={models} caption={`${name} side by side`} inline={!props.fallback} backpacks />
-    </section>
-  );
+  const comparison = () => {
+    const data = comparisonData(models);
+    return (
+      <section id="table" aria-labelledby="tableH">
+        <p class="kicker">Every bag</p>
+        <h2 class="display" id="tableH">
+          Full comparison table
+        </h2>
+        <ComparisonKey priced={!!data.stats.price} />
+        <div class="lede range-note">
+          <p>
+            {allUhmwpe ? "Weights and prices cover UHMWPE versions only. " : ""}The lightest version is not always the
+            cheapest.
+          </p>
+        </div>
+        <Comparison data={data} caption={`${name} side by side`} inline={!props.fallback} backpacks />
+      </section>
+    );
+  };
   if (props.fallback && !numbered) {
     const second = props.fallback === "page/2";
     return (

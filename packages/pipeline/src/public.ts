@@ -958,7 +958,7 @@ function buildOf(
   if (price !== undefined && !priced) {
     ctx.withheld({ file: file.path, field: `variants[${variant.id}].price`, reason: "no-source" });
   }
-  const rate = price && price.currency !== "USD" ? ctx.rates[price.currency] : undefined;
+  const rate = price && price.currency !== "USD" ? entryOf(ctx.rates, price.currency) : undefined;
   if (price && price.currency !== "USD" && !rate)
     throw new InputError(`${where}: missing exchange rate for ${price.currency}`);
   const measured = sourced("dims_cm", dims !== undefined);
@@ -982,7 +982,14 @@ function buildOf(
     ...(variant.short_name === undefined ? {} : { shortName: variant.short_name }),
     ...(discontinued && { discontinued }),
     productUrl: discontinued ? null : (published(variant.link?.url, `${where}: link.url`) ?? null),
-    listPrice: price && priced ? { amount: price.amount, currency: price.currency, ...(rate && { rate }) } : null,
+    listPrice:
+      price && priced
+        ? {
+            amount: price.amount,
+            currency: price.currency,
+            ...(rate && { rate: { perUsd: rate.perUsd, date: rate.date } }),
+          }
+        : null,
     dimensionsMm,
     ...(cm &&
       inches &&

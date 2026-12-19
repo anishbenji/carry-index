@@ -69,8 +69,29 @@ it("keeps flags with the displayed endpoint, including when a metric mark belong
   });
 });
 
+it("counts a repeated USD price once in the comparison key before and after filtering", () => {
+  const usd = { amount: 250, currency: "USD" };
+  const inr = { amount: 5999, currency: "INR", rate: { perUsd: 92.33, date: "2026-12-11" } };
+  listing(
+    [
+      { ...base, builds: base.builds.map((b) => ({ ...b, listPrice: usd })) },
+      { ...single, builds: [{ ...build, listPrice: inr }] },
+    ],
+    (doc) => {
+      const check = () =>
+        expect(text(doc.querySelector("#table > p.lede"))).toBe(
+          "In the Weight and g/LL/lb columns, ● marks the best figure and ○ the weakest.",
+        );
+      check();
+      initListing(doc);
+      doc.querySelector("#table table")?.dispatchEvent(new Event("comparison-filter", { bubbles: true }));
+      check();
+    },
+  );
+});
+
 it("keeps mixed-list sort keys while marks follow the visible currencies", () => {
-  const rate = { perUsd: 92.33, date: "2026-12-11", source: "https://example.com/rates" };
+  const rate = { perUsd: 92.33, date: "2026-12-11" };
   const bags = [
     { amount: 170, currency: "USD" },
     { amount: 300, currency: "USD" },
@@ -115,7 +136,7 @@ it("prints equal ends once, lists currencies separately and shows every differen
     listPrice: {
       amount: 220,
       currency: "CHF",
-      rate: { perUsd: 0.8, date: "2026-11-01", source: "https://example.com/rates" },
+      rate: { perUsd: 0.8, date: "2026-11-01" },
     },
     opening: "Roll top",
     laptopInches: 16,
@@ -125,7 +146,7 @@ it("prints equal ends once, lists currencies separately and shows every differen
     listPrice: {
       amount: 224,
       currency: "CHF",
-      rate: { perUsd: 0.8, date: "2026-11-01", source: "https://example.com/rates" },
+      rate: { perUsd: 0.8, date: "2026-11-01" },
     },
     opening: "Roll top",
     laptopInches: 16,

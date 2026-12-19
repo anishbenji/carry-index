@@ -70,8 +70,8 @@ const label = z.string().min(1).max(200);
 const text = z.string().min(1).max(2000);
 /** An ISO 4217 code as the maker lists it (`USD`). */
 const currency = z.string().regex(/^[A-Z]{3}$/);
-const exchangeRate = z.strictObject({ perUsd: z.number().positive(), date: isoDate, source: httpsUrl });
-export const exchangeRatesSchema = z.record(currency, exchangeRate);
+const exchangeRate = z.strictObject({ perUsd: z.number().positive(), date: isoDate });
+export const exchangeRatesSchema = z.partialRecord(z.enum(["INR"]), exchangeRate.extend({ source: httpsUrl }));
 const wholeMm = z.int().positive().max(5000);
 
 /**

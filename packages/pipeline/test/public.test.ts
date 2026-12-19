@@ -1812,8 +1812,10 @@ describe("publicExportFrom: a list price only from the newest price check, a mak
     const foreign = input({}, [MODEL.replace("currency: USD", "currency: INR")]);
     expect(() => exported(foreign)).toThrow("missing exchange rate for INR");
     expect(() => exported({ ...foreign, rates: "INR: {perUsd: 0}" })).toThrow("exchange-rates.yaml");
-    const rate = { perUsd: 92.33, date: "2026-12-11", source: "https://example.com/rates" };
-    expect(exported({ ...foreign, rates: JSON.stringify({ INR: rate }) }).models[0]?.builds[0]?.listPrice).toEqual({
+    const rate = { perUsd: 92.33, date: "2026-12-11" };
+    expect(() => exported({ ...foreign, rates: JSON.stringify({ INR: rate }) })).toThrow("exchange-rates.yaml");
+    const sourced = { ...rate, source: "https://example.com/rates" };
+    expect(exported({ ...foreign, rates: JSON.stringify({ INR: sourced }) }).models[0]?.builds[0]?.listPrice).toEqual({
       amount: 249.99,
       currency: "INR",
       rate,

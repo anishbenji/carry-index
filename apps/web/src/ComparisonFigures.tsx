@@ -78,7 +78,6 @@ function FigureValue(props: {
   return (
     <span
       class={`figure ${primary()}`.trimEnd()}
-      data-foreign={props.figure.foreign ? "1" : undefined}
       data-mark-values={props.markValues ? props.figure.values.join(",") : undefined}
     >
       <For each={props.figure.marks}>
@@ -216,7 +215,7 @@ export function PriceFigures(props: {
   return (
     <>
       <Show when={figures.length > 0} fallback="–">
-        <Figures figures={figures} join={currencies.size === 1 ? "\u00a0– " : " / "} markValues />
+        <Figures figures={figures} join={currencies.size === 1 ? "\u00a0– " : " / "} />
       </Show>
       <Show when={props.count > 1 && props.priced < props.count}>
         <span class="cv priced">

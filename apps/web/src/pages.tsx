@@ -434,14 +434,18 @@ function laptopRange(figures: readonly { value: number | null }[]): [number, num
   return sizes.length ? [Math.min(...sizes), Math.max(...sizes)] : null;
 }
 
+export function comparisonData(models: readonly PublicModel[]) {
+  const rows = models.map((model) => ({ model, figures: comparisonRow(modelSummary(model)) }));
+  return { rows, stats: comparisonExtrema(rows.map(({ figures }) => figures)) };
+}
+
 function ComparisonTable(props: {
-  models: readonly PublicModel[];
+  data: ReturnType<typeof comparisonData>;
   caption: string;
   backpacks?: boolean;
   inline?: boolean;
 }) {
-  const rows = props.models.map((model) => ({ model, figures: comparisonRow(modelSummary(model)) }));
-  const stats = comparisonExtrema(rows.map(({ figures }) => figures));
+  const { rows, stats } = props.data;
   // The compact browser rows omit USD and use positive indices for every other currency.
   const currencies = [...new Set(rows.flatMap(({ figures }) => figures[2].map(([, currency]) => currency)))];
   const priced = rows.some(({ figures }) => figures[2].length > 0);
@@ -458,7 +462,7 @@ function ComparisonTable(props: {
     }
   }
   const variants = props.inline
-    ? props.models.flatMap((model) => {
+    ? rows.flatMap(({ model }) => {
         if (model.builds.length < 2) return [];
         const versions = model.builds.map((build) => ({ ...model, builds: [build] }));
         const columns = versions.map((v) => {

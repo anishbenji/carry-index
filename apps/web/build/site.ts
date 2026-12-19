@@ -53,7 +53,7 @@ export function validVersionRows(body: string): boolean {
       // A deciding-grams note sits inside the imperial wrapper inside the figure.
       for (let depth = 0; depth < 3; depth++) {
         cells = cells.replace(
-          /<span(?: (?:class|aria-hidden|data-unit|data-i|data-foreign|data-mark-values|data-deciding-grams|data-mark-text)="[^"<]*")+>(?:[^<]|<>)*<\/span>/g,
+          /<span(?: (?:class|aria-hidden|data-unit|data-i|data-mark-values|data-deciding-grams|data-mark-text)="[^"<]*")+>(?:[^<]|<>)*<\/span>/g,
           "<>",
         );
       }

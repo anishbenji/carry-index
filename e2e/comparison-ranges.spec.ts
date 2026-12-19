@@ -33,7 +33,7 @@ test("at 320 px, endpoint annotations and mixed currencies follow the figures in
     listPrice: {
       amount: 220,
       currency: "CHF",
-      rate: { perUsd: 0.8, date: "2026-11-01", source: "https://example.com/rates" },
+      rate: { perUsd: 0.8, date: "2026-11-01" },
     },
     opening: "Clamshell",
     laptopInches: 16,

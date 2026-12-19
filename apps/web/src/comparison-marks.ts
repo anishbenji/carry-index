@@ -31,7 +31,6 @@ export interface Figure {
   text: string;
   values: readonly number[];
   marks: readonly Mark[];
-  foreign?: boolean;
   unverified?: boolean;
   converted?: boolean;
   decidingGrams?: readonly number[];
@@ -142,7 +141,6 @@ export function priceFigures(
   return prices.map(
     ([amount, currency, unverified, rate]): Figure => ({
       text: format({ amount, currency, rate }),
-      foreign: currency !== "USD",
       values: [amount],
       marks: marksFor([amount], mixed && currency !== "USD" ? undefined : global),
       unverified: unverified ?? false,
