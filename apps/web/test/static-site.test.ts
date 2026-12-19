@@ -1497,6 +1497,7 @@ describe("staticSite", () => {
       m.photos?.length ? `photos-${m.builds.length}` : sets[m.slug] ? "drawing" : "plain",
     );
     expect(new Set(bagSheets).size).toBe(new Set(sheetKinds).size);
+    expect(new Set(bagSheets.map((sheet, i) => `${sheetKinds[i]} ${sheet}`)).size).toBe(new Set(sheetKinds).size);
     const dir = join(out, "client.sheets");
     // /backpacks takes a sheet of its own once it lists a bag the shared listing sheet leaves out (or outgrows its
     // HTML); that sheet is then served as large-list.css, and otherwise no such file is written.
