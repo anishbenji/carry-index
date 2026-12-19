@@ -1,1 +1,0 @@
-No change to the site. The backpack chart now tries a second spacing for bag names when the first leaves no room, and the fabric cards have an ECOPAK entry that appears once a listed bag uses that fabric.
