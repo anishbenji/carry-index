@@ -1,0 +1,225 @@
+model:
+  id: tomtoc-explorer-t21-s
+  brand: tomtoc
+  label: Explorer-T21 Sling Bag S
+  family: Explorer-T21
+  category: sling
+  carry_modes: [shoulder]
+  use:
+    - edc
+  build_class: structured
+  drawings:
+    - file: drawings/tomtoc-explorer-t21-s/sketch/tomtoc-explorer-t21-s-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: tomtoc-explorer-t21-s-recycled-polyester
+      credit: Carry Journal
+      permission: own
+    - file: drawings/tomtoc-explorer-t21-s/sketch/tomtoc-explorer-t21-s-sketch-side.svg
+      kind: drawing
+      view: side
+      shows_variant: tomtoc-explorer-t21-s-recycled-polyester
+      credit: Carry Journal
+      permission: own
+    - file: drawings/tomtoc-explorer-t21-s/sketch/tomtoc-explorer-t21-s-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: tomtoc-explorer-t21-s-recycled-polyester
+      credit: Carry Journal
+      permission: own
+    - file: drawings/tomtoc-explorer-t21-s/sketch/tomtoc-explorer-t21-s-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: tomtoc-explorer-t21-s-recycled-polyester
+      credit: Carry Journal
+      permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: A small sling with a hidden pocket against the body for valuables.
+    basis: ours
+    decided: '2026-12-19'
+    source: tomtoc-explorer-t21-s
+variants:
+  - id: tomtoc-explorer-t21-s-recycled-polyester
+    name: Explorer-T21 Sling Bag S
+    short_name: recycled polyester
+    page: tomtoc-explorer-t21-s
+    link:
+      url: https://www.tomtoc.com/products/explorer-t21-sling-bag-s
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - polyester-840d-recycled
+      shell_as_written: 840D recycled polyester with GRS certification
+    volume_l: 3
+    weight_g: 280
+    dims_cm:
+      h: 15
+      w: 31
+      d: 7.5
+    units:
+      weight:
+        metric:
+          g: 280
+          from: maker
+        imperial:
+          lb: 0.62
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 15
+            - 31
+            - 7.5
+          from: maker
+        imperial:
+          in:
+            - 5.91
+            - 12.2
+            - 2.95
+          from: maker
+    price:
+      amount: 43.99
+      currency: USD
+      seller: tomtoc
+    warranty: 2 years.
+    colourways:
+      - name: Black
+        shell: polyester-840d-recycled
+        page: tomtoc-explorer-t21-s
+      - name: Olive Green
+        shell: polyester-840d-recycled
+        page: tomtoc-explorer-t21-s
+      - name: Space Gray
+        shell: polyester-840d-recycled
+        page: tomtoc-explorer-t21-s
+      - name: Blue&White
+        shell: polyester-840d-recycled
+        page: tomtoc-explorer-t21-s
+    checks:
+      - date: '2026-12-19'
+        source: tomtoc-explorer-t21-s
+        basis: page
+        method: US listing for size S. Specifications, options and regular prices; the price is for Black.
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - colourways
+          - price
+          - warranty
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket:
+        value: true
+        basis: page
+        source: tomtoc-explorer-t21-s
+        read: '2026-12-19'
+        quote: Hidden back pocket keeps valuables close
+      luggage_pass_through: null
+  - id: tomtoc-explorer-t21-s-x-pac
+    name: Explorer-T21 X-Pac Sling Bag S
+    short_name: X-Pac
+    page: tomtoc-explorer-t21-s-x-pac
+    link:
+      url: https://www.tomtoc.com/products/explorer-t21-x-pac-sling-bag-s
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - x-pac-grade-not-stated
+      shell_as_written: X-Pac front fabric
+    volume_l: 3
+    weight_g: 350
+    dims_cm:
+      h: 15
+      w: 31
+      d: 7.5
+    units:
+      weight:
+        metric:
+          g: 350
+          from: maker
+        imperial:
+          lb: 0.77
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 15
+            - 31
+            - 7.5
+          from: maker
+        imperial:
+          in:
+            - 5.91
+            - 12.2
+            - 2.95
+          from: maker
+    price:
+      amount: 59.99
+      currency: USD
+      seller: tomtoc
+    warranty: 2 years.
+    colourways:
+      - name: Black
+        shell: x-pac-grade-not-stated
+        page: tomtoc-explorer-t21-s-x-pac
+      - name: Gray
+        shell: x-pac-grade-not-stated
+        page: tomtoc-explorer-t21-s-x-pac
+    checks:
+      - date: '2026-12-19'
+        source: tomtoc-explorer-t21-s-x-pac
+        basis: page
+        method: US listing for size S. Specifications, options and regular prices.
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - colourways
+          - price
+          - warranty
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket:
+        value: true
+        basis: page
+        source: tomtoc-explorer-t21-s-x-pac
+        read: '2026-12-19'
+        quote: Hidden back pocket keeps valuables close
+      luggage_pass_through: null
+features:
+  - id: tomtoc-explorer-t21-s-device-space
+    text: It has dedicated space for an iPad mini or a Nintendo Switch.
+    scope: design
+    sources:
+      - tomtoc-explorer-t21-s
+      - tomtoc-explorer-t21-s-x-pac
+    applies_to:
+      - tomtoc-explorer-t21-s-recycled-polyester
+      - tomtoc-explorer-t21-s-x-pac
+    status: approved
+claims: []

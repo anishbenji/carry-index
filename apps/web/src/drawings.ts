@@ -40,6 +40,7 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "mission-workshop-meridian-ls": "mission-workshop-meridian-ls",
   "rework-toshi-pack-20l-v2": "toshi20",
   "mokobara-briefcase": "mokobara-briefcase",
+  "tomtoc-explorer-t21-s": "tomtoc-explorer-t21-s",
   "scarters-terminal-backpack-v1": "scarters-terminal-backpack",
   "tortuga-superlite-backpack": "slite",
   "tortuga-superlite-daily": "slited",
@@ -239,6 +240,11 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     side: [153.8, 767.6, [20, 17, 311, 782]],
     back: [141, 679.2, [37, 18, 759, 693]],
   },
+  "tomtoc-explorer-t21-s": {
+    front: [22.6, 278.6, [65, 267, 674, 292]],
+    side: [46.4, 624.6, [150, 89, 597, 641]],
+    back: [39.8, 275.2, [35, 251, 655, 385]],
+  },
   "scarters-terminal-backpack": {
     side: [78.5, 1060.5, [1483, 1357, 632, 1087]],
     front: [91, 1073, [198, 74, 804, 1086]],
@@ -349,6 +355,7 @@ export const BODY_CENTRES: Readonly<Record<string, Readonly<Record<"front" | "si
   "mission-workshop-meridian-ls": { front: [395, 768], side: [412, 916], back: [415, 834] },
   mmtm: { front: [721.5, 1444], side: [517, 1254], back: [777.5, 1554] },
   "mokobara-briefcase": { front: [385, 772], side: [155.3, 311], back: [378.4, 759] },
+  "tomtoc-explorer-t21-s": { front: [358.5, 674], side: [177.4, 597], back: [282, 655] },
   "scarters-terminal-backpack": { front: [401.75, 804], side: [407, 632], back: [437.5, 874] },
   slite: { front: [369, 782], side: [263.5, 717], back: [407.5, 764] },
   slited: { front: [387, 761], side: [632, 900], back: [388, 744] },
@@ -427,6 +434,7 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   "pioneer-carry-a4u-sling-2-0": ["front", "back"], // 2.1 % and 45.8 %: a strap stands above the back's body.
   "rework-toshi-sling-6l-v2": ["back"], // 1.5 %.
   "mokobara-briefcase": ["front", "back"], // 2.1 % and 1.1 %.
+  "tomtoc-explorer-t21-s": ["front", "back"], // 2.9 % and 47.5 %: the strap hangs below the back's body.
   "scarters-terminal-backpack": ["back"], // 4.8 %.
   slited: ["front", "back"], // 1.7 % and 5.0 % since the redraw of Dec 2026.
   tp4: ["front"],
