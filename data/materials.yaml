@@ -914,3 +914,17 @@ everlast-nylon:
       fields:
         - name
         - uhmwpe_role
+x-pac-vx07:
+  name: X-Pac VX07
+  maker: Dimension-Polyant
+  family: X-Pac
+  fibre: "38% nylon, 62% polyester"
+  uhmwpe_role: none
+  uhmwpe_content: *id001
+  in_uhmwpe_section: *id002
+  checks:
+  - date: '2026-12-16'
+    source: x-pac-vx07-fabric
+    basis: page
+    method: Published fabric specification
+    fields: [name_as_written]
