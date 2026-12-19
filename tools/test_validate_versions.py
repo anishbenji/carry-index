@@ -42,15 +42,21 @@ class ValidatorVersionsTest(unittest.TestCase):
                 self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
                 self.assertIn('short_name', result.stdout)
 
-    def test_rejects_conflicting_or_partially_unknown_countries(self):
-        for value in ('Testland', 'null', None):
+    def test_rejects_different_known_countries(self):
+        bag, count = re.subn(r'^  made_in: .*$', '  made_in: Testland', self.bag, count=1, flags=re.M)
+        self.assertEqual(count, 1)
+        result = self.validate(bag)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn('made_in differs between listed versions', result.stdout)
+
+    def test_accepts_an_unknown_country_beside_a_known_one(self):
+        for value in ('null', None):
             with self.subTest(value=value):
                 line = '' if value is None else f'  made_in: {value}\n'
                 bag, count = re.subn(r'^  made_in: .*\n', lambda _: line, self.bag, count=1, flags=re.M)
                 self.assertEqual(count, 1)
                 result = self.validate(bag)
-                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-                self.assertIn('made_in differs between listed versions', result.stdout)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_accepts_missing_and_null_when_all_countries_are_unknown(self):
         bag, count = re.subn(r'^  made_in: .*\n', '', self.bag, count=1, flags=re.M)
