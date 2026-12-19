@@ -402,7 +402,7 @@ describe("the filters", () => {
   };
 
   it("keeps each original fabric URL and both sub-styles, and matches notes per version", () => {
-    const families = ["uhmwpe", "ecopak", "x-pac", "nylon", "polyester"] as const;
+    const families = ["uhmwpe", "ecopak", "x-pac", "nylon", "polyester", "canvas"] as const;
     const versions = families.map((fabric) => ({ ...LIGHT, slug: fabric, fabric, shellFabrics: [] }));
     const shells = ["ULTRA 200TX", "ALUULA Graflyte", "Axodyne", "DCF", "UltraGrid"].map((style, i) => ({
       ...HEAVY,

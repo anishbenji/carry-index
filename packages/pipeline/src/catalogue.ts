@@ -88,6 +88,7 @@ const FAMILIES: Readonly<Record<string, Fabric>> = {
   "x-pac": "x-pac",
   nylon: "nylon",
   polyester: "polyester",
+  canvas: "canvas",
 };
 
 /** The listed fabric a material belongs to, from `data/materials.yaml`; throws, naming it, when there is none. */

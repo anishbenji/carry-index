@@ -15,6 +15,7 @@ describe("formatFabric", () => {
     expect(formatFabric("x-pac")).toBe("X-Pac");
     expect(formatFabric("nylon")).toBe("Nylon");
     expect(formatFabric("polyester")).toBe("Polyester");
+    expect(formatFabric("canvas")).toBe("Canvas");
   });
 });
 

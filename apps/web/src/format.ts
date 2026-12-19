@@ -32,6 +32,7 @@ const FABRIC_NAMES: Readonly<Record<Fabric, string>> = {
   "x-pac": "X-Pac",
   nylon: "Nylon",
   polyester: "Polyester",
+  canvas: "Canvas",
 };
 
 /** A listed fabric's display name. */

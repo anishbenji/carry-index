@@ -95,6 +95,7 @@ describe("fabricOf", () => {
     expect(fabricOf("a", { family: "X-Pac" })).toBe("x-pac");
     expect(fabricOf("a", { family: "ECOPAK", fibre: "recycled polyester" })).toBe("ecopak");
     expect(fabricOf("a", { family: "polyester" })).toBe("polyester");
+    expect(fabricOf("a", { family: "canvas" })).toBe("canvas");
   });
 
   it("throws naming the material by its key's length when it maps to no listed fabric (35 r14, P1)", () => {

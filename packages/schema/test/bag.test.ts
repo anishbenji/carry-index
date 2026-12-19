@@ -35,6 +35,6 @@ describe("bagSchema", () => {
 
   it("infers the Bag type from the schema", () => {
     expectTypeOf<Bag["weightGrams"]>().toEqualTypeOf<number>();
-    expectTypeOf<Bag["fabric"]>().toEqualTypeOf<"uhmwpe" | "ecopak" | "x-pac" | "nylon" | "polyester">();
+    expectTypeOf<Bag["fabric"]>().toEqualTypeOf<"uhmwpe" | "ecopak" | "x-pac" | "nylon" | "polyester" | "canvas">();
   });
 });

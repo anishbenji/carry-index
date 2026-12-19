@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /** Main body fabrics the catalogue tracks. A minimal list for the scaffold; the data model phase extends it. */
-export const FABRICS = ["uhmwpe", "ecopak", "x-pac", "nylon", "polyester"] as const;
+export const FABRICS = ["uhmwpe", "ecopak", "x-pac", "nylon", "polyester", "canvas"] as const;
 export type Fabric = (typeof FABRICS)[number];
 
 /**

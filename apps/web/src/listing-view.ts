@@ -396,6 +396,14 @@ export const FAMILIES: readonly {
     styles: [],
     families: ["nylon"],
   },
+  {
+    name: "Canvas",
+    ...noteLink("canvas", "#p400"),
+    text: "EVERGOODS worked with the Scottish mill Halley Stevensons on P400 Wax C4X, a waxed cotton. It describes the wax as harder and more crystalline than the wax usually used on clothing.",
+    fabric: "canvas",
+    styles: [],
+    families: ["canvas"],
+  },
 ];
 
 /** D332 sends readers to the full list, even when the card links to a section about one grade. */
