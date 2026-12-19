@@ -545,20 +545,6 @@ x-pac-vx42:
     basis: page
     method: Published fabric specification
     fields: [name_as_written]
-ecopak-epx400:
-  name: ECOPAK EPX400
-  maker: Challenge Sailcloth
-  family: ECOPAK
-  fibre: recycled polyester
-  uhmwpe_role: none
-  uhmwpe_content: *id001
-  in_uhmwpe_section: *id002
-  checks:
-  - date: '2026-12-16'
-    source: ecopak-epx400-fabric
-    basis: page
-    method: Published fabric specification
-    fields: [name_as_written]
 canvas-p400-alchemy:
   name: P400 Alchemy Waxed Canvas
   maker: Halley Stevensons

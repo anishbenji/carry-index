@@ -131,7 +131,6 @@ model:
 variants:
 - id: city-pack-pro-2-ultra-24l
   name: City Pack Pro 2 Ultra 24L
-  short_name: Ultra
   page: aer-city-pack-pro-2-ultra-24l
   link:
     url: https://aersf.com/products/city-pack-pro-2-ultra-24l
@@ -279,7 +278,8 @@ variants:
       quote: Luggage handle pass-through
 - id: city-pack-pro-2-24l
   name: City Pack Pro 2 24L
-  short_name: CORDURA
+  short_name: nylon
+  record: comparison
   page: aer-city-pack-pro-2-24l
   link:
     url: https://aersf.com/products/city-pack-pro-2-24l
@@ -289,44 +289,19 @@ variants:
     shell:
     - cordura-1680d-ballistic-nylon
     shell_as_written: 1680D CORDURA ballistic nylon
-    lining: Lightweight bluesign-approved nylon ripstop
   volume_l: 24
-  weight_g: 1300
+  weight_g: 1297
   dims_cm:
     h: 46
     w: 30.5
     d: 18
   as_written:
-    weight: 2.86 lb (US), 1.3 kg (UK)
+    weight: 2.86 lbs (the page gives no grams; 1297 g is our conversion)
   price:
     amount: 219
     currency: USD
     seller: aer
   checks:
-  - date: '2026-12-16'
-    source: aer-city-pack-pro-2-24l-uk
-    basis: page
-    method: Aer UK metric specification
-    fields: [weight_g]
-  - date: '2026-12-16'
-    source: aer-city-pack-pro-2-24l
-    basis: page
-    method: Maker product page
-    fields:
-      - name
-      - volume_l
-      - weight_g
-      - dims_cm
-      - fabric.shell
-      - fabric.lining
-      - colourways
-      - price
-  - date: '2026-12-16'
-    source: rushfaster-aer-city-pack-pro-2-24l
-    basis: page
-    method: Retailer product specification
-    fields:
-      - made_in
   - date: '2026-11-13'
     source: aer-city-pack-pro-2-24l
     basis: page
@@ -341,234 +316,11 @@ variants:
   units:
     weight:
       metric:
-        g: 1300
-        from: maker
+        g: 1297
+        from: converted
       imperial:
         lb: 2.86
         from: maker
-    dims:
-      metric:
-        cm: [46, 30.5, 18]
-        from: maker
-      imperial:
-        in: [18, 12, 7]
-        from: maker
-  made_in: China
-  colourways:
-    - name: Black
-    - name: Navy
-    - name: Olive
-  card:
-    opens:
-      value: clamshell_flat
-      words: Lay-flat main compartment
-      basis: ours
-      decided: '2026-12-16'
-      looked_at:
-        - aer-city-pack-pro-2-24l
-        - aer-city-pack-pro-2-ultra-24l
-    laptop_access: null
-    laptop_fits: null
-    zips: []
-    max_load: null
-    hip_belt: null
-    load_lifters: null
-    frame_sheet: null
-    bottle_pockets: null
-    hidden_pocket: null
-    luggage_pass_through: null
-- id: city-pack-pro-2-x-pac-24l
-  name: City Pack Pro 2 X-Pac 24L
-  short_name: X-Pac
-  page: aer-city-pack-pro-2-x-pac-24l
-  link:
-    url: https://aersf.com/products/city-pack-pro-2-x-pac-24l
-    kind: product-page
-    affiliate_url: null
-  fabric:
-    shell:
-      - x-pac-vx42
-    shell_as_written: VX-42 X-Pac™
-    lining: High-visibility bluesign-approved nylon ripstop
-  volume_l: 24
-  weight_g: 1240
-  dims_cm:
-    h: 46
-    w: 30.5
-    d: 18
-  as_written:
-    weight: 2.72 lb (US), 1.24 kg (UK)
-  price:
-    amount: 249
-    currency: USD
-    seller: aer
-  colourways:
-    - name: X-Pac
-  made_in: China
-  checks:
-    - date: '2026-12-16'
-      source: aer-city-pack-pro-2-x-pac-24l-uk
-      basis: page
-      method: Aer UK metric specification
-      fields: [weight_g]
-    - date: '2026-12-16'
-      source: aer-city-pack-pro-2-x-pac-24l
-      basis: page
-      method: Maker product page
-      fields:
-        - name
-        - volume_l
-        - weight_g
-        - dims_cm
-        - fabric.shell
-        - fabric.lining
-        - colourways
-        - price
-    - date: '2026-12-16'
-      source: rushfaster-aer-city-pack-pro-2-x-pac-24l
-      basis: page
-      method: Retailer product specification
-      fields:
-        - made_in
-  units:
-    weight:
-      metric:
-        g: 1240
-        from: maker
-      imperial:
-        lb: 2.72
-        from: maker
-    dims:
-      metric:
-        cm:
-          - 46
-          - 30.5
-          - 18
-        from: maker
-      imperial:
-        in:
-          - 18
-          - 12
-          - 7
-        from: maker
-  card:
-    opens:
-      value: clamshell_flat
-      words: Lay-flat main compartment
-      basis: ours
-      decided: '2026-12-16'
-      looked_at:
-        - aer-city-pack-pro-2-x-pac-24l
-        - aer-city-pack-pro-2-ultra-24l
-    laptop_access: null
-    laptop_fits: null
-    zips: []
-    max_load: null
-    hip_belt: null
-    load_lifters: null
-    frame_sheet: null
-    bottle_pockets: null
-    hidden_pocket: null
-    luggage_pass_through: null
-- id: city-pack-pro-2-ecopak-24l
-  name: City Pack Pro 2 ECOPAK 24L
-  short_name: ECOPAK
-  page: aer-city-pack-pro-2-ecopak-24l
-  link:
-    url: https://aersf.com/products/city-pack-pro-2-ecopak-24l
-    kind: product-page
-    affiliate_url: null
-  fabric:
-    shell:
-      - ecopak-epx400
-    shell_as_written: EPX400
-    lining: Lightweight bluesign-approved nylon ripstop
-  volume_l: 24
-  weight_g: 1230
-  dims_cm:
-    h: 46
-    w: 30.5
-    d: 18
-  as_written:
-    weight: 2.73 lb (US), 1.23 kg (UK) and 2.72 lb (UK)
-  price:
-    amount: 249
-    currency: USD
-    seller: aer
-  colourways:
-    - name: Coyote
-  made_in: China
-  notes:
-    made_in: >-
-      2026-12-16: https://aersf.com/products/city-pack-pro-2-ecopak-24l gives no country of manufacture.
-      No listing at Rushfaster or ROCOCO names one for this build. Aer names China and Vietnam for soft goods
-      at https://aersf.com/pages/frequently-asked-questions. The owner decided to use China, the country
-      recorded for every other bag from the same maker.
-  checks:
-    - date: '2026-12-16'
-      source: aer-city-pack-pro-2-ecopak-24l-uk
-      basis: page
-      method: Aer UK metric specification
-      fields: [weight_g]
-    - date: '2026-12-16'
-      source: rushfaster-aer-city-pack-pro-2-24l
-      basis: sibling
-      from: city-pack-pro-2-24l
-      method: Owner decision based on the other Aer builds
-      fields: [made_in]
-    - date: '2026-12-16'
-      source: aer-city-pack-pro-2-ecopak-24l
-      basis: page
-      method: Maker product page
-      fields:
-        - name
-        - volume_l
-        - weight_g
-        - dims_cm
-        - fabric.shell
-        - fabric.lining
-        - colourways
-        - price
-  units:
-    weight:
-      metric:
-        g: 1230
-        from: maker
-      imperial:
-        lb: 2.73
-        from: maker
-    dims:
-      metric:
-        cm:
-          - 46
-          - 30.5
-          - 18
-        from: maker
-      imperial:
-        in:
-          - 18
-          - 12
-          - 7
-        from: maker
-  card:
-    opens:
-      value: clamshell_flat
-      words: Lay-flat main compartment
-      basis: ours
-      decided: '2026-12-16'
-      looked_at:
-        - aer-city-pack-pro-2-ecopak-24l
-        - aer-city-pack-pro-2-ultra-24l
-    laptop_access: null
-    laptop_fits: null
-    zips: []
-    max_load: null
-    hip_belt: null
-    load_lifters: null
-    frame_sheet: null
-    bottle_pockets: null
-    hidden_pocket: null
-    luggage_pass_through: null
 features:
 - id: cpp2-feat-1
   text: Removable keychain that can be repositioned.
