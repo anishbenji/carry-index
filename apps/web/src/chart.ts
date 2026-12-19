@@ -607,7 +607,7 @@ export function placeNames(
     ...bars.map(({ x, y, width, height }) => ({ x, y, w: width, h: height })),
   ];
 
-  // On the final search, each model competes for one label. Its full range still blocks label boxes.
+  // Each model competes for one label here. Its full range still blocks label boxes.
   const neighbours = search.expanded ? names.map((n) => n.dot) : dots;
   const order = names
     .map((name, index) => ({
@@ -626,7 +626,7 @@ export function placeNames(
       // Include the halo and leave room for bold capitals in the fallback font.
       const w =
         Math.ceil([...text].reduce((sum, c) => sum + (/[ ilI]/.test(c) ? 5 : /[WMmw]/.test(c) ? 13 : 9.2), 0)) + 6;
-      // The final search also checks nearby marks within one label row against their actual outlines.
+      // The expanded search also checks nearby marks within one label row against their actual outlines.
       // A dot overlapping this one leaves no room for the usual margin: in the crowded round a leader's centre line
       // need only stay outside its painted outline, stroke included. The page draws dots over leaders, so the
       // leader's own half-unit stroke runs under that outline, never across it.
@@ -842,7 +842,7 @@ export function chartLayout(
 function layOut(models: readonly PublicModel[], preset: Preset | undefined, sides: readonly PairSide[]) {
   const first = atHeight(models, preset, sides, 18);
   if (first.labels.length) return first;
-  // A taller plot separates weight rows without changing volumes or moving individual marks.
+  // A taller plot separates weight rows without changing volumes.
   for (const spacing of [24, 36, 60, 72]) {
     const taller = atHeight(models, preset, sides, spacing);
     if (taller.labels.length) return taller;
@@ -907,9 +907,10 @@ function atHeight(
     for (const label of labels) label.text = CHART_NAMES.get(label.model) ?? label.text;
     return { geometry: g, dots, bars, labels };
   };
-  const byModel = () => layout(marks, { reach: spacing > 18 ? 300 : 180, passes: 16, expanded: true }, true);
+  const apart = marks.map((dot, i) => ({ ...dot, x: xs[i] as number }));
+  const byModel = () => layout(apart, { reach: spacing > 18 ? 300 : 180, passes: 16, expanded: true }, true);
   if (spacing > 18) return byModel();
-  const split = layout(marks.map((dot, i) => ({ ...dot, x: xs[i] as number })));
+  const split = layout(apart);
   // Splitting a pair must never cost a name. A complete chart already wins any tie.
   if (split.labels.length === models.length) return split;
   const original = marks.every((dot, i) => dot.x === xs[i]) ? split : layout(marks);

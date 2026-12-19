@@ -429,8 +429,15 @@ describe("chartLayout in a crowded band", () => {
       ["Example Daypack", "day-pack", [[25, 1300]], true],
       ["Sample City Backpack", "sample-pack", [[24, 1300]], true],
       ["Example Carry Bag", "example-pack", [[26.6, 1300]], true],
+      ["Left Daypack", "left-pack", [[17, 900]], true],
+      ["Right Daypack", "right-pack", [[17.1, 902]], true],
     ]);
     expectPlacedClear(models);
+    // The search that rescues the names still moves two lone dots apart.
+    const { dots } = chartLayout(models);
+    const [left, right] = ["left-pack", "right-pack"].map((slug) => dots.find((dot) => dot.model === slug));
+    if (!left || !right) throw new Error("Missing pair");
+    expect(Math.hypot(right.x - left.x, right.y - left.y)).toBeGreaterThan(left.r + right.r);
   });
 
   it("keeps every name on the chart, clear of dots, captions and other names", () => {
