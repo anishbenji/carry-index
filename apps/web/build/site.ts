@@ -1,6 +1,6 @@
 import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 import type { PublicCatalogue } from "@cj/schema";
-import { bagStylesheet, hasScopedSources } from "../src/build-switch.ts";
+import { bagStylesheet, hasScopedSources, initialVersionCss } from "../src/build-switch.ts";
 import { pagePath, SITE_ORIGIN } from "../src/content-routes.ts";
 import { combinedListings, filterModels, mainListings, TYPE_SECTIONS } from "../src/directory.ts";
 import { bagLayout, DRAWING_BANDS, DRAWING_OVERRIDES, drawingScales } from "../src/drawing-scale.ts";
@@ -679,7 +679,9 @@ export function assembleSite(options: {
   // The sheets given, smallest first, as built (with the note extras) and as pages get them.
   const whole: Partial<Record<SheetName, string>> = { shared: options.css };
   const bagPageRules = (page: Extract<StaticPage, { kind: "bag" }>): string =>
-    (options.perBagSwitch ? bagStylesheet("", page.model.builds.length, hasScopedSources(page.model)) : "") +
+    (options.perBagSwitch
+      ? bagStylesheet("", page.model.builds.length, hasScopedSources(page.model)) + initialVersionCss(page.model)
+      : "") +
     (page.drawing || page.model.photos?.length ? bagAlignCss() : "") +
     photoRules([page.model]);
   // Distinct bag-page rule suffixes, longest first: fixed digit rules plus version-pane rules ("" when a bag has neither).

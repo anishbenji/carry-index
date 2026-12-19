@@ -1422,6 +1422,10 @@ function statementSections(statements: PublicModel["makerSays"], builds: readonl
   return [{ bp: undefined, lines }];
 }
 
+function InitialVersion(props: { slug: string }) {
+  return <input hidden class="vinit" type="radio" name={`b-${props.slug}`} checked />;
+}
+
 /** What both cards hold. `pxPerMm`, the listing's drawing scale, is given on the listing only. */
 function CardContents(props: CardProps & { pxPerMm?: number }) {
   const bag = props.pxPerMm === undefined;
@@ -1506,6 +1510,12 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
               );
             }}
           </For>
+          {/* Without the boot script, let the URL choose the initial pane until a real radio is picked. */}
+          <Show when={bag && scoped}>
+            <noscript>
+              <InitialVersion slug={model.slug} />
+            </noscript>
+          </Show>
         </fieldset>
         {/* The weight and list price change with the switch: the controls script says them here. */}
         <span class="sr-only" role="status" data-bsw-status />

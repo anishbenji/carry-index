@@ -25,6 +25,28 @@ describe("loadRenderer", () => {
 });
 
 describe("the rendered pages", () => {
+  it("lets a version fragment select the initial pane without scripts on scoped bags only", () => {
+    const model = CATALOGUE.models[0];
+    if (!model) throw new Error("missing fixture");
+    const scoped = {
+      ...model,
+      claims: {
+        ...model.claims,
+        for: model.claims.for.map((line) => ({ ...line, appliesTo: ["example-pack-30l-heavy"] })),
+      },
+    };
+    const bag = (record: typeof model) => {
+      const spec = sitePages({ ...CATALOGUE, models: [record], listing: [] }).find(({ page }) => page.kind === "bag");
+      if (!spec) throw new Error("missing bag");
+      return compiled.render(spec.page);
+    };
+    const input = bag(scoped).match(/<noscript>(<input[^>]+>)<\/noscript>/)?.[1];
+    expect(input).toContain(`name="b-${model.slug}"`);
+    expect(input).toContain('class="vinit"');
+    expect(input).toContain("checked");
+    expect(bag(model)).not.toContain("vinit");
+  });
+
   it("carry none of Solid's text marks, which only hydration reads, and keep the text they split (#52)", () => {
     const { render } = compiled;
     const site = assembleSite({
