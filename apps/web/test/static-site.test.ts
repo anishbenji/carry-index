@@ -146,6 +146,9 @@ const sha = (text: string) => `'sha256-${createHash("sha256").update(text, "utf8
 
 const sheet = { type: "asset" as const, fileName: "assets/styles-AbCdEfGh.css", source: "p{margin:0}" };
 
+/** The most versions on any listed backpack: both backpack lists share one sheet, so it covers them all. */
+const backpackBuilds = () => Math.max(1, ...sharedSheet(realCatalogue()).backpacks.map((m) => m.builds.length));
+
 const switchBuilds = (html: string): number =>
   Math.max(1, ...[...html.matchAll(/<input[^>]*\bvalue="(\d+)"/g)].map((m) => Number(m[1])));
 
@@ -241,15 +244,19 @@ function checkChartLabels(models: PublicModel[], preset?: "compact") {
   expect(detached).toEqual([]);
 }
 
+const paintedExtent = (d: { r: number; c: string }) => d.r + (d.c === "packable" ? 1.5 : 1);
+
+/** Listed bags whose dots the chart moves apart sideways because they cover each other, left then right. */
+const SPLIT_PAIRS: readonly (readonly [string, string])[] = [];
+
 /** Pairs whose painted outlines overlap, regardless of catalogue order. */
 function overlappingPairs(models: PublicModel[], preset?: "compact") {
   const { dots } = chartLayout(models, preset);
   const pairs: string[] = [];
-  const extent = (d: (typeof dots)[number]) => d.r + (d.c === "packable" ? 1.5 : 1);
   for (const a of dots)
     for (const b of dots) {
       if (a.model >= b.model) continue;
-      const [ea, eb] = [extent(a), extent(b)];
+      const [ea, eb] = [paintedExtent(a), paintedExtent(b)];
       const [dx, dy] = [Math.abs(a.x - b.x), Math.abs(a.y - b.y)];
       const [squareA, squareB] = [a.c === "ultralight", b.c === "ultralight"];
       // A dot is a circle and an ultralight mark a square, each grown by half its stroke.
@@ -273,11 +280,25 @@ it("keeps real backpack names clear of other labels and dots and connected to th
   checkChartLabels(sharedSheet(realCatalogue()).backpacks);
   const { backpacks } = sharedSheet(realCatalogue());
   const { dots, geometry } = chartLayout(backpacks);
-  for (const dot of dots) {
+  const place = (dot: (typeof dots)[number]) => {
     const model = backpacks.find((m) => m.slug === dot.model);
     const build = model?.builds.find((b) => dot.v.split(" ").includes(b.slug));
     if (!build) throw new Error(`Missing build for ${dot.model}`);
-    expect([dot.x, dot.y]).toEqual([geometry.x(build.capacityLitres), geometry.y(build.weightGrams)]);
+    return { x: geometry.x(build.capacityLitres), y: geometry.y(build.weightGrams) };
+  };
+  for (const dot of dots) {
+    const { x, y } = place(dot);
+    expect([dot.x, dot.y]).toEqual([SPLIT_PAIRS.flat().includes(dot.model) ? dot.x : x, y]);
+  }
+  for (const pair of SPLIT_PAIRS) {
+    const [left, right, ...rest] = pair.flatMap((slug) => dots.filter((dot) => dot.model === slug));
+    if (!left || !right || rest.length) throw new Error(`${pair.join(" / ")} is not two lone dots`);
+    // Centred on their true places and just touching, to the chart's tenth of a unit.
+    expect(Math.abs(left.x + right.x - place(left).x - place(right).x)).toBeLessThanOrEqual(0.2);
+    const gap = Math.hypot(right.x - left.x, right.y - left.y) - paintedExtent(left) - paintedExtent(right);
+    expect(right.x).toBeGreaterThan(left.x);
+    expect(gap).toBeGreaterThanOrEqual(-1e-6);
+    expect(gap).toBeLessThanOrEqual(0.2);
   }
   expect(overlappingPairs(backpacks)).toEqual([
     "aer-city-pack-pro-2-24l / matador-24l-adventure-pack",
@@ -1278,7 +1299,8 @@ describe("staticSite", () => {
     const listingHtml = sources.get("backpacks/uhmwpe.html") ?? "";
     const styleStart = listingHtml.indexOf("<style>") + "<style>".length;
     const inlined = listingHtml.slice(styleStart, listingHtml.indexOf("</style>", styleStart));
-    const builds = switchBuilds(listingHtml);
+    const builds = backpackBuilds();
+    expect(builds).toBeGreaterThanOrEqual(switchBuilds(listingHtml));
     expect(builds).toBeGreaterThanOrEqual(2);
     const headEnd = expectSharedHead(inlined, listingSheet.source, builds);
     expect(inlined).toContain(`.card:has(.bsw input[value="${builds}"]:checked) .bp[data-bp="${builds}"]`);
@@ -1446,7 +1468,7 @@ describe("staticSite", () => {
     const listingHtml = sources.get("backpacks/uhmwpe.html") ?? "";
     const styleStart = listingHtml.indexOf("<style>") + "<style>".length;
     const listingInlined = listingHtml.slice(styleStart, listingHtml.indexOf("</style>", styleStart));
-    const headEnd = expectSharedHead(listingInlined, listingSheet.source, switchBuilds(listingHtml));
+    const headEnd = expectSharedHead(listingInlined, listingSheet.source, backpackBuilds());
     const [ratio, ...slotRules] = listingInlined.slice(headEnd).trim().split("\n");
     expect(ratio).toBe(`.chart{aspect-ratio:${chartViewBox(listingHtml)}}`);
     expect(slotRules.length).toBeGreaterThanOrEqual(5);

@@ -1,3 +1,1 @@
-### Fixed
-
-- The backpack chart keeps showing bag names when several bags have similar weights and volumes.
+No change to the site. The backpack chart now tries a second spacing for bag names when the first leaves no room.
