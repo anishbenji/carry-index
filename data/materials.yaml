@@ -475,7 +475,7 @@ x-pac-grade-not-stated:
   uhmwpe_role: none
   uhmwpe_content: *id001
   in_uhmwpe_section: *id002
-  note: ULA's X-Pac Dragonfly page lists "X-Pac, UltraStretch" without a grade.
+  note: ULA's X-Pac Dragonfly page lists "X-Pac, UltraStretch" without a grade. tomtoc's X-Pac Explorer-T21 S page gives no grade either.
 polyester-recycled:
   name: 100% Polyester (recycled)
   maker: Not stated
@@ -849,6 +849,23 @@ nylon-unspecified:
       source: mokobara-briefcase
       basis: page
       method: Maker listing. The denier is not given.
+      fields:
+        - name
+        - uhmwpe_role
+polyester-840d-recycled:
+  name: 840D recycled polyester
+  maker: Mill not stated
+  family: polyester
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+    - date: '2026-12-19'
+      source: tomtoc-explorer-t21-s
+      basis: page
+      method: US maker listing for size S.
       fields:
         - name
         - uhmwpe_role
