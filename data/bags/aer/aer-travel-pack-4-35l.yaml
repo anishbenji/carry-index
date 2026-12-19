@@ -470,10 +470,13 @@ claims:
   status: approved
   source_notes:
   - source: pack-hacker-travel-pack-4-35l
+    version: Ultra version
     about: same build; pre-production sample, two weeks of use; affiliate links
   - source: created-by-today-hey-video-aer-travel-pack-4-ultra-35l
+    version: Ultra version
     about: same build; three weeks of travel; affiliate links
   - source: aer-travel-pack-4-ultra-35l
+    version: Ultra version
     about: same build; owner reviews on Aer's own page, counted once
   evidence:
     status: supported
@@ -498,10 +501,13 @@ claims:
   status: approved
   source_notes:
   - source: pack-hacker-travel-pack-4-35l
+    version: Ultra version
     about: same build; pre-production sample, two weeks of use; affiliate links
   - source: created-by-today-hey-video-aer-travel-pack-4-ultra-35l
+    version: Ultra version
     about: same build; three weeks of travel; affiliate links
   - source: aer-travel-pack-4-ultra-35l
+    version: Ultra version
     about: same build; owner reviews on Aer's own page, counted once
   evidence:
     status: supported
@@ -525,8 +531,10 @@ claims:
   status: approved
   source_notes:
   - source: pack-hacker-travel-pack-4-35l
+    version: Ultra version
     about: same build; pre-production sample, two weeks of use; affiliate links
   - source: created-by-today-hey-video-aer-travel-pack-4-ultra-35l
+    version: Ultra version
     about: same build; three weeks of travel; affiliate links
   evidence:
     status: supported
@@ -549,6 +557,7 @@ claims:
   status: draft
   source_notes:
   - source: aer-travel-pack-4-ultra-35l
+    version: Ultra version
     about: same build; owner reviews on Aer's own page, counted once
   evidence:
     status: supported
@@ -571,6 +580,7 @@ claims:
   status: draft
   source_notes:
   - source: pack-hacker-travel-pack-4-35l
+    version: Ultra version
     about: same build; pre-production sample, two weeks of use; affiliate links
   evidence:
     status: supported
@@ -593,6 +603,7 @@ claims:
   status: approved
   source_notes:
   - source: pack-hacker-travel-pack-4-35l
+    version: Ultra version
     about: same build; pre-production sample, two weeks of use; affiliate links
   evidence:
     status: supported
@@ -615,6 +626,7 @@ claims:
   status: approved
   source_notes:
   - source: aer-travel-pack-4-ultra-35l
+    version: Ultra version
     about: same build; owner reviews on Aer's own page, counted once
   evidence:
     status: supported
@@ -637,6 +649,7 @@ claims:
   status: draft
   source_notes:
   - source: pack-hacker-travel-pack-4-35l
+    version: Ultra version
     about: same build; pre-production sample, two weeks of use; affiliate links
   about: fabric.shell
   evidence:

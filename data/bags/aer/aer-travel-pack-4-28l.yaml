@@ -427,6 +427,7 @@ variants:
     shell:
       - x-pac-vx42
     shell_as_written: VX-42 X-Pac™
+    lining: Lightweight bluesign-approved nylon ripstop
   volume_l: 28
   weight_g: 1560
   dims_cm:
@@ -452,7 +453,7 @@ variants:
       source: aer-travel-pack-4-x-pac-28l-uk
       basis: page
       method: Aer UK metric specification
-      fields: [weight_g]
+      fields: [weight_g, fabric.lining]
     - date: '2026-12-16'
       source: aer-travel-pack-4-x-pac-28l
       basis: page
@@ -547,6 +548,7 @@ claims:
     version: 28L X-Pac VX-42 version
     about: 28L in X-Pac VX-42, not Ultra (updated 2026-10-19)
   - source: everyday-carry-and-tech-video-aer-travel-pack-4-ultra-28l
+    version: Ultra version
     about: same build; about two months of use; no sample, sponsor or affiliate statement
   replaces: tp4-pro-2
   wording_note: 'Praise is on other builds. ''Three independent compartments'' has no source; ''among the best at this size'' is an unsourced ranking. 17 Nov 2026: support widened with Everyday Carry and Tech (research/reviews-2026-11-17/merged/tp4.json point 3); was ''reviewers agree''. Everyday Carry and Tech, on the Ultra 28L, says ''there''s lots of pockets in here. Ample storage''. Build label changed from ''From reviews of the 35L 1680D Cordura and 28L X-Pac VX-42 builds'' to ''Mostly from reviews of the 35L 1680D Cordura and 28L X-Pac VX-42 builds'' to fit the wider sources. 2 Dec 2026, F-6 copy review: reworded from ''Organisation for travel is a strong point.''. 2 Dec 2026, voice-sol r2: reworded from ''Well organised for travel.''.'
@@ -564,6 +566,7 @@ claims:
   status: approved
   source_notes:
   - source: visionswell-aer-travel-pack-4-ultra
+    version: Ultra version
     about: same build; hands-on with a one-week packing demo; affiliate links, no sample statement
   evidence:
     status: supported
@@ -587,8 +590,10 @@ claims:
   status: approved
   source_notes:
   - source: visionswell-aer-travel-pack-4-ultra
+    version: Ultra version
     about: same build; hands-on with a one-week packing demo; affiliate links, no sample statement
   - source: george-defined-video-aer-travel-pack-4
+    version: Ultra version
     about: same build (shows the 28L and 35L, both in Ultra); bags sent by Aer, affiliate links
   evidence:
     status: supported
@@ -649,6 +654,7 @@ claims:
   status: approved
   source_notes:
   - source: the-modern-xplorer-aer-travel-pack-4-ultra-review
+    version: Ultra version
     about: same build; ten-day trip; the author bought it himself
   - source: better-trail-aer-travel-pack-4-review
     version: 35L 1680D CORDURA version
@@ -678,6 +684,7 @@ claims:
   status: approved
   source_notes:
   - source: visionswell-aer-travel-pack-4-ultra
+    version: Ultra version
     about: same build; hands-on with packing demo (page also shows 2026-11-05)
   - source: nomads-nation-aer-travel-pack-4-28l-vs-35l-review
     version: 28L and 35L 1680D CORDURA versions
@@ -713,8 +720,10 @@ claims:
   status: approved
   source_notes:
   - source: visionswell-aer-travel-pack-4-ultra
+    version: Ultra version
     about: same build; hands-on with a one-week packing demo; affiliate links, no sample statement
   - source: george-defined-video-aer-travel-pack-4
+    version: Ultra version
     about: same build (shows the 28L and 35L, both in Ultra); bags sent by Aer, affiliate links
   - source: stranded-variable-review-aer-travel-pack-4-35l
     version: 35L 1680D CORDURA version
@@ -751,6 +760,7 @@ claims:
     version: 28L X-Pac VX-42 version
     about: 28L in X-Pac VX-42, not Ultra; affiliate links, sample status not stated
   - source: the-modern-xplorer-aer-travel-pack-4-ultra-review
+    version: Ultra version
     about: same build; ten-day trip; the author bought it himself
   evidence:
     status: supported
@@ -775,6 +785,7 @@ claims:
   status: approved
   source_notes:
   - source: the-modern-xplorer-aer-travel-pack-4-ultra-review
+    version: Ultra version
     about: same build; ten-day trip report
   - source: nomads-nation-aer-travel-pack-4-28l-vs-35l-review
     version: 28L and 35L 1680D CORDURA versions
@@ -803,10 +814,13 @@ claims:
   status: approved
   source_notes:
   - source: visionswell-aer-travel-pack-4-ultra
+    version: Ultra version
     about: same build; hands-on with a one-week packing demo; affiliate links, no sample statement
   - source: the-modern-xplorer-aer-travel-pack-4-ultra-review
+    version: Ultra version
     about: same build; ten-day trip; the author bought it himself
   - source: everyday-carry-and-tech-video-aer-travel-pack-4-ultra-28l
+    version: Ultra version
     about: same build; about two months of use; no sample, sponsor or affiliate statement
   evidence:
     status: supported
@@ -819,7 +833,7 @@ computed:
 - replaces: tp4-pro-1
   was: Lightest fabric option in the TP4 range
   rule: Weight against the other builds of the same bag, from their records.
-  state: Built. Weight against the 1680D CORDURA build, from the two records. The X-Pac VX-42 build is not on file, so "lightest 28 L option" is not claimed.
+  state: Built. Weight against the other listed builds: Ultra 1480 g, X-Pac VX42 1560 g, 1680D CORDURA 1600 g.
 - replaces: tp4-con-3
   was: 19.25" height exceeds some personal-item limits
   rule: From the airline-fit data, list the airlines whose personal-item limit the maker's 49 x 32 x 20 cm (19.25 in tall) dimensions exceed.
@@ -865,7 +879,7 @@ legacy:
     - source: visionswell-aer-travel-pack-4-ultra
       about: same build; hands-on with packing demo (page also shows 2026-11-05)
     outcome:
-    - 'tp4-pro-1: computed from data. Built. Weight against the 1680D CORDURA build, from the two records. The X-Pac VX-42 build is not on file, so "lightest 28 L option" is not claimed.'
+    - 'tp4-pro-1: computed from data. Built. Weight against the other listed builds: Ultra 1480 g, X-Pac VX42 1560 g, 1680D CORDURA 1600 g.'
   - id: tp4-pro-2
     kind: pro
     text: Three independent compartments; reviewers rate the travel organization among the best at this size
