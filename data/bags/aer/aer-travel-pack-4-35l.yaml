@@ -240,6 +240,7 @@ variants:
       - cordura-1680d-ballistic-nylon
     shell_as_written: 1680D CORDURA® ballistic nylon
     lining: Lightweight bluesign-approved nylon ripstop
+    other: YKK® zippers (lockable), Duraflex® hardware
   volume_l: 35
   weight_g: 1770
   dims_cm:
@@ -248,6 +249,10 @@ variants:
     d: 23
   as_written:
     weight: 3.9 lb (US), 1.77 kg (UK)
+  laptop:
+    max_in: 16
+    type: padded, suspended pocket
+  opening: Lay-flat main compartment
   price:
     amount: 259
     currency: USD
@@ -258,6 +263,11 @@ variants:
     - name: Olive
   made_in: China
   checks:
+    - date: '2026-12-19'
+      source: aer-travel-pack-4-35l
+      basis: page
+      method: Maker product page, shared features read for this version
+      fields: [laptop, opening]
     - date: '2026-12-19'
       source: aer-travel-pack-4-35l
       basis: page
@@ -312,21 +322,64 @@ variants:
     opens:
       value: clamshell_flat
       words: Lay-flat main compartment
-      basis: ours
-      decided: '2026-12-16'
-      looked_at:
-        - aer-travel-pack-4-35l
-        - aer-travel-pack-4-ultra-35l
-    laptop_access: null
+      basis: page
+      source: aer-travel-pack-4-35l
+      read: '2026-12-19'
+      quote: 'Lay-flat main compartment for easy packing'
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: aer-travel-pack-4-35l
+      read: '2026-12-19'
+      quote: 'Padded, suspended laptop pocket with soft lining'
     laptop_fits: null
-    zips: []
+    zips:
+    - words: YKK® zippers
+      basis: page
+      source: aer-travel-pack-4-35l
+      read: '2026-12-19'
+      quote: YKK® zippers
     max_load: null
-    hip_belt: null
-    load_lifters: null
-    frame_sheet: null
-    bottle_pockets: null
-    hidden_pocket: null
-    luggage_pass_through: null
+    hip_belt:
+      value: attachment_points
+      words: sold separately
+      basis: page
+      source: aer-travel-pack-4-35l
+      read: '2026-12-19'
+      quote: 'Attachment points for optional hip belt (sold separately)'
+    load_lifters:
+      value: true
+      basis: page
+      source: aer-travel-pack-4-35l
+      read: '2026-12-19'
+      quote: 'Ergonomic shoulder straps with load lifters for enhanced comfort'
+    frame_sheet:
+      value: true
+      basis: page
+      source: aer-travel-pack-4-35l
+      read: '2026-12-19'
+      quote: 'Internal framesheet for structure and support'
+    bottle_pockets:
+      value:
+        count: 2
+        kind: stretch
+      basis: page
+      source: aer-travel-pack-4-35l
+      read: '2026-12-19'
+      quote: 'Dual exterior water bottle pockets'
+    hidden_pocket:
+      value: true
+      words: tracker
+      basis: page
+      source: aer-travel-pack-4-35l
+      read: '2026-12-19'
+      quote: 'Hidden smart tracker pocket'
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: aer-travel-pack-4-35l
+      read: '2026-12-19'
+      quote: 'Luggage handle pass-through'
 - id: travel-pack-4-x-pac-35l
   name: Travel Pack 4 X-Pac 35L
   short_name: X-Pac
@@ -340,6 +393,7 @@ variants:
       - x-pac-vx42
     shell_as_written: VX-42 X-Pac™
     lining: bluesign-approved nylon ripstop
+    other: YKK® waterproof zippers (lockable), Duraflex® hardware
   volume_l: 35
   weight_g: 1700
   dims_cm:
@@ -348,6 +402,10 @@ variants:
     d: 23
   as_written:
     weight: 3.75 lb (US), 1.7 kg (UK)
+  laptop:
+    max_in: 16
+    type: padded, suspended pocket
+  opening: Lay-flat main compartment
   price:
     amount: 289
     currency: USD
@@ -356,6 +414,11 @@ variants:
     - name: X-Pac
   made_in: China
   checks:
+    - date: '2026-12-19'
+      source: aer-travel-pack-4-x-pac-35l
+      basis: page
+      method: Maker product page, shared features read for this version
+      fields: [laptop, opening]
     - date: '2026-12-19'
       source: aer-travel-pack-4-x-pac-35l
       basis: page
@@ -410,21 +473,64 @@ variants:
     opens:
       value: clamshell_flat
       words: Lay-flat main compartment
-      basis: ours
-      decided: '2026-12-16'
-      looked_at:
-        - aer-travel-pack-4-x-pac-35l
-        - aer-travel-pack-4-ultra-35l
-    laptop_access: null
+      basis: page
+      source: aer-travel-pack-4-x-pac-35l
+      read: '2026-12-19'
+      quote: 'Lay-flat main compartment for easy packing'
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: aer-travel-pack-4-x-pac-35l
+      read: '2026-12-19'
+      quote: 'Padded, suspended laptop pocket with soft lining'
     laptop_fits: null
-    zips: []
+    zips:
+    - words: YKK® waterproof zippers
+      basis: page
+      source: aer-travel-pack-4-x-pac-35l
+      read: '2026-12-19'
+      quote: YKK® waterproof zippers
     max_load: null
-    hip_belt: null
-    load_lifters: null
-    frame_sheet: null
-    bottle_pockets: null
-    hidden_pocket: null
-    luggage_pass_through: null
+    hip_belt:
+      value: attachment_points
+      words: sold separately
+      basis: page
+      source: aer-travel-pack-4-x-pac-35l
+      read: '2026-12-19'
+      quote: 'Attachment points for optional hip belt (sold separately)'
+    load_lifters:
+      value: true
+      basis: page
+      source: aer-travel-pack-4-x-pac-35l
+      read: '2026-12-19'
+      quote: 'Ergonomic shoulder straps with load lifters for enhanced comfort'
+    frame_sheet:
+      value: true
+      basis: page
+      source: aer-travel-pack-4-x-pac-35l
+      read: '2026-12-19'
+      quote: 'Internal framesheet for structure and support'
+    bottle_pockets:
+      value:
+        count: 2
+        kind: stretch
+      basis: page
+      source: aer-travel-pack-4-x-pac-35l
+      read: '2026-12-19'
+      quote: 'Dual exterior water bottle pockets'
+    hidden_pocket:
+      value: true
+      words: tracker
+      basis: page
+      source: aer-travel-pack-4-x-pac-35l
+      read: '2026-12-19'
+      quote: 'Hidden smart tracker pocket'
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: aer-travel-pack-4-x-pac-35l
+      read: '2026-12-19'
+      quote: 'Luggage handle pass-through'
 features:
 - id: tp435-feat-2
   text: 'Quick-access front and top pockets.'
