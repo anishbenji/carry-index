@@ -52,3 +52,22 @@ line stands.
 
 Accepted at the gate, 2026-11-28. It keeps the public site free of runtime code and of request costs, as the
 static-first plan (ADR-0015) intends, whichever way N1 is decided.
+
+## Amendment · Shared airline files (owner approved 19 December 2026, D549)
+
+Two cached static JSON files replace the per-model file. Each filename includes the SHA-256 digest of its
+bytes. A bag or listing fetches the summary near the viewport. It contains four sets of counts for every
+model in catalogue version order. Only a bag page fetches the rules, when the reader opens the airline list.
+The rules carry the limits, dates, links, comments and earlier figures. Verify each digest before parsing.
+The files share the site's immutable asset cache policy. Neither requires a Worker call or a preload.
+
+The pipeline stages the files beside the catalogue export until the controls and deploy allow-list ship.
+It compares each reviewed comment in `data/airline-comments.json` with the checker record by airline name.
+The recorded check date documents the review. The evidence digest covers the parsed record except its
+check, unit-read and seed dates and whether the units came from a quote or a page. The build reports all
+changed digests together. Review the changed evidence and comments before recording the new digest and
+check date. An expired condition prints a review warning and the build continues.
+
+Dated metric figures count even when a fare, aircraft or route qualifies them. Comments describe those
+conditions. An undated record contributes only to No data and shows earlier figures for reference.
+The same Close margin applies on both sides of every limit, including a strict total.

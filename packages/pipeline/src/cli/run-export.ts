@@ -1,5 +1,6 @@
 import { resolve } from "node:path";
 import { RepoInputError } from "../../../deploy/src/repo-read.ts";
+import { buildFit } from "../airline-data.ts";
 import { InputError } from "../input-errors.ts";
 import { readPublicExport } from "../public.ts";
 import { writeAtomically } from "../write.ts";
@@ -34,7 +35,10 @@ export function runExport(
     );
     writeAtomically(resolve(out), `${JSON.stringify(data, null, 2)}\n`);
     // The data files read, for the site build to hand to the build graph's private-path check (35 r9).
-    if (inputs !== undefined) writeAtomically(resolve(inputs), `${JSON.stringify(read)}\n`);
+    if (inputs !== undefined) {
+      const fitFiles = buildFit(root, resolve(out), data);
+      writeAtomically(resolve(inputs), `${JSON.stringify([...read, ...fitFiles])}\n`);
+    }
     const builds = data.models.reduce((n, model) => n + model.builds.length, 0);
     const listed = data.listing.reduce((n, model) => n + model.builds.length, 0);
     io.log(`catalogue export: ${data.models.length} models, ${builds} builds, ${listed} in the section listing`);
