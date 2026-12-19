@@ -1,0 +1,201 @@
+model:
+  id: alpaka-momentum-duffel
+  brand: alpaka
+  label: Momentum Duffel
+  family: Momentum
+  category: duffel
+  carry_modes: [hand, shoulder]
+  use:
+    - travel
+  build_class: ultralight
+  drawings:
+    - file: drawings/alpaka-momentum-duffel/sketch/alpaka-momentum-duffel-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+    - file: drawings/alpaka-momentum-duffel/sketch/alpaka-momentum-duffel-sketch-side.svg
+      kind: drawing
+      view: side
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+    - file: drawings/alpaka-momentum-duffel/sketch/alpaka-momentum-duffel-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+    - file: drawings/alpaka-momentum-duffel/sketch/alpaka-momentum-duffel-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+  photos: []
+  reviews:
+    - source: pack-hacker-alpaka-momentum-duffel
+      covers: Momentum Duffel 35L in black Axodyne, two weeks of use, updated 2026-06-02. Affiliate links. How the duffel was obtained is not stated.
+      used_for:
+        - alpaka-momentum-duffel-carry
+        - alpaka-momentum-duffel-inner-pockets
+  sourcing: ALPAKA’s product page and Pack Hacker’s two-week review.
+  pitch:
+    text: A duffel for gym kit and weekends away.
+    basis: ours
+    decided: '2026-12-19'
+    source: alpaka-momentum-duffel
+variants:
+  - id: momentum-duffel
+    name: Momentum Duffel
+    page: alpaka-momentum-duffel
+    link:
+      url: https://alpakagear.com/products/momentum-duffel
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - axodyne
+      shell_as_written: Axodyne
+      other: YKK AquaGuard and standard zips with nylon pulls
+    volume_l: 35
+    weight_g: 820
+    dims_cm:
+      h: 26
+      w: 58
+      d: 25
+    opening: Wide-opening main compartment
+    units:
+      weight:
+        metric:
+          g: 820
+          from: maker
+        imperial:
+          lb: 1.81
+          from: maker
+      dims:
+        metric:
+          cm: [26, 58, 25]
+          from: maker
+        imperial:
+          in: [10.2, 22.8, 9.8]
+          from: maker
+    price:
+      amount: 189
+      currency: USD
+      seller: alpaka
+    made_in: China
+    warranty: Lifetime warranty against manufacturing defects; repair first, else store credit or a replacement of the same value
+    colourways:
+      - name: Black | Axodyne
+        shell: axodyne
+      - name: White | Axodyne
+        shell: axodyne
+      - name: Gray | Axodyne
+        shell: axodyne
+    checks:
+      - date: '2026-12-19'
+        source: alpaka-momentum-duffel
+        basis: page
+        method: ALPAKA's US store page and product data. One set of figures and one price for all three colourways.
+        fields:
+          - name
+          - price
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - colourways
+          - opening
+      - date: '2026-11-17'
+        source: alpaka-warranty
+        basis: page
+        method: Brand-wide warranty page.
+        fields:
+          - warranty
+      - date: '2026-12-07'
+        source: alpaka-our-quality
+        basis: page
+        method: Brand-wide production page.
+        fields:
+          - made_in
+        note: ALPAKA's page speaks of its production as a whole. Owner's ruling, 30 Nov 2026, lists every ALPAKA bag as made in China until an exception is found.
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: YKK AquaGuard and standard zips
+          basis: page
+          source: alpaka-momentum-duffel
+          read: '2026-12-19'
+          quote: YKK AquaGuard and standard zippers with nylon pulls
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket:
+        value: true
+        basis: page
+        source: alpaka-momentum-duffel
+        read: '2026-12-19'
+        quote: Hidden back zipper pocket
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: alpaka-momentum-duffel
+        read: '2026-12-19'
+        quote: Hand straps and luggage pass-through
+features:
+  - id: alpaka-momentum-duffel-d-rings
+    text: D-rings on the side straps hold gear outside the bag.
+    scope: design
+    sources:
+      - alpaka-momentum-duffel
+    applies_to:
+      - momentum-duffel
+    status: approved
+    checked: "ALPAKA product page, 19 Dec 2026, 'side webbing straps with D-rings secure external gear'"
+claims:
+  - id: alpaka-momentum-duffel-carry
+    kind: pro
+    text: Pack Hacker found the carry handles more comfortable than the crossbody strap.
+    voice: reviewers
+    support: Pack Hacker, Usage Timeline, 2 Weeks of Use
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-alpaka-momentum-duffel
+    observed_on:
+      - momentum-duffel
+    status: approved
+    source_notes:
+      - source: pack-hacker-alpaka-momentum-duffel
+        about: Momentum Duffel 35L in black Axodyne, two weeks of use, updated 2026-06-02. Affiliate links. How the duffel was obtained is not stated.
+    evidence:
+      status: supported
+      checked: '2026-12-19'
+      method: Page read, Usage Timeline, 2 Weeks of Use.
+      note: "We find the carry handles more comfortable than the crossbody strap"
+  - id: alpaka-momentum-duffel-inner-pockets
+    kind: con
+    text: Larger items in the main compartment blocked the inside pockets in Pack Hacker’s test.
+    voice: reviewers
+    support: Pack Hacker, Inside the Duffel
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-alpaka-momentum-duffel
+    observed_on:
+      - momentum-duffel
+    status: approved
+    source_notes:
+      - source: pack-hacker-alpaka-momentum-duffel
+        about: Momentum Duffel 35L in black Axodyne, two weeks of use, updated 2026-06-02. Affiliate links. How the duffel was obtained is not stated.
+    evidence:
+      status: supported
+      checked: '2026-12-19'
+      method: Page read, Inside the Duffel.
+      note: "the interior ones were then blocked by larger gear in the main compartment"

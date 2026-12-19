@@ -11,6 +11,8 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "rework-toshi-sling-6l-v2": "rework-toshi-sling-6l-v2",
   "able-carry-daybreaker-2": "able-carry-daybreaker-2",
   "able-carry-max-edc": "able-carry-max-edc",
+  "alpaka-momentum-duffel": "alpaka-momentum-duffel",
+  "alpaka-momentum-sling": "alpaka-momentum-sling",
   "alpaka-pivot-backpack-18l": "alpaka-pivot-backpack-18l",
   "alpaka-pivot-duffel-28l": "alpaka-pivot-duffel-28l",
   "alpaka-pivot-tote-28l": "alpaka-pivot-tote-28l",
@@ -135,6 +137,16 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     side: [44, 1031, [0, 0, 668, 1046]],
     front: [63, 1070, [0, 0, 716, 1084]],
     back: [12, 1020, [0, 0, 876, 1032]],
+  },
+  "alpaka-momentum-duffel": {
+    front: [35.4, 396.2, [105, 19, 792, 408]],
+    side: [347.8, 808.8, [397, 208, 417, 821]],
+    back: [36.8, 435.2, [99, 20, 816, 447]],
+  },
+  "alpaka-momentum-sling": {
+    front: [9.8, 292.5, [182, 350, 638, 302]],
+    side: [10.5, 500.3, [342, 282, 303, 511]],
+    back: [10.8, 294.3, [185, 351, 660, 305]],
   },
   "alpaka-pivot-backpack-18l": {
     side: [87.5, 1091.5, [0, 0, 498, 1113]],
@@ -340,6 +352,8 @@ export const BODY_CENTRES: Readonly<Record<string, Readonly<Record<"front" | "si
   "rework-toshi-sling-6l-v2": { front: [653, 1306], side: [255.5, 512], back: [594, 1262] },
   "able-carry-daybreaker-2": { front: [299, 612], side: [214, 500], back: [417.5, 778] },
   "able-carry-max-edc": { front: [358, 716], side: [373, 668], back: [381.5, 876] },
+  "alpaka-momentum-duffel": { front: [408.8, 792], side: [208.2, 417], back: [405.5, 816] },
+  "alpaka-momentum-sling": { front: [324.4, 638], side: [163.3, 303], back: [319.4, 660] },
   "alpaka-pivot-backpack-18l": { front: [357.5, 718], side: [262, 498], back: [354, 737] },
   "alpaka-pivot-duffel-28l": { front: [559, 1100], side: [251, 526], back: [571.5, 1134] },
   "alpaka-pivot-tote-28l": { front: [455.5, 892], side: [364.5, 718], back: [436, 897] },
@@ -418,6 +432,8 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   "carryology-essentials-sling": ["front"], // 1.0 %.
   "able-carry-daybreaker-2": ["front"], // 8.3 %.
   "able-carry-max-edc": ["back"], // 3.4 %.
+  "alpaka-momentum-duffel": ["front", "back"], // 36.5 % and 37.0 %: the side view has the handles up.
+  "alpaka-momentum-sling": ["front", "back"], // 2.4 % and 3.1 %.
   "alpaka-pivot-backpack-18l": ["front", "back"], // 6.9 % and 1.8 %.
   "alpaka-pivot-duffel-28l": ["back"], // 2.3 %.
   "alpaka-pivot-tote-28l": ["back"], // 1.8 %.

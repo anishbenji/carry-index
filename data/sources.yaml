@@ -1247,6 +1247,34 @@ alpaka-momentum-backpack-json:
   archived: null
   last_ok: '2026-11-17'
   opened_by: Subagent, WebFetch, 17 Nov 2026
+alpaka-momentum-sling:
+  url: https://alpakagear.com/products/momentum-sling
+  kind: maker-page
+  publisher: ALPAKA
+  title: Momentum Sling
+  archived: null
+  last_ok: '2026-12-19'
+alpaka-momentum-duffel:
+  url: https://alpakagear.com/products/momentum-duffel
+  kind: maker-page
+  publisher: ALPAKA
+  title: Momentum Duffel
+  archived: null
+  last_ok: '2026-12-19'
+pack-hacker-alpaka-momentum-sling:
+  url: https://www.packhacker.com/travel-gear/alpaka/momentum-sling-2l/
+  kind: review
+  publisher: Pack Hacker
+  relays_maker_info: false
+  archived: null
+  last_ok: '2026-12-19'
+pack-hacker-alpaka-momentum-duffel:
+  url: https://www.packhacker.com/travel-gear/alpaka/momentum-duffle-35l/
+  kind: review
+  publisher: Pack Hacker
+  relays_maker_info: false
+  archived: null
+  last_ok: '2026-12-19'
 alpaka-warranty:
   url: https://alpakagear.com/pages/warranty
   kind: maker-other
