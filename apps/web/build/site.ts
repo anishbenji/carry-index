@@ -443,6 +443,14 @@ export const BAG_BLOCKS = [
   { flag: "solo-draw", cls: "solo", key: "solo" },
 ] as const;
 
+// Other sheets keep these blocks in full. On bag pages check the actual rule, since
+// .bsw also occurs in radio selectors and .unv shares a label style outside its block.
+const CARD_BLOCKS = [
+  { flag: "multi-build", selectors: [".bsw", ".rng", ".num", "table"] },
+  { flag: "no-draw", selectors: [".no-draw"] },
+  { flag: "unv", selectors: [".unv"] },
+] as const;
+
 /**
  * Whether a page's body uses any of the note extras: an element they style (`figure`, `code`) or one of their classes
  * (`glance`, `note`, `figs`). `src/notes.css` lists the same names beside the block.
@@ -689,12 +697,8 @@ export function assembleSite(options: {
     for (const [flag, keep] of flags) out = withoutFlagBlocks(out, flag, flag, keep);
     return out;
   };
-  const cardFlags = (multi = true, noDraw = true, unverified = true) =>
-    [
-      ["multi-build", multi],
-      ["no-draw", noDraw],
-      ["unv", unverified],
-    ] as const;
+  const cardFlags = (classes?: ReadonlySet<string>, multi = true) =>
+    CARD_BLOCKS.map(({ flag }) => [flag, flag === "multi-build" ? multi : (classes?.has(flag) ?? true)] as const);
   const ofPage = (
     css: string,
     keepThin = true,
@@ -733,13 +737,13 @@ export function assembleSite(options: {
   const lite = withoutNoteExtras(notes);
   const served = new Map<string, string>([["notes", notes]]);
   const listingFlags = [["dir", true]] as const;
-  const bagBase = ofPage(options.bagCss ?? "", false, undefined, [], cardFlags(false, false, false));
+  const bagBase = ofPage(options.bagCss ?? "", false, undefined, [], cardFlags(new Set(), false));
   const bagBodies = new Map(
     options.pages.flatMap(({ page }) => (page.kind === "bag" ? [[page, options.renderBody(page)] as const] : [])),
   );
   const bagSheetOf = (page: Extract<StaticPage, { kind: "bag" }>) => {
     const classes = classesUsed(bagBodies.get(page) ?? "");
-    const flags = cardFlags(page.model.builds.length > 1, classes.has("no-draw"), classes.has("unv"));
+    const flags = cardFlags(classes, page.model.builds.length > 1);
     const blocks = {
       wide: bagLayout(page.drawing, true).wide,
       unscaled: !!(page.drawing?.packed || page.drawing?.open),
@@ -945,6 +949,16 @@ export function assembleSite(options: {
     for (const { flag, cls } of options.testWithoutBagSheet ? [] : BAG_BLOCKS) {
       if (pageClasses.has(cls) && !new RegExp(`\\.${cls}(?![\\w-])`).test(css))
         throw new Error(`${spec.file} draws .${cls} but its stylesheet has no --${flag} rules for it`);
+    }
+    if (spec.page.kind === "bag" && !options.testWithoutBagSheet) {
+      for (const { flag, selectors } of CARD_BLOCKS) {
+        for (const selector of selectors) {
+          const used = selector === "table" ? /<table[\s>]/.test(body) : pageClasses.has(selector.slice(1));
+          const rule = selector === "table" ? /\btable\s*\{/ : new RegExp(`\\${selector}\\s*\\{`);
+          if (used && !rule.test(css))
+            throw new Error(`${spec.file} draws ${selector} but its stylesheet has no --${flag} rules for it`);
+        }
+      }
     }
     const pageAttributes = attributesUsed(body);
     const pageIds = idsUsed(body);

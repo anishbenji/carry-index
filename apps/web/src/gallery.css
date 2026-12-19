@@ -85,7 +85,6 @@
   }
   .media li {
     position: relative;
-    display: grid;
     flex: none;
     width: max-content;
     min-width: calc(var(--ph) * var(--pw));

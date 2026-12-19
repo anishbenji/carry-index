@@ -18,12 +18,11 @@ import { US_TIME_ZONE } from "./prefs.ts";
  * Behaviour:
  * - Both set `:root[data-js]` to "1" and the address's fragment, so "1" on a bare address and "1#about" on a section
  *   link, which `listing.css` lays out in full from the first frame (a section the browser meets only after it has
- *   painted would otherwise move the page). Outside bag controls the history entry’s state follows: on a return to the listing it is the
- *   reader's place, "#place;…", so that page is laid out in full too until the controls have put the reader back
- *   (`keepPlace` in `controls-dom.ts`, which takes the place off again).
- * - Except for bag controls, snippets with a controls path set `:root[data-t]` at a touch, so `keepPlace` never moves the page under a finger: a
- *   touch is no user activation until it lifts. The listing's also sets `:root[data-w]` at a wheel, which is no
- *   activation at all.
+ *   painted would otherwise move the page).
+ * - Outside bag controls, the history state follows the fragment. On return to a listing, "#place;…" keeps
+ *   the page laid out in full until keepPlace restores the reader's position and removes the marker.
+ *   Snippets with a controls path also set :root[data-t] on touch so keepPlace never moves the page under
+ *   a finger. The listing sets :root[data-w] on wheel input, which does not count as user activation.
  * - Both set `:root[data-theme="light"|"dark"]` synchronously if saved; they omit the theme
  *   attribute otherwise so `prefers-color-scheme` wins.
  * - The full snippet also picks the units (docs/units.md, rule 7): the saved choice, or with none, imperial when the

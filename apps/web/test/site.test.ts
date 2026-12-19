@@ -1112,6 +1112,21 @@ describe("assembleSite, the bag pages' sheet", () => {
       }
     });
 
+    it("rejects missing card blocks even when another selector mentions the switch", () => {
+      for (const [markup, flag] of [
+        ['<fieldset class="bsw"></fieldset>', "multi-build"],
+        ["<table></table>", "multi-build"],
+        [drawn("num"), "multi-build"],
+        [drawn("rng"), "multi-build"],
+        [drawn("no-draw"), "no-draw"],
+        [drawn("unv"), "unv"],
+      ] as const) {
+        expect(() =>
+          assemble((page) => (page.kind === "bag" ? markup : render(page)), `${blocks}.bsw legend{float:left}`),
+        ).toThrow(`stylesheet has no --${flag} rules`);
+      }
+    });
+
     it("fail the build on a page that draws one when the bag sheet has no such block at all", () => {
       for (const [cls, flag] of [
         ["wide-bag", "wide-bag"],

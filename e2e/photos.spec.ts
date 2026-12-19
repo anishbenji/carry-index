@@ -570,6 +570,18 @@ test("fallback labels fit at normal and 200 percent text without ellipsis", { ta
     await session.send("Page.setFontSizes", { fontSizes: { standard: size, fixed: size } });
     for (const width of [320, 390, 430]) {
       await openAtWidth(page, PHOTO_PAGE, width);
+      const links = page.locator(".photos li > a");
+      expect(await links.count()).toBeGreaterThan(0);
+      for (const link of await links.all()) {
+        const bounds = await link.evaluate((a) => ({
+          link: a.getBoundingClientRect(),
+          image: a.querySelector("img")?.getBoundingClientRect(),
+          caption: a.querySelector(".photo-caption")?.getBoundingClientRect(),
+        }));
+        expect(bounds.link.top).toBe(bounds.image?.top);
+        expect(bounds.image?.bottom).toBe(bounds.caption?.top);
+        expect(bounds.link.bottom).toBe(bounds.caption?.bottom);
+      }
       const labels = await page.locator(".photo-caption").evaluateAll((els) =>
         els.map((el) => ({
           width: el.clientWidth,

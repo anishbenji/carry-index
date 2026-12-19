@@ -214,6 +214,31 @@ it("marks shared photos, first-four positions, credits and an empty version for 
   dispose();
 });
 
+it("keeps a shared fourth photo visible when it is fifth in the other version", () => {
+  const base = CATALOGUE.models[0] as PublicModel;
+  const [first, second] = modelSummary(base).versions;
+  if (!first || !second) throw new Error("Missing synthetic versions");
+  const both = [first, second];
+  const model = {
+    ...base,
+    photos: [[first], both, both, both, both].map((versions) => ({
+      ...PHOTO,
+      versions: versions.map((b) => ({ slug: b.slug, name: b.shortName ?? b.name })),
+    })),
+  } as PublicModel;
+  const shared = photoGroups(model, both).tiles[4];
+  expect(shared?.versions).toBe("1 2");
+  expect(shared?.overflow).toBe("1");
+  const css = photoRules([model]);
+  expect(css).toContain(
+    '.card:not(:has(.bsw input:not([value="1"]):checked)) .media-col:not(:has(.morep input:checked)) [data-o~="1"]',
+  );
+  expect(css).toContain(
+    '.card:has(.bsw input[value="2"]:checked) .media-col:not(:has(.morep input:checked)) [data-o~="2"]',
+  );
+  expect(css).not.toContain("[data-o]{display:none}");
+});
+
 it("rejects unknown note suffixes instead of hiding them with version labels", () => {
   const base = CATALOGUE.models[0] as PublicModel;
   for (const tile_label of ["Light, Heavy · Unrecognised note", "Light, Heavy · 36L shown · Another note"]) {

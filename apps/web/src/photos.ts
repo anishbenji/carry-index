@@ -135,7 +135,7 @@ function photoPaneRules(models: readonly PublicModel[]): string {
   );
   // The drawings need the phone panel's full height, so a photo without a caption grows into its caption's row there.
   let out =
-    ".photo-label,.photo-caption:not(:has(.photo-note)){display:none}.photo-note{display:inline}.media li:not(:has(.photo-note)){--ph:calc(min(78cqw,22rem) + 2.0625rem)}";
+    ".media li{display:grid}.photo-label,.photo-caption:not(:has(.photo-note)){display:none}.photo-note{display:inline}.media li:not(:has(.photo-note)){--ph:calc(min(78cqw,22rem) + 2.0625rem)}";
   if (max > 1 && galleries.some((g) => g.empty)) {
     out +=
       indices.map((n) => `${chosen(n)} .media-col[data-empty~="${n}"]`).join(",") +

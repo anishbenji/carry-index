@@ -1,10 +1,7 @@
 /**
- * The cards' build switch rules, written at build time for as many builds as the largest model on the listing, or on
- * any bag page, has (`maxBuilds`), up to every build a model may have: the schema allows a model up to `MAX_BUILDS` builds
- * (`publicCatalogueSchema`, `builds: …max(20)`; a test reads the schema to keep the two equal). Rules for panes no card
- * has would only be parsed and matched (each a `:has()`) before the page's first paint (#52). A card marks each build's price, maker link, dimension labels or rules and pane with `data-bp` (1 first);
- * the first build shows by default, and the checked radio (`.bsw input[value="<n>"]`) shows build n instead, through
- * `:has()`.
+ * Each bag page gets one switch rule per version. Listings use the largest version count on the page.
+ * The schema caps that count at MAX_BUILDS. Each rule costs a :has() match before first paint.
+ * A card marks the versions each part belongs to with data-bp. The first version shows by default.
  * The build appends these rules to the listing's and the bag pages' stylesheets (`listingStylesheet`, `bagStylesheet`),
  * so they are inlined and hashed with them.
  */
