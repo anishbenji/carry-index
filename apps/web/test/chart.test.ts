@@ -1303,3 +1303,26 @@ it("draws compact reference lines in both units with litre ticks", () => {
   expect(linesOf(geometry, "imperial").map((l) => l.rate)).toEqual([3, 4, 5, 6, 7]);
   expect(chartSlotCss(geometry)).toContain(".s6");
 });
+
+it("keeps a list's layout until its order, a bag, the preset or the pair sides change", () => {
+  const [a, b] = CATALOGUE.models;
+  if (!a || !b) throw new Error("needs two bags");
+  const order = (layout: ReturnType<typeof chartLayout>) => [...new Set(layout.dots.map((dot) => dot.model))];
+  // Each change is asked for straight after the plain list, so only that change can stop the kept layout being used.
+  // The kept layout hangs off the first bag, so every change leaves that one alone.
+  const c = { ...b, slug: "example-third" };
+  const plain = () => chartLayout([a, b, c]);
+  expect(plain()).toBe(plain());
+  expect(order(plain())).toEqual([a.slug, b.slug, c.slug]);
+  expect(order(chartLayout([a, c, b]))).toEqual([a.slug, c.slug, b.slug]);
+  const heavier = { ...b, builds: b.builds.map((build) => ({ ...build, weightGrams: build.weightGrams + 400 })) };
+  const { dots } = plain();
+  expect(chartLayout([a, heavier, c]).dots).not.toEqual(dots);
+  plain();
+  expect(order(chartLayout([a, b]))).toEqual([a.slug, b.slug]);
+  expect(order(plain())).toEqual([a.slug, b.slug, c.slug]);
+  const { xTicks } = plain().geometry;
+  expect(chartLayout([a, b, c], "compact").geometry.xTicks).not.toEqual(xTicks);
+  const kept = plain();
+  expect(chartLayout([a, b, c], undefined, [])).not.toBe(kept);
+});
