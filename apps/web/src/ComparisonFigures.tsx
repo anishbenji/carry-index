@@ -32,7 +32,8 @@ export function comparisonRow(summary: BagSummary): ComparisonRow {
   ];
   const prices = summary.prices.flatMap(({ currency, range, values }) =>
     [...new Set(summary.prices.length === 1 ? range : values)].map(
-      ({ value, versions }) => [value, currency, versions.some((build) => build.priceSource === null)] as const,
+      ({ value, versions }) =>
+        [value, currency, versions.some((build) => build.priceSource === null), versions[0]?.listPrice?.rate] as const,
     ),
   );
   return [
@@ -77,6 +78,7 @@ function FigureValue(props: {
   return (
     <span
       class={`figure ${primary()}`.trimEnd()}
+      data-foreign={props.figure.foreign ? "1" : undefined}
       data-mark-values={props.markValues ? props.figure.values.join(",") : undefined}
     >
       <For each={props.figure.marks}>
@@ -204,11 +206,12 @@ export function RateFigures(props: { range: Range; global: Range }) {
 
 export function PriceFigures(props: {
   prices: ComparisonRow[2];
+  mixed: boolean;
   priced: number;
   count: number;
   global?: Range | undefined;
 }) {
-  const figures = priceFigures(props.prices, props.global, (amount, currency) => formatPrice({ amount, currency }));
+  const figures = priceFigures(props.prices, props.global, props.mixed, formatPrice);
   const currencies = new Set(props.prices.map(([, currency]) => currency));
   return (
     <>

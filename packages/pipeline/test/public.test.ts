@@ -1803,6 +1803,18 @@ describe("publicExportFrom: a list price only from the newest price check, a mak
     });
   });
 
+  it("requires a dated rate for a published non-dollar price and keeps the maker amount", () => {
+    const foreign = input({}, [MODEL.replace("currency: USD", "currency: INR")]);
+    expect(() => exported(foreign)).toThrow("missing exchange rate for INR");
+    expect(() => exported({ ...foreign, rates: "INR: {perUsd: 0}" })).toThrow("exchange-rates.yaml");
+    const rate = { perUsd: 92.33, date: "2026-12-11", source: "https://example.com/rates" };
+    expect(exported({ ...foreign, rates: JSON.stringify({ INR: rate }) }).models[0]?.builds[0]?.listPrice).toEqual({
+      amount: 249.99,
+      currency: "INR",
+      rate,
+    });
+  });
+
   it("publishes the price with its source when the newest price check is the maker's page", () => {
     const { build, catalogue } = run(withChecks(priceCheck("2026-11-20", "maker-uk-pack-30l-light")));
     expect(build?.listPrice).toEqual({ amount: 249.99, currency: "USD" });

@@ -37,7 +37,7 @@ export function updateComparisonMarks(table: HTMLTableElement): void {
         const values = (figure.dataset.markValues ? figure.dataset.markValues.split(",") : metricNums(figure)).map(
           Number,
         );
-        const marks = marksFor(values, ranges[i]);
+        const marks = extrema.mixed && figure.hasAttribute("data-foreign") ? [] : marksFor(values, ranges[i]);
         const primary = primaryMark(marks);
         figure.className = primary ? `figure ${primary}` : "figure";
         for (const node of figure.querySelectorAll(".mk, .vh")) node.remove();

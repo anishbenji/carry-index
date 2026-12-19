@@ -7,6 +7,7 @@ export {
   type BagRange,
   type BagSummary,
   type ClaimSourceRef,
+  exchangeRatesSchema,
   type PublicBuild,
   type PublicCatalogue,
   type PublicClaim,

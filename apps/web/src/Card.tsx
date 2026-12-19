@@ -33,6 +33,7 @@ import {
   makerLine,
   priceSourceLinkName,
   productLinkName,
+  sortPrice,
   sourceCreditName,
   sourceLinkName,
   sourcePageNumbers,
@@ -1019,6 +1020,9 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
                 </ExtLink>
                 <ArchivedCopy href={src().archived} name={priceSourceLinkName(src().url, props.subject)} />{" "}
                 <span class="sub-i">· price checked {formatDate(src().checked)}</span>
+                <Show when={b.listPrice?.rate}>
+                  {(rate) => <span class="sub-i"> · USD estimate at the {formatDate(rate().date)} rate</span>}
+                </Show>
               </dd>
             </Show>
           </div>
@@ -1124,8 +1128,8 @@ function Glance(props: { build: PublicBuild; rank?: BagRank | undefined }) {
 }
 
 /** The card's data attributes carry the sort keys its listing script reads (filtered lists use `data-t` instead of fabric/class/collab). */
-function cardAttributes(model: PublicModel, filtered?: boolean) {
-  const keys = cardKeys(model);
+function cardAttributes(model: PublicModel, mixed = false, filtered?: boolean) {
+  const keys = cardKeys(model, mixed);
   return {
     "data-model": model.slug,
     "data-figures":
@@ -1136,7 +1140,7 @@ function cardAttributes(model: PublicModel, filtered?: boolean) {
                 b.slug,
                 b.weightGrams,
                 b.capacityLitres,
-                keys.price ? (b.listPrice?.amount ?? "") : "",
+                sortPrice(b.listPrice, mixed) ?? "",
                 b.gramsPerLitre,
                 fabricGrade(b) || formatFabric(b.fabric),
               ],
@@ -1174,7 +1178,7 @@ interface CardProps {
 }
 
 /** A model's card on the listing: a list item the jump links, sort and filters find, its name a link to the bag's page. */
-export function Card(props: CardProps & { pxPerMm: number }) {
+export function Card(props: CardProps & { pxPerMm: number; mixed?: boolean }) {
   const model = props.model;
   const only = model.builds.length === 1 ? model.builds[0] : undefined;
   const tokens = only && versionTokens(only);
@@ -1182,7 +1186,7 @@ export function Card(props: CardProps & { pxPerMm: number }) {
     <li
       class="card"
       id={`bag-${model.slug}`}
-      {...cardAttributes(model, props.filtered)}
+      {...cardAttributes(model, props.mixed, props.filtered)}
       data-t={
         props.filtered
           ? [entryTokens(model), props.combined ? `t${model.category}` : "", tokens?.t].filter(Boolean).join(" ")

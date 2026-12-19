@@ -69,6 +69,40 @@ it("keeps flags with the displayed endpoint, including when a metric mark belong
   });
 });
 
+it("keeps mixed-list sort keys while marks follow the visible currencies", () => {
+  const rate = { perUsd: 92.33, date: "2026-12-11", source: "https://example.com/rates" };
+  const bags = [
+    { amount: 170, currency: "USD" },
+    { amount: 300, currency: "USD" },
+    { amount: 15990, currency: "INR", rate },
+    { amount: 5999, currency: "INR", rate },
+  ].map((listPrice, i) => ({ ...base, slug: `bag-${i}`, builds: [{ ...build, listPrice }] }));
+  listing(bags, (doc) => {
+    const cells = () => [...doc.querySelectorAll("#table tbody tr:not([hidden]) .price-cell")];
+    const check = () =>
+      expect(cells().map(text)).toEqual([
+        "●$170 (best)",
+        "○$300 (weakest)",
+        "₹15,990 (about $170)",
+        "₹5,999 (about $60)",
+      ]);
+    check();
+    initListing(doc);
+    const filter = (hidden: boolean) => {
+      for (const row of doc.querySelectorAll<HTMLTableRowElement>(
+        "#table tr[data-model=bag-0], #table tr[data-model=bag-1]",
+      ))
+        row.hidden = hidden;
+      doc.querySelector("#table table")?.dispatchEvent(new Event("comparison-filter", { bubbles: true }));
+    };
+    filter(true);
+    expect(cells().map(text)).toEqual(["○₹15,990 (about $170) (weakest)", "●₹5,999 (about $60) (best)"]);
+    expect(cells().map((cell) => cell.getAttribute("data-sort-value"))).toEqual(["170", "60"]);
+    filter(false);
+    check();
+  });
+});
+
 it("prints equal ends once, lists currencies separately and shows every different opening and laptop size", () => {
   const a = version("a", 810, 1.8, {
     gramsPerLitre: 86.5,
@@ -78,13 +112,21 @@ it("prints equal ends once, lists currencies separately and shows every differen
   });
   const b = version("b", 812, 1.8, {
     gramsPerLitre: 86.6,
-    listPrice: { amount: 220, currency: "CHF" },
+    listPrice: {
+      amount: 220,
+      currency: "CHF",
+      rate: { perUsd: 0.8, date: "2026-11-01", source: "https://example.com/rates" },
+    },
     opening: "Roll top",
     laptopInches: 16,
   });
   const c = version("c", 812, 1.8, {
     gramsPerLitre: 86.6,
-    listPrice: { amount: 224, currency: "CHF" },
+    listPrice: {
+      amount: 224,
+      currency: "CHF",
+      rate: { perUsd: 0.8, date: "2026-11-01", source: "https://example.com/rates" },
+    },
     opening: "Roll top",
     laptopInches: 16,
     openingSource: null,
@@ -99,8 +141,8 @@ it("prints equal ends once, lists currencies separately and shows every differen
     expect(row?.children[4]?.querySelectorAll(".u-i .figure")).toHaveLength(1);
     expect(text(row?.children[4]?.querySelector(".u-i"))).toBe("○●5.2 L/lb (weakest) (best)");
     expect(row?.children[4]?.querySelector(".u-i .figure.best .mk.worst")?.textContent).toBe("○");
-    expect(text(row?.children[5])).toBe("$222 / CHF 220 / CHF 224");
-    expect(doc.querySelector('th[data-sort-key="price"]')).toBeNull();
+    expect(text(row?.children[5])).toBe("$222 / CHF 220 (about $280) / CHF 224 (about $280)");
+    expect(doc.querySelector('th[data-sort-key="price"]')).not.toBeNull();
     expect(text(doc.querySelector("#table > p.lede"))).toBe(
       "In the Weight and g/LL/lb columns, ● marks the best figure and ○ the weakest.",
     );

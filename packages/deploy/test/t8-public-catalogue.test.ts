@@ -34,7 +34,11 @@ const build = {
   capacityLitres: 30,
   fabric: "uhmwpe",
   productUrl: "https://maker.example.com/p",
-  listPrice: { amount: 249.99, currency: "USD" },
+  listPrice: {
+    amount: 249.99,
+    currency: "EUR",
+    rate: { perUsd: 0.9, date: "2026-11-01", source: "https://example.com/rates" },
+  },
   dimensionsMm: { height: 457, width: 279, depth: 127 },
   packedSize: {
     mm: { height: 165, width: 225, depth: 65 },

@@ -49,18 +49,21 @@ export interface LaterBags {
   after: number;
 }
 
-function priceRangesOf(models: readonly PublicModel[]): { currency: string; min: number; max: number }[] {
-  const byCurrency = new Map<string, [number, number]>();
+function priceRangesOf(models: readonly PublicModel[]) {
+  const byCurrency = new Map<string, Parameters<typeof formatPriceRange>[0]>();
   for (const model of models) {
     for (const build of model.builds) {
       if (!build.listPrice) continue;
-      const { amount, currency } = build.listPrice;
+      const { amount, currency, rate } = build.listPrice;
       const cur = byCurrency.get(currency);
-      if (!cur) byCurrency.set(currency, [amount, amount]);
-      else byCurrency.set(currency, [Math.min(cur[0], amount), Math.max(cur[1], amount)]);
+      if (!cur) byCurrency.set(currency, { currency, min: amount, max: amount, rate });
+      else {
+        cur.min = Math.min(cur.min, amount);
+        cur.max = Math.max(cur.max, amount);
+      }
     }
   }
-  return [...byCurrency.entries()].map(([currency, [min, max]]) => ({ currency, min, max }));
+  return [...byCurrency.values()];
 }
 
 export function BackpacksPage(props: {
@@ -81,7 +84,8 @@ export function BackpacksPage(props: {
   const makerNames = new Set(models.flatMap((model) => [model.brand, model.collab]));
   const scales =
     props.drawingScales ?? drawingScales(models, props.drawings, undefined, undefined, [], props.group?.drawingScale);
-  const priced = singleCurrency(models) !== null;
+  const mixed = singleCurrency(models) === null;
+  const priced = models.some((model) => modelSummary(model).priced > 0);
   const ranks = props.group ? undefined : listingRanks(models, props.uhmwpe ? "UHMWPE backpack" : "backpack");
   const numbered = models.length > MAX_ON_PAGE && props.fallback !== "compare";
   const current = pageNumber(props.fallback);
@@ -114,6 +118,7 @@ export function BackpacksPage(props: {
   const name = props.group?.title ?? (props.uhmwpe ? "UHMWPE backpacks" : "Backpacks");
   const card = (model: PublicModel) => (
     <Card
+      mixed={mixed}
       model={model}
       drawing={listingSet(model, props.drawings[model.slug])}
       pxPerMm={bagPxPerMm(scales, model)}
@@ -129,7 +134,9 @@ export function BackpacksPage(props: {
       <h2 class="display" id="tableH">
         Full comparison table
       </h2>
-      <ComparisonKey priced={priced} />
+      <ComparisonKey
+        priced={!mixed || models.flatMap((m) => m.builds).filter((b) => b.listPrice?.currency === "USD").length > 1}
+      />
       <div class="lede range-note">
         <p>
           {allUhmwpe ? "Weights and prices cover UHMWPE versions only. " : ""}The lightest version is not always the
