@@ -286,8 +286,8 @@
     "l_in": null,
     "lb": null,
     "converted": [],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-09",
+    "from": "page"
    }
   },
   "personal": {
@@ -317,15 +317,15 @@
     "l_in": null,
     "lb": null,
     "converted": [],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-09",
+    "from": "page"
    }
   },
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.aircanada.com/ca/en/aco/home/plan/baggage/carry-on.html",
-  "quote": "itional items Standard item Maximum dimensions (D x W x H): 23 x 40 x 55 cm/9 x 15.5 x 21.5 in Personal item Maximum dimensions (D x W x H): 33 x 43 x 16 cm/13 x 17 x 6 in Maximum dimensions include wheels and handles. N",
-  "checked": "2026-11-10",
+  "quote": "mated remains Standard item Maximum dimensions (D x W x H): 23 x 40 x 55 cm/9 x 15.5 x 21.5 in Personal item Maximum dimensions (D x W x H): 33 x 43 x 16 cm/13 x 17 x 6 in Maximum dimensions include wheels and handles. N",
+  "checked": "2026-12-09",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -1494,8 +1494,8 @@
     "l_in": null,
     "lb": null,
     "converted": [],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-11",
+    "from": "page"
    }
   },
   "personal": {
@@ -1511,7 +1511,8 @@
    "units": {
     "printed": {
      "d": [
-      "metric"
+      "metric",
+      "imperial"
      ],
      "l": null,
      "kg": null
@@ -1523,30 +1524,29 @@
     ],
     "l_in": null,
     "lb": null,
-    "converted": [
-     "d_in"
-    ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "converted": [],
+    "read": "2026-12-11",
+    "from": "page"
    }
   },
   "combined_kg": 8,
   "fareNote": "",
   "source": "https://www.condor.com/en-us/information-services/baggage/carry-on-baggage/",
-  "quote": "and, Czechia and Hungary Economy Light Small bag dimensions 40 × 30 × 15 cm (15.7 x 11.8 x 3.9 in): allowed Carry-on baggage dimensions 55 × 40 × 23 cm (21.6 x 15.7 x 9.0 in): 1 baggage item Total permissible weight: 8 k",
-  "checked": "2026-11-10",
+  "quote": "and, Czechia and Hungary Economy Light Small bag dimensions 40 × 30 × 15 cm (15.7 x 11.8 x 5.9 in): allowed Carry-on baggage dimensions 55 × 40 × 23 cm (21.6 x 15.7 x 9.0 in): 1 baggage item Total permissible weight: 8 k",
+  "checked": "2026-12-11",
   "status": "verified",
   "by": "airline-checker",
   "combinedUnits": {
    "printed": {
-    "kg": null
+    "kg": [
+     "metric",
+     "imperial"
+    ]
    },
    "lb": 17.6,
-   "converted": [
-    "lb"
-   ],
-   "read": "2026-11-14",
-   "from": "quote"
+   "converted": [],
+   "read": "2026-12-11",
+   "from": "page"
   }
  },
  {
@@ -2712,8 +2712,8 @@
      "d_in",
      "lb"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-14",
+    "from": "page"
    }
   },
   "personal": {
@@ -2744,15 +2744,15 @@
     "converted": [
      "d_in"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-14",
+    "from": "page"
    }
   },
   "combined_kg": null,
   "fareNote": "",
   "source": "https://kmmaltairlines.com/en/baggage-information/cabin-baggage-allowance",
-  "quote": "Info Small Bag Where to stow? Under the seat Maximum Size: 40cm x 34cm x 18cm Hand Luggage Where to stow? In the overhead bin Maximum Size: 55cm x 40cm x 25cm Maximum Weight: 10kg* *Business Flex ticket holders entitled",
-  "checked": "2026-11-10",
+  "quote": "t info Small bag WHERE TO STOW? Under the seat MAXIMUM SIZE 40cm x 34cm x 18cm Hand luggage WHERE TO STOW? In the overhead bin MAXIMUM SIZE 55cm x 40cm x 25cm MAXIMUM WEIGHT 10kg* *Business Flex ticket holders are entitl",
+  "checked": "2026-12-14",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -3276,7 +3276,10 @@
    "weight_kg": 7,
    "units": {
     "printed": {
-     "d": null,
+     "d": [
+      "metric",
+      "imperial"
+     ],
      "l": null,
      "kg": [
       "metric",
@@ -3285,16 +3288,14 @@
     },
     "d_in": [
      22,
-     14.2,
-     9.1
+     14,
+     9
     ],
     "l_in": null,
     "lb": 15,
-    "converted": [
-     "d_in"
-    ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "converted": [],
+    "read": "2026-12-15",
+    "from": "page"
    }
   },
   "personal": {
@@ -3307,8 +3308,8 @@
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.qantas.com/en-us/baggage/carry-on",
-  "quote": "nk Dash 8 - Q400 1 overhead bag and 1 personal item Weight: 7kg (15lb) maximum Note: Small wheelie bags don’t fit overhead, and will be collected at boarding and returned to you on arrival. anchor-link-text Domestic allo",
-  "checked": "2026-11-10",
+  "quote": "v2 Overhead bag For example, a small wheelie bag. Bag size: 56cm (22in) height x 36cm (14in) width x 23cm (9in) depth. image-and-text, v2 Underseat bag For example, a small duffle-style bag, backpack or large handbag. Ba",
+  "checked": "2026-12-15",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -3478,8 +3479,8 @@
     "l_in": null,
     "lb": 15,
     "converted": [],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-15",
+    "from": "page"
    }
   },
   "personal": {
@@ -3492,8 +3493,8 @@
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.flyroyalbrunei.com/brunei/en/information/cabin-baggage/",
-  "quote": "ines office. Business Class 1 Briefcase 22 x 15 x 8 inches (55 x 38 x 20 cms) *Weight of each piece should not exceed 7kg (15lbs). Combined weight of both pieces should not exceed 12kg (26lbs) plus 1 Bag 22 x 15 x 8 inch",
-  "checked": "2026-11-10",
+  "quote": "st Royal Brunei Airlines office. Business Class 1 Briefcase 22 x 15 x 8 inches (55 x 38 x 20 cms) *Weight of each piece should not exceed 7kg (15lbs). Combined weight of both pieces should not exceed 12kg (26lbs) plus 1",
+  "checked": "2026-12-15",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -4164,8 +4165,8 @@
     "l_in": null,
     "lb": 22,
     "converted": [],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-17",
+    "from": "page"
    }
   },
   "personal": {
@@ -4180,7 +4181,10 @@
    "allowed": true,
    "units": {
     "printed": {
-     "d": null,
+     "d": [
+      "metric",
+      "imperial"
+     ],
      "l": null,
      "kg": [
       "metric",
@@ -4188,24 +4192,22 @@
      ]
     },
     "d_in": [
-     15.7,
-     11.8,
-     5.9
+     16,
+     12,
+     5
     ],
     "l_in": null,
     "lb": 4.4,
-    "converted": [
-     "d_in"
-    ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "converted": [],
+    "read": "2026-12-17",
+    "from": "page"
    }
   },
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.flytap.com/en-us/information/baggage/hand-baggage",
-  "quote": "estination. Hand baggage rules Hand baggage Maximum weight: 10 kg / 22 lbs. Maximum dimensions: 55 x 40 x 25 cm / 22 x 16 x 10 in (height x length x width). Personal item Maximum weight: 2 kg / 4.4 lbs. Maximum dimension",
-  "checked": "2026-11-10",
+  "quote": "estination. Hand baggage rules Hand baggage Maximum weight: 10 kg / 22 lbs. Maximum dimensions: 55 x 40 x 25 cm / 22 x 16 x 10 in (height x length x width). Personal article Maximum weight: 2 kg / 4.4 lbs. Maximum dimens",
+  "checked": "2026-12-17",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -4468,23 +4470,22 @@
    "units": {
     "printed": {
      "d": [
-      "metric"
+      "metric",
+      "imperial"
      ],
      "l": null,
      "kg": null
     },
     "d_in": [
      22,
-     14.2,
-     9.1
+     14,
+     9
     ],
     "l_in": null,
     "lb": null,
-    "converted": [
-     "d_in"
-    ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "converted": [],
+    "read": "2026-12-17",
+    "from": "page"
    }
   },
   "personal": {
@@ -4514,15 +4515,15 @@
     "l_in": null,
     "lb": null,
     "converted": [],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-17",
+    "from": "page"
    }
   },
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.westjet.com/en-ca/baggage/carry-on",
-  "quote": ".8 feet. Personal item Fits under the seat in front of you. 41 cm x 15 cm x 33 cm (16 in. X 6 in. X 13 in.) Carry-on bag Must be able to place in the overhead bin without assistance. 56 cm x 23 cm x 36 cm (22 in. X 9 in.",
-  "checked": "2026-11-10",
+  "quote": "e fees may apply. Carry-on baggage Maximum size (L x W X H) 56 cm x 23 cm x 36 cm (22 in. X 9 in. X 14 in.) Examples include: Backpack Travel bag Suitcase Carry-on bags must be light enough for you to place in the overhe",
+  "checked": "2026-12-17",
   "status": "verified",
   "by": "airline-checker"
  },
