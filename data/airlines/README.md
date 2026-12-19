@@ -53,3 +53,17 @@ carries `cku` for the shared weight `ckg`. Records without them have none: the p
   takes the latest reading from any file that still fits the figures on file, and leaves it out (with a message) if
   the figures have changed since it was read
 - Fill from stored quotes: `node tools/airline-checker/units.mjs` (see that folder's README)
+
+## Weekly updates (D551)
+
+Weekly or after an announcement, fetch origin and start a clean worktree at origin/main.
+Run `bun tools/airline-lane.mjs prepare ~/code/the-carry-index` there after the daily check.
+Repeat with `--write` to take routine rows after the local seed rebuild agrees. Add one change note.
+The comparison keeps limits and reviewed comments fixed. The checker sees a short excerpt and can miss
+fare or route changes elsewhere on the page.
+
+Read each held and pending page. Send the owner old and new limits or scope with the source link,
+and group wording-only changes for one decision. Without approval keep the old rows and dates.
+On approval log the decision, use the checker's `apply.mjs accept` in the main checkout and ship
+approved changes separately with a line like `D552: Airline name` per airline in the PR body.
+Verify each reference against the log before merging. See the standing rules in the unified brief.

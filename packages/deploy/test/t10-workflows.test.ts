@@ -3135,14 +3135,18 @@ interface StepShape {
   env?: Record<string, unknown>;
 }
 
+const UNIT_IF =
+  "steps.site-changes.outputs.airline != 'true' || (matrix.workspace != 'apps/web' && matrix.workspace != 'packages/checks')";
 const UNIT_TESTS_STEPS: StepShape[] = [
   { uses: "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1" },
+  stepShape(job("ci.yml", "browser-tests").steps?.[1] as Step),
   { uses: "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce" },
   { uses: "oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6" },
   { name: "Install (frozen lockfile, no package scripts)", run: "bun install --frozen-lockfile --ignore-scripts" },
   { name: "Install gitleaks (pinned release, checksum verified)", if: GITLEAKS_LEG, run: LEG_GITLEAKS_RUN },
   {
     name: "Unit and contract tests (15 s per-test timeout)",
+    if: UNIT_IF,
     run: LEG_TESTS,
     env: { WORKSPACE: expr("matrix.workspace") },
   },
@@ -3196,7 +3200,10 @@ const COMMAND_LINES: Record<string, string[]> = {
     'gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" | node -e "$CHECK_LEGS"',
   ],
   "ci.yml dependency-audit": ["bun install --frozen-lockfile --ignore-scripts", "bun audit"],
-  "ci.yml data": [],
+  "ci.yml data": [
+    "node --test tools/airline-lane.test.mjs",
+    'node tools/airline-lane.mjs report HEAD^1 HEAD 2>/dev/null || echo "Airline comparison unavailable"',
+  ],
   "ci.yml secret-scan": [],
   "dependency-audit.yml dependency-audit": ["bun install --frozen-lockfile --ignore-scripts", "bun audit"],
   "deploy-public.yml build": [
@@ -3404,7 +3411,7 @@ describe("T10 CI runs each workspace's unit tests on a runner of its own, under 
     const tests = (unit.steps ?? []).filter((step) => (step.run ?? "").trim() === LEG_TESTS);
     expect(tests).toHaveLength(1);
     expect(tests[0]?.env).toStrictEqual({ WORKSPACE: expr("matrix.workspace") });
-    expect(tests[0]?.if).toBeUndefined();
+    expect(tests[0]?.if).toBe(UNIT_IF);
   });
 
   test("only the packages/checks leg installs gitleaks, before its tests", () => {
@@ -3747,6 +3754,8 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
     expect(browserStep).toBeDefined();
     expect(browserStep).toStrictEqual(lighthouseStep);
     expect(browserStep).toStrictEqual(speedStep);
+    expect(browserStep).toStrictEqual(job("ci.yml", "unit-tests").steps?.[1]);
+    expect(job("ci.yml", "unit-tests").steps?.[0]?.with?.["fetch-depth"]).toBe(2);
     expect(browserStep?.shell).toBe("bash");
     expect(browserStep?.env).toStrictEqual({ EVENT_NAME: expr("github.event_name") });
   });
@@ -3766,6 +3775,10 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
   }
 
   test.each([
+    ["airline", false, { "data/airlines/airlines.json": "x", "docs/changes/note.md": "y" }],
+    ["airline without note", true, { "data/airlines/airlines.json": "x" }],
+    ["ordinary code", true, { "apps/web/src/app.ts": "x" }],
+    ["airline mixed", true, { "data/airlines/airlines.json": "x", "docs/changes/note.md": "y", "docs/a.md": "z" }],
     ["docs only", false, { "docs/deploy.md": "x\n", "docs/changes/note.md": "y\n" }],
     [
       "all seven root docs",
@@ -3789,7 +3802,10 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
   ] as const)("site-changes on a pull_request merge with %s sets needed=%s", (_label, expected, files) => {
     const repo = scratchRepo("cj-t10-docs-only-");
     try {
-      repo.commit({ "README.md": "base\n", "content/note.md": "a synthetic note\n" }, "base");
+      repo.commit(
+        { "data/airlines/airlines.json": "base", "README.md": "base\n", "content/note.md": "a synthetic note\n" },
+        "base",
+      );
       repo.git("checkout", "-q", "-b", "pr");
       repo.commit(files, "pr change");
       repo.git("checkout", "-q", "main");
@@ -3797,11 +3813,29 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
       const result = runSiteChanges(repo.root, "pull_request");
       expect(result.status, result.output).toBe(0);
       expect(result.needed).toBe(String(expected));
+      expect(readFileSync(join(repo.root, ".site-changes-output"), "utf8")).toContain(
+        `airline=${_label === "airline"}`,
+      );
       const scope = {
         cancelled: false,
         needsSucceeded: true,
         context: { "steps.site-changes.outputs.needed": result.needed ?? "" },
       };
+      for (const workspace of [
+        "apps/web",
+        "packages/checks",
+        "packages/pipeline",
+        "packages/schema",
+        "packages/deploy",
+      ]) {
+        const context = {
+          "matrix.workspace": workspace,
+          "steps.site-changes.outputs.airline": String(_label === "airline"),
+        };
+        expect(evaluate(UNIT_IF, { ...scope, context })).toBe(
+          _label !== "airline" || !["apps/web", "packages/checks"].includes(workspace),
+        );
+      }
       for (const name of ["browser-tests", "lighthouse", "speed-check"] as const) {
         for (const step of (job("ci.yml", name).steps ?? []).slice(2)) {
           expect(evaluate(step.if ?? "", scope), `${name} ${step.name ?? step.uses}`).toBe(expected);
