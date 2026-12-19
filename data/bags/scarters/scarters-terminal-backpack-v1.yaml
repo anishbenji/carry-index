@@ -146,18 +146,30 @@ variants:
         quote: It has an easy to slip-on strap at the rear that fits snug over your trolley suitcase handle
 features:
   - id: scarters-terminal-backpack-v1-sling
-    text: The front pocket can be detached and worn as a sling.
+    text: The upper front pocket can be detached and worn as a sling.
     scope: design
-    sources: &both
+    sources:
       - scarters-terminal-backpack-v1-2023
       - scarters-terminal-backpack-v1-2022
-    applies_to: &only
+    applies_to:
       - scarters-terminal-backpack-v1-nylon-1680d
     status: approved
-  - id: scarters-terminal-backpack-v1-usb
-    text: Charge your phone from the external USB port, using a power bank in the pocket inside.
+claims:
+  - id: scarters-terminal-backpack-v1-power-bank
+    kind: pro
+    text: Connect a power bank to the cable inside and charge your phone from the external USB port.
+    voice: reviewers
+    support: two reviews
     scope: design
-    sources: *both
-    applies_to: *only
+    basis: review
+    sources:
+      - psych0hans-video-scarters-terminal
+      - unbox-queen-video-scarters-terminal
+    observed_on:
+      - scarters-terminal-backpack-v1-nylon-1680d
+    source_notes:
+      - source: psych0hans-video-scarters-terminal
+        about: same build; at 2:44 says a power bank goes in an inside compartment and connects to the USB port; does not say how the bag was obtained
+      - source: unbox-queen-video-scarters-terminal
+        about: same build; at 3:08 shows the cable inside and the USB port at the side; in Hindi; affiliate links
     status: approved
-claims: []
