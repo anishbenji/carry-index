@@ -526,7 +526,7 @@ function ComparisonTable(props: {
           {count && (
             <span class="version-count">
               {" "}
-              1 of {count} versions{named ? ` · ${s.versions[0].shortName ?? s.versions[0].name}` : ""}
+              1 of {count} versions{named ? ` · ${versionName(s.versions[0])}` : ""}
             </span>
           )}
           <Show when={s.count > 1}>
