@@ -146,7 +146,7 @@ variants:
         quote: It has an easy to slip-on strap at the rear that fits snug over your trolley suitcase handle
 features:
   - id: scarters-terminal-backpack-v1-sling
-    text: The front pocket comes off and becomes a waist sling.
+    text: The sling on the front comes off to wear at your waist.
     scope: design
     sources: &both
       - scarters-terminal-backpack-v1-2023
@@ -155,7 +155,7 @@ features:
       - scarters-terminal-backpack-v1-nylon-1680d
     status: approved
   - id: scarters-terminal-backpack-v1-usb
-    text: Run a cable from the outside USB port to your phone in the side pocket while your power bank stays inside.
+    text: Charge your phone from the USB port on the outside, with a holder for your power bank inside.
     scope: design
     sources: *both
     applies_to: *only
