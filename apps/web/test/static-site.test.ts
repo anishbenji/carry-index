@@ -342,6 +342,29 @@ it("keeps both new names and the catalogue when two backpacks join the same weig
   ]);
 });
 
+it("keeps all names when a range of weights joins a crowded row", () => {
+  const { backpacks } = sharedSheet(realCatalogue());
+  const [base] = backpacks;
+  const build = base?.builds[0];
+  if (!base || !build) throw new Error("Missing backpack fixture");
+  const builds = [1300, 1350, 1420].map((weightGrams) => ({
+    ...build,
+    slug: `sample-${weightGrams}`,
+    capacityLitres: 22,
+    weightGrams,
+  }));
+  checkChartLabels([
+    ...backpacks,
+    { ...base, slug: "sample-pack", name: "Sample City Backpack", builds },
+    {
+      ...base,
+      slug: "example-pack",
+      name: "Example Carry Bag",
+      builds: [{ ...build, slug: "example-version", capacityLitres: 26.6, weightGrams: 1300 }],
+    },
+  ]);
+});
+
 it.each([79, 0])("keeps 48 clustered names clear and connected with a weight step of %i g", (step) => {
   const [base] = sharedSheet(realCatalogue()).backpacks;
   const build = base?.builds[0];

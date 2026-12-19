@@ -587,6 +587,8 @@ function leadersTouch(a: Segment, b: Segment) {
   );
 }
 
+type LabelSearch = { reach: number; passes: number; step?: 6 | 7 };
+
 /** Reserve the wider names first, with a stable tie break independent of listing order.
  * Both sets of ray captions need clearance because changing units never moves the bags. */
 export function placeNames(
@@ -594,7 +596,7 @@ export function placeNames(
   dots: readonly (Dot & { c?: PublicModel["buildClass"] })[],
   bars: readonly RangeBar[],
   { slots, height }: Pick<ChartGeometry, "slots" | "height">,
-  search: { reach: number; passes: number } = CROWDED.usual,
+  search: LabelSearch = CROWDED.usual,
 ) {
   const { width, left, right, top, bottom } = CHART_SIZE;
   const captions = slots.flatMap((s) => [s.metric, s.imperial].flatMap((r) => (r ? [captionBox(r)] : [])));
@@ -652,6 +654,7 @@ export function placeNames(
           nearby,
           outward ? names.length : 0,
           crowded ? search.reach : 72,
+          crowded ? search.step : undefined,
         )) {
           const inset = anchor === "middle" ? w / 2 : anchor === "start" ? 3 : w - 3;
           const box = { x: round1(x - inset), y: round1(y - 15), w, h: 21 };
@@ -760,8 +763,14 @@ const CROWDED = {
 
 const PLOT_CENTRE = (CHART_SIZE.left + CHART_SIZE.width - CHART_SIZE.right) / 2;
 
-/** Try either side, diagonals and directly above/below, expanding outwards in six-unit steps. */
-function* candidates(dot: Dot, nearby: number, outwardRows: number, reach: number): Generator<Omit<LabelSpec, "text">> {
+/** Try either side, diagonals and directly above/below, expanding outwards. */
+function* candidates(
+  dot: Dot,
+  nearby: number,
+  outwardRows: number,
+  reach: number,
+  step = 6,
+): Generator<Omit<LabelSpec, "text">> {
   const offsets = (dy: number) => (dy === 0 ? [0] : [-dy, dy]);
   if (nearby > 3) {
     // Fan out from overlapping dots. Leave a gutter wide enough for the outer lines to clear the inner names.
@@ -775,11 +784,11 @@ function* candidates(dot: Dot, nearby: number, outwardRows: number, reach: numbe
       }
     }
   }
-  for (let radius = 0; radius <= reach; radius += 6) {
+  for (let radius = 0; radius <= reach; radius += step) {
     if (radius >= 24) {
       for (const dy of [-radius, radius]) yield { x: dot.x, y: round1(dot.y + 4 + dy), anchor: "middle" };
     }
-    for (let offset = 0; offset <= radius; offset += 6) {
+    for (let offset = 0; offset <= radius; offset += step) {
       for (const dy of offsets(offset)) {
         const y = round1(dot.y + 4 + dy);
         const dx = 13 + radius - offset;
@@ -829,7 +838,7 @@ export function chartLayout(
       return { ...bar, model: model.slug, v, c: model.buildClass };
     });
   });
-  const layout = (dots: typeof marks, search?: { reach: number; passes: number }, useChartWidths = false) => {
+  const layout = (dots: typeof marks, search?: LabelSearch, useChartWidths = false) => {
     const names = models.map((model) => {
       // A model's first dot is its main one, where it now sits.
       const { x, y, r } = dots.find((dot) => dot.model === model.slug) as Dot;
@@ -858,5 +867,11 @@ export function chartLayout(
   // Only after the established layouts fail, reclaim the space reserved for words the chart omits.
   // This also gives a different set of names first choice of positions.
   const compact = layout(split.dots, CROWDED.last, true);
-  return compact.labels.length || original === split ? compact : layout(marks, CROWDED.last, true);
+  if (compact.labels.length) return compact;
+  const unsplit = original === split ? compact : layout(marks, CROWDED.last, true);
+  if (unsplit.labels.length) return unsplit;
+  // A different stride lets the last pass try gaps between bars missed by the six-unit grid.
+  const search: LabelSearch = { ...CROWDED.last, step: 7 };
+  const spaced = layout(marks, search);
+  return spaced.labels.length ? spaced : layout(split.dots, search, true);
 }
