@@ -76,7 +76,10 @@ it("targets four quick arrows ahead, announces only on settling, and jumps Home/
   Object.defineProperty(strip, "clientWidth", { value: 100 });
   const key = (key: string) =>
     dialog.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
-  for (let i = 0; i < 4; i++) key("ArrowRight");
+  key("ArrowRight");
+  // The jump that opened the viewer ends its scroll after the first press.
+  strip.dispatchEvent(new Event("scrollend"));
+  for (let i = 0; i < 3; i++) key("ArrowRight");
   expect(scroll.mock.contexts.at(-1)).toBe(strip.children[4]);
   strip.scrollLeft = 200;
   strip.dispatchEvent(new Event("scroll"));

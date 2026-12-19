@@ -23,6 +23,8 @@ export function initViewer(doc: Document, loadStyle?: (signal: AbortSignal) => P
     // Closing sends the strip to its start, which is not the last photo viewed.
     if (!dialog?.open) return;
     const i = Math.max(0, Math.min(links.length - 1, Math.round(strip.scrollLeft / (strip.clientWidth || 1))));
+    // The opening jump ends its scroll too, possibly after an arrow press that must not be lost.
+    if (i === at) return;
     target = i;
     activate(i);
   };
