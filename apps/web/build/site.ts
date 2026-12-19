@@ -41,6 +41,31 @@ const ALLOWED_SCRIPT_SRC = /^\/assets\/[a-z0-9_-]+-[A-Za-z0-9_-]{8}\.js$/;
 /** The site's one font file (ADR-0050): a hashed same-origin WOFF2 under `/assets/`, so the immutable cache rule applies. */
 const ALLOWED_FONT_HREF = /^\/assets\/[a-z0-9_-]+-[A-Za-z0-9_-]{8}\.woff2$/;
 
+// Only the comparison renderer may add inert content. Reduce its single-version cells to a fixed row shape.
+export function validVersionRows(body: string): boolean {
+  const rest = body.replace(
+    /<\/table><template data-vrows(?:="")?><table><tbody>(.*?)<\/tbody><\/table><\/template>/s,
+    (whole, rows: string) => {
+      // Solid's DOM renderer leaves empty text boundaries and writes static attributes first.
+      let cells = rows
+        .replaceAll("<!---->", "")
+        .replace(/<tr (data-c="[\d.,[\]]+") (data-model="[a-z0-9-]+" data-version="[a-z0-9-]+")>/g, "<tr $2 $1>");
+      // A deciding-grams note sits inside the imperial wrapper inside the figure.
+      for (let depth = 0; depth < 3; depth++) {
+        cells = cells.replace(
+          /<span(?: (?:class|aria-hidden|data-unit|data-i|data-mark-values|data-deciding-grams|data-mark-text)="[^"<]*")+>(?:[^<]|<>)*<\/span>/g,
+          "<>",
+        );
+      }
+      const header =
+        /<tr data-model="([a-z0-9-]+)" data-version="[a-z0-9-]+" data-c="[\d.,[\]]+"><th scope="row" class="sticky" data-sort-value="[^"<]*"><a href="\/bags\/\1">[^<]*<\/a><><\/th>/;
+      const cell = /<td(?: class="num(?: price-cell)?")?(?: data-sort-value(?:="[^"<]*")?)?>(?:[^<]|<>)*<\/td>/;
+      return new RegExp(`^(?:${header.source}(?:${cell.source}){9}</tr>)+$`).test(cells) ? "" : whole;
+    },
+  );
+  return !/<template\b/i.test(rest);
+}
+
 /** The larger of a text's Brotli 4 and gzip 8 sizes: what the edge may send. */
 export function edgeBytes(text: string): number {
   const brotli = brotliCompressSync(text, { params: { [constants.BROTLI_PARAM_QUALITY]: 4 } }).length;
@@ -790,9 +815,7 @@ export function assembleSite(options: {
         ? `<template><script type="module" src="${lateSrc}"></script></template>`
         : "";
     const documentOf = (body: string) => {
-      // The controls insert a page's template, so none but the build's own may be there.
-      if (/<template\b/i.test(body.replace(late, "")))
-        throw new Error(`${spec.file}: a page's body holds a <template>`);
+      if (!validVersionRows(body.replace(late, ""))) throw new Error(`${spec.file}: a page's body holds a <template>`);
       const docOptions: Parameters<typeof documentHtml>[0] = {
         ...spec,
         body: spec.page.kind === "content" && spec.page.content.kind === "article" ? compactNoteBody(body) : body,

@@ -1,7 +1,10 @@
 import type { PublicBuild, PublicModel } from "@cj/schema";
 import { render } from "@solidjs/web";
 import { expect, it } from "vitest";
+import { validVersionRows } from "../build/site.ts";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
+import { applyUnits, initBagControls } from "../src/scripts/controls-dom.ts";
+import type { ComparisonTable } from "../src/scripts/listing-dom.ts";
 import { initListing } from "../src/scripts/listing-dom.ts";
 import { CATALOGUE } from "./fixtures.ts";
 import { openPanel } from "./pack-panel.ts";
@@ -179,4 +182,124 @@ it("returns to the starting order on tied fabric keys after a different sort", (
     expect(slugs(".cards > li")).toEqual([first.slug, other.slug, third.slug]);
     expect(slugs("#table tbody tr")).toEqual([first.slug, other.slug, third.slug]);
   });
+});
+
+it("uses the latest pick on late mount, keeps the live row and restores ranges on clear", () => {
+  const light = version("light", 400, 0.88, { gramsPerLitre: 13.3 });
+  const heavy = version("heavy", 700, 1.54, { gramsPerLitre: 23.3, listPrice: null });
+  listing(
+    [
+      { ...base, builds: [heavy, light] },
+      { ...single, builds: [version("middle", 600, 1.32)] },
+    ],
+    (doc) => {
+      const table = doc.querySelector("#table table") as ComparisonTable;
+      const row = table.querySelector(`tr[data-model="${base.slug}"]`) as HTMLTableRowElement;
+      const original = row.firstElementChild;
+      const pick = (slug?: string) => {
+        if (slug) table.versionPicks = new Map([[base.slug, slug]]);
+        else delete table.versionPicks;
+        table.toggleAttribute("data-mark-filtered", !!slug);
+        table.dispatchEvent(new Event("comparison-filter"));
+      };
+      doc.documentElement.dataset.units = "imperial";
+      pick("heavy");
+      initListing(doc);
+      expect(text(row.querySelector(".version-count"))).toBe("1 of 2 versions");
+      expect(text(row.querySelector('[data-unit="g"]'))).toBe("1.54 lb");
+      expect(row.children[5]?.getAttribute("data-sort-value")).toBe("");
+      expect(table.querySelector("tbody tr:last-child")).toBe(row);
+      expect(row.querySelector(".worst")).toBeTruthy();
+      pick("light");
+      expect(table.querySelector("tbody tr")).toBe(row);
+      pick();
+      expect(row.firstElementChild).toBe(original);
+      expect(text(original)).toContain("2 versions");
+      doc.documentElement.dataset.units = "metric";
+      pick("heavy");
+      expect(text(row.querySelector('[data-unit="g"]'))).toBe("700 g");
+      expect(text(doc.querySelector("[data-table-status]"))).toBe("");
+    },
+  );
+});
+
+it("admits only one inert table of version rows with safe cells and bag links", () => {
+  const row =
+    '<tr data-model="bag" data-version="a" data-c="[[[720]],[28.8],[]]"><th scope="row" class="sticky" data-sort-value="Bag"><a href="/bags/bag">Bag</a><span class="version-count">1 of 2 versions</span></th>';
+  const html = `</table><template data-vrows><table><tbody>${row}${"<td>value</td>".repeat(9)}</tr></tbody></table></template>`;
+  expect(validVersionRows(html)).toBe(true);
+  for (const bad of [
+    html + html,
+    html.replace("data-vrows", "other"),
+    html.replace("/bags/bag", "javascript:alert(1)"),
+    html.replace("<td>", "<td onclick>"),
+    html.replace("<td>value</td>", ""),
+    ...["<script></script>", "<iframe></iframe>", '<span onload="alert(1)"></span>', "<img src=x>"].map((tag) =>
+      html.replace(">value<", `>${tag}<`),
+    ),
+  ]) {
+    expect(validVersionRows(bad)).toBe(false);
+  }
+});
+
+it.each(["imperial", "metric"] as const)(
+  "syncs parked Daybreaker figures starting in %s and keeps templates inert",
+  (initial) => {
+    const builds = ["one", "two"].map((slug) => version(slug, 720, 1.59, { capacityLitres: 25, gramsPerLitre: 28.8 }));
+    listing([{ ...base, name: "Daybreaker 2", builds }], (doc) => {
+      initBagControls(doc, { storage: null });
+      expect(doc.querySelectorAll("#table table")).toHaveLength(1);
+      const table = doc.querySelector("#table table") as ComparisonTable;
+      const pick = () => {
+        if (table.versionPicks) delete table.versionPicks;
+        else table.versionPicks = new Map([[base.slug, "two"]]);
+        table.toggleAttribute("data-mark-filtered", !!table.versionPicks);
+        table.dispatchEvent(new Event("comparison-filter"));
+      };
+      const weight = () => text(table.querySelector('[data-unit="g"]'));
+      applyUnits(doc, initial);
+      pick();
+      pick();
+      initListing(doc);
+      expect(text(table.querySelector(".version-count"))).toBe("2 versions");
+      pick();
+      expect(text(table.querySelector(".version-count"))).toContain("two");
+      expect(weight()).toBe(initial === "metric" ? "720 g" : "1.59 lb");
+      applyUnits(doc, initial === "metric" ? "imperial" : "metric");
+      pick();
+      expect(weight()).toBe(initial === "metric" ? "1.59 lb" : "720 g");
+      pick();
+      expect(weight()).toBe(initial === "metric" ? "1.59 lb" : "720 g");
+    });
+  },
+);
+
+it("retains the rate sort and link focus, reverses its imperial arrow and restores maxima", () => {
+  const light = version("light", 400, 0.88, { gramsPerLitre: 13.3 });
+  const heavy = version("heavy", 700, 1.54, { gramsPerLitre: 23.3 });
+  listing(
+    [
+      { ...base, builds: [light, heavy] },
+      { ...single, builds: [version("middle", 600, 1.32)] },
+    ],
+    (doc) => {
+      const table = doc.querySelector("#table table") as ComparisonTable;
+      const header = table.querySelector('th[data-sort-key="gpl"]') as HTMLElement;
+      const row = table.querySelector(`tr[data-model="${base.slug}"]`) as HTMLTableRowElement;
+      initListing(doc);
+      header.click();
+      header.click();
+      row.querySelector("a")?.focus();
+      applyUnits(doc, "imperial");
+      table.versionPicks = new Map([[base.slug, "light"]]);
+      table.dispatchEvent(new Event("comparison-filter"));
+      expect(header.getAttribute("aria-sort")).toBe("ascending");
+      expect(text(doc.querySelector("[data-table-status]"))).toBe("Litres per pound, lowest first.");
+      expect(table.querySelector("tbody tr:last-child")).toBe(row);
+      expect(doc.activeElement).toBe(row.querySelector("a"));
+      delete table.versionPicks;
+      table.dispatchEvent(new Event("comparison-filter"));
+      expect(table.querySelector("tbody tr")).toBe(row);
+    },
+  );
 });

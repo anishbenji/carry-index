@@ -136,7 +136,7 @@ export function BackpacksPage(props: {
           cheapest.
         </p>
       </div>
-      <Comparison models={models} caption={`${name} side by side`} backpacks />
+      <Comparison models={models} caption={`${name} side by side`} inline={!props.fallback} backpacks />
     </section>
   );
   if (props.fallback && !numbered) {

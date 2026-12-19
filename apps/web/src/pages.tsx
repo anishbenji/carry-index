@@ -434,7 +434,12 @@ function laptopRange(figures: readonly { value: number | null }[]): [number, num
   return sizes.length ? [Math.min(...sizes), Math.max(...sizes)] : null;
 }
 
-function ComparisonTable(props: { models: readonly PublicModel[]; caption: string; backpacks?: boolean }) {
+function ComparisonTable(props: {
+  models: readonly PublicModel[];
+  caption: string;
+  backpacks?: boolean;
+  inline?: boolean;
+}) {
   const rows = props.models.map((model) => ({ model, figures: comparisonRow(modelSummary(model)) }));
   const stats = comparisonExtrema(rows.map(({ figures }) => figures));
   const currencies = [...new Set(rows.flatMap(({ figures: [, , prices] }) => prices.map(([, currency]) => currency)))];
@@ -450,138 +455,180 @@ function ComparisonTable(props: { models: readonly PublicModel[]; caption: strin
       else if (seen !== pounds) possibleTies.add(grams);
     }
   }
-  return (
-    <table data-sortable="">
-      <caption id={TABLE_CAPTION_ID} class="sr-only">
-        {props.caption}
-      </caption>
-      <thead>
-        <tr>
-          <SortHead sortKey="name" sticky content={() => "Model"} />
-          <SortHead sortKey="fabric" content={() => "Fabric"} />
-          <SortHead sortKey="capacity" num content={() => "Volume"} />
-          {/* The table is built lightest first. */}
-          <SortHead sortKey="weight" sorted num content={() => "Weight"} />
-          <SortHead
-            sortKey="gpl"
-            label="Grams per litre"
-            imperialLabel="Litres per pound"
-            inverse
-            num
-            content={() => (
+  const variants = props.inline
+    ? props.models.flatMap((model) => {
+        if (model.builds.length < 2) return [];
+        const versions = model.builds.map((build) => ({ ...model, builds: [build] }));
+        const columns = versions.map((v) => {
+          const b = modelSummary(v).versions[0];
+          return JSON.stringify([
+            cardKeys(v).fabricSort,
+            b.capacityLitres,
+            b.weightGrams,
+            b.imperialWeight.pounds,
+            b.gramsPerLitre,
+            b.listPrice?.amount,
+            b.listPrice?.currency,
+            b.laptopInches,
+            openingFact(b).text,
+          ]);
+        });
+        return versions.map((version, i) => ({
+          model: version,
+          figures: comparisonRow(modelSummary(version)),
+          count: versions.length,
+          named: columns.some((value, j) => i !== j && value === columns[i]),
+        }));
+      })
+    : [];
+  const row = ({ model, figures, count, named }: (typeof rows)[number] & { count?: number; named?: boolean }) => {
+    const [weights, rate, prices] = figures;
+    const s = modelSummary(model);
+    const keys = cardKeys(model);
+    const maker = makerLine(model);
+    const labels = s.openings.map(({ value, versions }) => {
+      const facts = versions.map(openingFact);
+      return {
+        value,
+        unverified: value !== null && facts.some((fact) => !fact.sources.length && !fact.ours),
+        ours: facts.some((fact) => fact.ours),
+      };
+    });
+    const openings = labels.flatMap(({ value }) => value ?? []).sort((a, b) => compareSortValues(a, b, "asc"));
+    const firstOpening = openings[0];
+    const plainOpening =
+      labels.length === 1 && firstOpening !== undefined && !labels[0]?.unverified && !labels[0]?.ours;
+    const openingKeys = firstOpening === undefined ? null : ([firstOpening, openings.at(-1) ?? firstOpening] as const);
+    const compact = props.backpacks === true && !count;
+    const compareData = JSON.stringify([
+      weights.map(([grams, pounds]) => (possibleTies.has(grams) ? [grams, pounds] : [grams])),
+      rate[0] === rate[1] ? [rate[0]] : rate,
+      prices.map(([amount, currency]) => {
+        const idx = currencies.indexOf(currency);
+        return idx === 0 ? [amount] : [amount, idx];
+      }),
+    ]);
+    const capText =
+      keys.capacity[0] === keys.capacity[1]
+        ? formatCapacity(keys.capacity[0])
+        : formatRange(formatCapacity(keys.capacity[0]), formatCapacity(keys.capacity[1]));
+    return (
+      <tr
+        data-model={model.slug}
+        data-version={count ? s.versions[0].slug : undefined}
+        data-c={compareData}
+        data-maker={props.backpacks ? undefined : keys.maker}
+        data-collab={props.backpacks ? undefined : keys.collab}
+        data-class={props.backpacks ? undefined : keys.buildClass}
+      >
+        <th scope="row" class="sticky" data-sort-value={count || s.count > 1 ? model.name : undefined}>
+          <a href={bagPath(model.slug)}>{model.name}</a>
+          {count && (
+            <span class="version-count">
+              {" "}
+              1 of {count} versions{named ? ` · ${s.versions[0].shortName ?? s.versions[0].name}` : ""}
+            </span>
+          )}
+          <Show when={s.count > 1}>
+            <span class="version-count"> {s.count} versions</span>
+          </Show>
+        </th>
+        <td>{keys.fabricSort}</td>
+        <td class="num" {...(compact ? {} : sortRange(keys.capacity))}>
+          {compact ? capText : <VolumeSpread range={keys.capacity} />}
+        </td>
+        <td class="num" {...(compact ? {} : sortRange(keys.weight))}>
+          <WeightFigures weights={weights} global={stats} possibleTies={possibleTies} />
+        </td>
+        <td class="num" {...(compact ? {} : sortRange(keys.gramsPerLitre))}>
+          <RateFigures range={rate} global={stats.rate} />
+        </td>
+        <td class="num price-cell" {...sortRange(keys.price)}>
+          <Show
+            when={s.versions[0]?.discontinued}
+            fallback={<PriceFigures prices={prices} priced={s.priced} count={s.count} global={stats.price} />}
+          >
+            Discontinued
+          </Show>
+        </td>
+        <td data-sort-value={keys.maker === maker ? undefined : keys.maker}>{maker}</td>
+        <td>{CLASS_NAMES[model.buildClass]}</td>
+        <td class="num" {...(compact ? {} : sortRange(laptopRange(s.laptops)))}>
+          <For each={s.laptops}>
+            {({ value, versions }, i) => (
               <>
-                <span class="u-m">g/L</span>
-                <span class="u-i">L/lb</span>
+                {i() === 0 ? "" : " / "}
+                {value === null ? "–" : formatLaptop(value)}
+                <Unverified when={value !== null && versions.some((v) => v.laptopSource === null)} />
               </>
             )}
-          />
-          {/* Amounts in different currencies do not compare, so Price sorts only when they share one. */}
-          <SortHead sortKey={stats.price ? "price" : undefined} num content={() => "Price"} />
-          <SortHead sortKey="maker" content={() => "Maker"} />
-          <SortHead sortKey="class" content={() => "Class"} />
-          <SortHead sortKey="laptop" num content={() => "Laptop"} />
-          <SortHead sortKey="opening" content={() => "Opening"} />
-        </tr>
-      </thead>
-      <tbody>
-        <For each={rows}>
-          {({ model, figures }) => {
-            const [weights, rate, prices] = figures;
-            const s = modelSummary(model);
-            const keys = cardKeys(model);
-            const maker = makerLine(model);
-            const labels = s.openings.map(({ value, versions }) => {
-              const facts = versions.map(openingFact);
-              return {
-                value,
-                unverified: value !== null && facts.some((fact) => !fact.sources.length && !fact.ours),
-                ours: facts.some((fact) => fact.ours),
-              };
-            });
-            const openings = labels.flatMap(({ value }) => value ?? []).sort((a, b) => compareSortValues(a, b, "asc"));
-            const firstOpening = openings[0];
-            const plainOpening =
-              labels.length === 1 && firstOpening !== undefined && !labels[0]?.unverified && !labels[0]?.ours;
-            const openingKeys =
-              firstOpening === undefined ? null : ([firstOpening, openings.at(-1) ?? firstOpening] as const);
-            const compact = props.backpacks === true;
-            const compareData = JSON.stringify([
-              weights.map(([grams, pounds]) => (possibleTies.has(grams) ? [grams, pounds] : [grams])),
-              rate[0] === rate[1] ? [rate[0]] : rate,
-              prices.map(([amount, currency]) => {
-                const idx = currencies.indexOf(currency);
-                return idx === 0 ? [amount] : [amount, idx];
-              }),
-            ]);
-            const capText =
-              keys.capacity[0] === keys.capacity[1]
-                ? formatCapacity(keys.capacity[0])
-                : formatRange(formatCapacity(keys.capacity[0]), formatCapacity(keys.capacity[1]));
-            return (
-              <tr
-                data-model={model.slug}
-                data-c={compareData}
-                data-maker={compact ? undefined : keys.maker}
-                data-collab={compact ? undefined : keys.collab}
-                data-class={compact ? undefined : keys.buildClass}
-              >
-                <th scope="row" class="sticky" data-sort-value={s.count > 1 ? model.name : undefined}>
-                  <a href={bagPath(model.slug)}>{model.name}</a>
-                  <Show when={s.count > 1}>
-                    <span class="version-count"> {s.count} versions</span>
-                  </Show>
-                </th>
-                <td>{keys.fabricSort}</td>
-                <td class="num" {...(compact ? {} : sortRange(keys.capacity))}>
-                  {compact ? capText : <VolumeSpread range={keys.capacity} />}
-                </td>
-                <td class="num" {...(compact ? {} : sortRange(keys.weight))}>
-                  <WeightFigures weights={weights} global={stats} possibleTies={possibleTies} />
-                </td>
-                <td class="num" {...(compact ? {} : sortRange(keys.gramsPerLitre))}>
-                  <RateFigures range={rate} global={stats.rate} />
-                </td>
-                <td class="num price-cell" {...sortRange(keys.price)}>
-                  <Show
-                    when={s.versions[0]?.discontinued}
-                    fallback={<PriceFigures prices={prices} priced={s.priced} count={s.count} global={stats.price} />}
-                  >
-                    Discontinued
-                  </Show>
-                </td>
-                <td data-sort-value={keys.maker === maker ? undefined : keys.maker}>{maker}</td>
-                <td>{CLASS_NAMES[model.buildClass]}</td>
-                <td class="num" {...(compact ? {} : sortRange(laptopRange(s.laptops)))}>
-                  <For each={s.laptops}>
-                    {({ value, versions }, i) => (
-                      <>
-                        {i() === 0 ? "" : " / "}
-                        {value === null ? "–" : formatLaptop(value)}
-                        <Unverified when={value !== null && versions.some((v) => v.laptopSource === null)} />
-                      </>
-                    )}
-                  </For>
-                </td>
-                <td {...(plainOpening ? {} : sortRange(openingKeys))}>
-                  <For each={labels}>
-                    {({ value, unverified, ours }, i) => (
-                      <>
-                        {i() === 0 ? "" : " / "}
-                        {value ?? "–"}
-                        <Unverified when={unverified} />
-                        <Show when={ours}>
-                          <span class="sub"> our assessment</span>
-                        </Show>
-                      </>
-                    )}
-                  </For>
-                </td>
-              </tr>
-            );
-          }}
-        </For>
-      </tbody>
-    </table>
+          </For>
+        </td>
+        <td {...(plainOpening ? {} : sortRange(openingKeys))}>
+          <For each={labels}>
+            {({ value, unverified, ours }, i) => (
+              <>
+                {i() === 0 ? "" : " / "}
+                {value ?? "–"}
+                <Unverified when={unverified} />
+                <Show when={ours}>
+                  <span class="sub"> our assessment</span>
+                </Show>
+              </>
+            )}
+          </For>
+        </td>
+      </tr>
+    );
+  };
+  return (
+    <>
+      <table data-sortable="">
+        <caption id={TABLE_CAPTION_ID} class="sr-only">
+          {props.caption}
+        </caption>
+        <thead>
+          <tr>
+            <SortHead sortKey="name" sticky content={() => "Model"} />
+            <SortHead sortKey="fabric" content={() => "Fabric"} />
+            <SortHead sortKey="capacity" num content={() => "Volume"} />
+            {/* The table is built lightest first. */}
+            <SortHead sortKey="weight" sorted num content={() => "Weight"} />
+            <SortHead
+              sortKey="gpl"
+              label="Grams per litre"
+              imperialLabel="Litres per pound"
+              inverse
+              num
+              content={() => (
+                <>
+                  <span class="u-m">g/L</span>
+                  <span class="u-i">L/lb</span>
+                </>
+              )}
+            />
+            {/* Amounts in different currencies do not compare, so Price sorts only when they share one. */}
+            <SortHead sortKey={stats.price ? "price" : undefined} num content={() => "Price"} />
+            <SortHead sortKey="maker" content={() => "Maker"} />
+            <SortHead sortKey="class" content={() => "Class"} />
+            <SortHead sortKey="laptop" num content={() => "Laptop"} />
+            <SortHead sortKey="opening" content={() => "Opening"} />
+          </tr>
+        </thead>
+        <tbody>
+          <For each={rows}>{row}</For>
+        </tbody>
+      </table>
+      {variants.length > 0 && (
+        <template data-vrows="">
+          <table>
+            <tbody>
+              <For each={variants}>{row}</For>
+            </tbody>
+          </table>
+        </template>
+      )}
+    </>
   );
 }
 

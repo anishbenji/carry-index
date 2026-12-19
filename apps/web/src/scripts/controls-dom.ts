@@ -692,7 +692,7 @@ function mountBagControls(doc: Document, options: ControlsOptions): (Window & ty
     if ((event as PageTransitionEvent).persisted) syncFromStorage();
   });
   // The page's own script, if it has one (`assembleSite` in build/site.ts, e.g. `/bags`).
-  for (const late of doc.querySelectorAll("template")) late.after(late.content);
+  for (const late of doc.querySelectorAll("template")) if (!late.attributes.length) late.after(late.content);
   return view;
 }
 
