@@ -1153,3 +1153,8 @@ th[aria-sort="descending"] .sort-ind::after {
     contain-intrinsic-block-size: auto 1131px;
   }
 }
+/* Until the drawings are ready, the last card is skipped too. A reserve shorter than that card would push the chart and
+   fabric notes down as it is drawn, so it is taller than any card; one that is too tall moves nothing on screen. */
+#packs .card:nth-last-child(1 of :not([hidden])) {
+  contain-intrinsic-block-size: auto 3000px;
+}

@@ -1632,7 +1632,14 @@
   },
   {
     "file": "page-in-pieces.spec.ts",
-    "title": "the fabric cards painted while the rest of the grid arrives stay in place",
+    "title": "at 700 px the fabric cards painted while the rest of the grid arrives stay in place",
+    "tag": "once",
+    "reason": "Sets a 700 × 1150 viewport, where the last bag card differs most from its reserved height. The colour scheme changes no heights.",
+    "proof": "Run 19 Dec 2026 on 24071157 (no separate reserve for the last card): drawing the last card moves the chart and the fabric notes, a layout shift of 0.126, failing desktop-light."
+  },
+  {
+    "file": "page-in-pieces.spec.ts",
+    "title": "at 1280 px the fabric cards painted while the rest of the grid arrives stay in place",
     "tag": "once",
     "reason": "Sets a 1280 × 1150 desktop viewport, where the fabric grid has three columns and its cards are in view. The colour scheme changes no columns.",
     "proof": "Run 17 Dec 2026 on da684d5e (a wrapping flex row): the third card's arrival moves the second card left, a layout shift of 0.029, failing desktop-light."

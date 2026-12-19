@@ -713,8 +713,9 @@ reserved card height is the mean card’s, including its pitch, so the compariso
 its place as they are drawn; the tallest card's would push it thousands of pixels down. The heights are measured in Archivo: in
 the system font text wraps differently, so a measurement must wait for the font. The card reserves measured at 320,
 360, 700 and 900 px average the metric and imperial means: 2043, 1947, 1608 and 1398 px. At 1100 px, they are
-1150 px in metric and 1131 px in imperial. The last card is always laid out, so a
-jump to the table lands on its heading whatever that card's height. In `@media print`, all three revert to `content-visibility:
+1150 px in metric and 1131 px in imperial. The last card is laid out as soon
+as the drawings are ready, so a jump to the table lands on its heading whatever that card's height. Until then it
+reserves 3000 px, more than any card, so drawing it never pushes the chart and fabric notes down. In `@media print`, all three revert to `content-visibility:
 visible` and `overflow: visible` so every card prints in full.
 
 A reload, or Back without the back/forward cache, forgets the heights of the skipped cards, so the browser's scroll
