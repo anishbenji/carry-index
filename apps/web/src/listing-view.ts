@@ -399,7 +399,7 @@ export const FAMILIES: readonly {
   {
     name: "Canvas",
     ...noteLink("canvas", "#p400"),
-    text: "The waxed canvas packs use Halley Stevensons P400, a cotton cloth with a wax dressing. CTactical uses P400 Alchemy. EVERGOODS uses P400 Wax C4X, and describes its wax as harder and more crystalline than the wax usually used on clothing.",
+    text: "EVERGOODS worked with the Scottish mill Halley Stevensons on P400 Wax C4X, a waxed cotton. It describes the wax as harder and more crystalline than the wax usually used on clothing.",
     fabric: "canvas",
     styles: [],
     families: ["canvas"],
