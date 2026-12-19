@@ -829,14 +829,18 @@ export function chartLayout(
       return { ...bar, model: model.slug, v, c: model.buildClass };
     });
   });
-  const layout = (dots: typeof marks, search?: { reach: number; passes: number }) => {
+  const layout = (dots: typeof marks, search?: { reach: number; passes: number }, useChartWidths = false) => {
     const names = models.map((model) => {
       // A model's first dot is its main one, where it now sits.
       const { x, y, r } = dots.find((dot) => dot.model === model.slug) as Dot;
       // Place by the full name's width, then draw the shorter chart name at the same anchor. Placing by the
       // short widths changes the search order and left /backpacks with 0 of 32 names. Until the chart rework (D416).
       const text = chartName(model);
-      return { model: model.slug, text: text.length < model.name.length ? model.name : text, dot: { x, y, r } };
+      return {
+        model: model.slug,
+        text: !useChartWidths && text.length < model.name.length ? model.name : text,
+        dot: { x, y, r },
+      };
     });
     const labels = placeNames(names, dots, bars, g, search) ?? [];
     for (const label of labels) label.text = CHART_NAMES.get(label.model) ?? label.text;
@@ -849,5 +853,10 @@ export function chartLayout(
   if (original.labels.length) return original;
   // One more bag in a crowded band can use up the usual search, which then shows no names at all. Only then look
   // longer and farther out, so a chart the usual search can place keeps its layout.
-  return layout(marks, CROWDED.last);
+  const extended = layout(marks, CROWDED.last);
+  if (extended.labels.length || !models.some((m) => chartName(m).length < m.name.length)) return extended;
+  // Only after the established layouts fail, reclaim the space reserved for words the chart omits.
+  // This also gives a different set of names first choice of positions.
+  const compact = layout(split.dots, CROWDED.last, true);
+  return compact.labels.length || original === split ? compact : layout(marks, CROWDED.last, true);
 }
