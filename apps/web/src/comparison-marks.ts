@@ -1,3 +1,4 @@
+import type { PublicBuild } from "@cj/schema";
 import { formatGrams, NNBSP } from "./format.ts";
 import { formatImperial } from "./scripts/units.ts";
 
@@ -10,7 +11,12 @@ export const WEIGHT_UNVERIFIED = 4;
 
 type Weight = readonly [grams: number, pounds: number, imperial: string, flags?: number];
 type Weights = readonly [Weight, ...Weight[]];
-type Price = readonly [amount: number, currency: string, unverified?: boolean];
+type Price = readonly [
+  amount: number,
+  currency: string,
+  unverified?: boolean,
+  rate?: NonNullable<PublicBuild["listPrice"]>["rate"],
+];
 
 export type ComparisonRow = readonly [weights: Weights, rate: Range, prices: readonly Price[]];
 
@@ -48,6 +54,8 @@ export function comparisonExtrema(rows: readonly ComparisonInputs[]) {
   const tied = new Set<number>();
   const prices = rows.flatMap(([, , prices]) => prices);
   const currencies = new Set(prices.map(([, currency]) => currency));
+  const mixed = currencies.size > 1;
+  const ranked = mixed ? prices.filter(([, currency]) => currency === undefined || currency === "USD") : prices;
   const weights = rows.flatMap(([weights]) => weights);
   const weight = rangeOf(weights.map(([grams]) => grams));
   // A single shared gram weight still needs the note when printed pounds differ, even without marks.
@@ -60,7 +68,8 @@ export function comparisonExtrema(rows: readonly ComparisonInputs[]) {
   return {
     weight,
     rate: rangeOf(rows.flatMap(([, rate]) => rate)),
-    price: currencies.size === 1 ? rangeOf(prices.map(([price]) => price)) : undefined,
+    mixed,
+    price: ranked.length > (mixed ? 1 : 0) ? rangeOf(ranked.map(([price]) => price)) : undefined,
     tied,
   };
 }
@@ -126,13 +135,14 @@ export function rateFigures([low, high]: Range, global: Range) {
 export function priceFigures(
   prices: readonly Price[],
   global: Range | undefined,
-  format: (amount: number, currency: string) => string,
+  mixed: boolean,
+  format: (price: NonNullable<PublicBuild["listPrice"]>) => string,
 ) {
   return prices.map(
-    ([amount, currency, unverified]): Figure => ({
-      text: format(amount, currency),
+    ([amount, currency, unverified, rate]): Figure => ({
+      text: format({ amount, currency, rate }),
       values: [amount],
-      marks: marksFor([amount], global),
+      marks: marksFor([amount], mixed && currency !== "USD" ? undefined : global),
       unverified: unverified ?? false,
     }),
   );

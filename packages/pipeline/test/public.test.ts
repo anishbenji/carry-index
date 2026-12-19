@@ -852,6 +852,11 @@ describe("publicExportFrom: malformed input stops the build, naming the file and
       /model-0\.yaml.*variants\.0\.price\.currency/,
     ],
     [
+      "a malformed currency before exchange-rate lookup",
+      MODEL.replace("currency: USD", "currency: CJ-CANARY-currency"),
+      /model-0\.yaml.*variants\.0\.price\.currency/,
+    ],
+    [
       "a price in part cents",
       MODEL.replace("amount: 249.99", "amount: 249.999"),
       /model-0\.yaml.*example-pack-30l-light.*price\.amount/,
@@ -1800,6 +1805,20 @@ describe("publicExportFrom: a list price only from the newest price check, a mak
       file: "data/bags/x/model-0.yaml",
       field: "variants[another-bag-20l].price",
       reason: "no-source",
+    });
+  });
+
+  it("requires a dated rate for a published non-dollar price and keeps the maker amount", () => {
+    const foreign = input({}, [MODEL.replace("currency: USD", "currency: INR")]);
+    expect(() => exported(foreign)).toThrow("missing exchange rate for INR");
+    expect(() => exported({ ...foreign, rates: "INR: {perUsd: 0}" })).toThrow("exchange-rates.yaml");
+    const rate = { perUsd: 92.33, date: "2026-12-11" };
+    expect(() => exported({ ...foreign, rates: JSON.stringify({ INR: rate }) })).toThrow("exchange-rates.yaml");
+    const sourced = { ...rate, source: "https://example.com/rates" };
+    expect(exported({ ...foreign, rates: JSON.stringify({ INR: sourced }) }).models[0]?.builds[0]?.listPrice).toEqual({
+      amount: 249.99,
+      currency: "INR",
+      rate,
     });
   });
 

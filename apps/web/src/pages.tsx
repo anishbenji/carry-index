@@ -434,15 +434,21 @@ function laptopRange(figures: readonly { value: number | null }[]): [number, num
   return sizes.length ? [Math.min(...sizes), Math.max(...sizes)] : null;
 }
 
+export function comparisonData(models: readonly PublicModel[]) {
+  const rows = models.map((model) => ({ model, figures: comparisonRow(modelSummary(model)) }));
+  return { rows, stats: comparisonExtrema(rows.map(({ figures }) => figures)) };
+}
+
 function ComparisonTable(props: {
-  models: readonly PublicModel[];
+  data: ReturnType<typeof comparisonData>;
   caption: string;
   backpacks?: boolean;
   inline?: boolean;
 }) {
-  const rows = props.models.map((model) => ({ model, figures: comparisonRow(modelSummary(model)) }));
-  const stats = comparisonExtrema(rows.map(({ figures }) => figures));
-  const currencies = [...new Set(rows.flatMap(({ figures: [, , prices] }) => prices.map(([, currency]) => currency)))];
+  const { rows, stats } = props.data;
+  // The compact browser rows omit USD and use positive indices for every other currency.
+  const currencies = [...new Set(rows.flatMap(({ figures }) => figures[2].map(([, currency]) => currency)))];
+  const priced = rows.some(({ figures }) => figures[2].length > 0);
   // A deciding-grams note can appear under a filter only for a gram weight shared by two builds with different pounds.
   const poundsByGrams = new Map<number, number>();
   const possibleTies = new Set<number>();
@@ -456,7 +462,7 @@ function ComparisonTable(props: {
     }
   }
   const variants = props.inline
-    ? props.models.flatMap((model) => {
+    ? rows.flatMap(({ model }) => {
         if (model.builds.length < 2) return [];
         const versions = model.builds.map((build) => ({ ...model, builds: [build] }));
         const columns = versions.map((v) => {
@@ -484,7 +490,7 @@ function ComparisonTable(props: {
   const row = ({ model, figures, count, named }: (typeof rows)[number] & { count?: number; named?: boolean }) => {
     const [weights, rate, prices] = figures;
     const s = modelSummary(model);
-    const keys = cardKeys(model);
+    const keys = cardKeys(model, stats.mixed);
     const maker = makerLine(model);
     const labels = s.openings.map(({ value, versions }) => {
       const facts = versions.map(openingFact);
@@ -503,10 +509,7 @@ function ComparisonTable(props: {
     const compareData = JSON.stringify([
       weights.map(([grams, pounds]) => (possibleTies.has(grams) ? [grams, pounds] : [grams])),
       rate[0] === rate[1] ? [rate[0]] : rate,
-      prices.map(([amount, currency]) => {
-        const idx = currencies.indexOf(currency);
-        return idx === 0 ? [amount] : [amount, idx];
-      }),
+      prices.map(([amount, currency]) => (currency === "USD" ? [amount] : [amount, currencies.indexOf(currency) + 1])),
     ]);
     const capText =
       keys.capacity[0] === keys.capacity[1]
@@ -546,7 +549,15 @@ function ComparisonTable(props: {
         <td class="num price-cell" {...sortRange(keys.price)}>
           <Show
             when={s.versions[0]?.discontinued}
-            fallback={<PriceFigures prices={prices} priced={s.priced} count={s.count} global={stats.price} />}
+            fallback={
+              <PriceFigures
+                mixed={stats.mixed}
+                prices={prices}
+                priced={s.priced}
+                count={s.count}
+                global={stats.price}
+              />
+            }
           >
             Discontinued
           </Show>
@@ -607,8 +618,7 @@ function ComparisonTable(props: {
                 </>
               )}
             />
-            {/* Amounts in different currencies do not compare, so Price sorts only when they share one. */}
-            <SortHead sortKey={stats.price ? "price" : undefined} num content={() => "Price"} />
+            <SortHead sortKey={priced ? "price" : undefined} num content={() => "Price"} />
             <SortHead sortKey="maker" content={() => "Maker"} />
             <SortHead sortKey="class" content={() => "Class"} />
             <SortHead sortKey="laptop" num content={() => "Laptop"} />
