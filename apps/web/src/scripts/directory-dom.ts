@@ -262,7 +262,11 @@ export function initDirectory(doc: Document): void {
       const checked = row.el.querySelector<HTMLInputElement>(".bsw input:checked");
       if (!row.el.hidden && checked && (changed || checked.closest("label")?.hidden)) {
         const next = row.el.querySelector<HTMLInputElement>(".bsw label:not([hidden]) input");
-        if (next) next.checked = true;
+        if (next && next !== checked) {
+          next.checked = true;
+          const status = row.el.querySelector("[data-bsw-status]");
+          if (status) status.textContent = "";
+        }
       }
     });
     if (note && scales && scales.length === rows.length) {

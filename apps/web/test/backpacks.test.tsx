@@ -359,8 +359,12 @@ describe("backpack listing", () => {
     const to = document.querySelector<HTMLInputElement>("#volume-to");
     if (!to) throw Error("No volume");
     to.value = "30";
+    const status = document.querySelector("#bag-mixed [data-bsw-status]");
+    expect(status).not.toBeNull();
+    if (status) status.textContent = "The preview's figures";
     to.dispatchEvent(new Event("change"));
     expect(preview?.checked).toBe(false);
+    expect(status?.textContent).toBe("");
     document.querySelector<HTMLButtonElement>("#cj-sort + button")?.click();
     expect(first()).toBe("bag-mixed");
     expect(row?.querySelector(".price-cell")?.textContent).toMatch(/100.*300/);
