@@ -189,7 +189,7 @@ test("a page brought back from memory shows the later cards' drawings at once", 
   expect(shown).toBe(true);
 });
 
-test("a fresh backpacks visit defers the last card layout until the drawing signal", { tag: "@light" }, async ({
+test("a fresh backpacks visit lays out the last card before the drawing signal", { tag: "@light" }, async ({
   page,
 }) => {
   const font = Promise.withResolvers<void>();
@@ -200,8 +200,13 @@ test("a fresh backpacks visit defers the last card layout until the drawing sign
   const last = page.locator("[data-facet-list] > .card").last();
   try {
     await page.goto("/backpacks", { waitUntil: "domcontentloaded" });
-    await expect(page.locator("html")).not.toHaveAttribute("data-drawings", "1");
-    await expect(last).toHaveCSS("content-visibility", "auto");
+    // Read together, without a retry: waiting would let the signal arrive first.
+    expect(
+      await last.evaluate((card) => [
+        document.documentElement.hasAttribute("data-drawings"),
+        getComputedStyle(card).contentVisibility,
+      ]),
+    ).toEqual([false, "visible"]);
   } finally {
     font.resolve();
   }

@@ -995,10 +995,10 @@
   },
   {
     "file": "first-card.spec.ts",
-    "title": "a fresh backpacks visit defers the last card layout until the drawing signal",
+    "title": "a fresh backpacks visit lays out the last card before the drawing signal",
     "tag": "light",
     "reason": "Uses project viewport height & scroll gating; dark changes no layout/gating.",
-    "proof": "Expected: drop content-visibility:auto deferral before data-drawings=1 -> fails desktop-light and phone-light."
+    "proof": "Run 19 Dec 2026 with the listing.css of 24071157, which skips the last card until data-drawings=1 -> fails desktop-light and phone-light."
   },
   {
     "file": "first-card.spec.ts",
