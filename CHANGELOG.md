@@ -12,6 +12,89 @@ when that release's production deploy step finished. A release that changes noth
 Changes merged since the last release are described in [docs/changes/](docs/changes/), one file per change, until
 the release that deploys them lists them here.
 
+## [2026.12.19.25] - 2026-12-19
+
+Deployed 23:32 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50520393023/attempts/1)).
+
+Two tests no longer depend on how many versions a bag has, and a slow drawing test is split in three.
+
+Bags with a canvas version can now be listed.
+
+### Added
+
+- The Evergoods Civic Travel Bag 26L now lists its nylon, X-Pac and waxed canvas versions beside the ULTRA one, each with its own weight, price and link to the maker's page.
+
+### Changed
+
+- Reviews on the Evergoods Civic Travel Bag 26L say which version was reviewed.
+- The description of the Evergoods Civic Travel Bag 26L now fits every version, not only the ULTRA one.
+
+## [2026.12.19.24] - 2026-12-19
+
+Deployed 22:43 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50515288587/attempts/1)).
+
+### Fixed
+
+- The ULA Cicada no longer lists 15.5″ as a laptop size: ULA gives that figure as the width of the laptop sleeve.
+
+## [2026.12.19.23] - 2026-12-19
+
+Deployed 22:06 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50511395357/attempts/1)).
+
+### Fixed
+
+- The "Maker says" lists of the Aer City Pack 2, City Pack Pro 2 20L and 24L and Travel Pack 4 35L now show on every fabric version.
+
+## [2026.12.19.22] - 2026-12-19
+
+Deployed 21:34 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50508013113/attempts/1)).
+
+The build works out a long list's weight chart once instead of again for each of its pages.
+
+### Added
+
+- The Aer City Pack Pro 2 20L and 24L now list their CORDURA nylon and X-Pac versions beside the ULTRA ones, and the 24L its ECOPAK version too, each with its own weight, price, features and link to Aer's page.
+- Every version of the Aer City Pack Pro 2 24L now says that its laptop has its own compartment.
+
+### Changed
+
+- The Aer City Pack Pro 2 24L's For and Against lists now cover its side pockets, in place of two lines that were only about the ULTRA version.
+
+## [2026.12.19.21] - 2026-12-19
+
+Deployed 21:11 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50505810299/attempts/1)).
+
+The backpack chart now tries a second spacing for bag names when the first leaves no room, and the fabric cards have an ECOPAK entry that appears once a listed bag uses that fabric.
+
+A bag version whose country of manufacture no source states can now be listed beside versions with a known one; the page leaves the row out for that version.
+
+### Added
+
+- Every version of the Aer Travel Pack 4 28L now says that its laptop has its own compartment.
+
+### Fixed
+
+- The CORDURA and X-Pac versions of the Aer City Pack 2, Travel Pack 4 28L and Travel Pack 4 35L now list the features they share with the ULTRA version: laptop size, bottle pockets, hidden tracker pocket and luggage pass-through, and on the Travel Packs the frame sheet, load lifters and hip-belt attachment points.
+- Those versions now list their zips too: waterproof YKK zips on the X-Pac versions, YKK zips on the CORDURA ones.
+
+## [2026.12.19.20] - 2026-12-19
+
+Deployed 20:25 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50501169762/attempts/1)).
+
+### Added
+
+- The Aer City Pack 2, Travel Pack 4 28L and Travel Pack 4 35L now list their CORDURA nylon and X-Pac versions beside the Ultra ones, each with its own weight, price and link to Aer's page.
+
+## [2026.12.19.19] - 2026-12-19
+
+Deployed 20:04 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50499132125/attempts/1)).
+
+This adds releases 2026.12.19.3 to 2026.12.19.18 to the changelog.
+
+### Fixed
+
+- On the backpack lists, the chart and fabric notes no longer move down as the last bag above them is drawn.
+
 ## [2026.12.19.18] - 2026-12-19
 
 Deployed 19:08 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50493555370/attempts/1)).
@@ -2406,7 +2489,14 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[Unreleased]: https://github.com/anishbenji/carry-index/compare/f56630e...main
+[Unreleased]: https://github.com/anishbenji/carry-index/compare/adaacfc...main
+[2026.12.19.25]: https://github.com/anishbenji/carry-index/compare/2824038...adaacfc
+[2026.12.19.24]: https://github.com/anishbenji/carry-index/compare/f77176e...2824038
+[2026.12.19.23]: https://github.com/anishbenji/carry-index/compare/30c291e...f77176e
+[2026.12.19.22]: https://github.com/anishbenji/carry-index/compare/27917e9...30c291e
+[2026.12.19.21]: https://github.com/anishbenji/carry-index/compare/0025d1b...27917e9
+[2026.12.19.20]: https://github.com/anishbenji/carry-index/compare/fb5f13c...0025d1b
+[2026.12.19.19]: https://github.com/anishbenji/carry-index/compare/f56630e...fb5f13c
 [2026.12.19.18]: https://github.com/anishbenji/carry-index/compare/d281ef8...f56630e
 [2026.12.19.17]: https://github.com/anishbenji/carry-index/compare/121a643...d281ef8
 [2026.12.19.16]: https://github.com/anishbenji/carry-index/compare/57fb0b4...121a643
