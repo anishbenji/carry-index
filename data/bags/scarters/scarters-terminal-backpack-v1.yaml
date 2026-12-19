@@ -157,7 +157,7 @@ features:
 claims:
   - id: scarters-terminal-backpack-v1-power-bank
     kind: pro
-    text: Connect a power bank to the cable inside and charge your phone from the external USB port.
+    text: External USB port that you can connect to a power bank in a pocket on the inside.
     voice: reviewers
     support: two reviews
     scope: design
