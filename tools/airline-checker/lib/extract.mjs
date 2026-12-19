@@ -4,6 +4,9 @@ const N = String.raw`(\d{1,3}(?:[.,]\d{1,2})?)`;
 const U = String.raw`(?:\s*(?:cm|centimet(?:er|re)s?|in(?:ch(?:es)?)?\b|"|”|″|''))?`;
 const SEP = String.raw`${U}\s*(?:\([^)]{0,14}\))?\s*[x×X✕*+]\s*`;   // "55 x 40 x 20" and "55 cm + 35 cm + 25 cm" (SpiceJet)
 const TRIPLE = new RegExp(`${N}${SEP}${N}${SEP}${N}\\s*(cm|centimet\\w*|in\\b|inch\\w*|"|”|″|'')?`, 'g');
+// "40 cm/15 in x 30 cm/11 in x 20 cm/7 in" (Air India): centimetres first, then inches, on every number
+const PAIR = String.raw`\s*cm\s*\/\s*\d{1,3}(?:[.,]\d{1,2})?\s*in\b`;
+const PAIRED = new RegExp(`${N}${PAIR}\\s*[x×]\\s*${N}${PAIR}\\s*[x×]\\s*${N}\\s*(cm)`, 'g');
 const KG = /(\d{1,2}(?:[.,]\d{1,2})?)\s*(?:\([a-z -]{2,15}\)\s*)?(kgs?|kilo\w*|lbs?|pounds)\b/gi;   // also "7 (seven) kgs" (Akasa)
 const LINEAR = /(\d{2,3}(?:[.,]\d)?)\s*(cm|in(?:ches)?|")[^.]{0,60}?(linear|total|sum|combined|l\s*\+\s*w\s*\+\s*[dh])|(linear|total|sum of)[^.]{0,40}?(\d{2,3}(?:[.,]\d)?)\s*(cm|in(?:ches)?|")/gi;
 const RELEVANT = /cabin (bag|baggage|luggage)|carry[- ]?on|hand (baggage|luggage)|personal item|under the seat|bagage cabine|handgep[aä]ck|equipaje de mano|cabin allowance/i;
@@ -33,7 +36,7 @@ export function extract(text) {
     const v = vals.map((x, i) => isIn(units[i] || anyUnit) || (!anyUnit && Math.max(...vals) <= 26) ? r1(x * 2.54) : x);
     triples.push({ dims: v.sort((a, b) => b - a), at: m.index, raw: m[0].trim(), inches: isIn(anyUnit) });
   }
-  for (const m of text.matchAll(TRIPLE)) {
+  for (const re of [TRIPLE, PAIRED]) for (const m of text.matchAll(re)) {
     let v = [num(m[1]), num(m[2]), num(m[3])];
     if (v.some(x => !x || x > 200)) continue;
     const around = text.slice(m.index, m.index + m[0].length + 12);
