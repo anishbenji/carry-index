@@ -183,6 +183,9 @@ variants:
     credit: aersf.com
     source: https://aersf.com/products/travel-pack-4-ultra-28l
     permission: none
+  notes:
+    laptop_access: '2026-12-19: Aer''s photos of this version show a separate rear zip. Pack Hacker''s 28L review (pack-hacker-travel-pack-4-28l) describes a laptop compartment with its own locking zip, apart from the main compartment.'
+    bottle_pockets: '2026-12-19: Two exterior pockets are Aer''s wording for this version. That they stretch is from Pack Hacker''s 35L review ("stretch water bottle pockets") and Nomads Nation''s 28L and 35L comparison ("use stretchy material"); Aer''s photos show the same pocket on every version.'
   checks:
   - date: '2026-12-19'
     source: aer-travel-pack-4-ultra-28l
@@ -261,7 +264,12 @@ variants:
       source: aer-travel-pack-4-ultra-28l
       read: '2026-12-10'
       quote: 'Lay-flat main compartment for easy packing'
-    laptop_access: null
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: aer-travel-pack-4-ultra-28l
+      read: '2026-12-19'
+      quote: 'Padded, suspended laptop pocket with soft lining'
     laptop_fits: null
     zips:
     - words: YKK® zippers
@@ -323,6 +331,7 @@ variants:
     - cordura-1680d-ballistic-nylon
     shell_as_written: 1680D CORDURA ballistic nylon
     lining: Lightweight bluesign-approved nylon ripstop
+    other: YKK® zippers (lockable), Duraflex® hardware
   volume_l: 28
   weight_g: 1600
   dims_cm:
@@ -331,11 +340,22 @@ variants:
     d: 20
   as_written:
     weight: 3.52 lb (US), 1.6 kg (UK)
+  laptop:
+    max_in: 16
+  opening: Lay-flat main compartment
   price:
     amount: 239
     currency: USD
     seller: aer
+  notes:
+    laptop_access: '2026-12-19: Aer''s photos of this version show a separate rear zip. Pack Hacker''s 28L review (pack-hacker-travel-pack-4-28l) describes a laptop compartment with its own locking zip, apart from the main compartment.'
+    bottle_pockets: '2026-12-19: Two exterior pockets are Aer''s wording for this version. That they stretch is from Pack Hacker''s 35L review ("stretch water bottle pockets") and Nomads Nation''s 28L and 35L comparison ("use stretchy material"); Aer''s photos show the same pocket on every version.'
   checks:
+  - date: '2026-12-19'
+    source: aer-travel-pack-4-28l
+    basis: page
+    method: Maker product page, shared features read for this version
+    fields: [laptop, opening]
   - date: '2026-12-19'
     source: aer-travel-pack-4-28l
     basis: page
@@ -400,21 +420,64 @@ variants:
     opens:
       value: clamshell_flat
       words: Lay-flat main compartment
-      basis: ours
-      decided: '2026-12-16'
-      looked_at:
-        - aer-travel-pack-4-28l
-        - aer-travel-pack-4-ultra-28l
-    laptop_access: null
+      basis: page
+      source: aer-travel-pack-4-28l
+      read: '2026-12-19'
+      quote: 'Lay-flat main compartment for easy packing'
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: aer-travel-pack-4-28l
+      read: '2026-12-19'
+      quote: 'Padded, suspended laptop pocket with soft lining'
     laptop_fits: null
-    zips: []
+    zips:
+    - words: YKK® zippers
+      basis: page
+      source: aer-travel-pack-4-28l
+      read: '2026-12-19'
+      quote: YKK® zippers
     max_load: null
-    hip_belt: null
-    load_lifters: null
-    frame_sheet: null
-    bottle_pockets: null
-    hidden_pocket: null
-    luggage_pass_through: null
+    hip_belt:
+      value: attachment_points
+      words: sold separately
+      basis: page
+      source: aer-travel-pack-4-28l
+      read: '2026-12-19'
+      quote: 'Attachment points for optional hip belt (sold separately)'
+    load_lifters:
+      value: true
+      basis: page
+      source: aer-travel-pack-4-28l
+      read: '2026-12-19'
+      quote: 'Ergonomic shoulder straps with load lifters for enhanced comfort'
+    frame_sheet:
+      value: true
+      basis: page
+      source: aer-travel-pack-4-28l
+      read: '2026-12-19'
+      quote: 'Internal framesheet for structure and support'
+    bottle_pockets:
+      value:
+        count: 2
+        kind: stretch
+      basis: page
+      source: aer-travel-pack-4-28l
+      read: '2026-12-19'
+      quote: 'Dual exterior water bottle pockets'
+    hidden_pocket:
+      value: true
+      words: tracker
+      basis: page
+      source: aer-travel-pack-4-28l
+      read: '2026-12-19'
+      quote: 'Hidden smart tracker pocket'
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: aer-travel-pack-4-28l
+      read: '2026-12-19'
+      quote: 'Luggage handle pass-through'
 - id: travel-pack-4-x-pac-28l
   name: Travel Pack 4 X-Pac 28L
   short_name: X-Pac
@@ -428,6 +491,7 @@ variants:
       - x-pac-vx42
     shell_as_written: VX-42 X-Pac™
     lining: Lightweight bluesign-approved nylon ripstop
+    other: YKK® waterproof zippers (lockable), Duraflex® hardware
   volume_l: 28
   weight_g: 1560
   dims_cm:
@@ -436,6 +500,9 @@ variants:
     d: 20
   as_written:
     weight: 3.45 lb (US), 1.56 kg (UK)
+  laptop:
+    max_in: 16
+  opening: Lay-flat main compartment
   price:
     amount: 269
     currency: USD
@@ -443,7 +510,15 @@ variants:
   colourways:
     - name: X-Pac
   made_in: China
+  notes:
+    laptop_access: '2026-12-19: Aer''s photos of this version show a separate rear zip. Pack Hacker''s 28L review (pack-hacker-travel-pack-4-28l) describes a laptop compartment with its own locking zip, apart from the main compartment.'
+    bottle_pockets: '2026-12-19: Two exterior pockets are Aer''s wording for this version. That they stretch is from Pack Hacker''s 35L review ("stretch water bottle pockets") and Nomads Nation''s 28L and 35L comparison ("use stretchy material"); Aer''s photos show the same pocket on every version.'
   checks:
+    - date: '2026-12-19'
+      source: aer-travel-pack-4-x-pac-28l
+      basis: page
+      method: Maker product page, shared features read for this version
+      fields: [laptop, opening]
     - date: '2026-12-19'
       source: aer-travel-pack-4-x-pac-28l
       basis: page
@@ -497,21 +572,64 @@ variants:
     opens:
       value: clamshell_flat
       words: Lay-flat main compartment
-      basis: ours
-      decided: '2026-12-16'
-      looked_at:
-        - aer-travel-pack-4-x-pac-28l
-        - aer-travel-pack-4-ultra-28l
-    laptop_access: null
+      basis: page
+      source: aer-travel-pack-4-x-pac-28l
+      read: '2026-12-19'
+      quote: 'Lay-flat main compartment for easy packing'
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: aer-travel-pack-4-x-pac-28l
+      read: '2026-12-19'
+      quote: 'Padded, suspended laptop pocket with soft lining'
     laptop_fits: null
-    zips: []
+    zips:
+    - words: YKK® waterproof zippers
+      basis: page
+      source: aer-travel-pack-4-x-pac-28l
+      read: '2026-12-19'
+      quote: YKK® waterproof zippers
     max_load: null
-    hip_belt: null
-    load_lifters: null
-    frame_sheet: null
-    bottle_pockets: null
-    hidden_pocket: null
-    luggage_pass_through: null
+    hip_belt:
+      value: attachment_points
+      words: sold separately
+      basis: page
+      source: aer-travel-pack-4-x-pac-28l
+      read: '2026-12-19'
+      quote: 'Attachment points for optional hip belt (sold separately)'
+    load_lifters:
+      value: true
+      basis: page
+      source: aer-travel-pack-4-x-pac-28l
+      read: '2026-12-19'
+      quote: 'Ergonomic shoulder straps with load lifters for enhanced comfort'
+    frame_sheet:
+      value: true
+      basis: page
+      source: aer-travel-pack-4-x-pac-28l
+      read: '2026-12-19'
+      quote: 'Internal framesheet for structure and support'
+    bottle_pockets:
+      value:
+        count: 2
+        kind: stretch
+      basis: page
+      source: aer-travel-pack-4-x-pac-28l
+      read: '2026-12-19'
+      quote: 'Dual exterior water bottle pockets'
+    hidden_pocket:
+      value: true
+      words: tracker
+      basis: page
+      source: aer-travel-pack-4-x-pac-28l
+      read: '2026-12-19'
+      quote: 'Hidden smart tracker pocket'
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: aer-travel-pack-4-x-pac-28l
+      read: '2026-12-19'
+      quote: 'Luggage handle pass-through'
 features: []
 claims:
 - id: tp4-pro-2
