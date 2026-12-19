@@ -19,6 +19,9 @@ import {
 import { BagPage } from "../src/pages.tsx";
 import { BACKPACK_FALLBACK_FILE, backpackFallbacks } from "../src/routes.ts";
 import { initDirectory } from "../src/scripts/directory-dom.ts";
+import { parse } from "../src/scripts/listing-rules.ts";
+import { selectedValue, selection } from "../src/scripts/version-selection.ts";
+import { modelSummary } from "../src/view.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
 const [PACK, SMALL] = CATALOGUE.models as [PublicModel, PublicModel];
@@ -606,12 +609,126 @@ describe("the filters", () => {
     expect(shown()).toEqual(["arc"]);
   });
 
+  const mixed = bag("mixed", 0, {
+    builds: [
+      { ...HEAVY, capacityLitres: 25, fabric: "nylon", shellFabrics: [] },
+      { ...LIGHT, capacityLitres: 18 },
+      {
+        ...LIGHT,
+        slug: "standard",
+        shortName: "Standard",
+        capacityLitres: 24.5,
+        imperialWeight: { ...LIGHT.imperialWeight, pounds: 1.78 },
+      },
+    ],
+  });
+
+  it.each(["?volume=20-24", "?fabric=nylon", "?volume=18-18,25-", "?fabric=ultra&volume=25-", "?style=daypack"])(
+    "agrees with the filtered summary for links and volume under %s",
+    (query) => {
+      open(query, [mixed]);
+      apply().click();
+      const [model] = filterModels([mixed], query);
+      expect(shown()).toEqual(model ? ["mixed"] : []);
+      if (!model) return;
+      const summary = modelSummary(model);
+      expect(
+        [...document.querySelectorAll("#bag-mixed li:not([hidden]) a")].map((a) => a.getAttribute("href")),
+      ).toEqual(summary.versions.map((b) => `/bags/mixed#v-${b.slug}`));
+      const [low, high] = summary.capacity.map((end) => end.value);
+      expect(get("#bag-mixed .litres").textContent).toBe(`${low === high ? low : `${low}–${high}`} L`);
+    },
+  );
+
+  it.each(["?fabric=nylon", "?fabric=nylon,x-pac", "?style=daypack", "?volume=19-,0-9", "?fabric=ultra"])(
+    "picks the same figures as filterModels then modelSummary for %s",
+    (query) => {
+      const pack = bag("city", 0, {
+        builds: [
+          { ...LIGHT, slug: "nylon", fabric: "nylon", shellFabrics: [], weightGrams: 1100, listPrice: null },
+          {
+            ...LIGHT,
+            slug: "x-pac",
+            fabric: "x-pac",
+            shellFabrics: [],
+            weightGrams: 1000,
+            listPrice: { amount: 100, currency: "USD" },
+          },
+          { ...LIGHT, slug: "ultra", weightGrams: 960, gramsPerLitre: 32.1 },
+        ],
+      });
+      open(query, [pack]);
+      apply().click();
+      const el = get("#bag-city");
+      const links = [...el.querySelectorAll<HTMLElement>("li[data-vol]")];
+      const row = { el, versions: links.map((link) => ({ slug: link.dataset.version ?? "" })) };
+      const pick = selection(
+        row,
+        links.map((link) => !link.hidden),
+        parse(query),
+      )?.[0];
+      const [model] = filterModels([pack], query);
+      if (!model) throw new Error("expected a matching bag");
+      const first = modelSummary(model).versions[0];
+      expect(pick?.[0]).toBe(first.slug);
+      expect(selectedValue(pick, "weight-desc", "")).toBe(String(first.weightGrams));
+      expect(selectedValue(pick, "price-asc", "100")).toBe(String(first.listPrice?.amount ?? ""));
+      expect(selectedValue(pick, "gpl-asc", "")).toBe(String(first.gramsPerLitre));
+    },
+  );
+
+  it("shows independent matching pounds and grams and restores both on clear", () => {
+    open("?volume=20-", [mixed]);
+    apply().click();
+    const facts = () => [".litres", ".u-m", ".u-i"].map((selector) => get(`#bag-mixed ${selector}`).textContent);
+    expect(facts()).toEqual(["24.5–25 L", "812–1 234 g", "1.78–2.7 lb"]);
+    enter("25", "");
+    expect(facts()).toEqual(["25 L", "1 234 g", "2.7 lb"]);
+    enter("", "");
+    expect(facts()).toEqual(["18–25 L", "812–1 234 g", "1.78–2.7 lb"]);
+  });
+
+  it("sorts by the summary's first matching version even when all pass", () => {
+    open("?style=daypack&sort=capacity-desc", [mixed, bag("mid", 24.8), bag("low", 22)]);
+    apply().click();
+    expect(shown()).toEqual(["mid", "mixed", "low"]);
+  });
+
+  it("uses the first published label at a tied upper pound endpoint", () => {
+    const tied = bag("tied", 0, {
+      builds: [
+        LIGHT,
+        HEAVY,
+        { ...HEAVY, slug: "last", weightGrams: 1240, imperialWeight: { ...HEAVY.imperialWeight, converted: true } },
+      ],
+    });
+    open("?style=daypack", [tied]);
+    apply().click();
+    expect(get("#bag-tied .u-i").textContent).toBe("1.79–2.7 lb");
+  });
+
+  it("checks version identity on the first filter only and reuses its figures", () => {
+    open("", [mixed]);
+    const el = get("#bag-mixed");
+    const versions = modelSummary(mixed).versions.map(({ slug }) => ({ slug }));
+    const row = { el, versions };
+    const mask = [true, true, true];
+    const state = parse("?maker=second-maker");
+    versions.reverse();
+    expect(selection(row, mask, parse("?sort=weight-desc"))).toBeUndefined();
+    expect(() => selection(row, mask, state)).toThrow("Version order mismatch");
+    versions.reverse();
+    expect(selection(row, mask, state)?.[0]?.[0]).toBe("standard");
+    delete el.dataset.figures;
+    expect(selection(row, [false, true, false], state)?.[0]?.[0]).toBe(LIGHT.slug);
+  });
+
   it("leave the list as built until a shared link is applied", () => {
     open("?volume=16-19&sort=capacity-desc");
     expect(shown()).toEqual(["a18", "b24", "c30", "two"]);
     expect([off(apply()), off(get("[data-facets-open]"))]).toEqual([false, true]);
     apply().click();
-    expect(shown()).toEqual(["two", "a18"]);
+    expect(shown()).toEqual(["a18", "two"]);
     expect([off(apply()), off(get("[data-facets-open]"))]).toEqual([true, false]);
     expect(document.activeElement).toBe(get("[data-facets-open]"));
     expect(get("[data-count]").textContent).toBe("2 of 4 bags · Volume: largest first");

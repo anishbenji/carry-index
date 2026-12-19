@@ -2,9 +2,12 @@ import type { PublicModel } from "@cj/schema";
 import { For, Show } from "solid-js";
 import { FacetControls } from "./Controls.tsx";
 import { directorySections, entryTokens, typePath, versionTokens, volumePills } from "./directory.ts";
+import { groupThousands } from "./format.ts";
 import { cardKeys, makerLine } from "./listing-view.ts";
 import { VolumeSpread, WeightSpread } from "./measures.tsx";
 import { bagPath, versionPath } from "./routes.ts";
+import { formatPounds } from "./scripts/units.ts";
+import type { Figures } from "./scripts/version-selection.ts";
 import { modelSummary, poundsOf, versionName } from "./view.ts";
 
 const ends = (range: readonly [number, number] | null | undefined) => ({
@@ -24,6 +27,24 @@ function Row(props: { model: PublicModel; brief: boolean }) {
     <li
       id={`bag-${model.slug}`}
       data-model={model.slug}
+      data-figures={
+        s.count > 1
+          ? JSON.stringify(
+              s.versions.map(
+                (b): Figures => [
+                  b.slug,
+                  b.weightGrams,
+                  b.capacityLitres,
+                  s.prices.length === 1 ? (b.listPrice?.amount ?? "") : "",
+                  b.gramsPerLitre,
+                  b.imperialWeight.pounds,
+                  formatPounds(b.imperialWeight).split(" ")[0] ?? "",
+                  groupThousands(b.weightGrams),
+                ],
+              ),
+            )
+          : undefined
+      }
       data-maker={keys.maker}
       data-weight-g={weight.low}
       data-weight-max={weight.high}
@@ -52,7 +73,7 @@ function Row(props: { model: PublicModel; brief: boolean }) {
             {(build) => {
               const data = versionTokens(build);
               return (
-                <li data-t={data.t} data-vol={data.vol}>
+                <li data-version={build.slug} data-t={data.t} data-vol={data.vol}>
                   <a href={versionPath(model.slug, build.slug)}>{versionName(build)}</a>
                 </li>
               );
