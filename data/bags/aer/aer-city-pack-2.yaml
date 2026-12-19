@@ -131,6 +131,11 @@ variants:
       Reviewers describe a zip that runs about two-thirds to three-quarters of the way down the main compartment
       (cp2-note-1).
   checks:
+  - date: '2026-12-19'
+    source: aer-city-pack-2-ultra
+    basis: page
+    method: Maker product page, price and stock read again
+    fields: [price]
   - date: '2026-12-08'
     source: rococo-aer-city-pack-2-ultra
     basis: page
@@ -262,6 +267,11 @@ variants:
     - name: Olive
   made_in: China
   checks:
+  - date: '2026-12-19'
+    source: aer-city-pack-2
+    basis: page
+    method: Maker product page, price and stock read again
+    fields: [price]
     - date: '2026-12-16'
       source: aer-city-pack-2-uk
       basis: page
@@ -355,6 +365,11 @@ variants:
     - name: X-Pac
   made_in: China
   checks:
+  - date: '2026-12-19'
+    source: aer-city-pack-2-x-pac
+    basis: page
+    method: Maker product page, price and stock read again
+    fields: [price]
     - date: '2026-12-16'
       source: aer-city-pack-2-x-pac-uk
       basis: page

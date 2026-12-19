@@ -184,6 +184,11 @@ variants:
     source: https://aersf.com/products/travel-pack-4-ultra-28l
     permission: none
   checks:
+  - date: '2026-12-19'
+    source: aer-travel-pack-4-ultra-28l
+    basis: page
+    method: Maker product page, price and stock read again
+    fields: [price]
   - date: '2026-11-13'
     source: aer-travel-pack-4-ultra-28l
     basis: page
@@ -331,6 +336,11 @@ variants:
     currency: USD
     seller: aer
   checks:
+  - date: '2026-12-19'
+    source: aer-travel-pack-4-28l
+    basis: page
+    method: Maker product page, price and stock read again
+    fields: [price]
   - date: '2026-12-16'
     source: aer-travel-pack-4-28l-uk
     basis: page
@@ -433,6 +443,11 @@ variants:
     - name: X-Pac
   made_in: China
   checks:
+  - date: '2026-12-19'
+    source: aer-travel-pack-4-x-pac-28l
+    basis: page
+    method: Maker product page, price and stock read again
+    fields: [price]
     - date: '2026-12-16'
       source: aer-travel-pack-4-x-pac-28l-uk
       basis: page
