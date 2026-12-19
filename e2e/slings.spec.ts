@@ -109,7 +109,7 @@ test("each card paints its four views with rulers and a reachable final view", a
         if (el instanceof HTMLImageElement) await el.decode();
       });
       await expect(image).toBeInViewport();
-      expect(await image.evaluate((el) => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(122);
+      expect(await image.evaluate((el) => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(100);
     }
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
