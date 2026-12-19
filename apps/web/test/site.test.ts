@@ -23,6 +23,7 @@ import {
   withoutNotes,
 } from "../build/site.ts";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
+import { bagStylesheet } from "../src/build-switch.ts";
 import { drawingScales } from "../src/drawing-scale.ts";
 import { bagAlignCss } from "../src/drawings.ts";
 import { BagPage } from "../src/pages.tsx";
@@ -456,7 +457,7 @@ describe("the notes' rules (the shared sheet's, which bag pages and the listing 
             ? `<main class="card"><div class="bsw"><input type="radio" value="${value}"></div><span data-pv="5"></span></main>`
             : fakeRender(page),
         css: "p{margin:0}",
-        bagCss: "p{margin:0}",
+        bagCss: "p{margin:0}.bsw{margin:0}",
         listingCss: 'p{margin:0}.card:has(.bsw input[value="5"]:checked) [data-pv~="5"]{display:block}',
         headers: HEADERS,
       });
@@ -999,12 +1000,14 @@ describe("assembleSite, the bag pages' sheet", () => {
         return {
           file,
           page: { ...page, model },
-          sheet: bag + (model.photos?.length ? bagAlignCss() : "") + photoRules([model]),
+          sheet:
+            bagStylesheet(bag, model.builds.length) + (model.photos?.length ? bagAlignCss() : "") + photoRules([model]),
         };
       });
       const sheets = withPhotos.map(({ sheet }) => sheet);
       expect(new Set(sheets).size).toBe(2);
       const site = assembleSite({
+        perBagSwitch: true,
         pages: pages.map((spec) => ({
           ...spec,
           page: withPhotos.find((b) => b.file === spec.file)?.page ?? spec.page,
@@ -1017,7 +1020,7 @@ describe("assembleSite, the bag pages' sheet", () => {
       });
       for (const { file, sheet } of withPhotos) expect(site.files.get(file)).toContain(`<style>${sheet}</style>`);
       expect(site.policy).toContain(`style-src ${sorted([shared, listing, ...sheets].map(hash)).join(" ")};`);
-      expect(site.served.get("bag")).toBe(sheets.toSorted((a, b) => b.length - a.length)[0]);
+      expect(site.served.get("bag")).toBe(sheets.toSorted((a, b) => edgeBytes(b) - edgeBytes(a))[0]);
     }
   });
 
@@ -1123,6 +1126,21 @@ describe("assembleSite, the bag pages' sheet", () => {
         expect(() => assemble((page) => (page.kind === "bag" ? drawn(cls) : render(page)))).toThrow(
           new RegExp(`bags/narrow-pack\\.html draws \\.${cls} but its stylesheet has no --${flag} rules for it`),
         );
+      }
+    });
+
+    it("rejects missing card blocks even when another selector mentions the switch", () => {
+      for (const [markup, flag] of [
+        ['<fieldset class="bsw"></fieldset>', "multi-build"],
+        ["<table></table>", "multi-build"],
+        [drawn("num"), "multi-build"],
+        [drawn("rng"), "multi-build"],
+        [drawn("no-draw"), "no-draw"],
+        [drawn("unv"), "unv"],
+      ] as const) {
+        expect(() =>
+          assemble((page) => (page.kind === "bag" ? markup : render(page)), `${blocks}.bsw legend{float:left}`),
+        ).toThrow(`stylesheet has no --${flag} rules`);
       }
     });
 

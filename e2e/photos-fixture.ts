@@ -1,8 +1,10 @@
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { Page } from "@playwright/test";
 import { loadDrawings } from "../apps/web/build/drawings.ts";
 import { loadRenderer } from "../apps/web/build/static-site.ts";
+import { buildSwitchCss } from "../apps/web/src/build-switch.ts";
 import { DRAWINGS } from "../apps/web/src/drawings.ts";
 import { photoRules } from "../apps/web/src/photos.ts";
 import { modelSummary } from "../apps/web/src/view.ts";
@@ -15,6 +17,17 @@ const REPO = fileURLToPath(new URL("../", import.meta.url));
 
 export const SYNTHETIC_PHOTO =
   '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640"><path fill="white" d="M0 0h640v640H0z"/><rect x="120" y="65" width="330" height="510" rx="60" fill="#36556c"/><path fill="none" stroke="#dce6eb" stroke-width="8" d="M150 355h270v165H150zM200 100v-40h150v40"/><text x="285" y="245" text-anchor="middle" fill="white" font-size="32">SYNTHETIC</text></svg>';
+
+/** The version switch's own rules, which a one-version host page leaves out. */
+const multiBuildCss = () =>
+  ["bag", "card", "styles"]
+    .flatMap((name) => [
+      ...readFileSync(`${REPO}apps/web/src/${name}.css`, "utf8").matchAll(
+        /^@supports \(--multi-build: 1\) \{\n([\s\S]*?)^\}$/gm,
+      ),
+    ])
+    .map(([, rules]) => rules)
+    .join("");
 
 export async function syntheticGallery(
   page: Page,
@@ -91,14 +104,24 @@ export async function syntheticGallery(
     (route) => route.fulfill({ status: 200, contentType: "image/svg+xml", body: SYNTHETIC_PHOTO }),
   );
   await page.route(`**${PHOTO_PAGE}`, async (route) => {
-    // Pivot's built sheet retains the conditional unscaled panel rules.
-    const response = await route.fetch(
-      options.extra ? { url: new URL("/bags/alpaka-pivot-backpack-18l", route.request().url()).href } : {},
-    );
+    // The host page must retain the same gallery and unscaled drawing blocks as this fixture. No live bag has several
+    // versions and an unscaled drawing, so the switch's rules are added to a one-version host. The build itself stops
+    // when a live page lacks them (`CARD_BLOCKS` in site.ts).
+    const host = options.extra
+      ? options.count === 0
+        ? "alpaka-pivot-backpack-18l"
+        : "scarters-terminal-backpack-v1"
+      : "ula-dragonfly-30l";
+    const response = await route.fetch({ url: new URL(`/bags/${host}`, route.request().url()).href });
     let html = (await response.text()).replace(/<body>[\s\S]*<\/body>/, () => `<body>${body}</body>`);
     const css = /<style>([\s\S]*?)<\/style>/.exec(html)?.[1];
     if (!css) throw new Error("Missing built stylesheet");
-    const styled = (css + photoRules([model])).replaceAll(":has(", options.withoutHas ? ":unavailable-has(" : ":has(");
+    const styled = (
+      css +
+      (options.extra ? multiBuildCss() : "") +
+      buildSwitchCss(model.builds.length) +
+      photoRules([model])
+    ).replaceAll(":has(", options.withoutHas ? ":unavailable-has(" : ":has(");
     html = html.replace(css, styled);
     const hash = createHash("sha256").update(styled).digest("base64");
     const headers = response.headers();

@@ -1490,7 +1490,7 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
             <DrawingPanel model={model} builds={builds} multi={multi} drawing={props.drawing} pxPerMm={props.pxPerMm} />
           }
         >
-          <div class="media-col" data-empty={gallery.empty}>
+          <div class="media-col" data-empty={gallery.empty || undefined}>
             {/* biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users need to scroll the gallery on narrow screens even without JavaScript. */}
             <section class="media" tabindex="0" aria-label="Drawings and photos">
               <DrawingPanel
@@ -1503,8 +1503,8 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
               {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role from a list styled with list-style: none (G4). */}
               <ul class="photos" role="list">
                 <For each={gallery.tiles}>
-                  {({ photo, alt, caption, versions, first, note }) => (
-                    <li class={photoClass(photo.trim) || undefined} data-pv={versions} data-first={first}>
+                  {({ photo, alt, caption, versions, overflow, note }) => (
+                    <li class={photoClass(photo.trim) || undefined} data-bp={versions} data-o={overflow || undefined}>
                       <a href={photo.paths.webp_large} data-viewer="" data-caption={caption}>
                         <picture>
                           <source
@@ -1544,8 +1544,8 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
                 </For>
               </ul>
             </section>
-            <Show when={(model.photos?.length ?? 0) > 4}>
-              <label class="pill morep" data-pv={gallery.more}>
+            <Show when={gallery.more}>
+              <label class="pill morep" data-bp={gallery.more}>
                 <input type="checkbox" />
                 All photos
               </label>
@@ -1553,15 +1553,15 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
             <p class="gallery-credit">
               Photos:{" "}
               <For each={gallery.credits}>
-                {({ photo, versions, first, after, afterFirst }, i) => (
-                  <span data-pv={[...versions].join(" ")} data-first={[...first].join(" ")}>
+                {({ photo, versions, overflow, after, afterOverflow }, i) => (
+                  <span data-bp={[...versions].join(" ")} data-o={overflow.join(" ") || undefined}>
                     {photo.credit_url ? (
                       <ExtLink href={photo.credit_url}>{curlyQuotes(photo.credit_text)}</ExtLink>
                     ) : (
                       curlyQuotes(photo.credit_text)
                     )}
                     <Show when={i() < gallery.credits.length - 1}>
-                      <span data-pv={after.join(" ")} data-first={afterFirst.join(" ")}>
+                      <span data-bp={after.join(" ")} data-o={afterOverflow.join(" ") || undefined}>
                         {"; "}
                       </span>
                     </Show>

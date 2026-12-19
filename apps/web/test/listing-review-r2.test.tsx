@@ -253,26 +253,28 @@ describe("the build switch handles as many builds as the schema allows (P3)", ()
       for (const el of card?.querySelectorAll("[data-bp]") ?? []) {
         const n = el.getAttribute("data-bp");
         if (n === "1") continue;
-        const shown = `.card:has(.bsw input[value="${n}"]:checked) ${el.tagName === "SPAN" ? "span" : `.${el.classList[0]}`}[data-bp="${n}"]`;
-        expect(css, shown).toContain(shown);
+        const rule = `.card:has(.bsw input[value="${n}"]:checked) [data-bp]:not([data-bp~="${n}"])`;
+        expect(css, rule).toContain(rule);
       }
     });
   });
 
   it("writes rules up to the maximum and adds them to the listing stylesheet", () => {
     const css = buildSwitchCss();
-    expect(css).toContain(`.card:has(.bsw input[value="${MAX_BUILDS}"]:checked) .bp[data-bp="${MAX_BUILDS}"]`);
+    expect(css).toContain(
+      `.card:has(.bsw input[value="${MAX_BUILDS}"]:checked) [data-bp]:not([data-bp~="${MAX_BUILDS}"])`,
+    );
     expect(css).not.toContain(`[value="${MAX_BUILDS + 1}"]`);
     expect(css).toMatch(
-      /\.card \[data-bp\]:not\(\[data-bp="1"\]\),\s*\.card:has\(\.bsw input:not\(\[value="1"\]\):checked\) \[data-bp="1"\] \{\s*display: none;\s*\}/,
+      /\.card:not\(:has\(\.bsw input:not\(\[value="1"\]\):checked\)\) \[data-bp\]:not\(\[data-bp~="1"\]\)[^{]*\{display:none;\}/,
     );
     expect(listingStylesheet(".a{}")).toBe(`.a{}\n${css}`);
     expect(maxBuilds([{ builds: [1] }, { builds: [1, 2, 3] }, { builds: [1, 2] }])).toBe(3);
     expect(maxBuilds([])).toBe(1);
     const three = buildSwitchCss(3);
-    expect(three).toContain('.card:has(.bsw input[value="3"]:checked) .dim[data-bp="3"]');
+    expect(three).toContain('.card:has(.bsw input[value="3"]:checked) [data-bp]:not([data-bp~="3"])');
     expect(three).not.toContain('[value="4"]');
-    expect(three.match(/:has\(/g)).toHaveLength(2 + 2 * 4);
+    expect(three.match(/:has\(/g)).toHaveLength(3 + 2);
     expect(listingStylesheet(".a{}", "", "", 3)).toBe(`.a{}\n${three}`);
     const one = buildSwitchCss(1);
     expect(one).not.toMatch(/input\[value="\d+"\]/);

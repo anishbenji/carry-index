@@ -19,7 +19,7 @@
   border-top: 0;
 }
 /* A line high even before its words arrive, so its margins never collapse through it and move the section. */
-:is(.spec-sheet, .builds-sec, .bag-refs) h2 {
+h2.display {
   min-height: 1lh;
   font-size: 1.375rem;
   margin-bottom: 1rem;
@@ -49,25 +49,27 @@
 .sold-as {
   margin-top: 0.375rem;
 }
-.builds-sec .table-wrap {
-  margin-top: 0;
-  border: 1px solid var(--ed);
-}
-.builds-sec table {
-  min-width: 30rem;
-}
-.builds-sec tr:last-child > * {
-  border-bottom: 0;
-}
-/* The shared sheet gives fabric-note row headers normal weight. */
-.builds-sec tbody th {
-  font-weight: 700;
-}
-.builds-sec thead th:nth-child(2),
-.builds-sec thead th:nth-child(3),
-.builds-sec thead th:nth-child(5),
-.builds-sec thead th:nth-child(6) {
-  text-align: right;
+@supports (--multi-build: 1) {
+  .builds-sec .table-wrap {
+    margin-top: 0;
+    border: 1px solid var(--ed);
+  }
+  .builds-sec table {
+    min-width: 30rem;
+  }
+  .builds-sec tr:last-child > * {
+    border-bottom: 0;
+  }
+  /* The shared sheet gives fabric-note row headers normal weight. */
+  .builds-sec tbody th {
+    font-weight: 700;
+  }
+  .builds-sec thead th:nth-child(2),
+  .builds-sec thead th:nth-child(3),
+  .builds-sec thead th:nth-child(5),
+  .builds-sec thead th:nth-child(6) {
+    text-align: right;
+  }
 }
 
 .pitch-by {

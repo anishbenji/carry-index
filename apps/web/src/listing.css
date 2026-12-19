@@ -7,6 +7,12 @@
 /* The listing's stylesheet adds its own layout, chart, filters and comparison table to the shared card rules. */
 @import "./styles.css";
 @import "./card.css";
+:where([data-group]) h2.display,
+:where(.bhero) ~ section h2.display {
+  font-size: clamp(1.5rem, 4.4vw, 2.5rem);
+  margin-bottom: 0.75rem;
+}
+
 /* Bold row headers in a table body: fabric-note tables render `tbody th[scope="row"]` at normal weight (while
    `th[scope="rowgroup"]` stays bold), whereas the listing's comparison table (here) and the bag pages' versions table
    (in `bag.css`) set explicit `font-weight: 700`, scoped to their wrappers' classes so the build's guard sees them. */

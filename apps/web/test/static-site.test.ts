@@ -1311,7 +1311,7 @@ describe("staticSite", () => {
     expect(switchBuilds(listingHtml)).toBe(uhmwpeBuilds());
     expect(builds).toBeGreaterThanOrEqual(2);
     const headEnd = expectSharedHead(inlined, listingSheet.source, builds);
-    expect(inlined).toContain(`.card:has(.bsw input[value="${builds}"]:checked) .bp[data-bp="${builds}"]`);
+    expect(inlined).toContain(`.card:has(.bsw input[value="${builds}"]:checked) [data-bp]:not([data-bp~="${builds}"])`);
     expect(inlined).not.toContain(`[value="${builds + 1}"]`);
     const slots = [...listingHtml.matchAll(/<g class="r\d+ s(\d+)[^"]*"/g)].map((m) => m[1]);
     expect(slots.length).toBeGreaterThanOrEqual(5);
@@ -1471,7 +1471,9 @@ describe("staticSite", () => {
     expect(bagBuilds).toBeGreaterThanOrEqual(2);
     const bagInlined = bagStylesheet(plainBag, bagBuilds);
     expect(bagInlined).toBe(`${plainBag}\n${buildSwitchCss(bagBuilds)}`);
-    expect(bagInlined).toContain(`.card:has(.bsw input[value="${bagBuilds}"]:checked) .bp[data-bp="${bagBuilds}"]`);
+    expect(bagInlined).toContain(
+      `.card:has(.bsw input[value="${bagBuilds}"]:checked) [data-bp]:not([data-bp~="${bagBuilds}"])`,
+    );
     expect(bagInlined).not.toContain(`[value="${bagBuilds + 1}"]`);
     const listingHtml = sources.get("backpacks/uhmwpe.html") ?? "";
     const styleStart = listingHtml.indexOf("<style>") + "<style>".length;
@@ -1486,18 +1488,15 @@ describe("staticSite", () => {
     const bagSheets = models.map((model) => {
       const html = sources.get(`bags/${model.slug}.html`) ?? "";
       const drawingRules = sets[model.slug] || model.photos?.length ? bagAlignCss() : "";
-      const sheet = model.photos?.length ? bagInlined : bagStylesheet(plainBag + soloRules, bagBuilds);
+      const sheet = bagStylesheet(model.photos?.length ? plainBag : plainBag + soloRules, model.builds.length);
       const servedBag = sheet + drawingRules + photoRules([model]);
       expect(html.includes(`<style>${servedBag}</style>`), model.slug).toBe(true);
       expect(html.includes("--a-m:")).toBe(false);
       return servedBag;
     });
-    // Photo rules are shared by version count, so bags with photos and the same number of versions share one sheet.
-    const sheetKinds = models.map((m) =>
-      m.photos?.length ? `photos-${m.builds.length}` : sets[m.slug] ? "drawing" : "plain",
-    );
-    expect(new Set(bagSheets).size).toBe(new Set(sheetKinds).size);
-    expect(new Set(bagSheets.map((sheet, i) => `${sheetKinds[i]} ${sheet}`)).size).toBe(new Set(sheetKinds).size);
+    // Fixed on purpose: a count worked out with the photo grouping would change along with a fault in it. A new bag adds
+    // one when no listed bag shares its drawing, version count and photo rules.
+    expect(new Set(bagSheets).size).toBe(7);
     const dir = join(out, "client.sheets");
     // /backpacks takes a sheet of its own once it lists a bag the shared listing sheet leaves out (or outgrows its
     // HTML); that sheet is then served as large-list.css, and otherwise no such file is written.

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
@@ -434,8 +435,13 @@ describe("the drawing's dimension rules follow the chosen build (r19, P3)", () =
 
   it("shows a chosen build's rules with their own layout, not as inline text", () => {
     const css = buildSwitchCss();
-    expect(css).toMatch(/\.card:has\(\.bsw input\[value="2"\]:checked\) \.dim\[data-bp="2"\][^{]*\{\s*display: flex;/);
-    expect(css).toContain('.card:has(.bsw input[value="20"]:checked) .dim[data-bp="20"]');
+    expect(css).toMatch(
+      /\.card:has\(\.bsw input\[value="2"\]:checked\) \[data-bp\]:not\(\[data-bp~="2"\]\)[^{]*\{display:none;\}/,
+    );
+    const card = readFileSync("src/card.css", "utf8");
+    expect(card).toMatch(/\.dh \{[^}]*display: flex;/);
+    expect(card).toMatch(/\.dw \{[^}]*display: flex;/);
+    expect(css).toContain('.card:has(.bsw input[value="20"]:checked) [data-bp]:not([data-bp~="20"])');
   });
 });
 

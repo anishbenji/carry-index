@@ -61,78 +61,72 @@
 .media a[data-viewer]:focus-visible {
   outline-offset: -3px;
 }
-.media-col {
-  container-type: inline-size;
-}
-.media {
-  --ph: min(78cqw, 22rem);
-  display: var(--md, flex);
-  overflow: auto hidden;
-  scroll-snap-type: x mandatory;
-  overscroll-behavior-x: contain;
-  border-bottom: 1px solid var(--l);
-}
-.media > figure {
-  flex: 0 0 92%;
-  height: auto;
-  scroll-snap-align: start;
-  border: 0;
-}
-.media ul {
-  display: var(--photos, contents);
-  list-style: none;
-}
-.media li {
-  position: relative;
-  flex: none;
-  width: max-content;
-  min-width: calc(var(--ph) * var(--pw));
-  max-width: var(--ph);
-  --pd: grid;
-  scroll-snap-align: start;
-  border-left: 1px solid var(--l);
-  background: var(--pb, #fff);
-}
-.media li img {
-  display: block;
-  height: var(--ph);
-  width: calc(var(--ph) * var(--pw));
-  min-width: 100%;
-  max-width: 100%;
-  object-fit: cover;
-  object-position: var(--px) 50%;
-  mix-blend-mode: var(--pm, normal);
-}
-.photo-caption {
-  display: block;
-  padding: 0.5rem 0.75rem;
-  width: max-content;
-  max-width: 100%;
-  font-size: 0.75rem;
-  line-height: 1.4;
-  color: #182739;
-  overflow-wrap: anywhere;
-}
-.photo-note {
-  display: none;
-}
-.media-col .gallery-credit > [data-pv] {
-  --pd: inline;
-}
-.media-col .gallery-credit {
-  display: var(--credit, block);
-  padding: 0.5rem 1.25rem;
-  font-size: 0.75rem;
-  color: var(--dim);
-}
-.morep {
-  --pd: none;
-  display: var(--pd);
+@supports (--bag-photos: 1) {
+  .media-col {
+    container-type: inline-size;
+  }
+  .media {
+    --ph: min(78cqw, 22rem);
+    display: var(--md, flex);
+    overflow: auto hidden;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    border-bottom: 1px solid var(--l);
+  }
+  .media > figure {
+    flex: 0 0 92%;
+    height: auto;
+    scroll-snap-align: start;
+    border: 0;
+  }
+  .media ul {
+    display: var(--photos, contents);
+    list-style: none;
+  }
+  .media li {
+    position: relative;
+    flex: none;
+    width: max-content;
+    min-width: calc(var(--ph) * var(--pw));
+    max-width: var(--ph);
+    scroll-snap-align: start;
+    border-left: 1px solid var(--l);
+    background: var(--pb, #fff);
+  }
+  .media li img {
+    display: block;
+    height: var(--ph);
+    width: calc(var(--ph) * var(--pw));
+    min-width: 100%;
+    max-width: 100%;
+    object-fit: cover;
+    object-position: var(--px) 50%;
+    mix-blend-mode: var(--pm, normal);
+  }
+  .photo-caption {
+    display: block;
+    padding: 0.5rem 0.75rem;
+    width: max-content;
+    max-width: 100%;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: #182739;
+    overflow-wrap: anywhere;
+  }
+  .photo-note {
+    display: none;
+  }
+  .media-col .gallery-credit {
+    display: var(--credit, block);
+    padding: 0.5rem 1.25rem;
+    font-size: 0.75rem;
+    color: var(--dim);
+  }
+  .morep {
+    display: none;
+  }
 }
 @media (width < 900px) {
-  .media .dh {
-    line-height: 1.1;
-  }
   /* The switch shows one pair at a time, so both share a grid cell. */
   .draw .dviews {
     grid-area: 1 / 1;
@@ -153,16 +147,23 @@
     padding: 0 0.75rem 0.75rem 1.75rem;
     gap: 0.1875rem;
   }
-  /* The caption row keeps the caption's least height before the caption arrives, so the views, centred above it, stay
-     put on a page that arrives in pieces. */
-  .media .draw {
-    grid-template-rows: 1fr minmax(2.0625rem, auto);
-    min-height: var(--mh, calc(var(--ph) + 2.0625rem));
-  }
-  .media .draw .dviews {
-    /* Enlarged dimension labels need the same reserved height in either view. */
-    min-height: var(--dh, 12rem);
-    zoom: min(1.04, 92cqw / calc(278px + 3.125rem));
+}
+@supports (--bag-photos: 1) {
+  @media (width < 900px) {
+    .media .dh {
+      line-height: 1.1;
+    }
+    /* The caption row keeps the caption's least height before the caption arrives, so the views, centred above it, stay
+       put on a page that arrives in pieces. */
+    .media .draw {
+      grid-template-rows: 1fr minmax(2.0625rem, auto);
+      min-height: var(--mh, calc(var(--ph) + 2.0625rem));
+    }
+    .media .draw .dviews {
+      /* Enlarged dimension labels need the same reserved height in either view. */
+      min-height: var(--dh, 12rem);
+      zoom: min(1.04, 92cqw / calc(278px + 3.125rem));
+    }
   }
 }
 @media (max-width: 409px) {
@@ -211,64 +212,67 @@
   }
 }
 @media (min-width: 900px) {
-  .media-col {
-    border-right: 1px solid var(--l);
-  }
-  .media {
-    display: var(--md, block);
-    overflow: visible;
-  }
   .draw {
     align-self: start;
-  }
-  .media > figure {
-    border-bottom: 1px solid var(--l);
   }
   /* The panel ends at its bar, so the column divider beside and below it belongs to the specs. */
   .card-info {
     margin-left: -1px;
     border-left: 1px solid var(--l);
   }
-  .media ul {
-    display: var(--photos, grid);
-    padding: 0;
-    grid-template-columns: 1fr 1fr;
-    gap: 1px;
-    background: var(--l);
-  }
-  /* Fill an odd row's vacant cell without giving the separator colour a whole tile. */
-  .media ul::after {
-    content: "";
-    background: var(--s);
-  }
-  .media li {
-    width: auto;
-    min-width: 0;
-    max-width: none;
-    border: 0;
-  }
-  .media li img {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 1;
-  }
-  .morep {
-    --pd: flex;
-    display: var(--pd);
-    margin: 0.75rem 1.25rem 0;
-    width: fit-content;
-  }
 }
-/* Only the photo's white background is warmed; captions retain their measured dark ink. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+@supports (--bag-photos: 1) {
+  @media (min-width: 900px) {
+    .media-col {
+      border-right: 1px solid var(--l);
+    }
+    .media {
+      display: var(--md, block);
+      overflow: visible;
+    }
+    .media > figure {
+      border-bottom: 1px solid var(--l);
+    }
+    .media ul {
+      display: var(--photos, grid);
+      padding: 0;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: var(--l);
+    }
+    /* Fill an odd row's vacant cell without giving the separator colour a whole tile. */
+    .media ul::after {
+      content: "";
+      background: var(--s);
+    }
+    .media li {
+      width: auto;
+      min-width: 0;
+      max-width: none;
+      border: 0;
+    }
+    .media li img {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1;
+    }
+    .morep {
+      display: flex;
+      margin: 0.75rem 1.25rem 0;
+      width: fit-content;
+    }
+  }
+  /* Only the photo's white background is warmed; captions retain their measured dark ink. */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --pb: #f3ede2;
+      --pm: multiply;
+    }
+  }
+  :root[data-theme="dark"] {
     --pb: #f3ede2;
     --pm: multiply;
   }
-}
-:root[data-theme="dark"] {
-  --pb: #f3ede2;
-  --pm: multiply;
 }
 @supports (--unscaled-panel: 1) {
   .media > .unscaled-panel {
@@ -308,8 +312,10 @@
   }
 }
 
-@media (forced-colors: active) {
-  :is(:root[data-theme], :root:not([data-theme])) {
-    --pm: normal;
+@supports (--bag-photos: 1) {
+  @media (forced-colors: active) {
+    :is(:root[data-theme], :root:not([data-theme])) {
+      --pm: normal;
+    }
   }
 }

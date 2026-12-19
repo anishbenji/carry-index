@@ -448,7 +448,7 @@ test("every live bag captions drawings by view without repeating its name", { ta
     const version = (await selected.count()) ? await selected.inputValue() : "1";
     const model = exportedModels().find((model) => model.slug === slug);
     const catalogue = model?.photos ?? [];
-    const tiles = await page.locator(`.photos li[data-pv~="${version}"]`).evaluateAll((tiles) =>
+    const tiles = await page.locator(`.photos li[data-bp~="${version}"]`).evaluateAll((tiles) =>
       tiles.map((tile) => ({
         path: tile.querySelector("a")?.getAttribute("href"),
         caption: tile.querySelector("a")?.getAttribute("data-caption"),
@@ -570,6 +570,18 @@ test("fallback labels fit at normal and 200 percent text without ellipsis", { ta
     await session.send("Page.setFontSizes", { fontSizes: { standard: size, fixed: size } });
     for (const width of [320, 390, 430]) {
       await openAtWidth(page, PHOTO_PAGE, width);
+      const links = page.locator(".photos li > a");
+      expect(await links.count()).toBeGreaterThan(0);
+      for (const link of await links.all()) {
+        const bounds = await link.evaluate((a) => ({
+          link: a.getBoundingClientRect(),
+          image: a.querySelector("img")?.getBoundingClientRect(),
+          caption: a.querySelector(".photo-caption")?.getBoundingClientRect(),
+        }));
+        expect(bounds.link.top).toBe(bounds.image?.top);
+        expect(bounds.image?.bottom).toBe(bounds.caption?.top);
+        expect(bounds.link.bottom).toBe(bounds.caption?.bottom);
+      }
       const labels = await page.locator(".photo-caption").evaluateAll((els) =>
         els.map((el) => ({
           width: el.clientWidth,
@@ -727,7 +739,7 @@ test("version pills filter photos, credits and viewer, including a shared photo 
   await gotoReady(page, PHOTO_PAGE);
   const visible = page.locator(".photos li:visible");
   await expect(visible).toHaveCount(4);
-  expect(await page.locator(".gallery-credit > [data-pv]:visible > a").allTextContents()).toEqual([
+  expect(await page.locator(".gallery-credit > [data-bp]:visible > a").allTextContents()).toEqual([
     "Synthetic source 1",
     "Synthetic source 3",
     "Synthetic source 4",
@@ -769,7 +781,7 @@ test("version pills filter photos, credits and viewer, including a shared photo 
   await expect(visible.locator("img").first()).toHaveAttribute("alt", /Synthetic/);
   const heavy = await visible.locator("img").evaluateAll((els) => els.map((el) => el.getAttribute("alt")));
   expect(heavy).toEqual(["Synthetic pack, view 2", "Synthetic pack, view 3", "Synthetic pack, view 6"]);
-  const credits = await page.locator(".gallery-credit > [data-pv]:visible > a").allTextContents();
+  const credits = await page.locator(".gallery-credit > [data-bp]:visible > a").allTextContents();
   expect(credits).toEqual(["Synthetic source 2", "Synthetic source 3", "Synthetic source 6"]);
   await expect(page.locator(".gallery-credit")).toHaveText(
     "Photos: Synthetic source 2; Synthetic source 3; Synthetic source 6",
@@ -1031,6 +1043,8 @@ for (const extra of ["open", "packed"] as const) {
           await media.scrollIntoViewIfNeeded();
           await media.hover();
           const top = await page.evaluate(() => scrollY);
+          const room = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight - scrollY);
+          expect(room, "the page has room to scroll").toBeGreaterThan(0);
           await page.mouse.wheel(0, 100);
           await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(top);
         }
