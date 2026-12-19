@@ -1,7 +1,9 @@
 # Amendment to ADR-0017: size budgets by route type, judged per page
 
 - **Status:** Accepted (owner, 2026-12-04, restructure question 7, option a); amended by
-  [ADR-0056](../0056-addresses.md) on 2026-12-08: its addresses, not its numbers, with filter pages in the row of listings
+  [ADR-0056](../0056-addresses.md) on 2026-12-08 (addresses, not numbers) and by the
+  [bag-page-limit amendment](0017-bag-page-limit.md) on 2026-12-20 (`/bags/<slug>` HTML raised to 16 KB; every other
+  route type unchanged)
 - **Amends:** [ADR-0017](../0017-budgets.md) (N2), how its size rows are applied; the three combined rows (every front
   and side drawing, every back and three-quarter drawing, all fabric figures) are retired and replaced by per-file caps.
   No other number changes.
@@ -77,3 +79,10 @@ would fit. Decision 4's forecast remains informational for card selection. The l
 compact cards are gone. The HTML holds at most 20 cards, and the cards after them come from data
 ([ADR-0056's amendment](0056-large-lists.md)). The build fails when the page passes 35,999 B in either gzip or Brotli,
 which stays the maximum. Decision 4's forecast is unchanged.
+
+## Amendment, 20 December 2026 (owner)
+
+Bag detail pages (`/bags/<slug>`) move out of `item` into their own `bag` route type in
+`packages/deploy/route-budgets.json` with a 16 KB (16,000 B) compressed HTML limit, failing above 100%, and 8 KB of
+JavaScript (widget code included). Non-bag item pages (`/gear/<slug>`) remain in `item` at 14 KB, and every other
+route type keeps its existing limit. See [0017-bag-page-limit.md](0017-bag-page-limit.md).

@@ -799,10 +799,10 @@ renders every page and fails on the noun, allowing only the verb phrases it list
 - `bun run size`: every built page against its route type in `packages/deploy/route-budgets.json` (ADR-0017
   amendment of 4 Dec 2026), each page judged on its own in gzip and in Brotli, at the larger of size-limit's levels and
   Cloudflare's edge levels (gzip 8 and 9, Brotli 4 and 11; `packages/checks/src/route-budgets.ts`). The route types:
-  home, item (`/bags/<slug>` for bags and `/gear/<slug>` for anything that is not a bag, ADR-0056), learn notes,
-  glossary and hubs, and
-  `/sources`, `/about` and the 404 page, each 14 KB of HTML with CSS and 8 KB of JavaScript; category listings and
-  collections, 40 KB of HTML with the opening portion in 14 KB (through the start of the cards on
+  home, item (`/gear/<slug>` for anything that is not a bag, ADR-0056), learn notes, glossary and hubs, journal, and
+  `/sources`, `/about` and the 404 page, each 14 KB of HTML with CSS and 8 KB of JavaScript; bag detail pages
+  (`/bags/<slug>`, `bag` route type, ADR-0017 amendment of 20 Dec 2026), 16 KB of HTML with CSS and 8 KB of JavaScript;
+  category listings and collections, 40 KB of HTML with the opening portion in 14 KB (through the start of the cards on
   `/backpacks` and `/backpacks/uhmwpe`), and 15 KB of JavaScript before a widget opens. A listing or collection fails at 90% of
   its HTML budget (36,000 B fails, 35,999 B passes), every other page above 100%. A page's JavaScript is its inline
   scripts, the scripts it names (a `src`, a script preload, an import in an inline script, a root-relative `.js` path
@@ -970,7 +970,7 @@ settled slides announce. Native `scrollend` settles the viewer where supported; 
 debounce. Unknown photo-note suffixes stop the build rather than disappearing with the version labels. The photo strip clips vertical overflow with its 44 px switch target inside its bounds. Tests
 cover all contrast/saved-theme pairs using clipped page screenshots, checking painted backgrounds before line pixels
 (element screenshots can silently drop Chromium's forced-colour paint). `bun run size` holds every real bag page, photos
-included, under 14,000 bytes.
+included, to at most 16,000 bytes (raised from 14,000 bytes on 20 Dec 2026; `docs/adr/amendments/0017-bag-page-limit.md`).
 
 ### Listing drawing columns (D237)
 

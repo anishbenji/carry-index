@@ -434,15 +434,57 @@ describe("evaluateRouteBudgets: the 90% cutoff (review r2)", () => {
     );
   });
 
-  it("holds the committed listing to under 36,000 B: 36,000 B fails, 35,999 B passes", () => {
+  it("holds the committed listing to under 36,000 B, bag pages to 16,000 B and every other non-listing route to 14,000 B", () => {
     const parsed = parseRouteBudgets(REAL);
     if (!parsed.ok) throw new Error("the committed budgets do not parse");
     const listing = parsed.budgets.routeTypes.listing;
     if (listing === undefined) throw new Error("no listing route type");
     expect(largestPassingSize(listing)).toBe(35_999);
-    const item = parsed.budgets.routeTypes.item;
-    if (item === undefined) throw new Error("no item route type");
-    expect(largestPassingSize(item)).toBe(14_000);
+    const bag = parsed.budgets.routeTypes.bag;
+    if (bag === undefined) throw new Error("no bag route type");
+    expect(largestPassingSize(bag)).toBe(16_000);
+    for (const name of ["home", "item", "learn", "journal", "site"] as const) {
+      const row = parsed.budgets.routeTypes[name];
+      if (row === undefined) throw new Error(`no ${name} route type`);
+      expect(largestPassingSize(row), name).toBe(14_000);
+    }
+  });
+
+  it("fails a bag page just over 16,000 B and a non-bag page just over 14,000 B under the committed budgets", () => {
+    const htmlOver = (limit: number) => {
+      let seed = 19;
+      const chunks: string[] = [];
+      let text = "";
+      let size = 0;
+      while (size <= limit) {
+        for (let i = 0; i < 64; i++) {
+          seed = (seed * 48271) % 2147483647;
+          chunks.push(seed.toString(36));
+        }
+        text = page(`<p>${chunks.join(" ")}</p>`);
+        const c = compressed(text);
+        size = Math.max(c.gzip, c.brotli);
+      }
+      return { html: text, size };
+    };
+    const between14kAnd16k = htmlOver(14_000);
+    expect(between14kAnd16k.size).toBeGreaterThan(14_000);
+    expect(between14kAnd16k.size).toBeLessThanOrEqual(16_000);
+    expect(evaluateRouteBudgets(site({ "bags/sample.html": between14kAnd16k.html, ...CAPPED })).ok).toBe(true);
+    const gearFail = evaluateRouteBudgets(site({ "gear/sample.html": between14kAnd16k.html, ...CAPPED }));
+    expect(gearFail.ok).toBe(false);
+    expect(gearFail.lines.join("\n")).toContain("gear/sample.html (item): HTML");
+    expect(gearFail.lines.join("\n")).toContain("limit 14000 B: FAIL");
+    const aboutFail = evaluateRouteBudgets(site({ "about.html": between14kAnd16k.html, ...CAPPED }));
+    expect(aboutFail.ok).toBe(false);
+    expect(aboutFail.lines.join("\n")).toContain("limit 14000 B: FAIL");
+
+    const over16k = htmlOver(16_000);
+    expect(over16k.size).toBeGreaterThan(16_000);
+    const bagFail = evaluateRouteBudgets(site({ "bags/sample.html": over16k.html, ...CAPPED }));
+    expect(bagFail.ok).toBe(false);
+    expect(bagFail.lines.join("\n")).toContain("bags/sample.html (bag): HTML");
+    expect(bagFail.lines.join("\n")).toContain("limit 16000 B: FAIL");
   });
 });
 
@@ -495,7 +537,7 @@ describe("matchRouteTypes", () => {
       "backpacks/uhmwpe.html": "backpacks",
       "collections/uhmwpe-backpacks.html": "collection",
       "gear/ula-cicada-22l.html": "item",
-      "bags/ula-cicada-22l.html": "item",
+      "bags/ula-cicada-22l.html": "bag",
       "fabrics.html": "learn",
       "fabrics/ultra.html": "learn",
       "glossary.html": "learn",
@@ -595,9 +637,10 @@ describe("the committed route budgets", () => {
     expect(parsed.ok ? [] : parsed.problems).toEqual([]);
   });
 
-  it("stay within ADR-0017 and its route-type amendment", () => {
+  it("stay within ADR-0017 and its route-type and bag-page-limit amendments", () => {
     if (!parsed.ok) throw new Error("the committed budgets do not parse");
     const { routeTypes, files } = parsed.budgets;
+    expect(routeTypes.bag).toBeDefined();
     const listingTypes = new Set(["listing", "backpacks", "backpack-comparison", "directory", "collection"]);
     for (const [name, row] of Object.entries(routeTypes)) {
       if (listingTypes.has(name)) {
@@ -606,6 +649,11 @@ describe("the committed route budgets", () => {
         expect(row.fold?.html, name).toBeLessThanOrEqual(14_000);
         expect(row.javascript.limit, name).toBeLessThanOrEqual(15_000);
         expect(row.forecast, name).toBeDefined();
+      } else if (name === "bag") {
+        expect(row.html, name).toBe(16_000);
+        expect(row.failAt, name).toBeLessThanOrEqual(1);
+        expect(row.javascript.limit, name).toBeLessThanOrEqual(8_000);
+        expect(row.javascript.counts, name).toBe("widget-code-included");
       } else {
         expect(row.html, name).toBeLessThanOrEqual(14_000);
         expect(row.failAt, name).toBeLessThanOrEqual(1);
