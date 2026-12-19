@@ -12,6 +12,161 @@ when that release's production deploy step finished. A release that changes noth
 Changes merged since the last release are described in [docs/changes/](docs/changes/), one file per change, until
 the release that deploys them lists them here.
 
+## [2026.12.19.18] - 2026-12-19
+
+Deployed 19:08 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50493555370/attempts/1)).
+
+The check that measures every live page after a deploy now asks for 16 pages at once instead of 8, so it has room for more bags within the same time limits.
+
+### Added
+
+- ALPAKA's Momentum Sling and Momentum Duffel, each with four line drawings, its specifications and links to ALPAKA's page and Pack Hacker's review.
+
+## [2026.12.19.17] - 2026-12-19
+
+Deployed 18:14 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50488442678/attempts/1)).
+
+The chart's browser tests now keep waiting when a redraw cancels an animation, instead of stopping with an error.
+
+### Added
+
+- The Scarters Terminal T2 Backpack, a nylon travel backpack, with four line drawings, its specifications and links to the maker's pages.
+
+## [2026.12.19.16] - 2026-12-19
+
+Deployed 17:46 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50485722581/attempts/1)).
+
+The backpack chart keeps bag names visible when several bags have similar weights and volumes.
+
+### Changed
+
+- ALPAKA's Momentum Backpack is now listed as Ultralight instead of Packable, in the filters, the weight chart and on its own page. Its description no longer calls it packable.
+
+## [2026.12.19.15] - 2026-12-19
+
+Deployed 17:24 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50483781922/attempts/1)).
+
+### Changed
+
+- Prices in other currencies now include a US dollar estimate rounded to the nearest $10. Lists with several currencies use that estimate to sort by price.
+
+## [2026.12.19.14] - 2026-12-19
+
+Deployed 17:07 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50482037111/attempts/1)).
+
+### Added
+
+- Bag pages show how each version compares with 198 airlines’ carry-on and personal item limits. Search for an airline or choose a region to see size and weight limits and links to the rules.
+
+## [2026.12.19.13] - 2026-12-19
+
+Deployed 16:47 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50480373907/attempts/1)).
+
+The deploy gate accepts the two airline fit files that bag pages will load, and the slings test follows the 100 px minimum drawing height.
+
+### Added
+
+- The tomtoc Explorer-T21 Sling Bag S, in recycled polyester and X-Pac, with four line drawings, its specifications and links to the maker's pages.
+
+## [2026.12.19.12] - 2026-12-19
+
+Deployed 15:29 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50472953233/attempts/1)).
+
+Routine airline updates now have a separate preparation and review process.
+
+Records for 62 airlines were checked again, and their limits are the same.
+
+Records for eight airlines were brought up to date. Mokulele Airlines now lists its size and weight limits under the personal item, as the airline does.
+
+The daily airline check now reads sizes that give both units after each number, such as 40 cm/15 in x 30 cm/11 in x 20 cm/7 in.
+
+### Changed
+
+- Short slings can now be drawn at the same scale as the other slings, and sling drawings on phone-width lists can be a little smaller.
+
+### Fixed
+
+- On a bag page, the width line and its label sit below a strap that hangs under the bag, instead of crossing it.
+
+## [2026.12.19.11] - 2026-12-19
+
+Deployed 14:21 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50466918833/attempts/1)).
+
+### Added
+
+- The Mokobara Briefcase, a nylon laptop briefcase, with four line drawings, its specifications and links to the maker's page.
+
+## [2026.12.19.10] - 2026-12-19
+
+Deployed 14:10 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50466020130/attempts/1)).
+
+The build prepares two shared files for airline size and weight comparisons.
+
+Bag pages load the photo viewer styles when a reader first opens a photo or drawing.
+
+### Fixed
+
+- Pressing an arrow key several times while a photo opens now moves by every press.
+
+## [2026.12.19.9] - 2026-12-19
+
+Deployed 12:47 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50458507927/attempts/1)).
+
+### Changed
+
+- When you filter backpacks, each card starts on the lightest matching version. Sorting uses that version too. On the UHMWPE page, the comparison table shows that version's figures in place of the full range, and keeps them while you look at others on the card.
+
+## [2026.12.19.8] - 2026-12-19
+
+Deployed 12:35 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50457364590/attempts/1)).
+
+The check after each deploy now judges a page's blocking time on the middle of its three loads, so one slow load no longer fails it.
+
+### Added
+
+- The original Scarters Terminal Backpack's page now has ten photos, from the front pockets to the detached sling, and a fifth line drawing of its open tech compartment.
+
+## [2026.12.19.7] - 2026-12-19
+
+Deployed 12:04 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50454434052/attempts/1)).
+
+No change to the site. The comparison table can now display one matching version when filters supply a selection.
+
+## [2026.12.19.6] - 2026-12-19
+
+Deployed 11:40 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50452363475/attempts/1)).
+
+### Changed
+
+- When you filter the Bags directory, a bag with several versions shows the volumes and weights of only the versions that match, and sorting ranks it by the lightest of them.
+
+## [2026.12.19.5] - 2026-12-19
+
+Deployed 11:28 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50451271307/attempts/1)).
+
+### Added
+
+- The original Scarters Terminal Backpack, a discontinued bag, with four line drawings, its specifications and a link to its archived product page.
+
+## [2026.12.19.4] - 2026-12-19
+
+Deployed 10:58 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50448515330/attempts/1)).
+
+No change to the site. The large-list filter script drops the branches used only by the directory and combined listings, reducing its Brotli 4 bundle by 273 B.
+
+## [2026.12.19.3] - 2026-12-19
+
+Deployed 10:49 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50447723151/attempts/1)).
+
+No change to the site. The weight chart looks longer for room for its names when one more bag joins a crowded part of it,
+so it keeps every name. The data checks expect a price and a product page only from bags still on sale.
+
+The changelog records the releases of 18 December and the early hours of 19 December.
+
+Bag entries can now credit photos taken by Carry Journal.
+
+Bag pages can show a labelled drawing of an open compartment below the scale drawings, or beside them in the phone photo strip.
+
 ## [2026.12.19.2] - 2026-12-19
 
 Deployed 01:00 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50370862186/attempts/1)).
@@ -2251,7 +2406,23 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[Unreleased]: https://github.com/anishbenji/carry-index/compare/db5bbe6...main
+[Unreleased]: https://github.com/anishbenji/carry-index/compare/f56630e...main
+[2026.12.19.18]: https://github.com/anishbenji/carry-index/compare/d281ef8...f56630e
+[2026.12.19.17]: https://github.com/anishbenji/carry-index/compare/121a643...d281ef8
+[2026.12.19.16]: https://github.com/anishbenji/carry-index/compare/57fb0b4...121a643
+[2026.12.19.15]: https://github.com/anishbenji/carry-index/compare/af95089...57fb0b4
+[2026.12.19.14]: https://github.com/anishbenji/carry-index/compare/fb29e19...af95089
+[2026.12.19.13]: https://github.com/anishbenji/carry-index/compare/17a10d0...fb29e19
+[2026.12.19.12]: https://github.com/anishbenji/carry-index/compare/0b66fa0...17a10d0
+[2026.12.19.11]: https://github.com/anishbenji/carry-index/compare/a30a33e...0b66fa0
+[2026.12.19.10]: https://github.com/anishbenji/carry-index/compare/f4ba32e...a30a33e
+[2026.12.19.9]: https://github.com/anishbenji/carry-index/compare/f2116f3...f4ba32e
+[2026.12.19.8]: https://github.com/anishbenji/carry-index/compare/eaa63ee...f2116f3
+[2026.12.19.7]: https://github.com/anishbenji/carry-index/compare/b78730a...eaa63ee
+[2026.12.19.6]: https://github.com/anishbenji/carry-index/compare/f26c211...b78730a
+[2026.12.19.5]: https://github.com/anishbenji/carry-index/compare/4cde442...f26c211
+[2026.12.19.4]: https://github.com/anishbenji/carry-index/compare/a594839...4cde442
+[2026.12.19.3]: https://github.com/anishbenji/carry-index/compare/db5bbe6...a594839
 [2026.12.19.2]: https://github.com/anishbenji/carry-index/compare/dab99e5...db5bbe6
 [2026.12.19.1]: https://github.com/anishbenji/carry-index/compare/c148f60...dab99e5
 [2026.12.18.13]: https://github.com/anishbenji/carry-index/compare/1d1db93...c148f60
