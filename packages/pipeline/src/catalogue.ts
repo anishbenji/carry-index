@@ -5,14 +5,14 @@ import { inputReader } from "../../deploy/src/repo-read.ts";
 import { BAG_TYPES, NO_CARRY_TYPES } from "../../schema/src/bag-types.ts";
 import { entryOf, InputError, idSchema, keyByLength, readYaml, zodProblems } from "./input-errors.ts";
 import type { Photo } from "./photos.ts";
-import { photosOf } from "./photos.ts";
+import { brandIdSchema, photosOf } from "./photos.ts";
 
 // The source files hold far more (sources, claims, prices, photos, notes); these stripping shapes read only the
 // keys a `Bag` is made from, plus a model's classification and what else decides the section listing (a material's
 // section decision, the section's rule). They are local on purpose: the public surface stays `bagSchema`, which every
 // build is checked against before it leaves this module.
 const namesFile = z.record(
-  idSchema,
+  brandIdSchema,
   z.object({ name: z.string().min(1), image_permission: z.object({ status: z.string().optional() }).optional() }),
 );
 const materialsFile = z.record(

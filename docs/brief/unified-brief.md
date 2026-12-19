@@ -296,6 +296,8 @@ Run this the way the tscache director runs: one director thread holds the plan a
   - the rows a new bag adds to `data/sources.yaml`, `data/brands.yaml` and `data/materials.yaml`, and its line in `data/published-addresses.json`. A change to an existing row waits for the owner;
   - in `packages/pipeline/test/public.test.ts`, the new bag's entry in the list of approved bags (its name and versions). Never the lists of what the export withholds, and no other part of that file.
 
+  Only the owner may merge a pull request that adds, changes or removes a `carry-journal/` photo row, even with written approval.
+
   Still the owner's, unless the pull request links their written yes to it:
   - a new bag's address, and taking away a bag, a version or a published address;
   - whether a fabric counts for the UHMWPE section;

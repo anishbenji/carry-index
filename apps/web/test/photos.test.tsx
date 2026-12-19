@@ -233,3 +233,31 @@ it("separates copied photo sources with real text", () => {
   expect(root.querySelector(".gallery-credit")?.textContent).toBe("Photos: Source 1; Source 3");
   dispose();
 });
+
+it("shows plain credits below the photos and on each active viewer slide", () => {
+  const photos = ["Carry Journal", "Carry Journal, edited"].map((credit_text) => ({
+    ...PHOTO,
+    credit_text,
+    credit_url: undefined,
+  }));
+  const model = { ...CATALOGUE.models[0], photos } as PublicModel;
+  const doc = document.implementation.createHTMLDocument("gallery");
+  const dispose = render(() => <BagCard model={model} drawing={undefined} />, doc.body);
+  try {
+    expect(doc.querySelector(".gallery-credit")?.textContent).toBe("Photos: Carry Journal; Carry Journal, edited");
+    expect(doc.querySelector(".gallery-credit a")).toBeNull();
+    vi.spyOn(HTMLDialogElement.prototype, "showModal").mockImplementation(() => {});
+    vi.spyOn(HTMLElement.prototype, "scrollIntoView").mockImplementation(() => {});
+    initViewer(doc);
+    doc.querySelector<HTMLAnchorElement>(".photos a[data-viewer]")?.click();
+    const active = () =>
+      [...doc.querySelectorAll<HTMLLIElement>(".viewer li")].find((li) => !li.inert)?.querySelector("figcaption");
+    expect(active()?.textContent).toBe(`${PHOTO.viewer_caption} · Carry Journal`);
+    doc.querySelector("dialog")?.dispatchEvent(new KeyboardEvent("keydown", { key: "End" }));
+    expect(active()?.textContent).toBe(`${PHOTO.viewer_caption} · Carry Journal, edited`);
+    expect(doc.querySelector(".viewer figcaption a")).toBeNull();
+  } finally {
+    vi.restoreAllMocks();
+    dispose();
+  }
+});

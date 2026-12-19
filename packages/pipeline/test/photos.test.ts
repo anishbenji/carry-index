@@ -123,6 +123,8 @@ describe("bag photos", () => {
     ["empty alt text", { alt: "" }],
     ["no credit", { credit_text: undefined }],
     ["no source", { source_page: undefined }],
+    ["null source", { source_page: null }],
+    ["null credit link", { credit_url: null }],
     ["a source that is not https", { source_page: "http://example.com/pack" }],
     ["no hashes", { sha256: undefined }],
     ["one hash", { sha256: { avif: AVIF } }],
@@ -219,4 +221,29 @@ it("refuses comparison-only photo versions in the catalogue", () => {
   data.variants.push({ id: "comparison-only", name: "Synthetic comparison", record: "comparison" });
   model.text = JSON.stringify(data);
   expect(() => photosFrom(made)).toThrow("versions");
+});
+
+describe("the reserved photo folder", () => {
+  const own = row({ file: "carry-journal/sample", source_page: undefined, credit_text: "Carry Journal" });
+  const files = (patch: Record<string, unknown>) => photosFrom(input([{ ...own, ...patch }], brands("refused")));
+
+  it("accepts either matching credit without a maker grant", () => {
+    expect(files({})).toHaveLength(4);
+    expect(files({ edits: "Cropped", credit_text: "Carry Journal, edited" })).toHaveLength(4);
+  });
+
+  it("refuses links, mismatched credits and unknown versions", () => {
+    for (const patch of [
+      ...[null, "", "https://example.org/photo"].flatMap((url) => [{ source_page: url }, { credit_url: url }]),
+      { credit_text: "Example Maker" },
+      { credit_text: "Carry Journal, edited" },
+      { edits: "Cropped" },
+      { versions: ["other"] },
+    ])
+      expect(() => files(patch)).toThrow(/model.photos.0/);
+  });
+
+  it("refuses even an unused maker with the reserved id", () => {
+    expect(() => catalogueFrom(input([], `${brands("granted")}carry-journal: {name: Sample}`))).toThrow(/brands.yaml/);
+  });
 });
