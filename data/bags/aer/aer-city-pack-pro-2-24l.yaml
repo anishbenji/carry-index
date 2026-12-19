@@ -707,7 +707,7 @@ claims:
   wording_note: 'Takes the place of cpp2-pro-4-b. Anish approved this wording on 19 Dec 2026. research/reviews-2026-11-17/merged/cpp2.json point 5'
 - id: cpp2-pro-4-b
   kind: pro
-  text: Weighed 1.1 kg in testing, close to the listed 1.17 kg (2.57 lb).
+  text: The ULTRA version weighed 1.1 kg in testing, close to its listed 1.17 kg (2.57 lb).
   voice: reviewers
   support: one review
   scope: material
@@ -857,7 +857,7 @@ claims:
   wording_note: 'Takes the place of cpp2-con-4. Anish approved this wording on 19 Dec 2026, told that Pack Hacker disagrees. research/reviews-2026-11-17/merged/cpp2.json point 6'
 - id: cpp2-con-4
   kind: con
-  text: Only one colourway, a washed black.
+  text: The ULTRA version comes in one colour, a washed black.
   voice: reviewers
   support: one review
   scope: general
