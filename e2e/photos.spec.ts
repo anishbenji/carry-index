@@ -244,104 +244,108 @@ test("trimmed phone photos select their painted resolution at DPR 3", { tag: "@p
   }
 });
 
-test("every live bag keeps labels and dimensions eight pixels inside the drawing area", { tag: "@once" }, async ({
-  page,
-}) => {
-  test.setTimeout(120_000);
-  const models = exportedModels();
-  for (const [slug, code] of Object.entries(DRAWINGS)) {
-    // A back view with no box is drawn at the side view's size, so its body's base is taken to stand where the side's does.
-    const body = BODY_BOXES[code]?.back ?? BODY_BOXES[code]?.side;
-    if (!body) throw Error(`${slug}: no body box`);
-    const unscaled = models
-      .find((model) => model.slug === slug)
-      ?.drawings.some((d) => d.view === "packed" || d.view === "open");
-    for (const width of [320, 360, 380, 390, 430, 1280]) {
-      await openAtWidth(page, `/bags/${slug}`, width);
-      const draw = page.locator("div.card .draw");
-      // A wide bag's back stands beside its side, and its second pair is the ¾ alone (D395).
-      const wide = await draw.evaluate((el) => el.classList.contains("wide-bag"));
-      const context = `${slug} ${width}`;
-      const scales: number[] = [];
-      const heights: number[] = [];
-      const rulers: number[] = [];
-      const captions: number[] = [];
-      for (const checked of oneColumn(page) ? [false, true] : [false]) {
-        if (oneColumn(page))
-          await page.getByRole("checkbox", { name: wide ? /^¾ view/ : /Back & ¾ views/ }).setChecked(checked);
-        const images = draw.locator(".dviews img:visible");
-        await expect(page.locator("div.card :is(.draw,.unscaled-panel) img:visible"), context).toHaveCount(
-          (await images.count()) + (unscaled ? 1 : 0),
-        );
-        await images.evaluateAll((els) => Promise.all(els.map((el) => (el as HTMLImageElement).decode())));
-        await checkLabelClearance(draw, `${context} ${checked}`);
-        rulers.push(
-          ...(await draw
-            .locator(".dviews .dh:visible")
-            .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height))),
-        );
-        heights.push(await draw.evaluate((el) => el.getBoundingClientRect().height));
-        captions.push(
-          await draw.evaluate(
-            (el) => (el.querySelector(".fig-cap")?.getBoundingClientRect().top ?? 0) - el.getBoundingClientRect().top,
-          ),
-        );
-        scales.push(
-          ...(await images.evaluateAll((els) =>
-            els.map((img) => img.getBoundingClientRect().width / Number(img.getAttribute("width"))),
-          )),
-        );
-      }
-      if (wide && oneColumn(page)) await page.getByRole("checkbox", { name: /^¾ view/ }).setChecked(false);
-      const back = draw.locator(wide ? ".v-fs > .vw:has(.dh) ~ .vw:has(.dh)" : ".v-bi");
-      expect(await back.locator(".dim:visible").count(), context).toBe(2);
-      expect(rulers.length, context).toBeGreaterThanOrEqual(2);
-      expect(new Set(rulers).size, `${context}: every height line one length`).toBe(1);
-      const result = await back.evaluate((pair, base) => {
-        const images = [...pair.querySelectorAll("img")].map((img) => img.getBoundingClientRect());
-        const labels = [...pair.querySelectorAll(".dim, .vlab")].filter((el) => el.checkVisibility());
-        const own = pair.matches(".vw") ? ":scope" : ".vw:first-child";
-        const ruler = pair.querySelector(`${own} .dh`)?.getBoundingClientRect();
-        const image = images[0];
-        const width = pair.querySelector(`${own} .dw`)?.getBoundingClientRect();
-        if (!ruler || !image || !width) throw Error("Missing back dimensions");
-        const iso = images[1] ?? image;
-        const style = getComputedStyle(pair);
-        const zoom = image.width / Number(pair.querySelector("img")?.getAttribute("width"));
-        const room =
-          pair.getBoundingClientRect().width -
-          image.width -
-          (parseFloat(style.paddingLeft) + parseFloat(style.paddingRight) + parseFloat(style.columnGap)) * zoom;
-        return {
-          target: Math.min(width.bottom - image.top, (room * iso.height) / iso.width),
-          iso: iso.height,
-          right: (pair.closest(".draw")?.getBoundingClientRect().right ?? 0) - iso.right,
-          end: ruler.bottom - (image.top + base * image.height),
-          overlaps: labels
-            .filter((label) => {
-              const r = label.getBoundingClientRect();
-              return images.some((i) => r.left < i.right && r.right > i.left && r.top < i.bottom && r.bottom > i.top);
-            })
-            .map((label) => label.textContent),
-        };
-      }, body[1] / body[2][3]);
-      expect(result.overlaps, context).toEqual([]);
-      expect(Math.abs(result.end), context).toBeLessThanOrEqual(1);
-      if (oneColumn(page)) {
-        expect(heights[1], context).toBe(heights[0]);
-        expect(captions[1], context).toBe(captions[0]);
-      }
-      expect(scales, context).toHaveLength(4);
-      const measured = scales.slice(0, 3);
-      expect(Math.max(...measured) / Math.min(...measured) - 1, context).toBeLessThan(0.015);
-      if (!wide) {
-        // The two-row ¾ stands as tall as the back to its width line, or as its share of the row allows.
-        expect(Math.abs(result.iso - result.target), context).toBeLessThanOrEqual(2);
-        if (width < 900) expect(result.right, context).toBeGreaterThanOrEqual(8);
+// Each group starts at a width that opens the page; the widths after it only resize it. Separate tests share the
+// workers, so none nears its time limit as bags are added.
+for (const widths of [[320, 360, 380], [390, 430], [1280]]) {
+  test(`every live bag keeps labels and dimensions eight pixels inside the drawing area at ${widths.join(", ")}px`, {
+    tag: "@once",
+  }, async ({ page }) => {
+    test.setTimeout(120_000);
+    const models = exportedModels();
+    for (const [slug, code] of Object.entries(DRAWINGS)) {
+      // A back view with no box is drawn at the side view's size, so its body's base is taken to stand where the side's does.
+      const body = BODY_BOXES[code]?.back ?? BODY_BOXES[code]?.side;
+      if (!body) throw Error(`${slug}: no body box`);
+      const unscaled = models
+        .find((model) => model.slug === slug)
+        ?.drawings.some((d) => d.view === "packed" || d.view === "open");
+      for (const width of widths) {
+        await openAtWidth(page, `/bags/${slug}`, width);
+        const draw = page.locator("div.card .draw");
+        // A wide bag's back stands beside its side, and its second pair is the ¾ alone (D395).
+        const wide = await draw.evaluate((el) => el.classList.contains("wide-bag"));
+        const context = `${slug} ${width}`;
+        const scales: number[] = [];
+        const heights: number[] = [];
+        const rulers: number[] = [];
+        const captions: number[] = [];
+        for (const checked of oneColumn(page) ? [false, true] : [false]) {
+          if (oneColumn(page))
+            await page.getByRole("checkbox", { name: wide ? /^¾ view/ : /Back & ¾ views/ }).setChecked(checked);
+          const images = draw.locator(".dviews img:visible");
+          await expect(page.locator("div.card :is(.draw,.unscaled-panel) img:visible"), context).toHaveCount(
+            (await images.count()) + (unscaled ? 1 : 0),
+          );
+          await images.evaluateAll((els) => Promise.all(els.map((el) => (el as HTMLImageElement).decode())));
+          await checkLabelClearance(draw, `${context} ${checked}`);
+          rulers.push(
+            ...(await draw
+              .locator(".dviews .dh:visible")
+              .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height))),
+          );
+          heights.push(await draw.evaluate((el) => el.getBoundingClientRect().height));
+          captions.push(
+            await draw.evaluate(
+              (el) => (el.querySelector(".fig-cap")?.getBoundingClientRect().top ?? 0) - el.getBoundingClientRect().top,
+            ),
+          );
+          scales.push(
+            ...(await images.evaluateAll((els) =>
+              els.map((img) => img.getBoundingClientRect().width / Number(img.getAttribute("width"))),
+            )),
+          );
+        }
+        if (wide && oneColumn(page)) await page.getByRole("checkbox", { name: /^¾ view/ }).setChecked(false);
+        const back = draw.locator(wide ? ".v-fs > .vw:has(.dh) ~ .vw:has(.dh)" : ".v-bi");
+        expect(await back.locator(".dim:visible").count(), context).toBe(2);
+        expect(rulers.length, context).toBeGreaterThanOrEqual(2);
+        expect(new Set(rulers).size, `${context}: every height line one length`).toBe(1);
+        const result = await back.evaluate((pair, base) => {
+          const images = [...pair.querySelectorAll("img")].map((img) => img.getBoundingClientRect());
+          const labels = [...pair.querySelectorAll(".dim, .vlab")].filter((el) => el.checkVisibility());
+          const own = pair.matches(".vw") ? ":scope" : ".vw:first-child";
+          const ruler = pair.querySelector(`${own} .dh`)?.getBoundingClientRect();
+          const image = images[0];
+          const width = pair.querySelector(`${own} .dw`)?.getBoundingClientRect();
+          if (!ruler || !image || !width) throw Error("Missing back dimensions");
+          const iso = images[1] ?? image;
+          const style = getComputedStyle(pair);
+          const zoom = image.width / Number(pair.querySelector("img")?.getAttribute("width"));
+          const room =
+            pair.getBoundingClientRect().width -
+            image.width -
+            (parseFloat(style.paddingLeft) + parseFloat(style.paddingRight) + parseFloat(style.columnGap)) * zoom;
+          return {
+            target: Math.min(width.bottom - image.top, (room * iso.height) / iso.width),
+            iso: iso.height,
+            right: (pair.closest(".draw")?.getBoundingClientRect().right ?? 0) - iso.right,
+            end: ruler.bottom - (image.top + base * image.height),
+            overlaps: labels
+              .filter((label) => {
+                const r = label.getBoundingClientRect();
+                return images.some((i) => r.left < i.right && r.right > i.left && r.top < i.bottom && r.bottom > i.top);
+              })
+              .map((label) => label.textContent),
+          };
+        }, body[1] / body[2][3]);
+        expect(result.overlaps, context).toEqual([]);
+        expect(Math.abs(result.end), context).toBeLessThanOrEqual(1);
+        if (oneColumn(page)) {
+          expect(heights[1], context).toBe(heights[0]);
+          expect(captions[1], context).toBe(captions[0]);
+        }
+        expect(scales, context).toHaveLength(4);
+        const measured = scales.slice(0, 3);
+        expect(Math.max(...measured) / Math.min(...measured) - 1, context).toBeLessThan(0.015);
+        if (!wide) {
+          // The two-row ¾ stands as tall as the back to its width line, or as its share of the row allows.
+          expect(Math.abs(result.iso - result.target), context).toBeLessThanOrEqual(2);
+          if (width < 900) expect(result.right, context).toBeGreaterThanOrEqual(8);
+        }
       }
     }
-  }
-});
+  });
+}
 
 test("maximum captions reflow at 200 percent text with reachable credits", async ({ page, context }) => {
   await syntheticGallery(page);

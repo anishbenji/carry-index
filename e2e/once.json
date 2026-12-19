@@ -1709,10 +1709,24 @@
   },
   {
     "file": "photos.spec.ts",
-    "title": "every live bag keeps labels and dimensions eight pixels inside the drawing area",
+    "title": "every live bag keeps labels and dimensions eight pixels inside the drawing area at 320, 360, 380px",
     "tag": "once",
     "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
-    "proof": "Expected: reduce label clearance below 8 px at [320..1280] -> fails desktop-light."
+    "proof": "Expected: reduce label clearance below 8 px at [320, 360, 380] -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag keeps labels and dimensions eight pixels inside the drawing area at 390, 430px",
+    "tag": "once",
+    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
+    "proof": "Expected: reduce label clearance below 8 px at [390, 430] -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag keeps labels and dimensions eight pixels inside the drawing area at 1280px",
+    "tag": "once",
+    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
+    "proof": "Expected: reduce label clearance below 8 px at [1280] -> fails desktop-light."
   },
   {
     "file": "photos.spec.ts",
