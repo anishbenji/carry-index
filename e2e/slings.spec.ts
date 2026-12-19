@@ -12,8 +12,8 @@ test("Type applies the whole shared selection, including on reload and Back", as
   const cards = page.locator(".cards .card:visible");
   await expect(cards).toHaveCount(1);
   await expect(cards).toHaveAttribute("data-weight-g", "227");
-  await expect(page.locator("[data-count]")).toContainText("1 of 6 bags");
-  await expect(page.locator(".chart .dot.dimmed")).toHaveCount(6);
+  await expect(page.locator("[data-count]")).toContainText("1 of 7 bags");
+  await expect(page.locator(".chart .dot.dimmed")).toHaveCount(7);
   await expect(page.locator("#table tr[data-model]:visible")).toHaveCount(1);
   await expect(page.locator("#table table")).toHaveAttribute("data-mark-filtered", "");
   await page.locator("#table").scrollIntoViewIfNeeded();
@@ -22,7 +22,7 @@ test("Type applies the whole shared selection, including on reload and Back", as
   await page.reload();
   await expect(cards).toHaveCount(1);
   await page.getByRole("link", { name: "Show all", exact: true }).click();
-  await expect(cards).toHaveCount(6);
+  await expect(cards).toHaveCount(7);
   await page.goBack();
   await expect(page).toHaveURL(normalized);
   await expect(cards).toHaveCount(1);
@@ -31,9 +31,9 @@ test("Type applies the whole shared selection, including on reload and Back", as
 
 test("direct Type links, keyboard reset and ordinary anchors", async ({ page }) => {
   await page.goto("/slings?type=sling#packs");
-  await expect(page.locator(".cards .card:visible")).toHaveCount(5);
+  await expect(page.locator(".cards .card:visible")).toHaveCount(6);
   await expect(page).toHaveURL("/slings?type=sling#packs");
-  await expect(page.locator("[data-count]")).toHaveText("5 of 6 bags");
+  await expect(page.locator("[data-count]")).toHaveText("6 of 7 bags");
   await expect(page.locator("#packs")).toBeInViewport();
   expect(await page.locator("#packs").evaluate((el) => Math.abs(el.getBoundingClientRect().top))).toBeLessThanOrEqual(
     1,
@@ -42,7 +42,7 @@ test("direct Type links, keyboard reset and ordinary anchors", async ({ page }) 
   const type = page.getByLabel("Type", { exact: true });
   await expect(type).toHaveValue("sling");
   await type.press("a");
-  await expect(page.locator(".cards .card:visible")).toHaveCount(6);
+  await expect(page.locator(".cards .card:visible")).toHaveCount(7);
   await expect(page).toHaveURL("/slings#packs");
   await type.selectOption("crossbody");
   await expect(page).toHaveURL("/slings?type=crossbody#packs");
@@ -85,10 +85,10 @@ test("both aliases carry the query through a temporary redirect", async ({ page,
 
 test.describe("without scripts", () => {
   test.use({ javaScriptEnabled: false });
-  test("all six cards and the comparison remain available", async ({ page }) => {
+  test("all seven cards and the comparison remain available", async ({ page }) => {
     await page.goto(shared);
-    await expect(page.locator(".cards .card:visible")).toHaveCount(6);
-    await expect(page.locator("#table tr[data-model]:visible")).toHaveCount(6);
+    await expect(page.locator(".cards .card:visible")).toHaveCount(7);
+    await expect(page.locator("#table tr[data-model]:visible")).toHaveCount(7);
     await expect(page.locator("[data-facets]")).toBeHidden();
   });
 });
@@ -96,7 +96,7 @@ test.describe("without scripts", () => {
 test("each card paints its four views with rulers and a reachable final view", async ({ page }) => {
   await page.goto("/slings");
   const strips = page.locator(".drawing-strip");
-  await expect(strips).toHaveCount(6);
+  await expect(strips).toHaveCount(7);
   for (const strip of await strips.all()) {
     await strip.scrollIntoViewIfNeeded();
     await expect(strip.locator(".dh:visible").first()).toBeVisible();
@@ -146,7 +146,7 @@ for (const { width, hash } of [320, 390, 1280].flatMap((width) =>
       return el.getBoundingClientRect().top;
     });
     gate.resolve();
-    await expect(page.locator(".cards .card:visible")).toHaveCount(5);
+    await expect(page.locator(".cards .card:visible")).toHaveCount(6);
     await expect(page).toHaveURL(`/slings?type=sling${hash}`);
     const after = await section.evaluate(async (el) => {
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));

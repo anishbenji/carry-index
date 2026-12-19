@@ -1,0 +1,192 @@
+model:
+  id: alpaka-momentum-sling
+  brand: alpaka
+  label: Momentum Sling
+  family: Momentum
+  category: sling
+  sub_styles: [edc-sling]
+  carry_modes: [shoulder]
+  use:
+    - edc
+  build_class: ultralight
+  drawings:
+    - file: drawings/alpaka-momentum-sling/sketch/alpaka-momentum-sling-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+    - file: drawings/alpaka-momentum-sling/sketch/alpaka-momentum-sling-sketch-side.svg
+      kind: drawing
+      view: side
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+    - file: drawings/alpaka-momentum-sling/sketch/alpaka-momentum-sling-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+    - file: drawings/alpaka-momentum-sling/sketch/alpaka-momentum-sling-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+  photos: []
+  reviews:
+    - source: pack-hacker-alpaka-momentum-sling
+      covers: Momentum Sling 2L in black Axodyne, two weeks of use, updated 2026-06-02. Affiliate links. How the sling was obtained is not stated.
+      used_for:
+        - alpaka-momentum-sling-strap
+        - alpaka-momentum-sling-back
+  sourcing: ALPAKA’s product page and Pack Hacker’s two-week review.
+  pitch:
+    text: A small sling for a phone, wallet and passport.
+    basis: ours
+    decided: '2026-12-19'
+    source: alpaka-momentum-sling
+variants:
+  - id: momentum-sling
+    name: Momentum Sling
+    page: alpaka-momentum-sling
+    link:
+      url: https://alpakagear.com/products/momentum-sling
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - axodyne
+      shell_as_written: Axodyne
+      other: YKK AquaGuard and standard zips with nylon pulls
+    volume_l: 2
+    weight_g: 275
+    dims_cm:
+      h: 15
+      w: 30
+      d: 6
+    opening: Wide-opening main compartment
+    units:
+      weight:
+        metric:
+          g: 275
+          from: maker
+        imperial:
+          lb: 0.61
+          from: maker
+      dims:
+        metric:
+          cm: [15, 30, 6]
+          from: maker
+        imperial:
+          in: [5.9, 11.8, 2.4]
+          from: maker
+    price:
+      amount: 89
+      currency: USD
+      seller: alpaka
+    made_in: China
+    warranty: Lifetime warranty against manufacturing defects; repair first, else store credit or a replacement of the same value
+    colourways:
+      - name: Black | Axodyne
+        shell: axodyne
+      - name: White | Axodyne
+        shell: axodyne
+      - name: Gray | Axodyne
+        shell: axodyne
+    checks:
+      - date: '2026-12-19'
+        source: alpaka-momentum-sling
+        basis: page
+        method: ALPAKA's US store page and product data. One set of figures and one price for all three colourways.
+        fields:
+          - name
+          - price
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - colourways
+          - opening
+      - date: '2026-11-17'
+        source: alpaka-warranty
+        basis: page
+        method: Brand-wide warranty page.
+        fields:
+          - warranty
+      - date: '2026-12-07'
+        source: alpaka-our-quality
+        basis: page
+        method: Brand-wide production page.
+        fields:
+          - made_in
+        note: ALPAKA's page speaks of its production as a whole. Owner's ruling, 30 Nov 2026, lists every ALPAKA bag as made in China until an exception is found.
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: YKK AquaGuard and standard zips
+          basis: page
+          source: alpaka-momentum-sling
+          read: '2026-12-19'
+          quote: YKK AquaGuard and standard zippers with nylon pulls
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: alpaka-momentum-sling-key-tether
+    text: A magnetic tether holds your keys in the front compartment.
+    scope: design
+    sources:
+      - alpaka-momentum-sling
+    applies_to:
+      - momentum-sling
+    status: approved
+    checked: "ALPAKA product page, 19 Dec 2026, 'A quick-access front compartment with a built-in magnetic Mod Key Tether.'"
+claims:
+  - id: alpaka-momentum-sling-strap
+    kind: pro
+    text: Pack Hacker found the wide strap comfortable enough for a sling this size.
+    voice: reviewers
+    support: Pack Hacker, strap section
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-alpaka-momentum-sling
+    observed_on:
+      - momentum-sling
+    status: approved
+    source_notes:
+      - source: pack-hacker-alpaka-momentum-sling
+        about: Momentum Sling 2L in black Axodyne, two weeks of use, updated 2026-06-02. Affiliate links. How the sling was obtained is not stated.
+    evidence:
+      status: supported
+      checked: '2026-12-19'
+      method: Page read, strap section.
+      note: "That extra width helps distribute weight better than you’d expect, making it comfortable enough for a sling of this size and capacity."
+  - id: alpaka-momentum-sling-back
+    kind: con
+    text: The back has no padding, so Pack Hacker suggests packing flatter items.
+    voice: reviewers
+    support: Pack Hacker, back panel section
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-alpaka-momentum-sling
+    observed_on:
+      - momentum-sling
+    status: approved
+    source_notes:
+      - source: pack-hacker-alpaka-momentum-sling
+        about: Momentum Sling 2L in black Axodyne, two weeks of use, updated 2026-06-02. Affiliate links. How the sling was obtained is not stated.
+    evidence:
+      status: supported
+      checked: '2026-12-19'
+      method: Page read, back panel section.
+      note: "Stick to flatter, more evenly distributed gear"

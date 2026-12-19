@@ -2079,6 +2079,8 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "aer/aer-travel-pack-4-28l": { versions: ["travel-pack-4-ultra-28l"], comparison: "travel-pack-4-28l" },
   "aer/aer-travel-pack-4-35l": { versions: ["travel-pack-4-ultra-35l"] },
   "alpaka/alpaka-momentum-backpack": { versions: ["momentum-backpack"] },
+  "alpaka/alpaka-momentum-duffel": { versions: ["momentum-duffel"] },
+  "alpaka/alpaka-momentum-sling": { versions: ["momentum-sling"] },
   "alpaka/alpaka-pivot-backpack-18l": { versions: ["pivot-backpack-18l"] },
   "alpaka/alpaka-pivot-duffel-28l": { versions: ["pivot-duffel-28l"] },
   "alpaka/alpaka-pivot-tote-28l": { versions: ["pivot-tote-28l"] },
