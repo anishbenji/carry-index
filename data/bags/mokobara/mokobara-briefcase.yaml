@@ -1,0 +1,160 @@
+model:
+  id: mokobara-briefcase
+  brand: mokobara
+  label: Briefcase
+  family: Briefcase
+  category: briefcase
+  sub_styles:
+    - soft-briefcase
+  carry_modes:
+    - hand
+    - shoulder
+  use:
+    - edc
+  build_class: structured
+  drawings:
+    - file: drawings/mokobara-briefcase/sketch/mokobara-briefcase-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+    - file: drawings/mokobara-briefcase/sketch/mokobara-briefcase-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+    - file: drawings/mokobara-briefcase/sketch/mokobara-briefcase-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+    - file: drawings/mokobara-briefcase/sketch/mokobara-briefcase-sketch-side.svg
+      kind: drawing
+      view: side
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: A nylon laptop briefcase with vegan leather handles and trim.
+    basis: ours
+    decided: '2026-12-19'
+    source: mokobara-briefcase
+variants:
+  - id: mokobara-briefcase-nylon
+    name: Briefcase
+    page: mokobara-briefcase
+    link:
+      url: https://mokobara.com/products/the-briefcase-bags-online
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - nylon-unspecified
+      shell_as_written: water resistant nylon fabric
+    volume_l: 9.5
+    weight_g: 1050
+    dims_cm:
+      h: 29.5
+      w: 40
+      d: 8
+    as_written:
+      weight: 1.05 Kg
+      dims: 40 cm x 8 cm x 29.5 cm
+      volume: 9.5 L
+    units:
+      weight:
+        metric:
+          g: 1050
+          from: maker
+        imperial:
+          lb: 2.31
+          from: converted
+      dims:
+        metric:
+          cm:
+            - 29.5
+            - 40
+            - 8
+          from: maker
+        imperial:
+          in:
+            - 11.6
+            - 15.7
+            - 3.1
+          from: converted
+    laptop:
+      max_in: 15.6
+    price:
+      amount: 5999
+      currency: INR
+      seller: mokobara
+    warranty: 12 months, limited.
+    colourways:
+      - name: Surf Camp
+        shell: nylon-unspecified
+        page: mokobara-briefcase
+    checks:
+      - date: '2026-12-04'
+        source: mokobara-briefcase
+        basis: page
+        method: Maker listing, read in full.
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - colourways
+          - laptop
+          - warranty
+      - date: '2026-12-19'
+        source: mokobara-briefcase
+        basis: page
+        method: Maker listing. Price and Surf Camp listing confirmed.
+        fields:
+          - colourways
+          - price
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits:
+        value:
+          inches: 16
+          device: MacBook Pro
+        basis: page
+        source: mokobara-briefcase
+        read: '2026-12-04'
+        quote: fits up to 15.6 inches of laptop or MacBook Pro up to 16 inches
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket:
+        value: true
+        basis: page
+        source: mokobara-briefcase
+        read: '2026-12-04'
+        quote: Hidden Pockets
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: mokobara-briefcase
+        read: '2026-12-04'
+        quote: Luggage sleeve secures to any Mokobara suitcase
+features:
+  - id: mokobara-briefcase-slip-pockets
+    text: Hidden pockets on the front and back hold a phone or passport.
+    scope: design
+    sources:
+      - mokobara-briefcase
+    applies_to:
+      - mokobara-briefcase-nylon
+    status: approved
+claims: []
