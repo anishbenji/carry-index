@@ -10,7 +10,7 @@ model:
   use:
   - edc
   - travel
-  build_class: packable
+  build_class: ultralight
   drawings:
   - file: drawings/mmtm/sketch/mmtm-sketch-front.svg
     kind: drawing
@@ -132,9 +132,9 @@ model:
     - mmtm-con-7
   sourcing: Based on reviews from Pack Hacker and Nomads Nation, five video reviews, owner reviews on ALPAKA's site, comments from two Kickstarter backers, plus ALPAKA's own pages.
   pitch:
-    text: A lightweight, packable daypack for a laptop and a day's gear, from the commute to the airport.
+    text: A lightweight daypack for a laptop and a day's gear, from the commute to the airport.
     basis: ours
-    decided: '2026-12-08'
+    decided: '2026-12-19'
     source: alpaka-momentum-backpack
 variants:
 - id: momentum-backpack
