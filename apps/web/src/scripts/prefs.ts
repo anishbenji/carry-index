@@ -112,10 +112,15 @@ export function saveTheme(storage: StorageLike | null | undefined, choice: Theme
   return choice === "system" ? removeStorage(storage, THEME_KEY) : writeStorage(storage, THEME_KEY, choice);
 }
 
+/** Reads only the saved units choice from storage, or undefined when none (or malformed) is stored. */
+export function readSavedUnits(storage: StorageLike | null | undefined): UnitsChoice | undefined {
+  const saved = readStorage(storage, UNITS_KEY);
+  return saved === "metric" || saved === "imperial" ? saved : undefined;
+}
+
 /** Reads the saved units choice; with none (or a malformed one), the default for `timeZone` (rule 7). */
 export function readUnits(storage: StorageLike | null | undefined, timeZone?: string): UnitsChoice {
-  const saved = readStorage(storage, UNITS_KEY);
-  return saved === "metric" || saved === "imperial" ? saved : defaultUnits(timeZone);
+  return readSavedUnits(storage) ?? defaultUnits(timeZone);
 }
 
 /** Saves the units choice, metric included: the reader's own choice wins over the time zone's default (rule 7). */

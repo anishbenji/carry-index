@@ -71,6 +71,30 @@
       "limit": "7 kB"
     },
     {
+      "name": "apps/web home controls script, gzip (home JS plus <1 KB inline boot snippet under 8 KB, ADR-0017)",
+      "path": "apps/web/dist/client/assets/home-controls-*.js",
+      "gzip": true,
+      "limit": "7 kB"
+    },
+    {
+      "name": "apps/web home controls script, Brotli (home JS plus <1 KB inline boot snippet under 8 KB, ADR-0017)",
+      "path": "apps/web/dist/client/assets/home-controls-*.js",
+      "brotli": true,
+      "limit": "7 kB"
+    },
+    {
+      "name": "apps/web airline fit module, gzip (lazy bag-page module, counted with bag controls under 8 KB, ADR-0017)",
+      "path": "apps/web/dist/client/assets/airlines-*.js",
+      "gzip": true,
+      "limit": "2 kB"
+    },
+    {
+      "name": "apps/web airline fit module, Brotli (lazy bag-page module, counted with bag controls under 8 KB, ADR-0017)",
+      "path": "apps/web/dist/client/assets/airlines-*.js",
+      "brotli": true,
+      "limit": "2 kB"
+    },
+    {
       "name": "apps/web listing sort/filter island, gzip (lazy island, under 7 KB so listing total stays under 15 KB, ADR-0017)",
       "path": "apps/web/dist/client/assets/listing-*.js",
       "gzip": true,

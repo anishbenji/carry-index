@@ -1,0 +1,69 @@
+.af,
+.bands,
+#fit {
+  color: var(--dim);
+  font-size: 0.8125rem;
+  --g: #1f6b43;
+  --w: #7a4f00;
+  --r: #a8231b;
+}
+.af {
+  line-height: 1.45;
+}
+:root[data-theme="dark"] :is(.af, #fit) {
+  --g: #7fd3a3;
+  --w: #f2b544;
+  --r: #f08a6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) :is(.af, #fit) {
+    --g: #7fd3a3;
+    --w: #f2b544;
+    --r: #f08a6b;
+  }
+}
+.af :is(b, h2),
+#fit thead th {
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.af > h2 {
+  min-height: 0;
+  display: block;
+  color: var(--in);
+  margin: 1rem 0;
+}
+.af h2 span {
+  float: right;
+  text-transform: none;
+  font-weight: 500;
+}
+.af > div {
+  margin: 0.85rem 0;
+}
+.af canvas,
+.af svg {
+  width: 100%;
+  height: 10px;
+  display: block;
+  margin: 0.25rem 0;
+  image-rendering: pixelated;
+}
+@container (min-width: 36rem) {
+  .af > div {
+    display: grid;
+    grid-template-columns: 9rem 1fr;
+    align-items: center;
+  }
+}
+@media (forced-colors: active) {
+  .af canvas {
+    outline: 1px solid CanvasText;
+  }
+}
+#fit,
+.af,
+.bands {
+  overflow-wrap: anywhere;
+}
