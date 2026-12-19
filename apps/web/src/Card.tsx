@@ -270,11 +270,7 @@ function claimSection(claims: PublicClaim[], builds: readonly PublicBuild[], lim
     });
     return bp === "" ? [] : [{ claim, bp }];
   });
-  const more = [...new Set(counts.filter((n) => n > limit))].map((n) => ({
-    count: n - limit,
-    bp: paneList(builds, (_, i) => counts[i] === n),
-  }));
-  return { lines, more, bp: paneList(builds, (_, i) => Boolean(counts[i])) };
+  return { lines, counts, bp: paneList(builds, (_, i) => Boolean(counts[i])) };
 }
 
 function Claims(props: {
@@ -1444,9 +1440,17 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
   const notes = claimSection(claims.notes, builds);
   const pros = [...claims.for, ...claims.against];
   const hasPros = forClaims.lines.length > 0 || againstClaims.lines.length > 0;
+  const scoped = hasScopedClaims(model);
   const visibleIn = (points: typeof lines) =>
-    !hasScopedClaims(model) ? undefined : paneList(builds, (build) => points.some((line) => applies(line, build)));
-  const reviewsHref = `${bagPath(model.slug)}#reviews`;
+    !scoped ? undefined : paneList(builds, (build) => points.some((line) => applies(line, build)));
+  const reviewLinks = scoped
+    ? builds.map((build, i) => ({ bp: pane(multi, i), href: versionPath(model.slug, build.slug) }))
+    : [{ bp: undefined, href: `${bagPath(model.slug)}#reviews` }];
+  const more = (counts: number[]) =>
+    reviewLinks.flatMap((link, i) => {
+      const count = (counts[i] ?? 0) - limit;
+      return count > 0 ? [{ ...link, count }] : [];
+    });
   const perLitre = valuesOf(summary.gramsPerLitre);
   const name = model.name;
   const subjectOf = (build: PublicBuild) => (multi ? `${name} (${versionName(build)})` : name);
@@ -1633,10 +1637,10 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
                     <div class="pc for" data-bp={forClaims.bp}>
                       <h4>For</h4>
                       <Claims claims={forClaims.lines} subject={model.name} pages={pages} sources={bag} />
-                      <For each={forClaims.more}>
-                        {({ count, bp }) => (
+                      <For each={more(forClaims.counts)}>
+                        {({ count, bp, href }) => (
                           <p class="rest" data-bp={bp}>
-                            <a href={reviewsHref}>
+                            <a href={href}>
                               … {count} more
                               <span class="sr-only">
                                 {" "}
@@ -1652,10 +1656,10 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
                     <div class="pc against" data-bp={againstClaims.bp}>
                       <h4>Against</h4>
                       <Claims claims={againstClaims.lines} subject={model.name} pages={pages} sources={bag} />
-                      <For each={againstClaims.more}>
-                        {({ count, bp }) => (
+                      <For each={more(againstClaims.counts)}>
+                        {({ count, bp, href }) => (
                           <p class="rest" data-bp={bp}>
-                            <a href={reviewsHref}>
+                            <a href={href}>
                               … {count} more
                               <span class="sr-only">
                                 {" "}
@@ -1698,12 +1702,16 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
                 )}
               </For>
               <Show when={!bag}>
-                <p class="more">
-                  <a href={reviewsHref}>
-                    Sources for these points<span class="sr-only"> for the {model.name}</span>
-                  </a>{" "}
-                  are on the bag’s page.
-                </p>
+                <For each={reviewLinks}>
+                  {({ bp, href }) => (
+                    <p class="more" data-bp={bp}>
+                      <a href={href}>
+                        Sources for these points<span class="sr-only"> for the {model.name}</span>
+                      </a>{" "}
+                      are on the bag’s page.
+                    </p>
+                  )}
+                </For>
               </Show>
             </div>
           </Show>

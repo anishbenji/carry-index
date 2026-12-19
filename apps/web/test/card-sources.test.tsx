@@ -325,3 +325,22 @@ it("omits empty sections when a filtered listing excludes their only version", (
     dispose();
   }
 });
+
+it("links sources and both overflow counts to the selected version even when counts tie", () => {
+  const heavy = { ...claim([ONE]), appliesTo: ["example-pack-30l-heavy"] };
+  const shared = Array.from({ length: CARD_POINTS_CAP + 1 }, () => claim([TWO]));
+  const model = { ...MODEL, claims: { for: shared, against: [...shared, heavy], notes: [] } };
+  const root = document.createElement("div");
+  const dispose = render(() => <Card model={model} drawing={undefined} pxPerMm={0.4} />, root);
+  try {
+    for (const [pane, version] of [["1", "light"], ["2", "heavy"]]) {
+      const href = `/bags/${model.slug}#v-example-pack-30l-${version}`;
+      for (const selector of [".more", ".for .rest", ".against .rest"]) {
+        const link = root.querySelector(`.reviews ${selector}[data-bp="${pane}"] a`);
+        expect(link?.getAttribute("href")).toBe(href);
+      }
+    }
+  } finally {
+    dispose();
+  }
+});
