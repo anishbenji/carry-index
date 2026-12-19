@@ -527,7 +527,7 @@ build makes its pages from a fresh export:
   runner loads outside the graph (a specifier built at run time, or a `data:` URL) fails the build unless
   `isBuiltin` from `node:module` accepts it as a Node built-in.
 - The plugin takes the processed CSS out of the bundle, inlines it into every page, keeps only the allow-listed hashed
-  script chunks (`controls`, `bag-controls`, `listing-controls`, `listing` and `bags`, checking their edge-compressed sizes
+  script chunks (`controls`, `bag-controls`, `home-controls`, `listing-controls`, `airlines`, `listing` and `bags`, checking their edge-compressed sizes
   against ADR-0017's 8 KB content and 15 KB listing budgets; `controlsChunkProblem` refuses a `controls` or
   `bag-controls` chunk that imports another chunk or holds the listing's code, return-to-bag state or Vite's preload
   helper), and emits the pages, `_redirects` and `_headers` through the bundle, so the graph report
@@ -580,10 +580,11 @@ contract shared with the v29 page templates:
   When there is no saved unit choice, the controls apply the time-zone default after first paint.
   `build/site.ts` gives it to pages with only footer units (`usesUnits` finds no `data-unit` span, `.u-m` or `.u-i`
   text, or units control). This includes the fabric pages, glossary, Learn, About, Sources and 404. The footer
-  snippet loads `controls`. Home, the bag directory and bag pages use the full snippet with `bag-controls`,
+  snippet loads `controls`. The bag directory and bag pages use the full snippet with `bag-controls`,
+  home uses its own full snippet with `home-controls`,
   and the listing uses the full snippet with `listing-controls` via `hasListingSurface`. The CSP lists a hash
   for each of the four snippets.
-- **Controls scripts (three self-contained entries from `apps/web/src/scripts/controls-dom.ts`, zero shared chunks)**:
+- **Controls scripts (four self-contained entries from `apps/web/src/scripts/controls-dom.ts`, zero shared chunks)**:
   - `controls.ts` → `assets/controls-<hash8>.js` (fabric notes, glossary, about, sources, 404): runs
     `initThemeControls` — reveals `[data-controls="prefs"]`, wires theme switching (`[data-theme-cycle]`,
     `[data-theme-set]`, `[data-theme-select]`), holds `:root.theme-switching` for two animation frames on theme change,
@@ -593,6 +594,8 @@ contract shared with the v29 page templates:
     switching, units switching (`[data-units-set]`, `[data-units-select]`, `pageshow` bfcache sync), build-switch
     announcements (`[data-bsw-status]`), scroll-box tab stops, and `<template>` activation for `/bags`'s directory
     script. Carries no fabric-note nav, no return-to-bag state and no listing code.
+  - `controls-home.ts` → `assets/home-controls-<hash8>.js` (home): theme and units switching, with no gallery, photo
+    viewer or airline fit code.
   - `controls-listing.ts` → `assets/listing-controls-<hash8>.js` (the listing): runs `initListingControls` — bag-page
     controls plus return-to-your-bag scroll restoration (`keepPlace`) and the first-interaction loader that dynamically
     imports the listing island.
@@ -757,7 +760,7 @@ same-origin fonts for the one font file, and Trusted Types with no policy). The 
 too: the build fails unless each of the four snippets is carried by some page.
 
 ```
-default-src 'none'; script-src 'self' 'sha256-…' 'sha256-…'; style-src 'sha256-…' 'sha256-…' 'sha256-…' 'sha256-…'; img-src 'self'; font-src 'self';
+default-src 'none'; script-src 'self' 'sha256-…' 'sha256-…' 'sha256-…' 'sha256-…'; style-src 'sha256-…' 'sha256-…' 'sha256-…' 'sha256-…'; img-src 'self'; font-src 'self';
 connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types 'none'
 ```
 
@@ -819,7 +822,7 @@ renders every page and fails on the noun, allowing only the verb phrases it list
   64,722 B on 4 Dec 2026, plus 15%, rounded up to 0.5 kB; confirmed when the drawing sets in progress are measured)
   and each fabric note figure under 2.4 kB. The root `package.json` `size-limit` rows keep what is not per page: the
   scripts (controls, the listing island, the directory island, and the listing's scripts together), the five CSS sheets (whole-site CSS under 10 KB) and the
-  font file (ADR-0050, at most 63 kB). The build refuses any script chunk other than `controls`, `bag-controls`, `listing-controls`, `listing` and `bags`
+  font file (ADR-0050, at most 63 kB). The build refuses any script chunk other than `controls`, `bag-controls`, `home-controls`, `listing-controls`, `airlines`, `listing` and `bags`
   (`apps/web/test/static-site.test.ts`) and checks the content (8 KB) and listing (15 KB) JavaScript budgets with the
   boot snippet counted. The root `size-limit-each-file` key (read by `packages/checks/src/edge.ts`) still holds each
   front and side view under 28.5 kB and each back and ¾ view under 65 kB, new measures pending the owner's decision
