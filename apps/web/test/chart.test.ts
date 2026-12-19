@@ -1304,15 +1304,25 @@ it("draws compact reference lines in both units with litre ticks", () => {
   expect(chartSlotCss(geometry)).toContain(".s6");
 });
 
-it("lays a list out again when its order, a bag, the preset or the pair sides change", () => {
+it("keeps a list's layout until its order, a bag, the preset or the pair sides change", () => {
   const [a, b] = CATALOGUE.models;
   if (!a || !b) throw new Error("needs two bags");
-  const before = chartLayout([a, b]);
-  expect(chartLayout([a, b])).toBe(before);
+  const order = (layout: ReturnType<typeof chartLayout>) => [...new Set(layout.dots.map((dot) => dot.model))];
+  // Each change is asked for straight after the plain list, so only that change can stop the kept layout being used.
+  // The kept layout hangs off the first bag, so every change leaves that one alone.
+  const c = { ...b, slug: "example-third" };
+  const plain = () => chartLayout([a, b, c]);
+  expect(plain()).toBe(plain());
+  expect(order(plain())).toEqual([a.slug, b.slug, c.slug]);
+  expect(order(chartLayout([a, c, b]))).toEqual([a.slug, c.slug, b.slug]);
   const heavier = { ...b, builds: b.builds.map((build) => ({ ...build, weightGrams: build.weightGrams + 400 })) };
-  expect(chartLayout([a, heavier]).dots).not.toEqual(before.dots);
-  expect(chartLayout([a]).dots).toHaveLength(before.dots.filter((dot) => dot.model === a.slug).length);
-  expect(chartLayout([a, b], "compact").geometry).not.toEqual(before.geometry);
-  expect(chartLayout([a, b], undefined, [])).not.toBe(before);
-  expect(chartLayout([a, b])).toEqual(before);
+  const { dots } = plain();
+  expect(chartLayout([a, heavier, c]).dots).not.toEqual(dots);
+  plain();
+  expect(order(chartLayout([a, b]))).toEqual([a.slug, b.slug]);
+  expect(order(plain())).toEqual([a.slug, b.slug, c.slug]);
+  const { xTicks } = plain().geometry;
+  expect(chartLayout([a, b, c], "compact").geometry.xTicks).not.toEqual(xTicks);
+  const kept = plain();
+  expect(chartLayout([a, b, c], undefined, [])).not.toBe(kept);
 });
