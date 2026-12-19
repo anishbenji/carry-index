@@ -942,3 +942,9 @@ it("accepts only a nonempty, distinct subset of this bag's versions on a claim",
     expect(scoped(ids)).toBe(false);
   expect(scoped(["second"])).toBe(true);
 });
+
+it("rejects duplicate ids even when two entries fit the three-version limit", () => {
+  const scope = claimVersionsSchema([build.slug, "second", "third"]);
+  expect(scope.safeParse(["second", "third"]).success).toBe(true);
+  expect(scope.safeParse(["second", "second"]).success).toBe(false);
+});

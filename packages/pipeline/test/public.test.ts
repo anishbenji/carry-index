@@ -3817,3 +3817,14 @@ it("limits claims to selectable versions and projects them onto the listing", ()
       .against[0],
   ).not.toHaveProperty("appliesTo");
 });
+
+it("rejects a repeated version id in a claim on a bag with three selectable versions", () => {
+  const heavy = "example-pack-30l-heavy";
+  const third = MODEL.slice(MODEL.indexOf(`- id: ${heavy}`), MODEL.indexOf("- id: example-pack-30l-nylon"))
+    .replaceAll(heavy, "example-pack-30l-third")
+    .replaceAll("Heavy", "Third");
+  const model = MODEL.replace("- id: example-pack-30l-nylon", `${third}- id: example-pack-30l-nylon`);
+  const scoped = (id: string) => model.replace("  kind: con\n", `  kind: con\n  applies_to: [${heavy}, ${id}]\n`);
+  expect(exported(one(scoped("example-pack-30l-light"))).models[0]?.builds).toHaveLength(3);
+  expect(() => exported(one(scoped(heavy)))).toThrow(/applies_to/);
+});
