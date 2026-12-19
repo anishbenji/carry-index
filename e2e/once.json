@@ -2290,6 +2290,13 @@
   },
   {
     "file": "bag-wide-layout.spec.ts",
+    "title": "a strap that hangs below the back's body stays clear of the width line, its body level with the side's",
+    "tag": "once",
+    "reason": "Sets the 320, 390 and 1280 px widths itself; dark changes colour only.",
+    "proof": "Expected: let hangRoom return 0 -> fails desktop-light (the width line crosses the strap)."
+  },
+  {
+    "file": "bag-wide-layout.spec.ts",
     "title": "at 16 px text a wide bag shows its front, then its side and back on one base line, or its ¾ alone",
     "tag": "once",
     "reason": "Sets 320 and 390 px widths and the text size itself; dark changes colour only.",

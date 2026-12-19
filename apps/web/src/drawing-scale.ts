@@ -15,6 +15,10 @@ export const DRAWING_OVERRIDES: Readonly<Partial<Record<string, string | number>
 
 /** Smallest current backpack side view: 163px at the old reference scale, 122.25px at 320px (rounded down). */
 export const DRAWING_MIN_HEIGHT = 122;
+/** A sling's own minimum, so the short ones fit the scale slings share (owner decision, 19 Dec 2026). */
+const CATEGORY_MIN_HEIGHT: Readonly<Partial<Record<PublicModel["category"], number>>> = { sling: 100 };
+export const drawingMinHeight = (category: PublicModel["category"]): number =>
+  CATEGORY_MIN_HEIGHT[category] ?? DRAWING_MIN_HEIGHT;
 /** 23.5rem column minus padding, ruler clearance and pair gap, at the 16px reference font. */
 export const DRAWING_PAIR_WIDTH = 307;
 export const DRAWING_ISO_GAP = 8;
@@ -211,6 +215,19 @@ export function bagLayout(set: DrawingSet | undefined, dims: boolean): BagLayout
   return { wide: true, height, isoHeight };
 }
 
+/** The gap above a width line, card.css's 0.3rem at 16px text. */
+const LINE_GAP = 4.8;
+
+/**
+ * The extra px a bag page leaves under a row's drawings, so the width lines clear a strap that hangs below a body (a
+ * view moved down by its `drop`). `clearance` is what the row's own CSS leaves above that gap. One figure for the row
+ * keeps its bodies on one base line. 0 where the lines are already clear.
+ */
+export function hangRoom(views: readonly (Drawing | undefined)[], heightPx: number, clearance: number): number {
+  const hang = Math.max(0, ...views.map((view) => (view ? viewSize(view, heightPx).height * (view.drop ?? 0) : 0)));
+  return hang > clearance + LINE_GAP ? Math.ceil(hang - clearance) : 0;
+}
+
 /** A drawing without measurements still fits its column. */
 export function unscaledDrawingHeight(set: DrawingSet | undefined): number {
   const views = drawingViews(set);
@@ -311,24 +328,24 @@ export function drawingScales(
             "scale without it; remove the row",
         );
     }
+    // The zoom that brings the view nearest its own minimum down to it; above 1, a view is already below.
     const zoom = (among: readonly Entry[]) => {
-      const minimum = Math.min(
-        ...among.flatMap((entry) => {
-          const set = listingSet(entry.model, entry.set);
-          const mm = firstHeight(entry.model);
-          const pxPerMm = fittedPxPerMm(factor, entry.model);
-          // A card falls back to the unscaled size for a measured bag a factor draws at 0 px: below any floor.
-          if (mm > 0 && Math.round(mm * pxPerMm) === 0) return [0];
-          const height = listingDrawHeight(set, mm, pxPerMm);
-          return drawingViews(set).map(([view, drawing]) => listingViewBox(set, view, drawing, height).height);
-        }),
-      );
-      return { minimum, minimumZoom: Math.ceil((DRAWING_MIN_HEIGHT / minimum) * 1e6) / 1e6 };
+      const zooms = among.flatMap((entry) => {
+        const set = listingSet(entry.model, entry.set);
+        const mm = firstHeight(entry.model);
+        const pxPerMm = fittedPxPerMm(factor, entry.model);
+        // A card falls back to the unscaled size for a measured bag a factor draws at 0 px: below any floor.
+        if (mm > 0 && Math.round(mm * pxPerMm) === 0) return [Number.POSITIVE_INFINITY];
+        const height = listingDrawHeight(set, mm, pxPerMm);
+        const floor = drawingMinHeight(entry.model.category);
+        return drawingViews(set).map(([view, drawing]) => floor / listingViewBox(set, view, drawing, height).height);
+      });
+      return Math.ceil(Math.max(...zooms) * 1e6) / 1e6;
     };
-    const { minimum, minimumZoom } = zoom(entries);
-    if (minimum < DRAWING_MIN_HEIGHT) throw new Error(`Drawing scale cannot fit ${key} above its minimum height`);
+    const minimumZoom = zoom(entries);
+    if (minimumZoom > 1) throw new Error(`Drawing scale cannot fit ${key} above its minimum height`);
     // The phone strip zooms every card in the band to its smallest view, so a row's views may not set that floor.
-    const others = fitted.length ? zoom(plain).minimumZoom : minimumZoom;
+    const others = fitted.length ? zoom(plain) : minimumZoom;
     if (minimumZoom !== others)
       throw new Error(
         `The LISTING_FIT rows raise ${key}'s minimum zoom from ${others} to ${minimumZoom}: the views of ${codes} ` +

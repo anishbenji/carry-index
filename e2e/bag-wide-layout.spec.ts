@@ -5,7 +5,8 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { loadRenderer } from "../apps/web/build/static-site.ts";
 import { bagLayout } from "../apps/web/src/drawing-scale.ts";
-import type { DrawingSet } from "../apps/web/src/drawings.ts";
+import type { BodyBox, DrawingSet } from "../apps/web/src/drawings.ts";
+import { baseDrop, bodyScale } from "../apps/web/src/drawings.ts";
 import { CATALOGUE } from "../apps/web/test/fixtures.ts";
 import { gotoReady } from "./ready.ts";
 
@@ -23,6 +24,26 @@ const DRAWING = Object.fromEntries(
   ]),
 ) as DrawingSet;
 
+// A short sling whose strap hangs far below the back's body, which stands from 39.8 to 275.2 units down its drawing.
+const HANGING_BODIES = {
+  front: [20, 280, [0, 0, 680, 300]],
+  side: [40, 620, [0, 0, 600, 640]],
+  back: [39.8, 275.2, [35, 251, 655, 385]],
+} as const satisfies Record<string, BodyBox>;
+const HANGING = (() => {
+  const side = HANGING_BODIES.side;
+  const frame = side[2][3] / (side[1] - side[0]);
+  const view = (name: keyof typeof HANGING_BODIES) => {
+    const box = HANGING_BODIES[name][2];
+    const scale = name === "side" ? 1 : bodyScale(HANGING_BODIES, name, box, side[2]);
+    const drop = baseDrop(HANGING_BODIES, name, box, side[2], scale);
+    const src = `/drawings/synthetic/wide-${name}.svg`;
+    return { src, width: box[2], height: box[3], scale: scale * frame, drop };
+  };
+  const iso = { src: "/drawings/synthetic/wide-iso.svg", width: 1500, height: 1100 };
+  return { front: view("front"), side: view("side"), back: view("back"), iso } satisfies DrawingSet;
+})();
+
 /** The wide bag's rules: the bag sheet's `--wide-bag` block, as `src/bag.css` writes it, which only wide pages get. */
 function wideBlock(): string {
   const css = readFileSync(`${REPO}apps/web/src/bag.css`, "utf8");
@@ -34,20 +55,16 @@ function wideBlock(): string {
   return css.slice(open.index + open[0].length, at - 1);
 }
 
-async function wideFixture(page: Page) {
+async function wideFixture(page: Page, drawing: DrawingSet = DRAWING) {
   const base = CATALOGUE.models[0];
   if (!base) throw new Error("Missing synthetic model");
   const model = { ...base, slug: "wide-example", name: "Wide Example", photos: [] };
-  if (!bagLayout(DRAWING, true).wide) throw new Error("the made-up bag is not wide");
+  if (!bagLayout(drawing, true).wide) throw new Error("the made-up bag is not wide");
   const { render } = await loadRenderer(`${REPO}apps/web/`);
-  const body = render({ kind: "bag", model, drawing: DRAWING, references: CATALOGUE.references });
+  const body = render({ kind: "bag", model, drawing, references: CATALOGUE.references });
   await page.route("**/drawings/synthetic/**", (route) => {
-    const [width, height] = Object.values(VIEWS).find((_, i) =>
-      route
-        .request()
-        .url()
-        .includes(`wide-${Object.keys(VIEWS)[i]}.svg`),
-    ) ?? [1, 1];
+    const url = route.request().url();
+    const { width, height } = Object.values(drawing).find((view) => url.endsWith(view.src)) ?? { width: 1, height: 1 };
     return route.fulfill({
       contentType: "image/svg+xml",
       body: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}"><rect x="5" y="5" width="${width - 10}" height="${height - 10}" fill="none" stroke="black"/></svg>`,
@@ -90,6 +107,33 @@ function shown(draw: Element) {
     })
     .filter((view) => view.visible);
 }
+
+test("a strap that hangs below the back's body stays clear of the width line, its body level with the side's", {
+  tag: "@once",
+}, async ({ page }) => {
+  await wideFixture(page, HANGING);
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await gotoReady(page, PATH);
+    const draw = page.locator("div.card .draw");
+    await draw
+      .locator("img:visible")
+      .evaluateAll((els) => Promise.all(els.map((el) => (el as HTMLImageElement).decode())));
+    const views = await draw.evaluate(shown);
+    const [side, back] = ["side", "back"].map((name) => views.find((view) => view.view === name));
+    if (!side || !back) throw new Error(`${width} px: no side or back shown`);
+    const body = (view: typeof side, [top, bottom, [, , , units]]: BodyBox) => {
+      const px = (view.bottom - view.top) / units;
+      return { base: view.top + bottom * px, height: (bottom - top) * px };
+    };
+    const [sideBody, backBody] = [body(side, HANGING_BODIES.side), body(back, HANGING_BODIES.back)];
+    expect(back.bottom - backBody.base, `${width} px: the strap hangs`).toBeGreaterThan(20);
+    expect.soft(back.lineTop, `${width} px: the width line under the strap`).toBeGreaterThan(back.bottom);
+    expect.soft(Math.abs(sideBody.base - backBody.base), `${width} px: one base line`).toBeLessThanOrEqual(0.5);
+    expect.soft(Math.abs(sideBody.height - backBody.height), `${width} px: one scale`).toBeLessThanOrEqual(1);
+    expect.soft(Math.abs(side.lineTop - back.lineTop), `${width} px: lines level`).toBeLessThanOrEqual(0.5);
+  }
+});
 
 for (const root of [16, 32]) {
   test(`at ${root} px text a wide bag shows its front, then its side and back on one base line, or its ¾ alone`, {
