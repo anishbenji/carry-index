@@ -833,7 +833,7 @@ computed:
 - replaces: tp4-pro-1
   was: Lightest fabric option in the TP4 range
   rule: Weight against the other builds of the same bag, from their records.
-  state: Built. Weight against the other listed builds: Ultra 1480 g, X-Pac VX42 1560 g, 1680D CORDURA 1600 g.
+  state: Built. Weight against the other listed builds (Ultra 1480 g, X-Pac VX42 1560 g, 1680D CORDURA 1600 g).
 - replaces: tp4-con-3
   was: 19.25" height exceeds some personal-item limits
   rule: From the airline-fit data, list the airlines whose personal-item limit the maker's 49 x 32 x 20 cm (19.25 in tall) dimensions exceed.
@@ -879,7 +879,7 @@ legacy:
     - source: visionswell-aer-travel-pack-4-ultra
       about: same build; hands-on with packing demo (page also shows 2026-11-05)
     outcome:
-    - 'tp4-pro-1: computed from data. Built. Weight against the other listed builds: Ultra 1480 g, X-Pac VX42 1560 g, 1680D CORDURA 1600 g.'
+    - 'tp4-pro-1: computed from data. Built. Weight against the other listed builds (Ultra 1480 g, X-Pac VX42 1560 g, 1680D CORDURA 1600 g).'
   - id: tp4-pro-2
     kind: pro
     text: Three independent compartments; reviewers rate the travel organization among the best at this size
