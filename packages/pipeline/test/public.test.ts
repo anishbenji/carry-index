@@ -2120,6 +2120,7 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   },
   "matador/matador-edx": {
     versions: ["matador-x-carryology-edx-ultra-backpack"],
+    comparison: "matador-x-carryology-edx-backpack",
   },
   "mokobara/mokobara-briefcase": { versions: ["mokobara-briefcase-nylon"] },
   "tomtoc/tomtoc-explorer-t21-s": {

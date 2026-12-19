@@ -2898,3 +2898,9 @@ evergoods-backpacks:
   publisher: EVERGOODS
   archived: null
   last_ok: '2026-12-16'
+x-pac-vx07-fabric:
+  url: https://www.x-pac.com/product/vx07-ripstop/
+  kind: maker-page
+  publisher: Dimension-Polyant
+  archived: null
+  last_ok: '2026-12-16'
