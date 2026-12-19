@@ -102,6 +102,7 @@ variants:
   - name: Ultra
   made_in: China
   notes:
+    bottle_pockets: '2026-12-19: Two exterior pockets are Aer''s wording for this version. That they stretch is from Pack Hacker''s 35L review ("stretch water bottle pockets") and Nomads Nation''s 28L and 35L comparison ("use stretchy material"); Aer''s photos show the same pocket on every version.'
     made_in: Rushfaster lists China for this Ultra build.
     release: Not recorded. Aer's page prints no release, limited or pre-order wording.
   checks:
@@ -262,6 +263,8 @@ variants:
     - name: Navy
     - name: Olive
   made_in: China
+  notes:
+    bottle_pockets: '2026-12-19: Two exterior pockets are Aer''s wording for this version. That they stretch is from Pack Hacker''s 35L review ("stretch water bottle pockets") and Nomads Nation''s 28L and 35L comparison ("use stretchy material"); Aer''s photos show the same pocket on every version.'
   checks:
     - date: '2026-12-19'
       source: aer-travel-pack-4-35l
@@ -413,6 +416,8 @@ variants:
   colourways:
     - name: X-Pac
   made_in: China
+  notes:
+    bottle_pockets: '2026-12-19: Two exterior pockets are Aer''s wording for this version. That they stretch is from Pack Hacker''s 35L review ("stretch water bottle pockets") and Nomads Nation''s 28L and 35L comparison ("use stretchy material"); Aer''s photos show the same pocket on every version.'
   checks:
     - date: '2026-12-19'
       source: aer-travel-pack-4-x-pac-35l

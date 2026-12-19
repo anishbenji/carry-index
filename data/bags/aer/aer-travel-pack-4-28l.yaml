@@ -183,6 +183,9 @@ variants:
     credit: aersf.com
     source: https://aersf.com/products/travel-pack-4-ultra-28l
     permission: none
+  notes:
+    laptop_access: '2026-12-19: Aer''s photos of this version show a separate rear zip. Pack Hacker''s 28L review (pack-hacker-travel-pack-4-28l) describes a laptop compartment with its own locking zip, apart from the main compartment.'
+    bottle_pockets: '2026-12-19: Two exterior pockets are Aer''s wording for this version. That they stretch is from Pack Hacker''s 35L review ("stretch water bottle pockets") and Nomads Nation''s 28L and 35L comparison ("use stretchy material"); Aer''s photos show the same pocket on every version.'
   checks:
   - date: '2026-12-19'
     source: aer-travel-pack-4-ultra-28l
@@ -261,7 +264,12 @@ variants:
       source: aer-travel-pack-4-ultra-28l
       read: '2026-12-10'
       quote: 'Lay-flat main compartment for easy packing'
-    laptop_access: null
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: aer-travel-pack-4-ultra-28l
+      read: '2026-12-19'
+      quote: 'Padded, suspended laptop pocket with soft lining'
     laptop_fits: null
     zips:
     - words: YKK® zippers
@@ -339,6 +347,9 @@ variants:
     amount: 239
     currency: USD
     seller: aer
+  notes:
+    laptop_access: '2026-12-19: Aer''s photos of this version show a separate rear zip. Pack Hacker''s 28L review (pack-hacker-travel-pack-4-28l) describes a laptop compartment with its own locking zip, apart from the main compartment.'
+    bottle_pockets: '2026-12-19: Two exterior pockets are Aer''s wording for this version. That they stretch is from Pack Hacker''s 35L review ("stretch water bottle pockets") and Nomads Nation''s 28L and 35L comparison ("use stretchy material"); Aer''s photos show the same pocket on every version.'
   checks:
   - date: '2026-12-19'
     source: aer-travel-pack-4-28l
@@ -413,7 +424,12 @@ variants:
       source: aer-travel-pack-4-28l
       read: '2026-12-19'
       quote: 'Lay-flat main compartment for easy packing'
-    laptop_access: null
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: aer-travel-pack-4-28l
+      read: '2026-12-19'
+      quote: 'Padded, suspended laptop pocket with soft lining'
     laptop_fits: null
     zips:
     - words: YKK® zippers
@@ -494,6 +510,9 @@ variants:
   colourways:
     - name: X-Pac
   made_in: China
+  notes:
+    laptop_access: '2026-12-19: Aer''s photos of this version show a separate rear zip. Pack Hacker''s 28L review (pack-hacker-travel-pack-4-28l) describes a laptop compartment with its own locking zip, apart from the main compartment.'
+    bottle_pockets: '2026-12-19: Two exterior pockets are Aer''s wording for this version. That they stretch is from Pack Hacker''s 35L review ("stretch water bottle pockets") and Nomads Nation''s 28L and 35L comparison ("use stretchy material"); Aer''s photos show the same pocket on every version.'
   checks:
     - date: '2026-12-19'
       source: aer-travel-pack-4-x-pac-28l
@@ -557,7 +576,12 @@ variants:
       source: aer-travel-pack-4-x-pac-28l
       read: '2026-12-19'
       quote: 'Lay-flat main compartment for easy packing'
-    laptop_access: null
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: aer-travel-pack-4-x-pac-28l
+      read: '2026-12-19'
+      quote: 'Padded, suspended laptop pocket with soft lining'
     laptop_fits: null
     zips:
     - words: YKK® waterproof zippers
