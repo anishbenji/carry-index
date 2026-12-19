@@ -514,19 +514,27 @@ features:
   scope: design
   sources:
   - aer-city-pack-pro-2-ultra-20l
+  - aer-city-pack-pro-2-20l
+  - aer-city-pack-pro-2-x-pac-20l
   applies_to:
   - city-pack-pro-2-ultra-20l
+  - city-pack-pro-2-20l
+  - city-pack-pro-2-x-pac-20l
   status: approved
-  checked: 'Feature list of Aer''s page, read 7 Dec 2026: "Exterior water bottle pocket", "Quick-access side pocket for keys or small essentials", "Hidden smart tracker pocket". Drafted 7 Dec 2026; Anish read and approved this wording on 9 Dec 2026 (his answer to proposals/aer-lines.md: ''Yes''). 9 Dec 2026: reworded from ''One outside bottle pocket, a quick-access side pocket for keys, and a hidden pocket for a tracker.''. Anish approved this edit on 10 Dec 2026 (task 112, say it once, item R3).'
+  checked: 'Feature list of Aer''s page, read 7 Dec 2026: "Exterior water bottle pocket", "Quick-access side pocket for keys or small essentials", "Hidden smart tracker pocket". Drafted 7 Dec 2026; Anish read and approved this wording on 9 Dec 2026 (his answer to proposals/aer-lines.md: ''Yes''). 9 Dec 2026: reworded from ''One outside bottle pocket, a quick-access side pocket for keys, and a hidden pocket for a tracker.''. Anish approved this edit on 10 Dec 2026 (task 112, say it once, item R3). 19 Dec 2026: extended to the other fabric versions; each one''s own Aer page lists the same feature, read that day.'
 - id: cpp220-feat-3
   text: 'Top and side grab handles.'
   scope: design
   sources:
   - aer-city-pack-pro-2-ultra-20l
+  - aer-city-pack-pro-2-20l
+  - aer-city-pack-pro-2-x-pac-20l
   applies_to:
   - city-pack-pro-2-ultra-20l
+  - city-pack-pro-2-20l
+  - city-pack-pro-2-x-pac-20l
   status: approved
-  checked: 'Feature list of Aer''s page, read 7 Dec 2026: "Quick-grab top and side handles", "Luggage handle pass-through". Drafted 7 Dec 2026; Anish read and approved this wording on 9 Dec 2026 (his answer to proposals/aer-lines.md: ''Yes''). Anish approved this edit on 10 Dec 2026 (task 112, say it once, item R4).'
+  checked: 'Feature list of Aer''s page, read 7 Dec 2026: "Quick-grab top and side handles", "Luggage handle pass-through". Drafted 7 Dec 2026; Anish read and approved this wording on 9 Dec 2026 (his answer to proposals/aer-lines.md: ''Yes''). Anish approved this edit on 10 Dec 2026 (task 112, say it once, item R4). 19 Dec 2026: extended to the other fabric versions; each one''s own Aer page lists the same feature, read that day.'
 claims:
 - id: cpp220-pro-1
   kind: pro
