@@ -295,3 +295,33 @@ it("switches empty sides, citations, the third card point and its remaining coun
     dispose();
   }
 });
+
+it("switches the For and Notes headings with their only points", () => {
+  const heavy = { ...claim([ONE]), appliesTo: ["example-pack-30l-heavy"] };
+  const model = { ...MODEL, claims: { for: [heavy], against: [], notes: [heavy] } };
+  const root = document.createElement("div");
+  const dispose = render(() => <Card model={model} drawing={undefined} pxPerMm={0.4} />, root);
+  try {
+    expect(root.querySelector('.for[data-bp="2"] h4')?.textContent).toBe("For");
+    expect(root.querySelector('.good[data-bp="2"] h4')?.textContent).toBe("Notes");
+  } finally {
+    dispose();
+  }
+});
+
+it("omits empty sections when a filtered listing excludes their only version", () => {
+  const heavy = { ...claim([ONE]), appliesTo: ["example-pack-30l-heavy"] };
+  const model = {
+    ...MODEL,
+    builds: MODEL.builds.filter((build) => !heavy.appliesTo.includes(build.slug)),
+    claims: { for: [heavy], against: [heavy], notes: [heavy] },
+  };
+  const root = document.createElement("div");
+  const dispose = render(() => <Card model={model} drawing={undefined} pxPerMm={0.4} filtered />, root);
+  try {
+    expect(root.querySelector(".maker-says h4")?.textContent).toBe("Maker says");
+    expect(root.querySelectorAll(".reviews .pc, .reviews .pros")).toHaveLength(0);
+  } finally {
+    dispose();
+  }
+});

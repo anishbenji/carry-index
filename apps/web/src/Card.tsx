@@ -1443,6 +1443,7 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
   const againstClaims = claimSection(claims.against, builds, limit);
   const notes = claimSection(claims.notes, builds);
   const pros = [...claims.for, ...claims.against];
+  const hasPros = forClaims.lines.length > 0 || againstClaims.lines.length > 0;
   const visibleIn = (points: typeof lines) =>
     !hasScopedClaims(model) ? undefined : paneList(builds, (build) => points.some((line) => applies(line, build)));
   const reviewsHref = `${bagPath(model.slug)}#reviews`;
@@ -1623,12 +1624,12 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
               );
             }}
           </For>
-          <Show when={lines.length > 0}>
+          <Show when={hasPros || notes.lines.length > 0 || makerSections.length > 0}>
             {/* A bag page's `#reviews`: the points and their sources. */}
             <div class="reviews" data-bp={visibleIn(lines)} id={bag ? "reviews" : undefined}>
-              <Show when={claims.for.length > 0 || claims.against.length > 0}>
+              <Show when={hasPros}>
                 <div class="pros" data-bp={visibleIn(pros)}>
-                  <Show when={claims.for.length > 0}>
+                  <Show when={forClaims.lines.length > 0}>
                     <div class="pc for" data-bp={forClaims.bp}>
                       <h4>For</h4>
                       <Claims claims={forClaims.lines} subject={model.name} pages={pages} sources={bag} />
@@ -1647,7 +1648,7 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
                       </For>
                     </div>
                   </Show>
-                  <Show when={claims.against.length > 0}>
+                  <Show when={againstClaims.lines.length > 0}>
                     <div class="pc against" data-bp={againstClaims.bp}>
                       <h4>Against</h4>
                       <Claims claims={againstClaims.lines} subject={model.name} pages={pages} sources={bag} />
@@ -1668,7 +1669,7 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
                   </Show>
                 </div>
               </Show>
-              <Show when={claims.notes.length > 0}>
+              <Show when={notes.lines.length > 0}>
                 <div class="pc good" data-bp={notes.bp}>
                   <h4>Notes</h4>
                   <Claims claims={notes.lines} subject={model.name} pages={pages} sources={bag} />

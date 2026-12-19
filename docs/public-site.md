@@ -158,8 +158,9 @@ lightest version, with the deciding grams in imperial when tied bags’ pound fi
    statement requires `applies_to` and must cover at least one selectable version. A claim (For, Against or Notes)
    may use `applies_to` to name distinct selectable version ids on this bag, at least one and fewer than all.
    Omit it for a shared point. `observed_on` records where reviewers saw the point and never controls visibility.
-   Listing cards count and cap points after selecting a version. A narrower listing drops points with no matching
-   version and treats points covering its entire selection as shared. A line with a build note
+   Listing cards count and cap points after selecting a version. On filtered pages, `filterModels` narrows the
+   builds and `claimSection` skips points that match none of them. The catalogue export separately narrows scopes
+   in `listing`, omitting unmatched points and treating points covering every listed version as shared. A line with a build note
    (`from_build`) must name a `version` on at least one of its source notes, and a `version` must be on a note for one
    of the line's own sources, or the export stops.
    The ownership filter fails closed: any sentence of the site's own text with a first-person word (I, me, my,
