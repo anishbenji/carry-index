@@ -584,15 +584,18 @@ export function assembleSite(options: {
   inlineScript?: string;
   /** The footer boot snippet, for pages with only footer units (`footerBootScript`); needs `inlineScript`. */
   themeScript?: string;
+  /** The full boot snippet for the home page, isolating it from bag-only code; needs `inlineScript`. */
+  homeScript?: string;
   /** The full boot snippet for the listing; needs `inlineScript`. */
   listingScript?: string;
   /**
    * The hashed same-origin module the boot snippet loads after the first paint (ADR-0051): the policy then allows
-   * same-origin scripts, and the build fails unless the snippet names it. `themeScriptSrc` and `listingScriptSrc`
-   * override it for the footer and listing boot snippets when each page type has its own entry.
+   * same-origin scripts, and the build fails unless the snippet names it. `themeScriptSrc`, `homeScriptSrc` and
+   * `listingScriptSrc` override it for the footer, home and listing boot snippets when each page type has its own entry.
    */
   scriptSrc?: string;
   themeScriptSrc?: string;
+  homeScriptSrc?: string;
   listingScriptSrc?: string;
   /** The hashed font file the stylesheets name; with it the policy allows same-origin fonts (ADR-0050). */
   fontHref?: string;
@@ -607,6 +610,9 @@ export function assembleSite(options: {
   }
   if (options.themeScript !== undefined && options.inlineScript === undefined) {
     throw new Error("a footer boot snippet needs the full one for pages with unit labels");
+  }
+  if (options.homeScript !== undefined && options.inlineScript === undefined) {
+    throw new Error("the home page's boot snippet needs the full one for the other pages");
   }
   if (options.listingScript !== undefined && options.inlineScript === undefined) {
     throw new Error("the listing's boot snippet needs the full one for the other pages");
@@ -627,6 +633,14 @@ export function assembleSite(options: {
       options.themeScript,
       "the footer boot snippet",
       "those pages",
+    );
+  }
+  if (options.homeScript !== undefined) {
+    checkScript(
+      options.homeScriptSrc ?? options.scriptSrc,
+      options.homeScript,
+      "the home page's boot snippet",
+      "the home page",
     );
   }
   if (options.listingScript !== undefined) {
@@ -776,7 +790,7 @@ export function assembleSite(options: {
     return css;
   };
   const actualStyles = new Set<string>();
-  const snippets = [options.inlineScript, options.themeScript, options.listingScript].filter(
+  const snippets = [options.inlineScript, options.themeScript, options.homeScript, options.listingScript].filter(
     (text) => text !== undefined,
   );
   const site = {
@@ -840,9 +854,11 @@ export function assembleSite(options: {
       const snippet =
         options.listingScript !== undefined && hasListingSurface(body)
           ? options.listingScript
-          : options.themeScript !== undefined && !usesUnits(body)
-            ? options.themeScript
-            : options.inlineScript;
+          : options.homeScript !== undefined && spec.page.kind === "home"
+            ? options.homeScript
+            : options.themeScript !== undefined && !usesUnits(body)
+              ? options.themeScript
+              : options.inlineScript;
       if (snippet !== undefined) docOptions.inlineScript = snippet;
       return { html: documentHtml(docOptions), css: docOptions.css };
     };

@@ -1,7 +1,7 @@
-import { syncScrollBoxes } from "./controls-dom.ts";
+import { syncSimpleScrollBoxes } from "./controls-dom.ts";
 
 /** CSS owns the photo panes; scripts synchronize native radios, history, scroll and focus. */
-export function initGallery(doc: Document): void {
+export function initGallery(doc: Document, onChange?: () => void): void {
   const view = doc.defaultView;
   if (!view?.CSS.supports("selector(:has(*))")) return;
   const radios = [...doc.querySelectorAll<HTMLInputElement>(".card .bsw input[data-version]")];
@@ -28,7 +28,8 @@ export function initGallery(doc: Document): void {
     ) {
       next?.focus({ preventScroll: true });
     }
-    syncScrollBoxes(doc);
+    syncSimpleScrollBoxes(doc);
+    onChange?.();
   };
   const fromHash = () => {
     const next = radios.find((radio) => radio.dataset.version === view.location.hash.slice(1));

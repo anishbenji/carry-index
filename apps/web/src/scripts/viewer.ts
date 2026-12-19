@@ -1,3 +1,5 @@
+import { add } from "./verified-asset.ts";
+
 /** The native dialog owns modal focus, system close requests and browser pinch zoom. */
 export function initViewer(doc: Document, loadStyle?: (signal: AbortSignal) => Promise<void>): void {
   const allLinks = [...doc.querySelectorAll<HTMLAnchorElement>(".draw a[data-viewer], .media a[data-viewer]")];
@@ -14,11 +16,6 @@ export function initViewer(doc: Document, loadStyle?: (signal: AbortSignal) => P
   let at = -1;
   let target = -1;
   let opener: HTMLAnchorElement;
-  const make = <K extends keyof HTMLElementTagNameMap>(tag: K, parent: HTMLElement, text?: string) => {
-    const el = parent.appendChild(doc.createElement(tag));
-    if (text) el.textContent = text;
-    return el;
-  };
   const moved = () => {
     // Closing sends the strip to its start, which is not the last photo viewed.
     if (!dialog?.open) return;
@@ -67,41 +64,37 @@ export function initViewer(doc: Document, loadStyle?: (signal: AbortSignal) => P
   const root = doc.documentElement;
   doc.addEventListener("keydown", () => root.removeAttribute("data-tapped"), true);
   const build = () => {
-    dialog = make("dialog", doc.body);
-    dialog.className = "viewer";
+    dialog = add(doc.body, "dialog", "", "viewer");
     dialog.onkeydown = navigate;
     dialog.setAttribute("aria-label", `Drawings and photos: ${doc.querySelector("h1")?.textContent ?? "Bag"}`);
-    const bar = make("div", dialog);
+    const bar = add(dialog, "div");
     const button = (text: string, name: string, run: () => void) => {
-      const b = make("button", bar, text);
+      const b = add(bar, "button", text);
       b.type = "button";
       b.setAttribute("aria-label", name);
       b.onclick = run;
     };
     button("‹", "Previous", () => show(target - 1));
-    counter = make("span", bar);
-    counter.className = "viewer-count";
-    status = make("span", bar);
-    status.className = "sr-only";
+    counter = add(bar, "span", "", "viewer-count");
+    status = add(bar, "span", "", "sr-only");
     status.setAttribute("role", "status");
     button("›", "Next", () => show(target + 1));
     button("✕", "Close", () => dialog?.close());
-    strip = make("ul", dialog);
+    strip = add(dialog, "ul");
     strip.setAttribute("role", "list");
     strip.setAttribute("aria-label", "Drawings and photos");
     strip.tabIndex = 0;
     strip.autofocus = true;
     for (const link of links) {
-      const figure = make("figure", make("li", strip));
       const image = link.firstElementChild?.cloneNode(true) as HTMLElement;
-      figure.appendChild(image);
       const photo = image.localName === "picture";
-      figure.className = photo ? "ph" : "";
+      const figure = add(add(strip, "li"), "figure", "", photo ? "ph" : "");
+      figure.appendChild(image);
       const img = (photo ? image.querySelector("img") : image) as HTMLImageElement;
       image.querySelectorAll("source, img").forEach((el) => {
         el.setAttribute("sizes", "100vw");
       });
-      const caption = make("figcaption", figure, link.dataset.caption || img.alt);
+      const caption = add(figure, "figcaption", link.dataset.caption || img.alt);
       caption.tabIndex = 0;
       const credit = link.closest("li")?.querySelector("[data-photo-credit]");
       if (credit) {
@@ -136,8 +129,9 @@ export function initViewer(doc: Document, loadStyle?: (signal: AbortSignal) => P
   const leaving = (e: MouseEvent) => {
     if (!e.defaultPrevented && e.target instanceof Element && e.target.closest("a[href]")) abandon();
   };
+  const mod = (e: KeyboardEvent | MouseEvent) => e.altKey || e.ctrlKey || e.metaKey || e.shiftKey;
   const navigate = (e: KeyboardEvent) => {
-    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (mod(e)) return;
     if (loading && e.key === "Escape") abandon();
     if (loading && e.target instanceof HTMLInputElement) return;
     const index = { ArrowLeft: target - 1, ArrowRight: target + 1, Home: 0, End: links.length - 1 }[e.key];
@@ -148,7 +142,7 @@ export function initViewer(doc: Document, loadStyle?: (signal: AbortSignal) => P
   };
   for (const link of allLinks)
     link.addEventListener("click", async (e) => {
-      if (e.button !== 0 || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (e.button !== 0 || mod(e)) return;
       e.preventDefault();
       if (pushed || loading) return;
       // Safari draws the keyboard outline on focus a script moves, even after a tap. Enter's click has no detail.
@@ -171,10 +165,11 @@ export function initViewer(doc: Document, loadStyle?: (signal: AbortSignal) => P
         const request = new AbortController();
         loading = request;
         const timeout = setTimeout(() => request.abort(), 3000);
-        doc.addEventListener("keydown", navigate);
-        doc.addEventListener("click", leaving);
-        window.addEventListener("popstate", abandon);
-        window.addEventListener("pagehide", abandon);
+        const listen = { signal: request.signal };
+        doc.addEventListener("keydown", navigate, listen);
+        doc.addEventListener("click", leaving, listen);
+        window.addEventListener("popstate", abandon, listen);
+        window.addEventListener("pagehide", abandon, listen);
         try {
           await loadStyle(request.signal);
           loadStyle = undefined;
@@ -182,10 +177,7 @@ export function initViewer(doc: Document, loadStyle?: (signal: AbortSignal) => P
           // Keep the loader for the next tap after Back.
         } finally {
           clearTimeout(timeout);
-          doc.removeEventListener("keydown", navigate);
-          doc.removeEventListener("click", leaving);
-          window.removeEventListener("popstate", abandon);
-          window.removeEventListener("pagehide", abandon);
+          request.abort();
           loading = undefined;
         }
         if (target < 0 || !visible(link) || version !== currentVersion()) return;

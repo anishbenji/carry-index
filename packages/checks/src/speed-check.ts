@@ -34,7 +34,8 @@ const TRACE_CATEGORIES = [
   "disabled-by-default-lighthouse",
 ].join(",");
 
-const CONTROLS_SCRIPT_RE = /\/assets\/(?:controls|listing-controls|bag-controls|listing|bags)-[A-Za-z0-9_-]+\.js/;
+const CONTROLS_SCRIPT_RE =
+  /\/assets\/(?:controls|home-controls|listing-controls|bag-controls|listing|bags)-[A-Za-z0-9_-]+\.js/;
 const JS_SPAN_NAMES = new Set([
   "EvaluateScript",
   "v8.evaluateModule",

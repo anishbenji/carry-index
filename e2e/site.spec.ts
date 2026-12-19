@@ -636,7 +636,7 @@ test("every page sends the security headers, with a hash-only CSP", { tag: "@onc
     expect(directives.get("require-trusted-types-for")).toEqual(["'script'"]);
     expect(directives.get("trusted-types")).toEqual(["'none'"]);
     const scriptSources = directives.get("script-src") ?? [];
-    expect(scriptSources, "script-src").toHaveLength(4);
+    expect(scriptSources, "script-src").toHaveLength(5);
     expect(scriptSources[0], "script-src").toBe("'self'");
     for (const source of scriptSources.slice(1))
       expect(source, "script-src").toMatch(/^'sha256-[A-Za-z0-9+/]+={0,2}'$/);
