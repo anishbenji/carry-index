@@ -1090,12 +1090,12 @@ describe("evaluatePage in the live check", () => {
     expect(result.lines).toContain(`  pass server response: runs 138 ms, 50 ms, 60 ms (budget ${BUDGET})`);
   });
 
-  it("says in the page heading that server response alone is judged on all three runs", () => {
+  it("says in the page heading which runs judge server response, blocking time and the rest", () => {
     const result = evaluatePage(page("UHMWPE filter"), runs("/backpacks/uhmwpe", [138, 50, 60]), undefined, {
       live: true,
     });
     expect(result.lines[0]).toBe(
-      "lighthouse: UHMWPE filter (/backpacks/uhmwpe), text-led, server response judged on all 3 runs, every other budget on run 1 of 3, the representative run (nearest the median first contentful paint and time to interactive)",
+      "lighthouse: UHMWPE filter (/backpacks/uhmwpe), text-led, server response judged on all 3 runs, total blocking time on the middle value, every other budget on run 1 of 3, the representative run (nearest the median first contentful paint and time to interactive)",
     );
   });
 
@@ -1164,10 +1164,43 @@ describe("evaluatePage in the live check", () => {
   });
 
   it("still judges every other budget on the representative run", () => {
-    const slow = runs("/fabrics/ultra", [50, 50, 50]).map((run, i) => ({ ...run, tbt: i === 0 ? 50 : 0 }));
-    expect(evaluatePage(page("fabric note"), slow, undefined, { live: true }).failures).toEqual([
-      "lighthouse: FAIL fabric note (/fabrics/ultra) total blocking time: 50 ms on representative run 1, budget under 50 ms (runs 50 ms, 0 ms, 0 ms)",
+    const shifted = runs("/fabrics/ultra", [50, 50, 50]).map((run, i) => ({ ...run, cls: i === 0 ? 0.1 : 0 }));
+    expect(evaluatePage(page("fabric note"), shifted, undefined, { live: true }).failures).toEqual([
+      "lighthouse: FAIL fabric note (/fabrics/ultra) cumulative layout shift: 0.1 on representative run 1, budget 0 (runs 0.1, 0, 0)",
     ]);
+  });
+
+  const blocking = (path: string, tbts: readonly [number, number, number]): ReturnType<typeof readRun>[] =>
+    runs(path, [50, 50, 50]).map((run, i) => ({ ...run, tbt: tbts[i] as number }));
+
+  it.each<[readonly [number, number, number], string]>([
+    [[77, 0, 0], "0 ms (budget under 50 ms; runs 77 ms, 0 ms, 0 ms)"],
+    [[77, 49, 0], "49 ms (budget under 50 ms; runs 77 ms, 49 ms, 0 ms)"],
+  ])("passes blocking times %j on the middle value, printing all three", (tbts, text) => {
+    for (const name of ["UHMWPE filter", "fabric note"]) {
+      const result = evaluatePage(page(name), blocking(page(name).path, tbts), undefined, {
+        live: true,
+        warnReason: "live",
+      });
+      expect(result.failures).toEqual([]);
+      expect(result.warnings).toEqual([]);
+      expect(result.lines).toContain(`  pass total blocking time: ${text}`);
+    }
+  });
+
+  it.each<[readonly [number, number, number], string]>([
+    [[77, 77, 0], "77 ms on the middle of 3 runs, budget under 50 ms (runs 77 ms, 77 ms, 0 ms"],
+    [[0, 50, 77], "50 ms on the middle of 3 runs, budget under 50 ms (runs 0 ms, 50 ms, 77 ms"],
+  ])("fails the listing and warns on a content page when the middle of %j is over budget", (tbts, text) => {
+    const options = { live: true, warnReason: "live" } as const;
+    const listing = evaluatePage(page("UHMWPE filter"), blocking("/backpacks/uhmwpe", tbts), undefined, options);
+    expect(listing.failures).toEqual([
+      `lighthouse: FAIL UHMWPE filter (/backpacks/uhmwpe) total blocking time: ${text})`,
+    ]);
+    const content = evaluatePage(page("fabric note"), blocking("/fabrics/ultra", tbts), undefined, options);
+    expect(content.failures).toEqual([]);
+    expect(content.warnings).toHaveLength(1);
+    expect(content.warnings[0]).toContain(`total blocking time: ${text}; warning only: `);
   });
 
   it("fails a page missing from the run", () => {

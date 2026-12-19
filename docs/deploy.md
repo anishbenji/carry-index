@@ -241,8 +241,9 @@ The workflow has five jobs.
    with photos once there is one, with the two runner-sensitive
    speed budgets (text-led LCP minus TTFB under 100 ms and content-page total blocking time under 50 ms) warning instead of
    failing ([ADR-0017 two-speed-budgets amendment](adr/amendments/0017-two-speed-budgets-warn.md)), except that the
-   page with photos fails from 300 ms ([gallery photos amendment](adr/amendments/0017-gallery-photos.md)), and server
-   response judged on all three runs, failing on fewer than two cached loads (`cf-cache-status: HIT`) or fewer than two
+   page with photos fails from 300 ms ([gallery photos amendment](adr/amendments/0017-gallery-photos.md)), total
+   blocking time judged on the middle of the three runs
+   ([live blocking-time amendment](adr/amendments/0017-live-blocking-middle.md)), and server response judged on all three runs, failing on fewer than two cached loads (`cf-cache-status: HIT`) or fewer than two
    loads under 500 ms. One load of 500 ms or more triggers a warning with its probe number and time.
    Fewer than two loads under 100 ms also trigger a warning
    ([live server-response amendment](adr/amendments/0017-live-server-response-stalls.md)). Every other
@@ -486,9 +487,11 @@ runs Lighthouse CI (`@lhci/cli`, Lighthouse 13) with its default mobile profile:
 (`/fabrics/ultra`, text-led) three times each, and judges every measure of a page on one run of its three, the representative run
 Lighthouse CI picks: the run nearest the median first contentful paint and the median time to interactive (gate
 reading 3, below). The other runs' values are printed beside it. `deploy-public`'s live check (after a deploy and on
-the daily run) judges server response alone on all three runs instead: the command applies that rule only when given
-`--warn-speed-budgets live` and `--base-url https://carryjournal.com` together
-([live server-response amendment](adr/amendments/0017-live-server-response-stalls.md)). Every call, local and pull request
+the daily run) judges server response on all three runs and total blocking time on the middle value of the three
+instead: the command applies those rules only when given `--warn-speed-budgets live` and
+`--base-url https://carryjournal.com` together
+([live server-response amendment](adr/amendments/0017-live-server-response-stalls.md),
+[live blocking-time amendment](adr/amendments/0017-live-blocking-middle.md)). Every call, local and pull request
 included, refuses a run whose report is a copy of another, also when its keys are written in another order.
 
 On pull requests and pushes to `main`, CI's `lighthouse` job passes `--one-run`: each page runs once, every budget
@@ -513,7 +516,7 @@ have no effect on build verification or pull-request and `main` verdicts, and co
 | Performance | 95 or more (100 stays the target) | architecture doc, "Quality gates"; ADR-0017 |
 | Server response | under 100 ms (Lighthouse's `server-response-time`, as observed); in the live check, at least 2 of the 3 runs cached (`cf-cache-status: HIT`) and at least 2 under 500 ms, warning on a single stall or fewer than 2 loads under 100 ms | architecture doc, "Time to first byte": "Server response under 100 ms in Lighthouse", kept by ADR-0017; the live rule by the [live server-response amendment](adr/amendments/0017-live-server-response-stalls.md) |
 | Cumulative layout shift | 0 | ADR-0017: "CLS 0 in the lab on every template" |
-| Total blocking time | under 50 ms on content pages and on the listing | ADR-0017: "total blocking time at 4x CPU 0 ms on content pages and under 50 ms on the listing", the content-page number changed to under 50 ms by the [content blocking-time amendment](adr/amendments/0017-content-blocking-time.md); on pull requests and pushes to `main` the `speed check` judges blocking time instead ([speed-check amendment](adr/amendments/0017-speed-check.md)); content-page blocking time warns on live deploys ([amendment](adr/amendments/0017-two-speed-budgets-warn.md), [per-page amendment](adr/amendments/0017-speed-budgets-page-by-page.md), [base-comparison amendment](adr/amendments/0017-speed-budgets-compare-base.md)) |
+| Total blocking time | under 50 ms on content pages and on the listing; in the live check, the middle value of the 3 runs | ADR-0017: "total blocking time at 4x CPU 0 ms on content pages and under 50 ms on the listing", the content-page number changed to under 50 ms by the [content blocking-time amendment](adr/amendments/0017-content-blocking-time.md); on pull requests and pushes to `main` the `speed check` judges blocking time instead ([speed-check amendment](adr/amendments/0017-speed-check.md)); the live check's middle value by the [live blocking-time amendment](adr/amendments/0017-live-blocking-middle.md); content-page blocking time warns on live deploys ([amendment](adr/amendments/0017-two-speed-budgets-warn.md), [per-page amendment](adr/amendments/0017-speed-budgets-page-by-page.md), [base-comparison amendment](adr/amendments/0017-speed-budgets-compare-base.md)) |
 | LCP minus TTFB | under 100 ms on text-led pages, under 300 ms on image-led pages | ADR-0017: "LCP minus TTFB under 100 ms on text-led and 300 ms on image-led pages"; measured unthrottled (gate reading 2, below); on pull requests and pushes to `main` the `speed check` judges load time instead ([speed-check amendment](adr/amendments/0017-speed-check.md)); text-led 100 ms warns on live deploys ([amendment](adr/amendments/0017-two-speed-budgets-warn.md), [per-page amendment](adr/amendments/0017-speed-budgets-page-by-page.md), [base-comparison amendment](adr/amendments/0017-speed-budgets-compare-base.md)) |
 | Requests before LCP | 2 or fewer on text-led pages (the page, the font), 3 or fewer on image-led pages (the page, the font, the LCP image), and no other kind; on an image-led page every run's largest paint must be an image requested before it | ADR-0050 (amended 1 Dec 2026); ADR-0051 (D-4, 30 Nov 2026); counted as the requests the largest paint needs (gate reading 1, below) |
 

@@ -49,8 +49,9 @@ import { REPO_ROOT } from "./root.ts";
  * `bun run lighthouse`: Lighthouse CI (mobile profile: phone screen, simulated slow 4G and 4x CPU slowdown), three
  * runs of each page in `pagesToMeasure`, every check judged on each page's representative run (`../lighthouse.ts`
  * has the budgets). With `--warn-speed-budgets live` and `--base-url` together, as `deploy-public.yml` passes them,
- * server response alone is judged on all three runs instead (`liveServerResponseRuleApplies`,
- * docs/adr/amendments/0017-live-server-response-stalls.md); `--base-url` alone keeps it on the representative run.
+ * server response is judged on all three runs and blocking time on their middle value instead
+ * (`liveServerResponseRuleApplies`, docs/adr/amendments/0017-live-server-response-stalls.md and
+ * 0017-live-blocking-middle.md); `--base-url` alone keeps both on the representative run.
  *
  * - No argument: serves the built site sealed by the deploy gate (`e2e/serve.ts`, run `bun run build` first) on
  *   127.0.0.1 and measures that. Nothing leaves this machine. Port 8828 must be free: the command stops at once if
