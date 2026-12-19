@@ -42,6 +42,8 @@ for (const width of [320, 390, 1440]) {
     await expect(page.locator("#fit output")).toContainText(`10 of ${dated.length} airlines`);
     await page.locator("#fit").getByRole("button", { name: "Clear" }).click();
     const search = page.getByRole("searchbox", { name: "Find an airline" });
+    // Below 16 px, iPhones zoom the page in on focus.
+    await expect(search).toHaveCSS("font-size", "16px");
     const pending = rows.find((r) => !r[2]);
     const airline = pending ?? dated[0];
     if (!airline) throw new Error("Missing airline");
