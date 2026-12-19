@@ -18,8 +18,12 @@ export function digestAsset(prefix: string, suffix: string, digest: string, hex?
   return { url: `/assets/${prefix}-${id}.${suffix}`, integrity: `sha256-${digest}` };
 }
 
-export async function verifiedText({ url, integrity }: VerifiedAsset, signal?: AbortSignal): Promise<string> {
-  const response = await fetch(url, { integrity, mode: "same-origin", signal: signal ?? null });
+export async function verifiedText(
+  { url, integrity }: VerifiedAsset,
+  signal?: AbortSignal,
+  cache: RequestCache = "default",
+): Promise<string> {
+  const response = await fetch(url, { cache, integrity, mode: "same-origin", signal: signal ?? null });
   if (!response.ok) throw new Error(url);
   return response.text();
 }

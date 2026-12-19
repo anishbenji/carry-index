@@ -1,4 +1,5 @@
 .af,
+.bands,
 #fit {
   color: var(--dim);
   font-size: 0.8125rem;
@@ -87,6 +88,11 @@
   display: block;
   margin: 0.7rem 0;
 }
+#fit,
+.af,
+.bands {
+  overflow-wrap: anywhere;
+}
 #fit table {
   width: 100%;
   table-layout: fixed;
@@ -140,7 +146,7 @@
     outline: 1px solid CanvasText;
   }
 }
-@media (max-width: 30rem) {
+@container (max-width: 28rem) {
   #fit thead {
     position: absolute;
     clip-path: inset(50%);
@@ -181,7 +187,7 @@
     content: "Personal item" / "";
   }
 }
-@media (max-width: 22rem) {
+@container (max-width: 16rem) {
   #fit tbody tr {
     grid-template-columns: 100%;
   }

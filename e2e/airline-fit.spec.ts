@@ -30,18 +30,92 @@ for (const width of [320, 390, 1440]) {
       expect((await new AxeBuilder({ page }).include(".af").include("#fit").analyze()).violations).toEqual([]);
     await axe();
     expect(early).toEqual([]);
+    const rules = page.waitForResponse(/\/assets\/rules-.*\.json$/);
     await summary.press("Enter");
-    await expect(page.locator("#fit output")).toContainText("10 of 198 airlines");
+    const { rows }: { rows: [string, string, string | null][] } = await (await rules).json();
+    const dated = rows.filter((r) => r[2]);
+    await expect(page.locator("#fit output")).toContainText(`10 of ${rows.length} airlines`);
     await axe();
     await page.getByRole("button", { name: "Show 10 more" }).click();
     await expect(page.locator("#fit tbody tr")).toHaveCount(20);
     await page.getByRole("button", { name: "Checked only" }).click();
-    await expect(page.locator("#fit output")).toContainText("10 of 191 airlines");
+    await expect(page.locator("#fit output")).toContainText(`10 of ${dated.length} airlines`);
     await page.locator("#fit").getByRole("button", { name: "Clear" }).click();
     const search = page.getByRole("searchbox", { name: "Find an airline" });
-    await search.fill("RwandAir");
+    const pending = rows.find((r) => !r[2]);
+    const airline = pending ?? dated[0];
+    if (!airline) throw new Error("Missing airline");
+    await search.fill(airline[0]);
     await search.press("Enter");
-    await expect(page.locator("#fit tbody td b")).toHaveText(["Being checked", "Being checked"]);
+    await expect(page.locator("#fit tbody th a")).toHaveText(airline[0]);
+    if (pending) await expect(page.locator("#fit tbody td b")).toHaveText(["Being checked", "Being checked"]);
     expect(problems).toEqual([]);
   });
 }
+
+test("the open airline list reads the latest version, theme and units after delayed rules", async ({ page }) => {
+  const problems = await watch(page);
+  const gate = Promise.withResolvers<void>();
+  await page.route("**/assets/rules-*.json", async (route) => {
+    await gate.promise;
+    await route.continue();
+  });
+  await gotoReady(page, path);
+  const requested = page.waitForRequest(/\/assets\/rules-/);
+  await page.locator("#fit summary").click();
+  await requested;
+  await page.locator(".bsw label").nth(1).click();
+  await page.locator('[data-units-set="imperial"]').click();
+  await page.locator("[data-theme-cycle]").click();
+  await page.locator("[data-theme-cycle]").click();
+  gate.resolve();
+  await expect(page.locator("#fit tbody tr")).toHaveCount(10);
+  await expect(page.locator("#fit tbody")).toContainText(" in");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.locator(".bsw input").nth(1)).toBeChecked();
+  await page.locator('[data-units-set="metric"]').click();
+  await expect(page.locator("#fit tbody")).toContainText(" cm");
+  expect(problems).toEqual([]);
+});
+
+for (const file of ["summary", "rules"]) {
+  test(`reopening retries a tampered ${file} file`, async ({ page }) => {
+    await page.route(
+      `**/assets/${file}-*.json`,
+      async (route) => {
+        const response = await route.fetch();
+        await route.fulfill({ response, body: `${await response.text()} ` });
+      },
+      { times: 1 },
+    );
+    await gotoReady(page, path);
+    const summary = page.locator("#fit summary");
+    await summary.scrollIntoViewIfNeeded();
+    if (file === "rules") await summary.click();
+    await expect(page.locator(file === "rules" ? "#panel" : ".af")).toContainText("Reopen to retry");
+    if (file === "rules") await summary.click();
+    await summary.click();
+    await expect(page.locator("#fit tbody tr")).toHaveCount(10);
+  });
+}
+
+test("first visit and saved choices work across home, bags and listings", async ({ browser }) => {
+  const page = await browser.newPage({ timezoneId: "America/New_York" });
+  try {
+    const requests: string[] = [];
+    page.on("request", (r) => requests.push(r.url()));
+    await gotoReady(page, "/");
+    const root = page.locator("html");
+    await expect(root).toHaveAttribute("data-units", "imperial");
+    await page.locator('[data-units-set="metric"]').click();
+    await page.locator("[data-theme-cycle]").click();
+    expect(requests.some((r) => /\/(bag-controls|airlines|rules|summary)-/.test(r))).toBe(false);
+    for (const route of [path, "/backpacks", "/"]) {
+      await gotoReady(page, route);
+      await expect(root).not.toHaveAttribute("data-units", "imperial");
+      await expect(root).toHaveAttribute("data-theme", "light");
+    }
+  } finally {
+    await page.close();
+  }
+});

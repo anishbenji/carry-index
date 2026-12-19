@@ -35,12 +35,8 @@ function bars(el: HTMLElement, counts: number[][], words: string[]) {
         .join(" · "),
     );
   });
-  const d = add(el, "details");
-  add(d, "summary", words[6]);
-  add(d, "p", words[4]);
 }
 
-const load = async (asset: VerifiedAsset) => JSON.parse(await verifiedText(asset, AbortSignal.timeout(12000)));
 export function initFit(): () => void {
   const box = document.querySelector<HTMLElement>(".af");
   if (!box) return () => {};
@@ -49,6 +45,9 @@ export function initFit(): () => void {
     panel = document.querySelector("#panel") as HTMLElement,
     slug = el.dataset.slug as string;
   const version = () => +(document.querySelector<HTMLInputElement>("[data-fit]:checked")?.dataset.fit ?? 0);
+  // WebKit can retain a response even when its integrity check failed.
+  let cache: RequestCache = "default";
+  const load = async (asset: VerifiedAsset) => JSON.parse(await verifiedText(asset, AbortSignal.timeout(12000), cache));
   let summary: ReturnType<typeof load> | undefined,
     busy = false,
     reset: (() => void) | undefined;
@@ -63,6 +62,7 @@ export function initFit(): () => void {
       const draw = (counts: number[][]) => bars(el, counts, words);
       if (!reset) {
         adoptStyle(document, css);
+        add(el.nextElementSibling as HTMLElement, "p", words[4]);
         reset = () => draw(models[slug][version()]);
         update();
       }
@@ -73,6 +73,7 @@ export function initFit(): () => void {
         return;
       }
     } catch {
+      cache = "reload";
       if (!reset) summary = undefined;
       target.textContent = el.dataset.err ?? "";
     }

@@ -254,7 +254,7 @@
   container-type: inline-size;
   border-top: 1px solid var(--l);
 }
-.af summary {
+.bands summary {
   font:
     600 0.8125rem / 44px Archivo,
     sans-serif;
@@ -274,25 +274,38 @@
 #fit summary::marker {
   color: var(--a);
 }
-@media (scripting: enabled) {
-  .af:empty:before {
-    content: "";
-    display: block;
-    height: calc(23.25rem - 1px);
+/* Reserve the same rows before and after the verified summary arrives, including wrapped legends.
+   A failed fetch replaces them with a single line. */
+@media (scripting: none) {
+  .bands {
+    display: none;
   }
-  @container (max-width: 12rem) {
-    .af:empty:before {
-      height: calc(25.28125rem - 1px);
+}
+@media (scripting: enabled) {
+  .card-info {
+    container-type: inline-size;
+  }
+  .af:is(:empty, :has(canvas)) {
+    min-height: calc(var(--fit-height, 23.375rem) - 44px);
+  }
+  @container (min-width: 36rem) {
+    .af {
+      --fit-height: calc(13.75rem + 78px);
+    }
+  }
+  @container (max-width: 17rem) {
+    .af {
+      --fit-height: 28.125rem;
+    }
+  }
+  @container (max-width: 11rem) {
+    .af {
+      --fit-height: 33rem;
     }
   }
   @container (max-width: 9rem) {
-    .af:empty:before {
-      height: calc(29rem - 1px);
-    }
-  }
-  @container (min-width: 36rem) {
-    .af:empty:before {
-      height: calc(13.5625rem + 78px);
+    .af {
+      --fit-height: 41rem;
     }
   }
 }

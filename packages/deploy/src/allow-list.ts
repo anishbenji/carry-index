@@ -206,7 +206,7 @@ const rules = z.strictObject({
 });
 const summary = z.strictObject({
   css: text,
-  words: z.array(text).min(5).max(16),
+  words: z.array(text).length(15),
   models: z.record(modelKey, z.array(z.array(z.array(z.int().nonnegative()).length(4)).length(4).nullable())),
   rules: z.strictObject({
     url: text.regex(/^\/assets\/rules-[a-f0-9]{64}\.json$/),

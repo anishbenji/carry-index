@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { build } from "vite";
@@ -73,4 +73,26 @@ it("keeps /fabrics/ultra at most 13,850 B in gzip and Brotli with Journal in bot
   // compressed() already adds the edge margin to Brotli; the limit is on the built bytes.
   const built = brotli - BROTLI_EDGE_MARGIN_BYTES;
   expect(Math.max(gzip, built), `gzip ${gzip} B, built brotli ${built} B`).toBeLessThanOrEqual(EDGE_MARGIN_LIMIT);
+});
+
+// Reuse this production build so the extra asset budgets do not require a second catalogue export.
+it("keeps both airline downloads and all three parts of the bag stylesheet within budget", () => {
+  const assets = join(outDir, "assets");
+  const asset = (prefix: string) => {
+    const names = readdirSync(assets).filter((name) => name.startsWith(prefix));
+    expect(names).toHaveLength(1);
+    return readFileSync(join(assets, names[0] as string), "utf8");
+  };
+  const summary = asset("summary-");
+  const rules = asset("rules-");
+  const styles = [
+    readFileSync(join(dir, "client.sheets", "bag.css"), "utf8"),
+    asset("viewer-"),
+    JSON.parse(summary).css as string,
+  ].map(compressed);
+  for (const encoding of ["gzip", "brotli"] as const) {
+    expect(styles.reduce((sum, s) => sum + s[encoding], 0)).toBeLessThanOrEqual(10000);
+    expect(compressed(summary)[encoding]).toBeLessThanOrEqual(3000);
+    expect(compressed(rules)[encoding]).toBeLessThanOrEqual(17000);
+  }
 });

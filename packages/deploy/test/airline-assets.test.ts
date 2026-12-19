@@ -6,10 +6,14 @@ it("admits only the closed summary and rules at full digest paths", () => {
   const rules = { rows: [], bags: {}, help: "" };
   const summary = {
     models: {},
-    words: ["a", "b", "c", "d", "e"],
+    words: Array.from({ length: 15 }, (_, i) => String(i)),
     css: "",
     rules: { url: `/assets/rules-${hash}.json`, integrity: `sha256-${"a".repeat(43)}=` },
   };
+  const acceptsSummary = allowListRow(`assets/summary-${hash}.json`)?.accepts;
+  for (const length of [6, 14, 16]) {
+    expect(acceptsSummary?.(Buffer.from(JSON.stringify({ ...summary, words: Array(length).fill("x") })))).toBe(false);
+  }
   for (const [kind, data] of Object.entries({ rules, summary })) {
     const path = `assets/${kind}-${hash}.json`;
     const accepts = allowListRow(path)?.accepts;
