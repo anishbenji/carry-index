@@ -587,7 +587,7 @@ function leadersTouch(a: Segment, b: Segment) {
   );
 }
 
-type LabelSearch = { reach: number; passes: number; step?: 6 | 7 };
+type LabelSearch = { reach: number; passes: number; expanded?: boolean };
 
 /** Reserve the wider names first, with a stable tie break independent of listing order.
  * Both sets of ray captions need clearance because changing units never moves the bags. */
@@ -607,12 +607,14 @@ export function placeNames(
     ...bars.map(({ x, y, width, height }) => ({ x, y, w: width, h: height })),
   ];
 
+  // Each model competes for one label here. Its full range still blocks label boxes.
+  const neighbours = search.expanded ? names.map((n) => n.dot) : dots;
   const order = names
     .map((name, index) => ({
       ...name,
       index,
       nearby: names.filter((n) => Math.hypot(n.dot.x - name.dot.x, n.dot.y - name.dot.y) <= 2 * name.dot.r).length,
-      crowd: dots.filter((d) => Math.hypot(d.x - name.dot.x, d.y - name.dot.y) <= CROWDED.radius).length,
+      crowd: neighbours.filter((d) => Math.hypot(d.x - name.dot.x, d.y - name.dot.y) <= CROWDED.radius).length,
     }))
     .sort((a, b) => b.text.length - a.text.length || (a.model < b.model ? -1 : 1));
 
@@ -624,10 +626,11 @@ export function placeNames(
       // Include the halo and leave room for bold capitals in the fallback font.
       const w =
         Math.ceil([...text].reduce((sum, c) => sum + (/[ ilI]/.test(c) ? 5 : /[WMmw]/.test(c) ? 13 : 9.2), 0)) + 6;
+      // The expanded search also checks nearby marks within one label row against their actual outlines.
       // A dot overlapping this one leaves no room for the usual margin: in the crowded round a leader's centre line
       // need only stay outside its painted outline, stroke included. The page draws dots over leaders, so the
       // leader's own half-unit stroke runs under that outline, never across it.
-      const overlaps = (d: Dot) => crowded && Math.hypot(d.x - dot.x, d.y - dot.y) <= dot.r;
+      const overlaps = (d: Dot) => crowded && Math.hypot(d.x - dot.x, d.y - dot.y) <= (search.expanded ? 20 : dot.r);
       const obstacles = [
         ...captions,
         ...dots.flatMap((d) => ((d.x === dot.x && d.y === dot.y) || overlaps(d) ? [] : [dotBox(d.x, d.y, d.r)])),
@@ -654,7 +657,6 @@ export function placeNames(
           nearby,
           outward ? names.length : 0,
           crowded ? search.reach : 72,
-          crowded ? search.step : undefined,
         )) {
           const inset = anchor === "middle" ? w / 2 : anchor === "start" ? 3 : w - 3;
           const box = { x: round1(x - inset), y: round1(y - 15), w, h: 21 };
@@ -715,8 +717,15 @@ export function placeNames(
   let best: ReturnType<typeof arrange> = null;
   let shortest = Infinity;
   const passes = (crowded = false) => {
+    const seen = new Set<string>();
     // Past the usual 16 passes, the first complete layout will do.
     for (let pass = 0; pass < 16 || (crowded && !best && pass < search.passes); pass++) {
+      // Once an order repeats, moving the same failed name to the front repeats the whole cycle.
+      if (crowded) {
+        const key = order.map((n) => n.index).join(",");
+        if (seen.has(key)) break;
+        seen.add(key);
+      }
       const layout = arrange(false, crowded);
       if (layout) {
         let longest = 0;
@@ -733,15 +742,15 @@ export function placeNames(
           best = layout;
           shortest = longest;
         }
-        if (longest <= LEADER.length + 0.1) break;
+        if (search.expanded || longest <= LEADER.length + 0.1) break;
       }
       const at = order.findIndex((n) => n.index === worst);
       if (at === 0) break;
       order.unshift(...order.splice(at, 1));
     }
   };
-  passes();
-  if (!best && order.some((n) => n.nearby > 3)) {
+  if (!search.expanded) passes();
+  if (!search.expanded && !best && order.some((n) => n.nearby > 3)) {
     // When several crowded points share a row, fill from the edges in, leaving space for the inner leaders.
     order.sort((a, b) => Math.abs(b.dot.x - PLOT_CENTRE) - Math.abs(a.dot.x - PLOT_CENTRE));
     best = arrange(true);
@@ -764,13 +773,8 @@ const CROWDED = {
 const PLOT_CENTRE = (CHART_SIZE.left + CHART_SIZE.width - CHART_SIZE.right) / 2;
 
 /** Try either side, diagonals and directly above/below, expanding outwards. */
-function* candidates(
-  dot: Dot,
-  nearby: number,
-  outwardRows: number,
-  reach: number,
-  step = 6,
-): Generator<Omit<LabelSpec, "text">> {
+function* candidates(dot: Dot, nearby: number, outwardRows: number, reach: number): Generator<Omit<LabelSpec, "text">> {
+  const step = 6;
   const offsets = (dy: number) => (dy === 0 ? [0] : [-dy, dy]);
   if (nearby > 3) {
     // Fan out from overlapping dots. Leave a gutter wide enough for the outer lines to clear the inner names.
@@ -836,10 +840,27 @@ export function chartLayout(
 }
 
 function layOut(models: readonly PublicModel[], preset: Preset | undefined, sides: readonly PairSide[]) {
+  const first = atHeight(models, preset, sides, 18);
+  if (first.labels.length) return first;
+  // A taller plot separates weight rows without changing volumes.
+  for (const spacing of [24, 36, 60, 72]) {
+    const taller = atHeight(models, preset, sides, spacing);
+    if (taller.labels.length) return taller;
+  }
+  // Coincident marks may leave no clear leader. Keep the original scale and the complete comparison table.
+  return first;
+}
+
+function atHeight(
+  models: readonly PublicModel[],
+  preset: Preset | undefined,
+  sides: readonly PairSide[],
+  spacing: number,
+) {
   const point = (build: PublicModel["builds"][number]) => ({ x: build.capacityLitres, y: build.weightGrams });
   const points = chartPoints(models);
   const { top, bottom } = CHART_SIZE;
-  const initialHeight = Math.max(CHART_SIZE.height, top + bottom + 18 * models.length);
+  const initialHeight = Math.max(CHART_SIZE.height, top + bottom + spacing * models.length);
   const g = chartGeometry(points, initialHeight, preset);
   // Each model's lightest build gets the full dot; its other builds a smaller, lighter one, one per point (v29).
   // Dots and range bars carry the model's build class (`c-<class>`), which the stylesheet colours.
@@ -886,23 +907,15 @@ function layOut(models: readonly PublicModel[], preset: Preset | undefined, side
     for (const label of labels) label.text = CHART_NAMES.get(label.model) ?? label.text;
     return { geometry: g, dots, bars, labels };
   };
-  const split = layout(marks.map((dot, i) => ({ ...dot, x: xs[i] as number })));
+  const apart = marks.map((dot, i) => ({ ...dot, x: xs[i] as number }));
+  const byModel = () => layout(apart, { reach: spacing > 18 ? 300 : 180, passes: 16, expanded: true }, true);
+  if (spacing > 18) return byModel();
+  const split = layout(apart);
   // Splitting a pair must never cost a name. A complete chart already wins any tie.
   if (split.labels.length === models.length) return split;
   const original = marks.every((dot, i) => dot.x === xs[i]) ? split : layout(marks);
   if (original.labels.length) return original;
-  // One more bag in a crowded band can use up the usual search, which then shows no names at all. Only then look
-  // longer and farther out, so a chart the usual search can place keeps its layout.
-  const extended = layout(marks, CROWDED.last);
-  if (extended.labels.length || !models.some((m) => chartName(m).length < m.name.length)) return extended;
-  // Only after the established layouts fail, reclaim the space reserved for words the chart omits.
-  // This also gives a different set of names first choice of positions.
+  // Reclaim the space reserved for words the chart omits before changing the axes.
   const compact = layout(split.dots, CROWDED.last, true);
-  if (compact.labels.length) return compact;
-  const unsplit = original === split ? compact : layout(marks, CROWDED.last, true);
-  if (unsplit.labels.length) return unsplit;
-  // A different stride lets the last pass try gaps between bars missed by the six-unit grid.
-  const search: LabelSearch = { ...CROWDED.last, step: 7 };
-  const spaced = layout(marks, search);
-  return spaced.labels.length ? spaced : layout(split.dots, search, true);
+  return compact.labels.length ? compact : byModel();
 }
