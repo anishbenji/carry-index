@@ -679,9 +679,35 @@ claims:
     about: 2025 release of the City Pack Pro 2 Ultra (24L), the earlier listing of this bag
   replaces: cpp2-pro-3
   wording_note: No soak test exists; the evidence is one monsoon downpour in one review. States that finding instead.
+- id: cpp2-pro-6
+  kind: pro
+  text: A pocket on each side, for bottles or an umbrella.
+  voice: reviewers
+  support: two reviews
+  scope: design
+  basis: review
+  sources:
+  - pack-hacker-city-pack-pro-2
+  - the-z-standard-video-aer-city-pack-pro-2
+  observed_on:
+  - city-pack-pro-2-24l
+  status: approved
+  source_notes:
+  - source: pack-hacker-city-pack-pro-2
+    version: CORDURA ballistic nylon version
+    about: 1680D CORDURA ballistic nylon build; affiliate links, sample status not stated
+  - source: the-z-standard-video-aer-city-pack-pro-2
+    version: null
+    about: City Pack Pro 2 24L, fabric not stated (weight given matches the nylon build); owner who bought it himself
+  evidence:
+    status: supported
+    note: 'Pack Hacker lists two side pockets for an extra bottle or an umbrella among its pros (page re-opened 19 Dec 2026). The Z Standard: one bottle pocket on each side.'
+    checked: '2026-12-19'
+    method: Pack Hacker re-opened by Claude on 19 Dec 2026; The Z Standard from the fact-checked search of 17 Nov 2026.
+  wording_note: 'Takes the place of cpp2-pro-4-b. Anish approved this wording on 19 Dec 2026. research/reviews-2026-11-17/merged/cpp2.json point 5'
 - id: cpp2-pro-4-b
   kind: pro
-  text: The ULTRA version weighed 1.1 kg in testing, close to its listed 1.17 kg (2.57 lb).
+  text: Weighed 1.1 kg in testing, close to the listed 1.17 kg (2.57 lb).
   voice: reviewers
   support: one review
   scope: material
@@ -690,7 +716,7 @@ claims:
   - stranded-variable-review-aer-city-pack-pro-2-24l-ultra
   observed_on:
   - city-pack-pro-2-ultra-24l
-  status: approved
+  status: held
   source_notes:
   - source: stranded-variable-review-aer-city-pack-pro-2-24l-ultra
     version: Ultra version
@@ -699,7 +725,7 @@ claims:
   - source: aer-city-pack-pro-2-24l
     about: 1680D CORDURA version, same size
   replaces: cpp2-pro-4
-  wording_note: 'Split from pro-4: Stranded Variable''s scale read 1.1 kg against the 1.17 kg spec. 2 Dec 2026, F-6 copy review: reworded from ''Weighed 1.1 kg in testing, close to the listed 1.17 kg (2.57 lb).''. 2 Dec 2026, settle-r1: ''1.17 kg'' restored, so both figures use one metric unit.'
+  wording_note: 'Split from pro-4: Stranded Variable''s scale read 1.1 kg against the 1.17 kg spec. 2 Dec 2026, F-6 copy review: reworded from ''Weighed 1.1 kg in testing, close to the listed 1.17 kg (2.57 lb).''. 2 Dec 2026, settle-r1: ''1.17 kg'' restored, so both figures use one metric unit. 19 Dec 2026: taken off the card; true of the ULTRA version only, and the page now lists the other fabrics.'
 - id: cpp2-pro-5
   kind: pro
   text: A false bottom keeps the laptop off the base.
@@ -799,9 +825,39 @@ claims:
     about: 2025 release of the City Pack Pro 2 Ultra (24L), the earlier listing of this bag
   replaces: cpp2-con-3
   wording_note: '''Casual, not corporate'' was the site''s own reading. Stranded Variable calls the look polarising, possibly a dealbreaker. 2 Dec 2026, F-6 copy review: reworded from ''The Ultra400X look, with a light crinkle and paper-like feel, is polarising.''. 3 Dec 2026, 73 voice-sol r7: reworded from ''The ULTRA 400X finish, lightly crinkled and paper-like to the touch, is polarising.'' to attribute the dated review directly. 3 Dec 2026, 73 voice-sol r10: reworded from ''Stranded Variable described the lightly crinkled, paper-like ULTRA 400X finish as polarising in the same 9 Aug 2026 review.'', so the line no longer leans on another line for its date. 8 Dec 2026, task 92, the owner''s wording: reworded from ''In a review on 9 Aug 2026, Stranded Variable described the lightly crinkled, paper-like ULTRA 400X finish as polarising.'' to say what ''polarising'' means in plain words, without the reviewer''s name or the review''s date.'
+- id: cpp2-con-7
+  kind: con
+  text: The bottle pockets are tight for large bottles.
+  voice: reviewers
+  support: three reviews agree
+  scope: design
+  basis: review
+  sources:
+  - john-scott-video-aer-city-pack-pro-2-review
+  - gearbywomen-video-aer-city-pack-pro-2-24l-review
+  - the-z-standard-video-aer-city-pack-pro-2
+  observed_on:
+  - city-pack-pro-2-24l
+  status: approved
+  source_notes:
+  - source: john-scott-video-aer-city-pack-pro-2-review
+    version: CORDURA ballistic nylon version
+    about: 1680D CORDURA ballistic nylon build; two months of daily use; bag sent by Aer, no payment
+  - source: gearbywomen-video-aer-city-pack-pro-2-24l-review
+    version: CORDURA ballistic nylon version
+    about: CORDURA ballistic nylon build; channel purchase links, says some products are sent free by brands
+  - source: the-z-standard-video-aer-city-pack-pro-2
+    version: null
+    about: City Pack Pro 2 24L, fabric not stated (weight given matches the nylon build); owner who bought it himself
+  evidence:
+    status: supported
+    note: 'Confirmed quotes. John Scott: "borrow a little bit of volume from the interior of the bag"; GearByWomen: "you have to stick the smaller ones"; The Z Standard, 30 oz bottle: "It''s tight, but it sits in there." Pack Hacker disagrees: both pockets take various sizes, up to wider tumblers.'
+    checked: '2026-11-17'
+    method: Research subagent found the sources; a separate checking subagent re-opened each one and confirmed the quotes.
+  wording_note: 'Takes the place of cpp2-con-4. Anish approved this wording on 19 Dec 2026, told that Pack Hacker disagrees. research/reviews-2026-11-17/merged/cpp2.json point 6'
 - id: cpp2-con-4
   kind: con
-  text: The ULTRA version comes in one colour, a washed black.
+  text: Only one colourway, a washed black.
   voice: reviewers
   support: one review
   scope: general
@@ -811,7 +867,7 @@ claims:
   - aer-city-pack-pro-2-ultra-24l
   observed_on:
   - city-pack-pro-2-ultra-24l
-  status: approved
+  status: held
   source_notes:
   - source: stranded-variable-review-aer-city-pack-pro-2-24l-ultra
     version: Ultra version
@@ -820,7 +876,7 @@ claims:
     version: Ultra version
     about: same build; no customer reviews visible on the page
   replaces: cpp2-con-4
-  wording_note: British spelling. Aer shows a single option labelled Ultra; 'washed black' is Stranded Variable's description of it.
+  wording_note: 'British spelling. Aer shows a single option labelled Ultra; ''washed black'' is Stranded Variable''s description of it. 19 Dec 2026: taken off the card; true of the ULTRA version only, and the page now lists the other fabrics.'
 - id: cpp2-con-6
   kind: con
   text: The key leash in the front pocket is awkward to reach.
