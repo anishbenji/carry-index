@@ -4,6 +4,7 @@ public sources, valid non-future calendar dates, and no-echo redaction.
 Run: uv run --no-project --python 3.12 --with-requirements tools/validate-requirements.txt python -m unittest tools/test_validate_card.py
 """
 
+import copy
 import datetime
 import os
 import shutil
@@ -80,7 +81,10 @@ class ValidatorCardTest(unittest.TestCase):
             with self.subTest(case=case):
                 self.reset()
                 def change(doc):
-                    v, other = doc['variants']
+                    # Built here, so the cases hold however many versions the bag itself gains.
+                    v = doc['variants'][0]
+                    other = {**copy.deepcopy(v), 'id': 'synthetic-comparison', 'short_name': 'synthetic', 'record': 'comparison'}
+                    doc['variants'] = [v, other]
                     if case.startswith('missing-'):
                         del v[case[8:]]
                         return
