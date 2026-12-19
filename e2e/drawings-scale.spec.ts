@@ -1,14 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { isBackpack } from "../apps/web/build/later-cards.ts";
-import {
-  bagPxPerMm,
-  DRAWING_PAIR_WIDTH,
-  drawingScales,
-  listingDrawHeight,
-  listingSet,
-  listingViewBox,
-} from "../apps/web/src/drawing-scale.ts";
+import { DRAWING_PAIR_WIDTH, drawingScales } from "../apps/web/src/drawing-scale.ts";
 import type { View } from "../apps/web/src/drawings.ts";
 import { BODY_BOXES, DRAWINGS, SCALED_VIEWS } from "../apps/web/src/drawings.ts";
 import { formatCm } from "../apps/web/src/listing-view.ts";
@@ -35,16 +28,6 @@ const openingHeight = (models: readonly PublicModel[], slug: string): number => 
   if (!height) throw new Error(`Missing height for ${slug}`);
   return height;
 };
-/** A view's size on a card that opens on a version `mm` tall, at the one scale worked out over every backpack. */
-function oneScaleSize(slug: string, src: string | null, mm: number) {
-  const model = BACKPACKS.find((m) => m.slug === slug);
-  const set = model && listingSet(model, SETS[slug]);
-  const view = Object.entries(set ?? {}).find(([, drawing]) => drawing?.src === src);
-  if (!model || !view?.[1]) throw new Error(`${slug}: no drawing ${src}`);
-  const px = listingDrawHeight(set, mm, bagPxPerMm(drawingScales(BACKPACKS, SETS), model));
-  const { width, height } = listingViewBox(set, view[0], view[1], px);
-  return { width, height };
-}
 interface DrawingGeometry {
   src: string | null;
   width: number;
@@ -103,8 +86,8 @@ test("both listings show every exported view at the same scale", { tag: "@once" 
   const first = Object.fromEntries(Object.entries(all).filter(([slug]) => slug in listed));
   const second = listed;
   expect(new Set(Object.keys(first))).toEqual(new Set(Object.keys(second)));
-  // A bag can open on a taller version on one listing than on the other. One scale then means each listing draws it at
-  // that scale for its own height; a bag that opens on the same height must match exactly.
+  // A bag can open on a taller version on one listing than on the other, so its sizes differ. Each must then be its own
+  // height at the scale measured from the other bags; a bag that opens on the same height must match exactly.
   const sameHeight = (slug: string) =>
     !(slug in SETS) || openingHeight(BACKPACKS, slug) === openingHeight(LISTED_MODELS, slug);
   const used = (values: typeof first) =>
@@ -115,6 +98,31 @@ test("both listings show every exported view at the same scale", { tag: "@once" 
     );
   expect(Object.keys(used(first)).length).toBeGreaterThan(0);
   expect(used(first)).toEqual(used(second));
+  const sides = Object.keys(used(first)).flatMap((slug) => {
+    const side = SETS[slug]?.side;
+    const px = first[slug]?.find(({ src }) => src === side?.src)?.height;
+    return side && px ? [{ px, mm: openingHeight(BACKPACKS, slug) * (side.scale ?? 1) }] : [];
+  });
+  const pxPerMm = sides.reduce((sum, { px }) => sum + px, 0) / sides.reduce((sum, { mm }) => sum + mm, 0);
+  const ownScale = (models: readonly PublicModel[], slug: string, views: readonly DrawingGeometry[] = []) => {
+    const iso = SETS[slug]?.iso?.src;
+    const mean = views.reduce((sum, { src, height }) => sum + (src === iso ? 0 : height), 0) / (views.length - 1);
+    for (const { src, width, height } of views) {
+      const drawing = Object.values(SETS[slug] ?? {}).find((each) => each?.src === src);
+      if (!drawing) throw new Error(`${slug}: no drawing ${src}`);
+      const scale = drawing.scale ?? 1;
+      // The page rounds the version's height, then the view's, and takes the width up to a whole pixel. The ¾ is as tall
+      // as the other views' mean.
+      const [tall, slack] =
+        src === iso ? [mean, 0.5] : [openingHeight(models, slug) * scale * pxPerMm, (scale + 1) / 2];
+      expect(Math.abs(height - tall), `${slug}: ${src} height`).toBeLessThanOrEqual(slack);
+      expect(width, `${slug}: ${src} width`).toBe(Math.ceil((height * drawing.width) / drawing.height - 1e-9));
+    }
+  };
+  for (const slug of Object.keys(first).filter((slug) => !sameHeight(slug))) {
+    ownScale(BACKPACKS, slug, first[slug]);
+    ownScale(LISTED_MODELS, slug, second[slug]);
+  }
   for (const [slug, views] of Object.entries(first)) {
     expect(
       views.map((view) => view.src),
@@ -123,12 +131,6 @@ test("both listings show every exported view at the same scale", { tag: "@once" 
     for (const [index, view] of views.entries()) {
       const other = second[slug]?.[index];
       if (!other) throw new Error("Missing matching view");
-      if (!sameHeight(slug))
-        for (const [models, { src, width, height }] of [
-          [BACKPACKS, view],
-          [LISTED_MODELS, other],
-        ] as const)
-          expect({ width, height }, `${slug}: ${src}`).toEqual(oneScaleSize(slug, src, openingHeight(models, slug)));
       const [wider, taller] = [view.width / other.width, view.height / other.height];
       expect(Math.abs(view.rectWidth - other.rectWidth * wider), `${slug}: rendered width`).toBeLessThanOrEqual(0.01);
       expect(Math.abs(view.rectHeight - other.rectHeight * taller), `${slug}: rendered height`).toBeLessThanOrEqual(

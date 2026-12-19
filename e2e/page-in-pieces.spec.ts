@@ -20,6 +20,13 @@ const CUTS: readonly (readonly [name: string, after: RegExp, last: string, bag?:
   ["the back drawing beside photos", /<img [^>]*-back\.svg\?v=[0-9a-f]{6}"[^>]*>/, ".v-bi img", PHOTO_BAG],
 ];
 
+async function expectPhotoDrawn(page: Page): Promise<void> {
+  const photo = page.locator(".photos img").first();
+  await photo.scrollIntoViewIfNeeded({ timeout: 5000 });
+  await expect(photo).toBeVisible();
+  await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+}
+
 const painted = (page: Page) =>
   page.evaluate(async () => {
     await Promise.all([...document.querySelectorAll<HTMLImageElement>(".v-fs img")].map((img) => img.decode()));
@@ -100,6 +107,7 @@ for (const [width, height] of [
         await expect(page.locator(".card-head h3")).toBeVisible();
         await expect(page.locator(".card-head .buy:visible")).toHaveCount(1);
         await expect(page.locator(".dviews.v-fs")).toBeVisible();
+        if (path === PHOTO_BAG) await expectPhotoDrawn(page);
         await page.close();
       }
     } finally {
@@ -497,6 +505,7 @@ for (const tag of ["@once", "@phone-light"] as const) {
             }),
           );
           expect.soft(moved, `paused after ${name} on ${path}`).toEqual([]);
+          if (path === PHOTO_BAG) await expectPhotoDrawn(page);
         } finally {
           for (const sendRest of held.splice(0)) sendRest();
           await page.close();
