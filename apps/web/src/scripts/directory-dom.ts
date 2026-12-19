@@ -1,6 +1,7 @@
 /**
  * The directory and backpack listing's filters and sort, and the button that applies a shared link's (ADR-0056). Volume pills reuse the build-time markup; the other groups are built from the rows' data.
  */
+
 import { LARGE, laterCards, waitingView } from "./later-off.ts";
 import type { State } from "./listing-rules.ts";
 import {
@@ -15,6 +16,7 @@ import {
   sharedScale,
   volumeLabel,
 } from "./listing-rules.ts";
+import { directoryValue } from "./version-selection.ts";
 
 // The panel's order. Volume leads: it is in the page from the start and never hides, while the other groups arrive with
 // the later cards and shrink as choices narrow them, which would move it if they came first.
@@ -187,13 +189,14 @@ export function initDirectory(doc: Document): void {
     if (backpacks) delete doc.documentElement.dataset.hold;
     const st = stateOf(chosen, sort);
     const p = plan(
-      passing(st).map((m, i) => ({
-        m,
-        o:
+      passing(st).map((m, i) => {
+        const row = rows[i];
+        const o =
           makers && sort === "maker-asc"
-            ? makers[rows[i]?.versions[0]?.tokens.split(" ")[0]?.slice(1) ?? ""]
-            : (SORT[sort] ?? []).map((name) => rows[i]?.el.dataset[name]).find(Boolean),
-      })),
+            ? makers[row?.versions[0]?.tokens.split(" ")[0]?.slice(1) ?? ""]
+            : (SORT[sort] ?? []).map((name) => row?.el.dataset[name]).find(Boolean);
+        return { m, o: !LARGE && !backpacks && row ? directoryValue(row, m, st, o) : o };
+      }),
       st ?? { g: [], v: [], o: "" },
     );
     let pageStatus = "";
