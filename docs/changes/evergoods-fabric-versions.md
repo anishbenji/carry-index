@@ -1,6 +1,6 @@
 ### Added
 
-- The Evergoods Civic Travel Bag 26L now lists its nylon and X-Pac versions beside the ULTRA one, each with its own weight, price and link to the maker's page.
+- The Evergoods Civic Travel Bag 26L now lists its nylon, X-Pac and waxed canvas versions beside the ULTRA one, each with its own weight, price and link to the maker's page.
 
 ### Changed
 
