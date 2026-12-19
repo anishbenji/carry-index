@@ -1,5 +1,25 @@
+import { createHash } from "node:crypto";
 import { expect, it } from "vitest";
 import airlines, { compare } from "../src/scripts/airlines.ts";
+import { add } from "../src/scripts/fit.ts";
+import { digestAsset } from "../src/scripts/verified-asset.ts";
+
+it("derives full hex and short base64url asset paths from one SHA-256 base64 digest", () => {
+  // Include bytes whose base64 prefix contains both '+' (0xfb) and '/' (0xff) to verify base64url translation.
+  const raw = Buffer.concat([
+    Buffer.from([0xfb, 0xff, 0xfe]),
+    createHash("sha256").update("sample").digest().subarray(3),
+  ]);
+  const b64 = raw.toString("base64");
+  expect(digestAsset("summary", "json", b64, true)).toEqual({
+    url: `/assets/summary-${raw.toString("hex")}.json`,
+    integrity: `sha256-${b64}`,
+  });
+  expect(digestAsset("viewer", "css", b64)).toEqual({
+    url: `/assets/viewer-${raw.toString("base64url").slice(0, 8)}.css`,
+    integrity: `sha256-${b64}`,
+  });
+});
 
 it("scores independent totals inclusively and chooses the largest signed gap in a tie", () => {
   for (const [total, rank] of [
@@ -20,8 +40,6 @@ it("scores independent totals inclusively and chooses the largest signed gap in 
     ),
   ).toMatchObject({ rank: 1, gap: 100 });
 });
-
-import { add } from "../src/scripts/fit.ts";
 
 it("keeps a strict total at equality Close and undated figures out of every band", () => {
   const panel = document.createElement("div");

@@ -12,8 +12,9 @@ export function compare(rule: Piece[0], cm: number[]) {
     rank = -1;
     for (const test of rule) {
       const [i, l] = test,
+        s = i === 3,
         d = (cm[i] as number) - l,
-        t = Math.max(i === 3 ? 30000 : 15000, l * (i === 3 ? 3 : 5)),
+        t = Math.max(s ? 30000 : 15000, l * (s ? 3 : 5)),
         r = d * 100 <= -t ? 0 : d * 100 <= t ? 1 : 2;
       if (r > rank || (r === rank && d > gap)) {
         rank = r;
@@ -33,8 +34,7 @@ export default function airlines(
   add: typeof import("./fit.ts").add,
   draw: (counts: number[][]) => void,
 ) {
-  let sizeDate = "",
-    weightDate = "";
+  let bag: Bag;
   let matches: [
       string,
       string,
@@ -44,13 +44,10 @@ export default function airlines(
       (row: HTMLTableRowElement) => void,
     ][],
     index = 0;
-  let choices = new Set<string>(),
-    regions = [...new Set(rows.flatMap((r) => r[3]))].sort((a, b) => a.localeCompare(b)),
-    names = rows.map((r) => r[0]),
-    checked = false;
-  function fold(s: string) {
-    return s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replaceAll("ø", "o");
-  }
+  const choices = new Set<string>(),
+    regions = new Set([...new Set(rows.flatMap((r) => r[3]))].sort((a, b) => a.localeCompare(b)));
+  let checked = false;
+  const fold = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replaceAll("ø", "o");
   panel.replaceChildren();
   const nav = add(panel, "div"),
     q = add(panel, "input"),
@@ -62,10 +59,9 @@ export default function airlines(
     results.replaceChildren();
     reset();
   }
-  for (const n of regions.concat("Checked only")) {
-    const b = add(nav, "button", n);
-    b.onclick = () => {
-      if (regions.includes(n)) return pick(n);
+  for (const n of [...regions, "Checked only"]) {
+    add(nav, "button", n).onclick = () => {
+      if (regions.has(n)) return pick(n);
       checked = !checked;
       reset();
     };
@@ -74,15 +70,17 @@ export default function airlines(
   q.ariaLabel = q.placeholder = "Find an airline";
   q.oninput = () => {
     results.replaceChildren();
-    if (q.value)
-      for (const n of names.filter((n) => !choices.has(n) && fold(n).includes(fold(q.value))).slice(0, 8))
+    if (q.value) {
+      const needle = fold(q.value);
+      for (const [n] of rows.filter(([n]) => !choices.has(n) && fold(n).includes(needle)).slice(0, 8))
         add(results, "button", n).onclick = () => {
           pick(n);
           q.focus();
         };
+    }
   };
   q.onkeydown = (e) => {
-    if (e.key === "Enter") results.querySelector("button")?.click();
+    if (e.key === "Enter") (results.firstElementChild as HTMLElement | null)?.click();
     if (e.key === "Escape") results.replaceChildren();
   };
   add(panel, "p", help);
@@ -95,11 +93,13 @@ export default function airlines(
   status.ariaLive = "polite";
   const old = (date: string, days: number) => Date.now() - Date.parse(date) >= days * 86400000;
   function reset() {
-    for (const b of nav.querySelectorAll("button"))
-      b.ariaPressed = String(regions.includes(b.textContent) ? choices.has(b.textContent) : checked);
+    for (const b of nav.children) {
+      const label = b.textContent ?? "";
+      (b as HTMLElement).ariaPressed = String(regions.has(label) ? choices.has(label) : checked);
+    }
     chips.replaceChildren();
     for (const n of choices)
-      if (names.includes(n)) {
+      if (!regions.has(n)) {
         const button = add(chips, "button", `${n} ×`);
         button.ariaLabel = `Remove ${n}`;
         button.onclick = () => {
@@ -115,13 +115,12 @@ export default function airlines(
         q.focus();
       };
 
-    const bag = bags[slug]?.[version()] as Bag;
+    bag = bags[slug]?.[version()] as Bag;
     const [sides, g] = bag;
-    [, , sizeDate, weightDate] = bag;
     const cm = [...sides, sides.reduce((a, b) => a + b)];
     const j = document.documentElement.dataset.units ? 1 : 0,
       suffix = j ? " in" : " cm",
-      counts = Array.from({ length: 4 }, () => [0, 0, 0, 0]);
+      counts = [0, 1, 2, 3].map(() => [0, 0, 0, 0]);
     function result([rule, words, w, strict, prior, limits, weights]: Piece, k: number) {
       const { rank, gap, side, pair } = compare(rule, cm);
       const label =
@@ -130,44 +129,29 @@ export default function airlines(
           : ["Fits", "Close", "No"][rank];
       const pct = typeof w === "number" && w ? g / (10 * w) : 0,
         h = !w ? 3 : pct < 15 ? 0 : pct <= 25 ? 1 : 2;
-      (counts[k] as number[])[rank] = (counts[k]?.[rank] as number) + 1;
-      (counts[k + 1] as number[])[h] = (counts[k + 1]?.[h] as number) + 1;
+      (counts[k] as number[])[rank] = ((counts[k] as number[])[rank] as number) + 1;
+      (counts[k + 1] as number[])[h] = ((counts[k + 1] as number[])[h] as number) + 1;
       return (row: HTMLTableRowElement) => {
         const box = row.insertCell();
-        add(box, "b", label).className = `c${rank}`;
+        add(box, "b", label, `c${rank}`);
         if (pair) {
-          const d = (Math.abs(gap) / (j ? 254 : 100)).toFixed(1);
+          const d = (Math.abs(gap) / (j ? 254 : 100)).toFixed(1),
+            v = cm[side] as number;
           add(
             box,
             "span",
-            ["Long side", "Middle side", "Short side", "Total"][side] +
-              " · " +
-              (gap
-                ? (+d ? d : "<0.1") + suffix + (gap > 0 ? " over" : " under")
+            `${side < 3 ? `${["Long", "Middle", "Short"][side]} side` : "Total"} · ${
+              gap
+                ? `${+d ? d : "<0.1"}${suffix} ${gap > 0 ? "over" : "under"}`
                 : strict
                   ? "must be below the limit"
-                  : "at limit"),
+                  : "at limit"
+            }`,
           );
-        }
-        if (words) add(box, "strong", words);
-        if (pair) {
+          if (words) add(box, "strong", words);
           add(box, "span", (limits as Pair)[j]);
-          if (j) {
-            add(
-              box,
-              "span",
-              "≈" +
-                ((cm[side] as number) / 254).toFixed(1) +
-                " vs " +
-                pair[3] +
-                " in · " +
-                (cm[side] as number) / 100 +
-                " vs " +
-                pair[2] +
-                " cm",
-            );
-          }
-        }
+          if (j) add(box, "span", `≈${(v / 254).toFixed(1)} vs ${pair[3]} in · ${v / 100} vs ${pair[2]} cm`);
+        } else if (words) add(box, "strong", words);
         if (rule !== 5 && rule !== 6)
           add(
             box,
@@ -177,9 +161,10 @@ export default function airlines(
               : w === "inf"
                 ? "No limit"
                 : `${["Light", "Medium", "Heavy"][h]} ${Math.round(pct)}%`,
-          ).className = `c${h}`;
+            `c${h}`,
+          );
         if (weights) add(box, "span", weights[j]);
-        if (prior) add(box, "div", prior[j]).className = "prior";
+        if (prior) add(box, "div", prior[j], "prior");
       };
     }
     matches = rows
@@ -207,11 +192,7 @@ export default function airlines(
       index++;
     }
     status.textContent = matches.length
-      ? (old(sizeDate, 180) || old(weightDate, 180) ? "Old bag check · " : "") +
-        index +
-        " of " +
-        matches.length +
-        " airlines"
+      ? `${old(bag[2], 180) || old(bag[3], 180) ? "Old bag check · " : ""}${index} of ${matches.length} airlines`
       : "No airlines in this selection.";
     more.hidden = index === matches.length;
   }

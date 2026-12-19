@@ -196,6 +196,31 @@ describe("the two boot snippets", () => {
     ).toThrow(/needs the full one/);
   });
 
+  it("isolates the home page with its own boot snippet when homeScript is supplied", () => {
+    const bagSrc = "/assets/bag-controls-AbCdEf12.js";
+    const homeSrc = "/assets/home-controls-AbCdEf12.js";
+    const themeSrc = "/assets/controls-AbCdEf12.js";
+    const home = bootScript(homeSrc);
+    const bag = bootScript(bagSrc);
+    const site = assembleSite({
+      testWithoutBagSheet: true,
+      pages: sitePages(CATALOGUE),
+      renderBody: render,
+      css: "p{}",
+      headers: HEADERS,
+      inlineScript: bag,
+      homeScript: home,
+      themeScript: footerBootScript(themeSrc),
+      scriptSrc: bagSrc,
+      homeScriptSrc: homeSrc,
+      themeScriptSrc: themeSrc,
+    });
+    expect(snippetOf(site.files.get("index.html") ?? "")).toBe(home);
+    const bagFile = [...site.files.keys()].find((file) => file.startsWith("bags/")) ?? "";
+    expect(snippetOf(site.files.get(bagFile) ?? "")).toBe(bag);
+    expect(scriptSrc(site.policy)).toContain(hash(home));
+  });
+
   it("tells a page with a listing by its backpack cards or its sortable table", () => {
     // Past 30 bags a page of backpack cards has no table of its own: the comparison has a page to itself.
     expect(hasListingSurface('<ol class="cards" role="list" data-facet-list="backpacks">')).toBe(true);
@@ -279,6 +304,7 @@ describe("the controls script every page loads", () => {
     expect(controlsChunkProblem({ code: 'doc.querySelector(".sheet-nav")' }, "bag-controls")).toMatch(
       /fabric-note nav/,
     );
+    expect(controlsChunkProblem({ code: 'import("./airlines-12345678.js")' }, "home-controls")).toMatch(/airline-fit/);
     expect(controlsChunkProblem({ code: 'localStorage.getItem("cj-units")' }, "controls")).toMatch(/unit-switching/);
   });
 

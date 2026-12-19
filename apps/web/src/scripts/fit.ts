@@ -1,32 +1,29 @@
-import { adoptStyle, verifiedText } from "./verified-asset.ts";
+import type { VerifiedAsset } from "./verified-asset.ts";
+import { add, adoptStyle, digestAsset, verifiedText } from "./verified-asset.ts";
 
-type Asset = { url: string; integrity: string };
-declare const __FIT__: Asset;
-export function add<K extends keyof HTMLElementTagNameMap>(p: HTMLElement, t: K, s = "") {
-  const e = document.createElement(t);
-  e.textContent = s;
-  p.append(e);
-  return e;
-}
+export { add };
+
+declare const __FIT_DIGEST__: string;
+
 function bars(el: HTMLElement, counts: number[][], words: string[]) {
   el.replaceChildren();
   const sum = (counts[0] as number[]).reduce((a, b) => a + b);
-  const title = add(el, "h2", "Airline fit");
-  add(title, "span", sum + (sum === 1 ? " airline" : " airlines"));
+  add(add(el, "h2", words[5]), "span", `${sum} airline${sum === 1 ? "" : "s"}`);
   counts.forEach((v, i) => {
     const row = add(el, "div"),
       w = i % 2,
       n = sum - (v[3] as number);
     add(row, "b", words[i]);
-    let box = add(row, "div"),
+    const box = add(row, "div"),
       c = add(box, "canvas"),
-      x = 0;
+      ctx = c.getContext("2d") as CanvasRenderingContext2D,
+      st = getComputedStyle(c);
     c.ariaHidden = "true";
     c.width = sum || 1;
     c.height = 1;
+    let x = 0;
     v.forEach((a, k) => {
-      const ctx = c.getContext("2d") as CanvasRenderingContext2D;
-      ctx.fillStyle = getComputedStyle(c).getPropertyValue(`--${"gwrl"[k]}`);
+      ctx.fillStyle = st.getPropertyValue(`--${"gwrl"[k]}`);
       ctx.fillRect(x, 0, a, 1);
       x += a;
     });
@@ -34,28 +31,24 @@ function bars(el: HTMLElement, counts: number[][], words: string[]) {
       box,
       "span",
       v
-        .map(
-          (a, k) =>
-            (w || k === 3 ? a : n ? `${Math.round((a * 100) / n)}%` : "–") +
-            " " +
-            (w ? ["light", "medium", "heavy", "no data"] : ["fit", "close", "no", "no data"])[k],
-        )
+        .map((a, k) => `${w || k === 3 ? a : n ? `${Math.round((a * 100) / n)}%` : "–"} ${words[7 + w * 4 + k]}`)
         .join(" · "),
     );
   });
   const d = add(el, "details");
-  add(d, "summary", "Size and weight bands");
+  add(d, "summary", words[6]);
   add(d, "p", words[4]);
 }
 
-const load = async (asset: Asset) => JSON.parse(await verifiedText(asset, AbortSignal.timeout(12000)));
-export function initFit() {
-  const el = document.querySelector(".af") as HTMLElement;
-  if (!el) return;
+const load = async (asset: VerifiedAsset) => JSON.parse(await verifiedText(asset, AbortSignal.timeout(12000)));
+export function initFit(): () => void {
+  const box = document.querySelector<HTMLElement>(".af");
+  if (!box) return () => {};
+  const el = box;
   const fit = document.querySelector("#fit") as HTMLDetailsElement,
     panel = document.querySelector("#panel") as HTMLElement,
     slug = el.dataset.slug as string;
-  const version = () => Number(document.querySelector<HTMLInputElement>("[data-fit]:checked")?.dataset.fit || 0);
+  const version = () => +(document.querySelector<HTMLInputElement>("[data-fit]:checked")?.dataset.fit ?? 0);
   let summary: ReturnType<typeof load> | undefined,
     busy = false,
     reset: (() => void) | undefined;
@@ -65,7 +58,7 @@ export function initFit() {
     busy = true;
     let target = el;
     try {
-      summary ??= load(__FIT__);
+      summary ??= load(digestAsset("summary", "json", __FIT_DIGEST__, true));
       const { css, words, models, rules } = await summary;
       const draw = (counts: number[][]) => bars(el, counts, words);
       if (!reset) {
@@ -81,7 +74,7 @@ export function initFit() {
       }
     } catch {
       if (!reset) summary = undefined;
-      target.textContent = "Check your fare and packed size. Reopen to retry.";
+      target.textContent = el.dataset.err ?? "";
     }
     busy = false;
   }
@@ -98,8 +91,5 @@ export function initFit() {
     },
     { rootMargin: "400px" },
   ).observe(el);
-  document.addEventListener("change", update);
-  window.addEventListener("hashchange", update);
-  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", update);
-  new MutationObserver(update).observe(document.documentElement, { attributeFilter: ["data-units", "data-theme"] });
+  return update;
 }

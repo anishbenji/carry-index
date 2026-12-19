@@ -1653,7 +1653,7 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
             </div>
           </Show>
           <Show when={bag}>
-            <div class="af" data-slug={model.slug}></div>
+            <div class="af" data-slug={model.slug} data-err="Check your fare and packed size. Reopen to retry."></div>
             <details id="fit">
               <summary>Check by airline</summary>
               <div id="panel">

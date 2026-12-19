@@ -15,10 +15,12 @@ export function fitAssets(path: string, css: string) {
     const data = JSON.parse(bytes);
     const text = JSON.stringify({ ...extra, ...(kind === "rules" ? data : { models: data }) });
     const hash = createHash("sha256").update(text).digest();
+    const digest = hash.toString("base64");
     const file = `assets/${kind}-${hash.toString("hex")}.json`;
     files.set(file, text);
-    return { url: `/${file}`, integrity: `sha256-${hash.toString("base64")}` };
+    return { url: `/${file}`, integrity: `sha256-${digest}`, digest };
   }
-  const summary = asset("summary", { css, words, rules: asset("rules", { help }) });
+  const { url, integrity } = asset("rules", { help });
+  const summary = asset("summary", { css, words, rules: { url, integrity } });
   return { files, summary };
 }

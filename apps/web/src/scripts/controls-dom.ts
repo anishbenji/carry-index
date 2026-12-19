@@ -4,6 +4,7 @@ import {
   defaultUnits,
   parseTheme,
   parseUnits,
+  readSavedUnits,
   readTheme,
   readUnits,
   removeStorage,
@@ -160,6 +161,31 @@ function scrollBoxWrites(doc: Document): () => void {
   };
 }
 
+/** Simple scroll-box sync for pages without `content-visibility: auto` (bag pages and home). */
+function syncSimpleScrollBoxes(doc: Document): void {
+  const boxes = [...doc.querySelectorAll<HTMLElement>(".table-wrap, .media")];
+  const scrolls = boxes.map((box) => {
+    const card = box.closest<HTMLElement>(".card");
+    if (card && innerWidth > 899) return false;
+    return box.scrollWidth > box.clientWidth || box.scrollHeight > box.clientHeight;
+  });
+  boxes.forEach((box, i) => {
+    if (scrolls[i] === box.hasAttribute("tabindex")) return;
+    if (scrolls[i]) box.tabIndex = 0;
+    else box.removeAttribute("tabindex");
+  });
+}
+
+function observeSimpleScrollBoxes(doc: Document, view: (Window & typeof globalThis) | null): void {
+  const Resize = view?.ResizeObserver;
+  if (!Resize) return;
+  const observer = new Resize(() => syncSimpleScrollBoxes(doc));
+  for (const box of doc.querySelectorAll(".table-wrap, .media")) {
+    observer.observe(box);
+    if (box.firstElementChild) observer.observe(box.firstElementChild);
+  }
+}
+
 /** Keeps each scroll box in the tab order only while it scrolls, so a keyboard stops only where it can scroll. */
 export function syncScrollBoxes(doc: Document): void {
   scrollBoxWrites(doc)();
@@ -169,7 +195,7 @@ const press = (btn: Element, on: boolean): void => {
   if (btn.getAttribute("aria-pressed") !== String(on)) btn.setAttribute("aria-pressed", String(on));
 };
 
-function syncThemeControls(doc: Document, theme: ThemeChoice): void {
+function syncThemeButtons(doc: Document, theme: ThemeChoice): void {
   const label = THEME_LABELS[theme];
   for (const el of doc.querySelectorAll<HTMLElement>("[data-theme-label]")) {
     if (el.textContent !== label) el.textContent = label;
@@ -177,15 +203,23 @@ function syncThemeControls(doc: Document, theme: ThemeChoice): void {
   for (const btn of doc.querySelectorAll<HTMLElement>("[data-theme-set]")) {
     press(btn, parseTheme(btn.dataset.themeSet) === theme);
   }
+}
+
+function syncThemeControls(doc: Document, theme: ThemeChoice): void {
+  syncThemeButtons(doc, theme);
   for (const select of doc.querySelectorAll<HTMLSelectElement>("[data-theme-select]")) {
     if (select.value !== theme) select.value = theme;
   }
 }
 
-function syncUnitsControls(doc: Document, units: UnitsChoice): void {
+function syncUnitsButtons(doc: Document, units: UnitsChoice): void {
   for (const btn of doc.querySelectorAll<HTMLElement>("[data-units-set]")) {
     press(btn, parseUnits(btn.dataset.unitsSet) === units);
   }
+}
+
+function syncUnitsControls(doc: Document, units: UnitsChoice): void {
+  syncUnitsButtons(doc, units);
   for (const select of doc.querySelectorAll<HTMLSelectElement>("[data-units-select]")) {
     if (select.value !== units) select.value = units;
   }
@@ -457,7 +491,12 @@ function keepPlace(doc: Document, view: Window): void {
   }
 }
 
-function setupTheme(doc: Document, storage: StorageLike | null) {
+function setupTheme(
+  doc: Document,
+  storage: StorageLike | null,
+  onChange?: () => void,
+  syncControls: (doc: Document, theme: ThemeChoice) => void = syncThemeControls,
+) {
   const root = doc.documentElement;
   const view = doc.defaultView;
 
@@ -477,21 +516,26 @@ function setupTheme(doc: Document, storage: StorageLike | null) {
   };
   // Under Auto the system changes the theme, with no call to setTheme; fixed Light/Dark ignores system changes.
   view?.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
-    if (parseTheme(root.dataset.theme) === "system") holdTransitions();
+    if (parseTheme(root.dataset.theme) === "system") {
+      holdTransitions();
+      onChange?.();
+    }
   });
 
   const syncTheme = (): void => {
     const theme = storage ? readTheme(storage) : parseTheme(root.dataset.theme);
     if (theme !== parseTheme(root.dataset.theme)) holdTransitions();
     applyTheme(root, theme);
-    syncThemeControls(doc, theme);
+    syncControls(doc, theme);
+    onChange?.();
   };
 
   const setTheme = (choice: ThemeChoice): void => {
     holdTransitions();
     applyTheme(root, choice);
     saveTheme(storage, choice);
-    syncThemeControls(doc, choice);
+    syncControls(doc, choice);
+    onChange?.();
   };
 
   return { root, view, syncTheme, setTheme };
@@ -517,7 +561,7 @@ function observeScrollBoxes(doc: Document, view: (Window & typeof globalThis) | 
   }
 }
 
-function wireThemeEvents(doc: Document, root: HTMLElement, setTheme: (choice: ThemeChoice) => void): void {
+function wireThemeButtons(doc: Document, root: HTMLElement, setTheme: (choice: ThemeChoice) => void): void {
   doc.addEventListener("click", (event) => {
     const target = event.target instanceof Element ? event.target : null;
     // The header's one theme button moves to the next choice and says it (a status line, so it is announced).
@@ -532,7 +576,10 @@ function wireThemeEvents(doc: Document, root: HTMLElement, setTheme: (choice: Th
     const themeBtn = target?.closest<HTMLElement>("[data-theme-set]");
     if (themeBtn) setTheme(parseTheme(themeBtn.dataset.themeSet));
   });
+}
 
+function wireThemeEvents(doc: Document, root: HTMLElement, setTheme: (choice: ThemeChoice) => void): void {
+  wireThemeButtons(doc, root, setTheme);
   doc.addEventListener("change", (event) => {
     const target = event.target;
     if (target instanceof HTMLSelectElement && target.hasAttribute("data-theme-select")) {
@@ -544,19 +591,23 @@ function wireThemeEvents(doc: Document, root: HTMLElement, setTheme: (choice: Th
 function wireUnitsAndBuilds(
   doc: Document,
   storage: StorageLike | null,
-  timeZone: string | undefined,
-  root: HTMLElement,
+  currentUnits: () => UnitsChoice,
+  syncControls: (doc: Document, units: UnitsChoice) => void,
+  onChange?: () => void,
+  onSelect?: (setUnits: (choice: UnitsChoice) => void) => void,
 ): () => void {
   const syncUnits = (): void => {
-    const units = storage ? readUnits(storage, timeZone) : parseUnits(root.dataset.units);
+    const units = currentUnits();
     applyUnits(doc, units);
-    syncUnitsControls(doc, units);
+    syncControls(doc, units);
+    onChange?.();
   };
 
   const setUnits = (choice: UnitsChoice): void => {
     applyUnits(doc, choice);
     saveUnits(storage, choice);
-    syncUnitsControls(doc, choice);
+    syncControls(doc, choice);
+    onChange?.();
   };
 
   doc.addEventListener("click", (event) => {
@@ -567,11 +618,12 @@ function wireUnitsAndBuilds(
 
   doc.addEventListener("change", (event) => {
     const target = event.target;
-    if (target instanceof HTMLInputElement && target.closest(".bsw")) sayBuild(target);
-    if (target instanceof HTMLSelectElement && target.hasAttribute("data-units-select")) {
-      setUnits(parseUnits(target.value));
+    if (target instanceof HTMLInputElement && target.closest(".bsw")) {
+      sayBuild(target);
+      onChange?.();
     }
   });
+  onSelect?.(setUnits);
 
   return syncUnits;
 }
@@ -671,22 +723,30 @@ export function initThemeControls(doc: Document, options: ControlsOptions = {}):
   });
 }
 
-function mountBagControls(doc: Document, options: ControlsOptions): (Window & typeof globalThis) | null {
-  const storage = options.storage !== undefined ? options.storage : safeLocalStorage();
-  const timeZone = "timeZone" in options ? options.timeZone : browserTimeZone();
-  const { root, view, syncTheme, setTheme } = setupTheme(doc, storage);
-  const syncUnits = wireUnitsAndBuilds(doc, storage, timeZone, root);
+function mountControls(
+  doc: Document,
+  storage: StorageLike | null,
+  currentUnits: () => UnitsChoice,
+  syncThemeUi: (doc: Document, theme: ThemeChoice) => void,
+  syncUnitsUi: (doc: Document, units: UnitsChoice) => void,
+  wireTheme: (doc: Document, root: HTMLElement, setTheme: (choice: ThemeChoice) => void) => void,
+  syncBoxes: (doc: Document) => void,
+  observeBoxes: (doc: Document, view: (Window & typeof globalThis) | null) => void,
+  onSelect?: (setUnits: (choice: UnitsChoice) => void) => void,
+  onChange?: () => void,
+): (Window & typeof globalThis) | null {
+  const { root, view, syncTheme, setTheme } = setupTheme(doc, storage, onChange, syncThemeUi);
+  const syncUnits = wireUnitsAndBuilds(doc, storage, currentUnits, syncUnitsUi, onChange, onSelect);
   const syncFromStorage = (): void => {
     syncTheme();
     syncUnits();
   };
 
   syncFromStorage();
-  const placeBoxes = scrollBoxWrites(doc);
-  placeBoxes();
+  syncBoxes(doc);
   revealPrefs(doc);
-  wireThemeEvents(doc, root, setTheme);
-  observeScrollBoxes(doc, view);
+  wireTheme(doc, root, setTheme);
+  observeBoxes(doc, view);
 
   view?.addEventListener("pageshow", (event) => {
     if ((event as PageTransitionEvent).persisted) syncFromStorage();
@@ -695,6 +755,55 @@ function mountBagControls(doc: Document, options: ControlsOptions): (Window & ty
   for (const late of doc.querySelectorAll("template")) if (!late.attributes.length) late.after(late.content);
   return view;
 }
+
+function mountBagControls(doc: Document, options: ControlsOptions): (Window & typeof globalThis) | null {
+  const storage = options.storage !== undefined ? options.storage : safeLocalStorage();
+  const timeZone = "timeZone" in options ? options.timeZone : browserTimeZone();
+  return mountControls(
+    doc,
+    storage,
+    () => (storage ? readUnits(storage, timeZone) : parseUnits(doc.documentElement.dataset.units)),
+    syncThemeControls,
+    syncUnitsControls,
+    wireThemeEvents,
+    syncScrollBoxes,
+    observeScrollBoxes,
+    (setUnits) => {
+      doc.addEventListener("change", (event) => {
+        const target = event.target;
+        if (target instanceof HTMLSelectElement && target.hasAttribute("data-units-select")) {
+          setUnits(parseUnits(target.value));
+        }
+      });
+    },
+  );
+}
+
+/**
+ * Controls for pages already booted by the full boot snippet (which already resolved the US time-zone default into
+ * `:root[data-units]` before first paint), so those entries need not ship `US_TIME_ZONE`, `browserTimeZone`,
+ * `<select>` preference handlers, or `content-visibility: auto` scroll-box logic.
+ */
+export function initBootedBagControls(doc: Document, onChange?: () => void): void {
+  if (mountedDocs.has(doc)) return;
+  mountedDocs.add(doc);
+  const storage = safeLocalStorage();
+  const fallback = parseUnits(doc.documentElement.dataset.units);
+  mountControls(
+    doc,
+    storage,
+    () => (storage ? (readSavedUnits(storage) ?? fallback) : parseUnits(doc.documentElement.dataset.units)),
+    syncThemeButtons,
+    syncUnitsButtons,
+    wireThemeButtons,
+    syncSimpleScrollBoxes,
+    observeSimpleScrollBoxes,
+    undefined,
+    onChange,
+  );
+}
+
+export { syncSimpleScrollBoxes };
 
 /**
  * Controls for bag pages: theme and unit switching, build-switch announcements, and scroll-box tab stops.
