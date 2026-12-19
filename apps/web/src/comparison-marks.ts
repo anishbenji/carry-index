@@ -42,7 +42,7 @@ export function marksFor(values: readonly number[], range?: Range): Mark[] {
   return range ? [...new Set(values.map((value) => rangeMark(value, range)))].filter((mark) => mark !== "") : [];
 }
 
-/** Extrema use whole-row ranges, even where one version made the row match the filter. */
+/** Extrema use the figures shown in the visible rows. */
 export function comparisonExtrema(rows: readonly ComparisonInputs[]) {
   const poundsAtWeight = new Map<number, number | undefined>();
   const tied = new Set<number>();
@@ -50,9 +50,9 @@ export function comparisonExtrema(rows: readonly ComparisonInputs[]) {
   const currencies = new Set(prices.map(([, currency]) => currency));
   const weights = rows.flatMap(([weights]) => weights);
   const weight = rangeOf(weights.map(([grams]) => grams));
-  // Only an extreme gets a mark and can need a note explaining a tie.
+  // A single shared gram weight still needs the note when printed pounds differ, even without marks.
   for (const [grams, pounds] of weights) {
-    if (!rangeMark(grams, weight)) continue;
+    if (!weight.includes(grams)) continue;
     const first = poundsAtWeight.get(grams);
     if (first === undefined) poundsAtWeight.set(grams, pounds);
     else if (first !== pounds) tied.add(grams);
