@@ -780,6 +780,11 @@ th[aria-sort="descending"] .sort-ind::after {
     contain-intrinsic-block-size: auto 1947px;
   }
 }
+/* Until the drawings are ready, the last card is skipped too. A reserve shorter than that card would push the chart and
+   fabric notes down as it is drawn, so it is taller than any card; one that is too tall moves nothing on screen. */
+#packs.bpacks .card:nth-last-child(1 of :not([hidden])) {
+  contain-intrinsic-block-size: auto 3000px;
+}
 /* Keep the last visible card laid out beside the table: scrolling straight to the table, as by dragging the scroll bar, would otherwise
    draw it just after landing, and the difference from the mean card could move the table's heading. Filtering moves the
    hidden cards to the end. On a fresh backpacks visit the chart and fabric notes separate the cards from the table.
@@ -1152,9 +1157,4 @@ th[aria-sort="descending"] .sort-ind::after {
   :root[data-units="imperial"] #packs .card {
     contain-intrinsic-block-size: auto 1131px;
   }
-}
-/* Until the drawings are ready, the last card is skipped too. A reserve shorter than that card would push the chart and
-   fabric notes down as it is drawn, so it is taller than any card; one that is too tall moves nothing on screen. */
-#packs .card:nth-last-child(1 of :not([hidden])) {
-  contain-intrinsic-block-size: auto 3000px;
 }
