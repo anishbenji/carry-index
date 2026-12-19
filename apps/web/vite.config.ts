@@ -44,6 +44,7 @@ export default defineConfig({
     moduleGraph({ repoRoot: repo }),
     staticSite({
       root: app,
+      fitCss: transform({ filename: "fit.css", code: readFileSync(`${app}src/fit.css`), minify: true }).code.toString(),
       ...siteInputs(repo),
       sharing: `${app}build/sharing`,
       headers: `${app}public/_headers`,

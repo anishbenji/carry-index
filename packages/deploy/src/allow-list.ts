@@ -179,6 +179,41 @@ const LATER_DATA = z.strictObject({
   ),
 });
 
+const modelKey = z.string().regex(/^[a-z0-9-]+$/);
+const pair = z.union([z.literal(0), z.tuple([text, text])]);
+const printed = z.union([text, z.number()]);
+const piece = z.tuple([
+  z.union([
+    z.literal([0, 4, 5, 6]),
+    z.array(z.tuple([z.int().min(0).max(3), z.int().positive(), printed, printed])).max(4),
+  ]),
+  text,
+  z.union([z.literal("inf"), z.number().nonnegative()]),
+  z.literal([0, 1]),
+  pair,
+  pair,
+  pair,
+]);
+const rules = z.strictObject({
+  help: text,
+  rows: z.array(z.tuple([text, z.url({ protocol: /^https?$/ }), z.iso.date().nullable(), z.array(text), piece, piece])),
+  bags: z.record(
+    modelKey,
+    z.array(
+      z.tuple([z.array(z.int().positive()).length(3), z.int().positive(), z.iso.date(), z.iso.date()]).nullable(),
+    ),
+  ),
+});
+const summary = z.strictObject({
+  css: text,
+  words: z.array(text).length(5),
+  models: z.record(modelKey, z.array(z.array(z.array(z.int().nonnegative()).length(4)).length(4).nullable())),
+  rules: z.strictObject({
+    url: text.regex(/^\/assets\/rules-[a-f0-9]{64}\.json$/),
+    integrity: text.regex(/^sha256-[A-Za-z0-9+/]{43}=$/),
+  }),
+});
+
 const isLater =
   (schema: z.ZodType) =>
   (bytes: Uint8Array): boolean =>
@@ -208,6 +243,18 @@ export const ALLOW_LIST: readonly AllowListRow[] = [
   { kind: "drawing", path: /^drawings\/[a-z0-9-]+\/sketch\/[a-z0-9-]+\.svg$/, accepts: isDrawing },
   // The fabric notes' diagrams (content/materials/figures, cleaned by the build as the drawings are).
   { kind: "figure", path: /^fabrics\/figures\/[a-z0-9-]+\.svg$/, accepts: isDrawing },
+  {
+    kind: "airline summary",
+    path: /^assets\/summary-[0-9a-f]{64}\.json$/,
+    accepts: isLater(summary),
+    canonical: canonicalJson,
+  },
+  {
+    kind: "airline rules",
+    path: /^assets\/rules-[0-9a-f]{64}\.json$/,
+    accepts: isLater(rules),
+    canonical: canonicalJson,
+  },
   {
     kind: "fit data",
     path: /^data\/fit\/[a-z0-9-]+\.json$/,

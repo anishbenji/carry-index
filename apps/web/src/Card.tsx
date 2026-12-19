@@ -1441,6 +1441,7 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
                     type="radio"
                     name={`b-${model.slug}`}
                     value={String(i() + 1)}
+                    data-fit={bag ? model.builds.indexOf(build) : undefined}
                     data-version={bag ? versionId(build.slug) : undefined}
                     id={bag ? `#${versionId(build.slug)}` : undefined}
                     checked={i() === 0}
@@ -1651,7 +1652,15 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
               </Show>
             </div>
           </Show>
-          {/* Airline fit (card anatomy item 8) is a later slice; it goes here, after "Maker says". */}
+          <Show when={bag}>
+            <div class="af" data-slug={model.slug}></div>
+            <details id="fit">
+              <summary>Check by airline</summary>
+              <div id="panel">
+                <noscript>Checking airlines needs JavaScript.</noscript>
+              </div>
+            </details>
+          </Show>
         </div>
       </div>
     </>

@@ -13,6 +13,7 @@ import { DRAWING_BANDS, DRAWING_OVERRIDES, drawingScaleCss, drawingScales } from
 import type { renderBody } from "../src/render.tsx";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
 import { listingGeometryCss } from "./drawings.ts";
+import { fitAssets } from "./fit.ts";
 import { CARDS_IN_HTML, isBackpack, laterCss, listingSheetBags, uhmwpeBackpacks } from "./later-cards.ts";
 import { loadSite } from "./load-site.ts";
 import { crawlerFiles, pageDates } from "./notes.ts";
@@ -45,6 +46,8 @@ export interface StaticSiteOptions {
    * Defaults to empty (the build refuses any non-empty script chunk).
    */
   allowedScripts?: readonly string[];
+  /** Minified styles packaged with the verified fit summary. */
+  fitCss?: string;
   /**
    * `content/materials`, the fabric notes' articles and research notes (`build/notes.ts` reads only the files it
    * names, and fails on a same-site link to a page or anchor the site does not build). Without it the
@@ -179,12 +182,21 @@ const NOT_IN_CONTROLS = /\/src\/scripts\/(?:listing|listing-dom|sort-filter)\.ts
  * or holds the listing's code, return-to-bag state, or Vite's preload helper.
  */
 export function controlsChunkProblem(chunk: ScriptChunk, name = "controls"): string | undefined {
-  const imports = [...(chunk.imports ?? []), ...(chunk.dynamicImports ?? [])];
+  const imports = [
+    ...(chunk.imports ?? []),
+    ...(chunk.dynamicImports ?? []).filter(
+      (file) => name !== "bag-controls" || !/^assets\/airlines-[\w-]{8}\.js$/.test(file),
+    ),
+  ];
   const modules = (chunk.moduleIds ?? []).filter((id) => NOT_IN_CONTROLS.test(id));
   const found = [
     ...imports.map((file) => `imports ${file}`),
     ...modules.map((id) => `holds ${id.replace(/^\0/, "")}`),
-    ...(/\bimport\s*\(/.test(chunk.code) ? ["calls import()"] : []),
+    ...(/\bimport\s*\(/.test(
+      name === "bag-controls" ? chunk.code.replace(/import\(['"`]\.\/airlines-[\w-]{8}\.js['"`]\)/g, "") : chunk.code,
+    )
+      ? ["calls import()"]
+      : []),
     ...(chunk.code.includes("vite:preloadError") ? ["holds Vite's preload helper"] : []),
     ...(chunk.code.includes("cj-island-reload") ? ["holds the listing island loader"] : []),
     ...(chunk.code.includes("#place;") ? ["holds the listing's return-to-bag code"] : []),
@@ -228,6 +240,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
   let render: typeof renderBody | undefined;
   let headers = "";
   let published: string[] = [];
+  let fit: ReturnType<typeof fitAssets> | undefined;
   let exportPath = "";
   let servedSheets = "";
   return {
@@ -243,6 +256,8 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       // page-type controls bundle self-contained with zero shared chunks and zero extra request chains.
       order: "pre",
       handler(source, importer) {
+        // A second dynamic importer would otherwise turn the pass-through into a shared request.
+        if (source === "\0vite/preload-helper.js" && importer?.endsWith("?entry=bag")) return "\0cj-bag-preload";
         if (!importer || !source.startsWith("./")) return null;
         const match = ENTRY_QUERY.exec(importer);
         const importerPath = match ? importer.slice(0, match.index) : importer;
@@ -251,7 +266,13 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         // The large list's filters take the parts every other page is built without.
         const part = tag === "large" && source === "./later-off.ts" ? "./later-on.ts" : source;
         const target = resolve(dirname(importerPath), part);
-        if (target === listingModule || !target.startsWith(`${scriptsDir}/`) || !target.endsWith(".ts")) return null;
+        if (
+          target === resolve(scriptsDir, "airlines.ts") ||
+          target === listingModule ||
+          !target.startsWith(`${scriptsDir}/`) ||
+          !target.endsWith(".ts")
+        )
+          return null;
         return `${target}?entry=${tag}`;
       },
     },
@@ -261,13 +282,16 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         // The build sets `modulePreload: false` and the lazy listing island has no CSS deps, so Vite's ~750 B preload
         // helper is dead weight; replacing it with a pass-through (pinned to the verified Vite version) lets Rolldown
         // inline raw `import("./listing-*.js")`.
-        if (id === "\0vite/preload-helper.js") return preloadHelperOverride(viteVersion);
+        if (id === "\0vite/preload-helper.js" || id === "\0cj-bag-preload") return preloadHelperOverride(viteVersion);
         const match = ENTRY_QUERY.exec(id);
         if (!match) return null;
         const realPath = id.slice(0, match.index);
         if (!realPath.startsWith(`${scriptsDir}/`) || !realPath.endsWith(".ts")) return null;
         this.addWatchFile(realPath);
-        return readFileSync(realPath, "utf8");
+        const source = readFileSync(realPath, "utf8");
+        return fit && realPath.endsWith("/fit.ts")
+          ? source.replace("load(__FIT__)", `load(${JSON.stringify(fit.summary)})`)
+          : source;
       },
     },
     async buildStart() {
@@ -277,7 +301,9 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         this.emitFile({ type: "chunk", id: resolve(scriptsDir, "controls-bag.ts"), name: "bag-controls" });
         this.emitFile({ type: "chunk", id: resolve(scriptsDir, "controls-listing.ts"), name: "listing-controls" });
       }
+      if (options.fitCss) rmSync(`${exportPath}.fit`, { recursive: true, force: true });
       siteData = loadSite(options, exportPath);
+      if (options.fitCss) fit = fitAssets(exportPath, options.fitCss);
       const { catalogue } = siteData;
       if (options.sharing) {
         const { cards, sources } = sharingCards(options.root, siteData.pages, siteData.drawings.iso);
@@ -348,6 +374,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       const allowed = new Set(options.allowedScripts ?? []);
       if (allowed.has("controls")) {
         allowed.add("bag-controls");
+        allowed.add("airlines");
         allowed.add("listing-controls");
       }
       if (allowed.has("bags")) allowed.add("large-list");
@@ -409,7 +436,19 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         const themeBootEdge = themeBoot === undefined ? 0 : edgeBytes(themeBoot);
         const bagBytes = keptScripts.get("bag-controls") ?? keptScripts.get("controls") ?? 0;
         const themeBytes = keptScripts.get("controls") ?? 0;
-        const maxContentJs = Math.max(bagBytes + bootEdge, themeBytes + themeBootEdge);
+        const maxContentJs = Math.max(
+          bagBytes + bootEdge + (keptScripts.get("airlines") ?? 0),
+          themeBytes + themeBootEdge,
+        );
+        if (fit) {
+          for (const [file, bytes] of fit.files) console.log(file, edgeBytes(bytes), "B at edge compression");
+          console.log("Bag scripts at edge compression", {
+            bagBytes,
+            bootEdge,
+            airlines: keptScripts.get("airlines"),
+            maxContentJs,
+          });
+        }
         if (maxContentJs > CONTENT_JS_BUDGET_BYTES) {
           this.error(
             `cj-static-site: content JS is ${maxContentJs} B at edge compression, over the 8 KB budget (ADR-0017)`,
@@ -531,7 +570,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         pages.filter((page) => page.canonical === undefined).map((page) => page.file),
         pageDates(catalogue, notes?.articles ?? [], journal.posts),
       );
-      for (const [fileName, source] of [...site.files, ...crawler, ...(sharing?.assets ?? [])])
+      for (const [fileName, source] of [...site.files, ...(fit?.files ?? []), ...crawler, ...(sharing?.assets ?? [])])
         this.emitFile({ type: "asset", fileName, source });
     },
   };

@@ -1,0 +1,188 @@
+.af,
+#fit {
+  color: var(--dim);
+  font-size: 0.8125rem;
+  --g: #1f6b43;
+  --w: #7a4f00;
+  --r: #a8231b;
+}
+.af {
+  line-height: 1.45;
+}
+:root[data-theme="dark"] :is(.af, #fit) {
+  --g: #7fd3a3;
+  --w: #f2b544;
+  --r: #f08a6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) :is(.af, #fit) {
+    --g: #7fd3a3;
+    --w: #f2b544;
+    --r: #f08a6b;
+  }
+}
+.af :is(b, h2),
+#fit thead th {
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.af > h2 {
+  min-height: 0;
+  display: block;
+  color: var(--in);
+  margin: 1rem 0;
+}
+.af h2 span {
+  float: right;
+  text-transform: none;
+  font-weight: 500;
+}
+.af > div {
+  margin: 0.85rem 0;
+}
+.af canvas,
+.af svg {
+  width: 100%;
+  height: 10px;
+  display: block;
+  margin: 0.25rem 0;
+  image-rendering: pixelated;
+}
+@container (min-width: 36rem) {
+  .af > div {
+    display: grid;
+    grid-template-columns: 9rem 1fr;
+    align-items: center;
+  }
+}
+#panel button,
+#panel input {
+  font: inherit;
+  font-weight: 600;
+  min-height: 44px;
+  color: inherit;
+  background: var(--s);
+  border: 1px solid var(--ed);
+  border-radius: 5px;
+  padding: 0 0.75rem;
+  max-width: 100%;
+}
+#panel button {
+  cursor: pointer;
+  border-radius: 2rem;
+  margin: 0 0.3rem 0.45rem 0;
+  border-color: var(--l);
+}
+#fit [aria-pressed="true"],
+#panel > div:nth-child(4) button {
+  background: var(--in);
+  color: var(--s);
+}
+#fit input {
+  width: 100%;
+  margin: 0.4rem 0 0.8rem;
+}
+#fit output {
+  display: block;
+  margin: 0.7rem 0;
+}
+#fit table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  text-align: left;
+}
+#fit :is(td, th) {
+  vertical-align: top;
+  border: 1px solid var(--l);
+  padding: clamp(0.3rem, 1vw, 0.85rem);
+  overflow-wrap: anywhere;
+}
+#fit :is(td, th) :is(span, strong) {
+  display: block;
+  margin: 0.25rem 0;
+}
+#fit th a {
+  display: block;
+  color: var(--in);
+  min-height: 44px;
+  font-weight: 750;
+}
+#fit td b {
+  display: block;
+  width: fit-content;
+  border-radius: 0.65rem;
+  padding: 0.08rem 0.4rem;
+  background: color-mix(in srgb, currentColor 11%, transparent);
+}
+#fit .c0 {
+  color: var(--g);
+}
+#fit .c1 {
+  color: var(--w);
+}
+#fit .c2 {
+  color: var(--r);
+}
+#fit tbody th {
+  font-weight: 400;
+}
+#fit .prior {
+  border-left: 2px solid var(--l);
+  padding-left: 0.55rem;
+  margin-top: 0.65rem;
+  font-size: 0.95em;
+  line-height: 1.45;
+}
+@media (forced-colors: active) {
+  .af canvas {
+    outline: 1px solid CanvasText;
+  }
+}
+@media (max-width: 30rem) {
+  #fit thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  #fit tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-bottom: 1rem;
+  }
+  #fit tbody th {
+    grid-column: 1 / -1;
+    background: var(--f);
+    padding: 0.25rem 0.6rem;
+  }
+  #fit th a {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  #fit th span {
+    display: inline-block;
+    margin: 0 0.65rem 0.4rem 0;
+  }
+  #fit td {
+    padding: 0.55rem;
+    font-size: 0.8125rem;
+  }
+  #fit td:before {
+    display: block;
+    font-weight: 750;
+    margin-bottom: 0.45rem;
+    content: "Carry-on" / "";
+  }
+  #fit td:last-child:before {
+    content: "Personal item" / "";
+  }
+}
+@media (max-width: 22rem) {
+  #fit tbody tr {
+    grid-template-columns: 100%;
+  }
+}
