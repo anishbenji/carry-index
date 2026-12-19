@@ -833,7 +833,7 @@ renders every page and fails on the noun, allowing only the verb phrases it list
 - `bun run lighthouse` (`packages/checks/src/cli/lighthouse.ts`, budgets in `packages/checks/src/lighthouse.ts`):
   Lighthouse CI, mobile profile, three runs each of the home page, `/learn`, the listing, `/backpacks`, `/backpacks/uhmwpe`, the directory (`/bags`), `/bags/evergoods-civic-travel-bag-26l` and `/fabrics/ultra`, and the first journal post by address when there is one (all text-led),
   every budget judged on each page's representative run (Lighthouse CI's pick), except server response when given
-  both `--warn-speed-budgets live` and `--base-url` (at least 2 of the 3 runs cached with `cf-cache-status: HIT` and
+  both `--warn-speed-budgets live` and a `--base-url` on `https://carryjournal.com` (at least 2 of the 3 runs cached with `cf-cache-status: HIT` and
   at least 2 under 500 ms, warning on a single stall or fewer than 2 loads under 100 ms,
   `docs/adr/amendments/0017-live-server-response-stalls.md`) and blocking time, then judged on the middle value of the
   3 runs (`docs/adr/amendments/0017-live-blocking-middle.md`): Accessibility, Best Practices and SEO 100, Performance 95 or

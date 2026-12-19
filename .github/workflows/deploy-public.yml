@@ -276,7 +276,7 @@ jobs:
           name: public-site
           path: lighthouse-artifact
           digest-mismatch: error
-      - name: Lighthouse on the live site (mobile, 3 runs; live server response checks cache and stalls, blocking time on the middle run, the rest on the representative run)
+      - name: Lighthouse on the live site (mobile, 3 runs; live server response checks cache and stalls, median blocking time, the rest on the representative run)
         timeout-minutes: 10
         run: bun run lighthouse --warn-speed-budgets live --base-url https://carryjournal.com --built lighthouse-artifact/public-site --shard="$SHARD"
         env:
