@@ -6,9 +6,7 @@ export type Figures = [
   litres: number,
   price: number | "",
   gpl: number,
-  pounds?: number,
-  label?: string,
-  metric?: string,
+  ...details: [fabric: string] | [pounds: number, label: string, metric: string],
 ];
 
 type Row = { el: HTMLElement; versions: { slug: string }[]; figures?: Figures[] };
@@ -51,6 +49,6 @@ export function directoryValue(row: Row, mask: boolean[], state: State | undefin
 
 export function selectedValue(pick: Figures | undefined, sort: string | undefined, fallback: string | undefined) {
   const key = sort?.split("-")[0] ?? "";
-  const index = ["", "weight", "capacity", "price", "gpl"].indexOf(key);
+  const index = ["", "weight", "capacity", "price", "gpl", "fabric"].indexOf(key);
   return pick && index > 0 ? String(pick[index]) : fallback;
 }

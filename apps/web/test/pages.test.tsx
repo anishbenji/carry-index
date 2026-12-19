@@ -377,6 +377,10 @@ describe("UHMWPE backpacks", () => {
         fabricSort: "ULTRA 200X / ULTRA 400X",
         price: "199",
         gpl: "27.1",
+        figures: JSON.stringify([
+          ["example-pack-30l-light", 812, 30, 199, 27.1, "ULTRA 200X"],
+          ["example-pack-30l-heavy", 1234, 30, 249, 41.1, "ULTRA 400X"],
+        ]),
       });
       expect([...(first.querySelector(".specs")?.querySelectorAll("dt, dd") ?? [])].map(text)).toEqual([
         "Volume",

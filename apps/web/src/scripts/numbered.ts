@@ -80,9 +80,9 @@ export function numberedPages(doc: Document, list: HTMLElement) {
         if (tree) {
           trees.delete(row.el);
           const [made] = buildCards(doc, [tree]);
-          if (made) rows[i] = rowOf(made);
+          if (made) Object.assign(row, rowOf(made));
         }
-        next.push(rows[i]?.el ?? row.el);
+        next.push(row.el);
       }
       // Preserve cards that stay visible, including the reader's chosen version and focus.
       const keep = new Set(next);

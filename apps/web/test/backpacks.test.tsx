@@ -1,5 +1,6 @@
 import type { PublicBuild, PublicModel } from "@cj/schema";
 import { render } from "@solidjs/web";
+import { Window } from "happy-dom";
 import { afterEach, describe, expect, it } from "vitest";
 import { checkBackpacksPage } from "../build/backpack-size.ts";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
@@ -43,6 +44,10 @@ const models = [
 
 const front = { src: "/drawings/fixture/sketch/fixture-front.svg", width: 70, height: 100, scale: 0.9 };
 const side = { ...front, src: "/drawings/fixture/sketch/fixture-side.svg", width: 50, scale: 1 };
+
+function listingDocument() {
+  return new Window({ url: "https://example.org/" }).document as unknown as Document;
+}
 
 afterEach(() => {
   document.body.replaceChildren();
@@ -324,12 +329,87 @@ describe("backpack listing", () => {
     dispose();
   });
 
+  it("ranks all-pass bags by the lightest match and keeps a preview only across sorts", () => {
+    const document = listingDocument();
+    const mixed = {
+      ...models[0],
+      builds: models[0].builds.map((b, i) => ({
+        ...b,
+        listPrice: { currency: "USD", amount: i ? 100 : 300 },
+      })),
+    };
+    document.defaultView?.history.replaceState(null, "", "/backpacks?volume=0-&sort=weight-desc");
+    const dispose = render(() => <BackpacksPage models={[mixed, models[1]]} drawings={{}} />, document.body);
+    initDirectory(document);
+    document.querySelector<HTMLButtonElement>("[data-facets-apply]")?.click();
+    const first = () => document.querySelector(".card")?.id;
+    const row = document.querySelector("tr[data-model=mixed]");
+    expect(first()).toBe("bag-other");
+    initListing(document);
+    expect(row?.querySelector(".price-cell")?.textContent).toContain("$300");
+    const preview = document.querySelector<HTMLInputElement>("[data-version=roomy] input");
+    preview?.click();
+    const sort = document.querySelector<HTMLSelectElement>("#cj-sort");
+    if (!sort) throw Error("No sort");
+    sort.value = "price-asc";
+    sort.dispatchEvent(new Event("change"));
+    expect(first()).toBe("bag-other");
+    expect(preview?.checked).toBe(true);
+    expect(row?.querySelector(".price-cell")?.textContent).toContain("$300");
+    const to = document.querySelector<HTMLInputElement>("#volume-to");
+    if (!to) throw Error("No volume");
+    to.value = "30";
+    const status = document.querySelector("#bag-mixed [data-bsw-status]");
+    expect(status).not.toBeNull();
+    if (status) status.textContent = "The preview's figures";
+    to.dispatchEvent(new Event("change"));
+    expect(preview?.checked).toBe(false);
+    expect(status?.textContent).toBe("");
+    document.querySelector<HTMLButtonElement>("#cj-sort + button")?.click();
+    expect(first()).toBe("bag-mixed");
+    expect(row?.querySelector(".price-cell")?.textContent).toMatch(/100.*300/);
+    dispose();
+  });
+
+  it("counts one bag for either fabric, including a shared dot, and clears before table mount", () => {
+    const document = listingDocument();
+    const mixed = {
+      ...models[0],
+      builds: models[0].builds.map((b) => ({
+        ...b,
+        shellFabrics: [],
+        weightGrams: 500,
+        capacityLitres: 20,
+      })),
+    };
+    const dispose = render(() => <BackpacksPage models={[mixed]} drawings={{}} />, document.body);
+    initDirectory(document);
+    document.querySelector<HTMLButtonElement>("[data-facets-open]")?.click();
+    expect(document.querySelector('option[value="fabric-asc"]')).toBeNull();
+    const pills = [...document.querySelectorAll<HTMLButtonElement>("#cj-filter-fabric button:not([hidden])")];
+    expect(pills.map((p) => p.textContent)).toEqual(["Nylon (1)", "UHMWPE (1)"]);
+    pills[0]?.click();
+    expect(document.querySelector("[data-version=roomy] input:checked")).not.toBeNull();
+    expect(document.querySelector(".chart .dot[data-v]")?.classList.contains("dimmed")).toBe(false);
+    pills[0]?.click();
+    initListing(document);
+    expect(document.querySelector("tr[data-model=mixed] th")?.textContent).not.toContain("1 of");
+    expect(document.querySelector("tr[data-model=mixed] th")?.textContent).toContain("2 versions");
+    dispose();
+  });
+
   it("matches a shared filter against the same version in cards and table", () => {
-    history.replaceState(null, "", "/backpacks?fabric=nylon&volume=20-24&sort=weight-desc#bag-other");
+    const document = listingDocument();
+    document.defaultView?.history.replaceState(
+      null,
+      "",
+      "/backpacks?fabric=nylon&volume=20-24&sort=weight-desc#bag-other",
+    );
     const dispose = render(
       () => <BackpacksPage models={models} drawings={{ mixed: { front, side } }} />,
       document.body,
     );
+    initListing(document);
     initDirectory(document);
     expect([...document.querySelectorAll(".card")].map(({ id }) => id)).toEqual(["bag-mixed", "bag-other"]);
     expect(document.querySelectorAll("#bag-mixed .dviews img[loading=lazy]")).toHaveLength(2);
@@ -348,7 +428,12 @@ describe("backpack listing", () => {
     expect([...document.querySelectorAll("tbody tr:not([hidden])")].map((el) => el.getAttribute("data-model"))).toEqual(
       ["mixed"],
     );
-    expect(document.querySelector("tbody tr[data-model=mixed]")?.textContent).toContain("2 versions");
+    const picked = document.querySelector("tbody tr[data-model=mixed]");
+    expect(picked?.textContent).toContain("1 of 2 versions");
+    expect(picked?.querySelector("td:nth-child(3)")?.textContent).toContain("24.5");
+    expect(picked?.querySelector("td:nth-child(4)")?.textContent).toContain("700");
+    expect(picked?.querySelector("td:nth-child(4)")?.textContent).not.toContain("400");
+    expect(document.querySelector("#bag-mixed [data-version=roomy]")?.textContent).toContain("Roomy");
     expect(document.querySelector("#bag-mixed [data-version=light]")?.hasAttribute("hidden")).toBe(true);
     expect(document.querySelector("#bag-mixed [data-version=roomy]")?.hasAttribute("hidden")).toBe(false);
     expect(

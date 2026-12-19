@@ -2,6 +2,7 @@
  * The directory and backpack listing's filters and sort, and the button that applies a shared link's (ADR-0056). Volume pills reuse the build-time markup; the other groups are built from the rows' data.
  */
 import { LARGE, laterCards, waitingView } from "./later-off.ts";
+import type { ComparisonTable } from "./listing-dom.ts";
 import type { State } from "./listing-rules.ts";
 import {
   compare,
@@ -15,7 +16,7 @@ import {
   sharedScale,
   volumeLabel,
 } from "./listing-rules.ts";
-import { directoryValue } from "./version-selection.ts";
+import { directoryValue, selectedValue, selection } from "./version-selection.ts";
 
 // The panel's order. Volume leads: it is in the page from the start and never hides, while the other groups arrive with
 // the later cards and shrink as choices narrow them, which would move it if they came first.
@@ -147,7 +148,15 @@ export function initDirectory(doc: Document): void {
   let counted = !LARGE || !later;
   const passing = (st: State | undefined): boolean[][] =>
     rows.map((row) => row.versions.map((version) => !st || passes(st, version.tokens, version.vol)));
-  const matching = (chosen: Chosen): number => passing(stateOf(chosen, "")).filter((m) => m.includes(true)).length;
+  const matching = (chosen: Chosen) => {
+    let bags = 0;
+    let versions = 0;
+    for (const mask of passing(stateOf(chosen, ""))) {
+      if (mask.includes(true)) bags++;
+      for (const pass of mask) if (pass) versions++;
+    }
+    return { bags, versions };
+  };
 
   const linked = readLink();
   // The directory's default order and its explicit maker sort share an option.
@@ -187,16 +196,24 @@ export function initDirectory(doc: Document): void {
   const commit = (): void => {
     if (backpacks) delete doc.documentElement.dataset.hold;
     const st = stateOf(chosen, sort);
+    const filter = st && (st.g.length || st.v.length) ? format({ ...st, o: "" }) : "";
+    const changed = filter !== markedFilter;
+    const order = sort || (backpacks && filter ? "weight-asc" : "");
+    const picks = new Map<string, string>();
     const p = plan(
       passing(st).map((m, i) => {
         const row = rows[i];
         const o =
-          makers && sort === "maker-asc"
+          makers && order === "maker-asc"
             ? makers[row?.versions[0]?.tokens.split(" ")[0]?.slice(1) ?? ""]
-            : (SORT[sort] ?? []).map((name) => row?.el.dataset[name]).find(Boolean);
-        return { m, o: !LARGE && !backpacks && row ? directoryValue(row, m, st, o) : o };
+            : (SORT[order] ?? []).map((name) => row?.el.dataset[name]).find(Boolean);
+        if (!row) return { m, o };
+        if (!LARGE && !backpacks) return { m, o: directoryValue(row, m, st, o) };
+        const pick = selection(row, m, st)?.[0];
+        if (pick && row.table) picks.set(row.el.dataset.model ?? "", pick[0]);
+        return { m, o: selectedValue(pick, order, o) };
       }),
-      st ?? { g: [], v: [], o: "" },
+      { g: [], v: [], o: order },
     );
     let pageStatus = "";
     if (LARGE && later?.pages) {
@@ -243,9 +260,13 @@ export function initDirectory(doc: Document): void {
       });
       for (const pane of row.panes) pane.hidden = p.vhide[i]?.[Number(pane.dataset.bp) - 1] === true;
       const checked = row.el.querySelector<HTMLInputElement>(".bsw input:checked");
-      if (!row.el.hidden && checked?.closest("label")?.hidden) {
+      if (!row.el.hidden && checked && (changed || checked.closest("label")?.hidden)) {
         const next = row.el.querySelector<HTMLInputElement>(".bsw label:not([hidden]) input");
-        if (next) next.checked = true;
+        if (next && next !== checked) {
+          next.checked = true;
+          const status = row.el.querySelector("[data-bsw-status]");
+          if (status) status.textContent = "";
+        }
       }
     });
     if (note && scales && scales.length === rows.length) {
@@ -262,15 +283,14 @@ export function initDirectory(doc: Document): void {
         mark.classList.toggle("dimmed", dim);
       }
     }
-    if (backpacks) {
-      const filter = st && (st.g.length > 0 || st.v.length > 0) ? format({ ...st, o: "" }) : "";
-      if (filter !== markedFilter) {
-        markedFilter = filter;
-        const table = doc.querySelector<HTMLTableElement>("#table table");
-        if (table) {
-          table.toggleAttribute("data-mark-filtered", filter !== "");
-          table.dispatchEvent(new view.Event("comparison-filter", { bubbles: true }));
-        }
+    if (backpacks && changed) {
+      markedFilter = filter;
+      const table = doc.querySelector<ComparisonTable>("#table table");
+      if (table) {
+        if (filter) table.versionPicks = picks;
+        else delete table.versionPicks;
+        table.toggleAttribute("data-mark-filtered", filter !== "");
+        table.dispatchEvent(new view.Event("comparison-filter", { bubbles: true }));
       }
     }
     if (!LARGE) {
@@ -280,7 +300,7 @@ export function initDirectory(doc: Document): void {
         if (jump) jump.hidden = group.hidden;
       }
     }
-    const part = st && (st.g.length > 0 || st.v.length > 0) ? `${p.shown} of ` : "";
+    const part = filter ? `${p.shown} of ` : "";
     const sorted = sort
       ? sorts.find(([value]) => sortValue(value) === sort)
       : packControls && part
@@ -425,7 +445,7 @@ export function initDirectory(doc: Document): void {
           if (!typed && (!LARGE || counted))
             chosen = {
               ...chosen,
-              volume: chosen.volume.filter((value) => matching({ ...chosen, volume: [value] }) > 0),
+              volume: chosen.volume.filter((value) => matching({ ...chosen, volume: [value] }).bags > 0),
             };
           change();
           if (pill.hidden) openButton.focus();
@@ -485,15 +505,16 @@ export function initDirectory(doc: Document): void {
       for (const { key, box, pills } of groups) {
         const all = matching({ ...chosen, [key]: [] });
         const found = pills.map(({ value }) => matching({ ...chosen, [key]: [value] }));
-        // A choice that cannot narrow the list is no choice.
-        const useful = found.filter((n) => n > 0).length > 1 && found.some((n) => n > 0 && n < all);
+        // A fabric can narrow the choice within a bag without removing the bag.
+        const measure = key === "fabric" ? "versions" : "bags";
+        const useful = found.filter((n) => n.bags).length > 1 && found.some((n) => n.bags && n[measure] < all[measure]);
         pills.forEach(({ value, pill }, i) => {
           const pressed = chosen[key].includes(value) && !(key === "volume" && typed);
           if (!LARGE || counted)
-            pill.textContent = `${key === "maker" ? makers?.[value] : label(key, value)} (${found[i]})`;
+            pill.textContent = `${key === "maker" ? makers?.[value] : label(key, value)} (${found[i]?.bags})`;
           pill.setAttribute("aria-pressed", String(pressed));
           if (LARGE && !counted) return;
-          pill.hidden = !pressed && !(useful && found[i] !== 0);
+          pill.hidden = !pressed && !(useful && found[i]?.bags);
         });
         box.hidden = key !== "volume" && pills.every(({ pill }) => pill.hidden);
       }

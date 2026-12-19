@@ -16,7 +16,7 @@ import {
 } from "./drawing-scale.ts";
 import type { Drawing, DrawingSet } from "./drawings.ts";
 import { BODY_CENTRES, bodyFoot, DRAWINGS, dropPercent, shiftClass } from "./drawings.ts";
-import { fabricGrades, formatFabric, formatGrams } from "./format.ts";
+import { fabricGrade, fabricGrades, formatFabric, formatGrams } from "./format.ts";
 import {
   CLASS_NAMES,
   cardKeys,
@@ -49,6 +49,7 @@ import {
   formatPounds,
   formatWeightDifference,
 } from "./scripts/units.ts";
+import type { Figures } from "./scripts/version-selection.ts";
 import type { BagRank, Range } from "./view.ts";
 import { modelSummary, valuesOf, versionName } from "./view.ts";
 
@@ -1109,6 +1110,21 @@ function cardAttributes(model: PublicModel, filtered?: boolean) {
   const keys = cardKeys(model);
   return {
     "data-model": model.slug,
+    "data-figures":
+      filtered && model.builds.length > 1
+        ? JSON.stringify(
+            modelSummary(model).versions.map(
+              (b): Figures => [
+                b.slug,
+                b.weightGrams,
+                b.capacityLitres,
+                keys.price ? (b.listPrice?.amount ?? "") : "",
+                b.gramsPerLitre,
+                fabricGrade(b) || formatFabric(b.fabric),
+              ],
+            ),
+          )
+        : undefined,
     "data-weight-g": keys.weight[0],
     "data-weight-max": keys.weight[0] === keys.weight[1] ? undefined : keys.weight[1],
     "data-capacity-l":

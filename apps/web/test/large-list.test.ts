@@ -4,6 +4,7 @@ import { CARDS_IN_HTML, laterFiles } from "../build/later-cards.ts";
 import { loadRenderer } from "../build/static-site.ts";
 import { initDirectory } from "../src/scripts/directory-dom.ts";
 import { WAIT_MS } from "../src/scripts/later-cards.ts";
+import { initListing } from "../src/scripts/listing-dom.ts";
 import { CATALOGUE } from "./fixtures.ts";
 import { largeDrawings, largeList } from "./large.ts";
 
@@ -112,6 +113,20 @@ const said = () => {
 };
 
 describe("the later cards of a large list", () => {
+  it("passes a later card’s pick to a table mounted after the cards arrive", async () => {
+    net.held.add("data");
+    start();
+    await settle();
+    pill("Nylon").click();
+    net.release();
+    await settle();
+    initListing(document);
+    const row = one("tr[data-model=synthetic-pack-22]");
+    expect(row.textContent).toContain("1 of 2 versions");
+    expect(row.children[3]?.textContent).toContain("920");
+    expect(row.children[3]?.textContent).not.toContain("925");
+  });
+
   it("join the same list in its order once the first card's drawings are in, with no word to the reader", async () => {
     let drawn = () => {};
     HTMLImageElement.prototype.decode = () => new Promise<void>((resolve) => (drawn = resolve));
@@ -273,3 +288,47 @@ describe("when the later cards cannot be had", () => {
     expect(button("Try again")).toBeUndefined();
   });
 });
+
+it("restores a pending range on Back and keeps previews across numbered pages until a filter changes", async () => {
+  const { render } = await loadRenderer(`${resolve(import.meta.dirname, "..")}/`);
+  const models = largeList(32);
+  const light = models[21]?.builds[0];
+  if (!light) throw Error("Missing later version");
+  light.capacityLitres = 50;
+  const page = { kind: "backpacks" as const, models, drawings: {}, references: CATALOGUE.references };
+  const later = laterFiles(render(page));
+  const previous = files;
+  files = later.files;
+  try {
+    net.held.add("data");
+    history.replaceState(null, "", "/backpacks?volume=0-50");
+    document.body.innerHTML = render({ ...page, later: { build: later.build, after: CARDS_IN_HTML } });
+    initDirectory(document);
+    await settle();
+    one("[data-facets-open]").click();
+    const to = one<HTMLInputElement>("#volume-to");
+    to.value = "24";
+    to.dispatchEvent(new Event("change"));
+    expect(status()).toBe("Filtering…");
+    history.replaceState(null, "", "/backpacks/page/2?volume=0-40");
+    window.dispatchEvent(new PopStateEvent("popstate"));
+    net.release();
+    await settle();
+    expect(to.value).toBe("40");
+    expect(shown()).toEqual(numbers(21, 32));
+    expect(one<HTMLInputElement>("#bag-synthetic-pack-22 .bsw input:checked").value).toBe("2");
+    const heavy = one<HTMLInputElement>('#bag-synthetic-pack-25 .bsw input[value="2"]');
+    heavy.click();
+    one("[data-pages] a").click();
+    expect(shown()).toEqual(numbers(1, 20));
+    one("[data-pages] a:nth-of-type(2)").click();
+    expect(heavy.checked).toBe(true);
+    to.value = "50";
+    to.dispatchEvent(new Event("change"));
+    one("[data-pages] a:nth-of-type(2)").click();
+    expect(heavy.checked).toBe(false);
+    expect(one<HTMLInputElement>("#bag-synthetic-pack-22 .bsw input:checked").value).toBe("1");
+  } finally {
+    files = previous;
+  }
+}, 30000);

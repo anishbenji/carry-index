@@ -19,6 +19,14 @@ describe("comparison marks among visible rows", () => {
     expect(comparisonExtrema([row(), row(800, "CAD")]).price).toBeUndefined();
   });
 
+  it("explains different pounds when every visible bag has the same weight, without marking a winner", () => {
+    const rows: ComparisonRow[] = [row(600), [[[600, 1.33, "1.33 lb"]], [30, 30], []]];
+    const extrema = comparisonExtrema(rows);
+    for (const [weights] of rows) {
+      expect(weightFigures(weights, extrema).imperial).toMatchObject([{ marks: [], decidingGrams: [600] }]);
+    }
+  });
+
   it("uses all versions of a remaining row and keeps both marks on a shared imperial figure", () => {
     const rows: [ComparisonRow] = [
       [
