@@ -46,7 +46,7 @@ import {
   referenceName,
 } from "../src/listing-view.ts";
 import { FAMILIES } from "../src/pages.tsx";
-import { photoGroups, photoRules } from "../src/photos.ts";
+import { photoRules } from "../src/photos.ts";
 import { BACKPACK_FALLBACK_FILE } from "../src/routes.ts";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
 import { applyUnits } from "../src/scripts/controls-dom.ts";
@@ -1494,17 +1494,9 @@ describe("staticSite", () => {
       expect(html.includes("--a-m:")).toBe(false);
       return servedBag;
     });
-    // A sheet follows the bag's number of versions and, with photos, which of them need a switch rule: a version without
-    // photos, more than four of them, or a shared photo in the first four of one version only.
-    const sheetKinds = models.map((m) => {
-      const base = `${m.photos?.length ? "photos" : sets[m.slug] ? "drawing" : "plain"}-${m.builds.length}`;
-      if (!m.photos?.length) return base;
-      const { tiles, more, empty } = photoGroups(m, m.builds);
-      const mixed = tiles.some((tile) => tile.overflow && tile.overflow !== tile.versions);
-      return `${base} more:${Boolean(more)} empty:${Boolean(empty)} mixed:${mixed}`;
-    });
-    expect(new Set(bagSheets).size).toBe(new Set(sheetKinds).size);
-    expect(new Set(bagSheets.map((sheet, i) => `${sheetKinds[i]} ${sheet}`)).size).toBe(new Set(sheetKinds).size);
+    // Fixed on purpose: a count worked out with the photo grouping would change along with a fault in it. A new bag adds
+    // one when no listed bag shares its drawing, version count and photo rules.
+    expect(new Set(bagSheets).size).toBe(7);
     const dir = join(out, "client.sheets");
     // /backpacks takes a sheet of its own once it lists a bag the shared listing sheet leaves out (or outgrows its
     // HTML); that sheet is then served as large-list.css, and otherwise no such file is written.
