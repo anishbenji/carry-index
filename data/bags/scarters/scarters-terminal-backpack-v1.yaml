@@ -175,7 +175,7 @@ claims:
     status: approved
   - id: scarters-terminal-backpack-v1-short-trips
     kind: pro
-    text: Holds enough for one person on a two or three day trip.
+    text: Holds enough for one person packing light for 2 or 3 days.
     voice: reviewers
     support: one review
     scope: design
@@ -208,7 +208,7 @@ claims:
     status: approved
   - id: scarters-terminal-backpack-v1-bottle
     kind: con
-    text: A bottle can fall out of the side pocket unless you zip it up.
+    text: A bottle can bounce out of the side pocket while cycling if the pocket is open.
     voice: reviewers
     support: one review
     scope: design
