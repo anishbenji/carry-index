@@ -173,3 +173,66 @@ claims:
       - source: unbox-queen-video-scarters-terminal
         about: same build; at 3:08 shows the cable inside and the USB port at the side; in Hindi; affiliate links
     status: approved
+  - id: scarters-terminal-backpack-v1-short-trips
+    kind: pro
+    text: Holds enough for one person on a two or three day trip.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - psych0hans-video-scarters-terminal
+    observed_on:
+      - scarters-terminal-backpack-v1-nylon-1680d
+    source_notes:
+      - source: psych0hans-video-scarters-terminal
+        about: same build; at 3:53 describes packing a few T-shirts, jeans and night clothes; does not say how the bag was obtained
+    status: approved
+  - id: scarters-terminal-backpack-v1-well-made
+    kind: pro
+    text: Feels well made.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - psych0hans-video-scarters-terminal
+      - unbox-queen-video-scarters-terminal
+    observed_on:
+      - scarters-terminal-backpack-v1-nylon-1680d
+    source_notes:
+      - source: psych0hans-video-scarters-terminal
+        about: same build; at 3:41 says they are very happy with the quality, after a few weeks of use
+      - source: unbox-queen-video-scarters-terminal
+        about: same build; at 2:31 praises the lining, nylon and zips on first look; in Hindi; affiliate links
+    status: approved
+  - id: scarters-terminal-backpack-v1-bottle
+    kind: con
+    text: A bottle can fall out of the side pocket unless you zip it up.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - psych0hans-video-scarters-terminal
+    observed_on:
+      - scarters-terminal-backpack-v1-nylon-1680d
+    source_notes:
+      - source: psych0hans-video-scarters-terminal
+        about: same build; at 1:41 says a bottle fell out while cycling and has stayed put since they began zipping the pocket
+    status: approved
+  - id: scarters-terminal-backpack-v1-folds
+    kind: con
+    text: Can fold down onto itself when you set it down.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - psych0hans-video-scarters-terminal
+    observed_on:
+      - scarters-terminal-backpack-v1-nylon-1680d
+    source_notes:
+      - source: psych0hans-video-scarters-terminal
+        about: same build; at 0:41 names this as the one thing they dislike
+    status: approved
