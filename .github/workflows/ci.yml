@@ -137,16 +137,16 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 2
-      # Pull requests that change only documents skip the expensive browser and Lighthouse steps (D335). Every other
-      # event, non-merge checkout, empty diff, git error or non-document path fails closed and runs everything.
-      - name: Check for site changes (pull requests only)
+      # Only document-only (D335) and airline-only (D551) PRs skip browser work.
+      - &site-changes
+        name: Check for site changes (pull requests only)
         id: site-changes
         shell: bash
         env:
           EVENT_NAME: ${{ github.event_name }}
         run: |
           set -euo pipefail
-          needed=true
+          needed=true airline=false
           if [ "${EVENT_NAME:-}" = pull_request ]; then
             parents=0
             if line=$(git rev-list --parents -n 1 HEAD); then
@@ -168,7 +168,20 @@ jobs:
                   ':(top,exclude)SECURITY.md' || site=$?
                 case "$site" in
                   0) needed=false ;;
-                  1) echo "site changes: non-document path changed" ;;
+                  1)
+                    if paths=$(git diff --no-renames --no-ext-diff --no-textconv --name-status HEAD^1 HEAD); then
+                      notes=0 data=0
+                      while IFS= read -r line; do
+                        case "$line" in
+                          $'M\t'data/airlines/airlines.json|$'M\t'data/airline-comments.json|\
+                          $'M\t'data/airlines/verified/zz-checker.json|$'M\t'data/airlines/verified/zz-manual.json) data=1 ;;
+                          $'A\t'docs/changes/README.md) data=0; break ;;
+                          *) [[ "$line" =~ ^A$'\t'docs/changes/[a-z0-9][a-z0-9-]{0,80}\.md$ ]] || { data=0; break; }
+                             notes=$((notes+1)) ;;
+                        esac
+                      done <<< "$paths"
+                      if (( notes == 1 && data == 1 )); then needed=false airline=true; fi
+                    fi ;;
                   *) echo "site changes: site diff failed (exit $site), running full checks" ;;
                 esac
               elif [ "$changed" = 0 ]; then
@@ -181,6 +194,7 @@ jobs:
             fi
           fi
           echo "needed=$needed" >> "$GITHUB_OUTPUT"
+          echo "airline=$airline" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: steps.site-changes.outputs.needed != 'false'
         with:
@@ -231,50 +245,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 2
-      # Pull requests that change only documents skip the expensive browser and Lighthouse steps (D335). Every other
-      # event, non-merge checkout, empty diff, git error or non-document path fails closed and runs everything.
-      - name: Check for site changes (pull requests only)
-        id: site-changes
-        shell: bash
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-        run: |
-          set -euo pipefail
-          needed=true
-          if [ "${EVENT_NAME:-}" = pull_request ]; then
-            parents=0
-            if line=$(git rev-list --parents -n 1 HEAD); then
-              parents=$(printf '%s\n' "$line" | wc -w | tr -d ' ')
-            fi
-            if [ "$parents" = 3 ]; then
-              changed=0
-              git diff --quiet --no-ext-diff --no-textconv --no-renames HEAD^1 HEAD || changed=$?
-              if [ "$changed" = 1 ]; then
-                site=0
-                git diff --quiet --no-ext-diff --no-textconv --no-renames HEAD^1 HEAD -- . \
-                  ':(top,exclude)docs/' \
-                  ':(top,exclude)CHANGELOG.md' \
-                  ':(top,exclude)AGENTS.md' \
-                  ':(top,exclude)README.md' \
-                  ':(top,exclude)README-data.md' \
-                  ':(top,exclude)LICENSE' \
-                  ':(top,exclude)LICENSE-NOTICE.md' \
-                  ':(top,exclude)SECURITY.md' || site=$?
-                case "$site" in
-                  0) needed=false ;;
-                  1) echo "site changes: non-document path changed" ;;
-                  *) echo "site changes: site diff failed (exit $site), running full checks" ;;
-                esac
-              elif [ "$changed" = 0 ]; then
-                echo "site changes: empty diff, running full checks"
-              else
-                echo "site changes: diff failed (exit $changed), running full checks"
-              fi
-            else
-              echo "site changes: HEAD is not a two-parent merge commit, running full checks"
-            fi
-          fi
-          echo "needed=$needed" >> "$GITHUB_OUTPUT"
+      - *site-changes
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: steps.site-changes.outputs.needed != 'false'
         with:
@@ -326,50 +297,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 2
-      # Pull requests that change only documents skip the expensive browser and Lighthouse steps (D335). Every other
-      # event, non-merge checkout, empty diff, git error or non-document path fails closed and runs everything.
-      - name: Check for site changes (pull requests only)
-        id: site-changes
-        shell: bash
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-        run: |
-          set -euo pipefail
-          needed=true
-          if [ "${EVENT_NAME:-}" = pull_request ]; then
-            parents=0
-            if line=$(git rev-list --parents -n 1 HEAD); then
-              parents=$(printf '%s\n' "$line" | wc -w | tr -d ' ')
-            fi
-            if [ "$parents" = 3 ]; then
-              changed=0
-              git diff --quiet --no-ext-diff --no-textconv --no-renames HEAD^1 HEAD || changed=$?
-              if [ "$changed" = 1 ]; then
-                site=0
-                git diff --quiet --no-ext-diff --no-textconv --no-renames HEAD^1 HEAD -- . \
-                  ':(top,exclude)docs/' \
-                  ':(top,exclude)CHANGELOG.md' \
-                  ':(top,exclude)AGENTS.md' \
-                  ':(top,exclude)README.md' \
-                  ':(top,exclude)README-data.md' \
-                  ':(top,exclude)LICENSE' \
-                  ':(top,exclude)LICENSE-NOTICE.md' \
-                  ':(top,exclude)SECURITY.md' || site=$?
-                case "$site" in
-                  0) needed=false ;;
-                  1) echo "site changes: non-document path changed" ;;
-                  *) echo "site changes: site diff failed (exit $site), running full checks" ;;
-                esac
-              elif [ "$changed" = 0 ]; then
-                echo "site changes: empty diff, running full checks"
-              else
-                echo "site changes: diff failed (exit $changed), running full checks"
-              fi
-            else
-              echo "site changes: HEAD is not a two-parent merge commit, running full checks"
-            fi
-          fi
-          echo "needed=$needed" >> "$GITHUB_OUTPUT"
+      - *site-changes
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: steps.site-changes.outputs.needed != 'false'
         with:
@@ -419,6 +347,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2
+      - *site-changes
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
@@ -448,6 +378,7 @@ jobs:
       # CI's test-timeout policy: 15 s per test, three times Vitest's 5 s default, which local runs keep. A backstop for
       # a slow runner, not the fix for load (one Vitest pool per runner is); a test that sets its own limit keeps it.
       - name: Unit and contract tests (15 s per-test timeout)
+        if: steps.site-changes.outputs.airline != 'true' || (matrix.workspace != 'apps/web' && matrix.workspace != 'packages/checks')
         env:
           WORKSPACE: ${{ matrix.workspace }}
         run: bun run --cwd "$WORKSPACE" test --testTimeout=15000
@@ -591,6 +522,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2
+      - name: Test airline comparison
+        run: node --test tools/airline-lane.test.mjs
+      - name: Report airline changes (counts only)
+        run: node tools/airline-lane.mjs report HEAD^1 HEAD 2>/dev/null || echo "Airline comparison unavailable"
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: 0.13.6

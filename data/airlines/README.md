@@ -53,3 +53,34 @@ carries `cku` for the shared weight `ckg`. Records without them have none: the p
   takes the latest reading from any file that still fits the figures on file, and leaves it out (with a message) if
   the figures have changed since it was read
 - Fill from stored quotes: `node tools/airline-checker/units.mjs` (see that folder's README)
+
+## Weekly updates (D551)
+
+Weekly or after an announcement, fetch origin and start a clean worktree at origin/main.
+Run `bun tools/airline-lane.mjs prepare ~/code/the-carry-index` there after the daily check.
+Repeat with `--write` to take routine rows after the local seed rebuild agrees. Add one change note.
+The comparison keeps limits and reviewed comments fixed. The checker sees a short excerpt and can miss
+fare or route changes elsewhere on the page.
+
+Read each held and pending page. Send the owner old and new limits or scope with the source link,
+and group wording-only changes for one decision. Without approval keep the old rows and dates.
+
+### Clearing a held or pending airline
+
+1. Record the owner's yes in the decision log. For a first verification, check both bags and the
+   combined weight before asking. A first date makes the limits count towards fit.
+2. In the **main checkout**, run `cd ~/code/the-carry-index/tools/airline-checker` and then
+   `node apply.mjs accept "Airline name" src="https://example.com/bags" quote="Exact airline wording"`.
+   Substitute the real name, airline URL and quote. For wording alone, leave the figures out.
+   For changed limits append the approved overrides, for example `co=55x40x20 cokg=7`
+   (see the [checker keys](../../tools/airline-checker/README.md)). This records a manual decision,
+   clears any pending entry and rebuilds the local rows. A held airline needs no pending entry.
+3. In a separate clean worktree at fresh origin/main, replace or add only that airline's entries from
+   the main checkout in `verified/zz-manual.json` and, if changed, `verified/zz-checker.json` by
+   `name`. Copy its rebuilt row into `airlines.json` by `n`. Never copy the whole batch.
+4. Check the matching `airline` in `data/airline-comments.json` against the approved rules.
+   Run `bun run build`. If it reports a stale digest, put the reported hash in that airline's
+   `evidence` and rerun until the build passes.
+5. Add one change note and open a separate approval PR with a line like `D552: Airline name`
+   per approved airline. Check each decision against the log. Once merged, rerun preparation
+   from fresh origin/main to confirm the airline has cleared.
