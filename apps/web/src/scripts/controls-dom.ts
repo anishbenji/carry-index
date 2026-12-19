@@ -96,16 +96,15 @@ export function sayBuild(input: HTMLInputElement): void {
   const card = input.closest(".card");
   const status = card?.querySelector("[data-bsw-status]");
   if (!card || !status) return;
-  const active = (sel: string) =>
-    [...card.querySelectorAll(sel)].find((el) => !el.closest(`[data-bp]:not([data-bp~="${input.value}"])`));
+  const pane = (sel: string) => card.querySelector(`${sel}[data-bp="${input.value}"]`);
   const figure = (el: Element | null | undefined): string | undefined => {
     const value = el?.textContent?.trim();
     if (!value) return undefined;
     return el?.parentElement?.querySelector(".unv") ? `${value} unverified` : value;
   };
   const name = input.closest("label")?.textContent?.trim();
-  const weight = figure(active('.bp [data-unit="g"]'));
-  const price = figure(active(".buy .price"));
+  const weight = figure(pane(".bp")?.querySelector('[data-unit="g"]'));
+  const price = figure(pane(".buy")?.querySelector(".price"));
   const parts: string[] = [];
   if (name && weight) parts.push(`${name} weighs ${weight}.`);
   else if (name) parts.push(`${name}.`);

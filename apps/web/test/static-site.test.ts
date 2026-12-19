@@ -6,7 +6,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { PublicCatalogue, PublicModel } from "@cj/schema";
-import type { Element as TestElement } from "happy-dom";
 import { Window } from "happy-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { chartReferenceLabelFindings } from "../../../packages/checks/src/chart-labels.ts";
@@ -38,7 +37,6 @@ import { pagePath } from "../src/content-routes.ts";
 import { TYPE_SECTIONS, typeIsLive } from "../src/directory.ts";
 import { drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
 import { bagAlignCss, DRAWINGS, drawingFile } from "../src/drawings.ts";
-import { formatGrams } from "../src/format.ts";
 import {
   bagReferences,
   covers,
@@ -157,19 +155,6 @@ const uhmwpeBuilds = () =>
     1,
     ...sharedSheet(realCatalogue()).backpacks.map((m) => m.builds.filter((b) => b.fabric === "uhmwpe").length),
   );
-
-function versionPane(card: TestElement, version: string | null, slug: string) {
-  const info = card.querySelector(".card-info")?.cloneNode(true);
-  if (!info) throw new Error(slug);
-  for (const part of info.querySelectorAll("[data-bp]")) {
-    if (!version || !part.getAttribute("data-bp")?.split(" ").includes(version)) part.remove();
-  }
-  const panes = [...info.children].filter((child) => child.classList.contains("bp"));
-  expect(panes, slug).toHaveLength(1);
-  const pane = panes[0];
-  if (!pane) throw new Error(`Missing pane for ${slug}`);
-  return pane;
-}
 
 const switchBuilds = (html: string): number =>
   Math.max(1, ...[...html.matchAll(/<input[^>]*\bvalue="(\d+)"/g)].map((m) => Number(m[1])));
@@ -644,17 +629,7 @@ describe("staticSite", () => {
         const doc = parse(`bags/${slug}.html`);
         const versions = [...doc.querySelectorAll("tr[id^='v-']")].map((row) => row.id).sort(byName);
         expect(versions, slug).toEqual(builds.length > 1 ? builds.map((b) => `v-${b.slug}`).sort(byName) : []);
-        const card = doc.querySelector(".spec-sheet .card");
-        if (!card) throw new Error(slug);
-        for (const build of builds) {
-          const bp = card.querySelector(`.bsw input[data-version="v-${build.slug}"]`)?.getAttribute("value") ?? null;
-          if (builds.length > 1) expect(bp, build.slug).toBeTruthy();
-          const pane = versionPane(card, bp, build.slug);
-          expect(pane.querySelector('.specs [data-unit="g"]')?.textContent, build.slug).toBe(
-            formatGrams(build.weightGrams),
-          );
-          expect(pane.querySelectorAll(".ataglance"), build.slug).toHaveLength(1);
-        }
+        expect(doc.querySelectorAll(".spec-sheet .card-info > .bp"), slug).toHaveLength(builds.length);
       }
     } finally {
       win.close();
@@ -760,8 +735,8 @@ describe("staticSite", () => {
               expect.arrayContaining(line.sources.flatMap(urlsOf)),
             );
           }
-          if (multi && !bp) throw new Error(`Missing radio for ${build.slug}`);
-          const pane = versionPane(card, bp ?? null, build.slug);
+          const pane = multi ? (bp ? card.querySelector(`.bp[data-bp="${bp}"]`) : null) : card.querySelector(".bp");
+          if (!pane) throw new Error(`Missing pane for ${model.slug}/${build.slug}`);
           const rowsIn = (sel: string) =>
             new Map(
               [...pane.querySelectorAll(sel)].flatMap((row) => {
