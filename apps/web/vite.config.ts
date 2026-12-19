@@ -14,7 +14,9 @@ const repo = fileURLToPath(new URL("../../", import.meta.url).href);
 const viewerPath = `${app}src/viewer.css`;
 // Resolve the same minifier Vite uses in Bun's isolated dependency layout.
 const { transform } = createRequire(import.meta.resolve("vite"))("lightningcss");
-const viewerCss = transform({ filename: viewerPath, code: readFileSync(viewerPath), minify: true }).code.toString();
+const minify = (filename: string) =>
+  transform({ filename, code: readFileSync(filename), minify: true }).code.toString();
+const viewerCss = minify(viewerPath);
 const digest = createHash("sha256").update(viewerCss).digest();
 const viewerFile = `assets/viewer-${digest.toString("base64url").slice(0, 8)}.css`;
 
@@ -26,7 +28,7 @@ const viewerFile = `assets/viewer-${digest.toString("base64url").slice(0, 8)}.cs
  */
 export default defineConfig({
   define: {
-    __VIEWER_STYLE__: JSON.stringify({ url: `/${viewerFile}`, integrity: `sha256-${digest.toString("base64")}` }),
+    __VIEWER_DIGEST__: JSON.stringify(digest.toString("base64")),
   },
   css: {
     lightningcss: {
@@ -44,6 +46,7 @@ export default defineConfig({
     moduleGraph({ repoRoot: repo }),
     staticSite({
       root: app,
+      fitCss: { summary: minify(`${app}src/fit.css`), rules: minify(`${app}src/airlines.css`) },
       ...siteInputs(repo),
       sharing: `${app}build/sharing`,
       headers: `${app}public/_headers`,

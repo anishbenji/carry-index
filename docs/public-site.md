@@ -527,16 +527,16 @@ build makes its pages from a fresh export:
   runner loads outside the graph (a specifier built at run time, or a `data:` URL) fails the build unless
   `isBuiltin` from `node:module` accepts it as a Node built-in.
 - The plugin takes the processed CSS out of the bundle, inlines it into every page, keeps only the allow-listed hashed
-  script chunks (`controls`, `bag-controls`, `listing-controls`, `listing` and `bags`, checking their edge-compressed sizes
+  script chunks (`controls`, `bag-controls`, `home-controls`, `listing-controls`, `airlines`, `listing` and `bags`, checking their edge-compressed sizes
   against ADR-0017's 8 KB content and 15 KB listing budgets; `controlsChunkProblem` refuses a `controls` or
   `bag-controls` chunk that imports another chunk or holds the listing's code, return-to-bag state or Vite's preload
   helper), and emits the pages, `_redirects` and `_headers` through the bundle, so the graph report
   lists each with its SHA-256. Any unexpected chunk with code fails the build.
 - `build/site.ts` hashes every inline `<script>` and `<style>` of every page, fails unless all pages share one set,
-  and writes `_headers` from `public/_headers` with the CSP line replaced. It supports three inline boot snippets
+  and writes `_headers` from `public/_headers` with the CSP line replaced. It supports four inline boot snippets
   (each under 1 KB, `src/scripts/boot.ts`, each allowed by its SHA-256 hash: `controls` on non-unit pages,
-  `bag-controls` on bag pages and `/bags`, and `listing-controls` on the listing) that load their hashed same-origin
-  module script after the first paint (`script-src 'self' 'sha256-…' 'sha256-…' 'sha256-…'`; no page names the module
+  `bag-controls` on bag pages and `/bags`, `home-controls` on home, and `listing-controls` on the listing) that load their hashed same-origin
+  module script after the first paint (`script-src 'self'` and one `'sha256-…'` per snippet; no page names the module
   in its markup, ADR-0051; the build fails unless each snippet loads the module it is given), and fails if the
   stylesheet is over the 10 KB whole-site CSS budget at Cloudflare's edge compression levels.
 
@@ -580,10 +580,11 @@ contract shared with the v29 page templates:
   When there is no saved unit choice, the controls apply the time-zone default after first paint.
   `build/site.ts` gives it to pages with only footer units (`usesUnits` finds no `data-unit` span, `.u-m` or `.u-i`
   text, or units control). This includes the fabric pages, glossary, Learn, About, Sources and 404. The footer
-  snippet loads `controls`. Home, the bag directory and bag pages use the full snippet with `bag-controls`,
+  snippet loads `controls`. The bag directory and bag pages use the full snippet with `bag-controls`,
+  home uses its own full snippet with `home-controls`,
   and the listing uses the full snippet with `listing-controls` via `hasListingSurface`. The CSP lists a hash
-  for each of the three snippets.
-- **Controls scripts (three self-contained entries from `apps/web/src/scripts/controls-dom.ts`, zero shared chunks)**:
+  for each of the four snippets.
+- **Controls scripts (four self-contained entries from `apps/web/src/scripts/controls-dom.ts`, zero shared chunks)**:
   - `controls.ts` → `assets/controls-<hash8>.js` (fabric notes, glossary, about, sources, 404): runs
     `initThemeControls` — reveals `[data-controls="prefs"]`, wires theme switching (`[data-theme-cycle]`,
     `[data-theme-set]`, `[data-theme-select]`), holds `:root.theme-switching` for two animation frames on theme change,
@@ -593,6 +594,8 @@ contract shared with the v29 page templates:
     switching, units switching (`[data-units-set]`, `[data-units-select]`, `pageshow` bfcache sync), build-switch
     announcements (`[data-bsw-status]`), scroll-box tab stops, and `<template>` activation for `/bags`'s directory
     script. Carries no fabric-note nav, no return-to-bag state and no listing code.
+  - `controls-home.ts` → `assets/home-controls-<hash8>.js` (home): theme and units switching, with no gallery, photo
+    viewer or airline fit code.
   - `controls-listing.ts` → `assets/listing-controls-<hash8>.js` (the listing): runs `initListingControls` — bag-page
     controls plus return-to-your-bag scroll restoration (`keepPlace`) and the first-interaction loader that dynamically
     imports the listing island.
@@ -754,12 +757,12 @@ the gutter keeps focus rings inside the paint containment, and `overflow: hidden
 containment can place a line of text one device pixel higher or lower than before where the section's top falls
 between pixels.
 
-The policy (the three boot snippets' hashes, the hashed same-origin scripts by `'self'`, the hash of every stylesheet pages are given,
+The policy (the four boot snippets' hashes, the hashed same-origin scripts by `'self'`, the hash of every stylesheet pages are given,
 same-origin fonts for the one font file, and Trusted Types with no policy). The unused-hash rule covers the scripts
-too: the build fails unless each of the three snippets is carried by some page.
+too: the build fails unless each of the four snippets is carried by some page.
 
 ```
-default-src 'none'; script-src 'self' 'sha256-…' 'sha256-…'; style-src 'sha256-…' 'sha256-…' 'sha256-…' 'sha256-…'; img-src 'self'; font-src 'self';
+default-src 'none'; script-src 'self' 'sha256-…' 'sha256-…' 'sha256-…' 'sha256-…'; style-src 'sha256-…' 'sha256-…' 'sha256-…' 'sha256-…'; img-src 'self'; font-src 'self';
 connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types 'none'
 ```
 
@@ -821,7 +824,7 @@ renders every page and fails on the noun, allowing only the verb phrases it list
   64,722 B on 4 Dec 2026, plus 15%, rounded up to 0.5 kB; confirmed when the drawing sets in progress are measured)
   and each fabric note figure under 2.4 kB. The root `package.json` `size-limit` rows keep what is not per page: the
   scripts (controls, the listing island, the directory island, and the listing's scripts together), the five CSS sheets (whole-site CSS under 10 KB) and the
-  font file (ADR-0050, at most 63 kB). The build refuses any script chunk other than `controls`, `bag-controls`, `listing-controls`, `listing` and `bags`
+  font file (ADR-0050, at most 63 kB). The build refuses any script chunk other than `controls`, `bag-controls`, `home-controls`, `listing-controls`, `airlines`, `listing` and `bags`
   (`apps/web/test/static-site.test.ts`) and checks the content (8 KB) and listing (15 KB) JavaScript budgets with the
   boot snippet counted. The root `size-limit-each-file` key (read by `packages/checks/src/edge.ts`) still holds each
   front and side view under 28.5 kB and each back and ¾ view under 65 kB, new measures pending the owner's decision
@@ -870,7 +873,7 @@ renders every page and fails on the noun, allowing only the verb phrases it list
   for desktop light, `@light` for desktop and phone light, `@desktop` for desktop light and dark, or `@phone-light`
   for phone light) approved with its reason and proof in `e2e/once.json`; axe tests always run in all four. The suite checks that every page loads with exactly the boot snippet and the controls module (added by the snippet after the page has loaded and rendered a frame: after the load event, and on Slow 4G after the first and the largest paint; with a sketch held back, before it arrives; on a hidden page, before it is shown), one `h1` and headings
   in order, with no console error or CSP violation; on Slow 4G (cold cache), nothing but the page, the font and the page's own images starts before the largest paint (ADR-0051, each list read from that markup alone: none on the listing, the bag's front and side sketches in its sketch figure, which it loads at once, then its lazy gallery photos and, where they show, its lazy back and ¾ sketches, and the figures in the ULTRA note's text), so any script, stylesheet, other image (an eager badge included) or file of another origin fails; the 404 status and page; the `/` redirect (302) and the trailing-slash redirects; the
-  security headers and a CSP of hashes and `'self'` only (`script-src` is `'self'` and the three boot snippets' hashes,
+  security headers and a CSP of hashes and `'self'` only (`script-src` is `'self'` and the four boot snippets' hashes,
   each page's inline script is allowed by one of them, and each is used), with Trusted Types required (a positive
   control shows a string written to `innerHTML` is refused and recorded as a violation); axe (WCAG 2.2 AA and best
   practices) on each template, with `content-visibility` turned off just before axe runs (axe measures boxes, and the

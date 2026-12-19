@@ -1,0 +1,165 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+import { gotoReady, watch } from "./ready.ts";
+
+const path = "/bags/ctactical-ct21-plus";
+for (const width of [320, 390, 1440]) {
+  test(`airline fit reserves its height and opens under the served CSP at ${width}`, async ({ page }) => {
+    const problems = await watch(page);
+    await page.setViewportSize({ width, height: 900 });
+    const gate = Promise.withResolvers<void>();
+    await page.route("**/assets/summary-*.json", async (route) => {
+      await gate.promise;
+      await route.continue();
+    });
+    const early: string[] = [];
+    page.on("request", (r) => {
+      if (/\/assets\/(rules-|airlines-)/.test(r.url())) early.push(r.url());
+    });
+    const response = await gotoReady(page, path);
+    expect(response?.headers()["content-security-policy"]).toBeTruthy();
+    const bars = page.locator(".af"),
+      summary = page.locator("#fit summary");
+    await summary.scrollIntoViewIfNeeded();
+    const top = () => summary.evaluate((e) => e.getBoundingClientRect().top + scrollY);
+    const before = await top();
+    gate.resolve();
+    await expect(bars.locator("canvas")).toHaveCount(4);
+    expect(await top()).toBe(before);
+    const axe = async () =>
+      expect((await new AxeBuilder({ page }).include(".af").include("#fit").analyze()).violations).toEqual([]);
+    await axe();
+    expect(early).toEqual([]);
+    const rules = page.waitForResponse(/\/assets\/rules-.*\.json$/);
+    await summary.press("Enter");
+    const { rows }: { rows: [string, string, string | null][] } = await (await rules).json();
+    const dated = rows.filter((r) => r[2]);
+    await expect(page.locator("#fit output")).toContainText(`10 of ${rows.length} airlines`);
+    await axe();
+    await page.getByRole("button", { name: "Show 10 more" }).click();
+    await expect(page.locator("#fit tbody tr")).toHaveCount(20);
+    await page.getByRole("button", { name: "Checked only" }).click();
+    await expect(page.locator("#fit output")).toContainText(`10 of ${dated.length} airlines`);
+    await page.locator("#fit").getByRole("button", { name: "Clear" }).click();
+    const search = page.getByRole("searchbox", { name: "Find an airline" });
+    // Below 16 px, iPhones zoom the page in on focus.
+    await expect(search).toHaveCSS("font-size", "16px");
+    const pending = rows.find((r) => !r[2]);
+    const airline = pending ?? dated[0];
+    if (!airline) throw new Error("Missing airline");
+    await search.fill("no-such-airline-123");
+    await expect(page.locator("#panel [aria-live=polite]").first()).toHaveText("No airlines match.");
+    await search.fill(airline[0]);
+    await search.press("Enter");
+    await expect(page.locator("#fit tbody th a")).toHaveText(airline[0]);
+    if (pending) await expect(page.locator("#fit tbody td b")).toHaveText(["Being checked", "Being checked"]);
+    expect(problems).toEqual([]);
+  });
+}
+
+test("the open airline list reads the latest version, theme and units after delayed rules", async ({ page }) => {
+  const problems = await watch(page);
+  const gate = Promise.withResolvers<void>();
+  await page.route("**/assets/rules-*.json", async (route) => {
+    await gate.promise;
+    await route.continue();
+  });
+  await gotoReady(page, path);
+  const requested = page.waitForRequest(/\/assets\/rules-/);
+  await page.locator("#fit summary").click();
+  await requested;
+  await page.locator(".bsw label").nth(1).click();
+  await page.locator('[data-units-set="imperial"]').click();
+  await page.locator("[data-theme-cycle]").click();
+  await page.locator("[data-theme-cycle]").click();
+  gate.resolve();
+  await expect(page.locator("#fit tbody tr")).toHaveCount(10);
+  await expect(page.locator("#fit tbody")).toContainText(" in");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.locator(".bsw input").nth(1)).toBeChecked();
+  await page.locator('[data-units-set="metric"]').click();
+  await expect(page.locator("#fit tbody")).toContainText(" cm");
+  expect(problems).toEqual([]);
+});
+
+for (const file of ["summary", "rules"]) {
+  test(`reopening retries a tampered ${file} file`, async ({ page }) => {
+    await page.route(
+      `**/assets/${file}-*.json`,
+      async (route) => {
+        const response = await route.fetch();
+        await route.fulfill({ response, body: `${await response.text()} ` });
+      },
+      { times: 1 },
+    );
+    await gotoReady(page, path);
+    const summary = page.locator("#fit summary");
+    await summary.scrollIntoViewIfNeeded();
+    if (file === "rules") await summary.click();
+    await expect(page.locator(file === "rules" ? "#panel" : ".af")).toContainText("Reopen to retry");
+    if (file === "rules") await summary.click();
+    await summary.click();
+    await expect(page.locator("#fit tbody tr")).toHaveCount(10);
+  });
+}
+
+test("first visit and saved choices work across home, bags and listings", async ({ browser }) => {
+  const page = await browser.newPage({ timezoneId: "America/New_York" });
+  try {
+    const requests: string[] = [];
+    page.on("request", (r) => requests.push(r.url()));
+    await gotoReady(page, "/");
+    const root = page.locator("html");
+    await expect(root).toHaveAttribute("data-units", "imperial");
+    await page.locator('[data-units-set="metric"]').click();
+    await page.locator("[data-theme-cycle]").click();
+    expect(requests.some((r) => /\/(bag-controls|airlines|rules|summary)-/.test(r))).toBe(false);
+    for (const route of [path, "/backpacks", "/"]) {
+      await gotoReady(page, route);
+      await expect(root).not.toHaveAttribute("data-units", "imperial");
+      await expect(root).toHaveAttribute("data-theme", "light");
+    }
+  } finally {
+    await page.close();
+  }
+});
+
+for (const event of ["restore", "theme"]) {
+  test(`30 rows, focus and scroll survive a ${event}`, async ({ page }) => {
+    await gotoReady(page, path);
+    await page.locator("#fit summary").click();
+    const more = page.getByRole("button", { name: "Show 10 more" });
+    await more.click();
+    await more.click();
+    const rows = page.locator("#fit tbody tr");
+    await expect(rows).toHaveCount(30);
+    const link = rows.last().locator("a");
+    await link.evaluate((el) => {
+      el.scrollIntoView({ block: "center", behavior: "instant" });
+      el.focus();
+    });
+    await expect(link).toBeFocused();
+    const y = await page.evaluate(() => scrollY);
+    await page.evaluate((event) => {
+      if (event === "restore") window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+      else document.querySelector<HTMLElement>("[data-theme-cycle]")?.click();
+    }, event);
+    await expect(rows).toHaveCount(30);
+    await expect(link).toBeFocused();
+    expect(await page.evaluate(() => scrollY)).toBe(y);
+  });
+}
+
+test("a delayed summary failure appears in the open airline list", async ({ page }) => {
+  const gate = Promise.withResolvers<void>();
+  await page.route("**/assets/summary-*.json", async (route) => {
+    await gate.promise;
+    await route.fulfill({ status: 404 });
+  });
+  await gotoReady(page, path);
+  await page.locator("#fit summary").click();
+  gate.resolve();
+  await expect(page.locator("#panel")).toHaveText("The airline list didn’t load. Reopen to retry.");
+  await expect(page.locator(".bands")).toBeHidden();
+  await expect(page.locator(".af")).toBeHidden();
+});

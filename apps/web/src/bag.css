@@ -249,3 +249,69 @@
     margin: 1rem auto;
   }
 }
+
+.af {
+  container-type: inline-size;
+  border-top: 1px solid var(--l);
+}
+.bands summary {
+  font:
+    600 0.8125rem / 44px Archivo,
+    sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+  padding: 0;
+  cursor: pointer;
+}
+#fit summary {
+  font-weight: 750;
+  color: var(--in);
+  padding: 1rem 0;
+  text-transform: none;
+  font-size: 0.94rem;
+  letter-spacing: 0;
+  cursor: pointer;
+}
+#fit summary::marker {
+  color: var(--a);
+}
+/* Reserve the same rows before and after the verified summary arrives, including wrapped legends.
+   A failed fetch replaces them with a single line. */
+@media (scripting: none) {
+  .bands {
+    display: none;
+  }
+}
+@media (scripting: enabled) {
+  .card-info {
+    container-type: inline-size;
+  }
+  .af:is(:empty, :has(canvas)) {
+    min-height: calc(var(--fit-height, 23.375rem) - 44px);
+  }
+  @container (min-width: 36rem) {
+    .af {
+      --fit-height: calc(13.75rem + 78px);
+    }
+  }
+  @container (max-width: 17rem) {
+    .af {
+      --fit-height: 28.125rem;
+    }
+  }
+  @container (max-width: 11rem) {
+    .af {
+      --fit-height: 33rem;
+    }
+  }
+  @container (max-width: 9rem) {
+    .af {
+      --fit-height: 41rem;
+    }
+  }
+}
+
+.af:not(:empty, :has(canvas)) + .bands,
+.af:not(:empty, :has(canvas)):has(~ #fit[open]) {
+  display: none;
+}
