@@ -2855,3 +2855,46 @@ ecopak-epx400-fabric:
   publisher: Challenge Sailcloth
   archived: null
   last_ok: '2026-12-16'
+evergoods-backpacks-sale:
+  url: https://evergoods.us/pages/backpacks-sale
+  kind: maker-page
+  publisher: Evergoods
+  archived: null
+  last_ok: '2026-12-16'
+evergoods-civic-travel-bag-26l-x-pac:
+  url: https://evergoods.us/products/civic-travel-bag-x-pac
+  kind: maker-page
+  publisher: Evergoods
+  archived: null
+  last_ok: '2026-12-16'
+evergoods-civic-travel-bag-26l-waxed-canvas:
+  url: https://evergoods.us/products/civic-travel-bag-waxed-canvas
+  kind: maker-page
+  publisher: Evergoods
+  archived: null
+  last_ok: '2026-12-16'
+ctb26-jordan-review:
+  url: https://www.youtube.com/watch?v=beM_ZWMf_A8
+  kind: video
+  publisher: YouTube
+  archived: null
+  last_ok: '2026-12-16'
+unseen-carry-ctb26:
+  url: https://www.unseencarry.com/listings/evergoods-civic-travel-bag-26l/
+  kind: review
+  publisher: Unseen Carry
+  published: '2026-10-05'
+  archived: null
+  last_ok: '2026-12-16'
+rushfaster-ctb26-x-pac:
+  url: https://rushfaster.com.au/products/evergoods-civic-travel-bag-26l-x-pac
+  kind: retailer
+  publisher: Rushfaster
+  archived: null
+  last_ok: '2026-12-16'
+evergoods-backpacks:
+  url: https://evergoods.us/pages/backpacks
+  kind: maker-page
+  publisher: EVERGOODS
+  archived: null
+  last_ok: '2026-12-16'

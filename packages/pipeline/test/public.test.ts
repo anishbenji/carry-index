@@ -2108,8 +2108,12 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   },
   "dsptch/dsptch-daypack": { versions: ["dsptch-daypack-x-pac-x10", "dsptch-daypack-x-pac-x50-tactical"] },
   "evergoods/evergoods-civic-travel-bag-26l": {
-    versions: ["civic-travel-bag-26l-ultra"],
-    comparison: "civic-travel-bag-26l",
+    versions: [
+      "civic-travel-bag-26l",
+      "civic-travel-bag-26l-ultra",
+      "civic-travel-bag-26l-waxed-canvas",
+      "civic-travel-bag-26l-x-pac",
+    ],
   },
   "matador/matador-18l-personal-item-travel-pack": {
     versions: ["matador-18l-personal-item-travel-pack-nylon-420d-recycled"],

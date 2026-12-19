@@ -123,13 +123,14 @@ model:
     - ctb26-pro-2
   sourcing: Based on owner reviews of the ULTRA version on Evergoods' site, owner reviews at Mukama and Rushfaster, reviews of the 420D nylon version from Nomads Nation and Pack Hacker, video reviews from Danny Packs and Ryan Bowman, and Evergoods' own pages.
   pitch:
-    text: Evergoods calls it the most advanced version of its travel backpack. The CTB26 layout in a lighter, waterproof ULTRA 200X shell with a white lining, as a limited edition.
+    text: A travel pack that opens like a suitcase, with a front pocket you can reach from the side.
     basis: ours
-    decided: '2026-12-03'
-    source: evergoods-civic-travel-bag-ultra
+    decided: '2026-12-19'
+    source: evergoods-civic-travel-bag-26l
 variants:
 - id: civic-travel-bag-26l-ultra
   name: CIVIC Travel Bag 26L - ULTRA
+  short_name: ULTRA
   page: evergoods-civic-travel-bag-ultra
   link:
     url: https://evergoods.us/products/civic-travel-bag-ultra
@@ -238,7 +239,14 @@ variants:
       source: evergoods-civic-travel-bag-ultra
       read: '2026-12-10'
       quote: 'Padded and suspended laptop compartment'
-    laptop_fits: null
+    laptop_fits:
+      value:
+        inches: 16
+        device: MacBook Pro
+      basis: page
+      source: evergoods-civic-travel-bag-ultra
+      read: '2026-12-19'
+      quote: 'Fits Macbook Pro 16".'
     zips:
     - words: '#10 and #8 YKK RCPU coated zippers'
       basis: page
@@ -283,8 +291,7 @@ variants:
       quote: Luggage pass-through sleeve
 - id: civic-travel-bag-26l
   name: CIVIC Travel Bag
-  short_name: nylon
-  record: comparison
+  short_name: Nylon
   page: evergoods-civic-travel-bag-26l
   link:
     url: https://evergoods.us/products/civic-travel-bag-26l
@@ -293,7 +300,8 @@ variants:
   fabric:
     shell:
     - nylon-420d-high-tenacity
-    shell_as_written: 420d High Tenacity Nylon
+    shell_as_written: 420d High Tenacity Nylon (Nylon 6 in Solution Dyed Black, Nylon 6,6 in OD Green and Fossil Brown)
+    lining: PU-coated 420d high-tenacity nylon
   volume_l: 26
   weight_g: 1587
   dims_cm:
@@ -307,6 +315,35 @@ variants:
     max_in: 16
     type: padded, suspended pocket
   checks:
+  - date: '2026-12-19'
+    source: evergoods-civic-travel-bag-26l
+    basis: page
+    method: Maker product page, shared features read for this version
+    fields: [laptop, opening]
+  - date: '2026-12-16'
+    source: unseen-carry-ctb26
+    basis: page
+    method: Dated 26L review
+    fields: [colourways]
+    note: On 5 October 2026, Unseen Carry reported $299 for the 26L in all three colours, corroborating the November maker check.
+  - date: '2026-12-16'
+    source: evergoods-civic-travel-bag-26l
+    basis: page
+    method: Maker product page
+    fields:
+      - name
+      - volume_l
+      - weight_g
+      - dims_cm
+      - fabric.shell
+      - fabric.lining
+      - colourways
+  - date: '2026-12-16'
+    source: ctb26-jordan-review
+    basis: page
+    method: 26L nylon review specifications
+    fields:
+      - made_in
   - date: '2026-11-13'
     source: evergoods-civic-travel-bag-26l
     basis: page
@@ -350,10 +387,348 @@ variants:
         - 11.5
         - 8
         from: maker
+  opening: Panel-load clamshell
   price:
     amount: 299
     currency: USD
     seller: evergoods
+  made_in: Vietnam
+  colourways:
+    - name: Solution Dyed Black
+    - name: OD Green
+    - name: Fossil Brown
+  card:
+    opens:
+      value: clamshell
+      words: Full clamshell opening
+      basis: page
+      source: evergoods-civic-travel-bag-26l
+      read: '2026-12-19'
+      quote: 'Full clamshell opening allows for easy packing when loading CTB.'
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: evergoods-civic-travel-bag-26l
+      read: '2026-12-19'
+      quote: 'external laptop compartment'
+    laptop_fits:
+      value:
+        inches: 16
+        device: MacBook Pro
+      basis: page
+      source: evergoods-civic-travel-bag-26l
+      read: '2026-12-19'
+      quote: 'Fits Macbook Pro 16".'
+    zips:
+    - words: 'YKK #10RC and #8RC with DWR finish'
+      basis: page
+      source: evergoods-civic-travel-bag-26l
+      read: '2026-12-19'
+      quote: 'YKK #10RC and #8RC with DWR finish'
+    max_load: null
+    hip_belt:
+      value: none
+      basis: ours
+      decided: '2026-12-19'
+      looked_at:
+        - evergoods-civic-travel-bag-26l
+    load_lifters: null
+    frame_sheet:
+      value: true
+      words: HDPE
+      basis: page
+      source: evergoods-civic-travel-bag-26l
+      read: '2026-12-19'
+      quote: 'Frame Sheet: HDPE'
+    bottle_pockets:
+      value:
+        count: 2
+        kind: stretch
+      words: stretch woven
+      basis: page
+      source: evergoods-civic-travel-bag-26l
+      read: '2026-12-19'
+      quote: 'Built from strong 4-way stretch woven, the two water bottle pockets expand for larger items'
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: evergoods-civic-travel-bag-26l
+      read: '2026-12-19'
+      quote: 'Luggage pass-through'
+- id: civic-travel-bag-26l-x-pac
+  name: CIVIC Travel Bag - X-Pac
+  short_name: X-Pac
+  page: evergoods-civic-travel-bag-26l-x-pac
+  link:
+    url: https://evergoods.us/products/civic-travel-bag-x-pac
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+      - x-pac-x42
+    shell_as_written: Black X-Pac X42
+    lining: Coyote brown PU-coated 420d high-tenacity nylon
+  volume_l: 26
+  weight_g: 1587
+  dims_cm:
+    h: 48.2
+    w: 29.2
+    d: 20.3
+  laptop:
+    max_in: 16
+    type: padded, suspended pocket
+  opening: Panel-load clamshell
+  price:
+    amount: 390
+    currency: USD
+    seller: evergoods
+  colourways:
+    - name: Black and Coyote Brown
+  made_in: Vietnam
+  checks:
+    - date: '2026-12-19'
+      source: evergoods-civic-travel-bag-26l-x-pac
+      basis: page
+      method: Maker product page, shared features read for this version
+      fields: [laptop, opening]
+    - date: '2026-12-16'
+      source: evergoods-civic-travel-bag-26l-x-pac
+      basis: page
+      method: Maker product page
+      fields:
+        - name
+        - volume_l
+        - weight_g
+        - dims_cm
+        - fabric.shell
+        - fabric.lining
+        - colourways
+    - date: '2026-12-16'
+      source: evergoods-backpacks-sale
+      basis: page
+      method: Maker product page
+      fields:
+        - price
+    - date: '2026-12-16'
+      source: rushfaster-ctb26-x-pac
+      basis: page
+      method: 26L X42 retailer specification
+      fields:
+        - made_in
+  units:
+    weight:
+      metric:
+        g: 1587
+        from: maker
+      imperial:
+        lb: 3.5
+        shown: 3 lb 8 oz
+        from: maker
+    dims:
+      metric:
+        cm:
+          - 48.2
+          - 29.2
+          - 20.3
+        from: maker
+      imperial:
+        in:
+          - 19
+          - 11.5
+          - 8
+        from: maker
+  card:
+    opens:
+      value: clamshell
+      words: Full clamshell opening
+      basis: page
+      source: evergoods-civic-travel-bag-26l-x-pac
+      read: '2026-12-19'
+      quote: 'Full clamshell opening allows for easy packing when loading CTB.'
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: evergoods-civic-travel-bag-26l-x-pac
+      read: '2026-12-19'
+      quote: 'Padded and suspended laptop pocket'
+    laptop_fits:
+      value:
+        inches: 16
+        device: MacBook Pro
+      basis: page
+      source: evergoods-civic-travel-bag-26l-x-pac
+      read: '2026-12-19'
+      quote: 'Fits Macbook Pro 16".'
+    zips:
+    - words: '#10 and #8 YKK Pu Coated RC Coil Sliders'
+      basis: page
+      source: evergoods-civic-travel-bag-26l-x-pac
+      read: '2026-12-19'
+      quote: '#10 and #8 YKK Pu Coated RC Coil Sliders'
+    max_load: null
+    hip_belt:
+      value: none
+      basis: ours
+      decided: '2026-12-19'
+      looked_at:
+        - evergoods-civic-travel-bag-26l-x-pac
+    load_lifters: null
+    frame_sheet:
+      value: true
+      words: HDPE
+      basis: page
+      source: evergoods-civic-travel-bag-26l-x-pac
+      read: '2026-12-19'
+      quote: 'Frame Sheet: HDPE'
+    bottle_pockets:
+      value:
+        count: 2
+        kind: stretch
+      words: stretch woven
+      basis: page
+      source: evergoods-civic-travel-bag-26l-x-pac
+      read: '2026-12-19'
+      quote: 'Built from strong 4-way stretch woven, the two side pockets expand for larger items'
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: evergoods-civic-travel-bag-26l-x-pac
+      read: '2026-12-19'
+      quote: 'Luggage pass-through sleeve'
+- id: civic-travel-bag-26l-waxed-canvas
+  name: CIVIC Travel Bag - Waxed Canvas
+  short_name: Waxed Canvas
+  page: evergoods-civic-travel-bag-26l-waxed-canvas
+  link:
+    url: https://evergoods.us/products/civic-travel-bag-waxed-canvas
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell: [canvas-p400-wax-c4x]
+    shell_as_written: Halley Stevensons P400 Wax C4X
+    lining: Standard gray PU-coated 420d high-tenacity nylon 6,6
+  volume_l: 26
+  weight_g: 1900
+  dims_cm:
+    h: 48.2
+    w: 29.2
+    d: 20.3
+  laptop:
+    max_in: 16
+    type: padded, suspended pocket
+  price:
+    amount: 389
+    currency: USD
+    seller: evergoods
+  colourways:
+    - name: Waxed Tan
+  checks:
+    - date: '2026-12-19'
+      source: evergoods-civic-travel-bag-26l-waxed-canvas
+      basis: page
+      method: Maker product page, its features and gallery read for this version
+      fields: [laptop, price]
+    - date: '2026-12-16'
+      source: evergoods-backpacks
+      basis: page
+      method: 26L Waxed Canvas catalogue entry
+      fields: [price]
+    - date: '2026-12-16'
+      source: evergoods-civic-travel-bag-26l-waxed-canvas
+      basis: page
+      method: Maker product page
+      fields:
+        - name
+        - fabric.shell
+        - fabric.lining
+        - volume_l
+        - weight_g
+        - dims_cm
+        - colourways
+  units:
+    weight:
+      metric:
+        g: 1900
+        from: maker
+      imperial:
+        lb: 4.19
+        shown: 4 lb 3 oz
+        from: maker
+    dims:
+      metric:
+        cm:
+          - 48.2
+          - 29.2
+          - 20.3
+        from: maker
+      imperial:
+        in:
+          - 19
+          - 11.5
+          - 8
+        from: maker
+  # Evergoods' page gives no country of manufacture for this version; its inner label says only designed and developed in Bozeman.
+  card:
+    opens:
+      value: clamshell
+      words: Full clamshell opening
+      basis: ours
+      decided: '2026-12-19'
+      looked_at:
+        - evergoods-civic-travel-bag-26l-waxed-canvas
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: evergoods-civic-travel-bag-26l-waxed-canvas
+      read: '2026-12-19'
+      quote: 'Padded and suspended laptop pocket'
+    laptop_fits:
+      value:
+        inches: 16
+        device: MacBook Pro
+      basis: page
+      source: evergoods-civic-travel-bag-26l-waxed-canvas
+      read: '2026-12-19'
+      quote: 'Fits Macbook Pro 16".'
+    zips:
+    - words: 'YKK #10RC and #8RC with Antique Brass finish'
+      basis: page
+      source: evergoods-civic-travel-bag-26l-waxed-canvas
+      read: '2026-12-19'
+      quote: 'YKK #10RC and #8RC with Antique Brass finish'
+    max_load: null
+    hip_belt:
+      value: none
+      basis: ours
+      decided: '2026-12-19'
+      looked_at:
+        - evergoods-civic-travel-bag-26l-waxed-canvas
+    load_lifters: null
+    frame_sheet:
+      value: true
+      words: HDPE
+      basis: page
+      source: evergoods-civic-travel-bag-26l-waxed-canvas
+      read: '2026-12-19'
+      quote: 'Frame Sheet: HDPE'
+    bottle_pockets:
+      value:
+        count: 2
+        kind: external
+      words: magnetic closure
+      basis: page
+      source: evergoods-civic-travel-bag-26l-waxed-canvas
+      read: '2026-12-19'
+      quote: "two side water bottle pockets kick out when in use, but keep closed and taught when empty"
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: evergoods-civic-travel-bag-26l-waxed-canvas
+      read: '2026-12-19'
+      quote: 'Luggage pass-through sleeve'
 features:
 - id: ctb26-feat-4
   text: 'Waterproof ULTRA 200X shell with #10 and #8 YKK RCPU coated zippers.'
@@ -397,6 +772,7 @@ claims:
     version: earlier version
     about: earlier CTB26 build, fabric not stated (reviews posted before the ULTRA build); verified-buyer reviews on a retailer's review page
   - source: mukama-evergoods-civic-travel-bag-26-l-ultra
+    version: ULTRA version
     about: same build; one verified customer review on a retailer's page
   replaces: ctb26-pro-1
   wording_note: 'One 420D owner, not a repeated line. Yoke, stash and security detail unsupported; second owner''s point split to -b. 17 Nov 2026: support widened with Pack Hacker, Rushfaster, Mukama, Danny Packs (research/reviews-2026-11-17/merged/ctb26.json points 0, 1); was ''one owner review''. Pack Hacker (420D nylon), a Rushfaster owner (earlier build) and a Mukama owner (ULTRA) all confirm lots of pockets and good organisation. Danny Packs (X-Pac build) says the front pocket adds space ''without eating into the main compartment''. Build label changed from ''From reviews of the 420D nylon build'' to ''Also from reviews of the 420D nylon, X-Pac and earlier builds'' to fit the wider sources. Reworded the same day from ''Plenty of pockets, with some left spare.'' to ''Plenty of well-organised pockets, none eating into each other or the main compartment.''. Anish asked on 17 Nov 2026 for his two pocket lines to be one. No single source states the whole line: Pack Hacker, a Rushfaster owner
@@ -418,6 +794,7 @@ claims:
   status: approved
   source_notes:
   - source: evergoods-civic-travel-bag-ultra
+    version: ULTRA version
     about: same build; an owner review on the ULTRA page, read 13 Nov 2026
   - source: nomads-nation-evergoods-ctb26-review
     version: 420D nylon version
@@ -462,6 +839,7 @@ claims:
     version: earlier version
     about: earlier CTB26 build, fabric not stated (reviews posted before the ULTRA build); verified-buyer reviews on a retailer's review page
   - source: mukama-evergoods-civic-travel-bag-26-l-ultra
+    version: ULTRA version
     about: same build; one verified customer review on a retailer's page
   - source: nomads-nation-evergoods-ctb26-review
     version: 420D nylon version
@@ -486,6 +864,7 @@ claims:
   status: approved
   source_notes:
   - source: evergoods-civic-travel-bag-ultra
+    version: ULTRA version
     about: this bag's own page
   evidence:
     status: supported
@@ -515,6 +894,7 @@ claims:
   status: held
   source_notes:
   - source: evergoods-civic-travel-bag-26l
+    version: 420D nylon version
     about: 420D nylon build, not ULTRA; maker specs plus owner reviews pooled across 20L/26L/35L (514 total, about 40 visible, dated 2026-07 to 2026-11); the owner reviews cited name the CTB26
   replaces: ctb26-pro-1
   wording_note: 'Split from pro-1: a different 420D owner says full pockets do not rob the others. 17 Nov 2026: merged into ctb26-pro-1 at Anish''s call and taken off the card as a separate line.'
@@ -533,6 +913,7 @@ claims:
   status: approved
   source_notes:
   - source: evergoods-civic-travel-bag-ultra
+    version: ULTRA version
     about: same build; an owner review on the ULTRA page, read 13 Nov 2026
   - source: nomads-nation-evergoods-ctb26-review
     version: 420D nylon version
@@ -556,6 +937,7 @@ claims:
   status: approved
   source_notes:
   - source: evergoods-civic-travel-bag-ultra
+    version: ULTRA version
     about: same build; maker specs plus 7 owner reviews dated 2026-09 to 2026-11
   - source: nomads-nation-evergoods-ctb26-review
     version: 420D nylon version
