@@ -43,7 +43,8 @@ import {
  *   under 500 ms, warning on one stall or fewer than two under 100 ms (`judgeLiveServerResponse`,
  *   docs/adr/amendments/0017-live-server-response-stalls.md).
  * - CLS 0 in the lab on every template.
- * - Total blocking time at 4x CPU: under 50 ms on content pages and on the listing.
+ * - Total blocking time at 4x CPU: under 50 ms on content pages and on the listing. The live check alone judges it on
+ *   the middle value of the three runs (docs/adr/amendments/0017-live-blocking-middle.md).
  * - LCP minus TTFB: under 100 ms on text-led pages, under 300 ms on image-led pages. The documents set LCP itself
  *   only as a field figure (p75 under 1.0 s), so the lab asserts this difference instead (see `readRun`).
  * - Requests before LCP: 2 or fewer on text-led pages (the page and the font) and 3 or fewer on image-led pages (the
@@ -556,6 +557,8 @@ interface Check {
   warnable?: (value: number) => boolean;
   /** Judges every run instead of the representative run: returns failures and warnings separately. */
   judgeRuns?: (runs: readonly RunMetrics[]) => LiveServerResponseVerdict;
+  /** Judges the middle value of the runs instead of the representative run's, with the same warn-or-fail outcome. */
+  judgeMiddle?: boolean;
 }
 
 const isTimeMs = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value) && value >= 0;
@@ -619,7 +622,7 @@ function allowedBeforeLcp(page: LighthousePage, run: RunMetrics, request: Reques
   return page.lead === "image" && request.url === run.lcpImage;
 }
 
-/** The checks for `page`, from the budgets in this file's header; `live` for the live check's server-response rule. */
+/** The checks for `page`, from the budgets in this file's header; `live` for the live check's own rules. */
 export function checksFor(page: LighthousePage, live = false): Check[] {
   const score = (metric: string, key: "accessibility" | "bestPractices" | "seo"): Check => ({
     metric,
@@ -655,6 +658,7 @@ export function checksFor(page: LighthousePage, live = false): Check[] {
       pass: (value) => value < 50,
       format: asMs,
       warnable: () => !page.listing,
+      judgeMiddle: live,
     },
     {
       metric: "LCP minus TTFB",
@@ -707,7 +711,8 @@ export function median(values: readonly number[]): number {
  * The index of the representative run, picked as Lighthouse CI 0.16 picks it (`computeRepresentativeRuns` in
  * `@lhci/utils`): the run nearest the median first contentful paint and the median time to interactive, by the sum
  * of the squared distances, and the earliest run of those equally near. Every check is judged on that one run, so a
- * page cannot pass on budgets that each pass in a different run.
+ * page cannot pass on budgets that each pass in a different run; the live check's server response and blocking time
+ * are the exceptions.
  */
 export function representativeRun(runs: readonly RunMetrics[]): number {
   const fcp = median(runs.map((run) => run.fcp));
@@ -724,8 +729,8 @@ export function representativeRun(runs: readonly RunMetrics[]): number {
 export interface EvaluateOptions {
   warnReason?: WarnReason | undefined;
   /**
-   * Server response judged on all three runs (`judgeLiveServerResponse`) instead of the representative one; the CLI
-   * sets it only from `liveServerResponseRuleApplies`.
+   * Server response judged on all three runs (`judgeLiveServerResponse`) and blocking time on their middle value,
+   * instead of on the representative run; the CLI sets it only from `liveServerResponseRuleApplies`.
    */
   live?: boolean;
   /** One run per page, judged on every budget but `SPEED_CHECK_METRICS`, which are printed and not judged. */
@@ -764,10 +769,9 @@ function evaluatePageDetailed(
   }
   const warnLabel = options?.warnReason !== undefined ? WARN_REASON_LABELS[options.warnReason] : undefined;
   const representative = representativeRun(runs);
-  const judged = `representative run ${representative + 1}`;
   const live = options?.live === true;
   const lines = [
-    `lighthouse: ${page.name} (${page.path}), ${page.lead}-led, ${live ? `server response judged on all ${runs.length} runs, every other budget` : "judged"} on run ${representative + 1} of ${runs.length}, the representative run (nearest the median first contentful paint and time to interactive)`,
+    `lighthouse: ${page.name} (${page.path}), ${page.lead}-led, ${live ? `server response judged on all ${runs.length} runs, total blocking time on the middle value, every other budget` : "judged"} on run ${representative + 1} of ${runs.length}, the representative run (nearest the median first contentful paint and time to interactive)`,
   ];
   const failures: string[] = [];
   const hardFailures: string[] = [];
@@ -775,7 +779,8 @@ function evaluatePageDetailed(
   const warnableFailed: Check[] = [];
   for (const check of checksFor(page, live)) {
     const values = runs.map(check.value);
-    const value = values[representative] as number;
+    const value = check.judgeMiddle ? median(values) : (values[representative] as number);
+    const judged = check.judgeMiddle ? `the middle of ${runs.length} runs` : `representative run ${representative + 1}`;
     const runsText = values.map(check.format).join(", ");
     if (oneRun && SPEED_CHECK_METRICS.has(check.metric)) {
       lines.push(
@@ -856,7 +861,8 @@ function evaluatePageDetailed(
 }
 
 /**
- * The result for one page: each check judged on its representative run, a line per check with every run's value,
+ * The result for one page: each check judged on its representative run (two differ in the live check, see
+ * `EvaluateOptions.live`), a line per check with every run's value,
  * the failures, and any warnings (for the two runner-sensitive speed budgets when `options.warnReason` is set, and for
  * slow live server responses).
  * `runs` must be in collection order (`runsByPage`): of two runs equally near the median, the earlier is the
@@ -1151,9 +1157,10 @@ export type LighthouseArgs =
 const LIVE_ORIGIN = "https://carryjournal.com";
 
 /**
- * Whether these arguments get the live server-response rule (docs/adr/amendments/0017-live-server-response-stalls.md): only
+ * Whether these arguments get the live server-response rule (docs/adr/amendments/0017-live-server-response-stalls.md)
+ * and the live blocking-time rule (docs/adr/amendments/0017-live-blocking-middle.md): only
  * `--warn-speed-budgets live` together with `--base-url` on the live site, as `deploy-public.yml`'s live check passes
- * them. Any other call, `--base-url` alone or another site included, keeps server response on the representative run.
+ * them. Any other call, `--base-url` alone or another site included, keeps both on the representative run.
  * The arguments are the boundary, not the runner: anyone who can run the check can also change it, and the workflow
  * files are the owner's.
  */
