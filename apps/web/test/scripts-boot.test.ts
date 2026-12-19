@@ -558,7 +558,7 @@ describe("bootScript(controlsSrc) and footerBootScript(controlsSrc): the control
   });
 
   it("supports distinct hashed controls entries per page family, each under 1 KB", () => {
-    const bag = "/assets/controls-bag-AbCd_9-z.js";
+    const bag = "/assets/bag-controls-AbCd_9-z.js";
     const listing = "/assets/listing-controls-AbCd_9-z.js";
     for (const path of [SRC, bag, listing]) {
       const snippet = bootScript(path);
@@ -678,7 +678,7 @@ it("polls only version fragments while parsing and stops when parsed or found", 
   vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => frames.push(cb));
   localStorage.setItem(UNITS_KEY, "metric");
   const run = () =>
-    new Function(bootScript("/assets/controls-bag-AbCd_9-z.js").replace("import(", "Promise.resolve("))();
+    new Function(bootScript("/assets/bag-controls-AbCd_9-z.js").replace("import(", "Promise.resolve("))();
   try {
     for (const hash of ["", "#about"]) {
       location.hash = hash;

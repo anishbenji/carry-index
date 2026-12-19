@@ -1,5 +1,5 @@
 /** The native dialog owns modal focus, system close requests and browser pinch zoom. */
-export function initViewer(doc: Document): void {
+export function initViewer(doc: Document, loadStyle?: () => Promise<void>): void {
   const allLinks = [...doc.querySelectorAll<HTMLAnchorElement>(".draw a[data-viewer], .media a[data-viewer]")];
   if (!allLinks.length || typeof HTMLDialogElement.prototype.showModal !== "function") return;
   /** The open viewer has a history entry, so Back closes it. It stays true until a close has left that entry. */
@@ -67,6 +67,7 @@ export function initViewer(doc: Document): void {
   const build = () => {
     dialog = make("dialog", doc.body);
     dialog.className = "viewer";
+    dialog.onkeydown = navigate;
     dialog.setAttribute("aria-label", `Drawings and photos: ${doc.querySelector("h1")?.textContent ?? "Bag"}`);
     const bar = make("div", dialog);
     const button = (text: string, name: string, run: () => void) => {
@@ -120,24 +121,29 @@ export function initViewer(doc: Document): void {
       clearTimeout(settle);
       if (pushed) history.back();
     };
-    dialog.onkeydown = (e) => {
-      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-      const index = { ArrowLeft: target - 1, ArrowRight: target + 1, Home: 0, End: links.length - 1 }[e.key];
-      if (index === undefined) return;
-      e.preventDefault();
-      show(index, e.key === "Home" || e.key === "End");
-    };
+  };
+  const currentVersion = () =>
+    doc.defaultView?.CSS.supports("selector(:has(*))")
+      ? (doc.querySelector<HTMLInputElement>(".bsw input:checked")?.value ?? "1")
+      : "all";
+  let loading = false;
+  const navigate = (e: KeyboardEvent) => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (loading && e.key === "Escape") target = -1;
+    const index = { ArrowLeft: target - 1, ArrowRight: target + 1, Home: 0, End: links.length - 1 }[e.key];
+    if (index === undefined || target < 0) return;
+    e.preventDefault();
+    if (!loading) show(index, e.key === "Home" || e.key === "End");
+    else if (index >= 0 && index < links.length) target = index;
   };
   for (const link of allLinks)
-    link.addEventListener("click", (e) => {
+    link.addEventListener("click", async (e) => {
       if (e.button !== 0 || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       e.preventDefault();
-      if (pushed) return;
+      if (pushed || loading) return;
       // Safari draws the keyboard outline on focus a script moves, even after a tap. Enter's click has no detail.
       root.toggleAttribute("data-tapped", e.detail > 0);
-      const version = doc.defaultView?.CSS.supports("selector(:has(*))")
-        ? (doc.querySelector<HTMLInputElement>(".bsw input:checked")?.value ?? "1")
-        : "all";
+      const version = currentVersion();
       if (dialog && version !== selection) {
         dialog.remove();
         dialog = undefined;
@@ -149,6 +155,24 @@ export function initViewer(doc: Document): void {
           version === "all" ||
           item.closest<HTMLElement>("li")?.dataset.pv?.split(" ").includes(version),
       );
+      target = links.indexOf(link);
+      if (loadStyle) {
+        // Keep quick arrow presses while the first open waits for CSS.
+        loading = true;
+        doc.addEventListener("keydown", navigate);
+        try {
+          await loadStyle();
+          loadStyle = undefined;
+        } catch {
+          window.location.assign(link.href);
+          return;
+        } finally {
+          doc.removeEventListener("keydown", navigate);
+          loading = false;
+        }
+        // The build switch may have hidden this photo during the fetch.
+        if (target < 0 || !visible(link) || version !== currentVersion()) return;
+      }
       if (!dialog) build();
       opener = link;
       opener.focus({ preventScroll: true });
@@ -157,6 +181,6 @@ export function initViewer(doc: Document): void {
       pushed = true;
       openedAt = window.scrollY;
       at = -1;
-      show(links.indexOf(link), true);
+      show(target, true);
     });
 }

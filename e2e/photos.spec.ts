@@ -863,7 +863,7 @@ test("version links select their native radio before delayed controls and fetch 
   const gate = new Promise<void>((resolve) => {
     release = resolve;
   });
-  await page.route("**/assets/controls-bag-*.js", async (route) => {
+  await page.route("**/assets/bag-controls-*.js", async (route) => {
     await gate;
     await route.continue();
   });
@@ -1052,3 +1052,47 @@ for (const extra of ["open", "packed"] as const) {
     });
   }
 }
+
+test("viewer waits for verified styles and follows the image link on a digest mismatch", async ({ page }) => {
+  let requests = 0;
+  await page.route("**/assets/viewer-*.css", async (route) => {
+    requests++;
+    await route.fulfill({ contentType: "text/css", body: ".viewer { display: none }" });
+  });
+  await gotoReady(page, "/bags/ula-dragonfly-30l");
+  expect(requests).toBe(0);
+  const link = page.locator(".photos a[data-viewer]:visible").first();
+  const href = await link.evaluate((a: HTMLAnchorElement) => a.href);
+  await link.click();
+  await expect(page).toHaveURL(href);
+  expect(requests).toBe(1);
+});
+
+test("viewer opens only after its first stylesheet request and reuses the sheet", async ({ page }) => {
+  const gate = Promise.withResolvers<void>();
+  const requested = Promise.withResolvers<void>();
+  let requests = 0;
+  await page.route("**/assets/viewer-*.css", async (route) => {
+    requests++;
+    requested.resolve();
+    await gate.promise;
+    await route.continue();
+  });
+  await gotoReady(page, "/bags/ula-dragonfly-30l");
+  const link = page.locator(".photos a[data-viewer]:visible").first();
+  const dialog = page.getByRole("dialog");
+  try {
+    expect(requests).toBe(0);
+    await link.click();
+    await requested.promise;
+    await expect(dialog).toHaveCount(0);
+  } finally {
+    gate.resolve();
+  }
+  await expect(dialog).toHaveCSS("display", "grid");
+  await page.keyboard.press("Escape");
+  await expect(link).toBeFocused();
+  await link.click();
+  await expect(dialog).toBeVisible();
+  expect(requests).toBe(1);
+});

@@ -131,7 +131,7 @@ function buildContentFixture(css: string, controlsAsset: string): string {
 
 function buildFixture(): FixtureServer {
   const css = builtCss();
-  const bagControlsAsset = findAsset("controls-bag");
+  const bagControlsAsset = findAsset("bag-controls");
   const listingControlsAsset = findAsset("listing-controls");
   const listingAsset = findAsset("listing");
   const listingHtml = buildListingFixture(css, listingControlsAsset);

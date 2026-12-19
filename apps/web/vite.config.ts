@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import solid from "@solidjs/vite-plugin";
 import { defineConfig } from "vite";
@@ -8,6 +10,11 @@ import { staticSite } from "./build/static-site.ts";
 const app = fileURLToPath(new URL(".", import.meta.url).href);
 const repo = fileURLToPath(new URL("../../", import.meta.url).href);
 
+const viewerPath = `${app}src/viewer.css`;
+const viewerCss = readFileSync(viewerPath, "utf8");
+const digest = createHash("sha256").update(viewerCss).digest();
+const viewerFile = `assets/viewer-${digest.toString("base64url").slice(0, 8)}.css`;
+
 /**
  * The static-first public site (ADR-0015). `vite build` builds the site stylesheet; `staticSite` runs the pipeline's
  * catalogue export (`packages/pipeline/src/cli/export.ts`, into `dist/client.catalogue.json`, removed once read) and renders every page with
@@ -15,6 +22,9 @@ const repo = fileURLToPath(new URL("../../", import.meta.url).href);
  * inline boot snippet, the hashed controls module (with the listing island it imports) and the directory's island, built from `src/scripts`.
  */
 export default defineConfig({
+  define: {
+    __VIEWER_STYLE__: JSON.stringify({ url: `/${viewerFile}`, integrity: `sha256-${digest.toString("base64")}` }),
+  },
   css: {
     lightningcss: {
       // Lightning CSS's light-dark() fallback (Features.LightDark, 1 << 20 in lightningcss 1.33): with it on, every
@@ -36,6 +46,16 @@ export default defineConfig({
       headers: `${app}public/_headers`,
       allowedScripts: ["controls", "listing", "bags"],
     }),
+    {
+      name: "cj-viewer-style",
+      enforce: "post",
+      buildStart() {
+        this.addWatchFile(viewerPath);
+      },
+      generateBundle() {
+        this.emitFile({ type: "asset", fileName: viewerFile, source: viewerCss });
+      },
+    },
   ],
   // packages/deploy (privacy-wall design v2) copies only allow-listed files from the build into the sealed artifact.
   // Loopback only: Vite 8.3.8 bundles a ws release open to a reply-flood DoS, and no fixed Vite 8 exists yet.

@@ -1,6 +1,9 @@
 import { initBagControls } from "./controls-dom.ts";
 import { initGallery } from "./gallery.ts";
+import { adoptStyle, verifiedText } from "./verified-asset.ts";
 import { initViewer } from "./viewer.ts";
+
+declare const __VIEWER_STYLE__: { url: string; integrity: string };
 
 /**
  * Entry point for bag pages: theme and unit switching, build switches and scroll-box tab stops.
@@ -9,7 +12,7 @@ import { initViewer } from "./viewer.ts";
 const init = () => {
   initBagControls(document);
   initGallery(document);
-  initViewer(document);
+  initViewer(document, async () => adoptStyle(document, await verifiedText(__VIEWER_STYLE__)));
 };
 
 if (typeof document !== "undefined") {

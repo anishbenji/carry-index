@@ -158,7 +158,7 @@ describe("the two boot snippets", () => {
   });
 
   it("gives the listing's own boot snippet to the page with a listing, and to no other", () => {
-    const src = "/assets/controls-bag-AbCdEf12.js";
+    const src = "/assets/bag-controls-AbCdEf12.js";
     const themeSrc = "/assets/controls-AbCdEf12.js";
     const listingSrc = "/assets/listing-controls-AbCdEf12.js";
     const listing = bootScript(listingSrc);
@@ -272,11 +272,11 @@ describe("the controls script every page loads", () => {
       /imports assets/,
     );
     expect(controlsChunkProblem({ code: "import(`./listing-AbCdEf12.js`)" })).toMatch(/import\(\)/);
-    expect(controlsChunkProblem({ code: 'sessionStorage.getItem("cj-island-reload")' }, "controls-bag")).toMatch(
+    expect(controlsChunkProblem({ code: 'sessionStorage.getItem("cj-island-reload")' }, "bag-controls")).toMatch(
       /listing island loader/,
     );
-    expect(controlsChunkProblem({ code: 'const p = "#place;";' }, "controls-bag")).toMatch(/return-to-bag/);
-    expect(controlsChunkProblem({ code: 'doc.querySelector(".sheet-nav")' }, "controls-bag")).toMatch(
+    expect(controlsChunkProblem({ code: 'const p = "#place;";' }, "bag-controls")).toMatch(/return-to-bag/);
+    expect(controlsChunkProblem({ code: 'doc.querySelector(".sheet-nav")' }, "bag-controls")).toMatch(
       /fabric-note nav/,
     );
     expect(controlsChunkProblem({ code: 'localStorage.getItem("cj-units")' }, "controls")).toMatch(/unit-switching/);

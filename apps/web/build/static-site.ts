@@ -174,7 +174,7 @@ interface ScriptChunk {
 const NOT_IN_CONTROLS = /\/src\/scripts\/(?:listing|listing-dom|sort-filter)\.ts(?:\?|$)|vite\/preload-helper/;
 
 /**
- * Why the build must stop over a non-listing controls chunk (`controls` on fabric/site pages, `controls-bag` on bag
+ * Why the build must stop over a non-listing controls chunk (`controls` on fabric/site pages, `bag-controls` on bag
  * pages), or undefined: it imports another chunk (the listing's, or any shared chunk that would add a request chain),
  * or holds the listing's code, return-to-bag state, or Vite's preload helper.
  */
@@ -189,7 +189,7 @@ export function controlsChunkProblem(chunk: ScriptChunk, name = "controls"): str
     ...(chunk.code.includes("cj-island-reload") ? ["holds the listing island loader"] : []),
     ...(chunk.code.includes("#place;") ? ["holds the listing's return-to-bag code"] : []),
     ...(name === "controls" && chunk.code.includes("cj-units") ? ["holds unit-switching code"] : []),
-    ...(name === "controls-bag" && chunk.code.includes(".sheet-nav") ? ["holds fabric-note nav code"] : []),
+    ...(name === "bag-controls" && chunk.code.includes(".sheet-nav") ? ["holds fabric-note nav code"] : []),
   ];
   return found.length === 0
     ? undefined
@@ -271,10 +271,10 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       },
     },
     async buildStart() {
-      // Dedicated self-contained entries per page family when controls are built: bag pages (`controls-bag`) and the
+      // Dedicated self-contained entries per page family when controls are built: bag pages (`bag-controls`) and the
       // listing (`listing-controls`, which lazily imports `listing.ts`); `controls` itself serves non-unit pages.
       if (options.allowedScripts?.includes("controls")) {
-        this.emitFile({ type: "chunk", id: resolve(scriptsDir, "controls-bag.ts"), name: "controls-bag" });
+        this.emitFile({ type: "chunk", id: resolve(scriptsDir, "controls-bag.ts"), name: "bag-controls" });
         this.emitFile({ type: "chunk", id: resolve(scriptsDir, "controls-listing.ts"), name: "listing-controls" });
       }
       siteData = loadSite(options, exportPath);
@@ -347,7 +347,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         bagSheet?.type === "asset" ? bagStylesheet(text(bagSheet.source), maxBuilds(catalogue.models)) : undefined;
       const allowed = new Set(options.allowedScripts ?? []);
       if (allowed.has("controls")) {
-        allowed.add("controls-bag");
+        allowed.add("bag-controls");
         allowed.add("listing-controls");
       }
       if (allowed.has("bags")) allowed.add("large-list");
@@ -365,7 +365,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
           const base = match?.[1];
           if (base !== undefined && allowed.has(base)) {
             const problem =
-              base === "controls" || base === "controls-bag" ? controlsChunkProblem(file, base) : undefined;
+              base === "controls" || base === "bag-controls" ? controlsChunkProblem(file, base) : undefined;
             if (problem !== undefined) this.error(problem);
             keptScripts.set(base, edgeBytes(file.code));
             scriptFiles.set(base, name);
@@ -386,9 +386,9 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       const largeList = scriptFiles.get("large-list");
       const listing = scriptFiles.get("listing");
       if (allowed.has("listing") && !listing) this.error("cj-static-site: the listing script was not built");
-      const bagControls = scriptFiles.get("controls-bag");
-      if (allowed.has("controls-bag") && !bagControls) {
-        this.error("cj-static-site: the controls-bag script was not built");
+      const bagControls = scriptFiles.get("bag-controls");
+      if (allowed.has("bag-controls") && !bagControls) {
+        this.error("cj-static-site: the bag-controls script was not built");
       }
       const listingControls = scriptFiles.get("listing-controls");
       if (allowed.has("listing-controls") && !listingControls) {
@@ -407,7 +407,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       if (keptScripts.size > 0) {
         const bootEdge = boot === undefined ? 0 : edgeBytes(boot);
         const themeBootEdge = themeBoot === undefined ? 0 : edgeBytes(themeBoot);
-        const bagBytes = keptScripts.get("controls-bag") ?? keptScripts.get("controls") ?? 0;
+        const bagBytes = keptScripts.get("bag-controls") ?? keptScripts.get("controls") ?? 0;
         const themeBytes = keptScripts.get("controls") ?? 0;
         const maxContentJs = Math.max(bagBytes + bootEdge, themeBytes + themeBootEdge);
         if (maxContentJs > CONTENT_JS_BUDGET_BYTES) {

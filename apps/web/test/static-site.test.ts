@@ -1051,7 +1051,7 @@ describe("staticSite", () => {
   it("puts the boot snippet, which loads each page family's controls module after the first paint, on every page when the controls script is built", async () => {
     const { sources, generate } = await started(["controls", "listing"]);
     const controls = "assets/controls-AbCdEfGh.js";
-    const bagControls = "assets/controls-bag-AbCdEfGh.js";
+    const bagControls = "assets/bag-controls-AbCdEfGh.js";
     const listingControls = "assets/listing-controls-AbCdEfGh.js";
     const full = bootScript(`/${bagControls}`);
     const theme = footerBootScript(`/${controls}`);
@@ -1090,7 +1090,7 @@ describe("staticSite", () => {
   it("loads interactive units on measured pages and reads footer units on content pages", async () => {
     const { sources, generate } = await started(["controls", "listing"]);
     const controls = "assets/controls-AbCdEfGh.js";
-    const bagControls = "assets/controls-bag-AbCdEfGh.js";
+    const bagControls = "assets/bag-controls-AbCdEfGh.js";
     const listingControls = "assets/listing-controls-AbCdEfGh.js";
     const full = bootScript(`/${bagControls}`);
     const theme = footerBootScript(`/${controls}`);
@@ -1332,7 +1332,7 @@ describe("staticSite", () => {
     generate({
       [sheet.fileName]: sheet,
       "assets/controls-AbCdEfGh.js": { type: "chunk", code: "go();\n" },
-      "assets/controls-bag-AbCdEfGh.js": { type: "chunk", code: "bag();\n" },
+      "assets/bag-controls-AbCdEfGh.js": { type: "chunk", code: "bag();\n" },
       "assets/listing-controls-AbCdEfGh.js": { type: "chunk", code: 'import("./listing-AbCdEfGh.js");\n' },
       "assets/listing-AbCdEfGh.js": { type: "chunk", code: "list();\n" },
       [font]: { type: "asset", fileName: font, source: "wOF2" },
@@ -1594,14 +1594,14 @@ describe("staticSite", () => {
       [sheet.fileName]: sheet,
       "assets/styles-AbCdEf12.js": { type: "chunk", code: "" },
       "assets/controls-AbCdEf12.js": { type: "chunk", code: "console.log(1);" },
-      "assets/controls-bag-AbCdEf12.js": { type: "chunk", code: "console.log(2);" },
+      "assets/bag-controls-AbCdEf12.js": { type: "chunk", code: "console.log(2);" },
       "assets/listing-controls-AbCdEf12.js": { type: "chunk", code: 'import("./listing-12345678.js");' },
       "assets/listing-12345678.js": { type: "chunk", code: "console.log(3);" },
     };
     generate(goodBundle);
     expect(Object.keys(goodBundle).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))).toEqual([
+      "assets/bag-controls-AbCdEf12.js",
       "assets/controls-AbCdEf12.js",
-      "assets/controls-bag-AbCdEf12.js",
       "assets/listing-12345678.js",
       "assets/listing-controls-AbCdEf12.js",
     ]);
@@ -1617,14 +1617,14 @@ describe("staticSite", () => {
       generate({
         ...goodBundle,
         [sheet.fileName]: sheet,
-        "assets/controls-bag-AbCdEf12.js": { type: "chunk", code: "import(`./listing-12345678.js`)" },
+        "assets/bag-controls-AbCdEf12.js": { type: "chunk", code: "import(`./listing-12345678.js`)" },
       }),
-    ).toThrow(/the controls-bag script, which non-listing pages load/);
+    ).toThrow(/the bag-controls script, which non-listing pages load/);
     expect(() =>
       generate({
         [sheet.fileName]: sheet,
         "assets/controls-AbCdEf12.js": { type: "chunk", code: "go();" },
-        "assets/controls-bag-AbCdEf12.js": { type: "chunk", code: "bag();" },
+        "assets/bag-controls-AbCdEf12.js": { type: "chunk", code: "bag();" },
         "assets/listing-controls-AbCdEf12.js": { type: "chunk", code: "list();" },
       }),
     ).toThrow(/the listing script was not built/);
@@ -1635,12 +1635,12 @@ describe("staticSite", () => {
         "assets/listing-controls-AbCdEf12.js": { type: "chunk", code: "list();" },
         "assets/listing-12345678.js": { type: "chunk", code: "island();" },
       }),
-    ).toThrow(/the controls-bag script was not built/);
+    ).toThrow(/the bag-controls script was not built/);
     expect(() =>
       generate({
         [sheet.fileName]: sheet,
         "assets/controls-AbCdEf12.js": { type: "chunk", code: "go();" },
-        "assets/controls-bag-AbCdEf12.js": { type: "chunk", code: "bag();" },
+        "assets/bag-controls-AbCdEf12.js": { type: "chunk", code: "bag();" },
         "assets/listing-12345678.js": { type: "chunk", code: "island();" },
       }),
     ).toThrow(/the listing-controls script was not built/);

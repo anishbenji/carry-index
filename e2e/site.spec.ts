@@ -24,14 +24,14 @@ const MULTI_BUILD_BAG = "/bags/ula-dragonfly-30l";
 
 const ONE_BUILD_BAG = "/bags/matador-edx";
 
-const controlsPattern = (name: "controls" | "controls-bag" | "listing-controls") =>
+const controlsPattern = (name: "controls" | "bag-controls" | "listing-controls") =>
   new RegExp(`/assets/${name}-[A-Za-z0-9_-]{8}\\.js$`);
 const controlsFor = (path: string) =>
   controlsPattern(
     path === LISTING || path === "/backpacks"
       ? "listing-controls"
       : path === "/bags" || path.startsWith("/bags/")
-        ? "controls-bag"
+        ? "bag-controls"
         : "controls",
   );
 
@@ -476,7 +476,7 @@ test("a stalled sketch does not hold the controls back, and their module still c
   });
   const finished: string[] = [];
   page.on("requestfinished", (request) => finished.push(request.url()));
-  const controls = page.waitForRequest(controlsPattern("controls-bag"));
+  const controls = page.waitForRequest(controlsPattern("bag-controls"));
   try {
     await page.goto(ONE_BUILD_BAG, { waitUntil: "domcontentloaded" });
     await controls;
@@ -486,7 +486,7 @@ test("a stalled sketch does not hold the controls back, and their module still c
     const seen = await page.evaluate(() => ({
       state: document.readyState,
       paint: performance.getEntriesByName("first-paint")[0]?.startTime ?? 0,
-      controls: performance.getEntriesByType("resource").find((entry) => /\/assets\/controls-bag-/.test(entry.name))
+      controls: performance.getEntriesByType("resource").find((entry) => /\/assets\/bag-controls-/.test(entry.name))
         ?.startTime,
     }));
     expect(seen.state, "the load event has not fired").toBe("interactive");
