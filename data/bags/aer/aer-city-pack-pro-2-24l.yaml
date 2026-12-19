@@ -711,8 +711,14 @@ features:
   scope: design
   sources:
   - aer-city-pack-pro-2-ultra-24l
+  - aer-city-pack-pro-2-24l
+  - aer-city-pack-pro-2-x-pac-24l
+  - aer-city-pack-pro-2-ecopak-24l
   applies_to:
   - city-pack-pro-2-ultra-24l
+  - city-pack-pro-2-24l
+  - city-pack-pro-2-x-pac-24l
+  - city-pack-pro-2-ecopak-24l
   status: approved
 claims:
 - id: cpp2-pro-1
