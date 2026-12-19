@@ -146,6 +146,16 @@ const sha = (text: string) => `'sha256-${createHash("sha256").update(text, "utf8
 
 const sheet = { type: "asset" as const, fileName: "assets/styles-AbCdEfGh.css", source: "p{margin:0}" };
 
+/** The most versions of one listed backpack, which the version rules in either backpack list's sheet cover. */
+const backpackBuilds = () => Math.max(1, ...sharedSheet(realCatalogue()).backpacks.map((m) => m.builds.length));
+
+/** The most UHMWPE versions of one listed backpack, which the UHMWPE list's switches show. */
+const uhmwpeBuilds = () =>
+  Math.max(
+    1,
+    ...sharedSheet(realCatalogue()).backpacks.map((m) => m.builds.filter((b) => b.fabric === "uhmwpe").length),
+  );
+
 const switchBuilds = (html: string): number =>
   Math.max(1, ...[...html.matchAll(/<input[^>]*\bvalue="(\d+)"/g)].map((m) => Number(m[1])));
 
@@ -241,15 +251,19 @@ function checkChartLabels(models: PublicModel[], preset?: "compact") {
   expect(detached).toEqual([]);
 }
 
+const paintedExtent = (d: { r: number; c: string }) => d.r + (d.c === "packable" ? 1.5 : 1);
+
+/** Pairs of round dots, clear of the plot's edge, that the chart moves apart because they cover each other: left, right. */
+const SPLIT_PAIRS: readonly (readonly [string, string])[] = [];
+
 /** Pairs whose painted outlines overlap, regardless of catalogue order. */
 function overlappingPairs(models: PublicModel[], preset?: "compact") {
   const { dots } = chartLayout(models, preset);
   const pairs: string[] = [];
-  const extent = (d: (typeof dots)[number]) => d.r + (d.c === "packable" ? 1.5 : 1);
   for (const a of dots)
     for (const b of dots) {
       if (a.model >= b.model) continue;
-      const [ea, eb] = [extent(a), extent(b)];
+      const [ea, eb] = [paintedExtent(a), paintedExtent(b)];
       const [dx, dy] = [Math.abs(a.x - b.x), Math.abs(a.y - b.y)];
       const [squareA, squareB] = [a.c === "ultralight", b.c === "ultralight"];
       // A dot is a circle and an ultralight mark a square, each grown by half its stroke.
@@ -273,11 +287,26 @@ it("keeps real backpack names clear of other labels and dots and connected to th
   checkChartLabels(sharedSheet(realCatalogue()).backpacks);
   const { backpacks } = sharedSheet(realCatalogue());
   const { dots, geometry } = chartLayout(backpacks);
-  for (const dot of dots) {
+  const place = (dot: (typeof dots)[number]) => {
     const model = backpacks.find((m) => m.slug === dot.model);
     const build = model?.builds.find((b) => dot.v.split(" ").includes(b.slug));
     if (!build) throw new Error(`Missing build for ${dot.model}`);
-    expect([dot.x, dot.y]).toEqual([geometry.x(build.capacityLitres), geometry.y(build.weightGrams)]);
+    return { x: geometry.x(build.capacityLitres), y: geometry.y(build.weightGrams) };
+  };
+  for (const dot of dots) {
+    const { x, y } = place(dot);
+    expect([dot.x, dot.y]).toEqual([SPLIT_PAIRS.flat().includes(dot.model) ? dot.x : x, y]);
+  }
+  for (const pair of SPLIT_PAIRS) {
+    const [left, right, ...rest] = pair.flatMap((slug) => dots.filter((dot) => dot.model === slug));
+    if (!left || !right || rest.length) throw new Error(`${pair.join(" / ")} is not two lone dots`);
+    expect([left.c, right.c]).not.toContain("ultralight");
+    // Centred on their true places, and as close as the chart's tenths of a unit allow without covering.
+    expect(left.x + right.x).toBeCloseTo(place(left).x + place(right).x, 6);
+    expect(right.x).toBeGreaterThan(left.x);
+    const clear = paintedExtent(left) + paintedExtent(right);
+    expect(Math.hypot(right.x - left.x, right.y - left.y)).toBeGreaterThanOrEqual(clear - 1e-6);
+    expect(Math.hypot(right.x - left.x - 0.2, right.y - left.y)).toBeLessThan(clear);
   }
   expect(overlappingPairs(backpacks)).toEqual([
     "aer-city-pack-pro-2-24l / matador-24l-adventure-pack",
@@ -339,6 +368,29 @@ it("keeps both new names and the catalogue when two backpacks join the same weig
     ...backpacks,
     pack("sample-pack", "Sample City Backpack", 24),
     pack("example-pack", "Example Carry Bag", 26.6),
+  ]);
+});
+
+it("keeps all names when a range of weights joins a crowded row", () => {
+  const { backpacks } = sharedSheet(realCatalogue());
+  const [base] = backpacks;
+  const build = base?.builds[0];
+  if (!base || !build) throw new Error("Missing backpack fixture");
+  const builds = [1300, 1350, 1420].map((weightGrams) => ({
+    ...build,
+    slug: `sample-${weightGrams}`,
+    capacityLitres: 22,
+    weightGrams,
+  }));
+  checkChartLabels([
+    ...backpacks,
+    { ...base, slug: "sample-pack", name: "Sample City Backpack", builds },
+    {
+      ...base,
+      slug: "example-pack",
+      name: "Example Carry Bag",
+      builds: [{ ...build, slug: "example-version", capacityLitres: 26.6, weightGrams: 1300 }],
+    },
   ]);
 });
 
@@ -1255,7 +1307,8 @@ describe("staticSite", () => {
     const listingHtml = sources.get("backpacks/uhmwpe.html") ?? "";
     const styleStart = listingHtml.indexOf("<style>") + "<style>".length;
     const inlined = listingHtml.slice(styleStart, listingHtml.indexOf("</style>", styleStart));
-    const builds = switchBuilds(listingHtml);
+    const builds = backpackBuilds();
+    expect(switchBuilds(listingHtml)).toBe(uhmwpeBuilds());
     expect(builds).toBeGreaterThanOrEqual(2);
     const headEnd = expectSharedHead(inlined, listingSheet.source, builds);
     expect(inlined).toContain(`.card:has(.bsw input[value="${builds}"]:checked) .bp[data-bp="${builds}"]`);
@@ -1423,7 +1476,7 @@ describe("staticSite", () => {
     const listingHtml = sources.get("backpacks/uhmwpe.html") ?? "";
     const styleStart = listingHtml.indexOf("<style>") + "<style>".length;
     const listingInlined = listingHtml.slice(styleStart, listingHtml.indexOf("</style>", styleStart));
-    const headEnd = expectSharedHead(listingInlined, listingSheet.source, switchBuilds(listingHtml));
+    const headEnd = expectSharedHead(listingInlined, listingSheet.source, backpackBuilds());
     const [ratio, ...slotRules] = listingInlined.slice(headEnd).trim().split("\n");
     expect(ratio).toBe(`.chart{aspect-ratio:${chartViewBox(listingHtml)}}`);
     expect(slotRules.length).toBeGreaterThanOrEqual(5);
