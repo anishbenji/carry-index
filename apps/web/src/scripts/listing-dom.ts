@@ -25,12 +25,14 @@ function ensureTableStatus(doc: Document, table: HTMLTableElement): HTMLElement 
 /** The units the page shows now. */
 const units = (doc: Document): string => doc.documentElement.dataset.units ?? "metric";
 
+export type ComparisonTable = HTMLTableElement & { versionPicks?: Map<string, string> };
+
 function enhanceTable(
   doc: Document,
-  table: HTMLTableElement,
+  table: ComparisonTable,
   resorts: (() => void)[],
   triggers: Map<HTMLTableCellElement, () => void>,
-): void {
+) {
   const tbody = table.querySelector("tbody");
   if (!tbody) return;
   const rows = [...tbody.children] as HTMLTableRowElement[];
@@ -39,6 +41,7 @@ function enhanceTable(
   if (!sortable.length) return;
   const statusEl = ensureTableStatus(doc, table);
 
+  let reapply: (() => void) | undefined;
   for (const th of sortable) {
     const index = headers.indexOf(th);
     let button = th.querySelector<HTMLButtonElement>("button");
@@ -69,7 +72,7 @@ function enhanceTable(
     };
     // Sorts by the column's data-sort-value in the direction shown. A column marked data-sort-imperial="inverse"
     // (grams per litre, shown as litres per pound in imperial) sorts its values the other way round in imperial.
-    const applySort = (direction: SortDirection): void => {
+    const applySort = (direction: SortDirection, silent = false): void => {
       sortedIn = units(doc);
       const ariaState = direction === "asc" ? "ascending" : "descending";
       for (const other of sortable) {
@@ -93,8 +96,11 @@ function enhanceTable(
         metricDirection,
       );
       tbody.append(...sorted);
-      announce(ariaState);
+      if (!silent) announce(ariaState);
+      reapply = repeat;
     };
+    const repeat = () => applySort(th.getAttribute("aria-sort") === "ascending" ? "asc" : "desc", true);
+    if (th.hasAttribute("aria-sort")) reapply = repeat;
     const sortColumn = (): void => {
       applySort(th.getAttribute("aria-sort") === "ascending" ? "desc" : "asc");
     };
@@ -120,6 +126,40 @@ function enhanceTable(
     th.addEventListener("click", sortColumn);
     triggers.set(th, sortColumn);
   }
+
+  const originals = new Map<HTMLTableRowElement, HTMLTableRowElement>();
+  return () => {
+    if (!table.versionPicks && !originals.size) return;
+    const templates = doc.querySelector<HTMLTemplateElement>("template[data-vrows]")?.content;
+    const focused = doc.activeElement?.closest("tr");
+    for (const row of rows) {
+      const model = row.dataset.model ?? "";
+      const pick = table.versionPicks?.get(model);
+      const original = originals.get(row);
+      const source = pick
+        ? templates?.querySelector<HTMLTableRowElement>(`tr[data-model="${model}"][data-version="${pick}"]`)
+        : original;
+      if (!source) continue;
+      if (!original) {
+        const saved = row.cloneNode(false) as HTMLTableRowElement;
+        saved.append(...row.childNodes);
+        originals.set(row, saved);
+      }
+      const copy = pick ? source.cloneNode(true) : source;
+      row.replaceChildren(...copy.childNodes);
+      row.dataset.c = source.dataset.c ?? "";
+      if (!pick) originals.delete(row);
+      // Detached originals missed unit changes, and template cells always start metric.
+      for (const el of row.querySelectorAll<HTMLElement>("[data-unit]")) {
+        el.dataset.m ??= el.textContent ?? "";
+        el.textContent = units(doc) === "imperial" ? (el.dataset.i ?? "") : el.dataset.m;
+      }
+    }
+    // A filter can arrive before the unit observer turns the rate arrow around.
+    for (const resort of resorts) resort();
+    reapply?.();
+    if (focused && tbody.contains(focused)) focused.querySelector("a")?.focus({ preventScroll: true });
+  };
 }
 
 /** Enhances every sortable table with keyboard-accessible column sorting. */
@@ -137,9 +177,12 @@ export function initListing(doc: Document, pendingTrigger?: EventTarget | null):
   const tableTriggers = new Map<HTMLTableCellElement, () => void>();
   const resorts: (() => void)[] = [];
   for (const table of tables) {
-    enhanceTable(doc, table, resorts, tableTriggers);
+    const swap = enhanceTable(doc, table, resorts, tableTriggers);
 
-    const refresh = () => updateComparisonMarks(table);
+    const refresh = () => {
+      swap?.();
+      updateComparisonMarks(table);
+    };
     table.addEventListener("comparison-filter", refresh);
     // A backpack filter can be what loaded this island.
     if (table.hasAttribute("data-mark-filtered")) refresh();
