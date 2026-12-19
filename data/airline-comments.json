@@ -1,0 +1,2578 @@
+[
+  {
+    "airline": "Aegean Airlines",
+    "checked": "2026-11-15",
+    "evidence": "b4c365cf26e8f2daac5759b8216be03e8217412b8984d68e6ab06183b24a7e7e",
+    "co": {
+      "size": "Airbus only",
+      "weight": ""
+    },
+    "pi": {
+      "size": "handbag or laptop case",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Aer Lingus",
+    "checked": "2026-11-13",
+    "evidence": "881b3416d260e61b9b81c3b6cde232cfb129aba4a4a96baa19b0780f66facfda",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Aeroflot",
+    "checked": null,
+    "evidence": "1f335629a3cf9215c74b570d06799ab98645ecf6029ed031a04c2133fef3bcb0",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Aerolineas Argentinas",
+    "checked": null,
+    "evidence": "c8b760ab57d48b63b54ed98353caed593b41c44b6a58a498654fba741383396a",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Aeromexico",
+    "checked": null,
+    "evidence": "eecbd4d8a8409ab841bac51a2678f63b1c86c3faa631e6883752ddc498f6135b",
+    "co": {
+      "size": "",
+      "weight": "Classic or Flex · Basic 10 kg shared"
+    },
+    "pi": {
+      "size": "",
+      "weight": "Classic or Flex · Basic 10 kg shared"
+    }
+  },
+  {
+    "airline": "Air Arabia",
+    "checked": "2026-11-10",
+    "evidence": "9221b28a0e8a711a0b8db3ac1112e8d3734551427491ff1f98ca48a7f3d80447",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Air Asia",
+    "checked": "2026-11-10",
+    "evidence": "9c89cd6eca099482fb44f5be625ed4369b0180f3821e29fc96b0b5118abb9daa",
+    "co": {
+      "size": "standard allowance",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Air Astana",
+    "checked": "2026-11-13",
+    "evidence": "ddfaa4985f1ceac85aeb93cfdc32bcad4206b5ac100e4f8df8e748c45d217d93",
+    "co": {
+      "size": "Economy",
+      "weight": ""
+    },
+    "pi": {
+      "size": "handbag, briefcase or backpack",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Air Baltic",
+    "checked": "2026-11-10",
+    "evidence": "3d0dc9e0879f56509fb7893defe09a7f1817236844bb300a932c2999383f6b5a",
+    "co": {
+      "size": "not on MINI",
+      "weight": ""
+    },
+    "pi": {
+      "size": "under seat",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Air Busan",
+    "checked": "2026-11-13",
+    "evidence": "a4e0d4e96c5bfe11e51793af53cff77e12962ae35a9efc3de8f58425641c98fd",
+    "co": {
+      "size": "one cabin bag",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Air Canada",
+    "checked": "2026-11-10",
+    "evidence": "73182ade9b8351d1f70b69af5175d008e62407231062b853de2beb3aa5be1f55",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Air Caraibes",
+    "checked": "2026-11-15",
+    "evidence": "5f83e9a15ce29a41d8261708029d4ab55deefd8505fcd8b7daea3b36fba36991",
+    "co": {
+      "size": "transatlantic",
+      "weight": ""
+    },
+    "pi": {
+      "size": "transatlantic",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Air China",
+    "checked": "2026-11-13",
+    "evidence": "13ab50feb183ab6adf3dff9606a824cc8f5e6150cd4bd81164f25b3df60b8c3b",
+    "co": {
+      "size": "",
+      "weight": "Economy"
+    },
+    "pi": {
+      "size": "under seat",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Air Europa",
+    "checked": "2026-11-10",
+    "evidence": "a872e9402f179eb810a7162518f9c0b3b03c08a66d061645019dcd84a289e14e",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Air France",
+    "checked": "2026-11-10",
+    "evidence": "32f67b1246da550a56ba3382d34f92e2e76f3d5c9e82f107ef8d5d0c202b88ad",
+    "co": {
+      "size": "fare dependent",
+      "weight": "Economy · Business and La Première 18 kg shared"
+    },
+    "pi": {
+      "size": "",
+      "weight": "Economy · Business and La Première 18 kg shared"
+    }
+  },
+  {
+    "airline": "Air India",
+    "checked": "2026-11-15",
+    "evidence": "94472166355c656bcd22422710da9718e9db4d5aa3301e9ac643bea5b363488f",
+    "co": {
+      "size": "printed units disagree",
+      "weight": "Economy"
+    },
+    "pi": {
+      "size": "printed units disagree",
+      "weight": "Economy"
+    }
+  },
+  {
+    "airline": "Air India Express",
+    "checked": "2026-11-02",
+    "evidence": "a559d8ef14639fb676031ee8e940b9613cc0488ce3d4075582b2c1ac40492592",
+    "co": {
+      "size": "one bag only",
+      "weight": "Xtra Carry-on raises the limit to 12 kg"
+    },
+    "pi": {
+      "size": "one bag only",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Air Macau",
+    "checked": "2026-11-10",
+    "evidence": "4ae1519019d335af2eb09e2c62710b49b9b00da2befcaceef39d761d57204c5a",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "under seat",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Air Mauritius",
+    "checked": "2026-11-14",
+    "evidence": "0a45971e0b952b50298c297733c0cefd70ba4ac6c9615918846f544821ef454a",
+    "co": {
+      "size": "except Rodrigues",
+      "weight": "Economy · Rodrigues 5 kg"
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Air New Zealand",
+    "checked": "2026-11-13",
+    "evidence": "2d1a5d49f65aeaaa26fcf44e939631de0bdb30bf68c50f9b7fd695ebfadd243d",
+    "co": {
+      "size": "except Q300",
+      "weight": ""
+    },
+    "pi": {
+      "size": "under seat",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Air Niugini",
+    "checked": "2026-11-13",
+    "evidence": "a48ecaafbe5a370806efaccc7f2bcc3bcf14895274b013b467ad68c6458e23b3",
+    "co": {
+      "size": "check combined size",
+      "weight": "Economy or Standard"
+    },
+    "pi": {
+      "size": "under seat",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Air Nostrum",
+    "checked": "2026-11-10",
+    "evidence": "03e367add283a3e7a8ed760ab828f13b73aa83ab2a25e6d4313a487f3a73ecd4",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Air Premia",
+    "checked": "2026-11-13",
+    "evidence": "c3e3925f30cd93484c982b08da7a31313790b3435505380f743eb7fd382a66e8",
+    "co": {
+      "size": "Economy",
+      "weight": "Wide Premium allows two 10 kg bags"
+    },
+    "pi": {
+      "size": "",
+      "weight": "Wide Premium allows two 10 kg bags"
+    }
+  },
+  {
+    "airline": "Air Serbia",
+    "checked": "2026-11-13",
+    "evidence": "97cbd301239b2ea8892f43e9b93c3c664dee196f0ad9589a6b8bc598d9e58b91",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "under seat",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Air Seychelles",
+    "checked": "2026-11-13",
+    "evidence": "c4e529bdcc3b2ea037751aa37f84acde4b11a7c41ead8141b7e0415db350efb8",
+    "co": {
+      "size": "regional flights",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Air Tahiti",
+    "checked": "2026-11-13",
+    "evidence": "82143c1ae1d3058284e3c9df8e4d24c153746adb7495fa500aa11b1cd0998776",
+    "co": {
+      "size": "Eco · French Polynesia",
+      "weight": "Premium 10 kg"
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Air Transat",
+    "checked": "2026-11-15",
+    "evidence": "8f5f74067f191fe17ba517abd03eff739b786f5e48b1ee7f3a7936fba49053cc",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "AirAsiaX",
+    "checked": "2026-11-10",
+    "evidence": "2d26df0dbc0fc88ef693d6068073a578dfa633a5a78b5627a55030851e710258",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Aircalin",
+    "checked": "2026-11-10",
+    "evidence": "2f0924fc6b65a0113d5de1416401b7bedf10c7a61e23076f04dcbbdc1e377caa",
+    "co": {
+      "size": "check ticket",
+      "weight": ""
+    },
+    "pi": {
+      "size": "check ticket",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Airlink",
+    "checked": "2026-11-13",
+    "evidence": "6232dd4daf4f549d75ce68846165528bae0a9bf38a6d567e24c327b3637aff3a",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "under seat",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "AJet",
+    "checked": "2026-11-13",
+    "evidence": "73321bdbb758bd66d8d624b653ab8a1cb0fd14d634b0ca02bb2025061e0607f2",
+    "co": {
+      "size": "not on International Basic",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Akasa Air",
+    "checked": "2026-11-13",
+    "evidence": "5a279de70d9bc8fef041cd19893203f7523182f25ca7873acf775c2470583275",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "under seat",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Alaska Airlines",
+    "checked": "2026-11-15",
+    "evidence": "acb466c99fcfa256f1ce16a5dca0d570a238548e402bd09279e71bffcedbc4c4",
+    "co": {
+      "size": "check linear alternative",
+      "weight": ""
+    },
+    "pi": {
+      "size": "under seat",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Allegiant Air",
+    "checked": "2026-11-15",
+    "evidence": "c2ed298c0cbf687ee9bb431acbcda12ae9c3e717cd1b27693d30679cddb1676e",
+    "co": {
+      "size": "check fare",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Alliance Air",
+    "checked": "2026-11-13",
+    "evidence": "588e3abaa4e089dda01667b513a1cfc5c05a5773d3b2f30c7dbd56b33ca4d237",
+    "co": {
+      "size": "laptop counts too",
+      "weight": "Charges apply above 5 kg"
+    },
+    "pi": {
+      "size": "laptop counts toward limit",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "American Airlines",
+    "checked": "2026-11-15",
+    "evidence": "75d8f70f13960ae7462e204a8c418250956d51091bc411326a72a1251bdc2583",
+    "co": {
+      "size": "Main Cabin · check regional flights",
+      "weight": ""
+    },
+    "pi": {
+      "size": "Main Cabin · check partners",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "ANA",
+    "checked": "2026-11-10",
+    "evidence": "98cf83e6a1c20cbb922905dc6aa2e4cd5e2f165c1b8e72d1ecef61752ff5cb81",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Arajet",
+    "checked": "2026-11-13",
+    "evidence": "1f6556122866b769f0ca5540d30e8f6b63981aed655c058f9c9c78a2525b7a25",
+    "co": {
+      "size": "paid on Basic",
+      "weight": ""
+    },
+    "pi": {
+      "size": "check Brazil weight",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Asiana Airlines",
+    "checked": "2026-11-13",
+    "evidence": "9955c75997cd9000125ac9b42336860f89bce3cbdf89378e644f5241ab53f936",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Austrian",
+    "checked": "2026-11-10",
+    "evidence": "e46c37a0cd421229870a0ae4cc32c136ee4e22506ab7ffb7c03078a6744b3b27",
+    "co": {
+      "size": "short or medium haul · not Basic",
+      "weight": ""
+    },
+    "pi": {
+      "size": "short or medium haul",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Avelo Airlines",
+    "checked": "2026-11-14",
+    "evidence": "a660116982c8c48b1348b5d46dad4165a45e51335c8c4df7043a22bf10288689",
+    "co": {
+      "size": "paid bag",
+      "weight": ""
+    },
+    "pi": {
+      "size": "under seat",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Avianca",
+    "checked": "2026-11-13",
+    "evidence": "31378b40f7502d21b4e8f8a1428e7f6729487d9dbd07258faac39de899eb2f2c",
+    "co": {
+      "size": "not on Basic",
+      "weight": ""
+    },
+    "pi": {
+      "size": "under seat",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Azerbaijan Airlines",
+    "checked": "2026-11-10",
+    "evidence": "aeb3e1a0a0480b2378bc932aac4f00954c0fdb577b452174ae63f68047ffd955",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "under seat",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Azul",
+    "checked": "2026-11-13",
+    "evidence": "d2460e223dcf9c6335af167dd78b4eb71628bebe1d6b6519329419446aad4861",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Bahamasair",
+    "checked": "2026-11-10",
+    "evidence": "57aa093cb556a426a238806f0c05fdd139793365bb3e25f9f1ea2d4825caede1",
+    "co": {
+      "size": "under seat",
+      "weight": ""
+    },
+    "pi": {
+      "size": "under seat",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Bangkok Airways",
+    "checked": "2026-11-13",
+    "evidence": "8b382e7f9a28a088b10844bde8ba2f44107ed204405f283e5f8e67af76f297a5",
+    "co": {
+      "size": "Airbus 319/320 only",
+      "weight": ""
+    },
+    "pi": {
+      "size": "conflicting rules",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Batik Air",
+    "checked": "2026-11-15",
+    "evidence": "1217e23585ff6ab456459dc642f59e8e2d24ee8fd66dd2834459b6b986f8a257",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Belavia",
+    "checked": "2026-11-13",
+    "evidence": "91948d8d80bea0425250fad37026f0c1fc600e2d786e74c624b14bcbe97aa201",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Biman Bangladesh",
+    "checked": "2026-11-13",
+    "evidence": "0f821113de53dc7f8d750de3bf562ccd85dc0dc8d705e0fe7b58faa25e1524c9",
+    "co": {
+      "size": "Economy",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Boliviana de Aviacion",
+    "checked": null,
+    "evidence": "6405c11d0a8d885cc0daccb9b9a282d663c4b93672b8a07965266b05beabf367",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Breeze Airways",
+    "checked": "2026-11-15",
+    "evidence": "0b527104cd6e2444157d797db0e00ff64000135530056fd9a60c4ffaed2061cd",
+    "co": {
+      "size": "check fare",
+      "weight": ""
+    },
+    "pi": {
+      "size": "under seat",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "British Airways",
+    "checked": "2026-11-10",
+    "evidence": "aecf215747b30bbadbe39a774a8c084ca67fffc7ca0973e0b5cde57708d7dd89",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Brussels Airlines",
+    "checked": "2026-11-10",
+    "evidence": "259927002a2cc3786fb33279ffad59c20c4c000587547b09291706a399a9f802",
+    "co": {
+      "size": "short or medium haul · not Basic",
+      "weight": ""
+    },
+    "pi": {
+      "size": "short or medium haul",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Bulgaria Air",
+    "checked": "2026-11-10",
+    "evidence": "6d73c477748d012db65d4245efa4c438dad5e15937b590fd09764143ede0c3f9",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Cambodia Angkor Air",
+    "checked": "2026-11-10",
+    "evidence": "a5cc863296c857db6fc7f9c228c666e4235eab1224d8bcd138bf2c583fc939e7",
+    "co": {
+      "size": "international",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Caribbean Airlines",
+    "checked": "2026-11-15",
+    "evidence": "2845f66180756ab1e277d9cf15d05fdd3d8f515f85aa027928fa2848283862ce",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "duty-free counts too",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Cathay Pacific",
+    "checked": "2026-11-15",
+    "evidence": "13c2f4f9acf9261a670cddf563a5863468e819b9f52828a11488de4611f9b6a2",
+    "co": {
+      "size": "use calculator",
+      "weight": "Allowance varies by cabin and membership tier"
+    },
+    "pi": {
+      "size": "use calculator",
+      "weight": "Allowance varies by cabin and membership tier"
+    }
+  },
+  {
+    "airline": "Cayman Airways",
+    "checked": "2026-11-15",
+    "evidence": "cd80d96d9ebc2066dac82138804bd2e63cf4d3cb9d0364487b5869f38c4e4281",
+    "co": {
+      "size": "international jet",
+      "weight": ""
+    },
+    "pi": {
+      "size": "international jet",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Cebu Pacific",
+    "checked": "2026-11-15",
+    "evidence": "647299ac8693fa40750c5c38590722afda8489908844a8a4ed80348899fb4ff8",
+    "co": {
+      "size": "Cebu Pacific 5J",
+      "weight": ""
+    },
+    "pi": {
+      "size": "5J · under seat",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "China Airlines",
+    "checked": "2026-11-15",
+    "evidence": "00368c269981cdcbd55743ebcd2453de648f88f875946f134fd67606616d2439",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "China Eastern",
+    "checked": "2026-11-15",
+    "evidence": "277b238470f0c4d72de598652c0b92ad7c08eb04aa1b69baf4da41f65e3d4d18",
+    "co": {
+      "size": "",
+      "weight": "Economy"
+    },
+    "pi": {
+      "size": "under seat · reference space only",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "China Southern Airlines",
+    "checked": "2026-11-15",
+    "evidence": "cd4248458c1aca14830f87e077d19402dd574659561c1ab2790d9ae233875c36",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "under seat",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Citilink",
+    "checked": "2026-11-13",
+    "evidence": "15cece6dd170cc3f9a6530a7e0a61d0d09537ac3e765524af01f4a3d219f7969",
+    "co": {
+      "size": "ATR 72-600: 41 × 34 × 17 cm, 92 cm total",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Condor",
+    "checked": "2026-11-10",
+    "evidence": "2da37329bd0d597fbf9e35f78f64655ccdd6677ede5037a09f0946038adb9b6d",
+    "co": {
+      "size": "Economy Light · check route",
+      "weight": ""
+    },
+    "pi": {
+      "size": "Economy Light · check route",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Conviasa",
+    "checked": "2026-11-10",
+    "evidence": "1ec231c6a8b74d659be6470b86c0d20231f8a811fe29e3f1604b3199aefd94a5",
+    "co": {
+      "size": "check aircraft · Airbus A340 allows 8 kg",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Copa Airlines",
+    "checked": "2026-11-13",
+    "evidence": "ca49ba9f2977594b53c2f1a4714c7cbefc0b96318e52ba97c07615039e1c9912",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Corendon Airlines",
+    "checked": "2026-11-13",
+    "evidence": "39d8203b31d5410df67ad244ebed47605da9a8ebd5afa73de74190e0d66db53d",
+    "co": {
+      "size": "paid on PROMO/LITE",
+      "weight": ""
+    },
+    "pi": {
+      "size": "under seat",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Croatia Air",
+    "checked": "2026-11-10",
+    "evidence": "24caeedce2152dc72482876284a73c71e4228d28aaf49c3dc5275b2c2832b15a",
+    "co": {
+      "size": "standard bag",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Delta Airlines",
+    "checked": "2026-11-10",
+    "evidence": "e67e60b863759ef9a6082dbfb9716440c87486ff0addeecdd3442cbd253a9b7f",
+    "co": {
+      "size": "check Connection flights",
+      "weight": ""
+    },
+    "pi": {
+      "size": "under seat",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Discover Airlines",
+    "checked": "2026-11-15",
+    "evidence": "d4b885bfd3f89e17cdaaa22a1f509053b37a857f80fb399749325878ef0e4ad8",
+    "co": {
+      "size": "standard bag",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Drukair",
+    "checked": "2026-11-15",
+    "evidence": "3de71ed4832fc13e09f8b937b58531627a4042469b0d828fa9352bac2e7bcea6",
+    "co": {
+      "size": "printed units disagree",
+      "weight": "Economy · Business 7 kg"
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "easyJet",
+    "checked": "2026-11-10",
+    "evidence": "54115a86b6f1f838c4b97b611b8d30d78eb04d83943252d0e25958755a629a74",
+    "co": {
+      "size": "paid or bundled",
+      "weight": ""
+    },
+    "pi": {
+      "size": "under seat",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Edelweiss",
+    "checked": "2026-11-13",
+    "evidence": "970bcc55283ff93255b2f99827a56021e5de4dce4b43e7f3961f341c3c30ae6a",
+    "co": {
+      "size": "Economy",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "EgyptAir",
+    "checked": "2026-11-13",
+    "evidence": "84b7939842465ddee8841c9d5d0ff5af8aecaf32556715a7da4a629c19ae564d",
+    "co": {
+      "size": "Economy",
+      "weight": ""
+    },
+    "pi": {
+      "size": "under seat",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "EL AL",
+    "checked": "2026-11-15",
+    "evidence": "2d1feca8b0e53abbc4082228d859e279b9c5c53653060048af6bfa44fe47134b",
+    "co": {
+      "size": "Classic",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Emirates",
+    "checked": "2026-11-10",
+    "evidence": "e6ed4819a40f61eb9cb6087263c214235f185cc169c28e6fbbe37481d140baf2",
+    "co": {
+      "size": "except from India or Brazil",
+      "weight": "Economy · Brazil 10 kg"
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Enter Air",
+    "checked": "2026-11-13",
+    "evidence": "0625dbfcda7dd2555a13844837ed7ca0c5c9a16b9df128c0934daa217210ad68",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Ethiopian Airlines",
+    "checked": "2026-11-10",
+    "evidence": "6c5a001b61db0b92964d00a0e0374240f3e4a710ffcafea54dac6ec5895939e4",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "under seat",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Etihad Airways",
+    "checked": "2026-11-10",
+    "evidence": "eabb06144f681d0cd3cb68304d599735c081e4e7c4b857aef106ca4b9aabaec1",
+    "co": {
+      "size": "one bag only",
+      "weight": ""
+    },
+    "pi": {
+      "size": "one bag only",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Eurowings",
+    "checked": "2026-11-10",
+    "evidence": "5210a6d5db35b3eaf36964a8d7bbf72cbbfef9b015d7426a91d1fb2c387dfb7f",
+    "co": {
+      "size": "paid on BASIC",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "EVA Air",
+    "checked": "2026-11-10",
+    "evidence": "33e9c7779fc381937d53ca1d7bf615d97b9b30e0abbf1c71e6f5f7212627dbc4",
+    "co": {
+      "size": "115 cm total or the side limits",
+      "weight": "Economy"
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Fiji Airways",
+    "checked": "2026-11-13",
+    "evidence": "c0358182816d2940415f610d5760f47173cd02898777ed8daf6998a4878e9c5b",
+    "co": {
+      "size": "Economy",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Finnair",
+    "checked": "2026-11-10",
+    "evidence": "d30ed26eab5002cd08e5268244e423177c41cb86902f751350b0063acb76cdbb",
+    "co": {
+      "size": "not on Superlight",
+      "weight": "Business Flex 12 kg shared · check Superlight separately"
+    },
+    "pi": {
+      "size": "",
+      "weight": "Business Flex 12 kg shared · check Superlight separately"
+    }
+  },
+  {
+    "airline": "Flair Airlines",
+    "checked": "2026-11-13",
+    "evidence": "5777de5104dc51d41d64e512b6b040a28469d51e519626f4f942b0f0c04071ec",
+    "co": {
+      "size": "paid or bundled",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Fly91",
+    "checked": "2026-11-15",
+    "evidence": "65dba4c3972ace00670b54f535d9e443f633f8d46bcb65ab21bb9abb8bd3bfd7",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "flyadeal",
+    "checked": "2026-11-13",
+    "evidence": "72bdc38c07d1341b565a37b0abfb2d006fb76d91f37b88e38ecd2e457d4edbc1",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "flydubai",
+    "checked": "2026-11-10",
+    "evidence": "372e06577a1f8044d7145cc7689c69affc06406b3f48fe1c6bc8bffd51738702",
+    "co": {
+      "size": "personal item counts too",
+      "weight": ""
+    },
+    "pi": {
+      "size": "under seat · counts toward allowance",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "flynas",
+    "checked": "2026-11-13",
+    "evidence": "d5e188ba73688aef4ec221f54dc17915ef8335d02cb1fde83b1252fb63267edb",
+    "co": {
+      "size": "check fare",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "FlySafair",
+    "checked": "2026-11-16",
+    "evidence": "5db7c1b2d2a2956084618d1ff6a0a585215e8d9ee2aae0869a289c993e11c2ab",
+    "co": {
+      "size": "includes Lite",
+      "weight": ""
+    },
+    "pi": {
+      "size": "slim laptop bag or handbag",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Frontier Airlines",
+    "checked": "2026-11-13",
+    "evidence": "ed62554e5b6013c57a35172e96929db8c0cdcf2214789d2dff48bb367b3b579f",
+    "co": {
+      "size": "paid bag",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Garuda Indonesia",
+    "checked": "2026-11-15",
+    "evidence": "9be0f0d6eba2c70601b95756491c4343d42943dbe2e63ba67c4427b7605d152d",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "under seat",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "GOL Linhas Aéreas",
+    "checked": "2026-11-15",
+    "evidence": "ef103eb87e7a519e2c4f9b5dd21e1fb6b861598ff253a6f46eef6a6f67ccf955",
+    "co": {
+      "size": "not on Basic · issued from 14 Oct 2025",
+      "weight": ""
+    },
+    "pi": {
+      "size": "under seat",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Gulf Air",
+    "checked": null,
+    "evidence": "cf2c9f532c067f3f22267ed34a5892dc40852e1cf6a69d1e639238f0224ac9d1",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Hainan Airlines",
+    "checked": "2026-11-13",
+    "evidence": "02b9303f9a4e1b2df9d92686604c614a0078b6813bdc49757e5bf0d113fbb537",
+    "co": {
+      "size": "domestic only",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Hawaiian Airlines",
+    "checked": "2026-11-15",
+    "evidence": "05af416ff93e773c926ea0c6e1f9d6f5321ce5f87ba4c00a41b75072f61da9e2",
+    "co": {
+      "size": "check linear alternative · printed weight differs",
+      "weight": ""
+    },
+    "pi": {
+      "size": "under seat",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "HKExpress",
+    "checked": "2026-11-10",
+    "evidence": "4102a6f5abb2aa23abc16b734d135959b47b5dc9a4cb1b3a926a8efcaf69230d",
+    "co": {
+      "size": "check fare",
+      "weight": ""
+    },
+    "pi": {
+      "size": "under seat",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Hong Kong Airlines",
+    "checked": "2026-11-10",
+    "evidence": "c925aba6ff8769169fb3982bb4099c9cec6be2ae2e443d7b8df7f3ec862c8e1a",
+    "co": {
+      "size": "check ticket class",
+      "weight": ""
+    },
+    "pi": {
+      "size": "check small item size",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Horizon Airlines",
+    "checked": "2026-11-15",
+    "evidence": "355087269f9c1a1a962483aa7e8dfb1fd1e6063add8790335564b7782f4e91ea",
+    "co": {
+      "size": "planeside service",
+      "weight": ""
+    },
+    "pi": {
+      "size": "under seat",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Iberia",
+    "checked": "2026-11-10",
+    "evidence": "ea479953139db89eea9bff9b39539f6a7a9ad3bd7ea9ab16c2cd2abf37ff0022",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Iberia Express",
+    "checked": "2026-11-16",
+    "evidence": "e3e5517b9077a0d6a2b622761a784089d52b7953eb94cd272eae341f7177c9fd",
+    "co": {
+      "size": "except Heathrow",
+      "weight": ""
+    },
+    "pi": {
+      "size": "except Heathrow",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Icelandair",
+    "checked": "2026-11-15",
+    "evidence": "36bd71c9181151331724b6b7e48fe84b4a66882b9f73a4a42ad96705ee1d27e5",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "IndiGo",
+    "checked": "2026-11-15",
+    "evidence": "70126b2e8dde3bcdacc16dd151f984ca901f28974acd20fde5eb921d9158ae89",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "purse or laptop bag",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Iran Air",
+    "checked": null,
+    "evidence": "eaca3f2e59e9d5dfda450c9f3e5ddd96a40732c93a1319f14fa955421ead0e83",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "ITA Airways",
+    "checked": "2026-11-15",
+    "evidence": "a21136eb81bbae1ae3ddcacd377729f4147405f36150e9ad13ec5244d461fe3a",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Japan Airlines",
+    "checked": "2026-11-02",
+    "evidence": "c13f7f7475977d8a932e2d1de88d925e0d0c9e4449b0ecbbda7731168846f720",
+    "co": {
+      "size": "international",
+      "weight": ""
+    },
+    "pi": {
+      "size": "international · under seat",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Jazeera Airways",
+    "checked": "2026-11-16",
+    "evidence": "55e2dd15171df8fd0d46d2a11bf649f21b571e41206e2435407a60a88afef071",
+    "co": {
+      "size": "Economy",
+      "weight": "Economy · Business 15 kg shared"
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Jeju Air",
+    "checked": "2026-11-13",
+    "evidence": "81b756d2039a35a37583efcfb9e69a115df4dabc524049351ae72be2ee66bb3f",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Jet2",
+    "checked": "2026-11-15",
+    "evidence": "9062f91e2c86511b9c45c5febd48da38b7d0b2dc984bb192a5691818ac1c1297",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "jetBlue",
+    "checked": "2026-11-15",
+    "evidence": "3b6a811d7f579034d04f134d164a3eced32c36aae4e8c3161e811427322f4b56",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "JetSMART",
+    "checked": "2026-11-13",
+    "evidence": "814e583f9325057c14fafb6a39f09b068a964d8e26e581b9d996143c69031d48",
+    "co": {
+      "size": "paid bag",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Jetstar",
+    "checked": "2026-11-10",
+    "evidence": "c56d095a471e124b2f340c37679225107ea5bb712d130f6b8b411342198f27a4",
+    "co": {
+      "size": "Starter · JQ changes 2 Feb 2027",
+      "weight": "Starter · 14 kg with bundle or add-on"
+    },
+    "pi": {
+      "size": "Starter · JQ changes 2 Feb 2027",
+      "weight": "Starter · 14 kg with bundle or add-on"
+    },
+    "expires": "2027-02-02"
+  },
+  {
+    "airline": "Jin Air",
+    "checked": "2026-11-13",
+    "evidence": "446aa5eb93304f6aab85111ebd8e7eb3c4f99a0fd9348562befdbd890c70ef7e",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Juneyao Airlines",
+    "checked": "2026-11-15",
+    "evidence": "36e499ceceb7cec727079a9692789a627d61aea191fb181b4ebb3328ef77fa72",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Kenya Airways",
+    "checked": "2026-11-13",
+    "evidence": "1f78ff911f202d066166fc2167e4264d6f3c780b60035e81bbf4bfa642551ab5",
+    "co": {
+      "size": "check class, route and accessory allowance",
+      "weight": ""
+    },
+    "pi": {
+      "size": "check class, route and accessory allowance",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "KLM",
+    "checked": "2026-11-10",
+    "evidence": "8476b7d84faa13481301e07d61bb1eebbeb9480f4f4a671f9a2e08d90559c2a8",
+    "co": {
+      "size": "",
+      "weight": "Economy · Business 18 kg shared"
+    },
+    "pi": {
+      "size": "",
+      "weight": "Economy · Business 18 kg shared"
+    }
+  },
+  {
+    "airline": "KM Malta Airlines",
+    "checked": "2026-11-10",
+    "evidence": "0826073c0877885cd7c7778e349326c4ff7fa48caf9bd4fd21e351788adac292",
+    "co": {
+      "size": "Economy",
+      "weight": ""
+    },
+    "pi": {
+      "size": "under seat",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Korean Air",
+    "checked": "2026-11-02",
+    "evidence": "e0472954f9a9667e6ab3fb8eb878e6d09ecb218e9997cc487d24457061e2e995",
+    "co": {
+      "size": "115 cm total or the side limits",
+      "weight": "First or Prestige 18 kg for two bags"
+    },
+    "pi": {
+      "size": "",
+      "weight": "First or Prestige 18 kg for two bags"
+    }
+  },
+  {
+    "airline": "Kuwait Airways",
+    "checked": "2026-11-13",
+    "evidence": "4e357a8ed4fab3fd01d5225b5400246cc3a2052ce22e492113c5736fe4427391",
+    "co": {
+      "size": "Royal, First and Business allow 11 kg",
+      "weight": ""
+    },
+    "pi": {
+      "size": "under seat",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "LATAM Airlines",
+    "checked": "2026-11-13",
+    "evidence": "b2b278fd3a8462c0c95ce07b806ab4e59031c6eb08d069f3813974b2b552df63",
+    "co": {
+      "size": "Light, Full or Standard",
+      "weight": "Premium 16 kg"
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Liat Air",
+    "checked": "2026-11-15",
+    "evidence": "43cd89558e512d86c25e8b8c3c54c735edc4c0afb98b51a61ec24567202d1616",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Lion Air",
+    "checked": "2026-11-15",
+    "evidence": "a25bf5ead66eb0343625f78cdd794ff4f0a15ffc28ecf4f760873b8f953fbe3b",
+    "co": {
+      "size": "Boeing or Airbus",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Loganair",
+    "checked": "2026-11-17",
+    "evidence": "812173b216c93d93e0cec9af5dc9ac1990f34803ebf0bb76f1673157dc8359a8",
+    "co": {
+      "size": "Fly Flex",
+      "weight": ""
+    },
+    "pi": {
+      "size": "handbag · extra laptop on Fly Flex+",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "LOT",
+    "checked": "2026-11-10",
+    "evidence": "d98c22eabbf5a69ec159c6ecccadeb65f7d499b4355f94fae3dec2c74469cd02",
+    "co": {
+      "size": "sides may vary up to 118 cm total",
+      "weight": ""
+    },
+    "pi": {
+      "size": "under seat",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Lufthansa",
+    "checked": "2026-11-10",
+    "evidence": "c4de28cf836519948182cec5802f89cec81e1e29647562880f60359787c981ec",
+    "co": {
+      "size": "short or medium haul · not Basic",
+      "weight": ""
+    },
+    "pi": {
+      "size": "short or medium haul",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Luxair",
+    "checked": "2026-11-10",
+    "evidence": "308bc5de58c70b324fc7b7566ba437ecfbc72d68bbf09d3a44985534567e1e8d",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Mahan Air",
+    "checked": "2026-11-10",
+    "evidence": "3c5a16e65d90e1a079d961a00f764f6c4c03932ff82543aa90d121602d72eb16",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Malaysia Airlines",
+    "checked": "2026-11-10",
+    "evidence": "2b8b63fdea06ef70e4930bed67c8fc4729104017984bd28cbb784a3d036e563d",
+    "co": {
+      "size": "",
+      "weight": "Economy"
+    },
+    "pi": {
+      "size": "under seat · briefcase, handbag or laptop",
+      "weight": "Economy"
+    }
+  },
+  {
+    "airline": "Middle East Airlines",
+    "checked": "2026-11-15",
+    "evidence": "7b0ba4af9dfd4cef657e051d0b531b968072f4d213c59d3a4f9690660663c758",
+    "co": {
+      "size": "except Düsseldorf or Copenhagen",
+      "weight": ""
+    },
+    "pi": {
+      "size": "except Düsseldorf or Copenhagen",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Mokulele Airlines",
+    "checked": "2026-11-13",
+    "evidence": "4f712fee73771f37e2ef5f36e6bdb06c87ef0782951ff84ceb8e848acc03aad6",
+    "co": {
+      "size": "the airline lists these figures for the personal item",
+      "weight": ""
+    },
+    "pi": {
+      "size": "see carry-on note",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Nepal Airlines",
+    "checked": "2026-11-17",
+    "evidence": "5fee8df2aec8a39471a5147489d3b6596e703a40346884dd2b3b413d80ff03e2",
+    "co": {
+      "size": "",
+      "weight": "Economy · Business 10 kg"
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "NokAir",
+    "checked": "2026-11-15",
+    "evidence": "4c0360048427d770a1a302643f1b5c89daea84378e98bb4fddc0d8b07fbe84db",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Norse Atlantic Airways",
+    "checked": "2026-11-13",
+    "evidence": "70aaa2db0af40713f3dc27f7668cbe862b4321a1b0f2dc12a1ecaaab68190f25",
+    "co": {
+      "size": "Economy",
+      "weight": "Premium 15 kg"
+    },
+    "pi": {
+      "size": "under seat",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Norwegian",
+    "checked": "2026-11-10",
+    "evidence": "76c10cb2816144af2165c97751114fad9c9fa05e9b109b1044b45fd2f6d56498",
+    "co": {
+      "size": "LowFare+",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Oman Air",
+    "checked": "2026-11-10",
+    "evidence": "5e3deaa502b0eebf6d28a9bf0f20863f8fc5e4a04e0dda7655c3b9b687c9e42f",
+    "co": {
+      "size": "Economy",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Pakistan International Airlines",
+    "checked": "2026-11-13",
+    "evidence": "5722ec8a3128b0b7abac1603b2241e58a33ee1afdb2dae59f4f28f5dda7d41fc",
+    "co": {
+      "size": "",
+      "weight": "Economy"
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Peach",
+    "checked": "2026-11-13",
+    "evidence": "5433c26e0cf2c6f6e4d3ccf4e8796e74c670bc24ba85c4a0e23ca116045ad636",
+    "co": {
+      "size": "strict total",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    },
+    "belowTotal": true
+  },
+  {
+    "airline": "Pegasus Airlines",
+    "checked": "2026-11-17",
+    "evidence": "dfb1ee7ec62e40a88ce00c216bf4eaa4d1e28d775de5a872e80eb27c765d69ea",
+    "co": {
+      "size": "international or Cyprus · paid or bundled",
+      "weight": ""
+    },
+    "pi": {
+      "size": "international or Cyprus",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Philippine Airlines",
+    "checked": "2026-11-13",
+    "evidence": "30005f96965017a1b94b29d1474b2f14a783b5deca644de444368812fe7d6e36",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Porter Airlines",
+    "checked": "2026-11-13",
+    "evidence": "a48186d76651d6af97c33373d2d511aedd032417f89f2760261d626c6966a505",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Qantas",
+    "checked": "2026-11-10",
+    "evidence": "8f3786ba2972e7e6f3753bb767aa6b13c9b4432de8f50847d81774525db4ad0a",
+    "co": {
+      "size": "international",
+      "weight": ""
+    },
+    "pi": {
+      "size": "international · under seat",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Qatar Airways",
+    "checked": "2026-11-10",
+    "evidence": "1a5034e9580873701b5bbdedef5e7c019bb327d5ab2d358bffd85f68aa416e08",
+    "co": {
+      "size": "except Brazil",
+      "weight": "Economy · Business and First 15 kg shared"
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Rex",
+    "checked": "2026-11-15",
+    "evidence": "4b87fd79a4870db4fb14ee1b673968a56208716a47aec2078c8b8675ebaf5aa8",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Riyadh Air",
+    "checked": "2026-11-13",
+    "evidence": "1293a0886a9839e29cc70c205d3fad393d46beab3c34326f7043e46980458f67",
+    "co": {
+      "size": "Economy",
+      "weight": ""
+    },
+    "pi": {
+      "size": "another Riyadh Air page says under 7 kg",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Royal Air Maroc",
+    "checked": "2026-11-10",
+    "evidence": "ad9a328577a39737c03d0db29e8945fde8534e8c571cc46e4fe32c39b9fe742b",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Royal Brunei Airlines",
+    "checked": "2026-11-10",
+    "evidence": "a79dcdb7849bfc88eac974d19e1c0e6e1cfd10fa12a42ecfe34216020cdf15f3",
+    "co": {
+      "size": "Business",
+      "weight": "per bag · 12 kg combined"
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Royal Jordanian",
+    "checked": "2026-11-10",
+    "evidence": "f93638941b8a386ce1eb7bd50177dcbce88a861d4f91d313a5baae5b24f1301d",
+    "co": {
+      "size": "one bag",
+      "weight": ""
+    },
+    "pi": {
+      "size": "under seat",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "RwandAir",
+    "checked": null,
+    "evidence": "b8b31ab925c4779e6d6e31e6616b9c74a418e0169c731d22de27cfbcf9d9962e",
+    "co": {
+      "size": "",
+      "weight": "Johannesburg 7 kg shared"
+    },
+    "pi": {
+      "size": "",
+      "weight": "Johannesburg 7 kg shared"
+    }
+  },
+  {
+    "airline": "Ryanair",
+    "checked": "2026-11-10",
+    "evidence": "6eb0242fe1536dd3dd0054f559efb4d52e271d07a115d05844cf9755e30d9db9",
+    "co": {
+      "size": "Priority or paid bag",
+      "weight": ""
+    },
+    "pi": {
+      "size": "under seat",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "S7",
+    "checked": "2026-11-15",
+    "evidence": "cb2c829f8b842e81959f05ecb96d255a68a4dc04b1c29a5673f43dbd26fa6506",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "SalamAir",
+    "checked": "2026-11-17",
+    "evidence": "dcf988574d3988d4d412401133454c7b2fdd040af80c7a2275426606c55c7b57",
+    "co": {
+      "size": "paid trolley bag",
+      "weight": ""
+    },
+    "pi": {
+      "size": "small bag under seat",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "SAS",
+    "checked": "2026-11-10",
+    "evidence": "dd9c66d26fb09f9b530468748ab33b3a1b7ffda6a5cf20385e54fea258c1d6d2",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "under seat · 18 L maximum",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Saudia",
+    "checked": "2026-11-02",
+    "evidence": "da9b7f42f8f7eab1708e76e9b21c99237744ae5fdba603298941c5a3588fe965",
+    "co": {
+      "size": "Guest · except from US or Canada",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Scoot",
+    "checked": "2026-11-10",
+    "evidence": "742dceac9197b7abb6f58b54cc38df19e78be205d19c818637c8bafee83b96bf",
+    "co": {
+      "size": "Economy",
+      "weight": "ScootPlus 15 kg shared"
+    },
+    "pi": {
+      "size": "",
+      "weight": "ScootPlus 15 kg shared"
+    }
+  },
+  {
+    "airline": "Shandong Airlines",
+    "checked": "2026-11-15",
+    "evidence": "5702658818468342d58ee8e5cdeea0def806547a34404d87b08ed278603714c7",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "under seat",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Sichuan Airlines",
+    "checked": "2026-11-13",
+    "evidence": "3f20677be9ffdb5dfacd268050a775d6215c1e313a9fd87dcd5b5d865662e9bf",
+    "co": {
+      "size": "Economy",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Singapore Airlines",
+    "checked": "2026-11-10",
+    "evidence": "88b5ed318e7fab835e3a5254288eac77351bac572b4facbdbe487881d855b14a",
+    "co": {
+      "size": "one cabin bag",
+      "weight": ""
+    },
+    "pi": {
+      "size": "larger items count as cabin",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Sky Airline",
+    "checked": "2026-11-10",
+    "evidence": "405fc8b324f01071778143fa8626d3d0db7791a65008db960a33b7097621660c",
+    "co": {
+      "size": "check fare",
+      "weight": ""
+    },
+    "pi": {
+      "size": "one handbag",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Skymark Airlines",
+    "checked": "2026-11-10",
+    "evidence": "1cf1cd8f24cfae4e000f5a81ccf0cf330d64cf6a9dd41878b1e67bc2f374fbd6",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "under seat",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Smartwings",
+    "checked": "2026-11-13",
+    "evidence": "0789ec04cf07a13146139f88f05b8a39bcf365d09305d915d352ba8dcbdcf4d3",
+    "co": {
+      "size": "Economy",
+      "weight": ""
+    },
+    "pi": {
+      "size": "purse or laptop · not Lite",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "South African Airways",
+    "checked": "2026-11-15",
+    "evidence": "8fab25351efc56d9a2949a6cb0992bbc80690f5f249e213e76bbb48111586e4f",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Southwest",
+    "checked": "2026-11-10",
+    "evidence": "57949dcfe6bd147a6be8ab1687e259f51f3cbd553ddbbe9595ed95dc4ff63973",
+    "co": {
+      "size": "check start date",
+      "weight": ""
+    },
+    "pi": {
+      "size": "under seat",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "SpiceJet",
+    "checked": "2026-11-13",
+    "evidence": "4ec819893d22ef959925115f6ba03ef74cdce64d7c7eaa26db7691e08638beea",
+    "co": {
+      "size": "Boeing only",
+      "weight": ""
+    },
+    "pi": {
+      "size": "laptop or purse",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Spring Airlines",
+    "checked": "2026-11-15",
+    "evidence": "934c010d6f9c84ecbfed13b3153410a943f076b047957263a50c0f7a37baf29c",
+    "co": {
+      "size": "standard fare",
+      "weight": ""
+    },
+    "pi": {
+      "size": "under seat",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "SriLankan Airlines",
+    "checked": "2026-11-15",
+    "evidence": "d79e81445d28dced9a23c50ccdb0b82110705e60dd8d335dc04809a596d3fa18",
+    "co": {
+      "size": "Economy",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "STARLUX Airlines",
+    "checked": "2026-11-18",
+    "evidence": "4e4190682415b4fee7b3a64272185d5f8016b93bb60f23c931bbec12250c2631",
+    "co": {
+      "size": "Economy",
+      "weight": "Economy · Business 10 kg per bag, 14 kg total"
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Sun Country Airlines",
+    "checked": "2026-11-15",
+    "evidence": "4754ce771c21a1f606caa14664661780141a2d0dcec2ff68b76828ab160dce9a",
+    "co": {
+      "size": "check fare",
+      "weight": ""
+    },
+    "pi": {
+      "size": "under seat",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "SunExpress Airlines",
+    "checked": "2026-11-13",
+    "evidence": "0e7db09d4f746a41abce7f7d172bef3295a83cb466755e3ea7bea814a3dd3216",
+    "co": {
+      "size": "paid on SunLight",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "SWISS",
+    "checked": "2026-11-10",
+    "evidence": "0c99ad0e7636e9f3508f72cc506ee5a8c6fc69f12bd610050803c33fe8efa0cb",
+    "co": {
+      "size": "short or medium haul · not Basic",
+      "weight": ""
+    },
+    "pi": {
+      "size": "short or medium haul",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "TAAG",
+    "checked": "2026-11-15",
+    "evidence": "de7f28d4218966cd775593f08857efd41d7eff4b61f8e696ba5a5010be8a7a2e",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "TAP Portugal",
+    "checked": "2026-11-10",
+    "evidence": "123c2804a4254832ce483cbb6e2912f535ebac3b921aa96254ead24de61da62c",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "printed units disagree",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "TAROM",
+    "checked": "2026-11-15",
+    "evidence": "1a16d5122b508fba65e231d37f36e9a6b971d4a2c9926858bc3d1760bb3f4196",
+    "co": {
+      "size": "Boeing only",
+      "weight": ""
+    },
+    "pi": {
+      "size": "under seat",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Thai Airways",
+    "checked": "2026-11-02",
+    "evidence": "0e970ac3a37610c3d1c9475e9afea7cab1b9d0dbfc31be95827ad497b506b672",
+    "co": {
+      "size": "check total rule",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Thai Lion Air",
+    "checked": "2026-11-13",
+    "evidence": "7b8bc592291c61c52d12b9b5f23e9cb70b1f39efd0e1bbd6db3dd43144b5411f",
+    "co": {
+      "size": "two items total",
+      "weight": ""
+    },
+    "pi": {
+      "size": "laptop or handbag",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Tianjin Airlines",
+    "checked": "2026-11-15",
+    "evidence": "436de6339d5fdb2f1d8e82aaea56ec211c756a3c8385c973fa8ae8f6ca9693e4",
+    "co": {
+      "size": "international or regional · excludes wheels",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Tigerair Taiwan",
+    "checked": "2026-11-18",
+    "evidence": "4f19f7db8100c80144a60401df6098bcec4390d0fbe593fc32dd378805520beb",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Transavia Airlines",
+    "checked": "2026-11-15",
+    "evidence": "95b664c9ecb8a60375118c9b6303d25f4e5637efec5de970a94f8459d7f67893",
+    "co": {
+      "size": "check fare",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Trinity Airways",
+    "checked": "2026-11-13",
+    "evidence": "5b84f67e1e1b8a0b47840b77da722fa1ca871ad312f1b1d87c2b8ce880c22e63",
+    "co": {
+      "size": "Economy",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "TUI",
+    "checked": "2026-11-10",
+    "evidence": "02095a77c6bb2e8eec663d931f15411491f93eac9560917a70a81ca010d010e6",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Tunisair",
+    "checked": "2026-11-15",
+    "evidence": "787acedad3e6a95dbc0bc5d4987ede563843c367cacbc01f7d7d94ea89b827af",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Turkish Airlines",
+    "checked": "2026-11-02",
+    "evidence": "d56adc16e36e17a46338589d31c556c82c22ebc35ee7845822cec618ee2d1f22",
+    "co": {
+      "size": "Economy",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Turkmenistan Airlines",
+    "checked": "2026-11-15",
+    "evidence": "1d85cd11fbf98620630e7e8d741e9b0a2249b598037eb869de8ab91dcde9bb2a",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "United Airlines",
+    "checked": "2026-11-15",
+    "evidence": "0d34bd7df7fea0a0c2615f0f4dbe35015a45fa6a290b1f65f47087c064b0e38a",
+    "co": {
+      "size": "standard Economy only",
+      "weight": ""
+    },
+    "pi": {
+      "size": "under seat",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "US-Bangla Airlines",
+    "checked": "2026-11-18",
+    "evidence": "b259ffaec2181a6d6f4c196264b1102b3c965179b404a394b8801fbfe4d065f8",
+    "co": {
+      "size": "Boeing 737-800 only",
+      "weight": ""
+    },
+    "pi": {
+      "size": "laptop",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "uTair Airlines",
+    "checked": "2026-11-15",
+    "evidence": "3efe8daee7f65dce8cb4ca5d147ec5d369b1e23798b90b917e93bc0a11545d49",
+    "co": {
+      "size": "Minimum or Optimum",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Uzbekistan Airways",
+    "checked": "2026-11-15",
+    "evidence": "a21ac2096348ab693f34269829d2a87e5817c3c65fcaa757ca09496c774716fa",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "under seat",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "VietJet Air",
+    "checked": "2026-11-10",
+    "evidence": "6ae65260d9da30585c63dc3075ff4ee0e16d36f0c1bcace06429b3aa95582905",
+    "co": {
+      "size": "weight varies by fare and route",
+      "weight": "Varies by fare and route"
+    },
+    "pi": {
+      "size": "laptop bag · handbag 30 × 20 × 10 cm",
+      "weight": "Varies by fare and route"
+    }
+  },
+  {
+    "airline": "Vietnam Airlines",
+    "checked": "2026-11-15",
+    "evidence": "b64ea773c5c762a92d0a852aaf4dd83bbac4d006ca05922e834df2e8b83ed1b7",
+    "co": {
+      "size": "check route",
+      "weight": "Economy or Premium Economy · other routes"
+    },
+    "pi": {
+      "size": "check route",
+      "weight": "Economy or Premium Economy · other routes"
+    }
+  },
+  {
+    "airline": "Virgin Atlantic",
+    "checked": "2026-11-10",
+    "evidence": "44d7bc634bf84e7d6c03bb218cb3ffb31ec414ea811379e28e0b25073d9e45fb",
+    "co": {
+      "size": "Economy",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Virgin Australia",
+    "checked": "2026-11-13",
+    "evidence": "f8ef215ac8cb2cf57a0c709bbd7145d6a9d6da289fbde86f5685255c6c3f3fb2",
+    "co": {
+      "size": "Economy",
+      "weight": "Economy · Business 14 kg for two small bags"
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Viva",
+    "checked": "2026-11-13",
+    "evidence": "2115e1752b62b01c5562787b0bdc13206c8db11428a0731085a1792f97566fd7",
+    "co": {
+      "size": "Switch",
+      "weight": ""
+    },
+    "pi": {
+      "size": "under seat",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Volaris",
+    "checked": "2026-11-15",
+    "evidence": "1440378ceb21b9441ac68e4ddea86d1c2bac0911cb621cad02e59891e69a7900",
+    "co": {
+      "size": "combined cap applies",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Volotea",
+    "checked": "2026-11-15",
+    "evidence": "1e7eba9b238d7f1d1c0d1361fc3071f82ec9ef38a41b24b37541b3def867ebca",
+    "co": {
+      "size": "check fare",
+      "weight": ""
+    },
+    "pi": {
+      "size": "under seat",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Vueling",
+    "checked": "2026-11-13",
+    "evidence": "bcddb719bdb1e7d722da323f374145090e73c79e7c6cf27cc7a881d27be920cf",
+    "co": {
+      "size": "service, seat or bundle required",
+      "weight": ""
+    },
+    "pi": {
+      "size": "under seat",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "WestJet",
+    "checked": "2026-11-10",
+    "evidence": "d0252746b495c46c5c901e656f33511db9cb77de26275a2a54e746a93b4e1547",
+    "co": {
+      "size": "check fare",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Widerøe",
+    "checked": "2026-11-13",
+    "evidence": "6c942c54805c1c59497303a9ea024691669077e0378c3dd9b3c96ad6e7b9b90a",
+    "co": {
+      "size": "paid on Mini",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Wizz Air",
+    "checked": "2026-11-10",
+    "evidence": "2cdb41d8ff5053dcf31377c0f526f7813780471d02b52a561f37186d6efb81d6",
+    "co": {
+      "size": "WIZZ Priority",
+      "weight": ""
+    },
+    "pi": {
+      "size": "under seat",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "Xiamen",
+    "checked": "2026-11-15",
+    "evidence": "3909dc9edc26cba88f9ed0b7b62aa05948aa69f30447e06067d1414002a9a648",
+    "co": {
+      "size": "",
+      "weight": ""
+    },
+    "pi": {
+      "size": "",
+      "weight": ""
+    }
+  },
+  {
+    "airline": "ZIPAIR",
+    "checked": "2026-11-13",
+    "evidence": "91d86129d742b5e7a3236f982988ce1e34f0de6ddbaee45ade5861f07834d84e",
+    "co": {
+      "size": "standard allowance",
+      "weight": ""
+    },
+    "pi": {
+      "size": "second piece",
+      "weight": ""
+    }
+  }
+]
