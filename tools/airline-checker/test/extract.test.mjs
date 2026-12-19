@@ -7,8 +7,10 @@ const cases = [
   ['Carry-on bags must not exceed 22" x 14" x 9" (56 x 36 x 23 cm).', [[55.9, 35.6, 22.9], [56, 36, 23]], []],
   ['Hand baggage 55cm x 40cm x 23cm, max 8kg; personal item 40 × 30 × 15 cm', [[55, 40, 23], [40, 30, 15]], [8]],
   ['carry-on: 24 x 16 x 10 inches, 35 lbs', [[61, 40.6, 25.4]], [15.9]],
+  ['Personal item: maximum dimensions 40 cm/15 in x 30 cm/11 in x 20 cm/7 in each, 3 kg', [[40, 30, 20]], [3]],
   ['Bagage cabine 55 x 35 x 25 cm (poignées et roues comprises), 12 kg au total', [[55, 35, 25]], [12]],
 ];
+assert.deepEqual(extract('Personal item 40 cm/15 in x 30 cm/11 in x 7 in').triples, [], 'mixed units are not guessed');
 // labelled sizes (Aer Lingus, IndiGo and other wordings)
 const labelled = [
   ['Carry-on: Maximum weight: 10kg (22lb) Maximum Size; Height 55cm (21.5") Width 40cm (15.5") Depth 24cm (9.5") 1 x Small Personal Item', [55, 40, 24]],

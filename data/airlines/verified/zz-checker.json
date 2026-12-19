@@ -33,8 +33,8 @@
      "d_in",
      "lb"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-09",
+    "from": "page"
    }
   },
   "personal": {
@@ -49,7 +49,9 @@
    "allowed": true,
    "units": {
     "printed": {
-     "d": null,
+     "d": [
+      "metric"
+     ],
      "l": null,
      "kg": [
       "metric"
@@ -66,15 +68,15 @@
      "d_in",
      "lb"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-09",
+    "from": "page"
    }
   },
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.airarabia.com/en/help/baggage-enquiries/hand-baggage_baggage-enquiries",
   "quote": "bin baggage allowance? The total cabin baggage allowance is 7 kg, plus an additional 3 kg for a personal item. This includes your carry-on bag, personal item, and any duty-free purchases: 1 cabin bag: max 55 × 40 × 20 cm",
-  "checked": "2026-11-10",
+  "checked": "2026-12-09",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -93,7 +95,9 @@
    "weight_kg": null,
    "units": {
     "printed": {
-     "d": null,
+     "d": [
+      "metric"
+     ],
      "l": null,
      "kg": null
     },
@@ -107,8 +111,8 @@
     "converted": [
      "d_in"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-09",
+    "from": "page"
    }
   },
   "personal": {
@@ -123,7 +127,9 @@
    "allowed": true,
    "units": {
     "printed": {
-     "d": null,
+     "d": [
+      "metric"
+     ],
      "l": null,
      "kg": null
     },
@@ -137,15 +143,15 @@
     "converted": [
      "d_in"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-09",
+    "from": "page"
    }
   },
   "combined_kg": 7,
   "fareNote": "",
   "source": "https://www.airasia.com/aa/inflight-comforts/en/gb/baggage.html",
   "quote": "Baggage You are allowed to carry two cabin baggage of up to 7kg onboard Need to carry more? Add an extra 7kg with Xtra Carry-On or Fast Pass FREE XTRA CARRY-ON FAST PASS Total weight 7kg 14kg* 14kg* Cabin Baggage Dimensi",
-  "checked": "2026-11-10",
+  "checked": "2026-12-09",
   "status": "verified",
   "by": "airline-checker",
   "combinedUnits": {
@@ -158,8 +164,8 @@
    "converted": [
     "lb"
    ],
-   "read": "2026-11-14",
-   "from": "quote"
+   "read": "2026-12-09",
+   "from": "page"
   }
  },
  {
@@ -177,7 +183,9 @@
    "weight_kg": null,
    "units": {
     "printed": {
-     "d": null,
+     "d": [
+      "metric"
+     ],
      "l": null,
      "kg": null
     },
@@ -191,8 +199,8 @@
     "converted": [
      "d_in"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-09",
+    "from": "page"
    }
   },
   "personal": {
@@ -223,15 +231,15 @@
     "converted": [
      "d_in"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-09",
+    "from": "page"
    }
   },
   "combined_kg": 8,
   "fareNote": "",
   "source": "https://www.airbaltic.com/en/baggage/cabin-baggage",
   "quote": "ur ticket type. Economy class Economy MINI 1 personal item (40 × 30 × 15 cm) Total weight: up to 8 kg. The bag must fit under the seat in front of you. Personal items are as follows: handbag, small backpack, laptop bag,",
-  "checked": "2026-11-10",
+  "checked": "2026-12-09",
   "status": "verified",
   "by": "airline-checker",
   "combinedUnits": {
@@ -244,8 +252,8 @@
    "converted": [
     "lb"
    ],
-   "read": "2026-11-14",
-   "from": "quote"
+   "read": "2026-12-09",
+   "from": "page"
   }
  },
  {
@@ -278,8 +286,8 @@
     "l_in": null,
     "lb": null,
     "converted": [],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-09",
+    "from": "page"
    }
   },
   "personal": {
@@ -309,15 +317,15 @@
     "l_in": null,
     "lb": null,
     "converted": [],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-09",
+    "from": "page"
    }
   },
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.aircanada.com/ca/en/aco/home/plan/baggage/carry-on.html",
-  "quote": "itional items Standard item Maximum dimensions (D x W x H): 23 x 40 x 55 cm/9 x 15.5 x 21.5 in Personal item Maximum dimensions (D x W x H): 33 x 43 x 16 cm/13 x 17 x 6 in Maximum dimensions include wheels and handles. N",
-  "checked": "2026-11-10",
+  "quote": "mated remains Standard item Maximum dimensions (D x W x H): 23 x 40 x 55 cm/9 x 15.5 x 21.5 in Personal item Maximum dimensions (D x W x H): 33 x 43 x 16 cm/13 x 17 x 6 in Maximum dimensions include wheels and handles. N",
+  "checked": "2026-12-09",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -340,7 +348,9 @@
       "metric"
      ],
      "l": null,
-     "kg": null
+     "kg": [
+      "metric"
+     ]
     },
     "d_in": [
      21.7,
@@ -353,8 +363,8 @@
      "d_in",
      "lb"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-09",
+    "from": "page"
    }
   },
   "personal": {
@@ -385,15 +395,15 @@
     "converted": [
      "d_in"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-09",
+    "from": "page"
    }
   },
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.aireuropa.com/uk/en/aea/travel-information/baggage/carry-on-luggage.html",
   "quote": "n bag meet the requirements set out below. 5\"> Carry-on Bag 55 x 35 x 25 cm. Tourist: One 10-kg bag Business: Two bags (14-kg between the two) Personal Accessories 40 cm x 30 cm x 15 cm. Carry-on bag The cabin suitcase m",
-  "checked": "2026-11-10",
+  "checked": "2026-12-09",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -412,22 +422,23 @@
    "weight_kg": null,
    "units": {
     "printed": {
-     "d": null,
+     "d": [
+      "metric",
+      "imperial"
+     ],
      "l": null,
      "kg": null
     },
     "d_in": [
      21.7,
      13.8,
-     9.8
+     9.9
     ],
     "l_in": null,
     "lb": null,
-    "converted": [
-     "d_in"
-    ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "converted": [],
+    "read": "2026-12-09",
+    "from": "page"
    }
   },
   "personal": {
@@ -442,29 +453,30 @@
    "allowed": true,
    "units": {
     "printed": {
-     "d": null,
+     "d": [
+      "metric",
+      "imperial"
+     ],
      "l": null,
      "kg": null
     },
     "d_in": [
-     15.7,
-     11.8,
-     5.9
+     16,
+     12,
+     6
     ],
     "l_in": null,
     "lb": null,
-    "converted": [
-     "d_in"
-    ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "converted": [],
+    "read": "2026-12-09",
+    "from": "page"
    }
   },
   "combined_kg": 12,
   "fareNote": "",
   "source": "https://wwws.airfrance.us/information/bagages/bagage-cabine-soute",
   "quote": "ing on the fare chosen + 1 small bag (maximum total weight: 12 kg/26.4 lb.) In the Premium cabin, 2 hand baggage items + 1 small bag (maximum total weight: 12 kg/26.4 lb.) In the Business and La Première cabins, 2 hand b",
-  "checked": "2026-11-10",
+  "checked": "2026-12-09",
   "status": "verified",
   "by": "airline-checker",
   "combinedUnits": {
@@ -476,8 +488,8 @@
    },
    "lb": 26.4,
    "converted": [],
-   "read": "2026-11-14",
-   "from": "quote"
+   "read": "2026-12-09",
+   "from": "page"
   }
  },
  {
@@ -514,8 +526,8 @@
      "d_in",
      "lb"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-09",
+    "from": "page"
    }
   },
   "personal": {
@@ -528,23 +540,24 @@
     "printed": {
      "d": null,
      "l": null,
-     "kg": null
+     "kg": [
+      "metric",
+      "imperial"
+     ]
     },
     "d_in": null,
     "l_in": null,
-    "lb": 8.8,
-    "converted": [
-     "lb"
-    ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "lb": 9,
+    "converted": [],
+    "read": "2026-12-09",
+    "from": "page"
    }
   },
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.airmacau.com.mo/#/detailsUS?__parameter=eyJmcm9tIjoiIn0",
   "quote": "icted to 1 piece per passenger only, with maximum weight of 7 kg. Maximum dimension must not exceed 56 cm x 36 cm x 23 cm. In addition, passengers may allowed to carry onboard the following items for free : ● A small bri",
-  "checked": "2026-11-10",
+  "checked": "2026-12-09",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -563,7 +576,9 @@
    "weight_kg": 10,
    "units": {
     "printed": {
-     "d": null,
+     "d": [
+      "metric"
+     ],
      "l": null,
      "kg": [
       "metric"
@@ -580,8 +595,8 @@
      "d_in",
      "lb"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-10",
+    "from": "page"
    }
   },
   "personal": {
@@ -596,7 +611,9 @@
    "allowed": true,
    "units": {
     "printed": {
-     "d": null,
+     "d": [
+      "metric"
+     ],
      "l": null,
      "kg": null
     },
@@ -610,15 +627,15 @@
     "converted": [
      "d_in"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-10",
+    "from": "page"
    }
   },
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.iberia.com/es/equipajes/de-mano/",
   "quote": "beria, todas nuestras tarifas incluyen un equipaje de hasta 10 Kg y un equipaje de mano personal gratuito. Recuerda que debes asegurarte de cumplir con las medidas y pesos establecidos para que tu equipaje de mano pueda",
-  "checked": "2026-11-10",
+  "checked": "2026-12-10",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -637,7 +654,9 @@
    "weight_kg": null,
    "units": {
     "printed": {
-     "d": null,
+     "d": [
+      "metric"
+     ],
      "l": null,
      "kg": null
     },
@@ -651,8 +670,8 @@
     "converted": [
      "d_in"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-10",
+    "from": "page"
    }
   },
   "personal": {
@@ -667,7 +686,9 @@
    "allowed": true,
    "units": {
     "printed": {
-     "d": null,
+     "d": [
+      "metric"
+     ],
      "l": null,
      "kg": null
     },
@@ -681,15 +702,15 @@
     "converted": [
      "d_in"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-10",
+    "from": "page"
    }
   },
   "combined_kg": 7,
   "fareNote": "",
   "source": "https://www.airasia.com/aa/inflight-comforts/en/gb/baggage.html",
   "quote": "Baggage You are allowed to carry two cabin baggage of up to 7kg onboard Need to carry more? Add an extra 7kg with Xtra Carry-On or Fast Pass FREE XTRA CARRY-ON FAST PASS Total weight 7kg 14kg* 14kg* Cabin Baggage Dimensi",
-  "checked": "2026-11-10",
+  "checked": "2026-12-10",
   "status": "verified",
   "by": "airline-checker",
   "combinedUnits": {
@@ -702,8 +723,8 @@
    "converted": [
     "lb"
    ],
-   "read": "2026-11-14",
-   "from": "quote"
+   "read": "2026-12-10",
+   "from": "page"
   }
  },
  {
@@ -737,8 +758,8 @@
     "converted": [
      "d_in"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-10",
+    "from": "page"
    }
   },
   "personal": {
@@ -752,7 +773,7 @@
   "fareNote": "",
   "source": "https://us.aircalin.com/en/baggages/cabin-baggages",
   "quote": "1 accessory* Please refer to your electronic ticket. Weight 7kg maximum 12kg maximum 12kg maximum 12kg maximum 5kg maximum Dimension 55 x 35 x 25 cm for a total of 115 cm** 55 x 35 x 25 cm for a total of 115 cm** 55 x 35",
-  "checked": "2026-11-10",
+  "checked": "2026-12-10",
   "status": "verified",
   "by": "airline-checker",
   "combinedUnits": {
@@ -765,8 +786,8 @@
    "converted": [
     "lb"
    ],
-   "read": "2026-11-14",
-   "from": "quote"
+   "read": "2026-12-10",
+   "from": "page"
   }
  },
  {
@@ -776,15 +797,18 @@
   ],
   "carryOn": {
    "dims_cm": [
-    55.9,
-    35.6,
-    22.9
+    56,
+    36,
+    23
    ],
    "linear_cm": null,
    "weight_kg": null,
    "units": {
     "printed": {
-     "d": null,
+     "d": [
+      "metric",
+      "imperial"
+     ],
      "l": null,
      "kg": null
     },
@@ -795,18 +819,16 @@
     ],
     "l_in": null,
     "lb": null,
-    "converted": [
-     "d_in"
-    ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "converted": [],
+    "read": "2026-12-10",
+    "from": "page"
    }
   },
   "personal": {
    "dims_cm": [
-    45.7,
-    35.6,
-    20.3
+    45,
+    35,
+    20
    ],
    "linear_cm": null,
    "weight_kg": null,
@@ -828,18 +850,16 @@
     ],
     "l_in": null,
     "lb": null,
-    "converted": [
-     "d"
-    ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "converted": [],
+    "read": "2026-12-10",
+    "from": "page"
    }
   },
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.aa.com/web/i18n/travel-info/baggage/carry-on-baggage.html",
   "quote": "nder the seat in front of you. Dimensions should not exceed 18 x 14 x 8 inches (45 x 35 x 20 cm). These don’t count as your personal item or carry-on: Diaper bags (1 per child) Breast pump Small, soft-sided cooler of bre",
-  "checked": "2026-11-10",
+  "checked": "2026-12-10",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -858,8 +878,12 @@
    "weight_kg": null,
    "units": {
     "printed": {
-     "d": null,
-     "l": null,
+     "d": [
+      "metric"
+     ],
+     "l": [
+      "metric"
+     ],
      "kg": null
     },
     "d_in": [
@@ -873,8 +897,8 @@
      "d_in",
      "l_in"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-10",
+    "from": "page"
    }
   },
   "personal": {
@@ -889,7 +913,9 @@
    "allowed": true,
    "units": {
     "printed": {
-     "d": null,
+     "d": [
+      "metric"
+     ],
      "l": null,
      "kg": null
     },
@@ -903,15 +929,15 @@
     "converted": [
      "d_in"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-10",
+    "from": "page"
    }
   },
   "combined_kg": 10,
   "fareNote": "",
   "source": "https://www.ana.co.jp/en/us/travel-information/baggage-information/carry-on/",
   "quote": "e personal item, with a total combined weight not exceeding 10 kg. In addition, personal items must be stowed under the seat in front of you. If you carry on board any baggage exceeding the carry-on baggage allowance, it",
-  "checked": "2026-11-10",
+  "checked": "2026-12-10",
   "status": "verified",
   "by": "airline-checker",
   "combinedUnits": {
@@ -924,8 +950,8 @@
    "converted": [
     "lb"
    ],
-   "read": "2026-11-14",
-   "from": "quote"
+   "read": "2026-12-10",
+   "from": "page"
   }
  },
  {
@@ -962,8 +988,8 @@
      "d_in",
      "lb"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-10",
+    "from": "page"
    }
   },
   "personal": {
@@ -994,15 +1020,15 @@
     "converted": [
      "d_in"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-10",
+    "from": "page"
    }
   },
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.austrian.com/bg/en/handgepaeck.html",
   "quote": "s Short- and medium-haul Economy Basic 1 personal item max. 40 x 30 x 15 cm Economy Light, Comfort, Comfort Green & Flex 1 personal item max. 40 x 30 x 15 cm 1 item of carry-on baggage max. 8 kg max. 55 x 40 x 23 cm Busi",
-  "checked": "2026-11-10",
+  "checked": "2026-12-10",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -1041,8 +1067,8 @@
      "d_in",
      "lb"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-11",
+    "from": "page"
    }
   },
   "personal": {
@@ -1056,7 +1082,7 @@
   "fareNote": "",
   "source": "https://www.azal.az/en/information/baggage/hand/",
   "quote": "y the passenger in the cabin of the aircraft weighing up to 10 kg (one piece) and the size of in three dimensions must not exceed 118 cm (55 cm * 40 cm * 23 cm) . Unchecked baggage allowance on the flights of Azerbaijan",
-  "checked": "2026-11-10",
+  "checked": "2026-12-11",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -1094,8 +1120,8 @@
      "d",
      "kg"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-11",
+    "from": "page"
    }
   },
   "personal": {
@@ -1109,7 +1135,7 @@
   "fareNote": "",
   "source": "https://www.bahamasair.com/baggage-information/carry-on-allowance",
   "quote": "hen measured conforms to the under seat size – a maximum of 22″ x 14″ x 9″ and weight of 20 lbs. The rules tariffs specify free baggage allowances, which include carry-on baggage. However, over and above this allowance,",
-  "checked": "2026-11-10",
+  "checked": "2026-12-11",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -1162,23 +1188,22 @@
    "units": {
     "printed": {
      "d": [
-      "metric"
+      "metric",
+      "imperial"
      ],
      "l": null,
      "kg": null
     },
     "d_in": [
      22,
-     17.7,
-     9.8
+     18,
+     10
     ],
     "l_in": null,
     "lb": null,
-    "converted": [
-     "d_in"
-    ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "converted": [],
+    "read": "2026-12-11",
+    "from": "page"
    }
   },
   "personal": {
@@ -1194,30 +1219,29 @@
    "units": {
     "printed": {
      "d": [
-      "metric"
+      "metric",
+      "imperial"
      ],
      "l": null,
      "kg": null
     },
     "d_in": [
-     15.7,
-     11.8,
-     5.9
+     16,
+     12,
+     6
     ],
     "l_in": null,
     "lb": null,
-    "converted": [
-     "d_in"
-    ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "converted": [],
+    "read": "2026-12-11",
+    "from": "page"
    }
   },
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.britishairways.com/content/en/us/information/baggage-essentials",
   "quote": "ked bags No checked baggage included ( kg/ lb) 1 cabin bag (56 x 45 x 25cm) 1 handbag or backpack (40 x 30 x 15cm) Infants (Under 2 years old) 1 checked bag No checked baggage included ( kg/ lb) 1 cabin bag (56 x 45 x 25",
-  "checked": "2026-11-10",
+  "checked": "2026-12-11",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -1255,8 +1279,8 @@
      "d_in",
      "lb"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-11",
+    "from": "page"
    }
   },
   "personal": {
@@ -1287,15 +1311,15 @@
     "converted": [
      "d_in"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-11",
+    "from": "page"
    }
   },
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.brusselsairlines.com/br/en/extra-services/baggage/carry-on-baggage",
   "quote": "s Short- and medium-haul Economy Basic 1 personal item max. 40 x 30 x 15 cm Economy Light, Comfort, Comfort Green & Flex 1 personal item max. 40 x 30 x 15 cm 1 item of carry-on baggage max. 8 kg max. 55 x 40 x 23 cm Busi",
-  "checked": "2026-11-10",
+  "checked": "2026-12-11",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -1330,8 +1354,8 @@
     "converted": [
      "d_in"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-11",
+    "from": "page"
    }
   },
   "personal": {
@@ -1362,27 +1386,29 @@
     "converted": [
      "d_in"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-11",
+    "from": "page"
    }
   },
   "combined_kg": 12,
   "fareNote": "",
   "source": "https://air.bg/en/baggage-policy",
   "quote": "ass 1 piece of carry-on baggage up to 10 kg with dimensions 55×40×23 cm (total dimensions up to 118 cm) and* 1 handbag/laptop (personal item) with dimensions up to 40×30×15 cm. The maximum combined weight of both items i",
-  "checked": "2026-11-10",
+  "checked": "2026-12-11",
   "status": "verified",
   "by": "airline-checker",
   "combinedUnits": {
    "printed": {
-    "kg": null
+    "kg": [
+     "metric"
+    ]
    },
    "lb": 26.5,
    "converted": [
     "lb"
    ],
-   "read": "2026-11-14",
-   "from": "quote"
+   "read": "2026-12-11",
+   "from": "page"
   }
  },
  {
@@ -1400,7 +1426,10 @@
    "weight_kg": 7,
    "units": {
     "printed": {
-     "d": null,
+     "d": [
+      "metric",
+      "imperial"
+     ],
      "l": null,
      "kg": [
       "metric"
@@ -1408,17 +1437,16 @@
     },
     "d_in": [
      22,
-     14.2,
-     9.1
+     14,
+     9
     ],
     "l_in": null,
     "lb": 15.4,
     "converted": [
-     "d_in",
      "lb"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-11",
+    "from": "page"
    }
   },
   "personal": {
@@ -1432,7 +1460,7 @@
   "fareNote": "",
   "source": "https://angkorair.com/info/baggage-information",
   "quote": "rnational flights will not include Checked Baggage but only 7 Kg hand baggage. Passenger can buy Checked Baggage at airport or pre-pay to us by emailing to [email protected] at least 7 days prior to your departure date.",
-  "checked": "2026-11-10",
+  "checked": "2026-12-11",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -1466,8 +1494,8 @@
     "l_in": null,
     "lb": null,
     "converted": [],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-11",
+    "from": "page"
    }
   },
   "personal": {
@@ -1483,7 +1511,8 @@
    "units": {
     "printed": {
      "d": [
-      "metric"
+      "metric",
+      "imperial"
      ],
      "l": null,
      "kg": null
@@ -1495,30 +1524,29 @@
     ],
     "l_in": null,
     "lb": null,
-    "converted": [
-     "d_in"
-    ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "converted": [],
+    "read": "2026-12-11",
+    "from": "page"
    }
   },
   "combined_kg": 8,
   "fareNote": "",
   "source": "https://www.condor.com/en-us/information-services/baggage/carry-on-baggage/",
-  "quote": "and, Czechia and Hungary Economy Light Small bag dimensions 40 × 30 × 15 cm (15.7 x 11.8 x 3.9 in): allowed Carry-on baggage dimensions 55 × 40 × 23 cm (21.6 x 15.7 x 9.0 in): 1 baggage item Total permissible weight: 8 k",
-  "checked": "2026-11-10",
+  "quote": "and, Czechia and Hungary Economy Light Small bag dimensions 40 × 30 × 15 cm (15.7 x 11.8 x 5.9 in): allowed Carry-on baggage dimensions 55 × 40 × 23 cm (21.6 x 15.7 x 9.0 in): 1 baggage item Total permissible weight: 8 k",
+  "checked": "2026-12-11",
   "status": "verified",
   "by": "airline-checker",
   "combinedUnits": {
    "printed": {
-    "kg": null
+    "kg": [
+     "metric",
+     "imperial"
+    ]
    },
    "lb": 17.6,
-   "converted": [
-    "lb"
-   ],
-   "read": "2026-11-14",
-   "from": "quote"
+   "converted": [],
+   "read": "2026-12-11",
+   "from": "page"
   }
  },
  {
@@ -1540,7 +1568,9 @@
       "metric"
      ],
      "l": null,
-     "kg": null
+     "kg": [
+      "metric"
+     ]
     },
     "d_in": [
      23.6,
@@ -1553,8 +1583,8 @@
      "d_in",
      "lb"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-12",
+    "from": "page"
    }
   },
   "personal": {
@@ -1568,7 +1598,7 @@
   "fareNote": "",
   "source": "https://conviasa.aero/en/guiapasajero/franquiciadeequipaje",
   "quote": "mum length of 90 cm. Hand luggage must measure a maximum of 60x40x30 cm. Equipment/Aircraft Economy Class Business Class Carry-on Baggage Airbus A-340 1 piece of 23 kg 2 pieces of 23 kg 1 piece of 08 kg Embraer E-190 1 p",
-  "checked": "2026-11-10",
+  "checked": "2026-12-12",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -1606,8 +1636,8 @@
      "d_in",
      "lb"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-12",
+    "from": "page"
    }
   },
   "personal": {
@@ -1622,7 +1652,9 @@
    "allowed": true,
    "units": {
     "printed": {
-     "d": null,
+     "d": [
+      "metric"
+     ],
      "l": null,
      "kg": null
     },
@@ -1636,15 +1668,15 @@
     "converted": [
      "d_in"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-12",
+    "from": "page"
    }
   },
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.croatiaairlines.com/Baggage/Hand-baggage",
   "quote": "status. Cabin bag Number of bags Size Economy Class 1 - max 8 kg max 118 cm (55x40x23 cm) Business Class 2* - max 8 kg (per piece) max 118 cm (55x40x23 cm) and 57x54x15 cm (foldable garment bag) * In exceptional cases, d",
-  "checked": "2026-11-10",
+  "checked": "2026-12-12",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -1681,8 +1713,8 @@
     "l_in": 45,
     "lb": null,
     "converted": [],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-12",
+    "from": "page"
    }
   },
   "personal": {
@@ -1696,7 +1728,7 @@
   "fareNote": "",
   "source": "https://www.delta.com/us/en/baggage/carry-on-baggage",
   "quote": "bined length + width + height of baggage must not exceed 45 linear inches (114 cm) Individual length, width and height measurements may not exceed 22” x 14” x 9” (56 cm x 35 cm x 23 cm) respectively These measurements in",
-  "checked": "2026-11-10",
+  "checked": "2026-12-12",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -1715,7 +1747,9 @@
    "weight_kg": 15,
    "units": {
     "printed": {
-     "d": null,
+     "d": [
+      "metric"
+     ],
      "l": null,
      "kg": [
       "metric"
@@ -1732,8 +1766,8 @@
      "d_in",
      "lb"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-12",
+    "from": "page"
    }
   },
   "personal": {
@@ -1767,15 +1801,15 @@
      "d_in",
      "lb"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-12",
+    "from": "page"
    }
   },
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.easyjet.com/en/help/baggage/cabin-bags",
   "quote": "g per person on board for free. It can be a maximum size of 45 x 36 x 20 cm (including any handles and wheels) and must be kept under the seat in front of you. Your bag can weigh up to 15kg, but we do ask that you&rsquo;",
-  "checked": "2026-11-10",
+  "checked": "2026-12-12",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -1795,7 +1829,8 @@
    "units": {
     "printed": {
      "d": [
-      "metric"
+      "metric",
+      "imperial"
      ],
      "l": null,
      "kg": [
@@ -1803,18 +1838,17 @@
      ]
     },
     "d_in": [
-     21.7,
-     15,
-     8.7
+     21.6,
+     14.9,
+     8.6
     ],
     "l_in": null,
     "lb": 15.4,
     "converted": [
-     "d_in",
      "lb"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-12",
+    "from": "page"
    }
   },
   "personal": {
@@ -1828,7 +1862,7 @@
   "fareNote": "",
   "source": "https://www.emirates.com/us/english/before-you-fly/baggage/cabin-baggage-rules/",
   "quote": "on your route and class of travel. Traveling Economy Class 7 kg Carry-on Carry-on dimensions should not exceed 55 x 38 x 22cm Traveling Premium Economy 10 kg Carry-on Carry-on dimensions should not exceed 55 x 38 x 22cm",
-  "checked": "2026-11-10",
+  "checked": "2026-12-12",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -1847,25 +1881,26 @@
    "weight_kg": 7,
    "units": {
     "printed": {
-     "d": null,
+     "d": [
+      "metric",
+      "imperial"
+     ],
      "l": null,
      "kg": [
-      "metric"
+      "metric",
+      "imperial"
      ]
     },
     "d_in": [
-     21.7,
-     15.7,
-     9.1
+     22,
+     16,
+     9
     ],
     "l_in": null,
-    "lb": 15.4,
-    "converted": [
-     "d_in",
-     "lb"
-    ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "lb": 15,
+    "converted": [],
+    "read": "2026-12-12",
+    "from": "page"
    }
   },
   "personal": {
@@ -1878,7 +1913,9 @@
     "printed": {
      "d": null,
      "l": null,
-     "kg": null
+     "kg": [
+      "metric"
+     ]
     },
     "d_in": null,
     "l_in": null,
@@ -1886,15 +1923,15 @@
     "converted": [
      "lb"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-12",
+    "from": "page"
    }
   },
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.ethiopianairlines.com/information/baggage-information/carry-on-baggage",
   "quote": "entitled to at least 2 pieces of carry-on luggage weighing 7kg each with the dimension of each piece 23 x 40 x 55 (cm).&#xD;&#xA;&#xD;&#xA;Musical instruments is permitted as carry-on baggage so long as the dimension of",
-  "checked": "2026-11-10",
+  "checked": "2026-12-12",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -1932,8 +1969,8 @@
      "d_in",
      "lb"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-12",
+    "from": "page"
    }
   },
   "personal": {
@@ -1947,7 +1984,7 @@
   "fareNote": "",
   "source": "https://www.etihad.com/en/help/faq/baggage",
   "quote": "ou're entitled to one cabin bag. It must weigh no more than 7kg and be no bigger than 56cm x 36cm x 23cm. If you're travelling in The Residence, First or Business, you're entitled to two cabin bags with a combined weight",
-  "checked": "2026-11-10",
+  "checked": "2026-12-12",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -1985,8 +2022,8 @@
      "d_in",
      "lb"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-13",
+    "from": "page"
    }
   },
   "personal": {
@@ -2017,15 +2054,15 @@
     "converted": [
      "d_in"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-13",
+    "from": "page"
    }
   },
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.eurowings.com/en/information/baggage.html#hand",
   "quote": "and baggage Hand baggage dimensions: Large cabin bag1: max. 55 x 40 x 23 cm, 8 kg (can be added to the BASIC fare for a surcharge) Small underseat bag: 40 x 30 x 25 cm (included in the BASIC fare) More about hand baggage",
-  "checked": "2026-11-10",
+  "checked": "2026-12-13",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -2044,8 +2081,14 @@
    "weight_kg": 7,
    "units": {
     "printed": {
-     "d": null,
-     "l": null,
+     "d": [
+      "metric",
+      "imperial"
+     ],
+     "l": [
+      "metric",
+      "imperial"
+     ],
      "kg": [
       "metric",
       "imperial"
@@ -2053,17 +2096,14 @@
     },
     "d_in": [
      22,
-     14.2,
-     9.1
+     14,
+     9
     ],
-    "l_in": 45.3,
+    "l_in": 45,
     "lb": 15,
-    "converted": [
-     "d_in",
-     "l_in"
-    ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "converted": [],
+    "read": "2026-12-13",
+    "from": "page"
    }
   },
   "personal": {
@@ -2078,30 +2118,33 @@
    "allowed": true,
    "units": {
     "printed": {
-     "d": null,
-     "l": null,
+     "d": [
+      "metric",
+      "imperial"
+     ],
+     "l": [
+      "metric",
+      "imperial"
+     ],
      "kg": null
     },
     "d_in": [
-     15.7,
-     11.8,
-     3.9
+     16,
+     12,
+     4
     ],
-    "l_in": 31.5,
+    "l_in": 32,
     "lb": null,
-    "converted": [
-     "d_in",
-     "l_in"
-    ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "converted": [],
+    "read": "2026-12-13",
+    "from": "page"
    }
   },
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.evaair.com/en-us/fly-prepare/baggage/free-baggage/carry-on-baggage/",
   "quote": "o pieces of hand-carry baggage and each piece cannot exceed 7kg/15lbs. Premium Economy/Economy Class passengers are permitted to carry one piece weighing 7kg/15lbs carry-on baggage. The maximum dimensions for each piece",
-  "checked": "2026-11-10",
+  "checked": "2026-12-13",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -2121,7 +2164,8 @@
    "units": {
     "printed": {
      "d": [
-      "metric"
+      "metric",
+      "imperial"
      ],
      "l": null,
      "kg": null
@@ -2133,11 +2177,9 @@
     ],
     "l_in": null,
     "lb": null,
-    "converted": [
-     "d_in"
-    ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "converted": [],
+    "read": "2026-12-13",
+    "from": "page"
    }
   },
   "personal": {
@@ -2153,7 +2195,8 @@
    "units": {
     "printed": {
      "d": [
-      "metric"
+      "metric",
+      "imperial"
      ],
      "l": null,
      "kg": null
@@ -2165,30 +2208,30 @@
     ],
     "l_in": null,
     "lb": null,
-    "converted": [
-     "d_in"
-    ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "converted": [],
+    "read": "2026-12-13",
+    "from": "page"
    }
   },
   "combined_kg": 8,
   "fareNote": "",
   "source": "https://www.finnair.com/us-en/baggage-on-finnair-flights/carry-on-baggage",
   "quote": "tions. Carry-on baggage allowance Ticket type Carry-on bag (55cm x 40cm x 23cm) Small bag (40cm x 30cm x 15cm) Maximum combined weight Business Flex 1 PC 1 PC Total weight 12kg Business Classic 1 PC Business Light 1 PC P",
-  "checked": "2026-11-10",
+  "checked": "2026-12-13",
   "status": "verified",
   "by": "airline-checker",
   "combinedUnits": {
    "printed": {
-    "kg": null
+    "kg": [
+     "metric"
+    ]
    },
    "lb": 17.6,
    "converted": [
     "lb"
    ],
-   "read": "2026-11-14",
-   "from": "quote"
+   "read": "2026-12-13",
+   "from": "page"
   }
  },
  {
@@ -2225,8 +2268,8 @@
      "d_in",
      "lb"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-13",
+    "from": "page"
    }
   },
   "personal": {
@@ -2241,7 +2284,9 @@
    "allowed": true,
    "units": {
     "printed": {
-     "d": null,
+     "d": [
+      "metric"
+     ],
      "l": null,
      "kg": null
     },
@@ -2255,15 +2300,15 @@
     "converted": [
      "d_in"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-13",
+    "from": "page"
    }
   },
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.flydubai.com/en/flying-with-us/baggage/hand-baggage/",
   "quote": "r hand baggage rules. Economy Class Weight Dimensions 1 bag 7 kg 55 cm x 38 cm x 20 cm Number of items 1 Weight 7 kg Dimensions 55 cm x 38 cm x 20 cm Business Class Weight Dimensions 2 bags 14 kg* 55 cm x 38 cm x 20 cm N",
-  "checked": "2026-11-10",
+  "checked": "2026-12-13",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -2282,22 +2327,23 @@
    "weight_kg": null,
    "units": {
     "printed": {
-     "d": null,
+     "d": [
+      "metric",
+      "imperial"
+     ],
      "l": null,
      "kg": null
     },
     "d_in": [
      22,
-     14.2,
-     9.1
+     14,
+     9
     ],
     "l_in": null,
     "lb": null,
-    "converted": [
-     "d_in"
-    ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "converted": [],
+    "read": "2026-12-13",
+    "from": "page"
    }
   },
   "personal": {
@@ -2327,27 +2373,29 @@
     "l_in": null,
     "lb": null,
     "converted": [],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-13",
+    "from": "page"
    }
   },
   "combined_kg": 7,
   "fareNote": "",
   "source": "https://www.hkexpress.com/en/plan-your-trip/baggage/carry-on-baggage",
   "quote": "ur fare to avoid gate baggage fees. One Small Personal Item 40 x 25 x 20 cm / 15” x 10” x 8” (Length + Width + Height) Handbag, backpack, laptop bag or camera bag must fit under seat in front One Cabin Baggage 56 x 36 x",
-  "checked": "2026-11-10",
+  "checked": "2026-12-13",
   "status": "verified",
   "by": "airline-checker",
   "combinedUnits": {
    "printed": {
-    "kg": null
+    "kg": [
+     "metric"
+    ]
    },
    "lb": 15.4,
    "converted": [
     "lb"
    ],
-   "read": "2026-11-14",
-   "from": "quote"
+   "read": "2026-12-13",
+   "from": "page"
   }
  },
  {
@@ -2370,7 +2418,10 @@
       "imperial"
      ],
      "l": null,
-     "kg": null
+     "kg": [
+      "metric",
+      "imperial"
+     ]
     },
     "d_in": [
      22,
@@ -2378,12 +2429,10 @@
      9
     ],
     "l_in": null,
-    "lb": 15.4,
-    "converted": [
-     "lb"
-    ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "lb": 15,
+    "converted": [],
+    "read": "2026-12-13",
+    "from": "page"
    }
   },
   "personal": {
@@ -2397,7 +2446,7 @@
   "fareNote": "",
   "source": "https://www.hongkongairlines.com/en_HK/fly-with-us/baggage/handcarry",
   "quote": "t allowance : 15kg / 33lbs - Cabin baggage size allowance - 22\" x 14\" x 9\" or 56cm x 36cm x 23cm (including wheels and handles) - Small item size allowance* - 16” x 12” x 6” or 40cm x 30cm x 15cm (including wheels and ha",
-  "checked": "2026-11-10",
+  "checked": "2026-12-13",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -2416,7 +2465,9 @@
    "weight_kg": 10,
    "units": {
     "printed": {
-     "d": null,
+     "d": [
+      "metric"
+     ],
      "l": null,
      "kg": [
       "metric"
@@ -2433,8 +2484,8 @@
      "d_in",
      "lb"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-13",
+    "from": "page"
    }
   },
   "personal": {
@@ -2449,7 +2500,9 @@
    "allowed": true,
    "units": {
     "printed": {
-     "d": null,
+     "d": [
+      "metric"
+     ],
      "l": null,
      "kg": null
     },
@@ -2463,15 +2516,15 @@
     "converted": [
      "d_in"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-13",
+    "from": "page"
    }
   },
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.iberia.com/us/luggage/hand-luggage/",
   "quote": "and luggage? At Iberia, all our fares include baggage up to 10 kg and a free personal carry-on luggage item. Please remember to ensure that your hand luggage complies with the specified size and weight limits so that it",
-  "checked": "2026-11-10",
+  "checked": "2026-12-13",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -2490,7 +2543,9 @@
    "weight_kg": null,
    "units": {
     "printed": {
-     "d": null,
+     "d": [
+      "metric"
+     ],
      "l": null,
      "kg": null
     },
@@ -2504,8 +2559,8 @@
     "converted": [
      "d_in"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-14",
+    "from": "page"
    }
   },
   "personal": {
@@ -2519,7 +2574,7 @@
   "fareNote": "",
   "source": "https://www.jetstar.com/us/en/flights/baggage/carry-on-baggage",
   "quote": "our carry-on allowance is 2 items with a combined weight of 7kg. For information on our bundle carry-on inclusions, see Carry-on baggage – what can I bring on board? . Maximum 2 items 1 main item + 1 small item = combine",
-  "checked": "2026-11-10",
+  "checked": "2026-12-14",
   "status": "verified",
   "by": "airline-checker",
   "combinedUnits": {
@@ -2532,8 +2587,8 @@
    "converted": [
     "lb"
    ],
-   "read": "2026-11-14",
-   "from": "quote"
+   "read": "2026-12-14",
+   "from": "page"
   }
  },
  {
@@ -2551,7 +2606,9 @@
    "weight_kg": null,
    "units": {
     "printed": {
-     "d": null,
+     "d": [
+      "metric"
+     ],
      "l": null,
      "kg": null
     },
@@ -2565,8 +2622,8 @@
     "converted": [
      "d_in"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-14",
+    "from": "page"
    }
   },
   "personal": {
@@ -2581,7 +2638,9 @@
    "allowed": true,
    "units": {
     "printed": {
-     "d": null,
+     "d": [
+      "metric"
+     ],
      "l": null,
      "kg": null
     },
@@ -2595,15 +2654,15 @@
     "converted": [
      "d_in"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-14",
+    "from": "page"
    }
   },
   "combined_kg": 12,
   "fareNote": "",
   "source": "https://www.klm.com/information/baggage/hand-baggage-allowance",
   "quote": "e. Your small bag and hand baggage combined may weigh up to 12 kg (26.5 lb). If you're travelling in Business Class, your small bag and hand baggage combined may weigh up to 18 kg (39.7 lb). What is a small bag? A small",
-  "checked": "2026-11-10",
+  "checked": "2026-12-14",
   "status": "verified",
   "by": "airline-checker",
   "combinedUnits": {
@@ -2615,8 +2674,8 @@
    },
    "lb": 26.5,
    "converted": [],
-   "read": "2026-11-14",
-   "from": "quote"
+   "read": "2026-12-14",
+   "from": "page"
   }
  },
  {
@@ -2653,8 +2712,8 @@
      "d_in",
      "lb"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-14",
+    "from": "page"
    }
   },
   "personal": {
@@ -2685,15 +2744,15 @@
     "converted": [
      "d_in"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-14",
+    "from": "page"
    }
   },
   "combined_kg": null,
   "fareNote": "",
   "source": "https://kmmaltairlines.com/en/baggage-information/cabin-baggage-allowance",
-  "quote": "Info Small Bag Where to stow? Under the seat Maximum Size: 40cm x 34cm x 18cm Hand Luggage Where to stow? In the overhead bin Maximum Size: 55cm x 40cm x 25cm Maximum Weight: 10kg* *Business Flex ticket holders entitled",
-  "checked": "2026-11-10",
+  "quote": "t info Small bag WHERE TO STOW? Under the seat MAXIMUM SIZE 40cm x 34cm x 18cm Hand luggage WHERE TO STOW? In the overhead bin MAXIMUM SIZE 55cm x 40cm x 25cm MAXIMUM WEIGHT 10kg* *Business Flex ticket holders are entitl",
+  "checked": "2026-12-14",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -2731,8 +2790,8 @@
      "d_in",
      "lb"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-14",
+    "from": "page"
    }
   },
   "personal": {
@@ -2745,7 +2804,9 @@
     "printed": {
      "d": null,
      "l": null,
-     "kg": null
+     "kg": [
+      "metric"
+     ]
     },
     "d_in": null,
     "l_in": null,
@@ -2753,15 +2814,15 @@
     "converted": [
      "lb"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-14",
+    "from": "page"
    }
   },
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.lot.com/us/en/help-center/baggage/what-is-the-limit-of-the-carry-on-baggage",
   "quote": "travel class, you can bring one carry-on bag weighing up to 8 kg, with maximum dimensions of 55 x 40 x 23 cm (height x width x depth) . Individual dimensions may vary as long as the total does not exceed 118 cm. In addit",
-  "checked": "2026-11-10",
+  "checked": "2026-12-14",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -2799,8 +2860,8 @@
      "d_in",
      "lb"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-14",
+    "from": "page"
    }
   },
   "personal": {
@@ -2831,15 +2892,15 @@
     "converted": [
      "d_in"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-14",
+    "from": "page"
    }
   },
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.lufthansa.com/jo/en/carry-on-baggage",
   "quote": "s Short- and medium-haul Economy Basic 1 personal item max. 40 x 30 x 15 cm Economy Light, Comfort, Comfort Green & Flex 1 personal item max. 40 x 30 x 15 cm 1 item of carry-on baggage max. 8 kg max. 55 x 40 x 23 cm Busi",
-  "checked": "2026-11-10",
+  "checked": "2026-12-14",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -2877,8 +2938,8 @@
      "d_in",
      "lb"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-14",
+    "from": "page"
    }
   },
   "personal": {
@@ -2893,7 +2954,9 @@
    "allowed": true,
    "units": {
     "printed": {
-     "d": null,
+     "d": [
+      "metric"
+     ],
      "l": null,
      "kg": null
     },
@@ -2907,15 +2970,15 @@
     "converted": [
      "d_in"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-14",
+    "from": "page"
    }
   },
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.luxair.lu/en/information/cabin-baggage/",
   "quote": "he overhead compartment, your cabin baggage must not exceed 8 kg in weight and the dimensions of 55x40x23 cm . Storage location: place your cabin baggage in the overhead compartment. Please ensure that your coats are sto",
-  "checked": "2026-11-10",
+  "checked": "2026-12-14",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -2953,8 +3016,8 @@
      "d_in",
      "lb"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-14",
+    "from": "page"
    }
   },
   "personal": {
@@ -2968,7 +3031,7 @@
   "fareNote": "",
   "source": "https://www.mahanair.co.ir/en/baggage",
   "quote": "ger allows to carry cabin baggage as below: Business Class: 55cm x 40cm x 23cm with total weight 07 Kilogram Economy Class: 55cm x 40cm x 23cm with total weight 05 Kilogram. In accordance with IATA regulation following i",
-  "checked": "2026-11-10",
+  "checked": "2026-12-14",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -2987,8 +3050,12 @@
    "weight_kg": null,
    "units": {
     "printed": {
-     "d": null,
-     "l": null,
+     "d": [
+      "metric"
+     ],
+     "l": [
+      "metric"
+     ],
      "kg": null
     },
     "d_in": [
@@ -3002,8 +3069,8 @@
      "d_in",
      "l_in"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-15",
+    "from": "page"
    }
   },
   "personal": {
@@ -3018,8 +3085,12 @@
    "allowed": true,
    "units": {
     "printed": {
-     "d": null,
-     "l": null,
+     "d": [
+      "metric"
+     ],
+     "l": [
+      "metric"
+     ],
      "kg": null
     },
     "d_in": [
@@ -3033,15 +3104,15 @@
      "d_in",
      "l_in"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-15",
+    "from": "page"
    }
   },
   "combined_kg": 7,
   "fareNote": "",
   "source": "https://www.malaysiaairlines.com/us/en/travel-info/baggage/cabin-baggage.html",
   "quote": "rs are allowed one (1) piece of cabin baggage not exceeding 7kg (15 lbs). As part of their cabin baggage allowance, passengers may carry one (1) personal item (Option A, B, or C) , provided the total weight remains withi",
-  "checked": "2026-11-10",
+  "checked": "2026-12-15",
   "status": "verified",
   "by": "airline-checker",
   "combinedUnits": {
@@ -3053,8 +3124,8 @@
    },
    "lb": 15,
    "converted": [],
-   "read": "2026-11-14",
-   "from": "quote"
+   "read": "2026-12-15",
+   "from": "page"
   }
  },
  {
@@ -3157,20 +3228,22 @@
    "units": {
     "printed": {
      "d": null,
-     "l": null,
+     "l": [
+      "metric",
+      "imperial"
+     ],
      "kg": [
       "metric"
      ]
     },
     "d_in": null,
-    "l_in": 45.3,
+    "l_in": 45,
     "lb": 15.4,
     "converted": [
-     "l_in",
      "lb"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-15",
+    "from": "page"
    }
   },
   "personal": {
@@ -3184,7 +3257,7 @@
   "fareNote": "",
   "source": "https://www.omanair.com/en/baggage-policy/baggage-allowance",
   "quote": "opt for no check-in baggage while still being able to carry 7kg of hand baggage. Check-in Baggage Business Studio Business Studio 60 Kg Business Business Comfort 40 Kg Business Flex 50 Kg Economy* Super Saver* 20 Kg Comf",
-  "checked": "2026-11-10",
+  "checked": "2026-12-15",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -3203,7 +3276,10 @@
    "weight_kg": 7,
    "units": {
     "printed": {
-     "d": null,
+     "d": [
+      "metric",
+      "imperial"
+     ],
      "l": null,
      "kg": [
       "metric",
@@ -3212,16 +3288,14 @@
     },
     "d_in": [
      22,
-     14.2,
-     9.1
+     14,
+     9
     ],
     "l_in": null,
     "lb": 15,
-    "converted": [
-     "d_in"
-    ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "converted": [],
+    "read": "2026-12-15",
+    "from": "page"
    }
   },
   "personal": {
@@ -3234,8 +3308,8 @@
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.qantas.com/en-us/baggage/carry-on",
-  "quote": "nk Dash 8 - Q400 1 overhead bag and 1 personal item Weight: 7kg (15lb) maximum Note: Small wheelie bags don’t fit overhead, and will be collected at boarding and returned to you on arrival. anchor-link-text Domestic allo",
-  "checked": "2026-11-10",
+  "quote": "v2 Overhead bag For example, a small wheelie bag. Bag size: 56cm (22in) height x 36cm (14in) width x 23cm (9in) depth. image-and-text, v2 Underseat bag For example, a small duffle-style bag, backpack or large handbag. Ba",
+  "checked": "2026-12-15",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -3254,7 +3328,10 @@
    "weight_kg": 7,
    "units": {
     "printed": {
-     "d": null,
+     "d": [
+      "metric",
+      "imperial"
+     ],
      "l": null,
      "kg": [
       "metric",
@@ -3262,17 +3339,15 @@
      ]
     },
     "d_in": [
-     19.7,
-     14.6,
-     9.8
+     20,
+     15,
+     10
     ],
     "l_in": null,
     "lb": 15,
-    "converted": [
-     "d_in"
-    ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "converted": [],
+    "read": "2026-12-15",
+    "from": "page"
    }
   },
   "personal": {
@@ -3286,7 +3361,7 @@
   "fareNote": "",
   "source": "https://www.qatarairways.com/en-us/baggage/allowance.html",
   "quote": "Convenience Economy Comfort Carry-on baggage 1 piece up to 7kg (15lb)^ Checked baggage (flights to/from Africa or the Americas) 1 piece up to 23kg (50lb) 2 pieces up to 23kg (50lb) each Checked baggage (all other destin",
-  "checked": "2026-11-10",
+  "checked": "2026-12-15",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -3324,8 +3399,8 @@
      "d_in",
      "lb"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-15",
+    "from": "page"
    }
   },
   "personal": {
@@ -3340,9 +3415,13 @@
    "allowed": true,
    "units": {
     "printed": {
-     "d": null,
+     "d": [
+      "metric"
+     ],
      "l": null,
-     "kg": null
+     "kg": [
+      "metric"
+     ]
     },
     "d_in": [
      15.7,
@@ -3355,15 +3434,15 @@
      "d_in",
      "lb"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-15",
+    "from": "page"
    }
   },
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.royalairmaroc.com/br-en/carry-on-baggage",
   "quote": "up to 12 kg, while Economy Class passengers are limited to 10 kg. In both cases, cabin baggage dimensions must not exceed 55 x 40 x 25 cm. Cabin baggage must be placed in the overhead bin above your seat. Personal Items",
-  "checked": "2026-11-10",
+  "checked": "2026-12-15",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -3400,8 +3479,8 @@
     "l_in": null,
     "lb": 15,
     "converted": [],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-15",
+    "from": "page"
    }
   },
   "personal": {
@@ -3414,8 +3493,8 @@
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.flyroyalbrunei.com/brunei/en/information/cabin-baggage/",
-  "quote": "ines office. Business Class 1 Briefcase 22 x 15 x 8 inches (55 x 38 x 20 cms) *Weight of each piece should not exceed 7kg (15lbs). Combined weight of both pieces should not exceed 12kg (26lbs) plus 1 Bag 22 x 15 x 8 inch",
-  "checked": "2026-11-10",
+  "quote": "st Royal Brunei Airlines office. Business Class 1 Briefcase 22 x 15 x 8 inches (55 x 38 x 20 cms) *Weight of each piece should not exceed 7kg (15lbs). Combined weight of both pieces should not exceed 12kg (26lbs) plus 1",
+  "checked": "2026-12-15",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -3434,25 +3513,26 @@
    "weight_kg": 7,
    "units": {
     "printed": {
-     "d": null,
+     "d": [
+      "metric",
+      "imperial"
+     ],
      "l": null,
      "kg": [
-      "metric"
+      "metric",
+      "imperial"
      ]
     },
     "d_in": [
-     20.1,
-     16.1,
-     9.1
+     20,
+     16,
+     9
     ],
     "l_in": null,
-    "lb": 15.4,
-    "converted": [
-     "d_in",
-     "lb"
-    ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "lb": 15,
+    "converted": [],
+    "read": "2026-12-16",
+    "from": "page"
    }
   },
   "personal": {
@@ -3466,7 +3546,7 @@
   "fareNote": "",
   "source": "https://www.rj.com/en/info-and-tips/baggage-information/carry-on-pieces",
   "quote": "ass passengers are allowed two pieces of carry-on baggage ( 7 kg each) in the cabin on all types of aircraft, except on Embraers where only one piece is allowed, according to the set size, weight and shape. Economy Class",
-  "checked": "2026-11-10",
+  "checked": "2026-12-16",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -3485,7 +3565,9 @@
    "weight_kg": 10,
    "units": {
     "printed": {
-     "d": null,
+     "d": [
+      "metric"
+     ],
      "l": null,
      "kg": [
       "metric"
@@ -3502,8 +3584,8 @@
      "d_in",
      "lb"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-16",
+    "from": "page"
    }
   },
   "personal": {
@@ -3518,7 +3600,9 @@
    "allowed": true,
    "units": {
     "printed": {
-     "d": null,
+     "d": [
+      "metric"
+     ],
      "l": null,
      "kg": null
     },
@@ -3532,15 +3616,15 @@
     "converted": [
      "d_in"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-16",
+    "from": "page"
    }
   },
   "combined_kg": null,
   "fareNote": "",
   "source": "https://help.ryanair.com/hc/en-us/categories/12489112419089-Bag-Rules",
   "quote": "e seat. Additional options include Priority & 2 Cabin Bags, 10kg, 20kg, or 23kg checked bags, with varying purchase limits. Infants have no cabin bag allowance but can have a 5kg baby bag and two baby equipment items fre",
-  "checked": "2026-11-10",
+  "checked": "2026-12-16",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -3578,8 +3662,8 @@
      "d_in",
      "lb"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-16",
+    "from": "page"
    }
   },
   "personal": {
@@ -3610,15 +3694,15 @@
     "converted": [
      "d_in"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-16",
+    "from": "page"
    }
   },
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.flysas.com/us-en/travel-info/baggage/carry-on",
   "quote": "ront of you, and not in the overhead compartment. Max size: 40 x 30 x 15 cm Max capacity: 18 L A carry-on bag is a small bag that is placed in the overhead compartment. Max size: 55 x 40 x 23 cm Max weight: 8 kg To make",
-  "checked": "2026-11-10",
+  "checked": "2026-12-16",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -3637,8 +3721,12 @@
    "weight_kg": null,
    "units": {
     "printed": {
-     "d": null,
-     "l": null,
+     "d": [
+      "metric"
+     ],
+     "l": [
+      "metric"
+     ],
      "kg": null
     },
     "d_in": [
@@ -3652,8 +3740,8 @@
      "d_in",
      "l_in"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-16",
+    "from": "page"
    }
   },
   "personal": {
@@ -3668,7 +3756,9 @@
    "allowed": true,
    "units": {
     "printed": {
-     "d": null,
+     "d": [
+      "metric"
+     ],
      "l": null,
      "kg": null
     },
@@ -3682,15 +3772,15 @@
     "converted": [
      "d_in"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-16",
+    "from": "page"
    }
   },
   "combined_kg": 10,
   "fareNote": "",
   "source": "https://www.flyscoot.com/en/book/travel-essentials/baggage-information",
   "quote": "love When you fly with Scoot, you automatically enjoy up to 10kg * cabin baggage allowance - 3kg more than most low-cost carriers! The extra allowance lets you save money and time – pack more gifts for your loved ones an",
-  "checked": "2026-11-10",
+  "checked": "2026-12-16",
   "status": "verified",
   "by": "airline-checker",
   "combinedUnits": {
@@ -3703,8 +3793,8 @@
    "converted": [
     "lb"
    ],
-   "read": "2026-11-14",
-   "from": "quote"
+   "read": "2026-12-16",
+   "from": "page"
   }
  },
  {
@@ -3733,8 +3823,8 @@
      "l_in",
      "lb"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-16",
+    "from": "page"
    }
   },
   "personal": {
@@ -3749,7 +3839,9 @@
    "allowed": true,
    "units": {
     "printed": {
-     "d": null,
+     "d": [
+      "metric"
+     ],
      "l": null,
      "kg": null
     },
@@ -3763,15 +3855,15 @@
     "converted": [
      "d_in"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-16",
+    "from": "page"
    }
   },
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.singaporeair.com/en_UK/us/travel-info/baggage/cabin-baggage/",
   "quote": "imitations Suites First Class Business Class 2 pieces Up to 7kg each Sum of length, width and height of each piece should not exceed 115cm. Premium Economy Class Economy Class 1 piece Up to 7kg each Sum of length, width",
-  "checked": "2026-11-10",
+  "checked": "2026-12-16",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -3864,7 +3956,9 @@
    "weight_kg": null,
    "units": {
     "printed": {
-     "d": null,
+     "d": [
+      "metric"
+     ],
      "l": null,
      "kg": null
     },
@@ -3878,8 +3972,8 @@
     "converted": [
      "d_in"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-16",
+    "from": "page"
    }
   },
   "personal": {
@@ -3893,7 +3987,7 @@
   "fareNote": "",
   "source": "https://smart.skymark.co.jp/en/baggage/cabin.html",
   "quote": "d at the airport. 【Weight】The total weight should be within 10kg. 【Size】 Personal belongings: Handbags, shoulder bags, and other personal belongings must fit under the seat in front of you. Carry-on baggage: 55cm×40cm×25",
-  "checked": "2026-11-10",
+  "checked": "2026-12-16",
   "status": "verified",
   "by": "airline-checker",
   "combinedUnits": {
@@ -3906,8 +4000,8 @@
    "converted": [
     "lb"
    ],
-   "read": "2026-11-14",
-   "from": "quote"
+   "read": "2026-12-16",
+   "from": "page"
   }
  },
  {
@@ -3941,8 +4035,8 @@
     "converted": [
      "d"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-17",
+    "from": "page"
    }
   },
   "personal": {
@@ -3956,7 +4050,7 @@
   "fareNote": "",
   "source": "https://support.southwest.com/helpcenter/article/carryon-baggage-policy",
   "quote": "onboard. Carryon bag Goes in the overhead bin. Size limit: 24” (length) × 16” (width) × 10” (height). Wheels, handles, and any attachments count toward these dimensions. Examples: roller bag, small suitcase. Personal it",
-  "checked": "2026-11-10",
+  "checked": "2026-12-17",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -3994,8 +4088,8 @@
      "d_in",
      "lb"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-17",
+    "from": "page"
    }
   },
   "personal": {
@@ -4026,15 +4120,15 @@
     "converted": [
      "d_in"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-17",
+    "from": "page"
    }
   },
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.swiss.com/us/en/prepare/baggage/hand-baggage.html",
   "quote": "s Short- and medium-haul Economy Basic 1 personal item max. 40 × 30 × 15 cm Economy Light, Comfort, Comfort Green & Flex 1 personal item max. 40 × 30 × 15 cm 1 item of carry-on baggage max. 8 kg max. 55 × 40 × 23 cm Busi",
-  "checked": "2026-11-10",
+  "checked": "2026-12-17",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -4071,8 +4165,8 @@
     "l_in": null,
     "lb": 22,
     "converted": [],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-17",
+    "from": "page"
    }
   },
   "personal": {
@@ -4087,7 +4181,10 @@
    "allowed": true,
    "units": {
     "printed": {
-     "d": null,
+     "d": [
+      "metric",
+      "imperial"
+     ],
      "l": null,
      "kg": [
       "metric",
@@ -4095,24 +4192,22 @@
      ]
     },
     "d_in": [
-     15.7,
-     11.8,
-     5.9
+     16,
+     12,
+     5
     ],
     "l_in": null,
     "lb": 4.4,
-    "converted": [
-     "d_in"
-    ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "converted": [],
+    "read": "2026-12-17",
+    "from": "page"
    }
   },
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.flytap.com/en-us/information/baggage/hand-baggage",
-  "quote": "estination. Hand baggage rules Hand baggage Maximum weight: 10 kg / 22 lbs. Maximum dimensions: 55 x 40 x 25 cm / 22 x 16 x 10 in (height x length x width). Personal item Maximum weight: 2 kg / 4.4 lbs. Maximum dimension",
-  "checked": "2026-11-10",
+  "quote": "estination. Hand baggage rules Hand baggage Maximum weight: 10 kg / 22 lbs. Maximum dimensions: 55 x 40 x 25 cm / 22 x 16 x 10 in (height x length x width). Personal article Maximum weight: 2 kg / 4.4 lbs. Maximum dimens",
+  "checked": "2026-12-17",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -4131,7 +4226,9 @@
    "weight_kg": 10,
    "units": {
     "printed": {
-     "d": null,
+     "d": [
+      "metric"
+     ],
      "l": null,
      "kg": [
       "metric"
@@ -4148,8 +4245,8 @@
      "d_in",
      "lb"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-17",
+    "from": "page"
    }
   },
   "personal": {
@@ -4164,7 +4261,9 @@
    "allowed": true,
    "units": {
     "printed": {
-     "d": null,
+     "d": [
+      "metric"
+     ],
      "l": null,
      "kg": null
     },
@@ -4178,15 +4277,15 @@
     "converted": [
      "d_in"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-17",
+    "from": "page"
    }
   },
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.tui.co.uk/destinations/info/luggage-allowance",
   "quote": ". You also get 25kg* if you’re flying Premium. Under 2s get 10kg*, too.*When flying both ways with TUI Airways - otherwise, check your booking confirmation e-mail or Manage My Booking to see your checked-in allowance. Ch",
-  "checked": "2026-11-10",
+  "checked": "2026-12-17",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -4221,8 +4320,8 @@
     "converted": [
      "d_in"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-17",
+    "from": "page"
    }
   },
   "personal": {
@@ -4237,7 +4336,9 @@
    "allowed": true,
    "units": {
     "printed": {
-     "d": null,
+     "d": [
+      "metric"
+     ],
      "l": null,
      "kg": null
     },
@@ -4251,15 +4352,15 @@
     "converted": [
      "d_in"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-17",
+    "from": "page"
    }
   },
   "combined_kg": 7,
   "fareNote": "",
   "source": "https://www.vietjetair.com/en/pages/baggage-service-1608369253127",
   "quote": "tem with the total weight of carry-on baggage not exceeding 07kg (depending on fare class and route). 2. Size conditions: 01 main carry-on baggage item with maximum dimensions of 56cm x 36cm x 23cm. 01 small personal ite",
-  "checked": "2026-11-10",
+  "checked": "2026-12-17",
   "status": "verified",
   "by": "airline-checker",
   "combinedUnits": {
@@ -4272,8 +4373,8 @@
    "converted": [
     "lb"
    ],
-   "read": "2026-11-14",
-   "from": "quote"
+   "read": "2026-12-17",
+   "from": "page"
   }
  },
  {
@@ -4309,8 +4410,8 @@
     "l_in": null,
     "lb": 22,
     "converted": [],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-17",
+    "from": "page"
    }
   },
   "personal": {
@@ -4325,7 +4426,9 @@
    "allowed": true,
    "units": {
     "printed": {
-     "d": null,
+     "d": [
+      "metric"
+     ],
      "l": null,
      "kg": null
     },
@@ -4339,15 +4442,15 @@
     "converted": [
      "d_in"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-17",
+    "from": "page"
    }
   },
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.virginatlantic.com/en-US/help/articles/what-is-my-hand-baggage-allowance----a5a24d4c-a652-4fbd-925d-57d0ead2ed5e",
   "quote": "ximum weight Maximum dimensions per bag Economy Light 1 bag 10kg (22lbs) 23 × 36 × 56cm (9 × 14 × 22in) Economy Classic 1 bag 10kg (22lbs) 23 × 36 × 56cm (9 × 14 × 22in) Economy Delight 1 bag 10kg (22lbs) 23 × 36 × 56cm",
-  "checked": "2026-11-10",
+  "checked": "2026-12-17",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -4367,23 +4470,22 @@
    "units": {
     "printed": {
      "d": [
-      "metric"
+      "metric",
+      "imperial"
      ],
      "l": null,
      "kg": null
     },
     "d_in": [
      22,
-     14.2,
-     9.1
+     14,
+     9
     ],
     "l_in": null,
     "lb": null,
-    "converted": [
-     "d_in"
-    ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "converted": [],
+    "read": "2026-12-17",
+    "from": "page"
    }
   },
   "personal": {
@@ -4413,15 +4515,15 @@
     "l_in": null,
     "lb": null,
     "converted": [],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-17",
+    "from": "page"
    }
   },
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.westjet.com/en-ca/baggage/carry-on",
-  "quote": ".8 feet. Personal item Fits under the seat in front of you. 41 cm x 15 cm x 33 cm (16 in. X 6 in. X 13 in.) Carry-on bag Must be able to place in the overhead bin without assistance. 56 cm x 23 cm x 36 cm (22 in. X 9 in.",
-  "checked": "2026-11-10",
+  "quote": "e fees may apply. Carry-on baggage Maximum size (L x W X H) 56 cm x 23 cm x 36 cm (22 in. X 9 in. X 14 in.) Examples include: Backpack Travel bag Suitcase Carry-on bags must be light enough for you to place in the overhe",
+  "checked": "2026-12-17",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -4440,7 +4542,9 @@
    "weight_kg": 10,
    "units": {
     "printed": {
-     "d": null,
+     "d": [
+      "metric"
+     ],
      "l": null,
      "kg": [
       "metric"
@@ -4457,8 +4561,8 @@
      "d_in",
      "lb"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-18",
+    "from": "page"
    }
   },
   "personal": {
@@ -4492,15 +4596,15 @@
      "d_in",
      "lb"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-18",
+    "from": "page"
    }
   },
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.wizzair.com/en-gb/help-centre/booking-information-and-services/baggage/baggage-allowance/cabin-baggage",
   "quote": "n bag, which should be placed under the seat. Maximum size: 40 x 30 x 20 cm, 10kg. This size is recommended for some personal and small items, e.g. a laptop, documents, a limited amount of clothes. Pictures are for illus",
-  "checked": "2026-11-10",
+  "checked": "2026-12-18",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -4537,8 +4641,8 @@
     "l_in": null,
     "lb": 11,
     "converted": [],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-18",
+    "from": "page"
    }
   },
   "personal": {
@@ -4552,7 +4656,7 @@
   "fareNote": "",
   "source": "https://www.airchina.co.uk/GB/GB/info/carry-on-baggage/",
   "quote": "s 2 pieces 8kg (17 lb.) Each carry-on must not be more than 55cm (22”) in length, 40cm (16”) in width and 20cm (8”) in height Business Class 2 pieces 8kg (17 lb.) Super-Economy Class 1 piece 5kg (11 lb.) Economy Class 1",
-  "checked": "2026-11-13",
+  "checked": "2026-12-18",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -4571,7 +4675,9 @@
    "weight_kg": 8,
    "units": {
     "printed": {
-     "d": null,
+     "d": [
+      "metric"
+     ],
      "l": null,
      "kg": [
       "metric"
@@ -4588,8 +4694,8 @@
      "d_in",
      "lb"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-19",
+    "from": "page"
    }
   },
   "personal": {
@@ -4603,7 +4709,7 @@
   "fareNote": "",
   "source": "https://www.flyairlink.com/baggage/hand-and-cabin-baggage",
   "quote": "Enjoy all-inclusive hand baggage of 8kg&#039;s | FlyAirlink Top Menu Book Flight Group Bookings Charters Manage Manage Booking Tax Invoice Cancel & Refund Check-In Self Service Check-in Check-in a",
-  "checked": "2026-11-13",
+  "checked": "2026-12-19",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -4614,15 +4720,18 @@
   ],
   "carryOn": {
    "dims_cm": [
-    55.9,
-    40.6,
-    25.4
+    55,
+    40,
+    25
    ],
    "linear_cm": null,
    "weight_kg": null,
    "units": {
     "printed": {
-     "d": null,
+     "d": [
+      "metric",
+      "imperial"
+     ],
      "l": null,
      "kg": null
     },
@@ -4633,18 +4742,16 @@
     ],
     "l_in": null,
     "lb": null,
-    "converted": [
-     "d_in"
-    ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "converted": [],
+    "read": "2026-12-19",
+    "from": "page"
    }
   },
   "personal": {
    "dims_cm": [
-    45.7,
-    35.6,
-    20.3
+    45,
+    35,
+    20
    ],
    "linear_cm": null,
    "weight_kg": null,
@@ -4666,18 +4773,16 @@
     ],
     "l_in": null,
     "lb": null,
-    "converted": [
-     "d"
-    ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "converted": [],
+    "read": "2026-12-19",
+    "from": "page"
    }
   },
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.allegiantair.com/baggage-1",
   "quote": "ont of you. Maximum dimensions are 8 in. x 14 in. x 18 in. (20cm x 35cm x 45cm) You can purchase One Carry-On Bag per passenger Your one Carry-on Bag (such as a roll-aboard or garment bag) must fit in the overhead bin. M",
-  "checked": "2026-11-13",
+  "checked": "2026-12-19",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -5120,22 +5225,25 @@
       "metric",
       "imperial"
      ],
-     "l": null,
-     "kg": null
+     "l": [
+      "metric",
+      "imperial"
+     ],
+     "kg": [
+      "metric",
+      "imperial"
+     ]
     },
     "d_in": [
      21,
      16,
      9
     ],
-    "l_in": 46.5,
-    "lb": 15.4,
-    "converted": [
-     "l_in",
-     "lb"
-    ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "l_in": 46,
+    "lb": 15,
+    "converted": [],
+    "read": "2026-12-18",
+    "from": "page"
    }
   },
   "personal": {
@@ -5149,7 +5257,7 @@
   "fareNote": "",
   "source": "https://www.airnewzealand.com/carry-on-baggage",
   "quote": "extra bag to your booking. Add now Carry-on bags allowance A= 55cm x B= 40cm x C= 23cm (21&quot; x 16&quot; x 9&quot;) Size Carry-on size is calculated by measuring a bag&#x27;s length, width and height (including any w",
-  "checked": "2026-11-13",
+  "checked": "2026-12-18",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -5221,7 +5329,9 @@
    "weight_kg": 7,
    "units": {
     "printed": {
-     "d": null,
+     "d": [
+      "metric"
+     ],
      "l": null,
      "kg": [
       "metric"
@@ -5238,8 +5348,8 @@
      "d_in",
      "lb"
     ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "read": "2026-12-19",
+    "from": "page"
    }
   },
   "personal": {
@@ -5252,23 +5362,24 @@
     "printed": {
      "d": null,
      "l": null,
-     "kg": null
+     "kg": [
+      "metric",
+      "imperial"
+     ]
     },
     "d_in": null,
     "l_in": null,
-    "lb": 6.6,
-    "converted": [
-     "lb"
-    ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "lb": 6,
+    "converted": [],
+    "read": "2026-12-19",
+    "from": "page"
    }
   },
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.akasaair.com/quick-links/conditions-of-carriage",
   "quote": "an additional Hand Baggage allowance of a maximum weight of 7 (seven) kgs for Infants. h. Unaccompanied Minors (i)Children between the age of 5 (five) and 12 (twelve) years, as on the date of travel must either be accomp",
-  "checked": "2026-11-13",
+  "checked": "2026-12-19",
   "status": "verified",
   "by": "airline-checker"
  },
@@ -6538,5 +6649,213 @@
   "checked": "2026-11-18",
   "status": "verified",
   "by": "airline-checker"
+ },
+ {
+  "name": "Asiana Airlines",
+  "region": [
+   "Asia"
+  ],
+  "carryOn": {
+   "dims_cm": null,
+   "linear_cm": 115,
+   "weight_kg": 10,
+   "units": {
+    "printed": {
+     "d": null,
+     "l": [
+      "metric"
+     ],
+     "kg": [
+      "metric"
+     ]
+    },
+    "d_in": null,
+    "l_in": 45.3,
+    "lb": 22,
+    "converted": [
+     "l_in",
+     "lb"
+    ],
+    "read": "2026-12-10",
+    "from": "page"
+   }
+  },
+  "personal": {
+   "dims_cm": [
+    40,
+    30,
+    20
+   ],
+   "linear_cm": null,
+   "weight_kg": null,
+   "underSeatOnly": false,
+   "allowed": true,
+   "units": {
+    "printed": {
+     "d": [
+      "metric"
+     ],
+     "l": null,
+     "kg": null
+    },
+    "d_in": [
+     15.7,
+     11.8,
+     7.9
+    ],
+    "l_in": null,
+    "lb": null,
+    "converted": [
+     "d_in"
+    ],
+    "read": "2026-12-10",
+    "from": "page"
+   }
+  },
+  "combined_kg": null,
+  "fareNote": "",
+  "source": "https://flyasiana.com/C/US/EN/contents/carry-on-baggage",
+  "quote": "torage space Under the seat in front of you Size/weight The sum of the three dimensions is within 115cm/ 10kg or less (including handles and wheels) Size Within 40cm x 30cm x 20cm Transportable items Carry-on luggage, ba",
+  "checked": "2026-12-10",
+  "status": "verified",
+  "by": "airline-checker"
+ },
+ {
+  "name": "Aegean Airlines",
+  "region": [
+   "Europe"
+  ],
+  "carryOn": {
+   "dims_cm": [
+    56,
+    45,
+    25
+   ],
+   "linear_cm": null,
+   "weight_kg": null,
+   "units": {
+    "printed": {
+     "d": [
+      "metric"
+     ],
+     "l": null,
+     "kg": null
+    },
+    "d_in": [
+     22,
+     17.7,
+     9.8
+    ],
+    "l_in": null,
+    "lb": null,
+    "converted": [
+     "d_in"
+    ],
+    "read": "2026-12-18",
+    "from": "page"
+   }
+  },
+  "personal": {
+   "dims_cm": null,
+   "linear_cm": null,
+   "weight_kg": null,
+   "underSeatOnly": true,
+   "allowed": true
+  },
+  "combined_kg": null,
+  "fareNote": "",
+  "source": "https://en.aegeanair.com/travel-info/travelling-with-aegean/baggage/baggage-allowance/",
+  "quote": "& Children (2 - 11 years old) Max dimensions: Airbus fleet: 56 cm x 45 cm x 25 cm Turboprop fleet:55 cm x 40 cm x 23 cm 0 && BlueCabinItems[$index].hasOR\"> OR 0 && !BlueCabinItems[$index].hasOR\"> Included Not included 0\"",
+  "checked": "2026-12-18",
+  "status": "verified",
+  "by": "airline-checker"
+ },
+ {
+  "name": "Cebu Pacific",
+  "region": [
+   "Asia"
+  ],
+  "carryOn": {
+   "dims_cm": [
+    56,
+    36,
+    23
+   ],
+   "linear_cm": null,
+   "weight_kg": null,
+   "units": {
+    "printed": {
+     "d": [
+      "metric"
+     ],
+     "l": null,
+     "kg": null
+    },
+    "d_in": [
+     22,
+     14.2,
+     9.1
+    ],
+    "l_in": null,
+    "lb": null,
+    "converted": [
+     "d_in"
+    ],
+    "read": "2026-12-19",
+    "from": "page"
+   }
+  },
+  "personal": {
+   "dims_cm": [
+    35,
+    20,
+    20
+   ],
+   "linear_cm": null,
+   "weight_kg": null,
+   "underSeatOnly": false,
+   "allowed": true,
+   "units": {
+    "printed": {
+     "d": [
+      "metric"
+     ],
+     "l": null,
+     "kg": null
+    },
+    "d_in": [
+     13.8,
+     7.9,
+     7.9
+    ],
+    "l_in": null,
+    "lb": null,
+    "converted": [
+     "d_in"
+    ],
+    "read": "2026-12-19",
+    "from": "page"
+   }
+  },
+  "combined_kg": 10,
+  "fareNote": "",
+  "source": "https://help.cebupacificair.com/article/hand-carry-baggage-guidelines-272309",
+  "quote": "re Overhead bin Under the seat in front of you Maximum size 56cm (H) x 36cm (L) x 23cm (W) 20cm (H) x 35cm (L) x 20cm (W) Examples Small suitcase, trolley bag, backpack Handbag, sling bag, laptop bag, small purse Measure",
+  "checked": "2026-12-19",
+  "status": "verified",
+  "by": "airline-checker",
+  "combinedUnits": {
+   "printed": {
+    "kg": [
+     "metric"
+    ]
+   },
+   "lb": 22,
+   "converted": [
+    "lb"
+   ],
+   "read": "2026-12-19",
+   "from": "page"
+  }
  }
 ]

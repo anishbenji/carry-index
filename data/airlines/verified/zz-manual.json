@@ -1654,5 +1654,58 @@
   "checked": "2026-11-13",
   "status": "verified",
   "by": "manual (apply.mjs)"
+ },
+ {
+  "name": "Mokulele Airlines",
+  "region": [
+   "North America"
+  ],
+  "carryOn": {
+   "dims_cm": null,
+   "linear_cm": null,
+   "weight_kg": null
+  },
+  "personal": {
+   "dims_cm": [
+    38.1,
+    30.5,
+    25.4
+   ],
+   "linear_cm": null,
+   "weight_kg": 6.8,
+   "underSeatOnly": false,
+   "allowed": true,
+   "units": {
+    "printed": {
+     "d": [
+      "imperial"
+     ],
+     "l": null,
+     "kg": [
+      "imperial"
+     ]
+    },
+    "d_in": [
+     15,
+     12,
+     10
+    ],
+    "l_in": null,
+    "lb": 15,
+    "converted": [
+     "d",
+     "kg"
+    ],
+    "read": "2026-12-19",
+    "from": "quote"
+   }
+  },
+  "combined_kg": null,
+  "fareNote": "",
+  "source": "https://www.mokuleleairlines.com/travel-info/policies/",
+  "quote": "Personal items are subject to a maximum outside dimension of 15”W x 12″H x 10″L with a maximum weight of 15 lbs.",
+  "checked": "2026-12-19",
+  "status": "verified",
+  "by": "manual (apply.mjs)"
  }
 ]
