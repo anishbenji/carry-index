@@ -1,7 +1,14 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { isBackpack } from "../apps/web/build/later-cards.ts";
-import { DRAWING_PAIR_WIDTH, drawingScales } from "../apps/web/src/drawing-scale.ts";
+import {
+  bagPxPerMm,
+  DRAWING_PAIR_WIDTH,
+  drawingScales,
+  listingDrawHeight,
+  listingSet,
+  listingViewBox,
+} from "../apps/web/src/drawing-scale.ts";
 import type { View } from "../apps/web/src/drawings.ts";
 import { BODY_BOXES, DRAWINGS, SCALED_VIEWS } from "../apps/web/src/drawings.ts";
 import { formatCm } from "../apps/web/src/listing-view.ts";
@@ -28,6 +35,16 @@ const openingHeight = (models: readonly PublicModel[], slug: string): number => 
   if (!height) throw new Error(`Missing height for ${slug}`);
   return height;
 };
+/** A view's size on a card that opens on a version `mm` tall, at the one scale worked out over every backpack. */
+function oneScaleSize(slug: string, src: string | null, mm: number) {
+  const model = BACKPACKS.find((m) => m.slug === slug);
+  const set = model && listingSet(model, SETS[slug]);
+  const view = Object.entries(set ?? {}).find(([, drawing]) => drawing?.src === src);
+  if (!model || !view?.[1]) throw new Error(`${slug}: no drawing ${src}`);
+  const px = listingDrawHeight(set, mm, bagPxPerMm(drawingScales(BACKPACKS, SETS), model));
+  const { width, height } = listingViewBox(set, view[0], view[1], px);
+  return { width, height };
+}
 interface DrawingGeometry {
   src: string | null;
   width: number;
@@ -86,21 +103,19 @@ test("both listings show every exported view at the same scale", { tag: "@once" 
   const first = Object.fromEntries(Object.entries(all).filter(([slug]) => slug in listed));
   const second = listed;
   expect(new Set(Object.keys(first))).toEqual(new Set(Object.keys(second)));
-  // A bag can open on a taller version on one listing than on the other. One scale then means sizes in the ratio of the
-  // two heights, each rounded to a pixel; a bag that opens on the same height must match exactly.
-  const heightRatio = (slug: string) =>
-    slug in SETS ? openingHeight(BACKPACKS, slug) / openingHeight(LISTED_MODELS, slug) : 1;
+  // A bag can open on a taller version on one listing than on the other. One scale then means each listing draws it at
+  // that scale for its own height; a bag that opens on the same height must match exactly.
+  const sameHeight = (slug: string) =>
+    !(slug in SETS) || openingHeight(BACKPACKS, slug) === openingHeight(LISTED_MODELS, slug);
   const used = (values: typeof first) =>
     Object.fromEntries(
       Object.entries(values)
-        .filter(([slug]) => heightRatio(slug) === 1)
+        .filter(([slug]) => sameHeight(slug))
         .map(([slug, views]) => [slug, views.map(({ src, width, height }) => ({ src, width, height }))]),
     );
   expect(Object.keys(used(first)).length).toBeGreaterThan(0);
   expect(used(first)).toEqual(used(second));
   for (const [slug, views] of Object.entries(first)) {
-    const ratio = heightRatio(slug);
-    const slack = ratio === 1 ? 0.01 : 1;
     expect(
       views.map((view) => view.src),
       `${slug}: the same views`,
@@ -108,8 +123,17 @@ test("both listings show every exported view at the same scale", { tag: "@once" 
     for (const [index, view] of views.entries()) {
       const other = second[slug]?.[index];
       if (!other) throw new Error("Missing matching view");
-      for (const side of ["width", "height", "rectWidth", "rectHeight"] as const)
-        expect(Math.abs(view[side] - other[side] * ratio), `${slug}: ${side}`).toBeLessThanOrEqual(slack);
+      if (!sameHeight(slug))
+        for (const [models, { src, width, height }] of [
+          [BACKPACKS, view],
+          [LISTED_MODELS, other],
+        ] as const)
+          expect({ width, height }, `${slug}: ${src}`).toEqual(oneScaleSize(slug, src, openingHeight(models, slug)));
+      const [wider, taller] = [view.width / other.width, view.height / other.height];
+      expect(Math.abs(view.rectWidth - other.rectWidth * wider), `${slug}: rendered width`).toBeLessThanOrEqual(0.01);
+      expect(Math.abs(view.rectHeight - other.rectHeight * taller), `${slug}: rendered height`).toBeLessThanOrEqual(
+        0.01,
+      );
     }
   }
 });
