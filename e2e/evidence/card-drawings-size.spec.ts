@@ -67,7 +67,7 @@ test("30 synthetic models keep every drawing, the last 10 in data, within the HT
     const htmlBytes = gzipSync(html, { level }).length;
     const cssBytes = gzipSync(css, { level }).length;
     console.log(`gzip ${level} HTML ${htmlBytes} B, CSS ${cssBytes} B`);
-    expect(htmlBytes).toBeLessThanOrEqual(35999);
+    expect(htmlBytes).toBeLessThanOrEqual(39999);
     expect(cssBytes).toBeLessThan(10000);
   }
   for (const quality of [4, 11]) {
@@ -75,7 +75,7 @@ test("30 synthetic models keep every drawing, the last 10 in data, within the HT
     const htmlBytes = brotliCompressSync(html, options).length;
     const cssBytes = brotliCompressSync(css, options).length;
     console.log(`Brotli ${quality} HTML ${htmlBytes} B, CSS ${cssBytes} B`);
-    expect(htmlBytes).toBeLessThanOrEqual(35999);
+    expect(htmlBytes).toBeLessThanOrEqual(39999);
     expect(cssBytes).toBeLessThan(10000);
   }
 });

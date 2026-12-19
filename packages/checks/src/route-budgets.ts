@@ -78,9 +78,10 @@ export function matchRouteTypes(
 }
 
 /**
- * The most bytes a page of this route type may be, per encoding. A page fails at `failAt` of its HTML budget: at 90% the
- * cutoff itself fails, so a 40 KB listing passes at 35,999 B and fails at 36,000 B. At 100% the budget itself passes,
- * as size-limit's rows held it.
+ * The most bytes a page of this route type may be, per encoding. A page fails at `failAt` of its HTML budget: when
+ * `failAt < 1` (for example 0.9), the cutoff itself fails, so a 40 KB row at 0.9 passes at 35,999 B and fails at
+ * 36,000 B. At `failAt = 1` the budget itself passes, as size-limit's rows held it (e.g. 39,999 B passes and
+ * 40,000 B fails on the committed listing rows).
  */
 export function largestPassingSize(row: RouteType): number {
   if (row.failAt >= 1) return row.html;

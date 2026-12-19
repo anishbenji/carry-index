@@ -42,9 +42,13 @@ pages", the listing's budget. When that budget warns instead of failing is uncha
 
 Changed 2026-12-20 ([bag-page-limit amendment](amendments/0017-bag-page-limit.md), the owner's decision): bag detail
 pages (`/bags/<slug>`) move to their own `bag` route type with a 16,000-byte compressed HTML limit (gzip and Brotli).
-Every other route type keeps its existing limit (`/gear/<slug>`, home, learn notes, glossary, hubs, journal, `/sources`,
-`/about` and `404` stay at 14,000 bytes; listings and collections keep 40,000 bytes failing at 90% with 14,000 bytes above
-the fold; bag-page JavaScript stays at 8,000 bytes).
+Every other non-listing route type keeps its 14,000-byte limit (`/gear/<slug>`, home, learn notes, glossary, hubs,
+journal, `/sources`, `/about` and `404`), and bag-page JavaScript stays at 8,000 bytes.
+
+Changed 2026-12-20 ([list-page-limit amendment](amendments/0017-list-page-limit.md), the owner's decision): the five
+listing route types (`listing`, `backpacks`, `backpack-comparison`, `directory`, `collection`) drop the 90% early stop
+(35,999 B) and hold each page to at most 39,999 compressed bytes (40,000 B fails, still under ADR-0017's 40 KB
+ceiling), keeping 20 full cards in HTML, 14,000 bytes above the fold and 15,000 bytes of JavaScript.
 
 ## Why
 

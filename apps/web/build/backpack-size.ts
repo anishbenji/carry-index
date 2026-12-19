@@ -1,7 +1,7 @@
 import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 import { MAX_ON_PAGE, MAX_PUBLISHED } from "./later-cards.ts";
 
-const MAX_HTML = 35_999;
+const MAX_HTML = 39_999;
 
 export function backpackHtmlSizes(html: string): readonly [gzip: number, brotli: number] {
   const gzip = (level: number) => gzipSync(html, { level }).length;
@@ -12,7 +12,7 @@ export function backpackHtmlSizes(html: string): readonly [gzip: number, brotli:
 
 /**
  * Stops the build over a `/backpacks` or filter page that cannot ship: cards are never cut down to make one fit (ADR-0017
- * amendment, 13 Dec 2026), and a list over `most` bags lacks the full cards or comparison without scripts.
+ * amendments, 13 Dec and 20 Dec 2026), and a list over `most` bags lacks the full cards or comparison without scripts.
  */
 export function checkBackpacksPage(
   count: number,

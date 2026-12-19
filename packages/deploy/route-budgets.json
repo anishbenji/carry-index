@@ -1,5 +1,5 @@
 {
-  "$comment": "Size budgets by route type (ADR-0017, its amendment of 4 Dec 2026, docs/adr/amendments/0017-route-type-budgets.md, and its amendment of 20 Dec 2026, docs/adr/amendments/0017-bag-page-limit.md). Never auto-merges; a budget changes here only by a recorded decision. Page patterns are relative to the built site (apps/web/dist/client). A kB is 1,000 bytes. Every size is held at the larger of the build's compression levels and the edge's (gzip 8 and 9, Brotli 4 and 11).",
+  "$comment": "Size budgets by route type (ADR-0017, its amendment of 4 Dec 2026, docs/adr/amendments/0017-route-type-budgets.md, and its amendments of 20 Dec 2026, docs/adr/amendments/0017-bag-page-limit.md and docs/adr/amendments/0017-list-page-limit.md). Never auto-merges; a budget changes here only by a recorded decision. Page patterns are relative to the built site (apps/web/dist/client). A kB is 1,000 bytes. Every size is held at the larger of the build's compression levels and the edge's (gzip 8 and 9, Brotli 4 and 11).",
   "routeTypes": {
     "home": {
       "description": "Home /",
@@ -11,8 +11,8 @@
     "listing": {
       "description": "Category listing (ADR-0053 decision 2)",
       "pages": ["other-bags.html"],
-      "html": "40 kB",
-      "failAt": 0.9,
+      "html": "39999 B",
+      "failAt": 1,
       "fold": { "before": "<section id=\"map\"", "html": "14 kB" },
       "javascript": { "limit": "15 kB", "counts": "before-widget-opens" },
       "forecast": { "firstViewDrawings": ["drawings/**/*-front.svg", "drawings/**/*-side.svg"] }
@@ -26,8 +26,8 @@
         "backpacks/page/*.html",
         "backpacks/uhmwpe/page/*.html"
       ],
-      "html": "40 kB",
-      "failAt": 0.9,
+      "html": "39999 B",
+      "failAt": 1,
       "fold": { "before": "<ol class=\"cards\"", "html": "14 kB" },
       "javascript": { "limit": "15 kB", "counts": "before-widget-opens" },
       "forecast": { "firstViewDrawings": ["drawings/**/*-front.svg", "drawings/**/*-side.svg"] }
@@ -35,8 +35,8 @@
     "backpack-comparison": {
       "description": "Full comparison table for a backpack list (ADR-0056)",
       "pages": ["backpacks/compare.html", "backpacks/uhmwpe/compare.html"],
-      "html": "40 kB",
-      "failAt": 0.9,
+      "html": "39999 B",
+      "failAt": 1,
       "fold": { "before": "<section id=\"table\"", "html": "14 kB" },
       "javascript": { "limit": "15 kB", "counts": "before-widget-opens" },
       "forecast": { "firstViewDrawings": ["drawings/**/*-front.svg", "drawings/**/*-side.svg"] }
@@ -44,8 +44,8 @@
     "directory": {
       "description": "The directory of every bag /bags (ADR-0056)",
       "pages": ["bags.html"],
-      "html": "40 kB",
-      "failAt": 0.9,
+      "html": "39999 B",
+      "failAt": 1,
       "fold": { "before": "<div class=\"dir\"", "html": "14 kB" },
       "javascript": { "limit": "15 kB", "counts": "before-widget-opens" },
       "forecast": { "firstViewDrawings": ["drawings/**/*-front.svg", "drawings/**/*-side.svg"] }
@@ -53,8 +53,8 @@
     "collection": {
       "description": "Collection /collections/<slug> (ADR-0053 decision 3)",
       "pages": ["collections/*.html"],
-      "html": "40 kB",
-      "failAt": 0.9,
+      "html": "39999 B",
+      "failAt": 1,
       "fold": { "before": "<section id=\"map\"", "html": "14 kB" },
       "javascript": { "limit": "15 kB", "counts": "before-widget-opens" },
       "forecast": { "firstViewDrawings": ["drawings/**/*-front.svg", "drawings/**/*-side.svg"] }

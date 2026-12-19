@@ -434,12 +434,14 @@ describe("evaluateRouteBudgets: the 90% cutoff (review r2)", () => {
     );
   });
 
-  it("holds the committed listing to under 36,000 B, bag pages to 16,000 B and every other non-listing route to 14,000 B", () => {
+  it("holds the committed listings to 39,999 B, bag pages to 16,000 B and every other non-listing route to 14,000 B", () => {
     const parsed = parseRouteBudgets(REAL);
     if (!parsed.ok) throw new Error("the committed budgets do not parse");
-    const listing = parsed.budgets.routeTypes.listing;
-    if (listing === undefined) throw new Error("no listing route type");
-    expect(largestPassingSize(listing)).toBe(35_999);
+    for (const name of ["listing", "backpacks", "backpack-comparison", "directory", "collection"] as const) {
+      const row = parsed.budgets.routeTypes[name];
+      if (row === undefined) throw new Error(`no ${name} route type`);
+      expect(largestPassingSize(row), name).toBe(39_999);
+    }
     const bag = parsed.budgets.routeTypes.bag;
     if (bag === undefined) throw new Error("no bag route type");
     expect(largestPassingSize(bag)).toBe(16_000);
@@ -450,22 +452,41 @@ describe("evaluateRouteBudgets: the 90% cutoff (review r2)", () => {
     }
   });
 
-  it("fails a bag page just over 16,000 B and a non-bag page just over 14,000 B under the committed budgets", () => {
-    const htmlOver = (limit: number) => {
+  it("fails a listing just over 39,999 B, a bag page just over 16,000 B and a non-bag page just over 14,000 B under the committed budgets", () => {
+    const words = (count: number) => {
       let seed = 19;
       const chunks: string[] = [];
-      let text = "";
-      let size = 0;
-      while (size <= limit) {
-        for (let i = 0; i < 64; i++) {
-          seed = (seed * 48271) % 2147483647;
-          chunks.push(seed.toString(36));
-        }
-        text = page(`<p>${chunks.join(" ")}</p>`);
-        const c = compressed(text);
-        size = Math.max(c.gzip, c.brotli);
+      for (let i = 0; i < count; i++) {
+        seed = (seed * 48271) % 2147483647;
+        chunks.push(seed.toString(36));
       }
-      return { html: text, size };
+      return chunks.join(" ");
+    };
+    const htmlOver = (limit: number, wrap = (body: string) => page(`<p>${body}</p>`)) => {
+      let lo = 1;
+      let hi = Math.max(1000, Math.ceil(limit / 3));
+      const measure = (n: number) => {
+        const html = wrap(words(n));
+        const c = compressed(html);
+        return { html, size: Math.max(c.gzip, c.brotli) };
+      };
+      let best = measure(hi);
+      while (best.size <= limit) {
+        lo = hi;
+        hi *= 2;
+        best = measure(hi);
+      }
+      while (lo + 32 < hi) {
+        const mid = Math.floor((lo + hi) / 2);
+        const m = measure(mid);
+        if (m.size > limit) {
+          hi = mid;
+          best = m;
+        } else {
+          lo = mid;
+        }
+      }
+      return best;
     };
     const between14kAnd16k = htmlOver(14_000);
     expect(between14kAnd16k.size).toBeGreaterThan(14_000);
@@ -485,6 +506,18 @@ describe("evaluateRouteBudgets: the 90% cutoff (review r2)", () => {
     expect(bagFail.ok).toBe(false);
     expect(bagFail.lines.join("\n")).toContain("bags/sample.html (bag): HTML");
     expect(bagFail.lines.join("\n")).toContain("limit 16000 B: FAIL");
+
+    const listWrap = (body: string) => page(`<header>top</header><ol class="cards"><li>${body}</li></ol>`);
+    const between36kAnd40k = htmlOver(36_000, listWrap);
+    expect(between36kAnd40k.size).toBeGreaterThan(36_000);
+    expect(between36kAnd40k.size).toBeLessThanOrEqual(39_999);
+    expect(evaluateRouteBudgets(site({ "backpacks.html": between36kAnd40k.html, ...CAPPED })).ok).toBe(true);
+    const over39999 = htmlOver(39_999, listWrap);
+    expect(over39999.size).toBeGreaterThan(39_999);
+    const listFail = evaluateRouteBudgets(site({ "backpacks.html": over39999.html, ...CAPPED }));
+    expect(listFail.ok).toBe(false);
+    expect(listFail.lines.join("\n")).toContain("backpacks.html (backpacks): HTML");
+    expect(listFail.lines.join("\n")).toContain("limit 39999 B: FAIL");
   });
 });
 
@@ -613,7 +646,7 @@ describe("forecastLine", () => {
       .map((id) => compressed(drawings[`drawings/${id}/sketch/${id}-sketch-front.svg`] ?? ""))
       .reduce((sum, size) => ({ gzip: sum.gzip + size.gzip, brotli: sum.brotli + size.brotli }));
     expect(line).toMatch(/^forecast: a\.html: 3 item\(s\); one item adds up to gzip [1-9]\d* B, brotli [1-9]\d* B; /);
-    expect(line).toMatch(/of the 35999 B the page may be: [1-9]\d* more item\(s\) fit; /);
+    expect(line).toMatch(/of the 39999 B the page may be: [1-9]\d* more item\(s\) fit; /);
     expect(line).toContain(`first-view drawings (3): gzip ${front.gzip} B, brotli ${front.brotli} B`);
   });
 
@@ -637,15 +670,15 @@ describe("the committed route budgets", () => {
     expect(parsed.ok ? [] : parsed.problems).toEqual([]);
   });
 
-  it("stay within ADR-0017 and its route-type and bag-page-limit amendments", () => {
+  it("stay within ADR-0017 and its route-type, bag-page-limit and list-page-limit amendments", () => {
     if (!parsed.ok) throw new Error("the committed budgets do not parse");
     const { routeTypes, files } = parsed.budgets;
     expect(routeTypes.bag).toBeDefined();
     const listingTypes = new Set(["listing", "backpacks", "backpack-comparison", "directory", "collection"]);
     for (const [name, row] of Object.entries(routeTypes)) {
       if (listingTypes.has(name)) {
-        expect(row.html, name).toBeLessThanOrEqual(40_000);
-        expect(row.failAt, name).toBeLessThanOrEqual(0.9);
+        expect(row.html, name).toBe(39_999);
+        expect(row.failAt, name).toBe(1);
         expect(row.fold?.html, name).toBeLessThanOrEqual(14_000);
         expect(row.javascript.limit, name).toBeLessThanOrEqual(15_000);
         expect(row.forecast, name).toBeDefined();

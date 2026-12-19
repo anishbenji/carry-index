@@ -803,8 +803,9 @@ renders every page and fails on the noun, allowing only the verb phrases it list
   `/sources`, `/about` and the 404 page, each 14 KB of HTML with CSS and 8 KB of JavaScript; bag detail pages
   (`/bags/<slug>`, `bag` route type, ADR-0017 amendment of 20 Dec 2026), 16 KB of HTML with CSS and 8 KB of JavaScript;
   category listings and collections, 40 KB of HTML with the opening portion in 14 KB (through the start of the cards on
-  `/backpacks` and `/backpacks/uhmwpe`), and 15 KB of JavaScript before a widget opens. A listing or collection fails at 90% of
-  its HTML budget (36,000 B fails, 35,999 B passes), every other page above 100%. A page's JavaScript is its inline
+  `/backpacks` and `/backpacks/uhmwpe`), and 15 KB of JavaScript before a widget opens. A listing or collection passes
+  up to 39,999 B and fails at 40,000 B (ADR-0017 amendment of 20 Dec 2026, dropping the 90% early stop while staying
+  under 40 KB); every other page fails above 100% of its budget. A page's JavaScript is its inline
   scripts, the scripts it names (a `src`, a script preload, an import in an inline script, a root-relative `.js` path
   in its markup), each resolved against the page's folder, and their static imports, resolved against their own;
   outside listings and collections every module those files can load with `import()` counts too. Only `listing-controls`

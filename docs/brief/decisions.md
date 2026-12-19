@@ -295,7 +295,7 @@ Answers to the open questions in the unified build brief (B1 to B12, N1 to N12) 
 ## R7: Size budgets by route type
 - Decision: Size budgets by route type, each page judged on its own, with ADR-0017's numbers; the three combined rows are retired; a drawing file is capped at the larger of today's largest and the largest in-progress file plus 15% (about 75 kB Brotli today), confirmed when the in-progress sets are measured; the table lives in `packages/deploy/route-budgets.json`, a path that never auto-merges. Recorded as an amendment to ADR-0017 (`docs/adr/amendments/0017-route-type-budgets.md`).
 - Why: A new bag becomes a data-only change, and the next bag's drawings no longer fail a combined row.
-- Status: decided; ADR-0056 (`docs/adr/0056-addresses.md`, accepted 2026-12-08) amends its addresses, not its numbers; bag detail pages (`/bags/<slug>`) raised to 16 kB on 2026-12-20 (`docs/adr/amendments/0017-bag-page-limit.md`), every other route type unchanged
+- Status: decided; ADR-0056 (`docs/adr/0056-addresses.md`, accepted 2026-12-08) amends its addresses, not its numbers; bag detail pages (`/bags/<slug>`) raised to 16 kB (`docs/adr/amendments/0017-bag-page-limit.md`) and listing pages raised from 35,999 B to 39,999 B (`docs/adr/amendments/0017-list-page-limit.md`, keeping 20 full cards in HTML) on 2026-12-20, every other route type unchanged
 - Date: 2026-12-04
 
 ## 113: Where photos are stored

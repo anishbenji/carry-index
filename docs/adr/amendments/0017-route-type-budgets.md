@@ -1,9 +1,10 @@
 # Amendment to ADR-0017: size budgets by route type, judged per page
 
 - **Status:** Accepted (owner, 2026-12-04, restructure question 7, option a); amended by
-  [ADR-0056](../0056-addresses.md) on 2026-12-08 (addresses, not numbers) and by the
-  [bag-page-limit amendment](0017-bag-page-limit.md) on 2026-12-20 (`/bags/<slug>` HTML raised to 16 KB; every other
-  route type unchanged)
+  [ADR-0056](../0056-addresses.md) on 2026-12-08 (addresses, not numbers), by the
+  [bag-page-limit amendment](0017-bag-page-limit.md) on 2026-12-20 (`/bags/<slug>` HTML raised to 16 KB) and by the
+  [list-page-limit amendment](0017-list-page-limit.md) on 2026-12-20 (listing HTML raised from 35,999 B to 39,999 B,
+  dropping the 90% early stop while keeping 20 full cards in HTML)
 - **Amends:** [ADR-0017](../0017-budgets.md) (N2), how its size rows are applied; the three combined rows (every front
   and side drawing, every back and three-quarter drawing, all fabric figures) are retired and replaced by per-file caps.
   No other number changes.
@@ -80,9 +81,17 @@ compact cards are gone. The HTML holds at most 20 cards, and the cards after the
 ([ADR-0056's amendment](0056-large-lists.md)). The build fails when the page passes 35,999 B in either gzip or Brotli,
 which stays the maximum. Decision 4's forecast is unchanged.
 
-## Amendment, 20 December 2026 (owner)
+## Amendment, 20 December 2026 (owner): bag detail pages
 
 Bag detail pages (`/bags/<slug>`) move out of `item` into their own `bag` route type in
 `packages/deploy/route-budgets.json` with a 16 KB (16,000 B) compressed HTML limit, failing above 100%, and 8 KB of
 JavaScript (widget code included). Non-bag item pages (`/gear/<slug>`) remain in `item` at 14 KB, and every other
-route type keeps its existing limit. See [0017-bag-page-limit.md](0017-bag-page-limit.md).
+non-listing route type keeps its 14 KB limit. See [0017-bag-page-limit.md](0017-bag-page-limit.md).
+
+## Amendment, 20 December 2026 (owner): list pages
+
+The five listing route types (`listing`, `backpacks`, `backpack-comparison`, `directory`, `collection`) drop the 90%
+early stop from decision 4 and the 13 December amendment: each passes up to 39,999 B and fails at 40,000 B in either
+gzip or Brotli (`"html": "39999 B"`, `"failAt": 1`), still under ADR-0017's 40 KB ceiling. `/backpacks` keeps at most
+20 full cards in its HTML (`CARDS_IN_HTML = 20`), the 14 KB fold cap and decision 4's forecast stay unchanged. See
+[0017-list-page-limit.md](0017-list-page-limit.md).

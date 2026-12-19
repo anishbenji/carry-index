@@ -7,9 +7,9 @@
 
 ## Context
 
-Each full card takes about 750 B of the page's HTML, and the limit is 35,999 B
-([budgets by route type](0017-route-type-budgets.md)). `/backpacks` listed 18 bags at 33,125 B (Brotli) on 13 Dec 2026,
-so it cannot hold many more full cards.
+Each full card takes about 750 B of the page's HTML; the limit was 35,999 B on 13 Dec 2026 and was raised to 39,999 B
+on 20 Dec 2026 ([list-page-limit amendment](0017-list-page-limit.md), keeping 20 full cards in HTML). `/backpacks`
+listed 18 bags at 33,125 B (Brotli) on 13 Dec 2026, so it cannot hold many more full cards.
 
 ## Decision
 
