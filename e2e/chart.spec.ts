@@ -264,7 +264,12 @@ async function showChart(page: Page): Promise<void> {
 
 const settle = async (page: Page) => {
   await showChart(page);
-  await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished)));
+  // `finished` rejects when a redraw cancels the animation, so wait again for whatever replaced it.
+  await page.evaluate(async () => {
+    const moving = () => document.getAnimations().filter((animation) => animation.playState === "running");
+    for (let now = moving(); now.length > 0; now = moving())
+      await Promise.allSettled(now.map((animation) => animation.finished));
+  });
 };
 
 const unitTextVisibility = (page: Page) =>
