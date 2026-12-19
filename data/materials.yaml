@@ -928,3 +928,73 @@ x-pac-vx07:
     basis: page
     method: Published fabric specification
     fields: [name_as_written]
+cordura-1000d-nylon:
+  name: 1000D CORDURA nylon
+  maker: CORDURA
+  family: nylon
+  fibre: nylon
+  uhmwpe_role: none
+  uhmwpe_content: *id001
+  in_uhmwpe_section: *id002
+  checks:
+  - date: '2026-12-16'
+    source: cordura-1000d-nylon-fabric
+    basis: page
+    method: Published fabric specification
+    fields: [name_as_written]
+robic-420d-ripstop:
+  name: 420D ROBIC ripstop nylon
+  maker: Hyosung
+  family: nylon
+  fibre: nylon
+  uhmwpe_role: none
+  uhmwpe_content: *id001
+  in_uhmwpe_section: *id002
+  checks:
+  - date: '2026-12-16'
+    source: hyosung-robic
+    basis: page
+    method: Published fabric specification
+    fields: [name_as_written]
+ecopak-eplx600-multicam:
+  name: ECOPAK EPLX600 MultiCam
+  maker: Challenge Sailcloth
+  family: ECOPAK
+  fibre: high-tenacity polyester face
+  uhmwpe_role: none
+  uhmwpe_content: *id001
+  in_uhmwpe_section: *id002
+  checks:
+  - date: '2026-12-16'
+    source: ecopak-eplx600-multicam-fabric
+    basis: page
+    method: Published fabric specification
+    fields: [name_as_written]
+rough-tex-1000d-nylon:
+  name: Rough Tex 1000D nylon
+  maker: Brookwood
+  family: nylon
+  fibre: nylon
+  uhmwpe_role: none
+  uhmwpe_content: *id001
+  in_uhmwpe_section: *id002
+  checks:
+  - date: '2026-12-16'
+    source: ctactical-ct15-plus-rough-tex-nylon-1000d
+    basis: page
+    method: Published fabric specification
+    fields: [name_as_written]
+soft-stuff-1000d-nylon:
+  name: Soft Stuff 1000D nylon
+  maker: Brookwood
+  family: nylon
+  fibre: nylon
+  uhmwpe_role: none
+  uhmwpe_content: *id001
+  in_uhmwpe_section: *id002
+  checks:
+  - date: '2026-12-16'
+    source: ctactical-ct15-plus-soft-stuff-nylon-1000d
+    basis: page
+    method: Published fabric specification
+    fields: [name_as_written]

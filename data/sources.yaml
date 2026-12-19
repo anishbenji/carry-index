@@ -2091,25 +2091,25 @@ halley-stevensons-p400-alchemy:
 ctactical-ct15-lite-waxed-canvas:
   url: https://ctactical.com/products/ct15-lite-waxed-canvas
   kind: maker-page
-  publisher: CTactical
+  publisher: Ctactical
   archived: null
   last_ok: '2026-12-16'
 ctactical-ct15-plus-waxed-canvas:
   url: https://ctactical.com/products/ct15-plus-waxed-canvas
   kind: maker-page
-  publisher: CTactical
+  publisher: Ctactical
   archived: null
   last_ok: '2026-12-16'
 ctactical-ct21-lite-waxed-canvas:
   url: https://ctactical.com/products/ct21-lite-waxed-canvas
   kind: maker-page
-  publisher: CTactical
+  publisher: Ctactical
   archived: null
   last_ok: '2026-12-16'
 ctactical-ct21-plus-waxed-canvas:
   url: https://ctactical.com/products/ct21-plus-waxed-canvas
   kind: maker-page
-  publisher: CTactical
+  publisher: Ctactical
   archived: null
   last_ok: '2026-12-16'
 aer-city-pack-2-uk:
@@ -2908,9 +2908,159 @@ evergoods-backpacks:
   publisher: EVERGOODS
   archived: null
   last_ok: '2026-12-16'
+ctactical-ct15-lite-cordura-nylon-1000d-black:
+  url: https://ctactical.com/products/ct15-lite-cordura-nylon-1000d
+  kind: maker-page
+  publisher: Ctactical
+  archived: null
+  last_ok: '2026-12-16'
+chuyentactical-balo-ct15-lite-cordura-nylon-1000d:
+  url: https://chuyentactical.com/balo-ct15-lite-cordura-nylon-1000d
+  kind: maker-page
+  publisher: Ctactical (Chuyên Tactical, its Vietnamese store)
+  archived: null
+  last_ok: '2026-12-16'
+ctactical-ct15-lite-cordura-nylon-1000d:
+  url: https://ctactical.com/products/ct15-lite-cordura-nylon-1000d-burnt-orange
+  kind: maker-page
+  publisher: Ctactical
+  archived: null
+  last_ok: '2026-12-16'
+chuyentactical-balo-ct15-lite-nylon-420d-ripstop:
+  url: https://chuyentactical.com/balo-ct15-lite-nylon-420d-ripstop
+  kind: maker-page
+  publisher: Ctactical (Chuyên Tactical, its Vietnamese store)
+  archived: null
+  last_ok: '2026-12-16'
+chuyentactical-balo-ct15-lite-ecopak-eplx600:
+  url: https://chuyentactical.com/balo-ct15-lite-ecopak-eplx600
+  kind: maker-page
+  publisher: Ctactical (Chuyên Tactical, its Vietnamese store)
+  archived: null
+  last_ok: '2026-12-16'
+ctactical-ct15-lite-ecopak-eplx600-mcb:
+  url: https://ctactical.com/products/ct15-lite-ecopak-eplx600-mcb
+  kind: maker-page
+  publisher: Ctactical
+  archived: null
+  last_ok: '2026-12-16'
+chuyentactical-balo-ct15-plus-cordura-nylon-1000d:
+  url: https://chuyentactical.com/balo-ct15-plus-cordura-nylon-1000d
+  kind: maker-page
+  publisher: Ctactical (Chuyên Tactical, its Vietnamese store)
+  archived: null
+  last_ok: '2026-12-16'
+ctactical-ct15-plus-cordura-nylon-1000d-burnt-orange:
+  url: https://ctactical.com/products/ct15-plus-cordura-nylon-1000d-burnt-orange
+  kind: maker-page
+  publisher: Ctactical
+  archived: null
+  last_ok: '2026-12-16'
+chuyentactical-balo-ct15-plus-nylon-420d-ripstop:
+  url: https://chuyentactical.com/balo-ct15-plus-nylon-420d-ripstop
+  kind: maker-page
+  publisher: Ctactical (Chuyên Tactical, its Vietnamese store)
+  archived: null
+  last_ok: '2026-12-16'
+chuyentactical-balo-ct15-plus-ecopak-eplx600:
+  url: https://chuyentactical.com/balo-ct15-plus-ecopak-eplx600
+  kind: maker-page
+  publisher: Ctactical (Chuyên Tactical, its Vietnamese store)
+  archived: null
+  last_ok: '2026-12-16'
+ctactical-ct15-plus-ecopak-eplx600-mcb:
+  url: https://ctactical.com/products/ct15-plus-ecopak-eplx600-mcb
+  kind: maker-page
+  publisher: Ctactical
+  archived: null
+  last_ok: '2026-12-16'
+chuyentactical-balo-ct15-plus-rough-tex-nylon-1000d:
+  url: https://chuyentactical.com/balo-ct15-plus-rough-tex-nylon-1000d
+  kind: maker-page
+  publisher: Ctactical (Chuyên Tactical, its Vietnamese store)
+  archived: null
+  last_ok: '2026-12-16'
+ctactical-ct15-plus-rough-tex-nylon-1000d:
+  url: https://ctactical.com/products/ct15-plus-rough-tex-nylon-1000d
+  kind: maker-page
+  publisher: Ctactical
+  archived: null
+  last_ok: '2026-12-16'
+chuyentactical-balo-ct15-plus-soft-stuff-nylon-1000d:
+  url: https://chuyentactical.com/balo-ct15-plus-soft-stuff-nylon-1000d
+  kind: maker-page
+  publisher: Ctactical (Chuyên Tactical, its Vietnamese store)
+  archived: null
+  last_ok: '2026-12-16'
+ctactical-ct15-plus-soft-stuff-nylon-1000d:
+  url: https://ctactical.com/products/ct15-plus-soft-stuff-nylon-1000d
+  kind: maker-page
+  publisher: Ctactical
+  archived: null
+  last_ok: '2026-12-16'
+ctactical-ct21-lite-cordura-nylon-1000d-black:
+  url: https://ctactical.com/products/ct21-lite-cordura-nylon-1000d
+  kind: maker-page
+  publisher: Ctactical
+  archived: null
+  last_ok: '2026-12-16'
+chuyentactical-balo-ct21-lite-cordura-nylon-1000d:
+  url: https://chuyentactical.com/balo-ct21-lite-cordura-nylon-1000d
+  kind: maker-page
+  publisher: Ctactical (Chuyên Tactical, its Vietnamese store)
+  archived: null
+  last_ok: '2026-12-16'
+ctactical-ct21-lite-cordura-nylon-1000d:
+  url: https://ctactical.com/products/ct21-lite-cordura-nylon-1000d-burnt-orange
+  kind: maker-page
+  publisher: Ctactical
+  archived: null
+  last_ok: '2026-12-16'
+chuyentactical-balo-ct21-lite-robic-nylon-420d-ripstop:
+  url: https://chuyentactical.com/balo-ct21-lite-robic-nylon-420d-ripstop
+  kind: maker-page
+  publisher: Ctactical (Chuyên Tactical, its Vietnamese store)
+  archived: null
+  last_ok: '2026-12-16'
+ctactical-ct21-lite-robic-nylon-420d-ripstop:
+  url: https://ctactical.com/products/ct21-lite-robic-nylon-420d-ripstop
+  kind: maker-page
+  publisher: Ctactical
+  archived: null
+  last_ok: '2026-12-16'
+chuyentactical-balo-ct21-lite-ecopak-eplx600:
+  url: https://chuyentactical.com/balo-ct21-lite-ecopak-eplx600
+  kind: maker-page
+  publisher: Ctactical (Chuyên Tactical, its Vietnamese store)
+  archived: null
+  last_ok: '2026-12-16'
+ctactical-ct21-lite-ecopak-eplx600-mcb:
+  url: https://ctactical.com/products/ct21-lite-ecopak-eplx600-mcb
+  kind: maker-page
+  publisher: Ctactical
+  archived: null
+  last_ok: '2026-12-16'
 x-pac-vx07-fabric:
   url: https://www.x-pac.com/product/vx07-ripstop/
   kind: maker-page
   publisher: Dimension-Polyant
+  archived: null
+  last_ok: '2026-12-16'
+cordura-1000d-nylon-fabric:
+  url: https://cordura.com/classicfabric
+  kind: maker-page
+  publisher: CORDURA
+  archived: null
+  last_ok: '2026-12-16'
+hyosung-robic:
+  url: https://blog.hyosungtnc.com/wp-content/uploads/2023/05/ORSM_Hyosung-Functional-NYPET.pdf
+  kind: maker-page
+  publisher: Hyosung
+  archived: null
+  last_ok: '2026-12-16'
+ecopak-eplx600-multicam-fabric:
+  url: https://www.challengesailcloth.com/hybrid-collection-outdoor
+  kind: maker-page
+  publisher: Challenge Sailcloth
   archived: null
   last_ok: '2026-12-16'
