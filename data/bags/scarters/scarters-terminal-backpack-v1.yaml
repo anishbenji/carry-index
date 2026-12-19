@@ -38,7 +38,114 @@ model:
       shows_variant: null
       credit: Carry Journal
       permission: own
-  photos: []
+    - file: drawings/scarters-terminal-backpack/sketch/scarters-terminal-backpack-sketch-open.svg
+      kind: drawing
+      view: open
+      label: Tech compartment
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+  photos:
+  - file: "carry-journal/scarters-terminal-front"
+    caption: "Front"
+    versions: ["scarters-terminal-backpack-v1-nylon-1680d"]
+    alt: "Front of a blue and brown backpack, with a wide zipped sling above two zipped pockets"
+    credit_text: "Carry Journal, edited"
+    view: "front"
+    edits: "Background removed, marks cleaned and colours corrected"
+    widths: [640,1600]
+    trim: {"left":121,"right":120}
+    sha256: {"avif":"11163732fe5c034f103eedc6169e20b924011dab7e52fd94c3293f42abf81184","webp":"b53b9a842f3069c60837e4b6562898eaffd29d116d2372bdd3d94d66512c1375","avif_large":"1ccdb0177860f850a1abd72d109b3bb745fb10120fb8dac5c9b677422229663e","webp_large":"affcdf5da54d65c0151f1cd5ac94fd52f6e2653f689b860584afb0d50b391619"}
+  - file: "carry-journal/scarters-terminal-three-quarter"
+    caption: "Three-quarter"
+    versions: ["scarters-terminal-backpack-v1-nylon-1680d"]
+    alt: "Three-quarter view of the backpack, with a brown luggage tag hanging above the side pocket"
+    credit_text: "Carry Journal, edited"
+    view: "three-quarter"
+    edits: "Background removed, marks cleaned and colours corrected"
+    widths: [640,1600]
+    trim: {"left":104,"right":103}
+    sha256: {"avif":"ffaf3063a18bf528552e9cce6166a356437d256cc0515a72d587fa07207b5e23","webp":"a439492c8367c9732cf362ea62a3994870126c530970ef687bdb940c436cb277","avif_large":"4e173c962357c3e37cc24d4a7689de8388d03f8a783078a8cc46c1d39495c13e","webp_large":"4a6422de9a2b83d4c720c186b1753776b17eccf486fc865beaf1d1c19828b7a3"}
+  - file: "carry-journal/scarters-terminal-side"
+    caption: "Side"
+    versions: ["scarters-terminal-backpack-v1-nylon-1680d"]
+    alt: "Side of the backpack, with the sling and front pockets raised from the body"
+    credit_text: "Carry Journal, edited"
+    view: "side"
+    edits: "Background removed, marks cleaned and colours corrected"
+    widths: [640,1600]
+    trim: {"left":173,"right":174}
+    sha256: {"avif":"16ccbb79ef6f8427cd04f079f00702c211df4de92ae29ca31b12ad7fa66ac083","webp":"cd69ac72596dd7167e5691cc2f871815ec98983e71c04daf305b98da5d7017f1","avif_large":"462c1adaa60d72bbbea578be7b2fb5114989d45a81203ec66f23b24664a40ba8","webp_large":"509271fd7667c96b89e6975118cbaec2473ea76796e7d7f480c2864838a46226"}
+  - file: "carry-journal/scarters-terminal-back"
+    caption: "Back"
+    versions: ["scarters-terminal-backpack-v1-nylon-1680d"]
+    alt: "Back of the backpack, with two shoulder straps over a moulded black back panel"
+    credit_text: "Carry Journal, edited"
+    view: "back"
+    edits: "Background removed, marks cleaned and colours corrected"
+    widths: [640,1600]
+    trim: {"left":170,"right":170}
+    sha256: {"avif":"85618f38a1694184cea8ce2a5d80a084c7ffdf14223c18ccaf8db8ca443894ab","webp":"ecf1bb591cb38ac693705c93230c4769bcaa51cdc61825fc0b47da4072ffd392","avif_large":"fbe8b047208d98e6a4e4a96f5bc7551a43ad4fbe21b30b81523ede7dae73ac62","webp_large":"b7766b847bcbc90196299664145cddcac84293125da70678062d4605a84a2183"}
+  - file: "carry-journal/scarters-terminal-tech-compartment"
+    caption: "Tech compartment"
+    versions: ["scarters-terminal-backpack-v1-nylon-1680d"]
+    alt: "Tech compartment folded down flat, with two mesh pockets above a padded sleeve"
+    credit_text: "Carry Journal, edited"
+    view: "detail"
+    edits: "Background removed, marks cleaned and colours corrected"
+    widths: [640,1600]
+    trim: {"left":214,"right":221}
+    sha256: {"avif":"b7f1b26de4dba147e20cfb8f8b4340cba6c32a6efda5a3ae6308fdd2efc2355d","webp":"a514e4c50b62b4a0e3e0b1d94ca7a9bce95e41059bc63b1585c99e2eaba67206","avif_large":"d037c24543287dc60e3fea4fb5e108a3b4e6b891483e3309e8cb07299cf2351c","webp_large":"7224a6ec9798d47760c9788b4bf1aad851a200c6e7c32c0baff5fe20438d8952"}
+  - file: "carry-journal/scarters-terminal-main-compartment"
+    caption: "Main compartment"
+    versions: ["scarters-terminal-backpack-v1-nylon-1680d"]
+    alt: "Main compartment with its front panel folded down, showing the grey lining"
+    credit_text: "Carry Journal, edited"
+    view: "detail"
+    edits: "Background removed, marks cleaned and colours corrected"
+    widths: [640,1600]
+    trim: {"left":58,"right":58}
+    sha256: {"avif":"b2bee473e8e5a647ec7919fc04b7e4e8cdc5f3fd32b0dcfc62192c23db94e965","webp":"3aa75a1b0d877c271d81f326dace0c76441879a2c98273380ad0fed38154dc19","avif_large":"d36fc57eb07208858e10ebbb778b630a404211836087886a57d0f2d41ab69ab7","webp_large":"51b7b603e2602e1ff1804cef0e0aafff92045e1ad7f9c1781b387b722af11b55"}
+  - file: "carry-journal/scarters-terminal-front-pockets"
+    caption: "Front pockets"
+    versions: ["scarters-terminal-backpack-v1-nylon-1680d"]
+    alt: "Both lower front pockets unzipped, showing the grey lining"
+    credit_text: "Carry Journal, edited"
+    view: "detail"
+    edits: "Background removed, marks cleaned and colours corrected"
+    widths: [640,1600]
+    trim: {"left":60,"right":68}
+    sha256: {"avif":"6c7b28571f1bee701bf69b8fbca2fffebff20ea62dd90c0b34002d73363aaf37","webp":"4fb5719a003850f4d507ca17ded10b0c29f5f1e7974038d598390b517edd86a6","avif_large":"21125faf07c8cfb7491b726487b0ef915390c6e803949cc660f13fdb41e08946","webp_large":"739f92187d477944d2988f00dd96d3a76641e9ec0541a8a64d4aab9d4c3e2458"}
+  - file: "carry-journal/scarters-terminal-sling-off"
+    caption: "Sling taken off"
+    versions: ["scarters-terminal-backpack-v1-nylon-1680d"]
+    alt: "Sling lying beside the backpack, with the brown panel it covers now visible"
+    credit_text: "Carry Journal, edited"
+    view: "detail"
+    edits: "Background removed, marks cleaned and colours corrected"
+    widths: [640,1600]
+    trim: {"left":44,"right":46}
+    sha256: {"avif":"5846a2f5e633f0f0e105ce51cc2f7d0b60e080473868b241085acc40d1aa5217","webp":"c24494ea7bcb8b181493a6899c8789a5dc6f9f5623c1f7988606b89650149f9e","avif_large":"9e9970d80b8bc3c4166273336d34114243dd86c861897180ce60f92c24519a27","webp_large":"e65987b69a8d697c100c48c7487f15dfc7d4879d54e3d481936ca45af59bf617"}
+  - file: "carry-journal/scarters-terminal-sling-front"
+    caption: "Sling, front"
+    versions: ["scarters-terminal-backpack-v1-nylon-1680d"]
+    alt: "Detached sling with its front zip open and a second zip inside"
+    credit_text: "Carry Journal, edited"
+    view: "detail"
+    edits: "Background removed, marks cleaned and colours corrected"
+    widths: [640,1600]
+    trim: {"left":0,"right":0}
+    sha256: {"avif":"3e8602f12fa167232caf5acea9fa5646bc475dcef485cc3cbd6264379e8bbb01","webp":"ba2c2c132fc17a7768fa908dc1abbfe79e5793a520c0738bc097fe4efdc898e5","avif_large":"1c410f7f1781f350104112645e23e2f540ab5b31c3e816c2dd258ee8b9e2447b","webp_large":"db2244a79c7a6d91c5449020f1f2422e8d83a39eb05f9b1d05329d0f0982bd78"}
+  - file: "carry-journal/scarters-terminal-sling-back"
+    caption: "Sling, back"
+    versions: ["scarters-terminal-backpack-v1-nylon-1680d"]
+    alt: "Back of the detached sling, with its strap clipped to one of two metal rings"
+    credit_text: "Carry Journal, edited"
+    view: "detail"
+    edits: "Background removed, marks cleaned and colours corrected"
+    widths: [640,1600]
+    trim: {"left":53,"right":53}
+    sha256: {"avif":"9b7ceb685af1539de6e568d4758d609068a56c193ee8f5c7362e5ae51c04660b","webp":"4e19d0d678418b54d346e01ad58ec426df7bcaf3bffca323b47a9c2a3d310f90","avif_large":"9c5e6498e417e01a95399c22b10278fa32bc96d52adeb05cabed9fa7236e1e52","webp_large":"16919fdd96186ae24bc631ff6e9c6a7e786883eac2fa9a53daf813c5ebd07f2e"}
   reviews: []
   pitch:
     text: A smart backpack with raised outside pockets and a tech compartment that opens flat.
