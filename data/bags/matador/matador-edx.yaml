@@ -620,6 +620,7 @@ variants:
     amount: 150
     currency: USD
     seller: matador
+  release: limited
   warranty: 3-year warranty against manufacturing defects
   checks:
     - date: '2026-12-20'
@@ -640,7 +641,8 @@ variants:
         - price
         - laptop
         - warranty
-      note: The regular and sale price are both $150.
+        - release
+      note: The regular and sale price are both $150. The page marks the bag a limited edition product.
   units:
     weight:
       metric:
