@@ -6,7 +6,6 @@ export type Figures = [
   litres: number,
   price: number | "",
   gpl: number,
-  fabric: string,
   pounds?: number,
   label?: string,
   metric?: string,
@@ -34,7 +33,7 @@ export function directoryValue(row: Row, mask: boolean[], state: State | undefin
   const matches = selection(row, mask, state);
   const all = matches ?? row.figures;
   if (!all) return fallback;
-  const spread = (selector: string, key: 1 | 2 | 6, unit: string, format: (v: Figures) => string) => {
+  const spread = (selector: string, key: 1 | 2 | 5, unit: string, format: (v: Figures) => string) => {
     const span = row.el.querySelector(selector);
     if (!span) return;
     // Equal pounds may have different printed precision. modelSummary keeps the first label at each end.
@@ -45,13 +44,13 @@ export function directoryValue(row: Row, mask: boolean[], state: State | undefin
     span.textContent = `${start === end ? start : `${start}–${end}`} ${unit}`;
   };
   spread(".litres", 2, "L", (v) => String(v[2]));
-  spread(".u-m", 1, "g", (v) => v[8] ?? "");
-  spread(".u-i", 6, "lb", (v) => v[7] ?? "");
+  spread(".u-m", 1, "g", (v) => v[7] ?? "");
+  spread(".u-i", 5, "lb", (v) => v[6] ?? "");
   return selectedValue(matches?.[0], state?.o, fallback);
 }
 
 export function selectedValue(pick: Figures | undefined, sort: string | undefined, fallback: string | undefined) {
   const key = sort?.split("-")[0] ?? "";
-  const index = ["", "weight", "capacity", "price", "gpl", "fabric"].indexOf(key);
+  const index = ["", "weight", "capacity", "price", "gpl"].indexOf(key);
   return pick && index > 0 ? String(pick[index]) : fallback;
 }

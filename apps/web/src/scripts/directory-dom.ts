@@ -1,7 +1,6 @@
 /**
  * The directory and backpack listing's filters and sort, and the button that applies a shared link's (ADR-0056). Volume pills reuse the build-time markup; the other groups are built from the rows' data.
  */
-
 import { LARGE, laterCards, waitingView } from "./later-off.ts";
 import type { State } from "./listing-rules.ts";
 import {

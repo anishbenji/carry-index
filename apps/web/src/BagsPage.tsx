@@ -2,7 +2,7 @@ import type { PublicModel } from "@cj/schema";
 import { For, Show } from "solid-js";
 import { FacetControls } from "./Controls.tsx";
 import { directorySections, entryTokens, typePath, versionTokens, volumePills } from "./directory.ts";
-import { fabricGrade, formatFabric, groupThousands } from "./format.ts";
+import { groupThousands } from "./format.ts";
 import { cardKeys, makerLine } from "./listing-view.ts";
 import { VolumeSpread, WeightSpread } from "./measures.tsx";
 import { bagPath, versionPath } from "./routes.ts";
@@ -37,7 +37,6 @@ function Row(props: { model: PublicModel; brief: boolean }) {
                   b.capacityLitres,
                   s.prices.length === 1 ? (b.listPrice?.amount ?? "") : "",
                   b.gramsPerLitre,
-                  fabricGrade(b) || formatFabric(b.fabric),
                   b.imperialWeight.pounds,
                   formatPounds(b.imperialWeight).split(" ")[0] ?? "",
                   groupThousands(b.weightGrams),
