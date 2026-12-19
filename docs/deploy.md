@@ -241,8 +241,9 @@ The workflow has five jobs.
    with photos once there is one, with the two runner-sensitive
    speed budgets (text-led LCP minus TTFB under 100 ms and content-page total blocking time under 50 ms) warning instead of
    failing ([ADR-0017 two-speed-budgets amendment](adr/amendments/0017-two-speed-budgets-warn.md)), except that the
-   page with photos fails from 300 ms ([gallery photos amendment](adr/amendments/0017-gallery-photos.md)), and server
-   response judged on all three runs, failing on fewer than two cached loads (`cf-cache-status: HIT`) or fewer than two
+   page with photos fails from 300 ms ([gallery photos amendment](adr/amendments/0017-gallery-photos.md)), total
+   blocking time judged on the middle of the three runs
+   ([live blocking-time amendment](adr/amendments/0017-live-blocking-middle.md)), and server response judged on all three runs, failing on fewer than two cached loads (`cf-cache-status: HIT`) or fewer than two
    loads under 500 ms. One load of 500 ms or more triggers a warning with its probe number and time.
    Fewer than two loads under 100 ms also trigger a warning
    ([live server-response amendment](adr/amendments/0017-live-server-response-stalls.md)). Every other
