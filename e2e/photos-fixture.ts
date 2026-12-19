@@ -105,7 +105,8 @@ export async function syntheticGallery(
   );
   await page.route(`**${PHOTO_PAGE}`, async (route) => {
     // The host page must retain the same gallery and unscaled drawing blocks as this fixture. No live bag has several
-    // versions and an unscaled drawing, so the switch's rules are added to a one-version host.
+    // versions and an unscaled drawing, so the switch's rules are added to a one-version host. The build itself stops
+    // when a live page lacks them (`CARD_BLOCKS` in site.ts).
     const host = options.extra
       ? options.count === 0
         ? "alpaka-pivot-backpack-18l"

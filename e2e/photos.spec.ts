@@ -1043,6 +1043,8 @@ for (const extra of ["open", "packed"] as const) {
           await media.scrollIntoViewIfNeeded();
           await media.hover();
           const top = await page.evaluate(() => scrollY);
+          const room = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight - scrollY);
+          expect(room, "the page has room to scroll").toBeGreaterThan(0);
           await page.mouse.wheel(0, 100);
           await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(top);
         }
