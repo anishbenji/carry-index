@@ -2119,8 +2119,11 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
     versions: ["matador-18l-personal-item-travel-pack-nylon-420d-recycled"],
   },
   "matador/matador-edx": {
-    versions: ["matador-x-carryology-edx-ultra-backpack"],
-    comparison: "matador-x-carryology-edx-backpack",
+    versions: [
+      "matador-x-carryology-edx-backpack",
+      "matador-x-carryology-edx-lite-backpack",
+      "matador-x-carryology-edx-ultra-backpack",
+    ],
   },
   "mokobara/mokobara-briefcase": { versions: ["mokobara-briefcase-nylon"] },
   "tomtoc/tomtoc-explorer-t21-s": {
