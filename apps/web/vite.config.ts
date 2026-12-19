@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import solid from "@solidjs/vite-plugin";
 import { defineConfig } from "vite";
@@ -11,7 +12,9 @@ const app = fileURLToPath(new URL(".", import.meta.url).href);
 const repo = fileURLToPath(new URL("../../", import.meta.url).href);
 
 const viewerPath = `${app}src/viewer.css`;
-const viewerCss = readFileSync(viewerPath, "utf8");
+// Resolve the same minifier Vite uses in Bun's isolated dependency layout.
+const { transform } = createRequire(import.meta.resolve("vite"))("lightningcss");
+const viewerCss = transform({ filename: viewerPath, code: readFileSync(viewerPath), minify: true }).code.toString();
 const digest = createHash("sha256").update(viewerCss).digest();
 const viewerFile = `assets/viewer-${digest.toString("base64url").slice(0, 8)}.css`;
 

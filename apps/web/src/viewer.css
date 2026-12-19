@@ -85,8 +85,7 @@
   aspect-ratio: 1;
   background: var(--pb, #fff);
 }
-/* Inline forced-colour rules must still win after adoption. */
-:where(.viewer) figure > img {
+.viewer figure > img {
   width: auto;
   height: min(70cqh, 100cqw);
   min-height: 0;
@@ -116,5 +115,16 @@
 @media (prefers-reduced-motion: no-preference) {
   .viewer ul {
     scroll-behavior: smooth;
+  }
+}
+/* Line drawings follow the contrast palette, not saved site colours. */
+@media (forced-colors: active) {
+  .viewer figure > img {
+    filter: none;
+  }
+}
+@media (forced-colors: active) and (prefers-color-scheme: dark) {
+  .viewer figure > img {
+    filter: invert(1);
   }
 }

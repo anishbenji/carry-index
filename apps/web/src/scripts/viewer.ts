@@ -1,5 +1,5 @@
 /** The native dialog owns modal focus, system close requests and browser pinch zoom. */
-export function initViewer(doc: Document, loadStyle?: () => Promise<void>): void {
+export function initViewer(doc: Document, loadStyle?: (signal: AbortSignal) => Promise<void>): void {
   const allLinks = [...doc.querySelectorAll<HTMLAnchorElement>(".draw a[data-viewer], .media a[data-viewer]")];
   if (!allLinks.length || typeof HTMLDialogElement.prototype.showModal !== "function") return;
   /** The open viewer has a history entry, so Back closes it. It stays true until a close has left that entry. */
@@ -126,10 +126,18 @@ export function initViewer(doc: Document, loadStyle?: () => Promise<void>): void
     doc.defaultView?.CSS.supports("selector(:has(*))")
       ? (doc.querySelector<HTMLInputElement>(".bsw input:checked")?.value ?? "1")
       : "all";
-  let loading = false;
+  let loading: AbortController | undefined;
+  const abandon = () => {
+    target = -1;
+    loading?.abort();
+  };
+  const leaving = (e: MouseEvent) => {
+    if (!e.defaultPrevented && e.target instanceof Element && e.target.closest("a[href]")) abandon();
+  };
   const navigate = (e: KeyboardEvent) => {
     if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-    if (loading && e.key === "Escape") target = -1;
+    if (loading && e.key === "Escape") abandon();
+    if (loading && e.target instanceof HTMLInputElement) return;
     const index = { ArrowLeft: target - 1, ArrowRight: target + 1, Home: 0, End: links.length - 1 }[e.key];
     if (index === undefined || target < 0) return;
     e.preventDefault();
@@ -139,6 +147,10 @@ export function initViewer(doc: Document, loadStyle?: () => Promise<void>): void
   for (const link of allLinks)
     link.addEventListener("click", async (e) => {
       if (e.button !== 0 || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (loading && e.detail <= 1) {
+        abandon();
+        return;
+      }
       e.preventDefault();
       if (pushed || loading) return;
       // Safari draws the keyboard outline on focus a script moves, even after a tap. Enter's click has no detail.
@@ -158,20 +170,29 @@ export function initViewer(doc: Document, loadStyle?: () => Promise<void>): void
       target = links.indexOf(link);
       if (loadStyle) {
         // Keep quick arrow presses while the first open waits for CSS.
-        loading = true;
+        const request = new AbortController();
+        loading = request;
+        const timeout = setTimeout(() => request.abort(), 4000);
         doc.addEventListener("keydown", navigate);
+        doc.addEventListener("click", leaving);
+        window.addEventListener("popstate", abandon);
         try {
-          await loadStyle();
+          await loadStyle(request.signal);
           loadStyle = undefined;
         } catch {
+          // Keep the loader for the next tap after Back.
+        } finally {
+          clearTimeout(timeout);
+          doc.removeEventListener("keydown", navigate);
+          doc.removeEventListener("click", leaving);
+          window.removeEventListener("popstate", abandon);
+          loading = undefined;
+        }
+        if (target < 0 || !visible(link) || version !== currentVersion()) return;
+        if (loadStyle) {
           window.location.assign(link.href);
           return;
-        } finally {
-          doc.removeEventListener("keydown", navigate);
-          loading = false;
         }
-        // The build switch may have hidden this photo during the fetch.
-        if (target < 0 || !visible(link) || version !== currentVersion()) return;
       }
       if (!dialog) build();
       opener = link;

@@ -308,17 +308,8 @@
   }
 }
 
-/* Line drawings follow the contrast palette, not saved site colours. */
 @media (forced-colors: active) {
-  .viewer figure > img {
-    filter: none;
-  }
   :is(:root[data-theme], :root:not([data-theme])) {
     --pm: normal;
-  }
-}
-@media (forced-colors: active) and (prefers-color-scheme: dark) {
-  .viewer figure > img {
-    filter: invert(1);
   }
 }

@@ -208,3 +208,61 @@ it("marks a viewer opened by tap until a key is pressed, so Safari draws no keyb
   press(0);
   expect(root.hasAttribute("data-tapped"), "Enter on a photo keeps the outline").toBe(false);
 });
+
+function pendingOpen() {
+  document.body.innerHTML =
+    '<div class="bsw"><input type="radio" value="2"></div><div class="draw"><a data-viewer href="#front"><img alt="Front"></a><a data-viewer href="#side"><img alt="Side"></a></div>';
+  vi.spyOn(window.CSS, "supports").mockReturnValue(true);
+  vi.spyOn(HTMLElement.prototype, "checkVisibility").mockReturnValue(true);
+  const assign = vi.spyOn(window.location, "assign").mockImplementation(() => {});
+  let fail!: () => void;
+  const load = vi.fn(
+    (signal: AbortSignal) =>
+      new Promise<void>((_, reject) => {
+        fail = () => reject(new Error("unavailable"));
+        signal?.addEventListener("abort", fail);
+      }),
+  );
+  initViewer(document, load);
+  const [front, side] = document.querySelectorAll("a");
+  if (!front || !side) throw Error("Missing links");
+  front.click();
+  return { front, side, load, assign, fail: () => fail() };
+}
+
+it("aborts stalled viewer styles after four seconds, follows the link and allows retry", async () => {
+  vi.useFakeTimers();
+  try {
+    const { front, load, assign, fail } = pendingOpen();
+    await vi.advanceTimersByTimeAsync(3999);
+    expect(assign).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(assign).toHaveBeenCalledWith(front.href);
+    front.click();
+    expect(load).toHaveBeenCalledTimes(2);
+    fail();
+    await Promise.resolve();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it("ignores a double-click but leaves a separate tap to the browser and abandons the first link", async () => {
+  const { front, side, assign, fail } = pendingOpen();
+  const click = (detail: number) => new MouseEvent("click", { detail, bubbles: true, cancelable: true });
+  expect(front.dispatchEvent(click(2))).toBe(false);
+  const plain = side.dispatchEvent(click(1));
+  fail();
+  await Promise.resolve();
+  expect(plain).toBe(true);
+  expect(assign).not.toHaveBeenCalled();
+});
+
+it.each(["Escape", "version change"])("does not follow a failed viewer link after %s", async (action) => {
+  const { assign, fail } = pendingOpen();
+  if (action === "Escape") document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+  else document.querySelector("input")?.click();
+  fail();
+  await Promise.resolve();
+  expect(assign).not.toHaveBeenCalled();
+});

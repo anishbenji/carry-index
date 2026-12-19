@@ -461,6 +461,7 @@ test("every live bag captions drawings by view without repeating its name", { ta
       return `${caption} · ${tile.credit}`;
     });
     await opening.click();
+    await page.getByRole("dialog").waitFor();
     const captions = await page.locator(".viewer figcaption").allTextContents();
     const expected = ["Front", "Side", "Back", "¾"];
     if (model?.drawings.some((d) => d.view === "packed")) expected.push("Packed");
@@ -1095,4 +1096,35 @@ test("viewer opens only after its first stylesheet request and reuses the sheet"
   await link.click();
   await expect(dialog).toBeVisible();
   expect(requests).toBe(1);
+});
+
+test("a second tap during a stalled viewer request follows its own link and Back allows retry", async ({ page }) => {
+  const gate = Promise.withResolvers<void>();
+  const requested = Promise.withResolvers<void>();
+  await page.route(
+    "**/assets/viewer-*.css",
+    async (route) => {
+      requested.resolve();
+      await gate.promise;
+      await route.abort();
+    },
+    { times: 1 },
+  );
+  const path = "/bags/ula-dragonfly-30l";
+  await gotoReady(page, path);
+  const drawing = page.locator(".draw a[data-viewer]:visible").first();
+  const photo = page.locator(".photos a[data-viewer]:visible").first();
+  const href = await photo.evaluate((a: HTMLAnchorElement) => a.href);
+  try {
+    await drawing.click();
+    await requested.promise;
+    await photo.click();
+    await expect(page).toHaveURL(href);
+  } finally {
+    gate.resolve();
+  }
+  await page.goBack();
+  await expect(page).toHaveURL(path);
+  await drawing.click();
+  await expect(page.getByRole("dialog")).toBeVisible();
 });

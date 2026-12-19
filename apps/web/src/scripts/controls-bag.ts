@@ -12,7 +12,7 @@ declare const __VIEWER_STYLE__: { url: string; integrity: string };
 const init = () => {
   initBagControls(document);
   initGallery(document);
-  initViewer(document, async () => adoptStyle(document, await verifiedText(__VIEWER_STYLE__)));
+  initViewer(document, async (signal) => adoptStyle(document, await verifiedText(__VIEWER_STYLE__, signal)));
 };
 
 if (typeof document !== "undefined") {
