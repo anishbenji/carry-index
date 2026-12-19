@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { help, words } from "./fit-labels.ts";
 
-export function fitAssets(path: string, css: string) {
+export function fitAssets(path: string, css: { summary: string; rules: string }) {
   const files = new Map<string, string>();
   function asset(kind: string, extra: object) {
     const dir = `${path}.fit`;
@@ -20,7 +20,7 @@ export function fitAssets(path: string, css: string) {
     files.set(file, text);
     return { url: `/${file}`, integrity: `sha256-${digest}`, digest };
   }
-  const { url, integrity } = asset("rules", { help });
-  const summary = asset("summary", { css, words, rules: { url, integrity } });
+  const { url, integrity } = asset("rules", { help, css: css.rules });
+  const summary = asset("summary", { css: css.summary, words, rules: { url, integrity } });
   return { files, summary };
 }

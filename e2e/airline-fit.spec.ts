@@ -45,6 +45,8 @@ for (const width of [320, 390, 1440]) {
     const pending = rows.find((r) => !r[2]);
     const airline = pending ?? dated[0];
     if (!airline) throw new Error("Missing airline");
+    await search.fill("no-such-airline-123");
+    await expect(page.locator("#panel [aria-live=polite]").first()).toHaveText("No airlines match.");
     await search.fill(airline[0]);
     await search.press("Enter");
     await expect(page.locator("#fit tbody th a")).toHaveText(airline[0]);
@@ -118,4 +120,44 @@ test("first visit and saved choices work across home, bags and listings", async 
   } finally {
     await page.close();
   }
+});
+
+for (const event of ["restore", "theme"]) {
+  test(`30 rows, focus and scroll survive a ${event}`, async ({ page }) => {
+    await gotoReady(page, path);
+    await page.locator("#fit summary").click();
+    const more = page.getByRole("button", { name: "Show 10 more" });
+    await more.click();
+    await more.click();
+    const rows = page.locator("#fit tbody tr");
+    await expect(rows).toHaveCount(30);
+    const link = rows.last().locator("a");
+    await link.evaluate((el) => {
+      el.scrollIntoView({ block: "center", behavior: "instant" });
+      el.focus();
+    });
+    await expect(link).toBeFocused();
+    const y = await page.evaluate(() => scrollY);
+    await page.evaluate((event) => {
+      if (event === "restore") window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+      else document.querySelector<HTMLElement>("[data-theme-cycle]")?.click();
+    }, event);
+    await expect(rows).toHaveCount(30);
+    await expect(link).toBeFocused();
+    expect(await page.evaluate(() => scrollY)).toBe(y);
+  });
+}
+
+test("a delayed summary failure appears in the open airline list", async ({ page }) => {
+  const gate = Promise.withResolvers<void>();
+  await page.route("**/assets/summary-*.json", async (route) => {
+    await gate.promise;
+    await route.fulfill({ status: 404 });
+  });
+  await gotoReady(page, path);
+  await page.locator("#fit summary").click();
+  gate.resolve();
+  await expect(page.locator("#panel")).toHaveText("The airline list didn’t load. Reopen to retry.");
+  await expect(page.locator(".bands")).toBeHidden();
+  await expect(page.locator(".af")).toBeHidden();
 });

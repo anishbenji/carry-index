@@ -264,6 +264,7 @@
   cursor: pointer;
 }
 #fit summary {
+  font-weight: 750;
   color: var(--in);
   padding: 1rem 0;
   text-transform: none;
@@ -308,4 +309,9 @@
       --fit-height: 41rem;
     }
   }
+}
+
+.af:not(:empty, :has(canvas)) + .bands,
+.af:not(:empty, :has(canvas)):has(~ #fit[open]) {
+  display: none;
 }

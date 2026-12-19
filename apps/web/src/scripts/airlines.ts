@@ -33,6 +33,7 @@ export default function airlines(
   version: () => number,
   add: typeof import("./fit.ts").add,
   draw: (counts: number[][]) => void,
+  checkedDate: (date: string) => string,
 ) {
   let bag: Bag;
   let matches: [
@@ -68,6 +69,8 @@ export default function airlines(
   }
   q.type = "search";
   q.ariaLabel = q.placeholder = "Find an airline";
+  const empty = "No airlines match.";
+  results.ariaLive = "polite";
   q.oninput = () => {
     results.replaceChildren();
     if (q.value) {
@@ -77,6 +80,7 @@ export default function airlines(
           pick(n);
           q.focus();
         };
+      if (!results.firstChild) results.textContent = empty;
     }
   };
   q.onkeydown = (e) => {
@@ -186,14 +190,14 @@ export default function airlines(
       link.href = url;
       link.rel = "noopener";
       add(cell, "span", rs.join(" · "));
-      add(cell, "span", date ? date + (old(date, 60) ? " · Old check" : "") : "Undated");
+      add(cell, "span", date ? checkedDate(date) + (old(date, 60) ? " · Old check" : "") : "Undated");
       a(row);
       b(row);
       index++;
     }
     status.textContent = matches.length
       ? `${old(bag[2], 180) || old(bag[3], 180) ? "Old bag check · " : ""}${index} of ${matches.length} airlines`
-      : "No airlines in this selection.";
+      : empty;
     more.hidden = index === matches.length;
   }
   more.onclick = () => {

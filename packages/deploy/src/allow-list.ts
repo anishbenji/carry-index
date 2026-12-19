@@ -195,6 +195,7 @@ const piece = z.tuple([
   pair,
 ]);
 const rules = z.strictObject({
+  css: text,
   help: text,
   rows: z.array(z.tuple([text, z.url({ protocol: /^https?$/ }), z.iso.date().nullable(), z.array(text), piece, piece])),
   bags: z.record(

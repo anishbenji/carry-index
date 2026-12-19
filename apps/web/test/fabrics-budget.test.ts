@@ -76,7 +76,7 @@ it("keeps /fabrics/ultra at most 13,850 B in gzip and Brotli with Journal in bot
 });
 
 // Reuse this production build so the extra asset budgets do not require a second catalogue export.
-it("keeps both airline downloads and all three parts of the bag stylesheet within budget", () => {
+it("keeps both airline downloads and all four parts of the bag stylesheet within budget", () => {
   const assets = join(outDir, "assets");
   const asset = (prefix: string) => {
     const names = readdirSync(assets).filter((name) => name.startsWith(prefix));
@@ -89,6 +89,7 @@ it("keeps both airline downloads and all three parts of the bag stylesheet withi
     readFileSync(join(dir, "client.sheets", "bag.css"), "utf8"),
     asset("viewer-"),
     JSON.parse(summary).css as string,
+    JSON.parse(rules).css as string,
   ].map(compressed);
   for (const encoding of ["gzip", "brotli"] as const) {
     expect(styles.reduce((sum, s) => sum + s[encoding], 0)).toBeLessThanOrEqual(10000);

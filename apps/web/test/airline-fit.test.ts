@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { expect, it } from "vitest";
 import airlines, { compare } from "../src/scripts/airlines.ts";
-import { add } from "../src/scripts/fit.ts";
+import { add, checkedDate } from "../src/scripts/fit.ts";
 import { digestAsset } from "../src/scripts/verified-asset.ts";
 
 it("derives full hex and short base64url asset paths from one SHA-256 base64 digest", () => {
@@ -76,7 +76,9 @@ it("keeps a strict total at equality Close and undated figures out of every band
     (counts) => {
       bars = counts;
     },
+    checkedDate,
   );
+  expect(panel.textContent).toContain("Checked 19 Dec 2026");
   expect(bars).toEqual([
     [0, 1, 0, 1],
     [0, 1, 0, 1],

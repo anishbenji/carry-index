@@ -3,7 +3,7 @@ import { allowListRow } from "../src/allow-list.ts";
 
 it("admits only the closed summary and rules at full digest paths", () => {
   const hash = "a".repeat(64);
-  const rules = { rows: [], bags: {}, help: "" };
+  const rules = { css: "", rows: [], bags: {}, help: "" };
   const summary = {
     models: {},
     words: Array.from({ length: 15 }, (_, i) => String(i)),

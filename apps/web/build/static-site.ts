@@ -47,7 +47,7 @@ export interface StaticSiteOptions {
    */
   allowedScripts?: readonly string[];
   /** Minified styles packaged with the verified fit summary. */
-  fitCss?: string;
+  fitCss?: { summary: string; rules: string };
   /**
    * `content/materials`, the fabric notes' articles and research notes (`build/notes.ts` reads only the files it
    * names, and fails on a same-site link to a page or anchor the site does not build). Without it the
