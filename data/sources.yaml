@@ -2565,3 +2565,37 @@ pack-hacker-alpaka-pivot-tote-28l:
   publisher: Pack Hacker
   archived: null
   last_ok: '2026-12-18'
+scarters-terminal-backpack-v1-2023:
+  url: https://web.archive.org/web/20230924065313/https://scarters.com/products/terminal
+  kind: maker-page
+  publisher: Scarters
+  archived: null
+  last_ok: '2026-12-18'
+scarters-terminal-backpack-v1-2022:
+  url: https://web.archive.org/web/20220926060401/https://scarters.com/products/terminal
+  kind: maker-page
+  publisher: Scarters
+  archived: null
+  last_ok: '2026-12-18'
+scarters-terminal-backpack-v1-2021:
+  url: https://web.archive.org/web/20211127201128/https://scarters.com/collections/everything/products/terminal
+  kind: maker-page
+  publisher: Scarters
+  archived: null
+  last_ok: '2026-12-18'
+psych0hans-video-scarters-terminal:
+  url: https://www.youtube.com/watch?v=vGvM2eFX7fc
+  kind: video
+  publisher: psych0hans (YouTube)
+  title: 'Scarters Terminal Bag Follow up Review'
+  published: '2022-01-07'
+  archived: null
+  last_ok: '2026-12-19'
+unbox-queen-video-scarters-terminal:
+  url: https://www.youtube.com/watch?v=xz_Fg2XDnN4
+  kind: video
+  publisher: Unbox Queen (YouTube)
+  title: 'Itna Mehnga Bag😱 Scarters Ultimate Laptop Backpack for Business | Water Resistant Anti-Abrasive Bag'
+  published: '2022-06-22'
+  archived: null
+  last_ok: '2026-12-19'

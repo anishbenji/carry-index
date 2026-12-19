@@ -1,0 +1,238 @@
+model:
+  id: scarters-terminal-backpack-v1
+  brand: scarters
+  label: Terminal Backpack
+  family: Terminal
+  category: backpack
+  sub_styles:
+    - daypack
+  carry_modes:
+    - backpack_straps
+    - hand
+  use:
+    - edc
+    - travel
+  build_class: structured
+  drawings:
+    - file: drawings/scarters-terminal-backpack/sketch/scarters-terminal-backpack-sketch-front.svg
+      kind: drawing
+      view: front
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+    - file: drawings/scarters-terminal-backpack/sketch/scarters-terminal-backpack-sketch-iso.svg
+      kind: drawing
+      view: three-quarter
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+    - file: drawings/scarters-terminal-backpack/sketch/scarters-terminal-backpack-sketch-back.svg
+      kind: drawing
+      view: back
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+    - file: drawings/scarters-terminal-backpack/sketch/scarters-terminal-backpack-sketch-side.svg
+      kind: drawing
+      view: side
+      shows_variant: null
+      credit: Carry Journal
+      permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: A smart backpack with raised outside pockets and a tech compartment that opens flat.
+    basis: ours
+    decided: '2026-12-19'
+    source: scarters-terminal-backpack-v1-2022
+variants:
+  - id: scarters-terminal-backpack-v1-nylon-1680d
+    name: Terminal
+    discontinued: true
+    page: scarters-terminal-backpack-v1-2023
+    fabric:
+      shell:
+        - nylon-1680d
+      shell_as_written: Water-Resistant 1680 Denier Anti-Abrasive Nylon Fabric
+    volume_l: 26.6
+    weight_g: 1300
+    dims_cm:
+      h: 45.5
+      w: 32.5
+      d: 18
+    as_written:
+      weight: 1.3 kg
+      dims: H 45.5 cm W 32.5 cm D 18 cm
+    units:
+      weight:
+        metric:
+          g: 1300
+          from: maker
+        imperial:
+          lb: 2.87
+          from: converted
+      dims:
+        metric:
+          cm:
+            - 45.5
+            - 32.5
+            - 18
+          from: maker
+        imperial:
+          in:
+            - 17.9
+            - 12.8
+            - 7.1
+          from: converted
+    laptop:
+      max_in: 15.6
+    colourways:
+      - name: Blue
+        shell: nylon-1680d
+        page: scarters-terminal-backpack-v1-2023
+    warranty: Scarters offered a 14-month manufacturing warranty.
+    checks:
+      - date: '2026-12-18'
+        source: scarters-terminal-backpack-v1-2023
+        basis: page
+        method: Archived maker page, 24 September 2023. The last capture found with the original on sale. The next, 4 March 2024, sells the T2 at the same address.
+        fields: &specs
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - colourways
+          - laptop
+      - date: '2026-12-18'
+        source: scarters-terminal-backpack-v1-2022
+        basis: page
+        method: Archived maker page, 26 September 2022. The same specifications, and the warranty.
+        fields:
+          - warranty
+      - date: '2026-12-16'
+        source: scarters-terminal-backpack-v1-2021
+        basis: page
+        method: Archived maker specification, 27 November 2021.
+        fields: *specs
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: external
+        basis: page
+        source: scarters-terminal-backpack-v1-2023
+        read: '2026-12-18'
+        quote: The sides have one pocket each to keep a phone and a bottle respectively.
+      hidden_pocket:
+        value: true
+        basis: page
+        source: scarters-terminal-backpack-v1-2022
+        read: '2026-12-18'
+        quote: the rear has a secret pocket
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: scarters-terminal-backpack-v1-2023
+        read: '2026-12-18'
+        quote: It has an easy to slip-on strap at the rear that fits snug over your trolley suitcase handle
+features:
+  - id: scarters-terminal-backpack-v1-sling
+    text: The upper front pocket can be detached and worn as a sling.
+    scope: design
+    sources:
+      - scarters-terminal-backpack-v1-2023
+      - scarters-terminal-backpack-v1-2022
+    applies_to:
+      - scarters-terminal-backpack-v1-nylon-1680d
+    status: approved
+claims:
+  - id: scarters-terminal-backpack-v1-power-bank
+    kind: pro
+    text: External USB port that you can connect to a power bank in a pocket on the inside.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - psych0hans-video-scarters-terminal
+      - unbox-queen-video-scarters-terminal
+    observed_on:
+      - scarters-terminal-backpack-v1-nylon-1680d
+    source_notes:
+      - source: psych0hans-video-scarters-terminal
+        about: same build; at 2:44 says a power bank goes in an inside compartment and connects to the USB port; does not say how the bag was obtained
+      - source: unbox-queen-video-scarters-terminal
+        about: same build; at 3:08 shows the cable inside and the USB port at the side; in Hindi; affiliate links
+    status: approved
+  - id: scarters-terminal-backpack-v1-short-trips
+    kind: pro
+    text: Holds enough for one person packing light for 2 or 3 days.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - psych0hans-video-scarters-terminal
+    observed_on:
+      - scarters-terminal-backpack-v1-nylon-1680d
+    source_notes:
+      - source: psych0hans-video-scarters-terminal
+        about: same build; at 3:53 describes packing a few T-shirts, jeans and night clothes; does not say how the bag was obtained
+    status: approved
+  - id: scarters-terminal-backpack-v1-well-made
+    kind: pro
+    text: Feels well made.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - psych0hans-video-scarters-terminal
+      - unbox-queen-video-scarters-terminal
+    observed_on:
+      - scarters-terminal-backpack-v1-nylon-1680d
+    source_notes:
+      - source: psych0hans-video-scarters-terminal
+        about: same build; at 3:41 says they are very happy with the quality, after a few weeks of use
+      - source: unbox-queen-video-scarters-terminal
+        about: same build; at 2:31 praises the lining, nylon and zips on first look; in Hindi; affiliate links
+    status: approved
+  - id: scarters-terminal-backpack-v1-bottle
+    kind: con
+    text: A bottle can bounce out of the side pocket while cycling if the pocket is open.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - psych0hans-video-scarters-terminal
+    observed_on:
+      - scarters-terminal-backpack-v1-nylon-1680d
+    source_notes:
+      - source: psych0hans-video-scarters-terminal
+        about: same build; at 1:41 says a bottle fell out while cycling and has stayed put since they began zipping the pocket
+    status: approved
+  - id: scarters-terminal-backpack-v1-folds
+    kind: con
+    text: Can fold down onto itself when you set it down.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - psych0hans-video-scarters-terminal
+    observed_on:
+      - scarters-terminal-backpack-v1-nylon-1680d
+    source_notes:
+      - source: psych0hans-video-scarters-terminal
+        about: same build; at 0:41 names this as the one thing they dislike
+    status: approved

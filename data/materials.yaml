@@ -818,3 +818,20 @@ nylon-210d-ripstop:
       method: ALPAKA Kickstarter graphics ks-39, ks-41 and ks-43 all specify 210D RIPSTOP NYLON IN BLACK.
       fields:
         - name
+nylon-1680d:
+  name: 1680D nylon
+  maker: Mill not stated
+  family: nylon
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+    - date: '2026-12-18'
+      source: scarters-terminal-backpack-v1-2023
+      basis: page
+      method: Archived product specification, 24 September 2023.
+      fields:
+        - name
+        - uhmwpe_role
