@@ -146,8 +146,15 @@ const sha = (text: string) => `'sha256-${createHash("sha256").update(text, "utf8
 
 const sheet = { type: "asset" as const, fileName: "assets/styles-AbCdEfGh.css", source: "p{margin:0}" };
 
-/** The most versions on any listed backpack: both backpack lists share one sheet, so it covers them all. */
+/** The most versions of one listed backpack, which the version rules in either backpack list's sheet cover. */
 const backpackBuilds = () => Math.max(1, ...sharedSheet(realCatalogue()).backpacks.map((m) => m.builds.length));
+
+/** The most UHMWPE versions of one listed backpack, which the UHMWPE list's switches show. */
+const uhmwpeBuilds = () =>
+  Math.max(
+    1,
+    ...sharedSheet(realCatalogue()).backpacks.map((m) => m.builds.filter((b) => b.fabric === "uhmwpe").length),
+  );
 
 const switchBuilds = (html: string): number =>
   Math.max(1, ...[...html.matchAll(/<input[^>]*\bvalue="(\d+)"/g)].map((m) => Number(m[1])));
@@ -246,7 +253,7 @@ function checkChartLabels(models: PublicModel[], preset?: "compact") {
 
 const paintedExtent = (d: { r: number; c: string }) => d.r + (d.c === "packable" ? 1.5 : 1);
 
-/** Listed bags whose dots the chart moves apart sideways because they cover each other, left then right. */
+/** Pairs of round dots, clear of the plot's edge, that the chart moves apart because they cover each other: left, right. */
 const SPLIT_PAIRS: readonly (readonly [string, string])[] = [];
 
 /** Pairs whose painted outlines overlap, regardless of catalogue order. */
@@ -293,12 +300,13 @@ it("keeps real backpack names clear of other labels and dots and connected to th
   for (const pair of SPLIT_PAIRS) {
     const [left, right, ...rest] = pair.flatMap((slug) => dots.filter((dot) => dot.model === slug));
     if (!left || !right || rest.length) throw new Error(`${pair.join(" / ")} is not two lone dots`);
-    // Centred on their true places and just touching, to the chart's tenth of a unit.
-    expect(Math.abs(left.x + right.x - place(left).x - place(right).x)).toBeLessThanOrEqual(0.2);
-    const gap = Math.hypot(right.x - left.x, right.y - left.y) - paintedExtent(left) - paintedExtent(right);
+    expect([left.c, right.c]).not.toContain("ultralight");
+    // Centred on their true places, and as close as the chart's tenths of a unit allow without covering.
+    expect(left.x + right.x).toBeCloseTo(place(left).x + place(right).x, 6);
     expect(right.x).toBeGreaterThan(left.x);
-    expect(gap).toBeGreaterThanOrEqual(-1e-6);
-    expect(gap).toBeLessThanOrEqual(0.2);
+    const clear = paintedExtent(left) + paintedExtent(right);
+    expect(Math.hypot(right.x - left.x, right.y - left.y)).toBeGreaterThanOrEqual(clear - 1e-6);
+    expect(Math.hypot(right.x - left.x - 0.2, right.y - left.y)).toBeLessThan(clear);
   }
   expect(overlappingPairs(backpacks)).toEqual([
     "aer-city-pack-pro-2-24l / matador-24l-adventure-pack",
@@ -1300,7 +1308,7 @@ describe("staticSite", () => {
     const styleStart = listingHtml.indexOf("<style>") + "<style>".length;
     const inlined = listingHtml.slice(styleStart, listingHtml.indexOf("</style>", styleStart));
     const builds = backpackBuilds();
-    expect(builds).toBeGreaterThanOrEqual(switchBuilds(listingHtml));
+    expect(switchBuilds(listingHtml)).toBe(uhmwpeBuilds());
     expect(builds).toBeGreaterThanOrEqual(2);
     const headEnd = expectSharedHead(inlined, listingSheet.source, builds);
     expect(inlined).toContain(`.card:has(.bsw input[value="${builds}"]:checked) .bp[data-bp="${builds}"]`);
