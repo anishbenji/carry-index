@@ -10,6 +10,7 @@ const cases = [
   ['Personal item: maximum dimensions 40 cm/15 in x 30 cm/11 in x 20 cm/7 in each, 3 kg', [[40, 30, 20]], [3]],
   ['Bagage cabine 55 x 35 x 25 cm (poignées et roues comprises), 12 kg au total', [[55, 35, 25]], [12]],
 ];
+assert.deepEqual(extract('Personal item 40 cm/15 in x 30 cm/11 in x 7 in').triples, [], 'mixed units are not guessed');
 // labelled sizes (Aer Lingus, IndiGo and other wordings)
 const labelled = [
   ['Carry-on: Maximum weight: 10kg (22lb) Maximum Size; Height 55cm (21.5") Width 40cm (15.5") Depth 24cm (9.5") 1 x Small Personal Item', [55, 40, 24]],
