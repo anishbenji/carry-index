@@ -122,7 +122,7 @@ model:
   - source: rei-aer-city-pack-pro-2-24-l
     covers: 'REI listing for City Pack Pro 2 24L, 1,680-denier CORDURA version; one customer review (Frank78, 5 stars, 1 month ago); item listed as not available/pre-order. Discloses: Retailer customer review; nothing on samples.'
     used_for: []
-  sourcing: Based on Stranded Variable's review of this version, T3's review of another City Pack Pro 2 version, four video reviews of other versions, plus Aer's own pages.
+  sourcing: Based on Stranded Variable's review of the Ultra version, T3's review of another City Pack Pro 2 version, four video reviews of other versions, plus Aer's own pages.
   pitch:
     text: The largest in Aer's iconic City Pack line, for commuting with a laptop and a full day's kit. It also works as a small travel bag or alongside a suitcase.
     basis: ours
@@ -303,6 +303,8 @@ variants:
     d: 18
   as_written:
     weight: 2.86 lb (US), 1.3 kg (UK)
+  laptop:
+    max_in: 16
   price:
     amount: 219
     currency: USD
@@ -311,8 +313,8 @@ variants:
   - date: '2026-12-19'
     source: aer-city-pack-pro-2-24l
     basis: page
-    method: Maker product page, price and stock read again
-    fields: [price]
+    method: Maker product page, price, stock and laptop size
+    fields: [price, laptop]
   - date: '2026-12-16'
     source: aer-city-pack-pro-2-24l-uk
     basis: page
@@ -408,6 +410,8 @@ variants:
     d: 18
   as_written:
     weight: 2.72 lb (US), 1.24 kg (UK)
+  laptop:
+    max_in: 16
   price:
     amount: 249
     currency: USD
@@ -419,8 +423,8 @@ variants:
     - date: '2026-12-19'
       source: aer-city-pack-pro-2-x-pac-24l
       basis: page
-      method: Maker product page, price and stock read again
-      fields: [price]
+      method: Maker product page, price, stock and laptop size
+      fields: [price, laptop]
     - date: '2026-12-16'
       source: aer-city-pack-pro-2-x-pac-24l-uk
       basis: page
@@ -506,6 +510,8 @@ variants:
     d: 18
   as_written:
     weight: 2.73 lb (US), 1.23 kg (UK) and 2.72 lb (UK)
+  laptop:
+    max_in: 16
   price:
     amount: 249
     currency: USD
@@ -523,8 +529,8 @@ variants:
     - date: '2026-12-19'
       source: aer-city-pack-pro-2-ecopak-24l
       basis: page
-      method: Maker product page, price and stock read again
-      fields: [price]
+      method: Maker product page, price, stock and laptop size
+      fields: [price, laptop]
     - date: '2026-12-16'
       source: aer-city-pack-pro-2-ecopak-24l-uk
       basis: page
@@ -625,7 +631,7 @@ claims:
     about: CORDURA ballistic nylon build, not Ultra; channel purchase links, says some products are sent free by brands
   other_builds:
   - source: pack-hacker-city-pack-pro-2
-    about: 24L; fabric tested not stated, weight quoted is the ballistic nylon one, so apparently not Ultra (updated 2026-09-22)
+    about: 24L in black 1680D CORDURA ballistic nylon, not Ultra (updated 2026-09-22)
   replaces: cpp2-pro-1
   wording_note: 'One Stranded Variable review of this build. ''Zero issues across a dozen packs'' has no source; ranking against Able Carry left out. 17 Nov 2026: support widened with John Scott, GearByWomen (research/reviews-2026-11-17/merged/cpp2.json point 0); was ''one review''. John Scott (1680D Cordura ballistic nylon, loads of 30 to 35 lb, two months) and GearByWomen (Cordura ballistic nylon) both call it very comfortable. Build label ''Also from video reviews of the Cordura ballistic nylon build'' added because the new sources cover other builds. Reworded the same day from ''Comfort rated very good after about three months of daily carry.'' to ''Comfortable to carry.''. Anish accepted this wording on 17 Nov 2026 (''ok''), so that the line says only what all its sources back.'
   from_build:
@@ -682,7 +688,7 @@ claims:
   wording_note: No soak test exists; the evidence is one monsoon downpour in one review. States that finding instead.
 - id: cpp2-pro-4-b
   kind: pro
-  text: Weighed 1.1 kg in testing, close to the listed 1.17 kg (2.57 lb).
+  text: The ULTRA version weighed 1.1 kg in testing, close to its listed 1.17 kg (2.57 lb).
   voice: reviewers
   support: one review
   scope: material
@@ -753,7 +759,7 @@ claims:
     about: same build; about three months of use; bag supplied by Aer
   other_builds:
   - source: pack-hacker-city-pack-pro-2
-    about: 24L; fabric tested not stated, weight quoted is the ballistic nylon one, so apparently not Ultra (updated 2026-09-22)
+    about: 24L in black 1680D CORDURA ballistic nylon, not Ultra (updated 2026-09-22)
   replaces: cpp2-con-1
   wording_note: 'One reviewer, not ''reviewed as''. Adds which zipper: Stranded Variable calls the main one ''genuinely annoying to operate''. 2 Dec 2026, F-6 copy review: reworded from ''Zippers are inconsistent: the main one is annoying to operate, the top, admin and laptop ones smooth.''. 3 Dec 2026, 73 voice-sol r7: reworded from ''The main zip is annoying to operate; the top, admin and laptop zips run smoothly.'' to attribute the dated review directly. 8 Dec 2026, task 92, the owner''s wording: reworded from ''In a 9 Aug 2026 review, Stranded Variable found the main zip awkward to use. The top, admin and laptop zips ran smoothly.'' to compare the zips in one plain line, without the reviewer''s name or the review''s date.'
 - id: cpp2-con-5
@@ -802,7 +808,7 @@ claims:
   wording_note: '''Casual, not corporate'' was the site''s own reading. Stranded Variable calls the look polarising, possibly a dealbreaker. 2 Dec 2026, F-6 copy review: reworded from ''The Ultra400X look, with a light crinkle and paper-like feel, is polarising.''. 3 Dec 2026, 73 voice-sol r7: reworded from ''The ULTRA 400X finish, lightly crinkled and paper-like to the touch, is polarising.'' to attribute the dated review directly. 3 Dec 2026, 73 voice-sol r10: reworded from ''Stranded Variable described the lightly crinkled, paper-like ULTRA 400X finish as polarising in the same 9 Aug 2026 review.'', so the line no longer leans on another line for its date. 8 Dec 2026, task 92, the owner''s wording: reworded from ''In a review on 9 Aug 2026, Stranded Variable described the lightly crinkled, paper-like ULTRA 400X finish as polarising.'' to say what ''polarising'' means in plain words, without the reviewer''s name or the review''s date.'
 - id: cpp2-con-4
   kind: con
-  text: Only one colourway, a washed black.
+  text: The ULTRA version comes in one colour, a washed black.
   voice: reviewers
   support: one review
   scope: general
@@ -886,7 +892,7 @@ legacy:
     - source: stranded-variable-review-aer-city-pack-pro-2-24l-ultra
       about: same build; about three months of use; bag supplied by Aer
     - source: pack-hacker-city-pack-pro-2
-      about: 24L; fabric tested not stated, weight quoted is the ballistic nylon one, so apparently not Ultra (updated 2026-09-22)
+      about: 24L in black 1680D CORDURA ballistic nylon, not Ultra (updated 2026-09-22)
     outcome:
     - 'cpp2-pro-1: reworded.'
   - id: cpp2-pro-2
@@ -970,7 +976,7 @@ legacy:
     - source: stranded-variable-review-aer-city-pack-pro-2-24l-ultra
       about: same build; about three months of use; bag supplied by Aer
     - source: pack-hacker-city-pack-pro-2
-      about: 24L; fabric tested not stated, weight quoted is the ballistic nylon one, so apparently not Ultra (updated 2026-09-22)
+      about: 24L in black 1680D CORDURA ballistic nylon, not Ultra (updated 2026-09-22)
     outcome:
     - 'cpp2-con-1: reworded.'
   - id: cpp2-con-2
@@ -991,7 +997,7 @@ legacy:
     - source: stranded-variable-review-aer-city-pack-pro-2-24l-ultra
       about: same build; about three months of use; bag supplied by Aer
     - source: pack-hacker-city-pack-pro-2
-      about: 24L; fabric tested not stated, weight quoted is the ballistic nylon one, so apparently not Ultra (updated 2026-09-22)
+      about: 24L in black 1680D CORDURA ballistic nylon, not Ultra (updated 2026-09-22)
     - source: nomads-nation-evergoods-ctb26-review
       about: 420D nylon build, not ULTRA (updated 2026-11-09); affiliate site whose author promotes his own bag brand
     outcome:
