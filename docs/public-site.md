@@ -533,10 +533,10 @@ build makes its pages from a fresh export:
   helper), and emits the pages, `_redirects` and `_headers` through the bundle, so the graph report
   lists each with its SHA-256. Any unexpected chunk with code fails the build.
 - `build/site.ts` hashes every inline `<script>` and `<style>` of every page, fails unless all pages share one set,
-  and writes `_headers` from `public/_headers` with the CSP line replaced. It supports three inline boot snippets
+  and writes `_headers` from `public/_headers` with the CSP line replaced. It supports four inline boot snippets
   (each under 1 KB, `src/scripts/boot.ts`, each allowed by its SHA-256 hash: `controls` on non-unit pages,
-  `bag-controls` on bag pages and `/bags`, and `listing-controls` on the listing) that load their hashed same-origin
-  module script after the first paint (`script-src 'self' 'sha256-…' 'sha256-…' 'sha256-…'`; no page names the module
+  `bag-controls` on bag pages and `/bags`, `home-controls` on home, and `listing-controls` on the listing) that load their hashed same-origin
+  module script after the first paint (`script-src 'self'` and one `'sha256-…'` per snippet; no page names the module
   in its markup, ADR-0051; the build fails unless each snippet loads the module it is given), and fails if the
   stylesheet is over the 10 KB whole-site CSS budget at Cloudflare's edge compression levels.
 
@@ -582,7 +582,7 @@ contract shared with the v29 page templates:
   text, or units control). This includes the fabric pages, glossary, Learn, About, Sources and 404. The footer
   snippet loads `controls`. Home, the bag directory and bag pages use the full snippet with `bag-controls`,
   and the listing uses the full snippet with `listing-controls` via `hasListingSurface`. The CSP lists a hash
-  for each of the three snippets.
+  for each of the four snippets.
 - **Controls scripts (three self-contained entries from `apps/web/src/scripts/controls-dom.ts`, zero shared chunks)**:
   - `controls.ts` → `assets/controls-<hash8>.js` (fabric notes, glossary, about, sources, 404): runs
     `initThemeControls` — reveals `[data-controls="prefs"]`, wires theme switching (`[data-theme-cycle]`,
@@ -752,9 +752,9 @@ the gutter keeps focus rings inside the paint containment, and `overflow: hidden
 containment can place a line of text one device pixel higher or lower than before where the section's top falls
 between pixels.
 
-The policy (the three boot snippets' hashes, the hashed same-origin scripts by `'self'`, the hash of every stylesheet pages are given,
+The policy (the four boot snippets' hashes, the hashed same-origin scripts by `'self'`, the hash of every stylesheet pages are given,
 same-origin fonts for the one font file, and Trusted Types with no policy). The unused-hash rule covers the scripts
-too: the build fails unless each of the three snippets is carried by some page.
+too: the build fails unless each of the four snippets is carried by some page.
 
 ```
 default-src 'none'; script-src 'self' 'sha256-…' 'sha256-…'; style-src 'sha256-…' 'sha256-…' 'sha256-…' 'sha256-…'; img-src 'self'; font-src 'self';
@@ -868,7 +868,7 @@ renders every page and fails on the noun, allowing only the verb phrases it list
   for desktop light, `@light` for desktop and phone light, `@desktop` for desktop light and dark, or `@phone-light`
   for phone light) approved with its reason and proof in `e2e/once.json`; axe tests always run in all four. The suite checks that every page loads with exactly the boot snippet and the controls module (added by the snippet after the page has loaded and rendered a frame: after the load event, and on Slow 4G after the first and the largest paint; with a sketch held back, before it arrives; on a hidden page, before it is shown), one `h1` and headings
   in order, with no console error or CSP violation; on Slow 4G (cold cache), nothing but the page, the font and the page's own images starts before the largest paint (ADR-0051, each list read from that markup alone: none on the listing, the bag's front and side sketches in its sketch figure, which it loads at once, then its lazy gallery photos and, where they show, its lazy back and ¾ sketches, and the figures in the ULTRA note's text), so any script, stylesheet, other image (an eager badge included) or file of another origin fails; the 404 status and page; the `/` redirect (302) and the trailing-slash redirects; the
-  security headers and a CSP of hashes and `'self'` only (`script-src` is `'self'` and the three boot snippets' hashes,
+  security headers and a CSP of hashes and `'self'` only (`script-src` is `'self'` and the four boot snippets' hashes,
   each page's inline script is allowed by one of them, and each is used), with Trusted Types required (a positive
   control shows a string written to `innerHTML` is refused and recorded as a violation); axe (WCAG 2.2 AA and best
   practices) on each template, with `content-visibility` turned off just before axe runs (axe measures boxes, and the
