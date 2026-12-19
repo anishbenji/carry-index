@@ -518,13 +518,12 @@ variants:
     seller: aer
   colourways:
     - name: Coyote
-  made_in: China
   notes:
     made_in: >-
       2026-12-16: https://aersf.com/products/city-pack-pro-2-ecopak-24l gives no country of manufacture.
       No listing at Rushfaster or ROCOCO names one for this build. Aer names China and Vietnam for soft goods
-      at https://aersf.com/pages/frequently-asked-questions. The owner decided to use China, the country
-      recorded for every other bag from the same maker.
+      at https://aersf.com/pages/frequently-asked-questions. The owner decided on
+      2026-12-19 to leave the country out, because no page states one for this build.
   checks:
     - date: '2026-12-19'
       source: aer-city-pack-pro-2-ecopak-24l
@@ -536,12 +535,6 @@ variants:
       basis: page
       method: Aer UK metric specification
       fields: [weight_g]
-    - date: '2026-12-16'
-      source: rushfaster-aer-city-pack-pro-2-24l
-      basis: sibling
-      from: city-pack-pro-2-24l
-      method: Owner decision based on the other Aer builds
-      fields: [made_in]
     - date: '2026-12-16'
       source: aer-city-pack-pro-2-ecopak-24l
       basis: page
