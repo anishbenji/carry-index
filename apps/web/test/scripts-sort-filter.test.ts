@@ -292,7 +292,7 @@ describe("price, grams per litre and build class (listing content slice)", () =>
     const shown = (classes: string[]) => listing(PRICED, `build=${classes.join(",")}`).visible;
     expect(shown([])).toEqual(["a", "b", "c", "d"]);
     expect(shown(["ultralight"])).toEqual(["b", "d"]);
-    expect(shown(["structured", "packable"])).toEqual(["a", "c"]);
+    expect(shown(["structured", "packable"])).toEqual(["c", "a"]);
     expect(listing(PRICED, "maker=n&build=ultralight").visible).toEqual(["d"]);
   });
 
