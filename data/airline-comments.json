@@ -131,8 +131,8 @@
   },
   {
     "airline": "Air Canada",
-    "checked": "2026-11-10",
-    "evidence": "5b5523fd78db0b804f77f06200a3b49897aecb21606c8ab35bd4a2ab64514b9d",
+    "checked": "2026-12-09",
+    "evidence": "d5f3eb4bac6f1bb5dc25fc3dff4256d94fe0aca1cf33dc992d5009aa1b054f9e",
     "co": {
       "size": "",
       "weight": ""
@@ -820,8 +820,8 @@
   },
   {
     "airline": "Condor",
-    "checked": "2026-11-10",
-    "evidence": "d4321e0a1edb2a7a047726edd3211bb9c99cbf4eaf9a0c50f7a86f2b7c44d343",
+    "checked": "2026-12-11",
+    "evidence": "81414885fc7a2f0f338f32f1e12371c82ae8e4e640380251eb8659d08a2e366c",
     "co": {
       "size": "Economy Light · check route",
       "weight": ""
@@ -1497,8 +1497,8 @@
   },
   {
     "airline": "KM Malta Airlines",
-    "checked": "2026-11-10",
-    "evidence": "39e75c0d73ec407d04ed277821b382b4d168776b6b7831b0af10124bfb40905b",
+    "checked": "2026-12-14",
+    "evidence": "8d8a750a83d6d2af1d044f4c0a01c280fa6255e21f1320c7aaf1374737088213",
     "co": {
       "size": "Economy",
       "weight": ""
@@ -1666,14 +1666,14 @@
   },
   {
     "airline": "Mokulele Airlines",
-    "checked": "2026-11-13",
-    "evidence": "5a3f330d9d0d448e27c714fb48509a5ac2d69edaf8cccf334c171fddf981e773",
+    "checked": "2026-12-19",
+    "evidence": "05089b33d38ccc9909f0a82897b56044ff07130c8e66c5cf48a20101ccc93568",
     "co": {
-      "size": "the airline lists these figures for the personal item",
-      "weight": "the airline lists these figures for the personal item"
+      "size": "",
+      "weight": ""
     },
     "pi": {
-      "size": "the airline lists 15 × 12 × 10 in and 15 lb for personal items",
+      "size": "14.5 in wide in the page's Baggage section",
       "weight": ""
     }
   },
@@ -1810,8 +1810,8 @@
   },
   {
     "airline": "Qantas",
-    "checked": "2026-11-10",
-    "evidence": "a2ca7f253aa896098aabc0434f9e843d445d32ee502b3dc9881cde5234ed251a",
+    "checked": "2026-12-15",
+    "evidence": "1cf659c35913c4b69c43ae1f24d5e97fec8bbfdf7abe89d024231c861ff9e0ee",
     "co": {
       "size": "international",
       "weight": ""
@@ -1875,8 +1875,8 @@
   },
   {
     "airline": "Royal Brunei Airlines",
-    "checked": "2026-11-10",
-    "evidence": "276c9850ea45a509f06970818c4f8564ee09a8bf9a904d59dea67d2ce3fdd920",
+    "checked": "2026-12-15",
+    "evidence": "16a1803d53b6f044270b3dadda578ab9e0c40b3842c54c225702c4b0eebde296",
     "co": {
       "size": "Business",
       "weight": "per bag · 12 kg combined"
@@ -2200,8 +2200,8 @@
   },
   {
     "airline": "TAP Portugal",
-    "checked": "2026-11-10",
-    "evidence": "438d5aa9595957a4bd55af0e8e23e57cf6a46231ddb67e4f6ed7023b2b769601",
+    "checked": "2026-12-17",
+    "evidence": "7ddca2833105b2ad0cc518a03c36e6dd7c1010e4d1c53b0bca9ae3ed0e988823",
     "co": {
       "size": "",
       "weight": ""
@@ -2512,8 +2512,8 @@
   },
   {
     "airline": "WestJet",
-    "checked": "2026-11-10",
-    "evidence": "baba8d0dcb47a6d5d53314f0f9f27869f3c62a16e0433a184dd904ccfe729a67",
+    "checked": "2026-12-17",
+    "evidence": "9ae0418e79c704a0ffd6defe3b44a39afc0d0591783baac97a03d0752b8c896f",
     "co": {
       "size": "check fare",
       "weight": ""
