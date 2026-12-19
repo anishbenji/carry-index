@@ -11,6 +11,7 @@ import { fabricGrid } from "./fabric-grid.ts";
 import {
   BUILD_CLASSES,
   CLASS_NAMES,
+  cardKeys,
   classRanges,
   fabricCardUsage,
   formatPriceRange,
@@ -272,9 +273,7 @@ export function BackpacksPage(props: {
             volumes={volumePills(models)}
             makers={makerLabels(models)}
             priced={!props.group && priced}
-            fabrics={
-              !props.group && new Set(models.flatMap((m) => modelSummary(m).fabrics.map((f) => f.value))).size > 1
-            }
+            fabrics={!props.group && new Set(models.map((m) => cardKeys(m).fabricSort)).size > 1}
           />
         </Show>
         {/* Without scripts, the old controls' bookmarks lead to the start of the full list (ADR-0056). */}

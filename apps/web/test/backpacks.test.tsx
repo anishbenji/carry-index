@@ -381,7 +381,7 @@ describe("backpack listing", () => {
     const dispose = render(() => <BackpacksPage models={[mixed]} drawings={{}} />, document.body);
     initDirectory(document);
     document.querySelector<HTMLButtonElement>("[data-facets-open]")?.click();
-    expect(document.querySelector('option[value="fabric-asc"]')).not.toBeNull();
+    expect(document.querySelector('option[value="fabric-asc"]')).toBeNull();
     const pills = [...document.querySelectorAll<HTMLButtonElement>("#cj-filter-fabric button:not([hidden])")];
     expect(pills.map((p) => p.textContent)).toEqual(["Nylon (1)", "UHMWPE (1)"]);
     pills[0]?.click();
