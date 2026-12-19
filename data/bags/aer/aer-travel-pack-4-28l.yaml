@@ -144,6 +144,7 @@ model:
 variants:
 - id: travel-pack-4-ultra-28l
   name: Travel Pack 4 Ultra 28L
+  short_name: Ultra
   page: aer-travel-pack-4-ultra-28l
   link:
     url: https://aersf.com/products/travel-pack-4-ultra-28l
@@ -306,8 +307,7 @@ variants:
       quote: Luggage handle pass-through
 - id: travel-pack-4-28l
   name: Travel Pack 4 28L
-  short_name: nylon
-  record: comparison
+  short_name: CORDURA
   page: aer-travel-pack-4-28l
   link:
     url: https://aersf.com/products/travel-pack-4-28l
@@ -317,19 +317,44 @@ variants:
     shell:
     - cordura-1680d-ballistic-nylon
     shell_as_written: 1680D CORDURA ballistic nylon
+    lining: Lightweight bluesign-approved nylon ripstop
   volume_l: 28
-  weight_g: 1597
+  weight_g: 1600
   dims_cm:
     h: 49
     w: 32
     d: 20
   as_written:
-    weight: 3.52 lbs (the page gives no grams; 1597 g is our conversion)
+    weight: 3.52 lb (US), 1.6 kg (UK)
   price:
     amount: 239
     currency: USD
     seller: aer
   checks:
+  - date: '2026-12-16'
+    source: aer-travel-pack-4-28l-uk
+    basis: page
+    method: Aer UK metric specification
+    fields: [weight_g]
+  - date: '2026-12-16'
+    source: aer-travel-pack-4-28l
+    basis: page
+    method: Maker product page
+    fields:
+      - name
+      - volume_l
+      - weight_g
+      - dims_cm
+      - fabric.shell
+      - fabric.lining
+      - colourways
+      - price
+  - date: '2026-12-16'
+    source: rushfaster-aer-travel-pack-4-28l
+    basis: page
+    method: Retailer product specification
+    fields:
+      - made_in
   - date: '2026-11-13'
     source: aer-travel-pack-4-28l
     basis: page
@@ -341,16 +366,136 @@ variants:
     - weight_g
     - dims_cm
     - fabric.shell
-  notes:
-    other_builds: Aer also sells a 28L X-Pac VX-42 build; its figures have not been read from Aer's page, so it is not on file.
   units:
     weight:
       metric:
-        g: 1597
-        from: converted
+        g: 1600
+        from: maker
       imperial:
         lb: 3.52
         from: maker
+    dims:
+      metric:
+        cm: [49, 32, 20]
+        from: maker
+      imperial:
+        in: [19.25, 12.75, 8]
+        from: maker
+  made_in: China
+  colourways:
+    - name: Black
+    - name: Navy
+    - name: Olive
+  card:
+    opens:
+      value: clamshell_flat
+      words: Lay-flat main compartment
+      basis: ours
+      decided: '2026-12-16'
+      looked_at:
+        - aer-travel-pack-4-28l
+        - aer-travel-pack-4-ultra-28l
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+- id: travel-pack-4-x-pac-28l
+  name: Travel Pack 4 X-Pac 28L
+  short_name: X-Pac
+  page: aer-travel-pack-4-x-pac-28l
+  link:
+    url: https://aersf.com/products/travel-pack-4-x-pac-28l
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+      - x-pac-vx42
+    shell_as_written: VX-42 X-Pac™
+  volume_l: 28
+  weight_g: 1560
+  dims_cm:
+    h: 49
+    w: 32
+    d: 20
+  as_written:
+    weight: 3.45 lb (US), 1.56 kg (UK)
+  price:
+    amount: 269
+    currency: USD
+    seller: aer
+  colourways:
+    - name: X-Pac
+  made_in: China
+  checks:
+    - date: '2026-12-16'
+      source: aer-travel-pack-4-x-pac-28l-uk
+      basis: page
+      method: Aer UK metric specification
+      fields: [weight_g]
+    - date: '2026-12-16'
+      source: aer-travel-pack-4-x-pac-28l
+      basis: page
+      method: Maker product page
+      fields:
+        - name
+        - volume_l
+        - weight_g
+        - dims_cm
+        - fabric.shell
+        - colourways
+        - price
+    - date: '2026-12-16'
+      source: rushfaster-aer-travel-pack-4-xpac-28l
+      basis: page
+      method: Retailer product specification
+      fields:
+        - made_in
+  units:
+    weight:
+      metric:
+        g: 1560
+        from: maker
+      imperial:
+        lb: 3.45
+        from: maker
+    dims:
+      metric:
+        cm:
+          - 49
+          - 32
+          - 20
+        from: maker
+      imperial:
+        in:
+          - 19.25
+          - 12.75
+          - 8
+        from: maker
+  card:
+    opens:
+      value: clamshell_flat
+      words: Lay-flat main compartment
+      basis: ours
+      decided: '2026-12-16'
+      looked_at:
+        - aer-travel-pack-4-x-pac-28l
+        - aer-travel-pack-4-ultra-28l
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
 features: []
 claims:
 - id: tp4-pro-2
