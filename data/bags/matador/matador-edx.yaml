@@ -330,6 +330,7 @@ model:
 variants:
 - id: matador-x-carryology-edx-ultra-backpack
   name: Matador® x Carryology EDX Ultra™ Backpack
+  short_name: ULTRA
   page: matador-x-carryology-edx-ultra-backpack
   link:
     url: https://www.carryology.com/projects/matador-x-carryology-edx-ultra-collection-exclusive-release/
@@ -470,6 +471,63 @@ variants:
       source: carryology-collaboration-par-matador-x-carryology-edx-ultra-collection-ex
       read: '2026-12-07'
       quote: Rolling luggage handle pass-through
+- id: matador-x-carryology-edx-backpack
+  name: Matador® x Carryology EDX™ Backpack
+  short_name: X-Pac
+  record: comparison
+  page: carryology-collaboration-par-exclusive-release-matador-x-carryology-edx-s
+  link:
+    url: https://www.carryology.com/projects/carry-collaborations/exclusive-release-matador-x-carryology-edx-series/
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+      - x-pac-vx07
+    shell_as_written: Waterproof Dimension Polyant® X-Pac® VX07
+    other: Black has a blaze-orange 50D polyester backing. Blaze Orange reverses the fabric and has a black interior.
+  volume_l: 22
+  weight_g: 425
+  dims_cm:
+    h: 45.4
+    w: 27.3
+    d: 19.6
+  colourways:
+    - name: Black
+    - name: Blaze Orange
+  checks:
+    - date: '2026-12-16'
+      source: carryology-collaboration-par-exclusive-release-matador-x-carryology-edx-s
+      basis: page
+      method: Carryology collaboration launch
+      fields:
+        - name
+        - volume_l
+        - weight_g
+        - dims_cm
+        - fabric.shell
+        - colourways
+  units:
+    weight:
+      metric:
+        g: 425
+        from: maker
+      imperial:
+        lb: 0.94
+        shown: 15 oz
+        from: maker
+    dims:
+      metric:
+        cm:
+          - 45.4
+          - 27.3
+          - 19.6
+        from: maker
+      imperial:
+        in:
+          - 17.875
+          - 10.75
+          - 7.75
+        from: maker
 features:
 - id: edx-feat-1-b
   text: Lays flat or packs into its included mesh zipper bag.

@@ -987,15 +987,19 @@ export function assembleSite(options: {
               : []),
           ];
     const kept = spec.page.kind === "bag" ? largerOnlySelectors(bagBase, css).map((entry) => entry.selector) : [];
-    // Larger sheets include switches for radio values this page may not offer.
-    const hasRadio = (selector: string) => {
-      const value = /\.bsw input\[value="(\d+)"\]:checked/.exec(selector)?.[1];
-      return !value || body.includes(`value="${value}"`);
-    };
+    // Photo rules come from the longest sheet. Only positive input values constrain a switch,
+    // since the default pane also mentions value="1" inside :not().
+    const inputValues = new Set(
+      [...body.matchAll(/<input\b[^>]*?\svalue=(?:"(\d+)"|'(\d+)'|(\d+))(?=[\s/>])/gi)].map(
+        ([, quoted, single, bare]) => quoted ?? single ?? bare,
+      ),
+    );
     const misplaced = candidates.filter(
       (entry) =>
-        hasRadio(entry.selector) &&
         !kept.includes(entry.selector) &&
+        [...withoutNot(entry.selector).matchAll(/\.bsw input\[value=["']?(\d+)["']?\]/g)].every(([, value]) =>
+          inputValues.has(value),
+        ) &&
         entry.classes.every((name) => pageClasses.has(name)) &&
         entry.attributes.every((name) => pageAttributes.has(name)) &&
         entry.ids.every((name) => pageIds.has(name)),

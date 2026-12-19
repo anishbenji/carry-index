@@ -448,6 +448,23 @@ describe("the notes' rules (the shared sheet's, which bag pages and the listing 
     expect(styleOf("backpacks/uhmwpe.html")).toBe(".num{text-align:right}.specs{margin:0}.card{margin:1px}");
   });
 
+  it("requires photo switch rules only for radio values the page offers", () => {
+    const check = (value: string) =>
+      assembleSite({
+        pages: sitePages(CATALOGUE),
+        renderBody: (page) =>
+          page.kind === "bag"
+            ? `<main class="card"><div class="bsw"><input type="radio" value="${value}"></div><span data-pv="5"></span></main>`
+            : fakeRender(page),
+        css: "p{margin:0}",
+        bagCss: "p{margin:0}.bsw{margin:0}",
+        listingCss: 'p{margin:0}.card:has(.bsw input[value="5"]:checked) [data-pv~="5"]{display:block}',
+        headers: HEADERS,
+      });
+    expect(() => check("15")).not.toThrow();
+    expect(() => check("5")).toThrow(/matches rules only a larger one has/);
+  });
+
   it("fails a bag page or the listing that would match a rule its sheet lost", () => {
     const css = `p{margin:0}${NOTES}`;
     for (const kind of ["bag", "backpacks"] as const) {

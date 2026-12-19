@@ -410,6 +410,36 @@ describe("chartLayout in a crowded band", () => {
     }
   }
 
+  it("keeps every name connected when a five-version mark spans a shared weight row", () => {
+    const models = bags([
+      ...CROWDED_BAND.map((row): (typeof CROWDED_BAND)[number] =>
+        row[1] === "bag-10" ? [row[0], row[1], [1180, 1230, 1240, 1320, 1440].map((g) => [22, g]), true] : row,
+      ),
+      [
+        "Example Travel Pack",
+        "range-pack",
+        [
+          [22, 1300],
+          [22, 1350],
+          [22, 1420],
+        ],
+        true,
+      ],
+      ["Test City Backpack", "same-pack", [[24, 1300]], true],
+      ["Example Daypack", "day-pack", [[25, 1300]], true],
+      ["Sample City Backpack", "sample-pack", [[24, 1300]], true],
+      ["Example Carry Bag", "example-pack", [[26.6, 1300]], true],
+      ["Left Daypack", "left-pack", [[17, 900]], true],
+      ["Right Daypack", "right-pack", [[17.1, 902]], true],
+    ]);
+    expectPlacedClear(models);
+    // The search that rescues the names still moves two lone dots apart.
+    const { dots } = chartLayout(models);
+    const [left, right] = ["left-pack", "right-pack"].map((slug) => dots.find((dot) => dot.model === slug));
+    if (!left || !right) throw new Error("Missing pair");
+    expect(Math.hypot(right.x - left.x, right.y - left.y)).toBeGreaterThan(left.r + right.r);
+  });
+
   it("keeps every name on the chart, clear of dots, captions and other names", () => {
     expectPlacedClear(all);
   });
