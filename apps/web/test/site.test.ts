@@ -1017,9 +1017,6 @@ describe("assembleSite, the bag pages' sheet", () => {
     const html = site.files.get(`bags/${model.slug}.html`);
     expect(html).toContain('.card:has(.bsw input[value="2"]:checked)');
     expect(html).toContain('body:has(.bsw input[value="2"]:checked)');
-    expect(html).toContain(
-      'body:has(.vinit:checked):has(.builds-sec tr:nth-child(2):target) [data-bp]:not([data-bp~="2"])',
-    );
   });
 
   it("shares fixed photo-crop rules across bag pages, varying only by presence and version count", () => {

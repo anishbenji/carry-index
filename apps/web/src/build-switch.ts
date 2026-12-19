@@ -30,22 +30,6 @@ export function buildSwitchCss(max: number = MAX_BUILDS, switchReferences = fals
   return `@supports selector(:has(*)){${hide}${refs}{display:none;}}${noHas}`;
 }
 
-/** The Versions table and the switch share display order. A real choice unchecks the noscript radio. */
-export function initialVersionCss(model: PublicModel): string {
-  if (model.builds.length < 2 || !hasScopedClaims(model)) return "";
-  const initial = "body:has(.vinit:checked)";
-  const panes = model.builds.map((_, i) => {
-    const row =
-      i === 0
-        ? ":not(:has(.builds-sec tr:not(:first-child):target))"
-        : `:has(.builds-sec tr:nth-child(${i + 1}):target)`;
-    return `${initial}${row}`;
-  });
-  const hide = panes.map((selector, i) => `${selector} [data-bp]:not([data-bp~="${i + 1}"])`);
-  const pills = panes.map((selector, i) => `${selector} .bsw label:has(input[value="${i + 1}"])`);
-  return `${hide.join(",")}{display:none}${pills.join(",")}{background:var(--in);border-color:var(--in);color:var(--s)}`;
-}
-
 /**
  * The listing's stylesheet as inlined: the processed `src/listing.css`, the build switch rules for up to `builds`
  * builds (the listing's `maxBuilds`; every build a model may have when not given), the drawings' scale and geometry rules

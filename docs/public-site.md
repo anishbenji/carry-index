@@ -232,9 +232,12 @@ fabric family notes) is in `src/pages.tsx`.
   otherwise goes under other sources), each build class's grams-per-litre range for the chart lede, the ULTRA build count and
   "Used by" lines, and each bag’s range ends and filter keys. `src/Card.tsx` renders one card per model
   and `src/measures.tsx` the measurement spans. On the listing, a card shows at most three For and three Against points
-  (the first three in record order, with a "… N more" link to `/bags/<slug>#reviews` when a side has more), all Notes
-  and Maker says points, and no source names or links under them, followed by one line linking to
-  `/bags/<slug>#reviews` for their sources. A point whose every source covered another version ends with that version
+  (the first three in record order, with a "… N more" link when a side has more), all Notes and Maker says points,
+  and a single "Sources for these points" line in place of individual citations. Both kinds of link go to
+  `/bags/<slug>#reviews` unless the bag has version-specific claims. In that case they go to the selected version's
+  row at `/bags/<slug>#v-<version>`. With scripts enabled the spec sheet selects that version. With scripts off it
+  starts on the first version until the reader uses the switch.
+  A point whose every source covered another version ends with that version
   ("Comfortable to wear around. – first EDX"); one that also has a source on the listed version, or a source whose
   version the data does not know, has no such note on the card. On each bag's own page, every For, Against, Notes and Maker says line ends with its sources' links,
   comma-separated; a source that covered another version of the bag is followed by an en dash and that version, outside
