@@ -78,6 +78,11 @@ def resolve(variant):
     return out
 
 
+def check_drawings(model, label, errors):
+    if sum(d.get('view') in ('packed', 'open') for d in model.get('drawings', [])) > 1:
+        errors.append(f'{label}: only one unscaled drawing allowed')
+
+
 def check_lengths(variant, where, errors):
     def check_pair(cm, inches, field):
         # The same 4% the publish export allows between two figures the maker printed (docs/units.md).
@@ -256,6 +261,7 @@ def main():
         if m['id'] in model_ids:
             errors.append(f'{label}: duplicate model id {m["id"]}')
         model_ids.add(m['id'])
+        check_drawings(m, label, errors)
         for key in ('brand', 'collab'):
             if key in m and m[key] not in brands:
                 errors.append(f'{label}: model.{key} "{m[key]}" is not in brands.yaml')

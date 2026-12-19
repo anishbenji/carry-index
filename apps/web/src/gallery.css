@@ -18,7 +18,8 @@
   padding-block: 1rem 0.75rem;
   align-self: center;
 }
-.draw .fig-cap {
+.draw .fig-cap,
+.media > figure .fig-cap {
   flex-wrap: nowrap;
   align-items: center;
   min-height: 2.0625rem;
@@ -71,7 +72,7 @@
   overscroll-behavior-x: contain;
   border-bottom: 1px solid var(--l);
 }
-.media .draw {
+.media > figure {
   flex: 0 0 92%;
   height: auto;
   scroll-snap-align: start;
@@ -220,7 +221,7 @@
   .draw {
     align-self: start;
   }
-  .media .draw {
+  .media > figure {
     border-bottom: 1px solid var(--l);
   }
   /* The panel ends at its bar, so the column divider beside and below it belongs to the specs. */
@@ -388,6 +389,25 @@
   --pb: #f3ede2;
   --pm: multiply;
 }
+@supports (--unscaled-panel: 1) {
+  .media > .unscaled-panel {
+    display: grid;
+    grid-template-rows: 1fr auto;
+  }
+  .media > .unscaled-panel .vw {
+    place-self: center;
+    margin-block: 1rem;
+  }
+  @media (width < 900px) {
+    .media > .unscaled-panel {
+      border-left: var(--photos, 1px solid var(--l));
+    }
+    .media > .unscaled-panel img {
+      max-height: calc(var(--ph) - 2rem);
+    }
+  }
+}
+
 /* Older engines show every drawing pair instead of overlaying the grid's two alternatives. */
 @supports not selector(:has(*)) {
   .draw,

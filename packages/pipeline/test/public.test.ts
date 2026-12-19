@@ -10,7 +10,7 @@ import { RepoInputError } from "../../deploy/src/repo-read.ts";
 import { byCodeUnit } from "../src/catalogue.ts";
 import type { PublicInput, Withheld } from "../src/public.ts";
 import {
-  approvedPackedFiles,
+  approvedUnscaledFiles,
   EDITORIAL_SENTENCES,
   gramsPerLitre,
   hasEmail,
@@ -435,6 +435,31 @@ it("exports a fifth packed drawing only with ownership and a matching file", () 
   );
   drawings.delete(file);
   expect(() => views(model)).toThrow(`example-pack-30l: missing packed drawing ${file}`);
+});
+
+it("publishes only a single owned, labelled open drawing", () => {
+  const file = "drawings/example/sketch/example-sketch-open.svg";
+  const row = `  - file: ${file}
+    kind: drawing
+    view: open
+    permission: own
+`;
+  const views = (extra: string, files = new Set([...DRAWINGS, file])) =>
+    exported(input({ drawings: files }, [MODEL.replace("  photos:", `${extra}  photos:`)])).models[0]?.drawings;
+  const valid = `${row}    label: Tech compartment\n`;
+  expect(views(valid)?.at(-1)).toEqual({ file, view: "open", label: "Tech compartment" });
+  expect(() => views(valid, DRAWINGS)).toThrow(/missing open/);
+  for (const bad of [
+    row,
+    valid.replace("own", "none"),
+    valid.replace("kind: drawing", "kind: photo"),
+    valid.replace("    kind: drawing\n", ""),
+    valid.replace("Tech compartment", "<bad>"),
+    valid.replace("Tech compartment", "x".repeat(25)),
+    valid.replace("view: open", "view: packed"),
+    valid + row.replace("view: open", "view: packed"),
+  ])
+    expect(() => views(bad)).toThrow();
 });
 
 const errorOf = (run: () => unknown): string => {
@@ -1871,15 +1896,18 @@ describe("readPublicExport reads data/ and drawings/ only through the guarded re
     return "";
   };
 
-  it("keeps a missing packed approval visible to redraw tools", () => {
+  it.each(["packed", "open"])("keeps a missing %s approval visible to redraw tools", (view) => {
     const { root, done } = synthetic();
     try {
       const path = join(root, "data/bags/example/example-pack-30l.yaml");
-      const packed = MODEL.replace("sketch-side.svg", "sketch-packed.svg").replace("view: side", "view: packed");
-      writeFileSync(path, packed);
-      expect([...approvedPackedFiles(root)]).toEqual(["drawings/example/sketch/example-sketch-packed.svg"]);
-      writeFileSync(path, packed.replace("view: packed\n    permission: own", "view: packed\n    permission: none"));
-      expect(approvedPackedFiles(root).size).toBe(0);
+      const extra = MODEL.replace("sketch-side.svg", `sketch-${view}.svg`).replace(
+        "view: side",
+        view === "open" ? "kind: drawing\n    label: Pocket\n    view: open" : "view: packed",
+      );
+      writeFileSync(path, extra);
+      expect([...approvedUnscaledFiles(root)]).toEqual([`drawings/example/sketch/example-sketch-${view}.svg`]);
+      writeFileSync(path, extra.replace(`view: ${view}\n    permission: own`, `view: ${view}\n    permission: none`));
+      expect(approvedUnscaledFiles(root).size).toBe(0);
     } finally {
       done();
     }

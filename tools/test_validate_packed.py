@@ -57,3 +57,26 @@ class PackedFiguresTest(unittest.TestCase):
                 errors = []
                 validate.check_lengths(dict(BUILD, **fields), 'example-pack', errors)
                 self.assertTrue(errors)
+
+
+class DrawingTest(unittest.TestCase):
+    def test_open_and_packed_are_mutually_exclusive(self):
+        errors = []
+        validate.check_drawings({'drawings': [{'view': 'open'}, {'view': 'packed'}]}, 'sample', errors)
+        self.assertEqual(errors, ['sample: only one unscaled drawing allowed'])
+
+    def test_open_label_belongs_only_to_drawings(self):
+        rows = DEFS['bagFile']['properties']['model']['properties']['drawings']
+        drawings = Draft202012Validator({'$defs': DEFS, **rows})
+        row = dict(kind='drawing', view='open', label='Tech compartment', permission='own',
+                   file='drawings/sample/sketch/sample-sketch-open.svg', credit='Example')
+        drawings.validate([row])
+        for bad in [dict(row, kind='photo'), dict(row, permission='none'), dict(row, view='packed'),
+                    {k: v for k, v in row.items() if k != 'label'}, dict(row, label='x' * 25),
+                    dict(row, label=' '), dict(row, label='<text>')]:
+            with self.subTest(bad=bad):
+                self.assertFalse(drawings.is_valid([bad]))
+        photo = dict(kind='photo', view='front', permission='none', file='sample', credit='Example')
+        VARIANT.validate(dict(BUILD, media=[photo]))
+        for bad in [dict(photo, view='open'), dict(photo, label='Pocket')]:
+            self.assertFalse(VARIANT.is_valid(dict(BUILD, media=[bad])))

@@ -381,7 +381,9 @@ const publicModel = z.strictObject({
   drawings: z
     .array(
       z.strictObject({
-        view: z.enum(["front", "side", "back", "three-quarter", "packed"]),
+        view: z.enum(["front", "side", "back", "three-quarter", "packed", "open"]),
+        // Keep the caption on one line on narrow phones and the matching alt text short.
+        label: words.max(24).regex(/\S/).optional(),
         file: z
           .string()
           .max(200)

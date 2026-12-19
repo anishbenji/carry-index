@@ -10,9 +10,9 @@ import { join } from "node:path";
 import { cleanDrawing, servedDrawing, viewBoxSize } from "../../apps/web/build/drawings.ts";
 import { drawingFile } from "../../apps/web/src/drawings.ts";
 import { REPO_ROOT } from "../../packages/checks/src/cli/root.ts";
-import { approvedPackedFiles } from "../../packages/pipeline/src/public.ts";
+import { approvedUnscaledFiles } from "../../packages/pipeline/src/public.ts";
 import { inkDifference } from "./optimise.ts";
-import { readSketch, setArguments, sketchName, sketchViews } from "./sketches.ts";
+import { readSketch, setArguments, sketchName, sketchViews, UNSCALED_VIEWS } from "./sketches.ts";
 
 /**
  * The height in CSS pixels of the tallest bag's drawing on a listing card. Every set is compared at twice this, whatever
@@ -60,9 +60,15 @@ if (import.meta.main) {
   const { set, folder, rest } = setArguments(process.argv.slice(2), usage);
   const [sheet, replacedFolder] = rest;
   if (!sheet) throw new Error(`usage: bun tools/drawings/${usage}`);
+  const approved = approvedUnscaledFiles(REPO_ROOT);
 
   const out = join(REPO_ROOT, "drawings", set, "sketch");
-  const views = sketchViews(set, folder, out, approvedPackedFiles(REPO_ROOT).has(drawingFile(set, "packed")));
+  const views = sketchViews(
+    set,
+    folder,
+    out,
+    UNSCALED_VIEWS.filter((view) => approved.has(drawingFile(set, view))),
+  );
   const { chromium } = await import("@playwright/test");
   const browser = await chromium.launch();
   try {

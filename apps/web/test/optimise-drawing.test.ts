@@ -243,31 +243,44 @@ describe("optimiseSet", () => {
     Object.fromEntries(readdirSync(out).map((name) => [name, readFileSync(join(out, name), "utf8")]));
   const optimised = simplifyDrawing(view, 0.3);
 
-  it("writes five views when only the signed-off input has packed", () => {
-    const name = sketchName("abc", "packed");
-    writeFileSync(join(folder, name), view);
-    expect(optimiseSet("abc", folder, out, () => 10000).fits).toBe(true);
-    expect(contents()).toEqual(Object.fromEntries([...VIEWS, name].map((key) => [key, optimised])));
-  });
-
-  it.each(["output", "approval"])("stops before replacing anything when only %s has packed", (side) => {
-    const name = sketchName("abc", "packed");
-    if (side === "output") writeFileSync(join(out, name), view);
+  it("refuses a set with both open and packed drawings before writing", () => {
     const before = contents();
-    expect(() => optimiseSet("abc", folder, out, () => 10000, side === "approval")).toThrow(/packed/);
+    for (const extra of ["open", "packed"]) writeFileSync(join(folder, sketchName("abc", extra)), view);
+    expect(() => optimiseSet("abc", folder, out, () => 10000)).toThrow("only one unscaled drawing allowed");
     expect(contents()).toEqual(before);
   });
 
-  it("applies the same size gate to packed and writes all five together", () => {
-    const name = sketchName("abc", "packed");
-    for (const dir of [folder, out]) writeFileSync(join(dir, name), view);
-    const before = contents();
-    expect(optimiseSet("abc", folder, out, (key) => (key === name ? 10 : 10000)).fits).toBe(false);
-    expect(contents()).toEqual(before);
-    expect(optimiseSet("abc", folder, out, () => 10000).fits).toBe(true);
-    expect(contents()).toEqual(Object.fromEntries([...VIEWS, name].map((key) => [key, optimised])));
-  });
+  for (const extra of ["open", "packed"] as const) {
+    it(`${extra}: writes five views when only the signed-off input has the extra view`, () => {
+      const name = sketchName("abc", extra);
+      writeFileSync(join(folder, name), view);
+      expect(optimiseSet("abc", folder, out, () => 10000).fits).toBe(true);
+      expect(contents()).toEqual(Object.fromEntries([...VIEWS, name].map((key) => [key, optimised])));
+    });
 
+    it.each(["output", "approval"])(
+      `${extra}: stops before replacing anything when only %s has the extra view`,
+      (side) => {
+        const name = sketchName("abc", extra);
+        if (side === "output") writeFileSync(join(out, name), view);
+        const before = contents();
+        expect(() => optimiseSet("abc", folder, out, () => 10000, side === "approval" ? [extra] : [])).toThrow(
+          new RegExp(extra),
+        );
+        expect(contents()).toEqual(before);
+      },
+    );
+
+    it(`${extra}: applies the same size gate to the extra view and writes all five together`, () => {
+      const name = sketchName("abc", extra);
+      for (const dir of [folder, out]) writeFileSync(join(dir, name), view);
+      const before = contents();
+      expect(optimiseSet("abc", folder, out, (key) => (key === name ? 10 : 10000)).fits).toBe(false);
+      expect(contents()).toEqual(before);
+      expect(optimiseSet("abc", folder, out, () => 10000).fits).toBe(true);
+      expect(contents()).toEqual(Object.fromEntries([...VIEWS, name].map((key) => [key, optimised])));
+    });
+  }
   it("writes the four views and the sheet", () => {
     writeFileSync(join(folder, SHEET), view);
     expect(optimiseSet("abc", folder, out, () => 10_000).fits).toBe(true);

@@ -157,7 +157,10 @@ const model = {
       credit_url: "https://example.com/credit",
     },
   ],
-  drawings: [{ view: "front", file: "drawings/example/sketch/example-sketch-front.svg" }],
+  drawings: [
+    { view: "front", file: "drawings/example/sketch/example-sketch-front.svg" },
+    { view: "open", file: "drawings/example/sketch/example-sketch-open.svg", label: "Pocket" },
+  ],
   claims: { for: [claim], against: [claim], notes: [claim] },
   makerSays: [{ appliesTo: [build.slug], text: "Stands up on its own.", sources: [source] }],
   builds: [build],

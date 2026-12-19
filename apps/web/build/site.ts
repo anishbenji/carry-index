@@ -397,19 +397,19 @@ function withoutFlagBlocks(css: string, flag: string, what: string, keepRules = 
 }
 
 /**
- * Bag pages keep only the blocks they need for a wide bag, a packed drawing or phone zoom without photos.
+ * Bag pages keep only the blocks they need for a wide bag, an unscaled drawing or phone zoom without photos.
  * Each block sits inside `@supports (--<flag>: 1) { … }` so pages near their 14 kB budget do not carry all of
  * them. A page that draws one on a sheet without it fails the build (`assembleSite`). Throws on a block that does not
  * close.
  */
-export function withBagBlocks(css: string, keep: { wide: boolean; solo: boolean; packed?: boolean }): string {
+export function withBagBlocks(css: string, keep: { wide: boolean; solo: boolean; unscaled?: boolean }): string {
   return BAG_BLOCKS.reduce((sheet, { flag, key }) => withoutFlagBlocks(sheet, flag, flag, keep[key] ?? false), css);
 }
 
 /** The bag sheet's optional blocks (`withBagBlocks`): each one's flag, and the class a page that needs it draws. */
 export const BAG_BLOCKS = [
   { flag: "wide-bag", cls: "wide-bag", key: "wide" },
-  { flag: "packed-panel", cls: "packed-panel", key: "packed" },
+  { flag: "unscaled-panel", cls: "unscaled-panel", key: "unscaled" },
   { flag: "solo-draw", cls: "solo", key: "solo" },
 ] as const;
 
@@ -679,7 +679,7 @@ export function assembleSite(options: {
   const bagBase = ofPage(options.bagCss ?? "", false);
   const blocksOf = (page: StaticPage) => ({
     wide: page.kind === "bag" && bagLayout(page.drawing, true).wide,
-    packed: page.kind === "bag" && !!page.drawing?.packed,
+    unscaled: page.kind === "bag" && !!(page.drawing?.packed || page.drawing?.open),
     solo: page.kind === "bag" && !page.model.photos?.length,
   });
   const bagSheetOf = (page: Extract<StaticPage, { kind: "bag" }>) =>

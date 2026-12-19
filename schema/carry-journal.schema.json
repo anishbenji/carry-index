@@ -103,9 +103,15 @@
             "side",
             "three-quarter",
             "packed",
+            "open",
             "detail",
             "unknown"
           ]
+        },
+        "label": {
+          "$ref": "#/$defs/cardWords",
+          "maxLength": 24,
+          "pattern": "\\S"
         },
         "shows_variant": {
           "type": [
@@ -1376,7 +1382,13 @@
         "media": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/media"
+            "$ref": "#/$defs/media",
+            "not": {
+              "anyOf": [
+                { "required": ["label"] },
+                { "required": ["view"], "properties": { "view": { "const": "open" } } }
+              ]
+            }
           }
         },
         "checks": {
@@ -1980,7 +1992,13 @@
             "drawings": {
               "type": "array",
               "items": {
-                "$ref": "#/$defs/media"
+                "$ref": "#/$defs/media",
+                "if": { "required": ["view"], "properties": { "view": { "const": "open" } } },
+                "then": {
+                  "required": ["label"],
+                  "properties": { "kind": { "const": "drawing" }, "permission": { "const": "own" } }
+                },
+                "else": { "not": { "required": ["label"] } }
               }
             },
             "photos": {

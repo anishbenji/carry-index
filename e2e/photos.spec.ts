@@ -19,8 +19,7 @@ async function openAtWidth(page: Page, path: string, width: number, height = 900
   }
 }
 
-test("gallery keeps its space and captions, opens ordered slides and restores keyboard focus", async ({ page }) => {
-  const problems = await watch(page);
+async function observeGalleryShifts(page: Page) {
   await page.addInitScript(() => {
     let cls = 0;
     new PerformanceObserver((list) => {
@@ -31,6 +30,11 @@ test("gallery keeps its space and captions, opens ordered slides and restores ke
       document.documentElement.dataset.galleryCls = String(cls);
     }).observe({ type: "layout-shift", buffered: true });
   });
+}
+
+test("gallery keeps its space and captions, opens ordered slides and restores keyboard focus", async ({ page }) => {
+  const problems = await watch(page);
+  await observeGalleryShifts(page);
   await syntheticGallery(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await gotoReady(page, PHOTO_PAGE);
@@ -249,7 +253,9 @@ test("every live bag keeps labels and dimensions eight pixels inside the drawing
     // A back view with no box is drawn at the side view's size, so its body's base is taken to stand where the side's does.
     const body = BODY_BOXES[code]?.back ?? BODY_BOXES[code]?.side;
     if (!body) throw Error(`${slug}: no body box`);
-    const packed = models.find((model) => model.slug === slug)?.drawings.some((d) => d.view === "packed");
+    const unscaled = models
+      .find((model) => model.slug === slug)
+      ?.drawings.some((d) => d.view === "packed" || d.view === "open");
     for (const width of [320, 360, 380, 390, 430, 1280]) {
       await openAtWidth(page, `/bags/${slug}`, width);
       const draw = page.locator("div.card .draw");
@@ -264,7 +270,9 @@ test("every live bag keeps labels and dimensions eight pixels inside the drawing
         if (oneColumn(page))
           await page.getByRole("checkbox", { name: wide ? /^¾ view/ : /Back & ¾ views/ }).setChecked(checked);
         const images = draw.locator(".dviews img:visible");
-        await expect(draw.locator("img:visible"), context).toHaveCount((await images.count()) + (packed ? 1 : 0));
+        await expect(page.locator("div.card :is(.draw,.unscaled-panel) img:visible"), context).toHaveCount(
+          (await images.count()) + (unscaled ? 1 : 0),
+        );
         await images.evaluateAll((els) => Promise.all(els.map((el) => (el as HTMLImageElement).decode())));
         await checkLabelClearance(draw, `${context} ${checked}`);
         rulers.push(
@@ -456,6 +464,8 @@ test("every live bag captions drawings by view without repeating its name", { ta
     const captions = await page.locator(".viewer figcaption").allTextContents();
     const expected = ["Front", "Side", "Back", "¾"];
     if (model?.drawings.some((d) => d.view === "packed")) expected.push("Packed");
+    const label = model?.drawings.find((d) => d.view === "open")?.label;
+    if (label) expected.push(label);
     expect(captions, slug).toHaveLength(expected.length + photos.length);
     const drawings = captions.slice(0, expected.length);
     expect(drawings, slug).toEqual(expected);
@@ -977,3 +987,68 @@ test("an unlisted photo returns 404 and reaches the console check", { tag: "@onc
   expect((await response).status()).toBe(404);
   await expect.poll(() => problems).toContainEqual(expect.stringContaining("404"));
 });
+
+for (const extra of ["open", "packed"] as const) {
+  for (const count of [0, 10]) {
+    test(`the ${extra} drawing stays in the viewer with ${count} photos`, async ({ page }) => {
+      const closeViewer = async () => {
+        const closed = page.evaluate(
+          () => new Promise<void>((done) => addEventListener("popstate", () => done(), { once: true })),
+        );
+        await page.keyboard.press("Escape");
+        await closed;
+      };
+      await observeGalleryShifts(page);
+      await syntheticGallery(page, "aer-city-pack-2", undefined, { extra, count, splitVersions: !!count });
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      for (const width of oneColumn(page) ? [320, 390] : [1280]) {
+        await page.setViewportSize({ width, height: 800 });
+        await gotoReady(page, PHOTO_PAGE);
+        const link = page.locator(".unscaled-panel a[data-viewer]").last();
+        const media = page.locator(".media");
+        if (count) {
+          const panel = media.locator(".unscaled-panel");
+          await expect(panel).toHaveCSS("background-image", /repeating-linear-gradient/);
+          await expect(panel).toHaveCSS(width < 900 ? "border-left-width" : "border-bottom-width", "1px");
+        }
+        if (count && width < 900) {
+          const geometry = await media.evaluate((el) => {
+            const photo = el.querySelector("li:not([hidden]) img");
+            if (!photo) throw Error("missing photo");
+            return [
+              el.scrollHeight - el.clientHeight,
+              document.documentElement.scrollWidth - innerWidth,
+              el.clientHeight - photo.getBoundingClientRect().height,
+            ];
+          });
+          expect(geometry.slice(0, 2)).toEqual([0, 0]);
+          expect(Math.abs(geometry[2] ?? Infinity)).toBeLessThanOrEqual(1);
+          await media.scrollIntoViewIfNeeded();
+          await media.hover();
+          const top = await page.evaluate(() => scrollY);
+          await page.mouse.wheel(0, 100);
+          await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(top);
+        }
+        expect(await page.evaluate(() => Number(document.documentElement.dataset.galleryCls ?? 0))).toBe(0);
+        await link.click();
+        await expect(page.locator(".viewer [role=status]")).toContainText(
+          `5 of ${count ? 13 : 5}: ${extra === "open" ? "Tech compartment" : "Packed"}`,
+        );
+        await closeViewer();
+        if (count) {
+          await page.getByRole("radio", { name: "Empty", exact: true }).check();
+          await expect(media).toHaveCSS("display", "block");
+          const gap = await media.evaluate(
+            (el) =>
+              (el.querySelector(".unscaled-panel")?.getBoundingClientRect().top ?? 0) -
+              (el.querySelector(".draw")?.getBoundingClientRect().bottom ?? 0),
+          );
+          expect(gap).toBe(0);
+          await link.click();
+          await expect(page.locator(".viewer [role=status]")).toContainText("5 of 5");
+          await closeViewer();
+        }
+      }
+    });
+  }
+}

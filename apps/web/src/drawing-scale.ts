@@ -44,7 +44,9 @@ export function drawingBand(
 export function drawingViews(set: DrawingSet | undefined): [string, Drawing][] {
   const order: Readonly<Partial<Record<string, number>>> = { front: 0, side: 1, back: 2, iso: 4 };
   return (Object.entries(set ?? {}) as [string, Drawing | undefined][])
-    .filter((entry): entry is [string, Drawing] => entry[0] !== "packed" && entry[1] !== undefined)
+    .filter(
+      (entry): entry is [string, Drawing] => entry[0] !== "packed" && entry[0] !== "open" && entry[1] !== undefined,
+    )
     .sort(([a], [b]) => (order[a] ?? 3) - (order[b] ?? 3));
 }
 
