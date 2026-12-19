@@ -193,7 +193,7 @@ The workflow has five jobs.
      encoding, if a page is over its budget, arrives with no `content-encoding` (the edge's compression rule stopped
      applying) or in another encoding, never serves the built file, or cannot be fetched (a failed or timed-out
      request is not retried).
-   - **Time.** Eight requests run at once (`LIVE_CONCURRENCY`), each with 6 seconds to finish
+   - **Time.** Sixteen requests run at once (`LIVE_CONCURRENCY`), each with 6 seconds to finish
      (`LIVE_REQUEST_TIMEOUT_MS`), and lines print in row order. The step stops after 4 minutes.
 
    It does not roll back: a red run is the signal, and the build stays live. `bun run size` measures the built files at
