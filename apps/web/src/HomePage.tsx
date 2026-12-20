@@ -31,7 +31,7 @@ const approvals: Readonly<Record<string, readonly [heightMm: number, caption: st
   "matador-x-carryology-edx-lite-backpack": [454, "Lite"],
   "matador-x-carryology-edx-ultra-backpack": [450, null],
   "superlite-backpack": [530, null],
-  "superlite-daily": [457, null],
+  "superlite-daily": [450, null],
   "30l-ultra-dragonfly": [470, versionName],
 };
 

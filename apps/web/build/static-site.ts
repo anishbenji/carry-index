@@ -213,7 +213,7 @@ export function controlsChunkProblem(chunk: ScriptChunk, name = "controls"): str
     : `cj-static-site: the ${name} script, which non-listing pages load, ${found.join("; ")}`;
 }
 
-const ENTRY_QUERY = /\?entry=(bag|home|listing|large)$/;
+const ENTRY_QUERY = /\?entry=(bag|home|listing|large|directory)$/;
 
 /** The exact Vite version whose `\0vite/preload-helper.js` contract has been verified for our pass-through override. */
 export const PRELOAD_HELPER_VITE_VERSION = "8.3.8";
@@ -239,6 +239,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
     [resolve(scriptsDir, "controls-bag.ts"), "bag"],
     [resolve(scriptsDir, "controls-home.ts"), "home"],
     [resolve(scriptsDir, "controls-listing.ts"), "listing"],
+    [resolve(scriptsDir, "bags.ts"), "directory"],
     [resolve(scriptsDir, "large-list.ts"), "large"],
   ]);
   let siteData: ReturnType<typeof loadSite> | undefined;
@@ -297,8 +298,8 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         const source = readFileSync(realPath, "utf8");
         return fit && realPath.endsWith("/fit.ts")
           ? source.replace(
-              "load(__FIT_ASSET__)",
-              `load(${JSON.stringify({ url: fit.summary.url, integrity: fit.summary.integrity })})`,
+              "declare const __FIT_ASSET__: VerifiedAsset;",
+              `const __FIT_ASSET__ = ${JSON.stringify(fit.summary)};`,
             )
           : source;
       },

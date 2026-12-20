@@ -1159,3 +1159,98 @@ th[aria-sort="descending"] .sort-ind::after {
     contain-intrinsic-block-size: auto 1131px;
   }
 }
+
+.af {
+  container-type: inline-size;
+  border-top: 1px solid var(--l);
+}
+@media (scripting: enabled) {
+  /* Mean drawn heights in Archivo, including fit. See docs/public-site.md. */
+  #packs {
+    --card-320: 2354px;
+    --card-360: 2165px;
+    --card-700: 1995px;
+    --card-900: 1628px;
+    --card-1100: 1333px;
+    --card-imperial: 1322px;
+  }
+  #packs[data-list="/backpacks/uhmwpe"] {
+    --card-320: 2695px;
+    --card-360: 2470px;
+    --card-700: 2202px;
+    --card-900: 1878px;
+    --card-1100: 1528px;
+    --card-imperial: 1511px;
+  }
+  #packs[data-list="/slings"] {
+    --card-320: 1804px;
+    --card-360: 1647px;
+    --card-700: 1587px;
+    --card-900: 1220px;
+    --card-1100: 1129px;
+    --card-imperial: 1120px;
+  }
+  #packs .card {
+    contain-intrinsic-block-size: auto var(--card-320);
+  }
+  @media (min-width: 360px) {
+    #packs .card {
+      contain-intrinsic-block-size: auto var(--card-360);
+    }
+  }
+  @media (min-width: 700px) {
+    #packs .card {
+      contain-intrinsic-block-size: auto var(--card-700);
+    }
+  }
+  @media (min-width: 900px) {
+    #packs .card {
+      contain-intrinsic-block-size: auto var(--card-900);
+    }
+  }
+  @media (min-width: 1100px) {
+    #packs .card {
+      contain-intrinsic-block-size: auto var(--card-1100);
+    }
+    :root[data-units="imperial"] #packs .card {
+      contain-intrinsic-block-size: auto var(--card-imperial);
+    }
+  }
+  .card-info {
+    container-type: inline-size;
+  }
+  .cards .af:is(:empty, :has(h4)) {
+    min-height: calc(var(--fit-height, 23.375rem) - 44px);
+  }
+  @container (min-width: 36rem) {
+    .af {
+      --fit-height: calc(13.75rem + 78px);
+    }
+  }
+  @container (max-width: 17rem) {
+    .af {
+      --fit-height: 28.125rem;
+    }
+  }
+  @container (max-width: 11rem) {
+    .af {
+      --fit-height: 33rem;
+    }
+  }
+  @container (max-width: 9rem) {
+    .af {
+      --fit-height: 41rem;
+    }
+  }
+}
+.cards .af > div > div > div {
+  display: flex;
+  margin: 0.25rem 0;
+  height: 10px;
+}
+@media (forced-colors: active) {
+  .cards .af > div > div > div {
+    forced-color-adjust: none;
+    outline: 1px solid CanvasText;
+  }
+}
