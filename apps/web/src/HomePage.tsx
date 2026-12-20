@@ -21,27 +21,26 @@ const drawings = import.meta.glob<string>("./landing-drawings/*.svg", {
   import: "default",
 });
 
-// An approval covers the build, its scale, and the caption the owner reviewed. Null means no version label is needed.
-const approvals: Readonly<
-  Record<string, readonly [build: string, heightMm: number, caption: string | typeof versionName | null]>
-> = {
-  "aer-travel-pack-4-28l": ["travel-pack-4-ultra-28l", 490, "Ultra"],
-  "alpaka-momentum-backpack": ["momentum-backpack", 480, null],
-  "ctactical-ct21-lite": ["ct21-lite-ultra200x", 475, versionName],
-  "db-weigh-lighter-hugger-30l": ["weigh-lighter-hugger-backpack-30l-weigh-darker", 520, null],
-  "evergoods-civic-travel-bag-26l": ["civic-travel-bag-26l-ultra", 482, "ULTRA"],
-  "matador-edx": ["matador-x-carryology-edx-ultra-backpack", 450, null],
-  "tortuga-superlite-backpack": ["superlite-backpack", 530, null],
-  "tortuga-superlite-daily": ["superlite-daily", 457, null],
-  "ula-dragonfly-30l": ["30l-ultra-dragonfly", 470, versionName],
+// Keyed by version. An approval covers its scale and the caption the owner reviewed; null means no label is needed.
+const approvals: Readonly<Record<string, readonly [heightMm: number, caption: string | typeof versionName | null]>> = {
+  "travel-pack-4-ultra-28l": [490, "Ultra"],
+  "momentum-backpack": [480, null],
+  "ct21-lite-ultra200x": [475, versionName],
+  "weigh-lighter-hugger-backpack-30l-weigh-darker": [520, null],
+  "civic-travel-bag-26l-ultra": [482, "ULTRA"],
+  "matador-x-carryology-edx-lite-backpack": [454, "Lite"],
+  "matador-x-carryology-edx-ultra-backpack": [450, null],
+  "superlite-backpack": [530, null],
+  "superlite-daily": [457, null],
+  "30l-ultra-dragonfly": [470, versionName],
 };
 
 function approvedDrawing(slug: string, build: PublicBuild) {
-  const approval = approvals[slug];
+  const approval = approvals[build.slug];
   const svg = drawings[`./landing-drawings/${slug}.svg`];
   if (!approval || !svg) return undefined;
-  const [version, height, caption] = approval;
-  if (version !== build.slug || height !== build.dimensionsMm?.height) return undefined;
+  const [height, caption] = approval;
+  if (height !== build.dimensionsMm?.height) return undefined;
   return { svg, caption: typeof caption === "function" ? caption(build) : caption };
 }
 
