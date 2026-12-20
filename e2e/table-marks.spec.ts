@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { comparisonFixture } from "./comparison-fixture.ts";
-import { gotoReady, paged } from "./ready.ts";
+import { gotoReady } from "./ready.ts";
 
 const LISTING = "/backpacks/uhmwpe";
 
@@ -73,11 +73,10 @@ test("UHMWPE comparison marks follow the maker filter and return when it is clea
 });
 
 test("an empty comparison leaves Price out of the key in both units", { tag: "@once" }, async ({ page }) => {
-  // A list split into pages keeps its table on a page of its own, without filters: use a list that keeps it.
-  let list = "";
-  for (const path of ["/backpacks", "/backpacks/uhmwpe"]) if (!list && !(await paged(page.request, path))) list = path;
-  expect(list, "a backpack list with its table beside its filters").not.toBe("");
-  await page.goto(`${list}?volume=99-99`);
+  // A real list split into pages keeps its table on a page of its own, without filters: the made-up list is short.
+  await comparisonFixture(page, "/backpacks");
+  await page.goto("/backpacks?volume=99-99");
+  expect((await markedRows(page)).flat(2).length, "a filled comparison to empty").toBeGreaterThan(0);
   await page.locator('[data-units-set="metric"]').click();
   const key = page.locator("#table p.lede").first();
   const opts = { useInnerText: true };
@@ -89,6 +88,7 @@ test("an empty comparison leaves Price out of the key in both units", { tag: "@o
   await expect(key).not.toContainText("L/lb", opts);
   await page.getByRole("button", { name: "Apply shared filters and sort" }).click();
   await expect(key).toContainText("Weight", opts);
+  await expect(page.locator("#table tbody tr:visible")).toHaveCount(0);
   await expect(key).toContainText("g/L", opts);
   await expect(key).not.toContainText("Price", opts);
   await expect(key).not.toContainText("L/lb", opts);

@@ -5,7 +5,7 @@ import { DRAWINGS, SCALED_VIEWS } from "../apps/web/src/drawings.ts";
 import { fabricGrid } from "../apps/web/src/fabric-grid.ts";
 import { CATALOGUE } from "../apps/web/test/fixtures.ts";
 import { bagPageFixture, comparisonFixture } from "./comparison-fixture.ts";
-import { exportedDrawingSets } from "./drawing-catalogue.ts";
+import { exportedDrawingSets, exportedModels } from "./drawing-catalogue.ts";
 import { cardPages, oneColumn, watch } from "./ready.ts";
 
 const LISTING = "/backpacks/uhmwpe";
@@ -176,7 +176,13 @@ test("every approved listing view loads in order on scroll and bag drawings load
 test("a range breaks after its dash in a half-width spec cell at 320 px instead of spilling out", {
   tag: "@phone-light",
 }, async ({ page }) => {
-  await page.goto("/bags/ctactical-ct21-lite");
+  // Only a page with several versions ships the rule that lets a range break, so a real one lends the made-up bag its
+  // styles. The bag's two versions differ in grams per litre, so its spec sheet shows a range.
+  const host = exportedModels().find((model) => model.builds.length > 1);
+  const bag = CATALOGUE.models.find((model) => new Set(model.builds.map((b) => b.gramsPerLitre)).size > 1);
+  if (!host || !bag) throw new Error("No bag with several versions, or no made-up bag with a range");
+  await bagPageFixture(page, bag, host.slug);
+  await page.goto(`/bags/${bag.slug}`);
   await page.setViewportSize({ width: 320, height: 900 });
   const spill = await page.evaluate(() => {
     const range = [...document.querySelectorAll<HTMLElement>(".specs dd .u-m")].find(

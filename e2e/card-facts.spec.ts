@@ -1,6 +1,9 @@
+import type { Locator } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { CATALOGUE } from "../apps/web/test/fixtures.ts";
 import { bagPageFixture, comparisonFixture } from "./comparison-fixture.ts";
+import { exportedListing, exportedModels } from "./drawing-catalogue.ts";
+import { cardPages } from "./ready.ts";
 
 const PITCH_TEXT = "Trail calls it the 520 g pack built for fast trips.";
 const PITCH_URL = "https://trail.example.com/products/trail-20l";
@@ -58,34 +61,67 @@ test("the pitch appears once and keeps its printed figures when units change", a
   expect(overflow).toBeLessThanOrEqual(1);
 });
 
+type Model = ReturnType<typeof exportedModels>[number];
+const straight = (text: string) => text.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').trim();
+
+/** The maker's statements that only some versions carry, each with the one source it links to. */
+const ownLines = (builds: Model["builds"], lines: Model["makerSays"]) =>
+  lines.filter((line) => line.sources.length === 1 && !builds.every(({ slug }) => line.appliesTo.includes(slug)));
+
+/** The statements a card shows, without their source links. */
+const statements = async (card: Locator) =>
+  (
+    await card.locator(".maker-says li:visible").evaluateAll((items) =>
+      items.map((item) => {
+        const copy = item.cloneNode(true) as Element;
+        copy.querySelector(".sup")?.remove();
+        return copy.textContent ?? "";
+      }),
+    )
+  ).map(straight);
+
+/** Switches a card through every version and back to the first, and checks each shows its own statements only. */
+async function expectStatements(card: Locator, { builds, makerSays }: Model) {
+  for (const build of [...builds, ...builds.slice(0, 1)]) {
+    await card.getByRole("radio", { name: build.shortName ?? build.name, exact: true }).check();
+    const own = makerSays.filter((line) => line.appliesTo.includes(build.slug)).map((line) => straight(line.text));
+    // A boolean, so a failure in public CI logs never prints rendered catalogue text.
+    expect((await statements(card)).sort().join("\n") === own.sort().join("\n"), `${build.slug}'s statements`).toBe(
+      true,
+    );
+  }
+}
+
 for (const javaScriptEnabled of [true, false]) {
   test.describe(`version facts with scripts ${javaScriptEnabled ? "on" : "off"}`, () => {
     test.use({ javaScriptEnabled });
 
-    test("the Dragonfly 36L shows only the selected version’s statements and sources", async ({ page }) => {
-      for (const path of ["/bags/ula-dragonfly-36l", "/backpacks/uhmwpe"]) {
+    test("a card shows only the selected version’s statements and sources", async ({ page }) => {
+      const bag = exportedListing().find(
+        ({ builds, makerSays }) =>
+          makerSays.some((line) => builds.every(({ slug }) => line.appliesTo.includes(slug))) &&
+          new Set(ownLines(builds, makerSays).map((line) => line.appliesTo.join())).size > 1,
+      );
+      const full = exportedModels().find((model) => model.slug === bag?.slug);
+      if (!bag || !full) throw new Error("No listed bag has a shared maker statement and two on different versions");
+      const card = page.locator(`#bag-${bag.slug}`);
+      for (const path of await cardPages(page.request, "/backpacks/uhmwpe")) {
         await page.goto(path);
-        const bag = path.startsWith("/bags/");
-        const card = page.locator(bag ? ".spec-sheet > .card" : "#bag-ula-dragonfly-36l");
-        const lines = card.locator(".maker-says li");
-        const patch = lines.filter({ hasText: "removable 2 x 3 in ULA logo patch" });
-        const sleeve = lines.filter({ hasText: "luggage pass-through sleeve" });
-        for (const version of ["Standard", "Pass Thru", "Patchless", "Standard"]) {
-          await card.locator(".bsw label").filter({ hasText: version }).click();
-          await expect(patch).toBeVisible({ visible: version === "Standard" });
-          await expect(sleeve).toBeVisible({ visible: version === "Pass Thru" });
-          await expect(lines.filter({ hasText: "hydration bladder" })).toBeVisible();
-        }
-        if (bag) {
-          await expect(patch.locator("a.ext")).toHaveAttribute(
-            "href",
-            "https://www.ula-equipment.com/product/ultra-36-dragonfly/",
-          );
-          await expect(sleeve.locator("a.ext")).toHaveAttribute(
-            "href",
-            "https://www.ula-equipment.com/product/36l-dragonfly-pass-thru/",
-          );
-        }
+        if ((await card.count()) > 0) break;
+      }
+      await expectStatements(card, bag);
+      await page.goto(`/bags/${bag.slug}`);
+      const sheet = page.locator(".spec-sheet > .card");
+      await expectStatements(sheet, full);
+      const own = ownLines(full.builds, full.makerSays);
+      expect(own.length).toBeGreaterThan(1);
+      for (const line of own) {
+        const version = full.builds.find((build) => line.appliesTo.includes(build.slug));
+        if (!version) throw new Error(`${full.slug}: a statement on no version`);
+        await sheet.getByRole("radio", { name: version.shortName ?? version.name, exact: true }).check();
+        const at = (await statements(sheet)).indexOf(straight(line.text));
+        const link = sheet.locator(".maker-says li:visible").nth(at).locator("a.ext");
+        await expect(link).toHaveAttribute("href", line.sources[0]?.url ?? "");
       }
     });
 

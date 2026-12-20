@@ -48,10 +48,15 @@ export async function comparisonFixture(page: Page, path: string, models = compa
   });
 }
 
-export async function bagPageFixture(page: Page, model: (typeof CATALOGUE.models)[number]) {
+/** A made-up bag on a built bag page, which lends its styles: `host` names a bag whose page ships the rules tested. */
+export async function bagPageFixture(
+  page: Page,
+  model: (typeof CATALOGUE.models)[number],
+  host = Object.keys(DRAWINGS)[0],
+) {
   const { render } = await loadRenderer(fileURLToPath(new URL("../apps/web/", import.meta.url)));
   const body = render({ kind: "bag", model, drawing: undefined, references: CATALOGUE.references });
-  const shell = `/bags/${Object.keys(DRAWINGS)[0]}`;
+  const shell = `/bags/${host}`;
   await page.route(`**/bags/${model.slug}*`, async (route) => {
     const response = await route.fetch({ url: new URL(shell, route.request().url()).href });
     if (!response.ok()) throw new Error(`no built bag page at ${shell} to hold the made-up bag`);

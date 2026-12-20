@@ -1,0 +1,1 @@
+No change to the site. The browser tests for bag versions, drawings, photos, spec ranges and the comparison key now take what they expect from the catalogue or a made-up bag, so adding a bag or a version doesn't affect them.
