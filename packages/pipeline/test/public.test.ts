@@ -2185,7 +2185,7 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "rework-gear/rework-toshi-pack-25l-v2": {
     versions: ["rework-toshi-pack-25l-v2-nylon-840d", "rework-toshi-pack-25l-v2-x-pac-x21"],
   },
-  "fyro/fyro-tenax-22l": { versions: ["fyro-tenax-22l-carbonlite-330d", "fyro-tenax-22l-x-pac-vx21"] },
+  "fyro/fyro-tenax-22l": { versions: ["fyro-tenax-22l-carbonlite-330d"] },
   "mission-workshop/mission-workshop-meridian-ls": { versions: ["meridian-ls-28l-vx21"] },
   "pioneer-carry/pioneer-carry-a4u-sling-2-0": { versions: ["pioneer-carry-a4u-sling-2-0-baby-ballistic-640d"] },
   "rework-gear/rework-toshi-sling-6l-v2": {
