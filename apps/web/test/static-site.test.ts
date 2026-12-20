@@ -188,12 +188,15 @@ function realCatalogue(): PublicCatalogue {
   return JSON.parse(exported) as PublicCatalogue;
 }
 
-/** What a card shows while `version` is chosen: each part marked for other versions (`data-bp`) is hidden. */
+/** What a listing card shows while `version` is chosen: each part marked for other versions (`data-bp`) is hidden. */
 function shownFor(card: Element, version: string, selector: string) {
-  const pane = card.querySelector(`input[type="radio"][data-version="v-${version}"]`)?.getAttribute("value") ?? "1";
+  const all = [...card.querySelectorAll(selector)];
+  if (!card.querySelector(".bsw")) return all;
+  const pane = card.querySelector(`.bsw label[data-version="${version}"] input`)?.getAttribute("value");
+  if (!pane) throw new Error(`${card.id} has no switch for ${version}`);
   const shown = (el: Element | null): boolean =>
     !el || (el.getAttribute("data-bp")?.split(" ").includes(pane) !== false && shown(el.parentElement));
-  return [...card.querySelectorAll(selector)].filter(shown);
+  return all.filter(shown);
 }
 
 // The pages that share the listing sheet (ADR-0056): /backpacks/uhmwpe while its cards fit its
@@ -1737,8 +1740,11 @@ describe("staticSite", () => {
           const scoped = Object.values(model.claims)
             .flat()
             .some((line) => line.appliesTo);
+          const parts = `.pc.${kind}, .pc.${kind} li, .pc.${kind} p.rest`;
+          const unseen = new Set<unknown>(card.querySelectorAll(parts));
           for (const build of model.builds) {
             const ctx = `${model.slug}/${build.slug} ${kind}`;
+            for (const part of shownFor(card, build.slug, parts)) unseen.delete(part);
             const total = model.claims[kind].filter((line) => line.appliesTo?.includes(build.slug) ?? true).length;
             expect(shownFor(card, build.slug, `.pc.${kind}`), ctx).toHaveLength(total === 0 ? 0 : 1);
             expect(shownFor(card, build.slug, `.pc.${kind} li`), ctx).toHaveLength(Math.min(total, 3));
@@ -1749,6 +1755,7 @@ describe("staticSite", () => {
               ctx,
             ).toEqual(total > 3 ? [href] : []);
           }
+          expect(unseen.size, `${model.slug} ${kind} parts no version shows`).toBe(0);
         }
       }
     } finally {
