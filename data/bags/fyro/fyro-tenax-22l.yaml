@@ -44,6 +44,7 @@ model:
 variants:
 - id: fyro-tenax-22l-carbonlite-330d
   name: Tenax 22L CarbonLite 330D Kodra nylon
+  short_name: CarbonLite
   page: fyro-fyro-t22
   link:
     url: https://fyro.co/products/fyro-t22
@@ -154,14 +155,111 @@ variants:
       read: '2026-12-16'
       quote: Hidden vault compartment
     luggage_pass_through: null
+- id: fyro-tenax-22l-x-pac-vx21
+  name: Tenax 22L X-PAC
+  short_name: X-Pac
+  page: fyro-fyro-t22-x-pac
+  link:
+    url: https://fyro.co/products/fyro-t22-xpac
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - x-pac-vx21
+    shell_as_written: VX21 X-PAC
+  volume_l: 22
+  weight_g: 1270
+  dims_cm:
+    h: 46
+    w: 30
+    d: 18
+  units:
+    weight:
+      metric:
+        g: 1270
+        from: converted
+      imperial:
+        lb: 2.8
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 46
+        - 30
+        - 18
+        from: maker
+      imperial:
+        in:
+        - 18
+        - 12
+        - 7
+        from: maker
+  price:
+    amount: 319
+    currency: USD
+    seller: fyro
+  as_written:
+    weight: Weight 2.8 lbs / 1.2 kg
+    volume: Capacity 22 lts / 26 lts expansion
+    dims: Dimension 18” x 12” x 7” / 46 x 30 x 18 cm
+  laptop:
+    max_in: 16
+  warranty: Fyro gives the original owner lifetime cover for manufacturing defects with proof of purchase.
+  notes:
+    price: The price includes 2 HydroLock bottle holders.
+    weight_g: Fyro prints 2.8 lb and 1.2 kg, which disagree by more than rounding to one decimal explains. The weight is
+      converted from the pounds, the finer of the two figures.
+  checks:
+  - date: '2026-12-20'
+    source: fyro-fyro-t22-x-pac
+    basis: page
+    method: US listing. Unlabelled dimensions interpreted as H × W × D.
+    fields:
+    - name
+    - volume_l
+    - weight_g
+    - dims_cm
+    - fabric.shell
+    - laptop
+    - price
+  - date: '2026-12-16'
+    source: fyro-warranty
+    basis: page
+    method: Maker warranty terms.
+    fields:
+    - warranty
+  card:
+    opens: null
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: fyro-fyro-t22-x-pac
+      read: '2026-12-20'
+      quote: You get a dedicated TechBay™
+    laptop_fits: null
+    zips:
+    - words: YKK Zippers
+      basis: page
+      source: fyro-fyro-t22-x-pac
+      read: '2026-12-20'
+      quote: YKK Zippers
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
 features:
 - id: fyro-tenax-22l-magnetic-hatch
   text: The magnetic flap lifts to put earbuds and other small items within reach in the Hatch's stretch pockets.
   scope: design
   sources:
   - tenax-nomads-nation
+  - fyro-fyro-t22-x-pac
   applies_to: &id001
   - fyro-tenax-22l-carbonlite-330d
+  - fyro-tenax-22l-x-pac-vx21
   status: approved
   checked: Copy approved on 16 Dec 2026.
 - id: fyro-tenax-22l-expansion
@@ -170,6 +268,7 @@ features:
   sources:
   - fyro-fyro-t22
   - tenax-nomads-nation
+  - fyro-fyro-t22-x-pac
   applies_to: *id001
   status: approved
   checked: Copy approved on 16 Dec 2026.
