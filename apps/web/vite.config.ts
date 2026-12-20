@@ -28,7 +28,7 @@ const viewerFile = `assets/viewer-${digest.toString("base64url").slice(0, 8)}.cs
  */
 export default defineConfig({
   define: {
-    __VIEWER_DIGEST__: JSON.stringify(digest.toString("base64")),
+    __VIEWER_ASSET__: JSON.stringify({ url: `/${viewerFile}`, integrity: `sha256-${digest.toString("base64")}` }),
   },
   css: {
     lightningcss: {

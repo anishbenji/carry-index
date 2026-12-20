@@ -204,7 +204,9 @@ export function controlsChunkProblem(chunk: ScriptChunk, name = "controls"): str
     ...((name === "bag-controls" || name === "home-controls") && chunk.code.includes(".sheet-nav")
       ? ["holds fabric-note nav code"]
       : []),
-    ...(name === "home-controls" && chunk.code.includes("airlines-") ? ["holds airline-fit code"] : []),
+    ...(name === "home-controls" && (chunk.code.includes("airlines-") || chunk.code.includes("Find an airline"))
+      ? ["holds airline-fit code"]
+      : []),
   ];
   return found.length === 0
     ? undefined
@@ -295,8 +297,8 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         const source = readFileSync(realPath, "utf8");
         return fit && realPath.endsWith("/fit.ts")
           ? source.replace(
-              'digestAsset("summary", "json", __FIT_DIGEST__, true)',
-              `digestAsset("summary", "json", ${JSON.stringify(fit.summary.digest)}, true)`,
+              "load(__FIT_ASSET__)",
+              `load(${JSON.stringify({ url: fit.summary.url, integrity: fit.summary.integrity })})`,
             )
           : source;
       },
