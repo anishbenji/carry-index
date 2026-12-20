@@ -162,7 +162,7 @@ export function BackpacksPage(props: {
           </nav>
         </header>
         {second ? (
-          <section id="packs" class="bpacks" aria-labelledby="packsH">
+          <section id="packs" class="bpacks" aria-labelledby="packsH" data-list={base}>
             <h2 class="display" id="packsH">
               Specs and reviews
             </h2>
@@ -271,7 +271,7 @@ export function BackpacksPage(props: {
           </nav>
         </Show>
       </header>
-      <section id="packs" class="bpacks" aria-labelledby="packsH">
+      <section id="packs" class="bpacks" aria-labelledby="packsH" data-list={base}>
         <h2 class="display" id="packsH">
           Specs and reviews
         </h2>

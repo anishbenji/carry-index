@@ -14,8 +14,13 @@ function segments(box: HTMLElement, values: number[]) {
 export function cardFit(doc: Document) {
   const asset = summaryAsset;
   if (!asset) return;
+  const updates: (() => void)[] = [];
+  addEventListener("pageshow", () => {
+    for (const update of updates) update();
+  });
+  let cache: RequestCache = "default";
   const load = async () => {
-    const data = JSON.parse(await verifiedText(asset, AbortSignal.timeout(12000)));
+    const data = JSON.parse(await verifiedText(asset, AbortSignal.timeout(12000), cache));
     adoptStyle(doc, data.css);
     return data;
   };
@@ -33,9 +38,12 @@ export function cardFit(doc: Document) {
         if (counts) fitRows(el, counts, words, "h4", segments);
       };
       card.onchange = update;
-      addEventListener("pageshow", update);
+      updates.push(update);
       update();
     } catch {
+      // Retry on the next card. WebKit may cache a response that failed integrity.
+      ready = undefined;
+      cache = "reload";
       el.textContent = "The airline list didn’t load.";
     }
   }
