@@ -424,7 +424,7 @@ function withoutFlagBlocks(css: string, flag: string, what: string, keepRules = 
 
 /**
  * Bag pages keep only the blocks they need for a wide bag, an unscaled drawing or phone zoom without photos.
- * Each block sits inside `@supports (--<flag>: 1) { … }` so pages near their 14 kB budget do not carry all of
+ * Each block sits inside `@supports (--<flag>: 1) { … }` so pages near their 16 kB budget do not carry all of
  * them. A page that draws one on a sheet without it fails the build (`assembleSite`). Throws on a block that does not
  * close.
  */

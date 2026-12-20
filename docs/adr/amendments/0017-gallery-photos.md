@@ -9,5 +9,7 @@ The live check therefore counts at most two requests needed for that paint, the 
 the font. It no longer requires an image. On the representative run, LCP minus TTFB from
 100 ms to under 300 ms warns. At 300 ms or more the check still fails.
 
-Every real bag page must still fit below 14,000 bytes. The build measures each one. The separate
-test that generated styles for 432 invented photos did not render those photos on the pages.
+Every real bag page was held to at most 14,000 bytes at that date; on 20 Dec 2026 the bag detail limit
+was raised to at most 16,000 bytes ([bag-page-limit amendment](0017-bag-page-limit.md)). The build measures
+each one. The separate test that generated styles for 432 invented photos did not render those
+photos on the pages.

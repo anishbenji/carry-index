@@ -208,8 +208,9 @@ describe("liveTargets", () => {
     expect(problems).toEqual([]);
     expect(rows).toBe(files.length * 2);
     expect(targets).toHaveLength(rows);
-    expect(targets).toContainEqual({ path: "/backpacks/uhmwpe", encoding: "br", limit: 35999, sha256 });
-    expect(targets).toContainEqual({ path: "/bags/ula-cicada-22l", encoding: "gzip", limit: 14000, sha256 });
+    expect(targets).toContainEqual({ path: "/backpacks/uhmwpe", encoding: "br", limit: 39999, sha256 });
+    expect(targets).toContainEqual({ path: "/bags/ula-cicada-22l", encoding: "gzip", limit: 16000, sha256 });
+    expect(targets).toContainEqual({ path: "/bags/ula-cicada-22l", encoding: "br", limit: 16000, sha256 });
     expect(targets).toContainEqual({ path: "/fabrics/ultra", encoding: "gzip", limit: 14000, sha256 });
     expect(targets).toContainEqual({ path: NOT_FOUND_PROBE, status: 404, encoding: "br", limit: 14000, sha256 });
     expect(targets.some((t) => t.path === "/404")).toBe(false);
@@ -260,7 +261,7 @@ describe("routeBudgetRows", () => {
     expect(asked).toEqual([]);
   });
 
-  it("fails the listing live at exactly 36,000 B and passes it at 35,999 B", async () => {
+  it("fails the listing live at exactly 40,000 B and passes it at 39,999 B", async () => {
     const folder = site("backpacks/uhmwpe.html", "404.html");
     const { pkg, problems } = routeBudgetRows(repoBudgets(), folder);
     expect(problems).toEqual([]);
@@ -269,8 +270,8 @@ describe("routeBudgetRows", () => {
       const { fetch } = stub((_url, encoding) => ok(bytes, encoding));
       return evaluateLiveSizes(listingOnly, site("backpacks/uhmwpe.html"), ORIGIN, fetch, () => {}, fakeClock());
     };
-    expect((await at(36_000)).ok).toBe(false);
-    expect((await at(35_999)).ok).toBe(true);
+    expect((await at(40_000)).ok).toBe(false);
+    expect((await at(39_999)).ok).toBe(true);
   });
 
   it("gives a site with no page no rows, which the live check then refuses", () => {

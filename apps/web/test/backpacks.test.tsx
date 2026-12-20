@@ -648,10 +648,10 @@ describe("backpack listing", () => {
 describe("what stops a backpack page from shipping", () => {
   const sized = (gzip: number, brotli: number) => ({ measure: () => [gzip, brotli] as const });
 
-  it("accepts HTML at 35,999 B and stops the build at 36,000 B in either encoding", () => {
-    expect(() => checkBackpacksPage(20, "", sized(35_999, 35_999))).not.toThrow();
-    expect(() => checkBackpacksPage(20, "", sized(36_000, 35_999))).toThrow(/limit 35999 B/);
-    expect(() => checkBackpacksPage(20, "", sized(35_999, 36_000))).toThrow(/limit 35999 B/);
+  it("accepts HTML at 39,999 B and stops the build at 40,000 B in either encoding", () => {
+    expect(() => checkBackpacksPage(20, "", sized(39_999, 39_999))).not.toThrow();
+    expect(() => checkBackpacksPage(20, "", sized(40_000, 39_999))).toThrow(/limit 39999 B/);
+    expect(() => checkBackpacksPage(20, "", sized(39_999, 40_000))).toThrow(/limit 39999 B/);
   });
 
   it("accepts 20 published bags and stops the build at 21", () => {

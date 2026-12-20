@@ -40,6 +40,16 @@ Changed 2026-12-09 ([content blocking-time amendment](amendments/0017-content-bl
 decision): one row of this table. "Total blocking time at 4x CPU 0 ms on content pages" is now "under 50 ms on content
 pages", the listing's budget. When that budget warns instead of failing is unchanged. Every other row stands.
 
+Changed 2026-12-20 ([bag-page-limit amendment](amendments/0017-bag-page-limit.md), the owner's decision): bag detail
+pages (`/bags/<slug>`) move to their own `bag` route type with a 16,000-byte compressed HTML limit (gzip and Brotli).
+Every other non-listing route type keeps its 14,000-byte limit (`/gear/<slug>`, home, learn notes, glossary, hubs,
+journal, `/sources`, `/about` and `404`), and bag-page JavaScript stays at 8,000 bytes.
+
+Changed 2026-12-20 ([list-page-limit amendment](amendments/0017-list-page-limit.md), the owner's decision): the five
+listing route types (`listing`, `backpacks`, `backpack-comparison`, `directory`, `collection`) drop the 90% early stop
+(35,999 B) and hold each page to at most 39,999 compressed bytes (40,000 B fails, still under ADR-0017's 40 KB
+ceiling), keeping 20 full cards in HTML, 14,000 bytes above the fold and 15,000 bytes of JavaScript.
+
 ## Why
 
 Accepted the recommendation.

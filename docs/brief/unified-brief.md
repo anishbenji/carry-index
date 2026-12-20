@@ -140,7 +140,7 @@ These replace the first table of the architecture doc if you accept them. Like t
 | JavaScript, content pages | under 35 KB | under 8 KB compressed, the metrics beacon included, none of it before first paint |
 | JavaScript, listing page | under 35 KB | under 15 KB compressed before any widget opens |
 | CSS, whole site | not set | under 10 KB compressed |
-| HTML with its inlined CSS, content pages | not set | under 14 KB compressed, so the first response fits the first round trip |
+| HTML with its inlined CSS, content pages | not set | under 14 KB compressed, so the first response fits the first round trip. Changed 2026-12-20 (ADR-0017 amendment): bag detail pages (`/bags/<slug>`) at most 16,000 bytes (16 KB) compressed; every other content page stays at most 14,000 bytes (14 KB) |
 | HTML, listing page | under 60 KB | under 40 KB compressed, with everything above the fold in the first 14 KB |
 | Requests needed before LCP | not set | 1 on text-led pages, 2 on image-led pages. Changed 2026-11-29 (ADR-0050): 2 and 3, the font being the extra one. Read 2026-11-30 (ADR-0051): on image-led pages only the LCP image counts; the controls script loads after the first paint |
 | Web fonts | system, or one subset font | 0 KB: system fonts. Changed 2026-11-29 (ADR-0050): one self-hosted font file, at most 63 kB |

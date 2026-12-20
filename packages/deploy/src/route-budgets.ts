@@ -35,7 +35,7 @@ const routeTypeSchema = z.strictObject({
   pages: z.array(pattern).min(1),
   /** The HTML budget, in gzip and in Brotli. */
   html: size,
-  /** The share of `html` at which a page fails: 0.9 on listings and collections, 1 elsewhere (decision 4). */
+  /** The share of `html` at which a page fails: 1 for every committed route type (ADR-0017 amendments of 20 Dec 2026); values under 1 fail at that share. */
   failAt: z.number().gt(0).lte(1),
   /** Everything before `before` (the first section laid out lazily) must fit in `html`, compressed on its own. */
   fold: z.strictObject({ before: z.string().min(1), html: size }).optional(),

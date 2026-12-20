@@ -45,12 +45,14 @@ describe("Vite dev servers", () => {
 
 describe("size budgets", () => {
   const LISTING_BUDGET = 40_000;
+  const BAG_BUDGET = 16_000;
   const CONTENT_BUDGET = 14_000;
 
   function builtPages(root: string = ROOT): { path: string; budget: number }[] {
     return sourcePages(root).map((path) => ({
       path,
-      budget: path === "backpacks/uhmwpe.html" ? LISTING_BUDGET : CONTENT_BUDGET,
+      budget:
+        path === "backpacks/uhmwpe.html" ? LISTING_BUDGET : path.startsWith("bags/") ? BAG_BUDGET : CONTENT_BUDGET,
     }));
   }
 
@@ -120,15 +122,20 @@ describe("size budgets", () => {
   });
 
   it("finds a page with no route type and a route type over its N2 budget (the check above is not vacuous)", () => {
-    const page = { path: "bags/x.html", budget: CONTENT_BUDGET };
-    expect(budgetGaps(budgets, [page])).toEqual([]);
+    const bagPage = { path: "bags/x.html", budget: BAG_BUDGET };
+    const itemPage = { path: "gear/x.html", budget: CONTENT_BUDGET };
+    expect(budgetGaps(budgets, [bagPage, itemPage])).toEqual([]);
     expect(budgetGaps(budgets, [{ path: "press/x.html", budget: CONTENT_BUDGET }])).toEqual([
       "route size: press/x.html: a built page that matches no route type",
     ]);
+    const bag = budgets.routeTypes.bag;
+    if (bag === undefined) throw new Error("no bag route type");
+    const looseBag = { ...budgets, routeTypes: { ...budgets.routeTypes, bag: { ...bag, html: 16_001 } } };
+    expect(budgetGaps(looseBag, [bagPage])).toEqual(["bags/x.html: bag allows 16001 B"]);
     const item = budgets.routeTypes.item;
     if (item === undefined) throw new Error("no item route type");
-    const loose = { ...budgets, routeTypes: { ...budgets.routeTypes, item: { ...item, html: 15_000 } } };
-    expect(budgetGaps(loose, [page])).toEqual(["bags/x.html: item allows 15000 B"]);
+    const looseItem = { ...budgets, routeTypes: { ...budgets.routeTypes, item: { ...item, html: 15_000 } } };
+    expect(budgetGaps(looseItem, [itemPage])).toEqual(["gear/x.html: item allows 15000 B"]);
   });
 });
 

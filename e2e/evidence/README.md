@@ -2,7 +2,7 @@
 
 Run `bun run build` and then `bun run evidence:large-list`. Record the tested commit, command,
 passes and failures for each of the four projects, and 30-bag HTML and CSS sizes in the PR body.
-Report gzip levels 8 and 9 and Brotli qualities 4 and 11. HTML must be at most 35,999 bytes
+Report gzip levels 8 and 9 and Brotli qualities 4 and 11. HTML must be at most 39,999 bytes
 and CSS must be under 10,000 bytes.
 
 ## When fresh evidence is required

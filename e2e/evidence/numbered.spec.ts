@@ -34,7 +34,7 @@ for (const count of [31, 60, 61] as const) {
           const html = readFileSync(join(built.client, `${path}.html`), "utf8");
           const bytes = compressed(html);
           console.log(count, path, bytes);
-          expect(Math.max(bytes.gzip, bytes.brotli)).toBeLessThanOrEqual(35999);
+          expect(Math.max(bytes.gzip, bytes.brotli)).toBeLessThanOrEqual(39999);
           const fold = compressed(html.split(n > pages ? '<section id="table"' : '<ol class="cards"')[0] ?? "");
           expect(Math.max(fold.gzip, fold.brotli)).toBeLessThanOrEqual(14000);
           await page.goto(`${path}?maker=example-maker-a&build=structured`);
