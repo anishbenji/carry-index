@@ -84,9 +84,9 @@ def check_drawings(model, label, errors):
 
 
 def sides_agree(cm, inches, whole_cm):
-    # The export's rule for one side of a size (docs/units.md).
-    apart = abs(cm - inches * 2.54)
-    return apart <= 0.04 * cm or (whole_cm and apart < 1)
+    # The export's rule for one side of a size the maker printed twice (docs/units.md), in its millimetres.
+    apart = abs(inches * 25.4 - cm * 10)
+    return apart <= cm * 10 * 0.04 or (whole_cm and apart < 10)
 
 
 def check_lengths(variant, where, errors):
@@ -348,7 +348,8 @@ def main():
                     if dm['metric']['from'] == 'converted' and dm['imperial']['from'] == 'converted':
                         errors.append(f'{label}: {v["id"]}: dimensions are marked converted in both systems')
                     for c_cm, c_in in zip(cm, inch):
-                        if not sides_agree(c_cm, c_in, all(x == int(x) for x in cm)):
+                        if (dm['metric']['from'] == dm['imperial']['from'] == 'maker'
+                                and not sides_agree(c_cm, c_in, all(x == int(x) for x in cm))):
                             errors.append(f'{label}: {v["id"]}: {c_in} in and {c_cm} cm are too far apart')
                         if dm['metric']['from'] == 'converted' and abs(c_cm - c_in * 2.54) > 0.051:
                             errors.append(f'{label}: {v["id"]}: converted centimetres are not the inch figure to 1 decimal')
