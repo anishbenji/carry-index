@@ -27,7 +27,9 @@ async function broken(bytes: Uint8Array): Promise<string[]> {
     ])
       if (run("git", args).status !== 0) throw new Error(`git ${args[0]} failed in the scan folder`);
     const { status, stderr } = run("bash", [EMAIL_PROGRAM, "ci"]);
-    if (status !== 0 && status !== 1) throw new Error(`CI's email scan failed (exit ${status}): ${stderr}`);
+    // The program also exits 1 when one of its own commands fails, so only its report counts as a hit.
+    if (status !== 0 && !(status === 1 && stderr.includes("email address in the content of")))
+      throw new Error(`CI's email scan failed (exit ${status}): ${stderr}`);
     return [...new Set(status ? [...rules, "email"] : rules)];
   } finally {
     rmSync(folder, { recursive: true, force: true });
@@ -62,7 +64,13 @@ export async function cleanPng(png: Uint8Array): Promise<Uint8Array> {
     else (pixels.length ? after : before).push(bytes.subarray(at, end));
     at = end;
   }
-  const raw = inflateSync(Buffer.concat(pixels));
+  const packed = Buffer.concat(pixels);
+  const { buffer: raw, engine } = inflateSync(packed, { info: true }) as unknown as {
+    buffer: Buffer;
+    engine: { bytesWritten: number };
+  };
+  // Inflating skips whatever follows the pixels, so the scan below would miss it.
+  if (engine.bytesWritten !== packed.length) throw new Error("the picture holds data after its pixels");
   const inPixels = await broken(raw);
   if (inPixels.length) throw new Error(`the picture's pixel data fails the scan (${inPixels.join(", ")})`);
   for (const level of LEVELS) {
@@ -72,7 +80,7 @@ export async function cleanPng(png: Uint8Array): Promise<Uint8Array> {
   throw new Error("the picture fails the email scan at every compression level");
 }
 
-/** Writes new pictures only once every one of them passes, so a failure writes none. */
+/** Writes new pictures only once every one of them passes, so a picture that fails the scan stops them all. */
 export async function writePictures(folder: string, pictures: readonly { name: string; png: Uint8Array }[]) {
   const clean: { name: string; png: Uint8Array }[] = [];
   for (const { name, png } of pictures) clean.push({ name, png: await cleanPng(png) });

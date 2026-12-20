@@ -1,8 +1,8 @@
-import { mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { delimiter, join } from "node:path";
 import { crc32, deflateSync, inflateSync } from "node:zlib";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { cleanPng, writePictures } from "../build/clean-png.ts";
 
 // Joined at run time: the repository's own email scan reads this file.
@@ -85,6 +85,23 @@ describe("cleanPng", () => {
     const hit = png(ADDRESS, 0);
     expect(hit.includes(ADDRESS)).toBe(true);
     await expect(cleanPng(hit)).rejects.toThrow(/pixel data fails the scan \(email\)/);
+  });
+
+  it("throws when an address follows the compressed pixels", async () => {
+    const hit = file(16, 8, Buffer.concat([deflateSync(Buffer.alloc(8 * 49)), Buffer.from(ADDRESS)]));
+    await expect(cleanPng(hit)).rejects.toThrow(/data after its pixels/);
+  });
+
+  it("does not take a failure inside CI's program for a hit", async () => {
+    const folder = mkdtempSync(join(tmpdir(), "cj-broken-mktemp-"));
+    try {
+      writeFileSync(join(folder, "mktemp"), "#!/bin/sh\nexit 1\n", { mode: 0o755 });
+      vi.stubEnv("PATH", [folder, process.env.PATH].join(delimiter));
+      await expect(cleanPng(png("no address", 0))).rejects.toThrow(/CI's email scan failed \(exit 1\)/);
+    } finally {
+      vi.unstubAllEnvs();
+      rmSync(folder, { recursive: true, force: true });
+    }
   });
 
   it("throws at once on any other rule", async () => {
