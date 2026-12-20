@@ -1,18 +1,34 @@
+import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { crc32, deflateSync, inflateSync } from "node:zlib";
 import { scanBundle } from "../../../packages/deploy/src/canary.ts";
+
+const EMAIL_PROGRAM = resolve(import.meta.dirname, "../../../packages/checks/src/email-scan.sh");
 
 /** Tried in this order, so the same picture always gets the same bytes. */
 const LEVELS = [9, 8, 7, 6, 5, 4, 3, 2, 1];
 
-/** The rules of the deploy gate's byte scan that `png` breaks, read through the gate's own entry point. */
-async function broken(png: Uint8Array): Promise<string[]> {
+/**
+ * The rules `bytes` break: the deploy gate's scan, through its own entry point, and CI's email rule, which reads every
+ * file a pull request adds and catches a few shapes the gate does not. CI's program reads a Git index.
+ */
+async function broken(bytes: Uint8Array): Promise<string[]> {
   const folder = mkdtempSync(join(tmpdir(), "cj-sharing-scan-"));
+  const run = (command: string, args: string[]) =>
+    spawnSync(command, args, { cwd: folder, encoding: "utf8", env: { PATH: process.env.PATH, EVENT_NAME: "local" } });
   try {
-    writeFileSync(join(folder, "picture.png"), png);
-    return (await scanBundle(folder)).map(({ rule }) => rule);
+    writeFileSync(join(folder, "picture.png"), bytes);
+    const rules = (await scanBundle(folder)).map(({ rule }) => rule as string);
+    for (const args of [
+      ["init", "-q"],
+      ["add", "picture.png"],
+    ])
+      if (run("git", args).status !== 0) throw new Error(`git ${args[0]} failed in the scan folder`);
+    const { status, stderr } = run("bash", [EMAIL_PROGRAM, "ci"]);
+    if (status !== 0 && status !== 1) throw new Error(`CI's email scan failed (exit ${status}): ${stderr}`);
+    return [...new Set(status ? [...rules, "email"] : rules)];
   } finally {
     rmSync(folder, { recursive: true, force: true });
   }
@@ -29,12 +45,13 @@ function chunk(type: string, body: Uint8Array): Buffer {
 
 /**
  * Compressed pixels can spell an address by chance, which stops the deploy. Such a picture has the same pixel data
- * compressed again until the gate's scan passes; a picture that passes keeps its bytes. Only the pixel data changes,
- * so a hit anywhere else in the file throws.
+ * compressed again until the scans pass; a picture that passes keeps its bytes. Any other rule, or a hit in the
+ * pixel data itself, is not chance and throws.
  */
 export async function cleanPng(png: Uint8Array): Promise<Uint8Array> {
   const rules = await broken(png);
   if (!rules.length) return png;
+  if (rules.some((rule) => rule !== "email")) throw new Error(`the picture fails the scan (${rules.join(", ")})`);
   const bytes = Buffer.from(png);
   const before = [bytes.subarray(0, 8)];
   const pixels: Buffer[] = [];
@@ -46,9 +63,18 @@ export async function cleanPng(png: Uint8Array): Promise<Uint8Array> {
     at = end;
   }
   const raw = inflateSync(Buffer.concat(pixels));
+  const inPixels = await broken(raw);
+  if (inPixels.length) throw new Error(`the picture's pixel data fails the scan (${inPixels.join(", ")})`);
   for (const level of LEVELS) {
     const again = Buffer.concat([...before, chunk("IDAT", deflateSync(raw, { level })), ...after]);
     if (!(await broken(again)).length) return again;
   }
-  throw new Error(`the picture fails the deploy gate's scan (${rules.join(", ")}) at every compression level`);
+  throw new Error("the picture fails the email scan at every compression level");
+}
+
+/** Writes new pictures only once every one of them passes, so a failure writes none. */
+export async function writePictures(folder: string, pictures: readonly { name: string; png: Uint8Array }[]) {
+  const clean: { name: string; png: Uint8Array }[] = [];
+  for (const { name, png } of pictures) clean.push({ name, png: await cleanPng(png) });
+  for (const { name, png } of clean) writeFileSync(join(folder, name), png, { flag: "wx" });
 }

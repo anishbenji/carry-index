@@ -1,8 +1,8 @@
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { chromium } from "@playwright/test";
 import { inputReader } from "../../../packages/deploy/src/repo-read.ts";
-import { cleanPng } from "./clean-png.ts";
+import { writePictures } from "./clean-png.ts";
 import { loadSite, siteInputs } from "./load-site.ts";
 import { sharingCards } from "./sharing.ts";
 
@@ -20,6 +20,7 @@ for (const entry of inputReader(app, "build/sharing").list("")) {
 }
 const missing = cards.filter((card) => !obsolete.delete(card.name));
 if (missing.length) {
+  const drawn: { name: string; png: Uint8Array }[] = [];
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage({ offline: true, viewport: { width: 1200, height: 630 } });
@@ -51,11 +52,12 @@ if (missing.length) {
         return bottom > bounds.bottom ? `vertical overflow (${bottom} > ${bounds.bottom})` : undefined;
       });
       if (issue) throw new Error(`${card.page}: ${issue}`);
-      writeFileSync(join(folder, card.name), await cleanPng(await page.screenshot()), { flag: "wx" });
+      drawn.push({ name: card.name, png: await page.screenshot() });
     }
   } finally {
     await browser.close();
   }
+  await writePictures(folder, drawn);
 }
 for (const name of obsolete) rmSync(join(folder, name));
 console.log(`Sharing images: ${cards.length} pages, ${missing.length} drawn, ${obsolete.size} removed`);
