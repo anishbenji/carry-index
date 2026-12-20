@@ -417,7 +417,7 @@ ultragrid:
     - uhmwpe_role
     - uhmwpe_content
 ecopak-eplx840:
-  name: EcoPak EPLX840
+  name: ECOPAK EPLX840
   maker: Challenge Sailcloth
   family: ECOPAK
   fibre: recycled polyester
