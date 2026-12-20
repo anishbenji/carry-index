@@ -45,12 +45,11 @@ export const chartName = (model: Pick<PublicModel, "slug" | "name">): string =>
  * units.
  */
 // Neighbouring lines stay at least 3 g/L apart in either list (x L/lb is `GRAMS_PER_POUND` / x in g/L).
-/** Grams per litre, densest first: v29's `G_RATES`, with 65 above them for the bags past 60 (D417). */
+/** Grams per litre, densest first: v29's `G_RATES`, with 65 above them (D417). */
 export const METRIC_RATES = [65, 60, 55, 50, 45, 40, 35, 30, 25, 20, 15] as const;
 /**
- * Litres per pound, densest first: v29's `LB_RATES`, paired with the metric lines from 60 g/L down. 7 L/lb (64.8 g/L)
- * already sits above every listed bag, so the 65 g/L slot has no imperial line and rests, hidden, on the first; the
- * 15 g/L slot has none either and rests on the last.
+ * Litres per pound, densest first: v29's `LB_RATES`, paired with the metric lines from 60 g/L down. A slot with no
+ * imperial line of its own rests, hidden, on the nearest end of its chart's imperial lines.
  */
 export const IMPERIAL_RATES = [7, 8, 9, 10, 11, 12, 15, 20, 30] as const;
 /** The slot of `IMPERIAL_RATES[0]`: the 60 g/L line's. */
@@ -59,6 +58,48 @@ const X_STEP = 5;
 export const GRAMS_PER_POUND = 453.59237;
 const LB_STEP = 0.5;
 const Y_STEP = 200;
+
+/**
+ * A unit's lines: its listed round values, and the next round value past each end. Past the list, a chart draws one
+ * more line at a time until a line sits beyond its densest mark and one beyond its lightest, so a heavier or lighter
+ * bag gets its line without a list to edit. Metric continues in the list's own step. Imperial goes one litre per pound
+ * denser at a time, and lighter to the next multiple of ten litres per pound at least 3 g/L lighter.
+ */
+interface Ladder {
+  rates: readonly number[];
+  gramsPerLitre: (rate: number) => number;
+  denser: (rate: number) => number | null;
+  lighter: (rate: number) => number | null;
+}
+
+const metricLadder = (rates: readonly number[], step: number): Ladder => ({
+  rates,
+  gramsPerLitre: (rate) => rate,
+  denser: (rate) => rate + step,
+  lighter: (rate) => (rate > step ? rate - step : null),
+});
+
+const imperialLadder = (rates: readonly number[]): Ladder => ({
+  rates,
+  gramsPerLitre: (rate) => GRAMS_PER_POUND / rate,
+  denser: (rate) => (rate > 1 ? rate - 1 : null),
+  lighter: (rate) => {
+    const target = GRAMS_PER_POUND / rate - 3;
+    return target > 0 ? Math.ceil(GRAMS_PER_POUND / target / 10) * 10 : null;
+  },
+});
+
+/** The ladder's values for marks from `lightest` to `densest` g/L, densest first, and how many were added above. */
+function ladderFor({ rates, gramsPerLitre, denser, lighter }: Ladder, densest: number, lightest: number) {
+  const past = (from: number, next: (rate: number) => number | null, beyond: (rate: number) => boolean) => {
+    const out: number[] = [];
+    for (let rate = next(from); rate !== null && !beyond(out.at(-1) ?? from); rate = next(rate)) out.push(rate);
+    return out;
+  };
+  const above = past(rates[0] as number, denser, (rate) => gramsPerLitre(rate) > densest).reverse();
+  const below = past(rates[rates.length - 1] as number, lighter, (rate) => gramsPerLitre(rate) < lightest);
+  return { rates: [...above, ...rates, ...below], above: above.length };
+}
 
 export interface Point {
   /** Litres. */
@@ -161,8 +202,14 @@ export function chartGeometry(
   const compact = preset === "compact";
   const xStep = compact ? 1 : X_STEP;
   const yStep = compact ? 100 : Y_STEP;
-  const metricRates = compact ? [130, 120, 110, 100, 90, 80, 70] : METRIC_RATES;
-  const imperialRates = compact ? [3, 4, 5, 6, 7] : IMPERIAL_RATES;
+  const densities = points.map((p) => p.y / p.x);
+  const [densest, lightest] = [Math.max(...densities), Math.min(...densities)];
+  const metric = ladderFor(
+    metricLadder(compact ? [130, 120, 110, 100, 90, 80, 70] : METRIC_RATES, compact ? 10 : 5),
+    densest,
+    lightest,
+  );
+  const imperial = ladderFor(imperialLadder(compact ? [3, 4, 5, 6, 7] : IMPERIAL_RATES), densest, lightest);
   const dx = niceRange(
     points.map((p) => p.x),
     xStep,
@@ -216,22 +263,29 @@ export function chartGeometry(
       (end.x + 3 + label.length * CHAR_WIDTH > width || dotBoxes.some((dot) => hit(captionBox(inside), dot)));
     return before ? ray(true) : inside;
   };
-  const slots = metricRates.flatMap((rate, index): Slot[] => {
-    const lpl = imperialRates[index - IMPERIAL_FROM_SLOT];
-    const restsOn =
-      index < IMPERIAL_FROM_SLOT ? (imperialRates[0] as number) : (imperialRates[imperialRates.length - 1] as number);
-    const imperialAt = GRAMS_PER_POUND / (lpl ?? restsOn);
-    const metric = line(rate, rate, `${rate}${NNBSP}g/L`);
-    const imperial = lpl === undefined ? null : line(lpl, imperialAt, `${lpl}${NNBSP}L/lb`);
+  // Slot `first + i` holds metric line i; the imperial lines keep their pairing with the listed metric ones.
+  const imperialFrom = metric.above + IMPERIAL_FROM_SLOT - imperial.above;
+  const first = Math.min(0, imperialFrom);
+  const last = Math.max(metric.rates.length, imperialFrom + imperial.rates.length);
+  const slots = Array.from({ length: last - first }, (_, i) => i + first).flatMap((at, index): Slot[] => {
+    const rate = metric.rates[at];
+    const lpl = imperial.rates[at - imperialFrom];
+    const ends = (rates: readonly number[], from: number) => (at < from ? rates[0] : rates[rates.length - 1]) as number;
+    const metricAt = rate ?? ends(metric.rates, 0);
+    const imperialAt = GRAMS_PER_POUND / (lpl ?? ends(imperial.rates, imperialFrom));
+    const m = rate === undefined ? null : line(rate, rate, `${rate}${NNBSP}g/L`);
+    const i = lpl === undefined ? null : line(lpl, imperialAt, `${lpl}${NNBSP}L/lb`);
     // A slot with no line inside the plot in either unit is left out.
-    if (metric === null && imperial === null) return [];
+    if (m === null && i === null) return [];
+    // Lines past the listed ones take the colour at that end of the ramp. Compact charts reuse the ramp by position.
+    const colour = METRIC_RATES[Math.min(Math.max(at - metric.above, 0), METRIC_RATES.length - 1)] as number;
     return [
       {
         index,
-        className: `r${compact ? (METRIC_RATES[index] ?? rate) : rate}`,
-        metric,
-        imperial,
-        angle: { metric: angleOf(rate), imperial: angleOf(imperialAt) },
+        className: `r${colour}`,
+        metric: m,
+        imperial: i,
+        angle: { metric: angleOf(metricAt), imperial: angleOf(imperialAt) },
       },
     ];
   });
