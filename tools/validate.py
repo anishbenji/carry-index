@@ -83,6 +83,12 @@ def check_drawings(model, label, errors):
         errors.append(f'{label}: only one unscaled drawing allowed')
 
 
+def sides_agree(cm, inches, whole_cm):
+    # The export's rule for one side of a size (docs/units.md).
+    apart = abs(cm - inches * 2.54)
+    return apart <= 0.04 * cm or (whole_cm and apart < 1)
+
+
 def check_lengths(variant, where, errors):
     def check_pair(cm, inches, field):
         # The same 4% the publish export allows between two figures the maker printed (docs/units.md).
@@ -342,8 +348,8 @@ def main():
                     if dm['metric']['from'] == 'converted' and dm['imperial']['from'] == 'converted':
                         errors.append(f'{label}: {v["id"]}: dimensions are marked converted in both systems')
                     for c_cm, c_in in zip(cm, inch):
-                        if abs(c_cm - c_in * 2.54) > max(0.7, 0.04 * c_cm):
-                            errors.append(f'{label}: {v["id"]}: {c_in} in and {c_cm} cm disagree by more than 4%')
+                        if not sides_agree(c_cm, c_in, all(x == int(x) for x in cm)):
+                            errors.append(f'{label}: {v["id"]}: {c_in} in and {c_cm} cm are too far apart')
                         if dm['metric']['from'] == 'converted' and abs(c_cm - c_in * 2.54) > 0.051:
                             errors.append(f'{label}: {v["id"]}: converted centimetres are not the inch figure to 1 decimal')
                         if dm['imperial']['from'] == 'converted' and abs(c_in - c_cm / 2.54) > 0.051:

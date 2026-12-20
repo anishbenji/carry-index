@@ -86,7 +86,8 @@ ounce wording in `asPrinted`, and whether the pounds are ours) and `dimensionsIn
 two decimals, inches to one) and marks it converted. It stops the build when a `units` block disagrees with
 `weight_g` or `dims_cm`, when pounds have more than two decimals or converted inches more than one (a maker's own
 inches stay as printed: 17.875 in), when two figures the maker printed sit more than 4% apart (the grams and its ounces
-where it prints them, so 746 g and 27.4 oz stop the build, though its 1.71 lb is within 4%), when a figure marked `converted` is not the other system's figure converted and rounded as the table
+where it prints them, so 746 g and 27.4 oz stop the build, though its 1.71 lb is within 4%; a side of a size printed in whole centimetres may instead be less than 1 cm from its inches, as a maker's
+rounding alone passes 4% on a small bag: 2.5 in printed as 7 cm), when a figure marked `converted` is not the other system's figure converted and rounded as the table
 above says (pounds to two decimals, grams to the whole gram, inches and centimetres to one decimal; grams from the
 maker's own figure, its ounces where it prints them, so 27.4 oz is 777 g, never 776 g from its 1.71 lb), when the
 maker's ounces are not its pounds, when both systems are marked converted, or when a build has `units.dims` but no `dims_cm`.

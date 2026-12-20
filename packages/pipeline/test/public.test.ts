@@ -1149,6 +1149,27 @@ describe("publicExportFrom: imperial figures (docs/units.md, rules 1 and 2)", ()
     });
   });
 
+  it.each<[string, [number, number, number], [number, number, number], boolean]>([
+    ["whole centimetres under 1 cm away", [25, 14, 7], [10, 5.5, 2.5], true],
+    ["whole centimetres 0.99 cm away", [25, 14, 7], [10, 5.5, 2.366], true],
+    ["whole centimetres 1.01 cm away", [25, 14, 7], [10, 5.5, 2.358], false],
+    ["centimetres with a decimal over 4% away", [25, 14, 6.9], [10, 5.5, 2.5], false],
+    ["a depth in whole centimetres beside a side that is not", [25.4, 14, 7], [10, 5.5, 2.5], false],
+    ["a long side over 1 cm away but within 4%", [50, 30, 15], [19.2, 11.8, 5.9], true],
+  ])("holds two printed sizes to the limit: %s", (_, cm, inches, accepted) => {
+    const [h, w, d] = cm;
+    const model = MODEL.replace(
+      "    h: 45.7\n    w: 27.9\n    d: 12.7\n",
+      `    h: ${h}\n    w: ${w}\n    d: ${d}\n`,
+    ).replace(
+      "cm: [45.7, 27.9, 12.7]\n        from: converted\n      imperial:\n        in: [18, 11, 5]",
+      `cm: [${cm.join(", ")}]\n        from: maker\n      imperial:\n        in: [${inches.join(", ")}]`,
+    );
+    const build = () => light(input({}, [model, SECOND]))?.dimensionsInches;
+    if (accepted) expect(build()).toEqual({ height: inches[0], width: inches[1], depth: inches[2], converted: false });
+    else expect(build).toThrow(/example-pack-30l-light.*units\.dims\.imperial\.in is far from dims_cm/);
+  });
+
   it.each<[string, [string, string], RegExp]>([
     ["a metric weight in units that is not weight_g", ["g: 812", "g: 813"], /example-pack-30l-light.*units\.weight/],
     ["a maker's pounds far from the grams", ["lb: 1.79", "lb: 17.9"], /example-pack-30l-light.*units\.weight/],
