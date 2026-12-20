@@ -380,7 +380,7 @@ model:
     trim: {"left":0,"right":0}
     sha256: {"avif":"d23f0724af0d224ccb2db452a042b630cd27e44f5bb8bacb57bb7d5bf33d475b","webp":"a34c600aeabbe40433e26ce44d068ac2bdd030e9263e98c4ad9d45505a64fa02","avif_large":"7e4f11e0c6b2191e26d0eddea8d050a59fa210eb96cff82a75f9d26c80a81611","webp_large":"70404f523b04aa02f86375122ec167009537059efeaa6a1ffd9d6c9e453e13bc"}
   - file: "carryology/e-lt-6"
-    caption: "A laptop going in, with the orange lining showing"
+    caption: "A laptop going in, with the orange interior showing"
     versions: ["matador-x-carryology-edx-lite-backpack"]
     alt: "Hands sliding a laptop into the open EDX Lite, showing its orange inside"
     credit_text: "Carryology"
