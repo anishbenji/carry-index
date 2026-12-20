@@ -78,7 +78,10 @@ async function expectStatements(card: Locator, { builds, makerSays }: Model, sou
     );
     const own = makerSays
       .filter((line) => line.appliesTo.includes(build.slug))
-      .map((line) => ({ text: line.text, links: sources ? line.sources.map((source) => source.url) : [] }));
+      .map((line) => ({
+        text: line.text,
+        links: sources ? line.sources.flatMap(({ url, archived }) => (archived ? [url, archived] : [url])) : [],
+      }));
     const whole = (lines: typeof shown) =>
       JSON.stringify(lines.map(({ text, links }) => JSON.stringify([straight(text), links.sort()])).sort());
     // A boolean, so a failure in public CI logs never prints rendered catalogue text.

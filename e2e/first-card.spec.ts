@@ -146,7 +146,10 @@ test("a clipped perspective starts without a sideways swipe before the fallback"
 }) => {
   // A made-up first card whose four square views are wider than the strip, so its ¾ starts past the edge whichever bag
   // the real list opens with. The tests above check that the real first card loads all its views at once.
-  const [lead, later] = comparisonModels();
+  // The list opens with its lightest bag.
+  const packs = comparisonModels();
+  const lead = packs.find((pack) => pack.slug === "daily");
+  const later = packs.find((pack) => pack.slug === "travel");
   if (!lead || !later) throw Error("Missing synthetic packs");
   const drawingOf = (slug: string) => {
     const view = (name: string) => ({ src: `/drawings/synthetic/${slug}-${name}.svg`, width: 1000, height: 1000 });
@@ -171,6 +174,7 @@ test("a clipped perspective starts without a sideways swipe before the fallback"
     await route.fulfill({ contentType: "image/svg+xml", body: svg });
   });
   await gotoReady(page, "/backpacks");
+  await expect(card).toHaveAttribute("data-model", lead.slug);
   const iso = card.locator(".view-iso img");
   await expect(iso).not.toBeInViewport();
   await expect
