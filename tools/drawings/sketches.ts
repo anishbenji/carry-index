@@ -1,11 +1,11 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { MAX_DRAWING_BYTES } from "../../apps/web/build/drawings.ts";
-import { EXTRA_VIEWS, VIEWS } from "../../apps/web/src/drawings.ts";
+import { BODY_CENTRES, EXTRA_VIEWS, VIEWS } from "../../apps/web/src/drawings.ts";
 import type { Fit } from "./optimise.ts";
 import { fitDrawing, TOLERANCES } from "./optimise.ts";
 
-/** The four required views. Unscaled views are optional. */
+/** The default required views. Unscaled views are optional. */
 export const SERVED_VIEWS = [...VIEWS, ...EXTRA_VIEWS] as const;
 /** Kept with the set when the handoff has them, never served: extra views and the sheet of all views (""). */
 export const UNSERVED_VIEWS = ["interior", ""] as const;
@@ -24,6 +24,12 @@ export function sketchViews(set: string, folder: string, out: string, approved: 
     return false;
   });
   if (extras.length > 1) throw new Error(`${set}: only one unscaled drawing allowed`);
+  if (BODY_CENTRES[set]?.side === null) {
+    const name = sketchName(set, "side");
+    if (existsSync(join(folder, name)) || existsSync(join(out, name)))
+      throw new Error(`${name}: conflicts with side: null in BODY_CENTRES`);
+    return ["front", ...EXTRA_VIEWS, ...extras] as const;
+  }
   return [...SERVED_VIEWS, ...extras];
 }
 

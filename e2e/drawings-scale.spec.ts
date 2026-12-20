@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { isBackpack } from "../apps/web/build/later-cards.ts";
 import { DRAWING_PAIR_WIDTH, drawingScales } from "../apps/web/src/drawing-scale.ts";
 import type { View } from "../apps/web/src/drawings.ts";
-import { BODY_BOXES, DRAWINGS, SCALED_VIEWS } from "../apps/web/src/drawings.ts";
+import { BODY_BOXES, BODY_CENTRES, DRAWINGS, SCALED_VIEWS } from "../apps/web/src/drawings.ts";
 import { formatCm } from "../apps/web/src/listing-view.ts";
 import { CARDS_IN_HTML } from "../apps/web/src/routes.ts";
 import { modelSummary } from "../apps/web/src/view.ts";
@@ -195,14 +195,15 @@ async function measure(scope: Locator, code: string): Promise<Measured[]> {
   return read as Measured[];
 }
 
+const reference = (code: string) => (BODY_CENTRES[code]?.side === null ? "front" : "side");
 const sameRow = (a: Measured, b: Measured) => a.top < b.bottom && b.top < a.bottom;
 
 function check(pair: Measured[], other: Measured[], code: string, where: string): number {
-  const side = pair.find((m) => m.view === "side");
+  const side = pair.find((m) => m.view === reference(code));
   if (!side) return 0;
   let placed = 0;
   for (const m of [...pair, ...other]) {
-    if (m.view === "side") continue;
+    if (m === side) continue;
     const label = `${where} ${code} ${m.view}: body base against the side view's`;
     if (pair.includes(m) && sameRow(m, side)) {
       expect(m.base, `${label}, on the page`).toBeCloseTo(side.base, 0);
@@ -242,7 +243,7 @@ async function checkDrawing(draw: Locator, slug: string, code: string, where: st
     if (!line) throw Error("Missing the back's height line");
     return im.getBoundingClientRect().bottom - line.getBoundingClientRect().bottom;
   });
-  const side = frontSide.find((m) => m.view === "side");
+  const side = frontSide.find((m) => m.view === reference(code));
   if (!side) throw Error(`${where} ${code}: no side body box`);
   expect(
     Math.abs(lift - side.lift),
@@ -287,7 +288,7 @@ test("each illustrated listing card draws its side view beside the front, to the
     await expect(images).toHaveCount(scaledCount(slug));
     const pair = draw.locator(".v-fs img");
     await expect(pair.first()).toHaveAttribute("src", SETS[slug]?.front.src ?? "");
-    await expect(pair.nth(1)).toHaveAttribute("src", SETS[slug]?.side.src ?? "");
+    await expect(pair.nth(1)).toHaveAttribute("src", (SETS[slug]?.side ?? SETS[slug]?.back)?.src ?? "");
     for (const image of await images.all()) {
       await expect(image).toHaveAttribute("alt", "");
       await expect(image).toHaveAttribute("width", /^[1-9]\d*$/);
@@ -295,12 +296,14 @@ test("each illustrated listing card draws its side view beside the front, to the
     }
     const frontSide = await measure(draw.locator(".v-fs"), code);
     expect(drawn(frontSide), `card ${code}: the boxed front and side views drawn`).toEqual(
-      boxedViews(slug, ["front", "side"]),
+      boxedViews(slug, reference(code) === "side" ? ["front", "side"] : ["front", "back"]),
     );
     const back = (await measure(draw.locator(".v-bi"), code)).filter((view) => view.view === "back");
-    expect(drawn(back), `card ${code}: the boxed back view drawn`).toEqual(boxedViews(slug, ["back"]));
+    expect(drawn(back), `card ${code}: the boxed back view drawn`).toEqual(
+      boxedViews(slug, reference(code) === "side" ? ["back"] : []),
+    );
     placed += check(frontSide, back, code, "card");
-    const sideBody = frontSide.find((view) => view.view === "side")?.body ?? 0;
+    const sideBody = frontSide.find((view) => view.view === reference(code))?.body ?? 0;
     const ruler = draw.locator(".dh svg").first();
     if (await ruler.count()) {
       const rulerHeight = await ruler.evaluate((el) => el.getBoundingClientRect().height);
@@ -474,8 +477,10 @@ for (const path of ["/backpacks", LISTING]) {
         }
         for (const strip of await page.locator("li.card .drawing-strip").all()) {
           // A numbered page already has full cards while the first drawing still holds the later images back.
-          await expect(strip.locator(".view-side img")).toBeVisible();
-          const geometry = await strip.evaluate((strip) => {
+          const code = DRAWINGS[await strip.evaluate((el) => el.closest("li")?.dataset.model ?? "")] ?? "";
+          const ref = reference(code);
+          await expect(strip.locator(`.view-${ref} img`)).toBeVisible();
+          const geometry = await strip.evaluate((strip, ref) => {
             const slug = strip.closest("li")?.getAttribute("data-model");
             const rect = (selector: string) => {
               const el = strip.querySelector(selector);
@@ -487,8 +492,9 @@ for (const path of ["/backpacks", LISTING]) {
               line.checkVisibility({ visibilityProperty: true }),
             );
             const widths = lines.filter((line) => line.matches(".dw"));
-            const side = rect(".view-side img");
-            const ruler = rect(".view-back .dh");
+            const side = rect(`.view-${ref} img`);
+            const count = ref === "side" ? 3 : 2;
+            const ruler = rect(ref === "side" ? ".view-back .dh" : ".view-front .dh");
             return {
               slug,
               widths: widths.map((line) => line.parentElement?.querySelector(".vlab")?.textContent),
@@ -496,7 +502,7 @@ for (const path of ["/backpacks", LISTING]) {
               heights: lines
                 .filter((line) => line.matches(".dh"))
                 .map((line) => line.closest(".vw")?.querySelector(".vlab")?.textContent),
-              lift: rect(".view-back .im").bottom - ruler.bottom,
+              lift: rect(ref === "side" ? ".view-back .im" : ".view-front .im").bottom - ruler.bottom,
               length: ruler.height,
               room:
                 Math.min(...lines.map((line) => line.getBoundingClientRect().left)) -
@@ -512,14 +518,14 @@ for (const path of ["/backpacks", LISTING]) {
                 })
                 .map((line) => line.textContent),
               iso: rect(".view-iso img").height,
-              footprint: rect(".view-side .dw").bottom - side.top,
-              mean: images.slice(0, 3).reduce((sum, image) => sum + image.height, 0) / 3,
+              footprint: rect(`.view-${ref} .dw`).bottom - side.top,
+              mean: images.slice(0, count).reduce((sum, image) => sum + image.height, 0) / count,
             };
-          });
+          }, ref);
           const label = `${address} ${geometry.slug}`;
           const fit = listingFitIsoShare(geometry.slug ?? "");
-          expect(geometry.widths, label).toEqual(["Front", "Side", "Back"]);
-          expect(geometry.heights, label).toEqual(phone ? ["Front"] : ["Front", "Back"]);
+          expect(geometry.widths, label).toEqual(ref === "side" ? ["Front", "Side", "Back"] : ["Front", "Back"]);
+          expect(geometry.heights, label).toEqual(phone || ref === "front" ? ["Front"] : ["Front", "Back"]);
           expect(geometry.overlaps, label).toEqual([]);
           expect(geometry.clearance, label).toBeGreaterThanOrEqual(0);
           expect(geometry.room, `${label}: every line starts inside the strip`).toBeGreaterThanOrEqual(0);
@@ -528,7 +534,7 @@ for (const path of ["/backpacks", LISTING]) {
             const iso = fit === undefined ? geometry.footprint : geometry.mean * fit;
             expect(Math.abs(geometry.iso - iso), label).toBeLessThanOrEqual(1);
           } else {
-            const side = (await measure(strip, DRAWINGS[geometry.slug ?? ""] ?? "")).find((m) => m.view === "side");
+            const side = (await measure(strip, code)).find((m) => m.view === ref);
             if (!side) throw Error(`${label}: no side body box`);
             expect.soft(Math.abs(geometry.lift - side.lift), label).toBeLessThanOrEqual(1);
             expect(Math.abs(geometry.length - side.body), label).toBeLessThanOrEqual(1);
@@ -566,22 +572,28 @@ for (const path of ["/backpacks", LISTING]) {
               r.bottom <= bounds.bottom
             );
           }).length;
-          return card.hasAttribute("data-model") ? inside : null;
+          return card.hasAttribute("data-model") ? { inside, slug: card.getAttribute("data-model") ?? "" } : null;
         }),
       );
+    const verifyPrint = (cards: Awaited<ReturnType<typeof printed>>) => {
+      for (const card of cards) {
+        if (!card) throw Error("missing printed card");
+        expect(card.inside, card.slug).toBe(reference(DRAWINGS[card.slug] ?? "") === "side" ? 4 : 3);
+      }
+    };
     const boxes = await printed();
     expect(boxes.length).toBeGreaterThan(1);
     // Past CARDS_IN_HTML a list holds its later bags as top rows until its script fills them in, after the first card's
     // drawings or a five-second wait (D398); a print before then holds those top rows.
     expect(boxes.slice(0, CARDS_IN_HTML)).not.toContain(null);
-    expect(new Set(boxes.filter((count) => count !== null))).toEqual(new Set([4]));
+    verifyPrint(boxes.filter((card) => card !== null));
     if (boxes.includes(null)) {
       await laterCardsIn(page, 15_000);
-      expect(new Set(await printed())).toEqual(new Set([4]));
+      verifyPrint(await printed());
     }
     for (const address of (await cardPages(page.request, path)).slice(1)) {
       await page.goto(address);
-      expect(new Set(await printed()), address).toEqual(new Set([4]));
+      verifyPrint(await printed());
     }
   });
   for (const units of ["metric", "imperial"]) {

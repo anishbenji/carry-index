@@ -60,6 +60,10 @@ const vb = (height: number): ViewBox => [0, 0, 100, height];
 
 const CATALOGUE_VIEW = { front: "front", side: "side", back: "back", iso: "three-quarter" } as const;
 
+const referenceFor = (code: string) => (BODY_CENTRES[code]?.side === null ? "front" : "side");
+const expectedViews = (code: string) =>
+  referenceFor(code) === "front" ? (["front", ...EXTRA_VIEWS] as const) : [...VIEWS, ...EXTRA_VIEWS];
+
 const SYNTHETIC_CENTRES = Object.fromEntries(
   Object.values(DRAWINGS).map((code) => [code, { front: [5, 10], side: [5, 10], back: [5, 10] }] as const),
 );
@@ -193,7 +197,7 @@ describe("cleanDrawing", () => {
   it("takes all committed sketches, changing nothing but the stripped metadata and its namespace", () => {
     const files = committedSketches();
     for (const code of Object.values(DRAWINGS)) {
-      for (const view of [...VIEWS, ...EXTRA_VIEWS]) expect(files).toContain(drawingFile(code, view));
+      for (const view of expectedViews(code)) expect(files).toContain(drawingFile(code, view));
     }
     for (const file of files) {
       const raw = readFileSync(`${REPO}${file}`, "utf8");
@@ -464,7 +468,7 @@ describe("relativePathData", () => {
 
 describe("compactDrawing", () => {
   const committed = Object.values(DRAWINGS).flatMap((code) =>
-    [...VIEWS, ...EXTRA_VIEWS].map((view) => ({ code, view, file: drawingFile(code, view) })),
+    expectedViews(code).map((view) => ({ code, view, file: drawingFile(code, view) })),
   );
 
   it.each(committed)(
@@ -641,7 +645,7 @@ describe("gridDrawing", () => {
   });
 
   const committed = Object.values(DRAWINGS).flatMap((code) =>
-    [...VIEWS, ...EXTRA_VIEWS].map((view) => ({ code, view, file: drawingFile(code, view) })),
+    expectedViews(code).map((view) => ({ code, view, file: drawingFile(code, view) })),
   );
   it.each(committed)("keeps the shape of $code $view as served: every point within 1/3 of a unit", ({ file }) => {
     const before = cleanDrawing(readFileSync(`${REPO}${file}`, "utf8"));
@@ -764,7 +768,7 @@ describe("loadDrawings", () => {
     rmSync(dir, { recursive: true, force: true });
   }
   it.each(Object.entries(DRAWINGS).map(([slug, code]) => ({ slug, code })))(
-    "loads the front, side, back and ¾ views of mapped bag $slug from the repository, cleaned, with their sizes",
+    "loads the declared views of mapped bag $slug from the repository, cleaned, with their sizes",
     ({ slug, code }) => {
       const models = catalogue.models.filter((model) => model.slug === slug);
       const extra = models[0]?.drawings.find((d) => d.view === "packed" || d.view === "open")?.view;
@@ -774,11 +778,11 @@ describe("loadDrawings", () => {
       const set = sets[slug];
       const address = (view: View) => servedAddress(files, drawingFile(code, view));
       expect(set?.front.src).toBe(address("front"));
-      expect(set?.side.src).toBe(address("side"));
+      expect(set?.side?.src).toBe(referenceFor(code) === "front" ? undefined : address("side"));
       expect(set?.front.width).toBeGreaterThan(0);
       expect(set?.back?.src).toBe(address("back"));
       expect(set?.iso?.src).toBe(address("iso"));
-      expect(files.size).toBe(approved ? 5 : 4);
+      expect(files.size).toBe(expectedViews(code).length + Number(approved));
       if (approved) expect(set?.[extra]?.src).toBe(servedAddress(files, drawingFile(code, extra)));
       for (const [name, text] of files) {
         expect(name).toMatch(/^drawings\/[a-z0-9-]+\/sketch\/[a-z0-9-]+\.svg$/);
@@ -860,6 +864,39 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
     return { repo: `${root}/`, done: () => rmSync(root, { recursive: true, force: true }) };
   }
   const [[slug, code] = ["", ""]] = Object.entries(DRAWINGS);
+
+  it("requires an explicit exception and measures a three-view set against its front", async () => {
+    const { repo, done } = await fullRepo();
+    try {
+      const { rmSync } = await import("node:fs");
+      const approved = approvals(repo).filter((m) => m.slug === slug);
+      const centres = { ...SYNTHETIC_CENTRES, [code]: { front: [5, 10], side: null, back: [5, 10] } } as const;
+      expect(() => loadDrawings(repo, approved, {}, {}, centres)).toThrow(/conflicts/);
+      rmSync(repo + drawingFile(code, "side"));
+      const three = approvals(repo).filter((m) => m.slug === slug);
+      expect(() => loadDrawings(repo, three, {}, {}, SYNTHETIC_CENTRES)).toThrow(/sketch-side/);
+      const boxes = { [code]: { front: [2, 18, [0, 0, 10, 20]], back: [5, 15, [0, 0, 10, 20]] } } as const;
+      const { sets, files } = loadDrawings(repo, three, boxes, { [code]: ["back"] }, centres);
+      expect(files.size).toBe(3);
+      expect(sets[slug]?.side).toBeUndefined();
+      expect(sets[slug]?.front.scale).toBe(1.25);
+      expect(sets[slug]?.back?.scale).toBe(2);
+      expect(sets[slug]?.back?.drop).toBe(0.1875);
+      expect(sets[slug]?.iso?.scale).toBeUndefined();
+      rmSync(repo + drawingFile(code, "iso"));
+      expect(() =>
+        loadDrawings(
+          repo,
+          approvals(repo).filter((m) => m.slug === slug),
+          {},
+          {},
+          centres,
+        ),
+      ).toThrow(/sketch-iso/);
+    } finally {
+      done();
+    }
+  });
 
   it.each(["packed", "open"] as const)(
     "loads %s only with approval for the exact file, without a scale",
@@ -1487,11 +1524,11 @@ describe("bodyScale: one body height across a bag's views", () => {
     }
   });
 
-  it("records boxes only for mapped drawing sets, each with the side view's box", () => {
+  it("records boxes only for mapped drawing sets, each with its reference box", () => {
     const codes = new Set(Object.values(DRAWINGS));
     for (const [code, boxes] of Object.entries(BODY_BOXES)) {
       expect(codes.has(code), code).toBe(true);
-      expect(boxes.side, code).toBeDefined();
+      expect(boxes[referenceFor(code)], code).toBeDefined();
       expect(Object.keys(boxes).length, code).toBeGreaterThan(1);
     }
   });
@@ -1540,7 +1577,8 @@ describe("loadDrawings: body corrections", () => {
       ),
     ).toThrow(/ct21p-sketch-side\.svg: .*remeasure this body box/);
     const ct21p = loadDrawings(REPO, ct21pOnly(approvals(REPO)), { ct21p: { side } }, {}).sets["ctactical-ct21-plus"];
-    if (!ct21p) throw new Error("the CT21 Plus has no drawing set");
+    if (!ct21p) throw new Error("missing set");
+    if (!ct21p.side) throw new Error("the CT21 Plus has no drawing set");
     expect([ct21p.front.scale, ct21p.front.drop, ct21p.side.drop]).toEqual([ct21p.side.scale, undefined, undefined]);
   });
 
@@ -1553,14 +1591,15 @@ describe("loadDrawings: body corrections", () => {
         const drawing = set[view];
         if (!drawing) continue;
         const scaled = SCALED_VIEWS[code]?.includes(view) ?? false;
-        const [own, side] = [committedViewBox(code, view), committedViewBox(code, "side")];
-        const [top, bottom] = committedBox(code, "side");
-        const expected = (scaled ? bodyScale(BODY_BOXES[code], view, own, side) : 1) * (side[3] / (bottom - top));
+        const [own, side] = [committedViewBox(code, view), committedViewBox(code, referenceFor(code))];
+        const [top, bottom] = committedBox(code, referenceFor(code));
+        const expected =
+          (scaled ? bodyScale(BODY_BOXES[code], view, own, side, referenceFor(code)) : 1) * (side[3] / (bottom - top));
         expect(drawing.scale, `${code} ${view}`).toBe(view === "iso" ? undefined : expected);
       }
     }
     const [ct21p, edx] = [sets["ctactical-ct21-plus"], sets["matador-edx"]];
-    if (!ct21p || !edx) throw new Error("the CT21 Plus or the EDX has no drawing set");
+    if (!ct21p || !edx || !ct21p.side || !edx.side) throw new Error("the CT21 Plus or the EDX has no drawing set");
     expect((ct21p.front.scale ?? 1) / (ct21p.side.scale ?? 1)).toBeCloseTo(0.984, 3);
     const edxBack = (edx.back?.scale ?? 1) / (edx.side.scale ?? 1);
     expect(edxBack).toBeGreaterThan(1.05);
@@ -1612,7 +1651,7 @@ describe("baseDrop: every view's body base on the side view's", () => {
 describe("checkBodyCentre", () => {
   it("has a middle for every front, side and back view, measured on the committed drawing", () => {
     for (const code of Object.values(DRAWINGS)) {
-      for (const view of ["front", "side", "back"] as const) {
+      for (const view of expectedViews(code).filter((view) => view !== "iso")) {
         const width = committedViewBox(code, view)[2];
         expect(() => checkBodyCentre(BODY_CENTRES[code], view, width), `${code} ${view}`).not.toThrow();
       }
@@ -1647,7 +1686,8 @@ describe("loadDrawings: the body tables must match the drawings", () => {
       ),
     ).toThrow(/ct21p-sketch-back\.svg: .*SCALED_VIEWS.*no body box/);
     const ct21p = loadDrawings(REPO, refused).sets["ctactical-ct21-plus"];
-    if (!ct21p) throw new Error("the CT21 Plus has no drawing set");
+    if (!ct21p) throw new Error("missing set");
+    if (!ct21p.side) throw new Error("the CT21 Plus has no drawing set");
     expect(ct21p.back).toBeUndefined();
     expect((ct21p.front.scale ?? 1) / (ct21p.side.scale ?? 1)).toBeCloseTo(0.984, 3);
   });
@@ -1697,11 +1737,18 @@ describe("loadDrawings: base alignment", () => {
       for (const view of ["front", "side", "back", "iso"] as const) {
         const drawing = set[view];
         if (!drawing) continue;
-        const [own, side] = [committedViewBox(code, view), committedViewBox(code, "side")];
-        const drop = baseDrop(BODY_BOXES[code], view, own, side, (drawing.scale ?? 1) / (set.side.scale ?? 1));
+        const [own, side] = [committedViewBox(code, view), committedViewBox(code, referenceFor(code))];
+        const drop = baseDrop(
+          BODY_BOXES[code],
+          view,
+          own,
+          side,
+          (drawing.scale ?? 1) / (set[referenceFor(code)]?.scale ?? 1),
+          referenceFor(code),
+        );
         expect(drawing.drop, `${code} ${view}`).toBe(Math.round(drop * 1e4) / 1e4 || undefined);
       }
-      expect([set.side.drop, set.iso?.drop], code).toEqual([undefined, undefined]);
+      expect([set[referenceFor(code)]?.drop, set.iso?.drop], code).toEqual([undefined, undefined]);
     }
     const dragonfly = sets["ula-dragonfly-30l"];
     if (!dragonfly) throw new Error("the Dragonfly has no drawing set");
@@ -1784,12 +1831,12 @@ describe("SCALED_VIEWS: every boxed view left unscaled agrees with its side view
   it("keeps each boxed front or back view not in SCALED_VIEWS within 2 % of its side view's body share", () => {
     const checked: string[] = [];
     for (const [code, boxes] of Object.entries(BODY_BOXES)) {
-      const side = boxes.side;
+      const side = boxes[referenceFor(code)];
       if (!side) continue;
       for (const view of ["front", "back"] as const) {
         const box = boxes[view];
         if (!box || SCALED_VIEWS[code]?.includes(view)) continue;
-        const scale = bodyScale(boxes, view, box[2], side[2]);
+        const scale = bodyScale(boxes, view, box[2], side[2], referenceFor(code));
         expect(Math.abs(scale - 1), `${code} ${view}: body factor ${scale}`).toBeLessThan(0.02);
         checked.push(`${code} ${view}`);
       }

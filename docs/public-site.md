@@ -351,7 +351,11 @@ fabric family notes) is in `src/pages.tsx`.
 `build/drawings.ts` reads only the views the validated catalogue approves for each model (`models[].drawings`, the
 site's own drawings): the front and side views, and the back and ¾ (`iso`) views where approved. A view the catalogue
 does not list, a refused one included, is never read, emitted or shown on a card, even with its file on disk, and a
-model without an approved front and side has no drawings. Every file the build and the catalogue pipeline read
+model normally needs an approved front and side. For a signed-off set with no side, write `side: null` in its
+`BODY_CENTRES` row **before** running the drawing tools. Import and approve front, back and three-quarter (`iso`)
+only. Measure front and back in `BODY_BOXES`, use the front as the height and base reference, and list the back in
+`SCALED_VIEWS` if it needs correction. The bag page gives each its own row, with the ¾ on the view switch on phones.
+Depth remains in H × W × D. A missing required file stops the build even if the export dropped it. Every file the build and the catalogue pipeline read
 from `data/`, `content/` and `drawings/` goes through one guarded reader (`packages/deploy/src/repo-read.ts`): a
 regular file only, inside its approved folder (checked against the folder's real path; a folder that is not a plain
 relative path inside the root is refused when the reader is made), with no link anywhere in its path below the

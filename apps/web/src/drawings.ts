@@ -52,7 +52,7 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "ula-dragonfly-36l": "dfly36",
 };
 
-/** The views every drawing set has: front and side, drawn on the cards and bag pages. */
+/** Required unless BODY_CENTRES explicitly declares side: null. */
 export const VIEWS = ["front", "side"] as const;
 /** Additional views, all shown on listing cards; bag pages put them behind their view switch (`iso` is ¾). */
 export const EXTRA_VIEWS = ["back", "iso"] as const;
@@ -342,9 +342,11 @@ export type BodyCentre = readonly [centre: number, width: number];
 /**
  * The middle of the bag's body in each front, side and back view, measured on 13 Dec 2026 halfway between the body's
  * widest left and right edges. Side pockets count as body. Grab handles, shoulder straps, buckles, zip pulls, bungee
- * cords and hip belts do not; a side view's body runs from the back panel's padding to the front panel.
+ * cords and hip belts do not. Set side to null only for a signed-off front, back and ¾ set. Its front anchors scale and alignment.
  */
-export const BODY_CENTRES: Readonly<Record<string, Readonly<Record<"front" | "side" | "back", BodyCentre>>>> = {
+export const BODY_CENTRES: Readonly<
+  Record<string, Readonly<{ front: BodyCentre; side: BodyCentre | null; back: BodyCentre }>>
+> = {
   "carryology-essentials-sling": { front: [800, 1552], side: [334.5, 864], back: [753, 1514] },
   "pioneer-carry-a4u-sling-2-0": { front: [533.5, 1042], side: [141, 244], back: [506, 983] },
   "aer-day-sling-4-max-ultra": { front: [456, 919], side: [189, 578], back: [555, 1122] },
@@ -398,7 +400,7 @@ export const BODY_CENTRES: Readonly<Record<string, Readonly<Record<"front" | "si
  * no width line, so needs none.
  */
 export function checkBodyCentre(
-  centres: Partial<Record<View, BodyCentre>> | undefined,
+  centres: Partial<Record<View, BodyCentre | null>> | undefined,
   view: View,
   width: number,
 ): void {
@@ -514,17 +516,18 @@ export function checkBodyBox(boxes: Partial<Record<View, BodyBox>> | undefined, 
   checkedBox(view, box, viewBox);
 }
 
-/** The view's box and the side view's, checked; undefined for the side view and a view without a box. */
+/** The view's box and the reference box, checked. The reference itself needs no correction. */
 function boxesFor(
   boxes: Partial<Record<View, BodyBox>> | undefined,
   view: View,
   viewBox: ViewBox,
-  sideViewBox: ViewBox,
+  referenceBox: ViewBox,
+  reference: "side" | "front" = "side",
 ): { box: BodyBox; side: BodyBox } | undefined {
   const box = boxes?.[view];
-  if (!boxes || !box || view === "side") return undefined;
+  if (!boxes || !box || view === reference) return undefined;
   if (view === "iso") throw new Error("the ¾ view is drawn in perspective and is never measured; remove its body box");
-  return { box: checkedBox(view, box, viewBox), side: checkedBox("side", boxes.side, sideViewBox) };
+  return { box: checkedBox(view, box, viewBox), side: checkedBox(reference, boxes[reference], referenceBox) };
 }
 
 /**
@@ -538,9 +541,10 @@ export function bodyScale(
   boxes: Partial<Record<View, BodyBox>> | undefined,
   view: View,
   viewBox: ViewBox,
-  sideViewBox: ViewBox,
+  referenceBox: ViewBox,
+  reference: "side" | "front" = "side",
 ): number {
-  const found = boxesFor(boxes, view, viewBox, sideViewBox);
+  const found = boxesFor(boxes, view, viewBox, referenceBox, reference);
   if (!found) return 1;
   const share = ([top, bottom, [, , , height]]: BodyBox) => (bottom - top) / height;
   return share(found.side) / share(found.box);
@@ -557,17 +561,20 @@ export function baseDrop(
   boxes: Partial<Record<View, BodyBox>> | undefined,
   view: View,
   viewBox: ViewBox,
-  sideViewBox: ViewBox,
+  referenceBox: ViewBox,
   scale: number,
+  reference: "side" | "front" = "side",
 ): number {
-  const found = boxesFor(boxes, view, viewBox, sideViewBox);
+  const found = boxesFor(boxes, view, viewBox, referenceBox, reference);
   if (!found) return 0;
   const gap = ([, bottom, [, , , height]]: BodyBox) => (height - bottom) / height;
   return gap(found.box) - gap(found.side) / scale;
 }
 
-export type DrawingSet = Record<(typeof VIEWS)[number], Drawing> &
-  Partial<Record<(typeof EXTRA_VIEWS)[number] | "packed" | "open", Drawing>>;
+export type DrawingSet = { front: Drawing; packed?: Drawing; open?: Drawing } & (
+  | { side: Drawing; back?: Drawing; iso?: Drawing }
+  | { side?: never; back: Drawing; iso: Drawing }
+);
 
 /** In percent of the drawn height: a smaller shift moves a sketch by less than half a pixel, and every page pays for it. */
 const SMALLEST_SHIFT = 0.2;
@@ -577,7 +584,7 @@ const SMALLEST_SHIFT = 0.2;
  * The two images differ in height by their body corrections, so each view's line needs its own.
  */
 export function bodyFoot(slug: string, set: DrawingSet, view: "front" | "back" = "front"): number {
-  const side = BODY_BOXES[DRAWINGS[slug] ?? ""]?.side;
+  const side = BODY_BOXES[DRAWINGS[slug] ?? ""]?.[set.side ? "side" : "front"];
   if (!side) return 0;
   const [top, bottom, [, , , height]] = side;
   return Math.round(((height - bottom) / (bottom - top) / (set[view]?.scale ?? 1)) * 1e3) / 10;

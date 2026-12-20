@@ -7,10 +7,15 @@ import type { PublicModel } from "../packages/schema/src/public.ts";
 import { exportedListing, exportedModels } from "./drawing-catalogue.ts";
 import { cardPages, gotoReady, laterCardsIn, oneColumn } from "./ready.ts";
 
+const noSide = (slug: string) => BODY_CENTRES[DRAWINGS[slug] ?? ""]?.side === null;
 const CENTRES = Object.fromEntries(
   Object.entries(DRAWINGS).map(([slug, code]) => [
     slug,
-    Object.fromEntries(Object.entries(BODY_CENTRES[code] ?? {}).map(([view, [x, width]]) => [view, x / width])),
+    Object.fromEntries(
+      Object.entries(BODY_CENTRES[code] ?? {}).flatMap(([view, centre]) =>
+        centre ? [[view, centre[0] / centre[1]]] : [],
+      ),
+    ),
   ]),
 );
 
@@ -135,7 +140,7 @@ test(
           const found = await page.evaluate(lines, { centres: CENTRES, sizes });
           const bags = new Set(found.map((line) => line.slug));
           for (const slug of bags) shown[media].add(slug);
-          expect(found).toHaveLength(bags.size * 3);
+          expect(found).toHaveLength([...bags].reduce((total, slug) => total + (noSide(slug) ? 2 : 3), 0));
           check(found, `${path} ${media}`, sizes);
         }
         await page.emulateMedia({ media: "screen" });
@@ -156,7 +161,7 @@ test(
       for (const [back, views] of states) {
         if (back !== null) await page.getByRole("checkbox", { name: /Back & ¾ views/ }).setChecked(back);
         const found = await page.evaluate(lines, { centres: CENTRES, sizes: SIZES });
-        expect(found.map((line) => line.view)).toEqual(views);
+        expect(found.map((line) => line.view)).toEqual(noSide(slug) ? ["front", "back"] : views);
         check(found, "bag page", SIZES);
       }
     }

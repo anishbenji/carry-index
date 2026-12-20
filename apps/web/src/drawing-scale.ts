@@ -196,14 +196,15 @@ export interface BagLayout {
 export function bagLayout(set: DrawingSet | undefined, dims: boolean): BagLayout {
   const width = (drawing: Drawing | undefined, height: number) => (drawing ? viewSize(drawing, height).width : 0);
   let height = BAG_DRAWING_HEIGHT;
-  if (!set || width(set.front, height) + width(set.side, height) <= PAIR_ROOM) {
+  if (!set || (set.side && width(set.front, height) + width(set.side, height) <= PAIR_ROOM)) {
     const back = set?.back;
     const isoHeight = back && dims ? Math.round(viewSize(back, height).height * (1 - (back.drop ?? 0))) + 28 : height;
     return { wide: false, height, isoHeight };
   }
   while (
     height > 1 &&
-    (width(set.front, height) > FRONT_ROOM || width(set.side, height) + width(set.back, height) > SIDE_BACK_ROOM)
+    (width(set.front, height) > FRONT_ROOM ||
+      width(set.side, height) + width(set.back, height) > (set.side ? SIDE_BACK_ROOM : FRONT_ROOM))
   )
     height--;
   let isoHeight = 1;

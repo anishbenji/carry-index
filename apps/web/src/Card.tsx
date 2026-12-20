@@ -307,7 +307,7 @@ export function largestView(drawing: DrawingSet): "front" | "side" {
     const { width, height } = viewSize(view, bagLayout(drawing, true).height);
     return width * height;
   };
-  return area(drawing.side) > area(drawing.front) ? "side" : "front";
+  return drawing.side && area(drawing.side) > area(drawing.front) ? "side" : "front";
 }
 
 /**
@@ -529,7 +529,7 @@ function DrawingPanel(props: {
     hangRoom(layout.wide ? [drawing.front] : [drawing.front, drawing.side], heightPx, 0);
   const backRoom = (drawing: DrawingSet) =>
     hangRoom(layout.wide ? [drawing.side, drawing.back] : [drawing.back], heightPx, 10);
-  const backView = (drawing: DrawingSet, back: Drawing) => (
+  const backView = (drawing: () => DrawingSet, back: () => Drawing) => (
     <div class="vw">
       <div class="im">
         <DimRule
@@ -538,18 +538,18 @@ function DrawingPanel(props: {
           dim="height"
           kind="dh"
           strutPx={heightPx}
-          cls={shiftClass(bodyFoot(props.model.slug, drawing, "back"))}
+          cls={shiftClass(bodyFoot(props.model.slug, drawing(), "back"))}
         />
         <View
-          drawing={back}
-          cls={shiftClass(dropPercent(back))}
+          drawing={back()}
+          cls={shiftClass(dropPercent(back()))}
           caption="Back"
           heightPx={heightPx}
           alt={`Line-art sketch of the ${props.model.name}, back view`}
         />
       </div>
-      <HangRoom px={backRoom(drawing)} />
-      <DimRule builds={props.builds} multi={props.multi} dim="width" kind="dw" line={line("back", back)} />
+      <HangRoom px={backRoom(drawing())} />
+      <DimRule builds={props.builds} multi={props.multi} dim="width" kind="dw" line={line("back", back())} />
       <span class="vlab" aria-hidden="true">
         Back
       </span>
@@ -597,32 +597,36 @@ function DrawingPanel(props: {
                   Front
                 </span>
               </div>
-              <div class="vw">
-                <View
-                  drawing={drawing().side}
-                  cls={shiftClass(dropPercent(drawing().side))}
-                  caption="Side"
-                  heightPx={heightPx}
-                  alt={bag ? `Line-art sketch of the ${props.model.name}, side view` : ""}
-                  eager={eager(drawing(), "side")}
-                />
-                <HangRoom px={layout.wide ? backRoom(drawing()) : frontRoom(drawing())} />
-                <DimRule
-                  builds={props.builds}
-                  multi={props.multi}
-                  dim="depth"
-                  kind="dw"
-                  line={line("side", drawing().side)}
-                />
-                <span class="vlab" aria-hidden="true">
-                  Side
-                </span>
-              </div>
-              <Show when={layout.wide && drawing().back}>{(back) => backView(drawing(), back())}</Show>
+              <Show when={drawing().side}>
+                {(side) => (
+                  <div class="vw">
+                    <View
+                      drawing={side()}
+                      cls={shiftClass(dropPercent(side()))}
+                      caption="Side"
+                      heightPx={heightPx}
+                      alt={bag ? `Line-art sketch of the ${props.model.name}, side view` : ""}
+                      eager={eager(drawing(), "side")}
+                    />
+                    <HangRoom px={layout.wide ? backRoom(drawing()) : frontRoom(drawing())} />
+                    <DimRule
+                      builds={props.builds}
+                      multi={props.multi}
+                      dim="depth"
+                      kind="dw"
+                      line={line("side", side())}
+                    />
+                    <span class="vlab" aria-hidden="true">
+                      Side
+                    </span>
+                  </div>
+                )}
+              </Show>
+              <Show when={layout.wide && drawing().back}>{(back) => backView(drawing, back)}</Show>
             </div>
             <Show when={second(drawing())}>
               <div class="dviews v-bi">
-                <Show when={!layout.wide && drawing().back}>{(back) => backView(drawing(), back())}</Show>
+                <Show when={!layout.wide && drawing().back}>{(back) => backView(drawing, back)}</Show>
                 <div class="vw">
                   <View
                     drawing={drawing().iso as Drawing}
@@ -1247,7 +1251,7 @@ function ListingDrawingPanel(props: {
                   {([key, drawing]) => (
                     <div class={`vw view-${key}`}>
                       <div class="im">
-                        <Show when={key === "front" || key === "back"}>
+                        <Show when={key === "front" || (key === "back" && (props.drawing?.side || pair.length === 1))}>
                           <DimRule
                             builds={props.builds}
                             multi={props.multi}

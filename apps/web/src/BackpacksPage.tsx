@@ -102,8 +102,9 @@ export function BackpacksPage(props: {
   const scaleNote = (page: number[], interactive = false) => {
     const shared = sharedScale(page);
     if (!shared && !interactive) return null;
-    const text =
-      "The front and side drawings share one height scale across all cards; read the dimension labels for width and depth.";
+    const text = models.some(({ slug }) => props.drawings[slug] && !props.drawings[slug]?.side)
+      ? "The front drawings share one height scale across all cards. Each card lists height, width and depth."
+      : "The front and side drawings share one height scale across all cards; read the dimension labels for width and depth.";
     return (
       <p
         hidden={!shared}

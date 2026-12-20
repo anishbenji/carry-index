@@ -73,6 +73,18 @@ describe("backpack listing", () => {
     dispose();
   });
 
+  it("points readers to the size figures when a card has no side drawing", () => {
+    const drawings = { mixed: { front, back: front, iso: front }, other: { front, side } };
+    const dispose = render(() => <BackpacksPage models={models} drawings={drawings} />, document.body);
+    expect(document.querySelector("#packsH + p")?.textContent).toContain("Each card lists height, width and depth.");
+    expect([...document.querySelectorAll("#bag-mixed .draw .vw")].map((el) => el.className)).toEqual([
+      "vw view-front",
+      "vw view-back",
+      "vw view-iso",
+    ]);
+    dispose();
+  });
+
   it("offers sorts for comparable prices and different fabric labels", () => {
     const mount = (bags: PublicModel[]) => {
       const dispose = render(() => <BackpacksPage models={bags} drawings={{}} />, document.body);

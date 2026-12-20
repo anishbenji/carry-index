@@ -1383,6 +1383,29 @@ describe("review round 5", () => {
     }
   });
 
+  it("shows front and back without a side slot and keeps the ¾ switch and depth figure", () => {
+    const model = CATALOGUE.models[0];
+    if (!model) throw new Error("fixture has no model");
+    const drawing = {
+      front: DRAWING.front,
+      back: { ...DRAWING.front, src: "/back.svg" },
+      iso: { ...DRAWING.front, src: "/iso.svg" },
+    };
+    const bag = mount(() => <BagPage model={model} drawing={drawing} {...FROM_CATALOGUE} />);
+    try {
+      expect([...bag.root.querySelectorAll(".draw .vw img")].map((img) => img.getAttribute("src"))).toEqual([
+        DRAWING.front.src,
+        "/back.svg",
+        "/iso.svg",
+      ]);
+      expect(bag.root.querySelector(".v-fs img")?.getAttribute("fetchpriority")).toBe("high");
+      expect(bag.root.querySelector(".vsw")?.textContent).toContain("¾ view");
+      expect(bag.root.querySelector(".card-info")?.textContent).toContain("46 cm × 28 cm × 13 cm");
+    } finally {
+      bag.done();
+    }
+  });
+
   it("leaves the bag page's back and ¾ views to load when their switch shows them", () => {
     const model = CATALOGUE.models[0];
     if (!model) throw new Error("fixture has no model");
