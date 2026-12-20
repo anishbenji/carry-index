@@ -3292,3 +3292,24 @@ moment-everything-sling-4l-options:
   publisher: Moment
   archived: null
   last_ok: '2026-12-20'
+matador-edx-ultra-shop-2025:
+  url: https://web.archive.org/web/20251005131052/https://www.matadorequipment.com/products/matador-x-carryology-edx-ultra-backpack
+  kind: maker-page
+  publisher: Matador
+  title: Matador® x Carryology EDX Ultra™ Backpack
+  archived: null
+  last_ok: '2026-12-21'
+matador-edx-shop-2023:
+  url: https://web.archive.org/web/20230701190039/https://matadorup.com/products/edx-backpack
+  kind: maker-page
+  publisher: Matador
+  title: Matador® x Carryology EDX™ Backpack
+  archived: null
+  last_ok: '2026-12-21'
+matador-edx-lite-shop-2025:
+  url: https://web.archive.org/web/20251005125300/https://www.matadorequipment.com/products/matador-x-carryology-edx-lite
+  kind: maker-page
+  publisher: Matador
+  title: Matador® x Carryology EDX™ Lite Backpack
+  archived: null
+  last_ok: '2026-12-21'

@@ -5,6 +5,8 @@
 ### Changed
 
 - The Matador × Carryology EDX Lite now names its second fabric, 70D Robic, beside its X-Pac VX07, and the Scarters Terminal Backpack T2 names its Mindful Microfibre beside its Everlast Nylon.
+- The three Matador × Carryology EDX versions (ULTRA, the first EDX and the EDX Lite) are marked as no longer made, with a link to Matador's archived page in place of a price and a shop link.
+- The Matador × Pack Hacker ReFraction Pro is recorded as a limited edition.
 
 ### Fixed
 
