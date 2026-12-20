@@ -1079,7 +1079,7 @@ features:
 claims:
 - id: cicada-pro-7
   kind: pro
-  text: Very light to carry.
+  text: Light to carry at 800 g.
   voice: reviewers
   support: one review and one owner review
   scope: material
@@ -1153,6 +1153,8 @@ claims:
   sources:
   - ula-ultra-cicada-ewp
   observed_on:
+  - ultra-cicada-ewp
+  applies_to:
   - ultra-cicada-ewp
   status: approved
   source_notes:
