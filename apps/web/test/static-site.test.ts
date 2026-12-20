@@ -926,16 +926,33 @@ describe("staticSite", () => {
     const parse = (file: string) => new new Window().DOMParser().parseFromString(sources.get(file) ?? "", "text/html");
     const graflyte = parse("fabrics/graflyte.html").querySelector("h2#fabric-bags");
     expect(graflyte?.textContent).toBe("Bags in Graflyte");
+    const { models } = realCatalogue();
+    const inFabric = (fabric: RegExp) =>
+      models.filter((m) => m.builds.some((b) => b.shellFabrics.some((f) => fabric.test(f.style))));
+    const brands = (bags: PublicModel[]) =>
+      [...new Set(bags.flatMap((m) => (m.collab ? [m.brand, m.collab] : [m.brand])))].sort((a, b) =>
+        a < b ? -1 : a > b ? 1 : 0,
+      );
+    const graflyteBags = inFabric(/\bGraflyte\b/i);
+    expect(graflyteBags.length).toBeGreaterThan(0);
     expect(
       [...(graflyte?.nextElementSibling?.querySelectorAll("li") ?? [])].map((li) => [
         li.textContent,
         [...li.querySelectorAll("a")].map((a) => a.getAttribute("href")),
       ]),
-    ).toEqual([["Db Journey: Weigh Lighter Hugger 30L", ["/bags/db-weigh-lighter-hugger-30l"]]]);
-    const ultra = parse("fabrics/ultra.html").querySelector("h2#fabric-bags + p");
-    expect(ultra?.textContent).toBe(
-      "Able Carry, Aer, Carryology, Ctactical, Evergoods, Matador, Tortuga and ULA Equipment make bags in ULTRA. See every bag in ULTRA.",
+    ).toEqual(
+      brands(graflyteBags).map((brand) => {
+        const bags = graflyteBags
+          .filter((m) => m.brand === brand || m.collab === brand)
+          .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+        return [`${brand}: ${bags.map((m) => m.name).join(", ")}`, bags.map((m) => `/bags/${m.slug}`)];
+      }),
     );
+    const ultra = parse("fabrics/ultra.html").querySelector("h2#fabric-bags + p");
+    const makers = brands(inFabric(/^ULTRA\b/i));
+    expect(makers.length).toBeGreaterThan(1);
+    const names = new Intl.ListFormat("en-GB").format(makers);
+    expect(ultra?.textContent).toBe(`${names} make bags in ULTRA. See every bag in ULTRA.`);
     expect([...(ultra?.querySelectorAll("a") ?? [])].map((link) => link.getAttribute("href"))).toEqual([
       "/bags?fabric=ultra",
     ]);
