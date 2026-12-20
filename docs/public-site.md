@@ -686,12 +686,27 @@ The shared sheet comes in two forms: the rules only some fabric notes use (the a
 sit in one block marked `@supports (--note-extras: 1)` in `src/notes.css`, and `build/site.ts` strips that block
 (`withoutNoteExtras`) from the sheet of every page that uses none of them (`needsNoteExtras`): the fabric notes hub,
 about, sources and 404 pages, and the bag and listing sheets, so the hub stays under its 14 kB budget.
-Every bag page with drawings or photos carries the same fixed alignment rules (`bagAlignCss`) and photo rules
-(`photoRules`) after the bag sheet; a bag without drawings or photos gets none. Bag stylesheets therefore differ only by
-whether the bag has drawings or photos and by its photos' version-pane count, so `style-src` holds a small, fixed number
-of bag-sheet hashes (3 for the 18 live bags) rather than one per bag. Cloudflare drops a header line over 2,000
-characters and each hash takes 54; the deploy gate's `headers-over-limit` check still fails a build whose line does not
-fit (ADR-0018 amendment).
+Bag pages share the rules for unscaled panels, solo drawings, missing drawings and unverified figures. Only wide
+layouts, photo galleries and multiple versions need the larger optional blocks. Drawings or photos add the fixed
+alignment rules. A gallery adds crop and pane rules. Multi-version bags use the largest version count for their switch type
+(up to 20) for both switches and photo panes. Switches that cover references and those that only cover the card
+have separate maxima. Each extra selector requires a checked radio absent from that page.
+A switch also covers references outside the card when a source belongs to only some versions.
+
+The ceiling for the current bag templates is 37 distinct sheets. Without photos there are three cases (no drawing,
+ordinary drawing, wide drawing). With photos there are two widths and either two single-version gallery cases
+(with or without overflow) or six multi-version cases (empty panes or none, times no overflow, uniform overflow
+or overflow varying by version). Multi-version sheets also vary by whether references switch. That gives
+`3 + 2 × 2 + 2 × (3 + 2 × 6)`. With eleven other sheets and four scripts, 17 bag sheets fit. An 18th, for example
+from combining wide galleries with scoped references and new overflow cases, brings the line to 2,029 characters.
+Each additional hash costs 54 characters. `bun run size` reports the line length and hash counts. The deploy gate
+refuses lines over 2,000 characters.
+
+Before reaching that limit, separate the policy for `/bags/*`. [Cloudflare’s header rules](https://developers.cloudflare.com/workers/static-assets/headers/)
+apply `/*` first in byte order, so the narrower rule can detach the inherited policy with `! Content-Security-Policy`
+and then set its replacement. Simply adding another policy requires both to pass. That change needs deploy-gate
+validation of the replacement and coverage for the 404 served on unknown bag paths. A separate policy also has a
+finite capacity, so check its count before adding more gallery cases.
 `build/site.ts` fails the build if any page has an inline style or script whose hash is not in that set, if the set
 holds a hash no page uses, or if a page on a smaller sheet (shared, then bag) has every class, attribute and id of a
 selector in a rule only a larger sheet has (it would lose that rule; the check found `.table-wrap`'s overflow rule,
