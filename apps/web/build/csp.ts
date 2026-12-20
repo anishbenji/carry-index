@@ -4,10 +4,10 @@ import { createHash } from "node:crypto";
  * The build-time Content Security Policy (spike PR 8, `docs/spike/static-csp.md` on its branch): every inline
  * `<script>` and `<style>` of the built pages is hashed, and the policy allows inline code by those hashes only, so
  * it never needs `'unsafe-inline'`. One hash set covers the whole site, so `_headers` needs one rule; multi-version bags share
- * the maximum for their switch type for both cards and galleries. With 11 other sheets and four scripts the 18th bag
- * sheet breaks the line limit. Wide galleries, empty panes, overflow and scoped sources can combine to give
- * up to 37 bag sheets (docs/public-site.md). Watch bun run size and split /bags/* into its own policy before
- * the limit, accounting for the shared 404 and the deploy gate.
+ * the maximum for their switch type for both cards and galleries. Each distinct bag sheet adds a hash, and wide
+ * galleries, empty panes, overflow and scoped sources can combine into more bag sheets than the line limit allows
+ * (counts in docs/public-site.md). Watch bun run size and split /bags/* into its own policy before the limit,
+ * accounting for the shared 404 and the deploy gate.
  */
 
 const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
