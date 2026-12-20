@@ -4,4 +4,4 @@
 
 ### Fixed
 
-- The Tortuga Superlite Daily now shows Tortuga's own size in centimetres (45 × 27 × 17 cm), and the Aer City Pack 2 X-Pac shows Aer's own weight in pounds (2.28 lb).
+- The Aer City Pack 2 X-Pac now shows Aer's own weight in pounds (2.28 lb).

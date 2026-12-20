@@ -171,9 +171,9 @@ variants:
   volume_l: 20
   weight_g: 680
   dims_cm:
-    h: 45
-    w: 27
-    d: 17
+    h: 45.7
+    w: 26.7
+    d: 17.8
   as_written:
     volume: 20L
     weight: 1.5 lbs (0.7 kg)
@@ -277,10 +277,10 @@ variants:
     dims:
       metric:
         cm:
-        - 45
-        - 27
-        - 17
-        from: maker
+        - 45.7
+        - 26.7
+        - 17.8
+        from: converted
       imperial:
         in:
         - 18
