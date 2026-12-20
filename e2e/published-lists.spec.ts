@@ -88,6 +88,9 @@ for (const path of LISTS) {
         await laterCardsIn(page);
         expect(await ids(full(page))).toEqual(order);
       }
+      const fit = full(page).last().locator(".af");
+      await fit.scrollIntoViewIfNeeded();
+      await expect(fit).toContainText("Carry-on weight");
       const files = asked.flatMap((asset) => /^\/assets\/later-(index|data)-[0-9a-f]+\.json$/.exec(asset)?.[1] ?? []);
       expect(files.sort()).toEqual(["data", "index"]);
       expect(problems).toEqual([]);
