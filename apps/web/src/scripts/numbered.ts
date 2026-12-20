@@ -2,8 +2,6 @@ import type { CardNode } from "../../../../packages/deploy/src/card-tree.ts";
 import { checkCard } from "../../../../packages/deploy/src/card-tree.ts";
 import { CARDS_IN_HTML, MAX_ON_PAGE } from "../routes.ts";
 import { buildCards } from "./card-tree.ts";
-import { applyUnits } from "./controls-dom.ts";
-import { parseUnits } from "./prefs.ts";
 
 export function numberedPages(doc: Document, list: HTMLElement) {
   const nav = doc.querySelector<HTMLElement>("[data-pages]");
@@ -92,7 +90,8 @@ export function numberedPages(doc: Document, list: HTMLElement) {
         if (at !== card) list.insertBefore(card, at);
       });
       other.remove();
-      applyUnits(doc, parseUnits(doc.documentElement.dataset.units));
+      // The controls apply the active units to any newly shown or restored cards and re-measure scroll boxes.
+      doc.dispatchEvent(new view.Event("contentvisibilityautostatechange"));
       links.forEach((link, i) => {
         link.hidden = i >= pages || pages === 1;
         link.href = address(i + 1) + query;
@@ -113,7 +112,6 @@ export function numberedPages(doc: Document, list: HTMLElement) {
         heading.scrollIntoView();
       }
       pager.wanted = { ...reset(), n };
-      doc.dispatchEvent(new view.Event("contentvisibilityautostatechange"));
       return (
         (pages > 1 ? ` · Page ${n} of ${pages}` : "") + (cleared ? " · Filters cleared to show this backpack." : "")
       );
