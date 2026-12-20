@@ -1,39 +1,75 @@
 import AxeBuilder from "@axe-core/playwright";
+import type { Locator } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { exportedModels } from "./drawing-catalogue.ts";
 import { watch } from "./ready.ts";
 
 const shared = "/slings?type=sling&style=sacoche&sort=weight-desc#type=crossbody";
 const normalized = "/slings?type=crossbody&style=sacoche&sort=weight-desc";
 
+const bags = exportedModels().filter((m) => m.category === "sling" || m.category === "crossbody");
+const slings = bags.filter((m) => m.category === "sling");
+const crossbodies = bags.filter((m) => m.category === "crossbody");
+const sacoches = crossbodies.filter((m) => m.subStyles?.includes("sacoche"));
+const weights = (model: (typeof bags)[number]) => model.builds.map((b) => b.weightGrams);
+const allWeights = bags.flatMap(weights);
+const cardsVisible = ".cards .card:visible";
+
+async function expectModels(items: Locator, models: typeof bags, attribute = "data-model") {
+  expect(models.length).toBeGreaterThan(0);
+  await expect(items).toHaveCount(models.length);
+  expect(
+    await items.evaluateAll(
+      (nodes, attr) => nodes.map((n) => n.getAttribute(attr) ?? "").sort((a, b) => a.localeCompare(b)),
+      attribute,
+    ),
+  ).toEqual(models.map((m) => m.slug).sort((a, b) => a.localeCompare(b)));
+}
+
 test("Type applies the whole shared selection, including on reload and Back", async ({ page }) => {
   const errors = await watch(page);
   await page.goto(shared);
   await expect(page).toHaveURL(normalized);
-  const cards = page.locator(".cards .card:visible");
-  await expect(cards).toHaveCount(1);
-  await expect(cards).toHaveAttribute("data-weight-g", "227");
-  await expect(page.locator("[data-count]")).toContainText("1 of 7 bags");
-  await expect(page.locator(".chart .dot.dimmed")).toHaveCount(7);
-  await expect(page.locator("#table tr[data-model]:visible")).toHaveCount(1);
+  const cards = page.locator(cardsVisible);
+  await expectModels(cards, sacoches);
+  for (const model of sacoches) {
+    await expect(page.locator(`${cardsVisible}[data-model="${model.slug}"]`)).toHaveAttribute(
+      "data-weight-g",
+      String(Math.min(...weights(model))),
+    );
+  }
+  await expect(page.locator("[data-count]")).toContainText(`${sacoches.length} of ${bags.length} bags`);
+  // Versions at the same volume and weight share one mark within a bag.
+  const dots = bags.flatMap((model) => {
+    const points = new Set(model.builds.map((b) => `${b.capacityLitres}/${b.weightGrams}`));
+    return Array.from(points, () => model);
+  });
+  await expectModels(page.locator(".chart .dot"), dots, "data-m");
+  await expectModels(
+    page.locator(".chart .dot.dimmed"),
+    dots.filter((m) => !sacoches.includes(m)),
+    "data-m",
+  );
+  await expectModels(page.locator("#table tr[data-model]:visible"), sacoches);
   await expect(page.locator("#table table")).toHaveAttribute("data-mark-filtered", "");
   await page.locator("#table").scrollIntoViewIfNeeded();
   await expect(page.locator("#table [data-controls=listing][data-ready]").first()).toBeVisible();
   await expect(page.locator("#table tr[data-model]:visible .mk")).toHaveCount(0);
   await page.reload();
-  await expect(cards).toHaveCount(1);
+  await expectModels(cards, sacoches);
   await page.getByRole("link", { name: "Show all", exact: true }).click();
-  await expect(cards).toHaveCount(7);
+  await expectModels(cards, bags);
   await page.goBack();
   await expect(page).toHaveURL(normalized);
-  await expect(cards).toHaveCount(1);
+  await expectModels(cards, sacoches);
   expect(errors).toEqual([]);
 });
 
 test("direct Type links, keyboard reset and ordinary anchors", async ({ page }) => {
   await page.goto("/slings?type=sling#packs");
-  await expect(page.locator(".cards .card:visible")).toHaveCount(6);
+  await expectModels(page.locator(cardsVisible), slings);
   await expect(page).toHaveURL("/slings?type=sling#packs");
-  await expect(page.locator("[data-count]")).toHaveText("6 of 7 bags");
+  await expect(page.locator("[data-count]")).toHaveText(`${slings.length} of ${bags.length} bags`);
   await expect(page.locator("#packs")).toBeInViewport();
   expect(await page.locator("#packs").evaluate((el) => Math.abs(el.getBoundingClientRect().top))).toBeLessThanOrEqual(
     1,
@@ -42,11 +78,11 @@ test("direct Type links, keyboard reset and ordinary anchors", async ({ page }) 
   const type = page.getByLabel("Type", { exact: true });
   await expect(type).toHaveValue("sling");
   await type.press("a");
-  await expect(page.locator(".cards .card:visible")).toHaveCount(7);
+  await expectModels(page.locator(cardsVisible), bags);
   await expect(page).toHaveURL("/slings#packs");
   await type.selectOption("crossbody");
   await expect(page).toHaveURL("/slings?type=crossbody#packs");
-  await expect(page.locator(".cards .card:visible")).toHaveCount(1);
+  await expectModels(page.locator(cardsVisible), crossbodies);
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
     .analyze();
@@ -56,9 +92,18 @@ test("direct Type links, keyboard reset and ordinary anchors", async ({ page }) 
 test("sort alone waits for Apply and the two six-litre labels stay separate", async ({ page }) => {
   await page.goto("/slings?sort=weight-desc");
   const first = page.locator(".card").first();
-  await expect(first).toHaveAttribute("data-weight-g", "227");
+  expect(Math.min(...allWeights)).toBeLessThan(Math.max(...allWeights));
+  await expect(first).toHaveAttribute("data-weight-g", String(Math.min(...allWeights)));
   await page.getByRole("button", { name: "Apply shared filters and sort" }).click();
-  await expect(first).toHaveAttribute("data-weight-g", "550");
+  // Descending order uses the heavy end of the range, while data-weight-g always holds the light end.
+  await expect
+    .poll(() => first.evaluate((el) => el.getAttribute("data-weight-max") ?? el.getAttribute("data-weight-g")))
+    .toBe(String(Math.max(...allWeights)));
+  const firstSlug = await first.getAttribute("data-model");
+  const heaviest = bags.find((m) => m.slug === firstSlug);
+  if (!heaviest) throw new Error(`Unknown first bag: ${firstSlug}`);
+  expect(Math.max(...weights(heaviest))).toBe(Math.max(...allWeights));
+  await expect(first).toHaveAttribute("data-weight-g", String(Math.min(...weights(heaviest))));
   await page.emulateMedia({ forcedColors: "active" });
   const labels = page.locator('.chart .lbl:is([data-m="aer-day-sling-4-max"],[data-m="rework-toshi-sling-6l-v2"])');
   await expect(labels).toHaveCount(2);
@@ -85,24 +130,35 @@ test("both aliases carry the query through a temporary redirect", async ({ page,
 
 test.describe("without scripts", () => {
   test.use({ javaScriptEnabled: false });
-  test("all seven cards and the comparison remain available", async ({ page }) => {
+  test("all cards and the comparison remain available", async ({ page }) => {
     await page.goto(shared);
-    await expect(page.locator(".cards .card:visible")).toHaveCount(7);
-    await expect(page.locator("#table tr[data-model]:visible")).toHaveCount(7);
+    await expectModels(page.locator(cardsVisible), bags);
+    await expectModels(page.locator("#table tr[data-model]:visible"), bags);
     await expect(page.locator("[data-facets]")).toBeHidden();
   });
 });
 
-test("each card paints its four views with rulers and a reachable final view", async ({ page }) => {
+test("each card paints its listing views with rulers and a reachable final view", async ({ page }) => {
   await page.goto("/slings");
   const strips = page.locator(".drawing-strip");
-  await expect(strips).toHaveCount(7);
-  for (const strip of await strips.all()) {
+  await expectModels(page.locator(cardsVisible), bags);
+  const drawn = bags
+    .map((model) => ({
+      model,
+      views: model.drawings.filter((d) => ["front", "side", "back", "three-quarter"].includes(d.view)),
+    }))
+    .filter((b) => b.views.length);
+  expect(drawn.some((b) => b.views.some((d) => d.view === "front" || d.view === "back"))).toBe(true);
+  await expect(strips).toHaveCount(drawn.length);
+  for (const { model, views: expected } of drawn) {
+    const strip = page.locator(`.card[data-model="${model.slug}"] .drawing-strip`);
+
     await strip.scrollIntoViewIfNeeded();
-    await expect(strip.locator(".dh:visible").first()).toBeVisible();
-    await expect(strip.locator(".dw")).toHaveCount(3);
+    if (expected.some((d) => d.view === "front" || d.view === "back"))
+      await expect(strip.locator(".dh:visible").first()).toBeVisible();
+    await expect(strip.locator(".dw")).toHaveCount(expected.filter((d) => d.view !== "three-quarter").length);
     const views = strip.locator("img");
-    await expect(views).toHaveCount(4);
+    await expect(views).toHaveCount(expected.length);
     for (const image of await views.all()) {
       await image.scrollIntoViewIfNeeded();
       await image.evaluate(async (el) => {
@@ -146,7 +202,7 @@ for (const { width, hash } of [320, 390, 1280].flatMap((width) =>
       return el.getBoundingClientRect().top;
     });
     gate.resolve();
-    await expect(page.locator(".cards .card:visible")).toHaveCount(6);
+    await expectModels(page.locator(cardsVisible), slings);
     await expect(page).toHaveURL(`/slings?type=sling${hash}`);
     const after = await section.evaluate(async (el) => {
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));

@@ -1598,9 +1598,20 @@ describe("staticSite", () => {
     ]);
     const slings = sources.get("slings.html") ?? "";
     expect(slings).toContain('<link rel="canonical" href="https://carryjournal.com/slings">');
-    expect(slings).toContain(`<style>${readFileSync(join(dir, "slings.css"), "utf8")}</style>`);
-    expect(slings).toContain(".chart .s6{");
-    expect(slings).not.toContain(".chart .s7{");
+    const css = readFileSync(join(dir, "slings.css"), "utf8");
+    expect(slings).toContain(`<style>${css}</style>`);
+    const chart = new new Window().DOMParser().parseFromString(slings, "text/html").querySelector("svg.chart");
+    expect(chart).toBeTruthy();
+    const slots = [...(chart?.querySelectorAll("g") ?? [])].flatMap((g) =>
+      [...g.classList].filter((c) => /^s\d+$/.test(c)),
+    );
+    expect(slots.length).toBeGreaterThan(0);
+    expect(new Set([...css.matchAll(/\.chart\s+\.(s\d+)\s*\{/g)].map((m) => m[1]))).toEqual(new Set(slots));
+    const slingBags = models.filter((m) => m.category === "sling" || m.category === "crossbody");
+    expect(slingBags.length).toBeGreaterThan(0);
+    expect(new Set([...(chart?.querySelectorAll(".dot") ?? [])].map((d) => d.getAttribute("data-m")))).toEqual(
+      new Set(slingBags.map((m) => m.slug)),
+    );
     expect(sources.get("sitemap.xml")?.match(/<loc>https:\/\/carryjournal\.com\/slings<\/loc>/g)).toHaveLength(1);
     expect(sources.get("_redirects")).toContain(
       "/crossbodies /slings#type=crossbody 302\n/crossbodies/ /slings#type=crossbody 302",
