@@ -168,7 +168,7 @@ export function BackpacksPage(props: {
             </h2>
             {scaleNote(groups.slice(CARDS_IN_HTML))}
             {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role when list-style is none. */}
-            <ol class="cards" role="list" start={CARDS_IN_HTML + 1}>
+            <ol class="cards" role="list" start={CARDS_IN_HTML + 1} data-facet-list="backpacks">
               <For each={models.slice(CARDS_IN_HTML)}>{card}</For>
             </ol>
             <h2 class="display">

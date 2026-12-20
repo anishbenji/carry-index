@@ -31,19 +31,20 @@ export function directoryValue(row: Row, mask: boolean[], state: State | undefin
   const matches = selection(row, mask, state);
   const all = matches ?? row.figures;
   if (!all) return fallback;
-  const spread = (selector: string, key: 1 | 2 | 5, unit: string, format: (v: Figures) => string) => {
+  for (const [selector, key, labelKey, unit] of [
+    [".litres", 2, 2, "L"],
+    [".u-m", 1, 7, "g"],
+    [".u-i", 5, 6, "lb"],
+  ] as const) {
     const span = row.el.querySelector(selector);
-    if (!span) return;
+    if (!span) continue;
     // Equal pounds may have different printed precision. modelSummary keeps the first label at each end.
     const low = all.reduce((a, b) => (Number(b[key]) < Number(a[key]) ? b : a));
     const high = all.reduce((a, b) => (Number(b[key]) > Number(a[key]) ? b : a));
-    const start = format(low);
-    const end = format(high);
+    const start = String(low[labelKey] ?? "");
+    const end = String(high[labelKey] ?? "");
     span.textContent = `${start === end ? start : `${start}–${end}`} ${unit}`;
-  };
-  spread(".litres", 2, "L", (v) => String(v[2]));
-  spread(".u-m", 1, "g", (v) => v[7] ?? "");
-  spread(".u-i", 5, "lb", (v) => v[6] ?? "");
+  }
   return selectedValue(matches?.[0], state?.o, fallback);
 }
 

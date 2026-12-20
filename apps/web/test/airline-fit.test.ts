@@ -1,24 +1,53 @@
 import { createHash } from "node:crypto";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { expect, it } from "vitest";
+import { fitAssets } from "../build/fit.ts";
 import airlines, { compare } from "../src/scripts/airlines.ts";
 import { add, checkedDate } from "../src/scripts/fit.ts";
-import { digestAsset } from "../src/scripts/verified-asset.ts";
 
-it("derives full hex and short base64url asset paths from one SHA-256 base64 digest", () => {
-  // Include bytes whose base64 prefix contains both '+' (0xfb) and '/' (0xff) to verify base64url translation.
-  const raw = Buffer.concat([
-    Buffer.from([0xfb, 0xff, 0xfe]),
-    createHash("sha256").update("sample").digest().subarray(3),
-  ]);
-  const b64 = raw.toString("base64");
-  expect(digestAsset("summary", "json", b64, true)).toEqual({
-    url: `/assets/summary-${raw.toString("hex")}.json`,
-    integrity: `sha256-${b64}`,
-  });
-  expect(digestAsset("viewer", "css", b64)).toEqual({
-    url: `/assets/viewer-${raw.toString("base64url").slice(0, 8)}.css`,
-    integrity: `sha256-${b64}`,
-  });
+it("builds pinned summary and rules descriptors whose hex paths and SRI digests match emitted bytes", () => {
+  const base = mkdtempSync(join(tmpdir(), "cj-fit-assets-"));
+  try {
+    const exportPath = join(base, "site.catalogue.json");
+    const fitDir = `${exportPath}.fit`;
+    mkdirSync(fitDir);
+    const writeRaw = (kind: string, payload: unknown) => {
+      const raw = JSON.stringify(payload);
+      const hex = createHash("sha256").update(raw).digest("hex");
+      writeFileSync(join(fitDir, `${kind}-${hex}.json`), raw);
+    };
+    writeRaw("summary", { sample: [] });
+    writeRaw("rules", { bags: { sample: [] }, rows: [] });
+    const { files, summary } = fitAssets(exportPath, { summary: ".s{}", rules: ".r{}" });
+    expect(Object.keys(summary).sort((a, b) => a.localeCompare(b))).toEqual(["integrity", "url"]);
+    const summaryText = files.get(summary.url.slice(1));
+    expect(summaryText).toBeDefined();
+    const summaryHash = createHash("sha256")
+      .update(summaryText as string)
+      .digest();
+    expect(summary).toEqual({
+      url: `/assets/summary-${summaryHash.toString("hex")}.json`,
+      integrity: `sha256-${summaryHash.toString("base64")}`,
+    });
+    const parsedSummary = JSON.parse(summaryText as string) as {
+      rules: { url: string; integrity: string };
+      css: string;
+    };
+    expect(parsedSummary.css).toBe(".s{}");
+    const rulesText = files.get(parsedSummary.rules.url.slice(1));
+    expect(rulesText).toBeDefined();
+    const rulesHash = createHash("sha256")
+      .update(rulesText as string)
+      .digest();
+    expect(parsedSummary.rules).toEqual({
+      url: `/assets/rules-${rulesHash.toString("hex")}.json`,
+      integrity: `sha256-${rulesHash.toString("base64")}`,
+    });
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
 });
 
 it("scores independent totals inclusively and chooses the largest signed gap in a tie", () => {
