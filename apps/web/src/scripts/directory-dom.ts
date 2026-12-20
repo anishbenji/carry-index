@@ -127,7 +127,7 @@ export function initDirectory(doc: Document): void {
   const rows = [...list.querySelectorAll<HTMLElement>("[data-model]")].map(rowOf);
   // False while `rows` lacks the later bags: nothing can be counted until then.
   let counted = !LARGE || !later;
-  const countIn = (list: readonly (typeof rows)[number]["versions"][], st: State | undefined) => {
+  const countIn = (list: readonly (typeof rows)[number]["versions"][], st: State | undefined): [number, number] => {
     let bags = 0;
     let versions = 0;
     for (const vs of list) {
@@ -137,7 +137,7 @@ export function initDirectory(doc: Document): void {
         versions += n;
       }
     }
-    return { bags, versions };
+    return [bags, versions];
   };
 
   const linked = readLink();
@@ -265,15 +265,13 @@ export function initDirectory(doc: Document): void {
       if (!note.textContent && note.dataset.note) note.textContent = note.dataset.note;
       note.hidden = !sharedScale(scales.filter((_, i) => !p.hide[i] && rows[i]?.el.parentElement === list));
     }
-    if (chartMarks.length > 0) {
-      for (const mark of chartMarks) {
-        // A dot needs one matching version. A bar needs one at each end, with endpoints separated by |.
-        const groups = mark.dataset.v?.split("|");
-        const dim = groups
-          ? groups.some((group) => !group.split(" ").some((v) => visibleVersions.has(`${mark.dataset.m}/${v}`)))
-          : !visibleModels.has(mark.dataset.m ?? "");
-        mark.classList.toggle("dimmed", dim);
-      }
+    for (const mark of chartMarks) {
+      // A dot needs one matching version. A bar needs one at each end, with endpoints separated by |.
+      const groups = mark.dataset.v?.split("|");
+      const dim = groups
+        ? groups.some((group) => !group.split(" ").some((v) => visibleVersions.has(`${mark.dataset.m}/${v}`)))
+        : !visibleModels.has(mark.dataset.m ?? "");
+      mark.classList.toggle("dimmed", dim);
     }
     if (backpacks && changed) {
       markedFilter = filter;
@@ -444,7 +442,7 @@ export function initDirectory(doc: Document): void {
                   countIn(
                     rows.map((r) => r.versions),
                     stateOf({ ...chosen, volume: [val] }, ""),
-                  ).bags > 0,
+                  )[0] > 0,
               ),
             };
           change();
@@ -515,20 +513,21 @@ export function initDirectory(doc: Document): void {
           .map((row) => row.versions.filter((v) => !base || passes(base, v.tokens, v.vol)))
           .filter((vs) => vs.length);
         // A fabric can narrow the choice within a bag without removing the bag.
-        const measure = key === "fabric" ? "versions" : "bags";
-        const all = key === "fabric" ? active.reduce((n, vs) => n + vs.length, 0) : active.length;
+        const fab = key === "fabric";
+        const all = fab ? active.reduce((n, vs) => n + vs.length, 0) : active.length;
         const found = pills.map(({ value }) =>
           countIn(
             active,
             key === "volume" ? stateOf({ ...empty, volume: [value] }, "") : { g: [[key[0] + value]], v: [], o: "" },
           ),
         );
-        const useful = found.filter((n) => n.bags).length > 1 && found.some((n) => n.bags && n[measure] < all);
+        const useful = found.filter(([b]) => b).length > 1 && found.some(([b, v]) => b && (fab ? v : b) < all);
         pills.forEach(({ value, pill }, i) => {
           const pressed = chosen[key].includes(value) && !(key === "volume" && typed);
-          pill.textContent = `${key === "maker" ? makers?.[value] : label(key, value)} (${found[i]?.bags})`;
+          const bags = found[i]?.[0] ?? 0;
+          pill.textContent = `${key === "maker" ? makers?.[value] : label(key, value)} (${bags})`;
           pill.setAttribute("aria-pressed", String(pressed));
-          pill.hidden = !pressed && !(useful && found[i]?.bags);
+          pill.hidden = !pressed && !(useful && bags);
         });
         box.hidden = key !== "volume" && pills.every(({ pill }) => pill.hidden);
       }
@@ -673,13 +672,13 @@ export function initDirectory(doc: Document): void {
     const followField = () => {
       const id = view.location.hash.slice(1);
       if (id !== "cj-filter-maker" && id !== "cj-filter-fabric" && id !== "cj-sort") return;
-      if (openButton.classList.contains("off")) {
-        applyButton.scrollIntoView();
-        return;
+      let targetEl: Element = applyButton;
+      if (!openButton.classList.contains("off")) {
+        setOpen(true);
+        const field = doc.getElementById(id);
+        targetEl = field && !field.hidden ? field : openButton;
       }
-      setOpen(true);
-      const field = doc.getElementById(id);
-      (field && !field.hidden ? field : openButton).scrollIntoView();
+      targetEl.scrollIntoView();
     };
     followField();
     view.addEventListener("hashchange", followField);
