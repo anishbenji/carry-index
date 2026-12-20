@@ -2,6 +2,7 @@ import type { PublicModel } from "@cj/schema";
 import { describe, expect, it } from "vitest";
 import { listingGeometryCss } from "../build/drawings.ts";
 import {
+  BACK_ROW_CLEARANCE,
   bagLayout,
   DRAWING_BANDS,
   DRAWING_ISO_GAP,
@@ -281,12 +282,26 @@ it("keeps a bag page's two rows at 160 px while the front and side fit the 278 p
     back: { src: "/back.svg", width: 600, height: 800, drop: 0.1 },
     iso: { src: "/iso.svg", width: 1000, height: 1000 },
   };
-  // The ¾: the back's 160 px less its 10 % drop, 144, plus 28 px for its width line and label; the bag's 160 px where
-  // no size is given.
-  expect(bagLayout(fits, true)).toEqual({ wide: false, height: 160, isoHeight: 172 });
+  // The ¾: the back's 160 px less its 10 % drop, 144, plus 28 px for its width line and label and the 6 px left under
+  // the back for its 16 px hang (`hangRoom`); the bag's 160 px where no size is given.
+  expect(bagLayout(fits, true)).toEqual({ wide: false, height: 160, isoHeight: 178 });
   expect(bagLayout(fits, false)).toEqual({ wide: false, height: 160, isoHeight: 160 });
   // A side one pixel wider does not fit.
   expect(bagLayout({ ...fits, side: { src: "/side.svg", width: 395, height: 800 } }, true).wide).toBe(true);
+});
+
+it("stands a two-row ¾ as tall as the back's row with the room under a hanging loop", () => {
+  const set = (drop: number): DrawingSet => ({
+    front: { src: "/front.svg", width: 800, height: 800 },
+    side: { src: "/side.svg", width: 300, height: 800 },
+    back: { src: "/back.svg", width: 800, height: 800, drop },
+    iso: { src: "/iso.svg", width: 900, height: 800 },
+  });
+  // A 24 px loop below the back's 136 px body: the row keeps 10 px, so the page adds 14 under it.
+  expect(hangRoom([set(0.15).back], 160, BACK_ROW_CLEARANCE)).toBe(14);
+  expect(bagLayout(set(0.15), true)).toEqual({ wide: false, height: 160, isoHeight: 136 + 28 + 14 });
+  // An 8 px strap fits the row's own room, so nothing is added.
+  expect(bagLayout(set(0.05), true)).toEqual({ wide: false, height: 160, isoHeight: 152 + 28 });
 });
 
 describe("a wide bag's page (D395)", () => {

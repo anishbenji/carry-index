@@ -6,6 +6,7 @@ import type { ChecklistRow } from "./card-facts.ts";
 import { checklistRows, specFacts } from "./card-facts.ts";
 import { entryTokens, versionTokens } from "./directory.ts";
 import {
+  BACK_ROW_CLEARANCE,
   bagLayout,
   drawingBand,
   drawingViews,
@@ -528,7 +529,7 @@ function DrawingPanel(props: {
   const frontRoom = (drawing: DrawingSet) =>
     hangRoom(layout.wide ? [drawing.front] : [drawing.front, drawing.side], heightPx, 0);
   const backRoom = (drawing: DrawingSet) =>
-    hangRoom(layout.wide ? [drawing.side, drawing.back] : [drawing.back], heightPx, 10);
+    hangRoom(layout.wide ? [drawing.side, drawing.back] : [drawing.back], heightPx, BACK_ROW_CLEARANCE);
   const backView = (drawing: DrawingSet, back: Drawing) => (
     <div class="vw">
       <div class="im">

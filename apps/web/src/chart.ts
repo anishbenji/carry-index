@@ -587,16 +587,46 @@ function leadersTouch(a: Segment, b: Segment) {
   );
 }
 
+/**
+ * Two names in one row for marks drawn over each other (centres within half the smaller radius): side by side they
+ * read as one name across both marks. Marks merely overlapping keep the side-by-side names the placer gives them.
+ */
+const sameRow = (a: { dot: Dot; box: Box }, b: { dot: Dot; box: Box }) =>
+  Math.hypot(a.dot.x - b.dot.x, a.dot.y - b.dot.y) < Math.min(a.dot.r, b.dot.r) / 2 &&
+  a.box.y < b.box.y + b.box.h &&
+  b.box.y < a.box.y + a.box.h;
+
 type LabelSearch = { reach: number; passes: number; expanded?: boolean };
 
-/** Reserve the wider names first, with a stable tie break independent of listing order.
- * Both sets of ray captions need clearance because changing units never moves the bags. */
+type Names = readonly { model: string; text: string; dot: Dot }[];
+type Marks = readonly (Dot & { c?: PublicModel["buildClass"] })[];
+
+/**
+ * Reserve the wider names first, with a stable tie break independent of listing order.
+ * Both sets of ray captions need clearance because changing units never moves the bags.
+ * Only a layout with two `sameRow` names is searched again with that rule, so every other chart keeps its layout
+ * until the chart rework (D602); where the second search places no layout, the first stands.
+ */
 export function placeNames(
-  names: readonly { model: string; text: string; dot: Dot }[],
-  dots: readonly (Dot & { c?: PublicModel["buildClass"] })[],
+  names: Names,
+  dots: Marks,
+  bars: readonly RangeBar[],
+  geometry: Pick<ChartGeometry, "slots" | "height">,
+  search: LabelSearch = CROWDED.usual,
+) {
+  const first = placeAll(names, dots, bars, geometry, search, false);
+  const rows = (first ?? []).map((label, i) => ({ dot: (names[i] as Names[number]).dot, box: label.box }));
+  if (!rows.some((a, i) => rows.some((b, j) => j > i && sameRow(a, b)))) return first;
+  return placeAll(names, dots, bars, geometry, search, true) ?? first;
+}
+
+function placeAll(
+  names: Names,
+  dots: Marks,
   bars: readonly RangeBar[],
   { slots, height }: Pick<ChartGeometry, "slots" | "height">,
-  search: LabelSearch = CROWDED.usual,
+  search: LabelSearch,
+  apart: boolean,
 ) {
   const { width, left, right, top, bottom } = CHART_SIZE;
   const captions = slots.flatMap((s) => [s.metric, s.imperial].flatMap((r) => (r ? [captionBox(r)] : [])));
@@ -622,6 +652,7 @@ export function placeNames(
   const arrange = (outward = false, crowded = false) => {
     const leaders: Segment[] = [];
     const boxes: Box[] = [];
+    const named: { dot: Dot; box: Box }[] = [];
     const place = ({ model, text, dot, nearby }: (typeof order)[number]) => {
       // Include the halo and leave room for bold capitals in the fallback font.
       const w =
@@ -667,7 +698,8 @@ export function placeNames(
             box.y + box.h >= height - bottom ||
             occupied.some((b) => hit(box, b)) ||
             boxes.some((b) => hit(box, b)) ||
-            leaders.some((line) => segmentHits(line, box))
+            leaders.some((line) => segmentHits(line, box)) ||
+            (apart && named.some((n) => sameRow(n, { dot, box })))
           )
             continue;
           const label = { text, x, y, anchor };
@@ -696,6 +728,7 @@ export function placeNames(
               continue;
           }
           boxes.push(box);
+          named.push({ dot, box });
           if (leader) leaders.push(leader);
           return { ...label, model, box, leader };
         }

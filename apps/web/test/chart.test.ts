@@ -935,6 +935,22 @@ describe("placeNames", () => {
     expect(leaderTouches(labels)).toEqual([]);
   });
 
+  it("keeps the names of two marks drawn over each other in separate rows", () => {
+    // Two bags at one volume 1.3 units apart, each with lighter builds above it, as on a slings chart.
+    const lower = { x: 400, y: 183, r: 6 };
+    const upper = { x: 400, y: 181.7, r: 6 };
+    const pair = [
+      { model: "day", text: "Example Day Sling 4 Max", dot: lower },
+      { model: "city", text: "Sample City Sling 6L v2", dot: upper },
+    ];
+    const others = [167.5, 152.6, 162.7].map((y) => ({ x: 400, y, r: 3.2 }));
+    const labels = placeNames(pair, [lower, upper, ...others], [], geometry);
+    if (!labels) throw new Error("expected both names placed");
+    const [a, b] = labels.map((l) => l.box);
+    if (!a || !b) throw new Error("expected two boxes");
+    expect(a.y + a.h <= b.y || b.y + b.h <= a.y).toBe(true);
+  });
+
   it("reserves the same places for tied names in either listing order", () => {
     const tied = names.map((n) => ({ ...n, text: "Travel Pack", dot: left }));
     const forward = placeNames(tied, [left], [], geometry);
