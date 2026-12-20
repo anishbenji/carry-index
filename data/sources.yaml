@@ -689,15 +689,25 @@ carryology-collaboration-par-exclusive-release-matador-x-carryology-edx-s:
   last_ok: '2026-11-17'
   opened_by: Search subagent, page opened through WebFetch on 13 Nov 2026
 matador-matador-x-carryology-edx-lite:
-  url: https://matadorequipment.com/products/matador-x-carryology-edx-lite
+  url: https://www.matadorequipment.com/products/matador-x-carryology-edx-lite
   kind: maker-page
   publisher: Matador
   title: Matador x Carryology EDX Lite Backpack
   published: null
   relays_maker_info: true
-  archived: null
-  last_ok: '2026-11-13'
-  opened_by: Search subagent, page opened through WebFetch on 13 Nov 2026
+  archived: https://web.archive.org/web/20251005125300/https://www.matadorequipment.com/products/matador-x-carryology-edx-lite
+  last_ok: '2026-12-20'
+  opened_by: Archived copy of 5 Oct 2025 opened by Claude on 20 Dec 2026
+matador-edx-backpack:
+  url: https://matadorup.com/products/edx-backpack
+  kind: maker-page
+  publisher: Matador
+  title: Matador® x Carryology EDX™ Backpack
+  published: null
+  relays_maker_info: true
+  archived: https://web.archive.org/web/20230701190039/https://matadorup.com/products/edx-backpack
+  last_ok: '2026-12-20'
+  opened_by: Archived copy of 1 Jul 2023 opened by Claude on 20 Dec 2026
 pack-hacker-superlite-backpack:
   url: https://www.packhacker.com/travel-gear/tortuga/superlite-backpack/
   kind: review
