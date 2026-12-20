@@ -3804,3 +3804,30 @@ it("refuses the reserved photo folder as a brand in the public export", () => {
   const brands = `${BRANDS}\ncarry-journal: {name: Sample, site: https://example.org}`;
   expect(() => publicExportFrom(input({ brands }))).toThrow(/brands.yaml/);
 });
+
+it("limits claims to selectable versions and projects them onto the listing", () => {
+  const scoped = (ids: string) => MODEL.replace("  kind: con\n", `  kind: con\n  applies_to: [${ids}]\n`);
+  const heavy = "example-pack-30l-heavy";
+  const light = "example-pack-30l-light";
+  for (const ids of ["", "missing", `${heavy}, ${heavy}`, `${heavy}, ${light}`, "example-pack-30l-nylon"]) {
+    expect(() => exported(one(scoped(ids)))).toThrow(/applies_to/);
+  }
+  const data = exported(one(scoped(heavy).replace("shell: [test-200b, test-400a]", "shell: [test-nylon]")));
+  expect(data.models[0]?.claims.against[0]?.appliesTo).toEqual([heavy]);
+  expect(data.listing[0]?.claims.against).toEqual([]);
+  expect(
+    exported(one(scoped(light).replace("shell: [test-200b, test-400a]", "shell: [test-nylon]"))).listing[0]?.claims
+      .against[0],
+  ).not.toHaveProperty("appliesTo");
+});
+
+it("rejects a repeated version id in a claim on a bag with three selectable versions", () => {
+  const heavy = "example-pack-30l-heavy";
+  const third = MODEL.slice(MODEL.indexOf(`- id: ${heavy}`), MODEL.indexOf("- id: example-pack-30l-nylon"))
+    .replaceAll(heavy, "example-pack-30l-third")
+    .replaceAll("Heavy", "Third");
+  const model = MODEL.replace("- id: example-pack-30l-nylon", `${third}- id: example-pack-30l-nylon`);
+  const scoped = (id: string) => model.replace("  kind: con\n", `  kind: con\n  applies_to: [${heavy}, ${id}]\n`);
+  expect(exported(one(scoped("example-pack-30l-light"))).models[0]?.builds).toHaveLength(3);
+  expect(() => exported(one(scoped(heavy)))).toThrow(/applies_to/);
+});

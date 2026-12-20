@@ -1,7 +1,8 @@
 import type { PublicCatalogue, PublicModel } from "@cj/schema";
 import type { JSX } from "@solidjs/web";
 import { createMemo, For, Show } from "solid-js";
-import { ArchivedCopy, BagCard, cardHrefs, ExtLink, Unverified } from "./Card.tsx";
+import { applies, hasScopedSources, paneList } from "./build-switch.ts";
+import { ArchivedCopy, BagCard, cardHrefs, ExtLink, pointLines, Unverified } from "./Card.tsx";
 import { comparisonRow, PriceFigures, RateFigures, WeightFigures } from "./ComparisonFigures.tsx";
 import { PrefsControls } from "./Controls.tsx";
 import { openingFact } from "./card-facts.ts";
@@ -740,6 +741,7 @@ const LAUNCH_TITLE = "Launch coverage behind “Maker says” lines";
  * "ULA Equipment, source 2", and their copies after them.
  */
 export function RefList(props: {
+  panes?: ((items: readonly { url: string }[]) => string | undefined) | undefined;
   id: string;
   title: string;
   items: readonly { name: string; title: string | null; url: string; archived?: string | undefined }[];
@@ -759,7 +761,7 @@ export function RefList(props: {
   });
   return (
     <Show when={props.items.length > 0}>
-      <div class="refs-g">
+      <div class="refs-g" data-bp={props.panes?.(props.items)}>
         <h3>{props.title}</h3>
         {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role from a list styled with list-style: none (G4). */}
         <ul class="refs" role="list">
@@ -767,7 +769,7 @@ export function RefList(props: {
             {(item, i) => {
               const entry = () => `${props.id}-${i() + 1}`;
               return (
-                <li>
+                <li data-bp={props.panes?.([item])}>
                   <ExtLink href={item.url} id={item.archived === undefined ? undefined : `${entry()}-src`} cite>
                     {referenceName(item)}
                     <Show when={numbers()[i()]}>{(n) => <span class="sr-only">, source {n()}</span>}</Show>
@@ -803,6 +805,15 @@ export function BagPage(props: {
   const n = s.count;
   // With one version listed, the card may still compare it with others of the same bag: "1 version" would contradict it.
   const counted = n > 1 || s.versions.every((b) => b.otherBuilds.length === 0);
+  const lines = pointLines(props.model);
+  const panes = hasScopedSources(props.model)
+    ? (items: readonly { url: string }[]) => {
+        const urls = new Set(items.map((item) => item.url));
+        return paneList(s.versions, (build) =>
+          lines.some((line) => applies(line, build) && line.sources.some((source) => urls.has(source.url))),
+        );
+      }
+    : undefined;
   const cited = bagReferences(props.model, props.references);
   const groups = groupReferences(cited.reviews, new Set(cardHrefs(props.model)));
   return (
@@ -890,14 +901,18 @@ export function BagPage(props: {
         </div>
       </Show>
       <Show when={groups.length > 0 || cited.launchCoverage.length > 0}>
-        <section class="bag-refs" aria-labelledby="refsH">
+        <section
+          data-bp={panes?.([...groups.flatMap((group) => group.items), ...cited.launchCoverage])}
+          class="bag-refs"
+          aria-labelledby="refsH"
+        >
           <h2 class="display" id="refsH">
             Reviews and sources
           </h2>
           <For each={groups}>
-            {(group, i) => <RefList id={`ref-g${i() + 1}`} title={group.title} items={group.items} />}
+            {(group, i) => <RefList panes={panes} id={`ref-g${i() + 1}`} title={group.title} items={group.items} />}
           </For>
-          <RefList id="ref-launch" title={LAUNCH_TITLE} items={cited.launchCoverage} />
+          <RefList panes={panes} id="ref-launch" title={LAUNCH_TITLE} items={cited.launchCoverage} />
         </section>
       </Show>
       <p class="fix">

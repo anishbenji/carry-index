@@ -155,7 +155,12 @@ lightest version, with the deciding grams in imperial when tied bags’ pound fi
    model's sourcing line. Never read: `migration`, `legacy`,
    wording and evidence notes, review disclosures (`covers`), photos and media, sellers, affiliate links, the
    owner's notes, and lines or statements not `status: approved`. A source of kind `own` is never cited. A maker
-   statement must cover (`applies_to`) every build its model exports, or the export stops. A line with a build note
+   statement requires `applies_to` and must cover at least one selectable version. A claim (For, Against or Notes)
+   may use `applies_to` to name distinct selectable version ids on this bag, at least one and fewer than all.
+   Omit it for a shared point. `observed_on` records where reviewers saw the point and never controls visibility.
+   Listing cards count and cap points after selecting a version. On filtered pages, `filterModels` narrows the
+   builds and `claimSection` skips points that match none of them. The catalogue export separately narrows scopes
+   in `listing`, omitting unmatched points and treating points covering every listed version as shared. A line with a build note
    (`from_build`) must name a `version` on at least one of its source notes, and a `version` must be on a note for one
    of the line's own sources, or the export stops.
    The ownership filter fails closed: any sentence of the site's own text with a first-person word (I, me, my,
@@ -227,9 +232,12 @@ fabric family notes) is in `src/pages.tsx`.
   otherwise goes under other sources), each build class's grams-per-litre range for the chart lede, the ULTRA build count and
   "Used by" lines, and each bag’s range ends and filter keys. `src/Card.tsx` renders one card per model
   and `src/measures.tsx` the measurement spans. On the listing, a card shows at most three For and three Against points
-  (the first three in record order, with a "… N more" link to `/bags/<slug>#reviews` when a side has more), all Notes
-  and Maker says points, and no source names or links under them, followed by one line linking to
-  `/bags/<slug>#reviews` for their sources. A point whose every source covered another version ends with that version
+  (the first three in record order, with a "… N more" link when a side has more), all Notes and Maker says points,
+  and a single "Sources for these points" line in place of individual citations. Both kinds of link go to
+  `/bags/<slug>#reviews` unless the bag has version-specific claims. In that case they go to the selected version's
+  row at `/bags/<slug>#v-<version>`. With scripts enabled the spec sheet selects that version. With scripts off it
+  starts on the first version until the reader uses the switch.
+  A point whose every source covered another version ends with that version
   ("Comfortable to wear around. – first EDX"); one that also has a source on the listed version, or a source whose
   version the data does not know, has no such note on the card. On each bag's own page, every For, Against, Notes and Maker says line ends with its sources' links,
   comma-separated; a source that covered another version of the bag is followed by an en dash and that version, outside

@@ -1,4 +1,5 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
+import { claimVersionsSchema } from "../src/claim-versions.ts";
 import type { CatalogueExport, PublicBuild, PublicCatalogue, PublicModel } from "../src/index.ts";
 import { publicCatalogueSchema } from "../src/index.ts";
 import { PUBLIC_QUERY_PARAMS, PUBLIC_URL_PATTERN, publicUrl } from "../src/public-url.ts";
@@ -926,4 +927,24 @@ it("requires a real calendar day and a safe replay for a discontinued build", ()
   expect(accepts("2023-02-29")).toBe(false);
   expect(accepts("2023-09-24", archived.replace("https://example", "http://example"))).toBe(false);
   expect(accepts("2023-09-24", `${archived}/../../other`)).toBe(false);
+});
+
+it("accepts only a nonempty, distinct subset of this bag's versions on a claim", () => {
+  const scoped = (appliesTo: string[]) =>
+    claimVersionsSchema([build.slug, "second"]).safeParse(appliesTo).success &&
+    parse(
+      withModel({
+        builds: [build, { ...build, slug: "second" }],
+        claims: { ...model.claims, for: [{ ...claim, appliesTo }] },
+      }),
+    ).success;
+  for (const ids of [[], ["unknown"], [build.slug, build.slug], [build.slug, "second"]])
+    expect(scoped(ids)).toBe(false);
+  expect(scoped(["second"])).toBe(true);
+});
+
+it("rejects duplicate ids even when two entries fit the three-version limit", () => {
+  const scope = claimVersionsSchema([build.slug, "second", "third"]);
+  expect(scope.safeParse(["second", "third"]).success).toBe(true);
+  expect(scope.safeParse(["second", "second"]).success).toBe(false);
 });

@@ -1605,3 +1605,34 @@ describe("review round 6, listing", () => {
     }
   });
 });
+
+it("switches a claim's exclusive reference, group and section together", () => {
+  const model = CATALOGUE.models[0];
+  const source = CATALOGUE.references.reviews[0];
+  if (!model || !source) throw new Error("missing fixture");
+  const scoped = {
+    ...model,
+    makerSays: [],
+    claims: {
+      for: [],
+      notes: [],
+      against: [
+        {
+          text: "Heavy only.",
+          buildNote: null,
+          appliesTo: ["example-pack-30l-heavy"],
+          sources: [{ ...source, version: null }],
+        },
+      ],
+    },
+  };
+  const { root, done } = mount(() => (
+    <BagPage model={scoped} drawing={undefined} {...FROM_CATALOGUE} references={CATALOGUE.references} />
+  ));
+  try {
+    for (const selector of [".reviews", ".pros", ".bag-refs", ".refs-g", ".refs li"])
+      expect(root.querySelector(selector)?.getAttribute("data-bp")).toBe("2");
+  } finally {
+    done();
+  }
+});

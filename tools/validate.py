@@ -411,6 +411,8 @@ def main():
             for s in c['sources']:
                 if s not in sources:
                     errors.append(f'{label}: {c["id"]}: source "{s}" is not in sources.yaml')
+            if 'applies_to' in c and not set(c['applies_to']) < {v['id'] for v in listed}:
+                errors.append(f'{label}: {c["id"]}: applies_to must name a subset of listed versions, not all')
             for vid in c.get('observed_on', []):
                 if vid not in all_variant_ids:
                     errors.append(f'{label}: {c["id"]}: observed_on "{vid}" is not a variant')

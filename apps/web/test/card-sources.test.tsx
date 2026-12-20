@@ -266,3 +266,84 @@ describe("a card's claim text", () => {
     }
   });
 });
+
+it("switches empty sides, citations, the third card point and its remaining count", () => {
+  const heavy = { ...claim([ONE]), appliesTo: ["example-pack-30l-heavy"] };
+  const shared = claim([TWO]);
+  const model = {
+    ...MODEL,
+    claims: { for: [heavy, shared, shared, { ...shared, text: "Fourth" }], against: [heavy], notes: [] },
+  };
+  const root = document.createElement("div");
+  const dispose = render(
+    () => (
+      <>
+        <Card model={model} drawing={undefined} pxPerMm={0.4} />
+        <BagCard model={model} drawing={undefined} />
+      </>
+    ),
+    root,
+  );
+  try {
+    const [card, bag] = root.querySelectorAll(".reviews");
+    expect(card?.querySelector(".against")?.getAttribute("data-bp")).toBe("2");
+    expect(card?.querySelector(".rest")?.getAttribute("data-bp")).toBe("2");
+    expect(card?.querySelector('.for li[data-bp="1"]')?.textContent).toContain("Fourth");
+    expect(bag?.querySelector('.for li[data-bp="2"] a')?.getAttribute("href")).toBe(ONE.url);
+    expect(bag?.querySelectorAll(".for li")).toHaveLength(4);
+  } finally {
+    dispose();
+  }
+});
+
+it("switches the For and Notes headings with their only points", () => {
+  const heavy = { ...claim([ONE]), appliesTo: ["example-pack-30l-heavy"] };
+  const model = { ...MODEL, claims: { for: [heavy], against: [], notes: [heavy] } };
+  const root = document.createElement("div");
+  const dispose = render(() => <Card model={model} drawing={undefined} pxPerMm={0.4} />, root);
+  try {
+    expect(root.querySelector('.for[data-bp="2"] h4')?.textContent).toBe("For");
+    expect(root.querySelector('.good[data-bp="2"] h4')?.textContent).toBe("Notes");
+  } finally {
+    dispose();
+  }
+});
+
+it("omits empty sections when a filtered listing excludes their only version", () => {
+  const heavy = { ...claim([ONE]), appliesTo: ["example-pack-30l-heavy"] };
+  const model = {
+    ...MODEL,
+    builds: MODEL.builds.filter((build) => !heavy.appliesTo.includes(build.slug)),
+    claims: { for: [heavy], against: [heavy], notes: [heavy] },
+  };
+  const root = document.createElement("div");
+  const dispose = render(() => <Card model={model} drawing={undefined} pxPerMm={0.4} filtered />, root);
+  try {
+    expect(root.querySelector(".maker-says h4")?.textContent).toBe("Maker says");
+    expect(root.querySelectorAll(".reviews .pc, .reviews .pros")).toHaveLength(0);
+  } finally {
+    dispose();
+  }
+});
+
+it("links sources and both overflow counts to the selected version even when counts tie", () => {
+  const heavy = { ...claim([ONE]), appliesTo: ["example-pack-30l-heavy"] };
+  const shared = Array.from({ length: CARD_POINTS_CAP + 1 }, () => claim([TWO]));
+  const model = { ...MODEL, claims: { for: shared, against: [...shared, heavy], notes: [] } };
+  const root = document.createElement("div");
+  const dispose = render(() => <Card model={model} drawing={undefined} pxPerMm={0.4} />, root);
+  try {
+    for (const [pane, version] of [
+      ["1", "light"],
+      ["2", "heavy"],
+    ]) {
+      const href = `/bags/${model.slug}#v-example-pack-30l-${version}`;
+      for (const selector of [".more", ".for .rest", ".against .rest"]) {
+        const link = root.querySelector(`.reviews ${selector}[data-bp="${pane}"] a`);
+        expect(link?.getAttribute("href")).toBe(href);
+      }
+    }
+  } finally {
+    dispose();
+  }
+});
