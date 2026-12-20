@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { gotoReady, watch } from "./ready.ts";
+import { gotoReady, paged, watch } from "./ready.ts";
 
 const path = "/bags/ctactical-ct21-plus";
 for (const width of [320, 390, 1440]) {
@@ -210,4 +210,41 @@ test("bag page drawings and airline fit degrade cleanly with JavaScript disabled
   } finally {
     await context.close();
   }
+});
+
+test("list cards share one summary and keep the airline panel off the list", async ({ page }) => {
+  const problems = await watch(page);
+  const requests: string[] = [];
+  page.on("request", (request) => {
+    if (/\/assets\/(summary|rules|airlines)-/.test(request.url())) requests.push(request.url());
+  });
+  await gotoReady(page, "/backpacks?fabric=uhmwpe");
+  if (!(await paged(page.request, "/backpacks"))) await page.locator("[data-facets-apply]").click();
+  await expect(page.locator("[data-count]")).toHaveText(/ of /);
+  const visible = page.locator(".cards > .card:not([hidden])");
+  await visible.last().locator(".af").scrollIntoViewIfNeeded();
+  await expect(visible.last().locator(".af i")).toHaveCount(16);
+  const fit = visible.first().locator(".af");
+  await fit.scrollIntoViewIfNeeded();
+  await expect(fit).toContainText("Personal item weight");
+  const text = await fit.textContent();
+  await page.locator('[data-units-set="imperial"]').click();
+  await expect(page.locator("html")).toHaveAttribute("data-units", "imperial");
+  expect(await fit.textContent()).toBe(text);
+  expect(requests).toEqual([expect.stringContaining("/assets/summary-")]);
+  await gotoReady(page, "/slings");
+  await page.locator(".cards .af").first().scrollIntoViewIfNeeded();
+  await expect(page.locator(".cards .af").first().locator("i")).toHaveCount(16);
+  expect(problems).toEqual([]);
+});
+
+test.describe("list cards without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+  test("leave no blank chart space and link to the bag", async ({ page }) => {
+    await page.goto("/backpacks/uhmwpe");
+    const card = page.locator(".cards > .card").first();
+    await expect(card.locator("h3 a").first()).toHaveAttribute("href", /^\/bags\//);
+    await expect(card.locator(".af")).toBeEmpty();
+    expect(await card.locator(".af").evaluate((el) => el.getBoundingClientRect().height)).toBeLessThanOrEqual(2);
+  });
 });

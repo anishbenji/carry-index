@@ -298,8 +298,8 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         const source = readFileSync(realPath, "utf8");
         return fit && realPath.endsWith("/fit.ts")
           ? source.replace(
-              "load(__FIT_ASSET__)",
-              `load(${JSON.stringify({ url: fit.summary.url, integrity: fit.summary.integrity })})`,
+              "declare const __FIT_ASSET__: VerifiedAsset;",
+              `const __FIT_ASSET__ = ${JSON.stringify(fit.summary)};`,
             )
           : source;
       },

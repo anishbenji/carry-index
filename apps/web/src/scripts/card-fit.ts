@@ -1,37 +1,56 @@
-import { bars } from "./fit.ts";
-import { adoptStyle, type VerifiedAsset, verifiedText } from "./verified-asset.ts";
+import { add, fitRows, summaryAsset } from "./fit.ts";
+import { adoptStyle, verifiedText } from "./verified-asset.ts";
 
-declare const __FIT_ASSET__: VerifiedAsset;
+// CSS colours follow the theme even on cards detached by pagination.
+function segments(box: HTMLElement, values: number[]) {
+  const bar = add(box, "div");
+  values.forEach((value, i) => {
+    const part = add(bar, "i").style;
+    part.flexGrow = String(value);
+    part.backgroundColor = `var(--${"gwrl"[i]})`;
+  });
+}
 
 export function cardFit(doc: Document) {
-  const ready = verifiedText(__FIT_ASSET__, AbortSignal.timeout(12000)).then((text) => {
-    const data = JSON.parse(text);
+  const asset = summaryAsset;
+  if (!asset) return;
+  const load = async () => {
+    const data = JSON.parse(await verifiedText(asset, AbortSignal.timeout(12000)));
     adoptStyle(doc, data.css);
     return data;
-  });
-  const paints = new Map<HTMLElement, () => void>();
-  const repaint = () => {
-    for (const draw of paints.values()) draw();
   };
-  new MutationObserver(repaint).observe(doc.documentElement, { attributeFilter: ["data-theme"] });
-  matchMedia("(prefers-color-scheme: dark)").onchange = repaint;
+  let ready: ReturnType<typeof load> | undefined;
+  async function mount(el: HTMLElement) {
+    const card = el.closest<HTMLElement>("[data-model]") as HTMLElement;
+    try {
+      ready ??= load();
+      const { words, models } = await ready;
+      const update = () => {
+        const index =
+          card.querySelector<HTMLInputElement>("[data-fit]:checked")?.dataset.fit ?? (el.dataset.fit as string);
+        const counts = models[card.dataset.model as string][index];
+        el.hidden = !counts;
+        if (counts) fitRows(el, counts, words, "h4", segments);
+      };
+      card.onchange = update;
+      addEventListener("pageshow", update);
+      update();
+    } catch {
+      el.textContent = "The airline list didn’t load.";
+    }
+  }
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        observer.unobserve(target);
+        void mount(target as HTMLElement);
+      }
+    },
+    { rootMargin: "400px" },
+  );
   return (card: HTMLElement) => {
-    const el = card.querySelector<HTMLElement>(".af");
-    if (!el) return;
-    ready
-      .then(({ words, models }) => {
-        const update = () => {
-          const index = card.querySelector<HTMLInputElement>("[data-fit]:checked")?.dataset.fit ?? 0;
-          const paint = bars(el, models[card.dataset.model as string][index], words);
-          paints.set(el, paint);
-          paint();
-        };
-        card.addEventListener("change", update);
-        addEventListener("pageshow", update);
-        update();
-      })
-      .catch(() => {
-        el.textContent = "The airline list didn’t load.";
-      });
+    const el = card.querySelector(".af");
+    if (el && !card.onchange) observer.observe(el);
   };
 }

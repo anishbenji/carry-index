@@ -1168,7 +1168,7 @@ th[aria-sort="descending"] .sort-ind::after {
   .card-info {
     container-type: inline-size;
   }
-  .af:is(:empty, :has(canvas)) {
+  .cards .af:is(:empty, :has(h4)) {
     min-height: calc(var(--fit-height, 23.375rem) - 44px);
   }
   @container (min-width: 36rem) {
@@ -1191,4 +1191,9 @@ th[aria-sort="descending"] .sort-ind::after {
       --fit-height: 41rem;
     }
   }
+}
+.cards .af > div > div > div {
+  display: flex;
+  margin: 0.25rem 0;
+  height: 10px;
 }

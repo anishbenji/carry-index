@@ -22,19 +22,19 @@
     --r: #f08a6b;
   }
 }
-.af :is(b, h2),
+.af :is(b, h2, h4),
 #fit thead th {
   font-size: 0.75rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
-.af > h2 {
+.af > :is(h2, h4) {
   min-height: 0;
   display: block;
   color: var(--in);
   margin: 1rem 0;
 }
-.af h2 span {
+.af :is(h2, h4) span {
   float: right;
   text-transform: none;
   font-weight: 500;
