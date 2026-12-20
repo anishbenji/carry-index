@@ -4,6 +4,7 @@ import { CARDS_IN_HTML, isBackpack, laterFiles, laterPath, MAX_ON_PAGE, readMark
 import { assembleSite, sitePages } from "../build/site.ts";
 import { loadRenderer } from "../build/static-site.ts";
 import { backpackFallbacks } from "../src/routes.ts";
+import { bootScript, footerBootScript } from "../src/scripts/boot.ts";
 import { buildCards } from "../src/scripts/card-tree.ts";
 import { numberedPages } from "../src/scripts/numbered.ts";
 import { CATALOGUE } from "./fixtures.ts";
@@ -202,6 +203,41 @@ describe("the page of a large list", () => {
       );
       expect(() => build(pages.filter((spec) => spec.file !== file))).toThrow(/before the 21st/);
     }
+  });
+
+  it("puts a one-card second page on the same listing scripts as page 1, never bag-controls", () => {
+    const { models, drawings } = page(21);
+    const bagSrc = "/assets/bag-controls-AbCdEf12.js";
+    const listingSrc = "/assets/listing-controls-AbCdEf12.js";
+    const homeSrc = "/assets/home-controls-AbCdEf12.js";
+    const themeSrc = "/assets/controls-AbCdEf12.js";
+    const largeListSrc = "/assets/large-list-AbCdEf12.js";
+    const directorySrc = "/assets/bags-AbCdEf12.js";
+    const files = assembleSite({
+      testWithoutBagSheet: true,
+      pages: sitePages({ ...CATALOGUE, models }, drawings),
+      renderBody: render,
+      css: styles,
+      headers: "/*\n  Content-Security-Policy: default-src 'none'\n",
+      inlineScript: bootScript(bagSrc),
+      homeScript: bootScript(homeSrc),
+      listingScript: bootScript(listingSrc),
+      themeScript: footerBootScript(themeSrc),
+      scriptSrc: bagSrc,
+      homeScriptSrc: homeSrc,
+      listingScriptSrc: listingSrc,
+      themeScriptSrc: themeSrc,
+      directorySrc,
+      largeListSrc,
+    }).files;
+    const first = files.get("backpacks.html") ?? "";
+    const second = files.get("backpacks/page/2.html") ?? "";
+    expect(cardsOf(second)).toHaveLength(1);
+    expect(second).toContain(listingSrc);
+    expect(second).toContain(largeListSrc);
+    expect(second).not.toContain(bagSrc);
+    expect(first).toContain(listingSrc);
+    expect(first).toContain(largeListSrc);
   });
 
   it.each([
