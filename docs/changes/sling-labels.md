@@ -1,0 +1,1 @@
+No change to the site. On the weight charts, two bags whose marks are drawn over each other now get their names in separate rows rather than side by side in one row. No chart on the site has such a pair today, so every chart keeps its layout.
