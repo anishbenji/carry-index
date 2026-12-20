@@ -4,7 +4,7 @@ import type { CDPSession, Page, Request } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { drawingViews } from "../apps/web/src/drawing-scale.ts";
 import { readPhotos } from "../packages/pipeline/src/catalogue.ts";
-import { exportedDrawingSets } from "./drawing-catalogue.ts";
+import { approvedViews, exportedDrawingSets, exportedModels } from "./drawing-catalogue.ts";
 import { MENU } from "./journal.ts";
 import { gotoReady, oneColumn, watch } from "./ready.ts";
 
@@ -526,46 +526,111 @@ test("a page opened hidden requests the controls module before it is shown", { t
 test("a bag page with several builds tables them, each by its fabric style, and links back to the listing", {
   tag: "@once",
 }, async ({ page }) => {
-  await page.goto(MULTI_BUILD_BAG);
+  const styles = (build: Build) => build.shellFabrics.map((fabric) => fabric.style);
+  const bag = exportedModels().find(
+    (model) =>
+      model.category === "backpack" &&
+      model.builds.every((build) => styles(build).length > 0) &&
+      new Set(model.builds.map((build) => styles(build).join())).size > 1,
+  );
+  if (!bag) throw new Error("No backpack has versions in different fabrics");
+  await page.goto(`/bags/${bag.slug}`);
   await expect(page.locator("h1")).toHaveCount(1);
-  await expect(page.locator(".hero .lede")).toContainText("3 versions");
-  await expect(page.locator("tbody tr")).toHaveCount(3);
+  await expect(page.locator(".hero .lede")).toContainText(new RegExp(`\\b${bag.builds.length} versions\\b`));
+  await expect(page.locator("tbody tr")).toHaveCount(bag.builds.length);
   await expect(page.locator("thead th")).toHaveText(["Version", "Weight", "Volume", "Fabric", "g/LL/lb", "Price"]);
-  // Assert a boolean so a failure in public CI logs never prints rendered catalogue text.
-  const fabrics = await page.locator("tbody td:nth-child(4)").allTextContents();
-  expect(
-    fabrics.length > 0 && fabrics.every((cell) => cell.startsWith("ULTRA ")),
-    "every Versions row names its ULTRA style",
-  ).toBe(true);
+  const rows = await page.locator("tbody tr").evaluateAll((trs) =>
+    trs.map((tr) => {
+      const name = tr.querySelector("th")?.cloneNode(true) as HTMLElement;
+      name.querySelector(".version-alias")?.remove();
+      return { name: name.textContent?.trim(), fabric: tr.querySelector("td:nth-child(4)")?.textContent?.trim() };
+    }),
+  );
+  // Assert booleans so a failure in public CI logs never prints rendered catalogue text.
+  for (const build of bag.builds) {
+    const row = rows.filter(({ name }) => name === versionLabel(build));
+    expect(
+      row.length === 1 && row[0]?.fabric === [...new Set(styles(build))].join(" · "),
+      `${build.slug} has one Versions row, which names its fabric style`,
+    ).toBe(true);
+  }
   await page.getByRole("link", { name: "All backpacks" }).click();
   await expect(page).toHaveURL("/backpacks");
 });
 
-const shownVersion = async (page: Page) => {
+type Model = ReturnType<typeof exportedModels>[number];
+type Build = Model["builds"][number];
+const versionLabel = (build: Build) => build.shortName ?? build.name;
+
+const figure = (text: string | null) => Number(text?.replace(/[^\d.]/g, ""));
+const dollars = (build: Build) => (build.listPrice?.currency === "USD" ? build.listPrice.amount : undefined);
+
+const choose = (page: Page, build: Build) =>
+  page.getByRole("radio", { name: versionLabel(build), exact: true }).check();
+
+/** Switches between two versions that differ in price, maker link and weight. With scripts, the page says each choice. */
+async function expectSwitch(page: Page, spoken: boolean) {
+  const sourced = (build: Build) => build.weightSource && build.priceSource && build.productUrl && dollars(build);
+  const pair = exportedModels()
+    .flatMap(({ slug, builds }) =>
+      builds.filter(sourced).flatMap((a) => builds.filter(sourced).map((b) => ({ slug, a, b }))),
+    )
+    .find(({ a, b }) => dollars(a) !== dollars(b) && a.productUrl !== b.productUrl && a.weightGrams !== b.weightGrams);
+  if (!pair) throw new Error("No bag has two versions that differ in price, maker link and weight");
+  await page.goto(`/bags/${pair.slug}`);
+  if (spoken) await expect(page.locator('[data-controls="prefs"]').first()).toBeVisible();
   const card = page.locator(".spec-sheet .card");
-  await expect(card.locator(".buy:visible")).toHaveCount(1);
-  await expect(card.locator(".bp:visible")).toHaveCount(1);
-  return {
-    price: await card.locator(".price:visible").textContent(),
-    link: await card.locator(".buy:visible a").getAttribute("href"),
-    weight: await card.locator('.bp:visible .specs [data-unit="g"]').first().textContent(),
-  };
-};
+  // The status speaks on a change, so start from the second version, whichever one the page opened on.
+  await choose(page, pair.b);
+  for (const build of [pair.a, pair.b]) {
+    await choose(page, build);
+    await expect(card.locator(".buy:visible")).toHaveCount(1);
+    await expect(card.locator(".card-info > .bp:visible")).toHaveCount(1);
+    const weight = await card.locator('.card-info > .bp:visible .specs [data-unit="g"]').first().textContent();
+    const price = await card.locator(".price:visible").textContent();
+    const link = await card.locator(".buy:visible a").getAttribute("href");
+    expect(figure(price) === dollars(build), `the price is ${build.slug}'s`).toBe(true);
+    expect(link === build.productUrl, `the maker link is ${build.slug}'s`).toBe(true);
+    expect(figure(weight) === build.weightGrams, `the weight is ${build.slug}'s`).toBe(true);
+    if (!spoken) continue;
+    const said = (await page.locator("[data-bsw-status]").textContent()) ?? "";
+    expect(said.includes(`${versionLabel(build)} weighs ${weight}. List price ${price}.`), "the status line").toBe(
+      true,
+    );
+  }
+}
 
 test("a bag page's version switch changes the price, maker link and specs, and says the version chosen", {
   tag: "@light",
 }, async ({ page }) => {
-  await page.goto(MULTI_BUILD_BAG);
-  await expect(page.locator('[data-controls="prefs"]').first()).toBeVisible();
-  const before = await shownVersion(page);
-  await page.getByRole("radio", { name: "Pass Thru" }).check();
-  const after = await shownVersion(page);
-  for (const part of ["price", "link", "weight"] as const) {
-    expect(Boolean(after[part]) && after[part] !== before[part], `${part} follows the switch`).toBe(true);
-  }
-  const said = (await page.locator("[data-bsw-status]").textContent()) ?? "";
-  expect(said.includes(`Pass Thru weighs ${after.weight}. List price ${after.price}.`), "the status line").toBe(true);
+  await expectSwitch(page, true);
 });
+
+/** The headings and the number of points a bag page's reviews show for a version. */
+function pointsOf({ claims, makerSays }: Model, build: Build) {
+  const count = (lines: readonly { appliesTo?: string[] | undefined }[]) =>
+    lines.filter((line) => !line.appliesTo || line.appliesTo.includes(build.slug)).length;
+  const counts = [
+    ["For", count(claims.for)],
+    ["Against", count(claims.against)],
+    ["Notes", count(claims.notes)],
+    ["Maker says", count(makerSays)],
+  ] as const;
+  return {
+    headings: counts.flatMap(([heading, n]) => (n > 0 ? [heading] : [])),
+    points: counts.reduce((sum, [, n]) => sum + n, 0),
+  };
+}
+
+async function expectPoints(page: Page, bag: Model, build: Build) {
+  const { headings, points } = pointsOf(bag, build);
+  const shown = await page.locator("#reviews h4:visible").allTextContents();
+  // The maker's statements for one version and for all of them are separate lists under the same heading.
+  expect(shown.filter((heading, i) => heading !== "Maker says" || shown.indexOf(heading) === i)).toEqual(headings);
+  const items = page.locator("#reviews .claims li:visible");
+  await expect(items).toHaveCount(points);
+  for (const point of await items.all()) await expect(point.locator(".sup a").first()).toBeVisible();
+}
 
 test("a bag page's switches, points and sources work without scripts", { tag: "@light" }, async ({
   browser,
@@ -574,17 +639,27 @@ test("a bag page's switches, points and sources work without scripts", { tag: "@
   const context = await browser.newContext({ javaScriptEnabled: false, ...(baseURL ? { baseURL } : {}) });
   try {
     const page = await context.newPage();
-    await page.goto(`${MULTI_BUILD_BAG}#reviews`);
+    const reviewed = exportedModels().find(
+      ({ builds, claims }) =>
+        builds.length > 1 &&
+        claims.against.length > 0 &&
+        claims.for.some((line) => !line.appliesTo) &&
+        [...claims.for, ...claims.against].some((line) => line.appliesTo && line.appliesTo.length < builds.length),
+    );
+    if (!reviewed) throw new Error("No bag has points for and against, some on only some of its versions");
+    await page.goto(`/bags/${reviewed.slug}#reviews`);
     await expect(page.locator("#reviews")).toBeInViewport();
-    await expect(page.locator("#reviews h4")).toHaveText(["For", "Against"]);
-    for (const point of await page.locator("#reviews .claims li").all()) {
-      await expect(point.locator(".sup a").first()).toBeVisible();
+    for (const build of reviewed.builds) {
+      await choose(page, build);
+      await expectPoints(page, reviewed, build);
+      expect(await page.locator(".bag-refs .refs a:visible").count()).toBeGreaterThan(0);
     }
-    expect(await page.locator(".bag-refs .refs a:visible").count()).toBeGreaterThan(0);
-    const before = await shownVersion(page);
-    await page.getByRole("radio", { name: "Pass Thru" }).check();
-    const after = await shownVersion(page);
-    expect(after.price !== before.price && after.weight !== before.weight, "the specs follow the switch").toBe(true);
+    await expectSwitch(page, false);
+    const drawn = exportedModels().find(
+      (model) => model.category === "backpack" && approvedViews(model.slug).length === 4,
+    );
+    if (!drawn) throw new Error("No backpack has four approved drawings");
+    await page.goto(`/bags/${drawn.slug}`);
     if (oneColumn(page)) await page.getByRole("checkbox", { name: "Back & ¾ views" }).check();
     await expect(page.locator(".v-bi img").first()).toBeVisible();
     await expect(page.locator(".v-fs")).toBeVisible({ visible: !oneColumn(page) });
