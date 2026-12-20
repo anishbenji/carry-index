@@ -50,6 +50,14 @@ export function fabricGrades(build: Pick<PublicBuild, "shellFabrics">): string[]
   return [...new Set(build.shellFabrics.map((fabric) => fabric.style))];
 }
 
+/**
+ * The fabrics a reader sees named: the shell grades, then any second listed fabric, each style once. Only the shell
+ * grades set the fabric class, filters and sort keys, so those keep reading `fabricGrades`.
+ */
+export function shownFabrics(build: Pick<PublicBuild, "shellFabrics" | "secondaryFabrics">): string[] {
+  return [...new Set([...build.shellFabrics, ...(build.secondaryFabrics ?? [])].map((fabric) => fabric.style))];
+}
+
 /** The grades as one string ("ULTRA 400X", or "ULTRA 400X · ULTRA 200X" for a shell in two); empty when none is listed. */
 export function fabricGrade(build: Pick<PublicBuild, "shellFabrics">): string {
   return fabricGrades(build).join(" · ");

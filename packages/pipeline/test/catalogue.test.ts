@@ -167,6 +167,15 @@ describe("catalogueFrom", () => {
     );
   });
 
+  it("takes the fabric class from the shell alone, whatever a second listed fabric maps to", () => {
+    const withSecond = SECOND.replace(
+      "    shell: [test-uhmwpe-b]\n",
+      "    shell: [test-uhmwpe-b]\n    secondary: [test-nylon]\n",
+    );
+    const [model] = catalogueFrom({ brands: BRANDS, materials: MATERIALS, models: files(withSecond) });
+    expect(model?.builds.map((b) => b.fabric)).toEqual(["uhmwpe"]);
+  });
+
   it("throws on a maker or fabric the catalogue does not list", () => {
     const badBrand = SECOND.replace("brand: second-maker", "brand: nobody");
     expect(() => catalogueFrom({ brands: BRANDS, materials: MATERIALS, models: files(badBrand) })).toThrow(
@@ -309,6 +318,18 @@ rule:
       ["example-pack-30l", ["example-pack-30l-light", "example-pack-30l-heavy"]],
       ["another-bag-20l", ["another-bag-20l"]],
     ]);
+    expect(listing.map((m) => [m.slug, m.builds.map((b) => b.slug)])).toEqual([
+      ["example-pack-30l", ["example-pack-30l-heavy"]],
+    ]);
+  });
+
+  it("lists a build by its shell materials alone, whatever its second listed fabric is", () => {
+    const second = (text: string, shell: string, secondary: string) =>
+      text.replace(`    shell: [${shell}]\n`, `    shell: [${shell}]\n    secondary: [${secondary}]\n`);
+    const { listing } = exportFrom({
+      ...input,
+      models: files(second(MODEL, "test-uhmwpe-a", "test-nylon"), second(SECOND, "test-uhmwpe-b", "test-uhmwpe-a")),
+    });
     expect(listing.map((m) => [m.slug, m.builds.map((b) => b.slug)])).toEqual([
       ["example-pack-30l", ["example-pack-30l-heavy"]],
     ]);

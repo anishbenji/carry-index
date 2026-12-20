@@ -227,6 +227,12 @@ const publicBuild = bagSchema.extend({
   fabricAsNamed: text.nullable(),
   /** The shell's listed fabrics (`data/materials.yaml`): the style (`ULTRA 400X`) and its family (`ULTRA X`). */
   shellFabrics: z.array(z.strictObject({ style: label, family: label })).max(10),
+  /** A second listed fabric the maker names beside the shell, in the same form; it never sets the build's `fabric`. */
+  secondaryFabrics: z
+    .array(z.strictObject({ style: label, family: label }))
+    .min(1)
+    .max(10)
+    .optional(),
   opening: text.nullable(),
   /** The largest laptop the maker says fits, as a nominal screen size in inches (a designation, not a measurement). */
   laptopInches: z.number().positive().max(30).nullable(),

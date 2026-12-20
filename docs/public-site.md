@@ -338,7 +338,10 @@ fabric family notes) is in `src/pages.tsx`.
 - A card names its fabric once, in the Fabric tile: the build's exact fabric and grade from the export's
   `shellFabrics` in order (`fabricGrades` in `src/listing-view.ts`: "ULTRA 400X", or "ULTRA 400X · ULTRA 200X" for a
   shell in two), each linked to the fabric note that covers it (`fabricNotePath`: ULTRA styles to `/fabrics/ultra`,
-  Graflyte to `/fabrics/graflyte`). The maker's own wording (`fabricAsNamed`) stays in the export and is not shown:
+  Graflyte to `/fabrics/graflyte`). A second listed fabric (`fabric.secondary`, exported as `secondaryFabrics`)
+  follows the shell grades with the same " · " join and the same links (`shownFabrics` in `src/format.ts`), in the
+  tile and the Versions table only: the fabric class, filters, sort keys, chart and UHMWPE listing read the shell
+  alone. The maker's own wording (`fabricAsNamed`) stays in the export and is not shown:
   the fabric notes say who makes what. On a multi-build card the tile follows the build switch. The drawing's caption
   says only what the drawing is ("Sketch · to scale"), and the comparison table's Fabric column shows the same grade
   for each build.

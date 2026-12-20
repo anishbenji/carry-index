@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { cardHrefs, largestView } from "../src/Card.tsx";
 import { CHART_SIZE } from "../src/chart.ts";
+import { versionTokens } from "../src/directory.ts";
 import { HomePage, LearnPage } from "../src/HomePage.tsx";
 import { bagReferences, externalHref } from "../src/listing-view.ts";
 import { BagPage, NotFoundPage, navCurrent, SiteLayout } from "../src/pages.tsx";
@@ -990,6 +991,38 @@ describe("BagPage", () => {
         ["Light Sold as Example Pack 30L Light", "812 g", "30 L", "UHMWPE", "27.1 g/L", "$199"],
         ["Heavy Sold as Example Pack 30L Heavy", "1 234 g", "30 L", "ULTRA 400X", "41.1 g/L", "$249"],
       ]);
+    } finally {
+      done();
+    }
+  });
+
+  it("names a second listed fabric after the shell grade, linked to its note where one exists, and filters on the shell alone", () => {
+    const model = CATALOGUE.models[0];
+    if (!model) throw new Error("fixture has no model");
+    const second = [
+      { style: "ULTRA 200X", family: "ULTRA X" },
+      { style: "Example Ripstop", family: "Nylon" },
+    ];
+    const withSecond = {
+      ...model,
+      builds: model.builds.map((b) => (b.slug === "example-pack-30l-heavy" ? { ...b, secondaryFabrics: second } : b)),
+    };
+    const { root, done } = mount(() => <BagPage model={withSecond} drawing={undefined} {...FROM_CATALOGUE} />);
+    try {
+      expect(specValues(root, "Fabric")).toEqual(["ULTRA 200X", "ULTRA 400X · ULTRA 200X · Example Ripstop"]);
+      expect(
+        [...(specCells(root, "Fabric")[1]?.querySelectorAll("a") ?? [])].map((a) => [a.getAttribute("href"), text(a)]),
+      ).toEqual([
+        ["/fabrics/ultra", "ULTRA 400X"],
+        ["/fabrics/ultra", "ULTRA 200X"],
+      ]);
+      expect([...root.querySelectorAll("tbody tr")].map((tr) => [...tr.children].map(text)[3])).toEqual([
+        "ULTRA 200X",
+        "ULTRA 400X · ULTRA 200X · Example Ripstop",
+      ]);
+      const heavy = withSecond.builds.find((b) => b.slug === "example-pack-30l-heavy");
+      if (!heavy) throw new Error("fixture has no heavy build");
+      expect(versionTokens(heavy)).toEqual(versionTokens({ ...heavy, secondaryFabrics: undefined }));
     } finally {
       done();
     }
