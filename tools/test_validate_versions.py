@@ -67,8 +67,11 @@ class ValidatorVersionsTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_claim_versions(self):
+        variants = re.search(r'^variants:\n(.*?)^[a-z]', self.bag, flags=re.M | re.S).group(1)
+        every_version = re.findall(r'^- id: (\S+)$', variants, flags=re.M)
+        self.assertGreater(len(every_version), 1)
         for ids in ('ct21-lite-ultra200x', '', 'missing', 'ct21-lite-ultra200x, ct21-lite-ultra200x',
-                    'ct21-lite-ultra200x, ct21-lite-ultra400x'):
+                    ', '.join(every_version)):
             with self.subTest(ids=ids):
                 result = self.validate(self.bag.replace('  kind: pro\n', f'  kind: pro\n  applies_to: [{ids}]\n', 1))
                 self.assertEqual(result.returncode, 0 if ids == 'ct21-lite-ultra200x' else 1,
