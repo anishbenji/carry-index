@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { exportedModels } from "./drawing-catalogue.ts";
+import { approvedViews, exportedModels } from "./drawing-catalogue.ts";
 import { comparisonOf, gotoReady, laterCardsIn, listCount, paged, watch } from "./ready.ts";
 
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa", "best-practice"];
@@ -245,8 +245,13 @@ test("backpack drawings load if the preferences controls fail", { tag: "@light" 
   await page.locator("[data-facet-list]").evaluate((list) => {
     for (const animation of list.getAnimations()) animation.finish();
   });
-  const drawings = page.locator(".drawing-strip").first().locator("img");
-  await expect(drawings).toHaveCount(4);
+  const card = page.locator(".card:has(.drawing-strip)").first();
+  const drawings = card.locator(".drawing-strip img");
+  const approved = approvedViews((await card.getAttribute("data-model")) ?? "");
+  expect(approved.length).toBeGreaterThan(1);
+  await expect(drawings).toHaveCount(approved.length);
+  const views = await drawings.evaluateAll((all) => all.map((img) => img.getAttribute("src")?.split("?")[0]));
+  expect(new Set(views)).toEqual(new Set(approved));
   await expect(drawings.first()).toBeVisible();
   await drawings.first().scrollIntoViewIfNeeded();
   for (const drawing of await drawings.all()) {

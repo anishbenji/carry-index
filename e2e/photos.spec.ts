@@ -3,7 +3,7 @@ import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { BODY_BOXES, DRAWINGS } from "../apps/web/src/drawings.ts";
 import { curlyQuotes } from "../apps/web/src/markdown.ts";
-import { exportedModels } from "./drawing-catalogue.ts";
+import { approvedViews, exportedModels } from "./drawing-catalogue.ts";
 import { drawingPaint, paintedPixel } from "./drawing-paint.ts";
 import { PHOTO_PAGE, syntheticGallery } from "./photos-fixture.ts";
 import { gotoReady, oneColumn, watch } from "./ready.ts";
@@ -218,8 +218,12 @@ test("long gallery descriptions keep the photo and current credit inside the vie
 
 test("photo-free desktop sketches stay at the top of their column", { tag: "@once" }, async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await gotoReady(page, "/bags/aer-city-pack-2");
-  await expect(page.locator(".media-col"), "Choose a bag without a gallery for this test").toHaveCount(0);
+  const bag = exportedModels().find(
+    (model) => model.category === "backpack" && !model.photos?.length && approvedViews(model.slug).length === 4,
+  );
+  if (!bag) throw new Error("No backpack has four approved drawings and no photos");
+  await gotoReady(page, `/bags/${bag.slug}`);
+  await expect(page.locator(".media-col"), `${bag.slug} has no photos`).toHaveCount(0);
   const draw = page.locator("div.card .draw");
   const panel = await draw.boundingBox();
   const views = await draw.locator(".v-fs").boundingBox();

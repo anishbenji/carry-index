@@ -14,6 +14,7 @@ export async function backpackCards(page: Page, path = "/backpacks") {
         back: src("back"),
         iso: src("iso"),
         front: src("front"),
+        views: Array.from(card.querySelectorAll(".draw img"), (img) => img.getAttribute("src") ?? ""),
       };
     });
   }, html);
