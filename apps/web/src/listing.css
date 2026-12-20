@@ -1159,3 +1159,36 @@ th[aria-sort="descending"] .sort-ind::after {
     contain-intrinsic-block-size: auto 1131px;
   }
 }
+
+.af {
+  container-type: inline-size;
+  border-top: 1px solid var(--l);
+}
+@media (scripting: enabled) {
+  .card-info {
+    container-type: inline-size;
+  }
+  .af:is(:empty, :has(canvas)) {
+    min-height: calc(var(--fit-height, 23.375rem) - 44px);
+  }
+  @container (min-width: 36rem) {
+    .af {
+      --fit-height: calc(13.75rem + 78px);
+    }
+  }
+  @container (max-width: 17rem) {
+    .af {
+      --fit-height: 28.125rem;
+    }
+  }
+  @container (max-width: 11rem) {
+    .af {
+      --fit-height: 33rem;
+    }
+  }
+  @container (max-width: 9rem) {
+    .af {
+      --fit-height: 41rem;
+    }
+  }
+}

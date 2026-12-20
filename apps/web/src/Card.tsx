@@ -1496,7 +1496,7 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
                     type="radio"
                     name={`b-${model.slug}`}
                     value={String(i() + 1)}
-                    data-fit={bag ? model.builds.indexOf(build) : undefined}
+                    data-fit={model.builds.indexOf(build)}
                     data-version={bag ? versionId(build.slug) : undefined}
                     id={bag ? `#${versionId(build.slug)}` : undefined}
                     checked={i() === 0}
@@ -1714,6 +1714,9 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
                 </For>
               </Show>
             </div>
+          </Show>
+          <Show when={!bag}>
+            <div class="af"></div>
           </Show>
           <Show when={bag}>
             <div class="af" data-slug={model.slug} data-err="The airline list didn’t load. Reopen to retry."></div>

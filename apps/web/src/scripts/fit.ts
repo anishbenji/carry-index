@@ -5,7 +5,7 @@ export { add };
 
 declare const __FIT_DIGEST__: string;
 
-function bars(el: HTMLElement, counts: number[][], words: string[]) {
+export function bars(el: HTMLElement, counts: number[][], words: string[]) {
   el.replaceChildren();
   const sum = (counts[0] as number[]).reduce((a, b) => a + b);
   add(add(el, "h2", words[5]), "span", `${sum} airline${sum === 1 ? "" : "s"}`);
@@ -42,6 +42,8 @@ function bars(el: HTMLElement, counts: number[][], words: string[]) {
   };
 }
 
+export const summaryAsset = () => digestAsset("summary", "json", __FIT_DIGEST__, true);
+
 export function checkedDate(date: string) {
   return `Checked ${new Date(date).toUTCString().slice(5, 16).replace(/^0/, "")}`;
 }
@@ -77,7 +79,7 @@ export function initFit(): () => void {
     busy = true;
 
     try {
-      summary ??= load(digestAsset("summary", "json", __FIT_DIGEST__, true));
+      summary ??= load(summaryAsset());
       const { css, words, models, rules } = await summary;
       const draw = (counts: number[][]) => {
         repaint = bars(el, counts, words);

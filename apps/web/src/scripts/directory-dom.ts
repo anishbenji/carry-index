@@ -1,3 +1,4 @@
+import { cardFit } from "./card-fit.ts";
 /**
  * The directory and backpack listing's filters and sort, and the button that applies a shared link's (ADR-0056). Volume pills reuse the build-time markup; the other groups are built from the rows' data.
  */
@@ -129,7 +130,9 @@ export function initDirectory(doc: Document): void {
   }
   const chartMarks = backpacks ? [...doc.querySelectorAll<SVGElement>(".chart [data-m]")] : [];
   const later = LARGE ? laterCards(doc) : undefined;
+  const mountFit = backpacks && cardFit(doc);
   const rowOf = (el: HTMLElement) => {
+    if (mountFit) mountFit(el);
     const inner = [...el.querySelectorAll<HTMLElement>("[data-vol]")];
     const versions = (inner.length > 0 ? inner : [el]).map((part) => ({
       el: part,
@@ -264,6 +267,7 @@ export function initDirectory(doc: Document): void {
         const next = row.el.querySelector<HTMLInputElement>(".bsw label:not([hidden]) input");
         if (next && next !== checked) {
           next.checked = true;
+          next.dispatchEvent(new view.Event("change", { bubbles: true }));
           const status = row.el.querySelector("[data-bsw-status]");
           if (status) status.textContent = "";
         }
