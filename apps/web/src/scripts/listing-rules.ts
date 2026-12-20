@@ -30,15 +30,11 @@ export const SORT: Readonly<Record<string, readonly string[]>> = {
   "fabric-asc": ["fabricSort"],
 };
 
-/** Keep a maker's published ID here if its label changes. */
-const overrides = new Map<string, string>();
 export function makerId(name: string) {
-  const id =
-    overrides.get(name) ??
-    name
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-|-$/g, "");
+  const id = name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
   if (!id || id.length > 40) throw new Error(`Invalid maker ID for ${name}`);
   return id;
 }
@@ -72,23 +68,24 @@ export function parse(
   return read(safe, type && types.includes(type) ? type : "", makers);
 }
 
+/** Token filter keys in canonical query order. */
+export const GROUP_KEYS = ["maker", "build", "fabric", "style", "carry"] as const;
+
 /** `parse` without its length limit, for a query this site wrote. */
 export function read(search: string, type = "", makers?: Makers): State | undefined {
   const query = new URLSearchParams(search);
   const values = (key: string): string[] => [...new Set((query.get(key) ?? "").split(","))];
   // A null map disables backpack-only controls on the directory and combined listings.
-  const g = ["maker", "build", "fabric", "style", "carry"]
-    .map((key) =>
-      values(key)
-        .filter(
-          (token) =>
-            TOKEN.test(token) &&
-            (key !== "maker" || makers === undefined || (makers && Object.hasOwn(makers, token))) &&
-            (key !== "build" || (makers !== null && ["structured", "packable", "ultralight"].includes(token))),
-        )
-        .map((token) => key.charAt(0) + token),
-    )
-    .filter((group) => group.length > 0);
+  const g = GROUP_KEYS.map((key) =>
+    values(key)
+      .filter(
+        (token) =>
+          TOKEN.test(token) &&
+          (key !== "maker" || makers === undefined || (makers && Object.hasOwn(makers, token))) &&
+          (key !== "build" || (makers !== null && ["structured", "packable", "ultralight"].includes(token))),
+      )
+      .map((token) => key.charAt(0) + token),
+  ).filter((group) => group.length > 0);
   if (type) g.unshift([`t${type}`]);
   const v = values("volume").flatMap((value) => {
     const found = range(value);
@@ -101,9 +98,11 @@ export function read(search: string, type = "", makers?: Makers): State | undefi
 
 /** The query string for a state; `parse(format(s))` equals `s`. */
 export function format(st: State): string {
-  const keys: Record<string, string> = { t: "type", m: "maker", b: "build", f: "fabric", s: "style", c: "carry" };
+  const keys = ["type", ...GROUP_KEYS];
   const parts = [
-    ...st.g.map((group) => `${keys[group[0]?.charAt(0) ?? ""]}=${group.map((token) => token.slice(1)).join()}`),
+    ...st.g.map(
+      (group) => `${keys.find((key) => key[0] === group[0]?.[0]) ?? ""}=${group.map((token) => token.slice(1)).join()}`,
+    ),
     ...(st.v.length > 0
       ? [`volume=${st.v.map(([lo, end]) => `${lo}-${end === Number.POSITIVE_INFINITY ? "" : end - 1}`).join()}`]
       : []),
@@ -116,8 +115,8 @@ export function format(st: State): string {
  * Whether one version passes: every token group has a token among the entry's and this version's `tokens`, and any
  * volume the version can have is in a range.
  */
-export function passes(st: State, tokens: string, vol: string): boolean {
-  const has = tokens.split(" ");
+export function passes(st: State, tokens: string | readonly string[], vol: string): boolean {
+  const has = typeof tokens === "string" ? tokens.split(" ") : tokens;
   return (
     st.g.every((group) => group.some((token) => has.includes(token))) &&
     (st.v.length === 0 ||

@@ -1,4 +1,4 @@
-import { initListingControls } from "./controls-dom.ts";
+import { initBootedListingControls } from "./controls-dom.ts";
 
 // The boot script imports the controls only after parsing and paint. A clipped view may otherwise wait for a swipe.
 const [first, ...later] = document.querySelectorAll("[data-facet-list] > .card");
@@ -40,4 +40,4 @@ if (first && window.IntersectionObserver) {
     }),
   ).then(release);
 }
-initListingControls(document);
+initBootedListingControls(document);

@@ -7,6 +7,7 @@ import type { State } from "./listing-rules.ts";
 import {
   compare,
   format,
+  GROUP_KEYS,
   makerId,
   parse,
   passes,
@@ -20,25 +21,15 @@ import { directoryValue, selectedValue, selection } from "./version-selection.ts
 
 // The panel's order. Volume leads: it is in the page from the start and never hides, while the other groups arrive with
 // the later cards and shrink as choices narrow them, which would move it if they came first.
-const COMMON = ["fabric", "style", "carry"] as const;
-const PACK_KEYS = ["volume", "maker", "build", ...COMMON] as const;
+const PACK_KEYS = ["volume", ...GROUP_KEYS] as const;
 type Key = (typeof PACK_KEYS)[number];
 type Chosen = Record<Key, readonly string[]> & { type: string };
-
-const LEGENDS: Readonly<Record<Key, string>> = {
-  maker: "Maker",
-  build: "Kind of pack",
-  fabric: "Fabric",
-  style: "Style",
-  carry: "Carry",
-  volume: "Volume",
-};
 
 /** The sorts offered; a link can ask for any key of `SORT`, and the others are offered while one does. */
 const WEIGHT_ASC = ["weight-asc", "Weight: lightest first"] as const;
 const SORTS: readonly (readonly [string, string])[] = [
-  ["", "Maker: A to Z"],
   WEIGHT_ASC,
+  ["", "Maker: A to Z"],
   ["weight-desc", "Weight: heaviest first"],
   ["capacity-asc", "Volume: smallest first"],
   ["capacity-desc", "Volume: largest first"],
@@ -46,7 +37,6 @@ const SORTS: readonly (readonly [string, string])[] = [
   ["fabric-asc", "Fabric: A to Z"],
   ["gpl-asc", "Grams per litre: lowest first"],
 ];
-const LINK_SORTS = new Set(["price-asc", "gpl-asc"]);
 
 const NAMES: Readonly<Record<string, string>> = {
   uhmwpe: "UHMWPE",
@@ -71,19 +61,9 @@ const inOrder = (key: Key, values: Iterable<string>): string[] =>
 /** What a query's valid part chooses, one list per key. */
 function chosenIn(search: string): { chosen: Chosen; sort: string } {
   const query = new URLSearchParams(search);
-  const of = (key: Key) => inOrder(key, (query.get(key) ?? "").split(",").filter(Boolean));
-  return {
-    chosen: {
-      type: LARGE ? "" : (query.get("type") ?? ""),
-      maker: of("maker"),
-      build: of("build"),
-      fabric: of("fabric"),
-      style: of("style"),
-      carry: of("carry"),
-      volume: of("volume"),
-    },
-    sort: query.get("sort") ?? "",
-  };
+  const chosen = { type: LARGE ? "" : (query.get("type") ?? "") } as Chosen;
+  for (const key of PACK_KEYS) chosen[key] = inOrder(key, (query.get(key) ?? "").split(",").filter(Boolean));
+  return { chosen, sort: query.get("sort") ?? "" };
 }
 
 const stateOf = (chosen: Chosen, sort: string): State | undefined =>
@@ -111,7 +91,7 @@ export function initDirectory(doc: Document): void {
   const typeField = LARGE ? null : panel.querySelector<HTMLSelectElement>("#cj-type");
   const types = LARGE ? [] : (list.dataset.types?.split(" ") ?? []);
   const fragment = LARGE ? "" : types.some((t) => view.location.hash === `#type=${t}`) ? view.location.hash : "";
-  const KEYS = packControls ? PACK_KEYS : (["volume", ...COMMON] as const);
+  const KEYS = packControls ? PACK_KEYS : (["volume", "fabric", "style", "carry"] as const);
   const makers: Record<string, string> | null = backpacks
     ? Object.fromEntries((JSON.parse(panel.dataset.makers ?? "[]") as string[]).map((name) => [makerId(name), name]))
     : null;
@@ -120,13 +100,14 @@ export function initDirectory(doc: Document): void {
     if (state?.o === "fabric-asc" && !panel.hasAttribute("data-fabrics")) state.o = "";
     return chosenIn(state ? format(state) : "");
   };
-  const sorts = backpacks ? [WEIGHT_ASC, ...SORTS.filter((option) => option !== WEIGHT_ASC)] : SORTS;
-  const comparison = new Map<string, HTMLElement>();
-  if (backpacks) {
-    for (const el of doc.querySelectorAll<HTMLElement>(".table-scroll tbody tr[data-model]")) {
-      if (el.dataset.model) comparison.set(el.dataset.model, el);
-    }
-  }
+  const sorts = backpacks ? SORTS : [SORTS[1] as (typeof SORTS)[number], WEIGHT_ASC, ...SORTS.slice(2)];
+  const comparison = new Map(
+    backpacks
+      ? [...doc.querySelectorAll<HTMLElement>(".table-scroll tbody tr[data-model]")].map(
+          (el) => [el.dataset.model ?? "", el] as const,
+        )
+      : [],
+  );
   const chartMarks = backpacks ? [...doc.querySelectorAll<SVGElement>(".chart [data-m]")] : [];
   const later = LARGE ? laterCards(doc) : undefined;
   const rowOf = (el: HTMLElement) => {
@@ -134,11 +115,11 @@ export function initDirectory(doc: Document): void {
     const versions = (inner.length > 0 ? inner : [el]).map((part) => ({
       el: part,
       slug: part.dataset.version ?? "",
-      tokens: part === el ? (el.dataset.t ?? "") : `${el.dataset.t} ${part.dataset.t}`,
+      tokens: (part === el ? (el.dataset.t ?? "") : `${el.dataset.t} ${part.dataset.t}`).split(" "),
       vol: part.dataset.vol ?? "",
     }));
     const model = el.dataset.model;
-    const jump = backpacks ? doc.querySelector(`.jump a[href="#${el.id}"]`)?.closest("li") : undefined;
+    const jump = !LARGE && backpacks ? doc.querySelector(`.jump a[href="#${el.id}"]`)?.closest("li") : undefined;
     const table = model ? comparison.get(model) : undefined;
     const panes = [...el.querySelectorAll<HTMLElement>("[data-bp]")];
     return { el, versions, jump, table, panes };
@@ -146,14 +127,15 @@ export function initDirectory(doc: Document): void {
   const rows = [...list.querySelectorAll<HTMLElement>("[data-model]")].map(rowOf);
   // False while `rows` lacks the later bags: nothing can be counted until then.
   let counted = !LARGE || !later;
-  const passing = (st: State | undefined): boolean[][] =>
-    rows.map((row) => row.versions.map((version) => !st || passes(st, version.tokens, version.vol)));
-  const matching = (chosen: Chosen) => {
+  const countIn = (list: readonly (typeof rows)[number]["versions"][], st: State | undefined) => {
     let bags = 0;
     let versions = 0;
-    for (const mask of passing(stateOf(chosen, ""))) {
-      if (mask.includes(true)) bags++;
-      for (const pass of mask) if (pass) versions++;
+    for (const vs of list) {
+      const n = vs.filter((v) => !st || passes(st, v.tokens, v.vol)).length;
+      if (n > 0) {
+        bags++;
+        versions += n;
+      }
     }
     return { bags, versions };
   };
@@ -201,13 +183,12 @@ export function initDirectory(doc: Document): void {
     const order = sort || (backpacks && filter ? "weight-asc" : "");
     const picks = new Map<string, string>();
     const p = plan(
-      passing(st).map((m, i) => {
-        const row = rows[i];
+      rows.map((row) => {
+        const m = row.versions.map((version) => !st || passes(st, version.tokens, version.vol));
         const o =
           makers && order === "maker-asc"
-            ? makers[row?.versions[0]?.tokens.split(" ")[0]?.slice(1) ?? ""]
-            : (SORT[order] ?? []).map((name) => row?.el.dataset[name]).find(Boolean);
-        if (!row) return { m, o };
+            ? makers[row.versions[0]?.tokens[0]?.slice(1) ?? ""]
+            : (SORT[order] ?? []).map((name) => row.el.dataset[name]).find(Boolean);
         if (!LARGE && !backpacks) return { m, o: directoryValue(row, m, st, o) };
         const pick = selection(row, m, st)?.[0];
         if (pick && row.table) picks.set(row.el.dataset.model ?? "", pick[0]);
@@ -233,34 +214,45 @@ export function initDirectory(doc: Document): void {
         st ? format(st) : "",
       );
     }
-    const homes = new Map<Element, HTMLElement[]>();
-    for (const i of p.order) {
-      const el = rows[i]?.el;
-      if (el?.parentElement) homes.set(el.parentElement, [...(homes.get(el.parentElement) ?? []), el]);
-    }
-    for (const [home, els] of homes) {
-      if (!els.some((el, i) => home.children[i] !== el)) continue;
-      // Moving a card can blur the link a keyboard reader was on.
-      const active = doc.activeElement;
-      home.append(...els);
-      if (active instanceof HTMLElement && active !== doc.activeElement && home.contains(active))
-        active.focus({ preventScroll: true });
+    if (!(LARGE && later?.pages)) {
+      const homes = new Map<Element, HTMLElement[]>();
+      for (const i of p.order) {
+        const el = rows[i]?.el;
+        const parent = el?.parentElement;
+        if (el && parent) {
+          let group = homes.get(parent);
+          if (!group) {
+            group = [];
+            homes.set(parent, group);
+          }
+          group.push(el);
+        }
+      }
+      for (const [home, els] of homes) {
+        if (!els.some((el, i) => home.children[i] !== el)) continue;
+        // Moving a card can blur the link a keyboard reader was on.
+        const active = doc.activeElement;
+        home.append(...els);
+        if (active instanceof HTMLElement && active !== doc.activeElement && home.contains(active))
+          active.focus({ preventScroll: true });
+      }
     }
     const visibleModels = new Set<string>();
     const visibleVersions = new Set<string>();
     rows.forEach((row, i) => {
-      row.el.hidden = p.hide[i] === true;
-      if (!row.el.hidden && row.el.dataset.model) visibleModels.add(row.el.dataset.model);
-      if (row.jump) row.jump.hidden = row.el.hidden;
-      if (row.table) row.table.hidden = row.el.hidden;
+      const hidden = p.hide[i] === true;
+      row.el.hidden = hidden;
+      if (!hidden && row.el.dataset.model) visibleModels.add(row.el.dataset.model);
+      if (!LARGE && row.jump) row.jump.hidden = hidden;
+      if (row.table) row.table.hidden = hidden;
       row.versions.forEach((version, j) => {
-        const hidden = p.vhide[i]?.[j] === true;
-        if (!row.el.hidden && !hidden && version.slug) visibleVersions.add(`${row.el.dataset.model}/${version.slug}`);
-        if (version.el !== row.el) version.el.hidden = hidden;
+        const vhide = p.vhide[i]?.[j] === true;
+        if (!hidden && !vhide && version.slug) visibleVersions.add(`${row.el.dataset.model}/${version.slug}`);
+        if (version.el !== row.el) version.el.hidden = vhide;
       });
       for (const pane of row.panes) pane.hidden = p.vhide[i]?.[Number(pane.dataset.bp) - 1] === true;
-      const checked = row.el.querySelector<HTMLInputElement>(".bsw input:checked");
-      if (!row.el.hidden && checked && (changed || checked.closest("label")?.hidden)) {
+      const checked = backpacks && !hidden ? row.el.querySelector<HTMLInputElement>(".bsw input:checked") : null;
+      if (checked && (changed || checked.closest("label")?.hidden)) {
         const next = row.el.querySelector<HTMLInputElement>(".bsw label:not([hidden]) input");
         if (next && next !== checked) {
           next.checked = true;
@@ -311,18 +303,17 @@ export function initDirectory(doc: Document): void {
     if (instead) instead.hidden = target?.hidden !== true;
     if (LARGE && later?.pages) {
       showAll.href = later.pages.address(1);
-      waiting?.drawn();
-      return;
-    }
-    const { history, location } = view;
-    try {
-      history.replaceState(
-        history.state,
-        "",
-        `${location.pathname}${st ? format(st) : ""}${fragment && location.hash === fragment ? "" : location.hash}`,
-      );
-    } catch {
-      // Safari refuses a burst of address changes; the list is right and the next change writes the address.
+    } else {
+      const { history, location } = view;
+      try {
+        history.replaceState(
+          history.state,
+          "",
+          `${location.pathname}${st ? format(st) : ""}${fragment && location.hash === fragment ? "" : location.hash}`,
+        );
+      } catch {
+        // Safari refuses a burst of address changes; the list is right and the next change writes the address.
+      }
     }
     if (LARGE) waiting?.drawn();
   };
@@ -332,11 +323,12 @@ export function initDirectory(doc: Document): void {
   const error = panel.querySelector<HTMLElement>("#volume-error");
   const volumeBox = panel.querySelector<HTMLFieldSetElement>("[data-volume-group]");
   if (!from || !to || !error || !volumeBox) return;
+  const rangeInputs = [from, to];
   let typed = false;
   const message = (text = ""): void => {
     error.textContent = text;
     if (text) paint?.();
-    for (const input of [from, to]) {
+    for (const input of rangeInputs) {
       if (text) input.setAttribute("aria-invalid", "true");
       else input.removeAttribute("aria-invalid");
     }
@@ -349,8 +341,10 @@ export function initDirectory(doc: Document): void {
   let paint: (() => void) | undefined;
   /** Redraws with the control in use held still: the title, the scale note and the jump links above the panel change
    *  with the list, and so do the panel's own groups. A control scrolled off screen is no longer in use. */
-  const hold = (redraw: () => void): void => {
-    const used = panel.contains(doc.activeElement) ? doc.activeElement : null;
+  const hold = (
+    redraw: () => void,
+    used: Element | null = panel.contains(doc.activeElement) ? doc.activeElement : null,
+  ): void => {
     const { top, bottom } = used?.getBoundingClientRect() ?? { top: 0, bottom: 0 };
     redraw();
     if (bottom > 0 && top < view.innerHeight && used?.getClientRects().length)
@@ -368,7 +362,7 @@ export function initDirectory(doc: Document): void {
   };
 
   const applyRange = (): void => {
-    if ([from, to].some((input) => input.validity.badInput || !/^(?:\d{1,3})?$/.test(input.value))) {
+    if (rangeInputs.some((input) => input.validity.badInput || !/^(?:\d{1,3})?$/.test(input.value))) {
       message("Use whole numbers from 0 to 999.");
       return;
     }
@@ -385,7 +379,7 @@ export function initDirectory(doc: Document): void {
     chosen = { ...chosen, volume: typed ? [`${from.value || 0}-${to.value}`] : [] };
     change();
   };
-  for (const input of [from, to]) {
+  for (const input of rangeInputs) {
     input.addEventListener("change", applyRange);
     input.addEventListener("keydown", (event) => {
       if (event.key === "Enter") {
@@ -403,9 +397,9 @@ export function initDirectory(doc: Document): void {
       count.removeAttribute("id");
       count.parentElement?.removeAttribute("id");
     }
+    let stored = rows.flatMap((row) => row.versions.flatMap((version) => version.tokens));
     const groupOf = (key: Key) => {
       const letter = key.charAt(0);
-      const stored = rows.flatMap((row) => row.versions.flatMap((version) => version.tokens.split(" ")));
       const values = inOrder(key, [
         ...(key === "volume"
           ? [...panel.querySelectorAll<HTMLElement>("[data-volume]")].map((pill) => pill.dataset.volume ?? "")
@@ -417,7 +411,7 @@ export function initDirectory(doc: Document): void {
       if (backpacks && (key === "maker" || key === "fabric")) box.id = `cj-filter-${key}`;
       if (key !== "volume") {
         const legend = doc.createElement("legend");
-        legend.textContent = LEGENDS[key];
+        legend.textContent = key === "build" ? "Kind of pack" : label(key, key);
         box.append(legend);
       }
       const pills = values.map((value) => {
@@ -442,10 +436,16 @@ export function initDirectory(doc: Document): void {
             ...chosen,
             [key]: had ? chosen[key].filter((other) => other !== value) : inOrder(key, [...chosen[key], value]),
           };
-          if (!typed && (!LARGE || counted))
+          if (!typed && (!LARGE || counted) && chosen.volume.length)
             chosen = {
               ...chosen,
-              volume: chosen.volume.filter((value) => matching({ ...chosen, volume: [value] }).bags > 0),
+              volume: chosen.volume.filter(
+                (val) =>
+                  countIn(
+                    rows.map((r) => r.versions),
+                    stateOf({ ...chosen, volume: [val] }, ""),
+                  ).bags > 0,
+              ),
             };
           change();
           if (pill.hidden) openButton.focus();
@@ -467,7 +467,7 @@ export function initDirectory(doc: Document): void {
     for (const [value, text] of sorts) {
       if (value === "fabric-asc" && (!backpacks || !panel.hasAttribute("data-fabrics"))) continue;
       if (
-        LINK_SORTS.has(value) &&
+        (value === "price-asc" || value === "gpl-asc") &&
         value !== linked.sort &&
         !(packControls && (value === "gpl-asc" || panel.hasAttribute("data-priced")))
       )
@@ -495,6 +495,7 @@ export function initDirectory(doc: Document): void {
     if (packControls) field.append(reset);
     if (LARGE && !counted)
       addGroups = () => {
+        stored = rows.flatMap((row) => row.versions.flatMap((version) => version.tokens));
         const added = KEYS.filter((key) => key !== "volume").map(groupOf);
         groups.push(...added);
         volumeBox.after(...added.map(({ box }) => box));
@@ -503,17 +504,30 @@ export function initDirectory(doc: Document): void {
     return () => {
       reset.hidden = !error.textContent && !KEYS.some((key) => chosen[key].length);
       for (const { key, box, pills } of groups) {
-        const all = matching({ ...chosen, [key]: [] });
-        const found = pills.map(({ value }) => matching({ ...chosen, [key]: [value] }));
+        if (LARGE && !counted) {
+          for (const { value, pill } of pills) {
+            pill.setAttribute("aria-pressed", String(chosen[key].includes(value) && !(key === "volume" && typed)));
+          }
+          continue;
+        }
+        const base = stateOf({ ...chosen, [key]: [] }, "");
+        const active = rows
+          .map((row) => row.versions.filter((v) => !base || passes(base, v.tokens, v.vol)))
+          .filter((vs) => vs.length);
         // A fabric can narrow the choice within a bag without removing the bag.
         const measure = key === "fabric" ? "versions" : "bags";
-        const useful = found.filter((n) => n.bags).length > 1 && found.some((n) => n.bags && n[measure] < all[measure]);
+        const all = key === "fabric" ? active.reduce((n, vs) => n + vs.length, 0) : active.length;
+        const found = pills.map(({ value }) =>
+          countIn(
+            active,
+            key === "volume" ? stateOf({ ...empty, volume: [value] }, "") : { g: [[key[0] + value]], v: [], o: "" },
+          ),
+        );
+        const useful = found.filter((n) => n.bags).length > 1 && found.some((n) => n.bags && n[measure] < all);
         pills.forEach(({ value, pill }, i) => {
           const pressed = chosen[key].includes(value) && !(key === "volume" && typed);
-          if (!LARGE || counted)
-            pill.textContent = `${key === "maker" ? makers?.[value] : label(key, value)} (${found[i]?.bags})`;
+          pill.textContent = `${key === "maker" ? makers?.[value] : label(key, value)} (${found[i]?.bags})`;
           pill.setAttribute("aria-pressed", String(pressed));
-          if (LARGE && !counted) return;
           pill.hidden = !pressed && !(useful && found[i]?.bags);
         });
         box.hidden = key !== "volume" && pills.every(({ pill }) => pill.hidden);
@@ -560,35 +574,34 @@ export function initDirectory(doc: Document): void {
     restore();
     swap(false);
     setOpen(true);
-    if (LARGE && waiting?.waits()) {
-      openButton.focus({ preventScroll: true });
-      return;
-    }
-    commit();
+    const waits = LARGE && waiting?.waits();
+    if (!waits) commit();
     openButton.focus({ preventScroll: true });
+    if (waits) return;
     view.scrollTo({ top, behavior: "instant" });
     if (reading && !target.hidden && !onScreen(target))
       target.scrollIntoView({ block: "nearest", behavior: "instant" });
   });
 
   clearFields();
-  // The browser can reach a fragment before the controls load. Keep its position across the first filter.
-  const top =
-    !LARGE && linked.chosen.type && anchor && onScreen(anchor) ? anchor.getBoundingClientRect().top : undefined;
   bar.hidden = false;
   bar.dataset.ready = "";
   if (typeField) typeField.value = linked.chosen.type;
   if (!LARGE && linked.chosen.type) {
-    restore();
-    commit();
-    if (top !== undefined && anchor?.getClientRects().length)
-      view.scrollBy({ top: anchor.getBoundingClientRect().top - top, behavior: "instant" });
+    // The browser can reach a fragment before the controls load. Keep its position across the first filter.
+    hold(() => {
+      restore();
+      commit();
+    }, anchor);
   } else if (stateOf(linked.chosen, linked.sort)) swap(true);
 
   if (LARGE && later) {
-    waiting = waitingView(doc, {
+    waiting = waitingView(
+      doc,
       later,
-      reload() {
+      count,
+      openButton,
+      () => {
         const st = stateOf(chosen, sort);
         const pages = later.pages;
         if (pages)
@@ -596,10 +609,7 @@ export function initDirectory(doc: Document): void {
             pages.address(pages.wanted.n) + (st ? format(st) : "") + (pages.wanted.id ? `#${pages.wanted.id}` : ""),
           );
       },
-      count,
-      home: openButton,
-      commit: draw,
-      current() {
+      () => {
         const wanted = later.pages?.wanted;
         const now = [chosen, sort, from.value, to.value, typed] as const;
         return () => {
@@ -609,7 +619,8 @@ export function initDirectory(doc: Document): void {
           paint?.();
         };
       },
-    });
+      draw,
+    );
     later.start({
       index(entries, found) {
         found.forEach(([slug, tokens, versions], i) => {
@@ -617,7 +628,12 @@ export function initDirectory(doc: Document): void {
           if (!el) return;
           rows.push({
             el,
-            versions: versions.map(([version, own, vol]) => ({ el, slug: version, tokens: `${tokens} ${own}`, vol })),
+            versions: versions.map(([version, own, vol]) => ({
+              el,
+              slug: version,
+              tokens: `${tokens} ${own}`.split(" "),
+              vol,
+            })),
             jump: undefined,
             table: comparison.get(slug),
             panes: [],
