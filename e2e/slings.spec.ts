@@ -150,9 +150,12 @@ test("each card paints its listing views with rulers and a reachable final view"
     .filter((b) => b.views.length);
   expect(drawn.some((b) => b.views.some((d) => d.view === "front" || d.view === "back"))).toBe(true);
   await expect(strips).toHaveCount(drawn.length);
-  for (const { model, views: expected } of drawn) {
-    const strip = page.locator(`.card[data-model="${model.slug}"] .drawing-strip`);
-
+  // In page order: a jump over cards not yet laid out moves the view again once they are.
+  const slugs = await strips.evaluateAll((all) => all.map((el) => el.closest<HTMLElement>(".card")?.dataset.model));
+  expect(new Set(slugs)).toEqual(new Set(drawn.map(({ model }) => model.slug)));
+  for (const slug of slugs) {
+    const expected = drawn.find(({ model }) => model.slug === slug)?.views ?? [];
+    const strip = page.locator(`.card[data-model="${slug}"] .drawing-strip`);
     await strip.scrollIntoViewIfNeeded();
     if (expected.some((d) => d.view === "front" || d.view === "back"))
       await expect(strip.locator(".dh:visible").first()).toBeVisible();
