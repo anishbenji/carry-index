@@ -1026,3 +1026,45 @@ robic-330d:
     basis: page
     method: Published fabric specification
     fields: [name_as_written]
+recor-cordura-ripstop:
+  name: Re/Cor CORDURA ripstop nylon
+  maker: CORDURA
+  family: nylon
+  fibre: nylon
+  uhmwpe_role: none
+  uhmwpe_content: *id001
+  in_uhmwpe_section: *id002
+  checks:
+  - date: '2026-12-20'
+    source: able-carry-core-sling-plus-midnight-blue
+    basis: page
+    method: Maker's product page
+    fields: [name_as_written]
+recor-210d-ripstop:
+  name: re/cor 210D ripstop nylon
+  maker: CORDURA
+  family: nylon
+  fibre: nylon
+  uhmwpe_role: none
+  uhmwpe_content: *id001
+  in_uhmwpe_section: *id002
+  checks:
+  - date: '2026-12-20'
+    source: able-carry-max-edc-ripstop-black
+    basis: page
+    method: Maker's product page
+    fields: [name_as_written]
+nylon-840d:
+  name: 840D nylon
+  maker: Mill not stated
+  family: nylon
+  fibre: nylon
+  uhmwpe_role: none
+  uhmwpe_content: *id001
+  in_uhmwpe_section: *id002
+  checks:
+  - date: '2026-12-20'
+    source: rework-gear-toshi-pack-20l-v2
+    basis: page
+    method: Maker's product page
+    fields: [name_as_written]

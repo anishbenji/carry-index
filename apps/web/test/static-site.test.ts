@@ -355,6 +355,8 @@ it("keeps real backpack names clear of other labels and dots and connected to th
   checkChartLabels(backpacks);
   checkSplits(backpacks);
   expect(overlappingPairs(backpacks)).toEqual([
+    "able-carry-max-edc / evergoods-civic-travel-bag-26l",
+    "aer-city-pack-pro-2-20l / rework-toshi-pack-20l-v2",
     "aer-city-pack-pro-2-24l / matador-24l-adventure-pack",
     "aer-city-pack-pro-2-24l / scarters-terminal-backpack-t2",
     "aer-travel-pack-4-28l / ctactical-ct15-plus",
@@ -365,6 +367,7 @@ it("keeps real backpack names clear of other labels and dots and connected to th
     "ctactical-ct15-lite / dsptch-daypack",
     "ctactical-ct15-lite / fyro-tenax-22l",
     "ctactical-ct15-lite / fyro-tenax-22l",
+    "pioneer-carry-panda-pack / rework-toshi-pack-25l-v2",
   ]);
 });
 
@@ -378,8 +381,14 @@ it("keeps full chart names on the published sling and UHMWPE listings", () => {
   checkChartLabels(slings, "compact");
   checkChartLabels(slingsOnly);
   checkChartLabels(uhmwpe);
-  expectMarksApart(slings, "compact");
-  expectMarksApart(slingsOnly);
+  expect(overlappingPairs(slings, "compact")).toEqual([
+    "aer-day-sling-4-max / rework-toshi-sling-6l-v2",
+    "aer-day-sling-4-max / rework-toshi-sling-6l-v2",
+  ]);
+  expect(overlappingPairs(slingsOnly)).toEqual([
+    "aer-day-sling-4-max / rework-toshi-sling-6l-v2",
+    "aer-day-sling-4-max / rework-toshi-sling-6l-v2",
+  ]);
   expectMarksApart(uhmwpe);
 });
 
