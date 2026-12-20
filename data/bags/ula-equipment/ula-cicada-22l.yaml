@@ -423,7 +423,7 @@ model:
 variants:
 - id: ultra-cicada
   name: ULTRA Cicada
-  short_name: Standard
+  short_name: ULTRA
   page: ula-ultra-cicada
   link:
     url: https://www.ula-equipment.com/product/ultra-cicada/
@@ -591,7 +591,7 @@ variants:
       quote: Luggage Pass-through Sleeve
 - id: ultra-cicada-ewp
   name: ULTRA Cicada EWP
-  short_name: EWP
+  short_name: ULTRA EWP
   page: ula-ultra-cicada-ewp
   link:
     url: https://www.ula-equipment.com/product/ultra-cicada-ewp/
@@ -747,7 +747,7 @@ variants:
       quote: Luggage Pass-through Sleeve
 - id: ultra-muse-cicada-ewp
   name: ULTRA Muse Cicada EWP
-  short_name: Muse EWP
+  short_name: ULTRA Muse EWP
   page: ula-ultra-muse-cicada
   link:
     url: https://www.ula-equipment.com/product/ultra-muse-cicada/
@@ -904,7 +904,6 @@ variants:
 - id: x50-cicada
   name: X50 Cicada
   short_name: X-Pac
-  record: comparison
   page: ula-x50-cicada
   link:
     url: https://www.ula-equipment.com/product/x50-cicada/
@@ -914,6 +913,7 @@ variants:
     shell:
     - x-pac-x50
     shell_as_written: X-Pac X50
+    lining: 210D liner
   volume_l: 22
   weight_g: 870
   dims_cm:
@@ -923,11 +923,32 @@ variants:
   as_written:
     weight: 30.7 OZ | 870.3 GM
     dims: 18″ × 11″ × 5″
+  # ULA gives the sleeve as 15.5 × 10 in, which is not a screen size; it rates no laptop size.
+  opening: Front-loading
   price:
     amount: 319.99
     currency: USD
     seller: ula-equipment
   checks:
+  - date: '2026-12-19'
+    source: ula-x50-cicada
+    basis: page
+    method: Maker product page, shared features read for this version
+    fields: [laptop, opening]
+  - date: '2026-12-16'
+    source: ula-x50-cicada
+    basis: page
+    method: Maker product page
+    fields:
+      - name
+      - volume_l
+      - weight_g
+      - dims_cm
+      - colourways
+      - price
+      - fabric.shell
+      - fabric.lining
+      - made_in
   - date: '2026-11-13'
     source: ula-x50-cicada
     basis: page
@@ -961,6 +982,69 @@ variants:
         - 11
         - 5
         from: maker
+  made_in: USA
+  colourways:
+    - name: Foliage
+  card:
+    opens:
+      value: front_panel
+      words: front-loading backpack
+      basis: page
+      source: ula-x50-cicada
+      read: '2026-12-19'
+      quote: 'The X50 Cicada is a sleek, front-loading backpack designed for seamless organization.'
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: ula-x50-cicada
+      read: '2026-12-19'
+      quote: 'Exterior Accessible Padded Laptop Sleeve w/ False Bottom'
+    laptop_fits: null
+    zips:
+    - words: 'Rugged YKK Aquaguard Zippers'
+      basis: page
+      source: ula-x50-cicada
+      read: '2026-12-19'
+      quote: 'Rugged YKK Aquaguard Zippers'
+    max_load:
+      value:
+        metric: 11 kg
+        imperial: 25 lb
+      basis: page
+      source: ula-x50-cicada
+      read: '2026-12-19'
+      quote: 'MAX LOAD: 25 LBS | 11 KG'
+    hip_belt:
+      value: attachment_points
+      words: sold separately
+      basis: page
+      source: ula-x50-cicada
+      read: '2026-12-19'
+      quote: '1″ Fixed Hipbelt Attachment Loops (Hipbelt Sold Separately.)'
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 2
+        kind: internal_stretch
+      words: stretch mesh
+      basis: page
+      source: ula-x50-cicada
+      read: '2026-12-19'
+      quote: 'dual internal UltraStretch mesh bottle/accessory pockets'
+    hidden_pocket:
+      value: true
+      words: passport
+      basis: page
+      source: ula-x50-cicada
+      read: '2026-12-19'
+      quote: 'a hidden passport pocket in the false backpanel'
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: ula-x50-cicada
+      read: '2026-12-19'
+      quote: 'Luggage Pass-through Sleeve'
 features:
 - id: cicada-feat-5
   text: 'The stealth passport pocket sits in the false back panel.'
@@ -969,14 +1053,16 @@ features:
   - ula-ultra-cicada
   - ula-ultra-cicada-ewp
   - ula-ultra-muse-cicada
+  - ula-x50-cicada
   applies_to:
   - ultra-cicada
   - ultra-cicada-ewp
   - ultra-muse-cicada-ewp
+  - x50-cicada
   replaces: cicada-pro-5
   was_kind: pro
   status: approved
-  checked: 'Anish approved this edit on 10 Dec 2026 (task 112, say it once, item R19).'
+  checked: 'Anish approved this edit on 10 Dec 2026 (task 112, say it once, item R19). 19 Dec 2026: extended to the X-Pac version, whose own ULA page states the same, read that day.'
 - id: cicada-feat-6
   text: Stands up on its own.
   scope: design
@@ -1004,11 +1090,17 @@ claims:
   observed_on:
   - ultra-cicada
   - ultra-muse-cicada-ewp
+  applies_to:
+  - ultra-cicada
+  - ultra-cicada-ewp
+  - ultra-muse-cicada-ewp
   status: approved
   source_notes:
   - source: pack-hacker-cicada
+    version: ULTRA version
     about: same build (standard ULTRA Cicada, not the EWP); two weeks of use; affiliate links, sample status not stated
   - source: ula-ultra-muse-cicada
+    version: ULTRA Muse EWP version
     about: same build (ULTRA Muse Cicada EWP); one verified-owner review on ULA's own page
   evidence:
     status: supported
@@ -1039,6 +1131,7 @@ claims:
   status: approved
   source_notes:
   - source: pack-hacker-cicada
+    version: ULTRA version
     about: same build (standard ULTRA Cicada, not the EWP); two weeks of use; affiliate links, sample status not stated
   - source: the-brooks-review-p-35024
     version: X-Pac X50 version
@@ -1064,8 +1157,10 @@ claims:
   status: approved
   source_notes:
   - source: ula-ultra-cicada-ewp
+    version: ULTRA EWP version
     about: same build (ULTRA 400TX Cicada, EWP version); the description does not say the pockets lie flat or vanish
   - source: ula-ultra-cicada-ewp
+    version: ULTRA EWP version
     about: same build (ULTRA 400TX Cicada, EWP version)
   other_builds:
   - source: pack-hacker-cicada
@@ -1086,6 +1181,7 @@ claims:
   status: approved
   source_notes:
   - source: ula-ultra-cicada-ewp
+    version: ULTRA EWP version
     about: same build (ULTRA 400TX Cicada, EWP version)
   other_builds:
   - source: ula-equipment-p-536810
@@ -1106,8 +1202,10 @@ claims:
   status: approved
   source_notes:
   - source: ula-ultra-cicada-ewp
+    version: ULTRA EWP version
     about: same build (ULTRA 400TX Cicada, EWP version)
   - source: ula-ultra-cicada-ewp
+    version: ULTRA EWP version
     about: same build (ULTRA 400TX Cicada, EWP version)
   other_builds:
   - source: ula-equipment-p-538083
@@ -1131,6 +1229,7 @@ claims:
   status: approved
   source_notes:
   - source: pack-hacker-cicada
+    version: ULTRA version
     about: same build (standard ULTRA Cicada, not the EWP); two weeks of use; affiliate links, sample status not stated
   evidence:
     status: supported
@@ -1155,8 +1254,10 @@ claims:
   status: held
   source_notes:
   - source: ula-ultra-cicada-ewp
+    version: ULTRA EWP version
     about: same build (ULTRA Cicada EWP); verified-owner reviews on ULA's own page
   - source: pack-hacker-cicada
+    version: ULTRA version
     about: same build (standard ULTRA Cicada, not the EWP); two weeks of use; affiliate links, sample status not stated
   evidence:
     status: supported
@@ -1167,7 +1268,7 @@ claims:
   added_in: reviews-2026-11-17
 - id: cicada-con-6
   kind: con
-  text: The standard version has no outside bottle pockets, so water is harder to reach.
+  text: The ULTRA version has no outside bottle pockets, so water is harder to reach.
   voice: reviewers
   support: one review
   scope: design
@@ -1179,6 +1280,7 @@ claims:
   status: held
   source_notes:
   - source: pack-hacker-cicada
+    version: ULTRA version
     about: same build (standard ULTRA Cicada, not the EWP); two weeks of use; affiliate links, sample status not stated
   evidence:
     status: supported

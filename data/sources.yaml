@@ -3064,3 +3064,111 @@ ecopak-eplx600-multicam-fabric:
   publisher: Challenge Sailcloth
   archived: null
   last_ok: '2026-12-16'
+ula-30l-robic-dragonfly:
+  url: https://www.ula-equipment.com/product/dragonfly/
+  kind: maker-page
+  publisher: ULA Equipment
+  archived: null
+  last_ok: '2026-12-16'
+ula-30l-patchless-robic-dragonfly:
+  url: https://www.ula-equipment.com/product/robic-30l-patchless-dragonfly/
+  kind: maker-page
+  publisher: ULA Equipment
+  archived: null
+  last_ok: '2026-12-16'
+ula-30l-patchless-x-pac-dragonfly:
+  url: https://www.ula-equipment.com/product/x-pac-30l-patchless-dragonfly/
+  kind: maker-page
+  publisher: ULA Equipment
+  archived: null
+  last_ok: '2026-12-16'
+ula-36l-robic-dragonfly:
+  url: https://www.ula-equipment.com/product/36l-robic-dragonfly/
+  kind: maker-page
+  publisher: ULA Equipment
+  archived: null
+  last_ok: '2026-12-16'
+ula-36l-patchless-robic-dragonfly:
+  url: https://www.ula-equipment.com/product/robic-36l-patchless-dragonfly/
+  kind: maker-page
+  publisher: ULA Equipment
+  archived: https://web.archive.org/web/20260811075756/https://www.ula-equipment.com/product/robic-36l-patchless-dragonfly/
+  last_ok: '2026-12-16'
+ula-36l-x-pac-dragonfly:
+  url: https://www.ula-equipment.com/product/xpac-36l-dragonfly/
+  kind: maker-page
+  publisher: ULA Equipment
+  archived: null
+  last_ok: '2026-12-16'
+ctactical-ct21-plus-cordura-nylon-1000d-black:
+  url: https://ctactical.com/products/ct21-plus-cordura-nylon-1000d
+  kind: maker-page
+  publisher: Ctactical
+  archived: null
+  last_ok: '2026-12-16'
+chuyentactical-balo-ct21-plus-cordura-nylon-1000d:
+  url: https://chuyentactical.com/balo-ct21-plus-cordura-nylon-1000d
+  kind: maker-page
+  publisher: Ctactical (Chuyên Tactical, its Vietnamese store)
+  archived: null
+  last_ok: '2026-12-16'
+ctactical-ct21-plus-cordura-nylon-1000d:
+  url: https://ctactical.com/products/ct21-plus-cordura-nylon-1000d-burnt-orange
+  kind: maker-page
+  publisher: Ctactical
+  archived: null
+  last_ok: '2026-12-16'
+chuyentactical-balo-ct21-plus-robic-nylon-420d-ripstop:
+  url: https://chuyentactical.com/balo-ct21-plus-robic-nylon-420d-ripstop
+  kind: maker-page
+  publisher: Ctactical (Chuyên Tactical, its Vietnamese store)
+  archived: null
+  last_ok: '2026-12-16'
+ctactical-ct21-plus-robic-nylon-420d-ripstop:
+  url: https://ctactical.com/products/ct21-plus-robic-nylon-420d-ripstop
+  kind: maker-page
+  publisher: Ctactical
+  archived: null
+  last_ok: '2026-12-16'
+chuyentactical-balo-ct21-plus-ecopak-eplx600:
+  url: https://chuyentactical.com/balo-ct21-plus-ecopak-eplx600
+  kind: maker-page
+  publisher: Ctactical (Chuyên Tactical, its Vietnamese store)
+  archived: null
+  last_ok: '2026-12-16'
+ctactical-ct21-plus-ecopak-eplx600-mcb:
+  url: https://ctactical.com/products/ct21-plus-ecopak-eplx600-mcb
+  kind: maker-page
+  publisher: Ctactical
+  archived: null
+  last_ok: '2026-12-16'
+ctactical-ct21-plus-waxed-canvas-fieldbean:
+  url: https://ctactical.com/products/ct21-plus-waxed-canvas-1
+  kind: maker-page
+  publisher: Ctactical
+  archived: null
+  last_ok: '2026-12-16'
+chuyentactical-balo-ct21-plus-rough-tex-nylon-1000d:
+  url: https://chuyentactical.com/balo-ct21-plus-rough-tex-nylon-1000d
+  kind: maker-page
+  publisher: Ctactical (Chuyên Tactical, its Vietnamese store)
+  archived: null
+  last_ok: '2026-12-16'
+ctactical-ct21-plus-rough-tex-nylon-1000d:
+  url: https://ctactical.com/products/ct21-plus-rough-tex-nylon-1000d
+  kind: maker-page
+  publisher: Ctactical
+  archived: null
+  last_ok: '2026-12-16'
+chuyentactical-balo-ct21-plus-soft-stuff-nylon-1000d:
+  url: https://chuyentactical.com/balo-ct21-plus-soft-stuff-nylon-1000d
+  kind: maker-page
+  publisher: Ctactical (Chuyên Tactical, its Vietnamese store)
+  archived: null
+  last_ok: '2026-12-16'
+ctactical-ct21-plus-soft-stuff-nylon-1000d:
+  url: https://ctactical.com/products/ct21-plus-soft-stuff-nylon-1000d
+  kind: maker-page
+  publisher: Ctactical
+  archived: null
+  last_ok: '2026-12-16'
