@@ -341,7 +341,7 @@ export function Chart(props: {
           <tbody>
             <For each={props.models}>
               {(model) => {
-                const build = modelSummary(model).versions[0];
+                const build = modelSummary(model).weight[0].versions[0];
                 return (
                   <tr>
                     <th scope="row">{chartName(model)}</th>
