@@ -938,6 +938,8 @@ claims:
   - stranded-variable-review-aer-city-pack-pro-2-24l-ultra
   observed_on:
   - city-pack-pro-2-ultra-24l
+  applies_to:
+  - city-pack-pro-2-ultra-24l
   status: approved
   source_notes:
   - source: stranded-variable-review-aer-city-pack-pro-2-24l-ultra

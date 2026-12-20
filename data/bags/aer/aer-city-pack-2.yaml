@@ -751,6 +751,8 @@ claims:
   - rakuten-aer-city-pack-2-ultra-reviews
   observed_on:
   - city-pack-2-ultra
+  applies_to:
+  - city-pack-2-ultra
   status: approved
   source_notes:
   - source: nitpacker-video-aer-city-pack-2-ultra
