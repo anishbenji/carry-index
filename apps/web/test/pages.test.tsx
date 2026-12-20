@@ -87,6 +87,42 @@ describe("HomePage drawing approval", () => {
       done();
     }
   });
+
+  it("shows the EDX as its ULTRA version alone, and as the Lite once that lighter version is listed", () => {
+    const version = (slug: string, weightGrams: number, height: number): PublicBuild => ({
+      ...fixture,
+      slug: `matador-x-carryology-edx-${slug}`,
+      weightGrams,
+      capacityLitres: 20,
+      dimensionsMm: { height, width: 300, depth: 150 },
+    });
+    const ultra = version("ultra-backpack", 520, 450);
+    const lite = version("lite-backpack", 371, 454);
+    const line = (builds: PublicModel["builds"]) => {
+      const edx: PublicModel = { ...model, slug: "matador-edx", name: "EDX", category: "backpack", builds };
+      const { root, done } = mount(() => <HomePage models={[edx]} backpacks={false} />);
+      try {
+        return {
+          caption: text(root.querySelector(".line .cap")),
+          href: root.querySelector(".line li a")?.getAttribute("href"),
+          weight: text(root.querySelector(".line .tag [data-unit]")),
+          drawing: root.querySelector(".line .up svg")?.outerHTML,
+        };
+      } finally {
+        done();
+      }
+    };
+    const before = line([ultra]);
+    expect(before.caption).toContain("EDX 20 L");
+    expect(before.href).toBe("/bags/matador-edx");
+    expect(before.drawing).toBeDefined();
+
+    const after = line([ultra, lite]);
+    expect(after.caption).toContain("EDX Lite, 20 L");
+    expect(after.href).toBe("/bags/matador-edx#v-matador-x-carryology-edx-lite-backpack");
+    expect(after.weight).toMatch(/^371\sg$/);
+    expect(after.drawing).toBe(before.drawing);
+  });
 });
 
 describe("HomePage fabric list", () => {
