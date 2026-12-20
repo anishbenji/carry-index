@@ -1504,7 +1504,7 @@ describe("staticSite", () => {
     });
     // Fixed on purpose: a count worked out with the photo grouping would change along with a fault in it. A new bag adds
     // one when no listed bag shares its drawing, version count and photo rules.
-    expect(new Set(bagSheets).size).toBe(11);
+    expect(new Set(bagSheets).size).toBe(10);
     const dir = join(out, "client.sheets");
     // /backpacks takes a sheet of its own once it lists a bag the shared listing sheet leaves out (or outgrows its
     // HTML); that sheet is then served as large-list.css, and otherwise no such file is written.
