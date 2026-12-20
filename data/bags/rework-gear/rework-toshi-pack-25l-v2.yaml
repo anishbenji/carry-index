@@ -43,6 +43,7 @@ model:
 variants:
 - id: rework-toshi-pack-25l-v2-x-pac-x21
   name: Toshi Pack 25L V2 X-Pac X21/X42
+  short_name: X-Pac
   page: rework-gear-toshi-pack-25l-v2
   link:
     url: https://reworkgear.com/products/toshi-pack-25l-v2
@@ -182,6 +183,141 @@ variants:
       source: rework-gear-toshi-pack-25l-v2
       read: '2026-12-16'
       quote: Vertical luggage pass-through
+- id: rework-toshi-pack-25l-v2-nylon-840d
+  name: Toshi Pack 25L V2 840D Nylon
+  short_name: 840D Nylon
+  page: rework-gear-toshi-pack-25l-v2-840d-black
+  link:
+    url: https://reworkgear.com/products/toshi-pack-25l-v2?variant=55773159686436
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - nylon-840d
+    shell_as_written: 840D Nylon
+    lining: Gray 210-denier PU-coated ripstop nylon
+  volume_l: 25
+  weight_g: 1200
+  dims_cm:
+    h: 48
+    w: 31.5
+    d: 17.5
+  units:
+    weight:
+      metric:
+        g: 1200
+        from: maker
+      imperial:
+        lb: 2.6
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 48
+        - 31.5
+        - 17.5
+        from: maker
+      imperial:
+        in:
+        - 18.9
+        - 12.4
+        - 6.9
+        from: maker
+  laptop:
+    max_in: 16
+  price:
+    amount: 209
+    currency: USD
+    seller: rework-gear
+  colourways:
+  - name: Black
+    shell: nylon-840d
+    page: rework-gear-toshi-pack-25l-v2-840d-black
+  warranty: Rework Gear offers a limited lifetime warranty for defects and functional failures. It excludes long-term delamination.
+  made_in: Vietnam
+  checks:
+  - date: '2026-12-20'
+    source: rework-gear-toshi-pack-25l-v2-840d-black
+    basis: page
+    method: Product specifications for the 840D Nylon option. Dimensions read as H × W × D.
+    fields:
+    - name
+    - volume_l
+    - weight_g
+    - dims_cm
+    - fabric.shell
+    - fabric.lining
+    - laptop
+  - date: '2026-12-20'
+    source: rework-gear-toshi-pack-25l-v2-840d-black
+    basis: page
+    method: US option 840D Black, variant 55773159686436, regular USD price.
+    fields:
+    - price
+    - colourways
+  - date: '2026-12-16'
+    source: rework-gear-warranty
+    basis: page
+    method: Maker warranty terms.
+    fields:
+    - warranty
+  - date: '2026-12-16'
+    source: rework-gear-faqs
+    basis: page
+    method: Maker FAQ on production.
+    fields:
+    - made_in
+  card:
+    opens:
+      value: clamshell
+      words: Full clamshell
+      basis: page
+      source: rework-gear-toshi-pack-25l-v2-840d-black
+      read: '2026-12-20'
+      quote: Full clam-shell opening
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: rework-gear-toshi-pack-25l-v2-840d-black
+      read: '2026-12-20'
+      quote: Dedicated laptop compartment
+    laptop_fits: null
+    zips:
+    - words: YKK RC exterior zips with DWR
+      basis: page
+      source: rework-gear-toshi-pack-25l-v2-840d-black
+      read: '2026-12-20'
+      quote: Exterior YKK RC Zippers with DWR (Durable Water Repellent) Finish
+    - words: '#5 YKK RC Zippers'
+      basis: page
+      source: rework-gear-toshi-pack-25l-v2-840d-black
+      read: '2026-12-20'
+      quote: '#5 YKK RC Zippers'
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 2
+        kind: external
+      basis: page
+      source: rework-gear-toshi-pack-25l-v2-840d-black
+      read: '2026-12-20'
+      quote: Dual side pockets with drainage outlets (Water bottles up to 9cm/3.5″ in diameter)
+    hidden_pocket:
+      value: true
+      words: for a tracker
+      basis: page
+      source: rework-gear-toshi-pack-25l-v2-840d-black
+      read: '2026-12-20'
+      quote: Hidden smart tracker pocket
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: rework-gear-toshi-pack-25l-v2-840d-black
+      read: '2026-12-20'
+      quote: Vertical luggage pass-through
 features:
 - id: rework-toshi-pack-25l-v2-dual-access-pocket
   text: The same pocket opens from either side while the pack is on your shoulder.
@@ -190,6 +326,7 @@ features:
   - rework-gear-toshi-pack-25l-v2
   applies_to: &id001
   - rework-toshi-pack-25l-v2-x-pac-x21
+  - rework-toshi-pack-25l-v2-nylon-840d
   status: approved
   checked: Copy approved on 16 Dec 2026.
 - id: rework-toshi-pack-25l-v2-laptops

@@ -1170,6 +1170,27 @@ describe("publicExportFrom: imperial figures (docs/units.md, rules 1 and 2)", ()
     });
   });
 
+  it.each<[string, [number, number, number], [number, number, number], boolean]>([
+    ["whole centimetres under 1 cm away", [25, 14, 7], [10, 5.5, 2.5], true],
+    ["whole centimetres 0.99 cm away", [25, 14, 7], [10, 5.5, 2.366], true],
+    ["whole centimetres 1.01 cm away", [25, 14, 7], [10, 5.5, 2.358], false],
+    ["centimetres with a decimal over 4% away", [25, 14, 6.9], [10, 5.5, 2.5], false],
+    ["a depth in whole centimetres beside a side that is not", [25.4, 14, 7], [10, 5.5, 2.5], false],
+    ["a long side over 1 cm away but within 4%", [50, 30, 15], [19.2, 11.8, 5.9], true],
+  ])("holds two printed sizes to the limit: %s", (_, cm, inches, accepted) => {
+    const [h, w, d] = cm;
+    const model = MODEL.replace(
+      "    h: 45.7\n    w: 27.9\n    d: 12.7\n",
+      `    h: ${h}\n    w: ${w}\n    d: ${d}\n`,
+    ).replace(
+      "cm: [45.7, 27.9, 12.7]\n        from: converted\n      imperial:\n        in: [18, 11, 5]",
+      `cm: [${cm.join(", ")}]\n        from: maker\n      imperial:\n        in: [${inches.join(", ")}]`,
+    );
+    const build = () => light(input({}, [model, SECOND]))?.dimensionsInches;
+    if (accepted) expect(build()).toEqual({ height: inches[0], width: inches[1], depth: inches[2], converted: false });
+    else expect(build).toThrow(/example-pack-30l-light.*units\.dims\.imperial\.in is far from dims_cm/);
+  });
+
   it.each<[string, [string, string], RegExp]>([
     ["a metric weight in units that is not weight_g", ["g: 812", "g: 813"], /example-pack-30l-light.*units\.weight/],
     ["a maker's pounds far from the grams", ["lb: 1.79", "lb: 17.9"], /example-pack-30l-light.*units\.weight/],
@@ -2086,11 +2107,17 @@ describe("readPublicExport reads data/ and drawings/ only through the guarded re
 });
 
 const approved: Record<string, { versions: string[]; comparison?: string }> = {
-  "able-carry/able-carry-core-sling-plus": { versions: ["able-carry-core-sling-plus-ultra-200x"] },
+  "able-carry/able-carry-core-sling-plus": {
+    versions: [
+      "able-carry-core-sling-plus-ripstop",
+      "able-carry-core-sling-plus-ultra-200x",
+      "able-carry-core-sling-plus-x-pac-vx21",
+    ],
+  },
   "able-carry/able-carry-daybreaker-2": {
     versions: ["able-carry-daybreaker-2-x-pac-vx21", "able-carry-daybreaker-2-x-pac-x42"],
   },
-  "able-carry/able-carry-max-edc": { versions: ["able-carry-max-edc-x-pac-vx21"] },
+  "able-carry/able-carry-max-edc": { versions: ["able-carry-max-edc-ripstop-210d", "able-carry-max-edc-x-pac-vx21"] },
   "aer/aer-city-pack-2": { versions: ["city-pack-2", "city-pack-2-ultra", "city-pack-2-x-pac"] },
   "aer/aer-city-pack-pro-2-20l": {
     versions: ["city-pack-pro-2-20l", "city-pack-pro-2-ultra-20l", "city-pack-pro-2-x-pac-20l"],
@@ -2103,7 +2130,9 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
       "city-pack-pro-2-x-pac-24l",
     ],
   },
-  "aer/aer-day-sling-4-max": { versions: ["aer-day-sling-4-max-ultra-400x"] },
+  "aer/aer-day-sling-4-max": {
+    versions: ["aer-day-sling-4-max-cordura-1680d", "aer-day-sling-4-max-ultra-400x", "aer-day-sling-4-max-x-pac-vx42"],
+  },
   "aer/aer-travel-pack-4-28l": {
     versions: ["travel-pack-4-28l", "travel-pack-4-ultra-28l", "travel-pack-4-x-pac-28l"],
   },
@@ -2195,15 +2224,21 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   },
   "almond-oak/almond-oak-25l-v2": { versions: ["almond-oak-25l-v2-nylon-420d-recycled"] },
   "matador/matador-24l-adventure-pack": { versions: ["matador-24l-adventure-pack-nylon-420d-recycled"] },
-  "rework-gear/rework-toshi-pack-25l-v2": { versions: ["rework-toshi-pack-25l-v2-x-pac-x21"] },
+  "rework-gear/rework-toshi-pack-25l-v2": {
+    versions: ["rework-toshi-pack-25l-v2-nylon-840d", "rework-toshi-pack-25l-v2-x-pac-x21"],
+  },
   "fyro/fyro-tenax-22l": { versions: ["fyro-tenax-22l-carbonlite-330d"] },
   "mission-workshop/mission-workshop-meridian-ls": { versions: ["meridian-ls-28l-vx21"] },
   "pioneer-carry/pioneer-carry-a4u-sling-2-0": { versions: ["pioneer-carry-a4u-sling-2-0-baby-ballistic-640d"] },
-  "rework-gear/rework-toshi-sling-6l-v2": { versions: ["rework-toshi-sling-6l-v2-x-pac-x21"] },
+  "rework-gear/rework-toshi-sling-6l-v2": {
+    versions: ["rework-toshi-sling-6l-v2-nylon-840d", "rework-toshi-sling-6l-v2-x-pac-x21"],
+  },
   "matador/matador-x-pack-hacker-refraction-pro-packable-backpack": {
     versions: ["matador-x-pack-hacker-refraction-pro-packable-backpack-nylon-100d-recycled"],
   },
-  "rework-gear/rework-toshi-pack-20l-v2": { versions: ["rework-toshi-pack-20l-v2-x-pac-x21"] },
+  "rework-gear/rework-toshi-pack-20l-v2": {
+    versions: ["rework-toshi-pack-20l-v2-nylon-840d", "rework-toshi-pack-20l-v2-x-pac-x21"],
+  },
   "tortuga/tortuga-superlite-backpack": { versions: ["superlite-backpack"] },
   "tortuga/tortuga-superlite-daily": { versions: ["superlite-daily"] },
   "ula-equipment/ula-cicada-22l": {
