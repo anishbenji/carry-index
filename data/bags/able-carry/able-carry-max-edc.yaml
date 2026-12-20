@@ -332,7 +332,14 @@ variants:
     hip_belt: null
     load_lifters: null
     frame_sheet: null
-    bottle_pockets: null
+    bottle_pockets:
+      value:
+        count: 1
+        kind: external_access
+      basis: page
+      source: max-edc-pack-hacker
+      read: '2026-12-16'
+      quote: On the Max EDC’s opposite side is a zippered water bottle pocket.
     hidden_pocket: null
     luggage_pass_through: null
 features: []
