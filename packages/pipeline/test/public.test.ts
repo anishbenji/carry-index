@@ -774,6 +774,19 @@ describe("publicExportFrom: a model and its builds", () => {
     expect(publicCatalogueSchema.parse(catalogue)).toEqual(catalogue);
   });
 
+  it("exports a second listed fabric in the shell's form, on its build only, leaving the fabric class to the shell", () => {
+    const withSecond = MODEL.replace(
+      "    shell: [test-400a]\n",
+      "    shell: [test-400a]\n    secondary: [test-nylon]\n",
+    );
+    const catalogue = exported(one(withSecond));
+    const [light, heavy] = catalogue.models[0]?.builds ?? [];
+    expect(light?.secondaryFabrics).toEqual([{ style: "Test nylon 500D", family: "nylon" }]);
+    expect(light?.fabric).toBe("uhmwpe");
+    expect(heavy && "secondaryFabrics" in heavy).toBe(false);
+    expect(publicCatalogueSchema.parse(catalogue)).toEqual(catalogue);
+  });
+
   it("keeps the comparison build off the model's builds and the listing", () => {
     const { models, listing } = exported();
     const slugs = (list: typeof models) => list.flatMap((m) => m.builds.map((b) => b.slug));

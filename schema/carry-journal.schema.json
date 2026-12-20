@@ -61,6 +61,7 @@
               "laptop",
               "opening",
               "fabric.shell",
+              "fabric.secondary",
               "fabric.lining",
               "fabric.base",
               "made_in",
@@ -1204,6 +1205,15 @@
             },
             "shell_as_written": {
               "type": "string"
+            },
+            "secondary": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "description": "Material ids of a second fabric the maker lists beside the shell, shown after the shell grades. Not counted for the build's fabric class, filters, chart or section listing."
             },
             "lining": {
               "type": "string"

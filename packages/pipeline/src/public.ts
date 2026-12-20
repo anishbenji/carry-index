@@ -187,7 +187,13 @@ const variantShape = z.object({
     .object({ h: z.number().positive(), w: z.number().positive(), d: z.number().positive() })
     .nullable()
     .optional(),
-  fabric: z.object({ shell: z.array(idSchema), shell_as_written: z.string().min(1).optional() }).optional(),
+  fabric: z
+    .object({
+      shell: z.array(idSchema),
+      shell_as_written: z.string().min(1).optional(),
+      secondary: z.array(idSchema).min(1).max(10).optional(),
+    })
+    .optional(),
   opening: z.string().min(1).nullable().optional(),
   laptop: z.object({ max_in: z.number().positive() }).nullable().optional(),
   made_in: z.string().min(1).nullable().optional(),
@@ -921,6 +927,12 @@ function buildOf(
   const variant = file.data.variants.find((v) => v.id === bag.slug);
   if (!variant) throw new InputError(`${file.path}: build ${bag.slug} is missing`);
   const where = `${file.path}: build ${variant.id}`;
+  const listed = (id: string) => {
+    const material = entryOf(materials, id);
+    if (!material?.family)
+      throw new InputError(`${where}: material ${keyByLength(id)} has no family in ${MATERIALS_PATH}`);
+    return { style: material.name, family: material.family };
+  };
   for (const check of variant.checks ?? []) {
     const source = entryOf(ctx.sources, check.source);
     if (!source) throw new InputError(`${where}: check source ${keyByLength(check.source)} is not in ${SOURCES_PATH}`);
@@ -1025,12 +1037,8 @@ function buildOf(
       file.path,
       `variants[${variant.id}].fabric.shell_as_written`,
     ),
-    shellFabrics: (variant.fabric?.shell ?? []).map((id) => {
-      const material = entryOf(materials, id);
-      if (!material?.family)
-        throw new InputError(`${where}: material ${keyByLength(id)} has no family in ${MATERIALS_PATH}`);
-      return { style: material.name, family: material.family };
-    }),
+    shellFabrics: (variant.fabric?.shell ?? []).map(listed),
+    ...(variant.fabric?.secondary && { secondaryFabrics: variant.fabric.secondary.map(listed) }),
     opening: opens ? ctx.text(variant.opening ?? undefined, file.path, `variants[${variant.id}].opening`) : null,
     laptopInches: laptop ? (variant.laptop?.max_in ?? null) : null,
     madeIn:

@@ -12,8 +12,8 @@ from jsonschema import Draft202012Validator
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 DATA = os.path.join(ROOT, 'data')
 EXTRA_FIGURES = ['packed.dims_cm', 'packed.weight_with_cord_g', 'shoulder_strap']
-TRACKED = ['name', 'price', 'release', 'volume_l', 'weight_g', 'dims_cm', 'laptop', 'opening',
-           'fabric.shell', 'fabric.lining', 'fabric.base', 'made_in', 'warranty', 'colourways'] + EXTRA_FIGURES
+TRACKED = ['name', 'price', 'release', 'volume_l', 'weight_g', 'dims_cm', 'laptop', 'opening', 'fabric.shell',
+           'fabric.secondary', 'fabric.lining', 'fabric.base', 'made_in', 'warranty', 'colourways'] + EXTRA_FIGURES
 LAUNCH_CRITICAL = ['name', 'price', 'volume_l', 'weight_g', 'dims_cm']
 FRESH_DAYS = {'price': 30}
 FRESH_DEFAULT = 180
@@ -354,7 +354,7 @@ def main():
             if v['page'] not in sources:
                 errors.append(f'{label}: {v["id"]}: page "{v["page"]}" is not in sources.yaml')
             fab = v['fabric']
-            for mid in fab['shell'] + [fab[k] for k in ('lining_material', 'base_material') if k in fab]:
+            for mid in fab['shell'] + fab.get('secondary', []) + [fab[k] for k in ('lining_material', 'base_material') if k in fab]:
                 if mid not in materials:
                     errors.append(f'{label}: {v["id"]}: material "{mid}" is not in materials.yaml')
             if v.get('discontinued'):
