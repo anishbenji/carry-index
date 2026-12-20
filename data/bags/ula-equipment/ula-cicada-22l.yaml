@@ -1107,7 +1107,7 @@ claims:
     note: 'Confirmed quotes. Pack Hacker: "It’s incredibly lightweight, so much so that you notice it while carrying the bag."; ULA Equipment: "lightweight, looks great and is very practical"'
     checked: '2026-11-17'
     method: Research subagent found the sources; a separate checking subagent re-opened each one and confirmed the quotes.
-  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''yes''). research/reviews-2026-11-17/merged/cicada.json point 1.'
+  wording_note: 'Added 17 Nov 2026 from the wider source search. Anish read and approved this wording the same day (his comment on the reading list: ''yes''). research/reviews-2026-11-17/merged/cicada.json point 1. Reworded on 20 Dec 2026 to give the weight; Anish approved it the same day.'
   added_in: reviews-2026-11-17
 - id: cicada-pro-8
   kind: pro
