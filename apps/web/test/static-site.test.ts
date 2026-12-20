@@ -51,6 +51,7 @@ import { BACKPACK_FALLBACK_FILE } from "../src/routes.ts";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
 import { applyUnits } from "../src/scripts/controls-dom.ts";
 import { initListing } from "../src/scripts/listing-dom.ts";
+import { CATALOGUE } from "./fixtures.ts";
 import { nounUses, wordingReport } from "./noun-uses.ts";
 
 const app = fileURLToPath(new URL("../", import.meta.url));
@@ -253,8 +254,20 @@ function checkChartLabels(models: PublicModel[], preset?: "compact") {
 
 const paintedExtent = (d: { r: number; c: string }) => d.r + (d.c === "packable" ? 1.5 : 1);
 
-/** Pairs of round dots, clear of the plot's edge, that the chart moves apart because they cover each other: left, right. */
-const SPLIT_PAIRS: readonly (readonly [string, string])[] = [];
+type ChartDot = ReturnType<typeof chartLayout>["dots"][number];
+
+function overlap(a: ChartDot, b: ChartDot) {
+  const [ea, eb] = [paintedExtent(a), paintedExtent(b)];
+  const [dx, dy] = [Math.abs(a.x - b.x), Math.abs(a.y - b.y)];
+  const [squareA, squareB] = [a.c === "ultralight", b.c === "ultralight"];
+  // A dot is a circle and an ultralight mark a square, each grown by half its stroke.
+  const [box, round] = squareA ? [ea, eb] : [eb, ea];
+  return squareA && squareB
+    ? dx < ea + eb - 1e-6 && dy < ea + eb - 1e-6
+    : squareA || squareB
+      ? Math.hypot(Math.max(dx - box, 0), Math.max(dy - box, 0)) < round - 1e-6
+      : Math.hypot(dx, dy) < ea + eb - 1e-6;
+}
 
 /** Pairs whose painted outlines overlap, regardless of catalogue order. */
 function overlappingPairs(models: PublicModel[], preset?: "compact") {
@@ -263,18 +276,7 @@ function overlappingPairs(models: PublicModel[], preset?: "compact") {
   for (const a of dots)
     for (const b of dots) {
       if (a.model >= b.model) continue;
-      const [ea, eb] = [paintedExtent(a), paintedExtent(b)];
-      const [dx, dy] = [Math.abs(a.x - b.x), Math.abs(a.y - b.y)];
-      const [squareA, squareB] = [a.c === "ultralight", b.c === "ultralight"];
-      // A dot is a circle and an ultralight mark a square, each grown by half its stroke.
-      const [box, round] = squareA ? [ea, eb] : [eb, ea];
-      const covered =
-        squareA && squareB
-          ? dx < ea + eb - 1e-6 && dy < ea + eb - 1e-6
-          : squareA || squareB
-            ? Math.hypot(Math.max(dx - box, 0), Math.max(dy - box, 0)) < round - 1e-6
-            : Math.hypot(dx, dy) < ea + eb - 1e-6;
-      if (covered) pairs.push(`${a.model} / ${b.model}`);
+      if (overlap(a, b)) pairs.push(`${a.model} / ${b.model}`);
     }
   return pairs.sort((a, b) => a.localeCompare(b));
 }
@@ -283,31 +285,63 @@ function expectMarksApart(models: PublicModel[], preset?: "compact") {
   expect(overlappingPairs(models, preset)).toEqual([]);
 }
 
-it("keeps real backpack names clear of other labels and dots and connected to their own dots", () => {
-  checkChartLabels(sharedSheet(realCatalogue()).backpacks);
-  const { backpacks } = sharedSheet(realCatalogue());
-  const { dots, geometry } = chartLayout(backpacks);
-  const place = (dot: (typeof dots)[number]) => {
-    const model = backpacks.find((m) => m.slug === dot.model);
+function checkSplits(models: PublicModel[]) {
+  const { dots, geometry } = chartLayout(models);
+  const marks = dots.map((dot) => {
+    const model = models.find((m) => m.slug === dot.model);
     const build = model?.builds.find((b) => dot.v.split(" ").includes(b.slug));
     if (!build) throw new Error(`Missing build for ${dot.model}`);
-    return { x: geometry.x(build.capacityLitres), y: geometry.y(build.weightGrams) };
-  };
-  for (const dot of dots) {
-    const { x, y } = place(dot);
-    expect([dot.x, dot.y]).toEqual([SPLIT_PAIRS.flat().includes(dot.model) ? dot.x : x, y]);
+    expect(dot.y, dot.model).toBe(geometry.y(build.weightGrams));
+    return { ...dot, trueX: geometry.x(build.capacityLitres), volume: build.capacityLitres };
+  });
+  const alone = (a: (typeof marks)[number]) =>
+    !marks.some((b) => a !== b && a.model === b.model && a.volume === b.volume);
+  const paired = new Set<(typeof marks)[number]>();
+  for (const a of marks) {
+    if (a.x === a.trueX || paired.has(a)) continue;
+    // At the plot edge one partner can stay put, so consider even stationary marks.
+    const partners = marks.filter(
+      (b) =>
+        b.model !== a.model && !paired.has(b) && overlap({ ...a, x: a.trueX }, { ...b, x: b.trueX }) && !overlap(a, b),
+    );
+    expect(
+      partners.map((b) => b.model),
+      a.model,
+    ).toHaveLength(1);
+    const b = partners[0];
+    if (!b) throw new Error(`Unpaired move: ${a.model}`);
+    paired.add(a);
+    paired.add(b);
+    const [left, right] = a.x < b.x ? [a, b] : [b, a];
+    expect(alone(left) && alone(right)).toBe(true);
+    expect(left.trueX).toBeLessThanOrEqual(right.trueX);
+    expect(right.x - left.x).toBeGreaterThan(right.trueX - left.trueX);
+    expect(overlap({ ...left, x: left.x + 0.1 }, { ...right, x: right.x - 0.1 })).toBe(true);
+    for (const mark of [left, right]) expect(mark.x * 10).toBeCloseTo(Math.round(mark.x * 10), 6);
+    const nudge = (left.x + right.x - left.trueX - right.trueX) / 2;
+    expect(nudge * 10).toBeCloseTo(Math.round(nudge * 10), 6);
+    const inside = (offset: number) =>
+      [left, right].every(
+        (d) =>
+          d.x + offset - paintedExtent(d) >= CHART_SIZE.left - 1e-6 &&
+          d.x + offset + paintedExtent(d) <= CHART_SIZE.width - CHART_SIZE.right + 1e-6,
+      );
+    expect(inside(0)).toBe(true);
+    if (Math.abs(nudge) > 1e-6) expect(inside(-Math.sign(nudge) * 0.1)).toBe(false);
   }
-  for (const pair of SPLIT_PAIRS) {
-    const [left, right, ...rest] = pair.flatMap((slug) => dots.filter((dot) => dot.model === slug));
-    if (!left || !right || rest.length) throw new Error(`${pair.join(" / ")} is not two lone dots`);
-    expect([left.c, right.c]).not.toContain("ultralight");
-    // Centred on their true places, and as close as the chart's tenths of a unit allow without covering.
-    expect(left.x + right.x).toBeCloseTo(place(left).x + place(right).x, 6);
-    expect(right.x).toBeGreaterThan(left.x);
-    const clear = paintedExtent(left) + paintedExtent(right);
-    expect(Math.hypot(right.x - left.x, right.y - left.y)).toBeGreaterThanOrEqual(clear - 1e-6);
-    expect(Math.hypot(right.x - left.x - 0.2, right.y - left.y)).toBeLessThan(clear);
-  }
+  return paired.size;
+}
+
+it("checks split marks even when the catalogue has no split pair", () => {
+  const model = CATALOGUE.models[1];
+  if (!model) throw new Error("Missing sample bag");
+  expect(checkSplits([model, { ...model, slug: "other-pack", name: "Other", buildClass: "ultralight" }])).toBe(2);
+});
+
+it("keeps real backpack names clear of other labels and dots and connected to their own dots", () => {
+  const { backpacks } = sharedSheet(realCatalogue());
+  checkChartLabels(backpacks);
+  checkSplits(backpacks);
   expect(overlappingPairs(backpacks)).toEqual([
     "aer-city-pack-pro-2-24l / matador-24l-adventure-pack",
     "aer-city-pack-pro-2-24l / scarters-terminal-backpack-t2",
