@@ -6,6 +6,7 @@ import { brotliCompressSync, constants } from "node:zlib";
 import type { PublicModel } from "@cj/schema";
 import { render as mount } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
+import { cspPolicy, inlineHashes } from "../build/csp.ts";
 import { journalPages, postOf } from "../build/journal.ts";
 import { contentPages, loadContent } from "../build/notes.ts";
 import { sharingCards, sharingImages } from "../build/sharing.ts";
@@ -1017,6 +1018,86 @@ describe("assembleSite, the bag pages' sheet", () => {
     const html = site.files.get(`bags/${model.slug}.html`);
     expect(html).toContain('.card:has(.bsw input[value="2"]:checked)');
     expect(html).toContain('body:has(.bsw input[value="2"]:checked)');
+  });
+
+  it("keeps the CSP below 1,800 characters across catalogue mixes at every version count", () => {
+    const base = CATALOGUE.models[0];
+    const build = base?.builds[0];
+    const claim = base?.claims.for[0];
+    if (!base || !build || !claim) throw new Error("missing fixture");
+    const view = { src: "/drawings/sample.svg", width: 1, height: 2 };
+    const wide = { ...view, height: 1 };
+    const normal = { front: view, side: view };
+    const shapes = [
+      normal,
+      { front: wide, side: wide },
+      { ...normal, packed: view },
+      { front: wide, side: wide, packed: view },
+    ];
+    const sheets = (counts: number[]) => {
+      const models: PublicModel[] = [];
+      const drawings: Record<string, (typeof shapes)[number]> = {};
+      for (const n of counts) {
+        const builds = Array.from({ length: n }, (_, i) => ({ ...build, slug: `build-${i}` }));
+        const versions = builds.map(({ slug }) => ({ slug, name: slug }));
+        const photo = { ...PHOTO, versions };
+        const more = Array.from({ length: 5 }, () => photo);
+        const add = (drawing: (typeof shapes)[number], photos?: PublicModel["photos"], scoped = false) => {
+          const slug = `sample-${models.length}`;
+          drawings[slug] = drawing;
+          models.push({
+            ...base,
+            slug,
+            builds,
+            ...(photos ? { photos } : {}),
+            makerSays: [],
+            claims: { for: scoped ? [{ ...claim, appliesTo: ["build-0"] }] : [], notes: [], against: [] },
+          });
+        };
+        for (const drawing of shapes) add(drawing);
+        add(normal, more);
+        if (n === 1) add({ ...normal, packed: view }, more);
+        if (n > 1) {
+          const first = { ...PHOTO, versions: versions.slice(0, 1) };
+          const subset = { ...PHOTO, versions: versions.slice(0, -1) };
+          add(normal, [first, photo, photo, photo, photo]);
+          add(
+            normal,
+            Array.from({ length: 5 }, () => subset),
+            true,
+          );
+          if (n > 2) add(normal, [first, subset, subset, subset, subset]);
+        }
+      }
+      const site = assembleSite({
+        pages: [
+          ...pages.filter(({ page }) => page.kind !== "bag"),
+          ...sitePages({ ...CATALOGUE, models, listing: models }, drawings).filter(({ page }) => page.kind === "bag"),
+        ],
+        renderBody: render,
+        perBagSwitch: true,
+        css: shared,
+        bagCss:
+          bag +
+          "@supports (--wide-bag:1){.wide-bag{margin:0}}@supports (--unscaled-panel:1){.unscaled-panel{margin:0}}@supports (--multi-build:1){.bsw{margin:0}}@supports (--bag-photos:1){.media-col{margin:0}}",
+        listingCss: listing,
+        headers: HEADERS,
+      });
+      return new Set(models.flatMap(({ slug }) => inlineHashes(site.files.get(`bags/${slug}.html`) ?? "").styles));
+    };
+    const sample = sheets([1, 3, 20]);
+    const full = sheets(Array.from({ length: 20 }, (_, i) => i + 1));
+    expect(full).toEqual(sample);
+    expect(full.size).toBe(9);
+    // The built site's eleven other styles and four scripts, including both self sources.
+    const other = Array.from({ length: 11 }, (_, i) => hash(String(i)));
+    const policy = cspPolicy({
+      styles: [...other, ...full],
+      scripts: other.slice(0, 4),
+      selfScripts: true,
+      selfFonts: true,
+    });
+    expect(`  Content-Security-Policy: ${policy}`.length).toBeLessThan(1800);
   });
 
   it("shares bag sheets across trims, credits and photo counts but separates different switch rules", () => {

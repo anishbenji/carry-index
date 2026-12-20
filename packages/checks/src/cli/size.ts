@@ -1,3 +1,5 @@
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { inCi } from "../ci-log.ts";
 import { evaluateAssetCoverage, evaluateEachFileSizes, evaluateEdgeSizes } from "../edge.ts";
 import { evaluateSizeGate } from "../gates.ts";
@@ -6,6 +8,23 @@ import { checkBuiltPagesForCubicInches } from "../volume-units.ts";
 import { finishGate, REPO_ROOT } from "./run.ts";
 
 finishGate(evaluateSizeGate(REPO_ROOT), () => {
+  const headers = join(REPO_ROOT, "apps/web/dist/client/_headers");
+  if (existsSync(headers)) {
+    const policy = readFileSync(headers, "utf8")
+      .split("\n")
+      .find((line) => line.trimStart().startsWith("Content-Security-Policy:"))
+      ?.trimEnd();
+    if (policy) {
+      const hashes = (directive: string) =>
+        policy
+          .split(directive)[1]
+          ?.split(";")[0]
+          ?.match(/'sha256-/g)?.length ?? 0;
+      console.log(
+        `CSP line: ${policy.length} characters, ${hashes("style-src")} style hashes, ${hashes("script-src")} script hashes`,
+      );
+    }
+  }
   const edge = evaluateEdgeSizes(REPO_ROOT);
   const each = evaluateEachFileSizes(REPO_ROOT);
   const coverage = evaluateAssetCoverage(REPO_ROOT);
