@@ -1340,10 +1340,10 @@
   },
   {
     "airline": "ITA Airways",
-    "checked": "2026-11-15",
+    "checked": "2026-12-20",
     "evidence": "e22fcf2dcfecba6eb54139d8ae894e0ab835b74c022f392e0fa8e2e4919b5173",
     "co": {
-      "size": "",
+      "size": "paid on Basic",
       "weight": ""
     },
     "pi": {
