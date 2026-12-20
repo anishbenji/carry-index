@@ -2215,6 +2215,7 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
     ],
   },
   "mokobara/mokobara-briefcase": { versions: ["mokobara-briefcase-nylon"] },
+  "moment/moment-everything-sling-4l": { versions: ["moment-everything-sling-4l-urban-ripstop"] },
   "tomtoc/tomtoc-explorer-t21-s": {
     versions: ["tomtoc-explorer-t21-s-recycled-polyester", "tomtoc-explorer-t21-s-x-pac"],
   },
