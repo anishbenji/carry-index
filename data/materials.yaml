@@ -1068,3 +1068,17 @@ nylon-840d:
     basis: page
     method: Maker's product page
     fields: [name_as_written]
+nylon-280d-pu:
+  name: 280D PU-coated nylon
+  maker: Mill not stated
+  family: nylon
+  fibre: nylon
+  uhmwpe_role: none
+  uhmwpe_content: *id001
+  in_uhmwpe_section: *id002
+  checks:
+  - date: '2026-12-20'
+    source: almond-oak-25l-v1
+    basis: page
+    method: Maker's product page
+    fields: [name_as_written]

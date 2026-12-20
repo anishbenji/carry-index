@@ -1,0 +1,3 @@
+### Added
+
+- Four new bag pages, each with line drawings, sizes, weights and links to the maker: the Fyro Citta Sling 1L and Citta Sling 3L, the Aer Sling Bag 3, and the first-generation Almond Oak Travel Backpack, which is no longer made.

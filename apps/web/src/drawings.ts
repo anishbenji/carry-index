@@ -50,6 +50,10 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "ula-cicada-22l": "cicada",
   "ula-dragonfly-30l": "dfly",
   "ula-dragonfly-36l": "dfly36",
+  "almond-oak-25l-v1": "ao25",
+  "fyro-citta-sling-1l": "fyro-citta-sling-1l",
+  "fyro-citta-sling-3l": "fyro-citta-sling-3l",
+  "aer-sling-bag-3": "aer-sling-bag-3",
 };
 
 /** The views every drawing set has: front and side, drawn on the cards and bag pages. */
@@ -333,6 +337,26 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     side: [12.5, 1023.0, [0, 0, 740, 1046]],
     back: [12.5, 1017.0, [0, 0, 768, 1052]],
   },
+  ao25: {
+    front: [61.5, 791.5, [-8, -8, 560, 800]],
+    side: [36, 791.5, [-8, -8, 519, 800]],
+    back: [39, 703, [-8, -8, 548, 796]],
+  },
+  "fyro-citta-sling-1l": {
+    front: [36, 501, [46, 96, 1107, 513]],
+    side: [8, 660, [-8, -8, 378, 746]],
+    back: [27, 495.5, [45, 704, 1212, 613]],
+  },
+  "fyro-citta-sling-3l": {
+    front: [14, 533.5, [123, 113, 1091, 584]],
+    side: [13.5, 532.5, [1703, 782, 334, 590]],
+    back: [8, 586.5, [-8, -8, 1361, 721]],
+  },
+  "aer-sling-bag-3": {
+    front: [91, 619, [-8, -8, 383, 627]],
+    side: [103, 629.5, [-8, -8, 426, 638]],
+    back: [120, 645.5, [-8, -8, 418, 654]],
+  },
 };
 
 /** Where a view's width or depth line is centred: `[centre, width]`, the body's middle and the viewBox's width it was
@@ -391,6 +415,10 @@ export const BODY_CENTRES: Readonly<Record<string, Readonly<Record<"front" | "si
   "matador-24l-adventure-pack": { front: [357.0, 734], side: [222.0, 676], back: [333.0, 666] },
   toshi25: { front: [646.0, 1291], side: [445.0, 1255], back: [630.0, 1260] },
   "fyro-tenax-22l": { front: [357.0, 780], side: [465.0, 740], back: [398.0, 768] },
+  ao25: { front: [280, 560], side: [210, 519], back: [280, 548] },
+  "fyro-citta-sling-1l": { front: [581, 1107], side: [161.5, 378], back: [650.5, 1212] },
+  "fyro-citta-sling-3l": { front: [535, 1091], side: [135.5, 334], back: [745, 1361] },
+  "aer-sling-bag-3": { front: [202, 383], side: [144.5, 426], back: [197.5, 418] },
 };
 
 /**
@@ -462,6 +490,10 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   "scarters-terminal-backpack": ["back"], // 4.8 %.
   slited: ["front", "back"], // 1.7 % and 5.0 % since the redraw of Dec 2026.
   tp4: ["front"],
+  ao25: ["front", "back"], // 3.5 % and 13.2 %.
+  "fyro-citta-sling-1l": ["front", "back"], // 3.6 % and 14.4 %.
+  "fyro-citta-sling-3l": ["front", "back"], // 1.1 % and 9.6 %.
+  "aer-sling-bag-3": ["front", "back"], // 2.0 % and 2.7 %.
 };
 
 /** A listing fit: the share of its band's scale its views are drawn at, and its ¾'s height over theirs. */

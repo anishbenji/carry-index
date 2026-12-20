@@ -1,0 +1,173 @@
+model:
+  id: almond-oak-25l-v1
+  brand: almond-oak
+  label: Travel Backpack V1 25L
+  family: Travel Bag
+  category: backpack
+  carry_modes: [backpack_straps, hand]
+  use:
+  - travel
+  build_class: structured
+  drawings:
+  - file: drawings/ao25/sketch/ao25-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/ao25/sketch/ao25-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/ao25/sketch/ao25-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/ao25/sketch/ao25-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: A sleek, lightweight, expandable pack for one-bag travel that can work as a personal item until you expand it.
+    basis: ours
+    decided: '2026-12-21'
+    source: almond-oak-25l-v1
+variants:
+- id: almond-oak-25l-v1-nylon-280d
+  name: V1 Travel Backpack
+  discontinued: true
+  page: almond-oak-25l-v1-shop-2025
+  fabric:
+    shell:
+    - nylon-280d-pu
+    shell_as_written: 'PU-coated 280D nylon'
+    lining: '100D nylon'
+  volume_l: 25
+  weight_g: 780
+  dims_cm:
+    h: 43.2
+    w: 33
+    d: 17.8
+  as_written:
+    weight: '780 g (1.7 lb)'
+    volume: '25L + 5L'
+  units:
+    weight:
+      metric:
+        g: 780
+        from: maker
+      imperial:
+        lb: 1.7
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 43.2
+        - 33
+        - 17.8
+        from: converted
+      imperial:
+        in:
+        - 17
+        - 13
+        - 7
+        from: maker
+  laptop:
+    max_in: 16
+    type: MacBook Pro
+  colourways: []
+  notes:
+    volume_l: 'The pack expands to 30 L.'
+    dims_cm: 'Depth increases to about 230 mm when expanded.'
+  checks:
+  - date: '2026-12-20'
+    source: almond-oak-25l-v1
+    basis: page
+    method: 'Maker archive of the first generation, which gives 780 g for the production bag. Its shop page printed 805 g on 6 August 2025 (https://web.archive.org/web/20250806031120/https://almondoak.com/products/travelbag) and 855 g on 3 July 2026 (https://web.archive.org/web/20260703072102/https://almondoak.com/products/travelbag).'
+    fields:
+    - name
+    - volume_l
+    - weight_g
+    - dims_cm
+    - fabric.shell
+    - fabric.lining
+    - laptop
+  card:
+    opens:
+      value: clamshell
+      words: 'Clamshell'
+      basis: page
+      source: almond-oak-25l-v1
+      read: '2026-12-20'
+      quote: 'clamshell opening'
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: almond-oak-25l-v1
+      read: '2026-12-20'
+      quote: Separate padded laptop compartment
+    laptop_fits:
+      value:
+        inches: 16
+        device: MacBook Pro
+      basis: page
+      source: almond-oak-25l-v1
+      read: '2026-12-20'
+      quote: '16″ MacBook Pro'
+    zips:
+    - words: 'YKK zips with stretch tape'
+      basis: page
+      source: almond-oak-25l-v1
+      read: '2026-12-20'
+      quote: 'YKK® horizontal stretch-tape zippers'
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 1
+        kind: external
+      basis: page
+      source: almond-oak-25l-v1
+      read: '2026-12-20'
+      quote: Water bottle compartment
+    hidden_pocket:
+      value: true
+      words: 'passport compartment'
+      basis: page
+      source: almond-oak-25l-v1
+      read: '2026-12-20'
+      quote: 'Hidden passport compartment'
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: almond-oak-25l-v1
+      read: '2026-12-20'
+      quote: 'Luggage pass-through sleeve'
+features:
+- id: almond-oak-25l-v1-expansion
+  text: The pack expands from 25 L to 30 L.
+  scope: design
+  sources:
+  - almond-oak-25l-v1
+  applies_to:
+  - almond-oak-25l-v1-nylon-280d
+  status: draft
+- id: almond-oak-25l-v1-divider
+  text: The suitcase-style opening has a zipped mesh pocket in the divider.
+  scope: design
+  sources:
+  - almond-oak-25l-v1
+  applies_to:
+  - almond-oak-25l-v1-nylon-280d
+  status: draft
+claims: []

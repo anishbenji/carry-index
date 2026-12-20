@@ -3244,3 +3244,39 @@ rework-gear-toshi-sling-6l-v2-840d-black:
   publisher: Rework Gear
   archived: null
   last_ok: '2026-12-20'
+fyro-citta-sling:
+  url: https://fyro.co/products/fyro-citta-sling
+  kind: maker-page
+  publisher: Fyro
+  archived: null
+  last_ok: '2026-12-20'
+fyro-citta-sling-options:
+  url: https://fyro.co/products/fyro-citta-sling.js
+  kind: maker-page
+  publisher: Fyro
+  archived: null
+  last_ok: '2026-12-20'
+aer-sling-bag-3:
+  url: https://aersf.com/products/sling-bag-3
+  kind: maker-page
+  publisher: Aer
+  archived: null
+  last_ok: '2026-12-20'
+aer-sling-bag-3-options:
+  url: https://aersf.com/products/sling-bag-3.js
+  kind: maker-page
+  publisher: Aer
+  archived: null
+  last_ok: '2026-12-20'
+almond-oak-25l-v1:
+  url: https://www.almondoak.com/products/travelbag-v1
+  kind: maker-page
+  publisher: Almond Oak
+  archived: null
+  last_ok: '2026-12-20'
+almond-oak-25l-v1-shop-2025:
+  url: https://web.archive.org/web/20250806031120/https://almondoak.com/products/travelbag
+  kind: maker-page
+  publisher: Almond Oak
+  archived: null
+  last_ok: '2026-12-20'
