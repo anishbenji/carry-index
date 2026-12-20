@@ -44,6 +44,7 @@ model:
 variants:
 - id: aer-day-sling-4-max-ultra-400x
   name: Day Sling 4 Max ULTRA 400X
+  short_name: Ultra
   page: aer-day-sling-4-max-ultra
   link:
     url: https://aersf.com/products/day-sling-4-max-ultra
@@ -118,13 +119,212 @@ variants:
     opens: null
     laptop_access: null
     laptop_fits: null
-    zips: []
+    zips:
+    - words: YKK zippers
+      basis: page
+      source: aer-day-sling-4-max-ultra
+      read: '2026-12-20'
+      quote: YKK® zippers
     max_load: null
     hip_belt: null
     load_lifters: null
     frame_sheet: null
     bottle_pockets: null
-    hidden_pocket: null
+    hidden_pocket:
+      value: true
+      words: for a tracker
+      basis: page
+      source: aer-day-sling-4-max-ultra
+      read: '2026-12-20'
+      quote: Hidden smart tracker pocket
+    luggage_pass_through: null
+- id: aer-day-sling-4-max-cordura-1680d
+  name: Day Sling 4 Max
+  short_name: CORDURA
+  page: aer-day-sling-4-max-cordura
+  link:
+    url: https://aersf.com/products/day-sling-4-max
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - cordura-1680d-ballistic-nylon
+    shell_as_written: 1680D CORDURA® ballistic nylon
+    lining: Lightweight ripstop nylon
+  volume_l: 6
+  weight_g: 503
+  dims_cm:
+    h: 21.5
+    w: 30.5
+    d: 10
+  units:
+    weight:
+      metric:
+        g: 503
+        from: converted
+      imperial:
+        lb: 1.11
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 21.5
+        - 30.5
+        - 10
+        from: maker
+      imperial:
+        in:
+        - 8.5
+        - 12
+        - 4
+        from: maker
+  price:
+    amount: 95
+    currency: USD
+    seller: aer
+  colourways:
+  - name: Black
+    shell: cordura-1680d-ballistic-nylon
+    page: aer-day-sling-4-max-cordura
+  - name: Navy
+    shell: cordura-1680d-ballistic-nylon
+    page: aer-day-sling-4-max-cordura
+  - name: Olive
+    shell: cordura-1680d-ballistic-nylon
+    page: aer-day-sling-4-max-cordura
+  warranty: Aer covers manufacturing defects for life.
+  checks:
+  - date: '2026-12-20'
+    source: aer-day-sling-4-max-cordura
+    basis: page
+    method: Product specifications, options and regular price in the US listing.
+    fields:
+    - name
+    - volume_l
+    - weight_g
+    - dims_cm
+    - fabric.shell
+    - fabric.lining
+    - colourways
+    - price
+  - date: '2026-12-16'
+    source: aer-warranty
+    basis: page
+    method: Maker warranty terms.
+    fields:
+    - warranty
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: YKK zippers
+      basis: page
+      source: aer-day-sling-4-max-cordura
+      read: '2026-12-20'
+      quote: YKK® zippers
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket:
+      value: true
+      words: for a tracker
+      basis: page
+      source: aer-day-sling-4-max-cordura
+      read: '2026-12-20'
+      quote: Hidden smart tracker pocket
+    luggage_pass_through: null
+- id: aer-day-sling-4-max-x-pac-vx42
+  name: Day Sling 4 Max X-Pac
+  short_name: X-Pac
+  page: aer-day-sling-4-max-x-pac
+  link:
+    url: https://aersf.com/products/day-sling-4-max-x-pac
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - x-pac-vx42
+    shell_as_written: VX-42 X-Pac™ exterior by Dimension-Polyant®
+  volume_l: 6
+  weight_g: 481
+  dims_cm:
+    h: 21.5
+    w: 30.5
+    d: 10
+  units:
+    weight:
+      metric:
+        g: 481
+        from: converted
+      imperial:
+        lb: 1.06
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 21.5
+        - 30.5
+        - 10
+        from: maker
+      imperial:
+        in:
+        - 8.5
+        - 12
+        - 4
+        from: maker
+  price:
+    amount: 119
+    currency: USD
+    seller: aer
+  colourways:
+  - name: X-Pac
+    shell: x-pac-vx42
+    page: aer-day-sling-4-max-x-pac
+  warranty: Aer covers manufacturing defects for life.
+  checks:
+  - date: '2026-12-20'
+    source: aer-day-sling-4-max-x-pac
+    basis: page
+    method: Product specifications, options and regular price in the US listing.
+    fields:
+    - name
+    - volume_l
+    - weight_g
+    - dims_cm
+    - fabric.shell
+    - colourways
+    - price
+  - date: '2026-12-16'
+    source: aer-warranty
+    basis: page
+    method: Maker warranty terms.
+    fields:
+    - warranty
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: YKK waterproof zippers
+      basis: page
+      source: aer-day-sling-4-max-x-pac
+      read: '2026-12-20'
+      quote: YKK® waterproof zippers
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket:
+      value: true
+      words: for a tracker
+      basis: page
+      source: aer-day-sling-4-max-x-pac
+      read: '2026-12-20'
+      quote: Hidden smart tracker pocket
     luggage_pass_through: null
 features:
 - id: aer-day-sling-4-max-tablet-sleeve
@@ -132,8 +332,12 @@ features:
   scope: design
   sources:
   - aer-day-sling-4-max-ultra
+  - aer-day-sling-4-max-cordura
+  - aer-day-sling-4-max-x-pac
   applies_to:
   - aer-day-sling-4-max-ultra-400x
+  - aer-day-sling-4-max-cordura-1680d
+  - aer-day-sling-4-max-x-pac-vx42
   status: approved
 claims:
 - id: aer-day-sling-4-max-front-divider

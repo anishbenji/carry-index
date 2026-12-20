@@ -2065,11 +2065,17 @@ describe("readPublicExport reads data/ and drawings/ only through the guarded re
 });
 
 const approved: Record<string, { versions: string[]; comparison?: string }> = {
-  "able-carry/able-carry-core-sling-plus": { versions: ["able-carry-core-sling-plus-ultra-200x"] },
+  "able-carry/able-carry-core-sling-plus": {
+    versions: [
+      "able-carry-core-sling-plus-ripstop",
+      "able-carry-core-sling-plus-ultra-200x",
+      "able-carry-core-sling-plus-x-pac-vx21",
+    ],
+  },
   "able-carry/able-carry-daybreaker-2": {
     versions: ["able-carry-daybreaker-2-x-pac-vx21", "able-carry-daybreaker-2-x-pac-x42"],
   },
-  "able-carry/able-carry-max-edc": { versions: ["able-carry-max-edc-x-pac-vx21"] },
+  "able-carry/able-carry-max-edc": { versions: ["able-carry-max-edc-ripstop-210d", "able-carry-max-edc-x-pac-vx21"] },
   "aer/aer-city-pack-2": { versions: ["city-pack-2", "city-pack-2-ultra", "city-pack-2-x-pac"] },
   "aer/aer-city-pack-pro-2-20l": {
     versions: ["city-pack-pro-2-20l", "city-pack-pro-2-ultra-20l", "city-pack-pro-2-x-pac-20l"],
@@ -2082,7 +2088,9 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
       "city-pack-pro-2-x-pac-24l",
     ],
   },
-  "aer/aer-day-sling-4-max": { versions: ["aer-day-sling-4-max-ultra-400x"] },
+  "aer/aer-day-sling-4-max": {
+    versions: ["aer-day-sling-4-max-cordura-1680d", "aer-day-sling-4-max-ultra-400x", "aer-day-sling-4-max-x-pac-vx42"],
+  },
   "aer/aer-travel-pack-4-28l": {
     versions: ["travel-pack-4-28l", "travel-pack-4-ultra-28l", "travel-pack-4-x-pac-28l"],
   },
@@ -2174,15 +2182,21 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   },
   "almond-oak/almond-oak-25l-v2": { versions: ["almond-oak-25l-v2-nylon-420d-recycled"] },
   "matador/matador-24l-adventure-pack": { versions: ["matador-24l-adventure-pack-nylon-420d-recycled"] },
-  "rework-gear/rework-toshi-pack-25l-v2": { versions: ["rework-toshi-pack-25l-v2-x-pac-x21"] },
+  "rework-gear/rework-toshi-pack-25l-v2": {
+    versions: ["rework-toshi-pack-25l-v2-nylon-840d", "rework-toshi-pack-25l-v2-x-pac-x21"],
+  },
   "fyro/fyro-tenax-22l": { versions: ["fyro-tenax-22l-carbonlite-330d"] },
   "mission-workshop/mission-workshop-meridian-ls": { versions: ["meridian-ls-28l-vx21"] },
   "pioneer-carry/pioneer-carry-a4u-sling-2-0": { versions: ["pioneer-carry-a4u-sling-2-0-baby-ballistic-640d"] },
-  "rework-gear/rework-toshi-sling-6l-v2": { versions: ["rework-toshi-sling-6l-v2-x-pac-x21"] },
+  "rework-gear/rework-toshi-sling-6l-v2": {
+    versions: ["rework-toshi-sling-6l-v2-nylon-840d", "rework-toshi-sling-6l-v2-x-pac-x21"],
+  },
   "matador/matador-x-pack-hacker-refraction-pro-packable-backpack": {
     versions: ["matador-x-pack-hacker-refraction-pro-packable-backpack-nylon-100d-recycled"],
   },
-  "rework-gear/rework-toshi-pack-20l-v2": { versions: ["rework-toshi-pack-20l-v2-x-pac-x21"] },
+  "rework-gear/rework-toshi-pack-20l-v2": {
+    versions: ["rework-toshi-pack-20l-v2-nylon-840d", "rework-toshi-pack-20l-v2-x-pac-x21"],
+  },
   "tortuga/tortuga-superlite-backpack": { versions: ["superlite-backpack"] },
   "tortuga/tortuga-superlite-daily": { versions: ["superlite-daily"] },
   "ula-equipment/ula-cicada-22l": {
