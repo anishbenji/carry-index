@@ -3280,3 +3280,15 @@ almond-oak-25l-v1-shop-2025:
   publisher: Almond Oak
   archived: null
   last_ok: '2026-12-20'
+moment-everything-sling-4l:
+  url: https://www.shopmoment.com/products/moment-everything-sling-4l
+  kind: maker-page
+  publisher: Moment
+  archived: null
+  last_ok: '2026-12-20'
+moment-everything-sling-4l-options:
+  url: https://www.shopmoment.com/products/moment-everything-sling-4l.js
+  kind: maker-page
+  publisher: Moment
+  archived: null
+  last_ok: '2026-12-20'

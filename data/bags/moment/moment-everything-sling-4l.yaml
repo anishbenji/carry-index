@@ -1,0 +1,141 @@
+model:
+  id: moment-everything-sling-4l
+  brand: moment
+  label: Everything Sling 4L
+  family: Everything Sling
+  category: sling
+  carry_modes: [shoulder]
+  use:
+  - edc
+  - travel
+  build_class: structured
+  drawings: []
+  photos: []
+  reviews: []
+  pitch:
+    text: A camera sling with a removable padded divider and straps underneath for a travel tripod.
+    basis: ours
+    decided: '2026-12-21'
+    source: moment-everything-sling-4l
+variants:
+- id: moment-everything-sling-4l-urban-ripstop
+  name: 'Everything Sling 4L'
+  page: moment-everything-sling-4l
+  link:
+    url: https://www.shopmoment.com/products/moment-everything-sling-4l
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - urban-ripstop-420d
+    shell_as_written: '420D high-density micro ripstop nylon with double-layer waterproof coating'
+    lining: '200D polyester with double-layer waterproof coating'
+  volume_l: 4
+  weight_g: 408
+  dims_cm:
+    h: 15.3
+    w: 28
+    d: 9.5
+  as_written:
+    dims: 6 x 11 x 3.75 in (15.25 x 28 x 9.5 cm); 15.25 cm kept to whole millimetres as 15.3
+  units:
+    weight:
+      metric:
+        g: 408
+        from: maker
+      imperial:
+        lb: 0.9
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 15.3
+        - 28
+        - 9.5
+        from: maker
+      imperial:
+        in:
+        - 6
+        - 11
+        - 3.75
+        from: maker
+  price:
+    amount: 99
+    currency: USD
+    seller: moment
+  colourways:
+  - name: Black
+    shell: urban-ripstop-420d
+    page: moment-everything-sling-4l
+  - name: Gray
+    shell: urban-ripstop-420d
+    page: moment-everything-sling-4l
+  - name: Olive
+    shell: urban-ripstop-420d
+    page: moment-everything-sling-4l
+  - name: Navy
+    shell: urban-ripstop-420d
+    page: moment-everything-sling-4l
+  warranty: Moment covers defects and parts that fail from normal use for the sling's usable life, for the original buyer with proof of purchase.
+  checks:
+  - date: '2026-12-20'
+    source: moment-everything-sling-4l
+    basis: page
+    method: 'US listing. Dimensions from the Product Specs table.'
+    fields:
+    - name
+    - volume_l
+    - weight_g
+    - dims_cm
+    - fabric.shell
+    - fabric.lining
+    - colourways
+    - warranty
+  - date: '2026-12-20'
+    source: moment-everything-sling-4l-options
+    basis: page
+    method: 'US options and regular prices.'
+    fields:
+    - price
+    - colourways
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: 'YKK reverse coil zips'
+      basis: page
+      source: moment-everything-sling-4l
+      read: '2026-12-20'
+      quote: 'YKK reverse coil zippers'
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket:
+      value: true
+      words: 'passport pocket'
+      basis: page
+      source: moment-everything-sling-4l
+      read: '2026-12-20'
+      quote: 'HIDDEN PASSPORT POCKET'
+    luggage_pass_through: null
+features:
+- id: moment-everything-sling-4l-divider
+  text: The padded divider comes out of the main pocket.
+  scope: design
+  sources:
+  - moment-everything-sling-4l
+  applies_to:
+  - moment-everything-sling-4l-urban-ripstop
+  status: draft
+- id: moment-everything-sling-4l-lash-straps
+  text: Straps underneath hold a travel tripod, a jacket or a water bottle.
+  scope: design
+  sources:
+  - moment-everything-sling-4l
+  applies_to:
+  - moment-everything-sling-4l-urban-ripstop
+  status: draft
+claims: []
