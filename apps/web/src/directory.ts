@@ -113,7 +113,9 @@ export function filterModels(models: readonly PublicModel[], link: string): Publ
       const { t, vol } = versionTokens(build);
       return passes(state, `${entryTokens(model)} ${t}`, vol);
     });
-    return builds.length > 0 ? [{ ...model, builds }] : [];
+    if (!builds.length) return [];
+    if (builds.length === model.builds.length) return [model];
+    return [{ ...model, builds, catalogueBuilds: model.builds }];
   });
 }
 

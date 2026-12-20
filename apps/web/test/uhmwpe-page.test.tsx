@@ -104,3 +104,37 @@ it("uses the lightest version across fabrics for drawing height when /backpacks 
   const bags = listingSheetBags({ models: [bag("pack", ultra, xpac)] });
   expect(bags.map((model) => modelSummary(model).versions[0].dimensionsMm?.height)).toEqual([420]);
 });
+
+it("keeps catalogue fit indices after fabric selection and weight ordering", () => {
+  const models = uhmwpeBackpacks([
+    bag("one", version("nylon", "nylon", 900), version("ultra", "uhmwpe", 800)),
+    bag("two", version("other", "nylon", 850), version("heavy", "uhmwpe", 950), version("light", "uhmwpe", 650)),
+  ]);
+  const dispose = render(() => <BackpacksPage models={models} drawings={{}} uhmwpe />, document.body);
+  expect(document.querySelector("#bag-one .af")?.getAttribute("data-fit")).toBe("1");
+  expect(document.querySelector('#bag-two [data-version="heavy"] input')?.getAttribute("data-fit")).toBe("1");
+  expect(document.querySelector('#bag-two [data-version="light"] input')?.getAttribute("data-fit")).toBe("2");
+  dispose();
+});
+
+it("offers fit on bags carried separately and leaves it off interior bags", () => {
+  const categories = [
+    "duffel",
+    "tote",
+    "sling",
+    "backpack",
+    "pouch",
+    "dopp-kit",
+    "packing-cube",
+    "laptop-sleeve",
+  ] as const;
+  const models = categories.map((category) => ({ ...plain, category, slug: category }));
+  const dispose = render(() => <BackpacksPage models={models} drawings={{}} />, document.body);
+  expect([...document.querySelectorAll(".card:has(.af)")].map((card) => card.id)).toEqual([
+    "bag-backpack",
+    "bag-duffel",
+    "bag-sling",
+    "bag-tote",
+  ]);
+  dispose();
+});
