@@ -1021,7 +1021,7 @@ robic-70d-ultra-ripstop:
   uhmwpe_role: grid-only
   uhmwpe_content:
     published: false
-    statement: The UHMWPE is only the ripstop reinforcement in a 70D Robic nylon weave. Carryology names the fabric "70D Robic nylon UHMWPE reinforced ripstop" and gives no UHMWPE share.
+    statement: The 70D Robic nylon uses UHMWPE only as ripstop reinforcement. Carryology gives no fibre percentage.
     source: https://www.carryology.com/projects/exclusive-release-matador-x-carryology-edx-lite/
   in_uhmwpe_section:
     decision: not-applicable
@@ -1036,6 +1036,11 @@ robic-70d-ultra-ripstop:
     - name_as_written
     - uhmwpe_role
     - uhmwpe_content
+  - date: '2026-12-21'
+    source: hyosung-robic
+    basis: page
+    method: Hyosung's Robic specification, for the Robic yarn; the release does not name the weaving mill
+    fields: [name_as_written]
 robic-330d:
   name: 330D ROBIC
   maker: Hyosung
