@@ -1,8 +1,10 @@
-import { bars, summaryAsset } from "./fit.ts";
-import { adoptStyle, verifiedText } from "./verified-asset.ts";
+import { bars } from "./fit.ts";
+import { adoptStyle, type VerifiedAsset, verifiedText } from "./verified-asset.ts";
+
+declare const __FIT_ASSET__: VerifiedAsset;
 
 export function cardFit(doc: Document) {
-  const ready = verifiedText(summaryAsset(), AbortSignal.timeout(12000)).then((text) => {
+  const ready = verifiedText(__FIT_ASSET__, AbortSignal.timeout(12000)).then((text) => {
     const data = JSON.parse(text);
     adoptStyle(doc, data.css);
     return data;

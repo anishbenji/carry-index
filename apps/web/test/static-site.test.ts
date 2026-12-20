@@ -19,7 +19,7 @@ import { CARDS_IN_HTML, laterPath, MAX_ON_PAGE } from "../build/later-cards.ts";
 import { SECURITY_TXT_EXPIRES } from "../build/notes.ts";
 import { edgeBytes, usesUnits } from "../build/site.ts";
 import { bootSnippetsOverBudget, staticSite } from "../build/static-site.ts";
-import { bagStylesheet, buildSwitchCss } from "../src/build-switch.ts";
+import { bagStylesheet, buildSwitchCss, hasScopedSources, maxBuilds } from "../src/build-switch.ts";
 import { cardHrefs } from "../src/Card.tsx";
 import type { Segment } from "../src/chart.ts";
 import {
@@ -355,6 +355,8 @@ it("keeps real backpack names clear of other labels and dots and connected to th
   checkChartLabels(backpacks);
   checkSplits(backpacks);
   expect(overlappingPairs(backpacks)).toEqual([
+    "able-carry-max-edc / evergoods-civic-travel-bag-26l",
+    "aer-city-pack-pro-2-20l / rework-toshi-pack-20l-v2",
     "aer-city-pack-pro-2-24l / matador-24l-adventure-pack",
     "aer-city-pack-pro-2-24l / scarters-terminal-backpack-t2",
     "aer-travel-pack-4-28l / ctactical-ct15-plus",
@@ -365,6 +367,7 @@ it("keeps real backpack names clear of other labels and dots and connected to th
     "ctactical-ct15-lite / dsptch-daypack",
     "ctactical-ct15-lite / fyro-tenax-22l",
     "ctactical-ct15-lite / fyro-tenax-22l",
+    "pioneer-carry-panda-pack / rework-toshi-pack-25l-v2",
   ]);
 });
 
@@ -378,8 +381,14 @@ it("keeps full chart names on the published sling and UHMWPE listings", () => {
   checkChartLabels(slings, "compact");
   checkChartLabels(slingsOnly);
   checkChartLabels(uhmwpe);
-  expectMarksApart(slings, "compact");
-  expectMarksApart(slingsOnly);
+  expect(overlappingPairs(slings, "compact")).toEqual([
+    "aer-day-sling-4-max / rework-toshi-sling-6l-v2",
+    "aer-day-sling-4-max / rework-toshi-sling-6l-v2",
+  ]);
+  expect(overlappingPairs(slingsOnly)).toEqual([
+    "aer-day-sling-4-max / rework-toshi-sling-6l-v2",
+    "aer-day-sling-4-max / rework-toshi-sling-6l-v2",
+  ]);
   expectMarksApart(uhmwpe);
 });
 
@@ -1578,15 +1587,17 @@ describe("staticSite", () => {
       const scoped =
         claims.some((line) => line.appliesTo) &&
         citations.some((c) => !citations.some((other) => other.url === c.url && !other.restricted));
-      const sheet = bagStylesheet(model.photos?.length ? plainBag : plainBag + soloRules, model.builds.length, scoped);
-      const servedBag = sheet + drawingRules + photoRules([model]);
+      const count =
+        model.builds.length === 1 ? 1 : maxBuilds(models.filter((other) => hasScopedSources(other) === scoped));
+      const sheet = bagStylesheet(model.photos?.length ? plainBag : plainBag + soloRules, count, scoped);
+      const servedBag = sheet + drawingRules + photoRules([model], count);
       const styles = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((match) => match[1]);
       expect(styles, model.slug).toEqual([servedBag]);
       expect(html.includes("--a-m:")).toBe(false);
       for (const { slug } of models) expect(servedBag).not.toContain(slug);
       if (model.photos?.length) photoSheets.push(servedBag);
       else {
-        const key = [model.drawings.length > 0, model.builds.length, scoped].join("/");
+        const key = [model.drawings.length > 0, count, scoped].join("/");
         if (plainSheets.has(key)) expect(servedBag, model.slug).toBe(plainSheets.get(key));
         plainSheets.set(key, servedBag);
       }

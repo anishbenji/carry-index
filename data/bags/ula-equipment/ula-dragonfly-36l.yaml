@@ -302,7 +302,7 @@ model:
 variants:
 - id: 36l-ultra-dragonfly
   name: 36L ULTRA Dragonfly
-  short_name: Standard
+  short_name: ULTRA
   page: ula-36l-ultra-dragonfly
   link:
     url: https://www.ula-equipment.com/product/ultra-36-dragonfly/
@@ -475,7 +475,7 @@ variants:
       source: ula-36l-ultra-dragonfly
 - id: 36l-patchless-ultra-dragonfly
   name: 36L Patchless Ultra Dragonfly
-  short_name: Patchless
+  short_name: ULTRA Patchless
   page: ula-36l-patchless-ultra-dragonfly
   link:
     url: https://www.ula-equipment.com/product/ultra-36l-patchless-dragonfly/
@@ -800,6 +800,397 @@ variants:
       source: ula-36l-dragonfly-pass-thru
       read: '2026-12-08'
       quote: Pass-Through Sleeve
+- id: 36l-robic-dragonfly
+  name: 36L Robic Dragonfly
+  short_name: Robic
+  page: ula-36l-robic-dragonfly
+  link:
+    url: https://www.ula-equipment.com/product/36l-robic-dragonfly/
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+      - robic-400
+      - robic-330d
+    shell_as_written: 330D ROBIC in Brushed Green, 400 ROBIC in the other colours
+    other: UltraStretch mesh front and side pockets
+  volume_l: 36
+  weight_g: 802
+  dims_cm:
+    h: 50.8
+    w: 30.5
+    d: 19.1
+  laptop:
+    max_in: 17
+    type: sleeve
+  opening: Front-loading
+  price:
+    amount: 249.99
+    currency: USD
+    seller: ula-equipment
+  colourways:
+    - name: Brushed Green
+    - name: Black Diamond Robic
+    - name: White Robic
+    - name: Red Robic
+    - name: Grey Robic
+    - name: Teal Robic
+    - name: Purple Robic
+    - name: Black Robic
+  made_in: USA
+  notes:
+    colourways: ULA lists 330D Brushed Green separately in the colour selector. The main specification gives 400 ROBIC.
+  checks:
+    - date: '2026-12-19'
+      source: ula-36l-robic-dragonfly
+      basis: page
+      method: Maker product page, shared features read for this version
+      fields: [laptop, opening]
+    - date: '2026-12-16'
+      source: ula-36l-robic-dragonfly
+      basis: page
+      method: Maker product page
+      fields:
+        - name
+        - volume_l
+        - weight_g
+        - dims_cm
+        - fabric.shell
+        - colourways
+        - price
+        - made_in
+  units:
+    weight:
+      metric:
+        g: 802
+        from: maker
+      imperial:
+        lb: 1.77
+        shown: 28.3 oz
+        from: maker
+    dims:
+      metric:
+        cm:
+          - 50.8
+          - 30.5
+          - 19.1
+        from: converted
+      imperial:
+        in:
+          - 20
+          - 12
+          - 7.5
+        from: maker
+  card:
+    opens:
+      value: front_panel
+      words: Front-loading
+      basis: page
+      source: ula-36l-robic-dragonfly
+      read: '2026-12-19'
+      quote: 'Front-loading, the Robic 36L Dragonfly is quick to pack'
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: ula-36l-robic-dragonfly
+      read: '2026-12-19'
+      quote: '#8 YKK Zippers on Laptop Slot and Top Pocket Access Pocket'
+    laptop_fits: null
+    zips:
+    - words: '#8 YKK Main Body Access Zipper'
+      basis: page
+      source: ula-36l-robic-dragonfly
+      read: '2026-12-19'
+      quote: '#8 YKK Main Body Access Zipper'
+    - words: '#8 YKK Zippers on Laptop Slot and Top Pocket Access Pocket'
+      basis: page
+      source: ula-36l-robic-dragonfly
+      read: '2026-12-19'
+      quote: '#8 YKK Zippers on Laptop Slot and Top Pocket Access Pocket'
+    max_load:
+      value:
+        metric: 11 kg
+        imperial: 25 lb
+      basis: page
+      source: ula-36l-robic-dragonfly
+      read: '2026-12-19'
+      quote: 'MAX LOAD: 25 LBS | 11 KG'
+    hip_belt:
+      value: attachment_points
+      words: sold separately
+      basis: page
+      source: ula-36l-robic-dragonfly
+      read: '2026-12-19'
+      quote: '1″ Fixed Hipbelt Attachment Loops (Hipbelt Sold Separately.)'
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 2
+        kind: stretch
+      basis: page
+      source: ula-36l-robic-dragonfly
+      read: '2026-12-19'
+      quote: 'Two large UltraStretch™ mesh side pockets can fit 64 oz. bottles with ease.'
+    hidden_pocket: null
+    luggage_pass_through: null
+- id: 36l-patchless-robic-dragonfly
+  name: 36L Patchless Robic Dragonfly
+  short_name: Robic Patchless
+  page: ula-36l-patchless-robic-dragonfly
+  link:
+    url: https://www.ula-equipment.com/product/robic-36l-patchless-dragonfly/
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+      - robic-400
+      - robic-330d
+    shell_as_written: 330D ROBIC in Brushed Green, 400 ROBIC in the other colours
+    other: UltraStretch mesh front and side pockets
+  volume_l: 36
+  weight_g: 802
+  dims_cm:
+    h: 50.8
+    w: 30.5
+    d: 19.1
+  laptop:
+    max_in: 17
+    type: sleeve
+  opening: Front-loading
+  price:
+    amount: 249.99
+    currency: USD
+    seller: ula-equipment
+  colourways:
+    - name: Brushed Green
+    - name: Black Diamond Robic
+    - name: White Robic
+    - name: Red Robic
+    - name: Grey Robic
+    - name: Teal Robic
+    - name: Purple Robic
+    - name: Black Robic
+  made_in: USA
+  notes:
+    colourways: ULA lists 330D Brushed Green separately in the colour selector. The main specification gives 400 ROBIC.
+  checks:
+    - date: '2026-12-19'
+      source: ula-36l-patchless-robic-dragonfly
+      basis: page
+      method: Maker product page, shared features read for this version
+      fields: [laptop, opening]
+    - date: '2026-12-16'
+      source: ula-36l-patchless-robic-dragonfly
+      basis: page
+      method: Maker product page, including the colour selector and main-body specifications
+      fields:
+        - name
+        - volume_l
+        - weight_g
+        - dims_cm
+        - fabric.shell
+        - colourways
+        - price
+        - made_in
+  units:
+    weight:
+      metric:
+        g: 802
+        from: maker
+      imperial:
+        lb: 1.77
+        shown: 28.3 oz
+        from: maker
+    dims:
+      metric:
+        cm:
+          - 50.8
+          - 30.5
+          - 19.1
+        from: converted
+      imperial:
+        in:
+          - 20
+          - 12
+          - 7.5
+        from: maker
+  card:
+    opens:
+      value: front_panel
+      words: Front-loading
+      basis: page
+      source: ula-36l-patchless-robic-dragonfly
+      read: '2026-12-19'
+      quote: 'Front-loading, the Robic 36L Dragonfly is quick to pack'
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: ula-36l-patchless-robic-dragonfly
+      read: '2026-12-19'
+      quote: '#5 YKK Zippers on Laptop Slot and Top Pocket Access Pocket'
+    laptop_fits: null
+    zips:
+    - words: '#8 YKK Main Body Zipper'
+      basis: page
+      source: ula-36l-patchless-robic-dragonfly
+      read: '2026-12-19'
+      quote: '#8 YKK Main Body Zipper'
+    - words: '#5 YKK Zippers on Laptop Slot and Top Pocket Access Pocket'
+      basis: page
+      source: ula-36l-patchless-robic-dragonfly
+      read: '2026-12-19'
+      quote: '#5 YKK Zippers on Laptop Slot and Top Pocket Access Pocket'
+    max_load:
+      value:
+        metric: 11 kg
+        imperial: 25 lb
+      basis: page
+      source: ula-36l-patchless-robic-dragonfly
+      read: '2026-12-19'
+      quote: 'MAX LOAD: 25 LBS | 11 KG'
+    hip_belt:
+      value: attachment_points
+      words: sold separately
+      basis: page
+      source: ula-36l-patchless-robic-dragonfly
+      read: '2026-12-19'
+      quote: '1″ Fixed Hipbelt Attachment Loops (Hipbelt Sold Separately.)'
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 2
+        kind: stretch
+      basis: page
+      source: ula-36l-patchless-robic-dragonfly
+      read: '2026-12-19'
+      quote: 'Two large UltraStretch™ mesh side pockets can fit 64 oz. bottles with ease.'
+    hidden_pocket: null
+    luggage_pass_through: null
+- id: 36l-x-pac-dragonfly
+  name: 36L X-Pac Dragonfly
+  short_name: X-Pac
+  page: ula-36l-x-pac-dragonfly
+  link:
+    url: https://www.ula-equipment.com/product/xpac-36l-dragonfly/
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+      - x-pac-x50
+    shell_as_written: X-Pac X50
+  volume_l: 36
+  weight_g: 936
+  dims_cm:
+    h: 50.8
+    w: 30.5
+    d: 19.1
+  laptop:
+    max_in: 17
+    type: sleeve
+  opening: Front-loading
+  price:
+    amount: 299.99
+    currency: USD
+    seller: ula-equipment
+  colourways:
+    - name: Tactical Black
+  made_in: USA
+  checks:
+    - date: '2026-12-19'
+      source: ula-36l-x-pac-dragonfly
+      basis: page
+      method: Maker product page, shared features read for this version
+      fields: [laptop, opening]
+    - date: '2026-12-16'
+      source: ula-36l-x-pac-dragonfly
+      basis: page
+      method: Maker product page
+      fields:
+        - name
+        - volume_l
+        - weight_g
+        - dims_cm
+        - fabric.shell
+        - colourways
+        - price
+        - made_in
+  units:
+    weight:
+      metric:
+        g: 936
+        from: maker
+      imperial:
+        lb: 2.06
+        shown: 33 oz
+        from: maker
+    dims:
+      metric:
+        cm:
+          - 50.8
+          - 30.5
+          - 19.1
+        from: converted
+      imperial:
+        in:
+          - 20
+          - 12
+          - 7.5
+        from: maker
+  card:
+    opens:
+      value: front_panel
+      words: Front-loading
+      basis: page
+      source: ula-36l-x-pac-dragonfly
+      read: '2026-12-19'
+      quote: 'Front-loading, the X-Pac 36L Dragonfly is quick to pack'
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: ula-36l-x-pac-dragonfly
+      read: '2026-12-19'
+      quote: '#5 YKK AquaGuard Water-resistant Zippers on Laptop Slot and Top Pocket Access Pocket'
+    laptop_fits: null
+    zips:
+    - words: '#8 YKK AquaGuard Water-resistant Main Zipper'
+      basis: page
+      source: ula-36l-x-pac-dragonfly
+      read: '2026-12-19'
+      quote: '#8 YKK AquaGuard Water-resistant Main Zipper'
+    - words: '#5 YKK AquaGuard Water-resistant Zippers on Laptop Slot and Top Pocket Access Pocket'
+      basis: page
+      source: ula-36l-x-pac-dragonfly
+      read: '2026-12-19'
+      quote: '#5 YKK AquaGuard Water-resistant Zippers on Laptop Slot and Top Pocket Access Pocket'
+    max_load:
+      value:
+        metric: 11 kg
+        imperial: 25 lb
+      basis: page
+      source: ula-36l-x-pac-dragonfly
+      read: '2026-12-19'
+      quote: 'MAX LOAD: 25 LBS | 11 KG'
+    hip_belt:
+      value: attachment_points
+      words: sold separately
+      basis: page
+      source: ula-36l-x-pac-dragonfly
+      read: '2026-12-19'
+      quote: '1″ Fixed Hipbelt Attachment Loops (Hipbelt Sold Separately.)'
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 2
+        kind: stretch
+      basis: page
+      source: ula-36l-x-pac-dragonfly
+      read: '2026-12-19'
+      quote: 'Two large UltraStretch™ mesh side pockets can fit 64 oz. bottles with ease.'
+    hidden_pocket: null
+    luggage_pass_through: null
 features:
 - id: dfly36-feat-1
   text: 'The mesh side pockets take 64 oz bottles.'
@@ -808,12 +1199,18 @@ features:
   - ula-36l-ultra-dragonfly
   - ula-36l-patchless-ultra-dragonfly
   - ula-36l-dragonfly-pass-thru
+  - ula-36l-robic-dragonfly
+  - ula-36l-patchless-robic-dragonfly
+  - ula-36l-x-pac-dragonfly
   applies_to:
   - 36l-ultra-dragonfly
   - 36l-patchless-ultra-dragonfly
   - 36l-dragonfly-pass-thru
+  - 36l-robic-dragonfly
+  - 36l-patchless-robic-dragonfly
+  - 36l-x-pac-dragonfly
   status: approved
-  checked: 'Description on both pages, read 3 Dec 2026: "Two large UltraStretch™ mesh side pockets can fit 64 oz. bottles with ease." The Pass Thru page lists "UltraStretch™ Front + Side Pockets" but gives no bottle size; it says the bag is identical to the standard 36L, so the line covers it too (Anish, 3 Dec 2026). Drafted 3 Dec 2026; Approved by Anish on 3 Dec 2026. Anish approved this edit on 10 Dec 2026 (task 112, say it once, item R21).'
+  checked: 'Description on both pages, read 3 Dec 2026: "Two large UltraStretch™ mesh side pockets can fit 64 oz. bottles with ease." The Pass Thru page lists "UltraStretch™ Front + Side Pockets" but gives no bottle size; it says the bag is identical to the standard 36L, so the line covers it too (Anish, 3 Dec 2026). Drafted 3 Dec 2026; Approved by Anish on 3 Dec 2026. Anish approved this edit on 10 Dec 2026 (task 112, say it once, item R21). 19 Dec 2026: extended to the Robic and X-Pac versions whose own ULA page states the same, read that day.'
 - id: dfly36-feat-2
   text: The laptop sleeve doubles as a sleeve for a hydration bladder.
   scope: design
@@ -821,12 +1218,18 @@ features:
   - ula-36l-ultra-dragonfly
   - ula-36l-patchless-ultra-dragonfly
   - ula-36l-dragonfly-pass-thru
+  - ula-36l-robic-dragonfly
+  - ula-36l-patchless-robic-dragonfly
+  - ula-36l-x-pac-dragonfly
   applies_to:
   - 36l-ultra-dragonfly
   - 36l-patchless-ultra-dragonfly
   - 36l-dragonfly-pass-thru
+  - 36l-robic-dragonfly
+  - 36l-patchless-robic-dragonfly
+  - 36l-x-pac-dragonfly
   status: approved
-  checked: 'Description on both pages, read 3 Dec 2026: "fits a 17-inch laptop in a laptop sleeve that doubles as a hydration bladder". The Pass Thru page gives "17″ Laptop Sleeve" without the bladder; it says the bag is identical to the standard 36L, so the line covers it too (Anish, 3 Dec 2026). Drafted 3 Dec 2026; Approved by Anish on 3 Dec 2026. Anish approved this edit on 10 Dec 2026 (task 112, say it once, item R29).'
+  checked: 'Description on both pages, read 3 Dec 2026: "fits a 17-inch laptop in a laptop sleeve that doubles as a hydration bladder". The Pass Thru page gives "17″ Laptop Sleeve" without the bladder; it says the bag is identical to the standard 36L, so the line covers it too (Anish, 3 Dec 2026). Drafted 3 Dec 2026; Approved by Anish on 3 Dec 2026. Anish approved this edit on 10 Dec 2026 (task 112, say it once, item R29). 19 Dec 2026: extended to the Robic and X-Pac versions whose own ULA page states the same, read that day.'
 - id: dfly36-feat-3
   text: A quick-access top pocket with a key lanyard, and a split mesh pocket inside the front panel.
   scope: design
@@ -834,12 +1237,18 @@ features:
   - ula-36l-ultra-dragonfly
   - ula-36l-patchless-ultra-dragonfly
   - ula-36l-dragonfly-pass-thru
+  - ula-36l-robic-dragonfly
+  - ula-36l-patchless-robic-dragonfly
+  - ula-36l-x-pac-dragonfly
   applies_to:
   - 36l-ultra-dragonfly
   - 36l-patchless-ultra-dragonfly
   - 36l-dragonfly-pass-thru
+  - 36l-robic-dragonfly
+  - 36l-patchless-robic-dragonfly
+  - 36l-x-pac-dragonfly
   status: approved
-  checked: 'Feature lists of all three pages, read 3 Dec 2026: "Quick Access Top Pocket w/ Lanyard" and "Internal Split Open-Mesh Organizer Pocket"; the description of the two non-Pass Thru pages says "2 internal open-stretch mesh compartments (split)". Drafted 3 Dec 2026; Approved by Anish on 3 Dec 2026.'
+  checked: 'Feature lists of all three pages, read 3 Dec 2026: "Quick Access Top Pocket w/ Lanyard" and "Internal Split Open-Mesh Organizer Pocket"; the description of the two non-Pass Thru pages says "2 internal open-stretch mesh compartments (split)". Drafted 3 Dec 2026; Approved by Anish on 3 Dec 2026. 19 Dec 2026: extended to the Robic and X-Pac versions whose own ULA page states the same, read that day.'
 - id: dfly36-feat-4
   text: Two compression straps inside, and a bungee on the front for extra gear.
   scope: design
@@ -847,12 +1256,18 @@ features:
   - ula-36l-ultra-dragonfly
   - ula-36l-patchless-ultra-dragonfly
   - ula-36l-dragonfly-pass-thru
+  - ula-36l-robic-dragonfly
+  - ula-36l-patchless-robic-dragonfly
+  - ula-36l-x-pac-dragonfly
   applies_to:
   - 36l-ultra-dragonfly
   - 36l-patchless-ultra-dragonfly
   - 36l-dragonfly-pass-thru
+  - 36l-robic-dragonfly
+  - 36l-patchless-robic-dragonfly
+  - 36l-x-pac-dragonfly
   status: approved
-  checked: 'Description on both pages, read 3 Dec 2026: "Two internal compression straps cinch your load" and "Put it under the front bungee on the outside." The Pass Thru page lists "2 Internal Compression Straps" but no bungee; it says the bag is identical to the standard 36L, so the line covers it too (Anish, 3 Dec 2026). Drafted 3 Dec 2026; Approved by Anish on 3 Dec 2026.'
+  checked: 'Description on both pages, read 3 Dec 2026: "Two internal compression straps cinch your load" and "Put it under the front bungee on the outside." The Pass Thru page lists "2 Internal Compression Straps" but no bungee; it says the bag is identical to the standard 36L, so the line covers it too (Anish, 3 Dec 2026). Drafted 3 Dec 2026; Approved by Anish on 3 Dec 2026. 19 Dec 2026: extended to the Robic and X-Pac versions whose own ULA page states the same, read that day.'
 - id: dfly36-feat-5
   text: 'Loops behind the shoulder-strap anchors take ULA''s 1-inch hip belt, and the sternum strap comes off.'
   scope: design
@@ -860,21 +1275,29 @@ features:
   - ula-36l-ultra-dragonfly
   - ula-36l-patchless-ultra-dragonfly
   - ula-36l-dragonfly-pass-thru
+  - ula-36l-robic-dragonfly
+  - ula-36l-patchless-robic-dragonfly
+  - ula-36l-x-pac-dragonfly
   applies_to:
   - 36l-ultra-dragonfly
   - 36l-patchless-ultra-dragonfly
   - 36l-dragonfly-pass-thru
+  - 36l-robic-dragonfly
+  - 36l-patchless-robic-dragonfly
+  - 36l-x-pac-dragonfly
   status: approved
-  checked: 'Feature lists of all three pages, read 3 Dec 2026: "1″ Fixed Hipbelt Attachment Loops (Hipbelt Sold Separately.)" and "Removable + Adjustable Sternum Strap"; each page offers the Removable 1" Hipbelt as an add-on. Drafted 3 Dec 2026; Approved by Anish on 3 Dec 2026. Anish approved this edit on 10 Dec 2026 (task 112, say it once, item R22).'
+  checked: 'Feature lists of all three pages, read 3 Dec 2026: "1″ Fixed Hipbelt Attachment Loops (Hipbelt Sold Separately.)" and "Removable + Adjustable Sternum Strap"; each page offers the Removable 1" Hipbelt as an add-on. Drafted 3 Dec 2026; Approved by Anish on 3 Dec 2026. Anish approved this edit on 10 Dec 2026 (task 112, say it once, item R22). 19 Dec 2026: extended to the Robic and X-Pac versions whose own ULA page states the same, read that day.'
 - id: dfly36-feat-6
   text: A removable 2 x 3 in ULA logo patch on hook-and-loop.
   scope: design
   sources:
   - ula-36l-ultra-dragonfly
+  - ula-36l-x-pac-dragonfly
   applies_to:
   - 36l-ultra-dragonfly
+  - 36l-x-pac-dragonfly
   status: approved
-  checked: 'Feature list, read 3 Dec 2026: "Velcro/Removable 2″ x 3″ Logo Patch"; the description says "2" x 3" Velcro/removable ULA logo patch". One verified owner on the same page calls the patch unremovable; EveryDayGearz swapped it for another. Drafted 3 Dec 2026; Anish approved this wording on 3 Dec 2026.'
+  checked: 'Feature list, read 3 Dec 2026: "Velcro/Removable 2″ x 3″ Logo Patch"; the description says "2" x 3" Velcro/removable ULA logo patch". One verified owner on the same page calls the patch unremovable; EveryDayGearz swapped it for another. Drafted 3 Dec 2026; Anish approved this wording on 3 Dec 2026. 19 Dec 2026: extended to the Robic and X-Pac versions whose own ULA page states the same, read that day.'
 - id: dfly36-feat-7
   text: A luggage pass-through sleeve, and a hidden 8 x 9 in pocket for valuables such as a passport.
   scope: design
@@ -904,15 +1327,19 @@ claims:
   status: approved
   source_notes:
   - source: pack-hacker-ultra-36l-dragonfly
+    version: ULTRA version
     about: same build; two weeks of use; affiliate links
   - source: unpackd-video-ula-ultra-36l-dragonfly
+    version: ULTRA version
     about: same build; does not say how the bag was obtained
   - source: everydaygearz-video-ula-ultra-36l-dragonfly
+    version: ULTRA version
     about: same build, modified by the reviewer; two weekend trips and some everyday carry
   - source: technbags-video-ula-ultra-36l-dragonfly-against-aer
+    version: ULTRA version
     about: same build; bought by the reviewer; affiliate links
   - source: away-together-video-ula-36l-patchless-ultra-dragonfly
-    version: Patchless version
+    version: ULTRA Patchless version
     about: 36L Patchless Ultra Dragonfly, the same bag without the logo patch; bought by the reviewer; affiliate links
   evidence:
     status: supported
@@ -938,20 +1365,28 @@ claims:
   observed_on:
   - 36l-ultra-dragonfly
   - 36l-patchless-ultra-dragonfly
+  applies_to:
+  - 36l-ultra-dragonfly
+  - 36l-patchless-ultra-dragonfly
   status: approved
   source_notes:
   - source: pack-hacker-ultra-36l-dragonfly
+    version: ULTRA version
     about: same build; two weeks of use; affiliate links
   - source: unpackd-video-ula-ultra-36l-dragonfly
+    version: ULTRA version
     about: same build; does not say how the bag was obtained
   - source: technbags-video-ula-ultra-dragonfly-36l-and-30l
+    version: ULTRA version
     about: same build (ULTRA 400TX black); bought by the reviewer; affiliate link
   - source: technbags-video-ula-ultra-36l-dragonfly-against-aer
+    version: ULTRA version
     about: same build; the same reviewer's later video, counted with the first as one voice
   - source: away-together-video-ula-36l-patchless-ultra-dragonfly
-    version: Patchless version
+    version: ULTRA Patchless version
     about: 36L Patchless Ultra Dragonfly; bought by the reviewer; affiliate links
   - source: ula-36l-ultra-dragonfly
+    version: ULTRA version
     about: same build; owner reviews on ULA's own page, counted once
   evidence:
     status: supported
@@ -981,15 +1416,19 @@ claims:
   status: approved
   source_notes:
   - source: pack-hacker-ultra-36l-dragonfly
+    version: ULTRA version
     about: same build; two weeks of use; affiliate links
   - source: unpackd-video-ula-ultra-36l-dragonfly
+    version: ULTRA version
     about: same build; does not say how the bag was obtained
   - source: everydaygearz-video-ula-ultra-36l-dragonfly
+    version: ULTRA version
     about: same build; a taller, heavier reviewer
   - source: technbags-video-ula-ultra-36l-dragonfly-against-aer
+    version: ULTRA version
     about: same build; bought by the reviewer; affiliate links
   - source: away-together-video-ula-36l-patchless-ultra-dragonfly
-    version: Patchless version
+    version: ULTRA Patchless version
     about: 36L Patchless Ultra Dragonfly; bought by the reviewer; affiliate links
   - source: ula-36l-dragonfly-pass-thru
     version: Pass Thru version
@@ -1019,13 +1458,16 @@ claims:
   status: approved
   source_notes:
   - source: unpackd-video-ula-ultra-36l-dragonfly
+    version: ULTRA version
     about: same build; does not say how the bag was obtained
   - source: technbags-video-ula-ultra-dragonfly-36l-and-30l
+    version: ULTRA version
     about: same build (ULTRA 400TX black); bought by the reviewer; affiliate link
   - source: away-together-video-ula-36l-patchless-ultra-dragonfly
-    version: Patchless version
+    version: ULTRA Patchless version
     about: 36L Patchless Ultra Dragonfly; packed for two weeks of travel; bought by the reviewer; affiliate links
   - source: ula-36l-ultra-dragonfly
+    version: ULTRA version
     about: same build; owner reviews on ULA's own page, counted once
   evidence:
     status: supported
@@ -1050,10 +1492,13 @@ claims:
   status: approved
   source_notes:
   - source: pack-hacker-ultra-36l-dragonfly
+    version: ULTRA version
     about: same build; two weeks of use; affiliate links
   - source: unpackd-video-ula-ultra-36l-dragonfly
+    version: ULTRA version
     about: same build; does not say how the bag was obtained
   - source: technbags-video-ula-ultra-36l-dragonfly-against-aer
+    version: ULTRA version
     about: same build; bought by the reviewer; affiliate links
   evidence:
     status: supported
@@ -1077,8 +1522,10 @@ claims:
   status: approved
   source_notes:
   - source: pack-hacker-ultra-36l-dragonfly
+    version: ULTRA version
     about: same build; two weeks of use; affiliate links
   - source: technbags-video-ula-ultra-36l-dragonfly-against-aer
+    version: ULTRA version
     about: same build; bought by the reviewer; affiliate links
   evidence:
     status: supported
@@ -1101,6 +1548,7 @@ claims:
   status: held
   source_notes:
   - source: unpackd-video-ula-ultra-36l-dragonfly
+    version: ULTRA version
     about: same build; does not say how the bag was obtained
   evidence:
     status: supported
@@ -1123,6 +1571,7 @@ claims:
   status: held
   source_notes:
   - source: pack-hacker-ultra-36l-dragonfly
+    version: ULTRA version
     about: same build; two weeks of use; affiliate links
   evidence:
     status: supported
@@ -1143,11 +1592,17 @@ claims:
   - technbags-video-ula-ultra-dragonfly-36l-and-30l
   observed_on:
   - 36l-ultra-dragonfly
+  applies_to:
+  - 36l-ultra-dragonfly
+  - 36l-patchless-ultra-dragonfly
+  - 36l-dragonfly-pass-thru
   status: approved
   source_notes:
   - source: unpackd-video-ula-ultra-36l-dragonfly
+    version: ULTRA version
     about: same build; does not say how the bag was obtained
   - source: technbags-video-ula-ultra-dragonfly-36l-and-30l
+    version: ULTRA version
     about: same build (ULTRA 400TX black); bought by the reviewer; affiliate link
   about: fabric.shell
   evidence:
@@ -1170,13 +1625,20 @@ claims:
   - ula-36l-ultra-dragonfly
   observed_on:
   - 36l-ultra-dragonfly
+  applies_to:
+  - 36l-ultra-dragonfly
+  - 36l-patchless-ultra-dragonfly
+  - 36l-dragonfly-pass-thru
   status: approved
   source_notes:
   - source: pack-hacker-ultra-36l-dragonfly
+    version: ULTRA version
     about: same build; two weeks of use; affiliate links
   - source: technbags-video-ula-ultra-36l-dragonfly-against-aer
+    version: ULTRA version
     about: same build; bought by the reviewer; affiliate links
   - source: ula-36l-ultra-dragonfly
+    version: ULTRA version
     about: same build; a verified owner review on ULA's own page (ULTRA 400TX white)
   about: fabric.shell
   evidence:

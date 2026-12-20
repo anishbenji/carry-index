@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { exportedModels } from "./drawing-catalogue.ts";
+import { approvedViews, exportedModels } from "./drawing-catalogue.ts";
 import { comparisonOf, gotoReady, laterCardsIn, listCount, paged, watch } from "./ready.ts";
 
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa", "best-practice"];
@@ -245,8 +245,13 @@ test("backpack drawings load if the preferences controls fail", { tag: "@light" 
   await page.locator("[data-facet-list]").evaluate((list) => {
     for (const animation of list.getAnimations()) animation.finish();
   });
-  const drawings = page.locator(".drawing-strip").first().locator("img");
-  await expect(drawings).toHaveCount(4);
+  const card = page.locator(".card:has(.drawing-strip)").first();
+  const drawings = card.locator(".drawing-strip img");
+  const approved = approvedViews((await card.getAttribute("data-model")) ?? "");
+  expect(approved.length).toBeGreaterThan(1);
+  await expect(drawings).toHaveCount(approved.length);
+  const views = await drawings.evaluateAll((all) => all.map((img) => img.getAttribute("src")?.split("?")[0]));
+  expect(new Set(views)).toEqual(new Set(approved));
   await expect(drawings.first()).toBeVisible();
   await drawings.first().scrollIntoViewIfNeeded();
   for (const drawing of await drawings.all()) {
@@ -447,4 +452,25 @@ test("the ULTRA note and both listings agree on the bags in each fabric", async 
       await expect(page).toHaveURL(link);
     }
   }
+});
+
+test("the directory loads home-controls (not bag-controls) while theme, units and filters still work", async ({
+  page,
+}) => {
+  const problems = await watch(page);
+  const scripts: string[] = [];
+  page.on("request", (req) => {
+    if (req.url().endsWith(".js")) scripts.push(new URL(req.url()).pathname);
+  });
+  await gotoReady(page, "/bags");
+  expect(scripts.some((s) => /^\/assets\/home-controls-/.test(s))).toBe(true);
+  expect(scripts.some((s) => /^\/assets\/bags-/.test(s))).toBe(true);
+  expect(scripts.some((s) => /^\/assets\/bag-controls-/.test(s))).toBe(false);
+  await page.locator("[data-theme-cycle]").click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.locator('[data-units-set="imperial"]').click();
+  await expect(page.locator("html")).toHaveAttribute("data-units", "imperial");
+  await toggle(page).click();
+  await expect(page.locator(".facets")).toBeVisible();
+  expect(problems).toEqual([]);
 });

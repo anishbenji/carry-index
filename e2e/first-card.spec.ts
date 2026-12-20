@@ -1,16 +1,31 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { comparisonFixture, comparisonModels } from "./comparison-fixture.ts";
+import { approvedViews } from "./drawing-catalogue.ts";
 import { backpackCards, measureDrawingLoads } from "./drawing-scroll.ts";
 import { gotoReady, paged } from "./ready.ts";
+
+/** The addresses a card gives its approved drawings, all of which it must have. */
+function approvedSources(card: { id: string; views: string[] }): string[] {
+  return approvedViews(card.id.replace(/^bag-/, "")).map((file) => {
+    const src = card.views.find((view) => view.split("?")[0] === file);
+    if (!src) throw Error(`${card.id} lacks an approved drawing`);
+    return src;
+  });
+}
 
 async function drawingPair(page: Page, filter = false) {
   const [lead, ...rest] = await backpackCards(page);
   const later = rest.find((card) => !filter || card.litres !== lead?.litres);
-  if (!lead?.back || !lead.iso || !later?.front) throw Error("Missing backpack drawings");
+  if (!lead || !later?.front) throw Error("Missing backpack drawings");
+  // The first card's last two approved views: its back and ¾, unless the owner approved fewer views.
+  const [heldPath, lastPath] = approvedSources(lead).slice(-2);
+  if (!heldPath || !lastPath) throw Error("The first card has fewer than two approved drawings");
   return {
     first: `#${lead.id}`,
-    backPath: lead.back,
-    isoPath: lead.iso,
+    heldPath,
+    lastPath,
+    laterViews: approvedViews(later.id.replace(/^bag-/, "")),
     target: `#${later.id}`,
     next: `#${later.id} .draw img`,
     nextPath: later.front.slice(0, later.front.lastIndexOf("/") + 1),
@@ -21,14 +36,17 @@ async function drawingPair(page: Page, filter = false) {
 for (const action of ["load", "error", "nearby", "jump", "filter", "sort", "fallback"]) {
   test(`later backpack drawings wait for the first card until ${action}`, { tag: "@light" }, async ({ page }, info) => {
     await page.setViewportSize({ width: info.project.name.startsWith("phone") ? 390 : 1280, height: 900 });
-    const { first, target, next, backPath, isoPath, nextPath, litres } = await drawingPair(page, action === "filter");
+    const { first, target, next, heldPath, lastPath, laterViews, nextPath, litres } = await drawingPair(
+      page,
+      action === "filter",
+    );
     const blocked = Promise.withResolvers<void>();
     const later: string[] = [];
     page.on("request", (request) => {
       if (request.url().includes(nextPath)) later.push(request.url());
     });
-    if (action === "error") await page.route(isoPath, () => {});
-    await page.route(backPath, async (route) => {
+    if (action === "error") await page.route(lastPath, () => {});
+    await page.route(heldPath, async (route) => {
       await blocked.promise;
       if (action === "error") await route.abort();
       else await route.continue();
@@ -43,11 +61,14 @@ for (const action of ["load", "error", "nearby", "jump", "filter", "sort", "fall
     const list = page.locator("[data-facet-list]");
     const images = page.locator(next);
     try {
-      await expect(page.locator(`${first} .view-back img`)).toBeVisible();
-      await expect(page.locator(`${first} .view-back img`)).toHaveJSProperty("fetchPriority", "high", {
-        timeout: 1500,
-      });
-      await expect(images).toHaveCount(4);
+      const held = page.locator(`${first} .draw img[src="${heldPath}"]`);
+      await expect(held).toBeVisible();
+      await expect(held).toHaveJSProperty("fetchPriority", "high", { timeout: 1500 });
+      for (const image of await page.locator(`${first} .draw img`).all())
+        await expect(image).toHaveJSProperty("loading", "eager");
+      await expect(images).toHaveCount(laterViews.length);
+      const views = await images.evaluateAll((all) => all.map((img) => img.getAttribute("src")?.split("?")[0]));
+      expect(new Set(views)).toEqual(new Set(laterViews));
       expect(await images.first().isVisible()).toBe(false);
       expect(later).toEqual([]);
       const fallback = await list.evaluateHandle((el) =>
@@ -89,14 +110,15 @@ for (const action of ["load", "error", "nearby", "jump", "filter", "sort", "fall
 test("a direct link to the last backpack bypasses a stalled first card", { tag: "@light" }, async ({ page }) => {
   const [first, ...later] = await backpackCards(page);
   const last = later.at(-1);
-  if (!first?.back || !last) throw Error("Missing first or last backpack");
-  await page.route(first.back, () => {});
+  const held = first && approvedSources(first).at(-1);
+  if (!held || !last) throw Error("Missing first or last backpack");
+  await page.route(held, () => {});
   await gotoReady(page, `/backpacks#${last.id}`);
   await expect(page.locator(`#${last.id} .draw img`).first()).toBeInViewport({ timeout: 3000 });
 });
 
 test("returning to a scrolled listing releases later drawings", { tag: "@light" }, async ({ page }) => {
-  const { backPath, next, target } = await drawingPair(page);
+  const { heldPath, next, target } = await drawingPair(page);
   await gotoReady(page, "/backpacks");
   const later = page.locator(next).first();
   await page.locator(target).scrollIntoViewIfNeeded();
@@ -104,7 +126,7 @@ test("returning to a scrolled listing releases later drawings", { tag: "@light" 
   await later.evaluate((img) => img.scrollIntoView({ block: "center" }));
   await expect(later).toBeInViewport();
   await page.goto("/bags");
-  await page.route(backPath, () => {});
+  await page.route(heldPath, () => {});
   await page.goBack();
   await page.locator('[data-controls="prefs"]').first().waitFor();
   await expect(later).toBeInViewport({ timeout: 3000 });
@@ -122,24 +144,51 @@ test.describe("without scripts", () => {
 test("a clipped perspective starts without a sideways swipe before the fallback", { tag: "@phone-light" }, async ({
   page,
 }) => {
-  // At 390 px a first card with a narrow front, side and back leaves a few pixels of its ¾ in the strip; at 320 px,
-  // the narrowest width the site supports, the ¾ starts past the strip's edge.
   await page.setViewportSize({ width: 320, height: 900 });
-  const { first, next, isoPath } = await drawingPair(page);
-  await page.route(isoPath, async (route) => {
-    await page.waitForFunction(
-      (selector) => document.querySelector<HTMLImageElement>(selector)?.loading === "eager",
-      `${first} .view-iso img`,
-    );
-    await route.continue();
+  const { next } = await drawingPair(page);
+  await page.goto("/backpacks");
+  const card = page.locator("[data-facet-list] > .card").first();
+  const real = card.locator(".draw img");
+  await expect(real).toHaveCount(approvedViews((await card.getAttribute("data-model")) ?? "").length);
+  for (const image of await real.all()) {
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(() => image.evaluate((img) => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  }
+  await expect(page.locator(next).first()).toBeVisible();
+  // A made-up first card whose four square views are wider than the strip, so its ¾ starts past the edge whichever bag
+  // the real list opens with. The list opens with its lightest bag.
+  const packs = comparisonModels();
+  const lead = packs.find((pack) => pack.slug === "daily");
+  const later = packs.find((pack) => pack.slug === "travel");
+  if (!lead || !later) throw Error("Missing synthetic packs");
+  const drawingOf = (slug: string) => {
+    const view = (name: string) => ({ src: `/drawings/synthetic/${slug}-${name}.svg`, width: 1000, height: 1000 });
+    return { front: view("front"), side: view("side"), back: view("back"), iso: view("iso") };
+  };
+  const drawings = { [lead.slug]: drawingOf(lead.slug), [later.slug]: drawingOf(later.slug) };
+  await comparisonFixture(page, "/backpacks", [lead, later], drawings);
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><path d="M0 0h1000v1000H0z"/></svg>';
+  await page.route("**/drawings/synthetic/**", async (route) => {
+    // The ¾ arrives only once the page has asked for it early: a strip never swiped would leave it lazy.
+    if (
+      route
+        .request()
+        .url()
+        .endsWith(drawings[lead.slug]?.iso.src ?? "")
+    )
+      await page.waitForFunction(
+        () => document.querySelector<HTMLImageElement>("[data-facet-list] > .card .view-iso img")?.loading === "eager",
+      );
+    await route.fulfill({ contentType: "image/svg+xml", body: svg });
   });
   await gotoReady(page, "/backpacks");
-  const iso = page.locator(`${first} .view-iso img`);
+  await expect(card).toHaveAttribute("data-model", lead.slug);
+  const iso = card.locator(".view-iso img");
   await expect(iso).not.toBeInViewport();
   await expect
     .poll(() => iso.evaluate((img) => (img as HTMLImageElement).naturalWidth), { timeout: 3000 })
     .toBeGreaterThan(0);
-  await expect(page.locator(next).first()).toBeVisible();
+  await expect(page.locator("[data-facet-list] > .card").nth(1).locator(".draw img").first()).toBeVisible();
 });
 
 test("the scroll check counts a hidden drawing whose reserved space is visible", { tag: "@once" }, async ({ page }) => {
@@ -154,13 +203,13 @@ test("the scroll check counts a hidden drawing whose reserved space is visible",
 test("finishing the first card while leaving does not start the next card's downloads", { tag: "@light" }, async ({
   page,
 }) => {
-  const { first, next, backPath, nextPath } = await drawingPair(page);
+  const { first, next, heldPath, nextPath } = await drawingPair(page);
   const back = Promise.withResolvers<void>();
   const requests: string[] = [];
   page.on("request", (request) => {
     if (request.url().includes(nextPath)) requests.push(request.url());
   });
-  await page.route(backPath, async (route) => {
+  await page.route(heldPath, async (route) => {
     await back.promise;
     await route.continue();
   });
@@ -177,8 +226,8 @@ test("finishing the first card while leaving does not start the next card's down
 });
 
 test("a page brought back from memory shows the later cards' drawings at once", { tag: "@light" }, async ({ page }) => {
-  const { next, backPath } = await drawingPair(page);
-  await page.route(backPath, () => {});
+  const { next, heldPath } = await drawingPair(page);
+  await page.route(heldPath, () => {});
   await gotoReady(page, "/backpacks");
   await expect(page.locator(next).first()).toBeHidden();
   await page.evaluate(() => window.dispatchEvent(new Event("beforeunload")));

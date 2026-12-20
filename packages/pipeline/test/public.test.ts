@@ -2065,11 +2065,17 @@ describe("readPublicExport reads data/ and drawings/ only through the guarded re
 });
 
 const approved: Record<string, { versions: string[]; comparison?: string }> = {
-  "able-carry/able-carry-core-sling-plus": { versions: ["able-carry-core-sling-plus-ultra-200x"] },
+  "able-carry/able-carry-core-sling-plus": {
+    versions: [
+      "able-carry-core-sling-plus-ripstop",
+      "able-carry-core-sling-plus-ultra-200x",
+      "able-carry-core-sling-plus-x-pac-vx21",
+    ],
+  },
   "able-carry/able-carry-daybreaker-2": {
     versions: ["able-carry-daybreaker-2-x-pac-vx21", "able-carry-daybreaker-2-x-pac-x42"],
   },
-  "able-carry/able-carry-max-edc": { versions: ["able-carry-max-edc-x-pac-vx21"] },
+  "able-carry/able-carry-max-edc": { versions: ["able-carry-max-edc-ripstop-210d", "able-carry-max-edc-x-pac-vx21"] },
   "aer/aer-city-pack-2": { versions: ["city-pack-2", "city-pack-2-ultra", "city-pack-2-x-pac"] },
   "aer/aer-city-pack-pro-2-20l": {
     versions: ["city-pack-pro-2-20l", "city-pack-pro-2-ultra-20l", "city-pack-pro-2-x-pac-20l"],
@@ -2082,7 +2088,9 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
       "city-pack-pro-2-x-pac-24l",
     ],
   },
-  "aer/aer-day-sling-4-max": { versions: ["aer-day-sling-4-max-ultra-400x"] },
+  "aer/aer-day-sling-4-max": {
+    versions: ["aer-day-sling-4-max-cordura-1680d", "aer-day-sling-4-max-ultra-400x", "aer-day-sling-4-max-x-pac-vx42"],
+  },
   "aer/aer-travel-pack-4-28l": {
     versions: ["travel-pack-4-28l", "travel-pack-4-ultra-28l", "travel-pack-4-x-pac-28l"],
   },
@@ -2128,7 +2136,18 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
       "ct21-lite-waxed-canvas",
     ],
   },
-  "ctactical/ctactical-ct21-plus": { versions: ["ct21-plus-ultra200x", "ct21-plus-ultra400x"] },
+  "ctactical/ctactical-ct21-plus": {
+    versions: [
+      "ct21-plus-cordura-nylon-1000d",
+      "ct21-plus-ecopak-eplx600-mcb",
+      "ct21-plus-robic-nylon-420d-ripstop",
+      "ct21-plus-rough-tex-nylon-1000d",
+      "ct21-plus-soft-stuff-nylon-1000d",
+      "ct21-plus-ultra200x",
+      "ct21-plus-ultra400x",
+      "ct21-plus-waxed-canvas",
+    ],
+  },
   "db-journey/db-weigh-lighter-hugger-30l": {
     versions: ["weigh-lighter-hugger-backpack-30l-weigh-darker"],
     comparison: "hugger-backpack-30l-oatmilk",
@@ -2163,26 +2182,45 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   },
   "almond-oak/almond-oak-25l-v2": { versions: ["almond-oak-25l-v2-nylon-420d-recycled"] },
   "matador/matador-24l-adventure-pack": { versions: ["matador-24l-adventure-pack-nylon-420d-recycled"] },
-  "rework-gear/rework-toshi-pack-25l-v2": { versions: ["rework-toshi-pack-25l-v2-x-pac-x21"] },
+  "rework-gear/rework-toshi-pack-25l-v2": {
+    versions: ["rework-toshi-pack-25l-v2-nylon-840d", "rework-toshi-pack-25l-v2-x-pac-x21"],
+  },
   "fyro/fyro-tenax-22l": { versions: ["fyro-tenax-22l-carbonlite-330d"] },
   "mission-workshop/mission-workshop-meridian-ls": { versions: ["meridian-ls-28l-vx21"] },
   "pioneer-carry/pioneer-carry-a4u-sling-2-0": { versions: ["pioneer-carry-a4u-sling-2-0-baby-ballistic-640d"] },
-  "rework-gear/rework-toshi-sling-6l-v2": { versions: ["rework-toshi-sling-6l-v2-x-pac-x21"] },
+  "rework-gear/rework-toshi-sling-6l-v2": {
+    versions: ["rework-toshi-sling-6l-v2-nylon-840d", "rework-toshi-sling-6l-v2-x-pac-x21"],
+  },
   "matador/matador-x-pack-hacker-refraction-pro-packable-backpack": {
     versions: ["matador-x-pack-hacker-refraction-pro-packable-backpack-nylon-100d-recycled"],
   },
-  "rework-gear/rework-toshi-pack-20l-v2": { versions: ["rework-toshi-pack-20l-v2-x-pac-x21"] },
+  "rework-gear/rework-toshi-pack-20l-v2": {
+    versions: ["rework-toshi-pack-20l-v2-nylon-840d", "rework-toshi-pack-20l-v2-x-pac-x21"],
+  },
   "tortuga/tortuga-superlite-backpack": { versions: ["superlite-backpack"] },
   "tortuga/tortuga-superlite-daily": { versions: ["superlite-daily"] },
   "ula-equipment/ula-cicada-22l": {
-    versions: ["ultra-cicada", "ultra-cicada-ewp", "ultra-muse-cicada-ewp"],
-    comparison: "x50-cicada",
+    versions: ["ultra-cicada", "ultra-cicada-ewp", "ultra-muse-cicada-ewp", "x50-cicada"],
   },
   "ula-equipment/ula-dragonfly-30l": {
-    versions: ["30l-dragonfly-pass-thru", "30l-patchless-ultra-dragonfly", "30l-ultra-dragonfly"],
+    versions: [
+      "30l-dragonfly-pass-thru",
+      "30l-patchless-robic-dragonfly",
+      "30l-patchless-ultra-dragonfly",
+      "30l-robic-dragonfly",
+      "30l-ultra-dragonfly",
+    ],
+    comparison: "30l-patchless-x-pac-dragonfly",
   },
   "ula-equipment/ula-dragonfly-36l": {
-    versions: ["36l-dragonfly-pass-thru", "36l-patchless-ultra-dragonfly", "36l-ultra-dragonfly"],
+    versions: [
+      "36l-dragonfly-pass-thru",
+      "36l-patchless-robic-dragonfly",
+      "36l-patchless-ultra-dragonfly",
+      "36l-robic-dragonfly",
+      "36l-ultra-dragonfly",
+      "36l-x-pac-dragonfly",
+    ],
   },
 };
 
