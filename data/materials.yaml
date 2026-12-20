@@ -998,3 +998,31 @@ soft-stuff-1000d-nylon:
     basis: page
     method: Published fabric specification
     fields: [name_as_written]
+robic-400:
+  name: 400 ROBIC
+  maker: Hyosung
+  family: nylon
+  fibre: nylon
+  uhmwpe_role: none
+  uhmwpe_content: *id001
+  in_uhmwpe_section: *id002
+  checks:
+  - date: '2026-12-16'
+    source: hyosung-robic
+    basis: page
+    method: Published fabric specification
+    fields: [name_as_written]
+robic-330d:
+  name: 330D ROBIC
+  maker: Hyosung
+  family: nylon
+  fibre: nylon
+  uhmwpe_role: none
+  uhmwpe_content: *id001
+  in_uhmwpe_section: *id002
+  checks:
+  - date: '2026-12-16'
+    source: ula-36l-patchless-robic-dragonfly
+    basis: page
+    method: Published fabric specification
+    fields: [name_as_written]

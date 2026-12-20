@@ -1236,6 +1236,8 @@ claims:
   - george-defined-video-ctactical-ct15-plus
   observed_on:
   - ct15-plus-ultra200x
+  applies_to:
+  - ct15-plus-ultra200x
   status: approved
   source_notes:
   - source: george-defined-video-ctactical-ct15-plus

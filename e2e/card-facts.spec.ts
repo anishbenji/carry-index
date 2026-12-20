@@ -1,6 +1,9 @@
+import type { Locator } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { CATALOGUE } from "../apps/web/test/fixtures.ts";
 import { bagPageFixture, comparisonFixture } from "./comparison-fixture.ts";
+import { exportedListing, exportedModels } from "./drawing-catalogue.ts";
+import { cardPages } from "./ready.ts";
 
 const PITCH_TEXT = "Trail calls it the 520 g pack built for fast trips.";
 const PITCH_URL = "https://trail.example.com/products/trail-20l";
@@ -58,35 +61,56 @@ test("the pitch appears once and keeps its printed figures when units change", a
   expect(overflow).toBeLessThanOrEqual(1);
 });
 
+type Model = ReturnType<typeof exportedModels>[number];
+const straight = (text: string) => text.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').trim();
+
+/** Switches a card through every version and back to the first: each shows exactly its own statements and sources. */
+async function expectStatements(card: Locator, { builds, makerSays }: Model, sources: boolean) {
+  for (const build of [...builds, ...builds.slice(0, 1)]) {
+    await card.getByRole("radio", { name: build.shortName ?? build.name, exact: true }).check();
+    const shown = await card.locator(".maker-says li:visible").evaluateAll((items) =>
+      items.map((item) => {
+        const links = Array.from(item.querySelectorAll("a.ext"), (link) => link.getAttribute("href") ?? "");
+        const copy = item.cloneNode(true) as Element;
+        copy.querySelector(".sup")?.remove();
+        return { text: copy.textContent ?? "", links };
+      }),
+    );
+    const own = makerSays
+      .filter((line) => line.appliesTo.includes(build.slug))
+      .map((line) => ({
+        text: line.text,
+        links: sources ? line.sources.flatMap(({ url, archived }) => (archived ? [url, archived] : [url])) : [],
+      }));
+    const whole = (lines: typeof shown) =>
+      JSON.stringify(lines.map(({ text, links }) => JSON.stringify([straight(text), links.sort()])).sort());
+    // A boolean, so a failure in public CI logs never prints rendered catalogue text.
+    expect(whole(shown) === whole(own), `${build.slug}'s statements${sources ? " and sources" : ""}`).toBe(true);
+  }
+}
+
 for (const javaScriptEnabled of [true, false]) {
   test.describe(`version facts with scripts ${javaScriptEnabled ? "on" : "off"}`, () => {
     test.use({ javaScriptEnabled });
 
-    test("the Dragonfly 36L shows only the selected version’s statements and sources", async ({ page }) => {
-      for (const path of ["/bags/ula-dragonfly-36l", "/backpacks/uhmwpe"]) {
+    test("a card shows only the selected version’s statements and sources", async ({ page }) => {
+      const bag = exportedListing().find(({ builds, makerSays }) => {
+        const own = makerSays.filter((line) => !builds.every(({ slug }) => line.appliesTo.includes(slug)));
+        return (
+          own.length < makerSays.length &&
+          new Set(own.map((line) => builds.map(({ slug }) => line.appliesTo.includes(slug)).join())).size > 1
+        );
+      });
+      const full = exportedModels().find((model) => model.slug === bag?.slug);
+      if (!bag || !full) throw new Error("No listed bag has a shared maker statement and two on different versions");
+      const card = page.locator(`#bag-${bag.slug}`);
+      for (const path of await cardPages(page.request, "/backpacks/uhmwpe")) {
         await page.goto(path);
-        const bag = path.startsWith("/bags/");
-        const card = page.locator(bag ? ".spec-sheet > .card" : "#bag-ula-dragonfly-36l");
-        const lines = card.locator(".maker-says li");
-        const patch = lines.filter({ hasText: "removable 2 x 3 in ULA logo patch" });
-        const sleeve = lines.filter({ hasText: "luggage pass-through sleeve" });
-        for (const version of ["Standard", "Pass Thru", "Patchless", "Standard"]) {
-          await card.locator(".bsw label").filter({ hasText: version }).click();
-          await expect(patch).toBeVisible({ visible: version === "Standard" });
-          await expect(sleeve).toBeVisible({ visible: version === "Pass Thru" });
-          await expect(lines.filter({ hasText: "hydration bladder" })).toBeVisible();
-        }
-        if (bag) {
-          await expect(patch.locator("a.ext")).toHaveAttribute(
-            "href",
-            "https://www.ula-equipment.com/product/ultra-36-dragonfly/",
-          );
-          await expect(sleeve.locator("a.ext")).toHaveAttribute(
-            "href",
-            "https://www.ula-equipment.com/product/36l-dragonfly-pass-thru/",
-          );
-        }
+        if ((await card.count()) > 0) break;
       }
+      await expectStatements(card, bag, false);
+      await page.goto(`/bags/${bag.slug}`);
+      await expectStatements(page.locator(".spec-sheet > .card"), full, true);
     });
 
     test("Civic 26L hip belt has a visible cross and a spoken answer", async ({ page }) => {

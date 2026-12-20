@@ -1,6 +1,6 @@
 import type { PublicBuild, PublicModel } from "@cj/schema";
 /**
- * Each bag page gets one switch rule per version. Listings use the largest version count on the page.
+ * Multi-version bags share the largest switch of their type. Listings use the largest version count on the page.
  * The schema caps that count at MAX_BUILDS. Each rule costs a :has() match before first paint.
  * A card marks the versions each part belongs to with data-bp. The first version shows by default.
  * The build appends these rules to the listing's and the bag pages' stylesheets (`listingStylesheet`, `bagStylesheet`),
@@ -42,7 +42,7 @@ export function listingStylesheet(css: string, drawingRules = "", chartCss = "",
 
 /**
  * The bag pages' shared stylesheet as inlined: the processed `src/bag.css` and the build switch rules for up to `builds`
- * builds (the number of versions on this page). Each page's own rules follow it (`assembleSite`).
+ * builds (one or the maximum for this switch type). Each page's own rules follow it (`assembleSite`).
  */
 export function bagStylesheet(css: string, builds = MAX_BUILDS, switchReferences = false): string {
   return `${css}\n${buildSwitchCss(builds, switchReferences)}`;

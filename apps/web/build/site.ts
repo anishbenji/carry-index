@@ -1,6 +1,6 @@
 import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 import type { PublicCatalogue } from "@cj/schema";
-import { bagStylesheet, hasScopedSources } from "../src/build-switch.ts";
+import { bagStylesheet, hasScopedSources, maxBuilds } from "../src/build-switch.ts";
 import { pagePath, SITE_ORIGIN } from "../src/content-routes.ts";
 import { combinedListings, filterModels, mainListings, TYPE_SECTIONS } from "../src/directory.ts";
 import { bagLayout, DRAWING_BANDS, DRAWING_OVERRIDES, drawingScales } from "../src/drawing-scale.ts";
@@ -423,8 +423,9 @@ function withoutFlagBlocks(css: string, flag: string, what: string, keepRules = 
 }
 
 /**
- * Bag pages keep only the blocks they need for a wide bag, an unscaled drawing or phone zoom without photos.
- * Each block sits inside `@supports (--<flag>: 1) { … }` so pages near their 16 kB budget do not carry all of
+ * Bag pages share the small rules for unscaled drawings, missing drawings and unverified figures.
+ * Wide layouts, galleries and multiple builds still cost enough to strip where unused.
+ * Each optional block sits inside `@supports (--<flag>: 1) { … }` so pages near their 16 kB budget do not carry all of
  * them. A page that draws one on a sheet without it fails the build (`assembleSite`). Throws on a block that does not
  * close.
  */
@@ -678,10 +679,19 @@ export function assembleSite(options: {
   }
   // The sheets given, smallest first, as built (with the note extras) and as pages get them.
   const whole: Partial<Record<SheetName, string>> = { shared: options.css };
-  const bagPageRules = (page: Extract<StaticPage, { kind: "bag" }>): string =>
-    (options.perBagSwitch ? bagStylesheet("", page.model.builds.length, hasScopedSources(page.model)) : "") +
-    (page.drawing || page.model.photos?.length ? bagAlignCss() : "") +
-    photoRules([page.model]);
+  // One size per switch type. Extra selectors require a checked radio whose value the shorter switch lacks.
+  const models = options.pages.flatMap(({ page }) => (page.kind === "bag" ? [page.model] : []));
+  const bagMax = maxBuilds(models.filter((model) => !hasScopedSources(model)));
+  const referenceMax = maxBuilds(models.filter(hasScopedSources));
+  const bagPageRules = (page: Extract<StaticPage, { kind: "bag" }>): string => {
+    const scoped = hasScopedSources(page.model);
+    const count = page.model.builds.length === 1 ? 1 : scoped ? referenceMax : bagMax;
+    return (
+      (options.perBagSwitch ? bagStylesheet("", count, scoped) : "") +
+      (page.drawing || page.model.photos?.length ? bagAlignCss() : "") +
+      photoRules([page.model], count)
+    );
+  };
   // Distinct bag-page rule suffixes, longest first: fixed digit rules plus version-pane rules ("" when a bag has neither).
   const bagExtraRules = [
     ...new Set(options.pages.flatMap(({ page }) => (page.kind === "bag" ? [bagPageRules(page)] : []))),
@@ -697,8 +707,7 @@ export function assembleSite(options: {
     for (const [flag, keep] of flags) out = withoutFlagBlocks(out, flag, flag, keep);
     return out;
   };
-  const cardFlags = (classes?: ReadonlySet<string>, multi = true) =>
-    CARD_BLOCKS.map(({ flag }) => [flag, flag === "multi-build" ? multi : (classes?.has(flag) ?? true)] as const);
+  const cardFlags = (multi = true) => CARD_BLOCKS.map(({ flag }) => [flag, flag !== "multi-build" || multi] as const);
   const ofPage = (
     css: string,
     keepThin = true,
@@ -737,16 +746,16 @@ export function assembleSite(options: {
   const lite = withoutNoteExtras(notes);
   const served = new Map<string, string>([["notes", notes]]);
   const listingFlags = [["dir", true]] as const;
-  const bagBase = ofPage(options.bagCss ?? "", false, undefined, [], cardFlags(new Set(), false));
+  const bagBase = ofPage(options.bagCss ?? "", false, undefined, [], cardFlags(false));
   const bagBodies = new Map(
     options.pages.flatMap(({ page }) => (page.kind === "bag" ? [[page, options.renderBody(page)] as const] : [])),
   );
   const bagSheetOf = (page: Extract<StaticPage, { kind: "bag" }>) => {
     const classes = classesUsed(bagBodies.get(page) ?? "");
-    const flags = cardFlags(classes, page.model.builds.length > 1);
+    const flags = cardFlags(page.model.builds.length > 1);
     const blocks = {
       wide: bagLayout(page.drawing, true).wide,
-      unscaled: !!(page.drawing?.packed || page.drawing?.open),
+      unscaled: true,
       photos: !!page.model.photos?.length || classes.has("media-col"),
       solo: !page.model.photos?.length,
     };

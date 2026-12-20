@@ -44,9 +44,9 @@ export function photoClass(trim: Trim): string {
 }
 
 /** Fixed photo-crop rules (sharing `.ga*`/`.gb*` with `bagAlignCss`) plus version-pane rules for these models. */
-export function photoRules(models: readonly PublicModel[]): string {
+export function photoRules(models: readonly PublicModel[], switchSize = 1): string {
   if (!models.some((model) => model.photos?.length)) return "";
-  return PHOTO_DIGIT_CSS + photoPaneRules(models);
+  return PHOTO_DIGIT_CSS + photoPaneRules(models, switchSize);
 }
 
 /**
@@ -117,9 +117,9 @@ export function photoGroups(model: PublicModel, builds: readonly { slug: string 
 }
 
 /** Radios own selection; these rules also work before scripts or without them. */
-function photoPaneRules(models: readonly PublicModel[]): string {
+function photoPaneRules(models: readonly PublicModel[], switchSize: number): string {
   const galleries = models.filter((model) => model.photos?.length).map((model) => photoGroups(model, model.builds));
-  const max = Math.max(...models.map((model) => model.builds.length));
+  const max = Math.max(switchSize, ...models.map((model) => model.builds.length));
   const chosen = (n: number) =>
     n === 1 ? '.card:not(:has(.bsw input:not([value="1"]):checked))' : `.card:has(.bsw input[value="${n}"]:checked)`;
   const indices = Array.from({ length: max }, (_, i) => i + 1);

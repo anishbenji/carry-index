@@ -330,7 +330,7 @@ model:
 variants:
 - id: 30l-patchless-ultra-dragonfly
   name: 30L Patchless Ultra Dragonfly
-  short_name: Patchless
+  short_name: ULTRA Patchless
   page: ula-ultra-30l-patchless-dragonfly
   link:
     url: https://www.ula-equipment.com/product/ultra-30l-patchless-dragonfly/
@@ -494,7 +494,7 @@ variants:
     luggage_pass_through: null
 - id: 30l-ultra-dragonfly
   name: 30L Ultra Dragonfly
-  short_name: Standard
+  short_name: ULTRA
   page: ula-ultra-dragonfly
   link:
     url: https://www.ula-equipment.com/product/ultra-dragonfly/
@@ -818,6 +818,332 @@ variants:
       source: ula-30l-dragonfly-pass-thru
       read: '2026-12-07'
       quote: Pass-Through Sleeve
+- id: 30l-robic-dragonfly
+  name: 30L Robic Dragonfly
+  short_name: Robic
+  page: ula-30l-robic-dragonfly
+  link:
+    url: https://www.ula-equipment.com/product/dragonfly/
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+      - robic-400
+      - robic-330d
+    shell_as_written: 330D ROBIC in Brushed Green, 400 ROBIC in the other colours
+    other: UltraStretch mesh front and side pockets
+  volume_l: 30
+  weight_g: 745
+  dims_cm:
+    h: 47
+    w: 27.9
+    d: 17.8
+  laptop:
+    max_in: 15
+    type: sleeve
+  opening: Front-loading
+  price:
+    amount: 239.99
+    currency: USD
+    seller: ula-equipment
+  colourways:
+    - name: Brushed Green
+    - name: Black Diamond Robic
+    - name: White Robic
+    - name: Grey Robic
+  made_in: USA
+  notes:
+    colourways: ULA lists 330D Brushed Green separately in the colour selector. The main specification gives 400 ROBIC.
+  checks:
+    - date: '2026-12-19'
+      source: ula-30l-robic-dragonfly
+      basis: page
+      method: Maker product page, shared features read for this version
+      fields: [laptop, opening]
+    - date: '2026-12-16'
+      source: ula-30l-robic-dragonfly
+      basis: page
+      method: Maker product page
+      fields:
+        - name
+        - volume_l
+        - weight_g
+        - dims_cm
+        - fabric.shell
+        - colourways
+        - price
+        - made_in
+  units:
+    weight:
+      metric:
+        g: 745
+        from: maker
+      imperial:
+        lb: 1.64
+        shown: 26.2 oz
+        from: maker
+    dims:
+      metric:
+        cm:
+          - 47
+          - 27.9
+          - 17.8
+        from: converted
+      imperial:
+        in:
+          - 18.5
+          - 11
+          - 7
+        from: maker
+  card:
+    opens:
+      value: front_panel
+      words: Front-loading
+      basis: page
+      source: ula-30l-robic-dragonfly
+      read: '2026-12-19'
+      quote: 'this front-loading bag is quick to pack'
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: ula-30l-robic-dragonfly
+      read: '2026-12-19'
+      quote: '#5 YKK Zipper on Laptop Slot, Top Pocket, and Interior Zipper'
+    laptop_fits: null
+    zips:
+    - words: '#8 YKK Zipper on Panel Load Compartment'
+      basis: page
+      source: ula-30l-robic-dragonfly
+      read: '2026-12-19'
+      quote: '#8 YKK Zipper on Panel Load Compartment'
+    - words: '#5 YKK Zipper on Laptop Slot, Top Pocket, and Interior Zipper'
+      basis: page
+      source: ula-30l-robic-dragonfly
+      read: '2026-12-19'
+      quote: '#5 YKK Zipper on Laptop Slot, Top Pocket, and Interior Zipper'
+    max_load:
+      value:
+        metric: 11 kg
+        imperial: 25 lb
+      basis: page
+      source: ula-30l-robic-dragonfly
+      read: '2026-12-19'
+      quote: 'MAX LOAD: 25 LBS | 11 KG'
+    hip_belt:
+      value: attachment_points
+      words: sold separately
+      basis: page
+      source: ula-30l-robic-dragonfly
+      read: '2026-12-19'
+      quote: '1″ Fixed Hipbelt Attachment Loops (Hipbelt Sold Separately.)'
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 2
+        kind: stretch
+      words: stretch mesh
+      basis: page
+      source: ula-30l-robic-dragonfly
+      read: '2026-12-19'
+      quote: 'Two large mesh pockets on the side can acquire 64 oz bottles with ease.'
+    hidden_pocket: null
+    luggage_pass_through: null
+- id: 30l-patchless-robic-dragonfly
+  name: 30L Patchless Robic Dragonfly
+  short_name: Robic Patchless
+  page: ula-30l-patchless-robic-dragonfly
+  link:
+    url: https://www.ula-equipment.com/product/robic-30l-patchless-dragonfly/
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+      - robic-400
+      - robic-330d
+    shell_as_written: 330D ROBIC in Brushed Green, 400 ROBIC in the other colours
+    other: UltraStretch mesh front and side pockets
+  volume_l: 30
+  weight_g: 745
+  dims_cm:
+    h: 47
+    w: 27.9
+    d: 17.8
+  laptop:
+    max_in: 15
+    type: sleeve
+  opening: Front-loading
+  price:
+    amount: 239.99
+    currency: USD
+    seller: ula-equipment
+  colourways:
+    - name: Brushed Green
+    - name: Black Diamond Robic
+    - name: White Robic
+    - name: Red Robic
+    - name: Grey Robic
+    - name: Teal Robic
+    - name: Purple Robic
+    - name: Black Robic
+  made_in: USA
+  notes:
+    colourways: ULA lists 330D Brushed Green separately in the colour selector. The main specification gives 400 ROBIC.
+  checks:
+    - date: '2026-12-19'
+      source: ula-30l-patchless-robic-dragonfly
+      basis: page
+      method: Maker product page, shared features read for this version
+      fields: [laptop, opening]
+    - date: '2026-12-16'
+      source: ula-30l-patchless-robic-dragonfly
+      basis: page
+      method: Maker product page
+      fields:
+        - name
+        - volume_l
+        - weight_g
+        - dims_cm
+        - fabric.shell
+        - colourways
+        - price
+        - made_in
+  units:
+    weight:
+      metric:
+        g: 745
+        from: maker
+      imperial:
+        lb: 1.64
+        shown: 26.2 oz
+        from: maker
+    dims:
+      metric:
+        cm:
+          - 47
+          - 27.9
+          - 17.8
+        from: converted
+      imperial:
+        in:
+          - 18.5
+          - 11
+          - 7
+        from: maker
+  card:
+    opens:
+      value: front_panel
+      words: Front-loading
+      basis: page
+      source: ula-30l-patchless-robic-dragonfly
+      read: '2026-12-19'
+      quote: 'this front-loading bag is quick to pack'
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: ula-30l-patchless-robic-dragonfly
+      read: '2026-12-19'
+      quote: '#5 YKK Zipper on Laptop Slot, Top Pocket, and Interior Zipper'
+    laptop_fits: null
+    zips:
+    - words: '#8 YKK Zipper on Panel Load Compartment'
+      basis: page
+      source: ula-30l-patchless-robic-dragonfly
+      read: '2026-12-19'
+      quote: '#8 YKK Zipper on Panel Load Compartment'
+    - words: '#5 YKK Zipper on Laptop Slot, Top Pocket, and Interior Zipper'
+      basis: page
+      source: ula-30l-patchless-robic-dragonfly
+      read: '2026-12-19'
+      quote: '#5 YKK Zipper on Laptop Slot, Top Pocket, and Interior Zipper'
+    max_load:
+      value:
+        metric: 11 kg
+        imperial: 25 lb
+      basis: page
+      source: ula-30l-patchless-robic-dragonfly
+      read: '2026-12-19'
+      quote: 'MAX LOAD: 25 LBS | 11 KG'
+    hip_belt:
+      value: attachment_points
+      words: sold separately
+      basis: page
+      source: ula-30l-patchless-robic-dragonfly
+      read: '2026-12-19'
+      quote: '1″ Fixed Hipbelt Attachment Loops (Hipbelt Sold Separately.)'
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 2
+        kind: stretch
+      words: stretch mesh
+      basis: page
+      source: ula-30l-patchless-robic-dragonfly
+      read: '2026-12-19'
+      quote: 'Two large mesh pockets on the side can acquire 64 oz bottles with ease.'
+    hidden_pocket: null
+    luggage_pass_through: null
+- id: 30l-patchless-x-pac-dragonfly
+  name: 30L Patchless X-Pac Dragonfly
+  short_name: X-Pac Patchless
+  record: comparison
+  page: ula-30l-patchless-x-pac-dragonfly
+  link:
+    url: https://www.ula-equipment.com/product/x-pac-30l-patchless-dragonfly/
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+      - x-pac-grade-not-stated
+    shell_as_written: X-Pac
+  volume_l: 30
+  weight_g: 800
+  dims_cm:
+    h: 47
+    w: 27.9
+    d: 17.8
+  colourways:
+    - name: Black
+  made_in: USA
+  notes:
+    weight_g: The specifications give 800 g and the summary gives 799 g.
+    colourways: The gallery captions identify black X50. The specification names X-Pac without a grade.
+  checks:
+    - date: '2026-12-16'
+      source: ula-30l-patchless-x-pac-dragonfly
+      basis: page
+      method: Maker product page
+      fields:
+        - name
+        - volume_l
+        - weight_g
+        - dims_cm
+        - fabric.shell
+        - colourways
+        - made_in
+  units:
+    weight:
+      metric:
+        g: 800
+        from: maker
+      imperial:
+        lb: 1.75
+        shown: 28 oz
+        from: maker
+    dims:
+      metric:
+        cm:
+          - 47
+          - 27.9
+          - 17.8
+        from: converted
+      imperial:
+        in:
+          - 18.5
+          - 11
+          - 7
+        from: maker
 features: []
 claims:
 - id: dfly-pro-4
@@ -836,8 +1162,10 @@ claims:
   status: approved
   source_notes:
   - source: treeline-review-ula-ultra-30l-dragonfly-pack-review
+    version: ULTRA version
     about: same build; S-straps as on ULA's thru-hiking packs; 25 lb cited as the rated limit (low end, not for heavy packers), tester reported no comfort problems
   - source: danny-packs-video-ula-dragonfly-ultra-30l-review
+    version: ULTRA version
     about: same build (30L Ultra Dragonfly); he bought it himself; affiliate links
   - source: ula-ultra-dragonfly
     about: same build (30L Ultra Dragonfly); customer reviews on ULA's own page, most without naming the fabric
@@ -865,8 +1193,10 @@ claims:
   status: approved
   source_notes:
   - source: ula-ultra-30l-patchless-dragonfly
+    version: ULTRA Patchless version
     about: same build (30L Ultra Dragonfly, ULTRA 400TX / 800TX)
   - source: treeline-review-ula-ultra-30l-dragonfly-pack-review
+    version: ULTRA version
     about: same build (ULA Ultra 30L Dragonfly); says the side pockets take a 64 oz bottle; no tripod or hall-of-fame wording
   other_builds:
   - source: pack-hacker-dragonfly
@@ -892,8 +1222,10 @@ claims:
   status: approved
   source_notes:
   - source: treeline-review-ula-ultra-30l-dragonfly-pack-review
+    version: ULTRA version
     about: same build (ULA Ultra 30L Dragonfly)
   - source: danny-packs-video-ula-dragonfly-ultra-30l-review
+    version: ULTRA version
     about: same build (30L Ultra Dragonfly); he bought it himself; affiliate links
   other_builds:
   - source: carryology-ula-ultra-dragonfly-review
@@ -911,9 +1243,12 @@ claims:
   - treeline-review-ula-ultra-30l-dragonfly-pack-review
   observed_on:
   - 30l-ultra-dragonfly
+  applies_to:
+  - 30l-ultra-dragonfly
   status: approved
   source_notes:
   - source: treeline-review-ula-ultra-30l-dragonfly-pack-review
+    version: ULTRA version
     about: same build (ULA Ultra 30L Dragonfly, 27.4 oz); the same review notes the ULA Ultra Node is lighter
   other_builds:
   - source: carryology-ula-ultra-dragonfly-review
@@ -948,6 +1283,7 @@ claims:
     version: 2022 X-Pac X50 version
     about: 30L Dragonfly in X50 X-Pac, earlier generation (not Ultra); 32 oz bottle fits, travel tripod fits, a regular tripod needs the compression straps
   - source: the-mountainborn-video-ula-dragonfly-ultra-30
+    version: ULTRA version
     about: same build (30L Ultra Dragonfly, ULTRA 400TX); a couple of months of use; bought with his own money
   replaces: dfly-pro-2
   wording_note: 'Split from pro-2. ''Full tripods'' was unsupported. Pack Hacker tested the X-Pac build; pocket design, so kept as sibling. 17 Nov 2026: support widened with The Mountainborn (research/reviews-2026-11-17/merged/dfly.json point 4); was ''one review''. The Mountainborn (30L Ultra Dragonfly) carried a tripod in the side pocket under the strap every day for two weeks. Build label changed from ''From a review of the 2022 X-Pac build'' to ''Also from a review of the 2022 X-Pac build'' to fit the wider sources.'
@@ -970,12 +1306,15 @@ claims:
   status: approved
   source_notes:
   - source: ula-30l-dragonfly-pass-thru
+    version: Pass Thru version
     about: same build (30L Ultra Dragonfly, pass-through version)
   - source: ula-ultra-dragonfly
     about: 30L Ultra Dragonfly; Levi's review is dated 2025-05-15; neither states the fabric
   - source: the-mountainborn-video-ula-dragonfly-ultra-30
+    version: ULTRA version
     about: same build (30L Ultra Dragonfly, ULTRA 400TX); a couple of months of use; bought with his own money
   - source: pack-and-roam-video-ula-dragonfly-30l-review
+    version: ULTRA version
     about: same build (30L Ultra Dragonfly, ULTRA 400TX); about a month of use; he bought it himself; affiliate links
   other_builds:
   - source: ula-ultra-30l-patchless-dragonfly
@@ -1006,8 +1345,10 @@ claims:
   status: approved
   source_notes:
   - source: the-mountainborn-video-ula-dragonfly-ultra-30
+    version: ULTRA version
     about: same build (30L Ultra Dragonfly, ULTRA 400TX); a couple of months of use; bought with his own money
   - source: nomads-nation-ula-dragonfly-pass-thru-review
+    version: Pass Thru version
     about: same build (30L Dragonfly Pass Thru, ULTRA 400TX); a couple of weeks of use; price links, and the site runs its own bag brand
   - source: carryology-ula-ultra-dragonfly-review
     version: earlier ULTRA 800 version
@@ -1033,6 +1374,7 @@ claims:
   status: approved
   source_notes:
   - source: treeline-review-ula-ultra-30l-dragonfly-pack-review
+    version: ULTRA version
     about: same build (ULA Ultra 30L Dragonfly); does not discuss the frame; lists heavy packers and those wanting maximum organisation as people who should skip it
   other_builds:
   - source: carryology-ula-ultra-dragonfly-review
@@ -1057,6 +1399,7 @@ claims:
   status: approved
   source_notes:
   - source: ula-ultra-30l-patchless-dragonfly
+    version: ULTRA Patchless version
     about: same build (reviewer names the 30L Dragonfly ULTRA 800TX)
   replaces: dfly-con-2
   wording_note: 'At Anish''s call the owner''s fix is left out, and the line was held until the current pulls were confirmed to be knotted cord. The owner review is from October 2024 and names the ULTRA 800TX build; an r/onebag post reports the same. ULA''s pages list "silent" or "quiet" zipper pulls without naming the material. Checked by Claude on 13 Nov 2026 in the browser: ULA''s three-quarter photo of the 30L Dragonfly Pass Thru, uploaded January 2025 (after the complaint), shows knotted cord pulls on the main zipper. The photos on the Patchless and Ultra listings date from 2022 and 2024, so they do not show it either way. Released on that evidence. 2 Dec 2026, F-6 copy review: reworded from ''The zipper pull cords can come unknotted.''. 15 Dec 2026: the r/onebag post is no longer cited. The mirror page it was read on returns 502 and the original post is deleted. Anish approved this edit on 15 Dec 2026.'
@@ -1074,7 +1417,7 @@ claims:
   status: approved
   source_notes:
   - source: the-mountainborn-video-ula-dragonfly-ultra-30
-    version: Standard version
+    version: ULTRA version
     about: 30L Ultra Dragonfly in ULTRA 400TX, the standard version; a couple of months of use; bought with his own money
   evidence:
     status: supported

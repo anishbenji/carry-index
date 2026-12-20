@@ -184,31 +184,29 @@
 /* The views' boxes are pixels (`bagLayout`), but the panel's padding, gaps and labels and the page's margins are rem,
    so each phone zoom is also held to the panel's width over the widest row's need, 278px + 3.125rem (328px at 16px
    text, where nothing changes); a browser that cannot divide lengths keeps the zoom above. Beside photos the photo
-   column is the container (`.media .draw .dviews`). A panel without photos is its own, and only its page keeps this
-   block (`withBagBlocks` in build/site.ts), so the photo pages near their 16 kB budget do not carry it. */
-@supports (--solo-draw: 1) {
-  @media (width < 900px) {
-    .solo {
-      container-type: inline-size;
-    }
-    .solo .dviews {
-      zoom: min(1.04, 100cqw / calc(278px + 3.125rem));
-    }
+   column is the container (`.media .draw .dviews`). A panel without photos is its own container. Keep these small .solo rules
+   on every bag page so a gallery without a drawing needs no separate stylesheet. */
+@media (width < 900px) {
+  .solo {
+    container-type: inline-size;
   }
-  @media (max-width: 409px) {
-    .solo .dviews {
-      zoom: min(1, 100cqw / calc(278px + 3.125rem));
-    }
+  .solo .dviews {
+    zoom: min(1.04, 100cqw / calc(278px + 3.125rem));
   }
-  @media (max-width: 379px) {
-    .solo .dviews {
-      zoom: min(0.9, 100cqw / calc(278px + 3.125rem));
-    }
+}
+@media (max-width: 409px) {
+  .solo .dviews {
+    zoom: min(1, 100cqw / calc(278px + 3.125rem));
   }
-  @media (max-width: 349px) {
-    .solo .dviews {
-      zoom: min(0.78, 100cqw / calc(278px + 3.125rem));
-    }
+}
+@media (max-width: 379px) {
+  .solo .dviews {
+    zoom: min(0.9, 100cqw / calc(278px + 3.125rem));
+  }
+}
+@media (max-width: 349px) {
+  .solo .dviews {
+    zoom: min(0.78, 100cqw / calc(278px + 3.125rem));
   }
 }
 @media (min-width: 900px) {
