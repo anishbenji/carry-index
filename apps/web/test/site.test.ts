@@ -1031,6 +1031,9 @@ describe("assembleSite, the bag pages' sheet", () => {
       { ...base, slug: "empty", photos: [first] },
       { ...base, slug: "uniform", photos: [...four, PHOTO] },
       { ...base, slug: "variable", photos: [first, ...four] },
+      { ...base, slug: "uniform-more", photos: [...four, PHOTO, PHOTO] },
+      { ...base, slug: "variable-more", photos: [first, ...four, PHOTO] },
+      { ...base, slug: "empty-other", photos: [{ ...PHOTO, versions: PHOTO.versions.slice(1) }] },
       {
         ...base,
         slug: "scoped",

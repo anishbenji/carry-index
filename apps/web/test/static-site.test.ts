@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { PublicCatalogue, PublicModel } from "@cj/schema";
+import type { Element } from "happy-dom";
 import { Window } from "happy-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { chartReferenceLabelFindings } from "../../../packages/checks/src/chart-labels.ts";
@@ -185,6 +186,14 @@ function realCatalogue(): PublicCatalogue {
     exported = readFileSync(catFile, "utf8");
   }
   return JSON.parse(exported) as PublicCatalogue;
+}
+
+/** What a card shows while `version` is chosen: each part marked for other versions (`data-bp`) is hidden. */
+function shownFor(card: Element, version: string, selector: string) {
+  const pane = card.querySelector(`input[type="radio"][data-version="v-${version}"]`)?.getAttribute("value") ?? "1";
+  const shown = (el: Element | null): boolean =>
+    !el || (el.getAttribute("data-bp")?.split(" ").includes(pane) !== false && shown(el.parentElement));
+  return [...card.querySelectorAll(selector)].filter(shown);
 }
 
 // The pages that share the listing sheet (ADR-0056): /backpacks/uhmwpe while its cards fit its
@@ -866,16 +875,22 @@ describe("staticSite", () => {
           [".pc.for li", model.claims.for],
           [".pc.against li", model.claims.against],
         ] as const) {
-          const expected = lines.slice(0, 3);
-          const items = [...card.querySelectorAll(sel)];
-          expect(items, `${model.slug} listing ${sel}`).toHaveLength(expected.length);
-          for (const [i, line] of expected.entries()) {
-            const rendered = normText(items[i]?.textContent ?? "");
-            const versions = [...new Set(line.sources.map((s) => s.version).filter((v): v is string => v !== null))];
-            const allTagged = line.sources.length > 0 && line.sources.every((s) => s.version !== null);
-            const expectedText = allTagged ? `${normText(line.text)} – ${versions.join(", ")}` : normText(line.text);
-            expect(rendered, `${model.slug} listing ${sel}[${i}]`).toBe(expectedText);
+          const unseen = new Set<unknown>(card.querySelectorAll(sel));
+          for (const build of model.builds) {
+            const ctx = `${model.slug}/${build.slug} listing ${sel}`;
+            const expected = lines.filter((line) => line.appliesTo?.includes(build.slug) ?? true).slice(0, 3);
+            const items = shownFor(card, build.slug, sel);
+            expect(items, ctx).toHaveLength(expected.length);
+            for (const [i, line] of expected.entries()) {
+              unseen.delete(items[i]);
+              const rendered = normText(items[i]?.textContent ?? "");
+              const versions = [...new Set(line.sources.map((s) => s.version).filter((v): v is string => v !== null))];
+              const allTagged = line.sources.length > 0 && line.sources.every((s) => s.version !== null);
+              const expectedText = allTagged ? `${normText(line.text)} – ${versions.join(", ")}` : normText(line.text);
+              expect(rendered, `${ctx}[${i}]`).toBe(expectedText);
+            }
           }
+          expect(unseen.size, `${model.slug} listing ${sel} no version shows`).toBe(0);
         }
       }
     } finally {
@@ -1717,21 +1732,22 @@ describe("staticSite", () => {
       const doc = new win.DOMParser().parseFromString(html, "text/html");
       for (const model of listing) {
         const card = doc.getElementById(`bag-${model.slug}`);
-        expect(card, model.slug).not.toBeNull();
+        if (!card) throw new Error(`Missing listing card for ${model.slug}`);
         for (const kind of ["for", "against"] as const) {
-          const total = model.claims[kind].length;
-          const block = card?.querySelector(`.pc.${kind}`);
-          if (total === 0) {
-            expect(block, `${model.slug} ${kind}`).toBeNull();
-            continue;
-          }
-          expect(block, `${model.slug} ${kind}`).not.toBeNull();
-          expect(block?.querySelectorAll("li").length, `${model.slug} ${kind}`).toBe(Math.min(total, 3));
-          const rest = block?.querySelector("p.rest a");
-          if (total > 3) {
-            expect(rest?.getAttribute("href"), `${model.slug} ${kind}`).toBe(`/bags/${model.slug}#reviews`);
-          } else {
-            expect(rest, `${model.slug} ${kind}`).toBeNull();
+          const scoped = Object.values(model.claims)
+            .flat()
+            .some((line) => line.appliesTo);
+          for (const build of model.builds) {
+            const ctx = `${model.slug}/${build.slug} ${kind}`;
+            const total = model.claims[kind].filter((line) => line.appliesTo?.includes(build.slug) ?? true).length;
+            expect(shownFor(card, build.slug, `.pc.${kind}`), ctx).toHaveLength(total === 0 ? 0 : 1);
+            expect(shownFor(card, build.slug, `.pc.${kind} li`), ctx).toHaveLength(Math.min(total, 3));
+            const href = scoped ? `/bags/${model.slug}#v-${build.slug}` : `/bags/${model.slug}#reviews`;
+            const rest = shownFor(card, build.slug, `.pc.${kind} p.rest a`);
+            expect(
+              rest.map((a) => a.getAttribute("href")),
+              ctx,
+            ).toEqual(total > 3 ? [href] : []);
           }
         }
       }
