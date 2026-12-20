@@ -1019,6 +1019,47 @@ describe("assembleSite, the bag pages' sheet", () => {
     expect(html).toContain('body:has(.bsw input[value="2"]:checked)');
   });
 
+  it("shares bag sheets across trims, credits and photo counts but separates different switch rules", () => {
+    const base = CATALOGUE.models[0];
+    const claim = base?.claims.for[0];
+    if (!base || !claim || base.builds.length !== 2) throw new Error("Need two versions and a sourced claim");
+    const first = { ...PHOTO, versions: PHOTO.versions.slice(0, 1) };
+    const four = Array(4).fill(PHOTO);
+    const models: PublicModel[] = [
+      { ...base, slug: "ordinary", photos: [PHOTO] },
+      { ...base, slug: "other", photos: [PHOTO, { ...PHOTO, trim: { left: 0, right: 0 }, credit_text: "Other" }] },
+      { ...base, slug: "empty", photos: [first] },
+      { ...base, slug: "uniform", photos: [...four, PHOTO] },
+      { ...base, slug: "variable", photos: [first, ...four] },
+      {
+        ...base,
+        slug: "scoped",
+        photos: [PHOTO],
+        claims: {
+          for: [{ ...claim, appliesTo: PHOTO.versions.slice(0, 1).map((v) => v.slug) }],
+          against: [],
+          notes: [],
+        },
+      },
+    ];
+    const site = assembleSite({
+      perBagSwitch: true,
+      pages: sitePages({ ...CATALOGUE, models, listing: models }),
+      renderBody: render,
+      css: shared,
+      bagCss: bag,
+      listingCss: listing,
+      headers: HEADERS,
+    });
+    const sheets = models.map(({ slug }) => {
+      const style = /<style>([\s\S]*?)<\/style>/.exec(site.files.get(`bags/${slug}.html`) ?? "")?.[1];
+      expect(style, slug).toBeTruthy();
+      return style;
+    });
+    expect(sheets[0]).toBe(sheets[1]);
+    expect(new Set(sheets).size).toBe(5);
+  });
+
   it("shares fixed photo-crop rules across bag pages, varying only by presence and version count", () => {
     const wide = { ...PHOTO, trim: { left: 0, right: 0 } };
     for (const photosOf of [[[PHOTO]], [[PHOTO], [PHOTO, wide]]]) {

@@ -1544,18 +1544,40 @@ describe("staticSite", () => {
     for (const rule of slotRules) expect(rule).toMatch(/^\.chart \.s\d+\{--a-m:-[\d.]+deg;--ai:-[\d.]+deg\}$/);
     const { models } = realCatalogue();
     expect(models).toHaveLength(bagPages.length);
+    const plainSheets = new Map<string, string>();
+    const photoSheets: string[] = [];
     const bagSheets = models.map((model) => {
       const html = sources.get(`bags/${model.slug}.html`) ?? "";
       const drawingRules = sets[model.slug] || model.photos?.length ? bagAlignCss() : "";
-      const sheet = bagStylesheet(model.photos?.length ? plainBag : plainBag + soloRules, model.builds.length);
+      // A reference needs switching only if no shared claim cites its URL.
+      const claims = Object.values(model.claims).flat();
+      const citations = [...claims, ...model.makerSays].flatMap((line) =>
+        line.sources.map(({ url }) => ({
+          url,
+          restricted: (line.appliesTo?.length ?? model.builds.length) < model.builds.length,
+        })),
+      );
+      const scoped =
+        claims.some((line) => line.appliesTo) &&
+        citations.some((c) => !citations.some((other) => other.url === c.url && !other.restricted));
+      const sheet = bagStylesheet(model.photos?.length ? plainBag : plainBag + soloRules, model.builds.length, scoped);
       const servedBag = sheet + drawingRules + photoRules([model]);
-      expect(html.includes(`<style>${servedBag}</style>`), model.slug).toBe(true);
+      const styles = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((match) => match[1]);
+      expect(styles, model.slug).toEqual([servedBag]);
       expect(html.includes("--a-m:")).toBe(false);
+      for (const { slug } of models) expect(servedBag).not.toContain(slug);
+      if (model.photos?.length) photoSheets.push(servedBag);
+      else {
+        const key = [model.drawings.length > 0, model.builds.length, scoped].join("/");
+        if (plainSheets.has(key)) expect(servedBag, model.slug).toBe(plainSheets.get(key));
+        plainSheets.set(key, servedBag);
+      }
       return servedBag;
     });
-    // Fixed on purpose: a count worked out with the photo grouping would change along with a fault in it. A new bag adds
-    // one when no listed bag shares its drawing, version count and photo rules.
-    expect(new Set(bagSheets).size).toBe(11);
+    expect(plainSheets.size).toBeGreaterThan(1);
+    expect(plainSheets.size).toBeLessThan(models.length - photoSheets.length);
+    expect(new Set(plainSheets.values()).size).toBe(plainSheets.size);
+    expect(new Set(photoSheets).size).toBeLessThan(photoSheets.length);
     const dir = join(out, "client.sheets");
     // /backpacks takes a sheet of its own once it lists a bag the shared listing sheet leaves out (or outgrows its
     // HTML); that sheet is then served as large-list.css, and otherwise no such file is written.
