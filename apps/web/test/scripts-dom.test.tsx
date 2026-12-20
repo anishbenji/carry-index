@@ -568,6 +568,8 @@ describe("booted controls parity and late-card unit sync", () => {
         <div data-controls="prefs" hidden>
           <button data-theme-cycle><span data-theme-label>Auto</span></button>
           <span data-theme-status></span>
+          <button data-theme-set="system" aria-pressed="false">System</button>
+          <button data-theme-set="dark" aria-pressed="false">Dark</button>
           <button data-units-set="metric" aria-pressed="false">Metric</button>
           <button data-units-set="imperial" aria-pressed="false">Imperial</button>
         </div>
@@ -603,6 +605,14 @@ describe("booted controls parity and late-card unit sync", () => {
         for (const cb of queued.splice(0)) cb(0);
         expect(doc.documentElement.classList.contains("theme-switching")).toBe(false);
       }
+
+      // Direct [data-theme-set] buttons also work on booted listing controls.
+      doc.querySelector<HTMLButtonElement>('[data-theme-set="dark"]')?.click();
+      expect(doc.documentElement.dataset.theme).toBe("dark");
+      expect(doc.querySelector('[data-theme-set="dark"]')?.getAttribute("aria-pressed")).toBe("true");
+      doc.querySelector<HTMLButtonElement>('[data-theme-set="system"]')?.click();
+      expect(doc.documentElement.dataset.theme).toBeUndefined();
+      expect(doc.querySelector('[data-theme-set="system"]')?.getAttribute("aria-pressed")).toBe("true");
 
       // Late-inserted card spans take imperial when large-list dispatches contentvisibilityautostatechange on doc.
       const card = doc.createElement("li");

@@ -801,14 +801,14 @@ function mountBagControls(doc: Document, options: ControlsOptions): (Window & ty
 /**
  * Controls for pages already booted by the full boot snippet (which already resolved the US time-zone default into
  * `:root[data-units]` before first paint), so those entries need not ship `US_TIME_ZONE`, `browserTimeZone`,
- * `<select>` preference handlers, or `[data-theme-set]`.
+ * or `<select>` preference handlers.
  */
 function mountBootedControls(
   doc: Document,
   syncBoxes: (doc: Document) => void,
   observeBoxes: (doc: Document, view: (Window & typeof globalThis) | null) => void,
   onChange?: () => void,
-): (Window & typeof globalThis) | null {
+): { view: (Window & typeof globalThis) | null; setTheme: (t: ThemeChoice, save?: boolean) => void } {
   const root = doc.documentElement;
   const view = doc.defaultView;
   let storage: StorageLike | null = null;
@@ -842,10 +842,8 @@ function mountBootedControls(
   const setUnits = (u: UnitsChoice, save?: boolean): void => {
     applyUnits(doc, u);
     if (save) set(UNITS_KEY, u);
-    for (const btn of doc.querySelectorAll<HTMLElement>("[data-units-set]")) {
-      const on = String(parseUnits(btn.dataset.unitsSet) === u);
-      if (btn.getAttribute("aria-pressed") !== on) btn.setAttribute("aria-pressed", on);
-    }
+    for (const btn of doc.querySelectorAll<HTMLElement>("[data-units-set]"))
+      press(btn, parseUnits(btn.dataset.unitsSet) === u);
     onChange?.();
   };
   const sync = (): void => {
@@ -884,7 +882,7 @@ function mountBootedControls(
   view?.addEventListener("pageshow", (e) => {
     if ((e as PageTransitionEvent).persisted) sync();
   });
-  return view;
+  return { view, setTheme };
 }
 
 export function initBootedBagControls(doc: Document, onChange?: () => void): void {
@@ -892,11 +890,19 @@ export function initBootedBagControls(doc: Document, onChange?: () => void): voi
 }
 
 /**
- * Booted listing controls: shared booted preference/build controls plus content-visibility scroll boxes,
- * bare-template script activation, lazy listing island loader and return-to-your-bag state.
+ * Booted listing controls: shared booted preference/build controls plus `[data-theme-set]`, content-visibility scroll
+ * boxes, bare-template script activation, lazy listing island loader and return-to-your-bag state.
  */
 export function initBootedListingControls(doc: Document): void {
-  const view = mountBootedControls(doc, syncScrollBoxes, observeScrollBoxes);
+  const { view, setTheme } = mountBootedControls(doc, syncScrollBoxes, observeScrollBoxes, () => {
+    const theme = parseTheme(doc.documentElement.dataset.theme);
+    for (const btn of doc.querySelectorAll<HTMLElement>("[data-theme-set]"))
+      press(btn, parseTheme(btn.dataset.themeSet) === theme);
+  });
+  doc.addEventListener("click", (e) => {
+    const btn = e.target instanceof Element ? e.target.closest<HTMLElement>("[data-theme-set]") : null;
+    if (btn) setTheme(parseTheme(btn.dataset.themeSet), true);
+  });
   for (const late of doc.querySelectorAll("template")) if (!late.attributes.length) late.after(late.content);
   mountListingSurface(doc, view, {});
 }
