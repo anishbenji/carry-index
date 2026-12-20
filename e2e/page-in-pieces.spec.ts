@@ -6,6 +6,10 @@ import { expect, test } from "@playwright/test";
 
 const BAG = "/bags/aer-travel-pack-4-28l";
 
+// One version and its own photos, so the page opens with photos beside all four drawings. A bag whose photos belong to
+// another version than the one it opens on shows none.
+const PHOTO_BAG = "/bags/tortuga-superlite-backpack";
+
 const CUTS: readonly (readonly [name: string, after: RegExp, last: string, bag?: string])[] = [
   ["the price", /class="price">[^<]*<\/span><\/span>/, ".buy .price"],
   ["the height line", /<span class="dim dh[^"]*"[^>]*>/, ".v-fs .dh"],
@@ -13,8 +17,15 @@ const CUTS: readonly (readonly [name: string, after: RegExp, last: string, bag?:
   ["the front view", /<span class="vlab"[^>]*>Front<\/span><\/div>/, ".v-fs .vw:first-child .vlab"],
   ["the side drawing", /<img [^>]*-side\.svg\?v=[0-9a-f]{6}"[^>]*>/, '.v-fs img[src*="-side.svg?v="]'],
   ["the side view's width", /<span class="vlab"[^>]*>Side<\/span>/, ".v-fs .vw + .vw .vlab"],
-  ["the back drawing beside photos", /<img [^>]*-back\.svg\?v=[0-9a-f]{6}"[^>]*>/, ".v-bi img", "/bags/matador-edx"],
+  ["the back drawing beside photos", /<img [^>]*-back\.svg\?v=[0-9a-f]{6}"[^>]*>/, ".v-bi img", PHOTO_BAG],
 ];
+
+async function expectPhotoDrawn(page: Page): Promise<void> {
+  const photo = page.locator(".photos img").first();
+  await photo.scrollIntoViewIfNeeded({ timeout: 5000 });
+  await expect(photo).toBeVisible();
+  await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+}
 
 const painted = (page: Page) =>
   page.evaluate(async () => {
@@ -96,6 +107,7 @@ for (const [width, height] of [
         await expect(page.locator(".card-head h3")).toBeVisible();
         await expect(page.locator(".card-head .buy:visible")).toHaveCount(1);
         await expect(page.locator(".dviews.v-fs")).toBeVisible();
+        if (path === PHOTO_BAG) await expectPhotoDrawn(page);
         await page.close();
       }
     } finally {
@@ -378,7 +390,7 @@ const PAUSES: readonly (readonly [
   ["@phone-light", "/", "the start of a hero link", '<a href="/bags">All b', '.go a[href="/bags"]', ".go"],
   [
     "@phone-light",
-    "/bags/matador-edx",
+    PHOTO_BAG,
     "the drawings beside the photos",
     '<div class="dviews v-bi">',
     ".v-bi",
@@ -493,6 +505,7 @@ for (const tag of ["@once", "@phone-light"] as const) {
             }),
           );
           expect.soft(moved, `paused after ${name} on ${path}`).toEqual([]);
+          if (path === PHOTO_BAG) await expectPhotoDrawn(page);
         } finally {
           for (const sendRest of held.splice(0)) sendRest();
           await page.close();

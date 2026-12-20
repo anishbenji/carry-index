@@ -3,7 +3,8 @@ import { isBackpack } from "../apps/web/build/later-cards.ts";
 import { BODY_CENTRES, DRAWINGS } from "../apps/web/src/drawings.ts";
 import { formatCm } from "../apps/web/src/listing-view.ts";
 import { modelSummary } from "../apps/web/src/view.ts";
-import { exportedModels } from "./drawing-catalogue.ts";
+import type { PublicModel } from "../packages/schema/src/public.ts";
+import { exportedListing, exportedModels } from "./drawing-catalogue.ts";
 import { cardPages, gotoReady, laterCardsIn, oneColumn } from "./ready.ts";
 
 const CENTRES = Object.fromEntries(
@@ -14,12 +15,16 @@ const CENTRES = Object.fromEntries(
 );
 
 // A converted label can round to a whole centimetre. The line still uses the exact millimetres.
-const SIZES = Object.fromEntries(
-  exportedModels().map((model) => {
-    const build = modelSummary(model).versions[0];
-    return [model.slug, { mm: build.dimensionsMm, converted: build.converted.dimensions }];
-  }),
-);
+const sizesOf = (models: readonly PublicModel[]) =>
+  Object.fromEntries(
+    models.map((model) => {
+      const build = modelSummary(model).versions[0];
+      return [model.slug, { mm: build.dimensionsMm, converted: build.converted.dimensions }];
+    }),
+  );
+const SIZES = sizesOf(exportedModels());
+// The UHMWPE listing holds only a bag's UHMWPE versions, so its card can open on another version, of another size.
+const LISTED_SIZES = sizesOf(exportedListing());
 
 function lines({ centres, sizes }: { centres: typeof CENTRES; sizes: typeof SIZES }) {
   return [...document.querySelectorAll(".draw .dw")]
@@ -85,10 +90,10 @@ function lines({ centres, sizes }: { centres: typeof CENTRES; sizes: typeof SIZE
 
 type Line = ReturnType<typeof lines>[number];
 
-function check(found: readonly Line[], context: string) {
+function check(found: readonly Line[], context: string, sizes: typeof SIZES) {
   for (const line of found) {
     const at = `${context} ${line.slug} ${line.view}`;
-    const size = SIZES[line.slug];
+    const size = sizes[line.slug];
     if (!size?.mm) throw Error(`Missing dimensions for ${at}`);
     expect.soft(line.heightText, at).toBe(formatCm(size.mm.height, size.converted));
     expect
@@ -117,18 +122,21 @@ test(
         .map((model) => model.slug)
         .filter((slug) => slugs.has(slug)),
     );
-    for (const listing of ["/backpacks", "/backpacks/uhmwpe"]) {
+    for (const [listing, sizes] of [
+      ["/backpacks", SIZES],
+      ["/backpacks/uhmwpe", LISTED_SIZES],
+    ] as const) {
       const shown = { screen: new Set<string>(), print: new Set<string>() };
       for (const path of await cardPages(page.request, listing)) {
         await gotoReady(page, path);
         await laterCardsIn(page);
         for (const media of ["screen", "print"] as const) {
           await page.emulateMedia({ media });
-          const found = await page.evaluate(lines, { centres: CENTRES, sizes: SIZES });
+          const found = await page.evaluate(lines, { centres: CENTRES, sizes });
           const bags = new Set(found.map((line) => line.slug));
           for (const slug of bags) shown[media].add(slug);
           expect(found).toHaveLength(bags.size * 3);
-          check(found, `${path} ${media}`);
+          check(found, `${path} ${media}`, sizes);
         }
         await page.emulateMedia({ media: "screen" });
       }
@@ -149,7 +157,7 @@ test(
         if (back !== null) await page.getByRole("checkbox", { name: /Back & ¾ views/ }).setChecked(back);
         const found = await page.evaluate(lines, { centres: CENTRES, sizes: SIZES });
         expect(found.map((line) => line.view)).toEqual(views);
-        check(found, "bag page");
+        check(found, "bag page", SIZES);
       }
     }
   },

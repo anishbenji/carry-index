@@ -22,7 +22,8 @@ async function bagPaths(page: Page): Promise<string[]> {
 
 const MULTI_BUILD_BAG = "/bags/ula-dragonfly-30l";
 
-const ONE_BUILD_BAG = "/bags/matador-edx";
+// One version, so no Versions table, with photos and all four drawings.
+const ONE_BUILD_BAG = "/bags/tortuga-superlite-backpack";
 
 const controlsPattern = (name: "controls" | "bag-controls" | "listing-controls") =>
   new RegExp(`/assets/${name}-[A-Za-z0-9_-]{8}\\.js$`);

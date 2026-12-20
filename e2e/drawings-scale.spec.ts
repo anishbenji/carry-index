@@ -7,6 +7,7 @@ import { BODY_BOXES, DRAWINGS, SCALED_VIEWS } from "../apps/web/src/drawings.ts"
 import { formatCm } from "../apps/web/src/listing-view.ts";
 import { CARDS_IN_HTML } from "../apps/web/src/routes.ts";
 import { modelSummary } from "../apps/web/src/view.ts";
+import type { PublicModel } from "../packages/schema/src/public.ts";
 import { exportedDrawingSets, exportedListing, exportedModels, listingFitIsoShare } from "./drawing-catalogue.ts";
 import { backpackCards } from "./drawing-scroll.ts";
 import { cardPages, laterCardsIn } from "./ready.ts";
@@ -16,10 +17,17 @@ const MODELS = exportedModels();
 const SETS = exportedDrawingSets();
 const scaledCount = (slug: string) =>
   Object.keys(SETS[slug] ?? {}).filter((view) => view !== "packed" && view !== "open").length;
-const LISTED = exportedListing().map((model) => model.slug);
+const LISTED_MODELS = exportedListing();
+const LISTED = LISTED_MODELS.map((model) => model.slug);
 // The listings show backpacks only, and the build works their scale out over them alone (site.ts, static-site.ts).
 const BACKPACKS = MODELS.filter(isBackpack);
 const BAND_SCALE = drawingScales(BACKPACKS, SETS)["backpack:0"];
+const openingHeight = (models: readonly PublicModel[], slug: string): number => {
+  const model = models.find((m) => m.slug === slug);
+  const height = model && modelSummary(model).versions[0].dimensionsMm?.height;
+  if (!height) throw new Error(`Missing height for ${slug}`);
+  return height;
+};
 interface DrawingGeometry {
   src: string | null;
   width: number;
@@ -77,21 +85,59 @@ test("both listings show every exported view at the same scale", { tag: "@once" 
   if (!all || !listed) throw new Error("Missing listing measurements");
   const first = Object.fromEntries(Object.entries(all).filter(([slug]) => slug in listed));
   const second = listed;
+  expect(new Set(Object.keys(first))).toEqual(new Set(Object.keys(second)));
+  // A bag can open on a taller version on one listing than on the other, so its sizes differ. Each must then be its own
+  // height at the scale measured from the other bags; a bag that opens on the same height must match exactly.
+  const sameHeight = (slug: string) =>
+    !(slug in SETS) || openingHeight(BACKPACKS, slug) === openingHeight(LISTED_MODELS, slug);
   const used = (values: typeof first) =>
     Object.fromEntries(
-      Object.entries(values).map(([slug, views]) => [
-        slug,
-        views.map(({ src, width, height }) => ({ src, width, height })),
-      ]),
+      Object.entries(values)
+        .filter(([slug]) => sameHeight(slug))
+        .map(([slug, views]) => [slug, views.map(({ src, width, height }) => ({ src, width, height }))]),
     );
+  expect(Object.keys(used(first)).length).toBeGreaterThan(0);
   expect(used(first)).toEqual(used(second));
-  for (const [slug, views] of Object.entries(first))
+  const sides = Object.keys(used(first)).flatMap((slug) => {
+    const side = SETS[slug]?.side;
+    const px = first[slug]?.find(({ src }) => src === side?.src)?.height;
+    return side && px ? [{ px, mm: openingHeight(BACKPACKS, slug) * (side.scale ?? 1) }] : [];
+  });
+  const pxPerMm = sides.reduce((sum, { px }) => sum + px, 0) / sides.reduce((sum, { mm }) => sum + mm, 0);
+  const ownScale = (models: readonly PublicModel[], slug: string, views: readonly DrawingGeometry[] = []) => {
+    const iso = SETS[slug]?.iso?.src;
+    const mean = views.reduce((sum, { src, height }) => sum + (src === iso ? 0 : height), 0) / (views.length - 1);
+    for (const { src, width, height } of views) {
+      const drawing = Object.values(SETS[slug] ?? {}).find((each) => each?.src === src);
+      if (!drawing) throw new Error(`${slug}: no drawing ${src}`);
+      const scale = drawing.scale ?? 1;
+      // The page rounds the version's height, then the view's, and takes the width up to a whole pixel. The ¾ is as tall
+      // as the other views' mean.
+      const [tall, slack] =
+        src === iso ? [mean, 0.5] : [openingHeight(models, slug) * scale * pxPerMm, (scale + 1) / 2];
+      expect(Math.abs(height - tall), `${slug}: ${src} height`).toBeLessThanOrEqual(slack);
+      expect(width, `${slug}: ${src} width`).toBe(Math.ceil((height * drawing.width) / drawing.height - 1e-9));
+    }
+  };
+  for (const slug of Object.keys(first).filter((slug) => !sameHeight(slug))) {
+    ownScale(BACKPACKS, slug, first[slug]);
+    ownScale(LISTED_MODELS, slug, second[slug]);
+  }
+  for (const [slug, views] of Object.entries(first)) {
+    expect(
+      views.map((view) => view.src),
+      `${slug}: the same views`,
+    ).toEqual(second[slug]?.map((view) => view.src));
     for (const [index, view] of views.entries()) {
       const other = second[slug]?.[index];
       if (!other) throw new Error("Missing matching view");
-      expect(Math.abs(view.rectWidth - other.rectWidth), `${slug}: rendered width`).toBeLessThanOrEqual(0.01);
-      expect(Math.abs(view.rectHeight - other.rectHeight), `${slug}: rendered height`).toBeLessThanOrEqual(0.01);
+      const [wider, taller] = [view.width / other.width, view.height / other.height];
+      expect(Math.abs(view.rectWidth - other.rectWidth * wider), `${slug}: rendered width`).toBeLessThanOrEqual(0.01);
+      expect(Math.abs(view.rectHeight - other.rectHeight * taller), `${slug}: rendered height`).toBeLessThanOrEqual(
+        0.01,
+      );
     }
+  }
 });
 
 function boxedViews(slug: string, views: readonly View[]): View[] {
@@ -262,7 +308,8 @@ test("each illustrated listing card draws its side view beside the front, to the
     }
     expect(await beside(draw, `card ${code}`)).toBe(1);
     if ((await draw.locator(".fig-cap > span").first().textContent()) === "Sketch · to scale") {
-      const model = MODELS.find((m) => m.slug === slug);
+      // This listing holds only a bag's UHMWPE versions, so the card opens on the first of those.
+      const model = LISTED_MODELS.find((m) => m.slug === slug);
       if (!model) throw new Error(`Missing model ${slug}`);
       const build = modelSummary(model).versions[0];
       const mm = build.dimensionsMm?.height;
