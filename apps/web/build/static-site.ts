@@ -182,21 +182,12 @@ const NOT_IN_CONTROLS = /\/src\/scripts\/(?:listing|listing-dom|sort-filter)\.ts
  * or holds the listing's code, return-to-bag state, or Vite's preload helper.
  */
 export function controlsChunkProblem(chunk: ScriptChunk, name = "controls"): string | undefined {
-  const imports = [
-    ...(chunk.imports ?? []),
-    ...(chunk.dynamicImports ?? []).filter(
-      (file) => name !== "bag-controls" || !/^assets\/airlines-[\w-]{8}\.js$/.test(file),
-    ),
-  ];
+  const imports = [...(chunk.imports ?? []), ...(chunk.dynamicImports ?? [])];
   const modules = (chunk.moduleIds ?? []).filter((id) => NOT_IN_CONTROLS.test(id));
   const found = [
     ...imports.map((file) => `imports ${file}`),
     ...modules.map((id) => `holds ${id.replace(/^\0/, "")}`),
-    ...(/\bimport\s*\(/.test(
-      name === "bag-controls" ? chunk.code.replace(/import\(['"`]\.\/airlines-[\w-]{8}\.js['"`]\)/g, "") : chunk.code,
-    )
-      ? ["calls import()"]
-      : []),
+    ...(/\bimport\s*\(/.test(chunk.code) ? ["calls import()"] : []),
     ...(chunk.code.includes("vite:preloadError") ? ["holds Vite's preload helper"] : []),
     ...(chunk.code.includes("cj-island-reload") ? ["holds the listing island loader"] : []),
     ...(chunk.code.includes("#place;") ? ["holds the listing's return-to-bag code"] : []),
@@ -204,7 +195,9 @@ export function controlsChunkProblem(chunk: ScriptChunk, name = "controls"): str
     ...((name === "bag-controls" || name === "home-controls") && chunk.code.includes(".sheet-nav")
       ? ["holds fabric-note nav code"]
       : []),
-    ...(name === "home-controls" && chunk.code.includes("airlines-") ? ["holds airline-fit code"] : []),
+    ...(name === "home-controls" && (chunk.code.includes("airlines-") || chunk.code.includes("Find an airline"))
+      ? ["holds airline-fit code"]
+      : []),
   ];
   return found.length === 0
     ? undefined
@@ -295,8 +288,8 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         const source = readFileSync(realPath, "utf8");
         return fit && realPath.endsWith("/fit.ts")
           ? source.replace(
-              'digestAsset("summary", "json", __FIT_DIGEST__, true)',
-              `digestAsset("summary", "json", ${JSON.stringify(fit.summary.digest)}, true)`,
+              "load(__FIT_ASSET__)",
+              `load(${JSON.stringify({ url: fit.summary.url, integrity: fit.summary.integrity })})`,
             )
           : source;
       },
@@ -383,7 +376,6 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       if (allowed.has("controls")) {
         allowed.add("bag-controls");
         allowed.add("home-controls");
-        allowed.add("airlines");
         allowed.add("listing-controls");
       }
       if (allowed.has("bags")) allowed.add("large-list");

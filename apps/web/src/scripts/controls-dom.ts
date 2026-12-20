@@ -4,7 +4,6 @@ import {
   defaultUnits,
   parseTheme,
   parseUnits,
-  readSavedUnits,
   readTheme,
   readUnits,
   removeStorage,
@@ -13,7 +12,6 @@ import {
   saveUnits,
   writeStorage,
 } from "./prefs.ts";
-import { parseUnit } from "./units.ts";
 
 export interface ListingIsland {
   initListing: (doc: Document, pendingTrigger?: EventTarget | null) => void;
@@ -77,10 +75,11 @@ export function applyUnits(doc: Document, choice: UnitsChoice): void {
   }
 
   for (const el of doc.querySelectorAll<HTMLElement>(imperial ? "[data-unit][data-i]" : "[data-unit][data-m]")) {
-    const shown = imperial ? el.dataset.i : el.dataset.m;
-    if (!parseUnit(el.dataset.unit) || !el.dataset.i || shown === undefined) continue;
+    const d = el.dataset;
+    const shown = imperial ? d.i : d.m;
+    if ((d.unit !== "g" && d.unit !== "mm" && d.unit !== "gpl") || !d.i || shown === undefined) continue;
     if (el.textContent === shown) continue;
-    if (el.dataset.m === undefined) el.dataset.m = el.textContent ?? "";
+    d.m ??= el.textContent ?? "";
     el.textContent = shown;
   }
   // A build status names a weight in the old units, so it goes quiet until the next switch.
@@ -96,20 +95,17 @@ export function sayBuild(input: HTMLInputElement): void {
   const card = input.closest(".card");
   const status = card?.querySelector("[data-bsw-status]");
   if (!card || !status) return;
-  const pane = (sel: string) => card.querySelector(`${sel}[data-bp="${input.value}"]`);
-  const figure = (el: Element | null | undefined): string | undefined => {
-    const value = el?.textContent?.trim();
-    if (!value) return undefined;
-    return el?.parentElement?.querySelector(".unv") ? `${value} unverified` : value;
+  const fig = (sel: string) => {
+    const el = card.querySelector(sel);
+    const v = el?.textContent?.trim();
+    return v ? (el?.parentElement?.querySelector(".unv") ? `${v} unverified` : v) : "";
   };
-  const name = input.closest("label")?.textContent?.trim();
-  const weight = figure(pane(".bp")?.querySelector('[data-unit="g"]'));
-  const price = figure(pane(".buy")?.querySelector(".price"));
-  const parts: string[] = [];
-  if (name && weight) parts.push(`${name} weighs ${weight}.`);
-  else if (name) parts.push(`${name}.`);
-  if (price) parts.push(`List price ${price}.`);
-  status.textContent = parts.join(" ");
+  const name = input.closest("label")?.textContent?.trim() ?? "";
+  const weight = fig(`.bp[data-bp="${input.value}"] [data-unit="g"]`);
+  const price = fig(`.buy[data-bp="${input.value}"] .price`);
+  status.textContent = [name && (weight ? `${name} weighs ${weight}.` : `${name}.`), price && `List price ${price}.`]
+    .filter(Boolean)
+    .join(" ");
 }
 
 /** The scroll boxes `syncScrollBoxes` keeps in or out of the tab order. */
@@ -164,15 +160,14 @@ function scrollBoxWrites(doc: Document): () => void {
 /** Simple scroll-box sync for pages without `content-visibility: auto` (bag pages and home). */
 function syncSimpleScrollBoxes(doc: Document): void {
   const boxes = [...doc.querySelectorAll<HTMLElement>(".table-wrap, .media")];
-  const scrolls = boxes.map((box) => {
-    const card = box.closest<HTMLElement>(".card");
-    if (card && innerWidth > 899) return false;
-    return box.scrollWidth > box.clientWidth || box.scrollHeight > box.clientHeight;
-  });
-  boxes.forEach((box, i) => {
-    if (scrolls[i] === box.hasAttribute("tabindex")) return;
-    if (scrolls[i]) box.tabIndex = 0;
-    else box.removeAttribute("tabindex");
+  const scrolls = boxes.map(
+    (b) =>
+      !(b.closest(".card") && innerWidth > 899) && (b.scrollWidth > b.clientWidth || b.scrollHeight > b.clientHeight),
+  );
+  boxes.forEach((b, i) => {
+    if (scrolls[i] === b.hasAttribute("tabindex")) return;
+    if (scrolls[i]) b.tabIndex = 0;
+    else b.removeAttribute("tabindex");
   });
 }
 
@@ -494,8 +489,8 @@ function keepPlace(doc: Document, view: Window): void {
 function setupTheme(
   doc: Document,
   storage: StorageLike | null,
-  onChange?: () => void,
-  syncControls: (doc: Document, theme: ThemeChoice) => void = syncThemeControls,
+  onChange: (() => void) | undefined,
+  syncControls: (doc: Document, theme: ThemeChoice) => void,
 ) {
   const root = doc.documentElement;
   const view = doc.defaultView;
@@ -703,7 +698,7 @@ export function initThemeControls(doc: Document, options: ControlsOptions = {}):
   mountedDocs.add(doc);
 
   const storage = options.storage !== undefined ? options.storage : safeLocalStorage();
-  const { root, view, syncTheme, setTheme } = setupTheme(doc, storage);
+  const { root, view, syncTheme, setTheme } = setupTheme(doc, storage, undefined, syncThemeControls);
 
   if (root.dataset.units === undefined && doc.querySelector(".site-footer .foot-i")) {
     const timeZone = "timeZone" in options ? options.timeZone : browserTimeZone();
@@ -785,22 +780,95 @@ function mountBagControls(doc: Document, options: ControlsOptions): (Window & ty
  * `<select>` preference handlers, or `content-visibility: auto` scroll-box logic.
  */
 export function initBootedBagControls(doc: Document, onChange?: () => void): void {
-  if (mountedDocs.has(doc)) return;
-  mountedDocs.add(doc);
-  const storage = safeLocalStorage();
-  const fallback = parseUnits(doc.documentElement.dataset.units);
-  mountControls(
-    doc,
-    storage,
-    () => (storage ? (readSavedUnits(storage) ?? fallback) : parseUnits(doc.documentElement.dataset.units)),
-    syncThemeButtons,
-    syncUnitsButtons,
-    wireThemeButtons,
-    syncSimpleScrollBoxes,
-    observeSimpleScrollBoxes,
-    undefined,
-    onChange,
-  );
+  const root = doc.documentElement;
+  const view = doc.defaultView;
+  let storage: StorageLike | null = null;
+  try {
+    storage = localStorage;
+  } catch {}
+  const get = (k: string): string | null => {
+    try {
+      return storage?.getItem(k) ?? null;
+    } catch {
+      return null;
+    }
+  };
+  const set = (k: string, v?: string): void => {
+    try {
+      v ? storage?.setItem(k, v) : storage?.removeItem(k);
+    } catch {}
+  };
+  const themes: readonly ThemeChoice[] = ["system", "light", "dark"];
+  const labels = ["Auto", "Light", "Dark"];
+  const themeOf = (v: unknown): ThemeChoice => (v === "light" || v === "dark" ? v : "system");
+  const unitOf = (v: unknown): UnitsChoice => (v === "imperial" ? "imperial" : "metric");
+  const fallback = unitOf(root.dataset.units);
+  let switches = 0;
+  const hold = (): void => {
+    if (!view) return;
+    const n = ++switches;
+    root.classList.add("theme-switching");
+    view.requestAnimationFrame(() =>
+      view.requestAnimationFrame(() => {
+        if (n === switches) root.classList.remove("theme-switching");
+      }),
+    );
+  };
+  const setTheme = (t: ThemeChoice, save?: boolean): void => {
+    if (save || t !== themeOf(root.dataset.theme)) hold();
+    applyTheme(root, t);
+    if (save) set("cj-theme", t === "system" ? "" : t);
+    const label = labels[themes.indexOf(t)] as string;
+    for (const el of doc.querySelectorAll("[data-theme-label]")) {
+      if (el.textContent !== label) el.textContent = label;
+    }
+    onChange?.();
+  };
+  const setUnits = (u: UnitsChoice, save?: boolean): void => {
+    applyUnits(doc, u);
+    if (save) set("cj-units", u);
+    for (const btn of doc.querySelectorAll<HTMLElement>("[data-units-set]")) {
+      const on = String(unitOf(btn.dataset.unitsSet) === u);
+      if (btn.getAttribute("aria-pressed") !== on) btn.setAttribute("aria-pressed", on);
+    }
+    onChange?.();
+  };
+  const sync = (): void => {
+    setTheme(themeOf(storage ? get("cj-theme") : root.dataset.theme));
+    const saved = storage ? get("cj-units") : null;
+    setUnits(saved === "metric" || saved === "imperial" ? saved : storage ? fallback : unitOf(root.dataset.units));
+  };
+  view?.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+    if (themeOf(root.dataset.theme) === "system") {
+      hold();
+      onChange?.();
+    }
+  });
+  sync();
+  syncSimpleScrollBoxes(doc);
+  for (const el of doc.querySelectorAll<HTMLElement>('[data-controls="prefs"]')) el.hidden = false;
+  doc.addEventListener("click", (e) => {
+    const t = e.target instanceof Element ? e.target : null;
+    if (t?.closest("[data-theme-cycle]")) {
+      const i = (themes.indexOf(themeOf(root.dataset.theme)) + 1) % 3;
+      setTheme(themes[i] as ThemeChoice, true);
+      for (const s of doc.querySelectorAll("[data-theme-status]")) s.textContent = `Theme: ${labels[i]}`;
+      return;
+    }
+    const u = t?.closest<HTMLElement>("[data-units-set]");
+    if (u) setUnits(unitOf(u.dataset.unitsSet), true);
+  });
+  doc.addEventListener("change", (e) => {
+    const t = e.target;
+    if (t instanceof HTMLInputElement && t.closest(".bsw")) {
+      sayBuild(t);
+      onChange?.();
+    }
+  });
+  observeSimpleScrollBoxes(doc, view);
+  view?.addEventListener("pageshow", (e) => {
+    if ((e as PageTransitionEvent).persisted) sync();
+  });
 }
 
 export { syncSimpleScrollBoxes };

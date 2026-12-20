@@ -163,3 +163,51 @@ test("a delayed summary failure appears in the open airline list", async ({ page
   await expect(page.locator(".bands")).toBeHidden();
   await expect(page.locator(".af")).toBeHidden();
 });
+
+test("reopening retries when the rules file fails to load", async ({ page }) => {
+  await page.route("**/assets/rules-*.json", async (route) => route.fulfill({ status: 404 }), { times: 1 });
+  await gotoReady(page, path);
+  const summary = page.locator("#fit summary");
+  await summary.scrollIntoViewIfNeeded();
+  await expect(page.locator(".af canvas")).toHaveCount(4);
+  await summary.click();
+  await expect(page.locator("#panel")).toHaveText("The airline list didn’t load. Reopen to retry.");
+  await summary.click();
+  await summary.click();
+  await expect(page.locator("#fit tbody tr")).toHaveCount(10);
+});
+
+test("a tampered viewer stylesheet is refused by integrity check and falls back to the image link", async ({
+  page,
+}) => {
+  await page.route(
+    "**/assets/viewer-*.css",
+    async (route) => {
+      const response = await route.fetch();
+      await route.fulfill({ response, body: `${await response.text()} ` });
+    },
+    { times: 1 },
+  );
+  await gotoReady(page, path);
+  const first = page.locator("a[data-viewer]").first();
+  const href = await first.getAttribute("href");
+  if (!href) throw new Error("Missing viewer href");
+  await Promise.all([page.waitForURL((url) => url.pathname + url.search === href), first.click()]);
+});
+
+test("bag page drawings and airline fit degrade cleanly with JavaScript disabled", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, ...(baseURL ? { baseURL } : {}) });
+  try {
+    const page = await context.newPage();
+    await page.goto(path);
+    const link = page.locator(".draw a[data-viewer]").first();
+    await expect(link).toHaveAttribute("href", /^\/drawings\//);
+    await expect(page.locator(".af")).toBeEmpty();
+    await expect(page.locator(".bands")).toBeHidden();
+    expect(await page.locator(".af").evaluate((el) => el.getBoundingClientRect().height)).toBeLessThanOrEqual(2);
+    await page.locator("#fit summary").click();
+    await expect(page.locator("#panel")).toHaveText("Checking airlines needs JavaScript.", { useInnerText: true });
+  } finally {
+    await context.close();
+  }
+});

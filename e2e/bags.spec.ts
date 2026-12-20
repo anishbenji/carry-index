@@ -448,3 +448,24 @@ test("the ULTRA note and both listings agree on the bags in each fabric", async 
     }
   }
 });
+
+test("the directory loads home-controls (not bag-controls) while theme, units and filters still work", async ({
+  page,
+}) => {
+  const problems = await watch(page);
+  const scripts: string[] = [];
+  page.on("request", (req) => {
+    if (req.url().endsWith(".js")) scripts.push(new URL(req.url()).pathname);
+  });
+  await gotoReady(page, "/bags");
+  expect(scripts.some((s) => /^\/assets\/home-controls-/.test(s))).toBe(true);
+  expect(scripts.some((s) => /^\/assets\/bags-/.test(s))).toBe(true);
+  expect(scripts.some((s) => /^\/assets\/bag-controls-/.test(s))).toBe(false);
+  await page.locator("[data-theme-cycle]").click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.locator('[data-units-set="imperial"]').click();
+  await expect(page.locator("html")).toHaveAttribute("data-units", "imperial");
+  await toggle(page).click();
+  await expect(page.locator(".facets")).toBeVisible();
+  expect(problems).toEqual([]);
+});

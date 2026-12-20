@@ -883,7 +883,7 @@ export function assembleSite(options: {
       const snippet =
         options.listingScript !== undefined && hasListingSurface(body)
           ? options.listingScript
-          : options.homeScript !== undefined && spec.page.kind === "home"
+          : options.homeScript !== undefined && (spec.page.kind === "home" || spec.page.kind === "bags")
             ? options.homeScript
             : options.themeScript !== undefined && !usesUnits(body)
               ? options.themeScript
