@@ -292,6 +292,148 @@ model:
     edits: null
     shows: Not stated by the page; file name edx-front
     permission: none
+  - file: "carryology/e-xp-1"
+    caption: "The first run in Black and Blaze Orange"
+    versions: ["matador-x-carryology-edx-backpack"]
+    alt: "Black and Blaze Orange EDX backpacks side by side"
+    credit_text: "Carryology"
+    credit_url: "https://www.carryology.com/projects/carry-collaborations/exclusive-release-matador-x-carryology-edx-series/"
+    source_page: "https://www.carryology.com/projects/carry-collaborations/exclusive-release-matador-x-carryology-edx-series/"
+    widths: [640,980]
+    trim: {"left":69,"right":68}
+    sha256: {"avif":"1952953d8d89ff7cd9d5b36db40f2c799db3d57ff4b5370ff0f7eda53ac570c4","webp":"7819352484cce19c6a9b5c03426de0d4a1a4f1f4229772ca3083a4da571b8dd6","avif_large":"dbb9352a6aeb5be82e2b2a27641df4ccb480d8f2dd4b767437359908ff278dc8","webp_large":"ea76c6cfa56c9310b8df801b493649dc9ddf9ad3f6cf4d530e35e58292b34dbc"}
+  - file: "carryology/e-xp-2"
+    caption: "Blaze Orange, worn"
+    versions: ["matador-x-carryology-edx-backpack"]
+    alt: "Person seen from behind wearing the Blaze Orange EDX backpack by the water"
+    credit_text: "Carryology"
+    credit_url: "https://www.carryology.com/projects/carry-collaborations/exclusive-release-matador-x-carryology-edx-series/"
+    source_page: "https://www.carryology.com/projects/carry-collaborations/exclusive-release-matador-x-carryology-edx-series/"
+    edits: "Square crop"
+    widths: [640,678]
+    trim: {"left":0,"right":0}
+    sha256: {"avif":"33af8789efa37b793dd407e121196a71449460781ff5f1238cd4860cf339408d","webp":"7e4e72b36244afeef325e2856098bea9107b56e3b4964d2d1719e73b19dbe32e","avif_large":"eaa6e116d531baabd5c71078c204d299f5e269acc5993e88d9d4e3ffb5547ee9","webp_large":"a31e4eea7ef08b422b261654a4c83cd9404eebf13498f2e7ec01d2e338fec2f2"}
+  - file: "carryology/e-xp-3"
+    caption: "A bottle in the side pocket"
+    versions: ["matador-x-carryology-edx-backpack"]
+    alt: "Hand sliding a black bottle into the side pocket of the black EDX backpack"
+    credit_text: "Carryology"
+    credit_url: "https://www.carryology.com/projects/carry-collaborations/exclusive-release-matador-x-carryology-edx-series/"
+    source_page: "https://www.carryology.com/projects/carry-collaborations/exclusive-release-matador-x-carryology-edx-series/"
+    edits: "Square crop"
+    widths: [640,653]
+    trim: {"left":0,"right":0}
+    sha256: {"avif":"7dd49aa55cba1806d115e4873d82778032e1905a23287b15682c1ba52a3e64d1","webp":"c10da4cc8bb5764c40d77b3861b194db683d7496f275e2833ccbe8710f6377c0","avif_large":"17a1aad7adbafb7bc25ccd3a7de8910cfea65415ebc5f3f5fd3eb8b9a9baf76a","webp_large":"2869803d16f5537d70950cca3dd72095c28487cbdd9fc820fa2e7f50a379d81b"}
+  - file: "carryology/e-lt-1"
+    caption: "The EDX Lite from the front"
+    versions: ["matador-x-carryology-edx-lite-backpack"]
+    alt: "Black EDX Lite backpack standing at an angle in orange light"
+    credit_text: "Carryology"
+    credit_url: "https://www.carryology.com/projects/exclusive-release-matador-x-carryology-edx-lite/"
+    source_page: "https://www.carryology.com/projects/exclusive-release-matador-x-carryology-edx-lite/"
+    edits: "Square crop"
+    widths: [640,654]
+    trim: {"left":0,"right":0}
+    sha256: {"avif":"2d5a7102cde635519059997290696977f201dc8a1300d535fd96c5038adb3671","webp":"af2d2dd0e95aafc2780770b44d23d889161790dceecba296964db437b24365c4","avif_large":"45912cfdba962fef630edc2d95d54ea9de62a8640a13362b543e9d5ee90fe8de","webp_large":"7367e875b47e892527b7438532815a2de567b94925f06c9bea23013913b04f2d"}
+  - file: "carryology/e-lt-2"
+    caption: "The printed back panel, without mesh"
+    versions: ["matador-x-carryology-edx-lite-backpack"]
+    alt: "Back of the EDX Lite, with a patterned orange panel and black shoulder straps"
+    credit_text: "Carryology"
+    credit_url: "https://www.carryology.com/projects/exclusive-release-matador-x-carryology-edx-lite/"
+    source_page: "https://www.carryology.com/projects/exclusive-release-matador-x-carryology-edx-lite/"
+    edits: "Square crop"
+    widths: [640,669]
+    trim: {"left":0,"right":0}
+    sha256: {"avif":"99712522608f2fd58216be6113dc43d3bb13c699c405eec576448412e2e21a2b","webp":"c4edec151254ae35374a5edd3e1ada78ca8676e7041247c3c6a94754d2a617b7","avif_large":"99086ae5a8feb71c9588d58153b8e499c90e2f98f71ea63b0e5c53139c48519a","webp_large":"dd85887242c34c900e3886977f4cd6ffe810293acda37774c9495b55267a1fe9"}
+  - file: "carryology/e-lt-3"
+    caption: "On a suitcase handle"
+    versions: ["matador-x-carryology-edx-lite-backpack"]
+    alt: "EDX Lite held on the handle of a black wheeled suitcase"
+    credit_text: "Carryology"
+    credit_url: "https://www.carryology.com/projects/exclusive-release-matador-x-carryology-edx-lite/"
+    source_page: "https://www.carryology.com/projects/exclusive-release-matador-x-carryology-edx-lite/"
+    edits: "Square crop"
+    widths: [640,654]
+    trim: {"left":0,"right":0}
+    sha256: {"avif":"96350b8f1c78184a299e31d5e906dab4a6cbefc11195803bf7887c8c72e76008","webp":"6b581a02d24da8561045c5da1db407c1b7188b62159374a59ac8d7aed292813e","avif_large":"563cdefc4904f9254efc3cc310b6e2596e4085a5bc7f95348bd70ea50694050e","webp_large":"e3ecf622f7327abd176a131f119a30b1a6458fda76f953f985e8abef05003675"}
+  - file: "carryology/e-lt-4"
+    caption: "Worn"
+    versions: ["matador-x-carryology-edx-lite-backpack"]
+    alt: "Person seen from behind wearing the EDX Lite in orange light"
+    credit_text: "Carryology"
+    credit_url: "https://www.carryology.com/projects/exclusive-release-matador-x-carryology-edx-lite/"
+    source_page: "https://www.carryology.com/projects/exclusive-release-matador-x-carryology-edx-lite/"
+    edits: "Square crop"
+    widths: [640,654]
+    trim: {"left":0,"right":0}
+    sha256: {"avif":"3b27d4ad3795271a517e4a7b6867fb86189ebed2cc1c513d5f72fb62eda79970","webp":"779e87f3c30ef01877b11530681faa60faf43dfbddf14b596fcc84669bdd66fd","avif_large":"74972a988ec8e88277312b586b9aeab272b22591d05af978a48117a18a7b899b","webp_large":"b11ed334e3eb345dd1b52f987c6a55e33e9eeb396671a6348efc773e5d823101"}
+  - file: "carryology/e-lt-5"
+    caption: "Robic below, X-Pac above"
+    versions: ["matador-x-carryology-edx-lite-backpack"]
+    alt: "Close view of the EDX Lite, with gridded fabric on the lower front and a diamond pattern on the top"
+    credit_text: "Carryology"
+    credit_url: "https://www.carryology.com/projects/exclusive-release-matador-x-carryology-edx-lite/"
+    source_page: "https://www.carryology.com/projects/exclusive-release-matador-x-carryology-edx-lite/"
+    edits: "Square crop"
+    widths: [640,667]
+    trim: {"left":0,"right":0}
+    sha256: {"avif":"d23f0724af0d224ccb2db452a042b630cd27e44f5bb8bacb57bb7d5bf33d475b","webp":"a34c600aeabbe40433e26ce44d068ac2bdd030e9263e98c4ad9d45505a64fa02","avif_large":"7e4f11e0c6b2191e26d0eddea8d050a59fa210eb96cff82a75f9d26c80a81611","webp_large":"70404f523b04aa02f86375122ec167009537059efeaa6a1ffd9d6c9e453e13bc"}
+  - file: "carryology/e-lt-6"
+    caption: "A laptop going in, with the orange lining showing"
+    versions: ["matador-x-carryology-edx-lite-backpack"]
+    alt: "Hands sliding a laptop into the open EDX Lite, showing its orange inside"
+    credit_text: "Carryology"
+    credit_url: "https://www.carryology.com/projects/exclusive-release-matador-x-carryology-edx-lite/"
+    source_page: "https://www.carryology.com/projects/exclusive-release-matador-x-carryology-edx-lite/"
+    edits: "Square crop"
+    widths: [640,654]
+    trim: {"left":0,"right":0}
+    sha256: {"avif":"143a2a0206e2a64a0bd4fb1fed3baaafbfcb31ed09f3f4699568b7d9ecfd6a62","webp":"0e62876c2cd9c9752d76c78dee48ade66fb59ec1f784b6d70e2e707ef47c31f1","avif_large":"68fde8b3510f38e75a3559f2ec9ae82e566b20f7f99691c33f03759c6e7c33fd","webp_large":"03c465b8cd2d233e21a8144e9ba7a5721eb0ba90b8fbb790fe3bb528c6f70436"}
+  - file: "carryology/e-lt-7"
+    caption: "A bottle in the side pocket"
+    versions: ["matador-x-carryology-edx-lite-backpack"]
+    alt: "Hand pushing a black bottle into the side pocket of the EDX Lite"
+    credit_text: "Carryology"
+    credit_url: "https://www.carryology.com/projects/exclusive-release-matador-x-carryology-edx-lite/"
+    source_page: "https://www.carryology.com/projects/exclusive-release-matador-x-carryology-edx-lite/"
+    edits: "Square crop"
+    widths: [640,654]
+    trim: {"left":0,"right":0}
+    sha256: {"avif":"50b36dcd91093375c47e8704a5229179f2e80aca01e01782beab4cf4a794942a","webp":"93a4a9129d4a5f581b3f5ecdcbeeb5228fabcf284fb69caa131ba4b7e1dcb5db","avif_large":"7b5afb1e13c30a3a9099595b925d3d9eb410835fa7390fc30f41e04be8c3c829","webp_large":"06078f726541b76918c4588b142545ed966dbd4e45fbd9483a2d1deec36834f6"}
+  - file: "carryology/e-lt-8"
+    caption: "On its side, with the orange back panel up"
+    versions: ["matador-x-carryology-edx-lite-backpack"]
+    alt: "EDX Lite lying down with its straps held up and part of its orange back panel showing"
+    credit_text: "Carryology"
+    credit_url: "https://www.carryology.com/projects/exclusive-release-matador-x-carryology-edx-lite/"
+    source_page: "https://www.carryology.com/projects/exclusive-release-matador-x-carryology-edx-lite/"
+    edits: "Square crop"
+    widths: [640,654]
+    trim: {"left":0,"right":0}
+    sha256: {"avif":"71c19694e3da85c8ad35d2d6a0a5ed0be679a5fdd3e883ce3e641f0512bc1417","webp":"cbe5a45fbdca4173bc1b82ecf9f228e365ff325af883ec79ead7a37cc68a5a44","avif_large":"49daf8e54c07597508731fc762331fa184c95b3f2dcf6bc07cc87ec4fd3bd55c","webp_large":"45528f35972c0511db126e2183c5814b2d18888349fddb84137c3433124a57fa"}
+  - file: "carryology/e-lt-9"
+    caption: "Packed in its mesh bag"
+    versions: ["matador-x-carryology-edx-lite-backpack"]
+    alt: "Hands pulling the cord of a small mesh bag holding the packed EDX Lite"
+    credit_text: "Carryology"
+    credit_url: "https://www.carryology.com/projects/exclusive-release-matador-x-carryology-edx-lite/"
+    source_page: "https://www.carryology.com/projects/exclusive-release-matador-x-carryology-edx-lite/"
+    edits: "Square crop"
+    widths: [640,654]
+    trim: {"left":0,"right":0}
+    sha256: {"avif":"e9afecf53160e7fb82ab76b3b86e061d523078dd94b2e4ed34f8b6db9e343d42","webp":"b71f3a41a02dfb7cb74268476e1b280311b57bb2ea501ad3d3721b0db846a4fb","avif_large":"29b2c2ed0bf67f0a2b17f6068393c240372eafe14f5593068c6e92644c5c6bb5","webp_large":"77596efe0d1880bb68c48aa156c366d04a523f468af24180704f65af2051b6e9"}
+  - file: "carryology/e-lt-10"
+    caption: "From the side"
+    versions: ["matador-x-carryology-edx-lite-backpack"]
+    alt: "Side of the EDX Lite standing up, with the orange back panel showing"
+    credit_text: "Carryology"
+    credit_url: "https://www.carryology.com/projects/exclusive-release-matador-x-carryology-edx-lite/"
+    source_page: "https://www.carryology.com/projects/exclusive-release-matador-x-carryology-edx-lite/"
+    edits: "Square crop"
+    widths: [640,654]
+    trim: {"left":0,"right":0}
+    sha256: {"avif":"e710f944d7172d58571bb4b7ad84aae47888fad1c2111a714c22377f70a10119","webp":"b25ae76ee696248a9118f507e51ace25a9ffe3f0c6ab3b820fb81e7cddc262e4","avif_large":"7e2aac59c8a46bf7f47c31f4f8f714b39be9d070e2e05b154c5bc7147ae4c72f","webp_large":"d1ab20eefaa501a3f14d4cb0311bb3713b73cb9330186cbc8a16d35778c888d6"}
   reviews:
   - source: iron-heart-forum-905181
     covers: 'same build (third run): a member reports stock lasting about twenty minutes after launch; not about the prior two runs'
