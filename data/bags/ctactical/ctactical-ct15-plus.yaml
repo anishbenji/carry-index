@@ -117,6 +117,7 @@ model:
 variants:
 - id: ct15-plus-ultra200x
   name: CT15 Plus - ULTRA200X
+  short_name: ULTRA 200X
   page: ctactical-ct15-plus-ultra200x
   link:
     url: https://ctactical.com/products/ct15-plus-ultra200x
@@ -274,14 +275,835 @@ variants:
       source: ctactical-ct15-plus-ultra200x
       read: '2026-12-07'
       quote: Breathable mesh padding back panel, luggage pass through.
+- id: ct15-plus-cordura-nylon-1000d
+  name: CT15 Plus - Cordura® Nylon 1000D
+  short_name: CORDURA
+  page: ctactical-ct15-plus-cordura-nylon-1000d-burnt-orange
+  link:
+    url: https://ctactical.com/products/ct15-plus-cordura-nylon-1000d-burnt-orange
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+      - cordura-1000d-nylon
+    shell_as_written: Cordura® Nylon 1000D
+    lining: Orange 210D nylon ripstop
+  volume_l: 28
+  weight_g: 1500
+  dims_cm:
+    h: 47.5
+    w: 29
+    d: 20.5
+  laptop:
+    max_in: 15
+  opening: Main compartment opens flat, up to 180°; separate Plus compartment
+  price:
+    amount: 129
+    currency: USD
+    seller: ctactical
+  colourways:
+    - name: Burnt Orange
+    - name: Black
+      page: ctactical-ct15-plus-cordura-nylon-1000d
+  made_in: Vietnam
+  checks:
+    - date: '2026-12-19'
+      source: ctactical-ct15-plus-cordura-nylon-1000d-burnt-orange
+      basis: page
+      method: Maker product page, its feature list read for this version
+      fields: [laptop, opening]
+    - date: '2026-12-16'
+      source: ctactical-ct15-plus-cordura-nylon-1000d-burnt-orange
+      basis: page
+      method: Maker product page
+      fields:
+        - name
+        - volume_l
+        - weight_g
+        - dims_cm
+        - fabric.shell
+        - fabric.lining
+        - colourways
+        - price
+    - date: '2026-12-16'
+      source: ctactical-ct15-plus-cordura-nylon-1000d
+      basis: page
+      method: Maker product page
+      fields:
+        - colourways
+    - date: '2026-12-16'
+      source: chuyentactical-balo-ct15-plus-cordura-nylon-1000d
+      basis: page
+      method: Country of origin on the Vietnamese product page
+      fields:
+        - made_in
+  units:
+    weight:
+      metric:
+        g: 1500
+        from: maker
+      imperial:
+        lb: 3.31
+        from: maker
+    dims:
+      metric:
+        cm:
+          - 47.5
+          - 29
+          - 20.5
+        from: maker
+      imperial:
+        in:
+          - 18.7
+          - 11.4
+          - 8
+        from: maker
+  card:
+    opens:
+      value: clamshell_flat
+      words: opens flat, up to 180 degrees
+      basis: page
+      source: ctactical-ct15-plus-cordura-nylon-1000d-burnt-orange
+      read: '2026-12-19'
+      quote: 'opens flat, up to 180 degrees'
+    laptop_access:
+      value: side_zip
+      basis: page
+      source: ctactical-ct15-plus-cordura-nylon-1000d-burnt-orange
+      read: '2026-12-19'
+      quote: 'On the left (the user''s left side when wearing the backpack): A zippered laptop compartment (suitable for a 15-inch Macbook) that connects to the main compartment.'
+    laptop_fits: null
+    zips:
+    - words: 'YKK RCF CHAIN P16R DYED #10RC, #8RC and #5RC'
+      basis: page
+      source: ctactical-ct15-plus-cordura-nylon-1000d-burnt-orange
+      read: '2026-12-19'
+      quote: 'Zippers: YKK RCF CHAIN P16R DYED #10RC, #8RC and #5RC.'
+    max_load: null
+    hip_belt:
+      value: attachment_points
+      words: not included
+      basis: page
+      source: ctactical-ct15-plus-cordura-nylon-1000d-burnt-orange
+      read: '2026-12-19'
+      quote: Duraflex Sliplok® Buckle 38mm hip belt compatible (not included).
+    load_lifters: null
+    frame_sheet:
+      value: true
+      words: PE
+      basis: page
+      source: ctactical-ct15-plus-cordura-nylon-1000d-burnt-orange
+      read: '2026-12-19'
+      quote: 'Frame Sheet: PE.'
+    bottle_pockets:
+      value:
+        count: 2
+        kind: external
+        form: zip_expandable
+      basis: page
+      source: ctactical-ct15-plus-cordura-nylon-1000d-burnt-orange
+      read: '2026-12-19'
+      quote: '2 x External water bottle holders that can be expanded and collapsed with a zipper'
+    hidden_pocket:
+      value: true
+      basis: page
+      source: ctactical-ct15-plus-cordura-nylon-1000d-burnt-orange
+      read: '2026-12-19'
+      quote: Zippered hidden compartment, allowing quick items access.
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: ctactical-ct15-plus-cordura-nylon-1000d-burnt-orange
+      read: '2026-12-19'
+      quote: Breathable mesh padding back panel, luggage pass through.
+- id: ct15-plus-robic-nylon-420d-ripstop
+  name: CT15 Plus - ROBIC® Nylon 420D Ripstop
+  short_name: ROBIC
+  page: ctactical-ct15-plus-robic-nylon-420d-ripstop
+  link:
+    url: https://ctactical.com/products/ct15-plus-robic-nylon-420d-ripstop
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+      - robic-420d-ripstop
+    shell_as_written: ROBIC® Nylon 420D Ripstop
+    lining: Orange ROBIC 210D ripstop
+    base: EcoPak EPLX840
+    base_material: ecopak-eplx840
+  volume_l: 28
+  weight_g: 1470
+  dims_cm:
+    h: 47.5
+    w: 29
+    d: 20.5
+  laptop:
+    max_in: 15
+  opening: Main compartment opens flat, up to 180°; separate Plus compartment
+  price:
+    amount: 129
+    currency: USD
+    seller: ctactical
+  colourways:
+    - name: Black
+  made_in: Vietnam
+  checks:
+    - date: '2026-12-19'
+      source: ctactical-ct15-plus-robic-nylon-420d-ripstop
+      basis: page
+      method: Maker product page, its feature list read for this version
+      fields: [laptop, opening, fabric.base]
+    - date: '2026-12-16'
+      source: ctactical-ct15-plus-robic-nylon-420d-ripstop
+      basis: page
+      method: Maker product page
+      fields:
+        - name
+        - volume_l
+        - weight_g
+        - dims_cm
+        - fabric.shell
+        - fabric.lining
+        - colourways
+        - price
+    - date: '2026-12-16'
+      source: chuyentactical-balo-ct15-plus-nylon-420d-ripstop
+      basis: page
+      method: Country of origin on the Vietnamese product page
+      fields:
+        - made_in
+  units:
+    weight:
+      metric:
+        g: 1470
+        from: maker
+      imperial:
+        lb: 3.24
+        from: maker
+    dims:
+      metric:
+        cm:
+          - 47.5
+          - 29
+          - 20.5
+        from: maker
+      imperial:
+        in:
+          - 18.7
+          - 11.4
+          - 8
+        from: maker
+  card:
+    opens:
+      value: clamshell_flat
+      words: opens flat, up to 180 degrees
+      basis: page
+      source: ctactical-ct15-plus-robic-nylon-420d-ripstop
+      read: '2026-12-19'
+      quote: 'opens flat, up to 180 degrees'
+    laptop_access:
+      value: side_zip
+      basis: page
+      source: ctactical-ct15-plus-robic-nylon-420d-ripstop
+      read: '2026-12-19'
+      quote: 'On the left (the user''s left side when wearing the backpack): A zippered laptop compartment (suitable for a 15-inch Macbook) that connects to the main compartment.'
+    laptop_fits: null
+    zips:
+    - words: 'YKK RCF CHAIN P16R DYED #10RC, #8RC and #5RC'
+      basis: page
+      source: ctactical-ct15-plus-robic-nylon-420d-ripstop
+      read: '2026-12-19'
+      quote: 'Zippers: YKK RCF CHAIN P16R DYED #10RC, #8RC and #5RC.'
+    max_load: null
+    hip_belt:
+      value: attachment_points
+      words: not included
+      basis: page
+      source: ctactical-ct15-plus-robic-nylon-420d-ripstop
+      read: '2026-12-19'
+      quote: Duraflex Sliplok® Buckle 38mm hip belt compatible (not included).
+    load_lifters: null
+    frame_sheet:
+      value: true
+      words: PE
+      basis: page
+      source: ctactical-ct15-plus-robic-nylon-420d-ripstop
+      read: '2026-12-19'
+      quote: 'Frame Sheet: PE.'
+    bottle_pockets:
+      value:
+        count: 2
+        kind: external
+        form: zip_expandable
+      basis: page
+      source: ctactical-ct15-plus-robic-nylon-420d-ripstop
+      read: '2026-12-19'
+      quote: '2 x External water bottle holders that can be expanded and collapsed with a zipper'
+    hidden_pocket:
+      value: true
+      basis: page
+      source: ctactical-ct15-plus-robic-nylon-420d-ripstop
+      read: '2026-12-19'
+      quote: Zippered hidden compartment, allowing quick items access.
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: ctactical-ct15-plus-robic-nylon-420d-ripstop
+      read: '2026-12-19'
+      quote: Breathable mesh padding back panel, luggage pass through.
+- id: ct15-plus-ecopak-eplx600-mcb
+  name: CT15 Plus - ECOPAK EPLX600 MCB
+  short_name: ECOPAK
+  page: ctactical-ct15-plus-ecopak-eplx600-mcb
+  link:
+    url: https://ctactical.com/products/ct15-plus-ecopak-eplx600-mcb
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+      - ecopak-eplx600-multicam
+    shell_as_written: "Challenge Sailcloth ECOPAK EPLX600 Multicam"
+    lining: Orange N210D Gridstop with Dyneema
+    base: EcoPak EPLX840 Black
+    base_material: ecopak-eplx840
+  volume_l: 28
+  weight_g: 1580
+  dims_cm:
+    h: 47.5
+    w: 29
+    d: 20.5
+  laptop:
+    max_in: 15
+  opening: Main compartment opens flat, up to 180°; separate Plus compartment
+  price:
+    amount: 189
+    currency: USD
+    seller: ctactical
+  colourways:
+    - name: Multicam Black
+  made_in: Vietnam
+  checks:
+    - date: '2026-12-19'
+      source: ctactical-ct15-plus-ecopak-eplx600-mcb
+      basis: page
+      method: Maker product page, its feature list read for this version
+      fields: [laptop, opening, fabric.base]
+    - date: '2026-12-16'
+      source: ctactical-ct15-plus-ecopak-eplx600-mcb
+      basis: page
+      method: Maker product page
+      fields:
+        - name
+        - volume_l
+        - weight_g
+        - dims_cm
+        - fabric.shell
+        - fabric.lining
+        - colourways
+        - price
+    - date: '2026-12-16'
+      source: chuyentactical-balo-ct15-plus-ecopak-eplx600
+      basis: page
+      method: Country of origin on the Vietnamese product page
+      fields:
+        - made_in
+  units:
+    weight:
+      metric:
+        g: 1580
+        from: maker
+      imperial:
+        lb: 3.48
+        from: maker
+    dims:
+      metric:
+        cm:
+          - 47.5
+          - 29
+          - 20.5
+        from: maker
+      imperial:
+        in:
+          - 18.7
+          - 11.4
+          - 8
+        from: maker
+  card:
+    opens:
+      value: clamshell_flat
+      words: opens flat, up to 180 degrees
+      basis: page
+      source: ctactical-ct15-plus-ecopak-eplx600-mcb
+      read: '2026-12-19'
+      quote: 'opens flat, up to 180 degrees'
+    laptop_access:
+      value: side_zip
+      basis: page
+      source: ctactical-ct15-plus-ecopak-eplx600-mcb
+      read: '2026-12-19'
+      quote: 'On the left (the user''s left side when wearing the backpack): A zippered laptop compartment (suitable for a 15-inch Macbook) that connects to the main compartment.'
+    laptop_fits: null
+    zips:
+    - words: 'YKK PU COATED CHAIN #10RC, #8RC and #5RC'
+      basis: page
+      source: ctactical-ct15-plus-ecopak-eplx600-mcb
+      read: '2026-12-19'
+      quote: 'Zippers: YKK PU COATED CHAIN #10RC, #8RC and #5RC.'
+    max_load: null
+    hip_belt:
+      value: attachment_points
+      words: not included
+      basis: page
+      source: ctactical-ct15-plus-ecopak-eplx600-mcb
+      read: '2026-12-19'
+      quote: Duraflex Sliplok® Buckle 38mm hip belt compatible (not included).
+    load_lifters: null
+    frame_sheet:
+      value: true
+      words: PE
+      basis: page
+      source: ctactical-ct15-plus-ecopak-eplx600-mcb
+      read: '2026-12-19'
+      quote: 'Frame Sheet: PE.'
+    bottle_pockets:
+      value:
+        count: 2
+        kind: external
+        form: zip_expandable
+      basis: page
+      source: ctactical-ct15-plus-ecopak-eplx600-mcb
+      read: '2026-12-19'
+      quote: '2 x External water bottle holders that can be expanded and collapsed with a zipper'
+    hidden_pocket:
+      value: true
+      basis: page
+      source: ctactical-ct15-plus-ecopak-eplx600-mcb
+      read: '2026-12-19'
+      quote: Zippered hidden compartment, allowing quick items access.
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: ctactical-ct15-plus-ecopak-eplx600-mcb
+      read: '2026-12-19'
+      quote: Breathable mesh padding back panel, luggage pass through.
+- id: ct15-plus-waxed-canvas
+  name: CT15 Plus - Waxed Canvas
+  short_name: Waxed Canvas
+  page: ctactical-ct15-plus-waxed-canvas
+  link:
+    url: https://ctactical.com/products/ct15-plus-waxed-canvas
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell: [canvas-p400-alchemy]
+    shell_as_written: Halley Stevensons P400 Alchemy waxed canvas
+    lining: Blue ROBIC 210D ripstop in Navy and Grey. Orange N210D Gridstop with Dyneema in Chestnut, Field Bean, Black, Sandstone and Tan.
+  volume_l: 28
+  weight_g: 1750
+  dims_cm:
+    h: 47.5
+    w: 29
+    d: 20.5
+  laptop:
+    max_in: 15
+  opening: Main compartment opens flat, up to 180°; separate Plus compartment
+  price:
+    amount: 175
+    currency: USD
+    seller: ctactical
+  colourways:
+    - name: Black
+    - name: Chestnut
+    - name: Grey
+    - name: Navy
+    - name: Field Bean
+    - name: Sandstone
+    - name: Tan
+  checks:
+    - date: '2026-12-19'
+      source: ctactical-ct15-plus-waxed-canvas
+      basis: page
+      method: Maker product page, its feature list read for this version
+      fields: [laptop, opening]
+    - date: '2026-12-16'
+      source: ctactical-ct15-plus-waxed-canvas
+      basis: page
+      method: Maker product page
+      fields:
+        - name
+        - fabric.shell
+        - fabric.lining
+        - volume_l
+        - weight_g
+        - dims_cm
+        - colourways
+        - price
+  units:
+    weight:
+      metric:
+        g: 1750
+        from: maker
+      imperial:
+        lb: 3.86
+        from: maker
+    dims:
+      metric:
+        cm:
+          - 47.5
+          - 29
+          - 20.5
+        from: maker
+      imperial:
+        in:
+          - 18.7
+          - 11.4
+          - 8
+        from: maker
+  # The maker's page gives no country of manufacture for this version.
+  card:
+    opens:
+      value: clamshell_flat
+      words: opens flat, up to 180 degrees
+      basis: page
+      source: ctactical-ct15-plus-waxed-canvas
+      read: '2026-12-19'
+      quote: 'opens flat, up to 180 degrees'
+    laptop_access:
+      value: side_zip
+      basis: page
+      source: ctactical-ct15-plus-waxed-canvas
+      read: '2026-12-19'
+      quote: 'On the left (the user''s left side when wearing the backpack): A zippered laptop compartment (suitable for a 15-inch Macbook) that connects to the main compartment.'
+    laptop_fits: null
+    zips:
+    - words: 'YKK RCF CHAIN P16R DYED #10RC, #8RC and #5RC'
+      basis: page
+      source: ctactical-ct15-plus-waxed-canvas
+      read: '2026-12-19'
+      quote: 'Zippers: YKK RCF CHAIN P16R DYED #10RC, #8RC and #5RC.'
+    max_load: null
+    hip_belt:
+      value: attachment_points
+      words: not included
+      basis: page
+      source: ctactical-ct15-plus-waxed-canvas
+      read: '2026-12-19'
+      quote: Duraflex Sliplok® Buckle 38mm hip belt compatible (not included).
+    load_lifters: null
+    frame_sheet:
+      value: true
+      words: PE
+      basis: page
+      source: ctactical-ct15-plus-waxed-canvas
+      read: '2026-12-19'
+      quote: 'Frame Sheet: PE.'
+    bottle_pockets:
+      value:
+        count: 2
+        kind: external
+        form: zip_expandable
+      basis: page
+      source: ctactical-ct15-plus-waxed-canvas
+      read: '2026-12-19'
+      quote: '2 x External water bottle holders that can be expanded and collapsed with a zipper'
+    hidden_pocket:
+      value: true
+      basis: page
+      source: ctactical-ct15-plus-waxed-canvas
+      read: '2026-12-19'
+      quote: Zippered hidden compartment, allowing quick items access.
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: ctactical-ct15-plus-waxed-canvas
+      read: '2026-12-19'
+      quote: Breathable mesh padding back panel, luggage pass through.
+- id: ct15-plus-rough-tex-nylon-1000d
+  name: CT15 Plus - Rough Tex™ NYLON 1000D
+  short_name: Rough Tex
+  page: ctactical-ct15-plus-rough-tex-nylon-1000d
+  link:
+    url: https://ctactical.com/products/ct15-plus-rough-tex-nylon-1000d
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+      - rough-tex-1000d-nylon
+    shell_as_written: Rough Tex™ Nylon 1000D
+    lining: 300D polyester
+  volume_l: 28
+  weight_g: 1560
+  dims_cm:
+    h: 47.5
+    w: 29
+    d: 20.5
+  laptop:
+    max_in: 15
+  opening: Main compartment opens flat, up to 180°; separate Plus compartment
+  price:
+    amount: 135
+    currency: USD
+    seller: ctactical
+  colourways:
+    - name: Kelly Green
+  made_in: Vietnam
+  checks:
+    - date: '2026-12-19'
+      source: ctactical-ct15-plus-rough-tex-nylon-1000d
+      basis: page
+      method: Maker product page, its feature list read for this version
+      fields: [laptop, opening]
+    - date: '2026-12-16'
+      source: ctactical-ct15-plus-rough-tex-nylon-1000d
+      basis: page
+      method: Maker product page
+      fields:
+        - name
+        - volume_l
+        - weight_g
+        - dims_cm
+        - fabric.shell
+        - colourways
+        - price
+    - date: '2026-12-16'
+      source: chuyentactical-balo-ct15-plus-rough-tex-nylon-1000d
+      basis: page
+      method: Origin and lining on the Vietnamese product page
+      fields:
+        - made_in
+        - fabric.lining
+  units:
+    weight:
+      metric:
+        g: 1560
+        from: maker
+      imperial:
+        lb: 3.44
+        from: maker
+    dims:
+      metric:
+        cm:
+          - 47.5
+          - 29
+          - 20.5
+        from: maker
+      imperial:
+        in:
+          - 18.7
+          - 11.4
+          - 8
+        from: maker
+  card:
+    opens:
+      value: clamshell_flat
+      words: opens flat, up to 180 degrees
+      basis: page
+      source: ctactical-ct15-plus-rough-tex-nylon-1000d
+      read: '2026-12-19'
+      quote: 'opens flat, up to 180 degrees'
+    laptop_access:
+      value: side_zip
+      basis: page
+      source: ctactical-ct15-plus-rough-tex-nylon-1000d
+      read: '2026-12-19'
+      quote: 'On the left (the user''s left side when wearing the backpack): A zippered laptop compartment (suitable for a 15-inch Macbook) that connects to the main compartment.'
+    laptop_fits: null
+    zips:
+    - words: 'YKK RCF CHAIN P16R DYED #10RC, #8RC and #5RC'
+      basis: page
+      source: ctactical-ct15-plus-rough-tex-nylon-1000d
+      read: '2026-12-19'
+      quote: 'Zippers: YKK RCF CHAIN P16R DYED #10RC, #8RC and #5RC.'
+    max_load: null
+    hip_belt:
+      value: attachment_points
+      words: not included
+      basis: page
+      source: ctactical-ct15-plus-rough-tex-nylon-1000d
+      read: '2026-12-19'
+      quote: Duraflex Sliplok® Buckle 38mm hip belt compatible (not included).
+    load_lifters: null
+    frame_sheet:
+      value: true
+      words: PE
+      basis: page
+      source: ctactical-ct15-plus-rough-tex-nylon-1000d
+      read: '2026-12-19'
+      quote: 'Frame Sheet: PE.'
+    bottle_pockets:
+      value:
+        count: 2
+        kind: external
+        form: zip_expandable
+      basis: page
+      source: ctactical-ct15-plus-rough-tex-nylon-1000d
+      read: '2026-12-19'
+      quote: '2 x External water bottle holders that can be expanded and collapsed with a zipper'
+    hidden_pocket:
+      value: true
+      basis: page
+      source: ctactical-ct15-plus-rough-tex-nylon-1000d
+      read: '2026-12-19'
+      quote: Zippered hidden compartment, allowing quick items access.
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: ctactical-ct15-plus-rough-tex-nylon-1000d
+      read: '2026-12-19'
+      quote: Breathable mesh padding back panel, luggage pass through.
+- id: ct15-plus-soft-stuff-nylon-1000d
+  name: CT15 Plus - Soft Stuff™ NYLON 1000D
+  short_name: Soft Stuff
+  page: ctactical-ct15-plus-soft-stuff-nylon-1000d
+  link:
+    url: https://ctactical.com/products/ct15-plus-soft-stuff-nylon-1000d
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+      - soft-stuff-1000d-nylon
+    shell_as_written: SOFT Stuff™ Nylon 1000D
+    lining: Orange 210D nylon ripstop
+  volume_l: 28
+  weight_g: 1500
+  dims_cm:
+    h: 47.5
+    w: 29
+    d: 20.5
+  laptop:
+    max_in: 15
+  opening: Main compartment opens flat, up to 180°; separate Plus compartment
+  price:
+    amount: 129
+    currency: USD
+    seller: ctactical
+  colourways:
+    - name: Fluorescent Orange
+  made_in: Vietnam
+  checks:
+    - date: '2026-12-19'
+      source: ctactical-ct15-plus-soft-stuff-nylon-1000d
+      basis: page
+      method: Maker product page, its feature list read for this version
+      fields: [laptop, opening]
+    - date: '2026-12-16'
+      source: ctactical-ct15-plus-soft-stuff-nylon-1000d
+      basis: page
+      method: Maker product page
+      fields:
+        - name
+        - volume_l
+        - weight_g
+        - dims_cm
+        - fabric.shell
+        - fabric.lining
+        - colourways
+        - price
+    - date: '2026-12-16'
+      source: chuyentactical-balo-ct15-plus-soft-stuff-nylon-1000d
+      basis: page
+      method: Country of origin on the Vietnamese product page
+      fields:
+        - made_in
+  units:
+    weight:
+      metric:
+        g: 1500
+        from: maker
+      imperial:
+        lb: 3.31
+        from: maker
+    dims:
+      metric:
+        cm:
+          - 47.5
+          - 29
+          - 20.5
+        from: maker
+      imperial:
+        in:
+          - 18.7
+          - 11.4
+          - 8
+        from: maker
+  card:
+    opens:
+      value: clamshell_flat
+      words: opens flat, up to 180 degrees
+      basis: page
+      source: ctactical-ct15-plus-soft-stuff-nylon-1000d
+      read: '2026-12-19'
+      quote: 'opens flat, up to 180 degrees'
+    laptop_access:
+      value: side_zip
+      basis: page
+      source: ctactical-ct15-plus-soft-stuff-nylon-1000d
+      read: '2026-12-19'
+      quote: 'On the left (the user''s left side when wearing the backpack): A zippered laptop compartment (suitable for a 15-inch Macbook) that connects to the main compartment.'
+    laptop_fits: null
+    zips:
+    - words: 'YKK RCF CHAIN P16R DYED #10RC, #8RC and #5RC'
+      basis: page
+      source: ctactical-ct15-plus-soft-stuff-nylon-1000d
+      read: '2026-12-19'
+      quote: 'Zippers: YKK RCF CHAIN P16R DYED #10RC, #8RC and #5RC.'
+    max_load: null
+    hip_belt:
+      value: attachment_points
+      words: not included
+      basis: page
+      source: ctactical-ct15-plus-soft-stuff-nylon-1000d
+      read: '2026-12-19'
+      quote: Duraflex Sliplok® Buckle 38mm hip belt compatible (not included).
+    load_lifters: null
+    frame_sheet:
+      value: true
+      words: PE
+      basis: page
+      source: ctactical-ct15-plus-soft-stuff-nylon-1000d
+      read: '2026-12-19'
+      quote: 'Frame Sheet: PE.'
+    bottle_pockets:
+      value:
+        count: 2
+        kind: external
+        form: zip_expandable
+      basis: page
+      source: ctactical-ct15-plus-soft-stuff-nylon-1000d
+      read: '2026-12-19'
+      quote: '2 x External water bottle holders that can be expanded and collapsed with a zipper'
+    hidden_pocket:
+      value: true
+      basis: page
+      source: ctactical-ct15-plus-soft-stuff-nylon-1000d
+      read: '2026-12-19'
+      quote: Zippered hidden compartment, allowing quick items access.
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: ctactical-ct15-plus-soft-stuff-nylon-1000d
+      read: '2026-12-19'
+      quote: Breathable mesh padding back panel, luggage pass through.
 features:
 - id: ct15p-feat-1
   text: A separate PLUS section adds space for organising small accessories.
   scope: design
   sources:
   - ctactical-ct15-plus-ultra200x
+  - ctactical-ct15-plus-cordura-nylon-1000d-burnt-orange
+  - ctactical-ct15-plus-robic-nylon-420d-ripstop
+  - ctactical-ct15-plus-ecopak-eplx600-mcb
+  - ctactical-ct15-plus-waxed-canvas
+  - ctactical-ct15-plus-rough-tex-nylon-1000d
+  - ctactical-ct15-plus-soft-stuff-nylon-1000d
   applies_to:
   - ct15-plus-ultra200x
+  - ct15-plus-cordura-nylon-1000d
+  - ct15-plus-robic-nylon-420d-ripstop
+  - ct15-plus-ecopak-eplx600-mcb
+  - ct15-plus-waxed-canvas
+  - ct15-plus-rough-tex-nylon-1000d
+  - ct15-plus-soft-stuff-nylon-1000d
   replaces: ct15p-pro-1
   was_kind: pro
   status: approved
@@ -303,8 +1125,10 @@ claims:
   status: approved
   source_notes:
   - source: ctactical-ct15-plus-ultra200x
+    version: ULTRA version
     about: same build; one owner review on the page, undated
   - source: george-defined-video-ctactical-ct15-plus
+    version: ULTRA version
     about: same build ('Ultra 200'); about three months of use; affiliate-style links, does not say how he got the bag
   - source: pk-shiu-video-ctactical-ct15-plus-deep-dive
     version: null
@@ -330,6 +1154,7 @@ claims:
   status: approved
   source_notes:
   - source: ctactical-ct15-plus-ultra200x
+    version: ULTRA version
     about: same build; one owner review on the page, undated
   wording_note: 'New on 13 Nov 2026, from the one owner review on Ctactical''s page for this build (undated, read through WebFetch). Not on the old page. 2 Dec 2026, F-6 copy review: reworded from ''The right bottle pocket fits a 46 oz Yeti; the left one is smaller to make room for the side handle.''. 2 Dec 2026, voice-sol r2: reworded from ''The right bottle pocket fits a 46 oz (1.4 L) Yeti; the left one is smaller to make room for the side handle.''.'
 - id: ct15p-pro-6
@@ -354,6 +1179,7 @@ claims:
   status: approved
   source_notes:
   - source: george-defined-video-ctactical-ct15-plus
+    version: ULTRA version
     about: same build ('Ultra 200'); about three months of use; affiliate-style links, does not say how he got the bag
   - source: bagdad-video-c-tactical-ct15-plus-review
     version: ROBIC 420D nylon version
@@ -413,6 +1239,7 @@ claims:
   status: approved
   source_notes:
   - source: george-defined-video-ctactical-ct15-plus
+    version: ULTRA version
     about: same build ('Ultra 200'); about three months of use; affiliate-style links, does not say how he got the bag
   evidence:
     status: supported
@@ -435,6 +1262,7 @@ claims:
   status: approved
   source_notes:
   - source: george-defined-video-ctactical-ct15-plus
+    version: ULTRA version
     about: same build ('Ultra 200'); about three months of use; affiliate-style links, does not say how he got the bag
   evidence:
     status: supported

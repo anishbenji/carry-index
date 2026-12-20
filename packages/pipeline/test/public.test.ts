@@ -2098,9 +2098,36 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "scarters/scarters-terminal-backpack-t2": { versions: ["scarters-terminal-backpack-t2-nylon"] },
   "scarters/scarters-terminal-backpack-v1": { versions: ["scarters-terminal-backpack-v1-nylon-1680d"] },
   "bellroy/carryology-essentials-sling": { versions: ["carryology-essentials-sling-baida-nylon"] },
-  "ctactical/ctactical-ct15-lite": { versions: ["ct15-lite-ultra200x"] },
-  "ctactical/ctactical-ct15-plus": { versions: ["ct15-plus-ultra200x"] },
-  "ctactical/ctactical-ct21-lite": { versions: ["ct21-lite-ultra200x", "ct21-lite-ultra400x"] },
+  "ctactical/ctactical-ct15-lite": {
+    versions: [
+      "ct15-lite-cordura-nylon-1000d",
+      "ct15-lite-ecopak-eplx600-mcb",
+      "ct15-lite-robic-nylon-420d-ripstop",
+      "ct15-lite-ultra200x",
+      "ct15-lite-waxed-canvas",
+    ],
+  },
+  "ctactical/ctactical-ct15-plus": {
+    versions: [
+      "ct15-plus-cordura-nylon-1000d",
+      "ct15-plus-ecopak-eplx600-mcb",
+      "ct15-plus-robic-nylon-420d-ripstop",
+      "ct15-plus-rough-tex-nylon-1000d",
+      "ct15-plus-soft-stuff-nylon-1000d",
+      "ct15-plus-ultra200x",
+      "ct15-plus-waxed-canvas",
+    ],
+  },
+  "ctactical/ctactical-ct21-lite": {
+    versions: [
+      "ct21-lite-cordura-nylon-1000d",
+      "ct21-lite-ecopak-eplx600-mcb",
+      "ct21-lite-robic-nylon-420d-ripstop",
+      "ct21-lite-ultra200x",
+      "ct21-lite-ultra400x",
+      "ct21-lite-waxed-canvas",
+    ],
+  },
   "ctactical/ctactical-ct21-plus": { versions: ["ct21-plus-ultra200x", "ct21-plus-ultra400x"] },
   "db-journey/db-weigh-lighter-hugger-30l": {
     versions: ["weigh-lighter-hugger-backpack-30l-weigh-darker"],
