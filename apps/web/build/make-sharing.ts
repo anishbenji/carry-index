@@ -2,6 +2,7 @@ import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { chromium } from "@playwright/test";
 import { inputReader } from "../../../packages/deploy/src/repo-read.ts";
+import { cleanPng } from "./clean-png.ts";
 import { loadSite, siteInputs } from "./load-site.ts";
 import { sharingCards } from "./sharing.ts";
 
@@ -50,7 +51,7 @@ if (missing.length) {
         return bottom > bounds.bottom ? `vertical overflow (${bottom} > ${bounds.bottom})` : undefined;
       });
       if (issue) throw new Error(`${card.page}: ${issue}`);
-      writeFileSync(join(folder, card.name), await page.screenshot(), { flag: "wx" });
+      writeFileSync(join(folder, card.name), await cleanPng(await page.screenshot()), { flag: "wx" });
     }
   } finally {
     await browser.close();
