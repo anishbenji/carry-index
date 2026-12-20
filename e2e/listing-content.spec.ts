@@ -173,7 +173,7 @@ test("every approved listing view loads in order on scroll and bag drawings load
   await expect.poll(() => fetched.has(src)).toBe(true);
 });
 
-/** Puts a long range in a page's first range cell at 320 px, and checks that it only fits by breaking. */
+/** Puts a long range in a page's first range cell at 320 px, and checks that it stays inside: in half a row, by breaking. */
 async function expectRangeBreaks(page: Page, path: string) {
   await page.goto(path);
   await page.setViewportSize({ width: 320, height: 900 });
@@ -182,18 +182,20 @@ async function expectRangeBreaks(page: Page, path: string) {
       (el) => el.getClientRects().length > 0 && el.textContent?.includes("\u2013"),
     );
     const cell = range?.closest<HTMLElement>(".specs > div");
-    if (!range?.classList.contains("rng") || !cell || cell.getBoundingClientRect().width > 160) return null;
+    if (!range?.classList.contains("rng") || !cell) return null;
+    const half = cell.getBoundingClientRect().width <= 160;
     range.textContent = "12\u202f251\u201318\u202f831\u202fcu\u00a0in";
     const past = () =>
       range.getBoundingClientRect().right -
       (cell.getBoundingClientRect().right - Number.parseFloat(getComputedStyle(cell).paddingRight));
     const wrapped = past();
     range.style.whiteSpace = "nowrap";
-    return { wrapped, oneLine: past() };
+    return { half, wrapped, oneLine: past() };
   });
-  expect(spill, `${path} has a range in a half-width cell`).not.toBeNull();
+  expect(spill, `${path} marks its range`).not.toBeNull();
   expect(spill?.wrapped).toBeLessThanOrEqual(0.5);
-  expect(spill?.oneLine).toBeGreaterThan(0.5);
+  if (spill?.half) expect(spill.oneLine).toBeGreaterThan(0.5);
+  return spill?.half;
 }
 
 test("a range breaks after its dash in a half-width spec cell at 320 px instead of spilling out", {
@@ -207,7 +209,9 @@ test("a range breaks after its dash in a half-width spec cell at 320 px instead 
   const host = real[0];
   if (!host || !bag) throw new Error("No real or no made-up bag has a range");
   await bagPageFixture(page, bag, host.slug);
-  for (const { slug } of [bag, ...real]) await expectRangeBreaks(page, `/bags/${slug}`);
+  expect(await expectRangeBreaks(page, `/bags/${bag.slug}`), "the made-up range is in a half-width cell").toBe(true);
+  // A real bag without dimensions can give its range a full row.
+  for (const { slug } of real) await expectRangeBreaks(page, `/bags/${slug}`);
 });
 
 test("a card's spec grid has two columns on a phone and no empty cell at any width", { tag: "@once" }, async ({

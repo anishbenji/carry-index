@@ -145,6 +145,7 @@ test("a clipped perspective starts without a sideways swipe before the fallback"
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 900 });
+  const { next } = await drawingPair(page);
   await page.goto("/backpacks");
   const card = page.locator("[data-facet-list] > .card").first();
   const real = card.locator(".draw img");
@@ -153,6 +154,7 @@ test("a clipped perspective starts without a sideways swipe before the fallback"
     await image.scrollIntoViewIfNeeded();
     await expect.poll(() => image.evaluate((img) => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
   }
+  await expect(page.locator(next).first()).toBeVisible();
   // A made-up first card whose four square views are wider than the strip, so its ¾ starts past the edge whichever bag
   // the real list opens with. The list opens with its lightest bag.
   const packs = comparisonModels();
