@@ -679,12 +679,15 @@ export function assembleSite(options: {
   }
   // The sheets given, smallest first, as built (with the note extras) and as pages get them.
   const whole: Partial<Record<SheetName, string>> = { shared: options.css };
-  // One size per catalogue. Extra selectors require a checked radio whose value the shorter switch lacks.
-  const bagMax = maxBuilds(options.pages.flatMap(({ page }) => (page.kind === "bag" ? [page.model] : [])));
+  // One size per switch type. Extra selectors require a checked radio whose value the shorter switch lacks.
+  const models = options.pages.flatMap(({ page }) => (page.kind === "bag" ? [page.model] : []));
+  const bagMax = maxBuilds(models.filter((model) => !hasScopedSources(model)));
+  const referenceMax = maxBuilds(models.filter(hasScopedSources));
   const bagPageRules = (page: Extract<StaticPage, { kind: "bag" }>): string => {
-    const count = page.model.builds.length > 1 ? bagMax : 1;
+    const scoped = hasScopedSources(page.model);
+    const count = page.model.builds.length === 1 ? 1 : scoped ? referenceMax : bagMax;
     return (
-      (options.perBagSwitch ? bagStylesheet("", count, hasScopedSources(page.model)) : "") +
+      (options.perBagSwitch ? bagStylesheet("", count, scoped) : "") +
       (page.drawing || page.model.photos?.length ? bagAlignCss() : "") +
       photoRules([page.model], count)
     );

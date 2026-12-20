@@ -688,8 +688,9 @@ sit in one block marked `@supports (--note-extras: 1)` in `src/notes.css`, and `
 about, sources and 404 pages, and the bag and listing sheets, so the hub stays under its 14 kB budget.
 Bag pages share the rules for unscaled panels, solo drawings, missing drawings and unverified figures. Only wide
 layouts, photo galleries and multiple versions need the larger optional blocks. Drawings or photos add the fixed
-alignment rules. A gallery adds crop and pane rules. Multi-version bags use the catalogue’s largest version count
-(up to 20) for both switches and photo panes. Each extra selector requires a checked radio absent from that page.
+alignment rules. A gallery adds crop and pane rules. Multi-version bags use the largest version count for their switch type
+(up to 20) for both switches and photo panes. Switches that cover references and those that only cover the card
+have separate maxima. Each extra selector requires a checked radio absent from that page.
 A switch also covers references outside the card when a source belongs to only some versions.
 
 The ceiling for the current bag templates is 37 distinct sheets. Without photos there are three cases (no drawing,
