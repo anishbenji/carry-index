@@ -698,6 +698,7 @@ describe("the public URL rule (35 r9, P1)", () => {
       "brooksreview.net": { p: "[0-9]{1,12}" },
       "www.ula-equipment.com": { p: "[0-9]{1,12}" },
       "nomadsnation.com": { p: "[0-9]{1,12}" },
+      "reworkgear.com": { variant: "[0-9]{1,16}" },
     });
   });
 
@@ -708,6 +709,7 @@ describe("the public URL rule (35 r9, P1)", () => {
         "https://Maker.example/A%20b/",
         "https://www.youtube.com/watch?v=Y4BG-XaDKCo",
         "https://nomadsnation.com/?p=104640",
+        "https://reworkgear.com/products/toshi-pack-20l-v2?variant=55773160177956",
       ]) {
         expect(publicUrl(url)).toBe(url);
       }
@@ -724,6 +726,11 @@ describe("the public URL rule (35 r9, P1)", () => {
         "https://www.youtube.com/watch?v=Y4BG-XaDKCo&si=share-token",
         "https://www.youtube.com/watch?v=too-short",
         "https://maker.example/?p=1",
+        "https://maker.example/products/pack?variant=55773160177956",
+        "https://reworkgear.com/products/pack?variant=55773160177956&srsltid=tracking",
+        "https://reworkgear.com/products/pack?variant=55773160177956x",
+        "https://reworkgear.com/products/pack?variant=",
+        "https://reworkgear.com/products/pack?preview_key=1",
       ]) {
         expect(() => publicUrl(url), url).toThrow(/^a published URL may keep only its host's listed query parameter$/);
       }
