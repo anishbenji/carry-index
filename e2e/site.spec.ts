@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
-import type { CDPSession, Page, Request } from "@playwright/test";
+import type { CDPSession, Locator, Page, Request } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { drawingViews } from "../apps/web/src/drawing-scale.ts";
 import { readPhotos } from "../packages/pipeline/src/catalogue.ts";
@@ -534,7 +534,7 @@ test("a bag page with several builds tables them, each by its fabric style, and 
   if (!bag) throw new Error("No backpack has versions in different fabrics");
   await page.goto(`/bags/${bag.slug}`);
   await expect(page.locator("h1")).toHaveCount(1);
-  await expect(page.locator(".hero .lede")).toContainText(`${bag.builds.length} versions`);
+  await expect(page.locator(".hero .lede")).toContainText(new RegExp(`\\b${bag.builds.length} versions\\b`));
   await expect(page.locator("tbody tr")).toHaveCount(bag.builds.length);
   await expect(page.locator("thead th")).toHaveText(["Version", "Weight", "Volume", "Fabric", "g/LL/lb", "Price"]);
   const rows = await page.locator("tbody tr").evaluateAll((trs) =>
@@ -560,69 +560,67 @@ type Model = ReturnType<typeof exportedModels>[number];
 type Build = Model["builds"][number];
 const versionLabel = (build: Build) => build.shortName ?? build.name;
 
-/** Whether two versions differ in everything the switch changes, each with a sourced weight and dollar price. */
-const switchable = (a: Build, b: Build) =>
-  [a, b].every((build) => build.weightSource && build.priceSource && build.listPrice?.currency === "USD") &&
-  a.weightGrams !== b.weightGrams &&
-  a.listPrice?.amount !== b.listPrice?.amount &&
-  Boolean(a.productUrl && b.productUrl) &&
-  a.productUrl !== b.productUrl;
-
-/** A photographed backpack with points for and against, whose every version has another to switch to. */
-function switchBag(): Model {
-  const bag = exportedModels().find(
-    (model) =>
-      model.category === "backpack" &&
-      model.photos?.length &&
-      approvedViews(model.slug).length === 4 &&
-      model.claims.for.length > 0 &&
-      model.claims.against.length > 0 &&
-      model.builds.every((build) => model.builds.some((other) => switchable(build, other))),
-  );
-  if (!bag) throw new Error("No backpack's versions differ in price, maker link and weight");
-  return bag;
-}
-
-/** The version a bag page has checked, and another that differs from it in price, maker link and weight. */
-async function versionPair(page: Page, bag: Model): Promise<{ open: Build; other: Build }> {
-  const label = (await page.locator(".spec-sheet .bsw label:has(input:checked)").textContent())?.trim();
-  const open = bag.builds.find((build) => versionLabel(build) === label);
-  const other = open && bag.builds.find((build) => switchable(open, build));
-  if (!open || !other) throw new Error(`${bag.slug}: no version to switch to from the one open`);
-  return { open, other };
-}
-
 const figure = (text: string | null) => Number(text?.replace(/[^\d.]/g, ""));
+const dollars = (build: Build) => (build.listPrice?.currency === "USD" ? build.listPrice.amount : undefined);
 
-/** The figures on show, each checked against the version's own in the catalogue. */
-const shownVersion = async (page: Page, build: Build) => {
-  const card = page.locator(".spec-sheet .card");
-  await expect(card.locator(".buy:visible")).toHaveCount(1);
-  await expect(card.locator(".card-info > .bp:visible")).toHaveCount(1);
-  const price = await card.locator(".price:visible").textContent();
-  const link = await card.locator(".buy:visible a").getAttribute("href");
-  const weight = await card.locator('.card-info > .bp:visible .specs [data-unit="g"]').first().textContent();
-  expect(figure(price) === build.listPrice?.amount, `the price is ${build.slug}'s`).toBe(true);
-  expect(link === build.productUrl, `the maker link is ${build.slug}'s`).toBe(true);
-  expect(figure(weight) === build.weightGrams, `the weight is ${build.slug}'s`).toBe(true);
-  return { price, weight };
+/** What the switch changes: each figure as the card shows it, and as the catalogue gives it. */
+const SWITCHED = {
+  price: { shown: async (card: Locator) => figure(await card.locator(".price:visible").textContent()), own: dollars },
+  "maker link": {
+    shown: (card: Locator) => card.locator(".buy:visible a").getAttribute("href"),
+    own: (build: Build) => build.productUrl ?? undefined,
+  },
+  weight: {
+    shown: async (card: Locator) =>
+      figure(await card.locator('.card-info > .bp:visible .specs [data-unit="g"]').first().textContent()),
+    own: (build: Build) => build.weightGrams,
+  },
 };
+
+const choose = (page: Page, build: Build) =>
+  page.getByRole("radio", { name: versionLabel(build), exact: true }).check();
+
+/** Switches between two versions that differ in each figure, on the first bag that has such a pair. */
+async function expectSwitch(page: Page) {
+  for (const [part, { shown, own }] of Object.entries(SWITCHED)) {
+    const pair = exportedModels()
+      .flatMap((bag) => bag.builds.flatMap((a) => bag.builds.map((b) => ({ bag, builds: [a, b] }))))
+      .find(({ builds: [a, b] }) => a && b && own(a) !== undefined && own(b) !== undefined && own(a) !== own(b));
+    if (!pair) throw new Error(`No bag has two versions that differ in ${part}`);
+    await page.goto(`/bags/${pair.bag.slug}`);
+    const card = page.locator(".spec-sheet .card");
+    for (const build of pair.builds) {
+      await choose(page, build);
+      await expect(card.locator(".buy:visible")).toHaveCount(1);
+      await expect(card.locator(".card-info > .bp:visible")).toHaveCount(1);
+      expect((await shown(card)) === own(build), `the ${part} is ${build.slug}'s`).toBe(true);
+    }
+  }
+}
 
 test("a bag page's version switch changes the price, maker link and specs, and says the version chosen", {
   tag: "@light",
 }, async ({ page }) => {
-  const bag = switchBag();
+  await expectSwitch(page);
+  const priced = (build: Build) => build.weightSource && build.priceSource && dollars(build) !== undefined;
+  const bag = exportedModels().find((model) => model.builds.filter(priced).length > 1);
+  if (!bag) throw new Error("No bag has two versions with a sourced weight and price");
   await page.goto(`/bags/${bag.slug}`);
   await expect(page.locator('[data-controls="prefs"]').first()).toBeVisible();
-  const { open, other } = await versionPair(page, bag);
-  await shownVersion(page, open);
-  await page.getByRole("radio", { name: versionLabel(other), exact: true }).check();
-  const after = await shownVersion(page, other);
-  const said = (await page.locator("[data-bsw-status]").textContent()) ?? "";
-  expect(
-    said.includes(`${versionLabel(other)} weighs ${after.weight}. List price ${after.price}.`),
-    "the status line",
-  ).toBe(true);
+  for (const build of bag.builds.filter(priced).slice(0, 2)) {
+    // The status speaks on a change, so leave the version first if the page opened on it.
+    const radio = page.getByRole("radio", { name: versionLabel(build), exact: true });
+    if (await radio.isChecked()) await choose(page, bag.builds.find((other) => other !== build) as Build);
+    await radio.check();
+    const card = page.locator(".spec-sheet .card");
+    const weight = await card.locator('.card-info > .bp:visible .specs [data-unit="g"]').first().textContent();
+    const price = await card.locator(".price:visible").textContent();
+    expect([figure(weight), figure(price)]).toEqual([build.weightGrams, dollars(build)]);
+    const said = (await page.locator("[data-bsw-status]").textContent()) ?? "";
+    expect(said.includes(`${versionLabel(build)} weighs ${weight}. List price ${price}.`), "the status line").toBe(
+      true,
+    );
+  }
 });
 
 /** The headings and the number of points a bag page's reviews show for a version. */
@@ -658,16 +656,27 @@ test("a bag page's switches, points and sources work without scripts", { tag: "@
   const context = await browser.newContext({ javaScriptEnabled: false, ...(baseURL ? { baseURL } : {}) });
   try {
     const page = await context.newPage();
-    const bag = switchBag();
-    await page.goto(`/bags/${bag.slug}#reviews`);
+    const reviewed = exportedModels().find(
+      ({ builds, claims }) =>
+        builds.length > 1 &&
+        claims.against.length > 0 &&
+        claims.for.some((line) => !line.appliesTo) &&
+        [...claims.for, ...claims.against].some((line) => line.appliesTo && line.appliesTo.length < builds.length),
+    );
+    if (!reviewed) throw new Error("No bag has points for and against, some on only some of its versions");
+    await page.goto(`/bags/${reviewed.slug}#reviews`);
     await expect(page.locator("#reviews")).toBeInViewport();
-    const { open, other } = await versionPair(page, bag);
-    await expectPoints(page, bag, open);
-    expect(await page.locator(".bag-refs .refs a:visible").count()).toBeGreaterThan(0);
-    await shownVersion(page, open);
-    await page.getByRole("radio", { name: versionLabel(other), exact: true }).check();
-    await shownVersion(page, other);
-    await expectPoints(page, bag, other);
+    for (const build of reviewed.builds) {
+      await choose(page, build);
+      await expectPoints(page, reviewed, build);
+      expect(await page.locator(".bag-refs .refs a:visible").count()).toBeGreaterThan(0);
+    }
+    await expectSwitch(page);
+    const drawn = exportedModels().find(
+      (model) => model.category === "backpack" && approvedViews(model.slug).length === 4,
+    );
+    if (!drawn) throw new Error("No backpack has four approved drawings");
+    await page.goto(`/bags/${drawn.slug}`);
     if (oneColumn(page)) await page.getByRole("checkbox", { name: "Back & ¾ views" }).check();
     await expect(page.locator(".v-bi img").first()).toBeVisible();
     await expect(page.locator(".v-fs")).toBeVisible({ visible: !oneColumn(page) });

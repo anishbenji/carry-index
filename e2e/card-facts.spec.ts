@@ -64,31 +64,25 @@ test("the pitch appears once and keeps its printed figures when units change", a
 type Model = ReturnType<typeof exportedModels>[number];
 const straight = (text: string) => text.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').trim();
 
-/** The maker's statements that only some versions carry. */
-const ownLines = (builds: Model["builds"], lines: Model["makerSays"]) =>
-  lines.filter((line) => !builds.every(({ slug }) => line.appliesTo.includes(slug)));
-
-/** The statements a card shows, without their source links. */
-const statements = async (card: Locator) =>
-  (
-    await card.locator(".maker-says li:visible").evaluateAll((items) =>
-      items.map((item) => {
-        const copy = item.cloneNode(true) as Element;
-        copy.querySelector(".sup")?.remove();
-        return copy.textContent ?? "";
-      }),
-    )
-  ).map(straight);
-
-/** Switches a card through every version and back to the first, and checks each shows its own statements only. */
-async function expectStatements(card: Locator, { builds, makerSays }: Model) {
+/** Switches a card through every version and back to the first: each shows exactly its own statements and sources. */
+async function expectStatements(card: Locator, { builds, makerSays }: Model, sources: boolean) {
   for (const build of [...builds, ...builds.slice(0, 1)]) {
     await card.getByRole("radio", { name: build.shortName ?? build.name, exact: true }).check();
-    const own = makerSays.filter((line) => line.appliesTo.includes(build.slug)).map((line) => straight(line.text));
-    // A boolean, so a failure in public CI logs never prints rendered catalogue text.
-    expect((await statements(card)).sort().join("\n") === own.sort().join("\n"), `${build.slug}'s statements`).toBe(
-      true,
+    const shown = await card.locator(".maker-says li:visible").evaluateAll((items) =>
+      items.map((item) => {
+        const links = Array.from(item.querySelectorAll("a.ext"), (link) => link.getAttribute("href") ?? "");
+        const copy = item.cloneNode(true) as Element;
+        copy.querySelector(".sup")?.remove();
+        return { text: copy.textContent ?? "", links };
+      }),
     );
+    const own = makerSays
+      .filter((line) => line.appliesTo.includes(build.slug))
+      .map((line) => ({ text: line.text, links: sources ? line.sources.map((source) => source.url) : [] }));
+    const whole = (lines: typeof shown) =>
+      JSON.stringify(lines.map(({ text, links }) => JSON.stringify([straight(text), links.sort()])).sort());
+    // A boolean, so a failure in public CI logs never prints rendered catalogue text.
+    expect(whole(shown) === whole(own), `${build.slug}'s statements${sources ? " and sources" : ""}`).toBe(true);
   }
 }
 
@@ -97,11 +91,10 @@ for (const javaScriptEnabled of [true, false]) {
     test.use({ javaScriptEnabled });
 
     test("a card shows only the selected version’s statements and sources", async ({ page }) => {
-      const bag = exportedListing().find(
-        ({ builds, makerSays }) =>
-          makerSays.some((line) => builds.every(({ slug }) => line.appliesTo.includes(slug))) &&
-          new Set(ownLines(builds, makerSays).map((line) => line.appliesTo.join())).size > 1,
-      );
+      const bag = exportedListing().find(({ builds, makerSays }) => {
+        const own = makerSays.filter((line) => !builds.every(({ slug }) => line.appliesTo.includes(slug)));
+        return own.length < makerSays.length && new Set(own.map((line) => line.appliesTo.join())).size > 1;
+      });
       const full = exportedModels().find((model) => model.slug === bag?.slug);
       if (!bag || !full) throw new Error("No listed bag has a shared maker statement and two on different versions");
       const card = page.locator(`#bag-${bag.slug}`);
@@ -109,22 +102,9 @@ for (const javaScriptEnabled of [true, false]) {
         await page.goto(path);
         if ((await card.count()) > 0) break;
       }
-      await expectStatements(card, bag);
+      await expectStatements(card, bag, false);
       await page.goto(`/bags/${bag.slug}`);
-      const sheet = page.locator(".spec-sheet > .card");
-      await expectStatements(sheet, full);
-      const own = ownLines(full.builds, full.makerSays);
-      expect(own.length).toBeGreaterThan(1);
-      for (const line of own) {
-        const version = full.builds.find((build) => line.appliesTo.includes(build.slug));
-        if (!version) throw new Error(`${full.slug}: a statement on no version`);
-        await sheet.getByRole("radio", { name: version.shortName ?? version.name, exact: true }).check();
-        const at = (await statements(sheet)).indexOf(straight(line.text));
-        const links = sheet.locator(".maker-says li:visible").nth(at).locator("a.ext");
-        const hrefs = await links.evaluateAll((all) => all.map((link) => link.getAttribute("href")));
-        expect(hrefs.length).toBe(line.sources.length);
-        expect(new Set(hrefs)).toEqual(new Set(line.sources.map((source) => source.url)));
-      }
+      await expectStatements(page.locator(".spec-sheet > .card"), full, true);
     });
 
     test("Civic 26L hip belt has a visible cross and a spoken answer", async ({ page }) => {

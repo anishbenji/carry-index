@@ -173,16 +173,9 @@ test("every approved listing view loads in order on scroll and bag drawings load
   await expect.poll(() => fetched.has(src)).toBe(true);
 });
 
-test("a range breaks after its dash in a half-width spec cell at 320 px instead of spilling out", {
-  tag: "@phone-light",
-}, async ({ page }) => {
-  // Only a page with several versions ships the rule that lets a range break, so a real one lends the made-up bag its
-  // styles. The bag's two versions differ in grams per litre, so its spec sheet shows a range.
-  const host = exportedModels().find((model) => model.builds.length > 1);
-  const bag = CATALOGUE.models.find((model) => new Set(model.builds.map((b) => b.gramsPerLitre)).size > 1);
-  if (!host || !bag) throw new Error("No bag with several versions, or no made-up bag with a range");
-  await bagPageFixture(page, bag, host.slug);
-  await page.goto(`/bags/${bag.slug}`);
+/** Puts a long range in a page's first range cell at 320 px, and checks that it only fits by breaking. */
+async function expectRangeBreaks(page: Page, path: string) {
+  await page.goto(path);
   await page.setViewportSize({ width: 320, height: 900 });
   const spill = await page.evaluate(() => {
     const range = [...document.querySelectorAll<HTMLElement>(".specs dd .u-m")].find(
@@ -201,6 +194,31 @@ test("a range breaks after its dash in a half-width spec cell at 320 px instead 
   expect(spill).not.toBeNull();
   expect(spill?.wrapped).toBeLessThanOrEqual(0.5);
   expect(spill?.oneLine).toBeGreaterThan(0.5);
+}
+
+/** Every rule a page's inlined styles hold for ranges. */
+async function rangeRules(page: Page, path: string): Promise<string[]> {
+  const html = await (await page.request.get(path)).text();
+  const css = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((style) => style[1]).join("");
+  return css.match(/[^{}]*\.rng\b[^{}]*\{[^}]*\}/g) ?? [];
+}
+
+test("a range breaks after its dash in a half-width spec cell at 320 px instead of spilling out", {
+  tag: "@phone-light",
+}, async ({ page }) => {
+  // A bag whose versions differ in grams per litre shows their range on its page.
+  const ranged = ({ builds }: { builds: readonly { gramsPerLitre: number }[] }) =>
+    new Set(builds.map((build) => build.gramsPerLitre)).size > 1;
+  const real = exportedModels().filter(ranged);
+  const bag = CATALOGUE.models.find(ranged);
+  const host = real[0];
+  if (!host || !bag) throw new Error("No real or no made-up bag has a range");
+  await bagPageFixture(page, bag, host.slug);
+  await expectRangeBreaks(page, `/bags/${bag.slug}`);
+  await expectRangeBreaks(page, `/bags/${host.slug}`);
+  const rules = await rangeRules(page, `/bags/${host.slug}`);
+  expect(rules.join()).toContain("white-space:normal");
+  for (const { slug } of real) expect(await rangeRules(page, `/bags/${slug}`), `${slug}'s range rules`).toEqual(rules);
 });
 
 test("a card's spec grid has two columns on a phone and no empty cell at any width", { tag: "@once" }, async ({

@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { comparisonFixture } from "./comparison-fixture.ts";
-import { gotoReady } from "./ready.ts";
+import { gotoReady, paged } from "./ready.ts";
 
 const LISTING = "/backpacks/uhmwpe";
 
@@ -72,10 +72,9 @@ test("UHMWPE comparison marks follow the maker filter and return when it is clea
   await expect.poll(() => markedRows(page)).toEqual(wholeListing);
 });
 
-test("an empty comparison leaves Price out of the key in both units", { tag: "@once" }, async ({ page }) => {
-  // A real list split into pages keeps its table on a page of its own, without filters: the made-up list is short.
-  await comparisonFixture(page, "/backpacks");
-  await page.goto("/backpacks?volume=99-99");
+/** Filters a list's comparison down to nothing and back, and reads its key in both units. */
+async function expectEmptyKey(page: Page, path: string) {
+  await page.goto(`${path}?volume=99-99`);
   expect((await markedRows(page)).flat(2).length, "a filled comparison to empty").toBeGreaterThan(0);
   await page.locator('[data-units-set="metric"]').click();
   const key = page.locator("#table p.lede").first();
@@ -105,6 +104,24 @@ test("an empty comparison leaves Price out of the key in both units", { tag: "@o
   await expect(key).toContainText("L/lb", opts);
   await expect(key).toContainText("Price", opts);
   await expect(key).not.toContainText("g/L", opts);
+}
+
+test("an empty comparison leaves Price out of the key in both units", { tag: "@once" }, async ({ page }, info) => {
+  await comparisonFixture(page, "/backpacks");
+  await expectEmptyKey(page, "/backpacks");
+  // A list split into pages keeps its table on a page of its own, without filters.
+  await page.unrouteAll();
+  let live = 0;
+  for (const path of ["/backpacks", "/backpacks/uhmwpe"]) {
+    if (await paged(page.request, path)) continue;
+    live++;
+    await expectEmptyKey(page, path);
+  }
+  if (live === 0) {
+    const description = "every live list is split into pages, so only the made-up list was checked";
+    info.annotations.push({ type: "coverage", description });
+    console.log(`empty comparison: ${description}`);
+  }
 });
 
 test("filtering a tied gram weight updates its imperial note, suffix and range dash", { tag: "@light" }, async ({

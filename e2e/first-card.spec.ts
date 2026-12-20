@@ -1,18 +1,26 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { comparisonFixture, comparisonModels } from "./comparison-fixture.ts";
 import { approvedViews } from "./drawing-catalogue.ts";
 import { backpackCards, measureDrawingLoads } from "./drawing-scroll.ts";
 import { gotoReady, paged } from "./ready.ts";
+
+/** The addresses a card gives its approved drawings, all of which it must have. */
+function approvedSources(card: { id: string; views: string[] }): string[] {
+  return approvedViews(card.id.replace(/^bag-/, "")).map((file) => {
+    const src = card.views.find((view) => view.split("?")[0] === file);
+    if (!src) throw Error(`${card.id} lacks an approved drawing`);
+    return src;
+  });
+}
 
 async function drawingPair(page: Page, filter = false) {
   const [lead, ...rest] = await backpackCards(page);
   const later = rest.find((card) => !filter || card.litres !== lead?.litres);
   if (!lead || !later?.front) throw Error("Missing backpack drawings");
   // The first card's last two approved views: its back and ¾, unless the owner approved fewer views.
-  const [heldPath, lastPath] = approvedViews(lead.id.replace(/^bag-/, ""))
-    .slice(-2)
-    .map((file) => lead.views.find((src) => src.split("?")[0] === file));
-  if (!heldPath || !lastPath) throw Error("The first card lacks an approved drawing");
+  const [heldPath, lastPath] = approvedSources(lead).slice(-2);
+  if (!heldPath || !lastPath) throw Error("The first card has fewer than two approved drawings");
   return {
     first: `#${lead.id}`,
     heldPath,
@@ -56,6 +64,8 @@ for (const action of ["load", "error", "nearby", "jump", "filter", "sort", "fall
       const held = page.locator(`${first} .draw img[src="${heldPath}"]`);
       await expect(held).toBeVisible();
       await expect(held).toHaveJSProperty("fetchPriority", "high", { timeout: 1500 });
+      for (const image of await page.locator(`${first} .draw img`).all())
+        await expect(image).toHaveJSProperty("loading", "eager");
       await expect(images).toHaveCount(laterViews.length);
       const views = await images.evaluateAll((all) => all.map((img) => img.getAttribute("src")?.split("?")[0]));
       expect(new Set(views)).toEqual(new Set(laterViews));
@@ -100,7 +110,7 @@ for (const action of ["load", "error", "nearby", "jump", "filter", "sort", "fall
 test("a direct link to the last backpack bypasses a stalled first card", { tag: "@light" }, async ({ page }) => {
   const [first, ...later] = await backpackCards(page);
   const last = later.at(-1);
-  const held = first?.views.at(-1);
+  const held = first && approvedSources(first).at(-1);
   if (!held || !last) throw Error("Missing first or last backpack");
   await page.route(held, () => {});
   await gotoReady(page, `/backpacks#${last.id}`);
@@ -134,25 +144,39 @@ test.describe("without scripts", () => {
 test("a clipped perspective starts without a sideways swipe before the fallback", { tag: "@phone-light" }, async ({
   page,
 }) => {
-  // At 390 px a first card with a narrow front, side and back leaves a few pixels of its ¾ in the strip; at 320 px,
-  // the narrowest width the site supports, its last view starts past the strip's edge.
+  // A made-up first card whose four square views are wider than the strip, so its ¾ starts past the edge whichever bag
+  // the real list opens with. The tests above check that the real first card loads all its views at once.
+  const [lead, later] = comparisonModels();
+  if (!lead || !later) throw Error("Missing synthetic packs");
+  const drawingOf = (slug: string) => {
+    const view = (name: string) => ({ src: `/drawings/synthetic/${slug}-${name}.svg`, width: 1000, height: 1000 });
+    return { front: view("front"), side: view("side"), back: view("back"), iso: view("iso") };
+  };
+  const drawings = { [lead.slug]: drawingOf(lead.slug), [later.slug]: drawingOf(later.slug) };
   await page.setViewportSize({ width: 320, height: 900 });
-  const { first, next, lastPath } = await drawingPair(page);
-  const clipped = `${first} .draw img[src="${lastPath}"]`;
-  await page.route(lastPath, async (route) => {
-    await page.waitForFunction(
-      (selector) => document.querySelector<HTMLImageElement>(selector)?.loading === "eager",
-      clipped,
-    );
-    await route.continue();
+  await comparisonFixture(page, "/backpacks", [lead, later], drawings);
+  const card = page.locator("[data-facet-list] > .card").first();
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><path d="M0 0h1000v1000H0z"/></svg>';
+  await page.route("**/drawings/synthetic/**", async (route) => {
+    // The ¾ arrives only once the page has asked for it early: a strip never swiped would leave it lazy.
+    if (
+      route
+        .request()
+        .url()
+        .endsWith(drawings[lead.slug]?.iso.src ?? "")
+    )
+      await page.waitForFunction(
+        () => document.querySelector<HTMLImageElement>("[data-facet-list] > .card .view-iso img")?.loading === "eager",
+      );
+    await route.fulfill({ contentType: "image/svg+xml", body: svg });
   });
   await gotoReady(page, "/backpacks");
-  const iso = page.locator(clipped);
+  const iso = card.locator(".view-iso img");
   await expect(iso).not.toBeInViewport();
   await expect
     .poll(() => iso.evaluate((img) => (img as HTMLImageElement).naturalWidth), { timeout: 3000 })
     .toBeGreaterThan(0);
-  await expect(page.locator(next).first()).toBeVisible();
+  await expect(page.locator("[data-facet-list] > .card").nth(1).locator(".draw img").first()).toBeVisible();
 });
 
 test("the scroll check counts a hidden drawing whose reserved space is visible", { tag: "@once" }, async ({ page }) => {

@@ -1,6 +1,7 @@
 import { fileURLToPath } from "node:url";
 import type { Page } from "@playwright/test";
 import { loadRenderer } from "../apps/web/build/static-site.ts";
+import type { DrawingSet } from "../apps/web/src/drawings.ts";
 import { DRAWINGS } from "../apps/web/src/drawings.ts";
 import { CATALOGUE } from "../apps/web/test/fixtures.ts";
 
@@ -23,7 +24,7 @@ function pack(slug: string, brand: string, litres: number, grams: number, price:
   return { ...model, ...identity, builds: [build] };
 }
 
-function comparisonModels(): typeof CATALOGUE.models {
+export function comparisonModels(): typeof CATALOGUE.models {
   const trail = pack("trail", "Trail", 30, 520, 180, 1.15);
   trail.builds.push(...pack("trail-max", "Trail", 30, 800, 190, 1.76).builds);
   return [
@@ -37,9 +38,14 @@ function comparisonModels(): typeof CATALOGUE.models {
   ];
 }
 
-export async function comparisonFixture(page: Page, path: string, models = comparisonModels()) {
+export async function comparisonFixture(
+  page: Page,
+  path: string,
+  models = comparisonModels(),
+  drawings: Record<string, DrawingSet> = {},
+) {
   const { render } = await loadRenderer(fileURLToPath(new URL("../apps/web/", import.meta.url)));
-  const props = { models, drawings: {}, references: CATALOGUE.references };
+  const props = { models, drawings, references: CATALOGUE.references };
   const body = render({ kind: "backpacks", ...props, uhmwpe: path !== "/backpacks" });
   await page.route(`**${path}*`, async (route) => {
     const response = await route.fetch();
