@@ -191,7 +191,12 @@ const variantShape = z.object({
     .object({
       shell: z.array(idSchema),
       shell_as_written: z.string().min(1).optional(),
-      secondary: z.array(idSchema).min(1).max(10).optional(),
+      secondary: z
+        .array(idSchema)
+        .min(1)
+        .max(10)
+        .refine((ids) => new Set(ids).size === ids.length)
+        .optional(),
     })
     .optional(),
   opening: z.string().min(1).nullable().optional(),

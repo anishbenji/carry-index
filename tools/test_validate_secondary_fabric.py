@@ -35,6 +35,14 @@ class ValidatorSecondaryFabricTest(ValidatorCase):
         self.assert_refused(with_secondary(['sample-ripstop', 'sample-ripstop']),
                             'fabric/secondary: fails the "uniqueItems" rule')
 
+    def test_refuses_more_than_ten(self):
+        data = with_secondary([f'sample-ripstop-{n}' for n in range(11)])
+        for n in range(11):
+            data['materials'][f'sample-ripstop-{n}'] = RIPSTOP
+        self.assert_refused(data, 'fabric/secondary: fails the "maxItems" rule')
+        data['bag']['variants'][-1]['fabric']['secondary'].pop()
+        self.assert_accepted(data)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -787,6 +787,14 @@ describe("publicExportFrom: a model and its builds", () => {
     expect(publicCatalogueSchema.parse(catalogue)).toEqual(catalogue);
   });
 
+  it("refuses a second listed fabric named twice", () => {
+    const twice = MODEL.replace(
+      "    shell: [test-400a]\n",
+      "    shell: [test-400a]\n    secondary: [test-nylon, test-nylon]\n",
+    );
+    expect(() => exported(one(twice))).toThrow(/model-0\.yaml: variants\.0\.fabric\.secondary/);
+  });
+
   it("keeps the comparison build off the model's builds and the listing", () => {
     const { models, listing } = exported();
     const slugs = (list: typeof models) => list.flatMap((m) => m.builds.map((b) => b.slug));
