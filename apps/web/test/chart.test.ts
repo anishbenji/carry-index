@@ -5,6 +5,7 @@ import {
   CHART_NAMES,
   CHART_SIZE,
   captionBox,
+  captionTextBox,
   chartGeometry,
   chartLayout,
   chartName,
@@ -1001,8 +1002,9 @@ const PLOTS: readonly (readonly { x: number; y: number }[])[] = [
 ];
 
 describe("chartGeometry, round reference values in each unit (F-3)", () => {
-  it("gives metric eleven slots and imperial nine, the first on the first imperial line and the last on the last", () => {
-    // The lightest mark, 12 g/L, sits under both lists' lightest lines, so each unit adds one line below it.
+  it("gives the listed eleven metric and nine imperial slots, the first resting on the first imperial line", () => {
+    // The lightest mark, 12 g/L, sits under both lists' lightest lines, so each unit adds one line below it. The added
+    // 40 L/lb shares the 15 g/L slot and takes the imperial lines' end colour, 30 L/lb's.
     const g = chartGeometry([
       { x: 5, y: 60 },
       { x: 60, y: 3000 },
@@ -1011,7 +1013,11 @@ describe("chartGeometry, round reference values in each unit (F-3)", () => {
     expect(g.slots.map((s) => s.imperial?.rate)).toEqual([undefined, ...IMPERIAL_RATES, 40, undefined]);
     expect(g.slots[0]?.angle.imperial).toBe(g.slots[1]?.angle.imperial);
     expect(g.slots[11]?.angle.imperial).toBe(g.slots[10]?.angle.imperial);
-    expect(g.slots.map((s) => s.className)).toEqual([...METRIC_RATES, 15].map((rate) => `r${rate}`));
+    expect(g.slots.map((s) => s.className)).toEqual([
+      ...METRIC_RATES.slice(0, -1).map((rate) => `r${rate}`),
+      "r15 i20",
+      "r15",
+    ]);
   });
 });
 
@@ -1129,7 +1135,8 @@ describe("chartGeometry, lines past the listed ones", () => {
       for (let i = 1; i < gpl.length; i++)
         expect((gpl[i - 1] as number) - (gpl[i] as number)).toBeGreaterThanOrEqual(3);
     }
-    expect(g.slots.slice(0, 5).map((s) => s.className)).toEqual(["r65", "r65", "r65", "r65", "r65"]);
+    // Each unit's added lines take its own end colour: 65 g/L's in metric, 7 L/lb's (r60) in imperial.
+    expect(g.slots.slice(0, 6).map((s) => s.className)).toEqual(["r65", "r65", "r65", "r65 i60", "r65 i60", "r60"]);
     const dots = heavy.map((p) => ({ x: g.x(p.x) - 8, y: g.y(p.y) - 8, w: 16, h: 16 }));
     for (const unit of ["metric", "imperial"] as const) {
       for (const r of linesOf(g, unit)) {
@@ -1138,6 +1145,98 @@ describe("chartGeometry, lines past the listed ones", () => {
           const clear = box.x >= d.x + d.w || d.x >= box.x + box.w || box.y >= d.y + d.h || d.y >= box.y + box.h;
           expect(clear, r.label).toBe(true);
         }
+      }
+    }
+  });
+});
+
+describe("chartGeometry, lines past the listed ones: limits, clipping, colour and captions", () => {
+  it("adds at most eight lines past each end, however dense or light a mark", () => {
+    for (const marks of [[{ x: 0.000001, y: 1000 }], [{ x: 20, y: 1 }], [{ x: 20, y: 10_000 }]]) {
+      for (const preset of ["standard", "compact"] as const) {
+        const g = chartGeometry(marks, undefined, preset);
+        const listed = preset === "compact" ? 7 : METRIC_RATES.length;
+        expect(g.slots.length).toBeLessThanOrEqual(listed + 2 * 8);
+      }
+    }
+  });
+
+  it("skips a mark with no finite density instead of extending without end", () => {
+    const g = chartGeometry([
+      { x: 0, y: 500 },
+      { x: 25, y: 1000 },
+    ]);
+    expect(linesOf(g, "metric").map((r) => r.rate)).toEqual([...METRIC_RATES]);
+  });
+
+  it("grows the plot so a lone bag's line past it in each unit is drawn", () => {
+    // 1,500 g at 16 L is 93.75 g/L: 95 g/L and 4 L/lb (113.4 g/L) sit past it.
+    const g = chartGeometry([{ x: 16, y: 1500 }]);
+    for (const unit of ["metric", "imperial"] as const)
+      expect(Math.max(...linesOf(g, unit).map((r) => r.gramsPerLitre))).toBeGreaterThan(93.75);
+    expect(linesOf(g, "imperial").map((r) => r.rate)).toContain(4);
+    // And under a lone light bag.
+    const light = chartGeometry([{ x: 30, y: 300 }]);
+    for (const unit of ["metric", "imperial"] as const)
+      expect(Math.min(...linesOf(light, unit).map((r) => r.gramsPerLitre))).toBeLessThan(10);
+  });
+
+  it("gives compact charts' added lines their own unit's end colours", () => {
+    const g = chartGeometry(
+      [
+        { x: 2, y: 330 },
+        { x: 6, y: 300 },
+      ],
+      undefined,
+      "compact",
+    );
+    const byRate = (unit: "metric" | "imperial", rate: number) =>
+      g.slots.find((s) => s[unit]?.rate === rate)?.className;
+    expect(byRate("metric", 170)).toBe("r65");
+    expect(byRate("metric", 60)).toBe("r35");
+    expect(byRate("imperial", 2)?.split(" ").at(-1)).toMatch(/^(r|i)60$/);
+    expect(byRate("imperial", 10)?.split(" ").at(-1)).toBe("i40");
+  });
+
+  it("keeps each caption off its unit's other lines and captions, as on the slings chart", () => {
+    // The slings and crossbodies as listed on 21 Dec 2026: 140 g/L's caption past its end lay across the 130 g/L line.
+    const slings = [
+      { x: 2, y: 275 },
+      { x: 4.5, y: 550 },
+      { x: 4.5, y: 570 },
+      { x: 4.5, y: 590 },
+      { x: 6, y: 458 },
+      { x: 6, y: 503 },
+      { x: 6, y: 481 },
+      { x: 4, y: 360 },
+      { x: 2.5, y: 227 },
+      { x: 6, y: 460 },
+      { x: 6, y: 488 },
+      { x: 3, y: 280 },
+      { x: 3, y: 350 },
+    ];
+    for (const [marks, preset] of [
+      [slings, "compact"],
+      [
+        [
+          { x: 26, y: 1900 },
+          { x: 22, y: 372 },
+          { x: 31, y: 1940 },
+        ],
+        "standard",
+      ],
+    ] as const) {
+      const g = chartGeometry(marks, undefined, preset);
+      for (const unit of ["metric", "imperial"] as const) {
+        const lines = linesOf(g, unit);
+        lines.forEach((line, i) => {
+          const box = captionTextBox(line);
+          for (const other of lines.slice(i + 1)) {
+            expect(segmentHits(other, box, 0), `${other.label} across ${line.label}`).toBe(false);
+            expect(hit(box, captionTextBox(other)), `${line.label} and ${other.label}`).toBe(false);
+          }
+          for (const other of lines.slice(0, i)) expect(segmentHits(other, box, 0), `${other.label}`).toBe(false);
+        });
       }
     }
   });

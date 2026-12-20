@@ -61,6 +61,16 @@
 .chart .r15 {
   --y: var(--r15, rgb(27, 131, 120));
 }
+/* An imperial line past the listed ones takes the colour at that end of the imperial lines (`Slot.className`). */
+:root[data-units="imperial"] .chart .i60 {
+  --y: var(--r60, rgb(178, 58, 40));
+}
+:root[data-units="imperial"] .chart .i40 {
+  --y: var(--r40, rgb(164, 142, 59));
+}
+:root[data-units="imperial"] .chart .i20 {
+  --y: var(--r20, rgb(46, 138, 112));
+}
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --ro: 0.8;

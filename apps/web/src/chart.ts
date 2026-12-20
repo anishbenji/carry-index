@@ -64,7 +64,13 @@ const Y_STEP = 200;
  * more line at a time until a line sits beyond its densest mark and one beyond its lightest, so a heavier or lighter
  * bag gets its line without a list to edit. Metric continues in the list's own step. Imperial goes one litre per pound
  * denser at a time, and lighter to the next multiple of ten litres per pound at least 3 g/L lighter.
+ *
+ * At most `MAX_ADDED` lines are added past each end, and imperial stops at 1 L/lb (454 g/L). A mark past those
+ * (eight steps past 65 g/L is 105 g/L on a backpack chart, 210 g/L on a compact one) gets no line beyond it: the
+ * schema refuses zero or negative weights and volumes but not a bag far denser than any made.
  */
+const MAX_ADDED = 8;
+
 interface Ladder {
   rates: readonly number[];
   gramsPerLitre: (rate: number) => number;
@@ -93,12 +99,26 @@ const imperialLadder = (rates: readonly number[]): Ladder => ({
 function ladderFor({ rates, gramsPerLitre, denser, lighter }: Ladder, densest: number, lightest: number) {
   const past = (from: number, next: (rate: number) => number | null, beyond: (rate: number) => boolean) => {
     const out: number[] = [];
-    for (let rate = next(from); rate !== null && !beyond(out.at(-1) ?? from); rate = next(rate)) out.push(rate);
+    for (
+      let rate = next(from);
+      rate !== null && out.length < MAX_ADDED && !beyond(out.at(-1) ?? from);
+      rate = next(rate)
+    )
+      out.push(rate);
     return out;
   };
   const above = past(rates[0] as number, denser, (rate) => gramsPerLitre(rate) > densest).reverse();
   const below = past(rates[rates.length - 1] as number, lighter, (rate) => gramsPerLitre(rate) < lightest);
-  return { rates: [...above, ...rates, ...below], above: above.length };
+  const all = [...above, ...rates, ...below];
+  // The lines just past the densest and the lightest mark, where the ladder reaches them.
+  const over = all.filter((rate) => gramsPerLitre(rate) > densest).at(-1);
+  const under = all.find((rate) => gramsPerLitre(rate) < lightest);
+  return {
+    rates: all,
+    above: above.length,
+    listed: rates.length,
+    bounds: [over, under].map((rate) => (rate === undefined ? undefined : gramsPerLitre(rate))),
+  };
 }
 
 export interface Point {
@@ -139,8 +159,12 @@ export interface RayLine {
  */
 export interface Slot {
   index: number;
-  /** The slot’s colour class in both units. Compact charts reuse the colour ramp by position. */
-  className: `r${number}`;
+  /**
+   * The slot’s colour class, `r<n>`, and `i<n>` where its imperial line takes another colour. A listed line keeps its
+   * slot's colour; a line past the listed ones takes the colour at that end of its own unit's lines. Compact charts
+   * reuse the colour ramp by position.
+   */
+  className: `r${number}` | `r${number} i${number}`;
   metric: RayLine | null;
   imperial: RayLine | null;
   /** Screen angles in degrees, clockwise from the x axis (so negative is up), about `origin`. */
@@ -202,7 +226,8 @@ export function chartGeometry(
   const compact = preset === "compact";
   const xStep = compact ? 1 : X_STEP;
   const yStep = compact ? 100 : Y_STEP;
-  const densities = points.map((p) => p.y / p.x);
+  // Only finite, positive densities steer the lines; with none, the listed lines stand alone.
+  const densities = points.map((p) => p.y / p.x).filter((d) => Number.isFinite(d) && d > 0);
   const [densest, lightest] = [Math.max(...densities), Math.min(...densities)];
   const metric = ladderFor(
     metricLadder(compact ? [130, 120, 110, 100, 90, 80, 70] : METRIC_RATES, compact ? 10 : 5),
@@ -220,6 +245,13 @@ export function chartGeometry(
     yStep,
     50,
   );
+  // Each unit's lines past the densest and the lightest mark must cross the plot. Where the marks' own gram range
+  // leaves one wholly outside, the range grows by whole steps until it crosses.
+  for (const [over, under] of [metric.bounds, imperial.bounds]) {
+    if (over !== undefined && over * dx[0] >= dy[1]) dy[1] = (Math.floor((over * dx[0]) / yStep) + 1) * yStep;
+    if (under !== undefined && under * dx[1] <= dy[0])
+      dy[0] = Math.max(0, (Math.ceil((under * dx[1]) / yStep) - 1) * yStep);
+  }
   const pxPerLitre = (width - left - right) / (dx[1] - dx[0]);
   const pxPerGram = (height - top - bottom) / (dy[1] - dy[0]);
   const x = (v: number) => round1(left + (v - dx[0]) * pxPerLitre);
@@ -236,14 +268,25 @@ export function chartGeometry(
   const dotBoxes = points.map((p) => dotBox(x(p.x), y(p.y), DOT_R.main));
   const angleOf = (gramsPerLitre: number) =>
     round2((-Math.atan((gramsPerLitre * pxPerGram) / pxPerLitre) * 180) / Math.PI);
-  const line = (rate: number, gramsPerLitre: number, label: string): RayLine | null => {
+  // A line's caption sits just past its top end, else before it in the top margin; a line leaving by the right edge
+  // has its caption just inside that edge. `placeCaptions` picks among them.
+  const line = (rate: number, gramsPerLitre: number, label: string): (RayLine & { spots: Spot[] }) | null => {
     // The line grams = gramsPerLitre * litres, clipped to the plot box.
     const x1 = Math.max(dx[0], dy[0] / gramsPerLitre);
     const x2 = Math.min(dx[1], dy[1] / gramsPerLitre);
     if (x1 >= x2) return null;
     const throughTop = x2 < dx[1];
     const end = { x: x(x2), y: y(gramsPerLitre * x2) };
-    const ray = (before: boolean): RayLine => ({
+    const spot = (before: boolean, shift = 0): Spot => ({
+      lx: throughTop ? round1(end.x + (before ? -3 - shift : 3)) : round1(width - right - 4),
+      ly: throughTop ? top + (before ? -5 : 11) : round1(end.y - 5),
+      anchor: throughTop && !before ? "start" : "end",
+    });
+    const inside = spot(false);
+    // In the top margin a caption may move up to 12 units further from its line's end to clear a neighbour's.
+    const margin = [0, 4, 8, 12].map((shift) => spot(true, shift));
+    const spots = !throughTop ? [inside] : end.x + 3 + label.length * CHAR_WIDTH > width ? margin : [inside, ...margin];
+    return {
       rate,
       gramsPerLitre,
       label,
@@ -251,22 +294,16 @@ export function chartGeometry(
       y1: y(gramsPerLitre * x1),
       x2: end.x,
       y2: throughTop ? top : end.y,
-      lx: throughTop ? round1(end.x + (before ? -3 : 3)) : round1(width - right - 4),
-      ly: throughTop ? top + (before ? -5 : 11) : round1(end.y - 5),
-      anchor: throughTop && !before ? "start" : "end",
-    });
-    // A top label with no room after the line's end, or that would cover a dot there, goes before it, in the top
-    // margin, clear of the line and of every dot.
-    const inside = ray(false);
-    const before =
-      throughTop &&
-      (end.x + 3 + label.length * CHAR_WIDTH > width || dotBoxes.some((dot) => hit(captionBox(inside), dot)));
-    return before ? ray(true) : inside;
+      ...(spots[0] as Spot),
+      spots,
+    };
   };
   // Slot `first + i` holds metric line i; the imperial lines keep their pairing with the listed metric ones.
   const imperialFrom = metric.above + IMPERIAL_FROM_SLOT - imperial.above;
   const first = Math.min(0, imperialFrom);
   const last = Math.max(metric.rates.length, imperialFrom + imperial.rates.length);
+  const ramp = (position: number, from: number, count: number) =>
+    METRIC_RATES[from + Math.min(Math.max(position, 0), count - 1)] as number;
   const slots = Array.from({ length: last - first }, (_, i) => i + first).flatMap((at, index): Slot[] => {
     const rate = metric.rates[at];
     const lpl = imperial.rates[at - imperialFrom];
@@ -277,18 +314,21 @@ export function chartGeometry(
     const i = lpl === undefined ? null : line(lpl, imperialAt, `${lpl}${NNBSP}L/lb`);
     // A slot with no line inside the plot in either unit is left out.
     if (m === null && i === null) return [];
-    // Lines past the listed ones take the colour at that end of the ramp. Compact charts reuse the ramp by position.
-    const colour = METRIC_RATES[Math.min(Math.max(at - metric.above, 0), METRIC_RATES.length - 1)] as number;
+    const colourM = ramp(at - metric.above, 0, metric.listed);
+    const colourI =
+      lpl === undefined ? colourM : ramp(at - imperialFrom - imperial.above, IMPERIAL_FROM_SLOT, imperial.listed);
+    const colour = rate === undefined ? colourI : colourM;
     return [
       {
         index,
-        className: `r${colour}`,
+        className: colourI === colour ? `r${colour}` : `r${colour} i${colourI}`,
         metric: m,
         imperial: i,
         angle: { metric: angleOf(metricAt), imperial: angleOf(imperialAt) },
       },
     ];
   });
+  for (const unit of ["metric", "imperial"] as const) placeCaptions(slots, unit, dotBoxes);
   return {
     height,
     domain: { x: dx, y: dy },
@@ -582,6 +622,15 @@ export const captionBox = (r: Pick<RayLine, "lx" | "ly" | "anchor">): Box => ({
   h: 19,
 });
 
+/**
+ * The room a density caption's text takes, for its clearance from lines and other captions: 11 units above its baseline
+ * to 3 below, as for names, and 2 units clear at each end.
+ */
+export const captionTextBox = (r: Pick<RayLine, "lx" | "ly" | "anchor" | "label">): Box => {
+  const w = r.label.length * CHAR_WIDTH + 4;
+  return { x: r.lx - (r.anchor === "end" ? w - 2 : 2), y: r.ly - 11, w, h: 14 };
+};
+
 /** The room a dot takes, with 2 units clear around it. */
 export const dotBox = (x: number, y: number, r: number): Box => ({
   x: x - r - 2,
@@ -592,6 +641,37 @@ export const dotBox = (x: number, y: number, r: number): Box => ({
 
 export const hit = (a: Box, b: Box): boolean =>
   a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+type Spot = Pick<RayLine, "lx" | "ly" | "anchor">;
+
+/**
+ * Each caption of one unit, lightest line first, takes its first place clear of every dot, the captions already placed
+ * and the unit's other lines. Where none is, it takes the first clear of dots and captions, then the first clear of
+ * dots, then its first.
+ */
+function placeCaptions(slots: Slot[], unit: "metric" | "imperial", dots: readonly Box[]): void {
+  const lines = slots.flatMap((slot) => (slot[unit] ? [slot[unit] as RayLine & { spots?: Spot[] }] : [])).reverse();
+  const placed: Box[] = [];
+  for (const line of lines) {
+    const spots = line.spots ?? [line];
+    const clear = (spot: Spot, rays: boolean) => {
+      const text = captionTextBox({ ...spot, label: line.label });
+      return (
+        !dots.some((dot) => hit(captionBox(spot), dot)) &&
+        !placed.some((other) => hit(text, other)) &&
+        (!rays || !lines.some((other) => other !== line && segmentHits(other, text, 0)))
+      );
+    };
+    const spot =
+      spots.find((s) => clear(s, true)) ??
+      spots.find((s) => clear(s, false)) ??
+      spots.find((s) => !dots.some((dot) => hit(captionBox(s), dot))) ??
+      (spots[0] as Spot);
+    Object.assign(line, { lx: spot.lx, ly: spot.ly, anchor: spot.anchor });
+    delete line.spots;
+    placed.push(captionTextBox({ ...spot, label: line.label }));
+  }
+}
 
 /** Half the leader's 1-unit stroke (listing.css), so a name clears the painted line, not just its centre. */
 const LEADER_CLEARANCE = 0.5;
