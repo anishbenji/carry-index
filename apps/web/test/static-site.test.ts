@@ -384,10 +384,14 @@ it("keeps full chart names on the published sling and UHMWPE listings", () => {
   expect(overlappingPairs(slings, "compact")).toEqual([
     "aer-day-sling-4-max / rework-toshi-sling-6l-v2",
     "aer-day-sling-4-max / rework-toshi-sling-6l-v2",
+    "fyro-citta-sling-3l / tomtoc-explorer-t21-s",
   ]);
   expect(overlappingPairs(slingsOnly)).toEqual([
     "aer-day-sling-4-max / rework-toshi-sling-6l-v2",
     "aer-day-sling-4-max / rework-toshi-sling-6l-v2",
+    "aer-day-sling-4-max / rework-toshi-sling-6l-v2",
+    "aer-day-sling-4-max / rework-toshi-sling-6l-v2",
+    "fyro-citta-sling-3l / tomtoc-explorer-t21-s",
   ]);
   expectMarksApart(uhmwpe);
 });
