@@ -66,6 +66,12 @@ class ValidatorVersionsTest(ValidatorCase):
                     del data['bag']['variants'][end]['made_in']
                     self.assert_accepted(data)
 
+    def test_accepts_a_missing_and_a_null_country_beside_known_ones(self):
+        data = catalogue(6)
+        del data['bag']['variants'][0]['made_in']
+        data['bag']['variants'][1]['made_in'] = None
+        self.assert_accepted(data)
+
     def test_accepts_missing_and_null_when_all_countries_are_unknown(self):
         for count in COUNTS:
             with self.subTest(count=count):

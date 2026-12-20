@@ -22,6 +22,8 @@ PHOTO = {
     'trim': {'left': 0, 'right': 0},
     'sha256': {'avif': 'a1b2c3d4' * 8, 'webp': '0f9e8d7c' * 8, 'avif_large': 'c' * 64, 'webp_large': 'd' * 64},
 }
+OWN = {**{key: value for key, value in PHOTO.items() if key != 'source_page'},
+       'file': 'carry-journal/sample', 'credit_text': 'Carry Journal'}
 GRANTED = {'sample-maker': 'granted'}
 
 
@@ -30,7 +32,8 @@ def with_photo(photo, permissions, comparison=False):
     for maker, status in permissions.items():
         brand = data['brands'].setdefault(maker, {'name': 'Another Maker', 'site': 'https://example.com/another'})
         brand['image_permission'] = {'status': status}
-    data['bag']['model']['photos'] = [photo]
+    # The photo under test comes second, so a rule that looked only at the first one would fail these tests.
+    data['bag']['model']['photos'] = [{**OWN, 'file': 'carry-journal/first'}, photo]
     return data
 
 
@@ -41,25 +44,23 @@ class ValidatorPhotosTest(ValidatorCase):
                 self.assert_accepted(catalogue(comparison=comparison))
 
     def test_own_photos(self):
-        own = {**PHOTO, 'file': 'carry-journal/sample', 'credit_text': 'Carry Journal'}
-        del own['source_page']
         permissions = {'sample-maker': 'refused'}
         for patch in ({}, {'edits': 'Cropped', 'credit_text': 'Carry Journal, edited'}):
             with self.subTest(patch):
-                self.assert_accepted(with_photo({**own, **patch}, permissions))
+                self.assert_accepted(with_photo({**OWN, **patch}, permissions))
         # The schema forbids both links on the owner's photos and reports that on the photo, with no rule name.
-        forbidden = 'schema: model/photos/0: fails the "None" rule'
+        forbidden = 'schema: model/photos/1: fails the "None" rule'
         for key in ('source_page', 'credit_url'):
-            link = f'schema: model/photos/0/{key}: fails the'
+            link = f'schema: model/photos/1/{key}: fails the'
             for url, texts in ((None, [f'{link} "type" rule']), ('', [f'{link} "pattern" rule']),
                                ('https://example.org/photo', [])):
                 with self.subTest(key, url=url):
-                    self.assert_refused(with_photo({**own, key: url}, permissions), forbidden, *texts)
+                    self.assert_refused(with_photo({**OWN, key: url}, permissions), forbidden, *texts)
         for patch in ({'credit_text': 'Example Maker'}, {'credit_text': 'Carry Journal, edited'}, {'edits': 'Cropped'}):
             with self.subTest(patch):
-                self.assert_refused(with_photo({**own, **patch}, permissions),
-                                    'schema: model/photos/0/credit_text: fails the "const" rule')
-        self.assert_refused(with_photo({**own, 'versions': ['other']}, permissions), 'versions must belong to this bag')
+                self.assert_refused(with_photo({**OWN, **patch}, permissions),
+                                    'schema: model/photos/1/credit_text: fails the "const" rule')
+        self.assert_refused(with_photo({**OWN, 'versions': ['other']}, permissions), 'versions must belong to this bag')
 
     def test_reserved_brand_id(self):
         data = catalogue()
@@ -142,7 +143,7 @@ class ValidatorPhotosTest(ValidatorCase):
         }
         for name, (photo, text) in cases.items():
             with self.subTest(name):
-                self.assert_refused(with_photo(photo, GRANTED), f'sample-pack.yaml: schema: model/photos/0{text}')
+                self.assert_refused(with_photo(photo, GRANTED), f'sample-pack.yaml: schema: model/photos/1{text}')
 
 
 if __name__ == '__main__':
