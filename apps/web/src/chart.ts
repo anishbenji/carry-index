@@ -865,9 +865,10 @@ function atHeight(
   // Each model's lightest build gets the full dot; its other builds a smaller, lighter one, one per point (v29).
   // Dots and range bars carry the model's build class (`c-<class>`), which the stylesheet colours.
   const marks = models.flatMap((model) => {
-    const versions = modelSummary(model).versions;
-    const [first, ...other] = versions;
-    return modelDots(point(first), other.map(point), g).map((dot) => {
+    const { versions, weight } = modelSummary(model);
+    const lightest = weight[0].versions[0];
+    const other = versions.filter((version) => version !== lightest);
+    return modelDots(point(lightest), other.map(point), g).map((dot) => {
       const here = versions.filter((b) => g.x(b.capacityLitres) === dot.x && g.y(b.weightGrams) === dot.y);
       const v = here.map((b) => b.slug).join(" ");
       const mm = here.find((b) => b.dimensionsMm)?.dimensionsMm;
