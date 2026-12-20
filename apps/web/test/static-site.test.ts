@@ -1760,12 +1760,9 @@ describe("staticSite", () => {
           }
           // The markup holds each part once, so no copy or stray part hides behind the version switch.
           const inMarkup = (sel: string) => card.querySelectorAll(`.pc.${kind}${sel}`).length;
-          expect([inMarkup(""), inMarkup(" li"), inMarkup(" p.rest"), inMarkup(" p.rest a")], model.slug).toEqual([
-            points.size > 0 ? 1 : 0,
-            points.size,
-            links.size,
-            links.size,
-          ]);
+          expect([inMarkup(""), inMarkup(" li")], model.slug).toEqual([points.size > 0 ? 1 : 0, points.size]);
+          const anchors = [...card.querySelectorAll(`.pc.${kind} p.rest`)].map((p) => p.querySelectorAll("a").length);
+          expect(anchors, `${model.slug} ${kind} links in each "more" line`).toEqual(Array(links.size).fill(1));
         }
       }
     } finally {
