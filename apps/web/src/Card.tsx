@@ -18,7 +18,7 @@ import {
 } from "./drawing-scale.ts";
 import type { Drawing, DrawingSet } from "./drawings.ts";
 import { BODY_CENTRES, bodyFoot, DRAWINGS, dropPercent, shiftClass } from "./drawings.ts";
-import { fabricGrade, formatFabric, formatGrams, shownFabrics } from "./format.ts";
+import { fabricGrade, formatFabric, formatGrams, shownBase, shownFabrics } from "./format.ts";
 import {
   CLASS_NAMES,
   cardKeys,
@@ -780,6 +780,7 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
   const facts = specFacts(b);
   const styles = shownFabrics(b);
   const grades = props.bag && styles.length === 0 ? [formatFabric(b.fabric)] : styles;
+  const base = props.bag ? shownBase(b) : undefined;
   return (
     <dl class="specs">
       <div>
@@ -901,6 +902,17 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
                 </>
               )}
             </For>
+            <Show when={base}>
+              {(style) => (
+                <>
+                  {" · "}
+                  <Show when={fabricNotePath(style())} fallback={style()}>
+                    {(href) => <a href={href()}>{style()}</a>}
+                  </Show>
+                  {" base"}
+                </>
+              )}
+            </Show>
           </dd>
         </div>
       </Show>

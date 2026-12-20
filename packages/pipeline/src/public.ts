@@ -197,6 +197,7 @@ const variantShape = z.object({
         .max(10)
         .refine((ids) => new Set(ids).size === ids.length)
         .optional(),
+      base_material: idSchema.optional(),
     })
     .optional(),
   opening: z.string().min(1).nullable().optional(),
@@ -1047,6 +1048,7 @@ function buildOf(
     ),
     shellFabrics: (variant.fabric?.shell ?? []).map(listed),
     ...(variant.fabric?.secondary && { secondaryFabrics: variant.fabric.secondary.map(listed) }),
+    ...(variant.fabric?.base_material && { baseFabric: listed(variant.fabric.base_material) }),
     opening: opens ? ctx.text(variant.opening ?? undefined, file.path, `variants[${variant.id}].opening`) : null,
     laptopInches: laptop ? (variant.laptop?.max_in ?? null) : null,
     madeIn:

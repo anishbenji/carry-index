@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { cardHrefs, largestView } from "../src/Card.tsx";
 import { CHART_SIZE } from "../src/chart.ts";
-import { versionTokens } from "../src/directory.ts";
+import { filterModels, versionTokens } from "../src/directory.ts";
 import { HomePage, LearnPage } from "../src/HomePage.tsx";
 import { bagReferences, externalHref } from "../src/listing-view.ts";
 import { BagPage, NotFoundPage, navCurrent, SiteLayout } from "../src/pages.tsx";
@@ -1025,6 +1025,54 @@ describe("BagPage", () => {
       expect(versionTokens(heavy)).toEqual(versionTokens({ ...heavy, secondaryFabrics: undefined }));
     } finally {
       done();
+    }
+  });
+
+  it("names a base fabric last, labelled base and linked to its note, on the bag page only, and filters on the shell alone", () => {
+    const model = CATALOGUE.models[0];
+    if (!model) throw new Error("fixture has no model");
+    const withBase = {
+      ...model,
+      builds: model.builds.map((b) =>
+        b.slug === "example-pack-30l-heavy"
+          ? {
+              ...b,
+              secondaryFabrics: [{ style: "Example Ripstop", family: "Nylon" }],
+              baseFabric: { style: "ULTRA 200X", family: "ULTRA X" },
+            }
+          : { ...b, baseFabric: b.shellFabrics[0] },
+      ),
+    };
+    const bag = mount(() => <BagPage model={withBase} drawing={undefined} {...FROM_CATALOGUE} />);
+    const listing = mount(() => <BackpacksPage models={[withBase]} references={CATALOGUE.references} drawings={{}} />);
+    try {
+      expect(specValues(bag.root, "Fabric")).toEqual(["ULTRA 200X", "ULTRA 400X · Example Ripstop · ULTRA 200X base"]);
+      expect(
+        [...(specCells(bag.root, "Fabric")[1]?.querySelectorAll("a") ?? [])].map((a) => [
+          a.getAttribute("href"),
+          text(a),
+        ]),
+      ).toEqual([
+        ["/fabrics/ultra", "ULTRA 400X"],
+        ["/fabrics/ultra", "ULTRA 200X"],
+      ]);
+      expect([...bag.root.querySelectorAll("tbody tr")].map((tr) => [...tr.children].map(text)[3])).toEqual([
+        "ULTRA 200X",
+        "ULTRA 400X · Example Ripstop · ULTRA 200X base",
+      ]);
+      expect(specValues(listing.root, "Fabric")).toEqual(["ULTRA 200X", "ULTRA 400X · Example Ripstop"]);
+      const nylonBase = {
+        ...model,
+        builds: model.builds.map((b) => ({ ...b, baseFabric: { style: "Nylon", family: "nylon" } })),
+      };
+      const shown = (models: PublicModel[]) => models.flatMap((m) => m.builds.map((b) => b.slug));
+      for (const query of ["?fabric=nylon", "?fabric=ultra", "?fabric=uhmwpe"])
+        expect(shown(filterModels([nylonBase], query)), query).toEqual(shown(filterModels([model], query)));
+      for (const b of nylonBase.builds)
+        expect(versionTokens(b)).toEqual(versionTokens({ ...b, baseFabric: undefined }));
+    } finally {
+      bag.done();
+      listing.done();
     }
   });
 

@@ -50,6 +50,7 @@ const build = {
   fabricAsNamed: "TEST 400A",
   shellFabrics: [{ style: "TEST 400A", family: "TEST A" }],
   secondaryFabrics: [{ style: "TEST 70N", family: "TEST N" }],
+  baseFabric: { style: "TEST 840E", family: "TEST E" },
   opening: "Front-loading",
   laptopInches: 15.5,
   madeIn: { country: "Testland", source, checked: "2026-11-17" },
