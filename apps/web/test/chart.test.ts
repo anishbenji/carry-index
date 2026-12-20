@@ -951,6 +951,36 @@ describe("placeNames", () => {
     expect(a.y + a.h <= b.y || b.y + b.h <= a.y).toBe(true);
   });
 
+  it("gives a name placed away from its mark a leader that starts at the mark", () => {
+    // Two bags at one volume drawn over each other with lighter builds above, and a third bag down to the left, as
+    // on a slings chart. The lower bag's name sits up and to the left, clear of the upper bag's dot.
+    const lower = { x: 393.7, y: 182.9, r: 6 };
+    const upper = { x: 393.7, y: 181.6, r: 6 };
+    const third = { x: 283.1, y: 216.6, r: 6 };
+    const named = [
+      { model: "day", text: "Bay Sling 4 Max", dot: lower },
+      { model: "every", text: "Sample Sling 4L X", dot: third },
+      { model: "city", text: "Town Sling 6L V2", dot: upper },
+    ];
+    const lighter = [
+      { x: 393.7, y: 167.5, r: 3.2 },
+      { x: 393.7, y: 152.6, r: 3.2 },
+      { x: 393.7, y: 162.7, r: 3.2 },
+    ];
+    const labels = placeNames(named, [...named.map((n) => n.dot), ...lighter], [], geometry);
+    if (!labels) throw new Error("expected the names placed");
+    for (const [i, { box, leader }] of labels.entries()) {
+      const { dot } = named[i] as (typeof named)[number];
+      const gap = Math.hypot(
+        Math.max(box.x - dot.x, dot.x - box.x - box.w, 0),
+        Math.max(box.y - dot.y, dot.y - box.y - box.h, 0),
+      );
+      if (gap <= 16) continue;
+      expect(leader, named[i]?.text).toBeTruthy();
+      if (leader) expect(Math.hypot(leader.x1 - dot.x, leader.y1 - dot.y), named[i]?.text).toBeLessThanOrEqual(8);
+    }
+  });
+
   it("reserves the same places for tied names in either listing order", () => {
     const tied = names.map((n) => ({ ...n, text: "Travel Pack", dot: left }));
     const forward = placeNames(tied, [left], [], geometry);

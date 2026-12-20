@@ -466,8 +466,11 @@ function markPositions(marks: readonly Mark[], [low, high]: readonly [number, nu
   return xs;
 }
 
-/** A leader's usual length, and the clear space it keeps from the dot's outline and from the label. */
-const LEADER = { length: 10, fromDot: 1, toLabel: 2, maxGap: 9 } as const;
+/**
+ * A leader's usual length, and the clear space it keeps from the dot's outline and from the label. A name farther than
+ * `far` from its dot needs a leader starting within `startWithin` of the dot's centre, or it reads as no dot's name.
+ */
+const LEADER = { length: 10, fromDot: 1, toLabel: 2, maxGap: 9, far: 16, startWithin: 8 } as const;
 
 export interface Segment {
   x1: number;
@@ -724,7 +727,17 @@ function placeAll(
               leader.y1 = round1(leader.y1 + (limit * dy) / len);
               if (blocked(leader)) continue;
             }
-            if (boxes.some((b) => segmentHits(leader, b)) || leaders.some((line) => leadersTouch(line, leader)))
+            // Moving the start off a blocked dot can take it too far out to read as this dot's line.
+            const astray =
+              Math.hypot(
+                Math.max(box.x - dot.x, dot.x - box.x - w, 0),
+                Math.max(box.y - dot.y, dot.y - box.y - box.h, 0),
+              ) > LEADER.far && Math.hypot(leader.x1 - dot.x, leader.y1 - dot.y) > LEADER.startWithin;
+            if (
+              astray ||
+              boxes.some((b) => segmentHits(leader, b)) ||
+              leaders.some((line) => leadersTouch(line, leader))
+            )
               continue;
           }
           boxes.push(box);
