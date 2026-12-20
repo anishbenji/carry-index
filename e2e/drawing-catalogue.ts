@@ -66,6 +66,15 @@ export function exportedListing(): readonly PublicModel[] {
   return cachedListing;
 }
 
+/** The file paths of a bag's approved front, side, back and ¾ drawings: the views every listing card shows. */
+export function approvedViews(slug: string): string[] {
+  const model = exportedModels().find((each) => each.slug === slug);
+  if (!model) throw new Error(`${slug}: not in the catalogue export`);
+  return ["front", "side", "back", "three-quarter"].flatMap((view) =>
+    model.drawings.filter((drawing) => drawing.view === view).map((drawing) => `/${drawing.file}`),
+  );
+}
+
 export function exportedDrawingSets() {
   const models = exportedModels();
   if (cachedSets === undefined) cachedSets = loadDrawings(REPO, [...models]).sets;

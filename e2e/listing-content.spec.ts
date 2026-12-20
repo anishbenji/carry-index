@@ -5,7 +5,7 @@ import { DRAWINGS, SCALED_VIEWS } from "../apps/web/src/drawings.ts";
 import { fabricGrid } from "../apps/web/src/fabric-grid.ts";
 import { CATALOGUE } from "../apps/web/test/fixtures.ts";
 import { bagPageFixture, comparisonFixture } from "./comparison-fixture.ts";
-import { exportedDrawingSets } from "./drawing-catalogue.ts";
+import { exportedDrawingSets, exportedModels } from "./drawing-catalogue.ts";
 import { cardPages, oneColumn, watch } from "./ready.ts";
 
 const LISTING = "/backpacks/uhmwpe";
@@ -173,28 +173,45 @@ test("every approved listing view loads in order on scroll and bag drawings load
   await expect.poll(() => fetched.has(src)).toBe(true);
 });
 
-test("a range breaks after its dash in a half-width spec cell at 320 px instead of spilling out", {
-  tag: "@phone-light",
-}, async ({ page }) => {
-  await page.goto("/bags/ctactical-ct21-lite");
+/** Puts a long range in a page's first range cell at 320 px, and checks that it stays inside: in half a row, by breaking. */
+async function expectRangeBreaks(page: Page, path: string) {
+  await page.goto(path);
   await page.setViewportSize({ width: 320, height: 900 });
   const spill = await page.evaluate(() => {
     const range = [...document.querySelectorAll<HTMLElement>(".specs dd .u-m")].find(
       (el) => el.getClientRects().length > 0 && el.textContent?.includes("\u2013"),
     );
     const cell = range?.closest<HTMLElement>(".specs > div");
-    if (!range || !cell || cell.getBoundingClientRect().width > 160) return null;
+    if (!range?.classList.contains("rng") || !cell) return null;
+    const half = cell.getBoundingClientRect().width <= 160;
     range.textContent = "12\u202f251\u201318\u202f831\u202fcu\u00a0in";
     const past = () =>
       range.getBoundingClientRect().right -
       (cell.getBoundingClientRect().right - Number.parseFloat(getComputedStyle(cell).paddingRight));
     const wrapped = past();
     range.style.whiteSpace = "nowrap";
-    return { wrapped, oneLine: past() };
+    return { half, wrapped, oneLine: past() };
   });
-  expect(spill).not.toBeNull();
+  expect(spill, `${path} marks its range`).not.toBeNull();
   expect(spill?.wrapped).toBeLessThanOrEqual(0.5);
-  expect(spill?.oneLine).toBeGreaterThan(0.5);
+  if (spill?.half) expect(spill.oneLine).toBeGreaterThan(0.5);
+  return spill?.half;
+}
+
+test("a range breaks after its dash in a half-width spec cell at 320 px instead of spilling out", {
+  tag: "@phone-light",
+}, async ({ page }) => {
+  // A bag whose versions differ in grams per litre shows their range on its page.
+  const ranged = ({ builds }: { builds: readonly { gramsPerLitre: number }[] }) =>
+    new Set(builds.map((build) => build.gramsPerLitre)).size > 1;
+  const real = exportedModels().filter(ranged);
+  const bag = CATALOGUE.models.find(ranged);
+  const host = real[0];
+  if (!host || !bag) throw new Error("No real or no made-up bag has a range");
+  await bagPageFixture(page, bag, host.slug);
+  expect(await expectRangeBreaks(page, `/bags/${bag.slug}`), "the made-up range is in a half-width cell").toBe(true);
+  // A real bag without dimensions can give its range a full row.
+  for (const { slug } of real) await expectRangeBreaks(page, `/bags/${slug}`);
 });
 
 test("a card's spec grid has two columns on a phone and no empty cell at any width", { tag: "@once" }, async ({

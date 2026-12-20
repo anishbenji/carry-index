@@ -1,0 +1,1 @@
+No change to the site. The data check's own tests for bag versions, version-specific pros and cons, and photos now use a small made-up catalogue, so adding or changing a real bag no longer affects them.
