@@ -1,3 +1,3 @@
 ### Changed
 
-- The Tortuga Superlite Daily shows the size Tortuga prints in centimetres, 45 x 27 x 17 cm, in place of centimetres converted from its inches.
+- The Tortuga Superlite Daily lists its printed size of 45 x 27 x 17 cm and 18 x 10.5 x 7 in.
