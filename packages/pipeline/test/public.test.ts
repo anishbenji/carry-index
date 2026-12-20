@@ -2128,7 +2128,18 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
       "ct21-lite-waxed-canvas",
     ],
   },
-  "ctactical/ctactical-ct21-plus": { versions: ["ct21-plus-ultra200x", "ct21-plus-ultra400x"] },
+  "ctactical/ctactical-ct21-plus": {
+    versions: [
+      "ct21-plus-cordura-nylon-1000d",
+      "ct21-plus-ecopak-eplx600-mcb",
+      "ct21-plus-robic-nylon-420d-ripstop",
+      "ct21-plus-rough-tex-nylon-1000d",
+      "ct21-plus-soft-stuff-nylon-1000d",
+      "ct21-plus-ultra200x",
+      "ct21-plus-ultra400x",
+      "ct21-plus-waxed-canvas",
+    ],
+  },
   "db-journey/db-weigh-lighter-hugger-30l": {
     versions: ["weigh-lighter-hugger-backpack-30l-weigh-darker"],
     comparison: "hugger-backpack-30l-oatmilk",
@@ -2175,14 +2186,27 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "tortuga/tortuga-superlite-backpack": { versions: ["superlite-backpack"] },
   "tortuga/tortuga-superlite-daily": { versions: ["superlite-daily"] },
   "ula-equipment/ula-cicada-22l": {
-    versions: ["ultra-cicada", "ultra-cicada-ewp", "ultra-muse-cicada-ewp"],
-    comparison: "x50-cicada",
+    versions: ["ultra-cicada", "ultra-cicada-ewp", "ultra-muse-cicada-ewp", "x50-cicada"],
   },
   "ula-equipment/ula-dragonfly-30l": {
-    versions: ["30l-dragonfly-pass-thru", "30l-patchless-ultra-dragonfly", "30l-ultra-dragonfly"],
+    versions: [
+      "30l-dragonfly-pass-thru",
+      "30l-patchless-robic-dragonfly",
+      "30l-patchless-ultra-dragonfly",
+      "30l-robic-dragonfly",
+      "30l-ultra-dragonfly",
+    ],
+    comparison: "30l-patchless-x-pac-dragonfly",
   },
   "ula-equipment/ula-dragonfly-36l": {
-    versions: ["36l-dragonfly-pass-thru", "36l-patchless-ultra-dragonfly", "36l-ultra-dragonfly"],
+    versions: [
+      "36l-dragonfly-pass-thru",
+      "36l-patchless-robic-dragonfly",
+      "36l-patchless-ultra-dragonfly",
+      "36l-robic-dragonfly",
+      "36l-ultra-dragonfly",
+      "36l-x-pac-dragonfly",
+    ],
   },
 };
 
