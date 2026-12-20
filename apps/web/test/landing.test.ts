@@ -3,6 +3,7 @@ import type { PublicModel } from "@cj/schema";
 import { describe, expect, it } from "vitest";
 import { landingLineup } from "../src/landing.ts";
 import { CATALOGUE } from "./fixtures.ts";
+import { PHOTO } from "./photo-fixture.ts";
 
 const sample = CATALOGUE.models[0];
 
@@ -56,6 +57,15 @@ describe("home line-up", () => {
     const approved = landingLineup(models, () => true);
     expect(approved.heading).toBe("The lightest backpacks by size, one per maker");
     expect(slugs(approved)).toEqual([["replacement"]]);
+  });
+
+  it("shows the version with photos, and drops the lightest claim when the bag has a lighter one", () => {
+    const [light, pictured] = [backpack("light", "Maker A", 600, 20), backpack("pictured", "Maker A", 800, 20)];
+    const versions = [{ slug: "pictured-version", name: "Pictured" }];
+    const bag = { ...light, builds: [...light.builds, ...pictured.builds], photos: [{ ...PHOTO, versions }] };
+    const result = landingLineup([bag, backpack("other", "Maker B", 750, 20)], () => true);
+    expect(result.groups[0]?.shown.map(({ build }) => build.weightGrams)).toEqual([750, 800]);
+    expect(result.heading).toBe("Light backpacks by size, one per maker");
   });
 
   it("separates every drawing's viewBox numbers, or Firefox ignores the size", () => {

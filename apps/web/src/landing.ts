@@ -50,7 +50,9 @@ export function landingLineup(models: readonly PublicModel[], hasDrawing: (pick:
     const ideal = pickMakers(candidates);
     // Until a pick has signed-off art, keep the lightest approved candidate available for its size.
     const shown = pickMakers(candidates.filter(hasDrawing));
-    if (ideal.some((pick, i) => shown[i] !== pick)) complete = false;
+    // A bag that opens on a heavier version, the one with photos, is placed by that weight.
+    const heavier = candidates.some(({ model, build }) => build.weightGrams > modelSummary(model).weight[0].value);
+    if (heavier || ideal.some((pick, i) => shown[i] !== pick)) complete = false;
     return shown.length ? [{ label, shown }] : [];
   });
   return {
