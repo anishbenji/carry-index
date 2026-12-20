@@ -878,14 +878,14 @@ describe("staticSite", () => {
           [".pc.for li", model.claims.for],
           [".pc.against li", model.claims.against],
         ] as const) {
-          const unseen = new Set<unknown>(card.querySelectorAll(sel));
+          const listed = new Set<(typeof lines)[number]>();
           for (const build of model.builds) {
             const ctx = `${model.slug}/${build.slug} listing ${sel}`;
             const expected = lines.filter((line) => line.appliesTo?.includes(build.slug) ?? true).slice(0, 3);
             const items = shownFor(card, build.slug, sel);
             expect(items, ctx).toHaveLength(expected.length);
             for (const [i, line] of expected.entries()) {
-              unseen.delete(items[i]);
+              listed.add(line);
               const rendered = normText(items[i]?.textContent ?? "");
               const versions = [...new Set(line.sources.map((s) => s.version).filter((v): v is string => v !== null))];
               const allTagged = line.sources.length > 0 && line.sources.every((s) => s.version !== null);
@@ -893,7 +893,7 @@ describe("staticSite", () => {
               expect(rendered, `${ctx}[${i}]`).toBe(expectedText);
             }
           }
-          expect(unseen.size, `${model.slug} listing ${sel} no version shows`).toBe(0);
+          expect(card.querySelectorAll(sel), `${model.slug} listing ${sel} in the markup`).toHaveLength(listed.size);
         }
       }
     } finally {
@@ -1729,33 +1729,43 @@ describe("staticSite", () => {
     const { sources, generate } = await started();
     generate({ [sheet.fileName]: sheet });
     const html = sources.get("backpacks/uhmwpe.html") ?? "";
-    const { listing } = realCatalogue();
+    const { listing, models } = realCatalogue();
     const win = new Window();
     try {
       const doc = new win.DOMParser().parseFromString(html, "text/html");
       for (const model of listing) {
         const card = doc.getElementById(`bag-${model.slug}`);
         if (!card) throw new Error(`Missing listing card for ${model.slug}`);
+        // The bag may have versions this list leaves out, so the link names the version when any of its points do.
+        const scoped = Object.values(models.find(({ slug }) => slug === model.slug)?.claims ?? {})
+          .flat()
+          .some((line) => line.appliesTo);
         for (const kind of ["for", "against"] as const) {
-          const scoped = Object.values(model.claims)
-            .flat()
-            .some((line) => line.appliesTo);
-          const parts = `.pc.${kind}, .pc.${kind} li, .pc.${kind} p.rest`;
-          const unseen = new Set<unknown>(card.querySelectorAll(parts));
+          const points = new Set<unknown>();
+          const links = new Set<string>();
           for (const build of model.builds) {
             const ctx = `${model.slug}/${build.slug} ${kind}`;
-            for (const part of shownFor(card, build.slug, parts)) unseen.delete(part);
-            const total = model.claims[kind].filter((line) => line.appliesTo?.includes(build.slug) ?? true).length;
+            const applicable = model.claims[kind].filter((line) => line.appliesTo?.includes(build.slug) ?? true);
+            const total = applicable.length;
+            for (const line of applicable.slice(0, 3)) points.add(line);
             expect(shownFor(card, build.slug, `.pc.${kind}`), ctx).toHaveLength(total === 0 ? 0 : 1);
             expect(shownFor(card, build.slug, `.pc.${kind} li`), ctx).toHaveLength(Math.min(total, 3));
             const href = scoped ? `/bags/${model.slug}#v-${build.slug}` : `/bags/${model.slug}#reviews`;
+            if (total > 3) links.add(href);
             const rest = shownFor(card, build.slug, `.pc.${kind} p.rest a`);
             expect(
               rest.map((a) => a.getAttribute("href")),
               ctx,
             ).toEqual(total > 3 ? [href] : []);
           }
-          expect(unseen.size, `${model.slug} ${kind} parts no version shows`).toBe(0);
+          // The markup holds each part once, so no copy or stray part hides behind the version switch.
+          const inMarkup = (sel: string) => card.querySelectorAll(`.pc.${kind}${sel}`).length;
+          expect([inMarkup(""), inMarkup(" li"), inMarkup(" p.rest"), inMarkup(" p.rest a")], model.slug).toEqual([
+            points.size > 0 ? 1 : 0,
+            points.size,
+            links.size,
+            links.size,
+          ]);
         }
       }
     } finally {
