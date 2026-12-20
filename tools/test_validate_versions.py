@@ -8,6 +8,8 @@ import sys
 import tempfile
 import unittest
 
+import yaml
+
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 BAG = os.path.join('data', 'bags', 'ctactical', 'ctactical-ct21-lite.yaml')
 
@@ -67,8 +69,10 @@ class ValidatorVersionsTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_claim_versions(self):
+        every_version = [v['id'] for v in yaml.safe_load(self.bag)['variants'] if v.get('record') != 'comparison']
+        self.assertGreater(len(every_version), 1)
         for ids in ('ct21-lite-ultra200x', '', 'missing', 'ct21-lite-ultra200x, ct21-lite-ultra200x',
-                    'ct21-lite-ultra200x, ct21-lite-ultra400x'):
+                    ', '.join(every_version)):
             with self.subTest(ids=ids):
                 result = self.validate(self.bag.replace('  kind: pro\n', f'  kind: pro\n  applies_to: [{ids}]\n', 1))
                 self.assertEqual(result.returncode, 0 if ids == 'ct21-lite-ultra200x' else 1,
