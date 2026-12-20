@@ -1,4 +1,3 @@
-import airlines from "./airlines.ts";
 import type { VerifiedAsset } from "./verified-asset.ts";
 import { add, adoptStyle, verifiedText } from "./verified-asset.ts";
 
@@ -91,9 +90,9 @@ export function initFit(): () => void {
         update();
       }
       if (fit.open) {
-        const data = await load(rules);
+        const [module, data] = await Promise.all([import("./airlines.ts"), load(rules)]);
         adoptStyle(document, data.css);
-        reset = airlines(panel, data, slug, version, add, draw, checkedDate);
+        reset = module.default(panel, data, slug, version, add, draw, checkedDate);
         return;
       }
     } catch {

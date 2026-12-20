@@ -8,12 +8,13 @@ export function initGallery(doc: Document, onChange?: () => void): void {
   if (!radios.length) return;
   const media = doc.querySelector<HTMLElement>(".media");
   let lastPhoto: HTMLElement | null = null;
-  let selected = radios.find((r) => r.checked)?.value;
+  let selected = radios.find((radio) => radio.checked)?.value;
   const toStart = () => media?.scrollTo({ left: 0, behavior: "instant" });
   const reset = () => {
-    const next = radios.find((r) => r.checked);
+    const next = radios.find((radio) => radio.checked);
     if (selected !== next?.value) {
       doc.querySelector<HTMLDialogElement>(".viewer[open]")?.close();
+      // A scroll still running moves the strip on again after the reset below, unless focus has moved into it since.
       view.requestAnimationFrame(() => {
         if (!media?.contains(doc.activeElement)) toStart();
       });
@@ -31,19 +32,18 @@ export function initGallery(doc: Document, onChange?: () => void): void {
     onChange?.();
   };
   const fromHash = () => {
-    const next = radios.find((r) => r.dataset.version === view.location.hash.slice(1));
+    const next = radios.find((radio) => radio.dataset.version === view.location.hash.slice(1));
     if (next) next.checked = true;
     reset();
   };
-  doc.addEventListener("focusin", (e) => {
-    lastPhoto = e.target instanceof Element ? e.target.closest<HTMLElement>(".photos a") : null;
+  doc.addEventListener("focusin", (event) => {
+    lastPhoto = event.target instanceof Element ? event.target.closest<HTMLElement>(".photos a") : null;
   });
-  doc.addEventListener("change", (e) => {
-    const input = e.target;
-    if (input instanceof HTMLInputElement && radios.includes(input)) {
-      reset();
-      view.history.replaceState(view.history.state, "", `#${input.dataset.version}`);
-    }
+  doc.addEventListener("change", (event) => {
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement) || !radios.includes(input)) return;
+    reset();
+    view.history.replaceState(view.history.state, "", `#${input.dataset.version}`);
   });
   view.addEventListener("hashchange", fromHash);
   view.addEventListener("pageshow", fromHash);

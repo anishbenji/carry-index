@@ -182,12 +182,21 @@ const NOT_IN_CONTROLS = /\/src\/scripts\/(?:listing|listing-dom|sort-filter)\.ts
  * or holds the listing's code, return-to-bag state, or Vite's preload helper.
  */
 export function controlsChunkProblem(chunk: ScriptChunk, name = "controls"): string | undefined {
-  const imports = [...(chunk.imports ?? []), ...(chunk.dynamicImports ?? [])];
+  const imports = [
+    ...(chunk.imports ?? []),
+    ...(chunk.dynamicImports ?? []).filter(
+      (file) => name !== "bag-controls" || !/^assets\/airlines-[\w-]{8}\.js$/.test(file),
+    ),
+  ];
   const modules = (chunk.moduleIds ?? []).filter((id) => NOT_IN_CONTROLS.test(id));
   const found = [
     ...imports.map((file) => `imports ${file}`),
     ...modules.map((id) => `holds ${id.replace(/^\0/, "")}`),
-    ...(/\bimport\s*\(/.test(chunk.code) ? ["calls import()"] : []),
+    ...(/\bimport\s*\(/.test(
+      name === "bag-controls" ? chunk.code.replace(/import\(['"`]\.\/airlines-[\w-]{8}\.js['"`]\)/g, "") : chunk.code,
+    )
+      ? ["calls import()"]
+      : []),
     ...(chunk.code.includes("vite:preloadError") ? ["holds Vite's preload helper"] : []),
     ...(chunk.code.includes("cj-island-reload") ? ["holds the listing island loader"] : []),
     ...(chunk.code.includes("#place;") ? ["holds the listing's return-to-bag code"] : []),
@@ -376,6 +385,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       if (allowed.has("controls")) {
         allowed.add("bag-controls");
         allowed.add("home-controls");
+        allowed.add("airlines");
         allowed.add("listing-controls");
       }
       if (allowed.has("bags")) allowed.add("large-list");

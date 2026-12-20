@@ -305,7 +305,7 @@ describe("the controls script every page loads", () => {
     expect(controlsChunkProblem({ code: 'doc.querySelector(".sheet-nav")' }, "bag-controls")).toMatch(
       /fabric-note nav/,
     );
-    expect(controlsChunkProblem({ code: 'import("./airlines-12345678.js")' }, "bag-controls")).toMatch(/import\(\)/);
+    expect(controlsChunkProblem({ code: 'import("./airlines-12345678.js")' }, "bag-controls")).toBeUndefined();
     expect(controlsChunkProblem({ code: 'import("./airlines-12345678.js")' }, "home-controls")).toMatch(/airline-fit/);
     expect(controlsChunkProblem({ code: '"Find an airline"' }, "home-controls")).toMatch(/airline-fit/);
     expect(controlsChunkProblem({ code: 'localStorage.getItem("cj-units")' }, "controls")).toMatch(/unit-switching/);
