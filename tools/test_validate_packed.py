@@ -49,6 +49,12 @@ class PackedFiguresTest(unittest.TestCase):
         validate.check_lengths(dict(BUILD, packed=size), 'example-pack', errors)
         self.assertEqual(errors, [])
 
+    def test_listed_size_printed_in_both_systems(self):
+        for cm, inches, whole, agree in [(7, 2.5, True, True), (7, 2.366, True, True), (7, 2.358, True, False),
+                                         (7, 2.5, False, False), (50, 19.2, False, True)]:
+            with self.subTest(cm=cm, inches=inches, whole=whole):
+                self.assertEqual(validate.sides_agree(cm, inches, whole), agree)
+
     def test_disagreement_and_reversed_range(self):
         for fields in [{'packed': dict(SIZE, dims_in={'h': 6.5, 'w': 8.9, 'd': 2.8})},
                        {'shoulder_strap': {'cm': [74, 140], 'in': [29.1, 52.1]}},
