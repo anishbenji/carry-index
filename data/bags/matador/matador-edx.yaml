@@ -977,6 +977,8 @@ claims:
   - jb-outside-video-matador-x-carryology-edx-backpack-and-sling
   observed_on:
   - matador-x-carryology-edx-backpack
+  applies_to:
+  - matador-x-carryology-edx-backpack
   status: approved
   source_notes:
   - source: jb-outside-video-matador-x-carryology-edx-backpack-and-sling
@@ -999,6 +1001,8 @@ claims:
   sources:
   - jb-outside-video-matador-x-carryology-edx-backpack-and-sling
   observed_on:
+  - matador-x-carryology-edx-backpack
+  applies_to:
   - matador-x-carryology-edx-backpack
   status: approved
   source_notes:
