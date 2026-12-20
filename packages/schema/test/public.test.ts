@@ -728,6 +728,7 @@ describe("the public URL rule (35 r9, P1)", () => {
         "https://maker.example/?p=1",
         "https://maker.example/products/pack?variant=55773160177956",
         "https://reworkgear.com/products/pack?variant=55773160177956&srsltid=tracking",
+        "https://reworkgear.com/products/pack?variant=55773160177956&variant=55773160177956",
         "https://reworkgear.com/products/pack?variant=55773160177956x",
         "https://reworkgear.com/products/pack?variant=",
         "https://reworkgear.com/products/pack?preview_key=1",
