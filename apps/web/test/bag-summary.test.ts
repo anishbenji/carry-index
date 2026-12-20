@@ -2,6 +2,7 @@ import type { PublicModel } from "@cj/schema";
 import { expect, it } from "vitest";
 import { listingRanks, modelSummary, rankBags } from "../src/view.ts";
 import { CATALOGUE } from "./fixtures.ts";
+import { PHOTO } from "./photo-fixture.ts";
 
 const model = CATALOGUE.models[0] as PublicModel;
 
@@ -16,6 +17,20 @@ it("orders by metric weight then Standard then name, and keeps independent pound
   expect(summary.versions.map((build) => build.shortName)).toEqual(["Standard", "Patchless", "Pass Thru"]);
   expect(summary.weight[0].versions.map((build) => build.slug)).toEqual(["standard", light.slug]);
   expect(summary.pounds[0].versions.map((build) => build.slug)).toEqual(["standard", heavy.slug]);
+});
+
+it("opens on the lightest version with a photo, and keeps the lightest weight and the rest by weight", () => {
+  const [build] = model.builds as [PublicModel["builds"][number]];
+  const builds = [900, 700, 800, 600].map((weightGrams) => ({ ...build, slug: `v-${weightGrams}`, weightGrams }));
+  const photoOf = (...slugs: string[]) => ({ ...PHOTO, versions: slugs.map((slug) => ({ slug, name: slug })) });
+  const opened = (photos: PublicModel["photos"]) => {
+    const { versions, weight } = modelSummary({ ...model, builds, photos });
+    expect(weight[0].versions.map(({ slug }) => slug)).toEqual(["v-600"]);
+    return versions.map(({ slug }) => slug);
+  };
+  expect(opened([photoOf("v-900"), photoOf("v-800", "v-900")])).toEqual(["v-800", "v-600", "v-700", "v-900"]);
+  expect(opened([photoOf("v-600"), photoOf("v-900")])).toEqual(["v-600", "v-700", "v-800", "v-900"]);
+  expect(opened(undefined)).toEqual(["v-600", "v-700", "v-800", "v-900"]);
 });
 
 it("ranks only minimum-weight versions, counts tied bags once, and checks the other bags' maximum weights", () => {

@@ -31,9 +31,9 @@ export function landingLineup(models: readonly PublicModel[], hasDrawing: (pick:
     .filter((model) => model.category === "backpack" && model.builds.length > 0)
     .map((model) => {
       const versions = modelSummary(model).versions;
-      const lightest = versions[0].weightGrams;
+      const opening = versions[0].weightGrams;
       const build = versions.reduce((best, next) =>
-        next.weightGrams === lightest && next.capacityLitres > best.capacityLitres ? next : best,
+        next.weightGrams === opening && next.capacityLitres > best.capacityLitres ? next : best,
       );
       return { model, build };
     })

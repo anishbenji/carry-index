@@ -19,6 +19,14 @@ function byVersion(a: PublicBuild, b: PublicBuild): number {
   );
 }
 
+/** By weight, after the version the bag opens on: its lightest with a photo, or its lightest when none has one. */
+function orderedVersions(model: PublicModel): PublicBuild[] {
+  const versions = [...model.builds].sort(byVersion);
+  const pictured = new Set(model.photos?.flatMap((photo) => photo.versions.map(({ slug }) => slug)));
+  const opening = versions.find(({ slug }) => pictured.has(slug));
+  return opening ? [opening, ...versions.filter((version) => version !== opening)] : versions;
+}
+
 function groupFigures<T>(versions: readonly PublicBuild[], read: (build: PublicBuild) => T): BagEndpoint<T>[] {
   const groups = new Map<T, [PublicBuild, ...PublicBuild[]]>();
   for (const version of versions) {
@@ -54,7 +62,7 @@ const summaries = new WeakMap<PublicModel, BagSummary>();
 export function modelSummary(model: PublicModel): BagSummary {
   const cached = summaries.get(model);
   if (cached) return cached;
-  const [first, ...other] = [...model.builds].sort(byVersion);
+  const [first, ...other] = orderedVersions(model);
   if (!first) throw new Error(`${model.slug} has no version`);
   const versions = [first, ...other] as const;
   const prices = groupFigures(versions, (build) => build.listPrice?.currency).flatMap((group) => {
