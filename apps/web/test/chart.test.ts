@@ -1229,6 +1229,7 @@ describe("chartGeometry, lines past the listed ones: limits, clipping, colour an
       const g = chartGeometry(marks, undefined, preset);
       for (const unit of ["metric", "imperial"] as const) {
         const lines = linesOf(g, unit);
+        expect(lines.every((line) => line.captioned)).toBe(true);
         lines.forEach((line, i) => {
           const box = captionTextBox(line);
           for (const other of lines.slice(i + 1)) {
@@ -1239,6 +1240,26 @@ describe("chartGeometry, lines past the listed ones: limits, clipping, colour an
         });
       }
     }
+  });
+});
+
+describe("chartGeometry, a caption with no clear place", () => {
+  it("draws the line without it rather than across a neighbouring line", () => {
+    // One 2 L, 360 g mark on a compact chart: 170, 160 and 150 g/L reach the top close together.
+    const g = chartGeometry([{ x: 2, y: 360 }], undefined, "compact");
+    for (const unit of ["metric", "imperial"] as const) {
+      const lines = linesOf(g, unit);
+      const shown = lines.filter((line) => line.captioned);
+      expect(shown.length).toBeGreaterThan(0);
+      for (const line of shown) {
+        const box = captionTextBox(line);
+        for (const other of lines)
+          if (other !== line) expect(segmentHits(other, box, 0), `${other.label} across ${line.label}`).toBe(false);
+        for (const other of shown)
+          if (other !== line) expect(hit(box, captionTextBox(other)), `${line.label} and ${other.label}`).toBe(false);
+      }
+    }
+    expect(linesOf(g, "metric").some((line) => !line.captioned)).toBe(true);
   });
 });
 

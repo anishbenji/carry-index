@@ -150,6 +150,8 @@ export interface RayLine {
   lx: number;
   ly: number;
   anchor: "start" | "end";
+  /** False where no place for the caption is clear (`placeCaptions`): the line is drawn without it. */
+  captioned: boolean;
 }
 
 /**
@@ -295,6 +297,7 @@ export function chartGeometry(
       x2: end.x,
       y2: throughTop ? top : end.y,
       ...(spots[0] as Spot),
+      captioned: true,
       spots,
     };
   };
@@ -646,29 +649,26 @@ type Spot = Pick<RayLine, "lx" | "ly" | "anchor">;
 
 /**
  * Each caption of one unit, lightest line first, takes its first place clear of every dot, the captions already placed
- * and the unit's other lines. Where none is, it takes the first clear of dots and captions, then the first clear of
- * dots, then its first.
+ * and the unit's other lines. Where no place is clear, the line is drawn without its caption.
  */
 function placeCaptions(slots: Slot[], unit: "metric" | "imperial", dots: readonly Box[]): void {
   const lines = slots.flatMap((slot) => (slot[unit] ? [slot[unit] as RayLine & { spots?: Spot[] }] : [])).reverse();
   const placed: Box[] = [];
   for (const line of lines) {
-    const spots = line.spots ?? [line];
-    const clear = (spot: Spot, rays: boolean) => {
-      const text = captionTextBox({ ...spot, label: line.label });
+    const spot = (line.spots ?? [line]).find((s) => {
+      const text = captionTextBox({ ...s, label: line.label });
       return (
-        !dots.some((dot) => hit(captionBox(spot), dot)) &&
+        !dots.some((dot) => hit(captionBox(s), dot)) &&
         !placed.some((other) => hit(text, other)) &&
-        (!rays || !lines.some((other) => other !== line && segmentHits(other, text, 0)))
+        !lines.some((other) => other !== line && segmentHits(other, text, 0))
       );
-    };
-    const spot =
-      spots.find((s) => clear(s, true)) ??
-      spots.find((s) => clear(s, false)) ??
-      spots.find((s) => !dots.some((dot) => hit(captionBox(s), dot))) ??
-      (spots[0] as Spot);
-    Object.assign(line, { lx: spot.lx, ly: spot.ly, anchor: spot.anchor });
+    });
     delete line.spots;
+    if (!spot) {
+      line.captioned = false;
+      continue;
+    }
+    Object.assign(line, { lx: spot.lx, ly: spot.ly, anchor: spot.anchor });
     placed.push(captionTextBox({ ...spot, label: line.label }));
   }
 }
@@ -763,7 +763,7 @@ function placeAll(
   apart: boolean,
 ) {
   const { width, left, right, top, bottom } = CHART_SIZE;
-  const captions = slots.flatMap((s) => [s.metric, s.imperial].flatMap((r) => (r ? [captionBox(r)] : [])));
+  const captions = slots.flatMap((s) => [s.metric, s.imperial].flatMap((r) => (r?.captioned ? [captionBox(r)] : [])));
   const dotBoxes = dots.map(({ x, y, r }) => dotBox(x, y, r));
   const occupied = [
     ...captions,
