@@ -64,9 +64,9 @@ test("the pitch appears once and keeps its printed figures when units change", a
 type Model = ReturnType<typeof exportedModels>[number];
 const straight = (text: string) => text.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').trim();
 
-/** The maker's statements that only some versions carry, each with the one source it links to. */
+/** The maker's statements that only some versions carry. */
 const ownLines = (builds: Model["builds"], lines: Model["makerSays"]) =>
-  lines.filter((line) => line.sources.length === 1 && !builds.every(({ slug }) => line.appliesTo.includes(slug)));
+  lines.filter((line) => !builds.every(({ slug }) => line.appliesTo.includes(slug)));
 
 /** The statements a card shows, without their source links. */
 const statements = async (card: Locator) =>
@@ -120,8 +120,10 @@ for (const javaScriptEnabled of [true, false]) {
         if (!version) throw new Error(`${full.slug}: a statement on no version`);
         await sheet.getByRole("radio", { name: version.shortName ?? version.name, exact: true }).check();
         const at = (await statements(sheet)).indexOf(straight(line.text));
-        const link = sheet.locator(".maker-says li:visible").nth(at).locator("a.ext");
-        await expect(link).toHaveAttribute("href", line.sources[0]?.url ?? "");
+        const links = sheet.locator(".maker-says li:visible").nth(at).locator("a.ext");
+        const hrefs = await links.evaluateAll((all) => all.map((link) => link.getAttribute("href")));
+        expect(hrefs.length).toBe(line.sources.length);
+        expect(new Set(hrefs)).toEqual(new Set(line.sources.map((source) => source.url)));
       }
     });
 
