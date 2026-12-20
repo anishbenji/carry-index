@@ -429,10 +429,7 @@ function withoutFlagBlocks(css: string, flag: string, what: string, keepRules = 
  * them. A page that draws one on a sheet without it fails the build (`assembleSite`). Throws on a block that does not
  * close.
  */
-export function withBagBlocks(
-  css: string,
-  keep: { wide: boolean; solo: boolean; unscaled?: boolean; photos?: boolean },
-): string {
+export function withBagBlocks(css: string, keep: { wide: boolean; unscaled?: boolean; photos?: boolean }): string {
   return BAG_BLOCKS.reduce((sheet, { flag, key }) => withoutFlagBlocks(sheet, flag, flag, keep[key] ?? false), css);
 }
 
@@ -441,7 +438,6 @@ export const BAG_BLOCKS = [
   { flag: "wide-bag", cls: "wide-bag", key: "wide" },
   { flag: "unscaled-panel", cls: "unscaled-panel", key: "unscaled" },
   { flag: "bag-photos", cls: "media-col", key: "photos" },
-  { flag: "solo-draw", cls: "solo", key: "solo" },
 ] as const;
 
 // Other sheets keep these blocks in full. On bag pages check the actual rule, since
@@ -711,7 +707,7 @@ export function assembleSite(options: {
   const ofPage = (
     css: string,
     keepThin = true,
-    keep = { wide: false, solo: false },
+    keep = { wide: false },
     flags: readonly (readonly [string, boolean])[] = [],
     features: ReturnType<typeof cardFlags> = cardFlags(),
   ) =>
@@ -724,10 +720,10 @@ export function assembleSite(options: {
   const largeListCss =
     options.largeListCss === undefined
       ? undefined
-      : ofPage(options.largeListCss, true, { wide: false, solo: false }, [["dir", false]]);
+      : ofPage(options.largeListCss, true, { wide: false }, [["dir", false]]);
   const combined = new Map<string, string>();
   for (const [file, css] of options.combinedCss ?? [])
-    combined.set(file, ofPage(css, true, { wide: false, solo: false }, [["dir", false]]));
+    combined.set(file, ofPage(css, true, { wide: false }, [["dir", false]]));
   for (const sheet of [
     ...combined.values(),
     ...Object.values(whole),
@@ -757,7 +753,6 @@ export function assembleSite(options: {
       wide: bagLayout(page.drawing, true).wide,
       unscaled: true,
       photos: !!page.model.photos?.length || classes.has("media-col"),
-      solo: !page.model.photos?.length,
     };
     return ofPage(options.bagCss ?? "", false, blocks, [], flags) + bagPageRules(page);
   };
@@ -777,12 +772,7 @@ export function assembleSite(options: {
         ? lite
         : name === "bag" && heaviestBag
           ? heaviestBag.sheet
-          : ofPage(
-              whole[name] as string,
-              name !== "bag",
-              { wide: false, solo: false },
-              name === "bag" ? [] : listingFlags,
-            ),
+          : ofPage(whole[name] as string, name !== "bag", { wide: false }, name === "bag" ? [] : listingFlags),
     );
   }
   /** The sheet a page gets: its own, else the next larger one given, else the shared one. */
@@ -959,6 +949,9 @@ export function assembleSite(options: {
       if (pageClasses.has(cls) && !new RegExp(`\\.${cls}(?![\\w-])`).test(css))
         throw new Error(`${spec.file} draws .${cls} but its stylesheet has no --${flag} rules for it`);
     }
+    // gallery.css keeps its .solo rules on every bag sheet, outside any block; a sheet that lost them would pass unseen.
+    if (!options.testWithoutBagSheet && pageClasses.has("solo") && !/\.solo(?![\w-])/.test(css))
+      throw new Error(`${spec.file} draws .solo but its stylesheet has no .solo rules for it`);
     if (spec.page.kind === "bag" && !options.testWithoutBagSheet) {
       for (const { flag, selectors } of CARD_BLOCKS) {
         for (const selector of selectors) {
