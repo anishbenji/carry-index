@@ -1012,6 +1012,30 @@ robic-400:
     basis: page
     method: Published fabric specification
     fields: [name_as_written]
+robic-70d-ultra-ripstop:
+  name: 70D Robic
+  maker: Hyosung
+  family: nylon
+  fibre: nylon with a UHMWPE ripstop grid
+  construction: 70D Robic nylon with a UHMWPE-reinforced ripstop
+  uhmwpe_role: grid-only
+  uhmwpe_content:
+    published: false
+    statement: The UHMWPE is only the ripstop reinforcement in a 70D Robic nylon weave. Carryology names the fabric "70D Robic nylon UHMWPE reinforced ripstop" and gives no UHMWPE share.
+    source: https://www.carryology.com/projects/exclusive-release-matador-x-carryology-edx-lite/
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: 'Used here only as a second fabric beside X-Pac VX07. As a shell it would meet the disqualifier: the UHMWPE is only a ripstop reinforcement in a nylon weave.'
+    decided: '2026-12-21'
+  checks:
+  - date: '2026-12-21'
+    source: carryology-collaboration-par-exclusive-release-matador-x-carryology-edx-l
+    basis: page
+    method: Collaboration partner's release page, as recorded on the EDX Lite build
+    fields:
+    - name_as_written
+    - uhmwpe_role
+    - uhmwpe_content
 robic-330d:
   name: 330D ROBIC
   maker: Hyosung

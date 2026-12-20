@@ -747,6 +747,8 @@ variants:
   fabric:
     shell:
       - x-pac-vx07
+    secondary:
+      - robic-70d-ultra-ripstop
     shell_as_written: Waterproof Dimension Polyant® X-Pac® VX07; 70D Robic nylon UHMWPE reinforced ripstop
     other: The Robic is on the lower front panel, side panels and shoulder straps. The X-Pac on the back panel is printed, with a blaze-orange face.
   volume_l: 22
@@ -775,6 +777,7 @@ variants:
         - weight_g
         - dims_cm
         - fabric.shell
+        - fabric.secondary
     - date: '2026-12-20'
       source: matador-matador-x-carryology-edx-lite
       basis: page
