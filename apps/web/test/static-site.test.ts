@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { PublicCatalogue, PublicModel } from "@cj/schema";
+import type { Element } from "happy-dom";
 import { Window } from "happy-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { chartReferenceLabelFindings } from "../../../packages/checks/src/chart-labels.ts";
@@ -51,6 +52,7 @@ import { BACKPACK_FALLBACK_FILE } from "../src/routes.ts";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
 import { applyUnits } from "../src/scripts/controls-dom.ts";
 import { initListing } from "../src/scripts/listing-dom.ts";
+import { CATALOGUE } from "./fixtures.ts";
 import { nounUses, wordingReport } from "./noun-uses.ts";
 
 const app = fileURLToPath(new URL("../", import.meta.url));
@@ -186,6 +188,17 @@ function realCatalogue(): PublicCatalogue {
   return JSON.parse(exported) as PublicCatalogue;
 }
 
+/** What a listing card shows while `version` is chosen: each part marked for other versions (`data-bp`) is hidden. */
+function shownFor(card: Element, version: string, selector: string) {
+  const all = [...card.querySelectorAll(selector)];
+  if (!card.querySelector(".bsw")) return all;
+  const pane = card.querySelector(`.bsw label[data-version="${version}"] input`)?.getAttribute("value");
+  if (!pane) throw new Error(`${card.id} has no switch for ${version}`);
+  const shown = (el: Element | null): boolean =>
+    !el || (el.getAttribute("data-bp")?.split(" ").includes(pane) !== false && shown(el.parentElement));
+  return all.filter(shown);
+}
+
 // The pages that share the listing sheet (ADR-0056): /backpacks/uhmwpe while its cards fit its
 // HTML. /backpacks shares it only while it lists no other bag and fits; otherwise it takes its own sheet. Worked out
 // from catalogue membership, not from the build's own helpers.
@@ -253,8 +266,20 @@ function checkChartLabels(models: PublicModel[], preset?: "compact") {
 
 const paintedExtent = (d: { r: number; c: string }) => d.r + (d.c === "packable" ? 1.5 : 1);
 
-/** Pairs of round dots, clear of the plot's edge, that the chart moves apart because they cover each other: left, right. */
-const SPLIT_PAIRS: readonly (readonly [string, string])[] = [];
+type ChartDot = ReturnType<typeof chartLayout>["dots"][number];
+
+function overlap(a: ChartDot, b: ChartDot) {
+  const [ea, eb] = [paintedExtent(a), paintedExtent(b)];
+  const [dx, dy] = [Math.abs(a.x - b.x), Math.abs(a.y - b.y)];
+  const [squareA, squareB] = [a.c === "ultralight", b.c === "ultralight"];
+  // A dot is a circle and an ultralight mark a square, each grown by half its stroke.
+  const [box, round] = squareA ? [ea, eb] : [eb, ea];
+  return squareA && squareB
+    ? dx < ea + eb - 1e-6 && dy < ea + eb - 1e-6
+    : squareA || squareB
+      ? Math.hypot(Math.max(dx - box, 0), Math.max(dy - box, 0)) < round - 1e-6
+      : Math.hypot(dx, dy) < ea + eb - 1e-6;
+}
 
 /** Pairs whose painted outlines overlap, regardless of catalogue order. */
 function overlappingPairs(models: PublicModel[], preset?: "compact") {
@@ -263,18 +288,7 @@ function overlappingPairs(models: PublicModel[], preset?: "compact") {
   for (const a of dots)
     for (const b of dots) {
       if (a.model >= b.model) continue;
-      const [ea, eb] = [paintedExtent(a), paintedExtent(b)];
-      const [dx, dy] = [Math.abs(a.x - b.x), Math.abs(a.y - b.y)];
-      const [squareA, squareB] = [a.c === "ultralight", b.c === "ultralight"];
-      // A dot is a circle and an ultralight mark a square, each grown by half its stroke.
-      const [box, round] = squareA ? [ea, eb] : [eb, ea];
-      const covered =
-        squareA && squareB
-          ? dx < ea + eb - 1e-6 && dy < ea + eb - 1e-6
-          : squareA || squareB
-            ? Math.hypot(Math.max(dx - box, 0), Math.max(dy - box, 0)) < round - 1e-6
-            : Math.hypot(dx, dy) < ea + eb - 1e-6;
-      if (covered) pairs.push(`${a.model} / ${b.model}`);
+      if (overlap(a, b)) pairs.push(`${a.model} / ${b.model}`);
     }
   return pairs.sort((a, b) => a.localeCompare(b));
 }
@@ -283,31 +297,63 @@ function expectMarksApart(models: PublicModel[], preset?: "compact") {
   expect(overlappingPairs(models, preset)).toEqual([]);
 }
 
-it("keeps real backpack names clear of other labels and dots and connected to their own dots", () => {
-  checkChartLabels(sharedSheet(realCatalogue()).backpacks);
-  const { backpacks } = sharedSheet(realCatalogue());
-  const { dots, geometry } = chartLayout(backpacks);
-  const place = (dot: (typeof dots)[number]) => {
-    const model = backpacks.find((m) => m.slug === dot.model);
+function checkSplits(models: PublicModel[]) {
+  const { dots, geometry } = chartLayout(models);
+  const marks = dots.map((dot) => {
+    const model = models.find((m) => m.slug === dot.model);
     const build = model?.builds.find((b) => dot.v.split(" ").includes(b.slug));
     if (!build) throw new Error(`Missing build for ${dot.model}`);
-    return { x: geometry.x(build.capacityLitres), y: geometry.y(build.weightGrams) };
-  };
-  for (const dot of dots) {
-    const { x, y } = place(dot);
-    expect([dot.x, dot.y]).toEqual([SPLIT_PAIRS.flat().includes(dot.model) ? dot.x : x, y]);
+    expect(dot.y, dot.model).toBe(geometry.y(build.weightGrams));
+    return { ...dot, trueX: geometry.x(build.capacityLitres), volume: build.capacityLitres };
+  });
+  const alone = (a: (typeof marks)[number]) =>
+    !marks.some((b) => a !== b && a.model === b.model && a.volume === b.volume);
+  const paired = new Set<(typeof marks)[number]>();
+  for (const a of marks) {
+    if (a.x === a.trueX || paired.has(a)) continue;
+    // At the plot edge one partner can stay put, so consider even stationary marks.
+    const partners = marks.filter(
+      (b) =>
+        b.model !== a.model && !paired.has(b) && overlap({ ...a, x: a.trueX }, { ...b, x: b.trueX }) && !overlap(a, b),
+    );
+    expect(
+      partners.map((b) => b.model),
+      a.model,
+    ).toHaveLength(1);
+    const b = partners[0];
+    if (!b) throw new Error(`Unpaired move: ${a.model}`);
+    paired.add(a);
+    paired.add(b);
+    const [left, right] = a.x < b.x ? [a, b] : [b, a];
+    expect(alone(left) && alone(right)).toBe(true);
+    expect(left.trueX).toBeLessThanOrEqual(right.trueX);
+    expect(right.x - left.x).toBeGreaterThan(right.trueX - left.trueX);
+    expect(overlap({ ...left, x: left.x + 0.1 }, { ...right, x: right.x - 0.1 })).toBe(true);
+    for (const mark of [left, right]) expect(mark.x * 10).toBeCloseTo(Math.round(mark.x * 10), 6);
+    const nudge = (left.x + right.x - left.trueX - right.trueX) / 2;
+    expect(nudge * 10).toBeCloseTo(Math.round(nudge * 10), 6);
+    const inside = (offset: number) =>
+      [left, right].every(
+        (d) =>
+          d.x + offset - paintedExtent(d) >= CHART_SIZE.left - 1e-6 &&
+          d.x + offset + paintedExtent(d) <= CHART_SIZE.width - CHART_SIZE.right + 1e-6,
+      );
+    expect(inside(0)).toBe(true);
+    if (Math.abs(nudge) > 1e-6) expect(inside(-Math.sign(nudge) * 0.1)).toBe(false);
   }
-  for (const pair of SPLIT_PAIRS) {
-    const [left, right, ...rest] = pair.flatMap((slug) => dots.filter((dot) => dot.model === slug));
-    if (!left || !right || rest.length) throw new Error(`${pair.join(" / ")} is not two lone dots`);
-    expect([left.c, right.c]).not.toContain("ultralight");
-    // Centred on their true places, and as close as the chart's tenths of a unit allow without covering.
-    expect(left.x + right.x).toBeCloseTo(place(left).x + place(right).x, 6);
-    expect(right.x).toBeGreaterThan(left.x);
-    const clear = paintedExtent(left) + paintedExtent(right);
-    expect(Math.hypot(right.x - left.x, right.y - left.y)).toBeGreaterThanOrEqual(clear - 1e-6);
-    expect(Math.hypot(right.x - left.x - 0.2, right.y - left.y)).toBeLessThan(clear);
-  }
+  return paired.size;
+}
+
+it("checks split marks even when the catalogue has no split pair", () => {
+  const model = CATALOGUE.models[1];
+  if (!model) throw new Error("Missing sample bag");
+  expect(checkSplits([model, { ...model, slug: "other-pack", name: "Other", buildClass: "ultralight" }])).toBe(2);
+});
+
+it("keeps real backpack names clear of other labels and dots and connected to their own dots", () => {
+  const { backpacks } = sharedSheet(realCatalogue());
+  checkChartLabels(backpacks);
+  checkSplits(backpacks);
   expect(overlappingPairs(backpacks)).toEqual([
     "aer-city-pack-pro-2-24l / matador-24l-adventure-pack",
     "aer-city-pack-pro-2-24l / scarters-terminal-backpack-t2",
@@ -832,16 +878,22 @@ describe("staticSite", () => {
           [".pc.for li", model.claims.for],
           [".pc.against li", model.claims.against],
         ] as const) {
-          const expected = lines.slice(0, 3);
-          const items = [...card.querySelectorAll(sel)];
-          expect(items, `${model.slug} listing ${sel}`).toHaveLength(expected.length);
-          for (const [i, line] of expected.entries()) {
-            const rendered = normText(items[i]?.textContent ?? "");
-            const versions = [...new Set(line.sources.map((s) => s.version).filter((v): v is string => v !== null))];
-            const allTagged = line.sources.length > 0 && line.sources.every((s) => s.version !== null);
-            const expectedText = allTagged ? `${normText(line.text)} – ${versions.join(", ")}` : normText(line.text);
-            expect(rendered, `${model.slug} listing ${sel}[${i}]`).toBe(expectedText);
+          const listed = new Set<(typeof lines)[number]>();
+          for (const build of model.builds) {
+            const ctx = `${model.slug}/${build.slug} listing ${sel}`;
+            const expected = lines.filter((line) => line.appliesTo?.includes(build.slug) ?? true).slice(0, 3);
+            const items = shownFor(card, build.slug, sel);
+            expect(items, ctx).toHaveLength(expected.length);
+            for (const [i, line] of expected.entries()) {
+              listed.add(line);
+              const rendered = normText(items[i]?.textContent ?? "");
+              const versions = [...new Set(line.sources.map((s) => s.version).filter((v): v is string => v !== null))];
+              const allTagged = line.sources.length > 0 && line.sources.every((s) => s.version !== null);
+              const expectedText = allTagged ? `${normText(line.text)} – ${versions.join(", ")}` : normText(line.text);
+              expect(rendered, `${ctx}[${i}]`).toBe(expectedText);
+            }
           }
+          expect(card.querySelectorAll(sel), `${model.slug} listing ${sel} in the markup`).toHaveLength(listed.size);
         }
       }
     } finally {
@@ -892,16 +944,33 @@ describe("staticSite", () => {
     const parse = (file: string) => new new Window().DOMParser().parseFromString(sources.get(file) ?? "", "text/html");
     const graflyte = parse("fabrics/graflyte.html").querySelector("h2#fabric-bags");
     expect(graflyte?.textContent).toBe("Bags in Graflyte");
+    const { models } = realCatalogue();
+    const inFabric = (fabric: RegExp) =>
+      models.filter((m) => m.builds.some((b) => b.shellFabrics.some((f) => fabric.test(f.style))));
+    const brands = (bags: PublicModel[]) =>
+      [...new Set(bags.flatMap((m) => (m.collab ? [m.brand, m.collab] : [m.brand])))].sort((a, b) =>
+        a < b ? -1 : a > b ? 1 : 0,
+      );
+    const graflyteBags = inFabric(/\bGraflyte\b/i);
+    expect(graflyteBags.length).toBeGreaterThan(0);
     expect(
       [...(graflyte?.nextElementSibling?.querySelectorAll("li") ?? [])].map((li) => [
         li.textContent,
         [...li.querySelectorAll("a")].map((a) => a.getAttribute("href")),
       ]),
-    ).toEqual([["Db Journey: Weigh Lighter Hugger 30L", ["/bags/db-weigh-lighter-hugger-30l"]]]);
-    const ultra = parse("fabrics/ultra.html").querySelector("h2#fabric-bags + p");
-    expect(ultra?.textContent).toBe(
-      "Able Carry, Aer, Carryology, Ctactical, Evergoods, Matador, Tortuga and ULA Equipment make bags in ULTRA. See every bag in ULTRA.",
+    ).toEqual(
+      brands(graflyteBags).map((brand) => {
+        const bags = graflyteBags
+          .filter((m) => m.brand === brand || m.collab === brand)
+          .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+        return [`${brand}: ${bags.map((m) => m.name).join(", ")}`, bags.map((m) => `/bags/${m.slug}`)];
+      }),
     );
+    const ultra = parse("fabrics/ultra.html").querySelector("h2#fabric-bags + p");
+    const makers = brands(inFabric(/^ULTRA\b/i));
+    expect(makers.length).toBeGreaterThan(1);
+    const names = new Intl.ListFormat("en-GB").format(makers);
+    expect(ultra?.textContent).toBe(`${names} make bags in ULTRA. See every bag in ULTRA.`);
     expect([...(ultra?.querySelectorAll("a") ?? [])].map((link) => link.getAttribute("href"))).toEqual([
       "/bags?fabric=ultra",
     ]);
@@ -1493,18 +1562,40 @@ describe("staticSite", () => {
     for (const rule of slotRules) expect(rule).toMatch(/^\.chart \.s\d+\{--a-m:-[\d.]+deg;--ai:-[\d.]+deg\}$/);
     const { models } = realCatalogue();
     expect(models).toHaveLength(bagPages.length);
+    const plainSheets = new Map<string, string>();
+    const photoSheets: string[] = [];
     const bagSheets = models.map((model) => {
       const html = sources.get(`bags/${model.slug}.html`) ?? "";
       const drawingRules = sets[model.slug] || model.photos?.length ? bagAlignCss() : "";
-      const sheet = bagStylesheet(model.photos?.length ? plainBag : plainBag + soloRules, model.builds.length);
+      // A reference needs switching only if no shared claim cites its URL.
+      const claims = Object.values(model.claims).flat();
+      const citations = [...claims, ...model.makerSays].flatMap((line) =>
+        line.sources.map(({ url }) => ({
+          url,
+          restricted: (line.appliesTo?.length ?? model.builds.length) < model.builds.length,
+        })),
+      );
+      const scoped =
+        claims.some((line) => line.appliesTo) &&
+        citations.some((c) => !citations.some((other) => other.url === c.url && !other.restricted));
+      const sheet = bagStylesheet(model.photos?.length ? plainBag : plainBag + soloRules, model.builds.length, scoped);
       const servedBag = sheet + drawingRules + photoRules([model]);
-      expect(html.includes(`<style>${servedBag}</style>`), model.slug).toBe(true);
+      const styles = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((match) => match[1]);
+      expect(styles, model.slug).toEqual([servedBag]);
       expect(html.includes("--a-m:")).toBe(false);
+      for (const { slug } of models) expect(servedBag).not.toContain(slug);
+      if (model.photos?.length) photoSheets.push(servedBag);
+      else {
+        const key = [model.drawings.length > 0, model.builds.length, scoped].join("/");
+        if (plainSheets.has(key)) expect(servedBag, model.slug).toBe(plainSheets.get(key));
+        plainSheets.set(key, servedBag);
+      }
       return servedBag;
     });
-    // Fixed on purpose: a count worked out with the photo grouping would change along with a fault in it. A new bag adds
-    // one when no listed bag shares its drawing, version count and photo rules.
-    expect(new Set(bagSheets).size).toBe(10);
+    expect(plainSheets.size).toBeGreaterThan(1);
+    expect(plainSheets.size).toBeLessThan(models.length - photoSheets.length);
+    expect(new Set(plainSheets.values()).size).toBe(plainSheets.size);
+    expect(new Set(photoSheets).size).toBeLessThan(photoSheets.length);
     const dir = join(out, "client.sheets");
     // /backpacks takes a sheet of its own once it lists a bag the shared listing sheet leaves out (or outgrows its
     // HTML); that sheet is then served as large-list.css, and otherwise no such file is written.
@@ -1525,9 +1616,20 @@ describe("staticSite", () => {
     ]);
     const slings = sources.get("slings.html") ?? "";
     expect(slings).toContain('<link rel="canonical" href="https://carryjournal.com/slings">');
-    expect(slings).toContain(`<style>${readFileSync(join(dir, "slings.css"), "utf8")}</style>`);
-    expect(slings).toContain(".chart .s6{");
-    expect(slings).not.toContain(".chart .s7{");
+    const css = readFileSync(join(dir, "slings.css"), "utf8");
+    expect(slings).toContain(`<style>${css}</style>`);
+    const chart = new new Window().DOMParser().parseFromString(slings, "text/html").querySelector("svg.chart");
+    expect(chart).toBeTruthy();
+    const slots = [...(chart?.querySelectorAll("g") ?? [])].flatMap((g) =>
+      [...g.classList].filter((c) => /^s\d+$/.test(c)),
+    );
+    expect(slots.length).toBeGreaterThan(0);
+    expect(new Set([...css.matchAll(/\.chart\s+\.(s\d+)\s*\{/g)].map((m) => m[1]))).toEqual(new Set(slots));
+    const slingBags = models.filter((m) => m.category === "sling" || m.category === "crossbody");
+    expect(slingBags.length).toBeGreaterThan(0);
+    expect(new Set([...(chart?.querySelectorAll(".dot") ?? [])].map((d) => d.getAttribute("data-m")))).toEqual(
+      new Set(slingBags.map((m) => m.slug)),
+    );
     expect(sources.get("sitemap.xml")?.match(/<loc>https:\/\/carryjournal\.com\/slings<\/loc>/g)).toHaveLength(1);
     expect(sources.get("_redirects")).toContain(
       "/crossbodies /slings#type=crossbody 302\n/crossbodies/ /slings#type=crossbody 302",
@@ -1627,28 +1729,40 @@ describe("staticSite", () => {
     const { sources, generate } = await started();
     generate({ [sheet.fileName]: sheet });
     const html = sources.get("backpacks/uhmwpe.html") ?? "";
-    const { listing } = realCatalogue();
+    const { listing, models } = realCatalogue();
     const win = new Window();
     try {
       const doc = new win.DOMParser().parseFromString(html, "text/html");
       for (const model of listing) {
         const card = doc.getElementById(`bag-${model.slug}`);
-        expect(card, model.slug).not.toBeNull();
+        if (!card) throw new Error(`Missing listing card for ${model.slug}`);
+        // The bag may have versions this list leaves out, so the link names the version when any of its points do.
+        const scoped = Object.values(models.find(({ slug }) => slug === model.slug)?.claims ?? {})
+          .flat()
+          .some((line) => line.appliesTo);
         for (const kind of ["for", "against"] as const) {
-          const total = model.claims[kind].length;
-          const block = card?.querySelector(`.pc.${kind}`);
-          if (total === 0) {
-            expect(block, `${model.slug} ${kind}`).toBeNull();
-            continue;
+          const points = new Set<unknown>();
+          const links = new Set<string>();
+          for (const build of model.builds) {
+            const ctx = `${model.slug}/${build.slug} ${kind}`;
+            const applicable = model.claims[kind].filter((line) => line.appliesTo?.includes(build.slug) ?? true);
+            const total = applicable.length;
+            for (const line of applicable.slice(0, 3)) points.add(line);
+            expect(shownFor(card, build.slug, `.pc.${kind}`), ctx).toHaveLength(total === 0 ? 0 : 1);
+            expect(shownFor(card, build.slug, `.pc.${kind} li`), ctx).toHaveLength(Math.min(total, 3));
+            const href = scoped ? `/bags/${model.slug}#v-${build.slug}` : `/bags/${model.slug}#reviews`;
+            if (total > 3) links.add(href);
+            const rest = shownFor(card, build.slug, `.pc.${kind} p.rest a`);
+            expect(
+              rest.map((a) => a.getAttribute("href")),
+              ctx,
+            ).toEqual(total > 3 ? [href] : []);
           }
-          expect(block, `${model.slug} ${kind}`).not.toBeNull();
-          expect(block?.querySelectorAll("li").length, `${model.slug} ${kind}`).toBe(Math.min(total, 3));
-          const rest = block?.querySelector("p.rest a");
-          if (total > 3) {
-            expect(rest?.getAttribute("href"), `${model.slug} ${kind}`).toBe(`/bags/${model.slug}#reviews`);
-          } else {
-            expect(rest, `${model.slug} ${kind}`).toBeNull();
-          }
+          // The markup holds each part once, so no copy or stray part hides behind the version switch.
+          const inMarkup = (sel: string) => card.querySelectorAll(`.pc.${kind}${sel}`).length;
+          expect([inMarkup(""), inMarkup(" li")], model.slug).toEqual([points.size > 0 ? 1 : 0, points.size]);
+          const anchors = [...card.querySelectorAll(`.pc.${kind} p.rest`)].map((p) => p.querySelectorAll("a").length);
+          expect(anchors, `${model.slug} ${kind} links in each "more" line`).toEqual(Array(links.size).fill(1));
         }
       }
     } finally {

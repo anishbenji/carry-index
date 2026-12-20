@@ -100,7 +100,7 @@ Two flows, each with its own director:
   request or merges.
 - **The software director** owns everything else, and ships that branch. It never changes the approved files under
   `data/`, `content/` and `drawings/`; it may add the bag's drawing rows, its entry in the approved bags list and the
-  change note.
+  change note, and update the reviewed list of overlapping chart marks (`overlappingPairs`).
   A problem caused by content goes back to the content director, and so does a wrong claim on the live site.
 - **Journal posts** come finished from the writing thread. The software director copies the text word for word into
   `content/journal/` and adds the front matter and the addresses.
@@ -126,6 +126,13 @@ and never rides along with it.
   removed only to match a content change whose approval by the owner is quoted in the pull request. Loosening a check,
   as opposed to an entry, is not content: it waits for the owner, with a reason. Unserved sketch files may be removed
   only when the optimiser reports them as removed.
+- When a test resting on bag content is written, or fails because content changed, first decide whether it records an
+  approval or checks the site. Approvals are decided by the content director with the owner. A site test takes its
+  expected value from `data/` or the exported catalogue, never from the site's own code, or uses a made-up bag, so
+  valid content never fails it just because a count or example changed.
+- A content pull request may change the reviewed list of overlapping chart marks (`overlappingPairs`). Adding an overlap
+  needs the owner's OK, quoted in the pull request. One that a content change has removed comes off the list with that
+  change.
 - A pull request that touches anything else (components, build code, schema, budgets, CI) is not a content one: split
   that part out.
 - The full local check suite still runs and must pass. Review covers what changed for readers: before and after renders

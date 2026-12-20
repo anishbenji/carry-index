@@ -9,8 +9,8 @@
 
 /**
  * The query parameters a published URL may keep, per host, with the form each value must have (a regular-expression
- * source). Started empty and filled only with what the sources on file need (29 Nov 2026): YouTube's video id, and
- * the WordPress post id four sites' links use.
+ * source). Started empty and filled only with what the sources on file need (29 Nov 2026): YouTube's video id, the
+ * WordPress post id four sites' links use, and the version a shop's page opens on where one page sells several.
  */
 export const PUBLIC_QUERY_PARAMS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   "www.youtube.com": { v: "[A-Za-z0-9_-]{11}" },
@@ -18,6 +18,7 @@ export const PUBLIC_QUERY_PARAMS: Readonly<Record<string, Readonly<Record<string
   "brooksreview.net": { p: "[0-9]{1,12}" },
   "www.ula-equipment.com": { p: "[0-9]{1,12}" },
   "nomadsnation.com": { p: "[0-9]{1,12}" },
+  "reworkgear.com": { variant: "[0-9]{1,16}" },
 };
 
 /**
