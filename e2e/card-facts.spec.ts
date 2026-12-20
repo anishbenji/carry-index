@@ -96,7 +96,10 @@ for (const javaScriptEnabled of [true, false]) {
     test("a card shows only the selected version’s statements and sources", async ({ page }) => {
       const bag = exportedListing().find(({ builds, makerSays }) => {
         const own = makerSays.filter((line) => !builds.every(({ slug }) => line.appliesTo.includes(slug)));
-        return own.length < makerSays.length && new Set(own.map((line) => line.appliesTo.join())).size > 1;
+        return (
+          own.length < makerSays.length &&
+          new Set(own.map((line) => builds.map(({ slug }) => line.appliesTo.includes(slug)).join())).size > 1
+        );
       });
       const full = exportedModels().find((model) => model.slug === bag?.slug);
       if (!bag || !full) throw new Error("No listed bag has a shared maker statement and two on different versions");

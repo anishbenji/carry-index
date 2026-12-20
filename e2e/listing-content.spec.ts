@@ -182,7 +182,7 @@ async function expectRangeBreaks(page: Page, path: string) {
       (el) => el.getClientRects().length > 0 && el.textContent?.includes("\u2013"),
     );
     const cell = range?.closest<HTMLElement>(".specs > div");
-    if (!range || !cell || cell.getBoundingClientRect().width > 160) return null;
+    if (!range?.classList.contains("rng") || !cell || cell.getBoundingClientRect().width > 160) return null;
     range.textContent = "12\u202f251\u201318\u202f831\u202fcu\u00a0in";
     const past = () =>
       range.getBoundingClientRect().right -
@@ -191,16 +191,9 @@ async function expectRangeBreaks(page: Page, path: string) {
     range.style.whiteSpace = "nowrap";
     return { wrapped, oneLine: past() };
   });
-  expect(spill).not.toBeNull();
+  expect(spill, `${path} has a range in a half-width cell`).not.toBeNull();
   expect(spill?.wrapped).toBeLessThanOrEqual(0.5);
   expect(spill?.oneLine).toBeGreaterThan(0.5);
-}
-
-/** Every rule a page's inlined styles hold for ranges. */
-async function rangeRules(page: Page, path: string): Promise<string[]> {
-  const html = await (await page.request.get(path)).text();
-  const css = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((style) => style[1]).join("");
-  return css.match(/[^{}]*\.rng\b[^{}]*\{[^}]*\}/g) ?? [];
 }
 
 test("a range breaks after its dash in a half-width spec cell at 320 px instead of spilling out", {
@@ -214,11 +207,7 @@ test("a range breaks after its dash in a half-width spec cell at 320 px instead 
   const host = real[0];
   if (!host || !bag) throw new Error("No real or no made-up bag has a range");
   await bagPageFixture(page, bag, host.slug);
-  await expectRangeBreaks(page, `/bags/${bag.slug}`);
-  await expectRangeBreaks(page, `/bags/${host.slug}`);
-  const rules = await rangeRules(page, `/bags/${host.slug}`);
-  expect(rules.join()).toContain("white-space:normal");
-  for (const { slug } of real) expect(await rangeRules(page, `/bags/${slug}`), `${slug}'s range rules`).toEqual(rules);
+  for (const { slug } of [bag, ...real]) await expectRangeBreaks(page, `/bags/${slug}`);
 });
 
 test("a card's spec grid has two columns on a phone and no empty cell at any width", { tag: "@once" }, async ({

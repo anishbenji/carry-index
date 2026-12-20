@@ -144,9 +144,17 @@ test.describe("without scripts", () => {
 test("a clipped perspective starts without a sideways swipe before the fallback", { tag: "@phone-light" }, async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.goto("/backpacks");
+  const card = page.locator("[data-facet-list] > .card").first();
+  const real = card.locator(".draw img");
+  await expect(real).toHaveCount(approvedViews((await card.getAttribute("data-model")) ?? "").length);
+  for (const image of await real.all()) {
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(() => image.evaluate((img) => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  }
   // A made-up first card whose four square views are wider than the strip, so its ¾ starts past the edge whichever bag
-  // the real list opens with. The tests above check that the real first card loads all its views at once.
-  // The list opens with its lightest bag.
+  // the real list opens with. The list opens with its lightest bag.
   const packs = comparisonModels();
   const lead = packs.find((pack) => pack.slug === "daily");
   const later = packs.find((pack) => pack.slug === "travel");
@@ -156,9 +164,7 @@ test("a clipped perspective starts without a sideways swipe before the fallback"
     return { front: view("front"), side: view("side"), back: view("back"), iso: view("iso") };
   };
   const drawings = { [lead.slug]: drawingOf(lead.slug), [later.slug]: drawingOf(later.slug) };
-  await page.setViewportSize({ width: 320, height: 900 });
   await comparisonFixture(page, "/backpacks", [lead, later], drawings);
-  const card = page.locator("[data-facet-list] > .card").first();
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><path d="M0 0h1000v1000H0z"/></svg>';
   await page.route("**/drawings/synthetic/**", async (route) => {
     // The ¾ arrives only once the page has asked for it early: a strip never swiped would leave it lazy.

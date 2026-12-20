@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { comparisonFixture } from "./comparison-fixture.ts";
+import { exportedModels } from "./drawing-catalogue.ts";
 import { gotoReady, paged } from "./ready.ts";
 
 const LISTING = "/backpacks/uhmwpe";
@@ -73,8 +74,8 @@ test("UHMWPE comparison marks follow the maker filter and return when it is clea
 });
 
 /** Filters a list's comparison down to nothing and back, and reads its key in both units. */
-async function expectEmptyKey(page: Page, path: string) {
-  await page.goto(`${path}?volume=99-99`);
+async function expectEmptyKey(page: Page, path: string, litres: number) {
+  await page.goto(`${path}?volume=${litres}-${litres}`);
   expect((await markedRows(page)).flat(2).length, "a filled comparison to empty").toBeGreaterThan(0);
   await page.locator('[data-units-set="metric"]').click();
   const key = page.locator("#table p.lede").first();
@@ -108,14 +109,17 @@ async function expectEmptyKey(page: Page, path: string) {
 
 test("an empty comparison leaves Price out of the key in both units", { tag: "@once" }, async ({ page }, info) => {
   await comparisonFixture(page, "/backpacks");
-  await expectEmptyKey(page, "/backpacks");
+  await expectEmptyKey(page, "/backpacks", 99);
   // A list split into pages keeps its table on a page of its own, without filters.
   await page.unrouteAll();
+  // Above every bag's volume, so no list has a row for it.
+  const litres =
+    Math.floor(Math.max(...exportedModels().flatMap((bag) => bag.builds.map((b) => b.capacityLitres)))) + 1;
   let live = 0;
   for (const path of ["/backpacks", "/backpacks/uhmwpe"]) {
     if (await paged(page.request, path)) continue;
     live++;
-    await expectEmptyKey(page, path);
+    await expectEmptyKey(page, path, litres);
   }
   if (live === 0) {
     const description = "every live list is split into pages, so only the made-up list was checked";
