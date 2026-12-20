@@ -585,7 +585,7 @@ describe("booted controls parity and late-card unit sync", () => {
     view.matchMedia = () => ({ addEventListener: () => {} }) as unknown as MediaQueryList;
     localStorage.clear();
     try {
-      initBootedListingControls(doc);
+      initBootedListingControls(doc, "America/New_York");
       expect(doc.documentElement.dataset.units).toBe("imperial");
       expect(doc.querySelector('[data-units-set="imperial"]')?.getAttribute("aria-pressed")).toBe("true");
       expect(doc.querySelector<HTMLElement>('[data-controls="prefs"]')?.hidden).toBe(false);
@@ -638,6 +638,48 @@ describe("booted controls parity and late-card unit sync", () => {
       bagDoc.querySelector<HTMLButtonElement>("[data-theme-cycle]")?.click();
       expect(bagDoc.querySelector("[data-theme-label]")?.textContent).toBe(THEME_LABELS.light);
       expect(localStorage.getItem(THEME_KEY)).toBe("light");
+    } finally {
+      localStorage.clear();
+    }
+  });
+
+  it("falls back to the timezone default on persisted pageshow when a saved imperial preference is removed", () => {
+    const doc = makeDoc(
+      `<!DOCTYPE html><html data-units="imperial"><body>
+        <div data-controls="prefs" hidden>
+          <button data-units-set="metric" aria-pressed="false">Metric</button>
+          <button data-units-set="imperial" aria-pressed="true">Imperial</button>
+        </div>
+        <ol class="cards" data-facet-list="backpacks">
+          <li><span id="w" data-unit="g" data-i="1.50 lb" data-m="680 g">1.50 lb</span></li>
+        </ol>
+      </body></html>`,
+    );
+    const view = doc.defaultView as Window & typeof globalThis;
+    view.matchMedia = () => ({ addEventListener: () => {} }) as unknown as MediaQueryList;
+    localStorage.clear();
+    localStorage.setItem(UNITS_KEY, "imperial");
+    try {
+      initBootedListingControls(doc, "Europe/London");
+      expect(doc.documentElement.dataset.units).toBe("imperial");
+      expect(doc.getElementById("w")?.textContent).toBe("1.50 lb");
+
+      localStorage.removeItem(UNITS_KEY);
+      const restored = new view.Event("pageshow");
+      Object.defineProperty(restored, "persisted", { value: true });
+      view.dispatchEvent(restored);
+
+      expect(doc.documentElement.dataset.units).toBeUndefined();
+      expect(doc.getElementById("w")?.textContent).toBe("680 g");
+      expect(doc.querySelector('[data-units-set="metric"]')?.getAttribute("aria-pressed")).toBe("true");
+      expect(doc.querySelector('[data-units-set="imperial"]')?.getAttribute("aria-pressed")).toBe("false");
+
+      doc.querySelector<HTMLButtonElement>('[data-units-set="imperial"]')?.click();
+      expect(doc.documentElement.dataset.units).toBe("imperial");
+      localStorage.setItem(UNITS_KEY, "furlongs");
+      view.dispatchEvent(restored);
+      expect(doc.documentElement.dataset.units).toBeUndefined();
+      expect(doc.getElementById("w")?.textContent).toBe("680 g");
     } finally {
       localStorage.clear();
     }

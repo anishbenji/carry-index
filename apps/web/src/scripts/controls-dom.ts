@@ -799,15 +799,16 @@ function mountBagControls(doc: Document, options: ControlsOptions): (Window & ty
 }
 
 /**
- * Controls for pages already booted by the full boot snippet (which already resolved the US time-zone default into
- * `:root[data-units]` before first paint), so those entries need not ship `US_TIME_ZONE`, `browserTimeZone`,
- * or `<select>` preference handlers.
+ * Controls for pages already booted by the full boot snippet, so those entries need not ship `<select>` preference
+ * handlers. Listing controls pass `fallbackUnits` so persisted bfcache restores after clearing storage still fall back
+ * to the timezone default rather than the unit active at boot.
  */
 function mountBootedControls(
   doc: Document,
   syncBoxes: (doc: Document) => void,
   observeBoxes: (doc: Document, view: (Window & typeof globalThis) | null) => void,
   onChange?: () => void,
+  fallbackUnits?: () => UnitsChoice,
 ): { view: (Window & typeof globalThis) | null; setTheme: (t: ThemeChoice, save?: boolean) => void } {
   const root = doc.documentElement;
   const view = doc.defaultView;
@@ -849,7 +850,15 @@ function mountBootedControls(
   const sync = (): void => {
     setTheme(parseTheme(storage ? get(THEME_KEY) : root.dataset.theme));
     const saved = storage ? get(UNITS_KEY) : null;
-    setUnits(saved === "metric" || saved === "imperial" ? saved : storage ? fallback : parseUnits(root.dataset.units));
+    setUnits(
+      saved === "metric" || saved === "imperial"
+        ? saved
+        : storage
+          ? fallbackUnits
+            ? fallbackUnits()
+            : fallback
+          : parseUnits(root.dataset.units),
+    );
   };
   view?.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
     if (parseTheme(root.dataset.theme) === "system") {
@@ -890,15 +899,22 @@ export function initBootedBagControls(doc: Document, onChange?: () => void): voi
 }
 
 /**
- * Booted listing controls: shared booted preference/build controls plus `[data-theme-set]`, content-visibility scroll
- * boxes, bare-template script activation, lazy listing island loader and return-to-your-bag state.
+ * Booted listing controls: shared booted preference/build controls plus `[data-theme-set]`, timezone-default units
+ * fallback on persisted pageshow, content-visibility scroll boxes, bare-template script activation, lazy listing
+ * island loader and return-to-your-bag state.
  */
-export function initBootedListingControls(doc: Document): void {
-  const { view, setTheme } = mountBootedControls(doc, syncScrollBoxes, observeScrollBoxes, () => {
-    const theme = parseTheme(doc.documentElement.dataset.theme);
-    for (const btn of doc.querySelectorAll<HTMLElement>("[data-theme-set]"))
-      press(btn, parseTheme(btn.dataset.themeSet) === theme);
-  });
+export function initBootedListingControls(doc: Document, timeZone?: string): void {
+  const { view, setTheme } = mountBootedControls(
+    doc,
+    syncScrollBoxes,
+    observeScrollBoxes,
+    () => {
+      const theme = parseTheme(doc.documentElement.dataset.theme);
+      for (const btn of doc.querySelectorAll<HTMLElement>("[data-theme-set]"))
+        press(btn, parseTheme(btn.dataset.themeSet) === theme);
+    },
+    () => defaultUnits(timeZone ?? browserTimeZone()),
+  );
   doc.addEventListener("click", (e) => {
     const btn = e.target instanceof Element ? e.target.closest<HTMLElement>("[data-theme-set]") : null;
     if (btn) setTheme(parseTheme(btn.dataset.themeSet), true);
