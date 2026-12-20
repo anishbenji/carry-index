@@ -54,6 +54,7 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "fyro-citta-sling-1l": "fyro-citta-sling-1l",
   "fyro-citta-sling-3l": "fyro-citta-sling-3l",
   "aer-sling-bag-3": "aer-sling-bag-3",
+  "moment-everything-sling-4l": "moment-everything-sling-4l",
 };
 
 /** The views every drawing set has: front and side, drawn on the cards and bag pages. */
@@ -357,6 +358,11 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     side: [103, 629.5, [-8, -8, 426, 638]],
     back: [120, 645.5, [-8, -8, 418, 654]],
   },
+  "moment-everything-sling-4l": {
+    front: [22, 602, [0, 0, 1438, 621]],
+    side: [46.5, 627, [0, 0, 482, 668]],
+    back: [21.5, 577.5, [0, 0, 1152, 620]],
+  },
 };
 
 /** Where a view's width or depth line is centred: `[centre, width]`, the body's middle and the viewBox's width it was
@@ -419,6 +425,7 @@ export const BODY_CENTRES: Readonly<Record<string, Readonly<Record<"front" | "si
   "fyro-citta-sling-1l": { front: [581, 1107], side: [161.5, 378], back: [650.5, 1212] },
   "fyro-citta-sling-3l": { front: [535, 1091], side: [135.5, 334], back: [745, 1361] },
   "aer-sling-bag-3": { front: [202, 383], side: [144.5, 426], back: [197.5, 418] },
+  "moment-everything-sling-4l": { front: [654, 1438], side: [203.5, 482], back: [565, 1152] },
 };
 
 /**
@@ -494,6 +501,7 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   "fyro-citta-sling-1l": ["front", "back"], // 3.6 % and 14.4 %.
   "fyro-citta-sling-3l": ["front", "back"], // 1.1 % and 9.6 %.
   "aer-sling-bag-3": ["front", "back"], // 2.0 % and 2.7 %.
+  "moment-everything-sling-4l": ["front", "back"], // 7.0 % and 3.1 %.
 };
 
 /** A listing fit: the share of its band's scale its views are drawn at, and its ¾'s height over theirs. */
