@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { gotoReady, watch } from "./ready.ts";
+import { gotoReady, paged, watch } from "./ready.ts";
 
 const path = "/bags/ctactical-ct21-plus";
 for (const width of [320, 390, 1440]) {
@@ -210,4 +210,82 @@ test("bag page drawings and airline fit degrade cleanly with JavaScript disabled
   } finally {
     await context.close();
   }
+});
+
+test("list cards share one summary and keep the airline panel off the list", async ({ page }) => {
+  const problems = await watch(page);
+  const requests: string[] = [];
+  page.on("request", (request) => {
+    if (/\/assets\/(summary|rules|airlines)-/.test(request.url())) requests.push(request.url());
+  });
+  await gotoReady(page, "/backpacks?fabric=uhmwpe");
+  if (!(await paged(page.request, "/backpacks"))) await page.locator("[data-facets-apply]").click();
+  await expect(page.locator("[data-count]")).toHaveText(/ of /);
+  const visible = page.locator(".cards > .card:not([hidden])");
+  await visible.last().locator(".af").scrollIntoViewIfNeeded();
+  await expect(visible.last().locator(".af i")).toHaveCount(16);
+  const fit = visible.first().locator(".af");
+  await fit.scrollIntoViewIfNeeded();
+  await expect(fit).toContainText("Personal item weight");
+  const text = await fit.textContent();
+  await page.locator('[data-units-set="imperial"]').click();
+  await expect(page.locator("html")).toHaveAttribute("data-units", "imperial");
+  expect(await fit.textContent()).toBe(text);
+  expect(requests).toEqual([expect.stringContaining("/assets/summary-")]);
+  await gotoReady(page, "/slings");
+  await page.locator(".cards .af").first().scrollIntoViewIfNeeded();
+  await expect(page.locator(".cards .af").first().locator("i")).toHaveCount(16);
+  expect(problems).toEqual([]);
+});
+
+test.describe("list cards without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+  test("leave no blank chart space and link to the bag", async ({ page }) => {
+    await page.goto("/backpacks/uhmwpe");
+    const card = page.locator(".cards > .card").first();
+    await expect(card.locator("h3 a").first()).toHaveAttribute("href", /^\/bags\//);
+    await expect(card.locator(".af")).toBeEmpty();
+    expect(await card.locator(".af").evaluate((el) => el.getBoundingClientRect().height)).toBeLessThanOrEqual(2);
+  });
+});
+
+test("airline counts follow the selected version and the version left by a fabric filter", async ({ page }) => {
+  await gotoReady(page, "/backpacks");
+  const card = page.locator("#bag-aer-city-pack-2");
+  const fit = card.locator(".af");
+  await fit.scrollIntoViewIfNeeded();
+  await expect(fit).toContainText("Carry-on weight");
+  const ultra = card.locator('[data-version="city-pack-2-ultra"] input');
+  const cordura = card.locator('.bsw [data-version="city-pack-2"]');
+  await expect(ultra).toBeChecked();
+  const original = (await fit.textContent()) ?? "";
+  await cordura.click();
+  await expect(cordura.locator("input")).toBeChecked();
+  await expect(fit).not.toHaveText(original);
+  await expect(fit).toContainText("Carry-on weight");
+  await page.locator("[data-facets-open]").click();
+  await page
+    .locator("#cj-filter-fabric")
+    .getByRole("button", { name: /^UHMWPE \(/ })
+    .click();
+  await expect(cordura).toBeHidden();
+  await expect(ultra).toBeChecked();
+  await expect(fit).toHaveText(original);
+});
+
+test("the next card retries a failed airline summary without using the cached response", async ({ page }) => {
+  await page.addInitScript(() => {
+    const fetch = window.fetch;
+    window.fetch = Object.assign((input: RequestInfo | URL, init?: RequestInit) => {
+      if (String(input).includes("/assets/summary-") && init?.cache !== "reload")
+        return Promise.reject(new Error("offline"));
+      return fetch(input, init);
+    }, fetch);
+  });
+  await gotoReady(page, "/backpacks");
+  const slots = page.locator(".cards .af");
+  await slots.first().scrollIntoViewIfNeeded();
+  await expect(slots.first()).toHaveText("The airline list didn’t load.");
+  await slots.last().scrollIntoViewIfNeeded();
+  await expect(slots.last()).toContainText("Carry-on weight");
 });

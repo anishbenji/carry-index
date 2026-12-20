@@ -338,7 +338,10 @@ fabric family notes) is in `src/pages.tsx`.
 - A card names its fabric once, in the Fabric tile: the build's exact fabric and grade from the export's
   `shellFabrics` in order (`fabricGrades` in `src/listing-view.ts`: "ULTRA 400X", or "ULTRA 400X · ULTRA 200X" for a
   shell in two), each linked to the fabric note that covers it (`fabricNotePath`: ULTRA styles to `/fabrics/ultra`,
-  Graflyte to `/fabrics/graflyte`). The maker's own wording (`fabricAsNamed`) stays in the export and is not shown:
+  Graflyte to `/fabrics/graflyte`). A second listed fabric (`fabric.secondary`, exported as `secondaryFabrics`)
+  follows the shell grades with the same " · " join and the same links (`shownFabrics` in `src/format.ts`), in the
+  tile and the Versions table only: the fabric class, filters, sort keys, chart and UHMWPE listing read the shell
+  alone. The maker's own wording (`fabricAsNamed`) stays in the export and is not shown:
   the fabric notes say who makes what. On a multi-build card the tile follows the build switch. The drawing's caption
   says only what the drawing is ("Sketch · to scale"), and the comparison table's Fabric column shows the same grade
   for each build.
@@ -736,9 +739,19 @@ reads: a skipped card taller than its reserved height keeps that height while it
 last links landed on the next card's switches and Lighthouse's axe failed both as overlapping targets (#52). The
 reserved card height is the mean card’s, including its pitch, so the comparison table below the cards stays close to
 its place as they are drawn; the tallest card's would push it thousands of pixels down. The heights are measured in Archivo: in
-the system font text wraps differently, so a measurement must wait for the font. The card reserves measured at 320,
-360, 700 and 900 px average the metric and imperial means: 2043, 1947, 1608 and 1398 px. At 1100 px, they are
-1150 px in metric and 1131 px in imperial. The last card is always laid out, so a
+the system font text wraps differently, so a measurement must wait for the font. The reserves below are in pixels. At 320, 360, 700 and 900 px the reserve
+averages the metric and imperial means. At 1100 px each unit system has its own reserve. With scripts enabled,
+measure the default version of every card with its airline bars drawn, counting both backpack pages together.
+Lists without their own measurement use the backpack values.
+
+| Cards | 320 | 360 | 700 | 900 | 1100 metric | 1100 imperial |
+|---|---:|---:|---:|---:|---:|---:|
+| Without scripts | 2043 | 1947 | 1608 | 1398 | 1150 | 1131 |
+| Backpacks | 2354 | 2165 | 1995 | 1628 | 1333 | 1322 |
+| UHMWPE backpacks | 2695 | 2470 | 2202 | 1878 | 1528 | 1511 |
+| Slings and crossbodies | 1804 | 1647 | 1587 | 1220 | 1129 | 1120 |
+
+The last card is always laid out, so a
 jump to the table lands on its heading whatever that card's height. In `@media print`, all three revert to `content-visibility:
 visible` and `overflow: visible` so every card prints in full.
 

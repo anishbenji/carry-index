@@ -4,21 +4,26 @@ import { add, adoptStyle, verifiedText } from "./verified-asset.ts";
 export { add };
 
 declare const __FIT_ASSET__: VerifiedAsset;
+// Unbundled renderers have no generated asset.
+export const summaryAsset = typeof __FIT_ASSET__ === "undefined" ? undefined : __FIT_ASSET__;
 
-function bars(el: HTMLElement, counts: number[][], words: string[]) {
+export function fitRows<T>(
+  el: HTMLElement,
+  counts: number[][],
+  words: string[],
+  heading: "h2" | "h4",
+  bar: (box: HTMLElement, values: number[], sum: number) => T,
+) {
   el.replaceChildren();
   const sum = (counts[0] as number[]).reduce((a, b) => a + b);
-  add(add(el, "h2", words[5]), "span", `${sum} airline${sum === 1 ? "" : "s"}`);
-  const ctxs = counts.map((v, i) => {
+  add(add(el, heading, words[5]), "span", `${sum} airline${sum === 1 ? "" : "s"}`);
+  return counts.map((v, i) => {
     const row = add(el, "div");
     const w = i % 2;
     const n = sum - (v[3] as number);
     add(row, "b", words[i]);
     const box = add(row, "div");
-    const c = add(box, "canvas");
-    c.ariaHidden = "true";
-    c.width = sum || 1;
-    c.height = 1;
+    const result = bar(box, v, sum);
     add(
       box,
       "span",
@@ -26,6 +31,16 @@ function bars(el: HTMLElement, counts: number[][], words: string[]) {
         .map((a, k) => `${w || k === 3 ? a : n ? `${Math.round((a * 100) / n)}%` : "–"} ${words[7 + w * 4 + k]}`)
         .join(" · "),
     );
+    return result;
+  });
+}
+
+function bars(el: HTMLElement, counts: number[][], words: string[]) {
+  const ctxs = fitRows(el, counts, words, "h2", (box, _, sum) => {
+    const c = add(box, "canvas");
+    c.ariaHidden = "true";
+    c.width = sum || 1;
+    c.height = 1;
     return c.getContext("2d") as CanvasRenderingContext2D;
   });
   return () => {

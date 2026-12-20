@@ -19,7 +19,7 @@ import {
 } from "./drawing-scale.ts";
 import type { Drawing, DrawingSet } from "./drawings.ts";
 import { BODY_CENTRES, bodyFoot, DRAWINGS, dropPercent, shiftClass } from "./drawings.ts";
-import { fabricGrade, fabricGrades, formatFabric, formatGrams } from "./format.ts";
+import { fabricGrade, formatFabric, formatGrams, shownFabrics } from "./format.ts";
 import {
   CLASS_NAMES,
   cardKeys,
@@ -779,7 +779,7 @@ function WeightConversion(props: { build: PublicBuild }) {
 function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLitre: Range | undefined }) {
   const b = props.build;
   const facts = specFacts(b);
-  const styles = fabricGrades(b);
+  const styles = shownFabrics(b);
   const grades = props.bag && styles.length === 0 ? [formatFabric(b.fabric)] : styles;
   return (
     <dl class="specs">
@@ -1430,6 +1430,10 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
   const summary = modelSummary(model);
   const builds = summary.versions;
   const multi = summary.count > 1;
+  // The summary follows catalogue order even when the listing omits other fabrics.
+  const { catalogueBuilds = model.builds }: PublicModel & { catalogueBuilds?: PublicModel["builds"] } = model;
+  // NO_CARRY_TYPES in packages/schema/src/bag-types.ts. The web app imports schema types only.
+  const showFit = !["pouch", "dopp-kit", "packing-cube", "laptop-sleeve"].includes(model.category);
   const gallery = photoGroups(model, builds);
   const claims = model.claims;
   const makerSections = statementSections(model.makerSays, builds);
@@ -1497,7 +1501,7 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
                     type="radio"
                     name={`b-${model.slug}`}
                     value={String(i() + 1)}
-                    data-fit={bag ? model.builds.indexOf(build) : undefined}
+                    data-fit={bag || showFit ? catalogueBuilds.indexOf(build) : undefined}
                     data-version={bag ? versionId(build.slug) : undefined}
                     id={bag ? `#${versionId(build.slug)}` : undefined}
                     checked={i() === 0}
@@ -1715,6 +1719,9 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
                 </For>
               </Show>
             </div>
+          </Show>
+          <Show when={!bag && showFit}>
+            <div class="af" data-fit={multi ? undefined : catalogueBuilds.indexOf(builds[0])}></div>
           </Show>
           <Show when={bag}>
             <div class="af" data-slug={model.slug} data-err="The airline list didn’t load. Reopen to retry."></div>

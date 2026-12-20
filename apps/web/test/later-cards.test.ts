@@ -205,40 +205,50 @@ describe("the page of a large list", () => {
     }
   });
 
-  it("puts a one-card second page on the same listing scripts as page 1, never bag-controls", () => {
-    const { models, drawings } = page(21);
-    const bagSrc = "/assets/bag-controls-AbCdEf12.js";
-    const listingSrc = "/assets/listing-controls-AbCdEf12.js";
-    const homeSrc = "/assets/home-controls-AbCdEf12.js";
-    const themeSrc = "/assets/controls-AbCdEf12.js";
-    const largeListSrc = "/assets/large-list-AbCdEf12.js";
-    const directorySrc = "/assets/bags-AbCdEf12.js";
-    const files = assembleSite({
-      testWithoutBagSheet: true,
-      pages: sitePages({ ...CATALOGUE, models }, drawings),
-      renderBody: render,
-      css: styles,
-      headers: "/*\n  Content-Security-Policy: default-src 'none'\n",
-      inlineScript: bootScript(bagSrc),
-      homeScript: bootScript(homeSrc),
-      listingScript: bootScript(listingSrc),
-      themeScript: footerBootScript(themeSrc),
-      scriptSrc: bagSrc,
-      homeScriptSrc: homeSrc,
-      listingScriptSrc: listingSrc,
-      themeScriptSrc: themeSrc,
-      directorySrc,
-      largeListSrc,
-    }).files;
-    const first = files.get("backpacks.html") ?? "";
-    const second = files.get("backpacks/page/2.html") ?? "";
-    expect(cardsOf(second)).toHaveLength(1);
-    expect(second).toContain(listingSrc);
-    expect(second).toContain(largeListSrc);
-    expect(second).not.toContain(bagSrc);
-    expect(first).toContain(listingSrc);
-    expect(first).toContain(largeListSrc);
-  });
+  it.each([false, true])(
+    "puts a one-card second page on the same listing scripts as page 1, never bag-controls (all UHMWPE: %s)",
+    (allUltra) => {
+      const { models, drawings } = page(21);
+      if (allUltra) for (const model of models) for (const build of model.builds) build.fabric = "uhmwpe";
+      const bagSrc = "/assets/bag-controls-AbCdEf12.js";
+      const listingSrc = "/assets/listing-controls-AbCdEf12.js";
+      const homeSrc = "/assets/home-controls-AbCdEf12.js";
+      const themeSrc = "/assets/controls-AbCdEf12.js";
+      const largeListSrc = "/assets/large-list-AbCdEf12.js";
+      const directorySrc = "/assets/bags-AbCdEf12.js";
+      const files = assembleSite({
+        testWithoutBagSheet: true,
+        pages: sitePages({ ...CATALOGUE, models }, drawings),
+        renderBody: render,
+        css: styles,
+        headers: "/*\n  Content-Security-Policy: default-src 'none'\n",
+        inlineScript: bootScript(bagSrc),
+        homeScript: bootScript(homeSrc),
+        listingScript: bootScript(listingSrc),
+        themeScript: footerBootScript(themeSrc),
+        scriptSrc: bagSrc,
+        homeScriptSrc: homeSrc,
+        listingScriptSrc: listingSrc,
+        themeScriptSrc: themeSrc,
+        directorySrc,
+        largeListSrc,
+      }).files;
+      const first = files.get("backpacks.html") ?? "";
+      const second = files.get("backpacks/page/2.html") ?? "";
+      expect(cardsOf(second)).toHaveLength(1);
+      expect(second).toContain(listingSrc);
+      expect(second).toContain(largeListSrc);
+      expect(second).not.toContain(bagSrc);
+      expect(first).toContain(listingSrc);
+      expect(first).toContain(largeListSrc);
+      if (!allUltra) return;
+      const filtered = files.get("backpacks/uhmwpe/page/2.html") ?? "";
+      expect(cardsOf(filtered)).toHaveLength(1);
+      expect(filtered).toContain(listingSrc);
+      expect(filtered).toContain(largeListSrc);
+      expect(filtered).not.toContain(bagSrc);
+    },
+  );
 
   it.each([
     [31, [20, 11]],
