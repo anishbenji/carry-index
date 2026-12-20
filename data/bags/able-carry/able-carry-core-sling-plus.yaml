@@ -36,9 +36,9 @@ model:
   photos: []
   reviews: []
   pitch:
-    text: "A crossbody tablet sling in ULTRA laminate."
+    text: A tablet sling with a divided front pocket and a zipped wallet pocket against your back.
     basis: ours
-    decided: '2026-12-16'
+    decided: '2026-12-21'
     source: able-carry-core-sling-plus-ultra-black
 variants:
 - id: able-carry-core-sling-plus-ultra-200x
