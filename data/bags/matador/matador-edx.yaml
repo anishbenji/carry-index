@@ -5,7 +5,7 @@ migration:
   photos: The img/ rows record the old page’s photos. Those rows are excluded from the gallery.
   sources_search: Claims and spec gaps were searched on 13 Nov 2026; see evidence on each claim and reports/sources-search-2026-11-13.md
   proposals: Applied on 13 Nov 2026 by tools/migrate/apply_decisions.py, following Anish's rulings of that day.
-  availability: Removed on 13 Nov 2026. Each build links out instead; the old strings stay under legacy.
+  availability: Removed on 13 Nov 2026, when shop links replaced availability labels. The original strings are under legacy.
 model:
   id: matador-edx
   legacy_id: edx
@@ -535,7 +535,7 @@ variants:
     - laptop
     - fabric.shell
     - release
-    note: Matador's page returned 404 on 15 Dec 2026. Only the warranty rests on it; its archived copy of 5 Oct 2025 states it.
+    note: Matador's live page returned 404 on 15 Dec 2026. Its 5 Oct 2025 archive provides the warranty terms.
   units:
     weight:
       metric:
