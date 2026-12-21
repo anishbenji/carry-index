@@ -3313,10 +3313,91 @@ matador-edx-lite-shop-2025:
   title: Matador® x Carryology EDX™ Lite Backpack
   archived: null
   last_ok: '2026-12-21'
+evergoods-civic-half-zip:
+  url: https://evergoods.us/products/civic-half-zip
+  kind: maker-page
+  publisher: Evergoods
+  archived: null
+  last_ok: '2026-12-21'
+evergoods-civic-travel-bag:
+  url: https://evergoods.us/products/civic-travel-bag
+  kind: maker-page
+  publisher: Evergoods
+  archived: null
+  last_ok: '2026-12-21'
+evergoods-civic-panel-loader:
+  url: https://evergoods.us/products/civic-panel-loader
+  kind: maker-page
+  publisher: Evergoods
+  archived: null
+  last_ok: '2026-12-21'
+evergoods-civic-panel-loader-x-pac:
+  url: https://evergoods.us/products/civic-panel-loader-x-pac
+  kind: maker-page
+  publisher: Evergoods
+  archived: null
+  last_ok: '2026-12-21'
+evergoods-civic-panel-loader-waxed-canvas:
+  url: https://evergoods.us/products/civic-panel-loader-waxed-canvas
+  kind: maker-page
+  publisher: Evergoods
+  archived: null
+  last_ok: '2026-12-21'
 evergoods-mountain-panel-loader-22l:
   url: https://evergoods.us/products/mountain-panel-loader-22l
   kind: maker-page
   publisher: Evergoods
+  archived: null
+  last_ok: '2026-12-21'
+evergoods-mountain-panel-loader-22l-x-pac:
+  url: https://evergoods.us/products/mountain-panel-loader-22l-x-pac
+  kind: maker-page
+  publisher: Evergoods
+  archived: null
+  last_ok: '2026-12-21'
+pack-hacker-civic-half-zip-22l:
+  url: https://www.packhacker.com/travel-gear/evergoods/civic-half-zip-22l-v3/
+  kind: review
+  publisher: Pack Hacker
+  published: '2025-07-29'
+  archived: null
+  last_ok: '2026-12-21'
+pack-hacker-civic-half-zip-26l:
+  url: https://www.packhacker.com/travel-gear/evergoods/civic-half-zip-26l-v3/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-21'
+pack-hacker-civic-travel-bag-20l:
+  url: https://www.packhacker.com/travel-gear/evergoods/civic-travel-bag-20l-ctb20/
+  kind: review
+  publisher: Pack Hacker
+  published: '2025-05-21'
+  archived: null
+  last_ok: '2026-12-21'
+pack-hacker-civic-travel-bag-35l:
+  url: https://www.packhacker.com/travel-gear/evergoods/civic-travel-bag-35l-ctb35/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-21'
+pack-hacker-civic-panel-loader-16l:
+  url: https://www.packhacker.com/travel-gear/evergoods/civic-panel-loader-16l/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-21'
+pack-hacker-civic-panel-loader-24l:
+  url: https://www.packhacker.com/travel-gear/evergoods/civic-panel-loader-24l/
+  kind: review
+  publisher: Pack Hacker
+  published: '2024-11-14'
+  archived: null
+  last_ok: '2026-12-21'
+pack-hacker-mountain-panel-loader-22l:
+  url: https://www.packhacker.com/travel-gear/evergoods/mountain-panel-loader-22l-mpl22/
+  kind: review
+  publisher: Pack Hacker
   archived: null
   last_ok: '2026-12-21'
 pack-hacker-civic-access-pouch-0-5l:

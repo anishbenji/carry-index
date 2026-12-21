@@ -155,13 +155,13 @@ variants:
       quote: 'Luggage pass-through sleeve'
 features:
 - id: almond-oak-25l-v1-expansion
-  text: The pack expands from 25 L to 30 L.
+  text: The pack expands when you need more room.
   scope: design
   sources:
   - almond-oak-25l-v1
   applies_to:
   - almond-oak-25l-v1-nylon-280d
-  status: draft
+  status: approved
 - id: almond-oak-25l-v1-divider
   text: The suitcase-style opening has a zipped mesh pocket in the divider.
   scope: design
@@ -169,5 +169,5 @@ features:
   - almond-oak-25l-v1
   applies_to:
   - almond-oak-25l-v1-nylon-280d
-  status: draft
+  status: approved
 claims: []

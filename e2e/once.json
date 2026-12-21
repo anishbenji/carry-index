@@ -134,6 +134,13 @@
   },
   {
     "file": "card-drawings.spec.ts",
+    "title": "front straps that hang below the body clear the row's width lines",
+    "tag": "light",
+    "reason": "Desktop pairs and the phone strip take their room from different rules; dark changes no layout.",
+    "proof": "Ran: removed the --fh declaration from listingGeometryCss -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "card-drawings.spec.ts",
     "title": "at 1024px an odd drawing is centred and drawings can outgrow top-aligned text",
     "tag": "once",
     "reason": "Sets explicit desktop width (1024/1100/1280/1440 px); dark changes no layout.",

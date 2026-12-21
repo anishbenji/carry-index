@@ -149,7 +149,7 @@ features:
   - aer-sling-bag-3
   applies_to:
   - aer-sling-bag-3-1680d
-  status: draft
+  status: approved
 - id: aer-sling-bag-3-strap
   text: The padded strap adjusts for either shoulder.
   scope: design
@@ -157,5 +157,5 @@ features:
   - aer-sling-bag-3
   applies_to:
   - aer-sling-bag-3-1680d
-  status: draft
+  status: approved
 claims: []

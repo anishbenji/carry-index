@@ -150,7 +150,7 @@ features:
   - fyro-citta-sling
   applies_to:
   - fyro-citta-sling-1l-carbonlite-330d
-  status: draft
+  status: approved
 - id: fyro-citta-sling-1l-pouch
   text: The strap comes off to turn the sling into a tech pouch.
   scope: design
@@ -158,5 +158,5 @@ features:
   - fyro-citta-sling
   applies_to:
   - fyro-citta-sling-1l-carbonlite-330d
-  status: draft
+  status: approved
 claims: []

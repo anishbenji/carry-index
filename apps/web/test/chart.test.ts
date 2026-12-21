@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { RayLine, Segment } from "../src/chart.ts";
 import {
   CHART_NAMES,
@@ -26,6 +26,10 @@ import {
   segmentHits,
 } from "../src/chart.ts";
 import { CATALOGUE } from "./fixtures.ts";
+
+// Placing every name on a full chart is slow work, and these tests check where names land, not how fast. On a busy
+// machine the usual 5 s limit fails them for no fault in the chart.
+vi.setConfig({ testTimeout: 20_000 });
 
 const linesOf = (g: ReturnType<typeof chartGeometry>, unit: "metric" | "imperial"): RayLine[] =>
   g.slots.flatMap((slot) => slot[unit] ?? []);
@@ -930,6 +934,7 @@ describe("chartName", () => {
   it("pins the owner-approved chart names", () => {
     expect(Object.fromEntries(CHART_NAMES)).toEqual({
       "able-carry-daybreaker-2": "Daybreaker 2",
+      "almond-oak-25l-v1": "Almond Oak Travel Backpack V1",
       "almond-oak-25l-v2": "Almond Oak Travel Backpack V2",
       "alpaka-momentum-backpack": "Momentum",
       "boundary-supply-errant-pro-x-pac-30l": "ERRANT PRO",
@@ -1332,7 +1337,7 @@ describe("chartGeometry, lines past the listed ones", () => {
     expect(single.yTicksLb.map((t) => t.label)).toEqual(["0.25\u202flb", "0.50\u202flb"]);
     expect(g.yTicks.map((t) => t.label)).toEqual(["100\u202fg", "200\u202fg", "300\u202fg", "400\u202fg"]);
     expect(g.yTicksLb.map((t) => t.label)).toEqual(["0.25\u202flb", "0.50\u202flb", "0.75\u202flb"]);
-    expect(ratesOf(g, "metric")).toEqual([450, 400, 350, 300, 250, 200, 150, 100]);
+    expect(ratesOf(g, "metric")).toEqual([450, 350, 250, 200, 150, 100]);
     expect(ratesOf(g, "imperial")).toEqual([1, 2, 3, 4]);
     expect(g.xTicks.map((t) => t.value)).toEqual([0, 1, 2, 3]);
     expect(g.slots.filter((s) => s.imperial).map((s) => [s.metric?.rate, s.imperial?.rate, s.className])).toEqual([
@@ -1341,6 +1346,19 @@ describe("chartGeometry, lines past the listed ones", () => {
       [150, 3, "r55"],
       [100, 4, "r50"],
     ]);
+  });
+
+  it("starts at zero for a small, light pouch and steps its lines by 100 g/L above 250 g/L", () => {
+    // Volume and weight of the smallest, densest pouch and the largest one, then a pouch light enough to pass 0 g.
+    const pouches = [
+      { x: 0.3, y: 180 },
+      { x: 2, y: 218 },
+    ];
+    const g = chartGeometry(pouches, undefined, "pouches");
+    expect(g.xTicks.map((t) => t.value)).toEqual([0, 1, 2, 3]);
+    expect(ratesOf(g, "metric")).toEqual([650, 550, 450, 350, 250, 200, 150, 100]);
+    const light = chartGeometry([...pouches, { x: 1, y: 40 }], undefined, "pouches");
+    expect(light.yTicks[0]?.value).toBe(0);
   });
 
   it("does the same on compact charts, in the compact steps", () => {

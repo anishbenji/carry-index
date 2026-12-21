@@ -87,3 +87,7 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 58. [GEAR AID — Tenacious Tape](https://www.gearaid.com/products/tenacious-tape-repair-tape)
 59. [GEAR AID — FAQs](https://www.gearaid.com/pages/faqs)
 60. [Sailrite — CORDURA 500D Mil-Spec](https://www.sailrite.com/Cordura-500D-Mil-Spec-Ranger-Green-60-Fabric)
+61. [EVERGOODS — Mountain Panel Loader 22L](https://evergoods.us/products/mountain-panel-loader-22l)
+62. [EVERGOODS — CIVIC Access Pouch 0.5L](https://evergoods.us/products/civic-access-pouch-0-5l)
+63. [EVERGOODS — CIVIC Access Pouch 1L](https://evergoods.us/products/civic-access-pouch-1l)
+64. [EVERGOODS — CIVIC Access Pouch 2L](https://evergoods.us/products/civic-access-pouch-2l)

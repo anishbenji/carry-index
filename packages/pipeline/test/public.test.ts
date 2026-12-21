@@ -2305,6 +2305,21 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
     ],
   },
   "mokobara/mokobara-briefcase": { versions: ["mokobara-briefcase-nylon"] },
+  "evergoods/evergoods-civic-half-zip-22l": { versions: ["civic-half-zip-22l"] },
+  "evergoods/evergoods-civic-half-zip-26l": { versions: ["civic-half-zip-26l"] },
+  "evergoods/evergoods-civic-panel-loader-16l": {
+    versions: ["civic-panel-loader-16l", "civic-panel-loader-16l-waxed-canvas", "civic-panel-loader-16l-x-pac"],
+  },
+  "evergoods/evergoods-civic-panel-loader-24l": {
+    versions: ["civic-panel-loader-24l", "civic-panel-loader-24l-waxed-canvas", "civic-panel-loader-24l-x-pac"],
+  },
+  "evergoods/evergoods-civic-travel-bag-20l": {
+    versions: ["civic-travel-bag-20l", "civic-travel-bag-20l-waxed-canvas", "civic-travel-bag-20l-x-pac"],
+  },
+  "evergoods/evergoods-civic-travel-bag-35l": { versions: ["civic-travel-bag-35l"] },
+  "evergoods/evergoods-mountain-panel-loader-22l": {
+    versions: ["mountain-panel-loader-22l", "mountain-panel-loader-22l-x-pac"],
+  },
   "moment/moment-everything-sling-4l": { versions: ["moment-everything-sling-4l-urban-ripstop"] },
   "tomtoc/tomtoc-explorer-t21-s": {
     versions: ["tomtoc-explorer-t21-s-recycled-polyester", "tomtoc-explorer-t21-s-x-pac"],

@@ -1,0 +1,412 @@
+model:
+  id: evergoods-civic-travel-bag-20l
+  brand: evergoods
+  label: CIVIC Travel Bag 20L
+  family: CIVIC Travel Bag
+  category: backpack
+  sub_styles: [travel-pack, daypack]
+  carry_modes: [backpack_straps, hand]
+  use: [edc, travel]
+  build_class: structured
+  drawings:
+  - file: drawings/ctb20/sketch/ctb20-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/ctb20/sketch/ctb20-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/ctb20/sketch/ctb20-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/ctb20/sketch/ctb20-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: A compact travel pack with a back panel that slips over a suitcase handle.
+    basis: ours
+    decided: '2026-12-21'
+    source: evergoods-civic-travel-bag
+variants:
+- id: civic-travel-bag-20l
+  name: CIVIC Travel Bag
+  short_name: Nylon
+  page: evergoods-civic-travel-bag
+  link:
+    url: https://evergoods.us/products/civic-travel-bag
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell: [nylon-420d-high-tenacity]
+    shell_as_written: 'Solution Dyed Black: 420d High Tenacity Nylon 6 with Water Repellent Finish. All other colors: 420d High Tenacity Nylon 6,6 with Water Repellent Finish'
+    lining: '420d HT nylon with PU coating'
+  volume_l: 20
+  weight_g: 1474
+  dims_cm:
+    h: 44.4
+    w: 27.3
+    d: 19
+  as_written:
+    weight: '20L: 3lbs 4oz | 1474g'
+    dims: '10.5"W x 7.5"D x 17.5"H | 27.3W x 19D x 44.4H cm'
+  laptop:
+    max_in: 16
+    type: padded, suspended pocket
+  opening: Panel-load clamshell
+  price:
+    amount: 270
+    currency: USD
+    seller: evergoods
+  colourways:
+  - name: Solution Dyed Black
+  - name: OD Green
+  - name: Fossil Brown
+  warranty: Lifetime warranty
+  made_in: Vietnam
+  units:
+    weight:
+      metric:
+        g: 1474
+        from: maker
+      imperial:
+        lb: 3.25
+        shown: 3 lb 4 oz
+        from: maker
+    dims:
+      metric:
+        cm: [44.4, 27.3, 19]
+        from: maker
+      imperial:
+        in: [17.5, 10.5, 7.5]
+        from: maker
+  checks:
+  - date: '2026-12-21'
+    source: evergoods-civic-travel-bag
+    basis: page
+    method: Maker product page, 20L option; regular price
+    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, laptop, opening, price, colourways, warranty]
+  - date: '2026-12-21'
+    source: pack-hacker-civic-travel-bag-20l
+    basis: page
+    method: Review specification table
+    fields: [made_in]
+  card:
+    opens:
+      value: clamshell
+      words: 'Full clamshell opening'
+      basis: page
+      source: evergoods-civic-travel-bag
+      read: '2026-12-21'
+      quote: 'Full clamshell opening allows for easy packing when loading CTB.'
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: evergoods-civic-travel-bag
+      read: '2026-12-21'
+      quote: 'Padded and suspended laptop pocket'
+    laptop_fits:
+      value:
+        inches: 16
+        device: MacBook Pro
+      basis: page
+      source: evergoods-civic-travel-bag
+      read: '2026-12-21'
+      quote: 'Fits Macbook Pro 16".'
+    zips:
+    - words: 'YKK #10RC and #8RC with DWR finish'
+      basis: page
+      source: evergoods-civic-travel-bag
+      read: '2026-12-21'
+      quote: 'YKK #10RC and #8RC with DWR finish'
+    max_load: null
+    hip_belt:
+      value: none
+      basis: ours
+      decided: '2026-12-21'
+      looked_at:
+        - evergoods-civic-travel-bag
+    load_lifters: null
+    frame_sheet:
+      value: true
+      words: 'HDPE'
+      basis: page
+      source: evergoods-civic-travel-bag
+      read: '2026-12-21'
+      quote: 'Frame Sheet: HDPE'
+    bottle_pockets:
+      value:
+        count: 2
+        kind: stretch
+      words: 'stretch woven'
+      basis: page
+      source: evergoods-civic-travel-bag
+      read: '2026-12-21'
+      quote: 'Stretch woven side water bottle pockets'
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: evergoods-civic-travel-bag
+      read: '2026-12-21'
+      quote: 'Breathable back panel with luggage pass-through sleeve'
+- id: civic-travel-bag-20l-x-pac
+  name: CIVIC Travel Bag - X-Pac
+  short_name: X-Pac
+  page: evergoods-civic-travel-bag-26l-x-pac
+  link:
+    url: https://evergoods.us/products/civic-travel-bag-x-pac
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell: [x-pac-x42]
+    shell_as_written: 'Black X-Pac X42'
+    lining: 'Coyote brown PU-coated 420d high-tenacity nylon'
+  volume_l: 20
+  weight_g: 1502
+  dims_cm:
+    h: 44.4
+    w: 27.3
+    d: 19
+  as_written:
+    weight: '20L: 3lbs 5oz | 1502g'
+    dims: '10.5"W x 7.5"D x 17.5"H | 27.3W x 19D x 44.4H cm'
+  laptop:
+    max_in: 16
+    type: padded, suspended pocket
+  opening: Panel-load clamshell
+  price:
+    amount: 355
+    currency: USD
+    seller: evergoods
+  colourways:
+  - name: Black and Coyote Brown
+  warranty: Lifetime warranty
+  units:
+    weight:
+      metric:
+        g: 1502
+        from: maker
+      imperial:
+        lb: 3.31
+        shown: 3 lb 5 oz
+        from: maker
+    dims:
+      metric:
+        cm: [44.4, 27.3, 19]
+        from: maker
+      imperial:
+        in: [17.5, 10.5, 7.5]
+        from: maker
+  checks:
+  - date: '2026-12-21'
+    source: evergoods-civic-travel-bag-26l-x-pac
+    basis: page
+    method: Maker product page, 20L option; regular price
+    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, laptop, opening, price, colourways, warranty]
+  card:
+    opens:
+      value: clamshell
+      words: 'Full clamshell opening'
+      basis: page
+      source: evergoods-civic-travel-bag-26l-x-pac
+      read: '2026-12-21'
+      quote: 'Full clamshell opening allows for easy packing when loading CTB.'
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: evergoods-civic-travel-bag-26l-x-pac
+      read: '2026-12-21'
+      quote: 'Padded and suspended laptop pocket'
+    laptop_fits:
+      value:
+        inches: 16
+        device: MacBook Pro
+      basis: page
+      source: evergoods-civic-travel-bag-26l-x-pac
+      read: '2026-12-21'
+      quote: 'Fits Macbook Pro 16".'
+    zips:
+    - words: '#10 and #8 YKK Pu Coated RC Coil Sliders'
+      basis: page
+      source: evergoods-civic-travel-bag-26l-x-pac
+      read: '2026-12-21'
+      quote: '#10 and #8 YKK Pu Coated RC Coil Sliders'
+    max_load: null
+    hip_belt:
+      value: none
+      basis: ours
+      decided: '2026-12-21'
+      looked_at:
+        - evergoods-civic-travel-bag-26l-x-pac
+    load_lifters: null
+    frame_sheet:
+      value: true
+      words: 'HDPE'
+      basis: page
+      source: evergoods-civic-travel-bag-26l-x-pac
+      read: '2026-12-21'
+      quote: 'Frame Sheet: HDPE'
+    bottle_pockets:
+      value:
+        count: 2
+        kind: stretch
+      words: 'stretch woven'
+      basis: page
+      source: evergoods-civic-travel-bag-26l-x-pac
+      read: '2026-12-21'
+      quote: 'Stretch woven side water bottle pockets'
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: evergoods-civic-travel-bag-26l-x-pac
+      read: '2026-12-21'
+      quote: 'Luggage pass-through sleeve'
+- id: civic-travel-bag-20l-waxed-canvas
+  name: CIVIC Travel Bag - Waxed Canvas
+  short_name: Waxed Canvas
+  page: evergoods-civic-travel-bag-26l-waxed-canvas
+  link:
+    url: https://evergoods.us/products/civic-travel-bag-waxed-canvas
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell: [canvas-p400-wax-c4x]
+    shell_as_written: 'P400 Wax C4X – Custom developed with Scottish Mill, Halley Stevensons'
+    lining: 'Standard gray PU-coated 420d high-tenacity nylon 6,6'
+  volume_l: 20
+  weight_g: 1765
+  dims_cm:
+    h: 44.4
+    w: 27.3
+    d: 19
+  as_written:
+    weight: '20L: 3lbs 14oz | 1765g'
+    dims: '10.5"W x 7.5"D x 17.5"H | 27.3W x 19D x 44.4H cm'
+  laptop:
+    max_in: 16
+    type: padded, suspended pocket
+  opening: Panel-load clamshell
+  price:
+    amount: 350
+    currency: USD
+    seller: evergoods
+  colourways:
+  - name: Waxed Tan
+  warranty: Lifetime warranty
+  units:
+    weight:
+      metric:
+        g: 1765
+        from: maker
+      imperial:
+        lb: 3.88
+        shown: 3 lb 14 oz
+        from: maker
+    dims:
+      metric:
+        cm: [44.4, 27.3, 19]
+        from: maker
+      imperial:
+        in: [17.5, 10.5, 7.5]
+        from: maker
+  checks:
+  - date: '2026-12-21'
+    source: evergoods-civic-travel-bag-26l-waxed-canvas
+    basis: page
+    method: Maker product page, 20L option; regular price
+    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, laptop, opening, price, colourways, warranty]
+  card:
+    opens:
+      value: clamshell
+      words: 'Full clamshell opening'
+      basis: ours
+      decided: '2026-12-21'
+      looked_at:
+        - evergoods-civic-travel-bag-26l-waxed-canvas
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: evergoods-civic-travel-bag-26l-waxed-canvas
+      read: '2026-12-21'
+      quote: 'Padded and suspended laptop pocket'
+    laptop_fits:
+      value:
+        inches: 16
+        device: MacBook Pro
+      basis: page
+      source: evergoods-civic-travel-bag-26l-waxed-canvas
+      read: '2026-12-21'
+      quote: 'Fits Macbook Pro 16".'
+    zips:
+    - words: 'YKK #10RC and #8RC with Antique Brass finish'
+      basis: page
+      source: evergoods-civic-travel-bag-26l-waxed-canvas
+      read: '2026-12-21'
+      quote: 'YKK #10RC and #8RC with Antique Brass finish'
+    max_load: null
+    hip_belt:
+      value: none
+      basis: ours
+      decided: '2026-12-21'
+      looked_at:
+        - evergoods-civic-travel-bag-26l-waxed-canvas
+    load_lifters: null
+    frame_sheet:
+      value: true
+      words: 'HDPE'
+      basis: page
+      source: evergoods-civic-travel-bag-26l-waxed-canvas
+      read: '2026-12-21'
+      quote: 'Frame Sheet: HDPE'
+    bottle_pockets:
+      value:
+        count: 2
+        kind: external
+      words: 'magnetic closure'
+      basis: page
+      source: evergoods-civic-travel-bag-26l-waxed-canvas
+      read: '2026-12-21'
+      quote: 'two side water bottle pockets kick out when in use, but keep closed and taught when empty'
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: evergoods-civic-travel-bag-26l-waxed-canvas
+      read: '2026-12-21'
+      quote: 'Luggage pass-through sleeve'
+features:
+- id: civic-travel-bag-20l-keys
+  text: The front pocket opens from the side and has a key leash inside.
+  scope: design
+  sources:
+  - evergoods-civic-travel-bag
+  applies_to:
+  - civic-travel-bag-20l
+  - civic-travel-bag-20l-x-pac
+  - civic-travel-bag-20l-waxed-canvas
+  status: approved
+- id: civic-travel-bag-20l-stay
+  text: An aluminium strip supports the pack when you carry it sideways.
+  scope: design
+  sources:
+  - evergoods-civic-travel-bag
+  applies_to:
+  - civic-travel-bag-20l
+  - civic-travel-bag-20l-x-pac
+  - civic-travel-bag-20l-waxed-canvas
+  status: approved
+claims: []

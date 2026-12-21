@@ -1,0 +1,293 @@
+model:
+  id: evergoods-mountain-panel-loader-22l
+  brand: evergoods
+  label: MOUNTAIN Panel Loader 22L
+  family: MOUNTAIN Panel Loader
+  category: backpack
+  sub_styles: [daypack]
+  carry_modes: [backpack_straps, hand]
+  use: [edc, outdoor]
+  build_class: structured
+  drawings:
+  - file: drawings/mpl22/sketch/mpl22-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/mpl22/sketch/mpl22-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/mpl22/sketch/mpl22-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/mpl22/sketch/mpl22-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: A trail pack with a padded sleeve that takes a water bladder or a laptop.
+    basis: ours
+    decided: '2026-12-21'
+    source: evergoods-mountain-panel-loader-22l
+variants:
+- id: mountain-panel-loader-22l
+  name: MOUNTAIN Panel Loader
+  short_name: Nylon
+  page: evergoods-mountain-panel-loader-22l
+  link:
+    url: https://evergoods.us/products/mountain-panel-loader-22l
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell: [evergoods-210d-plain-weave-nylon]
+    shell_as_written: 'Custom developed 210d HT nylon 6,6 high density plain weave with a PU Knifecoat on the back. Silicone finish on the face.'
+    lining: '210d HT nylon 6,6'
+  volume_l: 22
+  weight_g: 809
+  dims_cm:
+    h: 49.5
+    w: 24.1
+    d: 19.1
+  as_written:
+    weight: 'Backpack without waist belt: 1lb 12.5oz | 809g'
+    dims: '9.5" x 7.5" x 19.5" | 24.1W x 19.1D x 49.5H cm'
+  laptop:
+    max_in: 16
+    type: padded, suspended stretch sleeve
+  opening: Panel-load clamshell
+  price:
+    amount: 220
+    currency: USD
+    seller: evergoods
+  colourways:
+  - name: Black
+  - name: OD Green
+  warranty: Lifetime warranty
+  made_in: Vietnam
+  units:
+    weight:
+      metric:
+        g: 809
+        from: maker
+      imperial:
+        lb: 1.78
+        shown: 1 lb 12.5 oz
+        from: maker
+    dims:
+      metric:
+        cm: [49.5, 24.1, 19.1]
+        from: maker
+      imperial:
+        in: [19.5, 9.5, 7.5]
+        from: maker
+  checks:
+  - date: '2026-12-21'
+    source: evergoods-mountain-panel-loader-22l
+    basis: page
+    method: Maker product page, 22L option; regular price
+    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, laptop, opening, price, colourways, warranty]
+    note: 'Weight is the pack without its removable 75 g waist belt, as the maker prints it.'
+  - date: '2026-12-21'
+    source: pack-hacker-mountain-panel-loader-22l
+    basis: page
+    method: Review specification table
+    fields: [made_in]
+  card:
+    opens:
+      value: clamshell
+      words: 'Full clamshell opening'
+      basis: page
+      source: evergoods-mountain-panel-loader-22l
+      read: '2026-12-21'
+      quote: 'Full clamshell opening allows for easy packing when loading MPL22.'
+    laptop_access:
+      value: inside_main
+      basis: ours
+      decided: '2026-12-21'
+      looked_at:
+        - evergoods-mountain-panel-loader-22l
+    laptop_fits:
+      value:
+        inches: 16
+        device: MacBook Pro
+      basis: page
+      source: evergoods-mountain-panel-loader-22l
+      read: '2026-12-21'
+      quote: 'laptops up to 16" MBP'
+    zips:
+    - words: 'YKK #10RC and #8RC with DWR finish'
+      basis: page
+      source: evergoods-mountain-panel-loader-22l
+      read: '2026-12-21'
+      quote: 'YKK #10RC and #8RC with DWR finish'
+    max_load: null
+    hip_belt:
+      value: included
+      words: 'removable waist belt'
+      basis: page
+      source: evergoods-mountain-panel-loader-22l
+      read: '2026-12-21'
+      quote: 'Removable waist belt for stabilization & weight distribution'
+    load_lifters: null
+    frame_sheet:
+      value: true
+      words: 'XLPE foam'
+      basis: page
+      source: evergoods-mountain-panel-loader-22l
+      read: '2026-12-21'
+      quote: 'Lightweight, highly durable 1/4 inch XLPE Foam'
+    bottle_pockets:
+      value:
+        count: 2
+        kind: stretch
+      basis: page
+      source: evergoods-mountain-panel-loader-22l
+      read: '2026-12-21'
+      quote: 'Two (2) side utility stretch pockets'
+    hidden_pocket: null
+    luggage_pass_through: null
+- id: mountain-panel-loader-22l-x-pac
+  name: MOUNTAIN Panel Loader - X-Pac
+  short_name: X-Pac
+  page: evergoods-mountain-panel-loader-22l-x-pac
+  link:
+    url: https://evergoods.us/products/mountain-panel-loader-22l-x-pac
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell: [x-pac-x42]
+    shell_as_written: 'Black X-Pac X42'
+    lining: 'Coyote Brown 210d HT nylon 6,6 high density plain weave with a PU Knifecoat on the back. Silicone finish on the face.'
+  volume_l: 22
+  weight_g: 890
+  dims_cm:
+    h: 49.5
+    w: 24.1
+    d: 19.1
+  as_written:
+    weight: 'Backpack without waist belt: 1lb 15.4oz | 890g'
+    dims: '9.5" x 7.5" x 19.5" | 24.1W x 19.1D x 49.5H cm'
+  laptop:
+    max_in: 16
+    type: padded, suspended stretch sleeve
+  opening: Panel-load clamshell
+  price:
+    amount: 250
+    currency: USD
+    seller: evergoods
+  colourways:
+  - name: Black
+  warranty: Lifetime warranty
+  units:
+    weight:
+      metric:
+        g: 890
+        from: maker
+      imperial:
+        lb: 1.96
+        shown: 1 lb 15.4 oz
+        from: maker
+    dims:
+      metric:
+        cm: [49.5, 24.1, 19.1]
+        from: maker
+      imperial:
+        in: [19.5, 9.5, 7.5]
+        from: maker
+  checks:
+  - date: '2026-12-21'
+    source: evergoods-mountain-panel-loader-22l-x-pac
+    basis: page
+    method: Maker product page, 22L option; regular price
+    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, laptop, opening, price, colourways, warranty]
+    note: 'Weight is the pack without its removable 75 g waist belt, as the maker prints it.'
+  card:
+    opens:
+      value: clamshell
+      words: 'Full panel opening'
+      basis: page
+      source: evergoods-mountain-panel-loader-22l-x-pac
+      read: '2026-12-21'
+      quote: 'Full panel loading opening'
+    laptop_access:
+      value: inside_main
+      basis: ours
+      decided: '2026-12-21'
+      looked_at:
+        - evergoods-mountain-panel-loader-22l-x-pac
+    laptop_fits:
+      value:
+        inches: 16
+        device: MacBook Pro
+      basis: page
+      source: evergoods-mountain-panel-loader-22l-x-pac
+      read: '2026-12-21'
+      quote: 'laptops up to 16" MBP'
+    zips:
+    - words: '#10 YKK Pu Coated RC Coil Sliders'
+      basis: page
+      source: evergoods-mountain-panel-loader-22l-x-pac
+      read: '2026-12-21'
+      quote: 'External Zippers: #10 YKK Pu Coated RC Coil Sliders'
+    - words: 'YKK #8RC with DWR finish, inside'
+      basis: page
+      source: evergoods-mountain-panel-loader-22l-x-pac
+      read: '2026-12-21'
+      quote: 'Internal Zippers: YKK #8RC with DWR finish'
+    max_load: null
+    hip_belt:
+      value: included
+      words: 'removable waist belt'
+      basis: page
+      source: evergoods-mountain-panel-loader-22l-x-pac
+      read: '2026-12-21'
+      quote: 'Removable waist belt for stabilization & weight distribution'
+    load_lifters: null
+    frame_sheet:
+      value: true
+      words: 'XLPE foam'
+      basis: page
+      source: evergoods-mountain-panel-loader-22l-x-pac
+      read: '2026-12-21'
+      quote: 'Lightweight, highly durable 1/4 inch XLPE Foam'
+    bottle_pockets:
+      value:
+        count: 2
+        kind: stretch
+      basis: page
+      source: evergoods-mountain-panel-loader-22l-x-pac
+      read: '2026-12-21'
+      quote: 'Two (2) side utility stretch pockets'
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: mountain-panel-loader-22l-stash
+  text: The full-panel front pocket is big enough for a windbreaker.
+  scope: design
+  sources:
+  - evergoods-mountain-panel-loader-22l
+  applies_to:
+  - mountain-panel-loader-22l
+  - mountain-panel-loader-22l-x-pac
+  status: approved
+- id: mountain-panel-loader-22l-tube
+  text: You can route a drinking tube to the left or right.
+  scope: design
+  sources:
+  - evergoods-mountain-panel-loader-22l
+  applies_to:
+  - mountain-panel-loader-22l
+  - mountain-panel-loader-22l-x-pac
+  status: approved
+claims: []
