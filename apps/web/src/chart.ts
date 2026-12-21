@@ -774,7 +774,8 @@ function placeAll(
   apart: boolean,
 ) {
   const { width, left, right, top, bottom } = CHART_SIZE;
-  const captions = slots.flatMap((s) => [s.metric, s.imperial].flatMap((r) => (r?.captioned ? [captionBox(r)] : [])));
+  // A caption left off keeps its place clear too, so one rule covers every line, as the label checks expect.
+  const captions = slots.flatMap((s) => [s.metric, s.imperial].flatMap((r) => (r ? [captionBox(r)] : [])));
   const dotBoxes = dots.map(({ x, y, r }) => dotBox(x, y, r));
   const occupied = [
     ...captions,

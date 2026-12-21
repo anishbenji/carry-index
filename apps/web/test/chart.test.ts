@@ -1004,6 +1004,25 @@ describe("placeNames", () => {
     }
   });
 
+  it("keeps a name clear of a caption's place where the line is drawn without its caption", () => {
+    // A light, large sling by the right edge: its own mark stands where the 40 g/L caption would go.
+    const compact = chartGeometry(
+      [
+        { x: 1, y: 176 },
+        { x: 13.5, y: 590 },
+      ],
+      CHART_SIZE.height,
+      "compact",
+    );
+    const line = compact.slots.map((s) => s.metric).find((ray) => ray?.rate === 40);
+    if (!line) throw new Error("expected a 40 g/L line");
+    expect(line.captioned).toBe(false);
+    const dot = { x: compact.x(13.5), y: compact.y(590), r: 6 };
+    const [label] = placeNames([{ model: "large", text: "Sample Bag 3", dot }], [dot], [], compact) ?? [];
+    if (!label) throw new Error("expected the name placed");
+    expect(hit(label.box, captionBox(line))).toBe(false);
+  });
+
   it("reserves the same places for tied names in either listing order", () => {
     const tied = names.map((n) => ({ ...n, text: "Travel Pack", dot: left }));
     const forward = placeNames(tied, [left], [], geometry);
