@@ -295,7 +295,7 @@ variants:
     luggage_pass_through: null
 features:
 - id: civic-access-pouch-1l-description
-  text: A fold-open organiser that expands as you fill it.
+  text: A slim organiser that expands as you fill it.
   scope: design
   status: draft
   sources:
@@ -307,7 +307,7 @@ features:
   - civic-access-pouch-1l-x-pac
   - civic-access-pouch-1l-waxed-canvas
 - id: civic-access-pouch-1l-layout
-  text: Zipped mesh pockets come in different sizes alongside full-length pockets.
+  text: Full-length pockets keep longer items separate from small items in the zipped mesh pockets.
   scope: design
   status: draft
   sources:

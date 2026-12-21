@@ -307,7 +307,7 @@ variants:
     luggage_pass_through: null
 features:
 - id: civic-access-pouch-2l-description
-  text: A padded pouch that stands open beside your work.
+  text: A padded pouch with good interior organisation that converts to a desk caddy.
   scope: design
   status: draft
   sources:
@@ -319,13 +319,15 @@ features:
   - civic-access-pouch-2l-x-pac
   - civic-access-pouch-2l-waxed-canvas
 - id: civic-access-pouch-2l-layout
-  text: A movable zip divider lets you change how the main compartment is split.
+  text: You can reach your keys in the top pocket without opening the main compartment.
   scope: design
   status: draft
   sources:
   - evergoods-civic-access-pouch-2l
   - evergoods-civic-access-pouch-2l-x-pac
+  - evergoods-civic-access-pouch-2l-waxed-canvas
   applies_to:
   - civic-access-pouch-2l
   - civic-access-pouch-2l-x-pac
+  - civic-access-pouch-2l-waxed-canvas
 claims: []

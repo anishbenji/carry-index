@@ -55,3 +55,5 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 30. [ALPAKA — Ultradyne: extreme durability, all-weather performance](https://alpakagear.com/blogs/news/ultradyne-extreme-durability-all-weather-performance) — 5 Apr 2026
 31. [ALPAKA — Elements Backpack Pro](https://alpakagear.com/en-de/products/elements-backpack-pro)
 32. [ALUULA — home page](https://aluula.com/)
+33. [ALPAKA — Flight Pouch](https://alpakagear.com/products/flight-pouch)
+34. [ALPAKA — Flight Pouch Pro](https://alpakagear.com/products/flight-pouch-pro)

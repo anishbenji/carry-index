@@ -226,7 +226,7 @@ features:
   - civic-access-pouch-0-5l
   - civic-access-pouch-0-5l-waxed-canvas
 - id: civic-access-pouch-0-5l-layout
-  text: The mesh and opaque pockets fold aside when empty.
+  text: The side pockets fold away when empty, leaving more room in the main compartment.
   scope: design
   status: draft
   sources:

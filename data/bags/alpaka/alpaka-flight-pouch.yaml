@@ -792,7 +792,7 @@ features:
   - alpaka-flight-pouch-x42
   - alpaka-flight-pouch-ultradyne
 - id: alpaka-flight-pouch-layout
-  text: The flexible divider doubles as a card holder.
+  text: The flexible divider also holds cards.
   scope: design
   status: draft
   sources:
