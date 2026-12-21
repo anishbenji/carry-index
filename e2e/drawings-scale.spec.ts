@@ -448,7 +448,7 @@ async function narrowedViews(page: Page, widths: readonly number[], slugs = Obje
   return narrowed;
 }
 
-// 380 px is where the Aer City Pack Pro 2 24L's 3/4 lifted under the old CSS; 320 and 390 the Matador EDX's.
+// 380 px is where the Aer City Pack Pro 2 24L's 3/4 lifted under the old CSS; 320 and 390 the Matador 18L Personal Item Travel Pack's.
 const DRAWN_WIDTHS = [320, 380, 390];
 // One test a width, so none nears its time limit as bags are added.
 for (const width of DRAWN_WIDTHS) {

@@ -2321,7 +2321,7 @@
     "title": "at 320 px a bag page's drawing paints its box to the bottom",
     "tag": "phone-light",
     "reason": "Sets a 320 px phone width explicitly; dark changes colour only.",
-    "proof": "Proved: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light at 320 px (Matador EDX 3/4 foot 2.9 px above its box)."
+    "proof": "Proved: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light at 320 px (Matador 18L Personal Item Travel Pack 3/4 foot 2.9 px above its box)."
   },
   {
     "file": "drawings-scale.spec.ts",
@@ -2335,7 +2335,7 @@
     "title": "at 390 px a bag page's drawing paints its box to the bottom",
     "tag": "phone-light",
     "reason": "Sets a 390 px phone width explicitly; dark changes colour only.",
-    "proof": "Proved: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light at 390 px (Matador EDX 3/4 foot 8.6 px above its box)."
+    "proof": "Proved: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light at 390 px (Matador 18L Personal Item Travel Pack 3/4 foot 8.6 px above its box)."
   },
   {
     "file": "drawings-scale.spec.ts",
