@@ -1239,7 +1239,9 @@ describe("publicExportFrom: imperial figures (docs/units.md, rules 1 and 2)", ()
     ["whole centimetres 0.99 cm away", [25, 14, 7], [10, 5.5, 2.366], true],
     ["whole centimetres 1.01 cm away", [25, 14, 7], [10, 5.5, 2.358], false],
     ["centimetres with a decimal over 4% away", [25, 14, 6.9], [10, 5.5, 2.5], false],
-    ["a depth in whole centimetres beside a side that is not", [25.4, 14, 7], [10, 5.5, 2.5], false],
+    ["a depth in whole centimetres beside a side that is not", [25.4, 14, 7], [10, 5.5, 2.5], true],
+    ["a height in whole centimetres beside a depth that is not", [12, 33, 7.5], [5, 13, 3], true],
+    ["a side in half centimetres over 4% away beside whole ones", [25, 14, 7.5], [10, 5.5, 2.8], false],
     ["a long side over 1 cm away but within 4%", [50, 30, 15], [19.2, 11.8, 5.9], true],
   ])("holds two printed sizes to the limit: %s", (_, cm, inches, accepted) => {
     const [h, w, d] = cm;

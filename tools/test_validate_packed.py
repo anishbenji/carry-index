@@ -54,10 +54,10 @@ class PackedFiguresTest(unittest.TestCase):
         self.assertEqual(errors, [])
 
     def test_listed_size_printed_in_both_systems(self):
-        for cm, inches, whole, agree in [(7, 2.5, True, True), (7, 2.366, True, True), (7, 2.358, True, False),
-                                         (7, 2.5, False, False), (50, 19.2, False, True)]:
-            with self.subTest(cm=cm, inches=inches, whole=whole):
-                self.assertEqual(validate.sides_agree(cm, inches, whole), agree)
+        for cm, inches, agree in [(7, 2.5, True), (7, 2.366, True), (7, 2.358, False), (12, 5, True),
+                                  (6.9, 2.5, False), (7.5, 2.8, False), (7.5, 3, True), (50.5, 19.2, True)]:
+            with self.subTest(cm=cm, inches=inches):
+                self.assertEqual(validate.sides_agree(cm, inches), agree)
 
     def test_disagreement_and_reversed_range(self):
         for fields in [{'packed': dict(SIZE, dims_in={'h': 6.5, 'w': 8.9, 'd': 2.8})},
