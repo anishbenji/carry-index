@@ -52,7 +52,10 @@ for (const width of [320, 390, 1440]) {
     await search.fill(airline[0]);
     await search.press("Enter");
     await expect(page.locator("#fit tbody th a")).toHaveText(airline[0]);
-    if (pending) await expect(page.locator("#fit tbody td b")).toHaveText(["Being checked", "Being checked"]);
+    if (pending) {
+      await expect(page.locator("#fit tbody th")).toContainText("Undated");
+      await expect(page.locator("#fit tbody td b").first()).toHaveText(/^(Fits|Close|No|No published size)$/);
+    }
     expect(problems).toEqual([]);
   });
 }

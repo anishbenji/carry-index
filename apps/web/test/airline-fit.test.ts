@@ -70,7 +70,7 @@ it("scores independent totals inclusively and chooses the largest signed gap in 
   ).toMatchObject({ rank: 1, gap: 100 });
 });
 
-it("keeps a strict total at equality Close and undated figures out of every band", () => {
+it("keeps a strict total at equality Close and counts undated airlines like dated ones", () => {
   const panel = document.createElement("div");
   const date = "2026-12-19";
   const data: Parameters<typeof airlines>[1] = {
@@ -82,16 +82,24 @@ it("keeps a strict total at equality Close and undated figures out of every band
         "https://example.org",
         date,
         ["Europe"],
-        [[[3, 11500, 115, 45]], "", 10, 1, 0, ["< 115 cm", "< 45 in"], ["10 kg", "22 lb"]],
-        [5, "", 0, 0, 0, 0, 0],
+        [[[3, 11500, 115, 45]], "", 10, 1, ["< 115 cm", "< 45 in"], ["10 kg", "22 lb"]],
+        [5, "", 0, 0, 0, 0],
       ],
       [
         "B",
         "https://example.com",
         null,
         ["Europe"],
-        [6, "", 0, 0, ["Earlier", "Earlier"], 0, 0],
-        [6, "", 0, 0, ["Earlier", "Earlier"], 0, 0],
+        [[[0, 5500, 55, 22]], "", 5, 0, ["55 cm", "22 in"], ["5 kg", "11 lb"]],
+        [4, "", 0, 0, 0, 0],
+      ],
+      [
+        "C",
+        "https://example.net",
+        null,
+        ["Asia"],
+        [[[0, 4500, 45, 18]], "", 10, 0, ["45 cm", "18 in"], ["10 kg", "22 lb"]],
+        [5, "", 0, 0, 0, 0],
       ],
     ],
   };
@@ -109,12 +117,17 @@ it("keeps a strict total at equality Close and undated figures out of every band
   );
   expect(panel.textContent).toContain("Checked 19 Dec 2026");
   expect(bars).toEqual([
-    [0, 1, 0, 1],
-    [0, 1, 0, 1],
-    [0, 0, 0, 2],
-    [0, 0, 0, 2],
+    [1, 1, 1, 0],
+    [0, 2, 1, 0],
+    [0, 0, 0, 3],
+    [0, 0, 0, 3],
   ]);
   expect(panel.textContent).toContain("must be below the limit");
   expect(panel.textContent).toContain("Medium 15%");
-  expect(panel.textContent).toContain("Being checked");
+  const text = (selector: string) => [...panel.querySelectorAll(selector)].map((e) => e.textContent);
+  expect(text("tbody th span:last-child")).toEqual(["Checked 19 Dec 2026", "Undated", "Undated"]);
+  expect(text("tbody tr:nth-child(2) td b")).toEqual(["Fits", "Heavy 30%", "No published size", "No published weight"]);
+  expect(text("tbody tr:nth-child(3) td b")).toEqual(["No", "Medium 15%", "No personal item"]);
+  [...panel.querySelectorAll("button")].find((b) => b.textContent === "Checked only")?.click();
+  expect(text("tbody th a")).toEqual(["A"]);
 });
