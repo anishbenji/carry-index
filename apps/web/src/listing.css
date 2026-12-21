@@ -720,7 +720,8 @@ main > section {
       width: 6.4rem;
     }
     /* A figure's note goes in plain letters: spaced capitals are wider than the column. */
-    .table-scroll td :is(.cv, .unv) {
+    .table-scroll .cv,
+    .table-scroll .unv {
       letter-spacing: 0;
       text-transform: none;
     }
