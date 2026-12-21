@@ -126,13 +126,13 @@ export function parseSiteSnapshot(raw: string): { ok: true; snapshot: SiteSnapsh
   }
 }
 
-/** A policy with the `'sha256-…'` sources taken out of `script-src` and `style-src` (a NUL marks a directive that had any). */
+/** A policy with the well-formed `'sha256-…'` sources taken out of `script-src` and `style-src` (a NUL marks a directive that had any). */
 export const withoutInlineHashes = (policy: string): string =>
   policy
     .split(";")
     .map((part) => {
       if (!/^[ \t]*(script|style)-src[ \t]/i.test(part)) return part;
-      const kept = part.replace(/[ \t]'sha256-[A-Za-z0-9+/_-]+={0,2}'(?=[ \t]|$)/g, "");
+      const kept = part.replace(/[ \t]'sha256-[A-Za-z0-9+/]{43}='(?=[ \t]|$)/g, "");
       return kept === part ? part : `${kept}\0`;
     })
     .join(";");

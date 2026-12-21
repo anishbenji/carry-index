@@ -179,8 +179,8 @@ export interface LoadedRequest {
 /** What one Lighthouse run measured, read from its LHR. */
 export interface RunMetrics {
   performance: number;
-  /** The Performance score from its parts other than total blocking time, at Lighthouse's weights and rounding. */
-  performanceWithoutBlocking: number;
+  /** With one run only: the Performance score from its four other parts, at Lighthouse's weights and rounding. */
+  performanceWithoutBlocking?: number;
   accessibility: number;
   bestPractices: number;
   seo: number;
@@ -248,7 +248,15 @@ function score(categories: Json, id: string): number {
   return number(object(categories[id], `categories.${id}`).score, `categories.${id}.score`);
 }
 
-/** Throws unless blocking time is one of the category's parts: with none to leave out, the weights are not as known. */
+const PERFORMANCE_PARTS = [
+  "cumulative-layout-shift",
+  "first-contentful-paint",
+  "largest-contentful-paint",
+  "speed-index",
+  "total-blocking-time",
+];
+
+/** Throws unless the category weighs exactly `PERFORMANCE_PARTS`, once each: a part left out could raise the score. */
 function scoreWithoutBlocking(categories: Json, audits: Json): number {
   const refs = array(object(categories.performance, "categories.performance").auditRefs, "performance auditRefs")
     .map((item, i) => {
@@ -259,10 +267,13 @@ function scoreWithoutBlocking(categories: Json, audits: Json): number {
       };
     })
     .filter((ref) => ref.weight > 0);
+  const ids = refs.map((ref) => ref.id);
+  if (ids.length !== PERFORMANCE_PARTS.length || !PERFORMANCE_PARTS.every((id) => ids.includes(id))) {
+    throw new Error(
+      `lighthouse result: performance weighs ${ids.join(", ")}, not exactly ${PERFORMANCE_PARTS.join(", ")}`,
+    );
+  }
   const parts = refs.filter((ref) => ref.id !== "total-blocking-time");
-  if (parts.length === refs.length)
-    throw new Error("lighthouse result: performance does not weigh total-blocking-time");
-  if (parts.length === 0) throw new Error("lighthouse result: performance has no part but total-blocking-time");
   const weights = parts.reduce((sum, { weight }) => sum + weight, 0);
   const sum = parts.reduce((sum, { id, weight }) => sum + weight * number(audit(audits, id).score, `${id} score`), 0);
   return Math.round((sum / weights) * 100) / 100;
@@ -324,7 +335,7 @@ function checkSubparts(names: readonly string[], image: boolean): void {
  *   image, that image. Requests that merely started before LCP (a favicon, a deferred module script, other
  *   images) are listed for reference.
  */
-export function readRun(lhr: unknown): RunMetrics {
+export function readRun(lhr: unknown, oneRun = false): RunMetrics {
   const root = object(lhr, "the result");
   if (root.runtimeError !== undefined) {
     const error = object(root.runtimeError, "runtimeError");
@@ -442,7 +453,7 @@ export function readRun(lhr: unknown): RunMetrics {
   const strip = ({ url, resourceType }: Request): Request => ({ url, resourceType });
   return {
     performance: score(categories, "performance"),
-    performanceWithoutBlocking: scoreWithoutBlocking(categories, audits),
+    ...(oneRun ? { performanceWithoutBlocking: scoreWithoutBlocking(categories, audits) } : {}),
     accessibility: score(categories, "accessibility"),
     bestPractices: score(categories, "best-practices"),
     seo: score(categories, "seo"),
@@ -522,7 +533,10 @@ function withoutNavigationDiagnostics(root: Json): Json {
   return { ...root, audits: { ...audits, [RESPONSE_BODIES_AUDIT]: { ...responseAudit, details } } };
 }
 
-export function runsByPage(reports: readonly { name: string; lhr: unknown }[]): Map<string, RunMetrics[]> {
+export function runsByPage(
+  reports: readonly { name: string; lhr: unknown }[],
+  oneRun = false,
+): Map<string, RunMetrics[]> {
   const timed = reports.map(({ name, lhr }) => {
     const root = object(lhr, name);
     const fetchTime = typeof root.fetchTime === "string" ? Date.parse(root.fetchTime) : Number.NaN;
@@ -542,7 +556,7 @@ export function runsByPage(reports: readonly { name: string; lhr: unknown }[]): 
     seen.set(identity, name);
   }
   const runs = new Map<string, RunMetrics[]>();
-  for (const { lhr, href } of timed) runs.set(href, [...(runs.get(href) ?? []), readRun(lhr)]);
+  for (const { lhr, href } of timed) runs.set(href, [...(runs.get(href) ?? []), readRun(lhr, oneRun)]);
   return runs;
 }
 
@@ -666,7 +680,8 @@ export function checksFor(page: LighthousePage, live = false, oneRun = false): C
     {
       metric: oneRun ? "Performance without blocking time" : "Performance",
       budget: "95 or more",
-      value: (run) => (oneRun ? run.performanceWithoutBlocking : run.performance),
+      value: (run) =>
+        oneRun ? number(run.performanceWithoutBlocking, "performance without blocking time") : run.performance,
       pass: (value) => value >= 0.95,
       format: asScore,
     },
@@ -1589,9 +1604,11 @@ export function receivedBodyFailure(runs: readonly RunMetrics[]): string {
  * checked. The local server (`wrangler dev`) applies `_headers` as the edge does, `Strict-Transport-Security`
  * included over http, so both modes check every one.
  *
- * With `live`, a file that is not a document may carry a policy whose inline `'sha256-…'` sources differ. Those hash the
- * pages' styles and scripts, so a release can change them on a file whose bytes it leaves alone, and Cloudflare has
- * answered with the older ones just after a deploy. A browser applies the page's own policy, not its files'.
+ * With `live`, a file that is neither a document nor built HTML may carry a policy whose inline `'sha256-…'` sources
+ * differ, each a well-formed digest. An accepted hash could allow other inline content under that file's own policy; the
+ * file's bytes must still be the build's. The hashes are of the pages' styles and scripts, so a release can change them
+ * on a file whose bytes it leaves alone, and Cloudflare has answered with the older ones just after a deploy. A browser
+ * applies the page's own policy, not its files'.
  *
  * Chromium may reach only `origin` (`chromeFlags`); a response from any other http(s) origin in a run's requests,
  * bodies or documents shows those rules did not hold, and fails. Runs in both modes: locally `siteDir` is the folder
@@ -1654,14 +1671,14 @@ export function receivedBodyProblems(
       const responseHeaders = photos.some((photo) => photo.path === site.path) ? PHOTO_HEADERS : headers;
       const responseNames =
         responseHeaders === headers ? names : headerNames(PHOTO_HEADERS).filter((name) => RECORDED.has(name));
+      const built = builtFile(siteDir, site.path);
+      const page = pages.has(bare(response.url)) || "refused" in built || built.file.endsWith(".html");
       for (const name of responseNames) {
         const sent = headerValues(responseHeaders, response.url, name);
         if (sent.join(", ") === "") continue;
         const values = response.headers[name] ?? [];
         const compared =
-          live && name === "content-security-policy" && !pages.has(bare(response.url))
-            ? withoutInlineHashes
-            : (value: string): string => value;
+          live && name === "content-security-policy" && !page ? withoutInlineHashes : (value: string): string => value;
         if (compared(values.map(withoutOws).join(", ")) !== compared(sent.join(", "))) {
           found.add(
             `lighthouse: a run received ${where} ${headerMismatch(headerName(name), values, sent, responseHeaders === PHOTO_HEADERS ? "the photo Worker" : undefined)}, so the result is not this build's`,

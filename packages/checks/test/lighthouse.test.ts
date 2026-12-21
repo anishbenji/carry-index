@@ -901,7 +901,7 @@ describe("evaluatePage", () => {
 });
 
 describe("evaluatePage with one run (pull requests and main, beside the speed check)", () => {
-  const one = (path: string, s: Synthetic = {}): ReturnType<typeof readRun>[] => [readRun(lhr(path, s))];
+  const one = (path: string, s: Synthetic = {}): ReturnType<typeof readRun>[] => [readRun(lhr(path, s), true)];
   const ONE_RUN = { oneRun: true } as const;
 
   it("leaves load and blocking time to the speed check, printing them, on text- and image-led pages and the listing", () => {
@@ -980,14 +980,18 @@ describe("evaluatePage with one run (pull requests and main, beside the speed ch
     ]);
   });
 
-  it("refuses a performance category it cannot take blocking time out of", () => {
+  it("refuses, with one run only, a performance category without exactly its five weighted parts", () => {
     const refs = Object.entries(PART_WEIGHTS).map(([id, weight]) => ({ id, weight }));
-    expect(() => one("/learn", { auditRefs: refs.filter(({ id }) => id !== "total-blocking-time") })).toThrow(
-      /performance.*total-blocking-time/,
-    );
-    expect(() => one("/learn", { auditRefs: refs.filter(({ id }) => id === "total-blocking-time") })).toThrow(
-      /performance.*no part/,
-    );
+    const wrong = [
+      ...refs.map(({ id }) => refs.filter((ref) => ref.id !== id)),
+      [...refs, { id: "speed-index", weight: 10 }],
+      refs.map((ref) => (ref.id === "speed-index" ? { ...ref, weight: 0 } : ref)),
+      [...refs, { id: "interactive", weight: 10 }],
+    ];
+    for (const auditRefs of wrong) {
+      expect(() => one("/learn", { auditRefs })).toThrow(/performance weighs .*, not exactly /);
+      expect(readRun(lhr("/learn", { auditRefs })).performance).toBe(1);
+    }
     expect(() => one("/learn", { parts: { "speed-index": null } })).toThrow(/speed-index/);
   });
 
@@ -2611,6 +2615,24 @@ describe("receivedBodyProblems", () => {
       ]);
     }
     expect(problems(bag, [policy(older)])).toEqual(other(bag));
+    for (const styles of ["'none'", "'sha256-short='", `'sha256-${"D".repeat(44)}='`, `${older} 'sha256-short='`]) {
+      expect(problems(DRAWING, [policy(styles)]), styles).toEqual(other(DRAWING));
+    }
+    const framed = bagRun(dir);
+    framed.documents = [];
+    framed.bodies = [
+      {
+        url: `${live}${bag}`,
+        sha256: hash(fileBody(dir, bag)),
+        headers: { "content-security-policy": [policy(older)] },
+      },
+      { url: `${live}${DRAWING}`, sha256: hash("other"), headers: { "content-security-policy": [policy(older)] } },
+    ];
+    const found = receivedBodyProblems(dir, live, [framed], [], true);
+    expect(found.filter((line) => /Security-Policy/.test(line))).toEqual(other(bag));
+    expect(found.filter((line) => /with a body that is not/.test(line))).toEqual([
+      expect.stringContaining(`${live}${DRAWING} with a body that is not`),
+    ]);
   });
 
   it("never copies a live header's value into a diagnostic: the edge's answer may carry a credential", () => {

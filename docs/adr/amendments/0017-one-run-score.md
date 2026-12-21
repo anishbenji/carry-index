@@ -1,7 +1,8 @@
 # Amendment to ADR-0017: the one-run Performance score leaves out blocking time
 
 - **Status:** Proposed (21 December 2026). Needs the owner's decision before it merges.
-- **Amends:** [the speed-check amendment](0017-speed-check.md) (option 2a) for [ADR-0017](../0017-budgets.md).
+- **Amends:** [the speed-check amendment](0017-speed-check.md) (option 2a) for [ADR-0017](../0017-budgets.md). That
+  amendment kept the one-run Performance budget of 95 on purpose; this one changes what the 95 is measured on.
 
 ## Context
 
@@ -14,13 +15,17 @@ stalled load took `/slings` to 89 (432 ms of blocking) and stopped a deploy, and
 
 With `--one-run`, the budget of 95 applies to the score of the other four parts, at Lighthouse's own weights and
 rounding: first contentful paint 10, Speed Index 10, largest contentful paint 25, layout shift 25. The full score is
-printed and not judged. The live check still judges the full score, on three loads.
+printed and not judged. A result fails unless the category weighs exactly those four parts and blocking time. The live
+check still judges the full score, on three loads.
 
 ## Consequences
 
-- Now passes: a page whose other parts score 95 or more and whose blocking time alone takes the full score below 95,
-  which takes about 279 ms when the other parts are perfect. The speed check fails blocking time from 50 ms.
-- Neither check on a pull request sees blocking time of that size when it falls in one of the speed check's three loads
-  only, when it starts after its 1,000 ms quiet window, or when the main thread waits without using the processor.
+- Now passes: a page whose full score is below 95, whose score without blocking time is 95 or more, and which passes the
+  speed check. With every other part perfect that takes about 279 ms of blocking; with less headroom in the other
+  parts, less blocking is enough.
+- The speed check does not stand in exactly for the part left out. It judges the median of three traces of its own,
+  scaled by processor speed, against 50 ms, and Lighthouse scores the wall-clock blocking of its one load, so the two can
+  disagree. The speed check also misses blocking in only one of its three loads, blocking that starts after its 1,000 ms
+  quiet window, and time the main thread waits without using the processor.
 - The other parts carry more weight, so each fails sooner than before. Largest contentful paint alone fails at about
   2,760 ms instead of 3,035 ms.

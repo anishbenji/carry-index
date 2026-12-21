@@ -501,13 +501,16 @@ below is judged on that run except LCP minus TTFB and total blocking time, and t
 here" because the `speed check` job judges load and blocking time instead
 ([speed-check amendment](adr/amendments/0017-speed-check.md), options 1a, 2a and 3a). The Performance budget is judged
 there on the score without its blocking-time part, and the full score is printed
-([one-run score amendment](adr/amendments/0017-one-run-score.md)). `--one-run` is taken alone, with
+([one-run score amendment](adr/amendments/0017-one-run-score.md)). The speed check judges the median of three CPU-scaled
+traces, not Lighthouse's own blocking score, so the two can disagree. `--one-run` is taken alone, with
 at most `--shard`. The live check keeps three runs and both budgets.
 
 Both checks refuse a response whose headers are not the ones the built `_headers` sends. In the live check only, a file
-that is not a page may carry a Content-Security-Policy whose inline style and script hashes (`'sha256-…'`) are another
-release's: Cloudflare can answer with an unchanged file's older headers just after a deploy, and a browser applies the
-page's own policy, never its files'. Any other difference in that policy, and any difference on a page, still fails.
+that is neither a document the run loaded nor built HTML may carry a Content-Security-Policy whose inline style and
+script hashes (well-formed `'sha256-…'` tokens) are another release's: Cloudflare can answer with an unchanged file's
+older headers just after a deploy, and a browser applies the page's own policy, never its files'. An accepted
+replacement hash could allow different inline content under that file's own policy, as when a drawing is opened by
+itself; its bytes must still be the build's. Any other difference in that policy, and any difference on a page, fails.
 
 The live job prints one diagnostic line per measured navigation, in collection order for each page. It includes
 the unrounded `server-response-time` reading, the request start and deploy confirmation times in UTC, negotiated
