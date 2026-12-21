@@ -519,7 +519,7 @@ for (const tag of ["@once", "@phone-light"] as const) {
   });
 }
 
-test("the fabric introduction on each backpack listing stays still and shows while the fabric cards arrive", {
+test("the fabric introduction on each backpack listing stays hidden until it is complete and shows while the fabric cards arrive, and on the UHMWPE backpacks list it stays still", {
   tag: "@once",
 }, async ({ context, baseURL }) => {
   if (!baseURL) throw new Error("no base URL");
