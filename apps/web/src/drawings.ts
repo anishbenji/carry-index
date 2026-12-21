@@ -563,11 +563,11 @@ function boxesFor(
   viewBox: ViewBox,
   referenceBox: ViewBox,
   reference: "side" | "front" = "side",
-): { box: BodyBox; side: BodyBox } | undefined {
+): { box: BodyBox; reference: BodyBox } | undefined {
   const box = boxes?.[view];
   if (!boxes || !box || view === reference) return undefined;
   if (view === "iso") throw new Error("the ¾ view is drawn in perspective and is never measured; remove its body box");
-  return { box: checkedBox(view, box, viewBox), side: checkedBox(reference, boxes[reference], referenceBox) };
+  return { box: checkedBox(view, box, viewBox), reference: checkedBox(reference, boxes[reference], referenceBox) };
 }
 
 /**
@@ -587,7 +587,7 @@ export function bodyScale(
   const found = boxesFor(boxes, view, viewBox, referenceBox, reference);
   if (!found) return 1;
   const share = ([top, bottom, [, , , height]]: BodyBox) => (bottom - top) / height;
-  return share(found.side) / share(found.box);
+  return share(found.reference) / share(found.box);
 }
 
 /**
@@ -608,7 +608,7 @@ export function baseDrop(
   const found = boxesFor(boxes, view, viewBox, referenceBox, reference);
   if (!found) return 0;
   const gap = ([, bottom, [, , , height]]: BodyBox) => (height - bottom) / height;
-  return gap(found.box) - gap(found.side) / scale;
+  return gap(found.box) - gap(found.reference) / scale;
 }
 
 export type DrawingSet = { front: Drawing; packed?: Drawing; open?: Drawing } & (
@@ -624,9 +624,9 @@ const SMALLEST_SHIFT = 0.2;
  * The two images differ in height by their body corrections, so each view's line needs its own.
  */
 export function bodyFoot(slug: string, set: DrawingSet, view: "front" | "back" = "front"): number {
-  const side = BODY_BOXES[DRAWINGS[slug] ?? ""]?.[set.side ? "side" : "front"];
-  if (!side) return 0;
-  const [top, bottom, [, , , height]] = side;
+  const reference = BODY_BOXES[DRAWINGS[slug] ?? ""]?.[set.side ? "side" : "front"];
+  if (!reference) return 0;
+  const [top, bottom, [, , , height]] = reference;
   return Math.round(((height - bottom) / (bottom - top) / (set[view]?.scale ?? 1)) * 1e3) / 10;
 }
 

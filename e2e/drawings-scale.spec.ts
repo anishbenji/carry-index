@@ -386,8 +386,14 @@ test("each bag page's front, side and back views stand their bodies on one base 
       );
     expect(named.length, `bag page ${code}: drawings`).toBeGreaterThanOrEqual(2);
     for (const [view, alt] of named) {
-      const words = view === "iso" ? "three-quarter" : view;
-      const match = new RegExp(`^Line-art sketch of the (.+), ${words} view$`).exec(alt ?? "");
+      const label =
+        view === "open"
+          ? MODELS.find((model) => model.slug === slug)?.drawings.find((drawing) => drawing.view === "open")?.label
+          : `${view === "iso" ? "three-quarter" : view} view`;
+      if (!label) throw new Error(`${slug}: missing open drawing label`);
+      const match = new RegExp(`^Line-art sketch of the (.+), ${label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`).exec(
+        alt ?? "",
+      );
       expect(match, `bag page ${code} ${view}: alt ${alt}`).not.toBeNull();
       await expect(page.locator(".spec-sheet h3").first()).toContainText(match?.[1] ?? "∅");
     }

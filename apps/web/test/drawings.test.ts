@@ -1591,8 +1591,8 @@ describe("loadDrawings: body corrections", () => {
       ),
     ).toThrow(/ct21p-sketch-side\.svg: .*remeasure this body box/);
     const ct21p = loadDrawings(REPO, ct21pOnly(approvals(REPO)), { ct21p: { side } }, {}).sets["ctactical-ct21-plus"];
-    if (!ct21p) throw new Error("missing set");
-    if (!ct21p.side) throw new Error("the CT21 Plus has no drawing set");
+    if (!ct21p) throw new Error("the CT21 Plus has no drawing set");
+    if (!ct21p.side) throw new Error("the CT21 Plus has no side drawing");
     expect([ct21p.front.scale, ct21p.front.drop, ct21p.side.drop]).toEqual([ct21p.side.scale, undefined, undefined]);
   });
 
@@ -1700,8 +1700,8 @@ describe("loadDrawings: the body tables must match the drawings", () => {
       ),
     ).toThrow(/ct21p-sketch-back\.svg: .*SCALED_VIEWS.*no body box/);
     const ct21p = loadDrawings(REPO, refused).sets["ctactical-ct21-plus"];
-    if (!ct21p) throw new Error("missing set");
-    if (!ct21p.side) throw new Error("the CT21 Plus has no drawing set");
+    if (!ct21p) throw new Error("the CT21 Plus has no drawing set");
+    if (!ct21p.side) throw new Error("the CT21 Plus has no side drawing");
     expect(ct21p.back).toBeUndefined();
     expect((ct21p.front.scale ?? 1) / (ct21p.side.scale ?? 1)).toBeCloseTo(0.984, 3);
   });
@@ -1845,12 +1845,12 @@ describe("SCALED_VIEWS: every boxed view left unscaled agrees with its side view
   it("keeps each boxed front or back view not in SCALED_VIEWS within 2 % of its side view's body share", () => {
     const checked: string[] = [];
     for (const [code, boxes] of Object.entries(BODY_BOXES)) {
-      const side = boxes[referenceFor(code)];
-      if (!side) continue;
+      const reference = boxes[referenceFor(code)];
+      if (!reference) continue;
       for (const view of ["front", "back"] as const) {
         const box = boxes[view];
         if (!box || SCALED_VIEWS[code]?.includes(view)) continue;
-        const scale = bodyScale(boxes, view, box[2], side[2], referenceFor(code));
+        const scale = bodyScale(boxes, view, box[2], reference[2], referenceFor(code));
         expect(Math.abs(scale - 1), `${code} ${view}: body factor ${scale}`).toBeLessThan(0.02);
         checked.push(`${code} ${view}`);
       }

@@ -930,8 +930,8 @@ export function loadDrawings(
     const referenceBox = viewBoxes[reference];
     if (set.front && referenceBox) {
       // The published height is the body's (D325), so the reference view is drawn taller by what its frame adds around it.
-      const side = bodyBoxes[code]?.[reference];
-      const frame = side ? referenceBox[3] / (side[1] - side[0]) : 1;
+      const referenceBody = bodyBoxes[code]?.[reference];
+      const frame = referenceBody ? referenceBox[3] / (referenceBody[1] - referenceBody[0]) : 1;
       // The body correction (`SCALED_VIEWS`) and the base alignment (`BODY_BOXES`), each set only on a view it changes.
       for (const view of [...VIEWS, ...EXTRA_VIEWS]) {
         const drawing = set[view];
@@ -1003,10 +1003,10 @@ export function listingGeometryCss(
       if (lead) declarations.push(`--lead:${lead}rem`);
       for (const [key, view] of views) {
         const box = boxes?.[key as View];
-        const side = boxes?.[reference];
+        const referenceBox = boxes?.[reference];
         const drop =
-          box && side
-            ? baseDrop(boxes, key as View, box[2], side[2], paintedHeight(view) / referenceHeight, reference)
+          box && referenceBox
+            ? baseDrop(boxes, key as View, box[2], referenceBox[2], paintedHeight(view) / referenceHeight, reference)
             : (view.drop ?? 0);
         if (drop) declarations.push(`--${viewKey(key)}s:${Math.round(drop * 1e4) / 1e2}%`);
         // A back view lowered onto the side's base line hangs below its box; its width line clears the overhang.
