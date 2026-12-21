@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { cleanDrawing, compactDrawing, gridDrawing, viewBoxSize } from "../apps/web/build/drawings.ts";
-import { DRAWINGS, drawingFile, EXTRA_VIEWS, VIEWS } from "../apps/web/src/drawings.ts";
+import { BODY_CENTRES, DRAWINGS, drawingFile, EXTRA_VIEWS, VIEWS } from "../apps/web/src/drawings.ts";
 import { UNITS_KEY } from "../apps/web/src/scripts/prefs.ts";
 import { formatImperial, parseUnit } from "../apps/web/src/scripts/units.ts";
 
@@ -297,6 +297,7 @@ test("the served drawings draw what the build's grid draws, closer than a 0.003 
   await page.setContent("<!doctype html><title>compare</title>");
   for (const code of Object.values(DRAWINGS)) {
     for (const view of [...VIEWS, ...EXTRA_VIEWS]) {
+      if (view === "side" && BODY_CENTRES[code]?.side === null) continue;
       const file = drawingFile(code, view);
       const before = cleanDrawing(readFileSync(`${REPO}${file}`, "utf8"));
       const response = await request.get(`/${file}`);

@@ -1,7 +1,7 @@
 [
   {
     "file": "bag-four-views.spec.ts",
-    "title": "every desktop bag page stacks its four drawings with no switch, and the panel ends at its bar",
+    "title": "every desktop bag page stacks its declared drawings with no switch, and the panel ends at its bar",
     "tag": "once",
     "reason": "Sets 900 and 1280 px desktop widths explicitly; dark changes colour only.",
     "proof": "Expected: hide one desktop view or add padding below .fig-cap -> fails desktop-light."
@@ -131,6 +131,13 @@
     "tag": "light",
     "reason": "No setViewportSize; checks 2-drawing card in desktop 2-col and phone strip.",
     "proof": "Expected: hide second drawing when back/iso absent -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "card-drawings.spec.ts",
+    "title": "front straps that hang below the body clear the row's width lines",
+    "tag": "light",
+    "reason": "Desktop pairs and the phone strip take their room from different rules; dark changes no layout.",
+    "proof": "Ran: removed the --fh declaration from listingGeometryCss -> fails desktop-light and phone-light."
   },
   {
     "file": "card-drawings.spec.ts",

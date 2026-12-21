@@ -24,6 +24,7 @@ export const CHART_NAMES: ReadonlyMap<string, string> = new Map([
   ["pioneer-carry-panda-pack", "Panda Pack"],
   ["fyro-tenax-22l", "Tenax"],
   ["db-weigh-lighter-hugger-30l", "Weigh Lighter Hugger"],
+  ["almond-oak-25l-v1", "Almond Oak Travel Backpack V1"],
   ["almond-oak-25l-v2", "Almond Oak Travel Backpack V2"],
   ["matador-x-pack-hacker-refraction-pro-packable-backpack", "ReFraction Pro"],
 ]);
@@ -66,7 +67,7 @@ const Y_STEP = 200;
  * per pound denser at a time, and lighter to the next multiple of ten litres per pound at least 3 g/L lighter.
  *
  * At most `MAX_ADDED` lines are added past each end. Metric reaches 105 g/L for backpacks, 300 g/L for
- * slings and 650 g/L for pouches. Imperial stops at 1 L/lb (454 g/L).
+ * slings and 1,050 g/L for pouches. Imperial stops at 1 L/lb (454 g/L).
  */
 const MAX_ADDED = 8;
 
@@ -195,10 +196,10 @@ type Range = [number, number];
 const round1 = (value: number): number => Math.round(value * 10) / 10;
 const round2 = (value: number): number => Math.round(value * 100) / 100;
 
-/** The data's range rounded out to whole steps, with at least `margin` clear at each end. */
+/** The data's range rounded out to whole steps, with at least `margin` clear at each end but never below zero. */
 function niceRange(values: readonly number[], step: number, margin: number): Range {
   return [
-    Math.floor((Math.min(...values) - margin) / step) * step,
+    Math.max(0, Math.floor((Math.min(...values) - margin) / step) * step),
     Math.ceil((Math.max(...values) + margin) / step) * step,
   ];
 }
@@ -234,7 +235,7 @@ export function chartGeometry(
   const [densest, lightest] = [Math.max(...densities), Math.min(...densities)];
   const metric = ladderFor(
     pouches
-      ? metricLadder([250, 200, 150, 100], 50)
+      ? metricLadder([250, 200, 150, 100], 50, 100)
       : compact
         ? metricLadder(COMPACT_RATES, 10, 20)
         : metricLadder(METRIC_RATES, 5),

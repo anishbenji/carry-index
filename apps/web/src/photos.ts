@@ -43,10 +43,18 @@ export function photoClass(trim: Trim): string {
   return out.join(" ");
 }
 
-/** Fixed photo-crop rules (sharing `.ga*`/`.gb*` with `bagAlignCss`) plus version-pane rules for these models. */
+/** Gallery rules for photo crops, version panes and additional interiors. */
 export function photoRules(models: readonly PublicModel[], switchSize = 1): string {
-  if (!models.some((model) => model.photos?.length)) return "";
-  return PHOTO_DIGIT_CSS + photoPaneRules(models, switchSize);
+  const multiple = models.some((model) => model.drawings.filter((d) => d.view === "open").length > 1);
+  if (!models.some((model) => model.photos?.length))
+    return multiple
+      ? ".unscaled-panel>figure+figure .vw{margin:1rem auto}.unscaled-panel>figure+figure{break-inside:avoid}"
+      : "";
+  // Print cannot scroll the phone strip to reveal the other interiors.
+  const print = multiple
+    ? "@media print{.media{display:block;overflow:visible}.media>.unscaled-panel{break-inside:avoid}}"
+    : "";
+  return PHOTO_DIGIT_CSS + photoPaneRules(models, switchSize) + print;
 }
 
 /**

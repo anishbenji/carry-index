@@ -1,5 +1,5 @@
 /* Custom properties: --ht side drawing height, --foot body base above the image's foot, --lead pair shift, --hang back
-   hang, --vs view shift, --va view aspect, --drop rule drop, --z drawing zoom, --show backpack drawing display, --mz minimum drawing
+   hang, --fh front hang room, --vs view shift, --va view aspect, --drop rule drop, --z drawing zoom, --show backpack drawing display, --mz minimum drawing
    zoom, --pair drawing pair width, --ig drawing iso gap, --r rule, --fa front aspect, --fs front shift, --sa side
    aspect, --ss side shift, --ba back aspect, --bs back shift, --ia iso aspect, --is iso shift, --dim ink soft, --l
    line, --in ink, --s sheet, --a signal, --ed edge, --t signal text, --f line faint, --u packable, --np nav link
@@ -1022,7 +1022,8 @@ main > section {
 
   /* Every to-scale view keeps one space below its drawing box: the width line's (`--r`), plus the back view's
    overhang (`--hang`, from the build) where its body stands on the side's base line, so hanging straps clear the
-   line and the label. On the desktop the back pairs with the ¾, which reserves the same space to share its base. */
+   line and the label. On the desktop the back pairs with the ¾, which reserves the same space to share its base, and
+   the front's row has its own room (`--fh`), set only where a front strap would reach the width line. */
   .listing-draw {
     padding: 1.25rem 0.75rem 0.625rem;
     display: flex;
@@ -1060,6 +1061,9 @@ main > section {
   }
   .listing-draw .im > :is(img, .drawing-space) {
     grid-area: 1 / 1;
+  }
+  :where(.drawing-strip) .v-fs .im {
+    margin-bottom: calc(var(--fh, 0px) * var(--z, 1));
   }
   .listing-draw .view-back .im {
     margin-bottom: var(--drop);
@@ -1126,9 +1130,12 @@ main > section {
         --z: max(var(--mz, 0.5), calc((100cqw - 3.75rem) / var(--pair)));
       }
     }
-    /* One strip, one base line: every view lowered by the back's overhang, so all width lines share a line, and the
-     front's height line covers the row. The ¾ is as tall as the side view's drawing and width line together (that
+    /* One strip, one base line: every view lowered by the front's or back's overhang, whichever is more, so all width
+     lines share a line, and the front's height line covers the row. The ¾ is as tall as the side view's drawing and width line together (that
      space divided by its zoom, so it stays its CSS size). */
+    .listing-draw {
+      --drop: calc(max(var(--hang, 0px), var(--fh, 0px)) * var(--z, 1));
+    }
     .listing-draw .im {
       margin-bottom: var(--drop);
     }

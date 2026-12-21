@@ -56,6 +56,10 @@ import { initListing } from "../src/scripts/listing-dom.ts";
 import { CATALOGUE } from "./fixtures.ts";
 import { nounUses, wordingReport } from "./noun-uses.ts";
 
+// Placing every name on a full chart is slow work, and these tests check where names land, not how fast. On a busy
+// machine the usual 5 s limit fails them for no fault in the chart.
+vi.setConfig({ testTimeout: 20_000 });
+
 const app = fileURLToPath(new URL("../", import.meta.url));
 const repo = fileURLToPath(new URL("../../../", import.meta.url));
 const REAL_EXPORT = `${repo}packages/pipeline/src/cli/export.ts`;
@@ -394,13 +398,16 @@ it("shortens ReFraction Pro on the chart alone", () => {
   expect(chartLayout(backpacks).labels.find((l) => l.model === slug)?.text).toBe("ReFraction Pro");
 });
 
-it("charts the real Almond Oak Travel Backpack V2 under its maker's name and keeps its own name elsewhere", () => {
-  const { backpacks } = sharedSheet(realCatalogue());
-  const model = backpacks.find((m) => m.slug === "almond-oak-25l-v2");
-  expect(model?.name).toBe("Travel Backpack V2 25L");
-  const label = chartLayout(backpacks).labels.find((l) => l.model === "almond-oak-25l-v2");
-  expect(label?.text).toBe("Almond Oak Travel Backpack V2");
-});
+it.each(["V1", "V2"])(
+  "charts the real Almond Oak Travel Backpack %s under its maker's name and keeps its own name elsewhere",
+  (v) => {
+    const { backpacks } = sharedSheet(realCatalogue());
+    const slug = `almond-oak-25l-${v.toLowerCase()}`;
+    expect(backpacks.find((m) => m.slug === slug)?.name).toBe(`Travel Backpack ${v} 25L`);
+    const label = chartLayout(backpacks).labels.find((l) => l.model === slug);
+    expect(label?.text).toBe(`Almond Oak Travel Backpack ${v}`);
+  },
+);
 
 it("keeps every backpack name when one more bag joins the crowded middle of the chart", () => {
   const { backpacks } = sharedSheet(realCatalogue());
@@ -1656,7 +1663,12 @@ describe("staticSite", () => {
       for (const { slug } of models) expect(servedBag).not.toContain(slug);
       if (model.photos?.length) photoSheets.push(servedBag);
       else {
-        const key = [model.drawings.length > 0, count, scoped].join("/");
+        const key = [
+          model.drawings.length > 0,
+          count,
+          scoped,
+          model.drawings.filter((d) => d.view === "open").length > 1,
+        ].join("/");
         if (plainSheets.has(key)) expect(servedBag, model.slug).toBe(plainSheets.get(key));
         plainSheets.set(key, servedBag);
       }

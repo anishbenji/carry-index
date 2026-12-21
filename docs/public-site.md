@@ -16,6 +16,7 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 | Other types' short addresses | `_redirects`: `302` to `/bags#<type>` | Made by the build for each type with a bag (`src/directory.ts`); a type in `data/published-addresses.json` with no bag left goes to `/bags`, and a page of the same name replaces the rule |
 | `/bags/<slug>` | `bags/<slug>.html` | One bag: maker, name, a summary line (builds, weight, volume; no count where the one build listed is compared with others), its spec sheet, for a model with more than one build a Versions table with each version’s short name, weight, volume, fabric style, g/L (L/lb in imperial), and price, "Reviews and sources", and a "Suggest a correction" link, an email to the public contact alias with the bag named in the subject (ADR-0033, amended). A version’s row adds a “Sold as” line, on the first row with that name, when the maker’s product name differs from both the bag’s name and the short name. The spec sheet is the full card (`CardContents` in `src/Card.tsx`, shared by `Card` and `BagCard`): price and maker link, drawings with both switches, each build’s specs with their sources, "At a glance", and every For, Against, Notes and "Maker says" point with its source links (under `#reviews`). It differs from the listing’s card in six ways: the pitch includes its source attribution and archived copy; its heading has no maker and no link to the page itself; its drawings’ bodies are 160 px high, not to the listing’s scale; a build that lists no fabric style names its fabric class; where builds differ in grams per litre, the range across them follows each build’s own figure; and its For, Against, Notes and "Maker says" lists show every point with its source links instead of capping For and Against at three and linking here. A one-build page has no table (F-6, 2 Dec 2026): the card’s heading gives the model name and class, the hero gives the maker’s product name in a “Sold as” line only when it differs from the bag’s name, and Weight says when it is converted (units rule 2). "Reviews and sources" lists the catalogue references that the bag’s own points cite (`bagReferences`), in the reference groups, with titles and archived copies; a maker page the card already links is left out, and so is the section when it is empty |
 | `/drawings/<code>/sketch/<code>-sketch-{front,side,back,iso}.svg` | same path | The committed line drawings the cards show (front, side, back and ¾), cleaned and compacted by the build |
+| `/drawings/<code>/sketch/<code>-sketch-{open,open-2,open-3,packed}.svg` | same path | Unscaled drawings on bag pages only. Use one packed view or up to three consecutive open files in the [record format](../README-data.md). |
 | `/fabrics` | `fabrics.html` | The fabric notes hub, "How to read a fabric" (`content/materials/articles/index.md`); its sources are listed on `/sources` |
 | `/fabrics/<id>` | `fabrics/<id>.html` | One fabric (`nylon`, `polyester`, `x-pac`, `ecopak`, `uhmwpe`, `ultra`, `graflyte`, `dcf`) from `content/materials/articles/<id>.md`, with its sources |
 | `/fabrics/figures/<name>.svg` | same path | The fabric notes' diagrams, from `content/materials/figures/`, cleaned by the build; only the ones an article places ship |
@@ -264,7 +265,7 @@ fabric family notes) is in `src/pages.tsx`.
 - A card's build switch (multi-build models) and a bag page's "Back & ¾ views" switch are native radio and checkbox inputs;
   CSS (`:has()`) shows the chosen build's price, maker link, dimension labels, spec grid and "At a glance"
   (`data-bp`) and, on bag pages narrower than 900 px, the chosen pair of drawings; from 900 px, where the card has two
-  columns, all four drawings show and the views switch is hidden. They need no script; where `:has()` is missing, every build and view
+  columns, all available drawings show and the views switch is hidden. They need no script; where `:has()` is missing, every build and view
   shows at once and the two switches, which would do nothing, are hidden (`@supports not selector(:has(*))`). The build
   switch's rules are written by the build for as many builds as the largest model on the listing, or on any bag page,
   has (`src/build-switch.ts`) and appended to the listing's and the bag pages' stylesheets before they are inlined and hashed. Listing drawings share one scale within each type and volume band (D237, below), each
@@ -360,7 +361,13 @@ fabric family notes) is in `src/pages.tsx`.
 `build/drawings.ts` reads only the views the validated catalogue approves for each model (`models[].drawings`, the
 site's own drawings): the front and side views, and the back and ¾ (`iso`) views where approved. A view the catalogue
 does not list, a refused one included, is never read, emitted or shown on a card, even with its file on disk, and a
-model without an approved front and side has no drawings. Every file the build and the catalogue pipeline read
+model normally needs an approved front and side. For a signed-off set with no side, write `side: null` in its
+`BODY_CENTRES` row **before** running the drawing tools. Import and approve front, back and three-quarter (`iso`)
+and optionally up to three labelled open drawings. To add the side later, replace the null with its measured centre, add its
+body box, check the scale corrections against the side, and import and approve its file. For the three-view set,
+measure front and back in `BODY_BOXES`, use the front as the height and base reference, and list the back in
+`SCALED_VIEWS` if it needs correction. The bag page gives each its own row, with the ¾ on the view switch on phones.
+Depth remains in H × W × D. A missing required file stops the build even if the export dropped it. Every file the build and the catalogue pipeline read
 from `data/`, `content/` and `drawings/` goes through one guarded reader (`packages/deploy/src/repo-read.ts`): a
 regular file only, inside its approved folder (checked against the folder's real path; a folder that is not a plain
 relative path inside the root is refused when the reader is made), with no link anywhere in its path below the
@@ -1009,8 +1016,9 @@ Where filtering works, tiles show only the approved notes. No script writes disp
 The bag-only controls synchronize version links and native radios, reset phone strips to their start, return focus
 from a hidden photo to its pill, and keep history's version selection on reload/Back. A pre-paint radio lookup handles
 version links even when the controls module is delayed; the boot snippet remains under 1000 bytes. The viewer rebuilds
-when the version changed and contains the four drawings plus that version's photos. Drawing captions are Front, Side,
-Back and ¾; their page alt text is unchanged. Photo captions still use `viewer_caption`: the public export lacks a
+when the version changes and contains the drawings followed by that version's photos. After Front, Side (where
+present), Back and ¾ come the open drawings in record order, or one Packed drawing. Each open drawing uses its
+own label in the page caption, alt text and viewer. Open and packed drawings stay off lists and sharing images. Photo captions still use `viewer_caption`: the public export lacks a
 structured photo view, so its view/version rewrite belongs to the prerequisite photo-serving PR before any photo row.
 
 Viewer Home/End jumps are instant. Quick arrows target the requested slide rather than the last settled slide; only
@@ -1031,6 +1039,8 @@ at the top of the card, with no vertical scroll. Each strip is a named group wit
 remove the tab stop when it fits and restore it on overflow. Portrait printing uses desktop pairs
 and shows the images even during the wait. The back has its own width rule and, on desktop, a height rule
 ending at the measured back panel base where available. On phones the front height rule serves the row.
+Straps that hang below a body push their row's width lines down: the back's by its overhang (`--hang`), the front's row
+only where a strap would reach its line (`--fh`, `hangRoom`), and the phone strip by the larger of the two.
 
 The markup uses lazy images. Empty SVGs reserve space with explicit aspect ratios from the build. On `/backpacks` the first card
 starts fetching with the deferred controls import after the initial paint. While the first card loads, the controls
@@ -1081,7 +1091,7 @@ empty today; a slug can join a named band in its type or use an explicit pixels-
 The full catalogue supplies one factor per type and band to both listings. That factor fits the widest pair of its
 largest drawing at the reference column width; front, side and back keep their body corrections and rulers. At each
 layout width every drawing in the band receives the same zoom. In the phone strip, which can scroll, a shared zoom floor keeps every image at least 122 px
-high, or 100 px for a sling (`drawingMinHeight`): today's smallest backpack side view was 163 px at the old listing scale, 122.25 px at 320 px, rounded down.
+high, 100 px for a sling or 60 px for a pouch (`drawingMinHeight`): today's smallest backpack side view was 163 px at the old listing scale, 122.25 px at 320 px, rounded down.
 From 900 px the drawings always fit their column, even at a very small text size. If a
 single factor cannot satisfy both the column width and that floor, the build stops so the owner can assign a band or
 override. No per-image clamp breaks the shared scale. Engines without CSS typed arithmetic retain the reference
