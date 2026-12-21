@@ -269,6 +269,7 @@ describe("evaluateAssetCoverage", () => {
   it.each([false, true])("covers the listing sheets with pouches built: %s", (pouches) => {
     const t = makeTree({
       "package.json": readFileSync(new URL("../../../package.json", import.meta.url), "utf8"),
+      "apps/web/dist/client/assets/weight-chart-12345678.js": "export {};",
       "apps/web/dist/client.sheets/slings.css": "body{}",
       ...(pouches ? { "apps/web/dist/client.sheets/pouches.css": "h1{}" } : {}),
       "apps/web/dist/client/drawings/bag/sketch/bag-front.svg": "<svg/>",

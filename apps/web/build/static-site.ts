@@ -11,7 +11,7 @@ import { chartLayout, chartRules, chartSlotCss } from "../src/chart.ts";
 import { combinedListings, shortAddressRules, TYPE_SECTIONS } from "../src/directory.ts";
 import { DRAWING_BANDS, DRAWING_OVERRIDES, drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
 import type { renderBody } from "../src/render.tsx";
-import { UHMWPE_FILE } from "../src/routes.ts";
+import { MAX_ON_PAGE, UHMWPE_FILE } from "../src/routes.ts";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
 import { listingGeometryCss } from "./drawings.ts";
 import { fitAssets } from "./fit.ts";
@@ -29,6 +29,7 @@ import {
   sheetsDir,
   withJournalRules,
 } from "./site.ts";
+import { weightAssets } from "./weight-chart.ts";
 
 export interface StaticSiteOptions {
   /** The Vite root, `apps/web`. */
@@ -250,6 +251,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
   let headers = "";
   let published: string[] = [];
   let fit: ReturnType<typeof fitAssets> | undefined;
+  let plot: Awaited<ReturnType<typeof weightAssets>> | undefined;
   let exportPath = "";
   let servedSheets = "";
   return {
@@ -307,6 +309,20 @@ export function staticSite(options: StaticSiteOptions): Plugin {
           return null;
         this.addWatchFile(realPath);
         const source = readFileSync(realPath, "utf8");
+        // A numbered directory never grows short cards in place. Retain both paths for mixed catalogues. A combined list
+        // has its own script, which never does.
+        if (
+          siteData &&
+          realPath.endsWith("/later-cards.ts") &&
+          siteData.pages.every(
+            ({ page }) =>
+              page.kind !== "backpacks" ||
+              page.group ||
+              page.models.length <= CARDS_IN_HTML ||
+              page.models.length > MAX_ON_PAGE,
+          )
+        )
+          return source.replace("const NUMBERED_ONLY: boolean = false", "const NUMBERED_ONLY = true");
         return fit && realPath.endsWith("/fit.ts")
           ? source.replace(
               "declare const __FIT_ASSET__: VerifiedAsset;",
@@ -341,6 +357,12 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         combinedListings(catalogue.models).some((group) => group.models.length > CARDS_IN_HTML)
       )
         this.emitFile({ type: "chunk", id: resolve(scriptsDir, "large-combined.ts"), name: "large-combined" });
+      const backpacks = catalogue.models.filter(isBackpack);
+      if (options.allowedScripts?.includes("bags") && backpacks.length > CARDS_IN_HTML) {
+        this.emitFile({ type: "chunk", id: resolve(scriptsDir, "weight-chart.ts"), name: "weight-chart" });
+        plot = await weightAssets(backpacks);
+        this.addWatchFile(resolve(options.root, "src/weight/plot.css"));
+      }
       const loaded = await loadRenderer(options.root);
       render = loaded.render;
       for (const file of [...loaded.files, options.headers, ...siteData.files]) this.addWatchFile(file);
@@ -406,6 +428,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         allowed.add("listing-controls");
       }
       if (allowed.has("bags")) allowed.add("large-list").add("large-combined");
+      if (plot) allowed.add("weight-chart");
       const keptScripts = new Map<string, number>();
       const scriptFiles = new Map<string, string>();
       const fonts: string[] = [];
@@ -565,9 +588,17 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         if (ownSheet)
           largeListCss = sheet(
             onBackpacks,
-            chartRules(onBackpacks, [[largeUhmwpe ? onUhmwpe : [], ".uc"]]),
+            chartRules(plot ? [] : onBackpacks, [[largeUhmwpe ? onUhmwpe : [], ".uc"]]) +
+              (plot ? readFileSync(resolve(options.root, "src/weight/plot.css"), "utf8") : ""),
             laterCss(onBackpacks.length),
           );
+      }
+      const script = scriptFiles.get("weight-chart");
+      if (plot && script) {
+        for (const [fileName, source] of plot.files) this.emitFile({ type: "asset", fileName, source });
+        for (const { page } of pages)
+          if (page.kind === "backpacks" && !page.group && !page.uhmwpe && !page.fallback)
+            page.plot = { ...plot.frame, script: `/${script}` };
       }
       const renderPage = render;
       const sections = pages.flatMap(({ page }) =>

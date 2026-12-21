@@ -118,6 +118,22 @@ export function initDirectory(doc: Document): void {
         )
       : [],
   );
+  const plot = LARGE && !COMBINED && doc.querySelector<import("./weight-chart.ts").Plot>("#vplot");
+  if (plot)
+    new IntersectionObserver(
+      (entries, o) => {
+        if (entries[0]?.isIntersecting) {
+          o.disconnect();
+          const scripts = doc.querySelector<HTMLTemplateElement>("template[data-plot]")?.content;
+          const first = scripts?.querySelector("script");
+          if (first && scripts) {
+            first.onerror = () => doc.head.append(scripts);
+            doc.head.append(first);
+          }
+        }
+      },
+      { rootMargin: "500px" },
+    ).observe(plot);
   const chartMarks = backpacks ? [...doc.querySelectorAll<SVGElement>(".chart [data-m]")] : [];
   const later = LARGE ? laterCards(doc) : undefined;
   const mountFit = backpacks && cardFit(doc);
@@ -278,6 +294,13 @@ export function initDirectory(doc: Document): void {
       if (!note.textContent && note.dataset.note) note.textContent = note.dataset.note;
       note.hidden = !sharedScale(scales.filter((_, i) => !p.hide[i] && rows[i]?.el.parentElement === list));
     }
+    if (plot && changed) {
+      plot.match = [
+        filter ? new Set(rows.filter((r) => !r.el.hidden).map((r) => r.el.id.slice(4))) : null,
+        PACK_KEYS.flatMap((k) => chosen[k].map((v) => (k === "maker" ? makers?.[v] : label(k, v)))).join(" · "),
+      ];
+      plot.refresh?.();
+    }
     for (const mark of chartMarks) {
       // A dot needs one matching version. A bar needs one at each end, with endpoints separated by |.
       const groups = mark.dataset.v?.split("|");
@@ -379,6 +402,12 @@ export function initDirectory(doc: Document): void {
     else draw();
   };
 
+  if (plot)
+    plot.clear = () => {
+      chosen = empty;
+      clearFields();
+      change();
+    };
   const applyRange = (): void => {
     if (rangeInputs.some((input) => input.validity.badInput || !/^(?:\d{1,3})?$/.test(input.value))) {
       message("Use whole numbers from 0 to 999.");

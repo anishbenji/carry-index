@@ -135,6 +135,27 @@ for (const file of ["index", "data"] as const) {
   });
 }
 
+test("a numbered combined list leaves the backpacks script as published", once, async ({ request }) => {
+  const script = (html: string) => /\/assets\/large-list-[\w-]+\.js/.exec(html)?.[0];
+  const published = script(await (await request.get("/backpacks")).text());
+  expect(published).toBeDefined();
+  expect(script(readFileSync(join(site(23).client, "backpacks.html"), "utf8"))).toBe(published);
+});
+
+test("the chart is on page 1 only, and its link from page 2 lands on it", once, async ({ page }) => {
+  await site(23).serve(page);
+  await page.goto("/slings/page/2");
+  await ready(page);
+  await expect(page.locator("#map .chart")).toHaveCount(0);
+  await link(page, 1).click();
+  await expect(page).toHaveURL("/slings");
+  await page.getByRole("link", { name: "Chart on page 1", exact: true }).click();
+  await expect(page).toHaveURL("/slings#map");
+  await expect(page.locator("#map .chart")).toBeInViewport();
+  await expect(page.locator("#map .chart .dot").first()).toBeAttached();
+  await expect(page.locator("#vplot")).toHaveCount(0);
+});
+
 test("a failed script leaves working links to page 2 and the comparison", once, async ({ page }) => {
   const wire = await site(23).serve(page);
   wire.answer("script", "fail");
