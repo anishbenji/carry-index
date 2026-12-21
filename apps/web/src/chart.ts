@@ -653,6 +653,17 @@ export const dotBox = (x: number, y: number, r: number): Box => ({
 export const hit = (a: Box, b: Box): boolean =>
   a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
+/**
+ * Whether a name reads as no dot's: its box is more than 16 units from the dot's centre, with no leader running from
+ * within 8 units of that centre to within 8 units of the box. The placer and the static site's label check share it.
+ */
+export function detached(dot: { x: number; y: number }, box: Box, leader: Segment | null): boolean {
+  const fromBox = (x: number, y: number) =>
+    Math.hypot(Math.max(box.x - x, x - box.x - box.w, 0), Math.max(box.y - y, y - box.y - box.h, 0));
+  if (fromBox(dot.x, dot.y) <= 16) return false;
+  return !leader || Math.hypot(leader.x1 - dot.x, leader.y1 - dot.y) > 8 || fromBox(leader.x2, leader.y2) > 8;
+}
+
 type Spot = Pick<RayLine, "lx" | "ly" | "anchor">;
 
 /**
@@ -771,7 +782,8 @@ function placeAll(
   apart: boolean,
 ) {
   const { width, left, right, top, bottom } = CHART_SIZE;
-  const captions = slots.flatMap((s) => [s.metric, s.imperial].flatMap((r) => (r?.captioned ? [captionBox(r)] : [])));
+  // A caption left off keeps its place clear too, so one rule covers every line, as the label checks expect.
+  const captions = slots.flatMap((s) => [s.metric, s.imperial].flatMap((r) => (r ? [captionBox(r)] : [])));
   const dotBoxes = dots.map(({ x, y, r }) => dotBox(x, y, r));
   const occupied = [
     ...captions,
@@ -869,6 +881,8 @@ function placeAll(
             if (boxes.some((b) => segmentHits(leader, b)) || leaders.some((line) => leadersTouch(line, leader)))
               continue;
           }
+          // Moving the start off a blocked dot can take it too far out to read as this dot's line.
+          if (detached(dot, box, leader)) continue;
           boxes.push(box);
           named.push({ dot, box });
           if (leader) leaders.push(leader);

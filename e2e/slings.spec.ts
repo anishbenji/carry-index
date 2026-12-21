@@ -174,6 +174,41 @@ test("each card paints its listing views with rulers and a reachable final view"
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
 
+for (const width of [320, 390, 1280]) {
+  test(`shared Type leaves every jump link where it was at ${width}px when controls arrive after paint`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const gate = Promise.withResolvers<void>();
+    await page.route("**/listing-controls-*.js", async (route) => {
+      await gate.promise;
+      await route.continue();
+    });
+    await page.goto("/slings?type=sling", { waitUntil: "domcontentloaded" });
+    const links = page.locator(".bhero .jump li");
+    const places = () =>
+      links.evaluateAll((items) =>
+        items.map((li) => {
+          const { left, top } = li.getBoundingClientRect();
+          return [
+            li.textContent,
+            Math.round(left + scrollX),
+            Math.round(top + scrollY),
+            !li.hasAttribute("hidden"),
+          ] as const;
+        }),
+      );
+    const before = await places();
+    gate.resolve();
+    await expectModels(page.locator(cardsVisible), slings);
+    const after = await places();
+    expect(after.some(([, , , shown]) => !shown)).toBe(true);
+    expect(after.filter(([, , , shown]) => shown)).toEqual(
+      before.filter((_, i) => after[i]?.[3]).map(([text, left, top]) => [text, left, top, true]),
+    );
+  });
+}
+
 for (const { width, hash } of [320, 390, 1280].flatMap((width) =>
   ["#map", "#%6dap"].map((hash) => ({ width, hash })),
 )) {

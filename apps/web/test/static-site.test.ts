@@ -27,6 +27,7 @@ import {
   captionBox,
   chartLayout,
   chartName,
+  detached,
   dotBox,
   GRAMS_PER_POUND,
   hit,
@@ -224,7 +225,7 @@ function checkChartLabels(models: PublicModel[], preset?: "compact") {
     const side = (x: number, y: number) => (x - a.x1) * (a.y2 - a.y1) - (y - a.y1) * (a.x2 - a.x1);
     return side(b.x1, b.y1) * side(b.x2, b.y2) < 0;
   };
-  const detached: string[] = [];
+  const astray: string[] = [];
   for (const { box, text, model, leader } of labels) {
     const distance = (x: number, y: number) =>
       Math.hypot(Math.max(box.x - x, x - box.x - box.w, 0), Math.max(box.y - y, y - box.y - box.h, 0));
@@ -255,13 +256,9 @@ function checkChartLabels(models: PublicModel[], preset?: "compact") {
       }
     const main = dots.find((d) => d.model === model);
     if (!main) throw new Error(`Missing dot for ${text}`);
-    if (
-      distance(main.x, main.y) > 16 &&
-      (!leader || Math.hypot(leader.x1 - main.x, leader.y1 - main.y) > 8 || distance(leader.x2, leader.y2) > 8)
-    )
-      detached.push(text);
+    if (detached(main, box, leader)) astray.push(text);
   }
-  expect(detached).toEqual([]);
+  expect(astray, "detached labels").toEqual([]);
 }
 
 const paintedExtent = (d: { r: number; c: string }) => d.r + (d.c === "packable" ? 1.5 : 1);
