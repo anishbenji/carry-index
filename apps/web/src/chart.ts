@@ -814,7 +814,7 @@ function placeAll(
   let worst = 0;
   const arrange = (outward = false, crowded = false) => {
     const leaders: Segment[] = [];
-    const pointers: Segment[] = [];
+    const gaps: Segment[] = [];
     const boxes: Box[] = [];
     const named: { dot: Dot; box: Box }[] = [];
     const place = ({ model, text, dot, nearby }: (typeof order)[number]) => {
@@ -868,7 +868,7 @@ function placeAll(
             continue;
           const label = { text, x, y, anchor };
           const leader = leaderLine(dot, label);
-          let pointer: Segment | null = null;
+          let gap: Segment | null = null;
           if (leader) {
             // Separate the starts of lines fanning out from the same point.
             if (outward && Math.abs(y - dot.y) > 22) {
@@ -889,20 +889,22 @@ function placeAll(
               leader.y1 = round1(leader.y1 + (limit * dy) / len);
               if (blocked(leader)) continue;
             }
-            // Each leader is checked as its pointer, the line carried on to its target, so no other line passes
-            // through the gap between a line and its name.
+            // No other line may pass through the gap between a line and its name either.
             const target = leaderTarget(dot, label);
-            const reach = { x1: leader.x1, y1: leader.y1, x2: target.x, y2: target.y };
-            if (boxes.some((b) => segmentHits(leader, b)) || pointers.some((line) => leadersTouch(line, reach)))
+            const toName = { x1: leader.x2, y1: leader.y2, x2: target.x, y2: target.y };
+            if (
+              boxes.some((b) => segmentHits(leader, b)) ||
+              [...leaders, ...gaps].some((line) => leadersTouch(line, leader) || leadersTouch(line, toName))
+            )
               continue;
-            pointer = reach;
+            gap = toName;
           }
           // Moving the start off a blocked dot can take it too far out to read as this dot's line.
           if (detached(dot, box, leader)) continue;
           boxes.push(box);
           named.push({ dot, box });
           if (leader) leaders.push(leader);
-          if (pointer) pointers.push(pointer);
+          if (gap) gaps.push(gap);
           return { ...label, model, box, leader };
         }
       return null;
