@@ -778,7 +778,7 @@ variants:
     value
 features:
 - id: alpaka-flight-pouch-description
-  text: A slim travel pouch with a passport sleeve you can reach while it is zipped shut.
+  text: A travel pouch that doubles as a day bag once you land.
   scope: design
   status: draft
   sources:
@@ -792,7 +792,7 @@ features:
   - alpaka-flight-pouch-x42
   - alpaka-flight-pouch-ultradyne
 - id: alpaka-flight-pouch-layout
-  text: A flexible divider holds cards between the main storage sections.
+  text: The flexible divider doubles as a card holder.
   scope: design
   status: draft
   sources:

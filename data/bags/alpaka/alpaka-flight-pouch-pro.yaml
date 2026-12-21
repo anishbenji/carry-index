@@ -402,7 +402,7 @@ variants:
     value
 features:
 - id: alpaka-flight-pouch-pro-description
-  text: A travel organiser with a magnetic sleeve for your passport.
+  text: A travel organiser with room for a small power bank alongside your phone and passport.
   scope: design
   status: draft
   sources:
@@ -413,7 +413,7 @@ features:
   - alpaka-flight-pouch-pro-x42
   - alpaka-flight-pouch-pro-ultradyne
 - id: alpaka-flight-pouch-pro-layout
-  text: A hidden zip pocket inside holds valuables.
+  text: Darts in the front make the pouch roomier for bulky items.
   scope: design
   status: draft
   sources:
