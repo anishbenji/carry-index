@@ -71,8 +71,9 @@ export function modelSummary(model: PublicModel): BagSummary {
   const versions = [first, ...other] as const;
   const prices = groupFigures(versions, (build) => build.listPrice?.currency).flatMap((group) => {
     if (group.value === undefined) return [];
-    const values = orderedFigures(group.versions, (build) => build.listPrice?.amount ?? 0);
-    return [{ currency: group.value, range: ends(values), values }];
+    return [
+      { currency: group.value, range: ends(orderedFigures(group.versions, (build) => build.listPrice?.amount ?? 0)) },
+    ];
   });
   const poundValues = orderedFigures(versions, (b) => b.imperialWeight.pounds);
   const summary = {

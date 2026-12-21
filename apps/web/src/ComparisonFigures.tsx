@@ -17,7 +17,7 @@ import {
   weightFigures,
 } from "./comparison-marks.ts";
 import { formatGrams } from "./format.ts";
-import { formatPrice } from "./listing-view.ts";
+import { dollarAmount, formatDollars } from "./listing-view.ts";
 import { PerLitre, Weight } from "./measures.tsx";
 import { formatPounds } from "./scripts/units.ts";
 
@@ -30,11 +30,13 @@ export function comparisonRow(summary: BagSummary): ComparisonRow {
       (build.imperialWeight.converted ? IMPERIAL_CONVERTED : 0) |
       (build.weightSource === null ? WEIGHT_UNVERIFIED : 0),
   ];
-  const prices = summary.prices.flatMap(({ currency, range, values }) =>
-    [...new Set(summary.prices.length === 1 ? range : values)].map(
-      ({ value, versions }) =>
-        [value, currency, versions.some((build) => build.priceSource === null), versions[0]?.listPrice?.rate] as const,
-    ),
+  const priced = summary.versions.flatMap(({ listPrice, priceSource }) =>
+    listPrice ? [{ dollars: dollarAmount(listPrice), unverified: priceSource === null }] : [],
+  );
+  const dollars = priced.map((price) => price.dollars);
+  const ends = new Set(dollars.length > 0 ? [Math.min(...dollars), Math.max(...dollars)] : []);
+  const prices = [...ends].map(
+    (end) => [end, priced.some((price) => price.dollars === end && price.unverified)] as const,
   );
   return [
     [weight(summary.versions[0]), ...summary.versions.slice(1).map(weight)],
@@ -205,17 +207,15 @@ export function RateFigures(props: { range: Range; global: Range }) {
 
 export function PriceFigures(props: {
   prices: ComparisonRow[2];
-  mixed: boolean;
   priced: number;
   count: number;
   global?: Range | undefined;
 }) {
-  const figures = priceFigures(props.prices, props.global, props.mixed, formatPrice);
-  const currencies = new Set(props.prices.map(([, currency]) => currency));
+  const figures = priceFigures(props.prices, props.global, formatDollars);
   return (
     <>
       <Show when={figures.length > 0} fallback="–">
-        <Figures figures={figures} join={currencies.size === 1 ? "\u00a0– " : " / "} />
+        <Figures figures={figures} join={"\u00a0– "} />
       </Show>
       <Show when={props.count > 1 && props.priced < props.count}>
         <span class="cv priced">

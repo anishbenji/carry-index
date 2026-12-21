@@ -463,20 +463,25 @@ describe("backpack listing", () => {
     dispose();
   });
 
-  it("keeps price ranges separate by currency and qualifies the table only for all-UHMWPE builds", () => {
+  it("shows one dollar price range across currencies and qualifies the table only for all-UHMWPE builds", () => {
     const mixed = [
       {
         ...models[0],
         builds: [
           { ...build, slug: "light", listPrice: { amount: 170, currency: "USD" } },
-          { ...build, slug: "roomy", fabric: "nylon", listPrice: { amount: 140, currency: "EUR" } },
+          {
+            ...build,
+            slug: "roomy",
+            fabric: "nylon",
+            listPrice: { amount: 140, currency: "EUR", rate: { perUsd: 0.9, date: "2026-11-01" } },
+          },
         ],
       },
       { ...models[1], builds: [{ ...build, slug: "other-version", listPrice: { amount: 210, currency: "USD" } }] },
     ] satisfies PublicModel[];
     const dispose = render(() => <BackpacksPage models={mixed} drawings={{}} />, document.body);
     const prices = [...document.querySelectorAll(".hero-facts .chip")].slice(2).map((el) => el.textContent);
-    expect(prices).toEqual(["$170 – $210", "€140"]);
+    expect(prices).toEqual(["$160 – $210"]);
     expect(document.querySelector("#table .range-note")?.textContent).toBe(
       "The lightest version is not always the cheapest.",
     );
