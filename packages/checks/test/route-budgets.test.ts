@@ -686,3 +686,30 @@ describe("Brotli edge safety margin in route budgets", () => {
     expect(evaluateRouteBudgets(site({ "a.html": html }, budgetsWith({ html: `${size.brotli} B` }))).ok).toBe(true);
   });
 });
+
+it("separates only the lazy backpack chart pair and still counts lookalikes and direct scripts", () => {
+  const js = "assets/weight-chart-12345678.js",
+    data = "assets/weight-chart-12345678.json";
+  const extra = ["assets/weight-chart-extra-12345678.js", "assets/weight-chart-extra-12345678.json"];
+  const dir = join(site(Object.fromEntries([js, data, ...extra].map((f) => [f, "{}"]))), SITE);
+  const frame = `<div id="vplot" data-src="/${js}" data-json="/${data}"></div>`;
+  const measure = (markup: string, route = "backpacks.html") => pageScripts(dir, route, markup, "before-widget-opens");
+  expect(measure(frame).files).toEqual([]);
+  expect(measure(frame + extra.map((f) => `<div data-src="/${f}"></div>`).join("")).files).toEqual(extra);
+  expect(measure(`${frame}<script src="/${js}"></script>`).files).toContain(js);
+  expect(measure(frame, "bags.html").files).toEqual([js, data]);
+});
+it.each(["js", "json"])("caps chart %s on its own", (ext) => {
+  const large = Array.from({ length: 20000 }, (_, i) => Math.sin(i)).join();
+  const js = "assets/weight-chart-12345678.js",
+    data = "assets/weight-chart-12345678.json";
+  const dir = join(site({ [js]: ext === "js" ? large : "", [data]: ext === "json" ? large : "[]" }), SITE);
+  expect(
+    pageScripts(
+      dir,
+      "backpacks.html",
+      `<div id="vplot" data-src="/${js}" data-json="/${data}"></div>`,
+      "before-widget-opens",
+    ).problems,
+  ).toEqual([expect.stringContaining(`${ext} exceeds`)]);
+});
