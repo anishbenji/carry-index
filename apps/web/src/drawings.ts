@@ -391,7 +391,7 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     back: [66, 2364, [0, 0, 2167.7, 2500]],
   },
   cpl16: {
-    front: [38, 2466.5, [0, 0, 1901, 2500]],
+    front: [43.5, 2317, [0, 0, 1786, 2500]],
     side: [31.5, 2277, [0, 0, 1825, 2500]],
     back: [41, 2369.5, [0, 0, 1802.5, 2500]],
   },
@@ -472,7 +472,7 @@ export const BODY_CENTRES: Readonly<Record<string, Readonly<Record<"front" | "si
   chz26: { front: [770.5, 1563], side: [1369, 2009], back: [1199.5, 1942] },
   ctb20: { front: [844.5, 1690], side: [1310, 2104], back: [789, 1641] },
   ctb35: { front: [800.5, 1609], side: [1218, 1960.8], back: [1239, 2167.7] },
-  cpl16: { front: [1003.5, 1901], side: [1157, 1825], back: [888, 1802.5] },
+  cpl16: { front: [893, 1786], side: [1157, 1825], back: [888, 1802.5] },
   cpl24: { front: [900, 2012.5], side: [1162, 1857.5], back: [763, 1637.5] },
   mpl22: { front: [738, 1477.2], side: [1216, 1920.2], back: [698, 1395.3] },
 };
@@ -555,7 +555,7 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   chz26: ["front", "back"], // +2.71% and +13.86%.
   ctb20: ["front", "back"], // +5.70% and +8.88%.
   ctb35: ["front", "back"], // +5.61% and +5.68%.
-  cpl16: ["front", "back"], // -7.54% and -3.56%.
+  cpl16: ["front", "back"], // -1.23% and -3.56%.
   cpl24: ["back"], // +4.83%.
   mpl22: ["front", "back"], // +3.72% and +5.33%.
 };
