@@ -1477,9 +1477,18 @@ describe("review round 5", () => {
   });
 
   it("shows front and back without a side slot and keeps the ¾ switch and depth figure", () => {
-    const model = CATALOGUE.models[0];
-    if (!model) throw new Error("fixture has no model");
+    const base = CATALOGUE.models[0];
+    if (!base) throw new Error("fixture has no model");
+    const model: PublicModel = {
+      ...base,
+      category: "pouch",
+      slug: "zip",
+      name: "Zip",
+      photos: [],
+      drawings: [{ view: "open", file: "drawings/zip/sketch/zip-sketch-open.svg", label: "Inside" }],
+    };
     const drawing = {
+      open: { ...DRAWING.front, src: "/open.svg" },
       front: DRAWING.front,
       back: { ...DRAWING.front, src: "/back.svg" },
       iso: { ...DRAWING.front, src: "/iso.svg" },
@@ -1490,7 +1499,9 @@ describe("review round 5", () => {
         DRAWING.front.src,
         "/back.svg",
         "/iso.svg",
+        "/open.svg",
       ]);
+      expect(bag.root.querySelector(".draw figure:last-child figcaption")?.textContent).toBe("Inside");
       expect(bag.root.querySelector(".v-fs img")?.getAttribute("fetchpriority")).toBe("high");
       expect(bag.root.querySelector(".vsw")?.textContent).toContain("¾ view");
       expect(bag.root.querySelector(".card-info")?.textContent).toContain("46 cm × 28 cm × 13 cm");

@@ -530,7 +530,7 @@ function DrawingPanel(props: {
     hangRoom(layout.wide ? [drawing.front] : [drawing.front, drawing.side], heightPx, 0);
   const backRoom = (drawing: DrawingSet) =>
     hangRoom(layout.wide ? [drawing.side, drawing.back] : [drawing.back], heightPx, BACK_ROW_CLEARANCE);
-  const backView = (drawing: () => DrawingSet, back: () => Drawing) => (
+  const backView = (drawing: DrawingSet, back: Drawing) => (
     <div class="vw">
       <div class="im">
         <DimRule
@@ -539,18 +539,18 @@ function DrawingPanel(props: {
           dim="height"
           kind="dh"
           strutPx={heightPx}
-          cls={shiftClass(bodyFoot(props.model.slug, drawing(), "back"))}
+          cls={shiftClass(bodyFoot(props.model.slug, drawing, "back"))}
         />
         <View
-          drawing={back()}
-          cls={shiftClass(dropPercent(back()))}
+          drawing={back}
+          cls={shiftClass(dropPercent(back))}
           caption="Back"
           heightPx={heightPx}
           alt={`Line-art sketch of the ${props.model.name}, back view`}
         />
       </div>
-      <HangRoom px={backRoom(drawing())} />
-      <DimRule builds={props.builds} multi={props.multi} dim="width" kind="dw" line={line("back", back())} />
+      <HangRoom px={backRoom(drawing)} />
+      <DimRule builds={props.builds} multi={props.multi} dim="width" kind="dw" line={line("back", back)} />
       <span class="vlab" aria-hidden="true">
         Back
       </span>
@@ -623,11 +623,11 @@ function DrawingPanel(props: {
                   </div>
                 )}
               </Show>
-              <Show when={layout.wide && drawing().back}>{(back) => backView(drawing, back)}</Show>
+              <Show when={layout.wide && drawing().back}>{(back) => backView(drawing(), back())}</Show>
             </div>
             <Show when={second(drawing())}>
               <div class="dviews v-bi">
-                <Show when={!layout.wide && drawing().back}>{(back) => backView(drawing, back)}</Show>
+                <Show when={!layout.wide && drawing().back}>{(back) => backView(drawing(), back())}</Show>
                 <div class="vw">
                   <View
                     drawing={drawing().iso as Drawing}

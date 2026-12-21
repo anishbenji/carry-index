@@ -362,7 +362,9 @@ site's own drawings): the front and side views, and the back and ¾ (`iso`) view
 does not list, a refused one included, is never read, emitted or shown on a card, even with its file on disk, and a
 model normally needs an approved front and side. For a signed-off set with no side, write `side: null` in its
 `BODY_CENTRES` row **before** running the drawing tools. Import and approve front, back and three-quarter (`iso`)
-only. Measure front and back in `BODY_BOXES`, use the front as the height and base reference, and list the back in
+and optionally one labelled open drawing. To add the side later, replace the null with its measured centre, add its
+body box, check the scale corrections against the side, and import and approve its file. For the three-view set,
+measure front and back in `BODY_BOXES`, use the front as the height and base reference, and list the back in
 `SCALED_VIEWS` if it needs correction. The bag page gives each its own row, with the ¾ on the view switch on phones.
 Depth remains in H × W × D. A missing required file stops the build even if the export dropped it. Every file the build and the catalogue pipeline read
 from `data/`, `content/` and `drawings/` goes through one guarded reader (`packages/deploy/src/repo-read.ts`): a

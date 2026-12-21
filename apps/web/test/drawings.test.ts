@@ -868,11 +868,12 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
   it("requires an explicit exception and measures a three-view set against its front", async () => {
     const { repo, done } = await fullRepo();
     try {
-      const { rmSync } = await import("node:fs");
+      const { rmSync, writeFileSync } = await import("node:fs");
       const approved = approvals(repo).filter((m) => m.slug === slug);
       const centres = { ...SYNTHETIC_CENTRES, [code]: { front: [5, 10], side: null, back: [5, 10] } } as const;
       expect(() => loadDrawings(repo, approved, {}, {}, centres)).toThrow(/conflicts/);
       rmSync(repo + drawingFile(code, "side"));
+      expect(() => loadDrawings(repo, [{ slug, drawings: [] }], {}, {}, SYNTHETIC_CENTRES)).toThrow(/sketch-side/);
       const three = approvals(repo).filter((m) => m.slug === slug);
       expect(() => loadDrawings(repo, three, {}, {}, SYNTHETIC_CENTRES)).toThrow(/sketch-side/);
       const boxes = { [code]: { front: [2, 18, [0, 0, 10, 20]], back: [5, 15, [0, 0, 10, 20]] } } as const;
@@ -883,6 +884,19 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
       expect(sets[slug]?.back?.scale).toBe(2);
       expect(sets[slug]?.back?.drop).toBe(0.1875);
       expect(sets[slug]?.iso?.scale).toBeUndefined();
+      writeFileSync(repo + drawingFile(code, "side"), SVG);
+      const restored = loadDrawings(
+        repo,
+        approved,
+        { [code]: { ...boxes[code], side: [0, 20, [0, 0, 10, 20]] } },
+        { [code]: ["front", "back"] },
+        SYNTHETIC_CENTRES,
+      );
+      expect(restored.files.size).toBe(4);
+      expect(restored.sets[slug]?.side?.src).toBe(servedAddress(restored.files, drawingFile(code, "side")));
+      expect(restored.sets[slug]?.front.scale).toBe(sets[slug]?.front.scale);
+      expect(restored.sets[slug]?.back?.scale).toBe(sets[slug]?.back?.scale);
+      rmSync(repo + drawingFile(code, "side"));
       rmSync(repo + drawingFile(code, "iso"));
       expect(() =>
         loadDrawings(

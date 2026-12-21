@@ -889,7 +889,7 @@ export function loadDrawings(
       throw new Error(`${code}: side view conflicts with side: null in BODY_CENTRES`);
     // The export drops missing files. Distinguish that from an unapproved view without reading its contents.
     const required = noSide ? (["front", ...EXTRA_VIEWS] as const) : VIEWS;
-    if (listed.length) {
+    if (approved.has(slug)) {
       for (const view of required) {
         if (
           !isApproved(view) &&
