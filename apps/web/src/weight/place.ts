@@ -28,7 +28,6 @@ export interface ScreenDot {
 export interface ScreenBag {
   bag: BagRecord;
   active: boolean; // matches current filter
-  visible: boolean; // intersects current viewport
   /** Position after separating ranges at the same volume. */
   x: number;
 
@@ -48,15 +47,12 @@ export interface Box {
 
 export interface PlacedLabel {
   bagIdx: number;
-  text: string;
   lines: string[];
   x: number; // text anchor x
   y: number; // first-line baseline y
-  lineHeight: number;
   align: "left" | "right" | "center";
-  box: Box;
   /** Leader from anchor on bag (x1,y1) to edge near label (x2,y2), or null if adjacent. */
-  leader: { x1: number; y1: number; x2: number; y2: number; onBar: boolean; ax: number; ay: number } | null;
+  leader: { x1: number; y1: number; x2: number; y2: number } | null;
 }
 
 export interface PlotRect {
@@ -82,7 +78,6 @@ export function layoutScreenBags(
   activeSet: ReadonlySet<string> | null,
   xOf: (litres: number) => number,
   yOf: (grams: number) => number,
-  plot: PlotRect,
   compact: boolean,
 ): ScreenBag[] {
   const screenBags: ScreenBag[] = new Array(bags.length);
@@ -95,7 +90,6 @@ export function layoutScreenBags(
     screenBags[i] = {
       bag: b,
       active,
-      visible: false,
       x: rawX,
       yTop,
       yBot,
@@ -133,11 +127,6 @@ export function layoutScreenBags(
       }
     });
   }
-  const xMin = plot.left - 12;
-  const xMax = plot.right + 12;
-  const yMin = plot.top - 12;
-  const yMax = plot.bottom + 12;
-
   for (const sb of screenBags) {
     const b = sb.bag;
     const seen = new Set<string>();
@@ -156,7 +145,6 @@ export function layoutScreenBags(
       });
     }
     sb.dots = dots;
-    sb.visible = sb.x >= xMin && sb.x <= xMax && sb.yBot >= yMin && sb.yTop <= yMax;
   }
 
   return screenBags;
@@ -242,7 +230,6 @@ function segsNear(
 interface Anchor {
   x: number;
   y: number;
-  onBar: boolean;
   r: number;
   /** If restricted to outward half-plane (from a close neighbour), dirX is -1 or +1, else 0. */
   forceDirX: -1 | 0 | 1;
@@ -255,7 +242,6 @@ interface CandResult {
   lx: number;
   ly: number;
   lines: string[];
-  lineHeight: number;
   align: "left" | "right" | "center";
   leader: PlacedLabel["leader"];
 }
@@ -292,7 +278,7 @@ export async function placeLabels(
   fontSize: number,
   pause: () => Promise<void>,
 ): Promise<PlacedLabel[]> {
-  const activeBags = screenBags.filter((sb) => sb.active && sb.visible);
+  const activeBags = screenBags.filter((sb) => sb.active);
   if (activeBags.length === 0) return [];
 
   const boxH = Math.ceil(fontSize + 4);
@@ -407,7 +393,7 @@ export async function placeLabels(
 
   for (const sb of activeBags) {
     const owner = sb.bag.idx;
-    const text = sb.bag.shortName || sb.bag.fullName;
+    const text = sb.bag.shortName;
     bagWidths.set(owner, Math.ceil(measureText(text)) + 6);
     const wrapped = wrapTwoLines(text);
     bagWrapped.set(
@@ -423,7 +409,7 @@ export async function placeLabels(
       const res = checkAnchor(owner, ax, ay);
       if (!res.ok) return;
       seenY.add(ky);
-      anchors.push({ x: ax, y: ay, onBar, r, forceDirX: res.forceDirX, verticalOnly: res.verticalOnly });
+      anchors.push({ x: ax, y: ay, r, forceDirX: res.forceDirX, verticalOnly: res.verticalOnly });
     };
 
     // 1. Lightest dot first
@@ -478,18 +464,16 @@ export async function placeLabels(
   const labelStrips: Box[][] = Array.from({ length: nStrips }, () => []);
   const leaderStrips: NonNullable<PlacedLabel["leader"]>[][] = Array.from({ length: nStrips }, () => []);
 
-  const addPlaced = (lbl: PlacedLabel): number => {
-    const idx = placed.length;
+  const addPlaced = (lbl: PlacedLabel, box: Box) => {
     placed.push(lbl);
-    const s0 = stripOf(lbl.box.y - 3);
-    const s1 = stripOf(lbl.box.y + lbl.box.h + 3);
-    for (let s = s0; s <= s1; s++) labelStrips[s]?.push(lbl.box);
+    const s0 = stripOf(box.y - 3);
+    const s1 = stripOf(box.y + box.h + 3);
+    for (let s = s0; s <= s1; s++) labelStrips[s]?.push(box);
     if (lbl.leader) {
       const ls0 = stripOf(Math.min(lbl.leader.y1, lbl.leader.y2) - 4);
       const ls1 = stripOf(Math.max(lbl.leader.y1, lbl.leader.y2) + 4);
       for (let s = ls0; s <= ls1; s++) leaderStrips[s]?.push(lbl.leader);
     }
-    return idx;
   };
 
   // Check if box hits static obstacles (captions, dots, range bars)
@@ -625,30 +609,26 @@ export async function placeLabels(
     const box: Box = { x: bx, y: by, w, h: totalH };
 
     if (adjacent) {
-      return { box, lx, ly, lines, lineHeight: lineH, align, leader: null };
+      return { box, lx, ly, lines, align, leader: null };
     }
 
     // Target edge on label box
     const tx = align === "left" ? bx - 2 : align === "right" ? bx + w + 2 : cx;
     const ty = align === "center" ? (dy < 0 ? by + totalH + 2 : by - 2) : cy;
     if (Math.hypot(tx - a.x, ty - a.y) <= 6) {
-      return { box, lx, ly, lines, lineHeight: lineH, align, leader: null };
+      return { box, lx, ly, lines, align, leader: null };
     }
     return {
       box,
       lx,
       ly,
       lines,
-      lineHeight: lineH,
       align,
       leader: {
         x1: a.x,
         y1: a.y,
         x2: tx,
         y2: ty,
-        onBar: a.onBar,
-        ax: a.x,
-        ay: a.y,
       },
     };
   }
@@ -676,7 +656,7 @@ export async function placeLabels(
     const owner = sb.bag.idx;
     const anchors = bagAnchors.get(owner);
     if (!anchors || anchors.length === 0) return null;
-    const text = sb.bag.shortName || sb.bag.fullName;
+    const text = sb.bag.shortName;
     const w1 = bagWidths.get(owner) ?? Infinity;
     const wrap = bagWrapped.get(owner);
     const variants: Array<{ lines: string[]; w: number }> = wrap
@@ -754,17 +734,18 @@ export async function placeLabels(
     }
     const res = findSlotForBag(sb);
     if (res) {
-      addPlaced({
-        bagIdx: sb.bag.idx,
-        text: sb.bag.shortName || sb.bag.fullName,
-        lines: res.lines,
-        x: res.lx,
-        y: res.ly,
-        lineHeight: res.lineHeight,
-        align: res.align,
-        box: res.box,
-        leader: res.leader,
-      });
+      addPlaced(
+        {
+          bagIdx: sb.bag.idx,
+          lines: res.lines,
+          x: res.lx,
+          y: res.ly,
+          align: res.align,
+
+          leader: res.leader,
+        },
+        res.box,
+      );
     }
   }
 

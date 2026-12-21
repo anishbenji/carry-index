@@ -57,6 +57,7 @@ export interface PlotFrame {
   integrity: string;
   phone: string;
   wide: string;
+  fabrics: string[];
   phoneRays: string;
   wideRays: string;
 }
@@ -380,6 +381,7 @@ export function BackpacksPage(props: {
                 data-json={props.plot.url}
                 data-integrity={props.plot.integrity}
               >
+                <div class="plot-controls"></div>
                 <div class="chart-wrap">
                   <picture>
                     <source media="(max-width:600px)" srcset={props.plot.phone} />
@@ -409,8 +411,7 @@ export function BackpacksPage(props: {
                   </svg>
                 </div>
                 <small>
-                  <span>●</span> Nylon · <span>●</span> X-Pac · <span>●</span> UHMWPE · <span>●</span> EcoPak ·{" "}
-                  <span>●</span> Canvas · <span>●</span> Polyester
+                  <For each={props.plot.fabrics}>{(name) => <span hidden={!name}>{name}</span>}</For>
                   <br />● Structured　■ Ultralight　○ Packable. The largest mark shows the lightest build. Bars join the
                   lightest and heaviest builds. Marks at the same volume can shift up to 0.4 L either way.
                 </small>

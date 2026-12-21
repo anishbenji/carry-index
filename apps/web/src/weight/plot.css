@@ -4,6 +4,21 @@
     system-ui,
     sans-serif;
   overflow-wrap: anywhere;
+  margin-top: 1rem;
+}
+#vplot .plot-controls {
+  min-height: calc(7.5em + 14px);
+}
+#vplot select {
+  margin-top: 0.75rem;
+}
+#vplot small span {
+  white-space: nowrap;
+  margin-right: 0.8em;
+}
+#vplot small span::before {
+  content: "● ";
+  color: var(--ink);
 }
 #vplot .chart-wrap {
   position: relative;
@@ -32,7 +47,6 @@
   inset: 0;
   height: 100%;
   object-fit: contain;
-  background: #fafbfa;
 }
 #vplot svg.chart {
   min-width: 0;
@@ -120,29 +134,30 @@
   }
 }
 #vplot small span:nth-child(1) {
-  color: #163877;
+  --ink: #163877;
 }
 #vplot small span:nth-child(2) {
-  color: #b7490b;
+  --ink: #b7490b;
 }
 #vplot small span:nth-child(3) {
-  color: #007763;
+  --ink: #007763;
 }
 #vplot small span:nth-child(4) {
-  color: #932182;
+  --ink: #932182;
 }
 #vplot small span:nth-child(5) {
-  color: #734f08;
+  --ink: #734f08;
 }
 #vplot small span:nth-child(6) {
-  color: #697414;
+  --ink: #697414;
 }
 @media print {
-  #vplot :is(select, button, strong, output, b) {
+  #vplot .plot-controls {
     display: none;
   }
   #vplot svg.chart {
     height: 180mm;
+    overflow: hidden;
   }
 }
 

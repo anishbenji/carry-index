@@ -1,4 +1,5 @@
 import type { WeightChart } from "@cj/schema";
+import { GRAMS_PER_POUND } from "../scripts/units.ts";
 import type { BagRecord, Box } from "./place.ts";
 import { layoutScreenBags, placeLabels, wrapTwoLines } from "./place.ts";
 export type Shape = [string, Record<string, string | number>, (Shape[] | string)?];
@@ -52,7 +53,7 @@ export async function draw(
   const X = (l: number) => L + (w * (l - x0)) / dx,
     Y = (g: number) => T + h * (1 - (g - low) / dy);
   const plot = { left: L, top: T, right: R, bottom: B, width: w, height: h };
-  const screen = layoutScreenBags(bags, active, X, Y, plot, w < 500);
+  const screen = layoutScreenBags(bags, active, X, Y, w < 500);
   let grid = "";
   const caps: Box[] = [],
     axes: Shape[] = [],
@@ -63,12 +64,9 @@ export async function draw(
     { x, y, "text-anchor": a },
     String(s),
   ];
-  const step = (n: number) =>
-    [0.01, 0.02, 0.05, 0.1, 0.2, 0.25, 0.5, 1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000].find((k) => k >= n) ??
-    1000;
-  const sx = step((dx * (w > 500 ? 64 : 37)) / w),
-    u = imperial ? 453.59237 : 1,
-    sy = step(imperial ? 0.5 : 200);
+  const sx = [1, 2, 5, 10, 20, 50].find((k) => k >= (dx * (w > 500 ? 64 : 37)) / w) ?? 100,
+    u = imperial ? GRAMS_PER_POUND : 1,
+    sy = imperial ? 0.5 : 200;
   for (let l = 0; l <= x0 + dx; l += sx) {
     const x = X(l);
     if (x < L || x > R) continue;
@@ -81,7 +79,7 @@ export async function draw(
     grid += `M${L} ${y}H${R}`;
     axes.push(txt(L - 7, y + 4, Number(g.toFixed(2)), "end"));
   }
-  const rates = imperial ? [7, 8, 9, 10, 11, 12, 15, 20, 30] : [65, 60, 55, 50, 45, 40, 35, 30, 25, 20, 15];
+  const rates = imperial ? [4, 5, 6, 8, 10, 13, 20, 30] : [95, 80, 70, 60, 45, 35, 20, 10];
   const rays: string[] = [];
   for (const v of rates) {
     const k = imperial ? u / v : v,
@@ -117,14 +115,16 @@ export async function draw(
             "#e66680",
           ]
     )[clamp(Math.round(k / 5) - 3, 0, 10)];
-    const ax = x - 3,
-      ay = y + 13;
-    if (
-      ax > L + 56 &&
-      ay < B &&
-      !caps.some((c) => Math.abs(c.x - ax + 56) < 65 && Math.abs(c.y - ay + 12) < 42) &&
-      !screen.some((b) => Math.abs(b.x - ax + 27) < 36 && b.yTop < ay + 7 && b.yBot > ay - 18)
-    ) {
+    // Stagger close captions along the slope without dropping their lines.
+    for (let offset = 0; offset < h; offset += 21) {
+      const ax = clamp(x - 3 - (offset * w * dy) / (h * dx * k), L + 48, R - 3),
+        ay = y + 14 + offset;
+      if (ay > B - 4) break;
+      if (
+        caps.some((c) => Math.abs(c.x - ax + 48) < 52 && Math.abs(c.y - ay + 12) < 20) ||
+        screen.some((b) => Math.abs(b.x - ax + 24) < 34 && b.yTop < ay + 9 && b.yBot > ay - 19)
+      )
+        continue;
       rays.push(
         `M${Math.max(L, X(low / k)).toFixed(1)} ${Math.min(B, Y(x0 * k)).toFixed(1)}L${x.toFixed(1)} ${y.toFixed(1)}`,
       );
@@ -140,7 +140,8 @@ export async function draw(
         },
       ]);
       ticks.push(txt(ax, ay, v + (imperial ? " L/lb" : " g/L"), "end"));
-      caps.push({ x: ax - 56, y: ay - 12, w: 56, h: 16 });
+      caps.push({ x: ax - 48, y: ay - 12, w: 48, h: 16 });
+      break;
     }
   }
 
@@ -154,7 +155,7 @@ export async function draw(
         tenths(y),
         align,
         lines.length > 1,
-        p ? [tenths(p.ax), tenths(p.ay), tenths(p.x2), tenths(p.y2)] : null,
+        p ? [tenths(p.x1), tenths(p.y1), tenths(p.x2), tenths(p.y2)] : null,
       ],
     );
   const labels = packed.map(([bagIdx, x, y, align, wrap, l]) => {
@@ -172,7 +173,6 @@ export async function draw(
   const by = new Map(labels.map((l) => [l.bagIdx, l]));
   const content: Shape[] = [];
   for (const s of screen) {
-    if (!s.visible) continue;
     const { x, yTop, yBot, bag: b } = s,
       i = b.idx,
       l = by.get(i),

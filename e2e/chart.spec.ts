@@ -504,7 +504,7 @@ for (const route of [LISTING, "/backpacks"]) {
               if (names.some((other) => other !== line && overlap(r, box(other))))
                 problems.push(`label overlap ${name}`);
               for (const mark of root.querySelectorAll<SVGGraphicsElement>(
-                "[data-point]:not([data-dim]) :is(.build-dot,.range-bar),svg.chart > g > text",
+                "[data-point]:not([data-dim]) :is(.build-dot,.range-bar),svg.chart > g > text,svg.chart > g > g:not([data-point]) > text",
               ))
                 if (overlap(r, box(mark))) problems.push(`mark overlap ${name}`);
               for (const path of root.querySelectorAll<SVGPathElement>(".leader")) {

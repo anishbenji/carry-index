@@ -27,9 +27,9 @@ async function load(root: Plot) {
   if (!canvas) return;
   await document.fonts.ready;
   canvas.font = "700 12px Archivo,system-ui,sans-serif";
-  const ui = document.createElement("div");
+  const ui = root.querySelector<HTMLElement>(".plot-controls");
   const svg = root.querySelector<SVGSVGElement>("svg.chart");
-  if (!svg) return;
+  if (!svg || !ui) return;
   const title = add(ui, "b"),
     clear = add(ui, "button", "Clear filters");
   add(ui, "br");
@@ -39,7 +39,7 @@ async function load(root: Plot) {
   pick.setAttribute("aria-label", "Find a bag");
   out.setAttribute("aria-live", "polite");
   const picture = root.querySelector("picture");
-  picture?.parentElement?.before(ui);
+
   let chosen = -1,
     hover = -1,
     serial = 0,
@@ -85,7 +85,7 @@ async function load(root: Plot) {
     tip.textContent = b?.shortName ?? "";
     out.classList.toggle("pinned", !!b);
     out.textContent = b
-      ? `${b.fullName} · ${b.minL} L · ${b.builds.map((d) => `${fabrics[d.fabricIdx]} ${imperial() ? d.imperial : `${d.grams} g`}`).join(" / ")}`
+      ? `${b.fullName} · ${b.minL}${b.minL === b.maxL ? "" : `–${b.maxL}`} L · ${b.builds.map((d) => `${fabrics[d.fabricIdx]} ${imperial() ? d.imperial : `${d.grams} g`}`).join(" / ")}`
       : "Choose a bag to see its fabrics and weights. Tap again to cycle through nearby bags.";
     position();
   };
@@ -113,8 +113,10 @@ async function load(root: Plot) {
     const n = ++serial,
       w = svg.clientWidth,
       h = svg.clientHeight;
-    if (w <= 60 || !h) return;
-    const dark = getComputedStyle(root).getPropertyValue("--s").trim() === "#111922";
+    if (w <= 60 || !h || matchMedia("print").matches) return;
+    const dark =
+      document.documentElement.dataset.theme === "dark" ||
+      (document.documentElement.dataset.theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
     const [active] = root.match ?? [];
     const key = `${w}:${h}:${imperial()}`;
     const result = await draw(
@@ -131,10 +133,12 @@ async function load(root: Plot) {
     if (n !== serial) return;
     if (!active) cache.set(key, result.packed);
     screen = result.screen;
+    svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
     svg.replaceChildren(...result.shapes.map(makeShape));
     picture?.remove();
     root.querySelectorAll<HTMLElement>("small span").forEach((e, i) => {
-      e.style.color = (dark ? night : light)[i] ?? "";
+      e.hidden = !bags.some((b) => (!active || active.has(b.slug)) && b.builds.some((d) => d.fabricIdx === i));
+      e.style.setProperty("--ink", (dark ? night : light)[i] ?? "");
     });
     highlight(hover);
   };

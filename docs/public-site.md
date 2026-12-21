@@ -278,6 +278,8 @@ fabric family notes) is in `src/pages.tsx`.
   stays until the interactive drawing is ready. The seal checks the data against `weightChartSchema`.
 - `src/weight/draw.ts` draws the same axes and marks for the still and live views. Shape identifies
   the class and colour identifies the fabric. The largest mark shows the lightest build.
+  The eight guides run from 10 to 95 g/L or 4 to 30 L/lb, with a caption on each.
+  The page reserves space for the controls before the script arrives. Print scales the whole drawing to fit.
   Equal volumes can shift by up to 0.4 L, short of halfway to the next volume. A name can sit beside
   a mark or point anywhere clear on its range. The two saved layouts use tenths of a pixel.
   The browser places names again after a filter or resize and remembers the unfiltered positions.

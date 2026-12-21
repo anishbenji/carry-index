@@ -51,7 +51,7 @@ export async function weightAssets(source: readonly PublicModel[]) {
   }
   async function picture(width: number, height: number) {
     const { shapes, packed, rays } = await draw(bags, width, height, null, false, false, measureName, async () => {});
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" font-family="Arial,sans-serif" font-size="12" font-weight="bold" color="#182739"><rect width="100%" height="100%" fill="#fafbfa"/><style>text{paint-order:stroke;stroke:#fafbfa;stroke-width:3.5px;stroke-linejoin:round}</style>${shapes.map(serialize).join("")}</svg>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" font-family="Arial,sans-serif" font-size="12" font-weight="bold" color="#182739"><rect width="100%" height="100%" fill="#fafbfa"/><style>text{paint-order:stroke;stroke:#fafbfa;stroke-width:3.5px;stroke-linejoin:round}@media(prefers-color-scheme:dark){svg{filter:invert(1) hue-rotate(180deg)}}</style>${shapes.map(serialize).join("")}</svg>`;
     return { url: asset("weight-still", "svg", svg).url, packed, rays };
   }
   const phone = await picture(348, 1000),
@@ -60,6 +60,7 @@ export async function weightAssets(source: readonly PublicModel[]) {
   return {
     files,
     frame: {
+      fabrics: fabrics.map((name, i) => (models.some((m) => m[4].some((b) => b[2] === i)) ? name : "")),
       phone: phone.url,
       wide: wide.url,
       phoneRays: phone.rays,

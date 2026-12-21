@@ -25,10 +25,9 @@ for (const width of [390, 1280])
       await mark.evaluate((e) => e.scrollIntoView({ block: "center" }));
       const box = await mark.boundingBox();
       if (!box) throw Error("missing dot");
-      for (let tries = 0; tries < total; tries++) {
-        await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
-        if ((await pick.inputValue()) === String(i)) break;
-      }
+      await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+      if (!(await page.locator(`#vplot [data-point="${i}"] text`).count()))
+        await expect(page.locator("#vplot strong")).toBeVisible();
       await expect(pick).toHaveValue(String(i));
       await expect(page.locator("#vplot output")).toContainText(
         (await pick.locator(`option[value="${i}"]`).textContent()) ?? "missing option",
@@ -83,3 +82,51 @@ for (const kind of ["script", "data"])
     await page.locator('[data-volume="20-24"]').click();
     await expect(page).toHaveURL(/volume=20-24/);
   });
+
+for (const width of [390, 1280]) {
+  test(`loading the chart at the map link causes no shift at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.addInitScript(() => {
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          const shift = entry as PerformanceEntry & { value: number; hadRecentInput: boolean };
+          if (!shift.hadRecentInput) document.documentElement.dataset.shift = String(shift.value);
+        }
+      }).observe({ type: "layout-shift", buffered: true });
+    });
+    await gotoReady(page, "/backpacks#map");
+    await page.locator("#vplot [data-point]").first().waitFor();
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    expect(await page.locator("html").getAttribute("data-shift")).toBeNull();
+  });
+  test(`every density guide has a caption beyond the full range in both units at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await gotoReady(page, "/backpacks#map");
+    const svg = page.locator("#vplot svg.chart");
+    for (const [unit, rates] of [
+      ["g/L", [95, 80, 70, 60, 45, 35, 20, 10]],
+      ["L/lb", [4, 5, 6, 8, 10, 13, 20, 30]],
+    ] as const) {
+      if (unit === "L/lb") await page.locator('[data-units-set="imperial"]').click();
+      await expect(svg.locator("text").filter({ hasText: unit })).toHaveText(rates.map((v) => `${v} ${unit}`));
+      await expect(svg.locator(".ray")).toHaveCount(rates.length);
+    }
+  });
+}
+test("the whole wide drawing fits on paper above the key", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 844 });
+  await gotoReady(page, "/backpacks#map");
+  await page.locator("#vplot [data-point]").first().waitFor();
+  await expect(page.locator("#vplot svg.chart")).toHaveAttribute("viewBox", /^0 0 [1-9]\d+ [1-9]\d+$/);
+  await page.emulateMedia({ media: "print" });
+  await page.setViewportSize({ width: 720, height: 1050 });
+  const overflow = await page.locator("#vplot svg.chart").evaluate((svg) => {
+    const r = svg.getBoundingClientRect();
+    const bottom = svg.parentElement?.nextElementSibling?.getBoundingClientRect().top ?? 0;
+    return [...svg.querySelectorAll("text,.build-dot,.range-bar")].filter((e) => {
+      const b = e.getBoundingClientRect();
+      return b.left < r.left || b.right > r.right || b.top < r.top || b.bottom > Math.min(bottom, r.bottom) + 1;
+    }).length;
+  });
+  expect(overflow).toBe(0);
+});
