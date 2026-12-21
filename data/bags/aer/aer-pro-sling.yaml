@@ -52,7 +52,7 @@ model:
     text: A small tablet sling that doubles as a desk pouch.
     basis: ours
     decided: '2026-12-21'
-    source: aer-pro-sling-archive
+    source: pack-hacker-aer-pro-sling
 variants:
 - id: aer-pro-sling-recor-840d
   name: Pro Sling

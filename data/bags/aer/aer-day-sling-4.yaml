@@ -59,7 +59,7 @@ model:
     text: A compact sling with room for a small camera and separate pockets for a phone and cables.
     basis: ours
     decided: '2026-12-21'
-    source: pack-hacker-aer-day-sling-4
+    source: aer-day-sling-4
 variants:
 - id: aer-day-sling-4-cordura-1680d
   name: Day Sling 4

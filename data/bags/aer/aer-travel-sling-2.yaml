@@ -39,7 +39,7 @@ model:
   - file: drawings/aer-travel-sling-2/sketch/aer-travel-sling-2-sketch-open-2.svg
     kind: drawing
     view: open
-    label: Laptop compartment
+    label: Laptop sleeve
     shows_variant: null
     credit: Carry Journal
     permission: own
@@ -54,7 +54,7 @@ model:
     text: A slim work sling with a padded pocket for a large laptop.
     basis: ours
     decided: '2026-12-21'
-    source: aer-travel-sling-2
+    source: pack-hacker-aer-travel-sling-2
 variants:
 - id: aer-travel-sling-2-cordura-1680d
   name: Travel Sling 2

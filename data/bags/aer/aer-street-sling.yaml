@@ -3,6 +3,7 @@ model:
   brand: aer
   label: Street Sling
   category: crossbody
+  category_reason: Aer names it a sling; it is a compact pouch worn on its strap, ruled crossbody in docs/bag-types.md.
   carry_modes:
   - shoulder
   - hand

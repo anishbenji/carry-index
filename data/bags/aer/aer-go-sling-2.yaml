@@ -53,7 +53,7 @@ model:
     text: A flat-packing sling for a phone, wallet and passport.
     basis: ours
     decided: '2026-12-21'
-    source: nomads-nation-aer-go-sling-2
+    source: aer-go-sling-2
 variants:
 - id: aer-go-sling-2-crinkle-210d
   name: Go Sling 2

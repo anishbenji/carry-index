@@ -46,8 +46,8 @@ model:
     permission: own
   reviews:
   - source: pack-hacker-aer-city-sling-3
-    covers: The exterior feels large for 2 L and the divided front pocket can be awkward. The side buckles are easy
-      to reach and the bag compresses as it empties. Pack Hacker discloses affiliate commissions.
+    covers: The exterior feels large for 2 L and the front pocket's middle opening can be awkward. The side
+      buckles are easy to reach, and strap tension compresses the bag while it is worn. Pack Hacker discloses affiliate commissions.
     used_for: []
   sub_styles:
   - edc-sling
@@ -55,7 +55,7 @@ model:
     text: A sling you can wear around your waist to carry small electronics.
     basis: ours
     decided: '2026-12-21'
-    source: nomads-nation-aer-city-sling-3
+    source: aer-city-sling-3
 variants:
 - id: aer-city-sling-3-cordura-1680d
   name: City Sling 3
