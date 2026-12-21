@@ -15,7 +15,7 @@ import type { CardNode } from "../../../packages/deploy/src/card-tree.ts";
 import { hasCopyProblem, hasProcessVoice, readerText } from "../../../packages/deploy/src/copy-voice.ts";
 import { checkHeaders } from "../../../packages/deploy/src/headers.ts";
 import { listingGeometryCss, loadDrawings } from "../build/drawings.ts";
-import { CARDS_IN_HTML, laterPath, MAX_ON_PAGE } from "../build/later-cards.ts";
+import { CARDS_IN_HTML, laterPath, MAX_ON_PAGE, uhmwpeBackpacks } from "../build/later-cards.ts";
 import { SECURITY_TXT_EXPIRES } from "../build/notes.ts";
 import { edgeBytes, usesUnits } from "../build/site.ts";
 import { bootSnippetsOverBudget, staticSite } from "../build/static-site.ts";
@@ -1413,8 +1413,11 @@ describe("staticSite", () => {
     const [ratio, ...slotRules] = inlined.slice(headEnd).trim().split("\n");
     expect(ratio).toBe(`.chart{aspect-ratio:${chartViewBox(listingHtml)}}`);
     expect(slotRules).toHaveLength(slots.length);
+    // The UHMWPE list's sheet is its own while it is not every backpack; /bags always takes the shared listing sheet.
+    const shared = /<style>([\s\S]*?)<\/style>/.exec(sources.get("bags.html") ?? "")?.[1] ?? "";
+    expectSharedHead(shared, listingSheet.source, builds);
     for (const [file, html] of sources) {
-      if (file.startsWith("bags/")) expect(html.includes(`<style>${inlined}</style>`), file).toBe(true);
+      if (file.startsWith("bags/")) expect(html.includes(`<style>${shared}</style>`), file).toBe(true);
     }
     for (const page of ["404.html", "fabrics/ultra.html", "glossary.html"]) {
       expect(sources.get(page), page).toContain(`<style>${sheet.source}</style>`);
@@ -1623,6 +1626,8 @@ describe("staticSite", () => {
     const backpacksInlined = backpacksHtml.slice(backpacksStart, backpacksHtml.indexOf("</style>", backpacksStart));
     expect(backpacksInlined.length).toBeGreaterThan(0);
     expect(backpacksInlined === listingInlined, "/backpacks inlines the shared sheet").toBe(!ownSheet);
+    // /backpacks/uhmwpe takes one while it lists its bags in full and /backpacks does not share its sheet.
+    const uhmwpeOwn = ownSheet && uhmwpeBackpacks(models).length <= CARDS_IN_HTML;
     expect(readdirSync(dir).sort()).toEqual([
       "bag.css",
       "home.css",
@@ -1632,6 +1637,7 @@ describe("staticSite", () => {
       ...(models.some((m) => m.category === "pouch" && m.builds.length) ? ["pouches.css"] : []),
       "shared.css",
       "slings.css",
+      ...(uhmwpeOwn ? ["uhmwpe.css"] : []),
     ]);
     const slings = sources.get("slings.html") ?? "";
     expect(slings).toContain('<link rel="canonical" href="https://carryjournal.com/slings">');
@@ -1657,7 +1663,9 @@ describe("staticSite", () => {
     expect(readFileSync(join(dir, "bag.css"), "utf8")).toBe(
       bagSheets.toSorted((a, b) => edgeBytes(b) - edgeBytes(a))[0],
     );
-    expect(readFileSync(join(dir, "listing.css"), "utf8")).toBe(listingInlined);
+    const directory = /<style>([\s\S]*?)<\/style>/.exec(sources.get("bags.html") ?? "")?.[1];
+    expect(readFileSync(join(dir, "listing.css"), "utf8")).toBe(directory);
+    expect(readFileSync(join(dir, uhmwpeOwn ? "uhmwpe.css" : "listing.css"), "utf8")).toBe(listingInlined);
     expect([...sources.keys()].filter((file) => file.endsWith(".css"))).toEqual([]);
   }, 30_000);
 
