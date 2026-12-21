@@ -382,7 +382,7 @@ it.each([348, 1082])("reviews overlapping backpack marks and saved labels at %i 
       : result;
     const values = densities.map((k) => (imperial ? GRAMS_PER_POUND / k : k));
     const captions = [...JSON.stringify(drawing.shapes).matchAll(/"(\d+) (?:g\/L|L\/lb)"/g)].map((m) => Number(m[1]));
-    expect(captions).toHaveLength(8);
+    expect(captions).toHaveLength(12);
     expect(captions.filter((v) => v < Math.min(...values))).toHaveLength(1);
     expect(captions.filter((v) => v > Math.max(...values))).toHaveLength(1);
   }

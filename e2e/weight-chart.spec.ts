@@ -104,12 +104,16 @@ for (const width of [390, 1280]) {
     await gotoReady(page, "/backpacks#map");
     const svg = page.locator("#vplot svg.chart");
     for (const [unit, rates] of [
-      ["g/L", [95, 80, 70, 60, 45, 35, 20, 10]],
-      ["L/lb", [4, 5, 6, 8, 10, 13, 20, 30]],
+      ["g/L", [95, 80, 70, 60, 50, 45, 40, 35, 30, 25, 20, 15]],
+      ["L/lb", [4, 5, 6, 7, 8, 9, 10, 12, 14, 17, 21, 28]],
     ] as const) {
       if (unit === "L/lb") await page.locator('[data-units-set="imperial"]').click();
       await expect(svg.locator("text").filter({ hasText: unit })).toHaveText(rates.map((v) => `${v} ${unit}`));
-      await expect(svg.locator(".ray")).toHaveCount(rates.length);
+      const guides = svg.locator(".ray");
+      await expect(guides).toHaveCount(rates.length);
+      const colours = await guides.evaluateAll((lines) => lines.map((line) => getComputedStyle(line).stroke));
+      expect(new Set(colours).size).toBe(rates.length);
+      await expect(svg.locator("[data-point]:has(text)")).toHaveCount(width === 390 ? 24 : 41);
     }
   });
 }

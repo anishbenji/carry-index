@@ -278,7 +278,9 @@ fabric family notes) is in `src/pages.tsx`.
   stays until the interactive drawing is ready. The seal checks the data against `weightChartSchema`.
 - `src/weight/draw.ts` draws the same axes and marks for the still and live views. Shape identifies
   the class and colour identifies the fabric. The largest mark shows the lightest build.
-  The eight guides run from 10 to 95 g/L or 4 to 30 L/lb, with a caption on each.
+  Twelve dashed guides run from red at the heavy end to green at the light end. Each has a caption.
+  Metric uses 15 to 50 g/L in steps of 5, then 60, 70, 80 and 95. Imperial uses 4, 5, 6, 7, 8, 9, 10,
+  12, 14, 17, 21 and 28 L/lb, spaced by slope.
   The page reserves space for the controls before the script arrives. Print scales the whole drawing to fit.
   Equal volumes can shift by up to 0.4 L, short of halfway to the next volume. A name can sit beside
   a mark or point anywhere clear on its range. The two saved layouts use tenths of a pixel.

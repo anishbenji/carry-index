@@ -79,42 +79,45 @@ export async function draw(
     grid += `M${L} ${y}H${R}`;
     axes.push(txt(L - 7, y + 4, Number(g.toFixed(2)), "end"));
   }
-  const rates = imperial ? [4, 5, 6, 8, 10, 13, 20, 30] : [95, 80, 70, 60, 45, 35, 20, 10];
+  // Whole L/lb values spaced by slope, with smaller angular gaps towards the light end.
+  const rates = imperial
+    ? [4, 5, 6, 7, 8, 9, 10, 12, 14, 17, 21, 28]
+    : [95, 80, 70, 60, 50, 45, 40, 35, 30, 25, 20, 15];
+  const inks = dark
+    ? [
+        "#e66680",
+        "#e76b6e",
+        "#e8705c",
+        "#ec8160",
+        "#ee9466",
+        "#e8a863",
+        "#d9bc63",
+        "#a9c66f",
+        "#86c27f",
+        "#67bc8c",
+        "#52b79a",
+        "#45b0a4",
+      ]
+    : [
+        "#962434",
+        "#a52e2e",
+        "#b23a28",
+        "#bc5030",
+        "#c46c37",
+        "#c1853c",
+        "#a48e3b",
+        "#7c9c4d",
+        "#5c945a",
+        "#3f8f63",
+        "#2e8a70",
+        "#1b8378",
+      ];
   const rays: string[] = [];
-  for (const v of rates) {
+  for (const [index, v] of rates.entries()) {
     const k = imperial ? u / v : v,
       x = Math.min(R, X((low + dy) / k)),
       y = Math.max(T, Y((x0 + dx) * k));
     if (x < L || y > B) continue;
-    const ink = (
-      paper === "#fff"
-        ? [
-            "#1b8378",
-            "#2e8a70",
-            "#3f8f63",
-            "#5c945a",
-            "#7c9c4d",
-            "#a48e3b",
-            "#c1853c",
-            "#c46c37",
-            "#bc5030",
-            "#b23a28",
-            "#962434",
-          ]
-        : [
-            "#45b0a4",
-            "#52b79a",
-            "#67bc8c",
-            "#86c27f",
-            "#a9c66f",
-            "#d9bc63",
-            "#e8a863",
-            "#ee9466",
-            "#ec8160",
-            "#e8705c",
-            "#e66680",
-          ]
-    )[clamp(Math.round(k / 5) - 3, 0, 10)];
     // Stagger close captions along the slope without dropping their lines.
     for (let offset = 0; offset < h; offset += 21) {
       const ax = clamp(x - 3 - (offset * w * dy) / (h * dx * k), L + 48, R - 3),
@@ -133,7 +136,7 @@ export async function draw(
         {
           class: "ray",
           d: `M${X(0)} ${Y(0)}L${x} ${y}`,
-          color: ink ?? "currentColor",
+          color: inks[index] ?? "currentColor",
           stroke: "currentColor",
           "stroke-dasharray": "5 5",
           opacity: ".55",
