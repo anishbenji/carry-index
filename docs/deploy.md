@@ -499,7 +499,9 @@ included, refuses a run whose report is a copy of another, also when its keys ar
 On pull requests and pushes to `main`, CI's `lighthouse` job passes `--one-run`: each page runs once, every budget
 below is judged on that run except LCP minus TTFB and total blocking time, and those two are printed as "not judged
 here" because the `speed check` job judges load and blocking time instead
-([speed-check amendment](adr/amendments/0017-speed-check.md), options 1a, 2a and 3a). `--one-run` is taken alone, with
+([speed-check amendment](adr/amendments/0017-speed-check.md), options 1a, 2a and 3a). The Performance budget is judged
+there on the score without its blocking-time part, and the full score is printed
+([one-run score amendment](adr/amendments/0017-one-run-score.md)). `--one-run` is taken alone, with
 at most `--shard`. The live check keeps three runs and both budgets.
 
 The live job prints one diagnostic line per measured navigation, in collection order for each page. It includes
@@ -515,7 +517,7 @@ have no effect on build verification or pull-request and `main` verdicts, and co
 | Measure | Budget | Source |
 |---|---|---|
 | Accessibility, Best Practices, SEO | 100 | architecture doc, "Quality gates" |
-| Performance | 95 or more (100 stays the target) | architecture doc, "Quality gates"; ADR-0017 |
+| Performance | 95 or more (100 stays the target); with `--one-run`, of the score without blocking time | architecture doc, "Quality gates"; ADR-0017; [one-run score amendment](adr/amendments/0017-one-run-score.md) |
 | Server response | under 100 ms (Lighthouse's `server-response-time`, as observed); in the live check, at least 2 of the 3 runs cached (`cf-cache-status: HIT`) and at least 2 under 500 ms, warning on a single stall or fewer than 2 loads under 100 ms | architecture doc, "Time to first byte": "Server response under 100 ms in Lighthouse", kept by ADR-0017; the live rule by the [live server-response amendment](adr/amendments/0017-live-server-response-stalls.md) |
 | Cumulative layout shift | 0 | ADR-0017: "CLS 0 in the lab on every template" |
 | Total blocking time | under 50 ms on content pages and on the listing; in the live check, the middle value of the 3 runs | ADR-0017: "total blocking time at 4x CPU 0 ms on content pages and under 50 ms on the listing", the content-page number changed to under 50 ms by the [content blocking-time amendment](adr/amendments/0017-content-blocking-time.md); on pull requests and pushes to `main` the `speed check` judges blocking time instead ([speed-check amendment](adr/amendments/0017-speed-check.md)); the live check's middle value by the [live blocking-time amendment](adr/amendments/0017-live-blocking-middle.md); content-page blocking time warns on live deploys ([amendment](adr/amendments/0017-two-speed-budgets-warn.md), [per-page amendment](adr/amendments/0017-speed-budgets-page-by-page.md), [base-comparison amendment](adr/amendments/0017-speed-budgets-compare-base.md)) |

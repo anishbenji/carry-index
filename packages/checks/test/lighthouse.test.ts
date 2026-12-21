@@ -113,6 +113,9 @@ const pageFile = (path: string): string => (path === "/" ? "index.html" : `${pat
 
 interface Synthetic {
   performance?: number;
+  /** The scores of the performance category's parts; 1 for each one left out. */
+  parts?: Partial<Record<keyof typeof PART_WEIGHTS, number | null>>;
+  auditRefs?: unknown;
   accessibility?: number;
   seo?: number;
   cls?: number;
@@ -144,6 +147,15 @@ interface Synthetic {
   robotsTxt?: { status: number | null; sha256: string | null };
 }
 
+/** Lighthouse 13's weights for the performance score (`default-config.js`). */
+const PART_WEIGHTS = {
+  "first-contentful-paint": 10,
+  "largest-contentful-paint": 25,
+  "total-blocking-time": 30,
+  "cumulative-layout-shift": 25,
+  "speed-index": 10,
+};
+
 const EMPTY_SHA256 = createHash("sha256").update("").digest("hex");
 const ROBOTS_TXT = "User-agent: *\nAllow: /\n";
 const ROBOTS_SHA256 = createHash("sha256").update(ROBOTS_TXT).digest("hex");
@@ -171,6 +183,7 @@ function breakdown(s: Synthetic): { subpart: string; duration: number }[] {
 }
 
 function lhr(path: string, s: Synthetic = {}): unknown {
+  const part = (id: keyof typeof PART_WEIGHTS) => ({ score: s.parts?.[id] === undefined ? 1 : s.parts[id] });
   const requests = s.requests ?? [
     { url: `${ORIGIN}${path}`, resourceType: "Document", networkRequestTime: 0 },
     { url: FONT, resourceType: "Font", networkRequestTime: 12 },
@@ -185,15 +198,23 @@ function lhr(path: string, s: Synthetic = {}): unknown {
     mainDocumentUrl: s.mainDocumentUrl ?? `${ORIGIN}${path}`,
     finalDisplayedUrl: s.finalDisplayedUrl ?? `${ORIGIN}${path}`,
     categories: {
-      performance: { score: s.performance ?? 1 },
+      performance: {
+        score: s.performance ?? 1,
+        auditRefs: s.auditRefs ?? [
+          ...Object.entries(PART_WEIGHTS).map(([id, weight]) => ({ id, weight })),
+          { id: "network-requests", weight: 0 },
+        ],
+      },
       accessibility: { score: s.accessibility ?? 1 },
       "best-practices": { score: 1 },
       seo: { score: s.seo ?? 1 },
     },
     audits: {
-      "cumulative-layout-shift": { numericValue: s.cls ?? 0 },
-      "total-blocking-time": { numericValue: s.tbt ?? 0 },
-      "first-contentful-paint": { numericValue: s.fcp ?? 900 },
+      "cumulative-layout-shift": { ...part("cumulative-layout-shift"), numericValue: s.cls ?? 0 },
+      "total-blocking-time": { ...part("total-blocking-time"), numericValue: s.tbt ?? 0 },
+      "first-contentful-paint": { ...part("first-contentful-paint"), numericValue: s.fcp ?? 900 },
+      "largest-contentful-paint": part("largest-contentful-paint"),
+      "speed-index": part("speed-index"),
       interactive: { numericValue: s.tti ?? 1200 },
       "server-response-time": { numericValue: s.serverResponse ?? 20 },
       metrics: {
@@ -926,6 +947,48 @@ describe("evaluatePage with one run (pull requests and main, beside the speed ch
     expect(evaluatePage(IMAGE_PAGE, one(IMAGE_PAGE.path), undefined, ONE_RUN).failures.join("\n")).toMatch(
       /LCP image: runs 1 have no image/,
     );
+  });
+
+  it("judges the Performance score without its blocking-time part, and prints the full score", () => {
+    // The /slings reading of CI run 50808674303: 432 ms of blocking, every other part at full marks.
+    const stalled = { performance: 0.89, tbt: 432, parts: { "total-blocking-time": 0.65 } };
+    const result = evaluatePage(page("fabric note"), one("/fabrics/ultra", stalled), undefined, ONE_RUN);
+    expect(result.failures).toEqual([]);
+    expect(result.lines).toContain("  pass Performance without blocking time: 100 (budget 95 or more; runs 100)");
+    expect(result.lines).toContain(
+      "  not judged here Performance: 89 (it counts blocking time, which the speed check judges)",
+    );
+    const three = [0, 1, 2].map(() => readRun(lhr("/fabrics/ultra", stalled)));
+    for (const live of [false, true]) {
+      expect(evaluatePage(page("fabric note"), three, undefined, { live }).failures.join("\n")).toMatch(
+        / Performance: 89 on representative run 1, budget 95 or more/,
+      );
+    }
+  });
+
+  it.each([
+    ["first-contentful-paint", 0.62, 0.61],
+    ["speed-index", 0.62, 0.61],
+    ["largest-contentful-paint", 0.85, 0.84],
+    ["cumulative-layout-shift", 0.85, 0.84],
+  ] as const)("still fails a page whose %s alone takes the score without blocking time below 95", (id, ok, low) => {
+    const judged = (score: number) =>
+      evaluatePage(page("fabric note"), one("/fabrics/ultra", { parts: { [id]: score } }), undefined, ONE_RUN);
+    expect(judged(ok).failures).toEqual([]);
+    expect(judged(low).failures).toEqual([
+      "lighthouse: FAIL fabric note (/fabrics/ultra) Performance without blocking time: 94 on representative run 1, budget 95 or more (runs 94)",
+    ]);
+  });
+
+  it("refuses a performance category it cannot take blocking time out of", () => {
+    const refs = Object.entries(PART_WEIGHTS).map(([id, weight]) => ({ id, weight }));
+    expect(() => one("/learn", { auditRefs: refs.filter(({ id }) => id !== "total-blocking-time") })).toThrow(
+      /performance.*total-blocking-time/,
+    );
+    expect(() => one("/learn", { auditRefs: refs.filter(({ id }) => id === "total-blocking-time") })).toThrow(
+      /performance.*no part/,
+    );
+    expect(() => one("/learn", { parts: { "speed-index": null } })).toThrow(/speed-index/);
   });
 
   it("fails when a page has other than one run", () => {
