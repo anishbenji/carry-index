@@ -64,6 +64,17 @@
 .counts a:hover span {
   text-decoration-thickness: 2px;
 }
+/* Four numbers do not fit one phone row: two rows of two, so no divider starts a row. */
+@media (width < 600px) {
+  .counts:has(> :nth-child(4)) {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+  }
+  .counts:has(> :nth-child(4)) > :nth-child(odd) {
+    padding-left: 0;
+    border: 0;
+  }
+}
 .me a {
   position: relative;
   display: inline-block;

@@ -959,9 +959,11 @@ describe("staticSite", () => {
     generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
     const parse = (file: string) => new new Window().DOMParser().parseFromString(sources.get(file) ?? "", "text/html");
     const links = [...parse("index.html").querySelectorAll(".counts a")];
+    const pouches = typeIsLive(realCatalogue().models, TYPE_SECTIONS.pouch);
     expect(links.map((a) => [a.getAttribute("href"), a.querySelector("span")?.textContent])).toEqual([
       ["/backpacks", "Backpacks"],
       ["/slings", "Slings"],
+      ...(pouches ? [["/pouches", "Pouches"]] : []),
       ["/bags", "All bags"],
     ]);
     for (const a of links) {
