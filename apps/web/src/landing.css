@@ -63,13 +63,23 @@
 .counts a:hover span {
   text-decoration-thickness: 2px;
 }
-/* Four numbers do not fit one phone row: two rows of two, so no divider starts a row. */
+/* Four numbers do not fit one phone row: two rows of two, so no divider starts a row, or one column when large text
+   leaves no room for two. */
 @media (width < 600px) {
   .counts.four {
     display: grid;
     grid-template-columns: repeat(2, max-content);
   }
   .counts.four > :nth-child(odd) {
+    padding-left: 0;
+    border: 0;
+  }
+}
+@media (width < 16em) {
+  .counts.four {
+    grid-template-columns: 1fr;
+  }
+  .counts.four > * {
     padding-left: 0;
     border: 0;
   }
