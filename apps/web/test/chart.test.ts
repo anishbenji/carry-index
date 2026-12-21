@@ -4,6 +4,7 @@ import type { RayLine, Segment } from "../src/chart.ts";
 import {
   CHART_NAMES,
   CHART_SIZE,
+  COMPACT_LINES,
   captionBox,
   captionTextBox,
   chartGeometry,
@@ -1337,7 +1338,7 @@ describe("chartGeometry, lines past the listed ones", () => {
     expect(ratesOf(g, "imperial")).toEqual([1, 2, 3, 4]);
     expect(g.xTicks.map((t) => t.value)).toEqual([0, 1, 2, 3]);
     expect(g.slots.filter((s) => s.imperial).map((s) => [s.metric?.rate, s.imperial?.rate, s.className])).toEqual([
-      [280, 1, "r55"],
+      [400, 1, "r60"],
       [200, 2, "r50"],
       [140, 3, "r45"],
       [undefined, 4, "r40"],
@@ -1419,7 +1420,7 @@ describe("chartGeometry, lines past the listed ones", () => {
     }
   });
 
-  it("captions every line on the small bags' charts and gives both units' lines the slot's one colour", () => {
+  it("captions every line on the small bags' charts and runs the metric lines down the colour ramp", () => {
     for (const list of ["slings", "pouches"] as const) {
       const g = small(list);
       for (const unit of ["metric", "imperial"] as const)
@@ -1427,8 +1428,28 @@ describe("chartGeometry, lines past the listed ones", () => {
           linesOf(g, unit).filter((line) => !line.captioned),
           `${list}, ${unit}`,
         ).toEqual([]);
-      expect(g.slots.map((s) => s.className)).toEqual(METRIC_RATES.slice(0, g.slots.length).map((rate) => `r${rate}`));
+      const metric = g.slots.filter((s) => s.metric).map((s) => s.className);
+      expect(metric).toEqual(METRIC_RATES.slice(0, metric.length).map((rate) => `r${rate}`));
     }
+  });
+
+  it("pairs an imperial line with a metric one only where each is the other's closest", () => {
+    const metric = COMPACT_LINES.flatMap(([rate]) => rate ?? []);
+    const imperial = COMPACT_LINES.flatMap(([, rate]) => rate ?? []);
+    const apart = (gPerL: number, lPerLb: number) => Math.abs(gPerL - GRAMS_PER_POUND / lPerLb);
+    const closest = (rates: number[], distance: (rate: number) => number) =>
+      rates.toSorted((a, b) => distance(a) - distance(b))[0] as number;
+    const mutual = imperial.flatMap((lb) => {
+      const g = closest(metric, (rate) => apart(rate, lb));
+      return closest(imperial, (rate) => apart(g, rate)) === lb ? [[g, lb]] : [];
+    });
+    expect(COMPACT_LINES.filter(([g, lb]) => g && lb)).toEqual(mutual);
+  });
+
+  it("turns no small bags' line by more than 5 degrees on a unit switch", () => {
+    for (const list of ["slings", "pouches"] as const)
+      for (const { angle, metric, imperial } of small(list).slots)
+        expect(Math.abs(angle.metric - angle.imperial), `${metric?.label}, ${imperial?.label}`).toBeLessThan(5);
   });
 
   it("keeps new lines round, 3 g/L apart, in the end colour, and their captions clear of every dot", () => {
@@ -1458,9 +1479,11 @@ describe("chartGeometry, lines past the listed ones", () => {
 describe("chartGeometry, lines past the listed ones: limits, clipping, colour and captions", () => {
   it("adds at most eight lines past each end, however dense or light a mark", () => {
     for (const marks of [[{ x: 0.000001, y: 1000 }], [{ x: 20, y: 1 }], [{ x: 20, y: 10_000 }]]) {
-      for (const preset of ["standard", "compact"] as const) {
+      for (const preset of ["standard", "compact", "pouches"] as const) {
         const g = chartGeometry(marks, undefined, preset);
-        expect(g.slots.length).toBeLessThanOrEqual(METRIC_RATES.length + 2 * 8);
+        // The slings and pouches charts add none: they draw from their fixed list.
+        const most = preset === "standard" ? METRIC_RATES.length + 2 * 8 : COMPACT_LINES.length;
+        expect(g.slots.length).toBeLessThanOrEqual(most);
       }
     }
   });

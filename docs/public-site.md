@@ -301,9 +301,9 @@ fabric family notes) is in `src/pages.tsx`.
   chart (gridlines, tick labels and the density lines) is a round number in the unit shown. A value is never
   converted from the other unit and printed with its decimals. Each unit gets its own round set. Metric: multiples
   of 5 g/L. Imperial: whole numbers of L/lb, spaced so the lines sit about as evenly as the metric ones. The slings
-  and pouches charts take theirs from two fixed lists whose values each stand about 1.4 times apart in metric (15 up to
-  1,000 g/L; 1 to 30 L/lb), from just past the densest mark to just past the lightest, and leave out a line whose
-  caption has no clear place. The pound
+  and pouches charts take theirs from one fixed list (`COMPACT_LINES`): 15 to 1,000 g/L, about 1.4 times apart, and 1 to
+  30 L/lb, whose first step stays wide. They draw from just past the densest mark to just past the lightest, where the
+  list reaches that far, and leave out a line whose caption has no clear place. The pound
   ticks fall every 0.25 lb on the pouches chart and every 0.5 lb elsewhere, each at its weight in grams. `chartReferenceLabelFindings` in
   `packages/checks/src/chart-labels.ts` checks a built page for it, and CI runs it over every page the web app
   builds from the real catalogue (`apps/web/test/static-site.test.ts`; it is not part of the deploy gate): a `<text>`
