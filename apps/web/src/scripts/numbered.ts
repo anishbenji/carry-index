@@ -19,8 +19,9 @@ export function numberedPages(doc: Document, list: HTMLElement) {
   const view = doc.defaultView;
   if (!nav || !other || !view) return;
   other.hidden = true;
-  // Text that wraps anew as the font arrives moves the page under WebKit's first scroll, so a new visit to the chart's
-  // section, and the reload below (which leaves the mark), is put at it again unless the reader has moved on.
+  // WebKit can lose a `#map` address's place when the page above it changes height during loading, on the first page as on
+  // later ones. A new visit there is put back at the section unless the reader has moved on, and so is the reload below,
+  // which leaves the mark.
   const { w: wheel, t: touch } = doc.documentElement.dataset;
   const marked = view.history.state === "chart";
   const [visit] = view.performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
