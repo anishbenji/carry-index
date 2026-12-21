@@ -2209,16 +2209,16 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
       "alpaka-flight-pouch-axoflux-210d",
       "alpaka-flight-pouch-epx200",
       "alpaka-flight-pouch-epx400",
+      "alpaka-flight-pouch-ultradyne",
       "alpaka-flight-pouch-vx42",
       "alpaka-flight-pouch-x42",
-      "alpaka-flight-pouch-ultradyne",
     ],
   },
   "alpaka/alpaka-flight-pouch-pro": {
     versions: [
       "alpaka-flight-pouch-pro-axoflux-400d",
-      "alpaka-flight-pouch-pro-x42",
       "alpaka-flight-pouch-pro-ultradyne",
+      "alpaka-flight-pouch-pro-x42",
     ],
   },
   "alpaka/alpaka-momentum-backpack": { versions: ["momentum-backpack"] },
@@ -2281,10 +2281,10 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
     versions: ["civic-access-pouch-0-5l", "civic-access-pouch-0-5l-waxed-canvas"],
   },
   "evergoods/evergoods-civic-access-pouch-1l": {
-    versions: ["civic-access-pouch-1l", "civic-access-pouch-1l-x-pac", "civic-access-pouch-1l-waxed-canvas"],
+    versions: ["civic-access-pouch-1l", "civic-access-pouch-1l-waxed-canvas", "civic-access-pouch-1l-x-pac"],
   },
   "evergoods/evergoods-civic-access-pouch-2l": {
-    versions: ["civic-access-pouch-2l", "civic-access-pouch-2l-x-pac", "civic-access-pouch-2l-waxed-canvas"],
+    versions: ["civic-access-pouch-2l", "civic-access-pouch-2l-waxed-canvas", "civic-access-pouch-2l-x-pac"],
   },
   "evergoods/evergoods-civic-travel-bag-26l": {
     versions: [
