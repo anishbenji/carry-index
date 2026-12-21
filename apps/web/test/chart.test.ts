@@ -146,6 +146,34 @@ function leaderTouches(labels: NonNullable<ReturnType<typeof placeNames>>): [num
   );
 }
 
+/**
+ * Each pair of names where one's leader comes within the two strokes' width (1 unit) of the other's pointer: its
+ * leader carried on to the point it aims at, the name's anchored edge level with its dot, held within the text box.
+ */
+function pointerCrossings(
+  labels: readonly { text: string; x: number; y: number; leader: Segment | null }[],
+  dots: readonly { y: number }[],
+): [string, string][] {
+  const near = (s: Segment, x: number, y: number) => {
+    const [dx, dy] = [s.x2 - s.x1, s.y2 - s.y1];
+    const t = Math.max(0, Math.min(1, ((x - s.x1) * dx + (y - s.y1) * dy) / (dx * dx + dy * dy)));
+    return Math.hypot(s.x1 + t * dx - x, s.y1 + t * dy - y) < 1;
+  };
+  return labels.flatMap((a, i) =>
+    labels.flatMap((b): [string, string][] => {
+      if (a === b || !a.leader || !b.leader) return [];
+      const dot = dots[i] as { y: number };
+      const target = { x: a.x, y: Math.min(Math.max(dot.y, a.y - 11), a.y + 3) };
+      const pointer = { x1: a.leader.x1, y1: a.leader.y1, x2: target.x, y2: target.y };
+      const l = b.leader;
+      const crossing = Array.from({ length: 101 }, (_, k) => k / 100).some((t) =>
+        near(pointer, l.x1 + (l.x2 - l.x1) * t, l.y1 + (l.y2 - l.y1) * t),
+      );
+      return crossing ? [[a.text, b.text]] : [];
+    }),
+  );
+}
+
 describe("chartLayout near distinct dots", () => {
   function bags(points: [number, number][]) {
     const base = CATALOGUE.models[0];
@@ -513,6 +541,75 @@ describe("chartLayout, a chart the edge-in fallback places", () => {
     const { labels } = chartLayout(models);
     expect(labels).toHaveLength(48);
     expect(createHash("sha256").update(JSON.stringify(labels)).digest("hex")).toBe(digest);
+  });
+});
+
+describe("chartLayout, the slings chart's pointer lines", () => {
+  const base = CATALOGUE.models[0];
+  const build = base?.builds[0];
+  if (!base || !build) throw new Error("Missing fixture");
+  // The slings of 21 Dec 2026 (litres, grams of each build, from the exported catalogue) in their slugs' order, under
+  // synthetic names of the same width class letter by letter. The fourth bag's line ran between the ninth bag's line
+  // and its name.
+  const SLINGS: [string, [number, number][]][] = [
+    [
+      "Xxxx Xllxx Xlxx",
+      [
+        [4.5, 550],
+        [4.5, 570],
+        [4.5, 590],
+      ],
+    ],
+    [
+      "Xxx Xllxx 9 Mxx",
+      [
+        [6, 458],
+        [6, 503],
+        [6, 481],
+      ],
+    ],
+    ["Xllxx Xxx 9", [[13.5, 590]]],
+    ["Mxmxxxxm Xllxx", [[2, 275]]],
+    ["Xxxxxxlxlx Xllxx", [[4, 360]]],
+    ["Xlxxx Xllxx 9X", [[1, 176]]],
+    ["Xlxxx Xllxx 9X", [[3, 267]]],
+    ["Xxxxxxxlxx Xllxx 9X", [[4, 408]]],
+    ["X9X Xllxx 9.9", [[2.5, 227]]],
+    [
+      "Xxxxl Xllxx 9X X9",
+      [
+        [6, 460],
+        [6, 488],
+      ],
+    ],
+    [
+      "Xxxlxxxx-X99 Xllxx Xxx X",
+      [
+        [3, 280],
+        [3, 350],
+      ],
+    ],
+  ];
+  const models = SLINGS.map(([name, builds], i) => ({
+    ...base,
+    buildClass: "structured" as const,
+    name,
+    slug: `sling-${String(i).padStart(2, "0")}`,
+    builds: builds.map(([capacityLitres, weightGrams], j) => ({
+      ...build,
+      slug: `sling-${i}-${j}`,
+      capacityLitres,
+      weightGrams,
+    })),
+  }));
+
+  it("runs no name's leader across another name's pointer, its line on to the name", () => {
+    const { labels, dots } = chartLayout(models, "compact");
+    expect(labels.map((l) => l.text)).toEqual(models.map((m) => m.name));
+    expect(labels[3]?.leader).toBeTruthy();
+    const main = labels.map((l) => dots.find((d) => d.model === l.model) ?? { y: Number.NaN });
+    expect(pointerCrossings(labels, main)).toEqual([]);
+    expect(leaderTouches(labels)).toEqual([]);
   });
 });
 
@@ -958,6 +1055,35 @@ describe("placeNames", () => {
     expect(leaderTouches(labels)).toEqual([]);
   });
 
+  it("keeps another leader out of the whole gap between a capped leader and its name", () => {
+    // The fourth name's leader stops 8.5 units short of its name; a line running 2 units on still left room past it.
+    const named = (
+      [
+        ["Pack XXXXXXX", 210, 213],
+        ["Pack X", 211, 243],
+        ["Pack XXXXX", 214, 223],
+        ["Pack XXX", 236, 233],
+        ["Pack XXXXX", 259, 224],
+        ["Pack XXXXXXXXX", 256, 225],
+      ] as const
+    ).map(([text, x, y], i) => ({ model: `m${i}`, text, dot: { x, y, r: 6 } }));
+    const labels = placeNames(
+      named,
+      named.map((n) => n.dot),
+      [],
+      geometry,
+    );
+    if (!labels) throw new Error("expected the names placed");
+    expect(labels[3]?.leader).toBeTruthy();
+    expect(
+      pointerCrossings(
+        labels,
+        named.map((n) => n.dot),
+      ),
+    ).toEqual([]);
+    expect(leaderTouches(labels)).toEqual([]);
+  });
+
   it("keeps the names of two marks drawn over each other in separate rows", () => {
     // Two bags at one volume 1.3 units apart, each with lighter builds above it, as on a slings chart.
     const lower = { x: 400, y: 183, r: 6 };
@@ -1182,6 +1308,39 @@ describe("chartGeometry, lines past the listed ones", () => {
   it("adds nothing past the listed lines while they already reach past every mark", () => {
     const g = chartGeometry(PLOTS[0] ?? []);
     expect(g.slots.map((s) => s.metric?.rate)).toEqual([...METRIC_RATES]);
+  });
+
+  it("brackets dense pouches in both units while retaining compact axes", () => {
+    const bag = CATALOGUE.models[1];
+    if (!bag) throw new Error("missing single-build fixture");
+    const models = (
+      [
+        [0.5, 200],
+        [1, 180],
+        [2, 300],
+      ] as const
+    ).map(([capacityLitres, weightGrams], index) => ({
+      ...bag,
+      category: "pouch" as const,
+      slug: `zip-${index}`,
+      name: `Zip ${index}`,
+      builds: bag.builds.map((build) => ({ ...build, capacityLitres, weightGrams })),
+    }));
+    const g = chartLayout(models, "compact").geometry;
+    const single = chartLayout(models.slice(0, 1), "compact").geometry;
+    expect(single.yTicks.map((t) => t.label)).toEqual(["100\u202fg", "200\u202fg", "300\u202fg"]);
+    expect(single.yTicksLb.map((t) => t.label)).toEqual(["0.25\u202flb", "0.50\u202flb"]);
+    expect(g.yTicks.map((t) => t.label)).toEqual(["100\u202fg", "200\u202fg", "300\u202fg", "400\u202fg"]);
+    expect(g.yTicksLb.map((t) => t.label)).toEqual(["0.25\u202flb", "0.50\u202flb", "0.75\u202flb"]);
+    expect(ratesOf(g, "metric")).toEqual([450, 400, 350, 300, 250, 200, 150, 100]);
+    expect(ratesOf(g, "imperial")).toEqual([1, 2, 3, 4]);
+    expect(g.xTicks.map((t) => t.value)).toEqual([0, 1, 2, 3]);
+    expect(g.slots.filter((s) => s.imperial).map((s) => [s.metric?.rate, s.imperial?.rate, s.className])).toEqual([
+      [250, 1, "r65 i60"],
+      [200, 2, "r60"],
+      [150, 3, "r55"],
+      [100, 4, "r50"],
+    ]);
   });
 
   it("does the same on compact charts, in the compact steps", () => {

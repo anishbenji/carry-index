@@ -1,6 +1,14 @@
 import { resolve } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import { CARDS_IN_HTML, isBackpack, laterFiles, laterPath, MAX_ON_PAGE, readMarkup } from "../build/later-cards.ts";
+import {
+  CARDS_IN_HTML,
+  isBackpack,
+  laterCss,
+  laterFiles,
+  laterPath,
+  MAX_ON_PAGE,
+  readMarkup,
+} from "../build/later-cards.ts";
 import { assembleSite, sitePages } from "../build/site.ts";
 import { loadRenderer } from "../build/static-site.ts";
 import { backpackFallbacks } from "../src/routes.ts";
@@ -259,13 +267,20 @@ describe("the page of a large list", () => {
     const pages = sitePages({ ...CATALOGUE, models }, drawings).filter(
       ({ page }) => page.kind === "backpacks" && !page.uhmwpe,
     );
+    const listing =
+      "p{}@supports (--comparison: 1){.sticky{position:sticky}}@supports (--catalogue: 1){.chart{display:block}}";
     const files = assembleSite({
       testWithoutBagSheet: true,
       pages,
+      largeListCss: listing + laterCss(count),
+      compareCss: listing,
       headers: "/*\n  Content-Security-Policy: default-src 'none'\n",
       renderBody: render,
       css: styles,
     }).files;
+    const compare = files.get("backpacks/compare.html") ?? "";
+    expect(compare).toContain("<style>p{}.sticky{position:sticky}</style>");
+    expect(laterCss(MAX_ON_PAGE)).toContain("contain:size");
     const whole = render(fixture);
     const ids = models.map((model) => model.slug);
     expect(backpackFallbacks(count)).toEqual([...sizes.slice(1).map((_, i) => `page/${i + 2}`), "compare"]);
@@ -274,6 +289,11 @@ describe("the page of a large list", () => {
       const path = i === 0 ? "backpacks" : `backpacks/page/${i + 1}`;
       const html = files.get(`${path}.html`) ?? "";
       const root = parsed(html);
+      const css = root.querySelector("style")?.textContent;
+      expect(css).toContain(".chart{display:block}");
+      expect(css).not.toContain(".sticky");
+      expect(css).not.toContain("contain:size");
+      expect(css).toContain("[data-later-load]");
       expect([...root.querySelectorAll(".cards > .card")].map((el) => el.getAttribute("data-model"))).toEqual(
         ids.slice(start, start + size),
       );
@@ -294,7 +314,32 @@ describe("the page of a large list", () => {
       );
       expect(root.querySelector("[data-pages] [aria-current=page]")?.textContent?.trim()).toBe(`Page ${i + 1}`);
       expect(root.querySelector("[data-other] a")?.textContent).toContain(models[i === 0 ? 20 : 0]?.brand);
+      const section = root.querySelector("#map");
+      const first = parsed(whole).querySelector("#map");
+      expect(section?.querySelector("h2")?.outerHTML).toBe(first?.querySelector("h2")?.outerHTML);
+      expect(root.querySelector('.jump-sections a[href="#map"]')?.textContent).toBe("Chart");
+      if (i === 0) expect(section?.outerHTML).toBe(first?.outerHTML);
+      else {
+        expect(section?.querySelector("svg, .legend")).toBeNull();
+        expect(
+          [...(section?.querySelectorAll("a") ?? [])].map((el) => [el.textContent, el.getAttribute("href")]),
+        ).toEqual([["Chart on page 1", "/backpacks#map"]]);
+      }
     });
+  });
+
+  it("keeps the chart on every numbered UHMWPE page", () => {
+    const { models, drawings } = page(31);
+    for (const model of models) for (const build of model.builds) build.fabric = "uhmwpe";
+    const charts = sitePages({ ...CATALOGUE, models }, drawings).flatMap(({ page }) => {
+      if (page.kind !== "backpacks" || !page.uhmwpe || page.fallback === "compare") return [];
+      const map = parsed(render(page)).querySelector("#map");
+      return [[!!map?.querySelector("svg"), map?.querySelector("[data-chart]")?.getAttribute("href")]];
+    });
+    expect(charts).toEqual([
+      [true, undefined],
+      [true, undefined],
+    ]);
   });
 
   it("rejects a final page missing its only full card", () => {

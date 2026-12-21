@@ -18,10 +18,11 @@ import {
   LEARN_PATH,
   SOURCES_PATH,
 } from "./content-routes.ts";
+import type { TypeSection } from "./directory.ts";
 import { TYPE_SECTIONS, typePath } from "./directory.ts";
 import type { DrawingSet } from "./drawings.ts";
 
-import { formatCapacity, formatFabric, formatRange, shownFabrics } from "./format.ts";
+import { formatCapacity, formatFabric, formatRange, shownBase, shownFabrics } from "./format.ts";
 import {
   bagReferences,
   CLASS_NAMES,
@@ -51,7 +52,7 @@ import { modelSummary, poundsOf, valuesOf, versionName } from "./view.ts";
  * sheet with a top nav, a hero, the fabric families, the weight-against-volume chart, spec-sheet cards, the
  * comparison table and the references. Rendered once at build time, with no hydration keys and no client script.
  * Every value shown comes from a `Bag` or its model's slug, name and maker: the public surface. Measurements carry
- * `data-unit` and the imperial text in `data-i`. The text defaults to metric.
+ * the imperial text in `data-i`. The text defaults to metric.
  */
 
 const NAV = [
@@ -65,12 +66,14 @@ const NAV = [
 const navLinks = (journal: boolean | undefined) => NAV.filter(({ href }) => journal || href !== JOURNAL_PATH);
 
 /**
- * The footer's links: the menu's, with Slings after Bags while there is a sling to show. The header has no room for
- * it: a fifth link wraps a tablet's header (744 px) onto a second row.
+ * The footer's links: the menu's, with live listings after Bags. The header has no room for
+ * them: a fifth link wraps a tablet's header (744 px) onto a second row.
  */
-const footerLinks = (journal: boolean | undefined, slings: boolean | undefined) =>
+const footerLinks = (journal: boolean | undefined, sections: readonly TypeSection[] | undefined) =>
   navLinks(journal).flatMap((item) =>
-    slings && item.href === BAGS_PATH ? [item, { label: "Slings", href: typePath(TYPE_SECTIONS.sling) }] : [item],
+    sections && item.href === BAGS_PATH
+      ? [item, ...sections.map((section) => ({ label: section.name, href: typePath(section) }))]
+      : [item],
   );
 
 const BAG_SECTION_PATHS = new Set(Object.values(TYPE_SECTIONS).map(({ id }) => `/${id}`));
@@ -89,11 +92,11 @@ export function navCurrent(current: string | undefined, href: string): "page" | 
   return undefined;
 }
 
-function SiteFooter(props: { journal: boolean | undefined; slings: boolean | undefined }) {
+function SiteFooter(props: { journal: boolean | undefined; sections: readonly TypeSection[] | undefined }) {
   return (
     <footer class="site-footer">
       <nav aria-label="Footer">
-        <For each={footerLinks(props.journal, props.slings)}>{(item) => <a href={item.href}>{item.label}</a>}</For>
+        <For each={footerLinks(props.journal, props.sections)}>{(item) => <a href={item.href}>{item.label}</a>}</For>
         <a href={SOURCES_PATH}>Sources</a>
       </nav>
       <p>
@@ -114,8 +117,7 @@ export function SiteLayout(props: {
   home?: boolean;
   /** Whether the site has a journal post. */
   journal?: boolean;
-  /** Whether `/bags` has slings to show. */
-  slings?: boolean;
+  sections?: readonly TypeSection[];
   /** "page": the page places its own `SkipTarget` (after its own repeated navigation); else it opens <main>. */
   skipTarget?: "start" | "page";
   children: JSX.Element;
@@ -148,17 +150,23 @@ export function SiteLayout(props: {
           </Show>
           {props.children}
         </main>
-        <SiteFooter journal={props.journal} slings={props.slings} />
+        <SiteFooter journal={props.journal} sections={props.sections} />
       </div>
     </div>
   );
 }
 
-/** A build's fabric as the listing names it: its listed styles ("ULTRA 400X"), else its fabric class ("UHMWPE"). */
-const buildFabric = (build: PublicModel["builds"][number]): string =>
-  (build.shellFabrics.length > 0 ? shownFabrics(build) : [formatFabric(build.fabric), ...shownFabrics(build)]).join(
-    " · ",
-  );
+/**
+ * A build's fabric as the Versions table names it: its listed styles ("ULTRA 400X"), else its fabric class ("UHMWPE"),
+ * then any base fabric ("X-Pac X42 base").
+ */
+const buildFabric = (build: PublicModel["builds"][number]): string => {
+  const base = shownBase(build);
+  return [
+    ...(build.shellFabrics.length > 0 ? shownFabrics(build) : [formatFabric(build.fabric), ...shownFabrics(build)]),
+    ...(base ? [`${base} base`] : []),
+  ].join(" · ");
+};
 
 export function Chart(props: {
   preset?: import("./routes.ts").TypeGroup["chart"] | undefined;

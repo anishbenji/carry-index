@@ -619,7 +619,7 @@ describe("booted controls parity and late-card unit sync", () => {
       card.innerHTML = '<span data-unit="g" data-i="1.50 lb">680 g</span>';
       doc.querySelector("ol")?.append(card);
       doc.dispatchEvent(new view.Event("contentvisibilityautostatechange"));
-      const span = card.querySelector<HTMLElement>("[data-unit]") as HTMLElement;
+      const span = card.querySelector<HTMLElement>("[data-i]") as HTMLElement;
       expect(span.textContent).toBe("1.50 lb");
       expect(span.dataset.m).toBe("680 g");
 

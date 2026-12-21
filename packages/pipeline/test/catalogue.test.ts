@@ -176,6 +176,15 @@ describe("catalogueFrom", () => {
     expect(model?.builds.map((b) => b.fabric)).toEqual(["uhmwpe"]);
   });
 
+  it("takes the fabric class from the shell alone, whatever its base fabric maps to", () => {
+    const withBase = SECOND.replace(
+      "    shell: [test-uhmwpe-b]\n",
+      "    shell: [test-uhmwpe-b]\n    base_material: test-nylon\n",
+    );
+    const [model] = catalogueFrom({ brands: BRANDS, materials: MATERIALS, models: files(withBase) });
+    expect(model?.builds.map((b) => b.fabric)).toEqual(["uhmwpe"]);
+  });
+
   it("throws on a maker or fabric the catalogue does not list", () => {
     const badBrand = SECOND.replace("brand: second-maker", "brand: nobody");
     expect(() => catalogueFrom({ brands: BRANDS, materials: MATERIALS, models: files(badBrand) })).toThrow(
@@ -329,6 +338,18 @@ rule:
     const { listing } = exportFrom({
       ...input,
       models: files(second(MODEL, "test-uhmwpe-a", "test-nylon"), second(SECOND, "test-uhmwpe-b", "test-uhmwpe-a")),
+    });
+    expect(listing.map((m) => [m.slug, m.builds.map((b) => b.slug)])).toEqual([
+      ["example-pack-30l", ["example-pack-30l-heavy"]],
+    ]);
+  });
+
+  it("lists a build by its shell materials alone, whatever its base fabric is", () => {
+    const base = (text: string, shell: string, material: string) =>
+      text.replace(`    shell: [${shell}]\n`, `    shell: [${shell}]\n    base_material: ${material}\n`);
+    const { listing } = exportFrom({
+      ...input,
+      models: files(base(MODEL, "test-uhmwpe-a", "test-nylon"), base(SECOND, "test-uhmwpe-b", "test-uhmwpe-a")),
     });
     expect(listing.map((m) => [m.slug, m.builds.map((b) => b.slug)])).toEqual([
       ["example-pack-30l", ["example-pack-30l-heavy"]],

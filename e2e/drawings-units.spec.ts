@@ -32,7 +32,7 @@ async function countLabelWrites(page: Page): Promise<void> {
     w.__cjLabelWrites = 0;
     new MutationObserver((records) => {
       for (const r of records) {
-        if (r.removedNodes.length > 0 && (r.target as Element).closest?.("[data-unit]")) {
+        if (r.removedNodes.length > 0 && (r.target as Element).closest?.("[data-i]")) {
           w.__cjLabelWrites = (w.__cjLabelWrites ?? 0) + 1;
         }
       }
@@ -53,9 +53,15 @@ async function settled(page: Page): Promise<number> {
 }
 
 const labels = (page: Page) =>
-  page.locator("[data-unit]").evaluateAll((els) =>
+  page.locator("[data-i]").evaluateAll((els) =>
     els.map((el) => ({
-      unit: el.getAttribute("data-unit"),
+      unit: el.matches("[data-g]")
+        ? "g"
+        : el.matches('[data-i$="in"]')
+          ? "mm"
+          : el.matches('[data-i$="L/lb"]')
+            ? "gpl"
+            : null,
       metric: el.getAttribute("data-m"),
       i: el.getAttribute("data-i"),
       text: el.textContent,
@@ -111,12 +117,12 @@ test("in imperial every capacity on the listing and a bag page reads in litres",
     await page.goto(path);
     await settled(page);
     expect(await page.evaluate(() => document.documentElement.dataset.units), path).toBe("imperial");
-    await expect(page.locator('[data-unit="g"]').first()).toHaveText(/\s(?:oz|lb)\)?$/);
+    await expect(page.locator("[data-g]").first()).toHaveText(/\s(?:oz|lb)\)?$/);
     const volumes = await page.locator(".litres").allTextContents();
     const minVolumes = path === LISTING ? 20 : path === MULTI_BAG ? 4 : 2;
     expect(volumes.length, path).toBeGreaterThanOrEqual(minVolumes);
     for (const v of volumes) expect(v, path).toMatch(/^\d+(?:\.\d+)?(?:–\d+(?:\.\d+)?)?\u202fL$/);
-    expect(await page.locator('[data-unit="l"]').count(), path).toBe(0);
+    expect(await page.locator(".litres[data-i]").count(), path).toBe(0);
     expect(await page.locator("body").textContent(), path).not.toMatch(/\bcu\.?\s*in\b|in³|cubic inch/i);
   }
   await page.goto(BAG);

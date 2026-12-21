@@ -196,7 +196,7 @@ test("a card's build switch says the chosen build's price and weight, and its he
   await radio.focus();
   await page.keyboard.press("Space");
   await expect(radio).toBeChecked();
-  const weight = ((await card.locator(`.bp[data-bp="2"] [data-unit="g"]`).first().textContent()) ?? "").trim();
+  const weight = ((await card.locator(`.bp[data-bp="2"] [data-g]`).first().textContent()) ?? "").trim();
   await expect(card.locator("[data-bsw-status]")).toContainText(`${name} weighs ${weight}.`);
 
   const brand = ((await card.locator("h3 .brand").textContent()) ?? "").trim();

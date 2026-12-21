@@ -5,7 +5,8 @@ import { describe, expect, it } from "vitest";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { cardHrefs, largestView } from "../src/Card.tsx";
 import { CHART_SIZE } from "../src/chart.ts";
-import { versionTokens } from "../src/directory.ts";
+import type { TypeSection } from "../src/directory.ts";
+import { filterModels, TYPE_SECTIONS, versionTokens } from "../src/directory.ts";
 import { HomePage, LearnPage } from "../src/HomePage.tsx";
 import { bagReferences, externalHref } from "../src/listing-view.ts";
 import { BagPage, NotFoundPage, navCurrent, SiteLayout } from "../src/pages.tsx";
@@ -106,7 +107,7 @@ describe("HomePage drawing approval", () => {
         return {
           caption: text(root.querySelector(".line .cap")),
           href: root.querySelector(".line li a")?.getAttribute("href"),
-          weight: text(root.querySelector(".line .tag [data-unit]")),
+          weight: text(root.querySelector(".line .tag [data-i]")),
           drawing: root.querySelector(".line .up svg")?.outerHTML,
         };
       } finally {
@@ -145,8 +146,8 @@ describe("HomePage fabric list", () => {
 });
 
 describe("HomePage links", () => {
-  const go = (slings?: { slings: boolean }) => {
-    const { root, done } = mount(() => <HomePage models={[]} backpacks={true} {...slings} />);
+  const go = (sections?: TypeSection[]) => {
+    const { root, done } = mount(() => <HomePage models={[]} backpacks={true} {...(sections && { sections })} />);
     try {
       return [...root.querySelectorAll(".go a")].map((a) => [text(a), a.getAttribute("href")]);
     } finally {
@@ -155,7 +156,7 @@ describe("HomePage links", () => {
   };
 
   it("links Slings at its short address after the backpacks while there are slings to show", () => {
-    expect(go({ slings: true })).toEqual([
+    expect(go([TYPE_SECTIONS.sling])).toEqual([
       ["Backpacks, lightest first", "/backpacks"],
       ["Slings", "/slings"],
       ["All bags", "/bags"],
@@ -163,8 +164,19 @@ describe("HomePage links", () => {
     ]);
   });
 
+  it("links Pouches after Slings when both listings are built", () => {
+    expect(go([TYPE_SECTIONS.sling, TYPE_SECTIONS.pouch])).toEqual([
+      ["Backpacks, lightest first", "/backpacks"],
+      ["Slings", "/slings"],
+      ["Pouches", "/pouches"],
+      ["All bags", "/bags"],
+      ["Fabric guide", "/fabrics"],
+    ]);
+    expect(go([]).map(([, href]) => href)).not.toContain("/pouches");
+  });
+
   it("has no Slings link without slings to show", () => {
-    expect(go({ slings: false }).map(([, href]) => href)).not.toContain("/slings");
+    expect(go([]).map(([, href]) => href)).not.toContain("/slings");
     expect(go().map(([, href]) => href)).not.toContain("/slings");
   });
 });
@@ -229,7 +241,7 @@ describe("SiteLayout", () => {
   it("lists Slings after Bags in the footer only while there are slings to show, and never in the menu", () => {
     const hrefs = (slings: boolean) => {
       const { root, done } = mount(() => (
-        <SiteLayout slings={slings}>
+        <SiteLayout sections={slings ? [TYPE_SECTIONS.sling] : []}>
           <p>content</p>
         </SiteLayout>
       ));
@@ -489,11 +501,11 @@ describe("UHMWPE backpacks", () => {
   it("renders metric weights in grams and volume in litres", () => {
     const { root, done } = listing();
     try {
-      const weights = root.querySelectorAll('.card .specs [data-unit="g"]');
+      const weights = root.querySelectorAll(".card .specs [data-g]");
       expect(weights[0]?.textContent).toBe("812\u202fg");
       expect(weights[1]?.textContent).toBe("1\u202f234\u202fg");
       expect(root.textContent).not.toMatch(/\bkg\b/);
-      expect(root.querySelector('[data-unit="l"]')).toBeNull();
+      expect(root.querySelector(".litres[data-i]")).toBeNull();
       expect(root.querySelector(".card .specs .litres")?.textContent).toBe("30\u202fL");
     } finally {
       done();
@@ -1025,6 +1037,54 @@ describe("BagPage", () => {
       expect(versionTokens(heavy)).toEqual(versionTokens({ ...heavy, secondaryFabrics: undefined }));
     } finally {
       done();
+    }
+  });
+
+  it("names a base fabric last, labelled base and linked to its note, on the bag page only, and filters on the shell alone", () => {
+    const model = CATALOGUE.models[0];
+    if (!model) throw new Error("fixture has no model");
+    const withBase = {
+      ...model,
+      builds: model.builds.map((b) =>
+        b.slug === "example-pack-30l-heavy"
+          ? {
+              ...b,
+              secondaryFabrics: [{ style: "Example Ripstop", family: "Nylon" }],
+              baseFabric: { style: "ULTRA 200X", family: "ULTRA X" },
+            }
+          : { ...b, baseFabric: b.shellFabrics[0] },
+      ),
+    };
+    const bag = mount(() => <BagPage model={withBase} drawing={undefined} {...FROM_CATALOGUE} />);
+    const listing = mount(() => <BackpacksPage models={[withBase]} references={CATALOGUE.references} drawings={{}} />);
+    try {
+      expect(specValues(bag.root, "Fabric")).toEqual(["ULTRA 200X", "ULTRA 400X · Example Ripstop · ULTRA 200X base"]);
+      expect(
+        [...(specCells(bag.root, "Fabric")[1]?.querySelectorAll("a") ?? [])].map((a) => [
+          a.getAttribute("href"),
+          text(a),
+        ]),
+      ).toEqual([
+        ["/fabrics/ultra", "ULTRA 400X"],
+        ["/fabrics/ultra", "ULTRA 200X"],
+      ]);
+      expect([...bag.root.querySelectorAll("tbody tr")].map((tr) => [...tr.children].map(text)[3])).toEqual([
+        "ULTRA 200X",
+        "ULTRA 400X · Example Ripstop · ULTRA 200X base",
+      ]);
+      expect(specValues(listing.root, "Fabric")).toEqual(["ULTRA 200X", "ULTRA 400X · Example Ripstop"]);
+      const nylonBase = {
+        ...model,
+        builds: model.builds.map((b) => ({ ...b, baseFabric: { style: "Nylon", family: "nylon" } })),
+      };
+      const shown = (models: PublicModel[]) => models.flatMap((m) => m.builds.map((b) => b.slug));
+      for (const query of ["?fabric=nylon", "?fabric=ultra", "?fabric=uhmwpe"])
+        expect(shown(filterModels([nylonBase], query)), query).toEqual(shown(filterModels([model], query)));
+      for (const b of nylonBase.builds)
+        expect(versionTokens(b)).toEqual(versionTokens({ ...b, baseFabric: undefined }));
+    } finally {
+      bag.done();
+      listing.done();
     }
   });
 
@@ -1583,7 +1643,7 @@ describe("largestView", () => {
     ));
     try {
       const values = (el: Element | null | undefined) =>
-        [...(el?.querySelectorAll('[data-unit="gpl"]') ?? [])].map(text);
+        [...(el?.querySelectorAll('[data-i$="L/lb"]') ?? [])].map(text);
       const copies = (el: Element | null | undefined, units: "u-m" | "u-i") =>
         [...(el?.querySelectorAll(`.${units}`) ?? [])].map(text);
       const lede = root.querySelector("#map .lede");

@@ -350,7 +350,7 @@ describe("a multi-build card", () => {
       if (!model) throw new Error("Missing drawing fixture");
       const sizes = modelSummary(model).versions.map((build) => build.dimensionsMm);
       expect(sizes[0]?.height).toBe(457);
-      expect(draw?.querySelector('.dh [data-unit="mm"]')?.getAttribute("data-i")).toBe("18\u202fin");
+      expect(draw?.querySelector('.dh [data-i$="in"]')?.getAttribute("data-i")).toBe("18\u202fin");
       const height = Number(draw?.querySelector(".dh svg")?.getAttribute("height"));
       const widths = [...(draw?.querySelectorAll(".view-front .dw [data-bp]") ?? [])].map((label, index) => {
         const mm = sizes[index]?.width;

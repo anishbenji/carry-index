@@ -75,7 +75,7 @@ describe("ranges", () => {
     const root = document.createElement("div");
     const dispose = render(() => <VolumeSpread range={[22, 30]} />, root);
     expect(root.querySelector(".litres")?.textContent).toBe(`22–30${N}L`);
-    expect(root.querySelector(".u-m, .u-i, [data-unit]")).toBeNull();
+    expect(root.querySelector(".u-m, .u-i, [data-i]")).toBeNull();
     dispose();
   });
 
@@ -90,7 +90,7 @@ describe("ranges", () => {
     const dispose = render(() => <PerLitreRange range={[42.6, 44.1]} />, root);
     expect(root.querySelector(".u-i")?.textContent).toBe(`10.3–10.6${N}L/lb`);
     expect(root.querySelector(".u-i")?.textContent).not.toContain("g/L");
-    expect(root.querySelector(".u-i [data-unit], .u-m [data-unit]")).toBeNull();
+    expect(root.querySelector(".u-i [data-i], .u-m [data-i]")).toBeNull();
     dispose();
     expect(ranges(() => <PerLitreRange range={[17.3, 36.4]} sep=" to " />)).toEqual([
       `17.3 to 36.4${N}g/L`,
@@ -101,7 +101,7 @@ describe("ranges", () => {
   it("show one measurement, convertible by the scripts, when both ends match", () => {
     const root = document.createElement("div");
     const dispose = render(() => <WeightSpread grams={[812, 812]} pounds={[`1.79${N}lb`, `1.79${N}lb`]} />, root);
-    expect(root.querySelector('[data-unit="g"]')?.textContent).toBe(`812${N}g`);
+    expect(root.querySelector("[data-g]")?.textContent).toBe(`812${N}g`);
     expect(root.querySelector(".u-m")).toBeNull();
     dispose();
   });

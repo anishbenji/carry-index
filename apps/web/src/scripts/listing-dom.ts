@@ -150,7 +150,7 @@ function enhanceTable(
       row.dataset.c = source.dataset.c ?? "";
       if (!pick) originals.delete(row);
       // Detached originals missed unit changes, and template cells always start metric.
-      for (const el of row.querySelectorAll<HTMLElement>("[data-unit]")) {
+      for (const el of row.querySelectorAll<HTMLElement>("[data-i]")) {
         el.dataset.m ??= el.textContent ?? "";
         el.textContent = units(doc) === "imperial" ? (el.dataset.i ?? "") : el.dataset.m;
       }

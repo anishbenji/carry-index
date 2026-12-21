@@ -417,6 +417,27 @@ const input = (patch: Partial<PublicInput> = {}, models: string[] = [MODEL, SECO
 });
 const one = (text: string) => input({}, [text]);
 const exported = (value: PublicInput = input()) => publicExportFrom(value);
+it("exports a half-litre travel pouch with no carry modes and an owned drawing", () => {
+  const pouch = SECOND.replace("category: backpack", "category: pouch\n  sub_styles: [travel-pouch]")
+    .replace("carry_modes: [backpack_straps, hand]", "carry_modes: []")
+    .replace("volume_l: 20", "volume_l: 0.5")
+    .replace("weight_g: 1234", "weight_g: 200")
+    .replace(
+      "drawings: []",
+      `drawings:
+  - file: drawings/example/sketch/example-sketch-front.svg
+    view: front
+    permission: own`,
+    );
+  expect(exported(one(pouch)).models[0]).toMatchObject({
+    category: "pouch",
+    subStyles: ["travel-pouch"],
+    carryModes: [],
+    builds: [{ capacityLitres: 0.5, weightGrams: 200, gramsPerLitre: 400 }],
+    drawings: [{ view: "front" }],
+  });
+});
+
 it("exports a fifth packed drawing only with ownership and a matching file", () => {
   const file = "drawings/example/sketch/example-sketch-packed.svg";
   const model = MODEL.replace("    permission: none", "    permission: own").replace(
@@ -793,6 +814,29 @@ describe("publicExportFrom: a model and its builds", () => {
       "    shell: [test-400a]\n    secondary: [test-nylon, test-nylon]\n",
     );
     expect(() => exported(one(twice))).toThrow(/model-0\.yaml: variants\.0\.fabric\.secondary/);
+  });
+
+  it("exports a base fabric in the shell's form, on its build only, leaving the fabric class to the shell", () => {
+    const withBase = MODEL.replace(
+      "    shell: [test-400a]\n",
+      "    shell: [test-400a]\n    base_material: test-nylon\n",
+    );
+    const catalogue = exported(one(withBase));
+    const [light, heavy] = catalogue.models[0]?.builds ?? [];
+    expect(light?.baseFabric).toEqual({ style: "Test nylon 500D", family: "nylon" });
+    expect(light?.fabric).toBe("uhmwpe");
+    expect(heavy && "baseFabric" in heavy).toBe(false);
+    expect(publicCatalogueSchema.parse(catalogue)).toEqual(catalogue);
+  });
+
+  it("refuses a base fabric that materials.yaml does not list", () => {
+    const missing = MODEL.replace(
+      "    shell: [test-400a]\n",
+      "    shell: [test-400a]\n    base_material: test-missing\n",
+    );
+    expect(() => exported(one(missing))).toThrow(
+      /model-0\.yaml: build example-pack-30l-light: material \(a key of 12 characters\) has no family/,
+    );
   });
 
   it("keeps the comparison build off the model's builds and the listing", () => {

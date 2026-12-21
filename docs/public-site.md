@@ -298,11 +298,12 @@ fabric family notes) is in `src/pages.tsx`.
   chart (gridlines, tick labels and the density lines) is a round number in the unit shown. A value is never
   converted from the other unit and printed with its decimals. Each unit gets its own round set. Metric: multiples
   of 5 g/L. Imperial: whole numbers of L/lb, spaced so the lines sit about as evenly as the metric ones. The pound
-  ticks already follow this: every 0.5 lb, placed at its weight in grams. `chartReferenceLabelFindings` in
+  ticks fall every 0.25 lb on the pouches chart and every 0.5 lb elsewhere, each at its weight in grams. `chartReferenceLabelFindings` in
   `packages/checks/src/chart-labels.ts` checks a built page for it, and CI runs it over every page the web app
   builds from the real catalogue (`apps/web/test/static-site.test.ts`; it is not part of the deploy gate): a `<text>`
   in an inline SVG (other than a model label, `lbl`) showing a decimal number with a unit (a whole word, so "2.2 lbs"
-  counts and "1.5 gsm" does not) fails, except a pound tick at an exact half pound. The chart has the left and bottom axes in the ink colour
+  counts and "1.5 gsm" does not) fails, except an exact quarter-pound tick on the pouches page or an exact half-pound tick elsewhere.
+  The chart has the left and bottom axes in the ink colour
   and no frame; a short leader from a dot to a label placed above or below it; and, where a model has builds of different weights at one volume, a faint rounded bar from its
   lightest to its heaviest build behind the dots; a build at the same volume and weight as one already drawn for its
   model adds no dot, so it shows as one plain dot (each dot names its model's slug in `data-m`; two models may
@@ -314,9 +315,9 @@ fabric family notes) is in `src/pages.tsx`.
   comparison table keeps its sticky model column narrow enough for Weight to show alongside it; it scrolls inside a box at most 75 % of the screen tall, with its header
   row and model column kept in view; a link focused there has a scroll margin that keeps it clear of the header row.
   The box is named by its caption ("UHMWPE backpacks side by side").
-- A measurement span shows metric text and carries its unit in `data-unit` (`g`, `mm` or `gpl` for grams per litre).
-  The build writes its imperial text to `data-i`. Volume stays in litres in both systems, so a plain `.litres` span
-  has no `data-unit` ([`docs/units.md`](units.md), rule 5). Cards and comparison rows share the bag’s `data-model` key.
+- A measurement span shows metric text and carries its imperial text in `data-i`. Only weights carry `data-g`,
+  so the build switch can announce the selected version’s weight. Volume stays in litres in both systems, so a plain
+  `.litres` span has no `data-i` ([`docs/units.md`](units.md), rule 5). Cards and comparison rows share the bag’s `data-model` key.
   Sorts use the low end for ascending and the high end for descending, with ties in the starting order. A table cell
   carries `data-sort-value` only when the sort key differs from its text and `data-sort-max` only when the range
   ends differ. An imperial L/lb ascending sort uses the high g/L end and reverses the metric direction. The stylesheet
@@ -341,7 +342,9 @@ fabric family notes) is in `src/pages.tsx`.
   Graflyte to `/fabrics/graflyte`). A second listed fabric (`fabric.secondary`, exported as `secondaryFabrics`)
   follows the shell grades with the same " · " join and the same links (`shownFabrics` in `src/format.ts`), in the
   tile and the Versions table only: the fabric class, filters, sort keys, chart and UHMWPE listing read the shell
-  alone. The maker's own wording (`fabricAsNamed`) stays in the export and is not shown:
+  alone. A base panel's fabric (`base_material`, exported as `baseFabric`) comes last, labelled "base" outside its link
+  ("X-Pac X21 · X-Pac X42 base", `shownBase`), on the bag page's tile and Versions table only, never on a listing
+  card, and is left out where it repeats a style already named. The maker's own wording (`fabricAsNamed`) stays in the export and is not shown:
   the fabric notes say who makes what. On a multi-build card the tile follows the build switch. The drawing's caption
   says only what the drawing is ("Sketch · to scale"), and the comparison table's Fabric column shows the same grade
   for each build.
@@ -564,7 +567,7 @@ contract shared with the v29 page templates:
   `Intl.DateTimeFormat()` in a page costs a parse-time task before the first paint, #78). Applies `:root[data-theme="light"|"dark"]` when
   saved (omitting the attribute so `prefers-color-scheme` wins otherwise) and, when the units are imperial (saved, or
   with no saved choice a United States time zone, [`docs/units.md`](units.md) rule 7), sets
-  `:root[data-units="imperial"]` and swaps each `<span data-unit="g|mm|gpl" data-i="…">` measurement to its imperial
+  `:root[data-units="imperial"]` and swaps each `<span data-i="…">` measurement to its imperial
   text (never volume) in every animation frame while the page parses and once more when the ready state changes, as
   parsing ends, just before `DOMContentLoaded` (a deferred module can hold `DOMContentLoaded` past the first paint,
   which showed as a layout shift). Grams per litre become litres per pound, as in v29. Text that is not a measurement
@@ -591,7 +594,7 @@ contract shared with the v29 page templates:
 - **Footer boot snippet (`footerBootScript`, same file)**: shares the theme and controls loader with the full
   snippet and applies a saved unit choice to the footer before first paint (399 B with the controls path).
   When there is no saved unit choice, the controls apply the time-zone default after first paint.
-  `build/site.ts` gives it to pages with only footer units (`usesUnits` finds no `data-unit` span, `.u-m` or `.u-i`
+  `build/site.ts` gives it to pages with only footer units (`usesUnits` finds no `data-i` span, `.u-m` or `.u-i`
   text, or units control). This includes the fabric pages, glossary, Learn, About, Sources and 404. The footer
   snippet loads `controls`. The bag directory and bag pages use the full snippet with `bag-controls`,
   home uses its own full snippet with `home-controls`,
@@ -1041,6 +1044,12 @@ With scripts a page 2 link opens the list at the named bag or at bag 21, keeping
 The build checks for both pages before accepting a 21st bag on either list. As with any new page, add its two addresses to
 `data/published-addresses.json` when the list first crosses 20. Leave them there if it shrinks. The build then sends
 each address back to its own list with a 302 until the pages return.
+
+A list of more than 30 bags is split into numbered pages of 20, each with its own canonical address. `/backpacks` has its
+chart on the first page only ([ADR-0056 amendment](adr/amendments/0056-large-lists.md), point 10); every page of
+`/backpacks/uhmwpe` has its own. Later pages of `/backpacks` keep the `#map` section and its heading, with the link "Chart on page 1". Pages change in place, so a reader who opened page 2 can be at `/backpacks` in
+a document without the chart. `src/scripts/numbered.ts` then answers a plain click on the link with a reload and marks the
+history entry; the new page clears the mark, moves the focus to the chart's heading and scrolls to it.
 
 `build/later-cards.ts` turns the markup of the other
 cards into `assets/later-index-<hash8>.json` (what the filters read) and `assets/later-data-<hash8>.json` (the elements, as a
