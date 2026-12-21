@@ -235,6 +235,8 @@ const publicBuild = bagSchema.extend({
     .min(1)
     .max(10)
     .optional(),
+  /** The base panel's listed fabric, in the same form, shown after the others; it never sets the build's `fabric`. */
+  baseFabric: z.strictObject({ style: label, family: label }).optional(),
   opening: text.nullable(),
   /** The largest laptop the maker says fits, as a nominal screen size in inches (a designation, not a measurement). */
   laptopInches: z.number().positive().max(30).nullable(),
