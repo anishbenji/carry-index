@@ -404,13 +404,16 @@ it("shortens ReFraction Pro on the chart alone", () => {
   expect(chartLayout(backpacks).labels.find((l) => l.model === slug)?.text).toBe("ReFraction Pro");
 });
 
-it("charts the real Almond Oak Travel Backpack V2 under its maker's name and keeps its own name elsewhere", () => {
-  const { backpacks } = sharedSheet(realCatalogue());
-  const model = backpacks.find((m) => m.slug === "almond-oak-25l-v2");
-  expect(model?.name).toBe("Travel Backpack V2 25L");
-  const label = chartLayout(backpacks).labels.find((l) => l.model === "almond-oak-25l-v2");
-  expect(label?.text).toBe("Almond Oak Travel Backpack V2");
-});
+it.each(["V1", "V2"])(
+  "charts the real Almond Oak Travel Backpack %s under its maker's name and keeps its own name elsewhere",
+  (v) => {
+    const { backpacks } = sharedSheet(realCatalogue());
+    const slug = `almond-oak-25l-${v.toLowerCase()}`;
+    expect(backpacks.find((m) => m.slug === slug)?.name).toBe(`Travel Backpack ${v} 25L`);
+    const label = chartLayout(backpacks).labels.find((l) => l.model === slug);
+    expect(label?.text).toBe(`Almond Oak Travel Backpack ${v}`);
+  },
+);
 
 it("keeps every backpack name when one more bag joins the crowded middle of the chart", () => {
   const { backpacks } = sharedSheet(realCatalogue());

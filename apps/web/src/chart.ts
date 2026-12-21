@@ -24,6 +24,7 @@ export const CHART_NAMES: ReadonlyMap<string, string> = new Map([
   ["pioneer-carry-panda-pack", "Panda Pack"],
   ["fyro-tenax-22l", "Tenax"],
   ["db-weigh-lighter-hugger-30l", "Weigh Lighter Hugger"],
+  ["almond-oak-25l-v1", "Almond Oak Travel Backpack V1"],
   ["almond-oak-25l-v2", "Almond Oak Travel Backpack V2"],
   ["matador-x-pack-hacker-refraction-pro-packable-backpack", "ReFraction Pro"],
 ]);
