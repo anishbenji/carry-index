@@ -2321,28 +2321,28 @@
     "title": "at 320 px a bag page's drawing paints its box to the bottom",
     "tag": "phone-light",
     "reason": "Sets a 320 px phone width explicitly; dark changes colour only.",
-    "proof": "Expected: drop the bag-page 3/4 height:auto rule in bag.css -> the 390 px test fails phone-light; this one makes the same check at its own width."
+    "proof": "Proved: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light at 320 px (Matador EDX 3/4 foot 2.9 px above its box)."
   },
   {
     "file": "drawings-scale.spec.ts",
     "title": "at 380 px a bag page's drawing paints its box to the bottom",
     "tag": "phone-light",
     "reason": "Sets a 380 px phone width explicitly; dark changes colour only.",
-    "proof": "Expected: drop the bag-page 3/4 height:auto rule in bag.css -> the 390 px test fails phone-light; this one makes the same check at its own width."
+    "proof": "Proved: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light at 380 px (Aer City Pack Pro 2 24L 3/4 foot 6.1 px above its box)."
   },
   {
     "file": "drawings-scale.spec.ts",
     "title": "at 390 px a bag page's drawing paints its box to the bottom",
     "tag": "phone-light",
     "reason": "Sets a 390 px phone width explicitly; dark changes colour only.",
-    "proof": "Expected: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light (Matador EDX 3/4 foot 10.1 px above its box at 390)."
+    "proof": "Proved: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light at 390 px (Matador EDX 3/4 foot 8.6 px above its box)."
   },
   {
     "file": "drawings-scale.spec.ts",
     "title": "at a phone width some bag page's column narrows a view, so the checks above cover one",
     "tag": "phone-light",
     "reason": "Sets 320, 380 and 390 px phone widths explicitly; dark changes colour only.",
-    "proof": "Expected: count no view as narrowed -> fails phone-light."
+    "proof": "Proved: count no view as narrowed -> fails phone-light."
   },
   {
     "file": "bag-drawing-fit.spec.ts",
