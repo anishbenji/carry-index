@@ -9,7 +9,7 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 
 | Route | File in `apps/web/dist/client` | Shows |
 | --- | --- | --- |
-| `/` | `index.html` | The home page |
+| `/` | `index.html` | The home page. Under the sub-title, the totals that `/backpacks`, `/slings`, `/pouches` (from the build that first publishes it) and `/bags` show beside their filters, each a link to its page; `build/site.ts` counts each from the list that page is built from, and a test compares the built pages |
 | `/bags` | `bags.html` | Every bag by type then maker, each with its volume, weight and versions (`src/BagsPage.tsx`, ADR-0056). Past 30,000 B its rows drop the weight. While it lists the same versions as `/backpacks/uhmwpe`, its canonical link names that page and the sitemap leaves it out |
 | `/backpacks` | `backpacks.html` | All backpack models and versions, with ranges, filters, cards, a weight and volume chart, fabric families, a comparison table and links to their makers |
 | `/backpacks/uhmwpe` | `backpacks/uhmwpe.html` | The first filter page (ADR-0056): `/backpacks` with only the bags and versions its `?fabric=uhmwpe` link shows (`filterModels` in `src/directory.ts`), and an introduction to UHMWPE fabrics. The main address in search of every listing that shows the same bags and versions (`mainListings`): the others name it as canonical and stay out of the sitemap |
@@ -1089,7 +1089,7 @@ empty today; a slug can join a named band in its type or use an explicit pixels-
 The full catalogue supplies one factor per type and band to both listings. That factor fits the widest pair of its
 largest drawing at the reference column width; front, side and back keep their body corrections and rulers. At each
 layout width every drawing in the band receives the same zoom. In the phone strip, which can scroll, a shared zoom floor keeps every image at least 122 px
-high, or 100 px for a sling (`drawingMinHeight`): today's smallest backpack side view was 163 px at the old listing scale, 122.25 px at 320 px, rounded down.
+high, 100 px for a sling or 60 px for a pouch (`drawingMinHeight`): today's smallest backpack side view was 163 px at the old listing scale, 122.25 px at 320 px, rounded down.
 From 900 px the drawings always fit their column, even at a very small text size. If a
 single factor cannot satisfy both the column width and that floor, the build stops so the owner can assign a band or
 override. No per-image clamp breaks the shared scale. Engines without CSS typed arithmetic retain the reference

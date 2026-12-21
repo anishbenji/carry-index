@@ -586,6 +586,7 @@ for (const path of ["/backpacks", LISTING]) {
         }),
       );
     const verifyPrint = (cards: Awaited<ReturnType<typeof printed>>) => {
+      expect(cards.length).toBeGreaterThan(0);
       for (const card of cards) {
         if (!card) throw Error("missing printed card");
         expect(card.inside, card.slug).toBe(reference(DRAWINGS[card.slug] ?? "") === "side" ? 4 : 3);

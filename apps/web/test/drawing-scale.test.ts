@@ -93,10 +93,23 @@ it("uses the measured 122px minimum without breaking the shared factor", () => {
   expect(minimumNominal * scale.minimumZoom).toBeGreaterThanOrEqual(122);
 });
 
-it("gives slings a 100px minimum and every other category the backpacks' 122px", () => {
+it("gives slings a 100px minimum, pouches 60px and every other category the backpacks' 122px", () => {
   expect(drawingMinHeight("sling")).toBe(100);
+  expect(drawingMinHeight("pouch")).toBe(60);
   for (const category of ["backpack", "crossbody", "duffel", "tote"] as const)
     expect(drawingMinHeight(category), category).toBe(122);
+});
+
+it("fits a 60 mm pouch at the scale of a wide 146 mm one", () => {
+  const wide = { ...set, front: { ...set.front, width: 181 } };
+  const large = model("large", "pouch", 146, 1);
+  const small = model("small", "pouch", 60, 0.5);
+  const scales = drawingScales([large, small], { large: wide, small: set }, DRAWING_BANDS, {}, [], "common");
+  const scale = scales[drawingBand(small)];
+  if (!scale) throw new Error("Missing scale");
+  expect(scales[drawingBand(large)]).toBe(scale);
+  expect(Math.round(60 * scale.pxPerMm)).toBeGreaterThanOrEqual(60);
+  expect(Math.round(60 * scale.pxPerMm)).toBeLessThan(100);
 });
 
 it("fits a 150 mm sling at the slings' shared scale, which a 150 mm crossbody is still too short for", () => {

@@ -72,13 +72,6 @@
 #fit tbody th {
   font-weight: 400;
 }
-#fit .prior {
-  border-left: 2px solid var(--l);
-  padding-left: 0.55rem;
-  margin-top: 0.65rem;
-  font-size: 0.95em;
-  line-height: 1.45;
-}
 @container (max-width: 28rem) {
   #fit thead {
     position: absolute;
