@@ -12,6 +12,33 @@ when that release's production deploy step finished. A release that changes noth
 Changes merged since the last release are described in [docs/changes/](docs/changes/), one file per change, until
 the release that deploys them lists them here.
 
+## [2026.12.21.23] - 2026-12-21
+
+Deployed 16:41 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50786822455/attempts/1)).
+
+The slowest unit tests for the backpack list and the drawings build their large fixtures once and
+no longer repeat work that their checks never read, so they stay within their time limit on a busy machine.
+
+### Changed
+
+- In the airline list on each bag page, airlines marked "Undated" now show size and weight results from their earlier
+  figures, and the four airline bars count them.
+
+## [2026.12.21.22] - 2026-12-21
+
+Deployed 14:52 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50767950391/attempts/1)).
+
+The changelog gains releases 2026.12.21.18 to 2026.12.21.21.
+
+### Changed
+
+- The home page shows how many backpacks, slings and bags the site lists, under the sub-title. Each number links to its
+  list and matches the total shown there.
+
+### Removed
+
+- The Slings and All bags buttons on the home page. The new numbers link to both lists.
+
 ## [2026.12.21.21] - 2026-12-21
 
 Deployed 13:29 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50754985085/attempts/1)).
@@ -2811,7 +2838,9 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[Unreleased]: https://github.com/anishbenji/carry-index/compare/6b67117...main
+[Unreleased]: https://github.com/anishbenji/carry-index/compare/f481d48...main
+[2026.12.21.23]: https://github.com/anishbenji/carry-index/compare/bf4d23f...f481d48
+[2026.12.21.22]: https://github.com/anishbenji/carry-index/compare/6b67117...bf4d23f
 [2026.12.21.21]: https://github.com/anishbenji/carry-index/compare/bdafaa8...6b67117
 [2026.12.21.20]: https://github.com/anishbenji/carry-index/compare/e991786...bdafaa8
 [2026.12.21.19]: https://github.com/anishbenji/carry-index/compare/efdde41...e991786
