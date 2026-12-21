@@ -6,7 +6,7 @@ import { BagsPage } from "./BagsPage.tsx";
 import { ABOUT_PATH, JOURNAL_PATH, LEARN_PATH, SOURCES_PATH } from "./content-routes.ts";
 import type { DrawingScales } from "./drawing-scale.ts";
 import type { DrawingSet } from "./drawings.ts";
-import type { FabricNoteLink } from "./HomePage.tsx";
+import type { FabricNoteLink, HomeCount } from "./HomePage.tsx";
 import { HomePage, LearnPage } from "./HomePage.tsx";
 import type { ContentPage, Post } from "./notes.tsx";
 import { ContentPageView } from "./notes.tsx";
@@ -37,7 +37,7 @@ export type StaticPage =
       references: PublicCatalogue["references"];
       rank?: BagRank | undefined;
     }
-  | { kind: "home"; models: readonly PublicModel[]; backpacks: boolean }
+  | { kind: "home"; models: readonly PublicModel[]; backpacks: boolean; counts?: readonly HomeCount[] }
   | { kind: "learn"; fabrics: readonly FabricNoteLink[] }
   | { kind: "notFound" }
   | { kind: "content"; content: ContentPage };
@@ -73,7 +73,7 @@ const TEXT_MARK = /<!--!\$-->/g;
 
 /**
  * `latest` is the newest journal post, if there is one: the home page names it and every page's menu has Journal.
- * The home page and footer link to the lead sections of the listings built for this catalogue.
+ * The footer links to the lead sections of the listings built for this catalogue.
  */
 export function renderBody(
   page: StaticPage,
@@ -97,7 +97,7 @@ export function renderBody(
         ) : page.kind === "bag" ? (
           <BagPage model={page.model} drawing={page.drawing} references={page.references} rank={page.rank} />
         ) : page.kind === "home" ? (
-          <HomePage models={page.models} backpacks={page.backpacks} sections={sections} latest={latest} />
+          <HomePage models={page.models} backpacks={page.backpacks} counts={page.counts} latest={latest} />
         ) : page.kind === "learn" ? (
           <LearnPage fabrics={page.fabrics} />
         ) : page.kind === "content" ? (

@@ -89,7 +89,7 @@ test.describe("home with scripts off", () => {
     const weight = page.locator(".line .tag [data-i]").first();
     await expect(weight).toHaveText(await metricWeight(weight));
     await expect(page.getByRole("link", { name: "Backpacks, lightest first" })).toHaveAttribute("href", "/backpacks");
-    await expect(page.getByRole("link", { name: "All bags", exact: true })).toHaveAttribute("href", "/bags");
+    await expect(page.getByRole("link", { name: /^\d+ All bags$/ })).toHaveAttribute("href", "/bags");
     await expect(page.getByRole("link", { name: "Fabric guide" })).toHaveAttribute("href", "/fabrics");
     const version = page.locator('.line a[href*="#v-"]').first();
     const href = await version.getAttribute("href");

@@ -32,6 +32,48 @@
   margin-top: 0.5rem;
   text-wrap: pretty;
 }
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 0.75rem;
+  margin-top: clamp(1.5rem, 1rem + 1.6vw, 2.25rem);
+}
+.counts > * {
+  padding-right: clamp(1rem, 3vw, 2.25rem);
+}
+.counts > * + * {
+  padding-left: clamp(1rem, 3vw, 2.25rem);
+  border-left: 1px solid var(--l);
+}
+.counts a {
+  display: block;
+  text-decoration: none;
+}
+.counts b {
+  display: block;
+  font-size: clamp(2.25rem, 1.5rem + 2.5vw, 3.25rem);
+  font-weight: 800;
+  font-stretch: 125%;
+  line-height: 1.05;
+}
+.counts span {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.counts a:hover span {
+  text-decoration-thickness: 2px;
+}
+/* Four numbers do not fit one phone row: two rows of two, so no divider starts a row. */
+@media (width < 600px) {
+  .counts.four {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+  }
+  .counts.four > :nth-child(odd) {
+    padding-left: 0;
+    border: 0;
+  }
+}
 .me a {
   position: relative;
   display: inline-block;

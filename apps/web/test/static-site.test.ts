@@ -938,8 +938,8 @@ describe("staticSite", () => {
     expect(sources.has("pouches.html")).toBe(pouches);
     expect(sources.get("sitemap.xml")?.includes("/pouches</loc>")).toBe(pouches);
     const home = parse("index.html");
-    expect(home.querySelector('.go a[href="/pouches"]')?.textContent).toBe(pouches ? "Pouches" : undefined);
-    expect(home.querySelector('.go a[href="/slings"]')?.textContent).toBe("Slings");
+    expect(home.querySelector('.counts a[href="/pouches"] span')?.textContent).toBe(pouches ? "Pouches" : undefined);
+    expect(home.querySelector('.counts a[href="/slings"]')?.textContent).toMatch(/^\d+ Slings$/);
     for (const file of ["index.html", "bags.html", "about.html", "fabrics/ultra.html"]) {
       const doc = parse(file);
       expect(doc.querySelectorAll('nav[aria-label="Footer"] a[href="/pouches"]').length, file).toBe(pouches ? 1 : 0);
@@ -952,6 +952,29 @@ describe("staticSite", () => {
     expect(bags.querySelector("#slings-h")?.textContent).toBe("Slings");
     expect(bags.querySelector("#slings-h a")?.getAttribute("href")).toBe("/slings");
     expect(bags.querySelector("#crossbodies-h a")).toBeNull();
+  }, 30_000);
+
+  it("shows on the home page the very totals its linked list pages show beside their filters", async () => {
+    const { sources, generate } = await started();
+    generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
+    const parse = (file: string) => new new Window().DOMParser().parseFromString(sources.get(file) ?? "", "text/html");
+    const links = [...parse("index.html").querySelectorAll(".counts a")];
+    const pouches = typeIsLive(realCatalogue().models, TYPE_SECTIONS.pouch);
+    expect(links.map((a) => [a.getAttribute("href"), a.querySelector("span")?.textContent])).toEqual([
+      ["/backpacks", "Backpacks"],
+      ["/slings", "Slings"],
+      ...(pouches ? [["/pouches", "Pouches"]] : []),
+      ["/bags", "All bags"],
+    ]);
+    for (const a of links) {
+      const href = a.getAttribute("href") ?? "";
+      const shown = parse(`${href.slice(1)}.html`).querySelectorAll("[data-count]");
+      expect(shown.length, href).toBe(1);
+      const total = shown[0]?.textContent?.match(/^(\d+) (?:backpacks?|bags?)$/)?.[1];
+      expect(total, `${href} shows its total`).toMatch(/^\d+$/);
+      expect(a.querySelector("b")?.textContent, `the home number for ${href}`).toBe(total);
+      expect(a.textContent).toBe(`${total} ${a.querySelector("span")?.textContent}`);
+    }
   }, 30_000);
 
   it("lists the live Graflyte bags on the Graflyte note, and points the UHMWPE note to the UHMWPE backpacks (D115)", async () => {
