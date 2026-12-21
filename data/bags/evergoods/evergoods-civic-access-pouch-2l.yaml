@@ -13,8 +13,8 @@ model:
   build_class: structured
   reviews:
   - source: pack-hacker-civic-access-pouch-2l
-    covers: Standard nylon build. The padded base keeps the pouch upright when open, and the compartments accommodate different
-      loads.
+    covers: Standard nylon build. It stands open on a desk and its adjustable divider makes the compartments flexible. The
+      stiff shell is harder to fit into an already full bag.
     used_for: []
 variants:
 - id: civic-access-pouch-2l
@@ -94,7 +94,12 @@ variants:
       quote: When the top unfurls, CAP2 stands flat and open
     laptop_access: null
     laptop_fits: null
-    zips: []
+    zips:
+    - words: 'YKK #8RC and #5RC with DWR finish'
+      basis: page
+      source: evergoods-civic-access-pouch-2l
+      read: '2026-12-21'
+      quote: 'YKK #8RC and #5RC with DWR finish'
     max_load: null
     hip_belt: null
     load_lifters: null
@@ -115,7 +120,6 @@ variants:
     - x-pac-x42
     shell_as_written: Black X-Pac X42
     lining: Coyote Brown 210d HT nylon with PU coating on back and silicone finish on the face
-    lining_material: evergoods-210d-plain-weave-nylon
   volume_l: 2.0
   weight_g: 241
   dims_cm:
@@ -124,7 +128,9 @@ variants:
     d: 8.9
   as_written:
     weight: 8.5oz // 241g
-    dims: 9.5"W x 3.5"L x 5.75"H / 24.1W x 8.9L x 14.6H cm
+    dims: |-
+      9.5"W x 3.5"L x 5.75"H
+      24.1W x 8.9L x 14.6H cm
   opening: Angled zip opens into a standing caddy
   price:
     amount: 99
@@ -170,9 +176,6 @@ variants:
         - 9.5
         - 3.5
         from: maker
-  notes:
-    fabric.other: 'The specs list an exterior #8RC zipper with DWR and internal #5RC zippers. The product page also describes
-      the outer YKK zippers as PU-coated.'
   card:
     opens:
       value: clamshell
@@ -183,7 +186,22 @@ variants:
       quote: When the top unfurls, CAP2 stands flat and open
     laptop_access: null
     laptop_fits: null
-    zips: []
+    zips:
+    - words: 'Exterior zipper: #8RC with DWR finish'
+      basis: page
+      source: evergoods-civic-access-pouch-2l-x-pac
+      read: '2026-12-21'
+      quote: 'Exterior zipper: #8RC with DWR finish'
+    - words: 'Internal zippers: #5RC'
+      basis: page
+      source: evergoods-civic-access-pouch-2l-x-pac
+      read: '2026-12-21'
+      quote: 'Internal zippers: #5RC'
+    - words: PU-coated YKK zippers
+      basis: page
+      source: evergoods-civic-access-pouch-2l-x-pac
+      read: '2026-12-21'
+      quote: PU COATED YKK ZIPPERS
     max_load: null
     hip_belt: null
     load_lifters: null
@@ -269,7 +287,17 @@ variants:
       quote: Stands flat and open with a hi-vis interior
     laptop_access: null
     laptop_fits: null
-    zips: []
+    zips:
+    - words: 'YKK #8RC and #5RC with DWR finish'
+      basis: page
+      source: evergoods-civic-access-pouch-2l-waxed-canvas
+      read: '2026-12-21'
+      quote: 'Chain: YKK #8RC and #5RC with DWR finish'
+    - words: Full-grain leather zipper pulls
+      basis: page
+      source: evergoods-civic-access-pouch-2l-waxed-canvas
+      read: '2026-12-21'
+      quote: 'Pulls: High-end quality full grain, analine dye 3/4 oz chrome-tanned leather'
     max_load: null
     hip_belt: null
     load_lifters: null
@@ -297,9 +325,7 @@ features:
   sources:
   - evergoods-civic-access-pouch-2l
   - evergoods-civic-access-pouch-2l-x-pac
-  - evergoods-civic-access-pouch-2l-waxed-canvas
   applies_to:
   - civic-access-pouch-2l
   - civic-access-pouch-2l-x-pac
-  - civic-access-pouch-2l-waxed-canvas
 claims: []

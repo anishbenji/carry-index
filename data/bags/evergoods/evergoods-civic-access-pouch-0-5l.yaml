@@ -13,8 +13,8 @@ model:
   build_class: structured
   reviews:
   - source: pack-hacker-civic-access-pouch-0-5l
-    covers: Standard nylon build. The open tray makes contents easy to reach. The narrow body and small end loop limit what
-      it carries and how easily it can be grabbed.
+    covers: Standard nylon build, tested as a maker-supplied pre-production sample. The pouch opens into a handy desk tray,
+      but it cannot take wide items and has no dedicated grab handle.
     used_for: []
 variants:
 - id: civic-access-pouch-0-5l
@@ -97,7 +97,17 @@ variants:
       quote: Opens and sits flat like a tray on a tabletop
     laptop_access: null
     laptop_fits: null
-    zips: []
+    zips:
+    - words: 'Exterior: #8RC with DWR finish'
+      basis: page
+      source: evergoods-civic-access-pouch-0-5l
+      read: '2026-12-21'
+      quote: 'Exterior: #8RC with DWR finish'
+    - words: 'Internal zippers: #5RC'
+      basis: page
+      source: evergoods-civic-access-pouch-0-5l
+      read: '2026-12-21'
+      quote: 'Internal zippers: #5RC'
     max_load: null
     hip_belt: null
     load_lifters: null
@@ -186,7 +196,17 @@ variants:
       quote: Opens and sits flat like a tray on a tabletop
     laptop_access: null
     laptop_fits: null
-    zips: []
+    zips:
+    - words: 'YKK #8RC and #5RC with DWR finish'
+      basis: page
+      source: evergoods-civic-access-pouch-0-5l-waxed-canvas
+      read: '2026-12-21'
+      quote: 'Chain: YKK #8RC and #5RC with DWR finish'
+    - words: Full-grain leather zipper pulls
+      basis: page
+      source: evergoods-civic-access-pouch-0-5l-waxed-canvas
+      read: '2026-12-21'
+      quote: 'External Pulls: High-end quality full grain, analine dye 3/4 oz chrome-tanned leather'
     max_load: null
     hip_belt: null
     load_lifters: null
