@@ -194,7 +194,7 @@ export function HomePage(props: {
           <p class="thin">{LANDING_DESCRIPTION}</p>
           <Show when={props.counts?.length}>
             {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops the native list role with list-style: none. */}
-            <ul class="counts" role="list">
+            <ul class={props.counts?.length === 4 ? "counts four" : "counts"} role="list">
               <For each={props.counts}>
                 {(count) => (
                   <li>
