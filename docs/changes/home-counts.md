@@ -5,4 +5,4 @@
 
 ### Removed
 
-- The Slings and All bags buttons on the home page. The numbers above link to both.
+- The Slings and All bags buttons on the home page. The new numbers link to both lists.
