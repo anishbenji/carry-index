@@ -5,6 +5,7 @@ model:
   category: sling
   carry_modes:
   - shoulder
+  - hand
   use:
   - edc
   - travel
@@ -125,7 +126,7 @@ variants:
     volume: 2.4 L
     dims: 'Height: 8" (20 cm) Width: 5.5" (14 cm) Depth: 3" (8 cm)'
   colourways:
-  - name: Black
+  - name: X-Pac
   checks:
   - date: '2026-12-21'
     source: aer-street-sling-x-pac
@@ -213,7 +214,7 @@ variants:
     volume: 2.4 L
     dims: 'Height: 8" (20 cm) Width: 5.5" (14 cm) Depth: 3" (8 cm)'
   colourways:
-  - name: Black
+  - name: Ultra
   checks:
   - date: '2026-12-21'
     source: aer-street-sling-ultra

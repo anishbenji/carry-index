@@ -29,8 +29,8 @@ variants:
   volume_l: 0.8
   weight_g: 136
   dims_cm:
-    h: 24.0
-    w: 13.0
+    h: 13.0
+    w: 24.0
     d: 5.0
   as_written:
     weight: 0.3 lbs
@@ -69,14 +69,14 @@ variants:
     dims:
       metric:
         cm:
-        - 24.0
         - 13.0
+        - 24.0
         - 5.0
         from: maker
       imperial:
         in:
-        - 9.5
         - 5.0
+        - 9.5
         - 2.0
         from: maker
   price:

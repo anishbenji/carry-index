@@ -5,6 +5,7 @@ model:
   category: sling
   carry_modes:
   - shoulder
+  - hand
   use:
   - edc
   - travel
@@ -12,7 +13,7 @@ model:
   reviews:
   - source: pack-hacker-aer-travel-sling-2
     covers: The slim body holds daypack gear, but it can be hard to close when full. The strap orientation is fixed,
-      and the front zip can be difficult to open one-handed. Pack Hacker discloses affiliate commissions.
+      and the front zip can be difficult to close one-handed. Pack Hacker discloses affiliate commissions.
     used_for: []
   sub_styles:
   - tech-sling
@@ -25,12 +26,11 @@ variants:
     shell:
     - cordura-1680d-ballistic-nylon
     shell_as_written: 1680D Cordura® ballistic nylon exterior
-    lining: Padded laptop pocket with soft lining (fits up to 16" laptop)
   volume_l: 12.0
   weight_g: 816
   dims_cm:
-    h: 41.0
-    w: 28.0
+    h: 28.0
+    w: 41.0
     d: 12.0
   as_written:
     weight: 1.8 lbs
@@ -51,8 +51,8 @@ variants:
     - weight_g
     - dims_cm
     - colourways
-    - fabric.lining
     - price
+    - laptop
   - date: '2026-12-21'
     source: aer-warranty
     basis: page
@@ -70,14 +70,14 @@ variants:
     dims:
       metric:
         cm:
-        - 41.0
         - 28.0
+        - 41.0
         - 12.0
         from: maker
       imperial:
         in:
-        - 16.0
         - 11.0
+        - 16.0
         - 4.5
         from: maker
   price:
@@ -118,6 +118,8 @@ variants:
       source: aer-travel-sling-2
       read: '2026-12-21'
       quote: Luggage handle pass through
+  laptop:
+    max_in: 16
 - id: aer-travel-sling-2-x-pac-vx42
   name: Travel Sling 2 X-Pac
   short_name: X-Pac VX42
@@ -130,8 +132,8 @@ variants:
   volume_l: 12.0
   weight_g: 816
   dims_cm:
-    h: 41.0
-    w: 28.0
+    h: 28.0
+    w: 41.0
     d: 12.0
   as_written:
     weight: 1.8 lbs
@@ -139,7 +141,7 @@ variants:
     dims: '• Length: 16" (41 cm) • Width: 11" (28 cm) • Depth: 4.5" (12 cm)'
     laptop: Padded laptop pocket with soft lining (fits up to 16" laptop)
   colourways:
-  - name: Black
+  - name: X-Pac
   checks:
   - date: '2026-12-21'
     source: aer-travel-sling-2-x-pac
@@ -154,6 +156,7 @@ variants:
     - colourways
     - fabric.lining
     - price
+    - laptop
   - date: '2026-12-21'
     source: aer-warranty
     basis: page
@@ -171,14 +174,14 @@ variants:
     dims:
       metric:
         cm:
-        - 41.0
         - 28.0
+        - 41.0
         - 12.0
         from: maker
       imperial:
         in:
-        - 16.0
         - 11.0
+        - 16.0
         - 4.5
         from: maker
   price:
@@ -219,4 +222,6 @@ variants:
       source: aer-travel-sling-2-x-pac
       read: '2026-12-21'
       quote: Luggage handle pass through
+  laptop:
+    max_in: 16
 claims: []

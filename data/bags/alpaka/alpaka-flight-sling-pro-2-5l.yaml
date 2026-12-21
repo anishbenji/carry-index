@@ -1,7 +1,7 @@
 model:
   id: alpaka-flight-sling-pro-2-5l
   brand: alpaka
-  label: Flight Sling Pro 2.5L
+  label: Flight Sling Pro (2.5L)
   category: sling
   carry_modes:
   - shoulder
@@ -19,7 +19,7 @@ model:
   family: Flight
 variants:
 - id: alpaka-flight-sling-pro-2-5l-axoflux-400d
-  name: Flight Sling Pro 2.5L
+  name: Flight Sling Pro (2.5L)
   short_name: Axoflux 400D
   page: alpaka-flight-sling-pro-2-5l
   fabric:
@@ -107,7 +107,8 @@ variants:
     - 31.5
     - 55.1
   made_in: China
-  warranty: Lifetime warranty against manufacturing defects
+  warranty: Lifetime warranty against manufacturing defects; repair first, else store credit or a replacement of
+    the same value
   card:
     opens: null
     laptop_access: null

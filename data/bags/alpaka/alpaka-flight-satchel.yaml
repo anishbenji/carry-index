@@ -58,6 +58,7 @@ variants:
     - fabric.lining
     - price
     - shoulder_strap
+    - laptop
     note: 'Shoulder strap: 90-160cm (35.4"-63.0”)'
   - date: '2026-12-21'
     source: alpaka-our-quality
@@ -108,7 +109,8 @@ variants:
     - 35.4
     - 63
   made_in: China
-  warranty: Lifetime warranty against manufacturing defects
+  warranty: Lifetime warranty against manufacturing defects; repair first, else store credit or a replacement of
+    the same value
   card:
     opens: null
     laptop_access: null
@@ -137,7 +139,7 @@ variants:
       basis: page
       source: alpaka-flight-satchel
       read: '2026-12-21'
-      quote: 1 interior water bottle pocket 1 exterior expandable bottle pocket with elastic cord
+      quote: Store your drink in one of two pockets, one external and one internal.
     hidden_pocket: null
     luggage_pass_through:
       value: true
@@ -145,6 +147,9 @@ variants:
       source: alpaka-flight-satchel
       read: '2026-12-21'
       quote: Luggage pass-through
+  laptop:
+    max_in: 13
+    type: MacBook Air
 - id: alpaka-flight-satchel-ultradyne
   name: Flight Satchel - Ultradyne
   short_name: Ultradyne 100D
@@ -186,6 +191,7 @@ variants:
     - fabric.lining
     - price
     - shoulder_strap
+    - laptop
     note: 'Shoulder strap: 90-160cm (35.4"-63”)'
   - date: '2026-12-21'
     source: alpaka-our-quality
@@ -236,7 +242,8 @@ variants:
     - 35.4
     - 63
   made_in: China
-  warranty: Lifetime warranty against manufacturing defects
+  warranty: Lifetime warranty against manufacturing defects; repair first, else store credit or a replacement of
+    the same value
   card:
     opens: null
     laptop_access: null
@@ -265,7 +272,7 @@ variants:
       basis: page
       source: alpaka-flight-satchel-ultradyne
       read: '2026-12-21'
-      quote: 1 interior water bottle pocket 1 exterior expandable bottle pocket with elastic cord
+      quote: Store your drink in one of two pockets, one external and one internal.
     hidden_pocket: null
     luggage_pass_through:
       value: true
@@ -273,6 +280,9 @@ variants:
       source: alpaka-flight-satchel-ultradyne
       read: '2026-12-21'
       quote: Luggage pass-through
+  laptop:
+    max_in: 13
+    type: MacBook Air
 - id: alpaka-flight-satchel-epx400
   name: Flight Satchel - Coyote Brown
   short_name: ECOPAK EPX400
@@ -312,6 +322,7 @@ variants:
     - price
     - shoulder_strap
     - release
+    - laptop
     note: 'Shoulder strap: 90-160cm (35.4"-63.0”)'
   - date: '2026-12-21'
     source: alpaka-our-quality
@@ -363,7 +374,8 @@ variants:
     - 63
   release: limited
   made_in: China
-  warranty: Lifetime warranty against manufacturing defects
+  warranty: Lifetime warranty against manufacturing defects; repair first, else store credit or a replacement of
+    the same value
   card:
     opens: null
     laptop_access: null
@@ -392,7 +404,7 @@ variants:
       basis: page
       source: alpaka-flight-satchel-coyote-brown
       read: '2026-12-21'
-      quote: 1 interior water bottle pocket 1 exterior expandable bottle pocket with elastic cord
+      quote: Store your drink in one of two pockets, one external and one internal.
     hidden_pocket: null
     luggage_pass_through:
       value: true
@@ -400,4 +412,7 @@ variants:
       source: alpaka-flight-satchel-coyote-brown
       read: '2026-12-21'
       quote: Luggage pass-through
+  laptop:
+    max_in: 13
+    type: MacBook Air
 claims: []

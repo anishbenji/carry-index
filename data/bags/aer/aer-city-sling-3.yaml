@@ -6,6 +6,7 @@ model:
   carry_modes:
   - shoulder
   - waist
+  - hand
   use:
   - edc
   - travel
@@ -130,7 +131,7 @@ variants:
     volume: 2 L
     dims: 'Width: 13" (33 cm) Height: 5" (12 cm) Depth: 3" (7.5 cm)'
   colourways:
-  - name: Black
+  - name: X-Pac
   checks:
   - date: '2026-12-21'
     source: aer-city-sling-3-x-pac
@@ -220,7 +221,7 @@ variants:
     volume: 2 L
     dims: 'Width: 13" (33 cm) Height: 5" (12 cm) Depth: 3" (7.5 cm)'
   colourways:
-  - name: Black
+  - name: Ultra
   checks:
   - date: '2026-12-21'
     source: aer-city-sling-3-ultra

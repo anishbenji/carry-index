@@ -41,7 +41,7 @@ variants:
   - name: Olive
   checks:
   - date: '2026-12-21'
-    source: aer-pro-sling
+    source: aer-pro-sling-archive
     basis: page
     method: Maker product specifications and US variant metadata
     fields:
@@ -89,7 +89,7 @@ variants:
     zips:
     - words: YKK zips
       basis: page
-      source: aer-pro-sling
+      source: aer-pro-sling-archive
       read: '2026-12-21'
       quote: YKK® zippers
     max_load: null
