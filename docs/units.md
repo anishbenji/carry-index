@@ -160,7 +160,10 @@ and CSS shows one.
 - **Marked converted (rule 2).** A card says "converted from the maker's pounds" or "converted from the maker's inches"
   beside a metric figure that is ours, in metric only, and "converted from the maker's grams" or "converted from the
   maker's centimetres" beside an imperial one, in imperial only. The comparison table and the bag page’s Versions
-  table put "converted" beside a figure in the unit system where it was converted. A range end carries the note
+  table put a star on a figure in the unit system where it was converted ("458*–503 g*"), with one note beside the table:
+  "* Converted from the maker’s own units." The note shows only while the units on screen have a starred figure in that
+  table. Screen readers hear "converted" with the figure. A comparison-table price worked out from another currency is starred in
+  both systems, and the note then says "units or currency". A range end carries the star
   if any version at that figure needs it. A difference worked out from a converted figure
   starts "About" in the system where it is ours, as does an imperial difference worked out from the grams because
   the makers' own pounds show none or point the other way (the export accepts printed pounds within 4% of the grams).

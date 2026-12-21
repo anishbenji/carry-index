@@ -217,14 +217,16 @@ fabric family notes) is in `src/pages.tsx`.
   that weight only. The comparison table marks the lowest and highest weights, rates and comparable prices next to
   the figures they describe, with a glyph, colour and screen-reader words. The Model cell carries the version count
   for a bag with several versions. The Maker column names the maker (with "×" and the collaborator when there is one), and the Class
-  column names its chart group. The bag page gives each version’s own weight, volume, fabric, rate and price.
+  column names its chart group. Its columns have set widths (`listing.css`), so a sort, a filter or a late row moves none;
+  Fabric takes the width the others leave. It fits its box from a 1280 px window up and scrolls sideways below that.
+  The bag page gives each version’s own weight, volume, fabric, rate and price.
   Weight comparisons with comparison-only versions stay on the cards, named by their fabric.
 - Typography of values, in both unit systems: a narrow no-break space (U+202F) between a number and its unit and between
   thousands; a laptop size takes a double prime ("16″"). A range whose
   ends share a unit writes it once with a closed en dash ("520–1 480 g"), or with the sentence's own word ("27.1 to
   41.1 g/L"); ends in different units keep both ("12.0 oz – 1.15 lb"); ends that read the same are one figure ("1.76
   lb", never "1.76–1.76 lb"), and the imperial weight range takes its ends from the makers’ own pounds. When the first
-  end has a note, both ends keep their units and use a spaced en dash ("1.77 lb converted unverified – 1.8 lb"). A
+  end has a note, both ends keep their units and use a spaced en dash ("1.77 lb* unverified – 1.8 lb"); a star alone, for a converted figure, keeps the closed dash ("458*–503 g*"). A
   marked figure inside the range appears as a separate note after a comma. Unit changes leave the order in place.
 - `src/listing-view.ts` holds the listing's other pure parts: prices ("$289", "$349.99"), dates ("13 Nov 2026"),
   centimetres (sizes converted from inches rounded to the whole centimetre), counts in words, support lines, the
