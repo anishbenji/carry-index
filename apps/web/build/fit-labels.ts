@@ -16,4 +16,4 @@ export const words = [
   "no data",
 ];
 export const help =
-  "Check your fare. Measure packed, including handles and wheels. ≈ marks conversions. Gaps use metric limits. Shared weight covers both pieces. Checked only means dated, including old checks.";
+  "Check your fare. Measure packed, including handles and wheels. ≈ marks conversions. Gaps use metric limits. Shared weight covers both pieces. Undated airlines use earlier figures. Checked only hides them and keeps old checks.";
