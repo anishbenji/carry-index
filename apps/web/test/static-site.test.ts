@@ -19,7 +19,7 @@ import { CARDS_IN_HTML, laterPath, MAX_ON_PAGE, uhmwpeBackpacks } from "../build
 import { SECURITY_TXT_EXPIRES } from "../build/notes.ts";
 import { edgeBytes, usesUnits } from "../build/site.ts";
 import { bootSnippetsOverBudget, staticSite } from "../build/static-site.ts";
-import { measureName, weightAssets } from "../build/weight-chart.ts";
+import { weightAssets } from "../build/weight-chart.ts";
 import { bagStylesheet, buildSwitchCss, hasScopedSources, maxBuilds } from "../src/build-switch.ts";
 import { cardHrefs } from "../src/Card.tsx";
 import type { Segment } from "../src/chart.ts";
@@ -373,12 +373,12 @@ it.each([348, 1082])("reviews overlapping backpack marks and saved labels at %i 
   const { files, frame } = await weightAssets(backpacks);
   const data: WeightChart = JSON.parse(files.get(frame.url.slice(1)) ?? "");
   const bags = records(data.models);
-  const result = await draw(bags, width, width === 348 ? 1000 : 1120, null, false, false, measureName, async () => {});
+  const result = await draw(bags, width, width === 348 ? 1000 : 1120, null, false, false, async () => {});
   expect(result.packed).toEqual(width === 348 ? data.phone : data.wide);
   const densities = bags.flatMap((b) => b.builds.map((d) => d.grams / d.litres));
   for (const imperial of [false, true]) {
     const drawing = imperial
-      ? await draw(bags, width, width === 348 ? 1000 : 1120, null, true, false, measureName, async () => {})
+      ? await draw(bags, width, width === 348 ? 1000 : 1120, null, true, false, async () => {})
       : result;
     const values = densities.map((k) => (imperial ? GRAMS_PER_POUND / k : k));
     const captions = [...JSON.stringify(drawing.shapes).matchAll(/"(\d+) (?:g\/L|L\/lb)"/g)].map((m) => Number(m[1]));
@@ -413,16 +413,7 @@ it.each([348, 1082])("reviews overlapping backpack marks and saved labels at %i 
     }
   expect(pairs.sort((a, b) => a.localeCompare(b))).toEqual(width === 348 ? reviewedPhonePairs : []);
   const active = new Set(bags.slice(0, 12).map((b) => b.slug));
-  const filtered = await draw(
-    bags,
-    width,
-    width === 348 ? 1000 : 1120,
-    active,
-    false,
-    false,
-    measureName,
-    async () => {},
-  );
+  const filtered = await draw(bags, width, width === 348 ? 1000 : 1120, active, false, false, async () => {});
   expect(filtered.screen.map((s) => s.dots)).toEqual(result.screen.map((s) => s.dots));
   for (const [i] of filtered.packed) expect(active.has(bags[i]?.slug ?? "")).toBe(true);
 });

@@ -23,10 +23,6 @@ async function load(root: Plot) {
   // The seal validates the schema. Integrity binds the response to those exact bytes.
   const data: WeightChart = JSON.parse(await verifiedText({ url, integrity }, AbortSignal.timeout(12000)));
   const bags = records(data.models);
-  const canvas = document.createElement("canvas").getContext("2d");
-  if (!canvas) return;
-  await document.fonts.ready;
-  canvas.font = "700 12px Archivo,system-ui,sans-serif";
   const ui = root.querySelector<HTMLElement>(".plot-controls");
   const svg = root.querySelector<SVGSVGElement>("svg.chart");
   if (!svg || !ui) return;
@@ -126,7 +122,6 @@ async function load(root: Plot) {
       active ?? null,
       imperial(),
       dark,
-      (t) => canvas.measureText(t).width,
       () => new Promise((resolve) => setTimeout(resolve, 0)),
       active ? undefined : cache.get(key),
     );
