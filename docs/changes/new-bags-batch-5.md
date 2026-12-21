@@ -8,6 +8,7 @@
 - Matador no longer makes the original EDX, the EDX Lite or the EDX ULTRA. Each version links to Matador's archived product page.
 - The Matador × Pack Hacker ReFraction Pro is a limited edition.
 - The Fyro Levo 36L is now in the Ultralight class.
+- The ALPAKA Momentum Sling is now in the Structured class.
 
 ### Fixed
 
