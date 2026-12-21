@@ -393,12 +393,13 @@ test("each bag page's front, side and back views stand their bodies on one base 
   expect(placed).toBeGreaterThan(0);
 });
 
-test("at phone widths a bag page's drawing paints its box to the bottom, a view narrowed by its column included", {
-  tag: "@phone-light",
-}, async ({ page }) => {
-  let narrowed = 0;
-  // 380 px is where the Aer City Pack Pro 2 24L's 3/4 lifted under the old CSS; 320 and 390 the Matador EDX's.
-  for (const width of [320, 380, 390]) {
+// 380 px is where the Aer City Pack Pro 2 24L's 3/4 lifted under the old CSS; 320 and 390 the Matador EDX's.
+// One test a width, so none nears its time limit as bags are added.
+for (const width of [320, 380, 390]) {
+  test(`at ${width} px a bag page's drawing paints its box to the bottom, a view narrowed by its column included`, {
+    tag: "@phone-light",
+  }, async ({ page }) => {
+    let narrowed = 0;
     await page.setViewportSize({ width, height: 900 });
     for (const slug of Object.keys(DRAWINGS)) {
       const set = SETS[slug];
@@ -446,9 +447,9 @@ test("at phone widths a bag page's drawing paints its box to the bottom, a view 
         expect((box.height - painted) / 2, `${slug} ${view}: drawing's foot above its box's`).toBeLessThanOrEqual(0.5);
       }
     }
-  }
-  expect(narrowed, "a view narrowed by its column").toBeGreaterThan(0);
-});
+    expect(narrowed, "a view narrowed by its column").toBeGreaterThan(0);
+  });
+}
 
 for (const path of ["/backpacks", LISTING]) {
   test(

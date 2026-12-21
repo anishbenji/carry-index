@@ -1,9 +1,16 @@
 [
   {
     "file": "bag-four-views.spec.ts",
-    "title": "every desktop bag page stacks its four drawings with no switch, and the panel ends at its bar",
+    "title": "at 900 px every bag page stacks its four drawings with no switch, and the panel ends at its bar",
     "tag": "once",
-    "reason": "Sets 900 and 1280 px desktop widths explicitly; dark changes colour only.",
+    "reason": "Sets a 900 px desktop width explicitly; dark changes colour only.",
+    "proof": "Expected: hide one desktop view or add padding below .fig-cap -> fails desktop-light."
+  },
+  {
+    "file": "bag-four-views.spec.ts",
+    "title": "at 1280 px every bag page stacks its four drawings with no switch, and the panel ends at its bar",
+    "tag": "once",
+    "reason": "Sets a 1280 px desktop width explicitly; dark changes colour only.",
     "proof": "Expected: hide one desktop view or add padding below .fig-cap -> fails desktop-light."
   },
   {
@@ -2318,30 +2325,86 @@
   },
   {
     "file": "drawings-scale.spec.ts",
-    "title": "at phone widths a bag page's drawing paints its box to the bottom, a view narrowed by its column included",
+    "title": "at 320 px a bag page's drawing paints its box to the bottom, a view narrowed by its column included",
     "tag": "phone-light",
-    "reason": "Sets 320, 380 and 390 px phone widths explicitly; dark changes colour only.",
+    "reason": "Sets a 320 px phone width explicitly; dark changes colour only.",
+    "proof": "Expected: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light (Matador EDX 3/4 foot 10.1 px above its box at 390)."
+  },
+  {
+    "file": "drawings-scale.spec.ts",
+    "title": "at 380 px a bag page's drawing paints its box to the bottom, a view narrowed by its column included",
+    "tag": "phone-light",
+    "reason": "Sets a 380 px phone width explicitly; dark changes colour only.",
+    "proof": "Expected: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light (Matador EDX 3/4 foot 10.1 px above its box at 390)."
+  },
+  {
+    "file": "drawings-scale.spec.ts",
+    "title": "at 390 px a bag page's drawing paints its box to the bottom, a view narrowed by its column included",
+    "tag": "phone-light",
+    "reason": "Sets a 390 px phone width explicitly; dark changes colour only.",
     "proof": "Expected: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light (Matador EDX 3/4 foot 10.1 px above its box at 390)."
   },
   {
     "file": "bag-drawing-fit.spec.ts",
-    "title": "at 16 px text every bag page paints each drawing at its intended width, inside its panel",
+    "title": "at 16 px text and 320 px every bag page paints each drawing at its intended width, inside its panel",
     "tag": "once",
-    "reason": "Sets 320, 390 and 1280 px widths and the text size itself; dark changes colour only.",
+    "reason": "Sets a 320 px width and the text size itself; dark changes colour only.",
     "proof": "Expected: drop the --solo-draw zoom rules from gallery.css -> fails desktop-light at 32 px text."
   },
   {
     "file": "bag-drawing-fit.spec.ts",
-    "title": "at 20 px text every bag page paints each drawing at its intended width, inside its panel",
+    "title": "at 16 px text and 390 px every bag page paints each drawing at its intended width, inside its panel",
     "tag": "once",
-    "reason": "Sets 320, 390 and 1280 px widths and the text size itself; dark changes colour only.",
+    "reason": "Sets a 390 px width and the text size itself; dark changes colour only.",
     "proof": "Expected: drop the --solo-draw zoom rules from gallery.css -> fails desktop-light at 32 px text."
   },
   {
     "file": "bag-drawing-fit.spec.ts",
-    "title": "at 32 px text every bag page paints each drawing at its intended width, inside its panel",
+    "title": "at 16 px text and 1280 px every bag page paints each drawing at its intended width, inside its panel",
     "tag": "once",
-    "reason": "Sets 320, 390 and 1280 px widths and the text size itself; dark changes colour only.",
+    "reason": "Sets a 1280 px width and the text size itself; dark changes colour only.",
+    "proof": "Expected: drop the --solo-draw zoom rules from gallery.css -> fails desktop-light at 32 px text."
+  },
+  {
+    "file": "bag-drawing-fit.spec.ts",
+    "title": "at 20 px text and 320 px every bag page paints each drawing at its intended width, inside its panel",
+    "tag": "once",
+    "reason": "Sets a 320 px width and the text size itself; dark changes colour only.",
+    "proof": "Expected: drop the --solo-draw zoom rules from gallery.css -> fails desktop-light at 32 px text."
+  },
+  {
+    "file": "bag-drawing-fit.spec.ts",
+    "title": "at 20 px text and 390 px every bag page paints each drawing at its intended width, inside its panel",
+    "tag": "once",
+    "reason": "Sets a 390 px width and the text size itself; dark changes colour only.",
+    "proof": "Expected: drop the --solo-draw zoom rules from gallery.css -> fails desktop-light at 32 px text."
+  },
+  {
+    "file": "bag-drawing-fit.spec.ts",
+    "title": "at 20 px text and 1280 px every bag page paints each drawing at its intended width, inside its panel",
+    "tag": "once",
+    "reason": "Sets a 1280 px width and the text size itself; dark changes colour only.",
+    "proof": "Expected: drop the --solo-draw zoom rules from gallery.css -> fails desktop-light at 32 px text."
+  },
+  {
+    "file": "bag-drawing-fit.spec.ts",
+    "title": "at 32 px text and 320 px every bag page paints each drawing at its intended width, inside its panel",
+    "tag": "once",
+    "reason": "Sets a 320 px width and the text size itself; dark changes colour only.",
+    "proof": "Expected: drop the --solo-draw zoom rules from gallery.css -> fails desktop-light at 32 px text."
+  },
+  {
+    "file": "bag-drawing-fit.spec.ts",
+    "title": "at 32 px text and 390 px every bag page paints each drawing at its intended width, inside its panel",
+    "tag": "once",
+    "reason": "Sets a 390 px width and the text size itself; dark changes colour only.",
+    "proof": "Expected: drop the --solo-draw zoom rules from gallery.css -> fails desktop-light at 32 px text."
+  },
+  {
+    "file": "bag-drawing-fit.spec.ts",
+    "title": "at 32 px text and 1280 px every bag page paints each drawing at its intended width, inside its panel",
+    "tag": "once",
+    "reason": "Sets a 1280 px width and the text size itself; dark changes colour only.",
     "proof": "Expected: drop the --solo-draw zoom rules from gallery.css -> fails desktop-light at 32 px text."
   },
   {

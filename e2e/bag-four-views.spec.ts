@@ -3,12 +3,13 @@ import { DRAWINGS } from "../apps/web/src/drawings.ts";
 import { exportedDrawingSets, exportedModels } from "./drawing-catalogue.ts";
 import { gotoReady } from "./ready.ts";
 
-test("every desktop bag page stacks its four drawings with no switch, and the panel ends at its bar", {
-  tag: "@once",
-}, async ({ page }) => {
-  test.setTimeout(120_000);
-  const sets = exportedDrawingSets();
-  for (const width of [900, 1280]) {
+// One test a width, so none nears its time limit as bags are added.
+for (const width of [900, 1280]) {
+  test(`at ${width} px every bag page stacks its four drawings with no switch, and the panel ends at its bar`, {
+    tag: "@once",
+  }, async ({ page }) => {
+    test.setTimeout(120_000);
+    const sets = exportedDrawingSets();
     await page.setViewportSize({ width, height: 900 });
     for (const slug of Object.keys(DRAWINGS)) {
       const where = `${slug} at ${width} px`;
@@ -49,5 +50,5 @@ test("every desktop bag page stacks its four drawings with no switch, and the pa
         expect((await bar.boundingBox())?.height, `${where}: bar height`).toBeLessThanOrEqual(40);
       expect(Math.abs(below), `${where}: panel below its bar`).toBeLessThanOrEqual(1.5);
     }
-  }
-});
+  });
+}
