@@ -7,7 +7,9 @@
 - The Matador × Carryology EDX Lite now names its second fabric, 70D Robic, beside its X-Pac VX07, and the Scarters Terminal Backpack T2 names its Mindful Microfibre beside its Everlast Nylon.
 - Matador no longer makes the original EDX, the EDX Lite or the EDX ULTRA. Each version links to Matador's archived product page.
 - The Matador × Pack Hacker ReFraction Pro is a limited edition.
+- The Fyro Levo 36L is now in the Ultralight class.
 
 ### Fixed
 
 - The Aer City Pack 2 X-Pac now shows Aer's own weight in pounds (2.28 lb).
+- Corrected the spelling of ECOPAK EPLX840.
