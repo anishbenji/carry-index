@@ -54,6 +54,8 @@ variants:
     fabric:
       shell:
         - everlast-nylon
+      secondary:
+        - mindful-microfibre
       shell_as_written: Everlast™ Nylon & Mindful™ Microfibre
     volume_l: 24
     weight_g: 1300
@@ -113,6 +115,7 @@ variants:
           - weight_g
           - dims_cm
           - fabric.shell
+          - fabric.secondary
           - colourways
           - laptop
           - price
@@ -127,6 +130,7 @@ variants:
           - weight_g
           - dims_cm
           - fabric.shell
+          - fabric.secondary
           - colourways
           - laptop
           - price
@@ -141,6 +145,7 @@ variants:
           - weight_g
           - dims_cm
           - fabric.shell
+          - fabric.secondary
           - colourways
           - laptop
           - price
@@ -155,6 +160,7 @@ variants:
           - weight_g
           - dims_cm
           - fabric.shell
+          - fabric.secondary
           - colourways
           - laptop
           - price

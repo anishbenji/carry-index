@@ -7,7 +7,7 @@ model:
   carry_modes: [backpack_straps, hand]
   use:
     - travel
-  build_class: structured
+  build_class: ultralight
   drawings:
   - file: drawings/levo36/sketch/levo36-sketch-front.svg
     kind: drawing

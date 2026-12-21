@@ -61,6 +61,16 @@
 .chart .r15 {
   --y: var(--r15, rgb(27, 131, 120));
 }
+/* An imperial line past the listed ones takes the colour at that end of the imperial lines (`Slot.className`). */
+:root[data-units="imperial"] .chart .i60 {
+  --y: var(--r60, rgb(178, 58, 40));
+}
+:root[data-units="imperial"] .chart .i40 {
+  --y: var(--r40, rgb(164, 142, 59));
+}
+:root[data-units="imperial"] .chart .i20 {
+  --y: var(--r20, rgb(46, 138, 112));
+}
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --ro: 0.8;
@@ -227,7 +237,7 @@ tbody tr[hidden] {
 :root[data-units="imperial"] .chart .ray {
   transform: rotate(var(--ai));
 }
-/* A slot with no line in the unit showing (metric has eleven, imperial nine) fades out where it sits. The fade runs on
+/* A slot with no line in the unit showing fades out where it sits. The fade runs on
    stroke-opacity so that `opacity` keeps only the theme's --ro and a theme switch does not animate it. */
 :root:not([data-units="imperial"]) .chart .no-m .ray,
 :root[data-units="imperial"] .chart .no-i .ray {
@@ -384,12 +394,11 @@ main > section {
 .facets[hidden] {
   display: none;
 }
-/* A shared Type can hide a whole row of jump links after the browser has reached the chart.
-   Keep that space at the end so the list above the chart does not shift as the cards disappear. */
+/* A shared Type can hide jump links after the browser has reached the chart. Each keeps its own space: moved to the
+   end, it would re-wrap the links after it, and a new row would push the chart down. */
 :where(.bhero:has(+ .bpacks [data-types])) .jump [hidden] {
   display: block;
   visibility: hidden;
-  order: 1;
 }
 .volume-fields {
   display: flex;

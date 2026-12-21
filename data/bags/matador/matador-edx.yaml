@@ -5,7 +5,7 @@ migration:
   photos: The img/ rows record the old page’s photos. Those rows are excluded from the gallery.
   sources_search: Claims and spec gaps were searched on 13 Nov 2026; see evidence on each claim and reports/sources-search-2026-11-13.md
   proposals: Applied on 13 Nov 2026 by tools/migrate/apply_decisions.py, following Anish's rulings of that day.
-  availability: Removed on 13 Nov 2026. Each build links out instead; the old strings stay under legacy.
+  availability: Removed on 13 Nov 2026, when shop links replaced availability labels. The original strings are under legacy.
 model:
   id: matador-edx
   legacy_id: edx
@@ -473,12 +473,8 @@ variants:
 - id: matador-x-carryology-edx-ultra-backpack
   name: Matador® x Carryology EDX Ultra™ Backpack
   short_name: ULTRA
-  page: matador-x-carryology-edx-ultra-backpack
-  link:
-    url: https://www.carryology.com/projects/matador-x-carryology-edx-ultra-collection-exclusive-release/
-    kind: partner-page
-    affiliate_url: null
-    note: A limited run made with Carryology, so the card links to Carryology's page. The specs were checked on Carryology's page on 15 Dec 2026; the price and the warranty come from Matador's page.
+  discontinued: true
+  page: matador-edx-ultra-shop-2025
   fabric:
     shell:
     - ultra-200tx
@@ -497,10 +493,6 @@ variants:
   laptop:
     max_in: 16
     type: magnetic sleeve
-  price:
-    amount: 260
-    currency: USD
-    seller: matador
   release: limited
   warranty: 3-year warranty; repair only, with store credit if repair is not feasible
   media:
@@ -518,7 +510,6 @@ variants:
     method: Page opened and read by Claude through WebFetch; not yet spot-checked by Anish
     fields:
     - name
-    - price
     - volume_l
     - weight_g
     - dims_cm
@@ -544,7 +535,7 @@ variants:
     - laptop
     - fabric.shell
     - release
-    note: Matador's page returned 404 on 15 Dec 2026. Only the price and the warranty rest on it; its archived copy of 5 Oct 2025 states both.
+    note: Matador's live page returned 404 on 15 Dec 2026. Its 5 Oct 2025 archive provides the warranty terms.
   units:
     weight:
       metric:
@@ -616,11 +607,8 @@ variants:
 - id: matador-x-carryology-edx-backpack
   name: Matador® x Carryology EDX™ Backpack
   short_name: X-Pac
-  page: carryology-collaboration-par-exclusive-release-matador-x-carryology-edx-s
-  link:
-    url: https://www.carryology.com/projects/carry-collaborations/exclusive-release-matador-x-carryology-edx-series/
-    kind: partner-page
-    affiliate_url: null
+  discontinued: true
+  page: matador-edx-shop-2023
   fabric:
     shell:
       - x-pac-vx07
@@ -635,10 +623,6 @@ variants:
   laptop:
     max_in: 16
     type: magnetic sleeve
-  price:
-    amount: 175
-    currency: USD
-    seller: matador
   release: limited
   colourways:
     - name: Black
@@ -666,13 +650,12 @@ variants:
       basis: page
       method: Matador's product page, archived 1 Jul 2023, opened by Claude on 20 Dec 2026
       fields:
-        - price
         - release
         - volume_l
         - weight_g
         - dims_cm
         - laptop
-      note: The page shows $175 with no sale price and is marked a limited edition product.
+      note: The page marks it a limited edition product.
   units:
     weight:
       metric:
@@ -739,14 +722,13 @@ variants:
 - id: matador-x-carryology-edx-lite-backpack
   name: Matador® x Carryology EDX™ Lite Backpack
   short_name: Lite
-  page: carryology-collaboration-par-exclusive-release-matador-x-carryology-edx-l
-  link:
-    url: https://www.carryology.com/projects/exclusive-release-matador-x-carryology-edx-lite/
-    kind: partner-page
-    affiliate_url: null
+  discontinued: true
+  page: matador-edx-lite-shop-2025
   fabric:
     shell:
       - x-pac-vx07
+    secondary:
+      - robic-70d-ultra-ripstop
     shell_as_written: Waterproof Dimension Polyant® X-Pac® VX07; 70D Robic nylon UHMWPE reinforced ripstop
     other: The Robic is on the lower front panel, side panels and shoulder straps. The X-Pac on the back panel is printed, with a blaze-orange face.
   volume_l: 22
@@ -758,10 +740,6 @@ variants:
   laptop:
     max_in: 16
     type: magnetic sleeve
-  price:
-    amount: 150
-    currency: USD
-    seller: matador
   release: limited
   warranty: 3-year warranty against manufacturing defects
   checks:
@@ -775,16 +753,16 @@ variants:
         - weight_g
         - dims_cm
         - fabric.shell
+        - fabric.secondary
     - date: '2026-12-20'
       source: matador-matador-x-carryology-edx-lite
       basis: page
       method: Matador's product page, archived 5 Oct 2025, opened by Claude on 20 Dec 2026
       fields:
-        - price
         - laptop
         - warranty
         - release
-      note: The regular and sale price are both $150. The page marks the bag a limited edition product.
+      note: The page marks the bag a limited edition product.
   units:
     weight:
       metric:

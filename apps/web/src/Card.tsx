@@ -6,6 +6,7 @@ import type { ChecklistRow } from "./card-facts.ts";
 import { checklistRows, specFacts } from "./card-facts.ts";
 import { entryTokens, versionTokens } from "./directory.ts";
 import {
+  BACK_ROW_CLEARANCE,
   bagLayout,
   drawingBand,
   drawingViews,
@@ -54,7 +55,7 @@ import {
 } from "./scripts/units.ts";
 import type { Figures } from "./scripts/version-selection.ts";
 import type { BagRank, Range } from "./view.ts";
-import { modelSummary, valuesOf, versionName } from "./view.ts";
+import { modelSummary, statusText, valuesOf, versionName } from "./view.ts";
 
 /**
  * One card per model, on the listing and on the bag's own page (v29's card anatomy, items 1 to 7): the header with the
@@ -528,7 +529,7 @@ function DrawingPanel(props: {
   const frontRoom = (drawing: DrawingSet) =>
     hangRoom(layout.wide ? [drawing.front] : [drawing.front, drawing.side], heightPx, 0);
   const backRoom = (drawing: DrawingSet) =>
-    hangRoom(layout.wide ? [drawing.side, drawing.back] : [drawing.back], heightPx, 10);
+    hangRoom(layout.wide ? [drawing.side, drawing.back] : [drawing.back], heightPx, BACK_ROW_CLEARANCE);
   const backView = (drawing: DrawingSet, back: Drawing) => (
     <div class="vw">
       <div class="im">
@@ -1346,12 +1347,14 @@ function CardHead(props: { model: PublicModel; bag?: boolean }) {
       <CardHeading model={model} bag={props.bag ?? false} />
       <For each={builds}>
         {(build, i) => (
-          <Show when={build.listPrice || build.productUrl || build.discontinued}>
+          <Show when={build.listPrice || build.productUrl || build.discontinued || build.limited}>
             <div class="buy" data-bp={pane(multi, i())}>
+              <Show when={statusText(build.limited, build.discontinued !== undefined)}>
+                {(status) => <span>{status()}</span>}
+              </Show>
               <Show when={build.discontinued}>
                 {(offer) => (
                   <>
-                    <span>Discontinued</span>
                     <Show when={props.bag}>
                       <span>Last seen for sale {formatDate(offer().lastSeen)}</span>
                     </Show>

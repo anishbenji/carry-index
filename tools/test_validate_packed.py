@@ -43,6 +43,10 @@ class PackedFiguresTest(unittest.TestCase):
             with self.subTest(fields=fields):
                 self.assertFalse(VARIANT.is_valid(dict(BUILD, **fields)))
 
+    def test_empty_made_in_is_refused(self):
+        self.assertTrue(VARIANT.is_valid(dict(BUILD, made_in='Vietnam')))
+        self.assertFalse(VARIANT.is_valid(dict(BUILD, made_in='')))
+
     def test_inches_rounded_to_a_quarter(self):
         size = {'dims_cm': {'h': 22, 'w': 30, 'd': 10}, 'dims_in': {'h': 8.75, 'w': 11.75, 'd': 4}}
         errors = []

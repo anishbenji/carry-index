@@ -2156,6 +2156,7 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "aer/aer-day-sling-4-max": {
     versions: ["aer-day-sling-4-max-cordura-1680d", "aer-day-sling-4-max-ultra-400x", "aer-day-sling-4-max-x-pac-vx42"],
   },
+  "aer/aer-sling-bag-3": { versions: ["aer-sling-bag-3-1680d"] },
   "aer/aer-travel-pack-4-28l": {
     versions: ["travel-pack-4-28l", "travel-pack-4-ultra-28l", "travel-pack-4-x-pac-28l"],
   },
@@ -2237,15 +2238,19 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
     ],
   },
   "mokobara/mokobara-briefcase": { versions: ["mokobara-briefcase-nylon"] },
+  "moment/moment-everything-sling-4l": { versions: ["moment-everything-sling-4l-urban-ripstop"] },
   "tomtoc/tomtoc-explorer-t21-s": {
     versions: ["tomtoc-explorer-t21-s-recycled-polyester", "tomtoc-explorer-t21-s-x-pac"],
   },
   "fyro/fyro-levo-36l": { versions: ["fyro-levo-36l-carbonlite-330d-kodra"] },
+  "fyro/fyro-citta-sling-1l": { versions: ["fyro-citta-sling-1l-carbonlite-330d"] },
+  "fyro/fyro-citta-sling-3l": { versions: ["fyro-citta-sling-3l-carbonlite-330d"] },
   "pioneer-carry/pioneer-carry-panda-pack": { versions: ["pioneer-carry-panda-pack-mandarin-840"] },
   "boundary-supply/boundary-supply-errant-pro-x-pac-30l": {
     versions: ["boundary-supply-errant-pro-x-pac-30l-x-pac-vx07-ripstop"],
   },
   "almond-oak/almond-oak-25l-v2": { versions: ["almond-oak-25l-v2-nylon-420d-recycled"] },
+  "almond-oak/almond-oak-25l-v1": { versions: ["almond-oak-25l-v1-nylon-280d"] },
   "matador/matador-24l-adventure-pack": { versions: ["matador-24l-adventure-pack-nylon-420d-recycled"] },
   "rework-gear/rework-toshi-pack-25l-v2": {
     versions: ["rework-toshi-pack-25l-v2-nylon-840d", "rework-toshi-pack-25l-v2-x-pac-x21"],
@@ -3929,6 +3934,52 @@ it.each(["", "  record: full\n"])(
     expect(catalogue.section.priceRanges).toEqual([]);
   },
 );
+
+describe("a limited release", () => {
+  // Light is a sourced limited release and Heavy a sourced regular one; `discontinued` is a separate fact.
+  const LIMITED = MODEL.replace("  opening: Front-loading\n", "  opening: Front-loading\n  release: limited\n")
+    .replace(FIRST_CHECK, FIRST_CHECK.replace("laptop]", "laptop, release]"))
+    .replace("  weight_g: 1234\n", "  weight_g: 1234\n  release: regular\n")
+    .replace("    fields: [weight_g]\n", "    fields: [weight_g, release]\n");
+  const statuses = (catalogue: ReturnType<typeof publicExportFrom>) =>
+    [catalogue.models, catalogue.listing].map((models) =>
+      Object.fromEntries(
+        (models[0]?.builds ?? []).map((b) => [b.slug, [b.limited ?? false, b.discontinued !== undefined]]),
+      ),
+    );
+  const discontinue = (text: string) => ({
+    sources: SOURCES.replace(
+      "https://maker.example.com/campaign",
+      "https://web.archive.org/web/20230924230000/https://example.com/pack",
+    ),
+    text: text.replaceAll(
+      / {2}short_name: (Light|Heavy)/g,
+      "  discontinued: true\n  page: example-campaign\n  short_name: $1",
+    ),
+  });
+
+  it("is exported as `limited` only for a sourced `release: limited`, apart from `discontinued`", () => {
+    const both = discontinue(LIMITED);
+    const limitedOnly = statuses(publicExportFrom(input({}, [LIMITED])));
+    const discontinued = statuses(publicExportFrom(input({ sources: both.sources }, [both.text])));
+    expect(limitedOnly[1]).toEqual(limitedOnly[0]);
+    expect(discontinued[1]).toEqual(discontinued[0]);
+    expect(limitedOnly[0]).toEqual({
+      "example-pack-30l-light": [true, false],
+      "example-pack-30l-heavy": [false, false],
+    });
+    expect(discontinued[0]).toEqual({
+      "example-pack-30l-light": [true, true],
+      "example-pack-30l-heavy": [false, true],
+    });
+  });
+
+  it("is withheld when no public check covers the release", () => {
+    const unsourced = LIMITED.replace("laptop, release]", "laptop]");
+    const catalogue = publicExportFrom(input({}, [unsourced]));
+    expect(statuses(catalogue)[0]?.["example-pack-30l-light"]).toEqual([false, false]);
+  });
+});
 
 it("refuses the reserved photo folder as a brand in the public export", () => {
   const brands = `${BRANDS}\ncarry-journal: {name: Sample, site: https://example.org}`;

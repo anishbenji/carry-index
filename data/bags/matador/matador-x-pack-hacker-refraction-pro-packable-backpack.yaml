@@ -91,8 +91,16 @@ variants:
   - name: Black with teal accents
     shell: nylon-100d-recycled
     page: matador-x-pack-hacker-refraction-pro-packable-backpack
+  release: limited
   warranty: Matador offers a 3-year Total-Protection Warranty.
   checks:
+  - date: '2026-12-21'
+    source: matador-x-pack-hacker-refraction-pro-packable-backpack
+    basis: page
+    method: Page opened by Claude on 21 Dec 2026
+    fields:
+    - release
+    note: Matador's page says "Limited edition product — Final Sale"; no quantity given
   - date: '2026-12-16'
     source: matador-x-pack-hacker-refraction-pro-packable-backpack
     basis: page

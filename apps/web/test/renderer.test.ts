@@ -195,3 +195,54 @@ it("labels a discontinued bag once in the directory, even with two versions", ()
   expect(html.match(/Discontinued/g)).toHaveLength(1);
   expect(html).not.toContain("data-price=");
 });
+
+describe("Limited edition and Discontinued, two separate facts", () => {
+  const base = CATALOGUE.models[0];
+  if (!base || base.builds.length < 2) throw Error("missing fixture");
+  const marked = (limited: readonly boolean[], discontinued: boolean) => ({
+    ...base,
+    builds: base.builds.map((build, i) => ({
+      ...build,
+      ...(limited[i] && { limited: true as const }),
+      ...(discontinued && {
+        productUrl: null,
+        listPrice: null,
+        priceSource: null,
+        discontinued: {
+          archived: "https://web.archive.org/web/20230924065313/https://example.com/pack",
+          lastSeen: "2023-09-24",
+        },
+      }),
+    })),
+  });
+  const cardStatuses = (model: ReturnType<typeof marked>) =>
+    [
+      ...compiled
+        .render({ kind: "bag", model, drawing: undefined, references: CATALOGUE.references })
+        .matchAll(/<div class="buy"[^>]*><span>([^<]*)<\/span>/g),
+    ].map((m) => m[1]);
+  const directoryLine = (model: ReturnType<typeof marked>) =>
+    /<span class="dir-facts">(.*?)<\/span>/.exec(compiled.render({ kind: "bags", models: [model] }))?.[1] ?? "";
+
+  it.each([
+    [false, false, ""],
+    [true, false, "Limited edition"],
+    [false, true, "Discontinued"],
+    [true, true, "Limited edition · Discontinued"],
+  ])("limited %s, discontinued %s: card and directory say %j", (limited, discontinued, text) => {
+    const model = marked([limited, limited], discontinued);
+    expect(cardStatuses(model)).toEqual(text ? model.builds.map(() => text) : []);
+    const line = directoryLine(model);
+    expect(line.startsWith(text ? `${text} · ` : "<")).toBe(true);
+    if (!limited) expect(compiled.render({ kind: "bags", models: [model] })).not.toContain("Limited edition");
+  });
+
+  it("names only the limited version when the others are not", () => {
+    const model = marked([false, true], false);
+    expect(cardStatuses(model)).toEqual(["Limited edition"]);
+    const html = compiled.render({ kind: "bags", models: [model] });
+    expect(directoryLine(model)).not.toContain("Limited edition");
+    expect(html.match(/Limited edition/g)).toHaveLength(1);
+    expect(html).toMatch(/<\/a> · Limited edition<\/li>/);
+  });
+});

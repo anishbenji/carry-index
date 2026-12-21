@@ -10,6 +10,10 @@ const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0
 
 export const versionName = (build: PublicBuild): string => build.shortName ?? build.name;
 
+/** "Limited edition", "Discontinued", both, or "": a limited release and a discontinued build are separate facts. */
+export const statusText = (limited: boolean | undefined, discontinued: boolean): string =>
+  [limited && "Limited edition", discontinued && "Discontinued"].filter(Boolean).join(" · ");
+
 function byVersion(a: PublicBuild, b: PublicBuild): number {
   return (
     a.weightGrams - b.weightGrams ||
@@ -67,8 +71,9 @@ export function modelSummary(model: PublicModel): BagSummary {
   const versions = [first, ...other] as const;
   const prices = groupFigures(versions, (build) => build.listPrice?.currency).flatMap((group) => {
     if (group.value === undefined) return [];
-    const values = orderedFigures(group.versions, (build) => build.listPrice?.amount ?? 0);
-    return [{ currency: group.value, range: ends(values), values }];
+    return [
+      { currency: group.value, range: ends(orderedFigures(group.versions, (build) => build.listPrice?.amount ?? 0)) },
+    ];
   });
   const poundValues = orderedFigures(versions, (b) => b.imperialWeight.pounds);
   const summary = {

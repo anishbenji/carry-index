@@ -183,6 +183,7 @@ const former = {
       listPrice: null,
       priceSource: null,
       productUrl: null,
+      limited: true,
       discontinued: { archived, lastSeen: "2026-12-01" },
     },
   ],

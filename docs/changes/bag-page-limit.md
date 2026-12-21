@@ -1,1 +1,0 @@
-No change to the site. Bag detail pages now have a 16,000-byte compressed HTML budget, and list pages now have a 39,999-byte compressed HTML budget (keeping 20 full cards in HTML); every other page type keeps its existing limit.

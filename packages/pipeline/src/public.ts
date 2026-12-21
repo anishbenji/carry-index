@@ -177,6 +177,7 @@ const variantShape = z.object({
   colourways: z.array(z.object({ page: idSchema.optional() })).optional(),
   record: z.enum(["full", "comparison"]).optional(),
   discontinued: z.literal(true).optional(),
+  release: z.enum(["regular", "limited", "pre-launch"]).optional(),
   card: cardShape.optional(),
   link: z.object({ url: z.string() }).nullable().optional(),
   price: z
@@ -975,6 +976,8 @@ function buildOf(
   const checked = (c: { date: string; ref: SourceRef } | undefined) =>
     c ? { name: c.ref.name, url: c.ref.url, checked: c.date, ...copyOf(c.ref.archived) } : null;
   const weight = sourced("weight_g", true);
+  // Only a limited release is shown, and only with a public source for it; regular and pre-launch are not exported.
+  const limited = sourced("release", variant.release === "limited") !== undefined;
   // The price alone fails closed: only the newest price check, and only a maker's or retailer's page (see
   // `listPriceCheck`); without one the amount is withheld with its source and reported.
   const priced = price === undefined ? undefined : ctx.listPriceCheck(variant, where);
@@ -1003,6 +1006,7 @@ function buildOf(
   const build: PublicBuild = {
     ...bag,
     ...(variant.short_name === undefined ? {} : { shortName: variant.short_name }),
+    ...(limited && { limited: true as const }),
     ...(discontinued && { discontinued }),
     productUrl: discontinued ? null : (published(variant.link?.url, `${where}: link.url`) ?? null),
     listPrice:
