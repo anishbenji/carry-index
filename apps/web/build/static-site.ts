@@ -11,7 +11,7 @@ import { chartLayout, chartRules, chartSlotCss } from "../src/chart.ts";
 import { shortAddressRules, TYPE_SECTIONS } from "../src/directory.ts";
 import { DRAWING_BANDS, DRAWING_OVERRIDES, drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
 import type { renderBody } from "../src/render.tsx";
-import { UHMWPE_FILE } from "../src/routes.ts";
+import { MAX_ON_PAGE, UHMWPE_FILE } from "../src/routes.ts";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
 import { listingGeometryCss } from "./drawings.ts";
 import { fitAssets } from "./fit.ts";
@@ -297,6 +297,16 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         if (!realPath.startsWith(`${scriptsDir}/`) || !realPath.endsWith(".ts")) return null;
         this.addWatchFile(realPath);
         const source = readFileSync(realPath, "utf8");
+        // A numbered directory never grows short cards in place. Retain both paths for mixed catalogues.
+        if (
+          siteData &&
+          realPath.endsWith("/later-cards.ts") &&
+          siteData.pages.every(
+            ({ page }) =>
+              page.kind !== "backpacks" || page.models.length <= CARDS_IN_HTML || page.models.length > MAX_ON_PAGE,
+          )
+        )
+          return source.replace("const NUMBERED_ONLY: boolean = false", "const NUMBERED_ONLY = true");
         return fit && realPath.endsWith("/fit.ts")
           ? source.replace(
               "declare const __FIT_ASSET__: VerifiedAsset;",
