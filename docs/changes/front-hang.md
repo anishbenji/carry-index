@@ -1,1 +1,1 @@
-No change to the site. On the list pages, a bag whose front straps hang far below its body now gets enough room for them above its width line.
+No change to the site. Two backpacks that go live next have front straps that hang far below the body, so the list pages now leave room for straps like theirs above the width line.
