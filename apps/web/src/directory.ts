@@ -67,6 +67,10 @@ export function directorySections(
   });
 }
 
+/** The number of bags `/bags` shows beside its filters; the home page shows the same one. */
+export const directoryTotal = (models: readonly PublicModel[]): number =>
+  directorySections(models).reduce((sum, section) => sum + section.models.length, 0);
+
 /** Whether `/bags` has a section for the type, so a link to its short address never lands on nothing. */
 export const typeIsLive = (models: readonly PublicModel[], section: TypeSection): boolean =>
   directorySections(models).some(({ id }) => id === section.id);
