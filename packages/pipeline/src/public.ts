@@ -512,8 +512,8 @@ const round = (value: number, places: number): number => Math.round(value * 10 *
 const decimals = (value: number, places: number): boolean => Math.abs(value - round(value, places)) < 1e-9;
 const near = (value: number, target: number): boolean => Math.abs(value - target) <= target * IMPERIAL_TOLERANCE;
 /** On a small bag, a maker's rounding to whole centimetres alone passes 4%: 2.5 in (6.35 cm) printed as 7 cm. */
-const nearSide = (inches: number, cm: number, wholeCm: boolean): boolean =>
-  near(inches * MM_PER_INCH, cm * 10) || (wholeCm && Math.abs(inches * MM_PER_INCH - cm * 10) < 10);
+const nearSide = (inches: number, cm: number): boolean =>
+  near(inches * MM_PER_INCH, cm * 10) || (Number.isInteger(cm) && Math.abs(inches * MM_PER_INCH - cm * 10) < 10);
 /**
  * Whether `value` is `exact` rounded to `places` decimals (docs/units.md, rounding table): within half a step of it, so
  * a tie may round either way, as `tools/migrate/apply_decisions.py` rounds half up on the decimal text.
@@ -621,7 +621,7 @@ function dimensionsInchesOf(
     if (imperial.in.some((v, i) => !convertedTo(cm[i] as number, (v * MM_PER_INCH) / 10, 1))) {
       throw new InputError(`${field}.metric.cm is not the maker's inches converted to one decimal`);
     }
-  } else if (imperial.in.some((v, i) => !nearSide(v, cm[i] as number, cm.every(Number.isInteger)))) {
+  } else if (imperial.in.some((v, i) => !nearSide(v, cm[i] as number))) {
     throw new InputError(`${field}.imperial.in is far from dims_cm`);
   }
   const [height, width, depth] = imperial.in;
