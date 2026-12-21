@@ -154,7 +154,7 @@ and CSS shows one.
 | Dimensions (H × W × D) | centimetres: as the maker prints them (`48.2 cm`, `46 cm`), to the whole centimetre when converted from the maker's inches (`47 cm`) | the maker's own inches as printed (`19.25 in`, `18 in`); ours, from millimetres, to 1 decimal (`20.5 in`) | Yes |
 | Laptop size | inches as the maker gives it: `16″`, `15.5″` | the same | **No** (rule 5) |
 | Price | on a bag's card and page, the maker's currency, with a rough USD figure for other currencies, e.g. `₹5,999 (about $60)`; everywhere else (a list's price range, the comparison table), that dollar figure alone: `$60` | the same | **No** (rule 5) |
-| Chart | volume across in litres, weight up in grams every 200 g, lines at whole grams per litre (60 to 15) | volume across in litres, weight up in pounds every half pound, lines at whole litres per pound (7 to 30, F-3) | Weight axis and line labels |
+| Chart | volume across in litres, weight up in grams every 200 g, lines at whole grams per litre (60 to 15) | volume across in litres, weight up in pounds every quarter pound on the pouches chart and every half pound elsewhere, lines at whole litres per pound (7 to 30, F-3) | Weight axis and line labels |
 | Title block | `litres · grams` | `litres · pounds` | Weight only |
 
 - **Marked converted (rule 2).** A card says "converted from the maker's pounds" or "converted from the maker's inches"

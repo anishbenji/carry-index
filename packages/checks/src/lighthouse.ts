@@ -102,8 +102,9 @@ export function pagesToMeasure(
     post === undefined
       ? [...LIGHTHOUSE_PAGES]
       : [...LIGHTHOUSE_PAGES, { name: "journal post", path: post, lead: "text", listing: false }];
-  if (siteDir && existsSync(join(siteDir, "slings.html")))
-    fixed.push({ name: "slings", path: "/slings", lead: "text", listing: true });
+  for (const name of ["slings", "pouches"])
+    if (siteDir && existsSync(join(siteDir, `${name}.html`)))
+      fixed.push({ name, path: `/${name}`, lead: "text", listing: true });
   const path = `/bags/${photos[0]?.bag}`;
   if (!live || photos.length === 0) return fixed;
   if (fixed.some((page) => page.path === path)) {

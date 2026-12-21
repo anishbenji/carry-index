@@ -18,6 +18,7 @@ import {
   LEARN_PATH,
   SOURCES_PATH,
 } from "./content-routes.ts";
+import type { TypeSection } from "./directory.ts";
 import { TYPE_SECTIONS, typePath } from "./directory.ts";
 import type { DrawingSet } from "./drawings.ts";
 
@@ -65,12 +66,14 @@ const NAV = [
 const navLinks = (journal: boolean | undefined) => NAV.filter(({ href }) => journal || href !== JOURNAL_PATH);
 
 /**
- * The footer's links: the menu's, with Slings after Bags while there is a sling to show. The header has no room for
- * it: a fifth link wraps a tablet's header (744 px) onto a second row.
+ * The footer's links: the menu's, with live listings after Bags. The header has no room for
+ * them: a fifth link wraps a tablet's header (744 px) onto a second row.
  */
-const footerLinks = (journal: boolean | undefined, slings: boolean | undefined) =>
+const footerLinks = (journal: boolean | undefined, sections: readonly TypeSection[] | undefined) =>
   navLinks(journal).flatMap((item) =>
-    slings && item.href === BAGS_PATH ? [item, { label: "Slings", href: typePath(TYPE_SECTIONS.sling) }] : [item],
+    sections && item.href === BAGS_PATH
+      ? [item, ...sections.map((section) => ({ label: section.name, href: typePath(section) }))]
+      : [item],
   );
 
 const BAG_SECTION_PATHS = new Set(Object.values(TYPE_SECTIONS).map(({ id }) => `/${id}`));
@@ -89,11 +92,11 @@ export function navCurrent(current: string | undefined, href: string): "page" | 
   return undefined;
 }
 
-function SiteFooter(props: { journal: boolean | undefined; slings: boolean | undefined }) {
+function SiteFooter(props: { journal: boolean | undefined; sections: readonly TypeSection[] | undefined }) {
   return (
     <footer class="site-footer">
       <nav aria-label="Footer">
-        <For each={footerLinks(props.journal, props.slings)}>{(item) => <a href={item.href}>{item.label}</a>}</For>
+        <For each={footerLinks(props.journal, props.sections)}>{(item) => <a href={item.href}>{item.label}</a>}</For>
         <a href={SOURCES_PATH}>Sources</a>
       </nav>
       <p>
@@ -114,8 +117,7 @@ export function SiteLayout(props: {
   home?: boolean;
   /** Whether the site has a journal post. */
   journal?: boolean;
-  /** Whether `/bags` has slings to show. */
-  slings?: boolean;
+  sections?: readonly TypeSection[];
   /** "page": the page places its own `SkipTarget` (after its own repeated navigation); else it opens <main>. */
   skipTarget?: "start" | "page";
   children: JSX.Element;
@@ -148,7 +150,7 @@ export function SiteLayout(props: {
           </Show>
           {props.children}
         </main>
-        <SiteFooter journal={props.journal} slings={props.slings} />
+        <SiteFooter journal={props.journal} sections={props.sections} />
       </div>
     </div>
   );

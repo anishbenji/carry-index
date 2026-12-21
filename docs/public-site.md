@@ -298,11 +298,12 @@ fabric family notes) is in `src/pages.tsx`.
   chart (gridlines, tick labels and the density lines) is a round number in the unit shown. A value is never
   converted from the other unit and printed with its decimals. Each unit gets its own round set. Metric: multiples
   of 5 g/L. Imperial: whole numbers of L/lb, spaced so the lines sit about as evenly as the metric ones. The pound
-  ticks already follow this: every 0.5 lb, placed at its weight in grams. `chartReferenceLabelFindings` in
+  ticks fall every 0.25 lb on the pouches chart and every 0.5 lb elsewhere, each at its weight in grams. `chartReferenceLabelFindings` in
   `packages/checks/src/chart-labels.ts` checks a built page for it, and CI runs it over every page the web app
   builds from the real catalogue (`apps/web/test/static-site.test.ts`; it is not part of the deploy gate): a `<text>`
   in an inline SVG (other than a model label, `lbl`) showing a decimal number with a unit (a whole word, so "2.2 lbs"
-  counts and "1.5 gsm" does not) fails, except a pound tick at an exact half pound. The chart has the left and bottom axes in the ink colour
+  counts and "1.5 gsm" does not) fails, except an exact quarter-pound tick on the pouches page or an exact half-pound tick elsewhere.
+  The chart has the left and bottom axes in the ink colour
   and no frame; a short leader from a dot to a label placed above or below it; and, where a model has builds of different weights at one volume, a faint rounded bar from its
   lightest to its heaviest build behind the dots; a build at the same volume and weight as one already drawn for its
   model adds no dot, so it shows as one plain dot (each dot names its model's slug in `data-m`; two models may

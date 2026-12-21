@@ -254,6 +254,11 @@
   ],
   "size-limit-each-file": [
     {
+      "name": "apps/web each type listing sheet (ADR-0017 and ADR-0060)",
+      "path": "apps/web/dist/client.sheets/{slings,pouches}.css",
+      "limit": "10 kB"
+    },
+    {
       "name": "apps/web each front and side drawing on its own, at the largest of gzip 8 and 9 and Brotli 4 and 11 (new measure, not an N2 budget: just above the largest compacted drawing, tp4 side view, pending the owner's confirmation)",
       "path": "apps/web/dist/client/drawings/**/*-{front,side}.svg",
       "limit": "28.5 kB"

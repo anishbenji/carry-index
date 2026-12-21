@@ -10,7 +10,7 @@ import { PREVIEW_SITE } from "./workers.ts";
 
 const pages = ["/", "/bags", "/backpacks", "/backpacks/uhmwpe", "/bags/aer-city-pack-2", "/fabrics/ultra"];
 function builtPages(dir: string) {
-  return existsSync(join(dir, "slings.html")) ? [...pages, "/slings"] : pages;
+  return [...pages, ...["/slings", "/pouches"].filter((path) => existsSync(join(dir, `${path.slice(1)}.html`)))];
 }
 export function previewNoindex(dir: string, subdomain: string | undefined): boolean {
   if (!subdomain || !/^[a-z0-9-]+$/.test(subdomain)) return false;
