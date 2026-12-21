@@ -8,10 +8,10 @@ const airlines = airlinesSchema.parse(
 );
 it.each([1440, 1390])("CT21 Plus, %i g", (grams) => {
   expect(counts(airlines, [4750, 3400, 2150], grams)).toEqual([
-    [121, 59, 10, 8],
-    [62, 104, 10, 22],
-    [0, 2, 106, 90],
-    [27, 23, 24, 124],
+    [123, 62, 12, 1],
+    [65, 107, 11, 15],
+    [0, 2, 108, 88],
+    [29, 23, 26, 120],
   ]);
 });
 it.each([
@@ -53,5 +53,10 @@ it("counts a two-region airline once and never applies shared weight to a prohib
     [0, 0, 0, 1],
     [0, 0, 0, 1],
   ]);
-  expect(counts([{ ...record, v: null }], [3000, 2000, 1000], 1000)).toEqual(Array(4).fill([0, 0, 0, 1]));
+  expect(counts([{ ...record, v: null }], [3000, 2000, 1000], 1000)).toEqual([
+    [1, 0, 0, 0],
+    [1, 0, 0, 0],
+    [0, 0, 0, 1],
+    [0, 0, 0, 1],
+  ]);
 });

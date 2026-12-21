@@ -44,7 +44,7 @@ export function counts(airlines: readonly Airline[], sides: readonly number[], g
   const bars = Array.from({ length: 4 }, () => [0, 0, 0, 0]);
   for (const a of airlines) {
     for (const [i, piece] of [a.co, a.pi].entries()) {
-      const held = !a.v || (i === 1 && a.pi.no);
+      const held = i === 1 && a.pi.no;
       const bands = [held ? 3 : size(piece, sides).band, held ? 3 : weight(piece.kg, a.ckg, grams)];
       for (const [j, band] of bands.entries()) {
         const bar = bars[2 * i + j] as number[];
