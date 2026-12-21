@@ -1,0 +1,505 @@
+model:
+  id: alpaka-flight-sling-2l
+  brand: alpaka
+  label: Flight Sling (2L)
+  family: Flight
+  category: sling
+  sub_styles:
+  - edc-sling
+  carry_modes:
+  - shoulder
+  use:
+  - edc
+  - travel
+  build_class: structured
+  reviews:
+  - source: pack-hacker-alpaka-flight-sling
+    covers: Earlier 2 L ripstop nylon version. It held the same load with more room than another 2 L sling. The
+      unpadded rear slip pocket offers little protection for fragile items. Pack Hacker discloses affiliate commissions.
+    used_for: []
+  - source: nomads-nation-alpaka-flight-sling
+    covers: 2 L ripstop version. The slim bag holds more than it looks, but small items can shift in the undivided
+      front pocket and the rear slip pocket has no closure.
+    used_for: []
+variants:
+- id: alpaka-flight-sling-2l-axoflux-400d
+  name: Flight Sling (2L)
+  short_name: Axoflux 400D
+  page: alpaka-flight-sling-2l
+  link:
+    url: https://alpakagear.com/products/flight-sling-2l
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - alpaka-axoflux-400d-nylon
+    shell_as_written: Axoflux 400D ripstop nylon
+    lining: Axoflux X-Grid 150D ripstop polyester — Grey
+    lining_material: alpaka-axoflux-x-grid-150d-polyester
+  volume_l: 2
+  weight_g: 240
+  dims_cm:
+    h: 17
+    w: 25
+    d: 5
+  as_written:
+    weight: 240g (0.53lbs) (Axoflux)
+    dims: 'Height: 17cm (6.69”); Width: 25cm (9.84”); Depth: 5cm (1.97”)'
+    volume: 2L
+  price:
+    amount: 49
+    currency: USD
+    seller: alpaka
+  colourways:
+  - name: Black/Gray
+  - name: Green/Gray
+  - name: Moonlight Blue/Gray
+  checks:
+  - date: '2026-12-21'
+    source: alpaka-flight-sling-2l
+    basis: page
+    method: US product page and variant metadata. Price matches the variant’s compare-at price.
+    fields:
+    - name
+    - price
+    - volume_l
+    - fabric.shell
+    - colourways
+    - fabric.lining
+    - weight_g
+    - dims_cm
+    - opening
+    - shoulder_strap
+    note: The maker lists tablet fit for an “iPad Mini or Nintendo Switch”.
+  - date: '2026-12-21'
+    source: alpaka-warranty
+    basis: page
+    method: Brand-wide warranty page
+    fields:
+    - warranty
+  - date: '2026-12-21'
+    source: alpaka-our-quality
+    basis: page
+    method: Brand-wide production page and owner ruling of 30 Nov 2026
+    fields:
+    - made_in
+  units:
+    weight:
+      metric:
+        g: 240
+        from: maker
+      imperial:
+        lb: 0.53
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 17
+        - 25
+        - 5
+        from: maker
+      imperial:
+        in:
+        - 6.69
+        - 9.84
+        - 1.97
+        from: maker
+  made_in: China
+  warranty: Lifetime warranty against manufacturing defects; repair first, else store credit or a replacement of
+    the same value
+  opening: Top zip
+  shoulder_strap:
+    cm:
+    - 80
+    - 140
+    in:
+    - 31.5
+    - 55.1
+  card:
+    opens:
+      value: top
+      words: Top zip
+      basis: ours
+      decided: '2026-12-21'
+      looked_at:
+      - alpaka-flight-sling-2l
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: YKK AquaGuard and standard zips
+      basis: page
+      source: alpaka-flight-sling-2l
+      read: '2026-12-21'
+      quote: YKK AquaGuard and standard zippers
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket:
+      value: true
+      basis: page
+      source: alpaka-flight-sling-2l
+      read: '2026-12-21'
+      quote: Discreet rear pocket with magnetic closure
+    luggage_pass_through: null
+- id: alpaka-flight-sling-2l-vx07
+  name: Flight Sling (2L)
+  short_name: X-Pac VX07
+  page: alpaka-flight-sling-2l
+  link:
+    url: https://alpakagear.com/products/flight-sling-2l
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - x-pac-vx07-ripstop
+    shell_as_written: X-Pac® VX07 ripstop
+    lining: Axoflux X-Grid 150D ripstop polyester — Orange
+    lining_material: alpaka-axoflux-x-grid-150d-polyester
+  volume_l: 2
+  weight_g: 220
+  dims_cm:
+    h: 17
+    w: 25
+    d: 5
+  as_written:
+    weight: 220g (0.49lbs) (X-Pac®)
+    dims: 'Height: 17cm (6.69”); Width: 25cm (9.84”); Depth: 5cm (1.97”)'
+    volume: 2L
+  price:
+    amount: 65
+    currency: USD
+    seller: alpaka
+  colourways:
+  - name: Black/Orange
+  checks:
+  - date: '2026-12-21'
+    source: alpaka-flight-sling-2l
+    basis: page
+    method: US product page and variant metadata. Price matches the variant’s compare-at price.
+    fields:
+    - name
+    - price
+    - volume_l
+    - fabric.shell
+    - colourways
+    - fabric.lining
+    - weight_g
+    - dims_cm
+    - opening
+    - shoulder_strap
+    note: The Black/Orange selector lists this version as sold out on 21 Dec 2026. The maker lists tablet fit for
+      an “iPad Mini or Nintendo Switch”.
+  - date: '2026-12-21'
+    source: alpaka-warranty
+    basis: page
+    method: Brand-wide warranty page
+    fields:
+    - warranty
+  - date: '2026-12-21'
+    source: alpaka-our-quality
+    basis: page
+    method: Brand-wide production page and owner ruling of 30 Nov 2026
+    fields:
+    - made_in
+  units:
+    weight:
+      metric:
+        g: 220
+        from: maker
+      imperial:
+        lb: 0.49
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 17
+        - 25
+        - 5
+        from: maker
+      imperial:
+        in:
+        - 6.69
+        - 9.84
+        - 1.97
+        from: maker
+  made_in: China
+  warranty: Lifetime warranty against manufacturing defects; repair first, else store credit or a replacement of
+    the same value
+  opening: Top zip
+  shoulder_strap:
+    cm:
+    - 80
+    - 140
+    in:
+    - 31.5
+    - 55.1
+  card:
+    opens:
+      value: top
+      words: Top zip
+      basis: ours
+      decided: '2026-12-21'
+      looked_at:
+      - alpaka-flight-sling-2l
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: YKK AquaGuard and standard zips
+      basis: page
+      source: alpaka-flight-sling-2l
+      read: '2026-12-21'
+      quote: YKK AquaGuard and standard zippers
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket:
+      value: true
+      basis: page
+      source: alpaka-flight-sling-2l
+      read: '2026-12-21'
+      quote: Discreet rear pocket with magnetic closure
+    luggage_pass_through: null
+- id: alpaka-flight-sling-2l-ultradyne
+  name: Flight Sling (2L) - Ultradyne
+  short_name: Ultradyne 100D
+  page: alpaka-flight-sling-2l-ultradyne
+  link:
+    url: https://alpakagear.com/products/flight-sling-2l-ultradyne
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - alpaka-ultradyne-100d
+    shell_as_written: Ultradyne™ 100D
+    lining: Axoflux X-Grid 150D ripstop polyester — Orange
+    lining_material: alpaka-axoflux-x-grid-150d-polyester
+  volume_l: 2
+  weight_g: 220
+  dims_cm:
+    h: 17
+    w: 25
+    d: 5
+  as_written:
+    weight: 220g (0.49lbs)
+    dims: 'Height: 17cm (6.69”); Width: 25cm (9.84”); Depth: 5cm (1.97”)'
+    volume: 2L
+  price:
+    amount: 69
+    currency: USD
+    seller: alpaka
+  colourways:
+  - name: Black
+  - name: Gray
+  checks:
+  - date: '2026-12-21'
+    source: alpaka-flight-sling-2l-ultradyne
+    basis: page
+    method: US product page and variant metadata. Price matches the variant’s compare-at price.
+    fields:
+    - name
+    - price
+    - volume_l
+    - fabric.shell
+    - colourways
+    - fabric.lining
+    - weight_g
+    - dims_cm
+    - opening
+    - shoulder_strap
+    note: The maker lists tablet fit for an “iPad Mini or Nintendo Switch”.
+  - date: '2026-12-21'
+    source: alpaka-warranty
+    basis: page
+    method: Brand-wide warranty page
+    fields:
+    - warranty
+  - date: '2026-12-21'
+    source: alpaka-our-quality
+    basis: page
+    method: Brand-wide production page and owner ruling of 30 Nov 2026
+    fields:
+    - made_in
+  units:
+    weight:
+      metric:
+        g: 220
+        from: maker
+      imperial:
+        lb: 0.49
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 17
+        - 25
+        - 5
+        from: maker
+      imperial:
+        in:
+        - 6.69
+        - 9.84
+        - 1.97
+        from: maker
+  made_in: China
+  warranty: Lifetime warranty against manufacturing defects; repair first, else store credit or a replacement of
+    the same value
+  opening: Top zip
+  shoulder_strap:
+    cm:
+    - 80
+    - 140
+    in:
+    - 31.5
+    - 55.1
+  card:
+    opens:
+      value: top
+      words: Top zip
+      basis: ours
+      decided: '2026-12-21'
+      looked_at:
+      - alpaka-flight-sling-2l-ultradyne
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: YKK AquaGuard and standard zips
+      basis: page
+      source: alpaka-flight-sling-2l-ultradyne
+      read: '2026-12-21'
+      quote: YKK AquaGuard and standard zippers
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket:
+      value: true
+      basis: page
+      source: alpaka-flight-sling-2l-ultradyne
+      read: '2026-12-21'
+      quote: Discreet rear pocket with magnetic closure
+    luggage_pass_through: null
+- id: alpaka-flight-sling-2l-vx21
+  name: Flight Sling (2L) - Spanish Teal
+  short_name: X-Pac VX21
+  page: alpaka-flight-sling-2l-spanish-teal
+  link:
+    url: https://alpakagear.com/products/flight-sling-2l-spanish-teal
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - x-pac-vx21
+    shell_as_written: X-Pac® VX21
+    lining: Axoflux X-Grid 150D ripstop polyester — Orange
+    lining_material: alpaka-axoflux-x-grid-150d-polyester
+  volume_l: 2
+  weight_g: 220
+  dims_cm:
+    h: 17
+    w: 25
+    d: 5
+  as_written:
+    weight: 220g (0.49lbs)
+    dims: 'Height: 17cm (6.69”); Width: 25cm (9.84”); Depth: 5cm (1.97”)'
+    volume: 2L
+  price:
+    amount: 79
+    currency: USD
+    seller: alpaka
+  colourways:
+  - name: Spanish Teal
+  checks:
+  - date: '2026-12-21'
+    source: alpaka-flight-sling-2l-spanish-teal
+    basis: page
+    method: US product page and variant metadata. Price matches the variant’s compare-at price.
+    fields:
+    - name
+    - price
+    - volume_l
+    - fabric.shell
+    - colourways
+    - fabric.lining
+    - weight_g
+    - dims_cm
+    - opening
+    - shoulder_strap
+    note: The maker lists tablet fit for an “iPad Mini or Nintendo Switch”.
+  - date: '2026-12-21'
+    source: alpaka-warranty
+    basis: page
+    method: Brand-wide warranty page
+    fields:
+    - warranty
+  - date: '2026-12-21'
+    source: alpaka-our-quality
+    basis: page
+    method: Brand-wide production page and owner ruling of 30 Nov 2026
+    fields:
+    - made_in
+  units:
+    weight:
+      metric:
+        g: 220
+        from: maker
+      imperial:
+        lb: 0.49
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 17
+        - 25
+        - 5
+        from: maker
+      imperial:
+        in:
+        - 6.69
+        - 9.84
+        - 1.97
+        from: maker
+  made_in: China
+  warranty: Lifetime warranty against manufacturing defects; repair first, else store credit or a replacement of
+    the same value
+  opening: Top zip
+  shoulder_strap:
+    cm:
+    - 80
+    - 140
+    in:
+    - 31.5
+    - 55.1
+  card:
+    opens:
+      value: top
+      words: Top zip
+      basis: ours
+      decided: '2026-12-21'
+      looked_at:
+      - alpaka-flight-sling-2l-spanish-teal
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: YKK AquaGuard and standard zips
+      basis: page
+      source: alpaka-flight-sling-2l-spanish-teal
+      read: '2026-12-21'
+      quote: YKK AquaGuard and standard zippers
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket:
+      value: true
+      basis: page
+      source: alpaka-flight-sling-2l-spanish-teal
+      read: '2026-12-21'
+      quote: Discreet rear pocket with magnetic closure
+    luggage_pass_through: null
+claims: []

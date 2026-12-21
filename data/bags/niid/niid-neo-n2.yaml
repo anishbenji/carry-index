@@ -1,0 +1,135 @@
+model:
+  id: niid-neo-n2
+  brand: niid
+  label: NEO N2
+  family: NEO
+  category: sling
+  sub_styles:
+  - tech-sling
+  carry_modes:
+  - shoulder
+  use:
+  - edc
+  build_class: structured
+  reviews:
+  - source: makuake-magazine-niid-neo-n2
+    covers: Affiliated launch coverage of the N2. The concealed wing pocket holds a bottle or umbrella without taking
+      space from the main compartment.
+    used_for: []
+variants:
+- id: niid-neo-n2-neo-shield
+  name: NEO N2
+  short_name: NEO Shield 210D
+  page: niid-neo-n2
+  link:
+    url: https://niid.com/products/niid-neo-nomad-9l-sling-bag-n2
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - niid-neo-shield-210d
+    shell_as_written: NEO Shield (Polyester / Nylon)
+  volume_l: 9
+  weight_g: 500
+  dims_cm:
+    h: 19.5
+    w: 38
+    d: 9
+  as_written:
+    weight: 500g
+    dims: 38 x 19.5 x 9 cm
+    volume: 9L
+  price:
+    amount: 95.99
+    currency: USD
+    seller: niid
+  colourways:
+  - name: Dewy Moss
+  - name: Diamond Grid Black
+  - name: Pearly Gray
+  - name: Graphite Gray
+  checks:
+  - date: '2026-12-21'
+    source: niid-neo-n2
+    basis: page
+    method: US product page and variant metadata. All colours show one USD price with no compare-at price.
+    fields:
+    - name
+    - price
+    - volume_l
+    - colourways
+    - opening
+  - date: '2026-12-21'
+    source: niid-neo-kickstarter
+    basis: page
+    method: Maker campaign comparison and compatibility charts
+    fields:
+    - weight_g
+    - dims_cm
+    - fabric.shell
+    note: 'Recommended Capacity: 8+1L. Max Capacity: 10+1.1L. Compatible: iPad Pro - 11 inch.'
+  - date: '2026-12-21'
+    source: niid-warranty
+    basis: page
+    method: Brand-wide returns and warranty policy
+    fields:
+    - warranty
+  units:
+    weight:
+      metric:
+        g: 500
+        from: maker
+      imperial:
+        lb: 1.1
+        from: converted
+    dims:
+      metric:
+        cm:
+        - 19.5
+        - 38
+        - 9
+        from: maker
+      imperial:
+        in:
+        - 7.7
+        - 15.0
+        - 3.5
+        from: converted
+  warranty: 1-year damage warranty
+  opening: Top zip
+  card:
+    opens:
+      value: top
+      words: Top zip
+      basis: ours
+      decided: '2026-12-21'
+      looked_at:
+      - niid-neo-n2
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: YKK zips
+      basis: page
+      source: niid-neo-n2
+      read: '2026-12-21'
+      quote: YKK zippers
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 1
+        kind: external
+      basis: page
+      source: niid-neo-n2
+      read: '2026-12-21'
+      quote: fitting a 750ml water bottle
+    hidden_pocket:
+      value: true
+      basis: page
+      source: niid-neo-n2
+      read: '2026-12-21'
+      quote: Hidden AirTag Pocket
+    luggage_pass_through: null
+claims: []

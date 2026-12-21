@@ -3526,3 +3526,107 @@ challenge-ecopak-materials:
   publisher: Challenge Sailcloth
   archived: null
   last_ok: '2026-12-21'
+nomads-nation-alpaka-flight-tote:
+  url: https://nomadsnation.com/alpaka-flight-tote-review/
+  kind: review
+  publisher: Nomads Nation
+  archived: null
+  last_ok: '2026-12-21'
+pack-hacker-alpaka-flight-sling:
+  url: https://www.packhacker.com/travel-gear/alpaka/flight-sling/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-21'
+nomads-nation-alpaka-flight-sling:
+  url: https://nomadsnation.com/alpaka-flight-sling-review/
+  kind: review
+  publisher: Nomads Nation
+  archived: null
+  last_ok: '2026-12-21'
+alpaka-flight-tote-m:
+  url: https://alpakagear.com/products/flight-tote-m
+  kind: maker-page
+  publisher: ALPAKA
+  archived: null
+  last_ok: '2026-12-21'
+alpaka-flight-tote-l:
+  url: https://alpakagear.com/products/flight-tote-l
+  kind: maker-page
+  publisher: ALPAKA
+  archived: null
+  last_ok: '2026-12-21'
+alpaka-flight-sling-1l:
+  url: https://alpakagear.com/products/flight-sling-1l
+  kind: maker-page
+  publisher: ALPAKA
+  archived: null
+  last_ok: '2026-12-21'
+alpaka-flight-sling-1l-ultradyne:
+  url: https://alpakagear.com/products/flight-sling-1l-ultradyne
+  kind: maker-page
+  publisher: ALPAKA
+  archived: null
+  last_ok: '2026-12-21'
+alpaka-flight-sling-1l-spanish-teal:
+  url: https://alpakagear.com/products/flight-sling-1l-spanish-teal
+  kind: maker-page
+  publisher: ALPAKA
+  archived: null
+  last_ok: '2026-12-21'
+alpaka-flight-sling-2l:
+  url: https://alpakagear.com/products/flight-sling-2l
+  kind: maker-page
+  publisher: ALPAKA
+  archived: null
+  last_ok: '2026-12-21'
+alpaka-flight-sling-2l-ultradyne:
+  url: https://alpakagear.com/products/flight-sling-2l-ultradyne
+  kind: maker-page
+  publisher: ALPAKA
+  archived: null
+  last_ok: '2026-12-21'
+alpaka-flight-sling-2l-spanish-teal:
+  url: https://alpakagear.com/products/flight-sling-2l-spanish-teal
+  kind: maker-page
+  publisher: ALPAKA
+  archived: null
+  last_ok: '2026-12-21'
+niid-neo-kickstarter:
+  url: https://www.kickstarter.com/projects/485414743/neo-n2-and-n1l-evolve-your-everyday-carry
+  kind: maker-page
+  publisher: NIID
+  archived: null
+  last_ok: '2026-12-21'
+niid-warranty:
+  url: https://niid.com/pages/return-exchange-policy
+  kind: maker-page
+  publisher: NIID
+  archived: null
+  last_ok: '2026-12-21'
+niid-neo-n1l:
+  url: https://niid.com/products/niid-neo-nomad-sling-bag-n1l
+  kind: maker-page
+  publisher: NIID
+  archived: null
+  last_ok: '2026-12-21'
+niid-neo-n2:
+  url: https://niid.com/products/niid-neo-nomad-9l-sling-bag-n2
+  kind: maker-page
+  publisher: NIID
+  archived: null
+  last_ok: '2026-12-21'
+bag-and-wallet-alpaka-flight-tote:
+  url: https://www.bagandwallet.ru/blogs/blog/obzor-sumki-alpaka-flight-tote-medium-i-large
+  kind: review
+  publisher: Bag & Wallet
+  archived: null
+  last_ok: '2026-12-21'
+  published: '2025-12-16'
+makuake-magazine-niid-neo-n2:
+  url: https://magazine.makuake.com/articles/niid_neo_nomad2
+  kind: review
+  publisher: Makuake Magazine
+  archived: null
+  last_ok: '2026-12-21'
+  published: '2026-03-31'
