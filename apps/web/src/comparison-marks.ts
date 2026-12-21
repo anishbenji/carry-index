@@ -1,4 +1,3 @@
-import type { PublicBuild } from "@cj/schema";
 import { formatGrams, NNBSP } from "./format.ts";
 import { formatImperial } from "./scripts/units.ts";
 
@@ -11,20 +10,15 @@ export const WEIGHT_UNVERIFIED = 4;
 
 type Weight = readonly [grams: number, pounds: number, imperial: string, flags?: number];
 type Weights = readonly [Weight, ...Weight[]];
-type Price = readonly [
-  amount: number,
-  currency: string,
-  unverified?: boolean,
-  rate?: NonNullable<PublicBuild["listPrice"]>["rate"],
-];
+type Price = readonly [dollars: number, unverified?: boolean];
 
 export type ComparisonRow = readonly [weights: Weights, rate: Range, prices: readonly Price[]];
 
-/** The numeric figures and currencies needed to rerank a row in the browser. */
+/** The numeric figures needed to rerank a row in the browser. */
 export type ComparisonInputs = readonly [
   weights: readonly (readonly [grams: number, pounds?: number, ...unknown[]])[],
   rate: readonly number[],
-  prices: readonly (readonly [amount: number, currency?: string | number, ...unknown[]])[],
+  prices: readonly (readonly [dollars: number, ...unknown[]])[],
 ];
 
 export interface Figure {
@@ -53,9 +47,6 @@ export function comparisonExtrema(rows: readonly ComparisonInputs[]) {
   const poundsAtWeight = new Map<number, number | undefined>();
   const tied = new Set<number>();
   const prices = rows.flatMap(([, , prices]) => prices);
-  const currencies = new Set(prices.map(([, currency]) => currency));
-  const mixed = currencies.size > 1;
-  const ranked = mixed ? prices.filter(([, currency]) => currency === undefined || currency === "USD") : prices;
   const weights = rows.flatMap(([weights]) => weights);
   const weight = rangeOf(weights.map(([grams]) => grams));
   // A single shared gram weight still needs the note when printed pounds differ, even without marks.
@@ -68,8 +59,7 @@ export function comparisonExtrema(rows: readonly ComparisonInputs[]) {
   return {
     weight,
     rate: rangeOf(rows.flatMap(([, rate]) => rate)),
-    mixed,
-    price: ranked.length > (mixed ? 1 : 0) ? rangeOf(ranked.map(([price]) => price)) : undefined,
+    price: prices.length > 0 ? rangeOf(prices.map(([dollars]) => dollars)) : undefined,
     tied,
   };
 }
@@ -132,18 +122,13 @@ export function rateFigures([low, high]: Range, global: Range) {
   };
 }
 
-export function priceFigures(
-  prices: readonly Price[],
-  global: Range | undefined,
-  mixed: boolean,
-  format: (price: NonNullable<PublicBuild["listPrice"]>) => string,
-) {
+export function priceFigures(prices: readonly Price[], global: Range | undefined, format: (dollars: number) => string) {
   return prices.map(
-    ([amount, currency, unverified, rate]): Figure => ({
-      text: format({ amount, currency, rate }),
-      values: [amount],
-      marks: marksFor([amount], mixed && currency !== "USD" ? undefined : global),
-      unverified: unverified ?? false,
+    ([dollars, unverified = false]): Figure => ({
+      text: format(dollars),
+      values: [dollars],
+      marks: marksFor([dollars], global),
+      unverified,
     }),
   );
 }

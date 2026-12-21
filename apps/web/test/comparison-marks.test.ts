@@ -2,11 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { ComparisonRow } from "../src/comparison-marks.ts";
 import { comparisonExtrema, marksFor, weightFigures } from "../src/comparison-marks.ts";
 
-const row = (weight = 600, currency = "USD"): ComparisonRow => [
-  [[weight, 1.32, "1.32 lb"]],
-  [30, 30],
-  [[200, currency]],
-];
+const row = (weight = 600): ComparisonRow => [[[weight, 1.32, "1.32 lb"]], [30, 30], [[200]]];
 
 describe("comparison marks among visible rows", () => {
   it("marks every tied end and leaves a column with one value or no values unmarked", () => {
@@ -16,7 +12,6 @@ describe("comparison marks among visible rows", () => {
     expect(marksFor([30], extrema.rate)).toEqual([]);
     expect(marksFor([200], comparisonExtrema([row()]).price)).toEqual([]);
     expect(marksFor([200], comparisonExtrema([]).price)).toEqual([]);
-    expect(comparisonExtrema([row(), row(800, "CAD")]).price).toBeUndefined();
   });
 
   it("explains different pounds when every visible bag has the same weight, without marking a winner", () => {
@@ -35,10 +30,7 @@ describe("comparison marks among visible rows", () => {
           [700, 1.1, "1.10 lb"],
         ],
         [31, 32],
-        [
-          [200, "USD"],
-          [240, "USD"],
-        ],
+        [[200], [240]],
       ],
     ];
     const extrema = comparisonExtrema(rows);
