@@ -724,9 +724,12 @@ which the notes' tables need, when it first moved; an attribute or id named only
 which have no `#packs`). Against a larger sheet a selector counts only if it names a class: an id alone there names that sheet's own
 section (the listing's `#map` chart), which a smaller sheet's page may reuse as an anchor (the fabric hub's `{#map}`
 heading). The notes rules stripped from the bag and listing sheets count with an id alone too, so a `#map` rule
-misplaced in the notes block fails the listing's build. The CSS budget applies to each
-sheet; the listing sheet holds every rule. (ADR-0018 amendment, "Changed 2026-11-28".) The build also writes each
-sheet as pages get it to `dist/client.sheets/` (`listing.css`, `bag.css` with the longest drawing and photo rules a bag page has, `notes.css`, `home.css` and `shared.css`, the hub,
+misplaced in the notes block fails the listing's build. `/backpacks/uhmwpe`, like `/slings`, takes a sheet of its own
+while it lists its bags in full and `/backpacks` does not share its sheet: each listed bag costs its sheet a rule, and
+the listing sheet, which is measured with the notes' rules, would pass the limit with 19 bags. Other pages are checked
+against that sheet too, and that page against the listing sheet. The CSS budget applies to each
+sheet; the listing sheet holds every rule but those only such a list's own sheet needs. (ADR-0018 amendment, "Changed 2026-11-28".) The build also writes each
+sheet as pages get it to `dist/client.sheets/` (`listing.css`, `bag.css` with the longest drawing and photo rules a bag page has, `notes.css`, `home.css`, a list's own sheet such as `slings.css` or `uhmwpe.css`, and `shared.css`, the hub,
 about, sources and 404 pages' sheet), beside the site and never served, where `bun run size` measures each against the
 10 kB whole-site CSS budget, gzip and Brotli, and again at Cloudflare's edge levels.
 

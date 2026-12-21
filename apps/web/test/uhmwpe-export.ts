@@ -1,0 +1,26 @@
+// The real export with exactly UHMWPE_TOTAL backpacks in UHMWPE, so their drawings, shapes and versions are real ones.
+import { spawnSync } from "node:child_process";
+import { readFileSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import type { PublicCatalogue } from "@cj/schema";
+import { isBackpack, uhmwpeBackpacks } from "../build/later-cards.ts";
+
+const root = fileURLToPath(new URL("../../../", import.meta.url));
+const args = process.argv.slice(2);
+const exported = spawnSync("bun", [`${root}packages/pipeline/src/cli/export.ts`, ...args], {
+  stdio: ["ignore", "ignore", "inherit"],
+});
+if (exported.status !== 0) process.exit(1);
+const [out = ""] = args;
+const catalogue = JSON.parse(readFileSync(out, "utf8")) as PublicCatalogue;
+const total = Number(process.env.UHMWPE_TOTAL);
+const listed = uhmwpeBackpacks(catalogue.models).map(({ slug }) => slug);
+const others = catalogue.models.filter((model) => isBackpack(model) && !listed.includes(model.slug));
+const wanted = [...listed, ...others.map(({ slug }) => slug)].slice(0, total);
+if (wanted.length < total) throw new Error(`the catalogue has only ${wanted.length} backpacks`);
+for (const model of catalogue.models.filter(isBackpack)) {
+  const kept = wanted.includes(model.slug);
+  if (kept === listed.includes(model.slug)) continue;
+  for (const build of model.builds) if (kept || build.fabric === "uhmwpe") build.fabric = kept ? "uhmwpe" : "nylon";
+}
+writeFileSync(out, JSON.stringify(catalogue));

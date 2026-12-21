@@ -11,6 +11,7 @@ import { chartLayout, chartRules, chartSlotCss } from "../src/chart.ts";
 import { shortAddressRules, TYPE_SECTIONS } from "../src/directory.ts";
 import { DRAWING_BANDS, DRAWING_OVERRIDES, drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
 import type { renderBody } from "../src/render.tsx";
+import { UHMWPE_FILE } from "../src/routes.ts";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
 import { listingGeometryCss } from "./drawings.ts";
 import { fitAssets } from "./fit.ts";
@@ -533,11 +534,16 @@ export function staticSite(options: StaticSiteOptions): Plugin {
             chartCss,
             builds,
           );
-        // Each listed bag costs the sheet a rule, so only share while /backpacks fits and adds no bags.
-        listingCss = sheet(
+        const shared = sheet(
           listingSheetBags(catalogue),
           chartRules(ownSheet ? (largeUhmwpe ? [] : onUhmwpe) : onBackpacks, [[ownSheet ? [] : onUhmwpe, ".uc"]]),
         );
+        // Each listed bag costs its sheet a rule. While only /backpacks/uhmwpe needs these bags' rules it takes them in a
+        // sheet of its own, so the shared one, which also holds the notes' rules, does not grow with the list.
+        if (ownSheet && !largeUhmwpe && pages.some(({ file }) => file === UHMWPE_FILE)) {
+          combinedCss.set(UHMWPE_FILE, shared);
+          listingCss = sheet([], chartRules([], []));
+        } else listingCss = shared;
         if (ownSheet)
           largeListCss = sheet(
             onBackpacks,

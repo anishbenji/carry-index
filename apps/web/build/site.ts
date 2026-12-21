@@ -1,3 +1,4 @@
+import { basename } from "node:path";
 import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 import type { PublicCatalogue } from "@cj/schema";
 import { bagStylesheet, hasScopedSources, maxBuilds } from "../src/build-switch.ts";
@@ -356,6 +357,7 @@ export const SERVED_SHEET_NAMES = [
   "home",
   ...SHEETS,
   "large-list",
+  "uhmwpe",
   ...TYPE_GROUPS.map((group) => TYPE_SECTIONS[group.types[0]].id),
 ] as const;
 
@@ -857,7 +859,16 @@ export function assembleSite(options: {
       ],
     ]),
   );
-  for (const [file, css] of combined) served.set(file.slice(0, -5), css);
+  // The UHMWPE list's own sheet holds its bags' rules, which no sheet above does, so check against it as well.
+  const uhmwpeCss = combined.get(UHMWPE_FILE);
+  const lacksUhmwpe = (css: string) =>
+    uhmwpeCss === undefined
+      ? []
+      : largerOnlySelectors(css, uhmwpeCss)
+          .filter((entry) => entry.classes.length > 0)
+          .map((entry) => ({ ...entry, larger: "uhmwpe" }));
+  for (const name of ladder) lacks.get(name)?.push(...lacksUhmwpe(whole[name] as string));
+  for (const [file, css] of combined) served.set(basename(file, ".html"), css);
   if (hasHome) served.set("home", homeCss);
   if (largeListCss !== undefined) served.set("large-list", largeListCss);
   // Shared documents take only the optional note rules matched by their rendered markup.
@@ -1023,13 +1034,22 @@ export function assembleSite(options: {
     const pageIds = idsUsed(body);
     const candidates =
       spec.page.kind === "home" && options.homeCss !== undefined
-        ? ladder.slice(1).flatMap((larger) =>
-            largerOnlySelectors(homeCss, whole[larger] as string)
-              .filter((entry) => entry.classes.length > 0)
-              .map((entry) => ({ ...entry, larger })),
-          )
+        ? [
+            ...ladder.slice(1).flatMap((larger) =>
+              largerOnlySelectors(homeCss, whole[larger] as string)
+                .filter((entry) => entry.classes.length > 0)
+                .map((entry) => ({ ...entry, larger })),
+            ),
+            ...lacksUhmwpe(homeCss),
+          ]
         : [
-            ...(lacks.get(sheet) ?? []),
+            // A list with a sheet of its own has its own bags' rules in place of these.
+            ...(lacks.get(sheet) ?? []).filter(
+              ({ larger }) => larger !== "uhmwpe" || !(ownSheet || combined.has(spec.file)),
+            ),
+            ...(spec.file === UHMWPE_FILE && combined.has(spec.file)
+              ? largerOnlySelectors(css, whole.listing as string).map((entry) => ({ ...entry, larger: "listing" }))
+              : []),
             ...(sheet === "shared"
               ? largerOnlySelectors(css, needsNoteExtras(body) ? notes : lite)
                   // The selector matcher ignores element types and combinators, so check these rules' exact shapes.
