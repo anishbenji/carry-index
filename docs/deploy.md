@@ -504,6 +504,11 @@ there on the score without its blocking-time part, and the full score is printed
 ([one-run score amendment](adr/amendments/0017-one-run-score.md)). `--one-run` is taken alone, with
 at most `--shard`. The live check keeps three runs and both budgets.
 
+Both checks refuse a response whose headers are not the ones the built `_headers` sends. In the live check only, a file
+that is not a page may carry a Content-Security-Policy whose inline style and script hashes (`'sha256-…'`) are another
+release's: Cloudflare can answer with an unchanged file's older headers just after a deploy, and a browser applies the
+page's own policy, never its files'. Any other difference in that policy, and any difference on a page, still fails.
+
 The live job prints one diagnostic line per measured navigation, in collection order for each page. It includes
 the unrounded `server-response-time` reading, the request start and deploy confirmation times in UTC, negotiated
 protocol, connection reuse, connect and TLS durations, and the wait from send completion to response headers.

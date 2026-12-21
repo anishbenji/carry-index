@@ -28,6 +28,7 @@ import {
   normalizeHeaders,
   parseSiteSnapshot,
   WARN_REASON_LABELS,
+  withoutInlineHashes,
 } from "./site-fingerprint.ts";
 
 /**
@@ -1588,6 +1589,10 @@ export function receivedBodyFailure(runs: readonly RunMetrics[]): string {
  * checked. The local server (`wrangler dev`) applies `_headers` as the edge does, `Strict-Transport-Security`
  * included over http, so both modes check every one.
  *
+ * With `live`, a file that is not a document may carry a policy whose inline `'sha256-…'` sources differ. Those hash the
+ * pages' styles and scripts, so a release can change them on a file whose bytes it leaves alone, and Cloudflare has
+ * answered with the older ones just after a deploy. A browser applies the page's own policy, not its files'.
+ *
  * Chromium may reach only `origin` (`chromeFlags`); a response from any other http(s) origin in a run's requests,
  * bodies or documents shows those rules did not hold, and fails. Runs in both modes: locally `siteDir` is the folder
  * the sealed build was copied from. A photo in `photos` is held to its listed hash and size cap in place of a built
@@ -1598,6 +1603,7 @@ export function receivedBodyProblems(
   origin: string,
   runs: readonly RunMetrics[],
   photos: readonly Photo[] = [],
+  live = false,
 ): string[] {
   const found = new Set<string>();
   const bare = (url: string): string => url.replace(/#.*$/, "");
@@ -1639,6 +1645,7 @@ export function receivedBodyProblems(
       found.add(`lighthouse: a run's SEO score read a robots.txt that is not the built file ${robots.file}`);
     }
     // A document response is in the run's bodies too; the two lists' lines for it are the same, so it counts once.
+    const pages = new Set(run.documents.map((document) => bare(document.url)));
     for (const response of [...run.documents, ...run.bodies]) {
       const site = sitePath(response.url, origin, builtSha256(siteDir));
       // A refused URL is reported below.
@@ -1651,7 +1658,11 @@ export function receivedBodyProblems(
         const sent = headerValues(responseHeaders, response.url, name);
         if (sent.join(", ") === "") continue;
         const values = response.headers[name] ?? [];
-        if (values.map(withoutOws).join(", ") !== sent.join(", ")) {
+        const compared =
+          live && name === "content-security-policy" && !pages.has(bare(response.url))
+            ? withoutInlineHashes
+            : (value: string): string => value;
+        if (compared(values.map(withoutOws).join(", ")) !== compared(sent.join(", "))) {
           found.add(
             `lighthouse: a run received ${where} ${headerMismatch(headerName(name), values, sent, responseHeaders === PHOTO_HEADERS ? "the photo Worker" : undefined)}, so the result is not this build's`,
           );

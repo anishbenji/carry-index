@@ -2580,6 +2580,39 @@ describe("receivedBodyProblems", () => {
     );
   });
 
+  it("lets a live file, never a page, carry this build's policy with another release's inline hashes", () => {
+    const dir = built();
+    const live = "https://example.com";
+    const policy = (styles: string, more = ""): string =>
+      `default-src 'none'; script-src 'self' 'sha256-${"A".repeat(43)}='; style-src ${styles}; img-src 'self'${more}`;
+    const ours = `'sha256-${"B".repeat(43)}=' 'sha256-${"C".repeat(43)}='`;
+    const older = `'sha256-${"D".repeat(43)}='`;
+    writeFileSync(join(dir, "_headers"), `/*\n  Content-Security-Policy: ${policy(ours)}\n`);
+    const problems = (path: string, sent: string[], isLive = true): string[] => {
+      const run = bagRun(dir);
+      run.documents = [];
+      run.bodies = [
+        { url: `${live}${path}`, sha256: hash(fileBody(dir, path)), headers: { "content-security-policy": sent } },
+      ];
+      if (path === bag)
+        run.documents = [{ url: `${live}${path}`, headers: { "content-security-policy": [policy(ours)] } }];
+      return receivedBodyProblems(dir, live, [run], [], isLive).filter((line) => /Security-Policy/.test(line));
+    };
+    const other = (path: string): string[] => [
+      `lighthouse: a run received ${live}${path} with a Content-Security-Policy value other than the built _headers sends, so the result is not this build's`,
+    ];
+    for (const file of [DRAWING, CONTROLS]) {
+      expect(problems(file, [policy(older)])).toEqual([]);
+      expect(problems(file, [policy(older)], false)).toEqual(other(file));
+      expect(problems(file, [policy(`${older} 'unsafe-inline'`)])).toEqual(other(file));
+      expect(problems(file, [policy(older, " https://example.org")])).toEqual(other(file));
+      expect(problems(file, [])).toEqual([
+        `lighthouse: a run received ${live}${file} without the Content-Security-Policy header the built _headers sends, so the result is not this build's`,
+      ]);
+    }
+    expect(problems(bag, [policy(older)])).toEqual(other(bag));
+  });
+
   it("never copies a live header's value into a diagnostic: the edge's answer may carry a credential", () => {
     const dir = built();
     writeFileSync(join(dir, "_headers"), `${SECURITY_HEADERS}/bags/*\n  X-Robots-Tag: noarchive\n`);
