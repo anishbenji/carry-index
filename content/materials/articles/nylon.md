@@ -81,7 +81,7 @@ ULA sells most of its packs in both fabrics. A commenter on ULA's post gives the
 
 ## Makers' own nylons {#house}
 
-- **EVERGOODS:** an 840D nylon 6 in a balanced ballistic weave with a PU back, for CIVIC shells, duffels and slings; a 420D high-tenacity nylon 6,6 for travel and mountain shells and CIVIC linings; and a 210D nylon 6,6 for cubes and linings [^46]. In 2019 Carryology reported that EVERGOODS uses INVISTA's nylon 6,6 without the CORDURA label [^9].
+- **EVERGOODS:** an 840D nylon 6 in a balanced ballistic weave with a PU back, for CIVIC shells, duffels and slings; a 420D high-tenacity nylon 6,6 for travel and mountain shells and CIVIC linings; and a 210D nylon 6,6 for cubes, linings and the shell of the nylon Mountain Panel Loader 22L [^46][^61]. In 2019 Carryology reported that EVERGOODS uses INVISTA's nylon 6,6 without the CORDURA label [^9].
 - **ALPAKA Axoflux:** a recycled, PFAS-free fabric family. The 400D and 210D versions are ripstop nylon. The 300D is polyester. On 23 Oct 2026, ALPAKA's pages didn't say which the 600D was [^47][^48][^49][^50].
 - **GORUCK GR1 USA:** 1000D CORDURA [^51].
 

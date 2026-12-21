@@ -55,6 +55,13 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "fyro-citta-sling-3l": "fyro-citta-sling-3l",
   "aer-sling-bag-3": "aer-sling-bag-3",
   "moment-everything-sling-4l": "moment-everything-sling-4l",
+  "evergoods-civic-half-zip-22l": "chz22",
+  "evergoods-civic-half-zip-26l": "chz26",
+  "evergoods-civic-travel-bag-20l": "ctb20",
+  "evergoods-civic-travel-bag-35l": "ctb35",
+  "evergoods-civic-panel-loader-16l": "cpl16",
+  "evergoods-civic-panel-loader-24l": "cpl24",
+  "evergoods-mountain-panel-loader-22l": "mpl22",
 };
 
 /** Required unless BODY_CENTRES explicitly declares side: null. */
@@ -365,6 +372,41 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     side: [46.5, 627, [0, 0, 482, 668]],
     back: [21.5, 577.5, [0, 0, 1152, 620]],
   },
+  chz22: {
+    front: [70, 2430, [0, 0, 1551, 2500]],
+    side: [32.5, 2451.5, [0, 0, 1844, 2500]],
+    back: [77.5, 2293.5, [0, 0, 1442, 2500]],
+  },
+  chz26: {
+    front: [70, 2430, [0, 0, 1563, 2500]],
+    side: [32.5, 2456.5, [0, 0, 2009, 2500]],
+    back: [77.5, 2206.5, [0, 0, 1942, 2500]],
+  },
+  ctb20: {
+    front: [67, 2311, [0, 0, 1690, 2500]],
+    side: [46, 2418, [0, 0, 2104, 2500]],
+    back: [69.5, 2248, [0, 0, 1641, 2500]],
+  },
+  ctb35: {
+    front: [120, 2419.5, [0, 0, 1609, 2500]],
+    side: [42.5, 2471, [0, 0, 1961, 2500]],
+    back: [66, 2364, [0, 0, 2168, 2500]],
+  },
+  cpl16: {
+    front: [43.5, 2317, [0, 0, 1786, 2500]],
+    side: [31.5, 2277, [0, 0, 1825, 2500]],
+    back: [41, 2369.5, [0, 0, 1803, 2500]],
+  },
+  cpl24: {
+    front: [43.5, 2459, [0, 0, 2013, 2500]],
+    side: [25.5, 2433, [0, 0, 1858, 2500]],
+    back: [23, 2319.5, [0, 0, 1638, 2500]],
+  },
+  mpl22: {
+    front: [8, 2372, [0, 0, 1478, 2500]],
+    side: [9, 2461, [0, 0, 1921, 2500]],
+    back: [7.5, 2335.5, [0, 0, 1396, 2500]],
+  },
 };
 
 /** Where a view's width or depth line is centred: `[centre, width]`, the body's middle and the viewBox's width it was
@@ -430,6 +472,13 @@ export const BODY_CENTRES: Readonly<
   "fyro-citta-sling-3l": { front: [535, 1091], side: [135.5, 334], back: [745, 1361] },
   "aer-sling-bag-3": { front: [202, 383], side: [144.5, 426], back: [197.5, 418] },
   "moment-everything-sling-4l": { front: [654, 1438], side: [203.5, 482], back: [565, 1152] },
+  chz22: { front: [743.5, 1551], side: [1164, 1844], back: [697, 1442] },
+  chz26: { front: [770.5, 1563], side: [1369, 2009], back: [1199.5, 1942] },
+  ctb20: { front: [844.5, 1690], side: [1310, 2104], back: [789, 1641] },
+  ctb35: { front: [800.5, 1609], side: [1218, 1961], back: [1239, 2168] },
+  cpl16: { front: [893, 1786], side: [1157, 1825], back: [888, 1803] },
+  cpl24: { front: [900, 2013], side: [1162, 1858], back: [763, 1638] },
+  mpl22: { front: [738, 1478], side: [1216, 1921], back: [698, 1396] },
 };
 
 /**
@@ -506,6 +555,13 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   "fyro-citta-sling-3l": ["front", "back"], // 1.1 % and 9.6 %.
   "aer-sling-bag-3": ["front", "back"], // 2.0 % and 2.7 %.
   "moment-everything-sling-4l": ["front", "back"], // 7.0 % and 3.1 %.
+  chz22: ["front", "back"], // +2.50% and +9.16%.
+  chz26: ["front", "back"], // +2.71% and +13.86%.
+  ctb20: ["front", "back"], // +5.70% and +8.88%.
+  ctb35: ["front", "back"], // +5.61% and +5.68%.
+  cpl16: ["front", "back"], // -1.23% and -3.56%.
+  cpl24: ["back"], // +4.83%.
+  mpl22: ["front", "back"], // +3.72% and +5.33%.
 };
 
 /** A listing fit: the share of its band's scale its views are drawn at, and its ¾'s height over theirs. */
