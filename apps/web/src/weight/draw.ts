@@ -133,7 +133,8 @@ export async function draw(
         {
           class: "ray",
           d: `M${X(0)} ${Y(0)}L${x} ${y}`,
-          stroke: ink ?? "currentColor",
+          color: ink ?? "currentColor",
+          stroke: "currentColor",
           "stroke-dasharray": "5 5",
           opacity: ".55",
         },

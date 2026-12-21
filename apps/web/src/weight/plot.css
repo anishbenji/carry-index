@@ -19,6 +19,8 @@
   display: none;
 }
 #vplot .ray {
+  stroke: currentColor;
+  opacity: 0.55;
   transform: none;
   transition: none;
   fill: none;

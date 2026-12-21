@@ -23,19 +23,15 @@ export interface ScreenDot {
   y: number;
   r: number;
   fabricIdx: number;
-  isMain: boolean;
-  litres: number;
-  grams: number;
 }
 
 export interface ScreenBag {
   bag: BagRecord;
   active: boolean; // matches current filter
   visible: boolean; // intersects current viewport
-  /** Screen x after deterministic micro-lane separation (same-volume overlaps only). */
+  /** Position after separating ranges at the same volume. */
   x: number;
-  /** True screen x without lane offset. */
-  rawX: number;
+
   yTop: number; // heaviest build (smallest screen y)
   yBot: number; // lightest build (largest screen y)
   hasRange: boolean;
@@ -101,7 +97,6 @@ export function layoutScreenBags(
       active,
       visible: false,
       x: rawX,
-      rawX,
       yTop,
       yBot,
       hasRange: b.maxG > b.minG && b.minL === b.maxL,
@@ -158,9 +153,6 @@ export function layoutScreenBags(
         y: dy,
         r: j === 0 ? (compact ? 4.9 : MAIN_R) : SUB_R,
         fabricIdx: pt.fabricIdx,
-        isMain: j === 0,
-        litres: pt.litres,
-        grams: pt.grams,
       });
     }
     sb.dots = dots;
@@ -533,6 +525,7 @@ export async function placeLabels(
     return false;
   };
 
+  // Leave room for the 3.5 px text halo, half the pointer stroke and coordinate rounding.
   const blocked = (box: Box, leader: PlacedLabel["leader"]): boolean => {
     const bs0 = stripOf(box.y - 2);
     const bs1 = stripOf(box.y + box.h + 2);
@@ -543,7 +536,7 @@ export async function placeLabels(
         }
       }
       for (const l of leaderStrips[s] ?? []) {
-        if (segHitsBox(l.x1, l.y1, l.x2, l.y2, box, 2)) {
+        if (segHitsBox(l.x1, l.y1, l.x2, l.y2, box, 3.5)) {
           return true;
         }
       }
@@ -554,7 +547,7 @@ export async function placeLabels(
       const ls1 = stripOf(Math.max(leader.y1, leader.y2) + 4);
       for (let s = ls0; s <= ls1; s++) {
         for (const other of labelStrips[s] ?? []) {
-          if (segHitsBox(leader.x1, leader.y1, leader.x2, leader.y2, other, 2)) {
+          if (segHitsBox(leader.x1, leader.y1, leader.x2, leader.y2, other, 3.5)) {
             return true;
           }
         }
@@ -571,7 +564,9 @@ export async function placeLabels(
 
   // Candidate generator for a single bag
   const plotMidX = (pLeft + pRight) / 2;
-  const radii = [15, 23, 34, 51, 73, 87, 100, 125, 158, 180].filter((r) => r <= maxReach);
+  // Shorter phone pointers need more choices near the mark than at the edge.
+  const radii =
+    maxReach === 100 ? [15, 20, 25, 30, 35, 43, 51, 62, 73, 87, 100] : Array.from({ length: 28 }, (_, i) => 15 + i * 6);
   const lineH = Math.ceil(fontSize * 1.18);
   // Angles in radians: horizontal first, then shallow diagonals, then steeper, then vertical
   const baseAnglesRight = [0, -0.24, 0.24, -0.52, 0.52, -0.85, 0.85, -1.25, 1.25, -Math.PI / 2, Math.PI / 2];
@@ -635,16 +630,10 @@ export async function placeLabels(
 
     // Target edge on label box
     const tx = align === "left" ? bx - 2 : align === "right" ? bx + w + 2 : cx;
-    const ty = align === "center" ? (dy < 0 ? by + totalH : by) : cy;
-    const vx = tx - a.x;
-    const vy = ty - a.y;
-    const dist = Math.hypot(vx, vy);
-    const startOff = 0;
-    if (dist <= 6) {
+    const ty = align === "center" ? (dy < 0 ? by + totalH + 2 : by - 2) : cy;
+    if (Math.hypot(tx - a.x, ty - a.y) <= 6) {
       return { box, lx, ly, lines, lineHeight: lineH, align, leader: null };
     }
-    const ux = vx / dist;
-    const uy = vy / dist;
     return {
       box,
       lx,
@@ -653,8 +642,8 @@ export async function placeLabels(
       lineHeight: lineH,
       align,
       leader: {
-        x1: a.x + ux * startOff,
-        y1: a.y + uy * startOff,
+        x1: a.x,
+        y1: a.y,
         x2: tx,
         y2: ty,
         onBar: a.onBar,
@@ -664,7 +653,7 @@ export async function placeLabels(
     };
   }
 
-  // Rule B: Ensure a label box never sits closer to another bag's mark than to its own anchor (when adjacent/short)
+  // An adjacent name must read as belonging to its own mark.
   const boxCloserToOther = (owner: number, a: Anchor, box: Box, hasLeader: boolean): boolean => {
     const distBoxPt = (px: number, py: number) =>
       Math.hypot(Math.max(box.x - px, px - (box.x + box.w), 0), Math.max(box.y - py, py - (box.y + box.h), 0));
@@ -705,8 +694,7 @@ export async function placeLabels(
           if (!boxHitsStatic(cand.box) && !boxCloserToOther(owner, a, cand.box, false) && !blocked(cand.box, null))
             return cand;
         }
-      // Tier 1 & 2: Radial leaders expanding outward across anchors (shortest radius first!)
-      // Rule A: Strict outward half-plane when a lane neighbour sits close (`forceDirX`), never jumping across it!
+      // Start with short pointers and keep them on the open side of a crowded range.
       for (const r of radii) {
         const anchorLimit = r > 120 ? Math.min(4, anchors.length) : anchors.length;
         for (let ai = 0; ai < anchorLimit; ai++) {
@@ -733,10 +721,8 @@ export async function placeLabels(
               for (const forceAlign of aligns) {
                 const cand = buildCandidate(a, lines, w, dx, dy, false, forceAlign);
                 if (!cand.leader || boxHitsStatic(cand.box) || boxCloserToOther(owner, a, cand.box, true)) continue;
-                if (
-                  cand.leader &&
-                  leaderHitsStatic(owner, cand.leader.x1, cand.leader.y1, cand.leader.x2, cand.leader.y2)
-                ) {
+                const { x1, y1, x2, y2 } = cand.leader;
+                if (segHitsBox(x1, y1, x2, y2, cand.box, 1) || leaderHitsStatic(owner, x1, y1, x2, y2)) {
                   continue;
                 }
                 if (!blocked(cand.box, cand.leader)) return cand;
@@ -750,7 +736,7 @@ export async function placeLabels(
     return null;
   }
 
-  // Order bags: most crowded & fewest anchors first (trapped bags claim scarce escape corridors before open-space bags)
+  // On wide plots prioritise the busiest columns. On phones the outer names fit more often.
   const ordered = [...activeBags].sort((a, b) => {
     const ca = crowdCount.get(a.bag.idx) ?? 0;
     const cb = crowdCount.get(b.bag.idx) ?? 0;
