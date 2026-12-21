@@ -2,7 +2,10 @@ model:
   id: alpaka-flight-satchel
   brand: alpaka
   label: Flight Satchel
-  category: satchel
+  category: crossbody
+  category_reason: Its top zip and shoulder strap define a commuter crossbody without a fold-over flap.
+  sub_styles:
+  - commuter-crossbody
   carry_modes:
   - shoulder
   use:
