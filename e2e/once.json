@@ -2318,24 +2318,31 @@
   },
   {
     "file": "drawings-scale.spec.ts",
-    "title": "at 320 px a bag page's drawing paints its box to the bottom, a view narrowed by its column included",
+    "title": "at 320 px a bag page's drawing paints its box to the bottom",
     "tag": "phone-light",
     "reason": "Sets a 320 px phone width explicitly; dark changes colour only.",
-    "proof": "Expected: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light (Matador EDX 3/4 foot 10.1 px above its box at 390)."
+    "proof": "Expected: drop the bag-page 3/4 height:auto rule in bag.css -> the 390 px test fails phone-light; this one makes the same check at its own width."
   },
   {
     "file": "drawings-scale.spec.ts",
-    "title": "at 380 px a bag page's drawing paints its box to the bottom, a view narrowed by its column included",
+    "title": "at 380 px a bag page's drawing paints its box to the bottom",
     "tag": "phone-light",
     "reason": "Sets a 380 px phone width explicitly; dark changes colour only.",
-    "proof": "Expected: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light (Matador EDX 3/4 foot 10.1 px above its box at 390)."
+    "proof": "Expected: drop the bag-page 3/4 height:auto rule in bag.css -> the 390 px test fails phone-light; this one makes the same check at its own width."
   },
   {
     "file": "drawings-scale.spec.ts",
-    "title": "at 390 px a bag page's drawing paints its box to the bottom, a view narrowed by its column included",
+    "title": "at 390 px a bag page's drawing paints its box to the bottom",
     "tag": "phone-light",
     "reason": "Sets a 390 px phone width explicitly; dark changes colour only.",
     "proof": "Expected: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light (Matador EDX 3/4 foot 10.1 px above its box at 390)."
+  },
+  {
+    "file": "drawings-scale.spec.ts",
+    "title": "at a phone width some bag page's column narrows a view, so the checks above cover one",
+    "tag": "phone-light",
+    "reason": "Sets 320, 380 and 390 px phone widths explicitly; dark changes colour only.",
+    "proof": "Expected: count no view as narrowed -> fails phone-light."
   },
   {
     "file": "bag-drawing-fit.spec.ts",
