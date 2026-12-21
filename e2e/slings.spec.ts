@@ -1,8 +1,9 @@
 import AxeBuilder from "@axe-core/playwright";
-import type { Locator } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { CARDS_IN_HTML } from "../apps/web/src/routes.ts";
 import { exportedModels } from "./drawing-catalogue.ts";
-import { watch } from "./ready.ts";
+import { cardPages, comparisonOf, watch } from "./ready.ts";
 
 const shared = "/slings?type=sling&style=sacoche&sort=weight-desc#type=crossbody";
 const normalized = "/slings?type=crossbody&style=sacoche&sort=weight-desc";
@@ -14,6 +15,8 @@ const sacoches = crossbodies.filter((m) => m.subStyles?.includes("sacoche"));
 const weights = (model: (typeof bags)[number]) => model.builds.map((b) => b.weightGrams);
 const allWeights = bags.flatMap(weights);
 const cardsVisible = ".cards .card:visible";
+// Past CARDS_IN_HTML bags the list is split into numbered pages, with its comparison on a page of its own.
+const numbered = bags.length > CARDS_IN_HTML;
 
 async function expectModels(items: Locator, models: typeof bags, attribute = "data-model") {
   expect(models.length).toBeGreaterThan(0);
@@ -24,6 +27,13 @@ async function expectModels(items: Locator, models: typeof bags, attribute = "da
       attribute,
     ),
   ).toEqual(models.map((m) => m.slug).sort((a, b) => a.localeCompare(b)));
+}
+
+/** The whole list, from its first page. */
+async function expectAll(page: Page) {
+  if (!numbered) return expectModels(page.locator(cardsVisible), bags);
+  await expect(page.locator(cardsVisible)).toHaveCount(CARDS_IN_HTML);
+  await expect(page.locator("[data-count]")).toContainText(`${bags.length} bags · Page 1 of `);
 }
 
 test("Type applies the whole shared selection, including on reload and Back", async ({ page }) => {
@@ -50,15 +60,17 @@ test("Type applies the whole shared selection, including on reload and Back", as
     dots.filter((m) => !sacoches.includes(m)),
     "data-m",
   );
-  await expectModels(page.locator("#table tr[data-model]:visible"), sacoches);
-  await expect(page.locator("#table table")).toHaveAttribute("data-mark-filtered", "");
-  await page.locator("#table").scrollIntoViewIfNeeded();
-  await expect(page.locator("#table [data-controls=listing][data-ready]").first()).toBeVisible();
-  await expect(page.locator("#table tr[data-model]:visible .mk")).toHaveCount(0);
+  if (!numbered) {
+    await expectModels(page.locator("#table tr[data-model]:visible"), sacoches);
+    await expect(page.locator("#table table")).toHaveAttribute("data-mark-filtered", "");
+    await page.locator("#table").scrollIntoViewIfNeeded();
+    await expect(page.locator("#table [data-controls=listing][data-ready]").first()).toBeVisible();
+    await expect(page.locator("#table tr[data-model]:visible .mk")).toHaveCount(0);
+  }
   await page.reload();
   await expectModels(cards, sacoches);
   await page.getByRole("link", { name: "Show all", exact: true }).click();
-  await expectModels(cards, bags);
+  await expectAll(page);
   await page.goBack();
   await expect(page).toHaveURL(normalized);
   await expectModels(cards, sacoches);
@@ -78,7 +90,7 @@ test("direct Type links, keyboard reset and ordinary anchors", async ({ page }) 
   const type = page.getByLabel("Type", { exact: true });
   await expect(type).toHaveValue("sling");
   await type.press("a");
-  await expectModels(page.locator(cardsVisible), bags);
+  await expectAll(page);
   await expect(page).toHaveURL("/slings#packs");
   await type.selectOption("crossbody");
   await expect(page).toHaveURL("/slings?type=crossbody#packs");
@@ -93,8 +105,11 @@ test("sort alone waits for Apply and the two six-litre labels stay separate", as
   await page.goto("/slings?sort=weight-desc");
   const first = page.locator(".card").first();
   expect(Math.min(...allWeights)).toBeLessThan(Math.max(...allWeights));
-  await expect(first).toHaveAttribute("data-weight-g", String(Math.min(...allWeights)));
-  await page.getByRole("button", { name: "Apply shared filters and sort" }).click();
+  // A numbered list applies a shared sort at once, because each of its pages has an address.
+  if (!numbered) {
+    await expect(first).toHaveAttribute("data-weight-g", String(Math.min(...allWeights)));
+    await page.getByRole("button", { name: "Apply shared filters and sort" }).click();
+  }
   // Descending order uses the heavy end of the range, while data-weight-g always holds the light end.
   await expect
     .poll(() => first.evaluate((el) => el.getAttribute("data-weight-max") ?? el.getAttribute("data-weight-g")))
@@ -131,17 +146,21 @@ test("both aliases carry the query through a temporary redirect", async ({ page,
 test.describe("without scripts", () => {
   test.use({ javaScriptEnabled: false });
   test("all cards and the comparison remain available", async ({ page }) => {
-    await page.goto(shared);
-    await expectModels(page.locator(cardsVisible), bags);
+    const query = shared.slice("/slings".length);
+    const found: string[] = [];
+    for (const path of await cardPages(page.request, "/slings")) {
+      await page.goto(path + query);
+      found.push(...(await page.locator(cardsVisible).evaluateAll((all) => all.map((el) => el.id))));
+      await expect(page.locator("[data-facets]")).toBeHidden();
+    }
+    expect(found).toHaveLength(bags.length);
+    expect(new Set(found)).toEqual(new Set(bags.map((m) => `bag-${m.slug}`)));
+    await page.goto((await comparisonOf(page.request, "/slings")) + query);
     await expectModels(page.locator("#table tr[data-model]:visible"), bags);
-    await expect(page.locator("[data-facets]")).toBeHidden();
   });
 });
 
 test("each card paints its listing views with rulers and a reachable final view", async ({ page }) => {
-  await page.goto("/slings");
-  const strips = page.locator(".drawing-strip");
-  await expectModels(page.locator(cardsVisible), bags);
   const drawn = bags
     .map((model) => ({
       model,
@@ -149,35 +168,47 @@ test("each card paints its listing views with rulers and a reachable final view"
     }))
     .filter((b) => b.views.length);
   expect(drawn.some((b) => b.views.some((d) => d.view === "front" || d.view === "back"))).toBe(true);
-  await expect(strips).toHaveCount(drawn.length);
-  // In page order: a jump over cards not yet laid out moves the view again once they are.
-  const slugs = await strips.evaluateAll((all) => all.map((el) => el.closest<HTMLElement>(".card")?.dataset.model));
-  expect(new Set(slugs)).toEqual(new Set(drawn.map(({ model }) => model.slug)));
-  for (const slug of slugs) {
-    const expected = drawn.find(({ model }) => model.slug === slug)?.views ?? [];
-    const strip = page.locator(`.card[data-model="${slug}"] .drawing-strip`);
-    await strip.scrollIntoViewIfNeeded();
-    if (expected.some((d) => d.view === "front" || d.view === "back"))
-      await expect(strip.locator(".dh:visible").first()).toBeVisible();
-    await expect(strip.locator(".dw")).toHaveCount(expected.filter((d) => d.view !== "three-quarter").length);
-    const views = strip.locator("img");
-    await expect(views).toHaveCount(expected.length);
-    for (const image of await views.all()) {
-      await image.scrollIntoViewIfNeeded();
-      await image.evaluate(async (el) => {
-        if (el instanceof HTMLImageElement) await el.decode();
-      });
-      await expect(image).toBeInViewport();
-      expect(await image.evaluate((el) => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(100);
+  const seen: (string | undefined)[] = [];
+  const listed: string[] = [];
+  for (const path of await cardPages(page.request, "/slings")) {
+    await page.goto(path);
+    listed.push(...(await page.locator(cardsVisible).evaluateAll((all) => all.map((el) => el.id))));
+    // In page order: a jump over cards not yet laid out moves the view again once they are.
+    const slugs = await page
+      .locator(".drawing-strip")
+      .evaluateAll((all) => all.map((el) => el.closest<HTMLElement>(".card")?.dataset.model));
+    seen.push(...slugs);
+    for (const slug of slugs) {
+      const expected = drawn.find(({ model }) => model.slug === slug)?.views ?? [];
+      const strip = page.locator(`.card[data-model="${slug}"] .drawing-strip`);
+      await strip.scrollIntoViewIfNeeded();
+      if (expected.some((d) => d.view === "front" || d.view === "back"))
+        await expect(strip.locator(".dh:visible").first()).toBeVisible();
+      await expect(strip.locator(".dw")).toHaveCount(expected.filter((d) => d.view !== "three-quarter").length);
+      const views = strip.locator("img");
+      await expect(views).toHaveCount(expected.length);
+      for (const image of await views.all()) {
+        await image.scrollIntoViewIfNeeded();
+        await image.evaluate(async (el) => {
+          if (el instanceof HTMLImageElement) await el.decode();
+        });
+        await expect(image).toBeInViewport();
+        expect(await image.evaluate((el) => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(100);
+      }
     }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   }
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  expect(listed).toHaveLength(bags.length);
+  expect(new Set(listed)).toEqual(new Set(bags.map((m) => `bag-${m.slug}`)));
+  expect(seen).toHaveLength(drawn.length);
+  expect(new Set(seen)).toEqual(new Set(drawn.map(({ model }) => model.slug)));
 });
 
 for (const width of [320, 390, 1280]) {
   test(`shared Type leaves every jump link where it was at ${width}px when controls arrive after paint`, async ({
     page,
   }) => {
+    test.skip(numbered, "a numbered list has no jump links to its bags");
     await page.setViewportSize({ width, height: 900 });
     const gate = Promise.withResolvers<void>();
     await page.route("**/listing-controls-*.js", async (route) => {

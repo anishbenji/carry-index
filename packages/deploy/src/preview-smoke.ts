@@ -121,10 +121,13 @@ export async function smoke(dir: string, origin: string, read: Read, mainRedirec
     count++;
   }
 
-  let next = 2;
-  while (existsSync(join(dir, `backpacks/page/${next}.html`)) || redirects.includes(`/backpacks/page/${next} `)) next++;
-  const missing = await read(new URL(`/backpacks/page/${next}`, origin));
-  if (missing.status !== 404) throw new Error("past-end page did not return 404");
+  const numbered = ["slings", "pouches"].filter((list) => existsSync(join(dir, `${list}/page/2.html`)));
+  for (const list of ["backpacks", ...numbered]) {
+    let next = 2;
+    while (existsSync(join(dir, `${list}/page/${next}.html`)) || redirects.includes(`/${list}/page/${next} `)) next++;
+    const missing = await read(new URL(`/${list}/page/${next}`, origin));
+    if (missing.status !== 404) throw new Error("past-end page did not return 404");
+  }
   return count;
 }
 

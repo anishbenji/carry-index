@@ -36,7 +36,7 @@ import {
   segmentHits,
 } from "../src/chart.ts";
 import { pagePath } from "../src/content-routes.ts";
-import { TYPE_SECTIONS, typeIsLive } from "../src/directory.ts";
+import { combinedListings, TYPE_SECTIONS, typeIsLive } from "../src/directory.ts";
 import { drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
 import { bagAlignCss, DRAWINGS, drawingFile } from "../src/drawings.ts";
 import {
@@ -596,12 +596,13 @@ function checkListings(
         .map((m) => ({ ...m, builds: m.builds.filter((b) => b.fabric === "uhmwpe") }))
         .filter((m) => m.builds.length > 0),
     ],
+    ...combinedListings(models).map((group) => [`${group.path.slice(1)}.html`, group.models] as const),
   ] as const) {
     const doc = parse(file);
     const expected = bags.map((m) => m.slug).sort(byName);
     const builds = (id: string) => bags.find((model) => id === `bag-${model.slug}`)?.builds.length ?? -1;
     // Past one page, each list keeps its table on its own /compare page and its full cards on numbered pages.
-    if (bags.length > MAX_ON_PAGE) {
+    if (bags.length > (file.startsWith("backpacks") ? MAX_ON_PAGE : CARDS_IN_HTML)) {
       const base = file.slice(0, -5);
       const table = parse(`${base}/compare.html`).querySelectorAll("#table tbody tr");
       const rows = [...table].map((el) => el.getAttribute("data-model") ?? "");
@@ -1330,7 +1331,8 @@ describe("staticSite", () => {
     const pages = [...sources].filter(([file]) => file.endsWith(".html"));
     const counts = { full: 0, theme: 0 };
     const numbered = (list: string) =>
-      Number(/data-count>(\d+) backpacks?</.exec(sources.get(`${list}.html`) ?? "")?.[1]) > MAX_ON_PAGE;
+      Number(/data-count>(\d+) (?:backpack|bag)s?</.exec(sources.get(`${list}.html`) ?? "")?.[1]) >
+      (list.startsWith("backpacks") ? MAX_ON_PAGE : CARDS_IN_HTML);
     for (const [file, html] of pages) {
       const body = /<body>([\s\S]*)<\/body>/.exec(html)?.[1] ?? "";
       const hasUnits = usesUnits(body);

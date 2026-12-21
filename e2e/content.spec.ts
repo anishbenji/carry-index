@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { chromium, expect, test } from "@playwright/test";
+import { combinedListings } from "../apps/web/src/directory.ts";
 import { backpackFallbacks } from "../apps/web/src/routes.ts";
 import { isPlainPng } from "../packages/deploy/src/icons.ts";
 import type { PublicModel } from "../packages/schema/src/public.ts";
@@ -88,6 +89,7 @@ test("sitemap.xml lists home, the listing, every public bag page and every conte
   for (const [path, list] of [
     ["/backpacks", backpacks],
     ["/backpacks/uhmwpe", uhmwpe],
+    ...combinedListings(models).map((group) => [group.path, group.models] as const),
   ] as const) {
     for (const fallback of backpackFallbacks(list.length)) {
       const html = await (await page.request.get(`${path}/${fallback}`)).text();
