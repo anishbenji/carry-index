@@ -95,6 +95,16 @@ async function load(root: Plot) {
     highlight(-1);
   };
   pick.onchange = () => select(+pick.value);
+  // Some platforms open the native menu on Down without committing a change.
+  // Plain arrows preview each bag. Alt+Down and Space still open the menu.
+  pick.onkeydown = (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const delta = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
+    if (!delta) return;
+    event.preventDefault();
+    const next = pick.options[pick.selectedIndex + delta];
+    if (next) select(+next.value);
+  };
   clear.onclick = () => {
     root.clear?.();
     pick.focus({ preventScroll: true });

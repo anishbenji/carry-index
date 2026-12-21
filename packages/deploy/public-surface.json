@@ -571,5 +571,11 @@
   "publicCatalogueSchema.section.priceRanges[].min: number",
   "publicCatalogueSchema.section.revision: string",
   "publicCatalogueSchema.section.title: string",
-  "publicCatalogueSchema.section.updated: string"
+  "publicCatalogueSchema.section.updated: string",
+  "weightChartSchema.models[][]: integer|string",
+  "weightChartSchema.models[][][][]: integer|number|string",
+  "weightChartSchema.phone[][]: boolean|integer|null|string",
+  "weightChartSchema.phone[][][]: integer",
+  "weightChartSchema.wide[][]: boolean|integer|null|string",
+  "weightChartSchema.wide[][][]: integer"
 ]
