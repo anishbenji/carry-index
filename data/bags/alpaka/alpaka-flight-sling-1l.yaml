@@ -12,6 +12,39 @@ model:
   - edc
   - travel
   build_class: structured
+  drawings:
+  - file: drawings/alpaka-flight-sling-1l/sketch/alpaka-flight-sling-1l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-flight-sling-1l/sketch/alpaka-flight-sling-1l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-flight-sling-1l/sketch/alpaka-flight-sling-1l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-flight-sling-1l/sketch/alpaka-flight-sling-1l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Divided pockets
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-flight-sling-1l/sketch/alpaka-flight-sling-1l-sketch-open-2.svg
+    kind: drawing
+    view: open
+    label: Phone sleeve
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
   reviews: []
   pitch:
     text: A small phone sling that doubles as a tech pouch.

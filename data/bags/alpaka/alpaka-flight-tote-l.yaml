@@ -13,6 +13,32 @@ model:
   - edc
   - travel
   build_class: structured
+  drawings:
+  - file: drawings/alpaka-flight-tote-l/sketch/alpaka-flight-tote-l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-flight-tote-l/sketch/alpaka-flight-tote-l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-flight-tote-l/sketch/alpaka-flight-tote-l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-flight-tote-l/sketch/alpaka-flight-tote-l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
   reviews:
   - source: nomads-nation-alpaka-flight-tote
     covers: Medium and Large. The Medium measured close to 14.5 L when zipped shut. The Large measured in the mid

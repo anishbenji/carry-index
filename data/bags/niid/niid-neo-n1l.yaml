@@ -11,6 +11,32 @@ model:
   use:
   - edc
   build_class: structured
+  drawings:
+  - file: drawings/niid-neo-n1l/sketch/niid-neo-n1l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/niid-neo-n1l/sketch/niid-neo-n1l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/niid-neo-n1l/sketch/niid-neo-n1l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/niid-neo-n1l/sketch/niid-neo-n1l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
   reviews: []
   pitch:
     text: A long, slim sling with room for a handheld console.
