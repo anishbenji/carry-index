@@ -6,7 +6,7 @@ import { gotoReady } from "./ready.ts";
 type PublicModel = (typeof CATALOGUE.models)[number];
 type PublicBuild = PublicModel["builds"][number];
 
-test("at 320 px, endpoint annotations and dollar prices follow the figures in both units", {
+test("at 320 px, endpoint annotations and mixed currencies follow the figures in both units", {
   tag: "@phone-light",
 }, async ({ page }) => {
   const [base, other] = CATALOGUE.models as [PublicModel, PublicModel];
