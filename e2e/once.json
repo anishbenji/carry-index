@@ -1625,7 +1625,7 @@
   },
   {
     "file": "page-in-pieces.spec.ts",
-    "title": "the fabric introduction on each backpack listing stays still and shows while the fabric cards arrive",
+    "title": "the fabric introduction on each backpack listing stays hidden until it is complete and shows while the fabric cards arrive, and on the UHMWPE backpacks list it stays still",
     "tag": "once",
     "reason": "Uses fixed desktop widths of 1280 and 1350 px. The UHMWPE fabric fragment brings the introduction into view for shift measurements. Colour scheme does not change the line breaks.",
     "proof": "Run 17 Dec 2026: without the fabric introduction in the partial-page rule, it shows at the cut on all three listings and its words shift on /uhmwpe-backpacks at 1280 and 1350 px; without the hidden span after it, it stays hidden on /uhmwpe-backpacks while the cards arrive. Each fails desktop-light."
