@@ -289,86 +289,91 @@ test("the grid's rounding bound allows a long 45° line and still fails an added
 });
 
 // Chromium single-precision SVG paths drift up to 0.003 units; compare against a 0.003-unit control and 32/255 delta.
-test("the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding", {
-  tag: "@once",
-}, async ({ page, request }) => {
-  test.setTimeout(120_000);
-  const WORST_LEVELS = 32;
-  await page.setContent("<!doctype html><title>compare</title>");
-  for (const code of Object.values(DRAWINGS)) {
-    for (const view of [...VIEWS, ...EXTRA_VIEWS]) {
-      if (view === "side" && BODY_CENTRES[code]?.side === null) continue;
-      const file = drawingFile(code, view);
-      const before = cleanDrawing(readFileSync(`${REPO}${file}`, "utf8"));
-      const response = await request.get(`/${file}`);
-      expect(response.status(), file).toBe(200);
-      const after = await response.text();
-      expect(() => cleanDrawing(after), file).not.toThrow();
-      expect(cleanDrawing(after), file).toBe(after);
-      expect(after.length, file).toBeLessThanOrEqual(before.length);
-      if (COMPACTED_TODAY.has(code)) expect(after.length, file).toBeLessThan(before.length);
-      const { width, height } = viewBoxSize(before);
-      const gridded = viewBoxSize(after).width !== width;
-      const source = gridded ? gridDrawing(before) : before;
-      const unit = gridded ? 3 : 1;
-      const svgs = gridded
-        ? [
-            source,
-            after,
-            nudged(source, 0.003 * unit),
-            nudged(source, 0.5 * unit),
-            before,
-            nudged(before, 1 / 6, 1 / 6),
-            nudged(before, 1 / 6, -1 / 6),
-          ]
-        : [source, after, nudged(source, 0.003 * unit), nudged(source, 0.5 * unit)];
-      const pairs: Array<[number, number]> = gridded
-        ? [
-            [0, 1],
-            [0, 2],
-            [0, 3],
-            [4, 1],
-            [4, 5],
-            [4, 6],
-          ]
-        : [
-            [0, 1],
-            [0, 2],
-            [0, 3],
-          ];
-      const pass = await comparePairs(page, svgs, pairs, width, height);
-      const result = {
-        canvas: pass.canvas,
-        inked: pass.inked,
-        served: pass.diffs[0],
-        tiny: pass.diffs[1],
-        visible: pass.diffs[2],
-      };
-      if (gridded) {
-        const downRight = pass.diffs[4] ?? { pixels: 0, worst: 0 };
-        const upRight = pass.diffs[5] ?? { pixels: 0, worst: 0 };
-        const rounding = {
-          served: pass.diffs[3] ?? { pixels: 0, worst: 0 },
-          downRight,
-          upRight,
-          limit: {
-            pixels: Math.max(downRight.pixels, upRight.pixels),
-            worst: Math.max(downRight.worst, upRight.worst),
-          },
+// In fixed parts, because one run over every set grows with the catalogue until it passes its time limit.
+const GRID_PARTS = 6;
+for (let part = 1; part <= GRID_PARTS; part++)
+  test(`the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part ${part} of ${GRID_PARTS})`, {
+    tag: "@once",
+  }, async ({ page, request }) => {
+    test.setTimeout(120_000);
+    const WORST_LEVELS = 32;
+    await page.setContent("<!doctype html><title>compare</title>");
+    const sets = Object.values(DRAWINGS).filter((_, i) => i % GRID_PARTS === part - 1);
+    expect(sets.length).toBeGreaterThan(0);
+    for (const code of sets) {
+      for (const view of [...VIEWS, ...EXTRA_VIEWS]) {
+        if (view === "side" && BODY_CENTRES[code]?.side === null) continue;
+        const file = drawingFile(code, view);
+        const before = cleanDrawing(readFileSync(`${REPO}${file}`, "utf8"));
+        const response = await request.get(`/${file}`);
+        expect(response.status(), file).toBe(200);
+        const after = await response.text();
+        expect(() => cleanDrawing(after), file).not.toThrow();
+        expect(cleanDrawing(after), file).toBe(after);
+        expect(after.length, file).toBeLessThanOrEqual(before.length);
+        if (COMPACTED_TODAY.has(code)) expect(after.length, file).toBeLessThan(before.length);
+        const { width, height } = viewBoxSize(before);
+        const gridded = viewBoxSize(after).width !== width;
+        const source = gridded ? gridDrawing(before) : before;
+        const unit = gridded ? 3 : 1;
+        const svgs = gridded
+          ? [
+              source,
+              after,
+              nudged(source, 0.003 * unit),
+              nudged(source, 0.5 * unit),
+              before,
+              nudged(before, 1 / 6, 1 / 6),
+              nudged(before, 1 / 6, -1 / 6),
+            ]
+          : [source, after, nudged(source, 0.003 * unit), nudged(source, 0.5 * unit)];
+        const pairs: Array<[number, number]> = gridded
+          ? [
+              [0, 1],
+              [0, 2],
+              [0, 3],
+              [4, 1],
+              [4, 5],
+              [4, 6],
+            ]
+          : [
+              [0, 1],
+              [0, 2],
+              [0, 3],
+            ];
+        const pass = await comparePairs(page, svgs, pairs, width, height);
+        const result = {
+          canvas: pass.canvas,
+          inked: pass.inked,
+          served: pass.diffs[0],
+          tiny: pass.diffs[1],
+          visible: pass.diffs[2],
         };
-        const moved = `${file} on the grid: ${JSON.stringify(rounding)}`;
-        test.info().annotations.push({ type: "grid pixels", description: moved });
-        expect(rounding.served.pixels, moved).toBeLessThan(rounding.limit.pixels);
-        expect(rounding.served.worst, moved).toBeLessThanOrEqual(rounding.limit.worst);
+        if (gridded) {
+          const downRight = pass.diffs[4] ?? { pixels: 0, worst: 0 };
+          const upRight = pass.diffs[5] ?? { pixels: 0, worst: 0 };
+          const rounding = {
+            served: pass.diffs[3] ?? { pixels: 0, worst: 0 },
+            downRight,
+            upRight,
+            limit: {
+              pixels: Math.max(downRight.pixels, upRight.pixels),
+              worst: Math.max(downRight.worst, upRight.worst),
+            },
+          };
+          const moved = `${file} on the grid: ${JSON.stringify(rounding)}`;
+          test.info().annotations.push({ type: "grid pixels", description: moved });
+          expect(rounding.served.pixels, moved).toBeLessThan(rounding.limit.pixels);
+          expect(rounding.served.worst, moved).toBeLessThanOrEqual(rounding.limit.worst);
+        }
+        const summary = `${file}: ${JSON.stringify(result)}`;
+        test.info().annotations.push({ type: "pixels", description: summary });
+        expect(result.inked, summary).toBeGreaterThan(1000);
+        expect(result.served?.pixels, summary).toBeLessThanOrEqual(result.tiny?.pixels ?? 0);
+        const worst = Math.max(WORST_LEVELS, result.tiny?.worst ?? 0);
+        expect(result.served?.worst, summary).toBeLessThanOrEqual(worst);
+        expect(result.visible?.worst, summary).toBeGreaterThan(worst);
+        expect(result.visible?.pixels, summary).toBeGreaterThan(result.tiny?.pixels ?? 0);
       }
-      const summary = `${file}: ${JSON.stringify(result)}`;
-      test.info().annotations.push({ type: "pixels", description: summary });
-      expect(result.inked, summary).toBeGreaterThan(1000);
-      expect(result.served?.pixels, summary).toBeLessThanOrEqual(result.tiny?.pixels ?? 0);
-      const worst = Math.max(WORST_LEVELS, result.tiny?.worst ?? 0);
-      expect(result.served?.worst, summary).toBeLessThanOrEqual(worst);
-      expect(result.visible?.worst, summary).toBeGreaterThan(worst);
-      expect(result.visible?.pixels, summary).toBeGreaterThan(result.tiny?.pixels ?? 0);
     }
-  }
-});
+  });
