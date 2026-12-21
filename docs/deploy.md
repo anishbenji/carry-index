@@ -505,12 +505,9 @@ there on the score without its blocking-time part, and the full score is printed
 traces, not Lighthouse's own blocking score, so the two can disagree. `--one-run` is taken alone, with
 at most `--shard`. The live check keeps three runs and both budgets.
 
-Both checks refuse a response whose headers are not the ones the built `_headers` sends. In the live check only, a file
-that is neither a document the run loaded nor built HTML may carry a Content-Security-Policy whose inline style and
-script hashes (well-formed `'sha256-…'` tokens) are another release's: Cloudflare can answer with an unchanged file's
-older headers just after a deploy, and a browser applies the page's own policy, never its files'. An accepted
-replacement hash could allow different inline content under that file's own policy, as when a drawing is opened by
-itself; its bytes must still be the build's. Any other difference in that policy, and any difference on a page, fails.
+Just after a deploy, one Cloudflare location can briefly serve an unchanged file with another Content-Security-Policy,
+most likely the previous release's. If the live check fails only on that, re-run the failed job once, and look into it if
+it fails again.
 
 The live job prints one diagnostic line per measured navigation, in collection order for each page. It includes
 the unrounded `server-response-time` reading, the request start and deploy confirmation times in UTC, negotiated

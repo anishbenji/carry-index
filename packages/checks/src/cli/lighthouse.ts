@@ -370,7 +370,7 @@ try {
   const allRuns = [...runs.values()].flat();
   await requireLiveBuild("after the runs", loadedRequests(allRuns));
   const siteDir = live === undefined ? LOCAL_BUILT : parsed.built;
-  const bodyProblems = receivedBodyProblems(siteDir, base, allRuns, photos, live !== undefined);
+  const bodyProblems = receivedBodyProblems(siteDir, base, allRuns, photos);
   for (const problem of bodyProblems) console.error(printable(problem));
   if (bodyProblems.length > 0) throw new Error(receivedBodyFailure(allRuns));
   const headLoaded = baseSnapshot ? await siteSnapshot(siteDir) : undefined;
