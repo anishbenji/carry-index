@@ -259,3 +259,19 @@ for (const path of ["/slings", "/backpacks"]) {
     expect((await read()).widths).toEqual(start.widths);
   });
 }
+
+for (const path of ["/slings", "/backpacks"]) {
+  test(`on a 390 px phone, a unit switch leaves the ${path} comparison's columns as wide`, {
+    tag: "@phone-light",
+  }, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await gotoReady(page, await comparisonOf(page.request, path));
+    const widths = async (units: string) => {
+      await page.locator(`[data-units-set="${units}"]`).click();
+      return page
+        .locator(".table-scroll thead th")
+        .evaluateAll((heads) => heads.map((th) => Math.round(th.getBoundingClientRect().width)));
+    };
+    expect(await widths("imperial")).toEqual(await widths("metric"));
+  });
+}
