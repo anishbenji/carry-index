@@ -265,6 +265,17 @@ export function pageScripts(
   const size: Compressed = { gzip: 0, brotli: 0 };
   const queue: { address: string; from: string }[] = [];
   const problems: string[] = [];
+  // Only the two deferred URLs in the chart frame qualify. A preload, script tag or other
+  // reference to the same file still goes through the ordinary queue.
+  const frame =
+    page === "backpacks.html" &&
+    /<div id="vplot" data-src="\/(assets\/weight-chart-[\w-]{8}\.js)" data-json="\/(assets\/weight-chart-[a-f0-9]{8}\.json)"/.exec(
+      html,
+    );
+  if (frame) {
+    const template = `<template data-plot><script type="module" src="/${frame[1]}"></script><script type="module" src="/${frame[1]}?retry"></script></template>`;
+    html = html.replace(template, "");
+  }
   for (const [, attributes = "", body = ""] of html.matchAll(SCRIPT)) {
     const type = attributeValue("type", attributes);
     const kind = scriptKind(type);
@@ -294,13 +305,6 @@ export function pageScripts(
     const href = attributeValue("href", attributes);
     if (preloadsScript && href !== undefined) queue.push({ address: href, from: page });
   }
-  // Only the two deferred URLs in the chart frame qualify. A preload, script tag or other
-  // reference to the same file still goes through the ordinary queue.
-  const frame =
-    page === "backpacks.html" &&
-    /<div id="vplot" data-src="\/(assets\/weight-chart-[\w-]{8}\.js)" data-json="\/(assets\/weight-chart-[a-f0-9]{8}\.json)"/.exec(
-      html,
-    );
   if (frame) {
     for (const [file, limit] of [
       [frame[1], 11000],

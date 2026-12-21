@@ -694,6 +694,12 @@ it("separates only the lazy backpack chart pair and still counts lookalikes and 
   const dir = join(site(Object.fromEntries([js, data, ...extra].map((f) => [f, "{}"]))), SITE);
   const frame = `<div id="vplot" data-src="/${js}" data-json="/${data}"></div>`;
   const measure = (markup: string, route = "backpacks.html") => pageScripts(dir, route, markup, "before-widget-opens");
+  expect(
+    measure(
+      frame +
+        `<template data-plot><script type="module" src="/${js}"></script><script type="module" src="/${js}?retry"></script></template>`,
+    ).files,
+  ).toEqual([]);
   expect(measure(frame).files).toEqual([]);
   expect(measure(frame + extra.map((f) => `<div data-src="/${f}"></div>`).join("")).files).toEqual(extra);
   expect(measure(`${frame}<script src="/${js}"></script>`).files).toContain(js);

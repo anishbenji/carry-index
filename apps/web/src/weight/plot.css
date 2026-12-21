@@ -5,19 +5,41 @@
     sans-serif;
   overflow-wrap: anywhere;
 }
+#vplot .chart-wrap {
+  position: relative;
+  overflow: visible;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+#vplot .contrast-guides {
+  visibility: hidden;
+}
+#vplot .contrast-guides svg:first-child {
+  display: none;
+}
+#vplot .ray {
+  transform: none;
+  transition: none;
+  fill: none;
+}
 #vplot img {
   display: block;
   width: 100%;
-  height: auto;
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  object-fit: contain;
   background: #fafbfa;
 }
-#vplot svg {
+#vplot svg.chart {
+  min-width: 0;
   width: 100%;
   height: 1120px;
   display: block;
   user-select: none;
 }
-#vplot [data-i] {
+#vplot [data-point] {
   cursor: pointer;
 }
 #vplot :is(button, select) {
@@ -32,9 +54,10 @@
 }
 #vplot output {
   display: block;
-  min-height: 3em;
+  height: 3em;
+  overflow: auto;
 }
-#vplot svg.active [data-i]:not(.hot) {
+#vplot svg.active [data-point]:not(.hot) {
   opacity: 0.13;
 }
 #vplot .hot path {
@@ -48,14 +71,19 @@
   pointer-events: none;
 }
 @media (max-width: 600px) {
-  #vplot svg {
+  #vplot svg.chart {
     height: 1000px;
   }
-  #vplot img {
-    aspect-ratio: 358 / 1000;
+  #vplot .contrast-guides svg:first-child {
+    display: block;
+  }
+  #vplot .contrast-guides svg:last-child {
+    display: none;
   }
 }
 #vplot svg text {
+  font-size: inherit;
+  fill: currentColor;
   paint-order: stroke;
   stroke: var(--s);
   stroke-width: 3.5px;
@@ -72,15 +100,16 @@
   z-index: 10;
 }
 @media (max-width: 760px) {
-  #vplot:has(.pinned) select {
-    margin-bottom: 3em;
+  #vplot:has(.pinned:not(.away)) select {
+    margin-bottom: calc(3em + 5px);
   }
-  #vplot output.pinned {
+  #vplot output.pinned:not(.away) {
     position: fixed;
     bottom: 0;
     left: 0;
     right: 0;
     background: var(--s);
+    height: auto;
     max-height: 25vh;
     overflow: auto;
     z-index: 10;
@@ -110,7 +139,19 @@
   #vplot :is(select, button, strong, output, b) {
     display: none;
   }
-  #vplot svg {
+  #vplot svg.chart {
     height: 180mm;
+  }
+}
+
+@media (forced-colors: active) {
+  #vplot .contrast-guides {
+    visibility: visible;
+  }
+  #vplot .ray {
+    stroke: CanvasText;
+  }
+  #vplot .build-dot {
+    stroke: CanvasText;
   }
 }

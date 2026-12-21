@@ -423,7 +423,10 @@ for (const route of [LISTING, "/backpacks"]) {
     const total = split ? await listCount(page.request, route) : 0;
     await gotoReady(page, route === "/backpacks" ? "/backpacks?volume=20-24" : route);
     // The shared volume filter replaces cards. Wait for it before reading card names across two browser calls.
-    if (split && route === "/backpacks") await expect(page.locator(".chart .lbl.dimmed").first()).toBeAttached();
+    if (split && route === "/backpacks") {
+      await showChart(page);
+      await expect(page.locator("#vplot [data-dim]").first()).toBeAttached();
+    }
     await page.evaluate(() => document.fonts.ready);
     const check = async () => {
       await settle(page);
@@ -437,6 +440,92 @@ for (const route of [LISTING, "/backpacks"]) {
           cards.map(([id = "", name]) => [id, name && chartName({ slug: id.replace(/^bag-/, ""), name })]),
         ),
       };
+      if (route === "/backpacks") {
+        const plot = page.locator("#vplot");
+        await expect(plot.locator("[data-point]")).toHaveCount(total);
+        await expect(plot.locator("[data-point] text").first()).toBeVisible();
+        const issues = await plot.evaluate((root, given) => {
+          const bounds = root.querySelector<SVGRectElement>("clipPath rect")?.getBBox();
+          if (!bounds) throw Error("Missing plot");
+          const problems: string[] = [];
+          const groups = [...root.querySelectorAll<SVGGElement>("[data-point]")];
+          const names = [...root.querySelectorAll<SVGTextElement>("[data-point] text")];
+          const gap = (r: DOMRect, x: number, y: number) =>
+            Math.hypot(Math.max(r.left - x, x - r.right, 0), Math.max(r.top - y, y - r.bottom, 0));
+          const overlap = (a: DOMRect, b: DOMRect) =>
+            a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+          const box = (el: SVGGraphicsElement) => DOMRect.fromRect(el.getBBox());
+          for (const g of groups) {
+            const lines = [...g.querySelectorAll("text")];
+            const slug = g.dataset.m;
+            if (!lines.length) continue;
+            const name = lines.map((l) => l.textContent).join(" ");
+            const card = given.names[`bag-${slug}`];
+            if ((card && card !== name) || !name || name.includes("…") || g.hasAttribute("data-dim"))
+              problems.push(`wrong label ${slug}`);
+            const marks = [...g.querySelectorAll<SVGGraphicsElement>(".build-dot,.range-bar")].map(box);
+            const leader = g.querySelector<SVGPathElement>(".leader");
+            if (leader) {
+              const start = leader.getPointAtLength(0),
+                end = leader.getPointAtLength(leader.getTotalLength());
+              if (
+                !marks.some((m) => gap(m, start.x, start.y) < 0.1) ||
+                !lines.some((l) => gap(box(l), end.x, end.y) < 11)
+              )
+                problems.push(`detached ${name}`);
+            } else if (
+              !marks.some((m) =>
+                lines.some(
+                  (l) => gap(box(l), m.x + m.width / 2, Math.max(m.top, Math.min(m.bottom, box(l).y + 6))) <= 16,
+                ),
+              )
+            )
+              problems.push(`wrong neighbour ${name}`);
+            for (const line of lines) {
+              const r = box(line),
+                style = getComputedStyle(line);
+              if (
+                style.paintOrder !== "stroke" ||
+                style.strokeWidth !== "3.5px" ||
+                style.stroke !== getComputedStyle(document.querySelector(".sheet") ?? document.body).backgroundColor ||
+                style.opacity !== "1" ||
+                style.strokeOpacity !== "1"
+              )
+                problems.push(`halo ${name}`);
+              if (
+                !r.width ||
+                !r.height ||
+                r.left < bounds.x ||
+                r.right > bounds.x + bounds.width ||
+                r.top < bounds.y ||
+                r.bottom > bounds.y + bounds.height
+              )
+                problems.push(`outside ${name}`);
+              if (names.some((other) => other !== line && overlap(r, box(other))))
+                problems.push(`label overlap ${name}`);
+              for (const mark of root.querySelectorAll<SVGGraphicsElement>(
+                "[data-point]:not([data-dim]) :is(.build-dot,.range-bar),svg.chart > g > text",
+              ))
+                if (overlap(r, box(mark))) problems.push(`mark overlap ${name}`);
+              for (const path of root.querySelectorAll<SVGPathElement>(".leader")) {
+                for (let n = 0; n <= path.getTotalLength(); n++) {
+                  const pt = path.getPointAtLength(n);
+                  if (gap(r, pt.x, pt.y) < (path === leader ? 0.01 : 2.25)) {
+                    problems.push(`pointer overlap ${name}`);
+                    break;
+                  }
+                }
+              }
+            }
+          }
+          for (const ray of root.querySelectorAll(".ray"))
+            if (ray.closest("[mask]") || ray.closest("[clip-path]")?.getAttribute("clip-path") !== "url(#chartPlot)")
+              problems.push("cut guide");
+          return problems;
+        }, given);
+        expect(issues).toEqual([]);
+        return;
+      }
       const problems = await page.locator("svg.chart").evaluate((svg, given) => {
         const labels = [...svg.querySelectorAll<SVGTextElement>("text.lbl")];
         const cards = [...document.querySelectorAll(".cards .card")];
@@ -522,7 +611,7 @@ for (const route of [LISTING, "/backpacks"]) {
     await check();
     if (route === "/backpacks") {
       if (!split) await page.getByRole("button", { name: "Apply shared filters and sort" }).click();
-      await expect(page.locator(".chart .lbl.dimmed").first()).toBeAttached();
+      await expect(page.locator("#vplot [data-dim]").first()).toBeAttached();
       await check();
       await page.locator('[data-units-set="metric"]').click();
       await check();

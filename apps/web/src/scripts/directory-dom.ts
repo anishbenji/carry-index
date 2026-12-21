@@ -115,15 +115,12 @@ export function initDirectory(doc: Document): void {
       (entries, o) => {
         if (entries[0]?.isIntersecting) {
           o.disconnect();
-          const url = plot.dataset.src;
-          const load = (retry: boolean) => {
-            const script = doc.createElement("script");
-            script.type = "module";
-            script.src = url + (retry ? "?retry" : "");
-            if (!retry) script.onerror = () => load(true);
-            doc.head.append(script);
-          };
-          if (url) load(false);
+          const scripts = doc.querySelector<HTMLTemplateElement>("template[data-plot]")?.content;
+          const first = scripts?.querySelector("script");
+          if (first && scripts) {
+            first.onerror = () => doc.head.append(scripts);
+            doc.head.append(first);
+          }
         }
       },
       { rootMargin: "500px" },

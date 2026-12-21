@@ -1,7 +1,7 @@
 import type { WeightChart } from "@cj/schema";
 import type { BagRecord, Box } from "./place.ts";
 import { layoutScreenBags, placeLabels, wrapTwoLines } from "./place.ts";
-export const esc = (s: string) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+export type Shape = [string, Record<string, string | number>, (Shape[] | string)?];
 export const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 export const fabrics = ["Nylon", "X-Pac", "UHMWPE", "EcoPak", "Canvas", "Polyester"];
 export const light = ["#163877", "#b7490b", "#007763", "#932182", "#734f08", "#697414"];
@@ -53,14 +53,16 @@ export async function draw(
     Y = (g: number) => T + h * (1 - (g - low) / dy);
   const plot = { left: L, top: T, right: R, bottom: B, width: w, height: h };
   const screen = layoutScreenBags(bags, active, X, Y, plot, w < 500);
-  let grid = "",
-    ticks = "",
-    guides = "",
-    caps: Box[] = [],
-    xt = "",
-    yt = "";
-  const txt = (x: number, y: number, s: string | number, a = "middle") =>
-    `<text x="${x}" y="${y}" text-anchor="${a}">${s}</text>`;
+  let grid = "";
+  const caps: Box[] = [],
+    axes: Shape[] = [],
+    guides: Shape[] = [],
+    ticks: Shape[] = [];
+  const txt = (x: number, y: number, s: string | number, a = "middle"): Shape => [
+    "text",
+    { x, y, "text-anchor": a },
+    String(s),
+  ];
   const step = (n: number) =>
     [0.01, 0.02, 0.05, 0.1, 0.2, 0.25, 0.5, 1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000].find((k) => k >= n) ??
     1000;
@@ -71,15 +73,16 @@ export async function draw(
     const x = X(l);
     if (x < L || x > R) continue;
     grid += `M${x} ${T}V${B}`;
-    xt += txt(x, B + 18, Number(l.toFixed(2)));
+    axes.push(txt(x, B + 18, Number(l.toFixed(2))));
   }
   for (let g = 0; g <= (dy + low) / u; g += sy) {
     const y = Y(g * u);
     if (y < T || y > B) continue;
     grid += `M${L} ${y}H${R}`;
-    yt += txt(L - 7, y + 4, Number(g.toFixed(2)), "end");
+    axes.push(txt(L - 7, y + 4, Number(g.toFixed(2)), "end"));
   }
   const rates = imperial ? [7, 8, 9, 10, 11, 12, 15, 20, 30] : [65, 60, 55, 50, 45, 40, 35, 30, 25, 20, 15];
+  const rays: string[] = [];
   for (const v of rates) {
     const k = imperial ? u / v : v,
       x = Math.min(R, X((low + dy) / k)),
@@ -122,8 +125,20 @@ export async function draw(
       !caps.some((c) => Math.abs(c.x - ax + 56) < 65 && Math.abs(c.y - ay + 12) < 42) &&
       !screen.some((b) => Math.abs(b.x - ax + 27) < 36 && b.yTop < ay + 7 && b.yBot > ay - 18)
     ) {
-      guides += `<path class="ray" d="M${X(0)} ${Y(0)}L${x} ${y}" stroke="${ink}" stroke-dasharray="5 5" opacity=".55"/>`;
-      ticks += `<g fill="${ink}">${txt(ax, ay, v + (imperial ? " L/lb" : " g/L"), "end")}</g>`;
+      rays.push(
+        `M${Math.max(L, X(low / k)).toFixed(1)} ${Math.min(B, Y(x0 * k)).toFixed(1)}L${x.toFixed(1)} ${y.toFixed(1)}`,
+      );
+      guides.push([
+        "path",
+        {
+          class: "ray",
+          d: `M${X(0)} ${Y(0)}L${x} ${y}`,
+          stroke: ink ?? "currentColor",
+          "stroke-dasharray": "5 5",
+          opacity: ".55",
+        },
+      ]);
+      ticks.push(txt(ax, ay, v + (imperial ? " L/lb" : " g/L"), "end"));
       caps.push({ x: ax - 56, y: ay - 12, w: 56, h: 16 });
     }
   }
@@ -154,37 +169,66 @@ export async function draw(
     };
   });
   const by = new Map(labels.map((l) => [l.bagIdx, l]));
-  let content = "";
+  const content: Shape[] = [];
   for (const s of screen) {
     if (!s.visible) continue;
     const { x, yTop, yBot, bag: b } = s,
       i = b.idx,
       l = by.get(i),
       p = l?.leader;
-    let a = "";
+    const a: Shape[] = [];
     if (s.hasRange)
-      a += `<rect class="vbar" x="${x - 1.65}" y="${yTop}" width="3.3" height="${yBot - yTop}" rx="2" stroke="currentColor" fill="currentColor" fill-opacity=".12" stroke-opacity=".85"/>`;
-    if (p) a += `<path class="leader" d="M${p.ax} ${p.ay}L${p.x2} ${p.y2}" stroke="currentColor"/>`;
-    for (const d of [...s.dots].reverse()) {
-      const r = d.r,
-        y = d.y,
-        attr = `fill="${palette[d.fabricIdx]}" stroke="${paper}" stroke-width="1.3"`;
-      a +=
+      a.push([
+        "rect",
+        {
+          class: "range-bar",
+          x: x - 1.65,
+          y: yTop,
+          width: 3.3,
+          height: yBot - yTop,
+          rx: 2,
+          stroke: "currentColor",
+          fill: "currentColor",
+          "fill-opacity": 0.12,
+          "stroke-opacity": 0.85,
+        },
+      ]);
+    if (p) a.push(["path", { class: "leader", d: `M${p.ax} ${p.ay}L${p.x2} ${p.y2}`, stroke: "currentColor" }]);
+    for (const d of s.dots.toReversed()) {
+      const { r, y } = d,
+        colour = palette[d.fabricIdx] ?? "currentColor",
+        attr = { class: "build-dot", fill: colour, stroke: paper, "stroke-width": 1.3 };
+      a.push(
         b.classIdx === 2
-          ? `<circle class="dot" cx="${d.x}" cy="${y}" r="${r - 0.4}" fill="${paper}" stroke="${palette[d.fabricIdx]}" stroke-width="2"/>`
+          ? ["circle", { ...attr, cx: d.x, cy: y, r: r - 0.4, fill: paper, stroke: colour, "stroke-width": 2 }]
           : b.classIdx
-            ? `<rect class="dot" x="${d.x - r * 0.81}" y="${y - r * 0.81}" width="${1.62 * r}" height="${1.62 * r}" ${attr}/>`
-            : `<circle class="dot" cx="${d.x}" cy="${y}" r="${r}" ${attr}/>`;
+            ? ["rect", { ...attr, x: d.x - r * 0.81, y: y - r * 0.81, width: r * 1.62, height: r * 1.62 }]
+            : ["circle", { ...attr, cx: d.x, cy: y, r }],
+      );
     }
     if (l)
-      a += l.lines
-        .map((line, j) =>
-          txt(l.x, l.y + j * l.lineHeight, esc(line), { left: "start", right: "end", center: "middle" }[l.align]),
-        )
-        .join("");
-    content += `<g data-i="${i}" data-m="${b.slug}" ${s.active ? "" : 'data-dim=""'}>${a}</g>`;
+      l.lines.forEach((line, j) => {
+        a.push(txt(l.x, l.y + j * l.lineHeight, line, { left: "start", right: "end", center: "middle" }[l.align]));
+      });
+    content.push(["g", { "data-point": i, "data-m": b.slug, ...(s.active ? {} : { "data-dim": "" }) }, a]);
   }
-  const markup = `<defs><clipPath id="chartPlot"><rect x="${L}" y="${T}" width="${w}" height="${h}"/></clipPath></defs><g fill="currentColor" font-size="11">${txt(L - 7, 14, imperial ? "lb" : "g", "end")}${txt(R, H - 3, "L")}<g id="vx">${xt}</g><g id="vy">${yt}</g></g><g clip-path="url(#chartPlot)" fill="currentColor"><g><path d="${grid}" stroke="currentColor" opacity=".1"/>${guides}<g font-size="11">${ticks}</g><g>${content}</g></g></g>`;
-
-  return { markup, screen, packed, plot };
+  const shapes: Shape[] = [
+    ["defs", {}, [["clipPath", { id: "chartPlot" }, [["rect", { x: L, y: T, width: w, height: h }]]]]],
+    [
+      "g",
+      { fill: "currentColor", "font-size": 11 },
+      [txt(L - 7, 14, imperial ? "lb" : "g", "end"), txt(R, H - 3, "L"), ...axes],
+    ],
+    [
+      "g",
+      { "clip-path": "url(#chartPlot)", fill: "currentColor" },
+      [
+        ["path", { d: grid, stroke: "currentColor", opacity: 0.1 }],
+        ...guides,
+        ["g", { "font-size": 11 }, ticks],
+        ...content,
+      ],
+    ],
+  ];
+  return { shapes, screen, packed, plot, rays: rays.join("") };
 }

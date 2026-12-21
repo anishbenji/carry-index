@@ -1,8 +1,8 @@
 import type { WeightChart } from "@cj/schema";
-import type { Labels } from "../weight/draw.ts";
-import { clamp, draw, esc, fabrics, light, night, records } from "../weight/draw.ts";
+import type { Labels, Shape } from "../weight/draw.ts";
+import { clamp, draw, fabrics, light, night, records } from "../weight/draw.ts";
 import type { ScreenBag } from "../weight/place.ts";
-import { verifiedText } from "./verified-asset.ts";
+import { add, verifiedText } from "./verified-asset.ts";
 
 export interface Plot extends HTMLElement {
   match?: [Set<string> | null, string];
@@ -10,6 +10,13 @@ export interface Plot extends HTMLElement {
   clear?: () => void;
 }
 
+function makeShape([tag, attrs, children]: Shape): SVGElement {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, String(value));
+  if (typeof children === "string") node.textContent = children;
+  else if (children) node.append(...children.map(makeShape));
+  return node;
+}
 async function load(root: Plot) {
   const { json: url, integrity } = root.dataset;
   if (!url || !integrity) return;
@@ -21,24 +28,25 @@ async function load(root: Plot) {
   await document.fonts.ready;
   canvas.font = "700 12px Archivo,system-ui,sans-serif";
   const ui = document.createElement("div");
-  ui.innerHTML =
-    '<b></b> <button hidden>Clear filters</button><br><select aria-label="Find a bag"></select><output aria-live="polite"></output><svg role="img" aria-label="Weight against volume. Choose a bag above for its fabrics and weights." font-size="12" font-weight="650"></svg><strong hidden></strong>';
-  const svg = ui.querySelector("svg"),
-    pick = ui.querySelector("select"),
-    out = ui.querySelector("output"),
-    tip = ui.querySelector("strong"),
-    clear = ui.querySelector("button"),
-    title = ui.querySelector("b");
-  if (!svg || !pick || !out || !tip || !clear || !title) return;
+  const svg = root.querySelector<SVGSVGElement>("svg.chart");
+  if (!svg) return;
+  const title = add(ui, "b"),
+    clear = add(ui, "button", "Clear filters");
+  add(ui, "br");
+  const pick = add(ui, "select"),
+    out = add(ui, "output"),
+    tip = add(ui, "strong");
+  pick.setAttribute("aria-label", "Find a bag");
+  out.setAttribute("aria-live", "polite");
   const picture = root.querySelector("picture");
-  picture?.after(ui);
+  picture?.parentElement?.before(ui);
   let chosen = -1,
     hover = -1,
     serial = 0,
     screen: ScreenBag[] = [],
     anchor: Element | null = null;
   const cache = new Map<string, Labels>([
-    ["358:1000:false", data.phone],
+    ["348:1000:false", data.phone],
     ["1082:1120:false", data.wide],
   ]);
   const position = () => {
@@ -66,7 +74,7 @@ async function load(root: Plot) {
     hover = i;
     const id = i < 0 ? chosen : i,
       b = bags[id],
-      g = svg.querySelector(`[data-i="${id}"]`);
+      g = svg.querySelector(`[data-point="${id}"]`);
     svg.querySelector(".hot")?.classList.remove("hot");
     svg.classList.toggle("active", !!g);
     if (g) {
@@ -113,7 +121,7 @@ async function load(root: Plot) {
     if (n !== serial) return;
     if (!active) cache.set(key, result.packed);
     screen = result.screen;
-    svg.innerHTML = result.markup;
+    svg.replaceChildren(...result.shapes.map(makeShape));
     picture?.remove();
     root.querySelectorAll<HTMLElement>("small span").forEach((e, i) => {
       e.style.color = (dark ? night : light)[i] ?? "";
@@ -125,13 +133,17 @@ async function load(root: Plot) {
     const options = bags
       .filter((b) => !active || active.has(b.slug))
       .sort((a, b) => a.fullName.localeCompare(b.fullName));
-    pick.innerHTML = `<option value="-1">Find a bag (${options.length})</option>${options.map((b) => `<option value="${b.idx}">${esc(b.fullName)}</option>`).join("")}`;
+    pick.replaceChildren(
+      new Option(`Find a bag (${options.length})`, "-1"),
+      ...options.map((b) => new Option(b.fullName, String(b.idx))),
+    );
     title.textContent = `${text || "All bags"} · ${options.length} of ${bags.length}`;
     clear.hidden = !active;
     select(options.some((b) => b.idx === chosen) ? chosen : -1);
     void render();
   };
-  const target = (e: MouseEvent) => Number((e.target as Element).closest<SVGGElement>("[data-i]")?.dataset.i ?? -1);
+  const target = (e: MouseEvent) =>
+    Number((e.target as Element).closest<SVGGElement>("[data-point]")?.dataset.point ?? -1);
   svg.onpointermove = (e) => {
     if (!e.buttons && e.pointerType === "mouse" && target(e) !== hover) highlight(target(e));
   };
@@ -139,7 +151,7 @@ async function load(root: Plot) {
   let last: MouseEvent | undefined;
   svg.onclick = (e) => {
     const el = e.target as Element;
-    if (el.closest("[data-i] text,.leader")) return select(target(e));
+    if (el.closest("[data-point] text,.leader")) return select(target(e));
     const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM()?.inverse());
     // Prefer a dot's centre over a range behind it, regardless of SVG paint order.
     const near = screen
@@ -160,6 +172,9 @@ async function load(root: Plot) {
   };
   root.refresh();
   window.addEventListener("scroll", position, true);
+  new IntersectionObserver(([entry]) => {
+    out.classList.toggle("away", !entry?.isIntersecting);
+  }).observe(root);
   new ResizeObserver(render).observe(svg);
   new MutationObserver(render).observe(document.documentElement, {
     attributes: true,

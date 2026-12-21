@@ -57,6 +57,8 @@ export interface PlotFrame {
   integrity: string;
   phone: string;
   wide: string;
+  phoneRays: string;
+  wideRays: string;
 }
 export function BackpacksPage(props: {
   plot?: PlotFrame;
@@ -378,16 +380,34 @@ export function BackpacksPage(props: {
                 data-json={props.plot.url}
                 data-integrity={props.plot.integrity}
               >
-                <picture>
-                  <source media="(max-width:600px)" srcset={props.plot.phone} />
-                  <img
-                    loading="lazy"
-                    width="1082"
-                    height="1120"
-                    src={props.plot.wide}
-                    alt="Backpack weights in grams against volume in litres. The comparison table lists every backpack."
-                  />
-                </picture>
+                <div class="chart-wrap">
+                  <picture>
+                    <source media="(max-width:600px)" srcset={props.plot.phone} />
+                    <img
+                      loading="lazy"
+                      width="1082"
+                      height="1120"
+                      src={props.plot.wide}
+                      alt="Backpack weights in grams against volume in litres. The comparison table lists every backpack."
+                    />
+                  </picture>
+                  <svg
+                    class="chart"
+                    role="img"
+                    aria-label="Weight against volume. The comparison table lists every backpack."
+                    font-size="12"
+                    font-weight="650"
+                  >
+                    <g class="contrast-guides">
+                      <svg aria-hidden="true" viewBox="0 0 348 1000">
+                        <path class="ray" d={props.plot.phoneRays} />
+                      </svg>
+                      <svg aria-hidden="true" viewBox="0 0 1082 1120">
+                        <path class="ray" d={props.plot.wideRays} />
+                      </svg>
+                    </g>
+                  </svg>
+                </div>
                 <small>
                   <span>●</span> Nylon · <span>●</span> X-Pac · <span>●</span> UHMWPE · <span>●</span> EcoPak ·{" "}
                   <span>●</span> Canvas · <span>●</span> Polyester

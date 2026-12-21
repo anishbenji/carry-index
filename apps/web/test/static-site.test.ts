@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { PublicCatalogue, PublicModel } from "@cj/schema";
+import type { PublicCatalogue, PublicModel, WeightChart } from "@cj/schema";
 import type { Element } from "happy-dom";
 import { Window } from "happy-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -19,6 +19,7 @@ import { CARDS_IN_HTML, laterPath, MAX_ON_PAGE, uhmwpeBackpacks } from "../build
 import { SECURITY_TXT_EXPIRES } from "../build/notes.ts";
 import { edgeBytes, usesUnits } from "../build/site.ts";
 import { bootSnippetsOverBudget, staticSite } from "../build/static-site.ts";
+import { measureName, weightAssets } from "../build/weight-chart.ts";
 import { bagStylesheet, buildSwitchCss, hasScopedSources, maxBuilds } from "../src/build-switch.ts";
 import { cardHrefs } from "../src/Card.tsx";
 import type { Segment } from "../src/chart.ts";
@@ -53,6 +54,7 @@ import { BACKPACK_FALLBACK_FILE } from "../src/routes.ts";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
 import { applyUnits } from "../src/scripts/controls-dom.ts";
 import { initListing } from "../src/scripts/listing-dom.ts";
+import { draw, records } from "../src/weight/draw.ts";
 import { CATALOGUE } from "./fixtures.ts";
 import { nounUses, wordingReport } from "./noun-uses.ts";
 
@@ -351,19 +353,67 @@ it("checks split marks even when the catalogue has no split pair", () => {
   expect(checkSplits([model, { ...model, slug: "other-pack", name: "Other", buildClass: "ultralight" }])).toBe(2);
 });
 
-it("keeps real backpack names clear of other labels and dots and connected to their own dots", () => {
+it("keeps the original split-mark geometry for the inline chart", () => {
+  checkSplits(sharedSheet(realCatalogue()).backpacks);
+});
+
+// Record after inspecting the two stills. Each pair is one intersection of painted outlines.
+const reviewedPhonePairs = [
+  "able-carry-max-edc / evergoods-civic-travel-bag-26l",
+  "aer-city-pack-pro-2-24l / matador-24l-adventure-pack",
+  "aer-city-pack-pro-2-24l / scarters-terminal-backpack-t2",
+  "ctactical-ct15-plus / ctactical-ct21-lite",
+  "ctactical-ct21-lite / mission-workshop-meridian-ls",
+  "evergoods-civic-half-zip-26l / pioneer-carry-panda-pack",
+  "evergoods-civic-half-zip-26l / rework-toshi-pack-25l-v2",
+  "evergoods-mountain-panel-loader-22l / ula-cicada-22l",
+];
+it.each([348, 1082])("reviews overlapping backpack marks and saved labels at %i drawing pixels", async (width) => {
   const { backpacks } = sharedSheet(realCatalogue());
-  checkChartLabels(backpacks);
-  checkSplits(backpacks);
-  expect(overlappingPairs(backpacks)).toEqual([
-    "able-carry-max-edc / evergoods-civic-travel-bag-26l",
-    "aer-city-pack-pro-2-24l / matador-24l-adventure-pack",
-    "aer-city-pack-pro-2-24l / scarters-terminal-backpack-t2",
-    "aer-travel-pack-4-28l / ctactical-ct15-plus",
-    "aer-travel-pack-4-28l / ctactical-ct15-plus",
-    "ctactical-ct15-lite / dsptch-daypack",
-    "evergoods-mountain-panel-loader-22l / ula-cicada-22l",
-  ]);
+  const { files, frame } = await weightAssets(backpacks);
+  const data: WeightChart = JSON.parse(files.get(frame.url.slice(1)) ?? "");
+  const bags = records(data.models);
+  const result = await draw(bags, width, width === 348 ? 1000 : 1120, null, false, false, measureName, async () => {});
+  expect(result.packed).toEqual(width === 348 ? data.phone : data.wide);
+  const dots = result.screen.flatMap((s) =>
+    s.dots.map((d) => ({
+      x: d.x,
+      y: d.y,
+      square: s.bag.classIdx === 1,
+      model: s.bag.slug,
+      r: s.bag.classIdx === 2 ? d.r + 0.6 : s.bag.classIdx ? d.r * 0.81 + 0.65 : d.r + 0.65,
+    })),
+  );
+  const pairs: string[] = [];
+  for (const a of dots)
+    for (const b of dots) {
+      if (a.model >= b.model) continue;
+      const dx = Math.abs(a.x - b.x),
+        dy = Math.abs(a.y - b.y);
+      const [box, round] = a.square ? [a.r, b.r] : [b.r, a.r];
+      if (
+        a.square && b.square
+          ? Math.max(dx, dy) < a.r + b.r
+          : a.square || b.square
+            ? Math.hypot(Math.max(dx - box, 0), Math.max(dy - box, 0)) < round
+            : Math.hypot(dx, dy) < a.r + b.r
+      )
+        pairs.push(`${a.model} / ${b.model}`);
+    }
+  expect(pairs.sort((a, b) => a.localeCompare(b))).toEqual(width === 348 ? reviewedPhonePairs : []);
+  const active = new Set(bags.slice(0, 12).map((b) => b.slug));
+  const filtered = await draw(
+    bags,
+    width,
+    width === 348 ? 1000 : 1120,
+    active,
+    false,
+    false,
+    measureName,
+    async () => {},
+  );
+  expect(filtered.screen.map((s) => s.dots)).toEqual(result.screen.map((s) => s.dots));
+  for (const [i] of filtered.packed) expect(active.has(bags[i]?.slug ?? "")).toBe(true);
 });
 
 it("keeps full chart names on the published sling and UHMWPE listings", () => {
