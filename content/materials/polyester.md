@@ -57,3 +57,5 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 32. [ALUULA — home page](https://aluula.com/)
 33. [ALPAKA — Flight Pouch](https://alpakagear.com/products/flight-pouch)
 34. [ALPAKA — Flight Pouch Pro](https://alpakagear.com/products/flight-pouch-pro)
+35. [ALPAKA — Flight Tote M](https://alpakagear.com/products/flight-tote-m)
+36. [ALPAKA — Flight Tote L](https://alpakagear.com/products/flight-tote-l)

@@ -91,7 +91,7 @@ Some bag brands sell UHMWPE fabrics under their own names. ALPAKA has two.
 
 ### ALPAKA Ultradyne™
 
-ALPAKA describes the face as "up to 60%" UHMWPE with recycled polyester, over a recycled nylon grid and a recycled PET backing, with no DWR. Its figures are 65 / 80 lb tear, 3,600 abrasion cycles and 200+ psi water resistance, with no test methods named [^34]. On 23 Oct 2026, ALPAKA gave no fabric weight, and its product pages called the fabric "Ultradyne™ 100D". It's used across ALPAKA's EDC and travel range, including the Flight Pouch and Flight Pouch Pro [^35][^43][^44].
+ALPAKA describes the face as "up to 60%" UHMWPE with recycled polyester, over a recycled nylon grid and a recycled PET backing, with no DWR. Its figures are 65 / 80 lb tear, 3,600 abrasion cycles and 200+ psi water resistance, with no test methods named [^34]. On 23 Oct 2026, ALPAKA gave no fabric weight, and its product pages called the fabric "Ultradyne™ 100D". It's used across ALPAKA's EDC and travel range, including the Flight pouches and slings [^35][^43][^44][^45][^46].
 
 Those numbers are close to Challenge's ULTRA 100X (69.4 / 89.6 lb, 3,600 cycles) [^16]. On 23 Oct 2026, ALPAKA gave no supplier for Ultradyne.
 

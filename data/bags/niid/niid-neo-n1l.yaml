@@ -1,0 +1,166 @@
+model:
+  id: niid-neo-n1l
+  brand: niid
+  label: NEO N1L
+  family: NEO
+  category: sling
+  sub_styles:
+  - tech-sling
+  carry_modes:
+  - shoulder
+  use:
+  - edc
+  build_class: structured
+  drawings:
+  - file: drawings/niid-neo-n1l/sketch/niid-neo-n1l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/niid-neo-n1l/sketch/niid-neo-n1l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/niid-neo-n1l/sketch/niid-neo-n1l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/niid-neo-n1l/sketch/niid-neo-n1l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  reviews: []
+  pitch:
+    text: A long, slim sling with room for a handheld console.
+    basis: ours
+    decided: '2026-12-21'
+    source: niid-neo-n1l
+variants:
+- id: niid-neo-n1l-neo-shield
+  name: NEO N1L
+  short_name: NEO Shield 210D
+  page: niid-neo-n1l
+  link:
+    url: https://niid.com/products/niid-neo-nomad-sling-bag-n1l
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - niid-neo-shield-210d
+    shell_as_written: NEO Shield (Polyester / Nylon)
+  volume_l: 5
+  weight_g: 370
+  dims_cm:
+    h: 14.5
+    w: 36
+    d: 6
+  as_written:
+    weight: 370g
+    dims: 36 x 14.5 x 6 cm
+    volume: 5L
+  price:
+    amount: 92.99
+    currency: USD
+    seller: niid
+  colourways:
+  - name: Dewy Moss
+  - name: Diamond Grid Black
+  - name: Pearly Gray
+  - name: Graphite Gray
+  checks:
+  - date: '2026-12-21'
+    source: niid-neo-n1l
+    basis: page
+    method: US product page and variant metadata. All colours show one USD price with no compare-at price.
+    fields:
+    - name
+    - price
+    - volume_l
+    - colourways
+    - opening
+  - date: '2026-12-21'
+    source: niid-neo-kickstarter
+    basis: page
+    method: Maker campaign comparison and compatibility charts
+    fields:
+    - weight_g
+    - dims_cm
+    - fabric.shell
+    note: 'Recommended Capacity: 4+0.6L. Max Capacity: 5+0.7L. Compatible: iPad mini7.'
+  - date: '2026-12-21'
+    source: niid-warranty
+    basis: page
+    method: Brand-wide returns and warranty policy
+    fields:
+    - warranty
+  units:
+    weight:
+      metric:
+        g: 370
+        from: maker
+      imperial:
+        lb: 0.82
+        from: converted
+    dims:
+      metric:
+        cm:
+        - 14.5
+        - 36
+        - 6
+        from: maker
+      imperial:
+        in:
+        - 5.7
+        - 14.2
+        - 2.4
+        from: converted
+  warranty: 1-year damage warranty
+  opening: Top zip
+  card:
+    opens:
+      value: top
+      words: Top zip
+      basis: ours
+      decided: '2026-12-21'
+      looked_at:
+      - niid-neo-n1l
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: YKK water-resistant zips
+      basis: page
+      source: niid-neo-n1l
+      read: '2026-12-21'
+      quote: YKK water-resistant zippers
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 1
+        kind: external
+      basis: page
+      source: niid-neo-n1l
+      read: '2026-12-21'
+      quote: external expandable bottle pocket
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: niid-neo-n1l-feature
+  text: An outside pocket expands to take a bottle or a compact umbrella.
+  scope: design
+  status: approved
+  sources:
+  - niid-neo-n1l
+  applies_to:
+  - niid-neo-n1l-neo-shield
+claims: []

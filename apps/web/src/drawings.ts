@@ -67,6 +67,12 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "evergoods-civic-panel-loader-16l": "cpl16",
   "evergoods-civic-panel-loader-24l": "cpl24",
   "evergoods-mountain-panel-loader-22l": "mpl22",
+  "alpaka-flight-sling-1l": "alpaka-flight-sling-1l",
+  "alpaka-flight-sling-2l": "alpaka-flight-sling-2l",
+  "alpaka-flight-tote-l": "alpaka-flight-tote-l",
+  "alpaka-flight-tote-m": "alpaka-flight-tote-m",
+  "niid-neo-n1l": "niid-neo-n1l",
+  "niid-neo-n2": "niid-neo-n2",
 };
 
 /** Required unless BODY_CENTRES explicitly declares side: null. */
@@ -432,6 +438,30 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     side: [9, 2461, [0, 0, 1921, 2500]],
     back: [7.5, 2335.5, [0, 0, 1396, 2500]],
   },
+  "alpaka-flight-sling-1l": {
+    front: [49.5, 2453.5, [0, 0, 3819, 2500]],
+    back: [51.5, 2454, [0, 0, 3854, 2500]],
+  },
+  "alpaka-flight-sling-2l": {
+    front: [45.5, 2456, [0, 0, 3827, 2500]],
+    back: [43, 2458.5, [0, 0, 3926, 2500]],
+  },
+  "alpaka-flight-tote-l": {
+    front: [1086, 2471, [0, 0, 1758, 2500]],
+    back: [1039, 2469.5, [0, 0, 1777, 2500]],
+  },
+  "alpaka-flight-tote-m": {
+    front: [1110, 2468.5, [0, 0, 1755, 2500]],
+    back: [1110, 2470, [0, 0, 1706, 2500]],
+  },
+  "niid-neo-n1l": {
+    front: [141, 2358.5, [0, 0, 5021, 2500]],
+    back: [134.5, 2343, [0, 0, 4928, 2500]],
+  },
+  "niid-neo-n2": {
+    front: [135, 2368, [0, 0, 4239, 2500]],
+    back: [128.5, 2359, [0, 0, 4164, 2500]],
+  },
 };
 
 /** Where a view's width or depth line is centred: `[centre, width]`, the body's middle and the viewBox's width it was
@@ -509,6 +539,12 @@ export const BODY_CENTRES: Readonly<
   cpl16: { front: [893, 1786], side: [1157, 1825], back: [888, 1803] },
   cpl24: { front: [900, 2013], side: [1162, 1858], back: [763, 1638] },
   mpl22: { front: [738, 1478], side: [1216, 1921], back: [698, 1396] },
+  "alpaka-flight-sling-1l": { front: [1956.5, 3819], side: null, back: [1825, 3854] },
+  "alpaka-flight-sling-2l": { front: [1929.5, 3827], side: null, back: [1860, 3926] },
+  "alpaka-flight-tote-l": { front: [879, 1758], side: null, back: [888, 1777] },
+  "alpaka-flight-tote-m": { front: [878, 1755], side: null, back: [852.5, 1706] },
+  "niid-neo-n1l": { front: [2548, 5021], side: null, back: [2398, 4928] },
+  "niid-neo-n2": { front: [2126.5, 4239], side: null, back: [2067, 4164] },
 };
 
 /**
@@ -593,6 +629,7 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   cpl16: ["front", "back"], // -1.23% and -3.56%.
   cpl24: ["back"], // +4.83%.
   mpl22: ["front", "back"], // +3.72% and +5.33%.
+  "alpaka-flight-tote-l": ["back"], // -3.2 %.
 };
 
 /** A listing fit: the share of its band's scale its views are drawn at, and its ¾'s height over theirs. */
