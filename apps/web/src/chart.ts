@@ -1055,6 +1055,13 @@ function layOut(models: readonly PublicModel[], preset: Preset | undefined, side
     const taller = atHeight(models, preset, sides, spacing);
     if (taller.labels.length) return taller;
   }
+  // Only when every search above has failed, so a chart they can place stays as it is. A crowded chart can need more
+  // than 16 passes, but past about 38 units a bag, range bars grow tall enough to shut in a long name beside them.
+  // The tallest go first because they fail within a few passes; 32 and 34 can use all of theirs.
+  for (const spacing of [36, 38, 34, 32]) {
+    const longer = atHeight(models, preset, sides, spacing, CROWDED.last.passes);
+    if (longer.labels.length) return longer;
+  }
   // Coincident marks may leave no clear leader. Keep the original scale and the complete comparison table.
   return first;
 }
@@ -1064,6 +1071,7 @@ function atHeight(
   preset: Preset | undefined,
   sides: readonly PairSide[],
   spacing: number,
+  passes = 16,
 ) {
   const point = (build: PublicModel["builds"][number]) => ({ x: build.capacityLitres, y: build.weightGrams });
   const points = chartPoints(models);
@@ -1118,7 +1126,7 @@ function atHeight(
     return { geometry: g, dots, bars, labels };
   };
   const apart = marks.map((dot, i) => ({ ...dot, x: xs[i] as number }));
-  const byModel = () => layout(apart, { reach: spacing > 18 ? 300 : 180, passes: 16, expanded: true }, true);
+  const byModel = () => layout(apart, { reach: spacing > 18 ? 300 : 180, passes, expanded: true }, true);
   if (spacing > 18) return byModel();
   const split = layout(apart);
   // Splitting a pair must never cost a name. A complete chart already wins any tie.

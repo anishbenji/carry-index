@@ -458,6 +458,29 @@ it("keeps all names when a range of weights joins a crowded row", () => {
   ]);
 });
 
+it("keeps every name when made-up bags in the crowded middle bring the catalogue to 45 backpacks", () => {
+  const { backpacks } = sharedSheet(realCatalogue());
+  const [base] = backpacks;
+  const build = base?.builds[0];
+  if (!base || !build) throw new Error("Missing backpack fixture");
+  const pack = (slug: string, name: string, capacityLitres: number, ...weights: number[]) => ({
+    ...base,
+    slug,
+    name,
+    builds: weights.map((weightGrams) => ({ ...build, slug: `${slug}-${weightGrams}`, capacityLitres, weightGrams })),
+  });
+  const added = [
+    pack("sample-pack", "Sample City Backpack", 24, 1300),
+    pack("example-pack", "Example Carry Bag", 26.6, 1300),
+    ...Array.from({ length: 7 }, (_, i) => {
+      const grams = 1400 + ((i * 70) % 300);
+      return pack(`example-${i}`, `Example Travel Pack ${i + 1}`, 20 + i, grams, grams + 250);
+    }),
+  ];
+  // Filled up to a fixed count, so the chart stays as crowded as this while the real catalogue grows.
+  checkChartLabels([...backpacks, ...added.slice(0, Math.max(0, 45 - backpacks.length))]);
+});
+
 it.each([79, 0])("keeps 48 clustered names clear and connected with a weight step of %i g", (step) => {
   const [base] = sharedSheet(realCatalogue()).backpacks;
   const build = base?.builds[0];
