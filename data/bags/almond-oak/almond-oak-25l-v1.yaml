@@ -36,7 +36,7 @@ model:
   photos: []
   reviews: []
   pitch:
-    text: A sleek, lightweight, expandable pack for one-bag travel that can work as a personal item.
+    text: A sleek, lightweight, expandable pack for one-bag travel.
     basis: ours
     decided: '2026-12-21'
     source: almond-oak-25l-v1
