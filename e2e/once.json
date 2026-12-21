@@ -1,16 +1,9 @@
 [
   {
     "file": "bag-four-views.spec.ts",
-    "title": "at 900 px every bag page stacks its four drawings with no switch, and the panel ends at its bar",
+    "title": "every desktop bag page stacks its four drawings with no switch, and the panel ends at its bar",
     "tag": "once",
-    "reason": "Sets a 900 px desktop width explicitly; dark changes colour only.",
-    "proof": "Expected: hide one desktop view or add padding below .fig-cap -> fails desktop-light."
-  },
-  {
-    "file": "bag-four-views.spec.ts",
-    "title": "at 1280 px every bag page stacks its four drawings with no switch, and the panel ends at its bar",
-    "tag": "once",
-    "reason": "Sets a 1280 px desktop width explicitly; dark changes colour only.",
+    "reason": "Sets 900 and 1280 px desktop widths explicitly; dark changes colour only.",
     "proof": "Expected: hide one desktop view or add padding below .fig-cap -> fails desktop-light."
   },
   {
