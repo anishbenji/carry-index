@@ -3,7 +3,7 @@ import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 import type { PublicCatalogue } from "@cj/schema";
 import { bagStylesheet, hasScopedSources, maxBuilds } from "../src/build-switch.ts";
 import { pagePath, SITE_ORIGIN } from "../src/content-routes.ts";
-import { combinedListings, filterModels, mainListings, TYPE_SECTIONS } from "../src/directory.ts";
+import { combinedListings, directoryTotal, filterModels, mainListings, TYPE_SECTIONS } from "../src/directory.ts";
 import { bagLayout, DRAWING_BANDS, DRAWING_OVERRIDES, drawingScales } from "../src/drawing-scale.ts";
 import type { DrawingSet } from "../src/drawings.ts";
 import { bagAlignCss } from "../src/drawings.ts";
@@ -13,7 +13,9 @@ import { photoRules } from "../src/photos.ts";
 import type { StaticPage } from "../src/render.tsx";
 import {
   BACKPACKS_FILE,
+  BACKPACKS_PATH,
   BAGS_FILE,
+  BAGS_PATH,
   backpackFallbacks,
   backpackPath,
   bagFile,
@@ -23,7 +25,7 @@ import {
   TYPE_GROUPS,
   UHMWPE_FILE,
 } from "../src/routes.ts";
-import { listingRanks } from "../src/view.ts";
+import { listingRanks, modelsByLightest } from "../src/view.ts";
 import { checkBackpacksPage } from "./backpack-size.ts";
 import { cspPolicy, hasExternalScripts, inlineHashes, sha256, withCsp } from "./csp.ts";
 import { CARDS_IN_HTML, isBackpack, laterFiles, MAX_ON_PAGE, uhmwpeBackpacks } from "./later-cards.ts";
@@ -155,8 +157,21 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
     const canonical = main.get(file);
     return canonical === undefined ? {} : { canonical };
   };
+  const listings = combinedListings(catalogue.models);
+  // Each number comes from the list its page is built from and is counted as that page counts it, so the two always
+  // match (owner, 21 Dec 2026). A listing's number appears exactly when its page is built, and Slings counts the whole
+  // listing, crossbodies included, not one category.
+  const counts = [
+    { name: "Backpacks", path: BACKPACKS_PATH, total: modelsByLightest(backpacks).length },
+    ...listings.map(({ types, path, models }) => ({
+      name: TYPE_SECTIONS[types[0]].name,
+      path,
+      total: modelsByLightest(models).length,
+    })),
+    { name: "All bags", path: BAGS_PATH, total: directoryTotal(catalogue.models) },
+  ];
   const pages: PageSpec[] = [
-    ...combinedListings(catalogue.models).map(
+    ...listings.map(
       (group): PageSpec => ({
         file: group.file,
         title: `${group.title} · ${SITE}`,
@@ -182,7 +197,7 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
       file: HOME_FILE,
       title: SITE,
       description: LANDING_DESCRIPTION,
-      page: { kind: "home", models: catalogue.models, backpacks: false },
+      page: { kind: "home", models: catalogue.models, backpacks: false, counts },
     },
     ...bags,
     {

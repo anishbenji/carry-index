@@ -1,7 +1,7 @@
 import type { PublicModel } from "@cj/schema";
 import { For, Show } from "solid-js";
 import { FacetControls } from "./Controls.tsx";
-import { directorySections, entryTokens, typePath, versionTokens, volumePills } from "./directory.ts";
+import { directorySections, directoryTotal, entryTokens, typePath, versionTokens, volumePills } from "./directory.ts";
 import { groupThousands } from "./format.ts";
 import { cardKeys, makerLine, singleCurrency, sortPrice } from "./listing-view.ts";
 import { VolumeSpread, WeightSpread } from "./measures.tsx";
@@ -101,7 +101,7 @@ export function BagsPage(props: {
 }) {
   const mixed = singleCurrency(props.models) === null;
   const sections = directorySections(props.models);
-  const total = sections.reduce((sum, section) => sum + section.models.length, 0);
+  const total = directoryTotal(props.models);
   return (
     <>
       <header class="hero">
