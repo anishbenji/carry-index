@@ -2212,6 +2212,20 @@
     "proof": "Expected: drop static comparison marks on initial no-JS render -> fails desktop-light."
   },
   {
+    "file": "table-marks.spec.ts",
+    "title": "the /slings comparison fits at 1280 px, and its columns stay put through sorts and fewer rows",
+    "tag": "once",
+    "reason": "Sets 1280 px explicitly; dark changes colour only.",
+    "proof": "Expected: drop table-layout: fixed from the comparison table -> fails desktop-light."
+  },
+  {
+    "file": "table-marks.spec.ts",
+    "title": "the /backpacks comparison fits at 1280 px, and its columns stay put through sorts and fewer rows",
+    "tag": "once",
+    "reason": "Sets 1280 px explicitly; dark changes colour only.",
+    "proof": "Expected: drop table-layout: fixed from the comparison table -> fails desktop-light."
+  },
+  {
     "file": "table-semantics.spec.ts",
     "title": "a sort button clicked before the island loads is sorted once it mounts",
     "tag": "light",

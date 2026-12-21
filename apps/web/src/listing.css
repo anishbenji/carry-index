@@ -358,6 +358,7 @@ tbody tr[hidden] {
 }
 @supports (--comparison: 1) {
   .cv.deciding-grams {
+    display: block;
     letter-spacing: 0;
     text-transform: none;
   }
@@ -573,11 +574,29 @@ main > section {
     margin-top: 1.25rem;
     border: 1.5px solid var(--ed);
   }
+  /* Set widths, so no sort, filter, version or late row moves a column. Each is sized for its longest figure or word;
+     Fabric, the longest text, takes the rest. */
   .table-scroll table {
-    min-width: 960px;
+    table-layout: fixed;
+    min-width: 66rem;
+  }
+  .table-scroll th:is(:nth-child(3), :nth-child(9)) {
+    width: 7.3em;
+  }
+  .table-scroll th:nth-child(4) {
+    width: 10.9em;
+  }
+  .table-scroll th:is(:nth-child(5), :nth-child(6), :nth-child(7)) {
+    width: 9.4em;
+  }
+  .table-scroll th:nth-child(8) {
+    width: 8em;
+  }
+  .table-scroll th:nth-child(10) {
+    width: 11em;
   }
   .table-scroll :is(th, td) {
-    padding-inline: 0.625rem;
+    padding-inline: 0.5rem;
   }
   .table-scroll tr:last-child > * {
     border-bottom: 0;
@@ -590,18 +609,20 @@ main > section {
   .table-scroll th.num {
     text-align: right;
   }
-  /* A price range breaks after its dash ("$289.99 –" over "$319.99"): on one line, the ranges leave the table too
-   little room at desktop width once a wider fallback font is in use. */
-  .table-scroll td.price-cell {
+  /* A range breaks after its dash ("$289.99 –" over "$319.99") rather than run into the next column. */
+  .table-scroll td.num {
     white-space: normal;
+  }
+  /* A line can break after the slash in "g/L". */
+  .table-scroll td:nth-child(5) .figure {
+    white-space: nowrap;
   }
   .sticky {
     position: sticky;
     left: 0;
     background: var(--s);
     border-right: 1px solid var(--l);
-    min-width: 10rem;
-    max-width: 15rem;
+    width: 8rem;
   }
   .sticky a {
     color: var(--t);
@@ -696,31 +717,18 @@ main > section {
       scroll-margin-top: 3.5rem;
     }
     .table-scroll table {
-      min-width: 44rem;
+      min-width: 0;
     }
     .table-scroll :is(th, td) {
       padding-inline: 0.375rem;
-      overflow-wrap: normal;
     }
     .table-scroll .sticky {
       width: 6rem;
-      min-width: 0;
     }
-    /* Auto layout respects each word and measurement's intrinsic width. Keep the first figures compact so
-     Weight fits beside Model, Fabric and Volume, and leave the remaining width for the later columns. */
-    .table-scroll th:where([data-sort-key="fabric"], [data-sort-key="capacity"], [data-sort-key="weight"]) {
-      width: 1px;
-    }
-    .table-scroll th[data-sort-key="opening"] {
-      width: 14rem;
-    }
-    /* A weight's note ("converted", "(520 g each)") goes under its figure and in plain letters: beside it, or in
-     spaced capitals, one note pushes the Weight column off a narrow phone. */
-    .table-scroll td .cv {
-      display: block;
+    /* A figure's note goes in plain letters: spaced capitals are wider than the column. */
+    .table-scroll td :is(.cv, .unv) {
       letter-spacing: 0;
       text-transform: none;
-      white-space: normal;
     }
     .table-scroll thead th {
       position: sticky;
@@ -734,43 +742,45 @@ main > section {
     .table-scroll thead .sticky {
       z-index: 2;
     }
+    /* Fabric takes what Model, Volume and Weight leave of the screen, less a sliver of the next column. */
+    .table-scroll th:nth-child(2) {
+      width: clamp(4.5rem, 100vw - 19rem, 12rem);
+    }
+    .table-scroll th:nth-child(3) {
+      width: 5.8em;
+    }
+    .table-scroll th:nth-child(4) {
+      width: 7.2em;
+    }
+    .table-scroll th:nth-child(10) {
+      width: 16em;
+    }
   }
   @media screen and (max-width: 399.98px) {
     .table-scroll table {
-      min-width: 46rem;
       font-size: 0.78125rem;
     }
     .table-scroll :is(th, td) {
       padding-inline: 0.25rem;
     }
     .table-scroll .sticky {
-      width: 4.5rem;
-    }
-    .table-scroll th[data-sort-key="opening"] {
-      width: 10rem;
+      width: 5rem;
     }
     .table-scroll thead th {
       font-size: 0.625rem;
       letter-spacing: 0;
     }
-  }
-
-  /* A range ("1 390–1 440 g", the widest weight) may part after its dash in the phone layout, where a wide fallback font
-   needs the room to keep Weight in view before Archivo arrives; the table parts it only when it does not fit whole. */
-  @media screen and (min-width: 700px) {
-    .table-scroll wbr {
-      display: none;
+    .table-scroll th:nth-child(2) {
+      width: clamp(4.5rem, 100vw - 17rem, 12rem);
     }
   }
-  /* With a wide fallback font, Model, Fabric, Volume and Weight sit at their longest words by 340 px. */
+  /* A wide fallback font needs the room for its longest words. */
   @media screen and (max-width: 359.98px) {
     .table-scroll :is(th, td) {
       padding-inline: 0.1875rem;
     }
   }
   @media screen and (max-width: 339.98px) {
-    /* Wider fallback glyphs need room through Weight even before Archivo is available. The Fabric column takes its
-     longest word, a maker's capitals ("MANDARIN") included. */
     .table-scroll table {
       font-size: 0.75rem;
     }
@@ -778,7 +788,7 @@ main > section {
       padding-inline: 0.0625rem;
     }
     .table-scroll .sticky {
-      width: 4rem;
+      width: 4.5rem;
     }
   }
 }
@@ -833,8 +843,7 @@ main > section {
     content-visibility: visible;
   }
 }
-/* On such a visit the table shows once all of it has arrived: a row that arrives late can widen a column and move the
-   rows already painted. What follows it in its section, a status line, shows it has all arrived (`:last-child` would not
+/* On such a visit the table shows once all of it has arrived. What follows it in its section, a status line, shows it has all arrived (`:last-child` would not
    do: Chromium matches it only once the whole section has). The card still arriving waits in the same way, as its later
    drawings and switches move the earlier ones. On backpacks the ruler arrives before its placeholder and the side
    view changes the pair’s centre. Keep the strip in layout but out of sight until its caption arrives, even on

@@ -55,22 +55,22 @@ test("at 320 px, endpoint annotations and mixed currencies follow the figures in
   const rate = row.locator("td").nth(3);
   const price = row.locator("td").nth(4);
   const verifyUnchanged = async () => {
-    await expect(price.locator(".figure")).toHaveText(["$250", "○$280 unverified (weakest)"]);
+    await expect(price.locator(".figure")).toHaveText(["$250", "○$280* converted unverified (weakest)"]);
     await expect(price.locator(".priced")).toHaveText("2 of 3 priced");
     await expect(row.locator("td").nth(1)).toHaveText("30 L");
     await expect(row.locator("td").nth(7)).toHaveText("15.5″ / 16″");
     await expect(row.locator("td").nth(8)).toHaveText("Roll top / Clamshell");
   };
   await expect(weight.locator(".u-m .best")).toHaveText("●800 (best)");
-  await expect(weight.locator(".u-m .worst")).toHaveText("○805 g converted unverified (weakest)");
+  await expect(weight.locator(".u-m .worst")).toHaveText("○805 g* converted unverified (weakest)");
   await expect(rate.locator(".u-m .best")).toHaveText("●26.7 (best)");
   await verifyUnchanged();
 
   await page.getByRole("button", { name: "Imperial", exact: true }).click();
   await expect(weight.locator(".u-m")).toBeHidden();
   await expect(weight.locator(".u-i .worst")).toBeVisible();
-  await expect(weight.locator(".u-i .worst")).toHaveText("○1.77 lb converted unverified (weakest)");
-  await expect(weight.locator(".u-i")).toHaveText("○1.77 lb converted unverified (weakest) – ●1.8 lb (best)");
+  await expect(weight.locator(".u-i .worst")).toHaveText("○1.77 lb* converted unverified (weakest)");
+  await expect(weight.locator(".u-i")).toHaveText("○1.77 lb* converted unverified (weakest) – ●1.8 lb (best)");
   await expect(weight.locator(".u-i .best")).toHaveText("●1.8 lb (best)");
   await expect(rate.locator(".u-i .best")).toHaveText("●17.0 L/lb (best)");
   await verifyUnchanged();
