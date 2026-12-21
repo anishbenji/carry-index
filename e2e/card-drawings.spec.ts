@@ -21,7 +21,7 @@ const syntheticViews: DrawingSet = {
   iso: { src: "/drawings/synthetic/sketch/iso.svg", width: 90, height: 100 },
 };
 
-async function fixture(page: Page, count = 4, path = "/backpacks", measured = true) {
+async function fixture(page: Page, count = 4, path = "/backpacks", measured = true, views = syntheticViews) {
   const base = CATALOGUE.models[0];
   if (!base) throw new Error("Missing synthetic model");
   const builds = base.builds.slice(0, 1);
@@ -32,7 +32,7 @@ async function fixture(page: Page, count = 4, path = "/backpacks", measured = tr
       ? builds
       : builds.map((build) => ({ ...build, dimensionsMm: null, dimensionsInches: null, dimensionsSource: null })),
   };
-  const drawing = Object.fromEntries(Object.entries(syntheticViews).slice(0, count)) as DrawingSet;
+  const drawing = Object.fromEntries(Object.entries(views).slice(0, count)) as DrawingSet;
   const sets = { [model.slug]: drawing };
   const { render } = await loadRenderer(`${REPO}apps/web/`);
   const props = { models: [model], drawings: sets };
@@ -123,6 +123,43 @@ test("a card with only the first pair still shows both drawings", { tag: "@light
   const images = page.locator("li.card .draw img");
   await expect(images).toHaveCount(2);
   for (const image of await images.all()) await expect(image).toBeVisible();
+});
+
+test("front straps that hang below the body clear the row's width lines", { tag: "@light" }, async ({ page }, info) => {
+  const phone = info.project.name.startsWith("phone");
+  await page.setViewportSize({ width: phone ? 390 : 1280, height: 900 });
+  // The back hangs by less than the front, so the phone strip needs the front's room for every view.
+  const front = { ...syntheticViews.front, drop: 0.12 };
+  await fixture(page, 4, "/backpacks", true, {
+    ...syntheticViews,
+    front,
+    back: { ...syntheticViews.front, src: "/drawings/synthetic/sketch/back.svg", drop: 0.02 },
+  });
+  await gotoReady(page, "/backpacks");
+  const strip = page.locator("li.card .drawing-strip");
+  await strip.scrollIntoViewIfNeeded();
+  const row = await strip.evaluate((el) => {
+    const rect = (selector: string) => {
+      const found = el.querySelector(selector);
+      if (!found) throw new Error(`Missing ${selector}`);
+      return found.getBoundingClientRect();
+    };
+    const view = (name: string) => ({
+      foot: rect(`.view-${name} img`).bottom,
+      box: rect(`.view-${name} .drawing-space`).bottom,
+      line: rect(`.view-${name} .dw`).top,
+    });
+    return { front: view("front"), side: view("side"), back: view("back") };
+  });
+  expect(row.front.foot - row.side.foot, "the made-up straps hang past the line's own gap").toBeGreaterThan(5);
+  expect(row.front.line, "the front's width line is below its straps").toBeGreaterThanOrEqual(row.front.foot);
+  expect(row.front.line - row.front.foot, "no more room than the straps need").toBeLessThanOrEqual(6);
+  expect(row.side.box, "front and side bodies share a base").toBeCloseTo(row.front.box, 1);
+  expect(row.side.line, "front and side lines share a height").toBeCloseTo(row.front.line, 1);
+  if (phone) {
+    expect(row.back.box, "the back shares the strip's base").toBeCloseTo(row.front.box, 1);
+    expect(row.back.line, "the back's line shares the strip's height").toBeCloseTo(row.front.line, 1);
+  }
 });
 
 for (const width of [1024, 1100, 1280, 1440]) {

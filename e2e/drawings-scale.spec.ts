@@ -552,7 +552,7 @@ for (const path of ["/backpacks", LISTING]) {
           const fit = listingFitIsoShare(geometry.slug ?? "");
           expect(geometry.widths, label).toEqual(ref === "side" ? ["Front", "Side", "Back"] : ["Front", "Back"]);
           expect(geometry.heights, label).toEqual(phone || ref === "front" ? ["Front"] : ["Front", "Back"]);
-          expect(geometry.overlaps, label).toEqual([]);
+          expect.soft(geometry.overlaps, label).toEqual([]);
           expect(geometry.clearance, label).toBeGreaterThanOrEqual(0);
           expect(geometry.room, `${label}: every line starts inside the strip`).toBeGreaterThanOrEqual(0);
           if (phone) {
