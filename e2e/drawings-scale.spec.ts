@@ -317,7 +317,7 @@ test("each illustrated listing card draws its side view beside the front, to the
       const build = modelSummary(model).versions[0];
       const mm = build.dimensionsMm?.height;
       if (!mm) throw new Error(`Missing height for ${slug}`);
-      await expect(draw.locator('.dh [data-unit="mm"]').first()).toHaveText(formatCm(mm, build.converted.dimensions));
+      await expect(draw.locator('.dh [data-i$="in"]').first()).toHaveText(formatCm(mm, build.converted.dimensions));
       const drawn = await pair
         .nth(1)
         .evaluate((img) => Number(img.getAttribute("height")) / img.getBoundingClientRect().height);

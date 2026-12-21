@@ -36,13 +36,14 @@ model:
   photos: []
   reviews: []
   pitch:
-    text: "A crossbody tablet sling in ULTRA laminate."
+    text: A tablet sling with a divided front pocket and a zipped wallet pocket against your back.
     basis: ours
-    decided: '2026-12-16'
+    decided: '2026-12-21'
     source: able-carry-core-sling-plus-ultra-black
 variants:
 - id: able-carry-core-sling-plus-ultra-200x
   name: Core Sling Plus ULTRA 200X
+  short_name: ULTRA
   page: able-carry-core-sling-plus-ultra-black
   link:
     url: https://ablecarry.com/products/core-sling-plus-ultra-black
@@ -136,20 +137,192 @@ variants:
     bottle_pockets: null
     hidden_pocket: null
     luggage_pass_through: null
+- id: able-carry-core-sling-plus-ripstop
+  name: Core Sling Plus Ripstop
+  short_name: Ripstop
+  page: able-carry-core-sling-plus-midnight-blue
+  link:
+    url: https://ablecarry.com/products/core-sling-plus-midnight-blue
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - recor-cordura-ripstop
+    shell_as_written: Re/Cor Recycled Cordura Nylon
+  volume_l: 4.5
+  weight_g: 570
+  dims_cm:
+    h: 22
+    w: 31
+    d: 10
+  units:
+    weight:
+      metric:
+        g: 570
+        from: maker
+      imperial:
+        lb: 1.26
+        from: maker
+        shown: 20.1 oz
+    dims:
+      metric:
+        cm:
+        - 22
+        - 31
+        - 10
+        from: maker
+      imperial:
+        in:
+        - 8.7
+        - 12.2
+        - 3.9
+        from: maker
+  price:
+    amount: 148
+    currency: USD
+    seller: able-carry
+  colourways:
+  - name: Midnight Blue
+    shell: recor-cordura-ripstop
+    page: able-carry-core-sling-plus-midnight-blue
+  warranty: Able Carry offers a lifetime guarantee.
+  checks:
+  - date: '2026-12-20'
+    source: able-carry-core-sling-plus-midnight-blue
+    basis: page
+    method: US listing. Unlabelled dimensions interpreted as W × H × D.
+    fields:
+    - name
+    - volume_l
+    - weight_g
+    - dims_cm
+    - fabric.shell
+    - colourways
+    - price
+    - warranty
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+- id: able-carry-core-sling-plus-x-pac-vx21
+  name: Core Sling Plus X-Pac VX21
+  short_name: X-Pac
+  page: able-carry-core-sling-plus-x-pac-black
+  link:
+    url: https://ablecarry.com/products/core-sling-plus-x-pac-black
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - x-pac-vx21
+    shell_as_written: VX21
+  volume_l: 4.5
+  weight_g: 590
+  dims_cm:
+    h: 22
+    w: 31
+    d: 10
+  units:
+    weight:
+      metric:
+        g: 590
+        from: maker
+      imperial:
+        lb: 1.3
+        from: maker
+        shown: 20.8 oz
+    dims:
+      metric:
+        cm:
+        - 22
+        - 31
+        - 10
+        from: maker
+      imperial:
+        in:
+        - 8.7
+        - 12.2
+        - 3.9
+        from: maker
+  price:
+    amount: 178
+    currency: USD
+    seller: able-carry
+  colourways:
+  - name: Black
+    shell: x-pac-vx21
+    page: able-carry-core-sling-plus-x-pac-black
+  - name: Olive
+    shell: x-pac-vx21
+    page: able-carry-core-sling-plus-x-pac-olive
+  warranty: Able Carry offers a lifetime guarantee.
+  checks:
+  - date: '2026-12-20'
+    source: able-carry-core-sling-plus-x-pac-black
+    basis: page
+    method: US listing. Unlabelled dimensions interpreted as W × H × D.
+    fields:
+    - name
+    - volume_l
+    - weight_g
+    - dims_cm
+    - fabric.shell
+    - colourways
+    - price
+    - warranty
+  - date: '2026-12-20'
+    source: able-carry-core-sling-plus-x-pac-olive
+    basis: page
+    method: US listing. Unlabelled dimensions interpreted as W × H × D.
+    fields:
+    - name
+    - volume_l
+    - weight_g
+    - dims_cm
+    - fabric.shell
+    - colourways
+    - price
+    - warranty
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
 features:
 - id: able-carry-core-sling-plus-ipad
   text: An 11-inch iPad fits with its case and Pencil.
   scope: design
   sources:
   - core-plus-maker
+  - able-carry-core-sling-plus-midnight-blue
+  - able-carry-core-sling-plus-x-pac-black
   applies_to: &id001
   - able-carry-core-sling-plus-ultra-200x
+  - able-carry-core-sling-plus-ripstop
+  - able-carry-core-sling-plus-x-pac-vx21
   status: approved
 - id: able-carry-core-sling-plus-stretch-pocket
   text: One pocket is made of UltraStretch, an elastic fabric reinforced with Ultra-PE fibres.
   scope: design
   sources:
   - core-plus-maker
+  - able-carry-core-sling-plus-midnight-blue
+  - able-carry-core-sling-plus-x-pac-black
   applies_to: *id001
   status: approved
 claims: []

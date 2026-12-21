@@ -1,4 +1,5 @@
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import type { CallExpression, Node } from "typescript/unstable/ast";
@@ -44,6 +45,45 @@ export function contentPages(root: string): string[] {
 export function sourcePages(root: string): string[] {
   const models = readCatalogue(root).map((model) => model.slug);
   return ["backpacks/uhmwpe.html", ...models.map((id) => `bags/${id}.html`), ...contentPages(root), "404.html"];
+}
+
+const builtPages = new Map<string, string[]>();
+
+/** Below the 60 s hooks that call `builtPageFiles`: a hook's own timeout cannot interrupt `spawnSync`. */
+const PAGE_LIST_TIMEOUT_MS = 45_000;
+
+/**
+ * Every page file the build emits, from the build's own page list (`apps/web/build/page-files.ts`), without building.
+ * Run as a child process because the build code belongs to another TypeScript project.
+ */
+export function builtPageFiles(root: string, timeout = PAGE_LIST_TIMEOUT_MS): string[] {
+  const known = builtPages.get(root);
+  if (known) return known;
+  const dir = mkdtempSync(join(tmpdir(), "cj-checks-pages-"));
+  try {
+    const out = join(dir, "pages.json");
+    const run = spawnSync("bun", [join(root, "apps/web/build/page-files.ts"), out], {
+      cwd: root,
+      encoding: "utf8",
+      timeout,
+      killSignal: "SIGKILL",
+      maxBuffer: 16 * 1024 * 1024,
+    });
+    if (run.error || run.status !== 0) {
+      const reasons = [
+        run.error?.message,
+        run.signal && `signal ${run.signal}`,
+        run.status !== null && `status ${run.status}`,
+        run.stderr?.trim(),
+      ].filter(Boolean);
+      throw new Error(`the build's page list could not be read:\n${reasons.join("\n")}`, { cause: run.error });
+    }
+    const files = (JSON.parse(readFileSync(out, "utf8")) as string[]).sort((a, b) => a.localeCompare(b));
+    builtPages.set(root, files);
+    return files;
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 }
 
 export function unboundedQuantifiers(source: string): string[] {

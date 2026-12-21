@@ -6,11 +6,11 @@ import {
   parseUnits,
   readTheme,
   readUnits,
-  removeStorage,
   safeLocalStorage,
   saveTheme,
   saveUnits,
-  writeStorage,
+  THEME_KEY,
+  UNITS_KEY,
 } from "./prefs.ts";
 
 export interface ListingIsland {
@@ -32,20 +32,14 @@ export interface ControlsOptions {
 /** The sessionStorage key that records the one reload after the listing island failed to load. */
 export const ISLAND_RELOAD_KEY = "cj-island-reload";
 
-function safeSessionStorage(): StorageLike | null {
-  try {
-    return typeof sessionStorage === "undefined" ? null : sessionStorage;
-  } catch {
-    return null;
-  }
-}
-
 const mountedDocs = new WeakSet<Document>();
 
 /** The events that load the listing island on first interaction with its controls or the sortable table. */
 const INTERACTIONS = ["pointerdown", "focusin", "change", "click", "comparison-filter"] as const;
 
 /** The theme button's word for each choice, and the choice its next press makes: Auto, Light, Dark, Auto. */
+const THEMES: readonly ThemeChoice[] = ["system", "light", "dark"];
+const LABELS = ["Auto", "Light", "Dark"] as const;
 export const THEME_LABELS: Readonly<Record<ThemeChoice, string>> = { system: "Auto", light: "Light", dark: "Dark" };
 const NEXT_THEME: Readonly<Record<ThemeChoice, ThemeChoice>> = { system: "light", light: "dark", dark: "system" };
 
@@ -58,7 +52,7 @@ export function applyTheme(root: HTMLElement, choice: ThemeChoice): void {
 }
 
 /**
- * Switches every `<span data-unit="g|mm|gpl" data-i="<imperial text>">` between its metric text (kept in `data-m` the
+ * Switches every `<span data-i="<imperial text>">` between its metric text (kept in `data-m` the
  * first time it changes) and the imperial text the build wrote into `data-i`, writing a label only when its text
  * changes (a metric page load writes nothing at all: no label, no `data-m`, no root attribute). The imperial text is
  * worked out at build time from the maker's own figures where it prints them (docs/units.md, rule 1), so nothing is
@@ -74,10 +68,11 @@ export function applyUnits(doc: Document, choice: UnitsChoice): void {
     else delete root.dataset.units;
   }
 
-  for (const el of doc.querySelectorAll<HTMLElement>(imperial ? "[data-unit][data-i]" : "[data-unit][data-m]")) {
+  for (const el of doc.querySelectorAll<HTMLElement>(imperial ? "[data-i]" : "[data-i][data-m]")) {
     const d = el.dataset;
     const shown = imperial ? d.i : d.m;
-    if ((d.unit !== "g" && d.unit !== "mm" && d.unit !== "gpl") || !d.i || shown === undefined) continue;
+    if ((d.unit !== undefined && d.unit !== "g" && d.unit !== "mm" && d.unit !== "gpl") || !d.i || shown === undefined)
+      continue;
     if (el.textContent === shown) continue;
     d.m ??= el.textContent ?? "";
     el.textContent = shown;
@@ -101,7 +96,7 @@ export function sayBuild(input: HTMLInputElement): void {
     return v ? (el?.parentElement?.querySelector(".unv") ? `${v} unverified` : v) : "";
   };
   const name = input.closest("label")?.textContent?.trim() ?? "";
-  const weight = fig(`.bp[data-bp="${input.value}"] [data-unit="g"]`);
+  const weight = fig(`.bp[data-bp="${input.value}"] [data-g]`);
   const price = fig(`.buy[data-bp="${input.value}"] .price`);
   status.textContent = [name && (weight ? `${name} weighs ${weight}.` : `${name}.`), price && `List price ${price}.`]
     .filter(Boolean)
@@ -374,7 +369,8 @@ const VISIBILITY_CHANGE = "contentvisibilityautostatechange";
  */
 function keepPlace(doc: Document, view: Window): void {
   const { history } = view;
-  const { dataset } = doc.documentElement;
+  const root = doc.documentElement;
+  const { dataset } = root;
   // The cards drawn on this visit, whose heights are real (or were, before a resize or a switch of units). A drag of the scroll bar passes over others, which a return
   // would lay out at their real heights before the controls can make up the difference, so it keeps no place.
   const drawn = new WeakSet<EventTarget>();
@@ -399,14 +395,18 @@ function keepPlace(doc: Document, view: Window): void {
     const y = view.scrollY;
     // The last to start above the middle of the screen is the one being read.
     let el: Element | undefined;
+    let elTop = 0;
     if (y > 0) {
       markDrawn();
-      const above = [...doc.querySelectorAll("main > section[id], #packs .card:not([hidden])")].filter(
-        (found) => found.getBoundingClientRect().top <= view.innerHeight / 2,
-      );
-      if (above.every((found) => !found.matches(".card") || drawn.has(found))) el = above.at(-1);
+      const above = [...doc.querySelectorAll("main > section[id], #packs .card:not([hidden])")]
+        .map((found) => [found, found.getBoundingClientRect().top] as const)
+        .filter(([, top]) => top <= view.innerHeight / 2);
+      if (above.every(([found]) => !found.matches(".card") || drawn.has(found))) {
+        const last = above.at(-1);
+        if (last) [el, elTop] = last;
+      }
     }
-    const place = el ? `#place;${el.id};${el.getBoundingClientRect().top.toFixed(2)};${y.toFixed(2)};` : null;
+    const place = el ? `#place;${el.id};${elTop.toFixed(2)};${y.toFixed(2)};` : null;
     if (place !== held) history.replaceState(place, "");
   };
   // The page also moves without a scroll: as the cards a scroll reached are drawn, and on a switch of units, a filter, a
@@ -431,7 +431,7 @@ function keepPlace(doc: Document, view: Window): void {
   const packs = other?.parentElement;
   if (packs && view.location.search) {
     pending = true;
-    doc.documentElement.style.overflowAnchor = "none";
+    root.style.overflowAnchor = "none";
     const observer = new MutationObserver(() => {
       if (other.isConnected) return;
       // The heading and count also change height. Reveal the new list at its final position.
@@ -457,7 +457,7 @@ function keepPlace(doc: Document, view: Window): void {
       const el = pending && other?.isConnected ? null : doc.getElementById(id);
       if (pending && packs) {
         packs.style.visibility = "";
-        doc.documentElement.style.overflowAnchor = "";
+        root.style.overflowAnchor = "";
         markDrawn();
         soon();
       }
@@ -467,7 +467,7 @@ function keepPlace(doc: Document, view: Window): void {
       // Chromium may go by an element it noted rather than by the number. Beside a later card's short entry that is
       // the wrong place, so on a large list any position no wheel has moved is the browser's own.
       const untouched =
-        (Math.abs(view.scrollY - Math.min(Number(y), doc.documentElement.scrollHeight - view.innerHeight)) < 2 ||
+        (Math.abs(view.scrollY - Math.min(Number(y), root.scrollHeight - view.innerHeight)) < 2 ||
           (!dataset.w && doc.querySelector("[data-later]"))) &&
         (doc.activeElement ?? doc.body) === doc.body &&
         !view.navigator.userActivation?.hasBeenActive &&
@@ -486,6 +486,23 @@ function keepPlace(doc: Document, view: Window): void {
   }
 }
 
+// A theme change swaps the colour variables at once, so a colour transition would trail the rest of the page: the
+// stylesheet turns transitions off under `theme-switching`, held for two frames (the styles are recalculated in
+// between). A change that follows before then starts the two frames again.
+function createTransitionHold(root: HTMLElement, view: (Window & typeof globalThis) | null): () => void {
+  let switches = 0;
+  return () => {
+    if (!view) return;
+    const latest = ++switches;
+    root.classList.add("theme-switching");
+    view.requestAnimationFrame(() =>
+      view.requestAnimationFrame(() => {
+        if (latest === switches) root.classList.remove("theme-switching");
+      }),
+    );
+  };
+}
+
 function setupTheme(
   doc: Document,
   storage: StorageLike | null,
@@ -494,21 +511,7 @@ function setupTheme(
 ) {
   const root = doc.documentElement;
   const view = doc.defaultView;
-
-  // A theme change swaps the colour variables at once, so a colour transition would trail the rest of the page: the
-  // stylesheet turns transitions off under `theme-switching`, held for two frames (the styles are recalculated in
-  // between). A change that follows before then starts the two frames again.
-  let themeSwitches = 0;
-  const holdTransitions = (): void => {
-    if (!view) return;
-    const latest = ++themeSwitches;
-    root.classList.add("theme-switching");
-    view.requestAnimationFrame(() =>
-      view.requestAnimationFrame(() => {
-        if (latest === themeSwitches) root.classList.remove("theme-switching");
-      }),
-    );
-  };
+  const holdTransitions = createTransitionHold(root, view);
   // Under Auto the system changes the theme, with no call to setTheme; fixed Light/Dark ignores system changes.
   view?.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
     if (parseTheme(root.dataset.theme) === "system") {
@@ -637,7 +640,16 @@ function mountListingSurface(doc: Document, view: (Window & typeof globalThis) |
   // The island loads on first interaction with the listing controls or the sortable table (ADR-0017: the listing's
   // JavaScript before a widget opens is the controls script alone). A caller may also schedule it, as tests do.
 
-  const session = options.session !== undefined ? options.session : safeSessionStorage();
+  const session =
+    options.session !== undefined
+      ? options.session
+      : (() => {
+          try {
+            return typeof sessionStorage === "undefined" ? null : sessionStorage;
+          } catch {
+            return null;
+          }
+        })();
   const reload = options.reload ?? (() => doc.defaultView?.location.reload());
 
   // A deploy can remove the hashed island a page loaded before it (architecture doc, caching): a failed import
@@ -647,7 +659,10 @@ function mountListingSurface(doc: Document, view: (Window & typeof globalThis) |
     // Unlike an absent key, a blocked read must never trigger another reload.
     let retry = false;
     try {
-      retry = session?.getItem(ISLAND_RELOAD_KEY) === null && writeStorage(session, ISLAND_RELOAD_KEY, "1");
+      if (session?.getItem(ISLAND_RELOAD_KEY) === null) {
+        session.setItem(ISLAND_RELOAD_KEY, "1");
+        retry = true;
+      }
     } catch {
       // Storage is blocked. Leave the static page usable.
     }
@@ -669,7 +684,9 @@ function mountListingSurface(doc: Document, view: (Window & typeof globalThis) |
     void loadListing()
       .then((island) => {
         for (const type of INTERACTIONS) doc.removeEventListener(type, onInteract, true);
-        removeStorage(session, ISLAND_RELOAD_KEY);
+        try {
+          session?.removeItem(ISLAND_RELOAD_KEY);
+        } catch {}
         island.initListing(doc, pendingTrigger);
         pendingTrigger = null;
       })
@@ -686,6 +703,14 @@ function mountListingSurface(doc: Document, view: (Window & typeof globalThis) |
   };
 
   for (const type of INTERACTIONS) doc.addEventListener(type, onInteract, true);
+  // Large-list scripts dispatch this event on `doc` after adding or restoring cards so active units apply without duplicating `applyUnits`.
+  doc.addEventListener(
+    VISIBILITY_CHANGE,
+    (event) => {
+      if (event.target === doc) applyUnits(doc, parseUnits(doc.documentElement.dataset.units));
+    },
+    true,
+  );
   options.scheduleIdle?.(triggerLoad);
   if (view?.history) keepPlace(doc, view);
 }
@@ -775,11 +800,17 @@ function mountBagControls(doc: Document, options: ControlsOptions): (Window & ty
 }
 
 /**
- * Controls for pages already booted by the full boot snippet (which already resolved the US time-zone default into
- * `:root[data-units]` before first paint), so those entries need not ship `US_TIME_ZONE`, `browserTimeZone`,
- * `<select>` preference handlers, or `content-visibility: auto` scroll-box logic.
+ * Controls for pages already booted by the full boot snippet, so those entries need not ship `<select>` preference
+ * handlers. Listing controls pass `fallbackUnits` so persisted bfcache restores after clearing storage still fall back
+ * to the timezone default rather than the unit active at boot.
  */
-export function initBootedBagControls(doc: Document, onChange?: () => void): void {
+function mountBootedControls(
+  doc: Document,
+  syncBoxes: (doc: Document) => void,
+  observeBoxes: (doc: Document, view: (Window & typeof globalThis) | null) => void,
+  onChange?: () => void,
+  fallbackUnits?: () => UnitsChoice,
+): { view: (Window & typeof globalThis) | null; setTheme: (t: ThemeChoice, save?: boolean) => void } {
   const root = doc.documentElement;
   const view = doc.defaultView;
   let storage: StorageLike | null = null;
@@ -798,27 +829,13 @@ export function initBootedBagControls(doc: Document, onChange?: () => void): voi
       v ? storage?.setItem(k, v) : storage?.removeItem(k);
     } catch {}
   };
-  const themes: readonly ThemeChoice[] = ["system", "light", "dark"];
-  const labels = ["Auto", "Light", "Dark"];
-  const themeOf = (v: unknown): ThemeChoice => (v === "light" || v === "dark" ? v : "system");
-  const unitOf = (v: unknown): UnitsChoice => (v === "imperial" ? "imperial" : "metric");
-  const fallback = unitOf(root.dataset.units);
-  let switches = 0;
-  const hold = (): void => {
-    if (!view) return;
-    const n = ++switches;
-    root.classList.add("theme-switching");
-    view.requestAnimationFrame(() =>
-      view.requestAnimationFrame(() => {
-        if (n === switches) root.classList.remove("theme-switching");
-      }),
-    );
-  };
+  const fallback = parseUnits(root.dataset.units);
+  const hold = createTransitionHold(root, view);
   const setTheme = (t: ThemeChoice, save?: boolean): void => {
-    if (save || t !== themeOf(root.dataset.theme)) hold();
+    if (save || t !== parseTheme(root.dataset.theme)) hold();
     applyTheme(root, t);
-    if (save) set("cj-theme", t === "system" ? "" : t);
-    const label = labels[themes.indexOf(t)] as string;
+    if (save) set(THEME_KEY, t === "system" ? "" : t);
+    const label = LABELS[THEMES.indexOf(t)] as string;
     for (const el of doc.querySelectorAll("[data-theme-label]")) {
       if (el.textContent !== label) el.textContent = label;
     }
@@ -826,37 +843,43 @@ export function initBootedBagControls(doc: Document, onChange?: () => void): voi
   };
   const setUnits = (u: UnitsChoice, save?: boolean): void => {
     applyUnits(doc, u);
-    if (save) set("cj-units", u);
-    for (const btn of doc.querySelectorAll<HTMLElement>("[data-units-set]")) {
-      const on = String(unitOf(btn.dataset.unitsSet) === u);
-      if (btn.getAttribute("aria-pressed") !== on) btn.setAttribute("aria-pressed", on);
-    }
+    if (save) set(UNITS_KEY, u);
+    for (const btn of doc.querySelectorAll<HTMLElement>("[data-units-set]"))
+      press(btn, parseUnits(btn.dataset.unitsSet) === u);
     onChange?.();
   };
   const sync = (): void => {
-    setTheme(themeOf(storage ? get("cj-theme") : root.dataset.theme));
-    const saved = storage ? get("cj-units") : null;
-    setUnits(saved === "metric" || saved === "imperial" ? saved : storage ? fallback : unitOf(root.dataset.units));
+    setTheme(parseTheme(storage ? get(THEME_KEY) : root.dataset.theme));
+    const saved = storage ? get(UNITS_KEY) : null;
+    setUnits(
+      saved === "metric" || saved === "imperial"
+        ? saved
+        : storage
+          ? fallbackUnits
+            ? fallbackUnits()
+            : fallback
+          : parseUnits(root.dataset.units),
+    );
   };
   view?.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
-    if (themeOf(root.dataset.theme) === "system") {
+    if (parseTheme(root.dataset.theme) === "system") {
       hold();
       onChange?.();
     }
   });
   sync();
-  syncSimpleScrollBoxes(doc);
+  syncBoxes(doc);
   for (const el of doc.querySelectorAll<HTMLElement>('[data-controls="prefs"]')) el.hidden = false;
   doc.addEventListener("click", (e) => {
     const t = e.target instanceof Element ? e.target : null;
     if (t?.closest("[data-theme-cycle]")) {
-      const i = (themes.indexOf(themeOf(root.dataset.theme)) + 1) % 3;
-      setTheme(themes[i] as ThemeChoice, true);
-      for (const s of doc.querySelectorAll("[data-theme-status]")) s.textContent = `Theme: ${labels[i]}`;
+      const i = (THEMES.indexOf(parseTheme(root.dataset.theme)) + 1) % 3;
+      setTheme(THEMES[i] as ThemeChoice, true);
+      for (const s of doc.querySelectorAll("[data-theme-status]")) s.textContent = `Theme: ${LABELS[i]}`;
       return;
     }
     const u = t?.closest<HTMLElement>("[data-units-set]");
-    if (u) setUnits(unitOf(u.dataset.unitsSet), true);
+    if (u) setUnits(parseUnits(u.dataset.unitsSet), true);
   });
   doc.addEventListener("change", (e) => {
     const t = e.target;
@@ -865,10 +888,40 @@ export function initBootedBagControls(doc: Document, onChange?: () => void): voi
       onChange?.();
     }
   });
-  observeSimpleScrollBoxes(doc, view);
+  observeBoxes(doc, view);
   view?.addEventListener("pageshow", (e) => {
     if ((e as PageTransitionEvent).persisted) sync();
   });
+  return { view, setTheme };
+}
+
+export function initBootedBagControls(doc: Document, onChange?: () => void): void {
+  mountBootedControls(doc, syncSimpleScrollBoxes, observeSimpleScrollBoxes, onChange);
+}
+
+/**
+ * Booted listing controls: shared booted preference/build controls plus `[data-theme-set]`, timezone-default units
+ * fallback on persisted pageshow, content-visibility scroll boxes, bare-template script activation, lazy listing
+ * island loader and return-to-your-bag state.
+ */
+export function initBootedListingControls(doc: Document, timeZone?: string): void {
+  const { view, setTheme } = mountBootedControls(
+    doc,
+    syncScrollBoxes,
+    observeScrollBoxes,
+    () => {
+      const theme = parseTheme(doc.documentElement.dataset.theme);
+      for (const btn of doc.querySelectorAll<HTMLElement>("[data-theme-set]"))
+        press(btn, parseTheme(btn.dataset.themeSet) === theme);
+    },
+    () => defaultUnits(timeZone ?? browserTimeZone()),
+  );
+  doc.addEventListener("click", (e) => {
+    const btn = e.target instanceof Element ? e.target.closest<HTMLElement>("[data-theme-set]") : null;
+    if (btn) setTheme(parseTheme(btn.dataset.themeSet), true);
+  });
+  for (const late of doc.querySelectorAll("template")) if (!late.attributes.length) late.after(late.content);
+  mountListingSurface(doc, view, {});
 }
 
 export { syncSimpleScrollBoxes };

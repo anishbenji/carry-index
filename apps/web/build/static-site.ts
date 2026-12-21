@@ -8,9 +8,10 @@ import type { Plugin } from "vite";
 import { createRunnableDevEnvironment, resolveConfig, version as viteVersion } from "vite";
 import { listingStylesheet, maxBuilds } from "../src/build-switch.ts";
 import { chartLayout, chartRules, chartSlotCss } from "../src/chart.ts";
-import { shortAddressRules, TYPE_SECTIONS, typeIsLive } from "../src/directory.ts";
+import { shortAddressRules, TYPE_SECTIONS } from "../src/directory.ts";
 import { DRAWING_BANDS, DRAWING_OVERRIDES, drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
 import type { renderBody } from "../src/render.tsx";
+import { UHMWPE_FILE } from "../src/routes.ts";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
 import { listingGeometryCss } from "./drawings.ts";
 import { fitAssets } from "./fit.ts";
@@ -213,7 +214,7 @@ export function controlsChunkProblem(chunk: ScriptChunk, name = "controls"): str
     : `cj-static-site: the ${name} script, which non-listing pages load, ${found.join("; ")}`;
 }
 
-const ENTRY_QUERY = /\?entry=(bag|home|listing|large)$/;
+const ENTRY_QUERY = /\?entry=(bag|home|listing|large|directory)$/;
 
 /** The exact Vite version whose `\0vite/preload-helper.js` contract has been verified for our pass-through override. */
 export const PRELOAD_HELPER_VITE_VERSION = "8.3.8";
@@ -239,6 +240,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
     [resolve(scriptsDir, "controls-bag.ts"), "bag"],
     [resolve(scriptsDir, "controls-home.ts"), "home"],
     [resolve(scriptsDir, "controls-listing.ts"), "listing"],
+    [resolve(scriptsDir, "bags.ts"), "directory"],
     [resolve(scriptsDir, "large-list.ts"), "large"],
   ]);
   let siteData: ReturnType<typeof loadSite> | undefined;
@@ -297,8 +299,8 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         const source = readFileSync(realPath, "utf8");
         return fit && realPath.endsWith("/fit.ts")
           ? source.replace(
-              "load(__FIT_ASSET__)",
-              `load(${JSON.stringify({ url: fit.summary.url, integrity: fit.summary.integrity })})`,
+              "declare const __FIT_ASSET__: VerifiedAsset;",
+              `const __FIT_ASSET__ = ${JSON.stringify(fit.summary)};`,
             )
           : source;
       },
@@ -532,11 +534,16 @@ export function staticSite(options: StaticSiteOptions): Plugin {
             chartCss,
             builds,
           );
-        // Each listed bag costs the sheet a rule, so only share while /backpacks fits and adds no bags.
-        listingCss = sheet(
+        const shared = sheet(
           listingSheetBags(catalogue),
           chartRules(ownSheet ? (largeUhmwpe ? [] : onUhmwpe) : onBackpacks, [[ownSheet ? [] : onUhmwpe, ".uc"]]),
         );
+        // Each listed bag costs its sheet a rule. While only /backpacks/uhmwpe needs these bags' rules it takes them in a
+        // sheet of its own, so the shared one, which also holds the notes' rules, does not grow with the list.
+        if (ownSheet && !largeUhmwpe && pages.some(({ file }) => file === UHMWPE_FILE)) {
+          combinedCss.set(UHMWPE_FILE, shared);
+          listingCss = sheet([], chartRules([], []));
+        } else listingCss = shared;
         if (ownSheet)
           largeListCss = sheet(
             onBackpacks,
@@ -545,16 +552,19 @@ export function staticSite(options: StaticSiteOptions): Plugin {
           );
       }
       const renderPage = render;
-      const slings = typeIsLive(catalogue.models, TYPE_SECTIONS.sling);
+      const sections = pages.flatMap(({ page }) =>
+        page.kind === "backpacks" && page.group ? [TYPE_SECTIONS[page.group.types[0]]] : [],
+      );
       const site = assembleSite({
         combinedCss,
         pages,
         ...(sharing ? { images: sharing.images } : {}),
-        renderBody: (page) => renderPage(page, journal.posts[0], slings),
+        renderBody: (page) => renderPage(page, journal.posts[0], sections),
         css,
         ...(homeSheet?.type === "asset" ? { homeCss: text(homeSheet.source) } : {}),
         ...(listingCss === undefined ? {} : { listingCss }),
         ...(largeListCss === undefined ? {} : { largeListCss }),
+        ...(listingSheet?.type === "asset" ? { compareCss: text(listingSheet.source) } : {}),
         ...(bagCss === undefined ? {} : { bagCss, perBagSwitch: true }),
         ...(options.testWithoutBagSheet ? { testWithoutBagSheet: true as const } : {}),
         headers,

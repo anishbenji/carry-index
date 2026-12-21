@@ -13,6 +13,7 @@ import {
   CLASS_NAMES,
   cardKeys,
   classRanges,
+  dollarAmount,
   fabricCardUsage,
   formatPriceRange,
   makerLine,
@@ -48,23 +49,6 @@ import { listingRanks, listingStats, modelSummary, modelsByLightest } from "./vi
 export interface LaterBags {
   build: string;
   after: number;
-}
-
-function priceRangesOf(models: readonly PublicModel[]) {
-  const byCurrency = new Map<string, Parameters<typeof formatPriceRange>[0]>();
-  for (const model of models) {
-    for (const build of model.builds) {
-      if (!build.listPrice) continue;
-      const { amount, currency, rate } = build.listPrice;
-      const cur = byCurrency.get(currency);
-      if (!cur) byCurrency.set(currency, { currency, min: amount, max: amount, rate });
-      else {
-        cur.min = Math.min(cur.min, amount);
-        cur.max = Math.max(cur.max, amount);
-      }
-    }
-  }
-  return [...byCurrency.values()];
 }
 
 export function BackpacksPage(props: {
@@ -163,13 +147,13 @@ export function BackpacksPage(props: {
           </nav>
         </header>
         {second ? (
-          <section id="packs" class="bpacks" aria-labelledby="packsH">
+          <section id="packs" class="bpacks" aria-labelledby="packsH" data-list={base}>
             <h2 class="display" id="packsH">
               Specs and reviews
             </h2>
             {scaleNote(groups.slice(CARDS_IN_HTML))}
             {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role when list-style is none. */}
-            <ol class="cards" role="list" start={CARDS_IN_HTML + 1}>
+            <ol class="cards" role="list" start={CARDS_IN_HTML + 1} data-facet-list="backpacks">
               <For each={models.slice(CARDS_IN_HTML)}>{card}</For>
             </ol>
             <h2 class="display">
@@ -192,7 +176,7 @@ export function BackpacksPage(props: {
     );
   }
   const stats = models.length > 0 ? listingStats(models) : undefined;
-  const priceRanges = priceRangesOf(models);
+  const prices = models.flatMap((m) => m.builds.flatMap((b) => (b.listPrice ? dollarAmount(b.listPrice) : [])));
   const classes = BUILD_CLASSES.filter((c) => models.some((m) => m.buildClass === c));
   const ranges = classRanges(models);
   const fabricCards = FAMILIES.map((f) => ({
@@ -242,7 +226,11 @@ export function BackpacksPage(props: {
             <span class="chip">
               <WeightSpread grams={stats.weight} pounds={stats.pounds} />
             </span>
-            <For each={priceRanges}>{(range) => <span class="chip">{formatPriceRange(range)}</span>}</For>
+            <Show when={prices.length > 0}>
+              <span class="chip">
+                {formatPriceRange({ currency: "USD", min: Math.min(...prices), max: Math.max(...prices) })}
+              </span>
+            </Show>
           </p>
         )}
         <Show when={models.length > 0}>
@@ -272,7 +260,7 @@ export function BackpacksPage(props: {
           </nav>
         </Show>
       </header>
-      <section id="packs" class="bpacks" aria-labelledby="packsH">
+      <section id="packs" class="bpacks" aria-labelledby="packsH" data-list={base}>
         <h2 class="display" id="packsH">
           Specs and reviews
         </h2>
@@ -354,21 +342,32 @@ export function BackpacksPage(props: {
           <h2 class="display" id="mapH">
             {props.group || props.uhmwpe ? "Weight against volume" : "Weight against volume (all backpacks)"}
           </h2>
-          {!props.group && (
-            <p class="lede">
-              <ClassRange label="Ultralight packs" range={ranges.ultralight} />
-              <ClassRange
-                label="Structured packs"
-                range={ranges.structured}
-                tail=" Frames, padding and heavier zips add weight."
-              />
-              <ClassRange label={packableLabel(models)} range={ranges.packable} one={packableBuilds(models) === 1} />
+          <Show
+            when={current === 1 || props.uhmwpe}
+            fallback={
+              <p class="lede">
+                <a data-chart href={`${base}#map`}>
+                  Chart on page 1
+                </a>
+              </p>
+            }
+          >
+            {!props.group && (
+              <p class="lede">
+                <ClassRange label="Ultralight packs" range={ranges.ultralight} />
+                <ClassRange
+                  label="Structured packs"
+                  range={ranges.structured}
+                  tail=" Frames, padding and heavier zips add weight."
+                />
+                <ClassRange label={packableLabel(models)} range={ranges.packable} one={packableBuilds(models) === 1} />
+              </p>
+            )}
+            <Chart preset={props.group?.chart} models={models} backpacks uhmwpe={props.uhmwpe} />
+            <p class="legend">
+              <For each={classes}>{(c) => <span class={`lg c-${c}`}>{CLASS_NAMES[c]}</span>}</For>
             </p>
-          )}
-          <Chart preset={props.group?.chart} models={models} backpacks uhmwpe={props.uhmwpe} />
-          <p class="legend">
-            <For each={classes}>{(c) => <span class={`lg c-${c}`}>{CLASS_NAMES[c]}</span>}</For>
-          </p>
+          </Show>
         </section>
       </Show>
       <Show when={fabricCards.length > 0}>

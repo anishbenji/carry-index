@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { comparisonFixture } from "./comparison-fixture.ts";
 import { exportedModels } from "./drawing-catalogue.ts";
-import { gotoReady, paged } from "./ready.ts";
+import { comparisonOf, gotoReady, paged } from "./ready.ts";
 
 const LISTING = "/backpacks/uhmwpe";
 
@@ -149,7 +149,7 @@ test("filtering a tied gram weight updates its imperial note, suffix and range d
   await expect(note).toHaveCount(0);
   await expect(suffix).toHaveCount(0);
   await expect(dash).toHaveCount(0);
-  await expect(row.locator("td:nth-child(4) [data-unit]")).toHaveText("1.15 lb");
+  await expect(row.locator("td:nth-child(4) [data-i]")).toHaveText("1.15 lb");
   await page.getByRole("button", { name: "Reset filters" }).click();
   await expect(note).toHaveText("(520 g each)");
   await expect(suffix).toHaveText("lb");
@@ -161,7 +161,7 @@ test("filtering a tied gram weight updates its imperial note, suffix and range d
     ["fold", "1.13"],
   ]) {
     const weight = page.locator(`tr[data-model="${slug}"] td:nth-child(4)`);
-    await expect(weight.locator("[data-unit]")).toHaveText(`${pounds} lb`);
+    await expect(weight.locator("[data-i]")).toHaveText(`${pounds} lb`);
     await expect(weight.locator(".deciding-grams")).toHaveText("(520 g each)");
   }
 });
@@ -229,3 +229,49 @@ test("axe finds no WCAG 2.2 AA violation in the comparison table's section", asy
     .analyze();
   expect(results.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
 });
+
+for (const path of ["/slings", "/backpacks"]) {
+  test(`the ${path} comparison fits at 1280 px, and its columns stay put through sorts and fewer rows`, {
+    tag: "@once",
+  }, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await gotoReady(page, await comparisonOf(page.request, path));
+    const box = page.locator(".table-scroll");
+    const read = () =>
+      box.evaluate((el) => ({
+        overflow: el.scrollWidth - el.clientWidth,
+        spilt: [...el.querySelectorAll("th, td")].filter((cell) => cell.scrollWidth > cell.clientWidth + 1).length,
+        widths: [...el.querySelectorAll("thead th")].map((th) => th.getBoundingClientRect().width),
+      }));
+    const start = await read();
+    for (const units of ["imperial", "metric"]) {
+      await page.locator(`[data-units-set="${units}"]`).click();
+      expect(await read(), units).toEqual({ overflow: 0, spilt: 0, widths: start.widths });
+    }
+    for (const sort of await box.locator("thead button").all()) {
+      await sort.click();
+      await expect(sort.locator("..")).toHaveAttribute("aria-sort", /./);
+      expect(await read()).toEqual({ overflow: 0, spilt: 0, widths: start.widths });
+    }
+    await box.evaluate((el) => {
+      for (const row of [...el.querySelectorAll<HTMLElement>("tbody tr")].slice(1)) row.hidden = true;
+    });
+    expect((await read()).widths).toEqual(start.widths);
+  });
+}
+
+for (const path of ["/slings", "/backpacks"]) {
+  test(`on a 390 px phone, a unit switch leaves the ${path} comparison's columns as wide`, {
+    tag: "@phone-light",
+  }, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await gotoReady(page, await comparisonOf(page.request, path));
+    const widths = async (units: string) => {
+      await page.locator(`[data-units-set="${units}"]`).click();
+      return page
+        .locator(".table-scroll thead th")
+        .evaluateAll((heads) => heads.map((th) => Math.round(th.getBoundingClientRect().width)));
+    };
+    expect(await widths("imperial")).toEqual(await widths("metric"));
+  });
+}

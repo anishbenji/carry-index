@@ -5,7 +5,7 @@ import { BACKPACK_FALLBACK_FILE, BAGS_PATH, CARDS_IN_HTML, TYPE_GROUPS, UHMWPE_P
 import { makerId, parse, passes, range, VOLUME_BANDS } from "./scripts/listing-rules.ts";
 
 /** A bag type's section of `/bags`: its name, and its id there, which is also its short address (ADR-0056). */
-interface TypeSection {
+export interface TypeSection {
   id: string;
   name: string;
 }
@@ -113,7 +113,9 @@ export function filterModels(models: readonly PublicModel[], link: string): Publ
       const { t, vol } = versionTokens(build);
       return passes(state, `${entryTokens(model)} ${t}`, vol);
     });
-    return builds.length > 0 ? [{ ...model, builds }] : [];
+    if (!builds.length) return [];
+    if (builds.length === model.builds.length) return [model];
+    return [{ ...model, builds, catalogueBuilds: model.builds }];
   });
 }
 

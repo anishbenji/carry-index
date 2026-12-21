@@ -6,6 +6,7 @@ import type { ChecklistRow } from "./card-facts.ts";
 import { checklistRows, specFacts } from "./card-facts.ts";
 import { entryTokens, versionTokens } from "./directory.ts";
 import {
+  BACK_ROW_CLEARANCE,
   bagLayout,
   drawingBand,
   drawingViews,
@@ -18,7 +19,7 @@ import {
 } from "./drawing-scale.ts";
 import type { Drawing, DrawingSet } from "./drawings.ts";
 import { BODY_CENTRES, bodyFoot, DRAWINGS, dropPercent, shiftClass } from "./drawings.ts";
-import { fabricGrade, fabricGrades, formatFabric, formatGrams } from "./format.ts";
+import { fabricGrade, formatFabric, formatGrams, shownBase, shownFabrics } from "./format.ts";
 import {
   CLASS_NAMES,
   cardKeys,
@@ -54,7 +55,7 @@ import {
 } from "./scripts/units.ts";
 import type { Figures } from "./scripts/version-selection.ts";
 import type { BagRank, Range } from "./view.ts";
-import { modelSummary, valuesOf, versionName } from "./view.ts";
+import { modelSummary, statusText, valuesOf, versionName } from "./view.ts";
 
 /**
  * One card per model, on the listing and on the bag's own page (v29's card anatomy, items 1 to 7): the header with the
@@ -528,7 +529,7 @@ function DrawingPanel(props: {
   const frontRoom = (drawing: DrawingSet) =>
     hangRoom(layout.wide ? [drawing.front] : [drawing.front, drawing.side], heightPx, 0);
   const backRoom = (drawing: DrawingSet) =>
-    hangRoom(layout.wide ? [drawing.side, drawing.back] : [drawing.back], heightPx, 10);
+    hangRoom(layout.wide ? [drawing.side, drawing.back] : [drawing.back], heightPx, BACK_ROW_CLEARANCE);
   const backView = (drawing: () => DrawingSet, back: () => Drawing) => (
     <div class="vw">
       <div class="im">
@@ -782,8 +783,9 @@ function WeightConversion(props: { build: PublicBuild }) {
 function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLitre: Range | undefined }) {
   const b = props.build;
   const facts = specFacts(b);
-  const styles = fabricGrades(b);
+  const styles = shownFabrics(b);
   const grades = props.bag && styles.length === 0 ? [formatFabric(b.fabric)] : styles;
+  const base = props.bag ? shownBase(b) : undefined;
   return (
     <dl class="specs">
       <div>
@@ -905,6 +907,17 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
                 </>
               )}
             </For>
+            <Show when={base}>
+              {(style) => (
+                <>
+                  {" · "}
+                  <Show when={fabricNotePath(style())} fallback={style()}>
+                    {(href) => <a href={href()}>{style()}</a>}
+                  </Show>
+                  {" base"}
+                </>
+              )}
+            </Show>
           </dd>
         </div>
       </Show>
@@ -1338,12 +1351,14 @@ function CardHead(props: { model: PublicModel; bag?: boolean }) {
       <CardHeading model={model} bag={props.bag ?? false} />
       <For each={builds}>
         {(build, i) => (
-          <Show when={build.listPrice || build.productUrl || build.discontinued}>
+          <Show when={build.listPrice || build.productUrl || build.discontinued || build.limited}>
             <div class="buy" data-bp={pane(multi, i())}>
+              <Show when={statusText(build.limited, build.discontinued !== undefined)}>
+                {(status) => <span>{status()}</span>}
+              </Show>
               <Show when={build.discontinued}>
                 {(offer) => (
                   <>
-                    <span>Discontinued</span>
                     <Show when={props.bag}>
                       <span>Last seen for sale {formatDate(offer().lastSeen)}</span>
                     </Show>
@@ -1433,6 +1448,10 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
   const summary = modelSummary(model);
   const builds = summary.versions;
   const multi = summary.count > 1;
+  // The summary follows catalogue order even when the listing omits other fabrics.
+  const { catalogueBuilds = model.builds }: PublicModel & { catalogueBuilds?: PublicModel["builds"] } = model;
+  // NO_CARRY_TYPES in packages/schema/src/bag-types.ts. The web app imports schema types only.
+  const showFit = !["pouch", "dopp-kit", "packing-cube", "laptop-sleeve"].includes(model.category);
   const gallery = photoGroups(model, builds);
   const claims = model.claims;
   const makerSections = statementSections(model.makerSays, builds);
@@ -1500,7 +1519,7 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
                     type="radio"
                     name={`b-${model.slug}`}
                     value={String(i() + 1)}
-                    data-fit={bag ? model.builds.indexOf(build) : undefined}
+                    data-fit={bag || showFit ? catalogueBuilds.indexOf(build) : undefined}
                     data-version={bag ? versionId(build.slug) : undefined}
                     id={bag ? `#${versionId(build.slug)}` : undefined}
                     checked={i() === 0}
@@ -1718,6 +1737,9 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
                 </For>
               </Show>
             </div>
+          </Show>
+          <Show when={!bag && showFit}>
+            <div class="af" data-fit={multi ? undefined : catalogueBuilds.indexOf(builds[0])}></div>
           </Show>
           <Show when={bag}>
             <div class="af" data-slug={model.slug} data-err="The airline list didn’t load. Reopen to retry."></div>

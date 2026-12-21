@@ -18,7 +18,7 @@ export function fitAssets(path: string, css: { summary: string; rules: string })
     const digest = hash.toString("base64");
     const file = `assets/${kind}-${hash.toString("hex")}.json`;
     files.set(file, text);
-    return { url: `/${file}`, integrity: `sha256-${digest}`, digest };
+    return { url: `/${file}`, integrity: `sha256-${digest}` };
   }
   const { url, integrity } = asset("rules", { help, css: css.rules });
   const summary = asset("summary", { css: css.summary, words, rules: { url, integrity } });

@@ -5,8 +5,8 @@
  * code drew the chart, future charts included.
  *
  * Every `<text>` inside an inline `<svg>` counts as a reference label, except data labels (`DATA_LABEL_CLASSES`, the
- * model names beside the dots). One that shows a decimal number with a unit fails; the one exception is a pound tick at
- * an exact half pound ("1.0 lb", "1.5 lb"), which the listing chart places every 0.5 lb at its weight in grams.
+ * model names beside the dots). One that shows a decimal number with a unit fails; the exception is a pound tick at an
+ * exact quarter pound on the pouches page or an exact half pound elsewhere.
  */
 
 /** Classes that mark a chart's data labels (a mark's name), which are not reference values. */
@@ -18,10 +18,10 @@ export const DATA_LABEL_CLASSES: readonly string[] = ["lbl"];
  */
 export const CONVERTED_VALUE = /\d+\.\d+\s*(g\/L|L\/lb|L|kg|lbs?|grams?|g|oz)(?![A-Za-z])/;
 
-/** Whether the whole label is a pound tick at an exact half pound ("1.0 lb", "2.5 lb"). */
-const isHalfPound = (label: string): boolean => {
+/** Whether the whole label is a pound tick on this page’s weight scale. */
+const isPoundTick = (label: string, file?: string): boolean => {
   const pounds = /^(\d+\.\d+) ?lb$/.exec(label)?.[1];
-  return pounds !== undefined && Number.isInteger(Number(pounds) * 2);
+  return pounds !== undefined && Number.isInteger(Number(pounds) * (file === "pouches.html" ? 4 : 2));
 };
 
 export interface ChartLabelFinding {
@@ -120,7 +120,7 @@ const visibleLabelText = (inner: string): string => {
 };
 
 /** Every reference label inside the page's inline SVGs that shows a converted value, in page order. */
-export function chartReferenceLabelFindings(html: string): ChartLabelFinding[] {
+export function chartReferenceLabelFindings(html: string, file?: string): ChartLabelFinding[] {
   const findings: ChartLabelFinding[] = [];
   for (const svg of html.matchAll(/<svg\b[^>]*>([\s\S]*?)<\/svg\s*>/gi)) {
     for (const text of (svg[1] ?? "").matchAll(/<text\b([^>]*)>([\s\S]*?)<\/text\s*>/gi)) {
@@ -131,7 +131,7 @@ export function chartReferenceLabelFindings(html: string): ChartLabelFinding[] {
         .replace(/\s+/g, " ")
         .trim();
       const match = CONVERTED_VALUE.exec(label);
-      if (match === null || isHalfPound(label)) continue;
+      if (match === null || isPoundTick(label, file)) continue;
       findings.push({ label, match: match[0] });
     }
   }

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -221,6 +222,21 @@ describe("Brotli edge safety margin", () => {
 });
 
 describe("evaluateAssetCoverage", () => {
+  it.each([false, true])("covers the listing sheets with pouches built: %s", (pouches) => {
+    const t = makeTree({
+      "package.json": readFileSync(new URL("../../../package.json", import.meta.url), "utf8"),
+      "apps/web/dist/client.sheets/slings.css": "body{}",
+      ...(pouches ? { "apps/web/dist/client.sheets/pouches.css": "h1{}" } : {}),
+      "apps/web/dist/client/drawings/bag/sketch/bag-front.svg": "<svg/>",
+      "apps/web/dist/client/drawings/bag/sketch/bag-back.svg": "<svg/>",
+    });
+    cleanups.push(t.cleanup);
+    const coverage = evaluateAssetCoverage(t.root);
+    expect(coverage.ok, coverage.lines.join("\n")).toBe(true);
+    const sizes = evaluateEachFileSizes(t.root);
+    expect(sizes.ok, sizes.lines.join("\n")).toBe(true);
+  });
+
   it("passes when every built stylesheet and script is covered in both gzip and Brotli", () => {
     const t = makeTree({
       "package.json": JSON.stringify({

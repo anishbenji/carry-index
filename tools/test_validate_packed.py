@@ -43,11 +43,21 @@ class PackedFiguresTest(unittest.TestCase):
             with self.subTest(fields=fields):
                 self.assertFalse(VARIANT.is_valid(dict(BUILD, **fields)))
 
+    def test_empty_made_in_is_refused(self):
+        self.assertTrue(VARIANT.is_valid(dict(BUILD, made_in='Vietnam')))
+        self.assertFalse(VARIANT.is_valid(dict(BUILD, made_in='')))
+
     def test_inches_rounded_to_a_quarter(self):
         size = {'dims_cm': {'h': 22, 'w': 30, 'd': 10}, 'dims_in': {'h': 8.75, 'w': 11.75, 'd': 4}}
         errors = []
         validate.check_lengths(dict(BUILD, packed=size), 'example-pack', errors)
         self.assertEqual(errors, [])
+
+    def test_listed_size_printed_in_both_systems(self):
+        for cm, inches, whole, agree in [(7, 2.5, True, True), (7, 2.366, True, True), (7, 2.358, True, False),
+                                         (7, 2.5, False, False), (50, 19.2, False, True)]:
+            with self.subTest(cm=cm, inches=inches, whole=whole):
+                self.assertEqual(validate.sides_agree(cm, inches, whole), agree)
 
     def test_disagreement_and_reversed_range(self):
         for fields in [{'packed': dict(SIZE, dims_in={'h': 6.5, 'w': 8.9, 'd': 2.8})},

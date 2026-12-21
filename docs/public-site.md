@@ -81,6 +81,7 @@ changes under `apps/web/build/sharing/`. The script uses the installed Playwrigh
 1200 × 630 PNGs, checks that the text fits and removes obsolete cards. Bag cards use the approved three-quarter
 drawing, maker, model, litres and weight in both units. A journal post's card uses the same drawing of the first bag the
 post links to. Other cards, and posts that link to no bag, use `apps/web/build/bag-site-paper.svg`.
+A picture whose compressed bytes spell an email address by chance is compressed again with the same pixels.
 
 The script and build share the page list in `build/load-site.ts` and the card definitions in `build/sharing.ts`.
 The first 12 hex digits of the card HTML's SHA-256, including its font, drawing and layout, follow the page name
@@ -216,14 +217,16 @@ fabric family notes) is in `src/pages.tsx`.
   that weight only. The comparison table marks the lowest and highest weights, rates and comparable prices next to
   the figures they describe, with a glyph, colour and screen-reader words. The Model cell carries the version count
   for a bag with several versions. The Maker column names the maker (with "×" and the collaborator when there is one), and the Class
-  column names its chart group. The bag page gives each version’s own weight, volume, fabric, rate and price.
+  column names its chart group. Its columns have set widths (`listing.css`), so a sort, a filter or a late row moves none;
+  Fabric takes the width the others leave. It fits its box from a 1280 px window up and scrolls sideways below that.
+  The bag page gives each version’s own weight, volume, fabric, rate and price.
   Weight comparisons with comparison-only versions stay on the cards, named by their fabric.
 - Typography of values, in both unit systems: a narrow no-break space (U+202F) between a number and its unit and between
   thousands; a laptop size takes a double prime ("16″"). A range whose
   ends share a unit writes it once with a closed en dash ("520–1 480 g"), or with the sentence's own word ("27.1 to
   41.1 g/L"); ends in different units keep both ("12.0 oz – 1.15 lb"); ends that read the same are one figure ("1.76
   lb", never "1.76–1.76 lb"), and the imperial weight range takes its ends from the makers’ own pounds. When the first
-  end has a note, both ends keep their units and use a spaced en dash ("1.77 lb converted unverified – 1.8 lb"). A
+  end has a note, both ends keep their units and use a spaced en dash ("1.77 lb* unverified – 1.8 lb"); a star alone, for a converted figure, keeps the closed dash ("458*–503 g*"). A
   marked figure inside the range appears as a separate note after a comma. Unit changes leave the order in place.
 - `src/listing-view.ts` holds the listing's other pure parts: prices ("$289", "$349.99"), dates ("13 Nov 2026"),
   centimetres (sizes converted from inches rounded to the whole centimetre), counts in words, support lines, the
@@ -297,11 +300,12 @@ fabric family notes) is in `src/pages.tsx`.
   chart (gridlines, tick labels and the density lines) is a round number in the unit shown. A value is never
   converted from the other unit and printed with its decimals. Each unit gets its own round set. Metric: multiples
   of 5 g/L. Imperial: whole numbers of L/lb, spaced so the lines sit about as evenly as the metric ones. The pound
-  ticks already follow this: every 0.5 lb, placed at its weight in grams. `chartReferenceLabelFindings` in
+  ticks fall every 0.25 lb on the pouches chart and every 0.5 lb elsewhere, each at its weight in grams. `chartReferenceLabelFindings` in
   `packages/checks/src/chart-labels.ts` checks a built page for it, and CI runs it over every page the web app
   builds from the real catalogue (`apps/web/test/static-site.test.ts`; it is not part of the deploy gate): a `<text>`
   in an inline SVG (other than a model label, `lbl`) showing a decimal number with a unit (a whole word, so "2.2 lbs"
-  counts and "1.5 gsm" does not) fails, except a pound tick at an exact half pound. The chart has the left and bottom axes in the ink colour
+  counts and "1.5 gsm" does not) fails, except an exact quarter-pound tick on the pouches page or an exact half-pound tick elsewhere.
+  The chart has the left and bottom axes in the ink colour
   and no frame; a short leader from a dot to a label placed above or below it; and, where a model has builds of different weights at one volume, a faint rounded bar from its
   lightest to its heaviest build behind the dots; a build at the same volume and weight as one already drawn for its
   model adds no dot, so it shows as one plain dot (each dot names its model's slug in `data-m`; two models may
@@ -313,9 +317,9 @@ fabric family notes) is in `src/pages.tsx`.
   comparison table keeps its sticky model column narrow enough for Weight to show alongside it; it scrolls inside a box at most 75 % of the screen tall, with its header
   row and model column kept in view; a link focused there has a scroll margin that keeps it clear of the header row.
   The box is named by its caption ("UHMWPE backpacks side by side").
-- A measurement span shows metric text and carries its unit in `data-unit` (`g`, `mm` or `gpl` for grams per litre).
-  The build writes its imperial text to `data-i`. Volume stays in litres in both systems, so a plain `.litres` span
-  has no `data-unit` ([`docs/units.md`](units.md), rule 5). Cards and comparison rows share the bag’s `data-model` key.
+- A measurement span shows metric text and carries its imperial text in `data-i`. Only weights carry `data-g`,
+  so the build switch can announce the selected version’s weight. Volume stays in litres in both systems, so a plain
+  `.litres` span has no `data-i` ([`docs/units.md`](units.md), rule 5). Cards and comparison rows share the bag’s `data-model` key.
   Sorts use the low end for ascending and the high end for descending, with ties in the starting order. A table cell
   carries `data-sort-value` only when the sort key differs from its text and `data-sort-max` only when the range
   ends differ. An imperial L/lb ascending sort uses the high g/L end and reverses the metric direction. The stylesheet
@@ -337,7 +341,12 @@ fabric family notes) is in `src/pages.tsx`.
 - A card names its fabric once, in the Fabric tile: the build's exact fabric and grade from the export's
   `shellFabrics` in order (`fabricGrades` in `src/listing-view.ts`: "ULTRA 400X", or "ULTRA 400X · ULTRA 200X" for a
   shell in two), each linked to the fabric note that covers it (`fabricNotePath`: ULTRA styles to `/fabrics/ultra`,
-  Graflyte to `/fabrics/graflyte`). The maker's own wording (`fabricAsNamed`) stays in the export and is not shown:
+  Graflyte to `/fabrics/graflyte`). A second listed fabric (`fabric.secondary`, exported as `secondaryFabrics`)
+  follows the shell grades with the same " · " join and the same links (`shownFabrics` in `src/format.ts`), in the
+  tile and the Versions table only: the fabric class, filters, sort keys, chart and UHMWPE listing read the shell
+  alone. A base panel's fabric (`base_material`, exported as `baseFabric`) comes last, labelled "base" outside its link
+  ("X-Pac X21 · X-Pac X42 base", `shownBase`), on the bag page's tile and Versions table only, never on a listing
+  card, and is left out where it repeats a style already named. The maker's own wording (`fabricAsNamed`) stays in the export and is not shown:
   the fabric notes say who makes what. On a multi-build card the tile follows the build switch. The drawing's caption
   says only what the drawing is ("Sketch · to scale"), and the comparison table's Fabric column shows the same grade
   for each build.
@@ -564,7 +573,7 @@ contract shared with the v29 page templates:
   `Intl.DateTimeFormat()` in a page costs a parse-time task before the first paint, #78). Applies `:root[data-theme="light"|"dark"]` when
   saved (omitting the attribute so `prefers-color-scheme` wins otherwise) and, when the units are imperial (saved, or
   with no saved choice a United States time zone, [`docs/units.md`](units.md) rule 7), sets
-  `:root[data-units="imperial"]` and swaps each `<span data-unit="g|mm|gpl" data-i="…">` measurement to its imperial
+  `:root[data-units="imperial"]` and swaps each `<span data-i="…">` measurement to its imperial
   text (never volume) in every animation frame while the page parses and once more when the ready state changes, as
   parsing ends, just before `DOMContentLoaded` (a deferred module can hold `DOMContentLoaded` past the first paint,
   which showed as a layout shift). Grams per litre become litres per pound, as in v29. Text that is not a measurement
@@ -591,7 +600,7 @@ contract shared with the v29 page templates:
 - **Footer boot snippet (`footerBootScript`, same file)**: shares the theme and controls loader with the full
   snippet and applies a saved unit choice to the footer before first paint (399 B with the controls path).
   When there is no saved unit choice, the controls apply the time-zone default after first paint.
-  `build/site.ts` gives it to pages with only footer units (`usesUnits` finds no `data-unit` span, `.u-m` or `.u-i`
+  `build/site.ts` gives it to pages with only footer units (`usesUnits` finds no `data-i` span, `.u-m` or `.u-i`
   text, or units control). This includes the fabric pages, glossary, Learn, About, Sources and 404. The footer
   snippet loads `controls`. The bag directory and bag pages use the full snippet with `bag-controls`,
   home uses its own full snippet with `home-controls`,
@@ -656,8 +665,9 @@ render `<FacetControls />` above the results. Opening Filter and sort builds the
 Backpack filters match `data-t` tokens on cards and versions, including either maker of a collaboration and
 the kind of pack. Buttons use `aria-pressed`. The sort includes price, grams per litre
 and fabric when fabric labels differ. Lists in one currency sort by exact price. Mixed lists sort by exact USD
-prices and the displayed dollar estimates for other currencies, even after filtering. Comparison marks use
-exact prices in the visible rows. When those rows mix currencies, only USD prices qualify. A reorder preserves focus on a moved card link. The `[data-count]`
+prices and the displayed dollar estimates for other currencies, even after filtering. A list's price range, the
+comparison table's Price column and its marks use dollars throughout, with the rounded estimate for a price in another
+currency; only a bag's card and page show the maker's own currency. A reorder preserves focus on a moved card link. The `[data-count]`
 status starts with the total and announces the filtered count and order, including lightest first by default
 on backpacks. Old `#cj-filter-maker` and `#cj-sort` links open the UHMWPE panel at the requested field.
 A link with pending shared choices leads to Apply. Without scripts, the bookmarks reach the full list.
@@ -718,9 +728,12 @@ which the notes' tables need, when it first moved; an attribute or id named only
 which have no `#packs`). Against a larger sheet a selector counts only if it names a class: an id alone there names that sheet's own
 section (the listing's `#map` chart), which a smaller sheet's page may reuse as an anchor (the fabric hub's `{#map}`
 heading). The notes rules stripped from the bag and listing sheets count with an id alone too, so a `#map` rule
-misplaced in the notes block fails the listing's build. The CSS budget applies to each
-sheet; the listing sheet holds every rule. (ADR-0018 amendment, "Changed 2026-11-28".) The build also writes each
-sheet as pages get it to `dist/client.sheets/` (`listing.css`, `bag.css` with the longest drawing and photo rules a bag page has, `notes.css`, `home.css` and `shared.css`, the hub,
+misplaced in the notes block fails the listing's build. `/backpacks/uhmwpe`, like `/slings`, takes a sheet of its own
+while it lists its bags in full and `/backpacks` does not share its sheet: each listed bag costs its sheet a rule, and
+the listing sheet, which is measured with the notes' rules, would pass the limit with 19 bags. Other pages are checked
+against that sheet too, and that page against the listing sheet. The CSS budget applies to each
+sheet; the listing sheet holds every rule but those only such a list's own sheet needs. (ADR-0018 amendment, "Changed 2026-11-28".) The build also writes each
+sheet as pages get it to `dist/client.sheets/` (`listing.css`, `bag.css` with the longest drawing and photo rules a bag page has, `notes.css`, `home.css`, a list's own sheet such as `slings.css` or `uhmwpe.css`, and `shared.css`, the hub,
 about, sources and 404 pages' sheet), beside the site and never served, where `bun run size` measures each against the
 10 kB whole-site CSS budget, gzip and Brotli, and again at Cloudflare's edge levels.
 
@@ -739,9 +752,19 @@ reads: a skipped card taller than its reserved height keeps that height while it
 last links landed on the next card's switches and Lighthouse's axe failed both as overlapping targets (#52). The
 reserved card height is the mean card’s, including its pitch, so the comparison table below the cards stays close to
 its place as they are drawn; the tallest card's would push it thousands of pixels down. The heights are measured in Archivo: in
-the system font text wraps differently, so a measurement must wait for the font. The card reserves measured at 320,
-360, 700 and 900 px average the metric and imperial means: 2043, 1947, 1608 and 1398 px. At 1100 px, they are
-1150 px in metric and 1131 px in imperial. The last card is always laid out, so a
+the system font text wraps differently, so a measurement must wait for the font. The reserves below are in pixels. At 320, 360, 700 and 900 px the reserve
+averages the metric and imperial means. At 1100 px each unit system has its own reserve. With scripts enabled,
+measure the default version of every card with its airline bars drawn, counting both backpack pages together.
+Lists without their own measurement use the backpack values.
+
+| Cards | 320 | 360 | 700 | 900 | 1100 metric | 1100 imperial |
+|---|---:|---:|---:|---:|---:|---:|
+| Without scripts | 2043 | 1947 | 1608 | 1398 | 1150 | 1131 |
+| Backpacks | 2354 | 2165 | 1995 | 1628 | 1333 | 1322 |
+| UHMWPE backpacks | 2695 | 2470 | 2202 | 1878 | 1528 | 1511 |
+| Slings and crossbodies | 1804 | 1647 | 1587 | 1220 | 1129 | 1120 |
+
+The last card is always laid out, so a
 jump to the table lands on its heading whatever that card's height. In `@media print`, all three revert to `content-visibility:
 visible` and `overflow: visible` so every card prints in full.
 
@@ -1030,6 +1053,12 @@ With scripts a page 2 link opens the list at the named bag or at bag 21, keeping
 The build checks for both pages before accepting a 21st bag on either list. As with any new page, add its two addresses to
 `data/published-addresses.json` when the list first crosses 20. Leave them there if it shrinks. The build then sends
 each address back to its own list with a 302 until the pages return.
+
+A list of more than 30 bags is split into numbered pages of 20, each with its own canonical address. `/backpacks` has its
+chart on the first page only ([ADR-0056 amendment](adr/amendments/0056-large-lists.md), point 10); every page of
+`/backpacks/uhmwpe` has its own. Later pages of `/backpacks` keep the `#map` section and its heading, with the link "Chart on page 1". Pages change in place, so a reader who opened page 2 can be at `/backpacks` in
+a document without the chart. `src/scripts/numbered.ts` then answers a plain click on the link with a reload and marks the
+history entry; the new page clears the mark, moves the focus to the chart's heading and scrolls to it.
 
 `build/later-cards.ts` turns the markup of the other
 cards into `assets/later-index-<hash8>.json` (what the filters read) and `assets/later-data-<hash8>.json` (the elements, as a

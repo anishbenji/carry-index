@@ -8,7 +8,7 @@ model:
   carry_modes: [shoulder]
   use:
     - edc
-  build_class: ultralight
+  build_class: structured
   drawings:
     - file: drawings/alpaka-momentum-sling/sketch/alpaka-momentum-sling-sketch-front.svg
       kind: drawing

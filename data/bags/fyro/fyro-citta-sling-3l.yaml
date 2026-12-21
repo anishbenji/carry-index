@@ -1,0 +1,165 @@
+model:
+  id: fyro-citta-sling-3l
+  brand: fyro
+  label: Citta Sling 3L
+  family: Citta Sling
+  category: sling
+  carry_modes: [shoulder]
+  use:
+  - edc
+  - travel
+  build_class: structured
+  drawings:
+  - file: drawings/fyro-citta-sling-3l/sketch/fyro-citta-sling-3l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/fyro-citta-sling-3l/sketch/fyro-citta-sling-3l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/fyro-citta-sling-3l/sketch/fyro-citta-sling-3l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/fyro-citta-sling-3l/sketch/fyro-citta-sling-3l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: A tablet sling that opens wide, with fabric sides to stop things spilling out.
+    basis: ours
+    decided: '2026-12-21'
+    source: fyro-citta-sling
+variants:
+- id: fyro-citta-sling-3l-carbonlite-330d
+  name: 'Citta Sling 3L'
+  page: fyro-citta-sling
+  link:
+    url: https://fyro.co/products/fyro-citta-sling
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - carbonlite-330d-kodra
+    shell_as_written: 'CarbonLite 330D Kodra polycarbonate nylon'
+    lining: '100D honeycomb ripstop'
+  volume_l: 3
+  weight_g: 267
+  dims_cm:
+    h: 18
+    w: 28
+    d: 8
+  as_written:
+    dims: '7” H x 11” W x 3” D // 18 H x 28 W x 8 D cm'
+  units:
+    weight:
+      metric:
+        g: 267
+        from: maker
+      imperial:
+        lb: 0.59
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 18
+        - 28
+        - 8
+        from: maker
+      imperial:
+        in:
+        - 7
+        - 11
+        - 3
+        from: maker
+  price:
+    amount: 119
+    currency: USD
+    seller: fyro
+  colourways:
+  - name: Iron
+    shell: carbonlite-330d-kodra
+    page: fyro-citta-sling
+  - name: Sage
+    shell: carbonlite-330d-kodra
+    page: fyro-citta-sling
+  warranty: Fyro covers manufacturing defects for life.
+  checks:
+  - date: '2026-12-20'
+    source: fyro-citta-sling
+    basis: page
+    method: 'Size guide, specifications and features.'
+    fields:
+    - name
+    - volume_l
+    - weight_g
+    - dims_cm
+    - fabric.shell
+    - fabric.lining
+    - colourways
+    - warranty
+  - date: '2026-12-20'
+    source: fyro-citta-sling-options
+    basis: page
+    method: 'US options and regular prices.'
+    fields:
+    - price
+    - colourways
+  card:
+    opens:
+      value: clamshell
+      words: Unzips fully
+      basis: page
+      source: fyro-citta-sling
+      read: '2026-12-20'
+      quote: Unzips fully
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: 'YKK zips'
+      basis: page
+      source: fyro-citta-sling
+      read: '2026-12-20'
+      quote: 'YKK Zippers'
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket:
+      value: true
+      words: 'back pocket'
+      basis: page
+      source: fyro-citta-sling
+      read: '2026-12-20'
+      quote: 'hidden back pocket'
+    luggage_pass_through: null
+features:
+- id: fyro-citta-sling-3l-tech-sleeve
+  text: The tech sleeve fits an iPad mini.
+  scope: design
+  sources:
+  - fyro-citta-sling
+  applies_to:
+  - fyro-citta-sling-3l-carbonlite-330d
+  status: draft
+- id: fyro-citta-sling-3l-pouch
+  text: The strap comes off to turn the sling into a tech pouch.
+  scope: design
+  sources:
+  - fyro-citta-sling
+  applies_to:
+  - fyro-citta-sling-3l-carbonlite-330d
+  status: draft
+claims: []

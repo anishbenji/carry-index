@@ -586,7 +586,7 @@ async function expectSwitch(page: Page, spoken: boolean) {
     await choose(page, build);
     await expect(card.locator(".buy:visible")).toHaveCount(1);
     await expect(card.locator(".card-info > .bp:visible")).toHaveCount(1);
-    const weight = await card.locator('.card-info > .bp:visible .specs [data-unit="g"]').first().textContent();
+    const weight = await card.locator(".card-info > .bp:visible .specs [data-g]").first().textContent();
     const price = await card.locator(".price:visible").textContent();
     const link = await card.locator(".buy:visible a").getAttribute("href");
     expect(figure(price) === dollars(build), `the price is ${build.slug}'s`).toBe(true);
@@ -1120,7 +1120,7 @@ test("on a narrow phone a weight's note leaves the weight column in view, in bot
   await gotoReady(page, LISTING);
   const table = page.locator(".table-scroll");
   await table
-    .locator("tbody [data-unit='g']")
+    .locator("tbody [data-g]")
     .first()
     .evaluate((figure) => {
       const note = (className: string, text: string) => {

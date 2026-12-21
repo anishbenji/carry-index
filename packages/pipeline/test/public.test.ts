@@ -417,6 +417,27 @@ const input = (patch: Partial<PublicInput> = {}, models: string[] = [MODEL, SECO
 });
 const one = (text: string) => input({}, [text]);
 const exported = (value: PublicInput = input()) => publicExportFrom(value);
+it("exports a half-litre travel pouch with no carry modes and an owned drawing", () => {
+  const pouch = SECOND.replace("category: backpack", "category: pouch\n  sub_styles: [travel-pouch]")
+    .replace("carry_modes: [backpack_straps, hand]", "carry_modes: []")
+    .replace("volume_l: 20", "volume_l: 0.5")
+    .replace("weight_g: 1234", "weight_g: 200")
+    .replace(
+      "drawings: []",
+      `drawings:
+  - file: drawings/example/sketch/example-sketch-front.svg
+    view: front
+    permission: own`,
+    );
+  expect(exported(one(pouch)).models[0]).toMatchObject({
+    category: "pouch",
+    subStyles: ["travel-pouch"],
+    carryModes: [],
+    builds: [{ capacityLitres: 0.5, weightGrams: 200, gramsPerLitre: 400 }],
+    drawings: [{ view: "front" }],
+  });
+});
+
 it("exports a fifth packed drawing only with ownership and a matching file", () => {
   const file = "drawings/example/sketch/example-sketch-packed.svg";
   const model = MODEL.replace("    permission: none", "    permission: own").replace(
@@ -772,6 +793,50 @@ describe("publicExportFrom: a model and its builds", () => {
   it("passes the strict public schema", () => {
     const catalogue = exported();
     expect(publicCatalogueSchema.parse(catalogue)).toEqual(catalogue);
+  });
+
+  it("exports a second listed fabric in the shell's form, on its build only, leaving the fabric class to the shell", () => {
+    const withSecond = MODEL.replace(
+      "    shell: [test-400a]\n",
+      "    shell: [test-400a]\n    secondary: [test-nylon]\n",
+    );
+    const catalogue = exported(one(withSecond));
+    const [light, heavy] = catalogue.models[0]?.builds ?? [];
+    expect(light?.secondaryFabrics).toEqual([{ style: "Test nylon 500D", family: "nylon" }]);
+    expect(light?.fabric).toBe("uhmwpe");
+    expect(heavy && "secondaryFabrics" in heavy).toBe(false);
+    expect(publicCatalogueSchema.parse(catalogue)).toEqual(catalogue);
+  });
+
+  it("refuses a second listed fabric named twice", () => {
+    const twice = MODEL.replace(
+      "    shell: [test-400a]\n",
+      "    shell: [test-400a]\n    secondary: [test-nylon, test-nylon]\n",
+    );
+    expect(() => exported(one(twice))).toThrow(/model-0\.yaml: variants\.0\.fabric\.secondary/);
+  });
+
+  it("exports a base fabric in the shell's form, on its build only, leaving the fabric class to the shell", () => {
+    const withBase = MODEL.replace(
+      "    shell: [test-400a]\n",
+      "    shell: [test-400a]\n    base_material: test-nylon\n",
+    );
+    const catalogue = exported(one(withBase));
+    const [light, heavy] = catalogue.models[0]?.builds ?? [];
+    expect(light?.baseFabric).toEqual({ style: "Test nylon 500D", family: "nylon" });
+    expect(light?.fabric).toBe("uhmwpe");
+    expect(heavy && "baseFabric" in heavy).toBe(false);
+    expect(publicCatalogueSchema.parse(catalogue)).toEqual(catalogue);
+  });
+
+  it("refuses a base fabric that materials.yaml does not list", () => {
+    const missing = MODEL.replace(
+      "    shell: [test-400a]\n",
+      "    shell: [test-400a]\n    base_material: test-missing\n",
+    );
+    expect(() => exported(one(missing))).toThrow(
+      /model-0\.yaml: build example-pack-30l-light: material \(a key of 12 characters\) has no family/,
+    );
   });
 
   it("keeps the comparison build off the model's builds and the listing", () => {
@@ -1147,6 +1212,27 @@ describe("publicExportFrom: imperial figures (docs/units.md, rules 1 and 2)", ()
       depth: 5,
       converted: true,
     });
+  });
+
+  it.each<[string, [number, number, number], [number, number, number], boolean]>([
+    ["whole centimetres under 1 cm away", [25, 14, 7], [10, 5.5, 2.5], true],
+    ["whole centimetres 0.99 cm away", [25, 14, 7], [10, 5.5, 2.366], true],
+    ["whole centimetres 1.01 cm away", [25, 14, 7], [10, 5.5, 2.358], false],
+    ["centimetres with a decimal over 4% away", [25, 14, 6.9], [10, 5.5, 2.5], false],
+    ["a depth in whole centimetres beside a side that is not", [25.4, 14, 7], [10, 5.5, 2.5], false],
+    ["a long side over 1 cm away but within 4%", [50, 30, 15], [19.2, 11.8, 5.9], true],
+  ])("holds two printed sizes to the limit: %s", (_, cm, inches, accepted) => {
+    const [h, w, d] = cm;
+    const model = MODEL.replace(
+      "    h: 45.7\n    w: 27.9\n    d: 12.7\n",
+      `    h: ${h}\n    w: ${w}\n    d: ${d}\n`,
+    ).replace(
+      "cm: [45.7, 27.9, 12.7]\n        from: converted\n      imperial:\n        in: [18, 11, 5]",
+      `cm: [${cm.join(", ")}]\n        from: maker\n      imperial:\n        in: [${inches.join(", ")}]`,
+    );
+    const build = () => light(input({}, [model, SECOND]))?.dimensionsInches;
+    if (accepted) expect(build()).toEqual({ height: inches[0], width: inches[1], depth: inches[2], converted: false });
+    else expect(build).toThrow(/example-pack-30l-light.*units\.dims\.imperial\.in is far from dims_cm/);
   });
 
   it.each<[string, [string, string], RegExp]>([
@@ -2065,11 +2151,17 @@ describe("readPublicExport reads data/ and drawings/ only through the guarded re
 });
 
 const approved: Record<string, { versions: string[]; comparison?: string }> = {
-  "able-carry/able-carry-core-sling-plus": { versions: ["able-carry-core-sling-plus-ultra-200x"] },
+  "able-carry/able-carry-core-sling-plus": {
+    versions: [
+      "able-carry-core-sling-plus-ripstop",
+      "able-carry-core-sling-plus-ultra-200x",
+      "able-carry-core-sling-plus-x-pac-vx21",
+    ],
+  },
   "able-carry/able-carry-daybreaker-2": {
     versions: ["able-carry-daybreaker-2-x-pac-vx21", "able-carry-daybreaker-2-x-pac-x42"],
   },
-  "able-carry/able-carry-max-edc": { versions: ["able-carry-max-edc-x-pac-vx21"] },
+  "able-carry/able-carry-max-edc": { versions: ["able-carry-max-edc-ripstop-210d", "able-carry-max-edc-x-pac-vx21"] },
   "aer/aer-city-pack-2": { versions: ["city-pack-2", "city-pack-2-ultra", "city-pack-2-x-pac"] },
   "aer/aer-city-pack-pro-2-20l": {
     versions: ["city-pack-pro-2-20l", "city-pack-pro-2-ultra-20l", "city-pack-pro-2-x-pac-20l"],
@@ -2082,7 +2174,10 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
       "city-pack-pro-2-x-pac-24l",
     ],
   },
-  "aer/aer-day-sling-4-max": { versions: ["aer-day-sling-4-max-ultra-400x"] },
+  "aer/aer-day-sling-4-max": {
+    versions: ["aer-day-sling-4-max-cordura-1680d", "aer-day-sling-4-max-ultra-400x", "aer-day-sling-4-max-x-pac-vx42"],
+  },
+  "aer/aer-sling-bag-3": { versions: ["aer-sling-bag-3-1680d"] },
   "aer/aer-travel-pack-4-28l": {
     versions: ["travel-pack-4-28l", "travel-pack-4-ultra-28l", "travel-pack-4-x-pac-28l"],
   },
@@ -2164,25 +2259,35 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
     ],
   },
   "mokobara/mokobara-briefcase": { versions: ["mokobara-briefcase-nylon"] },
+  "moment/moment-everything-sling-4l": { versions: ["moment-everything-sling-4l-urban-ripstop"] },
   "tomtoc/tomtoc-explorer-t21-s": {
     versions: ["tomtoc-explorer-t21-s-recycled-polyester", "tomtoc-explorer-t21-s-x-pac"],
   },
   "fyro/fyro-levo-36l": { versions: ["fyro-levo-36l-carbonlite-330d-kodra"] },
+  "fyro/fyro-citta-sling-1l": { versions: ["fyro-citta-sling-1l-carbonlite-330d"] },
+  "fyro/fyro-citta-sling-3l": { versions: ["fyro-citta-sling-3l-carbonlite-330d"] },
   "pioneer-carry/pioneer-carry-panda-pack": { versions: ["pioneer-carry-panda-pack-mandarin-840"] },
   "boundary-supply/boundary-supply-errant-pro-x-pac-30l": {
     versions: ["boundary-supply-errant-pro-x-pac-30l-x-pac-vx07-ripstop"],
   },
   "almond-oak/almond-oak-25l-v2": { versions: ["almond-oak-25l-v2-nylon-420d-recycled"] },
+  "almond-oak/almond-oak-25l-v1": { versions: ["almond-oak-25l-v1-nylon-280d"] },
   "matador/matador-24l-adventure-pack": { versions: ["matador-24l-adventure-pack-nylon-420d-recycled"] },
-  "rework-gear/rework-toshi-pack-25l-v2": { versions: ["rework-toshi-pack-25l-v2-x-pac-x21"] },
+  "rework-gear/rework-toshi-pack-25l-v2": {
+    versions: ["rework-toshi-pack-25l-v2-nylon-840d", "rework-toshi-pack-25l-v2-x-pac-x21"],
+  },
   "fyro/fyro-tenax-22l": { versions: ["fyro-tenax-22l-carbonlite-330d"] },
   "mission-workshop/mission-workshop-meridian-ls": { versions: ["meridian-ls-28l-vx21"] },
   "pioneer-carry/pioneer-carry-a4u-sling-2-0": { versions: ["pioneer-carry-a4u-sling-2-0-baby-ballistic-640d"] },
-  "rework-gear/rework-toshi-sling-6l-v2": { versions: ["rework-toshi-sling-6l-v2-x-pac-x21"] },
+  "rework-gear/rework-toshi-sling-6l-v2": {
+    versions: ["rework-toshi-sling-6l-v2-nylon-840d", "rework-toshi-sling-6l-v2-x-pac-x21"],
+  },
   "matador/matador-x-pack-hacker-refraction-pro-packable-backpack": {
     versions: ["matador-x-pack-hacker-refraction-pro-packable-backpack-nylon-100d-recycled"],
   },
-  "rework-gear/rework-toshi-pack-20l-v2": { versions: ["rework-toshi-pack-20l-v2-x-pac-x21"] },
+  "rework-gear/rework-toshi-pack-20l-v2": {
+    versions: ["rework-toshi-pack-20l-v2-nylon-840d", "rework-toshi-pack-20l-v2-x-pac-x21"],
+  },
   "tortuga/tortuga-superlite-backpack": { versions: ["superlite-backpack"] },
   "tortuga/tortuga-superlite-daily": { versions: ["superlite-daily"] },
   "ula-equipment/ula-cicada-22l": {
@@ -3850,6 +3955,52 @@ it.each(["", "  record: full\n"])(
     expect(catalogue.section.priceRanges).toEqual([]);
   },
 );
+
+describe("a limited release", () => {
+  // Light is a sourced limited release and Heavy a sourced regular one; `discontinued` is a separate fact.
+  const LIMITED = MODEL.replace("  opening: Front-loading\n", "  opening: Front-loading\n  release: limited\n")
+    .replace(FIRST_CHECK, FIRST_CHECK.replace("laptop]", "laptop, release]"))
+    .replace("  weight_g: 1234\n", "  weight_g: 1234\n  release: regular\n")
+    .replace("    fields: [weight_g]\n", "    fields: [weight_g, release]\n");
+  const statuses = (catalogue: ReturnType<typeof publicExportFrom>) =>
+    [catalogue.models, catalogue.listing].map((models) =>
+      Object.fromEntries(
+        (models[0]?.builds ?? []).map((b) => [b.slug, [b.limited ?? false, b.discontinued !== undefined]]),
+      ),
+    );
+  const discontinue = (text: string) => ({
+    sources: SOURCES.replace(
+      "https://maker.example.com/campaign",
+      "https://web.archive.org/web/20230924230000/https://example.com/pack",
+    ),
+    text: text.replaceAll(
+      / {2}short_name: (Light|Heavy)/g,
+      "  discontinued: true\n  page: example-campaign\n  short_name: $1",
+    ),
+  });
+
+  it("is exported as `limited` only for a sourced `release: limited`, apart from `discontinued`", () => {
+    const both = discontinue(LIMITED);
+    const limitedOnly = statuses(publicExportFrom(input({}, [LIMITED])));
+    const discontinued = statuses(publicExportFrom(input({ sources: both.sources }, [both.text])));
+    expect(limitedOnly[1]).toEqual(limitedOnly[0]);
+    expect(discontinued[1]).toEqual(discontinued[0]);
+    expect(limitedOnly[0]).toEqual({
+      "example-pack-30l-light": [true, false],
+      "example-pack-30l-heavy": [false, false],
+    });
+    expect(discontinued[0]).toEqual({
+      "example-pack-30l-light": [true, true],
+      "example-pack-30l-heavy": [false, true],
+    });
+  });
+
+  it("is withheld when no public check covers the release", () => {
+    const unsourced = LIMITED.replace("laptop, release]", "laptop]");
+    const catalogue = publicExportFrom(input({}, [unsourced]));
+    expect(statuses(catalogue)[0]?.["example-pack-30l-light"]).toEqual([false, false]);
+  });
+});
 
 it("refuses the reserved photo folder as a brand in the public export", () => {
   const brands = `${BRANDS}\ncarry-journal: {name: Sample, site: https://example.org}`;

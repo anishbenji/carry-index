@@ -5,7 +5,7 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { brotliCompressSync, gzipSync } from "node:zlib";
-import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { RouteBudgets } from "../../deploy/src/route-budgets.ts";
 import { parseRouteBudgets, ROUTE_BUDGETS_FILE } from "../../deploy/src/route-budgets.ts";
 import { REPO_ROOT } from "../src/cli/root.ts";
@@ -24,7 +24,7 @@ import {
   rawFetch,
   routeBudgetRows,
 } from "../src/live-size.ts";
-import { sourcePages } from "./helpers.ts";
+import { builtPageFiles, sourcePages } from "./helpers.ts";
 
 const ORIGIN = "https://www.example.com";
 
@@ -42,6 +42,10 @@ const sha = (body: string): string => createHash("sha256").update(body).digest("
 const BUILT = "<!DOCTYPE html><p>the deployed build";
 
 const folders: string[] = [];
+// Reading the build's page list runs the catalogue export, slower than one test's default timeout.
+beforeAll(() => {
+  builtPageFiles(REPO_ROOT);
+}, 60_000);
 afterAll(() => {
   for (const folder of folders) rmSync(folder, { recursive: true, force: true });
 });
@@ -76,7 +80,7 @@ function repoBudgets(): RouteBudgets {
 }
 
 function repoPages(): { pkg: ReturnType<typeof routeBudgetRows>["pkg"]; files: string[]; rows: number } {
-  const files = sourcePages(REPO_ROOT);
+  const files = builtPageFiles(REPO_ROOT);
   const { pkg, problems } = routeBudgetRows(repoBudgets(), site(...files));
   if (problems.length > 0) throw new Error(problems.join("\n"));
   return { pkg, files, rows: pkg["size-limit"].length };
@@ -666,6 +670,14 @@ describe("the live size check fits its workflow step", () => {
     expect(step, "the live size step and its timeout-minutes").not.toBeNull();
     return Number(step?.[1]) * 60_000;
   };
+
+  it("counts every page the build emits, the home page and the listings included", () => {
+    const { files, rows } = repoPages();
+    expect(files).toEqual(builtPageFiles(REPO_ROOT));
+    expect(files).toEqual(expect.arrayContaining(["index.html", "bags.html", "backpacks.html", "learn.html"]));
+    expect(files).toEqual(expect.arrayContaining(sourcePages(REPO_ROOT)));
+    expect(rows).toBe(files.length * 2);
+  });
 
   it("keeps the retry window and a last round at the request limit inside the step's timeout", () => {
     const { rows } = repoPages();

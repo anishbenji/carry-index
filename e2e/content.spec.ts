@@ -73,8 +73,11 @@ test("sitemap.xml lists home, the listing, every public bag page and every conte
     canonical.set(path, mains.get(key) ?? path);
   }
   // The combined listing has its own canonical page while its lead type is live (ADR-0060).
-  if (models.some((model) => model.category === "sling" && model.builds.length > 0)) {
-    canonical.set("/slings", "/slings");
+  for (const [type, path] of [
+    ["sling", "/slings"],
+    ["pouch", "/pouches"],
+  ] as const) {
+    if (models.some((model) => model.category === type && model.builds.length > 0)) canonical.set(path, path);
   }
   for (const [path, main] of canonical) {
     const html = await (await page.request.get(path)).text();
@@ -463,7 +466,7 @@ test("the home line-up shows every name and weight at 320 px with the text size 
       items.flatMap((item) => {
         const name = item.querySelector(".cap b") as HTMLElement;
         const tag = item.querySelector(".tag") as HTMLElement;
-        const weight = tag.querySelector("[data-unit]") as HTMLElement;
+        const weight = tag.querySelector("[data-i]") as HTMLElement;
         const hanger = item.querySelector(".dn") as HTMLElement;
         const range = document.createRange();
         range.selectNodeContents(name);

@@ -69,9 +69,13 @@ test("sort by price and the build-class chips work on the cards and the table", 
   await sort.selectOption("price-asc");
   const prices = await page
     .locator("[data-facet-list] > li:not([hidden])")
-    .evaluateAll((cards) => cards.map((c) => Number(c.getAttribute("data-price"))));
-  expect(prices.length).toBeGreaterThan(1);
-  expect(prices).toEqual([...prices].sort((a, b) => a - b));
+    .evaluateAll((cards) =>
+      cards.map((c) => (c.hasAttribute("data-price") ? Number(c.getAttribute("data-price")) : null)),
+    );
+  const priced = prices.filter((price) => price !== null);
+  expect(priced.length).toBeGreaterThan(1);
+  // A bag with no price, such as a discontinued one, comes after every priced bag.
+  expect(prices).toEqual([...priced.sort((a, b) => a - b), ...prices.filter((price) => price === null)]);
 
   const chip = page.getByRole("button", { name: /^Structured \(/ });
   const cls = "structured";

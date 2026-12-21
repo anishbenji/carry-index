@@ -6,8 +6,11 @@ import { PrefsControls } from "../src/Controls.tsx";
 import {
   followSheetNav,
   initBagControls,
+  initBootedBagControls,
+  initBootedListingControls,
   initListingControls,
   initThemeControls,
+  THEME_LABELS,
 } from "../src/scripts/controls-dom.ts";
 import { initListing } from "../src/scripts/listing-dom.ts";
 import type { StorageLike } from "../src/scripts/prefs.ts";
@@ -555,5 +558,130 @@ describe("the fabric notes row", () => {
     await ready;
     await nextFrame(doc);
     expect(nav.scrollLeft).toBe(50);
+  });
+});
+
+describe("booted controls parity and late-card unit sync", () => {
+  it("matches general controls on keys, theme cycle labels, transition hold and syncs late cards on doc visibility event", () => {
+    const doc = makeDoc(
+      `<!DOCTYPE html><html data-units="imperial"><body>
+        <div data-controls="prefs" hidden>
+          <button data-theme-cycle><span data-theme-label>Auto</span></button>
+          <span data-theme-status></span>
+          <button data-theme-set="system" aria-pressed="false">System</button>
+          <button data-theme-set="dark" aria-pressed="false">Dark</button>
+          <button data-units-set="metric" aria-pressed="false">Metric</button>
+          <button data-units-set="imperial" aria-pressed="false">Imperial</button>
+        </div>
+        <ol class="cards" data-facet-list="backpacks"></ol>
+      </body></html>`,
+    );
+    const view = doc.defaultView as Window & typeof globalThis;
+    const queued: FrameRequestCallback[] = [];
+    view.requestAnimationFrame = (cb) => {
+      queued.push(cb);
+      return queued.length;
+    };
+    view.matchMedia = () => ({ addEventListener: () => {} }) as unknown as MediaQueryList;
+    localStorage.clear();
+    try {
+      initBootedListingControls(doc, "America/New_York");
+      expect(doc.documentElement.dataset.units).toBe("imperial");
+      expect(doc.querySelector('[data-units-set="imperial"]')?.getAttribute("aria-pressed")).toBe("true");
+      expect(doc.querySelector<HTMLElement>('[data-controls="prefs"]')?.hidden).toBe(false);
+
+      // Theme cycling matches THEME_LABELS, THEME_KEY and two-frame theme-switching hold.
+      const cycle = doc.querySelector<HTMLButtonElement>("[data-theme-cycle]") as HTMLButtonElement;
+      const label = doc.querySelector<HTMLElement>("[data-theme-label]") as HTMLElement;
+      const status = doc.querySelector<HTMLElement>("[data-theme-status]") as HTMLElement;
+      for (const expected of ["light", "dark", "system"] as const) {
+        cycle.click();
+        expect(label.textContent).toBe(THEME_LABELS[expected]);
+        expect(status.textContent).toBe(`Theme: ${THEME_LABELS[expected]}`);
+        expect(localStorage.getItem(THEME_KEY)).toBe(expected === "system" ? null : expected);
+        expect(doc.documentElement.classList.contains("theme-switching")).toBe(true);
+        for (const cb of queued.splice(0)) cb(0);
+        expect(doc.documentElement.classList.contains("theme-switching")).toBe(true);
+        for (const cb of queued.splice(0)) cb(0);
+        expect(doc.documentElement.classList.contains("theme-switching")).toBe(false);
+      }
+
+      // Direct [data-theme-set] buttons also work on booted listing controls.
+      doc.querySelector<HTMLButtonElement>('[data-theme-set="dark"]')?.click();
+      expect(doc.documentElement.dataset.theme).toBe("dark");
+      expect(doc.querySelector('[data-theme-set="dark"]')?.getAttribute("aria-pressed")).toBe("true");
+      doc.querySelector<HTMLButtonElement>('[data-theme-set="system"]')?.click();
+      expect(doc.documentElement.dataset.theme).toBeUndefined();
+      expect(doc.querySelector('[data-theme-set="system"]')?.getAttribute("aria-pressed")).toBe("true");
+
+      // Late-inserted card spans take imperial when large-list dispatches contentvisibilityautostatechange on doc.
+      const card = doc.createElement("li");
+      card.innerHTML = '<span data-unit="g" data-i="1.50 lb">680 g</span>';
+      doc.querySelector("ol")?.append(card);
+      doc.dispatchEvent(new view.Event("contentvisibilityautostatechange"));
+      const span = card.querySelector<HTMLElement>("[data-i]") as HTMLElement;
+      expect(span.textContent).toBe("1.50 lb");
+      expect(span.dataset.m).toBe("680 g");
+
+      // Switching back to metric persists UNITS_KEY and restores the late card's original text.
+      doc.querySelector<HTMLButtonElement>('[data-units-set="metric"]')?.click();
+      expect(localStorage.getItem(UNITS_KEY)).toBe("metric");
+      expect(span.textContent).toBe("680 g");
+
+      // Booted bag controls stay in lockstep on the same keys and labels.
+      const bagDoc = makeDoc(
+        '<!DOCTYPE html><html><body><div data-controls="prefs" hidden><button data-theme-cycle><span data-theme-label>Auto</span></button></div></body></html>',
+      );
+      (bagDoc.defaultView as Window & typeof globalThis).matchMedia = () =>
+        ({ addEventListener: () => {} }) as unknown as MediaQueryList;
+      initBootedBagControls(bagDoc);
+      bagDoc.querySelector<HTMLButtonElement>("[data-theme-cycle]")?.click();
+      expect(bagDoc.querySelector("[data-theme-label]")?.textContent).toBe(THEME_LABELS.light);
+      expect(localStorage.getItem(THEME_KEY)).toBe("light");
+    } finally {
+      localStorage.clear();
+    }
+  });
+
+  it("falls back to the timezone default on persisted pageshow when a saved imperial preference is removed", () => {
+    const doc = makeDoc(
+      `<!DOCTYPE html><html data-units="imperial"><body>
+        <div data-controls="prefs" hidden>
+          <button data-units-set="metric" aria-pressed="false">Metric</button>
+          <button data-units-set="imperial" aria-pressed="true">Imperial</button>
+        </div>
+        <ol class="cards" data-facet-list="backpacks">
+          <li><span id="w" data-unit="g" data-i="1.50 lb" data-m="680 g">1.50 lb</span></li>
+        </ol>
+      </body></html>`,
+    );
+    const view = doc.defaultView as Window & typeof globalThis;
+    view.matchMedia = () => ({ addEventListener: () => {} }) as unknown as MediaQueryList;
+    localStorage.clear();
+    localStorage.setItem(UNITS_KEY, "imperial");
+    try {
+      initBootedListingControls(doc, "Europe/London");
+      expect(doc.documentElement.dataset.units).toBe("imperial");
+      expect(doc.getElementById("w")?.textContent).toBe("1.50 lb");
+
+      localStorage.removeItem(UNITS_KEY);
+      const restored = new view.Event("pageshow");
+      Object.defineProperty(restored, "persisted", { value: true });
+      view.dispatchEvent(restored);
+
+      expect(doc.documentElement.dataset.units).toBeUndefined();
+      expect(doc.getElementById("w")?.textContent).toBe("680 g");
+      expect(doc.querySelector('[data-units-set="metric"]')?.getAttribute("aria-pressed")).toBe("true");
+      expect(doc.querySelector('[data-units-set="imperial"]')?.getAttribute("aria-pressed")).toBe("false");
+
+      doc.querySelector<HTMLButtonElement>('[data-units-set="imperial"]')?.click();
+      expect(doc.documentElement.dataset.units).toBe("imperial");
+      localStorage.setItem(UNITS_KEY, "furlongs");
+      view.dispatchEvent(restored);
+      expect(doc.documentElement.dataset.units).toBeUndefined();
+      expect(doc.getElementById("w")?.textContent).toBe("680 g");
+    } finally {
+      localStorage.clear();
+    }
   });
 });

@@ -527,10 +527,16 @@ for (const route of [LISTING, "/backpacks"]) {
       await page.locator('[data-units-set="metric"]').click();
       await check();
     }
-    if (split)
-      for (const address of await cardPages(page.request, route)) {
-        await gotoReady(page, address);
+    if (split) {
+      // Only the first page has the chart (ADR-0056 amendment, point 10); it stays when the others open in place.
+      const [first = route, ...rest] = await cardPages(page.request, route);
+      await gotoReady(page, first);
+      await check();
+      for (const address of rest) {
+        await page.locator(`[data-pages] a[href="${address}"]`).click();
+        await expect(page).toHaveURL(address);
         await check();
       }
+    }
   });
 }

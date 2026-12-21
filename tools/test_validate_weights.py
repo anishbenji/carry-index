@@ -48,6 +48,28 @@ class ValidatorWholeGramsTest(unittest.TestCase):
         self.assertIn('799.5', result.stdout)
         self.assertIn('798.5', result.stdout)
 
+    def with_thin_depth(self, inches_from):
+        path = os.path.join(self.root, BAG)
+        with open(path, encoding='utf-8') as f:
+            text = f.read()
+        text, n1 = re.subn(r'^(    d: )12\.7$', r'\g<1>1.1', text, count=1, flags=re.M)
+        text, n2 = re.subn(r'^(        - )12\.7\n(        from: )converted\n(      imperial:\n        in:\n        - 18\n        - 11\n'
+                           r'        - )5\n(        from: )maker$',
+                           rf'\g<1>1.1\n\g<2>maker\n\g<3>0.4\n\g<4>{inches_from}', text, count=1, flags=re.M)
+        self.assertEqual((n1, n2), (1, 1))
+        with open(path, 'w', encoding='utf-8') as f:
+            f.write(text)
+        return self.run_validator()
+
+    def test_converted_inches_are_held_to_the_conversion_only(self):
+        result = self.with_thin_depth('converted')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_printed_inches_are_held_to_the_limit(self):
+        result = self.with_thin_depth('maker')
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn('0.4 in and 1.1 cm are too far apart', result.stdout)
+
     def with_converted_grams(self, grams):
         path = os.path.join(self.root, BAG)
         with open(path, encoding='utf-8') as f:

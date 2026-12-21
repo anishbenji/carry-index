@@ -191,6 +191,8 @@ const publicBuild = bagSchema.extend({
   shortName,
   /** The maker's product page (for one build, the partner's page that sells it). */
   productUrl: httpsUrl.nullable(),
+  /** The maker sells this build as a limited release. */
+  limited: z.literal(true).optional(),
   discontinued: z.strictObject({ lastSeen: isoDate, archived: archivedUrl }).optional(),
   /** The list price as the maker lists it, in its currency. */
   listPrice: z
@@ -227,6 +229,14 @@ const publicBuild = bagSchema.extend({
   fabricAsNamed: text.nullable(),
   /** The shell's listed fabrics (`data/materials.yaml`): the style (`ULTRA 400X`) and its family (`ULTRA X`). */
   shellFabrics: z.array(z.strictObject({ style: label, family: label })).max(10),
+  /** A second listed fabric the maker names beside the shell, in the same form; it never sets the build's `fabric`. */
+  secondaryFabrics: z
+    .array(z.strictObject({ style: label, family: label }))
+    .min(1)
+    .max(10)
+    .optional(),
+  /** The base panel's listed fabric, in the same form, shown after the others; it never sets the build's `fabric`. */
+  baseFabric: z.strictObject({ style: label, family: label }).optional(),
   opening: text.nullable(),
   /** The largest laptop the maker says fits, as a nominal screen size in inches (a designation, not a measurement). */
   laptopInches: z.number().positive().max(30).nullable(),
@@ -474,7 +484,7 @@ export interface BagSummary {
   poundValues: readonly BagEndpoint<number>[];
   capacity: BagRange;
   gramsPerLitre: BagRange;
-  prices: readonly { currency: string; range: BagRange; values: readonly BagEndpoint<number>[] }[];
+  prices: readonly { currency: string; range: BagRange }[];
   priced: number;
   fabrics: readonly BagEndpoint<string>[];
   laptops: readonly BagEndpoint<number | null>[];

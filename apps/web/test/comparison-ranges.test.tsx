@@ -54,9 +54,9 @@ it("keeps flags with the displayed endpoint, including when a metric mark belong
     const row = doc.querySelector("#table tbody tr");
     const weight = row?.children[3];
     expect(text(weight?.querySelector(".u-m .best"))).toBe("●800 (best)");
-    expect(text(weight?.querySelector(".u-m .worst"))).toBe("○805 g converted unverified (weakest)");
-    expect(text(weight?.querySelector(".u-i .worst"))).toBe("○1.77 lb converted unverified (weakest)");
-    expect(text(weight?.querySelector(".u-i"))).toBe("○1.77 lb converted unverified (weakest) – ●1.8 lb (best)");
+    expect(text(weight?.querySelector(".u-m .worst"))).toBe("○805 g* converted unverified (weakest)");
+    expect(text(weight?.querySelector(".u-i .worst"))).toBe("○1.77 lb* converted unverified (weakest)");
+    expect(text(weight?.querySelector(".u-i"))).toBe("○1.77 lb* converted unverified (weakest) – ●1.8 lb (best)");
     expect(text(weight?.querySelector(".u-i .best"))).toBe("●1.8 lb (best)");
     const rate = row?.children[4];
     expect(text(rate?.querySelector(".u-m .best"))).toBe("●26.7 (best)");
@@ -69,7 +69,7 @@ it("keeps flags with the displayed endpoint, including when a metric mark belong
   });
 });
 
-it("counts a repeated USD price once in the comparison key before and after filtering", () => {
+it("names Price in the comparison key when a dollar estimate differs from the one USD price, before and after filtering", () => {
   const usd = { amount: 250, currency: "USD" };
   const inr = { amount: 5999, currency: "INR", rate: { perUsd: 92.33, date: "2026-12-11" } };
   listing(
@@ -80,7 +80,7 @@ it("counts a repeated USD price once in the comparison key before and after filt
     (doc) => {
       const check = () =>
         expect(text(doc.querySelector("#table > p.lede"))).toBe(
-          "In the Weight and g/LL/lb columns, ● marks the best figure and ○ the weakest.",
+          "In the Weight, g/LL/lb and Price columns, ● marks the best figure and ○ the weakest.",
         );
       check();
       initListing(doc);
@@ -90,7 +90,7 @@ it("counts a repeated USD price once in the comparison key before and after filt
   );
 });
 
-it("keeps mixed-list sort keys while marks follow the visible currencies", () => {
+it("shows and marks dollar figures for every currency while mixed-list sort keys stay the same", () => {
   const rate = { perUsd: 92.33, date: "2026-12-11" };
   const bags = [
     { amount: 170, currency: "USD" },
@@ -101,12 +101,7 @@ it("keeps mixed-list sort keys while marks follow the visible currencies", () =>
   listing(bags, (doc) => {
     const cells = () => [...doc.querySelectorAll("#table tbody tr:not([hidden]) .price-cell")];
     const check = () =>
-      expect(cells().map(text)).toEqual([
-        "●$170 (best)",
-        "○$300 (weakest)",
-        "₹15,990 (about $170)",
-        "₹5,999 (about $60)",
-      ]);
+      expect(cells().map(text)).toEqual(["$170", "○$300 (weakest)", "$170* converted", "●$60* converted (best)"]);
     check();
     initListing(doc);
     const filter = (hidden: boolean) => {
@@ -117,14 +112,41 @@ it("keeps mixed-list sort keys while marks follow the visible currencies", () =>
       doc.querySelector("#table table")?.dispatchEvent(new Event("comparison-filter", { bubbles: true }));
     };
     filter(true);
-    expect(cells().map(text)).toEqual(["○₹15,990 (about $170) (weakest)", "●₹5,999 (about $60) (best)"]);
+    expect(cells().map(text)).toEqual(["○$170* converted (weakest)", "●$60* converted (best)"]);
     expect(cells().map((cell) => cell.getAttribute("data-sort-value"))).toEqual(["170", "60"]);
     filter(false);
     check();
+    const note = doc.querySelector<HTMLElement>("#table > .sub");
+    expect(text(note)).toBe("* Converted from the maker’s own currency.");
+    const rows = [...doc.querySelectorAll<HTMLTableRowElement>("#table tbody tr")];
+    const only = (slugs: string[]) => {
+      for (const row of rows) row.hidden = !slugs.includes(row.dataset.model as string);
+      doc.querySelector("#table table")?.dispatchEvent(new Event("comparison-filter", { bubbles: true }));
+    };
+    only(["bag-0"]);
+    expect(note?.className).toBe("sub u-m u-i");
+    only(["bag-0", "bag-2"]);
+    expect(note?.className).toBe("sub");
   });
 });
 
-it("prints equal ends once, lists currencies separately and shows every different opening and laptop size", () => {
+it("shows dollars in a list priced in one other currency, and keeps its sort keys in the maker's currency", () => {
+  const rate = { perUsd: 92.33, date: "2026-12-11" };
+  const bags = [15990, 5999].map((amount, i) => ({
+    ...base,
+    slug: `bag-${i}`,
+    builds: [{ ...build, listPrice: { amount, currency: "INR", rate } }],
+  }));
+  listing(bags, (doc) => {
+    const cells = [...doc.querySelectorAll("#table .price-cell")];
+    expect(cells.map(text)).toEqual(["○$170* converted (weakest)", "●$60* converted (best)"]);
+    expect(cells.map((cell) => cell.getAttribute("data-sort-value"))).toEqual(["15990", "5999"]);
+    expect([...doc.querySelectorAll(".hero-facts .chip")].slice(2).map(text)).toEqual(["$60 – $170"]);
+    expect(text(doc.querySelector(".card .price"))).toBe("₹15,990 (about $170)");
+  });
+});
+
+it("prints equal ends once, gives one dollar range across currencies and shows every different opening and laptop size", () => {
   const a = version("a", 810, 1.8, {
     gramsPerLitre: 86.5,
     listPrice: { amount: 222, currency: "USD" },
@@ -162,10 +184,10 @@ it("prints equal ends once, lists currencies separately and shows every differen
     expect(row?.children[4]?.querySelectorAll(".u-i .figure")).toHaveLength(1);
     expect(text(row?.children[4]?.querySelector(".u-i"))).toBe("○●5.2 L/lb (weakest) (best)");
     expect(row?.children[4]?.querySelector(".u-i .figure.best .mk.worst")?.textContent).toBe("○");
-    expect(text(row?.children[5])).toBe("$222 / CHF 220 (about $280) / CHF 224 (about $280)");
+    expect(text(row?.children[5])).toBe("●$222 (best) – ○$280* converted (weakest)");
     expect(doc.querySelector('th[data-sort-key="price"]')).not.toBeNull();
     expect(text(doc.querySelector("#table > p.lede"))).toBe(
-      "In the Weight and g/LL/lb columns, ● marks the best figure and ○ the weakest.",
+      "In the Weight, g/LL/lb and Price columns, ● marks the best figure and ○ the weakest.",
     );
     expect(text(row?.children[8])).toBe("15.5″ / 16″ unverified");
     expect(text(row?.children[9])).toBe("Clamshell / Roll top unverified");
@@ -269,7 +291,7 @@ it("uses the latest pick on late mount, keeps the live row and restores ranges o
       pick("heavy");
       initListing(doc);
       expect(text(row.querySelector(".version-count"))).toBe("1 of 2 versions");
-      expect(text(row.querySelector('[data-unit="g"]'))).toBe("1.54 lb");
+      expect(text(row.querySelector("[data-g]"))).toBe("1.54 lb");
       expect(row.children[5]?.getAttribute("data-sort-value")).toBe("");
       expect(table.querySelector("tbody tr:last-child")).toBe(row);
       expect(row.querySelector(".worst")).toBeTruthy();
@@ -280,7 +302,7 @@ it("uses the latest pick on late mount, keeps the live row and restores ranges o
       expect(text(original)).toContain("2 versions");
       doc.documentElement.dataset.units = "metric";
       pick("heavy");
-      expect(text(row.querySelector('[data-unit="g"]'))).toBe("700 g");
+      expect(text(row.querySelector("[data-g]"))).toBe("700 g");
       expect(text(doc.querySelector("[data-table-status]"))).toBe("");
     },
   );
@@ -319,7 +341,7 @@ it.each(["imperial", "metric"] as const)(
         table.toggleAttribute("data-mark-filtered", !!table.versionPicks);
         table.dispatchEvent(new Event("comparison-filter"));
       };
-      const weight = () => text(table.querySelector('[data-unit="g"]'));
+      const weight = () => text(table.querySelector("[data-g]"));
       applyUnits(doc, initial);
       pick();
       pick();
@@ -365,4 +387,42 @@ it("retains the rate sort and link focus, reverses its imperial arrow and restor
       expect(table.querySelector("tbody tr")).toBe(row);
     },
   );
+});
+
+it("shows the star's note only while a starred figure is drawn, and brings it in with a version or a filter", () => {
+  const ours = { pounds: 1.78, asPrinted: null, converted: true };
+  const bag = {
+    ...base,
+    builds: [
+      version("a", 800, 1.76),
+      version("b", 805, 1.77, { converted: { weight: true, dimensions: false } }),
+      version("c", 810, 1.78, { imperialWeight: ours }),
+      version("d", 807, 1.8),
+    ],
+  };
+  const heavy = { ...single, builds: [version("heavy", 900, 2)] };
+  listing([bag, heavy], (doc) => {
+    const note = () => {
+      const classes = doc.querySelector("#table > .sub")?.classList;
+      // Each unit class hides the note in the other system.
+      return [classes?.contains("u-i") || "metric", classes?.contains("u-m") || "imperial"].filter(
+        (shown) => shown !== true,
+      );
+    };
+    const table = doc.querySelector("#table table") as ComparisonTable;
+    const other = doc.querySelector(`#table tr[data-model="${heavy.slug}"]`) as HTMLTableRowElement;
+    const refresh = () => table.dispatchEvent(new Event("comparison-filter", { bubbles: true }));
+    // Neither middle figure is drawn: metric shows only the ends, and 810 g is no extreme beside the heavy bag.
+    expect(note()).toEqual([]);
+    initListing(doc);
+    other.hidden = true;
+    refresh();
+    expect(note()).toEqual(["imperial"]);
+    other.hidden = false;
+    refresh();
+    expect(note()).toEqual([]);
+    table.versionPicks = new Map([[bag.slug, "b"]]);
+    refresh();
+    expect(note()).toEqual(["metric"]);
+  });
 });
