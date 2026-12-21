@@ -1332,7 +1332,7 @@ describe("chartGeometry, lines past the listed ones", () => {
     expect(single.yTicksLb.map((t) => t.label)).toEqual(["0.25\u202flb", "0.50\u202flb"]);
     expect(g.yTicks.map((t) => t.label)).toEqual(["100\u202fg", "200\u202fg", "300\u202fg", "400\u202fg"]);
     expect(g.yTicksLb.map((t) => t.label)).toEqual(["0.25\u202flb", "0.50\u202flb", "0.75\u202flb"]);
-    expect(ratesOf(g, "metric")).toEqual([450, 400, 350, 300, 250, 200, 150, 100]);
+    expect(ratesOf(g, "metric")).toEqual([450, 350, 250, 200, 150, 100]);
     expect(ratesOf(g, "imperial")).toEqual([1, 2, 3, 4]);
     expect(g.xTicks.map((t) => t.value)).toEqual([0, 1, 2, 3]);
     expect(g.slots.filter((s) => s.imperial).map((s) => [s.metric?.rate, s.imperial?.rate, s.className])).toEqual([
@@ -1341,6 +1341,19 @@ describe("chartGeometry, lines past the listed ones", () => {
       [150, 3, "r55"],
       [100, 4, "r50"],
     ]);
+  });
+
+  it("starts at zero for a small, light pouch and steps its lines by 100 g/L above 250 g/L", () => {
+    // Volume and weight of the smallest, densest pouch and the largest one, then a pouch light enough to pass 0 g.
+    const pouches = [
+      { x: 0.3, y: 180 },
+      { x: 2, y: 218 },
+    ];
+    const g = chartGeometry(pouches, undefined, "pouches");
+    expect(g.xTicks.map((t) => t.value)).toEqual([0, 1, 2, 3]);
+    expect(ratesOf(g, "metric")).toEqual([650, 550, 450, 350, 250, 200, 150, 100]);
+    const light = chartGeometry([...pouches, { x: 1, y: 40 }], undefined, "pouches");
+    expect(light.yTicks[0]?.value).toBe(0);
   });
 
   it("does the same on compact charts, in the compact steps", () => {
