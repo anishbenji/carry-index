@@ -314,7 +314,32 @@ describe("the page of a large list", () => {
       );
       expect(root.querySelector("[data-pages] [aria-current=page]")?.textContent?.trim()).toBe(`Page ${i + 1}`);
       expect(root.querySelector("[data-other] a")?.textContent).toContain(models[i === 0 ? 20 : 0]?.brand);
+      const section = root.querySelector("#map");
+      const first = parsed(whole).querySelector("#map");
+      expect(section?.querySelector("h2")?.outerHTML).toBe(first?.querySelector("h2")?.outerHTML);
+      expect(root.querySelector('.jump-sections a[href="#map"]')?.textContent).toBe("Chart");
+      if (i === 0) expect(section?.outerHTML).toBe(first?.outerHTML);
+      else {
+        expect(section?.querySelector("svg, .legend")).toBeNull();
+        expect(
+          [...(section?.querySelectorAll("a") ?? [])].map((el) => [el.textContent, el.getAttribute("href")]),
+        ).toEqual([["Chart on page 1", "/backpacks#map"]]);
+      }
     });
+  });
+
+  it("links a later UHMWPE page to the chart on that list's own first page", () => {
+    const { models, drawings } = page(31);
+    for (const model of models) for (const build of model.builds) build.fabric = "uhmwpe";
+    const charts = sitePages({ ...CATALOGUE, models }, drawings).flatMap(({ page }) => {
+      if (page.kind !== "backpacks" || !page.uhmwpe || page.fallback === "compare") return [];
+      const map = parsed(render(page)).querySelector("#map");
+      return [[!!map?.querySelector("svg"), map?.querySelector("[data-chart]")?.getAttribute("href")]];
+    });
+    expect(charts).toEqual([
+      [true, undefined],
+      [false, "/backpacks/uhmwpe#map"],
+    ]);
   });
 
   it("rejects a final page missing its only full card", () => {

@@ -3,16 +3,45 @@ import { checkCard } from "../../../../packages/deploy/src/card-tree.ts";
 import { CARDS_IN_HTML, MAX_ON_PAGE } from "../routes.ts";
 import { buildCards } from "./card-tree.ts";
 
+const plain = (event: MouseEvent) =>
+  !(event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.button);
+
+const show = (heading: HTMLElement | null) => {
+  if (!heading) return;
+  heading.tabIndex = -1;
+  heading.focus();
+  heading.scrollIntoView();
+};
+
 export function numberedPages(doc: Document, list: HTMLElement) {
   const nav = doc.querySelector<HTMLElement>("[data-pages]");
   const other = doc.querySelector<HTMLElement>("[data-other]");
   const view = doc.defaultView;
   if (!nav || !other || !view) return;
   other.hidden = true;
+  // Text that wraps anew as the font arrives moves the page under WebKit's first scroll, so a new visit to the chart's
+  // section, and the reload below (which leaves the mark), is put at it again unless the reader has moved on.
+  const { w: wheel, t: touch } = doc.documentElement.dataset;
+  const marked = view.history.state === "chart";
+  const [visit] = view.performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+  if (marked) {
+    view.history.replaceState(null, "");
+    show(doc.getElementById("mapH"));
+  }
+  if (marked || (visit?.type === "navigate" && view.location.hash === "#map" && !wheel && !touch))
+    doc.getElementById("map")?.scrollIntoView();
   const links = [...nav.querySelectorAll<HTMLAnchorElement>("a:not(#table)")];
   const base = links[0]?.pathname ?? "";
   const page = () => Number(view.location.pathname.split("/page/")[1] || 1);
   const initial = page();
+  // Paging in place can bring a page without the chart to the address its link names, so only a reload draws the chart.
+  const chart = doc.querySelector<HTMLAnchorElement>("[data-chart]");
+  chart?.addEventListener("click", (event) => {
+    if (!plain(event) || chart.pathname !== view.location.pathname) return;
+    event.preventDefault();
+    view.history.pushState("chart", "", chart.href);
+    view.location.reload();
+  });
   const trees = new Map<HTMLElement, CardNode>();
   const entries = [...other.querySelectorAll("li")].map((item) => {
     const el = doc.createElement("li");
@@ -43,7 +72,7 @@ export function numberedPages(doc: Document, list: HTMLElement) {
     start(change: () => void, restore: () => void) {
       links.forEach((link, i) => {
         link.addEventListener("click", (event) => {
-          if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.button) return;
+          if (!plain(event)) return;
           event.preventDefault();
           pager.wanted = { ...reset(), n: i + 1, push: true };
           change();
@@ -106,11 +135,7 @@ export function numberedPages(doc: Document, list: HTMLElement) {
       if (push) history.pushState(null, "", url);
       else history.replaceState(history.state, "", url);
       if (index >= 0) doc.getElementById(id)?.scrollIntoView();
-      else if (push && heading) {
-        heading.tabIndex = -1;
-        heading.focus();
-        heading.scrollIntoView();
-      }
+      else if (push) show(heading);
       pager.wanted = { ...reset(), n };
       return (
         (pages > 1 ? ` · Page ${n} of ${pages}` : "") + (cleared ? " · Filters cleared to show this backpack." : "")
