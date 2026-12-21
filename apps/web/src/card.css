@@ -244,10 +244,11 @@
   border-color: var(--in);
   color: var(--s);
 }
-/* Where the card's heading, price and drawings sit depends on all of their parts, so a page that arrives in pieces
-   would paint the first part and then move it. Each is left out until what always follows it has arrived (a box that is
-   only invisible still counts as moving, and `:last-child` matches nothing before the parent is complete). */
+/* Where the card's heading, price, build switch and drawings sit depends on all of their parts, so a page that arrives
+   in pieces would paint the first part and then move it. Each is left out until what always follows it has arrived (a
+   box that is only invisible still counts as moving, and `:last-child` matches nothing before the parent is complete). */
 .card-head:not(:has(+ *)) > *,
+.bsw:not(:has(+ *)) > *,
 .draw .v-fs:not(:has(+ *)) {
   display: none;
 }
