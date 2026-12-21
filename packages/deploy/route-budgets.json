@@ -21,6 +21,7 @@
       "description": "Backpack listings and combined type listings (ADR-0056, ADR-0060)",
       "pages": [
         "slings.html",
+        "pouches.html",
         "backpacks.html",
         "backpacks/uhmwpe.html",
         "backpacks/page/*.html",

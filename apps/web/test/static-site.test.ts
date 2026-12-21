@@ -933,10 +933,16 @@ describe("staticSite", () => {
     generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
     const parse = (file: string) => new new Window().DOMParser().parseFromString(sources.get(file) ?? "", "text/html");
     expect(typeIsLive(realCatalogue().models, TYPE_SECTIONS.sling)).toBe(true);
+    const pouches = typeIsLive(realCatalogue().models, TYPE_SECTIONS.pouch);
+    expect(sources.has("pouches.html")).toBe(pouches);
+    expect(sources.get("sitemap.xml")?.includes("/pouches</loc>")).toBe(pouches);
     const home = parse("index.html");
+    expect(home.querySelector('.go a[href="/pouches"]')?.textContent).toBe(pouches ? "Pouches" : undefined);
     expect(home.querySelector('.go a[href="/slings"]')?.textContent).toBe("Slings");
     for (const file of ["index.html", "bags.html", "about.html", "fabrics/ultra.html"]) {
       const doc = parse(file);
+      expect(doc.querySelectorAll('nav[aria-label="Footer"] a[href="/pouches"]').length, file).toBe(pouches ? 1 : 0);
+      expect(doc.querySelectorAll('nav[aria-label="Site"] a[href="/pouches"]').length, file).toBe(0);
       expect(doc.querySelectorAll('nav[aria-label="Footer"] a[href="/slings"]').length, file).toBe(1);
       expect(doc.querySelectorAll('nav[aria-label="Site"] a[href="/slings"]').length, file).toBe(0);
     }
@@ -1273,7 +1279,7 @@ describe("staticSite", () => {
       expect(snippet(html), file).toBe(
         // A long list's compare page holds its sortable table. Up to MAX_ON_PAGE bags its page 2 is plain cards for a
         // page without scripts; past that each numbered page is a list of its own.
-        ["backpacks.html", "backpacks/uhmwpe.html", "slings.html"].includes(file) ||
+        ["backpacks.html", "backpacks/uhmwpe.html", "slings.html", "pouches.html"].includes(file) ||
           fallback?.[2] === "compare" ||
           (fallback !== null && numbered(fallback[1] ?? ""))
           ? listing
@@ -1622,6 +1628,7 @@ describe("staticSite", () => {
       ...(ownSheet ? ["large-list.css"] : []),
       "listing.css",
       "notes.css",
+      ...(models.some((m) => m.category === "pouch" && m.builds.length) ? ["pouches.css"] : []),
       "shared.css",
       "slings.css",
     ]);

@@ -2,13 +2,14 @@ import type { PublicModel } from "@cj/schema";
 
 type Category = PublicModel["category"];
 export interface TypeGroup {
-  types: readonly [Category, Category, ...Category[]];
+  types: readonly [Category, ...Category[]];
   title: string;
   chart: "compact" | "standard";
   drawingScale: "common" | "bands";
 }
 export const TYPE_GROUPS: readonly TypeGroup[] = [
   { types: ["sling", "crossbody"], title: "Slings and crossbodies", chart: "compact", drawingScale: "common" },
+  { types: ["pouch"], title: "Pouches", chart: "compact", drawingScale: "common" },
 ];
 
 /**

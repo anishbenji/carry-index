@@ -73,8 +73,11 @@ test("sitemap.xml lists home, the listing, every public bag page and every conte
     canonical.set(path, mains.get(key) ?? path);
   }
   // The combined listing has its own canonical page while its lead type is live (ADR-0060).
-  if (models.some((model) => model.category === "sling" && model.builds.length > 0)) {
-    canonical.set("/slings", "/slings");
+  for (const [type, path] of [
+    ["sling", "/slings"],
+    ["pouch", "/pouches"],
+  ] as const) {
+    if (models.some((model) => model.category === type && model.builds.length > 0)) canonical.set(path, path);
   }
   for (const [path, main] of canonical) {
     const html = await (await page.request.get(path)).text();

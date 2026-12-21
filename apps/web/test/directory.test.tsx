@@ -3,8 +3,10 @@ import type { PublicModel } from "@cj/schema";
 import { render } from "@solidjs/web";
 import { afterEach, describe, expect, it } from "vitest";
 import { BACKPACK_FALLBACK_FILE as deployFallback } from "../../../packages/deploy/src/allow-list.ts";
+import { crawlerFiles } from "../build/notes.ts";
 import { sharingCards } from "../build/sharing.ts";
 import { assembleSite, DIRECTORY_BRIEF_BYTES, edgeBytes, sitePages } from "../build/site.ts";
+import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { BagsPage } from "../src/BagsPage.tsx";
 import { pagePath } from "../src/content-routes.ts";
 import {
@@ -73,6 +75,59 @@ const smallBags = [
   smallBag({ category: "sling", name: "Arc", subStyles: ["edc-sling"], carryModes: ["shoulder"] }, 3, 300, 0.66),
   smallBag({ category: "pouch", name: "Zip", subStyles: ["tech-pouch"], carryModes: [] }, 0.7, 70, 0.15),
 ];
+
+describe("the pouches listing", () => {
+  it("omits the page, sitemap entry and directory link without a listed pouch", () => {
+    const files = sitePages(CATALOGUE).map(({ file }) => file);
+    expect(files).not.toContain("pouches.html");
+    expect(crawlerFiles(files).get("sitemap.xml")).not.toContain("/pouches");
+    expect(markup(CATALOGUE.models)).not.toContain('href="/pouches"');
+    expect(combinedListings([{ ...SMALL, category: "pouch", builds: [] }])).toEqual([]);
+  });
+
+  it("lists a half-litre pouch with drawings, a chart and a directory link but no airline fit", () => {
+    const pouch = smallBag(
+      { category: "pouch", name: "Zip", subStyles: ["travel-pouch"], carryModes: [] },
+      0.5,
+      200,
+      0.44,
+    );
+    for (const build of pouch.builds) {
+      build.dimensionsMm = { height: 110, width: 170, depth: 30 };
+      build.dimensionsInches = { height: 4.3, width: 6.7, depth: 1.2, converted: true };
+    }
+    const front = { src: "/drawings/zip-front.svg", width: 170, height: 110 };
+    const side = { src: "/drawings/zip-side.svg", width: 30, height: 110 };
+    const pages = sitePages({ ...CATALOGUE, models: [PACK, pouch], listing: [] }, { zip: { front, side } });
+    const files = pages.map(({ file }) => file);
+    expect(crawlerFiles(files).get("sitemap.xml")).toContain("/pouches</loc>");
+    expect(shortAddressRules([pouch], [], files)).toBe("");
+    const page = pages.find(({ file }) => file === "pouches.html")?.page;
+    if (page?.kind !== "backpacks") throw new Error("missing pouch listing");
+    expect(page.group).toMatchObject({ title: "Pouches", path: "/pouches", chart: "compact", drawingScale: "common" });
+    const root = document.createElement("div");
+    const dispose = render(() => <BackpacksPage {...page} />, root);
+    try {
+      expect(root.querySelector("h1")?.textContent?.trim()).toBe("Pouches");
+      expect(root.querySelectorAll(".cards .card")).toHaveLength(1);
+      expect(root.querySelector(".cards .card")?.textContent).toContain("0.5");
+      expect(root.querySelector(".listing-draw img")).toBeTruthy();
+      expect(root.querySelector('svg.chart .dot[data-m="zip"]')).toBeTruthy();
+      expect(root.querySelector(".af, [data-fit]")).toBeNull();
+      expect(root.innerHTML).not.toMatch(/NaN|Infinity/);
+    } finally {
+      dispose();
+    }
+    const doc = new DOMParser().parseFromString(
+      markup(
+        [PACK, pouch],
+        files.map((file) => file.replace(/\.html$/, "")),
+      ),
+      "text/html",
+    );
+    expect(doc.querySelector("#pouches-h a")?.getAttribute("href")).toBe("/pouches");
+  });
+});
 
 describe("the first sling and pouch", () => {
   it("redirects both short addresses to the matching sections", () => {

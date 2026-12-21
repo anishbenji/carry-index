@@ -5,7 +5,8 @@ import { describe, expect, it } from "vitest";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { cardHrefs, largestView } from "../src/Card.tsx";
 import { CHART_SIZE } from "../src/chart.ts";
-import { versionTokens } from "../src/directory.ts";
+import type { TypeSection } from "../src/directory.ts";
+import { TYPE_SECTIONS, versionTokens } from "../src/directory.ts";
 import { HomePage, LearnPage } from "../src/HomePage.tsx";
 import { bagReferences, externalHref } from "../src/listing-view.ts";
 import { BagPage, NotFoundPage, navCurrent, SiteLayout } from "../src/pages.tsx";
@@ -145,8 +146,8 @@ describe("HomePage fabric list", () => {
 });
 
 describe("HomePage links", () => {
-  const go = (slings?: { slings: boolean }) => {
-    const { root, done } = mount(() => <HomePage models={[]} backpacks={true} {...slings} />);
+  const go = (sections?: TypeSection[]) => {
+    const { root, done } = mount(() => <HomePage models={[]} backpacks={true} {...(sections && { sections })} />);
     try {
       return [...root.querySelectorAll(".go a")].map((a) => [text(a), a.getAttribute("href")]);
     } finally {
@@ -155,7 +156,7 @@ describe("HomePage links", () => {
   };
 
   it("links Slings at its short address after the backpacks while there are slings to show", () => {
-    expect(go({ slings: true })).toEqual([
+    expect(go([TYPE_SECTIONS.sling])).toEqual([
       ["Backpacks, lightest first", "/backpacks"],
       ["Slings", "/slings"],
       ["All bags", "/bags"],
@@ -163,8 +164,19 @@ describe("HomePage links", () => {
     ]);
   });
 
+  it("links Pouches after Slings when both listings are built", () => {
+    expect(go([TYPE_SECTIONS.sling, TYPE_SECTIONS.pouch])).toEqual([
+      ["Backpacks, lightest first", "/backpacks"],
+      ["Slings", "/slings"],
+      ["Pouches", "/pouches"],
+      ["All bags", "/bags"],
+      ["Fabric guide", "/fabrics"],
+    ]);
+    expect(go([]).map(([, href]) => href)).not.toContain("/pouches");
+  });
+
   it("has no Slings link without slings to show", () => {
-    expect(go({ slings: false }).map(([, href]) => href)).not.toContain("/slings");
+    expect(go([]).map(([, href]) => href)).not.toContain("/slings");
     expect(go().map(([, href]) => href)).not.toContain("/slings");
   });
 });
@@ -229,7 +241,7 @@ describe("SiteLayout", () => {
   it("lists Slings after Bags in the footer only while there are slings to show, and never in the menu", () => {
     const hrefs = (slings: boolean) => {
       const { root, done } = mount(() => (
-        <SiteLayout slings={slings}>
+        <SiteLayout sections={slings ? [TYPE_SECTIONS.sling] : []}>
           <p>content</p>
         </SiteLayout>
       ));
