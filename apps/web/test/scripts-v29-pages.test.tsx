@@ -160,11 +160,11 @@ describe("units on the v29 pages", () => {
     const { root, doc } = mountListing();
     applyUnits(doc, "imperial");
     const spec = root.querySelector(".card .specs");
-    expect(spec?.querySelector('[data-unit="g"]')?.textContent).toBe("28.6\u202foz (1.79\u202flb)");
-    expect(spec?.querySelector('[data-unit="gpl"]')?.textContent).toBe("16.7\u202fL/lb");
+    expect(spec?.querySelector("[data-g]")?.textContent).toBe("28.6\u202foz (1.79\u202flb)");
+    expect(spec?.querySelector('[data-i$="L/lb"]')?.textContent).toBe("16.7\u202fL/lb");
     applyUnits(doc, "metric");
-    expect(spec?.querySelector('[data-unit="g"]')?.textContent).toBe("812\u202fg");
-    expect(spec?.querySelector('[data-unit="gpl"]')?.textContent).toBe("27.1\u202fg/L");
+    expect(spec?.querySelector("[data-g]")?.textContent).toBe("812\u202fg");
+    expect(spec?.querySelector('[data-i$="L/lb"]')?.textContent).toBe("27.1\u202fg/L");
   });
 
   it("carries both unit labels, so CSS can show the one for the current units", () => {
@@ -201,11 +201,11 @@ describe("volume stays in litres in imperial", () => {
       const metric = volumes(doc.body);
       expect(metric.length).toBeGreaterThan(2);
       for (const v of metric) expect(v).toMatch(/^\d+(?:\.\d+)?(?:–\d+(?:\.\d+)?)?\u202fL$/);
-      expect(doc.body.querySelector('[data-unit="l"]')).toBeNull();
+      expect(doc.body.querySelector(".litres[data-i]")).toBeNull();
 
       applyUnits(doc, "imperial");
       expect(volumes(doc.body)).toEqual(metric);
-      expect(doc.body.querySelector('[data-unit="g"]')?.textContent).toMatch(/\u202f(?:oz|lb)\)?$/);
+      expect(doc.body.querySelector("[data-g]")?.textContent).toMatch(/\u202f(?:oz|lb)\)?$/);
       expect(doc.body.textContent).not.toMatch(CUBIC_INCHES);
     });
 
@@ -219,7 +219,7 @@ describe("volume stays in litres in imperial", () => {
         new Function(BOOT_SCRIPT)();
         expect(document.documentElement.dataset.units).toBe("imperial");
         expect(volumes(root)).toEqual(metric);
-        expect(root.querySelector('[data-unit="g"]')?.textContent).toMatch(/\u202f(?:oz|lb)\)?$/);
+        expect(root.querySelector("[data-g]")?.textContent).toMatch(/\u202f(?:oz|lb)\)?$/);
         expect(root.textContent).not.toMatch(CUBIC_INCHES);
       } finally {
         stop();

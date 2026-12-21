@@ -52,7 +52,7 @@ export function applyTheme(root: HTMLElement, choice: ThemeChoice): void {
 }
 
 /**
- * Switches every `<span data-unit="g|mm|gpl" data-i="<imperial text>">` between its metric text (kept in `data-m` the
+ * Switches every `<span data-i="<imperial text>">` between its metric text (kept in `data-m` the
  * first time it changes) and the imperial text the build wrote into `data-i`, writing a label only when its text
  * changes (a metric page load writes nothing at all: no label, no `data-m`, no root attribute). The imperial text is
  * worked out at build time from the maker's own figures where it prints them (docs/units.md, rule 1), so nothing is
@@ -68,10 +68,11 @@ export function applyUnits(doc: Document, choice: UnitsChoice): void {
     else delete root.dataset.units;
   }
 
-  for (const el of doc.querySelectorAll<HTMLElement>(imperial ? "[data-unit][data-i]" : "[data-unit][data-m]")) {
+  for (const el of doc.querySelectorAll<HTMLElement>(imperial ? "[data-i]" : "[data-i][data-m]")) {
     const d = el.dataset;
     const shown = imperial ? d.i : d.m;
-    if ((d.unit !== "g" && d.unit !== "mm" && d.unit !== "gpl") || !d.i || shown === undefined) continue;
+    if ((d.unit !== undefined && d.unit !== "g" && d.unit !== "mm" && d.unit !== "gpl") || !d.i || shown === undefined)
+      continue;
     if (el.textContent === shown) continue;
     d.m ??= el.textContent ?? "";
     el.textContent = shown;
@@ -95,7 +96,7 @@ export function sayBuild(input: HTMLInputElement): void {
     return v ? (el?.parentElement?.querySelector(".unv") ? `${v} unverified` : v) : "";
   };
   const name = input.closest("label")?.textContent?.trim() ?? "";
-  const weight = fig(`.bp[data-bp="${input.value}"] [data-unit="g"]`);
+  const weight = fig(`.bp[data-bp="${input.value}"] [data-g]`);
   const price = fig(`.buy[data-bp="${input.value}"] .price`);
   status.textContent = [name && (weight ? `${name} weighs ${weight}.` : `${name}.`), price && `List price ${price}.`]
     .filter(Boolean)

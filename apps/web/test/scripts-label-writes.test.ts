@@ -19,7 +19,7 @@ function labelTextWrites(run: () => void): number {
   observer.disconnect();
   return records.filter((r) => {
     const target = r.target.nodeType === Node.TEXT_NODE ? r.target.parentElement : (r.target as Element);
-    return target?.closest("[data-unit]") && (r.type === "characterData" || r.removedNodes.length > 0);
+    return target?.closest("[data-i]") && (r.type === "characterData" || r.removedNodes.length > 0);
   }).length;
 }
 

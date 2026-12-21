@@ -29,8 +29,8 @@ import { US_TIME_ZONE } from "./prefs.ts";
  *   browser's time zone is in the United States (`US_TIME_ZONE` in `prefs.ts`) and metric anywhere else. It reads the
  *   zone as `browserTimeZone()` does: Temporal's, or `Intl`'s when Temporal is absent, partial or throws.
  * - When the units are imperial, it sets `:root[data-units="imperial"]` synchronously and swaps every
- *   `<span data-unit data-i>` to its imperial text (`data-i`, written at build time from the maker's own figures
- *   where they exist, rule 1), skipping the spans `applyUnits` skips (a unit other than `g`, `mm` or `gpl`, or an
+ *   `<span data-i>` to its imperial text (`data-i`, written at build time from the maker's own figures
+ *   where they exist, rule 1), skipping the spans `applyUnits` skips (an explicit unit other than `g`, `mm` or `gpl`, or an
  *   empty `data-i`) so the controls can always switch back what the snippet switched, on every animation frame
  *   while the document is still parsing (so no paint shows a metric value the snippet has not yet swapped: a
  *   deferred module can hold `DOMContentLoaded` past the first paint), each such pass leaving a label the parser has
@@ -39,7 +39,7 @@ import { US_TIME_ZONE } from "./prefs.ts";
  *   just before `DOMContentLoaded`; after that pass the snippet never swaps again, so a later ready state change cannot
  *   undo a switch to metric made by the controls), writing a label only when its text changes,
  *   storing the original static metric text in `data-m` so switching back to metric restores it without loss. Volume
- *   is never converted (rule 5): its spans carry no `data-unit` and no `data-i`.
+ *   is never converted (rule 5): its spans carry no `data-i`.
  * - With a controls path, both load that module with `import(path)`, once, in a task after the next painted frame,
  *   starting from the window's load event or, if that is held back (a stalled image or font), 3 s after the page is
  *   parsed, whichever comes first; so the module is not requested before the first paint (ADR-0051), and the theme
@@ -86,7 +86,7 @@ function unitsPart(hasPath: boolean): string {
     '(S.units="imperial",' +
     'f=()=>{if(f)for(u of D.querySelectorAll("[data-i]")){' +
     "for(p=u;L()&&p&&!p.nextSibling;p=p.parentNode);" +
-    "l=u.dataset;p&&/^(g|mm|gpl)$/.test(l.unit)&&l.i&&(t=u.textContent)!=l.i&&(l.m??=t,u.textContent=l.i)}" +
+    "l=u.dataset;p&&/^(g|mm|gpl)$/.test(l.unit??'g')&&l.i&&(t=u.textContent)!=l.i&&(l.m??=t,u.textContent=l.i)}" +
     "L()?A(f):f=0})()" +
     (hasPath ? "" : ";D.onreadystatechange=()=>f&&f()")
   );

@@ -10,6 +10,7 @@ import { loadRenderer } from "../apps/web/build/static-site.ts";
 import { drawingScaleCss, drawingScales } from "../apps/web/src/drawing-scale.ts";
 import type { DrawingSet } from "../apps/web/src/drawings.ts";
 import { CATALOGUE } from "../apps/web/test/fixtures.ts";
+import { inlineTableSheet } from "./comparison-fixture.ts";
 import { cardPages, gotoReady, laterCardsIn } from "./ready.ts";
 
 const REPO = fileURLToPath(new URL("../", import.meta.url));
@@ -54,7 +55,7 @@ async function fixture(page: Page, count = 4, path = "/backpacks", measured = tr
     const original = /<style>([\s\S]*?)<\/style>/.exec(html)?.[1];
     if (!original) throw new Error("Missing stylesheet");
     const css =
-      original +
+      inlineTableSheet() +
       drawingScaleCss(drawingScales([model], sets)) +
       listingGeometryCss([model], sets, drawingScales([model], sets));
     html = html.replace(original, css);
