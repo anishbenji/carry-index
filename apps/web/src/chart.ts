@@ -584,16 +584,22 @@ export interface Segment {
   y2: number;
 }
 
-/** Aim at the anchored edge (the centre for stacked names). Extend the usual short leader across larger gaps. */
+/**
+ * The point a leader aims at: the anchored edge (the centre for stacked names), level with the dot but held within the
+ * label's text box, which runs from 11 units above its baseline to 3 below.
+ */
+const leaderTarget = (dot: { y: number }, label: Pick<LabelSpec, "x" | "y">) => ({
+  x: label.x,
+  y: Math.min(Math.max(dot.y, label.y - 11), label.y + 3),
+});
+
+/** Aim at the leader's target. Extend the usual short leader across larger gaps. */
 export function leaderLine(
   dot: { x: number; y: number; r: number },
   label: Pick<LabelSpec, "x" | "y" | "anchor">,
 ): Segment | null {
-  // The label's text box runs from 11 units above its baseline to 3 below.
-  const boxTop = label.y - 11;
-  const boxBottom = label.y + 3;
-  if (dot.y >= boxTop && dot.y <= boxBottom && round1(Math.abs(label.x - dot.x)) <= 13) return null;
-  const target = { x: label.x, y: Math.min(Math.max(dot.y, boxTop), boxBottom) };
+  const target = leaderTarget(dot, label);
+  if (target.y === dot.y && round1(Math.abs(label.x - dot.x)) <= 13) return null;
   const dx = target.x - dot.x;
   const dy = target.y - dot.y;
   const distance = Math.hypot(dx, dy);
@@ -730,13 +736,6 @@ function fromSegment(s: Segment, p: { x: number; y: number }): number {
   return Math.hypot(s.x1 + t * dx - p.x, s.y1 + t * dy - p.y);
 }
 
-/** A leader carried on across its gap to the name, so no other leader passes between a line and its name. */
-function pointer(s: Segment): Segment {
-  const length = Math.hypot(s.x2 - s.x1, s.y2 - s.y1);
-  const reach = (LEADER.toLabel + length) / length;
-  return { ...s, x2: s.x1 + (s.x2 - s.x1) * reach, y2: s.y1 + (s.y2 - s.y1) * reach };
-}
-
 /** In the first line's coordinate system its stroke is a horizontal box. */
 function leadersTouch(a: Segment, b: Segment) {
   const dx = a.x2 - a.x1,
@@ -815,6 +814,7 @@ function placeAll(
   let worst = 0;
   const arrange = (outward = false, crowded = false) => {
     const leaders: Segment[] = [];
+    const pointers: Segment[] = [];
     const boxes: Box[] = [];
     const named: { dot: Dot; box: Box }[] = [];
     const place = ({ model, text, dot, nearby }: (typeof order)[number]) => {
@@ -868,6 +868,7 @@ function placeAll(
             continue;
           const label = { text, x, y, anchor };
           const leader = leaderLine(dot, label);
+          let pointer: Segment | null = null;
           if (leader) {
             // Separate the starts of lines fanning out from the same point.
             if (outward && Math.abs(y - dot.y) > 22) {
@@ -888,17 +889,20 @@ function placeAll(
               leader.y1 = round1(leader.y1 + (limit * dy) / len);
               if (blocked(leader)) continue;
             }
-            if (
-              boxes.some((b) => segmentHits(leader, b)) ||
-              leaders.some((line) => leadersTouch(pointer(line), pointer(leader)))
-            )
+            // Each leader is checked as its pointer, the line carried on to its target, so no other line passes
+            // through the gap between a line and its name.
+            const target = leaderTarget(dot, label);
+            const reach = { x1: leader.x1, y1: leader.y1, x2: target.x, y2: target.y };
+            if (boxes.some((b) => segmentHits(leader, b)) || pointers.some((line) => leadersTouch(line, reach)))
               continue;
+            pointer = reach;
           }
           // Moving the start off a blocked dot can take it too far out to read as this dot's line.
           if (detached(dot, box, leader)) continue;
           boxes.push(box);
           named.push({ dot, box });
           if (leader) leaders.push(leader);
+          if (pointer) pointers.push(pointer);
           return { ...label, model, box, leader };
         }
       return null;
