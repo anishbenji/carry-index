@@ -4,7 +4,7 @@
 - **Amends:** [ADR-0056](../0056-addresses.md): "The card's detail is not fetched" under **Listing cards**, and the first
   sentence of rule 4 under **What readers can rely on**, both for `/backpacks` with more than 20 bags only
 - **Source:** the approved large-lists plan, step 1 (one page of up to 30 bags)
-- **Changed 2026-12-21:** point 10 added, with its exception to point 9 (D624, approved by the owner on 2026-12-21;
+- **Changed 2026-12-21:** point 10 added, with its exception to point 9 (D627, approved by the owner on 2026-12-21;
   accepted when the owner merges its pull request)
 
 ## Context
@@ -35,11 +35,12 @@ listed 18 bags at 33,125 B (Brotli) on 13 Dec 2026, so it cannot hold many more 
 9. **A print holds what is on the page when it is asked for** (decided by the owner, 2026-12-13). Once the later cards are
    in, that is every full card, the chart and the table. Before that, or with data saver on and the cards not asked for, it
    is the first 20 cards, the others' top rows, and the whole chart and table. The button that loads the cards is never
-   printed. A numbered page after the first prints as point 10 says.
-10. **A numbered list has its chart on the first page only.** `/backpacks/page/2` and later keep the "Weight against
+   printed. A later page of `/backpacks` prints as point 10 says.
+10. **`/backpacks` has its chart on the first page only.** `/backpacks/page/2` and later keep the "Weight against
    volume" section, its heading and its `#map` address, with the link "Chart on page 1" in place of the chart, its text
-   and its legend. The link opens the list's first page at the chart, without any filter that is on. A list's chart grows
-   with every bag, and the copy on page 2 took that page past its limit at 43 bags. A reader who starts on the first page
+   and its legend. The link opens `/backpacks` at the chart, without any filter that is on. The chart grows with every
+   bag, and the copy on page 2 took that page past its limit at 43 bags. `/backpacks/uhmwpe` keeps its chart on every
+   page, however many bags it lists. A reader who starts on the first page of `/backpacks`
    and pages on in place keeps the chart. One who opens or reloads a later page, or prints it then, gets the link. This
    holds until the chart has a file of its own, planned with the January 2027 chart redesign and at the latest when
    `/backpacks` passes 39,000 B.

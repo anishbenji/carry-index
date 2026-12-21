@@ -1045,9 +1045,9 @@ The build checks for both pages before accepting a 21st bag on either list. As w
 `data/published-addresses.json` when the list first crosses 20. Leave them there if it shrinks. The build then sends
 each address back to its own list with a 302 until the pages return.
 
-A list of more than 30 bags is split into numbered pages of 20, each with its own canonical address. Its chart is on the
-first page only ([ADR-0056 amendment](adr/amendments/0056-large-lists.md), point 10). Later pages keep the `#map` section and
-its heading, with the link "Chart on page 1". Pages change in place, so a reader who opened page 2 can be at `/backpacks` in
+A list of more than 30 bags is split into numbered pages of 20, each with its own canonical address. `/backpacks` has its
+chart on the first page only ([ADR-0056 amendment](adr/amendments/0056-large-lists.md), point 10); every page of
+`/backpacks/uhmwpe` has its own. Later pages of `/backpacks` keep the `#map` section and its heading, with the link "Chart on page 1". Pages change in place, so a reader who opened page 2 can be at `/backpacks` in
 a document without the chart. `src/scripts/numbered.ts` then answers a plain click on the link with a reload and marks the
 history entry; the new page clears the mark, moves the focus to the chart's heading and scrolls to it.
 
