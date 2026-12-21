@@ -18,9 +18,18 @@ const label = z.tuple([
   z.boolean(),
   z.tuple([z.int(), z.int(), z.int(), z.int()]).nullable(),
 ]);
-export const weightChartSchema = z.strictObject({
-  models: z.array(model).min(1),
-  phone: z.array(label),
-  wide: z.array(label),
-});
+export const weightChartSchema = z
+  .strictObject({
+    models: z.array(model).min(1),
+    phone: z.array(label),
+    wide: z.array(label),
+  })
+  .refine(
+    ({ models, phone, wide }) =>
+      [phone, wide].every((labels) => {
+        const ids = new Set(labels.map((l) => l[0]));
+        return ids.size === labels.length && labels.every((l) => l[0] < models.length);
+      }),
+    "Each label must identify a different model in this chart",
+  );
 export type WeightChart = z.infer<typeof weightChartSchema>;
