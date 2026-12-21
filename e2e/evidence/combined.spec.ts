@@ -135,12 +135,19 @@ for (const file of ["index", "data"] as const) {
   });
 }
 
-test("a numbered combined list leaves the backpacks script as published", once, async ({ request }) => {
-  const script = (html: string) => /\/assets\/large-list-[\w-]+\.js/.exec(html)?.[0];
-  const published = script(await (await request.get("/backpacks")).text());
-  expect(published).toBeDefined();
-  expect(script(readFileSync(join(site(23).client, "backpacks.html"), "utf8"))).toBe(published);
-});
+test(
+  "a numbered combined list does not put the one-page steps back in the backpacks script",
+  once,
+  async ({ request }) => {
+    const script = (html: string) => /\/assets\/large-list-[\w-]+\.js/.exec(html)?.[0] ?? "";
+    const published = await request.get(script(await (await request.get("/backpacks")).text()));
+    const { client } = site(23);
+    const own = script(readFileSync(join(client, "backpacks.html"), "utf8"));
+    // Only a one-page list fills its short cards in from a document of their own.
+    expect(await published.text()).not.toContain("createHTMLDocument");
+    expect(readFileSync(join(client, own), "utf8")).not.toContain("createHTMLDocument");
+  },
+);
 
 test("the chart is on page 1 only, and its link from page 2 lands on it", once, async ({ page }) => {
   await site(23).serve(page);
