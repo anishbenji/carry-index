@@ -516,6 +516,97 @@ describe("chartLayout, a chart the edge-in fallback places", () => {
   });
 });
 
+describe("chartLayout, the slings chart's pointer lines", () => {
+  const base = CATALOGUE.models[0];
+  const build = base?.builds[0];
+  if (!base || !build) throw new Error("Missing fixture");
+  // The slings of 21 Dec 2026 (litres, grams of each build) in their slugs' order, under synthetic names of the same
+  // width class letter by letter. The fourth bag's line ran between the second bag's line and its name.
+  const SLINGS: [string, [number, number][]][] = [
+    [
+      "Xxxx Xllxx Xlxx",
+      [
+        [4.5, 550],
+        [4.5, 570],
+        [4.5, 590],
+      ],
+    ],
+    [
+      "Xxx Xllxx 9 Mxx",
+      [
+        [6, 358],
+        [6, 381],
+        [6, 403],
+      ],
+    ],
+    ["Xllxx Xxx 9", [[13.5, 590]]],
+    ["Mxmxxxxm Xllxx", [[2, 275]]],
+    ["Xxxxxxlxlx Xllxx", [[4, 360]]],
+    ["Xlxxx Xllxx 9X", [[1, 176]]],
+    ["Xlxxx Xllxx 9X", [[3, 267]]],
+    ["Xxxxxxxlxx Xllxx 9X", [[4, 408]]],
+    ["X9X Xllxx 9.9", [[2.5, 227]]],
+    [
+      "Xxxxl Xllxx 9X X9",
+      [
+        [6, 360],
+        [6, 388],
+      ],
+    ],
+    [
+      "Xxxlxxxx-X99 Xllxx Xxx X",
+      [
+        [3, 280],
+        [3, 350],
+      ],
+    ],
+  ];
+  const models = SLINGS.map(([name, builds], i) => ({
+    ...base,
+    buildClass: "structured" as const,
+    name,
+    slug: `sling-${String(i).padStart(2, "0")}`,
+    builds: builds.map(([capacityLitres, weightGrams], j) => ({
+      ...build,
+      slug: `sling-${i}-${j}`,
+      capacityLitres,
+      weightGrams,
+    })),
+  }));
+
+  /**
+   * Each pair of names where one's leader comes within the two strokes' width (1 unit) of the other's pointer: its
+   * leader carried on to the name it points at, 2 units past the drawn end.
+   */
+  function pointerCrossings(labels: ReturnType<typeof chartLayout>["labels"]): [string, string][] {
+    const near = (s: Segment, x: number, y: number) => {
+      const [dx, dy] = [s.x2 - s.x1, s.y2 - s.y1];
+      const t = Math.max(0, Math.min(1, ((x - s.x1) * dx + (y - s.y1) * dy) / (dx * dx + dy * dy)));
+      return Math.hypot(s.x1 + t * dx - x, s.y1 + t * dy - y) < 1;
+    };
+    return labels.flatMap((a) =>
+      labels.flatMap((b): [string, string][] => {
+        if (a === b || !a.leader || !b.leader) return [];
+        const { x1, y1, x2, y2 } = a.leader;
+        const length = Math.hypot(x2 - x1, y2 - y1);
+        const pointer = { x1, y1, x2: x2 + ((x2 - x1) / length) * 2, y2: y2 + ((y2 - y1) / length) * 2 };
+        const l = b.leader;
+        const crossing = Array.from({ length: 101 }, (_, k) => k / 100).some((t) =>
+          near(pointer, l.x1 + (l.x2 - l.x1) * t, l.y1 + (l.y2 - l.y1) * t),
+        );
+        return crossing ? [[a.text, b.text]] : [];
+      }),
+    );
+  }
+
+  it("runs no name's leader across another name's pointer, its line on to the name", () => {
+    const { labels } = chartLayout(models, "compact");
+    expect(labels.map((l) => l.text)).toEqual(models.map((m) => m.name));
+    expect(pointerCrossings(labels)).toEqual([]);
+    expect(leaderTouches(labels)).toEqual([]);
+  });
+});
+
 describe("chartLayout, two bags' marks at one point", () => {
   const base = CATALOGUE.models[0];
   const build = base?.builds[0];
