@@ -233,7 +233,7 @@ export function Chart(props: {
             <g transform={`translate(${g.origin.x} ${g.origin.y})`} clip-path="url(#chartPlot)">
               <line class="ray" x2={g.rayLength} />
             </g>
-            <Show when={s.metric}>
+            <Show when={s.metric?.captioned && s.metric}>
               {(r) => (
                 <text
                   class="ray-l u-m"
@@ -245,7 +245,7 @@ export function Chart(props: {
                 </text>
               )}
             </Show>
-            <Show when={s.imperial}>
+            <Show when={s.imperial?.captioned && s.imperial}>
               {(r) => (
                 <text
                   class="ray-l u-i"

@@ -1,1 +1,0 @@
-No change to the site. The browser tests for bag versions, drawings, photos, spec ranges and the comparison key now pick the bag they check from the catalogue, or use a made-up one, instead of naming a real bag and its figures.
