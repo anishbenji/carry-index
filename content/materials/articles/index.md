@@ -32,7 +32,7 @@ A weave and a film joined by heat with no glue, all polyethylene [^3][^4].
 
 Read more: [Graflyte](/fabrics/graflyte).
 
-[UHMWPE](/fabrics/uhmwpe) appears in all 4 fabric classes. Most bags in the catalogue use it. [Compare the 4 fabric classes](/fabrics/compare) or [look up a term](/glossary).
+[UHMWPE](/fabrics/uhmwpe) appears in all 4 fabric classes. [Compare the 4 fabric classes](/fabrics/compare) or [look up a term](/glossary).
 
 ## Fibres {#fibre}
 
