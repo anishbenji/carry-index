@@ -1,7 +1,7 @@
 import type { PublicModel } from "@cj/schema";
 import { fabricNoteId } from "./listing-view.ts";
 import type { TypeGroup } from "./routes.ts";
-import { BACKPACK_FALLBACK_FILE, BAGS_PATH, CARDS_IN_HTML, TYPE_GROUPS, UHMWPE_PATH } from "./routes.ts";
+import { BACKPACK_FALLBACK_FILE, BAGS_PATH, TYPE_GROUPS, UHMWPE_PATH } from "./routes.ts";
 import { makerId, parse, passes, range, VOLUME_BANDS } from "./scripts/listing-rules.ts";
 
 /** A bag type's section of `/bags`: its name, and its id there, which is also its short address (ADR-0056). */
@@ -43,7 +43,6 @@ export function combinedListings(models: readonly PublicModel[], groups: readonl
     const first = group.types[0];
     const members = models.filter((m) => m.builds.length && group.types.includes(m.category));
     if (!members.some((m) => m.category === first)) return [];
-    if (members.length > CARDS_IN_HTML) throw new Error(`${first} listing exceeds ${CARDS_IN_HTML} cards`);
     const id = TYPE_SECTIONS[first].id;
     return [{ ...group, path: typePath(TYPE_SECTIONS[first]), file: `${id}.html`, models: members }];
   });

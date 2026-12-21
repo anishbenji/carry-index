@@ -17,11 +17,12 @@ import {
   BAGS_FILE,
   BAGS_PATH,
   backpackFallbacks,
-  backpackPath,
   bagFile,
   HOME_FILE,
+  listPath,
   NOT_FOUND_FILE,
   pageNumber,
+  singlePageMax,
   TYPE_GROUPS,
   UHMWPE_FILE,
 } from "../src/routes.ts";
@@ -245,12 +246,12 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
   return pages.flatMap((spec) => {
     const { page } = spec;
     if (page.kind !== "backpacks" || page.models.length <= CARDS_IN_HTML) return [spec];
-    const name = page.uhmwpe ? "UHMWPE backpacks" : "Backpacks";
+    const name = page.group?.title ?? (page.uhmwpe ? "UHMWPE backpacks" : "Backpacks");
     return [
       spec,
       ...backpackFallbacks(page.models.length).map(
         (fallback): PageSpec => ({
-          file: `${backpackPath(page.uhmwpe).slice(1)}/${fallback}.html`,
+          file: `${listPath(page).slice(1)}/${fallback}.html`,
           ...(fallback === "compare" ? { canonical: spec.canonical ?? spec.file } : {}),
           title: `${name} · ${fallback === "compare" ? "Comparison" : `Page ${pageNumber(fallback)}`} · ${SITE}`,
           description: spec.description,
@@ -608,6 +609,8 @@ export function assembleSite(options: {
   maxBackpacks?: number;
   /** The hashed script `/backpacks` takes in its place when some of its cards come from data (`large-list.ts`). */
   largeListSrc?: string;
+  /** The same for a combined listing in numbered pages (`large-combined.ts`). */
+  largeCombinedSrc?: string;
   /** `_redirects` rules from `shortAddressRules`. */
   redirects?: string;
   /** Other files to ship as they are, by site path (the cleaned drawings). */
@@ -690,8 +693,8 @@ export function assembleSite(options: {
     options.pages.some(({ page }) => page.kind === "bag")
   )
     throw new Error("the site has bag pages but no bag stylesheet (src/bag.css, the styles-bag input)");
-  const { directorySrc, largeListSrc } = options;
-  for (const [name, src] of Object.entries({ directorySrc, largeListSrc })) {
+  const { directorySrc, largeListSrc, largeCombinedSrc } = options;
+  for (const [name, src] of Object.entries({ directorySrc, largeListSrc, largeCombinedSrc })) {
     if (src !== undefined && !ALLOWED_SCRIPT_SRC.test(src))
       throw new Error(`${name} ${JSON.stringify(src)} must be a hashed /assets/*.js path`);
   }
@@ -752,9 +755,15 @@ export function assembleSite(options: {
     options.largeListCss !== undefined &&
     !options.pages.some(({ page }) => page.kind === "backpacks" && page.uhmwpe && page.models.length > CARDS_IN_HTML);
   // Before pagination the renderer includes every card, including those later built from data.
-  const wholeList = numberedOnly ? options.renderBody(numbered.page) : undefined;
-  const listingSheet = (source: string, mode: "full" | "numbered" | "compare") => {
-    const classes = mode === "numbered" && wholeList ? classesUsed(wholeList) : undefined;
+  const wholeLists = new Map<PageSpec, string>();
+  if (numberedOnly) wholeLists.set(numbered, options.renderBody(numbered.page));
+  for (const spec of options.pages) {
+    const { page } = spec;
+    if (page.kind === "backpacks" && page.group && !page.fallback && page.models.length > CARDS_IN_HTML)
+      wholeLists.set(spec, options.renderBody(page));
+  }
+  const listingSheet = (source: string, mode: "full" | "numbered" | "compare", whole?: string) => {
+    const classes = mode === "numbered" && whole ? classesUsed(whole) : undefined;
     const features = cardFlags().map(
       ([flag, keep]) => [flag, classes && flag !== "multi-build" ? classes.has(flag) : keep] as const,
     );
@@ -787,9 +796,17 @@ export function assembleSite(options: {
   const largeListCss =
     options.largeListCss === undefined
       ? undefined
-      : listingSheet(options.largeListCss, numberedOnly ? "numbered" : "full");
+      : listingSheet(
+          options.largeListCss,
+          numberedOnly ? "numbered" : "full",
+          numberedOnly ? wholeLists.get(numbered) : undefined,
+        );
   const combined = new Map<string, string>();
-  for (const [file, css] of options.combinedCss ?? []) combined.set(file, listingSheet(css, "full"));
+  for (const [file, css] of options.combinedCss ?? []) {
+    const spec = options.pages.find((page) => page.file === file);
+    const whole = spec && wholeLists.get(spec);
+    combined.set(file, listingSheet(css, whole ? "numbered" : "full", whole));
+  }
   for (const sheet of [
     ...combined.values(),
     ...Object.values(whole),
@@ -931,9 +948,11 @@ export function assembleSite(options: {
     const large = spec.page.kind === "backpacks" && spec.page.models.length > CARDS_IN_HTML;
     const ownSheet = spec.page.kind === "backpacks" && (!spec.page.uhmwpe || large);
     const fallback = spec.page.kind === "backpacks" && spec.page.fallback;
-    if (large && fallback !== "compare" && directorySrc !== undefined && largeListSrc === undefined)
+    const group = spec.page.kind === "backpacks" ? spec.page.group : undefined;
+    const largeSrc = group ? largeCombinedSrc : largeListSrc;
+    if (large && fallback !== "compare" && directorySrc !== undefined && largeSrc === undefined)
       throw new Error(`${spec.file}: a list of over ${CARDS_IN_HTML} bags needs its own script`);
-    const lateSrc = fallback === "compare" ? undefined : large ? largeListSrc : directorySrc;
+    const lateSrc = fallback === "compare" ? undefined : large ? largeSrc : directorySrc;
     const late =
       (spec.page.kind === "bags" || spec.page.kind === "backpacks") && lateSrc !== undefined
         ? `<template><script type="module" src="${lateSrc}"></script></template>`
@@ -946,7 +965,7 @@ export function assembleSite(options: {
         css:
           spec.page.kind === "home"
             ? homeCss
-            : (combined.get(spec.file) ??
+            : (combined.get(group && fallback && fallback !== "compare" ? group.file : spec.file) ??
               (ownSheet && largeListCss !== undefined
                 ? fallback === "compare"
                   ? (compareCss ?? largeListCss)
@@ -960,7 +979,7 @@ export function assembleSite(options: {
                       : optionalNotes(lite, body))),
       };
       const image = options.images?.get(
-        fallback && spec.page.kind === "backpacks" ? (spec.page.uhmwpe ? UHMWPE_FILE : BACKPACKS_FILE) : spec.file,
+        fallback && spec.page.kind === "backpacks" ? `${listPath(spec.page).slice(1)}.html` : spec.file,
       );
       if (image) docOptions.image = image;
       const snippet =
@@ -981,12 +1000,11 @@ export function assembleSite(options: {
           ? { ...spec.page, typePages }
           : spec.page;
     let body =
-      ((spec === numbered && wholeList) || (page.kind === "bag" && bagBodies.get(page)) || options.renderBody(page)) +
-      late;
+      (wholeLists.get(spec) || (page.kind === "bag" && bagBodies.get(page)) || options.renderBody(page)) + late;
     let { html, css } = documentOf(body);
     if (spec.page.kind === "backpacks") {
       const offset = (pageNumber(spec.page.fallback) - 1) * CARDS_IN_HTML;
-      if (large && (!fallback || (fallback !== "compare" && spec.page.models.length > MAX_ON_PAGE))) {
+      if (large && (!fallback || (fallback !== "compare" && spec.page.models.length > singlePageMax(spec.page)))) {
         const later = laterFiles(body, offset, late);
         for (const [file, text] of later.files) files.set(file, text);
         body = options.renderBody({ ...spec.page, later: { build: later.build, after: CARDS_IN_HTML } }) + late;
@@ -996,14 +1014,14 @@ export function assembleSite(options: {
       const complete = backpackFallbacks(page.models.length).every((part) =>
         options.pages.some(
           (other) =>
-            other.file === `${backpackPath(page.uhmwpe).slice(1)}/${part}.html` &&
+            other.file === `${listPath(page).slice(1)}/${part}.html` &&
             other.page.kind === "backpacks" &&
             other.page.fallback === part &&
             other.page.models === page.models,
         ),
       );
       let count = page.models.length;
-      if (complete && count > MAX_ON_PAGE) {
+      if (complete && count > singlePageMax(page)) {
         const expected = fallback === "compare" ? 0 : Math.min(count - offset, CARDS_IN_HTML);
         count = body.match(/<li class="card"/g)?.length ?? 0;
         if (count !== expected) throw new Error(`${spec.file}: expected ${expected} full cards, got ${count}`);
