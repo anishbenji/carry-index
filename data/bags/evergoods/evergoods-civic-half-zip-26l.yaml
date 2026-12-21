@@ -162,7 +162,7 @@ features:
   - evergoods-civic-half-zip
   applies_to:
   - civic-half-zip-26l
-  status: draft
+  status: approved
 - id: civic-half-zip-26l-keys
   text: A key leash keeps your keys in the lid pocket.
   scope: design
@@ -170,5 +170,5 @@ features:
   - evergoods-civic-half-zip
   applies_to:
   - civic-half-zip-26l
-  status: draft
+  status: approved
 claims: []

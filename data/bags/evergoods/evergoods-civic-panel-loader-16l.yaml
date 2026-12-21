@@ -379,7 +379,7 @@ features:
   - civic-panel-loader-16l
   - civic-panel-loader-16l-x-pac
   - civic-panel-loader-16l-waxed-canvas
-  status: draft
+  status: approved
 - id: civic-panel-loader-16l-stay
   text: An aluminium strip supports the bag when you carry it by the side handle.
   scope: design
@@ -389,5 +389,5 @@ features:
   - civic-panel-loader-16l
   - civic-panel-loader-16l-x-pac
   - civic-panel-loader-16l-waxed-canvas
-  status: draft
+  status: approved
 claims: []

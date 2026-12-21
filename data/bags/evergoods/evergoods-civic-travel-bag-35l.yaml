@@ -168,7 +168,7 @@ features:
   - evergoods-civic-travel-bag
   applies_to:
   - civic-travel-bag-35l
-  status: draft
+  status: approved
 - id: civic-travel-bag-35l-stay
   text: An aluminium strip supports the pack when you carry it sideways.
   scope: design
@@ -176,5 +176,5 @@ features:
   - evergoods-civic-travel-bag
   applies_to:
   - civic-travel-bag-35l
-  status: draft
+  status: approved
 claims: []

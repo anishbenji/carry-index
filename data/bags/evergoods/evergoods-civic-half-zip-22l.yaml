@@ -162,7 +162,7 @@ features:
   - evergoods-civic-half-zip
   applies_to:
   - civic-half-zip-22l
-  status: draft
+  status: approved
 - id: civic-half-zip-22l-tube
   text: You can thread a drinking tube through the shoulder straps.
   scope: design
@@ -170,5 +170,5 @@ features:
   - evergoods-civic-half-zip
   applies_to:
   - civic-half-zip-22l
-  status: draft
+  status: approved
 claims: []

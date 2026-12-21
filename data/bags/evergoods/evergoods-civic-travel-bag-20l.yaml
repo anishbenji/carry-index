@@ -398,7 +398,7 @@ features:
   - civic-travel-bag-20l
   - civic-travel-bag-20l-x-pac
   - civic-travel-bag-20l-waxed-canvas
-  status: draft
+  status: approved
 - id: civic-travel-bag-20l-stay
   text: An aluminium strip supports the pack when you carry it sideways.
   scope: design
@@ -408,5 +408,5 @@ features:
   - civic-travel-bag-20l
   - civic-travel-bag-20l-x-pac
   - civic-travel-bag-20l-waxed-canvas
-  status: draft
+  status: approved
 claims: []

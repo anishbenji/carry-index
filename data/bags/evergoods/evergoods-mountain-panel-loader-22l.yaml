@@ -280,7 +280,7 @@ features:
   applies_to:
   - mountain-panel-loader-22l
   - mountain-panel-loader-22l-x-pac
-  status: draft
+  status: approved
 - id: mountain-panel-loader-22l-tube
   text: You can route a drinking tube to the left or right.
   scope: design
@@ -289,5 +289,5 @@ features:
   applies_to:
   - mountain-panel-loader-22l
   - mountain-panel-loader-22l-x-pac
-  status: draft
+  status: approved
 claims: []

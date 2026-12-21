@@ -380,7 +380,7 @@ features:
   - civic-panel-loader-24l
   - civic-panel-loader-24l-x-pac
   - civic-panel-loader-24l-waxed-canvas
-  status: draft
+  status: approved
 - id: civic-panel-loader-24l-stay
   text: An aluminium strip supports the bag when you carry it by the side handle.
   scope: design
@@ -390,5 +390,5 @@ features:
   - civic-panel-loader-24l
   - civic-panel-loader-24l-x-pac
   - civic-panel-loader-24l-waxed-canvas
-  status: draft
+  status: approved
 claims: []
