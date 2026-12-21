@@ -29,14 +29,15 @@ function views(draw: Element) {
     });
 }
 
+// One test a text size and width, so none nears its time limit as bags are added.
 for (const root of [16, 20, 32]) {
-  test(`at ${root} px text every bag page paints each drawing at its intended width, inside its panel`, {
-    tag: "@once",
-  }, async ({ page }) => {
-    test.setTimeout(240_000);
-    const cdp = await page.context().newCDPSession(page);
-    await cdp.send("Page.setFontSizes", { fontSizes: { standard: root } });
-    for (const width of [320, 390, 1280]) {
+  for (const width of [320, 390, 1280]) {
+    test(`at ${root} px text and ${width} px every bag page paints each drawing at its intended width, inside its panel`, {
+      tag: "@once",
+    }, async ({ page }) => {
+      test.setTimeout(240_000);
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send("Page.setFontSizes", { fontSizes: { standard: root } });
       await page.setViewportSize({ width, height: 900 });
       for (const slug of Object.keys(DRAWINGS)) {
         await gotoReady(page, `/bags/${slug}`);
@@ -71,6 +72,6 @@ for (const root of [16, 20, 32]) {
             .toBe(width);
         }
       }
-    }
-  });
+    });
+  }
 }
