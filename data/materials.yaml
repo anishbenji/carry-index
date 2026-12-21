@@ -1143,3 +1143,19 @@ urban-ripstop-420d:
     basis: page
     method: Maker's product page
     fields: [name_as_written]
+evergoods-210d-plain-weave-nylon:
+  name: '210d HT nylon 6,6'
+  maker: EVERGOODS; mill not stated
+  family: nylon
+  fibre: nylon
+  construction: 'High-density plain weave in high-tenacity nylon 6,6, with a PU coating on the back and a silicone finish on the face'
+  uhmwpe_role: none
+  uhmwpe_content: *id001
+  in_uhmwpe_section: *id002
+  note: 'Name as on Evergoods'' MOUNTAIN Panel Loader 22L page. The mill is not given.'
+  checks:
+  - date: '2026-12-21'
+    source: evergoods-mountain-panel-loader-22l
+    basis: page
+    method: Maker product page
+    fields: [name_as_written]
