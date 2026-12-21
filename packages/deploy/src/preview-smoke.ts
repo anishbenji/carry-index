@@ -77,11 +77,6 @@ export async function smoke(dir: string, origin: string, read: Read, mainRedirec
   const rulesToCheck = redirectRules(redirects);
   const present = new Set(rulesToCheck);
   const retired = new Set<string>();
-  // A list that grows again replaces the redirects it had while it was short with the pages themselves.
-  for (const path of fallbackPages(dir)) {
-    const [, list, page] = BACKPACK_FALLBACK_FILE.exec(`${path.slice(1)}.html`) ?? [];
-    for (const slash of ["", "/"]) retired.add(`${path}${slash} /${list}${page === "compare" ? "#table" : ""} 302`);
-  }
   if (builtPages(dir).includes("/slings")) {
     for (const slash of ["", "/"]) {
       retired.add(`/slings${slash} /bags#slings 302`);

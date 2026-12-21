@@ -128,7 +128,7 @@ test.each(["pass", "header", "noindex", "stale", "fragment", "query", "location"
   },
 );
 
-const PASSES = ["pass", "numbered", "regrown", "shrunk"];
+const PASSES = ["pass", "numbered", "shrunk"];
 test.each([
   ...PASSES,
   "missing",
@@ -144,7 +144,6 @@ test.each([
   "page-stale",
   "page-header",
   "compare-404",
-  "regrown-lost",
   "shrunk-past-end",
 ])("combined listing transition %s", async (fault) => {
   const aliases = ["/crossbodies", "/crossbodies/"];
@@ -152,7 +151,7 @@ test.each([
     .flatMap((name) => ["", "/"].map((slash) => `/${name}${slash} /bags#${name} 302\n`))
     .join("");
   const shrunk = fault.startsWith("shrunk");
-  const numbered = ["numbered", "past-end", "compare-404"].includes(fault) || /^(?:page|regrown)/.test(fault);
+  const numbered = ["numbered", "past-end", "compare-404"].includes(fault) || fault.startsWith("page");
   // What a build writes for a list that has shrunk to one page.
   const retired = (list: string) =>
     ["", "/"]
@@ -176,7 +175,6 @@ test.each([
       "fabrics/ultra",
       ...(fault === "missing" ? [] : ["slings"]),
       ...(numbered ? ["slings/page/2", "slings/compare"] : []),
-      ...(fault.startsWith("regrown") ? ["backpacks/page/2", "backpacks/compare"] : []),
     ])
       writeTree(site.root, { [`${path}.html`]: body });
     const run = smoke(
@@ -212,11 +210,7 @@ test.each([
         const stale = { stale: "/slings", "page-stale": "/slings/page/2" }[fault] === url.pathname;
         return new Response(stale ? "old" : body, { headers });
       },
-      baseline +
-        (fault === "unrelated" ? "/other /bags#other 302\n" : "") +
-        (fault.startsWith("regrown") ? retired("/slings") + retired("/backpacks") : "") +
-        // A page that has not come back still needs its redirect.
-        (fault === "regrown-lost" ? "/slings/page/3 /slings 302\n" : ""),
+      baseline + (fault === "unrelated" ? "/other /bags#other 302\n" : ""),
     );
     if (PASSES.includes(fault)) expect(await run).toBe(shrunk ? 6 : 2);
     else await expect(run).rejects.toThrow();
