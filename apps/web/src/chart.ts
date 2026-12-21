@@ -35,8 +35,7 @@ export const chartName = (model: Pick<PublicModel, "slug" | "name">): string =>
  * The density lines' reference values. Every reference value a reader sees on a chart (gridlines, tick labels and the
  * density lines) is a round number in the unit shown. A value is never converted from the other unit and printed with
  * its decimals. Each unit gets its own round set. Metric: multiples of 5 g/L. Imperial: whole numbers of L/lb, spaced
- * so the lines sit about as evenly as the metric ones. The pound ticks already follow this: every 0.5 lb, placed at
- * its weight in grams. (`chartReferenceLabelFindings` in `packages/checks` finds a built chart that breaks this; CI
+ * so the lines sit about as evenly as the metric ones. Each pound tick sits at its weight in grams. (`chartReferenceLabelFindings` in `packages/checks` finds a built chart that breaks this; CI
  * runs it over every page the web app builds, in `test/static-site.test.ts`. It is not part of the deploy gate.)
  *
  * Litres per pound is the reciprocal of grams per litre, so even L/lb steps would bunch on the light side; v29's
