@@ -48,6 +48,11 @@ model:
     used_for: []
   sub_styles:
   - tech-sling
+  pitch:
+    text: A small tablet sling that doubles as a desk pouch.
+    basis: ours
+    decided: '2026-12-21'
+    source: aer-pro-sling-archive
 variants:
 - id: aer-pro-sling-recor-840d
   name: Pro Sling
@@ -131,4 +136,13 @@ variants:
     bottle_pockets: null
     hidden_pocket: null
     luggage_pass_through: null
+features:
+- id: aer-pro-sling-feature
+  text: You can move the strap to wear the sling over either shoulder.
+  scope: design
+  status: approved
+  sources:
+  - aer-pro-sling-archive
+  applies_to:
+  - aer-pro-sling-recor-840d
 claims: []

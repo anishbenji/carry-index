@@ -57,6 +57,8 @@ Fabric weights are in g/m². One oz/yd² equals about 33.9 g/m². On 23 Oct 2026
 
 CORDURA supplies yarn to certified mills, which weave the fabrics. Fabrics that meet its standards can carry the hangtag. On 23 Oct 2026, CORDURA said more than 500 brands used its fabrics and that a product could contain CORDURA fabric without carrying the hangtag *(maker claim)* [^30][^31]. So "1000D CORDURA" narrows the field without naming one fabric [^9]. The ranges include Classic (AJT), Ballistic, Lite, and the recycled re/cor™ line, which has a polyester version [^16][^18][^19][^32]. Some CORDURA is polyester; see the [polyester page](/fabrics/polyester#types).
 
+CORDURA's re/cor range includes recycled nylon 6 and recycled nylon 6,6 [^66]. Aer used 840D re/cor recycled nylon for the shell of its Pro Sling [^67]. Aer uses 210D CORDURA crinkle nylon for the shells of the Go Sling 2 and Go Pack 2 [^68][^69].
+
 ### 1929 or 1967?
 
 Secondary sources say DuPont trademarked "CORDURA" in 1929 for a rayon tyre cord and moved the name to nylon in 1966 [^15][^33]. CORDURA itself counts from 1967, when the nylon 6,6 brand launched commercially [^31]. By 1979, soft-sided CORDURA luggage reportedly held about 40% of the luggage market [^15][^33].

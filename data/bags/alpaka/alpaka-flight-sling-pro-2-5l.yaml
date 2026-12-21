@@ -17,6 +17,11 @@ model:
   sub_styles:
   - tech-sling
   family: Flight
+  pitch:
+    text: A sling with a fleece-lined sleeve for a small tablet.
+    basis: ours
+    decided: '2026-12-21'
+    source: alpaka-flight-sling-pro-2-5l
 variants:
 - id: alpaka-flight-sling-pro-2-5l-axoflux-400d
   name: Flight Sling Pro (2.5L)
@@ -133,4 +138,13 @@ variants:
       quote: 1 expandable bottom sleeve with drawstring and cord lock (fits bottles up to 8cm in diameter)
     hidden_pocket: null
     luggage_pass_through: null
+features:
+- id: alpaka-flight-sling-pro-2-5l-feature
+  text: A drawstring sleeve for a bottle or umbrella zips away when empty.
+  scope: design
+  status: approved
+  sources:
+  - alpaka-flight-sling-pro-2-5l
+  applies_to:
+  - alpaka-flight-sling-pro-2-5l-axoflux-400d
 claims: []

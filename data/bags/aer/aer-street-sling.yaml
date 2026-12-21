@@ -2,7 +2,7 @@ model:
   id: aer-street-sling
   brand: aer
   label: Street Sling
-  category: sling
+  category: crossbody
   carry_modes:
   - shoulder
   - hand
@@ -49,7 +49,12 @@ model:
       and keys can pull other items out of the front pocket. Pack Hacker discloses affiliate commissions.
     used_for: []
   sub_styles:
-  - edc-sling
+  - mini-crossbody
+  pitch:
+    text: A crossbody pouch that holds your phone upright in a back pocket.
+    basis: ours
+    decided: '2026-12-21'
+    source: pack-hacker-aer-street-sling
 variants:
 - id: aer-street-sling-cordura-1680d
   name: Street Sling
@@ -315,4 +320,18 @@ variants:
     bottle_pockets: null
     hidden_pocket: null
     luggage_pass_through: null
+features:
+- id: aer-street-sling-feature
+  text: A magnetic buckle fastens the front pocket over your keys.
+  scope: design
+  status: approved
+  sources:
+  - aer-street-sling
+  - aer-street-sling-x-pac
+  - aer-street-sling-ultra
+  - pack-hacker-aer-street-sling
+  applies_to:
+  - aer-street-sling-cordura-1680d
+  - aer-street-sling-x-pac-vx42
+  - aer-street-sling-ultra-400x
 claims: []

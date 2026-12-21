@@ -49,6 +49,11 @@ model:
     used_for: []
   sub_styles:
   - edc-sling
+  pitch:
+    text: A flat-packing sling for a phone, wallet and passport.
+    basis: ours
+    decided: '2026-12-21'
+    source: nomads-nation-aer-go-sling-2
 variants:
 - id: aer-go-sling-2-crinkle-210d
   name: Go Sling 2
@@ -138,4 +143,13 @@ variants:
     bottle_pockets: null
     hidden_pocket: null
     luggage_pass_through: null
+features:
+- id: aer-go-sling-2-feature
+  text: The strap fastens with a magnetic clasp.
+  scope: design
+  status: approved
+  sources:
+  - aer-go-sling-2
+  applies_to:
+  - aer-go-sling-2-crinkle-210d
 claims: []

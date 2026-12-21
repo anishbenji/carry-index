@@ -50,6 +50,11 @@ model:
     used_for: []
   sub_styles:
   - tech-sling
+  pitch:
+    text: A slim work sling with a padded pocket for a large laptop.
+    basis: ours
+    decided: '2026-12-21'
+    source: aer-travel-sling-2
 variants:
 - id: aer-travel-sling-2-cordura-1680d
   name: Travel Sling 2
@@ -257,4 +262,16 @@ variants:
       quote: Luggage handle pass through
   laptop:
     max_in: 16
+features:
+- id: aer-travel-sling-2-feature
+  text: A strap holds your laptop in place when you open the bag wide.
+  scope: design
+  status: approved
+  sources:
+  - aer-travel-sling-2
+  - aer-travel-sling-2-x-pac
+  - pack-hacker-aer-travel-sling-2-packed-photo
+  applies_to:
+  - aer-travel-sling-2-cordura-1680d
+  - aer-travel-sling-2-x-pac-vx42
 claims: []
