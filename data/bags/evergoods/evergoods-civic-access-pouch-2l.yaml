@@ -1,0 +1,353 @@
+model:
+  id: evergoods-civic-access-pouch-2l
+  brand: evergoods
+  label: CIVIC Access Pouch 2L
+  family: CIVIC Access Pouch
+  category: pouch
+  sub_styles:
+  - edc-organizer
+  carry_modes:
+  - hand
+  use:
+  - edc
+  build_class: structured
+  drawings:
+  - file: drawings/evergoods-civic-access-pouch-2l/sketch/evergoods-civic-access-pouch-2l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/evergoods-civic-access-pouch-2l/sketch/evergoods-civic-access-pouch-2l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/evergoods-civic-access-pouch-2l/sketch/evergoods-civic-access-pouch-2l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/evergoods-civic-access-pouch-2l/sketch/evergoods-civic-access-pouch-2l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Desk caddy mode
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: pack-hacker-civic-access-pouch-2l
+    covers: Standard nylon version. It stands open on a desk and its adjustable divider makes the compartments flexible. The
+      stiff shell is harder to fit into an already full bag.
+    used_for: []
+  pitch:
+    text: A padded pouch with good interior organisation that converts to a desk caddy.
+    basis: ours
+    decided: '2026-12-21'
+    source: evergoods-civic-access-pouch-2l
+variants:
+- id: civic-access-pouch-2l
+  name: CIVIC Access Pouch 2L
+  short_name: Nylon
+  page: evergoods-civic-access-pouch-2l
+  link:
+    url: https://evergoods.us/products/civic-access-pouch-2l
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - nylon-420d-high-tenacity
+    shell_as_written: 420d HT nylon 6 with PU coating (Solution Dyed Black); 420d HT nylon 6,6 with PU coating (other colours)
+    lining: 210d HT nylon 6,6 HT with PU coating on back and silicone finish on the face
+    lining_material: evergoods-210d-plain-weave-nylon
+  volume_l: 2.0
+  weight_g: 218
+  dims_cm:
+    h: 14.6
+    w: 24
+    d: 8.9
+  as_written:
+    weight: 7.7oz | 218g
+    dims: 9.5"W x 3.5"D x 5.75"H | 24W x 8.9D x 14.6H cm
+  opening: Angled zip opens into a standing caddy
+  price:
+    amount: 75
+    currency: USD
+    seller: evergoods
+  release: regular
+  warranty: Lifetime warranty
+  checks:
+  - date: '2026-12-21'
+    source: evergoods-civic-access-pouch-2l
+    basis: page
+    method: Maker product page
+    fields:
+    - name
+    - price
+    - volume_l
+    - weight_g
+    - dims_cm
+    - fabric.shell
+    - fabric.lining
+    - opening
+    - warranty
+  units:
+    weight:
+      metric:
+        g: 218
+        from: maker
+      imperial:
+        lb: 0.48
+        shown: 7.7 oz
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 14.6
+        - 24
+        - 8.9
+        from: maker
+      imperial:
+        in:
+        - 5.75
+        - 9.5
+        - 3.5
+        from: maker
+  card:
+    opens:
+      value: clamshell
+      words: Angled zip opens into a standing caddy
+      basis: page
+      source: evergoods-civic-access-pouch-2l
+      read: '2026-12-21'
+      quote: When the top unfurls, CAP2 stands flat and open
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: 'YKK #8RC and #5RC with DWR finish'
+      basis: page
+      source: evergoods-civic-access-pouch-2l
+      read: '2026-12-21'
+      quote: 'YKK #8RC and #5RC with DWR finish'
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+- id: civic-access-pouch-2l-x-pac
+  name: CIVIC Access Pouch 2L - X-Pac
+  short_name: X-Pac
+  page: evergoods-civic-access-pouch-2l-x-pac
+  link:
+    url: https://evergoods.us/products/civic-access-pouch-2l-x-pac
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - x-pac-x42
+    shell_as_written: Black X-Pac X42
+    lining: Coyote Brown 210d HT nylon with PU coating on back and silicone finish on the face
+  volume_l: 2.0
+  weight_g: 241
+  dims_cm:
+    h: 14.6
+    w: 24.1
+    d: 8.9
+  as_written:
+    weight: 8.5oz // 241g
+    dims: |-
+      9.5"W x 3.5"L x 5.75"H
+      24.1W x 8.9L x 14.6H cm
+  opening: Angled zip opens into a standing caddy
+  price:
+    amount: 99
+    currency: USD
+    seller: evergoods
+  release: limited
+  warranty: Lifetime warranty
+  checks:
+  - date: '2026-12-21'
+    source: evergoods-civic-access-pouch-2l-x-pac
+    basis: page
+    method: Maker product page
+    fields:
+    - name
+    - price
+    - volume_l
+    - weight_g
+    - dims_cm
+    - fabric.shell
+    - fabric.lining
+    - opening
+    - warranty
+    - release
+  units:
+    weight:
+      metric:
+        g: 241
+        from: maker
+      imperial:
+        lb: 0.53
+        shown: 8.5 oz
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 14.6
+        - 24.1
+        - 8.9
+        from: maker
+      imperial:
+        in:
+        - 5.75
+        - 9.5
+        - 3.5
+        from: maker
+  card:
+    opens:
+      value: clamshell
+      words: Angled zip opens into a standing caddy
+      basis: page
+      source: evergoods-civic-access-pouch-2l-x-pac
+      read: '2026-12-21'
+      quote: When the top unfurls, CAP2 stands flat and open
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: 'Exterior zip: #8RC with DWR finish'
+      basis: page
+      source: evergoods-civic-access-pouch-2l-x-pac
+      read: '2026-12-21'
+      quote: 'Exterior zipper: #8RC with DWR finish'
+    - words: 'Internal zips: #5RC'
+      basis: page
+      source: evergoods-civic-access-pouch-2l-x-pac
+      read: '2026-12-21'
+      quote: 'Internal zippers: #5RC'
+    - words: PU-coated YKK zips
+      basis: page
+      source: evergoods-civic-access-pouch-2l-x-pac
+      read: '2026-12-21'
+      quote: PU COATED YKK ZIPPERS
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+- id: civic-access-pouch-2l-waxed-canvas
+  name: CIVIC Access Pouch 2L - Waxed Canvas
+  short_name: Waxed Canvas
+  page: evergoods-civic-access-pouch-2l-waxed-canvas
+  link:
+    url: https://evergoods.us/products/civic-access-pouch-2l-waxed-canvas
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - canvas-p400-wax-c4x
+    shell_as_written: P400 Wax C4X
+    lining: 210d HT nylon 6,6 HT with PU coating on back and silicone finish on the face
+    lining_material: evergoods-210d-plain-weave-nylon
+  volume_l: 2.0
+  weight_g: 300
+  dims_cm:
+    h: 14.6
+    w: 24
+    d: 8.9
+  as_written:
+    weight: 10.58oz | 300g
+    dims: 9.5"W x 3.5"D x 5.75"H | 24W x 8.9D x 14.6H cm
+  opening: Angled zip opens into a standing caddy
+  price:
+    amount: 99
+    currency: USD
+    seller: evergoods
+  release: limited
+  warranty: Lifetime warranty
+  checks:
+  - date: '2026-12-21'
+    source: evergoods-civic-access-pouch-2l-waxed-canvas
+    basis: page
+    method: Maker product page
+    fields:
+    - name
+    - price
+    - volume_l
+    - weight_g
+    - dims_cm
+    - fabric.shell
+    - fabric.lining
+    - opening
+    - warranty
+    - release
+  units:
+    weight:
+      metric:
+        g: 300
+        from: maker
+      imperial:
+        lb: 0.66
+        shown: 10.58 oz
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 14.6
+        - 24
+        - 8.9
+        from: maker
+      imperial:
+        in:
+        - 5.75
+        - 9.5
+        - 3.5
+        from: maker
+  card:
+    opens:
+      value: clamshell
+      words: Angled zip opens into a standing caddy
+      basis: page
+      source: evergoods-civic-access-pouch-2l-waxed-canvas
+      read: '2026-12-21'
+      quote: Stands flat and open with a hi-vis interior
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: 'YKK #8RC and #5RC with DWR finish'
+      basis: page
+      source: evergoods-civic-access-pouch-2l-waxed-canvas
+      read: '2026-12-21'
+      quote: 'Chain: YKK #8RC and #5RC with DWR finish'
+    - words: Full-grain leather zip pulls
+      basis: page
+      source: evergoods-civic-access-pouch-2l-waxed-canvas
+      read: '2026-12-21'
+      quote: 'Pulls: High-end quality full grain, analine dye 3/4 oz chrome-tanned leather'
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: civic-access-pouch-2l-layout
+  text: You can reach your keys in the top pocket without opening the main compartment.
+  scope: design
+  status: approved
+  sources:
+  - evergoods-civic-access-pouch-2l
+  - evergoods-civic-access-pouch-2l-x-pac
+  - evergoods-civic-access-pouch-2l-waxed-canvas
+  applies_to:
+  - civic-access-pouch-2l
+  - civic-access-pouch-2l-x-pac
+  - civic-access-pouch-2l-waxed-canvas
+claims: []

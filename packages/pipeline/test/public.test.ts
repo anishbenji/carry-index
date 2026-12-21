@@ -2204,6 +2204,23 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "aer/aer-travel-pack-4-35l": {
     versions: ["travel-pack-4-35l", "travel-pack-4-ultra-35l", "travel-pack-4-x-pac-35l"],
   },
+  "alpaka/alpaka-flight-pouch": {
+    versions: [
+      "alpaka-flight-pouch-axoflux-210d",
+      "alpaka-flight-pouch-epx200",
+      "alpaka-flight-pouch-epx400",
+      "alpaka-flight-pouch-ultradyne",
+      "alpaka-flight-pouch-vx42",
+      "alpaka-flight-pouch-x42",
+    ],
+  },
+  "alpaka/alpaka-flight-pouch-pro": {
+    versions: [
+      "alpaka-flight-pouch-pro-axoflux-400d",
+      "alpaka-flight-pouch-pro-ultradyne",
+      "alpaka-flight-pouch-pro-x42",
+    ],
+  },
   "alpaka/alpaka-momentum-backpack": { versions: ["momentum-backpack"] },
   "alpaka/alpaka-momentum-duffel": { versions: ["momentum-duffel"] },
   "alpaka/alpaka-momentum-sling": { versions: ["momentum-sling"] },
@@ -2260,6 +2277,15 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
     comparison: "hugger-backpack-30l-oatmilk",
   },
   "dsptch/dsptch-daypack": { versions: ["dsptch-daypack-x-pac-x10", "dsptch-daypack-x-pac-x50-tactical"] },
+  "evergoods/evergoods-civic-access-pouch-0-5l": {
+    versions: ["civic-access-pouch-0-5l", "civic-access-pouch-0-5l-waxed-canvas"],
+  },
+  "evergoods/evergoods-civic-access-pouch-1l": {
+    versions: ["civic-access-pouch-1l", "civic-access-pouch-1l-waxed-canvas", "civic-access-pouch-1l-x-pac"],
+  },
+  "evergoods/evergoods-civic-access-pouch-2l": {
+    versions: ["civic-access-pouch-2l", "civic-access-pouch-2l-waxed-canvas", "civic-access-pouch-2l-x-pac"],
+  },
   "evergoods/evergoods-civic-travel-bag-26l": {
     versions: [
       "civic-travel-bag-26l",

@@ -55,6 +55,11 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "fyro-citta-sling-3l": "fyro-citta-sling-3l",
   "aer-sling-bag-3": "aer-sling-bag-3",
   "moment-everything-sling-4l": "moment-everything-sling-4l",
+  "evergoods-civic-access-pouch-0-5l": "evergoods-civic-access-pouch-0-5l",
+  "evergoods-civic-access-pouch-1l": "evergoods-civic-access-pouch-1l",
+  "evergoods-civic-access-pouch-2l": "evergoods-civic-access-pouch-2l",
+  "alpaka-flight-pouch": "alpaka-flight-pouch",
+  "alpaka-flight-pouch-pro": "alpaka-flight-pouch-pro",
   "evergoods-civic-half-zip-22l": "chz22",
   "evergoods-civic-half-zip-26l": "chz26",
   "evergoods-civic-travel-bag-20l": "ctb20",
@@ -372,6 +377,26 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     side: [46.5, 627, [0, 0, 482, 668]],
     back: [21.5, 577.5, [0, 0, 1152, 620]],
   },
+  "evergoods-civic-access-pouch-0-5l": {
+    front: [30, 2468, [0, 0, 10129, 2500]],
+    back: [56.5, 2377, [0, 0, 8624, 2500]],
+  },
+  "evergoods-civic-access-pouch-1l": {
+    front: [19.5, 2481, [0, 0, 4528, 2500]],
+    back: [17, 2485.5, [0, 0, 3604, 2500]],
+  },
+  "evergoods-civic-access-pouch-2l": {
+    front: [19, 2482.5, [0, 0, 4276, 2500]],
+    back: [19.5, 2483, [0, 0, 3896, 2500]],
+  },
+  "alpaka-flight-pouch": {
+    front: [77.5, 2422.5, [0, 0, 5411, 2500]],
+    back: [78.5, 2423, [0, 0, 5501, 2500]],
+  },
+  "alpaka-flight-pouch-pro": {
+    front: [64.5, 2434, [0, 0, 4623, 2500]],
+    back: [67.5, 2431, [0, 0, 4724, 2500]],
+  },
   chz22: {
     front: [70, 2430, [0, 0, 1551, 2500]],
     side: [32.5, 2451.5, [0, 0, 1844, 2500]],
@@ -472,6 +497,11 @@ export const BODY_CENTRES: Readonly<
   "fyro-citta-sling-3l": { front: [535, 1091], side: [135.5, 334], back: [745, 1361] },
   "aer-sling-bag-3": { front: [202, 383], side: [144.5, 426], back: [197.5, 418] },
   "moment-everything-sling-4l": { front: [654, 1438], side: [203.5, 482], back: [565, 1152] },
+  "evergoods-civic-access-pouch-0-5l": { front: [5132, 10129], side: null, back: [3979, 8624] },
+  "evergoods-civic-access-pouch-1l": { front: [2263, 4528], side: null, back: [1803, 3604] },
+  "evergoods-civic-access-pouch-2l": { front: [2137, 4276], side: null, back: [2157, 3896] },
+  "alpaka-flight-pouch": { front: [3155, 5411], side: null, back: [2328, 5501] },
+  "alpaka-flight-pouch-pro": { front: [2426, 4623], side: null, back: [2260, 4724] },
   chz22: { front: [743.5, 1551], side: [1164, 1844], back: [697, 1442] },
   chz26: { front: [770.5, 1563], side: [1369, 2009], back: [1199.5, 1942] },
   ctb20: { front: [844.5, 1690], side: [1310, 2104], back: [789, 1641] },
@@ -555,6 +585,7 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   "fyro-citta-sling-3l": ["front", "back"], // 1.1 % and 9.6 %.
   "aer-sling-bag-3": ["front", "back"], // 2.0 % and 2.7 %.
   "moment-everything-sling-4l": ["front", "back"], // 7.0 % and 3.1 %.
+  "evergoods-civic-access-pouch-0-5l": ["back"], // 5.1 %.
   chz22: ["front", "back"], // +2.50% and +9.16%.
   chz26: ["front", "back"], // +2.71% and +13.86%.
   ctb20: ["front", "back"], // +5.70% and +8.88%.
