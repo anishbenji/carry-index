@@ -74,6 +74,7 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "niid-neo-n1l": "niid-neo-n1l",
   "niid-neo-n2": "niid-neo-n2",
   "alpaka-flight-satchel": "alpaka-flight-satchel",
+  "alpaka-flight-sling-pro-2-5l": "alpaka-flight-sling-pro-2-5l",
   "aer-day-sling-4": "aer-day-sling-4",
   "aer-pro-sling": "aer-pro-sling",
   "aer-city-sling-3": "aer-city-sling-3",
@@ -474,6 +475,10 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     front: [170, 2429.5, [0, 0, 3680, 2500]],
     back: [214, 2445.5, [0, 0, 4054, 2500]],
   },
+  "alpaka-flight-sling-pro-2-5l": {
+    front: [63.5, 2436, [0, 0, 3877, 2500]],
+    back: [64, 2433, [0, 0, 3938, 2500]],
+  },
   "aer-day-sling-4": {
     front: [179, 2405.5, [0, 0, 3861, 2500]],
     back: [85, 2205.5, [0, 0, 5410, 2500]],
@@ -589,6 +594,7 @@ export const BODY_CENTRES: Readonly<
   "niid-neo-n1l": { front: [2548, 5021], side: null, back: [2398, 4928] },
   "niid-neo-n2": { front: [2126.5, 4239], side: null, back: [2067, 4164] },
   "alpaka-flight-satchel": { front: [1840, 3680], side: null, back: [2082.5, 4054] },
+  "alpaka-flight-sling-pro-2-5l": { front: [1998.5, 3877], side: null, back: [1872, 3938] },
   "aer-day-sling-4": { front: [1890.5, 3861], side: [1422, 2101], back: [2647.5, 5410] },
   "aer-pro-sling": { front: [2030.5, 3840], side: [750.5, 2693], back: [1577, 3387] },
   "aer-city-sling-3": { front: [3468, 6726], side: null, back: [3448, 7155] },
