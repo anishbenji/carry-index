@@ -73,9 +73,13 @@ const TEXT_MARK = /<!--!\$-->/g;
 
 /**
  * `latest` is the newest journal post, if there is one: the home page names it and every page's menu has Journal.
- * `slings`: `/bags` has slings to show, so the footer menu and the home page link to them.
+ * The home page and footer link to the lead sections of the listings built for this catalogue.
  */
-export function renderBody(page: StaticPage, latest?: Post, slings?: boolean): string {
+export function renderBody(
+  page: StaticPage,
+  latest?: Post,
+  sections: readonly import("./directory.ts").TypeSection[] = [],
+): string {
   return renderToString(
     () => (
       <SiteLayout
@@ -83,7 +87,7 @@ export function renderBody(page: StaticPage, latest?: Post, slings?: boolean): s
         units={page.kind === "home" || page.kind === "backpacks" || page.kind === "bags" || page.kind === "bag"}
         home={page.kind === "home"}
         journal={latest !== undefined}
-        slings={slings === true}
+        sections={sections}
         skipTarget={page.kind === "content" && page.content.kind === "article" ? "page" : "start"}
       >
         {page.kind === "backpacks" ? (
@@ -93,7 +97,7 @@ export function renderBody(page: StaticPage, latest?: Post, slings?: boolean): s
         ) : page.kind === "bag" ? (
           <BagPage model={page.model} drawing={page.drawing} references={page.references} rank={page.rank} />
         ) : page.kind === "home" ? (
-          <HomePage models={page.models} backpacks={page.backpacks} slings={slings === true} latest={latest} />
+          <HomePage models={page.models} backpacks={page.backpacks} sections={sections} latest={latest} />
         ) : page.kind === "learn" ? (
           <LearnPage fabrics={page.fabrics} />
         ) : page.kind === "content" ? (

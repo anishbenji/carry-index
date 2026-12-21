@@ -34,6 +34,15 @@ describe("chartReferenceLabelFindings", () => {
     expect(chartReferenceLabelFindings(html).map((f) => f.label)).toEqual(labels);
   });
 
+  it("allows exact quarter-pound ticks only on the pouches page", () => {
+    const html = page("<text>0.25 lb</text><text>0.50 lb</text><text>0.75 lb</text><text>0.30 lb</text>");
+    const rejected = (file: string) => chartReferenceLabelFindings(html, file).map((f) => f.label);
+    expect(rejected("pouches.html")).toEqual(["0.30 lb"]);
+    for (const file of ["slings.html", "backpacks.html", "bags/pouches.html"]) {
+      expect(rejected(file)).toEqual(["0.25 lb", "0.75 lb", "0.30 lb"]);
+    }
+  });
+
   it("allows only exact half pounds as decimal pound ticks", () => {
     const html = page("<text>2.0 lb</text><text>2.5 lb</text><text>2.50 lb</text><text>2.4 lb</text>");
     expect(chartReferenceLabelFindings(html).map((f) => f.label)).toEqual(["2.4 lb"]);

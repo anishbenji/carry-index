@@ -35,8 +35,7 @@ export const chartName = (model: Pick<PublicModel, "slug" | "name">): string =>
  * The density lines' reference values. Every reference value a reader sees on a chart (gridlines, tick labels and the
  * density lines) is a round number in the unit shown. A value is never converted from the other unit and printed with
  * its decimals. Each unit gets its own round set. Metric: multiples of 5 g/L. Imperial: whole numbers of L/lb, spaced
- * so the lines sit about as evenly as the metric ones. The pound ticks already follow this: every 0.5 lb, placed at
- * its weight in grams. (`chartReferenceLabelFindings` in `packages/checks` finds a built chart that breaks this; CI
+ * so the lines sit about as evenly as the metric ones. Each pound tick sits at its weight in grams. (`chartReferenceLabelFindings` in `packages/checks` finds a built chart that breaks this; CI
  * runs it over every page the web app builds, in `test/static-site.test.ts`. It is not part of the deploy gate.)
  *
  * Litres per pound is the reciprocal of grams per litre, so even L/lb steps would bunch on the light side; v29's
@@ -58,7 +57,6 @@ export const IMPERIAL_FROM_SLOT = 1;
 const COMPACT_RATES = [140, 120, 100, 90, 80, 70] as const;
 const X_STEP = 5;
 export const GRAMS_PER_POUND = 453.59237;
-const LB_STEP = 0.5;
 const Y_STEP = 200;
 
 /**
@@ -67,9 +65,8 @@ const Y_STEP = 200;
  * bag gets its line without a list to edit. Metric continues in the list's step at that end. Imperial goes one litre
  * per pound denser at a time, and lighter to the next multiple of ten litres per pound at least 3 g/L lighter.
  *
- * At most `MAX_ADDED` lines are added past each end, and imperial stops at 1 L/lb (454 g/L). A mark past those
- * (eight steps past 65 g/L is 105 g/L on a backpack chart, 300 g/L on a compact one) gets no line beyond it: the
- * schema refuses zero or negative weights and volumes but not a bag far denser than any made.
+ * At most `MAX_ADDED` lines are added past each end. Metric reaches 105 g/L for backpacks, 300 g/L for
+ * slings and 650 g/L for pouches. Imperial stops at 1 L/lb (454 g/L).
  */
 const MAX_ADDED = 8;
 
@@ -182,7 +179,7 @@ export interface ChartGeometry {
   y: (grams: number) => number;
   xTicks: Tick[];
   yTicks: Tick[];
-  /** Pound ticks for the imperial view, every half pound, at their weight in grams. */
+  /** Pound ticks for the imperial view, every quarter pound for pouches and half pound otherwise. */
   yTicksLb: Tick[];
   /** Where 0 L and 0 g would sit on screen: below and left of the plot unless the axes start at zero. */
   origin: { x: number; y: number };
@@ -212,10 +209,11 @@ function ticks([low, high]: Range, step: number, at: (v: number) => number, form
   return out;
 }
 
-function poundTicks([low, high]: Range, at: (grams: number) => number): Tick[] {
+function poundTicks([low, high]: Range, at: (grams: number) => number, pouches: boolean): Tick[] {
+  const step = pouches ? 0.25 : 0.5;
   const out: Tick[] = [];
-  for (let lb = Math.ceil(low / GRAMS_PER_POUND / LB_STEP) * LB_STEP; lb * GRAMS_PER_POUND <= high; lb += LB_STEP) {
-    out.push({ value: lb, at: at(lb * GRAMS_PER_POUND), label: `${lb.toFixed(1)}${NNBSP}lb` });
+  for (let lb = Math.ceil(low / GRAMS_PER_POUND / step) * step; lb * GRAMS_PER_POUND <= high; lb += step) {
+    out.push({ value: lb, at: at(lb * GRAMS_PER_POUND), label: `${lb.toFixed(pouches ? 2 : 1)}${NNBSP}lb` });
   }
   return out;
 }
@@ -223,22 +221,33 @@ function poundTicks([low, high]: Range, at: (grams: number) => number): Tick[] {
 export function chartGeometry(
   points: readonly Point[],
   height: number = CHART_SIZE.height,
-  preset: import("./routes.ts").TypeGroup["chart"] = "standard",
+  preset: import("./routes.ts").TypeGroup["chart"] | "pouches" = "standard",
 ): ChartGeometry {
   if (points.length === 0) throw new Error("chartGeometry: no points to draw");
   const { width, left, right, top, bottom } = CHART_SIZE;
-  const compact = preset === "compact";
+  const pouches = preset === "pouches";
+  const compact = preset === "compact" || pouches;
   const xStep = compact ? 1 : X_STEP;
   const yStep = compact ? 100 : Y_STEP;
   // Only finite, positive densities steer the lines; with none, the listed lines stand alone.
   const densities = points.map((p) => p.y / p.x).filter((d) => Number.isFinite(d) && d > 0);
   const [densest, lightest] = [Math.max(...densities), Math.min(...densities)];
   const metric = ladderFor(
-    compact ? metricLadder(COMPACT_RATES, 10, 20) : metricLadder(METRIC_RATES, 5),
+    pouches
+      ? metricLadder([250, 200, 150, 100], 50)
+      : compact
+        ? metricLadder(COMPACT_RATES, 10, 20)
+        : metricLadder(METRIC_RATES, 5),
     densest,
     lightest,
   );
-  const imperial = ladderFor(imperialLadder(compact ? [3, 4, 5, 6, 7] : IMPERIAL_RATES), densest, lightest);
+  // The first listed imperial line pairs with the second metric one. For pouches that puts 2 L/lb
+  // beside 200 g/L and 3 L/lb beside 150 g/L, leaving 1 L/lb for the dense end.
+  const imperial = ladderFor(
+    imperialLadder(pouches ? [2, 3, 4] : compact ? [3, 4, 5, 6, 7] : IMPERIAL_RATES),
+    densest,
+    lightest,
+  );
   const dx = niceRange(
     points.map((p) => p.x),
     xStep,
@@ -341,7 +350,7 @@ export function chartGeometry(
     y,
     xTicks: ticks(dx, xStep, x, formatCapacity),
     yTicks: ticks(dy, yStep, y, formatGrams),
-    yTicksLb: poundTicks(dy, y),
+    yTicksLb: poundTicks(dy, y, pouches),
     origin,
     rayLength,
     plotClip: {
@@ -1044,7 +1053,8 @@ function atHeight(
   const points = chartPoints(models);
   const { top, bottom } = CHART_SIZE;
   const initialHeight = Math.max(CHART_SIZE.height, top + bottom + spacing * models.length);
-  const g = chartGeometry(points, initialHeight, preset);
+  const pouches = preset === "compact" && models.every((m) => m.category === "pouch");
+  const g = chartGeometry(points, initialHeight, pouches ? "pouches" : preset);
   // Each model's lightest build gets the full dot; its other builds a smaller, lighter one, one per point (v29).
   // Dots and range bars carry the model's build class (`c-<class>`), which the stylesheet colours.
   const marks = models.flatMap((model) => {
