@@ -21,6 +21,11 @@ model:
     covers: Earlier 2 L version in 200D ripstop nylon. The slim bag holds more than it looks. The front pocket lacks a
       divider for sorting, and the rear slip pocket has no closure.
     used_for: []
+  pitch:
+    text: A travel sling with a soft-lined sleeve for a small tablet or handheld console.
+    basis: ours
+    decided: '2026-12-21'
+    source: alpaka-flight-sling-2l
 variants:
 - id: alpaka-flight-sling-2l-axoflux-400d
   name: Flight Sling (2L)
@@ -482,4 +487,18 @@ variants:
     bottle_pockets: null
     hidden_pocket: null
     luggage_pass_through: null
+features:
+- id: alpaka-flight-sling-2l-feature
+  text: A magnetic tether holds your keys in the front pocket.
+  scope: design
+  status: approved
+  sources:
+  - alpaka-flight-sling-2l
+  - alpaka-flight-sling-2l-ultradyne
+  - alpaka-flight-sling-2l-spanish-teal
+  applies_to:
+  - alpaka-flight-sling-2l-axoflux-400d
+  - alpaka-flight-sling-2l-vx07
+  - alpaka-flight-sling-2l-ultradyne
+  - alpaka-flight-sling-2l-vx21
 claims: []

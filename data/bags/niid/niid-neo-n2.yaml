@@ -16,6 +16,11 @@ model:
     covers: Affiliated launch coverage of the N2. The concealed wing pocket holds a bottle or umbrella without taking
       space from the main compartment.
     used_for: []
+  pitch:
+    text: A sling with room for a mirrorless camera kit and a tablet.
+    basis: ours
+    decided: '2026-12-21'
+    source: niid-neo-n2
 variants:
 - id: niid-neo-n2-neo-shield
   name: NEO N2
@@ -133,4 +138,13 @@ variants:
       read: '2026-12-21'
       quote: Hidden AirTag Pocket
     luggage_pass_through: null
+features:
+- id: niid-neo-n2-feature
+  text: A pocket underneath takes a water bottle or a compact umbrella.
+  scope: design
+  status: approved
+  sources:
+  - niid-neo-n2
+  applies_to:
+  - niid-neo-n2-neo-shield
 claims: []

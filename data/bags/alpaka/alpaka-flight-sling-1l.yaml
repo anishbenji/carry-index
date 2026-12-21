@@ -13,6 +13,11 @@ model:
   - travel
   build_class: structured
   reviews: []
+  pitch:
+    text: A small phone sling that doubles as a tech pouch.
+    basis: ours
+    decided: '2026-12-21'
+    source: alpaka-flight-sling-1l
 variants:
 - id: alpaka-flight-sling-1l-axoflux-210d
   name: Flight Sling (1L)
@@ -584,4 +589,19 @@ variants:
     bottle_pockets: null
     hidden_pocket: null
     luggage_pass_through: null
+features:
+- id: alpaka-flight-sling-1l-feature
+  text: A magnetic tether holds your keys in the front pocket.
+  scope: design
+  status: approved
+  sources:
+  - alpaka-flight-sling-1l
+  - alpaka-flight-sling-1l-ultradyne
+  - alpaka-flight-sling-1l-spanish-teal
+  applies_to:
+  - alpaka-flight-sling-1l-axoflux-210d
+  - alpaka-flight-sling-1l-vx42
+  - alpaka-flight-sling-1l-x42
+  - alpaka-flight-sling-1l-ultradyne
+  - alpaka-flight-sling-1l-vx21
 claims: []

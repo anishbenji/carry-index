@@ -12,6 +12,11 @@ model:
   - edc
   build_class: structured
   reviews: []
+  pitch:
+    text: A long, slim sling with room for a handheld console.
+    basis: ours
+    decided: '2026-12-21'
+    source: niid-neo-n1l
 variants:
 - id: niid-neo-n1l-neo-shield
   name: NEO N1L
@@ -123,4 +128,13 @@ variants:
       quote: external expandable bottle pocket
     hidden_pocket: null
     luggage_pass_through: null
+features:
+- id: niid-neo-n1l-feature
+  text: An outside pocket expands to take a bottle or a compact umbrella.
+  scope: design
+  status: approved
+  sources:
+  - niid-neo-n1l
+  applies_to:
+  - niid-neo-n1l-neo-shield
 claims: []

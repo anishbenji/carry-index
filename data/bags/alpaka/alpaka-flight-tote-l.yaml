@@ -22,6 +22,11 @@ model:
     covers: Retailer review of Medium and Large. The woven handles are comfortable in hand and on the shoulder.
       Small items can be hard to retrieve from the deep front pocket.
     used_for: []
+  pitch:
+    text: A tote with a laptop sleeve and an internal bottle pocket.
+    basis: ours
+    decided: '2026-12-21'
+    source: alpaka-flight-tote-l
 variants:
 - id: alpaka-flight-tote-l-axoflux-400d
   name: Flight Tote (L)
@@ -155,4 +160,13 @@ variants:
       read: '2026-12-21'
       quote: Luggage pass-through
   opening: Top zip
+features:
+- id: alpaka-flight-tote-l-feature
+  text: A hidden pocket zips shut behind the main compartment.
+  scope: design
+  status: approved
+  sources:
+  - alpaka-flight-tote-l
+  applies_to:
+  - alpaka-flight-tote-l-axoflux-400d
 claims: []

@@ -22,6 +22,11 @@ model:
     covers: Retailer review of Medium and Large. The woven handles are comfortable in hand and on the shoulder.
       Small items can be hard to retrieve from the deep front pocket.
     used_for: []
+  pitch:
+    text: A tote with a compact laptop sleeve and an internal bottle pocket.
+    basis: ours
+    decided: '2026-12-21'
+    source: alpaka-flight-tote-m
 variants:
 - id: alpaka-flight-tote-m-axoflux-400d
   name: Flight Tote (M)
@@ -155,4 +160,13 @@ variants:
       read: '2026-12-21'
       quote: Luggage pass-through
   opening: Top zip
+features:
+- id: alpaka-flight-tote-m-feature
+  text: The front pocket closes with a magnet and has a tether for your keys.
+  scope: design
+  status: approved
+  sources:
+  - alpaka-flight-tote-m
+  applies_to:
+  - alpaka-flight-tote-m-axoflux-400d
 claims: []
