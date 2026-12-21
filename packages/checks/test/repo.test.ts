@@ -7,7 +7,7 @@ import type { RouteBudgets } from "../../deploy/src/route-budgets.ts";
 import { listFiles } from "../src/files.ts";
 import { scanImports } from "../src/imports.ts";
 import { publicDirs, TYPE_ONLY_MODULES, TYPE_ONLY_PATHS } from "../src/policy.ts";
-import { loadRouteBudgets, matchRouteTypes } from "../src/route-budgets.ts";
+import { adr0017Problems, loadRouteBudgets, matchRouteTypes } from "../src/route-budgets.ts";
 import { evaluateWall, repoFiles } from "../src/wall.ts";
 import { builtPageFiles, contentPages, sourcePages } from "./helpers.ts";
 
@@ -122,7 +122,7 @@ describe("size budgets", () => {
     }
   });
 
-  it("finds a page with no route type or several, and gives a page its route type's budget (the check above is not vacuous)", () => {
+  it("finds a page with no route type or several, gives a page its route type's budget, and refuses a route type over ADR-0017 (the check above is not vacuous)", () => {
     expect(pageBudgets(budgets, ["bags/x.html"])).toEqual({
       pages: [{ path: "bags/x.html", type: "bag", budget: htmlOf("bag") }],
       problems: [],
@@ -137,6 +137,13 @@ describe("size budgets", () => {
     expect(pageBudgets(twice, ["bags/x.html"]).problems).toEqual([
       "route size: bags/x.html: a built page that matches several route types (bag, bag-copy)",
     ]);
+    expect(adr0017Problems(budgets)).toEqual([]);
+    const looseBag = { ...budgets, routeTypes: { ...budgets.routeTypes, bag: { ...bag, html: 16_001 } } };
+    expect(adr0017Problems(looseBag)).toEqual(["bag: html is 16001, ADR-0017 sets 16000"]);
+    const item = budgets.routeTypes.item;
+    if (item === undefined) throw new Error("no item route type");
+    const looseItem = { ...budgets, routeTypes: { ...budgets.routeTypes, item: { ...item, html: 15_000 } } };
+    expect(adr0017Problems(looseItem)).toEqual(["item: html is 15000, ADR-0017 allows 14000"]);
   });
 });
 

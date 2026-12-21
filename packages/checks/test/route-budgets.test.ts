@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { parseRouteBudgets, ROUTE_BUDGETS_FILE } from "../../deploy/src/route-budgets.ts";
 import { BROTLI_EDGE_MARGIN_BYTES } from "../src/edge.ts";
 import {
+  adr0017Problems,
   compressed,
   evaluateRouteBudgets,
   forecastLine,
@@ -672,31 +673,7 @@ describe("the committed route budgets", () => {
 
   it("stay within ADR-0017 and its route-type, bag-page-limit and list-page-limit amendments", () => {
     if (!parsed.ok) throw new Error("the committed budgets do not parse");
-    const { routeTypes, files } = parsed.budgets;
-    expect(routeTypes.bag).toBeDefined();
-    const listingTypes = new Set(["listing", "backpacks", "backpack-comparison", "directory", "collection"]);
-    for (const [name, row] of Object.entries(routeTypes)) {
-      if (listingTypes.has(name)) {
-        expect(row.html, name).toBe(39_999);
-        expect(row.failAt, name).toBe(1);
-        expect(row.fold?.html, name).toBeLessThanOrEqual(14_000);
-        expect(row.javascript.limit, name).toBeLessThanOrEqual(15_000);
-        expect(row.forecast, name).toBeDefined();
-      } else if (name === "bag") {
-        expect(row.html, name).toBe(16_000);
-        expect(row.failAt, name).toBeLessThanOrEqual(1);
-        expect(row.javascript.limit, name).toBeLessThanOrEqual(8_000);
-        expect(row.javascript.counts, name).toBe("widget-code-included");
-      } else {
-        expect(row.html, name).toBeLessThanOrEqual(14_000);
-        expect(row.failAt, name).toBeLessThanOrEqual(1);
-        expect(row.javascript.limit, name).toBeLessThanOrEqual(8_000);
-        expect(row.javascript.counts, name).toBe("widget-code-included");
-      }
-    }
-    const cap = (pattern: string) => files.find((row) => row.files.includes(pattern))?.limit;
-    expect(cap("fabrics/figures/*.svg")).toBeLessThanOrEqual(2_400);
-    expect(cap("drawings/**/*.svg")).toBeLessThanOrEqual(74_500);
+    expect(adr0017Problems(parsed.budgets)).toEqual([]);
   });
 });
 
