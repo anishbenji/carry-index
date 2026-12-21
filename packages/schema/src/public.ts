@@ -191,6 +191,8 @@ const publicBuild = bagSchema.extend({
   shortName,
   /** The maker's product page (for one build, the partner's page that sells it). */
   productUrl: httpsUrl.nullable(),
+  /** The maker sells this build as a limited release. */
+  limited: z.literal(true).optional(),
   discontinued: z.strictObject({ lastSeen: isoDate, archived: archivedUrl }).optional(),
   /** The list price as the maker lists it, in its currency. */
   listPrice: z

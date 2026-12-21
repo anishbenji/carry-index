@@ -11,6 +11,7 @@ import {
   chartName,
   chartPoints,
   chartSlotCss,
+  detached,
   dotBox,
   GRAMS_PER_POUND,
   hit,
@@ -850,6 +851,27 @@ describe("chartName", () => {
   });
 });
 
+describe("detached", () => {
+  const box = { x: 100, y: 100, w: 80, h: 21 };
+  const near = { x: 84, y: 110 };
+  const far = { x: 70, y: 110 };
+  const line = (x1: number, x2: number) => ({ x1, y1: 110, x2, y2: 110 });
+
+  it("accepts a name up to 16 units from its dot, whatever its leader", () => {
+    expect(detached(near, box, null)).toBe(false);
+    expect(detached(near, box, line(96, 98))).toBe(false);
+    expect(detached({ x: 83.9, y: 110 }, box, null)).toBe(true);
+    // The distance is to the nearest corner, not to each side: 12 across and 12 up is 17 away.
+    expect(detached({ x: 88, y: 88 }, box, null)).toBe(true);
+  });
+
+  it("needs a farther name's leader to start within 8 units of the dot and end within 8 of the box", () => {
+    expect(detached(far, box, line(78, 92))).toBe(false);
+    expect(detached(far, box, line(78.1, 92))).toBe(true);
+    expect(detached(far, box, line(78, 91.9))).toBe(true);
+  });
+});
+
 describe("placeNames", () => {
   const geometry = chartGeometry(points);
   const left = { x: 75, y: 140, r: 6 };
@@ -950,6 +972,55 @@ describe("placeNames", () => {
     const [a, b] = labels.map((l) => l.box);
     if (!a || !b) throw new Error("expected two boxes");
     expect(a.y + a.h <= b.y || b.y + b.h <= a.y).toBe(true);
+  });
+
+  it("gives a name placed away from its mark a leader that starts at the mark", () => {
+    // Two bags at one volume drawn over each other with lighter builds above, and a third bag down to the left, as
+    // on a slings chart. The lower bag's name sits up and to the left, clear of the upper bag's dot.
+    const lower = { x: 393.7, y: 182.9, r: 6 };
+    const upper = { x: 393.7, y: 181.6, r: 6 };
+    const third = { x: 283.1, y: 216.6, r: 6 };
+    const named = [
+      { model: "day", text: "Bay Sling 4 Max", dot: lower },
+      { model: "every", text: "Sample Sling 4L X", dot: third },
+      { model: "city", text: "Town Sling 6L V2", dot: upper },
+    ];
+    const lighter = [
+      { x: 393.7, y: 167.5, r: 3.2 },
+      { x: 393.7, y: 152.6, r: 3.2 },
+      { x: 393.7, y: 162.7, r: 3.2 },
+    ];
+    const labels = placeNames(named, [...named.map((n) => n.dot), ...lighter], [], geometry);
+    if (!labels) throw new Error("expected the names placed");
+    for (const [i, { box, leader }] of labels.entries()) {
+      const { dot } = named[i] as (typeof named)[number];
+      const gap = Math.hypot(
+        Math.max(box.x - dot.x, dot.x - box.x - box.w, 0),
+        Math.max(box.y - dot.y, dot.y - box.y - box.h, 0),
+      );
+      if (gap <= 16) continue;
+      expect(leader, named[i]?.text).toBeTruthy();
+      if (leader) expect(Math.hypot(leader.x1 - dot.x, leader.y1 - dot.y), named[i]?.text).toBeLessThanOrEqual(8);
+    }
+  });
+
+  it("keeps a name clear of a caption's place where the line is drawn without its caption", () => {
+    // A light, large sling by the right edge: its own mark stands where the 40 g/L caption would go.
+    const compact = chartGeometry(
+      [
+        { x: 1, y: 176 },
+        { x: 13.5, y: 590 },
+      ],
+      CHART_SIZE.height,
+      "compact",
+    );
+    const line = compact.slots.map((s) => s.metric).find((ray) => ray?.rate === 40);
+    if (!line) throw new Error("expected a 40 g/L line");
+    expect(line.captioned).toBe(false);
+    const dot = { x: compact.x(13.5), y: compact.y(590), r: 6 };
+    const [label] = placeNames([{ model: "large", text: "Sample Bag 3", dot }], [dot], [], compact) ?? [];
+    if (!label) throw new Error("expected the name placed");
+    expect(hit(label.box, captionBox(line))).toBe(false);
   });
 
   it("reserves the same places for tied names in either listing order", () => {

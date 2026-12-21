@@ -3912,6 +3912,52 @@ it.each(["", "  record: full\n"])(
   },
 );
 
+describe("a limited release", () => {
+  // Light is a sourced limited release and Heavy a sourced regular one; `discontinued` is a separate fact.
+  const LIMITED = MODEL.replace("  opening: Front-loading\n", "  opening: Front-loading\n  release: limited\n")
+    .replace(FIRST_CHECK, FIRST_CHECK.replace("laptop]", "laptop, release]"))
+    .replace("  weight_g: 1234\n", "  weight_g: 1234\n  release: regular\n")
+    .replace("    fields: [weight_g]\n", "    fields: [weight_g, release]\n");
+  const statuses = (catalogue: ReturnType<typeof publicExportFrom>) =>
+    [catalogue.models, catalogue.listing].map((models) =>
+      Object.fromEntries(
+        (models[0]?.builds ?? []).map((b) => [b.slug, [b.limited ?? false, b.discontinued !== undefined]]),
+      ),
+    );
+  const discontinue = (text: string) => ({
+    sources: SOURCES.replace(
+      "https://maker.example.com/campaign",
+      "https://web.archive.org/web/20230924230000/https://example.com/pack",
+    ),
+    text: text.replaceAll(
+      / {2}short_name: (Light|Heavy)/g,
+      "  discontinued: true\n  page: example-campaign\n  short_name: $1",
+    ),
+  });
+
+  it("is exported as `limited` only for a sourced `release: limited`, apart from `discontinued`", () => {
+    const both = discontinue(LIMITED);
+    const limitedOnly = statuses(publicExportFrom(input({}, [LIMITED])));
+    const discontinued = statuses(publicExportFrom(input({ sources: both.sources }, [both.text])));
+    expect(limitedOnly[1]).toEqual(limitedOnly[0]);
+    expect(discontinued[1]).toEqual(discontinued[0]);
+    expect(limitedOnly[0]).toEqual({
+      "example-pack-30l-light": [true, false],
+      "example-pack-30l-heavy": [false, false],
+    });
+    expect(discontinued[0]).toEqual({
+      "example-pack-30l-light": [true, true],
+      "example-pack-30l-heavy": [false, true],
+    });
+  });
+
+  it("is withheld when no public check covers the release", () => {
+    const unsourced = LIMITED.replace("laptop, release]", "laptop]");
+    const catalogue = publicExportFrom(input({}, [unsourced]));
+    expect(statuses(catalogue)[0]?.["example-pack-30l-light"]).toEqual([false, false]);
+  });
+});
+
 it("refuses the reserved photo folder as a brand in the public export", () => {
   const brands = `${BRANDS}\ncarry-journal: {name: Sample, site: https://example.org}`;
   expect(() => publicExportFrom(input({ brands }))).toThrow(/brands.yaml/);

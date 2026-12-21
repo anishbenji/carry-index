@@ -10,6 +10,10 @@ const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0
 
 export const versionName = (build: PublicBuild): string => build.shortName ?? build.name;
 
+/** "Limited edition", "Discontinued", both, or "": a limited release and a discontinued build are separate facts. */
+export const statusText = (limited: boolean | undefined, discontinued: boolean): string =>
+  [limited && "Limited edition", discontinued && "Discontinued"].filter(Boolean).join(" · ");
+
 function byVersion(a: PublicBuild, b: PublicBuild): number {
   return (
     a.weightGrams - b.weightGrams ||
