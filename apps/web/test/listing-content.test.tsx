@@ -545,7 +545,7 @@ describe("the listing controls", () => {
     try {
       openPanel(document);
       expect(root.querySelector('#cj-sort option[value="price-asc"]')).not.toBeNull();
-      expect(text(root.querySelector(`tr[data-model="${euro.slug}"] .price-cell`))).toBe("○$260 (weakest)");
+      expect(text(root.querySelector(`tr[data-model="${euro.slug}"] .price-cell`))).toBe("○$260* converted (weakest)");
       expect(text(root.querySelector(`tr[data-model="${usd.slug}"] .price-cell .best`))).toMatch(/^●\$\d+ \(best\)$/);
       expect(root.querySelector("#table td.best:nth-child(6), #table td.worst:nth-child(6)")).toBeNull();
       const numHeads = [...root.querySelectorAll("#table thead th.num")].map((th) =>

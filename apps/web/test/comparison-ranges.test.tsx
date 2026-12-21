@@ -54,9 +54,9 @@ it("keeps flags with the displayed endpoint, including when a metric mark belong
     const row = doc.querySelector("#table tbody tr");
     const weight = row?.children[3];
     expect(text(weight?.querySelector(".u-m .best"))).toBe("●800 (best)");
-    expect(text(weight?.querySelector(".u-m .worst"))).toBe("○805 g converted unverified (weakest)");
-    expect(text(weight?.querySelector(".u-i .worst"))).toBe("○1.77 lb converted unverified (weakest)");
-    expect(text(weight?.querySelector(".u-i"))).toBe("○1.77 lb converted unverified (weakest) – ●1.8 lb (best)");
+    expect(text(weight?.querySelector(".u-m .worst"))).toBe("○805 g* converted unverified (weakest)");
+    expect(text(weight?.querySelector(".u-i .worst"))).toBe("○1.77 lb* converted unverified (weakest)");
+    expect(text(weight?.querySelector(".u-i"))).toBe("○1.77 lb* converted unverified (weakest) – ●1.8 lb (best)");
     expect(text(weight?.querySelector(".u-i .best"))).toBe("●1.8 lb (best)");
     const rate = row?.children[4];
     expect(text(rate?.querySelector(".u-m .best"))).toBe("●26.7 (best)");
@@ -100,7 +100,8 @@ it("shows and marks dollar figures for every currency while mixed-list sort keys
   ].map((listPrice, i) => ({ ...base, slug: `bag-${i}`, builds: [{ ...build, listPrice }] }));
   listing(bags, (doc) => {
     const cells = () => [...doc.querySelectorAll("#table tbody tr:not([hidden]) .price-cell")];
-    const check = () => expect(cells().map(text)).toEqual(["$170", "○$300 (weakest)", "$170", "●$60 (best)"]);
+    const check = () =>
+      expect(cells().map(text)).toEqual(["$170", "○$300 (weakest)", "$170* converted", "●$60* converted (best)"]);
     check();
     initListing(doc);
     const filter = (hidden: boolean) => {
@@ -111,10 +112,21 @@ it("shows and marks dollar figures for every currency while mixed-list sort keys
       doc.querySelector("#table table")?.dispatchEvent(new Event("comparison-filter", { bubbles: true }));
     };
     filter(true);
-    expect(cells().map(text)).toEqual(["○$170 (weakest)", "●$60 (best)"]);
+    expect(cells().map(text)).toEqual(["○$170* converted (weakest)", "●$60* converted (best)"]);
     expect(cells().map((cell) => cell.getAttribute("data-sort-value"))).toEqual(["170", "60"]);
     filter(false);
     check();
+    const note = doc.querySelector<HTMLElement>("#table > .sub");
+    expect(text(note)).toBe("* Converted from the maker’s own currency.");
+    const rows = [...doc.querySelectorAll<HTMLTableRowElement>("#table tbody tr")];
+    const only = (slugs: string[]) => {
+      for (const row of rows) row.hidden = !slugs.includes(row.dataset.model as string);
+      doc.querySelector("#table table")?.dispatchEvent(new Event("comparison-filter", { bubbles: true }));
+    };
+    only(["bag-0"]);
+    expect(note?.hidden).toBe(true);
+    only(["bag-0", "bag-2"]);
+    expect(note?.hidden).toBe(false);
   });
 });
 
@@ -127,7 +139,7 @@ it("shows dollars in a list priced in one other currency, and keeps its sort key
   }));
   listing(bags, (doc) => {
     const cells = [...doc.querySelectorAll("#table .price-cell")];
-    expect(cells.map(text)).toEqual(["○$170 (weakest)", "●$60 (best)"]);
+    expect(cells.map(text)).toEqual(["○$170* converted (weakest)", "●$60* converted (best)"]);
     expect(cells.map((cell) => cell.getAttribute("data-sort-value"))).toEqual(["15990", "5999"]);
     expect([...doc.querySelectorAll(".hero-facts .chip")].slice(2).map(text)).toEqual(["$60 – $170"]);
     expect(text(doc.querySelector(".card .price"))).toBe("₹15,990 (about $170)");
@@ -172,7 +184,7 @@ it("prints equal ends once, gives one dollar range across currencies and shows e
     expect(row?.children[4]?.querySelectorAll(".u-i .figure")).toHaveLength(1);
     expect(text(row?.children[4]?.querySelector(".u-i"))).toBe("○●5.2 L/lb (weakest) (best)");
     expect(row?.children[4]?.querySelector(".u-i .figure.best .mk.worst")?.textContent).toBe("○");
-    expect(text(row?.children[5])).toBe("●$222 (best) – ○$280 (weakest)");
+    expect(text(row?.children[5])).toBe("●$222 (best) – ○$280* converted (weakest)");
     expect(doc.querySelector('th[data-sort-key="price"]')).not.toBeNull();
     expect(text(doc.querySelector("#table > p.lede"))).toBe(
       "In the Weight, g/LL/lb and Price columns, ● marks the best figure and ○ the weakest.",

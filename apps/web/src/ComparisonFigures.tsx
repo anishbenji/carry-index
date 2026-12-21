@@ -18,7 +18,7 @@ import {
 } from "./comparison-marks.ts";
 import { formatGrams } from "./format.ts";
 import { dollarAmount, formatDollars } from "./listing-view.ts";
-import { PerLitre, Weight } from "./measures.tsx";
+import { ByUnits, PerLitre, Weight } from "./measures.tsx";
 import { formatPounds } from "./scripts/units.ts";
 
 export function comparisonRow(summary: BagSummary): ComparisonRow {
@@ -31,13 +31,16 @@ export function comparisonRow(summary: BagSummary): ComparisonRow {
       (build.weightSource === null ? WEIGHT_UNVERIFIED : 0),
   ];
   const priced = summary.versions.flatMap(({ listPrice, priceSource }) =>
-    listPrice ? [{ dollars: dollarAmount(listPrice), unverified: priceSource === null }] : [],
+    listPrice
+      ? [{ dollars: dollarAmount(listPrice), unverified: priceSource === null, converted: Boolean(listPrice.rate) }]
+      : [],
   );
   const dollars = priced.map((price) => price.dollars);
   const ends = new Set(dollars.length > 0 ? [Math.min(...dollars), Math.max(...dollars)] : []);
-  const prices = [...ends].map(
-    (end) => [end, priced.some((price) => price.dollars === end && price.unverified)] as const,
-  );
+  const prices = [...ends].map((end) => {
+    const same = priced.filter((price) => price.dollars === end);
+    return [end, same.some((price) => price.unverified), same.some((price) => price.converted)] as const;
+  });
   return [
     [weight(summary.versions[0]), ...summary.versions.slice(1).map(weight)],
     [summary.gramsPerLitre[0].value, summary.gramsPerLitre[1].value],
@@ -45,14 +48,42 @@ export function comparisonRow(summary: BagSummary): ComparisonRow {
   ];
 }
 
+/** Units rule 2 in a table: a star on a figure we worked out, in the unit system that shows it. `ConvertedNote` explains it. */
+export function Converted(props: { when: boolean | undefined; units?: "u-m" | "u-i" }) {
+  const star = () => (
+    <>
+      <span class="star" aria-hidden="true">
+        *
+      </span>
+      <span class="sr-only"> converted</span>
+    </>
+  );
+  return <Show when={props.when}>{props.units ? <span class={props.units}>{star()}</span> : star()}</Show>;
+}
+
+/** What the star means, shown in the unit systems whose figures carry one. The listing script updates it with a filter. */
+export function ConvertedNote(props: { metric: boolean; imperial: boolean; price?: boolean }) {
+  const text = (weight: boolean) => {
+    const from = [weight && "units", props.price && "currency"].filter(Boolean).join(" or ");
+    return from && `* Converted from the maker’s own ${from}.`;
+  };
+  const metric = text(props.metric);
+  const imperial = text(props.imperial);
+  return (
+    <Show when={metric || imperial}>
+      <p class={`sub ${metric ? (imperial ? "" : "u-m") : "u-i"}`.trimEnd()}>
+        <ByUnits metric={metric} imperial={imperial} />
+      </p>
+    </Show>
+  );
+}
+
 function FigureNotes(props: { figure: Figure; possibleTies?: ReadonlySet<number> | undefined }) {
   const candidates = () =>
     (props.figure.imperialGrams ?? []).filter((g) => !props.possibleTies || props.possibleTies.has(g));
   return (
     <>
-      <Show when={props.figure.converted}>
-        <span class="cv"> converted</span>
-      </Show>
+      <Converted when={props.figure.converted} />
       <For each={candidates()}>
         {(grams) => {
           const tied = props.figure.decidingGrams?.includes(grams) ?? false;
@@ -106,7 +137,6 @@ function Figures(props: {
   const variableJoin =
     props.figures.length > 1 &&
     Boolean(first?.imperialGrams?.some((g) => !props.possibleTies || props.possibleTies.has(g))) &&
-    !first?.converted &&
     !first?.unverified;
   return (
     <For each={props.figures}>
@@ -148,9 +178,7 @@ export function WeightFigures(props: {
     return (
       <FigureValue figure={{ ...first, converted: false }}>
         <Weight g={props.weights[0][0]} imperial={pounds.text} />
-        <Show when={first.converted}>
-          <span class="cv u-m"> converted</span>
-        </Show>
+        <Converted when={first.converted} units="u-m" />
         <Show when={pounds.converted || hasTie}>
           <span class="u-i">
             <FigureNotes figure={{ ...pounds, marks: [], unverified: false }} possibleTies={props.possibleTies} />

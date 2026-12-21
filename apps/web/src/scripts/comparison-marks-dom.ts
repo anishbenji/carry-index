@@ -23,6 +23,15 @@ export function updateComparisonMarks(table: HTMLTableElement): void {
     (key.firstChild as Node).textContent = extrema.price ? ", " : " and ";
     (key.lastChild as Node).textContent = extrema.price ? " and Price" : "";
   }
+  const note = doc.querySelector<HTMLElement>("#table > .sub");
+  if (note) {
+    const starred = (other: string) => rows.some((row) => row.querySelector(`.star:not(${other} *)`));
+    const metric = starred(".u-i");
+    const imperial = starred(".u-m");
+    note.hidden = !metric && !imperial;
+    note.classList.toggle("u-m", metric && !imperial);
+    note.classList.toggle("u-i", imperial && !metric);
+  }
   const span = (cls: string, text: string) => {
     const el = doc.createElement("span");
     el.className = cls;

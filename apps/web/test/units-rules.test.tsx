@@ -139,10 +139,11 @@ describe("rule 2: only what is missing is converted, and it is marked converted 
       const { root, done } = listing();
       try {
         const cell = weightCell(root.querySelector('#table tr[data-model="test-bag-20l"]'));
-        expect(text(cell?.querySelector(".cv.u-m"))).toBe("converted");
-        expect(cell?.querySelector(".cv.u-i")).toBeNull();
+        expect(text(cell?.querySelector(".u-m"))).toBe("* converted");
+        expect(cell?.querySelector(".u-i")).toBeNull();
+        expect(text(root.querySelector("#table > .sub.u-m"))).toBe("* Converted from the maker’s own units.");
         expect(cell && metricNums(cell)).toEqual(["950"]);
-        expect(root.querySelector('#table tr[data-model="example-pack-30l"] td:nth-child(4) .cv')).toBeNull();
+        expect(root.querySelector('#table tr[data-model="example-pack-30l"] td:nth-child(4) .star')).toBeNull();
       } finally {
         done();
       }
@@ -164,9 +165,11 @@ describe("rule 2: only what is missing is converted, and it is marked converted 
       ));
       try {
         const cell = root.querySelector('#table tr[data-model="example-pack-30l"] td:nth-child(4)');
-        expect(text(cell?.querySelector(".u-i .worst"))).toBe("○2.72 lb converted (weakest)");
-        expect(text(cell?.querySelector(".u-i .worst .cv"))).toBe("converted");
-        expect(cell?.querySelector(".u-m .cv")).toBeNull();
+        expect(text(cell?.querySelector(".u-i .worst"))).toBe("○2.72 lb* converted (weakest)");
+        expect(text(cell?.querySelector(".u-i .worst .star"))).toBe("*");
+        expect(cell?.querySelector(".u-i .worst .star")?.getAttribute("aria-hidden")).toBe("true");
+        expect(text(cell?.querySelector(".u-i .worst .sr-only"))).toBe("converted");
+        expect(cell?.querySelector(".u-m .star")).toBeNull();
         expect(cell && metricNums(cell).at(-1)).toBe("1234");
         expect(cell?.querySelector(".u-i .best .cv")).toBeNull();
       } finally {
@@ -177,9 +180,10 @@ describe("rule 2: only what is missing is converted, and it is marked converted 
       ));
       try {
         const [light, heavy] = [...bag.root.querySelectorAll(".table-wrap tbody tr")].map(weightCell);
-        expect(text(heavy?.querySelector(".cv.u-i"))).toBe("converted");
-        expect(heavy?.querySelector(".cv.u-m")).toBeNull();
-        expect(light?.querySelector(".cv")).toBeNull();
+        expect(text(heavy?.querySelector(".u-i"))).toBe("* converted");
+        expect(heavy?.querySelector(".u-m")).toBeNull();
+        expect(light?.querySelector(".star")).toBeNull();
+        expect(text(bag.root.querySelector(".builds-sec > .sub.u-i"))).toBe("* Converted from the maker’s own units.");
       } finally {
         bag.done();
       }
