@@ -934,6 +934,7 @@ describe("chartName", () => {
   it("pins the owner-approved chart names", () => {
     expect(Object.fromEntries(CHART_NAMES)).toEqual({
       "able-carry-daybreaker-2": "Daybreaker 2",
+      "almond-oak-25l-v1": "Almond Oak Travel Backpack V1",
       "almond-oak-25l-v2": "Almond Oak Travel Backpack V2",
       "alpaka-momentum-backpack": "Momentum",
       "boundary-supply-errant-pro-x-pac-30l": "ERRANT PRO",
