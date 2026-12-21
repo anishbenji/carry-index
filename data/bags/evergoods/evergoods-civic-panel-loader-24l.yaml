@@ -1,0 +1,381 @@
+model:
+  id: evergoods-civic-panel-loader-24l
+  brand: evergoods
+  label: CIVIC Panel Loader 24L
+  family: CIVIC Panel Loader
+  category: backpack
+  sub_styles: [daypack]
+  carry_modes: [backpack_straps, hand]
+  use: [edc, travel]
+  build_class: structured
+  drawings:
+  - file: drawings/cpl24/sketch/cpl24-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/cpl24/sketch/cpl24-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/cpl24/sketch/cpl24-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/cpl24/sketch/cpl24-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+variants:
+- id: civic-panel-loader-24l
+  name: CIVIC Panel Loader
+  short_name: Nylon
+  page: evergoods-civic-panel-loader
+  link:
+    url: https://evergoods.us/products/civic-panel-loader
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell: [evergoods-840d-ballistic-nylon]
+    shell_as_written: 'Custom developed 840d ballistic nylon 6 balanced woven with C0 durable water repellent finish.'
+    lining: '420d HT nylon with PU coating'
+  volume_l: 24
+  weight_g: 1406
+  dims_cm:
+    h: 45.7
+    w: 29.2
+    d: 17.8
+  as_written:
+    weight: '24L: 3lbs 1.6oz | 1406g'
+    dims: '11.5"W x 7"D x 18"H | 29.2W x 17.8D x 45.7H cm'
+  laptop:
+    max_in: 16
+    type: padded, suspended compartment
+  opening: Panel-load clamshell
+  price:
+    amount: 285
+    currency: USD
+    seller: evergoods
+  colourways:
+  - name: Solution Dyed Black
+  - name: Fossil Brown
+  - name: OD Green
+  warranty: Lifetime warranty
+  made_in: Vietnam
+  units:
+    weight:
+      metric:
+        g: 1406
+        from: maker
+      imperial:
+        lb: 3.1
+        shown: 3 lb 1.6 oz
+        from: maker
+    dims:
+      metric:
+        cm: [45.7, 29.2, 17.8]
+        from: maker
+      imperial:
+        in: [18, 11.5, 7]
+        from: maker
+  checks:
+  - date: '2026-12-21'
+    source: evergoods-civic-panel-loader
+    basis: page
+    method: Maker product page, 24L option; regular price
+    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, laptop, opening, price, colourways, warranty]
+  - date: '2026-12-21'
+    source: pack-hacker-civic-panel-loader-24l
+    basis: page
+    method: Review specification table
+    fields: [made_in]
+  card:
+    opens:
+      value: clamshell
+      words: 'Full clamshell opening'
+      basis: page
+      source: evergoods-civic-panel-loader
+      read: '2026-12-21'
+      quote: 'Full clamshell opening allows for easy packing when loading CPL.'
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: evergoods-civic-panel-loader
+      read: '2026-12-21'
+      quote: 'Fully padded laptop compartment'
+    laptop_fits:
+      value:
+        inches: 16
+        device: MacBook Pro
+      basis: page
+      source: evergoods-civic-panel-loader
+      read: '2026-12-21'
+      quote: 'Both sizes fit most laptops up to 16" Macbook'
+    zips:
+    - words: 'YKK #10RC and #8RC with DWR finish'
+      basis: page
+      source: evergoods-civic-panel-loader
+      read: '2026-12-21'
+      quote: 'YKK #10RC and #8RC with DWR finish'
+    max_load: null
+    hip_belt:
+      value: none
+      basis: ours
+      decided: '2026-12-21'
+      looked_at:
+        - evergoods-civic-panel-loader
+    load_lifters: null
+    frame_sheet:
+      value: true
+      words: 'HDPE'
+      basis: page
+      source: evergoods-civic-panel-loader
+      read: '2026-12-21'
+      quote: 'Frame Sheet: HDPE'
+    bottle_pockets:
+      value:
+        count: 0
+        kind: none
+      basis: ours
+      decided: '2026-12-21'
+      looked_at:
+        - evergoods-civic-panel-loader
+    hidden_pocket: null
+    luggage_pass_through: null
+- id: civic-panel-loader-24l-x-pac
+  name: CIVIC Panel Loader - X-Pac
+  short_name: X-Pac
+  page: evergoods-civic-panel-loader-x-pac
+  link:
+    url: https://evergoods.us/products/civic-panel-loader-x-pac
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell: [x-pac-x42]
+    shell_as_written: 'Black X-Pac X42'
+    lining: 'Coyote Brown 420d HT nylon with PU coating'
+  volume_l: 24
+  weight_g: 1417
+  dims_cm:
+    h: 45.7
+    w: 29.2
+    d: 17.8
+  as_written:
+    weight: '24L: 3lbs 2oz | 1417g'
+    dims: '11.5"W x 7"D x 18"H | 29.2W x 17.8D x 45.7H cm'
+  laptop:
+    max_in: 16
+    type: padded, suspended compartment
+  opening: Panel-load clamshell
+  price:
+    amount: 365
+    currency: USD
+    seller: evergoods
+  colourways:
+  - name: Black and Coyote Brown
+  warranty: Lifetime warranty
+  made_in: Vietnam
+  units:
+    weight:
+      metric:
+        g: 1417
+        from: maker
+      imperial:
+        lb: 3.12
+        shown: 3 lb 2 oz
+        from: maker
+    dims:
+      metric:
+        cm: [45.7, 29.2, 17.8]
+        from: maker
+      imperial:
+        in: [18, 11.5, 7]
+        from: maker
+  checks:
+  - date: '2026-12-21'
+    source: evergoods-civic-panel-loader-x-pac
+    basis: page
+    method: Maker product page, 24L option; regular price
+    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, laptop, opening, price, colourways, warranty]
+  - date: '2026-12-21'
+    source: pack-hacker-civic-panel-loader-24l
+    basis: page
+    method: Review specification table
+    fields: [made_in]
+  card:
+    opens:
+      value: clamshell
+      words: 'Full panel opening'
+      basis: page
+      source: evergoods-civic-panel-loader-x-pac
+      read: '2026-12-21'
+      quote: 'Full panel loading opening'
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: evergoods-civic-panel-loader-x-pac
+      read: '2026-12-21'
+      quote: 'Fully padded laptop compartment'
+    laptop_fits:
+      value:
+        inches: 16
+        device: MacBook Pro
+      basis: page
+      source: evergoods-civic-panel-loader-x-pac
+      read: '2026-12-21'
+      quote: 'Both sizes fit most laptops up to 16" MacBook'
+    zips:
+    - words: '#10 and #8 YKK Pu Coated RC Coil Sliders'
+      basis: page
+      source: evergoods-civic-panel-loader-x-pac
+      read: '2026-12-21'
+      quote: '#10 and #8 YKK Pu Coated RC Coil Sliders'
+    max_load: null
+    hip_belt:
+      value: none
+      basis: ours
+      decided: '2026-12-21'
+      looked_at:
+        - evergoods-civic-panel-loader-x-pac
+    load_lifters: null
+    frame_sheet:
+      value: true
+      words: 'HDPE'
+      basis: page
+      source: evergoods-civic-panel-loader-x-pac
+      read: '2026-12-21'
+      quote: 'Frame Sheet: HDPE'
+    bottle_pockets:
+      value:
+        count: 0
+        kind: none
+      basis: ours
+      decided: '2026-12-21'
+      looked_at:
+        - evergoods-civic-panel-loader-x-pac
+    hidden_pocket: null
+    luggage_pass_through: null
+- id: civic-panel-loader-24l-waxed-canvas
+  name: CIVIC Panel Loader - Waxed Canvas
+  short_name: Waxed Canvas
+  page: evergoods-civic-panel-loader-waxed-canvas
+  link:
+    url: https://evergoods.us/products/civic-panel-loader-waxed-canvas
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell: [canvas-p400-wax-c4x]
+    shell_as_written: 'P400 Wax C4X – Custom developed with Scottish Mill, Halley Stevensons'
+    lining: 'Standard Gray 420d HT nylon 6,6 with PU coating'
+  volume_l: 24
+  weight_g: 1587
+  dims_cm:
+    h: 45.7
+    w: 29.2
+    d: 17.8
+  as_written:
+    weight: '24L: 3lbs 8oz | 1,587g'
+    dims: '11.5"W x 7"D x 18"H | 29.2W x 17.8D x 45.7H cm'
+  laptop:
+    max_in: 16
+    type: padded, suspended compartment
+  opening: Panel-load clamshell
+  price:
+    amount: 379
+    currency: USD
+    seller: evergoods
+  colourways:
+  - name: Waxed Tan
+  warranty: Lifetime warranty
+  made_in: Vietnam
+  units:
+    weight:
+      metric:
+        g: 1587
+        from: maker
+      imperial:
+        lb: 3.5
+        shown: 3 lb 8 oz
+        from: maker
+    dims:
+      metric:
+        cm: [45.7, 29.2, 17.8]
+        from: maker
+      imperial:
+        in: [18, 11.5, 7]
+        from: maker
+  checks:
+  - date: '2026-12-21'
+    source: evergoods-civic-panel-loader-waxed-canvas
+    basis: page
+    method: Maker product page, 24L option; regular price
+    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, laptop, opening, price, colourways, warranty]
+  - date: '2026-12-21'
+    source: pack-hacker-civic-panel-loader-24l
+    basis: page
+    method: Review specification table
+    fields: [made_in]
+  card:
+    opens:
+      value: clamshell
+      words: 'Full panel opening'
+      basis: page
+      source: evergoods-civic-panel-loader-waxed-canvas
+      read: '2026-12-21'
+      quote: 'Full panel loading opening'
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: evergoods-civic-panel-loader-waxed-canvas
+      read: '2026-12-21'
+      quote: 'Fully padded laptop compartment'
+    laptop_fits:
+      value:
+        inches: 16
+        device: MacBook Pro
+      basis: page
+      source: evergoods-civic-panel-loader-waxed-canvas
+      read: '2026-12-21'
+      quote: 'Both sizes fit most laptops up to 16" MacBook'
+    zips:
+    - words: 'YKK #10RC and #8RC with Antique Brass finish'
+      basis: page
+      source: evergoods-civic-panel-loader-waxed-canvas
+      read: '2026-12-21'
+      quote: 'YKK #10RC and #8RC with Antique Brass finish'
+    max_load: null
+    hip_belt:
+      value: none
+      basis: ours
+      decided: '2026-12-21'
+      looked_at:
+        - evergoods-civic-panel-loader-waxed-canvas
+    load_lifters: null
+    frame_sheet:
+      value: true
+      words: 'HDPE'
+      basis: page
+      source: evergoods-civic-panel-loader-waxed-canvas
+      read: '2026-12-21'
+      quote: 'Frame Sheet: HDPE'
+    bottle_pockets:
+      value:
+        count: 0
+        kind: none
+      basis: ours
+      decided: '2026-12-21'
+      looked_at:
+        - evergoods-civic-panel-loader-waxed-canvas
+    hidden_pocket: null
+    luggage_pass_through: null
+features: []
+claims: []

@@ -1,0 +1,153 @@
+model:
+  id: evergoods-civic-half-zip-26l
+  brand: evergoods
+  label: CIVIC Half Zip 26L
+  family: CIVIC Half Zip
+  category: backpack
+  sub_styles: [daypack]
+  carry_modes: [backpack_straps, hand]
+  use: [edc]
+  build_class: structured
+  drawings:
+  - file: drawings/chz26/sketch/chz26-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/chz26/sketch/chz26-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/chz26/sketch/chz26-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/chz26/sketch/chz26-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+variants:
+- id: civic-half-zip-26l
+  name: CIVIC Half Zip
+  page: evergoods-civic-half-zip
+  link:
+    url: https://evergoods.us/products/civic-half-zip
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell: [evergoods-840d-ballistic-nylon]
+    shell_as_written: 'Custom developed 840d ballistic nylon 6 balanced woven with C0 durable water repellent finish.'
+    lining: '420d HT nylon with PU coating'
+  volume_l: 26
+  weight_g: 1219
+  dims_cm:
+    h: 50.8
+    w: 24.1
+    d: 16.5
+  as_written:
+    weight: '26L: 2lbs 11oz | 1219g'
+    dims: '9.5"W x 6.5"D x 20"H | 24W x 15.2D x 51H cm'
+  laptop:
+    max_in: 17
+    type: suspended stretch pocket
+  opening: Half-zip
+  price:
+    amount: 235
+    currency: USD
+    seller: evergoods
+  colourways:
+  - name: Solution Dyed Black
+  warranty: Lifetime warranty
+  made_in: Vietnam
+  units:
+    weight:
+      metric:
+        g: 1219
+        from: maker
+      imperial:
+        lb: 2.69
+        shown: 2 lb 11 oz
+        from: maker
+    dims:
+      metric:
+        cm: [50.8, 24.1, 16.5]
+        from: converted
+      imperial:
+        in: [20, 9.5, 6.5]
+        from: maker
+  checks:
+  - date: '2026-12-21'
+    source: evergoods-civic-half-zip
+    basis: page
+    method: Maker product page, 26L option; regular price
+    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, laptop, opening, price, colourways, warranty]
+    note: 'The page prints the depth as 6.5 in and 15.2 cm. 15.2 cm is 6 in; Pack Hacker prints 6.5 in (16.5 cm), so the inches are used and the centimetres converted from them.'
+  - date: '2026-12-21'
+    source: pack-hacker-civic-half-zip-26l
+    basis: page
+    method: Review specification table
+    fields: [made_in]
+  card:
+    opens:
+      value: clamshell_partial
+      words: 'Half-zip main compartment'
+      basis: ours
+      decided: '2026-12-21'
+      looked_at:
+        - evergoods-civic-half-zip
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: evergoods-civic-half-zip
+      read: '2026-12-21'
+      quote: 'External suspended laptop pocket'
+    laptop_fits:
+      value:
+        inches: 17
+        device: laptop
+      basis: page
+      source: evergoods-civic-half-zip
+      read: '2026-12-21'
+      quote: 'Suspended and dedicated stretch laptop pocket fits most 17" devices.'
+    zips:
+    - words: 'YKK #10RC and #8RC with DWR finish'
+      basis: page
+      source: evergoods-civic-half-zip
+      read: '2026-12-21'
+      quote: 'YKK #10RC and #8RC with DWR finish'
+    max_load: null
+    hip_belt:
+      value: none
+      basis: ours
+      decided: '2026-12-21'
+      looked_at:
+        - evergoods-civic-half-zip
+    load_lifters: null
+    frame_sheet:
+      value: true
+      words: 'HDPE'
+      basis: page
+      source: evergoods-civic-half-zip
+      read: '2026-12-21'
+      quote: 'Frame Sheet: HDPE'
+    bottle_pockets:
+      value:
+        count: 2
+        kind: stretch
+      basis: page
+      source: evergoods-civic-half-zip
+      read: '2026-12-21'
+      quote: 'Dual side utility stretch pockets'
+    hidden_pocket: null
+    luggage_pass_through: null
+features: []
+claims: []
