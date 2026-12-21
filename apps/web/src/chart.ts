@@ -730,6 +730,13 @@ function fromSegment(s: Segment, p: { x: number; y: number }): number {
   return Math.hypot(s.x1 + t * dx - p.x, s.y1 + t * dy - p.y);
 }
 
+/** A leader carried on across its gap to the name, so no other leader passes between a line and its name. */
+function pointer(s: Segment): Segment {
+  const length = Math.hypot(s.x2 - s.x1, s.y2 - s.y1);
+  const reach = (LEADER.toLabel + length) / length;
+  return { ...s, x2: s.x1 + (s.x2 - s.x1) * reach, y2: s.y1 + (s.y2 - s.y1) * reach };
+}
+
 /** In the first line's coordinate system its stroke is a horizontal box. */
 function leadersTouch(a: Segment, b: Segment) {
   const dx = a.x2 - a.x1,
@@ -881,7 +888,10 @@ function placeAll(
               leader.y1 = round1(leader.y1 + (limit * dy) / len);
               if (blocked(leader)) continue;
             }
-            if (boxes.some((b) => segmentHits(leader, b)) || leaders.some((line) => leadersTouch(line, leader)))
+            if (
+              boxes.some((b) => segmentHits(leader, b)) ||
+              leaders.some((line) => leadersTouch(pointer(line), pointer(leader)))
+            )
               continue;
           }
           // Moving the start off a blocked dot can take it too far out to read as this dot's line.
