@@ -342,7 +342,7 @@ export function BackpacksPage(props: {
             {props.group || props.uhmwpe ? "Weight against volume" : "Weight against volume (all backpacks)"}
           </h2>
           <Show
-            when={!numbered || current === 1}
+            when={current === 1 || props.uhmwpe}
             fallback={
               <p class="lede">
                 <a data-chart href={`${base}#map`}>

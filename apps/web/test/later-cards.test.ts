@@ -328,7 +328,7 @@ describe("the page of a large list", () => {
     });
   });
 
-  it("links a later UHMWPE page to the chart on that list's own first page", () => {
+  it("keeps the chart on every numbered UHMWPE page", () => {
     const { models, drawings } = page(31);
     for (const model of models) for (const build of model.builds) build.fabric = "uhmwpe";
     const charts = sitePages({ ...CATALOGUE, models }, drawings).flatMap(({ page }) => {
@@ -338,7 +338,7 @@ describe("the page of a large list", () => {
     });
     expect(charts).toEqual([
       [true, undefined],
-      [false, "/backpacks/uhmwpe#map"],
+      [true, undefined],
     ]);
   });
 
