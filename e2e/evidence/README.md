@@ -25,3 +25,4 @@ The numbered-page evidence builds 31, 60 and 61 backpacks once each. It prints t
 and Brotli measurements for both lists, every page and each comparison, and counts the header
 rules. Keep these builds in this on-demand suite. The default suite checks the published lists themselves,
 at whatever size they are (`e2e/published-lists.spec.ts`).
+`chart-link.spec.ts` follows the "Chart on page 1" link on the published list in Chromium and WebKit.

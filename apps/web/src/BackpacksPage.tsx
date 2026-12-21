@@ -341,21 +341,32 @@ export function BackpacksPage(props: {
           <h2 class="display" id="mapH">
             {props.group || props.uhmwpe ? "Weight against volume" : "Weight against volume (all backpacks)"}
           </h2>
-          {!props.group && (
-            <p class="lede">
-              <ClassRange label="Ultralight packs" range={ranges.ultralight} />
-              <ClassRange
-                label="Structured packs"
-                range={ranges.structured}
-                tail=" Frames, padding and heavier zips add weight."
-              />
-              <ClassRange label={packableLabel(models)} range={ranges.packable} one={packableBuilds(models) === 1} />
+          <Show
+            when={current === 1 || props.uhmwpe}
+            fallback={
+              <p class="lede">
+                <a data-chart href={`${base}#map`}>
+                  Chart on page 1
+                </a>
+              </p>
+            }
+          >
+            {!props.group && (
+              <p class="lede">
+                <ClassRange label="Ultralight packs" range={ranges.ultralight} />
+                <ClassRange
+                  label="Structured packs"
+                  range={ranges.structured}
+                  tail=" Frames, padding and heavier zips add weight."
+                />
+                <ClassRange label={packableLabel(models)} range={ranges.packable} one={packableBuilds(models) === 1} />
+              </p>
+            )}
+            <Chart preset={props.group?.chart} models={models} backpacks uhmwpe={props.uhmwpe} />
+            <p class="legend">
+              <For each={classes}>{(c) => <span class={`lg c-${c}`}>{CLASS_NAMES[c]}</span>}</For>
             </p>
-          )}
-          <Chart preset={props.group?.chart} models={models} backpacks uhmwpe={props.uhmwpe} />
-          <p class="legend">
-            <For each={classes}>{(c) => <span class={`lg c-${c}`}>{CLASS_NAMES[c]}</span>}</For>
-          </p>
+          </Show>
         </section>
       </Show>
       <Show when={fabricCards.length > 0}>
