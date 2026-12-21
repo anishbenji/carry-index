@@ -1,6 +1,6 @@
 import type { WeightChart } from "@cj/schema";
 import type { Labels, Shape } from "../weight/draw.ts";
-import { clamp, draw, fabrics, light, night, records } from "../weight/draw.ts";
+import { clamp, draw, fabrics, light, measureName, night, records } from "../weight/draw.ts";
 import type { ScreenBag } from "../weight/place.ts";
 import { add, verifiedText } from "./verified-asset.ts";
 
@@ -130,6 +130,17 @@ async function load(root: Plot) {
     screen = result.screen;
     svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
     svg.replaceChildren(...result.shapes.map(makeShape));
+    // Optional Archivo can leave a wider system face on the first visit. Fit only
+    // overflowing runs to their reserved width, reading all metrics before writing.
+    const widths = [...svg.querySelectorAll("text")].map((label) => {
+      const max = label.closest("[data-point]") ? measureName(label.textContent ?? "") : 36;
+      return { label, max, width: label.getComputedTextLength() };
+    });
+    for (const { label, max, width } of widths)
+      if (width > max) {
+        label.setAttribute("lengthAdjust", "spacingAndGlyphs");
+        label.setAttribute("textLength", String(max));
+      }
     picture?.remove();
     root.querySelectorAll<HTMLElement>("small span").forEach((e, i) => {
       e.hidden = !bags.some((b) => (!active || active.has(b.slug)) && b.builds.some((d) => d.fabricIdx === i));

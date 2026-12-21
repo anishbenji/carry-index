@@ -386,6 +386,14 @@ it.each([348, 1082])("reviews overlapping backpack marks and saved labels at %i 
     expect(captions.filter((v) => v < Math.min(...values))).toHaveLength(1);
     expect(captions.filter((v) => v > Math.max(...values))).toHaveLength(1);
   }
+  if (width === 348) {
+    // Caption placement is independent of names. Skip name layout for the width sweep.
+    for (let w = 278; w <= 558; w++)
+      for (const imperial of [false, true]) {
+        const { unplaced } = await draw(bags, w, 1000, null, imperial, false, async () => {}, []);
+        expect(unplaced, `${w}px ${imperial ? "imperial" : "metric"}`).toEqual([]);
+      }
+  }
   const dots = result.screen.flatMap((s) =>
     s.dots.map((d) => ({
       x: d.x,

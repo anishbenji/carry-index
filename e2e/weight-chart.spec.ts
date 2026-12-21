@@ -113,7 +113,7 @@ for (const width of [390, 1280]) {
       await expect(guides).toHaveCount(rates.length);
       const colours = await guides.evaluateAll((lines) => lines.map((line) => getComputedStyle(line).stroke));
       expect(new Set(colours).size).toBe(rates.length);
-      await expect(svg.locator("[data-point]:has(text)")).toHaveCount(width === 390 ? 24 : 41);
+      await expect(svg.locator("[data-point]:has(text)")).toHaveCount(width === 390 ? 25 : 41);
     }
   });
 }
@@ -133,4 +133,62 @@ test("the whole wide drawing fits on paper above the key", async ({ page }) => {
     }).length;
   });
   expect(overflow).toBe(0);
+});
+
+for (const width of [320, 390, 430, 600]) {
+  test(`no neighbouring guide crosses a density caption at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await gotoReady(page, "/backpacks#map");
+    const svg = page.locator("#vplot svg.chart");
+    for (const unit of ["g/L", "L/lb"]) {
+      if (unit === "L/lb") await page.locator('[data-units-set="imperial"]').click();
+      await expect(svg.locator("text").filter({ hasText: unit })).toHaveCount(12);
+      await expect(svg.locator(".ray")).toHaveCount(12);
+      const collisions = await svg.evaluate((root, unit) => {
+        const labels = [...root.querySelectorAll("text")].filter((t) => t.textContent?.includes(unit));
+        const paths = [...root.querySelectorAll<SVGPathElement>(".ray")];
+        return labels.flatMap((label, i) => {
+          const { x, y, width, height } = label.getBBox();
+          return paths.flatMap((path, j) => {
+            if (i === j) return [];
+            const start = path.getPointAtLength(0),
+              end = path.getPointAtLength(path.getTotalLength());
+            const at = (px: number) => start.y + ((end.y - start.y) * (px - start.x)) / (end.x - start.x);
+            return x < end.x && at(x) > y && at(Math.min(x + width, end.x)) < y + height
+              ? [`${label.textContent} crossed by ${labels[j]?.textContent}`]
+              : [];
+          });
+        });
+      }, unit);
+      expect.soft(collisions).toEqual([]);
+    }
+  });
+}
+
+test("filtered phone names stay inside the drawing with a wider fallback font", async ({ page }) => {
+  await page.route("**/*.woff2", (route) => route.abort());
+  await page.setViewportSize({ width: 390, height: 844 });
+  await gotoReady(page, "/backpacks?volume=20-24#map");
+  const svg = page.locator("#vplot svg.chart");
+  await svg.locator("[data-dim]").first().waitFor();
+  // Exercise wider glyph advances on machines with a narrower system face too.
+  await svg.evaluate((el) => {
+    el.style.fontFamily = "Verdana, system-ui";
+    el.style.letterSpacing = "1px";
+  });
+  await page.locator('[data-units-set="imperial"]').click();
+  await expect(svg.locator("text").filter({ hasText: "L/lb" })).toHaveCount(12);
+  await page.locator('[data-units-set="metric"]').click();
+  await expect(svg.locator("text").filter({ hasText: "g/L" })).toHaveCount(12);
+  const outside = await svg.evaluate((el) => {
+    const plot = el.querySelector<SVGRectElement>("clipPath rect")?.getBBox();
+    if (!plot) throw Error("missing plot");
+    return [...el.querySelectorAll<SVGTextElement>("[data-point] text")]
+      .filter((label) => {
+        const r = DOMRect.fromRect(label.getBBox());
+        return r.left < plot.x || r.right > plot.x + plot.width;
+      })
+      .map((t) => t.textContent);
+  });
+  expect(outside).toEqual([]);
 });

@@ -11,7 +11,8 @@ const advances = [
   79, 42, 36, 42, 77, 63, 28, 70, 73, 69, 73, 71, 39, 73, 73, 32, 32, 69, 32, 107, 73, 74, 73, 73, 46, 67, 42, 73, 66,
   96, 69, 66, 63, 48, 31, 48, 77,
 ];
-const measureName = (name: string) => [...name].reduce((w, c) => w + (advances[c.charCodeAt(0) - 32] ?? 120), 0) / 10;
+export const measureName = (name: string) =>
+  [...name].reduce((w, c) => w + (advances[c.charCodeAt(0) - 32] ?? 120), 0) / 10;
 
 export type Shape = [string, Record<string, string | number>, (Shape[] | string)?];
 export const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
@@ -122,40 +123,53 @@ export async function draw(
         "#2e8a70",
         "#1b8378",
       ];
+  const slopes = rates.map((v) => (imperial ? u / v : v));
+  const gramsAt = (py: number) => low + (dy * (B - py)) / h;
+  const unplaced: number[] = [];
+  function caption(x: number, y: number, k: number) {
+    // Preserve the edge placements first. If blocked, slide the caption across its own guide.
+    for (const shift of W < 500 ? [0, 4, 8, 12, 16, 20, 24, 28, 32] : [0]) {
+      for (let offset = 0; offset < h; offset += shift ? 10 : 21) {
+        const ay = y + 14 + offset;
+        const at = x - 3 - (offset * w * dy) / (h * dx * k);
+        if (ay > B - 4 || at < L - 3) break;
+        const ax = clamp(at + shift, L + 48, R - 3);
+        // All slopes rise to the right. A crossing must enter between these opposite corners.
+        if (W < 500 && slopes.some((s) => s !== k && X(gramsAt(ay - 12) / s) > ax - 38 && X(gramsAt(ay + 4) / s) < ax))
+          continue;
+        if (caps.some((c) => Math.abs(c.x - ax + 48) < 52 && Math.abs(c.y - ay + 12) < 20)) continue;
+        const half = shift ? 20 : 24;
+        if (screen.some((b) => Math.abs(b.x - ax + half) < (shift ? 28 : 34) && b.yTop < ay + 9 && b.yBot > ay - 19))
+          continue;
+        return { ax, ay };
+      }
+    }
+    // Keep the guide visible even on screens narrower than the supported layouts.
+    unplaced.push(k);
+    return { ax: R - 3, ay: clamp(y + 14, T + 14, B - 4) };
+  }
   const rays: string[] = [];
-  for (const [index, v] of rates.entries()) {
-    const k = imperial ? u / v : v,
-      x = Math.min(R, X((low + dy) / k)),
+  for (const [index, k] of slopes.entries()) {
+    const x = Math.min(R, X((low + dy) / k)),
       y = Math.max(T, Y((x0 + dx) * k));
     if (x < L || y > B) continue;
-    // Stagger close captions along the slope without dropping their lines.
-    for (let offset = 0; offset < h; offset += 21) {
-      const ax = clamp(x - 3 - (offset * w * dy) / (h * dx * k), L + 48, R - 3),
-        ay = y + 14 + offset;
-      if (ay > B - 4) break;
-      if (
-        caps.some((c) => Math.abs(c.x - ax + 48) < 52 && Math.abs(c.y - ay + 12) < 20) ||
-        screen.some((b) => Math.abs(b.x - ax + 24) < 34 && b.yTop < ay + 9 && b.yBot > ay - 19)
-      )
-        continue;
-      rays.push(
-        `M${Math.max(L, X(low / k)).toFixed(1)} ${Math.min(B, Y(x0 * k)).toFixed(1)}L${x.toFixed(1)} ${y.toFixed(1)}`,
-      );
-      guides.push([
-        "path",
-        {
-          class: "ray",
-          d: `M${X(0)} ${Y(0)}L${x} ${y}`,
-          color: inks[index] ?? "currentColor",
-          stroke: "currentColor",
-          "stroke-dasharray": "5 5",
-          opacity: ".55",
-        },
-      ]);
-      ticks.push(txt(ax, ay, v + (imperial ? " L/lb" : " g/L"), "end"));
-      caps.push({ x: ax - 48, y: ay - 12, w: 48, h: 16 });
-      break;
-    }
+    const { ax, ay } = caption(x, y, k);
+    rays.push(
+      `M${Math.max(L, X(low / k)).toFixed(1)} ${Math.min(B, Y(x0 * k)).toFixed(1)}L${x.toFixed(1)} ${y.toFixed(1)}`,
+    );
+    guides.push([
+      "path",
+      {
+        class: "ray",
+        d: `M${X(0)} ${Y(0)}L${x} ${y}`,
+        color: inks[index] ?? "currentColor",
+        stroke: "currentColor",
+        "stroke-dasharray": "5 5",
+        opacity: ".55",
+      },
+    ]);
+    ticks.push(txt(ax, ay, rates[index] + (imperial ? " L/lb" : " g/L"), "end"));
+    caps.push({ x: ax - 48, y: ay - 12, w: 48, h: 16 });
   }
 
   const tenths = (x: number) => Math.round(10 * x);
@@ -244,5 +258,5 @@ export async function draw(
       ],
     ],
   ];
-  return { shapes, screen, packed, plot, rays: rays.join("") };
+  return { shapes, screen, packed, plot, unplaced, rays: rays.join("") };
 }
