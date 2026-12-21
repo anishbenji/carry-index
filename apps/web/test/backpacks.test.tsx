@@ -289,15 +289,13 @@ describe("backpack listing", () => {
       const row = rows[i];
       expect(row?.querySelector("th")?.textContent).toBe(model.name);
       expect(row?.querySelector(".litres")?.textContent).toContain(String(model.builds[0]?.capacityLitres));
-      expect(row?.querySelector('[data-unit="g"]')?.textContent?.replace(/\D/g, "")).toBe(
+      expect(row?.querySelector("[data-g]")?.textContent?.replace(/\D/g, "")).toBe(
         String(model.builds[0]?.weightGrams),
       );
     }
     applyUnits(document, "imperial");
     for (const [i, [, grams]] of points.entries()) {
-      expect(rows[i]?.querySelector('[data-unit="g"]')?.textContent).toBe(
-        `${(grams / GRAMS_PER_POUND).toFixed(2)}\u202flb`,
-      );
+      expect(rows[i]?.querySelector("[data-g]")?.textContent).toBe(`${(grams / GRAMS_PER_POUND).toFixed(2)}\u202flb`);
     }
     applyUnits(document, "metric");
     dispose();

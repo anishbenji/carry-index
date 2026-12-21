@@ -106,7 +106,7 @@ test("the cards join in the units the reader has chosen", { tag: "@once" }, asyn
   const labels = await cards(page).evaluateAll((all) =>
     all
       .slice(20)
-      .flatMap((card) => [...card.querySelectorAll<HTMLElement>("[data-unit][data-i]")])
+      .flatMap((card) => [...card.querySelectorAll<HTMLElement>("[data-i]")])
       .map((el) => [el.textContent, el.dataset.i]),
   );
   expect(labels.length).toBeGreaterThan(0);

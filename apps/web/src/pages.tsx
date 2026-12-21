@@ -49,7 +49,7 @@ import { modelSummary, poundsOf, valuesOf, versionName } from "./view.ts";
  * sheet with a top nav, a hero, the fabric families, the weight-against-volume chart, spec-sheet cards, the
  * comparison table and the references. Rendered once at build time, with no hydration keys and no client script.
  * Every value shown comes from a `Bag` or its model's slug, name and maker: the public surface. Measurements carry
- * `data-unit` and the imperial text in `data-i`. The text defaults to metric.
+ * the imperial text in `data-i`. The text defaults to metric.
  */
 
 const NAV = [

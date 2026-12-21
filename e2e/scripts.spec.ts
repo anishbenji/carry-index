@@ -65,33 +65,33 @@ function buildListingFixture(css: string, listingControlsAsset: string): string 
       <li class="card" data-model="feather-18" data-weight-g="340" data-vol="18" data-t="malpha-packs fuhmwpe">
         <h2><a href="/fixture-bag">Alpha Feather 18</a></h2>
         <dl>
-          <div><dt>Weight</dt><dd><span data-unit="g" data-i="12.0 oz">340 g</span></dd></div>
+          <div><dt>Weight</dt><dd><span data-g="1" data-i="12.0 oz">340 g</span></dd></div>
           <div><dt>Capacity</dt><dd><span class="litres">18 L</span></dd></div>
-          <div><dt>Height</dt><dd><span data-unit="mm" data-i="17.3 in">440 mm</span></dd></div>
+          <div><dt>Height</dt><dd><span data-i="17.3 in">440 mm</span></dd></div>
         </dl>
       </li>
       <li class="card" data-model="day-24" data-weight-g="520" data-vol="24" data-t="mbeta-gear fx-pac">
         <h2><a href="/fixture-bag">Beta Day 24</a></h2>
         <dl>
-          <div><dt>Weight</dt><dd><span data-unit="g" data-i="1.15 lb">520 g</span></dd></div>
+          <div><dt>Weight</dt><dd><span data-g="1" data-i="1.15 lb">520 g</span></dd></div>
           <div><dt>Capacity</dt><dd><span class="litres">24 L</span></dd></div>
-          <div><dt>Height</dt><dd><span data-unit="mm" data-i="18.9 in">480 mm</span></dd></div>
+          <div><dt>Height</dt><dd><span data-i="18.9 in">480 mm</span></dd></div>
         </dl>
       </li>
       <li class="card" data-model="trail-30" data-weight-g="812" data-vol="30" data-t="malpha-packs fuhmwpe">
         <h2><a href="/fixture-bag">Alpha Trail 30</a></h2>
         <dl>
-          <div><dt>Weight</dt><dd><span data-unit="g" data-i="1.79 lb">812 g</span></dd></div>
+          <div><dt>Weight</dt><dd><span data-g="1" data-i="1.79 lb">812 g</span></dd></div>
           <div><dt>Capacity</dt><dd><span class="litres">30 L</span></dd></div>
-          <div><dt>Height</dt><dd><span data-unit="mm" data-i="20.1 in">510 mm</span></dd></div>
+          <div><dt>Height</dt><dd><span data-i="20.1 in">510 mm</span></dd></div>
         </dl>
       </li>
       <li class="card" data-model="haul-35" data-weight-g="1234" data-vol="35" data-t="mgamma-works fecopak">
         <h2><a href="/fixture-bag">Gamma Haul 35</a></h2>
         <dl>
-          <div><dt>Weight</dt><dd><span data-unit="g" data-i="2.72 lb">1.23 kg</span></dd></div>
+          <div><dt>Weight</dt><dd><span data-g="1" data-i="2.72 lb">1.23 kg</span></dd></div>
           <div><dt>Capacity</dt><dd><span class="litres">35 L</span></dd></div>
-          <div><dt>Height</dt><dd><span data-unit="mm" data-i="21.3 in">540 mm</span></dd></div>
+          <div><dt>Height</dt><dd><span data-i="21.3 in">540 mm</span></dd></div>
         </dl>
       </li>
     </ol>
@@ -107,10 +107,10 @@ function buildListingFixture(css: string, listingControlsAsset: string): string 
           </tr>
         </thead>
         <tbody>
-          <tr data-model="haul-35"><th scope="row" data-sort-value="Gamma Haul 35">Gamma Haul 35</th><td data-sort-value="1234"><span data-unit="g" data-i="2.72 lb">1.23 kg</span></td><td data-sort-value="35"><span class="litres">35 L</span></td><td data-sort-value="EcoPak">EcoPak</td></tr>
-          <tr data-model="feather-18"><th scope="row" data-sort-value="Alpha Feather 18">Alpha Feather 18</th><td data-sort-value="340"><span data-unit="g" data-i="12.0 oz">340 g</span></td><td data-sort-value="18"><span class="litres">18 L</span></td><td data-sort-value="UHMWPE">UHMWPE</td></tr>
-          <tr data-model="trail-30"><th scope="row" data-sort-value="Alpha Trail 30">Alpha Trail 30</th><td data-sort-value="812"><span data-unit="g" data-i="1.79 lb">812 g</span></td><td data-sort-value="30"><span class="litres">30 L</span></td><td data-sort-value="UHMWPE">UHMWPE</td></tr>
-          <tr data-model="day-24"><th scope="row" data-sort-value="Beta Day 24">Beta Day 24</th><td data-sort-value="520"><span data-unit="g" data-i="1.15 lb">520 g</span></td><td data-sort-value="24"><span class="litres">24 L</span></td><td data-sort-value="X-Pac">X-Pac</td></tr>
+          <tr data-model="haul-35"><th scope="row" data-sort-value="Gamma Haul 35">Gamma Haul 35</th><td data-sort-value="1234"><span data-g="1" data-i="2.72 lb">1.23 kg</span></td><td data-sort-value="35"><span class="litres">35 L</span></td><td data-sort-value="EcoPak">EcoPak</td></tr>
+          <tr data-model="feather-18"><th scope="row" data-sort-value="Alpha Feather 18">Alpha Feather 18</th><td data-sort-value="340"><span data-g="1" data-i="12.0 oz">340 g</span></td><td data-sort-value="18"><span class="litres">18 L</span></td><td data-sort-value="UHMWPE">UHMWPE</td></tr>
+          <tr data-model="trail-30"><th scope="row" data-sort-value="Alpha Trail 30">Alpha Trail 30</th><td data-sort-value="812"><span data-g="1" data-i="1.79 lb">812 g</span></td><td data-sort-value="30"><span class="litres">30 L</span></td><td data-sort-value="UHMWPE">UHMWPE</td></tr>
+          <tr data-model="day-24"><th scope="row" data-sort-value="Beta Day 24">Beta Day 24</th><td data-sort-value="520"><span data-g="1" data-i="1.15 lb">520 g</span></td><td data-sort-value="24"><span class="litres">24 L</span></td><td data-sort-value="X-Pac">X-Pac</td></tr>
         </tbody>
       </table>
     </section>
@@ -123,8 +123,8 @@ function buildContentFixture(css: string, controlsAsset: string): string {
   <header class="site"><a class="home" href="/fixture-listing">Carry Journal</a>${PREFS_CONTROLS_HTML}</header>
   <main id="main">
     <h1>Alpha Feather 18</h1>
-    <p>Weight: <span id="bag-w-small" data-unit="g" data-i="12.0\u202foz">340 g</span>; loaded: <span id="bag-w-large" data-unit="g" data-i="2.72\u202flb">1.23 kg</span>.</p>
-    <p>Capacity: <span id="bag-cap" class="litres">18 L</span>; height: <span id="bag-dim" data-unit="mm" data-i="17.3\u202fin">440 mm</span>.</p>
+    <p>Weight: <span id="bag-w-small" data-g="1" data-i="12.0\u202foz">340 g</span>; loaded: <span id="bag-w-large" data-g="1" data-i="2.72\u202flb">1.23 kg</span>.</p>
+    <p>Capacity: <span id="bag-cap" class="litres">18 L</span>; height: <span id="bag-dim" data-i="17.3\u202fin">440 mm</span>.</p>
   </main>
 </body></html>`;
 }
@@ -244,9 +244,7 @@ test("controls stay hidden with scripts off and reveal with zero CSP or console 
     await off.goto(`${fixture.origin}/fixture-listing`);
     await expect(off.locator('[data-controls="prefs"]')).toBeHidden();
     await expect(off.locator("[data-facets]")).toBeHidden();
-    await expect(off.locator('[data-facet-list="backpacks"] [data-model="feather-18"] [data-unit="g"]')).toHaveText(
-      "340 g",
-    );
+    await expect(off.locator('[data-facet-list="backpacks"] [data-model="feather-18"] [data-g]')).toHaveText("340 g");
   } finally {
     await noJsContext.close();
   }

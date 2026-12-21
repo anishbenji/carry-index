@@ -106,7 +106,7 @@ describe("HomePage drawing approval", () => {
         return {
           caption: text(root.querySelector(".line .cap")),
           href: root.querySelector(".line li a")?.getAttribute("href"),
-          weight: text(root.querySelector(".line .tag [data-unit]")),
+          weight: text(root.querySelector(".line .tag [data-i]")),
           drawing: root.querySelector(".line .up svg")?.outerHTML,
         };
       } finally {
@@ -489,11 +489,11 @@ describe("UHMWPE backpacks", () => {
   it("renders metric weights in grams and volume in litres", () => {
     const { root, done } = listing();
     try {
-      const weights = root.querySelectorAll('.card .specs [data-unit="g"]');
+      const weights = root.querySelectorAll(".card .specs [data-g]");
       expect(weights[0]?.textContent).toBe("812\u202fg");
       expect(weights[1]?.textContent).toBe("1\u202f234\u202fg");
       expect(root.textContent).not.toMatch(/\bkg\b/);
-      expect(root.querySelector('[data-unit="l"]')).toBeNull();
+      expect(root.querySelector(".litres[data-i]")).toBeNull();
       expect(root.querySelector(".card .specs .litres")?.textContent).toBe("30\u202fL");
     } finally {
       done();
@@ -1583,7 +1583,7 @@ describe("largestView", () => {
     ));
     try {
       const values = (el: Element | null | undefined) =>
-        [...(el?.querySelectorAll('[data-unit="gpl"]') ?? [])].map(text);
+        [...(el?.querySelectorAll('[data-i$="L/lb"]') ?? [])].map(text);
       const copies = (el: Element | null | undefined, units: "u-m" | "u-i") =>
         [...(el?.querySelectorAll(`.${units}`) ?? [])].map(text);
       const lede = root.querySelector("#map .lede");

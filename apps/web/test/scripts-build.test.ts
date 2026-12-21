@@ -116,7 +116,7 @@ const firstInlineScript = (html: string): string | undefined => {
 };
 
 describe("the two boot snippets", () => {
-  const LABEL = '<span data-unit="g">340 g</span>';
+  const LABEL = '<span data-i="12 oz">340 g</span>';
   const render = (page: StaticPage) => `<main>${page.kind === "notFound" ? "Not found" : LABEL}</main>`;
   const snippetOf = firstInlineScript;
   const scriptSrc = (policy: string) => /script-src ([^;]*)/.exec(policy)?.[1]?.split(" ") ?? [];
@@ -129,7 +129,7 @@ describe("the two boot snippets", () => {
     expect(usesUnits('<select data-units-select><option value="metric">Metric</option></select>')).toBe(true);
     expect(usesUnits('<main><h1>Ultra</h1><p class="u-mid">200 g/m² is a fabric weight</p></main>')).toBe(false);
     expect(usesUnits('<button type="button" class="theme" data-theme-cycle>Theme</button>')).toBe(false);
-    expect(usesUnits('<p>data-unit="g" in prose</p>')).toBe(false);
+    expect(usesUnits('<p>data-i="12 oz" in prose</p>')).toBe(false);
   });
 
   it("gives a page with unit labels the full snippet and one without the footer one, both hashes in script-src", () => {

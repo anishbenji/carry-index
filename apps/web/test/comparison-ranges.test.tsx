@@ -269,7 +269,7 @@ it("uses the latest pick on late mount, keeps the live row and restores ranges o
       pick("heavy");
       initListing(doc);
       expect(text(row.querySelector(".version-count"))).toBe("1 of 2 versions");
-      expect(text(row.querySelector('[data-unit="g"]'))).toBe("1.54 lb");
+      expect(text(row.querySelector("[data-g]"))).toBe("1.54 lb");
       expect(row.children[5]?.getAttribute("data-sort-value")).toBe("");
       expect(table.querySelector("tbody tr:last-child")).toBe(row);
       expect(row.querySelector(".worst")).toBeTruthy();
@@ -280,7 +280,7 @@ it("uses the latest pick on late mount, keeps the live row and restores ranges o
       expect(text(original)).toContain("2 versions");
       doc.documentElement.dataset.units = "metric";
       pick("heavy");
-      expect(text(row.querySelector('[data-unit="g"]'))).toBe("700 g");
+      expect(text(row.querySelector("[data-g]"))).toBe("700 g");
       expect(text(doc.querySelector("[data-table-status]"))).toBe("");
     },
   );
@@ -319,7 +319,7 @@ it.each(["imperial", "metric"] as const)(
         table.toggleAttribute("data-mark-filtered", !!table.versionPicks);
         table.dispatchEvent(new Event("comparison-filter"));
       };
-      const weight = () => text(table.querySelector('[data-unit="g"]'));
+      const weight = () => text(table.querySelector("[data-g]"));
       applyUnits(doc, initial);
       pick();
       pick();

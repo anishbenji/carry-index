@@ -54,7 +54,7 @@ export function validVersionRows(body: string): boolean {
       // A deciding-grams note sits inside the imperial wrapper inside the figure.
       for (let depth = 0; depth < 3; depth++) {
         cells = cells.replace(
-          /<span(?: (?:class|aria-hidden|data-unit|data-i|data-mark-values|data-deciding-grams|data-mark-text)="[^"<]*")+>(?:[^<]|<>)*<\/span>/g,
+          /<span(?: (?:class|aria-hidden|data-g|data-i|data-mark-values|data-deciding-grams|data-mark-text)="[^"<]*")+>(?:[^<]|<>)*<\/span>/g,
           "<>",
         );
       }
@@ -461,13 +461,13 @@ export function needsNoteExtras(body: string): boolean {
 }
 
 /**
- * Whether a page's body renders a unit label: a measurement span (`data-unit`), text shown in one unit system only
+ * Whether a page's body renders a unit label: a measurement span (`data-i`), text shown in one unit system only
  * (class `u-m` or `u-i`), or a units control (`data-units-set`, `data-units-select`). Such a page takes the full boot
  * snippet, which applies the saved units before first paint; every other page takes the footer one (ADR-0015
  * amendment, 2026-11-30).
  */
 export function usesUnits(body: string): boolean {
-  return /\sdata-unit(?:s-set|s-select)?[\s=>]|\sclass="(?:[^"]*\s)?u-[mi](?:\s[^"]*)?"/.test(body);
+  return /\s(?:data-i|data-units-(?:set|select))[\s=>]|\sclass="(?:[^"]*\s)?u-[mi](?:\s[^"]*)?"/.test(body);
 }
 
 /**
