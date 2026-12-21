@@ -68,3 +68,7 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 40. [Backpacking Light forum — RBTR is selling UHMWPE fabric](https://backpackinglight.com/forums/topic/rsbtr-is-selling-uhmwpe-fabric) — owner reports
 41. [Ripstop by the Roll — Venom 200 HPU](https://ripstopbytheroll.com/products/venom-200-hpu)
 42. [ALPAKA — Momentum Collection Kickstarter campaign](https://www.kickstarter.com/projects/alpaka/momentum-collection-light-on-weight-heavy-on-durability)
+43. [ALPAKA — Flight Pouch, Ultradyne](https://alpakagear.com/products/flight-pouch-ultradyne)
+44. [ALPAKA — Flight Pouch Pro, Ultradyne](https://alpakagear.com/products/flight-pouch-pro-ultradyne)
+45. [ALPAKA — Flight Sling 1L, Ultradyne](https://alpakagear.com/products/flight-sling-1l-ultradyne)
+46. [ALPAKA — Flight Sling 2L, Ultradyne](https://alpakagear.com/products/flight-sling-2l-ultradyne)

@@ -1,0 +1,260 @@
+model:
+  id: evergoods-civic-access-pouch-0-5l
+  brand: evergoods
+  label: CIVIC Access Pouch 0.5L
+  family: CIVIC Access Pouch
+  category: pouch
+  sub_styles:
+  - edc-organizer
+  carry_modes:
+  - hand
+  use:
+  - edc
+  build_class: structured
+  drawings:
+  - file: drawings/evergoods-civic-access-pouch-0-5l/sketch/evergoods-civic-access-pouch-0-5l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/evergoods-civic-access-pouch-0-5l/sketch/evergoods-civic-access-pouch-0-5l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/evergoods-civic-access-pouch-0-5l/sketch/evergoods-civic-access-pouch-0-5l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/evergoods-civic-access-pouch-0-5l/sketch/evergoods-civic-access-pouch-0-5l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: pack-hacker-civic-access-pouch-0-5l
+    covers: Standard nylon version, tested as a maker-supplied pre-production sample. The pouch opens into a handy desk tray,
+      but it cannot take wide items and has no dedicated grab handle.
+    used_for: []
+  pitch:
+    text: A padded pouch that stays open as a desk tray.
+    basis: ours
+    decided: '2026-12-21'
+    source: evergoods-civic-access-pouch-0-5l
+variants:
+- id: civic-access-pouch-0-5l
+  name: CIVIC Access Pouch 0.5L
+  short_name: Nylon
+  page: evergoods-civic-access-pouch-0-5l
+  link:
+    url: https://evergoods.us/products/civic-access-pouch-0-5l
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - nylon-420d-high-tenacity
+    shell_as_written: 420d HT nylon 6 with PU coating (Solution Dyed Black); 420d HT nylon 6,6 with PU coating (other colours)
+    lining: 210d HT nylon 6,6 HT with PU coating on back and silicone finish on the face
+    lining_material: evergoods-210d-plain-weave-nylon
+  volume_l: 0.5
+  weight_g: 83
+  dims_cm:
+    h: 6
+    w: 21.6
+    d: 5.7
+  as_written:
+    weight: 2.9oz | 83g
+    dims: 8.5 x 2.4 x 2.25 in | 21.6 x 6 x 5.7 cm
+  opening: End-to-end zip opens into a tray
+  price:
+    amount: 45
+    currency: USD
+    seller: evergoods
+  release: regular
+  warranty: Lifetime warranty
+  checks:
+  - date: '2026-12-21'
+    source: evergoods-civic-access-pouch-0-5l
+    basis: page
+    method: Maker product page
+    fields:
+    - name
+    - price
+    - volume_l
+    - weight_g
+    - dims_cm
+    - fabric.shell
+    - fabric.lining
+    - opening
+    - warranty
+  units:
+    weight:
+      metric:
+        g: 83
+        from: maker
+      imperial:
+        lb: 0.18
+        shown: 2.9 oz
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 6
+        - 21.6
+        - 5.7
+        from: maker
+      imperial:
+        in:
+        - 2.4
+        - 8.5
+        - 2.25
+        from: maker
+  notes:
+    dims_cm: 'The maker leaves the axes unlabeled. The figures follow the CAP1 listing order: width, short face axis (height),
+      thickness (depth).'
+  card:
+    opens:
+      value: clamshell_flat
+      words: End-to-end zip opens into a tray
+      basis: page
+      source: evergoods-civic-access-pouch-0-5l
+      read: '2026-12-21'
+      quote: Opens and sits flat like a tray on a tabletop
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: 'Exterior: #8RC with DWR finish'
+      basis: page
+      source: evergoods-civic-access-pouch-0-5l
+      read: '2026-12-21'
+      quote: 'Exterior: #8RC with DWR finish'
+    - words: 'Internal zips: #5RC'
+      basis: page
+      source: evergoods-civic-access-pouch-0-5l
+      read: '2026-12-21'
+      quote: 'Internal zippers: #5RC'
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+- id: civic-access-pouch-0-5l-waxed-canvas
+  name: CIVIC Access Pouch 0.5L - Waxed Canvas
+  short_name: Waxed Canvas
+  page: evergoods-civic-access-pouch-0-5l-waxed-canvas
+  link:
+    url: https://evergoods.us/products/civic-access-pouch-0-5l-waxed-canvas
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - canvas-p400-wax-c4x
+    shell_as_written: P400 Wax C4X
+    lining: 210d HT nylon 6,6 HT with PU coating on back and silicone finish on the face
+    lining_material: evergoods-210d-plain-weave-nylon
+  volume_l: 0.5
+  weight_g: 108
+  dims_cm:
+    h: 6
+    w: 21.6
+    d: 5.7
+  as_written:
+    weight: 3.8oz | 107.7g
+    dims: 8.5 x 2.4 x 2.25 in | 21.6 x 6 x 5.7 cm
+  opening: End-to-end zip opens into a tray
+  price:
+    amount: 55
+    currency: USD
+    seller: evergoods
+  release: limited
+  warranty: Lifetime warranty
+  checks:
+  - date: '2026-12-21'
+    source: evergoods-civic-access-pouch-0-5l-waxed-canvas
+    basis: page
+    method: Maker product page
+    fields:
+    - name
+    - price
+    - volume_l
+    - weight_g
+    - dims_cm
+    - fabric.shell
+    - fabric.lining
+    - opening
+    - warranty
+    - release
+  units:
+    weight:
+      metric:
+        g: 108
+        from: maker
+      imperial:
+        lb: 0.24
+        shown: 3.8 oz
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 6
+        - 21.6
+        - 5.7
+        from: maker
+      imperial:
+        in:
+        - 2.4
+        - 8.5
+        - 2.25
+        from: maker
+  notes:
+    dims_cm: 'The maker leaves the axes unlabeled. The figures follow the CAP1 listing order: width, short face axis (height),
+      thickness (depth).'
+  card:
+    opens:
+      value: clamshell_flat
+      words: End-to-end zip opens into a tray
+      basis: page
+      source: evergoods-civic-access-pouch-0-5l-waxed-canvas
+      read: '2026-12-21'
+      quote: Opens and sits flat like a tray on a tabletop
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: 'YKK #8RC and #5RC with DWR finish'
+      basis: page
+      source: evergoods-civic-access-pouch-0-5l-waxed-canvas
+      read: '2026-12-21'
+      quote: 'Chain: YKK #8RC and #5RC with DWR finish'
+    - words: Full-grain leather zip pulls
+      basis: page
+      source: evergoods-civic-access-pouch-0-5l-waxed-canvas
+      read: '2026-12-21'
+      quote: 'External Pulls: High-end quality full grain, analine dye 3/4 oz chrome-tanned leather'
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: civic-access-pouch-0-5l-layout
+  text: The side pockets fold away when empty, leaving more room in the main compartment.
+  scope: design
+  status: approved
+  sources:
+  - evergoods-civic-access-pouch-0-5l
+  - evergoods-civic-access-pouch-0-5l-waxed-canvas
+  applies_to:
+  - civic-access-pouch-0-5l
+  - civic-access-pouch-0-5l-waxed-canvas
+claims: []
