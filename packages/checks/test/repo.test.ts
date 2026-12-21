@@ -9,7 +9,7 @@ import { scanImports } from "../src/imports.ts";
 import { publicDirs, TYPE_ONLY_MODULES, TYPE_ONLY_PATHS } from "../src/policy.ts";
 import { adr0017Problems, loadRouteBudgets, matchRouteTypes } from "../src/route-budgets.ts";
 import { evaluateWall, repoFiles } from "../src/wall.ts";
-import { builtPageFiles, contentPages, sourcePages } from "./helpers.ts";
+import { builtPageFiles, contentPages, makeTree, sourcePages } from "./helpers.ts";
 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url).href);
 
@@ -65,6 +65,26 @@ describe("size budgets", () => {
     return { pages, problems };
   }
 
+  const LISTING_CEILING = 40_000;
+  const BAG_CEILING = 16_000;
+  const CONTENT_CEILING = 14_000;
+
+  /**
+   * The pages whose matched route type allows more than the ceiling held here by path. Kept apart from the budgets
+   * file on purpose: moving a page's pattern to a larger route type changes no figure, so only this catches it.
+   */
+  function ceilingGaps(budgets: RouteBudgets, files: readonly string[]): string[] {
+    const { pages, problems } = pageBudgets(budgets, files);
+    return [
+      ...problems,
+      ...pages.flatMap(({ path, type, budget }) => {
+        const ceiling =
+          path === "backpacks/uhmwpe.html" ? LISTING_CEILING : path.startsWith("bags/") ? BAG_CEILING : CONTENT_CEILING;
+        return budget > ceiling ? [`${path}: ${type} allows ${budget} B`] : [];
+      }),
+    ];
+  }
+
   const loaded = loadRouteBudgets(ROOT);
   if (!loaded.ok) throw new Error(loaded.problems.join("\n"));
   const { budgets } = loaded;
@@ -87,6 +107,10 @@ describe("size budgets", () => {
         { path: "backpacks/compare.html", type: "backpack-comparison", budget: htmlOf("backpack-comparison") },
       ]),
     );
+  });
+
+  it("hold the listing, bag, content and 404 pages under ceilings kept apart from the budgets file", () => {
+    expect(ceilingGaps(budgets, sourcePages(ROOT))).toEqual([]);
   });
 
   it("finds the bag routes as the build does, whatever the YAML spelling of a model id (G3)", () => {
@@ -127,6 +151,11 @@ describe("size budgets", () => {
       pages: [{ path: "bags/x.html", type: "bag", budget: htmlOf("bag") }],
       problems: [],
     });
+    expect(pageBudgets(budgets, ["gear/x.html"])).toEqual({
+      pages: [{ path: "gear/x.html", type: "item", budget: htmlOf("item") }],
+      problems: [],
+    });
+    expect(ceilingGaps(budgets, ["bags/x.html", "gear/x.html"])).toEqual([]);
     expect(pageBudgets(budgets, ["press/x.html"])).toEqual({
       pages: [],
       problems: ["route size: press/x.html: a built page that matches no route type"],
@@ -140,10 +169,61 @@ describe("size budgets", () => {
     expect(adr0017Problems(budgets)).toEqual([]);
     const looseBag = { ...budgets, routeTypes: { ...budgets.routeTypes, bag: { ...bag, html: 16_001 } } };
     expect(adr0017Problems(looseBag)).toEqual(["bag: html is 16001, ADR-0017 sets 16000"]);
+    expect(ceilingGaps(looseBag, ["bags/x.html"])).toEqual(["bags/x.html: bag allows 16001 B"]);
     const item = budgets.routeTypes.item;
     if (item === undefined) throw new Error("no item route type");
     const looseItem = { ...budgets, routeTypes: { ...budgets.routeTypes, item: { ...item, html: 15_000 } } };
     expect(adr0017Problems(looseItem)).toEqual(["item: html is 15000, ADR-0017 allows 14000"]);
+    expect(ceilingGaps(looseItem, ["gear/x.html"])).toEqual(["gear/x.html: item allows 15000 B"]);
+  });
+
+  it("refuses a page moved to a route type with a larger budget", () => {
+    const { site, listing } = budgets.routeTypes;
+    if (site === undefined || listing === undefined) throw new Error("no site or listing route type");
+    const moved: RouteBudgets = {
+      ...budgets,
+      routeTypes: {
+        ...budgets.routeTypes,
+        site: { ...site, pages: site.pages.filter((page) => page !== "404.html") },
+        listing: { ...listing, pages: [...listing.pages, "404.html"] },
+      },
+    };
+    expect(pageBudgets(moved, ["404.html"]).problems).toEqual([]);
+    expect(adr0017Problems(moved)).toEqual([]);
+    expect(ceilingGaps(moved, ["404.html"])).toEqual(["404.html: listing allows 39999 B"]);
+  });
+});
+
+describe("the build's page list", () => {
+  const SCRIPT = "apps/web/build/page-files.ts";
+
+  function failure(script: string | undefined, timeout?: number): string {
+    const { root, cleanup } = makeTree(script === undefined ? {} : { [SCRIPT]: script });
+    if (script === undefined) cleanup();
+    try {
+      builtPageFiles(root, timeout);
+      return "no error";
+    } catch (error) {
+      return error instanceof Error ? error.message : String(error);
+    } finally {
+      cleanup();
+    }
+  }
+
+  it("reports the exit status and stderr of a script that fails", () => {
+    const message = failure('console.error("no catalogue"); process.exit(3);\n');
+    expect(message).toContain("status 3");
+    expect(message).toContain("no catalogue");
+  });
+
+  it("stops a script that stalls, and names the timeout and the signal", () => {
+    const message = failure("setInterval(() => {}, 1_000);\nsetTimeout(() => process.exit(0), 4_000);\n", 500);
+    expect(message).toContain("ETIMEDOUT");
+    expect(message).toContain("signal SIGKILL");
+  });
+
+  it("reports the error of a script that could not start", () => {
+    expect(failure(undefined)).toContain("ENOENT");
   });
 });
 
