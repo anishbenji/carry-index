@@ -95,10 +95,10 @@ def check_drawings(model, label, errors):
                 errors.append(f'{label}: expected a file ending in -sketch-{suffix}.svg')
 
 
-def sides_agree(cm, inches, whole_cm):
+def sides_agree(cm, inches):
     # The export's rule for one side of a size the maker printed twice (docs/units.md), in its millimetres.
     apart = abs(inches * 25.4 - cm * 10)
-    return apart <= cm * 10 * 0.04 or (whole_cm and apart < 10)
+    return apart <= cm * 10 * 0.04 or (cm == int(cm) and apart < 10)
 
 
 def check_lengths(variant, where, errors):
@@ -361,7 +361,7 @@ def main():
                         errors.append(f'{label}: {v["id"]}: dimensions are marked converted in both systems')
                     for c_cm, c_in in zip(cm, inch):
                         if (dm['metric']['from'] == dm['imperial']['from'] == 'maker'
-                                and not sides_agree(c_cm, c_in, all(x == int(x) for x in cm))):
+                                and not sides_agree(c_cm, c_in)):
                             errors.append(f'{label}: {v["id"]}: {c_in} in and {c_cm} cm are too far apart')
                         if dm['metric']['from'] == 'converted' and abs(c_cm - c_in * 2.54) > 0.051:
                             errors.append(f'{label}: {v["id"]}: converted centimetres are not the inch figure to 1 decimal')
