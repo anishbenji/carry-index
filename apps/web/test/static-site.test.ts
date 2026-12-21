@@ -938,7 +938,7 @@ describe("staticSite", () => {
     expect(sources.has("pouches.html")).toBe(pouches);
     expect(sources.get("sitemap.xml")?.includes("/pouches</loc>")).toBe(pouches);
     const home = parse("index.html");
-    expect(home.querySelector('.hero a[href="/pouches"]')).toBeNull();
+    expect(home.querySelector('.counts a[href="/pouches"] span')?.textContent).toBe(pouches ? "Pouches" : undefined);
     expect(home.querySelector('.counts a[href="/slings"]')?.textContent).toMatch(/^\d+ Slings$/);
     for (const file of ["index.html", "bags.html", "about.html", "fabrics/ultra.html"]) {
       const doc = parse(file);
