@@ -6,7 +6,7 @@ import { listingGeometryCss } from "../../apps/web/build/drawings.ts";
 import { laterFiles } from "../../apps/web/build/later-cards.ts";
 import { loadRenderer } from "../../apps/web/build/static-site.ts";
 import { drawingScaleCss, drawingScales } from "../../apps/web/src/drawing-scale.ts";
-import type { DrawingSet } from "../../apps/web/src/drawings.ts";
+import type { Drawing, View } from "../../apps/web/src/drawings.ts";
 import { CATALOGUE } from "../../apps/web/test/fixtures.ts";
 import type { PublicModel } from "../../packages/schema/src/public.ts";
 
@@ -41,7 +41,7 @@ test("30 synthetic models keep every drawing, the last 10 in data, within the HT
           view,
           { src: `/drawings/synthetic-${i + 1}/sketch/${view}.svg`, width: [70, 50, 70, 90][n] ?? 70, height: 100 },
         ]),
-      ) as DrawingSet,
+      ) as Record<View, Drawing>,
     ]),
   );
   const scales = drawingScales(models, drawings);

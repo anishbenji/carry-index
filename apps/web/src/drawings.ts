@@ -68,8 +68,10 @@ export const VIEWS = ["front", "side"] as const;
 export const EXTRA_VIEWS = ["back", "iso"] as const;
 export type View = (typeof VIEWS)[number] | (typeof EXTRA_VIEWS)[number];
 
+export const OPEN_VIEWS = ["open", "open-2", "open-3"] as const;
+
 /** The drawing's path in the repository and in the site, which are the same (the gate's drawing row). */
-export const drawingFile = (code: string, view: View | "packed" | "open"): string =>
+export const drawingFile = (code: string, view: View | "packed" | (typeof OPEN_VIEWS)[number]): string =>
   `drawings/${code}/sketch/${code}-sketch-${view}.svg`;
 
 export interface Drawing {
@@ -642,7 +644,7 @@ export function baseDrop(
   return gap(found.box) - gap(found.reference) / scale;
 }
 
-export type DrawingSet = { front: Drawing; packed?: Drawing; open?: Drawing } & (
+export type DrawingSet = { front: Drawing; packed?: Drawing; open?: (Drawing & { label: string })[] } & (
   | { side: Drawing; back?: Drawing; iso?: Drawing }
   | { side?: never; back: Drawing; iso: Drawing }
 );

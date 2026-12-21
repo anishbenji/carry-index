@@ -458,7 +458,7 @@ it("exports a fifth packed drawing only with ownership and a matching file", () 
   expect(() => views(model)).toThrow(`example-pack-30l: missing packed drawing ${file}`);
 });
 
-it("publishes only a single owned, labelled open drawing", () => {
+it("publishes owned, labelled open drawings in record order", () => {
   const file = "drawings/example/sketch/example-sketch-open.svg";
   const row = `  - file: ${file}
     kind: drawing
@@ -470,6 +470,26 @@ it("publishes only a single owned, labelled open drawing", () => {
   const valid = `${row}    label: Tech compartment\n`;
   expect(views(valid)?.at(-1)).toEqual({ file, view: "open", label: "Tech compartment" });
   expect(() => views(valid, DRAWINGS)).toThrow(/missing open/);
+  const another = (n: number) => valid.replace("open.svg", `open-${n}.svg`).replace("Tech compartment", `Pocket ${n}`);
+  const files = new Set([...DRAWINGS, file, ...[2, 3, 4].map((n) => file.replace("open.svg", `open-${n}.svg`))]);
+  expect(
+    views(another(2) + valid + another(3), files)
+      ?.slice(-3)
+      .map((d) => d.label),
+  ).toEqual(["Pocket 2", "Tech compartment", "Pocket 3"]);
+  const full = MODEL.replace("    permission: none", "    permission: own").replace(
+    "  photos:",
+    `${valid}${another(2)}${another(3)}  photos:`,
+  );
+  expect(
+    exported(input({ drawings: new Set([...files, "drawings/example/sketch/example-sketch-side.svg"]) }, [full]))
+      .models[0]?.drawings,
+  ).toHaveLength(7);
+  expect(() => views(valid + another(2).replace("Pocket 2", "Tech compartment"), files)).toThrow(/duplicate.*label/);
+  expect(() => views(valid + valid.replace("Tech compartment", "Pocket"), files)).toThrow(/duplicate.*file/);
+  expect(() => views(valid + another(3), files)).toThrow(/open-2/);
+  expect(() => views(valid + another(2) + another(3) + another(4), files)).toThrow(/three/);
+  expect(() => views(valid + another(2))).toThrow(/missing open/);
   for (const bad of [
     row,
     valid.replace("own", "none"),

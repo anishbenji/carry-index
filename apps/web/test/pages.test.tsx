@@ -1498,7 +1498,7 @@ describe("review round 5", () => {
       drawings: [{ view: "open", file: "drawings/zip/sketch/zip-sketch-open.svg", label: "Inside" }],
     };
     const drawing = {
-      open: { ...DRAWING.front, src: "/open.svg" },
+      open: [{ ...DRAWING.front, src: "/open.svg", label: "Inside" }],
       front: DRAWING.front,
       back: { ...DRAWING.front, src: "/back.svg" },
       iso: { ...DRAWING.front, src: "/iso.svg" },

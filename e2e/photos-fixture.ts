@@ -91,7 +91,9 @@ export async function syntheticGallery(
   if (drawing && options.extra) {
     const view = options.extra;
     const file = `/drawings/synthetic/sketch/synthetic-sketch-${view}.svg`;
-    drawing[view] = { src: file, width: 330, height: 510 };
+    const extra = { src: file, width: 330, height: 510 };
+    if (view === "open") drawing.open = [{ ...extra, label: "Tech compartment" }];
+    else drawing.packed = extra;
     model.drawings.push({ view, file, ...(view === "open" ? { label: "Tech compartment" } : {}) });
     const sketch =
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 510"><g stroke="black" stroke-width="4" fill="none"><rect x="40" y="36" width="250" height="310" rx="36"/><path d="M110 36V14H220V36M60 310V89Q60 56 90 56H240Q270 56 270 89V310ZM80 300V134H250V300M80 177H250M140 177V208H190V177M40 312L15 465Q15 493 43 493H287Q315 493 315 465L290 312M60 348L40 470H290L270 348M55 385H275M64 397H263"/></g></svg>';
