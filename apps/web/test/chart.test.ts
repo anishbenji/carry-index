@@ -1113,6 +1113,34 @@ describe("chartGeometry, lines past the listed ones", () => {
     expect(g.slots.map((s) => s.metric?.rate)).toEqual([...METRIC_RATES]);
   });
 
+  it("brackets dense pouches in both units while retaining compact axes", () => {
+    const bag = CATALOGUE.models[1];
+    if (!bag) throw new Error("missing single-build fixture");
+    const models = (
+      [
+        [0.5, 200],
+        [1, 180],
+        [2, 300],
+      ] as const
+    ).map(([capacityLitres, weightGrams], index) => ({
+      ...bag,
+      category: "pouch" as const,
+      slug: `zip-${index}`,
+      name: `Zip ${index}`,
+      builds: bag.builds.map((build) => ({ ...build, capacityLitres, weightGrams })),
+    }));
+    const g = chartLayout(models, "compact").geometry;
+    expect(ratesOf(g, "metric")).toEqual([450, 400, 350, 300, 250, 200, 150, 100]);
+    expect(ratesOf(g, "imperial")).toEqual([1, 2, 3, 4]);
+    expect(g.xTicks.map((t) => t.value)).toEqual([0, 1, 2, 3]);
+    expect(g.slots.filter((s) => s.imperial).map((s) => [s.metric?.rate, s.imperial?.rate, s.className])).toEqual([
+      [250, 1, "r65 i60"],
+      [200, 2, "r60"],
+      [150, 3, "r55"],
+      [100, 4, "r50"],
+    ]);
+  });
+
   it("does the same on compact charts, in the compact steps", () => {
     const g = chartGeometry(
       [

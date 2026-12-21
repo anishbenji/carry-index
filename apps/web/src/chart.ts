@@ -65,9 +65,8 @@ const Y_STEP = 200;
  * bag gets its line without a list to edit. Metric continues in the list's own step. Imperial goes one litre per pound
  * denser at a time, and lighter to the next multiple of ten litres per pound at least 3 g/L lighter.
  *
- * At most `MAX_ADDED` lines are added past each end, and imperial stops at 1 L/lb (454 g/L). A mark past those
- * (eight steps past 65 g/L is 105 g/L on a backpack chart, 210 g/L on a compact one) gets no line beyond it: the
- * schema refuses zero or negative weights and volumes but not a bag far denser than any made.
+ * At most `MAX_ADDED` lines are added past each end. Metric reaches 105 g/L for backpacks, 210 g/L for
+ * slings and 650 g/L for pouches. Imperial stops at 1 L/lb (454 g/L).
  */
 const MAX_ADDED = 8;
 
@@ -221,22 +220,31 @@ function poundTicks([low, high]: Range, at: (grams: number) => number): Tick[] {
 export function chartGeometry(
   points: readonly Point[],
   height: number = CHART_SIZE.height,
-  preset: import("./routes.ts").TypeGroup["chart"] = "standard",
+  preset: import("./routes.ts").TypeGroup["chart"] | "pouches" = "standard",
 ): ChartGeometry {
   if (points.length === 0) throw new Error("chartGeometry: no points to draw");
   const { width, left, right, top, bottom } = CHART_SIZE;
-  const compact = preset === "compact";
+  const pouches = preset === "pouches";
+  const compact = preset === "compact" || pouches;
   const xStep = compact ? 1 : X_STEP;
   const yStep = compact ? 100 : Y_STEP;
   // Only finite, positive densities steer the lines; with none, the listed lines stand alone.
   const densities = points.map((p) => p.y / p.x).filter((d) => Number.isFinite(d) && d > 0);
   const [densest, lightest] = [Math.max(...densities), Math.min(...densities)];
   const metric = ladderFor(
-    metricLadder(compact ? [130, 120, 110, 100, 90, 80, 70] : METRIC_RATES, compact ? 10 : 5),
+    pouches
+      ? metricLadder([250, 200, 150, 100], 50)
+      : metricLadder(compact ? [130, 120, 110, 100, 90, 80, 70] : METRIC_RATES, compact ? 10 : 5),
     densest,
     lightest,
   );
-  const imperial = ladderFor(imperialLadder(compact ? [3, 4, 5, 6, 7] : IMPERIAL_RATES), densest, lightest);
+  // The first listed imperial line pairs with the second metric one. For pouches that puts 2 L/lb
+  // beside 200 g/L and 3 L/lb beside 150 g/L, leaving 1 L/lb for the dense end.
+  const imperial = ladderFor(
+    imperialLadder(pouches ? [2, 3, 4] : compact ? [3, 4, 5, 6, 7] : IMPERIAL_RATES),
+    densest,
+    lightest,
+  );
   const dx = niceRange(
     points.map((p) => p.x),
     xStep,
@@ -1028,7 +1036,8 @@ function atHeight(
   const points = chartPoints(models);
   const { top, bottom } = CHART_SIZE;
   const initialHeight = Math.max(CHART_SIZE.height, top + bottom + spacing * models.length);
-  const g = chartGeometry(points, initialHeight, preset);
+  const pouches = preset === "compact" && models.every((m) => m.category === "pouch");
+  const g = chartGeometry(points, initialHeight, pouches ? "pouches" : preset);
   // Each model's lightest build gets the full dot; its other builds a smaller, lighter one, one per point (v29).
   // Dots and range bars carry the model's build class (`c-<class>`), which the stylesheet colours.
   const marks = models.flatMap((model) => {
