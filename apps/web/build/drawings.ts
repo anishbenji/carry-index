@@ -6,6 +6,7 @@ import type { DrawingScales } from "../src/drawing-scale.ts";
 import {
   bagPxPerMm,
   drawingViews,
+  hangRoom,
   listingDrawHeight,
   listingSet,
   listingViewBox,
@@ -992,6 +993,7 @@ export function listingGeometryCss(
       const referenceHeight = paintedHeight(set.side ?? set.front);
       const declarations: string[] = [];
       let backHang = 0;
+      let frontRoom = 0;
       for (const [key, view] of views) {
         // Front, side, back and iso carry their aspect ratio on the element (width/height, plus viewBox on iso's
         // spacer); only custom extra views need an explicit aspect ratio in CSS.
@@ -1012,8 +1014,11 @@ export function listingGeometryCss(
         // A back view lowered onto the side's base line hangs below its box; its width line clears the overhang.
         const hang = Math.round(drop * paintedHeight(view));
         if (key === "back" && hang > 0) backHang = hang;
+        // The front's row has only the gap above its width line, so it gets room only where a strap passes that gap.
+        if (key === "front") frontRoom = hangRoom([{ ...view, drop }], height, 0);
       }
       if (backHang) declarations.push(`--hang:${backHang}px`);
+      if (frontRoom) declarations.push(`--fh:${frontRoom}px`);
       rules.push(`${prefix}{${declarations.join(";")}}`);
       // Without a side, the front shares the back's row and needs the same strap clearance.
       if (!set.side && !stackedViews(model) && backHang)

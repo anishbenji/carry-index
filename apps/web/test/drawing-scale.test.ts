@@ -216,6 +216,20 @@ it("moves a card's pairs only when its height line lacks room, and by no more th
   expect(css.match(/[^}]*--lead:[^;}]*/g)).toEqual([expect.stringMatching(/^\[data-model="wide"\].*--lead:0\.6rem$/s)]);
 });
 
+it("gives a listing's front row room only where the front's straps pass the gap above its width line", () => {
+  // A slung bag's front has a row of its own, a backpack's shares one with its side. Both are drawn 200 px tall here.
+  for (const category of ["backpack", "sling"] as const) {
+    const bag = model("strap", category, 400, 5);
+    const room = (hangPx: number) => {
+      const strap: DrawingSet = { ...set, front: { ...set.front, drop: hangPx / 200 } };
+      const scales = { [drawingBand(bag)]: { pxPerMm: 0.5, minimumZoom: 1 } };
+      return listingGeometryCss([bag], { strap }, scales).match(/--fh:[^;}]+/)?.[0];
+    };
+    expect([-20, 0, 4.8].map(room), category).toEqual([undefined, undefined, undefined]);
+    expect([4.9, 6.5, 20].map(room), category).toEqual(["--fh:5px", "--fh:7px", "--fh:20px"]);
+  }
+});
+
 it("fits every view into its box by its height, within half a pixel of the true height, a tall narrow one included", () => {
   // The Dragonfly 30L front's proportions and body correction, at the heights a listing or bag page asks for.
   const tall = { src: "/drawings/x/sketch/x-sketch-front.svg", width: 690, height: 1114, scale: 1.1443 };

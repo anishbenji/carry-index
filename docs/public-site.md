@@ -1037,6 +1037,8 @@ at the top of the card, with no vertical scroll. Each strip is a named group wit
 remove the tab stop when it fits and restore it on overflow. Portrait printing uses desktop pairs
 and shows the images even during the wait. The back has its own width rule and, on desktop, a height rule
 ending at the measured back panel base where available. On phones the front height rule serves the row.
+Straps that hang below a body push their row's width lines down: the back's by its overhang (`--hang`), the front's row
+only where a strap would reach its line (`--fh`, `hangRoom`), and the phone strip by the larger of the two.
 
 The markup uses lazy images. Empty SVGs reserve space with explicit aspect ratios from the build. On `/backpacks` the first card
 starts fetching with the deferred controls import after the initial paint. While the first card loads, the controls
