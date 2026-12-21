@@ -27,6 +27,7 @@ import {
   EXTRA_VIEWS,
   ISO_PRESENCE,
   LISTING_FIT,
+  OPEN_VIEWS,
   SCALED_VIEWS,
   VIEWS,
 } from "../src/drawings.ts";
@@ -862,13 +863,20 @@ export function loadDrawings(
   const sources = drawings.files;
   for (const { slug, drawings } of models) {
     const extras = drawings.filter((d) => d.view === "packed" || d.view === "open");
-    if (extras.length > 1) throw new Error(`${slug}: only one unscaled drawing allowed`);
-    const extra = extras[0];
-    if (!extra || (extra.view !== "packed" && extra.view !== "open")) continue;
+    if (!extras.length) continue;
     const code = DRAWINGS[slug];
-    if (!code) throw new Error(`${slug}: no drawing set for ${extra.file}`);
-    const expected = drawingFile(code, extra.view);
-    if (extra.file !== expected) throw new Error(`${slug}: expected ${expected}, got ${extra.file}`);
+    if (!code) throw new Error(`${slug}: no drawing set for ${extras[0]?.file}`);
+    const packed = extras.some((d) => d.view === "packed");
+    if ((packed && extras.length > 1) || extras.length > OPEN_VIEWS.length)
+      throw new Error(`${slug}: unscaled drawings must be one packed or up to three open`);
+    const expected = (packed ? ["packed" as const] : OPEN_VIEWS.slice(0, extras.length)).map((view) =>
+      drawingFile(code, view),
+    );
+    for (const extra of extras) {
+      const index = expected.indexOf(extra.file);
+      if (index < 0) throw new Error(`${slug}: expected ${expected.join(" or ")}, got ${extra.file}`);
+      expected.splice(index, 1);
+    }
   }
   const approved = new Map(models.map((model) => [model.slug, model.drawings]));
   // The catalogue's name for each view (`publicModel.drawings[].view`); the build's `iso` is the three-quarter view.
@@ -878,7 +886,6 @@ export function loadDrawings(
     back: "back",
     iso: "three-quarter",
     packed: "packed",
-    open: "open",
   } as const;
   for (const [slug, code] of Object.entries(DRAWINGS)) {
     const listed = approved.get(slug) ?? [];
@@ -904,9 +911,12 @@ export function loadDrawings(
     const set: Partial<DrawingSet> = {};
     // Each loaded view's cleaned viewBox, which its body box must have been measured on.
     const viewBoxes: Partial<Record<View, ViewBox>> = {};
-    for (const view of [...VIEWS, ...EXTRA_VIEWS, "packed", "open"] as const) {
-      if (!isApproved(view)) continue;
-      const file = drawingFile(code, view);
+    const approvedViews = ([...VIEWS, ...EXTRA_VIEWS, "packed"] as const)
+      .filter(isApproved)
+      .map((view) => ({ view, file: drawingFile(code, view) }));
+    const interiors = listed.filter((d) => d.view === "open").map((d) => ({ ...d, view: "open" as const }));
+    for (const item of [...approvedViews, ...interiors]) {
+      const { view, file } = item;
       let text: string;
       try {
         const cleaned = cleanDrawing(readSvgFile(drawings, file.slice("drawings/".length), "drawing"));
@@ -916,10 +926,17 @@ export function loadDrawings(
         const viewBox = viewBoxOf(cleaned);
         if (view !== "packed" && view !== "open") viewBoxes[view] = viewBox;
         const src = drawingAddress(file, text);
-        set[view] = { src, width: viewBox[2], height: viewBox[3] };
-        const presence = isoPresence[code];
-        if (view === "iso" && presence !== undefined) set[view].presence = presence;
-        if (view === "iso") iso.set(src, cleaned);
+        const drawing = { src, width: viewBox[2], height: viewBox[3] };
+        if (view === "open") {
+          if (!item.label) throw new Error("missing open drawing label");
+          set.open ??= [];
+          set.open.push({ ...drawing, label: item.label });
+        } else {
+          set[view] = drawing;
+          const presence = isoPresence[code];
+          if (view === "iso" && presence !== undefined) set[view].presence = presence;
+          if (view === "iso") iso.set(src, cleaned);
+        }
       } catch (error) {
         // The file and the reason only: no cause chain in a public build log (35 r9).
         throw new Error(`${file}: ${error instanceof Error ? error.message : String(error)}`);

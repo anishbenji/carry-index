@@ -558,11 +558,11 @@ function DrawingPanel(props: {
   );
   // A wide bag's back joins its side, so its second pair is the ¾ alone (D395).
   const second = (drawing: DrawingSet) => (layout.wide ? drawing.iso : drawing.back && drawing.iso);
-  const extra = props.drawing?.open ?? props.drawing?.packed;
+  const extras = props.drawing?.open ?? (props.drawing?.packed ? [{ ...props.drawing.packed, label: "Packed" }] : []);
   const strip = !!props.model.photos?.length;
   const panel = `draw${layout.wide ? " wide-bag" : ""}${props.model.photos?.length ? "" : " solo"}`;
   const views = (
-    <figure class={extra && !strip ? undefined : panel}>
+    <figure class={extras.length && !strip ? undefined : panel}>
       <Show when={props.drawing} fallback={<p class="no-draw">No drawing yet.</p>}>
         {(drawing) => (
           <>
@@ -670,33 +670,31 @@ function DrawingPanel(props: {
       </figcaption>
     </figure>
   );
-  if (!extra) return views;
-  const label = props.drawing?.open ? props.model.drawings.find((d) => d.view === "open")?.label : "Packed";
-  if (!label) throw new Error("Missing open drawing label");
-  const figure = (
+  if (!extras.length) return views;
+  const figures = extras.map((extra) => (
     <figure class={strip ? "unscaled-panel" : undefined}>
       <div class="vw">
         <View
           drawing={extra}
           heightPx={Math.min(240, Math.floor((240 * extra.height) / extra.width))}
-          alt={`Line-art sketch of the ${props.model.name}, ${props.drawing?.open ? label : "packed view"}`}
-          caption={label}
+          alt={`Line-art sketch of the ${props.model.name}, ${props.drawing?.packed ? "packed view" : extra.label}`}
+          caption={extra.label}
         />
       </div>
       <figcaption class="fig-cap">
-        <span>{label}</span>
+        <span>{extra.label}</span>
       </figcaption>
     </figure>
-  );
+  ));
   return strip ? (
     <>
       {views}
-      {figure}
+      {figures}
     </>
   ) : (
     <div class={`${panel} unscaled-panel`}>
       {views}
-      {figure}
+      {figures}
     </div>
   );
 }
