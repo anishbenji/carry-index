@@ -157,6 +157,7 @@ function readReports(dir: string): ReturnType<typeof runsByPage> {
     readdirSync(results)
       .filter((file) => /^lhr-.*\.json$/.test(file))
       .map((name) => ({ name, lhr: JSON.parse(readFileSync(join(results, name), "utf8")) as unknown })),
+    oneRun,
   );
 }
 
