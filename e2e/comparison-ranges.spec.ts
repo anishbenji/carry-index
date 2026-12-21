@@ -76,6 +76,36 @@ test("at 320 px, endpoint annotations and mixed currencies follow the figures in
   await verifyUnchanged();
 });
 
+test("the star's note shows only beside a visible star", { tag: "@once" }, async ({ page }) => {
+  const [first, second] = CATALOGUE.models as [PublicModel, PublicModel];
+  const build = first.builds[0] as PublicBuild;
+  const plain = { ...build, converted: { weight: false, dimensions: false } };
+  const starred = {
+    ...second,
+    builds: [{ ...plain, slug: "starred", converted: { ...plain.converted, weight: true } }],
+  };
+  await comparisonFixture(page, "/backpacks/uhmwpe", [{ ...first, builds: [plain] }, starred]);
+  await gotoReady(page, "/backpacks/uhmwpe");
+  const note = page.locator("#table > .sub");
+  await page.locator('[data-units-set="metric"]').click();
+  await expect(note).toBeVisible();
+  await page.locator('[data-units-set="imperial"]').click();
+  await expect(note).toBeHidden();
+  await page.locator('[data-units-set="metric"]').click();
+  // The first sort loads the script that also follows filters.
+  await page.locator('#table th[data-sort-key="price"] button').click();
+  await expect(page.locator('#table th[data-sort-key="price"]')).toHaveAttribute("aria-sort", /./);
+  const filter = (hidden: boolean) =>
+    page.locator(`#table tr[data-model="${starred.slug}"]`).evaluate((row: HTMLElement, hide) => {
+      row.hidden = hide;
+      row.closest("table")?.dispatchEvent(new Event("comparison-filter", { bubbles: true }));
+    }, hidden);
+  await filter(true);
+  await expect(note).toBeHidden();
+  await filter(false);
+  await expect(note).toBeVisible();
+});
+
 test("the comparison table keeps the deciding grams in lowercase on a wide screen", { tag: "@once" }, async ({
   page,
 }) => {

@@ -18,7 +18,7 @@ import {
 } from "./comparison-marks.ts";
 import { formatGrams } from "./format.ts";
 import { dollarAmount, formatDollars } from "./listing-view.ts";
-import { ByUnits, PerLitre, Weight } from "./measures.tsx";
+import { PerLitre, Weight } from "./measures.tsx";
 import { formatPounds } from "./scripts/units.ts";
 
 export function comparisonRow(summary: BagSummary): ComparisonRow {
@@ -61,19 +61,18 @@ export function Converted(props: { when: boolean | undefined; units?: "u-m" | "u
   return <Show when={props.when}>{props.units ? <span class={props.units}>{star()}</span> : star()}</Show>;
 }
 
-/** What the star means, shown in the unit systems whose figures carry one. The listing script updates it with a filter. */
-export function ConvertedNote(props: { metric: boolean; imperial: boolean; price?: boolean }) {
-  const text = (weight: boolean) => {
-    const from = [weight && "units", props.price && "currency"].filter(Boolean).join(" or ");
-    return from && `* Converted from the maker’s own ${from}.`;
-  };
-  const metric = text(props.metric);
-  const imperial = text(props.imperial);
+/**
+ * What the star means, shown in the unit systems with a starred figure on screen: with both unit classes it shows in
+ * neither, until a filter brings one in. `units`: any version's weight is ours, drawn or not.
+ */
+export function ConvertedNote(props: { metric: boolean; imperial: boolean; units?: boolean; price?: boolean }) {
+  const from = [(props.units ?? (props.metric || props.imperial)) && "units", props.price && "currency"].filter(
+    Boolean,
+  );
+  const cls = ["sub", !props.imperial && !props.price && "u-m", !props.metric && !props.price && "u-i"];
   return (
-    <Show when={metric || imperial}>
-      <p class={`sub ${metric ? (imperial ? "" : "u-m") : "u-i"}`.trimEnd()}>
-        <ByUnits metric={metric} imperial={imperial} />
-      </p>
+    <Show when={from.length > 0}>
+      <p class={cls.filter(Boolean).join(" ")}>* Converted from the maker’s own {from.join(" or ")}.</p>
     </Show>
   );
 }

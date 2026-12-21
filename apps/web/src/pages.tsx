@@ -14,7 +14,8 @@ import {
 import { PrefsControls } from "./Controls.tsx";
 import { openingFact } from "./card-facts.ts";
 import { CHART_SIZE, chartLayout, chartName } from "./chart.ts";
-import { comparisonExtrema, IMPERIAL_CONVERTED, METRIC_CONVERTED } from "./comparison-marks.ts";
+import type { Figure } from "./comparison-marks.ts";
+import { comparisonExtrema, IMPERIAL_CONVERTED, METRIC_CONVERTED, weightFigures } from "./comparison-marks.ts";
 import {
   ABOUT_PATH,
   COMPARE_FABRICS_PATH,
@@ -670,14 +671,20 @@ export function ComparisonKey(props: { priced: boolean }) {
 
 /** Keeps the scroll region named and the live sort announcement outside its scroll bounds. */
 export function Comparison(props: Parameters<typeof ComparisonTable>[0]) {
-  const figures = props.data.rows.map((row) => row.figures);
-  const weights = (flag: number) => figures.some(([versions]) => versions.some(([, , , flags = 0]) => flags & flag));
+  const { rows, stats } = props.data;
+  const converted = (figure: Figure) => figure.converted;
+  const drawn = rows.map(({ figures }) => weightFigures(figures[0], stats));
   return (
     <>
       <ConvertedNote
-        metric={weights(METRIC_CONVERTED)}
-        imperial={weights(IMPERIAL_CONVERTED)}
-        price={figures.some(([, , prices]) => prices.some(([, , converted]) => converted))}
+        metric={drawn.some(({ metric }) => metric.some(converted))}
+        imperial={drawn.some(({ imperial, interior }) =>
+          [...imperial, ...interior.filter(({ marks }) => marks.length > 0)].some(converted),
+        )}
+        units={rows.some(({ figures }) =>
+          figures[0].some(([, , , flags = 0]) => flags & (METRIC_CONVERTED | IMPERIAL_CONVERTED)),
+        )}
+        price={rows.some(({ figures }) => figures[2].some(([, , ours]) => ours))}
       />
       {/* biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users need to scroll the comparison table even without JavaScript. */}
       <section class="table-scroll" tabindex="0" aria-labelledby={TABLE_CAPTION_ID}>

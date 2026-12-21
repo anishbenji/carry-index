@@ -171,7 +171,8 @@ describe("rule 2: only what is missing is converted, and it is marked converted 
         expect(text(cell?.querySelector(".u-i .worst .sr-only"))).toBe("converted");
         expect(cell?.querySelector(".u-m .star")).toBeNull();
         expect(cell && metricNums(cell).at(-1)).toBe("1234");
-        expect(cell?.querySelector(".u-i .best .cv")).toBeNull();
+        expect(text(cell?.querySelector(".u-i .best"))).toBe("●1.79 (best)");
+        expect(cell?.querySelector(".u-i .best :is(.star, .sr-only)")).toBeNull();
       } finally {
         done();
       }

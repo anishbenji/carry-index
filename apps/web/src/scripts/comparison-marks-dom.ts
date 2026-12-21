@@ -23,15 +23,6 @@ export function updateComparisonMarks(table: HTMLTableElement): void {
     (key.firstChild as Node).textContent = extrema.price ? ", " : " and ";
     (key.lastChild as Node).textContent = extrema.price ? " and Price" : "";
   }
-  const note = doc.querySelector<HTMLElement>("#table > .sub");
-  if (note) {
-    const starred = (other: string) => rows.some((row) => row.querySelector(`.star:not(${other} *)`));
-    const metric = starred(".u-i");
-    const imperial = starred(".u-m");
-    note.hidden = !metric && !imperial;
-    note.classList.toggle("u-m", metric && !imperial);
-    note.classList.toggle("u-i", imperial && !metric);
-  }
   const span = (cls: string, text: string) => {
     const el = doc.createElement("span");
     el.className = cls;
@@ -78,4 +69,11 @@ export function updateComparisonMarks(table: HTMLTableElement): void {
       }
     }
   }
+
+  // A star out of sight, in a hidden row or an unmarked middle figure, needs no note.
+  const stars = [...table.querySelectorAll(".star")];
+  const starless = (other: string) => stars.every((star) => star.closest(`[hidden], ${other}`));
+  const note = doc.querySelector("#table > .sub");
+  note?.classList.toggle("u-m", starless(".u-m"));
+  note?.classList.toggle("u-i", starless(".u-i"));
 }

@@ -124,9 +124,9 @@ it("shows and marks dollar figures for every currency while mixed-list sort keys
       doc.querySelector("#table table")?.dispatchEvent(new Event("comparison-filter", { bubbles: true }));
     };
     only(["bag-0"]);
-    expect(note?.hidden).toBe(true);
+    expect(note?.className).toBe("sub u-m u-i");
     only(["bag-0", "bag-2"]);
-    expect(note?.hidden).toBe(false);
+    expect(note?.className).toBe("sub");
   });
 });
 
@@ -387,4 +387,42 @@ it("retains the rate sort and link focus, reverses its imperial arrow and restor
       expect(table.querySelector("tbody tr")).toBe(row);
     },
   );
+});
+
+it("shows the star's note only while a starred figure is drawn, and brings it in with a version or a filter", () => {
+  const ours = { pounds: 1.78, asPrinted: null, converted: true };
+  const bag = {
+    ...base,
+    builds: [
+      version("a", 800, 1.76),
+      version("b", 805, 1.77, { converted: { weight: true, dimensions: false } }),
+      version("c", 810, 1.78, { imperialWeight: ours }),
+      version("d", 807, 1.8),
+    ],
+  };
+  const heavy = { ...single, builds: [version("heavy", 900, 2)] };
+  listing([bag, heavy], (doc) => {
+    const note = () => {
+      const classes = doc.querySelector("#table > .sub")?.classList;
+      // Each unit class hides the note in the other system.
+      return [classes?.contains("u-i") || "metric", classes?.contains("u-m") || "imperial"].filter(
+        (shown) => shown !== true,
+      );
+    };
+    const table = doc.querySelector("#table table") as ComparisonTable;
+    const other = doc.querySelector(`#table tr[data-model="${heavy.slug}"]`) as HTMLTableRowElement;
+    const refresh = () => table.dispatchEvent(new Event("comparison-filter", { bubbles: true }));
+    // Neither middle figure is drawn: metric shows only the ends, and 810 g is no extreme beside the heavy bag.
+    expect(note()).toEqual([]);
+    initListing(doc);
+    other.hidden = true;
+    refresh();
+    expect(note()).toEqual(["imperial"]);
+    other.hidden = false;
+    refresh();
+    expect(note()).toEqual([]);
+    table.versionPicks = new Map([[bag.slug, "b"]]);
+    refresh();
+    expect(note()).toEqual(["metric"]);
+  });
 });
