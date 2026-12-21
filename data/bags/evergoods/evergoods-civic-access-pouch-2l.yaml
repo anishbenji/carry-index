@@ -33,13 +33,6 @@ model:
   - file: drawings/evergoods-civic-access-pouch-2l/sketch/evergoods-civic-access-pouch-2l-sketch-open.svg
     kind: drawing
     view: open
-    label: Main compartment
-    shows_variant: null
-    credit: Carry Journal
-    permission: own
-  - file: drawings/evergoods-civic-access-pouch-2l/sketch/evergoods-civic-access-pouch-2l-sketch-open-2.svg
-    kind: drawing
-    view: open
     label: Desk caddy mode
     shows_variant: null
     credit: Carry Journal
