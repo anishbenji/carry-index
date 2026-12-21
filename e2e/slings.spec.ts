@@ -29,11 +29,16 @@ async function expectModels(items: Locator, models: typeof bags, attribute = "da
   ).toEqual(models.map((m) => m.slug).sort((a, b) => a.localeCompare(b)));
 }
 
-/** The whole list, from its first page. */
-async function expectAll(page: Page) {
-  if (!numbered) return expectModels(page.locator(cardsVisible), bags);
-  await expect(page.locator(cardsVisible)).toHaveCount(CARDS_IN_HTML);
-  await expect(page.locator("[data-count]")).toContainText(`${bags.length} bags · Page 1 of `);
+/** These bags' cards, or the first page of them when the list is numbered and they need more than one. */
+async function expectCards(page: Page, models: typeof bags) {
+  const cards = page.locator(cardsVisible);
+  if (!numbered || models.length <= CARDS_IN_HTML) return expectModels(cards, models);
+  await expect(page.locator("[data-count]")).toContainText(
+    models === bags ? `${bags.length} bags` : `${models.length} of ${bags.length} bags`,
+  );
+  await expect(cards).toHaveCount(CARDS_IN_HTML);
+  const shown = await cards.evaluateAll((all) => all.map((el) => el.getAttribute("data-model") ?? ""));
+  expect(models.map((m) => m.slug)).toEqual(expect.arrayContaining(shown));
 }
 
 test("Type applies the whole shared selection, including on reload and Back", async ({ page }) => {
@@ -70,7 +75,7 @@ test("Type applies the whole shared selection, including on reload and Back", as
   await page.reload();
   await expectModels(cards, sacoches);
   await page.getByRole("link", { name: "Show all", exact: true }).click();
-  await expectAll(page);
+  await expectCards(page, bags);
   await page.goBack();
   await expect(page).toHaveURL(normalized);
   await expectModels(cards, sacoches);
@@ -79,9 +84,11 @@ test("Type applies the whole shared selection, including on reload and Back", as
 
 test("direct Type links, keyboard reset and ordinary anchors", async ({ page }) => {
   await page.goto("/slings?type=sling#packs");
-  await expectModels(page.locator(cardsVisible), slings);
+  await expectCards(page, slings);
   await expect(page).toHaveURL("/slings?type=sling#packs");
-  await expect(page.locator("[data-count]")).toHaveText(`${slings.length} of ${bags.length} bags`);
+  await expect(page.locator("[data-count]")).toHaveText(
+    `${slings.length} of ${bags.length} bags${numbered && slings.length > CARDS_IN_HTML ? ` · Page 1 of ${Math.ceil(slings.length / CARDS_IN_HTML)}` : ""}`,
+  );
   await expect(page.locator("#packs")).toBeInViewport();
   expect(await page.locator("#packs").evaluate((el) => Math.abs(el.getBoundingClientRect().top))).toBeLessThanOrEqual(
     1,
@@ -90,7 +97,7 @@ test("direct Type links, keyboard reset and ordinary anchors", async ({ page }) 
   const type = page.getByLabel("Type", { exact: true });
   await expect(type).toHaveValue("sling");
   await type.press("a");
-  await expectAll(page);
+  await expectCards(page, bags);
   await expect(page).toHaveURL("/slings#packs");
   await type.selectOption("crossbody");
   await expect(page).toHaveURL("/slings?type=crossbody#packs");
@@ -231,7 +238,7 @@ for (const width of [320, 390, 1280]) {
       );
     const before = await places();
     gate.resolve();
-    await expectModels(page.locator(cardsVisible), slings);
+    await expectCards(page, slings);
     const after = await places();
     expect(after.some(([, , , shown]) => !shown)).toBe(true);
     expect(after.filter(([, , , shown]) => shown)).toEqual(
@@ -271,7 +278,7 @@ for (const { width, hash } of [320, 390, 1280].flatMap((width) =>
       return el.getBoundingClientRect().top;
     });
     gate.resolve();
-    await expectModels(page.locator(cardsVisible), slings);
+    await expectCards(page, slings);
     await expect(page).toHaveURL(`/slings?type=sling${hash}`);
     const after = await section.evaluate(async (el) => {
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));

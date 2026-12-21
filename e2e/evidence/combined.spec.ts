@@ -61,8 +61,11 @@ for (const count of [23, 40] as const) {
       await expect(page.locator("[data-facets]")).toBeHidden();
       await expect(page.locator(cards)).toHaveCount(shown);
       all.push(...(await ids(page)));
-      await expect(page.locator("[data-pages] a")).toHaveCount(3);
-      if (!shown) await expect(page.locator("#table tbody tr[data-model]")).toHaveCount(count);
+      if (shown) await expect(page.locator("[data-pages] a")).toHaveCount(3);
+      else {
+        await expect(page.locator("#table tbody tr[data-model]")).toHaveCount(count);
+        await expect(page.locator('main a[href="/slings"]').first()).toBeVisible();
+      }
       const { violations } = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa", "best-practice"])
         .analyze();
@@ -149,24 +152,26 @@ test("the comparison page sorts its whole table", once, async ({ page }) => {
   const rows = page.locator("#table tbody tr[data-model]");
   await page.locator("#table").scrollIntoViewIfNeeded();
   const head = page.locator("#table thead button", { hasText: "Weight" }).first();
-  await head.click();
   const order = () => rows.evaluateAll((all) => all.map((el) => el.getAttribute("data-model")));
+  // The page arrives lightest first.
   await expect(head.locator("..")).toHaveAttribute("aria-sort", "ascending");
   const up = await order();
   expect(up).toHaveLength(23);
   await head.click();
   await expect(head.locator("..")).toHaveAttribute("aria-sort", "descending");
-  expect(await order()).not.toEqual(up);
+  const down = await order();
+  expect(sorted(down.map(String))).toEqual(sorted(up.map(String)));
+  // Every row takes part: the last synthetic bag is the heaviest of all.
+  expect(down[0]).toBe("synthetic-pack-23");
 });
 
-test("page 2 prints its own cards and the way to the rest", once, async ({ page }) => {
+test("page 2 prints its own cards and the way to the chart", once, async ({ page }) => {
   await site(23).serve(page);
   await page.goto("/slings/page/2");
   await ready(page);
   await page.emulateMedia({ media: "print" });
   await expect(page.locator(cards)).toHaveCount(3);
-  await expect(page.locator("[data-other] li a").first()).toBeVisible();
-  await expect(page.locator("[data-facets]")).toBeHidden();
+  await expect(page.getByRole("link", { name: "Chart on page 1", exact: true })).toBeVisible();
   await expect(page.locator("#mapH")).toBeVisible();
 });
 
