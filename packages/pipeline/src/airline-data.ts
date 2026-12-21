@@ -58,8 +58,7 @@ const join = (...words: string[]) => words.filter(Boolean).join(" · ");
 const approximate = (value: number) => `≈${value.toFixed(1)}`;
 
 /** Rule tuple follows the approved mock. Each comparison carries the sorted axis, metric
- * hundredths and both display figures. Codes 4, 5 and 6 distinguish missing size, prohibited
- * and undated. Undated figures occur only in the earlier text, never in a comparison. */
+ * hundredths and both display figures. Codes 4 and 5 distinguish missing size and prohibited. */
 function pieceRow(a: Airline, c: AirlineComment, key: "co" | "pi") {
   const p = a[key];
   const note = c[key];
@@ -103,19 +102,8 @@ function pieceRow(a: Airline, c: AirlineComment, key: "co" | "pi") {
       weights.push(join(label + (shared ? " shared" : ""), note.weight));
     }
   }
-  if (!a.v) {
-    const earlier = sizes.map((s, i) =>
-      join(
-        "Earlier · reference only · unverified",
-        none ? "No personal item" : s || (a.pi.us && key === "pi" ? "under seat" : ""),
-        weights[i] ?? "",
-        note.size,
-      ),
-    );
-    return [6, "", 0, 0, earlier, 0, 0];
-  }
   const rule = none ? 5 : tests.length ? tests : p.d === "inf" || p.l === "inf" ? 0 : 4;
-  return [rule, note.size, kg ?? 0, strict ? 1 : 0, 0, tests.length ? sizes : 0, weights.length ? weights : 0];
+  return [rule, note.size, kg ?? 0, strict ? 1 : 0, tests.length ? sizes : 0, weights.length ? weights : 0];
 }
 
 export function buildFit(root: string, out: string, data: PublicCatalogue) {
