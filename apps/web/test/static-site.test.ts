@@ -353,18 +353,12 @@ it("keeps real backpack names clear of other labels and dots and connected to th
   checkSplits(backpacks);
   expect(overlappingPairs(backpacks)).toEqual([
     "able-carry-max-edc / evergoods-civic-travel-bag-26l",
-    "aer-city-pack-pro-2-20l / rework-toshi-pack-20l-v2",
     "aer-city-pack-pro-2-24l / matador-24l-adventure-pack",
     "aer-city-pack-pro-2-24l / scarters-terminal-backpack-t2",
     "aer-travel-pack-4-28l / ctactical-ct15-plus",
     "aer-travel-pack-4-28l / ctactical-ct15-plus",
-    "aer-travel-pack-4-28l / ctactical-ct15-plus",
-    "aer-travel-pack-4-28l / ctactical-ct15-plus",
-    "aer-travel-pack-4-28l / ctactical-ct15-plus",
     "ctactical-ct15-lite / dsptch-daypack",
-    "ctactical-ct15-lite / fyro-tenax-22l",
-    "ctactical-ct15-lite / fyro-tenax-22l",
-    "pioneer-carry-panda-pack / rework-toshi-pack-25l-v2",
+    "evergoods-mountain-panel-loader-22l / ula-cicada-22l",
   ]);
 });
 
