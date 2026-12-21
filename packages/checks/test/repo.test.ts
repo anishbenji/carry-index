@@ -2,15 +2,14 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import type { RouteBudgets } from "../../deploy/src/route-budgets.ts";
-import { parseRouteBudgets, ROUTE_BUDGETS_FILE } from "../../deploy/src/route-budgets.ts";
 import { listFiles } from "../src/files.ts";
 import { scanImports } from "../src/imports.ts";
 import { publicDirs, TYPE_ONLY_MODULES, TYPE_ONLY_PATHS } from "../src/policy.ts";
-import { matchRouteTypes } from "../src/route-budgets.ts";
+import { adr0017Problems, loadRouteBudgets, matchRouteTypes } from "../src/route-budgets.ts";
 import { evaluateWall, repoFiles } from "../src/wall.ts";
-import { contentPages, sourcePages } from "./helpers.ts";
+import { builtPageFiles, contentPages, makeTree, sourcePages } from "./helpers.ts";
 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url).href);
 
@@ -44,44 +43,74 @@ describe("Vite dev servers", () => {
 });
 
 describe("size budgets", () => {
-  const LISTING_BUDGET = 40_000;
-  const BAG_BUDGET = 16_000;
-  const CONTENT_BUDGET = 14_000;
+  // Reading the build's page list runs the catalogue export, slower than one test's default timeout.
+  beforeAll(() => {
+    builtPageFiles(ROOT);
+  }, 60_000);
 
-  function builtPages(root: string = ROOT): { path: string; budget: number }[] {
-    return sourcePages(root).map((path) => ({
-      path,
-      budget:
-        path === "backpacks/uhmwpe.html" ? LISTING_BUDGET : path.startsWith("bags/") ? BAG_BUDGET : CONTENT_BUDGET,
-    }));
+  interface PageBudget {
+    path: string;
+    type: string;
+    budget: number;
   }
 
-  function budgetGaps(budgets: RouteBudgets, pages: { path: string; budget: number }[]): string[] {
-    const { types, problems } = matchRouteTypes(
-      pages.map((page) => page.path),
-      budgets,
-    );
+  /** Each page's HTML budget, from the one route type it matches in the owner-approved budgets (ADR-0017). */
+  function pageBudgets(budgets: RouteBudgets, files: readonly string[]): { pages: PageBudget[]; problems: string[] } {
+    const { types, problems } = matchRouteTypes(files, budgets);
+    const pages = files.flatMap((path): PageBudget[] => {
+      const type = types.get(path);
+      const row = type === undefined ? undefined : budgets.routeTypes[type];
+      return type === undefined || row === undefined ? [] : [{ path, type, budget: row.html }];
+    });
+    return { pages, problems };
+  }
+
+  const LISTING_CEILING = 40_000;
+  const BAG_CEILING = 16_000;
+  const CONTENT_CEILING = 14_000;
+
+  /**
+   * The pages whose matched route type allows more than the ceiling held here by path. Kept apart from the budgets
+   * file on purpose: moving a page's pattern to a larger route type changes no figure, so only this catches it.
+   */
+  function ceilingGaps(budgets: RouteBudgets, files: readonly string[]): string[] {
+    const { pages, problems } = pageBudgets(budgets, files);
     return [
       ...problems,
-      ...pages.flatMap((page) => {
-        const type = types.get(page.path);
-        const html = type === undefined ? undefined : budgets.routeTypes[type]?.html;
-        return html !== undefined && html > page.budget ? [`${page.path}: ${type} allows ${html} B`] : [];
+      ...pages.flatMap(({ path, type, budget }) => {
+        const ceiling =
+          path === "backpacks/uhmwpe.html" ? LISTING_CEILING : path.startsWith("bags/") ? BAG_CEILING : CONTENT_CEILING;
+        return budget > ceiling ? [`${path}: ${type} allows ${budget} B`] : [];
       }),
     ];
   }
 
-  const parsed = parseRouteBudgets(readFileSync(join(ROOT, ROUTE_BUDGETS_FILE), "utf8"));
-  if (!parsed.ok) throw new Error(parsed.problems.join("\n"));
-  const { budgets } = parsed;
+  const loaded = loadRouteBudgets(ROOT);
+  if (!loaded.ok) throw new Error(loaded.problems.join("\n"));
+  const { budgets } = loaded;
+  const htmlOf = (type: string): number | undefined => budgets.routeTypes[type]?.html;
 
-  it("hold every built page to its N2 HTML budget through exactly one route type", () => {
-    const pages = builtPages();
+  it("hold every built page to the HTML budget of exactly one route type", () => {
+    const files = builtPageFiles(ROOT);
+    const { pages, problems } = pageBudgets(budgets, files);
+    expect(problems).toEqual([]);
+    expect(pages.map((p) => p.path)).toEqual(files);
     expect(pages.filter((p) => p.path.startsWith("bags/")).length).toBeGreaterThan(0);
     const content = contentPages(ROOT);
     expect(content.length).toBeGreaterThan(4);
     expect(content).toEqual(expect.arrayContaining(["fabrics.html", "glossary.html", "about.html", "sources.html"]));
-    expect(budgetGaps(budgets, pages)).toEqual([]);
+    expect(pages).toEqual(
+      expect.arrayContaining([
+        { path: "index.html", type: "home", budget: htmlOf("home") },
+        { path: "bags.html", type: "directory", budget: htmlOf("directory") },
+        { path: "backpacks.html", type: "backpacks", budget: htmlOf("backpacks") },
+        { path: "backpacks/compare.html", type: "backpack-comparison", budget: htmlOf("backpack-comparison") },
+      ]),
+    );
+  });
+
+  it("hold the listing, bag, content and 404 pages under ceilings kept apart from the budgets file", () => {
+    expect(ceilingGaps(budgets, sourcePages(ROOT))).toEqual([]);
   });
 
   it("finds the bag routes as the build does, whatever the YAML spelling of a model id (G3)", () => {
@@ -111,31 +140,90 @@ describe("size budgets", () => {
         mkdirSync(join(root, file, ".."), { recursive: true });
         writeFileSync(join(root, file), text);
       }
-      expect(builtPages(root).map((p) => p.path)).toEqual([
-        "backpacks/uhmwpe.html",
-        "bags/example-pack-30l.html",
-        "404.html",
-      ]);
+      expect(sourcePages(root)).toEqual(["backpacks/uhmwpe.html", "bags/example-pack-30l.html", "404.html"]);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
   });
 
-  it("finds a page with no route type and a route type over its N2 budget (the check above is not vacuous)", () => {
-    const bagPage = { path: "bags/x.html", budget: BAG_BUDGET };
-    const itemPage = { path: "gear/x.html", budget: CONTENT_BUDGET };
-    expect(budgetGaps(budgets, [bagPage, itemPage])).toEqual([]);
-    expect(budgetGaps(budgets, [{ path: "press/x.html", budget: CONTENT_BUDGET }])).toEqual([
-      "route size: press/x.html: a built page that matches no route type",
-    ]);
+  it("finds a page with no route type or several, gives a page its route type's budget, and refuses a route type over ADR-0017 (the check above is not vacuous)", () => {
+    expect(pageBudgets(budgets, ["bags/x.html"])).toEqual({
+      pages: [{ path: "bags/x.html", type: "bag", budget: htmlOf("bag") }],
+      problems: [],
+    });
+    expect(pageBudgets(budgets, ["gear/x.html"])).toEqual({
+      pages: [{ path: "gear/x.html", type: "item", budget: htmlOf("item") }],
+      problems: [],
+    });
+    expect(ceilingGaps(budgets, ["bags/x.html", "gear/x.html"])).toEqual([]);
+    expect(pageBudgets(budgets, ["press/x.html"])).toEqual({
+      pages: [],
+      problems: ["route size: press/x.html: a built page that matches no route type"],
+    });
     const bag = budgets.routeTypes.bag;
     if (bag === undefined) throw new Error("no bag route type");
+    const twice = { ...budgets, routeTypes: { ...budgets.routeTypes, "bag-copy": bag } };
+    expect(pageBudgets(twice, ["bags/x.html"]).problems).toEqual([
+      "route size: bags/x.html: a built page that matches several route types (bag, bag-copy)",
+    ]);
+    expect(adr0017Problems(budgets)).toEqual([]);
     const looseBag = { ...budgets, routeTypes: { ...budgets.routeTypes, bag: { ...bag, html: 16_001 } } };
-    expect(budgetGaps(looseBag, [bagPage])).toEqual(["bags/x.html: bag allows 16001 B"]);
+    expect(adr0017Problems(looseBag)).toEqual(["bag: html is 16001, ADR-0017 sets 16000"]);
+    expect(ceilingGaps(looseBag, ["bags/x.html"])).toEqual(["bags/x.html: bag allows 16001 B"]);
     const item = budgets.routeTypes.item;
     if (item === undefined) throw new Error("no item route type");
     const looseItem = { ...budgets, routeTypes: { ...budgets.routeTypes, item: { ...item, html: 15_000 } } };
-    expect(budgetGaps(looseItem, [itemPage])).toEqual(["gear/x.html: item allows 15000 B"]);
+    expect(adr0017Problems(looseItem)).toEqual(["item: html is 15000, ADR-0017 allows 14000"]);
+    expect(ceilingGaps(looseItem, ["gear/x.html"])).toEqual(["gear/x.html: item allows 15000 B"]);
+  });
+
+  it("refuses a page moved to a route type with a larger budget", () => {
+    const { site, listing } = budgets.routeTypes;
+    if (site === undefined || listing === undefined) throw new Error("no site or listing route type");
+    const moved: RouteBudgets = {
+      ...budgets,
+      routeTypes: {
+        ...budgets.routeTypes,
+        site: { ...site, pages: site.pages.filter((page) => page !== "404.html") },
+        listing: { ...listing, pages: [...listing.pages, "404.html"] },
+      },
+    };
+    expect(pageBudgets(moved, ["404.html"]).problems).toEqual([]);
+    expect(adr0017Problems(moved)).toEqual([]);
+    expect(ceilingGaps(moved, ["404.html"])).toEqual(["404.html: listing allows 39999 B"]);
+  });
+});
+
+describe("the build's page list", () => {
+  const SCRIPT = "apps/web/build/page-files.ts";
+
+  function failure(script: string | undefined, timeout?: number): string {
+    const { root, cleanup } = makeTree(script === undefined ? {} : { [SCRIPT]: script });
+    if (script === undefined) cleanup();
+    try {
+      builtPageFiles(root, timeout);
+      return "no error";
+    } catch (error) {
+      return error instanceof Error ? error.message : String(error);
+    } finally {
+      cleanup();
+    }
+  }
+
+  it("reports the exit status and stderr of a script that fails", () => {
+    const message = failure('console.error("no catalogue"); process.exit(3);\n');
+    expect(message).toContain("status 3");
+    expect(message).toContain("no catalogue");
+  });
+
+  it("stops a script that stalls, and names the timeout and the signal", () => {
+    const message = failure("setInterval(() => {}, 1_000);\nsetTimeout(() => process.exit(0), 4_000);\n", 500);
+    expect(message).toContain("ETIMEDOUT");
+    expect(message).toContain("signal SIGKILL");
+  });
+
+  it("reports the error of a script that could not start", () => {
+    expect(failure(undefined)).toContain("ENOENT");
   });
 });
 

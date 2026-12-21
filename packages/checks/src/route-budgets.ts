@@ -50,6 +50,48 @@ export function loadRouteBudgets(
   return parseRouteBudgets(readFileSync(path, "utf8"));
 }
 
+const LISTING_TYPES = new Set(["listing", "backpacks", "backpack-comparison", "directory", "collection"]);
+
+/**
+ * Where `budgets` go past ADR-0017 and its route-type, bag-page-limit and list-page-limit amendments, one line per
+ * breach naming the route type or file cap; empty when they stay within. Changing a figure here needs a recorded decision.
+ */
+export function adr0017Problems(budgets: RouteBudgets): string[] {
+  const problems: string[] = [];
+  const atMost = (what: string, value: number | undefined, limit: number) => {
+    if (value === undefined || value > limit)
+      problems.push(`${what} is ${value ?? "missing"}, ADR-0017 allows ${limit}`);
+  };
+  const exactly = (what: string, value: unknown, wanted: unknown) => {
+    if (value !== wanted) problems.push(`${what} is ${String(value)}, ADR-0017 sets ${String(wanted)}`);
+  };
+  const { routeTypes, files } = budgets;
+  if (routeTypes.bag === undefined) problems.push("bag: no route type, ADR-0017 sets one");
+  for (const [name, row] of Object.entries(routeTypes)) {
+    if (LISTING_TYPES.has(name)) {
+      exactly(`${name}: html`, row.html, 39_999);
+      exactly(`${name}: failAt`, row.failAt, 1);
+      atMost(`${name}: fold html`, row.fold?.html, 14_000);
+      atMost(`${name}: javascript limit`, row.javascript.limit, 15_000);
+      if (row.forecast === undefined) problems.push(`${name}: forecast is missing, ADR-0017 sets one`);
+    } else if (name === "bag") {
+      exactly(`${name}: html`, row.html, 16_000);
+      atMost(`${name}: failAt`, row.failAt, 1);
+      atMost(`${name}: javascript limit`, row.javascript.limit, 8_000);
+      exactly(`${name}: javascript counts`, row.javascript.counts, "widget-code-included");
+    } else {
+      atMost(`${name}: html`, row.html, 14_000);
+      atMost(`${name}: failAt`, row.failAt, 1);
+      atMost(`${name}: javascript limit`, row.javascript.limit, 8_000);
+      exactly(`${name}: javascript counts`, row.javascript.counts, "widget-code-included");
+    }
+  }
+  const cap = (pattern: string) => files.find((row) => row.files.includes(pattern))?.limit;
+  atMost("fabrics/figures/*.svg: cap", cap("fabrics/figures/*.svg"), 2_400);
+  atMost("drawings/**/*.svg: cap", cap("drawings/**/*.svg"), 74_500);
+  return problems;
+}
+
 const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
 const matchesAny = (file: string, patterns: readonly string[]): boolean =>
