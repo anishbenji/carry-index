@@ -54,6 +54,8 @@ export const METRIC_RATES = [65, 60, 55, 50, 45, 40, 35, 30, 25, 20, 15] as cons
 export const IMPERIAL_RATES = [7, 8, 9, 10, 11, 12, 15, 20, 30] as const;
 /** The slot of `IMPERIAL_RATES[0]`: the 60 g/L line's. */
 export const IMPERIAL_FROM_SLOT = 1;
+/** Compact charts' grams per litre, densest first: every 10 up to 100 g/L, every 20 above it. */
+const COMPACT_RATES = [140, 120, 100, 90, 80, 70] as const;
 const X_STEP = 5;
 export const GRAMS_PER_POUND = 453.59237;
 const LB_STEP = 0.5;
@@ -62,11 +64,11 @@ const Y_STEP = 200;
 /**
  * A unit's lines: its listed round values, and the next round value past each end. Past the list, a chart draws one
  * more line at a time until a line sits beyond its densest mark and one beyond its lightest, so a heavier or lighter
- * bag gets its line without a list to edit. Metric continues in the list's own step. Imperial goes one litre per pound
- * denser at a time, and lighter to the next multiple of ten litres per pound at least 3 g/L lighter.
+ * bag gets its line without a list to edit. Metric continues in the list's step at that end. Imperial goes one litre
+ * per pound denser at a time, and lighter to the next multiple of ten litres per pound at least 3 g/L lighter.
  *
  * At most `MAX_ADDED` lines are added past each end, and imperial stops at 1 L/lb (454 g/L). A mark past those
- * (eight steps past 65 g/L is 105 g/L on a backpack chart, 210 g/L on a compact one) gets no line beyond it: the
+ * (eight steps past 65 g/L is 105 g/L on a backpack chart, 300 g/L on a compact one) gets no line beyond it: the
  * schema refuses zero or negative weights and volumes but not a bag far denser than any made.
  */
 const MAX_ADDED = 8;
@@ -78,10 +80,10 @@ interface Ladder {
   lighter: (rate: number) => number | null;
 }
 
-const metricLadder = (rates: readonly number[], step: number): Ladder => ({
+const metricLadder = (rates: readonly number[], step: number, denserStep = step): Ladder => ({
   rates,
   gramsPerLitre: (rate) => rate,
-  denser: (rate) => rate + step,
+  denser: (rate) => rate + denserStep,
   lighter: (rate) => (rate > step ? rate - step : null),
 });
 
@@ -232,7 +234,7 @@ export function chartGeometry(
   const densities = points.map((p) => p.y / p.x).filter((d) => Number.isFinite(d) && d > 0);
   const [densest, lightest] = [Math.max(...densities), Math.min(...densities)];
   const metric = ladderFor(
-    metricLadder(compact ? [130, 120, 110, 100, 90, 80, 70] : METRIC_RATES, compact ? 10 : 5),
+    compact ? metricLadder(COMPACT_RATES, 10, 20) : metricLadder(METRIC_RATES, 5),
     densest,
     lightest,
   );
@@ -645,6 +647,17 @@ export const dotBox = (x: number, y: number, r: number): Box => ({
 export const hit = (a: Box, b: Box): boolean =>
   a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
+/**
+ * Whether a name reads as no dot's: its box is more than 16 units from the dot's centre, with no leader running from
+ * within 8 units of that centre to within 8 units of the box. The placer and the static site's label check share it.
+ */
+export function detached(dot: { x: number; y: number }, box: Box, leader: Segment | null): boolean {
+  const fromBox = (x: number, y: number) =>
+    Math.hypot(Math.max(box.x - x, x - box.x - box.w, 0), Math.max(box.y - y, y - box.y - box.h, 0));
+  if (fromBox(dot.x, dot.y) <= 16) return false;
+  return !leader || Math.hypot(leader.x1 - dot.x, leader.y1 - dot.y) > 8 || fromBox(leader.x2, leader.y2) > 8;
+}
+
 type Spot = Pick<RayLine, "lx" | "ly" | "anchor">;
 
 /**
@@ -763,7 +776,8 @@ function placeAll(
   apart: boolean,
 ) {
   const { width, left, right, top, bottom } = CHART_SIZE;
-  const captions = slots.flatMap((s) => [s.metric, s.imperial].flatMap((r) => (r?.captioned ? [captionBox(r)] : [])));
+  // A caption left off keeps its place clear too, so one rule covers every line, as the label checks expect.
+  const captions = slots.flatMap((s) => [s.metric, s.imperial].flatMap((r) => (r ? [captionBox(r)] : [])));
   const dotBoxes = dots.map(({ x, y, r }) => dotBox(x, y, r));
   const occupied = [
     ...captions,
@@ -861,6 +875,8 @@ function placeAll(
             if (boxes.some((b) => segmentHits(leader, b)) || leaders.some((line) => leadersTouch(line, leader)))
               continue;
           }
+          // Moving the start off a blocked dot can take it too far out to read as this dot's line.
+          if (detached(dot, box, leader)) continue;
           boxes.push(box);
           named.push({ dot, box });
           if (leader) leaders.push(leader);

@@ -40,7 +40,7 @@ export function updateComparisonMarks(table: HTMLTableElement): void {
         const values = price
           ? [price[0]]
           : (figure.dataset.markValues ? figure.dataset.markValues.split(",") : metricNums(figure)).map(Number);
-        const marks = extrema.mixed && price?.[1] ? [] : marksFor(values, ranges[i]);
+        const marks = marksFor(values, ranges[i]);
         const primary = primaryMark(marks);
         figure.className = primary ? `figure ${primary}` : "figure";
         for (const node of figure.querySelectorAll(".mk, .vh")) node.remove();

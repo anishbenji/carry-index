@@ -482,7 +482,7 @@ export interface BagSummary {
   poundValues: readonly BagEndpoint<number>[];
   capacity: BagRange;
   gramsPerLitre: BagRange;
-  prices: readonly { currency: string; range: BagRange; values: readonly BagEndpoint<number>[] }[];
+  prices: readonly { currency: string; range: BagRange }[];
   priced: number;
   fabrics: readonly BagEndpoint<string>[];
   laptops: readonly BagEndpoint<number | null>[];

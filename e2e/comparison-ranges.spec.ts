@@ -55,7 +55,7 @@ test("at 320 px, endpoint annotations and mixed currencies follow the figures in
   const rate = row.locator("td").nth(3);
   const price = row.locator("td").nth(4);
   const verifyUnchanged = async () => {
-    await expect(price.locator(".figure")).toHaveText(["○$250 (weakest)", "CHF 220 (about $280) unverified"]);
+    await expect(price.locator(".figure")).toHaveText(["$250", "○$280 unverified (weakest)"]);
     await expect(price.locator(".priced")).toHaveText("2 of 3 priced");
     await expect(row.locator("td").nth(1)).toHaveText("30 L");
     await expect(row.locator("td").nth(7)).toHaveText("15.5″ / 16″");

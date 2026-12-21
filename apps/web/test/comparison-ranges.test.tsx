@@ -69,7 +69,7 @@ it("keeps flags with the displayed endpoint, including when a metric mark belong
   });
 });
 
-it("counts a repeated USD price once in the comparison key before and after filtering", () => {
+it("names Price in the comparison key when a dollar estimate differs from the one USD price, before and after filtering", () => {
   const usd = { amount: 250, currency: "USD" };
   const inr = { amount: 5999, currency: "INR", rate: { perUsd: 92.33, date: "2026-12-11" } };
   listing(
@@ -80,7 +80,7 @@ it("counts a repeated USD price once in the comparison key before and after filt
     (doc) => {
       const check = () =>
         expect(text(doc.querySelector("#table > p.lede"))).toBe(
-          "In the Weight and g/LL/lb columns, ● marks the best figure and ○ the weakest.",
+          "In the Weight, g/LL/lb and Price columns, ● marks the best figure and ○ the weakest.",
         );
       check();
       initListing(doc);
@@ -90,7 +90,7 @@ it("counts a repeated USD price once in the comparison key before and after filt
   );
 });
 
-it("keeps mixed-list sort keys while marks follow the visible currencies", () => {
+it("shows and marks dollar figures for every currency while mixed-list sort keys stay the same", () => {
   const rate = { perUsd: 92.33, date: "2026-12-11" };
   const bags = [
     { amount: 170, currency: "USD" },
@@ -100,13 +100,7 @@ it("keeps mixed-list sort keys while marks follow the visible currencies", () =>
   ].map((listPrice, i) => ({ ...base, slug: `bag-${i}`, builds: [{ ...build, listPrice }] }));
   listing(bags, (doc) => {
     const cells = () => [...doc.querySelectorAll("#table tbody tr:not([hidden]) .price-cell")];
-    const check = () =>
-      expect(cells().map(text)).toEqual([
-        "●$170 (best)",
-        "○$300 (weakest)",
-        "₹15,990 (about $170)",
-        "₹5,999 (about $60)",
-      ]);
+    const check = () => expect(cells().map(text)).toEqual(["$170", "○$300 (weakest)", "$170", "●$60 (best)"]);
     check();
     initListing(doc);
     const filter = (hidden: boolean) => {
@@ -117,14 +111,30 @@ it("keeps mixed-list sort keys while marks follow the visible currencies", () =>
       doc.querySelector("#table table")?.dispatchEvent(new Event("comparison-filter", { bubbles: true }));
     };
     filter(true);
-    expect(cells().map(text)).toEqual(["○₹15,990 (about $170) (weakest)", "●₹5,999 (about $60) (best)"]);
+    expect(cells().map(text)).toEqual(["○$170 (weakest)", "●$60 (best)"]);
     expect(cells().map((cell) => cell.getAttribute("data-sort-value"))).toEqual(["170", "60"]);
     filter(false);
     check();
   });
 });
 
-it("prints equal ends once, lists currencies separately and shows every different opening and laptop size", () => {
+it("shows dollars in a list priced in one other currency, and keeps its sort keys in the maker's currency", () => {
+  const rate = { perUsd: 92.33, date: "2026-12-11" };
+  const bags = [15990, 5999].map((amount, i) => ({
+    ...base,
+    slug: `bag-${i}`,
+    builds: [{ ...build, listPrice: { amount, currency: "INR", rate } }],
+  }));
+  listing(bags, (doc) => {
+    const cells = [...doc.querySelectorAll("#table .price-cell")];
+    expect(cells.map(text)).toEqual(["○$170 (weakest)", "●$60 (best)"]);
+    expect(cells.map((cell) => cell.getAttribute("data-sort-value"))).toEqual(["15990", "5999"]);
+    expect([...doc.querySelectorAll(".hero-facts .chip")].slice(2).map(text)).toEqual(["$60 – $170"]);
+    expect(text(doc.querySelector(".card .price"))).toBe("₹15,990 (about $170)");
+  });
+});
+
+it("prints equal ends once, gives one dollar range across currencies and shows every different opening and laptop size", () => {
   const a = version("a", 810, 1.8, {
     gramsPerLitre: 86.5,
     listPrice: { amount: 222, currency: "USD" },
@@ -162,10 +172,10 @@ it("prints equal ends once, lists currencies separately and shows every differen
     expect(row?.children[4]?.querySelectorAll(".u-i .figure")).toHaveLength(1);
     expect(text(row?.children[4]?.querySelector(".u-i"))).toBe("○●5.2 L/lb (weakest) (best)");
     expect(row?.children[4]?.querySelector(".u-i .figure.best .mk.worst")?.textContent).toBe("○");
-    expect(text(row?.children[5])).toBe("$222 / CHF 220 (about $280) / CHF 224 (about $280)");
+    expect(text(row?.children[5])).toBe("●$222 (best) – ○$280 (weakest)");
     expect(doc.querySelector('th[data-sort-key="price"]')).not.toBeNull();
     expect(text(doc.querySelector("#table > p.lede"))).toBe(
-      "In the Weight and g/LL/lb columns, ● marks the best figure and ○ the weakest.",
+      "In the Weight, g/LL/lb and Price columns, ● marks the best figure and ○ the weakest.",
     );
     expect(text(row?.children[8])).toBe("15.5″ / 16″ unverified");
     expect(text(row?.children[9])).toBe("Clamshell / Roll top unverified");
