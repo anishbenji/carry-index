@@ -971,6 +971,34 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
     },
   );
 
+  it("pairs open drawings with their labels in record order and requires consecutive files", async () => {
+    const { repo, done } = await fullRepo();
+    try {
+      const { writeFileSync } = await import("node:fs");
+      const [model] = approvals(repo);
+      if (!model) throw new Error("missing fixture");
+      const open = (file: string, label: string) => ({ view: "open" as const, file, label });
+      const first = open(drawingFile(code, "open"), "Main compartment");
+      const second = open(drawingFile(code, "open-2"), "Front pockets");
+      const third = open(drawingFile(code, "open-3"), "Card slots");
+      const rows = [second, first, third];
+      for (const { file } of rows) writeFileSync(repo + file, SVG);
+      const load = (extras: typeof rows) =>
+        loadDrawings(repo, [{ slug, drawings: [...model.drawings, ...extras] }], {}, {}, SYNTHETIC_CENTRES);
+      const { sets, files } = load(rows);
+      expect(sets[slug]?.open?.map(({ src, label }) => [src, label])).toEqual(
+        rows.map(({ file, label }) => [servedAddress(files, file), label]),
+      );
+      expect(() => load([first, third])).toThrow(`expected ${second.file}, got ${third.file}`);
+      expect(() => load([first, open(first.file, "Pocket")])).toThrow(`expected ${second.file}, got ${first.file}`);
+      expect(() => load([...rows, open(first.file.replace("open.svg", "open-4.svg"), "Pocket")])).toThrow(
+        /up to three open/,
+      );
+    } finally {
+      done();
+    }
+  });
+
   it("assembles every mapped bag's set from its own files when the build loads them all in one call", async () => {
     const { repo, done } = await fullRepo();
     try {
