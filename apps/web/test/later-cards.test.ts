@@ -1,6 +1,14 @@
 import { resolve } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import { CARDS_IN_HTML, isBackpack, laterFiles, laterPath, MAX_ON_PAGE, readMarkup } from "../build/later-cards.ts";
+import {
+  CARDS_IN_HTML,
+  isBackpack,
+  laterCss,
+  laterFiles,
+  laterPath,
+  MAX_ON_PAGE,
+  readMarkup,
+} from "../build/later-cards.ts";
 import { assembleSite, sitePages } from "../build/site.ts";
 import { loadRenderer } from "../build/static-site.ts";
 import { backpackFallbacks } from "../src/routes.ts";
@@ -259,13 +267,20 @@ describe("the page of a large list", () => {
     const pages = sitePages({ ...CATALOGUE, models }, drawings).filter(
       ({ page }) => page.kind === "backpacks" && !page.uhmwpe,
     );
+    const listing =
+      "p{}@supports (--comparison: 1){.sticky{position:sticky}}@supports (--catalogue: 1){.chart{display:block}}";
     const files = assembleSite({
       testWithoutBagSheet: true,
       pages,
+      largeListCss: listing + laterCss(count),
+      compareCss: listing,
       headers: "/*\n  Content-Security-Policy: default-src 'none'\n",
       renderBody: render,
       css: styles,
     }).files;
+    const compare = files.get("backpacks/compare.html") ?? "";
+    expect(compare).toContain("<style>p{}.sticky{position:sticky}</style>");
+    expect(laterCss(MAX_ON_PAGE)).toContain("contain:size");
     const whole = render(fixture);
     const ids = models.map((model) => model.slug);
     expect(backpackFallbacks(count)).toEqual([...sizes.slice(1).map((_, i) => `page/${i + 2}`), "compare"]);
@@ -274,6 +289,11 @@ describe("the page of a large list", () => {
       const path = i === 0 ? "backpacks" : `backpacks/page/${i + 1}`;
       const html = files.get(`${path}.html`) ?? "";
       const root = parsed(html);
+      const css = root.querySelector("style")?.textContent;
+      expect(css).toContain(".chart{display:block}");
+      expect(css).not.toContain(".sticky");
+      expect(css).not.toContain("contain:size");
+      expect(css).toContain("[data-later-load]");
       expect([...root.querySelectorAll(".cards > .card")].map((el) => el.getAttribute("data-model"))).toEqual(
         ids.slice(start, start + size),
       );

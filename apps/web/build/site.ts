@@ -582,6 +582,7 @@ export function assembleSite(options: {
   listingCss?: string;
   /** The separate sheet for /backpacks and any UHMWPE list with later cards. */
   largeListCss?: string;
+  compareCss?: string;
   combinedCss?: ReadonlyMap<string, string>;
   headers: string;
   /** `/bags`'s hashed script, in a template there for the controls to insert. */
@@ -697,7 +698,12 @@ export function assembleSite(options: {
     ...new Set(options.pages.flatMap(({ page }) => (page.kind === "bag" ? [bagPageRules(page)] : []))),
   ].sort((a, b) => b.length - a.length);
   if (options.bagCss !== undefined) whole.bag = options.bagCss + (bagExtraRules[0] ?? "");
-  if (options.listingCss !== undefined) whole.listing = options.listingCss;
+  // The full listing keeps every rule. Remove only the build markers before measuring it.
+  if (options.listingCss !== undefined)
+    whole.listing = ["catalogue", "comparison", "other-lists"].reduce(
+      (css, flag) => withoutFlagBlocks(css, flag, flag, true),
+      options.listingCss,
+    );
   const ladder = SHEETS.filter((name) => whole[name] !== undefined);
   const hasHome = options.pages.some(({ page }) => page.kind === "home");
   const withoutPageActions = (css: string) => withoutFlagBlocks(css, "page-actions", "page actions");
@@ -720,19 +726,59 @@ export function assembleSite(options: {
       ...flags,
     ]);
   const homeCss = ofPage(options.homeCss ?? options.css);
+  // A large UHMWPE list still shares the sheet and may need an inline table.
+  const numbered = options.pages.find(
+    ({ file, page }) => file === BACKPACKS_FILE && page.kind === "backpacks" && page.models.length > MAX_ON_PAGE,
+  );
+  const numberedOnly =
+    numbered &&
+    options.largeListCss !== undefined &&
+    !options.pages.some(({ page }) => page.kind === "backpacks" && page.uhmwpe && page.models.length > CARDS_IN_HTML);
+  // Before pagination the renderer includes every card, including those later built from data.
+  const wholeList = numberedOnly ? options.renderBody(numbered.page) : undefined;
+  const listingSheet = (source: string, mode: "full" | "numbered" | "compare") => {
+    const classes = mode === "numbered" && wholeList ? classesUsed(wholeList) : undefined;
+    const features = cardFlags().map(
+      ([flag, keep]) => [flag, classes && flag !== "multi-build" ? classes.has(flag) : keep] as const,
+    );
+    // These selectors share declarations with the cards. Keep the remaining selectors in their original order.
+    if (classes) {
+      source = source
+        .replace(/:where\(\[data-group\]\) h2\.display,\s*/g, "")
+        .replace(/,\s*tbody tr\[hidden\](?=\s*\{)/g, "")
+        .replace(/,\s*\.table-scroll(?=\s*\{)/g, "")
+        .replace(":is(.table-scroll,", ":is(")
+        .replace(/,\s*\.(vsw|media\s*>\s*figure|unv|cv)(?=\s*[,{}])/g, (selector, name: string) =>
+          classes.has(name.split(/\s*>/)[0] ?? "") ? selector : "",
+        );
+    }
+    return ofPage(
+      source,
+      true,
+      undefined,
+      [
+        ["dir", false],
+        ["catalogue", mode !== "compare"],
+        ["comparison", mode !== "numbered"],
+        ["other-lists", mode === "full"],
+      ],
+      features,
+    );
+  };
+  const compareCss = options.compareCss === undefined ? undefined : listingSheet(options.compareCss, "compare");
   // Like the home page's, a sheet of one page, measured as that page gets it.
   const largeListCss =
     options.largeListCss === undefined
       ? undefined
-      : ofPage(options.largeListCss, true, { wide: false, solo: false }, [["dir", false]]);
+      : listingSheet(options.largeListCss, numberedOnly ? "numbered" : "full");
   const combined = new Map<string, string>();
-  for (const [file, css] of options.combinedCss ?? [])
-    combined.set(file, ofPage(css, true, { wide: false, solo: false }, [["dir", false]]));
+  for (const [file, css] of options.combinedCss ?? []) combined.set(file, listingSheet(css, "full"));
   for (const sheet of [
     ...combined.values(),
     ...Object.values(whole),
     ...(hasHome ? [homeCss] : []),
     largeListCss ?? "",
+    compareCss ?? "",
   ]) {
     const cssBytes = edgeBytes(sheet);
     if (cssBytes > CSS_BUDGET_BYTES) {
@@ -876,7 +922,9 @@ export function assembleSite(options: {
             ? homeCss
             : (combined.get(spec.file) ??
               (ownSheet && largeListCss !== undefined
-                ? largeListCss
+                ? fallback === "compare"
+                  ? (compareCss ?? largeListCss)
+                  : largeListCss
                 : sheet === "bag" && spec.page.kind === "bag"
                   ? bagSheetOf(spec.page)
                   : sheet !== "shared"
@@ -906,7 +954,9 @@ export function assembleSite(options: {
         : spec.page.kind === "bags"
           ? { ...spec.page, typePages }
           : spec.page;
-    let body = ((page.kind === "bag" && bagBodies.get(page)) || options.renderBody(page)) + late;
+    let body =
+      ((spec === numbered && wholeList) || (page.kind === "bag" && bagBodies.get(page)) || options.renderBody(page)) +
+      late;
     let { html, css } = documentOf(body);
     if (spec.page.kind === "backpacks") {
       const offset = (pageNumber(spec.page.fallback) - 1) * CARDS_IN_HTML;
@@ -941,7 +991,7 @@ export function assembleSite(options: {
       body = options.renderBody({ ...page, brief: true }) + late;
       ({ html, css } = documentOf(body));
     }
-    if (sheet === "shared") actualStyles.add(sha256(css));
+    if (sheet === "shared" || (fallback === "compare" && compareCss !== undefined)) actualStyles.add(sha256(css));
     files.set(spec.file, html);
     const hashes = inlineHashes(html);
     for (const [kind, list, allowed] of [
