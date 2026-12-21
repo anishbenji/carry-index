@@ -10,6 +10,7 @@ import {
   chartName,
   chartPoints,
   chartSlotCss,
+  detached,
   dotBox,
   GRAMS_PER_POUND,
   hit,
@@ -846,6 +847,27 @@ describe("chartName", () => {
 
   it("keeps the model's own name for a slug that matches an inherited object property", () => {
     expect(chartName({ slug: "constructor", name: "Pack 1" })).toBe("Pack 1");
+  });
+});
+
+describe("detached", () => {
+  const box = { x: 100, y: 100, w: 80, h: 21 };
+  const near = { x: 84, y: 110 };
+  const far = { x: 70, y: 110 };
+  const line = (x1: number, x2: number) => ({ x1, y1: 110, x2, y2: 110 });
+
+  it("accepts a name up to 16 units from its dot, whatever its leader", () => {
+    expect(detached(near, box, null)).toBe(false);
+    expect(detached(near, box, line(96, 98))).toBe(false);
+    expect(detached({ x: 83.9, y: 110 }, box, null)).toBe(true);
+    // The distance is to the nearest corner, not to each side: 12 across and 12 up is 17 away.
+    expect(detached({ x: 88, y: 88 }, box, null)).toBe(true);
+  });
+
+  it("needs a farther name's leader to start within 8 units of the dot and end within 8 of the box", () => {
+    expect(detached(far, box, line(78, 92))).toBe(false);
+    expect(detached(far, box, line(78.1, 92))).toBe(true);
+    expect(detached(far, box, line(78, 91.9))).toBe(true);
   });
 });
 

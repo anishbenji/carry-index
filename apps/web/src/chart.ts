@@ -466,11 +466,8 @@ function markPositions(marks: readonly Mark[], [low, high]: readonly [number, nu
   return xs;
 }
 
-/**
- * A leader's usual length, and the clear space it keeps from the dot's outline and from the label. A name farther than
- * `far` from its dot needs a leader starting within `startWithin` of the dot's centre, or it reads as no dot's name.
- */
-const LEADER = { length: 10, fromDot: 1, toLabel: 2, maxGap: 9, far: 16, startWithin: 8 } as const;
+/** A leader's usual length, and the clear space it keeps from the dot's outline and from the label. */
+const LEADER = { length: 10, fromDot: 1, toLabel: 2, maxGap: 9 } as const;
 
 export interface Segment {
   x1: number;
@@ -541,6 +538,17 @@ export const dotBox = (x: number, y: number, r: number): Box => ({
 
 export const hit = (a: Box, b: Box): boolean =>
   a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+/**
+ * Whether a name reads as no dot's: its box is more than 16 units from the dot's centre, with no leader running from
+ * within 8 units of that centre to within 8 units of the box. The placer and the static site's label check share it.
+ */
+export function detached(dot: { x: number; y: number }, box: Box, leader: Segment | null): boolean {
+  const fromBox = (x: number, y: number) =>
+    Math.hypot(Math.max(box.x - x, x - box.x - box.w, 0), Math.max(box.y - y, y - box.y - box.h, 0));
+  if (fromBox(dot.x, dot.y) <= 16) return false;
+  return !leader || Math.hypot(leader.x1 - dot.x, leader.y1 - dot.y) > 8 || fromBox(leader.x2, leader.y2) > 8;
+}
 
 /** Half the leader's 1-unit stroke (listing.css), so a name clears the painted line, not just its centre. */
 const LEADER_CLEARANCE = 0.5;
@@ -727,19 +735,11 @@ function placeAll(
               leader.y1 = round1(leader.y1 + (limit * dy) / len);
               if (blocked(leader)) continue;
             }
-            // Moving the start off a blocked dot can take it too far out to read as this dot's line.
-            const astray =
-              Math.hypot(
-                Math.max(box.x - dot.x, dot.x - box.x - w, 0),
-                Math.max(box.y - dot.y, dot.y - box.y - box.h, 0),
-              ) > LEADER.far && Math.hypot(leader.x1 - dot.x, leader.y1 - dot.y) > LEADER.startWithin;
-            if (
-              astray ||
-              boxes.some((b) => segmentHits(leader, b)) ||
-              leaders.some((line) => leadersTouch(line, leader))
-            )
+            if (boxes.some((b) => segmentHits(leader, b)) || leaders.some((line) => leadersTouch(line, leader)))
               continue;
           }
+          // Moving the start off a blocked dot can take it too far out to read as this dot's line.
+          if (detached(dot, box, leader)) continue;
           boxes.push(box);
           named.push({ dot, box });
           if (leader) leaders.push(leader);
