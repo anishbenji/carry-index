@@ -656,8 +656,9 @@ render `<FacetControls />` above the results. Opening Filter and sort builds the
 Backpack filters match `data-t` tokens on cards and versions, including either maker of a collaboration and
 the kind of pack. Buttons use `aria-pressed`. The sort includes price, grams per litre
 and fabric when fabric labels differ. Lists in one currency sort by exact price. Mixed lists sort by exact USD
-prices and the displayed dollar estimates for other currencies, even after filtering. Comparison marks use
-exact prices in the visible rows. When those rows mix currencies, only USD prices qualify. A reorder preserves focus on a moved card link. The `[data-count]`
+prices and the displayed dollar estimates for other currencies, even after filtering. A list's price range, the
+comparison table's Price column and its marks use dollars throughout, with the rounded estimate for a price in another
+currency; only a bag's card and page show the maker's own currency. A reorder preserves focus on a moved card link. The `[data-count]`
 status starts with the total and announces the filtered count and order, including lightest first by default
 on backpacks. Old `#cj-filter-maker` and `#cj-sort` links open the UHMWPE panel at the requested field.
 A link with pending shared choices leads to Apply. Without scripts, the bookmarks reach the full list.
