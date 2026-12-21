@@ -6,7 +6,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, readSync, rmSync } 
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { PublicCatalogue } from "@cj/schema";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { inputReader } from "../../../packages/deploy/src/repo-read.ts";
 import { sheetDrawings } from "../../../tools/drawings/compare-cli.ts";
 import {
@@ -47,8 +47,13 @@ import {
 
 const REPO = new URL("../../../", import.meta.url).pathname;
 
-const committedViewBox = (code: string, view: View): ViewBox =>
-  viewBoxOf(cleanDrawing(readFileSync(`${REPO}${drawingFile(code, view)}`, "utf8")));
+const viewBoxes = new Map<string, ViewBox>();
+function committedViewBox(code: string, view: View): ViewBox {
+  const file = drawingFile(code, view);
+  const box = viewBoxes.get(file) ?? viewBoxOf(cleanDrawing(readFileSync(`${REPO}${file}`, "utf8")));
+  viewBoxes.set(file, box);
+  return box;
+}
 
 function committedBox(code: string, view: View): BodyBox {
   const box = BODY_BOXES[code]?.[view];
@@ -86,6 +91,8 @@ const committedSets = () => {
   committed ??= loadDrawings(REPO, approvals(REPO)).sets;
   return committed;
 };
+// Four tests read these sets; no one of them should pay for serving every drawing inside its own time limit.
+beforeAll(() => void committedSets());
 
 const COMPACTED_TODAY = new Set([
   "cicada",
@@ -1662,8 +1669,10 @@ describe("loadDrawings: the body tables must match the drawings", () => {
   });
 
   it("stops on a listing fit for a set that is not mapped, or with sizes that are not shares", () => {
+    const mmtmOnly = approvals(REPO).filter(({ slug }) => DRAWINGS[slug] === "mmtm");
+    expect(mmtmOnly).toHaveLength(1);
     const load = (fit: Record<string, { views: number; iso: number }>) => () =>
-      loadDrawings(REPO, approvals(REPO), BODY_BOXES, SCALED_VIEWS, BODY_CENTRES, ISO_PRESENCE, fit);
+      loadDrawings(REPO, mmtmOnly, BODY_BOXES, SCALED_VIEWS, BODY_CENTRES, ISO_PRESENCE, fit);
     expect(load({ nope: { views: 0.9, iso: 1 } })).toThrow(/LISTING_FIT.*nope.*DRAWINGS/);
     expect(load({ mmtm: { views: 0.9, iso: 1 } })).not.toThrow();
     for (const bad of [

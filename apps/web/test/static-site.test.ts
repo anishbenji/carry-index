@@ -452,6 +452,38 @@ it("keeps all names when a range of weights joins a crowded row", () => {
   ]);
 });
 
+it("keeps the names of 45 made-up backpacks that the usual searches cannot place", () => {
+  const [, base] = CATALOGUE.models;
+  const build = base?.builds[0];
+  if (!base || !build) throw new Error("Missing sample bag");
+  // One bag each: litres, then each version's grams.
+  const bags = `
+    31/1500 21/850+910+950 26/1500+1560+1600 35/1550+1610+1850 24/1420 25/1080+1140+1280 21/1020 20/1020+1080+1320 21/1460+1520+1760
+    26/1500 25/1480 32/1550 20/1300+1360+1600 33/950 31/750+810+1050 31/1350 25/1280 26/1260+1320+1460
+    16/1850+1910+1950 22/1100+1160+1300 17/900+960+1100 34/850 20/1560+1620+1760 32/1550 17/950 24/1320 28/1560+1620+1760
+    24/1520 17/900 26/1380 28/1580 20/1120 26/1180 28/1280 26/1450+1510+1650 26/1200
+    23/1220+1280+1520 20/1000 26/1600 27/1200 34/1100+1160+1400 22/1650 22/1600 15/650 28/1580
+  `;
+  const kinds = ["Pack", "Daypack", "City Backpack", "Travel Backpack"];
+  checkChartLabels(
+    bags
+      .trim()
+      .split(/\s+/)
+      .map((bag, i) => {
+        const [litres, grams = ""] = bag.split("/");
+        const slug = `sample-${i}`;
+        const builds = grams.split("+").map((g) => ({
+          ...build,
+          slug: `${slug}-${g}`,
+          capacityLitres: Number(litres),
+          weightGrams: Number(g),
+          dimensionsMm: null,
+        }));
+        return { ...base, slug, name: `Sample ${kinds[i % 4]} ${i + 1}`, buildClass: "structured" as const, builds };
+      }),
+  );
+});
+
 it.each([79, 0])("keeps 48 clustered names clear and connected with a weight step of %i g", (step) => {
   const [base] = sharedSheet(realCatalogue()).backpacks;
   const build = base?.builds[0];
