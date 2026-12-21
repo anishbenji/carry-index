@@ -8,7 +8,7 @@ import { VolumeSpread, WeightSpread } from "./measures.tsx";
 import { bagPath, versionPath } from "./routes.ts";
 import { formatPounds } from "./scripts/units.ts";
 import type { Figures } from "./scripts/version-selection.ts";
-import { modelSummary, poundsOf, versionName } from "./view.ts";
+import { modelSummary, poundsOf, statusText, versionName } from "./view.ts";
 
 const ends = (range: readonly [number, number] | null | undefined) => ({
   low: range?.[0],
@@ -23,6 +23,9 @@ function Row(props: { model: PublicModel; mixed: boolean; brief: boolean }) {
   const weight = ends(keys.weight);
   const capacity = ends(keys.capacity);
   const only = s.count === 1 ? versionTokens(s.versions[0]) : undefined;
+  // The bag's line says "Limited edition" only when every version is one; otherwise each limited version says it.
+  const allLimited = s.versions.every((b) => b.limited);
+  const status = statusText(allLimited, s.versions[0]?.discontinued !== undefined);
   return (
     <li
       id={`bag-${model.slug}`}
@@ -59,7 +62,7 @@ function Row(props: { model: PublicModel; mixed: boolean; brief: boolean }) {
         {makerLine(model)} {model.name}
       </a>
       <span class="dir-facts">
-        <Show when={s.versions[0]?.discontinued}>Discontinued · </Show>
+        <Show when={status}>{status} · </Show>
         <VolumeSpread range={keys.capacity} />
         <Show when={!props.brief}>
           {" · "}
@@ -75,6 +78,7 @@ function Row(props: { model: PublicModel; mixed: boolean; brief: boolean }) {
               return (
                 <li data-version={build.slug} data-t={data.t} data-vol={data.vol}>
                   <a href={versionPath(model.slug, build.slug)}>{versionName(build)}</a>
+                  <Show when={!allLimited && build.limited}> · Limited edition</Show>
                 </li>
               );
             }}
