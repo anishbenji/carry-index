@@ -75,6 +75,18 @@ class DrawingTest(unittest.TestCase):
         validate.check_drawings({'drawings': [{'view': 'open'}, {'view': 'packed'}]}, 'sample', errors)
         self.assertEqual(errors, ['sample: only one unscaled drawing allowed'])
 
+    def test_numbered_open_drawings(self):
+        rows = [dict(view='open', label=f'Pocket {i}', file=f'sample-sketch-open{suffix}.svg')
+                for i, suffix in enumerate(['', '-2', '-3'])]
+        def problems(items):
+            errors = []
+            validate.check_drawings({'drawings': items}, 'sample', errors)
+            return errors
+        self.assertEqual(problems(rows[::-1]), [])
+        self.assertTrue(problems(rows[1:]))
+        self.assertTrue(problems(rows + [rows[0]]))
+        self.assertTrue(problems([rows[0], dict(rows[1], label=rows[0]['label'])]))
+
     def test_open_label_belongs_only_to_drawings(self):
         rows = DEFS['bagFile']['properties']['model']['properties']['drawings']
         drawings = Draft202012Validator({'$defs': DEFS, **rows})

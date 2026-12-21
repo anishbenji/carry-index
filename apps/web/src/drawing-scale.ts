@@ -47,10 +47,9 @@ export function drawingBand(
 
 export function drawingViews(set: DrawingSet | undefined): [string, Drawing][] {
   const order: Readonly<Partial<Record<string, number>>> = { front: 0, side: 1, back: 2, iso: 4 };
-  return (Object.entries(set ?? {}) as [string, Drawing | undefined][])
-    .filter(
-      (entry): entry is [string, Drawing] => entry[0] !== "packed" && entry[0] !== "open" && entry[1] !== undefined,
-    )
+  const { open, packed, ...views } = set ?? {};
+  return Object.entries(views)
+    .filter((entry): entry is [string, Drawing] => entry[1] !== undefined)
     .sort(([a], [b]) => (order[a] ?? 3) - (order[b] ?? 3));
 }
 
@@ -109,13 +108,13 @@ export const stackedViews = (model: PublicModel, groups = TYPE_GROUPS) =>
   groups.some((group) => group.drawingScale === "common" && group.types.includes(model.category));
 
 function widestPair(views: readonly [string, Drawing][], height: number, stacked = false): number {
-  const set = Object.fromEntries(views) as DrawingSet;
-  if (stacked) return Math.max(0, ...views.map(([key, view]) => listingViewBox(set, key, view, height).width));
+  const width = (key: string, view: Drawing) => viewSize(view, listingHeight(views, key, height)).width;
+  if (stacked) return Math.max(0, ...views.map(([key, view]) => width(key, view)));
   let max = 0;
   for (let i = 0; i < views.length; i += 2)
     max = Math.max(
       max,
-      views.slice(i, i + 2).reduce((sum, [key, view]) => sum + listingViewBox(set, key, view, height).width, 0) +
+      views.slice(i, i + 2).reduce((sum, [key, view]) => sum + width(key, view), 0) +
         (views.slice(i, i + 2).length === 2 && views.slice(i, i + 2).some(([key]) => key === "iso")
           ? DRAWING_ISO_GAP
           : 0),

@@ -771,8 +771,7 @@ describe("loadDrawings", () => {
     "loads the declared views of mapped bag $slug from the repository, cleaned, with their sizes",
     ({ slug, code }) => {
       const models = catalogue.models.filter((model) => model.slug === slug);
-      const extra = models[0]?.drawings.find((d) => d.view === "packed" || d.view === "open")?.view;
-      const approved = extra === "packed" || extra === "open";
+      const extras = models[0]?.drawings.filter((d) => d.view === "packed" || d.view === "open") ?? [];
       const { sets, files } = loadDrawings(REPO, models);
       expect(Object.keys(sets)).toEqual([slug]);
       const set = sets[slug];
@@ -782,8 +781,11 @@ describe("loadDrawings", () => {
       expect(set?.front.width).toBeGreaterThan(0);
       expect(set?.back?.src).toBe(address("back"));
       expect(set?.iso?.src).toBe(address("iso"));
-      expect(files.size).toBe(expectedViews(code).length + Number(approved));
-      if (approved) expect(set?.[extra]?.src).toBe(servedAddress(files, drawingFile(code, extra)));
+      expect(files.size).toBe(expectedViews(code).length + extras.length);
+      for (const [i, extra] of extras.entries()) {
+        const drawing = extra.view === "packed" ? set?.packed : set?.open?.[i];
+        expect(drawing?.src).toBe(servedAddress(files, extra.file));
+      }
       for (const [name, text] of files) {
         expect(name).toMatch(/^drawings\/[a-z0-9-]+\/sketch\/[a-z0-9-]+\.svg$/);
         expect(text.startsWith("<svg")).toBe(true);
@@ -960,7 +962,8 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
         const { sets, files, iso } = load(file);
         expect(iso).toEqual(without.iso);
         expect(drawingViews(sets[slug])).toEqual(drawingViews(without.sets[slug]));
-        expect(sets[slug]?.[view]).toEqual({ src: servedAddress(files, file), width: 10, height: 20 });
+        const expected = { src: servedAddress(files, file), width: 10, height: 20 };
+        expect(sets[slug]?.[view]).toEqual(view === "open" ? [{ ...expected, label: "Pocket" }] : expected);
         expect(files.size).toBe(5);
       } finally {
         done();

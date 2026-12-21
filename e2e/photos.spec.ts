@@ -1,9 +1,10 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { bagLayout } from "../apps/web/src/drawing-scale.ts";
 import { BODY_BOXES, BODY_CENTRES, DRAWINGS } from "../apps/web/src/drawings.ts";
 import { curlyQuotes } from "../apps/web/src/markdown.ts";
-import { approvedViews, exportedModels } from "./drawing-catalogue.ts";
+import { approvedViews, exportedDrawingSets, exportedModels } from "./drawing-catalogue.ts";
 import { drawingPaint, paintedPixel } from "./drawing-paint.ts";
 import { PHOTO_PAGE, syntheticGallery } from "./photos-fixture.ts";
 import { gotoReady, oneColumn, watch } from "./ready.ts";
@@ -260,14 +261,17 @@ for (const widths of [[320, 360, 380], [390, 430], [1280]]) {
       const noSide = BODY_CENTRES[code]?.side === null;
       const body = BODY_BOXES[code]?.back ?? BODY_BOXES[code]?.[noSide ? "front" : "side"];
       if (!body) throw Error(`${slug}: no body box`);
-      const unscaled = models
-        .find((model) => model.slug === slug)
-        ?.drawings.some((d) => d.view === "packed" || d.view === "open");
+      const model = models.find((model) => model.slug === slug);
+      if (!model) throw Error(`${slug}: no catalogue record`);
+      const scaled = approvedViews(slug).length;
+      const unscaled = model.drawings.length - scaled;
+      const { wide } = bagLayout(exportedDrawingSets()[slug], true);
+      const second = wide ? 1 : 2;
       for (const width of widths) {
         await openAtWidth(page, `/bags/${slug}`, width);
         const draw = page.locator("div.card .draw");
         // A wide bag's back stands beside its side, and its second pair is the ¾ alone (D395).
-        const wide = await draw.evaluate((el) => el.classList.contains("wide-bag"));
+        const first = oneColumn(page) ? scaled - second : scaled;
         const context = `${slug} ${width}`;
         const scales: number[] = [];
         const heights: number[] = [];
@@ -278,7 +282,7 @@ for (const widths of [[320, 360, 380], [390, 430], [1280]]) {
             await page.getByRole("checkbox", { name: wide ? /^¾ view/ : /Back & ¾ views/ }).setChecked(checked);
           const images = draw.locator(".dviews img:visible");
           await expect(page.locator("div.card :is(.draw,.unscaled-panel) img:visible"), context).toHaveCount(
-            (await images.count()) + (unscaled ? 1 : 0),
+            (checked ? second : first) + unscaled,
           );
           await images.evaluateAll((els) => Promise.all(els.map((el) => (el as HTMLImageElement).decode())));
           await checkLabelClearance(draw, `${context} ${checked}`);
@@ -439,7 +443,7 @@ test("viewer drawings ignore page alignment nudges", { tag: "@light" }, async ({
 });
 
 test("every live bag captions drawings by view without repeating its name", { tag: "@once" }, async ({ page }) => {
-  for (const [slug, code] of Object.entries(DRAWINGS)) {
+  for (const slug of Object.keys(DRAWINGS)) {
     await gotoReady(page, `/bags/${slug}`);
     const name = (await page.locator("h1").textContent())?.trim();
     if (!name) throw new Error("Missing bag name");
@@ -471,10 +475,11 @@ test("every live bag captions drawings by view without repeating its name", { ta
     await opening.click();
     await page.getByRole("dialog").waitFor();
     const captions = await page.locator(".viewer figcaption").allTextContents();
-    const expected = BODY_CENTRES[code]?.side === null ? ["Front", "Back", "¾"] : ["Front", "Side", "Back", "¾"];
+    const expected = approvedViews(slug).length === 3 ? ["Front", "Back", "¾"] : ["Front", "Side", "Back", "¾"];
     if (model?.drawings.some((d) => d.view === "packed")) expected.push("Packed");
-    const label = model?.drawings.find((d) => d.view === "open")?.label;
-    if (label) expected.push(label);
+    for (const drawing of model?.drawings ?? []) {
+      if (drawing.view === "open" && drawing.label) expected.push(drawing.label);
+    }
     expect(captions, slug).toHaveLength(expected.length + photos.length);
     const drawings = captions.slice(0, expected.length);
     expect(drawings, slug).toEqual(expected);

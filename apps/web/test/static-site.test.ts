@@ -1607,7 +1607,12 @@ describe("staticSite", () => {
       for (const { slug } of models) expect(servedBag).not.toContain(slug);
       if (model.photos?.length) photoSheets.push(servedBag);
       else {
-        const key = [model.drawings.length > 0, count, scoped].join("/");
+        const key = [
+          model.drawings.length > 0,
+          count,
+          scoped,
+          model.drawings.filter((d) => d.view === "open").length > 1,
+        ].join("/");
         if (plainSheets.has(key)) expect(servedBag, model.slug).toBe(plainSheets.get(key));
         plainSheets.set(key, servedBag);
       }
