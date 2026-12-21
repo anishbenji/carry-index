@@ -18,8 +18,8 @@ model:
       unpadded rear slip pocket offers little protection for fragile items. Pack Hacker discloses affiliate commissions.
     used_for: []
   - source: nomads-nation-alpaka-flight-sling
-    covers: 2 L ripstop version. The slim bag holds more than it looks, but small items can shift in the undivided
-      front pocket and the rear slip pocket has no closure.
+    covers: Earlier 2 L version in 200D ripstop nylon. The slim bag holds more than it looks. The front pocket lacks a
+      divider for sorting, and the rear slip pocket has no closure.
     used_for: []
 variants:
 - id: alpaka-flight-sling-2l-axoflux-400d
@@ -136,12 +136,7 @@ variants:
     load_lifters: null
     frame_sheet: null
     bottle_pockets: null
-    hidden_pocket:
-      value: true
-      basis: page
-      source: alpaka-flight-sling-2l
-      read: '2026-12-21'
-      quote: Discreet rear pocket with magnetic closure
+    hidden_pocket: null
     luggage_pass_through: null
 - id: alpaka-flight-sling-2l-vx07
   name: Flight Sling (2L)
@@ -256,12 +251,7 @@ variants:
     load_lifters: null
     frame_sheet: null
     bottle_pockets: null
-    hidden_pocket:
-      value: true
-      basis: page
-      source: alpaka-flight-sling-2l
-      read: '2026-12-21'
-      quote: Discreet rear pocket with magnetic closure
+    hidden_pocket: null
     luggage_pass_through: null
 - id: alpaka-flight-sling-2l-ultradyne
   name: Flight Sling (2L) - Ultradyne
@@ -376,12 +366,7 @@ variants:
     load_lifters: null
     frame_sheet: null
     bottle_pockets: null
-    hidden_pocket:
-      value: true
-      basis: page
-      source: alpaka-flight-sling-2l-ultradyne
-      read: '2026-12-21'
-      quote: Discreet rear pocket with magnetic closure
+    hidden_pocket: null
     luggage_pass_through: null
 - id: alpaka-flight-sling-2l-vx21
   name: Flight Sling (2L) - Spanish Teal
@@ -495,11 +480,6 @@ variants:
     load_lifters: null
     frame_sheet: null
     bottle_pockets: null
-    hidden_pocket:
-      value: true
-      basis: page
-      source: alpaka-flight-sling-2l-spanish-teal
-      read: '2026-12-21'
-      quote: Discreet rear pocket with magnetic closure
+    hidden_pocket: null
     luggage_pass_through: null
 claims: []

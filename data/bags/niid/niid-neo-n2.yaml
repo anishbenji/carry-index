@@ -124,9 +124,10 @@ variants:
       basis: page
       source: niid-neo-n2
       read: '2026-12-21'
-      quote: fitting a 750ml water bottle
+      quote: Quick-Access Side Pocket / Fits Water Bottle / Secure Zip Storage
     hidden_pocket:
       value: true
+      words: for a tracker
       basis: page
       source: niid-neo-n2
       read: '2026-12-21'

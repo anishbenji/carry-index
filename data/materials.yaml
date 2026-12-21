@@ -1336,7 +1336,7 @@ alpaka-axoflux-x-grid-210d-nylon:
 niid-neo-shield-210d:
   name: NEO Shield 210D
   maker: NIID
-  family: NEO Shield
+  family: nylon
   construction: Water-repellent 210D fabric
   uhmwpe_role: none
   uhmwpe_content:
@@ -1350,4 +1350,7 @@ niid-neo-shield-210d:
     method: Maker campaign comparison chart and colour images
     fields:
     - name_as_written
-  fibre: polyester / nylon
+    note: The Kickstarter chart says Polyester / Nylon for the bag. NIID’s N2 storefront image descriptions name nylon
+      for Dewy Moss, Diamond Grid Black and Pearly Gray. The Japanese N2 campaign names nylon for Graphite Gray
+      and polyester for Diamond Grid Black and Pearly Gray. Nylon is the catalogue family for the shared record.
+  fibre: Polyester / Nylon
