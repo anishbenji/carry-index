@@ -55,6 +55,11 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "fyro-citta-sling-3l": "fyro-citta-sling-3l",
   "aer-sling-bag-3": "aer-sling-bag-3",
   "moment-everything-sling-4l": "moment-everything-sling-4l",
+  "evergoods-civic-access-pouch-0-5l": "evergoods-civic-access-pouch-0-5l",
+  "evergoods-civic-access-pouch-1l": "evergoods-civic-access-pouch-1l",
+  "evergoods-civic-access-pouch-2l": "evergoods-civic-access-pouch-2l",
+  "alpaka-flight-pouch": "alpaka-flight-pouch",
+  "alpaka-flight-pouch-pro": "alpaka-flight-pouch-pro",
 };
 
 /** Required unless BODY_CENTRES explicitly declares side: null. */
@@ -363,6 +368,26 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     side: [46.5, 627, [0, 0, 482, 668]],
     back: [21.5, 577.5, [0, 0, 1152, 620]],
   },
+  "evergoods-civic-access-pouch-0-5l": {
+    front: [30, 2468, [0, 0, 10128.2, 2500]],
+    back: [56.5, 2377, [0, 0, 8623.6, 2500]],
+  },
+  "evergoods-civic-access-pouch-1l": {
+    front: [19.5, 2481, [0, 0, 4527.6, 2500]],
+    back: [17, 2485.5, [0, 0, 3604, 2500]],
+  },
+  "evergoods-civic-access-pouch-2l": {
+    front: [19, 2482.5, [0, 0, 4276, 2500]],
+    back: [19.5, 2483, [0, 0, 3895.1, 2500]],
+  },
+  "alpaka-flight-pouch": {
+    front: [77.5, 2422.5, [0, 0, 5411, 2500]],
+    back: [78.5, 2423, [0, 0, 5501, 2500]],
+  },
+  "alpaka-flight-pouch-pro": {
+    front: [64.5, 2434, [0, 0, 4623, 2500]],
+    back: [67.5, 2431, [0, 0, 4724, 2500]],
+  },
 };
 
 /** Where a view's width or depth line is centred: `[centre, width]`, the body's middle and the viewBox's width it was
@@ -428,6 +453,11 @@ export const BODY_CENTRES: Readonly<
   "fyro-citta-sling-3l": { front: [535, 1091], side: [135.5, 334], back: [745, 1361] },
   "aer-sling-bag-3": { front: [202, 383], side: [144.5, 426], back: [197.5, 418] },
   "moment-everything-sling-4l": { front: [654, 1438], side: [203.5, 482], back: [565, 1152] },
+  "evergoods-civic-access-pouch-0-5l": { front: [5132, 10128.2], side: null, back: [3979, 8623.6] },
+  "evergoods-civic-access-pouch-1l": { front: [2263, 4527.6], side: null, back: [1803, 3604] },
+  "evergoods-civic-access-pouch-2l": { front: [2137, 4276], side: null, back: [2157, 3895.1] },
+  "alpaka-flight-pouch": { front: [3155, 5411], side: null, back: [2328, 5501] },
+  "alpaka-flight-pouch-pro": { front: [2426, 4623], side: null, back: [2260, 4724] },
 };
 
 /**
@@ -504,6 +534,7 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   "fyro-citta-sling-3l": ["front", "back"], // 1.1 % and 9.6 %.
   "aer-sling-bag-3": ["front", "back"], // 2.0 % and 2.7 %.
   "moment-everything-sling-4l": ["front", "back"], // 7.0 % and 3.1 %.
+  "evergoods-civic-access-pouch-0-5l": ["back"], // 5.1 %.
 };
 
 /** A listing fit: the share of its band's scale its views are drawn at, and its ¾'s height over theirs. */

@@ -11,11 +11,43 @@ model:
   use:
   - edc
   build_class: structured
+  drawings:
+  - file: drawings/evergoods-civic-access-pouch-1l/sketch/evergoods-civic-access-pouch-1l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/evergoods-civic-access-pouch-1l/sketch/evergoods-civic-access-pouch-1l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/evergoods-civic-access-pouch-1l/sketch/evergoods-civic-access-pouch-1l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/evergoods-civic-access-pouch-1l/sketch/evergoods-civic-access-pouch-1l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
   reviews:
   - source: pack-hacker-civic-access-pouch-1l
     covers: Standard nylon build. The magnetic flap feels secure and the gussets make room for bulky gear. The open sides
       mean loose items need to go in a pocket before folding it shut.
     used_for: []
+  pitch:
+    text: A slim organiser that expands as you fill it.
+    basis: ours
+    decided: '2026-12-21'
+    source: evergoods-civic-access-pouch-1l
 variants:
 - id: civic-access-pouch-1l
   name: CIVIC Access Pouch 1L
@@ -294,22 +326,10 @@ variants:
     hidden_pocket: null
     luggage_pass_through: null
 features:
-- id: civic-access-pouch-1l-description
-  text: A slim organiser that expands as you fill it.
-  scope: design
-  status: draft
-  sources:
-  - evergoods-civic-access-pouch-1l
-  - evergoods-civic-access-pouch-1l-x-pac
-  - evergoods-civic-access-pouch-1l-waxed-canvas
-  applies_to:
-  - civic-access-pouch-1l
-  - civic-access-pouch-1l-x-pac
-  - civic-access-pouch-1l-waxed-canvas
 - id: civic-access-pouch-1l-layout
   text: Full-length pockets keep longer items separate from small items in the zipped mesh pockets.
   scope: design
-  status: draft
+  status: approved
   sources:
   - evergoods-civic-access-pouch-1l
   - evergoods-civic-access-pouch-1l-x-pac

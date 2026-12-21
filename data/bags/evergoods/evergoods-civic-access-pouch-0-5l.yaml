@@ -11,11 +11,43 @@ model:
   use:
   - edc
   build_class: structured
+  drawings:
+  - file: drawings/evergoods-civic-access-pouch-0-5l/sketch/evergoods-civic-access-pouch-0-5l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/evergoods-civic-access-pouch-0-5l/sketch/evergoods-civic-access-pouch-0-5l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/evergoods-civic-access-pouch-0-5l/sketch/evergoods-civic-access-pouch-0-5l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/evergoods-civic-access-pouch-0-5l/sketch/evergoods-civic-access-pouch-0-5l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
   reviews:
   - source: pack-hacker-civic-access-pouch-0-5l
     covers: Standard nylon build, tested as a maker-supplied pre-production sample. The pouch opens into a handy desk tray,
       but it cannot take wide items and has no dedicated grab handle.
     used_for: []
+  pitch:
+    text: A padded pouch that stays open as a desk tray.
+    basis: ours
+    decided: '2026-12-21'
+    source: evergoods-civic-access-pouch-0-5l
 variants:
 - id: civic-access-pouch-0-5l
   name: CIVIC Access Pouch 0.5L
@@ -215,20 +247,10 @@ variants:
     hidden_pocket: null
     luggage_pass_through: null
 features:
-- id: civic-access-pouch-0-5l-description
-  text: A padded pouch that stays open as a desk tray.
-  scope: design
-  status: draft
-  sources:
-  - evergoods-civic-access-pouch-0-5l
-  - evergoods-civic-access-pouch-0-5l-waxed-canvas
-  applies_to:
-  - civic-access-pouch-0-5l
-  - civic-access-pouch-0-5l-waxed-canvas
 - id: civic-access-pouch-0-5l-layout
   text: The side pockets fold away when empty, leaving more room in the main compartment.
   scope: design
-  status: draft
+  status: approved
   sources:
   - evergoods-civic-access-pouch-0-5l
   - evergoods-civic-access-pouch-0-5l-waxed-canvas

@@ -11,11 +11,43 @@ model:
   use:
   - edc
   build_class: structured
+  drawings:
+  - file: drawings/evergoods-civic-access-pouch-2l/sketch/evergoods-civic-access-pouch-2l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/evergoods-civic-access-pouch-2l/sketch/evergoods-civic-access-pouch-2l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/evergoods-civic-access-pouch-2l/sketch/evergoods-civic-access-pouch-2l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/evergoods-civic-access-pouch-2l/sketch/evergoods-civic-access-pouch-2l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
   reviews:
   - source: pack-hacker-civic-access-pouch-2l
     covers: Standard nylon build. It stands open on a desk and its adjustable divider makes the compartments flexible. The
       stiff shell is harder to fit into an already full bag.
     used_for: []
+  pitch:
+    text: A padded pouch with good interior organisation that converts to a desk caddy.
+    basis: ours
+    decided: '2026-12-21'
+    source: evergoods-civic-access-pouch-2l
 variants:
 - id: civic-access-pouch-2l
   name: CIVIC Access Pouch 2L
@@ -306,22 +338,10 @@ variants:
     hidden_pocket: null
     luggage_pass_through: null
 features:
-- id: civic-access-pouch-2l-description
-  text: A padded pouch with good interior organisation that converts to a desk caddy.
-  scope: design
-  status: draft
-  sources:
-  - evergoods-civic-access-pouch-2l
-  - evergoods-civic-access-pouch-2l-x-pac
-  - evergoods-civic-access-pouch-2l-waxed-canvas
-  applies_to:
-  - civic-access-pouch-2l
-  - civic-access-pouch-2l-x-pac
-  - civic-access-pouch-2l-waxed-canvas
 - id: civic-access-pouch-2l-layout
   text: You can reach your keys in the top pocket without opening the main compartment.
   scope: design
-  status: draft
+  status: approved
   sources:
   - evergoods-civic-access-pouch-2l
   - evergoods-civic-access-pouch-2l-x-pac

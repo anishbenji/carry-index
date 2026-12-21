@@ -12,12 +12,44 @@ model:
   use:
   - travel
   build_class: structured
+  drawings:
+  - file: drawings/alpaka-flight-pouch/sketch/alpaka-flight-pouch-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-flight-pouch/sketch/alpaka-flight-pouch-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-flight-pouch/sketch/alpaka-flight-pouch-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-flight-pouch/sketch/alpaka-flight-pouch-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
   reviews:
   - source: pack-hacker-alpaka-flight-pouch
     covers: Axoflux 210D ripstop nylon, tested for two weeks. The slim body is easy to stow and the Maglockz clips make straps
       easy to swap. The main compartment has little give for bulky items. The loose wrist loop cannot be tightened and can
       slip off. Pack Hacker discloses affiliate commissions.
     used_for: []
+  pitch:
+    text: A travel pouch that doubles as a day bag once you land.
+    basis: ours
+    decided: '2026-12-21'
+    source: alpaka-flight-pouch
 variants:
 - id: alpaka-flight-pouch-axoflux-210d
   name: Flight Pouch
@@ -777,24 +809,10 @@ variants:
   warranty: Lifetime warranty against manufacturing defects; repair first, else store credit or a replacement of the same
     value
 features:
-- id: alpaka-flight-pouch-description
-  text: A travel pouch that doubles as a day bag once you land.
-  scope: design
-  status: draft
-  sources:
-  - alpaka-flight-pouch
-  - alpaka-flight-pouch-ultradyne
-  applies_to:
-  - alpaka-flight-pouch-axoflux-210d
-  - alpaka-flight-pouch-epx200
-  - alpaka-flight-pouch-epx400
-  - alpaka-flight-pouch-vx42
-  - alpaka-flight-pouch-x42
-  - alpaka-flight-pouch-ultradyne
 - id: alpaka-flight-pouch-layout
   text: The flexible divider also holds cards.
   scope: design
-  status: draft
+  status: approved
   sources:
   - alpaka-flight-pouch
   - alpaka-flight-pouch-ultradyne
