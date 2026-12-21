@@ -464,30 +464,17 @@ describe("evaluateRouteBudgets: the 90% cutoff (review r2)", () => {
       return chunks.join(" ");
     };
     const htmlOver = (limit: number, wrap = (body: string) => page(`<p>${body}</p>`)) => {
-      let lo = 1;
-      let hi = Math.max(1000, Math.ceil(limit / 3));
-      const measure = (n: number) => {
-        const html = wrap(words(n));
+      // The compressed size grows almost in step with the word count, so scaling lands within 1% in a few tries; a
+      // bisection compressed some forty pages and ran close to the test's time limit on a busy machine.
+      let count = Math.ceil(limit / 4);
+      for (let tries = 0; tries < 10; tries++) {
+        const html = wrap(words(count));
         const c = compressed(html);
-        return { html, size: Math.max(c.gzip, c.brotli) };
-      };
-      let best = measure(hi);
-      while (best.size <= limit) {
-        lo = hi;
-        hi *= 2;
-        best = measure(hi);
+        const size = Math.max(c.gzip, c.brotli);
+        if (size > limit && size <= limit * 1.01) return { html, size };
+        count = Math.ceil((count * limit * 1.005) / size);
       }
-      while (lo + 32 < hi) {
-        const mid = Math.floor((lo + hi) / 2);
-        const m = measure(mid);
-        if (m.size > limit) {
-          hi = mid;
-          best = m;
-        } else {
-          lo = mid;
-        }
-      }
-      return best;
+      throw new Error(`no page just over ${limit} B found`);
     };
     const between14kAnd16k = htmlOver(14_000);
     expect(between14kAnd16k.size).toBeGreaterThan(14_000);
