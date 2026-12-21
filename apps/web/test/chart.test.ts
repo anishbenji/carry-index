@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { RayLine, Segment } from "../src/chart.ts";
 import {
   CHART_NAMES,
@@ -26,6 +26,10 @@ import {
   segmentHits,
 } from "../src/chart.ts";
 import { CATALOGUE } from "./fixtures.ts";
+
+// Placing every name on a full chart is slow work, and these tests check where names land, not how fast. On a busy
+// machine the usual 5 s limit fails them for no fault in the chart.
+vi.setConfig({ testTimeout: 20_000 });
 
 const linesOf = (g: ReturnType<typeof chartGeometry>, unit: "metric" | "imperial"): RayLine[] =>
   g.slots.flatMap((slot) => slot[unit] ?? []);
