@@ -10,6 +10,38 @@ model:
   - edc
   - travel
   build_class: packable
+  drawings:
+  - file: drawings/aer-go-pack-2/sketch/aer-go-pack-2-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-go-pack-2/sketch/aer-go-pack-2-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-go-pack-2/sketch/aer-go-pack-2-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-go-pack-2/sketch/aer-go-pack-2-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-go-pack-2/sketch/aer-go-pack-2-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
   reviews:
   - source: pack-hacker-aer-go-pack-2
     covers: The mesh straps and back panel breathe well. The top of the straps can rub the neck, and items can poke

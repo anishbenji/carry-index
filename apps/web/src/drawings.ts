@@ -73,6 +73,14 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "alpaka-flight-tote-m": "alpaka-flight-tote-m",
   "niid-neo-n1l": "niid-neo-n1l",
   "niid-neo-n2": "niid-neo-n2",
+  "alpaka-flight-satchel": "alpaka-flight-satchel",
+  "aer-day-sling-4": "aer-day-sling-4",
+  "aer-pro-sling": "aer-pro-sling",
+  "aer-city-sling-3": "aer-city-sling-3",
+  "aer-travel-sling-2": "aer-travel-sling-2",
+  "aer-street-sling": "aer-street-sling",
+  "aer-go-sling-2": "aer-go-sling-2",
+  "aer-go-pack-2": "aer-go-pack-2",
 };
 
 /** Required unless BODY_CENTRES explicitly declares side: null. */
@@ -462,6 +470,41 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     front: [135, 2368, [0, 0, 4239, 2500]],
     back: [128.5, 2359, [0, 0, 4164, 2500]],
   },
+  "alpaka-flight-satchel": {
+    front: [170, 2429.5, [0, 0, 3680, 2500]],
+    back: [214, 2445.5, [0, 0, 4054, 2500]],
+  },
+  "aer-day-sling-4": {
+    front: [179, 2405.5, [0, 0, 3861, 2500]],
+    back: [85, 2205.5, [0, 0, 5410, 2500]],
+    side: [212, 2405.5, [0, 0, 2101, 2500]],
+  },
+  "aer-pro-sling": {
+    front: [191, 2405.5, [0, 0, 3840, 2500]],
+    back: [139, 2106, [0, 0, 3387, 2500]],
+    side: [207, 2405.5, [0, 0, 2693, 2500]],
+  },
+  "aer-city-sling-3": {
+    front: [294, 2185.5, [0, 0, 6726, 2500]],
+    back: [294, 2122, [0, 0, 7155, 2500]],
+  },
+  "aer-travel-sling-2": {
+    front: [174, 2440.5, [0, 0, 3993, 2500]],
+    back: [191, 2455, [0, 0, 3685, 2500]],
+  },
+  "aer-street-sling": {
+    front: [256, 2428, [0, 0, 1904, 2500]],
+    back: [265, 2469.5, [0, 0, 1907, 2500]],
+  },
+  "aer-go-sling-2": {
+    front: [262, 2469.5, [0, 0, 4228, 2500]],
+    back: [184, 2201, [0, 0, 6168, 2500]],
+  },
+  "aer-go-pack-2": {
+    front: [94, 2469, [0, 0, 1792, 2500]],
+    back: [108, 2469.5, [0, 0, 2086, 2500]],
+    side: [95, 2469.5, [0, 0, 1534, 2500]],
+  },
 };
 
 /** Where a view's width or depth line is centred: `[centre, width]`, the body's middle and the viewBox's width it was
@@ -545,6 +588,14 @@ export const BODY_CENTRES: Readonly<
   "alpaka-flight-tote-m": { front: [878, 1755], side: null, back: [852.5, 1706] },
   "niid-neo-n1l": { front: [2548, 5021], side: null, back: [2398, 4928] },
   "niid-neo-n2": { front: [2126.5, 4239], side: null, back: [2067, 4164] },
+  "alpaka-flight-satchel": { front: [1840, 3680], side: null, back: [2082.5, 4054] },
+  "aer-day-sling-4": { front: [1890.5, 3861], side: [1422, 2101], back: [2647.5, 5410] },
+  "aer-pro-sling": { front: [2030.5, 3840], side: [750.5, 2693], back: [1577, 3387] },
+  "aer-city-sling-3": { front: [3468, 6726], side: null, back: [3448, 7155] },
+  "aer-travel-sling-2": { front: [1976.5, 3993], side: null, back: [1808, 3685] },
+  "aer-street-sling": { front: [1004.5, 1904], side: null, back: [889, 1907] },
+  "aer-go-sling-2": { front: [2153.5, 4228], side: null, back: [2960, 6168] },
+  "aer-go-pack-2": { front: [896, 1792], side: [922, 1534], back: [1036.5, 2086] },
 };
 
 /**
@@ -630,6 +681,12 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   cpl24: ["back"], // +4.83%.
   mpl22: ["front", "back"], // +3.72% and +5.33%.
   "alpaka-flight-tote-l": ["back"], // -3.2 %.
+  "alpaka-flight-satchel": ["back"], // +1.3 %.
+  "aer-day-sling-4": ["front", "back"], // -1.5 % and +3.4 %.
+  "aer-pro-sling": ["back"], // +11.8 %.
+  "aer-city-sling-3": ["back"], // +3.5 %.
+  "aer-street-sling": ["back"], // -1.5 %.
+  "aer-go-sling-2": ["back"], // +9.4 %.
 };
 
 /** A listing fit: the share of its band's scale its views are drawn at, and its ¾'s height over theirs. */

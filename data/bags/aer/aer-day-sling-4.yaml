@@ -9,6 +9,45 @@ model:
   - edc
   - travel
   build_class: structured
+  drawings:
+  - file: drawings/aer-day-sling-4/sketch/aer-day-sling-4-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-day-sling-4/sketch/aer-day-sling-4-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-day-sling-4/sketch/aer-day-sling-4-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-day-sling-4/sketch/aer-day-sling-4-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-day-sling-4/sketch/aer-day-sling-4-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-day-sling-4/sketch/aer-day-sling-4-sketch-open-2.svg
+    kind: drawing
+    view: open
+    label: Front pocket
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
   reviews:
   - source: pack-hacker-aer-day-sling-4
     covers: The wide main opening makes contents easy to see and the strap stays tidy. The structured body can feel
