@@ -1,0 +1,198 @@
+model:
+  id: alpaka-flight-tote-m
+  brand: alpaka
+  label: Flight Tote (M)
+  family: Flight
+  category: tote
+  sub_styles:
+  - work-tote
+  carry_modes:
+  - hand
+  - shoulder
+  use:
+  - edc
+  - travel
+  build_class: structured
+  drawings:
+  - file: drawings/alpaka-flight-tote-m/sketch/alpaka-flight-tote-m-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-flight-tote-m/sketch/alpaka-flight-tote-m-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-flight-tote-m/sketch/alpaka-flight-tote-m-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-flight-tote-m/sketch/alpaka-flight-tote-m-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  reviews:
+  - source: nomads-nation-alpaka-flight-tote
+    covers: Medium and Large. The Medium measured close to 14.5 L when zipped shut. The Large measured in the mid
+      to high teens and held a 16-inch MacBook Pro, 2 tech pouches and a water bottle.
+    used_for: []
+  - source: bag-and-wallet-alpaka-flight-tote
+    covers: Retailer review of Medium and Large. The woven handles are comfortable in hand and on the shoulder.
+      Small items can be hard to retrieve from the deep front pocket.
+    used_for: []
+  pitch:
+    text: A tote with a compact laptop sleeve and an internal bottle pocket.
+    basis: ours
+    decided: '2026-12-21'
+    source: alpaka-flight-tote-m
+variants:
+- id: alpaka-flight-tote-m-axoflux-400d
+  name: Flight Tote (M)
+  short_name: Axoflux 400D
+  page: alpaka-flight-tote-m
+  link:
+    url: https://alpakagear.com/products/flight-tote-m
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - alpaka-axoflux-400d-nylon
+    shell_as_written: Axoflux 400D ripstop nylon
+    lining: Axoflux X-Grid 150D ripstop polyester — Grey
+    lining_material: alpaka-axoflux-x-grid-150d-polyester
+  volume_l: 14.5
+  weight_g: 600
+  dims_cm:
+    h: 34
+    w: 46
+    d: 10
+  as_written:
+    weight: 600g (1.33lbs)
+    dims: 'Height: 34cm (13.38”); Width: 46cm (18.11”); Depth: 10cm (3.94”)'
+    volume: 14.5L
+    laptop: 14” laptop compartment (MacBook Pro)
+  price:
+    amount: 89
+    currency: USD
+    seller: alpaka
+  colourways:
+  - name: Black
+  - name: Green
+  checks:
+  - date: '2026-12-21'
+    source: alpaka-flight-tote-m
+    basis: page
+    method: US product page and variant metadata. Price matches the variant’s compare-at price.
+    fields:
+    - name
+    - price
+    - volume_l
+    - fabric.shell
+    - colourways
+    - fabric.lining
+    - weight_g
+    - dims_cm
+    - opening
+    note: 'Strap height: 28cm (11.03”).'
+  - date: '2026-12-21'
+    source: alpaka-warranty
+    basis: page
+    method: Brand-wide warranty page
+    fields:
+    - warranty
+  - date: '2026-12-21'
+    source: alpaka-our-quality
+    basis: page
+    method: Brand-wide production page and owner ruling of 30 Nov 2026
+    fields:
+    - made_in
+  units:
+    weight:
+      metric:
+        g: 600
+        from: maker
+      imperial:
+        lb: 1.33
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 34
+        - 46
+        - 10
+        from: maker
+      imperial:
+        in:
+        - 13.38
+        - 18.11
+        - 3.94
+        from: maker
+  made_in: China
+  warranty: Lifetime warranty against manufacturing defects; repair first, else store credit or a replacement of
+    the same value
+  card:
+    opens:
+      value: top
+      words: Top zip
+      basis: ours
+      decided: '2026-12-21'
+      looked_at:
+      - alpaka-flight-tote-m
+    laptop_access: null
+    laptop_fits:
+      value:
+        inches: 14
+        device: MacBook Pro
+      basis: page
+      source: alpaka-flight-tote-m
+      read: '2026-12-21'
+      quote: 14” laptop compartment (MacBook Pro)
+    zips:
+    - words: YKK zips
+      basis: page
+      source: alpaka-flight-tote-m
+      read: '2026-12-21'
+      quote: YKK zippers
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 1
+        kind: internal
+      basis: page
+      source: alpaka-flight-tote-m
+      read: '2026-12-21'
+      quote: internal water bottle pocket
+    hidden_pocket:
+      value: true
+      basis: page
+      source: alpaka-flight-tote-m
+      read: '2026-12-21'
+      quote: Hidden zipper pocket behind the main compartment
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: alpaka-flight-tote-m
+      read: '2026-12-21'
+      quote: Luggage pass-through
+  opening: Top zip
+features:
+- id: alpaka-flight-tote-m-feature
+  text: The front pocket closes with a magnet and has a tether for your keys.
+  scope: design
+  status: approved
+  sources:
+  - alpaka-flight-tote-m
+  applies_to:
+  - alpaka-flight-tote-m-axoflux-400d
+claims: []
