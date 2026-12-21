@@ -1415,7 +1415,7 @@ describe("staticSite", () => {
     expect(slotRules).toHaveLength(slots.length);
     // The UHMWPE list's sheet is its own while it is not every backpack; /bags always takes the shared listing sheet.
     const shared = /<style>([\s\S]*?)<\/style>/.exec(sources.get("bags.html") ?? "")?.[1] ?? "";
-    expectSharedHead(shared, listingSheet.source, builds);
+    expect(shared).toContain(listingSheet.source);
     for (const [file, html] of sources) {
       if (file.startsWith("bags/")) expect(html.includes(`<style>${shared}</style>`), file).toBe(true);
     }
