@@ -57,6 +57,9 @@ function sections(rows: readonly Inline[][][], groups: readonly TableGroup[] = [
     .filter((section) => section.group !== undefined || section.rows.length > 0);
 }
 
+/** Characters past which a table cell reads as prose: its column keeps a readable width (notes.css). */
+const LONG_CELL = 75;
+
 function MarkdownBlock(props: { block: Block; caption: string; id: string }): JSX.Element {
   const block = props.block;
   switch (block.kind) {
@@ -96,7 +99,16 @@ function MarkdownBlock(props: { block: Block; caption: string; id: string }): JS
               <tr>
                 <For each={block.head}>
                   {(cell, index) => (
-                    <th scope="col" class={block.align[index()] === "right" ? "num" : undefined}>
+                    <th
+                      scope="col"
+                      class={
+                        block.align[index()] === "right"
+                          ? "num"
+                          : block.rows.some((row) => inlineText(row[index()] ?? []).length > LONG_CELL)
+                            ? "long"
+                            : undefined
+                      }
+                    >
                       <InlineContent content={cell} />
                     </th>
                   )}

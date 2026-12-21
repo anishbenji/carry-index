@@ -69,4 +69,11 @@ export function updateComparisonMarks(table: HTMLTableElement): void {
       }
     }
   }
+
+  // A star out of sight, in a hidden row or an unmarked middle figure, needs no note.
+  const stars = [...table.querySelectorAll(".star")];
+  const starless = (other: string) => stars.every((star) => star.closest(`[hidden], ${other}`));
+  const note = doc.querySelector("#table > .sub");
+  note?.classList.toggle("u-m", starless(".u-m"));
+  note?.classList.toggle("u-i", starless(".u-i"));
 }
